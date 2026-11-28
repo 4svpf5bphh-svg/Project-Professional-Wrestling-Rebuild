@@ -73,7 +73,7 @@ function run(program,args,kind){
   try{readSync(reader,buffer,0,count,bytes-count);}finally{closeSync(reader);}
   const lines=buffer.toString('utf8').split(/\r?\n/);
   const redact=s=>s.replace(/(?:postgres(?:ql)?|https?):\/\/[^\s"'<>]+/gi,'[URL omitted]').replace(/(?:sk-|gsk_|Bearer\s+)[A-Za-z0-9_-]+/gi,'[credential omitted]').slice(0,400);
-  const summary=lines.filter(l=>/^\s*(?:# (?:tests|pass|fail|skipped|duration_ms)|\d+ (?:passed|failed|skipped)|not ok|error TS\d+|Error:|FAIL\b|✓ built)/i.test(l));
+  const summary=lines.filter(l=>/^\s*(?:[#ℹ] (?:tests|pass|fail|skipped|duration_ms)|\d+ (?:passed|failed|skipped)|not ok|error TS\d+|Error:|FAIL\b|✓ built)/i.test(l));
   const display=(result.status===0?summary:summary.length?summary:lines.filter(Boolean)).slice(-20);
   console.log(program+' '+args.slice(0,3).join(' ')+' | exit '+(result.status??'signal/error')+' | '+Math.round((Date.now()-started)/1000)+'s | '+bytes+' log bytes');
   for(const line of display)console.log(redact(line));

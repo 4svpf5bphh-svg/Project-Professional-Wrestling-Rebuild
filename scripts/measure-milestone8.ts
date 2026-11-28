@@ -11,12 +11,15 @@ const [root=".",size="2",replicate="1"]=process.argv.slice(2);
 assert.ok(["2","8","13"].includes(size));
 assert.match(replicate,/^[a-z0-9]{1,12}$/);
 const companies=Number(size);
+const commercial=process.env.PPW_M8_COMMERCIAL==="1";
 const url=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
 const worldId="m8-benchmark-"+size+"-"+replicate;
 const db=postgresPool(url);
 try{
- await seedMilestone8World(db.pool,worldId,{companies,benchmark:true,
-  commercial:process.env.PPW_M8_COMMERCIAL==="1"});
+ await seedMilestone8World(db.pool,worldId,{companies,benchmark:true,commercial});
+ if(commercial)await withWorldTransaction(db.pool,tx=>tx.query(`
+  UPDATE ppw_promotions SET weekly_media_income=30000,weekly_sponsor_income=2500
+  WHERE world_id=$1`,[worldId]));
  const host=await startMilestone8Host(resolve(root),url,worldId);
  const browser=await request.newContext({baseURL:host.origin,ignoreHTTPSErrors:true,
   extraHTTPHeaders:{origin:host.origin}});
@@ -32,7 +35,9 @@ try{
   const headers={"x-ppw-csrf":session.csrfToken};
   const card=(method:string,options:Record<string,unknown>={})=>
    browser.post("/api/card",{headers,data:{method,worldId,promotionId,showId:"tv-1",...options}});
-  await body(await card("business"));
+  const terms=await body(await card("business"));
+  if(commercial)assert.equal(terms.weeklyMediaIncome,30000);
+  const forecastWeeks=terms.outlook?.length??0;
   const business=host.samples.at(-1);
   await body(await card("planner"));
   const planner=host.samples.at(-1);
@@ -75,7 +80,7 @@ try{
   await body(await card("business"));
   const settledBusiness=host.samples.at(-1);
   assert.equal(host.providerRequests,0);
-  console.log(JSON.stringify({companies,replicate,home,business,planner,booking,preparation,settledBusiness,
+  console.log(JSON.stringify({companies,replicate,home,business,forecastWeeks,planner,booking,preparation,settledBusiness,
    weekly:{...weekly,milliseconds},facts,providerRequests:host.providerRequests}));
  }finally{
   await browser.dispose();

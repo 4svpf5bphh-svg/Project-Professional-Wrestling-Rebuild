@@ -22,6 +22,13 @@ async function capture(page:Page,name:string){
   await page.setViewportSize({...original,width});
   if(!baseline&&["finances","business","commercials","more","office"].includes(name))
    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+  if(!baseline&&name==="six-week-outlook"){
+   const wrapped=page.locator(".ppw-business-outlook-week strong:visible");
+   expect(await wrapped.evaluateAll(figures=>figures.some(figure=>{
+    const text=document.createRange();text.selectNodeContents(figure);
+    return text.getClientRects().length>1;
+   }))).toBe(false);
+  }
   await page.screenshot({path:join(evidence,name+"-"+width+".png"),animations:"disabled"});
  }
  await page.setViewportSize(original);

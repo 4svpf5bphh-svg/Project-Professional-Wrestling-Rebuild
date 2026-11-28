@@ -10,6 +10,7 @@ node scripts/ppw.mjs verify unit
 node scripts/ppw.mjs verify postgres
 node scripts/ppw.mjs verify year
 node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
+node scripts/ppw.mjs playtest milestone9-business.spec.ts
 node scripts/ppw.mjs benchmark world . 8 one
 node scripts/ppw.mjs benchmark browser . one
 node scripts/ppw.mjs compare <baseline-sha>
@@ -21,6 +22,8 @@ node scripts/ppw.mjs release-check <baseline-sha>
 Setup installs existing dependencies only if absent, checks Node, and lists missing browser/database prerequisites; use existing onboarding helpers for services. Browser install is explicit: `node scripts/ppw.mjs setup browser`. It does not create, migrate or reset databases. Use the existing CI migration sequence in .github/workflows/verify.yml to prepare fresh local PostgreSQL; do not replace its repeatability checks with a guessed migration runner.
 
 Set PPW_NEON_TEST_URL for postgres/year to a disposable loopback database named ppw_test or ppw_test_<suffix>. For signed playtests and benchmarks set PPW_M8_DATABASE_URL to a fresh, migrated loopback ppw_m8 or ppw_m8_<suffix> database; see the M8 evidence README for flags and matched fixtures. The wrapper rejects non-loopback hosts, connection overrides and unexpected database names. Existing raw scripts may have different safeguards; never use production credentials. Use independent fresh fixtures for repeated benchmarks. No database access is required for quick/unit/browser checks. Unit tests deliberately omit database-dependent cases; postgres verification is a separate gate.
+
+Run each signed browser scenario in a separate toolkit invocation. The app caches its World configuration for the lifetime of the host process. Set `PPW_M8_CHROMIUM` when the workspace uses a system Chromium installation. `PPW_M8_EVIDENCE` enables local screenshots and `PPW_M8_APP_ROOT` selects the built checkout for a matched baseline run. Keep signed recordings and authentication data in workspace scratch until reviewed.
 
 The wrapper captures verbose child output in a private temporary directory, prints exit codes and a short diagnostic summary, and propagates failures. Inspect the relevant local log only; never publish raw logs or authentication state. For long commands use hosted CI when equivalent. Review/release-check are read-only local preflight tools, not proof of hosted acceptance. Check exact-head CI, independent review, migration rehearsal where relevant, live idle state, backup/rollback and explicit owner authorisation separately. Checkpoint lists changes and suggested explicit git steps; it never stages, commits or pushes automatically. Commit selected files only and push the authorised development branch, not main.
 
