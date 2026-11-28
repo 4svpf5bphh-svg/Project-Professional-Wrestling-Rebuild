@@ -1,0 +1,691 @@
+{
+  "facts": {
+    "next_week": 14,
+    "certified": 13,
+    "breakthroughs": 0,
+    "ai_shows": 13,
+    "agreed": {
+      "appearanceFee": 1750,
+      "weeklyGuarantee": 1250
+    }
+  },
+  "outcomes": [
+    {
+      "week": 1,
+      "winner": "Will Ospreay",
+      "crowd": 44.5,
+      "stars": 3,
+      "overness": 46.12,
+      "craft": 77.0471,
+      "recognition": 50.04,
+      "popularity": 52.02,
+      "marketWeeklyValue": 4960,
+      "breakthrough": null,
+      "project": {
+        "paused": false,
+        "approach": "TELEVISION",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [
+          {
+            "kind": "MATCH",
+            "crowd": 44.5,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-1",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 0,
+            "matchCraftLesson": false
+          }
+        ],
+        "startedWeekIndex": 0
+      }
+    },
+    {
+      "week": 2,
+      "winner": "Will Ospreay",
+      "crowd": 46.2,
+      "stars": 3,
+      "overness": 46.3,
+      "craft": 77.0941,
+      "recognition": 50.08,
+      "popularity": 52.04,
+      "marketWeeklyValue": 4962,
+      "breakthrough": null,
+      "project": {
+        "paused": false,
+        "approach": "TELEVISION",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [
+          {
+            "kind": "MATCH",
+            "crowd": 44.5,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-1",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 0,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 46.2,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-2",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 1,
+            "matchCraftLesson": false
+          }
+        ],
+        "startedWeekIndex": 0
+      }
+    },
+    {
+      "week": 3,
+      "winner": "Will Ospreay",
+      "crowd": 45.1,
+      "stars": 3,
+      "overness": 46.44,
+      "craft": 77.141,
+      "recognition": 50.12,
+      "popularity": 52.06,
+      "marketWeeklyValue": 4965,
+      "breakthrough": null,
+      "project": {
+        "paused": false,
+        "approach": "TELEVISION",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [
+          {
+            "kind": "MATCH",
+            "crowd": 44.5,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-1",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 0,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 46.2,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-2",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 1,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 45.1,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-3",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 2,
+            "matchCraftLesson": false
+          }
+        ],
+        "startedWeekIndex": 0
+      }
+    },
+    {
+      "week": 4,
+      "winner": "Will Ospreay",
+      "crowd": 51.7,
+      "stars": 2.75,
+      "overness": 46.74,
+      "craft": 77.1859,
+      "recognition": 50.16,
+      "popularity": 52.07,
+      "marketWeeklyValue": 4967,
+      "breakthrough": null,
+      "project": {
+        "paused": false,
+        "approach": "TELEVISION",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [
+          {
+            "kind": "MATCH",
+            "crowd": 44.5,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-1",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 0,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 46.2,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-2",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 1,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 45.1,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-3",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 2,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 51.7,
+            "stars": 2.75,
+            "result": "WIN",
+            "showId": "tv-4",
+            "slotId": "main",
+            "response": "MIXED",
+            "showName": "Ascension",
+            "weekIndex": 3,
+            "matchCraftLesson": false
+          }
+        ],
+        "startedWeekIndex": 0
+      }
+    },
+    {
+      "week": 5,
+      "winner": "Will Ospreay",
+      "crowd": 50.3,
+      "stars": 2.75,
+      "overness": 46.99,
+      "craft": 77.2307,
+      "recognition": 50.2,
+      "popularity": 52.08,
+      "marketWeeklyValue": 4969,
+      "breakthrough": null,
+      "project": {
+        "paused": false,
+        "approach": "TELEVISION",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [
+          {
+            "kind": "MATCH",
+            "crowd": 44.5,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-1",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 0,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 46.2,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-2",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 1,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 45.1,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-3",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 2,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 51.7,
+            "stars": 2.75,
+            "result": "WIN",
+            "showId": "tv-4",
+            "slotId": "main",
+            "response": "MIXED",
+            "showName": "Ascension",
+            "weekIndex": 3,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 50.3,
+            "stars": 2.75,
+            "result": "WIN",
+            "showId": "tv-5",
+            "slotId": "main",
+            "response": "MIXED",
+            "showName": "Ascension",
+            "weekIndex": 4,
+            "matchCraftLesson": false
+          }
+        ],
+        "startedWeekIndex": 0
+      }
+    },
+    {
+      "week": 6,
+      "winner": "Will Ospreay",
+      "crowd": 57.2,
+      "stars": 3,
+      "overness": 47.54,
+      "craft": 77.2774,
+      "recognition": 50.24,
+      "popularity": 52.1,
+      "marketWeeklyValue": 4972,
+      "breakthrough": null,
+      "project": {
+        "paused": false,
+        "approach": "TELEVISION",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [
+          {
+            "kind": "MATCH",
+            "crowd": 44.5,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-1",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 0,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 46.2,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-2",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 1,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 45.1,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-3",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 2,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 51.7,
+            "stars": 2.75,
+            "result": "WIN",
+            "showId": "tv-4",
+            "slotId": "main",
+            "response": "MIXED",
+            "showName": "Ascension",
+            "weekIndex": 3,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 50.3,
+            "stars": 2.75,
+            "result": "WIN",
+            "showId": "tv-5",
+            "slotId": "main",
+            "response": "MIXED",
+            "showName": "Ascension",
+            "weekIndex": 4,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 57.2,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-6",
+            "slotId": "main",
+            "response": "MIXED",
+            "showName": "Ascension",
+            "weekIndex": 5,
+            "matchCraftLesson": false
+          }
+        ],
+        "startedWeekIndex": 0
+      }
+    },
+    {
+      "week": 7,
+      "winner": "Will Ospreay",
+      "crowd": 47.5,
+      "stars": 2.75,
+      "overness": 47.7,
+      "craft": 77.322,
+      "recognition": 50.28,
+      "popularity": 52.11,
+      "marketWeeklyValue": 4974,
+      "breakthrough": null,
+      "project": {
+        "paused": true,
+        "approach": "TELEVISION",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [
+          {
+            "kind": "MATCH",
+            "crowd": 44.5,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-1",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 0,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 46.2,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-2",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 1,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 45.1,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-3",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 2,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 51.7,
+            "stars": 2.75,
+            "result": "WIN",
+            "showId": "tv-4",
+            "slotId": "main",
+            "response": "MIXED",
+            "showName": "Ascension",
+            "weekIndex": 3,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 50.3,
+            "stars": 2.75,
+            "result": "WIN",
+            "showId": "tv-5",
+            "slotId": "main",
+            "response": "MIXED",
+            "showName": "Ascension",
+            "weekIndex": 4,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 57.2,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-6",
+            "slotId": "main",
+            "response": "MIXED",
+            "showName": "Ascension",
+            "weekIndex": 5,
+            "matchCraftLesson": false
+          }
+        ],
+        "startedWeekIndex": 0
+      }
+    },
+    {
+      "week": 8,
+      "winner": "Will Ospreay",
+      "crowd": 58.4,
+      "stars": 3,
+      "overness": 48.29,
+      "craft": 77.3685,
+      "recognition": 50.32,
+      "popularity": 52.13,
+      "marketWeeklyValue": 4977,
+      "breakthrough": null,
+      "project": {
+        "paused": false,
+        "approach": "TELEVISION",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [
+          {
+            "kind": "MATCH",
+            "crowd": 44.5,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-1",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 0,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 46.2,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-2",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 1,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 45.1,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-3",
+            "slotId": "main",
+            "response": "COOL",
+            "showName": "Ascension",
+            "weekIndex": 2,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 51.7,
+            "stars": 2.75,
+            "result": "WIN",
+            "showId": "tv-4",
+            "slotId": "main",
+            "response": "MIXED",
+            "showName": "Ascension",
+            "weekIndex": 3,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 50.3,
+            "stars": 2.75,
+            "result": "WIN",
+            "showId": "tv-5",
+            "slotId": "main",
+            "response": "MIXED",
+            "showName": "Ascension",
+            "weekIndex": 4,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 57.2,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-6",
+            "slotId": "main",
+            "response": "MIXED",
+            "showName": "Ascension",
+            "weekIndex": 5,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 58.4,
+            "stars": 3,
+            "result": "WIN",
+            "showId": "tv-8",
+            "slotId": "main",
+            "response": "MIXED",
+            "showName": "Ascension",
+            "weekIndex": 7,
+            "matchCraftLesson": false
+          }
+        ],
+        "startedWeekIndex": 0
+      }
+    },
+    {
+      "week": 9,
+      "winner": "Will Ospreay",
+      "crowd": 49.5,
+      "stars": 2.75,
+      "overness": 48.52,
+      "craft": 77.4129,
+      "recognition": 50.36,
+      "popularity": 52.14,
+      "marketWeeklyValue": 4979,
+      "breakthrough": null,
+      "project": {
+        "paused": false,
+        "approach": "CHARACTER",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [],
+        "startedWeekIndex": 8
+      }
+    },
+    {
+      "week": 10,
+      "winner": "Will Ospreay",
+      "crowd": 55.2,
+      "stars": 2.75,
+      "overness": 48.94,
+      "craft": 77.4572,
+      "recognition": 50.4,
+      "popularity": 52.15,
+      "marketWeeklyValue": 4981,
+      "breakthrough": null,
+      "project": {
+        "paused": false,
+        "approach": "CHARACTER",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [],
+        "startedWeekIndex": 8
+      }
+    },
+    {
+      "week": 11,
+      "winner": "Will Ospreay",
+      "crowd": 50.6,
+      "stars": 2.75,
+      "overness": 49.2,
+      "craft": 77.5014,
+      "recognition": 50.44,
+      "popularity": 52.16,
+      "marketWeeklyValue": 4983,
+      "breakthrough": null,
+      "project": {
+        "paused": false,
+        "approach": "CHARACTER",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [],
+        "startedWeekIndex": 8
+      }
+    },
+    {
+      "week": 12,
+      "winner": "Will Ospreay",
+      "crowd": 55.3,
+      "stars": 3,
+      "overness": 49.68,
+      "craft": 77.5475,
+      "recognition": 50.48,
+      "popularity": 52.18,
+      "marketWeeklyValue": 4986,
+      "breakthrough": null,
+      "project": {
+        "paused": false,
+        "approach": "CHARACTER",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [],
+        "startedWeekIndex": 8
+      }
+    },
+    {
+      "week": 13,
+      "winner": "Will Ospreay",
+      "crowd": 49.9,
+      "stars": 2.75,
+      "overness": 49.92,
+      "craft": 77.5916,
+      "recognition": 50.52,
+      "popularity": 52.19,
+      "marketWeeklyValue": 4988,
+      "breakthrough": null,
+      "project": {
+        "paused": false,
+        "approach": "CHARACTER",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [],
+        "startedWeekIndex": 8
+      }
+    }
+  ],
+  "providerRequests": 0
+}

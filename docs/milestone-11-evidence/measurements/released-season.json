@@ -1,0 +1,145 @@
+{
+  "facts": {
+    "next_week": 14,
+    "certified": 13,
+    "breakthroughs": 0,
+    "ai_shows": 13,
+    "agreed": {
+      "appearanceFee": 1750,
+      "weeklyGuarantee": 1250
+    }
+  },
+  "outcomes": [
+    {
+      "week": 1,
+      "winner": "Will Ospreay",
+      "crowd": 44.5,
+      "stars": 3,
+      "overness": 46.12,
+      "craft": 77.0471,
+      "recognition": 50.04,
+      "popularity": 52.02
+    },
+    {
+      "week": 2,
+      "winner": "Samoa Joe",
+      "crowd": 77.7,
+      "stars": 4.75,
+      "overness": 47.61,
+      "craft": 77.108,
+      "recognition": 50.08,
+      "popularity": 52.07
+    },
+    {
+      "week": 3,
+      "winner": "Samoa Joe",
+      "crowd": 79,
+      "stars": 5,
+      "overness": 49.2,
+      "craft": 77.1708,
+      "recognition": 50.12,
+      "popularity": 52.13
+    },
+    {
+      "week": 4,
+      "winner": "Samoa Joe",
+      "crowd": 85.4,
+      "stars": 4.5,
+      "overness": 50.88,
+      "craft": 77.2294,
+      "recognition": 50.16,
+      "popularity": 52.18
+    },
+    {
+      "week": 5,
+      "winner": "Samoa Joe",
+      "crowd": 82.3,
+      "stars": 4.25,
+      "overness": 52.39,
+      "craft": 77.2859,
+      "recognition": 50.2,
+      "popularity": 52.23
+    },
+    {
+      "week": 6,
+      "winner": "Samoa Joe",
+      "crowd": 85.9,
+      "stars": 4.75,
+      "overness": 54.15,
+      "craft": 77.3462,
+      "recognition": 50.24,
+      "popularity": 52.29
+    },
+    {
+      "week": 7,
+      "winner": "Samoa Joe",
+      "crowd": 76.5,
+      "stars": 4.25,
+      "overness": 55.47,
+      "craft": 77.4024,
+      "recognition": 50.28,
+      "popularity": 52.33
+    },
+    {
+      "week": 8,
+      "winner": "Samoa Joe",
+      "crowd": 84.5,
+      "stars": 4.75,
+      "overness": 57.18,
+      "craft": 77.4624,
+      "recognition": 50.32,
+      "popularity": 52.39
+    },
+    {
+      "week": 9,
+      "winner": "Samoa Joe",
+      "crowd": 76.4,
+      "stars": 4.5,
+      "overness": 59.04,
+      "craft": 77.5203,
+      "recognition": 50.36,
+      "popularity": 52.44
+    },
+    {
+      "week": 10,
+      "winner": "Samoa Joe",
+      "crowd": 80.2,
+      "stars": 4.5,
+      "overness": 61.02,
+      "craft": 77.578,
+      "recognition": 50.4,
+      "popularity": 52.49
+    },
+    {
+      "week": 11,
+      "winner": "Samoa Joe",
+      "crowd": 77.6,
+      "stars": 4.5,
+      "overness": 62.95,
+      "craft": 77.6356,
+      "recognition": 50.44,
+      "popularity": 52.54
+    },
+    {
+      "week": 12,
+      "winner": "Samoa Joe",
+      "crowd": 80.4,
+      "stars": 4.75,
+      "overness": 65.02,
+      "craft": 77.695,
+      "recognition": 50.48,
+      "popularity": 52.6
+    },
+    {
+      "week": 13,
+      "winner": "Samoa Joe",
+      "crowd": 77,
+      "stars": 4.5,
+      "overness": 66.96,
+      "craft": 77.7523,
+      "recognition": 50.52,
+      "popularity": 52.65
+    }
+  ],
+  "providerRequests": 0
+}

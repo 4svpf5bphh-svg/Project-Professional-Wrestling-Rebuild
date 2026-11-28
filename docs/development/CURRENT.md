@@ -1,10 +1,8 @@
 # Current PPW development state
 Updated 2026-11-28. Verify against GitHub before acting.
-- Released gameplay baseline is Milestone 9 on main at `3058588ff04b9ac32d7bf429d844af80db21ee66`. Manual World Lock remains in effect and the candidate uses migrations through 0170.
-- Accepted development baseline: `78edf71700c8a40baff50653097890ce947c9832` (Milestone 8.5, PR #148).
-- The Milestone 10 brief incorporates the owner's physical iPhone feedback after Milestone 9. Safari and physical iPhone acceptance for the new build remain open.
-- Current milestone is 10 Fans Decide. Subsequent milestones are 11 Making Stars, 12 Industry Fights Back, 13 Wrestling Legacy, 14 Shared World, and 15 Premium Finish.
-- Existing M8 evidence: docs/milestone-8-evidence/README.md. Existing creative and efficiency contracts remain authoritative; old README checkpoint is historical.
+- Released gameplay baseline is Milestone 10 on main at `c39f5531a92d6e5937c50413c33011523aed081a` (PR #150). Manual World Lock is in effect.
+- Current development is Milestone 11 Making Stars in [draft PR #151](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/151). Migration 0171 is for the development candidate. Independent acceptance, Safari and physical iPhone review, and owner release authorisation are open.
+- Subsequent milestones are 12 Industry Fights Back, 13 Wrestling Legacy, 14 Shared World, and 15 Premium Finish. The creative and database efficiency contracts remain authoritative.
 - Production: https://project-professional-wrestling-rebu.vercel.app. No automated release or World advancement from development tooling.
 
 ## Milestone 9 — The Wrestling Business
@@ -23,10 +21,11 @@ For each milestone record objective, branch/PR, baseline SHA, last verified SHA,
 - Accepted Milestone 9 main and Milestone 10 baseline `3058588ff04b9ac32d7bf429d844af80db21ee66`. Development branch `milestone-10/fans-decide`, [draft PR #150](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/150). The premium assessment was read at `2678930db485f70779611af074fdb6059fcaa812`.
 - The existing promotion profile, market and recent programme history inform the certified crowd response. Ringside shows crowd investment, match quality, and commercial results. Locked angle beats drive the immediate recap and the existing Terra article can supply an angle's headline and lead.
 - Application commit `ba06349cee8257b7cf51a213e56dc0398c6da035` passed the production build, artwork verification, and the signed season, business, multiplayer and cosmetic journeys. Format-aware programme names, TV audience context, USD formatting and responsive financial presentation are in the [Milestone 10 evidence](../milestone-10-evidence/README.md).
-- Review the draft's exact GitHub verification run, the matched workloads, and the mobile evidence before independent acceptance. Owner release authorisation remains open.
+- Milestone 10 passed independent acceptance and was released at `c39f5531a92d6e5937c50413c33011523aed081a`.
 
 ## Milestone 11 — Making Stars
 
 - Development branch `milestone-11/making-stars` starts from released Milestone 10 main at `c39f5531a92d6e5937c50413c33011523aed081a` (PR #150). The career proposals in the original premium assessment were reviewed at `2678930db485f70779611af074fdb6059fcaa812`.
 - Promoters can run three private career projects through the wrestler dossier. Mentorship, television, competitive proving grounds and character work use certified broadcast evidence. The same public breakthrough criteria apply to player-managed and AI-controlled promotions. Migration 0171 adds the project slots and one public breakthrough per wrestler.
-- Local TypeScript, production PWA and original artwork gates passed on the first integrated implementation. The initial 156-week disposable AI World run certified all 156 weeks. Signed and matched scenario verification, visual evidence, comparative measurements and exact-candidate hosted review are in progress.
+- Certified title announcements share the private title-promise workflow. The signed test verified a private promise, certified on-air announcement, medical clearance and fulfilment on a later show.
+- Application checkpoint `971891e0ba1fff756562d71be8d913f94b195bef` includes the signed 13-week development and announcement scenarios and the visual review. The evidence directory contains the matched comparison, screenshots, capture and operational decisions. Check the exact PR head through the hosted verification pipeline before independent acceptance. [Milestone 11 evidence](../milestone-11-evidence/README.md)

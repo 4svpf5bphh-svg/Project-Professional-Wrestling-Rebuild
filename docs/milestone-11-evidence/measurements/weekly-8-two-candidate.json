@@ -1,0 +1,92 @@
+{
+  "companies": 8,
+  "replicate": "two",
+  "home": {
+    "path": "/api/session",
+    "status": 200,
+    "bytes": 1699,
+    "sqlStatements": 3,
+    "sqlResultRows": 3,
+    "sqlChangedRows": 0,
+    "sqlResultBytes": 1732,
+    "milliseconds": 2002.64
+  },
+  "business": {
+    "path": "/api/card",
+    "status": 200,
+    "bytes": 3446,
+    "sqlStatements": 4,
+    "sqlResultRows": 2,
+    "sqlChangedRows": 0,
+    "sqlResultBytes": 2968,
+    "milliseconds": 420.22
+  },
+  "forecastWeeks": 6,
+  "planner": {
+    "path": "/api/card",
+    "status": 200,
+    "bytes": 5962,
+    "sqlStatements": 4,
+    "sqlResultRows": 11,
+    "sqlChangedRows": 0,
+    "sqlResultBytes": 4459,
+    "milliseconds": 86.55
+  },
+  "booking": {
+    "path": "/api/card",
+    "status": 200,
+    "bytes": 1085,
+    "sqlStatements": 6,
+    "sqlResultRows": 1,
+    "sqlChangedRows": 0,
+    "sqlResultBytes": 956,
+    "milliseconds": 216.86
+  },
+  "preparation": [
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 145,
+      "sqlStatements": 15,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 4,
+      "sqlResultBytes": 1079,
+      "milliseconds": 156.67
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 236,
+      "sqlStatements": 13,
+      "sqlResultRows": 8,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1248,
+      "milliseconds": 114.74
+    }
+  ],
+  "settledBusiness": {
+    "path": "/api/card",
+    "status": 200,
+    "bytes": 9458,
+    "sqlStatements": 4,
+    "sqlResultRows": 11,
+    "sqlChangedRows": 0,
+    "sqlResultBytes": 9796,
+    "milliseconds": 275.85
+  },
+  "weekly": {
+    "requests": 4,
+    "bytes": 996,
+    "sqlStatements": 982,
+    "sqlResultRows": 2626,
+    "sqlChangedRows": 828,
+    "sqlResultBytes": 546975,
+    "milliseconds": 11790.83
+  },
+  "facts": {
+    "certified": 8,
+    "week": 2,
+    "shows": 8
+  },
+  "providerRequests": 0
+}
