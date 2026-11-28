@@ -1,7 +1,8 @@
+import {capture} from "../fixtures/milestone11-capture.js";
 import {randomUUID} from "node:crypto";
-import {mkdir,writeFile} from "node:fs/promises";
+import {writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
-import {expect,test,type Locator,type Page} from "@playwright/test";
+import {expect,test,type Page} from "@playwright/test";
 import {postgresPool} from "../../src/db/postgres.js";
 import {withWorldTransaction} from "../../src/db/transaction.js";
 import type {CompletedShowView} from "../../src/db/show-results-view.js";
@@ -19,19 +20,6 @@ const ordinary=process.env.PPW_M11_VARIANT==="ordinary";
 const evidence=process.env.PPW_M8_EVIDENCE;
 const prospect="will-ospreay",veteran="samoa-joe";
 type Profile=Awaited<ReturnType<typeof readWrestlerProfile>>;
-
-async function capture(page:Page,name:string,target?:Locator){
- if(!evidence)return;
- await mkdir(evidence,{recursive:true});
- const original=page.viewportSize()!;
- for(const width of [320,390,430,1280]){
-  await page.setViewportSize({width,height:width>600?900:original.height});
-  if(target)await target.scrollIntoViewIfNeeded();
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
-  await page.screenshot({path:join(evidence,name+"-"+width+".png"),animations:"disabled"});
- }
- await page.setViewportSize(original);
-}
 
 test("a signed thirteen-week season develops a prospect through certified opportunities",async({page,browser})=>{
  const url=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
@@ -181,11 +169,11 @@ test("a signed thirteen-week season develops a prospect through certified opport
    async function advanceRequest(week:number){
     const body={confirm:"ADVANCE_SHARED_WORLD",year:1,week};
     const response=await ownerPost("/api/playtest-week",body);
-    if(response.status()!==429)return checked(Promise.resolve(response));
+    if(response.status()!==429)return response;
     expect(await response.json()).toEqual({error:"Wait before continuing World resolution"});
     operatorClockOffset+=10*60_000+1000;
     Date.now=()=>realNow()+operatorClockOffset;
-    return checked(ownerPost("/api/playtest-week",body));
+    return ownerPost("/api/playtest-week",body);
    }
    const outcomes=[];
    for(let week=1;week<=13;week++){
@@ -219,7 +207,7 @@ test("a signed thirteen-week season develops a prospect through certified opport
     if(!baseline&&week===1)expect((await profile()).careerProject?.observations).toEqual([]);
     let published=false;
     for(let attempt=0;attempt<18;attempt++){
-     const result=await advanceRequest(week);
+     const result=await checked(advanceRequest(week));
      if(result.status==="PUBLISHED"){published=true;break;}
      expect(result.status,result.blockers?.join("; ")).toBe("LIMIT_REACHED");
     }
@@ -251,6 +239,13 @@ test("a signed thirteen-week season develops a prospect through certified opport
     if(!baseline&&!ordinary&&week===13)
      expect(after.careerProject?.observations.map(o=>o.kind)).toEqual(Array(5).fill("ANGLE"));
    }
+   const last=outcomes.at(-1)!;
+   const replay=await advanceRequest(13);
+   expect([200,409]).toContain(replay.status());
+   const replayed=await profile();
+   expect(replayed).toMatchObject({matchCraft:last.craft,overness:last.overness,
+    recognition:last.recognition,popularity:last.popularity});
+   if(!baseline)expect(replayed.careerProject).toEqual(last.project);
    const [facts]=await withWorldTransaction(db.pool,tx=>tx.query(`
     SELECT w.week AS next_week,
      (SELECT count(*)::integer FROM ppw_week_resolution_seals s WHERE s.world_id=w.world_id) AS certified,
@@ -273,51 +268,6 @@ test("a signed thirteen-week season develops a prospect through certified opport
    expect(host.providerRequests).toBe(0);
    if(evidence)await writeFile(join(evidence,"certified-season.json"),
     JSON.stringify({facts,outcomes,providerRequests:host.providerRequests},null,2));
-   if(evidence&&!ordinary){
-    const staff=await owner("staff");
-    const scout=staff.market.find((candidate:{role:string})=>candidate.role==="SCOUT");
-    expect(scout).toBeTruthy();
-    expect(await owner("hireStaff",{requestId:"hire-scout",expectedRevision:(await profile()).worldRevision,
-     staffId:scout.staffId,weeklySalary:scout.weeklySalary,termWeeks:52})).toMatchObject({status:"APPLIED"});
-    await go("staff");
-    const brief=page.locator(".ppw-staff-meeting-brief").filter({hasText:scout.name});
-    await brief.locator("summary").click();
-    await expect(brief.getByText("Mara Vale",{exact:true})).toBeVisible();
-    await capture(page,"scouting",brief.locator(".ppw-staff-scout-pick").first());
-    await go("market");
-    await page.getByRole("searchbox",{name:"Search wrestlers"}).fill("Mara Vale");
-    const marketCard=page.locator(".ppw-directory-card").filter({hasText:"Mara Vale"});
-    await marketCard.locator("summary").click();
-    await expect(marketCard.getByRole("button",{name:/Make contract offer/})).toBeVisible();
-    await capture(page,"market",marketCard.locator("summary"));
-    await go("home");
-    await expect(page.getByRole("heading",{name:"Promoter’s Office"})).toBeVisible();
-    await capture(page,"office");
-    const knownWeek=outcomes.find(row=>row.breakthrough)?.breakthrough?.week??4;
-    const ringside=await owner("results",{},"tv-"+knownWeek) as CompletedShowView;
-    if(!baseline)expect(ringside.careerBreakthroughs).toContainEqual({
-     personId:prospect,name:"Will Ospreay",slotId:"main"
-    });
-    await go("results");
-    const event=page.locator(".ppw-archive-show").filter({hasText:"Ascension"}).first();
-    await event.click();
-    await expect(page.getByRole("heading",{name:"The moments that mattered"})).toBeVisible();
-    await capture(page,"ringside",page.locator(".ppw-ringside-moments"));
-    await page.getByRole("button",{name:"After the Bell"}).click();
-    await expect(page.locator(".ppw-post-show-brief")).toBeVisible();
-    await capture(page,"after-the-bell",page.locator(".ppw-post-show-brief"));
-    await go("news");
-    await expect(page.getByRole("button",{name:"Official News"})).toBeVisible();
-    await expect(page.locator(".ppw-hot-tag-thread").first()).toBeVisible();
-    await capture(page,"news");
-    const thread=page.locator(".ppw-hot-tag-thread").first();
-    await thread.locator("summary").click();
-    await expect(thread.locator(".ppw-hot-tag-news-post").first()).toBeVisible();
-    await capture(page,"hot-tag",thread);
-    await page.getByRole("button",{name:"Dirt Sheets"}).click();
-    await capture(page,"dirt-sheets");
-   }
-   expect(host.providerRequests).toBe(0);
   }finally{Date.now=realNow;await rivalContext.close();await host.close();}
  }finally{await db.close();}
 });
