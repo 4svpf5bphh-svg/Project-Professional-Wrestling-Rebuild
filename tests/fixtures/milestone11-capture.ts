@@ -14,4 +14,3 @@ export async function capture(page:Page,name:string,target?:Locator){
  }
  await page.setViewportSize(original);
 }
-

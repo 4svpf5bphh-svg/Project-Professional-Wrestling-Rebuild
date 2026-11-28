@@ -36,6 +36,8 @@ At Week 5 the mentorship dossier showed four rated weeks alongside Samoa Joe. Ea
 
 The title-announcement scenario began with a signed Backstage agreement. The public wire stayed empty until the assigned interview was certified. A clearance fixture attached to an actual appearance blocked the intended next card. A later certified title match fulfilled the same announcement and preserved the booked winner.
 
+A copy of the released signed season was used for the migration rehearsal. The negotiated portable persona, prior identity, contracts, attributes and 13-match career file produced identical signed read responses after applying and replaying migration 0171. Recorded wrestler rows, 40 completed shows and 13 week seals also matched across the migration.
+
 ### Visual evidence
 
 The evidence uses signed Chromium captures. Widths were 320, 390, 430 and 1280 pixels. The project, role and result layouts were checked at those widths. The career dossier's focus trap and the reduced-motion session were exercised. The visual comparison uses released Milestone 10 data and the candidate's certified season.
@@ -83,13 +85,13 @@ Opening an active project used seven statements in one request and returned 1,32
 | Build | Samples | Cold encoded JS | Cold encoded CSS | Cold JS and CSS transferred | Warm JS and CSS transferred |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Released | 6 | 359,319 | 123,144 | 483,063 | 0 |
-| Candidate | 6 | 363,436 | 123,614 | 487,650 | 0 |
+| Candidate | 6 | 363,452 | 123,614 | 487,666 | 0 |
 
-The transfer sample was captured on the application build before the final Scout button wording correction. The same profile and route were used on cold and warm loads. [Browser samples](measurements)
+The same profile and route were used on cold and warm loads. The candidate transfer sample includes the final Scout control. [Browser samples](measurements)
 
 
 ### Release readiness
 
-The application checkpoint includes the repaired Scout selector, signed verification and repeatable migration. The authoritative hosted results for the PR head are available from its checks. The 156-week balance gate uses the repository's eight-company fixture and the established injury-neutral replay. The separate signed title case exercises the medical availability branch. [Application checkpoint](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/commit/971891e0ba1fff756562d71be8d913f94b195bef) · [PR checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/151/checks)
+The application checkpoint includes the repaired Scout selector, signed verification and repeatable migration. The authoritative hosted results for the PR head are available from its checks. The 156-week balance gate uses the repository's eight-company fixture and the established injury-neutral replay. The separate signed title case exercises the medical availability branch. [Application checkpoint](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/commit/758352122d91ed770dbf384ff9b93a3e9147104e) · [PR checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/151/checks)
 
 Independent acceptance, physical iPhone and Safari review, and owner release authorisation are open. Local workload figures describe disposable PostgreSQL and browser transfer. The promotion and wrestler fixtures represent repeatable evidence for those paths. Longer seasons, roster strategies and territories may produce other outcomes.

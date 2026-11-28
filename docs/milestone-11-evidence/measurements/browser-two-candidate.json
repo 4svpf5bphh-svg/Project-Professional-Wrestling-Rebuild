@@ -3,15 +3,15 @@
     {
       "repetition": 1,
       "cold": {
-        "milliseconds": 5816,
-        "jsEncodedBytes": 363436,
+        "milliseconds": 1642,
+        "jsEncodedBytes": 363452,
         "cssEncodedBytes": 123614,
-        "jsTransferredBytes": 363736,
+        "jsTransferredBytes": 363752,
         "cssTransferredBytes": 123914
       },
       "warm": {
-        "milliseconds": 1922,
-        "jsEncodedBytes": 363436,
+        "milliseconds": 383,
+        "jsEncodedBytes": 363452,
         "cssEncodedBytes": 123614,
         "jsTransferredBytes": 0,
         "cssTransferredBytes": 0
@@ -19,12 +19,12 @@
       "requests": [
         {
           "path": "/api/session",
-          "bytes": 2079,
+          "bytes": 2089,
           "sqlStatements": 3
         },
         {
           "path": "/api/session",
-          "bytes": 2079,
+          "bytes": 2089,
           "sqlStatements": 3
         }
       ],
@@ -39,15 +39,15 @@
     {
       "repetition": 2,
       "cold": {
-        "milliseconds": 2717,
-        "jsEncodedBytes": 363436,
+        "milliseconds": 1052,
+        "jsEncodedBytes": 363452,
         "cssEncodedBytes": 123614,
-        "jsTransferredBytes": 363736,
+        "jsTransferredBytes": 363752,
         "cssTransferredBytes": 123914
       },
       "warm": {
-        "milliseconds": 939,
-        "jsEncodedBytes": 363436,
+        "milliseconds": 361,
+        "jsEncodedBytes": 363452,
         "cssEncodedBytes": 123614,
         "jsTransferredBytes": 0,
         "cssTransferredBytes": 0
@@ -55,12 +55,12 @@
       "requests": [
         {
           "path": "/api/session",
-          "bytes": 2078,
+          "bytes": 2089,
           "sqlStatements": 3
         },
         {
           "path": "/api/session",
-          "bytes": 2079,
+          "bytes": 2089,
           "sqlStatements": 3
         }
       ],
@@ -75,15 +75,15 @@
     {
       "repetition": 3,
       "cold": {
-        "milliseconds": 2756,
-        "jsEncodedBytes": 363436,
+        "milliseconds": 1063,
+        "jsEncodedBytes": 363452,
         "cssEncodedBytes": 123614,
-        "jsTransferredBytes": 363736,
+        "jsTransferredBytes": 363752,
         "cssTransferredBytes": 123914
       },
       "warm": {
-        "milliseconds": 1187,
-        "jsEncodedBytes": 363436,
+        "milliseconds": 377,
+        "jsEncodedBytes": 363452,
         "cssEncodedBytes": 123614,
         "jsTransferredBytes": 0,
         "cssTransferredBytes": 0
@@ -91,12 +91,12 @@
       "requests": [
         {
           "path": "/api/session",
-          "bytes": 2079,
+          "bytes": 2089,
           "sqlStatements": 3
         },
         {
           "path": "/api/session",
-          "bytes": 2079,
+          "bytes": 2089,
           "sqlStatements": 3
         }
       ],
