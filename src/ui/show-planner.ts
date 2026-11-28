@@ -6,6 +6,7 @@ import type {CreativeWeekOutline} from "../domain/creative-outline.js";
 import type {CalendarPlanningTarget} from "./world-calendar.js";
 import {venuePressureCount,freeVenueDays} from "./planner-venue-pressure.js";
 import {buildSixWeekProduction,type SixWeekBuild} from "../domain/six-week-production-board.js";
+import {formatDollars as formatMoney} from "./money-format.js";
 import {previewEventFinances} from "../domain/event-financial-preview.js";
 const ticketStrategies=["ACCESSIBLE","STANDARD","PREMIUM","PRESTIGE"] as const;
 const tickets=(n:number)=>n.toLocaleString("en-GB");
@@ -38,7 +39,6 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
  const button=(label:string,action:()=>void,disabled=false)=>{
   const b=node("button",label,"ppw-planner-button") as HTMLButtonElement;
   b.type="button";b.disabled=disabled;b.onclick=action;return b;};
- const formatMoney=(n:number)=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(n);
  async function refresh(){
   busy=true;draw();let navigated=false;
   try{

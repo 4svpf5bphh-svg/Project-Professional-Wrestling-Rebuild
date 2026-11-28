@@ -267,6 +267,11 @@ body:has(.ppw-profile-overlay){overflow:hidden}
  color:var(--dossier-ink);font-size:clamp(32px,10vw,82px);font-weight:850;
  font-style:italic;letter-spacing:-.09em;opacity:.7;
 }
+.ppw-profile-portrait > span{
+ display:grid;place-items:center;width:68%;aspect-ratio:1;border-radius:50%;
+ border:1px solid var(--dossier-highlight);background:#142032bb;color:#ffe5b3;
+ box-shadow:0 0 0 5px #0f172455;opacity:1;
+}
 .ppw-profile-portrait .ppw-real-wrestler-photo {
  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 23%;
 }

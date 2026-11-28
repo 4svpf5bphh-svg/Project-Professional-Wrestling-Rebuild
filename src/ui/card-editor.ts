@@ -1,4 +1,5 @@
 import {FINISH_PROPS,REFEREE_SPOTS,type FinishProp,type RefereeSpot} from "../domain/bookable-match.js";
+import {formatDollars} from "./money-format.js";
 /** Mobile-first PWA card editor, with no new runtime/framework dependency.
  * Host supplies authenticated RPC methods; browser cannot supply playerId.
  * Draws on the original PPW card's compact, expandable running-order design.
@@ -1209,8 +1210,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     (view.year-1)*52+view.week-1);
    const eventContext=view.eventFinance;
    if(eventContext&&feeEstimate.performers<=100){
-    const dollars=(value:number)=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"USD",
-     maximumFractionDigits:0}).format(value);
+    const dollars=formatDollars;
     const count=(value:number)=>value.toLocaleString("en-GB");
     const drawIds=new Set([...committedMatches.flatMap(assignedIds),
      ...committedSegments.flatMap(segment=>[...segment.actors,...segment.targets].map(p=>p.personId))]);
@@ -1225,23 +1225,36 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      frozenDemand:frozen?eventContext.frozenDemand:null,
      frozenTicketYield:frozen?eventContext.frozenTicketYield:null});
     const complete=(frozen||people.length===drawIds.size&&drawIds.size<=100)&&feeEstimate.complete;
+    const forecast=el("section","ppw-card-box-office");
+    forecast.append(el("h3","","Box office forecast"));
+    if(complete){
+     const key=el("div","ppw-card-box-office-lead");
+     key.append(el("strong",quote.net<0?"ppw-negative":"ppw-positive",dollars(quote.net)),
+      el("span","",quote.net<0?"Estimated loss":quote.net>0?"Estimated profit":"Estimated break-even"));
+     forecast.append(key);
+     const figures=el("dl","ppw-card-box-office-grid");
+     const occupancy=Math.round(quote.attendance/eventContext.capacity*100);
+     for(const [label,value] of [["Expected attendance",count(quote.attendance)],
+      ["Venue occupancy",occupancy+"%"],["Tickets to break even",count(quote.breakEven)],
+      ["Ticket revenue",dollars(quote.gate)],["Event costs",dollars(quote.costs)]]){
+      const tile=el("div","");tile.append(el("dt","",label),el("dd","",value));figures.append(tile);
+     }
+     forecast.append(figures);
+    }
     const panel=el("details","ppw-card-appearance-cost ppw-card-event-finance") as HTMLDetailsElement;
-    panel.append(el("summary","","Box office estimate"+(complete?" · "+dollars(quote.net):"")));
+    panel.append(el("summary","","Forecast assumptions and costs"));
     const add=(label:string,value:string)=>{
      const row=el("div","ppw-card-financial-line");
      row.append(el("span","",label),el("strong","",value));panel.append(row);
     };
     if(complete){
      add(frozen?"Confirmed ticket demand":"Ticket demand before competition",count(quote.demand));
-     add("Attendance estimate",count(quote.attendance)+" / "+count(eventContext.capacity));
-     add("Estimated ticket gate",dollars(quote.gate));
-     add("Tickets to break even",count(quote.breakEven));
+     add("Venue capacity",count(eventContext.capacity));
     }else panel.append(el("p","","Some drawing or fee information is missing. Save the card to refresh booked talent details."));
     add("Venue hire",dollars(eventContext.weeklyHireCost));
     add("Production",dollars(quote.production));
     add("Travel",dollars(quote.travel));
     add("Appearance fees",dollars(feeEstimate.amount)+(feeEstimate.complete?"":" + unknown"));
-    add("Event costs",dollars(quote.costs)+(feeEstimate.complete?"":" + unknown"));
     if(quote.breakEven>eventContext.capacity||complete&&quote.net<0)
      panel.append(el("p","ppw-card-financial-warning",quote.breakEven>eventContext.capacity?
       "A sellout would still leave a loss on ticket sales.":"The estimated gate falls short of event costs."));
@@ -1249,7 +1262,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(financials&&quote.costs>Math.max(0,financials.cash-(financials.cashReserve??0)))
      panel.append(el("p","ppw-card-financial-warning","Paying these event costs before ticket income would put pressure on your cash reserve."));
     panel.append(el("p","","Recognition, popularity and presentation among the strongest draws shape demand. Rival shows and attendance variation affect the gate. Network and sponsor guarantees are weekly income. Bonuses depend on certified results."));
-    root.append(panel);
+    forecast.append(panel);root.append(forecast);
    }
    if(feeEstimate.performers||finance){
     const money=(n:number)=>"$"+Math.round(n).toLocaleString("en-GB");

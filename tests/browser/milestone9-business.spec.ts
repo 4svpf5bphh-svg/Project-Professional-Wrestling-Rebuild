@@ -11,7 +11,7 @@ import {accessCode,disposableDatabaseUrl,managerId,promotionId,seedMilestone8Wor
 const baseline=process.env.PPW_M8_BASELINE==="1";
 const evidence=process.env.PPW_M8_EVIDENCE;
 const button=(page:Page,name:string|RegExp)=>page.getByRole("button",{name,exact:typeof name==="string"});
-const money=(value:number)=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(value);
+const money=(value:number)=>new Intl.NumberFormat(baseline?"en-GB":"en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(value);
 
 async function capture(page:Page,name:string){
  if(!evidence)return;

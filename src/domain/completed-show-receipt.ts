@@ -1,3 +1,5 @@
+import {AUDIENCE_REASONS,AUDIENCE_TASTES,type AudienceResponse} from "./audience-reaction.js";
+
 /** Immutable, server-authored show resolution receipt contract.
  * Pure validation only. Persistence and World Lock checks belong to a later
  * single-transaction command, not to this module or a client-supplied score.
@@ -5,12 +7,14 @@
 export interface CompletedMatchReceipt {
  matchId:string;position:number;crowdResponse:number;
  actualFinish:string;actualWinnerSide:string|null;
+ audienceReaction?:AudienceResponse;
 }
 export interface CompletedSegmentReceipt {
  slotId:string;position:number;kind:string;
  outcome:"HAPPENS"|"REFUSED"|"INTERRUPTED";crowdResponse:number;
  /** Optional to preserve every historical, already-certified World receipt. */
  ratingStars?:number;
+ audienceReaction?:AudienceResponse;
 }
 export interface CompletedShowReceipt {
  worldId:string;promotionId:string;showId:string;
@@ -21,6 +25,11 @@ export interface CompletedShowReceipt {
 }
 const score=(n:number)=>Number.isFinite(n)&&n>=0&&n<=100;
 const id=(s:string)=>typeof s==="string"&&s.trim().length>0&&s.length<=200;
+function validReaction(r:AudienceResponse|undefined):boolean{
+ return r===undefined||!!r&&AUDIENCE_TASTES.includes(r.taste)&&AUDIENCE_REASONS.includes(r.reason)&&
+  score(r.investment)&&(r.supportedUnderdogIds===undefined||
+   Array.isArray(r.supportedUnderdogIds)&&r.supportedUnderdogIds.length<=30&&r.supportedUnderdogIds.every(id));
+}
 export function validateCompletedShowReceipt(r:CompletedShowReceipt):CompletedShowReceipt{
  if(!id(r.worldId)||!id(r.promotionId)||!id(r.showId)||!id(r.resolutionId)||
   !Number.isSafeInteger(r.year)||r.year<1||
@@ -32,7 +41,7 @@ export function validateCompletedShowReceipt(r:CompletedShowReceipt):CompletedSh
  for(const m of r.matches){
   if(!id(m.matchId)||slots.has(m.matchId)||!Number.isSafeInteger(m.position)||
    m.position<0||positions.has(m.position)||!score(m.crowdResponse)||
-   !id(m.actualFinish)||!(m.actualWinnerSide===null||
+   !validReaction(m.audienceReaction)||!id(m.actualFinish)||!(m.actualWinnerSide===null||
     (typeof m.actualWinnerSide==="string"&&
      /^(?:[A-Z]|A[A-D])$/.test(m.actualWinnerSide))))
    throw new Error("Invalid completed match receipt");
@@ -44,7 +53,7 @@ export function validateCompletedShowReceipt(r:CompletedShowReceipt):CompletedSh
    (s.ratingStars!==undefined&&(!Number.isFinite(s.ratingStars)||
     s.ratingStars<0||s.ratingStars>5||
     !Number.isInteger(s.ratingStars*4)))||
-   !id(s.kind)||!["HAPPENS","REFUSED","INTERRUPTED"].includes(s.outcome))
+   !validReaction(s.audienceReaction)||!id(s.kind)||!["HAPPENS","REFUSED","INTERRUPTED"].includes(s.outcome))
    throw new Error("Invalid completed segment receipt");
   slots.add(s.slotId);positions.add(s.position);
  }

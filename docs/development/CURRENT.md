@@ -18,3 +18,9 @@ Updated 2026-11-28. Verify against GitHub before acting.
 - Hosted verification is tracked at [integrated gameplay verification](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46162940057). Confirm the branch head and its exact run before independent acceptance. The draft pull request is pending GitHub approval. Safari or physical iPhone acceptance and owner release authorisation remain open.
 
 For each milestone record objective, branch/PR, baseline SHA, last verified SHA, completed slices, outstanding work, exact test evidence, limitations, and next action. Update only changed facts; no running diary. Commit the state with the work and push a scoped checkpoint before changing sessions.
+
+## Milestone 10 — Fans Decide & Wrestling Storytelling
+
+- Accepted Milestone 9 main and Milestone 10 baseline `3058588ff04b9ac32d7bf429d844af80db21ee66`. Development branch `milestone-10/fans-decide`. The premium assessment was read at `2678930db485f70779611af074fdb6059fcaa812`.
+- The initial integrated candidate connects the existing promotion profile, market and recent programme history to the certified crowd response. Ringside shows crowd investment separately from match quality and commercial results. Locked angle beats drive the immediate recap and the existing Terra article can supply the highlight headline and lead.
+- The checkpoint includes format-aware programme names, TV audience context, USD formatting, financial presentation and the More menu. Signed evidence, workload comparisons and full verification are in progress. Independent acceptance and owner release authorisation remain open.

@@ -14,6 +14,17 @@ export interface ShowAudienceReceipt{
  estimatedViewers:number|null;ppvBuys:number|null;
 }
 const cap=(n:number,low:number,high:number)=>Math.max(low,Math.min(high,n));
+const viewersPerRatingPoint=125_000_000*1.35/100;
+export function estimateViewersForRating(rating:number):number{
+ return Math.round(viewersPerRatingPoint*rating/1000)*1000;
+}
+export function tvAudienceContext(rating:number,viewers:number):string{
+ const precision=rating<1?0.01:0.1;
+ const expected=estimateViewersForRating(rating);
+ if(Math.abs(viewers-expected)>estimateViewersForRating(precision/2)+1_000)
+  return "This archive can carry an older rounded TV rating alongside the original viewer estimate.";
+ return "TV rating measures household share. Estimated viewers count people and use the audience before display rounding.";
+}
 // The certified PPV simulation and genuine sponsor negotiations must use
 // one baseline. Changing these tiers must not silently misprice sponsors.
 export const PPV_TIER_BASE_BUYS:Readonly<Record<ShowTier,number>>={
@@ -39,7 +50,7 @@ export function projectShowAudience(x:ShowAudienceInput):ShowAudienceReceipt{
   // Local audiences can sit on either side of a network's fractional target.
   const precision=rating<1?100:10;
   return {format:"TV",householdRating:Math.round(rating*precision)/precision,
-   estimatedViewers:Math.round(125_000_000*rating/100*1.35/1000)*1000,ppvBuys:null};
+   estimatedViewers:estimateViewersForRating(rating),ppvBuys:null};
  }
  const base=PPV_TIER_BASE_BUYS;
  const demand=cap(.6+Math.sqrt(x.expectedDemand/36000)*.15,.63,1.27);

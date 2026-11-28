@@ -78,24 +78,24 @@ export function navTabForSection(section:HostSection):HostNavTab{
  return HOST_PRIMARY_NAV.find(tab=>(tab.sections as readonly HostSection[]).includes(section))?.key??"more";
 }
 
-interface HostMenuGroup{label:string;destinations:readonly [HostSection,string][]}
+interface HostMenuGroup{label:string;icon:string;destinations:readonly [HostSection,string][]}
 export const HOST_MORE_GROUPS:readonly HostMenuGroup[]=[
- {label:"Show week",destinations:[
+ {label:"Show week",icon:"◫",destinations:[
   ["backstage","Backstage"],["results","Show Results"],["calendar","Calendar"],
   ["programmes","Programmes"],["staff","Staff Office"],["showtime","Showtime"]]},
- {label:"Business",destinations:[
+ {label:"Business",icon:"$",destinations:[
   ["business","Company"],["finances","Finances"],["commercials","Broadcasters & Sponsors"],
   ["ratings-war","Ratings War"],["business-standing","Standing"],["business-activity","Activity"],
   ["business-events","Event Accounts"],["business-territories","Territories"]]},
- {label:"Talent & titles",destinations:[
+ {label:"Talent & titles",icon:"◇",destinations:[
   ["contracts","Contract Desk"],["market","Talent Market"],["championships","My Champions"],
   ["teams","Tag Teams"],["stables","Stables"],["connections","Connections"],
   ["tournaments","Tournaments"]]},
- {label:"World & history",destinations:[
+ {label:"World & history",icon:"◎",destinations:[
   ["news","PPW Wire & Hot Tag"],["promotions","Promotions"],["broadcasts","Recent Broadcasts"],
   ["records","Record Book"],["hall-of-fame","Hall of Fame"],["annual-awards","Annual Awards"],
   ["world-moments","World Moments"]]},
- {label:"Collection & rewards",destinations:[
+ {label:"Collection & rewards",icon:"★",destinations:[
   ["kayfabe","Kayfabe Points & Cosmetics"],["legends","Legends Vault"],
   ["collection","My Collection"],["achievements","Trophy Room"],["admin","Admin"]]}
 ];

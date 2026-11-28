@@ -4,8 +4,10 @@
  * Works entirely on the four-read completed result view.
  */
 import type {ShowResultEntry} from "../db/show-results-view.js";
+import {shortResultColour} from "./show-result-colour.js";
+import {certifiedPayoffLine} from "./verified-programme-broadcast.js";
 export interface BroadcastHighlight{
- slotId:string;position:number;category:"CHAMPIONSHIP"|"INJURY"|"TURN"|"ARRIVAL"|"ATTACK"|"MATCH"|"ANGLE";
+ slotId:string;position:number;category:"CHAMPIONSHIP"|"INJURY"|"TURN"|"ARRIVAL"|"ATTACK"|"MATCH"|"ANGLE"|"FINISH"|"PAYOFF";
  headline:string;detail:string;
 }
 type Rated=BroadcastHighlight&{priority:number};
@@ -17,6 +19,9 @@ export function showBroadcastHighlights(
  let strongest:ShowResultEntry|undefined;
  let strongestScore=-1;
  for(const entry of entries){
+  const payoff=entry.programmeChapters?.find(chapter=>chapter.finaleCrowd!==undefined);
+  if(payoff)candidates.push({slotId:entry.slotId,position:entry.position,priority:97,
+   category:"PAYOFF",headline:entry.headline,detail:certifiedPayoffLine(payoff)!});
   if(entry.type==="MATCH"){
    // A rated match is chosen by the simulation's critical score, not
    // the potentially contradictory audience reaction. Legacy receipts use
@@ -27,7 +32,7 @@ export function showBroadcastHighlights(
    if(entry.fallout?.title?.changed){
     const t=entry.fallout.title;
     candidates.push({slotId:entry.slotId,position:entry.position,priority:110,
-     category:"CHAMPIONSHIP",headline:"A new champion is crowned",
+     category:"CHAMPIONSHIP",headline:t.winnerName+" wins the "+t.name,
      detail:t.winnerName+" captures "+t.name+
       (t.priorHolderName?" from "+t.priorHolderName:"")});
    }
@@ -38,6 +43,12 @@ export function showBroadcastHighlights(
      detail:injured+" — "+entry.fallout.injuries.map(x=>
       x.severity.toLowerCase()+" injury").join(", ")});
    }
+   if(entry.fallout?.interference?.outcome==="SUCCESS"||
+    ["FOREIGN_OBJECT","PROTECTED_FINISH","FLASH_PIN"].includes(entry.outcome)){
+    candidates.push({slotId:entry.slotId,position:entry.position,
+     category:"FINISH",priority:entry.crowdResponse>=75?94:70,
+     headline:entry.headline,detail:shortResultColour(entry,entry.slotId)});
+   }
    continue;
   }
   // A refusal is an authored event, but never a successful attack,
@@ -46,25 +57,23 @@ export function showBroadcastHighlights(
   const intent=entry.intent??"";
   if(intent==="TURN_OCCURRED")
    candidates.push({slotId:entry.slotId,position:entry.position,priority:100,
-    category:"TURN",headline:"A dramatic turn",detail:entry.summary});
+    category:"TURN",headline:entry.headline,detail:entry.summary});
   else if(intent==="DEBUT_OCCURRED")
    candidates.push({slotId:entry.slotId,position:entry.position,priority:96,
-    category:"ARRIVAL",headline:"A new arrival",detail:entry.summary});
+    category:"ARRIVAL",headline:entry.headline,detail:entry.summary});
   else if(intent==="ATTACK_OCCURRED")
    candidates.push({slotId:entry.slotId,position:entry.position,priority:82,
-    category:"ATTACK",headline:"A backstage ambush",detail:entry.summary});
-  else if(entry.crowdResponse>=80)
-   candidates.push({slotId:entry.slotId,position:entry.position,priority:65,
+    category:"ATTACK",headline:entry.headline,detail:entry.summary});
+  else if(entry.crowdResponse>=70||entry.segmentContext?.scriptedActions?.length)
+   candidates.push({slotId:entry.slotId,position:entry.position,priority:entry.crowdResponse>=80?84:64,
     category:"ANGLE",headline:entry.headline,detail:entry.summary});
  }
  if(strongest)
   candidates.push({slotId:strongest.slotId,position:strongest.position,
    category:"MATCH",priority:strongest.crowdResponse>=75?86:55,
-   headline:strongest.fallout?.ratingStars!==undefined?
-    "Top-rated match":strongest.crowdResponse>=75?
-     "Match of the night":"Tonight's standout match",
+   headline:strongest.headline,
    detail:(strongest.fallout?.ratingStars===undefined?"":("★ "+
-    strongest.fallout.ratingStars.toFixed(2)+" · "))+strongest.headline});
+    strongest.fallout.ratingStars.toFixed(2)+" · "))+strongest.summary});
  const used=new Set<string>();
  return candidates.sort((a,b)=>b.priority-a.priority||a.position-b.position)
   .filter(c=>{if(used.has(c.slotId))return false;used.add(c.slotId);return true;})

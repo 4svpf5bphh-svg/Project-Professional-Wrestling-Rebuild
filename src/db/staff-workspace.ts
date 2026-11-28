@@ -62,7 +62,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
     CASE WHEN spotlight.programme_id IS NULL THEN NULL ELSE jsonb_build_object(
      'sideA',coalesce(sides.side_a,'Featured cast'),
      'sideB',coalesce(sides.side_b,
-      CASE WHEN spotlight.programme_format='RIVALRY' THEN 'Side B' ELSE '' END),
+      ''),
      'programmeFormat',spotlight.programme_format,
      'heat',spotlight.heat,'lastKind',beat.kind,
      'lastWeekIndex',beat.week_index,'lastWinnerSide',beat.winner_side,

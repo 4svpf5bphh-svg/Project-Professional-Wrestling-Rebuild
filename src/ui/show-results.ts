@@ -1,4 +1,6 @@
 import {formatTvRating} from "../domain/commercial-offers.js";
+import {tvAudienceContext} from "../domain/show-audience.js";
+import {audienceResponseNote,audienceTasteLabel} from "../domain/audience-reaction.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 /** PPW Ringside: a results broadcast, not a spreadsheet of resolution receipts.
  * Player-authored finishes remain sovereign; editorial copy is derived from
@@ -7,7 +9,7 @@ import {activateWorkspaceRoot} from "./workspace-root.js";
 import type {CompletedShowView,CompletedWeekShow,ShowResultEntry} from "../db/show-results-view.js";
 import {projectShowBreakdown} from "./show-breakdown.js";
 import {segmentTemperature} from "../domain/segment-temperature.js";
-import {programmeManagementNote}
+import {programmeManagementNote,certifiedPayoffLine}
  from "../domain/verified-programme-broadcast.js";
 import {postShowHandoff,type NextStepDestination,type PostShowNextStep} from "../domain/post-show-handoff.js";
 import {postShowStaffObservations} from "../domain/post-show-staff-observations.js";
@@ -218,6 +220,8 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    metrics.append(metric("EST. PPV BUYS",report.ppvBuys.toLocaleString("en-GB")));
   if(metrics.childElementCount){
    block.append(title,metrics);
+   if(report.format==="TV"&&report.householdRating!==null&&report.estimatedViewers!==null)
+    block.append(node("p","ppw-audience-context",tvAudienceContext(report.householdRating,report.estimatedViewers)));
    if(report.format==="TV"&&openRatings){
     const compare=document.createElement("button");
     compare.type="button";compare.className="ppw-audience-ratings-link";
@@ -367,13 +371,26 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   append(highlights,node("h2","ppw-ringside-heading","The moments that mattered"));
   for(const item of featured){
    const article=node("article","ppw-ringside-moment");
-   const title=entriesById.get(item.slotId)?.fallout?.title;
+   article.dataset.slotId=item.slotId;
+   article.dataset.category=item.category;
+   const entry=entriesById.get(item.slotId);
+   const title=entry?.fallout?.title;
    if(item.category==="CHAMPIONSHIP"&&title?.division){
     article.classList.add("ppw-ringside-title-change");
     const art=document.createElement("img");
     art.className="ppw-ringside-belt";art.alt="";art.decoding="async";
     art.src=championshipArtworkSource(title.name,title.division,show.promotionName??"");
     article.append(art);
+   }else if(entry){
+    const person=entry.performerIdentities?.find(p=>p.personId===entry.actorIds[0]);
+    const caption=person?.ringName??entry.segmentContext?.actorNames[0]??
+     entry.matchContext?.winnerNames[0];
+    const photo=caption&&createWrestlerPortrait(caption,140,person?.personId);
+    if(photo){
+     photo.classList.add("ppw-ringside-moment-portrait");
+     photo.addEventListener("error",()=>photo.remove(),{once:true});
+     article.append(photo);
+    }
    }
    const copy=node("div","ppw-ringside-moment-copy");
    append(copy,node("h3","",item.headline),node("p","",item.detail),
@@ -420,7 +437,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   if(entry.fallout?.linkedProgrammes)
    append(meta,node("span","ppw-result-programme",
     "● "+entry.fallout.linkedProgrammes+" "+(entry.fallout.linkedProgrammes===1?
-     "RIVALRY":"RIVALRIES")));
+     "STORY":"STORIES")));
   const heading=node("span","ppw-result-headline",review.headline);
   if(entry.fallout?.title?.changed)
    append(meta,node("span","ppw-result-flag ppw-flag-gold","NEW CHAMPION"));
@@ -447,6 +464,14 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   // including when another request holds the editorial claim.
   narrative.textContent=shortResultColour(entry,show.showId);
   append(body,narrative);
+  const payoff=entry.programmeChapters?.map(certifiedPayoffLine).find(Boolean);
+  if(payoff)append(body,node("p","ppw-ringside-audience-note",payoff));
+  if(entry.audienceReaction){
+   const response=entry.audienceReaction;
+   append(body,node("p","ppw-ringside-audience-note",audienceResponseNote(response)),
+    node("small","ppw-ringside-investment",(response.investment>=70?"Strong":
+     response.investment>=52?"Steady":"Low")+" crowd investment"));
+  }
   // The narrative already tells the authenticated, ordered angle script.
   // Do not show a second, mechanical on-screen moments panel.
   // Official finish remains verifiable without repeating the result in a huge box.
@@ -945,6 +970,17 @@ function insertRingsideEditorial(root:HTMLElement,show:CompletedShowView,copy:Ri
   full.insertBefore(conclusion,full.querySelector(".ppw-results-next"));
  }
  for(const slot of copy.slots){
+  const moment=Array.from(root.querySelectorAll<HTMLElement>(".ppw-ringside-moment"))
+   .find(el=>el.dataset.slotId===slot.slotId);
+  // The belt and medical headlines come straight from their specialist receipts.
+  if(moment?.dataset.category!=="CHAMPIONSHIP"&&moment?.dataset.category!=="INJURY"&&
+   moment?.dataset.category!=="PAYOFF"){
+   const heading=moment?.querySelector("h3"),detail=moment?.querySelector("p");
+   if(heading&&detail&&!/\b(?:the action unfolded|the intention was to)\b/i.test(slot.recap)){
+    const lead=slot.recap.split(/\n\s*\n/)[0]?.trim();
+    if(lead&&lead.length<=460){heading.textContent=slot.headline;detail.textContent=lead;}
+   }
+  }
   const report=Array.from(root.querySelectorAll<HTMLElement>(".ppw-ringside-slot"))
    .find(el=>el.dataset.slotId===slot.slotId);
   if(report){

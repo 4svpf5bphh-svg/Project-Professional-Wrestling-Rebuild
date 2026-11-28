@@ -180,6 +180,27 @@
  flex: 1 1 auto;
  min-width: 0;
 }
+.ppw-ringside-moment > .ppw-ringside-moment-portrait {
+ flex: none;
+ width: clamp(54px,17vw,88px);
+ height: auto;
+ aspect-ratio: 4/5;
+ object-fit: cover;
+ object-position: center top;
+ border-radius: 7px;
+ border: 1px solid var(--ringside-line);
+}
+.ppw-ringside-audience-note {
+ border-inline-start: 2px solid var(--ringside-accent);
+ padding-inline-start: 10px;
+ color: var(--ringside-muted);
+ font-size: .88rem;
+}
+#game .ppw-audience-context {
+ margin: 8px 0;
+ font-size: .8rem;
+ line-height: 1.4;
+}
 #game .ppw-ringside-moment h3 {
  font-size: 1.06rem;
  line-height: 1.12;

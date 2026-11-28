@@ -9,13 +9,7 @@ const choice=(items:readonly string[],seed:string,salt:number)=>{
 export function shortResultColour(entry:ShowResultEntry,showId:string):string{
  const key=showId+":"+entry.slotId;
  if(entry.type==="SEGMENT"){
-  const who=entry.segmentContext?.actorNames.join(" & ")||"The featured talent";
-  if(entry.outcome==="REFUSED")return who+" refused to go through with it. The planned moment never happened.";
-  if(entry.outcome==="INTERRUPTED")return who+" never got to finish the moment; the interruption stole the spotlight.";
-  const mood=entry.crowdResponse>=75?"had the crowd hanging on the moment":
-   entry.crowdResponse<45?"struggled to stir the audience":"gave the crowd something to chew over";
-  return who+(entry.segmentKind==="PROMO"||entry.segmentKind==="INTERVIEW"?
-   " took the microphone and ":" took centre stage and ")+mood+".";
+  return entry.summary;
  }
  const winner=entry.matchContext?.winnerNames.join(" & ")||"The winner";
 
@@ -25,9 +19,8 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
  let story:string;
  switch(entry.outcome){
   case "CLEAN_PIN":story=winner+" seized an opening and scored the decisive three-count.";break;
-  case "FLASH_PIN":story=winner+" stole it with "+
-   choice(["a quick inside cradle","a desperate roll-up","a flash counter"],key,4)+".";break;
-  case "SUBMISSION":story=winner+" locked in a submission and forced the decisive tap.";break;
+  case "FLASH_PIN":story=winner+" snatched the decision with a sudden pinfall.";break;
+  case "SUBMISSION":story=winner+" took the decision by submission.";break;
   case "FOREIGN_OBJECT":story=(entry.fallout?.finishCheaterName??winner)+
    " used "+(entry.matchContext?.finishProp?"a "+finishPropLabel(entry.matchContext.finishProp):
     "a concealed weapon")+" out of the referee's sight. "+winner+
@@ -39,7 +32,7 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
   case "INJURY_STOPPAGE":story="The referee waved it off when injury halted the match. "+
    winner+" took the decision.";break;
   case "OVER_THE_TOP_ROPE":story=winner+" survived the final elimination.";break;
-  default:story=winner+" got the win.";
+  default:story=entry.summary;
  }
  const consequences:string[]=[];
  const title=entry.fallout?.title;

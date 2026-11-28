@@ -8,6 +8,7 @@
 export interface CertifiedOvernessMatch{
  slotId:string;personIds:readonly string[];
  crowdResponse:number;ratingStars:number;winnerIds?:readonly string[];
+ supportedUnderdogIds?:readonly string[];
 }
 export interface CertifiedOvernessAngle{
  slotId:string;actorIds:readonly string[];targetIds:readonly string[];
@@ -39,7 +40,9 @@ export function deriveCertifiedOvernessChanges(
   if(!m.slotId||seen.has(m.slotId)||!validIds(m.personIds,30)||
    !validScore(m.crowdResponse,100)||!validScore(m.ratingStars,5)||
    (m.winnerIds!==undefined&&(!validIds(m.winnerIds,30)||
-    m.winnerIds.some(x=>!m.personIds.includes(x)))))
+    m.winnerIds.some(x=>!m.personIds.includes(x))))||
+   (m.supportedUnderdogIds!==undefined&&(!validIds(m.supportedUnderdogIds,30)||
+    m.supportedUnderdogIds.some(x=>!m.personIds.includes(x)||m.winnerIds?.includes(x)))))
    throw new Error("Invalid certified overness match");
   seen.add(m.slotId);
   // Overness can rise in defeat. High-quality, crowd-connecting wrestling
@@ -47,7 +50,8 @@ export function deriveCertifiedOvernessChanges(
   const contribution=clamp((m.crowdResponse-50)/30+
    (m.ratingStars-2.5)*0.25,-2,2.8);
   for(const id of m.personIds)
-   earn(id,contribution+(m.winnerIds?.includes(id)?0.18:0),
+   earn(id,contribution+(m.winnerIds?.includes(id)?0.18:0)+
+    (m.supportedUnderdogIds?.includes(id)?0.8:0),
     contribution*0.48);
  }
  for(const a of angles){

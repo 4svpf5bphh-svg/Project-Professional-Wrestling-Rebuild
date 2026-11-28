@@ -8,7 +8,8 @@ import {readCanonicalMatchLayout,requireSupportedScoringLayout} from "../domain/
 import {simulateBookedTagMatch} from "../simulation/tag-match-simulation.js";
 import {simulateMultiIndividualMatch} from "../simulation/multi-individual-match.js";
 import {isBookableMatchFinish,type MatchFinish} from "../simulation/legacy/match-finishes.js";
-import {normalizeMatchStyle} from "../simulation/legacy/match-style.js";
+import {normalizeMatchStyle,defaultMatchStyleForIntent} from "../simulation/legacy/match-style.js";
+import type {AudienceProfile,AudienceTalent} from "../domain/audience-reaction.js";
 import {readMatchStipulation,permittedStipulationFinishes,stipulationScoringFinish,
  stipulationInjuryRisk,stipulationMinimumMinutes} from "../domain/match-stipulations.js";
 import type {MatchIntent} from "../simulation/legacy/types.js";
@@ -38,7 +39,7 @@ type PersonRow={
   person_id:string;status:string;booking_division:string|null;
   in_ring_quality:number|null;match_craft:number|null;presentation:number|null;
   stamina:number|null;safety:number|null;fatigue:number|null;wear:number|null;
-  popularity:number|null;recognition:number|null;momentum:number|null;
+  popularity:number|null;recognition:number|null;momentum:number|null;career_stage:string|null;
   default_alignment:WrestlerAlignment|null;
 };
 type ChemistryRow={person_a_id:string;person_b_id:string;
@@ -76,10 +77,17 @@ export async function previewArchivedShowMatchScoresInTransaction(
       event_importance:number|null;injury_rate_multiplier:string|number|null;
       media_reach:number|null;alignment_history_loaded:boolean;programme_history_loaded:boolean;
       dirty_finish_history_loaded:boolean;linked_programme_matches:boolean;
+      audience_profile:AudienceProfile|null;
       show_staff:{staffId:string;alumnus:unknown}[]}>(
       `SELECT d.year,d.week,w.seed,d.event_importance,w.injury_rate_multiplier,
           w.alignment_history_loaded,w.programme_history_loaded,
           w.dirty_finish_history_loaded,p.media_reach,
+          CASE WHEN market.market_id IS NOT NULL THEN jsonb_build_object(
+           'interest',market.wrestling_interest,'loyalty',COALESCE(fans.loyalty,50),
+           'home',COALESCE(p.home_market_id=d.market_id,false),
+           'risk',COALESCE(p.ai_risk_tolerance,50),
+           'workrate',COALESCE(p.ai_match_quality_preference,50),
+           'stars',COALESCE(p.ai_star_preference,50)) END AS audience_profile,
           ARRAY(SELECT jsonb_build_object('staffId',employee.staff_id,
            'alumnus',${staffAlumnusSql("employee")}) FROM ppw_staff_employments employee
            WHERE employee.world_id=d.world_id
@@ -100,6 +108,10 @@ export async function previewArchivedShowMatchScoresInTransaction(
           AND p.promotion_id=d.promotion_id AND p.lifecycle='ACTIVE'
         JOIN ppw_week_resource_clearances c ON c.world_id=d.world_id
           AND c.year=d.year AND c.week=d.week
+        LEFT JOIN ppw_markets market ON market.world_id=d.world_id
+          AND market.market_id=d.market_id
+        LEFT JOIN ppw_promotion_market_states fans ON fans.world_id=d.world_id
+          AND fans.promotion_id=d.promotion_id AND fans.market_id=market.market_id
         WHERE d.world_id=$1 AND d.promotion_id=$2 AND d.draft_id=$3
           AND d.status='SUBMITTED' FOR UPDATE OF w`,
       [input.worldId,input.promotionId,input.showId],
@@ -168,7 +180,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
         THEN 'ACTIVE' ELSE p.status END AS status,
         p.booking_division,p.in_ring_quality,p.match_craft,
         p.presentation,p.stamina,p.safety,p.fatigue,p.wear,
-        p.popularity,p.recognition,p.momentum,p.default_alignment
+        p.popularity,p.recognition,p.momentum,p.default_alignment,p.career_stage
         FROM ppw_people p WHERE p.world_id=$1 AND p.person_id=ANY($2::text[])`,
       [input.worldId,allPeople,(show.year-1)*52+show.week-1],
     );
@@ -512,6 +524,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
       }
     }
     let showProgrammePreview:ReturnType<typeof evaluateArchivedProgrammeReactions>|null=null;
+    const audienceMemory=new Map<string,{heat:number;repetition:number;progressed:boolean}>();
     // A genuinely booked rivalry has its own canonical history even when
     // historical Genesis imports are incomplete. Unlinked shows remain neutral.
     if(showPacingPreview!==null&&
@@ -530,18 +543,30 @@ export async function previewArchivedShowMatchScoresInTransaction(
       if(ids.length>500)throw new Error("Programme context exceeds bounded show scope");
       const programmes=ids.length===0?[]:await tx.query<{
         programme_id:string;promotion_id:string;status:"ACTIVE"|"INACTIVE"|"COMPLETED";
-        heat:number|null;repetition:number;
+        heat:number|null;repetition:number;last_kind:string|null;
       }>(
-        `SELECT programme_id,promotion_id,status,heat,repetition
-           FROM ppw_programmes WHERE world_id=$1 AND promotion_id=$2
-             AND programme_id=ANY($3::text[])`,
-        [input.worldId,input.promotionId,ids],
+        `SELECT p.programme_id,p.promotion_id,p.status,p.heat,p.repetition,
+          (SELECT a.kind FROM ppw_programme_resolved_activities a
+           WHERE a.world_id=p.world_id AND a.promotion_id=p.promotion_id
+            AND a.programme_id=p.programme_id AND a.week_index BETWEEN $4 AND $5
+           ORDER BY a.week_index DESC,a.show_id DESC,a.slot_id DESC LIMIT 1) AS last_kind
+           FROM ppw_programmes p WHERE p.world_id=$1 AND p.promotion_id=$2
+             AND p.programme_id=ANY($3::text[])`,
+        [input.worldId,input.promotionId,ids,Math.max(0,(show.year-1)*52+show.week-4),(show.year-1)*52+show.week-2],
       );
       if(programmes.length!==ids.length)throw new Error("Missing linked canonical programme");
       const byMatch=new Map<string,string[]>();
       for(const link of links){
         const arr=byMatch.get(link.slot_id)??[];
         arr.push(link.programme_id);byMatch.set(link.slot_id,arr);
+      }
+      const programmeById=new Map(programmes.map(p=>[p.programme_id,p]));
+      for(const [slotId,linked] of byMatch){
+       const stories=linked.map(id=>programmeById.get(id)!).filter(p=>p.status==="ACTIVE");
+       if(stories.length)audienceMemory.set(slotId,{
+        heat:Math.max(...stories.map(p=>p.heat??50)),repetition:Math.max(...stories.map(p=>p.repetition)),
+        progressed:stories.some(p=>p.last_kind==="SEGMENT"),
+       });
       }
       showProgrammePreview=evaluateArchivedProgrammeReactions(
         matches.map(m=>({matchId:m.slot_id,promotionId:input.promotionId,
@@ -642,7 +667,24 @@ export async function previewArchivedShowMatchScoresInTransaction(
       return [{slotId:slot.slot_id,championshipId:payload.championshipId,
        participants:ids.map(x=>x.personId)}];
     });
+    const audienceMatches=show.audience_profile?pacingCard.map((match,i)=>{
+     const layout=layouts[i]!;
+     const style=match.style??defaultMatchStyleForIntent(match.intent);
+     const talent:AudienceTalent[]=layout.participants.map(({personId:id})=>{
+      const p=interfererProfiles.get(id)!;
+      return {id,popularity:p.popularity!,recognition:p.recognition!,
+       stage:p.career_stage,alignment:baseAlignments.get(id)??null};
+     });
+     const stipulation=projections[i]!.stipulation;
+     return {slotId:match.matchId,technical:style.technical,
+      spectacle:Math.max((style.intensity+style.risk+style.epic)/3,
+       ["HARDCORE","TLC","TABLES","LADDER","STEEL_CAGE"].includes(stipulation)?75:0),
+      story:style.story,tag:layout.family==="TEAMS",women:divisions.get(talent[0]!.id)==="WOMEN",
+      sides:layout.sides.map(s=>({id:s.sideId,people:s.participants.map(p=>p.personId)})),talent,
+      memory:audienceMemory.get(match.matchId)};
+    }):[];
     return {titleBookings,tagTitleBookings,eventImportance:show.event_importance,
+     audienceProfile:show.audience_profile,audienceMatches,
      worldId:input.worldId,promotionId:input.promotionId,showId:input.showId,
       year:show.year,week:show.week,stage:"PRE_INJURY_PRE_INTERFERENCE_PRE_SHOW_FLOW" as const,
       projections,showPacingPreview,showAlignmentPreview,showProgrammePreview,showFinishPreview,showMatchContextPreview,

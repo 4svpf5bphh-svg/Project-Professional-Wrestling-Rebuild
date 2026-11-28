@@ -78,6 +78,10 @@ html[data-ppw-screen="backstage"] {
 
 #navigation .ppw-nav-group { padding-block: 4px; }
 #navigation .ppw-nav-group h3 { color: var(--ppw-focus); margin-block-end: 4px; }
+#navigation .ppw-nav-department{display:flex;align-items:center;gap:8px}
+#navigation .ppw-nav-department-icon{display:grid;place-items:center;width:24px;height:24px;
+ border:1px solid var(--ppw-outline);border-radius:6px;font-size:14px;color:var(--ppw-focus)}
+#navigation .ppw-nav-drawer-entry{min-height:44px;letter-spacing:normal;overflow-wrap:anywhere}
 #navigation .ppw-nav-drawer-entries { column-gap: 12px; }
 
 #navigation .ppw-nav-drawer-close {

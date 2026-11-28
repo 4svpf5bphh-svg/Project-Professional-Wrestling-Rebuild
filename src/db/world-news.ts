@@ -224,11 +224,14 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    CHALLENGE:other?pair+" share the ring for a challenge":lead+" involved in an on-air challenge"
   }:{};
   const reaction=Number(s.angle_crowd);
+  const recap=s.story_json as {headline?:unknown;summary?:unknown}|null;
+  const reported=typeof recap?.headline==="string"&&!!lead&&recap.headline.includes(lead)&&
+   typeof recap.summary==="string"&&!/the action unfolded|the intention was to/i.test(recap.summary);
   add("OFFICIAL",s,"angle:"+s.show_id+":"+s.slot_id,
-   (headlines[s.kind]??name(s.kind))+" at "+s.show_name,
-   (cast.length?cast.join(", ")+" featured in the "+name(s.kind).toLowerCase():
+   (reported?String(recap!.headline):headlines[s.kind]??name(s.kind))+" at "+s.show_name,
+   (reported?String(recap!.summary):(cast.length?cast.join(", ")+" featured in the "+name(s.kind).toLowerCase():
     "The "+name(s.kind).toLowerCase()+" played out")+" on "+s.promotion_name+
-   "'s "+s.show_name+"."+ (reaction>=80?" The segment drew a strong crowd reaction.":""),
+   "'s "+s.show_name+".")+ (reaction>=80?" The segment drew a strong crowd reaction.":""),
    "ANGLE");
  }
  for(const s of [...bouts].filter(x=>x.actual_finish==="FOREIGN_OBJECT"||
@@ -379,7 +382,7 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
   ];
   const pool=(seed>>>0)%5<2?rowdy:ordinary;
   const selected=pool[(seed>>>16)%pool.length]!;
-  const report=[selected[0],selected[1]+" The story has not been independently verified."] as const;
+  const report=selected;
   if(appeared.length&&(seed>>>0)%5!==0)
    add("DIRT",talk,"wild:"+talk.show_id,report[0],report[1],"EVENT");
  }

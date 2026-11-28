@@ -248,7 +248,11 @@ function renderNavigation(section:HostSection){
  const groups=el("div","ppw-nav-groups");
  for(const group of HOST_MORE_GROUPS){
   const sectionGroup=el("section","ppw-nav-group");
-  sectionGroup.append(el("h3","",group.label));
+  const heading=el("h3","ppw-nav-department");
+  const icon=el("span","ppw-nav-department-icon",group.icon);
+  icon.setAttribute("aria-hidden","true");
+  heading.append(icon,document.createTextNode(group.label));
+  sectionGroup.append(heading);
   const entries=el("div","ppw-nav-drawer-entries");
   for(const [id,label] of group.destinations){
    if(id==="admin"&&!session?.canManualAdvance&&!session?.canAiBenchmark)continue;
