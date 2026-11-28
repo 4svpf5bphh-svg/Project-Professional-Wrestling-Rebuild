@@ -1,7 +1,7 @@
 import {randomUUID} from "node:crypto";
 import {mkdir} from "node:fs/promises";
 import {join,resolve} from "node:path";
-import {expect,test,type Page} from "@playwright/test";
+import {expect,test,type Locator,type Page} from "@playwright/test";
 import {postgresPool} from "../../src/db/postgres.js";
 import {withWorldTransaction} from "../../src/db/transaction.js";
 import type {CompletedShowView} from "../../src/db/show-results-view.js";
@@ -16,12 +16,13 @@ const ref=(refId:string)=>({kind:"PERSON",refId});
 const evidence=process.env.PPW_M8_EVIDENCE;
 const baseline=process.env.PPW_M8_BASELINE==="1";
 
-async function capture(page:Page,name:string){
+async function capture(page:Page,name:string,target?:Locator){
  if(!evidence)return;
  await mkdir(evidence,{recursive:true});
  const original=page.viewportSize()!;
  for(const width of [320,390,430,1280]){
   await page.setViewportSize({width,height:width>600?900:original.height});
+  if(target)await target.scrollIntoViewIfNeeded();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({path:join(evidence,name+"-"+width+".png"),animations:"disabled"});
  }
@@ -141,11 +142,12 @@ test("a signed season preserves the booker's decisions, crowd memory and offline
    await visit("home");
    await page.getByRole("button",{name:/Read Ascension/}).first().tap();
    await expect(page.getByRole("heading",{name:"The moments that mattered"})).toBeVisible();
-   await capture(page,"ringside-highlights");
+   await capture(page,"ringside-highlights",page.locator(".ppw-ringside-moments"));
    await page.getByRole("button",{name:"Read the moment"}).first().tap();
    await expect(page.locator(".ppw-ringside-slot").first()).toBeVisible();
    if(!baseline)await expect(page.locator(".ppw-ringside-slot[data-slot-id='brawl']")).toContainText("steel chair");
-   await capture(page,"ringside-full-show");
+   await capture(page,"ringside-brawl",page.locator(".ppw-ringside-slot[data-slot-id='brawl']"));
+   await capture(page,"ringside-promo",page.locator(".ppw-ringside-slot[data-slot-id='promo']"));
    await page.getByRole("button",{name:"After the Bell"}).tap();
    await capture(page,"after-the-bell");
    await page.reload();
@@ -175,7 +177,7 @@ test("a signed season preserves the booker's decisions, crowd memory and offline
    await expect(thread.locator(".ppw-hot-tag-news-post").first()).toBeVisible();
    await thread.scrollIntoViewIfNeeded();await capture(page,"hot-tag");
    await page.getByRole("button",{name:"Dirt Sheets"}).tap();
-   await expect(page.getByRole("button",{name:"Dirt Sheets"})).toHaveAttribute("aria-pressed","true");
+   await expect(page.getByRole("button",{name:"Dirt Sheets"})).toHaveAttribute("aria-current","page");
    await capture(page,"dirt-sheets");
    await advance(3);
    await prepare("tv-4",[{slotId:"main",payload:bout(technical,"CLEAN_PIN","COMPETITIVE")}],[],["main"]);

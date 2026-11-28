@@ -135,6 +135,10 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
    await capture(page,"booking-room");
    await book(page,"Alex Shelley","Chris Sabin");
    if(!baseline){
+    const summary=page.locator(".ppw-card-box-office");
+    await expect(summary).toContainText("Estimated profit");
+    await expect(summary).toContainText("Venue occupancy");
+    await summary.scrollIntoViewIfNeeded();await capture(page,"box-office-forecast");
     const forecast=page.locator(".ppw-card-event-finance");
     await forecast.locator("summary").tap();
     await expect(forecast).toContainText("Confirmed ticket demand");
