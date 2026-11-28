@@ -109,14 +109,14 @@
  min-height:44px;
  background:var(--booking-panel);
  border:1px solid var(--booking-line);
- border-radius:6px;
+ border-radius:var(--ppw-action-radius,10px);
  font-size:13px;
 }
 
 #game .ppw-card-booking .ppw-booking-fast .ppw-primary {
- color:#20190e;
- background:var(--booking-accent);
- border-color:var(--booking-accent);
+ color:var(--ppw-action-primary-ink,#20190e);
+ background:var(--ppw-action-primary,var(--booking-accent));
+ border-color:var(--ppw-action-primary,var(--booking-accent));
  box-shadow:none;
 }
 

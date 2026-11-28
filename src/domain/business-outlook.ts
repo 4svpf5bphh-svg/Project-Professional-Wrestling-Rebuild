@@ -3,6 +3,7 @@ export interface WeeklyBusinessCommitments {
  wrestlerWages:number;
  staffWages:number;
  plannedVenueHire:number;
+ plannedBaseShowCosts?:number;
 }
 
 /** Cash scenario based on the terms already in force. A deal still pays in
@@ -12,7 +13,7 @@ export function businessOutlook(input:{
  weeks:readonly WeeklyBusinessCommitments[];
  deals:readonly {kind:"BROADCAST"|"SPONSOR";endWeekIndex:number;baselineIncome:number}[];
 }){
- let balance=input.cash,afterVenueHire=input.cash;
+ let balance=input.cash,afterPlannedShows=input.cash;
  return input.weeks.map(week=>{
   const expired=input.deals.filter(deal=>deal.endWeekIndex<week.weekIndex);
   const media=expired.find(deal=>deal.kind==="BROADCAST")?.baselineIncome??input.media;
@@ -20,7 +21,7 @@ export function businessOutlook(input:{
   const income=media+sponsor;
   const outgoings=input.overhead+week.wrestlerWages+week.staffWages;
   balance+=income-outgoings;
-  afterVenueHire+=income-outgoings-week.plannedVenueHire;
-  return {...week,income,outgoings,balance,afterVenueHire};
+  afterPlannedShows+=income-outgoings-week.plannedVenueHire-(week.plannedBaseShowCosts??0);
+  return {...week,income,outgoings,balance,afterPlannedShows};
  });
 }

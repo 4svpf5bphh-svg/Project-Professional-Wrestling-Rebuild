@@ -140,6 +140,23 @@ export function certifiedCircuitSponsorLift(e:CommercialEvidence):number{
   (c.ownAvgAttendance-c.rivalAvgAttendance)/
    Math.max(100,c.rivalAvgAttendance)*.13));
 }
+export const commercialEntryRequirements:Readonly<Record<string,{
+ shows:number;crowd:number;tiers?:readonly string[];ratingRatio?:number;
+}>>={
+ BROADCAST_STABLE:{shows:3,crowd:48},
+ BROADCAST_GROWTH:{shows:3,crowd:48},
+ BROADCAST_INDIE:{shows:6,crowd:60},
+ BROADCAST_ARCHIVE:{shows:8,crowd:65},
+ BROADCAST_TV:{shows:9,crowd:72,tiers:["NATIONAL","GLOBAL"],ratingRatio:.75},
+ BROADCAST_GLOBAL:{shows:12,crowd:80,tiers:["GLOBAL"],ratingRatio:.9},
+ SPONSOR_LOCAL:{shows:3,crowd:48},
+ SPONSOR_GEAR:{shows:3,crowd:55},
+ SPONSOR_FOOD:{shows:6,crowd:60},
+ SPONSOR_PARTNER:{shows:6,crowd:60},
+ SPONSOR_TECH:{shows:10,crowd:70,tiers:["RISING","NATIONAL","GLOBAL"],ratingRatio:.7},
+ SPONSOR_LUXURY:{shows:10,crowd:76,tiers:["NATIONAL","GLOBAL"],ratingRatio:.8}
+};
+
 export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
  const count=e.completedShows,crowd=e.averageCrowd??0,reach=e.mediaReach;
  const sample=(e.recentTvEpisodes??0)>=2&&Number.isFinite(e.averageTvRating);
@@ -150,10 +167,12 @@ export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
  const earnedPremium=sample?Math.max(-.06,Math.min(.24,(ratio-1)*.17)):0;
  const verifiedPpvLift=certifiedPremiumSponsorLift(e);
  const circuitLift=certifiedCircuitSponsorLift(e);
- if(count<3||crowd<48)return [];
  const offers:CommercialOffer[]=[];
  const add=(code:string,kind:CommercialKind,base:number,percent:number,
   reachPercent:number,termWeeks:13|26|52,description:string,obligation:string)=>{
+  const entry=commercialEntryRequirements[code]!;
+  if(count<entry.shows||crowd<entry.crowd||entry.tiers&&!entry.tiers.includes(e.tier)||
+   entry.ratingRatio!==undefined&&sample&&ratio<entry.ratingRatio)return;
   const company=COMMERCIAL_COMPANIES[code]!;
   // Identity copy lives in the already-shipped client catalogue; do not
   // transfer it repeatedly in every Business workspace RPC.
@@ -181,21 +200,16 @@ export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
   add("BROADCAST_GROWTH","BROADCAST",base,.04,.17,26,
    "Smaller guarantee, much wider streaming distribution.",
    "Maintain regular shows and grow the audience.");
-  if(count>=6&&crowd>=60)
-   add("BROADCAST_INDIE","BROADCAST",base,.09,.12,13,
+  add("BROADCAST_INDIE","BROADCAST",base,.09,.12,13,
     "An indie-friendly short-term deal with flexible programming.",
     "Keep delivering lively shows; no exclusivity beyond this agreement.");
-  if(count>=8&&crowd>=65)
-   add("BROADCAST_ARCHIVE","BROADCAST",base,.11,.11,52,
+  add("BROADCAST_ARCHIVE","BROADCAST",base,.11,.11,52,
     "Build a season-long streaming library and distribution reach.",
     "Produce regular broadcasts through the contracted year.");
-  if(["NATIONAL","GLOBAL"].includes(e.tier)&&count>=9&&crowd>=72&&
-  (!sample||ratio>=.75))
-   add("BROADCAST_TV","BROADCAST",base,.2,.2,52,
+  add("BROADCAST_TV","BROADCAST",base,.2,.2,52,
     "Top-flight weekly television and a long exclusive commitment.",
     "Keep delivering major-event calibre shows.");
-  if(e.tier==="GLOBAL"&&count>=12&&crowd>=80&&(!sample||ratio>=.9))
-   add("BROADCAST_GLOBAL","BROADCAST",base,.23,.24,52,
+  add("BROADCAST_GLOBAL","BROADCAST",base,.23,.24,52,
     "Prime-time global distribution with demanding prestige expectations.",
     "A full year of major-scale shows and an exclusive broadcast slot.");
  }
@@ -204,26 +218,19 @@ export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
   add("SPONSOR_LOCAL","SPONSOR",base,.08,0,13,
    "An eccentric local outfit happy to put its name on the ring apron.",
    "Keep staging shows. A taste for hardcore wrestling is a preference, not a requirement.");
-  if(count>=3&&crowd>=55)
-   add("SPONSOR_GEAR","SPONSOR",base,.09,0,26,
+  add("SPONSOR_GEAR","SPONSOR",base,.09,0,26,
     "Blue-collar support for the hard-working regional circuit.",
     "Keep promoting dependable events.");
-  if(count>=6&&crowd>=60){
-   add("SPONSOR_FOOD","SPONSOR",base,.12,0,13,
+  add("SPONSOR_FOOD","SPONSOR",base,.12,0,13,
     "A memorable independent sponsor with an appetite for big moments.",
     "Remain active and keep the audience entertained.");
-   add("SPONSOR_PARTNER","SPONSOR",base,.16,0,52,
+  add("SPONSOR_PARTNER","SPONSOR",base,.16,0,52,
     "A principal sponsor backing athletic spectacle for a full year.",
     "Maintain a strong profile across the contracted year.");
-  }
-  if(["RISING","NATIONAL","GLOBAL"].includes(e.tier)&&count>=10&&crowd>=70&&
-   (!sample||ratio>=.7))
-   add("SPONSOR_TECH","SPONSOR",base,.18,0,26,
+  add("SPONSOR_TECH","SPONSOR",base,.18,0,26,
     "Digital-first sponsorship for a growing and engaged fanbase.",
     "Sustain consistent shows and a distinctive on-screen identity.");
-  if(["NATIONAL","GLOBAL"].includes(e.tier)&&count>=10&&crowd>=76&&
-   (!sample||ratio>=.8))
-   add("SPONSOR_LUXURY","SPONSOR",base,.2,0,52,
+  add("SPONSOR_LUXURY","SPONSOR",base,.2,0,52,
     "Prestige partnership for an established, polished promotion.",
     "Present major shows with broadcast-quality consistency.");
  }

@@ -47,6 +47,9 @@
 .ppw-business-outlook-week summary strong{margin-left:auto}
 .ppw-business-outlook-line{min-height:34px;padding:5px 0 5px 1.5em;color:#c4d4e2}
 .ppw-business-outlook .ppw-business-desk-link{margin-top:8px}
+.ppw-business-growth{margin:12px 0;padding:14px;border:1px solid #456378;border-radius:12px;background:#132839}
+.ppw-business-growth h3{margin:0 0 6px;font-size:17px}
+.ppw-business-growth p{margin:7px 0;font-size:13px;line-height:1.45}
 .ppw-business-show{background:#1b3244;margin:10px 0;border-radius:12px;
  border:1px solid rgba(139,200,236,.18)}
 .ppw-business-show>summary{padding:14px;cursor:pointer;display:flex;

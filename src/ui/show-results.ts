@@ -529,7 +529,8 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   const number=(value:string)=>BigInt(value).toLocaleString("en-GB");
   const usd=(value:string)=>"$"+number(value);
   fact("LIVE ATTENDANCE",show.economics.attendance.toLocaleString("en-GB"),
-   "Recorded event attendance");
+   show.economics.bookedDemand===undefined?"Recorded event attendance":
+    show.economics.bookedDemand.toLocaleString("en-GB")+" tickets in demand when confirmed, before venue capacity and weekly competition");
   fact("TICKET GATE",usd(show.economics.gateRevenue),"Recorded ticket receipts");
   fact("EVENT COST",usd(show.economics.totalCost),
    "Includes venue, production, travel and appearance fees");
@@ -537,9 +538,18 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    (BigInt(show.economics.netResult)<0n?"−$":"$")+
     number(BigInt(show.economics.netResult)<0n?
      (-BigInt(show.economics.netResult)).toString():show.economics.netResult),
-   "Event-only P&L; not the promotion's overall weekly profit");
+   "Ticket gate less venue, production, travel and appearance fees");
  }
  overview.append(scoreWrap,pulseRow,facts);
+ if(show.economics?.attendanceBasis){
+  const {attendance,bookedDemand,attendanceBasis}=show.economics;
+  const context=[];
+  if(bookedDemand!==undefined&&attendanceBasis.competitiveDemand<bookedDemand)
+   context.push("Competing shows reduced demand to "+attendanceBasis.competitiveDemand.toLocaleString("en-GB")+" before attendance variation.");
+  if(attendance===attendanceBasis.venueCapacity)
+   context.push("The venue sold out at "+attendance.toLocaleString("en-GB")+" seats.");
+  if(context.length)overview.append(node("p","ppw-manager-snapshot-note",context.join(" ")));
+ }
  if(show.economics)overview.append(node("p","ppw-manager-snapshot-note",
   "Appearance fees are included in event costs but already settled by World accounting. "+
   "Event profit/loss is not a second cash payment; weekly salaries and other business costs are separate."));
@@ -576,6 +586,11 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
  if(handoff.actions.length)management.append(choices);
  if(openNext){
   const onwards=node("div","ppw-ringside-onwards");
+  if(show.economics&&BigInt(show.economics.netResult)<0n)
+   onwards.append(control("Review cash and commitments","ppw-ringside-text-button",()=>openNext("finances")));
+  if(show.audience?.format==="TV"&&show.audience.householdRating!==null||
+   show.audience?.format==="PPV"&&show.audience.ppvBuys!==null)
+   onwards.append(control("Review broadcaster and sponsor terms","ppw-ringside-text-button",()=>openNext("commercials")));
   onwards.append(control("Prepare a future event","ppw-ringside-text-button",()=>openNext("planner")),
    control("Promoter’s Office","ppw-ringside-text-button",()=>openNext("home")));
   management.append(onwards);

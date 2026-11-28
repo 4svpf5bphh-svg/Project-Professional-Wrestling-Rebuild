@@ -31,6 +31,7 @@ import {promotionBrand} from "../../../src/ui/broadcast-identity.js";
 
 import "../ppw-brand.css";
 import "../promoter-journey.css";
+import "../premium-controls.css";
 import {renderFirstShowGuide} from "./first-show-guide.js";
 import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js";
 
@@ -199,7 +200,7 @@ function renderBottomNavigation(section:HostSection){
   decorateTab(link,tab.key,tab.label);bar.append(link);
  }
  const more=button("More",()=>{
-  drawerExpanded=true;renderNavigation(section);
+  drawerExpanded=true;renderNavigation(readHostSection(location.hash));
   navigation.querySelector<HTMLButtonElement>(".ppw-nav-drawer-close")?.focus();
  });
  more.className="ppw-bottom-tab";more.setAttribute("aria-haspopup","dialog");

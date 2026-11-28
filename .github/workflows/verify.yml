@@ -922,6 +922,16 @@ jobs:
         run: |
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0169_delegated_contract_renewals.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0170_backstage_promise_book.sql
+      - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
+        env:
+          PGPASSWORD: ppw_test
+          PPW_M8_DATABASE_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_ci
+          PPW_M8_FULL_JOURNEY: '1'
+          PPW_M8_COMMERCIAL: '1'
+          PPW_M8_REDUCED_MOTION: '1'
+        run: |
+          createdb -h localhost -U ppw_test -T ppw_test ppw_m8_ci
+          node scripts/ppw.mjs playtest milestone9-business.spec.ts milestone8-authenticated.spec.ts milestone8-multiplayer.spec.ts
       - name: Verify real concurrent claims and transaction rollback
         env:
           PPW_NEON_TEST_URL: postgres://ppw_test:ppw_test@localhost:5432/ppw_test

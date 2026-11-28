@@ -448,8 +448,9 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   updateMinimum();
   editor.append(minimumNotice,adviser,quote,affordability);
   if(port.openBusiness)editor.append(btn("Check company finances →",()=>port.openBusiness?.()));
-  editor.append(btn(sending?"Sending…":"Submit offer",
-   ()=>void send(personId),sending));
+  const submit=btn(sending?"Sending…":"Submit offer",()=>void send(personId),sending);
+  submit.dataset.ppwAction="primary";
+  editor.append(submit);
   return editor;
  }
  function render(){

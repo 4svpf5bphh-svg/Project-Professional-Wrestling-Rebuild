@@ -279,6 +279,7 @@ export function mountWorldHomePage(root:HTMLElement,scope:Scope,
    openCompletedShow:openCompletedShow??(showId=>{void mountResultsPage(root,{...scope,showId},
     ()=>mountWorldHomePage(root,scope),"home");}),
   business:go("business",()=>mountBusinessDesk(root,businessPort(root,scope,call))),
+  finances:go("finances",()=>mountBusinessDesk(root,businessPort(root,scope,call),"FINANCES")),
   ratingsWar:()=>{
    if(typeof window!=="undefined")window.location.hash="#/business/ratings";
   },
@@ -594,7 +595,7 @@ function businessPort(root:HTMLElement,scope:Scope,
    back:()=>mountBusinessDesk(root,businessPort(root,scope,call))
   }),
   openResults:showId=>{void mountResultsPage(root,{...scope,showId},
-    ()=>mountBusinessDesk(root,businessPort(root,scope,call)),"business");},
+    ()=>mountBusinessDesk(root,businessPort(root,scope,call),"EVENTS"),"business");},
   openRoster:()=>mountRosterMarket(root,rosterMarketPort(root,scope,call),"ROSTER"),
   openStaff:()=>{window.location.hash=hostSectionHash("staff");},
   openContracts:()=>mountContractDesk(root,contractPort(call,root,scope),

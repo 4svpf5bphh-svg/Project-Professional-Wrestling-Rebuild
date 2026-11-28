@@ -434,6 +434,18 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      " · Appearance "+money(c.appearanceFee)),
      el("p","ppw-muted","Role: "+title(c.roleExpectation)+
      " · Creative control: "+title(c.creativeControl)));
+    if(c.recognition!=null&&c.popularity!=null){
+     const share=view!.talentBudget?.currentGuarantees??0;
+     const bill=share>0&&c.weeklyGuarantee>0&&c.weeksRemaining>0?" · "+
+      Math.round(100*c.weeklyGuarantee/share)+"% of current wrestler wages":"";
+     const evidence=el("p","ppw-contract-commercial-value",
+      "Audience recognition "+Math.round(c.recognition)+" · Popularity "+Math.round(c.popularity)+bill);
+     body.append(evidence);
+     if(c.careerStage==="PROSPECT")body.append(el("p","ppw-muted",
+      "Prospect · Compare the cost of regular dates with the audience they reach as their role grows."));
+     else if(c.careerStage==="SPECIAL_ATTRACTION"||c.careerStage==="VETERAN")body.append(el("p","ppw-muted",
+      "Consider the gate and availability for the dates you want to feature them."));
+    }
     if(port.openWrestler)body.append(btn("Wrestler profile ↗",
      ()=>port.openWrestler?.(c.personId)));
     const freeWeeks=c.maxAdditionalDates??Math.max(0,2*c.weeksRemaining-(c.remainingDates??0));
@@ -469,6 +481,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
        contractId:c.contractId,additionalDates:values.dates,
        additionalPayment:values.payment}),"Additional-dates offer submitted.");
      },!editable());
+     submit.dataset.ppwAction="primary";
      section.append(el("small","ppw-contract-renew-hint",
       "Maximum "+maxExtra+" further "+(maxExtra===1?"date":"dates")+
       " before expiry · one booked appearance per week"),

@@ -206,3 +206,13 @@ border-radius:10px;background:#10202d;color:#fff;border:1px solid #688995;paddin
 .ppw-planner-outline-weeks>.ppw-planner-button:focus-visible{
  outline:2px solid #9feaf1;outline-offset:2px}
 .ppw-planner-outline-label{display:block;margin:12px 0}
+.ppw-planner-event-finance{margin:12px 0;padding:14px;background:#132839;border:1px solid #456378;border-radius:14px}
+.ppw-planner-event-finance h3{margin:0 0 6px;font-size:17px}
+.ppw-planner-event-finance p{font-size:13px;line-height:1.45;color:#c1d3e1}
+.ppw-planner-finance-figures{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:13px}
+.ppw-planner-finance-figures dd{margin:0;text-align:right;font-weight:750;font-variant-numeric:tabular-nums}
+.ppw-planner-event-finance .ppw-planner-finance-risk{color:#ffca9c;font-weight:700}
+.ppw-planner-finance-comparison{border-top:1px solid #456378}
+.ppw-planner-finance-comparison summary{display:list-item;min-height:44px;padding:13px 0;cursor:pointer;font-weight:700}
+.ppw-planner-finance-venue{padding:9px 0;border-top:1px solid #314b5f}
+.ppw-planner-finance-venue p{margin:4px 0 8px}

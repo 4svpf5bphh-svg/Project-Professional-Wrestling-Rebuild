@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {previewEventFinances,type EventFinanceContext} from "../src/domain/event-financial-preview.js";
+import {businessOutlook} from "../src/domain/business-outlook.js";
+
+test("a larger building can lose money despite a bigger gate",()=>{
+ const context:EventFinanceContext={tier:"LOCAL",eventType:"REGULAR",ticketStrategy:"STANDARD",
+  mediaReach:75,away:false,marketId:"home",capacity:1500,weeklyHireCost:8500,
+  market:{audiencePotential:70,wrestlingInterest:78,spendingIndex:100},
+  local:{awareness:64,liveStrength:70,loyalty:59}};
+ const options={people:[{recognition:70,popularity:78,presentation:82}],participants:2,
+  appearanceFees:3500};
+ const modest=previewEventFinances(context,options);
+ const ambitious=previewEventFinances({...context,capacity:18000,weeklyHireCost:820000},options);
+ assert.ok(ambitious.gate>modest.gate);
+ assert.ok(modest.net>0);
+ assert.ok(ambitious.net<0);
+ assert.equal(modest.costs,24000);
+ assert.ok(Math.round(modest.breakEven*modest.ticketYield)>=modest.costs);
+ assert.ok(Math.round((modest.breakEven-1)*modest.ticketYield)<modest.costs);
+ const locked=previewEventFinances(context,{...options,frozenDemand:600,frozenTicketYield:32});
+ assert.equal(locked.gate,19200);
+});
+
+test("signed wages and deal expiry affect different weeks, and planned hire is conditional",()=>{
+ const weeks=businessOutlook({cash:10000,media:10000,sponsor:1000,overhead:3000,
+  deals:[{kind:"BROADCAST",endWeekIndex:51,baselineIncome:2000}],weeks:[
+   {weekIndex:51,wrestlerWages:4000,staffWages:1000,plannedVenueHire:5000},
+   {weekIndex:52,wrestlerWages:4500,staffWages:0,plannedVenueHire:0}
+  ]});
+ assert.deepEqual(weeks.map(week=>[week.income,week.outgoings,week.balance,week.afterPlannedShows]),[
+  [11000,8000,13000,8000],[3000,7500,8500,3500]
+ ]);
+});

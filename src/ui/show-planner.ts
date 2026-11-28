@@ -1,11 +1,14 @@
 import {activateWorkspaceRoot} from "./workspace-root.js";
-import type {PlannerView,PlannerWeek,PlanWeekInput} from "../db/planner-workspace.js";
+import type {PlannerVenue,PlannerView,PlannerWeek,PlanWeekInput} from "../db/planner-workspace.js";
 import type {CreativeWeekOutline} from "../domain/creative-outline.js";
 
 
 import type {CalendarPlanningTarget} from "./world-calendar.js";
 import {venuePressureCount,freeVenueDays} from "./planner-venue-pressure.js";
 import {buildSixWeekProduction,type SixWeekBuild} from "../domain/six-week-production-board.js";
+import {previewEventFinances} from "../domain/event-financial-preview.js";
+const ticketStrategies=["ACCESSIBLE","STANDARD","PREMIUM","PRESTIGE"] as const;
+const tickets=(n:number)=>n.toLocaleString("en-GB");
 export interface PlannerPort {
  load():Promise<PlannerView>;
  save(input:Omit<PlanWeekInput,"worldId"|"promotionId"|"playerId">):Promise<unknown>;
@@ -547,12 +550,65 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
      "ppw-planner-venue-clear"));
    }
    const ticket=document.createElement("select");ticket.setAttribute("aria-label","Ticket strategy");
-   for(const value of ["ACCESSIBLE","STANDARD","PREMIUM","PRESTIGE"] as const){
+   for(const value of ticketStrategies){
     const opt=document.createElement("option");opt.value=value;opt.textContent=value.toLowerCase();ticket.append(opt);
    }
-   ticket.value=strategy;ticket.onchange=()=>{strategy=ticket.value as typeof strategy;};
-   form.append(node("label","Ticket strategy"),ticket,
-    button(busy?"Saving…":"Save show",()=>void save(),busy),
+   ticket.value=strategy;
+   const finance=node("section","","ppw-planner-event-finance");
+   const economics=data.eventFinance;
+   if(economics&&currentVenue&&data.homeMarketId){
+    const quote=(venue:PlannerVenue,ticketStrategy:typeof strategy)=>previewEventFinances({
+     ...economics,capacity:venue.capacity,weeklyHireCost:venue.weeklyHireCost,
+     away:!venue.home,marketId:venue.marketId,eventType:premium?"MAJOR":"REGULAR",
+     ticketStrategy,market:venue,local:venue
+    },{people:[],participants:0,appearanceFees:0});
+    const showComparison=()=>{
+     const current=quote(currentVenue,strategy);
+     finance.replaceChildren(node("h3","Box office estimate"),
+      node("p","Before the cast is booked. This uses local ticket demand and base costs. Cast, staff savings and rival shows can change the result."));
+     const figures=node("dl","","ppw-planner-finance-figures");
+     for(const [label,value] of [
+      ["Estimated gate",formatMoney(current.gate)],
+      ["Hire, production and base travel",formatMoney(current.costs)],
+      ["Tickets to break even",tickets(current.breakEven)],
+      ["Estimated attendance",tickets(current.attendance)+" / "+tickets(currentVenue.capacity)]
+     ])figures.append(node("dt",label),node("dd",value));
+     finance.append(figures);
+     if(current.breakEven>currentVenue.capacity)
+      finance.append(node("p","Even a sellout falls short of base costs at this ticket price.","ppw-planner-finance-risk"));
+     else if(current.net<0)finance.append(node("p","The projected gate falls short of base costs.","ppw-planner-finance-risk"));
+     const gates=node("details","","ppw-planner-finance-comparison") as HTMLDetailsElement;
+     gates.append(node("summary","Compare ticket prices"));
+     for(const choice of ticketStrategies){
+      const option=quote(currentVenue,choice);
+      const label=choice[0]+choice.slice(1).toLowerCase();
+      gates.append(node("p",label+" · "+formatMoney(option.ticketYield)+" a seat · "+
+       tickets(option.attendance)+" expected · "+formatMoney(option.net)+" after base costs"));
+     }
+     finance.append(gates);
+     const alternatives=data!.venues.filter(v=>v.venueId!==venueId&&v.marketId===marketId);
+     if(!alternatives.length)return;
+     const venues=node("details","","ppw-planner-finance-comparison");
+     venues.append(node("summary","Compare venues in "+currentVenue.marketName));
+     for(const venue of alternatives){
+      const option=quote(venue,strategy);
+      const rival=venuePressureCount(data!,editing!.year,editing!.week,day,venue.venueId);
+      const row=node("div","","ppw-planner-finance-venue");
+      row.append(node("strong",venue.name),node("p",tickets(venue.capacity)+" seats · "+
+       formatMoney(venue.weeklyHireCost)+" hire · "+formatMoney(option.net)+" after base costs"+
+       (rival?" · shared venue interest":"")),button("Choose "+venue.name,()=>{venueId=venue.venueId;draw();},busy));
+      venues.append(row);
+     }
+     finance.append(venues);
+    };
+    showComparison();
+    ticket.onchange=()=>{strategy=ticket.value as typeof strategy;showComparison();};
+   }else ticket.onchange=()=>{strategy=ticket.value as typeof strategy;};
+   form.append(node("label","Ticket strategy"),ticket);
+   if(finance.hasChildNodes())form.append(finance);
+   const savePlan=button(busy?"Saving…":"Save show",()=>void save(),busy);
+   savePlan.dataset.ppwAction="primary";
+   form.append(savePlan,
     button("Cancel",()=>{editing=null;pendingSave=null;draw();},busy));
    root.append(form);return;
   }

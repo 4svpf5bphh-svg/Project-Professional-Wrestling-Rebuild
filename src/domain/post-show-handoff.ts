@@ -3,7 +3,7 @@
  */
 import type {CompletedShowView} from "../db/show-results-view.js";
 
-export type NextStepDestination="home"|"roster"|"championships"|"programmes"|"planner"|"staff";
+export type NextStepDestination="home"|"roster"|"championships"|"programmes"|"planner"|"staff"|"finances"|"commercials";
 export interface PostShowNextStep{
  key:"medical"|"title"|"cooling"|"hot"|"programme"|"production";
  eyebrow:string;headline:string;detail:string;

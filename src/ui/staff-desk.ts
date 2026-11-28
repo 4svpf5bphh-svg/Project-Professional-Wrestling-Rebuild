@@ -31,8 +31,9 @@ export interface StaffPort{
 const el=(tag:string,cls="",content="")=>{
  const x=document.createElement(tag);x.className=cls;x.textContent=content;return x;
 };
-const button=(text:string,action:()=>void,disabled=false)=>{
+const button=(text:string,action:()=>void,disabled=false,role?:"primary"|"destructive")=>{
  const b=el("button","ppw-staff-button",text) as HTMLButtonElement;
+ if(role)b.dataset.ppwAction=role;
  b.type="button";b.onclick=action;b.disabled=disabled;return b;
 };
 const money=(amount:number)=>"$"+amount.toLocaleString("en-GB");
@@ -380,7 +381,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
      actions.append(el("span","ppw-staff-buyout",
       "Buyout "+money(member.buyoutCost)+" · exact remaining wages"),
       button("Confirm buyout",()=>void act("RELEASE",member.employmentId),
-       saving||!view.canEdit||view.promotionCash<member.buyoutCost),
+       saving||!view.canEdit||view.promotionCash<member.buyoutCost,"destructive"),
       button("Cancel",()=>{confirming="";render();}));
     }else actions.append(button("Release",()=>{confirming=member.employmentId;render();},
      saving||!view.canEdit));
@@ -439,7 +440,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
    const controls=el("div","ppw-staff-market-actions");
    controls.append(amount,button("Offer contract",
     ()=>void act("HIRE",candidate.staffId,Number(amount.value)),
-    saving||!view.canEdit||view.employees.some(e=>e.role===department)));
+    saving||!view.canEdit||view.employees.some(e=>e.role===department),"primary"));
    card.append(identity,staffDossier(candidate),controls);candidates.append(card);
   }
   market.append(candidates);if(pane==="MARKET")root.append(market);
