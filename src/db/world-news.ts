@@ -388,7 +388,7 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
   ];
   const pool=(seed>>>0)%5<2?rowdy:ordinary;
   const selected=pool[(seed>>>16)%pool.length]!;
-  const report=selected;
+  const report=[selected[0],selected[1]+" The account has not been independently verified."] as const;
   if(appeared.length&&(seed>>>0)%5!==0)
    add("DIRT",talk,"wild:"+talk.show_id,report[0],report[1],"EVENT");
  }

@@ -4,6 +4,7 @@ import {reactToShowCard,type AudienceProfile,type CrowdBeat} from "../src/domain
 import {deriveCertifiedOvernessChanges} from "../src/domain/certified-overness.js";
 import {reportAngleSequenceStep} from "../src/domain/angle-sequence.js";
 import {tvAudienceContext} from "../src/domain/show-audience.js";
+import {certifiedPayoffLine} from "../src/domain/verified-programme-broadcast.js";
 
 const territory:AudienceProfile={interest:65,loyalty:74,home:true,risk:48,workrate:47,stars:43};
 const workrate:AudienceProfile={interest:90,loyalty:35,home:false,risk:43,workrate:87,stars:40};
@@ -58,4 +59,12 @@ test("an older direction is reported as indirect speech and action cues are unqu
 test("TV explains legacy rounding while current viewing estimates retain their precision",()=>{
  assert.match(tvAudienceContext(.10,125_000),/older rounded TV rating/);
  assert.match(tvAudienceContext(.08,131_000),/household share/);
+});
+
+test("a completed payoff reports both a big response and a quiet disappointment",()=>{
+ const chapter={programmeId:"rivalry",sideA:"Champion",sideB:"Challenger",
+  precedingMatches:2,precedingAngles:3,previousWinner:"A" as const,previousMatchWeek:2,currentWinner:"B" as const};
+ assert.match(certifiedPayoffLine({...chapter,finaleCrowd:82})!,/crowd was with Champion and Challenger/);
+ assert.match(certifiedPayoffLine({...chapter,finaleCrowd:43})!,/next programme an earlier turning point/);
+ assert.equal(certifiedPayoffLine(chapter),null);
 });

@@ -168,8 +168,14 @@ test("a signed season preserves the booker's decisions, crowd memory and offline
    await capture(page,"championship-change");
    await visit("news");
    await expect(page.getByRole("button",{name:"Official News"})).toBeVisible();
+   await expect(page.locator(".ppw-hot-tag-thread").first()).toBeVisible();
    await capture(page,"official-news");
+   const thread=page.locator(".ppw-hot-tag-thread").first();
+   await thread.locator("summary").tap();
+   await expect(thread.locator(".ppw-hot-tag-news-post").first()).toBeVisible();
+   await thread.scrollIntoViewIfNeeded();await capture(page,"hot-tag");
    await page.getByRole("button",{name:"Dirt Sheets"}).tap();
+   await expect(page.getByRole("button",{name:"Dirt Sheets"})).toHaveAttribute("aria-pressed","true");
    await capture(page,"dirt-sheets");
    await advance(3);
    await prepare("tv-4",[{slotId:"main",payload:bout(technical,"CLEAN_PIN","COMPETITIVE")}],[],["main"]);
