@@ -45,9 +45,12 @@ export function showBroadcastHighlights(
    }
    if(entry.fallout?.interference?.outcome==="SUCCESS"||
     ["FOREIGN_OBJECT","PROTECTED_FINISH","FLASH_PIN"].includes(entry.outcome)){
+    const winner=entry.matchContext?.winnerNames.join(" & ");
+    const headline=winner&&entry.outcome==="FOREIGN_OBJECT"?winner+" takes a controversial win":
+     winner&&entry.outcome==="FLASH_PIN"?winner+" snatches a sudden pinfall":entry.headline;
     candidates.push({slotId:entry.slotId,position:entry.position,
      category:"FINISH",priority:entry.crowdResponse>=75?94:70,
-     headline:entry.headline,detail:shortResultColour(entry,entry.slotId)});
+     headline,detail:shortResultColour(entry,entry.slotId)});
    }
    continue;
   }

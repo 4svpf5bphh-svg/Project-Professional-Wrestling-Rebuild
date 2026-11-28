@@ -13,7 +13,8 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
  }
  const winner=entry.matchContext?.winnerNames.join(" & ")||"The winner";
 
- const mood=entry.crowdResponse>=80?choice(["The building erupted.","The crowd roared its approval."],key,1):
+ const mood=entry.audienceReaction?.reason==="HEEL_HEAT"?"The finish gave the crowd a reason to want the heel beaten.":
+  entry.crowdResponse>=80?choice(["The building erupted.","The finish drew a roar from the crowd."],key,1):
   entry.crowdResponse<46?choice(["The crowd was hard to win over.","The finish drew a muted reaction."],key,2):
   choice(["The reaction said plenty.","That gave the crowd something to talk about."],key,3);
  let story:string;
@@ -21,10 +22,13 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
   case "CLEAN_PIN":story=winner+" seized an opening and scored the decisive three-count.";break;
   case "FLASH_PIN":story=winner+" snatched the decision with a sudden pinfall.";break;
   case "SUBMISSION":story=winner+" took the decision by submission.";break;
-  case "FOREIGN_OBJECT":story=(entry.fallout?.finishCheaterName??winner)+
-   " used "+(entry.matchContext?.finishProp?"a "+finishPropLabel(entry.matchContext.finishProp):
-    "a concealed weapon")+" out of the referee's sight. "+winner+
-   " left with the decision.";break;
+  case "FOREIGN_OBJECT":{
+   const weapon=entry.matchContext?.finishProp?"a "+finishPropLabel(entry.matchContext.finishProp):"a concealed weapon";
+   const cheater=entry.fallout?.finishCheaterName;
+   story=(cheater?cheater+" used "+weapon+".":
+    "The finish turned on "+weapon+".")+" "+winner+" left with the decision.";
+   break;
+  }
   case "PROTECTED_FINISH":story=winner+
    " got the decision, but the ending left the other side with plenty to complain about.";break;
   case "DISQUALIFICATION":story="The official called for the bell. "+
