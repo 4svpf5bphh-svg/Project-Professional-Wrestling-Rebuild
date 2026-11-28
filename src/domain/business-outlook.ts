@@ -1,0 +1,26 @@
+export interface WeeklyBusinessCommitments {
+ weekIndex:number;
+ wrestlerWages:number;
+ staffWages:number;
+ plannedVenueHire:number;
+}
+
+/** Cash scenario based on the terms already in force. A deal still pays in
+ * its final week, as it does in the certified settlement. */
+export function businessOutlook(input:{
+ cash:number;media:number;sponsor:number;overhead:number;
+ weeks:readonly WeeklyBusinessCommitments[];
+ deals:readonly {kind:"BROADCAST"|"SPONSOR";endWeekIndex:number;baselineIncome:number}[];
+}){
+ let balance=input.cash,afterVenueHire=input.cash;
+ return input.weeks.map(week=>{
+  const expired=input.deals.filter(deal=>deal.endWeekIndex<week.weekIndex);
+  const media=expired.find(deal=>deal.kind==="BROADCAST")?.baselineIncome??input.media;
+  const sponsor=expired.find(deal=>deal.kind==="SPONSOR")?.baselineIncome??input.sponsor;
+  const income=media+sponsor;
+  const outgoings=input.overhead+week.wrestlerWages+week.staffWages;
+  balance+=income-outgoings;
+  afterVenueHire+=income-outgoings-week.plannedVenueHire;
+  return {...week,income,outgoings,balance,afterVenueHire};
+ });
+}

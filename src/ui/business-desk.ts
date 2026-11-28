@@ -37,6 +37,8 @@ const money=(n:number)=>new Intl.NumberFormat("en-GB",{
  style:"currency",currency:"USD",maximumFractionDigits:0
 }).format(n);
 const tone=(n:number)=>n>=0?"ppw-positive":"ppw-negative";
+const businessRoutes={FINANCES:"finances",COMMERCIAL:"commercials",STANDING:"business-standing",
+ EVENTS:"business-events",ACTIVITY:"business-activity",TERRITORIES:"business-territories"} as const;
 /** Read-only company balance-sheet and verified event P&L, no invented revenues. */
 export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
  initialPane:"OVERVIEW"|"FINANCES"|"RATINGS"|"COMMERCIAL"|"STANDING"|
@@ -239,26 +241,37 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   if(commercialNotice)root.append(el("p","ppw-alert ppw-success",commercialNotice));
   if(!view){if(!loading)root.append(button("Retry",()=>void refresh()));return;}
   if(pane==="OVERVIEW"){
-   // The eight dedicated desks are reached from the Business drawer. The
-   // company page is for identity and a concise snapshot, not another menu.
    const company=el("section","ppw-business-company");
-   company.append(el("span","ppw-business-kicker","YOUR PROMOTION"),
-    el("h2","",view.name),
-    el("p","ppw-business-muted",
-     [view.tier,view.homeMarketName??""].filter(Boolean).join(" · ")));
+   company.append(el("h2","","Operating position"),
+    el("p","ppw-business-muted",[view.tier,view.financialDistress].filter(Boolean)
+     .map(value=>value!.charAt(0)+value!.slice(1).toLowerCase()).join(" · ")));
    const facts=el("div","ppw-business-company-facts");
    for(const [label,value] of [
-    ["BANK",money(view.cash)],["DEBT",money(view.debt)],
-    ["WEEKLY MEDIA",view.weeklyMediaIncome===null?"—":money(view.weeklyMediaIncome)],
-    ["WEEKLY SPONSORS",view.weeklySponsorIncome===null?"—":money(view.weeklySponsorIncome)]
+    ["CASH IN THE BANK",money(view.cash)],["LAST SETTLED WEEK",view.lastWeeklyNet===null?"—":money(view.lastWeeklyNet)],
+    ["RECURRING MARGIN",view.recurringMargin===null?"—":money(view.recurringMargin)],
+    ["OUTSTANDING DEBT",money(view.debt)]
    ] as const){
     const cell=el("div","ppw-business-company-fact");
     cell.append(el("small","",label),el("strong","",value));
     facts.append(cell);
    }
-   company.append(facts,el("p","ppw-business-muted",
-    "Open the Business menu below for Finances, Commercials, Ratings War, Staff Office and your other reports."));
-   root.append(company);return;
+   company.append(facts);
+   const desks=el("nav","ppw-business-desk-links");
+   desks.setAttribute("aria-label","Business desks");
+   for(const [destination,label,description] of [
+    ["FINANCES","Finances","Six-week outlook and spending limits"],
+    ["COMMERCIAL","Commercials","Networks, sponsors and current terms"],
+    ["EVENTS","Event accounts","Certified gates and show costs"],
+    ["STANDING","Company standing","Annual review and promotion growth"],
+    ["ACTIVITY","Financial activity","Recorded money in and out"],
+    ["TERRITORIES","Territories","Local audiences and competition"]
+   ] as const){
+    const link=el("a","ppw-business-desk-link") as HTMLAnchorElement;
+    link.href="#/"+businessRoutes[destination];
+    link.append(el("strong","",label),el("small","",description));
+    desks.append(link);
+   }
+   root.append(company,desks);return;
   }
   if(pane!=="RATINGS"){
    const nav=el("nav","ppw-business-back-nav");
@@ -323,6 +336,46 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     "Manage spending limits",()=>{spendingExpanded=!spendingExpanded;draw();}));
    bank.append(actions);
    root.append(bank);
+   const outlook=el("section","ppw-business-panel ppw-business-outlook");
+   outlook.append(el("h2","","Six-week cash outlook"));
+   if(!view.outlook?.length){
+    outlook.append(el("p","ppw-business-muted",view.phase==="OPEN"?
+     "An outlook needs recorded weekly income and overheads.":
+     "The outlook updates when the next booking week opens."));
+   }else{
+    outlook.append(el("p","ppw-business-muted",
+     "Cash on current terms, allowing for deals and contracts already due to end. The show scenario also includes the hire cost of venues on your calendar. Ticket sales, other show costs, bonuses and renewals are variable."));
+    const reserve=view.spendingPlan?.cashReserve??0;
+    const pressure=view.outlook.find(week=>week.afterVenueHire<reserve);
+    if(pressure){
+     const date="Week "+(pressure.weekIndex%52+1);
+     outlook.append(el("p","ppw-business-runway-warning",pressure.afterVenueHire<0?
+      "Cash could run short by "+date+" before ticket sales. Review booked venues and upcoming wages before adding costs.":
+      "The show scenario falls below your "+money(reserve)+" cash reserve in "+date+". Review spending before adding commitments."));
+    }
+    for(const week of view.outlook){
+     const period=document.createElement("details");
+     period.className="ppw-business-outlook-week";
+     const date="Week "+(week.weekIndex%52+1)+" · Year "+(Math.floor(week.weekIndex/52)+1);
+     const summary=el("summary","",date);
+     summary.append(el("strong",tone(week.afterVenueHire),money(week.afterVenueHire)));
+     period.append(summary);
+     for(const [label,value] of [
+      ["Recurring income",week.income],["Wrestler wages",week.wrestlerWages],
+      ["Staff wages",week.staffWages],["Fixed overheads",view.weeklyFixedOverhead??0],
+      ["Cash after recurring activity",week.balance],["Venue hire this week if shows run",week.plannedVenueHire]
+     ] as const){
+      const row=el("div","ppw-business-outlook-line");
+      row.append(el("span","",label),el("strong","",money(value)));
+      period.append(row);
+     }
+     outlook.append(period);
+    }
+    const planEvents=el("a","ppw-business-desk-link","Review venues in Show Planner") as HTMLAnchorElement;
+    planEvents.href="#/planner";
+    outlook.append(planEvents);
+   }
+   root.append(outlook);
    const advice=recommendPromotionBudgets({
     cash:view.cash,debt:view.debt,
     weeklyMediaIncome:view.weeklyMediaIncome,

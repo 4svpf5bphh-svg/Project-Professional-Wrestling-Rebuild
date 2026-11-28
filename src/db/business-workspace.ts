@@ -12,6 +12,7 @@ import {promotionCompetitionProjectionSql,type PromotionCompetitionCard}
  from "./promotion-competition.js";
 import {readWeeklyRatingsStory,validateWeeklyStoryCopy,WEEKLY_RATINGS_STORY} from "../domain/weekly-world-editorial.js";
 import {recentFinanceSql,type FinanceLine,type FinanceEntry} from "./business-financial-activity.js";
+import {businessOutlook,type WeeklyBusinessCommitments} from "../domain/business-outlook.js";
 
 export async function readBusinessWorkspace(pool:TransactionPool,scope:{
  worldId:string;promotionId:string;playerId:string
@@ -28,6 +29,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    last_weekly_net:string|null;runway_weeks:number|null;
    remaining_roster_potential:string;remaining_roster_guaranteed:string;
    financial_distress:string|null;guarantees:string;staff_payroll:string;
+   finance_horizon:WeeklyBusinessCommitments[]|null;
    spending_plan:{weeklyWageLimit:number;showTalentLimit:number;cashReserve:number}|null;
    standing_prestige:number|null;standing_fan:number|null;
    standing_business:number|null;standing_talent:number|null;
@@ -134,7 +136,35 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
      COALESCE((SELECT sum(e.weekly_salary)
       FROM ppw_staff_employments e WHERE e.world_id=p.world_id
        AND e.promotion_id=p.promotion_id AND e.status='ACTIVE'
-       AND e.start_week_index <= (w.year-1)*52+w.week-1\n       AND e.expires_week_index >= (w.year-1)*52+w.week-1),0)::text AS staff_payroll
+       AND e.start_week_index <= (w.year-1)*52+w.week-1
+       AND e.expires_week_index >= (w.year-1)*52+w.week-1),0)::text AS staff_payroll,
+     CASE WHEN w.phase='OPEN' AND p.weekly_media_income IS NOT NULL
+      AND p.weekly_sponsor_income IS NOT NULL AND p.weekly_fixed_overhead IS NOT NULL
+     THEN (
+      SELECT jsonb_agg(jsonb_build_object('weekIndex',calendar.week_index,
+       'wrestlerWages',coalesce(wrestlers.wages,0),
+       'staffWages',coalesce(staff.wages,0),
+       'plannedVenueHire',coalesce(events.hire,0)) ORDER BY calendar.week_index)
+      FROM generate_series((w.year-1)*52+w.week-1,(w.year-1)*52+w.week+4) calendar(week_index)
+      LEFT JOIN LATERAL (
+       SELECT sum(c.weekly_guarantee) AS wages FROM ppw_contracts c
+       WHERE c.world_id=p.world_id AND c.promotion_id=p.promotion_id AND c.status='SIGNED'
+        AND calendar.week_index BETWEEN c.start_week_index AND c.expires_week_index
+      ) wrestlers ON true
+      LEFT JOIN LATERAL (
+       SELECT sum(e.weekly_salary) AS wages FROM ppw_staff_employments e
+       WHERE e.world_id=p.world_id AND e.promotion_id=p.promotion_id AND e.status='ACTIVE'
+        AND calendar.week_index BETWEEN e.start_week_index AND e.expires_week_index
+      ) staff ON true
+      LEFT JOIN LATERAL (
+       SELECT sum(v.weekly_hire_cost) AS hire FROM ppw_booking_drafts d
+       JOIN ppw_venues v ON v.world_id=d.world_id AND v.venue_id=d.venue_id
+        AND v.market_id=d.market_id AND v.status='ACTIVE'
+       WHERE w.show_economics_enabled AND d.world_id=p.world_id AND d.promotion_id=p.promotion_id
+        AND ${weekDateRangeSql("d","calendar.week_index","calendar.week_index")}
+        AND d.status IN ('DRAFT','SUBMITTED')
+      ) events ON true
+     ) END AS finance_horizon
    FROM ppw_worlds w JOIN ppw_promotion_controls c
     ON c.world_id=w.world_id AND c.player_id=$2 AND c.promotion_id=$3 AND c.active
    JOIN ppw_memberships m ON m.world_id=w.world_id
@@ -368,6 +398,10 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    recurringMargin:weeklyMedia===null||weeklySponsor===null||
     weeklyOverhead===null?null:
     weeklyMedia+weeklySponsor-weeklyOverhead-guarantees-staffPayroll,
+   ...(w.finance_horizon&&weeklyMedia!==null&&weeklySponsor!==null&&weeklyOverhead!==null?{
+    outlook:businessOutlook({cash:Number(w.cash),media:weeklyMedia,sponsor:weeklySponsor,
+     overhead:weeklyOverhead,weeks:w.finance_horizon,deals:w.commercial_deals})
+   }:{}),
    lastWeeklyNet:number(w.last_weekly_net),runwayWeeks:w.runway_weeks,
    financialDistress:w.financial_distress,
    spendingPlan:w.spending_plan,
