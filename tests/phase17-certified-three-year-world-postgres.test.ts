@@ -219,6 +219,33 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   diagnostic("all weeks certified",{weeks});
   assert.equal(snapshots.length,weeks);
   assert.notEqual(snapshots[weeks-1]!.cash,snapshots[0]!.cash);
+  if(weeks>=52){
+   const [renewal]=await withWorldTransaction(db.pool,tx=>tx.query<{
+    target:number|null;active:number;retired:number;generated:number;generated_women:number;
+    generated_men:number;intake_seasons:number;breakthroughs:number;mean_craft:number;
+   }>(`
+    SELECT w.talent_population_target AS target,
+     count(*) FILTER(WHERE p.status<>'RETIRED')::integer AS active,
+     count(*) FILTER(WHERE p.status='RETIRED')::integer AS retired,
+     count(*) FILTER(WHERE p.generated_talent)::integer AS generated,
+     count(*) FILTER(WHERE p.generated_talent AND p.booking_division='WOMEN')::integer AS generated_women,
+     count(*) FILTER(WHERE p.generated_talent AND p.booking_division='MEN')::integer AS generated_men,
+     count(DISTINCT p.debut_week_index/52) FILTER(WHERE p.generated_talent
+      AND p.debut_week_index>=0)::integer AS intake_seasons,
+     round(avg(p.match_craft)::numeric,2)::float8 AS mean_craft,
+     (SELECT count(*)::integer FROM ppw_ledger_events e WHERE e.world_id=w.world_id
+      AND e.event_type='CAREER_BREAKTHROUGH') AS breakthroughs
+    FROM ppw_worlds w JOIN ppw_people p USING(world_id)
+    WHERE w.world_id=$1 GROUP BY w.world_id`,[world]));
+   if(!original){
+    assert.ok(renewal?.target);
+    assert.ok(renewal.active<=renewal.target+8,"Seasonal intake must stay within its reserve");
+    assert.ok(renewal.generated_women>0&&renewal.generated_men>0,"Both divisions gain fresh prospects");
+    assert.ok(renewal.intake_seasons>=Math.floor(weeks/52),"First seasons must renew even before vacancies");
+   }
+   console.log("Milestone 11 talent renewal",JSON.stringify(renewal));
+   console.log("Milestone 11 career distribution",JSON.stringify(await captureBalanceSnapshot(db.pool,world,weeks)));
+  }
   if(original||weeks<52)return;
   const ppvs=await withWorldTransaction(db.pool,tx=>tx.query<{
    promotion_id:string;name:string|null

@@ -270,7 +270,8 @@ export function weeklyHotTagThread(story:WeeklyStory,copy:unknown,excluded:Reado
 }
 export function weeklyShowMomentSlot(story:WeeklyStory,showId:string,slots:readonly string[]):string|null{
  if(story.desk!=="OFFICIAL"||!["MATCH","ANGLE","TITLE"].includes(story.sourceKind??""))return null;
- const prefix=story.sourceKind!.toLowerCase()+":"+showId+":";
+ const prefix=(story.id.startsWith("career-opportunity:")?"career-opportunity":
+  story.sourceKind!.toLowerCase())+":"+showId+":";
  if(!story.id.startsWith(prefix))return null;
  const slot=story.id.slice(prefix.length);
  return slots.includes(slot)?slot:null;

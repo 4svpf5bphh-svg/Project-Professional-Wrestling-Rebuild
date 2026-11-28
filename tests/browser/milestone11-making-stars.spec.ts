@@ -5,6 +5,7 @@ import {expect,test,type Locator,type Page} from "@playwright/test";
 import {postgresPool} from "../../src/db/postgres.js";
 import {withWorldTransaction} from "../../src/db/transaction.js";
 import type {CompletedShowView} from "../../src/db/show-results-view.js";
+import {evaluatePersonaConsent} from "../../src/domain/portable-persona-consent.js";
 import {buildBookedSegmentPayload} from "../../src/domain/segment-booking.js";
 import type {readWrestlerProfile} from "../../src/db/wrestler-profile.js";
 import {startMilestone8Host} from "../fixtures/milestone8-local-host.js";
@@ -52,7 +53,7 @@ test("a signed thirteen-week season develops a prospect through certified opport
     VALUES($1,$2,$3,69,24)`,[worldId,veteran,prospect]);
    await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,family,status,
     remaining_dates,expires_week_index,appearance_fee,weekly_guarantee)
-    VALUES($1,'atlas-ospreay',$2,$3,'LIMITED_NON_EXCLUSIVE','SIGNED',8,51,1250,0)`,
+    VALUES($1,'atlas-ospreay',$2,$3,'LIMITED_NON_EXCLUSIVE','SIGNED',8,7,1250,0)`,
     [worldId,prospect,rivalPromotionId]);
    await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,booking_division,career_stage,
     biological_age,career_experience,development_aptitude,in_ring_quality,match_craft,
@@ -69,6 +70,8 @@ test("a signed thirteen-week season develops a prospect through certified opport
   });
   const host=await startMilestone8Host(resolve(process.env.PPW_M8_APP_ROOT??"."),url,worldId);
   const rivalContext=await browser.newContext({ignoreHTTPSErrors:true});
+  const realNow=Date.now;
+  let operatorClockOffset=0;
   try{
    const rival=await rivalContext.newPage();
    async function signIn(manager:Page,id:string,brand:string){
@@ -108,6 +111,10 @@ test("a signed thirteen-week season develops a prospect through certified opport
    const dossier=page.getByRole("dialog",{name:"Wrestler dossier"});
    await expect(dossier.getByRole("heading",{name:"Will Ospreay"})).toBeVisible();
    await capture(page,"dossier",dossier.getByRole("heading",{name:"Will Ospreay"}));
+   await dossier.getByRole("button",{name:"Contract",exact:true}).click();
+   await capture(page,"contract",dossier.getByRole("heading",{name:"Contract & availability"}));
+   await dossier.getByRole("button",{name:"Career",exact:true}).click();
+   await capture(page,"career",dossier.locator("[data-profile-tab=CAREER]:visible").first());
    const start=await profile();
    if(!baseline){
     await dossier.getByRole("button",{name:"Review development"}).click();
@@ -130,8 +137,44 @@ test("a signed thirteen-week season develops a prospect through certified opport
     expect(await other("saveCareerProject",ownRequest)).toMatchObject({status:"APPLIED"});
     expect(await other("saveCareerProject",ownRequest)).toMatchObject({status:"REPLAYED"});
     expect((await profile()).careerProject?.approach).toBe(ordinary?"TELEVISION":"MENTORSHIP");
+    const sharedChange=await ownerPost("/api/card",{method:"requestPersona",worldId,promotionId,showId:"tv-1",
+     personId:prospect,gimmickId:"HERO",requestId:"shared-persona",expectedRevision:(await profile()).worldRevision});
+    expect(sharedChange.ok()).toBe(false);
+    for(const personId of ["alex-shelley","chris-sabin"]){
+     expect(await owner("saveCareerProject",{personId,action:"SET",approach:"PROVING_GROUND",
+      requestId:randomUUID(),expectedRevision:(await profile()).worldRevision})).toMatchObject({status:"APPLIED"});
+    }
+    const overLimit=await ownerPost("/api/card",{method:"saveCareerProject",worldId,promotionId,showId:"tv-1",
+     personId:"aj-styles",action:"SET",approach:"TELEVISION",requestId:"career-project-cap",
+     expectedRevision:(await profile()).worldRevision});
+    expect(await overLimit.json()).toMatchObject({code:"CAREER_PROJECT"});
+    for(const personId of ["alex-shelley","chris-sabin"]){
+     expect(await owner("saveCareerProject",{personId,action:"ABANDON",
+      requestId:randomUUID(),expectedRevision:(await profile()).worldRevision})).toMatchObject({status:"APPLIED"});
+    }
    }
 
+   await page.keyboard.press("Tab");
+   expect(await dossier.evaluate(root=>root.contains(document.activeElement))).toBe(true);
+   await dossier.getByRole("button",{name:/Back/}).click();
+   if(evidence&&!ordinary){
+    const staff=await owner("staff");
+    const scout=staff.market.find((candidate:{role:string})=>candidate.role==="SCOUT");
+    expect(scout).toBeTruthy();
+    expect(await owner("hireStaff",{requestId:"hire-scout",expectedRevision:(await profile()).worldRevision,
+     staffId:scout.staffId,weeklySalary:scout.weeklySalary,termWeeks:52})).toMatchObject({status:"APPLIED"});
+    await go("staff");
+    const brief=page.locator(".ppw-staff-meeting-brief").filter({hasText:scout.name});
+    await brief.locator("summary").click();
+    await expect(brief.getByText("Mara Vale",{exact:true})).toBeVisible();
+    await capture(page,"scouting",brief.locator(".ppw-staff-scout-pick").first());
+    await go("market");
+    await page.getByRole("searchbox",{name:"Search wrestlers"}).fill("Mara Vale");
+    const marketCard=page.locator(".ppw-directory-card").filter({hasText:"Mara Vale"});
+    await marketCard.locator("summary").click();
+    await expect(marketCard.getByRole("button",{name:/Make contract offer/})).toBeVisible();
+    await capture(page,"market",marketCard.locator("summary"));
+   }
    async function book(call:typeof owner,showId:string,people:string[],winner:"A"|"B",
     intent:string,angle=false){
     const contracted=people.map(personId=>({personId,contractId:"deal-"+personId}));
@@ -149,13 +192,42 @@ test("a signed thirteen-week season develops a prospect through certified opport
     expect(await call("ready",{requestId:"ready-"+showId,expectedRevision:save.revision,confirmReadyToRun:true},
      showId)).toMatchObject({status:"APPLIED"});
    }
+   // A full season exhausts the deployed operator's per-instance limit.
+   // Verify its rejection, then elapse that wall-clock window in this local
+   // host process. Nightly locks, SQL time, real sessions and receipts remain live.
+   async function advanceRequest(week:number){
+    const body={confirm:"ADVANCE_SHARED_WORLD",year:1,week};
+    const response=await ownerPost("/api/playtest-week",body);
+    if(response.status()!==429)return checked(Promise.resolve(response));
+    expect(await response.json()).toEqual({error:"Wait before continuing World resolution"});
+    operatorClockOffset+=10*60_000+1000;
+    Date.now=()=>realNow()+operatorClockOffset;
+    return checked(ownerPost("/api/playtest-week",body));
+   }
    const outcomes=[];
    for(let week=1;week<=13;week++){
     const main=ordinary?[prospect,"ricochet"]:week===1?[prospect,"ricochet"]:[prospect,veteran];
     if(!baseline&&week===6)await edit("SET",{approach:"TELEVISION"});
     if(!baseline&&week===7)await edit("PAUSE");
     if(!baseline&&week===8)await edit("RESUME");
-    if(!baseline&&week===9)await edit("SET",{approach:"CHARACTER"});
+    if(!baseline&&week===9){
+     await edit("SET",{approach:"CHARACTER"});
+     if(!ordinary){
+      const before=await profile();
+      const gimmick=["HERO","UNDERDOG","ANTI_HERO","FAN_FAVOURITE","VILLAIN"].find(id=>
+       id!==before.persona.gimmickId&&evaluatePersonaConsent({
+        worldSeed:"8213",personId:prospect,realName:before.name,currentGimmickId:before.persona.gimmickId,
+        requestedGimmickId:id,popularity:before.popularity!,recognition:before.recognition!,
+        morale:before.morale!,creativeControl:"NONE",weeksSinceChange:8,weekIndex:8
+       }).accepted);
+      expect(gimmick).toBeTruthy();
+      expect(await owner("requestPersona",{personId:prospect,gimmickId:gimmick,
+       requestId:"agreed-character",expectedRevision:before.worldRevision})).toMatchObject({
+        status:"APPLIED",result:{accepted:true}
+       });
+      expect(await profile()).toMatchObject({persona:{gimmickId:gimmick,source:"NEGOTIATED"},gimmickReception:50});
+     }
+    }
     const tv="tv-"+week;
     await book(owner,tv,main,ordinary||week===1?"A":"B",
      ordinary||week===1?"SHOWCASE":"TECHNICAL",week>=9&&!ordinary);
@@ -164,7 +236,7 @@ test("a signed thirteen-week season develops a prospect through certified opport
     if(!baseline&&week===1)expect((await profile()).careerProject?.observations).toEqual([]);
     let published=false;
     for(let attempt=0;attempt<18;attempt++){
-     const result=await checked(ownerPost("/api/playtest-week",{confirm:"ADVANCE_SHARED_WORLD",year:1,week}));
+     const result=await advanceRequest(week);
      if(result.status==="PUBLISHED"){published=true;break;}
      expect(result.status,result.blockers?.join("; ")).toBe("LIMIT_REACHED");
     }
@@ -174,7 +246,8 @@ test("a signed thirteen-week season develops a prospect through certified opport
     const after=await profile();
     outcomes.push({week,winner:mainMatch.matchContext?.winnerNames[0],crowd:mainMatch.crowdResponse,
      stars:mainMatch.fallout?.ratingStars,overness:after.overness,craft:after.matchCraft,
-     recognition:after.recognition,popularity:after.popularity,breakthrough:after.careerBreakthrough,
+     recognition:after.recognition,popularity:after.popularity,marketWeeklyValue:after.marketWeeklyValue,
+     breakthrough:after.careerBreakthrough,
      project:after.careerProject});
     expect(mainMatch.matchContext?.winnerNames[0]).toBe(ordinary||week===1?"Will Ospreay":"Samoa Joe");
     if(!baseline&&!ordinary&&week===1)expect(after.careerProject?.observations).toEqual([]);
@@ -186,8 +259,12 @@ test("a signed thirteen-week season develops a prospect through certified opport
      await dossier.getByRole("button",{name:"Review development"}).click();
      await expect(dossier.getByText("Samoa Joe · Established working trust")).toBeVisible();
      await capture(page,"mentorship",dossier.getByRole("heading",{name:"Career development"}));
+     await dossier.getByRole("button",{name:/Back/}).click();
     }
-    if(!baseline&&week===7)expect(after.careerProject?.observations.map(o=>o.weekIndex)).toEqual([5]);
+    if(!baseline&&week===7){
+     expect(after.careerProject?.paused).toBe(true);
+     expect(after.careerProject?.observations.map(o=>o.weekIndex)).toEqual(ordinary?[0,1,2,3,4,5]:[5]);
+    }
     if(!baseline&&!ordinary&&week===13)
      expect(after.careerProject?.observations.map(o=>o.kind)).toEqual(Array(5).fill("ANGLE"));
    }
@@ -206,10 +283,40 @@ test("a signed thirteen-week season develops a prospect through certified opport
     expect(facts?.breakthroughs).toBe(1);
     expect(outcomes.some(outcome=>outcome.winner==="Samoa Joe"&&outcome.crowd>=67&&
      Number(outcome.overness)>Number(start.overness))).toBe(true);
+    expect((await profile()).marketWeeklyValue).toBeGreaterThan(start.marketWeeklyValue??0);
+    expect((await profile()).gimmickReception).not.toBe(50);
    }
    if(!baseline&&ordinary)expect(facts?.breakthroughs).toBe(0);
+   if(evidence&&!ordinary){
+    await go("home");
+    await expect(page.getByRole("heading",{name:"Promoter’s Office"})).toBeVisible();
+    await capture(page,"office");
+    const knownWeek=outcomes.find(row=>row.breakthrough)?.breakthrough?.week??4;
+    const ringside=await owner("results",{},"tv-"+knownWeek) as CompletedShowView;
+    if(!baseline)expect(ringside.careerBreakthroughs).toContainEqual({
+     personId:prospect,name:"Will Ospreay",slotId:"main"
+    });
+    await go("results");
+    const event=page.locator(".ppw-archive-show").filter({hasText:"Ascension"}).first();
+    await event.click();
+    await expect(page.getByRole("heading",{name:"The moments that mattered"})).toBeVisible();
+    await capture(page,"ringside",page.locator(".ppw-ringside-moments"));
+    await page.getByRole("button",{name:"After the Bell"}).click();
+    await expect(page.locator(".ppw-post-show-brief")).toBeVisible();
+    await capture(page,"after-the-bell",page.locator(".ppw-post-show-brief"));
+    await go("news");
+    await expect(page.getByRole("button",{name:"Official News"})).toBeVisible();
+    await expect(page.locator(".ppw-hot-tag-thread").first()).toBeVisible();
+    await capture(page,"news");
+    const thread=page.locator(".ppw-hot-tag-thread").first();
+    await thread.locator("summary").click();
+    await expect(thread.locator(".ppw-hot-tag-news-post").first()).toBeVisible();
+    await capture(page,"hot-tag",thread);
+    await page.getByRole("button",{name:"Dirt Sheets"}).click();
+    await capture(page,"dirt-sheets");
+   }
    expect(host.providerRequests).toBe(0);
    if(evidence)await writeFile(join(evidence,"certified-season.json"),JSON.stringify({facts,outcomes,providerRequests:host.providerRequests},null,2));
-  }finally{await rivalContext.close();await host.close();}
+  }finally{Date.now=realNow;await rivalContext.close();await host.close();}
  }finally{await db.close();}
 });

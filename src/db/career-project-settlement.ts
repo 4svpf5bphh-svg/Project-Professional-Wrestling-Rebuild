@@ -20,12 +20,12 @@ export async function settleCareerProjects(tx:SqlRows,worldId:string,year:number
    active.observations,$4::integer AS "weekIndex",opportunity.*
   FROM active JOIN LATERAL (
    SELECT sh.show_id AS "showId",coalesce(d.show_name,'Weekly show') AS "showName",
-    played.slot_id AS "slotId",played.kind,played.crowd,played.stars,
+    played.slot_id AS "slotId",played.kind,played.crowd,played.stars,played.result,
     CASE WHEN played.crowd>=67 AND (played.stars IS NULL OR played.stars>=2.75)
       THEN 'CONNECTED'
      WHEN played.crowd<50 OR played.stars<1.75 THEN 'COOL'
      ELSE 'MIXED' END AS response,
-    coalesce(active.approach='MENTORSHIP' AND trainee.career_stage='PROSPECT' AND played.execution>=65 AND played.stars>=2.75
+    coalesce(active.approach='MENTORSHIP' AND trainee.career_stage IN ('PROSPECT','PRIME') AND played.execution>=65 AND played.stars>=2.75
      AND played.crowd>=57 AND relationship.professional_trust>=58
      AND relationship.familiarity>=2 AND mentor.match_craft>=trainee.match_craft+8,false)
      AS "matchCraftLesson"
@@ -39,10 +39,18 @@ export async function settleCareerProjects(tx:SqlRows,worldId:string,year:number
     AND active.mentor_id IS NOT NULL
    JOIN LATERAL (
     SELECT m.match_id AS slot_id,'MATCH'::text AS kind,m.crowd_response::float8 AS crowd,
-     fact.rating_stars::float8 AS stars,fact.execution_quality::float8 AS execution
+     fact.rating_stars::float8 AS stars,fact.execution_quality::float8 AS execution,
+     CASE WHEN winner.side IS NULL THEN NULL
+      WHEN winner.side->'participants' @> jsonb_build_array(jsonb_build_object('personId',active.person_id))
+       THEN 'WIN' ELSE 'LOSS' END AS result
     FROM ppw_completed_show_matches m
     JOIN ppw_completed_match_report_facts fact USING(world_id,show_id,match_id)
     JOIN ppw_card_slots slot ON slot.world_id=m.world_id AND slot.draft_id=m.show_id AND slot.slot_id=m.match_id
+    LEFT JOIN LATERAL (
+     SELECT side FROM jsonb_array_elements(
+      CASE WHEN jsonb_typeof(slot.payload->'sides')='array' THEN slot.payload->'sides' ELSE '[]'::jsonb END
+     ) side WHERE side->>'sideId'=m.actual_winner_side LIMIT 1
+    ) winner ON TRUE
     WHERE m.world_id=sh.world_id AND m.show_id=sh.show_id
      AND slot.payload->'participants' @> jsonb_build_array(jsonb_build_object('personId',active.person_id))
      AND CASE active.approach
@@ -58,7 +66,7 @@ export async function settleCareerProjects(tx:SqlRows,worldId:string,year:number
           OR rival.recognition>=greatest(45,coalesce(trainee.recognition,0)+12)))
       ELSE false END
     UNION ALL
-    SELECT a.slot_id,'ANGLE',a.crowd_response::float8,NULL::float8,NULL::float8
+    SELECT a.slot_id,'ANGLE',a.crowd_response::float8,NULL::float8,NULL::float8,NULL::text
     FROM ppw_completed_show_segments a
     JOIN ppw_card_slots slot ON slot.world_id=a.world_id AND slot.draft_id=a.show_id AND slot.slot_id=a.slot_id
     WHERE a.world_id=sh.world_id AND a.show_id=sh.show_id
@@ -74,8 +82,8 @@ export async function settleCareerProjects(tx:SqlRows,worldId:string,year:number
   ) opportunity ON true
   ORDER BY active.promotion_id,active.person_id`,[worldId,year,week,weekIndex]);
  const lessons=new Set<string>();
- for(const row of evidence){
-  if(!row.matchCraftLesson)continue;
+ for(const row of evidence.filter(row=>row.matchCraftLesson)
+  .sort((a,b)=>(b.stars??0)-(a.stars??0)||b.crowd-a.crowd)){
   if(lessons.has(row.personId))row.matchCraftLesson=false;
   else lessons.add(row.personId);
  }

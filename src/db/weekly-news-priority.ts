@@ -11,6 +11,7 @@ export const weeklyNewsPrioritySql=`CASE
   ELSE 95 END
  WHEN i.story_key LIKE 'tournament:%' THEN 94
  WHEN i.story_key LIKE 'breakthrough:%' THEN 91
+ WHEN i.story_key LIKE 'career-opportunity%:%' THEN 87
  WHEN i.story_key LIKE 'match:%' AND i.title LIKE 'A foreign object decides %' THEN 89
  WHEN i.story_key LIKE 'event:%' THEN 88
  WHEN i.story_key LIKE 'programme:official:%' THEN 86

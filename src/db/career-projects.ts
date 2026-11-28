@@ -53,13 +53,14 @@ export function saveCareerProject(pool:TransactionPool,input:CareerProjectEdit){
        AND c.promotion_id=$2 AND c.person_id=p.person_id AND c.status='SIGNED'
        AND $4 BETWEEN c.start_week_index AND c.expires_week_index
        AND coalesce(c.remaining_dates,1)>0)
-      AND ($6::text IS NULL OR EXISTS(
+      AND ($6::text IS NULL OR (p.career_stage IN ('PROSPECT','PRIME') AND EXISTS(
        SELECT 1 FROM ppw_people veteran JOIN ppw_contracts c USING(world_id,person_id)
        WHERE veteran.world_id=$1 AND veteran.person_id=$6 AND veteran.status IN ('ACTIVE','INJURED')
         AND veteran.career_stage IN ('VETERAN','SPECIAL_ATTRACTION')
+        AND (veteran.booking_division IS NULL OR p.booking_division IS NULL OR veteran.booking_division=p.booking_division)
         AND c.promotion_id=$2 AND c.status='SIGNED'
         AND $4 BETWEEN c.start_week_index AND c.expires_week_index
-        AND coalesce(c.remaining_dates,1)>0))
+        AND coalesce(c.remaining_dates,1)>0)))
     ), free_slot AS (
      SELECT n FROM generate_series(1,3) n WHERE NOT EXISTS(
       SELECT 1 FROM ppw_career_projects WHERE world_id=$1 AND promotion_id=$2 AND slot=n)
@@ -115,6 +116,8 @@ export const careerProjectProfileSql=`
     AND rel.person_b_id=greatest(p.person_id,veteran.person_id)
    WHERE veteran.world_id=p.world_id AND veteran.person_id<>p.person_id
     AND veteran.status IN ('ACTIVE','INJURED') AND veteran.career_stage IN ('VETERAN','SPECIAL_ATTRACTION')
+    AND p.career_stage IN ('PROSPECT','PRIME')
+    AND (veteran.booking_division IS NULL OR p.booking_division IS NULL OR veteran.booking_division=p.booking_division)
     AND EXISTS(SELECT 1 FROM ppw_contracts own WHERE own.world_id=p.world_id
      AND own.promotion_id=$2 AND own.person_id=p.person_id AND own.status='SIGNED'
      AND $4 BETWEEN own.start_week_index AND own.expires_week_index)

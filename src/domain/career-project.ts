@@ -28,6 +28,7 @@ export interface CareerObservation {
  kind:"MATCH"|"ANGLE";
  crowd:number;
  stars:number|null;
+ result:"WIN"|"LOSS"|null;
  response:"CONNECTED"|"MIXED"|"COOL";
  matchCraftLesson:boolean;
 }

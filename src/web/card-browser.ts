@@ -532,6 +532,7 @@ function staffPort(root:HTMLElement,scope:Scope,
   }),
   openContracts:personId=>openFocusedContracts(scope,personId),
   openRoster:()=>{window.location.hash=hostSectionHash("roster");},
+  openProspect:personId=>openWrestlerDossier(root,scope,call,personId),
   openMarket:()=>{window.location.hash=hostSectionHash("market");},
   openProgrammes:programmeId=>{
    if(programmeId)queueBackstageStoryFocus({...scope,programmeId});

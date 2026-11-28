@@ -42,7 +42,7 @@ type PersonRow={
  future_exclusive_to:string|null;
  pending_offer:boolean;estimated_value:number|null;
  ct?:string[]|null;
- med:number|null;project_paused?:boolean|null;
+ med:number|null;
  stamina:number|null;fatigue:number|null;weekly_service_capacity:number|null;commitments?:CompactSignedCommitment[]|null;
 };
 export function validateDirectoryFilter(f:DirectoryFilter){
@@ -97,7 +97,7 @@ export async function readWrestlerDirectory(
     plan_wage_limit:string|null;plan_cash_reserve:string|null;plan_show_limit:string|null;
     active_roster_depth:{men:number;women:number};
     next_tv:{name:string;weekIndex:number}|null;next_ppv:{name:string;weekIndex:number}|null;
-    has_talent_manager:boolean;manager_id:string|null}>(`
+    manager_id:string|null;projects?:Record<string,boolean>|null}>(`
    SELECT w.year,w.week,w.revision,w.seed,
     owner.cash::text,
     CASE WHEN owner.weekly_media_income IS NULL OR owner.weekly_sponsor_income IS NULL
@@ -120,12 +120,8 @@ export async function readWrestlerDirectory(
       AND adviser.start_week_index<=(w.year-1)*52+w.week-1
       AND adviser.expires_week_index>=(w.year-1)*52+w.week-1
      ORDER BY adviser.staff_id LIMIT 1) AS manager_id,
-    EXISTS(SELECT 1 FROM ppw_staff_employments adviser
-     WHERE adviser.world_id=w.world_id AND adviser.promotion_id=owner.promotion_id
-     AND adviser.role='TALENT_MANAGER' AND adviser.status='ACTIVE'
-     AND adviser.start_week_index<=(w.year-1)*52+w.week-1
-     AND adviser.expires_week_index>=(w.year-1)*52+w.week-1)
-     AS has_talent_manager,
+    ${f.view==="ROSTER"?`(SELECT jsonb_object_agg(p.person_id,p.paused)
+     FROM ppw_career_projects p WHERE p.world_id=w.world_id AND p.promotion_id=owner.promotion_id) AS projects,`:""}
     (w.phase IN ('OPEN','UPDATING') AND w.next_lock_at>clock_timestamp()) AS can_edit
    FROM ppw_worlds w JOIN ppw_promotion_controls c
     ON c.world_id=w.world_id AND c.player_id=$2 AND c.promotion_id=$3 AND c.active
@@ -199,7 +195,7 @@ export async function readWrestlerDirectory(
      "WHERE a.world_id=p.world_id AND a.person_id=p.person_id "+
      "AND a.status='ACTIVE' AND a.injured_week_index<$3 "+
      "AND a.cleared_week_index>$3) AS med,":""}
-    ${f.view==="ROSTER"?"current_titles.championship_titles AS ct,project.paused AS project_paused,":""}
+    ${f.view==="ROSTER"?"current_titles.championship_titles AS ct,":""}
     ${f.view==="ROSTER"?`mine.contract_id,CASE WHEN mine.promotion_id<>$2 THEN parent.name
      ELSE NULL END AS aff,mine.family,mine.role_expectation,
      mine.remaining_dates,mine.expires_week_index,mine.start_week_index,
@@ -215,8 +211,7 @@ export async function readWrestlerDirectory(
    LEFT JOIN ppw_promotion_wrestler_alignments aligned ON aligned.world_id=p.world_id
     AND aligned.person_id=p.person_id AND aligned.promotion_id=$2
    JOIN ppw_promotions owner ON owner.world_id=p.world_id AND owner.promotion_id=$2
-   ${f.view==="ROSTER"?currentWrestlerTitlesJoin+` LEFT JOIN ppw_career_projects project
-    ON project.world_id=p.world_id AND project.promotion_id=$2 AND project.person_id=p.person_id`:""}
+   ${f.view==="ROSTER"?currentWrestlerTitlesJoin:""}
    ${f.view==="ROSTER"?"LEFT JOIN ppw_promotions parent ON parent.world_id=owner.world_id AND parent.promotion_id=owner.parent_promotion_id":""}
    LEFT JOIN LATERAL (
     SELECT c.contract_id,c.promotion_id,c.family,c.role_expectation,c.remaining_dates,c.expires_week_index,
@@ -305,7 +300,7 @@ export async function readWrestlerDirectory(
    currentWeekIndex:now,worldRevision:Number(auth[0]!.revision),
    canEdit:auth[0]!.can_edit,view:f.view,offset:f.offset,
    offerBudget:f.view==="MARKET"?{
-    hasTalentManager:auth[0]!.has_talent_manager,
+    hasTalentManager:!!auth[0]!.manager_id,
     talentManager:manager??(auth[0]!.manager_id?{
      staffId:auth[0]!.manager_id,name:"Talent Manager",insight:55
     }:null),
@@ -325,6 +320,7 @@ export async function readWrestlerDirectory(
    hasMore,people:rows.slice(0,f.limit).map(p=>{
     const fallback=originalPersonaBaseline(p.name,p.gid);
     const commitments=unpackSignedCommitments(p.commitments);
+    const project=auth[0]!.projects?.[p.person_id];
     return {
     personId:p.person_id,name:p.name,division:p.booking_division,
      medicalWeeksRemaining:p.med==null?null:
@@ -342,7 +338,7 @@ export async function readWrestlerDirectory(
     careerStage:p.career_stage,contractId:p.contract_id??null,family:p.family??null,
     ...(p.aff?{affiliatedViaParent:true,contractOwnerName:p.aff}:{}),
     roleExpectation:p.role_expectation??null,
-    ...(typeof p.project_paused==="boolean"?{development:p.project_paused?"PAUSED" as const:"ACTIVE" as const}:{}),
+    ...(typeof project==="boolean"?{development:project?"PAUSED" as const:"ACTIVE" as const}:{}),
     interest:p.contract_id==null&&p.exclusive_to&&p.exclusive_to!==who.promotionId&&
      (f.view!=="MARKET"||commitments.some(c=>c.family==="EXCLUSIVE"&&
       c.startWeekIndex<=now+1&&c.expiresWeekIndex>=now+1))?"UNAVAILABLE":

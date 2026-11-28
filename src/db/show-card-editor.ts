@@ -1,3 +1,4 @@
+import {validatePublicCareerAnnouncement} from "./public-career-commitment.js";
 /** Authenticated editor: bounded seven-week reads and atomic full-card saves.
  * No full World hydration; a single 100-slot / 100-contract batch per save.
  */
@@ -893,6 +894,15 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
    if(appearances.length>100)throw new Error("Show exceeds 100 unique wrestlers");
    const ids=appearances.map(p=>p.personId),contracts=appearances.map(p=>p.contractId);
    const week=(show.year-1)*52+show.week-1;
+   const announcements=authored?.filter(s=>s.payload.scene?.purpose==="ANNOUNCE_TITLE_OPPORTUNITY");
+   if(announcements?.length){
+    const scene=announcements[0]!.payload;
+    if(announcements.length!==1||scene.actorIds.length!==1||scene.targetIds.length||
+     !["PROMO","INTERVIEW"].includes(scene.kind)||scene.outcome!=="HAPPENS")
+     throw new Error("Use one wrestler in a completed promo or interview to announce their own title opportunity.");
+    scene.announcedTitlePromiseId=await validatePublicCareerAnnouncement(
+     tx,input.worldId,input.promotionId,scene.actorIds[0]!,week);
+   }
    const rows=appearances.length?await tx.query<ContractRow>([
     "SELECT booked.person_id,booked.contract_id,p.name,p.booking_division,",
     "p.status AS person_status,COALESCE(renewal.terms->>'family',c.family) AS family,c.status,",

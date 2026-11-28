@@ -43,7 +43,7 @@ export function originalCareerWeek(
   const base=stageFactor[p.careerStage]*(0.035+averageStars*.012)
    *(.55+p.developmentAptitude/100)*Math.min(1.4,.8+matches*.25);
   p.careerExperience=round2(clamp(p.careerExperience+.08*matches+averageStars*.012,0,100));
-  const lesson=mentored&&p.careerStage==="PROSPECT"?Math.min(.025,base*.2):0;
+  const lesson=mentored&&(p.careerStage==="PROSPECT"||p.careerStage==="PRIME")?Math.min(.025,base*.2):0;
   p.skills.matchCraft=develop(p.skills.matchCraft,base*1.15+lesson);
   p.skills.inRingQuality=develop(p.skills.inRingQuality,base);
   p.skills.safety=develop(p.skills.safety,base*.42);

@@ -29,4 +29,16 @@ CREATE TABLE IF NOT EXISTS ppw_career_projects (
 CREATE UNIQUE INDEX IF NOT EXISTS ppw_one_career_breakthrough
  ON ppw_ledger_events(world_id,(payload->>'personId'))
  WHERE event_type='CAREER_BREAKTHROUGH';
+-- An explicit on-air announcement can carry an existing title promise into
+-- public view. The private request stays the authority for deadline and outcome.
+ALTER TABLE ppw_backstage_requests
+ ADD COLUMN IF NOT EXISTS title_announcement jsonb
+ CHECK(title_announcement IS NULL OR
+  (decision='PROMISE_TITLE_MATCH' AND jsonb_typeof(title_announcement)='object'
+   AND jsonb_typeof(title_announcement->'showId')='string'
+   AND jsonb_typeof(title_announcement->'slotId')='string'
+   AND jsonb_typeof(title_announcement->'weekIndex')='number'));
+CREATE UNIQUE INDEX IF NOT EXISTS ppw_one_public_career_promise
+ ON ppw_backstage_requests(world_id,promotion_id)
+ WHERE status='PROMISED' AND title_announcement IS NOT NULL;
 COMMIT;

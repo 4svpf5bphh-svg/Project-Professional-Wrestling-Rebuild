@@ -1,3 +1,4 @@
+import {publishCareerAnnouncementOutcomes} from "./public-career-commitment.js";
 import {titlePromiseTargetSql} from "./backstage-promise-sql.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 /** Private wrestler correspondence, generated only at World publication. */
@@ -126,7 +127,7 @@ export async function decideBackstageRequest(pool:TransactionPool,i:BackstageDec
  */
 export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekIndex:number){
  const rows=await tx.query<{request_id:string;promotion_id:string;person_id:string;
-  status:string;assessment_reason:string;trust_delta:number}>([
+  status:string;assessment_reason:string;trust_delta:number;public_title?:boolean}>([
   "WITH promises AS (",
   "SELECT r.request_id,r.promotion_id,r.person_id,r.decision,r.responded_week_index,",
   "r.due_week_index,r.source_contract_id,r.promised_role,",
@@ -237,7 +238,8 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
   "FROM promises p WHERE r.world_id=$1 AND r.request_id=p.request_id",
   "AND (p.fulfilled OR r.due_week_index<=$2)",
   "RETURNING r.request_id,r.promotion_id,r.person_id,r.status,",
-  "r.assessment_reason,r.trust_delta",
+  "r.assessment_reason,r.trust_delta,",
+  "CASE WHEN r.title_announcement IS NOT NULL THEN true END AS public_title",
   ") SELECT * FROM settled LIMIT 513"
  ].join(" "),[worldId,weekIndex]);
  if(rows.length>512)throw new Error("Backstage promise settlement overflow");
@@ -267,6 +269,7 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
   "person_id text,status text,promotion_id text,request_id text,",
   "assessment_reason text,trust_delta integer)"
  ].join(" "),[worldId,Math.floor(weekIndex/52)+1,weekIndex%52+1,JSON.stringify(rows)]);
+ await publishCareerAnnouncementOutcomes(tx,worldId,weekIndex,rows.filter(r=>r.public_title).map(r=>r.request_id));
  return {settled:rows.length,broken:penalties.length};
 }
 /** Original PPW cadence: one new private discussion per promotion/week,

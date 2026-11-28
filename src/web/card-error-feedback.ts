@@ -3,7 +3,7 @@
  * contract values, private promotions, SQL diagnostics or server internals.
  */
 export type BookingErrorCode=
- "DEADLINE"|"SCHEDULE"|"VENUE"|"TALENT"|"MATCH"|"ANGLE"|"PROGRAMME"|"DIVISION"|"ORDER"|"TITLE"|"BUDGET"|"CONFIRMED";
+ "DEADLINE"|"SCHEDULE"|"VENUE"|"TALENT"|"MATCH"|"ANGLE"|"PROGRAMME"|"DIVISION"|"ORDER"|"TITLE"|"BUDGET"|"CONFIRMED"|"CAREER_ANNOUNCEMENT";
 const messages:Readonly<Record<BookingErrorCode,string>>={
  DEADLINE:"The booking deadline has passed. Your show is now read-only.",
  SCHEDULE:"This show conflicts with its calendar or an existing booking. Refresh Planner and review the week.",
@@ -16,6 +16,7 @@ const messages:Readonly<Record<BookingErrorCode,string>>={
  ORDER:"Your running order is incomplete or has conflicting slots. Check the order of matches and angles.",
  TITLE:"A championship match must use the correct division, include its reigning champion and book the title once.",
  BUDGET:"Your matches and angles exceed the 120-minute TV slot. Shorten a match or angle before saving.",
+ CAREER_ANNOUNCEMENT:"Use a solo promo or interview with a wrestler who has an agreed Backstage title opportunity. Each promotion can have one live announcement.",
  CONFIRMED:"This card is already locked or no longer editable. Refresh Planner before changing its lineup."
 };
 export function bookingErrorMessage(code:unknown):string|null{
@@ -33,6 +34,7 @@ export function bookingErrorCode(message:string):BookingErrorCode|null{
   return "TALENT";
  if(/mixed or missing booking division|same booking division/i.test(message))return "DIVISION";
  if(/running order|duplicate card slot|card slot capacity|incomplete segment running order|incomplete match card write|incomplete segment write|incomplete automatic rivalry match links|duplicate match slot/i.test(message))return "ORDER";
+ if(/one wrestler in a completed promo|open Backstage title promise/i.test(message))return "CAREER_ANNOUNCEMENT";
  if(/title.*(?:requires|champion|contested|division)|championship.*(?:requires|champion|division)/i.test(message))return "TITLE";
  if(/120.minutes|airtime|running.time|show.*duration|TV slot/i.test(message))return "BUDGET";
  if(/not an editable current.week draft|show is not editable|already confirmed/i.test(message))return "CONFIRMED";
@@ -63,7 +65,7 @@ export function cardActionDomain(method:string):
 export type DeskErrorCode="KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOCKED"|
  "RENEWAL_ARRANGED"|"RENEWAL_MANUAL"|"CONTRACT_EXPIRED"|"STORY_CHANGED"|
  "OFFER_PENDING"|"OFFER_OVERLAP"|"OFFER_MINIMUM"|"OFFER_START"|
- "OFFER_CAPACITY"|"OFFER_TERMS"|"RENEWAL_SOURCE";
+ "OFFER_CAPACITY"|"OFFER_TERMS"|"RENEWAL_SOURCE"|"CAREER_PROJECT";
 export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
  const domain=cardActionDomain(method);
  if(domain==="contracts"){
@@ -79,6 +81,7 @@ export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
   if(/renewal source is no longer available|contract not found|invalid renewal source/i.test(message))return "RENEWAL_SOURCE";
   return null;
  }
+ if(method==="saveCareerProject"&&/career approach|career project slots|project is no longer open/i.test(message))return "CAREER_PROJECT";
  if(method==="chooseBackstageStoryFollowUp"&&/story chapter can no longer|already received a reply|storyline has already/i.test(message))return "STORY_CHANGED";
  if(domain!=="kayfabe"&&domain!=="legends")return null;
  if(/not enough Kayfabe Points/i.test(message))return "KP_BALANCE";
@@ -103,6 +106,7 @@ export function deskErrorMessage(code:unknown):string|null{
   OFFER_CAPACITY:"That wrestler cannot commit to this many appearances alongside their other contracts. Reduce purchased dates or try an exclusive agreement when available.",
   OFFER_TERMS:"Those terms are not valid for this contract type. Review its length, dates, wage and appearance fee.",
   RENEWAL_SOURCE:"The current agreement is no longer eligible for renewal. Refresh Contract Desk and review the wrestler's latest contract.",
+  CAREER_PROJECT:"Check the wrestler’s current deal, your three available project slots and the chosen veteran’s roster availability.",
   STORY_CHANGED:"That chapter is no longer awaiting a decision. Reopen Backstage to review the latest story."
  };
  return typeof code==="string"&&Object.prototype.hasOwnProperty.call(map,code)?

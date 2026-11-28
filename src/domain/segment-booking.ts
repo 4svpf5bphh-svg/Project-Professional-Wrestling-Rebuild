@@ -50,6 +50,8 @@ export function normalizeBookedSegment(input:SegmentBookingInput,knownPeople:Rea
 export interface BookedSegmentParticipant {personId:string;contractId:string}
 export interface BookedSegmentPayload extends AuthoredSegment{
  participants:BookedSegmentParticipant[];
+ /** Server-owned connection to the specific Backstage title promise. */
+ announcedTitlePromiseId?:string;
 }
 /** Build canonical slot JSON from contracted participants, not free-form names.
  * Only referenced roles are included; the resolver checks these identities again.

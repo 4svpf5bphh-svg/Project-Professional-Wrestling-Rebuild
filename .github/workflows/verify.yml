@@ -944,6 +944,7 @@ jobs:
           node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
           node scripts/ppw.mjs playtest milestone10-fans-decide.spec.ts
           node scripts/ppw.mjs playtest milestone11-making-stars.spec.ts
+          node scripts/ppw.mjs playtest milestone11-career-commitment.spec.ts
       - name: Verify real concurrent claims and transaction rollback
         env:
           PPW_NEON_TEST_URL: postgres://ppw_test:ppw_test@localhost:5432/ppw_test

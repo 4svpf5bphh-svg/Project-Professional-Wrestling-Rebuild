@@ -1,3 +1,4 @@
+import {recordPublicCareerAnnouncements} from "./public-career-commitment.js";
 import {recordCareerBreakthroughs,type BreakthroughCandidate} from "./career-project-settlement.js";
 import { readCertifiedAiProgrammeNews } from "./ai-programme-news.js";
 /** The certified-week World News publisher. Only completed show receipts,
@@ -444,11 +445,13 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
    WHERE c.world_id=$1 AND c.year=$2 AND c.week=$3
    ORDER BY m.show_id,m.position LIMIT 3001`,[worldId,year,week]),
   tx.query<{show_id:string;slot_id:string;position:number;kind:string;
-   authored_outcome:string;angle_crowd:string|number;story_json:unknown}>(`
+   authored_outcome:string;angle_crowd:string|number;story_json:unknown;title_announcement:boolean}>(`
    SELECT a.show_id,a.slot_id,a.position,a.kind,a.authored_outcome,
-    a.crowd_response AS angle_crowd,a.story_json
+    a.crowd_response AS angle_crowd,a.story_json,
+    coalesce(slot.payload->'scene'->>'purpose'='ANNOUNCE_TITLE_OPPORTUNITY',false) AS title_announcement
    FROM ppw_completed_shows c
    JOIN ppw_completed_show_segments a ON a.world_id=c.world_id AND a.show_id=c.show_id
+   LEFT JOIN ppw_card_slots slot ON slot.world_id=a.world_id AND slot.draft_id=a.show_id AND slot.slot_id=a.slot_id
    WHERE c.world_id=$1 AND c.year=$2 AND c.week=$3
    ORDER BY a.show_id,a.position LIMIT 3001`,[worldId,year,week]),
   tx.query<{show_id:string;slot_id:string;title_name:string;
@@ -535,12 +538,19 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
  const names=new Map(people.map(p=>[p.person_id,p.name]));
  const stages=new Map(people.filter(p=>p.career_stage!==null)
   .map(p=>[p.person_id,p.career_stage!]));
- const finalMatchPositions=new Map<string,number>();
- for(const bout of bouts)
-  finalMatchPositions.set(bout.show_id,Math.max(bout.position,finalMatchPositions.get(bout.show_id)??-1));
+ const featuredPositions=new Map<string,number[]>();
+ for(const bout of bouts){
+  // The matches query is already in ascending card order. Keep only two
+  // positions per show so a premium opener cannot clinch the breakthrough.
+  const positions=featuredPositions.get(bout.show_id)??[];
+  if(positions.length===2)positions.shift();
+  positions.push(bout.position);
+  featuredPositions.set(bout.show_id,positions);
+ }
  const breakthroughCandidates:BreakthroughCandidate[]=bouts.flatMap(bout=>{
+  const featured=featuredPositions.get(bout.show_id)??[];
   if(Number(bout.rating_stars)<3.25||Number(bout.match_crowd)<72||
-   (bout.position!==finalMatchPositions.get(bout.show_id)&&bout.booking_class!=="PREMIUM"))return [];
+   (bout.booking_class==="PREMIUM"?!featured.includes(bout.position):bout.position!==featured.at(-1)))return [];
   return participants(bout.payload).flatMap(personId=>{
    const personName=names.get(personId);
    return personName&&stages.get(personId)==="PROSPECT"?[{
@@ -566,7 +576,9 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
   summary:"The reception at "+leadCareer.showName+" has started talk of a bigger match. No booking has been confirmed."
  });
  const awards=chooseWeeklyAwards(bouts,angles,names);
- const weeklyStories=[...careerNews,...composeWorldNews(bouts,angles,shows,titles,names,tournamentFinals,stages)];
+ const announced=await recordPublicCareerAnnouncements(tx,worldId,year,week,
+  [...new Set(segments.filter(s=>s.title_announcement).map(s=>s.show_id))]);
+ const weeklyStories=[...announced,...careerNews,...composeWorldNews(bouts,angles,shows,titles,names,tournamentFinals,stages)];
  // Last week's PUBLIC, already published press words only. This indexed,
  // World-Lock-only read never touches private drafts, wrestler DMs or the
  // user's News screen. The two-human case is bounded to four source rows.

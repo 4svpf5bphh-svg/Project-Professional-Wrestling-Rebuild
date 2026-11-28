@@ -54,7 +54,7 @@ export function careerDevelopmentPanel(view:Profile,save:((decision:ProjectDecis
   panel.append(lead);
   const weeks=el("ul",undefined,"ppw-development-results");
   for(const item of review.weeks.slice().reverse()){
-   const response={CONNECTED:"Crowd connected",MIXED:"Mixed reaction",COOL:"Crowd cooled"}[item.response];
+   const response={CONNECTED:item.result==="LOSS"?"Crowd connected in defeat":"Crowd connected",MIXED:"Mixed reaction",COOL:"Crowd cooled"}[item.response];
    const row=el("li");
    row.dataset.response=item.response;
    row.append(el("span",when(item.weekIndex)),el("strong",item.showName),
@@ -123,7 +123,10 @@ export function careerDevelopmentPanel(view:Profile,save:((decision:ProjectDecis
   controls.append(label);
  }
  const options=view.careerMentors??[];
- if(!options.length)mentorList.append(el("p","A signed veteran with remaining dates is needed."));
+ if(!options.length)mentorList.append(el("p",
+  view.careerStage==="PROSPECT"||view.careerStage==="PRIME"?
+   "A signed veteran with remaining dates in this division is needed.":
+   "The match-craft programme is designed for prospects and prime wrestlers. Choose another approach."));
  for(const mentor of options){
   const label=el("label");
   const input=document.createElement("input");
