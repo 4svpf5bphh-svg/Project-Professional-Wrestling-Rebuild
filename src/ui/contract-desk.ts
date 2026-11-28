@@ -436,7 +436,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      " · Creative control: "+title(c.creativeControl)));
     if(c.recognition!=null&&c.popularity!=null){
      const share=view!.talentBudget?.currentGuarantees??0;
-     const bill=share>0&&c.weeklyGuarantee>0&&c.weeksRemaining>0?" · "+
+     const bill=share>0&&c.weeklyGuarantee>0&&c.weeksRemaining>0&&c.startWeekIndex<=view!.currentWeekIndex?" · "+
       Math.round(100*c.weeklyGuarantee/share)+"% of current wrestler wages":"";
      const evidence=el("p","ppw-contract-commercial-value",
       "Audience recognition "+Math.round(c.recognition)+" · Popularity "+Math.round(c.popularity)+bill);

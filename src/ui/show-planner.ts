@@ -563,6 +563,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
      ticketStrategy,market:venue,local:venue
     },{people:[],participants:0,appearanceFees:0});
     const showComparison=()=>{
+     const open=[...finance.querySelectorAll<HTMLDetailsElement>("details")].map(detail=>detail.open);
      const current=quote(currentVenue,strategy);
      finance.replaceChildren(node("h3","Box office estimate"),
       node("p","Before the cast is booked. This uses local ticket demand and base costs. Cast, staff savings and rival shows can change the result."));
@@ -571,13 +572,15 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
       ["Estimated gate",formatMoney(current.gate)],
       ["Hire, production and base travel",formatMoney(current.costs)],
       ["Tickets to break even",tickets(current.breakEven)],
-      ["Estimated attendance",tickets(current.attendance)+" / "+tickets(currentVenue.capacity)]
+      ["Estimated attendance",tickets(current.attendance)+" / "+tickets(currentVenue.capacity)],
+      ["Sellout result before talent",formatMoney(current.selloutNet)]
      ])figures.append(node("dt",label),node("dd",value));
      finance.append(figures);
      if(current.breakEven>currentVenue.capacity)
       finance.append(node("p","Even a sellout falls short of base costs at this ticket price.","ppw-planner-finance-risk"));
      else if(current.net<0)finance.append(node("p","The projected gate falls short of base costs.","ppw-planner-finance-risk"));
      const gates=node("details","","ppw-planner-finance-comparison") as HTMLDetailsElement;
+     gates.open=open[0]??false;
      gates.append(node("summary","Compare ticket prices"));
      for(const choice of ticketStrategies){
       const option=quote(currentVenue,choice);
@@ -588,7 +591,8 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
      finance.append(gates);
      const alternatives=data!.venues.filter(v=>v.venueId!==venueId&&v.marketId===marketId);
      if(!alternatives.length)return;
-     const venues=node("details","","ppw-planner-finance-comparison");
+     const venues=node("details","","ppw-planner-finance-comparison") as HTMLDetailsElement;
+     venues.open=open[1]??false;
      venues.append(node("summary","Compare venues in "+currentVenue.marketName));
      for(const venue of alternatives){
       const option=quote(venue,strategy);

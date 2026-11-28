@@ -110,7 +110,7 @@
  min-height:46px;
  gap:7px;
  padding:5px 8px;
- border-radius:var(--ppw-action-radius,10px);
+ border-radius:5px;
  box-shadow:none;
 }
 #game .ppw-home[data-office] .ppw-home-prestige-small .ppw-prestige-crest-shield {
@@ -183,7 +183,7 @@
  margin:0;
  padding:6px 10px;
  border:1px solid var(--office-rule);
- border-radius:5px;
+ border-radius:var(--ppw-action-radius,10px);
  color:var(--office-paper);
  background:var(--office-page);
  font:750 .82rem/1.25 system-ui,sans-serif;

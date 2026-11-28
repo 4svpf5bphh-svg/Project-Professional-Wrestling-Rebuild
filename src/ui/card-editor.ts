@@ -1208,7 +1208,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const finance=bookingFinanceBrief(view.bookingFinancials,feeEstimate,
     (view.year-1)*52+view.week-1);
    const eventContext=view.eventFinance;
-   if(eventContext){
+   if(eventContext&&feeEstimate.performers<=100){
     const dollars=(value:number)=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"USD",
      maximumFractionDigits:0}).format(value);
     const count=(value:number)=>value.toLocaleString("en-GB");
@@ -1220,11 +1220,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       [{recognition:person.recognition,popularity:person.popularity,presentation:person.presentation}]:[];
     });
     const frozen=!dirty&&view.ready&&eventContext.frozenDemand!=null;
-    const quote=previewEventFinances(eventContext,{people,participants:feeEstimate.performers,
+    const quote=previewEventFinances(eventContext,{people:people.length<=100?people:[],participants:feeEstimate.performers,
      appearanceFees:feeEstimate.amount,producer:eventContext.producer,
      frozenDemand:frozen?eventContext.frozenDemand:null,
      frozenTicketYield:frozen?eventContext.frozenTicketYield:null});
-    const complete=(frozen||people.length===drawIds.size)&&feeEstimate.complete;
+    const complete=(frozen||people.length===drawIds.size&&drawIds.size<=100)&&feeEstimate.complete;
     const panel=el("details","ppw-card-appearance-cost ppw-card-event-finance") as HTMLDetailsElement;
     panel.append(el("summary","","Box office estimate"+(complete?" · "+dollars(quote.net):"")));
     const add=(label:string,value:string)=>{

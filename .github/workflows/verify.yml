@@ -931,7 +931,11 @@ jobs:
           PPW_M8_REDUCED_MOTION: '1'
         run: |
           createdb -h localhost -U ppw_test -T ppw_test ppw_m8_ci
-          node scripts/ppw.mjs playtest milestone9-business.spec.ts milestone8-authenticated.spec.ts milestone8-multiplayer.spec.ts
+          # The hosted adapter caches its World identity for the worker's
+          # lifetime. Give each signed fixture a fresh process.
+          node scripts/ppw.mjs playtest milestone9-business.spec.ts
+          node scripts/ppw.mjs playtest milestone8-authenticated.spec.ts
+          node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
       - name: Verify real concurrent claims and transaction rollback
         env:
           PPW_NEON_TEST_URL: postgres://ppw_test:ppw_test@localhost:5432/ppw_test
