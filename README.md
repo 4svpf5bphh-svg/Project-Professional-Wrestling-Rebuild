@@ -1,5 +1,7 @@
 # Project Professional Wrestling — Rebuild
 
+**Current development entry point:** [AGENTS.md](AGENTS.md), [current handover](docs/development/CURRENT.md), and `npm run ppw -- help`. The dated checkpoint below is historical. For premium presentation requirements see [the consistency standard](docs/development/PREMIUM-UI.md).
+
 > **Current rebuild checkpoint — 17 October 2026**  
 > The feature-by-feature narrative below is a historical implementation log, not a
 > statement of which features remain unimplemented. For the latest integrated
