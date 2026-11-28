@@ -219,11 +219,13 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
   const alive=people.length-retired.length;
   const floor=Math.ceil(target*.96);
   if(alive<floor)generated=Math.min(2,target-alive);
-  // Two season-end places can open before the first retirement. A small
-  // reserve above the original target absorbs this early intake; later
-  // generations cycle through vacancies within the same population budget.
+  // The seasonal reserve belongs to the regular talent pool. Legends
+  // enter through their existing, separately bounded unlock schedule.
   else if(week===52){
-   generated=Math.max(0,Math.min(2,target+8-alive));
+   const activeLegends=people.filter(p=>p.person_id.startsWith("legend:")).length-
+    retired.filter(personId=>personId.startsWith("legend:")).length;
+   const regularTalent=alive-activeLegends;
+   generated=Math.max(0,Math.min(2,target+8-regularTalent));
    annualIntake=generated>0;
   }
  }
