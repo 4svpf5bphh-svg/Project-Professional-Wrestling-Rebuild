@@ -1,0 +1,11 @@
+# PPW development
+Preserve the released game, original wrestling mechanics and creative authority, multiplayer fairness and measured Neon economy. Reuse existing working code. Deliver complete playable features, not isolated scaffolding.
+
+Start with `node scripts/ppw.mjs status` and `docs/development/CURRENT.md`. The README and older phase reports are historical, not the current backlog. Check the actual branch/head and latest PR before trusting a handover. Read only relevant files and skills in .agents/skills.
+
+- Use `node scripts/ppw.mjs help` for existing verification commands. Prefer targeted tests first and the existing hosted verification once per integrated candidate. Store verbose output outside the model context; inspect failures and concise summaries.
+- Default to a single agent. Split work only when independent changes justify the added context. Continue through routine failures; preserve scoped, tested checkpoints on the development branch.
+- For UI changes, apply the premium consistency standard in docs/development/PREMIUM-UI.md and the presentation skill. Review actual mobile screens, not just CSS or concept art.
+- Never reduce test coverage or increase query budgets simply to get a pass. No new routine paid AI calls without explicit owner approval.
+- No production deployment, merge to main, production Neon mutations, live advancement or World Lock cron activation without explicit owner authorisation. The toolkit is not a production release tool.
+- End with exact SHA, test results, evidence, remaining defects and decisions needing review; update the milestone handover before switching sessions.
