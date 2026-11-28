@@ -21,6 +21,8 @@ import {projectBroadcastIdentities,broadcastNameplate,type BroadcastIdentity}
 import type {SegmentConsequenceIntent} from "../domain/segment-consequences.js";
 import {isAngleScene,type AngleScene} from "../domain/angle-scene.js";
 import {isAuthoredAngleSequence,type AuthoredAngleAction} from "../domain/angle-sequence.js";
+import {describeAuthoredSegment} from "../domain/segment-results.js";
+import type {AudienceResponse} from "../domain/audience-reaction.js";
 import {parseVerifiedProgrammeBroadcast,type VerifiedProgrammeBroadcast}
  from "../domain/verified-programme-broadcast.js";
 import {projectVerifiedBroadcastFallout,type BroadcastFallout,
@@ -57,6 +59,8 @@ export interface ShowResultEntry{
  /** Certified on-screen delivery, distinct from spectator response. */
  segmentRatingStars?:number;
  segmentContext?:CompletedAngleContext;
+ segmentEditorial?:true;
+ audienceReaction?:AudienceResponse;
  performerIdentities?:BroadcastIdentity[];
  /** Programme history as it stood when this broadcast occurred. */
  programmeChapters?:VerifiedProgrammeBroadcast[];
@@ -326,11 +330,15 @@ export async function readCompletedShowView(
    "'precedingAngles',past.angles,",
    "'previousWinner',past.last_winner,",
    "'previousMatchWeek',past.last_match_week,",
-   "'currentWinner',activity.winner_side) AS programme_context",
+   "'currentWinner',activity.winner_side,'finaleCrowd',finale.resolved_crowd_response) AS programme_context",
    "FROM ppw_programme_resolved_activities activity",
    "JOIN ppw_programmes programme ON programme.world_id=activity.world_id",
    "AND programme.promotion_id=activity.promotion_id",
    "AND programme.programme_id=activity.programme_id",
+   "LEFT JOIN ppw_programme_finales finale ON finale.world_id=activity.world_id",
+   "AND finale.promotion_id=activity.promotion_id AND finale.programme_id=activity.programme_id",
+   "AND finale.show_id=activity.show_id AND finale.slot_id=activity.slot_id",
+   "AND finale.resolved_week_index=activity.week_index",
    "LEFT JOIN LATERAL (SELECT",
    "string_agg(coalesce(person.name,team.name,ref.ref_id),' & '",
    "ORDER BY ref.position) FILTER (WHERE ref.side='A') AS side_a,",
@@ -426,6 +434,7 @@ export async function readCompletedShowView(
    });
    entries.push({slotId:match.matchId,position:match.position,type:"MATCH",
     headline,summary,crowdResponse:match.crowdResponse,
+    ...(match.audienceReaction?{audienceReaction:match.audienceReaction}:{}),
     outcome:match.actualFinish,actorIds:participants,targetIds:[],
     performerIdentities:personaFor(participants),
     programmeChapters:programmesBySlot.get(match.matchId)??[],
@@ -446,20 +455,29 @@ export async function readCompletedShowView(
     story.position!==segment.position))
     throw new Error("Segment story differs from World resolution");
    const angle=slot.payload as Record<string,unknown>;
-   const actorNames=(story?.actorIds??[]).map(name);
-   const targetNames=(story?.targetIds??[]).map(name);
    const decision=story?.stableDecision??angle.stableDecision;
    const cast={
     kind:segment.kind as import("../simulation/legacy/show-segments.js").SegmentKind,
     actorIds:Array.isArray(angle.actorIds)?angle.actorIds as string[]:[],
     targetIds:Array.isArray(angle.targetIds)?angle.targetIds as string[]:[],
-    targetPresence:angle.targetPresence==="ON_SCREEN"?"ON_SCREEN" as const:
-     "MENTIONED" as const
+     ...(angle.targetPresence==="ON_SCREEN"||angle.targetPresence==="MENTIONED"?
+      {targetPresence:angle.targetPresence as "ON_SCREEN"|"MENTIONED"}:{})
    };
+   const actorIds=story?.actorIds??cast.actorIds;
+   const targetIds=story?.targetIds??cast.targetIds;
+   const actorNames=actorIds.map(name),targetNames=targetIds.map(name);
    if(angle.scriptedActions!==undefined&&
     !isAuthoredAngleSequence(angle.scriptedActions,cast))
     throw new Error("Invalid certified scripted angle");
    const scriptedActions=angle.scriptedActions as AuthoredAngleAction[]|undefined;
+   let editorial:Pick<ShowResultEntry,"headline"|"summary">|undefined;
+   try{
+    if(angle.kind===segment.kind)editorial=describeAuthoredSegment({
+     ...angle,...cast,actorIds,targetIds,slotId:segment.slotId,position:segment.position,
+     outcome:segment.outcome,
+    } as import("../simulation/legacy/show-segments.js").AuthoredSegment,
+    new Map([...actorIds,...targetIds].map(id=>[id,name(id)])),true);
+   }catch{/* Migrated result rows can predate the current locked-card format. */}
    const segmentContext:CompletedAngleContext={
     actorNames,targetNames,
     ...(scriptedActions?.length?{scriptedActions:scriptedActions.map(x=>({...x}))}:{}),
@@ -477,12 +495,15 @@ export async function readCompletedShowView(
       angle.creativeBeat.presentation:null,
    };
    entries.push({slotId:segment.slotId,position:segment.position,type:"SEGMENT",
-    headline:story?.headline??human(segment.kind),
-    summary:story?.summary??"Authored outcome: "+human(segment.outcome)+".",
+    headline:editorial?.headline??story?.headline??human(segment.kind),
+    summary:editorial?.summary??story?.summary.split(" The action unfolded:")[0]??
+     "The "+human(segment.kind).toLowerCase()+" was recorded.",
+    ...(editorial?{segmentEditorial:true as const}:{}),
     crowdResponse:segment.crowdResponse,outcome:segment.outcome,
+    ...(segment.audienceReaction?{audienceReaction:segment.audienceReaction}:{}),
     ...(segment.ratingStars!==undefined?
      {segmentRatingStars:segment.ratingStars}:{}),
-    actorIds:story?[...story.actorIds]:[],targetIds:story?[...story.targetIds]:[],
+    actorIds:[...actorIds],targetIds:[...targetIds],
     intent:story?.intent??null,segmentKind:segment.kind,segmentContext,
     programmeChapters:programmesBySlot.get(segment.slotId)??[],
     performerIdentities:personaFor(story?[

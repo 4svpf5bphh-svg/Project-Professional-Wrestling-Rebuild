@@ -1,7 +1,7 @@
 import {normalizeBookedSegment} from "./segment-booking.js";
 import {specialMomentNarrative,specialMomentBySku} from "./special-moments.js";
 import {angleSceneLocationPhrase,initialAngleScene,angleSceneLabel} from "./angle-scene.js";
-import {describeAngleSequenceStep} from "./angle-sequence.js";
+import {describeAngleSequenceStep,reportAngleSequenceStep} from "./angle-sequence.js";
 import type {AuthoredSegment} from "../simulation/legacy/show-segments.js";
 import type {SegmentKind,SegmentOutcome} from "../simulation/legacy/show-segments.js";
 export interface SegmentResult{
@@ -15,7 +15,7 @@ export interface SegmentResult{
  * No random success, rejection, membership change or alignment change.
  */
 export function describeAuthoredSegment(payload:AuthoredSegment,
- names:ReadonlyMap<string,string>):SegmentResult{
+ names:ReadonlyMap<string,string>,editorial=false):SegmentResult{
  const segment=normalizeBookedSegment(payload,new Set([...payload.actorIds,...payload.targetIds]));
  const actors=segment.actorIds.map(id=>names.get(id)??"Unknown wrestler");
  const targets=segment.targetIds.map(id=>names.get(id)??"Unknown wrestler");
@@ -209,13 +209,50 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
  const screenplay=segment.outcome==="HAPPENS"&&segment.scriptedActions?.length?
   " The action unfolded: "+segment.scriptedActions.map((step,index)=>
    (index+1)+". "+describeAngleSequenceStep(step,names)+".").join(" "):"";
- const summary=segment.outcome==="HAPPENS"?base+"."+screenplay+
+ let headline=labels[segment.kind];
+ let summary=segment.outcome==="HAPPENS"?base+"."+screenplay+
   (ending?" "+ending:"")+spectacular+severity+
   (!repeatedSeparation&&visual?" "+visual:"")+intention:
   segment.outcome==="REFUSED"?`The planned moment does not happen: ${base}.`:
   `The moment is interrupted before completion: ${base}.`;
+ if(editorial){
+  const verbs:Record<SegmentKind,string>={
+   PROMO:object?`addresses ${object}`:"takes the microphone",
+   INTERVIEW:"opens up in an interview",CONFRONTATION:`comes face to face with ${object}`,
+   CHALLENGE:`lays down a challenge to ${object}`,CELEBRATION:"takes a moment to celebrate",
+   ATTACK:`ambushes ${object}`,INTERRUPTION:`cuts off ${object}`,
+   RESCUE:`is caught in a rescue involving ${object}`,POST_MATCH_ASSAULT:`goes after ${object} after the bell`,
+   TURN:object?`turns on ${object}`:"shows a different side",CONTRACT_SIGNING:"meet at the signing table",
+   INTERFERENCE:`gets involved against ${object}`,DEBUT:"makes a debut",VIDEO_PACKAGE:"takes the spotlight on screen",
+   STABLE_INVITATION:`offers ${object} a place in the faction`,STABLE_EXIT:"at the centre of a faction split",
+   STABLE_RECONCILIATION:`extends an olive branch to ${object}`};
+  const sequence=segment.scriptedActions??[];
+  const first=sequence[0];
+  const brawl=beat?.kind==="INTERRUPTION"&&beat.ending==="BRAWL";
+  const retiring=segment.kind==="PROMO"&&sequence.some(step=>
+   /\bcareer\b.{0,65}\b(?:slowing down|final chapter|coming to an end|not have much time)\b/i.test(step.line??""));
+  const betrayal=sequence.find(step=>step.action==="BETRAY");
+  if(segment.outcome==="HAPPENS"){
+   headline=brawl?`${subject} and ${object} erupt into a brawl`:
+    retiring?`${subject} weighs the final chapter`:
+    betrayal&&betrayal.to?`${names.get(betrayal.by)??subject} betrays ${names.get(betrayal.to)??object}`:
+    `${subject} ${verbs[segment.kind]}`;
+   const opening=first&&(segment.kind==="PROMO"||segment.kind==="ATTACK")?"":
+    segment.kind==="INTERRUPTION"?`${subject} cut in on ${object}${located}.`:base+".";
+   const action=sequence.map(step=>reportAngleSequenceStep(step,names)).join(" ");
+   const consequence=(scene?.purpose==="ELEVATE_INITIATOR"||scene?.purpose==="ASSERT_DOMINANCE")&&object?
+    `${subject} was looking to make a statement.`:"";
+   summary=[opening,action,ending,spectacular.trim(),severity.trim(),
+    repeatedSeparation?"":visual,consequence].filter(Boolean).join(" ");
+  }else{
+   headline=segment.outcome==="REFUSED"?`${subject}'s ${labels[segment.kind].toLowerCase()} falls through`:
+    `${subject}'s ${labels[segment.kind].toLowerCase()} cut short`;
+   summary=segment.outcome==="REFUSED"?`The ${labels[segment.kind].toLowerCase()} involving ${subject} did not go ahead.`:
+    `An interruption cut short the ${labels[segment.kind].toLowerCase()} involving ${subject}.`;
+  }
+ }
  return {slotId:segment.slotId,position:segment.position,kind:segment.kind,
-  outcome:segment.outcome,headline:labels[segment.kind],summary,
+  outcome:segment.outcome,headline,summary,
   actorIds:[...segment.actorIds],targetIds:[...segment.targetIds],
   ...(segment.specialMoment?{specialMoment:segment.specialMoment}:{}),
   ...(segment.stableId?{stableId:segment.stableId}:{}),

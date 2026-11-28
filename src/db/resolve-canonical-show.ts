@@ -68,7 +68,7 @@ export async function resolveCanonicalShow(
   const receipt=gorilla?{...completed.receipt,crowdResponse:gorilla.crowdAfter}:completed.receipt;
   const stories=segments.map(({segment,performers})=>{
    const names=new Map(performers.map(p=>[p.personId,p.name??p.personId]));
-   const story=describeAuthoredSegment(segment,names);
+   const story=describeAuthoredSegment(segment,names,true);
    const intent=authoredConsequenceIntents(segment)[0]?.intent??null;
    return {...story,intent};
   });
@@ -114,6 +114,7 @@ export async function resolveCanonicalShow(
        m.actualWinnerSide==="B"?[projectionMatch.personIds[1]!]:[]);
      return {slotId:m.matchId,personIds:people,
       crowdResponse:m.crowdResponse,ratingStars:matchStars.get(m.matchId)??0,
+      supportedUnderdogIds:m.audienceReaction?.supportedUnderdogIds,
       ...(winners.length?{winnerIds:winners}:{})};
     }),
     receipt.segments.map(s=>{

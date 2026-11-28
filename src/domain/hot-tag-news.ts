@@ -567,7 +567,13 @@ export function projectUniqueHotTagNewsThread(story:HotTagNewsStory,excluded:Rea
  const pairingName=main?.[2]??pairing;
  // Each exchange starts with a claim and gives the second fan a concrete
  // point to dispute. Both positions use only facts from this story.
- const exchanges:readonly (readonly [string,string])[]=belt?[
+ const exchanges:readonly (readonly [string,string])[]=/the finish drew heat for the winner/.test(text)?[
+  [`I wanted the referee to catch that shortcut on the ${story.promotionName} card. Now I want a rematch.`,
+   `Catching the shortcut would end the argument. I want to see who can beat the wrestler who got away with it.`]
+ ]:/underdog earned audience support in defeat/.test(text)?[
+  [`I came to ${story.promotionName} to watch the favourite. I'm leaving thinking about the underdog.`,
+   `The underdog made me care too. Give them a fresh opponent before rushing straight back to the same match.`]
+ ]:belt?[
   [`${belt[1]} carrying the ${belt[2]} is the shot I'd put on the poster.`,
    `The ${belt[2]} on the poster is easy. Who can make ${belt[1]} look beatable when the bell goes?`],
   [`I'd leave ${belt[1]} alone with the ${belt[2]} for a bit. Let the change sink in.`,

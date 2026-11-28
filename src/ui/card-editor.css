@@ -1576,3 +1576,14 @@ body>.ppw-card-edit-shade .ppw-angle-sequence-note textarea{min-height:52px;line
 .ppw-picker-other-show{
  display:block;padding:4px 8px;color:#fce2ac;
  font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.ppw-card-box-office{min-width:0;padding:12px;margin:10px 0;border:1px solid var(--ppw-outline,#556683);
+ border-radius:12px;background:var(--ppw-deep,#101a2a)}
+.ppw-card-box-office>h3{margin:0 0 8px;font-size:1rem}
+.ppw-card-box-office-lead{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+.ppw-card-box-office-lead strong{font-size:clamp(1.45rem,7vw,2.3rem);line-height:1.1;font-variant-numeric:tabular-nums}
+.ppw-card-box-office-lead .ppw-positive{color:#8ee3b9}
+.ppw-card-box-office-lead .ppw-negative{color:#ffadac}
+.ppw-card-box-office-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));
+ gap:8px 12px;margin:12px 0}
+.ppw-card-box-office-grid dt,.ppw-card-box-office-lead span{font-size:.75rem;color:var(--ppw-secondary,#c3d2e4)}
+.ppw-card-box-office-grid dd{margin:2px 0 0;font-weight:800;font-variant-numeric:tabular-nums}

@@ -1,0 +1,113 @@
+{
+  "samples": [
+    {
+      "repetition": 1,
+      "cold": {
+        "milliseconds": 1577,
+        "jsEncodedBytes": 357677,
+        "cssEncodedBytes": 122581,
+        "jsTransferredBytes": 357977,
+        "cssTransferredBytes": 122881
+      },
+      "warm": {
+        "milliseconds": 339,
+        "jsEncodedBytes": 357677,
+        "cssEncodedBytes": 122581,
+        "jsTransferredBytes": 0,
+        "cssTransferredBytes": 0
+      },
+      "requests": [
+        {
+          "path": "/api/session",
+          "bytes": 2089,
+          "sqlStatements": 3
+        },
+        {
+          "path": "/api/session",
+          "bytes": 2089,
+          "sqlStatements": 3
+        }
+      ],
+      "championshipRequests": [
+        {
+          "path": "/api/card",
+          "bytes": 572,
+          "sqlStatements": 5
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "cold": {
+        "milliseconds": 879,
+        "jsEncodedBytes": 357677,
+        "cssEncodedBytes": 122581,
+        "jsTransferredBytes": 357977,
+        "cssTransferredBytes": 122881
+      },
+      "warm": {
+        "milliseconds": 227,
+        "jsEncodedBytes": 357677,
+        "cssEncodedBytes": 122581,
+        "jsTransferredBytes": 0,
+        "cssTransferredBytes": 0
+      },
+      "requests": [
+        {
+          "path": "/api/session",
+          "bytes": 2089,
+          "sqlStatements": 3
+        },
+        {
+          "path": "/api/session",
+          "bytes": 2089,
+          "sqlStatements": 3
+        }
+      ],
+      "championshipRequests": [
+        {
+          "path": "/api/card",
+          "bytes": 572,
+          "sqlStatements": 5
+        }
+      ]
+    },
+    {
+      "repetition": 3,
+      "cold": {
+        "milliseconds": 833,
+        "jsEncodedBytes": 357677,
+        "cssEncodedBytes": 122581,
+        "jsTransferredBytes": 357977,
+        "cssTransferredBytes": 122881
+      },
+      "warm": {
+        "milliseconds": 266,
+        "jsEncodedBytes": 357677,
+        "cssEncodedBytes": 122581,
+        "jsTransferredBytes": 0,
+        "cssTransferredBytes": 0
+      },
+      "requests": [
+        {
+          "path": "/api/session",
+          "bytes": 2089,
+          "sqlStatements": 3
+        },
+        {
+          "path": "/api/session",
+          "bytes": 2089,
+          "sqlStatements": 3
+        }
+      ],
+      "championshipRequests": [
+        {
+          "path": "/api/card",
+          "bytes": 572,
+          "sqlStatements": 5
+        }
+      ]
+    }
+  ],
+  "providerRequests": 0
+}

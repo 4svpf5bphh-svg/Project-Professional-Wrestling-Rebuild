@@ -321,7 +321,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    world.phase==="UPDATING"?"Certified results will appear after publication.":
    "Check the World for the latest status.");
   const keyline=el("div","ppw-office-week-copy");
-  keyline.append(el("span","ppw-office-kicker",bookingOpen?"BOOKING OPEN":"CURRENT WEEK"),
+  keyline.append(el("span","ppw-office-kicker",bookingOpen&&unfinished?"NEXT SHOW":"THIS WEEK"),
    el("h3","",lead),detail);
   const primary=unfinished?
    actionButton("ppw-office-primary",unfinished.hasVenue?"Prepare card":"Choose venue",upcomingAction(unfinished)):

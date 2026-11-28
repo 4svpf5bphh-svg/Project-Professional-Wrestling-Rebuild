@@ -64,6 +64,15 @@ function baseProgrammeAdvice(p:ProgrammeAdviceEvidence){
  * direction is the existing authoritative post-match consent decision. */
 export function suggestProgrammeAdvice(p:ProgrammeAdviceEvidence):ProgrammeAdvice{
  const original=baseProgrammeAdvice(p);
+ if(p.sideBName===""){
+  const cast=p.sideAName?.trim()||"The cast";
+  return {headline:p.activityCount?"Give the story a next chapter":"Introduce the story",
+   observation:p.activityCount?cast+" already has an on-air chapter to build on.":
+    cast+" has yet to establish this story on air.",
+   suggestion:p.repetition>=55?"Change the setting or give the characters a decision with a consequence.":
+    "Give the next scene a clear purpose, such as a promise, a setback or a decision.",
+   options:[]};
+ }
  const a=p.sideAName?.trim()||"Side A",b=p.sideBName?.trim()||"Side B";
  const leading=p.sideAWins>p.sideBWins?a:p.sideBWins>p.sideAWins?b:null;
  const trailing=leading===a?b:leading===b?a:null;

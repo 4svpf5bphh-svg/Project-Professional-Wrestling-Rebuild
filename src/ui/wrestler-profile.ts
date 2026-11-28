@@ -43,6 +43,7 @@ function stat(label:string,value:number|null|undefined){
  if(value!=null){
   const track=el("span","ppw-profile-meter");
   const bar=el("span","ppw-profile-meter-fill");
+  if(label==="Fatigue"||label==="Wear")node.dataset.load=value>=65?"high":"normal";
   bar.style.width=Math.max(0,Math.min(100,value))+"%";
   track.append(bar);node.append(track);
  }
@@ -304,6 +305,16 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    ["Morale",view.morale],["Fatigue",view.fatigue],["Wear",view.wear]
   ] as const)grid.append(stat(label,number));
   attrs.append(grid);sections("OVERVIEW",attrs);
+  if(view.overness!=null){
+   const audience=section("Audience connection");
+   const report=view.overness>=75?"A strong connection with the crowd":
+    view.overness>=55?"The crowd is warming to this act":"Still building a live following";
+   audience.append(el("strong","",report));
+   if(view.momentum!=null)audience.append(el("p","ppw-profile-info",view.momentum>=70?
+    "Recent form is giving this run some momentum.":view.momentum<45?
+    "Recent form has cooled. Give the next appearance a clear purpose.":"Recent form is steady."));
+   sections("OVERVIEW",audience);
+  }
   const character=section("Character & repertoire",
    "Their character follows them between promotions. Any change needs the wrestler's approval.");
   if(typeof view.gimmickReception==="number")

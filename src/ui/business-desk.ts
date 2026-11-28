@@ -35,9 +35,7 @@ const button=(label:string,fn:()=>void,disabled=false)=>{
  const x=el("button","ppw-business-action",label) as HTMLButtonElement;
  x.type="button";x.disabled=disabled;x.onclick=fn;return x;
 };
-const money=(n:number)=>new Intl.NumberFormat("en-GB",{
- style:"currency",currency:"USD",maximumFractionDigits:0
-}).format(n);
+import {formatDollars as money} from "./money-format.js";
 const tone=(n:number)=>n>=0?"ppw-positive":"ppw-negative";
 const businessRoutes={FINANCES:"finances",COMMERCIAL:"commercials",STANDING:"business-standing",
  EVENTS:"business-events",ACTIVITY:"business-activity",TERRITORIES:"business-territories"} as const;
@@ -361,6 +359,28 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     outlook.append(el("p","ppw-business-muted",
      "Cash on current terms, including venue hire and base show costs on your calendar. Ticket sales, performance bonuses, appearance fees and unagreed renewals are variable. This scenario also leaves out staff production savings and travel for the cast."));
     const reserve=view.spendingPlan?.cashReserve??0;
+   const points=[view.cash,...view.outlook.map(week=>week.afterPlannedShows)];
+   const min=Math.min(0,reserve,...points),max=Math.max(1,reserve,...points);
+   const trend=el("figure","ppw-business-cash-trend");
+   trend.setAttribute("aria-label","Current cash "+money(points[0]!)+
+    ". Projected cash after six weeks "+money(points.at(-1)!)+".");
+   const plot=el("div","ppw-business-cash-plot");
+   plot.setAttribute("aria-hidden","true");
+   const scale=(value:number)=>(value-min)/(max-min)*100;
+   const zero=el("div","ppw-business-cash-zero");zero.style.bottom=scale(0)+"%";
+   plot.append(zero);
+   for(const [index,value] of points.entries()){
+    const column=el("div","ppw-business-cash-column");
+    const bar=el("span",value<0?"ppw-business-cash-bar is-negative":"ppw-business-cash-bar");
+    bar.style.bottom=Math.min(scale(value),scale(0))+"%";
+    bar.style.height=Math.abs(scale(value)-scale(0))+"%";
+    bar.title=(index===0?"Today":"Week "+(view.outlook[index-1]!.weekIndex%52+1))+" · "+money(value);
+    column.append(bar);plot.append(column);
+   }
+   const chartLabels=el("figcaption","ppw-business-cash-labels");
+   chartLabels.append(el("span","","Today · "+money(points[0]!)),
+    el("span","","Week "+(view.outlook.at(-1)!.weekIndex%52+1)+" · "+money(points.at(-1)!)));
+   trend.append(plot,chartLabels);outlook.append(trend);
     const pressure=view.outlook.find(week=>week.afterPlannedShows<reserve);
     if(pressure){
      const date="Week "+(pressure.weekIndex%52+1);

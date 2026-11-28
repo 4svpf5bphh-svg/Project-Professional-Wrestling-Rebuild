@@ -146,7 +146,7 @@ test("two promotions resolve, certify and publish after restart without double c
   assert.equal(angleStories[0]!.story_json.intent,"ATTACK_OCCURRED");
   assert.match(angleStories[0]!.story_json.summary,/attacks/);
   assert.equal(angleStories[1]!.story_json.intent,null);
-  assert.match(angleStories[1]!.story_json.summary,/does not happen/);
+  assert.match(angleStories[1]!.story_json.summary,/did not go ahead/);
   const turned=await read<{default_alignment:string}>(`
    SELECT default_alignment FROM ppw_people WHERE world_id=$1 AND person_id=$2`,
    [worldId,people[0]!]);

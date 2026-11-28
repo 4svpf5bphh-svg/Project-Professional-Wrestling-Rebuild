@@ -1,0 +1,70 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {reactToShowCard,type AudienceProfile,type CrowdBeat} from "../src/domain/audience-reaction.js";
+import {deriveCertifiedOvernessChanges} from "../src/domain/certified-overness.js";
+import {reportAngleSequenceStep} from "../src/domain/angle-sequence.js";
+import {tvAudienceContext} from "../src/domain/show-audience.js";
+import {certifiedPayoffLine} from "../src/domain/verified-programme-broadcast.js";
+
+const territory:AudienceProfile={interest:65,loyalty:74,home:true,risk:48,workrate:47,stars:43};
+const workrate:AudienceProfile={interest:90,loyalty:35,home:false,risk:43,workrate:87,stars:40};
+const technical:CrowdBeat={crowd:65,position:0,kind:"MATCH",technical:94,spectacle:52,story:34,strength:62};
+const dramatic:CrowdBeat={...technical,technical:40,story:91};
+
+test("technical work and a story beat land differently for different audiences",()=>{
+ const run=(profile:AudienceProfile,beat:CrowdBeat)=>reactToShowCard(profile,[beat])[0]!;
+ assert.ok(run(workrate,technical).crowd>run(workrate,dramatic).crowd);
+ assert.ok(run(territory,technical).crowd<run(territory,dramatic).crowd);
+ assert.ok(run(territory,technical).response.investment<run(territory,dramatic).response.investment);
+});
+
+test("an escalation earns a different reaction from a familiar rematch",()=>{
+ const repeated={...dramatic,heat:72,repetition:55};
+ const stagnant=reactToShowCard(territory,[repeated])[0]!;
+ const renewed=reactToShowCard(territory,[{...repeated,progressed:true}])[0]!;
+ assert.equal(stagnant.response.reason,"FAMILIAR");
+ assert.equal(renewed.response.reason,"ESCALATION");
+ assert.ok(renewed.crowd>stagnant.crowd);
+ assert.ok(renewed.response.investment>stagnant.response.investment);
+});
+
+test("a heel's cheat can create heat and give the losing underdog overness",()=>{
+ const winnerIds=["heel"];
+ const match={...dramatic,dirty:true,winnerIds,talent:[
+  {id:"heel",popularity:84,recognition:80,stage:"PRIME",alignment:"HEEL"},
+  {id:"face",popularity:50,recognition:52,stage:"PROSPECT",alignment:"FACE"},
+ ]};
+ const result=reactToShowCard(territory,[match])[0]!;
+ assert.equal(result.response.reason,"HEEL_HEAT");
+ assert.deepEqual(result.response.supportedUnderdogIds,["face"]);
+ const changes=deriveCertifiedOvernessChanges([{slotId:"main",personIds:["face","heel"],
+  winnerIds,crowdResponse:result.crowd,ratingStars:2.5,
+  supportedUnderdogIds:result.response.supportedUnderdogIds}],[]);
+ assert.ok(changes.find(x=>x.personId==="face")!.overnessDelta>changes.find(x=>x.personId==="heel")!.overnessDelta);
+ assert.deepEqual(match.winnerIds,["heel"]);
+});
+
+test("an older direction is reported as indirect speech and action cues are unquoted",()=>{
+ const names=new Map([["deadman","The Undertaker"],["rival","William Regal"]]);
+ const promo=reportAngleSequenceStep({action:"SPEAK",by:"deadman",
+  line:"Undertaker should hint that his career is slowing down and he might not have much time left. So he will defend the title like it's his last."},names);
+ assert.match(promo,/Undertaker hinted.*and vowed to defend the title/);
+ assert.doesNotMatch(promo,/should|“/);
+ assert.equal(reportAngleSequenceStep({action:"ATTACK",by:"rival",to:"deadman",line:"Uses a steel chair"},names),
+  "William Regal attacked The Undertaker with a steel chair.");
+ assert.equal(reportAngleSequenceStep({action:"SPEAK",by:"deadman",lineKind:"DIALOGUE",line:"Rest in peace."},names),
+  "The Undertaker spoke, saying “Rest in peace.”");
+});
+
+test("TV explains legacy rounding while current viewing estimates retain their precision",()=>{
+ assert.match(tvAudienceContext(.10,125_000),/older rounded TV rating/);
+ assert.match(tvAudienceContext(.08,131_000),/household share/);
+});
+
+test("a completed payoff reports both a big response and a quiet disappointment",()=>{
+ const chapter={programmeId:"rivalry",sideA:"Champion",sideB:"Challenger",
+  precedingMatches:2,precedingAngles:3,previousWinner:"A" as const,previousMatchWeek:2,currentWinner:"B" as const};
+ assert.match(certifiedPayoffLine({...chapter,finaleCrowd:82})!,/crowd was with Champion and Challenger/);
+ assert.match(certifiedPayoffLine({...chapter,finaleCrowd:43})!,/next programme an earlier turning point/);
+ assert.equal(certifiedPayoffLine(chapter),null);
+});

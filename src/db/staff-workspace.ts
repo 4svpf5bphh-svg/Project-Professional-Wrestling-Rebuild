@@ -59,10 +59,11 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
      COALESCE((SELECT jsonb_object_agg(a.staff_id,a.alias) FROM ppw_kp_staff_aliases a
       WHERE a.world_id=w.world_id AND a.promotion_id=$3
        AND a.player_id=$2),'{}'::jsonb) AS staff_aliases,
-    CASE WHEN spotlight.programme_id IS NULL THEN NULL ELSE jsonb_build_object(
+    CASE WHEN spotlight.programme_id IS NULL OR
+      (spotlight.programme_format='RIVALRY' AND (sides.side_a IS NULL OR sides.side_b IS NULL))
+     THEN NULL ELSE jsonb_build_object(
      'sideA',coalesce(sides.side_a,'Featured cast'),
-     'sideB',coalesce(sides.side_b,
-      CASE WHEN spotlight.programme_format='RIVALRY' THEN 'Side B' ELSE '' END),
+     'sideB',coalesce(sides.side_b,''),
      'programmeFormat',spotlight.programme_format,
      'heat',spotlight.heat,'lastKind',beat.kind,
      'lastWeekIndex',beat.week_index,'lastWinnerSide',beat.winner_side,

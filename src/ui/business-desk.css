@@ -556,3 +556,12 @@
 .ppw-ratings-war-audience small{display:block;color:#b6d9e9;font-weight:normal}
 .ppw-ratings-viewers-up{color:#a4eeaf}
 .ppw-ratings-viewers-down{color:#ffb7aa}
+.ppw-business-cash-trend{margin:12px 0;min-width:0}
+.ppw-business-cash-plot{height:94px;position:relative;display:grid;
+ grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding-inline:8px}
+.ppw-business-cash-zero{position:absolute;inset-inline:0;border-bottom:1px solid currentColor;opacity:.65}
+.ppw-business-cash-column{position:relative}
+.ppw-business-cash-bar{position:absolute;inset-inline:10%;background:#7ed9bb;border-radius:3px 3px 0 0}
+.ppw-business-cash-bar.is-negative{background:#ffadac;border-radius:0 0 3px 3px}
+.ppw-business-cash-labels{display:flex;justify-content:space-between;flex-wrap:wrap;
+ gap:4px 12px;margin-block:5px;font-size:.78rem;font-weight:700;font-variant-numeric:tabular-nums}

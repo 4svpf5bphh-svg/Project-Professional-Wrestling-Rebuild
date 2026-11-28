@@ -263,7 +263,7 @@ export function reviewCompletedEntry(entry:ShowResultEntry,showId:string):Broadc
    chemistry!==undefined&&chemistry<=-1.5?
    " Their timing worked against them when they needed it most.":
    "";
-  const chapter=entry.programmeChapters?.[0];
+  const chapter=entry.programmeChapters?.find(p=>p.sideB&&(!p.programmeFormat||p.programmeFormat==="RIVALRY"));
   const rivalry=chapter?(()=>{
    const history=chapter.precedingMatches;
    const prior=chapter.previousWinner==="A"?chapter.sideA:
@@ -279,7 +279,7 @@ export function reviewCompletedEntry(entry:ShowResultEntry,showId:string):Broadc
     (chapter.precedingAngles===1?" on-screen chapter":" on-screen chapters")+
     " behind them before this encounter.";
    return who+" had no earlier recorded rivalry meeting in the last twelve weeks.";
-  })():entry.fallout?.linkedProgrammes?(
+  })():entry.fallout?.linkedProgrammes&&!entry.programmeChapters?.length?(
    "This contest was part of an ongoing rivalry. "+
    (entry.fallout.programmeSignal==="PROGRAMME_REPETITION"?
     "Repeated meetings had started to test the audience's patience.":

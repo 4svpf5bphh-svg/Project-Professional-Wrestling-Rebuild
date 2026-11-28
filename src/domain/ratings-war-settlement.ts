@@ -1,3 +1,5 @@
+import {estimateViewersForRating} from "./show-audience.js";
+
 /** One World-wide, zero-sum television audience contest between certified
  * programmes airing in the same weekly day/hour window. The original PPW
  * show score, local attendance, PPV receipts and broadcaster guarantees stay
@@ -85,8 +87,8 @@ export function projectRatingsWarWeek(episodes:readonly RatingsWarEpisode[]):Rat
   const adjusted=result.raw+result.delta*centsPerTransfer;
   // Preserve the baseline show's existing TV-household-to-viewer model,
   // rather than inventing new viewers from the rounded displayed rating.
-  const viewers=result.raw===0?e.estimatedViewers:
-   Math.round((e.estimatedViewers*adjusted/result.raw)/1000)*1000;
+  const transferViewers=estimateViewersForRating(Math.abs(result.delta)/10)*Math.sign(result.delta);
+  const viewers=Math.max(0,e.estimatedViewers+transferViewers);
   return {showId:e.showId,promotionId:e.promotionId,
    householdRating:adjusted/100,estimatedViewers:viewers,
    baseRating:e.householdRating,baseViewers:e.estimatedViewers,

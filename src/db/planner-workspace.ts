@@ -14,6 +14,7 @@ import type {SqlRows} from "./world-operations.js";
 import type {TransactionPool} from "./transaction.js";
 import type {ShowTier,TicketStrategy} from "../domain/legacy-show-economics.js";
 import {commercialCompanyName} from "../domain/commercial-offers.js";
+import {programmeLabelSql} from "./programme-label-sql.js";
 import {validateCreativeOutline,type CreativeWeekOutline}
  from "../domain/creative-outline.js";
 
@@ -96,12 +97,9 @@ async function owner(tx:SqlRows,s:PlannerScope):Promise<Owner>{
     ORDER BY active.started_week_index DESC,active.programme_id),'[]'::jsonb)
    FROM (
     SELECT pr.programme_id,pr.started_week_index,
-      (SELECT coalesce(string_agg(CASE WHEN ref.side='A' THEN
-         coalesce(person.name,team.name,ref.ref_id) END,' & '
-         ORDER BY ref.position),'Side A') || ' vs ' ||
-       coalesce(string_agg(CASE WHEN ref.side='B' THEN
-         coalesce(person.name,team.name,ref.ref_id) END,' & '
-         ORDER BY ref.position),'Side B')
+      (SELECT ${programmeLabelSql("pr.programme_format",
+       "string_agg(coalesce(person.name,team.name,ref.ref_id),' & ' ORDER BY ref.position) FILTER (WHERE ref.side='A')",
+       "string_agg(coalesce(person.name,team.name,ref.ref_id),' & ' ORDER BY ref.position) FILTER (WHERE ref.side='B')")}
        FROM ppw_programme_side_refs ref
        LEFT JOIN ppw_people person ON person.world_id=ref.world_id
         AND person.person_id=ref.ref_id AND ref.ref_kind='PERSON'
@@ -172,13 +170,12 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
        AND a.draft_id=d.draft_id
      GROUP BY a.programme_id ORDER BY a.programme_id LIMIT 12
     ) chapter
+    JOIN ppw_programmes pr ON pr.world_id=d.world_id AND pr.promotion_id=d.promotion_id
+     AND pr.programme_id=chapter.programme_id
     LEFT JOIN LATERAL (
-     SELECT coalesce(string_agg(CASE WHEN refs.side='A' THEN
-       coalesce(person.name,team.name,refs.ref_id) END,', ' ORDER BY refs.position),'Side A')
-       || ' vs ' ||
-       coalesce(string_agg(CASE WHEN refs.side='B' THEN
-       coalesce(person.name,team.name,refs.ref_id) END,', ' ORDER BY refs.position),'Side B')
-       AS name
+     SELECT ${programmeLabelSql("pr.programme_format",
+      "string_agg(coalesce(person.name,team.name,refs.ref_id),' & ' ORDER BY refs.position) FILTER (WHERE refs.side='A')",
+      "string_agg(coalesce(person.name,team.name,refs.ref_id),' & ' ORDER BY refs.position) FILTER (WHERE refs.side='B')")} AS name
      FROM ppw_programme_side_refs refs
      LEFT JOIN ppw_people person ON person.world_id=refs.world_id
        AND person.person_id=refs.ref_id AND refs.ref_kind='PERSON'

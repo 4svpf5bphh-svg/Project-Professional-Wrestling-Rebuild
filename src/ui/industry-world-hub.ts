@@ -470,8 +470,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     for(const value of values){
      const option=document.createElement("option");option.value=value;
      option.textContent=value==="ALL"?"Every tier":
-      value==="REACH"?"Media reach ranking":
-      value==="FORM"?"Recent crowd response":
+      value==="REACH"?"Media reach":
+      value==="FORM"?"Crowd response":
       value==="NAME"?"Promotion name":value[0]+value.slice(1).toLowerCase();
      select.append(option);
     }

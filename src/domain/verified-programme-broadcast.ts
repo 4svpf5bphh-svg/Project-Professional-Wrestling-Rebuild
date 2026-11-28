@@ -8,11 +8,13 @@ export interface VerifiedProgrammeBroadcast{
  precedingMatches:number;precedingAngles:number;
  previousWinner:"A"|"B"|null;previousMatchWeek:number|null;
  currentWinner:"A"|"B"|null;
+ finaleCrowd?:number;
 }
 type RawProgramme={
  programmeId?:unknown;sideA?:unknown;sideB?:unknown;programmeFormat?:unknown;
  precedingMatches?:unknown;precedingAngles?:unknown;
  previousWinner?:unknown;previousMatchWeek?:unknown;currentWinner?:unknown;
+ finaleCrowd?:unknown;
 };
 export function parseVerifiedProgrammeBroadcast(raw:unknown):VerifiedProgrammeBroadcast{
  if(raw===null||typeof raw!=="object"||Array.isArray(raw))
@@ -38,7 +40,17 @@ export function parseVerifiedProgrammeBroadcast(raw:unknown):VerifiedProgrammeBr
   precedingAngles:p.precedingAngles as number,
   previousWinner:(p.previousWinner??null) as "A"|"B"|null,
   previousMatchWeek:(p.previousMatchWeek??null) as number|null,
-  currentWinner:(p.currentWinner??null) as "A"|"B"|null};
+  currentWinner:(p.currentWinner??null) as "A"|"B"|null,
+  ...(typeof p.finaleCrowd==="number"&&Number.isFinite(p.finaleCrowd)&&
+   p.finaleCrowd>=0&&p.finaleCrowd<=100?{finaleCrowd:p.finaleCrowd}:{})};
+}
+export function certifiedPayoffLine(p:VerifiedProgrammeBroadcast):string|null{
+ if(p.finaleCrowd===undefined)return null;
+ const subject=p.sideB?p.sideA+" and "+p.sideB:p.sideA;
+ return p.finaleCrowd>=70?"The crowd was with "+subject+" to the last chapter.":
+  p.finaleCrowd<55?"The story reached its ending, but the crowd gave "+subject+
+   " little back. Give their next programme an earlier turning point.":
+   "The audience stayed with "+subject+" through the final chapter.";
 }
 const week=(index:number)=>"Year "+(Math.floor(index/52)+1)+
  ", Week "+(index%52+1);

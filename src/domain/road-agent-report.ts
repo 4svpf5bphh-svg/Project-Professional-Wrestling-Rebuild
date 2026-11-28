@@ -3,6 +3,7 @@
  * outcomes, unverified chemistry, or improvements to a scripted finish.
  */
 import type {CompletedShowReceipt} from "./completed-show-receipt.js";
+import {audienceResponseNote} from "./audience-reaction.js";
 import type {RecordedMatchReportFact} from "../db/record-match-report-facts.js";
 import type {WorldStaffMember} from "./world-staff.js";
 export interface RoadAgentReport{
@@ -161,7 +162,11 @@ export function deriveRoadAgentReport(receipt:CompletedShowReceipt,
   voice==="AMBITIOUS"?"Where we go from here":
   voice==="LOYAL"?"Credit where it's due":
   bestCrowd>=75?"A show to build on":"A few notes before next week";
+ const audience=matches.find(({m})=>m.audienceReaction&&
+  ["FAMILIAR","ESCALATION","UNDERDOG","HEEL_HEAT","TIRED_CROWD","FLAT_MAIN_EVENT"].includes(m.audienceReaction.reason));
+ const next=audience&&!injuries&&!ranLong&&!poorExecution?
+  boutName(audience.m.position)+". "+audienceResponseNote(audience.m.audienceReaction!):recommendation;
  return {reporter,staffId:agent?.staffId??null,
-  headline,praise,concern,recommendation:recommendation+parting,
+  headline,praise,concern,recommendation:next+parting,
   strongestMatchId:best?.m.matchId??null,reviewedMatches:matches.length};
 }

@@ -3,7 +3,8 @@
 import type {EditorSegment} from "./card-segment-model.js";
 import {angleActionsFor,angleActionNeedsTarget,angleActionNeedsPresentTarget,
  angleSequenceRoles,ANGLE_SEQUENCE_LABELS,isAuthoredAngleSequence,
- describeAngleSequenceStep,type AuthoredAngleAction,type AngleActionKind}
+ describeAngleSequenceStep,angleActionAllowsDialogue,authoredAngleDialogue,
+ type AuthoredAngleAction,type AngleActionKind}
  from "../domain/angle-sequence.js";
 
 type Update=(change:(current:AuthoredAngleAction[])=>AuthoredAngleAction[],
@@ -85,8 +86,9 @@ export function createAngleSequenceEditor(
      if(j!==i)return item;
      const to=angleActionNeedsTarget(action)?targets[0]:
       (action==="WALK_AWAY"?undefined:item.to);
-     const {to:_prior,...rest}=item;
-     return {...rest,action,...(to?{to}:{})};
+     const {to:_prior,lineKind,...rest}=item;
+     return {...rest,action,...(to?{to}:{}),
+      ...(lineKind?{lineKind:angleActionAllowsDialogue(action)?lineKind:"DIRECTION" as const}:{})};
     }),true);
    },!canEdit,"Moment "+(i+1)+" action")));
   controls.append(field("Who",select(step.by,visible.map(id=>[id,name(id)]),
@@ -114,7 +116,14 @@ export function createAngleSequenceEditor(
   }
   box.append(controls);
   const note=dom("label","ppw-angle-sequence-note");
-  note.append(dom("span","","Dialogue / direction"));
+  const initialKind=step.lineKind??(authoredAngleDialogue(step)?"DIALOGUE":"DIRECTION");
+  const allowsDialogue=angleActionAllowsDialogue(step.action);
+  const treatment=allowsDialogue?select(initialKind,[["DIRECTION","Creative direction"],["DIALOGUE","Spoken dialogue"]],
+   raw=>update(list=>list.map((item,j)=>j===i&&item.line?
+    {...item,lineKind:raw as "DIRECTION"|"DIALOGUE"}:item),false),
+   !canEdit,"Moment "+(i+1)+" text type"):null;
+  if(treatment)box.append(field("Text type",treatment));
+  note.append(dom("span","",allowsDialogue?"Words or direction":"Action detail"));
   const input=document.createElement("textarea");input.rows=2;input.maxLength=160;
   input.value=step.line??"";input.disabled=!canEdit;
   input.placeholder="Words, reaction or cue (optional)";
@@ -122,9 +131,10 @@ export function createAngleSequenceEditor(
   // Update the actual working draft without stealing iPhone keyboard focus.
   input.oninput=()=>update(list=>list.map((item,j)=>{
    if(i!==j)return item;
-   const {line:_old,...rest}=item;
+   const {line:_old,lineKind:_kind,...rest}=item;
    const line=input.value.trim();
-   return {...rest,...(line?{line}:{})};
+   const lineKind=treatment?.value==="DIALOGUE"?"DIALOGUE" as const:"DIRECTION" as const;
+   return {...rest,...(line?{line,lineKind}:{})};
   }),false);
   note.append(input);box.append(note);section.append(box);
  }
