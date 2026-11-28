@@ -14,7 +14,7 @@ type Row={person_id:string;name:string;status:CareerStatus;career_stage:CareerSt
  match_craft:number|null;safety:number|null;stamina:number|null;
  presentation:number|null;matches:number;stars:string|number|null};
 const finite=(x:unknown)=>typeof x==="number"&&Number.isFinite(x);
-export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year:number,week:number){
+export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year:number,week:number,mentorLessons:ReadonlySet<string>=new Set()){
  if(!worldId||worldId.length>200||!Number.isSafeInteger(year)||year<1||
   !Number.isSafeInteger(week)||week<1||week>52)throw new Error("Invalid career World week");
  const weekIndex=(year-1)*52+week-1;
@@ -94,7 +94,7 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
    skills:{inRingQuality:p.in_ring_quality!,matchCraft:p.match_craft!,
     safety:p.safety!,stamina:p.stamina!,presentation:p.presentation!}};
   const change=originalCareerWeek(previous,p.matches,
-   p.stars===null?0:Number(p.stars));
+   p.stars===null?0:Number(p.stars),mentorLessons.has(p.person_id));
   const rng=new DeterministicRng(deterministicSeedFromText(
    `${clocks[0]!.seed}:${weekIndex}:${p.person_id}:retirement`));
   const retired=change.retirementProbability>0&&rng.chance(change.retirementProbability);
@@ -208,9 +208,11 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
  if(target!==null){
   const alive=people.length-retired.length;
   const floor=Math.ceil(target*.96);
-  if(alive<floor){
-   generated=Math.min(2,target-alive);
-  }
+  if(alive<floor)generated=Math.min(2,target-alive);
+  // Two season-end places can open before the first retirement. A small
+  // reserve above the original target absorbs this early intake; later
+  // generations cycle through vacancies within the same population budget.
+  else if(week===52)generated=Math.max(0,Math.min(2,target+8-alive));
  }
  if(generated>0){
   const market=await tx.query<{market_id:string}>(`

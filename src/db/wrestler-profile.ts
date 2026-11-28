@@ -1,3 +1,4 @@
+import {recordedMarketWeeklyValue} from "../domain/contract-economics.js";
 /** One wrestler, on demand. Never called by directory or booking lists.
  * Uses indexed World + wrestler / promotion keys, bounded rows, no snapshots.
  */
@@ -7,6 +8,7 @@ import type {TransactionPool} from "./transaction.js";
 import type {SqlRows} from "./world-operations.js";
 import {effectiveWrestlerAlignment} from "../domain/original-alignment.js";
 import {applyWorldCommand} from "./world-commands.js";
+import {careerProjectProfileFields,careerProjectProfileSql,type CareerProjectProfile} from "./career-projects.js";
 import {livingWrestlerMotivation} from "../domain/living-character-motivation.js";
 import {describeBookingCommitment,type UpcomingPromiseBooking} from "../domain/backstage-booking-commitment.js";
 import {plannedPromiseBookingSql} from "./backstage-promise-sql.js";
@@ -29,7 +31,7 @@ type Person={
  championship_titles:string[]|null;
  person_id:string;name:string;status:string;booking_division:string|null;
  career_stage:string|null;biological_age:number|null;
- career_experience:number|null;generated_talent:boolean;debut_week_index:number|null;
+ career_experience:number|null;development_aptitude:number|null;generated_talent:boolean;debut_week_index:number|null;
  popularity:number|null;recognition:number|null;
  momentum:number|null;overness:number;gimmick_reception:number;
  morale:number|null;in_ring_quality:number|null;
@@ -46,7 +48,7 @@ type BookingPromiseContext={id:string;decision:string;status:string;title:string
  dueWeekIndex:number|null;planned:UpcomingPromiseBooking|null};
 type RecentAchievement={showName:string;year:number;week:number;stars:number|null;
  title:string|null;titleChanged:boolean};
-type ProfilePerson=Person&{
+type ProfilePerson=Person&CareerProjectProfile&{
  active_programmes:ProgrammeContext[];
  booking_promise:BookingPromiseContext|null;
  recent_achievement:RecentAchievement|null;
@@ -69,7 +71,7 @@ const authorised=async(tx:SqlRows,s:ProfileScope)=>{
 };
 const personSql=(includeDossier=false)=>String.raw`
  SELECT p.person_id,p.name,p.status,p.booking_division,p.career_stage,
-  p.biological_age,p.career_experience,p.generated_talent,p.debut_week_index,
+  p.biological_age,p.career_experience,p.development_aptitude,p.generated_talent,p.debut_week_index,
   p.popularity,p.recognition,p.momentum,
   COALESCE(p.overness,COALESCE(p.popularity,50)*0.55+
     COALESCE(p.momentum,50)*0.45) AS overness,
@@ -93,7 +95,7 @@ const personSql=(includeDossier=false)=>String.raw`
    LIMIT 1
   ) AS shared_human
  ${includeDossier?`,programmes.active_programmes, promise.booking_promise,
-  achievement.recent_achievement`:``}
+  achievement.recent_achievement,${careerProjectProfileFields}`:``}
  FROM ppw_people p
  ${currentWrestlerTitlesJoin}
  LEFT JOIN ppw_medical_absences medical ON medical.world_id=p.world_id
@@ -148,7 +150,7 @@ const personSql=(includeDossier=false)=>String.raw`
   ORDER BY CASE WHEN r.status IN ('PENDING','PROMISED') THEN 0 ELSE 1 END,
    r.created_week_index DESC,r.request_id DESC LIMIT 1
  ) expressed ON TRUE
- ${includeDossier?dossierContextSql:``}
+ ${includeDossier?dossierContextSql+careerProjectProfileSql:``}
  WHERE p.world_id=$1 AND p.person_id=$3`;
 
 /** Display-only context for one dossier. Existing owner, promotion/person,
@@ -325,9 +327,15 @@ export async function readWrestlerProfile(pool:TransactionPool,s:ProfileScope){
    status:p.status,careerStage:p.career_stage,
    biologicalAge:p.biological_age,careerExperience:p.career_experience,
    generatedTalent:p.generated_talent,debutWeekIndex:p.debut_week_index,
+   developmentAptitude:p.development_aptitude,careerProject:p.career_project,
+   careerMentors:p.career_mentors,careerProjectCount:p.career_project_count,
+   careerBreakthrough:p.career_breakthrough,
+   canEditCareerProject:auth.can_edit,
     medicalSeverity:p.medical_clearance_week_index===null?null:p.medical_severity,
     medicalWeeksRemaining:p.medical_clearance_week_index===null?null:
      p.medical_clearance_week_index-auth.currentWeekIndex,
+   marketWeeklyValue:recordedMarketWeeklyValue({popularity:p.popularity,recognition:p.recognition,
+    inRingQuality:p.in_ring_quality,matchCraft:p.match_craft,presentation:p.presentation,careerStage:p.career_stage}),
    popularity:p.popularity,recognition:p.recognition,momentum:p.momentum,
    overness:p.overness,gimmickReception:p.gimmick_reception,
    morale:p.morale,inRingQuality:p.in_ring_quality,matchCraft:p.match_craft,

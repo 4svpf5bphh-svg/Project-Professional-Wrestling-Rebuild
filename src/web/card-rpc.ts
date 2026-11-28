@@ -1,3 +1,4 @@
+import {isCareerApproach} from "../domain/career-project.js";
 import {readRenewalDelegation} from "../domain/delegated-renewal.js";
 import type {WorldApiContext} from "../api/world-service.js";
 import {readStaffConsultation} from "../db/staff-consultation.js";
@@ -6,7 +7,7 @@ import {BACKSTAGE_LABELS,type BackstageDecision}
 import {overviewAsActor,dismissAttentionAsActor,dismissAttentionBatchAsActor} from "../api/world-service.js";
 import {calendarAsActor,upsertCalendarAsActor,archiveCalendarAsActor,
  saveAnnualPremiumAsActor,renameBookedPremiumAsActor,
- plannerAsActor,planShowAsActor,saveCreativeOutlineAsActor,contractDeskAsActor,wrestlerDirectoryAsActor,wrestlerProfileAsActor,wrestlerCareerAsActor,editWrestlerRepertoireAsActor,businessAsActor,
+ plannerAsActor,planShowAsActor,saveCreativeOutlineAsActor,contractDeskAsActor,wrestlerDirectoryAsActor,wrestlerProfileAsActor,wrestlerCareerAsActor,editCareerProjectAsActor,editWrestlerRepertoireAsActor,businessAsActor,
  previewRestructureAsActor,restructurePromotionAsActor,signCommercialDealAsActor,
  requestBroadcastDayAsActor,
  spendingPlanAsActor,
@@ -242,6 +243,15 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
    name:p.name,division:p.division as "MEN"|"WOMEN",
    entrants:p.entrants as string[],
    championshipId:p.championshipId as string|null|undefined});
+ }
+ if(method==="saveCareerProject"){
+  const action=p.action;
+  if(action!=="SET"&&action!=="PAUSE"&&action!=="RESUME"&&action!=="ABANDON")
+   throw new Error("Invalid career project action");
+  if(action==="SET"&&!isCareerApproach(p.approach))throw new Error("Choose a career approach");
+  return editCareerProjectAsActor(context,{worldId,promotionId,requestId,expectedRevision,
+   personId:id("personId"),action,approach:isCareerApproach(p.approach)?p.approach:undefined,
+   mentorId:p.mentorId===undefined?undefined:id("mentorId")});
  }
  if(method==="saveWrestlerRepertoire"){
   if(!Array.isArray(p.signatureMoves)||!Array.isArray(p.finishingMoves))

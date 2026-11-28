@@ -12,7 +12,7 @@ import {promoterAchievementCountersSql} from "./promoter-achievement-sql.js";
 import {promotionCompetitionProjectionSql,type PromotionCompetitionCard}
  from "./promotion-competition.js";
 import type {ShowAudienceReceipt} from "../domain/show-audience.js";
-import {promoterOfficeSql,type OfficeMedicalHold,type OfficeProgramme,type OfficePromise}
+import {promoterOfficeSql,type OfficeCareerProject,type OfficeMedicalHold,type OfficeProgramme,type OfficePromise}
  from "./promoter-office-sql.js";
 
 export interface HomeCompletedShow{
@@ -47,6 +47,7 @@ export interface PlayerWorldOverview {
    unpreparedShow:boolean;pendingBackstage:boolean;expiringTalent:boolean;
    backstageUnreadCount?:number;
    medicalHold?:OfficeMedicalHold;
+   development?:OfficeCareerProject;
    programme?:OfficeProgramme;
    promise?:OfficePromise;
    pendingContractOffers:boolean;plannedShows:number;
@@ -107,7 +108,7 @@ export async function readPlayerWorldOverview(
    medical_clearances:unknown;world_stories:unknown;
    kp_claim_available:boolean|null;unseen_legends:number|null;
    standing:unknown;upcoming_shows:HomeUpcomingShow[]|null;latest_shows:unknown;flagship_name:string|null;
-   office:{medical?:OfficeMedicalHold;programme?:OfficeProgramme;promise?:OfficePromise}|null;
+   office:{development?:OfficeCareerProject;medical?:OfficeMedicalHold;programme?:OfficeProgramme;promise?:OfficePromise}|null;
    cp:PromotionCompetitionCard|null;
   }>(`
    SELECT w.world_id,w.name AS world_name,w.year,w.week,w.day,
@@ -891,7 +892,7 @@ export async function readPlayerWorldOverview(
       AND p.promotion_id=e.payload->>'promotionId'
      WHERE e.world_id=w.world_id
       AND ${weekDateRangeSql("e","greatest(0,(w.year-1)*52+w.week-1-12)","(w.year-1)*52+w.week-1")}
-      AND e.event_type IN ('WRESTLER_RETIRED','WRESTLER_DEBUTED',
+      AND e.event_type IN ('WRESTLER_RETIRED','WRESTLER_DEBUTED','CAREER_BREAKTHROUGH',
        'CAREER_STAGE_CHANGED','PROMOTION_TIER_CHANGED',
        'PROMOTION_RESTRUCTURED','PROMOTION_ENTERED_DORMANCY',
        'PROMOTION_RECOVERED_FROM_DISTRESS')
@@ -1046,6 +1047,7 @@ export async function readPlayerWorldOverview(
      unseenLegends:Number(x.unseen_legends??0),
      unpreparedShow:x.unprepared_show===true,
      pendingBackstage:x.pending_backstage===true,
+     ...(x.office?.development?{development:x.office.development}:{}),
      ...(x.office?.medical?{medicalHold:x.office.medical}:{}),
      ...(x.office?.programme?{programme:x.office.programme}:{}),
      ...(x.office?.promise?{promise:x.office.promise}:{}),
@@ -1146,7 +1148,7 @@ export async function readPlayerWorldOverview(
        promotionName:string|null;toTier:string|null
       }=>item!==null&&typeof item==="object"&&
        typeof item.eventId==="string"&&item.eventId.length<=20&&
-       ["WRESTLER_RETIRED","WRESTLER_DEBUTED","CAREER_STAGE_CHANGED",
+       ["WRESTLER_RETIRED","WRESTLER_DEBUTED","CAREER_STAGE_CHANGED","CAREER_BREAKTHROUGH",
         "PROMOTION_TIER_CHANGED","PROMOTION_RESTRUCTURED",
         "PROMOTION_ENTERED_DORMANCY","PROMOTION_RECOVERED_FROM_DISTRESS"].includes(item.kind)&&
        Number.isInteger(item.year)&&Number.isInteger(item.week)&&

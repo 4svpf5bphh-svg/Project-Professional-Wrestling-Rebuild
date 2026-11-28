@@ -56,11 +56,25 @@ export function validateOfferTerms(t:OfferTerms,currentWeek:number):void {
  if(t.family==="LIMITED_NON_EXCLUSIVE"&&t.dateEntitlement>2*t.termWeeks)
   throw new Error("Purchased appearances cannot exceed twice the contract weeks");
 }
+type MarketValueEvidence=Pick<PersonEconomics,"recognition"|"popularity"|
+ "inRingQuality"|"matchCraft"|"presentation"|"careerStage">;
+export function recordedMarketWeeklyValue(evidence:{
+ recognition:number|null;popularity:number|null;inRingQuality:number|null;
+ matchCraft:number|null;presentation:number|null;careerStage:string|null;
+}):number|null{
+ const {recognition,popularity,inRingQuality,matchCraft,presentation,careerStage}=evidence;
+ if(![recognition,popularity,inRingQuality,matchCraft,presentation].every(v=>number(v)&&v>=0&&v<=100)||
+  !["PROSPECT","PRIME","VETERAN","SPECIAL_ATTRACTION"].includes(careerStage??""))return null;
+ return priceRecordedMarketEvidence(evidence as MarketValueEvidence);
+}
+function priceRecordedMarketEvidence(p:MarketValueEvidence):number{
+ const skill=(p.inRingQuality+p.matchCraft+p.presentation)/3;
+ const mult=p.careerStage==="SPECIAL_ATTRACTION"?1.35:p.careerStage==="VETERAN"?1.1:p.careerStage==="PROSPECT"?.75:1;
+ return Math.round((500+p.recognition*50+p.popularity*30+skill*25)*mult);
+}
 export function marketWeeklyValue(p:PersonEconomics):number {
  requireEconomics(p);
- const skill=(p.inRingQuality+p.matchCraft+p.presentation)/3;
- const mult=p.careerStage==="SPECIAL_ATTRACTION"?1.35:p.careerStage==="VETERAN"?1.1:p.careerStage==="PROSPECT"?0.75:1;
- return Math.round((500+p.recognition*50+p.popularity*30+skill*25)*mult);
+ return priceRecordedMarketEvidence(p);
 }
 /** The exclusive contract floor is a hard validation rule, not a prediction
  * of whether the wrestler will like or accept an offer. Public market values

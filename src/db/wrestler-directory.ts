@@ -42,7 +42,7 @@ type PersonRow={
  future_exclusive_to:string|null;
  pending_offer:boolean;estimated_value:number|null;
  ct?:string[]|null;
- med:number|null;
+ med:number|null;project_paused?:boolean|null;
  stamina:number|null;fatigue:number|null;weekly_service_capacity:number|null;commitments?:CompactSignedCommitment[]|null;
 };
 export function validateDirectoryFilter(f:DirectoryFilter){
@@ -199,7 +199,7 @@ export async function readWrestlerDirectory(
      "WHERE a.world_id=p.world_id AND a.person_id=p.person_id "+
      "AND a.status='ACTIVE' AND a.injured_week_index<$3 "+
      "AND a.cleared_week_index>$3) AS med,":""}
-    ${f.view==="ROSTER"?"current_titles.championship_titles AS ct,":""}
+    ${f.view==="ROSTER"?"current_titles.championship_titles AS ct,project.paused AS project_paused,":""}
     ${f.view==="ROSTER"?`mine.contract_id,CASE WHEN mine.promotion_id<>$2 THEN parent.name
      ELSE NULL END AS aff,mine.family,mine.role_expectation,
      mine.remaining_dates,mine.expires_week_index,mine.start_week_index,
@@ -215,7 +215,8 @@ export async function readWrestlerDirectory(
    LEFT JOIN ppw_promotion_wrestler_alignments aligned ON aligned.world_id=p.world_id
     AND aligned.person_id=p.person_id AND aligned.promotion_id=$2
    JOIN ppw_promotions owner ON owner.world_id=p.world_id AND owner.promotion_id=$2
-   ${f.view==="ROSTER"?currentWrestlerTitlesJoin:""}
+   ${f.view==="ROSTER"?currentWrestlerTitlesJoin+` LEFT JOIN ppw_career_projects project
+    ON project.world_id=p.world_id AND project.promotion_id=$2 AND project.person_id=p.person_id`:""}
    ${f.view==="ROSTER"?"LEFT JOIN ppw_promotions parent ON parent.world_id=owner.world_id AND parent.promotion_id=owner.parent_promotion_id":""}
    LEFT JOIN LATERAL (
     SELECT c.contract_id,c.promotion_id,c.family,c.role_expectation,c.remaining_dates,c.expires_week_index,
@@ -341,6 +342,7 @@ export async function readWrestlerDirectory(
     careerStage:p.career_stage,contractId:p.contract_id??null,family:p.family??null,
     ...(p.aff?{affiliatedViaParent:true,contractOwnerName:p.aff}:{}),
     roleExpectation:p.role_expectation??null,
+    ...(typeof p.project_paused==="boolean"?{development:p.project_paused?"PAUSED" as const:"ACTIVE" as const}:{}),
     interest:p.contract_id==null&&p.exclusive_to&&p.exclusive_to!==who.promotionId&&
      (f.view!=="MARKET"||commitments.some(c=>c.family==="EXCLUSIVE"&&
       c.startWeekIndex<=now+1&&c.expiresWeekIndex>=now+1))?"UNAVAILABLE":

@@ -1,3 +1,4 @@
+import {recordCareerBreakthroughs,type BreakthroughCandidate} from "./career-project-settlement.js";
 import { readCertifiedAiProgrammeNews } from "./ai-programme-news.js";
 /** The certified-week World News publisher. Only completed show receipts,
  * settled public contract-signing ledger events, and immutable results are
@@ -534,8 +535,38 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
  const names=new Map(people.map(p=>[p.person_id,p.name]));
  const stages=new Map(people.filter(p=>p.career_stage!==null)
   .map(p=>[p.person_id,p.career_stage!]));
+ const finalMatchPositions=new Map<string,number>();
+ for(const bout of bouts)
+  finalMatchPositions.set(bout.show_id,Math.max(bout.position,finalMatchPositions.get(bout.show_id)??-1));
+ const breakthroughCandidates:BreakthroughCandidate[]=bouts.flatMap(bout=>{
+  if(Number(bout.rating_stars)<3.25||Number(bout.match_crowd)<72||
+   (bout.position!==finalMatchPositions.get(bout.show_id)&&bout.booking_class!=="PREMIUM"))return [];
+  return participants(bout.payload).flatMap(personId=>{
+   const personName=names.get(personId);
+   return personName&&stages.get(personId)==="PROSPECT"?[{
+    personId,personName,promotionId:bout.promotion_id,promotionName:bout.promotion_name,
+    showId:bout.show_id,showName:bout.show_name,slotId:bout.slot_id
+   }]:[];
+  });
+ });
+ const breakthroughs=await recordCareerBreakthroughs(tx,worldId,year,week,breakthroughCandidates);
+ const careerNews:WorldNewsStory[]=breakthroughs.slice(0,3).map(earned=>({
+  key:"breakthrough:"+earned.personId,desk:"OFFICIAL",certainty:"CONFIRMED",
+  promotionId:earned.promotionId,promotionName:earned.promotionName,
+  showId:earned.showId,sourceKind:"MATCH",
+  title:earned.personName+" breaks through at "+earned.showName,
+  summary:"A featured performance capped three separate weeks of strong crowd response for "+
+   earned.promotionName+". The audience reception is part of the certified match record."
+ }));
+ const leadCareer=breakthroughs[0];
+ if(leadCareer)careerNews.push({
+  key:"rumour:breakthrough:"+leadCareer.personId,desk:"DIRT",certainty:"SPECULATION",
+  promotionId:leadCareer.promotionId,promotionName:leadCareer.promotionName,showId:leadCareer.showId,sourceKind:"EVENT",
+  title:"How much bigger is the next spot for "+leadCareer.personName+"?",
+  summary:"The reception at "+leadCareer.showName+" has started talk of a bigger match. No booking has been confirmed."
+ });
  const awards=chooseWeeklyAwards(bouts,angles,names);
- const weeklyStories=composeWorldNews(bouts,angles,shows,titles,names,tournamentFinals,stages);
+ const weeklyStories=[...careerNews,...composeWorldNews(bouts,angles,shows,titles,names,tournamentFinals,stages)];
  // Last week's PUBLIC, already published press words only. This indexed,
  // World-Lock-only read never touches private drafts, wrestler DMs or the
  // user's News screen. The two-human case is bounded to four source rows.

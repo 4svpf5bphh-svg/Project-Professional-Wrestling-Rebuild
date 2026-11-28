@@ -346,3 +346,40 @@ body:has(.ppw-profile-overlay){overflow:hidden}
 }
 .ppw-profile-stat[data-load="high"] .ppw-profile-meter-fill{background:#ec9c81}
 .ppw-profile-stat[data-load="normal"] .ppw-profile-meter-fill{background:#acb9ca}
+
+.ppw-development { display:grid; gap:.8rem; overflow-wrap:anywhere; }
+.ppw-development[hidden], .ppw-development [hidden] { display:none; }
+.ppw-development :is(h2,h3,p) { margin:0; }
+.ppw-development h3 { font-size:1.1rem; }
+.ppw-development summary { cursor:pointer; min-block-size:44px; align-content:center; font-weight:650; }
+.ppw-development :is(details,fieldset) { min-inline-size:0; }
+.ppw-development details p { margin-block:.35rem; }
+.ppw-development-brief {
+ display:grid; gap:.4rem; padding:.85rem; border:1px solid var(--ppw-line, #526078);
+ border-inline-start:3px solid var(--ppw-accent, #e7ad60); border-radius:.55rem;
+}
+.ppw-development-status { font-weight:700; }
+.ppw-development-mentor { font-size:.95rem; font-weight:650; }
+.ppw-development-progress { font-size:.875rem; }
+.ppw-development-results { display:grid; gap:.3rem; margin:0; padding:0; list-style:none; }
+.ppw-development-results li {
+ display:grid; grid-template-columns:auto minmax(0,1fr); gap:.15rem .55rem;
+ padding:.5rem .65rem; border-inline-start:2px solid var(--ppw-line, #526078); font-size:.875rem;
+}
+.ppw-development-results li[data-response="CONNECTED"] { border-color:var(--ppw-accent, #e7ad60); }
+.ppw-development-results li > :last-child { grid-column:2; }
+.ppw-development-approaches {
+ display:grid; gap:.3rem; margin:0 0 .65rem; padding:.3rem .55rem; border:1px solid var(--ppw-line, #526078);
+ border-radius:.45rem;
+}
+.ppw-development-approaches label {
+ display:flex; align-items:center; gap:.55rem; min-block-size:44px; cursor:pointer;
+}
+.ppw-development-approaches input { margin:0; accent-color:var(--ppw-accent, #e7ad60); }
+.ppw-development-actions { display:flex; flex-wrap:wrap; gap:.5rem; }
+.ppw-development :is(button,summary,input):focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+.ppw-development-rail { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:.22rem; }
+.ppw-development-rail span { min-height:.3rem; border-radius:.2rem; background:var(--ppw-line, #526078); }
+.ppw-development-rail [data-response="CONNECTED"] { background:var(--ppw-accent, #e7ad60); }
+.ppw-development-rail [data-response="COOL"] { background:#d9827f; }
+.ppw-development-rail [data-response="NONE"] { opacity:.5; }

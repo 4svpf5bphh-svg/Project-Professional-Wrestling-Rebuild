@@ -1,3 +1,4 @@
+import {saveCareerProject,type CareerProjectEdit} from "../db/career-projects.js";
 import {readBackstagePromiseBook,type PromiseBookCursor,type PromiseBookView} from "../db/backstage-promise-book.js";
 import {readTournamentWorkspace,createTournament,cancelTournament,type CreateTournamentInput,type CancelTournamentInput}
  from "../db/tournament-workspace.js";
@@ -170,6 +171,13 @@ export async function editWrestlerRepertoireAsActor(context:WorldApiContext,
  validate(context.actor.playerId,"actor");validateMutation(input);
  validate(input.promotionId,"promotion");validate(input.personId,"wrestler");
  return editWrestlerRepertoire(context.pool,{...input,playerId:context.actor.playerId});
+}
+export async function editCareerProjectAsActor(context:WorldApiContext,
+ input:Omit<CareerProjectEdit,"playerId">){
+ validateMutation(input);
+ validate(input.promotionId,"promotion");validate(input.personId,"wrestler");
+ if(input.mentorId!==undefined)validate(input.mentorId,"mentor");
+ return saveCareerProject(context.pool,{...input,playerId:context.actor.playerId});
 }
 /** A bounded wrestler career file is fetched only when the user expands it. */
 export async function wrestlerCareerAsActor(context:WorldApiContext,

@@ -15,6 +15,10 @@ export function certifiedCareerMoment(e:CertifiedCareerLedgerMoment):
  if(e.kind==="WRESTLER_RETIRED")return {
   title:who+" hangs up the boots",
   detail:"A confirmed retirement in the World record. Their completed matches, title reigns and honours remain part of wrestling history."};
+ if(e.kind==="CAREER_BREAKTHROUGH")return {
+  title:who+" earns a breakthrough",
+  detail:"A featured appearance capped three separate weeks of well-received matches."
+ };
  if(e.kind!=="CAREER_STAGE_CHANGED")return null;
  const from=e.fromStage?stages[e.fromStage]:undefined;
  const to=e.careerStage?stages[e.careerStage]:undefined;

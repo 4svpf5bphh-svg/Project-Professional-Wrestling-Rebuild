@@ -24,3 +24,9 @@ For each milestone record objective, branch/PR, baseline SHA, last verified SHA,
 - The existing promotion profile, market and recent programme history inform the certified crowd response. Ringside shows crowd investment, match quality, and commercial results. Locked angle beats drive the immediate recap and the existing Terra article can supply an angle's headline and lead.
 - Application commit `ba06349cee8257b7cf51a213e56dc0398c6da035` passed the production build, artwork verification, and the signed season, business, multiplayer and cosmetic journeys. Format-aware programme names, TV audience context, USD formatting and responsive financial presentation are in the [Milestone 10 evidence](../milestone-10-evidence/README.md).
 - Review the draft's exact GitHub verification run, the matched workloads, and the mobile evidence before independent acceptance. Owner release authorisation remains open.
+
+## Milestone 11 — Making Stars
+
+- Development branch `milestone-11/making-stars` starts from released Milestone 10 main at `c39f5531a92d6e5937c50413c33011523aed081a` (PR #150). The career proposals in the original premium assessment were reviewed at `2678930db485f70779611af074fdb6059fcaa812`.
+- Promoters can run three private career projects through the wrestler dossier. Mentorship, television, competitive proving grounds and character work use certified broadcast evidence. The same public breakthrough criteria apply to player-managed and AI-controlled promotions. Migration 0171 adds the project slots and one public breakthrough per wrestler.
+- Local TypeScript, production PWA and original artwork gates passed on the first integrated implementation. The initial 156-week disposable AI World run certified all 156 weeks. Signed and matched scenario verification, visual evidence, comparative measurements and exact-candidate hosted review are in progress.

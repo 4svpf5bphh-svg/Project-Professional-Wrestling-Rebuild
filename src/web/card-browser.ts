@@ -641,6 +641,7 @@ function wrestlerProfilePort(call:ReturnType<typeof createCardClient>,
  return {
   load:personId=>call("wrestlerProfile",{personId}),
   career:personId=>call("wrestlerCareer",{personId}),
+  saveProject:input=>call("saveCareerProject",input),
   save:({personId,requestId,expectedRevision,primaryStyle,secondaryStyle,
    signatureMoves,finishingMoves})=>call("saveWrestlerRepertoire",{
     personId,requestId,expectedRevision,primaryStyle,secondaryStyle,

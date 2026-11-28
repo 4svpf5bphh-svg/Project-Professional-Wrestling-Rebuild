@@ -6,7 +6,7 @@ import {join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
-const help='PPW development only\nstatus | setup [browser] | verify quick|unit|browser [test paths]|postgres|year|three-years | playtest [milestone{8,9,10}-*.spec.ts] | benchmark world <app-root> <2|8|13> <replicate> | benchmark browser <app-root> <replicate> | compare <baseline> | checkpoint | review <baseline> | release-check <baseline>';
+const help='PPW development only\nstatus | setup [browser] | verify quick|unit|browser [test paths]|postgres|year|three-years | playtest [milestone{8,9,10,11}-*.spec.ts] | benchmark world <app-root> <2|8|13> <replicate> | benchmark browser <app-root> <replicate> | compare <baseline> | checkpoint | review <baseline> | release-check <baseline>';
 export function disposableUrl(raw,kind){
   const message='Use an explicitly configured disposable loopback '+kind+' database (no URL overrides).';
   let url;
@@ -27,7 +27,7 @@ export function childEnv(source,kind){
   if(kind==='postgres')env.PPW_NEON_TEST_URL=disposableUrl(source.PPW_NEON_TEST_URL,kind);
   if(kind==='signed'){
     env.PPW_M8_DATABASE_URL=disposableUrl(source.PPW_M8_DATABASE_URL,kind);
-    for(const key of ['PPW_M8_CHROMIUM','PPW_M8_BROWSER','PPW_M8_WIDTH','PPW_M8_REDUCED_MOTION','PPW_M8_RECORD','PPW_M8_FULL_JOURNEY','PPW_M8_TITLE_WINNER','PPW_M8_COMMERCIAL','PPW_M8_COLD_START','PPW_M8_STATIC_ROOT','PPW_M8_REPORT_DIR','PPW_M8_APP_ROOT','PPW_M8_BASELINE','PPW_M8_EVIDENCE','PPW_M8_KEYBOARD','PPW_M8_EXISTING_WORLD','PPW_M8_BROWSER_WORLD'])
+    for(const key of ['PPW_M8_CHROMIUM','PPW_M8_BROWSER','PPW_M8_WIDTH','PPW_M8_REDUCED_MOTION','PPW_M8_RECORD','PPW_M8_FULL_JOURNEY','PPW_M8_TITLE_WINNER','PPW_M8_COMMERCIAL','PPW_M8_COLD_START','PPW_M8_STATIC_ROOT','PPW_M8_REPORT_DIR','PPW_M8_APP_ROOT','PPW_M8_BASELINE','PPW_M8_EVIDENCE','PPW_M8_KEYBOARD','PPW_M8_EXISTING_WORLD','PPW_M8_BROWSER_WORLD','PPW_M11_VARIANT','PPW_M11_FIXTURE'])
       if(source[key]!==undefined)env[key]=source[key];
   }
   return env;
@@ -42,7 +42,7 @@ export function plan(args){
   }
   if(command==='playtest'){
     const names=[mode,...rest].filter(x=>x!==undefined);
-    if(names.every(x=>/^milestone(?:8|9|10)-[a-z0-9-]+\.spec\.ts$/.test(x)))
+    if(names.every(x=>/^milestone(?:8|9|10|11)-[a-z0-9-]+\.spec\.ts$/.test(x)))
       return [['npm',['exec','--','playwright','test','--config','playwright.milestone8.config.ts',...names],'signed']];
   }
   if(command==='benchmark'){

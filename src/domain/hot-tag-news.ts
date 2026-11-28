@@ -152,6 +152,7 @@ export function projectUniqueHotTagNewsThread(story:HotTagNewsStory,excluded:Rea
   story.id==="broadcast:ratings:weekly"?"RATINGS":
   story.id.startsWith("broadcast:")?"BROADCAST":
   story.id.startsWith("press:")?"PRESS":
+  story.id.startsWith("breakthrough:")?"BREAKTHROUGH":
   /challeng|call(?:s|ed)? out|contract sign/.test(text)?"CHALLENGE":
   /champion|title (?:win|chang|loss|defen)|new titleholder/.test(text)?"TITLE":
   /heel turn|face turn|betray|turned on|walkout|stable split/.test(text)?"TURN":
@@ -160,6 +161,14 @@ export function projectUniqueHotTagNewsThread(story:HotTagNewsStory,excluded:Rea
   story.id.startsWith("programme:official:")?"PROGRAMME":
   /\bvs\.?\s|\bversus\b|steals the show|\d(?:\.\d{1,2})?-star match/.test(text)?"MATCH":"OTHER";
  const reactions:Record<typeof kind,string[]>={
+  BREAKTHROUGH:[
+   "I started looking for this wrestler on the card a few weeks ago. That last match sealed it.",
+   "Give them a proper rival now. I want to see whether the crowd follows them into a whole programme.",
+   "The crowd was with them again. I'd buy a ticket to see who they get next.",
+   "I'm sold on the wrestling. Give them a mic and see what happens before putting a belt on them.",
+   "I like the run so far. Three good nights can earn the next spot without jumping straight to the title.",
+   "The applause keeps getting my attention. Keep booking them somewhere it matters."
+  ],
   PROGRAMME:[
    "That chapter gave me a reason to tune in next time.",
    "They let the tension build before putting the match on.",
@@ -302,6 +311,11 @@ export function projectUniqueHotTagNewsThread(story:HotTagNewsStory,excluded:Rea
  // Previously published fan threads stay unchanged. New episodes get
  // additional fictional voices without new requests, timers or Neon writes.
  const expanded:Record<typeof kind,string[]>={
+  BREAKTHROUGH:[
+   "The next match is the one I want to see. Pick someone who can make this run feel like a real rivalry.",
+   "Let the crowd get familiar with the act. They earned more time, and there's room to build.",
+   "Wrestling crowds remember when somebody starts getting a response every single time."
+  ],
   PROGRAMME:reactions.PROGRAMME,
   PRESS:["A promoter said something and my timeline is on fire. 🎤",
    "Just wait until the journalists ask about the next show. 👀",
@@ -347,6 +361,10 @@ export function projectUniqueHotTagNewsThread(story:HotTagNewsStory,excluded:Rea
  // Chaotic fans are not verified witnesses. Punchlines and occasional mild
  // swearing add texture without asserting anything the certified show didn't do.
  const rowdy:Record<typeof kind,string[]>={
+  BREAKTHROUGH:[
+   "A bigger match feels earned. I'd still leave the championship alone for now.",
+   "I'd try the same wrestler opposite an established name and see if the reception holds."
+  ],
   PROGRAMME:reactions.PROGRAMME,
   PRESS:[
    "A press conference with this much ducking should come with a referee. 😂",
@@ -457,6 +475,10 @@ export function projectUniqueHotTagNewsThread(story:HotTagNewsStory,excluded:Rea
   ]
  };
  const lead:Record<typeof kind,string[]>={
+  BREAKTHROUGH:[
+   "That's three strong weeks. Keep giving people a reason to look forward to the next one.",
+   "The reaction feels bigger because the earlier matches gave the crowd a reason to care."
+  ],
   PROGRAMME:reactions.PROGRAMME,
   PRESS:[],
   RATINGS:reactions.RATINGS,

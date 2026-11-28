@@ -1,3 +1,4 @@
+import {developmentRead} from "../domain/career-project.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 /** PPW roster and market: one thumb-friendly directory, separate recruitment
  * from contracted talent, reuse existing team, stable, persona, contract desks.
@@ -710,6 +711,18 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
      p.availability==="FREE_AGENT"?
       "No current or future signed contract. You can submit terms for consideration.":
       "Works elsewhere on non-exclusive terms. Acceptance depends on scheduling, fit and your offer."));
+    if(p.careerStage==="PROSPECT"){
+     const scout=developmentRead({ring:p.inRingQuality,craft:p.matchCraft,presentation:p.presentation,
+      aptitude:p.developmentAptitude??null,popularity:p.popularity,recognition:p.recognition});
+     const assessment=el("div","ppw-directory-prospect");
+     assessment.append(el("strong","","Development outlook"));
+     for(const fact of [scout.strength,scout.risk,scout.firstOpportunity]){
+      if(fact)assessment.append(el("p","ppw-directory-muted",fact));
+     }
+     if(typeof p.estimatedWeeklyValue==="number")assessment.append(el("p","ppw-directory-muted",
+      "$"+p.estimatedWeeklyValue.toLocaleString("en-GB")+" indicative weekly market value"));
+     detail.append(assessment);
+    }
     detail.append(btn("Full wrestler profile →",
      ()=>port.openWrestler(p.personId,filter.view)));
     if(p.pendingOffer)detail.append(el("p","ppw-directory-muted",

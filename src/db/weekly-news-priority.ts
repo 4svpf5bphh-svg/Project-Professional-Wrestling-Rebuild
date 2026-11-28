@@ -1,7 +1,7 @@
 // Shared by the publication and public archive queries, before either row cap.
 // The alias i refers only to the already published news projection.
 export const weeklyNewsPrioritySql=`CASE
- WHEN i.desk='DIRT' THEN CASE WHEN i.story_key LIKE 'followup:%' THEN 30
+ WHEN i.desk='DIRT' THEN CASE WHEN i.story_key LIKE 'rumour:breakthrough:%' THEN 31 WHEN i.story_key LIKE 'followup:%' THEN 30
   WHEN i.story_key LIKE 'wild:%' THEN 25 WHEN i.story_key LIKE 'rumour:%' THEN 20 ELSE 0 END
  WHEN i.certainty<>'CONFIRMED' THEN 0
  WHEN i.story_key LIKE 'signing:%' AND i.summary LIKE '%An established headliner joins the roster.%' THEN 96
@@ -10,6 +10,7 @@ export const weeklyNewsPrioritySql=`CASE
   WHEN split_part(i.title,' at ',1) ~* '(^| )world( |$)' THEN 100
   ELSE 95 END
  WHEN i.story_key LIKE 'tournament:%' THEN 94
+ WHEN i.story_key LIKE 'breakthrough:%' THEN 91
  WHEN i.story_key LIKE 'match:%' AND i.title LIKE 'A foreign object decides %' THEN 89
  WHEN i.story_key LIKE 'event:%' THEN 88
  WHEN i.story_key LIKE 'programme:official:%' THEN 86

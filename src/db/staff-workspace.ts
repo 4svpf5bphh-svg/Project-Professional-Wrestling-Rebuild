@@ -362,12 +362,13 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
   const candidateRows=hiredScout?await tx.query<{
    person_id:string;name:string;booking_division:string|null;
    development_aptitude:number|null;in_ring_quality:number|null;
-   match_craft:number|null;presentation:number|null;popularity:number|null;
+   match_craft:number|null;presentation:number|null;popularity:number|null;recognition:number|null;
   }>(`
    SELECT p.person_id,p.name,p.booking_division,p.development_aptitude,
-    p.in_ring_quality,p.match_craft,p.presentation,p.popularity
+    p.in_ring_quality,p.match_craft,p.presentation,p.popularity,p.recognition
    FROM ppw_people p WHERE p.world_id=$1 AND p.status='ACTIVE'
     AND p.career_stage='PROSPECT'
+    AND num_nonnulls(p.development_aptitude,p.in_ring_quality,p.match_craft,p.presentation,p.popularity)=5
     AND NOT EXISTS(SELECT 1 FROM ppw_contracts c
      WHERE c.world_id=p.world_id AND c.person_id=p.person_id
       AND c.status='SIGNED' AND c.expires_week_index>=$2)
@@ -379,7 +380,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
     personId:p.person_id,name:p.name,division:p.booking_division,
     aptitude:Number(p.development_aptitude??50),ring:Number(p.in_ring_quality??50),
     craft:Number(p.match_craft??50),presentation:Number(p.presentation??50),
-    popularity:Number(p.popularity??50)
+    popularity:Number(p.popularity),recognition:p.recognition
    } satisfies ScoutProspect)),{...hiredScout,weekIndex}):[];
   const observations=deriveStaffRivalryObservations(current.featured_programme);
   const notices:{department:string;message:string;target:"contracts"|"programmes"|"staff"|"roster"|"market"}[]=[];

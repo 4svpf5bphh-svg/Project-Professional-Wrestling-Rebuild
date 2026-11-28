@@ -1,3 +1,4 @@
+import {settleCareerProjects} from "./career-project-settlement.js";
 import {startWorldUpdating} from "./world-updating.js";
 import type {TransactionPool} from "./transaction.js";
 import {settleLivingWrestlerCareers} from "./living-world-career-settlement.js";
@@ -172,6 +173,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       if(outstanding[0]!.pending)throw new Error("Contract desk negotiations must resolve before World rollover");
       // One atomic, idempotent publication of completed World news; no new cron.
       // If news publishing fails the entire Week rollover rolls back.
+      const mentorLessons=await settleCareerProjects(tx,input.worldId,year,week);
       await publishCertifiedWorldNews(tx,input.worldId,year,week);
       // The original simulator decays inactive rivalries every week, not only
       // when a segment was booked. One indexed, bounded global history read.
@@ -253,7 +255,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       // on the many ordinary weeks without any AI recruitment.
       if(emergencyRecruits.signed+strategicRecruits.signed>0)
        await publishLateAiSigningNews(tx,input.worldId,year,week);
-      await settleLivingWrestlerCareers(tx,input.worldId,year,week);
+      await settleLivingWrestlerCareers(tx,input.worldId,year,week,mentorLessons);
       // The current roster settles first; legends enter NEXT week as ordinary free agents.
       await settleCertifiedWorldLegends(tx,input.worldId,year,week);
       // Hall of Fame induction follows the actual retirement ledger,

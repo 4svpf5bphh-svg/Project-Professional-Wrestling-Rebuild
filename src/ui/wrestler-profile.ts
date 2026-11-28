@@ -6,6 +6,7 @@ import {createWrestlerPortrait,portraitCredit} from "./wrestler-portrait.js";
 import type {readWrestlerProfile} from "../db/wrestler-profile.js";
 import type {editWrestlerRepertoire} from "../db/wrestler-profile.js";
 import type {CareerView} from "../db/wrestler-career.js";
+import {careerDevelopmentPanel,type ProjectDecision} from "./career-project.js";
 import {verifiedCareerForm} from "../domain/verified-career-form.js";
 import {recordedCareerHighlights} from "../domain/recorded-career-highlights.js";
 import {WRESTLING_STYLES} from "../domain/portable-persona.js";
@@ -17,6 +18,7 @@ type Save=Awaited<ReturnType<typeof editWrestlerRepertoire>>;
 export interface WrestlerProfilePort{
  load(personId:string):Promise<View>;
  career(personId:string):Promise<CareerView>;
+ saveProject?(input:ProjectDecision&{personId:string;requestId:string;expectedRevision:number}):Promise<{status:string}>;
  save(input:{personId:string;requestId:string;expectedRevision:number;
   primaryStyle:string|null;secondaryStyle:string|null;
   signatureMoves:string[];finishingMoves:string[]}):Promise<Save>;
@@ -104,6 +106,22 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    view=await port.load(personId);
   }catch(e){error=e instanceof Error?e.message:"Unable to update move names";}
   finally{saving=false;render();}
+ }
+ async function updateProject(decision:ProjectDecision){
+  if(!view||!port.saveProject||saving)return;
+  saving=true;error="";success="";
+  try{
+   const result=await port.saveProject({...decision,personId,requestId:crypto.randomUUID(),
+    expectedRevision:view.worldRevision});
+   if(result.status==="STALE")throw new Error("The World changed. Review this project before trying again.");
+   success=decision.action==="ABANDON"?"Career project abandoned.":"Career project updated.";
+  }catch(e){error=e instanceof Error?e.message:"Unable to update the career project";}
+  finally{
+   try{view=await port.load(personId);}
+   catch(e){error=e instanceof Error?e.message:"Unable to refresh career development";}
+   saving=false;render();
+   root.querySelector<HTMLElement>("#wrestler-career-development")?.focus();
+  }
  }
  function section(title:string,description?:string){
   const x=el("section","ppw-profile-section");
@@ -203,6 +221,11 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    action("Talk in Backstage",()=>port.openBackstage?.(personId));
   if(ownAgreement&&port.openContracts)
    action("Manage contract",()=>port.openContracts?.(personId));
+  if(view.onYourRoster||view.careerProject)
+   action("Review development",()=>{
+    root.querySelector<HTMLButtonElement>('[data-career-tab]')?.click();
+    root.querySelector<HTMLElement>("#wrestler-career-development")?.focus();
+   });
   if(actions.childElementCount)manage.append(actions);
   if(view.onYourRoster&&(port.openProgrammes||port.openTagTeams||port.openStables)){
    const creative=el("details","ppw-profile-manage-more");
@@ -239,6 +262,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
      sw.button.setAttribute("aria-current",sw.key===key?"page":"false");
     root.scrollTop=0;
    });
+   if(key==="CAREER")pick.dataset.careerTab="";
    pick.className="ppw-profile-tab";
    pick.setAttribute("aria-current",key===activeTab?"page":"false");
    switches.push({key,button:pick});nav.append(pick);
@@ -295,16 +319,25 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    " · "+view.medicalWeeksRemaining+" week"+
    (view.medicalWeeksRemaining===1?"":"s")+
    " until medically cleared. Booking is unavailable until recovery."));
- const grid=el("div","ppw-profile-statgrid");
-  for(const [label,number] of [
+  const addStats=(heading:string,values:readonly (readonly [string,number|null])[])=>{
+   const grid=el("div","ppw-profile-statgrid");
+   attrs.append(el("h3","",heading));
+   for(const [label,number] of values)grid.append(stat(label,number));
+   attrs.append(grid);
+  };
+  addStats("Audience & form",[
    ["Overness",view.overness],["Popularity",view.popularity],
-   ["Recognition",view.recognition],["Momentum",view.momentum],
+   ["Recognition",view.recognition],["Momentum",view.momentum]
+  ]);
+  addStats("Wrestling & presentation",[
    ["In-ring",view.inRingQuality],
    ["Match craft",view.matchCraft],["Presentation",view.presentation],
-   ["Stamina",view.stamina],["Safety",view.safety],
+   ["Stamina",view.stamina],["Safety",view.safety]
+  ]);
+  addStats("Condition",[
    ["Morale",view.morale],["Fatigue",view.fatigue],["Wear",view.wear]
-  ] as const)grid.append(stat(label,number));
-  attrs.append(grid);sections("OVERVIEW",attrs);
+  ]);
+  sections("OVERVIEW",attrs);
   if(view.overness!=null){
    const audience=section("Audience connection");
    const report=view.overness>=75?"A strong connection with the crowd":
@@ -371,6 +404,11 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   sections("CHARACTER",character);
   const contract=section("Contract & availability");
   const ownContract=view.contracts.find(c=>c.isYours);
+  if(typeof view.marketWeeklyValue==="number"&&view.status!=="RETIRED"){
+   contract.append(el("strong","ppw-profile-info",
+    "$"+view.marketWeeklyValue.toLocaleString("en-GB")+" indicative weekly market value"),
+    el("p","ppw-profile-muted","Recognition, popularity, wrestling skill and career stage inform this estimate. Use the signed terms below to budget the current deal."));
+  }
   if(ownContract){
    const c=ownContract;
    contract.append(el("p","ppw-profile-info",
@@ -474,6 +512,15 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
 
   // Career is consciously absent from the basic dossier response:
   // an explicit open triggers three indexed SQL reads once, not a load per card.
+  const development=careerDevelopmentPanel(view,port.saveProject?decision=>void updateProject(decision):undefined);
+  sections("CAREER",development);
+  if(view.careerBreakthrough){
+   const event=view.careerBreakthrough;
+   const chapter=section("Breakthrough",event.showName+" · "+event.promotion+
+    " · Y"+event.year+" W"+event.week);
+   chapter.append(el("p","","A featured performance followed two well-received matches in earlier weeks."));
+   sections("CAREER",chapter);
+  }
   const drilldown=el("details","ppw-profile-career") as HTMLDetailsElement;
   const summary=el("summary","ppw-profile-career-trigger");
   summary.append(el("span","ppw-profile-kicker","THE RECORD BOOK"),
