@@ -35,7 +35,7 @@ export function assembleArchivedShowResolution(
    return {crowd:m.crowdResponse,position:m.position,kind:"MATCH",technical:x.technical,
     spectacle:x.spectacle,story:x.story,strength:50,tag:x.tag,women:x.women,title,
     mainEvent:index===matches.length-1,heat:x.memory?.heat,repetition:x.memory?.repetition,
-    progressed:x.memory?.progressed||Boolean(x.memory&&title),
+    progressed:x.memory?.progressed,
     dirty:m.actualFinish==="FOREIGN_OBJECT"||m.actualFinish==="PROTECTED_FINISH",
     winnerIds:x.sides.find(s=>s.id===m.actualWinnerSide)?.people,talent:x.talent};
   }),

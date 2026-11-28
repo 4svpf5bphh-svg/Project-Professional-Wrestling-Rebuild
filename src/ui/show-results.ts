@@ -191,6 +191,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
  append(scoreWrap,node("span","ppw-result-score",String(Math.round(show.crowdResponse))),
   node("span","ppw-result-score-label","CROWD / 100"));
  let audiencePanel:HTMLElement|null=null;
+ let audienceExplanation:HTMLElement|null=null;
  if(show.audience){
   const report=show.audience,block=node("section","ppw-result-broadcast-audience");
   block.setAttribute("aria-label","Broadcast performance");
@@ -220,8 +221,11 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    metrics.append(metric("EST. PPV BUYS",report.ppvBuys.toLocaleString("en-GB")));
   if(metrics.childElementCount){
    block.append(title,metrics);
-   if(report.format==="TV"&&report.householdRating!==null&&report.estimatedViewers!==null)
-    block.append(node("p","ppw-audience-context",tvAudienceContext(report.householdRating,report.estimatedViewers)));
+   if(report.format==="TV"&&report.householdRating!==null&&report.estimatedViewers!==null){
+    audienceExplanation=node("details","ppw-audience-context");
+    audienceExplanation.append(node("summary","","How TV audiences are estimated"),
+     node("p","",tvAudienceContext(report.householdRating,report.estimatedViewers)));
+   }
    if(report.format==="TV"&&openRatings){
     const compare=document.createElement("button");
     compare.type="button";compare.className="ppw-audience-ratings-link";
@@ -374,6 +378,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    article.dataset.slotId=item.slotId;
    article.dataset.category=item.category;
    const entry=entriesById.get(item.slotId);
+   if(entry?.type==="SEGMENT")article.dataset.editorial="angle";
    const title=entry?.fallout?.title;
    if(item.category==="CHAMPIONSHIP"&&title?.division){
     article.classList.add("ppw-ringside-title-change");
@@ -750,6 +755,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   opening.append(play);
  }
  if(audiencePanel)full.append(audiencePanel);
+ if(audienceExplanation)full.append(audienceExplanation);
  if(featured.length)full.append(highlights);
  full.append(feature);
  if(effectiveSkin==="TERRITORY_TV"){
@@ -973,7 +979,7 @@ function insertRingsideEditorial(root:HTMLElement,show:CompletedShowView,copy:Ri
   const moment=Array.from(root.querySelectorAll<HTMLElement>(".ppw-ringside-moment"))
    .find(el=>el.dataset.slotId===slot.slotId);
   // The belt and medical headlines come straight from their specialist receipts.
-  if(moment?.dataset.category!=="CHAMPIONSHIP"&&moment?.dataset.category!=="INJURY"&&
+  if(moment?.dataset.editorial==="angle"&&moment.dataset.category!=="CHAMPIONSHIP"&&moment.dataset.category!=="INJURY"&&
    moment?.dataset.category!=="PAYOFF"){
    const heading=moment?.querySelector("h3"),detail=moment?.querySelector("p");
    if(heading&&detail&&!/\b(?:the action unfolded|the intention was to)\b/i.test(slot.recap)){

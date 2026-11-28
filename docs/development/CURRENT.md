@@ -21,6 +21,6 @@ For each milestone record objective, branch/PR, baseline SHA, last verified SHA,
 
 ## Milestone 10 — Fans Decide & Wrestling Storytelling
 
-- Accepted Milestone 9 main and Milestone 10 baseline `3058588ff04b9ac32d7bf429d844af80db21ee66`. Development branch `milestone-10/fans-decide`. The premium assessment was read at `2678930db485f70779611af074fdb6059fcaa812`.
+- Accepted Milestone 9 main and Milestone 10 baseline `3058588ff04b9ac32d7bf429d844af80db21ee66`. Development branch `milestone-10/fans-decide`, [draft PR #150](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/150). The premium assessment was read at `2678930db485f70779611af074fdb6059fcaa812`.
 - The initial integrated candidate connects the existing promotion profile, market and recent programme history to the certified crowd response. Ringside shows crowd investment separately from match quality and commercial results. Locked angle beats drive the immediate recap and the existing Terra article can supply the highlight headline and lead.
 - The checkpoint includes format-aware programme names, TV audience context, USD formatting, financial presentation and the More menu. Signed evidence, workload comparisons and full verification are in progress. Independent acceptance and owner release authorisation remain open.

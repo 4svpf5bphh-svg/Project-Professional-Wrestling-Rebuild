@@ -240,7 +240,7 @@ export function describeAuthoredSegment(payload:AuthoredSegment,
    const opening=first&&(segment.kind==="PROMO"||segment.kind==="ATTACK")?"":
     segment.kind==="INTERRUPTION"?`${subject} cut in on ${object}${located}.`:base+".";
    const action=sequence.map(step=>reportAngleSequenceStep(step,names)).join(" ");
-   const consequence=scene?.purpose==="ELEVATE_INITIATOR"&&object?
+   const consequence=(scene?.purpose==="ELEVATE_INITIATOR"||scene?.purpose==="ASSERT_DOMINANCE")&&object?
     `${subject} was looking to make a statement.`:"";
    summary=[opening,action,ending,spectacular.trim(),severity.trim(),
     repeatedSeparation?"":visual,consequence].filter(Boolean).join(" ");

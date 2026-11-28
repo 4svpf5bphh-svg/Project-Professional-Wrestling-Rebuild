@@ -61,8 +61,8 @@ export function showBroadcastHighlights(
   else if(intent==="DEBUT_OCCURRED")
    candidates.push({slotId:entry.slotId,position:entry.position,priority:96,
     category:"ARRIVAL",headline:entry.headline,detail:entry.summary});
-  else if(intent==="ATTACK_OCCURRED")
-   candidates.push({slotId:entry.slotId,position:entry.position,priority:82,
+  else if(intent==="ATTACK_OCCURRED"||entry.segmentContext?.scriptedActions?.some(x=>x.action==="ATTACK"))
+   candidates.push({slotId:entry.slotId,position:entry.position,priority:92,
     category:"ATTACK",headline:entry.headline,detail:entry.summary});
   else if(entry.crowdResponse>=70||entry.segmentContext?.scriptedActions?.length)
    candidates.push({slotId:entry.slotId,position:entry.position,priority:entry.crowdResponse>=80?84:64,

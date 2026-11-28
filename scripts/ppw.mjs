@@ -6,7 +6,7 @@ import {join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
-const help='PPW development only\nstatus | setup [browser] | verify quick|unit|browser [test paths]|postgres|year|three-years | playtest [milestone8-*.spec.ts|milestone9-*.spec.ts] | benchmark world <app-root> <2|8|13> <replicate> | benchmark browser <app-root> <replicate> | compare <baseline> | checkpoint | review <baseline> | release-check <baseline>';
+const help='PPW development only\nstatus | setup [browser] | verify quick|unit|browser [test paths]|postgres|year|three-years | playtest [milestone{8,9,10}-*.spec.ts] | benchmark world <app-root> <2|8|13> <replicate> | benchmark browser <app-root> <replicate> | compare <baseline> | checkpoint | review <baseline> | release-check <baseline>';
 export function disposableUrl(raw,kind){
   const message='Use an explicitly configured disposable loopback '+kind+' database (no URL overrides).';
   let url;
@@ -42,7 +42,7 @@ export function plan(args){
   }
   if(command==='playtest'){
     const names=[mode,...rest].filter(x=>x!==undefined);
-    if(names.every(x=>/^milestone[89]-[a-z0-9-]+\.spec\.ts$/.test(x)))
+    if(names.every(x=>/^milestone(?:8|9|10)-[a-z0-9-]+\.spec\.ts$/.test(x)))
       return [['npm',['exec','--','playwright','test','--config','playwright.milestone8.config.ts',...names],'signed']];
   }
   if(command==='benchmark'){

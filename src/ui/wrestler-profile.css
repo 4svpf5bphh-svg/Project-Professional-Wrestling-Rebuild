@@ -344,3 +344,5 @@ body:has(.ppw-profile-overlay){overflow:hidden}
   grid-template-columns:repeat(4,minmax(0,1fr));
  }
 }
+.ppw-profile-stat[data-load="high"] .ppw-profile-meter-fill{background:#ec9c81}
+.ppw-profile-stat[data-load="normal"] .ppw-profile-meter-fill{background:#acb9ca}

@@ -543,13 +543,18 @@ export async function previewArchivedShowMatchScoresInTransaction(
       if(ids.length>500)throw new Error("Programme context exceeds bounded show scope");
       const programmes=ids.length===0?[]:await tx.query<{
         programme_id:string;promotion_id:string;status:"ACTIVE"|"INACTIVE"|"COMPLETED";
-        heat:number|null;repetition:number;last_kind:string|null;
+        heat:number|null;repetition:number;
+        last_beat:{kind:string;crowd:number;stipulation:string|null;championshipId:string|null}|null;
       }>(
         `SELECT p.programme_id,p.promotion_id,p.status,p.heat,p.repetition,
-          (SELECT a.kind FROM ppw_programme_resolved_activities a
+          (SELECT jsonb_build_object('kind',a.kind,'crowd',a.crowd_response,
+           'stipulation',slot.payload->>'stipulation','championshipId',slot.payload->>'championshipId')
+           FROM ppw_programme_resolved_activities a
+           LEFT JOIN ppw_card_slots slot ON slot.world_id=a.world_id AND slot.draft_id=a.show_id
+            AND slot.slot_id=a.slot_id
            WHERE a.world_id=p.world_id AND a.promotion_id=p.promotion_id
             AND a.programme_id=p.programme_id AND a.week_index BETWEEN $4 AND $5
-           ORDER BY a.week_index DESC,a.show_id DESC,a.slot_id DESC LIMIT 1) AS last_kind
+           ORDER BY a.week_index DESC,a.show_id DESC,slot.position DESC NULLS LAST,a.slot_id DESC LIMIT 1) AS last_beat
            FROM ppw_programmes p WHERE p.world_id=$1 AND p.promotion_id=$2
              AND p.programme_id=ANY($3::text[])`,
         [input.worldId,input.promotionId,ids,Math.max(0,(show.year-1)*52+show.week-4),(show.year-1)*52+show.week-2],
@@ -561,11 +566,15 @@ export async function previewArchivedShowMatchScoresInTransaction(
         arr.push(link.programme_id);byMatch.set(link.slot_id,arr);
       }
       const programmeById=new Map(programmes.map(p=>[p.programme_id,p]));
+      const lockedById=new Map(matches.map(m=>[m.slot_id,m.payload as Record<string,unknown>]));
       for(const [slotId,linked] of byMatch){
        const stories=linked.map(id=>programmeById.get(id)!).filter(p=>p.status==="ACTIVE");
+       const booking=lockedById.get(slotId)!;
        if(stories.length)audienceMemory.set(slotId,{
         heat:Math.max(...stories.map(p=>p.heat??50)),repetition:Math.max(...stories.map(p=>p.repetition)),
-        progressed:stories.some(p=>p.last_kind==="SEGMENT"),
+        progressed:stories.some(({last_beat:prior})=>prior?.kind==="SEGMENT"&&prior.crowd>=55||
+         prior?.kind==="MATCH"&&(typeof booking.championshipId==="string"&&booking.championshipId!==prior.championshipId||
+          typeof booking.stipulation==="string"&&booking.stipulation!=="STANDARD"&&booking.stipulation!==prior.stipulation)),
        });
       }
       showProgrammePreview=evaluateArchivedProgrammeReactions(

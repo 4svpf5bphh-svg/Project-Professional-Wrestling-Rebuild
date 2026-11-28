@@ -2,7 +2,7 @@
  * are the locked card, current market and bounded certified programme form. */
 export const AUDIENCE_TASTES=["TECHNIQUE","SPECTACLE","STORIES","STARS"] as const;
 export const AUDIENCE_REASONS=["STYLE_FIT","STAKE","FAMILIAR","ESCALATION","UNDERDOG",
- "HEEL_HEAT","PACED_CARD","TIRED_CROWD","PAYOFF","FLAT_PAYOFF"] as const;
+ "HEEL_HEAT","PACED_CARD","TIRED_CROWD","FLAT_MAIN_EVENT"] as const;
 export type AudienceTaste=typeof AUDIENCE_TASTES[number];
 export type AudienceReason=typeof AUDIENCE_REASONS[number];
 export interface AudienceResponse{
@@ -20,7 +20,7 @@ export interface CrowdBeat{
  crowd:number;position:number;kind:"MATCH"|"SEGMENT";
  technical:number;spectacle:number;story:number;strength:number;
  title?:boolean;mainEvent?:boolean;tag?:boolean;women?:boolean;
- heat?:number;repetition?:number;progressed?:boolean;finale?:boolean;
+ heat?:number;repetition?:number;progressed?:boolean;
  dirty?:boolean;winnerIds?:readonly string[];talent?:readonly AudienceTalent[];
 }
 const clamp=(n:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,n));
@@ -40,15 +40,16 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
  return ordered.map((beat,index)=>{
   const talents=beat.talent??[];
   const featured=talents.reduce((max,p)=>Math.max(max,(p.popularity+p.recognition)/2),beat.strength);
+  const localProspect=profile.home&&profile.loyalty>=60&&talents.some(p=>p.stage==="PROSPECT");
   const affinity:Record<AudienceTaste,number>={TECHNIQUE:beat.technical,
    SPECTACLE:beat.spectacle,STORIES:beat.story,STARS:featured};
   const fit=clamp((affinity[taste]-50)*(.065+Math.max(0,tastes[taste])*.001),-4,5);
-  const stakes=(beat.title?2.5:0)+(beat.tag&&taste==="TECHNIQUE"?1:0)+
+  const stakes=(beat.title?2.5:0)+(localProspect?1.5:0)+(beat.tag&&taste==="TECHNIQUE"?1:0)+
    (beat.women&&taste==="SPECTACLE"&&beat.spectacle>=62?1:0)+
    (talents.some(p=>p.stage==="SPECIAL_ATTRACTION")&&taste==="STARS"?1.8:0);
   const memory=clamp(((beat.heat??50)-50)*.12,-3,4.5);
   const repetition=clamp((beat.repetition??0)*.09,0,6);
-  const progression=beat.progressed||beat.finale?Math.min(repetition,3)+1.5:0;
+  const progression=beat.progressed?Math.min(repetition,3)+1.5:0;
   const winners=talents.filter(p=>beat.winnerIds?.includes(p.id));
   const strongestWinner=winners.reduce((max,p)=>Math.max(max,p.popularity),0);
   const supported=beat.kind==="MATCH"&&beat.crowd>=54&&
@@ -62,14 +63,15 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
   const pacing=contrast-fatigue+(index===0&&beat.crowd>=62?1:0);
   intensity=beat.spectacle>=67?intensity+1:0;
   previous=beat.spectacle;
-  const expectation=beat.mainEvent||beat.finale?clamp(memory+stakes+4,2,10):0;
+  const flatMainEvent=beat.mainEvent&&beat.crowd<54;
+  const expectation=flatMainEvent?clamp(memory+stakes+4,2,10):0;
   const investment=round(clamp(beat.crowd*.51+beat.story*.32+memory+stakes+progression+heat+underdog-repetition,0,100));
   const crowd=round(clamp(beat.crowd+clamp(fit+stakes+memory+progression-repetition+
-   (heat+underdog)*.55+pacing-(beat.mainEvent&&beat.crowd<54?expectation*.36:0),-10,12),0,100));
-  const reason:AudienceReason=beat.finale?(crowd>=Math.max(66,61+expectation)?"PAYOFF":"FLAT_PAYOFF"):
-   heat?"HEEL_HEAT":underdog?"UNDERDOG":fatigue>=3?"TIRED_CROWD":
+   (heat+underdog)*.55+pacing-expectation*.36,-10,12),0,100));
+  const reason:AudienceReason=heat?"HEEL_HEAT":underdog?"UNDERDOG":fatigue>=3?"TIRED_CROWD":
+   flatMainEvent?"FLAT_MAIN_EVENT":
    progression&&beat.repetition?"ESCALATION":repetition>2.5?"FAMILIAR":
-   stakes>=2.5?"STAKE":contrast?"PACED_CARD":"STYLE_FIT";
+   beat.title?"STAKE":contrast?"PACED_CARD":"STYLE_FIT";
   return {position:beat.position,crowd,response:{taste,reason,investment,
    ...(supported.length?{supportedUnderdogIds:supported.map(p=>p.id)}:{})} satisfies AudienceResponse};
  });
@@ -77,8 +79,7 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
 
 export function audienceResponseNote(reaction:AudienceResponse):string{
  switch(reaction.reason){
-  case "FLAT_PAYOFF":return "The closing chapter fell short of the build. Give the next story a clear turning point before asking for another payoff.";
-  case "PAYOFF":return "The closing chapter rewarded the audience for following the story.";
+  case "FLAT_MAIN_EVENT":return "The main event left the crowd quiet. Give the next closer clearer stakes or bring a livelier pairing up the card.";
   case "HEEL_HEAT":return "The shortcut gave the crowd a reason to want the heel beaten next time.";
   case "UNDERDOG":return "The underdog earned more of the crowd in defeat. Give that support a reason to carry into the next appearance.";
   case "FAMILIAR":return "The crowd recognised the pairing. Change the stakes or move the issue forward before coming back to it.";

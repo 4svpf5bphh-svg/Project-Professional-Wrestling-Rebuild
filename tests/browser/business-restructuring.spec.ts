@@ -54,7 +54,7 @@ test("iPhone: voluntary restructuring previews exact cuts and requires explicit 
  await page.goto("/#/finances");
  await expect(page.getByRole("heading",{name:"Financial recovery"})).toBeVisible();
  await expect(page.locator(".ppw-business-pulse")).toHaveAttribute("data-health","warning");
- await expect(page.locator(".ppw-business-pulse-headline")).toContainText("US$19,600");
+ await expect(page.locator(".ppw-business-pulse-headline")).toContainText("$19,600");
  await expect(page.locator(".ppw-business-runway-warning")).toContainText("3.8 weeks");
  await expect(page.getByRole("button",{name:"Review restructuring options"})).toBeVisible();
  expect(methods).toEqual(["business"]);
@@ -62,8 +62,8 @@ test("iPhone: voluntary restructuring previews exact cuts and requires explicit 
  await expect(page.getByRole("heading",{name:"Contracts to terminate"})).toBeVisible();
  await expect(page.getByText("Star One",{exact:true})).toBeVisible();
  await expect(page.getByText("Star Two",{exact:true})).toBeVisible();
- await expect(page.getByText("US$10,000 settlement")).toBeVisible();
- await expect(page.getByText("US$8,000 settlement")).toBeVisible();
+ await expect(page.getByText("$10,000 settlement")).toBeVisible();
+ await expect(page.getByText("$8,000 settlement")).toBeVisible();
  expect(methods).toEqual(["business","previewRestructure"]);
  await page.getByRole("button",{name:"Cancel"}).click();
  await expect(page.getByText("Contracts to terminate")).toHaveCount(0);

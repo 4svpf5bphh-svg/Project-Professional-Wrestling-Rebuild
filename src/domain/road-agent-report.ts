@@ -163,7 +163,7 @@ export function deriveRoadAgentReport(receipt:CompletedShowReceipt,
   voice==="LOYAL"?"Credit where it's due":
   bestCrowd>=75?"A show to build on":"A few notes before next week";
  const audience=matches.find(({m})=>m.audienceReaction&&
-  ["FAMILIAR","ESCALATION","UNDERDOG","HEEL_HEAT","TIRED_CROWD"].includes(m.audienceReaction.reason));
+  ["FAMILIAR","ESCALATION","UNDERDOG","HEEL_HEAT","TIRED_CROWD","FLAT_MAIN_EVENT"].includes(m.audienceReaction.reason));
  const next=audience&&!injuries&&!ranLong&&!poorExecution?
   boutName(audience.m.position)+". "+audienceResponseNote(audience.m.audienceReaction!):recommendation;
  return {reporter,staffId:agent?.staffId??null,

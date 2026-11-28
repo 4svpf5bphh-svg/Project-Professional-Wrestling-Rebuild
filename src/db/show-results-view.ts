@@ -460,8 +460,8 @@ export async function readCompletedShowView(
     kind:segment.kind as import("../simulation/legacy/show-segments.js").SegmentKind,
     actorIds:Array.isArray(angle.actorIds)?angle.actorIds as string[]:[],
     targetIds:Array.isArray(angle.targetIds)?angle.targetIds as string[]:[],
-    targetPresence:angle.targetPresence==="ON_SCREEN"?"ON_SCREEN" as const:
-     "MENTIONED" as const
+     ...(angle.targetPresence==="ON_SCREEN"||angle.targetPresence==="MENTIONED"?
+      {targetPresence:angle.targetPresence as "ON_SCREEN"|"MENTIONED"}:{})
    };
    const actorIds=story?.actorIds??cast.actorIds;
    const targetIds=story?.targetIds??cast.targetIds;
@@ -472,7 +472,7 @@ export async function readCompletedShowView(
    const scriptedActions=angle.scriptedActions as AuthoredAngleAction[]|undefined;
    let editorial:Pick<ShowResultEntry,"headline"|"summary">|undefined;
    try{
-    editorial=describeAuthoredSegment({
+    if(angle.kind===segment.kind)editorial=describeAuthoredSegment({
      ...angle,...cast,actorIds,targetIds,slotId:segment.slotId,position:segment.position,
      outcome:segment.outcome,
     } as import("../simulation/legacy/show-segments.js").AuthoredSegment,

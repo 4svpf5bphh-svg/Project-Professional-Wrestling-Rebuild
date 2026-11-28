@@ -64,7 +64,7 @@ test("320px Business commercial agreements are optional, readable and consented 
  await page.goto("/#/commercials");
  await expect(page.getByRole("heading",{name:"Commercials",level:1})).toBeVisible();
  await expect(page.getByText("VibeFlix",{exact:true})).toBeVisible();
- await expect(page.getByText("US$312,000/week")).toBeVisible();
+ await expect(page.getByText("$312,000/week")).toBeVisible();
  await expect(page.getByText("26 weeks")).toBeVisible();
  await expect(page.getByText("+15 distribution reach")).toBeVisible();
  expect(methods).toEqual(["business"]);
@@ -77,7 +77,7 @@ test("320px Business commercial agreements are optional, readable and consented 
  await expect(page.getByText(/26 weeks left on this agreement/)).toBeVisible();
  await expect(page.locator(".ppw-commercial-partner-review")).toContainText("AT RISK");
  await expect(page.locator(".ppw-commercial-partner-review")).toContainText("0.00 TV");
- await expect(page.getByText("US$312,000 weekly guarantee")).toBeVisible();
+ await expect(page.getByText("$312,000 weekly guarantee")).toBeVisible();
  const catalogue=page.locator(".ppw-commercial-market-browser");
  await expect(catalogue).not.toHaveAttribute("open","");
  await catalogue.locator("summary").click();
@@ -204,7 +204,7 @@ for(const width of [320,390]){
   // Avoid the old intermediate Company route, which added a redundant read.
   await page.goto("/#/finances");
   await expect(page.getByRole("heading",{name:"Financial position"})).toBeVisible();
-  await expect(page.locator(".ppw-finance-bank")).toContainText("US$5,000,000");
+  await expect(page.locator(".ppw-finance-bank")).toContainText("$5,000,000");
   await page.goto("/#/ratings-war");
   const war=page.locator(".ppw-ratings-war-desk");
   await expect(war.getByRole("heading",{name:"Ratings War"})).toBeVisible();

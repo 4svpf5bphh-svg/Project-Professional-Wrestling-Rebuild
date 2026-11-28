@@ -102,8 +102,9 @@ export function reportAngleSequenceStep(step:AuthoredAngleAction,names:ReadonlyM
  }
  if(angleActionAllowsDialogue(step.action)&&cue){
   const who=names.get(step.by)??"The wrestler";
-  const addressed=cue.toLocaleLowerCase().startsWith(who.toLocaleLowerCase()+" ")?
-   cue.slice(who.length).trim():cue;
+  const alias=[who,who.replace(/^the /i,"")].find(x=>
+   cue.toLocaleLowerCase().startsWith(x.toLocaleLowerCase()+" "));
+  const addressed=alias?cue.slice(alias.length).trim():cue;
   const prompt=addressed.match(/^(?:(?:should|will|needs to)\s+)?(hint|suggest|say|explain|promise|warn|announce|declare)(?:s)?\s+(?:that\s+)?(.+?)[.!]?$/i);
   if(prompt){
    const verb=({hint:"hinted",suggest:"suggested",say:"said",explain:"explained",

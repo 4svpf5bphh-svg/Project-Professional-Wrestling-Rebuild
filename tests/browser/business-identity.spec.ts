@@ -39,7 +39,7 @@ test("iPhone Business retains authentic home market, broadcast reach and no-fetc
  await page.goto("/#/finances");
  await expect(page.locator(".ppw-business-pulse>summary")).toHaveText("Talent Manager · Financial outlook");
  await page.locator(".ppw-business-pulse>summary").click();
- await expect(page.locator(".ppw-business-pulse-headline")).toContainText("US$250,000");
+ await expect(page.locator(".ppw-business-pulse-headline")).toContainText("$250,000");
  await expect(page.locator(".ppw-business-pulse")).toHaveAttribute("data-health","normal");
  await expect(page.locator(".ppw-business-metric").filter({hasText:"HOME TERRITORY"}).getByText("Territory 0",{exact:true})).toBeVisible();
  await expect(page.getByText("BROADCAST REACH")).toBeVisible();
@@ -51,11 +51,11 @@ test("iPhone Business retains authentic home market, broadcast reach and no-fetc
  const figures=page.locator(".ppw-business-breakdown .ppw-business-line>strong");
  await expect(figures).toHaveCount(6);
  const amounts=await figures.allTextContents();
- expect(amounts).toContain("US$300,000");
- expect(amounts).toContain("US$25,000");
- expect(amounts).toContain("-US$60,000");
- expect(amounts).toContain("-US$15,000");
- expect(amounts).toContain("US$250,000");
+ expect(amounts).toContain("$300,000");
+ expect(amounts).toContain("$25,000");
+ expect(amounts).toContain("-$60,000");
+ expect(amounts).toContain("-$15,000");
+ expect(amounts).toContain("$250,000");
  for(const item of await figures.all()){
   const rect=await item.boundingBox();
   expect(rect).not.toBeNull();
