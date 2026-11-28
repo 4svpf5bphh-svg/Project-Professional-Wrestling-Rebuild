@@ -5,6 +5,7 @@ import {expect,test,type Locator,type Page} from "@playwright/test";
 import {postgresPool} from "../../src/db/postgres.js";
 import {withWorldTransaction} from "../../src/db/transaction.js";
 import type {CompletedShowView} from "../../src/db/show-results-view.js";
+import {GIMMICK_CATALOG,gimmickUsableBy} from "../../src/content/gimmick-catalog.js";
 import {evaluatePersonaConsent} from "../../src/domain/portable-persona-consent.js";
 import {buildBookedSegmentPayload} from "../../src/domain/segment-booking.js";
 import type {readWrestlerProfile} from "../../src/db/wrestler-profile.js";
@@ -196,8 +197,8 @@ test("a signed thirteen-week season develops a prospect through certified opport
      await edit("SET",{approach:"CHARACTER"});
      if(!ordinary){
       const before=await profile();
-      const gimmick=["HERO","UNDERDOG","ANTI_HERO","FAN_FAVOURITE","VILLAIN"].find(id=>
-       id!==before.persona.gimmickId&&evaluatePersonaConsent({
+      const gimmick=GIMMICK_CATALOG.map(option=>option.id).find(id=>
+       id!==before.persona.gimmickId&&gimmickUsableBy(id,before.name)&&evaluatePersonaConsent({
         worldSeed:"8213",personId:prospect,realName:before.name,currentGimmickId:before.persona.gimmickId,
         requestedGimmickId:id,popularity:before.popularity!,recognition:before.recognition!,
         morale:before.morale!,creativeControl:"NONE",weeksSinceChange:8,weekIndex:8
