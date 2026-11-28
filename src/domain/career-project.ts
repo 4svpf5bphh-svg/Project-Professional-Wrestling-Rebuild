@@ -5,7 +5,7 @@ export const careerApproaches = {
  },
  TELEVISION: {
   title:"Build a television presence",
-  opportunity:"Book a TV match, promo or interview that gives the wrestler something worthwhile to do. Watch whether viewers respond over several weeks."
+  opportunity:"Use a televised match, promo or interview that gives the wrestler a clear role. Watch whether the crowd responds across several broadcasts."
  },
  PROVING_GROUND: {
   title:"Test them against established talent",

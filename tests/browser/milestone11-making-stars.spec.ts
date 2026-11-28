@@ -156,25 +156,7 @@ test("a signed thirteen-week season develops a prospect through certified opport
 
    await page.keyboard.press("Tab");
    expect(await dossier.evaluate(root=>root.contains(document.activeElement))).toBe(true);
-   await dossier.getByRole("button",{name:/Back/}).click();
-   if(evidence&&!ordinary){
-    const staff=await owner("staff");
-    const scout=staff.market.find((candidate:{role:string})=>candidate.role==="SCOUT");
-    expect(scout).toBeTruthy();
-    expect(await owner("hireStaff",{requestId:"hire-scout",expectedRevision:(await profile()).worldRevision,
-     staffId:scout.staffId,weeklySalary:scout.weeklySalary,termWeeks:52})).toMatchObject({status:"APPLIED"});
-    await go("staff");
-    const brief=page.locator(".ppw-staff-meeting-brief").filter({hasText:scout.name});
-    await brief.locator("summary").click();
-    await expect(brief.getByText("Mara Vale",{exact:true})).toBeVisible();
-    await capture(page,"scouting",brief.locator(".ppw-staff-scout-pick").first());
-    await go("market");
-    await page.getByRole("searchbox",{name:"Search wrestlers"}).fill("Mara Vale");
-    const marketCard=page.locator(".ppw-directory-card").filter({hasText:"Mara Vale"});
-    await marketCard.locator("summary").click();
-    await expect(marketCard.getByRole("button",{name:/Make contract offer/})).toBeVisible();
-    await capture(page,"market",marketCard.locator("summary"));
-   }
+   await dossier.getByRole("button",{name:"‹ Back",exact:true}).click();
    async function book(call:typeof owner,showId:string,people:string[],winner:"A"|"B",
     intent:string,angle=false){
     const contracted=people.map(personId=>({personId,contractId:"deal-"+personId}));
@@ -259,7 +241,7 @@ test("a signed thirteen-week season develops a prospect through certified opport
      await dossier.getByRole("button",{name:"Review development"}).click();
      await expect(dossier.getByText("Samoa Joe · Established working trust")).toBeVisible();
      await capture(page,"mentorship",dossier.getByRole("heading",{name:"Career development"}));
-     await dossier.getByRole("button",{name:/Back/}).click();
+     await dossier.getByRole("button",{name:"‹ Back",exact:true}).click();
     }
     if(!baseline&&week===7){
      expect(after.careerProject?.paused).toBe(true);
@@ -287,7 +269,26 @@ test("a signed thirteen-week season develops a prospect through certified opport
     expect((await profile()).gimmickReception).not.toBe(50);
    }
    if(!baseline&&ordinary)expect(facts?.breakthroughs).toBe(0);
+   expect(host.providerRequests).toBe(0);
+   if(evidence)await writeFile(join(evidence,"certified-season.json"),
+    JSON.stringify({facts,outcomes,providerRequests:host.providerRequests},null,2));
    if(evidence&&!ordinary){
+    const staff=await owner("staff");
+    const scout=staff.market.find((candidate:{role:string})=>candidate.role==="SCOUT");
+    expect(scout).toBeTruthy();
+    expect(await owner("hireStaff",{requestId:"hire-scout",expectedRevision:(await profile()).worldRevision,
+     staffId:scout.staffId,weeklySalary:scout.weeklySalary,termWeeks:52})).toMatchObject({status:"APPLIED"});
+    await go("staff");
+    const brief=page.locator(".ppw-staff-meeting-brief").filter({hasText:scout.name});
+    await brief.locator("summary").click();
+    await expect(brief.getByText("Mara Vale",{exact:true})).toBeVisible();
+    await capture(page,"scouting",brief.locator(".ppw-staff-scout-pick").first());
+    await go("market");
+    await page.getByRole("searchbox",{name:"Search wrestlers"}).fill("Mara Vale");
+    const marketCard=page.locator(".ppw-directory-card").filter({hasText:"Mara Vale"});
+    await marketCard.locator("summary").click();
+    await expect(marketCard.getByRole("button",{name:/Make contract offer/})).toBeVisible();
+    await capture(page,"market",marketCard.locator("summary"));
     await go("home");
     await expect(page.getByRole("heading",{name:"Promoter’s Office"})).toBeVisible();
     await capture(page,"office");
@@ -316,7 +317,6 @@ test("a signed thirteen-week season develops a prospect through certified opport
     await capture(page,"dirt-sheets");
    }
    expect(host.providerRequests).toBe(0);
-   if(evidence)await writeFile(join(evidence,"certified-season.json"),JSON.stringify({facts,outcomes,providerRequests:host.providerRequests},null,2));
   }finally{Date.now=realNow;await rivalContext.close();await host.close();}
  }finally{await db.close();}
 });

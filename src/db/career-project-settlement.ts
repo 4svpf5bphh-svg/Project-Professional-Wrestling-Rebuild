@@ -31,6 +31,8 @@ export async function settleCareerProjects(tx:SqlRows,worldId:string,year:number
      AS "matchCraftLesson"
    FROM ppw_completed_shows sh
    JOIN ppw_booking_drafts d ON d.world_id=sh.world_id AND d.draft_id=sh.show_id
+   LEFT JOIN ppw_show_economics broadcast ON broadcast.world_id=sh.world_id
+    AND broadcast.promotion_id=sh.promotion_id AND broadcast.show_id=sh.show_id
    JOIN ppw_people trainee ON trainee.world_id=sh.world_id AND trainee.person_id=active.person_id
    LEFT JOIN ppw_people mentor ON mentor.world_id=sh.world_id AND mentor.person_id=active.mentor_id
    LEFT JOIN ppw_wrestler_relationships relationship ON relationship.world_id=sh.world_id
@@ -54,7 +56,7 @@ export async function settleCareerProjects(tx:SqlRows,worldId:string,year:number
     WHERE m.world_id=sh.world_id AND m.show_id=sh.show_id
      AND slot.payload->'participants' @> jsonb_build_array(jsonb_build_object('personId',active.person_id))
      AND CASE active.approach
-      WHEN 'TELEVISION' THEN d.booking_class='REGULAR'
+      WHEN 'TELEVISION' THEN broadcast.audience_format='TV'
       WHEN 'MENTORSHIP' THEN slot.payload->'participants' @>
        jsonb_build_array(jsonb_build_object('personId',active.mentor_id))
       WHEN 'PROVING_GROUND' THEN
@@ -66,13 +68,15 @@ export async function settleCareerProjects(tx:SqlRows,worldId:string,year:number
           OR rival.recognition>=greatest(45,coalesce(trainee.recognition,0)+12)))
       ELSE false END
     UNION ALL
-    SELECT a.slot_id,'ANGLE',a.crowd_response::float8,NULL::float8,NULL::float8,NULL::text
+    SELECT a.slot_id,'ANGLE',a.crowd_response::float8,
+     (jsonb_path_query_first(sh.receipt_json,'$.segments[*] ? (@.slotId == $slot).ratingStars',
+      jsonb_build_object('slot',a.slot_id)) #>> '{}')::float8,NULL::float8,NULL::text
     FROM ppw_completed_show_segments a
     JOIN ppw_card_slots slot ON slot.world_id=a.world_id AND slot.draft_id=a.show_id AND slot.slot_id=a.slot_id
     WHERE a.world_id=sh.world_id AND a.show_id=sh.show_id
      AND a.kind IN ('PROMO','INTERVIEW','CONFRONTATION','CHALLENGE','TURN','DEBUT','CELEBRATION')
      AND slot.payload->'actorIds' @> jsonb_build_array(active.person_id)
-     AND (active.approach='CHARACTER' OR (active.approach='TELEVISION' AND d.booking_class='REGULAR'))
+     AND (active.approach='CHARACTER' OR (active.approach='TELEVISION' AND broadcast.audience_format='TV'))
    ) played ON true
    WHERE sh.world_id=$1 AND sh.year=$2 AND sh.week=$3 AND sh.promotion_id=active.promotion_id
    ORDER BY "matchCraftLesson" DESC,

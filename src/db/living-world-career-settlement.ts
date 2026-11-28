@@ -127,7 +127,7 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
     person_id text,before_age double precision,age double precision,
     experience double precision,career_stage text,ring double precision,
     craft double precision,safety double precision,stamina double precision,
-    presentation double precision,retire boolean)
+    presentation double precision,recognition_boost double precision,retire boolean)
    WHERE p.world_id=$1 AND p.person_id=x.person_id
     AND p.status<>'RETIRED' AND p.biological_age=x.before_age
    RETURNING 1)
