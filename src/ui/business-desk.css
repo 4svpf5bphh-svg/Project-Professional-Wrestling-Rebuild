@@ -31,6 +31,28 @@
 .ppw-business-total{font-weight:800;border-bottom:0}
 .ppw-positive{color:#98ecd1}
 .ppw-negative{color:#ffc5a4}
+.ppw-business-desk-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-top:12px}
+.ppw-business-desk-link{display:grid;gap:4px;align-content:center;min-height:44px;padding:10px 12px;
+ border:1px solid rgba(139,200,236,.25);border-radius:12px;background:#162c40;color:inherit;text-decoration:none}
+.ppw-business-desk-link small{color:#adbed0;line-height:1.4}
+.ppw-business-outlook{margin:12px 0}
+.ppw-business-outlook-week{border-top:1px solid rgba(139,200,236,.18);font-variant-numeric:tabular-nums}
+.ppw-business-outlook-week summary,.ppw-business-outlook-line{display:flex;align-items:center;
+ justify-content:space-between;gap:8px;min-height:44px;padding:8px 0;font-size:13px}
+.ppw-business-outlook-week summary{cursor:pointer}
+.ppw-business-outlook-week summary::marker{content:''}
+.ppw-business-outlook-week summary::-webkit-details-marker{display:none}
+.ppw-business-outlook-week summary::before{content:'+';width:1em;color:#adbed0}
+.ppw-business-outlook-week[open] summary::before{content:'−'}
+.ppw-business-outlook-week summary strong{margin-left:auto}
+.ppw-business-outlook-line{min-height:34px;padding:5px 0 5px 1.5em;color:#c4d4e2}
+.ppw-business-outlook-line span{min-width:0}
+.ppw-business-outlook-week :is(summary,.ppw-business-outlook-line) strong{
+ flex:none;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.ppw-business-outlook .ppw-business-desk-link{margin-top:8px}
+.ppw-business-growth{margin:12px 0;padding:14px;border:1px solid #456378;border-radius:12px;background:#132839}
+.ppw-business-growth h3{margin:0 0 6px;font-size:17px}
+.ppw-business-growth p{margin:7px 0;font-size:13px;line-height:1.45}
 .ppw-business-show{background:#1b3244;margin:10px 0;border-radius:12px;
  border:1px solid rgba(139,200,236,.18)}
 .ppw-business-show>summary{padding:14px;cursor:pointer;display:flex;

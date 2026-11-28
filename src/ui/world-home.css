@@ -183,7 +183,7 @@
  margin:0;
  padding:6px 10px;
  border:1px solid var(--office-rule);
- border-radius:5px;
+ border-radius:var(--ppw-action-radius,10px);
  color:var(--office-paper);
  background:var(--office-page);
  font:750 .82rem/1.25 system-ui,sans-serif;
@@ -191,9 +191,9 @@
 }
 #game .ppw-home[data-office] .ppw-office-primary {
  padding-inline:15px;
- color:#241b18;
- background:var(--office-gold);
- border-color:var(--office-gold);
+ color:var(--ppw-action-primary-ink,#241b18);
+ background:var(--ppw-action-primary,var(--office-gold));
+ border-color:var(--ppw-action-primary,var(--office-gold));
 }
 #game .ppw-home[data-office] :is(.ppw-office-secondary,.ppw-home-wire-dismiss) {
  color:var(--office-muted);

@@ -80,16 +80,17 @@ export function navTabForSection(section:HostSection):HostNavTab{
 
 interface HostMenuGroup{label:string;destinations:readonly [HostSection,string][]}
 export const HOST_MORE_GROUPS:readonly HostMenuGroup[]=[
- {label:"This promotion",destinations:[
-  ["backstage","Backstage"],["results","Show Results"],["programmes","Programmes"],
-  ["calendar","Calendar"],["championships","My Champions"],["staff","Staff Office"],
-  ["showtime","Showtime"],["contracts","Contract Desk"],["market","Talent Market"],
-  ["teams","Tag Teams"],["stables","Stables"],["connections","Connections"],
-  ["tournaments","Tournaments"]]},
+ {label:"Show week",destinations:[
+  ["backstage","Backstage"],["results","Show Results"],["calendar","Calendar"],
+  ["programmes","Programmes"],["staff","Staff Office"],["showtime","Showtime"]]},
  {label:"Business",destinations:[
   ["business","Company"],["finances","Finances"],["commercials","Broadcasters & Sponsors"],
   ["ratings-war","Ratings War"],["business-standing","Standing"],["business-activity","Activity"],
   ["business-events","Event Accounts"],["business-territories","Territories"]]},
+ {label:"Talent & titles",destinations:[
+  ["contracts","Contract Desk"],["market","Talent Market"],["championships","My Champions"],
+  ["teams","Tag Teams"],["stables","Stables"],["connections","Connections"],
+  ["tournaments","Tournaments"]]},
  {label:"World & history",destinations:[
   ["news","PPW Wire & Hot Tag"],["promotions","Promotions"],["broadcasts","Recent Broadcasts"],
   ["records","Record Book"],["hall-of-fame","Hall of Fame"],["annual-awards","Annual Awards"],

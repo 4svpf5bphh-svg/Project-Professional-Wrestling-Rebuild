@@ -54,6 +54,12 @@ test("Private Business dashboard preserves exact Genesis financial data, territo
    originalGenesisFixture(world).contracts.filter(c=>c.promotionId===promotion)
    .reduce((total,c)=>total+c.weeklyGuarantee,0));
   assert.equal(business.recurringMargin,325000-60000-business.weeklyGuarantees);
+  assert.equal(business.outlook?.length,6);
+  assert.deepEqual(business.outlook?.[0],{
+   weekIndex:0,wrestlerWages:business.weeklyGuarantees,staffWages:0,
+   plannedVenueHire:0,income:325000,outgoings:60000+business.weeklyGuarantees,
+   balance:5000000+business.recurringMargin!,afterPlannedShows:5000000+business.recurringMargin!
+  });
   assert.equal(business.lastWeeklyNet,0);
   assert.equal(business.shows.length,0);
   assert.deepEqual(business.competitorBroadcasts,[],"No fabricated rival viewing figures before certified shows");

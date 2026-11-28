@@ -26,6 +26,7 @@ import {originalPersonaBaseline} from "../domain/portable-persona.js";
 import {effectiveWrestlerAlignment} from "../domain/original-alignment.js";
 import {creativeReviewsInTransaction} from "./match-creative-consent.js";
 import {staffAlumnusSql,worldStaffWithAlumni} from "../domain/alumni-staff-catalog.js";
+import type {EventFinanceContext} from "../domain/event-financial-preview.js";
 export interface CardEditorIdentity{
  worldId:string;playerId:string;promotionId:string;showId:string;
 }
@@ -73,6 +74,7 @@ type ShowRow={year:number;week:number;status:string;revision:string|number;seed:
  show_name:string|null;promotion_name:string;venue_name:string|null;market_name:string|null;
  booking_class:"REGULAR"|"PREMIUM";ticket_strategy:string|null;
  booking_open:boolean;within_window:boolean;broadcast_package:string|null;
+ event_finance?:EventFinanceContext&{frozenDemand:number|null;frozenTicketYield:number|null;productionStaffId:string|null};
  booking_financials?:{
   currentWeekIndex:number;cash:number;media:number|null;sponsor:number|null;
   overhead:number|null;wages:number;staff:number;
@@ -112,6 +114,23 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
    "((d.year-1)*52+d.week-1 BETWEEN (w.year-1)*52+w.week-1",
    "AND (w.year-1)*52+w.week+5) AS within_window"+(includeTournament?",":""),
    ...(includeTournament?[
+    `CASE WHEN w.show_economics_enabled AND d.status='DRAFT' AND p.home_market_id IS NOT NULL
+     AND d.event_type IS NOT NULL AND d.ticket_strategy IS NOT NULL AND p.media_reach IS NOT NULL
+     AND v.status='ACTIVE' AND v.market_id=d.market_id AND v.capacity IS NOT NULL AND v.weekly_hire_cost IS NOT NULL
+     AND mkt.audience_potential IS NOT NULL AND mkt.wrestling_interest IS NOT NULL AND mkt.spending_index IS NOT NULL
+     AND local.awareness IS NOT NULL AND local.live_strength IS NOT NULL AND local.loyalty IS NOT NULL
+     THEN jsonb_build_object('tier',p.tier,'mediaReach',p.media_reach,'marketId',d.market_id,
+      'eventType',d.event_type,'ticketStrategy',d.ticket_strategy,'capacity',v.capacity,
+      'weeklyHireCost',v.weekly_hire_cost,'away',d.market_id<>p.home_market_id,
+      'market',jsonb_build_object('audiencePotential',mkt.audience_potential,
+       'wrestlingInterest',mkt.wrestling_interest,'spendingIndex',mkt.spending_index),
+      'local',jsonb_build_object('awareness',local.awareness,'liveStrength',local.live_strength,'loyalty',local.loyalty),
+      'frozenDemand',CASE WHEN d.booking_snapshot_fingerprint=d.lock_ready_fingerprint THEN d.booking_expected_demand END,
+      'frozenTicketYield',CASE WHEN d.booking_snapshot_fingerprint=d.lock_ready_fingerprint THEN d.booking_ticket_yield END,
+      'productionStaffId',(SELECT e.staff_id FROM ppw_staff_employments e
+       WHERE e.world_id=d.world_id AND e.promotion_id=d.promotion_id AND e.status='ACTIVE' AND e.role='PRODUCTION'
+        AND (d.year-1)*52+d.week-1 BETWEEN e.start_week_index AND e.expires_week_index LIMIT 1))
+     END AS event_finance,`,
     "COALESCE((SELECT jsonb_agg(jsonb_build_object('role',e.role,'staffId',e.staff_id,",
     `'alumnus',${staffAlumnusSql("e")},'legacy',EXISTS(SELECT 1 FROM ppw_staff_legacy_identities legacy`,
     "WHERE legacy.world_id=e.world_id AND legacy.staff_id=e.staff_id))",
@@ -211,6 +230,8 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
   "JOIN ppw_promotions p ON p.world_id=d.world_id AND p.promotion_id=d.promotion_id",
   "LEFT JOIN ppw_venues v ON v.world_id=d.world_id AND v.venue_id=d.venue_id",
   "LEFT JOIN ppw_markets mkt ON mkt.world_id=d.world_id AND mkt.market_id=d.market_id",
+  ...(includeTournament?["LEFT JOIN ppw_promotion_market_states local ON local.world_id=d.world_id",
+   "AND local.promotion_id=d.promotion_id AND local.market_id=d.market_id"]:[]),
   "JOIN ppw_promotion_controls c ON c.world_id=d.world_id",
   "AND c.promotion_id=d.promotion_id AND c.player_id=$2 AND c.active",
   "JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id",
@@ -421,11 +442,13 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
   if(links.length>100)throw new Error("Too many linked matches or angles");
   const selectedPeople=personIds.length?await tx.query<{
    person_id:string;name:string;booking_division:string|null;
+   popularity:number|null;recognition:number|null;
    in_ring_quality:number|null;match_craft:number|null;presentation:number|null;
    stamina:number|null;safety:number|null;fatigue:number|null;wear:number|null;alignment:string|null;appearance_fee:string|null;contract_id:string|null;creative_control:string|null;
    working_connections:WorkingPairSnapshot[]|null}>(
     "SELECT p.person_id,p.name,p.booking_division,p.in_ring_quality,p.match_craft,"+
     "p.presentation,p.stamina,p.safety,p.fatigue,p.wear,"+
+    (show.event_finance?"p.popularity,p.recognition,":"")+
     "COALESCE(a.alignment,p.default_alignment) AS alignment,rights.appearance_fee,rights.contract_id,rights.creative_control,"+
     workingPairsSql("p")+" AS working_connections FROM ppw_people p"+
     " LEFT JOIN ppw_promotion_wrestler_alignments a ON a.world_id=p.world_id"+
@@ -524,6 +547,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
   const tournamentBouts=show.tournament_bouts??[];
   if(!Array.isArray(tournamentBouts)||tournamentBouts.length>4)
    throw new Error("Card tournament selection exceeded safe bounds");
+  const producer=show.event_finance?.productionStaffId?staffById.get(show.event_finance.productionStaffId):undefined;
   return {tournamentBouts,creativeConcerns,bookableTeams:bookableTeams.map(t=>({
    teamId:t.unit_id,name:t.name,members:t.members})),
    bookableTrios:bookableTrios.map(t=>({
@@ -535,10 +559,13 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
       personality:staff.personality,specialism:staff.specialism}:{})};
    }),
    bookingFinancials:show.booking_financials??null,
+   ...(show.event_finance?{eventFinance:{...show.event_finance,
+    producer:producer?.role==="PRODUCTION"?{role:producer.role,craft:producer.craft}:null}}:{}),
    otherShowWorkloads,
    selectedPeople:selectedPeople.map(p=>({
    personId:p.person_id,name:p.name,division:p.booking_division,
    alignment:effectiveWrestlerAlignment(show.seed,p.person_id,p.alignment,null),
+   ...(show.event_finance?{popularity:p.popularity,recognition:p.recognition}:{}),
    inRingQuality:p.in_ring_quality,matchCraft:p.match_craft,presentation:p.presentation,
     stamina:p.stamina,safety:p.safety,fatigue:p.fatigue,wear:p.wear,
     appearanceFee:p.appearance_fee===null?null:Number(p.appearance_fee),contractId:p.contract_id,

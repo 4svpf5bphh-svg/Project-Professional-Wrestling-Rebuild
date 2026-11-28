@@ -170,9 +170,11 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
    'incrementalCash',$6::bigint,'gateRevenue',$7::bigint,
    'venueCost',$8::bigint,'productionCost',$9::bigint,
    'travelCost',$10::bigint,'appearanceFees',$11::bigint,
-   'attendance',$12::integer,'eventNet',$13::bigint))`,
+   'attendance',$12::integer,'eventNet',$13::bigint,
+   'venueCapacity',$14::integer,'competitiveDemand',$15::integer))`,
  [input.worldId,input.year,input.week,input.promotionId,input.showId,
   quote.incrementalCash,quote.gateRevenue,quote.venueCost,quote.productionCost,
-  quote.travelCost,quote.appearanceFees,quote.attendance,quote.netResult]);
+  quote.travelCost,quote.appearanceFees,quote.attendance,quote.netResult,
+  x.capacity,Math.round(expectedDemand*factor)]);
  return quote;
 }

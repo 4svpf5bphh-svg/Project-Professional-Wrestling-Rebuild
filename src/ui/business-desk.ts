@@ -1,6 +1,7 @@
 import {activateWorkspaceRoot} from "./workspace-root.js";
 import type {readBusinessWorkspace} from "../db/business-workspace.js";
-import {commercialCompanyName,COMMERCIAL_COMPANIES,broadcasterRatingTarget,partnerResponse,formatTvRating}
+import {commercialCompanyName,COMMERCIAL_COMPANIES,broadcasterRatingTarget,partnerResponse,formatTvRating,
+ commercialEntryRequirements,COMMERCIAL_TIER_RATING_TARGET}
  from "../domain/commercial-offers.js";
 import {commercialPartnerBrand} from "./commercial-partner-identity.js";
 import {assessPromotionSpendingPlan,type PromotionSpendingPlan}
@@ -9,6 +10,7 @@ import type {previewHumanPromotionRestructure} from "../db/human-promotion-restr
 import {recommendPromotionBudgets,type BudgetRisk} from "../domain/financial-adviser.js";
 import {broadcasterReaction,broadcastScheduleLabel}
  from "../domain/broadcast-network-review.js";
+import {originalAnnualTier,type PromotionTier} from "../domain/living-career.js";
 export type BusinessView=Awaited<ReturnType<typeof readBusinessWorkspace>>;
 export type RescueView=NonNullable<Awaited<ReturnType<typeof previewHumanPromotionRestructure>>>;
 export interface BusinessPort{
@@ -37,6 +39,8 @@ const money=(n:number)=>new Intl.NumberFormat("en-GB",{
  style:"currency",currency:"USD",maximumFractionDigits:0
 }).format(n);
 const tone=(n:number)=>n>=0?"ppw-positive":"ppw-negative";
+const businessRoutes={FINANCES:"finances",COMMERCIAL:"commercials",STANDING:"business-standing",
+ EVENTS:"business-events",ACTIVITY:"business-activity",TERRITORIES:"business-territories"} as const;
 /** Read-only company balance-sheet and verified event P&L, no invented revenues. */
 export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
  initialPane:"OVERVIEW"|"FINANCES"|"RATINGS"|"COMMERCIAL"|"STANDING"|
@@ -235,30 +239,54 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    };
    panel.append(form);root.append(panel);
   }
-  if(error)root.append(el("p","ppw-alert ppw-error",error));
-  if(commercialNotice)root.append(el("p","ppw-alert ppw-success",commercialNotice));
-  if(!view){if(!loading)root.append(button("Retry",()=>void refresh()));return;}
+  if(error){const notice=el("p","ppw-alert ppw-error",error);notice.setAttribute("role","alert");root.append(notice);}
+  if(commercialNotice){const notice=el("p","ppw-alert ppw-success",commercialNotice);notice.setAttribute("role","status");root.append(notice);}
+  if(!view){
+   if(loading){const message=el("p","ppw-business-muted","Opening the Business Desk…");message.setAttribute("role","status");root.append(message);}
+   else root.append(button("Retry",()=>void refresh()));
+   return;
+  }
   if(pane==="OVERVIEW"){
-   // The eight dedicated desks are reached from the Business drawer. The
-   // company page is for identity and a concise snapshot, not another menu.
    const company=el("section","ppw-business-company");
-   company.append(el("span","ppw-business-kicker","YOUR PROMOTION"),
-    el("h2","",view.name),
-    el("p","ppw-business-muted",
-     [view.tier,view.homeMarketName??""].filter(Boolean).join(" · ")));
+   company.append(el("h2","","Operating position"),
+    el("p","ppw-business-muted",[view.tier,view.financialDistress].filter(Boolean)
+     .map(value=>value!.charAt(0)+value!.slice(1).toLowerCase()).join(" · ")));
    const facts=el("div","ppw-business-company-facts");
    for(const [label,value] of [
-    ["BANK",money(view.cash)],["DEBT",money(view.debt)],
-    ["WEEKLY MEDIA",view.weeklyMediaIncome===null?"—":money(view.weeklyMediaIncome)],
-    ["WEEKLY SPONSORS",view.weeklySponsorIncome===null?"—":money(view.weeklySponsorIncome)]
+    ["CASH IN THE BANK",money(view.cash)],["LAST SETTLED WEEK",view.lastWeeklyNet===null?"—":money(view.lastWeeklyNet)],
+    ["RECURRING MARGIN",view.recurringMargin===null?"—":money(view.recurringMargin)],
+    ["OUTSTANDING DEBT",money(view.debt)]
    ] as const){
     const cell=el("div","ppw-business-company-fact");
     cell.append(el("small","",label),el("strong","",value));
     facts.append(cell);
    }
-   company.append(facts,el("p","ppw-business-muted",
-    "Open the Business menu below for Finances, Commercials, Ratings War, Staff Office and your other reports."));
-   root.append(company);return;
+   company.append(facts);
+   const desks=el("nav","ppw-business-desk-links");
+   desks.setAttribute("aria-label","Business desks");
+   for(const [destination,label,description] of [
+    ["FINANCES","Finances","Six-week outlook and spending limits"],
+    ["COMMERCIAL","Commercials","Networks, sponsors and current terms"],
+    ["EVENTS","Event accounts","Certified gates and show costs"],
+    ["STANDING","Company standing","Annual review and promotion growth"],
+    ["ACTIVITY","Financial activity","Recorded money in and out"],
+    ["TERRITORIES","Territories","Local audiences and competition"]
+   ] as const){
+    const link=el("a","ppw-business-desk-link") as HTMLAnchorElement;
+    link.href="#/"+businessRoutes[destination];
+    link.append(el("strong","",label),el("small","",description));
+    link.onclick=event=>{
+     if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+     event.preventDefault();
+     pane=destination;
+     window.history.replaceState(null,"",link.getAttribute("href")!);
+     draw();
+     const heading=root.querySelector("h1");
+     if(heading){heading.tabIndex=-1;heading.focus();}
+    };
+    desks.append(link);
+   }
+   root.append(company,desks);return;
   }
   if(pane!=="RATINGS"){
    const nav=el("nav","ppw-business-back-nav");
@@ -323,6 +351,47 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     "Manage spending limits",()=>{spendingExpanded=!spendingExpanded;draw();}));
    bank.append(actions);
    root.append(bank);
+   const outlook=el("section","ppw-business-panel ppw-business-outlook");
+   outlook.append(el("h2","","Six-week cash outlook"));
+   if(!view.outlook?.length){
+    outlook.append(el("p","ppw-business-muted",view.phase==="OPEN"?
+     "An outlook needs recorded weekly income and overheads.":
+     "The outlook updates when the next booking week opens."));
+   }else{
+    outlook.append(el("p","ppw-business-muted",
+     "Cash on current terms, including venue hire and base show costs on your calendar. Ticket sales, performance bonuses, appearance fees and unagreed renewals are variable. This scenario also leaves out staff production savings and travel for the cast."));
+    const reserve=view.spendingPlan?.cashReserve??0;
+    const pressure=view.outlook.find(week=>week.afterPlannedShows<reserve);
+    if(pressure){
+     const date="Week "+(pressure.weekIndex%52+1);
+     outlook.append(el("p","ppw-business-runway-warning",pressure.afterPlannedShows<0?
+      "Cash could run short by "+date+" before ticket sales. Review booked venues and upcoming wages before adding costs.":
+      "The show scenario falls below your "+money(reserve)+" cash reserve in "+date+". Review spending before adding commitments."));
+    }
+    for(const week of view.outlook){
+     const period=document.createElement("details");
+     period.className="ppw-business-outlook-week";
+     const date="Week "+(week.weekIndex%52+1)+" · Year "+(Math.floor(week.weekIndex/52)+1);
+     const summary=el("summary","",date);
+     summary.append(el("strong",tone(week.afterPlannedShows),money(week.afterPlannedShows)));
+     period.append(summary);
+     for(const [label,value] of [
+      ["Recurring income",week.income],["Wrestler wages",week.wrestlerWages],
+      ["Staff wages",week.staffWages],["Fixed overheads",view.weeklyFixedOverhead??0],
+      ["Cash after recurring activity",week.balance],["Venue hire this week if shows run",week.plannedVenueHire],
+      ["Base production and travel if shows run",week.plannedBaseShowCosts??0]
+     ] as const){
+      const row=el("div","ppw-business-outlook-line");
+      row.append(el("span","",label),el("strong","",money(value)));
+      period.append(row);
+     }
+     outlook.append(period);
+    }
+    const planEvents=el("a","ppw-business-desk-link","Review venues in Show Planner") as HTMLAnchorElement;
+    planEvents.href="#/planner";
+    outlook.append(planEvents);
+   }
+   root.append(outlook);
    const advice=recommendPromotionBudgets({
     cash:view.cash,debt:view.debt,
     weeklyMediaIncome:view.weeklyMediaIncome,
@@ -373,6 +442,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    const inputByKey=new Map<keyof PromotionSpendingPlan,HTMLInputElement>();
    const preview=el("div","ppw-business-budget-preview");
    const save=button("Save spending plan",()=>void saveSpendingPlan());
+   save.dataset.ppwAction="primary";
    const refreshPreview=()=>{
     try{
      const check=assessPromotionSpendingPlan(spendingDraft??plan,{
@@ -506,8 +576,9 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      }else panel.append(el("p","ppw-business-muted",
       "Your current roster is already at or below its safe minimum. No contracts are being terminated."));
      const actions=el("div","ppw-business-actions");
-     actions.append(button(rescueBusy?"Applying…":"Approve restructuring",
-      ()=>void approveRescue()),
+     const approve=button(rescueBusy?"Applying…":"Approve restructuring",()=>void approveRescue());
+     approve.dataset.ppwAction="destructive";
+     actions.append(approve,
       button("Cancel",()=>{rescue=null;rescueReviewed=false;
        rescueReceipt=null;draw();}));
      panel.append(actions);
@@ -520,6 +591,25 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    section.append(el("h2","","Company standing"),
     el("p","ppw-business-muted",
      "Your promotion's official standing in the wrestling industry. Ratings change at the annual review."));
+   const tierName=(tier:string)=>tier.charAt(0)+tier.slice(1).toLowerCase();
+   const nextTier=originalAnnualTier(view.tier as PromotionTier,100);
+   const growth=el("section","ppw-business-growth");
+   growth.append(el("h3","",tierName(view.tier)+" promotion"),
+    el("p","ppw-business-muted",nextTier===view.tier?
+     "Defend your place at the top of the industry when the season closes in Week 52.":
+     "Next level · "+tierName(nextTier)+". The Week 52 review weighs certified show performance, local audiences, media reach and financial health."));
+   const home=view.territories.find(territory=>territory.isHome);
+   const strongestAway=view.territories.find(territory=>!territory.isHome);
+   if(home)growth.append(el("p","",home.name+" · "+Math.round(home.liveStrength)+" local strength · "+
+    Math.round(home.loyalty)+" fan loyalty"));
+   if(strongestAway)growth.append(el("p","",strongestAway.name+" leads your away markets at "+
+    Math.round(strongestAway.liveStrength)+" local strength."));
+   if(view.mediaReach!==null)growth.append(el("p","", "Broadcast reach · "+Math.round(view.mediaReach)+" / 100"));
+   if(view.financialDistress&&view.financialDistress!=="HEALTHY")growth.append(el("p","ppw-business-runway-warning",
+    "The annual review requires healthy finances for a move up. Consolidating your home market can protect cash while you rebuild."));
+   else growth.append(el("p","ppw-business-muted",
+    "Run profitable shows where your following is strongest. A new market adds breadth to a promotion bid when it has hosted a certified show and built a local following."));
+   section.append(growth);
    if(view.creativeIdentity){
     const identity=el("article","ppw-business-standing-card");
     identity.append(el("span","","EARNED WRESTLING IDENTITY"),
@@ -966,7 +1056,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    // A rating belongs to the certified TV episode, not the show's 0–100
    // quality score. PPV purchases are reported separately.
    if(commercialKind==="BROADCAST"){
-    const episodes=view.shows.filter(show=>show.audience?.format==="TV"&&
+    const episodes=view.shows.filter(show=>show.bookingClass==="REGULAR"&&show.audience?.format==="TV"&&
      show.audience.householdRating!==null).slice(0,6);
     const audience=el("section","ppw-commercial-market-trend");
     const latest=episodes[0];
@@ -978,11 +1068,17 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      audience.append(el("small","",
       view.recentTvEpisodes+" recent episodes · "+formatTvRating(view.averageTvRating)+
       " average household rating"));
-    const ppv=view.shows.find(s=>s.audience?.format==="PPV"&&
-     typeof s.audience.ppvBuys==="number");
-    if(ppv)audience.append(el("small","",
-     ppv.name+" · "+ppv.audience!.ppvBuys!.toLocaleString("en-GB")+" PPV buys"));
     section.append(audience);
+   }
+   const ppv=view.shows.find(s=>s.bookingClass==="PREMIUM"&&s.audience?.format==="PPV"&&
+    typeof s.audience.ppvBuys==="number");
+   if(ppv){
+    const premium=el("section","ppw-commercial-market-trend");
+    premium.append(el("small","","YOUR PAY-PER-VIEW AUDIENCE"),
+     el("strong","",ppv.audience!.ppvBuys!.toLocaleString("en-GB")+" PPV buys · "+ppv.name));
+    if(view.averagePpvBuys!=null&&view.recentPremiumShows>1)premium.append(el("small","",
+     Math.round(view.averagePpvBuys).toLocaleString("en-GB")+" average buys across "+view.recentPremiumShows+" recent PPVs"));
+    section.append(premium);
    }
    const current=view.commercialAgreements.filter(d=>d.kind===commercialKind);
    if(current.length)section.append(el("h3","","Your partner"));
@@ -1029,6 +1125,11 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      money(deal.weeklyIncome)+" weekly guarantee"));
     item.append(el("small","ppw-commercial-status",
      Math.max(0,deal.endWeekIndex-now+1)+" weeks left on this agreement"));
+    const uplift=deal.weeklyIncome-deal.baselineIncome;
+    item.append(el("small","", "After the final week, recurring income returns to "+money(deal.baselineIncome)+" per week"+
+     (uplift>0?" unless you sign a new deal. Plan for "+money(uplift)+" less per week.":".")));
+    if(deal.kind==="SPONSOR")item.append(el("small","", "Sponsor preference · "+
+     (COMMERCIAL_COMPANIES[deal.offerCode]?.preference??"Certified show performance determines bonuses")));
     if(deal.kind==="BROADCAST"&&typeof deal.airingDay==="number"&&typeof deal.airingHour==="number"){
      item.append(el("span","ppw-commercial-slot",
       "Your contracted TV night · "+(day[deal.airingDay-1]??"Weekly")+
@@ -1100,6 +1201,12 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     }else if(offer){
      item.append(el("strong","",money(offer.weeklyIncome)+"/week · "+
       offer.termWeeks+" weeks"));
+     const baseline=offer.kind==="BROADCAST"?view.weeklyMediaIncome:view.weeklySponsorIncome;
+     if(baseline!==null){
+      const change=offer.weeklyIncome-baseline;
+      item.append(el("small","",change===0?"Same income as your current weekly rate":
+       money(Math.abs(change))+(change>0?" more":" less")+" each week for the term"));
+     }
      if(offer.kind==="BROADCAST"){
       item.append(el("span","ppw-commercial-slot",
        "Contracted weekly slot: "+(day[identity.preferredDay-1]??"weekly")+
@@ -1112,6 +1219,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      if(port.signCommercial){
       const sign=button(commercialBusy?"Negotiating…":"Sign "+identity.name,
        ()=>void acceptCommercial(code));
+      sign.dataset.ppwAction="primary";
       (sign as HTMLButtonElement).disabled=commercialBusy;
       item.append(sign);
      }
@@ -1120,6 +1228,16 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
       "Not available while another deal is signed":
       "Not approaching your promotion yet"));
      item.append(el("small","ppw-business-muted",identity.preference));
+     const requirements=commercialEntryRequirements[code];
+     if(!qualified&&requirements){
+      const target=requirements.ratingRatio===undefined?null:
+       (COMMERCIAL_TIER_RATING_TARGET[view.tier]??.25)*requirements.ratingRatio;
+      item.append(el("small","", "Entry requirements · "+requirements.shows+" certified shows, "+
+       requirements.crowd+" average crowd response"+
+       (requirements.tiers?" · "+requirements.tiers.map(t=>t.toLowerCase()).join(" or ")+" tier":"")+
+       (target!==null?" · "+target.toLocaleString("en-GB",{maximumFractionDigits:3})+
+        " average TV rating when at least two recent TV results are available":"")));
+     }
     }
     marketBody.append(item);
    }

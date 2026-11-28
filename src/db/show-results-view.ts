@@ -84,6 +84,8 @@ export interface CompletedShowView {
  gorillaLog?:GorillaShowLog|null;
  /** Certified event P&L; appearance fees were charged separately during World resolution. */
  economics?:{attendance:number;gateRevenue:string;venueCost:string;
+  bookedDemand?:number;
+  attendanceBasis?:{venueCapacity:number;competitiveDemand:number};
   productionCost:string;travelCost:string;appearanceFees:string;
   totalCost:string;netResult:string;incrementalCash:string}|null;
 }
@@ -105,7 +107,8 @@ export async function readCompletedShowView(
     ratings_war_base_rating:string|null;ratings_war_opponents:number|null;
     promotion_name:string;staff_report:RoadAgentReport|null;
     gorilla_log:GorillaShowLog|null;
-    attendance:number|null;gate_revenue:string|null;venue_cost:string|null;
+    attendance:number|null;booked_demand:number|null;gate_revenue:string|null;venue_cost:string|null;
+    attendance_basis:{venueCapacity:number;competitiveDemand:number}|null;
     production_cost:string|null;travel_cost:string|null;
     appearance_fees:string|null;total_cost:string|null;
     net_result:string|null;incremental_cash:string|null;
@@ -119,6 +122,15 @@ export async function readCompletedShowView(
     economics.estimated_viewers::text,economics.ppv_buys::text,
     economics.ratings_war_base_rating::text,economics.ratings_war_opponents,
     economics.attendance,economics.gate_revenue::text,economics.venue_cost::text,
+    CASE WHEN d.lock_ready_by_player_id IS NOT NULL AND d.booking_expected_demand=economics.expected_demand
+     THEN economics.expected_demand END AS booked_demand,
+    (SELECT jsonb_build_object('venueCapacity',receipt.payload->'venueCapacity',
+      'competitiveDemand',receipt.payload->'competitiveDemand')
+     FROM ppw_ledger_events receipt
+     WHERE economics.show_id IS NOT NULL AND receipt.world_id=c.world_id AND receipt.year=c.year
+      AND receipt.week=c.week AND receipt.event_type='SHOW_EVENT_ECONOMICS'
+      AND receipt.payload->>'showId'=c.show_id AND receipt.payload->>'promotionId'=c.promotion_id
+      AND receipt.payload ? 'venueCapacity' LIMIT 1) AS attendance_basis,
     economics.production_cost::text,economics.travel_cost::text,
     economics.appearance_fees::text,economics.total_cost::text,
     economics.net_result::text,economics.incremental_cash::text,
@@ -497,6 +509,8 @@ export async function readCompletedShowView(
      ppvBuys:rows[0]!.ppv_buys===null?null:Number(rows[0]!.ppv_buys)}:null,
    economics:rows[0]!.attendance===null?null:{
     attendance:rows[0]!.attendance!,
+    ...(typeof rows[0]!.booked_demand==="number"?{bookedDemand:rows[0]!.booked_demand}:{}),
+    ...(rows[0]!.attendance_basis?{attendanceBasis:rows[0]!.attendance_basis}:{}),
     gateRevenue:rows[0]!.gate_revenue!,
     venueCost:rows[0]!.venue_cost!,
     productionCost:rows[0]!.production_cost!,

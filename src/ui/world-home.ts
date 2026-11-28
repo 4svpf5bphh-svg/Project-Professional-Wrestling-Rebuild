@@ -27,6 +27,7 @@ export interface WorldHomePort{
  openBackstageThread?(personId:string,unread:boolean,conversationId?:string):void;
  contractsExpiring?():void;contractsPending?():void;
  backstage():void;results():void;openCompletedShow?(showId:string):void;business():void;staff():void;
+ finances?():void;
  ratingsWar?():void;
  industry():void;calendar():void;championships():void;news?():void;
  dismissAttention?(attentionId:string):Promise<unknown>;
@@ -584,7 +585,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   if(promotion.financialDistress&&promotion.financialDistress!=="HEALTHY")
    items.push({title:"Financial pressure · "+promotion.financialDistress.replaceAll("_"," ").toLowerCase(),detail:
     "Current financial outlook: "+promotion.financialDistress+". Review commitments and runway.",
-    action:port.business,icon:"!",level:"important"});
+    action:port.finances??port.business,icon:"!",level:"important"});
   for(const item of items){
    const entry=control(item.title,"",item.action,item.icon);
    entry.classList.add("ppw-home-action-"+item.level);

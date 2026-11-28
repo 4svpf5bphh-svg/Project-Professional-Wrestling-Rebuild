@@ -12,7 +12,7 @@ import {withSqlClient} from "./postgres.js";
 import {applyWorldCommand} from "./world-commands.js";
 import type {SqlRows} from "./world-operations.js";
 import type {TransactionPool} from "./transaction.js";
-import type {TicketStrategy} from "../domain/legacy-show-economics.js";
+import type {ShowTier,TicketStrategy} from "../domain/legacy-show-economics.js";
 import {commercialCompanyName} from "../domain/commercial-offers.js";
 import {validateCreativeOutline,type CreativeWeekOutline}
  from "../domain/creative-outline.js";
@@ -62,6 +62,7 @@ export interface PlannerView {
  activeProgrammes:ActiveProgrammeOutline[];homeMarketId:string|null;eventPosterStyle?:string|null;broadcastPackage?:string|null;
  venues:PlannerVenue[];weeks:PlannerWeek[];venuePressure:PlannerVenuePressure[];
  broadcastSlot:BroadcastPlannerSlot|null;
+ eventFinance?:{tier:ShowTier;mediaReach:number};
 }
 const id=(s:unknown):s is string=>typeof s==="string"&&s.trim().length>0&&s.length<=200;
 function checkScope(s:PlannerScope){
@@ -74,6 +75,7 @@ type Owner={world_name:string;promotion_name:string;year:number;week:number;
  revision:string|number;booking_open:boolean;cadence:number;
  premium_plan_start_year:number;annual_plans:unknown;
  major_interval:number|null;home_market_id:string|null;event_poster:string|null;
+ economics_tier:ShowTier|null;economics_reach:number|null;
  broadcast_package:string|null;creative_outline:unknown;active_programmes:unknown;
  broadcast_slot:{offerCode:string;day:number|null;hour:number|null;
  startWeekIndex:number;endWeekIndex:number}|null};
@@ -85,6 +87,8 @@ async function owner(tx:SqlRows,s:PlannerScope):Promise<Owner>{
   p.event_cadence_weeks AS cadence,w.major_event_interval_weeks AS major_interval,
   w.premium_plan_start_year,p.creative_outline,
   p.home_market_id,
+  CASE WHEN w.show_economics_enabled THEN p.tier END AS economics_tier,
+  CASE WHEN w.show_economics_enabled THEN p.media_reach END AS economics_reach,
   -- Include active storylines even when no future chapter exists yet. This
   -- bounded lateral projection reuses the owner read, not a fifth RPC/query.
   (SELECT coalesce(jsonb_agg(jsonb_build_object(
@@ -309,6 +313,9 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
    yearly.set(year,[]);
  return {
   worldName:owned.world_name,promotionName:owned.promotion_name,
+  ...(owned.economics_tier&&owned.economics_reach!==null?{
+   eventFinance:{tier:owned.economics_tier,mediaReach:owned.economics_reach}
+  }:{}),
   year:owned.year,week:owned.week,worldRevision:Number(owned.revision),
   creativeOutline,
   activeProgrammes:Array.isArray(owned.active_programmes)?

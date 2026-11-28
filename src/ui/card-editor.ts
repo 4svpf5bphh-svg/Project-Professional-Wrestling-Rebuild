@@ -42,6 +42,7 @@ import {bookingChoiceAdvice,applyBookingAdjustment} from "../domain/booking-choi
 import {hasConcurrentCardChange} from "./card-draft-conflict.js";
 import {forecastCardAppearanceFees,forecastIncrementalAppearanceFees} from "../domain/card-appearance-forecast.js";
 import {bookingFinanceBrief} from "../domain/booking-financial-brief.js";
+import {previewEventFinances} from "../domain/event-financial-preview.js";
 import {matchStaffNotes,angleStaffNotes,showWorkloadNotes,crossShowWorkloadNotes,matchPartnershipNotes,type StaffNote,type AdvisorPerson} from "../domain/staff-context-advice.js";
 import type {StaffRole} from "../domain/world-staff.js";
 import {broadcastPackageClass} from "../domain/broadcast-packages.js";
@@ -174,6 +175,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  let order:string[]=[];
  let roster=new Map<string,{personId:string;contractId:string;name:string|null;
   division:string|null;alignment?:string|null;available:boolean;reason:string;appearanceFee?:number|null;creativeControl?:string|null;
+  popularity?:number|null;recognition?:number|null;
   workingConnections?:AdvisorPerson["workingConnections"]}&Partial<ConditionSnapshot>>();
  let expanded:string|null=null;
  const selectedFinalePayoffs=new Map<string,ProgrammePayoff>();
@@ -486,6 +488,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      creativeControl:p.creativeControl,
      available:prior?.available??false,reason:prior?.reason??"BOOKED",
      inRingQuality:p.inRingQuality,matchCraft:p.matchCraft,presentation:p.presentation,
+     popularity:p.popularity??prior?.popularity,recognition:p.recognition??prior?.recognition,
      stamina:p.stamina,safety:p.safety,fatigue:p.fatigue,wear:p.wear,
      workingConnections:p.workingConnections??prior?.workingConnections});
    }
@@ -856,6 +859,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      available:existing?.available??false,
      reason:existing?.reason??"BOOKED",
      inRingQuality:person.inRingQuality,matchCraft:person.matchCraft,
+     popularity:person.popularity??existing?.popularity,recognition:person.recognition??existing?.recognition,
      presentation:person.presentation,stamina:person.stamina,
      safety:person.safety,fatigue:person.fatigue,wear:person.wear});
    }
@@ -1203,6 +1207,50 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const feeEstimate=forecastCardAppearanceFees(participation,roster);
    const finance=bookingFinanceBrief(view.bookingFinancials,feeEstimate,
     (view.year-1)*52+view.week-1);
+   const eventContext=view.eventFinance;
+   if(eventContext&&feeEstimate.performers<=100){
+    const dollars=(value:number)=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"USD",
+     maximumFractionDigits:0}).format(value);
+    const count=(value:number)=>value.toLocaleString("en-GB");
+    const drawIds=new Set([...committedMatches.flatMap(assignedIds),
+     ...committedSegments.flatMap(segment=>[...segment.actors,...segment.targets].map(p=>p.personId))]);
+    const people=[...drawIds].flatMap(id=>{
+     const person=roster.get(id);
+     return person?.recognition!=null&&person.popularity!=null&&person.presentation!=null?
+      [{recognition:person.recognition,popularity:person.popularity,presentation:person.presentation}]:[];
+    });
+    const frozen=!dirty&&view.ready&&eventContext.frozenDemand!=null;
+    const quote=previewEventFinances(eventContext,{people:people.length<=100?people:[],participants:feeEstimate.performers,
+     appearanceFees:feeEstimate.amount,producer:eventContext.producer,
+     frozenDemand:frozen?eventContext.frozenDemand:null,
+     frozenTicketYield:frozen?eventContext.frozenTicketYield:null});
+    const complete=(frozen||people.length===drawIds.size&&drawIds.size<=100)&&feeEstimate.complete;
+    const panel=el("details","ppw-card-appearance-cost ppw-card-event-finance") as HTMLDetailsElement;
+    panel.append(el("summary","","Box office estimate"+(complete?" · "+dollars(quote.net):"")));
+    const add=(label:string,value:string)=>{
+     const row=el("div","ppw-card-financial-line");
+     row.append(el("span","",label),el("strong","",value));panel.append(row);
+    };
+    if(complete){
+     add(frozen?"Confirmed ticket demand":"Ticket demand before competition",count(quote.demand));
+     add("Attendance estimate",count(quote.attendance)+" / "+count(eventContext.capacity));
+     add("Estimated ticket gate",dollars(quote.gate));
+     add("Tickets to break even",count(quote.breakEven));
+    }else panel.append(el("p","","Some drawing or fee information is missing. Save the card to refresh booked talent details."));
+    add("Venue hire",dollars(eventContext.weeklyHireCost));
+    add("Production",dollars(quote.production));
+    add("Travel",dollars(quote.travel));
+    add("Appearance fees",dollars(feeEstimate.amount)+(feeEstimate.complete?"":" + unknown"));
+    add("Event costs",dollars(quote.costs)+(feeEstimate.complete?"":" + unknown"));
+    if(quote.breakEven>eventContext.capacity||complete&&quote.net<0)
+     panel.append(el("p","ppw-card-financial-warning",quote.breakEven>eventContext.capacity?
+      "A sellout would still leave a loss on ticket sales.":"The estimated gate falls short of event costs."));
+    const financials=view.bookingFinancials;
+    if(financials&&quote.costs>Math.max(0,financials.cash-(financials.cashReserve??0)))
+     panel.append(el("p","ppw-card-financial-warning","Paying these event costs before ticket income would put pressure on your cash reserve."));
+    panel.append(el("p","","Recognition, popularity and presentation among the strongest draws shape demand. Rival shows and attendance variation affect the gate. Network and sponsor guarantees are weekly income. Bonuses depend on certified results."));
+    root.append(panel);
+   }
    if(feeEstimate.performers||finance){
     const money=(n:number)=>"$"+Math.round(n).toLocaleString("en-GB");
     const costs=el("details","ppw-card-appearance-cost") as HTMLDetailsElement;
