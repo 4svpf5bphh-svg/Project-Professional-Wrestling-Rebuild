@@ -36,6 +36,10 @@ for(const width of [320,390,430]){
   await expect(profile).toHaveCount(0);
   await expect(page.locator(".ppw-shell-brand small")).toContainText("New owner");
   expect(sessions).toBe(1);expect(reads).toBe(before);expect(saves).toBe(1);
+  await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
+  await expect(profile.getByRole("textbox",{name:"Display name"})).toHaveValue("New owner");
+  await page.keyboard.press("Escape");
+  await expect(profile).toHaveCount(0);
   await expect(page.locator(".ppw-bottom-navigation .ppw-bottom-tab")).toHaveCount(5);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
   await page.getByRole("button",{name:"More",exact:true}).click();

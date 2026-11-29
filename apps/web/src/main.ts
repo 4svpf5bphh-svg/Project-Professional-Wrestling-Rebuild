@@ -204,7 +204,8 @@ function closeAccountProfile(){
 }
 function openAccountProfile(){
  if(!session?.overview.promotion||session.overview.membership!=="ACTIVE"||session.ownerName===null)return;
- if(document.querySelector("#ppw-account-profile"))return;
+ if(document.querySelector("#ppw-account-profile")||drawerExpanded)return;
+ const promotion=session.overview.promotion;
  const current=session,sequence=sessionReadSequence;
  const dialog=document.createElement("dialog");
  dialog.id="ppw-account-profile";dialog.setAttribute("aria-labelledby","ppw-account-profile-title");
@@ -217,7 +218,7 @@ function openAccountProfile(){
  hero.append(title,el("p","","Your private identity and access."));
  const profile=el("section","ppw-pulse-panel");
  profile.append(el("h2","","Account identity"),
-  el("strong","",current.overview.promotion.name),
+  el("strong","",promotion.name),
   el("p","",current.overview.world.name+" · Y"+current.overview.world.year+" W"+current.overview.world.week));
  const form=document.createElement("form");
  form.className="ppw-access-form";
@@ -234,6 +235,7 @@ function openAccountProfile(){
   e.preventDefault();
   if(save.disabled||session!==current||sequence!==sessionReadSequence)return;
   save.disabled=true;notice.textContent="";name.disabled=true;
+  profile.querySelector(":scope > .ppw-access-error")?.remove();
   try{
    const result=await command("/api/profile",{action:"SET_NAME",name:name.value.trim()},current.csrfToken) as {displayName?:unknown};
    if(session!==current||sequence!==sessionReadSequence)return;
