@@ -148,6 +148,10 @@ test("Canonical singles titles defend, transfer once on clean results and remain
   assert.deepEqual(await withWorldTransaction(pool.pool,tx=>
    settleCanonicalSinglesTitleContests(tx,cheat.receipt,cheat.booking)),{contests:1,transfers:1});
   assert.equal((await details())[0]!.person_id,"champ");
+  const countedOut=await setupBout("countout","B","COUNT_OUT",["champ","challenger"]);
+  assert.deepEqual(await withWorldTransaction(pool.pool,tx=>
+   settleCanonicalSinglesTitleContests(tx,countedOut.receipt,countedOut.booking)),{contests:1,transfers:0});
+  assert.equal((await details())[0]!.person_id,"champ");
   const dq=await setupBout("dq","B","DISQUALIFICATION",["champ","challenger"]);
   assert.deepEqual(await withWorldTransaction(pool.pool,tx=>
    settleCanonicalSinglesTitleContests(tx,dq.receipt,dq.booking)),{contests:1,transfers:0});

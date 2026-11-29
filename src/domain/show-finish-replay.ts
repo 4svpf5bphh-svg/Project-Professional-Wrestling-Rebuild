@@ -19,6 +19,7 @@ export function replayVerifiedMatchFinish(entry:ShowResultEntry):FinishReplay|nu
    tone:"CLEAN"},
   SUBMISSION:{title:"NOWHERE TO GO",description:"The hold was locked in and the referee had a decision to make: the submission ended it.",
    tone:"CLEAN"},
+  COUNT_OUT:{title:"COUNTED OUT",description:"The referee completed the ringside count and awarded the match by count-out. There was no pinfall or submission.",tone:"DIRTY"},
   DISQUALIFICATION:{title:"THE BELL RINGS EARLY",description:"The referee spotted a foul, called for the bell and awarded the win by disqualification.",
    tone:"DIRTY"},
   FOREIGN_OBJECT:{title:"AN UGLY SHORTCUT",description:"A concealed weapon entered the picture when the referee was looking elsewhere. The decision still counts.",

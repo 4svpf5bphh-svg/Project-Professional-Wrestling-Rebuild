@@ -5,6 +5,7 @@ export type MatchFinish =
   | "SUBMISSION"
   | "FLASH_PIN"
   | "PROTECTED_FINISH"
+  | "COUNT_OUT"
   | "DISQUALIFICATION"
   | "FOREIGN_OBJECT"
   | "INJURY_STOPPAGE";
@@ -15,6 +16,7 @@ export const BOOKABLE_MATCH_FINISHES = [
   "FLASH_PIN",
   "PROTECTED_FINISH",
   "DISQUALIFICATION",
+  "COUNT_OUT",
   "FOREIGN_OBJECT",
 ] as const satisfies readonly MatchFinish[];
 

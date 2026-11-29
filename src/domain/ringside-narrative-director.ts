@@ -63,6 +63,8 @@ export function directRingsideMatch(e:ShowResultEntry):MatchDirection|null{
    " The referee does NOT award victory for the illegal blow and cannot witness it; this is NOT a disqualification. Do not award a new title without a recorded title change.":
   finish==="DISQUALIFICATION"?
   winner+" is awarded a disqualification. No pinfall or tap-out decides it.":
+  finish==="COUNT_OUT"?
+  winner+" is awarded a count-out after the opponent fails to return to the ring before the referee completes the ringside count. No pin, submission, knockout or title change.":
   finish==="PROTECTED_FINISH"?
   winner+" prevails via the disputed official decision; invent no weapon, run-in or definite clean fall.":
   finish==="INJURY_STOPPAGE"?

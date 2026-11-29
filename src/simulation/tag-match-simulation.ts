@@ -126,10 +126,10 @@ export function simulateBookedTagMatch(input:TagSimulationInput){
    ({MINOR:.5,MODERATE:1.5,MAJOR:3,SEVERE:5})[injuryRecord.severity]:0;
   const momentumDelta=won?
    ({SUBMISSION:1.55,CLEAN_PIN:1.4,FLASH_PIN:.95,PROTECTED_FINISH:.7,
-     DISQUALIFICATION:.55,FOREIGN_OBJECT:.95,INJURY_STOPPAGE:.35})[final.actualFinish]:
+     DISQUALIFICATION:.55,COUNT_OUT:.55,FOREIGN_OBJECT:.95,INJURY_STOPPAGE:.35})[final.actualFinish]:
     score.criticalRatingStars>=4?.35:
     ({SUBMISSION:-.6,CLEAN_PIN:-.45,FLASH_PIN:-.15,PROTECTED_FINISH:0,
-      DISQUALIFICATION:-.05,FOREIGN_OBJECT:-.2,INJURY_STOPPAGE:-.05})[final.actualFinish];
+      DISQUALIFICATION:-.05,COUNT_OUT:-.05,FOREIGN_OBJECT:-.2,INJURY_STOPPAGE:-.05})[final.actualFinish];
   const exposure=.025+input.mediaReach/3000+
     input.eventImportance/5000+(input.isMainEvent?.015:0);
   const recognitionGain=exposure*Math.max(.08,1-person.recognition/108);
@@ -137,7 +137,7 @@ export function simulateBookedTagMatch(input:TagSimulationInput){
   const performanceGain=Math.max(0,score.criticalRatingStars-2.5)*.035;
   const winnerGain=won?
     ({SUBMISSION:.013,CLEAN_PIN:.012,FLASH_PIN:.009,PROTECTED_FINISH:.006,
-      DISQUALIFICATION:.004,FOREIGN_OBJECT:.007,INJURY_STOPPAGE:.004})[final.actualFinish]:0;
+      DISQUALIFICATION:.004,COUNT_OUT:.004,FOREIGN_OBJECT:.007,INJURY_STOPPAGE:.004})[final.actualFinish]:0;
   const poorPenalty=score.criticalRatingStars<1.75?.02:
     final.crowdResponse<32?.01:0;
   const popularityDelta=(crowdGain+performanceGain+winnerGain)*

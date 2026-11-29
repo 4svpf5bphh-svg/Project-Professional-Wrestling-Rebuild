@@ -45,6 +45,7 @@ function finishExecutionModifier(intent: MatchIntent, finish: MatchFinish): numb
     if (intent === "EPIC") return -1.2;
     return 0;
   }
+  if (finish === "COUNT_OUT") return intent === "STORY" || intent === "PROTECTIVE" ? -0.5 : -2.8;
   if (finish === "DISQUALIFICATION") return intent === "STORY" || intent === "PROTECTIVE" ? -0.5 : -2.8;
   if (finish === "FOREIGN_OBJECT") return intent === "STORY" || intent === "PROTECTIVE" ? 0.7 : -1.4;
   if (finish === "PROTECTED_FINISH") {
@@ -63,6 +64,7 @@ function finishCrowdModifier(intent: MatchIntent, finish: MatchFinish): number {
   if (finish === "CLEAN_PIN") return intent === "DOMINANT" || intent === "SHOWCASE" ? 1 : 0.4;
   if (finish === "SUBMISSION") return intent === "TECHNICAL" ? 1.8 : intent === "EPIC" ? 1 : 0.2;
   if (finish === "FLASH_PIN") return intent === "STORY" || intent === "PROTECTIVE" ? 1.8 : 0.5;
+  if (finish === "COUNT_OUT") return intent === "STORY" || intent === "PROTECTIVE" ? 0.5 : -3.2;
   if (finish === "DISQUALIFICATION") return intent === "STORY" || intent === "PROTECTIVE" ? 0.5 : -3.2;
   if (finish === "FOREIGN_OBJECT") return intent === "STORY" || intent === "PROTECTIVE" ? 1.2 : -2.0;
   if (finish === "PROTECTED_FINISH") return intent === "STORY" || intent === "PROTECTIVE" ? 2 : -2.5;
@@ -71,7 +73,7 @@ function finishCrowdModifier(intent: MatchIntent, finish: MatchFinish): number {
 
 function styledFinishExecutionModifier(match: ScoringMatch, finish: MatchFinish): number {
   const style = match.style!;
-  if (finish === "DISQUALIFICATION") return clamp((style.story - 50) * 0.024 - 1.6, -3.5, 1);
+  if (finish === "COUNT_OUT" || finish === "DISQUALIFICATION") return clamp((style.story - 50) * 0.024 - 1.6, -3.5, 1);
   if (finish === "FOREIGN_OBJECT") return clamp((style.story - 50) * 0.03 - 0.4, -3, 2);
   if (finish === "CLEAN_PIN") {
     return clamp(((style.competitiveness + style.intensity) / 2 - 50) * 0.018, -2.5, 2.5);
@@ -96,7 +98,7 @@ function styledFinishExecutionModifier(match: ScoringMatch, finish: MatchFinish)
 
 function styledFinishCrowdModifier(match: ScoringMatch, finish: MatchFinish): number {
   const style = match.style!;
-  if (finish === "DISQUALIFICATION") return clamp((style.story - 50) * 0.024 - 2.2, -4, 0.9);
+  if (finish === "COUNT_OUT" || finish === "DISQUALIFICATION") return clamp((style.story - 50) * 0.024 - 2.2, -4, 0.9);
   if (finish === "FOREIGN_OBJECT") return clamp((style.story - 50) * 0.032 - 0.8, -3.5, 1.8);
   if (finish === "CLEAN_PIN") {
     return clamp(((style.competitiveness + style.intensity + style.epic) / 3 - 45) * 0.018, -2, 2.5);

@@ -71,7 +71,7 @@ export function permittedStipulationFinishes(value:MatchStipulation,
   ["TRIPLE_THREAT","FOUR_WAY"].includes(format)?
    ["CLEAN_PIN","SUBMISSION","FLASH_PIN","PROTECTED_FINISH"]:
    ["CLEAN_PIN","SUBMISSION","FLASH_PIN","PROTECTED_FINISH",
-    "DISQUALIFICATION","FOREIGN_OBJECT"];
+    "DISQUALIFICATION","FOREIGN_OBJECT","COUNT_OUT"];
 }
 export function defaultStipulationFinish(value:MatchStipulation):string{
  return value==="LADDER"||value==="TLC"?"RETRIEVAL":

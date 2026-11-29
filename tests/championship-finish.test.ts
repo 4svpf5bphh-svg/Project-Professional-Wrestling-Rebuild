@@ -8,7 +8,7 @@ test("every verified special match win may win an eligible title",()=>{
   assert.equal(isDecisiveChampionshipFinish(f),true,f);
 });
 test("DQ, protected, injury and battle-royal outcomes never win a title",()=>{
- for(const f of ["PROTECTED_FINISH","DISQUALIFICATION",
+ for(const f of ["PROTECTED_FINISH","DISQUALIFICATION","COUNT_OUT",
   "INJURY_STOPPAGE","OVER_THE_TOP_ROPE","","UNKNOWN"])
   assert.equal(isDecisiveChampionshipFinish(f),false,f);
 });

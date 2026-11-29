@@ -2114,7 +2114,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     })();
     controls.append(field("Finish",selector(m.plannedFinish,
      permittedStipulationFinishes(m.stipulation??"STANDARD",simFormat)
-      .map(x=>[x,nice(x)]),
+      .map(x=>[x,x==="COUNT_OUT"?"Count-out":nice(x)]),
       v=>{
        if(v===m.plannedFinish)return;
        if((m.cheatingWrestlerId||m.finishProp||m.refereeSpot)&&

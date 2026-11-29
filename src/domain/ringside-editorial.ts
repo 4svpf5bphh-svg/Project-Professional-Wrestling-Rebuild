@@ -568,7 +568,7 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
     throw new Error("Contradictory submission finish");
    if(finish==="SUBMISSION"&&/\b(?:pin(?:ned|fall)? (?:for |at )?the (?:win|victory)|pinned (?:him|her|them) for (?:the )?(?:three|win)|three-count to (?:win|victory))\b/i.test(prose))
     throw new Error("Contradictory pinfall finish");
-   if(["DISQUALIFICATION","INJURY_STOPPAGE"].includes(finish)&&/\b(?:clean pinfall victory|pinned (?:him|her|them) (?:clean|for three)|clean three-count)\b/i.test(prose))
+   if(["DISQUALIFICATION","COUNT_OUT","INJURY_STOPPAGE"].includes(finish)&&/\b(?:clean pinfall victory|pinned (?:him|her|them) (?:clean|for three)|clean three-count)\b/i.test(prose))
     throw new Error("Contradictory non-pinfall finish");
    if(finish==="FLASH_PIN"&&/\b(?:finished (?:him|her|them) with the [A-Za-z ]{4,50}|knocked (?:him|her|them) out for the pin)\b/i.test(prose))
     throw new Error("Flash pin described as an impact finish");
@@ -713,6 +713,7 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
     CLEAN_PIN:"secured a clean pinfall",FLASH_PIN:"snatched a sudden pinfall",
     SUBMISSION:"earned a submission victory",
     DISQUALIFICATION:"took the decision by disqualification",
+    COUNT_OUT:"won by count-out",
     FOREIGN_OBJECT:"emerged victorious after a controversial ending",
     PROTECTED_FINISH:"prevailed after a contentious ending",
     INJURY_STOPPAGE:"prevailed when the match was stopped",
@@ -890,6 +891,8 @@ export function ringsideEditorialLens(e:ShowResultEntry):string{
   return "referee sightline; cheating; winner";
  if(e.outcome==="DISQUALIFICATION")
   return "DQ foul; awarded winner";
+ if(e.outcome==="COUNT_OUT")
+  return "ringside count; awarded winner; no pin or tap";
  if(e.outcome==="VERBAL_SURRENDER")
   return "resistance; spoken surrender, no tap";
  if(e.outcome==="RETRIEVAL"||e.outcome==="MOST_FALLS")
@@ -1028,7 +1031,7 @@ cannot score a pin; Muscle Buster may precede one. An earlier hold can
 set up a separate pin ONLY after the hold is released or escaped.
 In a pinfall match, nobody actually taps out; that ends the bout.
 Never count three with a locked hold or force shoulders down with a heel hook.
-DISQUALIFICATION is not a pin. FOREIGN_OBJECT: use ONLY the verified
+DISQUALIFICATION is not a pin. COUNT_OUT: an opponent failed to return to the ring before the referee completed the ringside count. No pin, tap-out or last-man-standing knockout. A title does not change hands on a count-out. FOREIGN_OBJECT: use ONLY the verified
 match.bookedWeapon, if present. No invented substitute. Otherwise say
 concealed cheating, without naming a weapon. PROTECTED_FINISH implies
 no automatic outsider or weapon. INJURY_STOPPAGE is no pin/submission.

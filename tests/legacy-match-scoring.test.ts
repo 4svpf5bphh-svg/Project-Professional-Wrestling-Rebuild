@@ -73,3 +73,11 @@ test("conditional gimmick execution shifts star opportunity without blocking fiv
  assert.ok(weak.executionQuality<strongResult.executionQuality);
  assert.ok(strongResult.criticalRatingStars<=5);
 });
+
+
+test("count-out uses bounded non-decisive finish modifiers rather than injury or pinfall scoring",()=>{
+ const count=scoreArchivedSinglesBeforeInjuries({...base,plannedFinish:"COUNT_OUT"});
+ const dq=scoreArchivedSinglesBeforeInjuries({...base,plannedFinish:"DISQUALIFICATION"});
+ assert.deepEqual(count,dq);
+ assert.notDeepEqual(count,scoreArchivedSinglesBeforeInjuries({...base,plannedFinish:"CLEAN_PIN"}));
+});

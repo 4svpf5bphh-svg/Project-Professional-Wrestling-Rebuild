@@ -17,6 +17,7 @@ export function describeMatchFinish(input:{
   FLASH_PIN:"A sudden flash pin turned the match on its head.",
   SUBMISSION:"A submission forced the deciding tap-out.",
   DISQUALIFICATION:"The referee called for a disqualification.",
+  COUNT_OUT:"The referee completed the ringside count and awarded the match by count-out.",
   FOREIGN_OBJECT:"A concealed weapon contributed to a controversial finish while the referee was unaware.",
   PROTECTED_FINISH:"A protected finish ended the contest without a clean decision.",
   INJURY_STOPPAGE:"The match was stopped because of an injury.",

@@ -36,6 +36,7 @@ function winnerMomentumDelta(finish:MatchFinish):number {
     case "CLEAN_PIN":return 1.4;
     case "FLASH_PIN":return 0.95;
     case "PROTECTED_FINISH":return 0.7;
+    case "COUNT_OUT":return 0.55;
     case "DISQUALIFICATION":return 0.55;
     case "FOREIGN_OBJECT":return 0.95;
     case "INJURY_STOPPAGE":return 0.35;
@@ -48,6 +49,7 @@ function loserMomentumDelta(finish:MatchFinish,greatMatch:boolean):number {
     case "CLEAN_PIN":return -0.45;
     case "FLASH_PIN":return -0.15;
     case "PROTECTED_FINISH":return 0;
+    case "COUNT_OUT":return -0.05;
     case "DISQUALIFICATION":return -0.05;
     case "FOREIGN_OBJECT":return -0.2;
     case "INJURY_STOPPAGE":return -0.05;
@@ -59,6 +61,7 @@ function winnerPopularityGain(finish:MatchFinish):number {
     case "CLEAN_PIN":return 0.012;
     case "FLASH_PIN":return 0.009;
     case "PROTECTED_FINISH":return 0.006;
+    case "COUNT_OUT":return 0.004;
     case "DISQUALIFICATION":return 0.004;
     case "FOREIGN_OBJECT":return 0.007;
     case "INJURY_STOPPAGE":return 0.004;
