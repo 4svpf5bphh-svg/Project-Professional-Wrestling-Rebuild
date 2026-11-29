@@ -397,6 +397,7 @@ function showFirstShowGuideFor(promotionId:string){
 function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  if(!session?.overview?.promotion)return;
  closeCinematic();closeAccountProfile();
+ document.querySelector(".ppw-opening")?.remove();
  document.documentElement.dataset.ppwPromotion=promotionBrand(session.overview.promotion.name).key;
  let section=readHostSection(location.hash);
  if(section==="card"&&!readBookingHistory(history.state,session.worldId,session.overview.promotion.id)){
@@ -632,6 +633,7 @@ window.addEventListener("ppw:open-backstage",event=>{
 async function loadSession(){
  const sequence=++sessionReadSequence;
  closeCinematic();closeAccountProfile();
+ document.querySelector(".ppw-opening")?.remove();
  pendingBackstageThread=null;pendingLegends=null;
  lastRenderedSection=null;backstageReturnSection="home";
  clearBookingFocus();clearTitleChallengeFocus();clearLegendRevealPortal();
@@ -712,42 +714,43 @@ async function loadSession(){
   game.append(button("Retry",()=>void loadSession()));
  }
 }
-/** One composited branded scene: the logo is part of the backdrop image.
- * Only the accessible Continue button is a live element over the artwork.
- * Never blocks a repeat visit or changes the underlying signed-in game.
+/** Opening film, then the approved composited PPW splash.
+ * Only a real app launch gets this sequence; deep links and repeat visits
+ * remain immediately interactive. The film starts muted and may be skipped.
  */
 function presentOpening(){
- // Only the actual app launch gets a blocking intro; explicit deep links
- // and returning from departments must remain immediately interactive.
  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||
   !session?.overview.promotion||readHostSection(location.hash)!=="home"||
   (location.hash!==""&&location.hash!=="#/"))return;
- const key="ppw-opening:"+session.worldId+":"+session.overview.promotion.id;
+ const scope={worldId:session.worldId,playerId:session.playerId};
+ const promotionId=session.overview.promotion.id;
+ const key="ppw-opening:"+scope.worldId+":"+promotionId;
  try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,"1");}catch{return;}
- const scene=el("section","ppw-opening");
- scene.setAttribute("aria-label","PPW opening");
- const artwork=document.createElement("img");
- artwork.className="ppw-opening-art";
- artwork.src="/branding/ppw-intro-stage.webp";
- artwork.alt="PPW — Project Professional Wrestling";
- artwork.decoding="async";artwork.loading="eager";
- const finish=()=>{scene.remove();};
- const enter=button("Continue to PPW →",finish);
- enter.className="ppw-opening-skip";
- scene.append(artwork,enter);
- if(cinematicsEnabled({worldId:session.worldId,playerId:session.playerId})){
-  const watch=button("Watch opening film",()=>playCinematic("opening",fallback=>{
-   if(!scene.isConnected)return;
-   watch.remove();enter.focus();
-   if(fallback)enter.title="Opening film unavailable; continue to PPW.";
-  }));
-  watch.className="ppw-pulse-opening-film";scene.append(watch);
- }
- document.body.append(scene);
- // The player continues when ready; the background itself is not actionable.
- // Escape is an additional accessibility exit for keyboard players.
- scene.addEventListener("keydown",event=>{if(event.key==="Escape")finish();});
- enter.focus();
+ const showSplash=()=>{
+  // A changed route or signed-in owner must not receive a stale splash.
+  if(!session||session.worldId!==scope.worldId||session.playerId!==scope.playerId||
+   session.overview.promotion?.id!==promotionId||
+   (location.hash!==""&&location.hash!=="#/"))return;
+  const scene=el("section","ppw-opening");
+  scene.setAttribute("aria-label","PPW opening");
+  const artwork=document.createElement("img");
+  artwork.className="ppw-opening-art";
+  artwork.src="/branding/ppw-intro-stage.webp";
+  artwork.alt="PPW — Project Professional Wrestling";
+  artwork.decoding="async";artwork.loading="eager";
+  const finish=()=>{scene.remove();};
+  const enter=button("Continue to PPW →",finish);
+  enter.className="ppw-opening-skip";
+  scene.append(artwork,enter);
+  document.body.append(scene);
+  scene.addEventListener("keydown",event=>{if(event.key==="Escape")finish();});
+  enter.focus();
+ };
+ // Start the approved film before creating the splash. Muted inline
+ // playback is attempted on launch; the player already has a manual Play
+ // control, Skip and a bounded error/timeout fallback when autoplay fails.
+ if(cinematicsEnabled(scope))playCinematic("opening",showSplash);
+ else showSplash();
 }
 function showLogin(){
  game.replaceChildren();

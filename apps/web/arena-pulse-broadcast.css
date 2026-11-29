@@ -44,7 +44,6 @@ body .ppw-card-edit-sheet .ppw-pulse-line-kind button{border:1px solid #547086;b
 body .ppw-card-edit-sheet .ppw-pulse-line-kind button[aria-pressed="true"]{background:#e9c785;color:#14202c;border-color:#e9c785}
 body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-guide-actions .ppw-primary{background:#e9c785;color:#14202c;border-color:#e9c785;border-radius:11px;font-weight:850}
 body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-guide-actions .ppw-guide-back{background:#1a3346;color:#f0f7ff;border-color:#547086;border-radius:11px}
-.ppw-pulse-opening-film{position:absolute;z-index:2;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);min-height:44px;max-width:90%;background:#162d40;color:#f0f7ff;border:1px solid #63859b;border-radius:12px;padding:9px 16px;white-space:nowrap}
 #game .ppw-results:not([data-results-skin]):not([data-premium-poster]){--ringside-panel:#14283a;--ringside-ink:#eff6ff;--ringside-muted:#b9ccda;--ringside-line:#47647b;--ringside-accent:#e9c785}
 #game .ppw-results:not([data-results-skin]):not([data-premium-poster]) :is(.ppw-ringside-marquee,.ppw-ringside-moments,.ppw-ringside-masthead,.ppw-final-bell,.ppw-result-entry){border-radius:16px}
 #game .ppw-results:not([data-results-skin]):not([data-premium-poster]) .ppw-result-entry{border:1px solid #47647b;background:linear-gradient(145deg,#1a3044,#132637)}

@@ -41,12 +41,14 @@ const el=(tag:string,css:string,label="")=>{
 const button=(label:string,action:()=>void)=>{
  const n=document.createElement("button");n.type="button";n.textContent=label;n.onclick=action;return n;
 };
-/** Playback starts only on a real user gesture, not on route or data load.
- * The existing certified report/card remains the fallback in every case. */
+/** Milestone playback is selected by the player; the initial opening film
+ * is the one muted autoplay exception. The report/card or splash remains
+ * the fallback in every case. */
 export function playCinematic(kind:CinematicKind,onFinish?:(fallback:boolean)=>void){
  if(active)return;
  const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;
  const dialog=document.createElement("dialog");dialog.className="ppw-cinematic-dialog";
+ dialog.dataset.cinematicKind=kind;
  dialog.setAttribute("aria-label",titles[kind]+" cinematic");
  const video=document.createElement("video");
  video.playsInline=true;video.muted=true;video.preload="none";

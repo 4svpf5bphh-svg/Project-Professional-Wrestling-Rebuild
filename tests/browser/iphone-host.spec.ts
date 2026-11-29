@@ -7,8 +7,9 @@ const overview={
 };
 const current={worldId:"genesis",playerId:"test-owner",
  csrfToken:"opaque-browser-csrf",overview,availablePromotions:[]};
-test("approved PPW opening artwork, optional film and accessible Continue at 320/390",async({page})=>{
- await page.route("**/cinematics/opening.mp4",route=>route.abort());
+test("failed opening film falls back to approved splash and accessible Continue at 320/390",async({page})=>{
+ let filmAttempts=0;
+ await page.route("**/cinematics/opening.mp4",route=>{filmAttempts++;return route.abort();});
  await page.route("**/api/session",route=>route.fulfill({json:current}));
  await page.route("**/api/card",route=>route.fulfill({json:
   route.request().postDataJSON().method==="overview"?overview:{}}));
@@ -18,8 +19,9 @@ test("approved PPW opening artwork, optional film and accessible Continue at 320
   const opening=page.locator(".ppw-opening");
   await expect(opening).toBeVisible();
   await expect(opening.locator("img")).toHaveCount(1);
-  await expect(opening.locator("button")).toHaveCount(2);
-  await expect(opening.getByRole("button",{name:"Watch opening film"})).toBeVisible();
+  await expect(opening.locator("button")).toHaveCount(1);
+  expect(filmAttempts).toBe(width===320?1:2);
+  await expect(page.getByRole("dialog",{name:"Entering PPW cinematic"})).toHaveCount(0);
   const art=opening.locator(".ppw-opening-art");
   await expect(art).toHaveAttribute("src","/branding/ppw-intro-stage.webp");
   await expect.poll(()=>art.evaluate(x=>(x as HTMLImageElement).naturalWidth))
@@ -42,14 +44,77 @@ test("approved PPW opening artwork, optional film and accessible Continue at 320
   });
   await expect(opening).toHaveCSS("opacity","1");
   await opening.screenshot({path:`test-results/phase45r-iphone-intro-${width}.png`});
-  await opening.getByRole("button",{name:"Watch opening film"}).click();
-  await expect(opening.getByRole("button",{name:"Watch opening film"})).toHaveCount(0);
   await opening.getByRole("button",{name:/Continue to PPW/}).click();
   await expect(opening).toHaveCount(0);
   // The game's normal Home opens without a second intro for this session.
   await expect(page.locator(".ppw-home-phase-tag")).toBeVisible();
   await page.evaluate(()=>sessionStorage.clear());
  }
+});
+
+test("the real opening cinematic plays before the PPW splash and does not repeat",async({page},info)=>{
+ test.setTimeout(60000);
+ await page.setViewportSize({width:390,height:844});
+ await page.route("**/api/session",route=>route.fulfill({json:current}));
+ await page.route("**/api/card",route=>route.fulfill({json:
+  route.request().postDataJSON().method==="overview"?overview:{}}));
+ await page.goto("/");
+ const film=page.getByRole("dialog",{name:"Entering PPW cinematic"});
+ const opening=page.locator(".ppw-opening");
+ await expect(film).toBeVisible();
+ await expect(opening).toHaveCount(0);
+ const video=film.locator("video");
+ await expect.poll(()=>video.evaluate(v=>{
+  const clip=v as HTMLVideoElement;
+  return clip.readyState>=2&&clip.currentTime>.05&&!clip.error;
+ }),{timeout:10000}).toBe(true);
+ expect(await video.evaluate(v=>(v as HTMLVideoElement).muted)).toBe(true);
+ const bounds=await film.boundingBox();
+ expect(bounds?.width).toBeGreaterThanOrEqual(389);
+ expect(bounds?.height).toBeGreaterThanOrEqual(843);
+ await page.screenshot({path:info.outputPath("opening-film-before-splash.png")});
+ await expect(opening).toBeVisible({timeout:25000});
+ await expect(film).toHaveCount(0);
+ const enter=opening.getByRole("button",{name:/Continue to PPW/});
+ await expect(enter).toBeFocused();
+ await enter.click();
+ await expect(opening).toHaveCount(0);
+ await expect(page.locator(".ppw-home-phase-tag")).toBeVisible();
+ await page.reload();
+ await expect(page.locator(".ppw-home-phase-tag")).toBeVisible();
+ await expect(film).toHaveCount(0);
+ await expect(opening).toHaveCount(0);
+ await page.evaluate(()=>sessionStorage.clear());
+ await page.reload();
+ await expect(film).toBeVisible();
+ await film.getByRole("button",{name:"Skip cinematic"}).click();
+ await expect(opening).toBeVisible();
+ await expect(film).toHaveCount(0);
+ await opening.getByRole("button",{name:/Continue to PPW/}).click();
+ await expect(opening).toHaveCount(0);
+});
+
+test("reduced motion and disabled films respect player launch preferences",async({page})=>{
+ let filmAttempts=0;
+ await page.route("**/cinematics/opening.mp4",route=>{filmAttempts++;return route.abort();});
+ await page.route("**/api/session",route=>route.fulfill({json:current}));
+ await page.route("**/api/card",route=>route.fulfill({json:
+  route.request().postDataJSON().method==="overview"?overview:{}}));
+ await page.emulateMedia({reducedMotion:"reduce"});
+ await page.goto("/");
+ await expect(page.locator(".ppw-home-phase-tag")).toBeVisible();
+ await expect(page.locator(".ppw-opening,.ppw-cinematic-dialog")).toHaveCount(0);
+ expect(filmAttempts).toBe(0);
+ await page.emulateMedia({reducedMotion:"no-preference"});
+ await page.evaluate(()=>localStorage.setItem(
+  "ppw-cinematic-preference:"+JSON.stringify(["genesis","test-owner"]),"off"));
+ await page.reload();
+ const opening=page.locator(".ppw-opening");
+ await expect(opening).toBeVisible();
+ await expect(page.locator(".ppw-cinematic-dialog")).toHaveCount(0);
+ expect(filmAttempts).toBe(0);
+ await opening.getByRole("button",{name:/Continue to PPW/}).click();
+ await expect(opening).toHaveCount(0);
 });
 
 test("intentional five-year booking horizon stays intact without filling Home with a day counter",async({page})=>{
