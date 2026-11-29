@@ -1,3 +1,4 @@
+import {settleCareerProjects} from "./career-project-settlement.js";
 import {startWorldUpdating} from "./world-updating.js";
 import type {TransactionPool} from "./transaction.js";
 import {settleLivingWrestlerCareers} from "./living-world-career-settlement.js";
@@ -52,8 +53,10 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
     worldId:input.worldId,playerId:"system",requestId:input.requestId,
     expectedRevision:input.expectedRevision,commandType:"ADVANCE_RESOLVED_WORLD_WEEK",
     execute:async tx=>{
-      const states=await tx.query<{year:number;week:number;phase:string;seed:string|number}>(
-        "SELECT year,week,phase,seed FROM ppw_worlds WHERE world_id=$1",[input.worldId],
+      const states=await tx.query<{year:number;week:number;phase:string;seed:string|number;projects:boolean}>(`
+        SELECT year,week,phase,seed,EXISTS(
+         SELECT 1 FROM ppw_career_projects p WHERE p.world_id=w.world_id AND NOT p.paused
+        ) AS projects FROM ppw_worlds w WHERE world_id=$1`,[input.worldId],
       );
       if(states.length!==1 || states[0]!.phase!=="RESOLVING") throw new Error("World is not resolving");
       const {year,week}=states[0]!;
@@ -172,6 +175,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       if(outstanding[0]!.pending)throw new Error("Contract desk negotiations must resolve before World rollover");
       // One atomic, idempotent publication of completed World news; no new cron.
       // If news publishing fails the entire Week rollover rolls back.
+      const mentorLessons=states[0]!.projects?await settleCareerProjects(tx,input.worldId,year,week):undefined;
       await publishCertifiedWorldNews(tx,input.worldId,year,week);
       // The original simulator decays inactive rivalries every week, not only
       // when a segment was booked. One indexed, bounded global history read.
@@ -253,7 +257,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       // on the many ordinary weeks without any AI recruitment.
       if(emergencyRecruits.signed+strategicRecruits.signed>0)
        await publishLateAiSigningNews(tx,input.worldId,year,week);
-      await settleLivingWrestlerCareers(tx,input.worldId,year,week);
+      await settleLivingWrestlerCareers(tx,input.worldId,year,week,mentorLessons);
       // The current roster settles first; legends enter NEXT week as ordinary free agents.
       await settleCertifiedWorldLegends(tx,input.worldId,year,week);
       // Hall of Fame induction follows the actual retirement ledger,

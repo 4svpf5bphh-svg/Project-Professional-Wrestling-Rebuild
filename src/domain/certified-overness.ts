@@ -2,21 +2,26 @@
  * form. Only actually completed on-screen matches/angles award progress.
  * A wrestler talked about in a promo cannot take credit for appearing.
  *
- * Show deltas are capped so one booker cannot farm a gimmick by adding twenty
- * nearly identical spots to the same card. No RNG, Groq or page-view work.
+ * Multiple spots cannot stack overness credit. Gimmick reception keeps its
+ * existing, separate show-level calculation.
  */
+import type {AudienceResponse} from "./audience-reaction.js";
+
 export interface CertifiedOvernessMatch{
  slotId:string;personIds:readonly string[];
  crowdResponse:number;ratingStars:number;winnerIds?:readonly string[];
  supportedUnderdogIds?:readonly string[];
+ audienceReaction?:AudienceResponse;
 }
 export interface CertifiedOvernessAngle{
  slotId:string;actorIds:readonly string[];targetIds:readonly string[];
  targetPresence?:"MENTIONED"|"ON_SCREEN";
  crowdResponse:number;ratingStars:number;
+ audienceReaction?:AudienceResponse;
 }
 export interface EarnedOvernessChange{
  personId:string;overnessDelta:number;gimmickDelta:number;
+ standout:number;staleCooling:number;
 }
 const clamp=(v:number,low:number,high:number)=>Math.max(low,Math.min(high,v));
 const round2=(v:number)=>Math.round(v*100)/100;
@@ -30,10 +35,30 @@ export function deriveCertifiedOvernessChanges(
 ):EarnedOvernessChange[]{
  if(matches.length+angles.length>100)throw new Error("Overness card exceeds bounded size");
  const seen=new Set<string>();
- const totals=new Map<string,{overness:number;gimmick:number;appearances:number}>();
- const earn=(id:string,overness:number,gimmick:number)=>{
-  const s=totals.get(id)??{overness:0,gimmick:0,appearances:0};
-  s.overness+=overness;s.gimmick+=gimmick;s.appearances++;
+ const totals=new Map<string,{
+  best:number;worst:number;standout:number;stale:number;gimmick:number;appearances:number;
+ }>();
+ const earn=(id:string,overness:number,gimmick:number,
+  beat:CertifiedOvernessMatch|CertifiedOvernessAngle,exposure=1)=>{
+  const s=totals.get(id)??{best:0,worst:0,standout:0,stale:0,gimmick:0,appearances:0};
+  s.best=Math.max(s.best,overness);
+  s.worst=Math.min(s.worst,overness);
+  s.gimmick+=gimmick;
+  s.appearances++;
+  const audience=beat.audienceReaction;
+  if(audience?.reason==="FAMILIAR"){
+   // A familiar pairing that still holds the audience's interest keeps its connection.
+   const cooling=clamp(Math.max((83-beat.crowdResponse)/30,(63-audience.investment)/30),0,1);
+   s.stale=Math.max(s.stale,cooling*exposure);
+  }else if(exposure===1){
+   // The rating, response and investment all have to support elite progress.
+   // An authored win or a supporting role cannot qualify on its own.
+   const crowdStrength=audience?(beat.crowdResponse-83)/14:(beat.crowdResponse-90)/10;
+   const investmentStrength=audience?(audience.investment-55)/20:1;
+   const connection=clamp(Math.min(crowdStrength,(beat.ratingStars-3.75)/1.25,
+    investmentStrength),0,1);
+   s.standout=Math.max(s.standout,connection);
+  }
   totals.set(id,s);
  };
  for(const m of matches){
@@ -52,7 +77,7 @@ export function deriveCertifiedOvernessChanges(
   for(const id of m.personIds)
    earn(id,contribution+(m.winnerIds?.includes(id)?0.18:0)+
     (m.supportedUnderdogIds?.includes(id)?0.8:0),
-    contribution*0.48);
+    contribution*0.48,m);
  }
  for(const a of angles){
   if(!a.slotId||seen.has(a.slotId)||!Array.isArray(a.actorIds)||
@@ -69,17 +94,18 @@ export function deriveCertifiedOvernessChanges(
   seen.add(a.slotId);
   const reaction=clamp((a.crowdResponse-50)/30+
    (a.ratingStars-2.5)*0.25,-2,2.8);
-  for(const id of a.actorIds)earn(id,reaction,reaction*0.9);
+  for(const id of a.actorIds)earn(id,reaction,reaction*0.9,a);
   // Target presence is explicit for PROMO/INTERVIEW/CHALLENGE. Other
   // scripted physical angles have true on-screen targets by definition.
   if(a.targetPresence!=="MENTIONED")
-   for(const id of a.targetIds)earn(id,reaction*0.55,reaction*0.4);
+   for(const id of a.targetIds)earn(id,reaction*0.55,reaction*0.4,a,0.55);
  }
  if(totals.size>400)throw new Error("Too many earned overness identities");
  return [...totals].sort(([a],[b])=>a.localeCompare(b)).map(([personId,s])=>{
   const damp=1+Math.max(0,s.appearances-1)*0.2;
   return {personId,
-   overnessDelta:round2(clamp(s.overness/damp,-3,3.5)),
-   gimmickDelta:round2(clamp(s.gimmick/damp,-3,3.5))};
+   overnessDelta:round2(s.best+s.worst),
+   gimmickDelta:round2(clamp(s.gimmick/damp,-3,3.5)),
+   standout:round2(s.standout),staleCooling:round2(s.stale)};
  });
 }

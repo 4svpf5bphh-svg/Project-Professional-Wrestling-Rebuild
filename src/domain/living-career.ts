@@ -32,7 +32,7 @@ const RETIREMENT_AGE=42;
  * skill improvement -> age/wear decline -> stage transition -> retirement chance.
  */
 export function originalCareerWeek(
- person:CareerState,matches:number,averageStars:number,
+ person:CareerState,matches:number,averageStars:number,mentored=false,
 ):CareerChange{
  if(!Number.isSafeInteger(matches)||matches<0||matches>104||
   !Number.isFinite(averageStars)||averageStars<0||averageStars>5)
@@ -43,7 +43,8 @@ export function originalCareerWeek(
   const base=stageFactor[p.careerStage]*(0.035+averageStars*.012)
    *(.55+p.developmentAptitude/100)*Math.min(1.4,.8+matches*.25);
   p.careerExperience=round2(clamp(p.careerExperience+.08*matches+averageStars*.012,0,100));
-  p.skills.matchCraft=develop(p.skills.matchCraft,base*1.15);
+  const lesson=mentored&&(p.careerStage==="PROSPECT"||p.careerStage==="PRIME")?Math.min(.025,base*.2):0;
+  p.skills.matchCraft=develop(p.skills.matchCraft,base*1.15+lesson);
   p.skills.inRingQuality=develop(p.skills.inRingQuality,base);
   p.skills.safety=develop(p.skills.safety,base*.42);
   p.skills.presentation=develop(p.skills.presentation,base*.52);

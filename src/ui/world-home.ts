@@ -1,3 +1,4 @@
+import {careerApproaches} from "../domain/career-project.js";
 /** PPW's iPhone-first landing surface. Uses an existing small overview read,
  * never polls, advances time, or invents future show and finance outcomes.
  */
@@ -110,6 +111,15 @@ function officeDecisions(promotion:NonNullable<PlayerWorldOverview["promotion"]>
  }:null;
  const urgentRenewal=contract&&(contract.kind==="DATES_EXHAUSTED"||contract.weeksRemaining<=1);
  if(renewal&&urgentRenewal)choices.push(renewal);
+ const development=attention.development;
+ const openDossier=port.openWrestler;
+ if(development&&openDossier&&development.recent!=="MIXED"){
+  const cooled=development.recent==="COOL";
+  choices.push({category:"Career development",
+   headline:development.name+(cooled?" needs a fresh opening":" connected with the crowd"),
+   detail:careerApproaches[development.approach].opportunity,
+   action:{label:"Review development",open:()=>openDossier(development.personId)}});
+ }
  if(programme&&port.openProgramme){
   const open=port.openProgramme;
   choices.push({category:programme.titleName?"Championship programme":"Programme",

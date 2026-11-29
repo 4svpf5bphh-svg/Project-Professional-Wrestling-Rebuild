@@ -14,13 +14,17 @@ type Row={person_id:string;name:string;status:CareerStatus;career_stage:CareerSt
  match_craft:number|null;safety:number|null;stamina:number|null;
  presentation:number|null;matches:number;stars:string|number|null};
 const finite=(x:unknown)=>typeof x==="number"&&Number.isFinite(x);
-export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year:number,week:number){
+export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year:number,week:number,mentorLessons:ReadonlySet<string>=new Set()){
  if(!worldId||worldId.length>200||!Number.isSafeInteger(year)||year<1||
   !Number.isSafeInteger(week)||week<1||week>52)throw new Error("Invalid career World week");
  const weekIndex=(year-1)*52+week-1;
- const clocks=await tx.query<{seed:string|number;talent_population_target:number|null}>(`
- SELECT seed,talent_population_target FROM ppw_worlds WHERE world_id=$1`,[worldId]);
+ const clocks=await tx.query<{seed:string|number;talent_population_target:number|null;breakthroughs:string[]}>(`
+ SELECT seed,talent_population_target,ARRAY(
+  SELECT e.payload->>'personId' FROM ppw_ledger_events e
+  WHERE e.world_id=w.world_id AND e.year=$2 AND e.week=$3 AND e.event_type='CAREER_BREAKTHROUGH'
+ ) AS breakthroughs FROM ppw_worlds w WHERE world_id=$1`,[worldId,year,week]);
  if(clocks.length!==1)throw new Error("Missing career World");
+ const breakthroughs=new Set(clocks[0]!.breakthroughs);
  const people=await tx.query<Row>(`
  WITH done AS (
   SELECT show_id FROM ppw_completed_shows
@@ -76,7 +80,7 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
  const saved:{
   person_id:string;before_age:number;age:number;experience:number;
   career_stage:CareerStage;ring:number;craft:number;safety:number;
-  stamina:number;presentation:number;retire:boolean;from_stage:CareerStage
+  stamina:number;presentation:number;recognition_boost?:number;retire:boolean;from_stage:CareerStage
  }[]=[];
  let missingOriginal=0;
  for(const p of people){
@@ -94,7 +98,7 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
    skills:{inRingQuality:p.in_ring_quality!,matchCraft:p.match_craft!,
     safety:p.safety!,stamina:p.stamina!,presentation:p.presentation!}};
   const change=originalCareerWeek(previous,p.matches,
-   p.stars===null?0:Number(p.stars));
+   p.stars===null?0:Number(p.stars),mentorLessons.has(p.person_id));
   const rng=new DeterministicRng(deterministicSeedFromText(
    `${clocks[0]!.seed}:${weekIndex}:${p.person_id}:retirement`));
   const retired=change.retirementProbability>0&&rng.chance(change.retirementProbability);
@@ -103,6 +107,9 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
    career_stage:change.next.careerStage,ring:change.next.skills.inRingQuality,
    craft:change.next.skills.matchCraft,safety:change.next.skills.safety,
    stamina:change.next.skills.stamina,presentation:change.next.skills.presentation,
+   // A certified run can introduce an emerging name to the wider audience.
+   // The usual crowd, popularity and contract systems still determine value.
+   ...(breakthroughs.has(p.person_id)?{recognition_boost:1.25}:{}),
    retire:retired,from_stage:p.career_stage});
  }
  if(saved.length){
@@ -112,13 +119,15 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
     career_experience=x.experience,career_stage=x.career_stage,
     in_ring_quality=x.ring,match_craft=x.craft,safety=x.safety,
     stamina=x.stamina,presentation=x.presentation,
+    recognition=CASE WHEN x.recognition_boost IS NULL THEN p.recognition
+     ELSE least(100,p.recognition+x.recognition_boost) END,
     status=CASE WHEN x.retire THEN 'RETIRED' ELSE p.status END,
     fatigue=CASE WHEN x.retire THEN 0 ELSE p.fatigue END
    FROM jsonb_to_recordset($2::jsonb) x(
     person_id text,before_age double precision,age double precision,
     experience double precision,career_stage text,ring double precision,
     craft double precision,safety double precision,stamina double precision,
-    presentation double precision,retire boolean)
+    presentation double precision,recognition_boost double precision,retire boolean)
    WHERE p.world_id=$1 AND p.person_id=x.person_id
     AND p.status<>'RETIRED' AND p.biological_age=x.before_age
    RETURNING 1)
@@ -202,14 +211,22 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
   await publishRetiredStaffCandidates(tx,worldId,retired,weekIndex);
  }
  let generated=0;
+ let annualIntake=false;
  const target=clocks[0]!.talent_population_target;
  // No invented population target for legacy fixtures: genuine Genesis
  // has the exact original target on its World row.
  if(target!==null){
   const alive=people.length-retired.length;
   const floor=Math.ceil(target*.96);
-  if(alive<floor){
-   generated=Math.min(2,target-alive);
+  if(alive<floor)generated=Math.min(2,target-alive);
+  // The seasonal reserve belongs to the regular talent pool. Legends
+  // enter through their existing, separately bounded unlock schedule.
+  else if(week===52){
+   const activeLegends=people.filter(p=>p.person_id.startsWith("legend:")).length-
+    retired.filter(personId=>personId.startsWith("legend:")).length;
+   const regularTalent=alive-activeLegends;
+   generated=Math.max(0,Math.min(2,target+8-regularTalent));
+   annualIntake=generated>0;
   }
  }
  if(generated>0){
@@ -221,6 +238,7 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
    const seq=weekIndex*2+i+1;
    return originalGeneratedProspect({seed:clocks[0]!.seed,weekIndex,sequence:seq,
     personId:`generated-${weekIndex}-${i+1}`,
+    division:annualIntake?(i===0?"WOMEN":"MEN"):undefined,
     marketIds:market.map(x=>x.market_id)});
   });
   const inserted=await tx.query<{person_id:string}>(`

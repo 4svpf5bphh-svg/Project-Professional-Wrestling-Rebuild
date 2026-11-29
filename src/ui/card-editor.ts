@@ -1847,6 +1847,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
            typeof beat.objective}:beat;
        editSegment(segment,{scene:{...scene,purpose:why},creativeBeat});
       },!mutable())));
+     if(scene.purpose==="ANNOUNCE_TITLE_OPPORTUNITY")
+      controls.append(el("p","ppw-angle-guidance","Cast the wrestler alone. A certified promo or interview can announce their agreed Backstage title opportunity."));
      controls.append(el("p","ppw-angle-guidance ppw-angle-purpose-disclaimer",
       "This is the booker's intention, not a guaranteed reaction or result."));
     }

@@ -1,0 +1,124 @@
+{
+  "companies": 2,
+  "replicate": "two",
+  "home": {
+    "path": "/api/session",
+    "status": 200,
+    "bytes": 1699,
+    "sqlStatements": 3,
+    "sqlResultRows": 3,
+    "sqlChangedRows": 0,
+    "sqlResultBytes": 1732,
+    "milliseconds": 1737.92
+  },
+  "business": {
+    "path": "/api/card",
+    "status": 200,
+    "bytes": 2642,
+    "sqlStatements": 4,
+    "sqlResultRows": 2,
+    "sqlChangedRows": 0,
+    "sqlResultBytes": 2164,
+    "milliseconds": 181.42
+  },
+  "forecastWeeks": 6,
+  "planner": {
+    "path": "/api/card",
+    "status": 200,
+    "bytes": 3556,
+    "sqlStatements": 4,
+    "sqlResultRows": 5,
+    "sqlChangedRows": 0,
+    "sqlResultBytes": 1879,
+    "milliseconds": 62.85
+  },
+  "booking": {
+    "path": "/api/card",
+    "status": 200,
+    "bytes": 1085,
+    "sqlStatements": 6,
+    "sqlResultRows": 1,
+    "sqlChangedRows": 0,
+    "sqlResultBytes": 956,
+    "milliseconds": 92.72
+  },
+  "preparation": [
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 145,
+      "sqlStatements": 15,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 4,
+      "sqlResultBytes": 1079,
+      "milliseconds": 115.24
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 236,
+      "sqlStatements": 13,
+      "sqlResultRows": 8,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1248,
+      "milliseconds": 76.35
+    }
+  ],
+  "settledBusiness": {
+    "path": "/api/card",
+    "status": 200,
+    "bytes": 5780,
+    "sqlStatements": 4,
+    "sqlResultRows": 5,
+    "sqlChangedRows": 0,
+    "sqlResultBytes": 5464,
+    "milliseconds": 67.06
+  },
+  "weekly": {
+    "requests": 4,
+    "bytes": 940,
+    "sqlStatements": 578,
+    "sqlResultRows": 636,
+    "sqlChangedRows": 228,
+    "sqlResultBytes": 112366,
+    "milliseconds": 4916.08
+  },
+  "facts": {
+    "certified": 2,
+    "week": 2,
+    "shows": 2
+  },
+  "careerProject": {
+    "profile": {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 1763,
+      "sqlStatements": 7,
+      "sqlResultRows": 3,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1220,
+      "milliseconds": 119.72
+    },
+    "save": {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 59,
+      "sqlStatements": 8,
+      "sqlResultRows": 4,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 156,
+      "milliseconds": 75.7
+    },
+    "activeProfile": {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 1872,
+      "sqlStatements": 7,
+      "sqlResultRows": 3,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1329,
+      "milliseconds": 66.41
+    }
+  },
+  "providerRequests": 0
+}

@@ -41,8 +41,20 @@ try{
   const business=host.samples.at(-1);
   await body(await card("planner"));
   const planner=host.samples.at(-1);
-  const edit=await body(await card("load"));
+  let edit=await body(await card("load"));
   const booking=host.samples.at(-1);
+  let careerProjectSample;
+  if(process.env.PPW_M11_BENCHMARK_PROJECTS==="1"){
+   const profile=await body(await card("wrestlerProfile",{personId:"will-ospreay"}));
+   const before=host.samples.at(-1);
+   const set=await body(await card("saveCareerProject",{personId:"will-ospreay",action:"SET",
+    approach:"TELEVISION",expectedRevision:profile.worldRevision,requestId:"bench-career-project"}));
+   assert.equal(set.status,"APPLIED");
+   const save=host.samples.at(-1);
+   await body(await card("wrestlerProfile",{personId:"will-ospreay"}));
+   careerProjectSample={profile:before,save,activeProfile:host.samples.at(-1)};
+   edit=await body(await card("load"));
+  }
   const participant=(personId:string)=>({personId,contractId:"deal-"+personId});
   const pair=[participant("samoa-joe"),participant("will-ospreay")];
   const match={matchType:"SINGLES",family:"INDIVIDUAL",participants:pair,
@@ -81,7 +93,8 @@ try{
   const settledBusiness=host.samples.at(-1);
   assert.equal(host.providerRequests,0);
   console.log(JSON.stringify({companies,replicate,home,business,forecastWeeks,planner,booking,preparation,settledBusiness,
-   weekly:{...weekly,milliseconds},facts,providerRequests:host.providerRequests}));
+   weekly:{...weekly,milliseconds},facts,
+   ...(careerProjectSample?{careerProject:careerProjectSample}:{}),providerRequests:host.providerRequests}));
  }finally{
   await browser.dispose();
   await host.close();

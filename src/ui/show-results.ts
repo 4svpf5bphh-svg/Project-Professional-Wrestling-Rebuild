@@ -371,8 +371,17 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   target?.querySelector("summary")?.focus({preventScroll:true});
   target?.scrollIntoView({block:"start",behavior:"instant"});
  }
- if(featured.length){
+ const careerMoments=show.careerBreakthroughs??[];
+ if(featured.length||careerMoments.length){
   append(highlights,node("h2","ppw-ringside-heading","The moments that mattered"));
+  for(const moment of careerMoments){
+   const card=node("article","ppw-ringside-moment");
+   const copy=node("div","ppw-ringside-moment-copy");
+   append(copy,node("h3","",moment.name+" breaks through"),
+    node("p","","A featured performance after two earlier weeks of strong support."),
+    control("Read the breakthrough match","ppw-ringside-text-button",()=>openMoment(moment.slotId)));
+   card.append(copy);highlights.append(card);
+  }
   for(const item of featured){
    const article=node("article","ppw-ringside-moment");
    article.dataset.slotId=item.slotId;
@@ -515,6 +524,13 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
  management.append(node("span","ppw-eyebrow","PPW / MANAGEMENT"),
   node("h2","","POST-SHOW MANAGEMENT BRIEF"));
  // The historical show report does not claim these concerns are still live.
+ for(const moment of careerMoments){
+  const note=node("div","ppw-post-show-road-agent");
+  note.append(node("h3","",moment.name+" earned a bigger look"),
+   node("p","","The crowd has responded over several weeks. Review their next programme and current deal before making a new commitment."));
+  if(openWrestler)note.append(control("View career","ppw-ringside-text-button",()=>openWrestler(moment.personId)));
+  management.append(note);
+ }
  const handoff=postShowHandoff(show);
  const snapshot=projectPostShowScorecard(show);
  const overview=node("section","ppw-manager-snapshot");

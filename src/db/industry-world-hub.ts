@@ -110,7 +110,7 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
     AND promotion.promotion_id=e.payload->>'promotionId'
    WHERE e.world_id=$1 AND (e.year,e.week)>=($2::integer,$3::integer)
     AND (e.year,e.week)<=($4::integer,$5::integer)
-    AND e.event_type IN ('WRESTLER_RETIRED','WRESTLER_DEBUTED',
+    AND e.event_type IN ('WRESTLER_RETIRED','WRESTLER_DEBUTED','CAREER_BREAKTHROUGH',
      'LEGEND_ARRIVED','CAREER_STAGE_CHANGED','PROMOTION_TIER_CHANGED','PROMOTION_RESTRUCTURED',
      'PROMOTION_ENTERED_DORMANCY','PROMOTION_RECOVERED_FROM_DISTRESS')
     AND (e.event_type<>'CAREER_STAGE_CHANGED' OR

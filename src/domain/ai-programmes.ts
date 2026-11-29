@@ -70,7 +70,8 @@ export function startAiProgramme(input: {
   (score(b) - Number(usedRecently.has(b.personId)) * 20) -
   (score(a) - Number(usedRecently.has(a.personId)) * 20) || a.personId.localeCompare(b.personId));
  const headliners = order(input.strategy.identity === "WORKRATE" ? wrestling : attackPersona);
- const prospect = order(p => p.matchCraft * .42 + p.momentum * .35 - p.popularity * .23 +
+ const prospect = order(p => p.matchCraft * .32 + p.momentum * .27 - p.popularity * .19 +
+  (input.strategy.identity === "WORKRATE" ? p.matchCraft : p.presentation) * .18 +
   (p.careerStage === "PROSPECT" ? 16 : 0));
  const options: Array<{ blueprint: string; format: ProgrammeFormat; a: string[]; b: string[];
   title: string | null; weight: number }> = [];
@@ -95,13 +96,14 @@ export function startAiProgramme(input: {
  const lead = prospect[0]!;
  const foil = headliners.find(p => p.personId !== lead.personId && p.bookingDivision === lead.bookingDivision);
  const veteran = prospect.find(p => p.careerStage === "PROSPECT" &&
-  headliners.some(v => v.careerStage === "VETERAN" && v.bookingDivision === p.bookingDivision));
+  headliners.some(v => v.careerStage === "VETERAN" && v.bookingDivision === p.bookingDivision && v.matchCraft >= p.matchCraft+8));
  const established = veteran && headliners.find(p => p.careerStage === "VETERAN" &&
-  p.bookingDivision === veteran.bookingDivision);
+  p.bookingDivision === veteran.bookingDivision && p.matchCraft >= veteran.matchCraft+8);
  if (veteran && established) {
   offer("GENERATIONS", "RIVALRY", [veteran.personId], [established.personId],
    input.strategy.focus === "BUILD_STARS" ? 20 : 8);
-  offer("MENTOR", "RELATIONSHIP", [veteran.personId, established.personId], [], 12);
+  offer("MENTOR", "RELATIONSHIP", [veteran.personId, established.personId], [],
+   input.strategy.focus === "BUILD_STARS" ? 18 : 10);
  }
  if (foil) offer(foil.popularity - lead.popularity >= 14 ? "UNDERDOG" : "RESPECT",
   "RIVALRY", [lead.personId], [foil.personId], input.strategy.identity === "WORKRATE" ? 22 : 10);

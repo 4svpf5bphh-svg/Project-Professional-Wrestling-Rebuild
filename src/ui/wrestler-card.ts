@@ -14,6 +14,7 @@ export interface WrestlerCardModel{
  inRingQuality?:number|null;matchCraft?:number|null;presentation?:number|null;
  remainingDates?:number|null;available?:boolean;reason?:string|null;
  championships?:readonly string[]|null;
+ development?:"ACTIVE"|"PAUSED";
 }
 export function wrestlerLabel(value:string|null|undefined):string{
  return value?value.replaceAll("_"," ").toLowerCase()
@@ -81,6 +82,7 @@ export function createWrestlerCard(p:WrestlerCardModel,options:{
     p.alignment.toUpperCase()==="TWEENER"?"TWEENER":wrestlerLabel(p.alignment).toUpperCase());
   badges.append(badge);
  }
+ if(p.development)badges.append(span("ppw-wrestler-status",p.development==="ACTIVE"?"Career project":"Project paused"));
  if(p.promotion)badges.append(span("ppw-wrestler-promotion",p.promotion));
  if(p.championships?.length){
   const crown=span("ppw-wrestler-champion",p.championships.length===1?"CHAMPION":p.championships.length+"× CHAMPION");

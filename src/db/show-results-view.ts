@@ -69,6 +69,7 @@ export interface CompletedWeekShow{
  showId:string;year:number;week:number;showName:string;
  bookingClass?:"REGULAR"|"PREMIUM";broadcastFormat?:"TV"|"PPV";
 }
+type ShowCareerBreakthrough={personId:string;name:string;slotId:string};
 export interface CompletedShowView {
  showId:string;year:number;week:number;crowdResponse:number;
  showName?:string;bookingClass?:"REGULAR"|"PREMIUM";
@@ -76,6 +77,7 @@ export interface CompletedShowView {
  promotionName?:string;broadcastPackage?:string|null;
  /** Owned named PPV branding takes precedence over account-wide Results Skin. */
  eventPosterStyle?:string|null;
+ careerBreakthroughs?:ShowCareerBreakthrough[];
  matchCount:number;angleCount:number;entries:ShowResultEntry[];staffReport?:RoadAgentReport|null;
  weekShows?:CompletedWeekShow[];
  /** One saved event-time 20B bundle; never triggers generation when read. */
@@ -117,6 +119,7 @@ export async function readCompletedShowView(
     appearance_fees:string|null;total_cost:string|null;
     net_result:string|null;incremental_cash:string|null;
     shortform_json:unknown|null;shortform_state:string|null;
+    career_breakthroughs:ShowCareerBreakthrough[]|null;
     week_shows:CompletedWeekShow[]|null;
     weekly_threads:{story:WeeklyStory;copy:unknown}[]|null}>(`
    SELECT c.receipt_json,d.show_name,d.booking_class,skin.style AS results_skin,
@@ -138,6 +141,16 @@ export async function readCompletedShowView(
     economics.production_cost::text,economics.travel_cost::text,
     economics.appearance_fees::text,economics.total_cost::text,
     economics.net_result::text,economics.incremental_cash::text,
+    (SELECT jsonb_agg(to_jsonb(moment) ORDER BY moment.name,moment."personId")
+     FROM (
+      SELECT person.person_id AS "personId",person.name,event.payload->>'slotId' AS "slotId"
+      FROM ppw_ledger_events event JOIN ppw_people person ON person.world_id=event.world_id
+       AND person.person_id=event.payload->>'personId'
+      WHERE event.world_id=c.world_id AND event.year=c.year AND event.week=c.week
+       AND event.event_type='CAREER_BREAKTHROUGH' AND event.payload->>'showId'=c.show_id
+       AND event.payload->>'promotionId'=c.promotion_id
+      ORDER BY event.event_id LIMIT 3
+     ) moment) AS career_breakthroughs,
     report.analysis_json AS staff_report,
     gorilla.log_json AS gorilla_log,
     voices.copy_json AS shortform_json,
@@ -541,6 +554,7 @@ export async function readCompletedShowView(
     netResult:rows[0]!.net_result!,
     incrementalCash:rows[0]!.incremental_cash!
    },
+   ...(rows[0]!.career_breakthroughs?.length?{careerBreakthroughs:rows[0]!.career_breakthroughs}:{}),
    matchCount:receipt.matches.length,
    angleCount:receipt.segments.length,entries,staffReport:rows[0]!.staff_report,
    ...((rows[0]!.week_shows?.length??0)>1?{weekShows:rows[0]!.week_shows!}:{}),

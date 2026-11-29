@@ -34,13 +34,30 @@ test("An on-camera target gets a smaller genuine reaction; an unseen target gets
 test("Repetitive angles cannot farm extreme gains or double-count one booked identity",()=>{
  const spots=Array.from({length:20},(_,i)=>({
   ...spoken,slotId:"segment-"+i,targetIds:[],crowdResponse:100,
-  ratingStars:5
+  ratingStars:5,audienceReaction:{taste:"STORIES" as const,reason:"ESCALATION" as const,investment:90}
  }));
- const earned=deriveCertifiedOvernessChanges([] ,spots);
- assert.equal(earned.length,1);
- assert.ok(earned[0]!.overnessDelta<=3.5);
- assert.ok(earned[0]!.gimmickDelta<=3.5);
+ const [earned]=deriveCertifiedOvernessChanges([],spots);
+ const [single]=deriveCertifiedOvernessChanges([],spots.slice(0,1));
+ assert.equal(earned!.overnessDelta,single!.overnessDelta);
+ assert.equal(earned!.standout,single!.standout);
+ assert.ok(earned!.standout>0);
+ assert.ok(earned!.gimmickDelta<=3.5);
  assert.throws(()=>deriveCertifiedOvernessChanges([fight,fight],[]),/Invalid/);
  assert.throws(()=>deriveCertifiedOvernessChanges([],[{...spoken,
   targetIds:["a"]}]),/Invalid/);
+});
+test("A familiar pairing cools only when its certified crowd response or investment fades",()=>{
+ const beat={...fight,crowdResponse:95,ratingStars:4.75,
+  audienceReaction:{taste:"STORIES" as const,reason:"FAMILIAR" as const,investment:77}};
+ const [steady]=deriveCertifiedOvernessChanges([beat],[]);
+ const [stale]=deriveCertifiedOvernessChanges([{...beat,crowdResponse:71,
+  audienceReaction:{...beat.audienceReaction,investment:53}}],[]);
+ const [renewed]=deriveCertifiedOvernessChanges([{...beat,
+  audienceReaction:{...beat.audienceReaction,reason:"ESCALATION"}}],[]);
+ assert.equal(steady!.staleCooling,0);
+ assert.equal(steady!.standout,0);
+ assert.ok(stale!.staleCooling>0);
+ assert.ok(renewed!.standout>0);
+ assert.equal(renewed!.staleCooling,0);
+ assert.equal(renewed!.gimmickDelta,steady!.gimmickDelta);
 });

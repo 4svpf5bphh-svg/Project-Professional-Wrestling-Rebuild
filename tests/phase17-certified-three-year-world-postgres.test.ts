@@ -11,6 +11,7 @@ import {lockWorldWeek} from "../src/db/world-lock.js";
 import {driveWorldResolution} from "../src/db/world-resolution-pipeline.js";
 import {MeasuredQuerySession} from "../src/db/query-meter.js";
 import {captureBalanceSnapshot} from "./fixtures/world-balance-snapshot.js";
+import {createCertifiedOvernessRecorder} from "./fixtures/certified-overness-snapshot.js";
 const url=process.env.PPW_NEON_TEST_URL;
 const normalSeed=process.env.PPW_BALANCE_SEED;
 
@@ -39,6 +40,8 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
  const world=original?.world.id??
   (seed===null?"phase17-three-year-"+randomUUID():"milestone5-balance-"+seed);
  const db=postgresPool(url!,4);
+ const recordOverness=process.env.PPW_BALANCE_OVERNESS==="1"?
+  createCertifiedOvernessRecorder(db.pool,world):undefined;
  let ownsWorld=false;
  const activeMeter:{session?:MeasuredQuerySession;writes:number}={writes:0};
  const pool:TransactionPool={async connect(){
@@ -96,6 +99,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   });
   if(seed!==null)console.log("Balance snapshot",JSON.stringify(
    await captureBalanceSnapshot(db.pool,world,0)));
+  await recordOverness?.(0);
   for(let week=1;week<=weeks;week++){
    const calendarYear=Math.floor((week-1)/52)+1;
    const calendarWeek=(week-1)%52+1;
@@ -149,6 +153,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    if(seed!==null&&week%13===0)console.log("Balance snapshot",JSON.stringify(
     await captureBalanceSnapshot(db.pool,world,week)));
    assert.equal(published,true,"World did not publish Week "+week+": "+trace.join(", "));
+   await recordOverness?.(week);
    for(const step of ["ASSESS_CONTINUITY","FINALIZE_PREPARED_SHOWS","BEGIN_RESOLUTION",
     "GENERATE_STAFF_AND_AI_CARDS",
     "CLEAR_RESOURCES",
@@ -219,6 +224,35 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   diagnostic("all weeks certified",{weeks});
   assert.equal(snapshots.length,weeks);
   assert.notEqual(snapshots[weeks-1]!.cash,snapshots[0]!.cash);
+  if(weeks>=52){
+   const [renewal]=await withWorldTransaction(db.pool,tx=>tx.query<{
+    target:number|null;active:number;active_legends:number;retired:number;generated:number;generated_women:number;
+    generated_men:number;intake_seasons:number;breakthroughs:number;mean_craft:number;
+   }>(`
+    SELECT w.talent_population_target AS target,
+     count(*) FILTER(WHERE p.status<>'RETIRED')::integer AS active,
+     count(*) FILTER(WHERE p.status<>'RETIRED' AND p.person_id LIKE 'legend:%')::integer AS active_legends,
+     count(*) FILTER(WHERE p.status='RETIRED')::integer AS retired,
+     count(*) FILTER(WHERE p.generated_talent)::integer AS generated,
+     count(*) FILTER(WHERE p.generated_talent AND p.booking_division='WOMEN')::integer AS generated_women,
+     count(*) FILTER(WHERE p.generated_talent AND p.booking_division='MEN')::integer AS generated_men,
+     count(DISTINCT p.debut_week_index/52) FILTER(WHERE p.generated_talent
+      AND p.debut_week_index>=0)::integer AS intake_seasons,
+     round(avg(p.match_craft)::numeric,2)::float8 AS mean_craft,
+     (SELECT count(*)::integer FROM ppw_ledger_events e WHERE e.world_id=w.world_id
+      AND e.event_type='CAREER_BREAKTHROUGH') AS breakthroughs
+    FROM ppw_worlds w JOIN ppw_people p USING(world_id)
+    WHERE w.world_id=$1 GROUP BY w.world_id`,[world]));
+   console.log("Milestone 11 talent renewal",JSON.stringify(renewal));
+   if(!original){
+    assert.ok(renewal?.target);
+    assert.ok(renewal.active-renewal.active_legends<=renewal.target+8,
+     "The regular career population must stay within the seasonal intake reserve");
+    assert.ok(renewal.generated_women>0&&renewal.generated_men>0,"Both divisions gain fresh prospects");
+    assert.ok(renewal.intake_seasons>=Math.floor(weeks/52),"First seasons must renew even before vacancies");
+   }
+   console.log("Milestone 11 career distribution",JSON.stringify(await captureBalanceSnapshot(db.pool,world,weeks)));
+  }
   if(original||weeks<52)return;
   const ppvs=await withWorldTransaction(db.pool,tx=>tx.query<{
    promotion_id:string;name:string|null

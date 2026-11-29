@@ -6,7 +6,7 @@ import {authoredPersonaForPerson} from "./generated-prospect-identity.js";
 const FIRST=["Mason","Kai","Noah","Jett","Mila","Sasha","Remy","Nico","Aria","Zane","Ivy","Rex"];
 const LAST=["Hale","Vega","Monroe","Rook","Ash","Voss","Lane","Morrow","Blaze","Rhodes","Nova","West"];
 export function originalGeneratedProspect(input:{seed:string|number;weekIndex:number;
- sequence:number;personId:string;marketIds:readonly string[]}){
+ sequence:number;personId:string;marketIds:readonly string[];division?:"WOMEN"|"MEN"}){
  if(!input.personId||input.personId.length>200||!input.marketIds.length||
   input.marketIds.length>128||input.marketIds.some(x=>!x)||
   !Number.isSafeInteger(input.sequence)||input.sequence<1||
@@ -26,7 +26,7 @@ export function originalGeneratedProspect(input:{seed:string|number;weekIndex:nu
    schedule:stat(20,90),loyalty:stat(20,90),exposure:stat(35,96)}};
  // The original sim did not specify prospect division/alignment.
  // Seed each fictional identity stably, rather than cloning an existing wrestler.
- const division=deterministicSeedFromText(input.personId+":division")%3===0?"WOMEN":"MEN";
+ const division=input.division??(deterministicSeedFromText(input.personId+":division")%3===0?"WOMEN":"MEN");
  const alignment=deterministicSeedFromText(input.personId+":alignment")%4===0?"HEEL":"FACE";
  const persona=authoredPersonaForPerson(p);
  return {...p,division,alignment,persona};

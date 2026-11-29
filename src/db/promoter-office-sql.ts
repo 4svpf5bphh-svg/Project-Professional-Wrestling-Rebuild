@@ -1,3 +1,4 @@
+import type {CareerApproach,CareerObservation} from "../domain/career-project.js";
 import type {BookingPromiseDecision,UpcomingPromiseBooking} from "../domain/backstage-booking-commitment.js";
 import {plannedPromiseBookingSql} from "./backstage-promise-sql.js";
 
@@ -19,6 +20,9 @@ export interface OfficePromise {
  planned:UpcomingPromiseBooking|null;
 }
 
+export interface OfficeCareerProject {
+ personId:string;name:string;approach:CareerApproach;recent:CareerObservation["response"]|null;
+}
 export interface OfficeMedicalHold {
  showId:string;
  showName:string;
@@ -37,6 +41,13 @@ export interface OfficeMedicalHold {
 const now="((w.year-1)*52+w.week-1)";
 export const promoterOfficeSql=`
  SELECT
+  (SELECT jsonb_build_object('personId',p.person_id,'name',person.name,
+    'approach',p.approach,'recent',p.observations->-1->>'response')
+   FROM ppw_career_projects p
+   JOIN ppw_people person ON person.world_id=p.world_id AND person.person_id=p.person_id
+   WHERE p.world_id=w.world_id AND p.promotion_id=owned.promotion_id AND NOT p.paused
+    AND (p.observations->-1->>'weekIndex')::integer=${now}-1
+   ORDER BY (p.observations->-1->>'response'='COOL') DESC,p.slot LIMIT 1) AS development,
   (SELECT jsonb_build_object('programmeId',p.programme_id,'cast',performers.names,
     'titleName',p.title_name,'heat',p.heat) ||
     CASE WHEN p.payoff_week IS NULL THEN '{}'::jsonb

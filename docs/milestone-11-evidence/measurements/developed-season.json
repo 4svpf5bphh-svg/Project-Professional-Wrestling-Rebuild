@@ -1,0 +1,695 @@
+{
+  "facts": {
+    "next_week": 14,
+    "certified": 13,
+    "breakthroughs": 1,
+    "ai_shows": 13,
+    "agreed": {
+      "appearanceFee": 1750,
+      "weeklyGuarantee": 1250
+    }
+  },
+  "outcomes": [
+    {
+      "week": 1,
+      "winner": "Will Ospreay",
+      "crowd": 44.5,
+      "stars": 3,
+      "overness": 46.12,
+      "craft": 77.0471,
+      "recognition": 50.04,
+      "popularity": 52.02,
+      "marketWeeklyValue": 4960,
+      "breakthrough": null,
+      "project": {
+        "paused": false,
+        "approach": "MENTORSHIP",
+        "mentorId": "samoa-joe",
+        "mentorName": "Samoa Joe",
+        "observations": [],
+        "startedWeekIndex": 0
+      }
+    },
+    {
+      "week": 2,
+      "winner": "Samoa Joe",
+      "crowd": 77.7,
+      "stars": 4.75,
+      "overness": 47.61,
+      "craft": 77.1138,
+      "recognition": 50.08,
+      "popularity": 52.07,
+      "marketWeeklyValue": 4963,
+      "breakthrough": null,
+      "project": {
+        "paused": false,
+        "approach": "MENTORSHIP",
+        "mentorId": "samoa-joe",
+        "mentorName": "Samoa Joe",
+        "observations": [
+          {
+            "kind": "MATCH",
+            "crowd": 77.7,
+            "stars": 4.75,
+            "result": "LOSS",
+            "showId": "tv-2",
+            "slotId": "main",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 1,
+            "matchCraftLesson": true
+          }
+        ],
+        "startedWeekIndex": 0
+      }
+    },
+    {
+      "week": 3,
+      "winner": "Samoa Joe",
+      "crowd": 79,
+      "stars": 5,
+      "overness": 49.2,
+      "craft": 77.1823,
+      "recognition": 50.12,
+      "popularity": 52.13,
+      "marketWeeklyValue": 4967,
+      "breakthrough": null,
+      "project": {
+        "paused": false,
+        "approach": "MENTORSHIP",
+        "mentorId": "samoa-joe",
+        "mentorName": "Samoa Joe",
+        "observations": [
+          {
+            "kind": "MATCH",
+            "crowd": 77.7,
+            "stars": 4.75,
+            "result": "LOSS",
+            "showId": "tv-2",
+            "slotId": "main",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 1,
+            "matchCraftLesson": true
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 79,
+            "stars": 5,
+            "result": "LOSS",
+            "showId": "tv-3",
+            "slotId": "main",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 2,
+            "matchCraftLesson": true
+          }
+        ],
+        "startedWeekIndex": 0
+      }
+    },
+    {
+      "week": 4,
+      "winner": "Samoa Joe",
+      "crowd": 85.4,
+      "stars": 4.5,
+      "overness": 50.88,
+      "craft": 77.2466,
+      "recognition": 51.41,
+      "popularity": 52.18,
+      "marketWeeklyValue": 5017,
+      "breakthrough": {
+        "week": 4,
+        "year": 1,
+        "yours": true,
+        "showName": "Ascension",
+        "promotion": "Crown Wrestling"
+      },
+      "project": {
+        "paused": false,
+        "approach": "MENTORSHIP",
+        "mentorId": "samoa-joe",
+        "mentorName": "Samoa Joe",
+        "observations": [
+          {
+            "kind": "MATCH",
+            "crowd": 77.7,
+            "stars": 4.75,
+            "result": "LOSS",
+            "showId": "tv-2",
+            "slotId": "main",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 1,
+            "matchCraftLesson": true
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 79,
+            "stars": 5,
+            "result": "LOSS",
+            "showId": "tv-3",
+            "slotId": "main",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 2,
+            "matchCraftLesson": true
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 85.4,
+            "stars": 4.5,
+            "result": "LOSS",
+            "showId": "tv-4",
+            "slotId": "main",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 3,
+            "matchCraftLesson": true
+          }
+        ],
+        "startedWeekIndex": 0
+      }
+    },
+    {
+      "week": 5,
+      "winner": "Samoa Joe",
+      "crowd": 82.4,
+      "stars": 4.25,
+      "overness": 52.4,
+      "craft": 77.3088,
+      "recognition": 51.45,
+      "popularity": 52.23,
+      "marketWeeklyValue": 5020,
+      "breakthrough": {
+        "week": 4,
+        "year": 1,
+        "yours": true,
+        "showName": "Ascension",
+        "promotion": "Crown Wrestling"
+      },
+      "project": {
+        "paused": false,
+        "approach": "MENTORSHIP",
+        "mentorId": "samoa-joe",
+        "mentorName": "Samoa Joe",
+        "observations": [
+          {
+            "kind": "MATCH",
+            "crowd": 77.7,
+            "stars": 4.75,
+            "result": "LOSS",
+            "showId": "tv-2",
+            "slotId": "main",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 1,
+            "matchCraftLesson": true
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 79,
+            "stars": 5,
+            "result": "LOSS",
+            "showId": "tv-3",
+            "slotId": "main",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 2,
+            "matchCraftLesson": true
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 85.4,
+            "stars": 4.5,
+            "result": "LOSS",
+            "showId": "tv-4",
+            "slotId": "main",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 3,
+            "matchCraftLesson": true
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 82.4,
+            "stars": 4.25,
+            "result": "LOSS",
+            "showId": "tv-5",
+            "slotId": "main",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 4,
+            "matchCraftLesson": true
+          }
+        ],
+        "startedWeekIndex": 0
+      }
+    },
+    {
+      "week": 6,
+      "winner": "Samoa Joe",
+      "crowd": 86,
+      "stars": 4.75,
+      "overness": 54.16,
+      "craft": 77.369,
+      "recognition": 51.49,
+      "popularity": 52.29,
+      "marketWeeklyValue": 5024,
+      "breakthrough": {
+        "week": 4,
+        "year": 1,
+        "yours": true,
+        "showName": "Ascension",
+        "promotion": "Crown Wrestling"
+      },
+      "project": {
+        "paused": false,
+        "approach": "TELEVISION",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [
+          {
+            "kind": "MATCH",
+            "crowd": 86,
+            "stars": 4.75,
+            "result": "LOSS",
+            "showId": "tv-6",
+            "slotId": "main",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 5,
+            "matchCraftLesson": false
+          }
+        ],
+        "startedWeekIndex": 5
+      }
+    },
+    {
+      "week": 7,
+      "winner": "Samoa Joe",
+      "crowd": 76.6,
+      "stars": 4.25,
+      "overness": 55.48,
+      "craft": 77.4252,
+      "recognition": 51.53,
+      "popularity": 52.33,
+      "marketWeeklyValue": 5027,
+      "breakthrough": {
+        "week": 4,
+        "year": 1,
+        "yours": true,
+        "showName": "Ascension",
+        "promotion": "Crown Wrestling"
+      },
+      "project": {
+        "paused": true,
+        "approach": "TELEVISION",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [
+          {
+            "kind": "MATCH",
+            "crowd": 86,
+            "stars": 4.75,
+            "result": "LOSS",
+            "showId": "tv-6",
+            "slotId": "main",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 5,
+            "matchCraftLesson": false
+          }
+        ],
+        "startedWeekIndex": 5
+      }
+    },
+    {
+      "week": 8,
+      "winner": "Samoa Joe",
+      "crowd": 84.6,
+      "stars": 4.75,
+      "overness": 57.2,
+      "craft": 77.4851,
+      "recognition": 51.57,
+      "popularity": 52.39,
+      "marketWeeklyValue": 5031,
+      "breakthrough": {
+        "week": 4,
+        "year": 1,
+        "yours": true,
+        "showName": "Ascension",
+        "promotion": "Crown Wrestling"
+      },
+      "project": {
+        "paused": false,
+        "approach": "TELEVISION",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [
+          {
+            "kind": "MATCH",
+            "crowd": 86,
+            "stars": 4.75,
+            "result": "LOSS",
+            "showId": "tv-6",
+            "slotId": "main",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 5,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "MATCH",
+            "crowd": 84.6,
+            "stars": 4.75,
+            "result": "LOSS",
+            "showId": "tv-8",
+            "slotId": "main",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 7,
+            "matchCraftLesson": false
+          }
+        ],
+        "startedWeekIndex": 5
+      }
+    },
+    {
+      "week": 9,
+      "winner": "Samoa Joe",
+      "crowd": 76.5,
+      "stars": 4.5,
+      "overness": 59.07,
+      "craft": 77.5429,
+      "recognition": 51.61,
+      "popularity": 52.44,
+      "marketWeeklyValue": 5034,
+      "breakthrough": {
+        "week": 4,
+        "year": 1,
+        "yours": true,
+        "showName": "Ascension",
+        "promotion": "Crown Wrestling"
+      },
+      "project": {
+        "paused": false,
+        "approach": "CHARACTER",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [
+          {
+            "kind": "ANGLE",
+            "crowd": 68.2,
+            "stars": 3.5,
+            "result": null,
+            "showId": "tv-9",
+            "slotId": "interview",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 8,
+            "matchCraftLesson": false
+          }
+        ],
+        "startedWeekIndex": 8
+      }
+    },
+    {
+      "week": 10,
+      "winner": "Samoa Joe",
+      "crowd": 80.3,
+      "stars": 4.5,
+      "overness": 61.06,
+      "craft": 77.6006,
+      "recognition": 51.65,
+      "popularity": 52.49,
+      "marketWeeklyValue": 5037,
+      "breakthrough": {
+        "week": 4,
+        "year": 1,
+        "yours": true,
+        "showName": "Ascension",
+        "promotion": "Crown Wrestling"
+      },
+      "project": {
+        "paused": false,
+        "approach": "CHARACTER",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [
+          {
+            "kind": "ANGLE",
+            "crowd": 68.2,
+            "stars": 3.5,
+            "result": null,
+            "showId": "tv-9",
+            "slotId": "interview",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 8,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "ANGLE",
+            "crowd": 68.7,
+            "stars": 3.5,
+            "result": null,
+            "showId": "tv-10",
+            "slotId": "interview",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 9,
+            "matchCraftLesson": false
+          }
+        ],
+        "startedWeekIndex": 8
+      }
+    },
+    {
+      "week": 11,
+      "winner": "Samoa Joe",
+      "crowd": 77.7,
+      "stars": 4.5,
+      "overness": 62.99,
+      "craft": 77.6581,
+      "recognition": 51.69,
+      "popularity": 52.54,
+      "marketWeeklyValue": 5041,
+      "breakthrough": {
+        "week": 4,
+        "year": 1,
+        "yours": true,
+        "showName": "Ascension",
+        "promotion": "Crown Wrestling"
+      },
+      "project": {
+        "paused": false,
+        "approach": "CHARACTER",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [
+          {
+            "kind": "ANGLE",
+            "crowd": 68.2,
+            "stars": 3.5,
+            "result": null,
+            "showId": "tv-9",
+            "slotId": "interview",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 8,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "ANGLE",
+            "crowd": 68.7,
+            "stars": 3.5,
+            "result": null,
+            "showId": "tv-10",
+            "slotId": "interview",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 9,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "ANGLE",
+            "crowd": 69.2,
+            "stars": 3.5,
+            "result": null,
+            "showId": "tv-11",
+            "slotId": "interview",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 10,
+            "matchCraftLesson": false
+          }
+        ],
+        "startedWeekIndex": 8
+      }
+    },
+    {
+      "week": 12,
+      "winner": "Samoa Joe",
+      "crowd": 80.5,
+      "stars": 4.75,
+      "overness": 65.06,
+      "craft": 77.7174,
+      "recognition": 51.73,
+      "popularity": 52.6,
+      "marketWeeklyValue": 5044,
+      "breakthrough": {
+        "week": 4,
+        "year": 1,
+        "yours": true,
+        "showName": "Ascension",
+        "promotion": "Crown Wrestling"
+      },
+      "project": {
+        "paused": false,
+        "approach": "CHARACTER",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [
+          {
+            "kind": "ANGLE",
+            "crowd": 68.2,
+            "stars": 3.5,
+            "result": null,
+            "showId": "tv-9",
+            "slotId": "interview",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 8,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "ANGLE",
+            "crowd": 68.7,
+            "stars": 3.5,
+            "result": null,
+            "showId": "tv-10",
+            "slotId": "interview",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 9,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "ANGLE",
+            "crowd": 69.2,
+            "stars": 3.5,
+            "result": null,
+            "showId": "tv-11",
+            "slotId": "interview",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 10,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "ANGLE",
+            "crowd": 69.7,
+            "stars": 3.5,
+            "result": null,
+            "showId": "tv-12",
+            "slotId": "interview",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 11,
+            "matchCraftLesson": false
+          }
+        ],
+        "startedWeekIndex": 8
+      }
+    },
+    {
+      "week": 13,
+      "winner": "Samoa Joe",
+      "crowd": 77.1,
+      "stars": 4.5,
+      "overness": 67,
+      "craft": 77.7746,
+      "recognition": 51.77,
+      "popularity": 52.65,
+      "marketWeeklyValue": 5047,
+      "breakthrough": {
+        "week": 4,
+        "year": 1,
+        "yours": true,
+        "showName": "Ascension",
+        "promotion": "Crown Wrestling"
+      },
+      "project": {
+        "paused": false,
+        "approach": "CHARACTER",
+        "mentorId": null,
+        "mentorName": null,
+        "observations": [
+          {
+            "kind": "ANGLE",
+            "crowd": 68.2,
+            "stars": 3.5,
+            "result": null,
+            "showId": "tv-9",
+            "slotId": "interview",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 8,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "ANGLE",
+            "crowd": 68.7,
+            "stars": 3.5,
+            "result": null,
+            "showId": "tv-10",
+            "slotId": "interview",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 9,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "ANGLE",
+            "crowd": 69.2,
+            "stars": 3.5,
+            "result": null,
+            "showId": "tv-11",
+            "slotId": "interview",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 10,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "ANGLE",
+            "crowd": 69.7,
+            "stars": 3.5,
+            "result": null,
+            "showId": "tv-12",
+            "slotId": "interview",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 11,
+            "matchCraftLesson": false
+          },
+          {
+            "kind": "ANGLE",
+            "crowd": 70.2,
+            "stars": 3.5,
+            "result": null,
+            "showId": "tv-13",
+            "slotId": "interview",
+            "response": "CONNECTED",
+            "showName": "Ascension",
+            "weekIndex": 12,
+            "matchCraftLesson": false
+          }
+        ],
+        "startedWeekIndex": 8
+      }
+    }
+  ],
+  "providerRequests": 0
+}
