@@ -77,7 +77,7 @@ assert.equal(taz.portraits[0].sha256,
 assert.ok(existsSync("dist/web/assets/legends/undertaker-immortal-card.webp"),
  "The original Undertaker pilot must remain intact");
 const sw=readFileSync("dist/web/sw.js","utf8");
-assert.match(sw,/ppw-static-shell-v9/);
+assert.match(sw,/ppw-static-shell-v10/);
 for(const file of ["apple-touch-icon.png","icon-192.png","icon-512.png"]){
  const bytes=readFileSync("dist/web/"+file);
  assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a",

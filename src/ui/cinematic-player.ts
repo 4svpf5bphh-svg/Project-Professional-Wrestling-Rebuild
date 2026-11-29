@@ -99,8 +99,9 @@ export function cinematicOffer(scope:CinematicScope|undefined,kind:CinematicKind
  const note=el("span","ppw-cinematic-note");
  const offer=button(label,()=>{
   if(active||seen(key))return;
-  remember(key);offer.disabled=true;
+  offer.disabled=true;
   playCinematic(kind,fallback=>{
+   remember(key);
    if(wrap.isConnected){
     offer.remove();note.textContent=fallback?"Film unavailable · certified moment shown":"Cinematic viewed";
     note.tabIndex=-1;note.focus({preventScroll:true});
