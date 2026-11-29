@@ -4,7 +4,7 @@ import {randomUUID} from "node:crypto";
 import {postgresPool} from "../src/db/postgres.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
-import {deriveCertifiedOvernessChanges} from "../src/domain/certified-overness.js";
+import {deriveCertifiedOvernessChanges,type CertifiedOvernessMatch} from "../src/domain/certified-overness.js";
 import {settleCertifiedTalentOvernessInTransaction}
  from "../src/db/certified-overness-settlement.js";
 const url=process.env.PPW_NEON_TEST_URL;
@@ -48,7 +48,7 @@ test("certified match+promo changes two present wrestlers in one atomic SQL writ
   assert.equal(after[2]!.gimmick_reception,null);
   await assert.rejects(withWorldTransaction(db.pool,tx=>
    settleCertifiedTalentOvernessInTransaction(tx,world,[
-    ...changes,{personId:"absent",overnessDelta:1,gimmickDelta:1}
+    ...changes,{...changes[0]!,personId:"absent"}
    ])),/performer missing/);
   const check=await withWorldTransaction(db.pool,tx=>tx.query<{
    person_id:string;overness:number|null;gimmick_reception:number|null}>(`
@@ -59,6 +59,56 @@ test("certified match+promo changes two present wrestlers in one atomic SQL writ
   await withWorldTransaction(db.pool,async tx=>{
    await tx.query("DELETE FROM ppw_people WHERE world_id=$1",[world]);
    await tx.query("DELETE FROM ppw_promotions WHERE world_id=$1",[world]);
+   await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[world]);
+  }).finally(()=>db.close());
+ }
+});
+
+test("ordinary credit tapers, established attraction survives a quiet spell, and fresh standout bookings can reach 100",{
+ skip:!url?"Disposable PostgreSQL required":false},async()=>{
+ const world="overness-curve-"+randomUUID(),db=postgresPool(url!,3);
+ const match={slotId:"main",personIds:["prospect","star"],crowdResponse:81,ratingStars:4,
+  audienceReaction:{taste:"STORIES" as const,reason:"STYLE_FIT" as const,investment:72}};
+ const settle=async (beat:CertifiedOvernessMatch)=>{
+  const changes=deriveCertifiedOvernessChanges([beat],[]);
+  await withWorldTransaction(db.pool,tx=>settleCertifiedTalentOvernessInTransaction(tx,world,changes));
+  return withWorldTransaction(db.pool,tx=>tx.query<{
+   person_id:string;overness:number;popularity:number;recognition:number;momentum:number;
+  }>(`SELECT person_id,overness,popularity,recognition,momentum FROM ppw_people
+   WHERE world_id=$1 ORDER BY person_id`,[world]));
+ };
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:world,name:"Overness progression",seed:15,rulesetVersion:"test"});
+   await tx.query(`INSERT INTO ppw_people
+    (world_id,person_id,name,career_stage,overness,popularity,recognition,momentum)
+    VALUES($1,'inactive','Inactive','VETERAN',82,80,84,55),
+     ($1,'prospect','Prospect','PROSPECT',54,47,42,62),
+     ($1,'star','Star','SPECIAL_ATTRACTION',97,90,92,77)`,[world]);
+  });
+  const [inactive,prospect,star]=await settle(match);
+  assert.ok(prospect!.overness>55);
+  assert.equal(star!.overness,97,"Ordinary appearances cannot farm the top of the scale");
+  const [,quietProspect,quietStar]=await settle({...match,crowdResponse:30,ratingStars:2});
+  assert.ok(quietProspect!.overness<prospect!.overness);
+  assert.ok(quietStar!.overness<97&&quietStar!.overness>96);
+  const stale={...match,crowdResponse:72,audienceReaction:{...match.audienceReaction,
+   reason:"FAMILIAR" as const,investment:53}};
+  const [,,firstStale]=await settle(stale);
+  const [,,secondStale]=await settle(stale);
+  assert.ok(secondStale!.overness<firstStale!.overness&&firstStale!.overness<quietStar!.overness);
+  const reinvented={...match,crowdResponse:99,ratingStars:5,
+   audienceReaction:{...match.audienceReaction,reason:"ESCALATION" as const,investment:86}};
+  const [,,recovered]=await settle(reinvented);
+  assert.ok(recovered!.overness>secondStale!.overness);
+  await settle(reinvented);
+  await settle(reinvented);
+  const [stillInactive,,peak]=await settle(reinvented);
+  assert.deepEqual(stillInactive,inactive);
+  assert.deepEqual(peak,{...star,overness:100});
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("DELETE FROM ppw_people WHERE world_id=$1",[world]);
    await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[world]);
   }).finally(()=>db.close());
  }

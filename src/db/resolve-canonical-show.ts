@@ -114,6 +114,7 @@ export async function resolveCanonicalShow(
        m.actualWinnerSide==="B"?[projectionMatch.personIds[1]!]:[]);
      return {slotId:m.matchId,personIds:people,
       crowdResponse:m.crowdResponse,ratingStars:matchStars.get(m.matchId)??0,
+      audienceReaction:m.audienceReaction,
       supportedUnderdogIds:m.audienceReaction?.supportedUnderdogIds,
       ...(winners.length?{winnerIds:winners}:{})};
     }),
@@ -124,7 +125,8 @@ export async function resolveCanonicalShow(
       targetIds:booked.targetIds,targetPresence:
        booked.targetPresence??(
         ["PROMO","INTERVIEW","CHALLENGE"].includes(booked.kind)?"MENTIONED":"ON_SCREEN"),
-      crowdResponse:s.crowdResponse,ratingStars:s.ratingStars??2.5};
+      crowdResponse:s.crowdResponse,ratingStars:s.ratingStars??2.5,
+      audienceReaction:s.audienceReaction};
     })
    );
    await settleCertifiedTalentOvernessInTransaction(tx,input.worldId,changeSet);

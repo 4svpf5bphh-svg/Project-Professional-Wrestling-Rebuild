@@ -11,6 +11,7 @@ import {lockWorldWeek} from "../src/db/world-lock.js";
 import {driveWorldResolution} from "../src/db/world-resolution-pipeline.js";
 import {MeasuredQuerySession} from "../src/db/query-meter.js";
 import {captureBalanceSnapshot} from "./fixtures/world-balance-snapshot.js";
+import {createCertifiedOvernessRecorder} from "./fixtures/certified-overness-snapshot.js";
 const url=process.env.PPW_NEON_TEST_URL;
 const normalSeed=process.env.PPW_BALANCE_SEED;
 
@@ -39,6 +40,8 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
  const world=original?.world.id??
   (seed===null?"phase17-three-year-"+randomUUID():"milestone5-balance-"+seed);
  const db=postgresPool(url!,4);
+ const recordOverness=process.env.PPW_BALANCE_OVERNESS==="1"?
+  createCertifiedOvernessRecorder(db.pool,world):undefined;
  let ownsWorld=false;
  const activeMeter:{session?:MeasuredQuerySession;writes:number}={writes:0};
  const pool:TransactionPool={async connect(){
@@ -96,6 +99,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   });
   if(seed!==null)console.log("Balance snapshot",JSON.stringify(
    await captureBalanceSnapshot(db.pool,world,0)));
+  await recordOverness?.(0);
   for(let week=1;week<=weeks;week++){
    const calendarYear=Math.floor((week-1)/52)+1;
    const calendarWeek=(week-1)%52+1;
@@ -149,6 +153,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    if(seed!==null&&week%13===0)console.log("Balance snapshot",JSON.stringify(
     await captureBalanceSnapshot(db.pool,world,week)));
    assert.equal(published,true,"World did not publish Week "+week+": "+trace.join(", "));
+   await recordOverness?.(week);
    for(const step of ["ASSESS_CONTINUITY","FINALIZE_PREPARED_SHOWS","BEGIN_RESOLUTION",
     "GENERATE_STAFF_AND_AI_CARDS",
     "CLEAR_RESOURCES",

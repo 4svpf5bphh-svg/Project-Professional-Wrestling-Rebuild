@@ -1,0 +1,1750 @@
+{
+  "worldSeed": 5711,
+  "signedSeed": 8213,
+  "percentiles": [
+    10,
+    50,
+    75,
+    90,
+    95,
+    100
+  ],
+  "overnessThresholds": [
+    90,
+    95,
+    100
+  ],
+  "worldReplays": {
+    "accepted": [
+      {
+        "week": 0,
+        "active": 643,
+        "overness": [
+          33.65,
+          54.1,
+          64.72,
+          72.85,
+          76.85,
+          85.6
+        ],
+        "atThresholds": [
+          0,
+          0,
+          0
+        ],
+        "reachedThresholdsWhileActive": [
+          0,
+          0,
+          0
+        ],
+        "popularity": [
+          19.0,
+          51.0,
+          71.0,
+          83.0,
+          87.0,
+          91
+        ],
+        "recognition": [
+          17.0,
+          49.0,
+          69.0,
+          81.0,
+          85.0,
+          89
+        ],
+        "cohorts": {},
+        "breakthroughs": 0,
+        "openingProspectBreakthroughs": 0,
+        "generatedProspects": {
+          "alive": 0,
+          "worked": 0,
+          "overnessMedian": null
+        }
+      },
+      {
+        "week": 13,
+        "active": 642,
+        "overness": [
+          33.88,
+          55.47,
+          68.42,
+          78.1,
+          82.35,
+          100
+        ],
+        "atThresholds": [
+          15,
+          2,
+          1
+        ],
+        "reachedThresholdsWhileActive": [
+          15,
+          2,
+          1
+        ],
+        "popularity": [
+          19.0,
+          51.0,
+          71.78,
+          83.07,
+          87.22,
+          91.07
+        ],
+        "recognition": [
+          17.0,
+          49.0,
+          69.78,
+          81.05,
+          85.22,
+          89.04
+        ],
+        "cohorts": {
+          "regular": {
+            "count": 42,
+            "startingMedian": 65.22,
+            "endingMedian": 76.07,
+            "changeP10P50P90": [
+              6.52,
+              11.25,
+              17.14
+            ],
+            "stillAtLeast75": 23
+          },
+          "inactive": {
+            "count": 398,
+            "startingMedian": 48.35,
+            "endingMedian": 48.35,
+            "changeP10P50P90": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "stillAtLeast75": 19
+          },
+          "established": {
+            "count": 46,
+            "startingMedian": 78.47,
+            "endingMedian": 82.88,
+            "changeP10P50P90": [
+              0.0,
+              5.15,
+              11.34
+            ],
+            "stillAtLeast75": 46
+          },
+          "regular_established": {
+            "count": 4,
+            "startingMedian": 77.97,
+            "endingMedian": 96.33,
+            "changeP10P50P90": [
+              16.48,
+              17.79,
+              19.88
+            ],
+            "stillAtLeast75": 4
+          },
+          "regular_opening_prospect": {
+            "count": 10,
+            "startingMedian": 66.72,
+            "endingMedian": 75.47,
+            "changeP10P50P90": [
+              6.61,
+              8.9,
+              10.29
+            ],
+            "stillAtLeast75": 5
+          }
+        },
+        "breakthroughs": 13,
+        "openingProspectBreakthroughs": 13,
+        "generatedProspects": {
+          "alive": 0,
+          "worked": 0,
+          "overnessMedian": null
+        }
+      },
+      {
+        "week": 52,
+        "active": 644,
+        "overness": [
+          34.63,
+          57.67,
+          74.31,
+          94.17,
+          100.0,
+          100
+        ],
+        "atThresholds": [
+          75,
+          62,
+          55
+        ],
+        "reachedThresholdsWhileActive": [
+          75,
+          62,
+          55
+        ],
+        "popularity": [
+          19.0,
+          52.17,
+          72.5,
+          84.09,
+          88.0,
+          91.32
+        ],
+        "recognition": [
+          17.0,
+          50.3,
+          71.0,
+          82.14,
+          85.98,
+          89.24
+        ],
+        "cohorts": {
+          "regular": {
+            "count": 40,
+            "startingMedian": 69.35,
+            "endingMedian": 100.0,
+            "changeP10P50P90": [
+              19.62,
+              30.65,
+              37.05
+            ],
+            "stillAtLeast75": 40
+          },
+          "inactive": {
+            "count": 321,
+            "startingMedian": 49.35,
+            "endingMedian": 49.35,
+            "changeP10P50P90": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "stillAtLeast75": 18
+          },
+          "established": {
+            "count": 45,
+            "startingMedian": 78.35,
+            "endingMedian": 94.95,
+            "changeP10P50P90": [
+              0.0,
+              14.4,
+              23.55
+            ],
+            "stillAtLeast75": 45
+          },
+          "regular_established": {
+            "count": 12,
+            "startingMedian": 79.47,
+            "endingMedian": 100.0,
+            "changeP10P50P90": [
+              17.5,
+              20.52,
+              24.05
+            ],
+            "stillAtLeast75": 12
+          },
+          "regular_opening_prospect": {
+            "count": 8,
+            "startingMedian": 67.22,
+            "endingMedian": 100.0,
+            "changeP10P50P90": [
+              18.97,
+              32.77,
+              34.73
+            ],
+            "stillAtLeast75": 8
+          }
+        },
+        "breakthroughs": 28,
+        "openingProspectBreakthroughs": 28,
+        "generatedProspects": {
+          "alive": 2,
+          "worked": 0,
+          "overnessMedian": 13.95
+        }
+      },
+      {
+        "week": 156,
+        "active": 663,
+        "overness": [
+          34.4,
+          58.9,
+          79.56,
+          100.0,
+          100.0,
+          100
+        ],
+        "atThresholds": [
+          142,
+          137,
+          129
+        ],
+        "reachedThresholdsWhileActive": [
+          142,
+          137,
+          129
+        ],
+        "popularity": [
+          19.0,
+          54.0,
+          75.26,
+          86.95,
+          90.0,
+          98.3
+        ],
+        "recognition": [
+          17.0,
+          52.0,
+          73.28,
+          84.99,
+          87.93,
+          97.3
+        ],
+        "cohorts": {
+          "regular": {
+            "count": 53,
+            "startingMedian": 74.1,
+            "endingMedian": 100.0,
+            "changeP10P50P90": [
+              17.8,
+              25.9,
+              34.1
+            ],
+            "stillAtLeast75": 53
+          },
+          "inactive": {
+            "count": 306,
+            "startingMedian": 49.1,
+            "endingMedian": 49.1,
+            "changeP10P50P90": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "stillAtLeast75": 16
+          },
+          "established": {
+            "count": 45,
+            "startingMedian": 78.35,
+            "endingMedian": 100.0,
+            "changeP10P50P90": [
+              0.0,
+              18.4,
+              23.55
+            ],
+            "stillAtLeast75": 45
+          },
+          "regular_established": {
+            "count": 23,
+            "startingMedian": 79.6,
+            "endingMedian": 100.0,
+            "changeP10P50P90": [
+              16.45,
+              20.4,
+              24.05
+            ],
+            "stillAtLeast75": 23
+          },
+          "regular_opening_prospect": {
+            "count": 15,
+            "startingMedian": 74.1,
+            "endingMedian": 100.0,
+            "changeP10P50P90": [
+              19.05,
+              25.9,
+              33.3
+            ],
+            "stillAtLeast75": 15
+          }
+        },
+        "breakthroughs": 30,
+        "openingProspectBreakthroughs": 30,
+        "generatedProspects": {
+          "alive": 6,
+          "worked": 2,
+          "overnessMedian": 16.38
+        }
+      }
+    ],
+    "corrected": [
+      {
+        "week": 0,
+        "active": 643,
+        "overness": [
+          33.65,
+          54.1,
+          64.72,
+          72.85,
+          76.85,
+          85.6
+        ],
+        "atThresholds": [
+          0,
+          0,
+          0
+        ],
+        "reachedThresholdsWhileActive": [
+          0,
+          0,
+          0
+        ],
+        "popularity": [
+          19.0,
+          51.0,
+          71.0,
+          83.0,
+          87.0,
+          91
+        ],
+        "recognition": [
+          17.0,
+          49.0,
+          69.0,
+          81.0,
+          85.0,
+          89
+        ],
+        "cohorts": {},
+        "breakthroughs": 0,
+        "openingProspectBreakthroughs": 0,
+        "generatedProspects": {
+          "alive": 0,
+          "worked": 0,
+          "overnessMedian": null
+        }
+      },
+      {
+        "week": 13,
+        "active": 642,
+        "overness": [
+          33.88,
+          55.47,
+          67.32,
+          75.38,
+          78.98,
+          87.45
+        ],
+        "atThresholds": [
+          0,
+          0,
+          0
+        ],
+        "reachedThresholdsWhileActive": [
+          0,
+          0,
+          0
+        ],
+        "popularity": [
+          19.0,
+          51.0,
+          71.78,
+          83.07,
+          87.22,
+          91.07
+        ],
+        "recognition": [
+          17.0,
+          49.0,
+          69.78,
+          81.05,
+          85.22,
+          89.04
+        ],
+        "cohorts": {
+          "regular": {
+            "count": 42,
+            "startingMedian": 65.22,
+            "endingMedian": 71.94,
+            "changeP10P50P90": [
+              4.33,
+              6.07,
+              9.11
+            ],
+            "stillAtLeast75": 11
+          },
+          "inactive": {
+            "count": 398,
+            "startingMedian": 48.35,
+            "endingMedian": 48.35,
+            "changeP10P50P90": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "stillAtLeast75": 19
+          },
+          "established": {
+            "count": 46,
+            "startingMedian": 78.47,
+            "endingMedian": 80.1,
+            "changeP10P50P90": [
+              0.0,
+              1.34,
+              3.5
+            ],
+            "stillAtLeast75": 46
+          },
+          "regular_established": {
+            "count": 4,
+            "startingMedian": 77.97,
+            "endingMedian": 82.34,
+            "changeP10P50P90": [
+              3.56,
+              4.37,
+              5.06
+            ],
+            "stillAtLeast75": 4
+          },
+          "regular_opening_prospect": {
+            "count": 10,
+            "startingMedian": 66.72,
+            "endingMedian": 71.85,
+            "changeP10P50P90": [
+              3.76,
+              5.14,
+              6.07
+            ],
+            "stillAtLeast75": 1
+          }
+        },
+        "breakthroughs": 13,
+        "openingProspectBreakthroughs": 13,
+        "generatedProspects": {
+          "alive": 0,
+          "worked": 0,
+          "overnessMedian": null
+        }
+      },
+      {
+        "week": 52,
+        "active": 644,
+        "overness": [
+          34.63,
+          57.62,
+          71.3,
+          80.42,
+          84.42,
+          89.8
+        ],
+        "atThresholds": [
+          0,
+          0,
+          0
+        ],
+        "reachedThresholdsWhileActive": [
+          0,
+          0,
+          0
+        ],
+        "popularity": [
+          19.0,
+          52.17,
+          72.5,
+          84.09,
+          88.0,
+          91.32
+        ],
+        "recognition": [
+          17.0,
+          50.3,
+          71.0,
+          82.14,
+          85.98,
+          89.24
+        ],
+        "cohorts": {
+          "regular": {
+            "count": 40,
+            "startingMedian": 69.35,
+            "endingMedian": 85.29,
+            "changeP10P50P90": [
+              6.87,
+              14.96,
+              20.12
+            ],
+            "stillAtLeast75": 40
+          },
+          "inactive": {
+            "count": 321,
+            "startingMedian": 49.35,
+            "endingMedian": 49.35,
+            "changeP10P50P90": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "stillAtLeast75": 18
+          },
+          "established": {
+            "count": 45,
+            "startingMedian": 78.35,
+            "endingMedian": 82.47,
+            "changeP10P50P90": [
+              0.0,
+              2.81,
+              8.71
+            ],
+            "stillAtLeast75": 45
+          },
+          "regular_established": {
+            "count": 12,
+            "startingMedian": 79.47,
+            "endingMedian": 87.04,
+            "changeP10P50P90": [
+              4.55,
+              7.6,
+              9.84
+            ],
+            "stillAtLeast75": 12
+          },
+          "regular_opening_prospect": {
+            "count": 8,
+            "startingMedian": 67.22,
+            "endingMedian": 84.1,
+            "changeP10P50P90": [
+              6.14,
+              14.91,
+              18.99
+            ],
+            "stillAtLeast75": 8
+          }
+        },
+        "breakthroughs": 28,
+        "openingProspectBreakthroughs": 28,
+        "generatedProspects": {
+          "alive": 2,
+          "worked": 0,
+          "overnessMedian": 13.95
+        }
+      },
+      {
+        "week": 156,
+        "active": 661,
+        "overness": [
+          34.35,
+          58.85,
+          77.7,
+          87.97,
+          91.7,
+          100
+        ],
+        "atThresholds": [
+          48,
+          15,
+          6
+        ],
+        "reachedThresholdsWhileActive": [
+          48,
+          15,
+          6
+        ],
+        "popularity": [
+          19.0,
+          53.49,
+          75.15,
+          86.67,
+          90.0,
+          98.25
+        ],
+        "recognition": [
+          17.0,
+          51.89,
+          73.16,
+          84.92,
+          87.59,
+          97.08
+        ],
+        "cohorts": {
+          "regular": {
+            "count": 53,
+            "startingMedian": 74.1,
+            "endingMedian": 91.7,
+            "changeP10P50P90": [
+              9.68,
+              18.69,
+              26.79
+            ],
+            "stillAtLeast75": 53
+          },
+          "inactive": {
+            "count": 306,
+            "startingMedian": 49.1,
+            "endingMedian": 49.1,
+            "changeP10P50P90": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "stillAtLeast75": 16
+          },
+          "established": {
+            "count": 45,
+            "startingMedian": 78.35,
+            "endingMedian": 88.11,
+            "changeP10P50P90": [
+              0.0,
+              8.83,
+              15.8
+            ],
+            "stillAtLeast75": 45
+          },
+          "regular_established": {
+            "count": 23,
+            "startingMedian": 79.6,
+            "endingMedian": 91.81,
+            "changeP10P50P90": [
+              7.07,
+              11.96,
+              17.22
+            ],
+            "stillAtLeast75": 23
+          },
+          "regular_opening_prospect": {
+            "count": 15,
+            "startingMedian": 74.1,
+            "endingMedian": 94.56,
+            "changeP10P50P90": [
+              11.95,
+              22.02,
+              26.59
+            ],
+            "stillAtLeast75": 15
+          }
+        },
+        "breakthroughs": 30,
+        "openingProspectBreakthroughs": 30,
+        "generatedProspects": {
+          "alive": 6,
+          "worked": 2,
+          "overnessMedian": 16.38
+        }
+      }
+    ]
+  },
+  "signedSeasons": {
+    "acceptedDevelopment": {
+      "facts": {
+        "next_week": 14,
+        "certified": 13,
+        "breakthroughs": 1,
+        "ai_shows": 13,
+        "agreed": {
+          "appearanceFee": 1750,
+          "weeklyGuarantee": 1250
+        }
+      },
+      "outcomes": [
+        {
+          "week": 1,
+          "winner": "Will Ospreay",
+          "crowd": 44.5,
+          "stars": 3,
+          "overness": 46.12,
+          "craft": 77.0471,
+          "recognition": 50.04,
+          "popularity": 52.02,
+          "marketWeeklyValue": 4960,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 2,
+          "winner": "Samoa Joe",
+          "crowd": 77.7,
+          "stars": 4.75,
+          "overness": 47.61,
+          "craft": 77.1138,
+          "recognition": 50.08,
+          "popularity": 52.07,
+          "marketWeeklyValue": 4963,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 3,
+          "winner": "Samoa Joe",
+          "crowd": 79,
+          "stars": 5,
+          "overness": 49.2,
+          "craft": 77.1823,
+          "recognition": 50.12,
+          "popularity": 52.13,
+          "marketWeeklyValue": 4967,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 4,
+          "winner": "Samoa Joe",
+          "crowd": 85.4,
+          "stars": 4.5,
+          "overness": 50.88,
+          "craft": 77.2466,
+          "recognition": 51.41,
+          "popularity": 52.18,
+          "marketWeeklyValue": 5017,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 5,
+          "winner": "Samoa Joe",
+          "crowd": 82.4,
+          "stars": 4.25,
+          "overness": 52.4,
+          "craft": 77.3088,
+          "recognition": 51.45,
+          "popularity": 52.23,
+          "marketWeeklyValue": 5020,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 6,
+          "winner": "Samoa Joe",
+          "crowd": 86,
+          "stars": 4.75,
+          "overness": 54.16,
+          "craft": 77.369,
+          "recognition": 51.49,
+          "popularity": 52.29,
+          "marketWeeklyValue": 5024,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 7,
+          "winner": "Samoa Joe",
+          "crowd": 76.6,
+          "stars": 4.25,
+          "overness": 55.48,
+          "craft": 77.4252,
+          "recognition": 51.53,
+          "popularity": 52.33,
+          "marketWeeklyValue": 5027,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 8,
+          "winner": "Samoa Joe",
+          "crowd": 84.6,
+          "stars": 4.75,
+          "overness": 57.2,
+          "craft": 77.4851,
+          "recognition": 51.57,
+          "popularity": 52.39,
+          "marketWeeklyValue": 5031,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 9,
+          "winner": "Samoa Joe",
+          "crowd": 76.5,
+          "stars": 4.5,
+          "overness": 59.07,
+          "craft": 77.5429,
+          "recognition": 51.61,
+          "popularity": 52.44,
+          "marketWeeklyValue": 5034,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 10,
+          "winner": "Samoa Joe",
+          "crowd": 80.3,
+          "stars": 4.5,
+          "overness": 61.06,
+          "craft": 77.6006,
+          "recognition": 51.65,
+          "popularity": 52.49,
+          "marketWeeklyValue": 5037,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 11,
+          "winner": "Samoa Joe",
+          "crowd": 77.7,
+          "stars": 4.5,
+          "overness": 62.99,
+          "craft": 77.6581,
+          "recognition": 51.69,
+          "popularity": 52.54,
+          "marketWeeklyValue": 5041,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 12,
+          "winner": "Samoa Joe",
+          "crowd": 80.5,
+          "stars": 4.75,
+          "overness": 65.06,
+          "craft": 77.7174,
+          "recognition": 51.73,
+          "popularity": 52.6,
+          "marketWeeklyValue": 5044,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 13,
+          "winner": "Samoa Joe",
+          "crowd": 77.1,
+          "stars": 4.5,
+          "overness": 67,
+          "craft": 77.7746,
+          "recognition": 51.77,
+          "popularity": 52.65,
+          "marketWeeklyValue": 5047,
+          "hasBreakthrough": true
+        }
+      ],
+      "providerRequests": 0
+    },
+    "correctedDevelopment": {
+      "facts": {
+        "next_week": 14,
+        "certified": 13,
+        "breakthroughs": 1,
+        "ai_shows": 13,
+        "agreed": {
+          "appearanceFee": 1750,
+          "weeklyGuarantee": 1250
+        }
+      },
+      "outcomes": [
+        {
+          "week": 1,
+          "winner": "Will Ospreay",
+          "crowd": 44.5,
+          "stars": 3,
+          "overness": 46.12,
+          "craft": 77.0471,
+          "recognition": 50.04,
+          "popularity": 52.02,
+          "marketWeeklyValue": 4960,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 2,
+          "winner": "Samoa Joe",
+          "crowd": 77.7,
+          "stars": 4.75,
+          "overness": 47.61,
+          "craft": 77.1138,
+          "recognition": 50.08,
+          "popularity": 52.07,
+          "marketWeeklyValue": 4963,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 3,
+          "winner": "Samoa Joe",
+          "crowd": 79,
+          "stars": 5,
+          "overness": 49.2,
+          "craft": 77.1823,
+          "recognition": 50.12,
+          "popularity": 52.13,
+          "marketWeeklyValue": 4967,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 4,
+          "winner": "Samoa Joe",
+          "crowd": 85.4,
+          "stars": 4.5,
+          "overness": 50.88,
+          "craft": 77.2466,
+          "recognition": 51.41,
+          "popularity": 52.18,
+          "marketWeeklyValue": 5017,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 5,
+          "winner": "Samoa Joe",
+          "crowd": 82.4,
+          "stars": 4.25,
+          "overness": 52.4,
+          "craft": 77.3088,
+          "recognition": 51.45,
+          "popularity": 52.23,
+          "marketWeeklyValue": 5020,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 6,
+          "winner": "Samoa Joe",
+          "crowd": 86,
+          "stars": 4.75,
+          "overness": 54.16,
+          "craft": 77.369,
+          "recognition": 51.49,
+          "popularity": 52.29,
+          "marketWeeklyValue": 5024,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 7,
+          "winner": "Samoa Joe",
+          "crowd": 76.6,
+          "stars": 4.25,
+          "overness": 55.48,
+          "craft": 77.4252,
+          "recognition": 51.53,
+          "popularity": 52.33,
+          "marketWeeklyValue": 5027,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 8,
+          "winner": "Samoa Joe",
+          "crowd": 84.6,
+          "stars": 4.75,
+          "overness": 57.17,
+          "craft": 77.4851,
+          "recognition": 51.57,
+          "popularity": 52.39,
+          "marketWeeklyValue": 5031,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 9,
+          "winner": "Samoa Joe",
+          "crowd": 76.5,
+          "stars": 4.5,
+          "overness": 58.42,
+          "craft": 77.5429,
+          "recognition": 51.61,
+          "popularity": 52.44,
+          "marketWeeklyValue": 5034,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 10,
+          "winner": "Samoa Joe",
+          "crowd": 80.3,
+          "stars": 4.5,
+          "overness": 59.72,
+          "craft": 77.6006,
+          "recognition": 51.65,
+          "popularity": 52.49,
+          "marketWeeklyValue": 5037,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 11,
+          "winner": "Samoa Joe",
+          "crowd": 77.7,
+          "stars": 4.5,
+          "overness": 60.86,
+          "craft": 77.6581,
+          "recognition": 51.69,
+          "popularity": 52.54,
+          "marketWeeklyValue": 5041,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 12,
+          "winner": "Samoa Joe",
+          "crowd": 80.5,
+          "stars": 4.75,
+          "overness": 62.08,
+          "craft": 77.7174,
+          "recognition": 51.73,
+          "popularity": 52.6,
+          "marketWeeklyValue": 5044,
+          "hasBreakthrough": true
+        },
+        {
+          "week": 13,
+          "winner": "Samoa Joe",
+          "crowd": 77.1,
+          "stars": 4.5,
+          "overness": 63.07,
+          "craft": 77.7746,
+          "recognition": 51.77,
+          "popularity": 52.65,
+          "marketWeeklyValue": 5047,
+          "hasBreakthrough": true
+        }
+      ],
+      "providerRequests": 0
+    },
+    "correctedOrdinary": {
+      "facts": {
+        "next_week": 14,
+        "certified": 13,
+        "breakthroughs": 0,
+        "ai_shows": 13,
+        "agreed": {
+          "appearanceFee": 1750,
+          "weeklyGuarantee": 1250
+        }
+      },
+      "outcomes": [
+        {
+          "week": 1,
+          "winner": "Will Ospreay",
+          "crowd": 44.5,
+          "stars": 3,
+          "overness": 46.12,
+          "craft": 77.0471,
+          "recognition": 50.04,
+          "popularity": 52.02,
+          "marketWeeklyValue": 4960,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 2,
+          "winner": "Will Ospreay",
+          "crowd": 46.2,
+          "stars": 3,
+          "overness": 46.3,
+          "craft": 77.0941,
+          "recognition": 50.08,
+          "popularity": 52.04,
+          "marketWeeklyValue": 4962,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 3,
+          "winner": "Will Ospreay",
+          "crowd": 45.1,
+          "stars": 3,
+          "overness": 46.44,
+          "craft": 77.141,
+          "recognition": 50.12,
+          "popularity": 52.06,
+          "marketWeeklyValue": 4965,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 4,
+          "winner": "Will Ospreay",
+          "crowd": 51.7,
+          "stars": 2.75,
+          "overness": 46.74,
+          "craft": 77.1859,
+          "recognition": 50.16,
+          "popularity": 52.07,
+          "marketWeeklyValue": 4967,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 5,
+          "winner": "Will Ospreay",
+          "crowd": 50.3,
+          "stars": 2.75,
+          "overness": 46.99,
+          "craft": 77.2307,
+          "recognition": 50.2,
+          "popularity": 52.08,
+          "marketWeeklyValue": 4969,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 6,
+          "winner": "Will Ospreay",
+          "crowd": 57.2,
+          "stars": 3,
+          "overness": 47.54,
+          "craft": 77.2774,
+          "recognition": 50.24,
+          "popularity": 52.1,
+          "marketWeeklyValue": 4972,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 7,
+          "winner": "Will Ospreay",
+          "crowd": 47.5,
+          "stars": 2.75,
+          "overness": 47.7,
+          "craft": 77.322,
+          "recognition": 50.28,
+          "popularity": 52.11,
+          "marketWeeklyValue": 4974,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 8,
+          "winner": "Will Ospreay",
+          "crowd": 58.4,
+          "stars": 3,
+          "overness": 48.29,
+          "craft": 77.3685,
+          "recognition": 50.32,
+          "popularity": 52.13,
+          "marketWeeklyValue": 4977,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 9,
+          "winner": "Will Ospreay",
+          "crowd": 49.5,
+          "stars": 2.75,
+          "overness": 48.52,
+          "craft": 77.4129,
+          "recognition": 50.36,
+          "popularity": 52.14,
+          "marketWeeklyValue": 4979,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 10,
+          "winner": "Will Ospreay",
+          "crowd": 55.2,
+          "stars": 2.75,
+          "overness": 48.94,
+          "craft": 77.4572,
+          "recognition": 50.4,
+          "popularity": 52.15,
+          "marketWeeklyValue": 4981,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 11,
+          "winner": "Will Ospreay",
+          "crowd": 50.6,
+          "stars": 2.75,
+          "overness": 49.2,
+          "craft": 77.5014,
+          "recognition": 50.44,
+          "popularity": 52.16,
+          "marketWeeklyValue": 4983,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 12,
+          "winner": "Will Ospreay",
+          "crowd": 55.3,
+          "stars": 3,
+          "overness": 49.68,
+          "craft": 77.5475,
+          "recognition": 50.48,
+          "popularity": 52.18,
+          "marketWeeklyValue": 4986,
+          "hasBreakthrough": false
+        },
+        {
+          "week": 13,
+          "winner": "Will Ospreay",
+          "crowd": 49.9,
+          "stars": 2.75,
+          "overness": 49.92,
+          "craft": 77.5916,
+          "recognition": 50.52,
+          "popularity": 52.19,
+          "marketWeeklyValue": 4988,
+          "hasBreakthrough": false
+        }
+      ],
+      "providerRequests": 0
+    }
+  },
+  "weeklyWorkloads": {
+    "13-one-accepted": {
+      "companies": 13,
+      "replicate": "one",
+      "weekly": {
+        "requests": 5,
+        "bytes": 1176,
+        "sqlStatements": 1367,
+        "sqlResultRows": 4422,
+        "sqlChangedRows": 1322,
+        "sqlResultBytes": 924754,
+        "milliseconds": 5875.26
+      },
+      "facts": {
+        "certified": 13,
+        "week": 2,
+        "shows": 13
+      },
+      "providerRequests": 0
+    },
+    "13-one-corrected": {
+      "companies": 13,
+      "replicate": "one",
+      "weekly": {
+        "requests": 5,
+        "bytes": 1176,
+        "sqlStatements": 1367,
+        "sqlResultRows": 4422,
+        "sqlChangedRows": 1322,
+        "sqlResultBytes": 924754,
+        "milliseconds": 5218.45
+      },
+      "facts": {
+        "certified": 13,
+        "week": 2,
+        "shows": 13
+      },
+      "providerRequests": 0
+    },
+    "13-two-accepted": {
+      "companies": 13,
+      "replicate": "two",
+      "weekly": {
+        "requests": 5,
+        "bytes": 1176,
+        "sqlStatements": 1367,
+        "sqlResultRows": 4422,
+        "sqlChangedRows": 1322,
+        "sqlResultBytes": 924795,
+        "milliseconds": 4874.42
+      },
+      "facts": {
+        "certified": 13,
+        "week": 2,
+        "shows": 13
+      },
+      "providerRequests": 0
+    },
+    "13-two-corrected": {
+      "companies": 13,
+      "replicate": "two",
+      "weekly": {
+        "requests": 5,
+        "bytes": 1176,
+        "sqlStatements": 1367,
+        "sqlResultRows": 4422,
+        "sqlChangedRows": 1322,
+        "sqlResultBytes": 924795,
+        "milliseconds": 5128.96
+      },
+      "facts": {
+        "certified": 13,
+        "week": 2,
+        "shows": 13
+      },
+      "providerRequests": 0
+    },
+    "2-one-accepted": {
+      "companies": 2,
+      "replicate": "one",
+      "weekly": {
+        "requests": 4,
+        "bytes": 940,
+        "sqlStatements": 576,
+        "sqlResultRows": 629,
+        "sqlChangedRows": 227,
+        "sqlResultBytes": 111866,
+        "milliseconds": 2050.82
+      },
+      "facts": {
+        "certified": 2,
+        "week": 2,
+        "shows": 2
+      },
+      "providerRequests": 0
+    },
+    "2-one-corrected": {
+      "companies": 2,
+      "replicate": "one",
+      "weekly": {
+        "requests": 4,
+        "bytes": 940,
+        "sqlStatements": 576,
+        "sqlResultRows": 629,
+        "sqlChangedRows": 227,
+        "sqlResultBytes": 111866,
+        "milliseconds": 2142.23
+      },
+      "facts": {
+        "certified": 2,
+        "week": 2,
+        "shows": 2
+      },
+      "providerRequests": 0
+    },
+    "2-two-accepted": {
+      "companies": 2,
+      "replicate": "two",
+      "weekly": {
+        "requests": 4,
+        "bytes": 940,
+        "sqlStatements": 576,
+        "sqlResultRows": 635,
+        "sqlChangedRows": 227,
+        "sqlResultBytes": 112112,
+        "milliseconds": 2125.06
+      },
+      "facts": {
+        "certified": 2,
+        "week": 2,
+        "shows": 2
+      },
+      "providerRequests": 0
+    },
+    "2-two-corrected": {
+      "companies": 2,
+      "replicate": "two",
+      "weekly": {
+        "requests": 4,
+        "bytes": 940,
+        "sqlStatements": 576,
+        "sqlResultRows": 635,
+        "sqlChangedRows": 227,
+        "sqlResultBytes": 112112,
+        "milliseconds": 1894.2
+      },
+      "facts": {
+        "certified": 2,
+        "week": 2,
+        "shows": 2
+      },
+      "providerRequests": 0
+    },
+    "8-one-accepted": {
+      "companies": 8,
+      "replicate": "one",
+      "weekly": {
+        "requests": 4,
+        "bytes": 996,
+        "sqlStatements": 982,
+        "sqlResultRows": 2620,
+        "sqlChangedRows": 828,
+        "sqlResultBytes": 546717,
+        "milliseconds": 6840.18
+      },
+      "facts": {
+        "certified": 8,
+        "week": 2,
+        "shows": 8
+      },
+      "providerRequests": 0
+    },
+    "8-one-corrected": {
+      "companies": 8,
+      "replicate": "one",
+      "weekly": {
+        "requests": 4,
+        "bytes": 996,
+        "sqlStatements": 982,
+        "sqlResultRows": 2620,
+        "sqlChangedRows": 828,
+        "sqlResultBytes": 546717,
+        "milliseconds": 5731.17
+      },
+      "facts": {
+        "certified": 8,
+        "week": 2,
+        "shows": 8
+      },
+      "providerRequests": 0
+    },
+    "8-project-one-accepted": {
+      "companies": 8,
+      "replicate": "one",
+      "weekly": {
+        "requests": 4,
+        "bytes": 996,
+        "sqlStatements": 984,
+        "sqlResultRows": 2621,
+        "sqlChangedRows": 829,
+        "sqlResultBytes": 546971,
+        "milliseconds": 2099.25
+      },
+      "facts": {
+        "certified": 8,
+        "week": 2,
+        "shows": 8
+      },
+      "providerRequests": 0
+    },
+    "8-project-one-corrected": {
+      "companies": 8,
+      "replicate": "one",
+      "weekly": {
+        "requests": 4,
+        "bytes": 996,
+        "sqlStatements": 984,
+        "sqlResultRows": 2621,
+        "sqlChangedRows": 829,
+        "sqlResultBytes": 546971,
+        "milliseconds": 1732.42
+      },
+      "facts": {
+        "certified": 8,
+        "week": 2,
+        "shows": 8
+      },
+      "providerRequests": 0
+    },
+    "8-project-two-accepted": {
+      "companies": 8,
+      "replicate": "two",
+      "weekly": {
+        "requests": 4,
+        "bytes": 996,
+        "sqlStatements": 984,
+        "sqlResultRows": 2627,
+        "sqlChangedRows": 829,
+        "sqlResultBytes": 547229,
+        "milliseconds": 2446.91
+      },
+      "facts": {
+        "certified": 8,
+        "week": 2,
+        "shows": 8
+      },
+      "providerRequests": 0
+    },
+    "8-project-two-corrected": {
+      "companies": 8,
+      "replicate": "two",
+      "weekly": {
+        "requests": 4,
+        "bytes": 996,
+        "sqlStatements": 984,
+        "sqlResultRows": 2627,
+        "sqlChangedRows": 829,
+        "sqlResultBytes": 547229,
+        "milliseconds": 1812.43
+      },
+      "facts": {
+        "certified": 8,
+        "week": 2,
+        "shows": 8
+      },
+      "providerRequests": 0
+    },
+    "8-two-accepted": {
+      "companies": 8,
+      "replicate": "two",
+      "weekly": {
+        "requests": 4,
+        "bytes": 996,
+        "sqlStatements": 982,
+        "sqlResultRows": 2626,
+        "sqlChangedRows": 828,
+        "sqlResultBytes": 546975,
+        "milliseconds": 6112.05
+      },
+      "facts": {
+        "certified": 8,
+        "week": 2,
+        "shows": 8
+      },
+      "providerRequests": 0
+    },
+    "8-two-corrected": {
+      "companies": 8,
+      "replicate": "two",
+      "weekly": {
+        "requests": 4,
+        "bytes": 996,
+        "sqlStatements": 982,
+        "sqlResultRows": 2626,
+        "sqlChangedRows": 828,
+        "sqlResultBytes": 546975,
+        "milliseconds": 6065.46
+      },
+      "facts": {
+        "certified": 8,
+        "week": 2,
+        "shows": 8
+      },
+      "providerRequests": 0
+    }
+  },
+  "chromiumWorkloads": {
+    "browser-one-accepted": [
+      {
+        "cold": {
+          "milliseconds": 1335,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 363752,
+          "cssTransferredBytes": 123914
+        },
+        "warm": {
+          "milliseconds": 301,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 0,
+          "cssTransferredBytes": 0
+        }
+      },
+      {
+        "cold": {
+          "milliseconds": 658,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 363752,
+          "cssTransferredBytes": 123914
+        },
+        "warm": {
+          "milliseconds": 250,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 0,
+          "cssTransferredBytes": 0
+        }
+      },
+      {
+        "cold": {
+          "milliseconds": 638,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 363752,
+          "cssTransferredBytes": 123914
+        },
+        "warm": {
+          "milliseconds": 220,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 0,
+          "cssTransferredBytes": 0
+        }
+      }
+    ],
+    "browser-one-corrected": [
+      {
+        "cold": {
+          "milliseconds": 840,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 363752,
+          "cssTransferredBytes": 123914
+        },
+        "warm": {
+          "milliseconds": 311,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 0,
+          "cssTransferredBytes": 0
+        }
+      },
+      {
+        "cold": {
+          "milliseconds": 635,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 363752,
+          "cssTransferredBytes": 123914
+        },
+        "warm": {
+          "milliseconds": 221,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 0,
+          "cssTransferredBytes": 0
+        }
+      },
+      {
+        "cold": {
+          "milliseconds": 666,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 363752,
+          "cssTransferredBytes": 123914
+        },
+        "warm": {
+          "milliseconds": 330,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 0,
+          "cssTransferredBytes": 0
+        }
+      }
+    ],
+    "browser-two-accepted": [
+      {
+        "cold": {
+          "milliseconds": 1327,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 363752,
+          "cssTransferredBytes": 123914
+        },
+        "warm": {
+          "milliseconds": 299,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 0,
+          "cssTransferredBytes": 0
+        }
+      },
+      {
+        "cold": {
+          "milliseconds": 688,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 363752,
+          "cssTransferredBytes": 123914
+        },
+        "warm": {
+          "milliseconds": 239,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 0,
+          "cssTransferredBytes": 0
+        }
+      },
+      {
+        "cold": {
+          "milliseconds": 627,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 363752,
+          "cssTransferredBytes": 123914
+        },
+        "warm": {
+          "milliseconds": 283,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 0,
+          "cssTransferredBytes": 0
+        }
+      }
+    ],
+    "browser-two-corrected": [
+      {
+        "cold": {
+          "milliseconds": 804,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 363752,
+          "cssTransferredBytes": 123914
+        },
+        "warm": {
+          "milliseconds": 898,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 0,
+          "cssTransferredBytes": 0
+        }
+      },
+      {
+        "cold": {
+          "milliseconds": 608,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 363752,
+          "cssTransferredBytes": 123914
+        },
+        "warm": {
+          "milliseconds": 278,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 0,
+          "cssTransferredBytes": 0
+        }
+      },
+      {
+        "cold": {
+          "milliseconds": 639,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 363752,
+          "cssTransferredBytes": 123914
+        },
+        "warm": {
+          "milliseconds": 289,
+          "jsEncodedBytes": 363452,
+          "cssEncodedBytes": 123614,
+          "jsTransferredBytes": 0,
+          "cssTransferredBytes": 0
+        }
+      }
+    ]
+  }
+}

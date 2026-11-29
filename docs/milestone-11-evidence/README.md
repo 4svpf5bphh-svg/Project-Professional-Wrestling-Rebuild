@@ -2,6 +2,8 @@
 
 [Draft PR #151](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/151) · [Released baseline](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/commit/c39f5531a92d6e5937c50413c33011523aed081a) · [Original premium assessment](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/blob/2678930db485f70779611af074fdb6059fcaa812/prototypes/premium-ppw/ASSESSMENT.md)
 
+[Independent review balance correction](balance.md) compares the accepted Milestone 11 head with the revised settlement. It covers 13, 52 and 156 certified weeks, the signed development and ordinary-booking seasons, and the matched efficiency checks.
+
 ## Gameplay decisions
 
 - Each promotion can carry three development projects, including paused ones. A promoter can revise an approach, change the mentor, pause, resume or abandon a project. Revising its approach or mentor starts a new evidence window. An eight-week review looks at the strongest qualifying opportunity from each certified week. A quiet stretch or disappointing crowd reaction leaves room for another approach.
