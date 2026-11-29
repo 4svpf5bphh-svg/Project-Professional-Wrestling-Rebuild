@@ -32,6 +32,7 @@ import {promotionBrand} from "../../../src/ui/broadcast-identity.js";
 import "../ppw-brand.css";
 import "../promoter-journey.css";
 import "../premium-controls.css";
+import "../arena-pulse-shell.css";
 import {renderFirstShowGuide} from "./first-show-guide.js";
 import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js";
 
@@ -172,6 +173,89 @@ function departmentIcon(name:HostNavTab):SVGSVGElement{
  for(const d of paths[name]){const path=document.createElementNS(ns,"path");path.setAttribute("d",d);svg.append(path);}
  return svg;
 }
+function accountGlyph(kind:"profile"|"bell"){
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");
+ svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.7");
+ svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");
+ svg.setAttribute("aria-hidden","true");
+ for(const d of kind==="bell"?["M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9","M10 21h4"]:
+  ["M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z","M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"]){
+  const p=document.createElementNS(svg.namespaceURI,"path");p.setAttribute("d",d);svg.append(p);
+ }
+ return svg;
+}
+function updateShellUnread(overview:PlayerWorldOverview){
+ const control=account.querySelector<HTMLButtonElement>(".ppw-shell-inbox");
+ if(!control)return;
+ const count=overview.promotion?.attention?.backstageUnreadCount;
+ const badge=control.querySelector<HTMLElement>(".ppw-shell-unread");
+ if(badge){
+  badge.hidden=!(typeof count==="number"&&count>0);
+  badge.textContent=typeof count==="number"&&count>0?String(Math.min(99,count)):"";
+ }
+ control.setAttribute("aria-label",typeof count==="number"&&count>0?
+  "Backstage unread · "+Math.min(99,count)+" messages at last check":"Open Backstage inbox");
+}
+function closeAccountProfile(){
+ const dialog=document.querySelector<HTMLDialogElement>("#ppw-account-profile");
+ if(dialog?.open)dialog.close();
+ dialog?.remove();
+}
+function openAccountProfile(){
+ if(!session?.overview.promotion||session.overview.membership!=="ACTIVE"||session.ownerName===null)return;
+ if(document.querySelector("#ppw-account-profile"))return;
+ const current=session,sequence=sessionReadSequence;
+ const dialog=document.createElement("dialog");
+ dialog.id="ppw-account-profile";dialog.setAttribute("aria-labelledby","ppw-account-profile-title");
+ const top=el("header","ppw-pulse-profile-head");
+ const close=button("Close",()=>dialog.close());
+ close.className="ppw-pulse-secondary";
+ const title=el("h1","","Promoter profile");title.id="ppw-account-profile-title";
+ top.append(el("span","ppw-pulse-kicker","YOUR WORLD / ACCOUNT"),close);
+ const hero=el("section","ppw-pulse-profile-hero");
+ hero.append(title,el("p","","Your private identity and access."));
+ const profile=el("section","ppw-pulse-panel");
+ profile.append(el("h2","","Account identity"),
+  el("strong","",current.overview.promotion.name),
+  el("p","",current.overview.world.name+" · Y"+current.overview.world.year+" W"+current.overview.world.week));
+ const form=document.createElement("form");
+ form.className="ppw-access-form";
+ const label=el("label","","Display name");label.setAttribute("for","ppw-profile-display-name");
+ const name=document.createElement("input");name.id="ppw-profile-display-name";
+ name.type="text";name.required=true;name.maxLength=48;name.autocomplete="name";
+ name.value=current.ownerName??"";
+ const save=document.createElement("button");save.type="submit";save.className="ppw-access-button";
+ save.textContent="Save display name";
+ const notice=el("p","ppw-pulse-notice");notice.setAttribute("role","status");
+ form.append(label,name,save,notice);
+ profile.append(form,el("p","","Your private sign-in code and promotion ownership do not change."));
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  if(save.disabled||session!==current||sequence!==sessionReadSequence)return;
+  save.disabled=true;notice.textContent="";name.disabled=true;
+  try{
+   const result=await command("/api/profile",{action:"SET_NAME",name:name.value.trim()},current.csrfToken) as {displayName?:unknown};
+   if(session!==current||sequence!==sessionReadSequence)return;
+   if(typeof result.displayName!=="string"||!result.displayName.trim())throw Error("Display name was not confirmed.");
+   current.ownerName=result.displayName;confirmedOwnerName={playerId:current.playerId,displayName:result.displayName};
+   const line=account.querySelector<HTMLElement>(".ppw-shell-brand small");
+   if(line)line.textContent=current.ownerName+" · Y"+current.overview.world.year+" W"+current.overview.world.week+" · "+current.overview.world.name;
+   name.value=result.displayName;notice.textContent="Display name saved.";
+  }catch(error){if(dialog.isConnected)showError(profile,error instanceof Error?error.message:"Name could not be saved");}
+  finally{save.disabled=false;name.disabled=false;}
+ };
+ const links=el("section","ppw-pulse-panel");
+ links.append(el("h2","","Your account"));
+ const wallet=button("Kayfabe Points & Cosmetics",()=>{dialog.close();openSection("kayfabe");});
+ const achievements=button("Trophy Room",()=>{dialog.close();openSection("achievements");});
+ const signout=button("Sign out",()=>void signOut());
+ signout.className="ppw-shell-signout ppw-pulse-secondary";
+ links.append(wallet,achievements,signout);
+ dialog.append(top,hero,profile,links);
+ dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+ document.body.append(dialog);dialog.showModal();close.focus();
+}
 function sectionLink(label:string,section:HostSection,cls:string){
  const link=document.createElement("a");
  link.href=hostSectionHash(section);
@@ -304,6 +388,7 @@ function showFirstShowGuideFor(promotionId:string){
 }
 function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  if(!session?.overview?.promotion)return;
+ closeAccountProfile();
  document.documentElement.dataset.ppwPromotion=promotionBrand(session.overview.promotion.name).key;
  let section=readHostSection(location.hash);
  if(section==="card"&&!readBookingHistory(history.state,session.worldId,session.overview.promotion.id)){
@@ -383,6 +468,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    const changed=updated.world.year!==session.overview.world.year||
     updated.world.week!==session.overview.world.week;
    session.overview=updated;
+   updateShellUnread(updated);
    updateGuide(updated);
    // No repeated World polling. One Vault check if a shared week's
    // change was already observed by the current Home request.
@@ -537,6 +623,7 @@ window.addEventListener("ppw:open-backstage",event=>{
 
 async function loadSession(){
  const sequence=++sessionReadSequence;
+ closeAccountProfile();
  pendingBackstageThread=null;pendingLegends=null;
  lastRenderedSection=null;backstageReturnSection="home";
  clearBookingFocus();clearTitleChallengeFocus();clearLegendRevealPortal();
@@ -581,10 +668,18 @@ async function loadSession(){
    const kp=button("★ KP",()=>openSection("kayfabe"));
    kp.className="ppw-shell-kp";kp.setAttribute("aria-label","Open your KP wallet");
    actions.append(kp);
-  }
-  actions.append(signout);
+   if(session.ownerName!==null){
+    const inbox=button("",()=>openSection("backstage","UNREAD"));
+    inbox.className="ppw-shell-inbox ppw-shell-icon";inbox.append(accountGlyph("bell"));
+    const unread=el("span","ppw-shell-unread");unread.hidden=true;unread.setAttribute("aria-hidden","true");inbox.append(unread);
+    const profile=button("",openAccountProfile);profile.className="ppw-shell-icon ppw-shell-profile";
+    profile.setAttribute("aria-label","Promoter profile");profile.setAttribute("aria-haspopup","dialog");profile.append(accountGlyph("profile"));
+    actions.append(inbox,profile);
+   }else actions.append(signout);
+  }else actions.append(signout);
   banner.append(identity,actions);
   account.append(banner);
+  updateShellUnread(session.overview);
   if(session.ownerName===null){showOwnerName();return;}
   if(session.overview.membership!=="ACTIVE"){showJoin();return;}
   if(!session.overview.promotion){showClaim();return;}
@@ -808,7 +903,7 @@ let signingOut=false;
 async function signOut(){
  if(signingOut||!confirmLeavingBooking("home"))return;
  signingOut=true;
- const control=account.querySelector<HTMLButtonElement>(".ppw-shell-signout");
+ const control=document.querySelector<HTMLButtonElement>("#ppw-account-profile .ppw-shell-signout")??account.querySelector<HTMLButtonElement>(".ppw-shell-signout");
  if(control)control.disabled=true;
  try{
   if(session){
@@ -820,7 +915,7 @@ async function signOut(){
   await loadSession();
  }catch{
   // Do not claim logout or hide an active account on network/host errors.
-  showError(account,"Could not confirm sign-out. Check your connection and try again.");
+  showError(document.querySelector<HTMLElement>("#ppw-account-profile")??account,"Could not confirm sign-out. Check your connection and try again.");
  }finally{
   signingOut=false;
   if(control?.isConnected)control.disabled=false;

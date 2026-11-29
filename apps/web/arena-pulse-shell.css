@@ -1,0 +1,88 @@
+/* Arena Pulse V22: shared host, access, profile and office presentation.
+   Keep per-show Results skins and every workspace's original controls intact. */
+#account:has(.ppw-account-banner) { background:#0b1623; }
+#account .ppw-account-banner {
+ gap:8px; padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));
+ background:radial-gradient(ellipse at 100% 0,#19394e,transparent 70%),#0b1623;
+}
+#account .ppw-shell-identity { flex:1 1 0; min-width:0; gap:8px; }
+#account .ppw-shell-logo { width:66px; height:40px; }
+#account .ppw-shell-brand { flex:1; border-left:1px solid #496479; padding-left:8px; }
+#account .ppw-shell-brand strong { white-space:normal; max-width:none; overflow-wrap:anywhere; color:#f2f7ff; font-size:12px; line-height:1.15; }
+#account .ppw-shell-brand small { color:#a9bfce; max-width:none; font-size:10px; }
+#account .ppw-shell-actions { gap:4px; flex:none; }
+#account .ppw-shell-icon {
+ position:relative; display:grid; place-items:center; width:44px; height:44px; min-height:44px; padding:0;
+ border:1px solid #496479; border-radius:50%; color:#edf6fd; background:#172c3d;
+}
+#account .ppw-shell-icon svg { width:22px; height:22px; }
+#account .ppw-shell-unread:not([hidden]) {
+ position:absolute; right:-2px; top:-3px; min-width:17px; height:17px; line-height:17px; border-radius:12px;
+ padding:0 4px; font-size:10px; font-weight:850; color:#15212c; background:#e9c785;
+}
+#account .ppw-shell-kp { color:#ffe0a0; background:#243140; border-color:#91764d; min-width:44px; padding:6px; }
+#account .ppw-shell-icon:focus-visible,#ppw-account-profile :is(button,input):focus-visible { outline:2px solid #90d6ff; outline-offset:2px; }
+@media(max-width:345px) {
+ #account .ppw-account-banner { gap:5px; padding-inline:8px; }
+ #account .ppw-shell-logo { width:50px; height:35px; }
+ #account .ppw-shell-identity { gap:5px; }
+ #account .ppw-shell-brand { padding-left:5px; }
+ #account .ppw-shell-brand strong { font-size:11px; }
+ #account .ppw-shell-actions { gap:3px; }
+}
+.ppw-bottom-navigation {
+ left:50%; right:auto; bottom:calc(8px + env(safe-area-inset-bottom)); translate:-50% 0;
+ width:min(540px,calc(100% - max(12px,env(safe-area-inset-left)) - max(12px,env(safe-area-inset-right))));
+ border:1px solid #6b889d; border-radius:999px; padding:4px; background:#193143;
+ box-shadow:0 8px 24px #050b13a0; color:#d9e6f1;
+}
+.ppw-bottom-navigation .ppw-bottom-tab { border-radius:999px; min-height:51px; font-size:.69rem; }
+.ppw-bottom-navigation .ppw-bottom-tab-active {
+ border-color:#d9b76a; background:#574b34; color:#ffe4a8;
+}
+body:has(.ppw-bottom-navigation) { padding-bottom:calc(90px + env(safe-area-inset-bottom)); }
+#navigation.ppw-navigation-open { bottom:calc(84px + env(safe-area-inset-bottom)); background:#14202c; border-color:#47647b; }
+#navigation .ppw-nav-drawer-heading { background:#14202c; border-color:#344759; }
+#navigation .ppw-nav-drawer-entry { color:#eef4fc; border-color:#344759; }
+#navigation .ppw-nav-drawer-entry[aria-current="page"] { color:#ffe4a8; background:#2e3439; }
+#game .ppw-access-panel {
+ background:radial-gradient(ellipse at 95% 0,#29475f,transparent 65%),#101c29;
+ border:1px solid #47647b; border-radius:16px; color:#f2f7ff;
+}
+#game .ppw-access-panel .ppw-access-kicker,.ppw-pulse-kicker { color:#e9c785; letter-spacing:.14em; font-weight:800; font-size:11px; }
+#game .ppw-access-panel h1 { font-weight:900; line-height:1.08; }
+#game .ppw-access-panel input,#ppw-account-profile input { background:#0a1420; border:1px solid #536a80; color:#fff; font-size:16px; min-width:0; }
+#game .ppw-access-panel button[type="submit"],#ppw-account-profile button[type="submit"] {
+ background:linear-gradient(135deg,#efce91,#bd9457); color:#14202c; border:1px solid #f1d69f; font-weight:850;
+}
+#ppw-account-profile {
+ position:fixed; margin:auto; inset:0; width:min(520px,calc(100% - 24px)); max-width:none;
+ max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow:auto;
+ padding:14px; border:1px solid #47647b; border-radius:16px; color:#f2f7ff; background:#0b1623;
+}
+#ppw-account-profile::backdrop { background:#02070cba; }
+.ppw-pulse-profile-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.ppw-pulse-profile-hero { margin:12px 0; border:1px solid #47647b; border-radius:16px; padding:18px; background:radial-gradient(ellipse at 95% 0,#29475f,transparent 70%),#101c29; }
+.ppw-pulse-profile-hero h1 { font-size:clamp(26px,7vw,38px); line-height:1.05; text-transform:uppercase; margin:4px 0; font-weight:900; }
+.ppw-pulse-panel { display:grid; gap:8px; background:#14202c; border:1px solid #344759; border-radius:12px; padding:14px; margin:12px 0; }
+.ppw-pulse-panel h2 { font-size:18px; margin:0; }
+.ppw-pulse-panel p,.ppw-pulse-profile-hero p { font-size:13px; line-height:1.5; color:#b4c2d0; margin:4px 0; }
+.ppw-pulse-panel .ppw-access-form { margin-top:8px; gap:8px; }
+.ppw-pulse-panel input { width:100%; }
+#ppw-account-profile .ppw-pulse-secondary,#ppw-account-profile .ppw-pulse-panel>button {
+ min-height:44px; padding:10px 13px; border-radius:10px; border:1px solid #496479; background:#172c3d; color:#edf6fd; font-weight:750;
+}
+#ppw-account-profile .ppw-pulse-notice { color:#a5ebd0; min-height:1em; }
+#game .ppw-home[data-office] {
+ --office-paper:#f2f7ff; --office-muted:#b4c2d0; --office-rule:#47647b;
+ --office-desk:#14202c; --office-page:#172837; --office-gold:#e9c785;
+}
+#game .ppw-home[data-office] .ppw-home-hero {
+ background:radial-gradient(ellipse at 95% 0,#29475f,transparent 65%),#101c29;
+ border:1px solid #47647b; border-radius:16px;
+}
+#game .ppw-home[data-office] .ppw-office-week,
+#game .ppw-home[data-office] .ppw-office-decision { border-radius:12px; }
+@media(prefers-reduced-motion:reduce) {
+ #ppw-account-profile *, .ppw-bottom-navigation * { animation:none!important; transition:none!important; }
+}
