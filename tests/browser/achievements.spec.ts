@@ -45,6 +45,9 @@ for(const width of [320,390]){
   await expect(page.getByRole("heading",{name:"TROPHY ROOM"})).toBeVisible();
   await expect(page.getByText("RISING STAR")).toBeVisible();
   await expect(page.locator(".ppw-trophy-count").first()).toContainText("2");
+  const meter=page.getByRole("progressbar",{name:"Earned promoter achievements"});
+  await expect(meter).toHaveAttribute("max","4");
+  await expect(meter).toHaveAttribute("value","2");
   await expect(page.getByText("The Regular").first()).toBeVisible();
   await expect(page.locator(".ppw-trophy-tile").filter({hasText:"First Bell"})).toHaveCount(1);
   await page.getByRole("button",{name:"Earned",exact:true}).click();

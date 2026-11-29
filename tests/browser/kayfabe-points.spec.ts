@@ -63,6 +63,10 @@ test("iPhone Kayfabe Points shows cosmetic catalogue, secure account actions and
  await expect(page.getByText("free-agent market",{exact:false}).first()).toBeVisible();
  await expect(page.getByText("First Bell")).toBeVisible();
  const specials=page.locator(".ppw-kp-special-moments");
+ const beforeStudio=calls.length;
+ await page.getByRole("navigation",{name:"Presentation Studio collections"}).getByRole("button",{name:"Browse special moments"}).click();
+ await expect(specials).toBeFocused();
+ expect(calls).toHaveLength(beforeStudio);
  await expect(specials.getByRole("heading",{name:"Unlock Special Moments"})).toBeVisible();
  await expect(specials.locator(".ppw-kp-moment")).toHaveCount(8);
  await specials.scrollIntoViewIfNeeded();
