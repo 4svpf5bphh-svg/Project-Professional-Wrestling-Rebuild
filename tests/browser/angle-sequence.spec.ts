@@ -59,7 +59,7 @@ for(const width of [320,390]){
     expect(saved.actorIds).toEqual(["alice"]);
     expect(saved.targetIds).toEqual(["bob"]);
     expect(saved.scriptedActions).toMatchObject([
-     {action:"SPEAK",by:"alice",line:"I want an answer."},
+     {action:"SPEAK",by:"alice",line:"I want an answer.",lineKind:"DIALOGUE"},
      {action:"REPLY",by:"bob",to:"alice"},
      {action:"ATTACK",by:"alice",to:"bob"}
     ]);
@@ -75,6 +75,9 @@ for(const width of [320,390]){
   let dialog=page.getByRole("dialog",{name:"Edit angle"});
   await expect(dialog.locator(".ppw-angle-sequence")).toBeVisible();
   await dialog.getByRole("button",{name:"Add scripted moment"}).click();
+  const dialogue=dialog.getByRole("button",{name:"Moment 1 spoken dialogue"});
+  await dialogue.click();
+  await expect(dialogue).toHaveAttribute("aria-pressed","true");
   await dialog.getByLabel("Moment 1 dialogue or detail").fill("I want an answer.");
   await dialog.getByRole("button",{name:"Add scripted moment"}).click();
   await dialog.getByLabel("Moment 2 action").selectOption("REPLY");
@@ -126,6 +129,7 @@ for(const width of [320,390]){
    await dialog.getByRole("button",{name:"← Revise script"}).click();
   await expect(dialog.locator(".ppw-angle-sequence-step")).toHaveCount(3);
   await expect(dialog.getByLabel("Moment 2 action")).toHaveValue("REPLY");
+  await expect(dialog.getByRole("button",{name:"Moment 1 spoken dialogue"})).toHaveAttribute("aria-pressed","true");
   expect(calls).not.toContain("talent");
   expect(calls).not.toContain("groq");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))

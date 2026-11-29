@@ -134,9 +134,9 @@ export function createAngleSequenceEditor(
     },!canEdit);
     pick.setAttribute("aria-pressed",String(initialKind===value));choices.append(pick);
    }
-   // Retain the native typed control for the existing model and integrations.
-   const original=field("Text type",treatment);
-   box.append(choices,original);
+   // The original change handler still edits the typed model. The select
+   // is not appended; show only the two accessible treatment buttons.
+   box.append(choices);
   }
   const noteHeading=dom("span","",allowsDialogue?(initialKind==="DIALOGUE"?"Spoken dialogue":"Creative direction"):"Action detail");
   note.append(noteHeading);

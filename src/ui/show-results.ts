@@ -506,9 +506,10 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   if(entry.type==="MATCH"&&typeof entry.fallout?.ratingStars==="number"){
    const verdict=node("section","ppw-pulse-official-result");
    const copy=node("div","ppw-pulse-verdict-copy");
-   copy.append(node("small","","OFFICIAL RESULT"),
-    node("strong","",entry.matchContext?.winnerNames.length?entry.matchContext.winnerNames.join(" & ")+" wins":finishLabel(entry)),
-    node("span","",finishLabel(entry)));
+   copy.append(node("small","","OFFICIAL RESULT"));
+   const winners=entry.matchContext?.winnerNames??[];
+   if(winners.length)copy.append(node("strong","ppw-result-verdict",winners.join(" & ")+" wins"));
+   copy.append(node("span","",finishLabel(entry)));
    const rating=node("div","ppw-pulse-rating");
    rating.append(fractionalStars(entry.fallout.ratingStars),node("span","",entry.fallout.ratingStars.toFixed(2)+" / 5"));
    verdict.append(copy,rating);body.append(verdict);
@@ -552,7 +553,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    append(body,bullets);
   }
   body.append(crowdMeter(entry.crowdResponse));
-  if(entry.type==="MATCH"&&entry.matchContext?.winnerNames.length)
+  if(entry.type==="MATCH"&&entry.matchContext?.winnerNames.length&&typeof entry.fallout?.ratingStars!=="number")
    append(body,node("p","ppw-result-verdict",
     "WINNER  ·  "+entry.matchContext.winnerNames.join(" & ")));
   if(entry.type==="MATCH"&&entry.fallout?.ratingStars===5){

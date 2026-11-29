@@ -1059,6 +1059,13 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       el("strong","ppw-news-story-title",moment?.title??
        titles[story.kind]?.(story)??"Industry update"));
      if(moment)item.append(el("p","",moment.detail));
+     // Living-career settlement already records MAJOR vs NOTABLE using the
+     // retired wrestler's reputation at the event. Never infer eligibility
+     // from the headline, current stats, or a fictional retirement rumour.
+     if(story.kind==="WRESTLER_RETIRED"&&story.significance==="MAJOR"&&story.personId&&moment){
+      const film=cinematicOffer(port.cinematicScope,"retirement",[story.id],"Watch The Final Bell · "+story.personName);
+      if(film)item.append(film);
+     }
      item.append(el("small","ppw-industry-muted",
       "Year "+story.year+" · Week "+story.week));
      if(story.personId&&port.openWrestler)

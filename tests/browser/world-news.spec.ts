@@ -193,3 +193,34 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
   .toContainText("Alice");
  expect(calls).toEqual(["industry","industryNews","programmes"]);
 });
+
+test("Final Bell uses the recorded MAJOR retirement flag and exact event id, never ordinary retirements",async({page})=>{
+ const headlines=[
+  {id:"retire-major",kind:"WRESTLER_RETIRED",year:2,week:6,personId:"star",personName:"Major Star",significance:"MAJOR"},
+  {id:"retire-notable",kind:"WRESTLER_RETIRED",year:2,week:6,personId:"veteran",personName:"Local Veteran",significance:"NOTABLE"},
+  {id:"retire-legacy",kind:"WRESTLER_RETIRED",year:2,week:6,personId:"legacy",personName:"Historic Veteran"}
+ ];
+ const calls:string[]=[];
+ await page.route("**/api/session",r=>r.fulfill({json:session}));
+ await page.route("**/api/card",r=>{
+  const method=String(r.request().postDataJSON().method);calls.push(method);
+  return r.fulfill({json:method==="industry"?{
+   worldName:"PPW",year:2,week:7,phase:"OPEN",ownPromotionId:"human",ownPromotionName:"Human Pro",
+   promotions:[],broadcasts:[],headlines
+  }:method==="industryNews"?{latestEdition:{year:2,week:6},awards:[],annualAwards:[],stories:[],voices:[]}:{}});
+ });
+ await page.route("**/cinematics/retirement.mp4",r=>r.abort());
+ await page.goto("/#/news");
+ await page.getByRole("button",{name:"Official News"}).click();
+ const film=page.getByRole("button",{name:"Watch The Final Bell · Major Star"});
+ await expect(film).toBeVisible();
+ await expect(page.getByRole("button",{name:/Watch The Final Bell/})).toHaveCount(1);
+ const before=calls.length;
+ await film.click();
+ await expect(page.getByText("Film unavailable · certified moment shown")).toBeVisible();
+ await expect(film).toHaveCount(0);expect(calls.length).toBe(before);
+ await page.getByRole("button",{name:"Dirt Sheets"}).click();
+ await page.getByRole("button",{name:"Official News"}).click();
+ await expect(page.getByText("Major Star hangs up the boots")).toBeVisible();
+ await expect(film).toHaveCount(0);
+});
