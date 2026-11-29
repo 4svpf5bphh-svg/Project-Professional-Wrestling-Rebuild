@@ -315,7 +315,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    const track=element("span","ppw-programme-signal-track");
    const fill=element("span","ppw-programme-signal-fill");
    fill.style.width=(heat??0)+"%";track.append(fill);pulse.append(track);
-   panel.append(header,pulse);
+   panel.append(element("h2","ppw-programme-headline",storyLabel(p)),header,pulse);
    // An at-a-glance rivalry briefing, before choosing a management tab.
    // Everything comes from the existing certified workspace projection.
    const glance=element("section","ppw-programme-glance");

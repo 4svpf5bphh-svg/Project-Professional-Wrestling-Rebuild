@@ -1,0 +1,41 @@
+/* Signed Milestone 11 browser exploration. This stylesheet has no production import. */
+body, #account, .ppw-profile-overlay.ppw-wrestler-profile {
+ background:#151619 !important; color:#faf4e7;
+}
+#game .ppw-home[data-office], #game .ppw-card-booking {
+ --office-paper:#faf4e7;--office-muted:#c4c1bd;--office-rule:#505259;
+ --office-desk:#202126;--office-page:#26272c;--office-gold:#ff8c73;
+ --booking-ink:#faf4e7;--booking-dim:#c4c1bd;--booking-line:#505259;
+ --booking-panel:#202126;--booking-canvas:#202126;--booking-accent:#ff8c73;
+ --ppw-action-primary:#ff8c73;--ppw-action-primary-ink:#23120f;
+}
+#game .ppw-home[data-office] .ppw-home-hero {
+ background:#202126; border:1px solid #505259; grid-template-columns:1fr auto;
+ padding:12px;gap:8px;
+}
+#game .ppw-home[data-office] .ppw-office-week {
+ padding:16px 14px; gap:12px; background:#f4ebd6;
+ border:1px solid #f4ebd6; box-shadow:inset 0 4px #cf452d;
+ --office-paper:#201e1e; --office-muted:#56463a; --office-gold:#8f281a;
+}
+#game .ppw-home[data-office] .ppw-office-week h3,
+#game .ppw-card-booking .ppw-card-show-copy strong,
+.ppw-wrestler-profile .ppw-profile-identity h1,
+.ppw-ringside-moments h2 {
+ font:950 clamp(1.9rem,10vw,3.4rem)/.98 system-ui,sans-serif!important;
+ letter-spacing:-.065em;text-transform:uppercase;
+}
+#game .ppw-home[data-office] .ppw-office-week .ppw-office-primary {
+ background:#962f20;color:#fff8eb;border-color:#962f20;
+}
+#game .ppw-card-booking .ppw-card-show-identity,
+.ppw-wrestler-profile .ppw-profile-hero {
+ background:#24252a!important; color:#faf4e7!important;
+ border-radius:5px!important;border:1px solid #505259;border-top:4px solid #ef735e;
+}
+#game .ppw-card-booking .ppw-save {
+ position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));background:#202126;z-index:5;
+}
+.ppw-wrestler-profile .ppw-profile-manage {background:#202126;}
+#game .ppw-ringside .ppw-ringside-moments {border-top:4px solid #ef735e;}
+#game .ppw-ringside .ppw-ringside-moment {background:#25262a;}

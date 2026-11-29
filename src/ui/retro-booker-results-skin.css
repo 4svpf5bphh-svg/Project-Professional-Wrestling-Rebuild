@@ -228,7 +228,7 @@
  margin:14px 13px 20px;border-radius:2px;box-shadow:none;
 }
 #game .ppw-results[data-results-skin="retro-booker-02"] .ppw-post-show-brief :is(
- h2,h3,strong,p,.ppw-post-show-guidance,.ppw-road-agent-voice,.ppw-road-agent-next,
+ h3,strong,p,.ppw-post-show-guidance,.ppw-road-agent-voice,.ppw-road-agent-next,
  .ppw-road-agent-standout,.ppw-road-agent-continuity){
  color:#222832;
 }
@@ -435,6 +435,10 @@
 #game .ppw-results[data-results-skin="retro-booker-02"] .ppw-results-page[data-page="after"] :is(
  .ppw-staff-show-report,.ppw-gorilla-log,.ppw-results-analysis,.ppw-media-scrum){
  background:#dce5f1;border-left:5px solid #c52537;border-radius:0;
+}
+/* Certified fallout retains its own dark panel on the paper report. */
+#game .ppw-results[data-results-skin="retro-booker-02"] .ppw-result-entry .ppw-result-fallout li{
+ color:#f0eff7;
 }
 /* Dark inset protection extends the existing cross-skin fixes. */
 #game .ppw-results[data-results-skin="retro-booker-02"] .ppw-result-story

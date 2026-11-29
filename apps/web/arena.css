@@ -1,77 +1,16 @@
-/* LIVE CIRCUIT — a wrestling broadcast, an editorial desk and a private phone.
-   All presentation: no extra SQL calls, assets, media, audio or haptics. */
-:root{--ppw-canvas:#101225;--ppw-raised:#1b1b38;--ppw-surface:#232342;
---ppw-outline:#ffffff30;--ppw-outline-strong:#8a83df;
---ppw-ink:#fff0d2;--ppw-secondary:#d3cce1;--ppw-cyan:#39dbf5;
---ppw-green:#66eccb;--ppw-gold:#ffd15e;--ppw-pink:#ff3679;
---ppw-violet:#9068f4;--ppw-ivory:#fff0d2}
-html{background:#101225;scroll-padding-bottom:110px}
-body{padding-bottom:calc(99px + env(safe-area-inset-bottom));color:#fff0d2;
-background:radial-gradient(ellipse at 90% -12%,#e8358a38,transparent 65%),
-radial-gradient(ellipse at -20% 20%,#39dbf524,transparent 60%),
-linear-gradient(165deg,#171532,#101225 49%,#15132c)}
+/* Event, collection and broadcast presentation. */
 #game :is(h1,h2,h3){letter-spacing:-.045em}
-#game :is(button,a):focus-visible,.ppw-navigation button:focus-visible{
+#game :is(button,a):focus-visible{
 outline:3px solid #ffd15e;outline-offset:3px}
-#account{background:#111229cf;border-bottom:1px solid #fff4e32b}
-.ppw-account-banner{min-height:64px}
+#account{background:var(--ppw-deep);border-bottom:1px solid var(--ppw-outline)}
+.ppw-account-banner{min-height:56px;padding-block:6px}
 .ppw-shell-logo{display:grid;place-items:center;width:43px;height:43px;
 border:2px solid #ffd15e;border-radius:4px 13px 4px 13px;transform:skew(-4deg);
 background:linear-gradient(135deg,#f35b92,#8d53df 65%,#151b42);
 color:#fff6e4;font-style:italic;font-weight:950;box-shadow:3px 3px 0 #ffd15e54}
-.ppw-shell-brand strong{font-weight:900;color:#fff0d2}
-.ppw-shell-brand small{color:#b4aeca}
-.ppw-shell-signout{border:1px solid #676284;background:#20203b;color:#fff0d2}
-.ppw-account-banner .ppw-shell-menu{position:fixed;top:auto;left:50%;right:auto;
-bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);
-display:flex;align-items:center;justify-content:center;gap:10px;
-width:min(420px,calc(100vw - 24px));max-width:95vw;min-height:56px!important;
-padding:11px 15px;z-index:130;border:2px solid #ffe19e;
-border-radius:8px 8px 18px 18px;background:linear-gradient(115deg,#ff3679,#c73eaa 49%,#6c52e6);
-box-shadow:0 5px 0 #5d225d,0 13px 33px #000a,0 0 28px #e72d8170;
-font-size:14px;font-weight:950;letter-spacing:.12em;color:#fff8e9;text-shadow:0 1px #0005}
-.ppw-account-banner .ppw-shell-menu:before,.ppw-account-banner .ppw-shell-menu:after{
-content:"";width:9px;height:9px;background:#ffd15e;transform:rotate(45deg);flex:none}
-.ppw-account-banner .ppw-shell-menu[aria-expanded=true]{
-background:linear-gradient(120deg,#493476,#ae3e83);border-color:#ffd15e}
-.ppw-navigation,.ppw-navigation.ppw-navigation-open{position:fixed;top:auto;
-left:50%;right:auto;bottom:calc(83px + env(safe-area-inset-bottom));
-transform:translateX(-50%);width:min(470px,calc(100vw - 20px));
-max-height:calc(100dvh - 120px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-overflow:auto;overscroll-behavior:contain;z-index:120;border:2px solid #b883ff;
-border-radius:21px 21px 9px 9px!important;
-background:linear-gradient(156deg,#292044,#13152c 85%);box-shadow:0 20px 0 #0a091c99,0 21px 55px #000c}
-.ppw-drawer-backdrop{z-index:110;background:#090618bc;backdrop-filter:blur(6px)}
-.ppw-nav-drawer{padding:17px;max-height:none;overflow:visible;color:#fff0d2}
-.ppw-nav-drawer-heading{padding-bottom:6px}
-.ppw-nav-drawer-heading span{color:#39dbf5;font-size:10px}
-.ppw-nav-drawer-heading strong{font-size:29px;text-transform:uppercase;
-font-style:italic;color:#fff0d2}
-.ppw-nav-drawer-close{background:#482447;border:2px solid #ff75ae;color:#fff}
-.ppw-nav-eyebrow{margin:0 0 14px;font-size:10px;color:#c9b4fc;font-weight:900;letter-spacing:.15em}
-.ppw-nav-rootbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
-gap:4px;padding:5px;background:#0b0e22;border:1px solid #70559b;border-radius:14px;margin-bottom:14px}
-.ppw-nav-rootbar .ppw-tab{display:flex;align-items:center;gap:5px;flex-direction:column;
-min-height:65px;max-width:none;padding:6px 2px;color:#c8bcd8;border-radius:10px}
-.ppw-nav-rootbar .ppw-tab-active{background:linear-gradient(140deg,#ed3476,#724fe2);
-color:#fff6e7;box-shadow:inset 0 0 0 1px #ffabc5}
-.ppw-nav-rootbar .ppw-tab-icon{display:grid;place-items:center;min-height:26px}
-.ppw-nav-rootbar .ppw-tab-icon svg{height:24px;width:24px;display:block}
-.ppw-nav-rootbar .ppw-tab-label{font-size:10px;font-weight:850;letter-spacing:0}
-.ppw-nav-drawer-entries{gap:8px}
-.ppw-nav-drawer-entry{display:flex;align-items:center;gap:9px;min-height:76px;
-padding:10px;text-align:left;border:1px solid #70638d;border-radius:8px;
-background:linear-gradient(120deg,#282445,#191a33);color:#fff4e3}
-.ppw-nav-drawer-entry:nth-child(3n+1){border-left:3px solid #ff3679}
-.ppw-nav-drawer-entry:nth-child(3n+2){border-left:3px solid #39dbf5}
-.ppw-nav-drawer-entry:nth-child(3n){border-left:3px solid #ffd15e}
-.ppw-nav-drawer-entry[aria-current=page]{background:linear-gradient(125deg,#50315a,#252951);border-color:#ffc66f}
-.ppw-nav-entry-index{font-weight:950;color:#ffd15e;font-size:11px;align-self:flex-start}
-.ppw-nav-entry-copy{display:block;min-width:0;flex:1}
-.ppw-nav-entry-copy strong{display:block;font-size:14px;text-transform:uppercase;font-weight:850}
-.ppw-nav-entry-copy small{display:block;font-size:11px;color:#c6bbd5;line-height:1.3;margin-top:3px}
-.ppw-nav-entry-arrow{font-size:19px;color:#39dbf5;align-self:flex-start}
-body.ppw-drawer-active{overflow:hidden}
+.ppw-shell-brand strong{font-weight:800;color:var(--ppw-ink)}
+.ppw-shell-brand small{color:var(--ppw-secondary)}
+.ppw-shell-signout{border:1px solid var(--ppw-outline-strong);background:var(--ppw-raised);color:var(--ppw-ink)}
 /* The television layer — angular marquee and authentic financial tickets. */
 #game .ppw-home-head h1{font-size:clamp(38px,11vw,66px);font-style:italic;
 text-transform:uppercase;font-weight:950;line-height:.98;color:#fff0d2;
@@ -183,21 +122,13 @@ color:#122937;background:#a7e9dc}
 html[data-ppw-screen=backstage] #game .ppw-persona-button{
 background:#e6ebf2;color:#173450;border:1px solid #cbd7e5}
 @media(prefers-reduced-motion:no-preference){
-.ppw-nav-drawer{animation:ppw-drawer-arrive .22s cubic-bezier(.2,.8,.2,1) both}
-@keyframes ppw-drawer-arrive{from{opacity:.72;transform:translateY(18px) scale(.98)}
-to{opacity:1;transform:none}}
 #game .ppw-card,#game .ppw-wrestler-card,#game .ppw-home-tile{
 transition:transform .13s ease,border-color .13s ease,filter .13s ease}
-#game :is(.ppw-card,.ppw-wrestler-card,.ppw-home-tile):active{filter:brightness(1.08)}
-.ppw-account-banner .ppw-shell-menu:not(:disabled):active{transform:translateX(-50%) scale(.98)}}
+#game :is(.ppw-card,.ppw-wrestler-card,.ppw-home-tile):active{filter:brightness(1.08)}}
 @media(prefers-reduced-motion:reduce){
 *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media(max-width:360px){
-.ppw-nav-drawer{padding:12px}.ppw-nav-drawer-entry{min-height:65px;padding:7px;gap:4px}
-.ppw-nav-entry-arrow{display:none}.ppw-nav-entry-copy strong{font-size:12px}
 #game .ppw-save{gap:5px}#game .ppw-save button{font-size:12px}}
-@media(min-width:800px){.ppw-account-banner .ppw-shell-menu{width:360px}
-.ppw-navigation,.ppw-navigation.ppw-navigation-open{width:460px}}
 
 /* Running-order touch grip: small, explicit, and separated from edit controls. */
 #game .ppw-card-grip{display:grid;place-items:center;flex:none;
@@ -344,7 +275,7 @@ html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-gimmick-choice :is(sma
  background:#ffd15e;border-color:#fff1ae;color:#1c1832}
 /* FINANCE LEDGER: vivid numbers atop ivory accountant paper. */
 #game .ppw-business-head h1{font-size:clamp(35px,9vw,56px)}
-#game .ppw-business-panel{background:linear-gradient(150deg,#2b2743,#1b213b);
+#game .ppw-business-panel{background:var(--ppw-raised);
  border:1px solid #8374ac;border-radius:6px 18px 6px 6px;
  box-shadow:4px 5px 0 #0a0d24}
 #game .ppw-business-event-stats{gap:7px}
@@ -363,7 +294,7 @@ html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-gimmick-choice :is(sma
 #game .ppw-business-standing-card{border-color:#9a8ac4;
  background:linear-gradient(135deg,#2b3154,#211e40)}
 /* INDUSTRY: public rankings have branded company crests and an editorial hierarchy. */
-#game .ppw-industry-head h1{font-size:clamp(36px,9vw,57px);
+#game .ppw-industry-head h1{font-size:clamp(1.75rem,7vw,2.65rem);
  font-weight:950;font-style:italic;text-transform:uppercase;color:#fff0d2}
 #game .ppw-industry-status{background:linear-gradient(120deg,#363060,#1f3155);
  border:1px solid #8e6ee6;border-left:6px solid #39dbf5;border-radius:5px 16px 5px 5px}
@@ -461,9 +392,9 @@ html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-gimmick-choice :is(sma
 #game .ppw-contract-renegotiate{border:1px solid #7c75b2;background:#27233f}
 #game .ppw-contract-button{border-radius:5px}
 /* STAFF / TALENT GROUPS: office folders and recruitment papers. */
-#game .ppw-staff-head h1{font-size:clamp(35px,9vw,55px);
+#game .ppw-staff-head h1{font-size:clamp(1.75rem,7vw,2.65rem);
  font-weight:950;font-style:italic;text-transform:uppercase;color:#fff0d2}
-#game .ppw-staff-panel{background:linear-gradient(136deg,#2b2542,#1e2342);
+#game .ppw-staff-panel{background:var(--ppw-raised);
  border:1px solid #8676ab;border-radius:6px 18px 6px 6px}
 #game .ppw-staff-manager{border:2px solid #cbaa63;
  background:linear-gradient(126deg,#544149,#242748)}
@@ -504,31 +435,8 @@ html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-gimmick-choice :is(sma
 
 /* Final iPhone drawer fit: unlike a desktop submenu, destinations must never
  * be crushed into two narrow cards by the legacy responsive grid. */
-.ppw-navigation .ppw-nav-drawer-entries{display:grid;grid-template-columns:minmax(0,1fr);
- gap:7px;min-width:0;width:100%}
-.ppw-navigation .ppw-nav-drawer-entry{min-width:0;width:100%;min-height:65px}
-.ppw-navigation .ppw-nav-entry-copy{flex:1 1 0;min-width:0}
-.ppw-navigation .ppw-nav-entry-copy strong{line-height:1.2;overflow-wrap:anywhere}
-.ppw-navigation .ppw-nav-entry-copy small{line-height:1.32;overflow-wrap:anywhere}
-.ppw-navigation .ppw-nav-rootbar{width:100%;min-width:0}
-.ppw-navigation .ppw-nav-rootbar .ppw-tab{min-width:0}
-.ppw-navigation .ppw-nav-drawer-heading{display:flex;align-items:center;
- justify-content:space-between;gap:9px}
-.ppw-navigation .ppw-nav-drawer-heading strong{min-width:0}
-.ppw-navigation .ppw-nav-drawer-close{flex-shrink:0;min-width:44px;min-height:44px}
-@media(max-height:680px){
- .ppw-navigation,.ppw-navigation.ppw-navigation-open{
-  max-height:calc(100dvh - 109px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
- .ppw-navigation .ppw-nav-drawer{padding:11px}
- .ppw-navigation .ppw-nav-drawer-heading strong{font-size:22px}
- .ppw-navigation .ppw-nav-rootbar .ppw-tab{min-height:54px}
-}
-@media(min-width:800px){
- .ppw-navigation .ppw-nav-drawer-entry{min-height:70px}
-}
 
 /* Standalone iPhone viewport-fit=cover: promotion identity must clear the notch. */
-body{padding-top:env(safe-area-inset-top)}
 .ppw-account-banner{padding-left:max(14px,env(safe-area-inset-left));
  padding-right:max(14px,env(safe-area-inset-right))}
 .ppw-account-banner .ppw-shell-identity{min-width:0;overflow:hidden}
@@ -546,10 +454,6 @@ body{padding-top:env(safe-area-inset-top)}
  .ppw-account-banner .ppw-shell-signout{padding:8px}
 }
 /* A focused form owns the thumb zone; the menu returns on blur. */
-@supports selector(body:has(input:focus)){
- body:has(#game :is(input,textarea,select):focus) .ppw-account-banner .ppw-shell-menu{
-  opacity:0;pointer-events:none}
-}
 
 /* Three money tiles are deliberately unequal: debt is short, cash is not.
    Preserve the entire dollar value on a 320px iPhone instead of line-wrapping
@@ -562,12 +466,3 @@ body{padding-top:env(safe-area-inset-top)}
 
 /* Phase 9: keep the full PROMOTION drawer heading alongside its close control
  * on 320 / 375 / 390px iPhones instead of wrapping inside a narrow flex item. */
-.ppw-navigation .ppw-nav-drawer-heading{min-width:0;gap:8px}
-.ppw-navigation .ppw-nav-drawer-heading strong{
- display:block;min-width:0;max-width:calc(100% - 56px);
- font-size:clamp(19px,5.5vw,26px);letter-spacing:-.035em;
- line-height:1.1;overflow-wrap:normal;word-break:keep-all;white-space:nowrap}
-.ppw-navigation .ppw-nav-drawer-close{margin-left:auto}
-@media(max-width:350px){
- .ppw-navigation .ppw-nav-drawer-heading strong{font-size:19px}
-}

@@ -1,0 +1,71 @@
+{
+  "measurements": [
+    {
+      "booking": {
+        "milliseconds": 397,
+        "taps": 1,
+        "transitions": 1,
+        "belowViewport": 0,
+        "requests": 1
+      },
+      "wrestler": {
+        "milliseconds": 3771,
+        "taps": 4,
+        "transitions": 3,
+        "requests": 3
+      },
+      "results": {
+        "milliseconds": 872,
+        "taps": 1,
+        "transitions": 1,
+        "headingY": 399,
+        "requests": 2
+      }
+    },
+    {
+      "booking": {
+        "milliseconds": 399,
+        "taps": 1,
+        "transitions": 1,
+        "belowViewport": 0,
+        "requests": 1
+      },
+      "wrestler": {
+        "milliseconds": 1661,
+        "taps": 4,
+        "transitions": 3,
+        "requests": 3
+      },
+      "results": {
+        "milliseconds": 381,
+        "taps": 1,
+        "transitions": 1,
+        "headingY": 399,
+        "requests": 2
+      }
+    },
+    {
+      "booking": {
+        "milliseconds": 293,
+        "taps": 1,
+        "transitions": 1,
+        "belowViewport": 0,
+        "requests": 1
+      },
+      "wrestler": {
+        "milliseconds": 3062,
+        "taps": 4,
+        "transitions": 3,
+        "requests": 3
+      },
+      "results": {
+        "milliseconds": 271,
+        "taps": 1,
+        "transitions": 1,
+        "headingY": 399,
+        "requests": 2
+      }
+    }
+  ],
+  "providerRequests": 0
+}

@@ -1,14 +1,14 @@
 :root {
   --ppw-action-height: 44px;
-  --ppw-action-radius: 10px;
-  --ppw-action-ink: #edf5ff;
-  --ppw-action-fill: #192c40;
-  --ppw-action-line: #59748e;
-  --ppw-action-primary: #ffc785;
-  --ppw-action-primary-ink: #241b18;
+  --ppw-action-radius: 6px;
+  --ppw-action-ink: var(--ppw-ink);
+  --ppw-action-fill: var(--ppw-raised);
+  --ppw-action-line: var(--ppw-outline-strong);
+  --ppw-action-primary: var(--ppw-ivory);
+  --ppw-action-primary-ink: var(--ppw-paper-ink);
   --ppw-action-danger: #562c3a;
   --ppw-action-danger-line: #d68c9d;
-  --ppw-focus: #7be0ff;
+  --ppw-focus: var(--ppw-cyan);
 }
 
 html[data-ppw-screen="backstage"] {
@@ -20,21 +20,23 @@ html[data-ppw-screen="backstage"] {
 
 /* These existing controls share action roles across desks. Artwork, tab
    treatments and custom wrestling skins retain their own surfaces. */
-:is(#game,.ppw-profile-overlay,.ppw-card-edit-sheet) :is(.ppw-business-action,.ppw-planner-button,.ppw-contract-button,.ppw-staff-button,
+:is(#game,#navigation,.ppw-profile-overlay,.ppw-card-edit-sheet) :is(.ppw-business-action,.ppw-planner-button,.ppw-contract-button,.ppw-staff-button,
+ .ppw-calendar-button,.ppw-programme-action,.ppw-pair-button,.ppw-stable-action,
  .ppw-directory-button,.ppw-profile-action,.ppw-industry-button,.ppw-persona-button,
  .ppw-next-show-route,.ppw-next-show-evidence,.ppw-card-back,.ppw-office-secondary,
- [data-ppw-action]) {
+ .ppw-access-button,[data-ppw-action]) {
   min-height: var(--ppw-action-height);
   border: 1px solid var(--ppw-action-line);
   border-radius: var(--ppw-action-radius);
   color: var(--ppw-action-ink);
   background: var(--ppw-action-fill);
   font-weight: 750;
+  line-height: 1.25;
   touch-action: manipulation;
 }
 
-:is(#game,.ppw-profile-overlay,.ppw-card-edit-sheet) :is([data-ppw-action="primary"],.ppw-primary,.ppw-office-primary,
- .ppw-next-show-route,.ppw-confirm):not([aria-pressed]) {
+:is(#game,#navigation,.ppw-profile-overlay,.ppw-card-edit-sheet) :is([data-ppw-action="primary"],.ppw-primary,.ppw-office-primary,
+ .ppw-next-show-route,.ppw-confirm,.ppw-access-form button[type="submit"]):not([aria-pressed]) {
   min-height: var(--ppw-action-height);
   border: 1px solid var(--ppw-action-primary);
   border-radius: var(--ppw-action-radius);
@@ -44,7 +46,7 @@ html[data-ppw-screen="backstage"] {
   font-weight: 800;
 }
 
-#game :is([data-ppw-action="tertiary"],.ppw-ringside-text-button) {
+:is(#game,.ppw-profile-overlay,.ppw-card-edit-sheet) :is([data-ppw-action="tertiary"],.ppw-ringside-text-button) {
   min-height: var(--ppw-action-height);
   background: transparent;
   border-color: transparent;
@@ -53,14 +55,14 @@ html[data-ppw-screen="backstage"] {
   text-underline-offset: .22em;
 }
 
-:is(#game,.ppw-card-edit-sheet) [data-ppw-action="destructive"] {
+:is(#game,.ppw-profile-overlay,.ppw-card-edit-sheet) [data-ppw-action="destructive"] {
   border-color: var(--ppw-action-danger-line);
   color: #fff2f4;
   background: var(--ppw-action-danger);
 }
 
-#game :is(button[data-ppw-action],button.ppw-primary):disabled {
-  opacity: .66;
+:is(#game,.ppw-profile-overlay,.ppw-card-edit-sheet) :is(button[data-ppw-action],button.ppw-primary,button.ppw-access-button):disabled {
+  opacity: .58;
   cursor: not-allowed;
 }
 
@@ -69,25 +71,6 @@ html[data-ppw-screen="backstage"] {
 :is(.ppw-profile-overlay,.ppw-sheet,.ppw-card-edit-sheet) :is(button,summary,input,select):focus-visible {
   outline: 2px solid var(--ppw-focus);
   outline-offset: 2px;
-}
-
-#navigation .ppw-nav-drawer-entry[aria-current="page"] {
-  box-shadow: inset 3px 0 var(--ppw-action-primary);
-  padding-inline-start: 10px;
-}
-
-#navigation .ppw-nav-group { padding-block: 4px; }
-#navigation .ppw-nav-group h3 { color: var(--ppw-focus); margin-block-end: 4px; }
-#navigation .ppw-nav-department{display:flex;align-items:center;gap:8px}
-#navigation .ppw-nav-department-icon{display:grid;place-items:center;width:24px;height:24px;
- border:1px solid var(--ppw-outline);border-radius:6px;font-size:14px;color:var(--ppw-focus)}
-#navigation .ppw-nav-drawer-entry{min-height:44px;letter-spacing:normal;overflow-wrap:anywhere}
-#navigation .ppw-nav-drawer-entries { column-gap: 12px; }
-
-#navigation .ppw-nav-drawer-close {
-  min-height: var(--ppw-action-height);
-  min-width: var(--ppw-action-height);
-  border-radius: var(--ppw-action-radius);
 }
 
 @media (prefers-reduced-motion: reduce) {

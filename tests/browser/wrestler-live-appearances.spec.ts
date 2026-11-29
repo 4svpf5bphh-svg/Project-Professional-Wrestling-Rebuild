@@ -185,7 +185,7 @@ test("iPhone dossier loads accurate in-person debut/return history only on deman
  await expect(dialog.locator(".ppw-contract-card")).toHaveCount(1);
  await expect(dialog.locator(".ppw-contract-card")).toHaveAttribute("open","");
  expect(calls.filter(x=>x==="contracts")).toHaveLength(1);
- await dialog.getByRole("button",{name:/Back to booking/}).click();
+ await dialog.getByRole("button",{name:/Close contract desk/}).click();
  await expect(dialog).toHaveCount(0);
  expect(calls.filter(x=>x==="wrestlerDirectory")).toHaveLength(before);
  // Planned show route closes the old iOS fixed overlay.
@@ -202,4 +202,7 @@ test("iPhone dossier loads accurate in-person debut/return history only on deman
  await expect(page.getByLabel("Search roster contracts")).toHaveValue("Alice");
  await expect(page.locator(".ppw-contract-card")).toHaveCount(1);
  await expect(page.locator(".ppw-contract-card")).toHaveAttribute("open","");
+ await page.keyboard.press("Escape");
+ await expect(rosterDossier).toHaveCount(0);
+ await expect(selectedRosterCard).toBeFocused();
 });

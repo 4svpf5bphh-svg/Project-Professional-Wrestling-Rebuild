@@ -497,3 +497,16 @@
 #game .ppw-industry .ppw-industry-company-summary:focus-visible {
  outline:2px solid var(--ppw-cyan,#77dcf0);outline-offset:-2px;
 }
+
+#game .ppw-industry .ppw-industry-head[data-world-view="standings"] {
+ border-top:4px solid var(--ppw-signal);
+ padding-top:12px;
+}
+#game .ppw-industry .ppw-industry-company-identity .ppw-industry-company-name {
+ color:var(--ppw-ink);
+}
+#game .ppw-news-layout .ppw-industry-nav .ppw-industry-button[aria-current="page"] {
+ background:var(--ppw-action-primary);
+ color:var(--ppw-action-primary-ink);
+ border-color:var(--ppw-action-primary);
+}

@@ -35,6 +35,7 @@ test("iPhone safely signs out and changes manager without retaining the other ac
  await page.getByRole("textbox",{name:"Private access code"}).fill("test-owner");
  await page.getByRole("button",{name:"Sign in"}).click();
  await expect(page.locator(".ppw-shell-brand strong")).toHaveText("Crown Wrestling");
+ await page.locator(".ppw-hud-account summary").click();
  await page.getByRole("button",{name:"Sign out"}).click();
  await expect(page.getByRole("heading",{name:"Enter the locker room"})).toBeVisible();
  await expect(page.locator(".ppw-shell-brand")).toHaveCount(0);
@@ -56,6 +57,7 @@ test("failed mobile sign-out preserves the authenticated account and explains th
  await page.route("**/api/auth",route=>route.fulfill({status:503,json:{error:"Unavailable"}}));
  await page.goto("/#/home");
  await expect(page.locator(".ppw-shell-brand strong")).toHaveText("Crown Wrestling");
+ await page.locator(".ppw-hud-account summary").click();
  await page.getByRole("button",{name:"Sign out"}).click();
  await expect(page.getByRole("alert")).toContainText("Could not confirm sign-out");
  await expect(page.locator(".ppw-shell-brand strong")).toHaveText("Crown Wrestling");

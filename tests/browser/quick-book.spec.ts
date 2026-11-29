@@ -66,6 +66,10 @@ test("Quick singles and Advanced booking keep the same cast and scripted finish"
  await editor.getByRole("button",{name:"Add match to card"}).click();
  await expect(page.locator(".ppw-card-lineup")).toContainText("Submission");
  await expect(page.locator(".ppw-card-booked-facts")).toContainText("Planned winner · Bea");
+ await page.evaluate(()=>window.scrollTo(0,0));
+ const save=page.getByRole("button",{name:"Save changes",exact:true});
+ await expect(save).toBeInViewport();
+ expect((await save.boundingBox())!.height).toBeGreaterThanOrEqual(44);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });
 

@@ -309,6 +309,14 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     node("p","Active Programmes stay visible even before their next chapter is booked. "+
      "Only actual linked matches and angles count as chapters; drafts remain provisional.",
      "ppw-planner-board-summary"));
+   const matrix=node("div","","ppw-planner-story-matrix");
+   matrix.setAttribute("role","region");
+   matrix.setAttribute("aria-label","Storyline chapters by week");
+   matrix.tabIndex=0;
+   const dates=node("div","","ppw-planner-story-dates");
+   dates.setAttribute("aria-hidden","true");
+   for(const week of snapshot.weeks)dates.append(node("span","W"+week.week));
+   matrix.append(dates);
    for(const lane of snapshot.programmes){
     const row=node("div","","ppw-planner-story-lane");
     row.append(node("strong",lane.name,"ppw-planner-story-title"));
@@ -347,8 +355,9 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
       " · "+lane.name+" · Year "+week.year+" Week "+week.week);
      weeks.append(cell);
     }
-    row.append(weeks);stories.append(row);
+    row.append(weeks);matrix.append(row);
    }
+   stories.append(matrix);
    if(snapshot.programmeCount>snapshot.programmes.length)
     stories.append(node("p","Showing "+snapshot.programmes.length+" of "+
      snapshot.programmeCount+" active or booked Programmes.","ppw-planner-board-summary"));
@@ -380,13 +389,22 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   const header=node("header","","ppw-planner-header");
   if(onBack)header.append(button("← Back",onBack));
   if(port.openCalendar)header.append(button("Show Calendar",()=>port.openCalendar?.()));
-  header.append(node("h1","Show Planner"),
-   node("p","Book this week and the following six weeks."));
+  header.append(node("h1","Show Planner"));
   root.append(header);
   if(error)root.append(node("p",error,"ppw-planner-error"));
   if(!data){root.append(button(busy?"Loading…":"Retry",()=>void refresh(),busy));return;}
   const summary=node("p",data.promotionName+" · Year "+data.year+", Week "+data.week,"ppw-planner-summary");
   root.append(summary);
+  const {year,week}=data;
+  const thisWeek=data.weeks.find(fixture=>fixture.year===year&&fixture.week===week);
+  const openCard=thisWeek?.canEdit?thisWeek.shows.find(show=>show.status==="DRAFT"&&show.venueId):undefined;
+  if(!editing&&openCard){
+   const current=node("section","","ppw-planner-current-ticket");
+   const details=node("div");
+   details.append(node("small","This week"),node("strong",openCard.showName));
+   current.append(details,button("Open current card",()=>port.openCard(openCard.draftId),busy));
+   root.append(current);
+  }
   const homeMarketId=data.homeMarketId;
   const home=data.venues.find(v=>v.marketId===homeMarketId);
   root.append(node("p","HOME MARKET  /  "+(home?.marketName??"Not assigned")+

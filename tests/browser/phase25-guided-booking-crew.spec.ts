@@ -1,4 +1,4 @@
-import {test,expect,type Page} from "@playwright/test";
+import {test,expect,type Page,type Locator} from "@playwright/test";
 import {mkdir} from "node:fs/promises";
 
 const session={worldId:"world",playerId:"manager",csrfToken:"csrf",
@@ -57,6 +57,11 @@ async function goToCard(page:Page){
  await page.getByRole("button",{name:"Edit card"}).click();
  await expect(page.getByRole("heading",{name:"The Card"})).toBeVisible();
 }
+async function expandPickerFilters(picker:Locator){
+ const filters=picker.locator(".ppw-booking-picker-filters");
+ await expect(filters).toBeVisible();
+ if(await filters.getAttribute("open")===null)await filters.locator("summary").click();
+}
 test("320px: a match moves through format, both sides, outcome and named crew briefing before reaching the card",async({page})=>{
  await page.setViewportSize({width:320,height:740});
  await mkdir("test-results/presentation-screenshots",{recursive:true});
@@ -90,6 +95,7 @@ test("320px: a match moves through format, both sides, outcome and named crew br
   .evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).borderTopLeftRadius));
  expect(pickerRadii.length).toBeGreaterThanOrEqual(10);
  expect(new Set(pickerRadii).size).toBe(1);
+ await expandPickerFilters(picker);
  // The booking sheet may refresh while the initial roster fetch settles.
  // Assert computed styles once the live picker nodes are attached, not against
  // detached old selects (getComputedStyle returns empty strings for those).
@@ -106,13 +112,14 @@ test("320px: a match moves through format, both sides, outcome and named crew br
  await expect(picker.locator(".ppw-wrestler-card")).toHaveCount(2);
  const controlFrame=picker.locator(".ppw-talent-controls");
  await expect(controlFrame.locator(":scope > .ppw-talent-search")).toBeVisible();
- await expect(controlFrame.locator(":scope > .ppw-talent-sort-row")).toBeVisible();
- await expect(controlFrame.locator(":scope > .ppw-talent-chip-row")).toBeVisible();
+ await expect(controlFrame.locator(".ppw-booking-picker-filters .ppw-talent-sort-row")).toBeVisible();
+ await expect(controlFrame.locator(".ppw-booking-picker-filters .ppw-talent-chip-row")).toBeVisible();
  await expect(picker.locator(".ppw-wrestler-stats")).toHaveCount(0);
  await expect(picker.locator(".ppw-wrestler-finisher")).toHaveCount(0);
  await expect(picker.locator(".ppw-wrestler-media")).toHaveCount(0);
  const candidate=await picker.locator(".ppw-wrestler-card").first().boundingBox();
  expect(candidate?.height).toBeGreaterThanOrEqual(44);
+ await expandPickerFilters(picker);
  await picker.getByRole("button",{name:"Heel",exact:true}).click();
  await picker.getByRole("button",{name:"Fatigued 65+"}).click();
  await expect(picker.locator(".ppw-wrestler-card")).toHaveCount(1);
@@ -278,6 +285,7 @@ test("320px: a new angle chooses What, casts initiator and target with independe
   tabs=>tabs.every(tab=>tab.scrollWidth<=tab.clientWidth+1))).toBe(true);
  await expect(picker.locator(".ppw-picker-source-tab")).toHaveCount(5);
  await expect(picker.locator(".ppw-wrestler-card")).toHaveCount(2);
+ await expandPickerFilters(picker);
  await picker.getByRole("button",{name:"Heel",exact:true}).click();
  await expect(picker.locator(".ppw-wrestler-card")).toHaveCount(1);
  await picker.locator(".ppw-picker-side-tab").nth(1).click();
@@ -294,6 +302,7 @@ test("320px: a new angle chooses What, casts initiator and target with independe
  picker=page.getByRole("dialog",{name:"Choose wrestler"});
  await expect(picker.locator(".ppw-picker-side-tab[aria-pressed=true]"))
   .toContainText("Target");
+ await expandPickerFilters(picker);
  await picker.getByRole("button",{name:"Face",exact:true}).click();
  await expect(picker.locator(".ppw-wrestler-card")).toHaveCount(1);
  await picker.locator(".ppw-wrestler-card").first().click();
@@ -356,6 +365,7 @@ test("390px: match and physical angle share show workload advice and are saved t
  await match.getByRole("button",{name:"Continue · Select wrestlers"}).click();
  await match.getByRole("button",{name:"Choose wrestler"}).first().click();
  let picker=page.getByRole("dialog",{name:"Choose wrestler"});
+ await expandPickerFilters(picker);
  await picker.getByRole("button",{name:"Heel",exact:true}).click();
  await picker.locator(".ppw-wrestler-card").first().click();
  await expect(picker.locator(".ppw-picker-side-tab[aria-pressed=true]"))
@@ -381,10 +391,12 @@ test("390px: match and physical angle share show workload advice and are saved t
  await expect(picker.locator(".ppw-picker-overlap")).toHaveCount(2);
  await expect(picker.locator(".ppw-picker-overlap").first())
   .toContainText("Appearance fee counted once");
+ await expandPickerFilters(picker);
  await picker.getByRole("button",{name:"Heel",exact:true}).click();
  await picker.locator(".ppw-wrestler-card").first().click();
  await angle.getByRole("button",{name:"+ Add target"}).click();
  picker=page.getByRole("dialog",{name:"Choose wrestler"});
+ await expandPickerFilters(picker);
  await picker.getByRole("button",{name:"Face",exact:true}).click();
  await picker.locator(".ppw-wrestler-card").first().click();
  await angle.getByRole("button",{name:"Next · Script outcome"}).click();
@@ -428,6 +440,7 @@ test("390px: referee changes dangerous match rules only on request; Road Agent t
  await dialog.getByRole("button",{name:"Continue · Select wrestlers"}).click();
  await dialog.getByRole("button",{name:"Choose wrestler"}).first().click();
  const picker=page.getByRole("dialog",{name:"Choose wrestler"});
+ await expandPickerFilters(picker);
  await picker.getByRole("button",{name:"Heel",exact:true}).click();
  await picker.locator(".ppw-wrestler-card").first().click();
  await picker.locator(".ppw-wrestler-card").first().click();
@@ -479,10 +492,12 @@ test("320px: Medical reduces an authored bloody attack only when explicitly tapp
  await dialog.getByRole("button",{name:"Continue · Select wrestlers"}).click();
  await dialog.getByRole("button",{name:"+ Add attacker"}).click();
  let picker=page.getByRole("dialog",{name:"Choose wrestler"});
+ await expandPickerFilters(picker);
  await picker.getByRole("button",{name:"Heel",exact:true}).click();
  await picker.locator(".ppw-wrestler-card").first().click();
  await dialog.getByRole("button",{name:"+ Add target"}).click();
  picker=page.getByRole("dialog",{name:"Choose wrestler"});
+ await expandPickerFilters(picker);
  await picker.getByRole("button",{name:"Face",exact:true}).click();
  await picker.locator(".ppw-wrestler-card").first().click();
  await dialog.getByRole("button",{name:"Next · Script outcome"}).click();
@@ -519,6 +534,7 @@ test("390px: Creative can tighten a weak long promo without altering the scripte
  await dialog.getByRole("button",{name:"Continue · Select wrestlers"}).click();
  await dialog.getByRole("button",{name:"+ Add wrestler"}).click();
  const picker=page.getByRole("dialog",{name:"Choose wrestler"});
+ await expandPickerFilters(picker);
  await picker.getByRole("button",{name:"Heel",exact:true}).click();
  await picker.locator(".ppw-wrestler-card").first().click();
  await dialog.getByRole("button",{name:"Next · Script outcome"}).click();

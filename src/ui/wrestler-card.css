@@ -11,13 +11,13 @@
  gap:10px;align-items:center;min-width:0;width:100%;
  min-height:120px;padding:10px;position:relative;isolation:isolate;
  overflow:hidden;text-align:left;
- border:1px solid #59638a;border-radius:14px;
- color:#f0f7ff;font:inherit;line-height:1.3;
- background:linear-gradient(130deg,#253654,#1b2540 63%,#241d37)
+ border:1px solid var(--ppw-outline);border-radius:var(--ppw-radius);
+ color:var(--ppw-ink);font:inherit;line-height:1.3;
+ background:var(--ppw-raised)
 }
 .ppw-wrestler-card::before{
  content:"";position:absolute;inset:0 0 auto;height:3px;z-index:-1;
- background:linear-gradient(90deg,#30c7e7,#bd79ff,#f75caa);opacity:.75
+ background:var(--ppw-outline-strong)
 }
 .ppw-wrestler-card:where(button){cursor:pointer}
 .ppw-wrestler-card:where(button):focus-visible{outline:3px solid #a8eeff;outline-offset:2px}
@@ -29,9 +29,8 @@
 .ppw-wrestler-card .ppw-wrestler-media{
  box-sizing:border-box;display:grid;grid-column:1;grid-row:1;place-items:center;
  width:80px;height:100px;min-width:80px;flex:none;position:relative;
- overflow:hidden;isolation:isolate;border:1px solid #9670b2;border-radius:10px;
- background:radial-gradient(circle at 65% 18%,#c668ae75,transparent 65%),
-  linear-gradient(145deg,#412f52,#10192f 82%)
+ overflow:hidden;isolation:isolate;border:1px solid var(--ppw-outline);border-radius:4px;
+ background:repeating-linear-gradient(130deg,#ffffff09 0 1px,transparent 1px 12px),var(--ppw-deep)
 }
 .ppw-wrestler-media-mark{
  z-index:0;display:grid;place-items:center;width:100%;height:100%;
@@ -39,9 +38,9 @@
  color:#f7d9fa;text-shadow:0 2px 6px #0a061c
 }
 .ppw-wrestler-card[data-portrait="unavailable"] .ppw-wrestler-media-mark{
- width:66%;height:auto;aspect-ratio:1;border-radius:50%;
- border:1px solid #e6c482a6;box-shadow:0 0 0 4px #11182762;
- background:#131b30;color:#ffe5b3;font-style:italic;letter-spacing:.02em
+ width:66%;height:auto;aspect-ratio:1;
+ border-block:1px solid var(--ppw-outline-strong);
+ background:var(--ppw-deep);color:var(--ppw-ink);font-style:italic;letter-spacing:.02em
 }
 .ppw-wrestler-media .ppw-real-wrestler-photo{
  position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;
@@ -55,7 +54,7 @@
 }
 .ppw-wrestler-card .ppw-wrestler-name{
  order:0;display:block;min-width:0;max-width:100%;
- font:italic 900 clamp(15px,4.4vw,19px)/1.16 system-ui,sans-serif;
+ font:850 clamp(15px,4.4vw,19px)/1.16 var(--ppw-sans);
  letter-spacing:-.025em;overflow-wrap:anywhere;word-break:normal;
  white-space:normal
 }

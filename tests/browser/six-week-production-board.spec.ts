@@ -51,7 +51,7 @@ for(const width of [320,390]){
   const board=page.locator(".ppw-planner-production-board");
   await expect(board.getByRole("heading",{name:"Production board"})).toBeVisible();
   await expect(board).toContainText("THIS WEEK + SIX FUTURE WEEKS");
-  await expect(page.getByText("Book this week and the following six weeks.")).toBeVisible();
+  await expect(page.getByRole("button",{name:"Open current card"})).toBeVisible();
   await expect(board).toContainText("Spring Riot");
   await expect(board).toContainText("In 5 weeks");
   await expect(board.locator(".ppw-planner-board-tile")).toHaveCount(7);

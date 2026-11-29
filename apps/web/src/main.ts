@@ -32,6 +32,9 @@ import {promotionBrand} from "../../../src/ui/broadcast-identity.js";
 import "../ppw-brand.css";
 import "../promoter-journey.css";
 import "../premium-controls.css";
+import "../fight-bill.css";
+import {mountMobileDock} from "./mobile-dock.js";
+import {createHistoryViewport} from "./history-viewport.js";
 import {renderFirstShowGuide} from "./first-show-guide.js";
 import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js";
 
@@ -52,6 +55,7 @@ let confirmedOwnerName:{playerId:string;displayName:string}|null=null;
 // Latest session wins when overlapping requests complete out of order.
 let sessionReadSequence=0;
 let drawerExpanded=false;
+let releaseDock:(()=>void)|undefined;
 
 // Private one-shot navigation target; no wrestler IDs in URLs or storage.
 let pendingBackstageThread:{personId:string;conversationId?:string}|null=null;
@@ -60,6 +64,8 @@ let lastRenderedSection:HostSection|null=null;
 let bookingDirty=false;
 let activeBooking:ReturnType<typeof bookingHistoryState>|null=null;
 let renderedHash:string|null=null;
+const historyViewport=createHistoryViewport();
+if("scrollRestoration" in history)history.scrollRestoration="manual";
 function confirmLeavingBooking(next:HostSection,showId=activeBooking?.ppwBooking.showId??null){
  if(!bookingDirty||(next==="card"&&showId===activeBooking?.ppwBooking.showId))return true;
  if(!window.confirm("You have unsaved changes to this show. Leave without saving?"))
@@ -156,29 +162,29 @@ function openBooking(showId:string,focus?:ProgrammeBookingFocus|null){
 /** Small, self-contained 24px icons; no emoji fonts, image fetches or runtime dependency. */
 function departmentIcon(name:HostNavTab):SVGSVGElement{
  const paths:Record<HostNavTab,string[]>={
-  home:["M2 11 12 3l10 8","M5 10v11h14V10","M10 21v-6h4v6"],
+  home:["M2 16 12 11l10 5-10 5-10-5Z","M4 15V6m16 9V6M4 7l8 4 8-4M4 4l8 4 8-4"],
   world:["M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z","M2 12h20","M12 2a15.3 15.3 0 0 1 0 20","M12 2a15.3 15.3 0 0 0 0 20"],
   roster:["M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2","M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z","M22 21v-2a4 4 0 0 0-3-3.87","M16 3.13a4 4 0 0 1 0 7.75"],
-  book:["M8 2v4","M16 2v4","M3 10h18","M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z","M8 14h3","M8 18h3","M15 14h2"],
-  more:["M5 12h.01","M12 12h.01","M19 12h.01"]
+  book:["M3 10h18v10H3z","M3 10 2 6l17-4 1 4-17 4Z","m7 5 3 3m3-4 3 3M7 15h10"],
+  more:["M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h6v6h-6z"]
  };
  const ns="http://www.w3.org/2000/svg";
  const svg=document.createElementNS(ns,"svg");
  svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("width","25");svg.setAttribute("height","25");
  svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");
- svg.setAttribute("stroke-width",name==="more"?"3":"1.85");svg.setAttribute("stroke-linecap","round");
+ svg.setAttribute("stroke-width","1.85");svg.setAttribute("stroke-linecap","round");
  svg.setAttribute("stroke-linejoin","round");svg.setAttribute("aria-hidden","true");
  svg.classList.add("ppw-department-icon");
  for(const d of paths[name]){const path=document.createElementNS(ns,"path");path.setAttribute("d",d);svg.append(path);}
  return svg;
 }
-function sectionLink(label:string,section:HostSection,cls:string){
+function sectionLink(label:string,section:HostSection,cls:string,focus?:HomeAttentionFocus){
  const link=document.createElement("a");
- link.href=hostSectionHash(section);
+ link.href=section==="backstage"&&focus==="UNREAD"?backstageUnreadHash:hostSectionHash(section);
  link.className=cls;link.textContent=label;
  link.onclick=event=>{
   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-  event.preventDefault();openSection(section);
+  event.preventDefault();openSection(section,focus);
  };
  return link;
 }
@@ -188,8 +194,12 @@ function decorateTab(tab:HTMLElement,key:HostNavTab,label:string){
  art.append(departmentIcon(key));
  tab.replaceChildren(art,el("span","ppw-bottom-tab-label",label));
 }
-function renderBottomNavigation(section:HostSection){
+function removeBottomNavigation(){
+ releaseDock?.();releaseDock=undefined;
  document.querySelector(".ppw-bottom-navigation")?.remove();
+}
+function renderBottomNavigation(section:HostSection){
+ removeBottomNavigation();
  if(!session?.overview.promotion||session.overview.membership!=="ACTIVE")return;
  const bar=el("nav","ppw-bottom-navigation");
  bar.setAttribute("aria-label","Promotion navigation");
@@ -207,6 +217,7 @@ function renderBottomNavigation(section:HostSection){
  more.setAttribute("aria-controls","navigation");
  decorateTab(more,"more","More");bar.append(more);
  document.body.append(bar);
+ releaseDock=mountMobileDock(bar);
 }
 function renderNavigation(section:HostSection){
  navigation.replaceChildren();
@@ -225,7 +236,11 @@ function renderNavigation(section:HostSection){
    if(tab instanceof HTMLAnchorElement){
     if(active)tab.setAttribute("aria-current",readHostSection(tab.hash)===section?"page":"location");
     else tab.removeAttribute("aria-current");
-   }else tab.setAttribute("aria-expanded",String(drawerExpanded));
+   }else{
+    tab.setAttribute("aria-expanded",String(drawerExpanded));
+    if(active&&!drawerExpanded)tab.setAttribute("aria-current","location");
+    else tab.removeAttribute("aria-current");
+   }
   }
  }
  if(!drawerExpanded)return;
@@ -238,13 +253,24 @@ function renderNavigation(section:HostSection){
  document.body.append(backdrop);
  const drawer=el("section","ppw-nav-drawer");
  drawer.setAttribute("role","dialog");drawer.setAttribute("aria-modal","true");
- drawer.setAttribute("aria-labelledby","ppw-more-title");
+ drawer.setAttribute("aria-label","More");
  const head=el("header","ppw-nav-drawer-heading");
- const title=el("h2","","More");title.id="ppw-more-title";head.append(title);
+ head.append(el("h2","","Management hub"));
  const closeButton=button("×",close);
  closeButton.className="ppw-nav-drawer-close";
  closeButton.setAttribute("aria-label","Close menu");
  head.append(closeButton);drawer.append(head);
+ const shortcuts=el("nav","ppw-nav-shortcuts");
+ shortcuts.setAttribute("aria-label","Show week shortcuts");
+ const attention=session?.overview.promotion?.attention;
+ const unread=attention?.backstageUnreadCount??0;
+ shortcuts.append(sectionLink(unread?"Backstage · "+unread+" unread":"Backstage",
+  "backstage","ppw-nav-shortcut",unread?"UNREAD":undefined),
+  sectionLink("Show Results","results","ppw-nav-shortcut"));
+ drawer.append(shortcuts);
+ const directory=el("nav","ppw-nav-department-index");
+ directory.setAttribute("aria-label","Departments");
+ drawer.append(directory);
  const groups=el("div","ppw-nav-groups");
  for(const group of HOST_MORE_GROUPS){
   const sectionGroup=el("section","ppw-nav-group");
@@ -252,9 +278,15 @@ function renderNavigation(section:HostSection){
   const icon=el("span","ppw-nav-department-icon",group.icon);
   icon.setAttribute("aria-hidden","true");
   heading.append(icon,document.createTextNode(group.label));
+  heading.tabIndex=-1;
+  directory.append(button(group.label,()=>{
+   heading.focus({preventScroll:true});
+   sectionGroup.scrollIntoView({block:"start"});
+  }));
   sectionGroup.append(heading);
   const entries=el("div","ppw-nav-drawer-entries");
   for(const [id,label] of group.destinations){
+   if(id==="backstage"||id==="results")continue;
    if(id==="admin"&&!session?.canManualAdvance&&!session?.canAiBenchmark)continue;
    if(id==="showtime"&&!session?.canManualAdvance)continue;
    const link=sectionLink(label,id,"ppw-nav-drawer-entry");
@@ -304,6 +336,7 @@ function showFirstShowGuideFor(promotionId:string){
 }
 function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  if(!session?.overview?.promotion)return;
+ historyViewport.leave();
  document.documentElement.dataset.ppwPromotion=promotionBrand(session.overview.promotion.name).key;
  let section=readHostSection(location.hash);
  if(section==="card"&&!readBookingHistory(history.state,session.worldId,session.overview.promotion.id)){
@@ -371,7 +404,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    }
   });
  };
- if(window.scrollY>0)window.scrollTo(0,0);
+ historyViewport.enter(view);
  if(moveFocus)view.focus({preventScroll:true});
  switch(section){
   case "home":{
@@ -539,13 +572,14 @@ async function loadSession(){
  const sequence=++sessionReadSequence;
  pendingBackstageThread=null;pendingLegends=null;
  lastRenderedSection=null;backstageReturnSection="home";
+ historyViewport.reset();
  clearBookingFocus();clearTitleChallengeFocus();clearLegendRevealPortal();
  document.querySelectorAll(".ppw-profile-overlay").forEach(overlay=>overlay.remove());
  drawerExpanded=false;account.inert=game.inert=false;
  document.querySelector("#ppw-drawer-backdrop")?.remove();
  document.body.classList.remove("ppw-drawer-active");
  account.replaceChildren();navigation.replaceChildren();navigation.hidden=true;
- document.querySelector('.ppw-bottom-navigation')?.remove();
+ removeBottomNavigation();
  delete document.documentElement.dataset.ppwScreen;
  game.replaceChildren(el("p","ppw-access-loading","Opening your promotion…"));
  try{
@@ -580,9 +614,24 @@ async function loadSession(){
   if(session.overview.membership==="ACTIVE"&&session.overview.promotion){
    const kp=button("★ KP",()=>openSection("kayfabe"));
    kp.className="ppw-shell-kp";kp.setAttribute("aria-label","Open your KP wallet");
-   actions.append(kp);
-  }
-  actions.append(signout);
+   const accountMenu=document.createElement("details");
+   accountMenu.className="ppw-hud-account";
+   const trigger=el("summary","","Account");
+   const panel=el("div","ppw-hud-account-panel");
+   panel.append(el("strong","",session.ownerName??session.playerId),
+    el("small","",session.overview.world.name),signout);
+   accountMenu.append(trigger,panel);
+   accountMenu.onkeydown=event=>{
+    if(event.key==="Escape"&&accountMenu.open){
+     accountMenu.open=false;trigger.focus();event.stopPropagation();
+    }
+   };
+   accountMenu.addEventListener("focusout",event=>{
+    if(event.relatedTarget instanceof Node&&!accountMenu.contains(event.relatedTarget))
+     accountMenu.open=false;
+   });
+   actions.append(kp,accountMenu);
+  }else actions.append(signout);
   banner.append(identity,actions);
   account.append(banner);
   if(session.ownerName===null){showOwnerName();return;}
@@ -642,20 +691,22 @@ function showLogin(){
  const card=el("section","ppw-access-panel");
  const mark=ppwLogo("ppw-access-mark");
  mark.alt="";mark.setAttribute("aria-hidden","true");
- card.append(mark,el("span","ppw-access-kicker","PPW / YOUR WORLD"),
-  el("h1","","Enter the locker room"),
-  el("p","ppw-access-muted",
-   "Sign in using your private wrestler-promoter access code. Each player manages a separate promotion in one shared World."));
+ card.append(mark,el("h1","","Enter the locker room"),
+  el("p","ppw-access-muted","Use your player ID and private access code."));
  const form=document.createElement("form");form.className="ppw-access-form";
  const identity=document.createElement("input");
  identity.type="text";identity.autocomplete="username";identity.maxLength=200;
- identity.placeholder="Player ID";identity.required=true;identity.setAttribute("aria-label","Player ID");
+ identity.id="ppw-player-id";identity.required=true;identity.autocapitalize="none";identity.spellcheck=false;
  const secret=document.createElement("input");
  secret.type="password";secret.autocomplete="current-password";
- secret.placeholder="Private access code";secret.required=true;secret.setAttribute("aria-label","Private access code");
+ secret.id="ppw-access-code";secret.required=true;
  const submit=document.createElement("button");
  submit.type="submit";submit.className="ppw-access-button";submit.textContent="Sign in";
- form.append(identity,secret,submit);
+ const playerLabel=document.createElement("label");
+ playerLabel.htmlFor=identity.id;playerLabel.textContent="Player ID";
+ const codeLabel=document.createElement("label");
+ codeLabel.htmlFor=secret.id;codeLabel.textContent="Private access code";
+ form.append(playerLabel,identity,codeLabel,secret,submit);
  form.onsubmit=async e=>{
   e.preventDefault();submit.disabled=true;
   try{
@@ -665,6 +716,7 @@ function showLogin(){
   }catch(error){
    showError(card,error instanceof Error?error.message:"Sign in failed");
    secret.value="";
+   secret.focus();
   }finally{submit.disabled=false;}
  };
  card.append(form);game.append(card);

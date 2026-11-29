@@ -173,12 +173,16 @@ test("iPhone standalone keeps the five-tab dock and More reachable",async({page}
  await menu.click();
  const drawer=page.getByRole("dialog",{name:"More"});
  await expect(drawer).toBeVisible();
- const drawerBox=await page.locator("#navigation").boundingBox();
+ const panel=page.locator("#navigation");
+ await expect.poll(async()=>{
+  const box=await panel.boundingBox();
+  return box?box.y+box.height:Infinity;
+ }).toBeLessThanOrEqual(844);
+ const drawerBox=await panel.boundingBox();
  expect(drawerBox).not.toBeNull();
- expect(drawerBox!.y+drawerBox!.height).toBeLessThanOrEqual(buttonBox!.y+3);
- expect(drawerBox!.y+drawerBox!.height).toBeLessThanOrEqual(844);
  expect(drawerBox!.x).toBeGreaterThanOrEqual(0);
  expect(drawerBox!.x+drawerBox!.width).toBeLessThanOrEqual(390);
+ await expect(page.locator(".ppw-bottom-navigation")).toHaveAttribute("inert","");
  await expect(drawer.locator(".ppw-tab")).toHaveCount(0);
  await expect(drawer.getByRole("link",{name:"Backstage",exact:true})).toBeVisible();
  await expect(drawer.getByRole("link",{name:/Staff/})).toBeVisible();

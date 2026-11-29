@@ -1,9 +1,9 @@
 #game .ppw-results {
- --ringside-panel: #1b2132;
- --ringside-ink: #fcf4e5;
- --ringside-muted: #d0d6e5;
- --ringside-accent: #f6d087;
- --ringside-line: #595e73;
+ --ringside-panel: var(--ppw-raised);
+ --ringside-ink: var(--ppw-ink);
+ --ringside-muted: var(--ppw-secondary);
+ --ringside-accent: var(--ppw-signal);
+ --ringside-line: var(--ppw-outline);
 }
 #game .ppw-results[data-premium-poster] {
  --ringside-panel: var(--ppw-ppv-surface, #251d2b);
@@ -93,6 +93,15 @@
  font-size: .73rem;
  font-weight: 850;
 }
+@media (max-width: 460px) {
+ #game .ppw-ringside-week-link {
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  gap: 2px;
+  overflow-wrap: break-word;
+ }
+}
 #game .ppw-results .ppw-ringside-marquee {
  position: relative;
  isolation: isolate;
@@ -130,7 +139,8 @@
  text-shadow: 0 2px 12px #050711;
 }
 #game .ppw-ringside-event-name h1 {
- font-size: clamp(1.5rem, 7vw, 3.4rem);
+ font:950 clamp(1.75rem, 8vw, 3.65rem)/.98 var(--ppw-display);
+ letter-spacing:-.055em;
  overflow-wrap: anywhere;
 }
 #game .ppw-ringside-event-name p {
@@ -166,8 +176,9 @@
  color: var(--ringside-ink);
 }
 #game .ppw-ringside-moments h2 {
- font-size: clamp(1.16rem, 4.8vw, 1.6rem);
- padding-block: 5px 7px;
+ font:900 clamp(1.3rem, 5.9vw, 2.1rem)/1.08 var(--ppw-display);
+ letter-spacing:-.04em;
+ padding-block: 6px 10px;
 }
 .ppw-ringside-moment {
  display: flex;
@@ -243,4 +254,21 @@
 @media (prefers-reduced-motion: reduce) {
  #game .ppw-ringside-opening .ppw-ringside-play { display: none; }
  #game .ppw-ringside-opening * { animation: none !important; }
+}
+
+#game .ppw-results:not([data-results-skin]) .ppw-ringside-moments {
+ border-top:3px solid var(--ringside-accent);
+}
+.ppw-ringside-moment-label {
+ display:block;
+ margin-bottom:5px;
+ color:var(--ringside-accent);
+ font-size:.75rem;
+ font-weight:800;
+}
+#game .ppw-results:not([data-results-skin]) .ppw-ringside-moment:is(.ppw-ringside-title-change,[data-category="CAREER"]) {
+ padding-inline:12px;
+ margin-block:6px;
+ background:var(--ppw-deep);
+ border-inline-start:3px solid var(--ringside-accent);
 }

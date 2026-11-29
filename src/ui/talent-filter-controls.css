@@ -21,13 +21,14 @@
  overscroll-behavior-x:contain;scroll-snap-type:x proximity}
 .ppw-talent-chip-row::-webkit-scrollbar{display:none}
 .ppw-talent-chip-row>button{flex:0 0 auto!important;white-space:nowrap;
- min-height:43px;min-width:0;border:2px solid #6284a4!important;
- border-radius:12px!important;padding:8px 12px!important;
- background:#213650!important;color:#eef6ff!important;
+ min-height:44px;min-width:0;border:1px solid var(--ppw-action-line)!important;
+ border-radius:var(--ppw-action-radius)!important;padding:8px 12px!important;
+ background:var(--ppw-action-fill)!important;color:var(--ppw-action-ink)!important;
  font-size:12px!important;font-weight:800!important;line-height:1.15;
  scroll-snap-align:start}
 .ppw-talent-chip-row>button[aria-pressed="true"]{
- background:#1b615e!important;border-color:#8cf9d8!important;color:#fff!important}
+ background:var(--ppw-action-primary)!important;border-color:var(--ppw-action-primary)!important;
+ color:var(--ppw-action-primary-ink)!important}
 .ppw-talent-chip-row>button:focus-visible{outline:2px solid #a8eeff;outline-offset:2px}
 @media(max-width:360px){
  .ppw-talent-controls{gap:8px}

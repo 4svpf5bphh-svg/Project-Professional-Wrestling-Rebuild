@@ -38,7 +38,7 @@ test("320px Talent Market keeps talent visible, remembers scouting filters, and 
  await expect(page.locator(".ppw-directory-card")).toHaveCount(1);
  const frame=page.locator(".ppw-directory-filters .ppw-talent-controls");
  await expect(frame.locator(":scope > .ppw-talent-search")).toBeVisible();
- await expect(frame.locator(":scope > .ppw-talent-sort-row")).toBeVisible();
+ await expect(refinements.locator(".ppw-talent-sort-row")).toBeHidden();
  await expect(frame.locator(":scope > .ppw-talent-chip-row")).toBeVisible();
  const marketCard=page.locator(".ppw-directory-card .ppw-wrestler-card");
  await expect(marketCard.locator(".ppw-wrestler-stats")).toHaveCount(0);
@@ -52,12 +52,13 @@ test("320px Talent Market keeps talent visible, remembers scouting filters, and 
  await expect(refinements).not.toHaveAttribute("open");
  await expect(page.getByRole("button",{name:"Men",exact:true})).toBeVisible();
  await expect(page.getByRole("button",{name:"Women",exact:true})).toBeVisible();
- await expect(page.getByLabel("Sort by")).toBeVisible();
+ await expect(page.getByLabel("Sort by")).toBeHidden();
  await expect(page.getByLabel("Recruitment interest")).toBeHidden();
  await page.getByRole("button",{name:"Free agents"}).click();
  await expect(page.getByRole("button",{name:"Free agents"})).toHaveAttribute("aria-pressed","true");
  expect(filters.at(-1)?.availability).toBe("FREE_AGENT");
  await refinements.locator(":scope > summary").click();
+ await expect(refinements.locator(".ppw-talent-sort-row")).toBeVisible();
  await expect(page.getByLabel("Sort by")).toBeVisible();
  await page.getByLabel("Recruitment interest").selectOption("INTERESTED_PLUS");
  await expect(refinements).toHaveAttribute("open","");

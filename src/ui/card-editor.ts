@@ -1205,6 +1205,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     "Shorten this card by "+airtimeEstimate.overBy+" min before saving.":
     "Very little time left for entrances, breaks and commentary."));
   root.append(airtime);
+   const bookingCosts=document.createDocumentFragment();
    const feeEstimate=forecastCardAppearanceFees(participation,roster);
    const finance=bookingFinanceBrief(view.bookingFinancials,feeEstimate,
     (view.year-1)*52+view.week-1);
@@ -1262,10 +1263,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(financials&&quote.costs>Math.max(0,financials.cash-(financials.cashReserve??0)))
      panel.append(el("p","ppw-card-financial-warning","Paying these event costs before ticket income would put pressure on your cash reserve."));
     panel.append(el("p","","Recognition, popularity and presentation among the strongest draws shape demand. Rival shows and attendance variation affect the gate. Network and sponsor guarantees are weekly income. Bonuses depend on certified results."));
-    forecast.append(panel);root.append(forecast);
+    forecast.append(panel);bookingCosts.append(forecast);
    }
    if(feeEstimate.performers||finance){
-    const money=(n:number)=>"$"+Math.round(n).toLocaleString("en-GB");
+    const money=formatDollars;
     const costs=el("details","ppw-card-appearance-cost") as HTMLDetailsElement;
     costs.append(el("summary","","Show talent fees · "+money(feeEstimate.amount)+
      (feeEstimate.complete?" estimated":" + unknown")));
@@ -1300,7 +1301,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       "Excludes tickets, venues, production, travel, other shows and future contract changes."));
      costs.append(briefing);
     }
-    root.append(costs);
+    bookingCosts.append(costs);
    }
   const toolbar=el("div","ppw-toolbar");
   // Match size and rules belong to the first guided screen, not a dropdown
@@ -1314,8 +1315,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const slot=WEEKLY_OUTLINE[outlineIndex]!;
     fast.append(button(outlineIndex===0?"Build a weekly card":"Book "+slot.label.toLowerCase(),
      ()=>startQuickMatch(outlineIndex),false,"ppw-primary ppw-booking-outline"));
-    fast.append(el("small","",outlineIndex===0?"Opener, feature and main event. You cast each bout and choose the finish.":
-     slot.minutes+" minutes suggested · Use any match format via Advanced booking."));
+    fast.append(el("small","",outlineIndex===0?"Opener · Feature · Main event":
+     slot.minutes+" min suggested"));
    }
    fast.append(button("Quick singles",()=>startQuickMatch(),false,
     outlineIndex===null?"ppw-primary ppw-booking-quick":"ppw-booking-quick"));
@@ -1336,7 +1337,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     order.push(id);expanded=id;startWizard(id);
     if(specialOwned===null&&port.specialMoments)void loadSpecialMoments();
    },!mutable(),"ppw-add-angle ppw-action-angle"));
-  toolbar.append(actions);root.append(toolbar);
+  toolbar.prepend(actions);
+  top.after(toolbar);
   const tournamentFixtures=(view.tournamentBouts??[]).filter(b=>
    ![...matches.values()].some(m=>m.tournamentId===b.tournamentId&&
     m.tournamentBoutNo===b.boutNo));
@@ -1394,6 +1396,30 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    kind:s.kind,sourceMatchSlotId:s.sourceMatchSlotId}));
   let editShade:HTMLElement|null=null;
   let elapsedMinutes=0;
+  const applyRunningOrder=(next:string[],slotId:string)=>{
+   const focus=document.activeElement;
+   const restoreGrip=focus instanceof HTMLElement&&
+    focus.matches(".ppw-card-grip,.ppw-reorder-accessible");
+   const motion=typeof Element.prototype.animate==="function"&&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+   const previous=new Map<string,number>();
+   if(motion){
+    for(const item of list.querySelectorAll<HTMLElement>("[data-booking-slot-id]")){
+     previous.set(item.dataset.bookingSlotId!,item.getBoundingClientRect().top);
+    }
+   }
+   order=next;markDirty();render();
+   for(const item of root.querySelectorAll<HTMLElement>(".ppw-booking-run-sheet [data-booking-slot-id]")){
+    const id=item.dataset.bookingSlotId!;
+    if(restoreGrip&&id===slotId)item.querySelector<HTMLElement>(".ppw-card-grip")?.focus({preventScroll:true});
+    const top=previous.get(id);
+    if(top===undefined)continue;
+    const offset=top-item.getBoundingClientRect().top;
+    if(Math.abs(offset)>1)item.animate([
+     {transform:"translateY("+offset+"px)"},{transform:"translateY(0)"},
+    ],{duration:180,easing:"cubic-bezier(.2,.8,.2,1)"});
+   }
+  };
   for(const [i,slotId] of order.entries()){
    const m=matches.get(slotId);
    const segment=segments.get(slotId);
@@ -1506,7 +1532,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const down=moveLinkedRunningOrder(order,slotId,1,linked);
    const move=(next:string[]|null)=>()=>{
     if(!next||!mutable())return;
-    order=next;markDirty();render();
+    applyRunningOrder(next,slotId);
    };
    const earlier=button("↑",move(up),!mutable()||!up,"ppw-reorder-accessible");
    const later=button("↓",move(down),!mutable()||!down,"ppw-reorder-accessible");
@@ -1595,7 +1621,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(!wasDragging||target===slotId||!mutable())return;
     const next=dropLinkedRunningOrder(order,slotId,target,linked);
     if(!next)return;
-    order=next;markDirty();render();
+    applyRunningOrder(next,slotId);
    };
    grip.onpointermove=dragMove;
    grip.onpointerup=dragFinish;
@@ -3167,18 +3193,19 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    // order until Complete is pressed. Modal remains mounted independently.
    if(!inProgressWizards.has(slotId))list.append(card);
   }
-  root.append(runSheet,list);
+  root.append(runSheet,list,bookingCosts);
   const foot=el("div","ppw-save");
   foot.setAttribute("role","group");
   foot.setAttribute("aria-label","Save and confirm show");
   const needsMatch=committedMatches.length===0;
   const wizardOpen=inProgressWizards.size>0;
+  if(!needsMatch&&mutable()&&!wizardOpen)foot.dataset.actionable="";
   foot.append(button(saving?"Saving…":dirty?"Save changes":"Save card",()=>{void save();},
-    !mutable()||needsRevisionRefresh||needsMatch||wizardOpen,"ppw-primary"));
+    !mutable()||needsRevisionRefresh||needsMatch||wizardOpen,dirty?"ppw-primary":"ppw-save-secondary"));
   if(port.confirmReady)foot.append(button(
    view.ready?"Confirmed":"Confirm show",
    ()=>{void confirm();},
-   !mutable()||dirty||view.ready||needsMatch||wizardOpen,"ppw-confirm"));
+   !mutable()||dirty||view.ready||needsMatch||wizardOpen,dirty?"ppw-save-secondary":"ppw-confirm"));
   if(needsMatch&&committedSegments.length){
    const guidance=el("small","ppw-card-save-hint",
     "Add and complete a match to enable saving. An angle-only show cannot be submitted.");
@@ -3209,6 +3236,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(picker){
    const current=picker;
    const shade=el("div","ppw-sheet-shade");
+   if(previousPicker)shade.classList.add("ppw-picker-retained");
    shade.onclick=e=>{if(e.target===shade){picker=null;render();}};
    const sheet=el("div","ppw-sheet");
    sheet.setAttribute("role","dialog");sheet.setAttribute("aria-modal","true");
@@ -3460,7 +3488,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     }
    }
    const filterFrame=createTalentFilterFrame(form,tools,chips);
-   if(quickPicker){pickerFilters.append(tools,chips);filterFrame.append(pickerFilters);}
+   pickerFilters.append(tools,chips);
+   filterFrame.append(pickerFilters);
    sheet.append(filterFrame);
 
    const matchForPicker=matches.get(current.slotId);
@@ -3575,14 +3604,18 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         "Already in another live scene · You can book another scene; "+
         "physical workload will be reviewed by staff."));
     }
-    if(port.openProfile)entry.append(button("View full wrestler profile",()=>{
-     const overlay=el("div","ppw-profile-overlay");
-     overlay.setAttribute("role","dialog");
-     overlay.setAttribute("aria-modal","true");
-     overlay.setAttribute("aria-label","Wrestler profile");
-     shade.append(overlay);
-     port.openProfile?.(candidate.personId,overlay,()=>overlay.remove());
-    }));
+    if(port.openProfile){
+     const inspect=button("",()=>{
+      const overlay=el("div","ppw-profile-overlay");
+      overlay.setAttribute("role","dialog");
+      overlay.setAttribute("aria-modal","true");
+      overlay.setAttribute("aria-label","Wrestler profile");
+      shade.append(overlay);
+      port.openProfile?.(candidate.personId,overlay,()=>overlay.remove());
+     },false,"ppw-picker-profile");
+     inspect.setAttribute("aria-label","View full wrestler profile");
+     entry.insertBefore(inspect,entry.children[1]??null);
+    }
     rows.append(entry);
 
    }

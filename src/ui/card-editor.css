@@ -857,8 +857,8 @@ body>.ppw-card-edit-shade .ppw-guide-booking>.ppw-remove{justify-self:start;
  text-align:center;overflow-wrap:anywhere}
 .ppw-editor .ppw-card-broadcast-slot{margin:0 8px 9px}
 .ppw-editor .ppw-card-broadcast-slot>summary{font-size:11px;min-height:28px}
-.ppw-editor .ppw-save{position:static!important;bottom:auto!important;box-shadow:none;
- border-radius:13px;padding:10px;margin:15px 0 28px!important;background:#17263d}
+.ppw-editor .ppw-save:not([data-actionable]){position:static;box-shadow:none}
+.ppw-editor .ppw-save{padding:10px;margin:15px 0 28px}
 body>.ppw-card-edit-shade .ppw-winner-picker{grid-column:1/-1;border:0;
  margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 body>.ppw-card-edit-shade .ppw-winner-picker>legend{font-weight:850;font-size:13px;

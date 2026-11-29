@@ -1,10 +1,10 @@
 #game .ppw-card-booking {
- --booking-canvas:#151822;
- --booking-panel:#1b202c;
- --booking-line:#424a59;
- --booking-ink:#f4f1e9;
- --booking-dim:#bdc5d3;
- --booking-accent:#efb876;
+ --booking-canvas:var(--ppw-deep);
+ --booking-panel:var(--ppw-raised);
+ --booking-line:var(--ppw-outline);
+ --booking-ink:var(--ppw-ink);
+ --booking-dim:var(--ppw-secondary);
+ --booking-accent:var(--ppw-signal);
 }
 
 #game .ppw-card-booking .ppw-top {
@@ -34,7 +34,7 @@
  align-items:center;
  background:var(--tv-booking-surface,var(--booking-canvas));
  border:1px solid var(--tv-border,var(--booking-line));
- border-left:3px solid var(--tv-ribbon,var(--booking-accent));
+ border-top:4px solid var(--tv-ribbon,var(--booking-accent));
  border-radius:7px;
  box-shadow:none;
 }
@@ -56,8 +56,8 @@
 
 #game .ppw-card-booking .ppw-card-show-copy strong {
  color:inherit;
- font:900 clamp(20px,5.5vw,34px)/1.03 system-ui,sans-serif;
- text-transform:none;
+ font:950 clamp(24px,7.4vw,46px)/.99 var(--ppw-display);
+ letter-spacing:-.055em;
  text-shadow:none;
  overflow-wrap:anywhere;
 }
@@ -154,6 +154,12 @@
 }
 
 #game .ppw-card-booking .ppw-booking-run-sheet .ppw-card::before { content:none; }
+#game .ppw-card-booking .ppw-booking-run-sheet .ppw-angle-card {
+ border-inline-start:3px solid var(--ppw-cyan)!important;
+}
+#game .ppw-card-booking .ppw-booking-run-sheet .ppw-match-card {
+ border-inline-start:3px solid var(--ppw-signal)!important;
+}
 
 #game .ppw-card-booking .ppw-booking-run-sheet .ppw-main-event {
  border-color:var(--tv-border,var(--booking-accent))!important;
@@ -161,7 +167,7 @@
 
 #game .ppw-card-booking .ppw-card-bar {
  display:grid;
- grid-template-columns:36px minmax(0,1fr) auto;
+ grid-template-columns:44px minmax(0,1fr) auto;
  align-items:start;
  column-gap:8px;
  row-gap:0;
@@ -175,7 +181,7 @@
 }
 
 #game .ppw-card-booking .ppw-card-bar .ppw-expand {
- width:36px;
+ width:44px;
  min-height:44px;
  color:var(--booking-ink);
  background:var(--booking-canvas);
@@ -284,4 +290,22 @@ body>.ppw-sheet-shade .ppw-quick-talent-sheet { padding-bottom:max(16px,env(safe
  #game .ppw-card-booking .ppw-card-bar { grid-template-columns:36px minmax(0,1fr) 65px auto; }
  #game .ppw-card-booking .ppw-card-bar .ppw-actions { grid-column:4; }
  #game .ppw-card-booking .ppw-card-bar:has(.ppw-actions) .ppw-card-open-zone { grid-row:1; }
+}
+
+#game .ppw-card-booking .ppw-save {
+ bottom:calc(var(--ppw-dock-height) + env(safe-area-inset-bottom));
+ background:var(--ppw-deep);
+ border:1px solid var(--ppw-outline-strong);
+ border-radius:var(--ppw-radius);
+ box-shadow:var(--ppw-shadow);
+}
+#game .ppw-card-booking .ppw-save .ppw-save-secondary {
+ background:var(--ppw-action-fill);
+ color:var(--ppw-action-ink);
+ border:1px solid var(--ppw-action-line);
+ border-radius:var(--ppw-action-radius);
+}
+#game .ppw-card-booking .ppw-save-status {color:var(--ppw-secondary);font-size:.75rem}
+@media (min-width:690px) {
+ #game .ppw-card-booking .ppw-save {position:static}
 }
