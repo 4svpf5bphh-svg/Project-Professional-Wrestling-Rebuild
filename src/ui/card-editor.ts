@@ -3236,6 +3236,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(picker){
    const current=picker;
    const shade=el("div","ppw-sheet-shade");
+   if(previousPicker)shade.classList.add("ppw-picker-retained");
    shade.onclick=e=>{if(e.target===shade){picker=null;render();}};
    const sheet=el("div","ppw-sheet");
    sheet.setAttribute("role","dialog");sheet.setAttribute("aria-modal","true");

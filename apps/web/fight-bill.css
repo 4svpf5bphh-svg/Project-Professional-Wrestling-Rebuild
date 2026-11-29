@@ -213,7 +213,7 @@ body > :is(.ppw-card-edit-shade,.ppw-sheet-shade) :is(.ppw-card-edit-sheet,.ppw-
  border-radius:20px 20px 0 0;
 }
 body > .ppw-card-edit-shade:not(.ppw-card-edit-retained) .ppw-card-edit-sheet,
-body > .ppw-sheet-shade .ppw-sheet {animation:ppw-sheet-enter .19s ease-out both}
+body > .ppw-sheet-shade:not(.ppw-picker-retained) .ppw-sheet {animation:ppw-sheet-enter .19s ease-out both}
 @keyframes ppw-sheet-enter {from {transform:translateY(18px);opacity:0}to {transform:none;opacity:1}}
 body > :is(.ppw-card-edit-shade,.ppw-sheet-shade) :is(.ppw-card-edit-head,.ppw-sheet-head) {
  background:linear-gradient(100deg,#613041,#352136);
@@ -291,7 +291,7 @@ body > .ppw-profile-overlay .ppw-profile-header h2 {font:800 clamp(1.7rem,8vw,3.
  .ppw-bottom-navigation,.ppw-bottom-navigation .ppw-bottom-tab {transition:none}
  #navigation.ppw-navigation-open,
  body > .ppw-card-edit-shade .ppw-card-edit-sheet,
- body > .ppw-sheet-shade .ppw-sheet {animation:none}
+ body > .ppw-sheet-shade:not(.ppw-picker-retained) .ppw-sheet {animation:none}
 }
 
 /* Desk controls inherit the same surface roles; existing skins are scoped to their content. */

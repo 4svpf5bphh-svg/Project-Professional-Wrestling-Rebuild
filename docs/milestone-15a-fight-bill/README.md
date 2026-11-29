@@ -18,17 +18,17 @@ The reviewer found the current card too low in the Planner, the picker and roste
 
 ## Verification status
 
-Local verification passed TypeScript, the production PWA build, original Legends artwork verification, 1,336 unit tests, 232 PostgreSQL integration tests and the 52-week disposable World. Signed runs passed booking and certification through four weeks, business and audience play, a thirteen-week career, two-manager arbitration and purchased cosmetics. The final contrast, roster and dossier regressions passed at 320px and 390px. The full hosted result is tracked on draft PR #152.
+Local verification passed TypeScript, the production PWA build, original Legends artwork verification, 1,336 unit tests, 232 PostgreSQL integration tests and the 52-week disposable World. Signed runs passed fresh onboarding at 320px, booking and certification through four weeks, business and audience play, a thirteen-week career, two-manager arbitration and purchased cosmetics. The final contrast, roster and dossier regressions passed at 320px and 390px. The full hosted result is tracked on draft PR #152.
 
 ## Signed captures
 
-The [normal-speed mobile recording](mobile-journey.mp4) starts from a signed, pre-authenticated disposable World. It shows the dock contracting and expanding, entering the hub, opening a match and an angle, casting, roster search and Finances. The viewport sequence uses a mouse wheel for reproducible scrolling. The independent reviewer also swiped on the phone-emulated viewport.
+The [normal-speed mobile recording](mobile-journey.mp4) starts from a signed, pre-authenticated disposable World. It shows the dock contracting and expanding, entering the hub, opening a match and an angle, casting, roster search and Finances. The viewport sequence uses a mouse wheel for reproducible scrolling. The casting sheet animates on entry and stays steady as its choices refresh. The independent reviewer also swiped on the phone-emulated viewport.
 
 The [before-and-after comparison](before-and-after.webp) uses the same signed Crown Wrestling play at 390px. The [workspace inventory](workspace-inventory.webp) covers supporting desks. The individual core captures are available at their recorded resolution.
 
 | Workflow | Signed captures |
 | --- | --- |
-| Office and shell | [390px Office](mobile/office.webp) · [Contracted dock](mobile/office-compact-dock.webp) · [Management hub](mobile/hub.webp) · [320px](mobile/office-320x700.webp) · [430px](mobile/office-430x932.webp) · [Desktop](mobile/office-1280x900.webp) |
+| Office and shell | [320px first show](mobile/first-show-320.webp) · [390px Office](mobile/office.webp) · [Contracted dock](mobile/office-compact-dock.webp) · [Management hub](mobile/hub.webp) · [320px](mobile/office-320x700.webp) · [430px](mobile/office-430x932.webp) · [Desktop](mobile/office-1280x900.webp) |
 | Weekly booking | [Planner](mobile/planner.webp) · [Calendar](mobile/calendar.webp) · [Programmes](mobile/programmes.webp) · [Booking](mobile/booking.webp) · [Match](mobile/match-editor.webp) · [Angle](mobile/angle-editor.webp) · [Landscape](mobile/booking-730x320.webp) |
 | Talent | [Wrestler picker](mobile/wrestler-picker.webp) · [Roster search](mobile/roster-filtered.webp) · [320px roster](mobile/roster-320.webp) · [Dossier](mobile/dossier.webp) · [Career](mobile/career.webp) · [Career mentorship](mobile/career-mentorship.webp) · [Contracts](mobile/contracts.webp) · [Staff](mobile/staff.webp) |
 | Certified results | [Title change](mobile/title-change.webp) · [PPV](mobile/ppv-results.webp) · [After the Bell](mobile/after-the-bell.webp) · [Title lineage](mobile/championships.webp) |

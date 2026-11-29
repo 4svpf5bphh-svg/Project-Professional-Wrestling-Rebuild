@@ -1,8 +1,9 @@
 /** Preserve scroll for an actual browser-history entry. Page data stays in its workspace. */
 export function createHistoryViewport() {
- const positions = new Map<number,number>();
+ const positions = new Map<string,number>();
+ const documentKey = Date.now().toString(36)+":"+Math.random().toString(36).slice(2);
  let nextKey = 0;
- let activeKey: number | undefined;
+ let activeKey: string | undefined;
  let cancelRestore = () => {};
 
  function reset() {
@@ -16,8 +17,8 @@ export function createHistoryViewport() {
  }
  function enter(view:HTMLElement) {
   const key=history.state?.ppwViewportEntry;
-  const recorded=(typeof key==="number" ? positions.get(key) : undefined)??0;
-  const next=typeof key==="number"&&positions.has(key)?key:++nextKey;
+  const recorded=(typeof key==="string" ? positions.get(key) : undefined)??0;
+  const next=typeof key==="string"&&positions.has(key)?key:documentKey+":"+(++nextKey);
   activeKey=next;
   if(next!==key)history.replaceState({...history.state,ppwViewportEntry:next},"");
   window.scrollTo({top:0,behavior:"instant"});
