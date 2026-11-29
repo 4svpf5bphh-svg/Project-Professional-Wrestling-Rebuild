@@ -642,20 +642,22 @@ function showLogin(){
  const card=el("section","ppw-access-panel");
  const mark=ppwLogo("ppw-access-mark");
  mark.alt="";mark.setAttribute("aria-hidden","true");
- card.append(mark,el("span","ppw-access-kicker","PPW / YOUR WORLD"),
-  el("h1","","Enter the locker room"),
-  el("p","ppw-access-muted",
-   "Sign in using your private wrestler-promoter access code. Each player manages a separate promotion in one shared World."));
+ card.append(mark,el("h1","","Enter the locker room"),
+  el("p","ppw-access-muted","Use your player ID and private access code."));
  const form=document.createElement("form");form.className="ppw-access-form";
  const identity=document.createElement("input");
  identity.type="text";identity.autocomplete="username";identity.maxLength=200;
- identity.placeholder="Player ID";identity.required=true;identity.setAttribute("aria-label","Player ID");
+ identity.id="ppw-player-id";identity.required=true;identity.autocapitalize="none";identity.spellcheck=false;
  const secret=document.createElement("input");
  secret.type="password";secret.autocomplete="current-password";
- secret.placeholder="Private access code";secret.required=true;secret.setAttribute("aria-label","Private access code");
+ secret.id="ppw-access-code";secret.required=true;
  const submit=document.createElement("button");
  submit.type="submit";submit.className="ppw-access-button";submit.textContent="Sign in";
- form.append(identity,secret,submit);
+ const playerLabel=document.createElement("label");
+ playerLabel.htmlFor=identity.id;playerLabel.textContent="Player ID";
+ const codeLabel=document.createElement("label");
+ codeLabel.htmlFor=secret.id;codeLabel.textContent="Private access code";
+ form.append(playerLabel,identity,codeLabel,secret,submit);
  form.onsubmit=async e=>{
   e.preventDefault();submit.disabled=true;
   try{
@@ -665,6 +667,7 @@ function showLogin(){
   }catch(error){
    showError(card,error instanceof Error?error.message:"Sign in failed");
    secret.value="";
+   secret.focus();
   }finally{submit.disabled=false;}
  };
  card.append(form);game.append(card);

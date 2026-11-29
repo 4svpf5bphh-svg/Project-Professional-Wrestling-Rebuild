@@ -376,8 +376,16 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   append(highlights,node("h2","ppw-ringside-heading","The moments that mattered"));
   for(const moment of careerMoments){
    const card=node("article","ppw-ringside-moment");
+   card.dataset.category="CAREER";
+   const portrait=createWrestlerPortrait(moment.name,140,moment.personId);
+   if(portrait){
+    portrait.classList.add("ppw-ringside-moment-portrait");
+    portrait.addEventListener("error",()=>portrait.remove(),{once:true});
+    card.append(portrait);
+   }
    const copy=node("div","ppw-ringside-moment-copy");
-   append(copy,node("h3","",moment.name+" breaks through"),
+   append(copy,node("small","ppw-ringside-moment-label","Career breakthrough"),
+    node("h3","",moment.name+" breaks through"),
     node("p","","A featured performance after two earlier weeks of strong support."),
     control("Read the breakthrough match","ppw-ringside-text-button",()=>openMoment(moment.slotId)));
    card.append(copy);highlights.append(card);
@@ -407,6 +415,8 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
     }
    }
    const copy=node("div","ppw-ringside-moment-copy");
+   if(item.category==="CHAMPIONSHIP"&&title?.division)
+    copy.append(node("small","ppw-ringside-moment-label","Championship"));
    append(copy,node("h3","",item.headline),node("p","",item.detail),
     control("Read the moment","ppw-ringside-text-button",()=>openMoment(item.slotId)));
    article.append(copy);highlights.append(article);
@@ -742,7 +752,6 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
  masthead.append(node("span","ppw-ringside-certification","Certified · "+showType),
   node("span","","Year "+show.year+" · Week "+show.week),
   node("strong","ppw-ringside-crowd",Math.round(show.crowdResponse)+"/100 crowd"));
- full.append(masthead);
  if(premiumOpening)full.append(premiumOpening);
  else if(televisionOpening)full.append(televisionOpening);
  else{
@@ -770,9 +779,10 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   stopOpening=()=>{delete opening.dataset.playing;play.textContent="Play show opening";};
   opening.append(play);
  }
+ full.append(masthead);
+ if(featured.length||careerMoments.length)full.append(highlights);
  if(audiencePanel)full.append(audiencePanel);
  if(audienceExplanation)full.append(audienceExplanation);
- if(featured.length)full.append(highlights);
  full.append(feature);
  if(effectiveSkin==="TERRITORY_TV"){
   const station=node("header","ppw-territory-chapter-head");
@@ -806,7 +816,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
  // rundown vs existing immersive narrative. No extra API or World query.
  const breakdown=node("section","ppw-show-breakdown");
  breakdown.append(node("h2","ppw-broadcast-section-title","SHOW BREAKDOWN"),
-  node("p","ppw-muted","Every match and angle, in running order. Tap any chapter to read its full broadcast."));
+  node("p","ppw-muted","Matches and angles in running order."));
  const breakdownRows=projectShowBreakdown(show.entries);
  const portraitJobs:{card:HTMLElement;entry:ShowResultEntry}[]=[];
  const breakdownSwitch=node("div","ppw-show-breakdown-switch");

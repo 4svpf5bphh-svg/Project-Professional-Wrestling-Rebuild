@@ -1,20 +1,20 @@
 /* Promoter's Office. The desk uses the app's event graphics and prestige
    finishes, with a quieter working surface for choices and schedules. */
 #game .ppw-home[data-office] {
- --office-paper:#fcf3e6;
- --office-muted:#c3cad6;
- --office-rule:#556176;
- --office-desk:#151c29;
- --office-page:#1b2433;
- --office-gold:#ffc785;
- --office-green:#aeecd8;
+ --office-paper:var(--ppw-ink);
+ --office-muted:var(--ppw-secondary);
+ --office-rule:var(--ppw-outline);
+ --office-desk:var(--ppw-raised);
+ --office-page:var(--ppw-surface);
+ --office-gold:var(--ppw-signal);
+ --office-green:var(--ppw-green);
  display:grid;
- gap:14px;
+ gap:12px;
  align-content:start;
- max-width:1004px;
+ max-width:1100px;
  min-width:0;
  margin-inline:auto;
- padding:12px max(13px,env(safe-area-inset-right)) 24px max(13px,env(safe-area-inset-left));
+ padding:14px max(var(--ppw-gutter),env(safe-area-inset-right)) 24px max(var(--ppw-gutter),env(safe-area-inset-left));
  color:var(--office-paper);
 }
 .ppw-home[data-office] * { box-sizing:border-box; }
@@ -66,33 +66,27 @@
 }
 .ppw-home-period { color:var(--office-muted); }
 #game .ppw-home[data-office] .ppw-home-hero {
- position:relative;
  display:grid;
  grid-template-columns:minmax(0,1fr);
- gap:12px;
+ gap:9px;
  width:100%;
  min-height:0;
  margin:0;
- padding:15px;
- overflow:hidden;
- border:1px solid var(--office-rule);
- border-left:3px solid var(--office-gold);
- border-radius:8px;
- background:linear-gradient(115deg,#202b3d 0%,#181d2a 65%,#332b31 100%);
- box-shadow:inset 0 1px #ffffff12;
+ padding:9px 0 13px;
+ border:0;
+ border-bottom:1px solid var(--office-rule);
+ border-radius:0;
+ background:none;
+ box-shadow:none;
 }
-#game .ppw-home[data-office] .ppw-home-hero::before {
- inset:0;
- background:repeating-linear-gradient(120deg,transparent 0 17px,#ffffff0c 17px 18px);
- opacity:.62;
-}
+#game .ppw-home[data-office] .ppw-home-hero::before {display:none}
 .ppw-office-identity { display:flex; align-items:center; gap:12px; min-width:0; }
-.ppw-office-identity img { display:block; width:48px; height:48px; flex:none; object-fit:contain; }
+.ppw-office-identity img { display:block; width:38px; height:38px; flex:none; object-fit:contain; }
 .ppw-office-identity-copy { min-width:0; }
 #game .ppw-home[data-office] .ppw-home-promotion-name {
  margin:0;
  color:var(--office-paper);
- font:850 clamp(1.25rem,6vw,2.3rem)/1.05 system-ui,sans-serif;
+ font:800 clamp(1rem,4.4vw,1.4rem)/1.15 var(--ppw-sans);
  letter-spacing:-.035em;
  overflow-wrap:anywhere;
  text-shadow:none;
@@ -136,16 +130,30 @@
 .ppw-home[data-office] .ppw-prestige-crest-progress { display:none; }
 .ppw-home-achievement-badge { color:#e4e9f4; font-size:.65rem; font-weight:750; }
 #game .ppw-home[data-office] .ppw-prestige-crest-chevron { font-size:1.15rem; }
-.ppw-office-week {
+ .ppw-office-week {
+ position:relative;
+ isolation:isolate;
  display:grid;
- gap:10px;
+ gap:13px;
  min-width:0;
- padding:13px 15px;
- background:var(--office-desk);
- border:1px solid var(--office-rule);
- border-radius:8px;
+ overflow:hidden;
+ padding:16px;
+ color:var(--ppw-paper-ink);
+ background:var(--ppw-ivory);
+ border-radius:var(--ppw-radius);
+ border-top:4px solid var(--ppw-paper-signal);
 }
-.ppw-office-week-copy { display:grid; gap:4px; min-width:0; }
+.ppw-office-week-copy {
+ display:grid;gap:6px;min-width:0;
+}
+.ppw-office-week[data-event] .ppw-office-week-copy {padding-inline-end:min(32%,120px)}
+.ppw-office-event-art {
+ position:absolute;z-index:-1;
+ top:16px;right:12px;width:min(32%,160px);aspect-ratio:16/10;
+ object-fit:cover;border-radius:4px;
+}
+.ppw-office-week .ppw-office-kicker {color:var(--ppw-paper-signal)}
+.ppw-office-event-meta {color:var(--ppw-paper-muted);font-size:.82rem;font-weight:700}
 .ppw-office-kicker {
  display:block;
  color:var(--office-gold);
@@ -153,9 +161,10 @@
  letter-spacing:.11em;
  text-transform:uppercase;
 }
-#game .ppw-home[data-office] .ppw-office-week h3 {
- color:var(--office-paper);
- font:800 clamp(1rem,5vw,1.43rem)/1.16 system-ui,sans-serif;
+#game .ppw-home[data-office] .ppw-office-week h2 {
+ color:var(--ppw-paper-ink);
+ font:950 clamp(1.65rem,8vw,3.3rem)/.99 var(--ppw-display);
+ letter-spacing:-.055em;
  overflow-wrap:anywhere;
 }
 #game .ppw-home[data-office] .ppw-home-countdown {
@@ -166,8 +175,8 @@
  border:0;
  background:transparent;
  box-shadow:none;
- color:var(--office-muted);
- font:600 .8rem/1.36 system-ui,sans-serif;
+ color:var(--ppw-paper-muted);
+ font:650 .82rem/1.36 var(--ppw-sans);
  font-variant-numeric:tabular-nums;
 }
 .ppw-office-week-actions,.ppw-office-decision-actions,.ppw-home-wire-actions {
@@ -203,6 +212,12 @@
  text-underline-offset:.19em;
 }
 #game .ppw-home[data-office] .ppw-office-decision-primary { color:var(--office-gold); }
+#game .ppw-home[data-office] .ppw-office-week .ppw-office-primary {
+ --ppw-action-primary:var(--ppw-paper-signal);
+ --ppw-action-primary-ink:var(--ppw-ivory);
+}
+#game .ppw-home[data-office] .ppw-office-week .ppw-office-secondary {color:var(--ppw-paper-muted)}
+#game .ppw-home[data-office] .ppw-office-week button:focus-visible {outline-color:var(--ppw-paper-signal)}
 .ppw-office-decisions { min-width:0; padding-inline:2px; }
 #game .ppw-home[data-office] :is(.ppw-office-decisions h3,.ppw-home-event-list h3,.ppw-home-brief-title h3) {
  margin:0;
@@ -396,8 +411,9 @@
 @media (min-width:700px) {
  #game .ppw-home[data-office] { padding:20px 22px 38px; gap:17px; }
  #game .ppw-home[data-office] .ppw-home-hero { grid-template-columns:minmax(0,1fr) minmax(212px,280px); }
- .ppw-office-identity img { width:58px; height:58px; }
- .ppw-office-week { grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+ .ppw-office-identity img { width:44px; height:44px; }
+ .ppw-office-week { padding:22px; }
+ .ppw-office-event-art {top:20px;right:20px;width:min(24%,200px)}
 }
 @media (min-width:850px) {
  #game .ppw-home[data-office] { grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); }

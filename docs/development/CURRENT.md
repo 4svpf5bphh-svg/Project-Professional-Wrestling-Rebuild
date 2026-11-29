@@ -1,7 +1,7 @@
 # Current PPW development state
 Updated 2026-11-29. Verify against GitHub before acting.
 - Released gameplay baseline is Milestone 11 Making Stars on main at `b3c47c5812495fdf5af98501dec6266b484989cc` ([PR #151](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/151)), including migration 0171 and the accepted long-term overness correction. Manual World Lock is in effect.
-- Current development is Milestone 15A Premium Interface & Experience Redesign on `milestone-15a/premium-interface`.
+- Current development is Milestone 15A Premium Interface & Experience Redesign on `milestone-15a/premium-interface` in [draft PR #152](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/152).
 - The next gameplay milestones are 12 Industry Fights Back, 13 Wrestling Legacy and 14 The Shared World. Milestone 15B covers Premium Finish and commercial readiness. The creative and database efficiency contracts remain authoritative.
 - Production: https://project-professional-wrestling-rebu.vercel.app. No automated release or World advancement from development tooling.
 

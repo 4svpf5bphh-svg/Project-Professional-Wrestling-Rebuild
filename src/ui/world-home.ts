@@ -2,6 +2,7 @@ import {careerApproaches} from "../domain/career-project.js";
 /** PPW's iPhone-first landing surface. Uses an existing small overview read,
  * never polls, advances time, or invents future show and finance outcomes.
  */
+import {eventArtworkSource} from "./event-artwork.js";
 import {promotionBrand} from "./broadcast-identity.js";
 import {createBroadcastPackageFrame} from "./broadcast-package-frame.js";
 import {createPromoterPrestigeCrest} from "./promoter-prestige-crest.js";
@@ -317,7 +318,6 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    }else crest.append(awards);
    hero.append(crest);
   }
-  root.append(hero);
   const nextAction=el("section","ppw-office-week");
   nextAction.setAttribute("aria-label","This week");
   const longTestWindow=bookingOpen&&Number.isFinite(world.nextLockEpoch)&&
@@ -332,7 +332,20 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    "Check the World for the latest status.");
   const keyline=el("div","ppw-office-week-copy");
   keyline.append(el("span","ppw-office-kicker",bookingOpen&&unfinished?"NEXT SHOW":"THIS WEEK"),
-   el("h3","",lead),detail);
+   el("h2","",lead));
+  const event=bookingOpen?(unfinished??currentShows[0]):undefined;
+  if(event){
+   const eventDetails=[homeEventFormat(event),event.showDay?days[event.showDay-1]:undefined]
+    .filter(Boolean).join(" · ");
+   const art=document.createElement("img");
+   art.className="ppw-office-event-art";
+   art.alt="";art.decoding="async";
+   art.src=eventArtworkSource(event.showName,promotion?.name??"",event.bookingClass==="PREMIUM");
+   keyline.append(el("p","ppw-office-event-meta",eventDetails));
+   nextAction.append(art);
+   nextAction.dataset.event=event.bookingClass.toLowerCase();
+  }
+  keyline.append(detail);
   const primary=unfinished?
    actionButton("ppw-office-primary",unfinished.hasVenue?"Prepare card":"Choose venue",upcomingAction(unfinished)):
    allReady&&port.openShowtime?actionButton("ppw-office-primary","Showtime controls",port.openShowtime):
@@ -349,7 +362,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   weekButtons.append(check);
   if(port.openShowtime&&!(bookingOpen&&allReady))
    weekButtons.append(actionButton("ppw-office-secondary","Showtime controls",port.openShowtime));
-  nextAction.append(keyline,weekButtons);root.append(nextAction);
+  nextAction.append(keyline,weekButtons);root.append(nextAction,hero);
   if(bookingOpen&&!longTestWindow)
    startClock(detail,world,()=>{expiredOnScreen=key;draw();});
   if(officeActions.length){
@@ -393,7 +406,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     frame.classList.add("ppw-home-broadcast-frame");
     spotlight.dataset.broadcastPackage=frame.dataset.broadcastPackage??"standard";
     spotlight.append(frame);
-   }else if(name){
+   }else if(name&&name!==event?.showName){
     const standard=el("div","ppw-home-standard-opening");
     standard.append(el("small","",televised?"PPW / ON AIR":"PPW / LIVE EVENTS"),
      el("strong","",name));

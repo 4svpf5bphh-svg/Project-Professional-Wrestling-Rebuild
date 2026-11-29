@@ -1,8 +1,6 @@
 /* Portraits, names and badges are now styled by the single
    src/ui/wrestler-card.css component. Do not override its art track here. */
 /* A private messaging experience at inbox, People, Requests and thread levels. */
-html[data-ppw-screen="backstage"] .ppw-account-banner .ppw-shell-menu,
-html[data-ppw-screen="backstage"] .ppw-navigation{display:none!important}
 html[data-ppw-screen="backstage"] body{padding-bottom:env(safe-area-inset-bottom)!important}
 html[data-ppw-screen="backstage"] #game{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 html[data-ppw-screen="backstage"] #game .ppw-persona-header{display:flex;align-items:center;flex-wrap:wrap;gap:9px}

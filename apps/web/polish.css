@@ -1,35 +1,11 @@
-/* PPW VISUAL SYSTEM — the broadcast desk, one identity across gameplay.
-   Presentation-only. No polling, overlays, external fonts or image downloads. */
-:root{
- --ppw-canvas:#09111b;
- --ppw-raised:#101f2f;
- --ppw-surface:#15293b;
- --ppw-deep:#0c1825;
- --ppw-outline:rgba(141,190,214,.22);
- --ppw-outline-strong:rgba(129,202,225,.48);
- --ppw-ink:#f4f8ff;
- --ppw-secondary:#b3c5d4;
- --ppw-cyan:#77dcf0;
- --ppw-green:#7ee5c0;
- --ppw-gold:#f4cf82;
- --ppw-radius:16px;
- --ppw-shadow:0 12px 36px rgba(0,0,0,.2);
- color-scheme:dark;
- background:var(--ppw-canvas);
- color:var(--ppw-ink)
-}
-html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
-body{min-height:100dvh;min-width:280px;
- background:radial-gradient(ellipse 110% 350px at 50% -130px,rgba(48,115,144,.22),transparent 80%),
- linear-gradient(180deg,#0b1724 0%,var(--ppw-canvas) 490px);
- color:var(--ppw-ink);font-size:15px;line-height:1.45}
+/* Shared workspace layout and presentation. */
 #game{max-width:1180px;min-height:70vh;margin:0 auto;min-width:0}
 #game :is(h1,h2,h3){text-wrap:balance}
 #game :is(input,select,textarea){color-scheme:dark;max-width:100%}
 #game :is(input,select,textarea):not([type=checkbox]):not([type=radio]){
  min-height:44px;font-size:16px}
 #game :is(button,[role=button],summary){touch-action:manipulation}
-#game :is(button,summary):focus-visible,.ppw-navigation button:focus-visible{
+#game :is(button,summary):focus-visible{
  outline:3px solid var(--ppw-cyan);outline-offset:3px}
 #game :is(button,summary):disabled{cursor:not-allowed}
 #game :is(input,select,textarea):focus-visible{outline:2px solid var(--ppw-cyan);outline-offset:2px}
@@ -58,28 +34,11 @@ body{min-height:100dvh;min-width:280px;
  background:transparent;border:1px solid #395364;border-radius:10px;
  color:#d7e8f0;font-size:12px;font-weight:700}
 .ppw-access-mark{width:66px;height:60px;font-size:21px;border-radius:16px;margin-bottom:19px}
-.ppw-access-panel{background:linear-gradient(140deg,#1d3647 0%,#101e2d 75%);
- border:1px solid var(--ppw-outline-strong);box-shadow:0 24px 70px rgba(0,0,0,.34)}
 .ppw-access-panel h1{font-weight:850}
 .ppw-access-button{background:#24566b;border-color:#69c5db}
 .ppw-access-button:not(:disabled):active,.ppw-shell-signout:active{transform:scale(.99)}
 
 /* Real thumb-navigation, active section always visible — including More subpages. */
-.ppw-navigation{backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
- background:rgba(10,22,34,.96);border-color:#3b5969;
- padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom))
- max(8px,env(safe-area-inset-left));gap:4px}
-.ppw-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;
- gap:3px;min-height:55px;min-width:0;padding:6px 2px;border-radius:11px;
- color:#9fb5c6;transition:background .12s ease,color .12s ease;
- white-space:normal;overflow:visible}
-.ppw-tab-icon{display:block;font-size:22px;line-height:1;min-height:22px}
-.ppw-tab-label{font-size:10px;font-weight:800;letter-spacing:.012em;line-height:1.2;
- overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-.ppw-tab-active{background:linear-gradient(180deg,#25536a,#173b50);
- box-shadow:inset 0 0 0 1px #70b7ce;color:#f2ffff}
-.ppw-tab:active{background:#254e62}
-body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 
 /* Every office desk uses the same canvas, panel edge, heading scale and rhythm. */
 #game > .ppw-workspace:is(.ppw-editor,.ppw-home,.ppw-directory,.ppw-business,
@@ -110,7 +69,7 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
  box-shadow:0 1px 0 rgba(255,255,255,.025)}
 #game :is(.ppw-business-panel,.ppw-staff-panel,.ppw-contract-card,.ppw-directory-card,
  .ppw-planner-week,.ppw-calendar-panel,.ppw-stable-card,.ppw-programme-card){
- background:linear-gradient(145deg,#152a3c,#102131)}
+ background:var(--ppw-raised)}
 #game :is(.ppw-business-panel,.ppw-staff-panel,.ppw-calendar-panel,.ppw-planner-week,
  .ppw-industry-company,.ppw-industry-broadcast){margin-bottom:13px}
 #game :is(.ppw-business-line,.ppw-contract-heading,.ppw-staff-toggle,
@@ -217,16 +176,12 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
  .ppw-shell-logo{height:35px;width:39px}
  .ppw-shell-brand small{max-width:16ch}
  .ppw-shell-brand strong{max-width:16ch}
- .ppw-tab-icon{font-size:19px}
- .ppw-tab-label{font-size:9px}
  .ppw-home-stat strong{font-size:12px}
  .ppw-home-finances{gap:4px}
 }
 @media(prefers-reduced-motion:reduce){
- .ppw-tab{transition:none}
  #game *,#game *::before,#game *::after{scroll-behavior:auto!important}
 }
-
 
 /* Primary show action, with compact two-column office shortcuts on iPhone. */
 .ppw-home-main .ppw-home-featured{border-color:var(--ppw-outline-strong);
@@ -252,88 +207,22 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 }
 
 /* Drawer layout deliberately overrides broadcast tab styling only inside the drawer. */
-.ppw-navigation-open{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 
 /* The navigation opens from the promotion header; no permanent bottom dock. */
-body{padding-bottom:env(safe-area-inset-bottom)}
 .ppw-shell-actions{display:flex;align-items:center;gap:7px;flex:none}
-.ppw-shell-menu{min-height:44px;min-width:78px;background:linear-gradient(140deg,#24516a,#152c44);
- color:#f3fbff;border:1px solid #70bbd5;border-radius:11px;font-size:13px;font-weight:850}
-.ppw-shell-menu:focus-visible{outline:3px solid #86dfff;outline-offset:2px}
-.ppw-navigation[hidden]{display:none!important}
-.ppw-navigation{position:fixed;top:calc(68px + env(safe-area-inset-top));right:max(11px,env(safe-area-inset-right));
- left:auto;bottom:auto;transform:none;width:min(430px,calc(100vw - 22px));
- max-height:calc(100dvh - 85px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
- display:block;z-index:101;overflow:auto;overscroll-behavior:contain;
- border:1px solid #52758d;border-radius:18px;
- box-shadow:0 25px 80px rgba(0,0,0,.58);padding:0;background:#101e2f}
-.ppw-navigation.ppw-navigation-open{display:block;border-radius:18px}
-.ppw-nav-drawer{max-height:none;overflow:visible;border:0;padding:12px}
-.ppw-nav-rootbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;
- margin-bottom:13px;padding:5px;border:1px solid rgba(126,204,233,.25);
- border-radius:12px;background:#071b2b}
-.ppw-nav-rootbar .ppw-tab{min-width:0;min-height:58px;max-width:none;
- padding:8px 2px;font-size:11px;line-height:1.2}
-.ppw-nav-rootbar .ppw-tab-label{font-size:10px}
-.ppw-nav-drawer-entries{grid-template-columns:1fr 1fr}
 #game .ppw-save{bottom:max(12px,env(safe-area-inset-bottom))}
-@media(min-width:800px){.ppw-navigation{left:auto;right:max(20px,env(safe-area-inset-right));
- transform:none;width:min(440px,calc(100vw - 40px));border-radius:18px}}
 @media(max-width:365px){
  .ppw-shell-brand strong{max-width:18ch}.ppw-shell-brand small{max-width:16ch}
  .ppw-shell-signout{padding:7px 6px;min-height:44px}
- .ppw-shell-menu{min-width:70px;padding:7px 8px}
- .ppw-nav-rootbar .ppw-tab-label{font-size:9px}
 }
 
 /* Header controls override the more specific legacy access-button rule. */
-.ppw-account-banner .ppw-shell-menu,
 .ppw-account-banner .ppw-shell-signout{min-height:44px}
-.ppw-account-banner .ppw-shell-menu{padding:9px 10px;white-space:nowrap}
 @media(max-width:350px){
- .ppw-account-banner .ppw-shell-menu{padding:7px 8px;min-width:69px}
  .ppw-account-banner .ppw-shell-signout{padding:7px 6px}
 }
 
 /* The open menu owns touch/keyboard focus; background never scrolls behind it. */
-body.ppw-drawer-active{overflow:hidden}
-body.ppw-drawer-active .ppw-navigation{touch-action:pan-y}
-.ppw-nav-rootbar .ppw-tab:focus-visible,
-.ppw-nav-drawer-close:focus-visible,
-.ppw-nav-drawer-entry:focus-visible{outline:3px solid #85eaff;outline-offset:2px}
-
-/* PPW LIVE / NIGHT TWO: thumb navigation remains reachable in standalone
-   iPhone PWAs, including when Safari hides its browser chrome. */
-body{padding-bottom:calc(92px + env(safe-area-inset-bottom));
- background:
-  radial-gradient(ellipse 120% 430px at 25% -150px,#18559b77,transparent 75%),
-  radial-gradient(circle at 96% 240px,#a323b71c,transparent 34%),
-  linear-gradient(175deg,#121b38,#08111f 65%);}
-.ppw-account-banner .ppw-shell-menu{
- position:fixed;bottom:calc(9px + env(safe-area-inset-bottom));
- left:50%;right:auto;top:auto;transform:translateX(-50%);
- width:min(390px,calc(100vw - 30px));min-height:53px;max-width:95vw;
- border-radius:16px;z-index:100;
- background:linear-gradient(110deg,#21bbe5,#795de1 48%,#e84a98);
- border:1px solid #eab8fdba;color:#fff;font-size:15px;
- box-shadow:0 6px 36px #090e31db,0 0 22px #ad40f155;
- backdrop-filter:blur(12px);
-}
-.ppw-account-banner .ppw-shell-menu[aria-expanded="true"]{
- background:linear-gradient(110deg,#8a57d9,#bd418c);border-color:#f2a5e5;
-}
-.ppw-navigation.ppw-navigation-open,.ppw-navigation{
- position:fixed;top:auto;bottom:calc(73px + env(safe-area-inset-bottom));
- left:50%;right:auto;transform:translateX(-50%);
- width:min(460px,calc(100vw - 20px));
- max-height:calc(100dvh - 108px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
- border-radius:21px!important;border:1px solid #8476d5;
- box-shadow:0 20px 70px #050713d9;background:#13172e;
-}
-.ppw-nav-rootbar{background:#181736;border-color:#6659ae}
-.ppw-nav-drawer-entry{border-color:#5c6088;background:linear-gradient(145deg,#252244,#161f36)}
-.ppw-nav-drawer-entry[aria-current="page"]{
- border-color:#e890f6;background:linear-gradient(130deg,#53316f,#213868)}
 #game .ppw-editor .ppw-save{bottom:calc(77px + env(safe-area-inset-bottom));}
 #game :is(.ppw-home-head,.ppw-business-head,.ppw-staff-head,.ppw-industry-head,
  .ppw-persona-header,.ppw-title-hero,.ppw-pair-hero,.ppw-stable-header)>button:first-child{
@@ -377,9 +266,6 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));
   animation:ppw-content-reveal .22s ease-out both;
  }
  @keyframes ppw-content-reveal{from{opacity:.7;transform:translateY(5px)}to{opacity:1;transform:none}}
-}
-@media(min-width:900px){
- .ppw-account-banner .ppw-shell-menu{width:min(360px,30vw)}
 }
 
 .ppw-manual-test{margin:18px 15px 30px;padding:18px;border:1px solid #ca81ef;border-radius:18px;background:linear-gradient(125deg,#32234f,#112f4b);box-shadow:0 9px 30px #0005}
@@ -454,9 +340,6 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));
  }
  #game :is(.ppw-primary,.ppw-confirm,.ppw-business-action):not(:disabled):active{
  transform:scale(.985);filter:brightness(1.1);
- }
- .ppw-account-banner .ppw-shell-menu:not(:disabled):active{
- transform:translateX(-50%) scale(.986);
  }
 }
 @media(prefers-reduced-motion:reduce){

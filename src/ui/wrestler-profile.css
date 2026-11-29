@@ -242,7 +242,7 @@ body:has(.ppw-profile-overlay){overflow:hidden}
  --dossier-line:var(--ppw-outline,#3a5465);
  --dossier-ink:var(--ppw-ink,#f4f8ff);
  --dossier-dim:var(--ppw-secondary,#b3c5d4);
- --dossier-highlight:var(--ppw-gold,#f4cf82);
+ --dossier-highlight:var(--ppw-signal);
  color:var(--dossier-ink);
 }
 .ppw-profile-overlay.ppw-wrestler-profile {background:var(--ppw-canvas,#09111b)}
@@ -255,8 +255,8 @@ body:has(.ppw-profile-overlay){overflow:hidden}
 .ppw-profile-hero {
  isolation:isolate;position:relative;display:grid;grid-template-columns:minmax(88px,.75fr) minmax(0,1.25fr);
  min-height:170px;overflow:hidden;align-items:stretch;
- border-top:2px solid var(--dossier-highlight);border-bottom:1px solid var(--dossier-line);
- background:linear-gradient(110deg,var(--dossier-paper),var(--ppw-deep,#0c1825));
+ border-top:4px solid var(--dossier-highlight);border-bottom:1px solid var(--dossier-line);
+ background:var(--dossier-paper);
 }
 .ppw-profile-portrait {
  position:relative;min-width:0;display:grid;place-items:center;
@@ -268,9 +268,9 @@ body:has(.ppw-profile-overlay){overflow:hidden}
  font-style:italic;letter-spacing:-.09em;opacity:.7;
 }
 .ppw-profile-portrait > span{
- display:grid;place-items:center;width:68%;aspect-ratio:1;border-radius:50%;
- border:1px solid var(--dossier-highlight);background:#142032bb;color:#ffe5b3;
- box-shadow:0 0 0 5px #0f172455;opacity:1;
+ display:grid;place-items:center;width:66%;aspect-ratio:1;
+ border-block:1px solid var(--dossier-highlight);
+ background:var(--ppw-deep);color:var(--ppw-ink);opacity:1;
 }
 .ppw-profile-portrait .ppw-real-wrestler-photo {
  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 23%;
@@ -280,7 +280,7 @@ body:has(.ppw-profile-overlay){overflow:hidden}
  padding:16px 14px;overflow-wrap:anywhere;
 }
 .ppw-profile-identity h1 {
- font-size:clamp(26px,7.3vw,52px);font-weight:900;line-height:.99;
+ font:950 clamp(24px,7.8vw,54px)/.99 var(--ppw-display);
  letter-spacing:-.047em;color:var(--dossier-ink);margin:0;
 }
 .ppw-profile-ring-name,.ppw-profile-identity-meta {
@@ -313,8 +313,13 @@ body:has(.ppw-profile-overlay){overflow:hidden}
  margin-top:0;background:var(--dossier-paper)!important;border:1px solid var(--dossier-line)!important;
  border-radius:6px;color:var(--dossier-ink)!important;
 }
-.ppw-wrestler-profile .ppw-profile-manage[data-status="SIGNED"]>.ppw-profile-manage-actions>.ppw-profile-action:first-child {
- background:var(--dossier-highlight)!important;color:#171712!important;border-color:var(--dossier-highlight)!important;
+.ppw-wrestler-profile .ppw-profile-manage .ppw-profile-action[data-ppw-action="primary"] {
+ background:var(--ppw-action-primary)!important;color:var(--ppw-action-primary-ink)!important;
+ border-color:var(--ppw-action-primary)!important;
+}
+.ppw-wrestler-profile .ppw-profile-manage .ppw-profile-action[data-ppw-action="tertiary"] {
+ background:none!important;color:var(--ppw-secondary)!important;border-color:transparent!important;
+ justify-self:start;text-align:start;margin:0;
 }
 .ppw-wrestler-profile .ppw-profile-action:focus-visible,
 .ppw-wrestler-profile .ppw-profile-tab:focus-visible,
@@ -344,7 +349,8 @@ body:has(.ppw-profile-overlay){overflow:hidden}
   grid-template-columns:repeat(4,minmax(0,1fr));
  }
 }
-.ppw-profile-stat[data-load="high"] .ppw-profile-meter-fill{background:#ec9c81}
+.ppw-profile-stat[data-load] .ppw-profile-meter-fill{background:var(--ppw-outline-strong)}
+.ppw-profile-stat[data-load="high"] .ppw-profile-meter-fill{background:var(--ppw-negative)}
 .ppw-profile-stat[data-load="normal"] .ppw-profile-meter-fill{background:#acb9ca}
 
 .ppw-development { display:grid; gap:.8rem; overflow-wrap:anywhere; }

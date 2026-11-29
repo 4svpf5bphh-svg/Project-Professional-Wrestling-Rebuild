@@ -1205,6 +1205,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     "Shorten this card by "+airtimeEstimate.overBy+" min before saving.":
     "Very little time left for entrances, breaks and commentary."));
   root.append(airtime);
+   const bookingCosts=document.createDocumentFragment();
    const feeEstimate=forecastCardAppearanceFees(participation,roster);
    const finance=bookingFinanceBrief(view.bookingFinancials,feeEstimate,
     (view.year-1)*52+view.week-1);
@@ -1262,10 +1263,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(financials&&quote.costs>Math.max(0,financials.cash-(financials.cashReserve??0)))
      panel.append(el("p","ppw-card-financial-warning","Paying these event costs before ticket income would put pressure on your cash reserve."));
     panel.append(el("p","","Recognition, popularity and presentation among the strongest draws shape demand. Rival shows and attendance variation affect the gate. Network and sponsor guarantees are weekly income. Bonuses depend on certified results."));
-    forecast.append(panel);root.append(forecast);
+    forecast.append(panel);bookingCosts.append(forecast);
    }
    if(feeEstimate.performers||finance){
-    const money=(n:number)=>"$"+Math.round(n).toLocaleString("en-GB");
+    const money=formatDollars;
     const costs=el("details","ppw-card-appearance-cost") as HTMLDetailsElement;
     costs.append(el("summary","","Show talent fees · "+money(feeEstimate.amount)+
      (feeEstimate.complete?" estimated":" + unknown")));
@@ -1300,7 +1301,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       "Excludes tickets, venues, production, travel, other shows and future contract changes."));
      costs.append(briefing);
     }
-    root.append(costs);
+    bookingCosts.append(costs);
    }
   const toolbar=el("div","ppw-toolbar");
   // Match size and rules belong to the first guided screen, not a dropdown
@@ -1314,8 +1315,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const slot=WEEKLY_OUTLINE[outlineIndex]!;
     fast.append(button(outlineIndex===0?"Build a weekly card":"Book "+slot.label.toLowerCase(),
      ()=>startQuickMatch(outlineIndex),false,"ppw-primary ppw-booking-outline"));
-    fast.append(el("small","",outlineIndex===0?"Opener, feature and main event. You cast each bout and choose the finish.":
-     slot.minutes+" minutes suggested · Use any match format via Advanced booking."));
+    fast.append(el("small","",outlineIndex===0?"Opener · Feature · Main event":
+     slot.minutes+" min suggested"));
    }
    fast.append(button("Quick singles",()=>startQuickMatch(),false,
     outlineIndex===null?"ppw-primary ppw-booking-quick":"ppw-booking-quick"));
@@ -3167,18 +3168,18 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    // order until Complete is pressed. Modal remains mounted independently.
    if(!inProgressWizards.has(slotId))list.append(card);
   }
-  root.append(runSheet,list);
+  root.append(runSheet,list,bookingCosts);
   const foot=el("div","ppw-save");
   foot.setAttribute("role","group");
   foot.setAttribute("aria-label","Save and confirm show");
   const needsMatch=committedMatches.length===0;
   const wizardOpen=inProgressWizards.size>0;
   foot.append(button(saving?"Saving…":dirty?"Save changes":"Save card",()=>{void save();},
-    !mutable()||needsRevisionRefresh||needsMatch||wizardOpen,"ppw-primary"));
+    !mutable()||needsRevisionRefresh||needsMatch||wizardOpen,dirty?"ppw-primary":"ppw-save-secondary"));
   if(port.confirmReady)foot.append(button(
    view.ready?"Confirmed":"Confirm show",
    ()=>{void confirm();},
-   !mutable()||dirty||view.ready||needsMatch||wizardOpen,"ppw-confirm"));
+   !mutable()||dirty||view.ready||needsMatch||wizardOpen,dirty?"ppw-save-secondary":"ppw-confirm"));
   if(needsMatch&&committedSegments.length){
    const guidance=el("small","ppw-card-save-hint",
     "Add and complete a match to enable saving. An angle-only show cannot be submitted.");

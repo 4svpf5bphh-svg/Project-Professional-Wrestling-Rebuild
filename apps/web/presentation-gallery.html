@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <title>PPW presentation reference</title>
+ <link rel="stylesheet" href="/screen.css">
+ <link rel="stylesheet" href="/premium-controls.css">
+ <style>
+  #game{max-width:680px;margin:auto;padding:var(--ppw-gutter)}
+  h1{font:900 clamp(1.65rem,8vw,2.8rem)/1.1 var(--ppw-display)}
+  section{padding-block:1rem;border-block-start:1px solid var(--ppw-outline)}
+  section h2{margin:0 0 .5rem;font-size:1.125rem}
+  button{padding:6px 12px}
+  .actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+  .paper{background:var(--ppw-ivory);color:var(--ppw-paper-ink);border-radius:var(--ppw-radius);
+   padding:1rem;--ppw-action-primary:var(--ppw-paper-signal);--ppw-action-primary-ink:var(--ppw-ivory);
+   --ppw-focus:var(--ppw-paper-signal)}
+  .status{display:flex;flex-wrap:wrap;gap:1rem;color:var(--ppw-secondary)}
+  .status strong{color:var(--ppw-green)}
+  .status strong+strong{color:var(--ppw-negative)}
+  summary{min-height:44px;align-content:center;cursor:pointer}
+  dialog{width:min(380px,calc(100% - 2rem));color:var(--ppw-ink);background:var(--ppw-raised);
+   border:1px solid var(--ppw-outline-strong);border-radius:var(--ppw-radius);padding:1rem}
+  dialog::backdrop{background:#0009}
+  progress{accent-color:var(--ppw-signal);width:100%}
+ </style>
+</head>
+<body>
+ <main id="game">
+  <h1>PPW presentation reference</h1>
+  <section>
+   <h2>Actions</h2>
+   <div class="actions">
+    <button type="button" data-ppw-action="primary">Confirm show</button>
+    <button type="button" data-ppw-action="secondary">Edit card</button>
+    <button type="button" data-ppw-action="tertiary">Check World status</button>
+    <button type="button" data-ppw-action="destructive" id="open">Discard edits</button>
+    <button type="button" data-ppw-action="primary" disabled>Unavailable</button>
+   </div>
+  </section>
+  <section class="paper">
+   <h2>Next show</h2>
+   <p>Ascension · Wednesday</p>
+   <button type="button" data-ppw-action="primary">Prepare card</button>
+  </section>
+  <section>
+   <h2>Readiness and signed facts</h2>
+   <div class="status"><strong>Card saved</strong><strong>Venue required</strong></div>
+   <p><label for="airtime">Booked airtime · 48 / 120 min</label></p>
+   <progress id="airtime" value="48" max="120"></progress>
+   <details><summary>Forecast assumptions and costs</summary><p>Venue hire · $8,500</p></details>
+  </section>
+  <dialog aria-labelledby="discard-title">
+   <h2 id="discard-title">Discard unsaved edits?</h2>
+   <form method="dialog" class="actions">
+    <button type="submit" data-ppw-action="secondary" autofocus>Keep editing</button>
+    <button type="submit" data-ppw-action="destructive">Discard edits</button>
+   </form>
+  </dialog>
+ </main>
+ <script type="module">
+  const opener = document.querySelector("#open");
+  const dialog = document.querySelector("dialog");
+  opener.addEventListener("click", () => dialog.showModal());
+  dialog.addEventListener("close", () => opener.focus());
+ </script>
+</body>
+</html>

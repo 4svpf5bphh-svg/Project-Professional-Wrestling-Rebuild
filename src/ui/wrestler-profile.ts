@@ -208,13 +208,14 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    manage.append(el("p","ppw-profile-manage-contract",terms.join(" · ")));
   }
   const actions=el("div","ppw-profile-manage-actions");
-  const action=(label:string,fn:()=>void)=>{
+  const action=(label:string,fn:()=>void,role:"primary"|"tertiary"="tertiary")=>{
    const control=button(label,fn);
    control.classList.add("ppw-profile-manage-button");
+   control.dataset.ppwAction=role;
    actions.append(control);
   };
   if(view.onYourRoster&&(view.canBookThisWeek??view.canEdit)&&status.kind==="SIGNED"&&port.openBooking)
-   action("Book on this week's show",()=>port.openBooking?.(personId,view!.name));
+   action("Book on this week's show",()=>port.openBooking?.(personId,view!.name),"primary");
   if(view.onYourRoster&&port.openPlanner)
    action("Open show planner",()=>port.openPlanner?.());
   if(view.onYourRoster&&port.openBackstage)

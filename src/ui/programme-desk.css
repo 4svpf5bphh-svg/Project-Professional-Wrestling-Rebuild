@@ -728,3 +728,24 @@
 .ppw-programme-story-follow-up small{line-height:1.45;color:#cbdfec}
 .ppw-programme-story-cue{padding:10px 12px;border-left:3px solid #d7ba7d;
  border-radius:4px;background:rgba(29,51,72,.6);line-height:1.5}
+
+#game .ppw-programme-desk .ppw-programme-focused {
+ border:0;
+ border-top:4px solid var(--ppw-signal);
+ border-radius:var(--ppw-radius);
+ background:var(--ppw-raised);
+}
+.ppw-programme-headline {
+ margin:12px;
+ color:var(--ppw-ink);
+ font:900 clamp(1.3rem,5.5vw,2.25rem)/1.06 var(--ppw-display);
+ letter-spacing:-.045em;
+}
+#game .ppw-programme-desk .ppw-programme-broadcast {
+ background:var(--ppw-deep);
+ border-color:var(--ppw-outline);
+}
+#game .ppw-programme-desk .ppw-programme-glance {
+ background:transparent;
+ border-block:1px solid var(--ppw-outline)!important;
+}
