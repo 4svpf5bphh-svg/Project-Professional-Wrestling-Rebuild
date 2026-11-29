@@ -122,9 +122,12 @@ export function cinematicPreferences(scope:CinematicScope){
  panel.append(label,el("p","","Plays only when selected. Your device's reduced-motion setting also suppresses event video offers."));
  const previews=el("div","ppw-cinematic-previews");
  for(const kind of kinds){
-  const preview=button("Preview · "+titles[kind],()=>playCinematic(kind,fallback=>{
-   if(panel.isConnected&&fallback)notice.textContent="The film could not play. Your game is unchanged.";
-  }));
+  const preview=button("Preview · "+titles[kind],()=>{
+   notice.textContent="";
+   playCinematic(kind,fallback=>{
+    if(panel.isConnected&&fallback)notice.textContent="The film could not play. Your game is unchanged.";
+   });
+  });
   previews.append(preview);
  }
  const notice=el("p","ppw-cinematic-note");notice.setAttribute("role","status");

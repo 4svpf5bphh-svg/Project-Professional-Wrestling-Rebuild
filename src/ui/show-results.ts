@@ -287,6 +287,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
  if(flowScores.length>=2){
   append(crowdFlow,node("span","ppw-eyebrow","PPW / AUDIENCE RESPONSE"),
    node("h2","ppw-crowd-flow-heading","THE CROWD FLOW"),
+   arenaPulseArt("crowd","ppw-pulse-crowd-art"),
    node("p","ppw-crowd-flow-detail",
     "Verified audience score after each card item. Not a minute-by-minute action replay."));
   const bars=node("div","ppw-crowd-flow-bars");

@@ -5,6 +5,7 @@ import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {wrestlerInitials} from "./wrestler-card.js";
 import {promotionBrand} from "./broadcast-identity.js";
 import {beltCategory} from "./championship-artwork.js";
+import {arenaPulseArt} from "./arena-pulse-media.js";
 import type {TournamentPort} from "./tournament-desk.js";
 import type {ChampionshipDirectory,ChampionshipHistory,ChampionshipCard,ReignCursor}
  from "../db/championship-history.js";
@@ -39,7 +40,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
    const back=element("button","ppw-title-back","← Back") as HTMLButtonElement;
    back.type="button";back.onclick=onBack;header.append(back);
   }
-  header.append(eyebrow,heading,subtitle);
+  header.append(eyebrow,heading,subtitle,arenaPulseArt("championship","ppw-pulse-championship-art"));
 
   // A dedicated title-creation screen is distinct from the champion list.
   // Returning to the list reuses the already loaded, bounded directory.

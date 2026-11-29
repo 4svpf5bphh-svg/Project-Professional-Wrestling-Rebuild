@@ -41,3 +41,7 @@
 #game .ppw-pulse-hot-tag-art{max-height:95px}
 #game .ppw-pulse-world-art{max-height:120px}
 #game .ppw-news-masthead-art{object-fit:contain!important}
+
+/* Decorative art leaves all authoritative names and performance data readable. */
+#game .ppw-title-hero .ppw-pulse-championship-art{max-height:106px;max-width:128px;margin:6px auto;object-fit:contain}
+#game .ppw-crowd-flow .ppw-pulse-crowd-art{max-height:70px;max-width:170px;margin:6px auto;object-fit:contain}
