@@ -984,6 +984,13 @@ for(const width of [320,390]){
    .toHaveAttribute("title","Certified segment execution · 3.75 / 5");
   await expect(angle.locator(".ppw-segment-score-detail"))
    .toContainText("3.75 / 5");
+  await expect(angle.locator(".ppw-pulse-thermometer")).toHaveAttribute("data-temperature","hot");
+  await expect(angle.locator(".ppw-pulse-thermometer-fill")).toHaveAttribute("style","height: 75%;");
+  const rating=page.locator(".ppw-result-match .ppw-pulse-star");
+  await expect(rating).toHaveCount(5);
+  await expect(rating.nth(4)).toHaveAttribute("style","--fill: 50%;");
+  await expect(page.locator(".ppw-result-match .ppw-pulse-winner")).toHaveCount(1);
+  await expect(angle.getByRole("meter",{name:"Certified crowd response"})).toHaveAttribute("aria-valuenow","74");
   await expect(page.locator(".ppw-result-match .ppw-result-rating"))
    .toHaveText("★ 4.50 / 5");
   await expect(angle).toContainText("74 / 100");

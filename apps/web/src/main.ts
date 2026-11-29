@@ -35,7 +35,8 @@ import "../premium-controls.css";
 import "../arena-pulse-shell.css";
 import "../arena-pulse-production.css";
 import "../arena-pulse-cinematic.css";
-import {closeCinematic,cinematicPreferences} from "../../../src/ui/cinematic-player.js";
+import "../arena-pulse-broadcast.css";
+import {closeCinematic,cinematicPreferences,cinematicsEnabled,playCinematic} from "../../../src/ui/cinematic-player.js";
 import {renderFirstShowGuide} from "./first-show-guide.js";
 import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js";
 
@@ -731,7 +732,16 @@ function presentOpening(){
  const finish=()=>{scene.remove();};
  const enter=button("Continue to PPW →",finish);
  enter.className="ppw-opening-skip";
- scene.append(artwork,enter);document.body.append(scene);
+ scene.append(artwork,enter);
+ if(cinematicsEnabled({worldId:session.worldId,playerId:session.playerId})){
+  const watch=button("Watch opening film",()=>playCinematic("opening",fallback=>{
+   if(!scene.isConnected)return;
+   watch.remove();enter.focus();
+   if(fallback)enter.title="Opening film unavailable; continue to PPW.";
+  }));
+  watch.className="ppw-pulse-opening-film";scene.append(watch);
+ }
+ document.body.append(scene);
  // The player continues when ready; the background itself is not actionable.
  // Escape is an additional accessibility exit for keyboard players.
  scene.addEventListener("keydown",event=>{if(event.key==="Escape")finish();});

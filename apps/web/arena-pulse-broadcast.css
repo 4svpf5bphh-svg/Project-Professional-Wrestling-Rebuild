@@ -1,0 +1,78 @@
+/* The approved Arena Pulse booking and broadcast layouts, on the real
+   editor and certified report. Purchased Results skins keep their palette. */
+.ppw-pulse-booking-kicker{display:block;width:100%;color:#91e1ed;font:850 10px/1.5 system-ui,sans-serif;letter-spacing:.13em}
+#game .ppw-card-booking .ppw-top h1{font-size:clamp(25px,7vw,35px);font-weight:900;line-height:1.12}
+#game .ppw-card-booking .ppw-card-show-identity{position:relative;overflow:hidden;isolation:isolate;min-height:122px;padding:14px}
+#game .ppw-card-booking .ppw-card-show-copy{min-width:0}
+#game .ppw-card-booking .ppw-card-show-copy strong{font-size:clamp(22px,6.6vw,34px);line-height:1.07;overflow-wrap:anywhere}
+#game .ppw-card-booking .ppw-pulse-card-state{font-size:11px;color:var(--tv-booking-ink,#a4e4d0);font-weight:750}
+#game .ppw-card-booking .ppw-card-airtime{border-radius:14px;padding:13px}
+#game .ppw-card-booking .ppw-card-airtime-track{position:relative;height:8px;overflow:hidden;border-radius:8px}
+.ppw-pulse-airtime-breakdown{position:absolute;inset:0 auto 0 0;display:flex;pointer-events:none;overflow:hidden;border-radius:8px}
+.ppw-pulse-airtime-part{display:block;flex-basis:0;min-width:0}
+.ppw-pulse-airtime-part[data-kind="match"]{background:#69ccdd}
+.ppw-pulse-airtime-part[data-kind="angle"]{background:#b6a0e4}
+.ppw-pulse-airtime-part[data-kind="main"]{background:#e9c785}
+.ppw-card-airtime-overrun .ppw-pulse-airtime-breakdown{display:none}
+.ppw-pulse-airtime-legend{display:flex;flex-wrap:wrap;gap:5px 11px;margin:8px 0;color:var(--booking-dim);font-size:10px}
+.ppw-pulse-airtime-legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:#69ccdd}
+.ppw-pulse-airtime-legend [data-kind="angle"]::before{background:#b6a0e4}
+.ppw-pulse-airtime-legend [data-kind="main"]::before{background:#e9c785}
+#game .ppw-card-booking .ppw-experience-actions .ppw-action-match{background:var(--ppw-action-primary,#e9c785)!important;color:var(--ppw-action-primary-ink,#15212c)!important;border-color:#e9c785!important;border-radius:11px;font-weight:850}
+#game .ppw-card-booking .ppw-experience-actions .ppw-action-angle{background:#1d3549!important;color:#edf6ff!important;border-color:#63859b!important;border-radius:11px}
+#game .ppw-card-booking .ppw-booking-run-sheet .ppw-card{border-radius:13px!important}
+#game .ppw-card-booking .ppw-booking-run-sheet .ppw-angle-card{border-left:3px solid #ad99dd!important}
+#game .ppw-card-booking .ppw-booking-run-sheet .ppw-main-event{border-color:#c4aa74!important}
+#game .ppw-card-booking .ppw-card-matchup{background:#101e2c;color:#edf6ff}
+body>.ppw-card-edit-shade .ppw-pulse-booking-sheet{
+ background:#132637;border:1px solid #547086;border-radius:23px 23px 0 0;color:#f0f7ff;
+}
+body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-card-edit-head{background:#132637;border-color:#47647b}
+.ppw-pulse-editor-show{display:block;color:#b9ccda;font-size:11px;overflow-wrap:anywhere}
+body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-card-edit-label{min-width:0}
+body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-card-edit-label strong{overflow-wrap:anywhere}
+body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-guide-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;height:auto;margin:8px 0 14px}
+body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-guide-progress-dot{height:auto;display:grid;justify-items:center;gap:3px;padding:6px 2px;border:1px solid #38556b;border-radius:8px;color:#a9bfce;background:#101e2c}
+body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-guide-progress-dot[data-done="true"]{background:#1f3a4b;color:#e0f7ff}
+body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-guide-progress-dot[data-current="true"]{border-color:#e9c785;color:#ffe0a0;background:#3a362e}
+.ppw-guide-progress-dot small{font-size:10px;line-height:1.1}
+.ppw-guide-progress-dot b{font-size:13px}
+body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-guide-booking h3{color:#f0f7ff;line-height:1.15}
+body>.ppw-card-edit-shade .ppw-pulse-booking-sheet :is(.ppw-guide-angle-section,.ppw-guide-finish,.ppw-guide-tuning,.ppw-angle-sequence-step){border-color:#47647b;background:#101e2c;border-radius:12px}
+.ppw-pulse-line-kind{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+body .ppw-card-edit-sheet .ppw-pulse-line-kind button{border:1px solid #547086;border-radius:9px;background:#1a3346;color:#eaf5ff;white-space:normal;min-height:44px;padding:8px}
+body .ppw-card-edit-sheet .ppw-pulse-line-kind button[aria-pressed="true"]{background:#e9c785;color:#14202c;border-color:#e9c785}
+body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-guide-actions .ppw-primary{background:#e9c785;color:#14202c;border-color:#e9c785;border-radius:11px;font-weight:850}
+body>.ppw-card-edit-shade .ppw-pulse-booking-sheet .ppw-guide-actions .ppw-guide-back{background:#1a3346;color:#f0f7ff;border-color:#547086;border-radius:11px}
+.ppw-pulse-opening-film{position:absolute;z-index:2;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);min-height:44px;max-width:90%;background:#162d40;color:#f0f7ff;border:1px solid #63859b;border-radius:12px;padding:9px 16px;white-space:nowrap}
+#game .ppw-results:not([data-results-skin]):not([data-premium-poster]){--ringside-panel:#14283a;--ringside-ink:#eff6ff;--ringside-muted:#b9ccda;--ringside-line:#47647b;--ringside-accent:#e9c785}
+#game .ppw-results:not([data-results-skin]):not([data-premium-poster]) :is(.ppw-ringside-marquee,.ppw-ringside-moments,.ppw-ringside-masthead,.ppw-final-bell,.ppw-result-entry){border-radius:16px}
+#game .ppw-results:not([data-results-skin]):not([data-premium-poster]) .ppw-result-entry{border:1px solid #47647b;background:linear-gradient(145deg,#1a3044,#132637)}
+#game .ppw-results:not([data-results-skin]):not([data-premium-poster]) .ppw-result-story{background:#101e2c}
+#game .ppw-results:not([data-results-skin]):not([data-premium-poster]) .ppw-result-lineup{background:linear-gradient(115deg,#1e3a51,#112437 50%,#293344)}
+#game .ppw-results:not([data-results-skin]):not([data-premium-poster]) .ppw-result-competitor[data-winner="true"] .ppw-result-photo{border:2px solid #e9c785}
+.ppw-pulse-winner{font-size:9px;letter-spacing:.12em;font-weight:850;color:inherit}
+.ppw-pulse-night-ribbon{display:flex;flex-wrap:wrap;align-items:stretch;border:1px solid var(--ringside-line,#47647b);border-radius:12px;background:var(--ringside-panel,#14283a);margin:9px 0 12px;color:var(--ringside-ink,#eff6ff);overflow:hidden}
+.ppw-pulse-night-ribbon>*{flex:1 1 0;min-width:75px;text-align:center;align-items:center;justify-content:center;padding:10px 4px}
+.ppw-pulse-night-ribbon>*+*{border-left:1px solid var(--ringside-line,#47647b)}
+#game .ppw-pulse-night-ribbon strong{font-size:clamp(15px,4vw,20px);color:var(--ringside-ink,#eff6ff);overflow-wrap:anywhere}
+#game .ppw-pulse-night-ribbon span{color:var(--ringside-muted,#b9ccda);font-size:10px;letter-spacing:normal}
+.ppw-pulse-official-result{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--ringside-line,#47647b);color:var(--ringside-ink,#eff6ff)}
+.ppw-pulse-verdict-copy,.ppw-pulse-rating{display:grid;gap:4px;min-width:0}
+.ppw-pulse-verdict-copy small,.ppw-pulse-temperature-copy small{font-size:10px;letter-spacing:.12em;font-weight:850;color:var(--ringside-accent,#e9c785)}
+.ppw-pulse-verdict-copy strong{font-size:14px;overflow-wrap:anywhere;line-height:1.3}
+.ppw-pulse-verdict-copy span,.ppw-pulse-rating span{font-size:11px}
+.ppw-pulse-rating{text-align:right}
+.ppw-pulse-stars{display:flex;gap:2px}
+.ppw-pulse-star{display:block;width:15px;height:15px;clip-path:polygon(50% 0,65% 34%,100% 38%,75% 65%,80% 100%,50% 83%,20% 100%,25% 65%,0 38%,35% 34%);background:linear-gradient(to right,#e7bf62 0 var(--fill),#78838f var(--fill) 100%)}
+.ppw-pulse-crowd-meter{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:11px;color:var(--ringside-ink,#eff6ff)}
+.ppw-pulse-crowd-track{height:6px;background:#7d8e9b70;border-radius:6px;overflow:hidden}
+.ppw-pulse-crowd-fill{height:100%;display:block;background:linear-gradient(90deg,#3995b3,#90e2df);border-radius:6px}
+.ppw-pulse-crowd-meter strong{font-variant-numeric:tabular-nums}
+.ppw-pulse-thermometer{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid var(--ringside-line,#47647b);border-radius:12px;color:var(--ringside-ink,#eff6ff)}
+.ppw-pulse-thermometer-tube{position:relative;display:block;width:18px;height:58px;border:2px solid #879dad;border-radius:12px;flex:none;overflow:hidden;background:#122838}
+.ppw-pulse-thermometer-fill{position:absolute;bottom:0;left:3px;right:3px;display:block;background:linear-gradient(0deg,#79d8e9,#ffbf75,#f07f55);border-radius:7px}
+.ppw-pulse-temperature-copy{display:grid;gap:3px;min-width:0}
+.ppw-pulse-temperature-copy strong{font-size:21px;line-height:1.08}
+.ppw-pulse-temperature-copy .ppw-segment-score-detail{font-size:11px;color:inherit;line-height:1.4}
+@media(max-width:345px){.ppw-pulse-star{width:12px;height:12px}.ppw-pulse-official-result{gap:4px}.ppw-pulse-airtime-legend{gap:4px 7px}}

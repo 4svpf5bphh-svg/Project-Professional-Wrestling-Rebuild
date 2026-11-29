@@ -31,7 +31,7 @@ for(const width of [320,390,430]){
   await expect(profile.getByRole("textbox",{name:"Display name"})).toHaveValue("Original owner");
   await profile.getByRole("textbox",{name:"Display name"}).fill("New owner");
   await profile.getByRole("button",{name:"Save display name"}).click();
-  await expect(profile.getByRole("status")).toHaveText("Display name saved.");
+  await expect(profile.locator("form").getByRole("status")).toHaveText("Display name saved.");
   await profile.getByRole("button",{name:"Close",exact:true}).click();
   await expect(profile).toHaveCount(0);
   await expect(page.locator(".ppw-shell-brand small")).toContainText("New owner");

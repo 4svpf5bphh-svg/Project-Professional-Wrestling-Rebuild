@@ -122,11 +122,27 @@ export function createAngleSequenceEditor(
    raw=>update(list=>list.map((item,j)=>j===i&&item.line?
     {...item,lineKind:raw as "DIRECTION"|"DIALOGUE"}:item),false),
    !canEdit,"Moment "+(i+1)+" text type"):null;
-  if(treatment)box.append(field("Text type",treatment));
-  note.append(dom("span","",allowsDialogue?"Words or direction":"Action detail"));
+  if(treatment){
+   const choices=dom("div","ppw-pulse-line-kind");
+   choices.setAttribute("role","group");choices.setAttribute("aria-label","Moment "+(i+1)+" text treatment");
+   for(const [value,label] of [["DIRECTION","Creative direction"],["DIALOGUE","Spoken dialogue"]] as const){
+    const pick=actionButton(label,"Moment "+(i+1)+" "+label.toLowerCase(),()=>{
+     treatment.value=value;treatment.dispatchEvent(new Event("change",{bubbles:true}));
+     for(const b of choices.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b===pick));
+     noteHeading.textContent=value==="DIALOGUE"?"Spoken dialogue":"Creative direction";
+     input.placeholder=value==="DIALOGUE"?"What is said?":"What happens on screen?";
+    },!canEdit);
+    pick.setAttribute("aria-pressed",String(initialKind===value));choices.append(pick);
+   }
+   // Retain the native typed control for the existing model and integrations.
+   const original=field("Text type",treatment);
+   box.append(choices,original);
+  }
+  const noteHeading=dom("span","",allowsDialogue?(initialKind==="DIALOGUE"?"Spoken dialogue":"Creative direction"):"Action detail");
+  note.append(noteHeading);
   const input=document.createElement("textarea");input.rows=2;input.maxLength=160;
   input.value=step.line??"";input.disabled=!canEdit;
-  input.placeholder="Words, reaction or cue (optional)";
+  input.placeholder=allowsDialogue?(initialKind==="DIALOGUE"?"What is said?":"What happens on screen?"):"Action detail (optional)";
   input.setAttribute("aria-label","Moment "+(i+1)+" dialogue or detail");
   // Update the actual working draft without stealing iPhone keyboard focus.
   input.oninput=()=>update(list=>list.map((item,j)=>{
@@ -136,6 +152,11 @@ export function createAngleSequenceEditor(
    const lineKind=treatment?.value==="DIALOGUE"?"DIALOGUE" as const:"DIRECTION" as const;
    return {...rest,...(line?{line,lineKind}:{})};
   }),false);
+  if(treatment)treatment.addEventListener("change",()=>{
+   noteHeading.textContent=treatment.value==="DIALOGUE"?"Spoken dialogue":"Creative direction";
+   input.placeholder=treatment.value==="DIALOGUE"?"What is said?":"What happens on screen?";
+   for(const b of box.querySelectorAll<HTMLButtonElement>(".ppw-pulse-line-kind button"))b.setAttribute("aria-pressed",String(b.textContent===(treatment.value==="DIALOGUE"?"Spoken dialogue":"Creative direction")));
+  });
   note.append(input);box.append(note);section.append(box);
  }
  const footer=dom("div","ppw-angle-sequence-footer");

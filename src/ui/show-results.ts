@@ -100,6 +100,9 @@ function matchPortraits(entry:ShowResultEntry):HTMLElement|null{
     photoWell.append(photo);
    }
    competitor.append(photoWell,node("span","ppw-result-competitor-name",person.name));
+   if(entry.matchContext?.winnerNames.includes(person.name)){
+    competitor.dataset.winner="true";competitor.append(node("small","ppw-pulse-winner","WINNER"));
+   }
    group.append(competitor);
   }
   if(side.length>3)group.append(node("span","ppw-result-more",
@@ -109,6 +112,39 @@ function matchPortraits(entry:ShowResultEntry):HTMLElement|null{
  if(sides.length>4)strip.append(node("span","ppw-result-more",
   "+"+(sides.length-4)+" entrants / sides"));
  return strip;
+}
+/** Exact quarter-star (or other fractional) scores, with no rounding to whole stars. */
+function fractionalStars(rating:number){
+ const row=node("span","ppw-pulse-stars");
+ row.setAttribute("aria-hidden","true");
+ for(let index=0;index<5;index++){
+  const star=node("span","ppw-pulse-star");
+  star.style.setProperty("--fill",Math.max(0,Math.min(1,rating-index))*100+"%");
+  row.append(star);
+ }
+ return row;
+}
+function crowdMeter(value:number){
+ const row=node("div","ppw-pulse-crowd-meter");
+ row.setAttribute("role","meter");row.setAttribute("aria-label","Certified crowd response");
+ row.setAttribute("aria-valuemin","0");row.setAttribute("aria-valuemax","100");row.setAttribute("aria-valuenow",String(value));
+ const track=node("span","ppw-pulse-crowd-track");
+ const fill=node("span","ppw-pulse-crowd-fill");
+ fill.style.width=Math.max(0,Math.min(100,value))+"%";track.append(fill);
+ row.append(node("span","","Crowd"),track,node("strong","",Math.round(value)+"/100"));
+ return row;
+}
+function angleThermometer(score:number){
+ const warmth=segmentTemperature(score);
+ if(!warmth)return null;
+ const wrap=node("div","ppw-pulse-thermometer");wrap.dataset.temperature=warmth.tone;
+ const tube=node("span","ppw-pulse-thermometer-tube");tube.setAttribute("aria-hidden","true");
+ const fill=node("span","ppw-pulse-thermometer-fill");fill.style.height=Math.max(0,Math.min(100,score*20))+"%";
+ tube.append(fill);
+ const words=node("div","ppw-pulse-temperature-copy");
+ words.append(node("small","","ANGLE HEAT"),node("strong","",warmth.label),
+  node("span","ppw-segment-score-detail","Certified angle execution · "+score.toFixed(2)+" / 5 · "+warmth.description));
+ wrap.append(tube,words);return wrap;
 }
 /** Grounded bridges make the card read like one event when Groq is unavailable.
  * These use only completed card facts, never invent a wrestler's actions. */
@@ -467,11 +503,19 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   summary.append(trail);
   append(details,summary);
   const body=node("div","ppw-result-story");
+  if(entry.type==="MATCH"&&typeof entry.fallout?.ratingStars==="number"){
+   const verdict=node("section","ppw-pulse-official-result");
+   const copy=node("div","ppw-pulse-verdict-copy");
+   copy.append(node("small","","OFFICIAL RESULT"),
+    node("strong","",entry.matchContext?.winnerNames.length?entry.matchContext.winnerNames.join(" & ")+" wins":finishLabel(entry)),
+    node("span","",finishLabel(entry)));
+   const rating=node("div","ppw-pulse-rating");
+   rating.append(fractionalStars(entry.fallout.ratingStars),node("span","",entry.fallout.ratingStars.toFixed(2)+" / 5"));
+   verdict.append(copy,rating);body.append(verdict);
+  }
   if(entry.type==="SEGMENT"&&typeof entry.segmentRatingStars==="number"){
-   const warmth=segmentTemperature(entry.segmentRatingStars);
-   if(warmth)body.append(node("p","ppw-segment-score-detail",
-    "Certified angle execution · "+entry.segmentRatingStars.toFixed(2)+
-    " / 5 · "+warmth.description));
+   const thermometer=angleThermometer(entry.segmentRatingStars);
+   if(thermometer)body.append(thermometer);
   }
   const narrative=node("div","ppw-ringside-slot");
   narrative.dataset.slotId=entry.slotId;
@@ -507,6 +551,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
     append(bullets,node("li","",bulletin));
    append(body,bullets);
   }
+  body.append(crowdMeter(entry.crowdResponse));
   if(entry.type==="MATCH"&&entry.matchContext?.winnerNames.length)
    append(body,node("p","ppw-result-verdict",
     "WINNER  ·  "+entry.matchContext.winnerNames.join(" & ")));
@@ -782,6 +827,18 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   stopOpening=()=>{delete opening.dataset.playing;play.textContent="Play show opening";};
   opening.append(play);
  }
+ const ribbon=node("section","ppw-pulse-night-ribbon");
+ ribbon.setAttribute("aria-label","Certified event highlights");
+ const best=show.entries.filter(e=>e.type==="MATCH"&&typeof e.fallout?.ratingStars==="number")
+  .reduce<number|null>((best,e)=>Math.max(best??0,e.fallout!.ratingStars!),null);
+ const signals:[string,string][]=[["Crowd",Math.round(show.crowdResponse)+"/100"]];
+ if(best!==null)signals.push(["Best match",best.toFixed(2)+" ★"]);
+ if(show.audience?.format==="TV"&&show.audience.householdRating!==null)
+  signals.push(["TV rating",formatTvRating(show.audience.householdRating)]);
+ else if(show.audience?.format==="PPV"&&show.audience.ppvBuys!==null)
+  signals.push(["PPV buys",show.audience.ppvBuys.toLocaleString("en-GB")]);
+ for(const [label,value] of signals)ribbon.append(metric(value,label));
+ full.append(ribbon);
  if(audiencePanel)full.append(audiencePanel);
  if(audienceExplanation)full.append(audienceExplanation);
  if(featured.length)full.append(highlights);

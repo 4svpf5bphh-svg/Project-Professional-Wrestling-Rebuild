@@ -994,7 +994,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    if(window.confirm("Discard the changes you have not saved to this show?"))
     void load();
   },false,"ppw-card-discard"));
-  top.append(el("h1","","The Card"));
+  top.append(el("span","ppw-pulse-booking-kicker","CREATIVE / SHOW PRODUCTION"),el("h1","","The Card"));
   const headline=el("p","ppw-muted",loading?"Loading your show…":
    view?"Year "+view.year+" · Week "+view.week+" · "+
     (view.canEdit?"Booking open":"Read only"):"Your next show");
@@ -1015,6 +1015,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     el("span","",view.marketName??"Market to be confirmed"),
     el("span","",view.day===null?"Show day pending":
      ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][view.day-1]??"Show day pending"));
+   spotlight.dataset.bookingClass=view.bookingClass??"REGULAR";
+   const flag=el("span","ppw-pulse-card-state",view.ready?"Prepared for World Lock":view.canEdit?"Booking open · Draft":"Read only");
+   flag.dataset.ready=String(view.ready);marquee.append(flag);
    spotlight.append(art,marquee,location);top.append(spotlight);
   }
   root.append(top);
@@ -1196,7 +1199,22 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     track.setAttribute("aria-valuetext",usedMinutes+" minutes booked, "+
      airtimeEstimate.overBy+" over the "+limit+" minute limit");
    }
-   track.append(progress);airtime.append(track);
+   const breakdown=el("span","ppw-pulse-airtime-breakdown");
+   breakdown.setAttribute("aria-hidden","true");
+   const mainId=committedOrder.slice().reverse().find(id=>matches.has(id));
+   const mainMinutes=mainId?matches.get(mainId)?.plannedLengthMinutes??0:0;
+   for(const [kind,minutes] of [["match",Math.max(0,matchMinutes-mainMinutes)],["angle",angleMinutes],["main",mainMinutes]] as const){
+    const part=el("span","ppw-pulse-airtime-part");part.dataset.kind=kind;
+    part.style.flexGrow=String(minutes);part.hidden=minutes===0;breakdown.append(part);
+   }
+   track.append(progress,breakdown);
+   breakdown.style.width=progress.style.width;
+   airtime.append(track);
+   const legend=el("div","ppw-pulse-airtime-legend");
+   for(const [kind,label] of [["match","Matches"],["angle","Angles"],["main","Main event"]] as const){
+    const item=el("span","",label);item.dataset.kind=kind;legend.append(item);
+   }
+   airtime.append(legend);
   }
   airtime.append(el("small","",matchMinutes+" min matches · "+angleMinutes+" min angles"+
    (limit===null?"":" · "+airtimeEstimate.remaining+" min unallocated")));
@@ -2356,9 +2374,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      progress.setAttribute("aria-valuemin","1");
      progress.setAttribute("aria-valuemax","4");
      progress.setAttribute("aria-valuenow",String(stepIndex));
-     for(let n=1;n<=4;n++){
+     for(const [index,name] of ["Setup","Cast","Script","Review"].entries()){
       const dot=el("span","ppw-guide-progress-dot");
-      dot.dataset.done=String(n<=stepIndex);progress.append(dot);
+      dot.dataset.done=String(index+1<=stepIndex);
+      dot.dataset.current=String(index+1===stepIndex);
+      dot.append(el("b","",String(index+1)),el("small","",name));progress.append(dot);
      }
      if(!quick)guide.append(progress);
      if(m&&inProgressWizards.has(slotId)&&(quick||m.format==="SINGLES")){
@@ -3135,7 +3155,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       body.replaceChildren(guide);
      body.remove();
      const shade=el("div","ppw-card-edit-shade");
-     const sheet=el("section","ppw-card-edit-sheet");
+     const sheet=el("section","ppw-card-edit-sheet ppw-pulse-booking-sheet");
+     sheet.dataset.slotKind=m?"match":"angle";
      sheet.setAttribute("role","dialog");
      sheet.setAttribute("aria-modal","true");
      sheet.setAttribute("aria-label",m?"Edit match":"Edit angle");
@@ -3143,6 +3164,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      const label=el("div","ppw-card-edit-label");
      label.append(el("span","ppw-eyebrow","SLOT "+(i+1)+" / "+(m?"MATCH":"ANGLE")),
       el("strong","",m?matchLabel(m):angleName));
+     label.append(el("small","ppw-pulse-editor-show",(view.showName??"Weekly show")+" · Y"+view.year+" W"+view.week));
      head.append(label,button("×",()=>closeWizard(slotId),
       false,"ppw-card-edit-close"));
      const close=head.querySelector<HTMLButtonElement>(".ppw-card-edit-close");
