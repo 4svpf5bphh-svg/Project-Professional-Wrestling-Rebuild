@@ -47,7 +47,11 @@ for(const width of [320,390])test(`${width}px roster quick chips follow booking-
  await expect(cards.first().locator(".ppw-wrestler-overness")).toContainText("OVER 83");
  const frame=page.locator(".ppw-directory-filters .ppw-talent-controls");
  await expect(frame.locator(":scope > .ppw-talent-search")).toBeVisible();
- await expect(frame.locator(":scope > .ppw-talent-sort-row")).toBeVisible();
+ const refine=page.locator(".ppw-directory-refinements");
+ await expect(refine.locator(".ppw-talent-sort-row")).toBeHidden();
+ await refine.locator(":scope > summary").click();
+ await expect(refine.locator(".ppw-talent-sort-row")).toBeVisible();
+ await refine.locator(":scope > summary").click();
  await expect(frame.locator(":scope > .ppw-talent-chip-row")).toBeVisible();
  const chips=frame.getByRole("group",{name:"Quick roster filters · this page"});
  for(const name of ["Champions","Tag Teams","Trios","Stables"])

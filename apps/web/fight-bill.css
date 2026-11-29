@@ -62,7 +62,7 @@
 }
 .ppw-bottom-navigation .ppw-bottom-tab-active .ppw-bottom-tab-glyph {color:inherit}
 .ppw-bottom-navigation .ppw-bottom-tab-active::before {content:none}
-.ppw-bottom-navigation[data-compact]:not(:focus-within) {width:min(388px,82%)}
+.ppw-bottom-navigation[data-compact]:not(:focus-within) {width:min(388px,max(248px,72%))}
 .ppw-bottom-navigation[data-compact]:not(:focus-within) .ppw-bottom-tab {min-height:44px}
 .ppw-bottom-navigation[data-compact]:not(:focus-within) .ppw-bottom-tab:not(.ppw-bottom-tab-active) .ppw-bottom-tab-label {
  position:absolute;opacity:0;pointer-events:none;
@@ -381,7 +381,7 @@ body > .ppw-profile-overlay .ppw-profile-header h2 {font:800 clamp(1.7rem,8vw,3.
 #game .ppw-audience-trend-bar {width:min(100%,26px);height:var(--ppw-audience-level);border-radius:4px 4px 0 0;background:#da9a74}
 #game .ppw-audience-trend-column small {color:#e4c7c4}
 #game .ppw-news-official .ppw-news-story.ppw-news-lead {
- background:#f7e9d2!important;border-top:4px solid #8c433c!important;
+ background:linear-gradient(135deg,#f7e9d2,#f4e2c4)!important;border-top:4px solid #8c433c!important;
 }
 #game .ppw-news-official .ppw-news-story.ppw-news-lead .ppw-news-story-title {
  color:#391f27!important;font:800 clamp(1.85rem,8vw,3.3rem)/1 var(--ppw-display);
@@ -497,10 +497,12 @@ body > .ppw-sheet-shade .ppw-picker-wrestler .ppw-wrestler-card {
  width:100%;min-height:62px;padding:6px 4px;background:none;border:0;border-radius:5px;
  display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;
 }
-body > .ppw-sheet-shade .ppw-picker-wrestler .ppw-wrestler-copy {gap:2px 4px}
+body > .ppw-sheet-shade .ppw-picker-wrestler .ppw-wrestler-copy {
+ grid-column:2;grid-row:1;gap:2px 4px;
+}
 body > .ppw-sheet-shade .ppw-picker-wrestler :is(.ppw-picker-other-show,.ppw-picker-overlap) {grid-column:1/-1}
 body > .ppw-sheet-shade .ppw-wrestler-monogram {
- display:grid;place-items:center;width:30px;height:35px;
+ grid-column:1;grid-row:1;display:grid;place-items:center;width:30px;height:35px;
  border:1px solid #a97787;border-radius:3px 8px 3px 3px;
  background:#533247;color:#ffe4b9;
  font:800 1rem/1 var(--ppw-display);
@@ -508,7 +510,16 @@ body > .ppw-sheet-shade .ppw-wrestler-monogram {
 body > .ppw-sheet-shade .ppw-picker-wrestler .ppw-picker-profile {
  width:44px;min-width:44px;min-height:44px;
  padding:0;text-align:center;border:1px solid #79596d;border-radius:8px;
- background:#362637;color:#ffdfb4;font-size:1.2rem;
+ position:relative;display:grid;place-items:center;
+ background:#362637;color:#ffdfb4;
+}
+body > .ppw-sheet-shade .ppw-picker-profile::before {
+ content:"";width:8px;height:8px;border:solid currentColor;
+ border-width:2px 2px 0 0;transform:translate(2px,-1px);
+}
+body > .ppw-sheet-shade .ppw-picker-profile::after {
+ content:"";position:absolute;width:11px;height:2px;
+ background:currentColor;transform:rotate(-45deg);
 }
 body > .ppw-sheet-shade .ppw-booking-picker-filters > summary {
  color:#f4e1d3;border-bottom:1px solid #745566;
@@ -555,4 +566,69 @@ body > .ppw-sheet-shade .ppw-picker-filters {margin:4px 0}
 }
 body > .ppw-card-edit-shade .ppw-card-edit-head {
  background:linear-gradient(90deg,#542b40f8 55%,#321e2b9e),url("/assets/home/arena-ring.svg") 70% 53%/cover;
+}
+
+/* A bounded comparison column keeps the same values aligned between roster rows. */
+#game .ppw-directory .ppw-wrestler-roster[data-comparison] {
+ grid-template-columns:clamp(50px,15vw,65px) minmax(0,1fr) auto 10px;
+ column-gap:7px;
+}
+#game .ppw-directory .ppw-wrestler-roster[data-comparison] .ppw-wrestler-media {
+ width:100%;min-width:0;height:69px;
+}
+#game .ppw-directory .ppw-wrestler-roster[data-comparison] .ppw-wrestler-chevron {grid-column:4}
+#game .ppw-directory .ppw-wrestler-roster[data-comparison] > .ppw-wrestler-comparison {
+ grid-column:3;grid-row:1;display:grid;grid-auto-columns:max-content;grid-auto-flow:column;
+ align-items:start;gap:5px 8px;
+}
+#game .ppw-directory .ppw-wrestler-roster[data-comparison] .ppw-wrestler-comparison-stat {
+ display:flex;flex-direction:column;align-items:end;gap:0;
+ border:0;background:none;padding:0;min-width:0;font-size:.62rem;
+}
+#game .ppw-directory .ppw-wrestler-roster[data-comparison] .ppw-wrestler-comparison-value {
+ font:800 1.28rem/1 var(--ppw-display);font-variant-numeric:tabular-nums;
+}
+@media (max-width:365px) {
+ #game .ppw-directory .ppw-wrestler-roster[data-comparison] > .ppw-wrestler-comparison {grid-auto-flow:row}
+}
+
+#game .ppw-planner-story-matrix {
+ display:grid;grid-auto-rows:auto;gap:7px;
+ overflow-x:auto;overscroll-behavior-inline:contain;
+ padding:4px 2px 7px;scrollbar-color:#b1828d #2e1f2b;
+}
+#game :is(.ppw-planner-story-dates,.ppw-planner-story-weeks) {
+ display:grid;grid-template-columns:repeat(7,minmax(46px,1fr));gap:4px;
+}
+#game .ppw-planner-story-dates span {
+ padding:5px 0;text-align:center;border-bottom:1px solid #ac7485;
+ color:#ffdfa8;font:800 .98rem/1.15 var(--ppw-display);
+}
+#game .ppw-planner-story-matrix .ppw-planner-story-lane {
+ min-width:346px;padding:6px;
+ border-color:#806070;background:#322333;
+}
+#game .ppw-planner-story-matrix .ppw-planner-story-beat {min-height:44px}
+#game .ppw-planner-story-beat[data-has-chapter="true"] {background:#4e3136;color:#ffedcc}
+#game .ppw-planner-story-beat[data-submitted="true"] {background:#254237;color:#c9f0dd}
+#game .ppw-planner-story-beat[data-finale="true"] {background:#edc88e;color:#392227}
+#game .ppw-planner-story-matrix:focus-visible {outline:2px solid var(--ppw-focus)}
+
+#game .ppw-home[data-office] .ppw-office-decision {
+ position:relative;
+ background:radial-gradient(circle at 3% 50%,#e8917422 0 .7px,transparent .9px) 0 0/5px 5px,#321e2c;
+}
+#game .ppw-home[data-office] .ppw-office-decision-actions {border-top:1px dashed #b8848880;margin-top:9px;padding-top:5px}
+#game .ppw-home[data-office] .ppw-office-decision .ppw-office-kicker {
+ display:inline-block;padding:2px 6px;
+ background:#6a3946;color:#fce0bd;transform:skew(-6deg);
+}
+@supports ((backdrop-filter:blur(14px)) or (-webkit-backdrop-filter:blur(14px))) {
+ .ppw-bottom-navigation[data-compact] {background:#382533db}
+}
+body > .ppw-sheet-shade .ppw-sheet .ppw-talent-search > input {
+ background:#302131;border-color:#9c7a8d;color:#ffeddd;
+}
+body > .ppw-sheet-shade .ppw-sheet .ppw-talent-search > button {
+ background:#503044;border-color:#a97b8c;color:#ffecda;
 }

@@ -3604,7 +3604,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         "physical workload will be reviewed by staff."));
     }
     if(port.openProfile){
-     const inspect=button("↗",()=>{
+     const inspect=button("",()=>{
       const overlay=el("div","ppw-profile-overlay");
       overlay.setAttribute("role","dialog");
       overlay.setAttribute("aria-modal","true");

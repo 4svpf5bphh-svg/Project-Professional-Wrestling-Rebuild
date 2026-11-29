@@ -111,7 +111,7 @@ export function createWrestlerCard(p:WrestlerCardModel,options:{
   score.append(span("ppw-wrestler-comparison-value",String(Math.round(value))));
   comparison.append(score);
  }
- if(comparison.childElementCount)copy.append(comparison);
+ if(comparison.childElementCount&&options.context!=="ROSTER")copy.append(comparison);
  if(p.championships?.length){
   const belts=span("ppw-wrestler-championship-titles",p.championships.join(" · "));
   belts.title="Current championships";
@@ -153,6 +153,12 @@ export function createWrestlerCard(p:WrestlerCardModel,options:{
    footer.classList.add("ppw-wrestler-status-blocked");
  }
  root.append(copy);
+ if(options.context==="ROSTER"&&comparison.childElementCount){
+  root.dataset.comparison="";
+  root.append(comparison);
+  root.setAttribute("aria-label",root.getAttribute("aria-label")+" · "+
+   Array.from(comparison.children).map(metric=>metric.textContent).join(" · "));
+ }
  if(options.context==="ROSTER"&&selectable)
   root.append(span("ppw-wrestler-chevron","›"));
  return root;

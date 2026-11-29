@@ -908,6 +908,22 @@ test("mobile dock contracts after a downward scroll and remains operable",async(
  await expect(dock.getByRole("button",{name:"More"})).toBeFocused();
  await expect(dock).not.toHaveAttribute("data-compact","");
 });
+test("browser Back restores the Office viewport entry",async({page})=>{
+ await page.route("**/api/session",route=>route.fulfill({json:current}));
+ await page.route("**/api/card",route=>route.fulfill({json:overview}));
+ await page.goto("/#/home");
+ const dock=page.getByRole("navigation",{name:"Promotion navigation"});
+ await expect(dock).toBeVisible();
+ await page.evaluate(()=>window.scrollTo(0,280));
+ await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeGreaterThan(100);
+ const officeScroll=await page.evaluate(()=>window.scrollY);
+ await dock.getByRole("link",{name:"Book"}).click();
+ await expect(page).toHaveURL(/#\/planner$/);
+ await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
+ await page.goBack();
+ await expect(page).toHaveURL(/#\/home$/);
+ await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(officeScroll);
+});
 test("verified player can join, claim and reach World without bypassing session authority",async({page})=>{
  let stage=0;
  const mutated:string[]=[];

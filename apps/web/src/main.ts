@@ -34,6 +34,7 @@ import "../promoter-journey.css";
 import "../premium-controls.css";
 import "../fight-bill.css";
 import {mountMobileDock} from "./mobile-dock.js";
+import {createHistoryViewport} from "./history-viewport.js";
 import {renderFirstShowGuide} from "./first-show-guide.js";
 import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js";
 
@@ -63,6 +64,8 @@ let lastRenderedSection:HostSection|null=null;
 let bookingDirty=false;
 let activeBooking:ReturnType<typeof bookingHistoryState>|null=null;
 let renderedHash:string|null=null;
+const historyViewport=createHistoryViewport();
+if("scrollRestoration" in history)history.scrollRestoration="manual";
 function confirmLeavingBooking(next:HostSection,showId=activeBooking?.ppwBooking.showId??null){
  if(!bookingDirty||(next==="card"&&showId===activeBooking?.ppwBooking.showId))return true;
  if(!window.confirm("You have unsaved changes to this show. Leave without saving?"))
@@ -333,6 +336,7 @@ function showFirstShowGuideFor(promotionId:string){
 }
 function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  if(!session?.overview?.promotion)return;
+ historyViewport.leave();
  document.documentElement.dataset.ppwPromotion=promotionBrand(session.overview.promotion.name).key;
  let section=readHostSection(location.hash);
  if(section==="card"&&!readBookingHistory(history.state,session.worldId,session.overview.promotion.id)){
@@ -400,7 +404,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    }
   });
  };
- if(window.scrollY>0)window.scrollTo(0,0);
+ historyViewport.enter(view);
  if(moveFocus)view.focus({preventScroll:true});
  switch(section){
   case "home":{
@@ -568,6 +572,7 @@ async function loadSession(){
  const sequence=++sessionReadSequence;
  pendingBackstageThread=null;pendingLegends=null;
  lastRenderedSection=null;backstageReturnSection="home";
+ historyViewport.reset();
  clearBookingFocus();clearTitleChallengeFocus();clearLegendRevealPortal();
  document.querySelectorAll(".ppw-profile-overlay").forEach(overlay=>overlay.remove());
  drawerExpanded=false;account.inert=game.inert=false;
