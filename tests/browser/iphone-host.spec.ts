@@ -792,7 +792,7 @@ test("PWA manifest, service worker and explicit offline shell",async({page,reque
  const manifest=await request.get("/manifest.webmanifest");
  expect(manifest.ok()).toBeTruthy();
  expect((await manifest.json()).display).toBe("standalone");
- expect((await manifest.json()).theme_color).toBe("#101225");
+ expect((await manifest.json()).theme_color).toBe("#151619");
  expect((await manifest.json()).icons).toContainEqual({
   src:"/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"});
  const touch=await request.get("/apple-touch-icon.png");

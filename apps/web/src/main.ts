@@ -225,7 +225,11 @@ function renderNavigation(section:HostSection){
    if(tab instanceof HTMLAnchorElement){
     if(active)tab.setAttribute("aria-current",readHostSection(tab.hash)===section?"page":"location");
     else tab.removeAttribute("aria-current");
-   }else tab.setAttribute("aria-expanded",String(drawerExpanded));
+   }else{
+    tab.setAttribute("aria-expanded",String(drawerExpanded));
+    if(active&&!drawerExpanded)tab.setAttribute("aria-current","location");
+    else tab.removeAttribute("aria-current");
+   }
   }
  }
  if(!drawerExpanded)return;

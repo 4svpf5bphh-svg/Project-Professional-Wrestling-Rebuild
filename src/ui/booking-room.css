@@ -306,3 +306,6 @@ body>.ppw-sheet-shade .ppw-quick-talent-sheet { padding-bottom:max(16px,env(safe
  border-radius:var(--ppw-action-radius);
 }
 #game .ppw-card-booking .ppw-save-status {color:var(--ppw-secondary);font-size:.75rem}
+@media (min-width:690px) {
+ #game .ppw-card-booking .ppw-save {position:static}
+}

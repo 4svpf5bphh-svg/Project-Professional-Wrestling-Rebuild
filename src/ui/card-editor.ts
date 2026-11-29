@@ -3174,6 +3174,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   foot.setAttribute("aria-label","Save and confirm show");
   const needsMatch=committedMatches.length===0;
   const wizardOpen=inProgressWizards.size>0;
+  if(!needsMatch&&mutable()&&!wizardOpen)foot.dataset.actionable="";
   foot.append(button(saving?"Saving…":dirty?"Save changes":"Save card",()=>{void save();},
     !mutable()||needsRevisionRefresh||needsMatch||wizardOpen,dirty?"ppw-primary":"ppw-save-secondary"));
   if(port.confirmReady)foot.append(button(

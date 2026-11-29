@@ -742,8 +742,22 @@
  letter-spacing:-.045em;
 }
 #game .ppw-programme-desk .ppw-programme-broadcast {
- background:var(--ppw-deep);
+ background:var(--ppw-deep)!important;
  border-color:var(--ppw-outline);
+}
+#game .ppw-programme-desk :is(.ppw-programme-switch,.ppw-programme-heat,.ppw-programme-view-tab) {
+ background:var(--ppw-surface);
+ border-color:var(--ppw-outline);
+}
+#game .ppw-programme-desk :is(.ppw-programme-switch[aria-pressed="true"],.ppw-programme-view-tab[aria-current="page"]) {
+ border-color:var(--ppw-signal);
+}
+#game .ppw-programme-desk .ppw-programme-view-tab {
+ min-height:44px;
+}
+#game .ppw-programme-desk .ppw-programme-view-tab[aria-current="page"] {
+ background:var(--ppw-action-primary);
+ color:var(--ppw-action-primary-ink);
 }
 #game .ppw-programme-desk .ppw-programme-glance {
  background:transparent;
