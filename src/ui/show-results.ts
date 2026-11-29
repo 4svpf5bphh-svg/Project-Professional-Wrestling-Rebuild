@@ -3,6 +3,7 @@ import {tvAudienceContext} from "../domain/show-audience.js";
 import {audienceResponseNote,audienceTasteLabel} from "../domain/audience-reaction.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 import {cinematicOffer,type CinematicScope} from "./cinematic-player.js";
+import {arenaPulseArt} from "./arena-pulse-media.js";
 /** PPW Ringside: a results broadcast, not a spreadsheet of resolution receipts.
  * Player-authored finishes remain sovereign; editorial copy is derived from
  * verified scores, written stories and the original locked card.
@@ -328,7 +329,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    {...post,text:show.shortform.wrestler.text}:post);
  const noise=node("section","ppw-crowd-noise ppw-pop-social");
  if(reactions.length||wrestlerPosts.length){
-  append(noise,
+  append(noise,arenaPulseArt("hot","ppw-pulse-hot-tag-art"),
    node("span","ppw-pop-kicker",HOT_TAG_TAGLINE),
    node("h2","ppw-crowd-noise-title ppw-pop-title",HOT_TAG_NAME),
    node("p","ppw-pop-intro","Wrestler voices and fans react to tonight's completed show."));

@@ -813,7 +813,7 @@ test("PWA manifest, service worker and explicit offline shell",async({page,reque
  expect(await worker.text()).toContain('url.pathname.startsWith("/api/")');
  // A refreshed shell must evict the old cache-first portrait entries; the
  // original 48 Legends retain their URL paths across this release.
- expect(await worker.text()).toContain('ppw-static-shell-v9');
+ expect(await worker.text()).toContain('ppw-static-shell-v10');
  for(const path of ["ppw-showcase-hero.webp","ppw-showcase-header.webp",
   "ppw-showcase-badge.webp","news-official.webp","news-dirt.webp",
   "award-match.webp","award-angle.webp",

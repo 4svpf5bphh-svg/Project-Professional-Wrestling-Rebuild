@@ -1,5 +1,6 @@
 import {activateWorkspaceRoot} from "./workspace-root.js";
 import {cinematicOffer,type CinematicScope} from "./cinematic-player.js";
+import {arenaPulseArt} from "./arena-pulse-media.js";
 import type {readIndustryWorldHub,readIndustryFeaturedTalent} from "../db/industry-world-hub.js";
 import type {PublicCompletedShow} from "../db/public-completed-show.js";
 import type {readPromotionRecordBook} from "../db/promotion-record-book.js";
@@ -419,6 +420,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    el("p","ppw-industry-muted",view?
     view.worldName+" · Year "+view.year+" · Week "+view.week:
     "The companies, careers and history of the shared wrestling World."));
+  if(active==="STANDINGS")head.append(arenaPulseArt("world","ppw-pulse-world-art"));
   root.append(head);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(!view){if(!loading)root.append(btn("Retry",()=>void load()));return;}
@@ -982,7 +984,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     thread.append(el("summary","ppw-hot-tag-summary",
      "🔥 "+HOT_TAG_NAME+" · Read the reactions"));
     const content=el("div","ppw-hot-tag-thread-body");
-    content.append(el("div","ppw-hot-tag-brand",
+    content.append(arenaPulseArt("hot","ppw-pulse-hot-tag-art"),el("div","ppw-hot-tag-brand",
      HOT_TAG_NAME+"  /  "+HOT_TAG_TAGLINE));
     const verified=wrestler&&story.editorial?.wrestler?.personId===wrestler.personId?
      {...wrestler,text:story.editorial.wrestler.text}:wrestler;

@@ -73,7 +73,7 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
  const officialMark=page.locator(".ppw-news-official .ppw-news-masthead-art");
  await expect(officialMark).toBeVisible();
  await expect(officialMark).toHaveAttribute("src","/branding/news-official-crisp.webp");
- await expect.poll(()=>officialMark.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBe(1680);
+ await expect.poll(()=>officialMark.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThanOrEqual(760);
  await expect(page.locator('.ppw-news-poster[data-kind="match"]')).toHaveCSS(
   "background-image",/award-match\.webp/);
  await expect(page.locator('.ppw-news-poster[data-kind="angle"]')).toHaveCSS(
@@ -146,7 +146,7 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
  const dirtMark=page.locator(".ppw-news-dirt .ppw-news-masthead-art");
  await expect(dirtMark).toBeVisible();
  await expect(dirtMark).toHaveAttribute("src","/branding/news-dirt-crisp.webp");
- await expect.poll(()=>dirtMark.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBe(1680);
+ await expect.poll(()=>dirtMark.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThanOrEqual(760);
  await page.locator(".ppw-news-dirt").screenshot({
   path:testInfo.outputPath("phase45-dirt-sheets-390.png")});
 

@@ -1,0 +1,54 @@
+{
+  "apps/web/public/branding/arena-pulse/backstage.webp": {
+    "bytes": 15716,
+    "sha256": "9f3e7c6a0335cd57f891a696c2067723033576d25a3e27b2db428cc53cfe4b5a"
+  },
+  "apps/web/public/branding/arena-pulse/championship.webp": {
+    "bytes": 51762,
+    "sha256": "74e43b2ce7ac24d56161e3cdad1cec81703188a0a59b4d2f17c48fa6d6624013"
+  },
+  "apps/web/public/branding/arena-pulse/crowd.webp": {
+    "bytes": 9392,
+    "sha256": "900a27d768d0ee38f79df0b795ffa0cb70b286bbd0d37fd25f710b6452321cac"
+  },
+  "apps/web/public/branding/arena-pulse/dirt.webp": {
+    "bytes": 31186,
+    "sha256": "624cd1137f1eff27202e5536d6e934b9b1c4bd4ebb0ab6a11f4d42562bc41e25"
+  },
+  "apps/web/public/branding/arena-pulse/hot.webp": {
+    "bytes": 21334,
+    "sha256": "1ad267b6e43abde3469799e1793c62a0b6a717ea29f6318ad95036696ccbc804"
+  },
+  "apps/web/public/branding/arena-pulse/wire.webp": {
+    "bytes": 20932,
+    "sha256": "013bde975725f963193086cb8e7dc94204c9c4b38edf3241a539e7a4313b53d6"
+  },
+  "apps/web/public/branding/arena-pulse/world.webp": {
+    "bytes": 22094,
+    "sha256": "4dd43c6acb334b66c37c0198b22d81ea3668d29bf6f387bc4b5fddae5c6d34f2"
+  },
+  "apps/web/public/cinematics/breakthrough.mp4": {
+    "bytes": 1644056,
+    "sha256": "100b599e138cb2a0bf09cde7be7cdaaf6a1afdd9eb6464ee837f5f530ab9bbc3"
+  },
+  "apps/web/public/cinematics/five-star.mp4": {
+    "bytes": 2235590,
+    "sha256": "d5ea64e3ec8c0e48a1ae3fc83bf53010ca72078c7ed57cde26c3c3669ed7b469"
+  },
+  "apps/web/public/cinematics/hall.mp4": {
+    "bytes": 1051780,
+    "sha256": "439d17edbcd4c3d42c7c885cbcbd98357cd2269091e93f0faac7880ab8300940"
+  },
+  "apps/web/public/cinematics/legend.mp4": {
+    "bytes": 717017,
+    "sha256": "ce3fb00accceefeedd7f263e50962cd36758f594bf787a15493908e0a185f028"
+  },
+  "apps/web/public/cinematics/opening.mp4": {
+    "bytes": 917118,
+    "sha256": "f0472757c5a3045a8dc0837c87d5fc0518439a2901e5f792441172c7a24aeec8"
+  },
+  "apps/web/public/cinematics/retirement.mp4": {
+    "bytes": 535229,
+    "sha256": "0055b3b4298437f98a5d837621d37d8d68301092ec70dbebbd0d3407b9e4b4ed"
+  }
+}

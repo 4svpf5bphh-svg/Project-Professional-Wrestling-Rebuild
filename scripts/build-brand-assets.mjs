@@ -3,7 +3,7 @@
  * All outputs are local build artifacts, never generated per player/session.
  */
 import sharp from 'sharp';
-import {readFile,mkdir} from 'node:fs/promises';
+import {readFile,mkdir,copyFile} from 'node:fs/promises';
 import {join} from 'node:path';
 const publicDir=join(process.cwd(),'apps/web/public');
 const brand=join(publicDir,'branding');
@@ -45,11 +45,15 @@ const icon=await sharp(iconBg).composite([{
 await sharp(icon).resize(180,180).png().toFile(join(publicDir,'apple-touch-icon.png'));
 await sharp(icon).resize(192,192).png().toFile(join(publicDir,'icon-192.png'));
 await sharp(icon).png().toFile(join(publicDir,'icon-512.png'));
-for(const [source,destination] of [
- ['news-official-vector.svg','news-official-crisp.webp'],
- ['news-dirt-vector.svg','news-dirt-crisp.webp']
+for(const [source,destination,approved] of [
+ ['news-official-vector.svg','news-official-crisp.webp','wire.webp'],
+ ['news-dirt-vector.svg','news-dirt-crisp.webp','dirt.webp']
 ]){
- await sharp(await readFile(join(brand,source))).webp({quality:94,effort:5})
-  .toFile(join(brand,destination));
+ // The existing URLs remain stable. Prefer the exact owner-approved V22
+ // artwork after import; preserve the prior real masthead in incomplete builds.
+ try{await copyFile(join(brand,'arena-pulse',approved),join(brand,destination));}
+ catch(error){if(error.code!=='ENOENT')throw error;
+  await sharp(await readFile(join(brand,source))).webp({quality:94,effort:5})
+   .toFile(join(brand,destination));}
 }
 console.log('Prepared approved PPW intro, Apple PNG icon and crisp news mastheads');
