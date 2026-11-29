@@ -5,6 +5,7 @@ import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {previewArchivedShowMatchScores} from "../src/db/legacy-match-scoring.js";
+import {deriveArchivedMatchEvidence} from "../src/simulation/derive-archived-match-evidence.js";
 import {scoreArchivedSinglesBeforeInjuries} from "../src/simulation/legacy/match-scoring.js";
 import {previewArchivedMatchConsequences}
   from "../src/simulation/legacy/match-consequences.js";
@@ -406,6 +407,20 @@ test("original match rating/crowd run from only current-week relational context"
       "SELECT payload FROM ppw_card_slots WHERE world_id=$1 AND slot_id='opening'",[worldId],
     ));
     assert.equal(payload[0]!.payload.scriptedWinner,personIds[1]);
+    // Count-outs use the ordinary current-week scoring and evidence pipeline.
+    await withWorldTransaction(db.pool,async tx=>{
+     await tx.query("UPDATE ppw_worlds SET injury_rate_multiplier=0 WHERE world_id=$1",[worldId]);
+     await tx.query("UPDATE ppw_card_slots SET payload=jsonb_set(payload - 'interference','{plannedFinish}',to_jsonb('COUNT_OUT'::text)) WHERE world_id=$1 AND draft_id=$2 AND slot_id='opening'",[worldId,showId]);
+    });
+    const countOut=await previewArchivedShowMatchScores(db.pool,input);
+    assert.equal(countOut.projections[0]!.interferencePreview!.actualFinish,"COUNT_OUT");
+    assert.equal(countOut.projections[0]!.interferencePreview!.actualWinnerId,personIds[1]);
+    const countEvidence=deriveArchivedMatchEvidence(countOut);
+    assert.equal(countEvidence[0]!.receipt.actualFinish,"COUNT_OUT");
+    assert.equal(countEvidence[0]!.receipt.actualWinnerSide,"B");
+    await withWorldTransaction(db.pool,tx=>tx.query(
+     "UPDATE ppw_card_slots SET payload=jsonb_set(payload,'{plannedFinish}',to_jsonb('SUBMISSION'::text)) WHERE world_id=$1 AND draft_id=$2 AND slot_id='opening'",
+     [worldId,showId]));
     // A wrestler may have been injured in a rival's earlier resolved show,
     // but this promotion's already locked booking must remain authoritative.
     const otherPromotion="other-injury-"+id,injuryShow="injury-show-"+id;

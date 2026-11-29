@@ -38,9 +38,14 @@ for(const width of [320,390]){
     const matches=req.matches as {slotId:string;payload:Record<string,unknown>}[];
     expect(matches).toHaveLength(1);
     expect(matches[0]?.slotId).toBe("bout");
-    expect(matches[0]?.payload).toMatchObject({
+    if(saves===0)expect(matches[0]?.payload).toMatchObject({
      scriptedWinnerSide:"A",plannedFinish:"FOREIGN_OBJECT",
      finishProp:"SCREWDRIVER",refereeSpot:"REF_BUMP"});
+    else {
+     expect(matches[0]?.payload).toMatchObject({scriptedWinnerSide:"A",plannedFinish:"COUNT_OUT"});
+     expect(matches[0]?.payload.finishProp).toBeUndefined();
+     expect(matches[0]?.payload.refereeSpot).toBeUndefined();
+    }
     saved=matches[0]!.payload;revision++;saves++;
     return r.fulfill({json:{status:"APPLIED",result:{performers:2}}});
    }
@@ -69,6 +74,19 @@ for(const width of [320,390]){
   dialog=page.getByRole("dialog",{name:"Edit match"});
   await expect(dialog.getByLabel("Weapon used")).toHaveValue("SCREWDRIVER");
   await expect(dialog.getByLabel("Referee spot")).toHaveValue("REF_BUMP");
+  page.once("dialog",d=>d.accept());
+  await dialog.getByRole("button",{name:"Count-out",exact:true}).click();
+  await expect(dialog.getByLabel("Weapon used")).toHaveCount(0);
+  await expect(dialog.getByLabel("Referee spot")).toHaveCount(0);
+  await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+  await dialog.getByRole("button",{name:"Complete match"}).click();
+  await page.getByRole("button",{name:/Save card|Save changes/}).click();
+  await expect(page.getByText("Show card saved")).toBeVisible();
+  expect(saves).toBe(2);
+  await page.reload();
+  await page.locator(".ppw-card-bar .ppw-expand").first().click();
+  dialog=page.getByRole("dialog",{name:"Edit match"});
+  await expect(dialog.getByRole("button",{name:"Count-out",exact:true})).toHaveAttribute("aria-pressed","true");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
    .toBeLessThanOrEqual(1);
  });

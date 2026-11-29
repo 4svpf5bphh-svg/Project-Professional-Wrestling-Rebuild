@@ -19,7 +19,7 @@ test("count-outs are legal in ordinary two-side matches, not hardcore, cage, or 
   assert.ok(!permittedStipulationFinishes(stipulation,"SINGLES").includes("COUNT_OUT"));
   assert.throws(()=>normalizeBookableMatch({...card,stipulation}));
  }
- for(const format of ["TRIPLE_THREAT","FOUR_WAY","BATTLE_ROYAL"])assert.ok(!permittedStipulationFinishes("STANDARD",format).includes("COUNT_OUT"));
+ for(const format of ["TRIPLE_THREAT","FOUR_WAY","BATTLE_ROYAL","MULTI_TEAM"])assert.ok(!permittedStipulationFinishes("STANDARD",format).includes("COUNT_OUT"));
  assert.throws(()=>normalizeBookableMatch({...card,finishProp:"STEEL_CHAIR"}));
  assert.throws(()=>normalizeBookableMatch({...card,cheatingWrestlerId:"b"}));
 });
