@@ -1,0 +1,39 @@
+/* Signed Milestone 11 browser exploration. This stylesheet has no production import. */
+:root { color-scheme:light; }
+body, #account, .ppw-profile-overlay.ppw-wrestler-profile {
+ background:#efe9d9 !important; color:#221e1a !important;
+}
+#game .ppw-home[data-office], #game .ppw-card-booking, .ppw-wrestler-profile {
+ --office-paper:#211b17;--office-muted:#55473b;--office-rule:#a89c88;
+ --office-desk:#e2d8c4;--office-page:#fff9ed;--office-gold:#84261a;
+ --booking-ink:#211b17;--booking-dim:#52453a;--booking-line:#aa9b85;
+ --booking-panel:#faf4e5;--booking-canvas:#f7ecda;
+}
+#game .ppw-home[data-office] .ppw-home-hero,
+#game .ppw-card-booking .ppw-card-show-identity,
+.ppw-wrestler-profile .ppw-profile-hero {
+ background:#fdf8ec !important; color:#211b17 !important;
+ border-radius:0!important; border:1px solid #a2947b;
+}
+#game .ppw-home[data-office] .ppw-office-week {
+ order:-1; padding:15px; border:0; border-top:5px solid #84261a;
+ border-bottom:1px solid #a2947b;background:transparent;
+}
+#game .ppw-home[data-office] .ppw-office-week h3,
+#game .ppw-card-booking .ppw-card-show-copy strong,
+.ppw-wrestler-profile .ppw-profile-identity h1,
+.ppw-ringside-moments h2 {font:700 clamp(1.9rem,9vw,3.4rem)/.98 Georgia,serif!important; letter-spacing:-.05em; }
+#game .ppw-home[data-office] .ppw-office-primary,
+#game .ppw-card-booking .ppw-booking-fast .ppw-primary {
+ background:#84261a;color:#fff8e8;border-radius:0;border-color:#84261a;
+}
+#game .ppw-card-booking .ppw-top>.ppw-muted,
+#game .ppw-card-booking .ppw-card-show-copy,
+.ppw-wrestler-profile .ppw-profile-identity :is(h1,p) {color:#211b17!important;}
+.ppw-wrestler-profile .ppw-profile-manage { border-top:1px solid #a2947b; }
+.ppw-wrestler-profile .ppw-profile-tabs {margin-block:1rem;border-bottom:2px solid #84261a;}
+#game .ppw-ringside .ppw-results-page,
+#game .ppw-ringside .ppw-ringside-moments,
+#game .ppw-ringside .ppw-ringside-moment {background:#fbf3e1!important;color:#211b17!important;border-radius:0;}
+#game .ppw-ringside .ppw-ringside-moment :is(h3,p),
+#game .ppw-ringside .ppw-ringside-moments h2 {color:#211b17!important;}
