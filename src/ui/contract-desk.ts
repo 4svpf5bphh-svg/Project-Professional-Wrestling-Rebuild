@@ -68,6 +68,7 @@ const btn=(value:string,click:()=>void,disabled=false)=>{
 export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?:()=>void,
  initialFocus:"ATTENTION"|"EXPIRING"|"PENDING"="ATTENTION",
  focusedPersonId?:string){
+ const dossier=root.classList.contains("ppw-profile-overlay");
  let view:ContractDeskView|null=null,working=false,error="",notice="";
  let filter:"ALL"|"ATTENTION"|"NO_DATES"|"EXPIRING"=
   initialFocus==="EXPIRING"?"EXPIRING":"ATTENTION";
@@ -110,15 +111,18 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
   finally{working=false;render();}
  }
  function render(){
+  const restoreFocus=dossier&&root.isConnected&&
+   (root.contains(document.activeElement)||document.activeElement===document.body);
   root.replaceChildren();root.classList.add("ppw-editor","ppw-contract-desk");
   const header=el("header","ppw-contract-header");
-  if(onBack)header.append(btn("← Back to booking",onBack,working));
+  if(onBack)header.append(btn(dossier?"← Close contract desk":"← Back to booking",onBack,working));
   header.append(el("span","ppw-eyebrow","THE OFFICE / CONTRACTS"),
    el("h1","","Contract Desk"),
    el("p","ppw-muted",view?
     "Year "+view.year+" · Week "+view.week+" · Your promotion only":
     "Checking your wrestlers' agreements…"));
   root.append(header);
+  if(restoreFocus)root.focus({preventScroll:true});
   if(initialFocus==="PENDING")
    root.append(el("p","ppw-contract-context",
     "Your outstanding offers, renewals and date requests are listed first."));
