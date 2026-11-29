@@ -55,6 +55,9 @@ for(const width of [320,390]){
   await expect(board).toContainText("Spring Riot");
   await expect(board).toContainText("In 5 weeks");
   await expect(board.locator(".ppw-planner-board-tile")).toHaveCount(7);
+  await expect(board.locator(".ppw-pulse-production-metric")).toHaveCount(3);
+  await expect(board.locator(".ppw-pulse-production-metric").nth(0)).toContainText("1Prepared drafts");
+  await expect(board.locator(".ppw-pulse-production-metric").nth(1)).toContainText("1Submitted");
   await expect(board.locator(".ppw-planner-board-tile").nth(0))
    .toHaveAttribute("data-state","CARD_IN_PROGRESS");
   await expect(board.locator(".ppw-planner-board-tile").nth(1))
@@ -228,4 +231,36 @@ test("unbooked active feud survives seven-week overview and enters new card with
  expect(methods.filter(x=>x==="planner")).toHaveLength(2);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
   .toBeLessThanOrEqual(1);
+});
+
+test("Arena Pulse separates regular and premium cards and gives an honest off-week selection",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ const data=planner();
+ const ppvWeek=data.weeks[5]!;
+ ppvWeek.shows=[
+  {...show(6,"DRAFT",false),draftId:"card-tv-6",showName:"CWA Weekly"},
+  {...show(6,"SUBMITTED",true),draftId:"card-ppv-6",showName:"Spring Riot",
+    eventType:"MAJOR",bookingClass:"PREMIUM",showSeriesId:"ppv",day:7}
+ ];
+ const quiet=data.weeks[4]!;
+ quiet.required=false;quiet.scheduled=[];quiet.shows=[];
+ let calls=0;
+ await page.route("**/api/session",r=>r.fulfill({json:session}));
+ await page.route("**/api/card",r=>{
+  expect(r.request().postDataJSON().method).toBe("planner");calls++;
+  return r.fulfill({json:data});
+ });
+ await page.goto("/#/planner");
+ const board=page.locator(".ppw-planner-production-board");
+ await board.getByRole("button",{name:/Year 1 Week 5,/}).click();
+ await expect(board.locator(".ppw-pulse-week-selection")).toContainText("No scheduled card to open");
+ await board.getByRole("button",{name:"Review PPV week"}).click();
+ const week=page.locator("#ppw-planner-week-1-6");
+ await expect(week).toBeFocused();
+ const tv=week.getByRole("article",{name:"CWA Weekly · Regular event"});
+ const ppv=week.getByRole("article",{name:"Spring Riot · Premium event"});
+ await expect(tv.getByRole("button",{name:"Edit card"})).toBeVisible();
+ await expect(ppv).toContainText("Submitted · read-only.");
+ await expect(ppv.getByRole("button",{name:"Edit card"})).toHaveCount(0);
+ expect(calls).toBe(1);
 });

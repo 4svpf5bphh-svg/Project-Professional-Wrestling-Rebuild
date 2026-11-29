@@ -286,6 +286,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    const creativeLane=element("div","ppw-programme-lane");
    const planLane=element("div","ppw-programme-lane");
    const header=element("div","ppw-programme-broadcast");
+   header.dataset.storyFormat=storyKind(p);
    const side=(members:typeof p.sideA)=>{
     const column=element("div","ppw-programme-broadcast-side");
     for(const member of members){

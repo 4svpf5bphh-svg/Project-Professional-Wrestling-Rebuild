@@ -265,20 +265,31 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    snapshot.needsActionWeeks+" week"+(snapshot.needsActionWeeks===1?"":"s")+
    " need booking or confirmation. Prepared drafts stay drafts.",
    "ppw-planner-board-summary");
-  section.append(summary);
+  const metrics=node("div","","ppw-pulse-production-metrics");
+  for(const [value,label] of [[snapshot.preparedShows,"Prepared drafts"],[snapshot.submittedShows,"Submitted"],[snapshot.needsActionWeeks,"Weeks needing work"]] as const){
+   const tile=node("div","","ppw-pulse-production-metric");
+   tile.append(node("strong",String(value)),node("small",label));metrics.append(tile);
+  }
+  section.append(metrics,summary);
   if(snapshot.nextPremium){
    const ppv=snapshot.nextPremium;
-   const event=node("p",
-    "Next PPV: "+ppv.name+" · Year "+ppv.year+" Week "+ppv.week+
-    " · "+(ppv.offset===0?"This week":ppv.offset===1?"Next week":"In "+ppv.offset+" weeks"),
-    "ppw-planner-board-premium");
-   section.append(event);
+   const event=node("section","","ppw-planner-board-premium");
+   const timing=ppv.offset===0?"This week":ppv.offset===1?"Next week":"In "+ppv.offset+" weeks";
+   event.append(node("span","NEXT PPV","ppw-pulse-event-tag"),node("h3",ppv.name),
+    node("p","Year "+ppv.year+" Week "+ppv.week+" · "+timing));
+   const review=button("Review PPV week",()=>{
+    const target=root.querySelector<HTMLElement>("#ppw-planner-week-"+ppv.year+"-"+ppv.week);
+    if(target){target.scrollIntoView({block:"start"});target.focus({preventScroll:true});}
+   },busy);
+   event.append(review);section.append(event);
   }else{
    section.append(node("p","No confirmed PPV falls within this booking window. "+
     "Your annual calendar controls premium event dates.","ppw-planner-board-summary"));
   }
   const tiles=node("div","","ppw-planner-board-weeks");
   tiles.setAttribute("aria-label","Select a booking week");
+  const selection=node("p","","ppw-pulse-week-selection");
+  selection.setAttribute("role","status");
   for(const week of snapshot.weeks){
    const scheduled=source.weeks.find(w=>w.year===week.year&&w.week===week.week);
    const hasTv=Boolean(scheduled?.scheduled.some(s=>s.eventType==="REGULAR")||
@@ -288,8 +299,12 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    const kind=hasTv&&hasPpv?"TV + PPV":hasPpv?"PPV":hasTv?"TV":"OFF WEEK";
    const tile=button("",()=>{
     const target=root.querySelector<HTMLElement>("#ppw-planner-week-"+week.key);
+    for(const other of tiles.querySelectorAll<HTMLButtonElement>("button"))other.setAttribute("aria-pressed",String(other===tile));
+    selection.textContent="Year "+week.year+" · Week "+week.week+" — "+week.label;
     if(target){target.scrollIntoView({block:"start"});target.focus({preventScroll:true});}
+    else selection.textContent+=". No scheduled card to open.";
    },busy);
+   tile.setAttribute("aria-pressed",String(week.year===source.year&&week.week===source.week));
    tile.classList.add("ppw-planner-board-tile");
    tile.dataset.state=week.state;
    tile.dataset.premium=String(week.isPremium);
@@ -302,7 +317,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     node("span",week.label,"ppw-planner-board-state"));
    tiles.append(tile);
   }
-  section.append(tiles);
+  section.append(tiles,selection);
   if(snapshot.programmes.length){
    const stories=node("section","","ppw-planner-stories");
    stories.append(node("h3","Storyline build"),
@@ -380,8 +395,13 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   const header=node("header","","ppw-planner-header");
   if(onBack)header.append(button("← Back",onBack));
   if(port.openCalendar)header.append(button("Show Calendar",()=>port.openCalendar?.()));
-  header.append(node("h1","Show Planner"),
-   node("p","Book this week and the following six weeks."));
+  const title=node("div","","ppw-pulse-planner-title");
+  const graphic=node("div","","ppw-pulse-planner-graphic");
+  graphic.setAttribute("aria-hidden","true");
+  for(let i=0;i<9;i++)graphic.append(node("span",""));
+  title.append(node("span","CREATIVE / PRODUCTION BOARD","ppw-pulse-event-tag"),
+   node("h1","Show Planner"),node("p","Book this week and the following six weeks."),graphic);
+  header.append(title);
   root.append(header);
   if(error)root.append(node("p",error,"ppw-planner-error"));
   if(!data){root.append(button(busy?"Loading…":"Retry",()=>void refresh(),busy));return;}
@@ -658,26 +678,32 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    for(const show of week.shows){
     // Actual themed show art is displayed when opening the show or Results,
     // not repeated for every future fixture in the operational Planner.
-    card.append(node("strong",show.showName,"ppw-planner-week-show-name"));
+    const event=node("article","","ppw-pulse-event-card");
+    event.dataset.bookingClass=show.bookingClass;
+    event.dataset.state=show.status==="SUBMITTED"?"submitted":show.ready?"prepared":"draft";
+    event.setAttribute("aria-label",show.showName+" · "+(show.bookingClass==="PREMIUM"?"Premium event":"Regular event"));
+    event.append(node("span",show.bookingClass==="PREMIUM"?"PREMIUM EVENT":"REGULAR EVENT","ppw-pulse-event-tag"),
+     node("strong",show.showName,"ppw-planner-week-show-name"));
     const dayName=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][(show.day??0)-1];
-    card.append(node("p",
+    event.append(node("p",
      (dayName??"Day unassigned")+" · "+(show.venueName??"Venue not chosen")+" · "+
      (show.marketName??"Market not chosen")+" · "+show.slots+" card slots"+
      (show.status==="SUBMITTED"?" · Submitted":show.ready?" · Prepared for World Lock":" · Draft")));
     const competing=show.venueId&&show.day!==null?
      venuePressureCount(data,week.year,week.week,show.day,show.venueId):0;
-    if(competing)card.append(node("p",competing+" other "+
+    if(competing)event.append(node("p",competing+" other "+
      (competing===1?"promotion is":"promotions are")+
      " planning to use this venue on the same day. The venue remains contested "+
      "until bookings close.","ppw-planner-week-contention"));
     if(week.canEdit&&show.status==="DRAFT"&&show.venueId)
-     card.append(button("Edit card",()=>port.openCard(show.draftId),busy));
+     event.append(button("Edit card",()=>port.openCard(show.draftId),busy));
     else if(show.status==="SUBMITTED")
-     card.append(node("p","Submitted · read-only."));
-    else if(!show.venueId)card.append(node("p","Confirm a venue to start booking the card."));
-    else if(!week.canEdit)card.append(node("p","Booking is closed during World Lock."));
+     event.append(node("p","Submitted · read-only."));
+    else if(!show.venueId)event.append(node("p","Confirm a venue to start booking the card."));
+    else if(!week.canEdit)event.append(node("p","Booking is closed during World Lock."));
     if(week.canEdit&&show.status==="DRAFT")
-     card.append(button("Change venue / date",()=>edit(week,show),busy));
+     event.append(button("Change venue / date",()=>edit(week,show),busy));
+    card.append(event);
    }
    if(week.canEdit){
     for(const s of week.scheduled){

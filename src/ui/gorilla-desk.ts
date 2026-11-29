@@ -116,11 +116,15 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
   root.classList.add("ppw-editor","ppw-staff","ppw-gorilla-desk");
   root.replaceChildren();
   const head=el("header","ppw-staff-head");
-  head.append(btn("← Staff Office",goBack),
-   el("span","ppw-staff-kicker","PPW / GORILLA POSITION"),
+  const hero=el("div","ppw-pulse-gorilla-hero");
+  const monitor=el("div","ppw-pulse-gorilla-monitor");
+  monitor.setAttribute("aria-hidden","true");
+  monitor.append(el("small","","PRODUCTION"),el("strong","","PPW"),el("span","","STANDBY"));
+  hero.append(el("span","ppw-staff-kicker","PPW / GORILLA POSITION"),
    el("h1","","At the curtain"),
    el("p","ppw-staff-muted",
-    "Pre-authorise exceptional decisions. Scripted winners, finishes, running order and contracts remain protected. No live attendance is required."));
+    "Pre-authorise exceptional decisions. Scripted winners, finishes, running order and contracts remain protected. No live attendance is required."),monitor);
+  head.append(btn("← Staff Office",goBack),hero);
   root.append(head);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(notice)root.append(el("p","ppw-alert ppw-success",notice));

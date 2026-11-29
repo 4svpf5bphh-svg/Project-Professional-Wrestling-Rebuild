@@ -33,6 +33,7 @@ import "../ppw-brand.css";
 import "../promoter-journey.css";
 import "../premium-controls.css";
 import "../arena-pulse-shell.css";
+import "../arena-pulse-production.css";
 import {renderFirstShowGuide} from "./first-show-guide.js";
 import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js";
 

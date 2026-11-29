@@ -10,6 +10,7 @@ test("iPhone safely signs out and changes manager without retaining the other ac
  let actor:"owner"|"guest"|null=null;
  await page.route("**/api/auth",route=>{
   if(route.request().method()==="DELETE"){
+   expect(route.request().headers()["x-ppw-csrf"]).toBe("csrf-"+actor);
    actor=null;return route.fulfill({json:{ok:true}});
   }
   const b=route.request().postDataJSON();
@@ -35,9 +36,11 @@ test("iPhone safely signs out and changes manager without retaining the other ac
  await page.getByRole("textbox",{name:"Private access code"}).fill("test-owner");
  await page.getByRole("button",{name:"Sign in"}).click();
  await expect(page.locator(".ppw-shell-brand strong")).toHaveText("Crown Wrestling");
- await page.getByRole("button",{name:"Sign out"}).click();
+ await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
+ await page.getByRole("dialog",{name:"Promoter profile"}).getByRole("button",{name:"Sign out"}).click();
  await expect(page.getByRole("heading",{name:"Enter the locker room"})).toBeVisible();
  await expect(page.locator(".ppw-shell-brand")).toHaveCount(0);
+ await expect(page.getByRole("dialog",{name:"Promoter profile"})).toHaveCount(0);
  await page.getByRole("textbox",{name:"Player ID"}).fill("guest");
  await page.getByRole("textbox",{name:"Private access code"}).fill("test-guest");
  await page.getByRole("button",{name:"Sign in"}).click();
@@ -56,8 +59,9 @@ test("failed mobile sign-out preserves the authenticated account and explains th
  await page.route("**/api/auth",route=>route.fulfill({status:503,json:{error:"Unavailable"}}));
  await page.goto("/#/home");
  await expect(page.locator(".ppw-shell-brand strong")).toHaveText("Crown Wrestling");
- await page.getByRole("button",{name:"Sign out"}).click();
- await expect(page.getByRole("alert")).toContainText("Could not confirm sign-out");
+ await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
+ await page.getByRole("dialog",{name:"Promoter profile"}).getByRole("button",{name:"Sign out"}).click();
+ await expect(page.getByRole("dialog",{name:"Promoter profile"}).getByRole("alert")).toContainText("Could not confirm sign-out");
  await expect(page.locator(".ppw-shell-brand strong")).toHaveText("Crown Wrestling");
  await expect(page.getByRole("button",{name:"Sign out"})).toBeEnabled();
 });
