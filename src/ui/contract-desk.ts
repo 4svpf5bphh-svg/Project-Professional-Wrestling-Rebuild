@@ -138,7 +138,9 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
    const panel=el("div","ppw-contract-metric");
    panel.append(el("span","",metric),el("strong","",String(value)));sums.append(panel);
   }
-  root.append(sums);
+  const payroll=el("section","ppw-pulse-payroll");
+  payroll.append(el("span","ppw-eyebrow","WEEKLY GUARANTEED PAYROLL"),el("strong","",money(view.summary.weeklyGuarantees)),sums);
+  root.append(payroll);
   const tabs=el("nav","ppw-contract-tabs");
   tabs.setAttribute("aria-label","Contract Desk sections");
   for(const [id,caption,count] of [

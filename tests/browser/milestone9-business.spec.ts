@@ -90,6 +90,8 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
    if(!baseline){
     const outlook=page.locator(".ppw-business-outlook");
     await expect(outlook.locator("details")).toHaveCount(6);
+    await expect(outlook.locator(".ppw-pulse-cash-chart circle")).toHaveCount(7);
+    await expect(outlook.locator(".ppw-pulse-cash-summary")).toBeVisible();
     const expiry=outlook.locator("details").filter({hasText:"Week 3 · Year 1"});
     await expiry.locator("summary").tap();
     await expect(expiry).toContainText("Recurring income"+money(27_500));

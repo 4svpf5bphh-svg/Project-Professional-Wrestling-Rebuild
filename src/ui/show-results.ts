@@ -838,7 +838,9 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   signals.push(["TV rating",formatTvRating(show.audience.householdRating)]);
  else if(show.audience?.format==="PPV"&&show.audience.ppvBuys!==null)
   signals.push(["PPV buys",show.audience.ppvBuys.toLocaleString("en-GB")]);
- for(const [label,value] of signals)ribbon.append(metric(value,label));
+ for(const [label,value] of signals){
+  const tile=node("div","ppw-pulse-night-metric");tile.append(node("strong","",value),node("span","",label));ribbon.append(tile);
+ }
  full.append(ribbon);
  if(audiencePanel)full.append(audiencePanel);
  if(audienceExplanation)full.append(audienceExplanation);

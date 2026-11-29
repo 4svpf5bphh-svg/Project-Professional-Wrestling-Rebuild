@@ -45,6 +45,14 @@ for(const width of [320,390])test(`${width}px roster quick chips follow booking-
  await expect(cards).toHaveCount(3);
  await expect(cards.first().locator(".ppw-wrestler-overness")).toBeVisible();
  await expect(cards.first().locator(".ppw-wrestler-overness")).toContainText("OVER 83");
+ const lenses=page.getByRole("navigation",{name:"Roster card details"});
+ await expect(cards.first().locator(".ppw-pulse-talent-detail")).toContainText("Popularity");
+ await lenses.getByRole("button",{name:"Ability",exact:true}).click();
+ await expect(cards.first().locator(".ppw-pulse-talent-detail")).toContainText("Match craft");
+ await lenses.getByRole("button",{name:"Contracts",exact:true}).click();
+ await expect(cards.first().locator(".ppw-pulse-talent-detail")).toContainText("$3,000");
+ await lenses.getByRole("button",{name:"Audience",exact:true}).click();
+ expect(requests).toHaveLength(1);
  const frame=page.locator(".ppw-directory-filters .ppw-talent-controls");
  await expect(frame.locator(":scope > .ppw-talent-search")).toBeVisible();
  await expect(frame.locator(":scope > .ppw-talent-sort-row")).toBeVisible();

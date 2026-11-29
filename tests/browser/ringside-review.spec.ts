@@ -121,10 +121,13 @@ for(const skin of [null,"TERRITORY_TV","FIGHT_NIGHT","UNDERGROUND_ZINE","RETRO_B
      await expect(after).toHaveCSS("background-color",light);
      await expect(full).toHaveCSS("background-color",dark);
      await expect(report.locator('.ppw-results-page[data-page="after"]')).toBeVisible();
-     const counts=report.locator(".ppw-result-pulse-stat").first();
+     const counts=report.locator('.ppw-results-page[data-page="after"] .ppw-result-pulse-stat').first();
      expect.soft(await textContrast(counts.locator("strong")),"post-show count").toBeGreaterThanOrEqual(4.5);
      expect.soft(await textContrast(counts.locator("span")),"post-show count label").toBeGreaterThanOrEqual(4.5);
      await full.click();
+     const ribbon=report.locator(".ppw-pulse-night-metric").first();
+     expect.soft(await textContrast(ribbon.locator("strong")),"event summary count").toBeGreaterThanOrEqual(4.5);
+     expect.soft(await textContrast(ribbon.locator("span")),"event summary label").toBeGreaterThanOrEqual(4.5);
      if(premium){
       const poster=report.locator(".ppw-results-event-poster .ppw-event-poster");
       await expect(poster).toHaveAttribute("data-poster","inferno");

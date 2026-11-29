@@ -454,7 +454,13 @@ export function mountPersonaDesk(root:HTMLElement,
     control.setAttribute("aria-label",pane==="PROFILE"?"Back to messages":"Leave Backstage");
     head.append(control);
    }
-  if(pane==="INBOX")head.append(el("h1","","Messages"));
+  if(pane==="INBOX"){
+   const identity=el("div","ppw-pulse-backstage-brand");
+   const mark=el("span","ppw-pulse-office-mark","≋");mark.setAttribute("aria-hidden","true");
+   const words=el("div","");
+   words.append(el("span","ppw-eyebrow","PRIVATE PROMOTION NETWORK"),el("h1","","Messages"),el("strong","ppw-pulse-backstage-title","BACKSTAGE"));
+   identity.append(mark,words);head.append(identity,el("p","ppw-muted","The conversations behind the curtain."));
+  }
   else if(pane==="PROFILE")head.append(el("span","ppw-eyebrow","BACKSTAGE / ROSTER"),
    el("h1","","People"),
    el("p","ppw-muted","Characters, conversations and career history."));
@@ -787,6 +793,10 @@ export function mountPersonaDesk(root:HTMLElement,
     el("span","ppw-messenger-inbox-count",
      threadCount+" chats"+(unreadCount?" · "+unreadCount+" unread":"")));
    inbox.append(topline);
+   const status=el("div","ppw-pulse-inbox-status");
+   const unread=button("Unread · "+unreadCount,()=>{inboxFilter="UNREAD";render();});
+   unread.setAttribute("aria-label","Show unread conversations ("+unreadCount+")");
+   status.append(unread,el("span","",threadCount+" conversations"));inbox.append(status);
    const controls=el("div","ppw-backstage-filters");
    for(const [filter,label] of [["ALL","All"],["UNREAD","Unread"],
     ["ACTIVE","Requests"],["WRESTLERS","Wrestlers"],["STAFF","Staff"],

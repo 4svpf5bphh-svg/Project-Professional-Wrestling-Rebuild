@@ -360,23 +360,32 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      "Cash on current terms, including venue hire and base show costs on your calendar. Ticket sales, performance bonuses, appearance fees and unagreed renewals are variable. This scenario also leaves out staff production savings and travel for the cast."));
     const reserve=view.spendingPlan?.cashReserve??0;
    const points=[view.cash,...view.outlook.map(week=>week.afterPlannedShows)];
-   const min=Math.min(0,reserve,...points),max=Math.max(1,reserve,...points);
+   const final=points.at(-1)!;
+   const cashSummary=el("div","ppw-pulse-cash-summary");
+   cashSummary.append(el("div","","End of week "+(view.outlook.at(-1)!.weekIndex%52+1)),el("strong","",money(final)),el("span",tone(final-view.cash),(final>=view.cash?"+":"−")+money(Math.abs(final-view.cash))+" vs today"));
+   outlook.append(cashSummary);
    const trend=el("figure","ppw-business-cash-trend");
    trend.setAttribute("aria-label","Current cash "+money(points[0]!)+
     ". Projected cash after six weeks "+money(points.at(-1)!)+".");
-   const plot=el("div","ppw-business-cash-plot");
-   plot.setAttribute("aria-hidden","true");
-   const scale=(value:number)=>(value-min)/(max-min)*100;
-   const zero=el("div","ppw-business-cash-zero");zero.style.bottom=scale(0)+"%";
-   plot.append(zero);
+   const plot=el("div","ppw-pulse-cash-chart");
+   const low=Math.min(...points),high=Math.max(...points);
+   const pad=Math.max(1,(high-low)*.15,Math.abs(high)*.0001);
+   const bottom=low-pad,top=high+pad;
+   const ns="http://www.w3.org/2000/svg";
+   const svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 320 116");svg.setAttribute("aria-hidden","true");
+   const x=(index:number)=>12+296*index/Math.max(1,points.length-1);
+   const y=(value:number)=>10+96*(top-value)/(top-bottom);
+   const line=document.createElementNS(ns,"polyline");
+   line.setAttribute("points",points.map((value,index)=>x(index)+","+y(value)).join(" "));
+   line.setAttribute("fill","none");line.setAttribute("stroke","#76d6e6");line.setAttribute("stroke-width","2.6");svg.append(line);
    for(const [index,value] of points.entries()){
-    const column=el("div","ppw-business-cash-column");
-    const bar=el("span",value<0?"ppw-business-cash-bar is-negative":"ppw-business-cash-bar");
-    bar.style.bottom=Math.min(scale(value),scale(0))+"%";
-    bar.style.height=Math.abs(scale(value)-scale(0))+"%";
-    bar.title=(index===0?"Today":"Week "+(view.outlook[index-1]!.weekIndex%52+1))+" · "+money(value);
-    column.append(bar);plot.append(column);
+    const dot=document.createElementNS(ns,"circle");dot.setAttribute("cx",String(x(index)));dot.setAttribute("cy",String(y(value)));dot.setAttribute("r","3.3");dot.setAttribute("fill",index===points.length-1?"#e9c785":"#76d6e6");
+    const title=document.createElementNS(ns,"title");title.textContent=(index===0?"Today":"Week "+(view.outlook[index-1]!.weekIndex%52+1))+" · "+money(value);dot.append(title);svg.append(dot);
    }
+   plot.append(el("small","",money(top)),svg,el("small","",money(bottom)));
+   const labels=el("div","ppw-pulse-chart-labels");labels.append(el("span","","Now"));
+   for(const week of view.outlook)labels.append(el("span","","W"+(week.weekIndex%52+1)));
+   plot.append(labels);
    const chartLabels=el("figcaption","ppw-business-cash-labels");
    chartLabels.append(el("span","","Today · "+money(points[0]!)),
     el("span","","Week "+(view.outlook.at(-1)!.weekIndex%52+1)+" · "+money(points.at(-1)!)));

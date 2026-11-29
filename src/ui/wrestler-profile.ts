@@ -342,7 +342,11 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    const audience=section("Audience connection");
    const report=view.overness>=75?"A strong connection with the crowd":
     view.overness>=55?"The crowd is warming to this act":"Still building a live following";
-   audience.append(el("strong","",report));
+   const panel=el("div","ppw-pulse-audience-panel"),gauge=el("div","ppw-pulse-overness-gauge");
+   gauge.style.setProperty("--overness",Math.max(0,Math.min(100,view.overness))+"%");
+   gauge.append(el("strong","",fmt(view.overness)),el("small","","Overness"));
+   const detail=el("div","ppw-pulse-audience-copy");detail.append(el("strong","",report));
+   panel.append(gauge,detail);audience.append(panel);
    if(view.momentum!=null)audience.append(el("p","ppw-profile-info",view.momentum>=70?
     "Recent form is giving this run some momentum.":view.momentum<45?
     "Recent form has cooled. Give the next appearance a clear purpose.":"Recent form is steady."));

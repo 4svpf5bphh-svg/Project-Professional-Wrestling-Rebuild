@@ -134,6 +134,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
    el("h1","","Staff Office"),el("p","ppw-staff-muted",
     view?"Year "+view.year+" · Week "+view.week+" · Nine departments":
     "Build a team that shapes the wrestling World."));
+  const emblem=el("span","ppw-pulse-staff-emblem","▤");emblem.setAttribute("aria-hidden","true");header.append(emblem);
   root.append(header);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(notice)root.append(el("p","ppw-alert ppw-success",notice));

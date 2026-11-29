@@ -1,0 +1,66 @@
+/* V22 management surfaces only; keep booking picker and purchased staff themes. */
+#game :is(.ppw-directory-header,.ppw-contract-header,.ppw-business-head){background:radial-gradient(ellipse at 95% 0,#31556e,transparent 80%),#14283a;color:#f2f7ff;border:1px solid #47647b;border-radius:16px;padding:15px}
+#game :is(.ppw-directory-header,.ppw-contract-header,.ppw-business-head) h1{color:#f2f7ff;font:900 clamp(25px,7vw,36px)/1.08 system-ui,sans-serif;letter-spacing:-.035em;overflow-wrap:anywhere;margin:9px 0}
+#game :is(.ppw-directory-header,.ppw-contract-header,.ppw-business-head) p{color:#c0d1de;line-height:1.4}
+#game :is(.ppw-directory-header,.ppw-contract-header,.ppw-business-head) :is(.ppw-directory-kicker,.ppw-eyebrow,.ppw-business-kicker){color:#9de2ee}
+#game .ppw-directory-list .ppw-wrestler-card:is(.ppw-wrestler-roster,.ppw-wrestler-market){background:linear-gradient(135deg,#1c3449,#142635);border-color:#49657b;border-radius:13px;box-shadow:none}
+#game .ppw-directory-list .ppw-wrestler-card[data-champion=true]{border-color:#b69a63}
+#game .ppw-directory-list .ppw-wrestler-card::before{background:linear-gradient(90deg,#70bccc,#294a61);opacity:.55}
+#game .ppw-directory-list .ppw-wrestler-card .ppw-wrestler-name{font-style:normal;font-weight:850}
+#game .ppw-directory-list .ppw-wrestler-media{border-color:#506c80;background:#20384c}
+.ppw-pulse-roster-lenses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}
+#game .ppw-pulse-roster-lenses button{min-height:44px;border-radius:9px;background:#1a3347;color:#e8f3ff;border:1px solid #47647b;padding:7px 3px;font-size:12px;font-weight:800}
+#game .ppw-pulse-roster-lenses button[aria-pressed=true]{background:#27485c;border-color:#91d4e3;color:#bdf4fb}
+.ppw-pulse-talent-detail{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-top:1px solid #47647b;padding-top:7px}
+.ppw-pulse-talent-stat{display:grid;gap:3px;text-align:center;min-width:0;overflow-wrap:anywhere}
+.ppw-pulse-talent-stat small{color:#b9ccda;font-size:10px}.ppw-pulse-talent-stat strong{color:#edf6ff;font-size:13px;font-variant-numeric:tabular-nums}
+.ppw-pulse-talent-track{height:3px;background:#47647b;border-radius:4px;overflow:hidden;margin:0 4px}.ppw-pulse-talent-fill{display:block;height:100%;background:#78d5e2}
+#game .ppw-directory-card{border-color:#47647b;border-radius:14px;background:#14283a}
+#game .ppw-directory-detail{background:#101e2c;color:#e8f3ff}
+.ppw-pulse-payroll{background:linear-gradient(140deg,#1e3e51,#122436);border:1px solid #47647b;border-radius:14px;padding:13px;color:#e9c785;margin:10px 0}
+#game .ppw-pulse-payroll>.ppw-eyebrow{display:block;color:#9de2ee}
+#game .ppw-pulse-payroll>strong{font-size:clamp(24px,7vw,34px);font-weight:900;display:block;margin:7px 0 10px;color:#f5d494}
+#game .ppw-pulse-payroll .ppw-contract-summary{margin:0}
+#game .ppw-contract-card,#game .ppw-contract-exposure{border-radius:13px;border-color:#47647b}
+.ppw-wrestler-profile .ppw-profile-hero{border:1px solid #47647b;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 90% 0,#31556e,transparent 70%),#14283a}
+.ppw-wrestler-profile .ppw-profile-identity h1{font-weight:900;line-height:1.08;overflow-wrap:anywhere}
+.ppw-pulse-audience-panel{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center}
+.ppw-pulse-overness-gauge{display:grid;place-content:center;text-align:center;isolation:isolate;position:relative;aspect-ratio:1;border-radius:50%;background:conic-gradient(#e9c785 var(--overness),#345167 0);color:#f6d28f}
+.ppw-pulse-overness-gauge::before{content:"";position:absolute;inset:7px;z-index:-1;border-radius:50%;background:#14283a}
+.ppw-pulse-overness-gauge strong{font-size:25px;line-height:1}.ppw-pulse-overness-gauge small{font-size:10px;color:#c4d7e4}
+html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-persona-header{background:radial-gradient(ellipse at 95% 0,#22594f,transparent 78%),#112b33!important;border:1px solid #407c78!important;border-radius:16px!important;color:#eafaf6!important}
+.ppw-pulse-backstage-brand{display:flex;gap:10px;align-items:center;padding:8px 0}
+.ppw-pulse-backstage-brand .ppw-eyebrow{font-size:9px;letter-spacing:.1em;color:#8ae4cc!important}
+html[data-ppw-screen="backstage"] #game .ppw-pulse-backstage-brand h1{font-size:13px;color:#b6ddd7!important;margin:2px 0}
+.ppw-pulse-backstage-title{font:italic 900 clamp(23px,6vw,33px)/1 system-ui,sans-serif;color:#e0fff4;letter-spacing:-.04em}
+.ppw-pulse-office-mark{display:grid;place-items:center;width:44px;height:44px;border:2px solid #77dcca;color:#77dcca;border-radius:8px;font-size:31px;flex:none}
+.ppw-pulse-inbox-status{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
+#game .ppw-pulse-inbox-status>*{padding:9px;min-height:44px;border:1px solid #407c78;border-radius:10px;background:#183943;color:#d5f4eb;font-size:12px;text-align:center}
+#game .ppw-messenger-inbox .ppw-backstage-contact{background:#162d3c;color:#eef8ff;border-color:#39566b}
+#game .ppw-messenger-inbox .ppw-backstage-contact :is(strong,.ppw-backstage-contact-preview,.ppw-backstage-contact-stamp){color:#e1eef6}
+#game .ppw-messenger-inbox .ppw-backstage-unread-dot{background:#84e7c8}
+#game .ppw-staff[data-staff-office-theme="standard"] .ppw-staff-head{background:radial-gradient(ellipse at 95% 0,#5b4b30,transparent 72%),#14283a;border:1px solid #706650;border-radius:16px;padding:15px;position:relative;overflow:hidden}
+.ppw-pulse-staff-emblem{display:none}
+#game .ppw-staff[data-staff-office-theme="standard"] .ppw-pulse-staff-emblem{display:block;position:absolute;right:13px;top:16px;font-size:45px;color:#e9c785;opacity:.35;pointer-events:none}
+#game .ppw-staff[data-staff-office-theme="standard"] .ppw-staff-head h1{font-weight:900;font-size:clamp(25px,7vw,34px);color:#f3f7ff}
+#game .ppw-staff[data-staff-office-theme="standard"] :is(.ppw-staff-panel,.ppw-staff-meeting-brief,.ppw-staff-overview-metric){border-radius:13px;border-color:#47647b;background:#14283a;color:#edf6ff}
+#game .ppw-staff[data-staff-office-theme="standard"] .ppw-staff-nav [aria-current=page]{background:#e9c785;color:#172432;border-color:#e9c785}
+#game .ppw-business .ppw-finance-first{border-radius:17px;border-color:#47647b;background:linear-gradient(135deg,#1c3d51,#14283a)}
+#game .ppw-business .ppw-finance-bank strong{font-weight:900;line-height:1.1;overflow-wrap:anywhere}
+#game .ppw-business :is(.ppw-finance-snapshot-tile,.ppw-business-outlook,.ppw-business-panel,.ppw-business-outlook-week){border-radius:12px;border-color:#47647b}
+.ppw-pulse-cash-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:12px;background:#152e41;border:1px solid #47647b;border-radius:12px;color:#f2f7ff}
+.ppw-pulse-cash-summary>div{grid-column:1/-1;color:#bfd2e0;font-size:12px}
+.ppw-pulse-cash-summary strong{font-size:clamp(19px,5.4vw,26px);font-weight:900;overflow-wrap:anywhere}
+.ppw-pulse-cash-summary>span{align-self:end;text-align:right;font-size:11px}
+.ppw-pulse-cash-chart{display:grid;gap:3px;padding:10px 0}
+.ppw-pulse-cash-chart svg{width:100%;height:auto;display:block;background:repeating-linear-gradient(0deg,#47647b35 0 1px,transparent 1px 24px)}
+.ppw-pulse-cash-chart>small{color:#b9ccda;font-size:10px}
+.ppw-pulse-chart-labels{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:10px;text-align:center;color:#b9ccda}
+#game .ppw-ratings-war-faceoff{border-radius:16px;border-color:#47647b;background:linear-gradient(125deg,#17384b,#312b3d)}
+#game .ppw-ratings-war-score{min-width:0;border-radius:12px}
+#game .ppw-ratings-war-versus{color:#e9c785;font-style:italic;font-weight:900}
+#game .ppw-results .ppw-pulse-night-ribbon{background:#14283a!important;color:#eff6ff!important;border-color:#47647b!important}
+#game .ppw-results .ppw-pulse-night-metric{display:grid;gap:4px}
+#game .ppw-results .ppw-pulse-night-metric strong{color:#eff6ff!important}
+#game .ppw-results .ppw-pulse-night-metric span{color:#c0d1de!important}
+@media(max-width:345px){.ppw-pulse-talent-stat small{font-size:9px}.ppw-pulse-audience-panel{grid-template-columns:76px minmax(0,1fr);gap:8px}}
