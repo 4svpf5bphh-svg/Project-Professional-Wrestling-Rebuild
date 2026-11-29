@@ -869,7 +869,18 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
   heading.tabIndex=-1;
   world.replaceChildren(heading);
   const status=el("div","ppw-admin-world-data");
+  status.dataset.phase=ready.phase.toLowerCase();
   status.append(el("strong","",`YEAR ${p.year} · WEEK ${p.week} · ${ready.phase}`));
+  const readiness=el("div","ppw-pulse-world-overview");
+  for(const [label,value] of [["Active promotions",ready.active],["Submitted shows",ready.submitted]] as const){
+   const tile=el("div","ppw-pulse-world-metric");tile.append(el("small","",label),el("strong","",String(value)));readiness.append(tile);
+  }
+  status.append(readiness);
+  if(ready.phase!=="OPEN"&&ready.submitted>0){
+   const meter=document.createElement("progress");meter.className="ppw-pulse-world-resolution";
+   meter.max=ready.submitted;meter.value=Math.max(0,Math.min(ready.submitted,ready.detailedResolved));
+   meter.setAttribute("aria-label","Completed show processing");status.append(meter);
+  }
   if(showtime){
    const facts=el("ul","ppw-showtime-facts");
    facts.append(el("li","",`${ready.active} active promotions`),

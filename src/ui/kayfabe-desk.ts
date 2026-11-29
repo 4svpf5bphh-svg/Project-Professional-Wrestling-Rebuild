@@ -104,6 +104,11 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
    el("strong","ppw-kp-total",format(view.balance)),
    el("p","ppw-kp-muted",
     format(view.lifetimeEarned)+" earned · "+format(view.lifetimeSpent)+" used"));
+  const totals=el("div","ppw-pulse-wallet-totals");
+  for(const [label,n] of [["Lifetime earned",view.lifetimeEarned],["Lifetime spent",view.lifetimeSpent]] as const){
+   const tile=el("div","ppw-pulse-world-metric");tile.append(el("small","",label),el("strong","",format(n)));totals.append(tile);
+  }
+  funds.append(totals);
   const grant=el("div","ppw-kp-grant");
   if(view.claim){
    const last=view.claim;
@@ -148,7 +153,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
   achievements.append(badgeList);
   if(port.openAchievements)achievements.append(btn(
    "Open Trophy Room · "+view.achievements.length+" achievements →",port.openAchievements));
-  root.append(achievements);
+  achievements.id="ppw-wallet-milestones";root.append(achievements);
   // Legacy crest and trophy finishes retired from new purchase flows.
   // Existing entitlements and balances stay intact.
   // Only the owner's completed shows are restyled. The World UI is unchanged.
@@ -192,7 +197,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
   }
   if(view.activeResultsSkin)resultsShop.append(btn("Use original PPW results",()=>void run({
    kind:"CLEAR_RESULTS_SKIN",requestId:crypto.randomUUID()}),busy));
-  root.append(resultsShop);
+  resultsShop.id="ppw-wallet-results";root.append(resultsShop);
   const momentsShop=el("section","ppw-kp-section ppw-kp-special-moments");
   momentsShop.append(el("span","ppw-kp-kicker","BOOKER'S SPECTACLES"),
    el("h2","","Unlock Special Moments"),
@@ -211,7 +216,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
     busy||owned||view.balance<moment.price));
    moments.append(item);
   }
-  momentsShop.append(moments);root.append(momentsShop);
+  momentsShop.append(moments);momentsShop.id="ppw-wallet-moments";root.append(momentsShop);
   // Keep just ONE animated preview in the DOM: 18 designs, one lightweight
   // player-controlled animation at a time, no image assets or repeated reads.
   const posterShop=el("section","ppw-kp-section ppw-kp-event-posters");
@@ -280,7 +285,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
      ()=>void run({kind:"CLEAR_SERIES_EVENT_POSTER",seriesId:posterTarget,
       requestId:crypto.randomUUID()}),busy));
   }
-  root.append(posterShop);
+  posterShop.id="ppw-wallet-posters";root.append(posterShop);
   // Genuine themed Staff Office preview; the live screen shares these CSS rules.
   // Only one CSS preview is mounted at once to avoid running nine animations.
   const themeShop=el("section","ppw-kp-section ppw-kp-staff-themes");
@@ -323,7 +328,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
    if(view.activeStaffOfficeTheme)themeShop.append(btn("Use original Staff Office",
     ()=>void run({kind:"CLEAR_STAFF_OFFICE_THEME",requestId:crypto.randomUUID()}),busy));
   }
-  root.append(themeShop);
+  themeShop.id="ppw-wallet-offices";root.append(themeShop);
   // Single real, on-demand television preview. No extra World read, video or
   // animation loop for a nine-item catalogue.
   const broadcastShop=el("section","ppw-kp-section ppw-kp-broadcast-shop");
@@ -378,7 +383,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
    if(view.activeBroadcastPackage)broadcastShop.append(btn("Use standard broadcast graphics",
     ()=>void run({kind:"CLEAR_BROADCAST_PACKAGE",requestId:crypto.randomUUID()}),busy));
   }
-  root.append(broadcastShop);
+  broadcastShop.id="ppw-wallet-broadcast";root.append(broadcastShop);
   const people=el("section","ppw-kp-section");
   people.append(el("span","ppw-kp-kicker","STAFF IDENTITIES"),
    el("h2","","Personalise your staff"),
@@ -402,7 +407,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
     void run({kind:"RENAME_STAFF",staffId,name:target,requestId:crypto.randomUUID()});
    },busy||view.balance<view.staffAliasPrice));
   }else people.append(el("p","ppw-kp-muted","Hire a member of staff first."));
-  root.append(people);
+  people.id="ppw-wallet-staff";root.append(people);
   const creation=el("section","ppw-kp-section ppw-kp-creation");
   creation.append(el("span","ppw-kp-kicker","WORLD CONTRIBUTION"),
    el("h2","","Create a Wrestler"),
@@ -504,7 +509,20 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
     p.name+" · introduced in Year "+p.year+" · World talent market"));
    creation.append(history);
   }
-  root.append(creation);
+  creation.id="ppw-wallet-creator";root.append(creation);
+  const studio=el("section","ppw-pulse-studio");
+  studio.append(el("span","ppw-kp-kicker","YOUR ACCOUNT COLLECTION"),el("h2","","Presentation Studio"),
+   el("p","ppw-kp-muted","Choose a collection or creative contribution. Purchases and previews use the original Kayfabe Points rules."));
+  const nav=el("nav","ppw-pulse-studio-grid");nav.setAttribute("aria-label","Presentation Studio collections");
+  for(const [label,id] of [["Browse results skins","results"],["Browse event posters","posters"],["Browse broadcast packages","broadcast"],["Browse office themes","offices"],["Browse special moments","moments"],["Staff identities","staff"],["Character studio","creator"],["Achievement collection","milestones"]] as const){
+   const jump=btn(label,()=>{
+    const target=root.querySelector<HTMLElement>("#ppw-wallet-"+id);
+    if(!target)return;
+    target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:"start",behavior:"auto"});
+   });
+   nav.append(jump);
+  }
+  studio.append(nav);funds.after(studio);
  }
  void refresh();
 }

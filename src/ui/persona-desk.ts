@@ -794,9 +794,8 @@ export function mountPersonaDesk(root:HTMLElement,
      threadCount+" chats"+(unreadCount?" · "+unreadCount+" unread":"")));
    inbox.append(topline);
    const status=el("div","ppw-pulse-inbox-status");
-   const unread=button("Unread · "+unreadCount,()=>{inboxFilter="UNREAD";render();});
-   unread.setAttribute("aria-label","Show unread conversations ("+unreadCount+")");
-   status.append(unread,el("span","",threadCount+" conversations"));inbox.append(status);
+   // Keep the existing Unread filter as the only actionable control.
+   status.append(el("span","",unreadCount+" unread"),el("span","",threadCount+" conversations"));inbox.append(status);
    const controls=el("div","ppw-backstage-filters");
    for(const [filter,label] of [["ALL","All"],["UNREAD","Unread"],
     ["ACTIVE","Requests"],["WRESTLERS","Wrestlers"],["STAFF","Staff"],

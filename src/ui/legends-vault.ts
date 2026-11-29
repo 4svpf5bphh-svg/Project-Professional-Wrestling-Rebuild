@@ -313,7 +313,23 @@ export function drawLegendsVault(
  const collectionLink=document.createElement("a");
  collectionLink.className="ppw-legend-button ppw-collection-back";
  collectionLink.href="#/collection";collectionLink.textContent="Open My Collection →";
- target.append(mast,collectionLink);
+ const progress=el("section","ppw-pulse-vault-progress");
+ progress.setAttribute("aria-label","Legend discovery progress");
+ for(const [label,count] of [["World discoveries",view.entries.filter(x=>x.unlocked).length],["Your collected cards",view.entries.filter(x=>x.collected).length]] as const){
+  const tile=el("div","ppw-pulse-world-metric");
+  tile.append(el("small","",label),el("strong","",count+" / "+view.entries.length));progress.append(tile);
+ }
+ const tiers=el("div","ppw-pulse-vault-tiers");
+ for(const tier of order){
+  const entries=view.entries.filter(item=>item.tier===tier);
+  if(!entries.length)continue;
+  const count=entries.filter(item=>item.unlocked).length;
+  const tile=el("div","ppw-pulse-vault-tier");tile.dataset.tier=tier;
+  tile.append(el("small","",title[tier]??tier),el("strong","",count+" / "+entries.length));
+  const bar=document.createElement("progress");bar.max=entries.length;bar.value=count;
+  bar.setAttribute("aria-label",(title[tier]??tier)+" discoveries");tile.append(bar);tiers.append(tile);
+ }
+ progress.append(tiers);target.append(mast,progress,collectionLink);
  // Large rosters must be scannable on iPhone without losing mystery or tier context.
  // Filter state survives a redraw, but remains local to this Vault, not in Neon.
  const controls=el("nav","ppw-legend-filters");

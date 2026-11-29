@@ -90,6 +90,9 @@ export async function mountTournamentDesk(root:HTMLElement,
   const progress=t.bouts.filter(b=>!!b.winnerPersonId).length;
   card.append(el("p","ppw-muted",progress+" / "+t.bouts.length+
    " certified tournament matches"));
+  const meter=document.createElement("progress");
+  meter.className="ppw-pulse-tournament-progress";meter.max=Math.max(1,t.bouts.length);meter.value=progress;
+  meter.setAttribute("aria-label",t.name+" certified match progress");card.append(meter);
   const rounds=t.status==="ACTIVE"?card:
    el("details","ppw-tournament-archived-rounds");
   if(rounds!==card){

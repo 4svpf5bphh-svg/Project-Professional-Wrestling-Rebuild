@@ -102,6 +102,11 @@ export function mountAchievementDesk(root:HTMLElement,port:TrophyRoomPort){
    counts.append(card);
   }
   root.append(counts);
+  const progress=el("section","ppw-pulse-achievement-progress");
+  const meter=document.createElement("progress");meter.max=Math.max(1,view.total);meter.value=view.earnedCount;
+  meter.setAttribute("aria-label","Earned promoter achievements");
+  progress.append(el("span","",view.earnedCount+" of "+view.total+" achievements earned"),meter);
+  root.append(progress);
   const inProgress=view.achievements.filter(a=>!a.earned).sort((a,b)=>
    (b.progress>0?b.percent:-1)-(a.progress>0?a.percent:-1)||
    a.target-b.target).slice(0,3);

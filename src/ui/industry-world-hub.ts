@@ -401,6 +401,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   root.classList.toggle("ppw-news-layout",newsLayout);
   const head=el("header","ppw-industry-head");
   head.dataset.worldView=active.toLowerCase();
+  if(active==="HERITAGE")head.dataset.heritage=heritageTab.toLowerCase();
   if(port.back)head.append(btn("← Back",()=>port.back?.()));
   const headings:Record<string,[string,string]>={
    STANDINGS:["THE WORLD / COMPANIES",route==="#/industry"?"Industry":"Promotions"],
@@ -455,6 +456,12 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    if(legendNotice)section.append(el("p","ppw-alert ppw-success",legendNotice));
    root.append(section);
   }else if(active==="STANDINGS"){
+   const overview=el("section","ppw-pulse-world-overview");
+   overview.setAttribute("aria-label","Public World overview");
+   for(const [label,value] of [["Promotions listed",view.promotions.length],["Recent broadcasts",view.broadcasts.length]] as const){
+    const tile=el("div","ppw-pulse-world-metric");tile.append(el("small","",label),el("strong","",String(value)));overview.append(tile);
+   }
+   root.append(overview);
    const section=el("section","ppw-industry-list");
    section.append(el("h2","","The promotion landscape"),
     el("p","ppw-industry-muted",
@@ -577,6 +584,14 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    section.append(el("span","ppw-news-eyebrow","THE WORLD / THE LEGACY"),
     el("p","ppw-industry-muted",
      "Recorded from completed World events, not future plans or private booking."));
+   if(heritageTab==="HALL"&&heritage){
+    const years=new Set(heritage.hall.map(member=>member.year));
+    const counts=el("div","ppw-pulse-world-overview");
+    for(const [label,value] of [["Inductees listed",heritage.hall.length],["Classes represented",years.size]] as const){
+     const tile=el("div","ppw-pulse-world-metric");tile.append(el("small","",label),el("strong","",String(value)));counts.append(tile);
+    }
+    section.append(counts);
+   }
    if(heritageBusy)section.append(el("p","ppw-industry-muted",
     "Opening the World archives…"));
    if(heritageError)section.append(el("p","ppw-alert ppw-error",heritageError),

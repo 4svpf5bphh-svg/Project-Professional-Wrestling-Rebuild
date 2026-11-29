@@ -61,6 +61,11 @@ export function mountWorkingConnections(root:HTMLElement,
   }
   const list=el("section","ppw-connections-list");
   list.append(el("h2","","Recent connections"));
+  const overview=el("section","ppw-pulse-world-overview");
+  for(const [label,value] of [["Connections listed",view.connections.length],["Established partnerships",view.connections.filter(c=>c.established).length]] as const){
+   const tile=el("div","ppw-pulse-world-metric");tile.append(el("small","",label),el("strong","",String(value)));overview.append(tile);
+  }
+  list.append(overview);
   if(!view.connections.length)
    list.append(el("p","ppw-muted","No established partnership or verified recent tag appearances yet."));
   for(const c of view.connections){

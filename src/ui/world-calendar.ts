@@ -663,6 +663,14 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   if(error)root.append(node("p",error,"ppw-calendar-error"));
   if(!data){root.append(button(busy?"Loading…":"Retry",()=>void load(),busy));return;}
   root.append(node("p",data.promotionName+" · Year "+data.year+" Week "+data.week));
+  const agenda=node("section","","ppw-pulse-calendar-overview");
+  agenda.setAttribute("aria-label","Upcoming booking window");
+  const weeks=data.weeks.slice(0,7);
+  for(const [label,value] of [["Weeks in view",weeks.length],["Scheduled shows",weeks.reduce((n,w)=>n+w.shows.length,0)]] as const){
+   const tile=node("div","","ppw-pulse-world-metric");
+   tile.append(node("small",label),node("strong",String(value)));agenda.append(tile);
+  }
+  root.append(agenda);
   const manage=node("section","","ppw-calendar-panel");
   manage.append(node("h2","My recurring events"));
   manage.append(button("+ Add event",()=>{
