@@ -1,8 +1,8 @@
 # Current PPW development state
 Updated 2026-11-29. Verify against GitHub before acting.
-- Released gameplay baseline is Milestone 10 on main at `c39f5531a92d6e5937c50413c33011523aed081a` (PR #150). Manual World Lock is in effect.
-- Current development is Milestone 11 Making Stars in [draft PR #151](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/151). Independent review accepted the core milestone and requested a long-term overness balance correction. Independent acceptance of the corrected candidate, Safari and physical iPhone review, and owner release authorisation are open.
-- Subsequent milestones are 12 Industry Fights Back, 13 Wrestling Legacy, 14 Shared World, and 15 Premium Finish. The creative and database efficiency contracts remain authoritative.
+- Released gameplay baseline is Milestone 11 Making Stars on main at `b3c47c5812495fdf5af98501dec6266b484989cc` ([PR #151](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/151)), including migration 0171 and the accepted long-term overness correction. Manual World Lock is in effect.
+- Current development is Milestone 15A Premium Interface & Experience Redesign on `milestone-15a/premium-interface`.
+- The next gameplay milestones are 12 Industry Fights Back, 13 Wrestling Legacy and 14 The Shared World. Milestone 15B covers Premium Finish and commercial readiness. The creative and database efficiency contracts remain authoritative.
 - Production: https://project-professional-wrestling-rebu.vercel.app. No automated release or World advancement from development tooling.
 
 ## Milestone 9 — The Wrestling Business
@@ -30,3 +30,8 @@ For each milestone record objective, branch/PR, baseline SHA, last verified SHA,
 - Certified title announcements share the private title-promise workflow. The signed test verified a private promise, certified on-air announcement, medical clearance and fulfilment on a later show.
 - Application checkpoint `758352122d91ed770dbf384ff9b93a3e9147104e` includes the signed 13-week development and announcement scenarios and the visual review. The evidence directory contains the matched comparison, screenshots, capture and operational decisions. Check the exact PR head through the hosted verification pipeline before independent acceptance. [Milestone 11 evidence](../milestone-11-evidence/README.md)
 - The balance correction uses `8d6da069d73f20604263089cc4495b1edd76829f` as the accepted comparison. Newly certified shows use diminishing ordinary credit, audience evidence for standout gains and cooling for stale booking. The balance evidence records the matched World horizons, repeated signed seasons, and measured toolkit workloads. The PR description records the exact candidate and hosted run. [Balance evidence](../milestone-11-evidence/balance.md)
+
+## Milestone 15A — Premium Interface & Experience Redesign
+
+- Branch `milestone-15a/premium-interface` starts at the released Milestone 11 SHA. The original assessment at `2678930db485f70779611af074fdb6059fcaa812` and the [signed baseline review](../milestone-15a-evidence/README.md) inform this work.
+- Baseline production build, original artwork verification and the signed Crown Wrestling four-week journey passed on disposable PostgreSQL. Implementation, exact-head verification, physical iPhone review and independent acceptance are open.
