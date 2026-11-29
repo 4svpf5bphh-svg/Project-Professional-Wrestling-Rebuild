@@ -458,8 +458,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   activateWorkspaceRoot(root,"ppw-directory");
   root.replaceChildren();
   const head=el("header","ppw-directory-header");
-  head.append(el("span","ppw-directory-kicker","THE LOCKER ROOM / TALENT"),
-   el("h1","",filter.view==="ROSTER"?"My Roster":"Talent Market"),
+  head.append(el("h1","",filter.view==="ROSTER"?"My Roster":"Talent Market"),
    el("p","ppw-directory-muted",
     view?"Year "+view.year+" · Week "+view.week+
      (filter.view==="ROSTER"?" · Signed talent only":" · Recruiting across the industry"):

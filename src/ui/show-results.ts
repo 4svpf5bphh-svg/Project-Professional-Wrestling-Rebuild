@@ -434,7 +434,8 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
     }
     copy.append(decision);
    }
-   append(copy,node("p","",item.detail),
+   const detail=item.category==="MATCH"?entry?.summary??item.detail:item.detail;
+   append(copy,node("p","",detail),
     control("Read the moment","ppw-ringside-text-button",()=>openMoment(item.slotId)));
    article.append(copy);highlights.append(article);
   }

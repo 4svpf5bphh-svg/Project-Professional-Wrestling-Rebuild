@@ -662,7 +662,13 @@ for(const width of [320,390]){
    precedingMatches:1,precedingAngles:1,previousWinner:"A" as const,
    previousMatchWeek:3,currentWinner:"A" as const};
   const withRivalry={...show,resultsSkin:"RETRO_BOOKER_02",
-   entries:show.entries.map(entry=>({...entry,programmeChapters:[programme]}))};
+   weekShows:[
+    {showId:"omega-night",year:1,week:4,showName:"Dynamite",bookingClass:"REGULAR",broadcastFormat:"LIVE"},
+    {showId:"next-show",year:1,week:4,showName:"Ascension",bookingClass:"PREMIUM"},
+   ],
+   entries:show.entries.map(entry=>({...entry,programmeChapters:[programme],
+    ...(entry.fallout?{fallout:{...entry.fallout,title:{changed:false,name:"World Championship",
+     winnerName:"Kenny Omega",priorHolderName:"Kenny Omega"}}}:{})}))};
   await page.route("**/api/session",route=>route.fulfill({json:session}));
   await page.route("**/api/card",route=>{
    const method=route.request().postDataJSON().method;
@@ -692,8 +698,21 @@ for(const width of [320,390]){
   await expect(report.locator(".ppw-ringside-slot").first()).toContainText("One Winged Angel");
   await expect(report.locator(".ppw-rivalry-at-ringside")).toHaveCount(0);
   await expect(report.locator(".ppw-result-verdict").first()).toBeVisible();
+  const fallout=report.locator(".ppw-result-fallout li").first();
+  await expect(fallout).toContainText("World Championship");
+  expect(await textContrast(fallout)).toBeGreaterThanOrEqual(4.5);
+  const week=report.getByRole("navigation",{name:"Certified shows this week"});
+  await expect(week).toBeVisible();
+  const lines=await week.locator("strong").evaluateAll(titles=>titles.map(title=>{
+   const text=document.createRange();
+   text.selectNodeContents(title);
+   return text.getClientRects().length;
+  }));
+  expect(lines).toEqual([1,1]);
   await page.getByRole("button",{name:"Read Post-show Brief"}).click();
   await expect(report.locator(".ppw-retro-chapter-head").last()).toContainText("AFTER THE SHOW");
+  const brief=report.getByRole("heading",{name:"Post-show management brief"});
+  expect(await textContrast(brief)).toBeGreaterThanOrEqual(4.5);
   await expect(report.locator(".ppw-pop-post").first()).toHaveCSS(
    "background-color","rgb(23, 47, 103)");
   await expect(report.locator(".ppw-pop-copy").first()).toHaveCSS(

@@ -304,7 +304,6 @@ body > .ppw-profile-overlay .ppw-profile-header h2 {font:800 clamp(1.7rem,8vw,3.
  text-transform:uppercase;letter-spacing:.015em;
 }
 #game .ppw-directory-header {border-bottom:2px solid #936472}
-#game .ppw-directory-header .ppw-directory-kicker {color:#e9a6a3}
 #game .ppw-directory-filters {
  background:#2c1e29;border-color:#745461;border-radius:9px 17px 9px 9px;
 }
@@ -631,4 +630,13 @@ body > .ppw-sheet-shade .ppw-sheet .ppw-talent-search > input {
 }
 body > .ppw-sheet-shade .ppw-sheet .ppw-talent-search > button {
  background:#503044;border-color:#a97b8c;color:#ffecda;
+}
+
+@media (max-width:365px) {
+ #game .ppw-directory-header {padding:4px 0 9px;margin:0}
+ #game .ppw-directory-header :is(h1,p) {margin:4px 0}
+ #game .ppw-directory-filters {padding:8px}
+ #game .ppw-directory-filters .ppw-talent-controls {gap:4px;margin-bottom:4px}
+ #game .ppw-directory-filters .ppw-talent-chip-row {padding-block:2px 4px}
+ #game .ppw-directory .ppw-directory-listheading {padding-block:4px}
 }

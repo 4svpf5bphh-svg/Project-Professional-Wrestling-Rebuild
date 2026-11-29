@@ -93,6 +93,15 @@
  font-size: .73rem;
  font-weight: 850;
 }
+@media (max-width: 460px) {
+ #game .ppw-ringside-week-link {
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  gap: 2px;
+  overflow-wrap: break-word;
+ }
+}
 #game .ppw-results .ppw-ringside-marquee {
  position: relative;
  isolation: isolate;
