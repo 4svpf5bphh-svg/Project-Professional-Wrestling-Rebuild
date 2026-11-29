@@ -792,7 +792,7 @@ test("PWA manifest, service worker and explicit offline shell",async({page,reque
  const manifest=await request.get("/manifest.webmanifest");
  expect(manifest.ok()).toBeTruthy();
  expect((await manifest.json()).display).toBe("standalone");
- expect((await manifest.json()).theme_color).toBe("#151619");
+ expect((await manifest.json()).theme_color).toBe("#191218");
  expect((await manifest.json()).icons).toContainEqual({
   src:"/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"});
  const touch=await request.get("/apple-touch-icon.png");
@@ -809,7 +809,7 @@ test("PWA manifest, service worker and explicit offline shell",async({page,reque
  expect(await worker.text()).toContain('url.pathname.startsWith("/api/")');
  // A refreshed shell must evict the old cache-first portrait entries; the
  // original 48 Legends retain their URL paths across this release.
- expect(await worker.text()).toContain('ppw-static-shell-v9');
+ expect(await worker.text()).toContain('ppw-static-shell-v10');
  for(const path of ["ppw-showcase-hero.webp","ppw-showcase-header.webp",
   "ppw-showcase-badge.webp","news-official.webp","news-dirt.webp",
   "award-match.webp","award-angle.webp",
@@ -878,6 +878,35 @@ test("small iPhones have four direct links and More at the bottom",async({page})
  await expect(page).toHaveURL(/#\/news$/);
  await expect(nav).toBeHidden();
  expect(await overflow()).toBeLessThanOrEqual(1);
+});
+test("mobile dock contracts after a downward scroll and remains operable",async({page})=>{
+ await page.setViewportSize({width:320,height:700});
+ await page.route("**/api/session",route=>route.fulfill({json:current}));
+ await page.route("**/api/card",route=>route.fulfill({json:overview}));
+ await page.goto("/#/home");
+ const dock=page.getByRole("navigation",{name:"Promotion navigation"});
+ const active=dock.getByRole("link",{name:"Home"});
+ await expect(active).toHaveAttribute("aria-current","page");
+ const expanded=await dock.boundingBox();
+ expect(expanded).not.toBeNull();
+ await page.evaluate(()=>window.scrollTo(0,230));
+ await expect(dock).toHaveAttribute("data-compact","");
+ await expect.poll(()=>dock.evaluate(node=>parseFloat(getComputedStyle(node).width))).toBeLessThan(expanded!.width);
+ for(const tab of await dock.locator(".ppw-bottom-tab").all()){
+  expect(await tab.evaluate(node=>node.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+ }
+ await page.evaluate(()=>window.scrollBy(0,-12));
+ await expect(dock).toHaveAttribute("data-compact","");
+ await page.evaluate(()=>window.scrollBy(0,-60));
+ await expect(dock).not.toHaveAttribute("data-compact","");
+ await page.evaluate(()=>window.scrollBy(0,120));
+ await expect(dock).toHaveAttribute("data-compact","");
+ await dock.getByRole("button",{name:"More"}).tap();
+ const hub=page.getByRole("dialog",{name:"More"});
+ await expect(hub.getByRole("heading",{name:"Management hub"})).toBeVisible();
+ await page.keyboard.press("Escape");
+ await expect(dock.getByRole("button",{name:"More"})).toBeFocused();
+ await expect(dock).not.toHaveAttribute("data-compact","");
 });
 test("verified player can join, claim and reach World without bypassing session authority",async({page})=>{
  let stage=0;

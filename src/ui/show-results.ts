@@ -396,6 +396,8 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    article.dataset.category=item.category;
    const entry=entriesById.get(item.slotId);
    if(entry?.type==="SEGMENT")article.dataset.editorial="angle";
+   const stars=entry?.type==="MATCH"?entry.fallout?.ratingStars:undefined;
+   if(stars===5)article.dataset.brilliance="five-stars";
    const title=entry?.fallout?.title;
    if(item.category==="CHAMPIONSHIP"&&title?.division){
     article.classList.add("ppw-ringside-title-change");
@@ -417,7 +419,22 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    const copy=node("div","ppw-ringside-moment-copy");
    if(item.category==="CHAMPIONSHIP"&&title?.division)
     copy.append(node("small","ppw-ringside-moment-label","Championship"));
-   append(copy,node("h3","",item.headline),node("p","",item.detail),
+   copy.append(node("h3","",item.headline));
+   if(entry?.type==="MATCH"&&entry.matchContext?.winnerNames.length){
+    const decision=node("p","ppw-moment-finish",finishLabel(entry));
+    if(stars!==undefined){
+     const rating=node("span","ppw-moment-rating");
+     const scale=node("span","ppw-moment-rating-scale","★★★★★");
+     const fill=node("span","ppw-moment-rating-fill","★★★★★");
+     scale.setAttribute("aria-hidden","true");
+     scale.style.setProperty("--ppw-rating-fill",(Math.max(0,Math.min(5,stars))*20)+"%");
+     scale.append(fill);
+     rating.append(scale,node("span","",stars.toFixed(2)+" / 5 stars"));
+     decision.append(rating);
+    }
+    copy.append(decision);
+   }
+   append(copy,node("p","",item.detail),
     control("Read the moment","ppw-ringside-text-button",()=>openMoment(item.slotId)));
    article.append(copy);highlights.append(article);
   }

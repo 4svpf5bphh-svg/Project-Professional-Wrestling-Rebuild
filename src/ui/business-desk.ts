@@ -976,6 +976,22 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      trend.append(el("p","ppw-business-muted","The first certified TV broadcast will appear here."));
      return trend;
     }
+    const recent=episodes.slice(0,6).reverse();
+    const peak=Math.max(0,...recent.map(episode=>episode.householdRating));
+    if(peak>0){
+     const bars=el("div","ppw-audience-trend");
+     // The adjacent table carries the same values for screen readers.
+     bars.setAttribute("aria-hidden","true");
+     for(const episode of recent){
+      const group=el("div","ppw-audience-trend-column");
+      const value=el("span","ppw-audience-trend-bar");
+      value.style.setProperty("--ppw-audience-level",Math.max(0,episode.householdRating/peak)*100+"%");
+      group.append(el("strong","",formatTvRating(episode.householdRating)),value,
+       el("small","","W"+episode.week));
+      bars.append(group);
+     }
+     trend.append(bars);
+    }
     const table=el("table","ppw-ratings-war-audience");
     table.setAttribute("aria-label",name+" certified TV audience history");
     const head=el("thead"),headers=el("tr");

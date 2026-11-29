@@ -1,29 +1,28 @@
 # PPW premium interface standard
 
-PPW uses a broadcast design built on charcoal work surfaces, warm ink and a coral accent. Use the paper treatment for the immediate booking decision. Approved event art, title belts, wrestler portraits, news mastheads and owned cosmetics carry their own identities.
+Fight Bill is the base interface. Use oxblood and warm ink for working surfaces, warm paper and amber for deliberate decisions, and an arena poster treatment for the next event and certified highlights. Use muted aqua for dense statistical evidence. Promotion artwork and purchased skins retain their own palettes.
 
 ## Foundations
 
-- `apps/web/screen.css` defines the canvas, surfaces, ink, muted text, border, foundation sizes and safe-area spacing. Use `--ppw-sans` for management copy and `--ppw-display` for major event, wrestler and editorial headlines. Use tabular numerals for comparisons, airtime and financial values.
-- Keep one page heading and one leading action for the current task. Prefer a divided list to nested panels. Use native disclosures for receipts, calculation assumptions and optional history. Keep the important value and its status visible. Currency uses the shared USD formatter where possible.
-- Art should identify someone or establish a real event, championship or edition. Use the existing images and credits. Use initials if a portrait is unavailable. Confirm commercial reuse rights separately for any existing photo sourced for personal playtesting.
+- `apps/web/screen.css` defines canvas, ink, surface, outline and safe-area spacing. Use the system sans for controls and dense copy. Barlow Condensed ExtraBold is the locally hosted event and display face. The font is distributed under the SIL Open Font License in `apps/web/public/fonts`.
+- `apps/web/fight-bill.css` contains the current shell, poster, chooser, dossier and match graphics. `apps/web/public/assets/home/arena-ring.svg` is original PPW arena illustration. Use approved event marks, logos, portraits and belt artwork from the existing asset resolvers. Use an initials panel when a verified photo is unavailable.
+- One page heading and one leading action anchor a task. Use compact divided registers for repeatable values and disclosures for assumptions, receipts and history. Use tabular figures. Keep a forecast, a certified result and an unknown value visibly distinct.
+- `apps/web/premium-controls.css` defines primary, secondary, tertiary and destructive action roles. Preserve real disabled states, recovery routes and scope checks. Keep phone controls at least 44px high where practical and form text 16px. Preserve keyboard focus and use Escape and focus return in dialogs.
 
-## Interaction
+## Shell and navigation
 
-- `apps/web/premium-controls.css` is the shared action pattern. Use `data-ppw-action="primary"` for the next decisive step, `secondary` for ordinary alternatives, `tertiary` for lightweight navigation and `destructive` for confirmed destructive actions. Save and confirm on the card trade prominence as the draft changes. Preserve real disabled states and explain blockers near the action.
-- Aim for 44px controls and 16px text in iPhone form fields. Use a persistent label, visible focus and semantic text status. Preserve existing input while recovering from an error. Follow the existing pop-out pattern for large search lists and its focus return. Use Escape and restore the invoking control when closing a dialog.
-- Home, Book, Roster and World are stable root sections. More groups the remaining destinations by department and performs no reads. Leave browser history and the current card's dirty state to the existing navigation handlers. Routes between related tasks should pass only the context those handlers support.
-- Use a route's current state or authorised view data to explain readiness. For a destructive action preserve the existing confirmation boundary. For loading use the existing region or status element and supply a retry if the operation can be repeated safely.
+- The signed shell carries promotion identity, week, KP and account access. Home, Book, Roster and World are persistent destinations. The fifth dock control opens the Management hub. Keep authorised routes in their existing groups and surface frequently used shortcuts without adding a read.
+- The dock contracts after sustained downward scrolling and reopens on deliberate interaction or back-scroll. Preserve accessible labels, 44px controls and the selected destination in the compact state. Reserve full dock clearance for the running order action rail. Hide the dock while a supported visual viewport reports a keyboard or a sheet covers the workspace.
+- Keep existing card history and dirty navigation handlers. Only pass supported destination context. Use native browser features when present and keep a complete static experience in reduced motion and fallback browsers.
 
-## Theme and workspace patterns
+## Workspace patterns
 
-- Office prioritises the current event, then promotion identity and outstanding decisions. Booking gives authorship and running order priority. Its forecast and fee details follow the run sheet. The editor and its pop-out selectors use the same scoped card.
-- Dossiers place the wrestling identity, championship and eligibility above management actions. Mark demanding attributes such as fatigue and wear as load. Programme fronts use the actual cast and format. Put a result's most important certified moments ahead of supporting statistics.
-- Backstage keeps its light conversation surface and persistent conversation controls. A theme should override tokens on its own surface. Results skins, Staff Office themes, television packages, event posters and collection artworks retain their own presentation rules and entitlements. Use text as well as colour for their selection and status.
-- Official News uses the existing official masthead and editions. Dirt Sheets uses the rumour-mill treatment and explicit speculation labels. Hot Tag keeps its post and thread grammar. Preserve provenance and public or private scopes. Show economics remain estimates until certification.
-
-With `npm run web:dev`, open `/presentation-gallery.html` to try the action roles, dark and paper surfaces, status, progress, disclosure and confirmation. Vite builds the production PWA from `index.html`. The gallery has no production route.
+- Office leads with the actual event and an immediate booking action. Poster art and compact schedule context give way to current decisions, then promotion prestige and support. Use actual readiness and published data.
+- The Booking Room uses numbered run-sheet tickets, role-specific match and angle treatments, and an airtime display. Keep setup, cast, script and review in the existing scoped editor. Present filter controls and actionable evidence in the wrestler chooser. Preserve the full set of options and the Save and Confirm transaction boundaries.
+- Dossiers use the athlete, role, affiliation and title treatment. Keep management and career decisions within reach. Use context-specific roster metrics.
+- Certified results may promote an existing official highlight into a poster panel. Keep the exact outcome, star rating and belt authoritative. Retain the full report, Final Bell, staff advice, press and After the Bell. Opening packages and owned results skins keep their selected presentation.
+- Official News is a printed editorial surface. Dirt Sheets keeps an explicit rumour voice. Hot Tag uses posts and replies. Backstage keeps the messenger grammar and the existing scope controls. Staff themes, collections, TV graphics, posters and celebration assets keep their selected renderers.
 
 ## Review
 
-Open the real signed game on 320px, 390px, 430px and desktop. Inspect a busy save, owned cosmetics, long names, large figures, keyboard and touch focus, dialog dismissal, relevant empty and retry states, and reduced motion. Measure the established gameplay journeys and SQL/API workloads. Review Safari and a standalone iPhone when available. Preserve every advanced booking option, authored outcome, ownership boundary and Manual World Lock safeguard.
+Verify actual signed populated play at 320px, 390px, 430px, landscape and desktop. Check long names, large figures, touch and keyboard, live scroll and dock transitions, sheet focus, text resizing, cosmetic layers, reduced motion and recovery. Compare the established gameplay journeys and SQL/API workloads. Attempt Safari and standalone iPhone where available. Record exact candidate SHA, captures, independent criticism and remaining gaps.

@@ -1,7 +1,7 @@
 /* Static install shell only: never cache authenticated requests or World data. */
 // Asset names are stable across Legends artwork upgrades; rotate the shell
 // cache with each curated art replacement so old portraits are never served.
-const CACHE="ppw-static-shell-v9";
+const CACHE="ppw-static-shell-v10";
 const CORE=["/offline.html","/icon.svg","/icon-192.png","/icon-512.png",
  "/apple-touch-icon.png","/manifest.webmanifest","/branding/ppw-intro-stage.webp",
  "/branding/news-official-crisp.webp","/branding/news-dirt-crisp.webp",
@@ -27,7 +27,7 @@ self.addEventListener("fetch",event=>{
   event.respondWith(fetch(req).catch(()=>caches.match("/offline.html")));
   return;
  }
- if(url.pathname.startsWith("/assets/")){
+ if(url.pathname.startsWith("/assets/")||url.pathname.startsWith("/fonts/")){
   event.respondWith(caches.open(CACHE).then(async cache=>{
    // Owner-supplied Legend artwork intentionally retains stable URLs across
    // releases. Fetch the latest CDN asset first so an older PWA install can

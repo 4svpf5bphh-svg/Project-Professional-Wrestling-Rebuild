@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 550" fill="none">
+ <defs>
+  <pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse">
+   <circle cx="2" cy="2" r="1.2" fill="#F9A866" opacity=".29"/>
+  </pattern>
+  <linearGradient id="canvas" x1="360" y1="95" x2="646" y2="460" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#FFC878"/>
+   <stop offset="1" stop-color="#A23D35"/>
+  </linearGradient>
+  <linearGradient id="sky" x1="500" y1="0" x2="500" y2="550" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#3E1724"/>
+   <stop offset="1" stop-color="#160E15"/>
+  </linearGradient>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h1000v550H0z"/>
+ <path fill="#DF725B" opacity=".21" d="m55 0 325 465L192 0H55Zm666 0L531 460 870 0H721ZM390 0l91 408L509 0H390Zm584 0L574 410 1000 99V0h-26Z"/>
+ <path fill="url(#dots)" d="M0 0h1000v550H0z"/>
+ <path d="M0 119h1000M0 134h1000M0 147h1000" stroke="#2D141D" stroke-width="7"/>
+ <path d="M174 369 478 250l348 99-309 157-343-113v-24Z" fill="#351B27" stroke="#21131B" stroke-width="10"/>
+ <path d="m174 369 304-119 348 99-309 126-343-106Z" fill="url(#canvas)" stroke="#FFCE89" stroke-width="5"/>
+ <path d="m392 352 90-37 125 37-93 42-122-42Z" fill="#431D2B" opacity=".5"/>
+ <path d="m175 318 303-106 347 88-307 114-343-96Zm0-25 303-91 347 73-307 111-343-93Zm0-27 303-77 347 60-307 107-343-90Z" stroke="#FFB684" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M175 260v132m303-211v77m347-15v138M517 352v148" stroke="#291720" stroke-width="15"/>
+ <path d="M175 262v106m303-184v53m347 8v102M517 349v118" stroke="#EC9D69" stroke-width="4"/>
+ <path d="m153 275 39 10m-39 17 39 10m-39 17 39 10m306 19 39-14m-39 43 39-14m-39 41 39-14m266-150 37 9m-37 15 37 9m-37 15 37 9" stroke="#EC806A" stroke-width="10"/>
+ <path d="M17 198h91m-76 13h62m792-13h94m-79 13h62" stroke="#F7AE71" stroke-width="3" opacity=".55"/>
+</svg>

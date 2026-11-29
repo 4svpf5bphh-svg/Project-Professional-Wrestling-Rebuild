@@ -540,7 +540,8 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    selection("Division",[
     ["ALL","All divisions"],["MEN","Men"],["WOMEN","Women"]
    ] as const,filter.division??"ALL",division=>pick({division})));
-  controls.append(createTalentFilterFrame(searchRow,sortRow,chips));
+  const filterFrame=createTalentFilterFrame(searchRow,sortRow,chips);
+  controls.append(filterFrame);
   const enabled=filter.view==="ROSTER"?
    Number(filter.role!=="ALL")+Number(filter.contract!=="ALL"):
    Number(filter.availability!=="ALL")+Number(filter.interest!=="ALL");
@@ -561,7 +562,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   refinements.ontoggle=()=>{
    if(refinements.isConnected)filtersExpanded=refinements.open;
   };
-  refinements.append(refineSummary);
+  refinements.append(refineSummary,sortRow);
   const fields=el("div","ppw-directory-refine-fields");
   if(filter.view==="ROSTER"){
    fields.append(selection("Role",[

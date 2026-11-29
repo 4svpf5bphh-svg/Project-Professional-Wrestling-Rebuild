@@ -1337,7 +1337,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     order.push(id);expanded=id;startWizard(id);
     if(specialOwned===null&&port.specialMoments)void loadSpecialMoments();
    },!mutable(),"ppw-add-angle ppw-action-angle"));
-  toolbar.append(actions);root.append(toolbar);
+  toolbar.prepend(actions);
+  top.after(toolbar);
   const tournamentFixtures=(view.tournamentBouts??[]).filter(b=>
    ![...matches.values()].some(m=>m.tournamentId===b.tournamentId&&
     m.tournamentBoutNo===b.boutNo));
@@ -1395,6 +1396,30 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    kind:s.kind,sourceMatchSlotId:s.sourceMatchSlotId}));
   let editShade:HTMLElement|null=null;
   let elapsedMinutes=0;
+  const applyRunningOrder=(next:string[],slotId:string)=>{
+   const focus=document.activeElement;
+   const restoreGrip=focus instanceof HTMLElement&&
+    focus.matches(".ppw-card-grip,.ppw-reorder-accessible");
+   const motion=typeof Element.prototype.animate==="function"&&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+   const previous=new Map<string,number>();
+   if(motion){
+    for(const item of list.querySelectorAll<HTMLElement>("[data-booking-slot-id]")){
+     previous.set(item.dataset.bookingSlotId!,item.getBoundingClientRect().top);
+    }
+   }
+   order=next;markDirty();render();
+   for(const item of root.querySelectorAll<HTMLElement>(".ppw-booking-run-sheet [data-booking-slot-id]")){
+    const id=item.dataset.bookingSlotId!;
+    if(restoreGrip&&id===slotId)item.querySelector<HTMLElement>(".ppw-card-grip")?.focus({preventScroll:true});
+    const top=previous.get(id);
+    if(top===undefined)continue;
+    const offset=top-item.getBoundingClientRect().top;
+    if(Math.abs(offset)>1)item.animate([
+     {transform:"translateY("+offset+"px)"},{transform:"translateY(0)"},
+    ],{duration:180,easing:"cubic-bezier(.2,.8,.2,1)"});
+   }
+  };
   for(const [i,slotId] of order.entries()){
    const m=matches.get(slotId);
    const segment=segments.get(slotId);
@@ -1507,7 +1532,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const down=moveLinkedRunningOrder(order,slotId,1,linked);
    const move=(next:string[]|null)=>()=>{
     if(!next||!mutable())return;
-    order=next;markDirty();render();
+    applyRunningOrder(next,slotId);
    };
    const earlier=button("↑",move(up),!mutable()||!up,"ppw-reorder-accessible");
    const later=button("↓",move(down),!mutable()||!down,"ppw-reorder-accessible");
@@ -1596,7 +1621,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(!wasDragging||target===slotId||!mutable())return;
     const next=dropLinkedRunningOrder(order,slotId,target,linked);
     if(!next)return;
-    order=next;markDirty();render();
+    applyRunningOrder(next,slotId);
    };
    grip.onpointermove=dragMove;
    grip.onpointerup=dragFinish;
@@ -3462,7 +3487,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     }
    }
    const filterFrame=createTalentFilterFrame(form,tools,chips);
-   if(quickPicker){pickerFilters.append(tools,chips);filterFrame.append(pickerFilters);}
+   pickerFilters.append(tools,chips);
+   filterFrame.append(pickerFilters);
    sheet.append(filterFrame);
 
    const matchForPicker=matches.get(current.slotId);
@@ -3577,14 +3603,18 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         "Already in another live scene · You can book another scene; "+
         "physical workload will be reviewed by staff."));
     }
-    if(port.openProfile)entry.append(button("View full wrestler profile",()=>{
-     const overlay=el("div","ppw-profile-overlay");
-     overlay.setAttribute("role","dialog");
-     overlay.setAttribute("aria-modal","true");
-     overlay.setAttribute("aria-label","Wrestler profile");
-     shade.append(overlay);
-     port.openProfile?.(candidate.personId,overlay,()=>overlay.remove());
-    }));
+    if(port.openProfile){
+     const inspect=button("↗",()=>{
+      const overlay=el("div","ppw-profile-overlay");
+      overlay.setAttribute("role","dialog");
+      overlay.setAttribute("aria-modal","true");
+      overlay.setAttribute("aria-label","Wrestler profile");
+      shade.append(overlay);
+      port.openProfile?.(candidate.personId,overlay,()=>overlay.remove());
+     },false,"ppw-picker-profile");
+     inspect.setAttribute("aria-label","View full wrestler profile");
+     entry.insertBefore(inspect,entry.children[1]??null);
+    }
     rows.append(entry);
 
    }

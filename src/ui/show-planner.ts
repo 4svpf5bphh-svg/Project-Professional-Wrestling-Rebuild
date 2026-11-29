@@ -380,13 +380,21 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   const header=node("header","","ppw-planner-header");
   if(onBack)header.append(button("← Back",onBack));
   if(port.openCalendar)header.append(button("Show Calendar",()=>port.openCalendar?.()));
-  header.append(node("h1","Show Planner"),
-   node("p","Book this week and the following six weeks."));
+  header.append(node("h1","Show Planner"));
   root.append(header);
   if(error)root.append(node("p",error,"ppw-planner-error"));
   if(!data){root.append(button(busy?"Loading…":"Retry",()=>void refresh(),busy));return;}
   const summary=node("p",data.promotionName+" · Year "+data.year+", Week "+data.week,"ppw-planner-summary");
   root.append(summary);
+  const thisWeek=data.weeks.find(week=>week.year===data!.year&&week.week===data!.week);
+  const openCard=thisWeek?.canEdit?thisWeek.shows.find(show=>show.status==="DRAFT"&&show.venueId):undefined;
+  if(!editing&&openCard){
+   const current=node("section","","ppw-planner-current-ticket");
+   const details=node("div");
+   details.append(node("small","This week"),node("strong",openCard.showName));
+   current.append(details,button("Open current card",()=>port.openCard(openCard.draftId),busy));
+   root.append(current);
+  }
   const homeMarketId=data.homeMarketId;
   const home=data.venues.find(v=>v.marketId===homeMarketId);
   root.append(node("p","HOME MARKET  /  "+(home?.marketName??"Not assigned")+

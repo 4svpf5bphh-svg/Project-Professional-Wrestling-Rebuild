@@ -342,7 +342,10 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    art.alt="";art.decoding="async";
    art.src=eventArtworkSource(event.showName,promotion?.name??"",event.bookingClass==="PREMIUM");
    keyline.append(el("p","ppw-office-event-meta",eventDetails));
-   nextAction.append(art);
+   const eventMark=el("div","ppw-office-event-mark");
+   eventMark.append(art,el("span","ppw-office-event-week","Y"+event.year+" · W"+event.week));
+   nextAction.append(eventMark);
+   if(!event.hasVenue)keyline.append(el("p","ppw-office-event-meta","Venue not selected"));
    nextAction.dataset.event=event.bookingClass.toLowerCase();
   }
   keyline.append(detail);
@@ -362,7 +365,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   weekButtons.append(check);
   if(port.openShowtime&&!(bookingOpen&&allReady))
    weekButtons.append(actionButton("ppw-office-secondary","Showtime controls",port.openShowtime));
-  nextAction.append(keyline,weekButtons);root.append(nextAction,hero);
+  nextAction.append(keyline,weekButtons);root.append(nextAction);
   if(bookingOpen&&!longTestWindow)
    startClock(detail,world,()=>{expiredOnScreen=key;draw();});
   if(officeActions.length){
@@ -382,6 +385,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    }
    root.append(decisions);
   }
+  root.append(hero);
   if(promotion){
    const dashboard=el("section","ppw-home-dashboard");
    dashboard.setAttribute("aria-label","Your show and Backstage");

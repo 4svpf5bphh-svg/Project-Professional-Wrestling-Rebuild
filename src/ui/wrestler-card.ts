@@ -70,6 +70,10 @@ export function createWrestlerCard(p:WrestlerCardModel,options:{
    media.append(photo);
   }else root.dataset.portrait="unavailable";
   root.append(media);
+ }else if(options.context==="BOOKING"){
+  const monogram=span("ppw-wrestler-monogram",wrestlerInitials(p.ringName||p.name));
+  monogram.setAttribute("aria-hidden","true");
+  root.append(monogram);
  }
  const copy=document.createElement("span");copy.className="ppw-wrestler-copy";
  const badges=span("ppw-wrestler-badges","");
@@ -95,11 +99,19 @@ export function createWrestlerCard(p:WrestlerCardModel,options:{
  const identity=[p.gimmickId?wrestlerLabel(p.gimmickId):null,
   p.primaryStyle?wrestlerLabel(p.primaryStyle):null].filter(Boolean);
  if(identity.length)copy.append(span("ppw-wrestler-identity",identity.join(" · ")));
- if(typeof p.overness==="number"){
-  const score=span("ppw-wrestler-overness","OVER "+Math.round(p.overness));
-  score.title="Overness: live crowd connection, separate from popularity and momentum";
-  copy.append(score);
+ const comparison=span("ppw-wrestler-comparison","");
+ for(const [label,value] of [
+  ["OVER",p.overness],
+  ["MOMENTUM",options.context==="BOOKING"?null:p.momentum],
+ ] as const){
+  if(typeof value!=="number")continue;
+  const over=label==="OVER";
+  const score=span("ppw-wrestler-comparison-stat"+(over?" ppw-wrestler-overness":""),label+" ");
+  if(over)score.title="Overness: live crowd connection, separate from popularity and momentum";
+  score.append(span("ppw-wrestler-comparison-value",String(Math.round(value))));
+  comparison.append(score);
  }
+ if(comparison.childElementCount)copy.append(comparison);
  if(p.championships?.length){
   const belts=span("ppw-wrestler-championship-titles",p.championships.join(" · "));
   belts.title="Current championships";
