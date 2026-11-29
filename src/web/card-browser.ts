@@ -51,6 +51,7 @@ import "../ui/results-archive.css";
 import "../ui/card-editor.css";
 import "../ui/talent-filter-controls.css";
 import {activateWorkspaceRoot} from "../ui/workspace-root.js";
+import {cinematicScope} from "../ui/cinematic-player.js";
 type Scope=CardSessionScope;
 // The Results → Ratings War handoff is a one-use local navigation context.
 // No completed-show ID or private user detail is placed into the URL.
@@ -431,6 +432,7 @@ function contractPort(call:ReturnType<typeof createCardClient>,
 function industryPort(root:HTMLElement,scope:Scope,
  call:ReturnType<typeof createCardClient>,openResults?:(showId:string)=>void):IndustryHubPort{
  return {
+  cinematicScope:cinematicScope(scope),
   load:()=>call("industry"),
   news:()=>call("industryNews"),
   heritage:()=>call("worldHeritage"),
@@ -821,6 +823,7 @@ export async function mountResultsPage(root:HTMLElement,scope:Scope,onBack?:()=>
  }
  if(!root.isConnected)return;
  await mountShowResults(root,{
+  cinematicScope:cinematicScope(scope),
   load:()=>createCardClient(scope)("results") as Promise<CompletedShowView>,
   openPress:source=>void openPress(source),
   openNext:(destination,focus)=>{

@@ -34,6 +34,8 @@ import "../promoter-journey.css";
 import "../premium-controls.css";
 import "../arena-pulse-shell.css";
 import "../arena-pulse-production.css";
+import "../arena-pulse-cinematic.css";
+import {closeCinematic,cinematicPreferences} from "../../../src/ui/cinematic-player.js";
 import {renderFirstShowGuide} from "./first-show-guide.js";
 import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js";
 
@@ -255,7 +257,7 @@ function openAccountProfile(){
  const signout=button("Sign out",()=>void signOut());
  signout.className="ppw-shell-signout ppw-pulse-secondary";
  links.append(wallet,achievements,signout);
- dialog.append(top,hero,profile,links);
+ dialog.append(top,hero,profile,cinematicPreferences({worldId:current.worldId,playerId:current.playerId}),links);
  dialog.addEventListener("close",()=>dialog.remove(),{once:true});
  document.body.append(dialog);dialog.showModal();close.focus();
 }
@@ -391,7 +393,7 @@ function showFirstShowGuideFor(promotionId:string){
 }
 function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  if(!session?.overview?.promotion)return;
- closeAccountProfile();
+ closeCinematic();closeAccountProfile();
  document.documentElement.dataset.ppwPromotion=promotionBrand(session.overview.promotion.name).key;
  let section=readHostSection(location.hash);
  if(section==="card"&&!readBookingHistory(history.state,session.worldId,session.overview.promotion.id)){
@@ -415,7 +417,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  pendingBackstageThread=null;
  clearLegendRevealPortal();
  document.querySelectorAll(".ppw-profile-overlay").forEach(overlay=>overlay.remove());
- const scope:CardSessionScope={worldId:session.worldId,
+ const scope:CardSessionScope={worldId:session.worldId,playerId:session.playerId,
   promotionId:session.overview.promotion.id,showId:"",
   csrfToken:session.csrfToken};
  document.documentElement.dataset.ppwScreen=section;
@@ -626,7 +628,7 @@ window.addEventListener("ppw:open-backstage",event=>{
 
 async function loadSession(){
  const sequence=++sessionReadSequence;
- closeAccountProfile();
+ closeCinematic();closeAccountProfile();
  pendingBackstageThread=null;pendingLegends=null;
  lastRenderedSection=null;backstageReturnSection="home";
  clearBookingFocus();clearTitleChallengeFocus();clearLegendRevealPortal();

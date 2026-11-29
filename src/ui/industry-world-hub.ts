@@ -1,4 +1,5 @@
 import {activateWorkspaceRoot} from "./workspace-root.js";
+import {cinematicOffer,type CinematicScope} from "./cinematic-player.js";
 import type {readIndustryWorldHub,readIndustryFeaturedTalent} from "../db/industry-world-hub.js";
 import type {PublicCompletedShow} from "../db/public-completed-show.js";
 import type {readPromotionRecordBook} from "../db/promotion-record-book.js";
@@ -39,6 +40,7 @@ export function visibleIndustryPromotions<T extends {
     a.rank-b.rank:a.rank-b.rank);
 }
 export interface IndustryHubPort{
+ cinematicScope?:CinematicScope;
  load():Promise<IndustryHubView>;
  news?():Promise<IndustryNewsView>;
  heritage?():Promise<WorldHeritageView>;
@@ -445,7 +447,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      openWrestler:port.openWrestler,
      goToMarket:id=>{void finishReveal(id,true);},
      goToDossier:(id,personId)=>{void finishReveal(id,false,personId);}
-    },revealingLegend,inspectingCard);
+    },revealingLegend,inspectingCard,port.cinematicScope);
    }
    if(legendsBusy)section.append(el("p","ppw-industry-muted","Reading the World Legends…"));
    if(legendsError)section.append(el("p","ppw-alert ppw-error",legendsError),
@@ -621,6 +623,11 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       el("strong","","THE FIRST CLASS AWAITS"),
       el("p","","Greatness earns a place here. Once eligible retired careers have been certified at year-end, their names become part of this World's history."));
      section.append(wall);
+    }
+    const classYear=Math.max(0,...(heritage?.hall??[]).map(member=>member.year));
+    if(classYear===view.year-1&&classYear>0){
+     const film=cinematicOffer(port.cinematicScope,"hall",[classYear],"Watch the Hall of Fame ceremony");
+     if(film)section.append(film);
     }
     for(const member of heritage?.hall??[]){
      const card=el("article","ppw-heritage-inductee");

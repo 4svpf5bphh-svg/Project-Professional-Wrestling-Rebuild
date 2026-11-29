@@ -5,6 +5,8 @@ import {bookingErrorMessage,deskErrorMessage,cardActionDomain,actionStatusMessag
  */
 export interface CardSessionScope {
  worldId:string;promotionId:string;showId:string;csrfToken:string;
+ /** Browser-only preference scope. Never sent in the card request. */
+ playerId?:string;
 }
 export function createCardClient(scope:CardSessionScope,
  transport:typeof fetch=fetch){

@@ -2,6 +2,7 @@ import {formatTvRating} from "../domain/commercial-offers.js";
 import {tvAudienceContext} from "../domain/show-audience.js";
 import {audienceResponseNote,audienceTasteLabel} from "../domain/audience-reaction.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
+import {cinematicOffer,type CinematicScope} from "./cinematic-player.js";
 /** PPW Ringside: a results broadcast, not a spreadsheet of resolution receipts.
  * Player-authored finishes remain sovereign; editorial copy is derived from
  * verified scores, written stories and the original locked card.
@@ -140,13 +141,14 @@ export async function mountShowResults(root:HTMLElement,port:{
  openWrestler?:(personId:string)=>void;
  openProgrammes?:(personId:string)=>void;
  navigation?:ResultsNavigation;
+ cinematicScope?:CinematicScope;
 }){
  activateWorkspaceRoot(root,"ppw-results");
  root.replaceChildren(node("p","ppw-muted","Preparing the ringside report…"));
  try{
   const show=await port.load();
   renderBroadcast(root,show,port.openNext,port.openPress,
-   port.openWrestler,port.openRatings,port.openProgrammes,port.navigation);
+   port.openWrestler,port.openRatings,port.openProgrammes,port.navigation,port.cinematicScope);
   if(port.commentary)void port.commentary().then(result=>{
    if(root.querySelector(".ppw-ringside-dispatch")?.getAttribute("data-show-id")!==show.showId)return;
    if(result.status==="ready"&&result.review&&
@@ -173,7 +175,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
  openNext?:(section:NextStepDestination,focus?:PostShowNextStep)=>void,
  openPress?:(button:HTMLButtonElement)=>void,
  openWrestler?:(personId:string)=>void,openRatings?:()=>void,
- openProgrammes?:(personId:string)=>void,navigation?:ResultsNavigation):void{
+ openProgrammes?:(personId:string)=>void,navigation?:ResultsNavigation,cinematicScope?:CinematicScope):void{
  root.classList.remove("ppw-editorial-ready");
  const poster=show.bookingClass==="PREMIUM"?eventPosterByStyle(show.eventPosterStyle):null;
  const effectiveSkin=show.resultsSkin;
@@ -508,6 +510,16 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   if(entry.type==="MATCH"&&entry.matchContext?.winnerNames.length)
    append(body,node("p","ppw-result-verdict",
     "WINNER  ·  "+entry.matchContext.winnerNames.join(" & ")));
+  if(entry.type==="MATCH"&&entry.fallout?.ratingStars===5){
+   const offer=cinematicOffer(cinematicScope,"five-star",[show.showId,entry.slotId],
+    "Watch the Five-Star Club cinematic");
+   if(offer)body.append(offer);
+  }
+  for(const moment of careerMoments.filter(m=>m.slotId===entry.slotId)){
+   const offer=cinematicOffer(cinematicScope,"breakthrough",[show.showId,entry.slotId,moment.personId],
+    "Watch A Star Is Born · "+moment.name);
+   if(offer)body.append(offer);
+  }
   // The certified programme context still informs the editorial writer and
   // continuity checks. Do not interrupt every result with a redundant,
   // mechanical rivalry box (or mislabel a solo character story as a feud).

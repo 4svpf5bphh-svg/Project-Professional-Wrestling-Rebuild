@@ -1035,3 +1035,35 @@ test("Slow Terra delivery leaves the verified match readable before replacing it
  await expect(page.locator(".ppw-ringside-await")).toHaveCount(0);
  expect(requests).toBe(1);
 });
+
+test("Arena Pulse offers only certified five-star and career moments, with no eager media or duplicate playback",async({page})=>{
+ const result={...show,matchCount:2,careerBreakthroughs:[{personId:"omega",name:"Kenny Omega",slotId:"omega-match"}],
+  entries:[{...show.entries[0]!,fallout:{ratingStars:5,actualMinutes:18,injuries:[],eliminations:[]}},
+   {...show.entries[0]!,slotId:"almost",position:1,fallout:{ratingStars:4.99,actualMinutes:18,injuries:[],eliminations:[]}},
+   {...show.entries[1]!,position:2,segmentRatingStars:5}]};
+ let mediaReads=0,resultReads=0;
+ await page.route("**/api/session",r=>r.fulfill({json:session}));
+ await page.route("**/api/card",r=>{
+  const method=r.request().postDataJSON().method;
+  if(method==="results")resultReads++;
+  return r.fulfill({json:method==="resultsArchive"?{items:[{...result,entries:undefined}],nextCursor:null}:result});
+ });
+ await page.route("**/api/results-commentary",r=>r.fulfill({json:{status:"unavailable"}}));
+ await page.route("**/cinematics/*.mp4",r=>{mediaReads++;return r.abort();});
+ await page.goto("/#/results");
+ await page.getByRole("button",{name:/Read ringside report/}).click();
+ const five=page.getByRole("button",{name:"Watch the Five-Star Club cinematic"});
+ const star=page.getByRole("button",{name:"Watch A Star Is Born · Kenny Omega"});
+ await expect(five).toHaveCount(1);await expect(star).toHaveCount(1);
+ expect(mediaReads).toBe(0);expect(resultReads).toBe(1);
+ await five.click();
+ await expect(page.locator(".ppw-cinematic-offer")).toContainText(["Film unavailable · certified moment shown",""],{timeout:10000});
+ await expect(page.getByRole("dialog",{name:"The Five-Star Club cinematic"})).toHaveCount(0);
+ await expect(five).toHaveCount(0);
+ expect(mediaReads).toBeGreaterThan(0);expect(resultReads).toBe(1);
+ await page.reload();
+ await expect(star).toHaveCount(1);await expect(five).toHaveCount(0);
+ await page.emulateMedia({reducedMotion:"reduce"});await page.reload();
+ await expect(page.locator(".ppw-result-entry")).toHaveCount(3);
+ await expect(star).toHaveCount(0);
+});

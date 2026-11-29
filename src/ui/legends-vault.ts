@@ -2,6 +2,7 @@
  * One reviewed image asset is used for reveal and private album at every size.
  */
 import type {readLegendsVault} from "../db/legends-vault.js";
+import {cinematicOffer,type CinematicScope} from "./cinematic-player.js";
 export type LegendsVaultView=Awaited<ReturnType<typeof readLegendsVault>>;
 export type LegendsVaultEntry=LegendsVaultView["entries"][number];
 export interface LegendsVaultActions{
@@ -294,7 +295,7 @@ export function drawLegendAlbum(
 
 export function drawLegendsVault(
  target:HTMLElement,view:LegendsVaultView,actions:LegendsVaultActions,revealing:string|null,
- expandedCard:string|null=null,
+ expandedCard:string|null=null,cinematicScope?:CinematicScope,
 ){
  clearLegendRevealPortal();
  target.replaceChildren();
@@ -512,6 +513,16 @@ export function drawLegendsVault(
   stageWrap.append(set,cardStage);
   stageClip.append(stageWrap);
   scene.append(skip,opener,identity,finale,announcement);
+  let cinematicFinished=false;
+  if(!selected.revealSeen){
+   const film=cinematicOffer(cinematicScope,"legend",[selected.id,selected.year??0,selected.week??0],
+    "Watch the Awakening",()=>{
+     if(!veil.isConnected)return;
+     cinematicFinished=true;veil.dataset.sequence="FINALE";finale.inert=false;
+     announcement.textContent=selected.name+" is now available in the World Talent Market";
+    });
+   if(film)scene.append(film);
+  }
   veil.append(stageClip,scene);
   showLegendPortal(veil);
   if(!reduced){
@@ -520,7 +531,7 @@ export function drawLegendsVault(
     ["IDENTITY",identifyAt],["CARD",cardAt],["FINALE",finaleAt]
    ] as const){
     window.setTimeout(()=>{
-     if(!veil.isConnected)return; // closing/route change cancels visual progress
+     if(!veil.isConnected||cinematicFinished)return; // closing/route change or film completion cancels visual progress
      veil.dataset.sequence=phase;
      if(phase==="CARD")announcement.textContent=selected.name+" — collectible card revealed";
      if(phase==="FINALE"){
