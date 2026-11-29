@@ -54,7 +54,7 @@ export function premiumScrumQuestions(show:CompletedShowView):ScrumQuestion[]{
     other.outcome==="FOREIGN_OBJECT"?
      `${other.fallout.title.winnerName} captured the ${other.fallout.title.name} at ${event} after ${other.matchContext?.finishProp?"using the "+finishPropLabel(other.matchContext.finishProp).toLowerCase():"a controversial finish"}. How do you respond to fans who question the way that match ended?`:
      `${other.fallout.title.winnerName} captured the ${other.fallout.title.name} at ${event}. How important was that moment?`:
-    `The ${other.fallout.title.name} remains vacant after ${other.fallout.title.winnerName}'s match at ${event}. What do you say to fans about that outcome?`:
+    `The ${other.fallout.title.name} remains vacant after ${other.fallout.title.winnerName?other.fallout.title.winnerName+"'s match":"the title match"} at ${event}. What do you say to fans about that outcome?`:
    opener?
    opener.matchContext?.sides.length?
     `${event} opened with ${opener.matchContext.sides.map(side=>side.join(" and ")).join(" against ")}. What do you want people to remember about the night?`:

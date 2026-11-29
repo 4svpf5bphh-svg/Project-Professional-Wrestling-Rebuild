@@ -4,10 +4,11 @@
 import {assembleCompletedShowReceipt,type ResolvedShowFacts}
  from "./assemble-completed-show.js";
 import type {CompletedShowReceipt} from "../domain/completed-show-receipt.js";
+import {isNoWinnerMatchFinish} from "./legacy/match-finishes.js";
 export interface FinalizedSinglesMatch {
  matchId:string;position:number;crowdResponse:number;
- plannedWinnerSide:"A"|"B";plannedFinish:string;
- actualWinnerSide:"A"|"B";actualFinish:string;
+ plannedWinnerSide:"A"|"B"|null;plannedFinish:string;
+ actualWinnerSide:"A"|"B"|null;actualFinish:string;
  injuryStoppage:boolean;medicalOverrideCertified:boolean;
  interference?:{plannedOutcome:"SUCCESS"|"THWARTED";
   actualOutcome:"SUCCESS"|"THWARTED"|"ABORTED"};
@@ -24,6 +25,12 @@ export interface FinalizedShowInput extends Omit<ResolvedShowFacts,"matches"|"se
 }
 export function finalizeResolvedShow(input:FinalizedShowInput):CompletedShowReceipt{
  if(input.matches.some(m=>{
+  if(isNoWinnerMatchFinish(m.plannedFinish))
+   return m.plannedWinnerSide!==null||m.actualWinnerSide!==null||m.interference!==undefined||
+    m.injuryStoppage!==m.medicalOverrideCertified||
+    m.actualFinish!==(m.injuryStoppage?"INJURY_STOPPAGE":m.plannedFinish);
+  if(m.plannedWinnerSide===null||m.actualWinnerSide===null||isNoWinnerMatchFinish(m.actualFinish))
+   return true;
   const winnerChanged=m.plannedWinnerSide!==m.actualWinnerSide;
   const finishChanged=m.plannedFinish!==m.actualFinish;
   const scriptedInterference=m.interference?.plannedOutcome==="SUCCESS"&&

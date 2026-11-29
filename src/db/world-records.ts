@@ -28,7 +28,7 @@ export async function readWorldTalentRankings(pool:TransactionPool,
   const clock=await authorized(tx,scope);
   const idx=(clock.year-1)*52+clock.week-1,lower=Math.max(0,idx-12);
   const rows=await tx.query<{person_id:string;name:string;division:string;
-   matches:number;wins:number;average_stars:string|null;
+   matches:number;wins:number;draws:number;average_stars:string|null;
    average_crowd:string|null;score:string;champion:boolean;
    position:number|string}>(`
   WITH recent AS MATERIALIZED (
@@ -54,8 +54,8 @@ export async function readWorldTalentRankings(pool:TransactionPool,
     AND slot.kind='MATCH'
   ), appearances AS (
    SELECT entrants.item->>'personId' AS person_id,b.stars,b.crowd,b.competition,
-    CASE WHEN jsonb_typeof(b.payload->'sides')='array'
-     THEN EXISTS (
+    CASE WHEN b.actual_winner_side IS NULL THEN NULL
+     WHEN jsonb_typeof(b.payload->'sides')='array' THEN EXISTS (
       SELECT 1 FROM jsonb_array_elements(b.payload->'sides') side(item)
       CROSS JOIN LATERAL jsonb_array_elements(
        CASE WHEN jsonb_typeof(side.item->'participants')='array'
@@ -74,6 +74,7 @@ export async function readWorldTalentRankings(pool:TransactionPool,
    SELECT p.person_id,p.name,p.booking_division AS division,
     count(*)::integer AS matches,
     count(*) FILTER (WHERE a.won)::integer AS wins,
+    count(*) FILTER (WHERE a.won IS NULL)::integer AS draws,
     avg(a.stars)::numeric AS stars,
     avg(a.crowd)::numeric AS crowd,
     avg(a.competition)::numeric AS competition,
@@ -107,7 +108,7 @@ export async function readWorldTalentRankings(pool:TransactionPool,
      ORDER BY score DESC,stars DESC,wins DESC,name ASC,person_id ASC) AS position
    FROM scored
   )
-  SELECT person_id,name,division,matches,wins,
+  SELECT person_id,name,division,matches,wins,draws,
    round(stars,2)::text AS average_stars,
    round(crowd,1)::text AS average_crowd,score::text AS score,
    champion,position
@@ -117,7 +118,7 @@ export async function readWorldTalentRankings(pool:TransactionPool,
   return {windowWeeks:13,year:clock.year,week:clock.week,
    leaders:rows.map(x=>({personId:x.person_id,name:x.name,
     division:x.division,matches:x.matches,wins:x.wins,
-    losses:x.matches-x.wins,averageStars:x.average_stars===null?null:
+    losses:x.matches-x.wins-x.draws,draws:x.draws,averageStars:x.average_stars===null?null:
      Number(x.average_stars),averageCrowd:x.average_crowd===null?null:
      Number(x.average_crowd),score:Number(x.score),
     champion:x.champion,rank:Number(x.position)}))};

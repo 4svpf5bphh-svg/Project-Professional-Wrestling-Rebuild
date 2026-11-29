@@ -4,12 +4,12 @@
  * extra SQL, simulation mutation, or private opponent information is needed.
  */
 export type VerifiedCareerFormMatch={
- won:boolean;stars:number|null;format:"SINGLES"|"TAG";
+ won:boolean|null;stars:number|null;format:"SINGLES"|"TAG";
  year:number;week:number;
 };
 export type CareerFormSnapshot={
- recentCount:number;wins:number;losses:number;
- sequence:readonly ("W"|"L")[];
+ recentCount:number;wins:number;losses:number;draws:number;
+ sequence:readonly ("W"|"L"|"D")[];
  /** Time-limited editorial classification from certified match reception. */
  breakoutRun:boolean;
  currentRun:{result:"W"|"L";length:number}|null;
@@ -23,7 +23,7 @@ export type CareerFormSnapshot={
 export function verifiedCareerForm(
  recent:readonly VerifiedCareerFormMatch[]):CareerFormSnapshot{
  const latest=recent.slice(0,12);
- if(latest.some(x=>typeof x.won!=="boolean"||
+ if(latest.some(x=>x.won!==null&&typeof x.won!=="boolean"||
   !Number.isSafeInteger(x.year)||x.year<1||
   !Number.isSafeInteger(x.week)||x.week<1||x.week>52||
   !["SINGLES","TAG"].includes(x.format)||
@@ -36,11 +36,11 @@ export function verifiedCareerForm(
    (latest[i-1]!.year-1)*52+latest[i-1]!.week)
    throw new Error("Career history is not in newest-first order");
  const lastFive=latest.slice(0,5);
- const sequence=lastFive.map(x=>x.won?"W" as const:"L" as const);
+ const sequence=lastFive.map(x=>x.won===null?"D" as const:x.won?"W" as const:"L" as const);
  const wins=lastFive.filter(x=>x.won).length;
  const first=latest[0];
  const run=first?latest.findIndex(x=>x.won!==first.won):-1;
- const currentRun=first?{result:first.won?"W" as const:"L" as const,
+ const currentRun=first&&first.won!==null?{result:first.won?"W" as const:"L" as const,
   length:run===-1?latest.length:run}:null;
  // Never claim a four-match rating trend from a single rated match,
  // fill in absent star scores, or compare career-long and recent metrics.
@@ -70,6 +70,7 @@ export function verifiedCareerForm(
  const breakoutRun=ratingTrend!==null&&ratingTrend.direction==="HIGHER"&&
   ratingTrend.recentAverage>=4.1&&ratingTrend.previousAverage<=3.5&&
   ratingTrend.delta>=.75;
- return {recentCount:lastFive.length,wins,losses:lastFive.length-wins,
+ return {recentCount:lastFive.length,wins,losses:lastFive.filter(x=>x.won===false).length,
+  draws:lastFive.filter(x=>x.won===null).length,
   sequence,currentRun,ratingTrend,breakoutRun,note};
 }

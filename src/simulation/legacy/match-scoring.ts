@@ -3,7 +3,7 @@
  * This PURE stage does not advance wrestlers, resolve injuries or reroll finishes.
  */
 import type {MatchIntent,MatchStyleProfile} from "./types.js";
-import type {MatchFinish} from "./match-finishes.js";
+import {isNoWinnerMatchFinish,type MatchFinish} from "./match-finishes.js";
 import {stipulationExecutionFit,type MatchStipulation} from "../../domain/match-stipulations.js";
 import {DeterministicRng,deterministicSeedFromText} from "./rng.js";
 import {evaluateMatchStyleExecution,type MatchStyleExecutionEvaluation,type MatchStyleSkillProfile} from "./match-style.js";
@@ -221,12 +221,19 @@ export function scoreArchivedFieldBeforeInjuriesWithRng(
     : (styleEvaluation.crowdAppeal - 45)
       * clamp(execution / 75, 0.35, 1.15)
       * 0.11;
+  const noWinner=isNoWinnerMatchFinish(bookedFinish);
+  const storyFinish=match.intent==="STORY"||match.intent==="PROTECTIVE";
+  const drawReception=bookedFinish==="TIME_LIMIT_DRAW"?
+    clamp((execution-62)*.16+
+      (["TECHNICAL","COMPETITIVE","EPIC"].includes(match.intent)?1.8:-1.5),-6,6):
+    clamp((execution-65)*.12+(storyFinish?2.5:-2.5)+
+      (match.style===undefined?0:(match.style.story-50)*.035),-7,5);
   match.crowdResponse = Math.round(clamp(
     averageStar * 0.53
       + execution * 0.34
       + event.eventImportance * 0.13
       + (match.order >= 4 ? 2 : 0)
-      + (styleEvaluation === null
+      + (noWinner?drawReception:styleEvaluation === null
         ? finishCrowdModifier(match.intent, bookedFinish)
         : styledFinishCrowdModifier(match, bookedFinish))
       + styledCrowdDelivery
@@ -234,7 +241,9 @@ export function scoreArchivedFieldBeforeInjuriesWithRng(
     0,
     100,
   ) * 10) / 10;
-  match.actualLengthMinutes = Math.max(3, Math.round(match.plannedLengthMinutes * rng.float(0.88, 1.1)));
+  const elapsedRatio=rng.float(0.88,1.1);
+  match.actualLengthMinutes=bookedFinish==="TIME_LIMIT_DRAW"?match.plannedLengthMinutes:
+    Math.max(3,Math.round(match.plannedLengthMinutes*elapsedRatio));
 
   return {score:{stage:"PRE_INJURY_PRE_INTERFERENCE_PRE_SHOW_FLOW",
     executionQuality:match.executionQuality,criticalRatingStars:match.criticalRatingStars,

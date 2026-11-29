@@ -764,7 +764,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      const identity=el("div","ppw-industry-rank-details");
      identity.append(el("span","",wrestler.name+
       (wrestler.champion?"  ♛":"")),
-      el("small","",wrestler.wins+"–"+wrestler.losses+" · "+
+      el("small","",wrestler.wins+"–"+wrestler.losses+(wrestler.draws?"–"+wrestler.draws:"")+" · "+
        (wrestler.averageStars===null?"Unrated":wrestler.averageStars.toFixed(2)+"★")+" average"));
      item.append(rank,identity);
      if(port.openWrestler)item.append(btn("Career →",

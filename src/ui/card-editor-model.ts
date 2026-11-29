@@ -10,13 +10,14 @@ import type {MatchIntent} from "../simulation/legacy/types.js";
 import {readBookedInterference,type BookedInterference} from "../simulation/legacy/match-interference.js";
 import {readMatchStipulation,defaultStipulationFinish,permittedStipulationFinishes,stipulationMinimumMinutes,stipulationLabel,
  type MatchStipulation} from "../domain/match-stipulations.js";
+import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
 export type Format="SINGLES"|"TRIPLE_THREAT"|"FOUR_WAY"|"TAG"|"TRIOS"|
  "FOUR_V_FOUR"|"FIVE_V_FIVE"|"MULTI_TEAM"|"BATTLE_ROYAL";
 export type PersonPick={personId:string;contractId:string};
 export interface EditorMatch{
  slotId:string;format:Format;
  teams:(PersonPick|null)[][];
- winnerSide:number;
+ winnerSide:number|null;
  intent:string;plannedFinish:string;plannedLengthMinutes:number;
  elimination:boolean;eliminationOrder:number[];
  /** Existing optional booking metadata must survive an edit. */
@@ -77,7 +78,7 @@ export function restoreEditorMatch(slotId:string,payload:unknown):EditorMatch{
  const sideIndex=layout.sides.findIndex(s=>s.sideId===layout.scriptedWinnerSide);
  return {...newEditorMatch(slotId,format),
   teams:layout.sides.map(s=>s.participants.map(x=>({...x}))),
-  winnerSide:sideIndex,intent:typeof raw.intent==="string"?
+  winnerSide:layout.scriptedWinnerSide===null?null:sideIndex,intent:typeof raw.intent==="string"?
    raw.intent:"COMPETITIVE",
   plannedFinish:typeof raw.plannedFinish==="string"?raw.plannedFinish:
    format==="BATTLE_ROYAL"?"OVER_THE_TOP_ROPE":"CLEAN_PIN",
@@ -125,7 +126,9 @@ export function changeMatchStipulation(match:EditorMatch,
  const format=["TRIOS","FOUR_V_FOUR","FIVE_V_FIVE"].includes(match.format)?
   "LARGE_TEAM":match.format;
  readMatchStipulation(stipulation,format);
- const keepFinish=permittedStipulationFinishes(stipulation,format).includes(match.plannedFinish);
+ const keepFinish=permittedStipulationFinishes(stipulation,format,{
+  elimination:match.elimination,tournament:Boolean(match.tournamentId),
+ }).includes(match.plannedFinish);
  return {...match,stipulation,
   plannedLengthMinutes:Math.max(match.plannedLengthMinutes,stipulationMinimumMinutes(stipulation)),
   ...(keepFinish?{}:{plannedFinish:defaultStipulationFinish(stipulation),
@@ -224,9 +227,11 @@ export function assignBookedTeam(match:EditorMatch,side:number,
    undefined:match.interference};
 }
 export function changeWinner(match:EditorMatch,side:number):EditorMatch{
+ if(isNoWinnerMatchFinish(match.plannedFinish))throw new Error("This finish has no winner");
  if(side<0||side>=match.teams.length)throw new Error("Invalid winning side");
  if(side===match.winnerSide)return match;
- const eliminationOrder=[...match.eliminationOrder,match.winnerSide]
+ const eliminationOrder=[...match.eliminationOrder,
+  ...(match.winnerSide===null?[]:[match.winnerSide])]
   .filter((x,i,a)=>x!==side&&a.indexOf(x)===i);
  return {...match,winnerSide:side,eliminationOrder,
   cheatingWrestlerId:undefined,
@@ -244,7 +249,7 @@ export function resizeMatch(match:EditorMatch,count:number,size?:number):EditorM
  if(!Number.isInteger(teamSize)||teamSize<1||teamSize>5||
   (match.format==="MULTI_TEAM"&&teamSize<2)||
   count*teamSize>30)throw new Error("Invalid team size");
- if(match.winnerSide>=count)
+ if(match.winnerSide===null||match.winnerSide>=count)
   throw new Error("Choose a new winner before removing the winning side");
  const displaced=match.teams.some((team,i)=>team.some((person,j)=>
   person!==null&&(i>=count||j>=teamSize)));
@@ -283,11 +288,13 @@ export function buildBookedMatch(match:EditorMatch):BookableMatch{
  const sides=match.teams.map((s,i)=>({sideId:sideIdAt(i),
   participants:s as PersonPick[]}));
  const family=isTeam(match.format)?"TEAMS":"INDIVIDUAL";
+ const noWinner=isNoWinnerMatchFinish(match.plannedFinish);
+ if(!noWinner&&match.winnerSide===null)throw new Error("Choose a winner for this finish");
  const raw={
   matchType:match.format==="BATTLE_ROYAL"?"BATTLE_ROYAL":
    family==="TEAMS"?"TAG":"SINGLES",
   family,participants,sides,
-  scriptedWinnerSide:sideIdAt(match.winnerSide),
+  scriptedWinnerSide:noWinner?null:sideIdAt(match.winnerSide!),
   ...(match.elimination?{ruleset:"ELIMINATION",eliminationOrder:
    match.eliminationOrder.map(sideIdAt)}:{}),
   plannedFinish:match.plannedFinish,

@@ -10,7 +10,7 @@ export interface ContenderCandidate{
  momentum:number;popularity:number;
 }
 export interface CertifiedContenderResult{
- id:string;format:ContenderFormat;weekIndex:number;won:boolean;
+ id:string;format:ContenderFormat;weekIndex:number;won:boolean|null;
  /** Relevant opponents' popularity at the actual bell, not today's popularity. */
  opponentStrength:number;
  /** Null means archived match evidence did not contain a star rating. */
@@ -50,11 +50,11 @@ export function rankEarnedContenders(input:{
   if(!r.id||!["SINGLES","TAG"].includes(r.format)||
    !Number.isSafeInteger(r.weekIndex)||r.weekIndex<0||
    !finite(r.opponentStrength)||r.ratingStars!==null&&
-    !finite(r.ratingStars,0,5)||typeof r.won!=="boolean"||
+    !finite(r.ratingStars,0,5)||r.won!==null&&typeof r.won!=="boolean"||
    typeof r.titleMatch!=="boolean"||typeof r.majorEvent!=="boolean")
    throw new Error("Invalid certified contender match facts");
   if(r.format!==format||r.weekIndex>currentWeekIndex||
-   currentWeekIndex-r.weekIndex>=26)continue;
+   currentWeekIndex-r.weekIndex>=26||r.won===null)continue;
   const row=contenders.get(r.id);
   if(!row)continue;
   // The reader emits one candidate result for each distinct sealed bout.

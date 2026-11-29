@@ -2,6 +2,7 @@
  * Never trusts a request-side "title changed" flag. The booked result (or
  * authorised medical/interference outcome) controls the winner side.
  */
+import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
 import type {SqlRows} from "./world-operations.js";
 import {isDecisiveChampionshipFinish} from "../domain/championship-finish.js";
 import type {CompletedShowReceipt} from "../domain/completed-show-receipt.js";
@@ -21,10 +22,13 @@ export async function settleCanonicalSinglesTitleContests(
     ![2,3,4].includes(booking.participants.length)||
     new Set(booking.participants).size!==booking.participants.length)
    throw new Error("Missing verified title bout or invalid opponents");
-  const winnerIndex=(bout.actualWinnerSide??"").charCodeAt(0)-65;
-  if(!Number.isInteger(winnerIndex)||winnerIndex<0||
-     winnerIndex>=booking.participants.length)
-   throw new Error("Title result has no booked winner side");
+  const winnerSide=bout.actualWinnerSide;
+  const winnerIndex=winnerSide?.length===1?winnerSide.charCodeAt(0)-65:-1;
+  if(winnerSide===null?
+   (booking.participants.length!==2||
+    !isNoWinnerMatchFinish(bout.actualFinish)&&bout.actualFinish!=="INJURY_STOPPAGE"):
+   (winnerIndex<0||winnerIndex>=booking.participants.length||isNoWinnerMatchFinish(bout.actualFinish)))
+   throw new Error("Title result does not match the booked sides");
   const title=await tx.query<{
    division:string;reign_id:string|null;person_id:string|null;
    reign_status:string|null;holder_type:string|null;reign_defenses:number|null;
@@ -49,11 +53,11 @@ export async function settleCanonicalSinglesTitleContests(
    (!hasChampion&&(state.holder_type!==null||state.reign_status!==null||
     state.person_id!==null)))
    throw new Error("A singles title bout needs its champion or a vacant belt");
-  const winner=booking.participants[winnerIndex]!;
+  const winner=booking.participants[winnerIndex]??null;
   // A legitimate special match ending (ladder retrieval, I Quit, etc.)
   // is as decisive as a clean pin. Successful concealed cheating is a
   // recorded win; only the non-decisive outcomes block a title transfer.
-  const transfer=(!hasChampion||winner!==state.person_id)&&
+  const transfer=winner!==null&&(!hasChampion||winner!==state.person_id)&&
    isDecisiveChampionshipFinish(bout.actualFinish);
   if(transfer){
    if(hasChampion){

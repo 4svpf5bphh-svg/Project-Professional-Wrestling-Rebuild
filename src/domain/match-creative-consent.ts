@@ -45,7 +45,7 @@ export function buildCreativeConcerns(showId:string,promotionId:string,
   for(const side of match.sides)for(const p of side.participants){
    const c=strongest.get(p.personId);
    if(!c)continue;
-   const loses=side.sideId!==match.scriptedWinnerSide;
+   const loses=match.scriptedWinnerSide!==null&&side.sideId!==match.scriptedWinnerSide;
    const reason:CreativeReason|null=c.creativeControl==="FULL_APPROVAL"?"MATCH_APPROVAL":
     c.creativeControl==="PROTECTED_FINISHES"&&loses&&clean?"PROTECTED_LOSS":
     c.creativeControl==="CONSULTATION"&&loses&&clean?"CONSULTATION_REQUESTED":null;

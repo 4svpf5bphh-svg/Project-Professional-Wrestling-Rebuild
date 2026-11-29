@@ -74,7 +74,7 @@ export async function readWorldAiBookingContext(
    // One World batch: at most 32 recent career entries per AI promotion.
    // Bounded transfer and fair sampling even with the full 128 AI companies.
    tx.query<{promotion_id:string;show_id:string;match_id:string;
-    person_id:string;performer_side:string;won:boolean;week_index:number;
+    person_id:string;performer_side:string;won:boolean|null;week_index:number;
     format:"SINGLES"|"TAG";
     popularity_before:number;rating_stars:number|null;
     title_match:boolean;major_event:boolean}>(`

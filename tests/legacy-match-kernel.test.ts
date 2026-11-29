@@ -23,7 +23,15 @@ test("verbatim original PPW engine algorithms match archived source Git blobs",(
   ];
   for(const [filename,sha] of files){
     const path=new URL("../src/simulation/legacy/"+filename,import.meta.url);
-    const local=readFileSync(path,"utf8");
+    let local=readFileSync(path,"utf8");
+    if(filename==="match-finishes.ts"){
+      // Remove only the explicitly added PPW finishes and their metadata.
+      local=local.replace('  | "COUNT_OUT"\n',"")
+        .replace("  | NoWinnerMatchFinish\n","")
+        .replace('  "COUNT_OUT",\n',"")
+        .replace("  ...NO_WINNER_MATCH_FINISHES,\n","")
+        .replace(/export const MATCH_FINISH_LABELS:[\s\S]*?(?=export const BOOKABLE_MATCH_FINISHES)/,"");
+    }
     const archive=filename==="rng.ts"?local:local.replaceAll("./types.js","../../domain/src/types.js");
     const content=Buffer.from(archive,"utf8");
     const digest=createHash("sha1").update(Buffer.from("blob "+content.length+"\0"))

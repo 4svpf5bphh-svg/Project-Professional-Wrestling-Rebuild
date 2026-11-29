@@ -14,7 +14,7 @@ type RosterRow={person_id:string;name:string;booking_division:"MEN"|"WOMEN";
 type TeamRow={team_id:string;name:string;members:string[]};
 type EvidenceRow={
  show_id:string;match_id:string;family:"INDIVIDUAL"|"TAG";
- person_id:string;performer_side:string;won:boolean;week_index:number;
+ person_id:string;performer_side:string;won:boolean|null;week_index:number;
  popularity_before:number;rating_stars:number|string|null;
  title_match:boolean;major_event:boolean;
 };

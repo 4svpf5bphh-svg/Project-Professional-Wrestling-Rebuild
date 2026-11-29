@@ -12,12 +12,11 @@ export interface BroadcastMedical{
  personName:string;severity:"MINOR"|"MODERATE"|"MAJOR"|"SEVERE";
  weeksOut:number|null;stoppage:boolean;
 }
-export interface BroadcastTitle{
- name:string;winnerName:string;priorHolderName:string|null;
- changed:boolean;
+export type BroadcastTitle={
+ name:string;priorHolderName:string|null;
  championshipId?:string;
  division?:"SINGLES"|"TAG";
-}
+}&({changed:true;winnerName:string}|{changed:false;winnerName:string|null});
 export interface BroadcastFallout{
  /** Immutable critic score and actual running time from the World simulation. */
  ratingStars?:number;executionQuality?:number;actualMinutes?:number;
@@ -109,13 +108,16 @@ export function projectVerifiedBroadcastFallout(
  }
  if(row.match_id!==match.matchId)throw new Error("Wrong match evidence on broadcast");
  if(row.championship_name!==null){
-  if(typeof row.title_changed!=="boolean"||!row.title_winner_name)
+  if(typeof row.title_changed!=="boolean"||
+   (match.actualWinnerSide===null?row.title_winner_name!==null:!row.title_winner_name))
    throw new Error("Invalid historic championship contest");
   if(row.title_changed&&
-   !isDecisiveChampionshipFinish(match.actualFinish))
+   (!row.title_winner_name||!isDecisiveChampionshipFinish(match.actualFinish)))
    throw new Error("Title change contradicts verified match finish");
-  result.title={name:row.championship_name,changed:row.title_changed,
-   winnerName:row.title_winner_name,priorHolderName:row.title_prior_holder_name,
+  result.title={name:row.championship_name,
+   ...(row.title_changed?{changed:true,winnerName:row.title_winner_name!}:
+    {changed:false,winnerName:row.title_winner_name}),
+   priorHolderName:row.title_prior_holder_name,
    ...(row.championship_id?{championshipId:row.championship_id}:{}),
    ...(row.championship_division?{division:row.championship_division}:{})};
  }

@@ -3,7 +3,7 @@
  */
 import {readCanonicalMatchLayout,requireSupportedScoringLayout,
  type MatchSideId} from "./match-sides.js";
-import {isBookableMatchFinish} from "../simulation/legacy/match-finishes.js";
+import {isBookableMatchFinish,isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
 import {normalizeMatchStyle} from "../simulation/legacy/match-style.js";
 import {readBookedInterference} from "../simulation/legacy/match-interference.js";
 import {readMatchStipulation,permittedStipulationFinishes,
@@ -39,8 +39,8 @@ export interface BookableMatch {
  family:"INDIVIDUAL"|"TEAMS";
  sides:{sideId:MatchSideId;participants:{personId:string;contractId:string}[]}[];
  participants:{personId:string;contractId:string}[];
- scriptedWinnerSide:MatchSideId;
- scriptedWinner?:string;
+ scriptedWinnerSide:MatchSideId|null;
+ scriptedWinner?:string|null;
  ruleset?:"ELIMINATION";
  eliminationOrder?:MatchSideId[];
  plannedFinish:string;
@@ -83,11 +83,15 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
   format==="BATTLE_ROYAL"?"OVER_THE_TOP_ROPE":"CLEAN_PIN":
   defaultStipulationFinish(stipulation));
  if(typeof finish!=="string"||
-  !permittedStipulationFinishes(stipulation,format).includes(finish)||
+  !permittedStipulationFinishes(stipulation,format,{
+   elimination:layout.ruleset==="ELIMINATION",tournament:raw.tournamentId!==undefined,
+  }).includes(finish)||
   (stipulation==="STANDARD"&&!(format==="BATTLE_ROYAL"?
    finish==="OVER_THE_TOP_ROPE":format==="TRIPLE_THREAT"||format==="FOUR_WAY"?
    multiFinishes.has(finish):isBookableMatchFinish(finish))))
   throw new Error("This finish is not legal for the chosen stipulation");
+ if(isNoWinnerMatchFinish(finish)&&raw.interference!=null)
+  throw new Error("This finish cannot contain an outside run-in");
  if(raw.finishProp!==undefined&&(
   finish!=="FOREIGN_OBJECT"||typeof raw.finishProp!=="string"||
   !validProps.has(raw.finishProp)))
@@ -123,7 +127,7 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
  if(interference&&(layout.participants.some(p=>p.personId===interference.personId)||
   interference.plannedOutcome==="SUCCESS"&&interference.aidedSide!==layout.scriptedWinnerSide))
   throw new Error("Run-in must come from outside the match and successful help must support the winner");
- const winner=layout.sides.find(s=>s.sideId===layout.scriptedWinnerSide)!;
+ const winner=layout.sides.find(s=>s.sideId===layout.scriptedWinnerSide);
  const result:BookableMatch={
   family:layout.family,matchType:format==="BATTLE_ROYAL"?
    "BATTLE_ROYAL":layout.family==="TEAMS"?"TAG":"SINGLES",
@@ -131,7 +135,7 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
    participants:s.participants.map(p=>({...p}))})),
   participants:layout.participants.map(p=>({...p})),
   scriptedWinnerSide:layout.scriptedWinnerSide,
-  ...(layout.family==="INDIVIDUAL"?{scriptedWinner:winner.participants[0]!.personId}:{}),
+  ...(layout.family==="INDIVIDUAL"?{scriptedWinner:winner?.participants[0]!.personId??null}:{}),
   ...(layout.ruleset==="ELIMINATION"?{
    ruleset:"ELIMINATION" as const,eliminationOrder:[...layout.eliminationOrder]}:{}),
   plannedFinish:finish,plannedLengthMinutes:length,intent,

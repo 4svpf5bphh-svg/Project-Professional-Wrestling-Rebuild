@@ -1,7 +1,8 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {ringsideFacts,ringsideBrief,recoverRingsideCopy,removeVerbatimRecapEchoes,validateRingsideCopy,RINGSIDE_STYLE_GUIDE,ringsideStipulationNote,RINGSIDE_PROMPT_VERSION} from "../src/domain/ringside-editorial.js";
+import {buildVerifiedRingsideFallback,ringsideFacts,ringsideBrief,recoverRingsideCopy,removeVerbatimRecapEchoes,validateRingsideCopy,RINGSIDE_STYLE_GUIDE,ringsideStipulationNote,RINGSIDE_PROMPT_VERSION} from "../src/domain/ringside-editorial.js";
 import type {CompletedShowView} from "../src/db/show-results-view.js";
+import {localPostShowVoiceCopy,postShowVoiceBrief,validatePostShowVoiceCopy} from "../src/domain/postshow-voice-batch.js";
 const example:CompletedShowView={showId:"show-1",showName:"Omega Night",year:1,week:1,
  crowdResponse:83,matchCount:1,angleCount:1,entries:[
   {slotId:"match-1",position:0,type:"MATCH",headline:"Kenny Omega wins",
@@ -674,4 +675,37 @@ test("CWA's four-star Regal debut is never reduced to an empty card-segment fall
  assert.equal(recovered!.review.slots[2]?.recap,candidate.slots[2]?.recap,
   "Valid model prose survives factual recovery");
  assert.doesNotThrow(()=>validateRingsideCopy(recovered!.review,event));
+});
+
+test("Ringside and short-form commentary describe each no-winner finish from its verified facts",()=>{
+ for(const [outcome,format,summary] of [
+  ["DOUBLE_COUNT_OUT","SINGLES","Neither side returned to the ring before the referee completed the count. Both sides were counted out."],
+  ["DOUBLE_DISQUALIFICATION","2v2","The referee disqualified both sides and called for the bell."],
+  ["TIME_LIMIT_DRAW","Iron Man Match · SINGLES","Time expired with the sides level on falls, ending the Iron Man match in a draw."],
+  ["INJURY_STOPPAGE","SINGLES","The match was stopped because of an injury. The referee awarded no decision."],
+ ]){
+  const original=example.entries[0]!;
+  const show={...example,entries:[{...original,outcome,summary,headline:"The final bell",
+   matchContext:{...original.matchContext!,format,winnerNames:[]},
+  }]};
+  const brief=ringsideBrief(show);
+  assert.deepEqual(brief.slots[0]?.match?.winners,[]);
+  if(outcome==="TIME_LIMIT_DRAW")assert.match(brief.slots[0]?.match?.stipulationRules?.winningCondition??"",/Level on falls/);
+  const recap=buildVerifiedRingsideFallback(show);
+  assert.ok(recap.slots[0]!.recap.includes(summary));
+  assert.equal(validateRingsideCopy(recap,show,{styleWarningOnly:true}).slots.length,1);
+  const forged={...recap,slots:[{...recap.slots[0]!,recap:summary+
+   " Kenny Omega won by pinfall."}]};
+  assert.throws(()=>validateRingsideCopy(forged,show),/no-winner/);
+  const voice=localPostShowVoiceCopy(show);
+  assert.ok(voice?.news);
+  assert.ok(voice.news.summary.includes("Kenny Omega"));
+  const postBrief=postShowVoiceBrief(show);
+  assert.deepEqual(postBrief.mainEvent?.winners,[]);
+  assert.equal(postBrief.mainEvent?.noWinnerFinish,outcome);
+  assert.equal(validatePostShowVoiceCopy(postBrief,{news:{
+   headline:"Omega Takes The Main Event Victory",
+   summary:voice.news.summary+" Kenny Omega won the bout by pinfall.",
+  }})?.news??null,null);
+ }
 });

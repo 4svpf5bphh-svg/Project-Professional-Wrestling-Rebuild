@@ -2,6 +2,9 @@
  * Existing STANDARD and historical cards retain their original outcomes.
  * Physical risk and win methods are enforced by the World resolver.
  */
+import {NO_WINNER_MATCH_FINISHES,isNoWinnerMatchFinish}
+ from "../simulation/legacy/match-finishes.js";
+
 export const MATCH_STIPULATIONS=[
  {value:"STANDARD",label:"Standard rules",summary:"Pinfall, submission or an allowed booked finish."},
  {value:"HARDCORE",label:"Hardcore / No DQ",summary:"No disqualifications; higher physical risk and weapon finishes."},
@@ -11,7 +14,7 @@ export const MATCH_STIPULATIONS=[
  {value:"TLC",label:"Tables, Ladders & Chairs",summary:"Win by retrieval in a demanding, high-risk match."},
  {value:"LAST_MAN_STANDING",label:"Last Man Standing",summary:"Win when your opponent cannot answer a ten-count."},
  {value:"SUBMISSION",label:"Submission Match",summary:"Only a tap-out or referee stoppage settles the bout."},
- {value:"IRON_MAN",label:"Iron Man Match",summary:"30 or 60 minutes; most falls when time expires wins."},
+ {value:"IRON_MAN",label:"Iron Man Match",summary:"30–60 minutes. Most falls wins, and level scores draw."},
  {value:"TWO_OUT_OF_THREE",label:"Two out of Three Falls",summary:"The first competitor or team to earn two falls wins."},
  {value:"FALLS_COUNT_ANYWHERE",label:"Falls Count Anywhere",summary:"Falls count around the arena; no count-outs."},
  {value:"I_QUIT",label:"I Quit Match",summary:"Victory only when an opponent verbally surrenders."},
@@ -28,7 +31,7 @@ const allowed:Record<MatchStipulation,readonly string[]>={
  STEEL_CAGE:["CLEAN_PIN","SUBMISSION"],
  LADDER:["RETRIEVAL"],TABLES:["TABLE_BREAK"],TLC:["RETRIEVAL"],
  LAST_MAN_STANDING:["TEN_COUNT"],SUBMISSION:["SUBMISSION"],
- IRON_MAN:["MOST_FALLS"],TWO_OUT_OF_THREE:["SECOND_FALL"],
+ IRON_MAN:["MOST_FALLS","TIME_LIMIT_DRAW"],TWO_OUT_OF_THREE:["SECOND_FALL"],
  FALLS_COUNT_ANYWHERE:["CLEAN_PIN","FLASH_PIN","SUBMISSION","PROTECTED_FINISH"],
  I_QUIT:["VERBAL_SURRENDER"],FIRST_BLOOD:["FIRST_BLOOD"],
  BACKSTAGE_BRAWL:["CLEAN_PIN","SUBMISSION","PROTECTED_FINISH"],
@@ -64,14 +67,18 @@ export function stipulationLabel(value:MatchStipulation):string{
  return MATCH_STIPULATIONS.find(x=>x.value===value)!.label;
 }
 export function permittedStipulationFinishes(value:MatchStipulation,
- format:string):readonly string[]{
- if(value!=="STANDARD")return allowed[value].filter(f=>
-  !["TRIPLE_THREAT","FOUR_WAY"].includes(format)||f!=="FOREIGN_OBJECT");
- return format==="BATTLE_ROYAL"?["OVER_THE_TOP_ROPE"]:
+ format:string,context:{elimination?:boolean;tournament?:boolean}={}):readonly string[]{
+ const finishes=value!=="STANDARD"?allowed[value].filter(f=>
+  !["TRIPLE_THREAT","FOUR_WAY"].includes(format)||f!=="FOREIGN_OBJECT"):
+  format==="BATTLE_ROYAL"?["OVER_THE_TOP_ROPE"]:
   ["TRIPLE_THREAT","FOUR_WAY"].includes(format)?
    ["CLEAN_PIN","SUBMISSION","FLASH_PIN","PROTECTED_FINISH"]:
    ["CLEAN_PIN","SUBMISSION","FLASH_PIN","PROTECTED_FINISH",
-    "DISQUALIFICATION","FOREIGN_OBJECT",...(singleOrTag.has(format)?["COUNT_OUT"]:[])];
+    "DISQUALIFICATION","FOREIGN_OBJECT",...(singleOrTag.has(format)?["COUNT_OUT",...NO_WINNER_MATCH_FINISHES]:
+     format==="LARGE_TEAM"?NO_WINNER_MATCH_FINISHES:[])];
+ return finishes.filter(f=>!isNoWinnerMatchFinish(f)||
+  (!context.elimination&&!context.tournament&&(singleOrTag.has(format)||
+   format==="LARGE_TEAM"&&value==="STANDARD")));
 }
 export function defaultStipulationFinish(value:MatchStipulation):string{
  return value==="LADDER"||value==="TLC"?"RETRIEVAL":

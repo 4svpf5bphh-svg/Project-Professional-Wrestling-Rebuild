@@ -3,6 +3,8 @@
  * Invalid or absent fields use the existing deterministic PPW presentation.
  */
 import type {CompletedShowView,ShowResultEntry} from "../db/show-results-view.js";
+import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
+import {contradictsNoWinner,supportsNoWinnerFinish} from "./show-match-story.js";
 import {projectHotTagShowWrestlerPosts} from "./hot-tag-wrestler-voice.js";
 import {postShowStaffObservations} from "./post-show-staff-observations.js";
 import {hotTagEditorialAnchors,validateHotTagEditorial,readHotTagEditorial,
@@ -20,7 +22,7 @@ export interface PostShowVoiceBrief{
  showId:string;showName:string;promotionName:string;year:number;week:number;
  fans?:HotTagEditorialAnchor[];
  mainEvent:{slotId:string;headline:string;summary:string;matchType:string;
-  winners:string[];opponents:string[][];finish:string;crowd:string}|null;
+  winners:string[];opponents:string[][];finish:string;crowd:string;noWinnerFinish?:string}|null;
  wrestler:{slotId:string;personId:string;displayName:string;
   recordedPost:string;verifiedEvent:string;opponentNames:string[];
   matchType:string|null;eventKind:string|null;finish?:string|null;
@@ -28,7 +30,7 @@ export interface PostShowVoiceBrief{
  roadAgent:{slotId:string;headline:string;recordedObservation:string;
   issue:"overrun"|"execution"|"chemistry"|"injury"|"rivalry"|"standout";
   suggestedNextStep:string;reporter:string;
-  participantNames:string[];otherPerformers:string[];sides?:string[][]}|null;
+  participantNames:string[];otherPerformers:string[];sides?:string[][];noWinner?:true}|null;
 }
 const clipped=(s:string,max:number)=>s.replace(/[\u0000-\u001f]/g," ").trim().slice(0,max);
 const editorialSummary=(s:string)=>clipped(s,260)
@@ -51,7 +53,7 @@ const roadAgentNextStep=(issue:string,matchType:string|null)=>{
 /** The low-cost news brief must carry every canonical winning method. An
  * otherwise correct paid-provider summary must not turn an unusual finish into
  * a pinfall just because the source descriptor says only "certified result". */
-const finish=(s:string)=>({
+const finish=(s:string)=>MATCH_FINISH_LABELS[s]?.toLowerCase()??({
  CLEAN_PIN:"three-count pinfall",FLASH_PIN:"surprise pinfall",SUBMISSION:"submission",
  DISQUALIFICATION:"disqualification",FOREIGN_OBJECT:"controversial finish",
  PROTECTED_FINISH:"disputed finish",INJURY_STOPPAGE:"referee stoppage",
@@ -65,7 +67,8 @@ const finish=(s:string)=>({
 } as Record<string,string>)[s]??"unclassified finish";
 export function postShowVoiceBrief(show:CompletedShowView):PostShowVoiceBrief{
  const bouts=show.entries.filter(e=>e.type==="MATCH"&&
-  e.matchContext?.winnerNames?.length&&e.matchContext.sides?.length);
+  e.matchContext?.sides?.length&&(e.matchContext.winnerNames.length||
+   isNoWinnerMatchFinish(e.outcome)||e.outcome==="INJURY_STOPPAGE"));
  const headline=bouts.find(e=>e.matchContext?.isMainEvent)??[...bouts].sort((a,b)=>
   b.crowdResponse-a.crowdResponse||a.position-b.position)[0];
  const social=projectHotTagShowWrestlerPosts(show)[0]??null;
@@ -79,6 +82,7 @@ export function postShowVoiceBrief(show:CompletedShowView):PostShowVoiceBrief{
  const observed=postShowStaffObservations(show)[0]??null;
  const staff=observed&&show.staffReport?observed:null;
  const staffEntry=staff?show.entries.find(e=>e.slotId===staff.slotId):null;
+ const staffNoWinner=staffEntry?.matchContext?.winnerNames.length===0;
  const staffParticipants=[...new Set(staffEntry?.matchContext?.sides.flat()??[])];
  const otherPerformers=[...new Set(show.entries.flatMap(e=>
   e.matchContext?.sides.flat()??e.performerIdentities?.map(p=>p.ringName)??[]))]
@@ -96,6 +100,7 @@ export function postShowVoiceBrief(show:CompletedShowView):PostShowVoiceBrief{
    opponents:(headline.matchContext?.sides??[]).slice(0,5)
     .map(side=>side.slice(0,5).map(s=>clipped(s,120))),
    finish:finish(headline.outcome),
+   ...(headline.matchContext?.winnerNames.length?{}:{noWinnerFinish:headline.outcome}),
    crowd:headline.crowdResponse>=82?"strong":headline.crowdResponse>=58?"mixed-positive":
     headline.crowdResponse>=40?"mixed":"subdued"
   }:null,
@@ -113,7 +118,9 @@ export function postShowVoiceBrief(show:CompletedShowView):PostShowVoiceBrief{
    recordedObservation:clipped(staff.key==="standout"?
     "A high-quality match delivered a strong reaction. "+staff.note.replace(
      /earned\s+\d+(?:\.\d+)?\s+stars\.?/i,"stood out."):staff.note,320),
-   suggestedNextStep:roadAgentNextStep(staff.key,
+   ...(staffNoWinner?{noWinner:true as const}:{}),
+   suggestedNextStep:staff.key==="standout"&&staffNoWinner?
+    "Use an in-ring response from either side to build on the crowd reaction":roadAgentNextStep(staff.key,
     show.entries.find(e=>e.slotId===staff.slotId)?.matchContext?.format??null),
    reporter:clipped(show.staffReport?.reporter??"Road Agent",120),
    participantNames:staffParticipants.slice(0,24).map(n=>clipped(n,120)),
@@ -136,7 +143,7 @@ export function postShowVoicePrompt(brief:PostShowVoiceBrief){
   "feud, unverified spoken dialogue, medical finding or backstage event. "+
   "NEWS: Sound like an engaging wrestling publication, not a game log, "+
   "referee report or technical validator. Headline 6-12 words; summary "+
-  "20-36 words. Name the official winner, opponent and real winning method. "+
+  "20-36 words. Name the participants and official finish. If winners is empty, report the exact no-winner result and give no side a victory. Otherwise name the official winner. "+
   "Use the stipulation as context, not invented ring spots. "+
   "Do NOT write 'certified', 'recorded result', 'no other winning method', "+
   "'confirming the victory', scores or game terminology. "+
@@ -334,7 +341,15 @@ export function localPostShowVoiceCopy(show:CompletedShowView):PostShowVoiceCopy
   .reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,13);
  const choose=(options:readonly string[])=>options[seed%options.length]!;
  let news:Record<string,string>|null=null;
- if(main&&winning.length&&opposition.length){
+ if(main?.noWinnerFinish&&main.opponents.length===2){
+  const [a,b]=main.opponents.map(side=>side.join(" & "));
+  news={headline:main.noWinnerFinish==="INJURY_STOPPAGE"?
+   "Referee waves off the main event": "The match ends in a "+main.finish,
+   summary:main.noWinnerFinish==="INJURY_STOPPAGE"?
+    a+" faced "+b+" at "+brief.showName+" until the referee stopped the match. The bout ended without a decision.":
+    a+" and "+b+" met at "+brief.showName+". "+main.summary+
+    " The result left both sides without a win."};
+ }else if(main&&winning.length&&opposition.length){
   const firstTwo=winning.slice(0,2).join(" and ");
   const winners=winning.slice(0,3).join(" and ");
   const others=opposition.slice(0,3).join(" and ");
@@ -354,6 +369,7 @@ export function localPostShowVoiceCopy(show:CompletedShowView):PostShowVoiceCopy
    /pinfall/i.test(main.finish)?"by pinfall":
    /submission/i.test(main.finish)?"by submission":
    /disqualification/i.test(main.finish)?"by disqualification":
+   /count-out/i.test(main.finish)?"by count-out":
    /retrieval/i.test(main.finish)?"by prize retrieval":
    /unanswered ten-count/i.test(main.finish)?"by an unanswered ten-count":
    /most falls/i.test(main.finish)?"by leading on falls when the clock expired":
@@ -418,7 +434,9 @@ export function localPostShowVoiceCopy(show:CompletedShowView):PostShowVoiceCopy
   const note=staff.issue==="overrun"?
    "The match exceeded its planned time. Shorten the next card or reserve more minutes for the pairing; the finish needs room.":
    staff.issue==="standout"?
-   "The crowd responded strongly to that result. Consider a response angle from the defeated side next week instead of immediately repeating the stipulation.":
+   staff.noWinner?
+    "The crowd responded strongly to that finish. Consider an in-ring response from either side next week before revisiting the match.":
+    "The crowd responded strongly to that result. Consider a response angle from the defeated side next week instead of immediately repeating the stipulation.":
    staff.issue==="execution"?
    "The match execution needs a cleaner structure. Give the next bout a simpler sequence and protect enough time for its closing stretch.":
    staff.issue==="chemistry"?
@@ -470,6 +488,7 @@ function trueFinish(summary:string,method:string):boolean{
   /\b(?:lid|shut|closed|closing)\b/i.test(summary)&&!invalidSpecial.test(summary);
  if(method.includes("over-the-top-rope"))return /\b(?:over[- ]the[- ]top[- ]rope|over the top rope)\b/i.test(summary)&&!invalidSpecial.test(summary);
  if(method.includes("disqualification"))return /\b(?:disqualif(?:ied|ication)|referee called for the bell)\b/i.test(summary)&&!invalidSpecial.test(summary);
+ if(method==="count-out")return /\bcount(?:ed)?[- ]out\b/i.test(summary)&&!invalidSpecial.test(summary);
  if(method.includes("referee stoppage"))return /\b(?:stoppage|stopped the match|stopped the contest)\b/i.test(summary)&&!invalidSpecial.test(summary);
  return !/\b(?:won by (?:pinfall|submission|escape)|tapped out to win)\b/i.test(summary);
 }
@@ -523,6 +542,12 @@ export function validatePostShowVoiceCopy(
   agent=object(raw.roadAgent);
  let newsPart:PostShowVoiceCopy["news"]=null;
  const headline=words(news.headline,4,19,145),summary=words(news.summary,18,80,480);
+ const main=source.mainEvent;
+ if(headline&&summary&&main?.noWinnerFinish&&main.opponents.every(side=>
+  side.some(name=>has(summary,name)))&&supportsNoWinnerFinish(main.noWinnerFinish,summary)&&
+  !contradictsNoWinner(headline+" "+summary)&&
+  !hasUnverifiedNewsConsequence(summary,main.finish)&&!hasUnverifiedNewsConsequence(headline,main.finish))
+  newsPart={slotId:main.slotId,headline,summary};
  if(headline&&summary&&source.mainEvent&&source.mainEvent.winners.some(n=>
   has(summary,n))&&factTokens.test(summary)&&
   trueFinish(summary,source.mainEvent.finish)&&
@@ -546,6 +571,7 @@ export function validatePostShowVoiceCopy(
   {slotId:source.wrestler.slotId,personId:source.wrestler.personId,text:post}:null;
  const note=words(agent.note,10,85,470);
  const agentPart=note&&source.roadAgent&&
+  (!source.roadAgent.noWinner||!contradictsNoWinner(note))&&
   !(/\b(?:injury|injured|concussion|not cleared|medical diagnosis)\b/i.test(note)
    &&source.roadAgent.issue!=="injury")&&
   !(/\b(?:chemistry problems?|poor chemistry|negative chemistry)\b/i.test(note)

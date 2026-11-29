@@ -66,9 +66,10 @@ export async function settleCanonicalSinglesCareerConsequences(
  // historic win/loss records and contenders never see the actual singles bout.
  const history=scored.flatMap(p=>p.consequencesPreview!.performers.map(member=>({
   show_id:projection.showId,match_id:p.slotId,person_id:member.personId,
-  actual_winner_side:p.personIds[0]===p.consequencesPreview!.actualWinnerId?"A":"B",
+  actual_winner_side:p.consequencesPreview!.actualWinnerId===null?null:
+   p.personIds[0]===p.consequencesPreview!.actualWinnerId?"A":"B",
   performer_side:p.personIds[0]===member.personId?"A":"B",
-  won:member.won,before_stats:member.before,after_stats:member.after,
+  won:p.consequencesPreview!.actualWinnerId===null?null:member.won,before_stats:member.before,after_stats:member.after,
   injury_severity:member.injury?.severity??null,
   injury_weeks_out:member.injury?.weeksOut??null,
  })));

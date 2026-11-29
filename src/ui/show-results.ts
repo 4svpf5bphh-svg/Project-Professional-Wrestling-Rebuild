@@ -37,6 +37,7 @@ import {createAnimatedEventPoster} from "./animated-event-poster.js";
 import {eventPosterByStyle} from "../domain/event-poster-skins.js";
 import {eventArtworkSource} from "./event-artwork.js";
 import {showCrowdFlow} from "../domain/show-crowd-flow.js";
+import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
 import {replayVerifiedMatchFinish} from "../domain/show-finish-replay.js";
 import {shortResultColour} from "../domain/show-result-colour.js";
 import {broadcastShowPulse,reviewCompletedEntry}
@@ -49,7 +50,7 @@ function finishLabel(entry:ShowResultEntry):string{
   entry.outcome==="REFUSED"?"Declined":"Cut short";
  const labels:Record<string,string>={
   CLEAN_PIN:"Pinfall",FLASH_PIN:"Surprise pin",SUBMISSION:"Tap-out",
-  DISQUALIFICATION:"Disqualification",COUNT_OUT:"Count-out",FOREIGN_OBJECT:"Controversial win",
+  DISQUALIFICATION:"Disqualification",...MATCH_FINISH_LABELS,FOREIGN_OBJECT:"Controversial win",
   PROTECTED_FINISH:"Disputed decision",INJURY_STOPPAGE:"Referee stoppage",
   OVER_THE_TOP_ROPE:"Final elimination",
   RETRIEVAL:"Prize retrieval",TABLE_BREAK:"Table break",TEN_COUNT:"Ten-count knockout",
@@ -511,6 +512,9 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    copy.append(node("small","","OFFICIAL RESULT"));
    const winners=entry.matchContext?.winnerNames??[];
    if(winners.length)copy.append(node("strong","ppw-result-verdict",winners.join(" & ")+" wins"));
+   else if(isNoWinnerMatchFinish(entry.outcome)||
+    entry.outcome==="INJURY_STOPPAGE"&&entry.matchContext)
+    copy.append(node("strong","ppw-result-verdict","No winner"));
    copy.append(node("span","",finishLabel(entry)));
    const rating=node("div","ppw-pulse-rating");
    rating.append(fractionalStars(entry.fallout.ratingStars),node("span","",entry.fallout.ratingStars.toFixed(2)+" / 5"));

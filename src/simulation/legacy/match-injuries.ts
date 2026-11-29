@@ -7,7 +7,7 @@ import {DeterministicRng} from "./rng.js";
 import {scoreArchivedSinglesBeforeInjuriesWithRng,type ScoringInput,
   type ScoredWrestler,type PreliminaryMatchScore} from "./match-scoring.js";
 import type {MatchStyleExecutionEvaluation} from "./match-style.js";
-import type {MatchFinish} from "./match-finishes.js";
+import {isNoWinnerMatchFinish,type MatchFinish} from "./match-finishes.js";
 
 export type InjurySeverity="MINOR"|"MODERATE"|"MAJOR"|"SEVERE";
 export interface InjuryRecordPreview {
@@ -15,7 +15,7 @@ export interface InjuryRecordPreview {
 }
 export interface InjuryResolutionInput extends ScoringInput {
   personIds:readonly [string,string];
-  bookedWinnerId:string;
+  bookedWinnerId:string|null;
   injuryRateMultiplier:number;
 }
 export interface InjuryResolutionPreview {
@@ -23,10 +23,23 @@ export interface InjuryResolutionPreview {
   preInjury:PreliminaryMatchScore;
   injuries:InjuryRecordPreview[];
   injuryStoppage:boolean;
-  plannedWinnerId:string;actualWinnerId:string;
+  plannedWinnerId:string|null;actualWinnerId:string|null;
   plannedFinish:MatchFinish;actualFinish:MatchFinish;
   crowdResponse:number;
 }
+export function findStoppageInjury(
+  injuries:readonly InjuryRecordPreview[],winningSide:readonly string[]|null,
+) {
+  return injuries.find(i=>(winningSide===null||winningSide.includes(i.personId))&&
+    (i.severity==="MAJOR"||i.severity==="SEVERE"));
+}
+
+/** A time-limit draw interrupted by a medical stoppage ends before the bell. */
+export function injuryStoppageScore(score:PreliminaryMatchScore,finish:MatchFinish) {
+  return finish==="TIME_LIMIT_DRAW"?{...score,
+    actualLengthMinutes:Math.max(3,Math.floor(score.actualLengthMinutes*.75))}:score;
+}
+
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 
 function injuryProbability(input:InjuryResolutionInput,person:ScoredWrestler,
@@ -71,7 +84,8 @@ function injurySeverity(rng:DeterministicRng):{severity:InjurySeverity;weeksOut:
 export function previewArchivedInjuryStoppage(input:InjuryResolutionInput):InjuryResolutionPreview {
   if(!input.personIds[0]||!input.personIds[1]||
     input.personIds[0]===input.personIds[1]||
-    !input.personIds.includes(input.bookedWinnerId)||
+    (input.bookedWinnerId===null?!isNoWinnerMatchFinish(input.plannedFinish):
+      isNoWinnerMatchFinish(input.plannedFinish)||!input.personIds.includes(input.bookedWinnerId))||
     !Number.isFinite(input.injuryRateMultiplier)||input.injuryRateMultiplier<0||
     input.injuryRateMultiplier>10)
     throw new Error("Invalid booked winner, wrestler identity or injury rate");
@@ -85,13 +99,13 @@ export function previewArchivedInjuryStoppage(input:InjuryResolutionInput):Injur
     if(!rng.chance(probability))continue;
     injuries.push({personId,...injurySeverity(rng),probability});
   }
-  const stoppage=injuries.some(i=>i.personId===input.bookedWinnerId &&
-    (i.severity==="MAJOR"||i.severity==="SEVERE"));
-  const actualWinnerId=stoppage?
+  const stoppage=Boolean(findStoppageInjury(injuries,
+    input.bookedWinnerId===null?null:[input.bookedWinnerId]));
+  const actualWinnerId=stoppage&&input.bookedWinnerId!==null?
     input.personIds.find(id=>id!==input.bookedWinnerId)!:input.bookedWinnerId;
   const crowdResponse=stoppage?
     Math.round(clamp(score.crowdResponse-4,0,100)*10)/10:score.crowdResponse;
-  return {stage:"POST_INJURY_PRE_INTERFERENCE_PRE_SHOW_FLOW",preInjury:score,
+  return {stage:"POST_INJURY_PRE_INTERFERENCE_PRE_SHOW_FLOW",preInjury:stoppage?injuryStoppageScore(score,input.plannedFinish):score,
     injuries,injuryStoppage:stoppage,
     plannedWinnerId:input.bookedWinnerId,actualWinnerId,
     plannedFinish:input.plannedFinish,

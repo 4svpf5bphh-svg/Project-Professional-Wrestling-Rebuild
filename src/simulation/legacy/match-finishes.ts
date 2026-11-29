@@ -6,9 +6,27 @@ export type MatchFinish =
   | "FLASH_PIN"
   | "PROTECTED_FINISH"
   | "COUNT_OUT"
+  | NoWinnerMatchFinish
   | "DISQUALIFICATION"
   | "FOREIGN_OBJECT"
   | "INJURY_STOPPAGE";
+
+export const MATCH_FINISH_LABELS: Readonly<Record<string, string>> = {
+  COUNT_OUT:"Count-out",
+  DOUBLE_COUNT_OUT:"Double count-out",
+  DOUBLE_DISQUALIFICATION:"Double disqualification",
+  TIME_LIMIT_DRAW:"Time-limit draw",
+};
+
+export const NO_WINNER_MATCH_FINISHES = [
+  "DOUBLE_COUNT_OUT",
+  "DOUBLE_DISQUALIFICATION",
+  "TIME_LIMIT_DRAW",
+] as const;
+export type NoWinnerMatchFinish = typeof NO_WINNER_MATCH_FINISHES[number];
+export function isNoWinnerMatchFinish(value: unknown): value is NoWinnerMatchFinish {
+  return NO_WINNER_MATCH_FINISHES.some(finish => finish === value);
+}
 
 export const BOOKABLE_MATCH_FINISHES = [
   "CLEAN_PIN",
@@ -17,6 +35,7 @@ export const BOOKABLE_MATCH_FINISHES = [
   "PROTECTED_FINISH",
   "DISQUALIFICATION",
   "COUNT_OUT",
+  ...NO_WINNER_MATCH_FINISHES,
   "FOREIGN_OBJECT",
 ] as const satisfies readonly MatchFinish[];
 

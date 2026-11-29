@@ -2,11 +2,12 @@
  * It is not the authoritative save/World Lock check, which runs on the server.
  */
 import {buildBookedMatch,type EditorMatch} from "./card-editor-model.js";
+import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
 import type {EditorSegment} from "./card-segment-model.js";
 import {SEGMENT_BOOKING_RULES} from "../domain/segment-booking.js";
 import {specialMomentBySku} from "../domain/special-moments.js";
 export interface SlotReadiness{complete:boolean;label:string;hint:string}
-export function matchCastingReadiness(match:EditorMatch):SlotReadiness{
+export function matchCastStageReadiness(match:EditorMatch):SlotReadiness{
  const total=match.teams.reduce((n,side)=>n+side.length,0);
  const booked=match.teams.reduce((n,side)=>n+
   side.filter(Boolean).length,0);
@@ -15,7 +16,13 @@ export function matchCastingReadiness(match:EditorMatch):SlotReadiness{
  if(new Set(match.teams.flat().map(p=>p?.personId)).size!==total)
   return {complete:false,label:"DUPLICATE WRESTLER",
    hint:"A match cannot include the same wrestler twice."};
- if(match.winnerSide<0||match.winnerSide>=match.teams.length)
+ return {complete:true,label:"CAST READY",hint:"Every match position is filled."};
+}
+export function matchCastingReadiness(match:EditorMatch):SlotReadiness{
+ const cast=matchCastStageReadiness(match);
+ if(!cast.complete)return cast;
+ if(!isNoWinnerMatchFinish(match.plannedFinish)&&
+  (match.winnerSide===null||match.winnerSide<0||match.winnerSide>=match.teams.length))
   return {complete:false,label:"CHOOSE A WINNER",hint:"Select the side that goes over."};
  try{buildBookedMatch(match);}
  catch(e){return {complete:false,label:"CHECK MATCH PLAN",

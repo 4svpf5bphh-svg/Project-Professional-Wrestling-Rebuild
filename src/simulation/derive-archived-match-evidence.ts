@@ -15,6 +15,7 @@ import {verifyMultiIndividualEvidence,type BookedMultiIndividualOutcome,
  type ResolvedMultiIndividualEvidence} from "../domain/verified-multi-individual.js";
 import {verifyResolvedTeamEvidence,type BookedTeamOutcome,
  type ResolvedTeamEvidence} from "../domain/verified-team-evidence.js";
+import {findStoppageInjury} from "./legacy/match-injuries.js";
 type Projection=Awaited<ReturnType<typeof previewArchivedShowMatchScores>>;
 export interface DerivedArchivedMatch {
  receipt:CompletedMatchReceipt;
@@ -52,10 +53,8 @@ export function deriveArchivedMatchEvidence(
   if(p.tag){
    const {layout,result}=p.tag;
    const final=result.final,injury=result.injury;
-   const serious=injury.injuries.find(i=>
-    (i.severity==="MAJOR"||i.severity==="SEVERE")&&
-    layout.sides.find(s=>s.sideId===layout.scriptedWinnerSide)!
-      .participants.some(x=>x.personId===i.personId));
+   const serious=findStoppageInjury(injury.injuries,layout.scriptedWinnerSide===null?null:
+    layout.sides.find(s=>s.sideId===layout.scriptedWinnerSide)!.participants.map(x=>x.personId));
    if(Boolean(serious)!==injury.injuryStoppage)
     throw new Error("Tag medical evidence disagrees with actual stoppage");
    const interference=final.interference;
@@ -95,8 +94,7 @@ export function deriveArchivedMatchEvidence(
    final.actualWinnerId!==injury.actualWinnerId||
    final.injuryStoppage!==injury.injuryStoppage)
    throw new Error("Archived match stages disagree");
-  const serious=injury.injuries.find(i=>i.personId===p.winnerId&&
-   (i.severity==="MAJOR"||i.severity==="SEVERE"));
+  const serious=findStoppageInjury(injury.injuries,p.winnerId===null?null:[p.winnerId]);
   if(injury.injuryStoppage!==Boolean(serious))
    throw new Error("Archived medical preview is inconsistent");
   const booked=final.interference;

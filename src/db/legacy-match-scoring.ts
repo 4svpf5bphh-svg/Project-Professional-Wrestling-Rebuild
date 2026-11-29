@@ -4,10 +4,11 @@ import {staffAlumnusSql,worldStaffWithAlumni} from "../domain/alumni-staff-catal
 import type {SqlRows} from "./world-operations.js";
 import {withWorldTransaction} from "./transaction.js";
 import {readCardParticipants,appearancesFromSlots} from "../domain/card-participants.js";
+import {normalizeBookableMatch} from "../domain/bookable-match.js";
 import {readCanonicalMatchLayout,requireSupportedScoringLayout} from "../domain/match-sides.js";
 import {simulateBookedTagMatch} from "../simulation/tag-match-simulation.js";
 import {simulateMultiIndividualMatch} from "../simulation/multi-individual-match.js";
-import {isBookableMatchFinish,type MatchFinish} from "../simulation/legacy/match-finishes.js";
+import {isBookableMatchFinish,isNoWinnerMatchFinish,type MatchFinish} from "../simulation/legacy/match-finishes.js";
 import {normalizeMatchStyle,defaultMatchStyleForIntent} from "../simulation/legacy/match-style.js";
 import type {AudienceProfile,AudienceTalent} from "../domain/audience-reaction.js";
 import {readMatchStipulation,permittedStipulationFinishes,stipulationScoringFinish,
@@ -301,6 +302,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
         const stipulated=readMatchStipulation(raw.stipulation,format);
         const authoredFinish=String(raw.plannedFinish??"CLEAN_PIN");
         const plannedFinish=stipulationScoringFinish(authoredFinish) as MatchFinish;
+        if(isNoWinnerMatchFinish(authoredFinish))normalizeBookableMatch(raw);
         const length=raw.plannedLengthMinutes??18;
         if(typeof intent!=="string"||!allowed.includes(intent)||
           !permittedStipulationFinishes(stipulated,format).includes(authoredFinish)||
@@ -377,13 +379,14 @@ export async function previewArchivedShowMatchScoresInTransaction(
       const raw=slot.payload as Record<string,unknown>;
       const stipulated=readMatchStipulation(raw.stipulation,format);
       const authoredFinish=String(raw.plannedFinish??"CLEAN_PIN");
+      const scoringBooking=isNoWinnerMatchFinish(authoredFinish)?normalizeBookableMatch(raw):raw;
       if(!permittedStipulationFinishes(stipulated,format).includes(authoredFinish))
        throw new Error("Illegal finish for stipulated singles match");
       if(!["STANDARD","HARDCORE"].includes(stipulated)&&raw.interference!==undefined)
        throw new Error("Stipulated singles cannot book outside interference");
       const scoringFinish=stipulationScoringFinish(authoredFinish);
       const baseline=adaptBookedSinglesMatch(
-       {...raw,plannedFinish:scoringFinish},readiness);
+       {...scoringBooking,plannedFinish:scoringFinish},readiness);
       const elevated=stipulated==="STANDARD"?null:(()=>{
        const style=baseline.style;
        const technical=["SUBMISSION","IRON_MAN","TWO_OUT_OF_THREE",
@@ -400,7 +403,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
          Math.min(100,style.technical+15):style.technical});
       })();
       const match=elevated?adaptBookedSinglesMatch(
-       {...raw,plannedFinish:scoringFinish,style:elevated},readiness):baseline;
+       {...scoringBooking,plannedFinish:scoringFinish,style:elevated},readiness):baseline;
       if(divisions.get(match.personIds[0])!==divisions.get(match.personIds[1]))
         throw new Error("Mixed booking division cannot be scored as singles");
       const [a,b]=pairIds(match.personIds[0],match.personIds[1]);
@@ -460,7 +463,8 @@ export async function previewArchivedShowMatchScoresInTransaction(
         personIds:match.personIds,finishCheaterId:match.finishCheaterId,
         plannedFinish:match.plannedFinish,authoredFinish,stipulation:stipulated,
         readiness:match.status,
-        chemistryModifier:Math.round(chemistryModifier*1000)/1000,score,injuryPreview,interferencePreview,consequencesPreview};
+        chemistryModifier:Math.round(chemistryModifier*1000)/1000,score:injuryPreview?.preInjury??score,
+        injuryPreview,interferencePreview,consequencesPreview};
     });
     // All match crowd reactions must exist before inferring the card's pacing.
     // A missing injury ruleset, segment resolution or storyline context must

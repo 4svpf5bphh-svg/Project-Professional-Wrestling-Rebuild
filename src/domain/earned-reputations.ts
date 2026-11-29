@@ -10,7 +10,7 @@ export interface EarnedReputation{
 export interface ReputationEvidence{
  summary:{matches:number;tag:number;ratedMatches:number;
   averageStars:number|null;bestStars:number|null};
- recent:readonly {won:boolean;format:"SINGLES"|"TAG";stars:number|null}[];
+ recent:readonly {won:boolean|null;format:"SINGLES"|"TAG";stars:number|null}[];
  singlesTitles:readonly {defenses:number}[];
 }
 export function earnedWrestlerReputations(career:ReputationEvidence):EarnedReputation[]{

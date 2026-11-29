@@ -4,6 +4,8 @@
  */
 import type {ShowResultEntry} from "../db/show-results-view.js";
 
+import {describeNoWinnerFinish} from "./show-match-story.js";
+
 export type WrestlingFormat="SINGLES"|"TAG"|"MULTI_TEAM"|"MULTI_PERSON"|"BATTLE_ROYAL";
 export interface WrestlingMatchIQ {
  format:WrestlingFormat;
@@ -39,7 +41,9 @@ export function wrestlingMatchIQ(entry:ShowResultEntry):WrestlingMatchIQ|null {
   quality!==undefined&&quality>=4?
   "Strong execution deserves specific praise for pacing, selling and hard-earned counters; not endless finishers.":
   "Let the audience response, contrasting wrestler styles and character choices determine whether the match feels tight, scrappy or underwhelming.";
- const finish=entry.outcome==="FLASH_PIN"?
+ const noWinner=m.winnerNames.length===0&&describeNoWinnerFinish(entry.outcome,m.format.startsWith("Iron Man Match · "));
+ const finish=noWinner?noWinner+" Preserve the draw and omit any winning side.":
+  entry.outcome==="FLASH_PIN"?
   "One opportunistic cradle or roll-up decides the match; no impact finisher is proved.":
   entry.outcome==="CLEAN_PIN"?
   "Only an appropriate legal cover and referee three-count decides the official win.":
@@ -67,7 +71,8 @@ export function wrestlingMatchIQ(entry:ShowResultEntry):WrestlingMatchIQ|null {
  const storySpine:[string,string,string]=format==="TAG"||format==="MULTI_TEAM"?
   ["Establish legal competitors and team dynamics without inventing the starting lineup.",
    "If earned, build through isolation, a tag attempt or a tactical change; do not force a hot tag.",
-   "Finish with the legal competitor's credited side and the single certified decision; never invent the individual scorer."]:
+   noWinner?"Finish with the official draw for both teams.":
+    "Finish with the legal competitor's credited side and the single certified decision; never invent the individual scorer."]:
   format==="BATTLE_ROYAL"?
   ["Establish the ring's crowded survival stakes.",
    "Show credible pressure near ropes without declaring any unrecorded elimination.",

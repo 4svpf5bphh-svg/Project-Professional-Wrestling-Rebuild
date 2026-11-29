@@ -1,9 +1,11 @@
+import {describeNoWinnerFinish} from "./show-match-story.js";
+import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
 import {finishPropLabel} from "./bookable-match.js";
 /** Finish replay uses a sealed result, not generated moves or speculation.
  * These are the factual headlines the eventual AI enhancement must preserve.
  */
 import type {ShowResultEntry} from "../db/show-results-view.js";
-export type FinishReplayTone="CLEAN"|"DIRTY"|"MEDICAL"|"ELIMINATION"|"UNKNOWN";
+export type FinishReplayTone="CLEAN"|"DIRTY"|"MEDICAL"|"ELIMINATION"|"DRAW"|"UNKNOWN";
 export interface FinishReplay {
  title:string;description:string;tone:FinishReplayTone;
  winnerLabel:string|null;
@@ -12,6 +14,10 @@ export function replayVerifiedMatchFinish(entry:ShowResultEntry):FinishReplay|nu
  if(entry.type!=="MATCH")return null;
  const winner=entry.matchContext?.winnerNames.join(" & ")||null;
  const method=entry.outcome;
+ if(isNoWinnerMatchFinish(method))return {
+  title:MATCH_FINISH_LABELS[method]!.toUpperCase(),tone:"DRAW",winnerLabel:null,
+  description:describeNoWinnerFinish(method,entry.matchContext?.format.startsWith("Iron Man Match · "))!,
+ };
  const finishes:Record<string,{title:string;description:string;tone:FinishReplayTone}>={
   CLEAN_PIN:{title:"THE THREE-COUNT",description:"The referee counted three. No shortcut or argument was needed to settle it.",
    tone:"CLEAN"},
@@ -61,6 +67,6 @@ export function replayVerifiedMatchFinish(entry:ShowResultEntry):FinishReplay|nu
   " "+cheater+" brought the weapon into play.":"";
  const runIn=entry.fallout?.interference?.outcome==="SUCCESS"?
   " There was also a ringside run-in.":"";
- return {title:result.title,description:result.description+prop+referee+dirtyDetail+affected+runIn,
+ return {title:result.title,description:((!winner&&method==="INJURY_STOPPAGE"?describeNoWinnerFinish(method):null)??result.description)+prop+referee+dirtyDetail+affected+runIn,
   tone:result.tone,winnerLabel:winner};
 }

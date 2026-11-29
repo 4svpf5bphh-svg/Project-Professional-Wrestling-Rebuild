@@ -124,6 +124,9 @@ function falloutLines(entry:ShowResultEntry):string[]{
   const t=f.title;
   if(t.changed)lines.push("NEW CHAMPION: "+t.winnerName+" captured the "+
    t.name+(t.priorHolderName?" from "+t.priorHolderName:"")+".");
+  else if(t.winnerName===null)lines.push(t.priorHolderName?
+   t.priorHolderName+" retained the "+t.name+".":
+   "The "+t.name+" remains vacant.");
   else if(t.priorHolderName===t.winnerName)
    lines.push(t.winnerName+" successfully defended the "+t.name+".");
   else lines.push("The "+t.name+" did not change hands"+

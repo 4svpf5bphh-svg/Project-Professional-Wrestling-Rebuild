@@ -25,12 +25,12 @@ export interface WrestlerMatchConsequence {
 }
 export interface ArchivedMatchConsequencePreview {
   stage:"POST_MATCH_CONSEQUENCES_PRE_SHOW_FLOW";
-  actualWinnerId:string;actualFinish:MatchFinish;
+  actualWinnerId:string|null;actualFinish:MatchFinish;
   performers:[WrestlerMatchConsequence,WrestlerMatchConsequence];
 }
 const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
 
-function winnerMomentumDelta(finish:MatchFinish):number {
+export function winnerMomentumDelta(finish:MatchFinish):number {
   switch(finish){
     case "SUBMISSION":return 1.55;
     case "CLEAN_PIN":return 1.4;
@@ -40,9 +40,10 @@ function winnerMomentumDelta(finish:MatchFinish):number {
     case "DISQUALIFICATION":return 0.55;
     case "FOREIGN_OBJECT":return 0.95;
     case "INJURY_STOPPAGE":return 0.35;
+    default:return 0;
   }
 }
-function loserMomentumDelta(finish:MatchFinish,greatMatch:boolean):number {
+export function loserMomentumDelta(finish:MatchFinish,greatMatch:boolean):number {
   if(greatMatch)return 0.35;
   switch(finish){
     case "SUBMISSION":return -0.6;
@@ -53,9 +54,10 @@ function loserMomentumDelta(finish:MatchFinish,greatMatch:boolean):number {
     case "DISQUALIFICATION":return -0.05;
     case "FOREIGN_OBJECT":return -0.2;
     case "INJURY_STOPPAGE":return -0.05;
+    default:return 0;
   }
 }
-function winnerPopularityGain(finish:MatchFinish):number {
+export function winnerPopularityGain(finish:MatchFinish):number {
   switch(finish){
     case "SUBMISSION":return 0.013;
     case "CLEAN_PIN":return 0.012;
@@ -65,7 +67,12 @@ function winnerPopularityGain(finish:MatchFinish):number {
     case "DISQUALIFICATION":return 0.004;
     case "FOREIGN_OBJECT":return 0.007;
     case "INJURY_STOPPAGE":return 0.004;
+    default:return 0;
   }
+}
+/** Each side earns the same momentum adjustment from a standout or flat draw. */
+export function drawnMatchMomentumDelta(stars:number,crowd:number):number {
+  return stars>=4&&crowd>=65?.35:stars<2&&crowd<40?-.15:0;
 }
 /** Preserve the original career.createInjury BEFORE career.applyMatchLoad
  * order. For a newly injured wrestler, the recovery floor and injury wear
@@ -82,7 +89,7 @@ export function previewArchivedMatchConsequences(
     injury.plannedFinish!==booked.plannedFinish ||
     final.plannedWinnerId!==injury.plannedWinnerId ||
     final.actualWinnerId!==injury.actualWinnerId ||
-    !booked.personIds.includes(final.actualWinnerId) ||
+    (final.actualWinnerId!==null&&!booked.personIds.includes(final.actualWinnerId)) ||
     final.injuryStoppage!==injury.injuryStoppage ||
     (injury.injuryStoppage && final.actualFinish!=="INJURY_STOPPAGE"))
     throw new Error("Mismatch between booked, medical and interference outcomes");
@@ -136,7 +143,8 @@ export function previewArchivedMatchConsequences(
     const nextWear=Math.round(clamp(injuryWear+wear,0,100)*10)/10;
     const won=personId===final.actualWinnerId;
     const greatMatch=score.criticalRatingStars>=4;
-    const momentumDelta=won?
+    const momentumDelta=final.actualWinnerId===null?
+      drawnMatchMomentumDelta(score.criticalRatingStars,final.crowdResponse):won?
       winnerMomentumDelta(final.actualFinish):
       loserMomentumDelta(final.actualFinish,greatMatch);
     const nextMomentum=Math.round(clamp(person.momentum+momentumDelta,0,100)*10)/10;

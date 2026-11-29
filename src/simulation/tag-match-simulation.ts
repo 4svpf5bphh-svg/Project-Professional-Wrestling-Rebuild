@@ -7,9 +7,12 @@ import type {CanonicalMatchLayout} from "../domain/match-sides.js";
 import {scoreArchivedFieldBeforeInjuriesWithRng,type ScoredWrestler,
  type ScoringInput} from "./legacy/match-scoring.js";
 import type {MatchIntent} from "./legacy/types.js";
-import type {MatchFinish} from "./legacy/match-finishes.js";
+import {isNoWinnerMatchFinish,type MatchFinish} from "./legacy/match-finishes.js";
 import type {MatchStipulation} from "../domain/match-stipulations.js";
-import type {InjuryResolutionPreview,InjuryRecordPreview} from "./legacy/match-injuries.js";
+import {findStoppageInjury,injuryStoppageScore,type InjuryResolutionPreview,type InjuryRecordPreview}
+ from "./legacy/match-injuries.js";
+import {drawnMatchMomentumDelta,loserMomentumDelta,winnerMomentumDelta,winnerPopularityGain}
+ from "./legacy/match-consequences.js";
 import {previewArchivedInterference,type BookedInterference,
  type InterfererReadiness} from "./legacy/match-interference.js";
 export interface TagSimulationInput{
@@ -47,6 +50,10 @@ export function simulateBookedTagMatch(input:TagSimulationInput){
   input.injuryRateMultiplier>10||
   !Number.isFinite(input.mediaReach)||input.mediaReach<0||input.mediaReach>1000000)
   throw new Error("Team simulator supports 2–6 equal sides of 2 to 5 wrestlers");
+ if((layout.scriptedWinnerSide===null)!==isNoWinnerMatchFinish(input.plannedFinish)||
+  (layout.scriptedWinnerSide===null&&(layout.sides.length!==2||
+   layout.ruleset==="ELIMINATION"||input.interference)))
+  throw new Error("Invalid booked team outcome");
  const ids=layout.sides.flatMap(x=>x.participants.map(p=>p.personId));
  const people=ids.map(id=>{
   const person=input.wrestlers.get(id);
@@ -64,7 +71,7 @@ export function simulateBookedTagMatch(input:TagSimulationInput){
   chemistryModifier:input.chemistryModifier,stipulation:input.stipulation,
   people:teams.map(average) as [ScoredWrestler,ScoredWrestler],
  };
- const {score,rng}=scoreArchivedFieldBeforeInjuriesWithRng(scoring);
+ const {score:preliminary,rng}=scoreArchivedFieldBeforeInjuriesWithRng(scoring);
  const avgSafety=mean(people.map(p=>p.skills.safety));
  const injuries:InjuryRecordPreview[]=[];
  for(let index=0;index<people.length;index++){
@@ -91,12 +98,12 @@ export function simulateBookedTagMatch(input:TagSimulationInput){
     input.wrestlers.get(p.personId)!.skills.inRingQuality))}))
   .sort((a,b)=>b.quality-a.quality||
     a.s.sideId.localeCompare(b.s.sideId,"en"))[0]!.s;
- const actualSide=injuries.some(i=>["MAJOR","SEVERE"].includes(i.severity)&&
-   layout.sides.find(x=>x.sideId===plannedSide)!.participants
-    .some(p=>p.personId===i.personId))?opponentSide.sideId:plannedSide;
- const injuryStoppage=actualSide!==plannedSide;
- const representative=(sideId:string)=>layout.sides.find(s=>s.sideId===sideId)!
-  .participants[0]!.personId;
+ const injuryStoppage=Boolean(findStoppageInjury(injuries,plannedSide===null?null:
+  layout.sides.find(s=>s.sideId===plannedSide)!.participants.map(p=>p.personId)));
+ const actualSide=injuryStoppage&&plannedSide!==null?opponentSide.sideId:plannedSide;
+ const representative=(sideId:string|null)=>layout.sides.find(s=>s.sideId===sideId)
+  ?.participants[0]?.personId??null;
+ const score=injuryStoppage?injuryStoppageScore(preliminary,input.plannedFinish):preliminary;
  const injury:InjuryResolutionPreview={
   stage:"POST_INJURY_PRE_INTERFERENCE_PRE_SHOW_FLOW",
   preInjury:score,injuries,injuryStoppage,
@@ -110,12 +117,11 @@ export function simulateBookedTagMatch(input:TagSimulationInput){
   input.interference??null,input.interferer??null);
  // Full participant consequence summaries. These are immutable calculated
  // evidence until the generic career settlement writer is implemented.
- const winnerSide=injuryStoppage?actualSide:plannedSide;
  const members=ids.map((personId,i)=>{
   const person=people[i]!;
   const injuryRecord=injuries.find(x=>x.personId===personId)??null;
   const won=layout.sides.find(x=>x.participants.some(p=>p.personId===personId))!
-   .sideId===winnerSide;
+   .sideId===actualSide;
   const load=score.actualLengthMinutes*(input.intent==="HIGH_RISK"?.72:
    input.intent==="EPIC"?.62:.48)*(1.15-person.skills.stamina/220);
   const wear=score.actualLengthMinutes*(input.intent==="HIGH_RISK"?.018:
@@ -124,20 +130,16 @@ export function simulateBookedTagMatch(input:TagSimulationInput){
    ({MINOR:35,MODERATE:50,MAJOR:65,SEVERE:80})[injuryRecord.severity]:0;
   const injuryWear=injuryRecord?
    ({MINOR:.5,MODERATE:1.5,MAJOR:3,SEVERE:5})[injuryRecord.severity]:0;
-  const momentumDelta=won?
-   ({SUBMISSION:1.55,CLEAN_PIN:1.4,FLASH_PIN:.95,PROTECTED_FINISH:.7,
-     DISQUALIFICATION:.55,COUNT_OUT:.55,FOREIGN_OBJECT:.95,INJURY_STOPPAGE:.35})[final.actualFinish]:
-    score.criticalRatingStars>=4?.35:
-    ({SUBMISSION:-.6,CLEAN_PIN:-.45,FLASH_PIN:-.15,PROTECTED_FINISH:0,
-      DISQUALIFICATION:-.05,COUNT_OUT:-.05,FOREIGN_OBJECT:-.2,INJURY_STOPPAGE:-.05})[final.actualFinish];
+  const momentumDelta=actualSide===null?
+   drawnMatchMomentumDelta(score.criticalRatingStars,final.crowdResponse):
+   won?winnerMomentumDelta(final.actualFinish):
+    loserMomentumDelta(final.actualFinish,score.criticalRatingStars>=4);
   const exposure=.025+input.mediaReach/3000+
     input.eventImportance/5000+(input.isMainEvent?.015:0);
   const recognitionGain=exposure*Math.max(.08,1-person.recognition/108);
   const crowdGain=Math.max(0,final.crowdResponse-55)/800;
   const performanceGain=Math.max(0,score.criticalRatingStars-2.5)*.035;
-  const winnerGain=won?
-    ({SUBMISSION:.013,CLEAN_PIN:.012,FLASH_PIN:.009,PROTECTED_FINISH:.006,
-      DISQUALIFICATION:.004,COUNT_OUT:.004,FOREIGN_OBJECT:.007,INJURY_STOPPAGE:.004})[final.actualFinish]:0;
+  const winnerGain=won?winnerPopularityGain(final.actualFinish):0;
   const poorPenalty=score.criticalRatingStars<1.75?.02:
     final.crowdResponse<32?.01:0;
   const popularityDelta=(crowdGain+performanceGain+winnerGain)*

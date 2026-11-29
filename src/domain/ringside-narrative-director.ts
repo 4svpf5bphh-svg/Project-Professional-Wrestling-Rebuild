@@ -3,6 +3,7 @@
  * These are instructions to a journalist, NOT claims that unseen spots aired.
  */
 import type {CompletedShowView,ShowResultEntry} from "../db/show-results-view.js";
+import {describeNoWinnerFinish} from "./show-match-story.js";
 import {wrestlingMatchIQ} from "./wrestling-iq.js";
 
 const concise=(s:string,max=130)=>s.trim().slice(0,max);
@@ -44,7 +45,9 @@ export function directRingsideMatch(e:ShowResultEntry):MatchDirection|null{
   "Show one plausible exchange or tactical counter, then move toward the finish.";
  const finish=e.outcome;
  const pin=" The defeated side's shoulders, NOT the winner's, are counted.";
- const decisive=finish==="CLEAN_PIN"?
+ const noWinner=m.winnerNames.length===0&&describeNoWinnerFinish(finish,m.format.startsWith("Iron Man Match · "));
+ const decisive=noWinner?noWinner+" The result leaves both sides without a win.":
+  finish==="CLEAN_PIN"?
   winner+" wins with a separate legal three-count. Any prior hold is released or escaped."+pin:
   finish==="FLASH_PIN"?
   winner+" snatches a sudden cradle or roll-up for three, not an impact finisher."+pin:

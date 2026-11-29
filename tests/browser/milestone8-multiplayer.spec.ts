@@ -2,6 +2,8 @@ import {randomUUID} from "node:crypto";
 import {resolve} from "node:path";
 import {expect,test,type Page} from "@playwright/test";
 import {postgresPool} from "../../src/db/postgres.js";
+import {readWrestlerCareer} from "../../src/db/wrestler-career.js";
+import {readWorldTalentRankings} from "../../src/db/world-records.js";
 import {withWorldTransaction} from "../../src/db/transaction.js";
 import {startMilestone8Host} from "../fixtures/milestone8-local-host.js";
 import {accessCode,disposableDatabaseUrl,managerId,promotionId,rivalManagerId,
@@ -9,7 +11,10 @@ import {accessCode,disposableDatabaseUrl,managerId,promotionId,rivalManagerId,
 
 test.skip(!process.env.PPW_M8_DATABASE_URL,"Use a migrated disposable PostgreSQL instance.");
 
-test("two signed managers retain private cards through World readiness and venue arbitration",async({page,browser})=>{
+const draws=process.env.PPW_M8_NO_WINNER_FINISHES==="1";
+
+test("two signed managers retain private cards through World readiness and venue arbitration"+
+ (draws?" with three no-winner finishes":""),async({page,browser})=>{
  const worldId="m8-two-managers-"+randomUUID();
  const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
  const db=postgresPool(database);
@@ -22,6 +27,9 @@ test("two signed managers retain private cards through World readiness and venue
     WHERE world_id=$1 AND promotion_id=$2 AND kind='BROADCAST'`,[worldId,rivalPromotionId]);
    await tx.query(`UPDATE ppw_booking_drafts SET show_day=3,venue_id='arena-0'
     WHERE world_id=$1 AND draft_id='atlas-1'`,[worldId]);
+   if(draws)await tx.query(`INSERT INTO ppw_championships(
+    world_id,promotion_id,championship_id,name,division,status,prestige)
+    VALUES($1,$2,'crown-tag','Crown Tag Championship','TAG','ACTIVE',70)`,[worldId,promotionId]);
   });
   const host=await startMilestone8Host(resolve(process.env.PPW_M8_APP_ROOT??"."),database,worldId);
   const rivalContext=await browser.newContext({ignoreHTTPSErrors:true,isMobile:true,
@@ -47,15 +55,32 @@ test("two signed managers retain private cards through World readiness and venue
      host.origin+"/api/card",{headers,data:{method,worldId,promotionId:scope,showId,...fields}});
     const edit=await (await call("load")).json();
     expect(edit.showId).toBe(showId);
-    const casting=people.map(personId=>({personId,contractId:"deal-"+personId}));
+    function match(slotId:string,sidesPeople:string[][],plannedFinish:string,
+     scriptedWinnerSide:string|null,championshipId?:string){
+     const sides=sidesPeople.map((side,i)=>({sideId:i===0?"A":"B",
+      participants:side.map(personId=>({personId,contractId:"deal-"+personId}))}));
+     const tag=sidesPeople[0]!.length===2;
+     return {slotId,payload:{matchType:tag?"TAG":"SINGLES",family:tag?"TEAMS":"INDIVIDUAL",
+      participants:sides.flatMap(side=>side.participants),sides,
+      scriptedWinnerSide,plannedFinish,intent:"COMPETITIVE",plannedLengthMinutes:14,
+      ...(championshipId?{championshipId}:{})}};
+    }
+    const drawCard=draws&&scope===promotionId;
+    const matches=drawCard?[
+     match("opener",people.map(id=>[id]),"DOUBLE_COUNT_OUT",null),
+     match("tag",[["aj-styles","kurt-angle"],["ricochet","cody-rhodes"]],
+      "DOUBLE_DISQUALIFICATION",null,"crown-tag"),
+     match("title",[["samoa-joe"],["will-ospreay"]],"TIME_LIMIT_DRAW",null,"crown-world"),
+    ]:[match("opener",people.map(id=>[id]),"CLEAN_PIN","B")];
     const save=await call("save",{requestId:"save-"+showId,expectedRevision:edit.worldRevision,
-     matches:[{slotId:"opener",payload:{matchType:"SINGLES",family:"INDIVIDUAL",
-      participants:casting,sides:[{sideId:"A",participants:[casting[0]]},
-       {sideId:"B",participants:[casting[1]]}],scriptedWinnerSide:"B",
-      plannedFinish:"CLEAN_PIN",intent:"COMPETITIVE",plannedLengthMinutes:14}}],
-     segments:[],runningOrder:["opener"]});
+     matches,segments:[],runningOrder:matches.map(m=>m.slotId)});
     const saved=await save.json();
     expect(saved,saved.error).toMatchObject({status:"APPLIED"});
+    if(drawCard){
+     await manager.reload();
+     const loaded=await (await call("load")).json();
+     expect(loaded.slots).toMatchObject(matches);
+    }
     const delegation=await (await call("setStaffContinuity",{
      requestId:"delegate-"+showId,expectedRevision:saved.revision,allowUnfinishedFallback:false,
      allowLogisticsFallback:true,permittedDays:[3],permittedVenueIds:["arena-0","arena-1"],
@@ -123,7 +148,32 @@ test("two signed managers retain private cards through World readiness and venue
    const evidence=await receipts();
    expect(evidence).toHaveLength(2);
    expect(evidence.map(row=>row.venue_id).sort()).toEqual(["arena-0","arena-1"]);
-   expect(evidence.map(row=>row.winner)).toEqual(["B","B"]);
+   expect(evidence.map(row=>row.winner)).toEqual(["B",draws?null:"B"]);
+   if(draws){
+    const completed=await (await read("results")).json();
+    expect(completed.entries.map((entry:{outcome:string})=>entry.outcome)).toEqual(
+     ["DOUBLE_COUNT_OUT","DOUBLE_DISQUALIFICATION","TIME_LIMIT_DRAW"]);
+    for(const entry of completed.entries)expect(entry.matchContext.winnerNames).toEqual([]);
+    expect(completed.entries[1].fallout.title).toMatchObject({
+     winnerName:null,priorHolderName:null,changed:false});
+    expect(completed.entries[2].fallout).toMatchObject({actualMinutes:14,title:{
+     winnerName:null,priorHolderName:"Samoa Joe",changed:false}});
+    const scope={worldId,promotionId,playerId:managerId};
+    for(const personId of ["samoa-joe","aj-styles","alex-shelley"]){
+     const career=await readWrestlerCareer(db.pool,{...scope,personId});
+     expect(career.summary).toMatchObject({matches:1,wins:0,losses:0,draws:1});
+     expect(career.recent[0]?.won).toBeNull();
+    }
+    const ranks=await readWorldTalentRankings(db.pool,scope);
+    expect(ranks.leaders.find(p=>p.personId==="samoa-joe")).toMatchObject({wins:0,losses:0,draws:1});
+    await withWorldTransaction(db.pool,async tx=>{
+     expect(await tx.query(`SELECT status,draws,side_a_wins,side_b_wins FROM ppw_programmes
+      WHERE world_id=$1 AND promotion_id=$2`,[worldId,promotionId])).toEqual([
+       {status:"ACTIVE",draws:1,side_a_wins:0,side_b_wins:0}]);
+     expect(await tx.query(`SELECT defenses FROM ppw_championship_reigns
+      WHERE world_id=$1 AND reign_id='initial-reign'`,[worldId])).toEqual([{defenses:0}]);
+    });
+   }
    const repeat=await page.request.post(host.origin+"/api/playtest-week",{headers:crown,
     data:{confirm:"ADVANCE_SHARED_WORLD",year:1,week:1}});
    expect(await repeat.json()).toMatchObject({status:"PUBLISHED"});
@@ -135,6 +185,11 @@ test("two signed managers retain private cards through World readiness and venue
    await rival.goto(host.origin+"/#/results");
    await expect(rival.getByRole("button",{name:/Atlas Live.*Read ringside report/})).toBeVisible();
    await expect(rival.getByRole("button",{name:/Ascension.*Read ringside report/})).toHaveCount(0);
+   if(draws){
+    await page.getByRole("button",{name:/Ascension.*Read ringside report/}).tap();
+    await expect(page.getByText("Time-limit draw",{exact:false}).first()).toBeVisible();
+    await expect(page.locator(".ppw-pulse-winner")).toHaveCount(0);
+   }
    expect(host.providerRequests).toBe(0);
   }finally{await rivalContext.close();await host.close();}
  }finally{await db.close();}

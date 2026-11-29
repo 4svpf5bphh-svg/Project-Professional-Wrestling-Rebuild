@@ -33,8 +33,9 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
    " got the decision, but the ending left the other side with plenty to complain about.";break;
   case "DISQUALIFICATION":story="The official called for the bell. "+
    winner+" took the win by disqualification.";break;
-  case "INJURY_STOPPAGE":story="The referee waved it off when injury halted the match. "+
-   winner+" took the decision.";break;
+  case "INJURY_STOPPAGE":story=entry.matchContext?.winnerNames.length?
+   "The referee waved it off when injury halted the match. "+winner+" took the decision.":
+   entry.summary;break;
   case "OVER_THE_TOP_ROPE":story=winner+" survived the final elimination.";break;
   default:story=entry.summary;
  }
@@ -44,7 +45,7 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
   if(title.changed)consequences.push(title.winnerName+
    " is the new "+title.name+" champion.");
   else if(!title.priorHolderName)consequences.push("The "+title.name+" remains vacant.");
-  else if(title.priorHolderName===title.winnerName)
+  else if(title.winnerName===null||title.priorHolderName===title.winnerName)
    consequences.push(title.priorHolderName+" retained the "+title.name+".");
   else consequences.push(title.priorHolderName+" kept the "+title.name+
    " despite the result. No championship changed hands.");

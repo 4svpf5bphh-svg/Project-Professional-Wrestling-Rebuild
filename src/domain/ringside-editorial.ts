@@ -1,3 +1,5 @@
+import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
+import {contradictsNoWinner,describeNoWinnerFinish,supportsNoWinnerFinish} from "./show-match-story.js";
 import {finishPropLabel} from "./bookable-match.js";
 import {readTerraPressQuestionTails,type TerraPressQuestionTails} from "./premium-media-scrum.js";
 /** A full-card editorial projection. It never writes simulation facts. */
@@ -65,8 +67,16 @@ export function ringsideStipulationNote(format:string){
  * invent a simultaneous tap-out/three-count (seen in real playtests).
  * This is prompt shaping from an existing result; it costs zero SQL/AI calls.
  */
-function verifiedStipulationNote(format:string,finish:string){
+function verifiedStipulationNote(format:string,finish:string,noWinner:boolean){
  const note=ringsideStipulationNote(format);
+ if(note?.stipulation==="IRON_MAN"&&noWinner&&finish==="INJURY_STOPPAGE")return {...note,
+  winningCondition:"The referee stopped the match on medical grounds with no decision.",
+  dramaticBeats:"Close at the recorded stoppage, before the clock expires.",
+ };
+ if(note?.stipulation==="IRON_MAN"&&finish==="TIME_LIMIT_DRAW")return {...note,
+  winningCondition:"Level on falls at the time limit. No winner or certified fall score.",
+  dramaticBeats:"Build clock pressure and end the bout with both sides level when time expires.",
+ };
  if(!note||note.stipulation!=="STEEL_CAGE"||!note.dramaticBeats)return note;
  const method=/(?:^|_)PIN(?:$|_)/.test(finish)?"certified pin":
   finish==="SUBMISSION"?"certified submission":null;
@@ -526,6 +536,11 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
    }
    const finish=source.outcome;
    const stipulated=source.matchContext?.format??"";
+   const noWinner=isNoWinnerMatchFinish(finish)||
+    (finish==="INJURY_STOPPAGE"&&source.matchContext&&winners.length===0);
+   if(noWinner&&(!supportsNoWinnerFinish(finish,slot.recap)||contradictsNoWinner(prose)||
+    /\b(?:pinned (?:him|her|them) for (?:the )?three|(?:deciding|decisive|match[- ]ending) (?:pinfall|three[- ]count|submission|tap[- ]out))\b/i.test(prose)))
+    throw new Error("Ringside contradicted the official no-winner finish");
    if(finish==="VERBAL_SURRENDER"){
     if(!/\b(?:i quit|verbally surrender(?:ed)?|surrender(?:ed)? aloud|said (?:the|those) words|spoke (?:the|those) words|admitted defeat aloud)\b/i.test(prose))
      throw new Error("I Quit finish must describe verbal surrender");
@@ -726,7 +741,8 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
     FIRST_BLOOD:"won after the opponent was the first to bleed",
     CASKET_CLOSE:"won by shutting the casket lid on the opponent"};
    const result=names.length?winner+" "+(finish[entry.outcome]??"won the match"):
-    "The contest ended without a recorded winning side";
+    (describeNoWinnerFinish(entry.outcome,format.startsWith("iron man match"))??
+     "The contest ended without a recorded winning side").replace(/\.$/,"");
    const weapon=entry.outcome==="FOREIGN_OBJECT"&&entry.matchContext?.finishProp?
     " The finish involved "+finishPropLabel(entry.matchContext.finishProp).toLowerCase()+".":"";
    const title=entry.fallout?.title;
@@ -736,7 +752,8 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
     " "+title.priorHolderName+" remains champion.":"";
    const quarter=entry.fallout?.ratingStars;
    const reaction=quarter!==undefined&&quarter>=4.25?
-    (entry.crowdResponse>=75?"The finish gave a strong match the payoff it deserved.":
+    (entry.crowdResponse>=75?(names.length?"The finish gave a strong match the payoff it deserved.":
+     "The crowd stayed with a strong match right through the finish.") :
      "The wrestling was worth a second look, even if the room never warmed to it."):
     quarter!==undefined&&quarter<2.5?
      (entry.crowdResponse>=75?"The finish got a reaction. The wrestling leading to it was less convincing.":
@@ -893,6 +910,8 @@ export function ringsideEditorialLens(e:ShowResultEntry):string{
   return "DQ foul; awarded winner";
  if(e.outcome==="COUNT_OUT")
   return "ringside count; awarded winner; no pin or tap";
+ if(isNoWinnerMatchFinish(e.outcome))
+  return "official draw; reactions from both sides; leave the result unresolved";
  if(e.outcome==="VERBAL_SURRENDER")
   return "resistance; spoken surrender, no tap";
  if(e.outcome==="RETRIEVAL"||e.outcome==="MOST_FALLS")
@@ -938,11 +957,16 @@ export function ringsideBrief(show:CompletedShowView,memory:RingsideMemory={prio
   audienceMood:crowdMood(show.crowdResponse),
   showFocus:directRingsideShow(show),
   slots:show.entries.map((e,i)=>{
-   const stipulation=e.matchContext?verifiedStipulationNote(e.matchContext.format,e.outcome):null;
+   const format=e.matchContext?.format??"";
+   const noWinner=isNoWinnerMatchFinish(e.outcome)||
+    (e.outcome==="INJURY_STOPPAGE"&&e.matchContext?.winnerNames.length===0);
+   const stipulation=verifiedStipulationNote(format,e.outcome,noWinner);
    const stipulationRules=stipulation&&certifiedActionOnly?
     {...stipulation,plausibleAction:undefined,dramaticBeats:undefined}:stipulation;
    return {
    editorialLens:ringsideEditorialLens(e),
+   ...(noWinner?{noWinner:describeNoWinnerFinish(e.outcome,format.startsWith("Iron Man Match · "))+
+    " Leave both sides without a win. Keep the existing champion or the vacancy. Use the supplied audience reaction."}:{}),
    ...(e.type==="MATCH"&&certifiedActionOnly?{}:{
     director:e.type==="MATCH"?directRingsideMatch(e):directRingsideAngle(e)
    }),
@@ -1031,22 +1055,18 @@ cannot score a pin; Muscle Buster may precede one. An earlier hold can
 set up a separate pin ONLY after the hold is released or escaped.
 In a pinfall match, nobody actually taps out; that ends the bout.
 Never count three with a locked hold or force shoulders down with a heel hook.
-DISQUALIFICATION is not a pin. COUNT_OUT: an opponent failed to return to the ring before the referee completed the ringside count. No pin, tap-out or last-man-standing knockout. A title does not change hands on a count-out. FOREIGN_OBJECT: use ONLY the verified
-match.bookedWeapon, if present. No invented substitute. Otherwise say
-concealed cheating, without naming a weapon. PROTECTED_FINISH implies
-no automatic outsider or weapon. INJURY_STOPPAGE is no pin/submission.
-I QUIT requires actual verbal surrender, often into a referee's
-microphone, never a tap or pin. The pressure should visibly escalate
-through resistance before one final "I quit"; no automatic blood,
-weapon or diagnosed injury. A standard Steel Cage has no ceiling or
-roof: make the wall/mesh/limited space affect plausible action,
-but NEVER claim cage escape wins if the record says pinfall.
-Iron Man ends when the clock expires with the most falls, not one
-normal cover; no invented exact score. Two out of Three Falls ends on
-the decisive second fall. Ladder/TLC wins require retrieval; Tables
-a table break; Last Man Standing an unanswered ten-count; First Blood
-the first bleeding; Casket the closed lid. Follow the slot's explicit
-stipulationRules if present.
+DISQUALIFICATION ends by referee decision. COUNT_OUT: the opponent fails the
+ringside count; the title stays put. FOREIGN_OBJECT: use match.bookedWeapon
+if supplied, otherwise describe concealed cheating without naming a weapon.
+PROTECTED_FINISH certifies no automatic run-in or weapon. INJURY_STOPPAGE ends
+on medical grounds. DQ, count-out and stoppage award no fall.
+I QUIT requires verbal surrender. Build resistance before the final "I quit";
+invent no blood, weapon or injury. A standard Steel Cage has no roof.
+Follow the certified condition, never award a cage escape on a recorded pin.
+Iron Man ends on the clock; no invented fall score. Two out of Three Falls
+requires the second fall. Ladder/TLC requires retrieval; Tables a table break;
+Last Man Standing a ten-count; First Blood bleeding; Casket a closed lid.
+Follow slot.stipulationRules and slot.noWinner when supplied.
 
 Angles are filmed scenes, NOT bouts. Use slot.director for each angle
 kind; a high-rated debut must feel like an arrival, interviews should

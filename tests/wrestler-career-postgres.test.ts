@@ -24,7 +24,7 @@ test("wrestler career is scoped, three-query and reproduces only verified comple
    promotionId,requestId:"claim",expectedRevision:1});
   const scope={worldId:world,playerId:player,promotionId,personId};
   const zero=await readWrestlerCareer(db.pool,scope);
-  assert.deepEqual(zero.summary,{matches:0,wins:0,losses:0,singles:0,tag:0,
+  assert.deepEqual(zero.summary,{matches:0,wins:0,losses:0,draws:0,singles:0,tag:0,
    ratedMatches:0,averageStars:null,bestStars:null,injuries:0});
   assert.deepEqual(zero.injuryHistory,[]);
   assert.equal(zero.liveAppearances[0]?.status,"DEBUT_ELIGIBLE");
@@ -139,7 +139,7 @@ test("wrestler career is scoped, three-query and reproduces only verified comple
   }};
   const view=await readWrestlerCareer(measured,scope);
   assert.equal(meter.assertBudget({maxQueries:4,maxResultBytes:7500}).queryCount,4);
-  assert.deepEqual(view.summary,{matches:1,wins:1,losses:0,singles:1,tag:0,
+  assert.deepEqual(view.summary,{matches:1,wins:1,losses:0,draws:0,singles:1,tag:0,
    ratedMatches:1,averageStars:4.25,bestStars:4.25,injuries:1});
   assert.equal(view.recent[0]?.showId,"career-show");
   assert.equal(view.recent[0]?.finish,"CLEAN_PIN");

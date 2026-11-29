@@ -2,6 +2,8 @@
  * server-side from canonical submitted card; never expose this as player API.
  */
 import {createHash} from "node:crypto";
+import {normalizeBookableMatch} from "../domain/bookable-match.js";
+import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
 import type {SegmentResult} from "../domain/segment-results.js";
 import type {SegmentConsequenceIntent} from "../domain/segment-consequences.js";
 export interface CompletedSegmentStory extends SegmentResult{
@@ -121,9 +123,16 @@ export async function recordCompletedShowInTransaction(
     const result=matchResults.get(slot.slot_id)!;
     // Historical receipt-only fixtures may lack complete optional booking
     // metadata. A typed card, however, must ALWAYS pass complete side proof.
-    const typed=p.matchType!==undefined||p.sides!==undefined;
+    const noWinner=isNoWinnerMatchFinish(p.plannedFinish);
+    const typed=noWinner||p.matchType!==undefined||p.sides!==undefined;
     const layout=typed?readCanonicalMatchLayout(raw):null;
     const format=layout?requireSupportedScoringLayout(layout):null;
+    if(noWinner){
+     normalizeBookableMatch(raw);
+     if(!evidenceByMatch.has(slot.slot_id)||result.actualWinnerSide!==null)
+      throw new Error("A no-winner finish requires authoritative evidence and a null winner");
+    }else if((typed&&result.actualWinnerSide===null)||isNoWinnerMatchFinish(result.actualFinish))
+     throw new Error("Completed result has no verified winning side");
     if(format&&typeof p.plannedFinish==="string"){
      const stipulated=readMatchStipulation(p.stipulation,format);
      if(!permittedStipulationFinishes(stipulated,format).includes(p.plannedFinish))
@@ -186,16 +195,16 @@ export async function recordCompletedShowInTransaction(
     if(exceptional&&!ev)
      throw new Error("Exceptional finish requires authoritative evidence");
     if(ev){
-     if(p.matchType!=="SINGLES"||!Array.isArray(p.participants)||
-      p.participants.length!==2||typeof p.scriptedWinner!=="string"||
+     if(format!=="SINGLES"||!layout||
+      (!noWinner&&typeof p.scriptedWinner!=="string")||
       typeof p.plannedFinish!=="string")
       throw new Error("Evidence requires complete canonical singles booking");
-     const participants=p.participants as {personId:string}[];
+     const participants=layout.participants;
      if("family" in ev.booking)throw new Error("Team evidence on a singles match");
      const singles=ev.booking as BookedSinglesOutcome;
      if(JSON.stringify(singles.participants)!==
        JSON.stringify(participants.map(x=>x.personId))||
-      singles.scriptedWinner!==p.scriptedWinner||
+      singles.scriptedWinner!==(noWinner?null:p.scriptedWinner)||
       singles.plannedFinish!==p.plannedFinish||
       singles.interferencePlannedOutcome!==
        ((p.interference as {plannedOutcome?:string}|undefined)?.plannedOutcome))

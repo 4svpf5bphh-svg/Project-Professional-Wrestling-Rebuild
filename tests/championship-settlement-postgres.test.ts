@@ -21,7 +21,7 @@ test("Canonical singles titles defend, transfer once on clean results and remain
  skip:!url?"No disposable PostgreSQL":false,
 },async()=>{
  const world="titles-"+randomUUID(),promotion="championship";
- const pool=postgresPool(url!,3);
+ const pool=postgresPool(url!,3),actor="champ-owner-"+randomUUID();
  const details=async() => withWorldTransaction(pool.pool,tx=>tx.query<{
    current_reign_id:string;status:string;person_id:string;defenses:number}>(`
    SELECT c.current_reign_id,r.status,r.person_id,r.defenses
@@ -30,7 +30,8 @@ test("Canonical singles titles defend, transfer once on clean results and remain
        AND r.championship_id=c.championship_id AND r.reign_id=c.current_reign_id
     WHERE c.world_id=$1`,[world]));
  const setupBout=async(show:string,winner:"A"|"B",finish:string,participants:[string,string])=>{
-  const eventWeek=show==="defense"?1:show==="change"?2:show==="cheat"?4:show==="dq"?5:3;
+  const eventWeek=show==="defense"?1:show==="change"?2:show==="cheat"?4:
+   show==="dq"?5:show==="countout"?6:3;
   await withWorldTransaction(pool.pool,async tx=>{
    await tx.query(`INSERT INTO ppw_booking_drafts
     (world_id,draft_id,promotion_id,year,week,status)
@@ -99,7 +100,6 @@ test("Canonical singles titles defend, transfer once on clean results and remain
   const old=await withWorldTransaction(pool.pool,tx=>tx.query<{status:string}>(`
    SELECT status FROM ppw_championship_reigns WHERE world_id=$1 AND reign_id='first'`,[world]));
   assert.equal(old[0]!.status,"ENDED");
-  const actor="champ-owner-"+randomUUID();
   await withWorldTransaction(pool.pool,async tx=>{
    await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[actor]);
    await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",
@@ -156,14 +156,12 @@ test("Canonical singles titles defend, transfer once on clean results and remain
   assert.deepEqual(await withWorldTransaction(pool.pool,tx=>
    settleCanonicalSinglesTitleContests(tx,dq.receipt,dq.booking)),{contests:1,transfers:0});
   assert.equal((await details())[0]!.person_id,"champ");
+ }finally{
   await withWorldTransaction(pool.pool,async tx=>{
    await tx.query("DELETE FROM ppw_player_attention_dismissals WHERE world_id=$1",[world]);
    await tx.query("DELETE FROM ppw_promotion_controls WHERE world_id=$1",[world]);
    await tx.query("DELETE FROM ppw_memberships WHERE world_id=$1",[world]);
    await tx.query("DELETE FROM ppw_players WHERE player_id=$1",[actor]);
-  });
- }finally{
-  await withWorldTransaction(pool.pool,async tx=>{
    for(const table of ["ppw_championship_contests","ppw_ledger_events",
     "ppw_completed_show_matches","ppw_completed_shows",
     "ppw_card_slots","ppw_booking_drafts",
@@ -204,7 +202,7 @@ test("vacant singles and 2v2v2 tag titles crown verified winners with private pa
      world_id,promotion_id,championship_id,name,division,status,prestige)
     VALUES($1,$2,'belt-s','World Championship','SINGLES','ACTIVE',75),
           ($1,$2,'belt-t','Tag Championship','TAG','ACTIVE',65)`,[world,promotion]);
-   for(const show of ["singles-show","tag-show"]){
+   for(const show of ["singles-show","tag-show","vacant-draw","held-draw"]){
     await tx.query(`INSERT INTO ppw_completed_shows(
       world_id,promotion_id,show_id,year,week,resolution_id,
       crowd_response,receipt_json,receipt_digest)
@@ -214,8 +212,10 @@ test("vacant singles and 2v2v2 tag titles crown verified winners with private pa
       world_id,show_id,match_id,position,crowd_response,
       actual_finish,actual_winner_side)
       VALUES($1,$2,'main',0,76,
-       CASE WHEN $2='tag-show' THEN 'CLEAN_PIN' ELSE 'RETRIEVAL' END,
-       CASE WHEN $2='tag-show' THEN 'C' ELSE 'A' END)`,[world,show]);
+       CASE WHEN $2='tag-show' THEN 'CLEAN_PIN'
+        WHEN $2='vacant-draw' THEN 'DOUBLE_COUNT_OUT'
+        WHEN $2='held-draw' THEN 'DOUBLE_DISQUALIFICATION' ELSE 'RETRIEVAL' END,
+       CASE WHEN $2='tag-show' THEN 'C' WHEN $2='singles-show' THEN 'A' END)`,[world,show]);
    }
   });
   const receipt=(showId:string):CompletedShowReceipt=>({
@@ -225,6 +225,14 @@ test("vacant singles and 2v2v2 tag titles crown verified winners with private pa
     actualFinish:showId==="tag-show"?"CLEAN_PIN":"RETRIEVAL",
     actualWinnerSide:showId==="tag-show"?"C":"A"}],segments:[]
   });
+  const drawReceipt=(showId:string,actualFinish:string):CompletedShowReceipt=>({
+   ...receipt(showId),matches:[{...receipt(showId).matches[0]!,actualFinish,actualWinnerSide:null}],
+  });
+  assert.deepEqual(await withWorldTransaction(db.pool,tx=>
+   settleCanonicalSinglesTitleContests(tx,drawReceipt("vacant-draw","DOUBLE_COUNT_OUT"),[{
+    slotId:"main",championshipId:"belt-s",participants:["a","b"]}])),{contests:1,transfers:0});
+  assert.equal((await readChampionshipDirectory(db.pool,world,player,promotion))
+   .titles.find(x=>x.championshipId==="belt-s")?.holderName,null);
   const singles=await withWorldTransaction(db.pool,tx=>
    settleCanonicalSinglesTitleContests(tx,receipt("singles-show"),[{
     slotId:"main",championshipId:"belt-s",participants:["a","b","c"]}]));
@@ -237,6 +245,11 @@ test("vacant singles and 2v2v2 tag titles crown verified winners with private pa
      {sideId:"C",personIds:["e","f"]}]
    }]));
   assert.deepEqual(tag,{contests:1,transfers:1});
+  assert.deepEqual(await withWorldTransaction(db.pool,tx=>
+   settleCanonicalTagTitleContests(tx,drawReceipt("held-draw","DOUBLE_DISQUALIFICATION"),[{
+    slotId:"main",championshipId:"belt-t",
+    sides:[{sideId:"A",personIds:["e","f"]},{sideId:"B",personIds:["a","c"]}],
+   }])),{contests:1,transfers:0});
   const first=await readChampionshipDirectory(db.pool,world,player,promotion);
   assert.equal(first.titles.length,2);
   assert.equal(first.titles.find(x=>x.championshipId==="belt-s")?.holderName,"Alpha",
@@ -246,7 +259,7 @@ test("vacant singles and 2v2v2 tag titles crown verified winners with private pa
   const contests=await withWorldTransaction(db.pool,tx=>tx.query<{
    prior_reign_id:string|null;title_changed:boolean}>(`
     SELECT prior_reign_id,title_changed FROM ppw_championship_contests
-    WHERE world_id=$1 ORDER BY championship_id`,[world]));
+    WHERE world_id=$1 AND title_changed ORDER BY championship_id`,[world]));
   assert.deepEqual(contests,[{prior_reign_id:null,title_changed:true},
    {prior_reign_id:null,title_changed:true}]);
   // Long-lived title lineages are keyset-paged, not sent in a World blob.

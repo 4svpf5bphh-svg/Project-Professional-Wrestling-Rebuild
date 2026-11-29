@@ -6,8 +6,10 @@ const original={matchType:"SINGLES",family:"INDIVIDUAL",
  participants:[alice,bob],sides:[{sideId:"A",participants:[alice]},
   {sideId:"B",participants:[bob]}],scriptedWinnerSide:"A",
  plannedFinish:"CLEAN_PIN",intent:"COMPETITIVE",plannedLengthMinutes:18};
+const draws=[["Double count-out","DOUBLE_COUNT_OUT"],
+ ["Double disqualification","DOUBLE_DISQUALIFICATION"],["Time-limit draw","TIME_LIMIT_DRAW"]] as const;
 for(const width of [320,390]){
- test("booker's actual object and referee bump round-trip in full-card booking at "+width+"px",async({page})=>{
+ test("decisive and no-winner finishes survive full-card saving and reloading at "+width+"px",async({page},testInfo)=>{
   await page.setViewportSize({width,height:844});
   let saved:Record<string,unknown>={...original},revision=5,saves=0;
   const planner={worldName:"Genesis",promotionName:"CWA",year:1,week:5,
@@ -42,7 +44,9 @@ for(const width of [320,390]){
      scriptedWinnerSide:"A",plannedFinish:"FOREIGN_OBJECT",
      finishProp:"SCREWDRIVER",refereeSpot:"REF_BUMP"});
     else {
-     expect(matches[0]?.payload).toMatchObject({scriptedWinnerSide:"A",plannedFinish:"COUNT_OUT"});
+     if(saves===1)expect(matches[0]?.payload).toMatchObject({scriptedWinnerSide:"A",plannedFinish:"COUNT_OUT"});
+     else expect(matches[0]?.payload).toMatchObject({scriptedWinnerSide:null,scriptedWinner:null,
+      plannedFinish:draws[saves-2]![1]});
      expect(matches[0]?.payload.finishProp).toBeUndefined();
      expect(matches[0]?.payload.refereeSpot).toBeUndefined();
     }
@@ -87,6 +91,27 @@ for(const width of [320,390]){
   await page.locator(".ppw-card-bar .ppw-expand").first().click();
   dialog=page.getByRole("dialog",{name:"Edit match"});
   await expect(dialog.getByRole("button",{name:"Count-out",exact:true})).toHaveAttribute("aria-pressed","true");
+  for(const [label] of draws){
+   await dialog.getByRole("button",{name:label,exact:true}).tap();
+   await expect(dialog.getByText("No winner will be recorded.")).toBeVisible();
+   await expect(dialog.getByText("Choose winner",{exact:true})).toHaveCount(0);
+   await expect(dialog.getByRole("button",{name:"+ Add run-in",exact:true})).toHaveCount(0);
+   await dialog.getByRole("button",{name:"Next · Staff briefing"}).tap();
+   await dialog.getByRole("button",{name:"Complete match"}).tap();
+   await page.getByRole("button",{name:/Save card|Save changes/}).tap();
+   await expect(page.getByText("Show card saved")).toBeVisible();
+   await page.reload();
+   await page.locator(".ppw-card-bar .ppw-expand").first().tap();
+   dialog=page.getByRole("dialog",{name:"Edit match"});
+   await expect(dialog.getByRole("button",{name:label,exact:true})).toHaveAttribute("aria-pressed","true");
+   await expect(dialog.getByText("No winner will be recorded.")).toBeVisible();
+  }
+  expect(saves).toBe(5);
+  await dialog.screenshot({path:testInfo.outputPath("time-limit-draw.png")});
+  await dialog.getByRole("button",{name:"Clean Pin",exact:true}).tap();
+  await expect(dialog.getByRole("button",{name:"Next · Staff briefing"})).toBeDisabled();
+  await dialog.getByRole("button",{name:"Alice",exact:true}).tap();
+  await expect(dialog.getByRole("button",{name:"Next · Staff briefing"})).toBeEnabled();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
    .toBeLessThanOrEqual(1);
  });

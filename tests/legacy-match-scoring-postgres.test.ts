@@ -419,8 +419,18 @@ test("original match rating/crowd run from only current-week relational context"
     assert.equal(countEvidence[0]!.receipt.actualFinish,"COUNT_OUT");
     assert.equal(countEvidence[0]!.receipt.actualWinnerSide,"B");
     await withWorldTransaction(db.pool,tx=>tx.query(
-     "UPDATE ppw_card_slots SET payload=jsonb_set(payload,'{plannedFinish}',to_jsonb('SUBMISSION'::text)) WHERE world_id=$1 AND draft_id=$2 AND slot_id='opening'",
-     [worldId,showId]));
+     `UPDATE ppw_card_slots SET payload=payload-'scriptedWinner'-'plannedLengthMinutes'
+       || jsonb_build_object('plannedFinish','TIME_LIMIT_DRAW')
+      WHERE world_id=$1 AND draft_id=$2 AND slot_id='opening'`,[worldId,showId]));
+    const beforeDraw=count.length;
+    const draw=await previewArchivedShowMatchScores(instrumented,input);
+    assert.equal(count.length-beforeDraw,8,"Draws use the existing programme-aware query budget");
+    assert.equal(draw.projections[0]!.score.actualLengthMinutes,18);
+    assert.equal(deriveArchivedMatchEvidence(draw)[0]!.receipt.actualWinnerSide,null);
+    await withWorldTransaction(db.pool,tx=>tx.query(
+     `UPDATE ppw_card_slots SET payload=$3::jsonb-'interference'
+       WHERE world_id=$1 AND draft_id=$2 AND slot_id='opening'`,
+     [worldId,showId,JSON.stringify(payload[0]!.payload)]));
     // A wrestler may have been injured in a rival's earlier resolved show,
     // but this promotion's already locked booking must remain authoritative.
     const otherPromotion="other-injury-"+id,injuryShow="injury-show-"+id;

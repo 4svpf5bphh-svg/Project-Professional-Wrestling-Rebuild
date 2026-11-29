@@ -1,15 +1,48 @@
 import {finishPropLabel,type FinishProp,type RefereeSpot} from "./bookable-match.js";
 
+import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
+
+export function describeNoWinnerFinish(finish:string,ironMan=false):string|null{
+ switch(finish){
+  case "DOUBLE_COUNT_OUT":return "Neither side returned to the ring before the referee completed the count. Both sides were counted out.";
+  case "DOUBLE_DISQUALIFICATION":return "The referee disqualified both sides and called for the bell.";
+  case "TIME_LIMIT_DRAW":return ironMan?
+   "Time expired with the sides level on falls, ending the Iron Man match in a draw.":
+   "The time limit expired without a deciding fall.";
+  case "INJURY_STOPPAGE":return "The match was stopped because of an injury. The referee awarded no decision.";
+  default:return null;
+ }
+}
+
+/** Shared checks for editorial copy describing a result without a winning side. */
+export function supportsNoWinnerFinish(finish:string,prose:string):boolean{
+ switch(finish){
+  case "DOUBLE_COUNT_OUT":return /\b(?:double count[- ]out|both[^.!?]{0,65}counted out)\b/i.test(prose);
+  case "DOUBLE_DISQUALIFICATION":return /\b(?:double (?:disqualification|DQ)|(?:disqualified both|both[^.!?]{0,65}disqualified))\b/i.test(prose);
+  case "TIME_LIMIT_DRAW":return /\b(?:time[- ]limit draw|(?:time|clock)[^.!?]{0,30}(?:expir(?:ed|es|y)|ran out)|(?:level|tied) on falls)\b/i.test(prose);
+  case "INJURY_STOPPAGE":return /\b(?:stoppage|stopped (?:the|this) (?:bout|match|contest)|(?:bout|match|contest) was stopped)\b/i.test(prose);
+  default:return false;
+ }
+}
+export function contradictsNoWinner(prose:string):boolean{
+ return /\b(?:won|wins|victorious|defeated|prevailed|took the decision|awarded (?:the |a )?(?:win|victory|decision)|(?:secured|earned|claimed|snatched|took|sealed) (?:the |a |an )?(?:\w+ )?(?:win|victory)|became (?:the )?(?:new )?champion|crowned (?:a |the )?(?:new )?champion)\b/i.test(
+  prose.replace(/\b(?:nobody|no one|neither (?:side|team|wrestler|competitor)) (?:won|wins|prevailed)\b/gi,""));
+}
+
 /** Deterministic wrestling result copy derived from the finished match only.
  * No hallucinated signature moves, crowd events or surprise stipulations.
  */
 export function describeMatchFinish(input:{
  actualFinish:string;actualWinnerSide:string|null;
  winnerNames:readonly string[];participants:readonly string[];
- finishProp?:FinishProp;refereeSpot?:RefereeSpot;
+ ironMan?:boolean;finishProp?:FinishProp;refereeSpot?:RefereeSpot;
 }):{headline:string;summary:string}{
  const winners=input.winnerNames;
  const finish=input.actualFinish;
+ if(isNoWinnerMatchFinish(finish))return {
+  headline:MATCH_FINISH_LABELS[finish]!,
+  summary:describeNoWinnerFinish(finish,input.ironMan)!,
+ };
  const headline=winners.length?winners.join(" & ")+" victorious":
   input.participants.length?input.participants.join(" vs "):"The contest";
  const descriptions:Record<string,string>={
@@ -36,7 +69,8 @@ export function describeMatchFinish(input:{
   descriptions[finish]??"The referee brought the match to a close.")+
   (["FOREIGN_OBJECT","PROTECTED_FINISH"].includes(finish)&&
    input.refereeSpot==="REF_BUMP"?" The referee was knocked down before the decision.":"");
- if(finish==="INJURY_STOPPAGE")return {headline,summary:base};
+ if(finish==="INJURY_STOPPAGE")return {headline,summary:input.actualWinnerSide===null?
+  describeNoWinnerFinish(finish)!:base};
  if(!winners.length)return {headline,summary:base};
  return {headline,summary:base+" "+winners.join(" & ")+" took the decision."};
 }

@@ -4,7 +4,7 @@ import {sideIdAt,type MatchSideId} from "./match-sides.js";
  */
 export interface BookedMultiIndividualOutcome{
  family:"INDIVIDUAL";participants:readonly string[];
- scriptedWinnerSide:MatchSideId;plannedFinish:string;
+ scriptedWinnerSide:MatchSideId|null;plannedFinish:string;
  ruleset?:"STANDARD"|"ELIMINATION";eliminationOrder?:readonly MatchSideId[];
 }
 export interface ResolvedMultiIndividualEvidence{
@@ -30,7 +30,7 @@ export function verifyMultiIndividualEvidence(
    new Set(eliminated).size!==eliminated.length||
    eliminated.some(s=>s===booking.scriptedWinnerSide||!allowed.includes(s))):
    eliminated.length!==0)||
-  !allowed.includes(booking.scriptedWinnerSide)||
+  booking.scriptedWinnerSide===null||!allowed.includes(booking.scriptedWinnerSide)||
   !allowed.includes(resolved.actualWinnerSide))
   throw new Error("Invalid canonical multi-person match evidence");
  if(resolved.medical){

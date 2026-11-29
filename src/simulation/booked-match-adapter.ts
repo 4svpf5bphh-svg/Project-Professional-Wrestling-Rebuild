@@ -6,7 +6,7 @@ import {
   normalizeMatchStyle,type MatchStyleSkillProfile,
 } from "./legacy/match-style.js";
 import {
-  defaultPlannedFinishForIntent,isBookableMatchFinish,resolveBookedFinishCheater,
+  defaultPlannedFinishForIntent,isBookableMatchFinish,isNoWinnerMatchFinish,resolveBookedFinishCheater,
   type MatchFinish,
 } from "./legacy/match-finishes.js";
 import type {MatchIntent,MatchStyleProfile} from "./legacy/types.js";
@@ -18,7 +18,7 @@ export interface WrestlerSimReadiness {
   skills:MatchStyleSkillProfile;fatigue:number;wear:number;
 }
 export interface AdaptedBookedMatch {
-  personIds:[string,string];contractIds:[string,string];winnerId:string;
+  personIds:[string,string];contractIds:[string,string];winnerId:string|null;
   intent:MatchIntent;style:MatchStyleProfile;explicitStyle:boolean;plannedFinish:MatchFinish;
   finishCheaterId:string|null;plannedLengthMinutes:number;
   styleEvaluations:ReturnType<typeof evaluateMatchStyleExecution>[];
@@ -39,10 +39,8 @@ export function adaptBookedSinglesMatch(payload:unknown,
     throw new Error("Legacy singles adapter cannot score team matches");
   const people=readCardParticipants(payload);
   const ids=[people[0]!.personId,people[1]!.personId] as [string,string];
-  const authoredWinner=p.scriptedWinner??layout.sides.find(
-    x=>x.sideId===layout.scriptedWinnerSide)!.participants[0]!.personId;
-  if(typeof authoredWinner!=="string"||!ids.includes(authoredWinner))
-    throw new Error("Player-authored scripted winner required; simulation may not choose it");
+  const authoredWinner=layout.sides.find(
+    x=>x.sideId===layout.scriptedWinnerSide)?.participants[0]?.personId??null;
   const intent=p.intent===undefined?"COMPETITIVE":p.intent;
   if(typeof intent!=="string"||!INTENTS.has(intent as MatchIntent))
     throw new Error("Unknown legacy match intent");
@@ -54,10 +52,10 @@ export function adaptBookedSinglesMatch(payload:unknown,
     normalizeMatchStyle(p.style as MatchStyleProfile);
   const finish=p.plannedFinish===undefined?defaultPlannedFinishForIntent(typedIntent):
     p.plannedFinish;
-  if(!isBookableMatchFinish(finish))
+  if(!isBookableMatchFinish(finish)||(authoredWinner===null)!==isNoWinnerMatchFinish(finish))
     throw new Error("Only original bookable finishes may be planned");
   const winnerSide=authoredWinner===ids[0]?"A":"B";
-  const cheater=resolveBookedFinishCheater(finish,winnerSide,[ids[0]],[ids[1]],
+  const cheater=authoredWinner===null?null:resolveBookedFinishCheater(finish,winnerSide,[ids[0]],[ids[1]],
     typeof p.cheatingWrestlerId==="string"?p.cheatingWrestlerId:null);
   const records=ids.map(id=>{
     const record=talent.get(id);

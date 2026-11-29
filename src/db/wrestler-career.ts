@@ -8,7 +8,7 @@ import {readInjuryIncidents,type InjuryIncident} from "../domain/career-injury-i
 export interface CareerScope{worldId:string;playerId:string;promotionId:string;personId:string}
 export interface CareerMatch{
  showId:string;matchId:string;showName:string;promotion:string;
- year:number;week:number;format:"SINGLES"|"TAG";won:boolean;
+ year:number;week:number;format:"SINGLES"|"TAG";won:boolean|null;
  stars:number|null;minutes:number|null;finish:string;
  injury:string|null;weeksOut:number|null;
  /** Null means surviving evidence does not identify partners/opponents. */
@@ -16,7 +16,7 @@ export interface CareerMatch{
 }
 export interface CareerView{
  personId:string;
- summary:{matches:number;wins:number;losses:number;singles:number;tag:number;
+ summary:{matches:number;wins:number;losses:number;draws:number;singles:number;tag:number;
   ratedMatches:number;averageStars:number|null;bestStars:number|null;injuries:number};
  recent:CareerMatch[];
  /** Verified physical appearances: video-only promotion cannot establish a debut. */
@@ -36,11 +36,11 @@ export interface CareerView{
 const id=(s:string)=>typeof s==="string"&&s.length>0&&s.length<=200;
 type MatchRow={
  show_id:string;match_id:string;show_name:string|null;promotion_name:string;
- year:number;week:number;format:"SINGLES"|"TAG";won:boolean;
+ year:number;week:number;format:"SINGLES"|"TAG";won:boolean|null;
  rating_stars:string|null;actual_minutes:number|null;actual_finish:string;
  injury_severity:string|null;injury_weeks_out:number|null;
  lineup_json:unknown;injury_history:unknown;
- total_matches:string;total_wins:string;total_singles:string;total_tags:string;
+ total_matches:string;total_wins:string;total_draws:string;total_singles:string;total_tags:string;
  total_rated:string;average_stars:string|null;best_stars:string|null;total_injuries:string;
 };
 export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope):Promise<CareerView>{
@@ -112,6 +112,7 @@ export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope)
    "SELECT career.*,injury_summary.injury_history,",
    "count(*) OVER()::text AS total_matches,",
    "count(*) FILTER(WHERE won) OVER()::text AS total_wins,",
+   "count(*) FILTER(WHERE won IS NULL) OVER()::text AS total_draws,",
    "count(*) FILTER(WHERE format='SINGLES') OVER()::text AS total_singles,",
    "count(*) FILTER(WHERE format='TAG') OVER()::text AS total_tags,",
    "count(rating_stars) OVER()::text AS total_rated,",
@@ -209,9 +210,9 @@ export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope)
   });
   const total=matches[0];
   const n=(v:string|null|undefined)=>v==null?0:Number(v);
-  const count=n(total?.total_matches),wins=n(total?.total_wins);
+  const count=n(total?.total_matches),wins=n(total?.total_wins),draws=n(total?.total_draws);
   const record={personId:scope.personId,
-   summary:{matches:count,wins,losses:count-wins,
+   summary:{matches:count,wins,losses:count-wins-draws,draws,
     singles:n(total?.total_singles),tag:n(total?.total_tags),
     ratedMatches:n(total?.total_rated),
     averageStars:total?.average_stars==null?null:Number(total.average_stars),

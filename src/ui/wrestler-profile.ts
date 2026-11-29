@@ -548,6 +548,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     ["MATCHES",String(career.summary.matches)],
     ["WINS",String(career.summary.wins)],
     ["LOSSES",String(career.summary.losses)],
+    ...(career.summary.draws?[["DRAWS",String(career.summary.draws)]]:[]),
     ["SINGLES",String(career.summary.singles)],
     ["TAG",String(career.summary.tag)],
     ["AVG RATING",career.summary.averageStars===null?
@@ -586,17 +587,18 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    else{
     const rail=el("div","ppw-career-form-rail");
     rail.setAttribute("aria-label","Recent results, newest first: "+
-     form.sequence.map(outcome=>outcome==="W"?"Win":"Loss").join(", "));
+     form.sequence.map(outcome=>outcome==="D"?"Draw":outcome==="W"?"Win":"Loss").join(", "));
     for(const [i,outcome] of form.sequence.entries()){
-     const chip=el("span","ppw-career-form-chip "+(outcome==="W"?
+     const chip=el("span","ppw-career-form-chip "+(outcome==="D"?"":outcome==="W"?
       "ppw-career-form-win":"ppw-career-form-loss"),outcome);
      chip.title="Match "+(i+1)+(i===0?" (most recent)":"")+
-      ": "+(outcome==="W"?"Win":"Loss");
+      ": "+(outcome==="D"?"Draw":outcome==="W"?"Win":"Loss");
      rail.append(chip);
     }
     formSection.append(rail,
      el("p","ppw-career-form-record",form.wins+" wins · "+
-      form.losses+" losses in the last "+form.recentCount+
+      form.losses+" losses"+(form.draws?" and "+form.draws+" draws":"")+
+      " in the last "+form.recentCount+
       " completed match"+(form.recentCount===1?"":"es")));
     if(form.currentRun&&form.currentRun.length>=2){
      formSection.append(el("p","ppw-career-form-run",
@@ -724,8 +726,9 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     "No completed matches on record yet."));
    for(const match of career.recent){
     const row=el("article","ppw-profile-career-match");
-    const outcome=el("span","ppw-profile-career-outcome "+(match.won?
-     "ppw-profile-career-win":"ppw-profile-career-loss"),match.won?"WIN":"LOSS");
+    const outcome=el("span","ppw-profile-career-outcome "+(match.won===null?"":
+     match.won?"ppw-profile-career-win":"ppw-profile-career-loss"),
+     match.won===null?"DRAW":match.won?"WIN":"LOSS");
     const top=el("div","ppw-profile-career-matchtop");
     top.append(outcome,el("strong","",match.showName),
      el("span","ppw-profile-career-stars",

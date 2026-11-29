@@ -932,6 +932,12 @@ jobs:
         run: |
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0171_career_projects.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0171_career_projects.sql
+      - name: Verify no-winner settlement schema and migration retry
+        env:
+          PGPASSWORD: ppw_test
+        run: |
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0172_no_winner_match_results.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0172_no_winner_match_results.sql
       - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
         env:
           PGPASSWORD: ppw_test
@@ -946,6 +952,7 @@ jobs:
           node scripts/ppw.mjs playtest milestone9-business.spec.ts
           node scripts/ppw.mjs playtest milestone8-authenticated.spec.ts
           node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
+          PPW_M8_NO_WINNER_FINISHES=1 node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
           node scripts/ppw.mjs playtest milestone10-fans-decide.spec.ts
           node scripts/ppw.mjs playtest milestone11-making-stars.spec.ts
           node scripts/ppw.mjs playtest milestone11-career-commitment.spec.ts

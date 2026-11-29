@@ -4,7 +4,7 @@
  * Pure after-medical preview; no permanent results or contract charges.
  */
 import type {InjuryResolutionPreview} from "./match-injuries.js";
-import type {MatchFinish} from "./match-finishes.js";
+import {isNoWinnerMatchFinish,type MatchFinish} from "./match-finishes.js";
 
 export interface BookedInterference {
   personId:string;
@@ -20,8 +20,8 @@ export interface InterfererReadiness {
 }
 export interface InterferenceResolutionPreview {
   stage:"POST_INTERFERENCE_PRE_SHOW_FLOW";
-  plannedWinnerId:string;
-  actualWinnerId:string;
+  plannedWinnerId:string|null;
+  actualWinnerId:string|null;
   plannedFinish:MatchFinish;
   actualFinish:MatchFinish;
   injuryStoppage:boolean;
@@ -69,6 +69,8 @@ export function previewArchivedInterference(
     actualFinish:injury.actualFinish,injuryStoppage:injury.injuryStoppage,
     crowdResponse:injury.crowdResponse,interference:null,
   };
+  if(isNoWinnerMatchFinish(injury.plannedFinish))
+    throw new Error("A no-winner finish cannot include outside interference");
   if(!booked.personId || (booked.aidedSide!=="A"&&booked.aidedSide!=="B")||
      (booked.plannedOutcome!=="SUCCESS"&&booked.plannedOutcome!=="THWARTED"))
     throw new Error("Invalid booked interference");

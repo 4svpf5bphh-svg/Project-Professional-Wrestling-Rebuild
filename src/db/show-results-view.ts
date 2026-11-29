@@ -443,6 +443,7 @@ export async function readCompletedShowView(
    const {headline,summary}=describeMatchFinish({
     actualFinish:match.actualFinish,actualWinnerSide:match.actualWinnerSide,
     winnerNames,participants:participants.map(name),
+    ironMan:matchContext?.format.startsWith("Iron Man Match · "),
     finishProp:matchContext?.finishProp,refereeSpot:matchContext?.refereeSpot,
    });
    entries.push({slotId:match.matchId,position:match.position,type:"MATCH",

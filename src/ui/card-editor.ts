@@ -23,7 +23,8 @@ import {createWrestlerCard} from "./wrestler-card.js";
 import {createTalentFilterFrame} from "./talent-filter-controls.js";
 import {SEGMENT_BOOKING_RULES} from "../domain/segment-booking.js";
 import {tournamentBoutLabel} from "../domain/tournament-bracket.js";
-import {matchCastingReadiness,angleCastingReadiness,angleCastStageReadiness,reservedPickerPeople} from "./card-booking-readiness.js";
+import {matchCastingReadiness,matchCastStageReadiness,angleCastingReadiness,angleCastStageReadiness,reservedPickerPeople} from "./card-booking-readiness.js";
+import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
 import {MATCH_STYLE_DIMENSIONS,type MatchStyleDimension} from "../simulation/legacy/match-style.js";
 import {MATCH_STIPULATIONS,compatibleStipulations,
  permittedStipulationFinishes,stipulationInjuryRisk,
@@ -155,7 +156,7 @@ function field(label:string,control:HTMLElement){
  const wrapper=el("label","ppw-field");
  wrapper.append(el("span","",label),control);return wrapper;
 }
-function nice(value:string){return value.replaceAll("_"," ").toLowerCase()
+function nice(value:string){return MATCH_FINISH_LABELS[value]??value.replaceAll("_"," ").toLowerCase()
  .replace(/(^|\s)\S/g,x=>x.toUpperCase());}
 function containDialogFocus(sheet:HTMLElement,event:KeyboardEvent){
  if(event.key!=="Tab")return;
@@ -663,7 +664,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(!picker||!p.available)return;
   if(picker.role==="RUN_IN"){
    const match=matches.get(picker.slotId);
-   if(!match)return;
+   if(!match||match.winnerSide===null||isNoWinnerMatchFinish(match.plannedFinish))return;
    if(assignedIds(match).includes(p.personId)){
     error="A run-in needs someone outside the match.";render();return;
    }
@@ -1651,8 +1652,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     (segment&&angleCastingReadiness(segment).complete&&Boolean(segment.programmeId))){
     const facts=el("div","ppw-card-booked-facts");
     if(m){
-     const winner=m.teams[m.winnerSide]?.filter(
+     const winner=m.winnerSide===null?null:m.teams[m.winnerSide]?.filter(
       (person):person is PersonPick=>person!==null).map(selectedName).join(" & ");
+     if(isNoWinnerMatchFinish(m.plannedFinish))facts.append(el("span","","No winner · "+nice(m.plannedFinish)));
      if(winner)facts.append(el("span","","Planned winner · "+winner));
      if(m.championshipId){
       const title=view.championships.find(c=>c.championshipId===m.championshipId);
@@ -2062,6 +2064,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      }
     }
      const controls=el("div","ppw-control-grid");
+    const noWinner=isNoWinnerMatchFinish(m.plannedFinish);
     const winnerPicker=el("fieldset","ppw-winner-picker");
     winnerPicker.append(el("legend","","Choose winner"));
     if(m.teams.length>6){
@@ -2079,7 +2082,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      choice.setAttribute("aria-pressed",String(active));
      winnerPicker.append(choice);
     }
-    controls.append(winnerPicker);
+    if(noWinner)controls.append(el("p","ppw-angle-guidance ppw-winner-picker","No winner will be recorded."));
+    else controls.append(winnerPicker);
     // A solo/relationship/faction storyline is linked explicitly, never
     // inferred from a wrestler's mere appearance in an unrelated match.
     // The server rechecks active story ownership and actual match cast.
@@ -2113,15 +2117,24 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      return note;
     })();
     controls.append(field("Finish",selector(m.plannedFinish,
-     permittedStipulationFinishes(m.stipulation??"STANDARD",simFormat)
-      .map(x=>[x,x==="COUNT_OUT"?"Count-out":nice(x)]),
+     permittedStipulationFinishes(m.stipulation??"STANDARD",simFormat,{
+      elimination:m.elimination,tournament:Boolean(m.tournamentId),
+     }).map(x=>[x,nice(x)]),
       v=>{
        if(v===m.plannedFinish)return;
        if((m.cheatingWrestlerId||m.finishProp||m.refereeSpot)&&
         !window.confirm("Changing the finish will clear the scripted cheating, weapon and referee details. Continue?"))
         return false;
+       const leavesNoWinner=isNoWinnerMatchFinish(v);
+       if(leavesNoWinner&&m.interference&&
+        !window.confirm("This finish removes the scripted run-in. Continue?"))return false;
+       if(leavesNoWinner){
+        explicitlyScripted.delete(slotId);
+        openRunIns.delete(slotId);
+       }
        edit(m,{plannedFinish:v,cheatingWrestlerId:undefined,
-        finishProp:undefined,refereeSpot:undefined});
+        finishProp:undefined,refereeSpot:undefined,
+        ...(leavesNoWinner?{winnerSide:null,interference:undefined}:{})});
       },!mutable())));
     if(m.plannedFinish==="FOREIGN_OBJECT")
      controls.append(field("Weapon used",selector(m.finishProp??"",
@@ -2132,8 +2145,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       [["","Standard officiating"],...REFEREE_SPOTS.map(x=>[x.value,x.label])],
       v=>edit(m,{refereeSpot:v?v as RefereeSpot:undefined}),!mutable())));
     const cheatingSide=m.plannedFinish==="FOREIGN_OBJECT"?m.winnerSide:
-     m.plannedFinish==="DISQUALIFICATION"?1-m.winnerSide:-1;
-    if(m.format==="SINGLES"&&cheatingSide>=0){
+     m.plannedFinish==="DISQUALIFICATION"&&m.winnerSide!==null?1-m.winnerSide:-1;
+    if(m.format==="SINGLES"&&cheatingSide!==null&&cheatingSide>=0){
      const cheaters=m.teams[cheatingSide]!.filter((p):p is PersonPick=>p!==null);
      controls.append(field(m.plannedFinish==="DISQUALIFICATION"?
       "Who gets caught cheating?":"Who uses the foreign object?",
@@ -2169,7 +2182,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     body.append(controls);
     // One direct run-in choice in Script, never another nested accordion.
     // An existing authored run-in always exposes its fields on reopening.
-    if(m.format==="SINGLES"||m.format==="TAG"){
+    if(!noWinner&&(m.format==="SINGLES"||m.format==="TAG")){
      const run=el("section","ppw-run-in");
      const active=Boolean(m.interference)||openRunIns.has(slotId);
      const heading=el("div","ppw-run-in-header");
@@ -2313,7 +2326,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(m.format!=="BATTLE_ROYAL"){
      const label=el("label","ppw-check");
      const check=document.createElement("input");
-     check.type="checkbox";check.checked=m.elimination;check.disabled=!mutable();
+     check.type="checkbox";check.checked=m.elimination;check.disabled=!mutable()||noWinner;
      check.onchange=()=>edit(m,{elimination:check.checked});
      label.append(check,el("span","","Elimination rules"));
      elimination.append(label);
@@ -2356,11 +2369,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      // Both booking approaches edit the same typed models and submit through
      // the existing save, World revision, eligibility and consent pipeline.
      const readiness=m?matchCastingReadiness(m):angleCastingReadiness(segment!);
-     const stage=slotBookingSteps.get(slotId)??(readiness.complete?"OUTCOME":"CAST");
+     const matchCast=m?matchCastStageReadiness(m):null;
+     const stage=slotBookingSteps.get(slotId)??((matchCast??readiness).complete?"OUTCOME":"CAST");
      const quick=Boolean(m&&quickSlots.has(slotId));
-     const hasWinner=!quick||explicitlyScripted.has(slotId);
-     const castReadiness=stage==="CAST"&&!m?
-      angleCastStageReadiness(segment!):readiness;
+     const hasOutcome=!m||isNoWinnerMatchFinish(m.plannedFinish)||
+      m.winnerSide!==null&&(!quick||explicitlyScripted.has(slotId));
+     const castReadiness=matchCast??(stage==="CAST"?
+      angleCastStageReadiness(segment!):readiness);
      const guide=el("section","ppw-guide-booking");
      guide.dataset.step=stage;
      if(quick)guide.dataset.quick="true";
@@ -2387,7 +2402,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        if(quick){quickSlots.delete(slotId);slotBookingSteps.set(slotId,"SETUP");}
        else{
         quickSlots.add(slotId);
-        slotBookingSteps.set(slotId,readiness.complete?"OUTCOME":"CAST");
+        slotBookingSteps.set(slotId,castReadiness.complete?"OUTCOME":"CAST");
        }
        resetGuideScroll=true;render();
       },false,"ppw-booking-mode-switch"));
@@ -2752,7 +2767,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
           el("span","","Additional talent fees · $"+Math.round(fees.amount).toLocaleString("en-GB")+
            (fees.complete?" estimated":" + unknown")));
          if(warning)summary.append(el("strong","",warning.title));
-         if(hasWinner)for(const term of previewMatchCreativeTerms(m,roster))
+         if(hasOutcome)for(const term of previewMatchCreativeTerms(m,roster))
           summary.append(el("span","",term.message));
          guide.append(summary);
          extraContent.prepend(direction);
@@ -2889,10 +2904,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
          targetPresence:segment.targetPresence});
        actions.append(button(quick?"Review staff advice":"Next · Staff briefing",()=>{
         slotBookingSteps.set(slotId,"REVIEW");resetGuideScroll=true;render();
-       },!mutable()||!readiness.complete||!sequenceReady||!hasWinner,
+       },!mutable()||!readiness.complete||!sequenceReady||!hasOutcome,
        quick?"ppw-guide-back":"ppw-primary ppw-booking-done"));
        if(quick)actions.append(button("Add match to card",()=>endWizard(slotId),
-        !mutable()||!readiness.complete||!hasWinner,"ppw-primary ppw-booking-done"));
+        !mutable()||!readiness.complete||!hasOutcome,"ppw-primary ppw-booking-done"));
        guide.append(actions);
       }else{
        const brief=el("section","ppw-guide-staff-review");
@@ -2902,8 +2917,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
          el("p","",nice(m.plannedFinish)+" · "+
           MATCH_STIPULATIONS.find(s=>s.value===(m.stipulation??"STANDARD"))!.label+
           " · "+m.plannedLengthMinutes+" min"),
-         el("p","","Winner · "+m.teams[m.winnerSide]!
-          .filter((p):p is PersonPick=>p!==null).map(selectedName).join(" & ")));
+         el("p","",m.winnerSide===null?"No winner":
+          "Winner · "+m.teams[m.winnerSide]!
+           .filter((p):p is PersonPick=>p!==null).map(selectedName).join(" & ")));
         if(m.championshipId){
          const title=view.championships.find(c=>c.championshipId===m.championshipId);
          overview.append(el("p","","Championship · "+(title?.name??"Selected championship")));
@@ -3148,7 +3164,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        },false,"ppw-guide-back"));
        actions.append(button(m?"Complete match":"Complete angle",()=>{
         endWizard(slotId);
-       },!mutable()||!readiness.complete||!hasWinner,"ppw-primary ppw-booking-done"));
+       },!mutable()||!readiness.complete||!hasOutcome,"ppw-primary ppw-booking-done"));
        guide.append(actions);
       }
       if(remove)guide.append(remove);

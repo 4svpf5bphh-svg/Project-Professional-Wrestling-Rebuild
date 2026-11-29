@@ -15,7 +15,7 @@ export async function settleCanonicalTagCareerConsequences(
   p.tag.result.members.map(member=>({
    show_id:projection.showId,match_id:p.slotId,person_id:member.personId,
    actual_winner_side:p.tag!.result.actualWinnerSide,
-   performer_side:member.sideId,won:member.won,
+   performer_side:member.sideId,won:p.tag!.result.actualWinnerSide===null?null:member.won,
    before_stats:member.before,after_stats:member.after,
    injury_severity:member.injury?.severity??null,
    injury_weeks_out:member.injury?.weeksOut??null,

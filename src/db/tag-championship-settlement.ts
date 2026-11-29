@@ -2,6 +2,7 @@
  * This is called after evidence-verified completed results, in that exact
  * World-locked transaction. No winners or team identities are guessed.
  */
+import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
 import type {SqlRows} from "./world-operations.js";
 import {isDecisiveChampionshipFinish} from "../domain/championship-finish.js";
 import type {CompletedShowReceipt} from "../domain/completed-show-receipt.js";
@@ -20,7 +21,9 @@ export async function settleCanonicalTagTitleContests(
  const matches=bookings.map(b=>{
   const bout=completed.get(b.slotId);
   if(!b.championshipId||!b.slotId||!bout||
-    !b.sides.some(side=>side.sideId===bout.actualWinnerSide)||
+    (bout.actualWinnerSide===null?
+     b.sides.length!==2||!isNoWinnerMatchFinish(bout.actualFinish)&&bout.actualFinish!=="INJURY_STOPPAGE":
+     !b.sides.some(side=>side.sideId===bout.actualWinnerSide)||isNoWinnerMatchFinish(bout.actualFinish))||
     b.sides.length<2||b.sides.length>6||
     b.sides.some((side,index)=>side.sideId!==String.fromCharCode(65+index))||
     b.sides.some(s=>s.personIds.length!==2)||
@@ -78,9 +81,8 @@ export async function settleCanonicalTagTitleContests(
     current.team_id!==null)))
    throw new Error("A tag title bout needs its champions or a vacant belt");
   const winningSide=booking.sides.findIndex(s=>s.sideId===bout.actualWinnerSide);
-  if(winningSide<0)throw new Error("Unrecognised winning tag pair");
-  let winner=ids[winningSide];
-  const transfer=(!hasChampion||winner!==current.team_id)&&
+  let winner=ids[winningSide]??null;
+  const transfer=winningSide>=0&&(!hasChampion||winner!==current.team_id)&&
     isDecisiveChampionshipFinish(bout.actualFinish);
   if(transfer&&!winner){
    // A verified decisive winner becomes a portable championship team only
@@ -111,7 +113,7 @@ export async function settleCanonicalTagTitleContests(
   // challenger pair that has not formed a portable World tag team.
   // Record the real winning wrestlers without inventing a team or
   // incorrectly crediting the defending champion with the victory.
-  const winnerPair=winner===null?
+  const winnerPair=winner===null&&winningSide>=0?
    [...booking.sides[winningSide]!.personIds].sort():null;
   if(transfer&&!winner)
    throw new Error("A title transfer requires a verified active World tag team");
