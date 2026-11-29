@@ -58,7 +58,7 @@ test("iPhone Kayfabe Points shows cosmetic catalogue, secure account actions and
  expect(calls).toEqual(["business"]);
  await page.getByRole("button",{name:"Open your KP wallet"}).click();
  await expect(page.getByRole("heading",{name:"Kayfabe Points"})).toBeVisible();
- await expect(page.getByText("5,000 KP",{exact:true})).toBeVisible();
+ await expect(page.locator(".ppw-kp-total")).toHaveText("5,000 KP");
  await expect(page.getByRole("heading",{name:"Create a Wrestler"})).toBeVisible();
  await expect(page.getByText("free-agent market",{exact:false}).first()).toBeVisible();
  await expect(page.getByText("First Bell")).toBeVisible();
@@ -80,7 +80,7 @@ test("iPhone Kayfabe Points shows cosmetic catalogue, secure account actions and
  // Obsolete crest and achievement-display items stay retired from the shop.
  await expect(page.getByText("Gold achievement display",{exact:true})).toHaveCount(0);
  await expect(page.getByText("Chrome promotion crest",{exact:true})).toHaveCount(0);
- await expect(page.getByText("5,000 KP",{exact:true})).toBeVisible();
+ await expect(page.locator(".ppw-kp-total")).toHaveText("5,000 KP");
  await page.getByRole("textbox",{name:"New staff display name"}).fill("Alex Ringside");
  await page.getByRole("button",{name:/Rename/}).click();
  await expect(page.getByText("Staff display name updated.")).toBeVisible();
@@ -142,12 +142,12 @@ test("Territory TV skin can be purchased once and switched off/on without a seco
  await expect(skins.getByText("TERRITORY TV",{exact:true})).toBeVisible();
  await skins.getByRole("button",{name:"Unlock"}).click();
  await expect(skins.getByText("Owned · applied to your results")).toBeVisible();
- await expect(page.getByText("1,000 KP",{exact:true})).toBeVisible();
+ await expect(page.locator(".ppw-kp-total")).toHaveText("1,000 KP");
  await skins.getByRole("button",{name:"Use original PPW results"}).click();
  await expect(skins.getByText("Owned · ready to apply")).toBeVisible();
  await skins.getByRole("button",{name:"Apply"}).click();
  await expect(skins.getByText("Owned · applied to your results")).toBeVisible();
- await expect(page.getByText("1,000 KP",{exact:true})).toBeVisible();
+ await expect(page.locator(".ppw-kp-total")).toHaveText("1,000 KP");
  expect(actions).toEqual(["BUY","CLEAR_RESULTS_SKIN","APPLY_RESULTS_SKIN"]);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
   .toBeLessThanOrEqual(1);
