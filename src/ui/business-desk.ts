@@ -1,4 +1,6 @@
 import {activateWorkspaceRoot} from "./workspace-root.js";
+import {promotionBrand} from "./broadcast-identity.js";
+import {createPromotionLogo,fictionalPromotionLogoSources} from "./promotion-logo.js";
 import type {readBusinessWorkspace} from "../db/business-workspace.js";
 import {commercialCompanyName,COMMERCIAL_COMPANIES,broadcasterRatingTarget,partnerResponse,formatTvRating,
  commercialEntryRequirements,COMMERCIAL_TIER_RATING_TARGET}
@@ -827,7 +829,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    const section=el("section","ppw-ratings-war-desk");
    section.dataset.kind="certified-tv";
    const header=el("header","ppw-ratings-war-head");
-   header.append(el("span","ppw-business-kicker","PPW / BROADCAST BATTLE"),
+   header.append(el("span","ppw-business-kicker","PPW / INDUSTRY"),
     el("h2","","Ratings War"),
     el("p","ppw-business-muted",
      "Certified TV broadcasts and audience history"));
@@ -914,32 +916,35 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    const compare=el("section","ppw-ratings-war-faceoff");
    compare.setAttribute("aria-label","Certified TV ratings comparison");
    const cards=el("div","ppw-ratings-war-faceoff-scores");
-   const scoreCard=(name:string,rating:number|null,kind:"OWNER"|"RIVAL")=>{
+   const scoreCard=(name:string,rating:number|null,kind:"OWNER"|"RIVAL",showName?:string)=>{
     const tile=el("div","ppw-ratings-war-score");tile.dataset.side=kind;
-    const mark=el("span","ppw-v22-ratings-crest",name.split(/\s+/).slice(0,3).map(word=>word[0]??"").join("").toUpperCase());mark.setAttribute("aria-hidden","true");tile.append(mark);
+    const brand=promotionBrand(name);const mark=el("span","ppw-v22-ratings-crest",brand.mark);mark.setAttribute("aria-hidden","true");
+    if(fictionalPromotionLogoSources[brand.key]){const logo=createPromotionLogo(brand.key,90);if(logo){logo.onload=()=>mark.replaceChildren(logo);mark.append(logo);}}tile.append(mark);
     tile.append(el("span","",kind==="OWNER"?"YOUR PROMOTION":"CHALLENGER"),
      el("strong","ppw-ratings-war-promotion",name),
      el("b","ppw-ratings-war-rating",rating===null?"—":formatTvRating(rating)),
-     el("small","",rating===null?"No recent certified TV result":"HOUSEHOLD RATING"));
+     el("small","",rating===null?"No recent certified TV result":showName??"Household rating"));
     return tile;
    };
-   cards.append(scoreCard(own?.name??view.name,own?.householdRating??null,"OWNER"),
+   cards.append(scoreCard(own?.name??view.name,own?.householdRating??null,"OWNER",own?.showName),
     el("span","ppw-ratings-war-versus","VS"),
     scoreCard(opponent?.name??circuit?.name??"No matched challenger",
-     opponent?.householdRating??null,"RIVAL"));
+     opponent?.householdRating??null,"RIVAL",opponent?.showName));
    if(opponent?.humanManaged)
     cards.lastElementChild?.prepend(el("small","ppw-ratings-war-human-label",
      "HUMAN MANAGER"));
-   compare.append(cards);
+   compare.append(el("span","ppw-v22-rating-kicker","CERTIFIED TV · COMPARISON"),cards);
    if(own&&opponent){
     const total=own.householdRating+opponent.householdRating;
-    if(total>0){const split=el("div","ppw-v22-ratings-split");split.setAttribute("aria-hidden","true");const mine=el("i"),theirs=el("i");mine.style.flex=String(own.householdRating);theirs.style.flex=String(opponent.householdRating);split.append(mine,theirs);compare.append(split);}
+    if(total>0){const split=el("div","ppw-v22-ratings-split");split.setAttribute("aria-hidden","true");const mine=el("i"),theirs=el("i");mine.style.flex=String(own.householdRating/total);theirs.style.flex=String(opponent.householdRating/total);split.append(mine,theirs);compare.append(split);}
     const difference=own.householdRating-opponent.householdRating;
     const score=Math.abs(difference).toFixed(2).replace(/0$/,"");
     compare.append(el("p","ppw-ratings-war-result",difference===0?
      "Latest broadcasts are level on household rating.":
      difference>0?"You're ahead by "+score+" rating points.":
       opponent.name+" leads by "+score+" rating points."));
+    const stat=el("div","ppw-v22-rating-stat");stat.append(el("span","","Week "+own.week+" · TV rating"),el("b","",difference===0?"Level":difference>0?"+"+score:"−"+score));compare.append(stat);
+    const chooser=button("Compare with "+opponent.name+" ▾",()=>{const target=section.querySelector<HTMLElement>(".ppw-ratings-war-leaderboard");target?.scrollIntoView({block:"start",behavior:"smooth"});});chooser.classList.add("ppw-v22-rating-chooser");compare.append(chooser);
     const sameWeek=own.year===opponent.year&&own.week===opponent.week;
     const sameSlot=sameWeek&&own.day===opponent.day&&
      own.airingHour!==null&&own.airingHour!==undefined&&
@@ -978,7 +983,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     const position=el("p","ppw-ratings-war-standings",
      "YOUR POSITION  ·  #"+(ownRank+1)+" OF "+recentRanking.length+
      " RECENT BROADCASTERS");
-    section.append(position);
+    position.classList.add("ppw-v22-ratings-position");
    }
    const viewerCount=(n:number|null)=>n===null?"—":n.toLocaleString("en-GB");
    const audienceHistory=(name:string,episodes:NonNullable<typeof own>["history"],ownSeries=false)=>{
@@ -1034,6 +1039,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      const key=el("span",""),swatch=el("i");swatch.style.background=s.color;key.append(swatch,el("span","",s.name));legend.append(key);
     }panel.append(svg,legend);section.append(panel);
    }
+   if(ownRank>=0)section.append(el("p","ppw-ratings-war-standings","YOUR POSITION  ·  #"+(ownRank+1)+" OF "+recentRanking.length+" RECENT BROADCASTERS"));
    if(circuit)section.append(rivalry);
    const trend=audienceHistory(view.name,ownHistory,true);
    if(typeof view.averageTvRating==="number"&&view.recentTvEpisodes)

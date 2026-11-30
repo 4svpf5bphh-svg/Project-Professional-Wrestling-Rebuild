@@ -12,6 +12,10 @@ test("V22 World running app captures six actual authenticated screens",async({pa
  await page.route("**/api/card",r=>{const method=r.request().postDataJSON().method;return r.fulfill({json:method==="industry"?{worldName:"PPW",year:1,week:38,phase:"OPEN",ownPromotionId:"cwa",ownPromotionName:"Chaotic Wrestling Alliance",promotions,broadcasts,headlines:[]}:method==="industryNews"?{latestEdition:{year:1,week:37},awards:[],annualAwards:[],voices:[],stories}:method==="business"?business:method==="overview"?overview:{}});});
  for(const [name,route,selector] of [["industry","#/industry",".ppw-industry-company"],["ratings-war","#/ratings-war",".ppw-v22-ratings-chart"],["wire","#/news",".ppw-news-official .ppw-news-story"],["dirt-sheets","#/news/dirt",".ppw-news-dirt .ppw-news-story"],["hot-tag","#/news/hot",".ppw-news-hot .ppw-hot-tag-news-post"],["broadcasts","#/broadcasts",".ppw-industry-broadcast"]]){
   await page.goto("/"+route);await expect(page.locator(selector).first()).toBeVisible();await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo(0,0);});
+  await page.evaluate(()=>{(document.activeElement as HTMLElement|null)?.blur();});
+  const tab=page.locator(".ppw-v22-world-tabs").first().locator("a").first();
+  await expect(tab).toHaveCSS("font-size","12px");
+  const wrapped=await page.locator(".ppw-v22-world-tabs a").evaluateAll(links=>links.some(link=>{const r=document.createRange();r.selectNodeContents(link);return r.getClientRects().length>1;}));expect(wrapped,name+" navigation wraps").toBe(false);
   await page.screenshot({path:info.outputPath(name+"-actual.png"),animations:"disabled"});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),name).toBeLessThanOrEqual(1);
  }

@@ -33,7 +33,7 @@ export function visibleIndustryPromotions<T extends {
 }>(companies:readonly T[],search:string,tier:string,order:IndustryOrder):T[]{
  const phrase=search.trim().toLocaleLowerCase("en-GB");
  return companies.filter(c=>
-  (tier==="ALL"||c.tier===tier)&&(!phrase||
+  (tier==="ALL"||c.tier===tier||(tier==="REGIONAL"&&["RISING","INDEPENDENT","LOCAL"].includes(c.tier))||(tier==="NATIONAL_GROUP"&&["GLOBAL","NATIONAL"].includes(c.tier)))&&(!phrase||
    c.name.toLocaleLowerCase("en-GB").includes(phrase)||
    c.tier.toLocaleLowerCase("en-GB").includes(phrase)))
   .sort((a,b)=>order==="NAME"?a.name.localeCompare(b.name):
@@ -129,7 +129,11 @@ function arrangeNewsEditions(
  banner.append(el("strong","ppw-news-edition-label","THIS WEEK"),
   el("span","ppw-news-edition-clock",
    "YEAR "+issue.year+" · WEEK "+issue.week),
-  el("small","ppw-news-edition-context","Latest published World edition"));
+  el("small","ppw-news-edition-context","Latest published edition · Y"+issue.year+" W"+issue.week));
+ const editionButton=el("button","ppw-v22-edition-button","Week "+issue.week+" ▾") as HTMLButtonElement;
+ editionButton.type="button";editionButton.setAttribute("aria-label","Browse published editions");
+ editionButton.onclick=()=>{const archive=section.querySelector<HTMLDetailsElement>(".ppw-news-previous-weeks");if(archive){archive.open=true;archive.scrollIntoView({block:"start",behavior:"smooth"});}};
+ banner.append(editionButton);
  section.append(banner,current);
  const currentItems=datedNodes.get(now)??[];
  datedNodes.delete(now);
@@ -416,6 +420,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     heritageTab==="HALL"?"Hall of Fame":heritageTab==="MOMENTS"?"World Moments":"Annual Awards"]
   };
   const heading=headings[active]??headings.STANDINGS!;
+  if(active==="BROADCASTS"){heading[0]="PPW / INDUSTRY";heading[1]="Broadcasts";}
   if(!newsLayout)head.append(el("span","ppw-industry-kicker",heading[0]),
    el("h1","",heading[1]),el("p","ppw-industry-muted",view?view.worldName+" · Year "+view.year+" · Week "+view.week:"The shared wrestling World."));
   if(active==="STANDINGS"){const art=arenaPulseArt("world","ppw-pulse-world-art");art.alt="PPW World — PPW Media Desk";head.prepend(art);}
@@ -478,9 +483,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     const history=el("nav","ppw-v22-history-tabs");history.setAttribute("aria-label","World history");
     for(const [href,label] of [["#/records","Record Book"],["#/hall-of-fame","Hall of Fame"],["#/annual-awards","Annual Awards"],["#/world-moments","World Moments"]]){const a=el("a","ppw-industry-button",label) as HTMLAnchorElement;a.href=href;history.append(a);}root.append(history);
     const section=el("section","ppw-industry-list");
-   section.append(el("h2","","The promotion landscape"),
-    el("p","ppw-industry-muted",
-     "Rankings reflect each promotion's reach. Form reflects the response to their shows over the last 12 weeks."));
+   const landscape=el("div","ppw-v22-world-section");landscape.append(el("h2","","Promotion landscape"),el("small","","Reach & 12-week form"));section.append(landscape);
    const filters=el("div","ppw-industry-filters");
    const queryLabel=el("label","ppw-industry-field","Search promotions");
    const query=document.createElement("input");query.type="search";
@@ -494,9 +497,9 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     for(const value of values){
      const option=document.createElement("option");option.value=value;
      option.textContent=value==="ALL"?"Every tier":
-      value==="REACH"?"Media reach":
-      value==="FORM"?"Crowd response":
-      value==="NAME"?"Promotion name":value[0]+value.slice(1).toLowerCase();
+      value==="REACH"?"Reach":
+      value==="FORM"?"Form":
+      value==="NAME"?"Name":value[0]+value.slice(1).toLowerCase();
      select.append(option);
     }
     select.value=current;field.append(select);filters.append(field);return select;
@@ -505,12 +508,12 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    const sortSelect=dropdown("Sort by",["REACH","FORM","NAME"],sort);
    const chips=el("div","ppw-v22-tier-chips");chips.setAttribute("role","group");chips.setAttribute("aria-label","Promotion tier");
    const tierButtons:HTMLButtonElement[]=[];
-   for(const [key,label] of [["ALL","All"],["GLOBAL","Global"],["NATIONAL","National"],["RISING","Rising"],["INDEPENDENT","Indie"],["LOCAL","Local"]]){
+   for(const [key,label] of [["ALL","All"],["NATIONAL_GROUP","National"],["REGIONAL","Regional"]]){
     const chip=btn(label,()=>{tier=key;for(const b of tierButtons)b.setAttribute("aria-pressed",String(b.dataset.tier===tier));drawCompanies();});
     chip.dataset.tier=key;chip.setAttribute("aria-pressed",String(tier===key));tierButtons.push(chip);chips.append(chip);
    }filters.append(chips);
    section.append(filters);
-   const count=el("p","ppw-industry-result-count");
+   const count=el("p","ppw-industry-result-count ppw-v22-visually-hidden");
    count.setAttribute("aria-live","polite");
    const list=el("div","ppw-industry-companies");
    section.append(count,list);
@@ -537,14 +540,13 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      const identity=el("span","ppw-industry-company-identity");
      identity.append(el("span","ppw-industry-company-name",p.name));
      const state=el("span","ppw-industry-company-subtitle",
-      p.tier.toLowerCase()+" · "+
-      (p.isYours?"Your promotion":"Rival promotion"));
+      p.tier.toLowerCase()+(p.isYours?" · Your promotion":""));
      identity.append(state);
-     const position=el("span","ppw-industry-company-standing","#"+p.rank);
+     const position=el("span","ppw-industry-company-standing",String(p.rank));
      position.append(el("small","","MEDIA RANK"));
      position.classList.add("ppw-v22-promotion-rank");
       const quick=el("span","ppw-v22-promotion-quick");
-      for(const [label,value] of [["Reach",p.mediaReach===null?"—":Math.round(p.mediaReach).toLocaleString("en-GB")],["Form",p.recentAverageCrowd===null?"—":p.recentAverageCrowd.toFixed(1)]]){
+      for(const [label,value] of [["Reach",p.mediaReach===null?"—":Math.round(p.mediaReach).toLocaleString("en-GB")],["Form",p.recentAverageCrowd===null?"—":String(Math.round(p.recentAverageCrowd))]]){
        const metric=el("span","");metric.append(el("b","",value),el("small","",label));quick.append(metric);
       }
       summary.append(position,crest,identity,quick);
@@ -985,7 +987,10 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       item.dataset.newsYear=String(story.year);
       item.dataset.newsWeek=String(story.week);
       if(story.id.startsWith("press:"))item.classList.add("ppw-news-press");
-      if(story.id===lead){item.classList.add("ppw-news-lead");item.append(el("span","ppw-news-eyebrow",official?"THE BIG STORY":"TOP GOSSIP"));}
+      if(story.id===lead){
+       item.classList.add("ppw-news-lead");
+       if(!hot){const img=arenaPulseArt(official?(story.sourceKind==="TITLE"?"championship":"crowd"):"backstage","ppw-v22-editorial-art");img.alt="";item.append(img);}
+      }
       else if(official&&story.promotionId===view.ownPromotionId)item.append(el("span","ppw-news-eyebrow","YOUR PROMOTION"));
       const wild=!official&&story.id.startsWith("wild:");
       const byline=dirtSheetByline(story.id);
@@ -994,8 +999,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
        item.append(el("div","ppw-dirt-outlet",byline.name),
         el("span","ppw-dirt-byline",byline.byline+" · INSIDE REPORT"));
       }
-      item.append(el("span","ppw-news-desk",official?"OFFICIAL NEWS":
-       wild?"IN-GAME GOSSIP":"IN-GAME RUMOUR"),
+      item.append(el("span","ppw-news-desk",official?(story.sourceKind==="TITLE"?"CHAMPIONSHIP":story.sourceKind==="MATCH"?"MATCH REPORT":story.sourceKind==="ANGLE"?"ANGLE":"BROADCAST"):story.id===lead?"THE RUMOUR MILL":"AROUND THE CIRCUIT"),
+       ...(!official?[el("span","ppw-v22-rumour",wild?"Unconfirmed gossip":"Unconfirmed report")]:[]),
        el("strong","ppw-news-story-title",story.editorial?.headline??weeklyDisplayHeadline(story)),
        el("p","",official?story.summary:commentary??story.summary));
       if(editorialOpinion)item.append(editorialOpinion);
@@ -1064,7 +1069,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     if(posts.length){
       if(hot){
        const feature=el("article","ppw-v22-hot-story");feature.dataset.newsYear=String(story.year);feature.dataset.newsWeek=String(story.week);
-       feature.append(el("span","ppw-news-eyebrow",story.desk==="OFFICIAL"?"FAN REACTION · PPW WIRE":"FAN REACTION · DIRT SHEETS"),el("h2","",story.editorial?.headline??weeklyDisplayHeadline(story)));
+       const intro=el("div","ppw-v22-fan-feature");const image=arenaPulseArt("crowd","ppw-v22-fan-art");image.alt="";const copy=el("div");copy.append(el("span","ppw-news-eyebrow","FAN REACTION · WEEK "+story.week),el("h2","",story.editorial?.headline??weeklyDisplayHeadline(story)));intro.append(image,copy);feature.append(intro);
        content.querySelectorAll(".ppw-pulse-hot-tag-art,.ppw-hot-tag-brand").forEach(n=>n.remove());feature.append(content);section.append(feature);
       }else{thread.append(content);item.append(thread);}
      }
@@ -1130,21 +1135,22 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     el("p","ppw-v22-visually-hidden","World-public show identities and crowd reactions. Rival plans, negotiations and finances remain private."));
    if(!view.broadcasts.length)section.append(el("p","ppw-industry-muted",
     "No completed broadcasts have been published yet."));
-   let previousGroup="";
+   let previousGroup="";let broadcastList:HTMLElement|null=null;
     const broadcasts=[...view.broadcasts].sort((a,b)=>b.year-a.year||b.week-a.week||Number(a.bookingClass==="PREMIUM")-Number(b.bookingClass==="PREMIUM"));
     for(const show of broadcasts){
-     const group="Year "+show.year+" · Week "+show.week+" / "+(show.bookingClass==="PREMIUM"?"Premium events":"Regular broadcasts");
-     if(group!==previousGroup){section.append(el("h3","ppw-v22-broadcast-group",group));previousGroup=group;}
+     const group=show.year+"/"+show.week+"/"+show.bookingClass;
+     if(group!==previousGroup){const title=el("div","ppw-v22-world-section ppw-v22-broadcast-group");title.append(el("h3","","Week "+show.week),el("small","",show.bookingClass==="PREMIUM"?"Premium event":"Television / regular event"));section.append(title);broadcastList=el("div","ppw-v22-broadcast-list");section.append(broadcastList);previousGroup=group;}
      const card=el("article","ppw-industry-broadcast");
      const brand=promotionBrand(show.promotionName);const crest=el("span","ppw-industry-company-crest",brand.mark);crest.setAttribute("aria-hidden","true");
+     if(fictionalPromotionLogoSources[brand.key]){const logo=createPromotionLogo(brand.key,90);if(logo){logo.onload=()=>{crest.replaceChildren(logo);crest.classList.add("ppw-industry-company-crest-img");};crest.append(logo);}}
      const identity=el("div","ppw-v22-broadcast-identity");
-     identity.append(el("strong","",show.showName),el("small","ppw-industry-muted",show.promotionName+" · Year "+show.year+" Week "+show.week),el("span","ppw-industry-crowd","Crowd response "+Math.round(show.crowdResponse)+"/100"));
+     identity.append(el("strong","",show.showName),el("small","ppw-industry-muted",brand.mark+" · "+(show.bookingClass==="PREMIUM"?"PPV":"Regular")+" · Crowd "+Math.round(show.crowdResponse)+"/100"));
      card.append(crest,identity);
-    if(show.isYours&&port.openOwnResults)card.append(btn("Open Results",
+    if(show.isYours&&port.openOwnResults)card.append(btn("Report",
      ()=>port.openOwnResults?.(show.showId)));
-    else if((show.humanManaged||show.publicResults)&&port.publicResults)card.append(btn("Read Results",
+    else if((show.humanManaged||show.publicResults)&&port.publicResults)card.append(btn("Report",
      ()=>void readRivalResult(show.promotionId,show.showId)));
-    section.append(card);
+    broadcastList?.append(card);
    }
    root.append(section);
   }
