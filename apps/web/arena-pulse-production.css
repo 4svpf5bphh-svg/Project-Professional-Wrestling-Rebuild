@@ -70,3 +70,51 @@
 .ppw-pulse-gorilla-monitor :is(small,span) { font-size:8px; letter-spacing:.12em; color:#b7e3e9; }
 #game .ppw-gorilla-desk .ppw-gorilla-match { border-radius:14px; border-color:#47647b; background:#172b3b; }
 @media(max-width:345px){ #game .ppw-pulse-planner-title,#game .ppw-pulse-gorilla-hero { padding:14px 11px; } #game .ppw-pulse-production-metric { padding:7px 5px; } }
+
+/* Approved V22 production-hero and booking-add: retain actual event art,
+   existing draft controls, and all existing submission/lock behavior. */
+#game .ppw-card-booking .ppw-top h1{font:italic 900 clamp(24px,7vw,27px)/1.1 system-ui,sans-serif;letter-spacing:-1px;text-transform:uppercase}
+#game .ppw-card-booking .ppw-card-show-identity{position:relative;isolation:isolate;overflow:hidden;min-height:133px;padding:16px;border:1px solid #5b8ca7;border-radius:18px;background:var(--tv-booking-surface,#102438)}
+#game .ppw-card-booking .ppw-card-show-copy strong{font:italic 950 clamp(26px,8.4vw,33px)/1.05 system-ui,sans-serif;letter-spacing:-1.2px;margin:6px 0 4px}
+#game .ppw-card-booking .ppw-booking-event-art{max-height:118px;border-radius:9px}
+#game .ppw-card-booking .ppw-card-show-location{font-size:12px;line-height:1.4}
+#game .ppw-card-booking :is(.ppw-card-airtime,.ppw-card-appearance-cost){border-radius:12px;padding:10px 12px}
+#game .ppw-card-booking .ppw-booking-fast{gap:8px}
+#game .ppw-card-booking .ppw-booking-fast button{min-height:44px;border-radius:11px;background:#1b354b;border-color:#466a83}
+#game .ppw-card-booking .ppw-booking-fast .ppw-primary{background:linear-gradient(150deg,#fce19a,#e3b449);color:#161917;border:0}
+#game .ppw-card-booking .ppw-experience-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+#game .ppw-card-booking .ppw-experience-actions :is(.ppw-action-match,.ppw-action-angle){min-width:0;min-height:44px;background:#1b354b!important;border:1px solid #466a83!important;border-radius:11px;font-weight:750}
+#game .ppw-card-booking .ppw-experience-actions .ppw-action-match{background:linear-gradient(150deg,#fce19a,#e3b449)!important;color:#161917!important;border-color:#e3b449!important}
+#game .ppw-card-booking .ppw-booking-run-sheet{gap:8px}
+#game .ppw-card-booking .ppw-booking-run-sheet .ppw-card{border-radius:13px!important;background:linear-gradient(135deg,#1b3549,#142638)!important}
+#game .ppw-card-booking .ppw-booking-run-heading h2{font-size:19px;letter-spacing:-.3px}
+#game .ppw-card-booking .ppw-card-bar{padding:9px 10px}
+#game .ppw-card-booking .ppw-card-bar .ppw-expand{border-radius:9px}
+#game .ppw-card-booking .ppw-card-matchup{background:#102438;padding:7px 9px}
+/* Show planner: preserve premium/TV schedule states while restoring the
+   production dashboard proportions, week strip and event action hierarchy. */
+#game .ppw-pulse-planner-title{min-height:133px;padding:16px;border-radius:18px;border-color:#5b8ca7}
+#game .ppw-pulse-planner-title h1{font:italic 950 clamp(28px,8.4vw,38px)/1.05 system-ui,sans-serif;letter-spacing:-1.2px;margin:8px 0}
+#game .ppw-planner-production-board{padding:12px;border-radius:16px;background:#102030}
+#game .ppw-pulse-production-metrics{gap:7px;margin:10px 0}
+#game .ppw-pulse-production-metric{padding:10px;min-height:68px;border-radius:12px;background:linear-gradient(140deg,#1a3044,#101f30)}
+#game .ppw-pulse-production-metric strong{font-size:22px;line-height:1.1}
+#game .ppw-planner-board-weeks{gap:6px;padding-bottom:6px}
+#game .ppw-planner-board-tile.ppw-planner-button{border-radius:11px;min-height:88px;padding:8px 5px}
+#game .ppw-planner-board-tile strong{font-size:21px}
+#game .ppw-planner-board-premium{padding:13px;border-radius:15px}
+#game .ppw-planner-board-premium button,#game .ppw-pulse-event-card[data-state="draft"] button:first-of-type{background:linear-gradient(150deg,#fce19a,#e3b449);color:#161917;border-color:#e3b449;min-height:44px;border-radius:11px}
+#game .ppw-pulse-event-card{padding:12px;border-radius:14px}
+#game .ppw-pulse-event-card .ppw-planner-week-show-name{font-size:19px;line-height:1.2}
+#game .ppw-pulse-event-card p{font-size:12px;line-height:1.4}
+/* Gorilla Position — existing backstage monitor and match action controls. */
+#game .ppw-gorilla-desk .ppw-pulse-gorilla-hero{min-height:133px;padding:16px;border-radius:18px}
+#game .ppw-gorilla-desk .ppw-pulse-gorilla-hero h1{font:italic 950 clamp(27px,8vw,38px)/1.05 system-ui,sans-serif;letter-spacing:-1px}
+#game .ppw-gorilla-desk .ppw-gorilla-match{padding:12px;border-radius:14px;background:linear-gradient(135deg,#1d3549,#132436)}
+@media(max-width:360px){
+ #game .ppw-card-booking .ppw-card-show-identity{padding:12px;gap:6px;grid-template-columns:minmax(0,1fr) 82px}
+ #game .ppw-card-booking .ppw-card-show-copy strong{font-size:26px}
+ #game .ppw-pulse-production-metric{padding:7px 5px}
+ #game .ppw-pulse-production-metric strong{font-size:19px}
+ #game .ppw-pulse-planner-title,#game .ppw-gorilla-desk .ppw-pulse-gorilla-hero{padding:12px}
+}
