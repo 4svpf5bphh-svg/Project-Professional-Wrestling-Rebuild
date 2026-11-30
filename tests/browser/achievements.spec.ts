@@ -23,7 +23,7 @@ for(const width of [320,390]){
     reads++;
     return r.fulfill({json:{
      promotionName:"Chaotic Wrestling Alliance",worldYear:1,week:8,
-     activeBadge:"GOLD",rank:"RISING STAR",prestigeScore:13,earnedCount:2,total:4,
+     activeBadge:"GOLD",kpBalance:6200,rank:"RISING STAR",prestigeScore:13,earnedCount:2,total:4,
      achievements:[
       trophy("FIRST_BELL","First Bell","CAREER",1,1,true),
       trophy("TEN_SHOWS","The Regular","CAREER",7,10,false),

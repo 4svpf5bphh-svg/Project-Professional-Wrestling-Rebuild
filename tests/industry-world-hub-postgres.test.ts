@@ -65,6 +65,7 @@ test("Industry publishes real rival broadcasts but not private unsubmitted cards
   assert.equal(hub.promotions.length,8);
   assert.equal(hub.year,1);assert.equal(hub.week,1);
   assert.equal(hub.phase,"OPEN");
+  assert.equal(hub.kpBalance,0);
   assert.ok(Number.isFinite(hub.nextLockEpoch));
   assert.equal(hub.promotions.filter(x=>x.isYours).length,1);
   const rival=hub.promotions.find(x=>x.promotionId==="promotion-1")!;

@@ -409,10 +409,10 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   const newsLayout=active==="OFFICIAL"||active==="DIRT"||active==="HOT";
   root.classList.toggle("ppw-news-layout",newsLayout);
   const history=active==="RECORDS"||active==="HERITAGE";root.classList.toggle("ppw-v22-history",history);root.classList.toggle("ppw-v22-legend-vault",active==="LEGENDS");
-  const head=el("header","ppw-industry-head");
+  const head=el("header",active==="BROADCASTS"?"ppw-v22-broadcast-head":"ppw-industry-head");
   head.dataset.worldView=active.toLowerCase();
   if(active==="HERITAGE")head.dataset.heritage=heritageTab.toLowerCase();
-  if(port.back)head.append(btn("← Back",()=>port.back?.()));
+  if(port.back&&active!=="BROADCASTS")head.append(btn("← Back",()=>port.back?.()));
   const headings:Record<string,[string,string]>={
    STANDINGS:["THE WORLD / COMPANIES",route==="#/industry"?"Industry":"Promotions"],
    BROADCASTS:["THE WORLD / COMPLETED SHOWS","Recent Broadcasts"],
@@ -426,13 +426,12 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   };
   const heading=headings[active]??headings.STANDINGS!;
   if(active==="BROADCASTS"){heading[0]="PPW / INDUSTRY";heading[1]="Broadcasts";}
-  if(!newsLayout)head.append(el("span","ppw-industry-kicker",heading[0]),
-   el("h1","",heading[1]),el("p","ppw-industry-muted",view?view.worldName+" · Year "+view.year+" · Week "+view.week:"The shared wrestling World."));
+  if(!newsLayout){head.append(el("span",active==="BROADCASTS"?"ppw-v22-broadcast-kicker":"ppw-industry-kicker",heading[0]),el("h1","",heading[1]));if(active!=="BROADCASTS")head.append(el("p","ppw-industry-muted",view?view.worldName+" · Year "+view.year+" · Week "+view.week:"The shared wrestling World."));}
   if(active==="BROADCASTS"&&view){const status=el("span","ppw-v22-world-week","W"+view.week);status.dataset.phase=String(view.phase??"").toLowerCase();head.append(status);}
   if(active==="STANDINGS"){const art=arenaPulseArt("world","ppw-pulse-world-art");art.alt="PPW World — PPW Media Desk";head.prepend(art);}
 
-  if(history){root.append(historyBar(()=>port.back?.()),historyHero(active==="RECORDS"?"records":heritageTab==="HALL"?"hall":heritageTab==="MOMENTS"?"moments":"awards"),historyTabs(active==="RECORDS"?"records":heritageTab==="HALL"?"hall-of-fame":heritageTab==="MOMENTS"?"world-moments":"annual-awards"));}
-  else if(active==="LEGENDS"){root.append(historyBar(()=>port.back?.(),legends?.balance??undefined,true));if(!legends)root.append(head);}else root.append(head);
+  if(history){root.append(historyBar(()=>port.back?.(),view?.kpBalance),historyHero(active==="RECORDS"?"records":heritageTab==="HALL"?"hall":heritageTab==="MOMENTS"?"moments":"awards"),historyTabs(active==="RECORDS"?"records":heritageTab==="HALL"?"hall-of-fame":heritageTab==="MOMENTS"?"world-moments":"annual-awards"));}
+  else if(active==="LEGENDS"){root.append(historyBar(()=>port.back?.(),legends?.balance??view?.kpBalance,true));if(!legends)root.append(head);}else root.append(head);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(!view){if(!loading)root.append(btn("Retry",()=>void load()));return;}
   // World destinations have distinct URLs and no duplicated Industry

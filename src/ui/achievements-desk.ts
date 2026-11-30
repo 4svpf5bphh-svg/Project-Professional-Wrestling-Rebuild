@@ -72,7 +72,7 @@ export function mountAchievementDesk(root:HTMLElement,port:TrophyRoomPort){
  };
  function render(){
   root.classList.add("ppw-editor","ppw-trophy-room","ppw-v22-rewards");root.replaceChildren();
-  root.append(historyBar(port.back),historyHero("achievements"),historyTabs("achievements",true,port.openWallet));
+  root.append(historyBar(port.back,view?.kpBalance),historyHero("achievements"),historyTabs("achievements",true,port.openWallet));
   if(error)root.append(el("p","ppw-trophy-error",error));
   if(!view){
    root.append(el("p","ppw-trophy-muted",busy?"Checking your completed World records…":"There are no achievements to show."));

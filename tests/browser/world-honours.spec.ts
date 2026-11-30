@@ -13,7 +13,7 @@ test("World History is an on-demand accessible iPhone archive for annual honours
   called.push(method);
   if(method==="industry")return route.fulfill({json:{
    worldName:"PPW",year:2,week:1,phase:"OPEN",nextLockEpoch:Date.now()/1000+6000,
-   ownPromotionId:"human",ownPromotionName:"Human Pro",
+   ownPromotionId:"human",ownPromotionName:"Human Pro",kpBalance:6200,
    promotions:[],headlines:[],broadcasts:[]}});
   if(method==="worldHeritage")return route.fulfill({json:{
    honours:[{year:1,category:"WRESTLER_MEN",subjectId:"hero",

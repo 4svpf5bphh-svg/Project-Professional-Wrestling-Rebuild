@@ -16,10 +16,11 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
   s.length>0&&s.length<=200))throw new Error("Invalid Industry viewer");
  return withSqlClient(pool,async tx=>{
   const clocks=await tx.query<{year:number;week:number;phase:string;
-   next_lock_epoch:string;world_name:string;own_name:string}>(`
+   next_lock_epoch:string;world_name:string;own_name:string;kp_balance:string|null}>(`
    SELECT w.year,w.week,w.phase,
      floor(extract(epoch FROM w.next_lock_at))::text AS next_lock_epoch,
-     w.name AS world_name,owned.name AS own_name
+     w.name AS world_name,owned.name AS own_name,
+     (SELECT balance::text FROM ppw_kp_wallets WHERE player_id=$2) AS kp_balance
    FROM ppw_worlds w JOIN ppw_promotion_controls c
     ON c.world_id=w.world_id AND c.promotion_id=$3 AND c.player_id=$2
     AND c.active
@@ -120,7 +121,7 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
      e.payload->>'significance'='NOTABLE')
    ORDER BY e.year DESC,e.week DESC,e.event_id DESC LIMIT 12`,window);
   return {worldName:clock.world_name,year:clock.year,week:clock.week,
-   phase:clock.phase,nextLockEpoch:Number(clock.next_lock_epoch),
+   phase:clock.phase,nextLockEpoch:Number(clock.next_lock_epoch),kpBalance:Number(clock.kp_balance??0),
    ownPromotionId:promotionId,ownPromotionName:clock.own_name,
    promotions:companies.map((p,i)=>({
     promotionId:p.promotion_id,name:p.name,tier:p.tier,

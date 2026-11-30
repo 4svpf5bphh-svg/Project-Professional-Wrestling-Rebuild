@@ -15,7 +15,7 @@ test("World record book shows earned men/women rankings and searchable wrestler 
   const responses:Record<string,unknown>={
    industry:{worldName:"PPW",year:2,week:6,phase:"OPEN",
     nextLockEpoch:Date.now()/1000+6000,ownPromotionId:"promotion-0",
-    ownPromotionName:"Human Pro",promotions:[],headlines:[],broadcasts:[]},
+    ownPromotionName:"Human Pro",kpBalance:6200,promotions:[],headlines:[],broadcasts:[]},
    promotionRecordBook:{leaders:[]},
    worldRankings:{windowWeeks:13,year:2,week:6,leaders:[
     {personId:"a",name:"Alice",division:"WOMEN",wins:3,losses:1,matches:4,
@@ -60,7 +60,7 @@ test("promotion record ordering is client-only and respects the bounded top-eigh
   const method=r.request().postDataJSON().method as string;calls.push(method);
   if(method==="industry")return r.fulfill({json:{
    worldName:"PPW",year:2,week:6,phase:"OPEN",ownPromotionId:"promotion-0",
-   ownPromotionName:"Human Pro",promotions:[],headlines:[],broadcasts:[]}});
+   ownPromotionName:"Human Pro",kpBalance:6200,promotions:[],headlines:[],broadcasts:[]}});
   if(method==="promotionRecordBook")return r.fulfill({json:{leaders:[
    {personId:"a",name:"Alice",matches:9,wins:6,averageStars:3.3},
    {personId:"b",name:"Bob",matches:12,wins:5,averageStars:4.4},
