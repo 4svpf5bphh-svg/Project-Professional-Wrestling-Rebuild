@@ -47,3 +47,30 @@
 #game .ppw-trophy-room .ppw-trophy-counts{gap:6px}
 #game .ppw-trophy-room .ppw-trophy-count,#game .ppw-kp .ppw-kp-funds{background:#142638;border-color:#38576e;border-radius:15px}
 #game .ppw-kp .ppw-kp-total{color:#f6cf79}
+
+/* Competition desks use the shared V22 presentation and existing commands. */
+#game .ppw-v22-competition-mast{position:relative;isolation:isolate;overflow:hidden;min-height:150px;padding:15px!important;border:1px solid #52768d!important;border-radius:18px;background:linear-gradient(125deg,#25475b,#142638)!important;box-shadow:none!important;margin-bottom:12px}
+#game .ppw-v22-competition-mast h1{max-width:73%;font:900 clamp(24px,7.5vw,36px)/1.08 system-ui,sans-serif;letter-spacing:-.04em;text-transform:uppercase;margin:10px 0}
+#game .ppw-v22-competition-mast p{max-width:72%;font-size:12px;line-height:1.45;color:#c5d6e3}
+#game .ppw-v22-competition-mast .ppw-v22-heritage-emblem{width:29%;opacity:.8}
+#game .ppw-v22-competition-mast button{max-width:72%;min-height:44px;white-space:normal}
+#game :is(.ppw-pair-card,.ppw-stable-card,.ppw-connection-card,.ppw-tournament-card,.ppw-tournament-legacy){background:#142638!important;border:1px solid #38576e!important;border-radius:16px;padding:12px;box-shadow:none!important;min-width:0}
+#game .ppw-pair-card>summary{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:0}
+.ppw-v22-team-cast{display:flex;gap:6px;min-width:0}
+.ppw-v22-team-portrait{position:relative;display:grid;place-items:center;overflow:hidden;flex:0 1 70px;height:73px;border:1px solid #52768d;border-radius:10px;background:#25475b;color:#d8edf4;font-size:18px;font-weight:850}
+.ppw-v22-team-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ppw-v22-competition-stats{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;width:100%;margin-top:5px;min-width:0}
+#game .ppw-v22-competition-stats>span{display:grid;gap:4px;min-width:0;padding:9px 6px;border-radius:9px;background:#0e1d2b;border:1px solid #38576e}
+.ppw-v22-competition-stats small{font-size:10px;color:#a7bacb;overflow-wrap:anywhere}
+.ppw-v22-competition-stats strong{font-size:15px;color:#f2f7ff;overflow-wrap:anywhere}
+#game .ppw-v22-bracket-map{display:grid;gap:8px;min-width:0}
+#game .ppw-v22-bracket-map .ppw-tournament-bout{display:grid;gap:5px;min-width:0;padding:10px 8px;border:1px solid #52768d;border-radius:10px;background:#102030;overflow-wrap:anywhere}
+#game .ppw-v22-bracket-map .ppw-tournament-bout small{font-size:9px;color:#6ad8f0}
+#game .ppw-v22-bracket-map .ppw-tournament-bout strong{font-size:12px;color:#f2f7ff}
+#game .ppw-v22-bracket-map .ppw-tournament-bout span{font-size:10px;color:#c3d3df}
+#game .ppw-v22-bracket-graph{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#game .ppw-v22-bracket-graph[data-draw="4"] [data-bout="3"],#game .ppw-v22-bracket-graph[data-draw="8"] [data-bout="7"]{grid-column:1/-1;width:100%;max-width:320px;justify-self:center;box-sizing:border-box;border-color:#d8ad59}
+#game .ppw-calendar-panel{border-radius:15px}
+#game .ppw-calendar-occurrence{background:#142638;border:1px solid #38576e;border-radius:13px}
+#game .ppw-calendar-week-head{color:#6ad8f0}
+#game .ppw-calendar-current{border-color:#6ad8f0}
