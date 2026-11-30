@@ -704,3 +704,9 @@ html:is([data-ppw-screen=industry],[data-ppw-screen=promotions],[data-ppw-screen
 #game .ppw-v22-news-archive{display:inline-grid;place-items:center;text-decoration:none;font:700 11px/1.2 system-ui!important;min-height:44px;border:1px solid #42657c;border-radius:11px;background:#1d394e;color:#ecf5fd;padding:7px 11px;margin:7px 0 0;clear:both}
 #game .ppw-v22-broadcast-list .ppw-industry-broadcast[data-booking-class=premium]{grid-template-columns:minmax(0,1fr) auto}
 #game .ppw-v22-broadcast-list .ppw-industry-broadcast[data-booking-class=premium] .ppw-industry-company-crest{display:none}
+
+/* Explicit direct workspace geometry avoids legacy desktop header spacing. */
+html[data-ppw-screen=broadcasts] body #game>.ppw-workspace.ppw-industry{padding:0 0 100px!important;justify-content:flex-start!important;align-content:start!important;display:block!important;transform:none!important;animation:none!important}
+#game .ppw-industry-head[data-world-view=broadcasts] .ppw-industry-kicker{display:block!important;margin:0!important;padding:0!important}
+#game .ppw-v22-legend-vault>.ppw-industry-head.hi-sr{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;margin:0!important;padding:0!important}
+#game .ppw-v22-legend-vault .ppw-v22-collection-hero h2{font:700 clamp(27px,8.2vw,41px)/.91 Georgia,serif!important;color:#fff4da!important;letter-spacing:-.055em!important;margin:12px 0!important;text-transform:uppercase!important;position:relative;z-index:1}

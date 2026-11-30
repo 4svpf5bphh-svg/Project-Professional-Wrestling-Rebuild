@@ -3,7 +3,7 @@ const overview={world:{revision:4,name:"PPW",year:2,week:1,phase:"OPEN",
  nextLockEpoch:Date.now()/1000+6000,serverEpoch:Date.now()/1000},
  membership:"ACTIVE",promotion:{id:"human",name:"Human Pro",tier:"LOCAL",
  cash:1000000,debt:0,lastWeeklyNet:10,financialDistress:"HEALTHY"}};
-test("World History is an on-demand accessible iPhone archive for annual honours, Hall and Moments",async({page})=>{
+test("World History is an on-demand accessible iPhone archive for annual honours, Hall and Moments",async({page},info)=>{
  await page.setViewportSize({width:390,height:844});
  const called:string[]=[];
  await page.route("**/api/session",route=>route.fulfill({json:{
@@ -43,7 +43,7 @@ test("World History is an on-demand accessible iPhone archive for annual honours
  await expect(page.getByRole("heading",{name:"Annual Awards"})).toBeVisible();
  await expect(page.getByRole("heading",{name:"The End-of-Year Honours"})).toBeVisible();
  await expect(page.getByText("MEN'S WRESTLER OF THE YEAR")).toBeVisible();
- await expect(page.getByText("The Great One")).toBeVisible();
+ await expect(page.getByText("The Great One")).toBeVisible();await page.screenshot({path:info.outputPath("annual-awards-actual.png"),animations:"disabled"});
  const nav=page.getByRole("dialog",{name:"More"});
  await page.getByRole("button",{name:"More",exact:true}).click();
  await nav.getByRole("link",{name:/Hall of Fame/}).click();
@@ -51,17 +51,17 @@ test("World History is an on-demand accessible iPhone archive for annual honours
  await expect(page.getByRole("heading",{name:"The Hall of Fame"})).toBeVisible();
  await expect(page.getByText("CLASS OF 1")).toBeVisible();
  await expect(page.getByText("143 certified matches",{exact:false})).toBeVisible();
- await expect(page.getByRole("button",{name:"Watch the Hall of Fame ceremony"})).toHaveCount(1);
+ await expect(page.getByRole("button",{name:"Watch the Hall of Fame ceremony"})).toHaveCount(1);await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:info.outputPath("hall-of-fame-actual.png"),animations:"disabled"});
  await page.getByRole("button",{name:"More",exact:true}).click();
  await nav.getByRole("link",{name:/World Moments/}).click();
  await expect(page).toHaveURL(/#\/world-moments$/);
  await expect(page.getByRole("heading",{name:"World Moments"})).toBeVisible();
- await expect(page.getByText("A world classic for the ages")).toBeVisible();
+ await expect(page.getByText("A world classic for the ages")).toBeVisible();await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:info.outputPath("world-moments-actual.png"),animations:"disabled"});
  const bounds=await page.locator(".ppw-heritage-moment").boundingBox();
  expect(bounds).not.toBeNull();
  expect(bounds!.x).toBeGreaterThanOrEqual(0);
  expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(391);
- await page.getByRole("button",{name:"Load older World Moments"}).click();
+ await page.getByRole("button",{name:"Title changes"}).click();await expect(page.getByText("A world classic for the ages")).toHaveCount(0);await page.getByRole("button",{name:"All",exact:true}).click();await page.getByRole("button",{name:"Load older World Moments"}).click();
  await expect(page.getByText("A historic championship change")).toBeVisible();
  await expect(page.getByRole("button",{name:"Load older World Moments"})).toHaveCount(0);
  expect(called.filter(x=>x==="industry")).toHaveLength(3);

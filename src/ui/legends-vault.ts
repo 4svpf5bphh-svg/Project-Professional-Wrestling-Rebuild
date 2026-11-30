@@ -310,7 +310,7 @@ export function drawLegendsVault(
  clearLegendRevealPortal();
  target.replaceChildren();
  const mast=el("div","ppw-legend-mast");
- mast.append(el("span","ppw-legend-kicker","WRESTLING HISTORY IS ALIVE"),
+ const legacyCopy=el("div","hi-sr");legacyCopy.append(el("span","ppw-legend-kicker","WRESTLING HISTORY IS ALIVE"),
   el("h2","","The Legends Vault"),
   el("p","ppw-industry-muted",
    "Greatness is earned by the whole World. Each discovery enters the shared free-agent market. No one receives a contract automatically."),
@@ -320,6 +320,8 @@ export function drawLegendsVault(
    view.curated+" historic legends catalogued"),
   el("p","ppw-legend-context",
    "Legends are earned by the achievements of this World alone. Discoveries arrive gradually; existing unlocks remain yours."));
+ const hero=el("section","ppw-v22-collection-hero");const title=el("h2","","Legends");title.append(document.createElement("br"),document.createTextNode("Vault"));hero.append(el("span","ppw-legend-kicker","THE PPW LEGACY SERIES"),title,el("p","","History is earned in the ring."),el("small","","◆ FOUR TIERS"));
+ const fan=el("div","ppw-v22-collection-fan");fan.setAttribute("aria-hidden","true");for(const item of view.entries.filter(x=>x.unlocked&&x.cardAsset).slice(0,3)){const image=cardGraphic(item);if(image)fan.append(image);}hero.append(fan);mast.append(hero,legacyCopy);
  const collectionLink=document.createElement("a");
  collectionLink.className="ppw-legend-button ppw-collection-back";
  collectionLink.href="#/collection";collectionLink.textContent="Open My Collection →";
@@ -339,7 +341,8 @@ export function drawLegendsVault(
   const bar=document.createElement("progress");bar.max=entries.length;bar.value=count;
   bar.setAttribute("aria-label",(title[tier]??tier)+" discoveries");tile.append(bar);tiers.append(tile);
  }
- progress.append(tiers);target.append(mast,progress,collectionLink);
+ progress.append(tiers);const tabs=el("nav","ppw-v22-collection-links");tabs.setAttribute("aria-label","Legacy and rewards");const active=el("span","ppw-v22-collection-current","Legends Vault");active.setAttribute("aria-current","page");collectionLink.textContent="My Collection";collectionLink.setAttribute("aria-label","Open My Collection");tabs.append(active,collectionLink);for(const label of ["Cosmetics","KP Wallet"]){const link=el("a","ppw-legend-button ppw-collection-back",label) as HTMLAnchorElement;link.href="#/kayfabe";tabs.append(link);}mast.append(tabs);target.append(mast,progress);
+ const latest=[...view.entries].filter(x=>x.unlocked).sort((a,b)=>(b.year??0)-(a.year??0)||(b.week??0)-(a.week??0))[0];if(latest){const feature=el("article","ppw-legend-feature");const image=cardGraphic(latest);if(image)feature.append(image);const info=el("div","");info.append(el("small","ppw-legend-kicker","LATEST WORLD DISCOVERY"),el("h2","",latest.name??"Discovered Legend"),el("p","ppw-industry-muted","Uncovered · Year "+latest.year+" · Week "+latest.week),button("Replay discovery",()=>actions.showReveal(latest.id)));feature.append(info);target.append(feature);}target.append(el("h2","ppw-legend-section-title","Explore the Vault"));
  // Large rosters must be scannable on iPhone without losing mystery or tier context.
  // Filter state survives a redraw, but remains local to this Vault, not in Neon.
  const controls=el("nav","ppw-legend-filters");

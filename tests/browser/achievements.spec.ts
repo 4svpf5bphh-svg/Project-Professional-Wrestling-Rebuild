@@ -12,7 +12,7 @@ const trophy=(key:string,label:string,category:typeof categories[number],
  percent:Math.round(progress/target*100)
 });
 for(const width of [320,390]){
- test(`Trophy Room ${width}px: earned prestige, progress filters, categories and no extra reads`,async({page})=>{
+ test(`Trophy Room ${width}px: earned prestige, progress filters, categories and no extra reads`,async({page},info)=>{
   await page.setViewportSize({width,height:844});
   let reads=0;const calls:string[]=[];
   await page.route("**/api/session",r=>r.fulfill({json:session}));
@@ -48,14 +48,14 @@ for(const width of [320,390]){
   const meter=page.getByRole("progressbar",{name:"Earned promoter achievements"});
   await expect(meter).toHaveAttribute("max","4");
   await expect(meter).toHaveAttribute("value","2");
-  await expect(page.getByText("The Regular").first()).toBeVisible();
+  await expect(page.getByText("The Regular").first()).toBeVisible();if(width===390)await page.screenshot({path:info.outputPath("achievements-actual.png"),animations:"disabled"});
   await expect(page.locator(".ppw-trophy-tile").filter({hasText:"First Bell"})).toHaveCount(1);
   await page.getByRole("button",{name:"Earned",exact:true}).click();
   await expect(page.locator(".ppw-trophy-grid .ppw-trophy-tile")).toHaveCount(2);
   await page.getByRole("button",{name:"In progress"}).click();
   await expect(page.locator(".ppw-trophy-grid .ppw-trophy-tile")).toHaveCount(1);
   await page.getByRole("button",{name:"All",exact:true}).click();
-  await page.getByRole("combobox",{name:"Achievement category"}).selectOption("MATCHES");
+  await page.getByRole("group",{name:"Achievement category"}).getByRole("button",{name:"Matchmaking"}).click();
   await expect(page.locator(".ppw-trophy-grid .ppw-trophy-tile")).toHaveCount(1);
   expect(reads).toBe(1);
   expect(calls).toEqual(["achievements"]);

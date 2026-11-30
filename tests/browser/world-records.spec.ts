@@ -50,8 +50,8 @@ test("World record book shows earned men/women rankings and searchable wrestler 
   .toBeLessThanOrEqual(391);
 });
 
-test("promotion record ordering is client-only and respects the bounded top-eight source",async({page})=>{
- await page.setViewportSize({width:320,height:720});
+test("promotion record ordering is client-only and respects the bounded top-eight source",async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});
  const calls:string[]=[];
  await page.route("**/api/session",r=>r.fulfill({json:{
   worldId:"world",playerId:"owner",csrfToken:"opaque",overview,availablePromotions:[]
@@ -70,7 +70,7 @@ test("promotion record ordering is client-only and respects the bounded top-eigh
  });
  await page.goto("/#/records");
  const names=page.locator(".ppw-promotion-record-row .ppw-record-identity>strong");
- await expect(names).toHaveText(["Alice","Bob","Cara"]);
+ await expect(names).toHaveText(["Alice","Bob","Cara"]);await page.screenshot({path:info.outputPath("records-actual.png"),animations:"disabled"});await page.setViewportSize({width:320,height:720});
  await page.getByRole("button",{name:"Top average rating"}).click();
  await expect(names).toHaveText(["Bob","Alice","Cara"]);
  await page.getByRole("button",{name:"Most matches"}).click();

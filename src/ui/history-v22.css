@@ -1,0 +1,94 @@
+
+/* V22 approved history surfaces. These are independent of the old Industry desktop hero. */
+#game>.ppw-workspace.ppw-v22-history,#game>.ppw-workspace.ppw-v22-rewards{max-width:510px!important;margin:0 auto!important;padding:0 0 100px!important;font:400 14px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;color:#eaf2fa;box-sizing:border-box}
+html:is([data-ppw-screen=records],[data-ppw-screen=hall-of-fame],[data-ppw-screen=annual-awards],[data-ppw-screen=world-moments],[data-ppw-screen=achievements],[data-ppw-screen=legends]) body #game{width:min(100%,510px);max-width:510px;margin:0 auto!important;padding:0 14px!important;box-sizing:border-box}
+#game .ppw-v22-history>.ppw-industry-list{padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#game .hi-subbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 10px}
+#game .hi-subbar>span{font:800 9px/1.3 system-ui;letter-spacing:1px;color:#d9be87;text-align:center}
+#game .hi-back{display:grid;place-items:center;width:44px;height:44px;min-height:44px;background:#1a3144;border:1px solid #3d596d;border-radius:14px;color:#eef8ff;font:400 23px/1 system-ui;padding:0}
+#game .hi-kp{border:1px solid #7b6744;border-radius:10px;background:#31271c;color:#fbe0a0;font:800 11px/1.2 system-ui;padding:8px;text-decoration:none;white-space:nowrap}
+#game .hi-hero{position:relative;isolation:isolate;overflow:hidden;min-height:208px;border:1px solid #4a5365;border-radius:16px;background:radial-gradient(ellipse at 85% 40%,#294863,#111923 60%,#080e17);padding:23px 15px 32px;display:flex;align-items:center;margin:8px 0 14px;box-sizing:border-box}
+#game .hi-hero:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 31px,#ffffff08 32px 33px,transparent 34px 65px);z-index:-1}
+#game .hi-hero svg{width:47%;position:absolute;right:2%;top:15%;filter:drop-shadow(0 8px 18px #0009);z-index:-1}
+#game .hi-hero>div{max-width:64%}
+#game .hi-hero small,#game .hi-fixture{color:#d5bd89;letter-spacing:.12em;font-size:9px;font-weight:800}
+#game .hi-hero h1{font:900 clamp(27px,8vw,41px)/.97 system-ui!important;letter-spacing:-.045em!important;margin:10px 0!important;color:#fff5e1!important;text-wrap:wrap!important;max-width:100%}
+#game .hi-hero p{font:400 12px/1.4 system-ui;color:#d3dbe6;margin:0}
+#game .hi-fixture{position:absolute;bottom:11px;left:15px;color:#b6bdc7;font-size:8px;letter-spacing:.06em}
+#game .hi-hall{background:radial-gradient(ellipse at 82% 42%,#6b4c24,#251e1a 48%,#100e12 85%);border-color:#80613d}
+#game .hi-awards{background:radial-gradient(ellipse at 82% 42%,#71533b,#292135 52%,#100e1b 85%);border-color:#80613d}
+#game .hi-moments{background:radial-gradient(ellipse at 80% 40%,#384e57,#111c2b 60%,#101319)}
+#game .hi-achievements{background:radial-gradient(ellipse at 85% 40%,#674e23,#24201d 60%,#121317);border-color:#7c653c}
+#game :is(.hi-hall,.hi-awards):after{position:absolute;content:'';inset:6px;border:1px solid #c4a46c45;pointer-events:none;border-radius:11px;z-index:-1}
+#game .hi-tabs{display:flex!important;gap:6px!important;flex-wrap:wrap!important;margin:10px 0!important;padding:0!important;background:none!important;border:0!important}
+#game .hi-tabs :is(button,a){font:700 11px/1.2 system-ui!important;min-height:36px!important;flex:1 1 auto;max-width:100%;white-space:normal;text-decoration:none;display:grid;place-items:center;text-align:center;padding:7px 9px!important;border-radius:10px!important;border:1px solid #324d65!important;background:#152b3b!important;color:#e3eef7!important;letter-spacing:0!important}
+#game .hi-tabs :is([aria-current=page],[aria-pressed=true]){background:#214c60!important;border-color:#74a2bc!important;color:#e9f9ff!important}
+#game .hi-destination-tabs a:last-child{flex-basis:100%}
+#game .hi-note,#game .ppw-v22-history .ppw-industry-muted{font:400 12px/1.5 system-ui!important;color:#c3cbd5!important;margin:8px 0}
+#game .hi-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#game .hi-ceremony,#game .hi-prestige,#game .ppw-v22-history :is(.ppw-industry-record-row,.ppw-heritage-inductee,.ppw-heritage-honour,.ppw-heritage-moment){border:1px solid #384352;border-radius:12px;padding:12px;background:#151d28;margin:8px 0;min-width:0;box-shadow:none}
+#game .hi-ceremony{background:#20232b}
+#game .hi-ceremony>span,#game .hi-prestige>span{font:800 9px/1.3 system-ui;color:#edc989;letter-spacing:.08em}
+#game .ppw-v22-history .ppw-industry-record-row{display:flex;align-items:center;gap:8px;padding:9px;background:#152a3c;border-color:#324c63}
+#game .ppw-v22-history .ppw-record-position,#game .ppw-v22-history .ppw-industry-world-rank>strong{width:auto;min-width:20px;flex:none;background:none;border:0;border-radius:0;padding:0;font:900 19px/1.1 system-ui;color:#e0c38b}
+#game .hi-portrait{width:43px;height:51px;flex:none;position:relative;display:grid;place-items:center;background:#273b50;border-radius:7px;overflow:hidden;color:#e2ebf5;font-size:14px}
+#game .hi-portrait img{position:absolute;width:100%;height:100%;object-fit:cover}
+#game .ppw-v22-history :is(.ppw-record-identity,.ppw-industry-rank-details){flex:1;min-width:0;overflow-wrap:break-word}
+#game .ppw-v22-history :is(.ppw-record-identity,.ppw-industry-rank-details)>:is(strong,span){display:block;font:700 13px/1.2 system-ui;color:#ecf5ff}
+#game .ppw-v22-history :is(.ppw-record-identity,.ppw-industry-rank-details) small{display:block;font:400 10px/1.3 system-ui;color:#b9c7d8;margin:4px 0 0}
+#game .ppw-v22-history :is(.ppw-industry-record-row,.ppw-heritage-inductee,.ppw-heritage-moment) button{font:700 10px/1.2 system-ui!important;padding:7px!important;min-height:36px!important;flex:none;background:#1d394e!important;color:#ecf5fd!important;border:1px solid #42657c!important}
+#game .ppw-v22-history .ppw-heritage-inductee,#game .ppw-v22-history .ppw-heritage-honour,#game .ppw-v22-history .ppw-heritage-moment{display:flex;gap:12px;align-items:center}
+#game .ppw-v22-history .ppw-heritage-honour{background:linear-gradient(120deg,#352a3f,#161c29);border-color:#66546a}
+#game .ppw-v22-history :is(.ppw-heritage-honour,.ppw-heritage-moment,.ppw-heritage-inductee) .ppw-news-desk{font:800 9px/1.3 system-ui;letter-spacing:.08em;color:#edc989}
+#game .ppw-v22-history :is(.ppw-heritage-honour,.ppw-heritage-moment,.ppw-heritage-inductee) strong{display:block;font:700 20px/1.15 system-ui;color:#fff1d4;margin:5px 0;overflow-wrap:break-word;text-transform:none}
+#game .ppw-v22-history :is(.ppw-heritage-honour,.ppw-heritage-moment,.ppw-heritage-inductee) p{font:400 12px/1.4 system-ui;color:#c6d0df;margin:4px 0 9px}
+#game .hi-award-star{border:1px solid #9b7c51;border-radius:8px;width:41px;height:49px;display:grid;place-items:center;background:linear-gradient(140deg,#6e5230,#2b2338);font-size:30px;color:#f9d48a;flex:none}
+#game .hi-award-copy,#game .hi-moment-copy{flex:1;min-width:0}
+#game .hi-award-no{font-size:11px;color:#b7a8c8;align-self:flex-start;font-variant-numeric:tabular-nums}
+#game .hi-date{font-size:10px;display:grid;gap:2px;color:#aeb9c9;text-align:center;flex:none}
+#game .hi-date b{font-size:20px;color:#f3d397}
+#game .ppw-v22-history .ppw-heritage-portrait{width:78px;height:105px;position:relative;flex:none;border:2px solid #ae9056;border-radius:9px 9px 5px 5px;overflow:hidden;box-shadow:0 0 0 3px #130f0a,0 0 0 4px #b99b5a;background:linear-gradient(145deg,#ad8a4b,#322719)}
+#game .ppw-v22-history .ppw-heritage-portrait img{height:100%;width:100%;object-fit:cover;object-position:center 20%}
+#game .ppw-v22-history .ppw-hall-induction-mark{display:none}
+#game .ppw-v22-history :is(.ppw-heritage-inductee-detail,.ppw-heritage-honour-name){min-width:0}
+#game .ppw-v22-history .ppw-heritage-inductee-detail{flex:1}
+#game .hi-section{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:24px 0 10px}
+#game .hi-section h2{font:700 19px/1.2 system-ui;margin:0;letter-spacing:-.4px;color:#eaf2fa}
+#game .hi-section small{font:400 10px/1.3 system-ui;text-align:right;color:#aabacb}
+#game .ppw-v22-rewards .hi-prestige{background:linear-gradient(145deg,#312719,#17202b 75%);border-color:#786340}
+#game .ppw-v22-rewards .ppw-trophy-prestige-crest{display:block;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;margin:0!important}
+#game .ppw-v22-rewards .ppw-trophy-prestige-crest .ppw-prestige-crest-shield,#game .ppw-v22-rewards .ppw-trophy-prestige-crest .ppw-prestige-crest-progress{display:none}
+#game .ppw-v22-rewards .ppw-prestige-crest-rank{font:700 25px/1.2 system-ui!important;color:#ffdb91!important;margin:8px 0}
+#game .ppw-v22-rewards .ppw-trophy-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 0}
+#game .ppw-v22-rewards .ppw-trophy-count{display:flex;flex-direction:column-reverse;gap:2px;background:#152b3b;border:1px solid #344f66;border-radius:9px;padding:8px}
+#game .ppw-v22-rewards .ppw-trophy-count strong{font:700 20px/1.1 system-ui}
+#game .ppw-v22-rewards .ppw-trophy-count span{font:400 10px/1.3 system-ui;text-transform:none;color:#b8c8d8}
+#game .ppw-v22-rewards .ppw-trophy-next,#game .ppw-v22-rewards .ppw-trophy-filter-panel,#game .ppw-v22-rewards .ppw-trophy-group{margin:0;padding:0;background:none;border:0;box-shadow:none}
+#game .ppw-v22-rewards .ppw-trophy-grid,#game .ppw-v22-rewards .ppw-trophy-next-grid{display:grid;grid-template-columns:1fr;gap:0}
+#game .ppw-v22-rewards .ppw-trophy-tile{display:grid;grid-template-columns:37px minmax(0,1fr);gap:4px 12px;background:#151d28;border:1px solid #384352;border-radius:12px;padding:12px;margin:8px 0;box-shadow:none;min-width:0}
+#game .ppw-v22-rewards .ppw-trophy-item-head{display:contents}
+#game .ppw-v22-rewards .ppw-trophy-item-title{display:flex;flex-direction:column-reverse;gap:5px}
+#game .ppw-v22-rewards .ppw-trophy-item-title strong{font:700 15px/1.25 system-ui;color:#edf5fb;overflow-wrap:break-word}
+#game .ppw-v22-rewards .ppw-trophy-item-title span{font:800 9px/1.2 system-ui;color:#edc989;letter-spacing:.08em}
+#game .ppw-v22-rewards .ppw-trophy-item-icon{border:1px solid #665d4c;background:#272d38;border-radius:9px;display:grid;place-items:center;width:37px;height:37px;color:#b4bfcd;font-size:22px;grid-row:1/4}
+#game .ppw-v22-rewards .ppw-trophy-item-status{display:none}
+#game .ppw-v22-rewards .ppw-trophy-item-description{display:none}
+#game .ppw-v22-rewards .ppw-trophy-item-foot,#game .ppw-v22-rewards .ppw-trophy-progress{grid-column:2}
+#game .ppw-v22-rewards .ppw-trophy-item-foot{font:400 12px/1.4 system-ui;color:#c6d0df}
+#game .ppw-v22-rewards .ppw-trophy-progress{height:6px;border-radius:5px;overflow:hidden;background:#344151}
+#game .ppw-v22-rewards .ppw-trophy-progress-fill{background:#d7b775}
+#game .ppw-v22-rewards .ppw-trophy-group-head,#game .ppw-v22-rewards .ppw-trophy-group>.ppw-trophy-muted{display:none}
+#game .ppw-v22-rewards .ppw-trophy-tile.is-earned .ppw-trophy-item-icon{color:#ffe0a2;background:#4a3620;border-color:#bfa16a}
+#game .ppw-v22-legend-vault .ppw-legend-mast{padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important}
+#game .ppw-v22-legend-vault .ppw-v22-collection-hero h1{font:700 clamp(27px,8.2vw,41px)/.91 Georgia,serif!important;color:#fff4da!important;letter-spacing:-.055em!important}
+#game .ppw-v22-legend-vault .ppw-pulse-vault-progress{padding:10px;border:1px solid #30465b;border-radius:14px;background:#152a3c;gap:8px}
+#game .ppw-v22-legend-vault .ppw-pulse-world-metric{background:#101927;border-color:#2a3b50;padding:9px 10px}
+#game .ppw-v22-legend-vault .ppw-pulse-world-metric strong{font:700 24px/1.2 system-ui;color:#f6e0b8}
+#game .ppw-v22-legend-vault .ppw-pulse-world-metric small{font:700 10px/1.2 system-ui;text-transform:uppercase;letter-spacing:.06em}
+#game .ppw-v22-legend-vault .ppw-pulse-vault-tiers{grid-template-columns:repeat(4,minmax(0,1fr))}
+#game .ppw-v22-legend-vault .ppw-pulse-vault-tier{min-width:0;padding:7px 4px;background:#101a29}
+#game .ppw-v22-legend-vault .ppw-legend-filters{margin:10px 0}
+#game .ppw-v22-legend-vault .ppw-legend-feature{display:flex;gap:12px;align-items:center;border:1px solid #826a43;background:linear-gradient(145deg,#352c23,#172639);border-radius:14px;padding:12px;margin:12px 0}
+#game .ppw-legend-feature img{width:70px;height:auto;flex:none}
+#game .ppw-legend-feature h2{font:700 20px/1.2 system-ui;margin:6px 0}
+@media(max-width:345px){#game .hi-subbar>span{font-size:8px;letter-spacing:.5px}#game .hi-tabs :is(button,a){font-size:10px!important;padding:5px!important}#game .hi-hero{min-height:192px}#game .hi-portrait{width:35px;height:44px}#game .ppw-v22-history .ppw-industry-record-row{gap:6px;padding:8px 6px}#game .ppw-v22-history :is(.ppw-record-identity,.ppw-industry-rank-details)>:is(strong,span){font-size:12px}}

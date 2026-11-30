@@ -3,7 +3,7 @@ const overview={world:{revision:4,name:"PPW",year:2,week:1,phase:"OPEN",
  nextLockEpoch:Date.now()/1000+6000,serverEpoch:Date.now()/1000},
  membership:"ACTIVE",promotion:{id:"human",name:"Human Pro",tier:"LOCAL",
  cash:1000000,debt:0,lastWeeklyNet:10,financialDistress:"HEALTHY"}};
-test("Legends Vault lazy-loads, honours mystery hints and replays offline unlock without a second nav",async({page})=>{
+test("Legends Vault lazy-loads, honours mystery hints and replays offline unlock without a second nav",async({page},info)=>{
  await page.setViewportSize({width:390,height:844});
  const called:string[]=[];
  let acknowledged=false;
@@ -46,7 +46,7 @@ test("Legends Vault lazy-loads, honours mystery hints and replays offline unlock
  await page.getByRole("button",{name:"Skip reveal"}).click();
  await expect(page.getByRole("dialog")).toHaveCount(0);
  await expect.poll(()=>acknowledged).toBe(true);
- await expect(page.getByRole("heading",{name:"Identity shrouded"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Identity shrouded"})).toBeVisible();await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:info.outputPath("legends-actual.png"),animations:"disabled"});
  await expect(page.getByText("2 / 8 · 25%")).toBeVisible();
  const discovery=page.locator(".ppw-pulse-vault-progress");
  await expect(discovery).toContainText("1 / 3");
