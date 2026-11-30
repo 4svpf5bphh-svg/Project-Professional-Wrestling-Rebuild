@@ -29,7 +29,7 @@ export async function mountCareerDesk(root:HTMLElement,port:Port){
  const save=async(id:string,decision:ProjectDecision)=>{
   if(saving||id!==selected)return;saving=true;message.textContent="Saving…";
   try{const result=await port.save({...decision,personId:id,expectedRevision:revision,requestId:crypto.randomUUID()});if(result.status==="STALE")throw Error("The World changed. Review the project before trying again.");
-   await load();await select(id);message.textContent="Career project updated.";
+   await load();if(selected===id)await select(id);message.textContent="Career project updated.";
   }catch(e){message.textContent=e instanceof Error?e.message:"Unable to save project";}finally{saving=false;}
  };
  const paint=()=>{

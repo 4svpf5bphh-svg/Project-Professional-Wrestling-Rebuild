@@ -106,7 +106,7 @@ test("a signed thirteen-week season develops a prospect through certified opport
    await capture(page,"career",dossier.locator("[data-profile-tab=CAREER]:visible").first());
    const start=await profile();
    if(!baseline){
-    await dossier.getByRole("button",{name:"Review development"}).click();
+    await expect(dossier.locator("#wrestler-career-development")).toBeVisible();
     await dossier.getByText("Start a career project",{exact:true}).click();
     await dossier.getByLabel("Learn from a veteran").check();
     await dossier.getByLabel("Samoa Joe").check();
@@ -146,6 +146,24 @@ test("a signed thirteen-week season develops a prospect through certified opport
    await page.keyboard.press("Tab");
    expect(await dossier.evaluate(root=>root.contains(document.activeElement))).toBe(true);
    await dossier.getByRole("button",{name:"‹ Back",exact:true}).click();
+   if(!baseline){
+    const ownDirectory=await owner("wrestlerDirectory",{filter:{view:"ROSTER",limit:1}});
+    const otherDirectory=await other("wrestlerDirectory",{filter:{view:"ROSTER",limit:1}});
+    expect(ownDirectory.careerPortfolio).toEqual([{id:prospect,name:"Will Ospreay",paused:false,approach:ordinary?"TELEVISION":"MENTORSHIP"}]);
+    expect(otherDirectory.careerPortfolio).toEqual([{id:prospect,name:"Will Ospreay",paused:false,approach:"CHARACTER"}]);
+    await go("career");
+    await expect(page.getByRole("heading",{name:"Making Stars"})).toBeVisible();
+    await expect(page.locator(".ppw-v22-career-metrics")).toContainText("1/3");
+    await expect(page.getByRole("button",{name:"Pause project"})).toBeVisible();
+    await capture(page,"career-workspace");
+    await page.getByRole("button",{name:"Pause project"}).click();
+    await expect(page.getByRole("button",{name:"Resume project"})).toBeVisible();
+    expect((await profile()).careerProject?.paused).toBe(true);
+    expect((await other("wrestlerProfile",{personId:prospect})).careerProject?.paused).toBe(false);
+    await page.getByRole("button",{name:"Resume project"}).click();
+    await expect(page.getByRole("button",{name:"Pause project"})).toBeVisible();
+    expect((await profile()).careerProject?.paused).toBe(false);
+   }
    async function book(call:typeof owner,showId:string,people:string[],winner:"A"|"B",
     intent:string,angle=false){
     const contracted=people.map(personId=>({personId,contractId:"deal-"+personId}));
