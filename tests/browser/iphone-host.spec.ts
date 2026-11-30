@@ -491,6 +491,7 @@ test("Tag partner cards and roster disciplines stay fast without person-by-perso
  // source of truth until a full navigation. Use the actual Back action.
  await page.getByRole("button",{name:"← Back to roster"}).click();
  await expect(page.getByRole("heading",{name:"My Roster"})).toBeVisible();
+ await page.getByRole("button",{name:"Refine filters"}).click();
  await page.locator(".ppw-directory-filters .ppw-talent-controls")
   .getByRole("button",{name:"Trios",exact:true}).click();
  await expect(page.getByRole("heading",{name:"Trios",exact:true})).toBeVisible();
