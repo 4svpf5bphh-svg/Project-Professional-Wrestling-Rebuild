@@ -200,17 +200,67 @@ function accountGlyph(kind:"profile"|"bell"){
  }
  return svg;
 }
+type ShellNotice={id:string;category:"ACTION"|"MOMENT"|"RESULT";title:string;detail:string;open:()=>void;backstage?:boolean};
+function notificationReadKey(overview:PlayerWorldOverview){
+ return JSON.stringify(["ppw-summary-read",session?.worldId,session?.playerId,overview.promotion?.id,overview.world.year,overview.world.week]);
+}
+function readNotificationSummaries(overview:PlayerWorldOverview):Set<string>{
+ try{const data:unknown=JSON.parse(sessionStorage.getItem(notificationReadKey(overview))??"[]");return new Set(Array.isArray(data)?data.filter((v):v is string=>typeof v==="string").slice(0,150):[]);}catch{return new Set();}
+}
+function noticeEntries(overview:PlayerWorldOverview):ShellNotice[]{
+ const p=overview.promotion;if(!p)return [];
+ const a=p.attention;const rows:ShellNotice[]=[];
+ const add=(id:string,category:ShellNotice["category"],title:string,detail:string,open:()=>void,backstage=false)=>rows.push({id,category,title,detail,open,backstage});
+ if(a?.backstageUnreadCount||a?.pendingBackstage)add("backstage","ACTION","Backstage needs your attention",(a.backstageUnreadCount??0)+" unread messages · open conversations to read and respond.",()=>openSection("backstage","UNREAD"),true);
+ for(const n of a?.contractAlerts??[]){if(!n.waiting)add("contract:"+n.contractId+":"+n.kind,"ACTION",n.name+(n.kind==="DATES_EXHAUSTED"?" has no dates left":" · agreement expires"),"Review signed terms and renewal options.",()=>openSection("contracts","EXPIRING"));}
+ if(a?.expiringTalent&&!(a.contractAlerts??[]).length)add("expiring","ACTION","Contract dates need attention","Review current agreements.",()=>openSection("contracts","EXPIRING"));
+ if(a?.unpreparedShow)add("booking","ACTION","Show card needs preparation","Review the booking window before World Lock.",()=>openSection("planner"));
+ if(a?.kpClaimAvailable)add("kp","ACTION","Weekly reward available","Claim earned Kayfabe Points in your wallet.",()=>openSection("kayfabe"));
+ if(a?.unseenLegends)add("legends:"+a.unseenLegends,"MOMENT","A Legend awakens",a.unseenLegends+" new historic arrivals ready to discover.",()=>openSection("legends"));
+ for(const n of a?.offerResults??[])add("offer:"+n.id,"RESULT",n.name+(n.status==="ACCEPTED"?" agreed terms":n.counteroffer?" proposed different terms":" declined the offer"),"Open Contract Desk for the confirmed decision.",()=>openSection("contracts"));
+ for(const n of a?.titleNews??[])add("title:"+n.id,"MOMENT",n.winnerName+" won "+n.titleName,"Certified championship change · Y"+n.year+" W"+n.week,()=>openSection("championships"));
+ for(const n of a?.worldStories??[]){if(n.kind==="WRESTLER_RETIRED"||n.kind==="CAREER_BREAKTHROUGH")add("moment:"+n.eventId,"MOMENT",(n.personName??"World wrestler")+(n.kind==="WRESTLER_RETIRED"?" retired":" achieved a career breakthrough"),"Recorded World event · Y"+n.year+" W"+n.week,()=>openSection("world-moments"));}
+ for(const show of p.latestShows??[])add("show:"+show.showId,"RESULT",show.showName+" · certified results","Y"+show.year+" W"+show.week+" · "+Math.round(show.crowdResponse)+"/100 crowd",()=>{
+  if(!session?.overview.promotion||!confirmLeavingBooking("results"))return;
+  history.pushState(resultsHistoryState(session.worldId,session.overview.promotion.id,show.showId),"",hostSectionHash("results"));renderSection(true);
+ });
+ return rows;
+}
 function updateShellUnread(overview:PlayerWorldOverview){
  const control=account.querySelector<HTMLButtonElement>(".ppw-shell-inbox");
  if(!control)return;
- const count=overview.promotion?.attention?.backstageUnreadCount;
+ const backstage=overview.promotion?.attention?.backstageUnreadCount??0;
+ const read=readNotificationSummaries(overview);
+ const others=noticeEntries(overview).filter(n=>!n.backstage&&!read.has(n.id)).length;
+ const count=Math.min(99,backstage+others);
  const badge=control.querySelector<HTMLElement>(".ppw-shell-unread");
- if(badge){
-  badge.hidden=!(typeof count==="number"&&count>0);
-  badge.textContent=typeof count==="number"&&count>0?String(Math.min(99,count)):"";
+ if(badge){badge.hidden=count===0;badge.textContent=count?String(count):"";}
+ control.setAttribute("aria-label",others?"Notifications · "+count+" unread at last check":backstage>0?"Backstage unread · "+Math.min(99,backstage)+" messages at last check":"Open notifications");
+}
+function closeNotifications(){
+ const dialog=document.querySelector<HTMLDialogElement>("#ppw-notifications");
+ if(dialog?.open)dialog.close();dialog?.remove();
+}
+function openNotifications(){
+ if(!session?.overview.promotion||session.overview.membership!=="ACTIVE"||drawerExpanded||document.querySelector("#ppw-notifications"))return;
+ const overview=session.overview,owner=session;
+ const entries=noticeEntries(overview),read=readNotificationSummaries(overview);
+ const dialog=document.createElement("dialog");dialog.id="ppw-notifications";dialog.setAttribute("aria-labelledby","ppw-notifications-title");
+ const top=el("header","ppw-pulse-profile-head"),close=button("Close",()=>dialog.close());top.append(el("span","ppw-pulse-kicker","PPW / ACCESS & CONTROL"),close);
+ const hero=el("header","ppw-v22-control-mast"),title=el("h1","","Notifications");title.id="ppw-notifications-title";hero.append(el("span","ppw-eyebrow","YOUR PROMOTION / ATTENTION"),title,el("p","","One place to find matters that need your attention."));
+ const tabs=el("nav","ppw-v22-notice-tabs");tabs.setAttribute("aria-label","Notification filters");
+ const panel=el("section","ppw-v22-notice-list");let selection="ALL";
+ const save=()=>{if(session!==owner)return;try{sessionStorage.setItem(notificationReadKey(overview),JSON.stringify([...read].slice(-150)));}catch{/* optional browser storage */}updateShellUnread(overview);};
+ function draw(){
+  panel.replaceChildren(el("h2","","Inbox"));
+  const mark=button("Mark summaries read",()=>{for(const n of entries)if(!n.backstage)read.add(n.id);save();draw();});panel.append(mark,el("p","ppw-v22-notice-help","Read state is local to this session and week. Backstage messages and outstanding decisions remain authoritative."));
+  const visible=entries.filter(n=>selection==="ALL"||selection==="UNREAD"&&(n.backstage||!read.has(n.id))||selection===n.category);
+  for(const n of visible){const row=el("article","ppw-v22-notice-row"),copy=el("div","");copy.append(el("small","",n.category+" · "+(n.backstage?"BACKSTAGE":read.has(n.id)?"READ":"UNREAD")),el("strong","",n.title),el("p","",n.detail));const go=button("Open",()=>{if(!n.backstage){read.add(n.id);save();}dialog.close();n.open();});go.setAttribute("aria-label","Open "+n.title);row.append(copy,go);panel.append(row);}
+  if(!visible.length)panel.append(el("p","ppw-v22-notice-help","No notifications in this view."));
+  for(const b of tabs.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.filter===selection));
  }
- control.setAttribute("aria-label",typeof count==="number"&&count>0?
-  "Backstage unread · "+Math.min(99,count)+" messages at last check":"Open Backstage inbox");
+ for(const [key,label] of [["ALL","All"],["UNREAD","Unread"],["ACTION","Action"],["MOMENT","Moment"],["RESULT","Results"]] as const){const b=button(label,()=>{selection=key;draw();});b.dataset.filter=key;tabs.append(b);}
+ dialog.append(top,hero,tabs,panel);draw();dialog.addEventListener("close",()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();close.focus();
 }
 function closeAccountProfile(){
  const dialog=document.querySelector<HTMLDialogElement>("#ppw-account-profile");
@@ -394,7 +444,7 @@ function showFirstShowGuideFor(promotionId:string){
 }
 function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  if(!session?.overview?.promotion)return;
- closeCinematic();closeAccountProfile();
+ closeCinematic();closeAccountProfile();closeNotifications();
  document.querySelector(".ppw-opening")?.remove();
  document.documentElement.dataset.ppwPromotion=promotionBrand(session.overview.promotion.name).key;
  let section=readHostSection(location.hash);
@@ -630,7 +680,7 @@ window.addEventListener("ppw:open-backstage",event=>{
 
 async function loadSession(){
  const sequence=++sessionReadSequence;
- closeCinematic();closeAccountProfile();
+ closeCinematic();closeAccountProfile();closeNotifications();
  document.querySelector(".ppw-opening")?.remove();
  pendingBackstageThread=null;pendingLegends=null;
  lastRenderedSection=null;backstageReturnSection="home";
@@ -677,7 +727,7 @@ async function loadSession(){
    kp.className="ppw-shell-kp";kp.setAttribute("aria-label","Open your KP wallet");
    actions.append(kp);
    if(session.ownerName!==null){
-    const inbox=button("",()=>openSection("backstage","UNREAD"));
+    const inbox=button("",openNotifications);inbox.setAttribute("aria-haspopup","dialog");
     inbox.className="ppw-shell-inbox ppw-shell-icon";inbox.append(accountGlyph("bell"));
     const unread=el("span","ppw-shell-unread");unread.hidden=true;unread.setAttribute("aria-hidden","true");inbox.append(unread);
     const profile=button("",openAccountProfile);profile.className="ppw-shell-icon ppw-shell-profile";

@@ -25,6 +25,16 @@ for(const width of [320,390,430]){
   await expect(page.locator(".ppw-home-phase-tag")).toBeVisible();
   await expect(page.getByRole("button",{name:"Backstage unread · 3 messages at last check"})).toBeVisible();
   const before=reads;
+  await page.getByRole("button",{name:"Backstage unread · 3 messages at last check"}).click();
+  const notifications=page.getByRole("dialog",{name:"Notifications"});
+  await expect(notifications.getByRole("button",{name:"Open Backstage needs your attention"})).toBeVisible();
+  await notifications.getByRole("button",{name:"Results",exact:true}).click();
+  await expect(notifications.getByText("No notifications in this view.")).toBeVisible();
+  await notifications.getByRole("button",{name:"All",exact:true}).click();
+  await notifications.getByRole("button",{name:"Mark summaries read"}).click();
+  await expect(notifications.getByRole("button",{name:"Open Backstage needs your attention"})).toBeVisible();
+  await notifications.getByRole("button",{name:"Close",exact:true}).click();
+  expect(reads).toBe(before);
   await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
   const profile=page.getByRole("dialog",{name:"Promoter profile"});
   await expect(profile).toBeVisible();
