@@ -461,7 +461,7 @@ export function mountPersonaDesk(root:HTMLElement,
   else if(pane==="PROFILE")head.append(el("span","ppw-eyebrow","BACKSTAGE / ROSTER"),
    el("h1","","People"),
    el("p","ppw-muted","Characters, conversations and career history."));
-  else head.append(el("h1","",pane==="PROMISES"?"Promises":"Conversation"));
+  else head.append(el("h1","","Conversation"));
   if(pane!=="THREAD"&&pane!=="WORLD_THREAD")root.append(head);
   else if(onBack){
    // From a dossier, leave the conversation without relying on a hidden

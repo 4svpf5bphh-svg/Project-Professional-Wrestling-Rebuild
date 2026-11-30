@@ -1175,7 +1175,7 @@ test("Programme casting opens the universal wrestler dossier without erasing its
  await expect(page.getByRole("heading",{name:"Programmes"})).toBeVisible();
  await expect(page.getByRole("button",{name:"Open Alice's wrestler dossier"})).toBeVisible();
  expect(calls.filter(x=>x==="wrestlerProfile")).toHaveLength(0);
- await page.getByText("+ Start a new rivalry",{exact:true}).click();
+ await page.getByText("New programme",{exact:true}).click();
  const selectors=page.getByRole("button",{name:/^Side [AB] participant/});
  await selectors.nth(0).click();
  await page.getByRole("dialog",{name:"Side A participant 1"}).getByRole("button",{name:"Alice",exact:true}).click();
@@ -2189,7 +2189,7 @@ for(const width of [320,390]){
     method==="wrestlerCareer"?career:{}});
   });
   await page.goto("/#/programmes");
-  await page.getByText("+ Start a new rivalry",{exact:true}).click();
+  await page.getByText("New programme",{exact:true}).click();
  const selectors=page.getByRole("button",{name:/^Side [AB] participant/});
   await selectors.nth(0).click();
   await page.getByRole("dialog",{name:"Side A participant 1"}).getByRole("button",{name:"Alice",exact:true}).click();

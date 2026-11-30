@@ -314,7 +314,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    bank.append(financialHead);
    const balance=el("div","ppw-finance-bank");
    balance.append(el("small","ppw-v22-treasury-label","Cash in the bank"),el("strong","",money(view.cash)),el("small","ppw-v22-finance-context",view.name+" · Year "+view.year+", Week "+view.week));
-   const margin=el("div","ppw-v22-finance-margin");margin.append(el("span","","Recurring weekly margin"),el("strong",view.recurringMargin===null?"":tone(view.recurringMargin),view.recurringMargin===null?"Not reported":money(view.recurringMargin)));balance.append(margin);
+   const marginStrip=el("div","ppw-v22-finance-margin");marginStrip.append(el("span","","Recurring weekly margin"),el("strong",view.recurringMargin===null?"":tone(view.recurringMargin),view.recurringMargin===null?"Not reported":money(view.recurringMargin)));balance.append(marginStrip);
    if(view.runwayWeeks!=null)balance.append(el("small","ppw-finance-runway",
     "Estimated runway · "+view.runwayWeeks.toFixed(1)+" weeks"));
    bank.prepend(balance);const recurring=el("h3","ppw-finance-group-label","Recurring weekly commitments");

@@ -371,7 +371,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  }
  function endWizard(slotId:string){
   editBaseline=null;
-  slotBookingSteps.delete(slotId);
+  if(!preferGuided)slotBookingSteps.delete(slotId);
   inProgressWizards.delete(slotId);
   const outlineIndex=outlineSlots.get(slotId);
   if(outlineIndex!==undefined){
@@ -385,14 +385,14 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   // never scroll a cancelled booking or change saved World state.
   const ticket=[...root.querySelectorAll<HTMLElement>(
    ".ppw-card[data-booking-slot-id]")].find(node=>node.dataset.bookingSlotId===slotId);
-  ticket?.scrollIntoView({block:"nearest",inline:"nearest",behavior:"auto"});
+  ticket?.scrollIntoView({block:"center",inline:"nearest",behavior:"auto"});
   ticket?.querySelector<HTMLElement>(".ppw-card-open-zone")?.focus({preventScroll:true});
  }
  function closeWizard(slotId:string){
   const pending=inProgressWizards.get(slotId);
   if(!pending){
    if(editBaseline?.slotId===slotId&&editBaseline.revision===view?.worldRevision){matches=editBaseline.matches;segments=editBaseline.segments;order=editBaseline.order;dirty=editBaseline.dirty;pendingRequestId=editBaseline.requestId;port.onDraftChange?.(dirty);error="";success="";}
-   editBaseline=null;slotBookingSteps.delete(slotId);expanded=null;render();return;
+   editBaseline=null;if(!preferGuided)slotBookingSteps.delete(slotId);expanded=null;render();return;
   }
   const match=matches.get(slotId),angle=segments.get(slotId);
   const hasParticipants=match?assignedIds(match).length>0:
@@ -710,7 +710,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   try{
    const updated=assignPerformer(target,picker.side,picker.member,{
     personId:p.personId,contractId:p.contractId});
-   if(guidedPickerSlots.has(picker.slotId)){
+   if(guidedPickerSlots.has(picker.slotId)&&(preferGuided||quickSlots.has(picker.slotId))){
     // The WGM-inspired selector stays open while the booker fills both
     // sides; switching tabs never reloads the same bounded roster page.
     const next=updated.teams.flatMap((team,side)=>team.map((member,index)=>

@@ -35,6 +35,7 @@ test("320px Talent Market keeps talent visible, remembers scouting filters, and 
  await page.goto("/#/market");
  const refinements=page.locator(".ppw-directory-refinements");
  await expect(page.getByRole("heading",{name:"Talent Market"})).toBeVisible();
+ await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:"test-results/v22-market-320.png",animations:"disabled"});
  await expect(page.locator(".ppw-directory-card")).toHaveCount(1);
  const frame=page.locator(".ppw-directory-filters .ppw-talent-controls");
  await expect(frame.locator(":scope > .ppw-talent-search")).toBeVisible();
@@ -132,6 +133,7 @@ test("Contract Desk compares ten genuine annual signings with cash, without anot
   return r.fulfill({json:{}});
  });
  await page.goto("/#/contracts");
+ await expect(page.locator(".ppw-pulse-payroll")).toBeVisible();await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:"test-results/v22-contracts-390.png",animations:"disabled"});
  const exposure=page.locator(".ppw-contract-exposure");
  await expect(page.getByRole("navigation",{name:"Contract Desk sections"}))
   .toContainText("Needs action");

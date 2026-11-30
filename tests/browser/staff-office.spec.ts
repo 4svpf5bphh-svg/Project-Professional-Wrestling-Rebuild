@@ -46,6 +46,7 @@ test("iPhone Staff Office hires a unique Road Agent, exposes dossier and confirm
  });
  await page.goto("/#/staff");
  await expect(page.getByRole("heading",{name:"Staff Office"})).toBeVisible();
+ await expect(page.locator(".ppw-staff-office-overview")).toBeVisible();await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:"test-results/v22-staff-390.png",animations:"disabled"});
  await page.getByRole("button",{name:"Staff Market"}).click();
  await page.getByText("View Morgan Stone's dossier").click();
  await expect(page.getByText(/A forthright voice/)).toBeVisible();

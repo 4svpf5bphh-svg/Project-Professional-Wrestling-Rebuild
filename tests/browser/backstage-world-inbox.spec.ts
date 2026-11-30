@@ -151,6 +151,7 @@ for(const width of [320,390]){
    return r.fulfill({json:{}});
   });
   await page.goto("/#/backstage");
+  await expect(page.locator(".ppw-v22-backstage-brand")).toBeVisible();await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:"test-results/v22-backstage-"+width+".png",animations:"disabled"});
   await page.getByRole("button",{name:/About the hardcore match on CWA Friday/}).click();
   const thread=page.getByLabel("Message from BBS Sports");
   await expect(thread).toContainText("hardcore-rules match");
