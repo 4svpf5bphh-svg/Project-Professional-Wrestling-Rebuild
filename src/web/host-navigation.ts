@@ -73,7 +73,7 @@ export const HOST_PRIMARY_NAV=[
  {key:"roster",label:"Roster",landing:"roster",
   sections:["roster","career","market","contracts","championships","tournaments","teams","stables","connections"]},
  {key:"world",label:"World",landing:"industry",
-  sections:["industry","news","promotions","broadcasts","records","hall-of-fame","annual-awards","world-moments"]},
+  sections:["industry","news","promotions","broadcasts","ratings-war","records","hall-of-fame","annual-awards","world-moments"]},
 ] as const;
 export type HostNavTab=typeof HOST_PRIMARY_NAV[number]["key"]|"more";
 export function navTabForSection(section:HostSection):HostNavTab{

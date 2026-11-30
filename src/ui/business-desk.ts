@@ -832,6 +832,10 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     el("p","ppw-business-muted",
      "Certified TV broadcasts and audience history"));
    section.append(header);
+   const worldTabs=el("nav","ppw-v22-world-tabs ppw-v22-rating-tabs");worldTabs.setAttribute("aria-label","World workspaces");
+   for(const [href,label] of [["#/industry","Industry"],["#/ratings-war","Ratings War"],["#/news","Media"],["#/broadcasts","Broadcasts"]]){
+    const a=el("a","ppw-business-action",label) as HTMLAnchorElement;a.href=href;if(label==="Ratings War")a.setAttribute("aria-current","page");worldTabs.append(a);
+   }section.append(worldTabs);
    // Small human promotions compete for genuine attendance, exposure and
    // their circuit standing long before a network sells them a TV slot.
    const circuit=view.competition;
@@ -963,7 +967,6 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      "No certified same-slot TV challenger yet. Select a broadcaster "+
       "below to compare public TV standings."));
    section.append(compare);
-   if(circuit)section.append(rivalry);
    if(view.ratingsEditorial){
     const edition=view.ratingsEditorial,editorial=el("aside","ppw-ratings-circuit ppw-ratings-editorial");
     editorial.append(el("span","ppw-business-kicker","WORLD TV WATCH · Y"+edition.year+" W"+edition.week),
@@ -1031,6 +1034,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      const key=el("span",""),swatch=el("i");swatch.style.background=s.color;key.append(swatch,el("span","",s.name));legend.append(key);
     }panel.append(svg,legend);section.append(panel);
    }
+   if(circuit)section.append(rivalry);
    const trend=audienceHistory(view.name,ownHistory,true);
    if(typeof view.averageTvRating==="number"&&view.recentTvEpisodes)
     trend.append(el("p","ppw-ratings-war-average",

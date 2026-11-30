@@ -1,0 +1,27 @@
+name: V22 World visual review
+on:
+  push:
+    branches: [arena-pulse/v22-complete]
+    paths:
+      - 'tests/browser/v22-world-review.spec.ts'
+      - '.github/workflows/v22-world-review.yml'
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run web:build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/browser/v22-world-review.spec.ts --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v22-world-actual-screens
+          path: test-results
+          retention-days: 7

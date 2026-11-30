@@ -417,11 +417,9 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   };
   const heading=headings[active]??headings.STANDINGS!;
   if(!newsLayout)head.append(el("span","ppw-industry-kicker",heading[0]),
-   el("h1","",heading[1]),
-   el("p","ppw-industry-muted",view?
-    view.worldName+" · Year "+view.year+" · Week "+view.week:
-    "The companies, careers and history of the shared wrestling World."));
+   el("h1","",heading[1]),el("p","ppw-industry-muted",view?view.worldName+" · Year "+view.year+" · Week "+view.week:"The shared wrestling World."));
   if(active==="STANDINGS"){const art=arenaPulseArt("world","ppw-pulse-world-art");art.alt="PPW World — PPW Media Desk";head.prepend(art);}
+
   root.append(head);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(!view){if(!loading)root.append(btn("Retry",()=>void load()));return;}
@@ -475,7 +473,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     intro.append(el("span","ppw-industry-kicker","THE WRESTLING INDUSTRY"),el("p","ppw-industry-muted","Follow the companies, broadcasts and stories shaping your wrestling World."));
     const actions=el("div","ppw-v22-world-actions");
     for(const [href,label] of [["#/ratings-war","Ratings War"],["#/news","PPW Wire"]]){const a=el("a","ppw-industry-button",label) as HTMLAnchorElement;a.href=href;actions.append(a);}
-    intro.append(actions,overview);root.append(intro);
+    intro.insertBefore(el("p","ppw-v22-world-clock",(view.phase==="OPEN"?"● World open":"World "+String(view.phase??"").toLowerCase())+" · Year "+view.year+", Week "+view.week),intro.children[1]??null);
+    intro.append(actions);root.append(intro);
     const history=el("nav","ppw-v22-history-tabs");history.setAttribute("aria-label","World history");
     for(const [href,label] of [["#/records","Record Book"],["#/hall-of-fame","Hall of Fame"],["#/annual-awards","Annual Awards"],["#/world-moments","World Moments"]]){const a=el("a","ppw-industry-button",label) as HTMLAnchorElement;a.href=href;history.append(a);}root.append(history);
     const section=el("section","ppw-industry-list");
@@ -485,7 +484,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    const filters=el("div","ppw-industry-filters");
    const queryLabel=el("label","ppw-industry-field","Search promotions");
    const query=document.createElement("input");query.type="search";
-   query.value=search;query.placeholder="Company name or tier";
+   query.value=search;query.placeholder="Search promotions";
    query.setAttribute("aria-label","Search promotions");
    queryLabel.append(query);
    const dropdown=(label:string,values:readonly string[],current:string)=>{
@@ -503,9 +502,13 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     select.value=current;field.append(select);filters.append(field);return select;
    };
    filters.append(queryLabel);
-   const tierSelect=dropdown("Promotion tier",
-    ["ALL","GLOBAL","NATIONAL","RISING","INDEPENDENT","LOCAL"],tier);
    const sortSelect=dropdown("Sort by",["REACH","FORM","NAME"],sort);
+   const chips=el("div","ppw-v22-tier-chips");chips.setAttribute("role","group");chips.setAttribute("aria-label","Promotion tier");
+   const tierButtons:HTMLButtonElement[]=[];
+   for(const [key,label] of [["ALL","All"],["GLOBAL","Global"],["NATIONAL","National"],["RISING","Rising"],["INDEPENDENT","Indie"],["LOCAL","Local"]]){
+    const chip=btn(label,()=>{tier=key;for(const b of tierButtons)b.setAttribute("aria-pressed",String(b.dataset.tier===tier));drawCompanies();});
+    chip.dataset.tier=key;chip.setAttribute("aria-pressed",String(tier===key));tierButtons.push(chip);chips.append(chip);
+   }filters.append(chips);
    section.append(filters);
    const count=el("p","ppw-industry-result-count");
    count.setAttribute("aria-live","polite");
@@ -596,7 +599,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      "No companies match. Clear the search or choose another tier."));
    };
    query.oninput=()=>{search=query.value;drawCompanies();};
-   tierSelect.onchange=()=>{tier=tierSelect.value;drawCompanies();};
+   
    sortSelect.onchange=()=>{sort=sortSelect.value as IndustryOrder;drawCompanies();};
    drawCompanies();root.append(section);
     const network=el("section","ppw-v22-media-network");network.append(el("h2","","The PPW media network"));
@@ -843,8 +846,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    art.decoding="async";art.loading="eager";
    art.onerror=()=>{masthead.classList.add("ppw-news-masthead-failed");};
    masthead.append(art);
-   section.append(masthead,
-    el("h2","ppw-news-masthead-fallback",hot?"Hot Tag":official?"Official News":"Dirt Sheets"));
+   section.append(masthead,el("h2","ppw-news-masthead-fallback",hot?"Hot Tag":official?"Official News":"Dirt Sheets"));
+    for(const nav of root.querySelectorAll(":scope > .ppw-v22-world-tabs, :scope > .ppw-v22-media-tabs"))section.append(nav);
    if(newsBusy){
     const pending=el("p","ppw-industry-muted","Opening this week’s edition…");
     pending.setAttribute("role","status");section.append(pending);
@@ -1122,9 +1125,9 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    root.append(section);
   }else{
    const section=el("section","ppw-industry-list");
-   section.append(el("h2","","Completed broadcasts"),
-    el("p","ppw-industry-muted",
-     "World-public show identities and crowd reactions. Rival plans, negotiations and finances remain private."));
+   const archive=el("div","ppw-v22-world-intro");archive.append(el("span","ppw-industry-kicker","THE BROADCAST ARCHIVE"),el("h2","","RECENT SHOWS"),el("p","ppw-industry-muted","Public results from the latest certified events. Regular and premium events remain separate."));section.append(archive);
+   section.append(
+    el("p","ppw-v22-visually-hidden","World-public show identities and crowd reactions. Rival plans, negotiations and finances remain private."));
    if(!view.broadcasts.length)section.append(el("p","ppw-industry-muted",
     "No completed broadcasts have been published yet."));
    let previousGroup="";

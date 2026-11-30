@@ -587,3 +587,8 @@ html[data-ppw-screen=ratings-war] body #game,html[data-ppw-screen=business]:has(
 #game .ppw-v22-ratings-legend>span{display:flex;align-items:center;gap:5px}
 #game .ppw-v22-ratings-legend i{width:12px;height:4px;border-radius:3px}
 @media(max-width:345px){#game .ppw-ratings-war-rating{font-size:29px}#game .ppw-v22-ratings-crest{width:48px;height:48px}}
+
+#game .ppw-v22-rating-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#142636;border:1px solid #30485c;border-radius:14px;padding:5px;margin:0 0 12px}
+#game .ppw-v22-rating-tabs a{display:grid;place-items:center;text-align:center;text-decoration:none;min-height:44px;min-width:0;padding:4px 2px;border:0;background:none;font-size:12px;color:#c0d0de;white-space:normal;line-height:1.2}
+#game .ppw-v22-rating-tabs a[aria-current=page]{background:#f3cf7d;color:#111e28;border-radius:10px}
+#game .ppw-ratings-war-return{margin-bottom:4px}

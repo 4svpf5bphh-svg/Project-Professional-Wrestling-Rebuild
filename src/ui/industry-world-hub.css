@@ -555,3 +555,32 @@ html:is([data-ppw-screen=industry],[data-ppw-screen=promotions],[data-ppw-screen
 @media(max-width:345px){#game .ppw-industry-company-summary{grid-template-columns:20px 35px minmax(0,1fr) 72px;gap:5px;padding-inline:6px}#game .ppw-industry-company-summary .ppw-industry-company-crest{width:35px;height:38px}#game .ppw-v22-promotion-quick b{font-size:11px}#game .ppw-v22-world-tabs .ppw-industry-button{font-size:11px}}
 
 #game .ppw-industry-company-standing.ppw-v22-promotion-rank{font-size:11px;justify-items:center;gap:0;text-align:center}#game .ppw-industry-company-standing.ppw-v22-promotion-rank small{display:none}
+
+/* V22 comparison correction: header art first, then the exact shared tabs. */
+#game .ppw-industry-head[data-world-view=standings] :is(h1,.ppw-industry-kicker,.ppw-industry-muted){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#game .ppw-industry-head[data-world-view=standings] .ppw-pulse-world-art{margin:0}
+#game .ppw-industry-head[data-world-view=standings]{padding:0!important;margin-bottom:12px}
+#game .ppw-industry-head :is(button){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#game .ppw-industry-head :is(button):focus-visible{position:static;width:auto;height:auto;clip-path:none}
+#game .ppw-v22-world-clock{color:#a6e7c9;font-size:11px;font-weight:750;margin:5px 0 7px}
+#game .ppw-v22-history-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:none;border:0;padding:0}
+#game .ppw-v22-history-tabs .ppw-industry-button{background:#172b3c;border:1px solid #36536a;border-radius:11px;min-height:38px}
+#game .ppw-v22-history-tabs .ppw-industry-button:last-child{grid-column:1/-1}
+#game .ppw-industry-filters:has(.ppw-v22-tier-chips){grid-template-columns:minmax(0,1fr) 95px;gap:8px;margin:10px 0}
+#game .ppw-industry-filters:has(.ppw-v22-tier-chips) .ppw-industry-field{grid-column:auto;display:block;font-size:0}
+#game .ppw-industry-filters:has(.ppw-v22-tier-chips) :is(input,select){background:#142638;border-color:#45667e;font-size:13px;padding:9px;min-height:44px}
+#game .ppw-v22-tier-chips{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px;border:1px solid #36536a;border-radius:13px;background:#142638}
+#game .ppw-v22-tier-chips button{min-width:0;min-height:36px;padding:4px 3px;background:none;border:0;font-size:12px;color:#b4c5d3}
+#game .ppw-v22-tier-chips button[aria-pressed=true]{color:#14212b;background:#f3cf7d}
+#game .ppw-news-layout{display:flex;flex-direction:column}
+#game .ppw-news-layout>.ppw-news{display:flex;flex-direction:column}
+#game .ppw-news-layout>.ppw-industry-head{display:none}
+#game .ppw-news-layout .ppw-news-masthead{order:-3;margin-bottom:12px}
+#game .ppw-news-layout .ppw-v22-world-tabs{order:-2}
+#game .ppw-news-layout .ppw-v22-media-tabs{order:-1}
+#game .ppw-news-layout .ppw-news-masthead-fallback{display:none}
+#game .ppw-news-layout .ppw-news-masthead-failed + .ppw-news-masthead-fallback{display:block}
+#game .ppw-news-layout .ppw-news-edition-banner{margin-top:6px}
+#game .ppw-news-layout .ppw-news-masthead-art{max-height:none;aspect-ratio:auto}
+#game .ppw-news-layout:has(.ppw-news-dirt) .ppw-v22-media-tabs .ppw-industry-button[aria-current=page]{background:#f6b6dc;color:#251320}
+#game .ppw-news-layout:has(.ppw-news-hot) .ppw-v22-media-tabs .ppw-industry-button[aria-current=page]{background:#f6bf87;color:#241b16}
