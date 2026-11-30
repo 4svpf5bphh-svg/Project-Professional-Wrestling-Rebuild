@@ -171,13 +171,13 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
  const showtime=ctx.showtime;
  root.classList.add("ppw-admin-centre");
  root.classList.toggle("ppw-showtime",!!showtime);
- root.replaceChildren(
+ const mast=el("header","ppw-v22-control-mast");mast.append(el("span","ppw-eyebrow",showtime?"LIVE WORLD / MANUAL CONTROL":"PPW / AUTHORISED OPERATOR"),
   el("h1","",showtime?"Showtime":ctx.benchmarkOnly?"Wrestling IQ Lab":"Control Room"),
   el("p","ppw-admin-sub",showtime?
    "Check the shared World’s readiness and advance when the week is ready to run.":
    ctx.benchmarkOnly?"Private, fictional Groq comparisons. No World advancement or published Results change.":
    "Only the designated World operator can change these settings. Multiplayer results and authored finishes remain authoritative."));
- if(!showtime)root.prepend(el("span","ppw-eyebrow","PPW / ADMINISTRATOR"));
+ root.replaceChildren(mast);
  const world=el("section","ppw-admin-panel");
  const studio=el("section","ppw-admin-panel");
  const labPanel=el("section","ppw-admin-panel");
@@ -981,6 +981,8 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
    message(info,e instanceof Error?e.message:"Cannot refresh World status",true));
   actions.append(refresh);
   world.append(status,actions,info);
+  const stages=el("section","ppw-v22-world-stages");stages.append(el("h3","","World processing stages"),el("p","ppw-admin-small","Verified counters from the current readiness snapshot. Unreported stages remain unconfirmed."));
+  for(const [label,detail] of [["World Lock",ready.phase==="OPEN"?"Booking open":ready.phase],["Continuity","Not separately reported"],["Prepared shows",ready.submitted+" submitted"],["Staff fallback","Not separately reported"],["Resource clearance",ready.cleared===null?"Not reported":ready.cleared+" cleared"],["Contract accounting","Not separately reported"],["Match results",ready.detailedResolved+" detailed resolved"],["Certification",ready.certified===null?"Not reported":ready.certified+" certified"],["World updating / editorial",ready.editorialProgress?ready.editorialProgress.completed+" / "+ready.editorialProgress.total+" reports": "Not reported"],["Publish next week",publishedWeek?"Publication confirmed by this session":"Awaiting confirmed publication"]] as const){const row=el("div","ppw-v22-world-stage");row.append(el("span","",label),el("strong","",detail));stages.append(row);}world.append(stages);
   if(focusStatus)heading.focus({preventScroll:true});
   if(showtime){
    const follow=el("nav","ppw-showtime-follow-up");

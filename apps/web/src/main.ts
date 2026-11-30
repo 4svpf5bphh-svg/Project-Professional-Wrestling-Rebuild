@@ -229,9 +229,9 @@ function openAccountProfile(){
  close.className="ppw-pulse-secondary";
  const title=el("h1","","Promoter profile");title.id="ppw-account-profile-title";
  top.append(el("span","ppw-pulse-kicker","YOUR WORLD / ACCOUNT"),close);
- const hero=el("section","ppw-pulse-profile-hero");
- hero.append(title,el("p","","Your private identity and access."));
- const profile=el("section","ppw-pulse-panel");
+ const hero=el("section","ppw-pulse-profile-hero ppw-v22-control-mast");
+ hero.append(el("span","ppw-eyebrow","YOUR WORLD / ACCOUNT"),title,el("p","","Your private identity, presentation and access."));
+ const profile=el("section","ppw-pulse-panel ppw-v22-account-identity");
  profile.append(el("h2","","Account identity"),
   el("strong","",promotion.name),
   el("p","",current.overview.world.name+" · Y"+current.overview.world.year+" W"+current.overview.world.week));
@@ -263,12 +263,14 @@ function openAccountProfile(){
   finally{save.disabled=false;name.disabled=false;}
  };
  const links=el("section","ppw-pulse-panel");
- links.append(el("h2","","Your account"));
+ links.append(el("h2","","Access & review"));
  const wallet=button("Kayfabe Points & Cosmetics",()=>{dialog.close();openSection("kayfabe");});
  const achievements=button("Trophy Room",()=>{dialog.close();openSection("achievements");});
  const signout=button("Sign out",()=>void signOut());
  signout.className="ppw-shell-signout ppw-pulse-secondary";
- links.append(wallet,achievements,signout);
+ links.append(wallet,achievements);
+ if(current.canManualAdvance||current.canAiBenchmark)links.append(button("Control Room",()=>{dialog.close();openSection("admin");}));
+ links.append(signout);
  dialog.append(top,hero,profile,cinematicPreferences({worldId:current.worldId,playerId:current.playerId}),links);
  dialog.addEventListener("close",()=>dialog.remove(),{once:true});
  document.body.append(dialog);dialog.showModal();close.focus();

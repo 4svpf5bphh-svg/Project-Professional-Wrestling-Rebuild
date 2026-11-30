@@ -265,7 +265,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    snapshot.needsActionWeeks+" week"+(snapshot.needsActionWeeks===1?"":"s")+
    " need booking or confirmation. Prepared drafts stay drafts.",
    "ppw-planner-board-summary");
-  const metrics=node("div","","ppw-pulse-production-metrics");
+  const metrics=node("div","","ppw-pulse-production-metrics ppw-v22-planner-metrics");
   for(const [value,label] of [[snapshot.preparedShows,"Prepared drafts"],[snapshot.submittedShows,"Submitted"],[snapshot.needsActionWeeks,"Weeks needing work"]] as const){
    const tile=node("div","","ppw-pulse-production-metric");
    tile.append(node("strong",String(value)),node("small",label));metrics.append(tile);
@@ -286,6 +286,9 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    section.append(node("p","No confirmed PPV falls within this booking window. "+
     "Your annual calendar controls premium event dates.","ppw-planner-board-summary"));
   }
+  const links=node("nav","","ppw-v22-world-links ppw-v22-production-links");links.setAttribute("aria-label","Production board sections");
+  const agenda=button("Production board",()=>section.querySelector<HTMLElement>(".ppw-planner-board-weeks")?.scrollIntoView({block:"start"}));
+  const story=button("Storyline build",()=>section.querySelector<HTMLElement>(".ppw-planner-stories, .ppw-v22-outline-target")?.scrollIntoView({block:"start"}));links.append(agenda,story);section.append(links,node("h3","The booking window","ppw-v22-booking-window-title"));
   const tiles=node("div","","ppw-planner-board-weeks");
   tiles.setAttribute("aria-label","Select a booking week");
   const selection=node("p","","ppw-pulse-week-selection");
@@ -373,7 +376,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     "to an existing storyline to build your next PPV.",
     "ppw-planner-board-summary"));
   }
-  section.append(outlineEditor());
+  const outline=outlineEditor();outline.classList.add("ppw-v22-outline-target");section.append(outline);
   const pending=source.weeks.find(w=>w.canEdit&&(
    w.shows.some(show=>show.status==="DRAFT"&&!show.ready)||
    w.scheduled.some(event=>!w.shows.some(show=>show.bookingClass===
@@ -401,7 +404,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   for(let i=0;i<9;i++)graphic.append(node("span",""));
   title.append(node("span","CREATIVE / PRODUCTION BOARD","ppw-pulse-event-tag"),
    node("h1","Show Planner"),node("p","Book this week and the following six weeks."),graphic);
-  header.append(title);
+  title.classList.add("ppw-v22-production-mast");header.append(title);
   root.append(header);
   if(error)root.append(node("p",error,"ppw-planner-error"));
   if(!data){root.append(button(busy?"Loading…":"Retry",()=>void refresh(),busy));return;}
@@ -415,8 +418,9 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   const progress=buildSixWeekProduction(data.weeks,data.activeProgrammes??[]);
   if(!editing)root.append(buildBoard(progress));
   if(editing){
-   const form=node("section","","ppw-planner-form");
-   form.append(node("h2","Year "+editing.year+" · Week "+editing.week));
+   const form=node("section","","ppw-planner-form ppw-v22-event-setup");
+   const titleName=editing.scheduled.find(s=>s.seriesId===selectedSeriesId)?.name??editing.shows.find(s=>s.draftId===selectedDraft)?.showName??"Weekly show";
+   form.append(node("span","PPW / PRODUCTION CONTROL","ppw-pulse-event-tag"),node("h2",titleName),node("p","Year "+editing.year+" · Week "+editing.week));
    const markets=new Map<string,{name:string;home:boolean}>();
    for(const v of data.venues)markets.set(v.marketId,{
     name:v.marketName,home:v.marketId===data.homeMarketId});

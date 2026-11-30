@@ -20,10 +20,12 @@ const button=(label:string,action:()=>void,secondary=false)=>{
 };
 
 export function careerDevelopmentPanel(view:Profile,save:((decision:ProjectDecision)=>void)|undefined){
- const panel=el("section",undefined,"ppw-profile-section ppw-development");
+ const panel=el("section",undefined,"ppw-profile-section ppw-development ppw-v22-career");
  panel.id="wrestler-career-development";
  panel.tabIndex=-1;
- panel.append(el("h2","Career development"));
+ const mast=el("div",undefined,"ppw-v22-career-mast");mast.append(el("span","PPW / PRIVATE DEVELOPMENT","ppw-v22-career-kicker"),el("h2","Career development"),el("strong","Making stars"),el("p","Build a career through evidence, not guaranteed wins."));panel.append(mast);
+ const metrics=el("div",undefined,"ppw-v22-career-metrics");
+ for(const [label,value] of [["Project slots",view.careerProjectCount==null?"—":view.careerProjectCount+"/3"],["Review window","8 weeks"],["Approaches","4"]] as const){const tile=el("div",undefined,"ppw-pulse-world-metric");tile.append(el("small",label),el("strong",value));metrics.append(tile);}panel.append(metrics);
  const assessment=developmentRead({
   ring:view.inRingQuality,craft:view.matchCraft,presentation:view.presentation,
   aptitude:view.developmentAptitude??null,popularity:view.popularity,recognition:view.recognition

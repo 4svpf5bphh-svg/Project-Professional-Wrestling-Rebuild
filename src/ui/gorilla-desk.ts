@@ -116,7 +116,7 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
   root.classList.add("ppw-editor","ppw-staff","ppw-gorilla-desk");
   root.replaceChildren();
   const head=el("header","ppw-staff-head");
-  const hero=el("div","ppw-pulse-gorilla-hero");
+  const hero=el("div","ppw-pulse-gorilla-hero ppw-v22-production-mast");
   const monitor=el("div","ppw-pulse-gorilla-monitor");
   monitor.setAttribute("aria-hidden","true");
   monitor.append(el("small","","PRODUCTION"),el("strong","","PPW"),el("span","","STANDBY"));
@@ -142,6 +142,8 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
    "The World is locked; these instructions can only be changed during an open week."));
   if(!view.shows.length){root.append(el("p","ppw-staff-panel",
    "No scheduled show card is saved yet. Book a match in Planner first."));return;}
+  const figures=el("div","ppw-v22-gorilla-summary");
+  for(const [label,value] of [["Show clipboards",view.shows.length],["Saved card matches",view.shows.reduce((n,s)=>n+s.matches.length,0)]] as const){const tile=el("div","ppw-pulse-world-metric");tile.append(el("small","",label),el("strong","",String(value)));figures.append(tile);}root.append(figures);
   const navigator=el("section","ppw-staff-panel");
   const tabs=el("div","ppw-gorilla-shows");
   for(const show of view.shows){
@@ -158,6 +160,7 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
   block.append(el("span","ppw-gorilla-eyebrow","SHOW PRODUCTION / "+
    (show.status==="SUBMITTED"?"PREPARED":"DRAFT CARD")),
    el("h2","",show.name+" · Production instructions"),
+   el("p","ppw-v22-clipboard-state",show.canEdit&&view.canEdit?"PRE-SHOW AUTHORING / EDITABLE":"PROTECTED / READ ONLY"),
    el("p","ppw-staff-muted",
     "Only exceptional crowd reactions and serious overruns are handled here. "+
     "Booked winners, finishes, matches and injuries never change."));
