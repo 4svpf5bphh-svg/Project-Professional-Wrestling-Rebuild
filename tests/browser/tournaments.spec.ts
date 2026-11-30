@@ -58,6 +58,12 @@ for(const width of [320,390])for(const size of [4,8] as const){
   await expect(page.getByText("Wrestler 1 vs Wrestler "+size)).toBeVisible();
   await expect(page.getByText("Wrestler "+(size===4?2:4)+" vs Wrestler "+(size===4?3:5))).toBeVisible();
   await expect(page.locator(".ppw-tournament-bout")).toHaveCount(size-1);
+  await expect(page.getByRole("navigation",{name:"Competition workspaces"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Bracket map"})).toHaveAttribute("aria-pressed","true");
+  await page.getByRole("button",{name:"Match list"}).click();
+  await expect(page.locator(".ppw-v22-bracket-graph")).toHaveCount(0);
+  await page.getByRole("button",{name:"Bracket map"}).click();
+  await expect(page.locator(".ppw-v22-bracket-graph")).toHaveCount(1);
   const meter=page.getByRole("progressbar",{name:"King's Crown certified match progress"});
   await expect(meter).toHaveAttribute("max",String(size-1));
   await expect(meter).toHaveAttribute("value","0");

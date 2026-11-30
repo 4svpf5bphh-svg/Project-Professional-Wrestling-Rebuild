@@ -47,6 +47,8 @@ for(const width of [320,390]){
   await submit.click();
   await expect(page.getByText("The team is official.")).toBeVisible();
   await expect(page.locator(".ppw-pair-list")).toContainText("The Lightning Express");
+  await expect(page.locator(".ppw-pair-card .ppw-v22-team-portrait")).toHaveCount(2);
+  await expect(page.locator(".ppw-pair-card .ppw-v22-competition-stats")).toBeVisible();
   expect(commands).toBe(1);
   await page.reload();
   await expect(page.locator(".ppw-pair-list")).toContainText("The Lightning Express");

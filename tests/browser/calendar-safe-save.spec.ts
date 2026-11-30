@@ -50,6 +50,7 @@ for(const stale of [false,true]){
   });
   await page.goto("/#/calendar");
   await expect(page.getByRole("heading",{name:"Show Calendar"})).toBeVisible();
+  await expect(page.getByRole("navigation",{name:"Calendar sections"})).toBeVisible();
   await page.getByText("Manage recurring events",{exact:true}).click();
   await page.getByRole("button",{name:"Edit"}).nth(1).click();
   await page.getByLabel("Event importance").fill("90");
