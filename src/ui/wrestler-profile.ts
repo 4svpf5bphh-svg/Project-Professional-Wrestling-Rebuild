@@ -142,7 +142,8 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    "Opening wrestler dossier…":"Profile not available."));return;}
   if(success)root.append(el("p","ppw-profile-message",success));
   const ownAgreement=view.contracts.find(c=>c.isYours);
-  const hero=el("section","ppw-profile-hero");
+  const hero=el("section","ppw-profile-hero ppw-v22-dossier-hero");
+  if(view.championships?.length)hero.classList.add("ppw-v22-dossier-champion");
   const ringName=view.persona.personaName||view.name;
   const portrait=el("div","ppw-profile-portrait");
   portrait.setAttribute("aria-hidden","true");
@@ -153,7 +154,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   const identity=el("div","ppw-profile-identity");
   const identityParts=[view.alignment,view.division,view.persona.primaryStyle]
    .filter(Boolean).map(wrestlerLabel);
-  identity.append(el("h1","",ringName));
+  identity.append(el("span","ppw-v22-dossier-affiliation","Talent dossier"),el("h1","",ringName));
   if(ringName!==view.name)identity.append(el("span","ppw-profile-ring-name",view.name));
   if(identityParts.length)identity.append(el("p","ppw-profile-identity-meta",identityParts.join(" · ")));
   if(view.persona.gimmickId)
@@ -191,9 +192,10 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   // This uses the existing Backstage, Contracts, Planner and team workspaces.
   // Availability is only a current-week snapshot; the booking save is authoritative.
   const status=wrestlerManagementStatus(view);
-  const manage=el("section","ppw-profile-manage");
+  const manage=el("section","ppw-profile-manage ppw-v22-dossier-next");
+  const actionbar=el("div","ppw-v22-dossier-actionbar");
   manage.dataset.status=status.kind;
-  manage.append(el("h2","","Your next move"));
+  manage.append(el("h2","","What’s next"));
   // Signed talent needs the buttons, not an explanation of the booking rules.
   if(status.kind!=="SIGNED")manage.append(
    el("strong","ppw-profile-manage-status",status.headline),
@@ -226,7 +228,10 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     root.querySelector<HTMLButtonElement>('[data-career-tab]')?.click();
     root.querySelector<HTMLElement>("#wrestler-career-development")?.focus();
    });
-  if(actions.childElementCount)manage.append(actions);
+  if(actions.childElementCount){
+   for(const control of Array.from(actions.children))if(["Book on this week's show","Talk in Backstage","Manage contract"].includes(control.textContent??""))actionbar.append(control);
+   if(actions.childElementCount)manage.append(actions);
+  }
   if(view.onYourRoster&&(port.openProgrammes||port.openTagTeams||port.openStables)){
    const creative=el("details","ppw-profile-manage-more");
    creative.append(el("summary","","Teams, factions & rivalries"));
@@ -240,7 +245,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    if(port.openStables)next("Manage stables",()=>port.openStables?.());
    creative.append(extra);manage.append(creative);
   }
-  root.append(manage);
+  if(actionbar.childElementCount)root.append(actionbar);
 
   // The opening identity card is always visible. Full details are tabs,
   // not a ten-screen-long list beneath duplicated attributes.
@@ -337,7 +342,6 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   addStats("Condition",[
    ["Morale",view.morale],["Fatigue",view.fatigue],["Wear",view.wear]
   ]);
-  sections("OVERVIEW",attrs);
   if(view.overness!=null){
    const audience=section("Audience connection");
    const report=view.overness>=75?"A strong connection with the crowd":
@@ -345,13 +349,17 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    const panel=el("div","ppw-pulse-audience-panel"),gauge=el("div","ppw-pulse-overness-gauge");
    gauge.style.setProperty("--overness",Math.max(0,Math.min(100,view.overness))+"%");
    gauge.append(el("strong","",fmt(view.overness)),el("small","","Overness"));
-   const detail=el("div","ppw-pulse-audience-copy");detail.append(el("strong","",report));
+   const detail=el("div","ppw-pulse-audience-copy");
+   for(const [label,value] of [["Popularity",view.popularity],["Recognition",view.recognition],["Momentum",view.momentum]] as const){const line=el("div","ppw-v22-dossier-stat");line.append(el("span","",label),el("strong","",fmt(value)));detail.append(line);}
+   detail.append(el("small","",report));
    panel.append(gauge,detail);audience.append(panel);
    if(view.momentum!=null)audience.append(el("p","ppw-profile-info",view.momentum>=70?
     "Recent form is giving this run some momentum.":view.momentum<45?
     "Recent form has cooled. Give the next appearance a clear purpose.":"Recent form is steady."));
    sections("OVERVIEW",audience);
   }
+  sections("OVERVIEW",attrs);
+  sections("OVERVIEW",manage);
   const character=section("Character & repertoire",
    "Their character follows them between promotions. Any change needs the wrestler's approval.");
   if(typeof view.gimmickReception==="number")

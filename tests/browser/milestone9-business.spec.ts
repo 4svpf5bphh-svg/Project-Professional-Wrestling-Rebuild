@@ -151,7 +151,7 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
    await prepare(2,1,"STANDARD","metro-stadium");
    await book(page,"Samoa Joe","Will Ospreay");
    await visit("home");
-   await page.locator(".ppw-home-recent-show").filter({hasText:"The Lottery"}).filter({hasNotText:/crowd/}).first().tap();
+   await (baseline?page.locator(".ppw-home-recent-show").filter({hasText:"The Lottery"}).filter({hasNotText:/crowd/}).first():page.locator('[data-ppw-upcoming-show="The Lottery"]')).tap();
    await book(page,"AJ Styles","Kurt Angle");
    await advance(2);
    const rows=await read<{week:number;net:number;format:string;rating:number|null;buys:number|null;demand:number;attendance:number}>(`

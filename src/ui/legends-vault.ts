@@ -118,8 +118,11 @@ export function drawLegendAlbum(
 ){
  clearLegendRevealPortal();target.replaceChildren();
  const mast=el("header","ppw-legend-mast ppw-collection-mast");
- mast.append(el("span","ppw-legend-kicker","YOUR PERMANENT LEGENDS ALBUM"),
-  el("h2","","My Collection"));
+ const hero=el("section","ppw-v22-collection-hero");
+ hero.append(el("span","ppw-legend-kicker","THE PPW LEGACY SERIES"),el("h1","","My Collection"),el("p","","Wrestling history, one card at a time."),el("small","","◆ FOUR TIERS"));
+ const fan=el("div","ppw-v22-collection-fan");fan.setAttribute("aria-hidden","true");
+ for(const item of view.entries.filter(x=>x.collected&&x.unlocked&&x.cardAsset).slice(0,3)){const art=cardGraphic(item);if(art)fan.append(art);}
+ hero.append(fan);mast.append(hero);
  const back=document.createElement("a");
  back.className="ppw-legend-button ppw-collection-back";
  back.href="#/industry/legends";back.textContent="Legends Vault";
@@ -145,7 +148,10 @@ export function drawLegendAlbum(
  meter.setAttribute("aria-valuemax",String(view.entries.length));
  const fill=el("span","ppw-album-progress-ink");
  fill.style.width=(owned.length/Math.max(1,view.entries.length)*100)+"%";
- meter.append(fill);cabinet.append(headline,meter);
+ meter.append(fill);
+ const metrics=el("div","ppw-v22-collection-metrics");
+ const discoveries=el("div","ppw-v22-collection-metric");discoveries.append(el("small","","World discoveries"),el("strong","",view.entries.filter(x=>x.unlocked).length+" / "+view.entries.length));
+ const ownedMetric=el("div","ppw-v22-collection-metric");ownedMetric.append(headline,meter);metrics.append(discoveries,ownedMetric);cabinet.append(metrics);
  // Put genuine owned cards before filters, especially on a 320px iPhone.
  // The shelf is a limited view of the SAME current-world KP receipts.
  // Mystery entries and cards not yet owned never appear in this highlight.

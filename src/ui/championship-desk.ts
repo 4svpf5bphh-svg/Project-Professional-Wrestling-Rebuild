@@ -4,7 +4,7 @@
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {wrestlerInitials} from "./wrestler-card.js";
 import {promotionBrand} from "./broadcast-identity.js";
-import {beltCategory} from "./championship-artwork.js";
+import {beltCategory,championshipArtworkSource} from "./championship-artwork.js";
 import {arenaPulseArt} from "./arena-pulse-media.js";
 import type {TournamentPort} from "./tournament-desk.js";
 import type {ChampionshipDirectory,ChampionshipHistory,ChampionshipCard,ReignCursor}
@@ -195,6 +195,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
     title.promotionName+" / "+(title.division==="TAG"?"TAG TEAM":"SINGLES")+
     " · "+(title.titleRole==="SECONDARY"?"SECONDARY TITLE":"PRIMARY TITLE"));
    identity.append(promo);
+   const belt=element("img","ppw-v22-belt-art") as HTMLImageElement;belt.src=championshipArtworkSource(title.name,title.division,title.promotionName);belt.alt="";belt.loading="lazy";belt.decoding="async";belt.onerror=()=>belt.remove();identity.append(belt);
    const throne=element("span","ppw-belt-current-display");
    if(title.holderType==="PERSON"&&title.holderName){
     // Preserve the same premium monogram when a genuine Commons image
@@ -218,7 +219,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
    more.append(element("strong","",Math.round(title.prestige)+""),
     element("small","","EARNED PRESTIGE"),
     element("small","",title.defenses+" "+(title.defenses===1?"defense":"defenses")));
-   head.append(identity,more);
+   head.append(identity,more,element("span","ppw-v22-belt-open","View championship ›"));
    if(title.lastPrestigeChange!==undefined&&title.lastPrestigeChange!==0)
     more.append(element("small","ppw-belt-prestige-change",
      (title.lastPrestigeChange>0?"+":"")+title.lastPrestigeChange.toFixed(2)+" this week"));

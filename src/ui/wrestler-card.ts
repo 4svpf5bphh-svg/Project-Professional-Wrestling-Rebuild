@@ -141,7 +141,10 @@ export function createWrestlerCard(p:WrestlerCardModel,options:{
    footer.classList.add("ppw-wrestler-status-blocked");
  }
  root.append(copy);
- if(options.context==="ROSTER"&&selectable)
-  root.append(span("ppw-wrestler-chevron","›"));
+ if(options.context==="ROSTER"&&selectable){
+  const main=span("ppw-v22-wrestler-main","");main.append(...Array.from(root.childNodes));
+  copy.prepend(copy.querySelector(".ppw-wrestler-name")!);copy.append(badges);
+  root.append(main,span("ppw-wrestler-chevron","›"));
+ }
  return root;
 }

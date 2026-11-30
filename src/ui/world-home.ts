@@ -341,6 +341,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   if(!bookingOpen){primary.disabled=loading;primary.setAttribute("aria-label","Refresh World status");}
   if(bookingOpen)primary.setAttribute("aria-label",primary.textContent+" · BOOKING OPEN"+
    (focus?" · "+focus.showName+" "+format+" · "+(focus.ready?"Ready":focus.hasVenue?"Edit card":"Choose venue"):""));
+  if(bookingOpen&&focus)primary.dataset.ppwUpcomingShow=focus.showName;
   hero.append(primary);
   const strip=el("div","dashstrip");
   const check=actionButton("", "",()=>void load());
@@ -486,7 +487,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    const status=show.status==="SUBMITTED"?"Submitted":show.ready?"Ready":!show.hasVenue?"Choose venue":bookingOpen?"Edit card":"View card";
    const event=row(show.showName+" · "+homeEventFormat(show),status,"calendar",upcomingAction(show),
     show.showName+" "+homeEventFormat(show)+" · "+status);
-   event.classList.add("ppw-home-recent-show");event.dataset.bookingClass=show.bookingClass.toLowerCase();
+   event.classList.add("ppw-home-recent-show");event.dataset.bookingClass=show.bookingClass.toLowerCase();event.dataset.ppwUpcomingShow=show.showName;
   }
   row("Business","Review finances and commitments","coin",port.business);
   lower.append(list);

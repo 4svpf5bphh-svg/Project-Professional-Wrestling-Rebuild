@@ -25,12 +25,12 @@ const tap=async(locator:Locator)=>{
 const control=(page:Page|Locator,name:string|RegExp)=>page.getByRole("button",{name,exact:typeof name==="string"});
 const game= (page:Page)=>page.locator("#game");
 const addMatch=(page:Page)=>control(page,/^\+? ?Add match$/);
-const homeCard=(page:Page,name="Ascension")=>page.locator(".ppw-home-recent-show")
- .filter({hasText:name}).filter({hasNotText:/crowd/}).first();
+const homeCard=(page:Page,name="Ascension")=>baseline?page.locator(".ppw-home-recent-show")
+ .filter({hasText:name}).filter({hasNotText:/crowd/}).first():page.locator(`[data-ppw-upcoming-show="${name}"]`);
 async function enterHome(page:Page,origin:string){
  await page.goto(origin+"/#/home");
  await expect(page.locator(".ppw-shell-brand strong")).toHaveText("Crown Wrestling");
- await expect(page.getByText("Ascension",{exact:true}).first()).toBeVisible();
+ await expect(page.getByText(/^Ascension$/i).first()).toBeVisible();
 }
 async function screenshot(page:Page,name:string,fullPage=false){
  if(!evidence)return;
@@ -136,7 +136,7 @@ test("signed manager books, advances and reads actual certified weeks",async({pa
     await seedMilestone8Programme(db.pool,worldId);
     await enterHome(page,host.origin);
    }
-   await expect(game(page).getByText("Ascension",{exact:true}).first()).toBeVisible();
+   await expect(game(page).getByText(/^Ascension$/i).first()).toBeVisible();
    let measurements:Record<string,unknown>={resumeWeekTwo};
    if(!resumeWeekTwo){
     await screenshot(page,"promoters-office");
@@ -158,7 +158,7 @@ test("signed manager books, advances and reads actual certified weeks",async({pa
      cold=await assetMetrics(loading);
      home=host.samples.slice(startHome);
      await loading.reload();
-     await expect(game(loading).getByText("Ascension",{exact:true}).first()).toBeVisible();
+     await expect(game(loading).getByText(/^Ascension$/i).first()).toBeVisible();
      warm=await assetMetrics(loading);
      const startCard=host.samples.length;
      await tap(homeCard(loading));
