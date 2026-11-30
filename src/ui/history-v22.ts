@@ -15,7 +15,7 @@ export function historyHero(kind:keyof typeof art){
  graphic.setAttribute("viewBox","0 0 180 150");graphic.setAttribute("aria-hidden","true");
  graphic.innerHTML='<defs><linearGradient id="hiGold" x2="1" y2="1"><stop stop-color="#fff1bc"/><stop offset=".44" stop-color="#ba8844"/><stop offset="1" stop-color="#f0cc7e"/></linearGradient></defs>'+art[kind];
  const copy=el("div");const [eyebrow,title,desc]=info[kind]!;
- const h=el("h1","",title);h.setAttribute("aria-label",title);h.style.textTransform="uppercase";
+ const h=el("h1");const words=title.split(" ");const split=kind==="hall"?2:1;h.append(document.createTextNode(words.slice(0,split).join(" ")),document.createElement("br"),document.createTextNode(words.slice(split).join(" ")));h.setAttribute("aria-label",title);h.style.textTransform="uppercase";
  copy.append(el("small","",eyebrow),h,el("p","",desc));
  hero.append(graphic,copy,el("span","hi-fixture","CERTIFIED WORLD ARCHIVE"));return hero;
 }

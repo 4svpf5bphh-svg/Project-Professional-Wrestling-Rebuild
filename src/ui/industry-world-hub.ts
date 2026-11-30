@@ -1,5 +1,5 @@
 import {activateWorkspaceRoot} from "./workspace-root.js";
-import {historyBar,historyHero,historyTabs,historySection} from "./history-v22.js";
+import {historyBar,historyHero,historyTabs} from "./history-v22.js";
 import {formatTvRating} from "../domain/commercial-offers.js";
 import {cinematicOffer,type CinematicScope} from "./cinematic-player.js";
 import {arenaPulseArt} from "./arena-pulse-media.js";
@@ -694,8 +694,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    }else{
     section.append(el("p","hi-note","Only certified landmark events belong here. Filters apply to the loaded archive."));
     const filters=el("div","hi-tabs");for(const [key,label] of [["ALL","All"],["TITLE","Title changes"],["CLASSIC","Classics"],["TURN","Turns"],["EVENT","Landmarks"]]){const b=btn(label,()=>{momentFilter=key;render();});b.setAttribute("aria-pressed",String(key===momentFilter));filters.append(b);}section.append(filters);
-    if(heritage&&!heritage.moments.length)section.append(el("p","ppw-industry-empty",
-     "The World hasn't recorded a landmark moment yet."));
+    if(heritage&&![...heritage.moments,...olderMoments].some(x=>momentFilter==="ALL"||x.kind===momentFilter))section.append(el("p","ppw-industry-empty",
+     momentFilter==="ALL"?"The World hasn't recorded a landmark moment yet.":"No loaded moments match this filter."));
     for(const moment of [...(heritage?.moments??[]),...olderMoments].filter(x=>momentFilter==="ALL"||x.kind===momentFilter)){
      const card=el("article","ppw-heritage-moment");
      card.dataset.kind=moment.kind.toLowerCase();

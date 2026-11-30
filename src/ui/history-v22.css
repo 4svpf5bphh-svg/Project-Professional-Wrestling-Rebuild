@@ -92,3 +92,11 @@ html:is([data-ppw-screen=records],[data-ppw-screen=hall-of-fame],[data-ppw-scree
 #game .ppw-legend-feature img{width:70px;height:auto;flex:none}
 #game .ppw-legend-feature h2{font:700 20px/1.2 system-ui;margin:6px 0}
 @media(max-width:345px){#game .hi-subbar>span{font-size:8px;letter-spacing:.5px}#game .hi-tabs :is(button,a){font-size:10px!important;padding:5px!important}#game .hi-hero{min-height:192px}#game .hi-portrait{width:35px;height:44px}#game .ppw-v22-history .ppw-industry-record-row{gap:6px;padding:8px 6px}#game .ppw-v22-history :is(.ppw-record-identity,.ppw-industry-rank-details)>:is(strong,span){font-size:12px}}
+
+#game>.ppw-workspace.ppw-v22-legend-vault{max-width:510px!important;padding:0 0 100px!important;margin:0 auto!important;font:400 14px/1.45 system-ui!important}
+#game .ppw-v22-legend-vault>.ppw-industry-list{padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#game .ppw-v22-legend-vault .ppw-v22-collection-hero{min-height:216px;padding:19px 15px 16px;box-sizing:border-box}
+#game .ppw-v22-legend-vault .ppw-v22-collection-links{margin:14px 0 12px}
+#game .ppw-v22-legend-vault .ppw-v22-collection-links .ppw-collection-back{font:700 11px/1.2 system-ui!important}
+#game .ppw-v22-legend-vault .ppw-legend-feature h2{font-family:Georgia,serif}
+#game .ppw-v22-history .hi-hero h1{font-style:normal!important}
