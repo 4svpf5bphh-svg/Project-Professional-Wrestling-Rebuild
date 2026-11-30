@@ -65,6 +65,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
  let activeLane:"PAYOFF"|"HISTORY"|"STORY"|"PLAN"="STORY";
  let selectedArchiveId:string|null=null;
  let archiveView=false;
+ let showAllProgrammes=false;
  let creationOpen=false,focusResolved=false,focusWarning="";
  const adviceOpen=new Set<string>();
  const storyDrafts=new Map<string,ProgrammeCreativeIntent>();
@@ -187,7 +188,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
      (p.programmeFormat??"RIVALRY")!=="RIVALRY")?
      "Story retrospective":"Rivalry retrospective"):
     archiveView?"Past stories":"Programmes"));
-  if(!selectedArchiveId&&!archiveView){
+  if(!selectedArchiveId){
    const heading=header.querySelector("h1")!;
    const banner=element("section","ppw-v22-programme-brand");
    banner.append(element("span","ppw-eyebrow","PPW / CREATIVE DEPARTMENT"),heading,
@@ -199,6 +200,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
   if(success)root.append(element("p","ppw-alert ppw-success",success));
   if(!view){root.append(button(working?"Loading…":"Retry",()=>{void reload();},working));return;}
   const active=view.programmes.filter(p=>p.status==="ACTIVE");
+  if(!selectedArchiveId){const tabs=element("nav","ppw-v22-programme-tabs");tabs.setAttribute("aria-label","Programme status");for(const [key,label] of [["ACTIVE","Active"],["COMPLETED","Completed"],["ALL","All"]] as const){const b=button(label,()=>{archiveView=key==="COMPLETED";showAllProgrammes=key==="ALL";selectedArchiveId=null;render();},working);b.setAttribute("aria-pressed",String(key===(archiveView?"COMPLETED":showAllProgrammes?"ALL":"ACTIVE")));tabs.append(b);}root.append(tabs);}
   // A dossier route selects the wrestler's real feud, including team
   // participation, rather than displaying the first unrelated programme.
   if(focusProgrammeId&&!focusResolved){
@@ -256,8 +258,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
   }
   if(focusWarning&&!focusPersonId)list.append(element("p","ppw-alert ppw-error",focusWarning));
    const rivalryOnly=active.every(p=>storyKind(p)==="RIVALRY");
-  list.append(element("h2","",(rivalryOnly?"Active rivalries":"Active stories")+
-   " · "+active.length));
+  const listHead=element("div","ppw-v22-programme-listhead");const listTitle=element("h2","","Your programmes");listTitle.setAttribute("aria-label",(rivalryOnly?"Active rivalries":"Active stories")+" · "+active.length);listHead.append(listTitle,element("small","",active.length+" active"));list.append(listHead);
   if(!active.some(p=>p.programmeId===selectedProgrammeId))
    selectedProgrammeId=active[0]?.programmeId??null;
   // One-tap feud navigation, not four complete rivalry dossiers stacked.
@@ -270,7 +271,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     planned?"Booked · "+planned.showName:
     item.repetition>=55?"Needs a fresh beat":"Next chapter open";
    const pick=button("",()=>{
-    selectedProgrammeId=item.programmeId;activeLane="STORY";render();
+    selectedProgrammeId=item.programmeId;activeLane="STORY";render();root.querySelector<HTMLElement>(".ppw-programme-focused")?.scrollIntoView({block:"start",behavior:"auto"});
    },working);
    pick.className="ppw-programme-switch";
    const faces=element("span","ppw-programme-switch-faces");
@@ -283,7 +284,12 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    const heat=element("span","ppw-v22-programme-directory-heat");heat.append(element("span","","Heat "+(item.heat===null?"—":Math.round(item.heat)+"/100")));
    if(item.heat!==null){const track=element("span","ppw-programme-signal-track");const fill=element("span","ppw-programme-signal-fill");fill.style.width=Math.max(0,Math.min(100,item.heat))+"%";track.append(fill);heat.append(track);}
    identity.append(heat,element("span","ppw-programme-switch-sub",note));
-   pick.append(faces,identity,element("span","ppw-v22-programme-open","Open programme ›"));
+   const duel=element("span","ppw-v22-programme-duel");
+   for(const [index,member] of (storyKind(item)==="RIVALRY"?[item.sideA[0],item.sideB[0]]:item.sideA.slice(0,3)).entries())if(member){
+    if(index===1&&storyKind(item)==="RIVALRY")duel.append(element("span","ppw-v22-programme-vs","VS"));
+    const group=element("span","ppw-v22-programme-member");group.append(face(member.name,member.kind==="PERSON"?member.refId:null),element("strong","",member.name));duel.append(group);
+   }
+   pick.append(identity.querySelector("small")!,identity.querySelector("strong")!,duel,heat,element("span","ppw-programme-switch-sub",note),element("span","ppw-v22-programme-open","Open programme ›"));
    pick.setAttribute("aria-pressed",String(item.programmeId===selectedProgrammeId));
    pick.setAttribute("aria-label","Manage "+name);
    overview.append(pick);
@@ -942,8 +948,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    createDetails.ontoggle=()=>{
     if(createDetails.isConnected)creationOpen=createDetails.open;
    };
-   const title=element("summary","","+ Start a new "+
-    (newFormat==="RIVALRY"?"rivalry":"story"));
+   const title=element("summary","","New programme");title.setAttribute("aria-label","+ Start a new "+(newFormat==="RIVALRY"?"rivalry":"story"));
    // Record the open state before a selection re-renders the creation form.
    // Native details.toggle is asynchronous and may not fire until after the
    // original element has been detached on the first roster selection.
@@ -956,6 +961,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
   const concluded=view.programmes.filter(p=>p.status!=="ACTIVE");
   const rivalryArchiveOnly=concluded.every(p=>storyKind(p)==="RIVALRY");
   const archiveLabel=rivalryArchiveOnly?"Past rivalries":"Past stories";
+  if(showAllProgrammes&&!archiveView){const completed=element("section","ppw-v22-completed-programmes");completed.append(element("h2","",archiveLabel+" · "+concluded.length));for(const item of concluded){const open=button(storyLabel(item),()=>{archiveView=true;selectedArchiveId=item.programmeId;render();},working);open.className="ppw-programme-archive-open";open.append(element("small","","Completed"));completed.append(open);}root.append(completed);}
   if(concluded.length&&!archiveView){
    const portal=button(archiveLabel+" · "+concluded.length,()=>{
     archiveView=true;selectedArchiveId=null;render();

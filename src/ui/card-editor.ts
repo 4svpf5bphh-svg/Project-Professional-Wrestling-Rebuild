@@ -214,10 +214,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  // One draft model, two user-selectable presentations. V22 is the default.
  const editorPreferenceKey="ppw.booking.editorMode";
  let preferGuided=false;
- try{preferGuided=sessionStorage.getItem(editorPreferenceKey)==="guided";}catch{}
+ try{preferGuided=localStorage.getItem(editorPreferenceKey)==="guided";}catch{}
  const changeEditorMode=(guided:boolean)=>{
   preferGuided=guided;
-  try{sessionStorage.setItem(editorPreferenceKey,guided?"guided":"full");}catch{}
+  try{localStorage.setItem(editorPreferenceKey,guided?"guided":"full");}catch{}
   resetGuideScroll=true;render();
  };
  let editBaseline:{slotId:string;matches:Map<string,EditorMatch>;segments:Map<string,EditorSegment>;order:string[];dirty:boolean;requestId:string|null}|null=null;
@@ -371,6 +371,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  }
  function endWizard(slotId:string){
   editBaseline=null;
+  slotBookingSteps.delete(slotId);
   inProgressWizards.delete(slotId);
   const outlineIndex=outlineSlots.get(slotId);
   if(outlineIndex!==undefined){
@@ -391,7 +392,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   const pending=inProgressWizards.get(slotId);
   if(!pending){
    if(editBaseline?.slotId===slotId){matches=editBaseline.matches;segments=editBaseline.segments;order=editBaseline.order;dirty=editBaseline.dirty;pendingRequestId=editBaseline.requestId;port.onDraftChange?.(dirty);error="";success="";}
-   editBaseline=null;expanded=null;render();return;
+   editBaseline=null;slotBookingSteps.delete(slotId);expanded=null;render();return;
   }
   const match=matches.get(slotId),angle=segments.get(slotId);
   const hasParticipants=match?assignedIds(match).length>0:
@@ -2458,7 +2459,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        const noWinner=isNoWinnerMatchFinish(m.plannedFinish);
        const winner=noWinner?el("p","ppw-v22-no-winner","No winner will be recorded."):
         createChoiceDialog("Scripted winner",inProgressWizards.has(slotId)&&!explicitlyScripted.has(slotId)?"":String(m.winnerSide),
-         m.teams.map((side,index)=>({value:String(index),label:side.filter((p):p is PersonPick=>p!==null).map(selectedName).join(" & ")||"Side "+sideLabel(index),disabled:side.some(p=>!p)})),value=>scriptWinner(m,Number(value)),!mutable()||!castReadiness.complete);
+         [{value:"",label:"Choose winner",disabled:true},...m.teams.map((side,index)=>({value:String(index),label:side.filter((p):p is PersonPick=>p!==null).map(selectedName).join(" & ")||"Side "+sideLabel(index),disabled:side.some(p=>!p)}))],value=>scriptWinner(m,Number(value)),!mutable()||!castReadiness.complete);
        const finish=block("Finish",grid(take("Finish"),winner));
        const extras=grid(take("Weapon used"),take("Referee spot"),take("Who gets caught cheating?"),take("Who uses the foreign object?"));if(extras.childElementCount)finish.append(extras);
        controlGrid.querySelector(".ppw-winner-picker")?.remove();
@@ -2475,8 +2476,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        const goals=native("Creative direction"),types=native("Angle type");
        const names:Record<AngleGoal,string>={CHARACTER:"Promos & interviews",RIVALRY:"Conflict & attacks",CHALLENGE:"Challenges",FACTION:"Alliances",TURN:"Turns",ARRIVAL:"Debuts",VIDEO:"Video packages"};
        block("Choose your angle",pickButtons(goals,"ppw-v22-angle-categories",names),el("span","ppw-v22-edit-label","Choose the scene"),pickButtons(types,"ppw-v22-angle-types",{"INTERFERENCE":"Ringside disruption"}));
-       const scene=block("Set the scene",grid(take("Exact location","Location")??take("Area","Location"),take("Angle duration (minutes)","Duration (minutes)")));
-       const area=take("Area");if(area)scene.append(area);
+       const location=segment.scene?(()=>{const current=segment.scene!;const moment=segment.specialMoment?specialMomentBySku(segment.specialMoment):null;const available=moment?.locations??angleLocationsFor(segment.kind);const choices=(available as readonly string[]).includes(current.location)?available:[...available,current.location];return createChoiceDialog("Location",current.location,choices.map(x=>({value:x,label:angleSceneLabel(x)})),value=>{const place=value as typeof current.location;const beat=segment.creativeBeat;const creativeBeat=segment.kind==="INTERVIEW"&&beat?.kind==="INTERVIEW"?{...beat,format:(place==="IN_RING"?"IN_RING":["OFFICE","HOTEL_LOBBY"].includes(place)?"SIT_DOWN":"BACKSTAGE") as typeof beat.format}:beat;editSegment(segment,{scene:{...current,location:place},creativeBeat});},!mutable());})():null;
+       originalField("Exact location")?.remove();originalField("Area")?.remove();
+       const scene=block("Set the scene",grid(location,take("Angle duration (minutes)","Duration (minutes)")));
        const purpose=take("Storytelling purpose","Purpose");if(purpose)scene.append(purpose);
        for(const child of [...controlGrid.children]){
         if(child.classList.contains("ppw-field")){const moved=popout(child as HTMLElement);if(moved)scene.append(moved);}
@@ -2492,7 +2494,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         }else for(const member of feud.cast.filter(x=>x.side==="A"))quickCast.append(button(member.name+" leads",()=>{const result=programmeStoryLeadStarter(feud,segment,member.personId);if(result.ok)editSegment(segment,{actors:result.value.actors,targets:result.value.targets});else{error=result.reason;render();}},!mutable()||!member.contractId,"ppw-v22-edit-tile"));
         if(quickCast.childElementCount)participants.append(quickCast);
        }
-       for(const side of cast){
+       for(const [index,side] of cast.entries()){
+        if(index===0&&!segment.actors.length){const add=side.querySelector<HTMLButtonElement>(".ppw-angle-cast-button");if(add){const title=side.querySelector("h3");if(title&&segment.kind==="PROMO")title.textContent="Initiator";const field=el("div","ppw-choice-field");field.append(el("span","","Initiator 1"),button("Select wrestler",()=>add.click(),add.disabled,"ppw-picker-button"));side.insertBefore(field,add);}}
         for(const choice of [...side.querySelectorAll<HTMLElement>(".ppw-field:has(select)")]){const next=popout(choice);if(next)side.append(next);}
         participants.append(side);
        }

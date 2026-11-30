@@ -270,7 +270,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    const tile=node("div","","ppw-pulse-production-metric");
    tile.append(node("strong",String(value)),node("small",label));metrics.append(tile);
   }
-  section.append(metrics,summary);
+  section.append(metrics);
   if(snapshot.nextPremium){
    const ppv=snapshot.nextPremium;
    const event=node("section","","ppw-planner-board-premium");
@@ -319,8 +319,8 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   }
   const shortcuts=node("nav","","ppw-v22-production-tabs");shortcuts.setAttribute("aria-label","Production workspaces");
   const go=(label:string,target:string)=>button(label,()=>root.querySelector<HTMLElement>(target)?.scrollIntoView({block:"start",behavior:"auto"}));
-  shortcuts.append(go("Booking window",".ppw-planner-board-weeks"),go("Storyline build",".ppw-planner-stories, .ppw-planner-outline"));
-  section.append(shortcuts,node("h3","The booking window","ppw-v22-production-section-title"),tiles,selection);
+  const production=go("Production board",".ppw-planner-board-weeks");production.setAttribute("aria-pressed","true");const story=go("Storyline build",".ppw-planner-stories, .ppw-planner-outline");story.setAttribute("aria-pressed","false");for(const b of [production,story])b.addEventListener("click",()=>{production.setAttribute("aria-pressed",String(b===production));story.setAttribute("aria-pressed",String(b===story));});shortcuts.append(production,story);
+  section.append(shortcuts,node("h3","The booking window","ppw-v22-production-section-title"),tiles,selection,summary);
   if(snapshot.programmes.length){
    const stories=node("section","","ppw-planner-stories");
    stories.append(node("h3","Storyline build"),
@@ -396,8 +396,10 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
  function draw(){
   activateWorkspaceRoot(root,"ppw-planner");root.replaceChildren();
   const header=node("header","","ppw-planner-header");
-  if(onBack)header.append(button("← Back",onBack));
-  if(port.openCalendar)header.append(button("Show Calendar",()=>port.openCalendar?.()));
+  const subhead=node("div","","ppw-v22-production-head");
+  if(onBack)subhead.append(button("← Back",onBack));else subhead.append(node("span"));
+  subhead.append(node("span",(data?.promotionName??"PPW")+" / PRODUCTION CONTROL"),node("strong",data?"W"+data.week:""));header.append(subhead);
+  if(port.openCalendar){const calendar=button("Show Calendar",()=>port.openCalendar?.());calendar.classList.add("ppw-v22-production-calendar-link");header.append(calendar);}
   const title=node("div","","ppw-pulse-planner-title");
   const graphic=node("div","","ppw-pulse-planner-graphic");
   graphic.setAttribute("aria-hidden","true");
@@ -410,14 +412,13 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   if(error)root.append(node("p",error,"ppw-planner-error"));
   if(!data){root.append(button(busy?"Loading…":"Retry",()=>void refresh(),busy));return;}
   const summary=node("p",data.promotionName+" · Year "+data.year+", Week "+data.week,"ppw-planner-summary");
-  root.append(summary);
+  summary.classList.add("ppw-v22-production-context");
   const homeMarketId=data.homeMarketId;
   const home=data.venues.find(v=>v.marketId===homeMarketId);
-  root.append(node("p","HOME MARKET  /  "+(home?.marketName??"Not assigned")+
-   " · "+(home?"Your promotion\u0027s local audience and venue territory":"See Business for your promotion identity"),
-   "ppw-planner-home-market"));
+  const marketContext=node("p","HOME MARKET  /  "+(home?.marketName??"Not assigned")+" · "+(home?"Your promotion\u0027s local audience and venue territory":"See Business for your promotion identity"),"ppw-planner-home-market");
   const progress=buildSixWeekProduction(data.weeks,data.activeProgrammes??[]);
   if(!editing)root.append(buildBoard(progress));
+  if(editing)root.append(summary,marketContext);
   if(editing){
    const form=node("section","","ppw-planner-form");
    form.append(node("h2","Year "+editing.year+" · Week "+editing.week));
@@ -721,6 +722,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    }
    root.append(card);
   }
+  if(!editing)root.append(summary,marketContext);
  }
  void refresh();
 }

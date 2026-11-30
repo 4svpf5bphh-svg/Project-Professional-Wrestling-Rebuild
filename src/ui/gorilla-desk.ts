@@ -123,7 +123,7 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
    el("p","ppw-staff-muted","The final instructions before the curtain rises."),
    el("span","ppw-v22-production-window","STANDING POLICY · "+(view?.policy.replaceAll("_"," ")??"LOADING")),monitor);
   hero.querySelector("h1")?.setAttribute("aria-label","At the curtain");
-  head.append(btn("← Staff Office",goBack),hero);
+  const subhead=el("div","ppw-v22-production-head");subhead.append(btn("← Staff Office",goBack),el("span","","PRODUCTION CONTROL"),el("strong","",view?"W"+view.week:""));head.append(subhead,hero);
   root.append(head);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(notice)root.append(el("p","ppw-alert ppw-success",notice));

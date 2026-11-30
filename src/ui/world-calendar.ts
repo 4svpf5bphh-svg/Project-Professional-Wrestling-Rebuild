@@ -47,6 +47,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
  let data:Awaited<ReturnType<CalendarPort["load"]>>|null=null;
  let editing:ShowSeries|null=null,busy=false,error="";
  let mode:"mine"|"world"="mine",ppvOnly=false,manageExpanded=false;
+ let calendarSection="agenda";
  let pendingChange:{fingerprint:string;requestId:string}|null=null;
  let yearChosen:number|null=null,yearActiveWeek:number|null=null;
  const yearlyDrafts=new Map<number,AnnualPremiumEvent[]>();
@@ -651,7 +652,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   const mast=node("div","","ppw-v22-calendar-hero");const graphic=node("div","","ppw-pulse-planner-graphic");graphic.setAttribute("aria-hidden","true");for(let i=0;i<9;i++)graphic.append(node("span"));
   mast.append(node("span","SHOW PRODUCTION / SEASON PLANNER","ppw-pulse-event-tag"),node("h1","The Show Calendar"),node("p","Every television night. Every major event. One season."),node("span",data?"YEAR "+data.year+" · WEEK "+data.week+" / "+data.promotionName:"SEASON PLANNER","ppw-v22-production-window"),graphic);
   mast.querySelector("h1")?.setAttribute("aria-label","Show Calendar");
-  head.append(mast,button("← Planner",back));head.lastElementChild?.classList.add("ppw-v22-calendar-back");
+  const subhead=node("div","","ppw-v22-production-head");subhead.append(button("‹ Back",back),node("span",(data?.promotionName??"PPW")+" / SHOW PRODUCTION"),node("strong",data?"W"+data.week:""));head.append(subhead,mast);
   head.append(button("Edit recurring schedule",()=>{
    manageExpanded=true;
    const section=root.querySelector<HTMLDetailsElement>(".ppw-calendar-management");
@@ -665,8 +666,8 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   if(error)root.append(node("p",error,"ppw-calendar-error"));
   if(!data){root.append(button(busy?"Loading…":"Retry",()=>void load(),busy));return;}
   const calendarNav=node("nav","","ppw-v22-production-tabs ppw-v22-calendar-tabs");calendarNav.setAttribute("aria-label","Calendar sections");
-  const jump=(name:string,selector:string,open=false)=>button(name,()=>{const target=root.querySelector<HTMLElement>(selector);if(open&&target instanceof HTMLDetailsElement){target.open=true;manageExpanded=true;}target?.scrollIntoView({block:"start",behavior:"auto"});});
-  calendarNav.append(jump("6-week agenda",".ppw-calendar-schedule"),jump("Annual PPV plan",".ppw-v22-calendar-annual"),jump("Recurring shows",".ppw-calendar-management",true));
+  const jump=(key:string,name:string,selector:string,open=false)=>{const b=button(name,()=>{calendarSection=key;for(const tab of calendarNav.querySelectorAll("button"))tab.setAttribute("aria-pressed",String(tab===b));const target=root.querySelector<HTMLElement>(selector);if(open&&target instanceof HTMLDetailsElement){target.open=true;manageExpanded=true;}target?.scrollIntoView({block:"start",behavior:"auto"});});b.setAttribute("aria-pressed",String(calendarSection===key));return b;};
+  calendarNav.append(jump("agenda","6-week agenda",".ppw-calendar-schedule"),jump("annual","Annual PPV plan",".ppw-v22-calendar-annual"),jump("recurring","Recurring shows",".ppw-calendar-management",true));
   if(!data.annual)calendarNav.children[1]?.setAttribute("hidden","");
   root.append(calendarNav);
   const agenda=node("section","","ppw-pulse-calendar-overview");
@@ -676,7 +677,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
    const tile=node("div","","ppw-pulse-world-metric");
    tile.append(node("small",label),node("strong",String(value)));agenda.append(tile);
   }
-  root.append(agenda);
+  agenda.classList.add("ppw-v22-calendar-metrics");
   const manage=node("section","","ppw-calendar-panel");
   manage.append(node("h2","My recurring events"));
   manage.append(button("+ Add event",()=>{
@@ -794,7 +795,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   const yearly=annualPlanner();
   root.append(upcoming);
   if(yearly){yearly.classList.add("ppw-v22-calendar-annual");root.append(yearly);}
-  root.append(management);
+  root.append(management,agenda);
  }
  void load();
 }
