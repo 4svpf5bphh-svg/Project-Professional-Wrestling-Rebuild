@@ -10,12 +10,12 @@ const people=[
  {personId:"rose",name:"Rose Sinclair",ringName:"Rose Sinclair",
   division:"WOMEN",alignment:"FACE",championships:["Women's World"],
   roleExpectation:"MAIN_EVENT",availability:"YOUR_ROSTER",popularity:88,
-  recognition:87,momentum:79,overness:83,remainingDates:18,medicalWeeksRemaining:null,
+  recognition:87,momentum:79,momentumMatchDelta:3,overness:83,remainingDates:18,medicalWeeksRemaining:null,
   startsInWeeks:0,weeklyGuarantee:3000,appearanceFee:0},
  {personId:"joe",name:"Samoa Joe",ringName:"Samoa Joe",
   division:"MEN",alignment:"HEEL",championships:[],
   roleExpectation:"FEATURED",availability:"YOUR_ROSTER",popularity:81,
-  recognition:79,momentum:75,overness:48,remainingDates:0,medicalWeeksRemaining:null,
+  recognition:79,momentum:75,momentumMatchDelta:-4,overness:48,remainingDates:0,medicalWeeksRemaining:null,
   startsInWeeks:0,weeklyGuarantee:2000,appearanceFee:0},
  {personId:"mason",name:"Mason Cole",ringName:"Mason Cole",
   division:"MEN",alignment:"FACE",championships:[],
@@ -46,6 +46,8 @@ for(const width of [320,390])test(`${width}px roster quick chips follow booking-
  const overness=cards.first().locator(".ppw-pulse-talent-stat").filter({hasText:"Overness"});
  await expect(overness).toBeVisible();
  await expect(overness.locator("strong")).toHaveText("83");
+ await expect(cards.first().locator(".ppw-v22-momentum-change[data-direction=up]")).toHaveText("▲ +3");
+ await expect(cards.nth(1).locator(".ppw-v22-momentum-change[data-direction=down]")).toHaveText("▼ −4");
  await cards.first().scrollIntoViewIfNeeded();
  await page.screenshot({path:"test-results/v22-roster-"+width+".png",animations:"disabled"});
  const lenses=page.getByRole("navigation",{name:"Roster card details"});
@@ -88,8 +90,8 @@ for(const width of [320,390])test(`${width}px roster quick chips follow booking-
  const nameBounds=await cards.first().locator(".ppw-wrestler-name").boundingBox();
  expect(nameBounds).not.toBeNull();
  expect(bounds!.x+bounds!.width+4).toBeLessThanOrEqual(nameBounds!.x);
- await expect(cards.first().locator(".ppw-wrestler-badges .ppw-wrestler-status"))
-  .toBeVisible();
+ await expect(cards.first().locator(".ppw-wrestler-badges .ppw-wrestler-status")).toBeHidden();
+ await expect(cards.first().locator(".ppw-pulse-talent-stat").filter({hasText:"Dates left"}).locator("strong")).toHaveText("18");
  const chipsBox=await chips.boundingBox();
  expect(chipsBox).not.toBeNull();
  expect(chipsBox!.x+chipsBox!.width).toBeLessThanOrEqual(width+1);

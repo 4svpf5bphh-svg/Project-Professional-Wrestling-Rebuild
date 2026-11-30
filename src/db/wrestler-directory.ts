@@ -28,7 +28,7 @@ type PersonRow={
  person_id:string;name:string;booking_division:string|null;
  in_ring_quality:number|null;gid:string|null;
  default_alignment:string|null;active_alignment:string|null;
- popularity:number|null;recognition:number|null;momentum:number|null;overness:number|null;
+ popularity:number|null;recognition:number|null;momentum:number|null;overness:number|null;momentum_match_delta?:number|null;
  match_craft:number|null;presentation:number|null;morale:number|null;
  career_stage:string|null;it:number|null;
  biological_age:number|null;development_aptitude:number|null;
@@ -184,7 +184,15 @@ export async function readWrestlerDirectory(
   // duplicate market tile. Correlated lookups are world+person indexed.
   const rows=await tx.query<PersonRow>(`
    SELECT p.person_id,p.name,p.booking_division,p.popularity,p.recognition,
-    p.momentum,COALESCE(p.overness,COALESCE(p.popularity,50)*0.55+
+    p.momentum,${f.view==="ROSTER"?`(SELECT SUM(effect.delta)::double precision FROM (
+       SELECT (e.after_stats->>'momentum')::double precision-(e.before_stats->>'momentum')::double precision AS delta
+       FROM ppw_individual_field_career_effects e JOIN ppw_completed_shows s ON s.world_id=e.world_id AND s.show_id=e.show_id
+       WHERE e.world_id=p.world_id AND e.person_id=p.person_id AND (s.year-1)*52+s.week-1=$3-1
+       UNION ALL
+       SELECT (e.after_stats->>'momentum')::double precision-(e.before_stats->>'momentum')::double precision
+       FROM ppw_tag_match_career_effects e JOIN ppw_completed_shows s ON s.world_id=e.world_id AND s.show_id=e.show_id
+       WHERE e.world_id=p.world_id AND e.person_id=p.person_id AND (s.year-1)*52+s.week-1=$3-1
+      ) effect) AS momentum_match_delta,`:""}COALESCE(p.overness,COALESCE(p.popularity,50)*0.55+
      COALESCE(p.momentum,50)*0.45) AS overness,
     p.match_craft,p.presentation,p.morale,p.career_stage,
     ${f.view==="MARKET"?"p.stamina,p.fatigue,p.weekly_service_capacity,contracts.commitments,p.biological_age,p.development_aptitude,":""}
@@ -333,6 +341,7 @@ export async function readWrestlerDirectory(
     alignment:effectiveWrestlerAlignment(auth[0]!.seed,p.person_id,p.default_alignment,p.active_alignment),
     inRingQuality:p.in_ring_quality,
     popularity:p.popularity,recognition:p.recognition,momentum:p.momentum,
+    ...(f.view==="ROSTER"&&p.momentum_match_delta!=null?{momentumMatchDelta:p.momentum_match_delta}:{}),
     overness:p.overness,
     matchCraft:p.match_craft,presentation:p.presentation,morale:p.morale,
     careerStage:p.career_stage,contractId:p.contract_id??null,family:p.family??null,

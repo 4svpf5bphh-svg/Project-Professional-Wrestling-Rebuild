@@ -721,7 +721,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
      details.append(cell);
     };
     if(cardLens==="AUDIENCE"){
-     value("Overness",p.overness,undefined,true);value("Popularity",p.popularity,undefined,true);value("Momentum",p.momentum);value("Dates left",p.remainingDates,p.remainingDates===null?"Unlimited":undefined);
+     value("Overness",p.overness,undefined,true);value("Popularity",p.popularity,undefined,true);value("Momentum",p.momentum);const momentum=details.lastElementChild;const delta=p.momentumMatchDelta;if(momentum&&typeof delta==="number"&&Number.isFinite(delta)&&Math.round(delta)!==0){const change=el("span","ppw-v22-momentum-change",(delta>0?"▲ +":"▼ −")+Math.abs(Math.round(delta)));change.dataset.direction=delta>0?"up":"down";change.title="Momentum gained or lost in certified matches last week";momentum.append(change);}value("Dates left",p.remainingDates,p.remainingDates===null?"Unlimited":undefined);
     }else if(cardLens==="ABILITY"){
      value("In-ring",p.inRingQuality,undefined,true);value("Match craft",p.matchCraft,undefined,true);value("Presentation",p.presentation,undefined,true);value("Recognition",p.recognition,undefined,true);
     }else{
