@@ -112,6 +112,7 @@ test("iPhone dossier loads accurate in-person debut/return history only on deman
  await expect(dialog.locator(".ppw-v22-dossier-audience .ppw-profile-stat")).toHaveCount(3);
  await expect(dialog.locator(".ppw-v22-dossier-audience .ppw-pulse-overness-gauge")).toBeVisible();
  await expect(dialog.locator(".ppw-v22-dossier-hero")).toBeVisible();
+ await page.screenshot({path:"test-results/v22-dossier-overview.png",animations:"disabled"});
  await expect(dialog.getByText("Overness",{exact:true})).toBeVisible();
  await expect(dialog.locator(".ppw-profile-attributes summary")).toHaveCount(0);
  await expect(dialog.getByRole("button",{name:"Manage contract"}).first()).toBeVisible();

@@ -48,6 +48,7 @@ for(const width of [320,390,430]){
   await expect(hub.getByRole("heading",{name:"Management hub"})).toBeVisible();
   await expect(hub.locator(".ppw-v22-hub-tile")).toHaveCount(6);
   await expect(hub.locator(".ppw-v22-hub-tile svg.ppw-v22-art")).toHaveCount(6);
+  await page.screenshot({path:"test-results/v22-management-hub-"+width+".png",animations:"disabled"});
   const search=hub.getByRole("searchbox",{name:"Search management destinations"});
   await search.fill("contract");
   await expect(hub.getByRole("link",{name:"Contract Desk"})).toBeVisible();

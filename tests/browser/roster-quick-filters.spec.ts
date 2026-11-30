@@ -46,6 +46,8 @@ for(const width of [320,390])test(`${width}px roster quick chips follow booking-
  const overness=cards.first().locator(".ppw-pulse-talent-stat").filter({hasText:"Overness"});
  await expect(overness).toBeVisible();
  await expect(overness.locator("strong")).toHaveText("83");
+ await cards.first().scrollIntoViewIfNeeded();
+ await page.screenshot({path:"test-results/v22-roster-"+width+".png",animations:"disabled"});
  const lenses=page.getByRole("navigation",{name:"Roster card details"});
  await expect(cards.first().locator(".ppw-pulse-talent-detail")).toContainText("Popularity");
  await lenses.getByRole("button",{name:"Ability",exact:true}).click();
