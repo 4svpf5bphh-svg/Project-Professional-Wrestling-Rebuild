@@ -178,7 +178,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   const ratingsFocused=pane==="RATINGS";
   root.classList.toggle("ppw-business-ratings-focused",ratingsFocused);
   const head=el("header","ppw-business-head");
-  head.append(el("span","ppw-business-kicker","THE FRONT OFFICE"),
+  head.append(el("span","ppw-business-kicker",(view?.name??"PPW").toUpperCase()+" / COMMERCIAL DEPARTMENT"),
    el("h1","",pane==="OVERVIEW"?"Business":
     ({FINANCES:"Finances",COMMERCIAL:"Commercials",RATINGS:"Ratings War",
       STANDING:"Company Standing",ACTIVITY:"Financial Activity",
@@ -205,7 +205,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     draw();
    }));
    root.append(returnNav);
-  }else root.append(head);
+  }else {root.append(head);const nav=el("nav","ppw-v22-business-tabs");nav.setAttribute("aria-label","Business workspaces");for(const [id,label] of [["FINANCES","Finances"],["EVENTS","Events"],["ACTIVITY","Activity"],["COMMERCIAL","Deals"]] as const){const control=button(label,()=>{pane=id;window.history.replaceState(null,"","#/"+businessRoutes[id]);draw();});control.setAttribute("aria-current",pane===id?"page":"false");nav.append(control);}root.append(nav);}
   if(!ratingsFocused&&renaming&&view&&port.renamePromotion){
    const panel=el("section","ppw-business-panel");
    panel.append(el("h2","","Promotion identity"),
@@ -303,7 +303,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     view.weeklyFixedOverhead+view.weeklyGuarantees+view.weeklyStaffPayroll:null;
    const bank=el("section","ppw-finance-first");
    const financialHead=el("header","ppw-finance-heading");
-   financialHead.append(el("h2","","Financial position"));
+   financialHead.append(el("h2","","Financial position"));financialHead.classList.add("ppw-v22-finance-status");
    if(view.financialDistress){
     const badge=el("span","ppw-finance-health",
      {HEALTHY:"Healthy",WATCH:"Watch",DISTRESSED:"Distressed",CRISIS:"Crisis"}[
@@ -313,11 +313,11 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    }
    bank.append(financialHead);
    const balance=el("div","ppw-finance-bank");
-   balance.append(el("small","","Cash in the bank"),
-    el("strong","",money(view.cash)));
+   balance.append(el("small","ppw-v22-treasury-label","Cash in the bank"),el("strong","",money(view.cash)),el("small","ppw-v22-finance-context",view.name+" · Year "+view.year+", Week "+view.week));
+   const margin=el("div","ppw-v22-finance-margin");margin.append(el("span","","Recurring weekly margin"),el("strong",view.recurringMargin===null?"":tone(view.recurringMargin),view.recurringMargin===null?"Not reported":money(view.recurringMargin)));balance.append(margin);
    if(view.runwayWeeks!=null)balance.append(el("small","ppw-finance-runway",
     "Estimated runway · "+view.runwayWeeks.toFixed(1)+" weeks"));
-   bank.append(balance,el("h3","ppw-finance-group-label","Recurring weekly commitments"));
+   bank.prepend(balance);const recurring=el("h3","ppw-finance-group-label","Recurring weekly commitments");
    const snapshot=el("div","ppw-finance-snapshot");
    const item=(caption:string,figure:string,help:string)=>{
     const tile=el("div","ppw-finance-snapshot-tile");
@@ -327,18 +327,16 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    snapshot.append(
     item("Weekly income",weeklyIncome===null?"Not reported":money(weeklyIncome),
      "Confirmed network + sponsor"),
-    item("Weekly commitments",fixedWeekly===null?"Not reported":money(fixedWeekly),
-     "Wages, staff and overhead"),
-    item("Operating room",view.recurringMargin===null?"Not reported":
-     money(view.recurringMargin),"Before show income and costs"));
-   bank.append(snapshot,el("h3","ppw-finance-group-label","Recorded cash activity"));
+    item("Weekly commitments",fixedWeekly===null?"Not reported":money(fixedWeekly),"Wages, staff and overhead"));
+   snapshot.classList.add("ppw-v22-finance-weekly");
+   const recorded=el("section","ppw-business-panel ppw-v22-finance-recorded");recorded.append(recurring,el("h3","ppw-finance-group-label","Recorded cash activity"));
    const settled=el("div","ppw-finance-snapshot ppw-finance-settled");
    settled.append(item("Last week net",view.lastWeeklyNet===null?"Not settled":
     money(view.lastWeeklyNet),"Weekly settlement"));
    if(view.rollingFourWeeks)settled.append(
     item("Recent income",money(view.rollingFourWeeks.income),"Last four weeks"),
     item("Recent spending",money(view.rollingFourWeeks.spending),"Last four weeks"));
-   bank.append(settled);
+   recorded.append(settled);
    // Full-term roster exposure remains available in Contracts, where it is actionable.
    if(view.debt>0)bank.append(el("p","ppw-finance-debt",
     "Outstanding debt · "+money(view.debt)));
@@ -347,10 +345,9 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     ()=>port.openContracts?.()));
    actions.append(button(spendingExpanded?"Close spending limits":
     "Manage spending limits",()=>{spendingExpanded=!spendingExpanded;draw();}));
-   bank.append(actions);
-   root.append(bank);
+   recorded.append(actions);root.append(bank,snapshot);
    const outlook=el("section","ppw-business-panel ppw-business-outlook");
-   outlook.append(el("h2","","Six-week cash outlook"));
+   const outlookHeading=el("div","ppw-v22-outlook-head");outlookHeading.append(el("h2","","Six-week cash outlook"),el("small","","6 weeks · forecast"));outlook.append(outlookHeading);
    if(!view.outlook?.length){
     outlook.append(el("p","ppw-business-muted",view.phase==="OPEN"?
      "An outlook needs recorded weekly income and overheads.":
@@ -382,7 +379,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     const dot=document.createElementNS(ns,"circle");dot.setAttribute("cx",String(x(index)));dot.setAttribute("cy",String(y(value)));dot.setAttribute("r","3.3");dot.setAttribute("fill",index===points.length-1?"#e9c785":"#76d6e6");
     const title=document.createElementNS(ns,"title");title.textContent=(index===0?"Today":"Week "+(view.outlook[index-1]!.weekIndex%52+1))+" · "+money(value);dot.append(title);svg.append(dot);
    }
-   plot.append(el("small","",money(top)),svg,el("small","",money(bottom)));
+   const area=document.createElementNS(ns,"polygon");area.setAttribute("points",x(0)+",106 "+points.map((value,index)=>x(index)+","+y(value)).join(" ")+" "+x(points.length-1)+",106");area.setAttribute("fill","#76d6e620");svg.prepend(area);for(const y of [10,58,106]){const guide=document.createElementNS(ns,"line");guide.setAttribute("x1","8");guide.setAttribute("x2","312");guide.setAttribute("y1",String(y));guide.setAttribute("y2",String(y));guide.setAttribute("stroke","#3c6078");guide.setAttribute("stroke-dasharray","3 5");svg.prepend(guide);}plot.append(svg);
    const labels=el("div","ppw-pulse-chart-labels");labels.append(el("span","","Now"));
    for(const week of view.outlook)labels.append(el("span","","W"+(week.weekIndex%52+1)));
    plot.append(labels);
@@ -420,7 +417,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     planEvents.href="#/planner";
     outlook.append(planEvents);
    }
-   root.append(outlook);
+   root.append(outlook,recorded);
    const advice=recommendPromotionBudgets({
     cash:view.cash,debt:view.debt,
     weeklyMediaIncome:view.weeklyMediaIncome,

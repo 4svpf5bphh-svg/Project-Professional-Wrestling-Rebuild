@@ -40,6 +40,7 @@ import "../arena-pulse-management.css";
 import "../arena-pulse-world.css";
 import "../arena-pulse-talent-v22.css";
 import "../arena-pulse-creative-v22.css";
+import "../arena-pulse-management-v22.css";
 import {closeCinematic,cinematicPreferences,cinematicsEnabled,playCinematic} from "../../../src/ui/cinematic-player.js";
 import {renderFirstShowGuide} from "./first-show-guide.js";
 import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js";
@@ -334,13 +335,32 @@ function renderNavigation(section:HostSection){
  drawer.setAttribute("role","dialog");drawer.setAttribute("aria-modal","true");
  drawer.setAttribute("aria-labelledby","ppw-more-title");
  const head=el("header","ppw-nav-drawer-heading");
- const title=el("h2","","More");title.id="ppw-more-title";head.append(title);
+ const headingCopy=el("div","ppw-v22-hub-heading");headingCopy.append(el("span","ppw-v22-hub-kicker","PROMOTER’S OFFICE / "+(session?.overview.promotion?.name??"PPW").toUpperCase()));
+ const title=el("h2","","Management hub");title.id="ppw-more-title";title.setAttribute("aria-label","More");headingCopy.append(title,el("p","","Every department. One promotion."));head.append(headingCopy);
  const closeButton=button("×",close);
  closeButton.className="ppw-nav-drawer-close";
  closeButton.setAttribute("aria-label","Close menu");
  head.append(closeButton);drawer.append(head);
+ const search=el("div","ppw-v22-hub-search");const input=document.createElement("input");input.type="search";input.placeholder="Find a department or tool";input.setAttribute("aria-label","Search management destinations");search.append(el("span","ppw-v22-search-icon"),input);drawer.append(search);
+ const essentials=el("div","ppw-v22-hub-essentials");
+ const sectionHead=(label:string,caption:string)=>{const line=el("div","ppw-v22-hub-sectionhead");line.append(el("strong","",label),el("small","",caption));return line;};
+ essentials.append(sectionHead("QUICK ACCESS","Weekly essentials"));
+ const quick=el("div","ppw-v22-hub-quick");
+ for(const [id,label,glyph] of [["backstage","Backstage","☷"],["results","Last show","▣"],["finances","Finances","$"]] as const){const shortcut=button("",()=>openSection(id));shortcut.className="ppw-v22-hub-shortcut";shortcut.setAttribute("aria-label","Quick access: "+label);shortcut.append(el("span","",glyph),el("strong","",label));quick.append(shortcut);}
+ essentials.append(quick,sectionHead("DEPARTMENTS","6 areas"));
+ const tiles=el("div","ppw-v22-hub-tiles");essentials.append(tiles);drawer.append(essentials);
  const groups=el("div","ppw-nav-groups");
- for(const group of HOST_MORE_GROUPS){
+ const definitions=[
+  {label:"Show production",description:"Creative & live events",icon:"▤",tone:"cyan",ids:["results","calendar","programmes","showtime"]},
+  {label:"Backstage",description:"People & staff",icon:"◉",tone:"violet",ids:["backstage","staff"]},
+  {label:"Talent & titles",description:"Roster & championships",icon:"♛",tone:"gold",ids:HOST_MORE_GROUPS[2]!.destinations.map(x=>x[0])},
+  {label:"Business",description:"Money & growth",icon:"↗",tone:"green",ids:HOST_MORE_GROUPS[1]!.destinations.map(x=>x[0])},
+  {label:"The industry",description:"News & competition",icon:"◎",tone:"blue",ids:HOST_MORE_GROUPS[3]!.destinations.map(x=>x[0])},
+  {label:"Legacy & rewards",description:"Prestige & collections",icon:"★",tone:"bronze",ids:HOST_MORE_GROUPS[4]!.destinations.filter(x=>x[0]!=="admin").map(x=>x[0])},
+  {label:"Administration",description:"Operator only",icon:"⚙",tone:"blue",ids:["admin"]}
+ ];
+ const destinations=HOST_MORE_GROUPS.flatMap(group=>group.destinations);
+ for(const group of definitions){
   const sectionGroup=el("section","ppw-nav-group");
   const heading=el("h3","ppw-nav-department");
   const icon=el("span","ppw-nav-department-icon",group.icon);
@@ -348,16 +368,23 @@ function renderNavigation(section:HostSection){
   heading.append(icon,document.createTextNode(group.label));
   sectionGroup.append(heading);
   const entries=el("div","ppw-nav-drawer-entries");
-  for(const [id,label] of group.destinations){
+  for(const [id,label] of destinations.filter(([id])=>group.ids.includes(id))){
    if(id==="admin"&&!session?.canManualAdvance&&!session?.canAiBenchmark)continue;
    if(id==="showtime"&&!session?.canManualAdvance)continue;
    const link=sectionLink(label,id,"ppw-nav-drawer-entry");
    if(id===section)link.setAttribute("aria-current","page");
-   entries.append(link);
+   link.dataset.search=(label+" "+group.label+" "+group.description).toLowerCase();entries.append(link);
   }
-  sectionGroup.append(entries);groups.append(sectionGroup);
+  if(!entries.childElementCount)continue;
+  sectionGroup.dataset.department=group.label;sectionGroup.append(entries);groups.append(sectionGroup);
+  const tile=button("",()=>{sectionGroup.scrollIntoView({block:"start",behavior:"auto"});sectionGroup.querySelector<HTMLElement>("a")?.focus({preventScroll:true});});
+  tile.className="ppw-v22-hub-tile";tile.dataset.tone=group.tone;tile.setAttribute("aria-label",group.label+", "+entries.childElementCount+" destinations");
+  tile.append(el("span","ppw-v22-hub-tile-art",group.icon),el("span","ppw-v22-hub-tile-icon",group.icon),el("strong","",group.label),el("small","",group.description),el("span","ppw-v22-hub-arrow","›"));
+  if(group.label==="Administration"){tile.classList.add("ppw-v22-hub-admin");essentials.append(tile);}else tiles.append(tile);
  }
- drawer.append(groups);navigation.append(drawer);
+ const listHeading=sectionHead("ALL DESTINATIONS","");drawer.append(listHeading,groups);
+ input.oninput=()=>{const q=input.value.trim().toLowerCase();essentials.hidden=!!q;let count=0;for(const group of groups.querySelectorAll<HTMLElement>(".ppw-nav-group")){let visible=0;for(const link of group.querySelectorAll<HTMLElement>("a")){link.hidden=!!q&&!link.dataset.search?.includes(q);if(!link.hidden)visible++;}group.hidden=visible===0;count+=visible;}listHeading.firstElementChild!.textContent=q?"SEARCH RESULTS":"ALL DESTINATIONS";listHeading.lastElementChild!.textContent=q?count+" destinations":"";};
+ navigation.append(drawer);
  navigation.scrollTop=0;
  navigation.onkeydown=event=>{
   if(event.key==="Escape"){event.preventDefault();close();return;}

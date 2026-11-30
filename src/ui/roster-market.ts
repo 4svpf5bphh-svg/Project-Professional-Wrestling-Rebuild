@@ -459,7 +459,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
  }
  function render(){
   activateWorkspaceRoot(root,"ppw-directory");
-  root.replaceChildren();root.classList.toggle("ppw-roster-v22",filter.view==="ROSTER");
+  root.replaceChildren();root.classList.toggle("ppw-roster-v22",filter.view==="ROSTER");root.classList.toggle("ppw-v22-market",filter.view==="MARKET");
   const head=el("header","ppw-directory-header");
   head.append(el("span","ppw-directory-kicker","THE LOCKER ROOM / TALENT"),
    el("h1","",filter.view==="ROSTER"?"My Roster":"Talent Market"),
@@ -471,6 +471,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    const compare=btn("Compare",()=>{comparing=!comparing;compared.clear();render();});compare.classList.add("ppw-v22-roster-compare");compare.setAttribute("aria-pressed",String(comparing));head.append(compare);
   }
   if(filter.view==="ROSTER")head.querySelector("p")?.remove();
+  else {const hero=el("div","ppw-v22-management-hero");hero.append(el("span","ppw-eyebrow","PPW / SCOUTING NETWORK"),head.querySelector("h1")!,el("p","ppw-muted","Find your next attraction. Build your roster."));head.replaceChildren(hero);const nav=el("nav","ppw-v22-management-links");nav.append(btn("Contract Desk",()=>port.openContracts()));const rosterLink=el("a","","My roster") as HTMLAnchorElement;rosterLink.href="#/roster";nav.append(rosterLink);head.append(nav);}
   root.append(head);
   if(filter.view==="ROSTER"&&view&&!loading){
    const summary=el("section","ppw-v22-roster-summary");summary.setAttribute("aria-label","Roster availability on this page");
@@ -491,7 +492,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   search.value=filter.search??"";search.maxLength=70;
   search.oninput=()=>{filter.search=search.value;};
   search.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();pick({search:search.value});}};
-  if(filter.view==="ROSTER"){const icon=el("span","ppw-v22-search-icon","");icon.setAttribute("aria-hidden","true");searchRow.append(icon);}
+  {const icon=el("span","ppw-v22-search-icon","");icon.setAttribute("aria-hidden","true");searchRow.append(icon);}
   const searchButton=btn("Search",()=>pick({search:search.value}));
   if(filter.view==="ROSTER"){searchButton.classList.add("ppw-v22-search-submit");searchButton.textContent="↵";searchButton.setAttribute("aria-label","Search");}
   searchRow.append(search,searchButton);
@@ -515,8 +516,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   if(filter.view==="MARKET"){
    addChip("Free agents",()=>pick({availability:filter.availability==="FREE_AGENT"?"ALL":"FREE_AGENT"}),
     filter.availability==="FREE_AGENT");
-   addChip("Can approach",()=>pick({availability:filter.availability==="APPROACHABLE"?"ALL":"APPROACHABLE"}),
-    filter.availability==="APPROACHABLE");
+   addChip("Can approach",()=>pick({availability:filter.availability==="APPROACHABLE"?"ALL":"APPROACHABLE"}),filter.availability==="APPROACHABLE");addChip("Non-exclusive",()=>pick({availability:filter.availability==="NON_EXCLUSIVE"?"ALL":"NON_EXCLUSIVE"}),filter.availability==="NON_EXCLUSIVE");
   }
   for(const [key,name] of [
    ["AVAILABLE","Available"],["FACE","Face"],["HEEL","Heel"],

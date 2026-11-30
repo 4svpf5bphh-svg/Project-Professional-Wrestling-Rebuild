@@ -113,11 +113,8 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
   root.replaceChildren();root.classList.add("ppw-editor","ppw-contract-desk");
   const header=el("header","ppw-contract-header");
   if(onBack)header.append(btn("← Back to booking",onBack,working));
-  header.append(el("span","ppw-eyebrow","THE OFFICE / CONTRACTS"),
-   el("h1","","Contract Desk"),
-   el("p","ppw-muted",view?
-    "Year "+view.year+" · Week "+view.week+" · Your promotion only":
-    "Checking your wrestlers' agreements…"));
+  const hero=el("div","ppw-v22-management-hero");hero.append(el("span","ppw-eyebrow","PPW / TALENT RELATIONS"),el("h1","","Contract Desk"),el("p","ppw-muted","Know your commitments. Keep your locker room secure."));header.append(hero);
+  const links=el("nav","ppw-v22-management-links");for(const [href,label] of [["#/market","Talent Market"],["#/roster","My roster"]]){const link=el("a","",label) as HTMLAnchorElement;link.href=href!;links.append(link);}header.append(links);
   root.append(header);
   if(initialFocus==="PENDING")
    root.append(el("p","ppw-contract-context",
@@ -157,7 +154,6 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
    control.setAttribute("aria-current",deskTab===id?"page":"false");
    tabs.append(control);
   }
-  root.append(tabs);
   const exposure=remainingRosterExposure(view.roster.map(c=>({
    ...c,startsInWeeks:Math.max(0,(c.startWeekIndex??view!.currentWeekIndex)-
     view!.currentWeekIndex)
@@ -200,7 +196,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
     "Cash-only cover is a planning comparison, not a debt or cash reservation. "+
     "Costs are paid over time; already-paid bonuses, pending offers, future income "+
     "and other expenses are excluded."));
-  if(deskTab!=="OFFERS")root.append(budget);
+  payroll.append(budget);root.append(tabs);
   // Offer-response timing belongs inside individual pending decisions, not an
   // always-visible paragraph above every contract.
 
@@ -404,7 +400,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      chips.append(el("small","ppw-contract-danger","NO DATES"));
     else if(c.expiringSoon)
      chips.append(el("small","ppw-contract-danger","EXPIRING"));
-    summary.append(chips);card.append(summary);
+    const terms=el("div","ppw-v22-agreement-terms");terms.append(el("strong","",money(c.weeklyGuarantee)+"/wk"),el("small","",money(c.appearanceFee)+"/appearance"));summary.append(chips,terms);card.append(summary);
     const body=el("div","ppw-contract-details");
     if(!c.renewalArranged&&c.remainingDates!==null&&c.remainingDates>0&&c.weeksRemaining<=4){
      const finalYear=Math.floor(c.expiresWeekIndex/52)+1;

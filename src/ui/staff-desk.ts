@@ -130,11 +130,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
   root.replaceChildren();
   const header=el("header","ppw-staff-head");
   if(port.back)header.append(button("← Back",()=>port.back?.()));
-  header.append(el("span","ppw-staff-kicker","THE OFFICE / BACKSTAGE"),
-   el("h1","","Staff Office"),el("p","ppw-staff-muted",
-    view?"Year "+view.year+" · Week "+view.week+" · Nine departments":
-    "Build a team that shapes the wrestling World."));
-  const emblem=el("span","ppw-pulse-staff-emblem","▤");emblem.setAttribute("aria-hidden","true");header.append(emblem);
+  const brand=el("div","ppw-v22-office-brand ppw-v22-staff-brand");brand.append(el("span","ppw-staff-kicker","PPW / MANAGEMENT DEPARTMENT"));const wordmark=el("div","ppw-v22-office-wordmark");const emblem=el("span","ppw-v22-office-emblem","▤");emblem.setAttribute("aria-hidden","true");wordmark.append(emblem,el("h1","","Staff Office"));brand.append(wordmark,el("p","ppw-staff-muted","Your team. Their expertise. Your final call."));header.append(brand);
   root.append(header);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(notice)root.append(el("p","ppw-alert ppw-success",notice));
@@ -164,6 +160,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
    nav.append(tab);
   }
   root.append(nav);
+  if(port.openGorilla){const link=button("Gorilla Position",()=>port.openGorilla?.());link.classList.add("ppw-v22-office-link");link.append(el("small","","Pre-show match contingencies"));root.append(link);}
   const meeting=el("section","ppw-staff-panel ppw-staff-meetings");
   meeting.append(el("span","ppw-staff-kicker","STAFF MEETING"),
    el("h2","","Around the table"),

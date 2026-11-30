@@ -454,12 +454,9 @@ export function mountPersonaDesk(root:HTMLElement,
     control.setAttribute("aria-label",pane==="PROFILE"?"Back to messages":"Leave Backstage");
     head.append(control);
    }
-  if(pane==="INBOX"){
-   const identity=el("div","ppw-pulse-backstage-brand");
-   const mark=el("span","ppw-pulse-office-mark","≋");mark.setAttribute("aria-hidden","true");
-   const words=el("div","");
-   words.append(el("span","ppw-eyebrow","PRIVATE PROMOTION NETWORK"),el("h1","","Messages"),el("strong","ppw-pulse-backstage-title","BACKSTAGE"));
-   identity.append(mark,words);head.append(identity,el("p","ppw-muted","The conversations behind the curtain."));
+  if(pane==="INBOX"||pane==="PROMISES"){
+   const identity=el("div","ppw-v22-office-brand ppw-v22-backstage-brand");
+   identity.append(el("span","ppw-eyebrow","PPW / PRIVATE PROMOTION NETWORK"));const wordmark=el("div","ppw-v22-office-wordmark");const mark=el("span","ppw-v22-office-emblem","≋");mark.setAttribute("aria-hidden","true");const title=el("h1","","Backstage");title.setAttribute("aria-label",pane==="PROMISES"?"Promises":"Messages");wordmark.append(mark,title);identity.append(wordmark,el("p","ppw-muted","The conversations behind the curtain."));head.append(identity);
   }
   else if(pane==="PROFILE")head.append(el("span","ppw-eyebrow","BACKSTAGE / ROSTER"),
    el("h1","","People"),
@@ -814,7 +811,7 @@ export function mountPersonaDesk(root:HTMLElement,
     if(filter===inboxFilter)b.classList.add("ppw-persona-selected");
     controls.append(b);
    }
-   inbox.append(controls);
+   const filterRail=el("div","ppw-v22-inbox-filter-rail");filterRail.append(controls);inbox.append(filterRail);
    if(inboxWorldMessages===null)inbox.append(button("Load company messages",
     ()=>void load()));
    // Local filtering keeps the iPhone keyboard and focus in place.
@@ -827,7 +824,7 @@ export function mountPersonaDesk(root:HTMLElement,
    entries.setAttribute("role","list");
    entries.setAttribute("aria-label","Private conversations");
    entries.onscroll=()=>{lastInboxScroll=entries.scrollTop;};
-   inbox.append(searchInput);
+   const searchWrap=el("div","ppw-v22-inbox-search");searchWrap.append(el("span","ppw-v22-search-icon"),searchInput);inbox.insertBefore(searchWrap,filterRail);
    let count=0;
    for(const mail of [...(view.worldMessages??[])].filter(item=>
     inboxFilter==="ALL"||inboxFilter===item.kind||
