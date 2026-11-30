@@ -1065,10 +1065,18 @@ test("Backstage phone inbox stays visible without seeded personas; local filters
  await expect(page.locator(".ppw-bottom-navigation")).toBeHidden();
  await expect(page.getByRole("button",{name:"Leave Backstage"})).toBeVisible();
  await expect(page.getByRole("navigation",{name:"Backstage messages and contacts"})).toBeVisible();
- await expect(page.locator(".ppw-pulse-backstage-title")).toHaveCSS("color","rgb(224, 255, 244)");
- await expect(page.locator(".ppw-backstage-inbox")).toHaveCSS("background-color","rgb(20, 40, 58)");
- await expect(page.locator(".ppw-backstage-inbox-search")).toHaveCSS("color","rgb(240, 247, 255)");
- await expect(page.locator(".ppw-backstage-contact").first().locator(".ppw-backstage-contact-top strong")).toHaveCSS("color","rgb(237, 247, 255)");
+ // The approved dark inbox replaces the legacy masthead and panel palette.
+ await expect(page.getByRole("heading",{name:"Messages"})).toHaveCSS("color","rgb(243, 247, 251)");
+ const inboxContrast=await page.locator(".ppw-backstage-contact").first().evaluate(card=>{
+  const luminance=(value:string)=>[...(value.match(/\d+/g)??[])].slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i]!,0);
+  const style=getComputedStyle(card);
+  const backgrounds=style.backgroundImage.match(/rgb\([^)]+\)/g)??[style.backgroundColor];
+  const labels=[...card.querySelectorAll(".ppw-backstage-contact-top strong,.ppw-backstage-contact-preview,.ppw-backstage-contact-stamp")];
+  return {labels:labels.length,ratio:Math.min(...labels.flatMap(label=>backgrounds.map(bg=>{const a=luminance(getComputedStyle(label).color),b=luminance(bg);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);})))};
+ });
+ expect(inboxContrast.labels).toBeGreaterThanOrEqual(2);
+ expect(inboxContrast.ratio).toBeGreaterThanOrEqual(4.5);
+ await expect(page.getByRole("searchbox",{name:"Search Backstage conversations"})).toBeVisible();
  await expect(page.locator(".ppw-messenger-inbox-topline")).toContainText("2 chats");
  await expect(page.locator(".ppw-messenger-inbox-topline")).toContainText("1 unread");
  await expect(page.locator(".ppw-messenger-awaiting")).toHaveCount(1);

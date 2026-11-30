@@ -174,3 +174,5 @@ html[data-ppw-screen=backstage] #game .ppw-promise-card .ppw-promise-status{colo
 html[data-ppw-screen=backstage] #game .ppw-promise-card[data-status=fulfilled] .ppw-promise-status{color:#9de8bf!important}
 html[data-ppw-screen=backstage] #game .ppw-promise-card[data-status=broken] .ppw-promise-status{color:#ffc1bb!important}
 @media(max-width:345px){#game .ppw-staff-market .ppw-staff-departments{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}#game .ppw-staff-market .ppw-staff-departments>button{min-width:0!important;min-height:44px!important;font-size:12px!important;padding-inline:3px!important}html[data-ppw-screen=staff] #game{padding-inline:8px!important}#game .ppw-staff-market{padding-inline:6px!important}}
+
+html[data-ppw-screen=backstage] #game .ppw-messenger-inbox .ppw-persona-header h1{color:#f3f7fb!important}
