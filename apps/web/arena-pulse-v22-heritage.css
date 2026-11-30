@@ -77,3 +77,37 @@
 
 #game .ppw-collection-mast.ppw-v22-vault-mast{min-height:0;padding:11px 13px}
 #game .ppw-collection-mast.ppw-v22-vault-mast h2{margin:7px 0 6px;font-size:clamp(23px,7.2vw,32px)}
+
+/* V20 production and V22 account/control; reuse actual signed workspaces. */
+#game .ppw-v22-production-mast,.ppw-v22-control-mast{position:relative;isolation:isolate;overflow:hidden;border:1px solid #52768d;border-radius:17px;padding:15px;background:linear-gradient(130deg,#25475b,#142638)!important;box-shadow:none}
+#game .ppw-v22-production-mast h1,.ppw-v22-control-mast h1{font:900 clamp(25px,7.8vw,36px)/1.05 system-ui,sans-serif;letter-spacing:-.045em;text-transform:uppercase;color:#f2f7ff;margin:9px 0}
+#game .ppw-v22-production-mast p,.ppw-v22-control-mast p{color:#c3d3df;font-size:12px;line-height:1.4}
+.ppw-v22-control-mast .ppw-eyebrow{font-size:10px;color:#f6cf79;letter-spacing:.13em}
+.ppw-v22-planner-metrics,.ppw-v22-career-metrics{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#game .ppw-v22-planner-metrics>div,.ppw-v22-career-metrics>div{background:#142638;border:1px solid #38576e;border-radius:11px;padding:10px 7px;min-width:0}
+#game .ppw-v22-booking-window-title{font-size:19px;margin:10px 0}
+#game .ppw-v22-event-setup{background:#142638!important;border:1px solid #52768d;border-radius:18px;padding:15px}
+#game .ppw-v22-event-setup h2{font-size:25px;line-height:1.1;margin:8px 0;color:#f2f7ff}
+.ppw-v22-gorilla-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
+.ppw-v22-clipboard-state{color:#f6cf79;font-size:10px;letter-spacing:.1em;font-weight:850}
+#game .ppw-gorilla-match{background:#142638;border:1px solid #38576e;border-radius:14px;padding:12px}
+.ppw-v22-career-mast{background:linear-gradient(125deg,#273c4c,#40392d);border:1px solid #a58955;padding:15px;border-radius:16px;margin-bottom:10px}
+.ppw-v22-career-mast strong{display:block;color:#f6cf79;font-size:20px;text-transform:uppercase;font-weight:900}
+.ppw-v22-career-kicker{font-size:10px;color:#f6cf79;letter-spacing:.1em;font-weight:800}
+.ppw-v22-career .ppw-development-brief,.ppw-v22-career .ppw-development-editor{background:#142638;border:1px solid #38576e;border-radius:13px;padding:12px}
+#game .ppw-v22-world-stages{display:grid;gap:5px;margin:14px 0}
+#game .ppw-v22-world-stage{display:flex;gap:9px;justify-content:space-between;align-items:center;background:#142638;border:1px solid #38576e;border-radius:9px;padding:10px;min-width:0}
+.ppw-v22-world-stage span{font-size:12px;color:#dce9f4}
+.ppw-v22-world-stage strong{font-size:10px;color:#a7bacb;text-align:right;overflow-wrap:anywhere}
+#ppw-notifications{box-sizing:border-box;width:min(calc(100% - 16px),480px);max-height:90dvh;padding:13px;border:1px solid #52768d;border-radius:20px;background:#0b1521;color:#f2f7ff;overflow:auto}
+#ppw-notifications::backdrop{background:#080c14c9}
+.ppw-v22-notice-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:10px 0}
+#ppw-notifications button{min-height:44px;border:1px solid #38576e;border-radius:10px;color:#e4f1f9;background:#193143;font-size:12px;padding:7px}
+#ppw-notifications .ppw-v22-notice-tabs button{font-size:10px;padding:4px 1px}
+#ppw-notifications .ppw-v22-notice-tabs [aria-pressed=true]{border-color:#6ad8f0;background:#25475b;color:#b9f3ff}
+.ppw-v22-notice-list{padding:12px;border:1px solid #38576e;border-radius:14px;background:#142638}
+.ppw-v22-notice-list>button{width:100%}
+.ppw-v22-notice-help,.ppw-v22-notice-row p{font-size:11px;color:#a7bacb;line-height:1.45;margin:5px 0}
+.ppw-v22-notice-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;padding:11px 0;border-top:1px solid #38576e}
+.ppw-v22-notice-row small{display:block;color:#6ad8f0;font-size:9px;font-weight:800;letter-spacing:.08em}
+.ppw-v22-notice-row strong{font-size:14px;overflow-wrap:anywhere}
