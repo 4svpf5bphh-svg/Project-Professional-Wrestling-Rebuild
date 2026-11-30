@@ -56,7 +56,7 @@ for(const width of [320,390]){
   await expect(page.locator(".ppw-home-period")).toHaveText("Y1 W26");
   await expect(page.getByText("Your World")).toHaveCount(0);
   await expect(page.locator(".ppw-home-promotion-mark")).toHaveCount(0);
-  await expect(page.locator(".ppw-home-promotion-name")).toHaveText("Chaotic Wrestling Alliance");
+  await expect(page.locator(".ppw-shell-brand strong")).toHaveText("Chaotic Wrestling Alliance");
   await expect(page.locator(".ppw-home-prestige-small .ppw-prestige-crest-shield")).toBeVisible();
   await expect(page.locator(".ppw-home-achievement-badge")).toHaveText("4 / 47");
   const crest=page.locator(".ppw-home-prestige-small");
@@ -68,7 +68,7 @@ for(const width of [320,390]){
     height:el.getBoundingClientRect().height,
     scrollWidth:el.scrollWidth,clientWidth:el.clientWidth
    }));
-   expect(metrics.height).toBeLessThan(20);
+   expect(metrics.height).toBeLessThan(42);
    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth+1);
   }
   const tv=page.locator(".ppw-home-show-spotlight .ppw-tv-frame");

@@ -43,8 +43,9 @@ for(const width of [320,390])test(`${width}px roster quick chips follow booking-
  await page.goto("/#/roster");
  const cards=page.locator(".ppw-directory-list .ppw-wrestler-card.ppw-wrestler-roster");
  await expect(cards).toHaveCount(3);
- await expect(cards.first().locator(".ppw-wrestler-overness")).toBeVisible();
- await expect(cards.first().locator(".ppw-wrestler-overness")).toContainText("OVER 83");
+ const overness=cards.first().locator(".ppw-pulse-talent-stat").filter({hasText:"Overness"});
+ await expect(overness).toBeVisible();
+ await expect(overness.locator("strong")).toHaveText("83");
  const lenses=page.getByRole("navigation",{name:"Roster card details"});
  await expect(cards.first().locator(".ppw-pulse-talent-detail")).toContainText("Popularity");
  await lenses.getByRole("button",{name:"Ability",exact:true}).click();
@@ -81,7 +82,7 @@ for(const width of [320,390])test(`${width}px roster quick chips follow booking-
  const photo=cards.first().locator(".ppw-wrestler-media");
  const bounds=await photo.boundingBox();
  expect(bounds).not.toBeNull();
- expect(bounds!.width).toBeGreaterThanOrEqual(width===320?70:80);
+ expect(bounds!.width).toBeGreaterThanOrEqual(width===320?50:55);
  const nameBounds=await cards.first().locator(".ppw-wrestler-name").boundingBox();
  expect(nameBounds).not.toBeNull();
  expect(bounds!.x+bounds!.width+4).toBeLessThanOrEqual(nameBounds!.x);

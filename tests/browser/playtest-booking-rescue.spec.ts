@@ -61,7 +61,7 @@ test("ordinary manager never sees a shared World booking extension control",asyn
  await expect(page.getByRole("button",{name:"Keep booking open for 5 years"})).toHaveCount(0);
 });
 
-test("iPhone keeps finances in their dedicated desk and Home fits 320px",async({page})=>{
+test("iPhone shows the approved Office cash summary and keeps detailed finances in their dedicated desk",async({page})=>{
  await page.setViewportSize({width:320,height:700});
  const t=Date.now()/1000;
  const overview={world:{revision:9,name:"Genesis",year:1,week:2,
@@ -76,7 +76,7 @@ test("iPhone keeps finances in their dedicated desk and Home fits 320px",async({
  // The owner-approved home hierarchy no longer duplicates financial balances.
  // Verify that even a large cash figure does not force horizontal scrolling.
  await expect(page.locator(".ppw-home-finances,.ppw-home-stat")).toHaveCount(0);
- await expect(page.getByText("5,950,966")).toHaveCount(0);
+ await expect(page.locator(".ppw-v22-office-cash")).toContainText("$5,950,966");
  await expect(page.getByRole("heading",{name:"Crown Wrestling"})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
   .toBeLessThanOrEqual(1);

@@ -693,11 +693,17 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     if(title)secondary.title=title;
     badges.querySelectorAll(".ppw-wrestler-division,.ppw-wrestler-status").forEach(n=>n.remove());
     if(p.development)badges.append(el("span","ppw-v22-career-chip",p.development==="ACTIVE"?"Career project":"Project paused"));
+    const fans=copy.querySelector<HTMLElement>(".ppw-wrestler-fans");
     copy.replaceChildren(name,secondary,badges);
+    if(fans)copy.append(fans);
     const row=el("span","ppw-v22-roster-main");
     const readiness=p.medicalWeeksRemaining!=null?"Injured":p.affiliatedViaParent?"Parent roster":p.startsInWeeks&&p.startsInWeeks>0?"Starts in "+p.startsInWeeks+"w":p.remainingDates===0?"No dates":p.availability==="YOUR_ROSTER"?"Ready":label;
     const state=el("span","ppw-v22-roster-state",readiness);state.dataset.ready=String(readiness==="Ready");state.title=label;
     row.append(media,copy,state,chevron);card.replaceChildren(row);
+    // The compact status is a glanceable summary; exceptional contract and medical facts remain visible.
+    const fullStatus=el("span","ppw-v22-roster-contract ppw-wrestler-status",label);
+    fullStatus.dataset.exception=String(readiness!=="Ready");
+    badges.append(fullStatus);
     const details=el("span","ppw-pulse-talent-detail");
     const value=(label:string,n:number|null|undefined,display?:string,meter=false)=>{
      const cell=el("span","ppw-pulse-talent-stat");
