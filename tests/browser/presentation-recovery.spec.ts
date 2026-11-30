@@ -86,7 +86,7 @@ for(const width of [320,390]){
   expect(requests).toEqual(["calendar"]);
  });
 }
-test("Backstage owns the entire phone, preserves inbox state, and leaves for the previous desk",async({page},testInfo)=>{
+test("Backstage inbox shares the approved shell; threads retain a private phone and return to the previous desk",async({page},testInfo)=>{
  await page.setViewportSize({width:390,height:844});
  const roster={view:"ROSTER",year:1,week:5,worldRevision:4,canEdit:true,
   hasMore:false,currentWeekIndex:4,people:[]};
@@ -115,12 +115,13 @@ test("Backstage owns the entire phone, preserves inbox state, and leaves for the
  await page.getByRole("dialog",{name:"More"}).getByRole("link",{name:"Backstage",exact:true}).click();
  await expect(page).toHaveURL(/#\/backstage$/);
  const menu=page.getByRole("button",{name:"More",exact:true});
- await expect(menu).toBeHidden();
+ await expect(menu).toBeVisible();
  await expect(page.getByRole("button",{name:"Leave Backstage"})).toBeVisible();
  await page.getByRole("button",{name:"Unread",exact:true}).click();
  await page.getByRole("button",{name:"People",exact:true}).click();
  await expect(menu).toBeHidden();
  await page.getByRole("button",{name:"Chats",exact:true}).click();
+ await expect(menu).toBeVisible();
  const channels=page.locator(".ppw-backstage-filters");
  await expect(channels).toBeVisible();
  await expect(channels.getByRole("button")).toHaveCount(13);

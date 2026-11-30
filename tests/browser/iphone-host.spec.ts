@@ -1066,12 +1066,12 @@ test("Backstage phone inbox stays visible without seeded personas; local filters
  await page.goto("/#/backstage");
  await expect(page.getByRole("heading",{name:"Messages"})).toBeVisible();
  await expect(page.locator(".ppw-messenger.ppw-messenger-inbox")).toHaveCount(1);
- await expect(page.locator("#account")).toBeHidden();
- await expect(page.locator(".ppw-bottom-navigation")).toBeHidden();
+ await expect(page.locator("#account")).toBeVisible();
+ await expect(page.locator(".ppw-bottom-navigation")).toBeVisible();
  await expect(page.getByRole("button",{name:"Leave Backstage"})).toBeVisible();
  await expect(page.getByRole("navigation",{name:"Backstage messages and contacts"})).toBeVisible();
- await expect(page.locator(".ppw-pulse-backstage-title")).toHaveCSS("color","rgb(224, 255, 244)");
- await expect(page.locator(".ppw-backstage-inbox")).toHaveCSS("background-color","rgb(20, 40, 58)");
+ await expect(page.locator(".ppw-pulse-backstage-title")).toHaveCSS("color","rgb(234, 250, 246)");
+ await expect(page.locator(".ppw-backstage-inbox")).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
  await expect(page.locator(".ppw-backstage-inbox-search")).toHaveCSS("color","rgb(240, 247, 255)");
  await expect(page.locator(".ppw-backstage-contact").first().locator(".ppw-backstage-contact-top strong")).toHaveCSS("color","rgb(237, 247, 255)");
  await expect(page.locator(".ppw-messenger-inbox-topline")).toContainText("2 chats");
