@@ -10,8 +10,8 @@ const title=(promotionId:string,name:string)=>({
  promotionId,championshipId:name,promotionName:promotionId==="home"?"Home Wrestling":"Rival",
  name,division:"SINGLES",status:"ACTIVE",prestige:80,currentReignId:null,
  holderId:null,holderType:null,holderName:null,defenses:0});
-for(const width of [320,390]){
- test(`My Champions ${width}px: own belts only, World view still available without second read`,async({page})=>{
+for(const width of [320,390,1280]){
+ test(`My Champions ${width}px: own belts only, World view still available without second read`,async({page},info)=>{
   await page.setViewportSize({width,height:844});
   const methods:string[]=[];
   await page.route("**/api/session",r=>r.fulfill({json:session}));
@@ -40,6 +40,7 @@ for(const width of [320,390]){
   await expect(page.getByRole("heading",{name:"My Champions"})).toBeVisible();
   await expect(page.locator(".ppw-belt-card:visible")).toHaveCount(1);
   await expect(page.locator(".ppw-belt-card:visible")).toContainText("Home Heavyweight");
+  await page.screenshot({path:info.outputPath("v22-champions-"+width+".png"),fullPage:true});
   await page.getByRole("button",{name:"World Championships"}).click();
   await expect(page.locator(".ppw-belt-card:visible")).toHaveCount(2);
   expect(methods.filter(x=>x==="championships").length).toBe(1);

@@ -2,7 +2,7 @@ import {test,expect} from "@playwright/test";
 import {LEGENDS_CATALOGUE,LEGEND_TIER_PRICES} from "../../src/domain/legends-catalogue.js";
 const overview={world:{revision:4,name:"PPW",year:2,week:1,phase:"OPEN",nextLockEpoch:Date.now()/1000+6000,serverEpoch:Date.now()/1000},
  membership:"ACTIVE",promotion:{id:"human",name:"Human Pro",tier:"LOCAL",cash:1000000,debt:0,lastWeeklyNet:10,financialDistress:"HEALTHY"}};
-for(const width of [320,390]){
+for(const width of [320,390,1280]){
  test("Phase 32 private 129-card cabinet browsing at "+width+"px",async({page},info)=>{
   test.setTimeout(60_000);
   await page.setViewportSize({width,height:width===320?568:844});
@@ -54,6 +54,7 @@ for(const width of [320,390]){
   await expect(album.getByText("129 cards · Page 1 of 11")).toBeVisible();
   await expect(page.getByRole("link",{name:"World Record Book"})).toHaveAttribute("href","#/records");
   await page.screenshot({path:info.outputPath("phase32-album-"+width+"-main.png")});
+  await page.screenshot({path:info.outputPath("v22-collection-"+width+".png"),fullPage:true});
   // A card opening re-renders the complete Collection workspace. Unlike
   // internal album pagination, it must clear leftover major-screen skins.
   const injected=await page.evaluate(()=>{

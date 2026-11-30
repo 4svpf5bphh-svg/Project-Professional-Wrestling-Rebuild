@@ -23,7 +23,7 @@ const people=[
   recognition:64,momentum:52,overness:64,remainingDates:null,medicalWeeksRemaining:2,
   startsInWeeks:0,weeklyGuarantee:1500,appearanceFee:0}
 ];
-for(const width of [320,390])test(`${width}px roster quick chips follow booking-picker semantics without another Neon read`,async({page})=>{
+for(const width of [320,390,1280])test(`${width}px roster quick chips follow booking-picker semantics without another Neon read`,async({page},info)=>{
  await page.setViewportSize({width,height:740});
  const requests:Record<string,unknown>[]=[];
  await page.route("**/api/session",route=>route.fulfill({json:session}));
@@ -43,6 +43,13 @@ for(const width of [320,390])test(`${width}px roster quick chips follow booking-
  await page.goto("/#/roster");
  const cards=page.locator(".ppw-directory-list .ppw-wrestler-card.ppw-wrestler-roster");
  await expect(cards).toHaveCount(3);
+ await page.screenshot({path:info.outputPath("v22-roster-"+width+".png"),fullPage:true});
+ await page.getByRole("button",{name:"Compare",exact:true}).click();
+ await cards.nth(0).click();await cards.nth(1).click();
+ await page.getByRole("button",{name:"Compare selected wrestlers"}).click();
+ const compare=page.getByRole("dialog");await expect(compare).toContainText("Rose Sinclair");await expect(compare).toContainText("Samoa Joe");await expect(compare).toContainText("83");await compare.getByRole("button",{name:"Close"}).click();
+ await page.getByRole("button",{name:"Compare",exact:true}).click();
+ expect(requests).toHaveLength(1);
  await expect(cards.first().locator(".ppw-wrestler-overness")).toBeVisible();
  await expect(cards.first().locator(".ppw-wrestler-overness")).toContainText("OVER 83");
  const lenses=page.getByRole("navigation",{name:"Roster card details"});

@@ -15,7 +15,7 @@ const roster={view:"ROSTER",year:1,week:5,currentWeekIndex:4,
   inRingQuality:84,matchCraft:81,presentation:82,morale:75,
   roleExpectation:"MAIN_EVENT"}]};
 const dossier={personId:"alice",name:"Alice Vale",division:"WOMEN",status:"ACTIVE",
- careerStage:"PRIME",popularity:75,recognition:70,momentum:65,morale:75,
+ careerStage:"PRIME",overness:82,popularity:75,recognition:70,momentum:65,morale:75,
  inRingQuality:84,matchCraft:81,presentation:82,stamina:82,safety:90,
  fatigue:5,wear:4,alignment:"FACE",canEdit:true,onYourRoster:true,
  sharedHuman:false,currentWeekIndex:4,worldRevision:4,
@@ -235,3 +235,24 @@ for(const width of [320,390]){
   expect(requests.filter(x=>x==="wrestlerProfile")).toHaveLength(2);
  });
 }
+
+for(const width of [320,390,1280])test("V22 dossier and career workspace "+width+"px",async({page},info)=>{
+ await page.setViewportSize({width,height:844});
+ const calls=await mock(page);await page.goto("/#/roster");
+ await page.locator(".ppw-directory-list .ppw-wrestler-card.ppw-wrestler-roster").first().click();
+ const dialog=page.getByRole("dialog",{name:"Wrestler dossier"});
+ await expect(dialog.getByRole("heading",{name:"Alice Vale",exact:true})).toBeVisible();
+ await expect(dialog.getByRole("heading",{name:"Audience connection"})).toBeVisible();
+ await page.screenshot({path:info.outputPath("v22-dossier-"+width+".png")});
+ await dialog.getByRole("button",{name:"‹ Back"}).click();
+ expect(calls).toEqual(["wrestlerDirectory","wrestlerProfile"]);
+ await page.goto("/#/career");
+ await expect(page.getByRole("heading",{name:"Making Stars"})).toBeVisible();
+ await page.getByRole("button",{name:"Choose roster wrestler"}).click();
+ await page.getByRole("button",{name:"Alice Vale",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Career development",exact:true})).toBeVisible();
+ await page.screenshot({path:info.outputPath("v22-career-"+width+".png"),fullPage:true});
+ expect(calls.filter(x=>x==="wrestlerDirectory")).toHaveLength(2);
+ expect(calls.filter(x=>x==="wrestlerProfile")).toHaveLength(2);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});

@@ -154,7 +154,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   const identity=el("div","ppw-profile-identity");
   const identityParts=[view.alignment,view.division,view.persona.primaryStyle]
    .filter(Boolean).map(wrestlerLabel);
-  identity.append(el("span","ppw-v22-dossier-affiliation","Talent dossier"),el("h1","",ringName));
+  identity.append(el("span","ppw-v22-dossier-affiliation",ownAgreement?.promotion??"Talent dossier"),el("h1","",ringName));
   if(ringName!==view.name)identity.append(el("span","ppw-profile-ring-name",view.name));
   if(identityParts.length)identity.append(el("p","ppw-profile-identity-meta",identityParts.join(" · ")));
   if(view.persona.gimmickId)
@@ -316,7 +316,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   }
   // The list cards have no duplicate stat bars. The profile displays the
   // authoritative complete attributes immediately, once, in one section.
-  const attrs=section("Full scouting attributes");
+  const attrs=section("In-ring abilities");
   attrs.classList.add("ppw-profile-attributes");
   if(view.medicalWeeksRemaining!=null)
   attrs.append(el("p","ppw-profile-message",
@@ -330,7 +330,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    for(const [label,number] of values)grid.append(stat(label,number));
    attrs.append(grid);
   };
-  addStats("Audience & form",[
+  if(view.overness==null)addStats("Audience & form",[
    ["Overness",view.overness],["Popularity",view.popularity],
    ["Recognition",view.recognition],["Momentum",view.momentum]
   ]);
