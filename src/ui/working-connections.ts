@@ -41,7 +41,7 @@ export function mountWorkingConnections(root:HTMLElement,
    root.append(el("p","ppw-muted","No signed wrestlers on your current roster."));
    return;
   }
-  const field=el("label","ppw-field");
+  const inspect=el("section","ppw-v22-connections-inspect");inspect.append(el("span","ppw-eyebrow","INSPECT WRESTLER"));const field=el("label","ppw-field");
   field.append(el("span","","Roster wrestler"));
   const choose=document.createElement("select");
   choose.setAttribute("aria-label","Inspect roster wrestler connections");
@@ -53,11 +53,11 @@ export function mountWorkingConnections(root:HTMLElement,
   }
   choose.value=view.selectedPersonId??"";
   choose.onchange=()=>void load(choose.value);
-  field.append(choose);root.append(field);
+  field.append(choose);inspect.append(field);root.append(inspect);
   if(view.selectedPersonId&&port.openWrestler){
    const scout=el("button","ppw-connections-button","View wrestler dossier ↗") as HTMLButtonElement;
    scout.type="button";scout.onclick=()=>port.openWrestler?.(view!.selectedPersonId!);
-   root.append(scout);
+   inspect.append(scout);
   }
   const list=el("section","ppw-connections-list");
   list.append(el("h2","","Recent connections"));
@@ -97,7 +97,7 @@ export function mountWorkingConnections(root:HTMLElement,
       " W"+(c.lastDevelopment.weekIndex%52+1)));
    }else card.append(el("p","ppw-muted",
     "A recent teammate, but no established professional relationship yet."));
-   card.append(facts);list.append(card);
+   card.insertBefore(facts,card.querySelector(".ppw-connection-verdict"));if(c.established){const meter=document.createElement("progress");meter.max=100;meter.value=c.professionalTrust;meter.setAttribute("aria-label",c.name+" professional trust");meter.className="ppw-v22-trust-track";card.append(meter);}list.append(card);
   }
   root.append(list);
   root.append(el("p","ppw-muted",

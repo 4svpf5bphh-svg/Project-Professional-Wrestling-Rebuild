@@ -95,10 +95,11 @@ export function mountStableDesk(root:HTMLElement,port:StableDeskPort,onBack?:()=
   }
   const active=view.stables.filter(s=>s.status==="ACTIVE");
   const overview=el("section","ppw-pulse-world-overview");
-  for(const [label,value] of [["Active factions",active.length],["Faction members",active.reduce((n,s)=>n+s.currentMembers.length,0)]] as const){
+  for(const [label,value] of [["Active factions",active.length],["Faction members",active.reduce((n,s)=>n+s.currentMembers.length,0)],["Follow-through",view.storyFollowThrough.filter(t=>t.status==="READY").length]] as const){
    const tile=el("div","ppw-pulse-world-metric");tile.append(el("small","",label),el("strong","",String(value)));overview.append(tile);
   }
   root.append(overview);
+  if(view.canEdit){const createShortcut=btn("+ Form a faction",()=>root.querySelector<HTMLElement>(".ppw-stable-create")?.scrollIntoView({block:"start",behavior:"auto"}),working);createShortcut.classList.add("ppw-v22-management-primary");root.append(createShortcut);}
   const list=el("section","ppw-stable-list");
   list.append(el("h2","","Your factions · "+active.length));
   for(const stable of active){

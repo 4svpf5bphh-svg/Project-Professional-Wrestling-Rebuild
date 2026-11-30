@@ -75,10 +75,9 @@ export async function mountTournamentDesk(root:HTMLElement,
   "Showing 12 tournament series from the recent history window."));
  if(!view.heritage?.length)history.append(el("p","ppw-muted",
   "Complete a tournament to begin your promotion's record book."));
- root.append(history);
  const archiveTitle=el("h2","ppw-tournament-archive-title","Recent Brackets");
  root.append(archiveTitle);
- for(const t of view.tournaments){
+ for(const t of [...view.tournaments].sort((a,b)=>Number(b.status==="ACTIVE")-Number(a.status==="ACTIVE"))){
   const card=el("article","ppw-tournament-card");
   card.append(el("span","ppw-eyebrow",
    t.status==="COMPLETE"?"TOURNAMENT COMPLETE":
@@ -143,6 +142,7 @@ export async function mountTournamentDesk(root:HTMLElement,
  }
  if(!view.tournaments.length)
   root.append(el("p","ppw-muted","No tournament brackets yet. Start with four or eight signed wrestlers."));
+ root.append(history);
  if(!view.canEdit||view.tournaments.some(t=>t.status==="ACTIVE"))return;
  const roster=view.roster;
  const form=el("section","ppw-tournament-create");

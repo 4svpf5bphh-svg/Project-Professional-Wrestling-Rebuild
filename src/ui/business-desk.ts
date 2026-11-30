@@ -205,7 +205,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     draw();
    }));
    root.append(returnNav);
-  }else {root.append(head);const nav=el("nav","ppw-v22-business-tabs");nav.setAttribute("aria-label","Business workspaces");for(const [id,label] of [["FINANCES","Finances"],["EVENTS","Events"],["ACTIVITY","Activity"],["COMMERCIAL","Deals"]] as const){const control=button(label,()=>{pane=id;window.history.replaceState(null,"","#/"+businessRoutes[id]);draw();});control.setAttribute("aria-current",pane===id?"page":"false");nav.append(control);}root.append(nav);}
+  }else {root.append(head);const nav=el("nav","ppw-v22-business-tabs");nav.setAttribute("aria-label","Business workspaces");for(const [id,label] of [["FINANCES","Finances"],["EVENTS","Events"],["COMMERCIAL","Deals"]] as const){const control=button(label,()=>{pane=id;window.history.replaceState(null,"","#/"+businessRoutes[id]);draw();});control.setAttribute("aria-current",pane===id?"page":"false");nav.append(control);if(id==="EVENTS"){const box=el("a","ppw-business-action","Box office") as HTMLAnchorElement;box.href="#/planner";nav.append(box);}}root.append(nav);}
   if(!ratingsFocused&&renaming&&view&&port.renamePromotion){
    const panel=el("section","ppw-business-panel");
    panel.append(el("h2","","Promotion identity"),

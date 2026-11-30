@@ -104,12 +104,13 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
   const titles=view.teams.reduce((total,t)=>total+t.currentTitles.length,0);
   const stats=workspace==="TRIOS"?
    [["NAMED TRIOS",(view.trios??[]).length],["ROSTER TALENT",view.roster.length]] as const:
-   [["ROSTER TEAMS",view.teams.length],["TAG BELTS",titles]] as const;
+   [["ROSTER TEAMS",view.teams.length],["WORLD MATCHES",view.teams.reduce((n,t)=>n+t.matchesTogether,0)],["TAG BELTS",titles]] as const;
   for(const [word,n] of stats){
    const tile=el("div","ppw-pair-stat");
    tile.append(el("span","",word),el("strong","",String(n)));overview.append(tile);
   }
   root.append(overview);
+  const createShortcut=btn(workspace==="TEAMS"?"+ Form a tag team":"+ Form a trio",()=>root.querySelector<HTMLElement>(".ppw-pair-create")?.scrollIntoView({block:"start",behavior:"auto"}),!editable());createShortcut.classList.add("ppw-v22-management-primary");root.append(createShortcut);
   if(workspace==="TEAMS"){
   const create=el("section","ppw-pair-create");
   create.append(el("h2","","Form a team"),
@@ -211,7 +212,7 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
     if(team.currentTitles.length)
      heading.append(el("span","ppw-pair-belt",
       team.currentTitles.map(t=>t.name).join(" · ")));
-    article.append(heading);
+    const pairing=el("div","ppw-v22-team-pairing");for(const member of team.members){const block=el("span","");const face=el("span","ppw-v22-team-monogram",member.name.split(" ").map(x=>x[0]).slice(0,2).join(""));block.append(face,el("small","",member.name));pairing.append(block);}heading.append(pairing);article.append(heading);
     const body=el("div","ppw-pair-details");
     if(port.openWrestler){
      const partnerLinks=el("div","ppw-pair-partner-links");
@@ -246,7 +247,7 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
     view!.teams.length?"No team matches.":"No formed tag team has both partners on your active roster."));
   };
   search.oninput=()=>{teamSearch=search.value;paintTeams();};
-  paintTeams();root.append(section);
+  paintTeams();root.insertBefore(section,create);
   }
   if(workspace==="TRIOS"){
   const trioSection=el("section","ppw-pair-create ppw-trio-workspace");
@@ -353,7 +354,7 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
   }
   if(!three.length)listOfTrios.append(el("p","ppw-muted",
    "No named three-person units yet. Create one without altering existing tag partnerships."));
-  trioSection.append(listOfTrios);root.append(trioSection);
+  const named=el("section","ppw-pair-list");named.append(el("h2","","Named Trios"),listOfTrios);root.append(named,trioSection);
   }
  }
  async function load(){

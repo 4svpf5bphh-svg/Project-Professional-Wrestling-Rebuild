@@ -139,3 +139,28 @@ html:is([data-ppw-screen=business],[data-ppw-screen=finances],[data-ppw-screen=c
 #navigation .ppw-nav-group{scroll-margin-top:6px}
 #navigation :is(.ppw-nav-group,.ppw-nav-drawer-entry)[hidden],#navigation .ppw-v22-hub-essentials[hidden]{display:none!important}
 @media(max-width:350px){#navigation.ppw-navigation-open:has(.ppw-v22-hub-heading){padding-inline:10px!important}#navigation .ppw-v22-hub-tile{min-height:103px;padding:9px}.ppw-v22-hub-tile strong{font-size:13px}.ppw-v22-hub-tile small{font-size:9px}#game .ppw-v22-office-wordmark h1{font-size:24px!important}#game .ppw-v22-finance-weekly .ppw-finance-snapshot-tile strong{font-size:16px!important}}
+
+/* V22 supplied vector art, not Unicode substitutes. */
+.ppw-v22-hub-tile-art{width:88px;height:76px;position:absolute;right:7px;top:4px;opacity:.9;color:var(--accent);z-index:-1}
+.ppw-v22-hub-tile-art .soft{fill:none;stroke:currentColor;stroke-width:1;opacity:.3}
+.ppw-v22-hub-tile-art .fill{fill:currentColor;opacity:.12}
+.ppw-v22-hub-tile-art .line{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ppw-v22-hub-vector{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;color:var(--accent,#79d8e7)}
+#navigation .ppw-v22-hub-back{min-height:44px;margin:10px 0 0;padding:9px 12px;border:1px solid #35526a;border-radius:11px;background:#132638;color:#eaf5ff;font-size:12px}
+#navigation .ppw-v22-hub-back[hidden]{display:none!important}
+body.ppw-drawer-active:has(#navigation .ppw-v22-hub-heading) #ppw-drawer-backdrop{background:linear-gradient(160deg,#0b1724,#08121e)!important}
+body.ppw-drawer-active:has(#navigation .ppw-v22-hub-heading) #account{position:relative;z-index:196;pointer-events:none}
+body.ppw-drawer-active:has(#navigation .ppw-v22-hub-heading) .ppw-bottom-navigation{z-index:196;pointer-events:none}
+#game .ppw-v22-business-tabs>a{display:grid;place-items:center;flex:1 1 0;min-width:max-content;min-height:43px!important;padding:7px 8px!important;font-size:11px!important;color:#a7bacb!important;background:none!important;border:1px solid transparent!important;border-radius:11px!important;text-decoration:none;box-shadow:none}
+#game .ppw-v22-management-primary{width:100%;min-height:44px!important;margin:8px 0 14px;background:linear-gradient(150deg,#fce19a,#e3b449)!important;color:#151b24!important;border:1px solid #f3cd86!important;border-radius:11px!important;font-size:13px!important;box-shadow:none!important;font-weight:800}
+#game .ppw-pair-overview,#game .ppw-stable-desk .ppw-pulse-world-overview{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#game :is(.ppw-pair-stat,.ppw-stable-desk .ppw-pulse-world-metric){border:1px solid #35526a;border-radius:12px;background:#132638!important;padding:9px 7px;min-width:0}
+#game :is(.ppw-pair-stat,.ppw-stable-desk .ppw-pulse-world-metric) strong{font-size:20px!important}
+#game :is(.ppw-pair-stat span,.ppw-stable-desk .ppw-pulse-world-metric small){font-size:9px!important;color:#a7bacb}
+#game .ppw-v22-team-pairing{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0}
+#game .ppw-v22-team-pairing>span{display:grid;justify-items:center;gap:5px;min-width:0;font-size:11px;text-align:center}
+.ppw-v22-team-monogram{display:grid;place-items:center;width:55px;height:65px;background:#1c4156;border:1px solid #4f8195;border-radius:11px;color:#d4e8f5;font-size:19px;font-weight:850}
+#game :is(.ppw-pair-create,.ppw-stable-create,.ppw-v22-connections-inspect,.ppw-tournament-create){padding:14px;border:1px solid #35526a;border-radius:16px;background:#132638!important;box-shadow:none;scroll-margin-top:15px}
+#game .ppw-v22-trust-track{appearance:none;width:100%;height:6px;border:0;border-radius:5px;background:#2c4054;overflow:hidden}
+#game .ppw-v22-trust-track::-webkit-progress-bar{background:#2c4054}
+#game .ppw-v22-trust-track::-webkit-progress-value{background:#79d8e7}
