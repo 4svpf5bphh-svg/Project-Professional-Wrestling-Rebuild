@@ -1,4 +1,6 @@
 import {test,expect} from "@playwright/test";
+import {readFileSync} from "node:fs";
+const approvedHome=readFileSync(new URL("../fixtures/PPW-Home-V22-review.html",import.meta.url),"utf8");
 
 /** This is the real PPW World component, rendered by the Vite/Playwright host.
  * The only substitutions are server responses, not mock HTML or generated art.
@@ -139,6 +141,29 @@ for(const width of [320,390,1280]){
   await expect(page.locator(".v22-home .minirow .panel").first()).toContainText("No active promise");
   // Screenshot is captured from the real running PPW browser component.
   // No generated interface art, and all displayed data is fixture-labelled.
+  const reference=await page.context().newPage();
+  await reference.setViewportSize({width,height:844});
+  await reference.setContent(approvedHome);
+  await reference.locator("#fixtureToggle").uncheck(); // compare the same repository fixture, not the optional demo examples
+  await reference.screenshot({path:"test-results/ppw-home-approved-"+width+".png",fullPage:true,animations:"disabled"});
+  // The live component and approved document must have the same column width,
+  // hierarchy, card shapes and original artwork. The live countdown, actual
+  // decisions, additional event rows and owned broadcast frame add real content.
+  for(const selector of [".hero",".pair",".champ",".minirow",".lower .list"]){
+   const actual=page.locator(".v22-home "+selector);
+   const approved=reference.locator(selector);
+   const a=await actual.boundingBox(),b=await approved.boundingBox();
+   expect(a).not.toBeNull();expect(b).not.toBeNull();
+   expect(Math.abs(a!.width-b!.width),selector+" width").toBeLessThanOrEqual(2);
+   expect(Math.abs(a!.x-b!.x),selector+" horizontal alignment").toBeLessThanOrEqual(2);
+   if(selector===".hero"||selector===".champ"){
+    const style=async (locator:typeof actual)=>locator.evaluate(e=>({radius:getComputedStyle(e).borderRadius,image:getComputedStyle(e,"::before").backgroundImage}));
+    const actualStyle=await style(actual),approvedStyle=await style(approved);
+    expect(actualStyle.radius).toBe(approvedStyle.radius);
+    expect(actualStyle.image).toBe(approvedStyle.image);
+   }
+  }
+  await reference.close();
   await page.screenshot({path:"test-results/ppw-home-actual-"+width+".png",
    fullPage:true,animations:"disabled"});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
