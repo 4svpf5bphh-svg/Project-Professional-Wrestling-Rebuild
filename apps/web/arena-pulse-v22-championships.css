@@ -40,3 +40,9 @@
 #game .ppw-v22-titles .ppw-belt-prestige-change{grid-column:1/-1}
 .ppw-v22-view-championship{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:9px 12px;border:1px solid #52768d;border-radius:12px;background:#213c50;font-size:13px;font-weight:800;color:#d9edf6}
 .ppw-v22-titles .ppw-belt-card[open] .ppw-v22-view-championship{display:none}
+
+#game .ppw-v22-titles .ppw-title-hero{background:none!important;border:0!important;padding:0!important}
+#game .ppw-v22-titles .ppw-title-overview-fact{background:#142638!important;border:1px solid #38576e;border-radius:12px}
+#game .ppw-v22-titles .ppw-title-overview-fact small{color:#a7bacb}
+#game .ppw-v22-titles .ppw-title-overview-fact strong{color:#f2f7ff}
+#game .ppw-v22-titles .ppw-belt-name{font-style:normal}

@@ -916,7 +916,7 @@ test("small iPhones have four direct links and More at the bottom",async({page})
  const menu=page.getByRole("button",{name:"More",exact:true});
  await expect(page.locator(".ppw-home-phase-tag")).toBeVisible();
  await expect(page.locator(".ppw-shell-logo")).toHaveAttribute("alt","PPW");
- await expect(page.locator(".ppw-shell-logo")).toHaveAttribute("src","/branding/ppw-showcase-header.webp");
+ await expect(page.locator(".ppw-shell-logo")).toHaveAttribute("src","/branding/ppw-header.svg");
  await expect(page.locator(".ppw-shell-brand strong")).toHaveText("AEW");
  expect(await page.locator(".ppw-account-banner").evaluate(el=>
   getComputedStyle(el).paddingTop)).toMatch(/px$/);

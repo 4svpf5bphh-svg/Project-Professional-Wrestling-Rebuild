@@ -54,6 +54,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   spendingExpanded=false;
  let spendingDraft:PromotionSpendingPlan|null=null,spendingBusy=false,spendingNotice="";
  let selectedBudget:BudgetRisk|null=null;
+ let selectedOutlookIndex:number|null=null;
  async function refresh(){
   loading=true;draw();
   try{view=await port.load();error="";}
@@ -177,6 +178,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   activateWorkspaceRoot(root,"ppw-business");root.replaceChildren();
   const ratingsFocused=pane==="RATINGS";
   root.classList.toggle("ppw-business-ratings-focused",ratingsFocused);
+  root.classList.add("ppw-v22-business");
+  root.dataset.businessPane=pane.toLowerCase();
   const head=el("header","ppw-business-head");
   head.append(el("span","ppw-business-kicker","THE FRONT OFFICE"),
    el("h1","",pane==="OVERVIEW"?"Business":
@@ -295,132 +298,146 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     draw();
    }));
    root.append(nav);
+   const tabs=el("nav","ppw-v22-business-tabs");tabs.setAttribute("aria-label","Business desk sections");
+   for(const [target,label] of [["FINANCES","Finances"],["EVENTS","Events"],["PLANNER","Box office"],["COMMERCIAL","Deals"]] as const){
+    if(target==="PLANNER"){
+     const link=el("a","ppw-v22-business-tab",label) as HTMLAnchorElement;link.href="#/planner";link.title="Open event setup and Box office estimate";tabs.append(link);continue;
+    }
+    const tab=button(label,()=>{
+     if(pane===target)return;pane=target;window.history.replaceState(null,"","#/"+businessRoutes[target]);draw();
+     root.querySelector<HTMLElement>(`.ppw-v22-business-tab[aria-current="page"]`)?.focus({preventScroll:true});
+    });tab.className="ppw-v22-business-tab";tab.setAttribute("aria-current",pane===target?"page":"false");tabs.append(tab);
+   }
+   root.append(tabs);
   }
   if(pane==="FINANCES"){
    const weeklyIncome=view.weeklyMediaIncome!=null&&view.weeklySponsorIncome!=null?
     view.weeklyMediaIncome+view.weeklySponsorIncome:null;
    const fixedWeekly=view.weeklyFixedOverhead!=null?
     view.weeklyFixedOverhead+view.weeklyGuarantees+view.weeklyStaffPayroll:null;
-   const bank=el("section","ppw-finance-first");
+   const bank=el("section","ppw-finance-first ppw-v22-treasury");
    const financialHead=el("header","ppw-finance-heading");
    financialHead.append(el("h2","","Financial position"));
    if(view.financialDistress){
     const badge=el("span","ppw-finance-health",
      {HEALTHY:"Healthy",WATCH:"Watch",DISTRESSED:"Distressed",CRISIS:"Crisis"}[
       view.financialDistress]??view.financialDistress.replaceAll("_"," "));
-    badge.dataset.health=view.financialDistress.toLowerCase();
-    financialHead.append(badge);
+    badge.dataset.health=view.financialDistress.toLowerCase();financialHead.append(badge);
    }
    bank.append(financialHead);
    const balance=el("div","ppw-finance-bank");
-   balance.append(el("small","","Cash in the bank"),
-    el("strong","",money(view.cash)));
+   balance.append(el("small","ppw-v22-treasury-label","TREASURY / AVAILABLE CASH"),
+    el("strong","",money(view.cash)),el("small","ppw-v22-treasury-period",view.name+" · Year "+view.year+", Week "+view.week));
    if(view.runwayWeeks!=null)balance.append(el("small","ppw-finance-runway",
     "Estimated runway · "+view.runwayWeeks.toFixed(1)+" weeks"));
-   bank.append(balance,el("h3","ppw-finance-group-label","Recurring weekly commitments"));
-   const snapshot=el("div","ppw-finance-snapshot");
+   const recurring=el("div","ppw-v22-recurring-margin");
+   recurring.append(el("span","","Recurring weekly margin"),el("strong",typeof view.recurringMargin==="number"?tone(view.recurringMargin):"",typeof view.recurringMargin==="number"?(view.recurringMargin>=0?"+":"−")+money(Math.abs(view.recurringMargin)):"Not reported"));
+   bank.append(balance,recurring);
+   const snapshot=el("div","ppw-finance-snapshot ppw-v22-weekly-figures");
+   snapshot.setAttribute("aria-label","Recurring weekly commitments");
    const item=(caption:string,figure:string,help:string)=>{
     const tile=el("div","ppw-finance-snapshot-tile");
-    tile.append(el("span","",caption),el("strong","",figure),
-     el("small","",help));return tile;
+    tile.append(el("span","",caption),el("strong","",figure),el("small","",help));return tile;
    };
    snapshot.append(
-    item("Weekly income",weeklyIncome===null?"Not reported":money(weeklyIncome),
-     "Confirmed network + sponsor"),
-    item("Weekly commitments",fixedWeekly===null?"Not reported":money(fixedWeekly),
-     "Wages, staff and overhead"),
-    item("Operating room",view.recurringMargin===null?"Not reported":
-     money(view.recurringMargin),"Before show income and costs"));
-   bank.append(snapshot,el("h3","ppw-finance-group-label","Recorded cash activity"));
+    item("Weekly income",weeklyIncome===null?"Not reported":money(weeklyIncome),"Confirmed network + sponsor"),
+    item("Weekly commitments",fixedWeekly===null?"Not reported":money(fixedWeekly),"Wages, staff and overhead"));
+   root.append(bank,snapshot);
+   const activity=el("section","ppw-business-panel ppw-v22-recorded-cash");
+   activity.append(el("h3","ppw-finance-group-label","Recorded cash activity"));
    const settled=el("div","ppw-finance-snapshot ppw-finance-settled");
-   settled.append(item("Last week net",view.lastWeeklyNet===null?"Not settled":
-    money(view.lastWeeklyNet),"Weekly settlement"));
+   settled.append(item("Last week net",view.lastWeeklyNet===null?"Not settled":money(view.lastWeeklyNet),"Weekly settlement"));
    if(view.rollingFourWeeks)settled.append(
     item("Recent income",money(view.rollingFourWeeks.income),"Last four weeks"),
     item("Recent spending",money(view.rollingFourWeeks.spending),"Last four weeks"));
-   bank.append(settled);
-   // Full-term roster exposure remains available in Contracts, where it is actionable.
-   if(view.debt>0)bank.append(el("p","ppw-finance-debt",
-    "Outstanding debt · "+money(view.debt)));
+   activity.append(settled);
+   if(view.debt>0)activity.append(el("p","ppw-finance-debt","Outstanding debt · "+money(view.debt)));
    const actions=el("div","ppw-finance-first-actions");
-   if(port.openContracts)actions.append(button("Manage roster costs",
-    ()=>port.openContracts?.()));
-   actions.append(button(spendingExpanded?"Close spending limits":
-    "Manage spending limits",()=>{spendingExpanded=!spendingExpanded;draw();}));
-   bank.append(actions);
-   root.append(bank);
+   if(port.openContracts)actions.append(button("Manage roster costs",()=>port.openContracts?.()));
+   actions.append(button(spendingExpanded?"Close spending limits":"Manage spending limits",()=>{spendingExpanded=!spendingExpanded;draw();}));
+   activity.append(actions);
    const outlook=el("section","ppw-business-panel ppw-business-outlook");
-   outlook.append(el("h2","","Six-week cash outlook"));
+   const outlookHeading=el("div","ppw-v22-outlook-heading");outlookHeading.append(el("h2","","Six-week cash outlook"),el("small","","6 weeks · forecast"));outlook.append(outlookHeading);
    if(!view.outlook?.length){
-    outlook.append(el("p","ppw-business-muted",view.phase==="OPEN"?
-     "An outlook needs recorded weekly income and overheads.":
-     "The outlook updates when the next booking week opens."));
+    outlook.append(el("p","ppw-business-muted",view.phase==="OPEN"?"An outlook needs recorded weekly income and overheads.":"The outlook updates when the next booking week opens."));
    }else{
-    outlook.append(el("p","ppw-business-muted",
-     "Cash on current terms, including venue hire and base show costs on your calendar. Ticket sales, performance bonuses, appearance fees and unagreed renewals are variable. This scenario also leaves out staff production savings and travel for the cast."));
+    const assumption=el("p","ppw-business-muted ppw-v22-outlook-assumptions",
+     "Cash on current terms, including venue hire and base show costs on your calendar. Ticket sales, performance bonuses, appearance fees and unagreed renewals are variable. This scenario also leaves out staff production savings and travel for the cast.");
     const reserve=view.spendingPlan?.cashReserve??0;
-   const points=[view.cash,...view.outlook.map(week=>week.afterPlannedShows)];
-   const final=points.at(-1)!;
-   const cashSummary=el("div","ppw-pulse-cash-summary");
-   cashSummary.append(el("div","","End of week "+(view.outlook.at(-1)!.weekIndex%52+1)),el("strong","",money(final)),el("span",tone(final-view.cash),(final>=view.cash?"+":"−")+money(Math.abs(final-view.cash))+" vs today"));
-   outlook.append(cashSummary);
-   const trend=el("figure","ppw-business-cash-trend");
-   trend.setAttribute("aria-label","Current cash "+money(points[0]!)+
-    ". Projected cash after six weeks "+money(points.at(-1)!)+".");
-   const plot=el("div","ppw-pulse-cash-chart");
-   const low=Math.min(...points),high=Math.max(...points);
-   const pad=Math.max(1,(high-low)*.15,Math.abs(high)*.0001);
-   const bottom=low-pad,top=high+pad;
-   const ns="http://www.w3.org/2000/svg";
-   const svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 320 116");svg.setAttribute("aria-hidden","true");
-   const x=(index:number)=>12+296*index/Math.max(1,points.length-1);
-   const y=(value:number)=>10+96*(top-value)/(top-bottom);
-   const line=document.createElementNS(ns,"polyline");
-   line.setAttribute("points",points.map((value,index)=>x(index)+","+y(value)).join(" "));
-   line.setAttribute("fill","none");line.setAttribute("stroke","#76d6e6");line.setAttribute("stroke-width","2.6");svg.append(line);
-   for(const [index,value] of points.entries()){
-    const dot=document.createElementNS(ns,"circle");dot.setAttribute("cx",String(x(index)));dot.setAttribute("cy",String(y(value)));dot.setAttribute("r","3.3");dot.setAttribute("fill",index===points.length-1?"#e9c785":"#76d6e6");
-    const title=document.createElementNS(ns,"title");title.textContent=(index===0?"Today":"Week "+(view.outlook[index-1]!.weekIndex%52+1))+" · "+money(value);dot.append(title);svg.append(dot);
-   }
-   plot.append(el("small","",money(top)),svg,el("small","",money(bottom)));
-   const labels=el("div","ppw-pulse-chart-labels");labels.append(el("span","","Now"));
-   for(const week of view.outlook)labels.append(el("span","","W"+(week.weekIndex%52+1)));
-   plot.append(labels);
-   const chartLabels=el("figcaption","ppw-business-cash-labels");
-   chartLabels.append(el("span","","Today · "+money(points[0]!)),
-    el("span","","Week "+(view.outlook.at(-1)!.weekIndex%52+1)+" · "+money(points.at(-1)!)));
-   trend.append(plot,chartLabels);outlook.append(trend);
-    const pressure=view.outlook.find(week=>week.afterPlannedShows<reserve);
+    const weeks=view.outlook,today=view.cash;
+    const points=[today,...weeks.map(week=>week.afterPlannedShows)];
+    const cashSummary=el("div","ppw-pulse-cash-summary");
+    const cashLabel=el("div"),cashValue=el("strong"),cashChange=el("span");cashSummary.append(cashLabel,cashValue,cashChange);cashSummary.setAttribute("aria-live","polite");
+    outlook.append(cashSummary);
+    const trend=el("figure","ppw-business-cash-trend");
+    trend.setAttribute("aria-label","Current cash "+money(today)+". Projected cash after six weeks "+money(points.at(-1)!)+".");
+    const plot=el("div","ppw-pulse-cash-chart");
+    const low=Math.min(...points),high=Math.max(...points);
+    const pad=Math.max(1,(high-low)*.15,Math.abs(high)*.0001);
+    const bottom=low-pad,top=high+pad;
+    const ns="http://www.w3.org/2000/svg";
+    const svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 320 116");svg.setAttribute("aria-hidden","true");
+    const x=(index:number)=>12+296*index/Math.max(1,points.length-1);
+    const y=(value:number)=>10+96*(top-value)/(top-bottom);
+    const defs=document.createElementNS(ns,"defs"),gradient=document.createElementNS(ns,"linearGradient");
+    gradient.setAttribute("id","ppw-v22-cash-fill");gradient.setAttribute("x1","0");gradient.setAttribute("x2","0");gradient.setAttribute("y1","0");gradient.setAttribute("y2","1");
+    for(const [offset,opacity] of [["0%","0.24"],["100%","0"]] as const){
+     const stop=document.createElementNS(ns,"stop");stop.setAttribute("offset",offset);stop.setAttribute("stop-color","#6ad8f0");stop.setAttribute("stop-opacity",opacity);gradient.append(stop);
+    }
+    defs.append(gradient);svg.append(defs);
+    const linePoints=points.map((value,index)=>x(index)+","+y(value)).join(" ");
+    const area=document.createElementNS(ns,"polygon");area.setAttribute("points",x(0)+",108 "+linePoints+" "+x(points.length-1)+",108");area.setAttribute("fill","url(#ppw-v22-cash-fill)");svg.append(area);
+    const line=document.createElementNS(ns,"polyline");line.setAttribute("points",linePoints);line.setAttribute("fill","none");line.setAttribute("stroke","#76d6e6");line.setAttribute("stroke-width","2.6");svg.append(line);
+    const dots:SVGCircleElement[]=[];
+    for(const [index,value] of points.entries()){
+     const dot=document.createElementNS(ns,"circle");dot.setAttribute("cx",String(x(index)));dot.setAttribute("cy",String(y(value)));
+     const title=document.createElementNS(ns,"title");title.textContent=(index===0?"Today":"Week "+(weeks[index-1]!.weekIndex%52+1))+" · "+money(value);dot.append(title);svg.append(dot);dots.push(dot);
+    }
+    plot.append(el("small","",money(top)),svg,el("small","",money(bottom)));
+    const labels=el("div","ppw-pulse-chart-labels ppw-v22-forecast-weeks");labels.setAttribute("role","group");labels.setAttribute("aria-label","Select forecast week");
+    const controls:HTMLButtonElement[]=[];
+    const choose=(index:number)=>{
+     selectedOutlookIndex=index;
+     const value=points[index]!,delta=value-today;
+     cashLabel.textContent=index===0?"Cash today":"End of week "+(weeks[index-1]!.weekIndex%52+1);
+     cashValue.textContent=money(value);cashChange.className=tone(delta);cashChange.textContent=(delta>=0?"+":"−")+money(Math.abs(delta))+" vs today";
+     controls.forEach((control,i)=>control.setAttribute("aria-pressed",String(i===index)));
+     dots.forEach((dot,i)=>{dot.setAttribute("fill",i===index?"#f6cf79":"#76d6e6");dot.setAttribute("r",i===index?"4.7":"3.2");});
+    };
+    for(let i=0;i<points.length;i++){
+     const label=i===0?"Now":"W"+(weeks[i-1]!.weekIndex%52+1);
+     const b=button(label,()=>choose(i));b.className="ppw-v22-forecast-week";b.setAttribute("aria-label",i===0?"Forecast today":"Forecast week "+(weeks[i-1]!.weekIndex%52+1));controls.push(b);labels.append(b);
+    }
+    choose(Math.min(selectedOutlookIndex??points.length-1,points.length-1));
+    plot.append(labels);
+    const chartLabels=el("figcaption","ppw-business-cash-labels");
+    chartLabels.append(el("span","","Today · "+money(today)),el("span","","Week "+(weeks.at(-1)!.weekIndex%52+1)+" · "+money(points.at(-1)!)));
+    trend.append(plot,chartLabels);outlook.append(trend,assumption);
+    const pressure=weeks.find(week=>week.afterPlannedShows<reserve);
     if(pressure){
      const date="Week "+(pressure.weekIndex%52+1);
      outlook.append(el("p","ppw-business-runway-warning",pressure.afterPlannedShows<0?
       "Cash could run short by "+date+" before ticket sales. Review booked venues and upcoming wages before adding costs.":
       "The show scenario falls below your "+money(reserve)+" cash reserve in "+date+". Review spending before adding commitments."));
     }
-    for(const week of view.outlook){
-     const period=document.createElement("details");
-     period.className="ppw-business-outlook-week";
+    for(const week of weeks){
+     const period=document.createElement("details");period.className="ppw-business-outlook-week";
      const date="Week "+(week.weekIndex%52+1)+" · Year "+(Math.floor(week.weekIndex/52)+1);
-     const summary=el("summary","",date);
-     summary.append(el("strong",tone(week.afterPlannedShows),money(week.afterPlannedShows)));
-     period.append(summary);
+     const summary=el("summary","",date);summary.append(el("strong",tone(week.afterPlannedShows),money(week.afterPlannedShows)));period.append(summary);
      for(const [label,value] of [
       ["Recurring income",week.income],["Wrestler wages",week.wrestlerWages],
       ["Staff wages",week.staffWages],["Fixed overheads",view.weeklyFixedOverhead??0],
       ["Cash after recurring activity",week.balance],["Venue hire this week if shows run",week.plannedVenueHire],
       ["Base production and travel if shows run",week.plannedBaseShowCosts??0]
      ] as const){
-      const row=el("div","ppw-business-outlook-line");
-      row.append(el("span","",label),el("strong","",money(value)));
-      period.append(row);
+      const row=el("div","ppw-business-outlook-line");row.append(el("span","",label),el("strong","",money(value)));period.append(row);
      }
      outlook.append(period);
     }
     const planEvents=el("a","ppw-business-desk-link","Review venues in Show Planner") as HTMLAnchorElement;
-    planEvents.href="#/planner";
-    outlook.append(planEvents);
+    planEvents.href="#/planner";outlook.append(planEvents);
    }
-   root.append(outlook);
+   root.append(outlook,activity);
    const advice=recommendPromotionBudgets({
     cash:view.cash,debt:view.debt,
     weeklyMediaIncome:view.weeklyMediaIncome,

@@ -41,6 +41,7 @@ import "../arena-pulse-world.css";
 import "../arena-pulse-v22-hub.css";
 import "../arena-pulse-v22-office-roster.css";
 import "../arena-pulse-v22-championships.css";
+import "../arena-pulse-v22-business.css";
 import {createManagementHub} from "./management-hub.js";
 import {closeCinematic,cinematicPreferences,cinematicsEnabled,playCinematic} from "../../../src/ui/cinematic-player.js";
 import {renderFirstShowGuide} from "./first-show-guide.js";
@@ -84,7 +85,7 @@ const el=(tag:string,cls="",value="")=>{
 /** Exact owner-selected raster logos power sign-in, the live shell and opening. */
 function ppwLogo(cls:string,variant:"hero"|"header"="hero"){
  const img=document.createElement("img");img.className=cls;
- img.src=variant==="header"?"/branding/ppw-showcase-header.webp":
+ img.src=variant==="header"?"/branding/ppw-header.svg":
   "/branding/ppw-showcase-hero.webp";
  img.alt="PPW";
  img.decoding="async";return img;

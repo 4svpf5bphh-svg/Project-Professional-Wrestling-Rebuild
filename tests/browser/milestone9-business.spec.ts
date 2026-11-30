@@ -92,6 +92,13 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
     await expect(outlook.locator("details")).toHaveCount(6);
     await expect(outlook.locator(".ppw-pulse-cash-chart circle")).toHaveCount(7);
     await expect(outlook.locator(".ppw-pulse-cash-summary")).toBeVisible();
+    const selected=outlook.getByRole("group",{name:"Select forecast week"});
+    await selected.getByRole("button",{name:"Forecast today"}).tap();
+    await expect(outlook.locator(".ppw-pulse-cash-summary strong")).toHaveText(money(185_000));
+    await expect(selected.getByRole("button",{name:"Forecast today"})).toHaveAttribute("aria-pressed","true");
+    await selected.getByRole("button",{name:"Forecast week 3",exact:true}).tap();
+    await expect(outlook.locator(".ppw-pulse-cash-summary")).toContainText("End of week 3");
+    await expect(selected.getByRole("button",{name:"Forecast week 3",exact:true})).toHaveAttribute("aria-pressed","true");
     const expiry=outlook.locator("details").filter({hasText:"Week 3 · Year 1"});
     await expiry.locator("summary").tap();
     await expect(expiry).toContainText("Recurring income"+money(27_500));

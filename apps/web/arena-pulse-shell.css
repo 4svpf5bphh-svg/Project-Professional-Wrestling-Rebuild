@@ -86,3 +86,18 @@ body:has(.ppw-bottom-navigation) { padding-bottom:calc(90px + env(safe-area-inse
 @media(prefers-reduced-motion:reduce) {
  #ppw-account-profile *, .ppw-bottom-navigation * { animation:none!important; transition:none!important; }
 }
+
+/* V22 shared midnight canvas: preserve event/results skins and separate Backstage. */
+html[data-ppw-screen]:not([data-ppw-screen="results"]):not([data-ppw-screen="backstage"]){background:#0b1521;--ppw-canvas:#0b1521;--ppw-raised:#142638;--ppw-surface:#1b3043;--ppw-outline:#38576e;--ppw-ink:#f2f7ff;--ppw-secondary:#a7bacb;--ppw-cyan:#6ad8f0;--ppw-gold:#f6cf79}
+html[data-ppw-screen]:not([data-ppw-screen="results"]):not([data-ppw-screen="backstage"]) body{background:radial-gradient(ellipse at 100% 0,#14344b,transparent 58%),#0b1521;color:#f2f7ff}
+#account .ppw-account-banner{min-height:64px;padding-top:calc(7px + env(safe-area-inset-top));padding-bottom:7px;gap:6px}
+#account .ppw-shell-logo{width:74px;height:39px;filter:drop-shadow(0 2px 5px #75d6f13a)}
+#account .ppw-shell-identity{gap:7px}
+#account .ppw-shell-brand{padding-left:7px}
+#account .ppw-shell-brand strong{font-size:12px;line-height:1.12}
+#account .ppw-shell-brand small{font-size:10px;line-height:1.25}
+#account .ppw-shell-kp{min-width:44px;padding:5px;font-size:11px;min-height:44px;border-radius:12px;background:#172c3d}
+#account .ppw-shell-actions{gap:4px}
+@media(max-width:345px){#account .ppw-shell-logo{width:58px;height:32px}#account .ppw-shell-brand strong{font-size:11px}#account .ppw-shell-brand{padding-left:5px}}
+.ppw-bottom-navigation{background:#193143;padding:3px;border-color:#58758a;box-shadow:0 8px 24px #050b13a0}
+.ppw-bottom-navigation .ppw-bottom-tab{min-height:47px;gap:3px}

@@ -1,0 +1,47 @@
+/* V12 Business Desk using authoritative, already-loaded financial projections. */
+#game .ppw-v22-business:not(.ppw-business-ratings-focused){max-width:760px}
+#game .ppw-v22-business .ppw-business-head{background:none!important;border:0!important;box-shadow:none!important;padding:3px 0 9px!important;margin-bottom:2px}
+#game .ppw-v22-business .ppw-business-head .ppw-business-kicker{color:#f6cf79;font-size:10px;font-weight:850;letter-spacing:.16em}
+#game .ppw-v22-business .ppw-business-head h1{font-size:clamp(25px,7.5vw,36px);line-height:1.08;margin:6px 0;letter-spacing:-.045em}
+#game .ppw-v22-business .ppw-business-head p{color:#a7bacb;font-size:11px}
+#game .ppw-v22-business .ppw-business-head>.ppw-business-action{background:#142638;color:#d9edf6;border:1px solid #38576e;box-shadow:none}
+#game .ppw-v22-business .ppw-v22-business-back{margin:0 0 8px}
+#game .ppw-v22-business .ppw-v22-business-back button{background:#142638;border:1px solid #38576e;color:#d9edf6;border-radius:11px}
+.ppw-v22-business-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;border:1px solid #38576e;border-radius:15px;background:#0e1d2b;padding:4px;margin:8px 0 14px}
+#game .ppw-v22-business .ppw-v22-business-tab{display:grid;place-items:center;min-width:0;min-height:44px;text-align:center;border:1px solid transparent;border-radius:11px;background:transparent;color:#a7bacb;font-size:12px;font-weight:800;text-decoration:none;padding:5px 2px;box-shadow:none}
+#game .ppw-v22-business .ppw-v22-business-tab[aria-current="page"]{background:#25475b;border-color:#527d98;color:#6ad8f0}
+#game .ppw-v22-business .ppw-v22-treasury{position:relative;isolation:isolate;overflow:hidden;border:1px solid #52768d;border-radius:20px;padding:15px 16px;background:linear-gradient(145deg,#1b3b4c,#142638);box-shadow:none;margin:0 0 10px}
+.ppw-v22-treasury::before{content:"";position:absolute;z-index:-1;top:-65px;right:-34px;width:177px;aspect-ratio:1;border:19px solid #4a91ac18;border-radius:50%;box-shadow:0 0 0 17px #4a91ac0d}
+#game .ppw-v22-business .ppw-v22-treasury .ppw-finance-heading{margin:0 0 3px;min-height:0}
+#game .ppw-v22-business .ppw-v22-treasury .ppw-finance-heading h2{font-size:12px;color:#b5d4e2;font-weight:650;margin:0}
+#game .ppw-v22-business .ppw-v22-treasury .ppw-finance-bank{background:none;border:0;padding:4px 0 8px;gap:8px;box-shadow:none}
+#game .ppw-v22-treasury .ppw-v22-treasury-label{color:#6ad8f0;font-size:10px;font-weight:850;letter-spacing:.13em}
+#game .ppw-v22-treasury .ppw-finance-bank strong{font-size:clamp(27px,8.3vw,40px);letter-spacing:-.05em;font-weight:900;color:#f2f7ff}
+#game .ppw-v22-treasury .ppw-v22-treasury-period{color:#a7bacb;font-size:11px}
+.ppw-v22-recurring-margin{display:flex;align-items:center;justify-content:space-between;gap:7px;padding-top:12px;border-top:1px solid #52768d;color:#a7bacb;font-size:12px}
+.ppw-v22-recurring-margin strong{font-size:13px;white-space:nowrap}
+#game .ppw-v22-business .ppw-v22-weekly-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 20px}
+#game .ppw-v22-business .ppw-v22-weekly-figures .ppw-finance-snapshot-tile{display:grid;gap:6px;min-width:0;padding:12px;border:1px solid #38576e;border-radius:15px;background:#142638;box-shadow:none}
+#game .ppw-v22-weekly-figures .ppw-finance-snapshot-tile span{font-size:12px;color:#a7bacb}
+#game .ppw-v22-weekly-figures .ppw-finance-snapshot-tile strong{font-size:clamp(17px,5vw,24px);line-height:1.1;color:#f2f7ff;overflow-wrap:anywhere}
+#game .ppw-v22-weekly-figures .ppw-finance-snapshot-tile:first-child strong{color:#83e4bc}
+#game .ppw-v22-weekly-figures .ppw-finance-snapshot-tile small{font-size:10px;color:#a7bacb;line-height:1.25}
+#game .ppw-v22-business .ppw-business-outlook{background:none!important;border:0!important;padding:0!important;box-shadow:none;margin:0 0 15px}
+.ppw-v22-outlook-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:0 0 11px}
+#game .ppw-v22-outlook-heading h2{font-size:19px;margin:0;color:#f2f7ff;letter-spacing:-.03em}
+.ppw-v22-outlook-heading small{font-size:10px;color:#a7bacb;white-space:nowrap}
+#game .ppw-v22-business .ppw-pulse-cash-summary{border:1px solid #38576e;border-radius:16px 16px 0 0;border-bottom:0;background:#142638;padding:15px 13px 5px;gap:5px}
+#game .ppw-v22-business .ppw-pulse-cash-summary>strong{font-size:clamp(22px,6.4vw,28px);line-height:1.1}
+#game .ppw-v22-business .ppw-business-cash-trend{border:1px solid #38576e;border-top:0;border-radius:0 0 16px 16px;padding:7px 12px 13px;background:#142638;margin:0 0 12px;box-shadow:none}
+#game .ppw-v22-business .ppw-pulse-cash-chart svg{background:repeating-linear-gradient(0deg,#38576e70 0 1px,transparent 1px 31px)}
+#game .ppw-v22-business .ppw-v22-forecast-weeks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+#game .ppw-v22-business .ppw-v22-forecast-week{min-width:0;min-height:44px;padding:5px 1px;font-size:11px;line-height:1.15;font-weight:800;color:#a7bacb;border:1px solid transparent;background:none;border-radius:9px;box-shadow:none}
+#game .ppw-v22-business .ppw-v22-forecast-week[aria-pressed=true]{color:#6ad8f0;background:#25475b;border-color:#527d98}
+#game .ppw-v22-business .ppw-business-cash-labels{color:#a7bacb;font-size:10px;line-height:1.3}
+#game .ppw-v22-business .ppw-v22-outlook-assumptions{font-size:11px;line-height:1.5;color:#a7bacb}
+#game .ppw-v22-business .ppw-business-outlook-week{background:#142638;border-color:#38576e;box-shadow:none}
+#game .ppw-v22-business .ppw-v22-recorded-cash{background:#142638!important;border:1px solid #38576e!important;border-radius:16px;padding:13px!important;box-shadow:none}
+#game .ppw-v22-business .ppw-finance-first-actions{margin-top:12px}
+#game .ppw-v22-business .ppw-positive{color:#83e4bc}
+#game .ppw-v22-business .ppw-negative{color:#ffacac}
+@media(max-width:345px){#game .ppw-v22-business .ppw-v22-business-tab{font-size:11px}#game .ppw-v22-outlook-heading h2{font-size:16px}}
