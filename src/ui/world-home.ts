@@ -328,7 +328,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   hero.append(meta);
   const longTestWindow=bookingOpen&&Number.isFinite(world.nextLockEpoch)&&
    Number.isFinite(world.serverEpoch)&&world.nextLockEpoch-world.serverEpoch>30*86400;
-  const detail=el("p","ppw-home-countdown",bookingOpen?
+  const detail=el("p","ppw-home-countdown",deadlineDue?"Booking deadline reached":bookingOpen?
    longTestWindow?"Booking is open":Number.isFinite(world.nextLockEpoch)&&Number.isFinite(world.serverEpoch)?"Booking closes soon":"Booking is open":
    world.phase==="UPDATING"?"Certified results will appear after publication.":
    "Check the World for the latest status.");
@@ -371,7 +371,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   prestige.append(v22Label("Promoter prestige",!!port.openAchievements));
   const statrow=el("div","statrow");
   const crest=el("div","crest ppw-prestige-crest-shield","★");crest.setAttribute("aria-hidden","true");
-  const rank=el("div","");
+  const rank=el("div","v22-prestige-copy");
   rank.append(el("strong","ppw-prestige-crest-rank",pr?.rank.replaceAll("_"," ")??"Not available"));
   const count=el("div","count");
   if(pr)count.append(el("span","ppw-home-achievement-badge",pr.earnedCount+" / "+pr.total),document.createTextNode(" achievements"));
@@ -383,7 +383,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   fill.style.width=pr&&pr.total>0?Math.max(0,Math.min(100,pr.earnedCount/pr.total*100))+"%":"0%";
   progress.append(fill);prestige.append(progress);pair.append(prestige);
 
-  const ratings=el("section","v22-ratings-panel");
+  const ratings=el("section","v22-ratings-panel ppw-home-competition");
   ratings.setAttribute("aria-label","Your current promotional competition");
   const war=actionButton("panel","",port.ratingsWar??port.business);
   war.setAttribute("aria-label","Open Ratings War");
@@ -408,7 +408,20 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   }else{
    sub.append(el("span","ppw-home-ratings-pending","Awaiting broadcast"));
   }
-  war.append(sub);ratings.append(war);pair.append(ratings);root.append(pair);
+  war.append(sub);
+  // Preserve certified context when a direct TV comparison is unavailable.
+  // Do not pretend that a provisional peer or a missing rating is a result.
+  if(comparison&&(comparison.humanManaged||comparison.provisional||own==="—"||other==="—")){
+   const context=el("div","v22-rating-context");
+   if(comparison.humanManaged)context.append(el("span","", "HUMAN MANAGER"));
+   if(comparison.provisional)context.append(el("span","","Provisional peer"));
+   if(comparison.ownLatestShow)context.append(el("span","",comparison.ownLatestShow.showName+" · "+(own==="—"?"TV rating pending":own+" TV rating")));
+   if(comparison.rivalLatestShow)context.append(el("span","",comparison.rivalLatestShow.showName+" · "+(other==="—"?"TV rating pending":other+" TV rating")));
+   if(comparison.ownAvgAttendance!=null&&comparison.rivalAvgAttendance!=null)
+    context.append(el("span","","Attendance: "+Math.round(comparison.ownAvgAttendance).toLocaleString("en-US")+" vs "+Math.round(comparison.rivalAvgAttendance).toLocaleString("en-US")));
+   war.append(context);
+  }
+  ratings.append(war);pair.append(ratings);root.append(pair);
 
   const attention=promotion.attention;
   const programme=attention?.programme;
@@ -456,8 +469,9 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const openBackstage=unread===0&&backstageDecision&&soleRequest&&port.openBackstageThread?
    ()=>port.openBackstageThread!(soleRequest.personId,true):
    unread>0||backstageDecision?port.openUnreadBackstage??port.backstage:port.backstage;
-  const backstage=row("Backstage",unread>0?unread+" unread message"+(unread===1?"":"s")+" · Review conversations":
-   backstageDecision?"A private conversation needs your decision":"Review promises and conversations",
+  const decisionText=backstageDecision?(soleRequest?soleRequest.name+" needs your decision":"A private conversation needs your decision"):"";
+  const backstage=row("Backstage",unread>0?unread+" unread message"+(unread===1?"":"s")+" · "+(decisionText||"Review conversations"):
+   decisionText||"Review promises and conversations",
    "chat",openBackstage,unread>0?"Open Backstage, "+unread+" unread message"+(unread===1?"":"s"):"Open Backstage messages");
   backstage.classList.add("ppw-home-backstage-action");
   const completed=promotion.latestShows??[];
@@ -479,17 +493,10 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   // Preserve the actual decision context and both action paths, rather than
   // synthesising a simplified contract/promise from the approved example.
   if(officeActions.length){
-   const decisions=el("div","ppw-office-decisions");
    for(const choice of officeActions){
-    const item=el("article","ppw-office-decision");
-    item.append(el("span","ppw-office-kicker",choice.category),el("h4","",choice.headline));
-    if(choice.detail)item.append(el("p","",choice.detail));
-    const actions=el("div","ppw-office-decision-actions");
-    actions.append(actionButton("ppw-office-decision-primary",choice.action.label,choice.action.open));
-    if(choice.alternative)actions.append(actionButton("ppw-office-secondary",choice.alternative.label,choice.alternative.open));
-    item.append(actions);decisions.append(item);
+    row(choice.headline,choice.detail||choice.category,"clipboard",choice.action.open,choice.action.label);
+    if(choice.alternative)row(choice.alternative.label,choice.category,"clipboard",choice.alternative.open);
    }
-   lower.append(decisions);
   }
   const moreActions=el("div","v22-secondary-actions ppw-home-show-controls");
   const last=promotion.latestShow;
