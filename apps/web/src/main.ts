@@ -425,6 +425,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   promotionId:session.overview.promotion.id,showId:"",
   csrfToken:session.csrfToken};
  document.documentElement.dataset.ppwScreen=section;
+ account.querySelector(".ppw-shell-brand strong")?.classList.toggle("ppw-home-promotion-name",section==="home");
  renderBottomNavigation(section);
  renderNavigation(section);
  // A fresh mounted viewport prevents slow replies from an abandoned desk
@@ -485,6 +486,8 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    const line=account.querySelector<HTMLElement>(".ppw-shell-brand small");
    if(line)line.textContent=(session.ownerName?session.ownerName+" · ":"")+
     "Y"+updated.world.year+" W"+updated.world.week+" · "+updated.world.name;
+   const period=account.querySelector<HTMLElement>(".ppw-v22-period");
+   if(period)period.textContent="Season "+updated.world.year+" · Week "+updated.world.week;
   },
    session.canManualAdvance?async(year,week)=>{
     for(let batch=0;batch<24;batch++){
@@ -670,7 +673,9 @@ async function loadSession(){
    el("small","",(session.ownerName?session.ownerName+" · ":"")+
     "Y"+session.overview.world.year+" W"+
     session.overview.world.week+" · "+session.overview.world.name));
-  identity.append(logo,brand);
+  const homePeriod=el("span","ppw-v22-period","Season "+session.overview.world.year+" · Week "+session.overview.world.week);
+  brand.append(homePeriod);
+  identity.append(logo,el("span","ppw-v22-wordmark","PPW"),brand);
   const actions=el("div","ppw-shell-actions");
   const signout=button("Sign out",()=>void signOut());
   signout.className="ppw-shell-signout";

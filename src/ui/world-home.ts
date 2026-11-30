@@ -2,11 +2,9 @@ import {careerApproaches} from "../domain/career-project.js";
 /** PPW's iPhone-first landing surface. Uses an existing small overview read,
  * never polls, advances time, or invents future show and finance outcomes.
  */
-import {promotionBrand} from "./broadcast-identity.js";
+import "./world-home-v22.css";
 import {createBroadcastPackageFrame} from "./broadcast-package-frame.js";
-import {createPromoterPrestigeCrest} from "./promoter-prestige-crest.js";
 import {createAnimatedEventPoster} from "./animated-event-poster.js";
-import {createPromotionLogo,fictionalPromotionLogoSources} from "./promotion-logo.js";
 import {describeBookingCommitment} from "../domain/backstage-booking-commitment.js";
 import type {HomeCompletedShow,HomeUpcomingShow,PlayerWorldOverview} from "../db/player-world-overview.js";
 import type {OfficePromise} from "../db/promoter-office-sql.js";
@@ -20,7 +18,7 @@ export interface WorldHomePort{
  claimWeeklyKP?():Promise<{awarded:number;reason?:string}>;
  openLegends?():void;openKayfabe?():void;openAchievements?():void;
  planner():void;roster():void;market():void;contracts():void;
- openShowtime?():void;
+ openShowtime?():void;programmes?():void;
  openProgramme?(programmeId:string,lane?:"PLAN"):void;
  openContract?(personId:string):void;
  openPromisedBooking?(showId:string,promise:OfficePromise):void;
@@ -43,12 +41,46 @@ function homeEventFormat(show:HomeCompletedShow|HomeUpcomingShow):string{
  return show.broadcastFormat??(show.bookingClass==="PREMIUM"?"Premium event":"Regular event");
 }
 const weekLabel=(weekIndex:number)=>"Y"+(Math.floor(weekIndex/52)+1)+" W"+(weekIndex%52+1);
-const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const actionButton=(cls:string,label:string,action:()=>void)=>{
  const button=document.createElement("button");
  button.type="button";button.className=cls;button.textContent=label;button.onclick=action;
  return button;
 };
+
+
+/** Owner-approved V22 line icons. Only these fixed SVG fragments are parsed;
+ * all authenticated values enter the DOM as text, never as HTML. */
+const v22Icons:Record<string,string>={
+ crown:'<path d="m3 7 5 5 4-8 4 8 5-5-2 13H5z"/>',
+ calendar:'<rect height="16" rx="2" width="18" x="3" y="5"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h4m3 0h3"/>',
+ pin:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+ chev:'<path d="m9 5 7 7-7 7"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+ sliders:'<path d="M3 5h18M3 12h18M3 19h18"/><circle cx="8" cy="5" fill="#102638" r="2"/><circle cx="15" cy="12" fill="#102638" r="2"/><circle cx="9" cy="19" fill="#102638" r="2"/>',
+ chat:'<path d="M3 4h18v13h-9l-5 4v-4H3zM7 9h10m-10 4h6"/>',
+ tv:'<rect height="13" rx="2" width="18" x="3" y="6"/><path d="m8 2 4 4 4-4m-7 20h6"/>',
+ coin:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v5c0 4 16 4 16 0V6M4 11v5c0 4 16 4 16 0v-5"/>',
+ briefcase:'<rect height="15" rx="2" width="18" x="3" y="6"/><path d="M8 6V3h8v3M3 12h18m-12 0v3h6v-3"/>'
+};
+function v22Icon(name:string){
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ svg.setAttribute("class","ico");svg.setAttribute("viewBox","0 0 24 24");
+ svg.setAttribute("aria-hidden","true");svg.innerHTML=v22Icons[name]??v22Icons.chev!;
+ return svg;
+}
+function v22Label(label:string,arrow=false){
+ const heading=el("div","label",label);
+ if(arrow)heading.append(v22Icon("chev"));
+ return heading;
+}
+function v22Primary(label:string,action:()=>void){
+ const b=actionButton("primary","",action);
+ b.append(el("span","",label),v22Icon("chev"));return b;
+}
+function v22Money(value:number|null|undefined){
+ return typeof value==="number"&&Number.isFinite(value)?
+  new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(value):"—";
+}
 
 interface OfficeDecision{
  category:string;headline:string;detail:string;
@@ -243,7 +275,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   finally{clearing=false;draw();}
  }
  function draw(){
-  clearClock();root.classList.add("ppw-home");root.replaceChildren();
+  clearClock();root.classList.add("ppw-home","v22-home");root.replaceChildren();
   root.dataset.office="";
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(!loaded){
@@ -268,268 +300,237 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const upcoming=promotion?.upcomingShows??[];
   const currentShows=upcoming.filter(show=>show.year===world.year&&show.week===world.week);
   const unfinished=currentShows.find(show=>!show.ready&&show.status!=="SUBMITTED");
-  const allReady=currentShows.length>0&&!unfinished;
   const upcomingAction=(show:HomeUpcomingShow)=>show.hasVenue&&port.openUpcomingShow?
    ()=>port.openUpcomingShow!(show.showId):port.calendar;
   const officeActions=promotion?officeDecisions(promotion,
    (world.year-1)*52+world.week-1,bookingOpen,upcoming,port):[];
-  const masthead=el("header","ppw-home-head");
+
+  // V22 Home is a new document structure, not the old dashboard restyled.
+  // Reuse the authenticated overview and existing route/action ports.
+  const masthead=el("h1","sectionhead");
+  masthead.append(v22Icon("crown"),document.createTextNode("Promoter’s Office"));
+  root.append(masthead);
+  const focus=unfinished??currentShows[0]??upcoming.find(show=>!show.ready)??upcoming[0];
+  const legacyNext=promotion?.nextShow;
+  const hero=el("section","hero ppw-home-hero");
+  hero.setAttribute("aria-label","Next show");
+  const format=focus?homeEventFormat(focus):null;
+  hero.append(el("span","tag",focus?"NEXT SHOW · "+format:legacyNext?"NEXT SHOW":"THIS WEEK"),
+   el("h2","showname"+(!focus&&!legacyNext?" v22-empty-show":""),focus?.showName.toUpperCase()??legacyNext?.showName.toUpperCase()??"NO SHOW SCHEDULED"));
+  const meta=el("div","meta");
   const phaseText=deadlineDue?"DEADLINE REACHED":world.phase==="OPEN"?"WORLD OPEN":
    world.phase==="LOCKED"?"CARDS LOCKED":world.phase==="UPDATING"?"WORLD UPDATING":"WORLD PROCESSING";
-  const phase=el("strong","ppw-home-phase-tag",phaseText);
+  const phase=el("strong","status ppw-home-phase-tag",phaseText);
   phase.dataset.phase=deadlineDue?"due":world.phase.toLowerCase();
-  masthead.append(el("h1","ppw-office-title","Promoter’s Office"),
-   el("span","ppw-home-period","Y"+world.year+" W"+world.week),phase);
-  root.append(masthead);
-  const hero=el("section","ppw-home-hero ppw-home-hero-compact");
-  const brand=promotionBrand(promotion?.name??"");
-  hero.dataset.promotion=brand.key;
-  hero.setAttribute("aria-label","Your promotion and World status");
-  const identity=el("div","ppw-office-identity");
-  const names=el("div","ppw-office-identity-copy");
-  names.append(el("h2","ppw-home-promotion-name",promotion?.name??"Choose a promotion"));
-  if(promotion?.homeMarketName)names.append(el("p","ppw-office-market",promotion.homeMarketName));
-  if(fictionalPromotionLogoSources[brand.key]){
-   const logo=createPromotionLogo(brand.key,110);
-   if(logo)identity.append(logo);
-  }
-  identity.append(names);hero.append(identity);
-  if(promotion?.promoterPrestige){
-   const prestige=promotion.promoterPrestige;
-   const crest=createPromoterPrestigeCrest({
-    rank:prestige.rank,earned:prestige.earnedCount,
-    total:prestige.total,finish:promotion.milestoneFrame,
-    onOpen:port.openAchievements
-   });
-   crest.classList.add("ppw-home-prestige-small");
-   const awards=el("span","ppw-home-achievement-badge",
-    prestige.earnedCount+" / "+prestige.total);
-   awards.setAttribute("aria-label",
-    prestige.earnedCount+" of "+prestige.total+" achievements earned");
-   // Keep rank copy full width on small iPhones: the badge shares the
-   // eyebrow row rather than stealing a third grid column.
-   const copy=crest.querySelector(".ppw-prestige-crest-copy");
-   const eyebrow=copy?.querySelector(".ppw-prestige-crest-eyebrow");
-   if(copy&&eyebrow){
-    const header=el("span","ppw-home-prestige-header");
-    eyebrow.replaceWith(header);
-    header.append(eyebrow,awards);
-   }else crest.append(awards);
-   hero.append(crest);
-  }
-  root.append(hero);
-  const nextAction=el("section","ppw-office-week");
-  nextAction.setAttribute("aria-label","This week");
+  meta.append(v22Icon("calendar"),el("span","ppw-home-period","Y"+(focus?.year??legacyNext?.year??world.year)+
+   " W"+(focus?.week??legacyNext?.week??world.week)),el("i","sep"),
+   v22Icon("pin"),el("span","",promotion?.homeMarketName??"Market not reported"),el("i","sep"),phase);
+  hero.append(meta);
   const longTestWindow=bookingOpen&&Number.isFinite(world.nextLockEpoch)&&
    Number.isFinite(world.serverEpoch)&&world.nextLockEpoch-world.serverEpoch>30*86400;
-  const lead=deadlineDue?"Booking deadline reached":world.phase==="LOCKED"?"Cards are locked":
-   world.phase==="UPDATING"?"Results and news are updating":
-   world.phase!=="OPEN"?"The World is processing":
-   unfinished?.showName??(allReady?"Your cards are confirmed":"No shows on your calendar this week");
-  const detail=el("p","ppw-home-countdown",bookingOpen?
-   longTestWindow?"Booking is open":"Booking closes soon":
+  const detail=el("p","ppw-home-countdown",deadlineDue?"Booking deadline reached":bookingOpen?
+   longTestWindow?"Booking is open":Number.isFinite(world.nextLockEpoch)&&Number.isFinite(world.serverEpoch)?"Booking closes soon":"Booking is open":
    world.phase==="UPDATING"?"Certified results will appear after publication.":
    "Check the World for the latest status.");
-  const keyline=el("div","ppw-office-week-copy");
-  keyline.append(el("span","ppw-office-kicker",bookingOpen&&unfinished?"NEXT SHOW":"THIS WEEK"),
-   el("h3","",lead),detail);
-  const primary=unfinished?
-   actionButton("ppw-office-primary",unfinished.hasVenue?"Prepare card":"Choose venue",upcomingAction(unfinished)):
-   allReady&&port.openShowtime?actionButton("ppw-office-primary","Showtime controls",port.openShowtime):
-   allReady?actionButton("ppw-office-primary","Review confirmed card",upcomingAction(currentShows[0]!)):
-   actionButton("ppw-office-primary","Plan a show",port.planner);
-  primary.setAttribute("aria-label",primary.textContent+" · BOOKING OPEN");
-  const check=actionButton(bookingOpen?"ppw-office-secondary":"ppw-office-primary",
-   loading?"Checking status…":"Check World status",()=>void load());
-  check.disabled=loading;
-  const weekButtons=el("div","ppw-office-week-actions");
-  if(bookingOpen)weekButtons.append(primary);
-  else if(world.phase==="UPDATING")
-   weekButtons.append(actionButton("ppw-office-secondary","Plan upcoming shows",port.planner));
-  weekButtons.append(check);
-  if(port.openShowtime&&!(bookingOpen&&allReady))
-   weekButtons.append(actionButton("ppw-office-secondary","Showtime controls",port.openShowtime));
-  nextAction.append(keyline,weekButtons);root.append(nextAction);
-  if(bookingOpen&&!longTestWindow)
-   startClock(detail,world,()=>{expiredOnScreen=key;draw();});
-  if(officeActions.length){
-   const decisions=el("section","ppw-office-decisions");
-   decisions.setAttribute("aria-label","At your desk");
-   decisions.append(el("h3","","At your desk"));
-   for(const choice of officeActions){
-    const item=el("article","ppw-office-decision");
-    item.append(el("span","ppw-office-kicker",choice.category),
-     el("h4","",choice.headline));
-    if(choice.detail)item.append(el("p","",choice.detail));
-    const actions=el("div","ppw-office-decision-actions");
-    actions.append(actionButton("ppw-office-decision-primary",choice.action.label,choice.action.open));
-    if(choice.alternative)
-     actions.append(actionButton("ppw-office-secondary",choice.alternative.label,choice.alternative.open));
-    item.append(actions);decisions.append(item);
-   }
-   root.append(decisions);
-  }
-  if(promotion){
-   const dashboard=el("section","ppw-home-dashboard");
-   dashboard.setAttribute("aria-label","Your show and Backstage");
-   const next=promotion.nextShow,last=promotion.latestShow;
-   const spotlight=el("section","ppw-home-show-spotlight");
-   spotlight.setAttribute("aria-label","Your shows");
-   const completed=promotion.latestShows??[];
-   const posterEvent=upcoming.find(show=>show.posterStyle);
-   const name=promotion.flagshipName??completed.find(s=>s.bookingClass==="REGULAR")?.showName??
-    upcoming[0]?.showName??next?.showName??last?.showName;
-   const featured=upcoming.find(s=>s.showName===name)??completed.find(s=>s.showName===name);
-   const televised=featured?.broadcastFormat==="TV";
-   const poster=posterEvent?createAnimatedEventPoster({style:posterEvent.posterStyle,
-    eventName:posterEvent.showName,promotionName:promotion.name,compact:true}):null;
-   const frame=name?createBroadcastPackageFrame({
-    style:promotion.broadcastPackageStyle??null,
-    promotion:promotion.name,show:name,kind:"OPEN",compact:true,televised
-   }):null;
-   if(poster){
-    spotlight.append(poster);
-   }else if(frame){
-    frame.classList.add("ppw-home-broadcast-frame");
-    spotlight.dataset.broadcastPackage=frame.dataset.broadcastPackage??"standard";
-    spotlight.append(frame);
-   }else if(name){
-    const standard=el("div","ppw-home-standard-opening");
-    standard.append(el("small","",televised?"PPW / ON AIR":"PPW / LIVE EVENTS"),
-     el("strong","",name));
-    spotlight.dataset.broadcastPackage="standard";
-    spotlight.append(standard);
-   }
-   const eventRows=(label:string)=>{
-    const section=el("section","ppw-home-event-list");
-    section.setAttribute("aria-label",label);
-    section.append(el("h3","",label));
-    const rows=el("div","ppw-home-recent-shows");
-    section.append(rows);spotlight.append(section);
-    return rows;
-   };
-   if(upcoming.length){
-    const first=upcoming[0]!;
-    const rows=eventRows("Upcoming · Y"+first.year+" W"+first.week);
-    for(const show of upcoming){
-     const format=homeEventFormat(show);
-     const status=show.status==="SUBMITTED"?"Submitted":show.ready?"Ready":
-      !show.hasVenue?"Choose venue":bookingOpen?"Edit card":"View card";
-     const tile=control(show.showName,format+" · "+status,upcomingAction(show),"▶");
-     tile.classList.add("ppw-home-recent-show");
-     tile.dataset.bookingClass=show.bookingClass.toLowerCase();
-     if(show.showDay&&days[show.showDay-1]){
-      tile.setAttribute("aria-label",show.showName+" "+format+" · "+status);
-      tile.querySelector(".ppw-home-tile-copy")?.append(el("small","ppw-office-event-day",days[show.showDay-1]!));
-     }
-     rows.append(tile);
-    }
-   }
-   if(completed.length&&port.openCompletedShow){
-    const first=completed[0]!;
-    const rows=eventRows("Latest results · Y"+first.year+" W"+first.week);
-    for(const show of completed){
-     const format=homeEventFormat(show);
-     const tile=control(show.showName,format+" · "+Math.round(show.crowdResponse)+"/100 crowd",
-      ()=>port.openCompletedShow!(show.showId),"◀");
-     tile.classList.add("ppw-home-recent-show");
-     tile.dataset.bookingClass=show.bookingClass.toLowerCase();
-     tile.setAttribute("aria-label","Read "+show.showName+" · "+format);
-     rows.append(tile);
-    }
-   }
-   const showControls=el("div","ppw-home-show-controls");
-   const hasDirectResults=completed.length>0&&!!port.openCompletedShow;
-   const lastShow=control(hasDirectResults?"Results archive":"Last Show","",port.results,"◀");
-   lastShow.classList.add("ppw-home-show-last");
-   lastShow.setAttribute("aria-label",hasDirectResults?"Results archive":last?
-    "Last show · LATEST CERTIFIED SHOW · "+last.showName:"Last show · RESULTS ARCHIVE");
-   const nextShow=control(upcoming.length?"Show calendar":"Next Show","",
-    upcoming.length?port.calendar:
-    next&&!next.ready?(port.openUnfinishedCard??port.planner):port.planner,"▶");
-   nextShow.classList.add("ppw-home-show-next");
-   if(next?.ready&&!upcoming.length)nextShow.dataset.ready="true";
-   showControls.append(lastShow,nextShow);spotlight.append(showControls);
-   dashboard.append(spotlight);
-   // The genuine player-private unread count is already in this one overview
-   // snapshot. Never trigger a second Home database read.
-   const unread=promotion.attention?.backstageUnreadCount??0;
-   const backstageDecision=promotion.attention?.pendingBackstage===true;
-   const soleRequest=promotion.attention?.backstageRequests?.length===1?
-    promotion.attention.backstageRequests[0]:null;
-   const openBackstage=unread===0&&backstageDecision&&soleRequest&&
-    port.openBackstageThread?
-    ()=>port.openBackstageThread!(soleRequest.personId,true):
-    unread>0||backstageDecision?port.openUnreadBackstage??port.backstage:port.backstage;
-   const backstage=control("BACKSTAGE",
-    backstageDecision?(soleRequest?
-     soleRequest.name+" needs your decision":"A private conversation needs your decision"):
-    "Wrestlers · staff · broadcasters · opportunities",
-    openBackstage,"✉");
-   backstage.classList.add("ppw-home-backstage-action");
-   backstage.setAttribute("aria-label",unread>0?
-    "Open Backstage, "+unread+" unread message"+(unread===1?"":"s"):
-    "Open Backstage messages");
-   if(unread>0)backstage.append(el("span","ppw-home-backstage-badge",
-    unread>99?"99+":String(unread)));
-   dashboard.append(backstage);root.append(dashboard);
-   // These are the original certified comparisons. Art never manufactures
-   // an audience, a TV rating or a head-to-head show that did not happen.
-   const competition=promotion.competition;
-   const circuit=el("section","ppw-home-competition");
-   circuit.setAttribute("aria-label","Your current promotional competition");
-   circuit.append(el("span","ppw-home-brand","RATINGS WAR"));
-   const arena=el("div","ppw-home-ratings-arena");
-   const stat=(company:string,show:
-    {tvRating?:number|null;year:number;week:number;showName:string}|null|undefined)=>{
-    const side=el("div","ppw-home-ratings-side");
-    side.append(el("strong","ppw-home-ratings-promotion",company));
-    if(show){
-     side.append(el("span","ppw-home-ratings-meta",
-      show.showName&&show.showName.toLowerCase()!=="null"?
-       show.showName+" · Y"+show.year+" W"+show.week:
-       "Latest broadcast · Y"+show.year+" W"+show.week));
-     side.append(el("strong","ppw-home-ratings-tv",
-      typeof show.tvRating==="number"&&Number.isFinite(show.tvRating)?
-       show.tvRating.toFixed(2)+" TV rating":"TV rating pending"));
-    }else side.append(el("small","ppw-home-ratings-pending",
-     "Awaiting broadcast figures"));
-    return side;
-   };
-   arena.append(stat(promotion.name,competition?.ownLatestShow));
-   const vs=el("span","ppw-home-vs-mark","VS");
-   vs.setAttribute("aria-hidden","true");arena.append(vs);
-   const rival=stat(competition?.name??"Opponent not assigned",
-    competition?.rivalLatestShow);
-   if(competition?.humanManaged)
-    rival.append(el("small","ppw-home-human-rival","HUMAN MANAGER"));
-   arena.append(rival);
-   circuit.append(arena);
-   if(competition&&typeof competition.ownAvgAttendance==="number"&&
-    typeof competition.rivalAvgAttendance==="number")
-    circuit.append(el("small","ppw-home-ratings-attendance",
-     "AVG ATTENDANCE · "+
-     Math.round(competition.ownAvgAttendance).toLocaleString("en-GB")+
-     " vs "+Math.round(competition.rivalAvgAttendance).toLocaleString("en-GB")));
-   if(competition?.provisional)circuit.append(el("small",
-    "ppw-home-competition-review","Provisional peer"));
-   const openWar=el("button","ppw-home-competition-action",
-    "Open Ratings War →") as HTMLButtonElement;
-   openWar.type="button";openWar.onclick=()=>(port.ratingsWar??port.business)();
-   circuit.append(openWar);root.append(circuit);
-   // News, weekly awards and the rumour mill already live under the persistent
-   // News tab. Do not add two Home shortcuts pointing to that same screen.
-  }
+  hero.append(detail);
+  const primary=bookingOpen?
+   focus?v22Primary(focus.ready||focus.status==="SUBMITTED"?"Review confirmed card":focus.hasVenue?"Prepare card":"Choose venue",upcomingAction(focus)):
+    legacyNext&&!legacyNext.ready?v22Primary("Prepare card",port.openUnfinishedCard??port.planner):
+    v22Primary("Plan a show",port.planner):
+   v22Primary("Check World status",()=>void load());
+  if(!bookingOpen){primary.disabled=loading;primary.setAttribute("aria-label","Refresh World status");}
+  if(bookingOpen)primary.setAttribute("aria-label",primary.textContent+" · BOOKING OPEN"+
+   (focus?" · "+focus.showName+" "+format+" · "+(focus.ready?"Ready":focus.hasVenue?"Edit card":"Choose venue"):""));
+  hero.append(primary);
+  const strip=el("div","dashstrip");
+  const check=actionButton("", "",()=>void load());
+  check.append(v22Icon("globe"),document.createTextNode(loading?"Checking status…":"World status"));
+  check.setAttribute("aria-label","Check World status");check.disabled=loading;
+  strip.append(check);
+  const showtime=actionButton("","",port.openShowtime??port.calendar);
+  showtime.append(v22Icon(port.openShowtime?"sliders":"calendar"),
+   document.createTextNode(port.openShowtime?"Showtime controls":"Calendar"));
+  strip.append(showtime);hero.append(strip);root.append(hero);
+  if(bookingOpen&&!longTestWindow)startClock(detail,world,()=>{expiredOnScreen=key;draw();});
   if(progressedFrom){
    const status=el("p","ppw-home-week-notice",
     "Year "+progressedFrom.year+" · Week "+progressedFrom.week+" is complete.");
    status.setAttribute("role","status");masthead.after(status);
   }
   if(!promotion){
-   root.append(el("p","ppw-home-small",
-    "Choose a promotion to take charge of talent, bookings and business."));
-   // A controller must claim a promotion before private Industry views open.
+   root.append(el("p","ppw-home-small","Choose a promotion to take charge of talent, bookings and business."));
    return;
+  }
+
+  const pair=el("div","pair");
+  const pr=promotion.promoterPrestige;
+  const prestige=port.openAchievements?actionButton("panel prestige ppw-home-prestige-small","",port.openAchievements):
+   el("section","panel prestige ppw-home-prestige-small");
+  prestige.dataset.finish=promotion.milestoneFrame?.toLowerCase()??"standard";
+  if(pr)prestige.setAttribute("aria-label","View your "+pr.rank.toLowerCase()+" promoter prestige and "+pr.earnedCount+" earned achievements");
+  prestige.append(v22Label("Promoter prestige",!!port.openAchievements));
+  const statrow=el("div","statrow");
+  const crest=el("div","crest ppw-prestige-crest-shield","★");crest.setAttribute("aria-hidden","true");
+  const rank=el("div","v22-prestige-copy");
+  rank.append(el("strong","ppw-prestige-crest-rank",pr?.rank.replaceAll("_"," ")??"Not available"));
+  const count=el("div","count");
+  if(pr)count.append(el("span","ppw-home-achievement-badge",pr.earnedCount+" / "+pr.total),document.createTextNode(" achievements"));
+  else count.textContent="Achievement progress pending";
+  rank.append(count);statrow.append(crest,rank);prestige.append(statrow);
+  const progress=el("div","progress");
+  if(pr)progress.setAttribute("aria-label",pr.earnedCount+" of "+pr.total+" achievements");
+  const fill=el("i");
+  fill.style.width=pr&&pr.total>0?Math.max(0,Math.min(100,pr.earnedCount/pr.total*100))+"%":"0%";
+  progress.append(fill);prestige.append(progress);pair.append(prestige);
+
+  const ratings=el("section","v22-ratings-panel ppw-home-competition");
+  ratings.setAttribute("aria-label","Your current promotional competition");
+  const war=actionButton("panel","",port.ratingsWar??port.business);
+  war.setAttribute("aria-label","Open Ratings War");
+  war.append(v22Label("Ratings war",true));
+  const comparison=promotion.competition;
+  const value=(rating:number|null|undefined)=>typeof rating==="number"&&Number.isFinite(rating)?rating.toFixed(2):"—";
+  const own=value(comparison?.ownLatestShow?.tvRating),other=value(comparison?.rivalLatestShow?.tvRating);
+  const rival=el("div","rival");
+  const ownRating=el("strong","rating"+(own==="—"?" ppw-home-ratings-pending":" ppw-home-ratings-tv"),own);
+  ownRating.title=promotion.name+" · Last TV rating";
+  ownRating.setAttribute("aria-label",promotion.name+" · "+(own==="—"?"No certified TV rating":own+" TV rating"));
+  const spark=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  spark.setAttribute("class","spark");spark.setAttribute("viewBox","0 0 56 29");
+  spark.setAttribute("aria-hidden","true");
+  // The overview supplies two certified snapshots, not a trend series.
+  spark.innerHTML='<path d="M3 17H53" fill="none" stroke="#5edcf2" stroke-width="2" stroke-dasharray="4 4"/>';
+  rival.append(ownRating,spark);war.append(rival);
+  const sub=el("div","sub");
+  if(comparison){
+   sub.append(el("span","ppw-home-ratings-promotion",comparison.name+" "),
+    el("span",other==="—"?"ppw-home-ratings-pending":"ppw-home-ratings-tv",other),document.createTextNode(" · Last TV"));
+  }else{
+   sub.append(el("span","ppw-home-ratings-pending","Awaiting broadcast"));
+  }
+  war.append(sub);
+  // Preserve certified context when a direct TV comparison is unavailable.
+  // Do not pretend that a provisional peer or a missing rating is a result.
+  if(comparison&&(comparison.humanManaged||comparison.provisional||own==="—"||other==="—")){
+   const context=el("div","v22-rating-context");
+   if(comparison.humanManaged)context.append(el("span","", "HUMAN MANAGER"));
+   if(comparison.provisional)context.append(el("span","","Provisional peer"));
+   if(comparison.ownLatestShow)context.append(el("span","",comparison.ownLatestShow.showName+" · "+(own==="—"?"TV rating pending":own+" TV rating")));
+   if(comparison.rivalLatestShow)context.append(el("span","",comparison.rivalLatestShow.showName+" · "+(other==="—"?"TV rating pending":other+" TV rating")));
+   if(comparison.ownAvgAttendance!=null&&comparison.rivalAvgAttendance!=null)
+    context.append(el("span","","Attendance: "+Math.round(comparison.ownAvgAttendance).toLocaleString("en-US")+" vs "+Math.round(comparison.rivalAvgAttendance).toLocaleString("en-US")));
+   war.append(context);
+  }
+  ratings.append(war);pair.append(ratings);root.append(pair);
+
+  const attention=promotion.attention;
+  const programme=attention?.programme;
+  const champ=el("section","champ");
+  champ.dataset.empty=String(!programme);
+  champ.append(v22Label(programme?.titleName?"Championship programme":"Programmes"),
+   el("h2","",programme?(programme.titleName??programme.cast).toUpperCase():"NO ACTIVE PROGRAMME"),
+   el("p","",programme?[programme.titleName?programme.cast:null,
+    programme.heat===null?null:Math.round(programme.heat)+"/100 heat"].filter(Boolean).join(" · "):
+    "Plan your next wrestling storyline"),
+   v22Primary(programme?"Plan next chapter":"Open Programmes",
+    programme&&port.openProgramme?()=>port.openProgramme!(programme.programmeId,"PLAN"):port.programmes??port.championships));
+  root.append(champ);
+
+  const minirow=el("div","minirow");
+  const promise=attention?.promise;
+  const promiseChapter=promise?describeBookingCommitment({decision:promise.decision,status:"PROMISED",
+   dueWeekIndex:promise.dueWeekIndex,plannedBooking:promise.planned,relevantTitle:promise.title?.name,
+   assessmentReason:null,trustDelta:0},(world.year-1)*52+world.week-1):null;
+  const promisePanel=actionButton("panel","",promise&&port.openBackstageThread?
+   ()=>port.openBackstageThread!(promise.personId,false,promise.conversationId):port.backstage);
+  promisePanel.append(v22Label("Backstage promise",true),
+   el("strong","v22-promise-name",promise?.name??"No active promise"),
+   el("div","sub",promise?(promiseChapter?.headline??"Booking promise")+" · Due "+weekLabel(promise.dueWeekIndex):"Review conversations"));
+  const cashPanel=actionButton("panel","",port.finances??port.business);
+  cashPanel.append(v22Label("Cash in bank",true),el("strong","money",v22Money(promotion.cash)),
+   el("div","sub",promotion.lastWeeklyNet===null||promotion.lastWeeklyNet===undefined?"Weekly result pending":
+    (promotion.lastWeeklyNet>=0?"+":"−")+v22Money(Math.abs(promotion.lastWeeklyNet))+" last week"));
+  minirow.append(promisePanel,cashPanel);root.append(minirow);
+
+  const lower=el("section","lower");lower.setAttribute("aria-label","At your desk");
+  lower.append(el("h2","sectionhead","At your desk"));
+  const list=el("div","panel list");
+  const row=(label:string,summary:string,icon:string,action:()=>void,ariaLabel?:string)=>{
+   const button=actionButton("","",action);
+   const copy=el("span","copy");copy.append(el("strong","",label));
+   if(summary)copy.append(el("small","",summary));
+   button.append(v22Icon(icon),copy,v22Icon("chev"));
+   if(ariaLabel)button.setAttribute("aria-label",ariaLabel);
+   list.append(button);return button;
+  };
+  const unread=attention?.backstageUnreadCount??0;
+  const backstageDecision=attention?.pendingBackstage===true;
+  const soleRequest=attention?.backstageRequests?.length===1?attention.backstageRequests[0]:null;
+  const openBackstage=unread===0&&backstageDecision&&soleRequest&&port.openBackstageThread?
+   ()=>port.openBackstageThread!(soleRequest.personId,true):
+   unread>0||backstageDecision?port.openUnreadBackstage??port.backstage:port.backstage;
+  const decisionText=backstageDecision?(soleRequest?soleRequest.name+" needs your decision":"A private conversation needs your decision"):"";
+  const backstage=row("Backstage",unread>0?unread+" unread message"+(unread===1?"":"s")+" · "+(decisionText||"Review conversations"):
+   decisionText||"Review promises and conversations",
+   "chat",openBackstage,unread>0?"Open Backstage, "+unread+" unread message"+(unread===1?"":"s"):"Open Backstage messages");
+  backstage.classList.add("ppw-home-backstage-action");
+  const completed=promotion.latestShows??[];
+  for(const show of completed){
+   const report=row((show.bookingClass==="PREMIUM"?"Last PPV":"Last show")+" · "+show.showName,
+    show.bookingClass==="PREMIUM"?"Open the separate certified premium report":"Open the certified Ringside report","tv",port.openCompletedShow?()=>port.openCompletedShow!(show.showId):port.results,
+    "Read "+show.showName+" · "+homeEventFormat(show));
+   report.classList.add("ppw-home-recent-show");report.dataset.bookingClass=show.bookingClass.toLowerCase();
+  }
+  for(const show of upcoming){
+   if(show===focus)continue;
+   const status=show.status==="SUBMITTED"?"Submitted":show.ready?"Ready":!show.hasVenue?"Choose venue":bookingOpen?"Edit card":"View card";
+   const event=row(show.showName+" · "+homeEventFormat(show),status,"calendar",upcomingAction(show),
+    show.showName+" "+homeEventFormat(show)+" · "+status);
+   event.classList.add("ppw-home-recent-show");event.dataset.bookingClass=show.bookingClass.toLowerCase();
+  }
+  row("Business","Review finances and commitments","coin",port.business);
+  lower.append(list);
+  // Preserve the actual decision context and both action paths, rather than
+  // synthesising a simplified contract/promise from the approved example.
+  if(officeActions.length){
+   for(const choice of officeActions){
+    row(choice.headline,choice.detail||choice.category,"clipboard",choice.action.open,choice.action.label);
+    if(choice.alternative)row(choice.alternative.label,choice.category,"clipboard",choice.alternative.open);
+   }
+  }
+  const moreActions=el("div","v22-secondary-actions ppw-home-show-controls");
+  const last=promotion.latestShow;
+  const lastAction=actionButton("",completed.length?"Results archive":"Last Show",port.results);
+  if(!completed.length)lastAction.setAttribute("aria-label",last?"Last show · LATEST CERTIFIED SHOW · "+last.showName:"Last show · RESULTS ARCHIVE");
+  moreActions.append(lastAction,actionButton("",upcoming.length?"Show calendar":"Next Show",upcoming.length?port.calendar:
+   legacyNext&&!legacyNext.ready?port.openUnfinishedCard??port.planner:port.planner));
+  
+  lower.append(moreActions);root.append(lower);
+
+  // Purchased event art remains an actual live component. The approved
+  // generic arena hero never replaces the owner's purchased presentation.
+  const posterEvent=upcoming.find(show=>show.posterStyle);
+  const name=promotion.flagshipName??completed.find(show=>show.bookingClass==="REGULAR")?.showName??
+   focus?.showName??legacyNext?.showName??last?.showName;
+  const featured=upcoming.find(show=>show.showName===name)??completed.find(show=>show.showName===name);
+  const televised=featured?.broadcastFormat==="TV";
+  const poster=posterEvent?createAnimatedEventPoster({style:posterEvent.posterStyle,
+   eventName:posterEvent.showName,promotionName:promotion.name,compact:true}):null;
+  const frame=name?createBroadcastPackageFrame({style:promotion.broadcastPackageStyle??null,
+   promotion:promotion.name,show:name,kind:"OPEN",compact:true,televised}):null;
+  if(poster||frame||name){
+   const art=el("section","v22-event-presentation ppw-home-show-spotlight");
+   art.setAttribute("aria-label","Your shows");
+   if(poster)art.append(poster);
+   else if(frame){frame.classList.add("ppw-home-broadcast-frame");
+    art.dataset.broadcastPackage=frame.dataset.broadcastPackage??"standard";art.append(frame);}
+   else{
+    art.dataset.broadcastPackage="standard";
+    const standard=el("div","ppw-home-standard-opening");
+    standard.append(el("small","",televised?"PPW / ON AIR":"PPW / LIVE EVENTS"),el("strong","",name));
+    art.append(standard);
+   }
+   root.append(art);
   }
   // News belongs to its dedicated department. Home shows the next card,
   // actual player decisions and recent consequences, not a duplicate feed.
@@ -541,7 +542,6 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    level:string;noticeId?:string;personId?:string;personName?:string}[]=[];
   // Tolerate previously cached session projections and historical test fixtures.
   // Unavailable telemetry must never be interpreted as a confirmed alert.
-  const attention=promotion.attention;
    if(attention?.unseenLegends&&port.openLegends){
     items.push({title:"Legend revealed in the World",detail:
      attention.unseenLegends+" new historic arrival"+(attention.unseenLegends===1?" is":"s are")+

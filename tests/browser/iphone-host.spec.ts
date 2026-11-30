@@ -281,7 +281,8 @@ test("the Office opens the named expiring contract and keeps other contract matt
  await page.goto("/#/home");
  await expect(page.getByText(/Ada has a negotiation pending/)).toHaveCount(0);
  const office=page.getByRole("region",{name:"At your desk"});
- await expect(office.getByRole("heading",{name:/Bert's contract expires after 2 weeks/})).toBeVisible();
+ // V22 presents the named decision as one accessible action row, not a separate heading.
+ await expect(office.getByRole("button",{name:"Review Bert's contract"}).locator(".copy strong")).toHaveText(/Bert's contract expires after 2 weeks/);
  await expect(office.getByText(/Last contracted week: Y1 W6/)).toBeVisible();
  await expect(page.getByRole("button",{name:/Cara's contract expires after 3 weeks/})).toBeVisible();
  await expect(page.getByRole("button",{name:/Next [Ss]how/})).toBeVisible();
