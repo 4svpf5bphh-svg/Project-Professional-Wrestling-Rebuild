@@ -110,15 +110,17 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
   finally{working=false;render();}
  }
  function render(){
-  root.replaceChildren();root.classList.add("ppw-editor","ppw-contract-desk");
+  root.replaceChildren();root.classList.add("ppw-editor","ppw-contract-desk","ppw-v22-contracts");
   const header=el("header","ppw-contract-header");
   if(onBack)header.append(btn("← Back to booking",onBack,working));
-  header.append(el("span","ppw-eyebrow","THE OFFICE / CONTRACTS"),
+  header.append(el("span","ppw-eyebrow","PPW / TALENT RELATIONS"),
    el("h1","","Contract Desk"),
    el("p","ppw-muted",view?
     "Year "+view.year+" · Week "+view.week+" · Your promotion only":
     "Checking your wrestlers' agreements…"));
   root.append(header);
+  const destinations=el("nav","ppw-v22-contract-destinations");destinations.setAttribute("aria-label","Talent workspaces");
+  for(const [url,label] of [["#/market","Talent Market"],["#/roster","My roster"]] as const){const link=el("a","ppw-v22-contract-link",label) as HTMLAnchorElement;link.href=url;destinations.append(link);}root.append(destinations);
   if(initialFocus==="PENDING")
    root.append(el("p","ppw-contract-context",
     "Your outstanding offers, renewals and date requests are listed first."));
@@ -130,10 +132,9 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
   if(!view){root.append(btn(working?"Loading…":"Retry",()=>void load(),working));return;}
   const sums=el("div","ppw-contract-summary");
   for(const [metric,value] of [
-   ["SIGNED",view.summary.signed],
    ["NEED ATTENTION",view.summary.expiringSoon+view.summary.noDates],
    ["PENDING",view.summary.pendingNegotiations+view.summary.pendingRenewals+
-    view.summary.pendingOffers]
+    view.summary.pendingOffers],["SIGNED",view.summary.signed]
   ] as const){
    const panel=el("div","ppw-contract-metric");
    panel.append(el("span","",metric),el("strong","",String(value)));sums.append(panel);
@@ -200,7 +201,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
     "Cash-only cover is a planning comparison, not a debt or cash reservation. "+
     "Costs are paid over time; already-paid bonuses, pending offers, future income "+
     "and other expenses are excluded."));
-  if(deskTab!=="OFFERS")root.append(budget);
+  payroll.append(budget);
   // Offer-response timing belongs inside individual pending decisions, not an
   // always-visible paragraph above every contract.
 
@@ -347,7 +348,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
   }
   const filters=el("div","ppw-contract-filters");
   const input=document.createElement("input");
-  input.type="search";input.placeholder="Search your contracted wrestlers";
+  input.type="search";input.placeholder="Search agreements";
   input.setAttribute("aria-label","Search roster contracts");input.value=search;
   filters.append(input);
   if(deskTab==="ATTENTION"){
@@ -371,6 +372,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      filter==="EXPIRING"&&c.expiringSoon||
      filter==="NO_DATES"&&c.reason==="NO_DATES")&&
     (!search||c.name.toLowerCase().includes(search.toLowerCase())));
+   const heading=el("div","ppw-v22-contract-list-heading");heading.append(el("h2","",deskTab==="ATTENTION"?"Needs action":"My agreements"),el("small","",visible.length+" · current terms"));list.append(heading);
    for(const c of visible){
     const card=document.createElement("details");
     card.className="ppw-contract-card"+(c.needsAttention?" ppw-contract-urgent":"");
@@ -404,7 +406,14 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      chips.append(el("small","ppw-contract-danger","NO DATES"));
     else if(c.expiringSoon)
      chips.append(el("small","ppw-contract-danger","EXPIRING"));
-    summary.append(chips);card.append(summary);
+    const identity=el("div","ppw-v22-agreement-identity");
+    const portrait=el("span","ppw-v22-agreement-portrait",c.name.trim().split(/\s+/).slice(0,2).map(v=>v[0]??"").join("").toUpperCase());portrait.setAttribute("aria-hidden","true");
+    const photo=createWrestlerPortrait(c.name,160);if(photo){photo.alt="";photo.loading="lazy";photo.onerror=()=>photo.remove();portrait.append(photo);}
+    const expiry=el("span","ppw-v22-agreement-expiry","Expires Y"+(Math.floor(c.expiresWeekIndex/52)+1)+" W"+(c.expiresWeekIndex%52+1));
+    identity.append(portrait,chips,expiry);summary.append(identity);
+    const facts=el("div","ppw-v22-agreement-facts");
+    for(const [label,value] of [["Weekly wage",money(c.weeklyGuarantee)],["Fee per date",money(c.appearanceFee)],["Dates left",c.remainingDates===null?"Unlimited":String(c.remainingDates)]] as const){const metric=el("span");metric.append(el("small","",label),el("strong","",value));facts.append(metric);}
+    summary.append(facts,el("span","ppw-v22-agreement-open","Review agreement →"));card.append(summary);
     const body=el("div","ppw-contract-details");
     if(!c.renewalArranged&&c.remainingDates!==null&&c.remainingDates>0&&c.weeksRemaining<=4){
      const finalYear=Math.floor(c.expiresWeekIndex/52)+1;

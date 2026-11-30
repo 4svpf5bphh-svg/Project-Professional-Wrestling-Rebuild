@@ -1,0 +1,68 @@
+/* V16 creative directory and V17 agreement summaries reuse their actual command ports. */
+#game .ppw-v22-programmes,#game .ppw-v22-contracts{max-width:760px}
+#game .ppw-v22-programmes .ppw-v22-creative-brand,#game .ppw-v22-contracts .ppw-contract-header{background:linear-gradient(145deg,#2c4b61,#102030)!important;border:1px solid #52768d!important;border-radius:18px!important;padding:15px!important;box-shadow:none!important;margin:8px 0 12px}
+#game .ppw-v22-programmes .ppw-v22-creative-brand h1,#game .ppw-v22-contracts .ppw-contract-header h1{font:italic 900 clamp(26px,8.4vw,38px)/1.1 system-ui,sans-serif;letter-spacing:-.045em;text-transform:uppercase;color:#e9f3ff;text-shadow:0 2px #7294ad;margin:8px 0 10px;overflow-wrap:anywhere}
+#game .ppw-v22-programmes .ppw-v22-creative-brand h1{border-bottom:4px solid #6ad8f0;padding-bottom:8px}
+#game :is(.ppw-v22-creative-brand,.ppw-v22-contracts .ppw-contract-header) .ppw-eyebrow{color:#6ad8f0;font-size:10px;letter-spacing:.13em}
+#game :is(.ppw-v22-creative-brand,.ppw-v22-contracts .ppw-contract-header) p{color:#a7bacb;font-size:12px;margin:8px 0 0}
+.ppw-v22-programme-status-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border:1px solid #38576e;background:#102030;border-radius:15px;padding:4px;margin:8px 0 12px}
+#game .ppw-v22-programme-status-tabs button{background:none;border:1px solid transparent;color:#b3c7d7;border-radius:11px;min-height:44px;box-shadow:none}
+#game .ppw-v22-programme-status-tabs button[aria-pressed=true]{background:#25475b;border-color:#6ad8f0;color:#f2f7ff}
+#game .ppw-v22-programmes .ppw-programme-create-fold{border:0;background:none;margin:9px 0 15px}
+#game .ppw-v22-programmes .ppw-programme-create-fold>summary{background:linear-gradient(125deg,#ffdf91,#e7b751);border:0;border-radius:13px;padding:12px;color:#14202c;font-weight:850;min-height:44px}
+#game .ppw-v22-programmes .ppw-programme-list h2{font-size:20px;color:#f2f7ff}
+#game .ppw-v22-programmes .ppw-programme-switcher{display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px;overflow:visible!important;margin:0 0 12px;padding:0}
+#game .ppw-v22-programmes .ppw-programme-switch{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px;width:100%!important;min-width:0!important;text-align:left;white-space:normal;padding:13px!important;background:#142638!important;border:1px solid #38576e!important;border-radius:16px!important;box-shadow:none!important}
+#game .ppw-v22-programmes .ppw-programme-switch[aria-pressed=true]{border-color:#6ad8f0!important}
+#game .ppw-v22-programmes .ppw-programme-switch>strong{grid-column:auto;font-size:18px;color:#f2f7ff;line-height:1.18;text-wrap:wrap}
+.ppw-v22-programme-kind{color:#6ad8f0;font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+#game .ppw-v22-programmes .ppw-programme-switch-faces.ppw-v22-programme-cast{grid-row:auto;grid-column:auto;width:100%;min-width:0;display:flex;gap:8px;justify-content:space-around;align-items:center}
+.ppw-v22-programme-side{display:flex;flex:1;min-width:0;gap:6px;justify-content:center;flex-wrap:wrap}
+.ppw-v22-programme-person{display:grid;justify-items:center;gap:5px;min-width:0}
+.ppw-v22-programme-person small{font-size:11px;font-weight:750;text-align:center;color:#dce9f4;overflow-wrap:anywhere}
+#game .ppw-v22-programmes .ppw-programme-switch-faces .ppw-programme-portrait{width:52px;height:58px;margin:0;border-radius:12px;background:#25475b}
+.ppw-v22-programme-vs{color:#f6cf79;font-style:italic;font-weight:900}
+.ppw-v22-programme-heat{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;font-size:12px;color:#a7bacb}
+.ppw-v22-programme-heat>strong{color:#f6cf79;font-size:12px}
+.ppw-v22-programme-heat .ppw-programme-signal-track{grid-column:1/-1;height:7px}
+#game .ppw-v22-programmes .ppw-programme-signal-fill{background:linear-gradient(90deg,#e7b751,#ff896f)}
+#game .ppw-v22-programmes .ppw-programme-switch-sub{grid-column:auto;color:#a7bacb;font-size:11px;white-space:normal}
+.ppw-v22-programme-open{background:#25475b;border:1px solid #52768d;border-radius:10px;display:block;padding:11px;color:#d9edf6;text-align:center;font-weight:800;font-size:12px}
+.ppw-programme-switch[aria-pressed=true] .ppw-v22-programme-open{background:#f6cf79;border-color:#f6cf79;color:#14202c}
+#game .ppw-v22-programmes .ppw-programme-focused{background:#142638!important;border:1px solid #38576e!important;border-radius:16px;box-shadow:none}
+#game .ppw-v22-programmes .ppw-programme-focused::before{display:none}
+#game .ppw-v22-programmes .ppw-programme-view-tabs{border:1px solid #38576e;border-radius:13px;background:#0e1d2b;padding:4px}
+#game .ppw-v22-programmes .ppw-programme-view-tab[aria-current=page]{background:#25475b;color:#6ad8f0;border-color:#6ad8f0}
+.ppw-v22-programme-completed{display:grid;gap:8px;margin:12px 0}
+@media(min-width:650px){#game .ppw-v22-programmes .ppw-programme-switcher{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ppw-v22-contract-destinations{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 9px}
+#game .ppw-v22-contract-link{display:grid;place-items:center;min-height:44px;border:1px solid #52768d;border-radius:11px;background:#1b3043;color:#e5eff8;text-decoration:none;font-size:12px;font-weight:800}
+#game .ppw-v22-contracts .ppw-pulse-payroll{background:#142638;border:1px solid #38576e;border-radius:17px;padding:13px;gap:9px;box-shadow:none}
+#game .ppw-v22-contracts .ppw-pulse-payroll>strong{color:#f6cf79;font-size:32px;letter-spacing:-.045em}
+#game .ppw-v22-contracts .ppw-pulse-payroll .ppw-contract-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#game .ppw-v22-contracts .ppw-contract-metric{background:#0e1d2b;border:0;border-radius:11px;padding:10px 7px;box-shadow:none;min-width:0}
+#game .ppw-v22-contracts .ppw-contract-metric span{font-size:10px;color:#a7bacb;letter-spacing:0;overflow-wrap:anywhere}
+#game .ppw-v22-contracts .ppw-contract-metric strong{font-size:17px;color:#f2f7ff}
+#game .ppw-v22-contracts .ppw-pulse-payroll .ppw-contract-exposure{padding:7px 0 0;background:none!important;border:0!important;box-shadow:none;margin:0}
+#game .ppw-v22-contracts .ppw-contract-exposure>summary{font-size:12px;color:#dce9f4;min-height:34px}
+#game .ppw-v22-contracts .ppw-contract-tabs button{background:#142638;border:1px solid #38576e;border-radius:12px;font-size:11px;box-shadow:none}
+#game .ppw-v22-contracts .ppw-contract-tabs button[aria-current=page]{background:#25475b;color:#6ad8f0;border-color:#6ad8f0}
+#game .ppw-v22-contracts .ppw-contract-filters input{background:#102030;border-color:#38576e;box-shadow:none}
+.ppw-v22-contract-list-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:12px 0 4px}
+.ppw-v22-contract-list-heading h2{font-size:19px;margin:0}
+.ppw-v22-contract-list-heading small{font-size:11px;color:#a7bacb}
+#game .ppw-v22-contracts .ppw-contract-card{border:1px solid #38576e;border-radius:16px;background:#142638;box-shadow:none}
+#game .ppw-v22-contracts .ppw-contract-card.ppw-contract-urgent{border-color:#d2a453}
+#game .ppw-v22-contracts .ppw-contract-card>summary{padding:12px!important}
+.ppw-v22-agreement-identity{display:flex;align-items:center;gap:8px;min-width:0}
+.ppw-v22-agreement-portrait{position:relative;overflow:hidden;flex:0 0 48px;height:56px;display:grid;place-items:center;border:1px solid #52768d;border-radius:12px;background:linear-gradient(145deg,#2b4a5f,#172b3c);font:italic 850 21px/1 system-ui,sans-serif;color:#c2e1ee}
+.ppw-v22-agreement-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ppw-v22-agreement-identity .ppw-contract-heading{flex:1;min-width:0;gap:4px}
+#game .ppw-v22-agreement-identity .ppw-contract-heading strong{font-size:15px;overflow-wrap:anywhere}
+#game .ppw-v22-agreement-identity .ppw-contract-heading span{font-size:11px;color:#a7bacb}
+.ppw-v22-agreement-expiry{flex:0 1 68px;min-width:0;color:#f6cf79;font-size:10px;text-align:right;overflow-wrap:anywhere}
+.ppw-v22-agreement-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}
+.ppw-v22-agreement-facts>span{display:grid;gap:4px;background:#0e1d2b;border-radius:9px;padding:8px 6px;min-width:0}
+.ppw-v22-agreement-facts small{color:#a7bacb;font-size:10px}
+.ppw-v22-agreement-facts strong{color:#f2f7ff;font-size:14px;overflow-wrap:anywhere}
+.ppw-v22-agreement-open{display:block;text-align:center;padding:8px 6px;color:#bce8f2;font-size:12px;border-top:1px solid #38576e;font-weight:800}

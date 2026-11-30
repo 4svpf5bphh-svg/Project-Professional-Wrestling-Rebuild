@@ -181,6 +181,9 @@ test("four feuds are a compact switcher, not four 600-line creative cards",async
  });
  await page.goto("/#/programmes");
  await expect(page.locator(".ppw-programme-switch")).toHaveCount(4);
+ await expect(page.getByRole("navigation",{name:"Programme status"})).toBeVisible();
+ await expect(page.locator(".ppw-v22-programme-heat")).toHaveCount(4);
+ await expect(page.getByRole("button",{name:"Active",exact:true})).toHaveAttribute("aria-pressed","true");
  await expect(page.locator(".ppw-programme-card")).toHaveCount(1);
  await expect(page.getByRole("button",{name:"Story",exact:true})).toHaveAttribute("aria-current","page");
  await expect(page.locator(".ppw-programme-card")).toHaveCount(1);

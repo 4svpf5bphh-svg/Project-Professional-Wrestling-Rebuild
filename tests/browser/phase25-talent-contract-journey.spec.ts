@@ -142,6 +142,8 @@ test("Contract Desk compares ten genuine annual signings with cash, without anot
  await expect(page.locator(".ppw-contract-card")).toHaveCount(0);
  await page.getByRole("button",{name:/Roster · 10/}).click();
  await expect(page.locator(".ppw-contract-card")).toHaveCount(10);
+ await expect(page.locator(".ppw-v22-agreement-facts")).toHaveCount(10);
+ await expect(page.getByRole("navigation",{name:"Talent workspaces"})).toBeVisible();
  await exposure.locator("summary").click();
  await expect(exposure.locator(".ppw-contract-exposure-total")).toHaveText("$5,000,000");
  await expect(exposure).toContainText("Guaranteed wages to expiry");

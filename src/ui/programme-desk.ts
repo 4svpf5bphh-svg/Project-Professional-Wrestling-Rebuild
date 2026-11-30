@@ -65,6 +65,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
  let activeLane:"PAYOFF"|"HISTORY"|"STORY"|"PLAN"="STORY";
  let selectedArchiveId:string|null=null;
  let archiveView=false;
+ let includeCompleted=false;
  let creationOpen=false,focusResolved=false,focusWarning="";
  const adviceOpen=new Set<string>();
  const storyDrafts=new Map<string,ProgrammeCreativeIntent>();
@@ -177,16 +178,18 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
  }
  function render(){
   activateWorkspaceRoot(root,"ppw-programme-desk");
+  root.classList.add("ppw-v22-programmes");
   root.replaceChildren();
   const header=element("header","ppw-top");
   if(onBack)header.append(button("← Back to card",onBack));
   if(port.openArchive)header.append(button("Past results",port.openArchive));
-  header.append(element("span","ppw-eyebrow","CREATIVE / STORYLINES"),
+  header.classList.add("ppw-v22-creative-brand");
+  header.append(element("span","ppw-eyebrow","PPW / CREATIVE DEPARTMENT"),
    element("h1","",selectedArchiveId?(
     view?.programmes.some(p=>p.programmeId===selectedArchiveId&&
      (p.programmeFormat??"RIVALRY")!=="RIVALRY")?
      "Story retrospective":"Rivalry retrospective"):
-    archiveView?"Past stories":"Programmes"));
+    archiveView?"Past stories":"Programmes"),element("p","ppw-muted","Build the story. Book the moments. Earn the payoff."));
   root.append(header);
   if(error)root.append(element("p","ppw-alert ppw-error",error));
   if(success)root.append(element("p","ppw-alert ppw-success",success));
@@ -237,6 +240,12 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     }
    }
   }
+  const filters=element("nav","ppw-v22-programme-status-tabs");filters.setAttribute("aria-label","Programme status");
+  for(const [key,label] of [["ACTIVE","Active"],["COMPLETED","Completed"],["ALL","All"]] as const){
+   const control=button(label,()=>{archiveView=key==="COMPLETED";includeCompleted=key==="ALL";selectedArchiveId=null;render();},working);
+   control.setAttribute("aria-pressed",String(key===(archiveView?"COMPLETED":includeCompleted?"ALL":"ACTIVE")));filters.append(control);
+  }
+  root.append(filters);
   const list=element("section","ppw-programme-list");
   if(focusPersonId){
    const wrestler=view.people.find(p=>p.refId===focusPersonId)?.name??
@@ -266,14 +275,17 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     selectedProgrammeId=item.programmeId;activeLane="STORY";render();
    },working);
    pick.className="ppw-programme-switch";
-   const faces=element("span","ppw-programme-switch-faces");
-   for(const member of (storyKind(item)==="RIVALRY"?
-    [item.sideA[0],item.sideB[0]]:item.sideA.slice(0,3)))if(member){
-    faces.append(face(member.name,member.kind==="PERSON"?member.refId:null));
-   }
-   pick.append(faces,element("strong","",name),
-    element("span","ppw-programme-switch-sub",
-     "Heat "+(item.heat===null?"—":Math.round(item.heat))+" · "+note));
+   const faces=element("span","ppw-programme-switch-faces ppw-v22-programme-cast");
+   const side=(members:typeof item.sideA)=>{
+    const cast=element("span","ppw-v22-programme-side");
+    for(const member of members){const person=element("span","ppw-v22-programme-person");person.append(face(member.name,member.kind==="PERSON"?member.refId:null),element("small","",member.name));cast.append(person);}return cast;
+   };
+   faces.append(side(item.sideA));
+   if(storyKind(item)==="RIVALRY")faces.append(element("span","ppw-v22-programme-vs","VS"),side(item.sideB));
+   const heat=element("span","ppw-v22-programme-heat");heat.append(element("small","",storyKind(item)==="RIVALRY"?"Rivalry heat":"Story heat"),element("strong","",item.heat===null?"—":Math.round(item.heat)+"/100"));
+   const track=element("span","ppw-programme-signal-track"),fill=element("span","ppw-programme-signal-fill");fill.style.width=Math.max(0,Math.min(100,item.heat??0))+"%";track.append(fill);heat.append(track);
+   pick.append(element("small","ppw-v22-programme-kind",PROGRAMME_FORMATS[storyKind(item)].label+" · ACTIVE"),element("strong","",name),faces,heat,
+    element("span","ppw-programme-switch-sub",note),element("span","ppw-v22-programme-open","Manage programme →"));
    pick.setAttribute("aria-pressed",String(item.programmeId===selectedProgrammeId));
    pick.setAttribute("aria-label","Manage "+name);
    overview.append(pick);
@@ -941,14 +953,16 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    createDetails.append(title,creation);
    // Approved wrestler-originated feud takes priority over a long existing
    // programme list; the explicit Start button remains the only mutation.
-   if(focusOpponentId&&creationOpen)
-    root.insertBefore(createDetails,list);
-   else root.append(createDetails);
+   root.insertBefore(createDetails,list);
   }
   const concluded=view.programmes.filter(p=>p.status!=="ACTIVE");
   const rivalryArchiveOnly=concluded.every(p=>storyKind(p)==="RIVALRY");
   const archiveLabel=rivalryArchiveOnly?"Past rivalries":"Past stories";
-  if(concluded.length&&!archiveView){
+  if(includeCompleted&&!archiveView&&concluded.length){
+   const completed=element("section","ppw-v22-programme-completed");completed.append(element("h2","","Completed · "+concluded.length));
+   for(const item of concluded){const open=button(storyLabel(item),()=>{archiveView=true;selectedArchiveId=item.programmeId;render();},working);open.className="ppw-programme-archive-open";open.append(element("small","","Completed story →"));completed.append(open);}root.append(completed);
+  }
+  if(concluded.length&&!archiveView&&!includeCompleted){
    const portal=button(archiveLabel+" · "+concluded.length,()=>{
     archiveView=true;selectedArchiveId=null;render();
    },working);
