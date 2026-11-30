@@ -320,8 +320,8 @@ export function drawLegendsVault(
    view.curated+" historic legends catalogued"),
   el("p","ppw-legend-context",
    "Legends are earned by the achievements of this World alone. Discoveries arrive gradually; existing unlocks remain yours."));
- const hero=el("section","ppw-v22-collection-hero");const vaultTitle=el("h2","","Legends");vaultTitle.append(document.createElement("br"),document.createTextNode("Vault"));hero.append(el("span","ppw-legend-kicker","THE PPW LEGACY SERIES"),vaultTitle,el("p","","History is earned in the ring."),el("small","","◆ FOUR TIERS"));
- const fan=el("div","ppw-v22-collection-fan");fan.setAttribute("aria-hidden","true");for(const item of view.entries.filter(x=>x.unlocked&&x.cardAsset).slice(0,3)){const image=cardGraphic(item);if(image)fan.append(image);}hero.append(fan);mast.append(hero,legacyCopy);
+ const hero=el("section","ppw-v22-collection-hero");const vaultTitle=el("h1","","Legends");vaultTitle.setAttribute("aria-label","Legends Vault");vaultTitle.append(document.createElement("br"),document.createTextNode("Vault"));hero.append(el("span","ppw-legend-kicker","THE PPW LEGACY SERIES"),vaultTitle,el("p","","History is earned in the ring."),el("small","","◆ FOUR TIERS"));
+ const fan=el("div","ppw-v22-collection-fan");fan.setAttribute("aria-hidden","true");for(const item of view.entries.filter(x=>x.unlocked&&x.cardAsset).slice(0,3)){const image=cardGraphic(item);if(image)fan.append(image);}while(fan.children.length<3){const back=el("span","hi-card-back","PPW");back.setAttribute("aria-hidden","true");fan.prepend(back);}hero.append(fan);mast.append(hero,legacyCopy);
  const collectionLink=document.createElement("a");
  collectionLink.className="ppw-legend-button ppw-collection-back";
  collectionLink.href="#/collection";collectionLink.textContent="Open My Collection →";

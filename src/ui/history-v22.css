@@ -100,3 +100,32 @@ html:is([data-ppw-screen=records],[data-ppw-screen=hall-of-fame],[data-ppw-scree
 #game .ppw-v22-legend-vault .ppw-v22-collection-links .ppw-collection-back{font:700 11px/1.2 system-ui!important}
 #game .ppw-v22-legend-vault .ppw-legend-feature h2{font-family:Georgia,serif}
 #game .ppw-v22-history .hi-hero h1{font-style:normal!important}
+
+/* Geometry measured against the first running-app review, not old card classes. */
+#game .ppw-v22-history .ppw-industry-record-row{display:grid!important;grid-template-columns:26px 43px minmax(0,1fr) auto;gap:8px!important;padding:9px!important;min-height:72px;background:#152a3c!important;border:1px solid #324c63!important;box-shadow:none!important}
+#game .ppw-v22-history .ppw-industry-career-row{grid-template-columns:43px minmax(0,1fr) auto}
+#game .ppw-v22-history .ppw-industry-record-row>.hi-portrait{width:43px!important;height:51px!important;min-width:43px!important;max-width:43px!important;flex:none!important;padding:0!important}
+#game .ppw-v22-history .ppw-record-leader{border-left:1px solid #324c63!important;background:#152a3c!important}
+#game .ppw-v22-history .ppw-record-position{min-width:0!important;width:26px!important}
+#game .ppw-v22-history .ppw-record-identity strong{font-weight:700!important}
+#game .ppw-v22-history .ppw-record-identity small{font:400 10px/1.3 system-ui!important}
+#game .hi-ceremony .hi-season-tabs{display:grid!important;grid-template-columns:1fr!important;gap:6px!important}
+#game .hi-ceremony .hi-season-tabs button{width:100%;min-height:36px}
+#game .hi-ceremony-film{display:flex!important;justify-content:center;width:100%!important;margin:10px 0!important;font:700 12px/1.2 system-ui!important;min-height:44px!important;border-radius:12px!important}
+#game .hi-hero>div>small{display:block;white-space:nowrap;font:800 9px/1.2 system-ui!important;letter-spacing:.10em}
+#game .hi-hero>div>p{width:245px;max-width:calc(100vw - 70px);position:relative}
+#game .hi-medallion-initials{position:absolute;inset:0;display:grid;place-items:center;color:#fff0c2;font:700 22px/1 system-ui}
+#game .hi-medallion-star{position:absolute;right:0;bottom:0;background:#251c12d9;font-size:18px;color:#f6d58c;padding:1px 5px}
+#game .ppw-v22-rewards .ppw-trophy-prestige-crest{min-height:0!important;height:auto!important;display:block!important;box-shadow:none!important}
+#game .ppw-v22-rewards .ppw-trophy-prestige-crest .ppw-prestige-crest-copy{min-height:0!important;height:auto!important;margin:0!important;padding:0!important;display:block!important}
+#game .ppw-v22-rewards .ppw-prestige-crest-eyebrow{display:block;color:#edc989!important;font:800 9px/1.3 system-ui!important}
+#game .ppw-v22-rewards .ppw-prestige-crest-rank{display:block;margin:8px 0!important}
+#game .ppw-v22-rewards .ppw-trophy-counts{margin:8px 0 0!important;padding:0!important}
+#game .ppw-v22-rewards .ppw-trophy-count{min-height:0!important;box-shadow:none!important;border-color:#344f66!important;background:#152b3b!important;min-width:0}
+#game .ppw-v22-rewards .ppw-trophy-count strong{color:#edf5ff!important;font:700 20px/1.1 system-ui!important;text-shadow:none!important}
+#game .ppw-v22-rewards .ppw-trophy-count span{letter-spacing:0!important;font-size:10px!important}
+#game .ppw-v22-rewards .ppw-trophy-next .hi-section{margin:24px 0 10px!important}
+#game .ppw-v22-legend-vault .ppw-v22-collection-fan .hi-card-back{position:absolute;width:84px;height:120px;border-radius:8px;border:2px solid #a18550;display:grid;place-items:center;box-shadow:0 5px 12px #0009;background:radial-gradient(ellipse at top,#3b5147,#10202a);color:#f4d89d;font:italic 900 17px/1 system-ui;transform:rotate(-13deg);right:30px;top:10px}
+#game .ppw-v22-legend-vault .ppw-v22-collection-fan .hi-card-back:nth-child(2){transform:rotate(11deg);right:5px;top:16px;background:radial-gradient(ellipse at top,#5a3a4f,#22202b)}
+#game .ppw-v22-legend-vault .ppw-v22-collection-fan .hi-card-back:nth-child(3){transform:rotate(-2deg);right:17px;top:4px}
+@media(max-width:345px){#game .ppw-v22-history .ppw-industry-record-row{grid-template-columns:19px 35px minmax(0,1fr) auto;gap:5px!important;padding:7px!important}#game .ppw-v22-history .ppw-industry-career-row{grid-template-columns:35px minmax(0,1fr) auto}#game .ppw-v22-history .ppw-industry-record-row>.hi-portrait{width:35px!important;min-width:35px!important;max-width:35px!important;height:44px!important}#game .hi-hero>div>small{font-size:8px!important}}

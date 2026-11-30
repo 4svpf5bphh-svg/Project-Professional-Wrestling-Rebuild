@@ -710,3 +710,5 @@ html[data-ppw-screen=broadcasts] body #game>.ppw-workspace.ppw-industry{padding:
 #game .ppw-industry-head[data-world-view=broadcasts] .ppw-industry-kicker{display:block!important;margin:0!important;padding:0!important}
 #game .ppw-v22-legend-vault>.ppw-industry-head.hi-sr{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;margin:0!important;padding:0!important}
 #game .ppw-v22-legend-vault .ppw-v22-collection-hero h2{font:700 clamp(27px,8.2vw,41px)/.91 Georgia,serif!important;color:#fff4da!important;letter-spacing:-.055em!important;margin:12px 0!important;text-transform:uppercase!important;position:relative;z-index:1}
+
+#game .ppw-v22-legend-vault .ppw-v22-collection-hero h1{max-width:53%!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;font:700 clamp(27px,8.2vw,41px)/.91 Georgia,serif!important;color:#fff4da!important;letter-spacing:-.055em!important;margin:12px 0!important;text-transform:uppercase!important;position:relative;z-index:1}
