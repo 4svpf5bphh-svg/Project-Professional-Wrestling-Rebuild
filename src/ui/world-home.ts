@@ -316,7 +316,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   hero.setAttribute("aria-label","Next show");
   const format=focus?homeEventFormat(focus):null;
   hero.append(el("span","tag",focus?"NEXT SHOW · "+format:legacyNext?"NEXT SHOW":"THIS WEEK"),
-   el("h2","showname",focus?.showName.toUpperCase()??legacyNext?.showName.toUpperCase()??"NO SHOW SCHEDULED"));
+   el("h2","showname"+(!focus&&!legacyNext?" v22-empty-show":""),focus?.showName.toUpperCase()??legacyNext?.showName.toUpperCase()??"NO SHOW SCHEDULED"));
   const meta=el("div","meta");
   const phaseText=deadlineDue?"DEADLINE REACHED":world.phase==="OPEN"?"WORLD OPEN":
    world.phase==="LOCKED"?"CARDS LOCKED":world.phase==="UPDATING"?"WORLD UPDATING":"WORLD PROCESSING";
@@ -337,7 +337,8 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    focus?v22Primary(focus.ready||focus.status==="SUBMITTED"?"Review confirmed card":focus.hasVenue?"Prepare card":"Choose venue",upcomingAction(focus)):
     legacyNext&&!legacyNext.ready?v22Primary("Prepare card",port.openUnfinishedCard??port.planner):
     v22Primary("Plan a show",port.planner):
-   v22Primary("Plan upcoming shows",port.planner);
+   v22Primary("Check World status",()=>void load());
+  if(!bookingOpen){primary.disabled=loading;primary.setAttribute("aria-label","Refresh World status");}
   if(bookingOpen)primary.setAttribute("aria-label",primary.textContent+" · BOOKING OPEN"+
    (focus?" · "+focus.showName+" "+format+" · "+(focus.ready?"Ready":focus.hasVenue?"Edit card":"Choose venue"):""));
   hero.append(primary);
@@ -348,7 +349,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   strip.append(check);
   const showtime=actionButton("","",port.openShowtime??port.calendar);
   showtime.append(v22Icon(port.openShowtime?"sliders":"calendar"),
-   document.createTextNode(port.openShowtime?"Showtime controls":"Show calendar"));
+   document.createTextNode(port.openShowtime?"Showtime controls":"Calendar"));
   strip.append(showtime);hero.append(strip);root.append(hero);
   if(bookingOpen&&!longTestWindow)startClock(detail,world,()=>{expiredOnScreen=key;draw();});
   if(progressedFrom){
@@ -393,6 +394,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const rival=el("div","rival");
   const ownRating=el("strong","rating"+(own==="—"?" ppw-home-ratings-pending":" ppw-home-ratings-tv"),own);
   ownRating.title=promotion.name+" · Last TV rating";
+  ownRating.setAttribute("aria-label",promotion.name+" · "+(own==="—"?"No certified TV rating":own+" TV rating"));
   const spark=document.createElementNS("http://www.w3.org/2000/svg","svg");
   spark.setAttribute("class","spark");spark.setAttribute("viewBox","0 0 56 29");
   spark.setAttribute("aria-hidden","true");
@@ -461,16 +463,16 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const completed=promotion.latestShows??[];
   for(const show of completed){
    const report=row((show.bookingClass==="PREMIUM"?"Last PPV":"Last show")+" · "+show.showName,
-    "Open the certified Ringside report","tv",port.openCompletedShow?()=>port.openCompletedShow!(show.showId):port.results,
+    show.bookingClass==="PREMIUM"?"Open the separate certified premium report":"Open the certified Ringside report","tv",port.openCompletedShow?()=>port.openCompletedShow!(show.showId):port.results,
     "Read "+show.showName+" · "+homeEventFormat(show));
-   report.dataset.bookingClass=show.bookingClass.toLowerCase();
+   report.classList.add("ppw-home-recent-show");report.dataset.bookingClass=show.bookingClass.toLowerCase();
   }
   for(const show of upcoming){
    if(show===focus)continue;
    const status=show.status==="SUBMITTED"?"Submitted":show.ready?"Ready":!show.hasVenue?"Choose venue":bookingOpen?"Edit card":"View card";
    const event=row(show.showName+" · "+homeEventFormat(show),status,"calendar",upcomingAction(show),
     show.showName+" "+homeEventFormat(show)+" · "+status);
-   event.dataset.bookingClass=show.bookingClass.toLowerCase();
+   event.classList.add("ppw-home-recent-show");event.dataset.bookingClass=show.bookingClass.toLowerCase();
   }
   row("Business","Review finances and commitments","coin",port.business);
   lower.append(list);
@@ -489,15 +491,13 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    }
    lower.append(decisions);
   }
-  const moreActions=el("div","v22-secondary-actions");
+  const moreActions=el("div","v22-secondary-actions ppw-home-show-controls");
   const last=promotion.latestShow;
   const lastAction=actionButton("",completed.length?"Results archive":"Last Show",port.results);
   if(!completed.length)lastAction.setAttribute("aria-label",last?"Last show · LATEST CERTIFIED SHOW · "+last.showName:"Last show · RESULTS ARCHIVE");
   moreActions.append(lastAction,actionButton("",upcoming.length?"Show calendar":"Next Show",upcoming.length?port.calendar:
    legacyNext&&!legacyNext.ready?port.openUnfinishedCard??port.planner:port.planner));
-  if(port.openKayfabe){
-   const wallet=actionButton("","Kayfabe Points",port.openKayfabe);wallet.setAttribute("aria-label","Open your KP wallet");moreActions.append(wallet);
-  }
+  
   lower.append(moreActions);root.append(lower);
 
   // Purchased event art remains an actual live component. The approved
