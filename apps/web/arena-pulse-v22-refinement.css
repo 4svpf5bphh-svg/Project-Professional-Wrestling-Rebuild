@@ -135,3 +135,13 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-v22-inbox-spec
  #game .ppw-album .ppw-album-progress{margin-bottom:3px}
  #game .ppw-album .ppw-album-highlights{margin-top:2px}
 }
+
+/* A dual TV/PPV tile must fit its full status without clipping at 320px. */
+@media(max-width:360px){
+ #game .ppw-world-calendar .ppw-calendar-week-button .ppw-calendar-year-edition-state{
+  font-family:Arial,sans-serif!important;font-weight:700!important;
+  font-size:8px!important;letter-spacing:-.15px!important;
+  box-sizing:border-box!important;width:100%!important;max-width:none!important;
+  padding:0!important;min-width:0!important
+ }
+}
