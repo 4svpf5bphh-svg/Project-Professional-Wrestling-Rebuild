@@ -72,7 +72,7 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
  await page.getByRole("button",{name:"Official News"}).click();
  const officialMark=page.locator(".ppw-news-official .ppw-news-masthead-art");
  await expect(officialMark).toBeVisible();
- await expect(officialMark).toHaveAttribute("src","/branding/news-official-crisp.webp");
+ await expect(officialMark).toHaveAttribute("src","/branding/arena-pulse/wire.webp");
  await expect.poll(()=>officialMark.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThanOrEqual(760);
  await expect(page.locator('.ppw-news-poster[data-kind="match"]')).toHaveCSS(
   "background-image",/award-match\.webp/);
@@ -145,7 +145,7 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
  await page.getByRole("button",{name:"Dirt Sheets"}).click();
  const dirtMark=page.locator(".ppw-news-dirt .ppw-news-masthead-art");
  await expect(dirtMark).toBeVisible();
- await expect(dirtMark).toHaveAttribute("src","/branding/news-dirt-crisp.webp");
+ await expect(dirtMark).toHaveAttribute("src","/branding/arena-pulse/dirt.webp");
  await expect.poll(()=>dirtMark.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThanOrEqual(760);
  await page.locator(".ppw-news-dirt").screenshot({
   path:testInfo.outputPath("phase45-dirt-sheets-390.png")});
@@ -180,6 +180,11 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
  await expect(page.getByText("SECRET PRIVATE CONTRACT")).toHaveCount(0);
  await page.getByRole("button",{name:"Official News"}).click();
  expect(calls).toEqual(["industry","industryNews"]);
+  await page.getByRole("button",{name:"Hot Tag",exact:true}).click();
+  await expect(page.locator(".ppw-news-hot .ppw-news-masthead-art")).toHaveAttribute("src","/branding/arena-pulse/hot.webp");
+  await expect(page.locator(".ppw-news-hot .ppw-hot-tag-news-post").first()).toBeVisible();
+  expect(calls).toEqual(["industry","industryNews"]);
+  await page.getByRole("button",{name:"Official News",exact:true}).click();
  // The owned, certified angle opens the regular creative desk with the
  // real wrestler selected. Rival-company posts never grant this action.
  const owned=page.locator(".ppw-news-official .ppw-news-story").filter({hasText:"Alice turns at Fight Night"}).locator(".ppw-hot-tag-thread");

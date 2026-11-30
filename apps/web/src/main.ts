@@ -606,7 +606,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    pendingLegends=null;break;
    case "collection":mountCollectionPage(view,scope);break;
    case "achievements":mountAchievementsPage(view,scope,()=>openSection("home"),()=>openSection("kayfabe"));break;
-   case "news":mountIndustryPage(view,scope);break;
+   case "news":mountIndustryPage(view,scope,undefined,openResults);break;
   case "kayfabe":mountKayfabePage(view,scope,()=>openSection("home"),()=>openSection("achievements"));break;
   case "calendar":mountCalendarPage(view,scope,back,openBooking);break;
   case "results":{
