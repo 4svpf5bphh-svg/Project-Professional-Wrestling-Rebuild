@@ -3,6 +3,8 @@
  */
 import type {readKayfabeWorkspace,KpAction} from "../db/kayfabe-points.js";
 import "./kayfabe-desk.css";
+import {historyBar,historyHero,historyTabs,historySection} from "./history-v22.js";
+import {controlHero} from "./control-v22.js";
 import {createAnimatedEventPoster} from "./animated-event-poster.js";
 import {EVENT_POSTER_SKINS,type EventPosterSku} from "../domain/event-poster-skins.js";
 import {type StaffOfficeThemeSku} from "../domain/staff-office-themes.js";
@@ -18,6 +20,7 @@ export interface KayfabePort{
  apply(action:KpAction):Promise<unknown>;
  back():void;backLabel?:string;
  openAchievements?:()=>void;
+ mode?:"wallet"|"cosmetics"|"legacy";
 }
 const el=(tag:string,cls="",content="")=>{
  const n=document.createElement(tag);n.className=cls;n.textContent=content;return n;
@@ -28,6 +31,7 @@ const btn=(label:string,fn:()=>void,disabled=false)=>{
 };
 const format=(n:number)=>n.toLocaleString("en-GB")+" KP";
 export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
+ const mode=port.mode??"legacy";let family="results";
  let view:KayfabeView|null=null,busy=false,error="",notice="";
  let name="",division:"MEN"|"WOMEN"="MEN",alias="",staffId="";
  let createOpen=false,reviewing=false,posterIndex=0,staffThemeIndex=0,broadcastIndex=0;
@@ -86,13 +90,13 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
   finally{busy=false;draw();}
  };
  function draw(){
-  root.classList.add("ppw-editor","ppw-kp");root.replaceChildren();
+  root.classList.add("ppw-editor","ppw-kp");root.classList.toggle("ppw-v22-wallet",mode==="wallet");root.classList.toggle("ppw-v22-cosmetics",mode==="cosmetics");root.replaceChildren();
   const head=el("header","ppw-kp-head");
   head.append(btn(port.backLabel??"← Back to Business",port.back));
   head.append(el("span","ppw-kp-kicker","YOUR PERSONAL LEGACY"),
    el("h1","","Kayfabe Points"),
    el("p","ppw-kp-muted","Earned account-wide. A creative collection, never a shortcut to winning."));
-  root.append(head);
+  if(mode==="legacy")root.append(head);else{root.append(historyBar(port.back,view?.balance),mode==="wallet"?historyHero("wallet"):controlHero("YOUR ACCOUNT / PRESENTATION","PRESENTATION\nSTUDIO","Customise your promotion’s presentation. Purchases never improve competitive ability.","Kayfabe Points"),historyTabs(mode==="wallet"?"wallet":"kayfabe",true));}
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(notice)root.append(el("p","ppw-alert ppw-success",notice));
   if(!view){
@@ -122,6 +126,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
     ()=>void claim(),busy||!last.eligible));
   }else grant.append(el("p","ppw-kp-muted","Points appear after your first completed, certified show."));
   funds.append(grant);root.append(funds);
+  if(mode==="wallet"){const links=el("div","ct-legacy-links");for(const [href,label,desc] of [["achievements","Trophy Room",view.achievements.filter(a=>a.earned).length+" / "+view.achievements.length+" earned"],["kayfabe","Presentation Studio",view.entitlements.length+" owned unlocks"],["collection","My Collection","Permanent card album"],["legends","Legends Vault","World discoveries"]]){const link=el("a","ct-legacy-link") as HTMLAnchorElement;link.href="#/"+href;link.append(el("b","",label),el("small","",desc+" →"));links.append(link);}root.append(historySection("Personal legacy","Account-owned rewards"),links,historySection("Creative contributions","Spend KP, not cash"));}
   const achievements=el("section","ppw-kp-section");
   const earned=view.achievements.filter(a=>a.earned).length;
   achievements.append(el("span","ppw-kp-kicker","YOUR TROPHY CABINET"),
@@ -522,7 +527,11 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
    });
    nav.append(jump);
   }
-  studio.append(nav);funds.after(studio);
+  studio.append(nav);
+  if(mode==="legacy"){funds.after(studio);}else if(mode==="wallet"){for(const node of [achievements,resultsShop,momentsShop,posterShop,themeShop,broadcastShop])node.remove();}else{
+   funds.hidden=true;people.remove();creation.remove();root.insertBefore(studio,achievements);const sections=[["results",resultsShop],["posters",posterShop],["broadcast",broadcastShop],["offices",themeShop],["moments",momentsShop],["milestones",achievements]] as const;
+   const update=()=>{for(const [id,node] of sections)node.hidden=id!==family;for(const node of nav.querySelectorAll<HTMLButtonElement>("button"))node.setAttribute("aria-pressed",String(node.dataset.family===family));};nav.replaceChildren();for(const [id,label] of [["results","Results skins"],["posters","Event posters"],["broadcast","Broadcast packages"],["offices","Office themes"],["moments","Special moments"],["milestones","Achievements"]]){const tab=btn(label!,()=>{family=id!;update();});tab.dataset.family=id;nav.append(tab);}update();
+  }
  }
  void refresh();
 }

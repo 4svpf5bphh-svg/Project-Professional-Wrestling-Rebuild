@@ -1,5 +1,6 @@
 /** Protected operator desk. All sensitive reads and writes are server-authorised;
  * this client never stores an API key, resets a World or runs a timer. */
+import {controlBar,controlHero} from "./control-v22.js";
 import type {RingsideSettings} from "../domain/ringside-settings.js";
 import {estimateTerraStandardUsd} from "../domain/paid-editorial-cost.js";
 import {isAssistedTerra,type TerraEditorialDiagnostics} from "../domain/terra-editorial-diagnostics.js";
@@ -123,7 +124,7 @@ function renderGenerationTrace(root:HTMLElement,trace:GenerationTrace,review:Rec
  root.append(textDisclosure("Final accepted/recovered PPW article",JSON.stringify(review,null,2)),
   textDisclosure("Which card came from where",JSON.stringify(origins,null,2)));
 }
-type Context={csrfToken:string;benchmarkOnly?:boolean;
+type Context={csrfToken:string;benchmarkOnly?:boolean;back?:()=>void;
  showtime?:{book():void;results():void;home():void}};
 const el=(tag:string,cls="",text="")=>{
  const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;
@@ -171,13 +172,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
  const showtime=ctx.showtime;
  root.classList.add("ppw-admin-centre");
  root.classList.toggle("ppw-showtime",!!showtime);
- root.replaceChildren(
-  el("h1","",showtime?"Showtime":ctx.benchmarkOnly?"Wrestling IQ Lab":"Control Room"),
-  el("p","ppw-admin-sub",showtime?
-   "Check the shared World’s readiness and advance when the week is ready to run.":
-   ctx.benchmarkOnly?"Private, fictional Groq comparisons. No World advancement or published Results change.":
-   "Only the designated World operator can change these settings. Multiplayer results and authored finishes remain authoritative."));
- if(!showtime)root.prepend(el("span","ppw-eyebrow","PPW / ADMINISTRATOR"));
+ root.replaceChildren(controlBar(ctx.back??(()=>history.back())),controlHero(showtime?"SHOW PRODUCTION / SHARED WORLD":"OPERATOR / CONTROL ROOM",showtime?"SHOWTIME":ctx.benchmarkOnly?"WRESTLING IQ\nLAB":"CONTROL\nROOM",showtime?"One shared deadline. Manual advancement only.":ctx.benchmarkOnly?"Private fictional comparisons. No published results changes.":"Diagnostics and authorised recovery.",showtime?"Showtime":ctx.benchmarkOnly?"Wrestling IQ Lab":"Control Room"));
  const world=el("section","ppw-admin-panel");
  const studio=el("section","ppw-admin-panel");
  const labPanel=el("section","ppw-admin-panel");
@@ -981,6 +976,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
    message(info,e instanceof Error?e.message:"Cannot refresh World status",true));
   actions.append(refresh);
   world.append(status,actions,info);
+  const stages=el("section","ct-panel");stages.append(el("h2","","World processing stages"));const phase=ready.phase;const stageData:[string,boolean,boolean][]=[["Booking clearance",ready.cleared!==null&&ready.cleared>=ready.submitted&&phase!=="OPEN",phase==="OPEN"],["Resolve submitted shows",phase!=="OPEN"&&ready.detailedResolved>=ready.submitted,phase!=="OPEN"&&ready.detailedResolved<ready.submitted],["Certify results",ready.certified!==null&&ready.certified>=ready.submitted&&phase!=="OPEN",phase!=="OPEN"&&ready.certified!==null&&ready.certified<ready.submitted],["World editorial",!!progress&&progress.completed>=progress.total,phase==="UPDATING"],["Publish the next week",false, false]];for(const [i,[label,done,current]] of stageData.entries()){const row=el("div","ct-stage");row.dataset.state=done?"done":current?"current":"pending";row.append(el("i","",done?"✓":String(i+1)),el("span","",label));stages.append(row);}world.append(stages);
   if(focusStatus)heading.focus({preventScroll:true});
   if(showtime){
    const follow=el("nav","ppw-showtime-follow-up");

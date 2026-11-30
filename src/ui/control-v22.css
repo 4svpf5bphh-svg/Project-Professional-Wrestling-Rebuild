@@ -1,0 +1,62 @@
+/* V22 control and account screens: scope all visual changes to the actual page. */
+#game>.ppw-v22-control,#game>.ppw-v22-wallet,#game>.ppw-v22-cosmetics,#game>.ppw-admin-centre{max-width:510px!important;margin:0 auto!important;padding:0 0 100px!important;box-sizing:border-box;font:400 14px/1.45 system-ui,sans-serif!important;color:#eaf2fa}
+html:is([data-ppw-screen=wallet],[data-ppw-screen=kayfabe],[data-ppw-screen=notifications],[data-ppw-screen=showtime],[data-ppw-screen=admin],[data-ppw-screen=onboarding]) body #game{width:min(100%,510px);max-width:510px;margin:0 auto!important;padding:0 14px!important;box-sizing:border-box}
+.ct-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;color:#d5bd89}
+.ct-head>span{font:800 10px/1.2 system-ui;letter-spacing:.08em;text-transform:uppercase;text-align:center}.ct-head>strong{font-size:12px;color:#d3e5f2}
+.ct-btn{font:700 12px/1.25 system-ui!important;background:#1a3144!important;border:1px solid #3d596d!important;border-radius:10px!important;color:#edf6ff!important;padding:9px 12px!important;min-height:36px;box-shadow:none!important;cursor:pointer;text-decoration:none;white-space:normal}
+.ct-btn:disabled{opacity:.5;cursor:default}
+.ct-hero{position:relative;overflow:hidden;padding:24px 18px!important;border:1px solid #47647b!important;border-radius:16px!important;background:radial-gradient(ellipse at 95% 0,#29475f 0,transparent 60%),linear-gradient(135deg,#101e2d,#080f18)!important;margin:10px 0 16px!important;box-sizing:border-box;min-width:0}
+.ct-hero .ct-kicker{color:#e9c785!important;font:800 10px/1.3 system-ui!important;letter-spacing:1.6px}
+.ct-hero h1,#game .ct-hero h1{font:900 clamp(28px,8.7vw,36px)/1.02 system-ui!important;text-transform:uppercase!important;letter-spacing:-.045em!important;margin:10px 0 8px!important;color:#f2f7fb!important;overflow-wrap:normal!important;word-break:normal!important;white-space:normal!important;font-style:normal!important}
+.ct-hero p{font:400 13px/1.45 system-ui!important;color:#c6d4df!important;margin:0!important;overflow-wrap:break-word}
+.ct-panel{border:1px solid #344759!important;border-radius:12px!important;background:#14202c!important;padding:14px!important;margin:12px 0!important;min-width:0;box-shadow:none!important}
+.ct-panel h2{font:700 19px/1.2 system-ui!important;letter-spacing:-.3px!important;margin:0 0 12px!important;color:#edf5ff!important}
+.ct-panel h3{font:700 16px/1.25 system-ui!important;margin:8px 0!important;color:#edf5ff}
+.ct-panel p,.ct-muted{font:400 12px/1.45 system-ui!important;color:#b9cbd9!important}
+.ct-row{display:flex;align-items:center;gap:9px;justify-content:space-between;border-top:1px solid #344759;padding:12px 0;min-width:0}
+.ct-row>div{flex:1;min-width:0}.ct-row strong{display:block;font:700 13px/1.3 system-ui;color:#eaf3fd;overflow-wrap:break-word}.ct-row small{display:block;font:400 11px/1.4 system-ui;color:#aec0d0;margin-top:4px}.ct-row button{flex:none}
+.ct-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}.ct-tabs .ct-btn{flex:1 1 auto;font-size:11px!important;padding:7px!important}.ct-tabs .ct-btn[aria-pressed=true]{background:#214c60!important;border-color:#74a2bc!important;color:#e9f9ff!important}
+.ct-alert{border-left:3px solid #edc77d;background:#302b24;padding:12px;border-radius:7px;color:#f0d8ac!important}
+#ppw-account-profile.ppw-v22-account{width:min(calc(100% - 20px),480px)!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;padding:14px!important;border:1px solid #344759!important;border-radius:16px!important;background:#0c1520!important;color:#eaf2fa!important;box-sizing:border-box}
+#ppw-account-profile .ppw-pulse-panel{margin:12px 0!important;padding:14px!important;background:#14202c!important;border:1px solid #344759!important;border-radius:12px!important;box-shadow:none!important}
+#ppw-account-profile .ppw-pulse-panel h2{font:700 19px/1.2 system-ui!important;color:#edf5ff!important;margin:0 0 12px!important}
+#ppw-account-profile .ppw-pulse-panel p{font:400 12px/1.45 system-ui!important;color:#b9cbd9!important}
+#ppw-account-profile .ppw-access-form{display:grid;gap:8px}
+#ppw-account-profile .ppw-access-form input,#game .ppw-v22-access input{width:100%;box-sizing:border-box;min-height:44px;background:#101a28;color:#edf5ff;border:1px solid #43596f;border-radius:9px;padding:10px;font:400 16px/1.25 system-ui}
+#ppw-account-profile .ppw-access-button,#game .ppw-v22-access .ppw-access-button{font:700 13px/1.2 system-ui!important;min-height:44px;border-radius:10px!important;padding:10px!important}
+#game .ppw-v22-access{width:100%;max-width:510px;margin:0 auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+#game .ppw-v22-access>.ppw-access-mark{width:100px;height:auto;max-height:50px;object-fit:contain;margin:10px 0!important}
+#game .ppw-v22-access>.ppw-access-form{background:#14202c;border:1px solid #344759;border-radius:12px;padding:14px;display:grid;gap:10px}
+#game .ppw-v22-access .ppw-access-promotion{background:#14202c;border:1px solid #344759;border-radius:12px;padding:12px;margin:8px 0}
+#game .ppw-v22-access .ppw-access-promotion-info strong{font:700 15px/1.2 system-ui}
+#game .ppw-admin-centre .ppw-admin-panel{background:#14202c!important;border:1px solid #344759!important;border-radius:12px!important;padding:14px!important;margin:12px 0!important;box-shadow:none!important}
+#game .ppw-admin-centre .ppw-admin-panel h2{font:700 19px/1.2 system-ui!important;color:#edf5ff!important;letter-spacing:-.3px!important}
+#game .ppw-admin-centre .ppw-admin-panel p,#game .ppw-admin-centre .ppw-admin-small{font:400 12px/1.45 system-ui!important;color:#b9cbd9!important}
+#game .ppw-admin-centre :is(.ppw-admin-primary,.ppw-admin-secondary,.ppw-admin-tab){font:700 12px/1.2 system-ui!important;min-height:44px;border-radius:10px;padding:9px!important;white-space:normal;letter-spacing:0!important}
+#game .ppw-admin-centre .ppw-admin-primary{background:linear-gradient(145deg,#f7dd9e,#ce9c4d)!important;color:#18212a!important;border:1px solid #e1b66d!important}
+#game .ppw-admin-centre .ppw-admin-secondary{background:#1a3144!important;color:#eaf4ff!important;border:1px solid #3d596d!important}
+#game .ppw-admin-centre .ppw-admin-world-data>strong{display:block;font:700 14px/1.3 system-ui!important;color:#b5e4d6!important}
+#game .ct-stage{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #334556;font:400 13px/1.3 system-ui;color:#c6d5e0}
+#game .ct-stage i{display:grid;place-items:center;border:1px solid #3d596d;border-radius:50%;width:26px;height:26px;flex:none;font:700 11px/1 system-ui;color:#aebfce}
+#game .ct-stage[data-state=done] i{background:#214b42;color:#b5e4d6;border-color:#527f77}
+#game .ct-stage[data-state=current] i{background:#443821;color:#f5d797;border-color:#a4824d}
+#game .ppw-v22-wallet .ppw-kp-funds{background:linear-gradient(145deg,#312719,#17202b 75%)!important;border:1px solid #786340!important;border-radius:12px!important;padding:12px!important;margin:8px 0!important;box-shadow:none!important}
+#game .ppw-v22-wallet .ppw-kp-total{font:700 42px/1 system-ui!important;letter-spacing:-1.5px!important;color:#ffdfa1!important}
+#game .ppw-v22-wallet .ppw-kp-kicker,#game .ppw-v22-cosmetics .ppw-kp-kicker{font:800 10px/1.25 system-ui!important;letter-spacing:.1em!important;color:#e9c785!important}
+#game .ppw-v22-wallet .ppw-pulse-wallet-totals{grid-template-columns:1fr 1fr!important;gap:8px}
+#game .ppw-v22-wallet .ppw-pulse-world-metric{border:1px solid #344759!important;background:#14202c!important;box-shadow:none!important;padding:10px!important;border-radius:10px!important}
+#game .ppw-v22-wallet .ppw-pulse-world-metric strong{font:700 20px/1.2 system-ui!important;color:#f3d493!important}
+#game .ppw-v22-wallet .ppw-kp-grant .ppw-kp-button{width:100%;background:linear-gradient(145deg,#f7dd9e,#ce9c4d)!important;color:#18212a!important;border:1px solid #e1b66d!important}
+#game :is(.ppw-v22-wallet,.ppw-v22-cosmetics) .ppw-kp-button{font:700 12px/1.25 system-ui!important;min-height:40px;border-radius:10px!important;letter-spacing:0!important}
+#game :is(.ppw-v22-wallet,.ppw-v22-cosmetics) .ppw-kp-section{background:#14202c!important;border:1px solid #344759!important;border-radius:12px!important;padding:14px!important;gap:9px!important;box-shadow:none!important}
+#game :is(.ppw-v22-wallet,.ppw-v22-cosmetics) .ppw-kp-section h2{font:700 19px/1.2 system-ui!important;letter-spacing:-.3px!important}
+#game :is(.ppw-v22-wallet,.ppw-v22-cosmetics) .ppw-kp-muted{font:400 12px/1.45 system-ui!important;color:#b9cbd9!important}
+#game .ct-legacy-links{display:grid;gap:8px}
+#game .ct-legacy-link{display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none;background:#152a3c;border:1px solid #324c63;border-radius:10px;padding:12px;color:#edf5ff}
+#game .ct-legacy-link b{font:700 13px/1.2 system-ui}#game .ct-legacy-link small{font:400 11px/1.3 system-ui;color:#b9c7d8;text-align:right}
+#game .ppw-v22-cosmetics .ppw-pulse-studio{border:0;background:none;padding:0;box-shadow:none;margin:8px 0}
+#game .ppw-v22-cosmetics .ppw-pulse-studio-grid{display:flex;flex-wrap:wrap;gap:6px}
+#game .ppw-v22-cosmetics .ppw-pulse-studio-grid button{flex:1 1 30%;padding:8px!important;font-size:11px!important}
+#game .ppw-v22-cosmetics .ppw-pulse-studio-grid button[aria-pressed=true]{background:#214c60!important;border-color:#74a2bc!important;color:#e9f9ff!important}
+#game :is(.ppw-v22-wallet,.ppw-v22-cosmetics) [hidden]{display:none!important}
+@media(max-width:345px){.ct-head>span{font-size:8px;letter-spacing:.02em}.ct-hero{padding:18px 14px!important}.ct-hero h1,#game .ct-hero h1{font-size:27px!important}.ct-row{gap:6px}.ct-row button{padding:7px!important}}

@@ -556,12 +556,12 @@ export function mountStaffPage(root:HTMLElement,scope:Scope){
 }
 /** Header KP route: fetch the wallet only when the player opens it. */
 export function mountKayfabePage(root:HTMLElement,scope:Scope,onBack:()=>void,
- onAchievements:()=>void=()=>{window.location.hash=hostSectionHash("achievements");}){
+ onAchievements:()=>void=()=>{window.location.hash=hostSectionHash("achievements");},mode:"wallet"|"cosmetics"|"legacy"="legacy"){
  const call=createCardClient(scope);
  return mountKayfabeDesk(root,{
   load:()=>call("kpWorkspace"),claim:()=>call("kpClaimWeek"),
   apply:action=>call("kpAction",{...action}),back:onBack,backLabel:"← Back to World",
-  openAchievements:onAchievements
+  openAchievements:onAchievements,mode
  });
 }
 /** Independent lazy Trophy Room route; no extra read on World Home. */

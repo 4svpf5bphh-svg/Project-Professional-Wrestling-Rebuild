@@ -2,7 +2,9 @@
 export const HOST_SECTIONS=[
  {id:"home",label:"Promoter’s Office",glyph:"W",primary:true},
  {id:"news",label:"News",glyph:"N",primary:true},
- {id:"kayfabe",label:"Kayfabe Points",glyph:"★"},
+ {id:"kayfabe",label:"Kayfabe Points & Cosmetics",glyph:"★"},
+ {id:"wallet",label:"KP Wallet",glyph:"★"},
+ {id:"notifications",label:"Notifications",glyph:"◉"},
  {id:"achievements",label:"Achievements",glyph:"✦"},
  {id:"planner",label:"Plan",glyph:"P",primary:true},
  {id:"card",label:"The Card",glyph:"▤"},
@@ -98,7 +100,7 @@ export const HOST_MORE_GROUPS:readonly HostMenuGroup[]=[
   ["records","Record Book"],["hall-of-fame","Hall of Fame"],["annual-awards","Annual Awards"],
   ["world-moments","World Moments"]]},
  {label:"Collection & rewards",icon:"★",destinations:[
-  ["kayfabe","Kayfabe Points & Cosmetics"],["legends","Legends Vault"],
+  ["wallet","KP Wallet"],["kayfabe","Kayfabe Points & Cosmetics"],["notifications","Notifications"],["legends","Legends Vault"],
   ["collection","My Collection"],["achievements","Trophy Room"],["admin","Admin"]]}
 ];
 

@@ -44,6 +44,7 @@ import "../arena-pulse-management-v22.css";
 import {managementArtwork} from "../../../src/ui/v22-management-art.js";
 import {closeCinematic,cinematicPreferences,cinematicsEnabled,playCinematic} from "../../../src/ui/cinematic-player.js";
 import {renderFirstShowGuide} from "./first-show-guide.js";
+import {controlBar,controlHero,mountNotifications} from "../../../src/ui/control-v22.js";
 import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js";
 
 type SessionView={
@@ -205,7 +206,7 @@ function updateShellUnread(overview:PlayerWorldOverview){
   badge.textContent=typeof count==="number"&&count>0?String(Math.min(99,count)):"";
  }
  control.setAttribute("aria-label",typeof count==="number"&&count>0?
-  "Backstage unread · "+Math.min(99,count)+" messages at last check":"Open Backstage inbox");
+  "Notifications · "+Math.min(99,count)+" unread backstage messages at last check":"Open notifications");
 }
 function closeAccountProfile(){
  const dialog=document.querySelector<HTMLDialogElement>("#ppw-account-profile");
@@ -218,17 +219,17 @@ function openAccountProfile(){
  const promotion=session.overview.promotion;
  const current=session,sequence=sessionReadSequence;
  const dialog=document.createElement("dialog");
- dialog.id="ppw-account-profile";dialog.setAttribute("aria-labelledby","ppw-account-profile-title");
+ dialog.id="ppw-account-profile";dialog.classList.add("ppw-v22-account");dialog.setAttribute("aria-labelledby","ppw-account-profile-title");
  const top=el("header","ppw-pulse-profile-head");
  const close=button("Close",()=>dialog.close());
  close.className="ppw-pulse-secondary";
  const title=el("h1","","Promoter profile");title.id="ppw-account-profile-title";
  top.append(el("span","ppw-pulse-kicker","YOUR WORLD / ACCOUNT"),close);
- const hero=el("section","ppw-pulse-profile-hero");
- hero.append(title,el("p","","Your private identity and access."));
+ const hero=controlHero("YOUR WORLD / ACCOUNT","PROMOTER\nPROFILE","Your private identity and presentation preferences.","Promoter profile");hero.querySelector("h1")!.id=title.id;
  const profile=el("section","ppw-pulse-panel");
  profile.append(el("h2","","Account identity"),
-  el("strong","",promotion.name),
+  el("strong","",current.ownerName??promotion.name),
+  el("p","",promotion.name),
   el("p","",current.overview.world.name+" · Y"+current.overview.world.year+" W"+current.overview.world.week));
  const form=document.createElement("form");
  form.className="ppw-access-form";
@@ -259,12 +260,15 @@ function openAccountProfile(){
  };
  const links=el("section","ppw-pulse-panel");
  links.append(el("h2","","Your account"));
- const wallet=button("Kayfabe Points & Cosmetics",()=>{dialog.close();openSection("kayfabe");});
+ const wallet=button("KP Wallet",()=>{dialog.close();openSection("wallet");});
+ const cosmetics=button("Presentation Studio",()=>{dialog.close();openSection("kayfabe");});
+ const opening=button("Replay opening cinematic",()=>playCinematic("opening"));
  const achievements=button("Trophy Room",()=>{dialog.close();openSection("achievements");});
  const signout=button("Sign out",()=>void signOut());
  signout.className="ppw-shell-signout ppw-pulse-secondary";
- links.append(wallet,achievements,signout);
- dialog.append(top,hero,profile,cinematicPreferences({worldId:current.worldId,playerId:current.playerId}),links);
+ links.append(wallet,cosmetics,achievements,signout);
+ if(current.canManualAdvance||current.canAiBenchmark)links.append(button("Control Room",()=>{dialog.close();openSection("admin");}));
+ const presentation=cinematicPreferences({worldId:current.worldId,playerId:current.playerId});presentation.append(opening);dialog.append(top,hero,profile,presentation,links);
  dialog.addEventListener("close",()=>dialog.remove(),{once:true});
  document.body.append(dialog);dialog.showModal();close.focus();
 }
@@ -580,7 +584,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   case "business-territories":mountBusinessPage(view,scope);break;
   case "staff":mountStaffPage(view,scope);break;
   case "showtime":case "admin":{
-   const context={csrfToken:session.csrfToken,
+   const context={csrfToken:session.csrfToken,back,
     benchmarkOnly:!session.canManualAdvance&&!!session.canAiBenchmark,
     showtime:section==="showtime"?{
      book:()=>openSection("planner"),results:()=>openSection("results"),home:back,
@@ -605,9 +609,10 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    mountIndustryPage(view,scope,pendingLegends??undefined,openResults);
    pendingLegends=null;break;
    case "collection":mountCollectionPage(view,scope);break;
-   case "achievements":mountAchievementsPage(view,scope,()=>openSection("home"),()=>openSection("kayfabe"));break;
+   case "achievements":mountAchievementsPage(view,scope,()=>openSection("home"),()=>openSection("wallet"));break;
    case "news":mountIndustryPage(view,scope,undefined,openResults);break;
-  case "kayfabe":mountKayfabePage(view,scope,()=>openSection("home"),()=>openSection("achievements"));break;
+  case "wallet":case "kayfabe":mountKayfabePage(view,scope,back,()=>openSection("achievements"),section==="wallet"?"wallet":"cosmetics");break;
+  case "notifications":{const call=createCardClient(scope);mountNotifications(view,{initial:session.overview,load:()=>call("overview"),dismiss:ids=>ids.length===1?call("dismissAttention",{attentionId:ids[0]}):call("dismissAttentionBatch",{attentionIds:ids}),open:route=>openSection(route),back});break;}
   case "calendar":mountCalendarPage(view,scope,back,openBooking);break;
   case "results":{
     const showId=readResultsHistory(history.state,scope.worldId,scope.promotionId);
@@ -711,11 +716,11 @@ async function loadSession(){
   const signout=button("Sign out",()=>void signOut());
   signout.className="ppw-shell-signout";
   if(session.overview.membership==="ACTIVE"&&session.overview.promotion){
-   const kp=button("★ KP",()=>openSection("kayfabe"));
+   const kp=button("★ KP",()=>openSection("wallet"));
    kp.className="ppw-shell-kp";kp.setAttribute("aria-label","Open your KP wallet");
    actions.append(kp);
    if(session.ownerName!==null){
-    const inbox=button("",()=>openSection("backstage","UNREAD"));
+    const inbox=button("",()=>openSection("notifications"));
     inbox.className="ppw-shell-inbox ppw-shell-icon";inbox.append(accountGlyph("bell"));
     const unread=el("span","ppw-shell-unread");unread.hidden=true;unread.setAttribute("aria-hidden","true");inbox.append(unread);
     const profile=button("",openAccountProfile);profile.className="ppw-shell-icon ppw-shell-profile";
@@ -790,13 +795,10 @@ function presentOpening(){
 }
 function showLogin(){
  game.replaceChildren();
- const card=el("section","ppw-access-panel");
- const mark=ppwLogo("ppw-access-mark");
- mark.alt="";mark.setAttribute("aria-hidden","true");
- card.append(mark,el("span","ppw-access-kicker","PPW / YOUR WORLD"),
-  el("h1","","Enter the locker room"),
-  el("p","ppw-access-muted",
-   "Sign in using your private wrestler-promoter access code. Each player manages a separate promotion in one shared World."));
+ document.documentElement.dataset.ppwScreen="onboarding";
+ const card=el("section","ppw-access-panel ppw-v22-access");
+ const mark=ppwLogo("ppw-access-mark");mark.alt="";mark.setAttribute("aria-hidden","true");card.append(mark,controlHero("PPW / YOUR WORLD","ENTER THE\nLOCKER ROOM","Private access. One shared wrestling World.","Enter the locker room"));
+ card.append(el("p","ppw-access-muted","Sign in using your private player ID and access code."));
  const form=document.createElement("form");form.className="ppw-access-form";
  const identity=document.createElement("input");
  identity.type="text";identity.autocomplete="username";identity.maxLength=200;
@@ -823,11 +825,9 @@ function showLogin(){
 /** First-time identity is a display name, never a replacement for the signed-in player ID. */
 function showOwnerName(){
  if(!session)return;
- const card=el("section","ppw-access-panel");
- card.append(el("span","ppw-access-kicker","PPW / NEW PROMOTER"),
-  el("h1","","What's your name?"),
-  el("p","ppw-access-muted",
-   "Journalists, staff and the wrestling World will address you by this name. Your private sign-in stays unchanged."));
+ document.documentElement.dataset.ppwScreen="onboarding";
+ const card=el("section","ppw-access-panel ppw-v22-access");
+ const mark=ppwLogo("ppw-access-mark");mark.alt="";mark.setAttribute("aria-hidden","true");card.append(mark,controlHero("PPW / NEW PROMOTER","YOUR\nIDENTITY","Your private sign-in stays unchanged.","What's your name?"));
  const form=document.createElement("form");form.className="ppw-access-form";
  const name=document.createElement("input");
  name.type="text";name.required=true;name.maxLength=48;
@@ -854,11 +854,10 @@ function showOwnerName(){
 /** Rebranding is optional and never alters the immutable promotion ID. */
 function showTakeoverBrand(promotionId:string,originalName:string){
  if(!session)return;
- const card=el("section","ppw-access-panel");
- card.append(el("span","ppw-access-kicker","PPW / YOUR PROMOTION"),
-  el("h1","","Make it yours"),
-  el("p","ppw-access-muted",
-   "You're the owner of "+originalName+". Keep its famous name or rebrand it. Championships and history follow the same promotion."));
+ document.documentElement.dataset.ppwScreen="onboarding";
+ const card=el("section","ppw-access-panel ppw-v22-access");
+ const mark=ppwLogo("ppw-access-mark");mark.alt="";mark.setAttribute("aria-hidden","true");card.append(mark,controlHero("PPW / YOUR PROMOTION","MAKE IT\nYOURS","Keep the original identity or choose a new name.","Make it yours"));
+ card.append(el("p","ppw-access-muted","You are the owner of "+originalName+". Championships and history follow the same promotion."));
  const form=document.createElement("form");form.className="ppw-access-form";
  const name=document.createElement("input");name.type="text";name.maxLength=56;
  name.required=true;name.value=originalName;
@@ -883,11 +882,10 @@ function showTakeoverBrand(promotionId:string,originalName:string){
 }
 function showJoin(){
  if(!session)return;
- const card=el("section","ppw-access-panel");
- card.append(el("span","ppw-access-kicker","PPW / WORLD INVITATION"),
-  el("h1","","Join "+session.overview.world.name),
-  el("p","ppw-access-muted",
-   "Your invitation is verified. Join the shared World to pick a promotion."));
+ document.documentElement.dataset.ppwScreen="onboarding";
+ const card=el("section","ppw-access-panel ppw-v22-access");
+ const mark=ppwLogo("ppw-access-mark");mark.alt="";mark.setAttribute("aria-hidden","true");card.append(mark,controlHero("PPW / WORLD INVITATION","ENTER THE\nLOCKER ROOM","Private access. One shared wrestling World.","Join "+session.overview.world.name));
+ card.append(el("p","ppw-access-muted","Your invitation is verified. Join "+session.overview.world.name+" to pick a promotion."));
  const join=button("Join World",async()=>{
   join.disabled=true;
   try{
@@ -910,11 +908,9 @@ function showJoin(){
 }
 function showClaim(){
  if(!session)return;
- const card=el("section","ppw-access-panel");
- card.append(el("span","ppw-access-kicker","PPW / CHOOSE YOUR PROMOTION"),
-  el("h1","","Pick a promotion"),
-  el("p","ppw-access-muted",
-   "One promotion per manager. Other players' claims are protected by the World revision."));
+ document.documentElement.dataset.ppwScreen="onboarding";
+ const card=el("section","ppw-access-panel ppw-v22-access");
+ const mark=ppwLogo("ppw-access-mark");mark.alt="";mark.setAttribute("aria-hidden","true");card.append(mark,controlHero("PPW / CHOOSE YOUR PROMOTION","CHOOSE YOUR\nPROMOTION","One promotion per manager.","Pick a promotion"));
  if(!session.availablePromotions.length){
   card.append(el("p","ppw-access-muted","No unclaimed promotions are currently available."),
    button("Refresh World",()=>void loadSession()));
