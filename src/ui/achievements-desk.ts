@@ -1,3 +1,4 @@
+import {v22RewardsNav,v22Emblem} from "./v22-heritage-ui.js";
 /** Standalone, on-demand Trophy Room for certified promoter achievements.
  *  No polling, browser persistence, prize purchasing or World writes.
  */
@@ -78,7 +79,7 @@ export function mountAchievementDesk(root:HTMLElement,port:TrophyRoomPort){
    el("span","ppw-trophy-kicker","THE PROMOTER LEGACY"),
    el("h1","","TROPHY ROOM"),
    el("p","ppw-trophy-subhead","Your achievements are earned through wrestling history, not bought in the shop."));
-  root.append(header);
+  header.classList.add("ppw-v22-heritage-mast");header.append(v22Emblem("trophy"));root.append(header,v22RewardsNav("achievements"));
   if(error)root.append(el("p","ppw-trophy-error",error));
   if(!view){
    root.append(el("p","ppw-trophy-muted",busy?"Checking your completed World records…":"There are no achievements to show."));

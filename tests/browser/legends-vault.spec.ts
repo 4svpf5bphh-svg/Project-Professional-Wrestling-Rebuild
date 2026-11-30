@@ -56,6 +56,10 @@ test("Legends Vault lazy-loads, honours mystery hints and replays offline unlock
  await page.getByRole("button",{name:"Discovered (1)"}).click();
  await expect(page.locator(".ppw-legend-tile:visible")).toHaveCount(1);
  await expect(page.getByRole("button",{name:"Discovered (1)"})).toHaveAttribute("aria-pressed","true");
+ await page.getByRole("searchbox",{name:"Search Legends"}).fill("does not exist");
+ await expect(page.locator(".ppw-legend-tile:visible")).toHaveCount(0);
+ await page.getByRole("searchbox",{name:"Search Legends"}).clear();
+ await expect(page.locator(".ppw-legend-tile:visible")).toHaveCount(1);
  await page.getByRole("button",{name:"Locked (2)"}).click();
  await expect(page.locator(".ppw-legend-tile:visible")).toHaveCount(2);
  await page.getByRole("button",{name:"All (3)"}).click();

@@ -1,3 +1,4 @@
+import {v22RewardsNav,v22Emblem} from "./v22-heritage-ui.js";
 /** Kayfabe Points: an on-demand, account-owned collection and identity desk.
  * No polling, extra global navigation, or generic wrestler-card catalogue.
  */
@@ -92,7 +93,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
   head.append(el("span","ppw-kp-kicker","YOUR PERSONAL LEGACY"),
    el("h1","","Kayfabe Points"),
    el("p","ppw-kp-muted","Earned account-wide. A creative collection, never a shortcut to winning."));
-  root.append(head);
+  head.classList.add("ppw-v22-heritage-mast");head.append(v22Emblem("wallet"));root.append(head,v22RewardsNav("kayfabe"));
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(notice)root.append(el("p","ppw-alert ppw-success",notice));
   if(!view){

@@ -1,3 +1,4 @@
+import {v22RewardsNav,v22Emblem} from "./v22-heritage-ui.js";
 /** Industry Legends Vault: no extra navigation bar or asset fakery.
  * One reviewed image asset is used for reveal and private album at every size.
  */
@@ -104,6 +105,11 @@ function showLegendCardViewer(view:LegendsVaultView,
  });
  showLegendPortal(overlay);
 }
+function decorateVaultMast(mast:HTMLElement,view:LegendsVaultView,ownedOnly:boolean){
+ mast.classList.add("ppw-v22-vault-mast");const fan=el("span","ppw-v22-card-fan");fan.setAttribute("aria-hidden","true");
+ const cards=view.entries.filter(x=>x.unlocked&&x.cardAsset&&(!ownedOnly||x.collected)).slice(0,3);for(const item of cards){const art=cardGraphic(item);if(art){art.alt="";fan.append(art);}}
+ if(!cards.length)fan.append(v22Emblem("award"));mast.append(fan);
+}
 export interface LegendAlbumState {
  page:string;query:string;sort:"CATALOGUE"|"OWNED_FIRST"|"NAME";sheet:number;
 }
@@ -128,7 +134,7 @@ export function drawLegendAlbum(
  history.className="ppw-legend-button ppw-collection-back";
  history.href="#/records";history.textContent="World Records";
  history.setAttribute("aria-label","World Record Book");
- mast.append(back,history);target.append(mast);
+ mast.append(back,history);decorateVaultMast(mast,view,true);target.append(mast,v22RewardsNav("collection"));
  const owned=view.entries.filter(x=>x.collected);
  const cabinet=el("section","ppw-legend-collection ppw-album");
  // The page title above is the heading; don't duplicate it in the cabinet.
@@ -329,12 +335,16 @@ export function drawLegendsVault(
   const bar=document.createElement("progress");bar.max=entries.length;bar.value=count;
   bar.setAttribute("aria-label",(title[tier]??tier)+" discoveries");tile.append(bar);tiers.append(tile);
  }
- progress.append(tiers);target.append(mast,progress,collectionLink);
+ progress.append(tiers);decorateVaultMast(mast,view,false);target.append(mast,v22RewardsNav("legends"),progress,collectionLink);
+ const newest=[...view.entries].filter(x=>x.unlocked&&x.year!=null&&x.week!=null).sort((a,b)=>(b.year!-a.year!)||(b.week!-a.week!))[0];
+ if(newest){const recent=el("article","ppw-v22-latest-discovery");const art=cardGraphic(newest);if(art){art.alt="";recent.append(art);}const info=el("div","");info.append(el("small","","LATEST WORLD DISCOVERY"),el("strong","",newest.name??"Discovered Legend"),el("span","",title[newest.tier]+" · Y"+newest.year+" W"+newest.week));recent.append(info);target.append(recent);}
  // Large rosters must be scannable on iPhone without losing mystery or tier context.
  // Filter state survives a redraw, but remains local to this Vault, not in Neon.
  const controls=el("nav","ppw-legend-filters");
  controls.setAttribute("aria-label","Filter Legends by tier or discovery");
  let filter=target.dataset.legendFilter??"ALL";
+ let query=target.dataset.legendQuery??"";
+ const search=document.createElement("input");search.type="search";search.placeholder="Search disclosed Legends";search.setAttribute("aria-label","Search Legends");search.value=query;search.className="ppw-v22-legend-search";
  const filters=[["ALL","All ("+view.entries.length+")"],
   ["LOCKED","Locked ("+view.entries.filter(x=>!x.unlocked).length+")"],
   ["DISCOVERED","Discovered ("+view.entries.filter(x=>x.unlocked).length+")"],
@@ -347,7 +357,7 @@ export function drawLegendsVault(
    section.querySelectorAll<HTMLElement>(".ppw-legend-tile").forEach(tile=>{
     const shown=(filter==="ALL"||filter===section.dataset.tier||
      filter==="DISCOVERED"&&tile.dataset.unlocked==="true"||
-     filter==="LOCKED"&&tile.dataset.unlocked==="false");
+     filter==="LOCKED"&&tile.dataset.unlocked==="false")&&(!query||tile.querySelector("h3")?.textContent?.toLowerCase().includes(query.toLowerCase())===true);
     tile.hidden=!shown;
     if(shown)sectionVisible++;
    });
@@ -365,7 +375,7 @@ export function drawLegendsVault(
   b.classList.add("ppw-legend-filter-button");
   controls.append(b);buttons.set(key,b);
  }
- target.append(controls);
+ search.oninput=()=>{query=search.value.trim();target.dataset.legendQuery=query;applyFilter();};target.append(search,controls);
  for(const tier of order){
   const section=el("section","ppw-legend-tier");
   section.dataset.tier=tier;

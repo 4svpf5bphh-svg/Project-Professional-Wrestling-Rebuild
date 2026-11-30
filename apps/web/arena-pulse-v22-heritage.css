@@ -26,3 +26,24 @@
 .ppw-v22-record-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media(min-width:500px){.ppw-v22-world-links{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:345px){#game .ppw-industry-record-row:is(.ppw-promotion-record-row,.ppw-industry-world-rank){grid-template-columns:22px 32px minmax(0,1fr) auto;gap:5px}.ppw-v22-record-portrait{width:32px;height:39px}}
+
+/* V18 collection fan uses only currently revealed canonical card art. */
+#game .ppw-v22-vault-mast{position:relative;isolation:isolate;overflow:hidden;min-height:180px;padding:16px;border:1px solid #a58955;border-radius:18px;background:linear-gradient(130deg,#383128,#142638)}
+#game .ppw-v22-vault-mast h2{max-width:66%;font:900 clamp(24px,7.5vw,34px)/1.1 Georgia,serif;color:#fff2d6;text-transform:uppercase;letter-spacing:-.025em}
+#game .ppw-v22-vault-mast p{max-width:67%;font-size:11px;color:#c3d3df}
+.ppw-v22-card-fan{position:absolute;right:0;top:15%;width:38%;height:75%;z-index:-1;pointer-events:none}
+.ppw-v22-card-fan img{position:absolute;right:5%;top:6%;width:85%!important;height:86%;object-fit:contain;border-radius:8px;filter:drop-shadow(0 3px 5px #000)}
+.ppw-v22-card-fan img:first-child{transform:rotate(-17deg) translateX(-17%);opacity:.8}
+.ppw-v22-card-fan img:nth-child(2){transform:rotate(13deg) translateX(10%);opacity:.9}
+.ppw-v22-card-fan img:last-child{transform:rotate(-3deg);opacity:1}
+.ppw-v22-card-fan .ppw-v22-heritage-emblem{width:90%;right:0;bottom:8%;max-width:none}
+.ppw-v22-latest-discovery{display:flex;gap:12px;align-items:center;padding:12px;margin:12px 0;border:1px solid #a58955;background:linear-gradient(125deg,#302c32,#142638);border-radius:15px}
+.ppw-v22-latest-discovery img{width:64px!important;max-height:91px;object-fit:contain;border-radius:7px}
+.ppw-v22-latest-discovery>div{min-width:0;display:grid;gap:5px}
+.ppw-v22-latest-discovery small{font-size:10px;color:#f6cf79;letter-spacing:.12em}
+.ppw-v22-latest-discovery strong{font-size:18px;color:#f2f7ff}
+.ppw-v22-latest-discovery span{font-size:11px;color:#a7bacb}
+#game .ppw-v22-legend-search{box-sizing:border-box;width:100%;min-height:44px;margin:8px 0;background:#102030;border:1px solid #38576e;border-radius:12px;padding:10px;color:#f2f7ff}
+#game .ppw-trophy-room .ppw-trophy-counts{gap:6px}
+#game .ppw-trophy-room .ppw-trophy-count,#game .ppw-kp .ppw-kp-funds{background:#142638;border-color:#38576e;border-radius:15px}
+#game .ppw-kp .ppw-kp-total{color:#f6cf79}
