@@ -119,7 +119,8 @@ export function drawLegendAlbum(
  clearLegendRevealPortal();target.replaceChildren();
  const mast=el("header","ppw-legend-mast ppw-collection-mast");
  const hero=el("section","ppw-v22-collection-hero");
- hero.append(el("span","ppw-legend-kicker","THE PPW LEGACY SERIES"),el("h1","","My Collection"),el("p","","Wrestling history, one card at a time."),el("small","","◆ FOUR TIERS"));
+ const collectionTitle=el("h1","","My");collectionTitle.append(document.createElement("br"),document.createTextNode("Collection"));
+ hero.append(el("span","ppw-legend-kicker","THE PPW LEGACY SERIES"),collectionTitle,el("p","","Wrestling history, one card at a time."),el("small","","◆ FOUR TIERS"));
  const fan=el("div","ppw-v22-collection-fan");fan.setAttribute("aria-hidden","true");
  for(const item of view.entries.filter(x=>x.collected&&x.unlocked&&x.cardAsset).slice(0,3)){const art=cardGraphic(item);if(art)fan.append(art);}
  hero.append(fan);mast.append(hero);
@@ -131,7 +132,10 @@ export function drawLegendAlbum(
  history.className="ppw-legend-button ppw-collection-back";
  history.href="#/records";history.textContent="World Records";
  history.setAttribute("aria-label","World Record Book");
- mast.append(back,history);target.append(mast);
+ const links=el("nav","ppw-v22-collection-links");links.setAttribute("aria-label","Legacy and rewards");
+ const current=el("span","ppw-v22-collection-current","My Collection");current.setAttribute("aria-current","page");
+ const cosmetics=document.createElement("a");cosmetics.className="ppw-legend-button ppw-collection-back";cosmetics.href="#/kayfabe";cosmetics.textContent="Cosmetics & KP";
+ links.append(back,current,cosmetics,history);mast.append(links);target.append(mast);
  const owned=view.entries.filter(x=>x.collected);
  const cabinet=el("section","ppw-legend-collection ppw-album");
  // The page title above is the heading; don't duplicate it in the cabinet.
@@ -150,7 +154,7 @@ export function drawLegendAlbum(
  fill.style.width=(owned.length/Math.max(1,view.entries.length)*100)+"%";
  meter.append(fill);
  const metrics=el("div","ppw-v22-collection-metrics");
- const discoveries=el("div","ppw-v22-collection-metric");discoveries.append(el("small","","World discoveries"),el("strong","",view.entries.filter(x=>x.unlocked).length+" / "+view.entries.length));
+ const discoveries=el("div","ppw-v22-collection-metric");const discovered=view.entries.filter(x=>x.unlocked).length;const discoveryTrack=el("div","ppw-album-progress");const discoveryFill=el("span","ppw-album-progress-ink");discoveryFill.style.width=(100*discovered/Math.max(1,view.entries.length))+"%";discoveryTrack.append(discoveryFill);discoveries.append(el("small","","World discoveries"),el("strong","",discovered+" / "+view.entries.length),discoveryTrack);
  const ownedMetric=el("div","ppw-v22-collection-metric");ownedMetric.append(headline,meter);metrics.append(discoveries,ownedMetric);
  // Put genuine owned cards before filters, especially on a 320px iPhone.
  // The shelf is a limited view of the SAME current-world KP receipts.

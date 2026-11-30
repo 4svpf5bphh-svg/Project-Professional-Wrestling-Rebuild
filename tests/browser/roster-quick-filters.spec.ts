@@ -64,6 +64,7 @@ for(const width of [320,390,1280])test(`${width}px roster quick chips follow boo
  await expect(frame.locator(":scope > .ppw-talent-search")).toBeVisible();
  await expect(frame.locator(":scope > .ppw-talent-sort-row")).toBeVisible();
  await expect(frame.locator(":scope > .ppw-talent-chip-row")).toBeVisible();
+ await page.getByRole("button",{name:"Refine filters"}).click();
  const chips=frame.getByRole("group",{name:"Quick roster filters · this page"});
  for(const name of ["Champions","Tag Teams","Trios","Stables"])
   await expect(chips.getByRole("button",{name,exact:true})).toBeVisible();

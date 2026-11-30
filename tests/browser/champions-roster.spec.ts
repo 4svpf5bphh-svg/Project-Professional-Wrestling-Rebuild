@@ -27,6 +27,7 @@ for(const width of [320,390,1280]){
    }:{}});
   });
   await page.goto("/#/roster");
+  await page.getByRole("button",{name:"Refine filters"}).click();
   const chips=page.getByRole("group",{name:"Quick roster filters · this page"});
   await expect(page.getByRole("navigation",{name:"Roster divisions"})).toHaveCount(0);
   await expect(chips.getByRole("button",{name:"Champions",exact:true})).toHaveCount(1);

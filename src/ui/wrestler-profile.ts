@@ -195,7 +195,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   const manage=el("section","ppw-profile-manage ppw-v22-dossier-next");
   const actionbar=el("div","ppw-v22-dossier-actionbar");
   manage.dataset.status=status.kind;
-  manage.append(el("h2","","What’s next"));
+  const nextHeading=el("h2","","What’s next");nextHeading.setAttribute("aria-label","Your next move");manage.append(nextHeading);
   // Signed talent needs the buttons, not an explanation of the booking rules.
   if(status.kind!=="SIGNED")manage.append(
    el("strong","ppw-profile-manage-status",status.headline),
@@ -229,7 +229,11 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     root.querySelector<HTMLElement>("#wrestler-career-development")?.focus();
    });
   if(actions.childElementCount){
-   for(const control of Array.from(actions.children))if(["Book on this week's show","Talk in Backstage","Manage contract"].includes(control.textContent??""))actionbar.append(control);
+   for(const control of Array.from(actions.children)){
+    const label=control.textContent??"";
+    const short=({"Book on this week's show":"Book","Talk in Backstage":"Backstage","Manage contract":"Contract"} as Record<string,string>)[label];
+    if(short){control.setAttribute("aria-label",label);control.textContent=short;control.setAttribute("data-v22-short-action",short);actionbar.append(control);}
+   }
    if(actions.childElementCount)manage.append(actions);
   }
   if(view.onYourRoster&&(port.openProgrammes||port.openTagTeams||port.openStables)){
@@ -316,7 +320,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   }
   // The list cards have no duplicate stat bars. The profile displays the
   // authoritative complete attributes immediately, once, in one section.
-  const attrs=section("In-ring abilities");
+  const attrs=section("In the ring");
   attrs.classList.add("ppw-profile-attributes");
   if(view.medicalWeeksRemaining!=null)
   attrs.append(el("p","ppw-profile-message",
@@ -343,14 +347,14 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    ["Morale",view.morale],["Fatigue",view.fatigue],["Wear",view.wear]
   ]);
   if(view.overness!=null){
-   const audience=section("Audience connection");
+   const audience=section("Audience connection");audience.classList.add("ppw-v22-dossier-audience");
    const report=view.overness>=75?"A strong connection with the crowd":
     view.overness>=55?"The crowd is warming to this act":"Still building a live following";
    const panel=el("div","ppw-pulse-audience-panel"),gauge=el("div","ppw-pulse-overness-gauge");
    gauge.style.setProperty("--overness",Math.max(0,Math.min(100,view.overness))+"%");
    gauge.append(el("strong","",fmt(view.overness)),el("small","","Overness"));
    const detail=el("div","ppw-pulse-audience-copy");
-   for(const [label,value] of [["Popularity",view.popularity],["Recognition",view.recognition],["Momentum",view.momentum]] as const){const line=el("div","ppw-v22-dossier-stat");line.append(el("span","",label),el("strong","",fmt(value)));detail.append(line);}
+   for(const [label,value] of [["Popularity",view.popularity],["Recognition",view.recognition],["Momentum",view.momentum]] as const){const line=el("div","ppw-v22-dossier-stat");line.append(el("span","",label),el("strong","",fmt(value)+(label!=="Momentum"&&value!=null?"/100":"")));if(label!=="Momentum"&&value!=null){const track=el("span","ppw-v22-dossier-meter");const fill=el("i");fill.style.width=Math.max(0,Math.min(100,value))+"%";track.append(fill);line.append(track);}detail.append(line);}
    detail.append(el("small","",report));
    panel.append(gauge,detail);audience.append(panel);
    if(view.momentum!=null)audience.append(el("p","ppw-profile-info",view.momentum>=70?

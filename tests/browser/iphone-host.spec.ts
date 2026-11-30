@@ -478,6 +478,7 @@ test("Tag partner cards and roster disciplines stay fast without person-by-perso
  const controls=page.locator(".ppw-directory-filters .ppw-talent-controls");
  await expect(controls).toBeVisible();
  await expect(page.getByRole("navigation",{name:"Roster divisions"})).toHaveCount(0);
+ await page.getByRole("button",{name:"Refine filters"}).click();
  const rosterChips=controls.getByRole("group",{name:"Quick roster filters · this page"});
  await expect(rosterChips.getByRole("button",{name:"Trios"})).toBeVisible();
  await expect(rosterChips.getByRole("button",{name:"Stables"})).toBeVisible();

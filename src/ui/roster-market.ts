@@ -65,7 +65,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
  // disclosure across server refreshes without storing private World data.
  let filtersExpanded=false,attributesExpanded=false;
  let cardLens:"AUDIENCE"|"ABILITY"|"CONTRACTS"="AUDIENCE";
- let comparing=false;const compared=new Set<string>();
+ let comparing=false,quickFiltersOpen=false;const compared=new Set<string>();
  const ready=(p:WrestlerDirectoryData["people"][number])=>p.medicalWeeksRemaining==null&&!(p.startsInWeeks&&p.startsInWeeks>0)&&(p.remainingDates===null||p.remainingDates>0);
  // Like the booking picker, these act on the loaded roster page only.
  // Server-backed division, role, search and sort remain comprehensive.
@@ -470,12 +470,15 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   if(filter.view==="ROSTER"){
    const compare=btn("Compare",()=>{comparing=!comparing;compared.clear();render();});compare.classList.add("ppw-v22-roster-compare");compare.setAttribute("aria-pressed",String(comparing));head.append(compare);
   }
+  if(filter.view==="ROSTER")head.querySelector("p")?.remove();
   root.append(head);
   if(filter.view==="ROSTER"&&view&&!loading){
    const summary=el("section","ppw-v22-roster-summary");summary.setAttribute("aria-label","Roster availability on this page");
    const available=view.people.filter(ready).length;
    for(const [name,value,kind] of [["Signed talent",view.people.length,""],["Available",available,"ready"],["Need attention",view.people.length-available,"attention"]] as const){const cell=el("div",kind);cell.append(el("strong","",String(value)),el("small","",name));summary.append(cell);}
-   root.append(summary,el("p","ppw-v22-roster-scope","This loaded page · use search or paging for more talent"));
+   summary.title="This loaded page · use search or paging for more talent";
+   if(view.hasMore||filter.offset||filter.search||filter.division!=="ALL"||filter.role!=="ALL"||filter.contract!=="ALL")summary.firstElementChild?.querySelector("small")?.replaceChildren("Talent on this page");
+   root.append(summary);
   }
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(success)root.append(el("p","ppw-alert ppw-success",success));
@@ -483,13 +486,15 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   const searchRow=el("div","ppw-directory-search-row");
   const search=document.createElement("input");
   search.type="search";search.placeholder=filter.view==="ROSTER"?
-   "Search your roster":"Search wrestlers";
+   "Find a wrestler":"Search wrestlers";
   search.setAttribute("aria-label","Search wrestlers");
   search.value=filter.search??"";search.maxLength=70;
   search.oninput=()=>{filter.search=search.value;};
   search.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();pick({search:search.value});}};
   if(filter.view==="ROSTER"){const icon=el("span","ppw-v22-search-icon","");icon.setAttribute("aria-hidden","true");searchRow.append(icon);}
-  searchRow.append(search,btn("Search",()=>pick({search:search.value})));
+  const searchButton=btn("Search",()=>pick({search:search.value}));
+  if(filter.view==="ROSTER"){searchButton.classList.add("ppw-v22-search-submit");searchButton.textContent="↵";searchButton.setAttribute("aria-label","Search");}
+  searchRow.append(search,searchButton);
   const chips=el("div","ppw-directory-chips");
   chips.setAttribute("role","group");
   chips.setAttribute("aria-label","Quick roster filters · this page");
@@ -497,6 +502,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    const button=btn(name,cb);
    button.className+=" ppw-directory-quick-chip";
    button.setAttribute("aria-pressed",String(selected));
+   if(filter.view==="ROSTER"&&!["All","Men","Women"].includes(name)){button.classList.add("ppw-v22-extra-chip");button.hidden=!quickFiltersOpen;}
    chips.append(button);
   };
   addChip("All",()=>{
@@ -536,7 +542,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   }
   const sortOptions=filter.view==="ROSTER"?[
    ["ROLE","By card role"],["NAME","Name"],["POPULARITY","Popularity"],
-   ["RECOGNITION","Recognition"],["MOMENTUM","Momentum"],
+   ["RECOGNITION","Recognition"],["MOMENTUM","Momentum"],["OVERNESS","Overness"],
    ["DATES_LOW","Dates remaining: lowest"],["DATES_HIGH","Dates remaining: highest"],
    ["EXPIRY","Expires soonest"],["PAY_LOW","Wage: lowest"],
    ["PAY_HIGH","Wage: highest"],["FEE_LOW","Appearance fee: lowest"],
@@ -547,7 +553,15 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    ["MOMENTUM","Momentum"],["OVERNESS","Overness"],["VALUE","Value: lowest"]
   ] as const;
   const sortRow=el("div","ppw-directory-sort-row");
-  sortRow.append(selection("Sort by",sortOptions,
+  if(filter.view==="ROSTER"){
+   const sorting=btn("↗",()=>{
+    const sheet=document.createElement("dialog");sheet.className="ppw-v22-sort-sheet";sheet.setAttribute("aria-label","Sort wrestlers");sheet.append(el("h2","","Sort wrestlers"));
+    for(const [id,label] of sortOptions){const choice=btn(label,()=>{sheet.close();pick({sort:id});});choice.setAttribute("aria-pressed",String(filter.sort===id));sheet.append(choice);}
+    sheet.append(btn("Done",()=>sheet.close()));sheet.onclose=()=>{sheet.remove();sorting.focus();};document.body.append(sheet);sheet.showModal();
+   });sorting.setAttribute("aria-label","Sort wrestlers");sorting.title=sortOptions.find(x=>x[0]===filter.sort)?.[1]??"Name";
+   const more=btn("☷",()=>{quickFiltersOpen=!quickFiltersOpen;render();root.querySelector<HTMLButtonElement>(".ppw-v22-filter-toggle")?.focus({preventScroll:true});});more.classList.add("ppw-v22-filter-toggle");more.setAttribute("aria-label","Refine filters");more.setAttribute("aria-expanded",String(quickFiltersOpen));
+   sortRow.append(sorting,more);controls.dataset.expanded=String(quickFiltersOpen);
+  }else sortRow.append(selection("Sort by",sortOptions,
    sortOptions.some(x=>x[0]===filter.sort)?filter.sort??"NAME":
     filter.view==="ROSTER"?"NAME":"INTEREST",sort=>pick({sort})),
    selection("Division",[
@@ -566,6 +580,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   // A quick Free Agents tap must not expand the advanced filter form.
   // The summary still displays the active count until the player opens it.
   refinements.open=filtersExpanded;
+  if(filter.view==="ROSTER")refinements.hidden=!quickFiltersOpen;
   const refineSummary=el("summary","",
    "Refine talent"+(enabled+attributeCount?
     " · "+(enabled+attributeCount)+" active":""));
@@ -698,6 +713,8 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     const meta=el("span","ppw-v22-roster-role",(p.division==="WOMEN"?"Women":p.division==="MEN"?"Men":"Roster")+" · "+role.replaceAll("_"," ").toLowerCase());
     card.querySelector(".ppw-wrestler-name")?.after(meta);
     const top=card.querySelector(".ppw-v22-wrestler-main");
+    const statusBadge=card.querySelector<HTMLElement>(".ppw-wrestler-badges .ppw-wrestler-status:last-child");
+    if(statusBadge&&p.availability==="YOUR_ROSTER"&&ready(p))statusBadge.classList.add("ppw-v22-duplicate-dates");
     const state=el("span","ppw-v22-roster-status",comparing?(compared.has(p.personId)?"✓ Selected":"Select"):ready(p)?"● Ready":p.medicalWeeksRemaining!=null?"Injured":p.startsInWeeks?"Starts soon":"No dates");
     state.dataset.ready=String(ready(p));top?.append(state);
     const details=el("span","ppw-pulse-talent-detail");

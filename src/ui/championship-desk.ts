@@ -5,7 +5,6 @@ import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {wrestlerInitials} from "./wrestler-card.js";
 import {promotionBrand} from "./broadcast-identity.js";
 import {beltCategory,championshipArtworkSource} from "./championship-artwork.js";
-import {arenaPulseArt} from "./arena-pulse-media.js";
 import type {TournamentPort} from "./tournament-desk.js";
 import type {ChampionshipDirectory,ChampionshipHistory,ChampionshipCard,ReignCursor}
  from "../db/championship-history.js";
@@ -32,15 +31,17 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
  try{
   const directory=await port.loadDirectory();
   const header=element("header","ppw-title-hero");
-  const eyebrow=element("span","ppw-eyebrow","CHAMPIONSHIPS / THE RECORD BOOKS");
-  const heading=element("h1","",initialScope==="MINE"?"My Champions":"World Championships");
+  const eyebrow=element("span","ppw-eyebrow","PPW / CHAMPIONSHIP DIVISION");
+  const titleTop=element("div","ppw-v22-title-top");
+  const heading=element("h1","","Championships");heading.setAttribute("aria-label",initialScope==="MINE"?"My Champions":"World Championships");
   const subtitle=element("p","ppw-muted",
-   directory.worldName+" · Year "+directory.year+" · Week "+directory.week);
+   "The gold. The champions. The lineage.");
   if(onBack){
    const back=element("button","ppw-title-back","← Back") as HTMLButtonElement;
-   back.type="button";back.onclick=onBack;header.append(back);
+   back.type="button";back.onclick=onBack;titleTop.append(back);
   }
-  header.append(eyebrow,heading,subtitle,arenaPulseArt("championship","ppw-pulse-championship-art"));
+  titleTop.append(element("span","ppw-v22-title-top-label","PPW · TITLES"));
+  header.append(eyebrow,heading,element("div","ppw-v22-title-rule"),subtitle);
 
   // A dedicated title-creation screen is distinct from the champion list.
   // Returning to the list reuses the already loaded, bounded directory.
@@ -121,7 +122,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
      submit,error);
     root.replaceChildren(screen);
    };
-   header.append(create);
+   titleTop.append(create);
   }
   const search=document.createElement("input");
   search.type="search";search.placeholder="Find a belt, promotion or champion";
@@ -143,8 +144,9 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
   const mine=element("button","ppw-title-back","My Champions") as HTMLButtonElement;
   const world=element("button","ppw-title-back","World Championships") as HTMLButtonElement;
   mine.type=world.type="button";
-  mine.onclick=()=>{scope="MINE";heading.textContent="My Champions";update();};
-  world.onclick=()=>{scope="WORLD";heading.textContent="World Championships";update();};
+  mine.textContent="My titles";mine.setAttribute("aria-label","My Champions");world.textContent="World titles";world.setAttribute("aria-label","World Championships");
+  mine.onclick=()=>{scope="MINE";heading.setAttribute("aria-label","My Champions");update();};
+  world.onclick=()=>{scope="WORLD";heading.setAttribute("aria-label","World Championships");update();};
   scopeTabs.append(mine,world);
   // The headline totals always match the selected promotion scope.
   const updateFacts=()=>{
@@ -164,11 +166,12 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
   };
   updateFacts();
   const tabs=element("div","ppw-title-filters");
-  tabs.append(search,status,division);
+  const refine=document.createElement("details");refine.className="ppw-v22-title-refine";refine.append(element("summary","","Filters & title totals"),status,division,facts);tabs.append(search,refine);
   const summary=element("p","ppw-title-summary");
   const list=element("section","ppw-title-list");
   const noTitles=element("p","ppw-title-scope-empty","No championships in this view yet.");
-  root.replaceChildren(header,scopeTabs,facts,tabs,summary,list,noTitles);
+  const listHead=element("div","ppw-v22-title-listhead");listHead.append(element("h2","","Championship directory"),summary);
+  root.replaceChildren(titleTop,header,scopeTabs,tabs,listHead,list,noTitles);
   const buckets=new Map<string,{card:HTMLElement;title:ChampionshipCard}>();
   function titleCard(title:ChampionshipCard){
    const details=document.createElement("details");
@@ -216,9 +219,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
     element("strong","ppw-belt-current",title.holderName??"Awaiting first champion"));
    throne.append(reign);identity.append(throne);
    const more=element("span","ppw-belt-meta");
-   more.append(element("strong","",Math.round(title.prestige)+""),
-    element("small","","EARNED PRESTIGE"),
-    element("small","",title.defenses+" "+(title.defenses===1?"defense":"defenses")));
+   for(const [label,value] of [["Prestige",String(Math.round(title.prestige))],["Defences",String(title.defenses)]]){const cell=element("span","ppw-v22-belt-fact");cell.append(element("small","",label),element("strong","",value));more.append(cell);}
    head.append(identity,more,element("span","ppw-v22-belt-open","View championship ›"));
    if(title.lastPrestigeChange!==undefined&&title.lastPrestigeChange!==0)
     more.append(element("small","ppw-belt-prestige-change",
