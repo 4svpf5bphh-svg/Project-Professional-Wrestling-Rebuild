@@ -7,9 +7,48 @@ body:has(.ppw-bottom-navigation){padding-bottom:calc(96px + env(safe-area-inset-
 .ppw-v22-context-bar{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:3px 0 9px;min-width:0}
 .ppw-v22-context-bar>span{font-size:10px;letter-spacing:.11em;font-weight:800;color:var(--v22-cyan)}
 #game .ppw-v22-context-bar :is(button,a){display:inline-flex;align-items:center;min-height:40px;padding:6px 10px!important;background:#142638!important;color:#dbeaf4!important;border:1px solid #38576e!important;border-radius:10px!important;box-shadow:none!important;font-size:11px!important;text-decoration:none;text-shadow:none!important;min-width:0}
-#navigation .ppw-v22-hub-top h2{font-weight:900;letter-spacing:-.04em;font-size:clamp(24px,7.5vw,32px);line-height:1.08}
-#navigation .ppw-v22-hub-tile strong{font-size:14px;letter-spacing:-.02em;margin-right:0;overflow-wrap:normal}
-#navigation .ppw-v22-hub-top .ppw-v22-eyebrow{font-size:9px;letter-spacing:.1em}
+/* Management Hub — approved V22 department chooser proportions.
+   Retain the existing single More drawer, search and route bindings. */
+#navigation.ppw-navigation-open:has(.ppw-v22-hub){
+ bottom:calc(82px + env(safe-area-inset-bottom));
+ scrollbar-width:thin;scrollbar-color:#45657d transparent;
+ overscroll-behavior:contain;
+}
+#navigation .ppw-v22-hub{padding:12px 14px 20px}
+#navigation .ppw-v22-hub-top{margin:1px 0 12px;align-items:end;gap:10px}
+#navigation .ppw-v22-hub-top h2{
+ font:italic 900 clamp(26px,7.5vw,32px)/1.04 system-ui,sans-serif;
+ letter-spacing:-1.3px;margin:4px 0 5px;color:#f2f7ff;
+ text-transform:uppercase;overflow-wrap:normal;
+}
+#navigation .ppw-v22-hub-top .ppw-v22-eyebrow{font-size:10px;letter-spacing:1.7px;color:#f6cf79}
+#navigation .ppw-v22-hub-top p{font-size:12px;line-height:1.35;color:#a7bacb}
+#navigation .ppw-v22-hub-back{width:44px;min-height:44px;border-radius:14px}
+#navigation .ppw-v22-search{min-height:48px;border-radius:15px;padding:0 12px;gap:10px;box-shadow:inset 0 1px 0 #ffffff09}
+#navigation .ppw-v22-hub-label{margin:15px 0 8px}
+#navigation .ppw-v22-hub-label h3{font-size:12px;letter-spacing:1.6px}
+#navigation .ppw-v22-quick-grid{gap:8px}
+#navigation .ppw-v22-quick-link{min-height:68px;padding:10px;border-radius:15px}
+#navigation .ppw-v22-quick-link strong{font-size:12px;line-height:1.15}
+#navigation .ppw-v22-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#navigation .ppw-v22-hub-tile{min-height:112px;padding:12px 11px 11px;border-radius:17px;background-clip:padding-box}
+#navigation .ppw-v22-hub-tile strong{font-size:16px;line-height:1.12;font-weight:850;letter-spacing:-.3px;margin:32px 12px 4px 0;overflow-wrap:normal;max-width:100%}
+#navigation .ppw-v22-hub-tile small{font-size:10px;font-weight:500;line-height:1.3;max-width:90%;color:#c4d6e4}
+#navigation .ppw-v22-hub-tile .ppw-v22-art{width:85px;height:75px;right:5px;top:2px}
+#navigation .ppw-v22-department-header{min-height:96px;border-radius:17px;padding:17px 15px}
+#navigation .ppw-v22-department-header h3{font:italic 900 27px/1.08 system-ui,sans-serif;letter-spacing:-.7px}
+@media(max-width:350px){
+ #navigation .ppw-v22-hub{padding:9px 10px 16px}
+ #navigation .ppw-v22-hub-top h2{font-size:26px}
+ #navigation .ppw-v22-hub-top p{font-size:11px}
+ #navigation .ppw-v22-hub-label{margin:11px 0 7px}
+ #navigation .ppw-v22-quick-link{min-height:62px;padding:8px}
+ #navigation .ppw-v22-quick-link strong{font-size:11px}
+ #navigation .ppw-v22-hub-grid{gap:8px}
+ #navigation .ppw-v22-hub-tile{min-height:108px;padding:10px}
+ #navigation .ppw-v22-hub-tile strong{font-size:15px;margin-right:6px}
+ #navigation .ppw-v22-hub-tile .ppw-v22-art{width:74px;height:68px;right:0}
+}
 /* HOME — direct translation of the approved V22 Office prototype.
    Preserve live controls and data; replace the former compressed card composition. */
 #game .ppw-home[data-office]{gap:12px}
