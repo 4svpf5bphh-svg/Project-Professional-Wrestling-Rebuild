@@ -96,3 +96,14 @@
 .ppw-v22-collection-metric strong{font-size:20px;display:block;color:#f6e0b8;line-height:1.2;font-variant-numeric:tabular-nums}
 #game .ppw-v22-collection-metric .ppw-album-headline{display:block;margin:0}#game .ppw-v22-collection-metric .ppw-album-count{font-size:14px}
 #game .ppw-collection .ppw-album-page-button,#game .ppw-collection .ppw-album-sort-button{min-height:38px;font-size:11px;padding:6px 8px;border-radius:10px}
+
+/* A separate private career workspace, same bounded directory and project editor. */
+.ppw-v22-career-desk{max-width:760px;margin:auto;display:grid;gap:12px;color:#f3f7fb}
+.ppw-v22-career-hero{position:relative;isolation:isolate;overflow:hidden;min-height:190px;padding:18px 15px;border:1px solid #806d49;border-radius:20px;background:radial-gradient(ellipse at 80% 30%,#635033,transparent 65%),linear-gradient(140deg,#1b2e40,#0d1928)}
+.ppw-v22-career-hero>span,.ppw-v22-career-hero>strong{font-size:10px;font-weight:850;color:#f5cd70;letter-spacing:.11em}.ppw-v22-career-hero h1{font-size:clamp(31px,10vw,48px);line-height:.95;letter-spacing:-1.5px;font-weight:900;text-transform:uppercase;max-width:60%;margin:12px 0}.ppw-v22-career-hero p{color:#c5d6e3;font-size:12px;max-width:65%}.ppw-v22-career-hero i{position:absolute;right:8%;top:15%;font-size:120px;color:#f5cd7066;font-style:normal;z-index:-1}
+.ppw-v22-career-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.ppw-v22-career-metrics>div{background:#132638;border:1px solid #35526a;border-radius:12px;padding:10px;text-align:center}.ppw-v22-career-metrics strong{display:block;font-size:22px;color:#f5cd70}.ppw-v22-career-metrics small{color:#a7bacb;font-size:10px}
+.ppw-v22-career-portfolio,.ppw-v22-career-picker,.ppw-v22-career-panel{display:grid;gap:8px;min-width:0}.ppw-v22-career-portfolio h2,.ppw-v22-career-panel h2{font-size:18px;margin:0}.ppw-v22-career-portfolio p,.ppw-v22-career-message{font-size:12px;color:#a7bacb;margin:0}
+.ppw-v22-career-button{display:block;width:100%;min-height:44px;text-align:left;padding:10px 12px;border:1px solid #426077;border-radius:12px;background:#20374c;color:#f3f7fb;font-size:13px;font-weight:750}.ppw-v22-career-button small{display:block;color:#a7bacb;font-size:11px;margin-top:4px}
+.ppw-v22-career-picker form,.ppw-v22-career-paging{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}.ppw-v22-career-picker input{min-width:0;background:#0c1d2e;color:#f3f7fb;border:1px solid #35536a;border-radius:11px;padding:9px}
+.ppw-v22-career-panel .ppw-development{background:#132437;border:1px solid #35526a;border-radius:16px;padding:12px}
+.ppw-v22-career-desk [hidden]{display:none!important}

@@ -20,6 +20,7 @@ import {mountTournamentDesk,type TournamentPort} from "../ui/tournament-desk.js"
 import {mountTagTeamDesk,type TagTeamPort} from "../ui/tag-team-desk.js";
 import {mountContractDesk,type ContractDeskPort} from "../ui/contract-desk.js";
 import {mountRosterMarket,type RosterMarketPort} from "../ui/roster-market.js";
+import {mountCareerDesk} from "../ui/career-desk.js";
 import {mountBusinessDesk,type BusinessPort} from "../ui/business-desk.js";
 import {mountKayfabeDesk} from "../ui/kayfabe-desk.js";
 import {mountAchievementDesk,type TrophyRoomView} from "../ui/achievements-desk.js";
@@ -714,6 +715,10 @@ function rosterMarketPort(root:HTMLElement,scope:Scope,
 export function mountRosterPage(root:HTMLElement,scope:Scope){
  const call=createCardClient(scope);
  return mountRosterMarket(root,rosterMarketPort(root,scope,call),"ROSTER");
+}
+export function mountCareerPage(root:HTMLElement,scope:Scope){
+ const call=createCardClient(scope);
+ return mountCareerDesk(root,{directory:filter=>call("wrestlerDirectory",{filter}),profile:personId=>call("wrestlerProfile",{personId}),save:input=>call("saveCareerProject",input),dossier:personId=>openWrestlerDossier(root,scope,call,personId)});
 }
 export function mountTalentMarketPage(root:HTMLElement,scope:Scope){
  const call=createCardClient(scope);

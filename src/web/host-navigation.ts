@@ -7,6 +7,7 @@ export const HOST_SECTIONS=[
  {id:"planner",label:"Plan",glyph:"P",primary:true},
  {id:"card",label:"The Card",glyph:"▤"},
  {id:"roster",label:"Talent",glyph:"T",primary:true},
+ {id:"career",label:"Career Development",glyph:"✦"},
  {id:"backstage",label:"Backstage",glyph:"☷"},
  {id:"market",label:"Talent Market",glyph:"◇"},
  {id:"contracts",label:"Contracts",glyph:"▤"},
@@ -69,7 +70,7 @@ export const HOST_PRIMARY_NAV=[
  {key:"home",label:"Home",landing:"home",sections:["home"]},
  {key:"book",label:"Book",landing:"planner",sections:["planner","card","calendar","programmes","showtime"]},
  {key:"roster",label:"Roster",landing:"roster",
-  sections:["roster","market","contracts","championships","tournaments","teams","stables","connections"]},
+  sections:["roster","career","market","contracts","championships","tournaments","teams","stables","connections"]},
  {key:"world",label:"World",landing:"industry",
   sections:["industry","news","promotions","broadcasts","records","hall-of-fame","annual-awards","world-moments"]},
 ] as const;
@@ -88,7 +89,7 @@ export const HOST_MORE_GROUPS:readonly HostMenuGroup[]=[
   ["ratings-war","Ratings War"],["business-standing","Standing"],["business-activity","Activity"],
   ["business-events","Event Accounts"],["business-territories","Territories"]]},
  {label:"Talent & titles",icon:"◇",destinations:[
-  ["contracts","Contract Desk"],["market","Talent Market"],["championships","My Champions"],
+  ["career","Career Development"],["contracts","Contract Desk"],["market","Talent Market"],["championships","My Champions"],
   ["teams","Tag Teams"],["stables","Stables"],["connections","Connections"],
   ["tournaments","Tournaments"]]},
  {label:"World & history",icon:"◎",destinations:[

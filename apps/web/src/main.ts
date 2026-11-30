@@ -1,4 +1,4 @@
-import {mountWorldHomePage,mountPlannerPage,mountRosterPage,
+import {mountWorldHomePage,mountPlannerPage,mountRosterPage,mountCareerPage,
  mountTalentMarketPage,mountContractsPage,mountPersonaPage,
  mountResultsArchivePage,mountResultsPage,mountBusinessPage,mountStaffPage,mountIndustryPage,mountCollectionPage,mountKayfabePage,mountAchievementsPage,
  mountCalendarPage,mountProgrammePage,mountChampionshipsPage,mountTournamentsPage,
@@ -540,6 +540,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    break;
   }
   case "roster":mountRosterPage(view,scope);break;
+  case "career":void mountCareerPage(view,scope);break;
   case "backstage":mountPersonaPage(view,scope,
    location.hash===backstageUnreadHash?"UNREAD":"ALL",
    backstageThread?.personId,()=>openSection(backstageReturnSection),backstageThread?.conversationId);break;
