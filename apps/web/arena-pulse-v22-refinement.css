@@ -108,3 +108,30 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-backstage-cont
 #game .ppw-album :is(.ppw-album-page-button,.ppw-album-sort-button){font-size:11px!important;min-height:40px!important;padding:6px 9px!important;border-radius:10px;box-shadow:none!important}
 #game .ppw-album .ppw-album-search input{background:#142638!important;border-color:#38576e!important;color:#eaf5ff!important}
 #game .ppw-v22-album-heading{font:800 17px/1.2 system-ui,sans-serif;margin:10px 0 6px}
+
+/* Preserve the narrow-screen usability guarantees after the V22 visual pass. */
+html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-v22-inbox-specialist-rail{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible!important
+}
+html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-v22-inbox-specialist-rail button{
+ width:100%!important;min-width:0!important;white-space:normal!important;overflow-wrap:normal;
+ line-height:1.15!important;font-size:11px!important
+}
+@media(max-width:360px){
+ #game .ppw-world-calendar .ppw-calendar-week-button .ppw-calendar-year-edition-state{
+  font-size:8px!important;letter-spacing:0!important;padding-inline:0!important;
+  min-width:0!important;max-width:100%;white-space:nowrap!important
+ }
+ #game .ppw-collection-mast.ppw-v22-vault-mast{min-height:0!important;padding:7px 10px!important}
+ #game .ppw-collection-mast.ppw-v22-vault-mast h2{font-size:21px!important;margin:3px 0!important}
+ #game .ppw-collection-mast.ppw-v22-vault-mast p{margin:3px 0!important;line-height:1.2}
+ #game .ppw-album .ppw-v22-collection-summary{margin:2px 0;gap:4px}
+ #game .ppw-album .ppw-v22-collection-summary>div{padding:4px 6px;gap:2px}
+ #game .ppw-album .ppw-v22-collection-summary strong{font-size:13px;line-height:1.1}
+ #game .ppw-album .ppw-v22-world-links{margin-block:3px;gap:2px}
+ #game .ppw-album .ppw-v22-world-links a{min-height:32px!important;padding:3px 2px!important}
+ #game .ppw-album .ppw-album-tier-summary{min-height:40px;padding:4px 2px!important}
+ #game .ppw-album .ppw-album-headline{margin:2px 0}
+ #game .ppw-album .ppw-album-progress{margin-bottom:3px}
+ #game .ppw-album .ppw-album-highlights{margin-top:2px}
+}
