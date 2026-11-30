@@ -383,14 +383,14 @@ function renderNavigation(section:HostSection){
   const iconWell=el("span","ppw-v22-hub-tile-icon");iconWell.append(managementArtwork(group.icon));tile.append(managementArtwork(group.tone,true),iconWell,el("strong","",group.label),el("small","",group.description),el("span","ppw-v22-hub-arrow","›"));
   if(group.label==="Administration"){tile.classList.add("ppw-v22-hub-admin");essentials.append(tile);}else tiles.append(tile);
  }
- const listHeading=sectionHead("ALL DESTINATIONS","");const hubBack=button("‹ Departments",()=>{input.value="";input.oninput?.(new Event("input"));navigation.scrollTop=0;});hubBack.className="ppw-v22-hub-back";hubBack.hidden=true;drawer.append(hubBack,listHeading,groups);
+ const listHeading=sectionHead("ALL DESTINATIONS","");const hubBack=button("‹ Departments",()=>{input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));navigation.scrollTop=0;});hubBack.className="ppw-v22-hub-back";hubBack.hidden=true;drawer.append(hubBack,listHeading,groups);
  input.oninput=()=>{const q=input.value.trim().toLowerCase();hubBack.hidden=!q;essentials.hidden=!!q;let count=0;for(const group of groups.querySelectorAll<HTMLElement>(".ppw-nav-group")){let visible=0;for(const link of group.querySelectorAll<HTMLElement>("a")){link.hidden=!!q&&!link.dataset.search?.includes(q);if(!link.hidden)visible++;}group.hidden=visible===0;count+=visible;}listHeading.firstElementChild!.textContent=q?"SEARCH RESULTS":"ALL DESTINATIONS";listHeading.lastElementChild!.textContent=q?count+" destinations":"";};
  navigation.append(drawer);
  navigation.scrollTop=0;
  navigation.onkeydown=event=>{
   if(event.key==="Escape"){event.preventDefault();close();return;}
   if(event.key!=="Tab")return;
-  const links=navigation.querySelectorAll<HTMLElement>("button,a[href]");
+  const links=Array.from(navigation.querySelectorAll<HTMLElement>("button:not(:disabled),a[href],input:not(:disabled)")).filter(element=>!element.closest("[hidden]")&&element.getClientRects().length>0);
   const first=links[0],last=links[links.length-1];
   if(event.shiftKey&&document.activeElement===first){
    event.preventDefault();last?.focus();

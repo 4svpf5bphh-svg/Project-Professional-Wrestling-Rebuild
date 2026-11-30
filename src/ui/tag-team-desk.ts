@@ -2,6 +2,7 @@
  * original PPW's earned familiarity and championship history.
  */
 import type {readTagTeamWorkspace} from "../db/tag-team-workspace.js";
+import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {createWrestlerCard} from "./wrestler-card.js";
 export type TagTeamView=Awaited<ReturnType<typeof readTagTeamWorkspace>>;
 export interface TagTeamPort {
@@ -212,7 +213,7 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
     if(team.currentTitles.length)
      heading.append(el("span","ppw-pair-belt",
       team.currentTitles.map(t=>t.name).join(" · ")));
-    const pairing=el("div","ppw-v22-team-pairing");for(const member of team.members){const block=el("span","");const face=el("span","ppw-v22-team-monogram",member.name.split(" ").map(x=>x[0]).slice(0,2).join(""));block.append(face,el("small","",member.name));pairing.append(block);}heading.append(pairing);article.append(heading);
+    const pairing=el("div","ppw-v22-team-pairing");for(const member of team.members){const block=el("span","");const face=el("span","ppw-v22-team-monogram",member.name.split(" ").map(x=>x[0]).slice(0,2).join(""));const photo=createWrestlerPortrait(member.name,100,member.personId);if(photo){photo.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:inherit";face.replaceChildren(photo);}block.append(face,el("small","",member.name));pairing.append(block);}heading.append(pairing);article.append(heading);
     const body=el("div","ppw-pair-details");
     if(port.openWrestler){
      const partnerLinks=el("div","ppw-pair-partner-links");
@@ -252,7 +253,7 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
   if(workspace==="TRIOS"){
   const trioSection=el("section","ppw-pair-create ppw-trio-workspace");
   trioSection.append(el("span","ppw-eyebrow","THREE AS ONE"),
-   el("h2","","Named Trios"),
+   el("h2","","Form a trio"),
    el("p","ppw-muted","A trio is a permanent three-person unit, separate from two-person tag teams and larger factions. Book all three together in a 3v3 match."));
   const three=view.trios??[];
   if(port.createTrio){
