@@ -70,3 +70,6 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-v22-private-st
 
 html[data-ppw-screen="backstage"] #game .ppw-v22-inbox-primary,html[data-ppw-screen="backstage"] #game .ppw-v22-inbox-secondary{display:flex;flex-wrap:wrap;overflow:visible;gap:5px;max-width:100%;min-width:0}
 html[data-ppw-screen="backstage"] #game .ppw-v22-inbox-filters button{max-width:100%;white-space:normal!important;overflow-wrap:anywhere;min-height:44px!important}
+
+/* Inbox-specific V15 overrides must match the legacy masthead specificity. */
+html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-persona-header .ppw-pulse-backstage-title{color:#eafaf6!important}

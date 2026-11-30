@@ -74,3 +74,6 @@
 #game .ppw-calendar-occurrence{background:#142638;border:1px solid #38576e;border-radius:13px}
 #game .ppw-calendar-week-head{color:#6ad8f0}
 #game .ppw-calendar-current{border-color:#6ad8f0}
+
+#game .ppw-collection-mast.ppw-v22-vault-mast{min-height:0;padding:11px 13px}
+#game .ppw-collection-mast.ppw-v22-vault-mast h2{margin:7px 0 6px;font-size:clamp(23px,7.2vw,32px)}

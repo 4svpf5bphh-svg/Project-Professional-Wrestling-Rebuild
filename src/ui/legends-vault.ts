@@ -134,7 +134,7 @@ export function drawLegendAlbum(
  history.className="ppw-legend-button ppw-collection-back";
  history.href="#/records";history.textContent="World Records";
  history.setAttribute("aria-label","World Record Book");
- mast.append(back,history);decorateVaultMast(mast,view,true);target.append(mast,v22RewardsNav("collection"));
+ mast.append(back,history);decorateVaultMast(mast,view,true);target.append(mast);
  const owned=view.entries.filter(x=>x.collected);
  const cabinet=el("section","ppw-legend-collection ppw-album");
  // The page title above is the heading; don't duplicate it in the cabinet.
@@ -294,7 +294,7 @@ export function drawLegendAlbum(
     button("Next page",()=>{sheet++;save();renderPage();},sheet===pageCount-1));
   }
  }
- cabinet.append(highlights,tierStrip,pageTabs,tools,counts,grid,paging);
+ cabinet.append(highlights,v22RewardsNav("collection"),tierStrip,pageTabs,tools,counts,grid,paging);
  renderPage();target.append(cabinet);
  showLegendCardViewer(view,actions,expandedCard);
 }
