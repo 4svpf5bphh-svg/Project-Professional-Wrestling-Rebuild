@@ -86,6 +86,53 @@ body:has(.ppw-bottom-navigation){padding-bottom:calc(96px + env(safe-area-inset-
 .ppw-v22-momentum-change{font-size:10px;font-weight:800;display:block;line-height:1.1}
 .ppw-v22-momentum-change[data-direction=up]{color:#83e4bc}
 .ppw-v22-momentum-change[data-direction=down]{color:#ff9fb0}
+
+/* Roster: translate V22 compact filter panel and sports-stat cards.
+   Preserve every live filter, search action and pagination control. */
+#game .ppw-v22-roster .ppw-directory-header{padding:2px 0 11px!important;margin:0}
+#game .ppw-v22-roster .ppw-directory-header h1{font:italic 900 clamp(26px,7.5vw,32px)/1.1 system-ui,sans-serif;letter-spacing:-1.3px;margin:3px 0 6px}
+#game .ppw-v22-roster .ppw-directory-header p{font-size:12px;line-height:1.4}
+#game .ppw-v22-roster .ppw-directory-filters{display:grid;gap:8px;background:#14273b!important;border:1px solid #36566d!important;border-radius:17px!important;padding:8px!important;margin:0 0 8px!important}
+#game .ppw-v22-roster .ppw-directory-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center}
+#game .ppw-v22-roster .ppw-directory-search-row input{width:100%;min-width:0;min-height:44px;background:#0c1d2e!important;border-color:#35536a!important;border-radius:11px!important;font-size:13px!important}
+#game .ppw-v22-roster .ppw-directory-search-row button{min-height:44px;padding:0 10px!important;border-radius:11px!important;background:#20374c!important;border:1px solid #426077!important;color:#dbeaf4!important;font-size:12px!important;box-shadow:none!important;text-shadow:none!important}
+#game .ppw-v22-roster .ppw-directory-sort-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+#game .ppw-v22-roster .ppw-directory-sort-row>*{min-width:0}
+#game .ppw-v22-roster .ppw-directory-sort-row select{width:100%;min-width:0;min-height:42px;background:#20374c!important;border-color:#426077!important;border-radius:11px!important}
+#game .ppw-v22-roster .ppw-directory-chips{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;gap:5px!important;padding:0!important;max-height:none!important;margin:0}
+#game .ppw-v22-roster .ppw-directory-quick-chip{flex:0 0 auto;min-height:33px!important;padding:5px 9px!important;font-size:11px!important;border-radius:999px!important;background:#1c3145!important;border:1px solid #35536a!important}
+#game .ppw-v22-roster .ppw-directory-quick-chip[aria-pressed=true]{background:#284e63!important;color:#b9f5ff!important;border-color:#71cee1!important}
+#game .ppw-v22-roster .ppw-directory-refinements{background:#0c1d2e;border:1px solid #35536a;border-radius:11px;padding:0 9px;margin:0}
+#game .ppw-v22-roster .ppw-directory-refinements>summary{min-height:40px;font-size:12px;font-weight:700;color:#bed0de}
+#game .ppw-v22-roster .ppw-pulse-roster-lenses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0 0;background:none;border:0;padding:0}
+#game .ppw-v22-roster .ppw-pulse-roster-lenses button{min-width:0;min-height:44px;padding:5px 3px!important;border-radius:10px!important;background:#1c3145;color:#bed0de;font-size:12px;font-weight:700}
+#game .ppw-v22-roster .ppw-pulse-roster-lenses button[aria-pressed=true]{background:#284e63;color:#b9f5ff;box-shadow:inset 0 0 0 1px #71cee1}
+#game .ppw-v22-roster .ppw-directory-listheading{margin:11px 0 7px;gap:4px}
+#game .ppw-v22-roster .ppw-directory-listheading h2{font-size:13px;font-weight:750}
+#game .ppw-v22-roster .ppw-directory-listheading .ppw-directory-muted{font-size:11px}
+#game .ppw-v22-roster .ppw-v22-roster-card{padding:9px!important;margin:0 0 7px!important;border-radius:16px;background:linear-gradient(125deg,#21384c,#142638 70%);min-width:0;overflow:hidden;text-align:left}
+#game .ppw-v22-roster .ppw-v22-roster-main{gap:8px;align-items:center}
+#game .ppw-v22-roster .ppw-v22-roster-card .ppw-wrestler-media{width:44px;height:48px;min-width:44px;border-radius:10px}
+#game .ppw-v22-roster .ppw-v22-roster-card .ppw-wrestler-copy{min-width:0;gap:2px}
+#game .ppw-v22-roster .ppw-v22-roster-card .ppw-wrestler-name{font-size:15px;line-height:1.15;letter-spacing:-.3px}
+#game .ppw-v22-roster .ppw-v22-roster-role{font-size:10px;line-height:1.25}
+#game .ppw-v22-roster .ppw-v22-roster-card .ppw-wrestler-badges{gap:4px;margin-top:2px;flex-wrap:wrap}
+#game .ppw-v22-roster .ppw-v22-roster-card .ppw-wrestler-badges>span{font-size:9px;padding:2px 5px;border-radius:5px}
+#game .ppw-v22-roster .ppw-v22-roster-state{flex:0 1 65px;font-size:10px;line-height:1.2}
+#game .ppw-v22-roster .ppw-v22-roster-card .ppw-wrestler-chevron{font-size:17px}
+#game .ppw-v22-roster .ppw-v22-roster-card .ppw-pulse-talent-detail{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px;padding-top:6px}
+#game .ppw-v22-roster .ppw-v22-roster-card .ppw-pulse-talent-stat{min-width:0;overflow-wrap:anywhere}
+#game .ppw-v22-roster .ppw-v22-roster-card .ppw-pulse-talent-stat strong{font-size:15px;font-weight:800;line-height:1.2}
+#game .ppw-v22-roster .ppw-v22-roster-card .ppw-pulse-talent-stat small{font-size:10px;line-height:1.2;white-space:normal}
+#game .ppw-v22-roster .ppw-v22-roster-card .ppw-pulse-talent-track{margin-top:2px;height:4px;border-radius:5px;background:#304459}
+@media(max-width:350px){
+ #game .ppw-v22-roster .ppw-directory-header h1{font-size:26px}
+ #game .ppw-v22-roster .ppw-directory-filters{padding:7px!important}
+ #game .ppw-v22-roster .ppw-directory-quick-chip{padding:5px 7px!important}
+ #game .ppw-v22-roster .ppw-v22-roster-card .ppw-wrestler-name{font-size:14px}
+ #game .ppw-v22-roster .ppw-v22-roster-card .ppw-pulse-talent-stat strong{font-size:14px}
+ #game .ppw-v22-roster .ppw-v22-roster-card .ppw-pulse-talent-stat small{font-size:9px}
+}
 #game .ppw-v22-title-brand{padding:12px 13px}
 #game .ppw-v22-title-brand h1{font:italic 900 clamp(21px,6.4vw,29px)/1.08 system-ui,sans-serif!important;letter-spacing:-.035em;text-shadow:none!important;overflow-wrap:normal}
 #game .ppw-v22-titles .ppw-title-scope-tabs button{font-size:12px!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;min-height:42px}
