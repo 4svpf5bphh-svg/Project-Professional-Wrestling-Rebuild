@@ -187,3 +187,70 @@ body>.ppw-card-edit-shade :is(.ppw-guide-actions,.ppw-guide-booking[data-quick=t
 #game .ppw-v22-programme-directory-copy>strong{font-size:15px}
 #game .ppw-gorilla-desk .ppw-v22-gorilla-choices button{font-size:10px!important}
 }
+
+/* Second pass: exact V22 shell and full editor hierarchy. */
+:is(html[data-ppw-screen=card],html[data-ppw-screen=planner],html[data-ppw-screen=programmes],html[data-ppw-screen=calendar],html[data-ppw-screen=staff]:has(.ppw-gorilla-desk)) body{
+ background:radial-gradient(ellipse at 85% 1%,#173b57 0,transparent 30%),linear-gradient(160deg,#08121e,#0b1724 60%,#08121e)!important;
+}
+:is(html[data-ppw-screen=card],html[data-ppw-screen=planner],html[data-ppw-screen=programmes],html[data-ppw-screen=calendar],html[data-ppw-screen=staff]:has(.ppw-gorilla-desk)) body #game{width:min(100%,510px);max-width:510px;margin-inline:auto;padding:0 14px;box-sizing:border-box}
+:is(html[data-ppw-screen=card],html[data-ppw-screen=planner],html[data-ppw-screen=programmes],html[data-ppw-screen=calendar],html[data-ppw-screen=staff]:has(.ppw-gorilla-desk)) body #game>.ppw-workspace{background:none!important;box-shadow:none!important;border:0!important;padding-inline:0!important}
+#game .ppw-v22-booking-links{display:flex;gap:6px;flex-wrap:wrap}
+#game .ppw-v22-booking-links button{font-size:11px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0;color:#79d8e7!important;min-height:32px;min-width:0}
+#game .ppw-card-booking .ppw-card-show-identity .ppw-eyebrow{width:max-content;max-width:100%;border:1px solid #5ee0ee99;border-radius:6px;color:#a2f5ff!important;padding:5px 9px;font-size:9px!important;letter-spacing:1.7px;font-weight:800;background:#092638cc}
+#game .ppw-card-booking .ppw-card-show-identity .ppw-pulse-card-state{grid-area:auto;display:flex;align-items:center;gap:7px;padding:0!important;border:0!important;background:none!important;color:#82e5bc!important;font-size:11px!important}
+#game .ppw-card-booking .ppw-card-show-identity .ppw-pulse-card-state:before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}
+#game .ppw-card-booking .ppw-card-show-location{font-weight:650}
+#game .ppw-card-booking .ppw-card-airtime-heading .ppw-eyebrow{font-size:11px!important;font-weight:500;letter-spacing:0;text-transform:none;color:#a7bacb!important}
+#game .ppw-card-booking .ppw-card-airtime{margin-block:10px 12px!important}
+#game .ppw-card-booking .ppw-card-airtime-track{margin:9px 0 6px}
+#game .ppw-card-booking .ppw-save{position:fixed!important;left:50%!important;right:auto!important;bottom:calc(87px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:min(calc(100% - 28px),482px)!important;z-index:9;grid-template-columns:1fr 1.4fr;border-radius:16px!important;padding:8px!important}
+#game .ppw-card-booking{padding-bottom:82px!important}
+#game .ppw-card-booking .ppw-save .ppw-save-status{font-size:10px}
+body>.ppw-card-edit-shade:has(>.ppw-v22-full-editor){display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0!important;background:#040a12bd!important;backdrop-filter:blur(4px)}
+body>.ppw-card-edit-shade>.ppw-v22-full-editor{
+ position:relative!important;inset:auto!important;transform:none!important;translate:none!important;display:flex!important;flex-direction:column!important;box-sizing:border-box;
+ width:min(calc(100% - 34px),510px)!important;max-width:510px!important;height:calc(100dvh - max(14px,env(safe-area-inset-top)))!important;max-height:calc(100dvh - max(14px,env(safe-area-inset-top)))!important;
+ padding:10px 14px calc(8px + env(safe-area-inset-bottom))!important;border-radius:25px 25px 0 0!important;background:#132638!important;border:1px solid #53768e!important;overflow:hidden!important;margin:0!important;gap:0!important;
+}
+body>.ppw-card-edit-shade>.ppw-v22-full-editor:before{content:"";display:block;width:36px;height:4px;flex:none;border-radius:4px;background:#5d7d91;margin:0 auto 13px}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-card-edit-head{position:static!important;display:flex!important;flex:none;align-items:center;justify-content:space-between;gap:9px;padding:4px 0 9px!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-card-edit-head strong{font-size:22px!important;line-height:1.2;font-weight:800!important;letter-spacing:-.4px;text-transform:none}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-card-edit-close{display:grid;place-items:center;border-radius:50%!important;width:44px;min-width:44px;min-height:44px;background:#1b3144!important;color:#f1f6fb!important;border:1px solid #3a566e!important;font-size:23px!important}
+body>.ppw-card-edit-shade .ppw-v22-editor-form{display:flex!important;flex:1 1 0;flex-direction:column;min-height:0!important;padding:0!important;gap:0!important;overflow:hidden!important}
+.ppw-v22-editor-scroll{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 1px 8px;display:block}
+.ppw-v22-edit-block{display:block;box-sizing:border-box;margin:0 0 10px;padding:10px;border:1px solid #35526a;border-radius:13px;background:#102435;color:#eaf5ff;min-width:0}
+.ppw-v22-edit-block h3,.ppw-v22-edit-block>summary{color:#79d8e7!important;font-size:13px!important;font-weight:750;line-height:1.3;letter-spacing:.04em;margin:0 0 8px;text-transform:none}
+.ppw-v22-edit-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ppw-v22-edit-pair>*:only-child{grid-column:1/-1}
+body>.ppw-card-edit-shade .ppw-v22-full-editor :is(.ppw-field,.ppw-choice-field){display:grid;gap:5px;min-width:0;margin:0 0 9px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+body>.ppw-card-edit-shade .ppw-v22-full-editor :is(.ppw-field,.ppw-choice-field)>span,.ppw-v22-edit-label{font-size:10px!important;font-weight:750;line-height:1.35;letter-spacing:.7px;color:#a7bacb!important;text-transform:uppercase}
+body>.ppw-card-edit-shade .ppw-v22-full-editor :is(.ppw-choice-trigger,.ppw-picker-button){display:flex!important;justify-content:space-between;align-items:center;gap:5px;text-align:left;min-width:0;width:100%;min-height:44px!important;background:#0d1d2c!important;border:1px solid #47647b!important;border-radius:10px!important;padding:9px 10px!important;font-size:13px!important;font-weight:500!important;line-height:1.35;white-space:normal;overflow-wrap:anywhere;text-shadow:none!important}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-picker-button:after{content:"›";font-size:17px;color:#dce9f5}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-side{display:grid;gap:5px;min-width:0;padding:0!important;margin:0 0 9px!important;background:none!important;border:0!important;box-shadow:none!important}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-side h3{font-size:12px!important;color:#eac675!important;margin:0!important;line-height:1.3;letter-spacing:0}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-v22-singles .ppw-side h3{font-size:10px!important;letter-spacing:.7px;text-transform:uppercase;color:#a7bacb!important}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-v22-edit-block :is(.ppw-check,.ppw-elimination){font-size:12px!important;margin:7px 0}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-match-style{border:0!important;background:none!important;padding:0!important;margin:8px 0 0!important}
+.ppw-v22-style-fold>summary{cursor:pointer;min-height:35px;display:flex;flex-direction:column;gap:4px;list-style:none;margin:0}
+.ppw-v22-style-fold>summary:after{content:"＋";position:absolute;right:24px;color:#79d8e7}
+.ppw-v22-style-fold[open]>summary:after{content:"−"}
+.ppw-v22-style-fold>summary small{font-weight:500;font-size:11px;letter-spacing:0;color:#a7bacb}
+.ppw-v22-angle-categories,.ppw-v22-angle-types{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-v22-edit-tile{flex:1 0 auto;min-height:44px;max-width:100%;padding:9px 8px;border-radius:9px;border:1px solid #47647b;background:#0d1d2c;color:#eaf5ff;font-size:12px;font-weight:750;white-space:normal;box-shadow:none;text-shadow:none}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-v22-edit-tile[aria-pressed=true]{background:#26343e!important;border-color:#f3cd86!important;color:#f3cd86!important}
+.ppw-v22-angle-categories .ppw-v22-edit-tile:last-child{flex-basis:100%}
+.ppw-v22-angle-types .ppw-v22-edit-tile{flex-basis:44%}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-v22-edit-label{display:block;margin:0 0 5px}
+body>.ppw-card-edit-shade .ppw-v22-full-editor :is(.ppw-run-in,.ppw-angle-sequence){background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-angle-sequence-title h3{display:none}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-angle-sequence :is(p,small){font-size:11px;line-height:1.45}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-v22-editor-alt{display:block;width:100%;min-height:44px;margin:5px 0;background:#142b3d;color:#a7bacb;border:1px solid #35526a;border-radius:10px;font-size:11px;box-shadow:none}
+.ppw-v22-editor-actions{flex:none;display:grid;grid-template-columns:1fr 1.5fr;gap:8px;padding:8px 0 0;background:#132638;box-shadow:0 -5px 12px #132638}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-v22-editor-actions button{min-height:44px;font-size:14px!important;font-weight:750!important;border-radius:11px!important;box-shadow:none!important;text-shadow:none!important}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-v22-editor-cancel{background:#1b354b!important;border:1px solid #466a83!important;color:#eaf5ff!important}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-v22-editor-primary{background:linear-gradient(150deg,#fce19a,#e3b449)!important;color:#161917!important;border:0!important}
+body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-v22-editor-primary:disabled{opacity:.48}
+@media(max-width:350px){
+ :is(html[data-ppw-screen=card],html[data-ppw-screen=planner],html[data-ppw-screen=programmes],html[data-ppw-screen=calendar]) body #game{padding-inline:10px}
+ body>.ppw-card-edit-shade>.ppw-v22-full-editor{width:calc(100% - 16px)!important;padding-inline:10px!important}
+}
