@@ -39,6 +39,7 @@ import "../arena-pulse-broadcast.css";
 import "../arena-pulse-management.css";
 import "../arena-pulse-world.css";
 import "../arena-pulse-talent-v22.css";
+import "../arena-pulse-creative-v22.css";
 import {closeCinematic,cinematicPreferences,cinematicsEnabled,playCinematic} from "../../../src/ui/cinematic-player.js";
 import {renderFirstShowGuide} from "./first-show-guide.js";
 import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js";

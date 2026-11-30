@@ -44,14 +44,13 @@ test("320px Gorilla clipboard protects an exact match, saves conditional choices
  await page.getByRole("button",{name:/Prepare individual match contingencies/}).click();
  await expect(page.getByRole("heading",{name:"At the curtain"})).toBeVisible();
  await expect(page.getByText("Wrestler A vs Wrestler B")).toBeVisible();
- const choice=page.getByRole("combobox",{name:"Exceptional crowd response"});
- await choice.selectOption("RESET_COMMENTARY");
- await page.getByRole("combobox",{name:"Verified major timing overrun"})
-  .selectOption("TIGHTEN_TRANSITIONS");
+ const choice=page.getByRole("group",{name:"Exceptional crowd response"}).locator("[data-directive=RESET_COMMENTARY]");
+ await choice.click();
+ await page.getByRole("group",{name:"Verified major timing overrun"}).locator("[data-directive=TIGHTEN_TRANSITIONS]").click();
  await page.getByRole("button",{name:"Save match contingencies"}).click();
  await expect(page.getByText(/Gorilla contingencies saved before World Lock/)).toBeVisible();
  expect(saved).toBe(1);
- await expect(choice).toHaveValue("RESET_COMMENTARY");
+ await expect(choice).toHaveAttribute("aria-pressed","true");
  await page.getByRole("checkbox",{name:/Protect this match/}).check();
  await expect(choice).toBeDisabled();
  await page.getByRole("checkbox",{name:/Protect this match/}).uncheck();
@@ -111,18 +110,15 @@ test("Gorilla retains edits across show tabs and replays a lost save receipt wit
  await page.goto("/#/staff");
  await page.getByRole("button",{name:/Prepare individual match contingencies/}).click();
  await expect(page.getByRole("heading",{name:"At the curtain"})).toBeVisible();
- await page.getByRole("combobox",{name:"Exceptional crowd response"})
-  .selectOption("LET_CROWD_BREATHE");
+ await page.getByRole("group",{name:"Exceptional crowd response"}).locator("[data-directive=LET_CROWD_BREATHE]").click();
  await page.getByRole("button",{name:/Bravo/}).click();
- await page.getByRole("combobox",{name:"Exceptional crowd response"})
-  .selectOption("RESET_COMMENTARY");
+ await page.getByRole("group",{name:"Exceptional crowd response"}).locator("[data-directive=RESET_COMMENTARY]").click();
  page.once("dialog",d=>void d.dismiss());
  await page.getByRole("button",{name:"← Staff Office"}).click();
  await expect(page.getByRole("heading",{name:"At the curtain"})).toBeVisible();
  await expect(page.getByRole("button",{name:/Alpha/})).toContainText("UNSAVED");
  await page.getByRole("button",{name:/Alpha/}).click();
- await expect(page.getByRole("combobox",{name:"Exceptional crowd response"}))
-  .toHaveValue("LET_CROWD_BREATHE");
+ await expect(page.getByRole("group",{name:"Exceptional crowd response"}).locator("[data-directive=LET_CROWD_BREATHE]")).toHaveAttribute("aria-pressed","true");
  await page.getByRole("button",{name:"Save match contingencies"}).click();
  await expect(page.getByText(/were not saved|failed to fetch|network|unavailable/i).first())
   .toBeVisible();
@@ -132,8 +128,7 @@ test("Gorilla retains edits across show tabs and replays a lost save receipt wit
  expect(writeCount).toBe(1);
  await expect(page.getByRole("button",{name:/Bravo/})).toContainText("UNSAVED");
  await page.getByRole("button",{name:/Bravo/}).click();
- await expect(page.getByRole("combobox",{name:"Exceptional crowd response"}))
-  .toHaveValue("RESET_COMMENTARY");
+ await expect(page.getByRole("group",{name:"Exceptional crowd response"}).locator("[data-directive=RESET_COMMENTARY]")).toHaveAttribute("aria-pressed","true");
  await page.getByRole("button",{name:"Save match contingencies"}).click();
  await expect(page.getByText(/contingencies saved before World Lock/)).toBeVisible();
  expect(writeCount).toBe(2);

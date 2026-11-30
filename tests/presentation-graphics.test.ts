@@ -17,7 +17,8 @@ test("title cards retain real holders and history with distinctive families",()=
  assert.equal(beltCategory("World Tag Championship","TAG"),"tag");
  assert.equal(beltCategory("Intercontinental Championship","SINGLES"),"secondary");
  const s=readFileSync("src/ui/championship-desk.ts","utf8");
- assert.doesNotMatch(s,/championshipArtworkSource|ppw-belt-graphic/);
+ assert.match(s,/championshipArtworkSource\(title\.name,title\.division,title\.promotionName\)/);
+ assert.match(s,/belt\.alt=""/); // Artwork is decorative, not the actual title or holder.
  assert.match(s,/title\.holderName/);assert.match(s,/loadHistory/);
 });
 test("iPhone crowd flow uses responsive horizontal rows",()=>{

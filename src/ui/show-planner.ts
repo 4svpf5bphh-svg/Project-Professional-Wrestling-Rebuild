@@ -317,7 +317,10 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     node("span",week.label,"ppw-planner-board-state"));
    tiles.append(tile);
   }
-  section.append(tiles,selection);
+  const shortcuts=node("nav","","ppw-v22-production-tabs");shortcuts.setAttribute("aria-label","Production workspaces");
+  const go=(label:string,target:string)=>button(label,()=>root.querySelector<HTMLElement>(target)?.scrollIntoView({block:"start",behavior:"auto"}));
+  shortcuts.append(go("Booking window",".ppw-planner-board-weeks"),go("Storyline build",".ppw-planner-stories, .ppw-planner-outline"));
+  section.append(shortcuts,node("h3","The booking window","ppw-v22-production-section-title"),tiles,selection);
   if(snapshot.programmes.length){
    const stories=node("section","","ppw-planner-stories");
    stories.append(node("h3","Storyline build"),
@@ -400,7 +403,8 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   graphic.setAttribute("aria-hidden","true");
   for(let i=0;i<9;i++)graphic.append(node("span",""));
   title.append(node("span","CREATIVE / PRODUCTION BOARD","ppw-pulse-event-tag"),
-   node("h1","Show Planner"),node("p","Book this week and the following six weeks."),graphic);
+   node("h1","Show Planner"),node("p","From the first booking to the final bell."),
+   node("span","CURRENT WEEK + SIX FUTURE WEEKS","ppw-v22-production-window"),graphic);
   header.append(title);
   root.append(header);
   if(error)root.append(node("p",error,"ppw-planner-error"));

@@ -187,6 +187,13 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
      (p.programmeFormat??"RIVALRY")!=="RIVALRY")?
      "Story retrospective":"Rivalry retrospective"):
     archiveView?"Past stories":"Programmes"));
+  if(!selectedArchiveId&&!archiveView){
+   const heading=header.querySelector("h1")!;
+   const banner=element("section","ppw-v22-programme-brand");
+   banner.append(element("span","ppw-eyebrow","PPW / CREATIVE DEPARTMENT"),heading,
+    element("span","ppw-v22-programme-rule"),element("p","","Build the story. Book the moments. Earn the payoff."));
+   header.querySelector(":scope > .ppw-eyebrow")?.remove();header.append(banner);
+  }
   root.append(header);
   if(error)root.append(element("p","ppw-alert ppw-error",error));
   if(success)root.append(element("p","ppw-alert ppw-success",success));
@@ -271,9 +278,12 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     [item.sideA[0],item.sideB[0]]:item.sideA.slice(0,3)))if(member){
     faces.append(face(member.name,member.kind==="PERSON"?member.refId:null));
    }
-   pick.append(faces,element("strong","",name),
-    element("span","ppw-programme-switch-sub",
-     "Heat "+(item.heat===null?"—":Math.round(item.heat))+" · "+note));
+   const identity=element("span","ppw-v22-programme-directory-copy");
+   identity.append(element("small","",PROGRAMME_FORMATS[storyKind(item)].label+" · Active"),element("strong","",name));
+   const heat=element("span","ppw-v22-programme-directory-heat");heat.append(element("span","","Heat "+(item.heat===null?"—":Math.round(item.heat)+"/100")));
+   if(item.heat!==null){const track=element("span","ppw-programme-signal-track");const fill=element("span","ppw-programme-signal-fill");fill.style.width=Math.max(0,Math.min(100,item.heat))+"%";track.append(fill);heat.append(track);}
+   identity.append(heat,element("span","ppw-programme-switch-sub",note));
+   pick.append(faces,identity,element("span","ppw-v22-programme-open","Open programme ›"));
    pick.setAttribute("aria-pressed",String(item.programmeId===selectedProgrammeId));
    pick.setAttribute("aria-label","Manage "+name);
    overview.append(pick);
@@ -316,7 +326,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    const track=element("span","ppw-programme-signal-track");
    const fill=element("span","ppw-programme-signal-fill");
    fill.style.width=(heat??0)+"%";track.append(fill);pulse.append(track);
-   panel.append(header,pulse);
+   panel.append(element("span","ppw-programme-eyebrow",PROGRAMME_FORMATS[storyKind(p)].label+" · ACTIVE"),header,pulse);
    // An at-a-glance rivalry briefing, before choosing a management tab.
    // Everything comes from the existing certified workspace projection.
    const glance=element("section","ppw-programme-glance");
@@ -867,8 +877,8 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    const views=[
     {key:"STORY",label:"Story",node:creativeLane},
     {key:"PLAN",label:"Plan",node:planLane},
-    {key:"PAYOFF",label:p.finale?"Payoff ●":"Payoff",node:finaleLane},
-    {key:"HISTORY",label:"History",node:historyLane}
+    {key:"HISTORY",label:"History",node:historyLane},
+    {key:"PAYOFF",label:p.finale?"Payoff ●":"Payoff",node:finaleLane}
    ] as const;
    const tabs=element("nav","ppw-programme-view-tabs");
    tabs.setAttribute("aria-label","Story workspace");
@@ -941,9 +951,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    createDetails.append(title,creation);
    // Approved wrestler-originated feud takes priority over a long existing
    // programme list; the explicit Start button remains the only mutation.
-   if(focusOpponentId&&creationOpen)
-    root.insertBefore(createDetails,list);
-   else root.append(createDetails);
+   root.insertBefore(createDetails,list);
   }
   const concluded=view.programmes.filter(p=>p.status!=="ACTIVE");
   const rivalryArchiveOnly=concluded.every(p=>storyKind(p)==="RIVALRY");

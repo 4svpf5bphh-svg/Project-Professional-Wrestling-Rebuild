@@ -984,9 +984,15 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   root.classList.add("ppw-editor","ppw-card-booking");
   root.dataset.broadcastPackage=broadcastPackageClass(view?.broadcastPackage);
   root.classList.toggle("ppw-editing-card",expanded!==null);
-  const top=el("header","ppw-top");
-  if(port.openPlanner)top.append(button("← Planner",()=>port.openPlanner?.(),
+  const top=el("header","ppw-top ppw-v22-booking-top");
+  const bookingNav=el("div","ppw-v22-booking-nav");
+  const heading=el("div","ppw-v22-booking-heading");
+  const title=el("h1","","Booking Room");title.setAttribute("aria-label","The Card");
+  heading.append(el("span","ppw-pulse-booking-kicker","CREATIVE / SHOW PRODUCTION"),title);
+  bookingNav.append(heading);
+  if(port.openPlanner)bookingNav.append(button("← Planner",()=>port.openPlanner?.(),
    dirty||saving,"ppw-card-back"));
+  top.append(bookingNav);
   if(dirty&&needsRevisionRefresh&&!saving)
    top.append(button("Refresh booking status (keep edits)",()=>{
     void refreshRevisionKeepingDraft();
@@ -995,7 +1001,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    if(window.confirm("Discard the changes you have not saved to this show?"))
     void load();
   },false,"ppw-card-discard"));
-  top.append(el("span","ppw-pulse-booking-kicker","CREATIVE / SHOW PRODUCTION"),el("h1","","The Card"));
+
   const headline=el("p","ppw-muted",loading?"Loading your show…":
    view?"Year "+view.year+" · Week "+view.week+" · "+
     (view.canEdit?"Booking open":"Read only"):"Your next show");
@@ -1008,14 +1014,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const art=el("img","ppw-booking-event-art") as HTMLImageElement;
    art.src=eventArtworkSource(showName,view.promotionName??"PPW",premium);
    art.alt="";art.decoding="async";
-   marquee.append(el("span","ppw-eyebrow",premium?"PREMIUM EVENT":"BOOKING ROOM"),
-    el("strong","",showName),
-    el("span","",view.promotionName));
+   marquee.append(el("span","ppw-eyebrow","SELECTED SHOW · "+(premium?"PPV":"TV")),
+    el("strong","",showName));
    const location=el("div","ppw-card-show-location");
-   location.append(el("span","",view.venueName??"Venue not selected"),
-    el("span","",view.marketName??"Market to be confirmed"),
-    el("span","",view.day===null?"Show day pending":
-     ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][view.day-1]??"Show day pending"));
+   location.append(el("span","",(view.day===null?"Show day pending":
+     ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][view.day-1]??"Show day pending")+" · Y"+view.year+" W"+view.week),
+    el("span","",view.venueName??"Venue not selected"),
+    el("span","",view.marketName??"Market to be confirmed"));
    spotlight.dataset.bookingClass=view.bookingClass??"REGULAR";
    const flag=el("span","ppw-pulse-card-state",view.ready?"Prepared for World Lock":view.canEdit?"Booking open · Draft":"Read only");
    flag.dataset.ready=String(view.ready);marquee.append(flag);
@@ -1224,6 +1229,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     "Shorten this card by "+airtimeEstimate.overBy+" min before saving.":
     "Very little time left for entrances, breaks and commentary."));
   root.append(airtime);
+   const financialRail=el("section","ppw-v22-booking-financial-rail");
    const feeEstimate=forecastCardAppearanceFees(participation,roster);
    const finance=bookingFinanceBrief(view.bookingFinancials,feeEstimate,
     (view.year-1)*52+view.week-1);
@@ -1281,7 +1287,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(financials&&quote.costs>Math.max(0,financials.cash-(financials.cashReserve??0)))
      panel.append(el("p","ppw-card-financial-warning","Paying these event costs before ticket income would put pressure on your cash reserve."));
     panel.append(el("p","","Recognition, popularity and presentation among the strongest draws shape demand. Rival shows and attendance variation affect the gate. Network and sponsor guarantees are weekly income. Bonuses depend on certified results."));
-    forecast.append(panel);root.append(forecast);
+    forecast.append(panel);financialRail.append(forecast);
    }
    if(feeEstimate.performers||finance){
     const money=(n:number)=>"$"+Math.round(n).toLocaleString("en-GB");
@@ -1319,7 +1325,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       "Excludes tickets, venues, production, travel, other shows and future contract changes."));
      costs.append(briefing);
     }
-    root.append(costs);
+    financialRail.append(costs);
    }
   const toolbar=el("div","ppw-toolbar");
   // Match size and rules belong to the first guided screen, not a dropdown
@@ -1393,8 +1399,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   const list=el("section","ppw-card-list ppw-booking-run-sheet");
   list.setAttribute("aria-label","Show running order");
   const runSheet=el("div","ppw-booking-run-heading");
-  runSheet.append(el("h2","","Run sheet"),el("span","",committedOrder.length+
-   (committedOrder.length===1?" slot":" slots")));
+  const runTitle=el("h2","","Running order");runTitle.setAttribute("aria-label","Run sheet");
+  runSheet.append(runTitle,el("span","",committedOrder.length+
+   (committedOrder.length===1?" slot":" slots")+" · "+(view.ready?"Prepared":dirty?"Unsaved":"Draft")));
   if(!committedOrder.length)list.append(el("p","ppw-booking-empty","Your show has no matches or angles yet."));
   const programmeMembers=view.programmes.flatMap(p=>(p.cast??[]).flatMap(member=>
    member.side==="A"||member.side==="B"?[{programmeId:p.programmeId,
@@ -3206,6 +3213,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    if(!inProgressWizards.has(slotId))list.append(card);
   }
   root.append(runSheet,list);
+  if(financialRail.childElementCount)root.append(financialRail);
   const foot=el("div","ppw-save");
   foot.setAttribute("role","group");
   foot.setAttribute("aria-label","Save and confirm show");

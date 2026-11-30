@@ -18,15 +18,13 @@ const btn=(name:string,action:()=>void,disabled=false)=>{
 };
 function select<T extends string>(label:string,options:readonly [T,string][],value:T,
  action:(v:T)=>void,disabled:boolean){
- const field=el("label","ppw-gorilla-field");field.append(el("strong","",label));
- const box=el("select","ppw-staff-term") as HTMLSelectElement;
- box.setAttribute("aria-label",label);box.disabled=disabled;
- for(const [value,name] of options){
-  const option=document.createElement("option");option.value=value;
-  option.textContent=name;box.append(option);
+ const field=el("fieldset","ppw-gorilla-field ppw-v22-gorilla-field");field.setAttribute("aria-label",label);
+ field.append(el("legend","",label));
+ const grid=el("div","ppw-v22-gorilla-choices");
+ for(const [key,name] of options){
+  const option=btn(name,()=>action(key),disabled);option.setAttribute("aria-pressed",String(key===value));option.dataset.directive=key;grid.append(option);
  }
- box.value=value;box.onchange=()=>action(box.value as T);field.append(box);
- return field;
+ field.append(grid);return field;
 }
 export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
  let view:View|null=null,showId="",busy=false,error="",notice="";
@@ -121,16 +119,18 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
   monitor.setAttribute("aria-hidden","true");
   monitor.append(el("small","","PRODUCTION"),el("strong","","PPW"),el("span","","STANDBY"));
   hero.append(el("span","ppw-staff-kicker","PPW / GORILLA POSITION"),
-   el("h1","","At the curtain"),
-   el("p","ppw-staff-muted",
-    "Pre-authorise exceptional decisions. Scripted winners, finishes, running order and contracts remain protected. No live attendance is required."),monitor);
+   el("h1","","Gorilla Position"),
+   el("p","ppw-staff-muted","The final instructions before the curtain rises."),
+   el("span","ppw-v22-production-window","STANDING POLICY · "+(view?.policy.replaceAll("_"," ")??"LOADING")),monitor);
+  hero.querySelector("h1")?.setAttribute("aria-label","At the curtain");
   head.append(btn("← Staff Office",goBack),hero);
   root.append(head);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(notice)root.append(el("p","ppw-alert ppw-success",notice));
   if(!view){if(!busy)root.append(btn("Retry",()=>void reload()));return;}
-  root.append(el("p","ppw-staff-muted","Year "+view.year+" · Week "+view.week+
-   " · Standing policy: "+view.policy.replaceAll("_"," ")));
+  const strip=el("div","ppw-v22-gorilla-status");
+  for(const [label,detail] of [[view.canEdit?"PRE-SHOW":"WORLD LOCKED","Y"+view.year+" · W"+view.week],[view.shows.length+" CARDS","Saved show drafts"]]){const tile=el("div","");tile.append(el("strong","",label),el("small","",detail));strip.append(tile);}
+  root.append(strip);
   if(anyDirty())root.append(el("p","ppw-gorilla-unsaved",
    "Unsaved production notes. Changes take effect only after you save them before World Lock."));
   const refresh=btn("Refresh clipboard",()=>{
@@ -206,6 +206,7 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
    pendingSaves.delete(showId);error="";notice="";draw();
   },disabled));
   block.append(actions);root.append(block);
+  const guarantees=el("section","ppw-staff-panel ppw-v22-gorilla-guarantees");guarantees.append(el("span","ppw-gorilla-eyebrow","AUTHORIAL GUARANTEES"),el("p","ppw-staff-muted","Scripted winners, finishes, running order, title transfers, contracts and medical facts remain protected. Contingencies are limited to commentary and unscripted transitions. No live attendance is required."));root.append(guarantees);
  }
  void reload();
 }

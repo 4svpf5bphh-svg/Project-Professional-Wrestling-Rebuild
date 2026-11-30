@@ -1,0 +1,189 @@
+/* V22 Booking & Creative — explicit mobile type sizes; retain full touch targets and existing World commands. */
+#game :is(.ppw-card-booking,.ppw-planner,.ppw-programme-desk,.ppw-world-calendar,.ppw-gorilla-desk){color:#eaf5ff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;-webkit-font-smoothing:antialiased}
+#game :is(.ppw-planner,.ppw-programme-desk,.ppw-world-calendar,.ppw-gorilla-desk) :is(button.ppw-planner-button,button.ppw-programme-action,button.ppw-calendar-button,button.ppw-staff-button){font-family:inherit;font-size:12px!important;font-weight:700!important;min-height:44px;padding:8px 11px;line-height:1.3;color:#eaf5ff;background:#1b354a!important;border:1px solid #466982!important;border-radius:11px!important;box-shadow:none!important;text-transform:none;text-shadow:none;letter-spacing:0}
+#game :is(.ppw-planner,.ppw-programme-desk,.ppw-world-calendar,.ppw-gorilla-desk) p{font-size:12px;line-height:1.5}
+#game .ppw-v22-production-tabs{display:flex;gap:6px;overflow:auto;scrollbar-width:thin;margin:12px 0}
+#game .ppw-v22-production-tabs button{flex:1 0 auto;min-height:40px!important;padding:8px 10px!important;background:#102235!important;border-color:#33495d!important;border-radius:12px!important;font-size:11px!important;color:#b8cbdc!important}
+#game .ppw-v22-production-tabs [hidden]{display:none!important}
+#game .ppw-v22-production-window{color:#f3cd86!important;display:block;font-size:10px!important;font-weight:800;letter-spacing:.11em;margin-top:8px}
+#game .ppw-v22-production-section-title{font-size:17px;margin:12px 0 6px}
+#game .ppw-card-booking{--booking-canvas:#102438;--booking-panel:#132638;--booking-line:#35526a;--booking-ink:#eaf5ff;--booking-dim:#b3c6d6;--booking-accent:#f3cd86}
+#game .ppw-card-booking .ppw-v22-booking-top{display:grid!important;grid-template-columns:minmax(0,1fr);gap:7px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#game .ppw-v22-booking-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#game .ppw-card-booking .ppw-v22-booking-heading h1{font-size:27px!important;font-weight:850!important;letter-spacing:-1px;margin:3px 0 0;line-height:1.1;color:#f3f7fb!important;text-transform:none!important}
+#game .ppw-card-booking .ppw-v22-booking-heading .ppw-pulse-booking-kicker{font-size:10px;letter-spacing:.11em;color:#79d8e7!important}
+#game .ppw-card-booking .ppw-card-back{min-height:44px;padding:8px 10px;font-size:11px;background:#132638!important;border:1px solid #35526a!important;border-radius:11px!important;box-shadow:none!important}
+#game .ppw-card-booking .ppw-v22-booking-top>.ppw-muted{font-size:10px;margin:0;color:#a9bfd2}
+#game .ppw-card-booking .ppw-card-show-identity{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);min-height:133px;gap:6px;padding:16px!important;background:linear-gradient(110deg,#0a1a2b,#19394c 85%)!important;border:1px solid #5b8ca7!important;border-radius:18px!important}
+#game .ppw-card-booking .ppw-card-show-identity[data-booking-class=PREMIUM]{border-color:#9b8050!important;background:linear-gradient(110deg,#172333,#59482f)!important}
+#game .ppw-card-booking .ppw-booking-event-art{position:absolute;inset:0 0 0 auto;z-index:-2;width:60%;height:100%;max-height:none;object-fit:cover;opacity:.65}
+#game .ppw-card-booking .ppw-card-show-identity::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0a1a2bee 5%,#0a1a2b8a 58%,transparent);pointer-events:none}
+#game .ppw-card-booking .ppw-card-show-copy{grid-area:auto;color:#eaf5ff!important;display:grid;gap:5px;max-width:90%;min-width:0}
+#game .ppw-card-booking .ppw-card-show-copy strong{font-size:clamp(25px,8vw,33px)!important;font-weight:900!important;letter-spacing:-1.2px;font-style:italic;line-height:1.05;color:#fff!important;text-shadow:none!important}
+#game .ppw-card-booking .ppw-card-show-copy .ppw-eyebrow{font-size:9px!important;letter-spacing:.08em;color:#a4dff0!important}
+#game .ppw-card-booking .ppw-card-show-location{grid-area:auto;font-size:11px!important;gap:3px 8px;color:#c8d7e5!important}
+#game .ppw-card-booking .ppw-pulse-card-state{width:max-content;max-width:100%;background:#193748!important;color:#a5e0c2!important;border:1px solid #466a70!important;border-radius:7px!important;padding:4px 7px!important;font-size:10px!important}
+#game .ppw-card-booking .ppw-card-status-line{background:none!important;border:0!important;padding:3px 0!important;margin:5px 0!important;font-size:11px!important;color:#b4c6d7!important}
+#game .ppw-card-booking .ppw-card-airtime{background:#122638!important;border:1px solid #35526a!important;border-radius:15px!important;padding:12px!important;margin:10px 0!important}
+#game .ppw-card-booking .ppw-card-airtime-heading strong{font-size:20px!important;letter-spacing:-.5px}
+#game .ppw-card-booking .ppw-card-airtime-heading span,#game .ppw-card-booking .ppw-card-airtime>small{font-size:10px!important}
+#game .ppw-card-booking .ppw-card-airtime-track{height:9px!important;border-radius:8px;background:#2a3f52!important;margin:8px 0 6px}
+#game .ppw-card-booking .ppw-pulse-airtime-legend{font-size:10px;gap:10px}
+#game .ppw-card-booking .ppw-toolbar{display:flex;flex-direction:column;gap:8px;margin:10px 0 12px;padding:0!important;background:none!important;border:0!important}
+#game .ppw-card-booking .ppw-experience-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;order:-1}
+#game .ppw-card-booking .ppw-experience-actions :is(.ppw-action-match,.ppw-action-angle){font-size:13px!important;min-height:44px;border-radius:11px!important;padding:9px 8px!important;font-weight:750!important;box-shadow:none!important}
+#game .ppw-card-booking .ppw-experience-actions .ppw-action-match{color:#161917!important;background:linear-gradient(150deg,#fce19a,#e3b449)!important;border:0!important}
+#game .ppw-card-booking .ppw-experience-actions .ppw-action-angle{color:#eaf5ff!important;background:#1b354b!important;border:1px solid #466a83!important}
+#game .ppw-card-booking .ppw-booking-fast button{background:#14283a!important;border:1px solid #35526a!important;color:#c8d7e5!important;font-size:11px!important;box-shadow:none!important;padding:8px}
+#game .ppw-card-booking .ppw-booking-fast small{font-size:10px;line-height:1.35}
+#game .ppw-card-booking .ppw-booking-run-heading{margin:13px 0 8px;padding:0;border:0;font-size:11px}
+#game .ppw-card-booking .ppw-booking-run-heading h2{font-size:19px!important;letter-spacing:-.5px}
+#game .ppw-card-booking .ppw-booking-run-sheet{gap:9px!important}
+#game .ppw-card-booking .ppw-booking-run-sheet .ppw-card{background:linear-gradient(145deg,#182e43,#112133)!important;border:1px solid #35546c!important;border-radius:15px!important;box-shadow:none!important}
+#game .ppw-card-booking .ppw-booking-run-sheet .ppw-main-event{border-color:#b89b5b!important;background:linear-gradient(140deg,#303139,#172639 75%)!important}
+#game .ppw-card-booking .ppw-booking-run-sheet .ppw-angle-card{border-color:#61537f!important;background:linear-gradient(145deg,#282c44,#142338)!important}
+#game .ppw-card-booking .ppw-card-bar{padding:10px 11px!important;gap:4px 7px}
+#game .ppw-card-booking .ppw-card-bar strong{font-size:15px!important;line-height:1.2}
+#game .ppw-card-booking .ppw-card-bar .ppw-eyebrow{font-size:10px!important;color:#9ddbed!important;letter-spacing:.08em}
+#game .ppw-card-booking .ppw-card-bar .ppw-expand{border-radius:10px!important;background:#152a3e!important;border-color:#35526a!important}
+#game .ppw-card-booking :is(.ppw-card-lineup,.ppw-card-booked-facts){font-size:11px!important}
+#game .ppw-card-booking .ppw-booking-slot-clock{font-family:inherit;font-size:12px!important;color:#b9cedf!important}
+#game .ppw-card-booking .ppw-card-matchup{background:transparent!important;padding:5px 11px!important}
+#game .ppw-card-booking .ppw-card-matchup .ppw-card-person{font-size:12px!important}
+#game .ppw-v22-booking-financial-rail{display:grid;gap:7px;margin:12px 0}
+#game .ppw-card-booking :is(.ppw-card-box-office,.ppw-card-appearance-cost){background:#132638!important;border:1px solid #35526a!important;border-radius:14px!important;box-shadow:none!important;font-size:12px!important}
+#game .ppw-card-booking .ppw-save{gap:7px;background:#102031!important;border-color:#35526a!important;padding:9px!important}
+#game .ppw-card-booking .ppw-save button{min-height:44px;font-size:13px!important;border-radius:11px!important;box-shadow:none!important}
+#game .ppw-card-booking .ppw-save .ppw-primary{background:#1b354a!important;border:1px solid #466982!important;color:#eaf5ff!important}
+#game .ppw-card-booking .ppw-save .ppw-confirm:not(:disabled){background:linear-gradient(135deg,#ffe29b,#e7b650)!important;border-color:#f4cf79!important;color:#131b24!important}
+/* Portalled match and angle editors retain input font size to prevent iOS zoom. */
+body>.ppw-card-edit-shade{background:#060e18bd!important}
+body>.ppw-card-edit-shade>.ppw-card-edit-sheet{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#102235!important;border:1px solid #426076!important;border-radius:19px!important;color:#eaf5ff!important;letter-spacing:0;box-shadow:0 20px 60px #0008!important}
+body>.ppw-card-edit-shade .ppw-card-edit-head{padding:10px 13px!important;background:#13283b!important;border-bottom:1px solid #35526a!important}
+body>.ppw-card-edit-shade .ppw-card-edit-head strong{font-size:17px!important;letter-spacing:-.4px;text-shadow:none!important}
+body>.ppw-card-edit-shade .ppw-card-edit-label .ppw-eyebrow{font-size:10px!important;letter-spacing:.09em;color:#79d8e7!important}
+body>.ppw-card-edit-shade .ppw-card-edit-close{min-height:44px!important;min-width:44px!important;background:#1b354a!important;color:#eaf5ff!important;border:1px solid #466982!important;border-radius:10px!important;box-shadow:none!important}
+body>.ppw-card-edit-shade .ppw-card-body{padding:10px!important}
+body>.ppw-card-edit-shade :is(.ppw-guide-booking,.ppw-guide-essentials,.ppw-guide-extra,.ppw-guide-advanced-fields){background:#112435!important;border-color:#35556a!important;border-radius:13px!important;box-shadow:none!important}
+body>.ppw-card-edit-shade :is(.ppw-guide-booking h3,.ppw-guide-extra>summary,.ppw-side h3){font-size:13px!important;line-height:1.3;color:#79d8e7!important;font-weight:700!important;text-shadow:none}
+body>.ppw-card-edit-shade :is(.ppw-guide-context,.ppw-guide-airtime-note,.ppw-match-style-fineprint){font-size:11px!important;color:#b3c6d6!important;line-height:1.45}
+body>.ppw-card-edit-shade .ppw-field>span{font-size:10px!important;letter-spacing:.07em;color:#b3c6d6!important}
+body>.ppw-card-edit-shade :is(.ppw-choice-trigger,.ppw-picker-button,.ppw-guide-actions button,.ppw-booking-mode button,.ppw-winner-choice){font-family:inherit;font-size:13px!important;font-weight:700!important;letter-spacing:0;min-height:44px!important;padding:8px 10px!important;color:#eaf5ff!important;background:#0d1d2c!important;border:1px solid #47647b!important;border-radius:10px!important;box-shadow:none!important;text-shadow:none!important}
+body>.ppw-card-edit-shade :is(.ppw-guide-next,.ppw-booking-done):not(:disabled){background:linear-gradient(135deg,#ffe29b,#e7b650)!important;color:#131b24!important;border-color:#f4cf79!important}
+body>.ppw-card-edit-shade :is(.ppw-winner-selected,[aria-pressed=true]){border-color:#79d8e7!important}
+body>.ppw-card-edit-shade :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea){font-size:16px!important;background:#0d1d2c!important;border:1px solid #47647b!important;color:#eaf5ff!important;border-radius:10px!important}
+body>.ppw-card-edit-shade :is(.ppw-guide-actions,.ppw-guide-booking[data-quick=true] .ppw-guide-actions){background:#112435!important}
+/* Shared production mast. */
+#game .ppw-planner .ppw-planner-header,#game .ppw-gorilla-desk .ppw-staff-head{padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
+#game :is(.ppw-pulse-planner-title,.ppw-v22-calendar-hero,.ppw-pulse-gorilla-hero){position:relative;isolation:isolate;overflow:hidden;min-height:180px;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;padding:18px 16px!important;border:1px solid #426076!important;border-radius:20px!important;background:linear-gradient(110deg,#101f30 4%,#173348 61%,#254c5b)!important;box-shadow:none!important}
+#game :is(.ppw-pulse-planner-title,.ppw-v22-calendar-hero,.ppw-pulse-gorilla-hero) h1{font-size:clamp(29px,9vw,43px)!important;line-height:.96;font-weight:900;letter-spacing:-.06em;text-transform:uppercase;max-width:77%;margin:0!important;text-shadow:none!important;color:#f0f7ff!important}
+#game :is(.ppw-pulse-planner-title,.ppw-v22-calendar-hero,.ppw-pulse-gorilla-hero) p{font-size:12px!important;line-height:1.45;max-width:76%;margin:0!important;color:#c8d7e5!important}
+#game .ppw-planner :is(.ppw-planner-summary,.ppw-planner-home-market){margin:6px 0;font-size:10px;line-height:1.45}
+#game .ppw-planner .ppw-planner-production-board{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+#game .ppw-planner .ppw-planner-production-board>h2{font-size:16px;margin:7px 0}
+#game .ppw-pulse-production-metrics{gap:7px;margin:10px 0}
+#game .ppw-pulse-production-metric{min-height:0;padding:10px 9px;background:#102133!important;border:1px solid #30465a!important;border-radius:12px;box-shadow:none}
+#game .ppw-pulse-production-metric strong{font-size:21px;letter-spacing:-.045em;line-height:1.15}
+#game .ppw-pulse-production-metric small{font-size:10px;line-height:1.25}
+#game .ppw-planner .ppw-planner-board-summary{font-size:11px!important;line-height:1.4;color:#a7bbce}
+#game .ppw-planner .ppw-planner-board-premium{padding:14px;background:linear-gradient(125deg,#2c302e,#1b2331)!important;border:1px solid #806b43!important;border-radius:16px}
+#game .ppw-planner .ppw-planner-board-premium h3{font-size:19px!important}
+#game .ppw-planner .ppw-planner-board-premium button{background:linear-gradient(135deg,#ffe29b,#e7b650)!important;color:#131b24!important;border-color:#f4cf79!important}
+#game .ppw-planner .ppw-planner-board-weeks{display:flex!important;gap:6px;overflow:auto;scrollbar-width:thin;padding:2px 0 9px;scroll-margin-top:90px}
+#game .ppw-planner .ppw-planner-board-tile{flex:0 0 75px;display:flex;flex-direction:column;gap:5px;align-items:center;padding:9px 5px!important;min-height:100px;border-color:#354e63!important;background:#122437!important}
+#game .ppw-planner .ppw-planner-board-tile strong{font-size:27px!important;line-height:1}
+#game .ppw-planner .ppw-planner-board-tile small{font-size:9px!important;line-height:1.15}
+#game .ppw-planner .ppw-planner-board-state{font-size:10px;line-height:1.25;color:#f3cc88}
+#game .ppw-planner .ppw-planner-board-tile[aria-pressed=true]{background:#233e50!important;border-color:#76d4e8!important;box-shadow:inset 0 -3px #76d4e8!important}
+#game .ppw-planner :is(.ppw-planner-week,.ppw-planner-form,.ppw-planner-stories,.ppw-planner-outline){border:1px solid #304659!important;border-radius:16px!important;background:linear-gradient(160deg,#172b3e,#101e2e)!important;padding:13px!important;box-shadow:none!important;scroll-margin-top:90px}
+#game .ppw-planner .ppw-planner-week h2{font-size:18px!important}
+#game .ppw-planner .ppw-pulse-event-card{background:linear-gradient(155deg,#172c41,#101e2f)!important;border-radius:16px!important;padding:13px!important}
+#game .ppw-planner .ppw-pulse-event-card[data-booking-class=PREMIUM]{background:linear-gradient(155deg,#323133,#101e2f)!important;border-color:#987a4e!important}
+#game .ppw-planner .ppw-planner-week-show-name{font-size:20px!important;letter-spacing:-.03em}
+#game .ppw-planner .ppw-planner-form :is(label,small){font-size:11px!important}
+#game .ppw-planner .ppw-planner-form select{font-size:16px!important;background:#0d1d2c!important;border:1px solid #47647b!important;border-radius:10px!important;min-height:44px}
+#game .ppw-planner .ppw-planner-day-choice[aria-pressed=true]{background:#234356!important;border-color:#72c6e1!important}
+/* Programme directory and selected story. */
+#game .ppw-programme-desk>.ppw-top{display:flex;flex-wrap:wrap;gap:7px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+#game .ppw-v22-programme-brand{flex:0 0 100%;min-width:0;box-sizing:border-box;padding:15px;border:1px solid #5c8ca7;border-radius:17px;background:linear-gradient(160deg,#23445a,#102031 80%)}
+#game .ppw-v22-programme-brand .ppw-eyebrow{font-size:10px!important;letter-spacing:.12em;color:#a4dff0!important}
+#game .ppw-v22-programme-brand h1{font-size:clamp(29px,9vw,39px)!important;line-height:1.05;text-transform:uppercase;font-weight:900;font-style:italic;letter-spacing:-1px;color:#e1f4ff!important;margin:9px 0 4px!important;text-shadow:none!important}
+#game .ppw-v22-programme-rule{display:block;height:5px;background:linear-gradient(90deg,#67d8ed,#9ee9f4);transform:skewX(-18deg);margin:5px 3px 9px}
+#game .ppw-v22-programme-brand p{font-size:12px!important;color:#c8d7e5;margin:0}
+#game .ppw-programme-desk .ppw-programme-create-fold{margin:8px 0 13px;border:0!important;background:none!important;box-shadow:none!important}
+#game .ppw-programme-desk .ppw-programme-create-fold>summary{min-height:44px;padding:11px 13px;background:linear-gradient(135deg,#ffe29b,#e7b650)!important;border:1px solid #f4cf79!important;color:#131b24!important;font-size:13px!important;font-weight:750;border-radius:12px;box-shadow:none!important}
+#game .ppw-programme-desk .ppw-programme-list{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;margin:0}
+#game .ppw-programme-desk .ppw-programme-list>h2{font-size:18px!important;margin:9px 0}
+#game .ppw-programme-desk .ppw-programme-switcher{display:grid!important;grid-template-columns:1fr;gap:8px;padding:0!important}
+#game .ppw-programme-desk .ppw-programme-switch{display:grid!important;grid-template-columns:64px minmax(0,1fr);gap:7px 10px;padding:11px!important;min-width:0;min-height:0;background:linear-gradient(145deg,#172b3e,#101e2e)!important;border:1px solid #35546c!important;border-radius:15px!important;box-shadow:none!important;color:#eaf5ff!important;text-align:left}
+#game .ppw-programme-desk .ppw-programme-switch[aria-pressed=true]{border-color:#79d8e7!important}
+#game .ppw-programme-desk .ppw-programme-switch-faces{grid-column:1;grid-row:1;align-self:center;display:flex!important;align-items:center;justify-content:center}
+#game .ppw-programme-desk .ppw-programme-switch-faces .ppw-programme-portrait{width:37px!important;height:47px!important;min-width:0!important;flex:0 0 37px}
+#game .ppw-programme-desk .ppw-v22-programme-directory-copy{grid-column:2;grid-row:1;display:grid;gap:4px;min-width:0}
+#game .ppw-v22-programme-directory-copy>small{font-size:10px;color:#79d8e7;letter-spacing:.06em}
+#game .ppw-v22-programme-directory-copy>strong{font-size:16px;line-height:1.25;font-weight:800;overflow-wrap:anywhere}
+#game .ppw-v22-programme-directory-heat{display:grid;gap:4px;font-size:10px;color:#f3cd86}
+#game .ppw-v22-programme-directory-heat .ppw-programme-signal-track{display:block;height:4px;background:#2c4054;border-radius:4px}
+#game .ppw-v22-programme-directory-heat .ppw-programme-signal-fill{display:block;height:100%;background:linear-gradient(90deg,#e5a646,#ff8362);border-radius:4px}
+#game .ppw-v22-programme-directory-copy .ppw-programme-switch-sub{grid-column:auto;font-size:11px!important;color:#a7bbce;line-height:1.4}
+#game .ppw-v22-programme-open{grid-column:1/-1;display:block;padding-top:8px;border-top:1px solid #304659;font-size:12px;font-weight:700;color:#9fdfed;text-align:right}
+#game .ppw-programme-desk .ppw-programme-card{margin:14px 0 10px;padding:13px!important;border:1px solid #35546c!important;border-radius:16px!important;background:linear-gradient(160deg,#172b3e,#101e2e)!important;box-shadow:none!important}
+#game .ppw-programme-desk .ppw-programme-view-tabs{display:flex!important;gap:5px;overflow:visible;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;margin:12px 0}
+#game .ppw-programme-desk .ppw-programme-view-tab{flex:1 1 0;min-width:0;min-height:44px!important;font-size:11px!important;padding:6px 3px!important;background:#102235!important;border:1px solid #33495d!important;border-radius:10px!important;color:#b8cbdc!important;box-shadow:none!important}
+#game .ppw-programme-desk .ppw-programme-view-tab[aria-current=page]{background:#234356!important;border-color:#72c6e1!important;color:#e6faff!important}
+#game .ppw-programme-desk :is(.ppw-programme-glance,.ppw-programme-lane,.ppw-programme-create){font-size:12px!important;background:#112435!important;border-color:#35556a!important;border-radius:13px!important;box-shadow:none!important;padding:11px!important}
+#game .ppw-programme-desk .ppw-programme-format-option{font-size:12px!important;min-height:44px;border-color:#466982!important;background:#132638!important;box-shadow:none!important}
+#game .ppw-programme-desk .ppw-programme-format-option[aria-pressed=true]{border-color:#72c6e1!important;background:#234356!important}
+/* Calendar and season management. */
+#game .ppw-world-calendar .ppw-calendar-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;margin:0 0 10px}
+#game .ppw-v22-calendar-hero{grid-column:1/-1;grid-row:1}
+#game .ppw-world-calendar .ppw-v22-calendar-back{justify-self:start;font-size:11px!important}
+#game .ppw-world-calendar .ppw-calendar-header>.ppw-calendar-button:last-child{justify-self:end;font-size:11px!important;width:auto;min-width:0}
+#game .ppw-world-calendar .ppw-pulse-calendar-overview{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+#game .ppw-world-calendar .ppw-pulse-calendar-overview .ppw-pulse-world-metric{padding:9px;background:#102133!important;border:1px solid #30465a!important;border-radius:12px!important}
+#game .ppw-world-calendar .ppw-pulse-calendar-overview strong{font-size:21px!important}
+#game .ppw-world-calendar :is(.ppw-calendar-schedule,.ppw-v22-calendar-annual,.ppw-calendar-management){scroll-margin-top:90px}
+#game .ppw-world-calendar .ppw-calendar-panel{background:linear-gradient(160deg,#172b3e,#101e2e)!important;border:1px solid #304659!important;border-radius:16px!important;padding:12px!important;box-shadow:none!important}
+#game .ppw-world-calendar .ppw-calendar-schedule{padding:0!important;background:none!important;border:0!important}
+#game .ppw-world-calendar .ppw-calendar-panel h2{font-size:18px!important;letter-spacing:-.03em}
+#game .ppw-world-calendar :is(.ppw-calendar-view-tabs,.ppw-calendar-type-tabs){display:flex;gap:6px;flex-wrap:nowrap;margin:10px 0}
+#game .ppw-world-calendar :is(.ppw-calendar-view-tabs,.ppw-calendar-type-tabs) button{flex:1 1 0;min-width:0;font-size:11px!important;min-height:40px!important;padding:7px 5px!important;background:#102235!important;border-color:#33495d!important}
+#game .ppw-world-calendar :is(.ppw-calendar-view-tabs,.ppw-calendar-type-tabs) button[aria-pressed=true]{background:#234356!important;border-color:#72c6e1!important;color:#e6faff!important}
+#game .ppw-world-calendar .ppw-calendar-occurrence{background:linear-gradient(160deg,#172b3e,#101e2e)!important;border:1px solid #304659!important;border-radius:15px!important;padding:11px!important;margin:8px 0;box-shadow:none!important}
+#game .ppw-world-calendar .ppw-calendar-current{border-color:#987a4e!important}
+#game .ppw-world-calendar .ppw-calendar-week-head strong{font-size:13px!important;color:#eaf5ff!important}
+#game .ppw-world-calendar .ppw-calendar-event-compact{padding:9px!important;border-color:#35526a!important;border-radius:11px!important;background:#102437!important;box-shadow:none!important}
+#game .ppw-world-calendar .ppw-calendar-event-compact .ppw-calendar-compact-title{font-size:15px!important;letter-spacing:-.02em}
+#game .ppw-world-calendar .ppw-calendar-event-copy{font-size:11px!important;line-height:1.4}
+#game .ppw-world-calendar .ppw-calendar-week-button{font-size:11px!important;min-height:44px!important;padding:6px 4px!important;border-radius:9px!important}
+#game .ppw-world-calendar .ppw-calendar-week-button small{font-size:8px!important}
+/* Gorilla policy controls. */
+#game .ppw-gorilla-desk .ppw-pulse-gorilla-hero{background:linear-gradient(110deg,#101f30 4%,#173348 61%,#65523b)!important}
+#game .ppw-v22-gorilla-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+#game .ppw-v22-gorilla-status>div{display:grid;gap:4px;background:#102133;border:1px solid #30465a;border-radius:12px;padding:10px 9px}
+#game .ppw-v22-gorilla-status strong{font-size:13px;color:#eaf5ff}
+#game .ppw-v22-gorilla-status small{font-size:10px;color:#a7bbce}
+#game .ppw-gorilla-desk .ppw-staff-panel{padding:13px!important;border:1px solid #304659!important;background:linear-gradient(160deg,#172b3e,#101e2e)!important;border-radius:16px!important;box-shadow:none!important}
+#game .ppw-gorilla-desk .ppw-staff-panel h2{font-size:17px!important}
+#game .ppw-gorilla-desk .ppw-gorilla-shows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#game .ppw-gorilla-desk .ppw-gorilla-shows button{white-space:normal;min-width:0;text-align:left;font-size:12px!important;line-height:1.4}
+#game .ppw-gorilla-desk .ppw-gorilla-shows button[aria-pressed=true]{background:#234356!important;border-color:#72c6e1!important}
+#game .ppw-gorilla-desk .ppw-gorilla-match{padding:13px!important;border:1px solid #35546c!important;background:#122437!important;border-radius:15px!important;box-shadow:none!important}
+#game .ppw-gorilla-desk .ppw-gorilla-match>strong{font-size:15px!important;line-height:1.35}
+#game .ppw-gorilla-desk .ppw-gorilla-protect{font-size:12px;line-height:1.4;background:#102133;border:1px solid #30465a;border-radius:10px;padding:10px}
+#game .ppw-v22-gorilla-field{border:0!important;margin:12px 0!important;padding:0!important;min-width:0}
+#game .ppw-v22-gorilla-field legend{font-size:11px!important;color:#a7bbce;font-weight:700;margin:0 0 6px}
+#game .ppw-v22-gorilla-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#game .ppw-gorilla-desk .ppw-v22-gorilla-choices button{font-size:11px!important;line-height:1.35;min-height:44px;min-width:0;white-space:normal;text-align:left;padding:8px!important;background:#102235!important;border-color:#33495d!important}
+#game .ppw-gorilla-desk .ppw-v22-gorilla-choices button[aria-pressed=true]{background:#234356!important;border-color:#72c6e1!important;color:#e6faff!important}
+#game .ppw-gorilla-desk .ppw-gorilla-actions button:first-child:not(:disabled){background:linear-gradient(135deg,#ffe29b,#e7b650)!important;color:#131b24!important;border-color:#f4cf79!important}
+@media(max-width:360px){
+#game .ppw-card-booking .ppw-v22-booking-heading h1{font-size:24px!important}
+#game .ppw-card-booking .ppw-card-show-identity{padding:13px!important}
+#game .ppw-v22-production-tabs button{font-size:10px!important;padding-inline:7px!important}
+#game .ppw-pulse-production-metric{padding:9px 6px}
+#game .ppw-programme-desk .ppw-programme-switch{grid-template-columns:53px minmax(0,1fr);padding:9px!important}
+#game .ppw-programme-desk .ppw-programme-switch-faces .ppw-programme-portrait{flex-basis:32px;width:32px!important;height:43px!important}
+#game .ppw-v22-programme-directory-copy>strong{font-size:15px}
+#game .ppw-gorilla-desk .ppw-v22-gorilla-choices button{font-size:10px!important}
+}
