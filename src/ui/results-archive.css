@@ -45,3 +45,20 @@
 #game .ppw-results-archive [data-premium] .ppw-archive-week {color:var(--ppw-gold,#f4cf82)}
 #game .ppw-results-archive .ppw-archive-score {font-size:clamp(13px,3.6vw,20px)}
 #game .ppw-results-archive .ppw-archive-open {padding:0;background:none;color:var(--ppw-cyan,#77dcf0)}
+
+/* V22 Tape Library — restore the archive masthead and individual
+   event tiles while preserving real event art, scores and result links. */
+#game .ppw-results-archive .ppw-archive-hero{position:relative;isolation:isolate;overflow:hidden;padding:16px 14px;margin:8px 0 12px;border:1px solid #52768d;border-radius:18px;background:radial-gradient(ellipse at 95% 0,#315770,transparent 70%),linear-gradient(125deg,#152b3c,#102030)}
+#game .ppw-results-archive .ppw-archive-hero h1{font:italic 900 clamp(27px,8vw,36px)/1.08 system-ui,sans-serif;letter-spacing:-1.2px;text-transform:uppercase;color:#f2f7ff;margin:8px 0}
+#game .ppw-results-archive .ppw-archive-hero p{font-size:12px;line-height:1.4;color:#b9ccda}
+#game .ppw-results-archive .ppw-archive-list{grid-template-columns:1fr;gap:8px}
+#game .ppw-results-archive .ppw-archive-show{grid-template-columns:clamp(64px,22vw,110px) minmax(0,1fr) auto;gap:9px;min-height:94px;padding:10px;background:linear-gradient(135deg,#1d3549,#132436);border:1px solid #38576e;border-radius:14px;text-align:left}
+#game .ppw-results-archive .ppw-archive-show[data-premium]{border-color:#a58955}
+#game .ppw-results-archive .ppw-archive-art{border-radius:8px;aspect-ratio:4/3}
+#game .ppw-results-archive .ppw-archive-info{gap:4px}
+#game .ppw-results-archive .ppw-archive-show-name{font-size:16px;line-height:1.2;font-weight:800}
+#game .ppw-results-archive .ppw-archive-meta{font-size:11px;line-height:1.35;color:#b9ccda}
+#game .ppw-results-archive .ppw-archive-score{font-size:19px;color:#f6cf79}
+#game .ppw-results-archive .ppw-archive-open{font-size:11px;font-weight:750;color:#6ad8f0}
+#game .ppw-results-archive .ppw-archive-more{background:#1b354b;border:1px solid #466a83;color:#eaf5ff;border-radius:11px;min-height:44px}
+@media(max-width:360px){#game .ppw-results-archive .ppw-archive-show{grid-template-columns:64px minmax(0,1fr) auto;gap:7px;padding:8px}#game .ppw-results-archive .ppw-archive-show-name{font-size:14px}#game .ppw-results-archive .ppw-archive-score{font-size:16px}}
