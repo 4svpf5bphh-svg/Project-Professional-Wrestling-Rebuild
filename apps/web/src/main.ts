@@ -229,8 +229,7 @@ function openAccountProfile(){
  const profile=el("section","ppw-pulse-panel");
  profile.append(el("h2","","Account identity"),
   el("span","ct-kicker","SIGNED-IN ACCOUNT"),el("strong","ct-profile-name",current.ownerName??promotion.name),
-  el("p","",promotion.name),
-  el("p","",current.overview.world.name+" · Y"+current.overview.world.year+" W"+current.overview.world.week));
+  el("p","",promotion.name+" · "+current.overview.world.name+" · Y"+current.overview.world.year+" W"+current.overview.world.week));
  const form=document.createElement("form");
  form.className="ppw-access-form";
  const label=el("label","","Display name");label.setAttribute("for","ppw-profile-display-name");
@@ -798,7 +797,7 @@ function showLogin(){
  document.documentElement.dataset.ppwScreen="onboarding";
  const card=el("section","ppw-access-panel ppw-v22-access");
  const mark=ppwLogo("ppw-access-mark");mark.alt="";mark.setAttribute("aria-hidden","true");card.append(mark,controlHero("PPW / YOUR WORLD","ENTER THE\nLOCKER ROOM","Private access. One shared wrestling World.","Enter the locker room"));
- card.append(el("p","ppw-access-muted","Sign in using your private player ID and access code."));
+
  const form=document.createElement("form");form.className="ppw-access-form";
  const identity=document.createElement("input");
  identity.type="text";identity.autocomplete="username";identity.maxLength=200;
@@ -808,7 +807,9 @@ function showLogin(){
  secret.placeholder="Private access code";secret.required=true;secret.setAttribute("aria-label","Private access code");
  const submit=document.createElement("button");
  submit.type="submit";submit.className="ppw-access-button";submit.textContent="Sign in";
- form.append(identity,secret,submit);
+ const idLabel=el("label","","Player ID");identity.id="ppw-login-id";idLabel.setAttribute("for",identity.id);
+ const codeLabel=el("label","","Private access code");secret.id="ppw-login-code";codeLabel.setAttribute("for",secret.id);
+ form.append(el("h2","","Sign in"),el("p","ppw-access-muted","Use your private player ID and access code."),idLabel,identity,codeLabel,secret,submit);
  form.onsubmit=async e=>{
   e.preventDefault();submit.disabled=true;
   try{

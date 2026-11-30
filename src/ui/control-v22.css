@@ -95,3 +95,40 @@ html:is([data-ppw-screen=wallet],[data-ppw-screen=kayfabe],[data-ppw-screen=noti
 #ppw-account-profile .ppw-access-form label{font:400 13px/1.4 system-ui!important;color:#c5d3df!important}
 #ppw-account-profile .ppw-access-form button[type=submit]{justify-self:start;background:linear-gradient(145deg,#f7dd9e,#ce9c4d)!important;color:#18212a!important;border-color:#e1b66d!important}
 #ppw-account-profile .ct-hero{min-height:173px}
+
+/* Final density and colour adjustments measured from the 390px V22 reference. */
+#game .ppw-v22-wallet .hi-subbar{margin-bottom:8px}
+#game .ppw-v22-wallet .hi-wallet{min-height:198px!important;margin:6px 0 9px!important}
+#game .ppw-v22-wallet .hi-tabs{margin:8px 0!important;gap:5px!important}
+#game .ppw-v22-wallet .ppw-kp-funds{gap:6px!important;padding:12px!important}
+#game .ppw-v22-wallet .ppw-kp-total{line-height:1!important;margin:0!important}
+#game .ppw-v22-wallet .ppw-pulse-wallet-totals .ppw-pulse-world-metric{width:101px!important;padding:8px!important;min-height:0!important;gap:3px!important}
+#game .ppw-v22-wallet .ppw-pulse-wallet-totals .ppw-pulse-world-metric small{font:400 10px/1.2 system-ui!important;letter-spacing:0!important;text-transform:none!important}
+#game .ppw-v22-wallet .ppw-kp-grant{gap:8px!important;padding-top:10px!important}
+#game .ppw-v22-cosmetics .ct-cosmetics-tabs{margin:12px 0 12px!important;gap:4px!important;padding:5px!important}
+#game .ppw-v22-cosmetics .ct-cosmetics-tabs a{min-height:38px!important}
+#game .ppw-v22-cosmetics .ppw-pulse-studio-grid button{min-height:57px!important;padding:9px!important}
+#game .ppw-v22-cosmetics .ct-cosmetics-hero{min-height:196px!important;margin:8px 0 12px!important}
+#game .ct-mark-all{display:block!important;width:100%;min-height:40px;background:#1b3347!important}
+#game .ppw-v22-control .ct-panel h2{margin:0 0 9px!important}
+#game .ppw-v22-control .ct-row{padding:11px 0!important}
+#ppw-account-profile .ct-hero{margin:7px 0 14px!important;min-height:173px}
+#ppw-account-profile .ppw-pulse-panel{padding:13px!important;margin:12px 0!important}
+#ppw-account-profile .ppw-pulse-panel p{margin:4px 0 8px!important}
+#ppw-account-profile .ct-profile-name{margin:4px 0!important}
+#ppw-account-profile .ppw-access-form{gap:6px!important}
+#ppw-account-profile .ppw-pulse-notice:empty{display:none}
+#ppw-account-profile .ppw-access-form input{min-height:40px!important}
+#ppw-account-profile .ppw-access-button{min-height:40px!important}
+html[data-ppw-screen=onboarding] body{background:radial-gradient(ellipse at top right,#19364c,#0b1724 60%,#080f17)!important}
+html[data-ppw-screen=onboarding] body:before,html[data-ppw-screen=onboarding] body:after{display:none!important}
+#game .ppw-v22-access .ppw-access-form h2{font:700 19px/1.2 system-ui!important;margin:0;color:#edf5ff}
+#game .ppw-v22-access .ppw-access-form label{font:400 13px/1.2 system-ui;color:#c7d4e0;margin-top:5px}
+#game .ppw-v22-access .ppw-access-form .ppw-access-button{justify-self:start;min-width:120px;background:linear-gradient(145deg,#f7dd9e,#ce9c4d)!important;color:#18212a!important}
+#game .ppw-admin-centre .ppw-admin-tabs{display:flex;gap:5px;background:none!important;padding:0!important;border:0!important}
+#game .ppw-admin-centre .ppw-admin-tab{flex:1;background:#14283a!important;border:1px solid #344f66!important;color:#d5e3ee!important}
+#game .ppw-admin-centre .ppw-admin-tab.is-active{background:#214c60!important;border-color:#74a2bc!important;color:#e9f9ff!important}
+#game .ct-world-state{display:table;font:700 10px/1.2 system-ui;color:#a8e1cd;border:1px solid #3f756f;border-radius:6px;background:#173838;padding:5px 7px;margin:0 0 8px}
+#game .ppw-showtime .ppw-admin-world-data{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+#game .ppw-showtime .ppw-admin-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+#game .ppw-showtime .ct-panel{padding:0!important;border:0!important;background:none!important}

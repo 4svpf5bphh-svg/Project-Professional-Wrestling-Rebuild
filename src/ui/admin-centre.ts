@@ -870,7 +870,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
   for(const [label,value] of [["Active promotions",ready.active],["Submitted shows",ready.submitted]] as const){
    const tile=el("div","ppw-pulse-world-metric");tile.append(el("small","",label),el("strong","",String(value)));readiness.append(tile);
   }
-  status.append(readiness);
+  if(!showtime)status.append(readiness);else{const badge=el("span","ct-world-state",ready.phase==="OPEN"?"OPEN · MANUAL ONLY":ready.phase.replaceAll("_"," "));status.prepend(badge);}
   if(ready.phase!=="OPEN"&&ready.submitted>0){
    const meter=document.createElement("progress");meter.className="ppw-pulse-world-resolution";
    meter.max=ready.submitted;meter.value=Math.max(0,Math.min(ready.submitted,ready.detailedResolved));

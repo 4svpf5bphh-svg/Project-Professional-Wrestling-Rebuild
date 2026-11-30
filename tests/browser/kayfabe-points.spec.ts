@@ -56,13 +56,15 @@ test("iPhone Kayfabe Points shows cosmetic catalogue, secure account actions and
  await page.goto("/#/business");
  await expect(page.getByRole("heading",{name:"Business"})).toBeVisible();
  expect(calls).toEqual(["business"]);
- await page.getByRole("button",{name:"Open your KP wallet"}).click();
+ await page.getByRole("button",{name:"More",exact:true}).click();
+ await page.getByRole("dialog",{name:"More"}).getByRole("searchbox",{name:"Search management destinations"}).fill("KP Wallet");
+ await page.getByRole("dialog",{name:"More"}).getByRole("link",{name:"KP Wallet",exact:true}).click();
  await expect(page.getByRole("heading",{name:"Your Wallet"})).toBeVisible();
  await expect(page.locator(".ppw-kp-total")).toHaveText("5,000 KP");
  await expect(page.getByRole("heading",{name:"Create a Wrestler"})).toBeVisible();
  await expect(page.getByText("free-agent market",{exact:false}).first()).toBeVisible();
  await page.getByRole("link",{name:"Presentation Studio",exact:false}).click();
- await expect(page.getByRole("heading",{name:"Presentation Studio"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Presentation Studio"})).toBeVisible();await expect(page.getByRole("button",{name:"Special moments",exact:true})).toBeVisible();
  const specials=page.locator(".ppw-kp-special-moments");
  const beforeStudio=calls.length;
  await page.getByRole("navigation",{name:"Presentation Studio collections"}).getByRole("button",{name:"Special moments"}).click();

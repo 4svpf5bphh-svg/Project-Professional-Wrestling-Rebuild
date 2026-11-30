@@ -36,10 +36,10 @@ export function mountNotifications(root:HTMLElement,port:NotificationsPort){
  function draw(){root.classList.add("ppw-v22-control");root.replaceChildren(controlBar(port.back),controlHero("YOUR PROMOTION / ATTENTION","NOTIFICATIONS","One place to find the matters that need your attention."));
   const tabs=el("nav","ct-tabs");tabs.setAttribute("aria-label","Notification filters");for(const label of ["All","Unread","Action","Moment","Results"]){const b=button(label,()=>{filter=label;draw();});b.setAttribute("aria-pressed",String(label===filter));tabs.append(b);}root.append(tabs);
   const panel=el("section","ct-panel");panel.append(el("h2","","Inbox"));const all=alerts();const dismissible=all.filter(x=>x.id&&!reviewed.has(x.key)).map(x=>x.id!).slice(0,10);
-  const markAll=button("Mark all read",()=>void mark(dismissible));markAll.disabled=busy||!dismissible.length;panel.append(markAll,el("p","ct-muted","Completed updates can be marked read. Active decisions remain until resolved."));
+  const markAll=button("Mark all read",()=>void mark(dismissible));markAll.disabled=busy||!dismissible.length;markAll.classList.add("ct-mark-all");markAll.title="Completed updates can be marked read. Active decisions remain until resolved.";panel.append(markAll);
   if(error)panel.append(el("p","ct-alert",error));
   const shown=all.filter(x=>filter==="All"||filter==="Unread"&&!reviewed.has(x.key)||x.kind===filter);
-  for(const x of shown){const row=el("article","ct-row");const copy=el("div");copy.append(el("strong","",x.title),el("small","",(reviewed.has(x.key)?"Read":x.kind)+" · "+x.copy));const open=button("Open",()=>port.open(x.route));row.append(copy,open);if(x.id&&!reviewed.has(x.key)){const read=button("Read",()=>void mark([x.id!]));read.disabled=busy;read.setAttribute("aria-label","Mark "+x.title+" read");row.append(read);}panel.append(row);}
+  for(const x of shown){const row=el("article","ct-row");const copy=el("div");copy.append(el("strong","",x.title),el("small","",(reviewed.has(x.key)?"Read":"Unread")+" · "+x.copy));const open=button("Open",()=>port.open(x.route));row.append(copy,open);if(x.id&&!reviewed.has(x.key)){const read=button("Read",()=>void mark([x.id!]));read.disabled=busy;read.setAttribute("aria-label","Mark "+x.title+" read");row.append(read);}panel.append(row);}
   if(!shown.length)panel.append(el("p","ct-muted","No notifications in this selection."));
   root.append(panel);
  }

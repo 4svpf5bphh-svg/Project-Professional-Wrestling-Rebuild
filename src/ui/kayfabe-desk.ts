@@ -117,12 +117,12 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
   const grant=el("div","ppw-kp-grant");
   if(view.claim){
    const last=view.claim;
-   grant.append(el("strong","","World Year "+last.year+" · Week "+last.week),
+   grant.append(el("strong","","Year "+last.year+" · Week "+last.week),
     el("p","ppw-kp-muted",last.alreadyClaimed?
      "Already collected for this completed week.":
      !last.played?"No completed show by your promotion that week.":
      last.dailyCapReached?"You have reached today's account-wide limit.":
-     "Your completed show has been certified. Claim your weekly reward."));
+     "Certified show reward available."));
    grant.append(btn("Claim "+format(view.weeklyAward),
     ()=>void claim(),busy||!last.eligible));
   }else grant.append(el("p","ppw-kp-muted","Points appear after your first completed, certified show."));
