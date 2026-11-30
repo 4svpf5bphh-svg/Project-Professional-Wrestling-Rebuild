@@ -90,10 +90,10 @@ test("Option A Home crest uses real prestige from the existing overview call, no
   return r.fulfill({json:{}});
  });
  await page.goto("/#/home");
- const crest=page.locator("button.ppw-promoter-prestige-crest");
+ const crest=page.locator("button.ppw-home-prestige-small");
  await expect(crest).toBeVisible();
  await expect(crest.locator(".ppw-prestige-crest-rank")).toHaveText("RISING STAR");
- await expect(crest).toContainText("12 / 47 achievements earned");
+ await expect(crest).toContainText("12 / 47 achievements");
  await expect(crest).toHaveAttribute("data-finish","gold");
  expect(calls).toEqual(["overview"]);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
