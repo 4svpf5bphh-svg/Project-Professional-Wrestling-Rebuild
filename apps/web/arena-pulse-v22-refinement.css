@@ -400,3 +400,27 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-v22-inbox-spec
   padding:0!important;min-width:0!important
  }
 }
+
+/* V22 control prototype: ct-hero / ct-panel / ct-stage.
+   Readiness counters are real; no illustrative progress or new World action. */
+#game.ppw-showtime .ppw-v22-control-mast,#game .ppw-showtime .ppw-v22-control-mast{position:relative;overflow:hidden;isolation:isolate;padding:24px 18px;border:1px solid #47647b;border-radius:16px;background:radial-gradient(ellipse at 95% 0,#29475f 0,transparent 60%),linear-gradient(135deg,#101e2d,#080f18);margin:10px 0 16px}
+#game.ppw-showtime .ppw-v22-control-mast::after,#game .ppw-showtime .ppw-v22-control-mast::after{content:"PPW";position:absolute;right:-8px;bottom:-27px;color:#d3e9fa09;font:italic 1000 115px/1 system-ui,sans-serif;pointer-events:none;z-index:-1}
+#game .ppw-showtime .ppw-v22-control-mast h1,#game.ppw-showtime .ppw-v22-control-mast h1{font:950 clamp(27px,8vw,42px)/1.04 system-ui,sans-serif;letter-spacing:-1px;margin:8px 0;color:#f2f7ff;text-transform:uppercase}
+#game .ppw-showtime .ppw-v22-control-mast .ppw-eyebrow,#game.ppw-showtime .ppw-v22-control-mast .ppw-eyebrow{color:#e9c785;font-size:10px;letter-spacing:1.6px;font-weight:800}
+#game :is(.ppw-showtime) .ppw-admin-panel,#game.ppw-showtime .ppw-admin-panel{border:1px solid #344759;border-radius:12px;background:#14202c;padding:14px;margin:12px 0;min-width:0;box-shadow:none;color:#f2f7ff}
+#game :is(.ppw-showtime) .ppw-admin-panel h2,#game.ppw-showtime .ppw-admin-panel h2{font-size:18px;color:#f2f7ff;margin:3px 0 9px}
+#game :is(.ppw-showtime) .ppw-admin-world-data,#game.ppw-showtime .ppw-admin-world-data{padding:0;background:none;border:0}
+#game :is(.ppw-showtime) .ppw-admin-actions,#game.ppw-showtime .ppw-admin-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#game :is(.ppw-showtime) .ppw-admin-primary,#game.ppw-showtime .ppw-admin-primary{background:linear-gradient(135deg,#ffe29b,#e7b650);color:#131b24;border:1px solid #f4cf79;border-radius:10px;min-height:44px}
+#game :is(.ppw-showtime) .ppw-admin-secondary,#game.ppw-showtime .ppw-admin-secondary{background:#1b354a;color:#eaf5ff;border:1px solid #466982;border-radius:10px}
+#game :is(.ppw-showtime) .ppw-v22-world-stage,#game.ppw-showtime .ppw-v22-world-stage{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #334556;font-size:13px}
+#game :is(.ppw-showtime) .ppw-v22-world-stage strong,#game.ppw-showtime .ppw-v22-world-stage strong{font-size:11px;color:#b5c7d8;text-align:right;max-width:50%;overflow-wrap:anywhere}
+/* Staff Office: exact approved bs-brand.staff palette, standard theme only. */
+#game .ppw-v22-staff[data-staff-office-theme="standard"] .ppw-staff-head{background:radial-gradient(ellipse at 93% 5%,#65513070,transparent 65%),linear-gradient(120deg,#1e2d3c,#0d1927)!important;border:1px solid #385c72!important;border-radius:19px!important;padding:12px 13px!important;margin:4px 0 10px}
+#game .ppw-v22-staff[data-staff-office-theme="standard"] .ppw-v22-staff-wordmark h1{font:italic 900 clamp(24px,7.3vw,34px)/1.05 system-ui,sans-serif;letter-spacing:-1px;border-bottom:3px solid #d8ad59}
+#game .ppw-v22-staff[data-staff-office-theme="standard"] .ppw-staff-overview-metric{padding:10px 11px;border-radius:13px;background:#132635}
+#game .ppw-v22-staff[data-staff-office-theme="standard"] .ppw-staff-nav button{min-height:44px;font-size:12px}
+#game .ppw-v22-staff[data-staff-office-theme="standard"] .ppw-v22-staff-report{padding:13px;gap:8px;background:linear-gradient(145deg,#1a3044,#142638);border-radius:15px}
+#game .ppw-v22-staff[data-staff-office-theme="standard"] .ppw-staff-manager-avatar{width:45px;height:45px;border-radius:12px;color:#e8d49b;background:linear-gradient(145deg,#4b4534,#26303c);border-color:#75694b}
+#game .ppw-v22-staff[data-staff-office-theme="standard"] .ppw-v22-staff-person strong{font-size:15px}
+#game .ppw-v22-staff[data-staff-office-theme="standard"] .ppw-v22-staff-metrics>span{padding:8px 5px;border-radius:9px}
