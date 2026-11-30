@@ -295,25 +295,46 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-backstage-cont
 #game .ppw-v22-programmes .ppw-programme-create-fold>summary{font-size:12px!important;padding:11px!important;box-shadow:none!important}
 #game .ppw-v22-programmes .ppw-programme-switch{gap:6px;padding:11px!important}
 #game .ppw-v22-programmes .ppw-programme-switch>strong{font-size:16px!important}
-#game .ppw-collection-mast.ppw-v22-vault-mast{padding:12px!important;min-height:105px!important}
-#game .ppw-collection-mast.ppw-v22-vault-mast h2{font:900 clamp(23px,7vw,31px)/1.05 Georgia,serif!important;max-width:66%;text-shadow:none!important}
-.ppw-v22-collection-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:5px 0}
-.ppw-v22-collection-summary>div{display:grid;gap:5px;min-width:0;background:#102030;border:1px solid #38576e;border-radius:11px;padding:8px}
-.ppw-v22-collection-summary small{font-size:9px;color:#a7bacb;letter-spacing:.06em;text-transform:uppercase}
-.ppw-v22-collection-summary strong{font-size:16px;color:#f6cf79}
-.ppw-v22-collection-meter{height:4px;display:block;border-radius:5px;overflow:hidden;background:#38576e}
+/* My Collection — gold heritage masthead, progress panels, tier shortcuts,
+   and compact album controls. Existing card ownership and artwork are unchanged. */
+#game .ppw-collection-mast.ppw-v22-vault-mast{position:relative;isolation:isolate;overflow:hidden;padding:15px 14px!important;min-height:145px!important;border-radius:18px;background:radial-gradient(ellipse at 90% 15%,#65513680,transparent 65%),linear-gradient(130deg,#383128,#142638)!important;border:1px solid #a58955}
+#game .ppw-collection-mast.ppw-v22-vault-mast .ppw-legend-kicker{display:block;position:relative;max-width:65%;font-size:10px;line-height:1.3;letter-spacing:1.5px;color:#f6cf79}
+#game .ppw-collection-mast.ppw-v22-vault-mast h2{font:900 clamp(26px,8vw,34px)/1.05 Georgia,serif!important;max-width:66%;color:#fff2d6;text-shadow:none!important;margin:9px 0 6px}
+#game .ppw-collection-mast.ppw-v22-vault-mast p{max-width:65%;font-size:11px;line-height:1.45;color:#c3d3df;margin:5px 0}
+#game .ppw-collection-mast .ppw-v22-card-fan{width:32%;right:5px;top:20%;height:72%}
+#game .ppw-collection-mast .ppw-v22-card-fan .ppw-v22-heritage-emblem{width:86%;right:4px;bottom:4%}
+#game .ppw-legend-collection.ppw-album{padding:0;background:transparent;border:0;box-shadow:none;min-width:0}
+#game .ppw-album .ppw-v22-collection-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 10px}
+#game .ppw-album .ppw-v22-collection-summary>div{display:grid;gap:6px;min-width:0;background:linear-gradient(140deg,#1a3044,#101f30);border:1px solid #38576e;border-radius:13px;padding:11px}
+#game .ppw-album .ppw-v22-collection-summary small{font-size:10px;color:#a7bacb;letter-spacing:.08em;text-transform:uppercase;line-height:1.3}
+#game .ppw-album .ppw-v22-collection-summary strong{font-size:20px;font-weight:850;line-height:1.1;color:#f6cf79}
+.ppw-v22-collection-meter{height:5px;display:block;border-radius:5px;overflow:hidden;background:#38576e}
 .ppw-v22-collection-meter>span{display:block;height:100%;background:#f6cf79;border-radius:5px}
-#game .ppw-album .ppw-v22-world-links{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
-#game .ppw-album .ppw-v22-world-links a{font-size:10px!important;min-width:0;padding:5px 2px;overflow-wrap:normal}
+#game .ppw-album .ppw-album-headline{margin:8px 0 5px;font-size:11px}
+#game .ppw-album .ppw-album-count{font-size:11px}
+#game .ppw-album .ppw-album-progress{height:5px;margin-bottom:8px}
+#game .ppw-album .ppw-album-highlights{margin:5px 0 8px}
+#game .ppw-album .ppw-album-highlights-title{font:800 15px/1.2 system-ui,sans-serif;margin:7px 0}
+#game .ppw-album .ppw-album-tier-strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0 10px}
+#game .ppw-album .ppw-album-tier-summary{min-width:0;min-height:59px;font-size:11px!important;padding:7px 4px!important;border-radius:10px;box-shadow:none!important}
+#game .ppw-album .ppw-album-tier-summary strong{font-size:13px!important;font-weight:850}
+#game .ppw-album .ppw-v22-world-links{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:8px 0 12px;padding:4px}
+#game .ppw-album .ppw-v22-world-links a{font-size:11px!important;min-width:0;padding:6px 2px;overflow-wrap:normal;min-height:44px}
 #game .ppw-album .ppw-v22-world-links a[aria-current=page]{background:#453b2a;color:#ffe3a3;border-color:#bfa15f}
-#game .ppw-album .ppw-album-headline{margin:5px 0;font-size:11px}
-#game .ppw-album .ppw-album-progress{margin-bottom:6px}
-#game .ppw-album .ppw-album-highlights{margin:4px 0 7px}
-#game .ppw-album .ppw-album-tier-summary{min-height:52px;font-size:10px!important;padding:6px 3px!important}
-#game .ppw-album :is(.ppw-album-page-button,.ppw-album-sort-button){font-size:11px!important;min-height:40px!important;padding:6px 9px!important;border-radius:10px;box-shadow:none!important}
-#game .ppw-album .ppw-album-search input{background:#142638!important;border-color:#38576e!important;color:#eaf5ff!important}
-#game .ppw-v22-album-heading{font:800 17px/1.2 system-ui,sans-serif;margin:10px 0 6px}
-
+#game .ppw-v22-album-heading{font:800 19px/1.2 system-ui,sans-serif;margin:12px 0 8px;letter-spacing:-.3px}
+#game .ppw-album .ppw-album-pages{display:flex;flex-wrap:wrap;gap:5px;overflow:visible;padding:0;margin:0 0 8px}
+#game .ppw-album :is(.ppw-album-page-button,.ppw-album-sort-button){font-size:11px!important;min-height:40px!important;padding:6px 10px!important;border-radius:10px;box-shadow:none!important;background:#142638;color:#c9dce8;border:1px solid #38576e;text-shadow:none}
+#game .ppw-album :is(.ppw-album-page-button,.ppw-album-sort-button)[aria-pressed=true]{background:#453b2a;color:#ffe3a3;border-color:#bfa15f}
+#game .ppw-album .ppw-album-search input{min-height:44px;background:#142638!important;border-color:#38576e!important;color:#eaf5ff!important;border-radius:12px!important}
+#game .ppw-album .ppw-album-sort{gap:5px}
+#game .ppw-album .ppw-album-book{gap:8px}
+#game .ppw-album .ppw-album-slot{border-radius:12px;padding:8px;gap:6px}
+#game .ppw-album .ppw-album-slot-name{font-size:12px;line-height:1.3;font-weight:750}
+@media(max-width:360px){
+ #game .ppw-collection-mast .ppw-v22-card-fan{width:29%;right:3px}
+ #game .ppw-album .ppw-album-tier-summary strong{font-size:11px!important}
+ #game .ppw-album .ppw-v22-world-links a{font-size:10px!important}
+}
 /* Preserve the narrow-screen usability guarantees after the V22 visual pass. */
 html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-v22-inbox-specialist-rail{
  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible!important
