@@ -88,7 +88,7 @@ for(const width of [320,390,1280])test(`${width}px roster quick chips follow boo
  const photo=cards.first().locator(".ppw-wrestler-media");
  const bounds=await photo.boundingBox();
  expect(bounds).not.toBeNull();
- expect(bounds!.width).toBeGreaterThanOrEqual(width===320?46:56);
+ expect(bounds!.width).toBeGreaterThanOrEqual(width===320?50:56);
  const nameBounds=await cards.first().locator(".ppw-wrestler-name").boundingBox();
  expect(nameBounds).not.toBeNull();
  expect(bounds!.x+bounds!.width+4).toBeLessThanOrEqual(nameBounds!.x);
