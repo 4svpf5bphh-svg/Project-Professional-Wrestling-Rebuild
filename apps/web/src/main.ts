@@ -39,6 +39,7 @@ import "../arena-pulse-broadcast.css";
 import "../arena-pulse-management.css";
 import "../arena-pulse-world.css";
 import "../arena-pulse-v22-hub.css";
+import "../arena-pulse-v22-office-roster.css";
 import {createManagementHub} from "./management-hub.js";
 import {closeCinematic,cinematicPreferences,cinematicsEnabled,playCinematic} from "../../../src/ui/cinematic-player.js";
 import {renderFirstShowGuide} from "./first-show-guide.js";

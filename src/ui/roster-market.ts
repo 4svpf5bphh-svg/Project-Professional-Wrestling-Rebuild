@@ -7,7 +7,7 @@ import type {readWrestlerDirectory,DirectoryFilter,DirectoryView}
  from "../db/wrestler-directory.js";
 import {minimumExclusiveWeeklyGuarantee,type OfferTerms}
  from "../domain/contract-economics.js";
-import {createWrestlerCard} from "./wrestler-card.js";
+import {createWrestlerCard,wrestlerLabel} from "./wrestler-card.js";
 import {createTalentFilterFrame} from "./talent-filter-controls.js";
 import {contractStaffNotes} from "../domain/staff-context-advice.js";
 import {forecastContractCost} from "../domain/contract-cost-forecast.js";
@@ -458,6 +458,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
  function render(){
   activateWorkspaceRoot(root,"ppw-directory");
   root.replaceChildren();
+  root.classList.toggle("ppw-v22-roster",filter.view==="ROSTER");
   const head=el("header","ppw-directory-header");
   head.append(el("span","ppw-directory-kicker","THE LOCKER ROOM / TALENT"),
    el("h1","",filter.view==="ROSTER"?"My Roster":"Talent Market"),
@@ -681,6 +682,22 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
      context:"ROSTER",label,onSelect:()=>port.openWrestler(p.personId,"ROSTER")
     });
     const role=p.roleExpectation??"UNASSIGNED";
+    card.classList.add("ppw-v22-roster-card");
+    const media=card.querySelector<HTMLElement>(".ppw-wrestler-media")!;
+    const copy=card.querySelector<HTMLElement>(".ppw-wrestler-copy")!;
+    const badges=copy.querySelector<HTMLElement>(".ppw-wrestler-badges")!;
+    const name=copy.querySelector<HTMLElement>(".ppw-wrestler-name")!;
+    const chevron=card.querySelector<HTMLElement>(".ppw-wrestler-chevron")!;
+    const title=copy.querySelector<HTMLElement>(".ppw-wrestler-championship-titles")?.textContent;
+    const secondary=el("span","ppw-v22-roster-role",[wrestlerLabel(p.division),p.championships?.length?(p.championships.some(t=>/tag team/i.test(t))?"Tag team champion":"Champion"):role==="UNASSIGNED"?"Roster":wrestlerLabel(role)].join(" · "));
+    if(title)secondary.title=title;
+    badges.querySelectorAll(".ppw-wrestler-division,.ppw-wrestler-status").forEach(n=>n.remove());
+    if(p.development)badges.append(el("span","ppw-v22-career-chip",p.development==="ACTIVE"?"Career project":"Project paused"));
+    copy.replaceChildren(name,secondary,badges);
+    const row=el("span","ppw-v22-roster-main");
+    const readiness=p.medicalWeeksRemaining!=null?"Injured":p.affiliatedViaParent?"Parent roster":p.startsInWeeks&&p.startsInWeeks>0?"Starts in "+p.startsInWeeks+"w":p.remainingDates===0?"No dates":p.availability==="YOUR_ROSTER"?"Ready":label;
+    const state=el("span","ppw-v22-roster-state",readiness);state.dataset.ready=String(readiness==="Ready");state.title=label;
+    row.append(media,copy,state,chevron);card.replaceChildren(row);
     const details=el("span","ppw-pulse-talent-detail");
     const value=(label:string,n:number|null|undefined,display?:string,meter=false)=>{
      const cell=el("span","ppw-pulse-talent-stat");
@@ -692,12 +709,12 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
      details.append(cell);
     };
     if(cardLens==="AUDIENCE"){
-     value("Popularity",p.popularity,undefined,true);value("Recognition",p.recognition,undefined,true);value("Momentum",p.momentum,undefined,true);
+     value("Overness",p.overness,undefined,true);value("Popularity",p.popularity,undefined,true);value("Momentum",p.momentum);value("Dates left",p.remainingDates,p.remainingDates===null?"Unlimited":undefined);
     }else if(cardLens==="ABILITY"){
-     value("In-ring",p.inRingQuality,undefined,true);value("Match craft",p.matchCraft,undefined,true);value("Presentation",p.presentation,undefined,true);
+     value("In-ring",p.inRingQuality,undefined,true);value("Match craft",p.matchCraft,undefined,true);value("Presentation",p.presentation,undefined,true);value("Recognition",p.recognition,undefined,true);
     }else{
      value("Weeks left",p.weeksRemaining);value("Dates left",p.remainingDates,p.remainingDates===null?"Unlimited":undefined);
-     value("Wage / wk",p.weeklyGuarantee,p.weeklyGuarantee==null?"—":money(p.weeklyGuarantee));
+     value("Wage / wk",p.weeklyGuarantee,p.weeklyGuarantee==null?"—":money(p.weeklyGuarantee));value("Fee / date",p.appearanceFee,p.appearanceFee==null?"—":money(p.appearanceFee));
     }
     card.dataset.detailLens=cardLens;card.append(details);
     if(filter.sort==="ROLE"){

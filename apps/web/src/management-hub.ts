@@ -64,7 +64,7 @@ export function createManagementHub(options:HubOptions){
   link.append(mark,copy,icon("chev"));return link;
  };
  const color=(node:HTMLElement,d:Department)=>{node.style.setProperty("--accent",d.accent);node.style.setProperty("--glow",d.glow);};
- const focusFirst=()=>{root.scrollTop=0;root.querySelector<HTMLElement>(".ppw-v22-hub-back")?.focus({preventScroll:true});};
+ const focusFirst=()=>{if(root.parentElement)root.parentElement.scrollTop=0;root.querySelector<HTMLElement>(".ppw-v22-hub-back")?.focus({preventScroll:true});};
  function showDepartment(d:Department){
   const banner=el("div","ppw-v22-department-header");color(banner,d);
   banner.append(tileArt(d.id),el("span","ppw-v22-eyebrow",d.destinations.length+" destinations"),el("h3","",d.name),el("p","",d.description));

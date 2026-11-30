@@ -269,6 +269,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const currentShows=upcoming.filter(show=>show.year===world.year&&show.week===world.week);
   const unfinished=currentShows.find(show=>!show.ready&&show.status!=="SUBMITTED");
   const allReady=currentShows.length>0&&!unfinished;
+  const focusShow=unfinished??currentShows[0]??upcoming[0];
   const upcomingAction=(show:HomeUpcomingShow)=>show.hasVenue&&port.openUpcomingShow?
    ()=>port.openUpcomingShow!(show.showId):port.calendar;
   const officeActions=promotion?officeDecisions(promotion,
@@ -302,6 +303,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     onOpen:port.openAchievements
    });
    crest.classList.add("ppw-home-prestige-small");
+   const progress=el("span","ppw-v22-prestige-progress");const fill=el("span");fill.style.width=(prestige.total>0?Math.min(100,Math.max(0,prestige.earnedCount/prestige.total*100)):0)+"%";progress.append(fill);crest.append(progress);
    const awards=el("span","ppw-home-achievement-badge",
     prestige.earnedCount+" / "+prestige.total);
    awards.setAttribute("aria-label",
@@ -317,8 +319,10 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    }else crest.append(awards);
    hero.append(crest);
   }
-  root.append(hero);
-  const nextAction=el("section","ppw-office-week");
+  const snapshot=el("section","ppw-v22-office-summary");
+  snapshot.setAttribute("aria-label","Promotion prestige and ratings");
+  const nextAction=el("section","ppw-office-week ppw-v22-next-event");
+  nextAction.dataset.hasEvent=String(!!focusShow);
   nextAction.setAttribute("aria-label","This week");
   const longTestWindow=bookingOpen&&Number.isFinite(world.nextLockEpoch)&&
    Number.isFinite(world.serverEpoch)&&world.nextLockEpoch-world.serverEpoch>30*86400;
@@ -331,12 +335,19 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    world.phase==="UPDATING"?"Certified results will appear after publication.":
    "Check the World for the latest status.");
   const keyline=el("div","ppw-office-week-copy");
-  keyline.append(el("span","ppw-office-kicker",bookingOpen&&unfinished?"NEXT SHOW":"THIS WEEK"),
-   el("h3","",lead),detail);
+  keyline.append(el("span","ppw-office-kicker",focusShow?"NEXT SHOW · "+homeEventFormat(focusShow):"THIS WEEK"),el("h3","",focusShow&&bookingOpen?focusShow.showName:lead));
+  if(focusShow){
+   const meta=el("div","ppw-v22-event-meta");meta.append(el("span","","Y"+focusShow.year+" W"+focusShow.week));
+   if(focusShow.showDay&&days[focusShow.showDay-1])meta.append(el("span","",days[focusShow.showDay-1]!));
+   if(promotion?.homeMarketName)meta.append(el("span","","Home market: "+promotion.homeMarketName));
+   keyline.append(meta);
+  }
+  keyline.append(detail);
   const primary=unfinished?
    actionButton("ppw-office-primary",unfinished.hasVenue?"Prepare card":"Choose venue",upcomingAction(unfinished)):
    allReady&&port.openShowtime?actionButton("ppw-office-primary","Showtime controls",port.openShowtime):
    allReady?actionButton("ppw-office-primary","Review confirmed card",upcomingAction(currentShows[0]!)):
+   focusShow?actionButton("ppw-office-primary",focusShow.ready?"Review confirmed card":focusShow.hasVenue?"Prepare card":"Choose venue",upcomingAction(focusShow)):
    actionButton("ppw-office-primary","Plan a show",port.planner);
   primary.setAttribute("aria-label",primary.textContent+" · BOOKING OPEN");
   const check=actionButton(bookingOpen?"ppw-office-secondary":"ppw-office-primary",
@@ -350,12 +361,25 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   if(port.openShowtime&&!(bookingOpen&&allReady))
    weekButtons.append(actionButton("ppw-office-secondary","Showtime controls",port.openShowtime));
   nextAction.append(keyline,weekButtons);root.append(nextAction);
+  if(promotion?.promoterPrestige){identity.remove();hero.setAttribute("aria-label","Promoter prestige");}
+  snapshot.append(hero);
+  if(promotion){
+   const rating=promotion.competition?.ownLatestShow?.tvRating;
+   const rival=promotion.competition?.rivalLatestShow?.tvRating;
+   const ratingTile=actionButton("ppw-v22-office-stat","",port.ratingsWar??port.business);
+   ratingTile.append(el("span","ppw-office-kicker","RATINGS WAR"),el("strong","ppw-v22-office-number",typeof rating==="number"&&Number.isFinite(rating)?rating.toFixed(2):"—"),el("small","",promotion.competition?.name&&typeof rival==="number"?promotion.competition.name+" "+rival.toFixed(2)+" · Last TV":"Latest certified TV rating"));
+   ratingTile.setAttribute("aria-label","Ratings War summary");snapshot.append(ratingTile);
+  }
+  root.append(snapshot);
   if(bookingOpen&&!longTestWindow)
    startClock(detail,world,()=>{expiredOnScreen=key;draw();});
-  if(officeActions.length){
+  if(officeActions.length||promotion){
    const decisions=el("section","ppw-office-decisions");
    decisions.setAttribute("aria-label","At your desk");
-   decisions.append(el("h3","","At your desk"));
+   const desk=el("div","ppw-v22-desk-items");desk.append(el("h3","","At your desk"));
+   const programme=officeActions.find(choice=>choice.category==="Championship programme");
+   const promise=officeActions.find(choice=>choice.category==="Backstage promise");
+   const top=el("div","ppw-v22-office-small-grid");
    for(const choice of officeActions){
     const item=el("article","ppw-office-decision");
     item.append(el("span","ppw-office-kicker",choice.category),
@@ -365,8 +389,15 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     actions.append(actionButton("ppw-office-decision-primary",choice.action.label,choice.action.open));
     if(choice.alternative)
      actions.append(actionButton("ppw-office-secondary",choice.alternative.label,choice.alternative.open));
-    item.append(actions);decisions.append(item);
+    item.append(actions);
+    if(choice===programme){item.classList.add("ppw-v22-championship-programme");decisions.append(item);}
+    else if(choice===promise){item.classList.add("ppw-v22-promise");top.append(item);}
+    else desk.append(item);
    }
+   if(promotion){const cash=actionButton("ppw-v22-office-stat ppw-v22-office-cash","",port.finances??port.business);
+    cash.append(el("span","ppw-office-kicker","CASH IN BANK"),el("strong","ppw-v22-office-number","$"+Math.round(promotion.cash).toLocaleString("en-GB")),el("small","","Company finances"));top.append(cash);}
+   if(top.childElementCount)decisions.append(top);
+   if(desk.childElementCount>1)decisions.append(desk);
    root.append(decisions);
   }
   if(promotion){
