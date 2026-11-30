@@ -288,13 +288,42 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-backstage-cont
  #game .ppw-world-calendar .ppw-calendar-week-grid{gap:3px}
  #game .ppw-world-calendar .ppw-calendar-week-grid>.ppw-calendar-week-button{padding-inline:0!important}
 }
-#game .ppw-v22-programmes .ppw-v22-creative-brand h1{font:italic 900 clamp(24px,7vw,32px)/1.08 system-ui,sans-serif!important;letter-spacing:-.035em;text-transform:uppercase;text-shadow:none!important}
-#game .ppw-v22-programmes .ppw-v22-creative-brand{padding:12px!important}
-#game .ppw-v22-programmes .ppw-v22-programme-status-tabs button{font-size:12px!important;min-width:0;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;box-shadow:none!important}
-#game .ppw-v22-programmes .ppw-programme-list h2{font:800 19px/1.15 system-ui,sans-serif!important;text-transform:none!important;text-shadow:none!important;margin:12px 0 8px}
-#game .ppw-v22-programmes .ppw-programme-create-fold>summary{font-size:12px!important;padding:11px!important;box-shadow:none!important}
-#game .ppw-v22-programmes .ppw-programme-switch{gap:6px;padding:11px!important}
-#game .ppw-v22-programmes .ppw-programme-switch>strong{font-size:16px!important}
+/* Programmes — premium creative masthead and story card composition.
+   Keep the live selection and all creative, booking and finale controls. */
+#game .ppw-v22-programmes .ppw-v22-creative-brand{padding:15px!important;margin:7px 0 12px;border-radius:18px;background:radial-gradient(ellipse at 95% 0,#43678180,transparent 75%),linear-gradient(145deg,#2c4b61,#102030)!important}
+#game .ppw-v22-programmes .ppw-v22-creative-brand .ppw-eyebrow{font-size:10px;letter-spacing:1.6px;color:#6ad8f0;font-weight:850}
+#game .ppw-v22-programmes .ppw-v22-creative-brand h1{font:italic 900 clamp(27px,8.4vw,38px)/1.08 system-ui,sans-serif!important;letter-spacing:-.045em;text-transform:uppercase;text-shadow:0 2px #7294ad!important;margin:9px 0 8px;padding-bottom:8px;border-bottom:3px solid #6ad8f0}
+#game .ppw-v22-programmes .ppw-v22-creative-brand p{font-size:12px;line-height:1.4;color:#c3d4e1;margin:6px 0 0}
+#game .ppw-v22-programmes .ppw-v22-programme-status-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:8px 0 12px;background:#102030;border:1px solid #38576e;border-radius:15px}
+#game .ppw-v22-programmes .ppw-v22-programme-status-tabs button{font-size:13px!important;font-weight:750;min-width:0;min-height:44px;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;box-shadow:none!important;border-radius:11px;text-shadow:none!important}
+#game .ppw-v22-programmes .ppw-v22-programme-status-tabs button[aria-pressed=true]{background:#25475b!important;color:#c7f2ff!important;border-color:#6ad8f0!important}
+#game .ppw-v22-programmes .ppw-programme-list h2{font:800 19px/1.15 system-ui,sans-serif!important;text-transform:none!important;text-shadow:none!important;margin:12px 0 8px;letter-spacing:-.3px}
+#game .ppw-v22-programmes .ppw-programme-create-fold>summary{font-size:13px!important;padding:11px 12px!important;min-height:44px;border-radius:12px;box-shadow:none!important;text-shadow:none!important}
+#game .ppw-v22-programmes .ppw-programme-switcher{gap:9px;margin:0 0 12px}
+#game .ppw-v22-programmes .ppw-programme-switch{gap:8px;padding:13px!important;border-radius:16px!important;background:linear-gradient(145deg,#1e3549,#142638)!important;min-height:0}
+#game .ppw-v22-programmes .ppw-programme-switch>strong{font:800 18px/1.18 system-ui,sans-serif!important;letter-spacing:-.4px}
+#game .ppw-v22-programmes .ppw-v22-programme-kind{font-size:10px;letter-spacing:1.3px}
+#game .ppw-v22-programmes .ppw-v22-programme-cast{gap:7px;padding:5px 0}
+#game .ppw-v22-programmes .ppw-programme-switch-faces .ppw-programme-portrait{width:58px;height:66px;border-radius:12px;border:1px solid #52768d}
+#game .ppw-v22-programmes .ppw-v22-programme-person{gap:5px}
+#game .ppw-v22-programmes .ppw-v22-programme-person small{font-size:12px;line-height:1.25}
+#game .ppw-v22-programmes .ppw-v22-programme-vs{font-size:17px}
+#game .ppw-v22-programmes .ppw-v22-programme-heat{gap:5px;font-size:12px}
+#game .ppw-v22-programmes .ppw-v22-programme-heat .ppw-programme-signal-track{height:8px;border-radius:8px;background:#304459}
+#game .ppw-v22-programmes .ppw-programme-switch-sub{font-size:11px;line-height:1.4}
+#game .ppw-v22-programmes .ppw-v22-programme-open{min-height:40px;display:grid;place-items:center;padding:8px;border-radius:10px;font-size:12px}
+#game .ppw-v22-programmes .ppw-programme-focused{padding:12px;background:#142638!important;border-radius:16px;min-width:0}
+#game .ppw-v22-programmes .ppw-programme-view-tabs{padding:4px;gap:4px;border-radius:13px;background:#0e1d2b}
+#game .ppw-v22-programmes .ppw-programme-view-tab{min-height:40px;font-size:12px;border-radius:9px}
+#game .ppw-v22-programmes .ppw-programme-glance{min-width:0;overflow-wrap:anywhere}
+@media(max-width:360px){
+ #game .ppw-v22-programmes .ppw-v22-creative-brand{padding:12px!important}
+ #game .ppw-v22-programmes .ppw-v22-creative-brand h1{font-size:27px!important}
+ #game .ppw-v22-programmes .ppw-programme-switch{padding:10px!important;gap:6px}
+ #game .ppw-v22-programmes .ppw-programme-switch>strong{font-size:16px!important}
+ #game .ppw-v22-programmes .ppw-programme-switch-faces .ppw-programme-portrait{width:48px;height:55px}
+ #game .ppw-v22-programmes .ppw-v22-programme-person small{font-size:11px}
+}
 /* My Collection — gold heritage masthead, progress panels, tier shortcuts,
    and compact album controls. Existing card ownership and artwork are unchanged. */
 #game .ppw-collection-mast.ppw-v22-vault-mast{position:relative;isolation:isolate;overflow:hidden;padding:15px 14px!important;min-height:145px!important;border-radius:18px;background:radial-gradient(ellipse at 90% 15%,#65513680,transparent 65%),linear-gradient(130deg,#383128,#142638)!important;border:1px solid #a58955}
