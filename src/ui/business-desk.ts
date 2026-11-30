@@ -1020,7 +1020,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     const panel=el("section","ppw-v22-ratings-chart");panel.append(el("h3","","Ratings trend"),el("p","ppw-business-muted","Recorded TV episodes · household rating, not PPV buys"));
     const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 320 152");svg.setAttribute("role","img");svg.setAttribute("aria-label","Recorded household television ratings history");
     const max=Math.max(.01,...series.flatMap(s=>s.episodes.map(e=>e.householdRating)))*1.15;
-    const x=(week:number)=>36+(weeks.length===1?126:weeks.indexOf(week)*252/(weeks.length-1)),y=(rating:number)=>120-100*rating/max;
+    const x=(week:number)=>36+(weeks.length===1?126:(week-weeks[0]!)*252/(weeks[weeks.length-1]!-weeks[0]!)),y=(rating:number)=>120-100*rating/max;
     const node=(tag:string,attrs:Record<string,string>,label?:string)=>{const n=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attrs))n.setAttribute(key,value);if(label!==undefined)n.textContent=label;svg.append(n);return n;};
     for(const ratio of [0,.5,1]){const pos=y(max*ratio);node("line",{x1:"36",x2:"288",y1:String(pos),y2:String(pos),stroke:"#37536a","stroke-dasharray":"3 5"});node("text",{x:"2",y:String(pos+3),fill:"#a6bacb","font-size":"9"},(max*ratio).toFixed(2));}
     for(const [i,week] of weeks.entries()){if(weeks.length>7&&i%2!==0&&i!==weeks.length-1)continue;node("text",{x:String(x(week)),y:"140",fill:"#abc1d1","font-size":"9","text-anchor":"middle"},"W"+((week-1)%52+1));}

@@ -553,3 +553,5 @@ html:is([data-ppw-screen=industry],[data-ppw-screen=promotions],[data-ppw-screen
 #game .ppw-v22-broadcast-identity{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
 #game .ppw-industry-broadcast .ppw-industry-button{font-size:11px;padding:6px 8px}
 @media(max-width:345px){#game .ppw-industry-company-summary{grid-template-columns:20px 35px minmax(0,1fr) 72px;gap:5px;padding-inline:6px}#game .ppw-industry-company-summary .ppw-industry-company-crest{width:35px;height:38px}#game .ppw-v22-promotion-quick b{font-size:11px}#game .ppw-v22-world-tabs .ppw-industry-button{font-size:11px}}
+
+#game .ppw-industry-company-standing.ppw-v22-promotion-rank{font-size:11px;justify-items:center;gap:0;text-align:center}#game .ppw-industry-company-standing.ppw-v22-promotion-rank small{display:none}

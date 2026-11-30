@@ -191,7 +191,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   activateWorkspaceRoot(root,"ppw-industry");
   root.replaceChildren();
   const section=el("section","ppw-public-results");
-  section.append(btn(active==="BROADCASTS"?"← Back to Broadcasts":(active==="OFFICIAL"||active==="DIRT")?"← Back to News":"← Back to Promotions",()=>{
+  section.append(btn(active==="BROADCASTS"?"← Back to Broadcasts":(active==="OFFICIAL"||active==="DIRT"||active==="HOT")?"← Back to News":"← Back to Promotions",()=>{
    watched=null;watchError="";watching=false;render();
   }));
   if(watching)section.append(el("p","ppw-industry-muted","Opening completed results…"));
@@ -539,12 +539,12 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      identity.append(state);
      const position=el("span","ppw-industry-company-standing","#"+p.rank);
      position.append(el("small","","MEDIA RANK"));
-     const rank=el("span","ppw-v22-promotion-rank","#"+p.rank);
+     position.classList.add("ppw-v22-promotion-rank");
       const quick=el("span","ppw-v22-promotion-quick");
       for(const [label,value] of [["Reach",p.mediaReach===null?"—":Math.round(p.mediaReach).toLocaleString("en-GB")],["Form",p.recentAverageCrowd===null?"—":p.recentAverageCrowd.toFixed(1)]]){
        const metric=el("span","");metric.append(el("b","",value),el("small","",label));quick.append(metric);
       }
-      position.classList.add("ppw-v22-visually-hidden");summary.append(rank,crest,identity,quick,position);
+      summary.append(position,crest,identity,quick);
      card.append(summary);
      const detail=el("div","ppw-industry-company-body");
      const stats=el("div","ppw-industry-company-metrics");
@@ -828,7 +828,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      "Showing the first 20 matches. Refine your search for more."));
    }
    root.append(section);
-  }else if(active==="OFFICIAL"||active==="DIRT"){
+  }else if(active==="OFFICIAL"||active==="DIRT"||active==="HOT"){
    const section=el("section","ppw-industry-list ppw-news");
    const hot=active==="HOT",official=active==="OFFICIAL";
     section.classList.add(hot?"ppw-news-hot":official?"ppw-news-official":"ppw-news-dirt");
@@ -941,7 +941,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      if(seenStories.has(signature))return false;
      seenStories.add(signature);return true;
     });
-   if(!newsBusy&&!newsError&&!published.length&&(!official||!view.headlines.length))
+   if(!hot&&!newsBusy&&!newsError&&!published.length&&(!official||!view.headlines.length))
     section.append(el("p","ppw-industry-empty",official?
      "No major certified headlines yet. The next completed World week will publish its highlights.":
      "No new rumours from the locker room this week. The next World Lock may give the wrestling press something to argue about."));

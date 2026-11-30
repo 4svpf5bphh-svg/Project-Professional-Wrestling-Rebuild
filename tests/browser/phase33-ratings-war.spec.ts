@@ -49,6 +49,7 @@ for(const width of [320,390]){
   await expect(page).toHaveURL(/#\/business\/ratings$/);
   const war=page.locator(".ppw-ratings-war-desk");
   await expect(war.getByRole("heading",{name:"Ratings War"})).toBeVisible();
+   await expect(war.locator(".ppw-v22-ratings-split")).toBeVisible();
   const vsBounds=await war.locator(".ppw-ratings-war-faceoff").boundingBox();
   expect(vsBounds).not.toBeNull();
   expect(vsBounds!.y).toBeLessThan(390);
