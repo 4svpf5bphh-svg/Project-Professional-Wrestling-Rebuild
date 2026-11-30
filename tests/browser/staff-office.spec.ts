@@ -46,6 +46,7 @@ test("iPhone Staff Office hires a unique Road Agent, exposes dossier and confirm
  });
  await page.goto("/#/staff");
  await expect(page.getByRole("heading",{name:"Staff Office"})).toBeVisible();
+ await expect(page.locator(".ppw-v22-staff-wordmark svg")).toBeVisible();
  await page.getByRole("button",{name:"Staff Market"}).click();
  await page.getByText("View Morgan Stone's dossier").click();
  await expect(page.getByText(/A forthright voice/)).toBeVisible();
@@ -55,6 +56,8 @@ test("iPhone Staff Office hires a unique Road Agent, exposes dossier and confirm
  await expect(page.locator(".ppw-staff-overview-metric")
   .filter({hasText:"WEEKLY PAYROLL"}).getByText("$950",{exact:true})).toBeVisible();
  await page.getByRole("button",{name:"My Staff",exact:true}).click();
+ await expect(page.locator(".ppw-staff-role-row[data-vacant=false] .ppw-v22-staff-metrics")).toContainText("Reliability80");
+ await expect(page.locator(".ppw-staff-role-row[data-vacant=true]")).toHaveCount(8);
  await expect(page.getByText("Buyout $49,400")).toHaveCount(0);
  await page.getByRole("button",{name:"Release"}).click();
  await expect(page.getByText(/Buyout \$49,400/)).toBeVisible();

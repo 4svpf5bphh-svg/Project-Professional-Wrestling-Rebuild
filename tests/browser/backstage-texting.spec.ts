@@ -51,6 +51,10 @@ test("320px Backstage: actual SMS choices retry the same World command after a l
   return r.fulfill({json:{}});
  });
  await page.goto("/#/backstage");
+ await expect(page.locator(".ppw-v22-inbox-summary")).toContainText("Awaiting your reply");
+ await expect(page.locator(".ppw-v22-inbox-primary button")).toHaveCount(4);
+ await expect(page.getByRole("searchbox",{name:"Search Backstage conversations"})).toBeVisible();
+ await expect(page.locator("#account")).toBeVisible();
  await page.getByRole("button",{name:/Ada Stone/}).click();
  await expect(page.getByLabel("Conversation with Ada Stone")).toBeVisible();
  const sentence="Let's talk about your deal and what you'd want next. Nothing is signed yet.";

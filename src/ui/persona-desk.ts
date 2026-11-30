@@ -456,9 +456,9 @@ export function mountPersonaDesk(root:HTMLElement,
    }
   if(pane==="INBOX"){
    const identity=el("div","ppw-pulse-backstage-brand");
-   const mark=el("span","ppw-pulse-office-mark","≋");mark.setAttribute("aria-hidden","true");
+   const mark=el("span","ppw-v22-private-mark");mark.setAttribute("aria-hidden","true");mark.innerHTML='<svg viewBox="0 0 64 54" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 4h44l12 12v28H27L15 52V44H3z"/><path d="M13 16h34M13 25h34M13 34h23"/></svg>';
    const words=el("div","");
-   words.append(el("span","ppw-eyebrow","PRIVATE PROMOTION NETWORK"),el("h1","","Messages"),el("strong","ppw-pulse-backstage-title","BACKSTAGE"));
+   words.append(el("span","ppw-eyebrow","PPW / PRIVATE PROMOTION NETWORK"),el("h1","","Messages"),el("strong","ppw-pulse-backstage-title","BACKSTAGE"));
    identity.append(mark,words);head.append(identity,el("p","ppw-muted","The conversations behind the curtain."));
   }
   else if(pane==="PROFILE")head.append(el("span","ppw-eyebrow","BACKSTAGE / ROSTER"),
@@ -480,6 +480,7 @@ export function mountPersonaDesk(root:HTMLElement,
   tabs.setAttribute("aria-label","Backstage messages and contacts");
   for(const [id,label] of [["INBOX","Chats"],["PROFILE","People"]] as const){
    const tab=button(label,()=>{pane=id;render();});
+   tab.setAttribute("aria-pressed",String(pane===id));
    if(pane===id)tab.classList.add("ppw-persona-selected");
    tabs.append(tab);
   }
@@ -793,12 +794,18 @@ export function mountPersonaDesk(root:HTMLElement,
     el("span","ppw-messenger-inbox-count",
      threadCount+" chats"+(unreadCount?" · "+unreadCount+" unread":"")));
    inbox.append(topline);
-   const status=el("div","ppw-pulse-inbox-status");
-   // Keep the existing Unread filter as the only actionable control.
-   status.append(el("span","",unreadCount+" unread"),el("span","",threadCount+" conversations"));inbox.append(status);
-   const controls=el("div","ppw-backstage-filters");
+   const status=el("div","ppw-pulse-inbox-status ppw-v22-inbox-summary");
+   const awaiting=view.roster.filter(w=>w.isCurrent&&w.latestIncoming?.status==="PENDING"&&!w.latestIncoming.archived).length+(view.worldMessages??[]).filter(worldNeedsReply).length;
+   for(const [label,value] of [["Unread",unreadCount],["Awaiting your reply",awaiting]] as const){
+    const tile=el("div","ppw-v22-inbox-stat");tile.append(el("small","",label),el("strong","",String(value)));status.append(tile);
+   }
+   if(inboxWorldMessages===null)status.append(el("small","ppw-v22-inbox-scope","Counts reflect loaded conversations."));
+   inbox.append(status);
+   const controls=el("div","ppw-backstage-filters ppw-v22-inbox-filters");
+   const primaryFilters=el("div","ppw-v22-inbox-primary");primaryFilters.setAttribute("role","group");primaryFilters.setAttribute("aria-label","Main conversation filters");
+   const secondaryFilters=el("div","ppw-v22-inbox-secondary");secondaryFilters.setAttribute("role","group");secondaryFilters.setAttribute("aria-label","Specialist conversation filters");
    for(const [filter,label] of [["ALL","All"],["UNREAD","Unread"],
-    ["ACTIVE","Requests"],["WRESTLERS","Wrestlers"],["STAFF","Staff"],
+    ["WRESTLERS","Wrestlers"],["STAFF","Staff"],["ACTIVE","Requests"],
     ["NETWORK","Networks"],["SCOUT","Scouting"],
     ["FREE_AGENT","Free agents"],["STORIES","Storylines"],["DISAGREEMENTS","Disagreements"],
     ["LOCKER_ROOM","Locker room"],["HISTORY","History"],["ARCHIVED","Archived"]] as const){
@@ -812,11 +819,9 @@ export function mountPersonaDesk(root:HTMLElement,
     if(filter==="DISAGREEMENTS")b.setAttribute("aria-label","Staff disagreements");
     b.setAttribute("aria-pressed",String(filter===inboxFilter));
     if(filter===inboxFilter)b.classList.add("ppw-persona-selected");
-    controls.append(b);
+    (["ALL","UNREAD","WRESTLERS","STAFF"].includes(filter)?primaryFilters:secondaryFilters).append(b);
    }
-   inbox.append(controls);
-   if(inboxWorldMessages===null)inbox.append(button("Load company messages",
-    ()=>void load()));
+   controls.append(primaryFilters,secondaryFilters);
    // Local filtering keeps the iPhone keyboard and focus in place.
    const searchInput=document.createElement("input");
    searchInput.type="search";searchInput.value=inboxSearch;
@@ -827,7 +832,8 @@ export function mountPersonaDesk(root:HTMLElement,
    entries.setAttribute("role","list");
    entries.setAttribute("aria-label","Private conversations");
    entries.onscroll=()=>{lastInboxScroll=entries.scrollTop;};
-   inbox.append(searchInput);
+   inbox.append(searchInput,controls);
+   if(inboxWorldMessages===null)inbox.append(button("Load company messages",()=>void load()));
    let count=0;
    for(const mail of [...(view.worldMessages??[])].filter(item=>
     inboxFilter==="ALL"||inboxFilter===item.kind||
@@ -951,7 +957,9 @@ export function mountPersonaDesk(root:HTMLElement,
    searchInput.oninput=()=>{inboxSearch=searchInput.value;updateSearch();};
    updateSearch();
    inbox.append(entries,empty);
-   root.append(inbox);return;
+   root.append(inbox);
+   if(port.openDepartment){const staff=button("Staff Office",()=>port.openDepartment?.("STAFF"));staff.classList.add("ppw-v22-private-staff-link");staff.append(el("small","","Meet your specialists →"));root.append(staff);}
+   return;
   }
   if(!view.personId){
    root.append(el("p","ppw-muted","Select a wrestler from Messages to open their conversation."));

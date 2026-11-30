@@ -73,3 +73,16 @@ html:is([data-ppw-screen="home"],[data-ppw-screen="roster"]) body{background:rad
 #game .ppw-v22-roster .ppw-wrestler-badges .ppw-v22-roster-contract{font-size:9px;color:#bfdce6;background:#213f50;white-space:normal;text-transform:uppercase}
 #game .ppw-v22-roster .ppw-wrestler-badges .ppw-v22-roster-contract[data-exception="true"]{color:#ffd6b7;background:#513c38}
 #game .ppw-home[data-office] .ppw-v22-office-summary .ppw-prestige-crest-rank{font-size:13px;line-height:1.15}
+
+/* Compact roster filter presentation; preserve all existing controls. */
+#game .ppw-v22-roster .ppw-directory-filters{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin-bottom:10px}
+#game .ppw-v22-roster .ppw-directory-header{padding:4px 0 10px!important}
+#game .ppw-v22-roster .ppw-directory-header .ppw-directory-kicker{color:#6ad8f0;font-size:10px;letter-spacing:.14em}
+#game .ppw-v22-roster .ppw-directory-header h1{font-size:28px;margin:5px 0}
+#game .ppw-v22-roster .ppw-directory-header p{font-size:11px;margin:0;color:#a7bacb}
+#game .ppw-v22-roster .ppw-directory-search-row input{background:#142638!important;border:1px solid #38576e!important;border-radius:13px!important;box-shadow:none!important}
+#game .ppw-v22-roster .ppw-directory-quick-chip{min-height:38px;border-radius:20px!important;background:#102030!important;color:#b7cbd9!important;border:1px solid #38576e!important;box-shadow:none!important;font-size:11px}
+#game .ppw-v22-roster .ppw-directory-quick-chip[aria-pressed=true]{background:#25475b!important;border-color:#6ad8f0!important;color:#b9f3ff!important}
+#game .ppw-v22-roster .ppw-directory-refinements{background:#142638;border:1px solid #38576e;border-radius:13px;padding:2px 9px}
+#game .ppw-v22-roster .ppw-pulse-roster-lenses{background:#0d1d2b;border:1px solid #38576e;border-radius:15px;padding:4px;gap:4px}
+#game .ppw-v22-roster .ppw-pulse-roster-lenses button{min-height:43px;font-size:12px}

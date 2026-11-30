@@ -125,16 +125,14 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
   row.append(input,el("strong","",text),el("span","",desc));return row;
  }
  function render(){
-  root.classList.add("ppw-editor","ppw-staff");
+  root.classList.add("ppw-editor","ppw-staff","ppw-v22-staff");
   root.dataset.staffOfficeTheme=staffOfficeThemeClass(view?.staffOfficeTheme);
   root.replaceChildren();
   const header=el("header","ppw-staff-head");
   if(port.back)header.append(button("← Back",()=>port.back?.()));
-  header.append(el("span","ppw-staff-kicker","THE OFFICE / BACKSTAGE"),
-   el("h1","","Staff Office"),el("p","ppw-staff-muted",
-    view?"Year "+view.year+" · Week "+view.week+" · Nine departments":
-    "Build a team that shapes the wrestling World."));
-  const emblem=el("span","ppw-pulse-staff-emblem","▤");emblem.setAttribute("aria-hidden","true");header.append(emblem);
+  header.append(el("span","ppw-staff-kicker","PPW / MANAGEMENT DEPARTMENT"));
+  const wordmark=el("div","ppw-v22-staff-wordmark");const mark=el("span","ppw-v22-private-mark");mark.setAttribute("aria-hidden","true");mark.innerHTML='<svg viewBox="0 0 64 54" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 4h44l12 12v28H27L15 52V44H3z"/><path d="M14 15h33v24H14zM24 15v-5h13v5M14 23h33"/></svg>';
+  wordmark.append(mark,el("h1","","Staff Office"));header.append(wordmark,el("p","ppw-staff-muted","Your team. Their expertise. Your final call."));
   root.append(header);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(notice)root.append(el("p","ppw-alert ppw-success",notice));
@@ -164,6 +162,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
    nav.append(tab);
   }
   root.append(nav);
+  if(pane==="MEETINGS"&&port.openGorilla){const shortcut=button("Gorilla Position",()=>port.openGorilla?.());shortcut.classList.add("ppw-v22-gorilla-shortcut");shortcut.append(el("small","","Pre-show match contingencies →"));root.append(shortcut);}
   const meeting=el("section","ppw-staff-panel ppw-staff-meetings");
   meeting.append(el("span","ppw-staff-kicker","STAFF MEETING"),
    el("h2","","Around the table"),
@@ -247,7 +246,17 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
   const orderedBriefs=[...(view.meetings??[])].sort((a,b)=>
    (a.staffName?urgencyRank[a.urgency]:3)-
    (b.staffName?urgencyRank[b.urgency]:3));
+  const featured=el("div","ppw-v22-staff-featured");
   for(const brief of orderedBriefs){
+   if(brief.staffName&&!brief.conversationId&&brief.urgency!=="CLEAR"){
+    const card=el("article","ppw-v22-staff-report");const identity=el("div","ppw-v22-staff-person");const copy=el("div");copy.append(el("strong","",brief.staffName),el("small","",roles(brief.role)+(brief.personality?" · "+brief.personality:"")));identity.append(el("span","ppw-staff-manager-avatar",brief.staffName.split(" ").slice(0,2).map(v=>v[0]).join("")),copy);card.append(identity);
+    if(brief.specialism)card.append(el("small","ppw-staff-kicker",brief.specialism.toUpperCase()));
+    card.append(el("p","ppw-staff-dialogue",staffMeetingDialogue({role:brief.role,staffName:brief.staffName,personality:brief.personality,message:brief.message})));
+    const action=brief.target==="contracts"?port.openContracts:brief.target==="roster"?port.openRoster:brief.target==="programmes"?port.openProgrammes:brief.target==="gorilla"?port.openGorilla:brief.target==="market"?port.openMarket:undefined;
+    const label=brief.target==="contracts"?"Review contracts":brief.target==="roster"?"Review roster":brief.target==="programmes"?"Review programmes":brief.target==="gorilla"?"Open Gorilla Position":"Browse Talent Market";
+    if(action)card.append(button(label,()=>action(),false,"primary"));
+    featured.append(card);
+   }
    const slot=el("details","ppw-staff-meeting-brief");
    const lead=el("summary","");
    const caption=el("div","");
@@ -316,6 +325,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
   const fullSummary=document.createElement("summary");
   fullSummary.textContent="Full staff meeting · "+STAFF_ROLES.length+" departments";
   allDepartments.append(fullSummary,attendees);
+  if(featured.childElementCount)meeting.append(featured);
   meeting.append(allDepartments);
   if(pane==="MEETINGS")root.append(meeting);
   if(port.saveGorilla){
@@ -353,7 +363,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
   for(const role of STAFF_ROLES){
    const member=view.employees.find(e=>e.role===role);
 
-   const item=el("article","ppw-staff-role-row");
+   const item=el("article","ppw-staff-role-row");item.dataset.vacant=String(!member);
    item.append(el("span","ppw-staff-manager-avatar",member?
     member.name.split(" ").slice(0,2).map(w=>w[0]).join(""):"＋"));
    const detail=el("div","ppw-staff-role-info");
@@ -362,10 +372,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
     el("span","",member?
      member.personality+" · "+member.specialism+" · "+money(member.weeklySalary)+"/wk":
      "Basic cover · no weekly staff wage"));
-   if(member)detail.append(el("span","",
-    "CRAFT "+member.craft+"  ·  PEOPLE "+member.people+
-    "  ·  RELIABILITY "+member.reliability+
-    "  ·  MORALE "+member.morale+"/100  ·  "+member.weeksRemaining+" weeks left"));
+   if(member){const metrics=el("div","ppw-v22-staff-metrics");for(const [label,value] of [["Craft",member.craft],["People",member.people],["Reliability",member.reliability],["Morale",member.morale]] as const){const metric=el("span");metric.append(el("small","",label),el("strong","",String(value)));metrics.append(metric);}detail.append(metrics);}
    if(member)detail.append(el("span","",
     member.weeksRemaining+" weeks remaining · "+
     money(member.weeklySalary)+" per week · "+
@@ -431,13 +438,12 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
    "No free candidates in this department. A rival may have hired them."));
   for(const candidate of available){
    const card=el("article","ppw-staff-candidate ppw-staff-market-card");
-   const identity=el("div","");
+   const identity=el("div","ppw-v22-candidate-identity");
    const former=view.employmentHistory.find(e=>e.staffId===candidate.staffId);
    identity.append(el("strong","",candidate.name),
     el("small","",candidate.personality+" · "+candidate.specialism),
-    el("small","","CRAFT "+candidate.craft+" · PEOPLE "+candidate.people+
-     " · RELIABILITY "+candidate.reliability),
     el("small","","ASKING "+money(candidate.weeklySalary)+"/week"));
+   const metrics=el("div","ppw-v22-staff-metrics");for(const [label,value] of [["Craft",candidate.craft],["People",candidate.people],["Reliability",candidate.reliability]] as const){const metric=el("span");metric.append(el("small","",label),el("strong","",String(value)));metrics.append(metric);}identity.append(metrics);
    if(candidate.formerWrestlerId)identity.append(el("small","",
     "FORMER WRESTLER · "+(candidate.careerNote??"Verified career experience")));
    if(former)identity.append(el("small","",
