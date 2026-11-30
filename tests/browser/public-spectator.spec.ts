@@ -40,7 +40,7 @@ test("iPhone can read another human's completed results without viewing any unbo
  await expect(page.getByRole("heading",{name:"Promotions"})).toBeVisible();
  await page.locator(".ppw-industry-company").filter({hasText:"Rival Promotion"})
   .locator("summary").click();
- await page.getByRole("button",{name:"Read Results"}).click();
+ await page.getByRole("button",{name:/Read Results/}).click();
  await expect(page.getByRole("heading",{name:"Saturday Slam"})).toBeVisible();
  await expect(page.getByText("Samoa Joe vs Matt Riddle")).toBeVisible();
  await expect(page.getByText("WINNER · Matt Riddle")).toBeVisible();
@@ -55,7 +55,7 @@ test("iPhone can read another human's completed results without viewing any unbo
  const drawer=page.getByRole("dialog",{name:"More"});
  await drawer.getByRole("link",{name:/Recent Broadcasts/}).click();
  await expect(page).toHaveURL(/#\/broadcasts$/);
- await expect(page.getByRole("heading",{name:"Recent Broadcasts"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Broadcasts",exact:true})).toBeVisible();
  await page.locator(".ppw-industry-broadcast").getByRole("button",{name:"Read Results"}).click();
  await expect(page.getByRole("heading",{name:"Saturday Slam"})).toBeVisible();
  await expect(page.getByText(/future creative remain private/)).toBeVisible();

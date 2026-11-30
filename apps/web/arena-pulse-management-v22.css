@@ -164,3 +164,13 @@ body.ppw-drawer-active:has(#navigation .ppw-v22-hub-heading) .ppw-bottom-navigat
 #game .ppw-v22-trust-track{appearance:none;width:100%;height:6px;border:0;border-radius:5px;background:#2c4054;overflow:hidden}
 #game .ppw-v22-trust-track::-webkit-progress-bar{background:#2c4054}
 #game .ppw-v22-trust-track::-webkit-progress-value{background:#79d8e7}
+
+/* Preserve the full-height messenger contract; no bottom bar may intercept replies. */
+html[data-ppw-screen=backstage] body{padding-bottom:0!important}
+html[data-ppw-screen=backstage] .ppw-bottom-navigation{display:none!important}
+html[data-ppw-screen=backstage] #game .ppw-promise-card{background:#172c3e!important;color:#eff6ff!important}
+html[data-ppw-screen=backstage] #game .ppw-promise-card :is(h2,strong,p,small){color:#e6edf6!important}
+html[data-ppw-screen=backstage] #game .ppw-promise-card .ppw-promise-status{color:#f4d18c!important}
+html[data-ppw-screen=backstage] #game .ppw-promise-card[data-status=fulfilled] .ppw-promise-status{color:#9de8bf!important}
+html[data-ppw-screen=backstage] #game .ppw-promise-card[data-status=broken] .ppw-promise-status{color:#ffc1bb!important}
+@media(max-width:345px){#game .ppw-staff-market .ppw-staff-departments{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}#game .ppw-staff-market .ppw-staff-departments>button{min-width:0!important;min-height:44px!important;font-size:12px!important;padding-inline:3px!important}html[data-ppw-screen=staff] #game{padding-inline:8px!important}#game .ppw-staff-market{padding-inline:6px!important}}

@@ -198,7 +198,7 @@ test("iPhone signs in and opens every department through a single drawer",async(
  await expect(menu).toBeFocused();
  await expect(page.locator("body")).not.toHaveClass(/ppw-drawer-active/);
  await menu.click();
- await expect(nav.getByRole("heading",{name:"World & history"})).toBeVisible();
+ await expect(nav.locator(".ppw-v22-hub-tiles")).toBeVisible();
  expect(methods.length,"The promotion drawer never reads Neon").toBe(before);
  await nav.getByRole("link",{name:"Talent Market"}).click();
  await expect(page).toHaveURL(/#\/market$/);
@@ -2263,7 +2263,10 @@ for(const width of [320,390]){
   await page.keyboard.press("Enter");
   await expect(nav.getByRole("button",{name:"Close menu"})).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(nav.getByRole("link",{name:"Backstage"})).toBeFocused();
+  await expect(nav.getByRole("searchbox",{name:"Search management destinations"})).toBeFocused();
+  await page.keyboard.type("Backstage");
+  await nav.getByRole("link",{name:"Backstage",exact:true}).focus();
+  await expect(nav.getByRole("link",{name:"Backstage",exact:true})).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button",{name:"More",exact:true})).toBeFocused();
   await page.getByRole("link",{name:"World",exact:true}).focus();

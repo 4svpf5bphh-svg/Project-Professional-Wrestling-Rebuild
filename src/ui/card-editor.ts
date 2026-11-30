@@ -2495,7 +2495,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         if(quickCast.childElementCount)participants.append(quickCast);
        }
        for(const [index,side] of cast.entries()){
-        if(index===0&&!segment.actors.length){const add=side.querySelector<HTMLButtonElement>(".ppw-angle-cast-button");if(add){const title=side.querySelector("h3");if(title&&segment.kind==="PROMO")title.textContent="Initiator";const field=el("div","ppw-choice-field");field.append(el("span","","Initiator 1"),button("Select wrestler",()=>add.click(),add.disabled,"ppw-picker-button"));side.insertBefore(field,add);}}
+        if(index===0&&!segment.actors.length){const title=side.querySelector("h3");if(title&&segment.kind==="PROMO")title.textContent="Initiator";const field=el("div","ppw-choice-field");field.append(el("span","","Initiator 1"),button("Select wrestler",()=>chooseSegmentTalent(slotId,"actors"),!mutable(),"ppw-picker-button"));side.prepend(field);}
         for(const choice of [...side.querySelectorAll<HTMLElement>(".ppw-field:has(select)")]){const next=popout(choice);if(next)side.append(next);}
         participants.append(side);
        }
