@@ -42,6 +42,8 @@ test("World History is an on-demand accessible iPhone archive for annual honours
  await page.goto("/#/annual-awards");
  await expect(page.getByRole("heading",{name:"Annual Awards"})).toBeVisible();
  await expect(page.getByRole("heading",{name:"The End-of-Year Honours"})).toBeVisible();
+ await expect(page.getByRole("navigation",{name:"World heritage"})).toBeVisible();
+ await expect(page.getByLabel("Heritage year")).toBeVisible();
  await expect(page.getByText("MEN'S WRESTLER OF THE YEAR")).toBeVisible();
  await expect(page.getByText("The Great One")).toBeVisible();
  const nav=page.getByRole("dialog",{name:"More"});

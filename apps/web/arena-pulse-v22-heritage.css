@@ -1,0 +1,28 @@
+/* V21 archive navigation and certified historical displays. */
+.ppw-v22-world-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:4px;border:1px solid #38576e;border-radius:13px;background:#101e2c;margin:8px 0 13px}
+#game .ppw-v22-world-links :is(a,button){min-width:0;display:grid;place-items:center;text-align:center;min-height:44px;padding:7px 4px;background:#1b3043;border:1px solid transparent;border-radius:9px;color:#d7e8f3;font-size:11px;font-weight:800;text-decoration:none;box-shadow:none;overflow-wrap:anywhere}
+#game .ppw-v22-world-links :is([aria-current=page],[aria-pressed=true]){border-color:#6ad8f0;background:#25475b;color:#e9f8ff}
+#game .ppw-v22-world-head[data-world-view=standings]{padding:0!important;border:0!important;background:none!important}
+#game .ppw-v22-world-head[data-world-view=standings] .ppw-pulse-world-art{max-height:none;aspect-ratio:3.1;object-fit:cover;margin:5px 0 12px}
+#game .ppw-v22-world-head[data-world-view=standings] h1{font-size:22px}
+#game .ppw-v22-world-head:is([data-world-view=records],[data-world-view=heritage]),#game .ppw-v22-heritage-mast{position:relative;isolation:isolate;overflow:hidden;min-height:160px;border:1px solid #52768d;border-radius:18px;padding:15px;background:linear-gradient(125deg,#1e3549,#101e2c)!important}
+#game .ppw-v22-world-head:is([data-heritage=hall],[data-heritage=awards]),#game .ppw-v22-heritage-mast{background:linear-gradient(120deg,#2f302d,#172332)!important;border-color:#a58955}
+#game .ppw-v22-world-head:is([data-world-view=records],[data-world-view=heritage]) h1,#game .ppw-v22-heritage-mast h1{max-width:70%;font:900 clamp(26px,8vw,38px)/1.04 system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.04em;margin:9px 0}
+#game .ppw-v22-world-head:is([data-world-view=records],[data-world-view=heritage]) p,#game .ppw-v22-heritage-mast p{max-width:72%;font-size:11px;line-height:1.4}
+.ppw-v22-heritage-emblem{display:block;position:absolute;right:12px;bottom:12px;width:30%;max-width:140px;color:#aac9de;z-index:-1;opacity:.78}
+.ppw-v22-heritage-emblem:is([data-kind=hall],[data-kind=award],[data-kind=trophy],[data-kind=wallet]){color:#f6cf79}
+.ppw-v22-heritage-emblem svg{display:block;width:100%;height:auto}
+#game .ppw-industry-list.ppw-heritage,#game .ppw-industry-record-book{padding:0;background:none;border:0;box-shadow:none}
+.ppw-v22-history-years{display:grid;gap:7px;margin:12px 0;padding:12px;border:1px solid #38576e;border-radius:13px;background:#142638}
+.ppw-v22-history-years select{min-height:44px;width:100%;color:#f2f7ff;background:#25475b;border:1px solid #52768d;border-radius:10px}
+#game .ppw-heritage-inductee{display:grid;grid-template-columns:86px minmax(0,1fr);position:relative;gap:10px;background:linear-gradient(145deg,#363128,#142638)!important;border:1px solid #a58955;border-radius:15px;padding:12px}
+#game .ppw-heritage-inductee .ppw-hall-induction-mark{position:absolute;right:8px;top:4px;color:#f6cf79}
+#game .ppw-heritage-portrait{position:relative;overflow:hidden;display:grid;place-items:center;height:110px;width:86px;background:#2e3942;border:3px double #bca16b;border-radius:8px;color:#f6cf79;font-size:24px;font-weight:800}
+#game .ppw-heritage-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#game .ppw-heritage-honour{background:linear-gradient(120deg,#302d39,#142638);border-color:#685b75;border-radius:15px;padding:13px}
+#game .ppw-heritage-moment{background:#142638;border:1px solid #38576e;border-radius:13px;padding:13px}
+#game .ppw-industry-record-row:is(.ppw-promotion-record-row,.ppw-industry-world-rank){display:grid;grid-template-columns:26px 40px minmax(0,1fr) auto;gap:7px;align-items:center;background:#142638;border:1px solid #38576e;border-radius:12px;padding:8px;margin:6px 0}
+.ppw-v22-record-portrait{position:relative;overflow:hidden;width:40px;height:45px;display:grid;place-items:center;background:#25475b;color:#c5e7f2;border-radius:9px;font-size:13px;font-weight:850}
+.ppw-v22-record-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media(min-width:500px){.ppw-v22-world-links{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:345px){#game .ppw-industry-record-row:is(.ppw-promotion-record-row,.ppw-industry-world-rank){grid-template-columns:22px 32px minmax(0,1fr) auto;gap:5px}.ppw-v22-record-portrait{width:32px;height:39px}}

@@ -1,3 +1,4 @@
+import {v22HeritageNav,v22Emblem} from "./v22-heritage-ui.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 import {cinematicOffer,type CinematicScope} from "./cinematic-player.js";
 import {arenaPulseArt} from "./arena-pulse-media.js";
@@ -225,6 +226,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
  let records:PromotionRecordView|null=null,recordsBusy=false,recordsError="";
  let recordsTab:"MY"|"WORLD"|"SEARCH"="MY",division:"MEN"|"WOMEN"="MEN";
  let recordOrder:"WINS"|"MATCHES"|"RATING"="WINS";
+ let heritageYear:number|null=null;
+ let momentKind="ALL";
  let rankings:WorldRankingsView|null=null,rankingBusy=false,rankingError="";
  let careerSearch="",careerResults:WorldCareersView|null=null,
   careerBusy=false,careerError="";
@@ -400,7 +403,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   activateWorkspaceRoot(root,"ppw-industry");root.replaceChildren();
   const newsLayout=active==="OFFICIAL"||active==="DIRT";
   root.classList.toggle("ppw-news-layout",newsLayout);
-  const head=el("header","ppw-industry-head");
+  const head=el("header","ppw-industry-head ppw-v22-world-head");
   head.dataset.worldView=active.toLowerCase();
   if(active==="HERITAGE")head.dataset.heritage=heritageTab.toLowerCase();
   if(port.back)head.append(btn("← Back",()=>port.back?.()));
@@ -420,8 +423,11 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    el("p","ppw-industry-muted",view?
     view.worldName+" · Year "+view.year+" · Week "+view.week:
     "The companies, careers and history of the shared wrestling World."));
-  if(active==="STANDINGS")head.append(arenaPulseArt("world","ppw-pulse-world-art"));
+  if(active==="STANDINGS")head.prepend(arenaPulseArt("world","ppw-pulse-world-art"));
+  if(active==="RECORDS"||active==="HERITAGE")head.append(v22Emblem(active==="RECORDS"?"book":heritageTab==="HALL"?"hall":heritageTab==="AWARDS"?"award":"film"));
   root.append(head);
+  if(active==="STANDINGS"||active==="BROADCASTS"){const links=el("nav","ppw-v22-world-links");links.setAttribute("aria-label","World workspaces");for(const [href,label] of [["#/industry","Industry"],["#/business/ratings","Ratings War"],["#/news","Media"],["#/broadcasts","Broadcasts"]] as const){const link=el("a","",label) as HTMLAnchorElement;link.href=href;if((active==="STANDINGS"&&label==="Industry")||(active==="BROADCASTS"&&label==="Broadcasts"))link.setAttribute("aria-current","page");links.append(link);}root.append(links);}
+  if(active==="STANDINGS"||active==="RECORDS"||active==="HERITAGE")root.append(v22HeritageNav(active==="RECORDS"?"records":active==="HERITAGE"?heritageTab==="HALL"?"hall-of-fame":heritageTab==="AWARDS"?"annual-awards":"world-moments":""));
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(!view){if(!loading)root.append(btn("Retry",()=>void load()));return;}
   // World destinations have distinct URLs and no duplicated Industry
@@ -598,6 +604,14 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     "Opening the World archives…"));
    if(heritageError)section.append(el("p","ppw-alert ppw-error",heritageError),
     btn("Retry",()=>void loadHeritage()));
+   if(heritage&&heritageTab!=="MOMENTS"){
+    const entries=heritageTab==="HALL"?heritage.hall:heritage.honours;
+    const years=[...new Set([...entries.map(item=>item.year),view.year])].sort((a,b)=>b-a);
+    const yearBar=el("div","ppw-v22-history-years");yearBar.append(el("span","ppw-news-desk","WORLD HERITAGE / SEASON"));
+    const select=document.createElement("select");select.setAttribute("aria-label","Heritage year");
+    for(const [value,label] of [["","All recorded years"],...years.map(y=>[String(y),"Year "+y+(y===view!.year?" · in progress":" · completed")])]){const opt=document.createElement("option");opt.value=value!;opt.textContent=label!;select.append(opt);}
+    select.value=heritageYear===null?"":String(heritageYear);select.onchange=()=>{heritageYear=select.value?Number(select.value):null;render();};yearBar.append(select);section.append(yearBar);
+   }
    if(heritageTab==="AWARDS"){
     section.append(el("h3","","The End-of-Year Honours"),
      el("p","ppw-industry-muted",
@@ -617,7 +631,9 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     section.append(emblem);
     if(heritage&&!heritage.honours.length)section.append(el("div","ppw-heritage-empty-spotlight",
      "The stage is set. The first annual honours will be announced after 52 weeks of verified wrestling."));
-    for(const award of heritage?.honours??[]){
+    const awards=(heritage?.honours??[]).filter(item=>heritageYear===null||item.year===heritageYear);
+    if(heritageYear!==null&&!awards.length)section.append(el("p","ppw-industry-muted","No certified annual awards for Year "+heritageYear+"."));
+    for(const award of awards){
      const card=el("article","ppw-heritage-honour");
      card.dataset.award=award.category.toLowerCase();
      card.append(el("span","ppw-news-desk","YEAR "+award.year+" · "+
@@ -646,16 +662,15 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      const film=cinematicOffer(port.cinematicScope,"hall",[classYear],"Watch the Hall of Fame ceremony");
      if(film)section.append(film);
     }
-    for(const member of heritage?.hall??[]){
+    const inductees=(heritage?.hall??[]).filter(item=>heritageYear===null||item.year===heritageYear);
+    if(heritageYear!==null&&!inductees.length)section.append(el("p","ppw-industry-muted","No certified Hall of Fame class for Year "+heritageYear+"."));
+    for(const member of inductees){
      const card=el("article","ppw-heritage-inductee");
      card.append(el("span","ppw-hall-induction-mark","✦"));
-     const portrait=createWrestlerPortrait(member.name,96);
-     if(portrait){
-      portrait.alt="Portrait of "+member.name;portrait.loading="lazy";
-      const frame=el("div","ppw-heritage-portrait");
-      portrait.onerror=()=>frame.remove();
-      frame.append(portrait);card.append(frame);
-     }
+     const frame=el("div","ppw-heritage-portrait",member.name.split(/\s+/).slice(0,2).map(w=>w[0]).join(""));
+     const portrait=createWrestlerPortrait(member.name,220,member.personId);
+     if(portrait){portrait.alt="Portrait of "+member.name;portrait.loading="lazy";portrait.onerror=()=>portrait.remove();frame.append(portrait);}
+     card.append(frame);
      const detail=el("div","ppw-heritage-inductee-detail");
      detail.append(el("span","ppw-news-desk","CLASS OF "+member.year+" · "+member.division),
       el("strong","",member.name),
@@ -672,7 +687,10 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       "and landmark events. Only a few verified moments make the cut each week."));
     if(heritage&&!heritage.moments.length)section.append(el("p","ppw-industry-empty",
      "The World hasn't recorded a landmark moment yet."));
-    for(const moment of [...(heritage?.moments??[]),...olderMoments]){
+    const moments=[...(heritage?.moments??[]),...olderMoments];
+    const choices=el("div","ppw-v22-world-links");choices.setAttribute("role","group");choices.setAttribute("aria-label","Filter loaded World Moments");
+    for(const kind of ["ALL",...new Set(moments.map(m=>m.kind))]){const b=btn(kind==="ALL"?"All":kind.replaceAll("_"," ").toLowerCase(),()=>{momentKind=kind;render();});b.setAttribute("aria-pressed",String(momentKind===kind));choices.append(b);}section.append(choices);
+    for(const moment of moments.filter(m=>momentKind==="ALL"||m.kind===momentKind)){
      const card=el("article","ppw-heritage-moment");
      card.dataset.kind=moment.kind.toLowerCase();
      card.append(el("span","ppw-news-desk",
@@ -734,7 +752,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      identity.append(el("strong","",w.name),
       el("small","",w.wins+" wins in "+w.matches+" completed matches"+
        (w.averageStars===null?"":" · "+w.averageStars.toFixed(2)+"★ average")));
-     item.append(el("strong","ppw-record-position",String(i+1)),identity);
+     const photo=el("span","ppw-v22-record-portrait",w.name.split(/\s+/).slice(0,2).map(v=>v[0]).join(""));const image=createWrestlerPortrait(w.name,96,w.personId);if(image){image.alt="";image.onerror=()=>image.remove();photo.append(image);}
+     item.append(el("strong","ppw-record-position",String(i+1)),photo,identity);
      if(port.openWrestler)item.append(btn("Dossier →",()=>port.openWrestler?.(w.personId)));
      section.append(item);
     }
@@ -766,7 +785,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       (wrestler.champion?"  ♛":"")),
       el("small","",wrestler.wins+"–"+wrestler.losses+(wrestler.draws?"–"+wrestler.draws:"")+" · "+
        (wrestler.averageStars===null?"Unrated":wrestler.averageStars.toFixed(2)+"★")+" average"));
-     item.append(rank,identity);
+     const photo=el("span","ppw-v22-record-portrait",wrestler.name.split(/\s+/).slice(0,2).map(v=>v[0]).join(""));const image=createWrestlerPortrait(wrestler.name,96,wrestler.personId);if(image){image.alt="";image.onerror=()=>image.remove();photo.append(image);}
+     item.append(rank,photo,identity);
      if(port.openWrestler)item.append(btn("Career →",
       ()=>port.openWrestler?.(wrestler.personId)));
      section.append(item);
