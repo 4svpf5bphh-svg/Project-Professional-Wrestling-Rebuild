@@ -9,7 +9,7 @@ import {mountWorldHomePage,mountPlannerPage,mountRosterPage,
  consumeTitleChallengeFocus,clearTitleChallengeFocus,
  type ProgrammeBookingFocus}
  from "../../../src/web/card-browser.js";
-import {HOST_SECTIONS,HOST_PRIMARY_NAV,HOST_MORE_GROUPS,navTabForSection,readHostSection,hostSectionHash,
+import {HOST_SECTIONS,HOST_PRIMARY_NAV,navTabForSection,readHostSection,hostSectionHash,
  type HostSection,type HostNavTab,contractAttentionHash,readContractFocus,
  plannerCardHash,backstageUnreadHash,bookingHistoryState,readBookingHistory,
  type HomeAttentionFocus,legendsVaultHash,readBookingProgrammeFocus,resultsHistoryState,readResultsHistory}
@@ -38,6 +38,8 @@ import "../arena-pulse-cinematic.css";
 import "../arena-pulse-broadcast.css";
 import "../arena-pulse-management.css";
 import "../arena-pulse-world.css";
+import "../arena-pulse-v22-hub.css";
+import {createManagementHub} from "./management-hub.js";
 import {closeCinematic,cinematicPreferences,cinematicsEnabled,playCinematic} from "../../../src/ui/cinematic-player.js";
 import {renderFirstShowGuide} from "./first-show-guide.js";
 import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js";
@@ -328,39 +330,26 @@ function renderNavigation(section:HostSection){
  const backdrop=el("div","ppw-drawer-backdrop");
  backdrop.id="ppw-drawer-backdrop";backdrop.setAttribute("aria-hidden","true");backdrop.onclick=close;
  document.body.append(backdrop);
- const drawer=el("section","ppw-nav-drawer");
- drawer.setAttribute("role","dialog");drawer.setAttribute("aria-modal","true");
- drawer.setAttribute("aria-labelledby","ppw-more-title");
- const head=el("header","ppw-nav-drawer-heading");
- const title=el("h2","","More");title.id="ppw-more-title";head.append(title);
- const closeButton=button("×",close);
- closeButton.className="ppw-nav-drawer-close";
- closeButton.setAttribute("aria-label","Close menu");
- head.append(closeButton);drawer.append(head);
- const groups=el("div","ppw-nav-groups");
- for(const group of HOST_MORE_GROUPS){
-  const sectionGroup=el("section","ppw-nav-group");
-  const heading=el("h3","ppw-nav-department");
-  const icon=el("span","ppw-nav-department-icon",group.icon);
-  icon.setAttribute("aria-hidden","true");
-  heading.append(icon,document.createTextNode(group.label));
-  sectionGroup.append(heading);
-  const entries=el("div","ppw-nav-drawer-entries");
-  for(const [id,label] of group.destinations){
-   if(id==="admin"&&!session?.canManualAdvance&&!session?.canAiBenchmark)continue;
-   if(id==="showtime"&&!session?.canManualAdvance)continue;
-   const link=sectionLink(label,id,"ppw-nav-drawer-entry");
-   if(id===section)link.setAttribute("aria-current","page");
-   entries.append(link);
+ const promotion=session?.overview.promotion;
+ const drawer=createManagementHub({
+  section,promotionName:promotion?.name??"PPW",unread:promotion?.attention?.backstageUnreadCount??0,
+  operator:!!(session?.canManualAdvance||session?.canAiBenchmark),showtime:!!session?.canManualAdvance,
+  close,link:sectionLink,openLatest:()=>{
+   const latest=session?.overview.promotion?.latestShows?.[0];
+   if(!latest){openSection("results");return;}
+   if(!session?.overview.promotion||!confirmLeavingBooking("results"))return;
+   drawerExpanded=false;
+   history.pushState(resultsHistoryState(session.worldId,session.overview.promotion.id,latest.showId),"",hostSectionHash("results"));
+   renderSection(true);
   }
-  sectionGroup.append(entries);groups.append(sectionGroup);
- }
- drawer.append(groups);navigation.append(drawer);
+ });
+ navigation.append(drawer);
+ navigation.style.setProperty("--ppw-hub-top",Math.max(0,account.getBoundingClientRect().bottom)+"px");
  navigation.scrollTop=0;
  navigation.onkeydown=event=>{
   if(event.key==="Escape"){event.preventDefault();close();return;}
   if(event.key!=="Tab")return;
-  const links=navigation.querySelectorAll<HTMLElement>("button,a[href]");
+  const links=[...navigation.querySelectorAll<HTMLElement>("button,a[href],input")].filter(node=>node.getClientRects().length>0&&!node.matches(":disabled"));
   const first=links[0],last=links[links.length-1];
   if(event.shiftKey&&document.activeElement===first){
    event.preventDefault();last?.focus();
