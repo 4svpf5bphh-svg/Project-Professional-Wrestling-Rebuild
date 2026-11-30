@@ -112,6 +112,7 @@ for(const width of [320,390]){
    .toHaveAttribute("data-broadcast-package","luchafiesta");
   await page.getByRole("button",{name:"More",exact:true}).click();
   const drawer=page.getByRole("dialog",{name:"More"});
+  await drawer.getByRole("button",{name:/Show production, .* destinations/}).click();
   await drawer.getByRole("link",{name:/Calendar/}).click();
   await expect(page).toHaveURL(/#\/calendar$/);
 

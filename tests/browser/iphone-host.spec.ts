@@ -198,13 +198,16 @@ test("iPhone signs in and opens every department through a single drawer",async(
  await expect(menu).toBeFocused();
  await expect(page.locator("body")).not.toHaveClass(/ppw-drawer-active/);
  await menu.click();
- await expect(nav.getByRole("heading",{name:"World & history"})).toBeVisible();
+ await expect(nav.getByRole("heading",{name:"Management hub"})).toBeVisible();
+ await expect(nav.locator(".ppw-v22-hub-tile")).toHaveCount(6);
  expect(methods.length,"The promotion drawer never reads Neon").toBe(before);
+ await nav.getByRole("button",{name:/Talent & titles, .* destinations/}).click();
  await nav.getByRole("link",{name:"Talent Market"}).click();
  await expect(page).toHaveURL(/#\/market$/);
  await expect(nav).toBeHidden();
  await expect(menu).toHaveAttribute("aria-expanded","false");
  await page.getByRole("button",{name:"More",exact:true}).click();
+ await nav.getByRole("searchbox",{name:"Search management destinations"}).fill("Contract Desk");
  await nav.getByRole("link",{name:"Contract Desk"}).click();
  await expect(page).toHaveURL(/#\/contracts$/);
  await page.getByRole("link",{name:"Book",exact:true}).click();
@@ -927,8 +930,10 @@ test("small iPhones have four direct links and More at the bottom",async({page})
  await expect(nav.locator(".ppw-tab")).toHaveCount(0);
  await expect(page.locator(".ppw-bottom-navigation .ppw-bottom-tab span:last-child")).toHaveText(["Home","Book","Roster","World","More"]);
  for(const label of ["Finances","Broadcasters & Sponsors","Ratings War","Staff Office"]){
-  await expect(nav.getByRole("link",{name:new RegExp(label)})).toBeVisible();
+  await nav.getByRole("searchbox",{name:"Search management destinations"}).fill(label);
+  await expect(nav.getByRole("link",{name:label,exact:true})).toBeVisible();
  }
+ await nav.getByRole("searchbox",{name:"Search management destinations"}).fill("Broadcasters & Sponsors");
  await nav.getByRole("link",{name:"Broadcasters & Sponsors"}).click();
  await expect(page).toHaveURL(/#\/commercials$/);
  await expect(page.getByRole("heading",{name:"Commercials",level:1})).toBeVisible();
@@ -938,12 +943,14 @@ test("small iPhones have four direct links and More at the bottom",async({page})
  await expect(page.getByRole("heading",{name:"Finances"})).toBeVisible();
  await page.getByRole("button",{name:"More",exact:true}).click();
  expect(await overflow()).toBeLessThanOrEqual(1);
+ await nav.getByRole("searchbox",{name:"Search management destinations"}).fill("Contract Desk");
  await nav.getByRole("link",{name:"Contract Desk"}).click();
  await expect(page).toHaveURL(/#\/contracts$/);
  await expect(nav).toBeHidden();
  await page.setViewportSize({width:390,height:844});
  await page.getByRole("button",{name:"More",exact:true}).click();
- await page.getByRole("link",{name:"PPW Wire & Hot Tag"}).click();
+ await nav.getByRole("searchbox",{name:"Search management destinations"}).fill("PPW Wire & Hot Tag");
+ await nav.getByRole("link",{name:"PPW Wire & Hot Tag"}).click();
  await expect(page).toHaveURL(/#\/news$/);
  await expect(nav).toBeHidden();
  expect(await overflow()).toBeLessThanOrEqual(1);
@@ -1022,7 +1029,8 @@ test("slow abandoned results cannot overwrite the next mobile workspace",async({
  await requested;
  const nav=page.getByRole("dialog",{name:"More"});
  await page.getByRole("button",{name:"More",exact:true}).click();
- await page.getByRole("link",{name:"PPW Wire & Hot Tag"}).click();
+ await nav.getByRole("searchbox",{name:"Search management destinations"}).fill("PPW Wire & Hot Tag");
+ await nav.getByRole("link",{name:"PPW Wire & Hot Tag"}).click();
  await expect(page).toHaveURL(/#\/news$/);
  releaseShow();
  await page.waitForTimeout(250);
@@ -2260,6 +2268,8 @@ for(const width of [320,390]){
   await page.keyboard.press("Enter");
   await expect(nav.getByRole("button",{name:"Close menu"})).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(nav.getByRole("searchbox",{name:"Search management destinations"})).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(nav.getByRole("link",{name:"Backstage"})).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button",{name:"More",exact:true})).toBeFocused();
@@ -2269,6 +2279,7 @@ for(const width of [320,390]){
   await expect(workspace).toHaveAttribute("aria-label","Wrestling World");
   await expect(workspace).toBeFocused();
   await page.getByRole("button",{name:"More",exact:true}).click();
+  await nav.getByRole("searchbox",{name:"Search management destinations"}).fill("PPW Wire & Hot Tag");
   await nav.getByRole("link",{name:"PPW Wire & Hot Tag"}).focus();
   await page.keyboard.press("Enter");
   await expect(workspace).toHaveAttribute("aria-label","News");
