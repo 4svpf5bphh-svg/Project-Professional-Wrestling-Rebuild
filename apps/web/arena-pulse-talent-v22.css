@@ -207,3 +207,15 @@ body>.ppw-profile-overlay.ppw-wrestler-profile{background:radial-gradient(ellips
 #game .ppw-v22-career-button[aria-pressed=true]{border-color:#75d5ed!important;background:#213d50!important}
 #game .ppw-v22-career-panel .ppw-development{background:#132437!important;border-color:#35526a!important}
 @media(max-width:360px){#game .ppw-roster-v22 .ppw-talent-sort-row button{width:38px}#game .ppw-roster-v22 .ppw-directory-quick-chip{font-size:10px!important}#game .ppw-v22-collection-links .ppw-collection-back{font-size:10px;padding:4px!important}.ppw-v22-collection-current{font-size:10px;padding:4px}}
+
+/* Running browser capture corrections: no initials wrap or overlapping rewards tabs. */
+#game .ppw-v22-roster-card .ppw-wrestler-media-mark{width:100%!important;max-width:none!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1!important;display:grid!important;place-items:center!important;padding:0!important;font-size:21px!important}
+#game .ppw-v22-roster-card .ppw-wrestler-media{min-height:64px}
+@media(max-width:360px){#game .ppw-v22-roster-card .ppw-wrestler-media{min-height:58px}#game .ppw-v22-roster-card .ppw-wrestler-media-mark{font-size:19px!important}}
+#game .ppw-v22-title-listhead h2{font-size:17px;min-width:0;flex:1}
+#game .ppw-v22-title-listhead .ppw-title-summary{max-width:36%;font-size:10px}
+#game .ppw-championship-desk .ppw-belt-name{font-size:19px!important;text-transform:none!important;font-style:normal!important}
+#game .ppw-championship-desk .ppw-v22-belt-art{max-height:115px;object-fit:contain}
+#game .ppw-v22-collection-links{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:4px;padding:5px}
+#game .ppw-v22-collection-links .ppw-collection-back,#game .ppw-v22-collection-current{min-width:0!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;text-align:center;font-weight:650;padding:6px!important;line-height:1.2}
+@media(max-width:360px){#game .ppw-v22-collection-links{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:thin}#game .ppw-v22-collection-links>*{flex:0 0 auto!important;min-width:max-content!important;white-space:nowrap!important}}
