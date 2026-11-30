@@ -60,6 +60,15 @@ jobs:
           node scripts/verify-arena-pulse-media.mjs --dist
       - name: Verify deployable original Legends artwork and correct Taz photo
         run: node scripts/verify-legend-release-bundle.mjs
+      - name: Preserve static candidate for offline visual verification
+        if: github.ref_name == 'arena-pulse/v22-layout-parity'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ppw-v22-static-candidate
+          path: dist/web
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
       # Hosted runners already supply Chromium's system libraries. Avoid
       # re-running apt against Ubuntu mirrors: temporary DNS outages there
       # prevent any gameplay tests from running despite valid app code.
