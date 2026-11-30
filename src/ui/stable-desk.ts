@@ -1,3 +1,4 @@
+import {v22Emblem,v22CompetitionNav} from "./v22-heritage-ui.js";
 /** Mobile faction desk from original PPW, not a tag-team editor.
  * Certified authored membership decisions settle automatically at World resolution.
  * Manual tools remain for corrections or off-screen changes.
@@ -66,7 +67,7 @@ export function mountStableDesk(root:HTMLElement,port:StableDeskPort,onBack?:()=
    el("h1","","Stables"),
    el("p","ppw-muted",
     "Build your factions and manage off-screen changes. Successful booked joins and exits take effect when their show is certified."));
-  root.append(header);
+  header.classList.add("ppw-v22-competition-mast");header.append(v22Emblem("stable"));root.append(header,v22CompetitionNav("stables"));
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(success)root.append(el("p","ppw-alert ppw-success",success));
   if(!view){root.append(btn(working?"Loading…":"Retry",()=>void load(),working));return;}
@@ -95,7 +96,7 @@ export function mountStableDesk(root:HTMLElement,port:StableDeskPort,onBack?:()=
   }
   const active=view.stables.filter(s=>s.status==="ACTIVE");
   const overview=el("section","ppw-pulse-world-overview");
-  for(const [label,value] of [["Active factions",active.length],["Faction members",active.reduce((n,s)=>n+s.currentMembers.length,0)]] as const){
+  for(const [label,value] of [["Active factions",active.length],["Faction members",active.reduce((n,s)=>n+s.currentMembers.length,0)],["Follow-through",view.storyFollowThrough.length]] as const){
    const tile=el("div","ppw-pulse-world-metric");tile.append(el("small","",label),el("strong","",String(value)));overview.append(tile);
   }
   root.append(overview);

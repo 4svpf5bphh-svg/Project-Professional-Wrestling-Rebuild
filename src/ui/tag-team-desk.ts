@@ -1,3 +1,5 @@
+import {createWrestlerPortrait} from "./wrestler-portrait.js";
+import {v22Emblem,v22CompetitionNav} from "./v22-heritage-ui.js";
 /** Mobile tag-team roster: searchable performers, portable identity and
  * original PPW's earned familiarity and championship history.
  */
@@ -88,7 +90,7 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
    el("p","ppw-muted",workspace==="TRIOS"?
     "Form three-person units and keep your trio identities together.":
     "Build partnerships, earn chemistry and chase championship gold."));
-  root.append(head);
+  head.classList.add("ppw-v22-competition-mast");head.append(v22Emblem("teams"));root.append(head,v22CompetitionNav("teams"));
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(success)root.append(el("p","ppw-alert ppw-success",success));
   if(!view){root.append(btn(working?"Loading…":"Retry",()=>void load(),working));return;}
@@ -202,6 +204,8 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
     article.className="ppw-pair-card";
     article.open=renaming===team.teamId;
     const heading=document.createElement("summary");
+    const portraits=el("span","ppw-v22-team-cast");portraits.setAttribute("aria-hidden","true");
+    for(const member of team.members){const frame=el("span","ppw-v22-team-portrait",member.name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join(""));const image=createWrestlerPortrait(member.name,160,member.personId);if(image){image.alt="";image.loading="lazy";image.onerror=()=>image.remove();frame.append(image);}portraits.append(frame);}heading.append(portraits);
     heading.append(el("strong","",team.name),
      el("span","ppw-pair-members",team.members.map(p=>p.name).join(" & ")),
      el("span","ppw-pair-meta",label(team.experience)+
@@ -211,6 +215,7 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
     if(team.currentTitles.length)
      heading.append(el("span","ppw-pair-belt",
       team.currentTitles.map(t=>t.name).join(" · ")));
+    const summaryStats=el("span","ppw-v22-competition-stats");for(const [label,value] of [["Matches",team.matchesTogether],["Familiarity",Math.round(team.familiarity)],["Title reigns",team.totalTitleReigns]] as const){const cell=el("span","");cell.append(el("small","",label),el("strong","",String(value)));summaryStats.append(cell);}heading.append(summaryStats);
     article.append(heading);
     const body=el("div","ppw-pair-details");
     if(port.openWrestler){

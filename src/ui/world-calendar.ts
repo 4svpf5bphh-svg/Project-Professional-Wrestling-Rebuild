@@ -1,3 +1,4 @@
+import {v22Emblem} from "./v22-heritage-ui.js";
 import {eventDesign} from "./broadcast-identity.js";
 import {createPromotionLogo} from "./promotion-logo.js";
 import {promotionBrand} from "./broadcast-identity.js";
@@ -659,7 +660,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
      "auto":"smooth",block:"start"});
    }
   },busy));
-  root.append(head);
+  head.classList.add("ppw-v22-competition-mast");head.append(v22Emblem("calendar"));root.append(head);
   if(error)root.append(node("p",error,"ppw-calendar-error"));
   if(!data){root.append(button(busy?"Loading…":"Retry",()=>void load(),busy));return;}
   root.append(node("p",data.promotionName+" · Year "+data.year+" Week "+data.week));
@@ -786,8 +787,11 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
     "ppw-calendar-empty"));
   }
   const yearly=annualPlanner();
-  if(yearly)root.append(yearly,upcoming,management);
-  else root.append(upcoming,management);
+  const nav=node("nav","","ppw-v22-world-links");nav.setAttribute("aria-label","Calendar sections");
+  nav.append(button("6-week agenda",()=>upcoming.scrollIntoView({block:"start"})));
+  if(yearly)nav.append(button("Annual PPV plan",()=>yearly.scrollIntoView({block:"start"})));
+  nav.append(button("Recurring shows",()=>{management.open=true;management.scrollIntoView({block:"start"});}));root.insertBefore(nav,agenda);
+  if(yearly)root.append(yearly,upcoming,management);else root.append(upcoming,management);
  }
  void load();
 }

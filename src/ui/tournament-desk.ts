@@ -1,3 +1,4 @@
+import {v22Emblem,v22CompetitionNav} from "./v22-heritage-ui.js";
 /** Compact four/eight-person tournament archive in the existing
  * Championships workspace. No new root navigation or client polling.
  */
@@ -37,7 +38,7 @@ export async function mountTournamentDesk(root:HTMLElement,
   el("span","ppw-eyebrow","MY PROMOTION / TOURNAMENTS"),
   el("h1","","The Road to the Final"),
   el("p","ppw-muted","Book the matches on your ordinary shows. Winners advance only after certified results."));
- root.replaceChildren(head);
+ head.classList.add("ppw-v22-competition-mast");head.append(v22Emblem("trophy"));root.replaceChildren(head,v22CompetitionNav("tournaments"));
  const history=el("section","ppw-tournament-heritage");
  history.append(el("h2","","The Tournament Record Book"),
   el("p","ppw-muted","Traditions are earned through completed editions in different World seasons, not bought or awarded for simply creating a draw."));
@@ -75,9 +76,9 @@ export async function mountTournamentDesk(root:HTMLElement,
   "Showing 12 tournament series from the recent history window."));
  if(!view.heritage?.length)history.append(el("p","ppw-muted",
   "Complete a tournament to begin your promotion's record book."));
- root.append(history);
+ const jump=el("nav","ppw-v22-world-links");jump.setAttribute("aria-label","Tournament sections");
  const archiveTitle=el("h2","ppw-tournament-archive-title","Recent Brackets");
- root.append(archiveTitle);
+ jump.append(button("Current bracket",()=>archiveTitle.scrollIntoView({block:"start"})),button("Heritage & history",()=>history.scrollIntoView({block:"start"})));root.append(jump,archiveTitle);
  for(const t of view.tournaments){
   const card=el("article","ppw-tournament-card");
   card.append(el("span","ppw-eyebrow",
@@ -99,10 +100,14 @@ export async function mountTournamentDesk(root:HTMLElement,
    rounds.append(el("summary","","View recorded bracket ("+t.bouts.length+" matches)"));
    card.append(rounds);
   }
+  const map=el("div","ppw-v22-bracket-map");map.dataset.draw=String(t.entrantsCount);
+  if(t.status==="ACTIVE"){
+   const options=el("nav","ppw-v22-world-links");options.setAttribute("aria-label",t.name+" bracket views");const chart=button("Bracket map",()=>setMode(true)),list=button("Match list",()=>setMode(false));const setMode=(graph:boolean)=>{map.classList.toggle("ppw-v22-bracket-graph",graph);chart.setAttribute("aria-pressed",String(graph));list.setAttribute("aria-pressed",String(!graph));};options.append(chart,list);rounds.append(options);setMode(true);
+  }
   for(const round of Array.from({length:t.entrantsCount-1},(_,i)=>i+1)){
    const bout=t.bouts.find(b=>b.boutNo===round);
    if(!bout)continue;
-   const row=el("div","ppw-tournament-bout");
+   const row=el("div","ppw-tournament-bout");row.dataset.bout=String(round);
    row.append(el("small","",tournamentBoutLabel(t.entrantsCount,round).toUpperCase()),
     el("strong","",(bout.nameA??(t.entrantsCount===8&&round<7?
       "Awaiting quarterfinal winner":"Awaiting first finalist"))+" vs "+
@@ -113,8 +118,9 @@ export async function mountTournamentDesk(root:HTMLElement,
      bout.personA&&bout.personB?"Ready to book":
      t.entrantsCount===8&&round<7?"Waiting for quarterfinal results":
      "Waiting for the semifinals"));
-   rounds.append(row);
+   map.append(row);
   }
+  rounds.append(map);
   if(t.winnerName){
    const finish=t.finalResolvedWeekIndex;
    card.append(el("p","ppw-tournament-winner",
@@ -141,6 +147,7 @@ export async function mountTournamentDesk(root:HTMLElement,
   }
   root.append(card);
  }
+ root.append(history);
  if(!view.tournaments.length)
   root.append(el("p","ppw-muted","No tournament brackets yet. Start with four or eight signed wrestlers."));
  if(!view.canEdit||view.tournaments.some(t=>t.status==="ACTIVE"))return;

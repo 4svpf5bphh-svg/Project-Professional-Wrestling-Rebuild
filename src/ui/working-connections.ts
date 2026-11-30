@@ -1,3 +1,4 @@
+import {v22Emblem,v22CompetitionNav} from "./v22-heritage-ui.js";
 /** Small-screen wrestler-to-wrestler professional connections, original PPW
  * evidence rules. Match chemistry is NEVER equivalent to personal hostility.
  */
@@ -30,7 +31,7 @@ export function mountWorkingConnections(root:HTMLElement,
   header.append(el("span","ppw-eyebrow","THE LOCKER ROOM / RELATIONSHIPS"),
    el("h1","","Working connections"),
    el("p","ppw-muted","Who works well together? This is verified in-ring cooperation, not scripted animosity."));
-  root.append(header);
+  header.classList.add("ppw-v22-competition-mast");header.append(v22Emblem("network"));root.append(header,v22CompetitionNav("connections"));
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(!view){
    const retry=el("button","ppw-connections-button",loading?"Loading…":"Retry") as HTMLButtonElement;
@@ -79,11 +80,11 @@ export function mountWorkingConnections(root:HTMLElement,
     scout.type="button";scout.onclick=()=>port.openWrestler?.(c.personId);
     card.append(scout);
    }
-   const facts=el("div","ppw-connection-facts");
-   facts.append(el("span","","Recent tag shows · "+c.recentTagMatches),
-    el("span","","Familiarity · "+(c.established?c.familiarity:"Not established")));
+   const facts=el("div","ppw-connection-facts ppw-v22-competition-stats");
+   const metric=(label:string,value:string)=>{const cell=el("span","");cell.append(el("small","",label),el("strong","",value));return cell;};
+   facts.append(metric("Recent tag shows",String(c.recentTagMatches)),metric("Familiarity",c.established?String(c.familiarity):"Not established"));
    if(c.established){
-    facts.append(el("span","","Professional trust · "+c.professionalTrust.toFixed(1)));
+    facts.append(metric("Professional trust",c.professionalTrust.toFixed(1)));
     card.append(el("p","ppw-connection-verdict",
      c.professionalTrust>=70?"They have earned the trust to work together again.":
      c.professionalTrust<=30?"Recent work has left this partnership under strain.":
