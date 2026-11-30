@@ -426,3 +426,37 @@ body:has(.ppw-profile-overlay){overflow:hidden}
 .ppw-v22-audience-stats .ppw-profile-meter{height:5px;background:#2a4255}
 .ppw-wrestler-profile:has(.ppw-v22-dossier-hero) .ppw-profile-attributes .ppw-profile-statgrid{background:#142638;border:1px solid #38576e;border-radius:15px;padding:10px;margin-bottom:12px}
 @media(min-width:660px){.ppw-wrestler-profile .ppw-v22-dossier-hero{min-height:270px}.ppw-v22-dossier-hero .ppw-profile-identity{padding:24px}}
+
+/* Approved V22 dossier-hero, dossier-actionbar, dossier-tabs and dossier-fact
+   proportions; retain the existing portrait, verified title and live actions. */
+.ppw-wrestler-profile .ppw-v22-dossier-hero{min-height:218px;padding:0;border:1px solid #4e7895;border-radius:20px;background:radial-gradient(ellipse at 85% 15%,#2f638d 0,transparent 65%),linear-gradient(145deg,#132a40,#0b1929);box-shadow:0 8px 25px #0003}
+.ppw-wrestler-profile .ppw-v22-dossier-hero[data-champion=true]{border-color:#c8a35c;background:radial-gradient(ellipse at 83% 15%,#806d37 0,transparent 60%),linear-gradient(145deg,#283443,#111c2a)}
+.ppw-v22-dossier-hero .ppw-profile-portrait{inset:0 0 0 53%;mask-image:linear-gradient(90deg,transparent,#000 24%)}
+.ppw-v22-dossier-hero .ppw-profile-portrait .ppw-real-wrestler-photo{object-position:center 18%}
+.ppw-v22-dossier-hero .ppw-profile-identity{width:78%;padding:18px 15px;gap:6px}
+.ppw-wrestler-profile .ppw-v22-dossier-hero h1{font:900 clamp(30px,8.5vw,42px)/.99 system-ui,sans-serif;letter-spacing:-1.3px;margin:8px 0 9px;overflow-wrap:break-word;text-shadow:0 2px 12px #07101d}
+.ppw-v22-dossier-affiliation{letter-spacing:1.6px}
+.ppw-wrestler-profile .ppw-v22-dossier-primary>.ppw-profile-manage-button{min-height:48px;font-size:12px;border-radius:12px}
+.ppw-wrestler-profile:has(.ppw-v22-dossier-hero) .ppw-profile-tabs{padding:4px;gap:3px;border-radius:14px;margin-bottom:17px;background:#0c1b2b;border-color:#263e54}
+.ppw-wrestler-profile:has(.ppw-v22-dossier-hero) .ppw-profile-tab{min-height:44px;font-size:12px;font-weight:750}
+.ppw-wrestler-profile .ppw-v22-dossier-audience h2{font-size:17px;letter-spacing:-.3px;margin:0 0 10px}
+.ppw-wrestler-profile .ppw-v22-dossier-audience .ppw-pulse-audience-panel{border-radius:15px;border-color:#304a62;background:#132437;padding:12px}
+.ppw-wrestler-profile:has(.ppw-v22-dossier-hero) .ppw-profile-stat:not(.ppw-v22-audience-stats .ppw-profile-stat){background:#16293c;border:1px solid #30495f;border-radius:13px;padding:10px}
+.ppw-wrestler-profile:has(.ppw-v22-dossier-hero) .ppw-profile-context-row{padding:12px;border-bottom:1px solid #2b4157;border-top:0;background:#132437}
+.ppw-wrestler-profile:has(.ppw-v22-dossier-hero) .ppw-profile-context-row:first-of-type{border-radius:15px 15px 0 0}
+.ppw-wrestler-profile:has(.ppw-v22-dossier-hero) .ppw-profile-context-row:last-child{border-radius:0 0 15px 15px}
+@media(max-width:360px){.ppw-wrestler-profile .ppw-v22-dossier-hero{min-height:200px}.ppw-v22-dossier-hero .ppw-profile-identity{padding:14px 11px}.ppw-wrestler-profile .ppw-v22-dossier-hero h1{font-size:30px}.ppw-wrestler-profile .ppw-v22-dossier-primary>.ppw-profile-manage-button{font-size:11px}}
+/* Career development within the existing dossier, using the certified review. */
+.ppw-wrestler-profile .ppw-v22-career{gap:10px}
+.ppw-wrestler-profile .ppw-v22-career-mast{padding:15px;border:1px solid #a58955;border-radius:18px;background:radial-gradient(ellipse at 90% 0,#66503288,transparent 65%),linear-gradient(125deg,#283443,#111c2a)}
+.ppw-wrestler-profile .ppw-v22-career-kicker{display:block;font-size:10px;font-weight:800;letter-spacing:1.5px;color:#f6cf79}
+.ppw-wrestler-profile .ppw-v22-career-mast h2{font:900 clamp(24px,7vw,34px)/1.05 system-ui,sans-serif;letter-spacing:-.8px;margin:7px 0;color:#fff2d6}
+.ppw-wrestler-profile .ppw-v22-career-mast strong{font-size:14px;color:#f6cf79}
+.ppw-wrestler-profile .ppw-v22-career-mast p{font-size:12px;line-height:1.4;color:#c4d5e3;margin-top:5px}
+.ppw-wrestler-profile .ppw-v22-career-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ppw-wrestler-profile .ppw-v22-career-metrics .ppw-pulse-world-metric{display:grid;gap:5px;padding:9px 7px;min-width:0;background:#16293c;border:1px solid #30495f;border-radius:12px}
+.ppw-wrestler-profile .ppw-v22-career-metrics small{font-size:10px;color:#a7bacb}
+.ppw-wrestler-profile .ppw-v22-career-metrics strong{font-size:18px;color:#f6cf79}
+.ppw-wrestler-profile .ppw-v22-career :is(.ppw-development-brief,.ppw-development-assessment,.ppw-development-editor){padding:12px;border:1px solid #38576e;border-radius:14px;background:#142638}
+.ppw-wrestler-profile .ppw-v22-career .ppw-development-results li{padding:10px;background:#132437;border-radius:8px}
+.ppw-wrestler-profile .ppw-v22-career .ppw-development-editor>.ppw-profile-action:not(:disabled){background:#f6cf79!important;color:#14202c!important;border-color:#f6cf79!important}
