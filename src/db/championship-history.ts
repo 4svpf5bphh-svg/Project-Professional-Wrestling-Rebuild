@@ -14,7 +14,7 @@ export interface ChampionshipCard {
  /** Explicit primary/secondary hierarchy; old client fixtures may omit it. */
  titleRole?:"PRIMARY"|"SECONDARY";lastPrestigeChange?:number;
  lastContestWeekIndex?:number|null;
- currentReignId:string|null;holderId:string|null;holderType:"PERSON"|"TEAM"|null;
+ currentReignId:string|null;currentReignStartWeekIndex?:number|null;holderId:string|null;holderType:"PERSON"|"TEAM"|null;
  holderName:string|null;defenses:number;
 }
 export interface ChampionshipDirectory {
@@ -40,6 +40,7 @@ const baseSelect=`
  SELECT c.promotion_id,c.championship_id,p.name AS promotion_name,
  c.name,c.division,c.status,c.prestige,c.current_reign_id,
  c.title_role,c.last_prestige_change,c.last_contest_week_index,c.booking_division,
+ r.start_week_index AS current_reign_start_week_index,
  r.holder_type,COALESCE(r.person_id,r.team_id) AS holder_id,
  COALESCE(person.name,team.name) AS holder_name,
  COALESCE(r.defenses,0)::integer AS defenses
@@ -57,7 +58,7 @@ type TitleRow={
  status:"ACTIVE"|"INACTIVE";prestige:number;
  title_role:"PRIMARY"|"SECONDARY";last_prestige_change:number;
  last_contest_week_index:number|null;
- current_reign_id:string|null;holder_type:"PERSON"|"TEAM"|null;
+ current_reign_id:string|null;current_reign_start_week_index:number|null;holder_type:"PERSON"|"TEAM"|null;
  holder_id:string|null;holder_name:string|null;defenses:number;
 };
 const card=(r:TitleRow):ChampionshipCard=>({
@@ -66,7 +67,7 @@ const card=(r:TitleRow):ChampionshipCard=>({
  status:r.status,prestige:r.prestige,
  titleRole:r.title_role,lastPrestigeChange:r.last_prestige_change,
  lastContestWeekIndex:r.last_contest_week_index,
- currentReignId:r.current_reign_id,
+ currentReignId:r.current_reign_id,currentReignStartWeekIndex:r.current_reign_start_week_index??null,
  holderId:r.holder_id,holderType:r.holder_type,holderName:r.holder_name,
  defenses:r.defenses,
 });

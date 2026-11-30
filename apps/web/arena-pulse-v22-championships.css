@@ -1,0 +1,42 @@
+/* Port of approved V16 championship directory: brand, category illustration,
+   holder panel, three real metrics, and existing authorised lineage action. */
+#game .ppw-v22-titles{max-width:760px;min-width:0;color:#f2f7ff}
+#game .ppw-v22-titles .ppw-title-hero{padding:0;margin:0 0 12px;display:grid;gap:8px;background:none;border:0;box-shadow:none}
+#game .ppw-v22-title-brand{position:relative;isolation:isolate;overflow:hidden;border:1px solid #ad8c4e;border-radius:20px;padding:17px 15px;background:radial-gradient(ellipse at 76% 0,#66503299,transparent 74%),#112231}
+#game .ppw-v22-title-brand .ppw-eyebrow{display:block;color:#f4d27f;letter-spacing:.13em;font-size:10px;font-weight:850}
+#game .ppw-v22-title-brand h1{font:italic 900 clamp(23px,6.8vw,35px)/1.12 system-ui,sans-serif;letter-spacing:-.04em;text-transform:uppercase;color:#ffe4a7;text-shadow:0 2px #725126;margin:11px 0 9px;padding:0 0 8px;border-bottom:4px solid #f2c76b;overflow-wrap:anywhere}
+#game .ppw-v22-title-brand p{margin:5px 0;color:#c4d5e3;font-size:12px;line-height:1.4}
+#game .ppw-v22-titles .ppw-title-create-entry{margin:0;min-width:0;background:#1c3447;border-color:#5a7e92;color:#dcebf4}
+#game .ppw-v22-titles .ppw-title-scope-tabs{background:#112132;border:1px solid #36546e;border-radius:15px;padding:4px;gap:4px;margin:12px 0}
+#game .ppw-v22-titles .ppw-title-scope-tabs button{background:transparent;border:1px solid transparent;border-radius:11px;color:#a8bdce;font-weight:800}
+#game .ppw-v22-titles .ppw-title-scope-tabs button[aria-pressed=true]{background:#28475b;border-color:#6ac4d9;color:#eff9ff}
+#game .ppw-v22-titles .ppw-title-filters{gap:7px}
+#game .ppw-v22-titles :is(.ppw-title-search,.ppw-title-status){background:#142b3d;border-color:#395e77;border-radius:12px;color:#e6f0f9}
+.ppw-v22-title-directory-heading{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;margin:18px 0 8px}
+#game .ppw-v22-title-directory-heading h2{margin:0;font-size:19px;line-height:1.2;color:#f0f6ff}
+#game .ppw-v22-title-directory-heading .ppw-title-summary{margin:0;font-size:11px;color:#a7bacb}
+#game .ppw-v22-titles .ppw-belt-card{margin:8px 0 13px;outline:0;border:1px solid #a98b54;border-radius:18px;background:radial-gradient(ellipse at 55% 4%,#6a503399,transparent 65%),#152638;box-shadow:none}
+#game .ppw-v22-titles .ppw-belt-card[data-title-family="tag"]{border-color:#7db6cb;background:radial-gradient(ellipse at 55% 4%,#315d7599,transparent 65%),#152638}
+#game .ppw-v22-titles .ppw-belt-card[data-title-family="women"]{border-color:#ab91d1;background:radial-gradient(ellipse at 55% 4%,#62447799,transparent 65%),#152638}
+#game .ppw-v22-titles .ppw-belt-card[data-title-family="secondary"]{border-color:#8499ad;background:radial-gradient(ellipse at 55% 4%,#53607199,transparent 65%),#152638}
+#game .ppw-v22-titles .ppw-belt-summary{padding:14px!important;gap:9px!important}
+#game .ppw-v22-titles .ppw-belt-identity{gap:7px;background:none}
+#game .ppw-v22-titles .ppw-belt-title-kicker{color:#f4d27f;font-size:10px;letter-spacing:.12em}
+#game .ppw-v22-titles .ppw-belt-name{text-transform:none;text-wrap:wrap;letter-spacing:-.025em;font-size:20px;line-height:1.15;color:#f5f8ff}
+#game .ppw-v22-titles .ppw-belt-promotion{font-size:10px;letter-spacing:.04em;color:#c5d5e1}
+.ppw-v22-belt-art{display:block;max-width:350px;width:100%;margin:3px auto;min-width:0;filter:drop-shadow(0 3px 8px #d8a64030)}
+.ppw-v22-belt-art svg{display:block;width:100%;height:auto}
+.ppw-v22-reigning-heading{font-size:10px;font-weight:850;letter-spacing:.12em;color:#6ad8f0}
+#game .ppw-v22-titles .ppw-belt-current-display{border-top:1px solid #7898b433;padding:8px 0;opacity:1}
+#game .ppw-v22-titles .ppw-belt-champion-well{width:50px;height:58px;border:1px solid #59849c;border-radius:13px;background:#214052}
+#game .ppw-v22-titles .ppw-belt-champion-initials{font:italic 850 20px/1 system-ui,sans-serif;color:#c2e2f0}
+#game .ppw-v22-titles .ppw-belt-current{font-size:15px;color:#f0f6ff;font-weight:800}
+#game .ppw-v22-titles .ppw-belt-reign-title{font-size:9px;color:#a8bdce;letter-spacing:0}
+#game .ppw-v22-titles .ppw-belt-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;border:0;padding:0}
+.ppw-v22-title-metric{min-width:0;display:grid;gap:4px;padding:9px 7px;border-radius:10px;background:#0c1a29;color:#a7bacb}
+.ppw-v22-title-metric small{font-size:10px;line-height:1.2}
+#game .ppw-v22-title-metric strong{font-size:19px;line-height:1.1;color:#f1f7ff}
+#game .ppw-v22-title-metric:first-child strong{color:#f4d27f}
+#game .ppw-v22-titles .ppw-belt-prestige-change{grid-column:1/-1}
+.ppw-v22-view-championship{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:9px 12px;border:1px solid #52768d;border-radius:12px;background:#213c50;font-size:13px;font-weight:800;color:#d9edf6}
+.ppw-v22-titles .ppw-belt-card[open] .ppw-v22-view-championship{display:none}

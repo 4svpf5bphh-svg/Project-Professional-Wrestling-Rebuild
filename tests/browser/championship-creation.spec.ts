@@ -36,6 +36,12 @@ test("320px My Championships can create independent women's and secondary titles
   return r.fulfill({json:{}});
  });
  await page.goto("/#/championships");
+ await expect(page.locator(".ppw-v22-title-brand")).toContainText("The gold. The champions. The lineage.");
+ await expect(page.locator(".ppw-v22-belt-art svg")).toHaveCount(2);
+ await expect(page.locator(".ppw-belt-card").first().locator(".ppw-v22-title-metric")).toHaveCount(3);
+ await expect(page.locator(".ppw-belt-card").first().locator(".ppw-v22-title-metric").nth(0)).toContainText("50");
+ await expect(page.locator(".ppw-belt-card").first().locator(".ppw-v22-title-metric").nth(1)).toContainText("—");
+ await page.screenshot({path:"test-results/v22-championship-directory-320.png",fullPage:true});
  await page.getByRole("button",{name:/Create Championship/}).click();
  await expect(page.getByRole("group",{name:"Championship division"})).toBeVisible();
  await expect(page.getByLabel("Championship name")).toHaveValue(/Intercontinental/);

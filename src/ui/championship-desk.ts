@@ -5,7 +5,7 @@ import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {wrestlerInitials} from "./wrestler-card.js";
 import {promotionBrand} from "./broadcast-identity.js";
 import {beltCategory} from "./championship-artwork.js";
-import {arenaPulseArt} from "./arena-pulse-media.js";
+import {createV22Belt} from "./v22-belt-art.js";
 import type {TournamentPort} from "./tournament-desk.js";
 import type {ChampionshipDirectory,ChampionshipHistory,ChampionshipCard,ReignCursor}
  from "../db/championship-history.js";
@@ -27,12 +27,12 @@ const label=(s:string)=>s.replaceAll("_"," ").toLowerCase()
 const week=(index:number)=>"YEAR "+(Math.floor(index/52)+1)+" / WEEK "+(index%52+1);
 export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPort,
  onBack?:()=>void,initialScope:"WORLD"|"MINE"="MINE",focusChampionshipId?:string){
- root.classList.add("ppw-editor","ppw-championship-desk");
+ root.classList.add("ppw-editor","ppw-championship-desk","ppw-v22-titles");
  root.replaceChildren(element("p","ppw-muted","Opening championship records…"));
  try{
   const directory=await port.loadDirectory();
   const header=element("header","ppw-title-hero");
-  const eyebrow=element("span","ppw-eyebrow","CHAMPIONSHIPS / THE RECORD BOOKS");
+  const eyebrow=element("span","ppw-eyebrow","PPW / CHAMPIONSHIP DIVISION");
   const heading=element("h1","",initialScope==="MINE"?"My Champions":"World Championships");
   const subtitle=element("p","ppw-muted",
    directory.worldName+" · Year "+directory.year+" · Week "+directory.week);
@@ -40,7 +40,9 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
    const back=element("button","ppw-title-back","← Back") as HTMLButtonElement;
    back.type="button";back.onclick=onBack;header.append(back);
   }
-  header.append(eyebrow,heading,subtitle,arenaPulseArt("championship","ppw-pulse-championship-art"));
+  const brand=element("div","ppw-v22-title-brand");
+  brand.append(eyebrow,heading,element("p","ppw-v22-title-tagline","The gold. The champions. The lineage."),subtitle);
+  header.append(brand);
 
   // A dedicated title-creation screen is distinct from the champion list.
   // Returning to the list reuses the already loaded, bounded directory.
@@ -168,7 +170,9 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
   const summary=element("p","ppw-title-summary");
   const list=element("section","ppw-title-list");
   const noTitles=element("p","ppw-title-scope-empty","No championships in this view yet.");
-  root.replaceChildren(header,scopeTabs,facts,tabs,summary,list,noTitles);
+  const directoryHeading=element("div","ppw-v22-title-directory-heading");
+  directoryHeading.append(element("h2","","Championship directory"),summary);
+  root.replaceChildren(header,scopeTabs,tabs,directoryHeading,list,noTitles,facts);
   const buckets=new Map<string,{card:HTMLElement;title:ChampionshipCard}>();
   function titleCard(title:ChampionshipCard){
    const details=document.createElement("details");
@@ -180,9 +184,8 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
    details.dataset.reign=title.currentReignId??"VACANT";
    if(title.holderId&&title.status==="ACTIVE")details.classList.add("ppw-belt-crowned");
    const head=document.createElement("summary");head.className="ppw-belt-summary";
-   // Championship presentation is deliberately typographic: 26 existing
-   // World titles cannot credibly use one generic illustrated belt template.
-   const family=beltCategory(title.name,title.division);
+   // Approved belt illustration represents the actual title category, never a claimed real-world design.
+   const family=title.division==="TAG"?"tag":title.bookingDivision==="WOMEN"?"women":title.titleRole==="SECONDARY"?"secondary":beltCategory(title.name,title.division);
    details.dataset.titleFamily=family;
    details.dataset.promotionBrand=promotionBrand(title.promotionName).key;
    const identity=element("span","ppw-belt-identity");
@@ -194,7 +197,8 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
    const promo=element("span","ppw-belt-promotion",
     title.promotionName+" / "+(title.division==="TAG"?"TAG TEAM":"SINGLES")+
     " · "+(title.titleRole==="SECONDARY"?"SECONDARY TITLE":"PRIMARY TITLE"));
-   identity.append(promo);
+   identity.append(promo,createV22Belt(family));
+   identity.append(element("span","ppw-v22-reigning-heading",title.holderId?"REIGNING CHAMPION":"VACANT CHAMPIONSHIP"));
    const throne=element("span","ppw-belt-current-display");
    if(title.holderType==="PERSON"&&title.holderName){
     // Preserve the same premium monogram when a genuine Commons image
@@ -215,13 +219,16 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
     element("strong","ppw-belt-current",title.holderName??"Awaiting first champion"));
    throne.append(reign);identity.append(throne);
    const more=element("span","ppw-belt-meta");
-   more.append(element("strong","",Math.round(title.prestige)+""),
-    element("small","","EARNED PRESTIGE"),
-    element("small","",title.defenses+" "+(title.defenses===1?"defense":"defenses")));
+   const currentWeek=(directory.year-1)*52+directory.week-1;
+   const reignWeeks=title.holderId&&typeof title.currentReignStartWeekIndex==="number"?Math.max(0,currentWeek-title.currentReignStartWeekIndex):null;
+   for(const [key,value] of [["Prestige",String(Math.round(title.prestige))],["Reign weeks",reignWeeks===null?"—":String(reignWeeks)],["Defences",String(title.defenses)]] as const){
+    const metric=element("span","ppw-v22-title-metric");metric.append(element("small","",key),element("strong","",value));more.append(metric);
+   }
    head.append(identity,more);
    if(title.lastPrestigeChange!==undefined&&title.lastPrestigeChange!==0)
     more.append(element("small","ppw-belt-prestige-change",
      (title.lastPrestigeChange>0?"+":"")+title.lastPrestigeChange.toFixed(2)+" this week"));
+   head.append(element("span","ppw-v22-view-championship","View championship →"));
    const history=element("div","ppw-belt-history");
    const historyIntro=element("div","ppw-belt-history-heading");
    historyIntro.append(element("h3","","Championship lineage"),
