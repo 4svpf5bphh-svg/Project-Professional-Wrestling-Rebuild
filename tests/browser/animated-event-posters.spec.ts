@@ -40,7 +40,7 @@ for(const width of [320,390]){
    }
    return route.fulfill({json:{}});
   });
-  await page.goto("/#/kayfabe");
+  await page.goto("/#/kayfabe");await page.getByRole("button",{name:"Animated PPV posters",exact:true}).click();
   const shop=page.locator(".ppw-kp-event-posters");
   await expect(shop.getByRole("heading",{name:"Animated event posters"})).toBeVisible();
   const picker=shop.getByRole("combobox",{name:"Choose animated poster design"});
@@ -87,7 +87,7 @@ test("poster respects reduced-motion iOS preference",async({page})=>{
    catalogue:EVENT_POSTER_SKINS.map(s=>({...s,kind:"EVENT_POSTER",price:1250}))
   }:{}});
  });
- await page.goto("/#/kayfabe");
+ await page.goto("/#/kayfabe");await page.getByRole("button",{name:"Animated PPV posters",exact:true}).click();
  const poster=page.locator(".ppw-kp-poster-showcase");
  await expect(poster).toBeVisible();
  const animation=await poster.locator("svg path").first().evaluate(el=>getComputedStyle(el).animationName);

@@ -36,7 +36,7 @@ for(const width of [320,390]){
    }
    return r.fulfill({json:{}});
   });
-  await page.goto("/#/kayfabe");
+  await page.goto("/#/kayfabe");await page.getByRole("button",{name:"TV broadcast packages",exact:true}).click();
   const shop=page.locator(".ppw-kp-broadcast-shop");
   const picker=shop.getByRole("combobox",{name:"Choose broadcast package"});
   await expect(picker.locator("option")).toHaveCount(9);
@@ -107,7 +107,7 @@ test("broadcast package respects reduced motion",async({page})=>{
   staffAliasPrice:350,createTalentPrice:3000,
   catalogue:BROADCAST_PACKAGES.map(p=>({...p,kind:"BROADCAST_PACKAGE",price:1500}))
  }}));
- await page.goto("/#/kayfabe");
+ await page.goto("/#/kayfabe");await page.getByRole("button",{name:"TV broadcast packages",exact:true}).click();
  const animation=await page.locator(".ppw-kp-broadcast-showcase .ppw-tv-motion")
   .evaluate(el=>getComputedStyle(el).animationName);
  expect(animation).toBe("none");

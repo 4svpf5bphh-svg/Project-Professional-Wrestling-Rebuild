@@ -61,7 +61,7 @@ for(const width of [320,390]){
   expect(calls).toEqual(["achievements"]);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
   await page.getByRole("button",{name:"★ KP Wallet"}).click();
-  await expect(page.getByRole("heading",{name:"Kayfabe Points"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Your Wallet"})).toBeVisible();
   await expect.poll(()=>calls).toEqual(["achievements","kpWorkspace"]);
  });
 }

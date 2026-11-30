@@ -96,7 +96,10 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
   head.append(el("span","ppw-kp-kicker","YOUR PERSONAL LEGACY"),
    el("h1","","Kayfabe Points"),
    el("p","ppw-kp-muted","Earned account-wide. A creative collection, never a shortcut to winning."));
-  if(mode==="legacy")root.append(head);else{root.append(historyBar(port.back,view?.balance),mode==="wallet"?historyHero("wallet"):controlHero("YOUR ACCOUNT / PRESENTATION","PRESENTATION\nSTUDIO","Customise your promotion’s presentation. Purchases never improve competitive ability.","Kayfabe Points"),historyTabs(mode==="wallet"?"wallet":"kayfabe",true));}
+  if(mode==="legacy")root.append(head);else if(mode==="wallet"){root.append(historyBar(port.back,view?.balance),historyHero("wallet"),historyTabs("wallet",true));}else{
+   const hero=controlHero("KAYFABE POINTS / ACCOUNT COLLECTION","PRESENTATION\nSTUDIO","Make the show yours. Change the look, never the outcome.","Presentation Studio");hero.classList.add("ct-cosmetics-hero");if(view)hero.append(el("small","ct-cosmetics-balance",format(view.balance)+" AVAILABLE"));
+   const tabs=el("nav","ppw-v22-collection-links ct-cosmetics-tabs");tabs.setAttribute("aria-label","Legacy and rewards");for(const [href,label] of [["legends","Legends Vault"],["collection","My Collection"],["kayfabe","Cosmetics"],["wallet","KP Wallet"]]){const link=el("a",href==="kayfabe"?"ppw-v22-collection-current":"ppw-legend-button ppw-collection-back",label) as HTMLAnchorElement;link.href="#/"+href;if(href==="kayfabe")link.setAttribute("aria-current","page");tabs.append(link);}root.append(historyBar(port.back,view?.balance,true),hero,tabs);
+  }
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(notice)root.append(el("p","ppw-alert ppw-success",notice));
   if(!view){
@@ -104,13 +107,11 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
    return;
   }
   const funds=el("section","ppw-kp-funds");
-  funds.append(el("span","ppw-kp-kicker","AVAILABLE BALANCE"),
-   el("strong","ppw-kp-total",format(view.balance)),
-   el("p","ppw-kp-muted",
-    format(view.lifetimeEarned)+" earned · "+format(view.lifetimeSpent)+" used"));
+  funds.append(el("span","ppw-kp-kicker","AVAILABLE BALANCE"));const amount=el("strong","ppw-kp-total",view.balance.toLocaleString("en-GB")+" ");amount.append(el("small","","KP"));funds.append(amount);
+  if(mode==="legacy")funds.append(el("p","ppw-kp-muted",format(view.lifetimeEarned)+" earned · "+format(view.lifetimeSpent)+" used"));
   const totals=el("div","ppw-pulse-wallet-totals");
   for(const [label,n] of [["Lifetime earned",view.lifetimeEarned],["Lifetime spent",view.lifetimeSpent]] as const){
-   const tile=el("div","ppw-pulse-world-metric");tile.append(el("small","",label),el("strong","",format(n)));totals.append(tile);
+   const tile=el("div","ppw-pulse-world-metric");tile.append(el("small","",label),el("strong","",mode==="wallet"?n.toLocaleString("en-GB"):format(n)));totals.append(tile);
   }
   funds.append(totals);
   const grant=el("div","ppw-kp-grant");
@@ -529,8 +530,9 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
   }
   studio.append(nav);
   if(mode==="legacy"){funds.after(studio);}else if(mode==="wallet"){for(const node of [achievements,resultsShop,momentsShop,posterShop,themeShop,broadcastShop])node.remove();}else{
-   funds.hidden=true;people.remove();creation.remove();root.insertBefore(studio,achievements);const sections=[["results",resultsShop],["posters",posterShop],["broadcast",broadcastShop],["offices",themeShop],["moments",momentsShop],["milestones",achievements]] as const;
-   const update=()=>{for(const [id,node] of sections)node.hidden=id!==family;for(const node of nav.querySelectorAll<HTMLButtonElement>("button"))node.setAttribute("aria-pressed",String(node.dataset.family===family));};nav.replaceChildren();for(const [id,label] of [["results","Results skins"],["posters","Event posters"],["broadcast","Broadcast packages"],["offices","Office themes"],["moments","Special moments"],["milestones","Achievements"]]){const tab=btn(label!,()=>{family=id!;update();});tab.dataset.family=id;nav.append(tab);}update();
+   funds.hidden=true;people.remove();creation.remove();root.insertBefore(studio,achievements);studio.replaceChildren(historySection("Choose a collection",view.entitlements.filter(x=>!x.startsWith("BADGE_")&&!x.startsWith("BRAND_")).length+" owned"),nav);const sections=[["results",resultsShop],["posters",posterShop],["broadcast",broadcastShop],["offices",themeShop],["moments",momentsShop],["milestones",achievements]] as const;
+   const previewTitle=historySection("Live preview","Results skins");studio.after(previewTitle);const catalog=[["results","Results skins","RESULTS_SKIN"],["posters","Animated PPV posters","EVENT_POSTER"],["broadcast","TV broadcast packages","BROADCAST_PACKAGE"],["offices","Staff Office themes","STAFF_OFFICE_THEME"],["moments","Special moments","SPECIAL_MOMENT"]] as const;
+   const update=()=>{for(const [id,node] of sections)node.hidden=id!==family;for(const node of nav.querySelectorAll<HTMLButtonElement>("button"))node.setAttribute("aria-pressed",String(node.dataset.family===family));previewTitle.querySelector("small")!.textContent=catalog.find(x=>x[0]===family)?.[1]??"Milestone frames";};nav.replaceChildren();for(const [id,label,kind] of catalog){const entries=view!.catalogue.filter(x=>x.kind===kind);const tab=btn("",()=>{family=id;update();});tab.dataset.family=id;tab.setAttribute("aria-label",label);tab.append(el("strong","",label),el("small","",entries.filter(x=>view!.entitlements.includes(x.sku)).length+" / "+entries.length+" owned"));nav.append(tab);}if(view.activeBadge||view.entitlements.some(x=>x.startsWith("BADGE_"))){const tab=btn("Milestone frames",()=>{family="milestones";update();});tab.dataset.family="milestones";nav.append(tab);}update();
   }
  }
  void refresh();

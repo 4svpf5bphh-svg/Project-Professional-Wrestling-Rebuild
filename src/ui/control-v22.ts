@@ -27,16 +27,16 @@ export function mountNotifications(root:HTMLElement,port:NotificationsPort){
   for(const x of a.medicalClearances??[])add(x.id,"Moment",x.name+" · Cleared","Medical clearance recorded","roster",x.id);
   for(const x of a.titleNews??[])add(x.id,"Moment",x.titleName,x.winnerName+" · Championship result","championships",x.id);
   for(const x of a.backstageResults??[])add("promise:"+x.id,"Results",x.name+" · Promise",x.status.toLowerCase(),"backstage");
-  for(const x of a.businessUpdates??[])if(x.kind!=="COMMERCIAL_EXPIRED")add(x.id,"Results",x.kind.replaceAll("_"," "),[x.before,x.after].filter(Boolean).join(" → ")||"Published business update","business",x.id);
+  for(const x of a.businessUpdates??[])if(x.kind!=="COMMERCIAL_EXPIRED"&&((overview.world.year-x.year)*52+overview.world.week-x.week)<=2)add(x.id,"Results",x.kind.replaceAll("_"," "),[x.before,x.after].filter(Boolean).join(" → ")||"Published business update","business",x.id);
   for(const x of a.worldStories??[])add("world:"+x.eventId,"Moment",x.personName??x.promotionName??"World update",x.kind.replaceAll("_"," ").toLowerCase(),"news");
   if(p.latestShows?.length)add("results:"+overview.world.year+":"+overview.world.week,"Results","Certified show results",p.latestShows.length+" completed show(s)","results");
   return list;
  }
- async function mark(ids:string[]){if(busy||!ids.length)return;busy=true;error="";draw();try{await port.dismiss(ids);for(const id of ids)reviewed.add(id);const updated=await port.load() as PlayerWorldOverview;if(updated?.promotion)overview=updated;}catch(e){error=e instanceof Error?e.message:"Could not mark updates read";}finally{busy=false;draw();}}
+ async function mark(ids:string[]){if(busy||!ids.length)return;busy=true;error="";draw();try{await port.dismiss(ids);for(const id of ids)reviewed.add(id);}catch(e){error=e instanceof Error?e.message:"Could not mark updates read";}finally{busy=false;draw();}}
  function draw(){root.classList.add("ppw-v22-control");root.replaceChildren(controlBar(port.back),controlHero("YOUR PROMOTION / ATTENTION","NOTIFICATIONS","One place to find the matters that need your attention."));
   const tabs=el("nav","ct-tabs");tabs.setAttribute("aria-label","Notification filters");for(const label of ["All","Unread","Action","Moment","Results"]){const b=button(label,()=>{filter=label;draw();});b.setAttribute("aria-pressed",String(label===filter));tabs.append(b);}root.append(tabs);
   const panel=el("section","ct-panel");panel.append(el("h2","","Inbox"));const all=alerts();const dismissible=all.filter(x=>x.id&&!reviewed.has(x.key)).map(x=>x.id!).slice(0,10);
-  const markAll=button("Mark read updates",()=>void mark(dismissible));markAll.disabled=busy||!dismissible.length;panel.append(markAll,el("p","ct-muted","Completed updates can be marked read. Active decisions remain until resolved."));
+  const markAll=button("Mark all read",()=>void mark(dismissible));markAll.disabled=busy||!dismissible.length;panel.append(markAll,el("p","ct-muted","Completed updates can be marked read. Active decisions remain until resolved."));
   if(error)panel.append(el("p","ct-alert",error));
   const shown=all.filter(x=>filter==="All"||filter==="Unread"&&!reviewed.has(x.key)||x.kind===filter);
   for(const x of shown){const row=el("article","ct-row");const copy=el("div");copy.append(el("strong","",x.title),el("small","",(reviewed.has(x.key)?"Read":x.kind)+" · "+x.copy));const open=button("Open",()=>port.open(x.route));row.append(copy,open);if(x.id&&!reviewed.has(x.key)){const read=button("Read",()=>void mark([x.id!]));read.disabled=busy;read.setAttribute("aria-label","Mark "+x.title+" read");row.append(read);}panel.append(row);}

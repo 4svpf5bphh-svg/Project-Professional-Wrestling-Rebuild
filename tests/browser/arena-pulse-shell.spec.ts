@@ -23,7 +23,7 @@ for(const width of [320,390,430]){
   });
   await page.goto("/#/home");
   await expect(page.locator(".ppw-home-phase-tag")).toBeVisible();
-  await expect(page.getByRole("button",{name:"Backstage unread · 3 messages at last check"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Notifications · 3 unread backstage messages at last check"})).toBeVisible();
   const before=reads;
   await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
   const profile=page.getByRole("dialog",{name:"Promoter profile"});

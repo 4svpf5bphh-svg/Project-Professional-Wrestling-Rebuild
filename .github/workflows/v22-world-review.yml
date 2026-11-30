@@ -6,6 +6,10 @@ on:
       - 'tests/browser/v22-world-review.spec.ts'
       - 'src/ui/history-v22.ts'
       - 'src/ui/history-v22.css'
+      - 'src/ui/control-v22.ts'
+      - 'src/ui/control-v22.css'
+      - 'src/ui/kayfabe-desk.ts'
+      - 'tests/browser/v22-control-review.spec.ts'
       - '.github/workflows/v22-world-review.yml'
 jobs:
   capture:
@@ -20,7 +24,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run web:build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/browser/v22-world-review.spec.ts tests/browser/world-honours.spec.ts tests/browser/world-records.spec.ts tests/browser/achievements.spec.ts tests/browser/legends-vault.spec.ts --workers=2
+      - run: npx playwright test tests/browser/v22-world-review.spec.ts tests/browser/world-honours.spec.ts tests/browser/world-records.spec.ts tests/browser/achievements.spec.ts tests/browser/legends-vault.spec.ts tests/browser/v22-control-review.spec.ts tests/browser/kayfabe-points.spec.ts tests/browser/animated-event-posters.spec.ts tests/browser/broadcast-packages.spec.ts tests/browser/staff-office-themes.spec.ts tests/browser/admin-centre.spec.ts tests/browser/two-manager-host-access.spec.ts tests/browser/arena-pulse-shell.spec.ts --workers=3
       - uses: actions/upload-artifact@v4
         if: always()
         with:

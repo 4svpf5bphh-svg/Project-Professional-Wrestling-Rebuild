@@ -57,22 +57,22 @@ test("iPhone Kayfabe Points shows cosmetic catalogue, secure account actions and
  await expect(page.getByRole("heading",{name:"Business"})).toBeVisible();
  expect(calls).toEqual(["business"]);
  await page.getByRole("button",{name:"Open your KP wallet"}).click();
- await expect(page.getByRole("heading",{name:"Kayfabe Points"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Your Wallet"})).toBeVisible();
  await expect(page.locator(".ppw-kp-total")).toHaveText("5,000 KP");
  await expect(page.getByRole("heading",{name:"Create a Wrestler"})).toBeVisible();
  await expect(page.getByText("free-agent market",{exact:false}).first()).toBeVisible();
- await expect(page.getByText("First Bell")).toBeVisible();
+ await page.getByRole("link",{name:"Presentation Studio",exact:false}).click();
+ await expect(page.getByRole("heading",{name:"Presentation Studio"})).toBeVisible();
  const specials=page.locator(".ppw-kp-special-moments");
  const beforeStudio=calls.length;
- await page.getByRole("navigation",{name:"Presentation Studio collections"}).getByRole("button",{name:"Browse special moments"}).click();
- await expect(specials).toBeFocused();
+ await page.getByRole("navigation",{name:"Presentation Studio collections"}).getByRole("button",{name:"Special moments"}).click();
  expect(calls).toHaveLength(beforeStudio);
  await expect(specials.getByRole("heading",{name:"Unlock Special Moments"})).toBeVisible();
  await expect(specials.locator(".ppw-kp-moment")).toHaveCount(8);
  await specials.scrollIntoViewIfNeeded();
  await specials.screenshot({path:"test-results/presentation-screenshots/phase22-kp-special-moments-390.png",
   animations:"disabled"});
- await expect(page.getByText("Active gold milestone frame")).toBeVisible();
+ await page.getByRole("button",{name:"Milestone frames"}).click();await expect(page.getByText("Active gold milestone frame")).toBeVisible();
  await expect(page.locator(".ppw-kp-active-preview.ppw-kp-achievement-gold")).toBeVisible();
  await page.getByRole("button",{name:"Use standard milestone frame"}).click();
  await expect(page.getByText("Standard milestone style restored.")).toBeVisible();
@@ -81,7 +81,7 @@ test("iPhone Kayfabe Points shows cosmetic catalogue, secure account actions and
  await expect(page.getByText("Gold achievement display",{exact:true})).toHaveCount(0);
  await expect(page.getByText("Chrome promotion crest",{exact:true})).toHaveCount(0);
  await expect(page.locator(".ppw-kp-total")).toHaveText("5,000 KP");
- await page.getByRole("textbox",{name:"New staff display name"}).fill("Alex Ringside");
+ await page.getByRole("link",{name:"KP Wallet",exact:true}).click();await expect(page.getByRole("heading",{name:"Your Wallet"})).toBeVisible();await page.getByRole("textbox",{name:"New staff display name"}).fill("Alex Ringside");
  await page.getByRole("button",{name:/Rename/}).click();
  await expect(page.getByText("Staff display name updated.")).toBeVisible();
  await page.getByRole("button",{name:/Design a Wrestler/}).click();
@@ -99,7 +99,7 @@ test("iPhone Kayfabe Points shows cosmetic catalogue, secure account actions and
  const bounds=await page.locator(".ppw-kp-funds").boundingBox();
  expect(bounds).not.toBeNull();expect(bounds!.x).toBeGreaterThanOrEqual(0);
  expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(391);
- expect(calls).toEqual(["business","kpWorkspace","kpAction","kpWorkspace",
+ expect(calls).toEqual(["business","kpWorkspace","kpWorkspace","kpAction","kpWorkspace","kpWorkspace",
    "kpAction","kpWorkspace","kpAction","kpWorkspace"]);
 });
 

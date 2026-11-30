@@ -215,7 +215,7 @@ export function mountWorldHomePage(root:HTMLElement,scope:Scope,
  const port:WorldHomePort={
   manualAdvance,extendBooking,onWeekPublished,openShowtime,
   claimWeeklyKP:()=>call("kpClaimWeek") as Promise<{awarded:number;reason?:string}>,
-  openKayfabe:()=>onNavigate?.("kayfabe"),
+  openKayfabe:()=>onNavigate?.("wallet"),
   openAchievements:()=>onNavigate?.("achievements"),
   openLegends:()=>{if(typeof window!=="undefined")window.location.hash=legendsVaultHash;},
   load:async()=>{

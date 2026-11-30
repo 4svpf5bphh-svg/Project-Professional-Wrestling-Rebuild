@@ -221,14 +221,14 @@ function openAccountProfile(){
  const dialog=document.createElement("dialog");
  dialog.id="ppw-account-profile";dialog.classList.add("ppw-v22-account");dialog.setAttribute("aria-labelledby","ppw-account-profile-title");
  const top=el("header","ppw-pulse-profile-head");
- const close=button("Close",()=>dialog.close());
+ const close=button("‹ Back",()=>dialog.close());close.setAttribute("aria-label","Close");
  close.className="ppw-pulse-secondary";
  const title=el("h1","","Promoter profile");title.id="ppw-account-profile-title";
- top.append(el("span","ppw-pulse-kicker","YOUR WORLD / ACCOUNT"),close);
+ top.className="ct-head";top.append(close,el("span","","PPW / ACCESS & CONTROL"),el("strong","","V22"));
  const hero=controlHero("YOUR WORLD / ACCOUNT","PROMOTER\nPROFILE","Your private identity and presentation preferences.","Promoter profile");hero.querySelector("h1")!.id=title.id;
  const profile=el("section","ppw-pulse-panel");
  profile.append(el("h2","","Account identity"),
-  el("strong","",current.ownerName??promotion.name),
+  el("span","ct-kicker","SIGNED-IN ACCOUNT"),el("strong","ct-profile-name",current.ownerName??promotion.name),
   el("p","",promotion.name),
   el("p","",current.overview.world.name+" · Y"+current.overview.world.year+" W"+current.overview.world.week));
  const form=document.createElement("form");
@@ -254,7 +254,7 @@ function openAccountProfile(){
    current.ownerName=result.displayName;confirmedOwnerName={playerId:current.playerId,displayName:result.displayName};
    const line=account.querySelector<HTMLElement>(".ppw-shell-brand small");
    if(line)line.textContent=current.ownerName+" · Y"+current.overview.world.year+" W"+current.overview.world.week+" · "+current.overview.world.name;
-   name.value=result.displayName;notice.textContent="Display name saved.";
+   name.value=result.displayName;profile.querySelector(".ct-profile-name")!.textContent=result.displayName;notice.textContent="Display name saved.";
   }catch(error){if(dialog.isConnected)showError(profile,error instanceof Error?error.message:"Name could not be saved");}
   finally{save.disabled=false;name.disabled=false;}
  };

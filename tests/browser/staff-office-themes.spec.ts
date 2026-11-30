@@ -50,7 +50,7 @@ for(const width of [320,390]){
    }
    return route.fulfill({json:{}});
   });
-  await page.goto("/#/kayfabe");
+  await page.goto("/#/kayfabe");await page.getByRole("button",{name:"Staff Office themes",exact:true}).click();
   const shop=page.locator(".ppw-kp-staff-themes");
   const previewColours=new Set<string>();
   const picker=shop.getByRole("combobox",{name:"Choose Staff Office theme"});
