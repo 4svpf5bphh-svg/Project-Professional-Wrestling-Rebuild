@@ -1,4 +1,3 @@
-import "./history-v22.css";
 const el=(tag:string,cls="",label="")=>{const n=document.createElement(tag);n.className=cls;n.textContent=label;return n;};
 // Exact vector artwork from the approved V22 design, no runtime image generation.
 const art={

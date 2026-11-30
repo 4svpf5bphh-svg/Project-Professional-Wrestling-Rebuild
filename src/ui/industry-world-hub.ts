@@ -518,6 +518,12 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     const chip=btn(label,()=>{tier=key;for(const b of tierButtons)b.setAttribute("aria-pressed",String(b.dataset.tier===tier));drawCompanies();});
     chip.dataset.tier=key;chip.setAttribute("aria-pressed",String(tier===key));tierButtons.push(chip);chips.append(chip);
    }filters.append(chips);
+   const exact=el("details","ppw-v22-exact-tiers") as HTMLDetailsElement;const summary=el("summary","","Individual tiers");exact.append(summary);
+   const options=el("div","ppw-v22-exact-tier-options");options.setAttribute("role","group");options.setAttribute("aria-label","Individual promotion tiers");
+   const exactButtons:HTMLButtonElement[]=[];
+   const syncTiers=()=>{for(const b of [...tierButtons,...exactButtons])b.setAttribute("aria-pressed",String(b.dataset.tier===tier));summary.textContent=exactButtons.some(b=>b.dataset.tier===tier)?"Tier: "+tier[0]+tier.slice(1).toLowerCase():"Individual tiers";};
+   for(const key of ["GLOBAL","NATIONAL","RISING","INDEPENDENT","LOCAL"]){const b=btn(key[0]+key.slice(1).toLowerCase(),()=>{tier=key;syncTiers();exact.open=false;drawCompanies();summary.focus();});b.dataset.tier=key;exactButtons.push(b);options.append(b);}exact.append(options);filters.append(exact);syncTiers();
+   for(const b of tierButtons)b.onclick=()=>{tier=b.dataset.tier!;syncTiers();drawCompanies();};
    section.append(filters);
    const count=el("p","ppw-industry-result-count ppw-v22-visually-hidden");
    count.setAttribute("aria-live","polite");

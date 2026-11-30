@@ -19,3 +19,4 @@ test("Industry sorting never mislabels media reach ranking",()=>{
  assert.deepEqual(form.map(p=>p.rank),[2,1,3]);
  assert.deepEqual(visibleIndustryPromotions(promotions,"","ALL","REACH").map(p=>p.rank),[1,2,3]);
 });
+test("V22 grouped tier shortcuts retain the exact original tier filters",()=>{assert.deepEqual(visibleIndustryPromotions(promotions,"","REGIONAL","REACH").map(x=>x.tier),["INDEPENDENT","LOCAL"]);assert.deepEqual(visibleIndustryPromotions(promotions,"","NATIONAL_GROUP","REACH").map(x=>x.tier),["GLOBAL"]);assert.deepEqual(visibleIndustryPromotions(promotions,"","LOCAL","REACH").map(x=>x.tier),["LOCAL"]);});
