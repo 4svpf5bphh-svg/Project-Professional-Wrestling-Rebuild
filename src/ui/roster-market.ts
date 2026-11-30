@@ -562,8 +562,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    const more=btn("☷",()=>{quickFiltersOpen=!quickFiltersOpen;render();root.querySelector<HTMLButtonElement>(".ppw-v22-filter-toggle")?.focus({preventScroll:true});});more.classList.add("ppw-v22-filter-toggle");more.setAttribute("aria-label","Refine filters");more.setAttribute("aria-expanded",String(quickFiltersOpen));
    sortRow.append(sorting,more);controls.dataset.expanded=String(quickFiltersOpen);
   }else sortRow.append(selection("Sort by",sortOptions,
-   sortOptions.some(x=>x[0]===filter.sort)?filter.sort??"NAME":
-    filter.view==="ROSTER"?"NAME":"INTEREST",sort=>pick({sort})),
+   sortOptions.some(x=>x[0]===filter.sort)?filter.sort??"NAME":"INTEREST",sort=>pick({sort})),
    selection("Division",[
     ["ALL","All divisions"],["MEN","Men"],["WOMEN","Women"]
    ] as const,filter.division??"ALL",division=>pick({division})));
