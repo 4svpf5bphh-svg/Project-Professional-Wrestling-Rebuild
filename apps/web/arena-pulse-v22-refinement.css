@@ -424,3 +424,35 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-v22-inbox-spec
 #game .ppw-v22-staff[data-staff-office-theme="standard"] .ppw-staff-manager-avatar{width:45px;height:45px;border-radius:12px;color:#e8d49b;background:linear-gradient(145deg,#4b4534,#26303c);border-color:#75694b}
 #game .ppw-v22-staff[data-staff-office-theme="standard"] .ppw-v22-staff-person strong{font-size:15px}
 #game .ppw-v22-staff[data-staff-office-theme="standard"] .ppw-v22-staff-metrics>span{padding:8px 5px;border-radius:9px}
+
+/* V22 tal-hero, tal-card, tal-stats and tal-actions — Contract Desk and Market. */
+#game :is(.ppw-v22-contracts .ppw-contract-header,.ppw-v22-market .ppw-directory-header){border:1px solid #47677f!important;border-radius:20px!important;padding:12px 14px!important;background:radial-gradient(ellipse at 85% 0,#365c76,transparent 70%),linear-gradient(135deg,#172d42,#101c2a)!important;margin:8px 0}
+#game :is(.ppw-v22-contracts .ppw-contract-header,.ppw-v22-market .ppw-directory-header) h1{font:italic 900 clamp(25px,7.6vw,34px)/1.1 system-ui,sans-serif!important;letter-spacing:-.05em;color:#e9f8ff;text-shadow:0 2px #638ca2;margin:4px 0}
+#game :is(.ppw-v22-contracts .ppw-contract-header,.ppw-v22-market .ppw-directory-header) p{color:#a9becf;font-size:13px;line-height:1.45;margin:4px 0}
+#game .ppw-v22-contracts .ppw-v22-contract-destinations{gap:7px;margin:6px 0 10px}
+#game .ppw-v22-contracts .ppw-v22-contract-link{min-height:44px;border-radius:10px;border-color:#456780;background:#1a3348;color:#eef7ff;font-size:13px}
+#game .ppw-v22-contracts .ppw-pulse-payroll{padding:13px;background:linear-gradient(145deg,#172c40,#102031);border:1px solid #34516a;border-radius:16px}
+#game .ppw-v22-contracts .ppw-pulse-payroll .ppw-contract-summary{gap:6px}
+#game .ppw-v22-contracts .ppw-contract-metric,#game .ppw-v22-market .ppw-v22-market-metrics>span{background:#0c1a29;border-radius:10px;padding:9px 7px}
+#game .ppw-v22-contracts .ppw-contract-metric strong,#game .ppw-v22-market .ppw-v22-market-metrics strong{font-size:15px;font-variant-numeric:tabular-nums}
+#game .ppw-v22-contracts .ppw-contract-tabs button,#game .ppw-v22-market .ppw-directory-quick-chip{min-height:44px;background:#14283b;border:1px solid #37556c;border-radius:11px;color:#dceaf5;font-size:12px;font-weight:700}
+#game .ppw-v22-contracts .ppw-contract-tabs button[aria-current=page],#game .ppw-v22-market .ppw-directory-quick-chip[aria-pressed=true]{border-color:#73d1e1;background:#254657;color:#e6faff}
+#game .ppw-v22-contracts .ppw-contract-filters input,#game .ppw-v22-market .ppw-directory-filters input[type=search]{min-height:46px;background:#101e2d;border:1px solid #3f6178;border-radius:12px;color:#eef8ff;padding:10px 12px;font-size:16px}
+#game .ppw-v22-contracts .ppw-contract-card,#game .ppw-v22-market .ppw-v22-market-item{background:linear-gradient(145deg,#172c40,#102031);border:1px solid #34516a;border-radius:16px;margin:9px 0;min-width:0}
+#game .ppw-v22-contracts .ppw-contract-card.ppw-contract-urgent{border-color:#95733e}
+#game .ppw-v22-contracts .ppw-contract-card>summary{padding:13px!important}
+#game .ppw-v22-market .ppw-v22-market-item{padding:13px}
+#game .ppw-v22-market .ppw-v22-market-actions button{min-height:44px;border-radius:10px;border:1px solid #456780;background:#1a3348;color:#eef7ff;font-size:13px;font-weight:750;padding:7px}
+#game .ppw-v22-market .ppw-v22-market-actions button[data-ppw-action=primary]:not(:disabled){background:linear-gradient(135deg,#ffe09a,#e9b64e);color:#1b1a17;border-color:#edc56a}
+/* V22 cp-hero / cp-tabs / cp-panel — existing competition desks, not Calendar. */
+#game :is(.ppw-pair-hero,.ppw-stable-header,.ppw-connections-header,.ppw-tournament-desk .ppw-title-hero).ppw-v22-competition-mast{min-height:148px;padding:16px 14px 14px!important;border-radius:20px!important;background:radial-gradient(ellipse at 95% 10%,#795c36,transparent 58%),linear-gradient(145deg,#263245,#0b1524)!important;border-color:#456073!important}
+#game .ppw-connections-header.ppw-v22-competition-mast{background:radial-gradient(ellipse at 85% 2%,#3b677a,transparent 57%),linear-gradient(155deg,#172d43,#0b1829 74%)!important}
+#game .ppw-tournament-desk .ppw-title-hero.ppw-v22-competition-mast{background:radial-gradient(ellipse at 90% 15%,#856234,transparent 64%),linear-gradient(145deg,#302d30,#0e1727)!important}
+#game :is(.ppw-pair-hero,.ppw-stable-header,.ppw-connections-header,.ppw-tournament-desk .ppw-title-hero).ppw-v22-competition-mast h1{font:900 clamp(25px,7.5vw,34px)/.98 system-ui,sans-serif!important;letter-spacing:-.055em;max-width:85%;text-shadow:0 2px 15px #030b17;margin:8px 0}
+#game :is(.ppw-pair-hero,.ppw-stable-header,.ppw-connections-header,.ppw-tournament-desk .ppw-title-hero).ppw-v22-competition-mast p{max-width:78%;font-size:12px;line-height:1.45;color:#c4d3e1}
+#game :is(.ppw-pair-hero,.ppw-stable-header,.ppw-connections-header,.ppw-tournament-desk .ppw-title-hero) .ppw-v22-heritage-emblem{opacity:.48;width:40%;right:0;mask-image:linear-gradient(90deg,transparent,#000 34%)}
+#game :is(.ppw-pair-card,.ppw-stable-card,.ppw-connection-card,.ppw-tournament-card,.ppw-tournament-legacy){border:1px solid #304659!important;border-radius:16px;padding:14px;background:linear-gradient(160deg,#172b3e,#101e2e)!important;margin-bottom:10px;min-width:0}
+#game :is(.ppw-pair-card,.ppw-stable-card,.ppw-connection-card,.ppw-tournament-card,.ppw-tournament-legacy) h3{font-size:16px;line-height:1.25}
+#game :is(.ppw-pair-card,.ppw-stable-card,.ppw-connection-card,.ppw-tournament-card,.ppw-tournament-legacy) p{font-size:12px;line-height:1.5;color:#b3c6d6}
+#game .ppw-v22-bracket-map .ppw-tournament-bout{background:#0d2031;border:1px solid #354d62;border-left:3px solid #78cde2;border-radius:12px;padding:9px}
+@media(max-width:360px){#game :is(.ppw-pair-hero,.ppw-stable-header,.ppw-connections-header,.ppw-tournament-desk .ppw-title-hero).ppw-v22-competition-mast{min-height:140px}#game :is(.ppw-pair-hero,.ppw-stable-header,.ppw-connections-header,.ppw-tournament-desk .ppw-title-hero).ppw-v22-competition-mast h1{max-width:100%}#game :is(.ppw-pair-card,.ppw-stable-card,.ppw-connection-card,.ppw-tournament-card){padding:11px}}
