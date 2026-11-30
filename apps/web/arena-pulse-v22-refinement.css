@@ -251,17 +251,43 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-backstage-cont
  html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-backstage-contact{gap:7px!important;padding:10px 8px!important}
  html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-v22-inbox-summary>.ppw-v22-inbox-stat{padding:8px 9px}
 }
-#game .ppw-world-calendar .ppw-calendar-header.ppw-v22-competition-mast{min-height:0!important;padding:13px!important;background:linear-gradient(135deg,#213d50,#142638)!important}
-#game .ppw-world-calendar .ppw-calendar-header h1{font:900 clamp(25px,7.5vw,32px)/1.04 system-ui,sans-serif!important;max-width:65%;text-transform:uppercase;text-shadow:none!important;color:#f2f7ff!important;letter-spacing:-.035em}
-#game .ppw-world-calendar .ppw-calendar-header p{max-width:71%;font-size:11px;line-height:1.35}
-#game .ppw-world-calendar .ppw-calendar-header>small{display:block;color:var(--v22-gold);margin-top:9px;font-size:10px}
-#game .ppw-world-calendar :is(.ppw-calendar-button,.ppw-calendar-view-tabs button,.ppw-calendar-type-tabs button){background:#142638!important;color:#dceaf4!important;border:1px solid #38576e!important;box-shadow:none!important;text-shadow:none!important;border-radius:10px!important;font-size:12px!important;min-height:40px;padding:7px 8px!important}
-#game .ppw-world-calendar :is(button[aria-pressed=true],.ppw-calendar-view-tabs button[aria-pressed=true],.ppw-calendar-type-tabs button[aria-pressed=true]){background:#25475b!important;border-color:#6ad8f0!important;color:#e9f8ff!important}
-#game .ppw-world-calendar>.ppw-v22-world-links{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:7px 0 10px}
-#game .ppw-world-calendar>.ppw-v22-world-links button{font-size:10px!important;min-width:0;padding:5px 3px!important;overflow-wrap:normal}
-#game .ppw-world-calendar .ppw-calendar-schedule{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
-#game .ppw-world-calendar .ppw-calendar-occurrence{padding:10px;background:#142638!important;border:1px solid #38576e!important;border-radius:13px;box-shadow:none!important}
+/* Calendar — approved V22 cpHero, cp-tabs, cp-week and cp-event composition. */
+#game .ppw-world-calendar .ppw-calendar-header.ppw-v22-competition-mast{min-height:150px!important;padding:15px!important;background:linear-gradient(125deg,#25475b,#142638)!important;border-radius:18px;margin:0 0 12px}
+#game .ppw-world-calendar .ppw-calendar-header h1{font:900 clamp(26px,8vw,36px)/1.05 system-ui,sans-serif!important;max-width:70%;text-transform:uppercase;text-shadow:none!important;color:#f2f7ff!important;letter-spacing:-.04em;margin:10px 0}
+#game .ppw-world-calendar .ppw-calendar-header p{max-width:70%;font-size:12px;line-height:1.45;margin:6px 0}
+#game .ppw-world-calendar .ppw-calendar-header>small{display:block;max-width:100%;color:var(--v22-gold);margin-top:12px;font-size:10px;letter-spacing:1px;position:relative}
+#game .ppw-world-calendar .ppw-calendar-header .ppw-v22-heritage-emblem{width:26%;right:10px;top:28px;bottom:auto;opacity:.68}
+#game .ppw-world-calendar :is(.ppw-calendar-button,.ppw-calendar-view-tabs button,.ppw-calendar-type-tabs button){background:#142638!important;color:#dceaf4!important;border:1px solid #38576e!important;box-shadow:none!important;text-shadow:none!important;border-radius:10px!important;font-size:12px!important;min-height:44px;padding:7px 9px!important}
+#game .ppw-world-calendar :is(.ppw-calendar-view-tabs,.ppw-calendar-type-tabs,.ppw-calendar-year-toggle) button[aria-pressed=true]{background:#25475b!important;border-color:#6ad8f0!important;color:#e9f8ff!important}
+#game .ppw-world-calendar .ppw-calendar-year-confirm{background:linear-gradient(135deg,#ffe29b,#e7b650)!important;color:#131b24!important;border-color:#f4cf79!important}
+#game .ppw-world-calendar>.ppw-v22-world-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px;margin:8px 0 14px}
+#game .ppw-world-calendar>.ppw-v22-world-links button{font-size:11px!important;line-height:1.25;min-width:0;min-height:44px;margin:0;padding:6px 3px!important;overflow-wrap:normal;background:#142638!important;border:1px solid #38576e!important;border-radius:11px!important;color:#dceaf4!important}
+#game .ppw-world-calendar .ppw-calendar-schedule{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;margin-top:8px}
+#game .ppw-world-calendar .ppw-calendar-schedule>h2{font:800 19px/1.2 system-ui,sans-serif;margin:6px 0 10px;letter-spacing:-.3px}
+#game .ppw-world-calendar :is(.ppw-calendar-view-tabs,.ppw-calendar-type-tabs){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+#game .ppw-world-calendar :is(.ppw-calendar-view-tabs,.ppw-calendar-type-tabs) button{margin:0;min-width:0}
+#game .ppw-world-calendar .ppw-calendar-network-term{padding:11px;border:1px solid #38576e;border-radius:12px;background:#112739;margin:9px 0}
+#game .ppw-world-calendar .ppw-calendar-network-term span{font-size:13px;line-height:1.35}
+#game .ppw-world-calendar .ppw-calendar-network-term small{font-size:11px;line-height:1.35}
+#game .ppw-world-calendar .ppw-calendar-occurrence{padding:12px;background:#0e1d2d!important;border:1px solid #31465a!important;border-radius:13px;box-shadow:none!important;margin:0 0 10px}
 #game .ppw-world-calendar .ppw-calendar-current{border-color:#bda465!important}
+#game .ppw-world-calendar .ppw-calendar-occurrence .ppw-calendar-week-head{padding:0 0 9px!important;margin:0;gap:8px;background:transparent!important}
+#game .ppw-world-calendar .ppw-calendar-week-head strong{font-size:13px;font-weight:850;line-height:1.3}
+#game .ppw-world-calendar .ppw-calendar-now{font-size:9px;letter-spacing:.3px}
+#game .ppw-world-calendar .ppw-calendar-event:not([data-has-artwork=true]){border:0;border-top:1px solid #273e51;border-radius:0;background:transparent;box-shadow:none;padding:10px 0;margin:0;gap:8px}
+#game .ppw-world-calendar .ppw-calendar-event:not([data-has-artwork=true])::before,#game .ppw-world-calendar .ppw-calendar-event:not([data-has-artwork=true])::after{display:none}
+#game .ppw-world-calendar .ppw-calendar-event-emblem{width:45px;height:49px;border-radius:9px}
+#game .ppw-world-calendar .ppw-calendar-event-name{font-size:15px;line-height:1.2}
+#game .ppw-world-calendar .ppw-calendar-event-copy{min-width:0}
+#game .ppw-world-calendar .ppw-calendar-year-plan{border:1px solid #31465a;border-radius:14px;background:#0e1d2d;padding:12px}
+#game .ppw-world-calendar .ppw-calendar-week-grid>.ppw-calendar-week-button{border-radius:9px}
+@media(max-width:360px){
+ #game .ppw-world-calendar .ppw-calendar-header.ppw-v22-competition-mast{padding:12px!important}
+ #game .ppw-world-calendar .ppw-calendar-header h1{font-size:26px!important}
+ #game .ppw-world-calendar .ppw-calendar-occurrence{padding:9px}
+ #game .ppw-world-calendar .ppw-calendar-week-grid{gap:3px}
+ #game .ppw-world-calendar .ppw-calendar-week-grid>.ppw-calendar-week-button{padding-inline:0!important}
+}
 #game .ppw-v22-programmes .ppw-v22-creative-brand h1{font:italic 900 clamp(24px,7vw,32px)/1.08 system-ui,sans-serif!important;letter-spacing:-.035em;text-transform:uppercase;text-shadow:none!important}
 #game .ppw-v22-programmes .ppw-v22-creative-brand{padding:12px!important}
 #game .ppw-v22-programmes .ppw-v22-programme-status-tabs button{font-size:12px!important;min-width:0;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;box-shadow:none!important}
