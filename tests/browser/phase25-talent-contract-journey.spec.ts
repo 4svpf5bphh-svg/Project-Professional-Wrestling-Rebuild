@@ -40,6 +40,9 @@ test("320px Talent Market keeps talent visible, remembers scouting filters, and 
  await expect(frame.locator(":scope > .ppw-talent-search")).toBeVisible();
  await expect(frame.locator(":scope > .ppw-talent-sort-row")).toBeVisible();
  await expect(frame.locator(":scope > .ppw-talent-chip-row")).toBeVisible();
+ await expect(page.locator(".ppw-v22-market-metrics")).toHaveCount(1);
+ await page.getByRole("button",{name:"☆ Shortlist",exact:true}).click();
+ await expect(page.getByRole("button",{name:"★ Shortlisted",exact:true})).toHaveAttribute("aria-pressed","true");
  const marketCard=page.locator(".ppw-directory-card .ppw-wrestler-card");
  await expect(marketCard.locator(".ppw-wrestler-stats")).toHaveCount(0);
  await expect(marketCard.locator(".ppw-wrestler-finisher")).toHaveCount(0);

@@ -11,7 +11,7 @@ function fixture(all:number,authorized=true){
    calls.push({sql,params:params??[]});
    return (!authorized?[]:Array.from({length:all},(_,i)=>({
     show_id:"show-"+(20-i),year:1,week:20-i,crowd_response:"71.5",
-    match_count:3,angle_count:2,
+    match_count:3,angle_count:2,audience_format:i===0?"TV":i===1?"PPV":null,
    }))) as unknown as T[];
   }};}};
  return {pool,calls};
@@ -23,6 +23,9 @@ test("results archive returns only 12 lightweight items and a stable keyset curs
  assert.deepEqual(page.nextCursor,{showId:"show-9",year:1,week:9});
  assert.equal(page.items[0]!.crowdResponse,71.5);
  assert.equal(page.items[0]!.angleCount,2);
+ assert.equal(page.items[0]!.broadcastFormat,"TV");
+ assert.equal(page.items[1]!.broadcastFormat,"PPV");
+ assert.equal(page.items[2]!.broadcastFormat,undefined);
  assert.equal(calls.length,1);
  assert.match(calls[0]!.sql,/LIMIT 13/);
  assert.match(calls[0]!.sql,/ppw_promotion_controls/);

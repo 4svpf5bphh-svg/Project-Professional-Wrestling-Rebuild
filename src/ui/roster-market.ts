@@ -65,6 +65,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
  // disclosure across server refreshes without storing private World data.
  let filtersExpanded=false,attributesExpanded=false;
  let cardLens:"AUDIENCE"|"ABILITY"|"CONTRACTS"="AUDIENCE";
+ const shortlist=new Set<string>();let shortlistedOnly=false;
  // Like the booking picker, these act on the loaded roster page only.
  // Server-backed division, role, search and sort remain comprehensive.
  const quickChips=new Set<"AVAILABLE"|"FACE"|"HEEL"|"POPULAR"|"DATES"|"CHAMPIONS">();
@@ -459,14 +460,16 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   activateWorkspaceRoot(root,"ppw-directory");
   root.replaceChildren();
   root.classList.toggle("ppw-v22-roster",filter.view==="ROSTER");
+  root.classList.toggle("ppw-v22-market",filter.view==="MARKET");
   const head=el("header","ppw-directory-header");
-  head.append(el("span","ppw-directory-kicker","THE LOCKER ROOM / TALENT"),
+  head.append(el("span","ppw-directory-kicker",filter.view==="MARKET"?"PPW / SCOUTING NETWORK":"THE LOCKER ROOM / TALENT"),
    el("h1","",filter.view==="ROSTER"?"My Roster":"Talent Market"),
    el("p","ppw-directory-muted",
     view?"Year "+view.year+" · Week "+view.week+
      (filter.view==="ROSTER"?" · Signed talent only":" · Recruiting across the industry"):
      "Keep an eye on your wrestlers, their contracts and who might be available."));
   root.append(head);
+  if(filter.view==="MARKET"){const links=el("nav","ppw-v22-contract-destinations");links.setAttribute("aria-label","Talent workspaces");for(const [href,label] of [["#/contracts","Contract Desk"],["#/roster","My roster"]] as const){const link=el("a","ppw-v22-contract-link",label) as HTMLAnchorElement;link.href=href;links.append(link);}root.append(links);}
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(success)root.append(el("p","ppw-alert ppw-success",success));
   const controls=el("section","ppw-directory-filters");
@@ -489,8 +492,8 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    chips.append(button);
   };
   addChip("All",()=>{
-   quickChips.clear();pick({division:"ALL",availability:"ALL"});
-  },filter.division==="ALL"&&!quickChips.size&&
+   quickChips.clear();shortlistedOnly=false;pick({division:"ALL",availability:"ALL"});
+  },filter.division==="ALL"&&!quickChips.size&&!shortlistedOnly&&
    (filter.view==="ROSTER"||(filter.availability??"ALL")==="ALL"));
   for(const [division,name] of [["MEN","Men"],["WOMEN","Women"]] as const)
    addChip(name,()=>pick({division:filter.division===division?"ALL":division}),
@@ -498,8 +501,9 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   if(filter.view==="MARKET"){
    addChip("Free agents",()=>pick({availability:filter.availability==="FREE_AGENT"?"ALL":"FREE_AGENT"}),
     filter.availability==="FREE_AGENT");
-   addChip("Can approach",()=>pick({availability:filter.availability==="APPROACHABLE"?"ALL":"APPROACHABLE"}),
-    filter.availability==="APPROACHABLE");
+   addChip("Can approach",()=>pick({availability:filter.availability==="APPROACHABLE"?"ALL":"APPROACHABLE"}),filter.availability==="APPROACHABLE");
+   addChip("Non-exclusive",()=>pick({availability:filter.availability==="NON_EXCLUSIVE"?"ALL":"NON_EXCLUSIVE"}),filter.availability==="NON_EXCLUSIVE");
+   addChip("Shortlist",()=>{shortlistedOnly=!shortlistedOnly;render();},shortlistedOnly);
   }
   for(const [key,name] of [
    ["AVAILABLE","Available"],["FACE","Face"],["HEEL","Heel"],
@@ -615,7 +619,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     minPopularity:undefined,minOverness:undefined,
     minRecognition:undefined,minMomentum:undefined,
     minInRing:undefined,minCraft:undefined,minPresentation:undefined,offset:0};
-   quickChips.clear();
+   quickChips.clear();shortlistedOnly=false;
    filtersExpanded=false;attributesExpanded=false;void load();
   });
   clear.className+=" ppw-directory-clear";
@@ -650,6 +654,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   // Quick chips never imply that only the first 25 wrestlers exist.
   // Each result remains a full server-backed page; pagination is unchanged.
   const people=view.people.filter(p=>
+    (!shortlistedOnly||shortlist.has(p.personId))&&
     (!quickChips.has("FACE")||p.alignment==="FACE")&&
     (!quickChips.has("HEEL")||p.alignment==="HEEL")&&
     (!quickChips.has("POPULAR")||typeof p.popularity==="number"&&p.popularity>=75)&&
@@ -658,7 +663,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     (!quickChips.has("AVAILABLE")||
      p.medicalWeeksRemaining==null&&!(p.startsInWeeks&&p.startsInWeeks>0)&&
      (p.remainingDates===null||p.remainingDates>0)));
-  if(quickChips.size){
+  if(quickChips.size||shortlistedOnly){
    heading.append(el("small","ppw-directory-muted",
     people.length+" of "+view.people.length+" · this page"));
   }
@@ -738,10 +743,12 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     }else listing.append(card);
     continue;
    }
+   const marketItem=el("article","ppw-v22-market-item");
    const card=document.createElement("details");card.className="ppw-directory-card";
    const title=document.createElement("summary");
-   title.append(createWrestlerCard({...p,status:label},{
-    context:filter.view,label}));
+   title.append(createWrestlerCard({...p,status:label},{context:filter.view,label}));
+   const metrics=el("span","ppw-v22-market-metrics");
+   for(const [label,value] of [["Overness",p.overness],["In-ring",p.inRingQuality],["Recognition",p.recognition]] as const){const stat=el("span");stat.append(el("small","",label),el("strong","",value==null?"—":String(Math.round(value))));metrics.append(stat);}title.append(metrics);
    title.append(el("span","ppw-directory-interest",
     "Recruitment interest · "+p.interest.replaceAll("_"," ").toLowerCase()));
    card.append(title);
@@ -790,7 +797,12 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
      "The weekly deadline has passed. You can review talent, but offers are closed."));
    card.append(detail);
    if(activeOffer===p.personId)card.open=true;
-   listing.append(card);
+   const actions=el("div","ppw-v22-market-actions");
+   const saved=btn(shortlist.has(p.personId)?"★ Shortlisted":"☆ Shortlist",()=>{if(shortlist.has(p.personId))shortlist.delete(p.personId);else shortlist.add(p.personId);render();});saved.setAttribute("aria-pressed",String(shortlist.has(p.personId)));saved.title="Session shortlist; the filter applies to the loaded page";actions.append(saved);
+   const offer=btn(p.pendingOffer?"Offer pending":p.interest==="UNAVAILABLE"?"Unavailable":"Make offer",()=>{
+    if(pendingPersonId&&pendingPersonId!==p.personId){pendingKey="";pendingPersonId=null;}activeOffer=p.personId;render();root.querySelector<HTMLElement>(".ppw-directory-offer")?.scrollIntoView({block:"start"});
+   },!view.canEdit||p.interest==="UNAVAILABLE"||p.pendingOffer===true);offer.dataset.ppwAction="primary";actions.append(offer);
+   marketItem.append(card,actions);listing.append(marketItem);
   }
   if(!people.length)listing.append(el("p","ppw-directory-empty",
    view.people.length&&quickChips.size?

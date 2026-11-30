@@ -1,0 +1,52 @@
+/* V20 Tape Library and V17 Talent Market. Search, shortlist and filter state are local. */
+#game .ppw-v22-tapes{max-width:760px}
+#game .ppw-v22-tapes .ppw-archive-hero{border:0;background:none;padding:0;margin:10px 0 18px}
+.ppw-v22-tape-mast{position:relative;isolation:isolate;overflow:hidden;padding:18px 15px;border:1px solid #52768d;border-radius:20px;background:linear-gradient(110deg,#142638 30%,#39372f);min-height:177px}
+.ppw-v22-tape-graphic{position:absolute;z-index:-1;right:-12%;top:25%;width:59%;transform:rotate(-12deg);opacity:.68}
+.ppw-v22-tape-graphic svg{width:100%;height:auto}
+.ppw-v22-tape-kicker{display:block;color:#6ad8f0;font-size:10px;font-weight:850;letter-spacing:.12em}
+.ppw-v22-tape-mast>small{color:#f6cf79;margin-top:13px}
+#game .ppw-v22-tapes .ppw-v22-tape-mast h1{font:950 clamp(27px,8vw,39px)/.98 system-ui,sans-serif;max-width:65%;margin:10px 0;letter-spacing:-.055em;color:#f2f7ff}
+#game .ppw-v22-tape-mast p{max-width:65%;font-size:12px;color:#c3d3df}
+.ppw-v22-tape-list-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 10px}
+.ppw-v22-tape-list-heading h2{font-size:19px;margin:0;color:#f2f7ff}
+.ppw-v22-tape-loaded{font-size:11px;color:#a7bacb;white-space:nowrap}
+.ppw-v22-tape-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:9px}
+#game .ppw-v22-tape-filter{min-height:44px;padding:6px;border:1px solid #38576e;border-radius:12px;background:#142638;color:#a7bacb;font-size:12px;font-weight:800;box-shadow:none}
+#game .ppw-v22-tape-filter[aria-pressed=true]{background:#25475b;border-color:#6ad8f0;color:#d5f5ff}
+#game .ppw-v22-tape-search{width:100%;box-sizing:border-box;min-height:44px;background:#102030;border:1px solid #38576e;border-radius:12px;padding:10px;color:#f2f7ff;margin:0 0 10px;box-shadow:none}
+#game .ppw-v22-tapes .ppw-archive-list{gap:10px}
+#game .ppw-v22-tapes .ppw-archive-show{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border:1px solid #38576e;border-radius:17px;background:#142638;padding:0;overflow:hidden;text-align:left;box-shadow:none}
+#game .ppw-v22-tapes .ppw-archive-show[hidden]{display:none}
+#game .ppw-v22-tapes .ppw-archive-show[data-premium=true]{border-color:#b59455}
+.ppw-v22-tape-art{position:relative;display:block;min-height:100px;aspect-ratio:3.5;overflow:hidden;background:#233e51}
+#game .ppw-v22-tapes .ppw-archive-art{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;border-radius:0}
+.ppw-v22-tape-art>small{position:absolute;left:12px;top:7px;color:#f2f7ff;font-size:9px;font-weight:800;letter-spacing:.1em;text-shadow:0 1px 4px #000}
+.ppw-v22-tape-play{display:grid;place-items:center;position:absolute;right:12px;bottom:12px;width:32px;height:32px;border:1px solid #a7bacb;border-radius:50%;background:#0e1d2b9c;color:#e4f1fb;font-size:14px}
+#game .ppw-v22-tapes .ppw-archive-info{padding:13px;gap:6px}
+#game .ppw-v22-tapes .ppw-archive-show-name{font-size:19px;line-height:1.2;color:#f2f7ff}
+#game .ppw-v22-tapes .ppw-archive-week{color:#6ad8f0;font-size:10px}
+#game .ppw-v22-tapes .ppw-archive-score{font-size:13px;color:#6ad8f0}
+#game .ppw-v22-tapes .ppw-archive-open{color:#a8e3ed}
+#game .ppw-v22-tapes .ppw-archive-more,#game .ppw-v22-tape-public{min-height:44px;background:#142638;border:1px solid #38576e;border-radius:12px;color:#f2f7ff;font-size:12px;font-weight:800;padding:10px;text-decoration:none}
+#game .ppw-v22-tapes .ppw-archive-more{width:100%;margin-bottom:8px}
+#game .ppw-v22-tape-public{display:inline-flex;align-items:center}
+#game .ppw-v22-market .ppw-directory-header{background:linear-gradient(145deg,#2c4b61,#102030)!important;border:1px solid #52768d!important;border-radius:18px!important;padding:14px!important;box-shadow:none!important}
+#game .ppw-v22-market .ppw-directory-header h1{font:italic 900 clamp(26px,8vw,36px)/1.1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.045em;color:#e9f3ff;text-shadow:0 2px #7294ad}
+#game .ppw-v22-market .ppw-directory-filters{background:none!important;border:0!important;padding:0!important;box-shadow:none}
+#game .ppw-v22-market .ppw-directory-quick-chip{background:#142638;border:1px solid #38576e;color:#d2e4f0;border-radius:12px;box-shadow:none}
+#game .ppw-v22-market .ppw-directory-quick-chip[aria-pressed=true]{background:#25475b;border-color:#6ad8f0;color:#b9f3ff}
+#game .ppw-v22-market .ppw-v22-market-item{min-width:0;padding:11px;background:#142638;border:1px solid #38576e;border-radius:16px;margin-bottom:10px}
+#game .ppw-v22-market .ppw-directory-card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0}
+#game .ppw-v22-market .ppw-directory-card>summary{background:none!important;padding:0!important}
+#game .ppw-v22-market .ppw-wrestler-card{background:none!important;border:0!important;box-shadow:none!important;padding:0 0 9px!important;min-height:0}
+#game .ppw-v22-market .ppw-wrestler-media{width:72px;min-width:72px;height:76px;border-radius:12px}
+#game .ppw-v22-market .ppw-wrestler-name{font-size:16px}
+.ppw-v22-market-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:5px 0 9px}
+.ppw-v22-market-metrics>span{display:grid;gap:4px;min-width:0;padding:9px 7px;border-radius:9px;background:#0e1d2b}
+.ppw-v22-market-metrics small{color:#a7bacb;font-size:11px}
+.ppw-v22-market-metrics strong{color:#f2f7ff;font-size:15px}
+.ppw-v22-market-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+#game .ppw-v22-market .ppw-v22-market-actions button{min-height:44px;background:#1b3043;border:1px solid #52768d;border-radius:11px;color:#e4f1f9;font-weight:800;padding:8px;box-shadow:none}
+#game .ppw-v22-market .ppw-v22-market-actions button[data-ppw-action=primary]:not(:disabled){background:linear-gradient(125deg,#ffdf91,#e7b751);color:#14202c;border-color:#f6cf79}
+#game .ppw-v22-market .ppw-v22-market-actions button:disabled{opacity:.65}

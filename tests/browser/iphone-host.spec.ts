@@ -1896,6 +1896,14 @@ test("iPhone completes the World Lock to next-week broadcast handoff on explicit
  await expect(page).toHaveURL(/#\/results$/);
  await expect(page.getByRole("heading",{name:"THE TAPE LIBRARY"})).toBeVisible();
  await expect(page.getByText("Wednesday Wrestling")).toBeVisible();
+ await page.getByRole("searchbox",{name:"Search loaded shows"}).fill("no-match");
+ await expect(page.getByRole("button",{name:/Wednesday Wrestling/})).toBeHidden();
+ await page.getByRole("searchbox",{name:"Search loaded shows"}).fill("Wednesday");
+ await expect(page.getByRole("button",{name:/Wednesday Wrestling/})).toBeVisible();
+ await page.getByRole("button",{name:"Television",exact:true}).click();
+ await expect(page.getByRole("button",{name:/Wednesday Wrestling/})).toBeHidden();
+ await page.getByRole("button",{name:"All shows",exact:true}).click();
+ await expect(page.getByRole("button",{name:/Wednesday Wrestling/})).toBeVisible();
  expect(archives).toBe(1);
 });
 
