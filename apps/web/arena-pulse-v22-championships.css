@@ -46,3 +46,16 @@
 #game .ppw-v22-titles .ppw-title-overview-fact small{color:#a7bacb}
 #game .ppw-v22-titles .ppw-title-overview-fact strong{color:#f2f7ff}
 #game .ppw-v22-titles .ppw-belt-name{font-style:normal}
+
+#game .ppw-v22-titles .ppw-title-hero{gap:6px;margin:0 0 8px}
+#game .ppw-v22-titles .ppw-title-hero>.ppw-title-back{justify-self:start;min-height:40px;padding:6px 12px}
+#game .ppw-v22-title-brand{padding:11px 12px;border-radius:15px}
+#game .ppw-v22-title-brand h1{font-size:clamp(20px,6vw,30px);line-height:1.1;margin:7px 0;padding-bottom:5px;white-space:normal;text-wrap:balance}
+#game .ppw-v22-title-brand p{font-size:10px;line-height:1.25;margin:4px 0}
+#game .ppw-v22-titles .ppw-title-scope-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0;gap:4px}
+#game .ppw-v22-titles .ppw-title-scope-tabs button{min-width:0;min-height:44px;font-size:12px;padding:5px;white-space:normal;overflow-wrap:normal}
+#game .ppw-v22-titles .ppw-title-create-entry{min-height:44px;font-size:12px;padding:7px 10px}
+#game .ppw-v22-titles .ppw-title-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#game .ppw-v22-titles .ppw-title-filters .ppw-title-search{grid-column:1/-1;width:100%;min-width:0;min-height:44px}
+#game .ppw-v22-titles .ppw-title-filters select{min-width:0;min-height:44px;font-size:12px}
+#game .ppw-v22-title-directory-heading{margin:10px 0 5px}

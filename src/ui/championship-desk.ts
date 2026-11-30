@@ -33,7 +33,8 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
   const directory=await port.loadDirectory();
   const header=element("header","ppw-title-hero");
   const eyebrow=element("span","ppw-eyebrow","PPW / CHAMPIONSHIP DIVISION");
-  const heading=element("h1","",initialScope==="MINE"?"My Champions":"World Championships");
+  const heading=element("h1","","Championships");
+   heading.setAttribute("aria-label",initialScope==="MINE"?"My Champions":"World Championships");
   const subtitle=element("p","ppw-muted",
    directory.worldName+" · Year "+directory.year+" · Week "+directory.week);
   if(onBack){
@@ -145,8 +146,8 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
   const mine=element("button","ppw-title-back","My Champions") as HTMLButtonElement;
   const world=element("button","ppw-title-back","World Championships") as HTMLButtonElement;
   mine.type=world.type="button";
-  mine.onclick=()=>{scope="MINE";heading.textContent="My Champions";update();};
-  world.onclick=()=>{scope="WORLD";heading.textContent="World Championships";update();};
+  mine.onclick=()=>{scope="MINE";heading.setAttribute("aria-label","My Champions");update();};
+  world.onclick=()=>{scope="WORLD";heading.setAttribute("aria-label","World Championships");update();};
   scopeTabs.append(mine,world);
   // The headline totals always match the selected promotion scope.
   const updateFacts=()=>{

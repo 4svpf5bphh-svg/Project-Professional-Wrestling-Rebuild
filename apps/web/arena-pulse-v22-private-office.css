@@ -73,3 +73,14 @@ html[data-ppw-screen="backstage"] #game .ppw-v22-inbox-filters button{max-width:
 
 /* Inbox-specific V15 overrides must match the legacy masthead specificity. */
 html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-persona-header .ppw-pulse-backstage-title{color:#eafaf6!important}
+
+/* Visual acceptance: the V15 inbox is a dark desk, not a transparent phone
+   on the old light canvas. Thread-specific surfaces are deliberately excluded. */
+html[data-ppw-screen="backstage"]:has(.ppw-messenger-inbox) #game,html[data-ppw-screen="backstage"]:has(.ppw-messenger-inbox) #game>.ppw-workspace{background:#0b1521!important;min-height:0!important}
+html[data-ppw-screen="backstage"] #game .ppw-messenger.ppw-messenger-inbox{background:#0b1521!important;color:#eaf5f5!important;--ppw-ink:#eaf5f5;--ppw-muted:#b9cddd;padding:8px 10px 90px!important}
+html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-v22-inbox-primary{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%;min-width:0;overflow:visible;padding:0}
+html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-v22-inbox-secondary{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;min-width:0;overflow:visible;padding:0}
+html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-v22-inbox-filters :is(.ppw-v22-inbox-primary,.ppw-v22-inbox-secondary) button{display:grid!important;place-items:center;width:100%!important;min-width:0!important;max-width:100%!important;min-height:44px!important;margin:0!important;padding:4px 3px!important;box-sizing:border-box;font-size:11px!important;color:#d3e4f1!important;border:1px solid #38576e!important;background:#142638!important;line-height:1.2;white-space:normal!important;text-align:center;overflow-wrap:anywhere}
+html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-v22-inbox-filters :is(.ppw-v22-inbox-primary,.ppw-v22-inbox-secondary) .ppw-persona-selected{color:#e1fff4!important;background:#25534f!important;border-color:#78b8aa!important}
+html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-v22-inbox-filters .ppw-v22-inbox-secondary button{font-size:10px!important;border-radius:9px!important}
+html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-v22-inbox-summary>.ppw-v22-inbox-stat{min-height:40px;padding:7px 9px}

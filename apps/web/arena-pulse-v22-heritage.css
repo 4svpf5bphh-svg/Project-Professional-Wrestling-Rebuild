@@ -111,3 +111,12 @@
 .ppw-v22-notice-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;padding:11px 0;border-top:1px solid #38576e}
 .ppw-v22-notice-row small{display:block;color:#6ad8f0;font-size:9px;font-weight:800;letter-spacing:.08em}
 .ppw-v22-notice-row strong{font-size:14px;overflow-wrap:anywhere}
+
+/* Calendar opens on the booking sheet; the 52-week plan remains a separate
+   direct jump in the same already-loaded snapshot. */
+#game .ppw-world-calendar .ppw-calendar-header.ppw-v22-competition-mast{min-height:0;padding:10px 12px!important}
+#game .ppw-world-calendar .ppw-calendar-header.ppw-v22-competition-mast h1{font-size:clamp(23px,7vw,32px);margin:6px 0}
+#game .ppw-world-calendar .ppw-calendar-header.ppw-v22-competition-mast p{font-size:11px;margin:5px 0}
+#game .ppw-world-calendar>.ppw-v22-world-links{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#game .ppw-world-calendar>.ppw-v22-world-links button{padding:5px 3px;font-size:10px;min-height:44px}
+#game .ppw-world-calendar .ppw-pulse-calendar-overview{margin:6px 0 10px;gap:6px}

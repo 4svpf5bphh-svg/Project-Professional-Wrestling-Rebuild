@@ -791,7 +791,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   nav.append(button("6-week agenda",()=>upcoming.scrollIntoView({block:"start"})));
   if(yearly)nav.append(button("Annual PPV plan",()=>yearly.scrollIntoView({block:"start"})));
   nav.append(button("Recurring shows",()=>{management.open=true;management.scrollIntoView({block:"start"});}));root.insertBefore(nav,agenda);
-  if(yearly)root.append(yearly,upcoming,management);else root.append(upcoming,management);
+  root.append(upcoming);if(yearly)root.append(yearly);root.append(management);
  }
  void load();
 }

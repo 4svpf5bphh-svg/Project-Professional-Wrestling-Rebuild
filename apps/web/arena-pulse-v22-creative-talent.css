@@ -66,3 +66,8 @@
 .ppw-v22-agreement-facts small{color:#a7bacb;font-size:10px}
 .ppw-v22-agreement-facts strong{color:#f2f7ff;font-size:14px;overflow-wrap:anywhere}
 .ppw-v22-agreement-open{display:block;text-align:center;padding:8px 6px;color:#bce8f2;font-size:12px;border-top:1px solid #38576e;font-weight:800}
+
+#game .ppw-v22-programme-status-tabs button{min-width:0;font-size:12px;padding:5px 3px;overflow-wrap:normal;white-space:normal}
+#game .ppw-v22-programmes .ppw-v22-creative-brand{padding:11px 13px!important;margin:6px 0 8px}
+#game .ppw-v22-programmes .ppw-v22-creative-brand h1{font-size:clamp(25px,7vw,32px);margin:6px 0;padding-bottom:5px}
+#game .ppw-v22-programmes .ppw-v22-creative-brand p{font-size:11px;line-height:1.3;margin:5px 0 0}
