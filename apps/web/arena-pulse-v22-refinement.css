@@ -10,33 +10,67 @@ body:has(.ppw-bottom-navigation){padding-bottom:calc(96px + env(safe-area-inset-
 #navigation .ppw-v22-hub-top h2{font-weight:900;letter-spacing:-.04em;font-size:clamp(24px,7.5vw,32px);line-height:1.08}
 #navigation .ppw-v22-hub-tile strong{font-size:14px;letter-spacing:-.02em;margin-right:0;overflow-wrap:normal}
 #navigation .ppw-v22-hub-top .ppw-v22-eyebrow{font-size:9px;letter-spacing:.1em}
-#game .ppw-home[data-office] .ppw-v22-next-event{min-height:0;padding:12px 11px 10px}
-#game .ppw-home[data-office] .ppw-v22-next-event h3{font-size:clamp(25px,8vw,38px);margin:4px 0}
-#game .ppw-home[data-office] .ppw-v22-next-event .ppw-office-week-actions{margin-top:10px}
-#game .ppw-home[data-office] .ppw-v22-office-summary{gap:8px}
-#game .ppw-home[data-office] .ppw-v22-office-summary .ppw-home-hero{min-height:100px}
-#game .ppw-home[data-office] .ppw-v22-office-summary .ppw-home-prestige-small{display:grid;grid-template-columns:31px minmax(0,1fr);min-height:100px;gap:6px;padding:9px 8px;align-items:center}
-#game .ppw-home[data-office] .ppw-home-prestige-small .ppw-prestige-crest-shield{width:31px;height:37px;min-width:0}
-#game .ppw-home[data-office] .ppw-home-prestige-small .ppw-prestige-crest-symbol{font-size:17px}
-#game .ppw-home[data-office] .ppw-home-prestige-small .ppw-home-prestige-header{display:block}
-#game .ppw-home[data-office] .ppw-home-prestige-small .ppw-prestige-crest-rank{font-size:12px;line-height:1.1;overflow-wrap:normal}
-#game .ppw-home[data-office] .ppw-home-prestige-small .ppw-prestige-crest-eyebrow{font-size:8px;letter-spacing:.02em}
-#game .ppw-home[data-office] .ppw-home-prestige-small .ppw-prestige-crest-progress{font-size:9px;line-height:1.2}
+/* HOME — direct translation of the approved V22 Office prototype.
+   Preserve live controls and data; replace the former compressed card composition. */
+#game .ppw-home[data-office]{gap:12px}
+#game .ppw-home[data-office] .ppw-office-title{display:flex;align-items:center;gap:8px;margin:0 0 2px;color:#f6cf79;font:800 11px/1.3 system-ui,sans-serif;letter-spacing:1.9px;text-transform:uppercase}
+#game .ppw-home[data-office] .ppw-office-title::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#b99e5b80,transparent)}
+#game .ppw-home[data-office] .ppw-v22-next-event{min-height:235px;padding:16px 14px 12px;gap:0}
+#game .ppw-home[data-office] .ppw-v22-next-event .ppw-office-week-copy{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+#game .ppw-home[data-office] .ppw-v22-next-event .ppw-office-kicker{font-size:10px;letter-spacing:1.7px;padding:5px 9px;border-radius:6px}
+#game .ppw-home[data-office] .ppw-v22-next-event h3{font:italic 1000 clamp(32px,10.2vw,55px)/1.02 system-ui,sans-serif;letter-spacing:-.05em;margin:20px 0 10px;color:white;text-shadow:0 3px #374a5c,0 7px 20px #000a}
+#game .ppw-home[data-office] .ppw-v22-event-meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:11px;font-weight:650;color:#d1e0ec}
+#game .ppw-home[data-office] .ppw-v22-event-meta span+span::before{content:"·";margin-right:7px;color:#6b899d}
+#game .ppw-home[data-office] .ppw-v22-next-event .ppw-home-countdown{margin:5px 0 0;font-size:11px;color:#83e4bc}
+#game .ppw-home[data-office] .ppw-v22-next-event .ppw-office-week-actions{margin-top:auto;gap:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#game .ppw-home[data-office] .ppw-v22-next-event .ppw-office-primary{min-height:45px;margin:15px 0 10px;display:flex;align-items:center;justify-content:center;position:relative;background:linear-gradient(165deg,#ffe39d,#e7b54d);box-shadow:0 2px 9px #e9b94d2b;font-size:15px;color:#161917}
+#game .ppw-home[data-office] .ppw-v22-next-event .ppw-office-primary::after{content:"›";position:absolute;right:12px;font-size:24px}
+#game .ppw-home[data-office] .ppw-v22-next-event .ppw-office-secondary{min-height:43px;background:#071522b8;border:1px solid #284960;border-radius:0;color:#c9dce8;font-size:11px;font-weight:700}
+#game .ppw-home[data-office] .ppw-v22-next-event .ppw-office-secondary:last-child{border-radius:0 12px 12px 0}
+#game .ppw-home[data-office] .ppw-v22-next-event .ppw-office-secondary:nth-last-child(2){border-radius:12px 0 0 12px}
+#game .ppw-home[data-office] .ppw-v22-next-event .ppw-office-secondary:only-of-type,#game .ppw-home[data-office] .ppw-v22-next-event .ppw-office-secondary:nth-child(2):last-child{grid-column:1/-1;border-radius:12px}
+#game .ppw-home[data-office] .ppw-v22-office-summary,#game .ppw-home[data-office] .ppw-v22-office-small-grid{gap:10px}
+#game .ppw-home[data-office] .ppw-v22-office-summary .ppw-home-hero,#game .ppw-home[data-office] .ppw-v22-office-stat,#game .ppw-home[data-office] .ppw-v22-promise{min-width:0;background:linear-gradient(140deg,#1a3044,#101f30 85%);border:1px solid #3c6078;border-radius:17px;box-shadow:inset 0 1px #ffffff09}
+#game .ppw-home[data-office] .ppw-v22-office-summary .ppw-home-hero{min-height:116px}
+#game .ppw-home[data-office] .ppw-home-prestige-small{display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto auto;align-items:center;align-content:start;gap:7px;min-height:116px;padding:13px}
+#game .ppw-home[data-office] .ppw-home-prestige-small .ppw-prestige-crest-copy{display:contents}
+#game .ppw-home[data-office] .ppw-home-prestige-small .ppw-home-prestige-header{grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:space-between}
+#game .ppw-home[data-office] .ppw-home-prestige-small .ppw-prestige-crest-shield{grid-row:2/4;grid-column:1;width:36px;height:40px;min-width:0}
+#game .ppw-home[data-office] .ppw-home-prestige-small .ppw-prestige-crest-symbol{font-size:23px}
+#game .ppw-home[data-office] .ppw-home-prestige-small .ppw-prestige-crest-rank{grid-column:2;grid-row:2;font:italic 900 clamp(13px,4.4vw,22px)/1.1 system-ui,sans-serif;letter-spacing:-.6px;color:#f6cf79;overflow-wrap:anywhere}
+#game .ppw-home[data-office] .ppw-home-prestige-small .ppw-prestige-crest-progress{grid-column:2;grid-row:3;font-size:11px;line-height:1.2;color:#dce9f3}
+#game .ppw-home[data-office] .ppw-home-prestige-small .ppw-prestige-crest-eyebrow,#game .ppw-home[data-office] .ppw-v22-office-stat .ppw-office-kicker{font-size:10px;letter-spacing:1.25px;line-height:1.3;color:#a6ddeb;font-weight:800}
 #game .ppw-home[data-office] .ppw-home-prestige-small .ppw-home-achievement-badge{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.ppw-v22-prestige-progress{grid-column:1/-1;width:100%}
-#game .ppw-home[data-office] .ppw-v22-office-stat{position:relative;min-height:100px;padding:10px;gap:5px;overflow:hidden}
-.ppw-v22-rating-icon{position:absolute;right:7px;top:32px;width:36%;max-width:58px;color:var(--v22-cyan);opacity:.88;pointer-events:none}
+#game .ppw-home[data-office] .ppw-home-prestige-small .ppw-v22-prestige-progress{grid-column:1/-1;height:6px;margin-top:3px;width:100%}
+#game .ppw-home[data-office] .ppw-v22-office-stat{position:relative;justify-content:flex-start;padding:13px;gap:6px;min-height:116px;overflow:hidden}
+#game .ppw-home[data-office] .ppw-v22-office-stat .ppw-office-kicker::after{content:"›";position:absolute;right:10px;top:10px;font-size:17px}
+#game .ppw-home[data-office] .ppw-v22-office-stat .ppw-v22-office-number{font-size:27px;line-height:1.1;letter-spacing:-1px;font-weight:850;margin-top:3px}
+#game .ppw-home[data-office] .ppw-v22-office-stat small{font-size:11px;line-height:1.4;color:#a7bacb}
+.ppw-v22-rating-icon{position:absolute;right:9px;top:39px;width:33%;max-width:56px;color:#5edcf2;pointer-events:none}
 .ppw-v22-rating-icon svg{display:block;width:100%;height:auto}
-#game .ppw-home[data-office] .ppw-v22-office-stat .ppw-v22-office-number{font-size:clamp(19px,5.5vw,27px)}
-#game .ppw-home[data-office] .ppw-v22-championship-programme{min-height:135px;padding:12px}
-#game .ppw-home[data-office] .ppw-v22-championship-programme h4{font-size:clamp(17px,5vw,23px);max-width:80%;line-height:1.12}
-#game .ppw-home[data-office] .ppw-v22-championship-programme .ppw-office-kicker{color:var(--v22-gold)}
-#game .ppw-home[data-office] .ppw-v22-office-small-grid{gap:8px}
-#game .ppw-home[data-office] .ppw-v22-promise{padding:10px;min-width:0}
-#game .ppw-home[data-office] .ppw-v22-promise h4{font-size:14px;line-height:1.2}
-#game .ppw-home[data-office] .ppw-v22-promise p{font-size:11px}
+#game .ppw-home[data-office] .ppw-v22-championship-programme{min-height:151px;padding:14px;gap:0}
+#game .ppw-home[data-office] .ppw-v22-championship-programme::before{inset:0 0 0 39%;opacity:.83}
+#game .ppw-home[data-office] .ppw-v22-championship-programme .ppw-office-kicker{color:#f6cf79;font-size:10px;letter-spacing:1.6px}
+#game .ppw-home[data-office] .ppw-v22-championship-programme h4{font:italic 900 21px/1.07 system-ui,sans-serif;letter-spacing:-.6px;max-width:76%;margin:9px 0 6px;text-shadow:0 2px 6px #000}
+#game .ppw-home[data-office] .ppw-v22-championship-programme p{margin:0;color:#d2dce4;font-size:12px;font-weight:650}
+#game .ppw-home[data-office] .ppw-v22-championship-programme .ppw-office-decision-primary{min-height:42px;width:max-content;max-width:100%;font-size:12px;padding:0 10px;margin-top:12px}
+#game .ppw-home[data-office] .ppw-v22-promise{padding:13px;min-height:100px}
+#game .ppw-home[data-office] .ppw-v22-promise h4{font-size:17px;line-height:1.15;margin:8px 0 3px}
+#game .ppw-home[data-office] .ppw-v22-promise p{font-size:11px;line-height:1.4}
 #game .ppw-home[data-office] .ppw-v22-promise button{font-size:11px;padding:6px;white-space:normal}
-#game .ppw-home[data-office] .ppw-v22-desk-items .ppw-office-decision{background:#142638;border:1px solid #38576e;border-radius:13px;padding:11px}
+#game .ppw-home[data-office] .ppw-v22-office-cash .ppw-v22-office-number{font-size:clamp(19px,5.9vw,23px);color:#f6cf79}
+#game .ppw-home[data-office] .ppw-v22-desk-items{margin-top:10px}
+#game .ppw-home[data-office] .ppw-v22-desk-items>h3{color:#f6cf79;font-size:11px;letter-spacing:1.9px;text-transform:uppercase}
+#game .ppw-home[data-office] .ppw-v22-desk-items .ppw-office-decision{background:linear-gradient(140deg,#1a3044,#101f30 85%);border:1px solid #3c6078;border-radius:12px;padding:13px}
+@media(max-width:360px){
+ #game .ppw-home[data-office] .ppw-v22-next-event{padding:12px 11px}
+ #game .ppw-home[data-office] .ppw-v22-next-event h3{font-size:37px}
+ #game .ppw-home[data-office] .ppw-home-prestige-small{grid-template-columns:29px minmax(0,1fr);padding:10px;gap:5px}
+ #game .ppw-home[data-office] .ppw-home-prestige-small .ppw-prestige-crest-shield{width:29px;height:34px}
+ #game .ppw-home[data-office] .ppw-home-prestige-small .ppw-prestige-crest-eyebrow,#game .ppw-home[data-office] .ppw-v22-office-stat .ppw-office-kicker{font-size:9px;letter-spacing:.7px}
+ #game .ppw-home[data-office] .ppw-v22-office-stat,#game .ppw-home[data-office] .ppw-v22-promise{padding:10px}
+ #game .ppw-home[data-office] .ppw-v22-championship-programme h4{font-size:19px}
+}
 #game .ppw-v22-roster .ppw-directory-header h1{font:italic 900 clamp(24px,7.2vw,31px)/1.08 system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.04em;text-shadow:none}
 #game .ppw-v22-roster .ppw-directory-search-row{position:relative;gap:6px;min-width:0}
 .ppw-v22-search-glyph{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#a7bacb;pointer-events:none}
