@@ -107,3 +107,5 @@
 .ppw-v22-career-picker form,.ppw-v22-career-paging{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}.ppw-v22-career-picker input{min-width:0;background:#0c1d2e;color:#f3f7fb;border:1px solid #35536a;border-radius:11px;padding:9px}
 .ppw-v22-career-panel .ppw-development{background:#132437;border:1px solid #35526a;border-radius:16px;padding:12px}
 .ppw-v22-career-desk [hidden]{display:none!important}
+
+@media(max-width:360px){#game .ppw-v22-collection-hero{min-height:166px;padding:10px}#game .ppw-v22-collection-hero h1{margin:8px 0;font-size:26px}.ppw-v22-collection-hero small{margin-top:9px}.ppw-v22-collection-fan{top:18px;height:120px}}

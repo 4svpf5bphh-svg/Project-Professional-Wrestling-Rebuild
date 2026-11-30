@@ -151,7 +151,7 @@ export function drawLegendAlbum(
  meter.append(fill);
  const metrics=el("div","ppw-v22-collection-metrics");
  const discoveries=el("div","ppw-v22-collection-metric");discoveries.append(el("small","","World discoveries"),el("strong","",view.entries.filter(x=>x.unlocked).length+" / "+view.entries.length));
- const ownedMetric=el("div","ppw-v22-collection-metric");ownedMetric.append(headline,meter);metrics.append(discoveries,ownedMetric);cabinet.append(metrics);
+ const ownedMetric=el("div","ppw-v22-collection-metric");ownedMetric.append(headline,meter);metrics.append(discoveries,ownedMetric);
  // Put genuine owned cards before filters, especially on a 320px iPhone.
  // The shelf is a limited view of the SAME current-world KP receipts.
  // Mystery entries and cards not yet owned never appear in this highlight.
@@ -294,7 +294,7 @@ export function drawLegendAlbum(
     button("Next page",()=>{sheet++;save();renderPage();},sheet===pageCount-1));
   }
  }
- cabinet.append(highlights,tierStrip,pageTabs,tools,counts,grid,paging);
+ cabinet.append(highlights,metrics,tierStrip,pageTabs,tools,counts,grid,paging);
  renderPage();target.append(cabinet);
  showLegendCardViewer(view,actions,expandedCard);
 }
