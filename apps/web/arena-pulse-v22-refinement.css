@@ -456,3 +456,49 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-v22-inbox-spec
 #game :is(.ppw-pair-card,.ppw-stable-card,.ppw-connection-card,.ppw-tournament-card,.ppw-tournament-legacy) p{font-size:12px;line-height:1.5;color:#b3c6d6}
 #game .ppw-v22-bracket-map .ppw-tournament-bout{background:#0d2031;border:1px solid #354d62;border-left:3px solid #78cde2;border-radius:12px;padding:9px}
 @media(max-width:360px){#game :is(.ppw-pair-hero,.ppw-stable-header,.ppw-connections-header,.ppw-tournament-desk .ppw-title-hero).ppw-v22-competition-mast{min-height:140px}#game :is(.ppw-pair-hero,.ppw-stable-header,.ppw-connections-header,.ppw-tournament-desk .ppw-title-hero).ppw-v22-competition-mast h1{max-width:100%}#game :is(.ppw-pair-card,.ppw-stable-card,.ppw-connection-card,.ppw-tournament-card){padding:11px}}
+
+/* Approved V22 Business: bz-head, bz-tabs, bz-bank, bz-stat, bz-panel,
+   bz-ledger-row, bz-event and bz-details. Existing accounting stays authoritative. */
+#game .ppw-v22-business .ppw-business-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 10px;margin:0 0 15px}
+#game .ppw-v22-business .ppw-business-head h1{font:900 29px/1.08 system-ui,sans-serif;letter-spacing:-1.1px;margin:4px 0}
+#game .ppw-v22-business .ppw-business-head p{flex-basis:100%;font-size:12px;line-height:1.5;margin:0}
+#game .ppw-v22-business .ppw-v22-business-tabs{gap:4px;padding:4px;background:#0d1b29;border:1px solid #314c62;border-radius:15px;margin-bottom:14px}
+#game .ppw-v22-business .ppw-v22-business-tab{font-size:12px;font-weight:750;min-height:44px;border-radius:11px;padding:6px 2px}
+#game .ppw-v22-business .ppw-v22-business-tab[aria-current=page]{background:#243e51;color:#6ad8f0;border-color:#45647b}
+#game .ppw-v22-business .ppw-v22-treasury{padding:18px;background:radial-gradient(ellipse at 95% 0,#275b7350,transparent 70%),linear-gradient(135deg,#1d3b51,#112234);border-color:#45617a;border-radius:20px}
+#game .ppw-v22-business .ppw-v22-treasury .ppw-finance-bank strong{font-size:clamp(29px,8vw,40px);font-weight:850;letter-spacing:-1.4px}
+#game .ppw-v22-business .ppw-v22-recurring-margin{margin-top:5px;padding-top:12px;border-color:#446176}
+#game .ppw-v22-business .ppw-v22-weekly-figures{gap:10px;margin-bottom:20px}
+#game .ppw-v22-business .ppw-v22-weekly-figures .ppw-finance-snapshot-tile{padding:12px;background:#142639;border:1px solid #314c62;border-radius:15px}
+#game .ppw-v22-business :is(.ppw-business-panel:not(.ppw-business-outlook),.ppw-business-growth,.ppw-business-trend,.ppw-business-territory,.ppw-commercial-offer,.ppw-commercial-market-trend){background:#142639;border:1px solid #314c62;border-radius:17px;padding:14px;min-width:0;box-shadow:none}
+#game .ppw-v22-business .ppw-business-panel h2{font-size:20px;letter-spacing:-.55px;margin:0 0 11px}
+#game .ppw-v22-business .ppw-business-panel h3{font-size:16px;line-height:1.3}
+#game .ppw-v22-business .ppw-business-muted{color:#a7bacb;font-size:12px;line-height:1.5}
+#game .ppw-v22-business :is(.ppw-business-event-stat,.ppw-business-standing-card,.ppw-business-metric){background:#142639;border:1px solid #314c62;border-radius:15px;padding:12px}
+#game .ppw-v22-business :is(.ppw-business-event-stat,.ppw-business-standing-card,.ppw-business-metric)>strong{font-size:clamp(17px,5vw,24px);letter-spacing:-.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#game .ppw-v22-business .ppw-business-desk-links{gap:8px}
+#game .ppw-v22-business .ppw-business-desk-link{background:#142639;border:1px solid #314c62;border-radius:14px;padding:12px;min-height:58px}
+#game .ppw-v22-business .ppw-business-desk-link small{font-size:11px;line-height:1.4}
+#game .ppw-v22-business .ppw-business-line{padding:13px 0;gap:10px;border-bottom:1px solid #2a4358;font-size:13px}
+#game .ppw-v22-business .ppw-business-line:last-child{border-bottom:0}
+#game .ppw-v22-business .ppw-business-show{background:linear-gradient(125deg,#1e3245,#132435);border:1px solid #314c62;border-radius:15px;margin:9px 0}
+#game .ppw-v22-business .ppw-business-show>summary{padding:13px;min-height:58px}
+#game .ppw-v22-business .ppw-business-meter{height:9px;border-radius:8px;background:#0b1825}
+#game .ppw-v22-business .ppw-business-meter span{background:linear-gradient(90deg,#397ba5,#6ae0ed);border-radius:8px}
+#game .ppw-v22-business .ppw-commercial-deal-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border:1px solid #314c62;border-radius:15px;background:#0d1b29;margin:10px 0}
+#game .ppw-v22-business .ppw-commercial-deal-tabs button{min-height:44px;min-width:0;border-radius:11px;font-size:12px;white-space:normal;background:transparent;border:1px solid transparent;color:#b3c6d6}
+#game .ppw-v22-business .ppw-commercial-deal-tabs button[aria-pressed=true]{background:#243e51;color:#6ad8f0;border-color:#45647b}
+#game .ppw-v22-business .ppw-commercial-offer>button{border-radius:11px;min-height:46px}
+#game .ppw-v22-business .ppw-business-action{min-height:44px;border-radius:11px;background:#1d394e;border:1px solid #42657c;color:#ecf5fd;font-size:13px;box-shadow:none}
+#game .ppw-v22-business .ppw-business-action[aria-current=page]{background:#25475b;border-color:#6ad8f0}
+#game .ppw-v22-business .ppw-business-action[data-ppw-action=primary]:not(:disabled){background:linear-gradient(145deg,#ffe29c,#e4b354);color:#14202a;border-color:#ebc16e}
+/* Approved Ratings War w-compare, w-matchup and w-panel composition. */
+#game .ppw-ratings-war-desk .ppw-ratings-war-head{padding:14px 13px;border:1px solid #45677e;border-radius:17px;background:radial-gradient(ellipse at 90% 0,#1a657b77,transparent 60%),linear-gradient(135deg,#152a3d,#0e1c2c)}
+#game .ppw-ratings-war-desk .ppw-ratings-war-head h2{font:italic 900 clamp(27px,8vw,37px)/1.05 system-ui,sans-serif;letter-spacing:-1px}
+#game .ppw-ratings-war-desk .ppw-ratings-war-faceoff{padding:15px 12px;border:1px solid #46617a;border-radius:19px;background:radial-gradient(ellipse at 0 20%,#1b516866,transparent 60%),radial-gradient(ellipse at 100% 20%,#77344a66,transparent 60%),#142436}
+#game .ppw-ratings-war-desk .ppw-ratings-war-score{border-radius:12px;background:#153144;border:1px solid #45677e}
+#game .ppw-ratings-war-desk .ppw-ratings-war-score[data-side=RIVAL]{background:#33263b;border-color:#855c7c}
+#game .ppw-ratings-war-desk .ppw-ratings-war-rating{font-size:clamp(29px,9vw,44px);letter-spacing:-1px}
+#game .ppw-ratings-war-desk .ppw-ratings-war-versus{font:italic 900 22px/1 system-ui,sans-serif;color:#f3cf7d}
+#game .ppw-ratings-war-desk :is(.ppw-ratings-war-trend,.ppw-ratings-war-leaderboard,.ppw-ratings-war-next,.ppw-ratings-circuit){border:1px solid #314c63;border-radius:17px;background:linear-gradient(145deg,#192f42,#112233);padding:14px}
+@media(max-width:350px){#game .ppw-v22-business .ppw-v22-treasury{padding:15px}#game .ppw-v22-business :is(.ppw-business-panel:not(.ppw-business-outlook),.ppw-business-territory,.ppw-commercial-offer){padding:11px}#game .ppw-v22-business .ppw-v22-business-tab{font-size:11px}}
