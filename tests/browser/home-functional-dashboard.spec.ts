@@ -3,7 +3,7 @@ import {test,expect} from "@playwright/test";
 /** This is the real PPW World component, rendered by the Vite/Playwright host.
  * The only substitutions are server responses, not mock HTML or generated art.
  */
-for(const width of [320,390]){
+for(const width of [320,390,1280]){
  test("actual Home dashboard honours broadcast KP style, certified ratings and no duplicate Backstage alerts at "+width+"px",
  async({page})=>{
   await page.setViewportSize({width,height:844});
@@ -60,15 +60,19 @@ for(const width of [320,390]){
   await expect(page.locator(".ppw-home-prestige-small .ppw-prestige-crest-shield")).toBeVisible();
   await expect(page.locator(".ppw-home-achievement-badge")).toHaveText("4 / 47");
   const crest=page.locator(".ppw-home-prestige-small");
-  await expect(crest.locator(".ppw-home-prestige-header")).toBeVisible();
-  // Real 320px browser capture: rank and eyebrow should each fit one line.
-  for(const selector of [".ppw-prestige-crest-eyebrow",".ppw-prestige-crest-rank"]){
+  await expect(crest.locator(".label")).toHaveText("Promoter prestige");
+  await expect(crest.locator(".ppw-prestige-crest-rank")).toHaveText("RISING PROMOTER");
+  await expect(crest.locator(".progress")).toHaveAttribute("aria-label","4 of 47 achievements");
+  await expect(crest.locator(".progress i")).toHaveCSS("width",/px$/);
+  // Approved V22 places the achievement label above the shield and rank.
+  // A long rank may wrap naturally within the narrow two-column panel.
+  for(const selector of [".label",".ppw-prestige-crest-rank",".count"]){
    const label=crest.locator(selector);
    const metrics=await label.evaluate(el=>({
-    height:el.getBoundingClientRect().height,
+    height:el.getBoundingClientRect().height,lineHeight:parseFloat(getComputedStyle(el).lineHeight)||parseFloat(getComputedStyle(el).fontSize)*1.3,
     scrollWidth:el.scrollWidth,clientWidth:el.clientWidth
    }));
-   expect(metrics.height).toBeLessThan(20);
+   expect(metrics.height).toBeLessThanOrEqual(metrics.lineHeight*2+1);
    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth+1);
   }
   const tv=page.locator(".ppw-home-show-spotlight .ppw-tv-frame");
@@ -86,13 +90,14 @@ for(const width of [320,390]){
   await expect(page.locator(".ppw-home-certified-score")).toHaveCount(0);
   await expect(page.getByRole("button",{name:/Open Backstage, 5 unread messages/})).toBeVisible();
   const war=page.getByRole("region",{name:"Your current promotional competition"});
-  await expect(war.locator(".ppw-home-vs-mark")).toHaveText("VS");
+  await expect(war.locator(".label")).toHaveText("Ratings war");
+  await expect(war.locator(".spark path")).toHaveAttribute("stroke-dasharray","4 4");
   await expect(war.locator(".ppw-home-ratings-score")).toHaveCount(0);
   await expect(war.locator(".ppw-home-ratings-label")).toHaveCount(0);
-  await expect(war.locator(".ppw-home-ratings-tv")).toHaveText(["0.10 TV rating","0.10 TV rating"]);
+  await expect(war.locator(".ppw-home-ratings-tv")).toHaveText(["0.10","0.10"]);
   await expect(war).not.toContainText("Extreme Warfare");
-  await expect(war.locator(".ppw-home-ratings-promotion"))
-   .toHaveText(["Chaotic Wrestling Alliance","Revolution Pro"]);
+  await expect(war.locator(".rating")).toHaveAttribute("aria-label","Chaotic Wrestling Alliance · 0.10 TV rating");
+  await expect(war.locator(".ppw-home-ratings-promotion")).toHaveText("Revolution Pro");
   await expect(page.getByRole("heading",{name:"Notifications"})).toBeVisible();
   const notificationHead=page.locator(".ppw-home-brief-title");
   const count=notificationHead.locator(".ppw-home-notification-count");
@@ -127,12 +132,20 @@ for(const width of [320,390]){
   await expect(notifications.locator(".ppw-home-tile-copy small")).toHaveCount(0);
   await expect(page.locator(".ppw-home-backstage-action")).toBeVisible();
   expect(calls).toEqual([]);
+  await expect(page.getByRole("button",{name:"Check World status"})).toBeVisible();
+  await expect(page.locator(".v22-home .hero")).toBeVisible();
+  await expect(page.locator(".v22-home .champ")).toBeVisible();
+  await expect(page.locator(".v22-home .minirow .money")).toHaveText("$100,000");
+  await expect(page.locator(".v22-home .minirow .panel").first()).toContainText("No active promise");
   // Screenshot is captured from the real running PPW browser component.
   // No generated interface art, and all displayed data is fixture-labelled.
   await page.screenshot({path:"test-results/ppw-home-actual-"+width+".png",
    fullPage:true,animations:"disabled"});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
    .toBeLessThanOrEqual(1);
+  await page.getByRole("button",{name:"Check World status"}).click();
+  await expect.poll(()=>calls).toEqual(["overview"]);
+  await expect(page.locator(".ppw-home-phase-tag")).toHaveText("WORLD OPEN");
  });
 }
 
@@ -163,8 +176,8 @@ test("Home uses neutral regular-event labels without a television schedule or re
  const spotlight=page.getByRole("region",{name:"Your shows"});
  await expect(spotlight.locator(".ppw-tv-red-label")).toHaveText("LIVE EVENT");
  await expect(spotlight).not.toContainText(/TELEVISION|ON AIR/);
- await expect(spotlight.getByRole("button",{name:/Ascension Regular event · Edit card/})).toBeVisible();
- await expect(spotlight.getByRole("button",{name:"Read Ascension · Regular event"})).toBeVisible();
+ await expect(page.getByRole("button",{name:/Ascension Regular event · Edit card/})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Read Ascension · Regular event"})).toBeVisible();
  overview.promotion.broadcastPackageStyle=null;
  await page.reload();
  await expect(spotlight)
