@@ -1,4 +1,5 @@
 import {activateWorkspaceRoot} from "./workspace-root.js";
+import {formatTvRating} from "../domain/commercial-offers.js";
 import {cinematicOffer,type CinematicScope} from "./cinematic-player.js";
 import {arenaPulseArt} from "./arena-pulse-media.js";
 import type {readIndustryWorldHub,readIndustryFeaturedTalent} from "../db/industry-world-hub.js";
@@ -423,6 +424,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   if(active==="BROADCASTS"){heading[0]="PPW / INDUSTRY";heading[1]="Broadcasts";}
   if(!newsLayout)head.append(el("span","ppw-industry-kicker",heading[0]),
    el("h1","",heading[1]),el("p","ppw-industry-muted",view?view.worldName+" · Year "+view.year+" · Week "+view.week:"The shared wrestling World."));
+  if(active==="BROADCASTS"&&view){const status=el("span","ppw-v22-world-week","W"+view.week);status.dataset.phase=String(view.phase??"").toLowerCase();head.append(status);}
   if(active==="STANDINGS"){const art=arenaPulseArt("world","ppw-pulse-world-art");art.alt="PPW World — PPW Media Desk";head.prepend(art);}
 
   root.append(head);
@@ -532,7 +534,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      crest.setAttribute("aria-hidden","true");
      if(fictionalPromotionLogoSources[brand.key]){
       const logo=createPromotionLogo(brand.key,90);
-      if(logo){
+      if(logo){logo.loading="eager";
        logo.onload=()=>{crest.replaceChildren(logo);crest.classList.add("ppw-industry-company-crest-img");};
        crest.append(logo);
       }
@@ -1081,6 +1083,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      const open=programmeResultButton(story);
      if(open)item.append(open);
     }
+    if(isFeature&&official&&story.id===lead){const archive=el("a","ppw-industry-button ppw-v22-news-archive","Recent broadcasts →") as HTMLAnchorElement;archive.href="#/broadcasts";item.append(archive);}
     if(isFeature&&!hot)section.append(item);
     }
     recentFallback.push(fallbackThisEdition.slice(0,24));
@@ -1138,17 +1141,15 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     const broadcasts=[...view.broadcasts].sort((a,b)=>b.year-a.year||b.week-a.week||Number(a.bookingClass==="PREMIUM")-Number(b.bookingClass==="PREMIUM"));
     for(const show of broadcasts){
      const group=show.year+"/"+show.week+"/"+show.bookingClass;
-     if(group!==previousGroup){const title=el("div","ppw-v22-world-section ppw-v22-broadcast-group");title.append(el("h3","","Week "+show.week),el("small","",show.bookingClass==="PREMIUM"?"Premium event":"Television / regular event"));section.append(title);broadcastList=el("div","ppw-v22-broadcast-list");section.append(broadcastList);previousGroup=group;}
-     const card=el("article","ppw-industry-broadcast");
+     if(group!==previousGroup){const title=el("div","ppw-v22-world-section ppw-v22-broadcast-group");title.append(el("h3","","Week "+show.week),el("small","",show.bookingClass==="PREMIUM"?"Premium event":"Regular broadcasts"));section.append(title);broadcastList=el("div","ppw-v22-broadcast-list");section.append(broadcastList);previousGroup=group;}
+     const card=el("article","ppw-industry-broadcast");card.dataset.bookingClass=show.bookingClass.toLowerCase();
      const brand=promotionBrand(show.promotionName);const crest=el("span","ppw-industry-company-crest",brand.mark);crest.setAttribute("aria-hidden","true");
-     if(fictionalPromotionLogoSources[brand.key]){const logo=createPromotionLogo(brand.key,90);if(logo){logo.onload=()=>{crest.replaceChildren(logo);crest.classList.add("ppw-industry-company-crest-img");};crest.append(logo);}}
+     if(fictionalPromotionLogoSources[brand.key]){const logo=createPromotionLogo(brand.key,90);if(logo){logo.loading="eager";logo.onload=()=>{crest.replaceChildren(logo);crest.classList.add("ppw-industry-company-crest-img");};crest.append(logo);}}
      const identity=el("div","ppw-v22-broadcast-identity");
-     identity.append(el("strong","",show.showName),el("small","ppw-industry-muted",brand.mark+" · "+(show.bookingClass==="PREMIUM"?"PPV":"Regular")+" · Crowd "+Math.round(show.crowdResponse)+"/100"));
+     identity.append(el("strong","",show.showName),el("small","ppw-industry-muted",brand.mark+" · "+(show.bookingClass==="PREMIUM"?"PPV · no TV rating":show.audienceFormat==="TV"&&typeof show.householdRating==="number"?"TV · "+formatTvRating(show.householdRating)+" rating":"Regular · Crowd "+Math.round(show.crowdResponse)+"/100")));
      card.append(crest,identity);
-    if(show.isYours&&port.openOwnResults)card.append(btn("Report",
-     ()=>port.openOwnResults?.(show.showId)));
-    else if((show.humanManaged||show.publicResults)&&port.publicResults)card.append(btn("Report",
-     ()=>void readRivalResult(show.promotionId,show.showId)));
+    if(show.isYours&&port.openOwnResults){const report=btn("Report",()=>port.openOwnResults?.(show.showId));report.setAttribute("aria-label","Open Results · "+show.showName);card.append(report);}
+    else if((show.humanManaged||show.publicResults)&&port.publicResults){const report=btn("Report",()=>void readRivalResult(show.promotionId,show.showId));report.setAttribute("aria-label","Read Results · "+show.showName);card.append(report);}
     broadcastList?.append(card);
    }
    root.append(section);

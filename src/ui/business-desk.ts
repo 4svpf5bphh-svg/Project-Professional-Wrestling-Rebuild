@@ -833,6 +833,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     el("h2","","Ratings War"),
     el("p","ppw-business-muted",
      "Certified TV broadcasts and audience history"));
+   const status=el("span","ppw-v22-world-week","W"+view.week);status.dataset.phase=String(view.phase??"").toLowerCase();header.append(status);
    section.append(header);
    const worldTabs=el("nav","ppw-v22-world-tabs ppw-v22-rating-tabs");worldTabs.setAttribute("aria-label","World workspaces");
    for(const [href,label] of [["#/industry","Industry"],["#/ratings-war","Ratings War"],["#/news","Media"],["#/broadcasts","Broadcasts"]]){
@@ -919,7 +920,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    const scoreCard=(name:string,rating:number|null,kind:"OWNER"|"RIVAL",showName?:string)=>{
     const tile=el("div","ppw-ratings-war-score");tile.dataset.side=kind;
     const brand=promotionBrand(name);const mark=el("span","ppw-v22-ratings-crest",brand.key==="custom"&&/^[A-Z]{2,5}$/.test(name)?name:brand.mark);mark.setAttribute("aria-hidden","true");
-    if(fictionalPromotionLogoSources[brand.key]){const logo=createPromotionLogo(brand.key,90);if(logo){logo.onload=()=>mark.replaceChildren(logo);mark.append(logo);}}tile.append(mark);
+    if(fictionalPromotionLogoSources[brand.key]){const logo=createPromotionLogo(brand.key,90);if(logo){logo.loading="eager";logo.onload=()=>mark.replaceChildren(logo);mark.append(logo);}}tile.append(mark);
     tile.append(el("span","",kind==="OWNER"?"YOUR PROMOTION":"CHALLENGER"),
      el("strong","ppw-ratings-war-promotion",name),
      el("b","ppw-ratings-war-rating",rating===null?"—":formatTvRating(rating)),

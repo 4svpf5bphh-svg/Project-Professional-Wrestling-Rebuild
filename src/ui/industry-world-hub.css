@@ -691,3 +691,16 @@ html:is([data-ppw-screen=industry],[data-ppw-screen=promotions],[data-ppw-screen
 #game .ppw-news-hot .ppw-hot-tag-news-copy p{letter-spacing:0!important}
 #game .ppw-v22-broadcast-identity strong{font-weight:700!important}
 #game .ppw-v22-broadcast-list .ppw-industry-button{font-weight:700!important;letter-spacing:0!important}
+
+#game .ppw-industry-head[data-world-view=broadcasts]{position:relative!important;display:block!important;margin:7px 0 16px!important;padding:0!important;min-height:0!important;height:auto!important;overflow:visible!important}
+#game .ppw-v22-world-week{position:absolute;right:0;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;font:700 11px/1.3 system-ui;color:#a9eacb}
+#game .ppw-v22-world-week:before{content:"";width:7px;height:7px;background:#75dfac;border-radius:50%}
+#game .ppw-v22-world-week:not([data-phase=open]){color:#e6c786}
+#game .ppw-v22-world-week:not([data-phase=open]):before{background:#e6c786}
+#game .ppw-industry-head[data-world-view=broadcasts] h1{font-style:normal!important}
+#game .ppw-industry-company-crest{transform:none!important}
+#game .ppw-industry-company-identity .ppw-industry-company-name{text-transform:none!important}
+#game .ppw-industry .ppw-industry-company-crest-img img{display:block!important;padding:3px;width:100%;height:100%;object-fit:contain}
+#game .ppw-v22-news-archive{display:inline-grid;place-items:center;text-decoration:none;font:700 11px/1.2 system-ui!important;min-height:44px;border:1px solid #42657c;border-radius:11px;background:#1d394e;color:#ecf5fd;padding:7px 11px;margin:7px 0 0;clear:both}
+#game .ppw-v22-broadcast-list .ppw-industry-broadcast[data-booking-class=premium]{grid-template-columns:minmax(0,1fr) auto}
+#game .ppw-v22-broadcast-list .ppw-industry-broadcast[data-booking-class=premium] .ppw-industry-company-crest{display:none}

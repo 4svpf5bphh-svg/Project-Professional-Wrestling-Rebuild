@@ -73,10 +73,10 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
   const broadcasts=await tx.query<{show_id:string;promotion_id:string;
    promotion_name:string;show_name:string|null;booking_class:string;
    year:number;week:number;crowd_response:string|number;
-   show_day:number|null;human_managed:boolean;public_results:boolean}>(`
+   show_day:number|null;human_managed:boolean;public_results:boolean;audience_format:string|null;tv_household_rating:string|null}>(`
    SELECT c.show_id,c.promotion_id,p.name AS promotion_name,
     d.show_name,d.booking_class,c.year,c.week,
-    c.crowd_response,d.show_day,
+    c.crowd_response,d.show_day,e.audience_format,e.tv_household_rating::text,
     (d.booking_origin='AI' AND EXISTS (SELECT 1 FROM ppw_world_news_weeks published
      WHERE (published.world_id,published.year,published.week)=(c.world_id,c.year,c.week))) AS public_results,
     EXISTS(SELECT 1 FROM ppw_promotion_controls controller
@@ -86,6 +86,8 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
    JOIN ppw_promotions p ON p.world_id=c.world_id
     AND p.promotion_id=c.promotion_id
    JOIN ppw_booking_drafts d ON d.world_id=c.world_id AND d.draft_id=c.show_id
+   LEFT JOIN ppw_show_economics e ON (e.world_id,e.show_id)=(c.world_id,c.show_id)
+    AND e.promotion_id=c.promotion_id AND (e.year,e.week)=(c.year,c.week)
    WHERE c.world_id=$1 AND p.lifecycle='ACTIVE' AND ${publishedShowSql("c","w")}
     AND (c.year,c.week)>=($2::integer,$3::integer)
     AND (c.year,c.week)<=($4::integer,$5::integer)
@@ -152,6 +154,8 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
     showName:s.show_name??(s.booking_class==="PREMIUM"?"Premium event":"Weekly show"),
     bookingClass:s.booking_class,year:s.year,week:s.week,
     day:s.show_day,crowdResponse:Number(s.crowd_response),
+    audienceFormat:s.audience_format==="TV"?"TV" as const:s.audience_format==="PPV"?"PPV" as const:null,
+    householdRating:s.booking_class==="REGULAR"&&s.audience_format==="TV"&&s.tv_household_rating!==null?Number(s.tv_household_rating):null,
     isYours:s.promotion_id===promotionId,
     humanManaged:s.human_managed,...(s.public_results?{publicResults:true}: {})
    }))

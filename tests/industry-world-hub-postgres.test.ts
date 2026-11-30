@@ -36,6 +36,13 @@ test("Industry publishes real rival broadcasts but not private unsubmitted cards
     VALUES ($1,'promotion-0','owned',1,1,'owned-resolution',72,'{}'::jsonb,repeat('a',64)),
      ($1,'promotion-1','rival',1,1,'rival-resolution',84,'{}'::jsonb,repeat('b',64))
    `,[world]);
+   await tx.query(`
+    INSERT INTO ppw_show_economics
+    (world_id,show_id,promotion_id,year,week,attendance,expected_demand,gate_revenue,
+     venue_cost,production_cost,travel_cost,appearance_fees,total_cost,net_result,incremental_cash,
+     audience_format,tv_household_rating,estimated_viewers,ppv_buys)
+    VALUES ($1,'owned','promotion-0',1,1,120,150,1000,200,100,50,50,400,600,600,'TV',0.10,150000,NULL)
+   `,[world]);
   });
   await withWorldTransaction(db.pool,tx=>tx.query(`
    INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
@@ -77,6 +84,10 @@ test("Industry publishes real rival broadcasts but not private unsubmitted cards
    ["Own Weekly Show","Rival Crown Night"]);
   assert.ok(!JSON.stringify(hub).includes("PRIVATE FUTURE PLANS"));
   assert.equal(hub.broadcasts.find(x=>x.showId==="owned")!.isYours,true);
+  assert.equal(hub.broadcasts.find(x=>x.showId==="owned")!.householdRating,.10);
+  assert.equal(hub.broadcasts.find(x=>x.showId==="owned")!.audienceFormat,"TV");
+  assert.equal(hub.broadcasts.find(x=>x.showId==="rival")!.householdRating,null);
+  assert.ok(!JSON.stringify(hub).includes("gate_revenue"));
   assert.equal(hub.broadcasts.find(x=>x.showId==="rival")!.isYours,false);
   assert.equal(meter.assertBudget({maxQueries:4,maxResultBytes:22000}).queryCount,4);
   // A public shortlist must be explicitly requested and never include
@@ -150,7 +161,7 @@ test("Industry publishes real rival broadcasts but not private unsubmitted cards
    worldId:world,promotionId:promotion,playerId:"outsider"}),/access denied/);
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
-   for(const table of ["ppw_completed_shows","ppw_booking_drafts","ppw_ledger_events",
+   for(const table of ["ppw_show_economics","ppw_completed_shows","ppw_booking_drafts","ppw_ledger_events",
     "ppw_command_receipts","ppw_promotion_controls","ppw_memberships",
     "ppw_contracts","ppw_championships","ppw_people",
     "ppw_venues","ppw_promotion_market_states","ppw_promotions","ppw_markets"])

@@ -637,3 +637,11 @@ html[data-ppw-screen=ratings-war] #game .ppw-ratings-war-return{display:none}
 #game .ppw-v22-chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 10px}
 #game .ppw-v22-chart-head h3{font:700 19px/1.2 system-ui!important;margin:0!important;letter-spacing:-.4px}
 #game .ppw-v22-chart-head small{font-size:11px!important;white-space:nowrap}
+
+#game .ppw-ratings-war-head{position:relative!important;margin:7px 0 16px!important}
+#game .ppw-ratings-war-head h2{font-style:normal!important}
+#game .ppw-ratings-war-head .ppw-v22-world-week{position:absolute;right:0;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;font:700 11px/1.3 system-ui;color:#a9eacb}
+#game .ppw-ratings-war-head .ppw-v22-world-week:before{content:"";width:7px;height:7px;background:#75dfac;border-radius:50%}
+#game .ppw-ratings-war-head .ppw-v22-world-week:not([data-phase=open]){color:#e6c786}
+#game .ppw-ratings-war-head .ppw-v22-world-week:not([data-phase=open]):before{background:#e6c786}
+#game .ppw-ratings-war-faceoff .ppw-ratings-war-score .ppw-v22-ratings-crest{letter-spacing:0!important}
