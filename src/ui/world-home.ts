@@ -132,7 +132,7 @@ function officeDecisions(promotion:NonNullable<PlayerWorldOverview["promotion"]>
    alternative:{label:"Review story and bookings",open:()=>open(programme.programmeId)}});
  }
  if(renewal&&!urgentRenewal)choices.push(renewal);
- return choices.slice(0,3);
+ return choices;
 }
 export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOverview?:PlayerWorldOverview){
  let overview:PlayerWorldOverview|null=initialOverview??null;
@@ -357,7 +357,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   if(bookingOpen)weekButtons.append(primary);
   else if(world.phase==="UPDATING")
    weekButtons.append(actionButton("ppw-office-secondary","Plan upcoming shows",port.planner));
-  weekButtons.append(check);
+  if(!bookingOpen)weekButtons.append(check);
   if(port.openShowtime&&!(bookingOpen&&allReady))
    weekButtons.append(actionButton("ppw-office-secondary","Showtime controls",port.openShowtime));
   nextAction.append(keyline,weekButtons);root.append(nextAction);
@@ -368,6 +368,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    const rival=promotion.competition?.rivalLatestShow?.tvRating;
    const ratingTile=actionButton("ppw-v22-office-stat","",port.ratingsWar??port.business);
    ratingTile.append(el("span","ppw-office-kicker","RATINGS WAR"),el("strong","ppw-v22-office-number",typeof rating==="number"&&Number.isFinite(rating)?rating.toFixed(2):"—"),el("small","",promotion.competition?.name&&typeof rival==="number"?promotion.competition.name+" "+rival.toFixed(2)+" · Last TV":"Latest certified TV rating"));
+   const chart=el("span","ppw-v22-rating-icon");chart.setAttribute("aria-hidden","true");chart.innerHTML='<svg viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 35h54M5 29l12-8 9 4 13-14 8 4 10-12m-9 0h9v9"/></svg>';ratingTile.append(chart);
    ratingTile.setAttribute("aria-label","Ratings War summary");snapshot.append(ratingTile);
   }
   root.append(snapshot);
@@ -394,6 +395,8 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     else if(choice===promise){item.classList.add("ppw-v22-promise");top.append(item);}
     else desk.append(item);
    }
+   if(!programme&&promotion){const fallback=el("article","ppw-office-decision ppw-v22-championship-programme");fallback.append(el("span","ppw-office-kicker","CHAMPIONSHIP PROGRAMME"),el("h4","","No featured title programme"),el("p","","Review your championships and build the next title story."),actionButton("ppw-office-decision-primary","View championships",port.championships));decisions.append(fallback);}
+   if(!promise&&promotion){const fallback=el("article","ppw-office-decision ppw-v22-promise");fallback.append(el("span","ppw-office-kicker","BACKSTAGE PROMISE"),el("h4","","No featured promise"),actionButton("ppw-office-decision-primary","Open Backstage",port.backstage));top.append(fallback);}
    if(promotion){const cash=actionButton("ppw-v22-office-stat ppw-v22-office-cash","",port.finances??port.business);
     cash.append(el("span","ppw-office-kicker","CASH IN BANK"),el("strong","ppw-v22-office-number","$"+Math.round(promotion.cash).toLocaleString("en-GB")),el("small","","Company finances"));top.append(cash);}
    if(top.childElementCount)decisions.append(top);

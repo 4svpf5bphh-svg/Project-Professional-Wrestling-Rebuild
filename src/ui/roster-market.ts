@@ -481,7 +481,8 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   search.value=filter.search??"";search.maxLength=70;
   search.oninput=()=>{filter.search=search.value;};
   search.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();pick({search:search.value});}};
-  searchRow.append(search,btn("Search",()=>pick({search:search.value})));
+  const searchIcon=el("span","ppw-v22-search-glyph");searchIcon.setAttribute("aria-hidden","true");searchIcon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>';
+  searchRow.append(searchIcon,search,btn("Search",()=>pick({search:search.value})));
   const chips=el("div","ppw-directory-chips");
   chips.setAttribute("role","group");
   chips.setAttribute("aria-label","Quick roster filters · this page");

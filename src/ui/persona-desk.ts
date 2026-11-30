@@ -452,13 +452,13 @@ export function mountPersonaDesk(root:HTMLElement,
     const control=button(pane==="PROFILE"?"‹ Chats":"‹ Control room",exit);
     control.classList.add("ppw-backstage-exit");
     control.setAttribute("aria-label",pane==="PROFILE"?"Back to messages":"Leave Backstage");
-    head.append(control);
+    if(pane==="INBOX"){const toolbar=el("nav","ppw-v22-context-bar");control.textContent="‹ Back";toolbar.append(control,el("span","","PRIVATE OFFICE"));root.append(toolbar);}else head.append(control);
    }
   if(pane==="INBOX"){
    const identity=el("div","ppw-pulse-backstage-brand");
    const mark=el("span","ppw-v22-private-mark");mark.setAttribute("aria-hidden","true");mark.innerHTML='<svg viewBox="0 0 64 54" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 4h44l12 12v28H27L15 52V44H3z"/><path d="M13 16h34M13 25h34M13 34h23"/></svg>';
    const words=el("div","");
-   words.append(el("span","ppw-eyebrow","PPW / PRIVATE PROMOTION NETWORK"),el("h1","","Messages"),el("strong","ppw-pulse-backstage-title","BACKSTAGE"));
+   const title=el("h1","ppw-pulse-backstage-title","BACKSTAGE");title.setAttribute("aria-label","Messages");words.append(el("span","ppw-eyebrow","PPW / PRIVATE PROMOTION NETWORK"),title);
    identity.append(mark,words);head.append(identity,el("p","ppw-muted","The conversations behind the curtain."));
   }
   else if(pane==="PROFILE")head.append(el("span","ppw-eyebrow","BACKSTAGE / ROSTER"),
@@ -821,11 +821,11 @@ export function mountPersonaDesk(root:HTMLElement,
     if(filter===inboxFilter)b.classList.add("ppw-persona-selected");
     (["ALL","UNREAD","WRESTLERS","STAFF"].includes(filter)?primaryFilters:secondaryFilters).append(b);
    }
-   controls.append(primaryFilters,secondaryFilters);
+   controls.append(primaryFilters,secondaryFilters);secondaryFilters.classList.add("ppw-v22-inbox-specialist-rail");
    // Local filtering keeps the iPhone keyboard and focus in place.
    const searchInput=document.createElement("input");
    searchInput.type="search";searchInput.value=inboxSearch;
-   searchInput.placeholder="Find a conversation";
+   searchInput.placeholder="Search conversations";
    searchInput.setAttribute("aria-label","Search Backstage conversations");
    searchInput.className="ppw-backstage-inbox-search";
    const entries=el("div","ppw-backstage-contacts");

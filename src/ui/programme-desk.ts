@@ -181,8 +181,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
   root.classList.add("ppw-v22-programmes");
   root.replaceChildren();
   const header=element("header","ppw-top");
-  if(onBack)header.append(button("← Back to card",onBack));
-  if(port.openArchive)header.append(button("Past results",port.openArchive));
+  const context=element("nav","ppw-v22-context-bar");if(onBack)context.append(button("← Back to card",onBack));context.append(element("span","","CREATIVE DEPARTMENT"));if(port.openArchive)context.append(button("Past results",port.openArchive));root.append(context);
   header.classList.add("ppw-v22-creative-brand");
   header.append(element("span","ppw-eyebrow","PPW / CREATIVE DEPARTMENT"),
    element("h1","",selectedArchiveId?(

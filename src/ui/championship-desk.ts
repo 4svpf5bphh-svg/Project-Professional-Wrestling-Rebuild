@@ -42,7 +42,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
    back.type="button";back.onclick=onBack;header.append(back);
   }
   const brand=element("div","ppw-v22-title-brand");
-  brand.append(eyebrow,heading,element("p","ppw-v22-title-tagline","The gold. The champions. The lineage."),subtitle);
+  brand.append(eyebrow,heading,element("p","ppw-v22-title-tagline","The gold. The champions. The lineage."));subtitle.classList.add("ppw-v22-title-context");
   header.append(brand);
 
   // A dedicated title-creation screen is distinct from the champion list.
@@ -143,8 +143,8 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
   let scope=initialScope;
   const scopeTabs=element("nav","ppw-title-scope-tabs");
   scopeTabs.setAttribute("aria-label","Championship scope");
-  const mine=element("button","ppw-title-back","My Champions") as HTMLButtonElement;
-  const world=element("button","ppw-title-back","World Championships") as HTMLButtonElement;
+  const mine=element("button","ppw-title-back","My titles") as HTMLButtonElement;mine.setAttribute("aria-label","My Champions");
+  const world=element("button","ppw-title-back","World titles") as HTMLButtonElement;world.setAttribute("aria-label","World Championships");
   mine.type=world.type="button";
   mine.onclick=()=>{scope="MINE";heading.setAttribute("aria-label","My Champions");update();};
   world.onclick=()=>{scope="WORLD";heading.setAttribute("aria-label","World Championships");update();};
@@ -173,7 +173,8 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
   const noTitles=element("p","ppw-title-scope-empty","No championships in this view yet.");
   const directoryHeading=element("div","ppw-v22-title-directory-heading");
   directoryHeading.append(element("h2","","Championship directory"),summary);
-  root.replaceChildren(header,scopeTabs,tabs,directoryHeading,list,noTitles,facts);
+  const createEntry=header.querySelector<HTMLElement>(".ppw-title-create-entry");
+   root.replaceChildren(header,scopeTabs,tabs,directoryHeading,list,noTitles,facts,subtitle);if(createEntry)root.append(createEntry);
   const buckets=new Map<string,{card:HTMLElement;title:ChampionshipCard}>();
   function titleCard(title:ChampionshipCard){
    const details=document.createElement("details");

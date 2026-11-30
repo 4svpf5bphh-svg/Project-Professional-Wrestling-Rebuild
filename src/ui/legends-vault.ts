@@ -134,7 +134,7 @@ export function drawLegendAlbum(
  history.className="ppw-legend-button ppw-collection-back";
  history.href="#/records";history.textContent="World Records";
  history.setAttribute("aria-label","World Record Book");
- mast.append(back,history);decorateVaultMast(mast,view,true);target.append(mast);
+ const toolbar=el("nav","ppw-v22-context-bar");toolbar.append(back,history);target.append(toolbar);mast.append(el("p","","Wrestling history, one card at a time."));decorateVaultMast(mast,view,true);target.append(mast);
  const owned=view.entries.filter(x=>x.collected);
  const cabinet=el("section","ppw-legend-collection ppw-album");
  // The page title above is the heading; don't duplicate it in the cabinet.
@@ -294,7 +294,7 @@ export function drawLegendAlbum(
     button("Next page",()=>{sheet++;save();renderPage();},sheet===pageCount-1));
   }
  }
- cabinet.append(highlights,v22RewardsNav("collection"),tierStrip,pageTabs,tools,counts,grid,paging);
+ const summary=el("div","ppw-v22-collection-summary");for(const [label,count] of [["World discoveries",view.entries.filter(x=>x.unlocked).length],["Cards collected",owned.length]] as const){const tile=el("div","");tile.append(el("small","",label),el("strong","",count+" / "+view.entries.length));const bar=el("span","ppw-v22-collection-meter");const ink=el("span","");ink.style.width=(count/Math.max(1,view.entries.length)*100)+"%";bar.append(ink);tile.append(bar);summary.append(tile);}cabinet.prepend(summary);cabinet.append(highlights,tierStrip,v22RewardsNav("collection"),el("h3","ppw-v22-album-heading","Your card album"),pageTabs,tools,counts,grid,paging);
  renderPage();target.append(cabinet);
  showLegendCardViewer(view,actions,expandedCard);
 }

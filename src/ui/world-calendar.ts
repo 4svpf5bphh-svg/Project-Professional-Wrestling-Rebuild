@@ -649,9 +649,10 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
  function render(){
   root.replaceChildren();root.classList.add("ppw-world-calendar");
   const head=node("header","","ppw-calendar-header");
-  head.append(button("← Planner",back),node("h1","Show Calendar"),
-   node("p","Your weekly broadcasts, major events and special attractions."));
-  head.append(button("Edit recurring schedule",()=>{
+  const context=node("nav","","ppw-v22-context-bar");const returnButton=button("‹ Back",back);returnButton.setAttribute("aria-label","← Planner");context.append(returnButton,node("span","SHOW PRODUCTION / SEASON PLANNER"));root.append(context);
+  head.append(node("span","SHOW PRODUCTION / SEASON PLANNER","ppw-calendar-schedule-kicker"),node("h1","Show Calendar"),
+   node("p","Every television night. Every major event. One season."));
+  const recurringControl=button("Edit recurring schedule",()=>{
    manageExpanded=true;
    const section=root.querySelector<HTMLDetailsElement>(".ppw-calendar-management");
    if(section){
@@ -659,11 +660,11 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
     section.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?
      "auto":"smooth",block:"start"});
    }
-  },busy));
+  },busy);
   head.classList.add("ppw-v22-competition-mast");head.append(v22Emblem("calendar"));root.append(head);
   if(error)root.append(node("p",error,"ppw-calendar-error"));
   if(!data){root.append(button(busy?"Loading…":"Retry",()=>void load(),busy));return;}
-  root.append(node("p",data.promotionName+" · Year "+data.year+" Week "+data.week));
+  head.append(node("small","YEAR "+data.year+" · WEEK "+data.week+" / "+data.promotionName,"ppw-calendar-schedule-kicker"));
   const agenda=node("section","","ppw-pulse-calendar-overview");
   agenda.setAttribute("aria-label","Upcoming booking window");
   const weeks=data.weeks.slice(0,7);
@@ -790,8 +791,8 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   const nav=node("nav","","ppw-v22-world-links");nav.setAttribute("aria-label","Calendar sections");
   nav.append(button("6-week agenda",()=>upcoming.scrollIntoView({block:"start"})));
   if(yearly)nav.append(button("Annual PPV plan",()=>yearly.scrollIntoView({block:"start"})));
-  nav.append(button("Recurring shows",()=>{management.open=true;management.scrollIntoView({block:"start"});}));root.insertBefore(nav,agenda);
-  root.append(upcoming);if(yearly)root.append(yearly);root.append(management);
+  recurringControl.textContent="Recurring shows";recurringControl.setAttribute("aria-label","Edit recurring schedule");nav.append(recurringControl);root.insertBefore(nav,agenda);
+  root.append(upcoming);if(yearly)root.append(yearly);root.append(management,agenda);
  }
  void load();
 }
