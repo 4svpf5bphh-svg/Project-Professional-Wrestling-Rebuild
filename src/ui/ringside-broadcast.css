@@ -244,3 +244,25 @@
  #game .ppw-ringside-opening .ppw-ringside-play { display: none; }
  #game .ppw-ringside-opening * { animation: none !important; }
 }
+
+/* V22 Ringside report composition. Palette variables belong to the selected
+   existing skin, not the event poster; only the cinematic banner uses event art. */
+#game .ppw-results .ppw-ringside-marquee{min-block-size:clamp(154px,36vw,234px);padding:15px 14px 13px;border-radius:18px;box-shadow:0 10px 28px #0004;margin-block-end:12px}
+#game .ppw-results .ppw-ringside-event-name h1{font:italic 950 clamp(30px,9.5vw,46px)/.99 system-ui,sans-serif;letter-spacing:-1.8px;margin:10px 0 7px}
+#game .ppw-results .ppw-ringside-masthead{border-radius:11px;padding:9px 11px;gap:5px 10px}
+#game .ppw-results .ppw-ringside-week-link{border-radius:10px;min-height:44px}
+#game .ppw-results .ppw-ringside-moments{border-radius:15px;padding:12px;margin:0 0 14px}
+#game .ppw-results .ppw-ringside-moments h2{font-size:19px;letter-spacing:-.3px}
+#game .ppw-results .ppw-ringside-moment{gap:10px;padding-block:11px}
+#game .ppw-results .ppw-ringside-moment h3{font-size:17px;line-height:1.2;font-weight:800}
+#game .ppw-results .ppw-ringside-moment p{font-size:13px;line-height:1.5}
+#game .ppw-results .ppw-ringside-text-button{min-height:44px;border-radius:10px}
+#game .ppw-results .ppw-ringside-handoff-heading{border-radius:10px;font-size:clamp(20px,5.4vw,30px)}
+/* The purchased skins keep their own typography, paper, border and ink.
+   Apply approved continuous-report card hierarchy only to the default skin. */
+#game .ppw-results:not([data-results-skin]),#game .ppw-results[data-results-skin="standard"],#game .ppw-results[data-results-skin="default"]{--ringside-panel:#112536;--ringside-line:#35536b;--ringside-ink:#eef5fa;--ringside-muted:#b2c6d4;--ringside-accent:#69d8ed}
+#game .ppw-results:is(:not([data-results-skin]),[data-results-skin="standard"],[data-results-skin="default"]) .ppw-result-entry{border:1px solid #35526a;border-radius:15px;background:linear-gradient(135deg,#14283b,#101e2e);margin-bottom:0}
+#game .ppw-results:is(:not([data-results-skin]),[data-results-skin="standard"],[data-results-skin="default"]) .ppw-result-entry summary{padding:12px}
+#game .ppw-results:is(:not([data-results-skin]),[data-results-skin="standard"],[data-results-skin="default"]) .ppw-result-headline{font-size:20px;line-height:1.15;font-weight:800}
+#game .ppw-results:is(:not([data-results-skin]),[data-results-skin="standard"],[data-results-skin="default"]) .ppw-result-story{padding:0 13px 13px;background:none;border-top:0}
+#game .ppw-results:is(:not([data-results-skin]),[data-results-skin="standard"],[data-results-skin="default"]) .ppw-result-story p{font-size:14px;line-height:1.55}
