@@ -44,6 +44,7 @@ for(const width of [320,390]){
   });
   await page.goto("/#/calendar");
   await expect(page.locator(".ppw-calendar-week-button")).toHaveCount(52);
+  await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:"test-results/v22-calendar-"+width+".png",animations:"disabled"});
   const week33=page.getByRole("button",{
    name:"Year 1 week 33 — The Lottery + CWA Ascension"});
   await expect(week33).toHaveAttribute("data-has-both","true");

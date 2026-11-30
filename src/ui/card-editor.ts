@@ -220,7 +220,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   try{localStorage.setItem(editorPreferenceKey,guided?"guided":"full");}catch{}
   resetGuideScroll=true;render();
  };
- let editBaseline:{slotId:string;matches:Map<string,EditorMatch>;segments:Map<string,EditorSegment>;order:string[];dirty:boolean;requestId:string|null}|null=null;
+ let editBaseline:{slotId:string;matches:Map<string,EditorMatch>;segments:Map<string,EditorSegment>;order:string[];dirty:boolean;requestId:string|null;revision:number|undefined}|null=null;
  // A new booking is only added to the working card at the final step.
  // Closing earlier discards this wizard's local slot and restores the
  // existing unsaved-card state. Already saved slots are never discarded.
@@ -391,7 +391,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  function closeWizard(slotId:string){
   const pending=inProgressWizards.get(slotId);
   if(!pending){
-   if(editBaseline?.slotId===slotId){matches=editBaseline.matches;segments=editBaseline.segments;order=editBaseline.order;dirty=editBaseline.dirty;pendingRequestId=editBaseline.requestId;port.onDraftChange?.(dirty);error="";success="";}
+   if(editBaseline?.slotId===slotId&&editBaseline.revision===view?.worldRevision){matches=editBaseline.matches;segments=editBaseline.segments;order=editBaseline.order;dirty=editBaseline.dirty;pendingRequestId=editBaseline.requestId;port.onDraftChange?.(dirty);error="";success="";}
    editBaseline=null;slotBookingSteps.delete(slotId);expanded=null;render();return;
   }
   const match=matches.get(slotId),angle=segments.get(slotId);
@@ -1521,7 +1521,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     }
    }
    const toggleBooking=()=>{
-    if(expanded!==slotId&&!preferGuided&&!inProgressWizards.has(slotId))editBaseline={slotId,matches:new Map(matches),segments:new Map(segments),order:[...order],dirty,requestId:pendingRequestId};
+    if(expanded!==slotId&&!preferGuided&&!inProgressWizards.has(slotId))editBaseline={slotId,matches:new Map(matches),segments:new Map(segments),order:[...order],dirty,requestId:pendingRequestId,revision:view?.worldRevision};
     if(unavailable.length)slotBookingSteps.set(slotId,"CAST");
     expanded=expanded===slotId?null:slotId;render();
     if(segment&&expanded===slotId&&specialOwned===null&&port.specialMoments)
@@ -2503,6 +2503,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         const current=segments.get(slotId);if(!current)return;const scriptedActions=change(current.scriptedActions);
         if(redraw)editSegment(current,{scriptedActions});else{segments.set(slotId,{...current,scriptedActions});markDirty();}
        });
+       for(const field of [...sequence.querySelectorAll<HTMLElement>(".ppw-angle-sequence-field:has(select)")]){const select=field.querySelector("select")!;if(field.isConnected)continue;const parent=field.parentElement;if(!parent)continue;const next=popout(field,select.getAttribute("aria-label")??"Choose");if(next)parent.append(next);}
        block("Creative sequence",sequence);
        form.append(button("Browse Story Blueprints",()=>{blueprintPickerOpen.add(slotId);slotBookingSteps.set(slotId,"SETUP");changeEditorMode(true);},!mutable(),"ppw-v22-editor-alt"));
       }
@@ -2515,7 +2516,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       actions.append(button("Cancel",()=>closeWizard(slotId),false,"ppw-v22-editor-cancel"));
       const sequenceReady=m||!segment?.scriptedActions.length||isAuthoredAngleSequence(segment.scriptedActions,{kind:segment.kind,actorIds:segment.actors.map(p=>p.personId),targetIds:segment.targets.map(p=>p.personId),targetPresence:segment.targetPresence});
       const winnerReady=!m||isNoWinnerMatchFinish(m.plannedFinish)||m.winnerSide!==null&&(!inProgressWizards.has(slotId)||explicitlyScripted.has(slotId));
-      actions.append(button(inProgressWizards.has(slotId)?"Add to card":"Save changes",()=>{editBaseline=null;slotBookingSteps.set(slotId,"REVIEW");resetGuideScroll=true;render();},!mutable()||!readiness.complete||!winnerReady||!sequenceReady,"ppw-v22-editor-primary"));
+      if(!readiness.complete&&((m&&assignedIds(m).length)||(!m&&segment?.actors.length)))form.append(el("p","ppw-v22-edit-validation",readiness.hint));
+      actions.append(button(inProgressWizards.has(slotId)?"Add to card":"Save changes",()=>{slotBookingSteps.set(slotId,"REVIEW");resetGuideScroll=true;render();},!mutable()||!readiness.complete||!winnerReady||!sequenceReady,"ppw-v22-editor-primary"));
       body.classList.add("ppw-v22-editor-form");body.replaceChildren(form,actions);
      }else{
      const guide=el("section","ppw-guide-booking");
