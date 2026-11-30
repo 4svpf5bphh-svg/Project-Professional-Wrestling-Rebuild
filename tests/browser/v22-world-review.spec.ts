@@ -16,6 +16,11 @@ test("V22 World running app captures six actual authenticated screens",async({pa
   const tab=page.locator(".ppw-v22-world-tabs").first().locator("a").first();
   await expect(tab).toHaveCSS("font-size","12px");
   const wrapped=await page.locator(".ppw-v22-world-tabs a").evaluateAll(links=>links.some(link=>{const r=document.createRange();r.selectNodeContents(link);return r.getClientRects().length>1;}));expect(wrapped,name+" navigation wraps").toBe(false);
+  if(name==="industry"){
+   const heading=page.getByRole("heading",{name:"Promotion landscape"});
+   await expect(heading).toHaveCSS("font-size","19px");
+   const lines=await heading.evaluate(h=>{const r=document.createRange();r.selectNodeContents(h);return r.getClientRects().length;});expect(lines).toBe(1);
+  }
   await page.screenshot({path:info.outputPath(name+"-actual.png"),animations:"disabled"});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),name).toBeLessThanOrEqual(1);
  }

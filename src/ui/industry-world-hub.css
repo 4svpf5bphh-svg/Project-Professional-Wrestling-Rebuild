@@ -662,3 +662,32 @@ html:is([data-ppw-screen=industry],[data-ppw-screen=promotions],[data-ppw-screen
 #game .ppw-v22-broadcast-identity small{font:400 11px/1.3 system-ui!important}
 #game .ppw-v22-broadcast-list .ppw-industry-button{font:750 11px/1.2 system-ui!important;padding:7px!important;min-height:44px;background:#1d394e;border:1px solid #42657c}
 @media(max-width:345px){#game .ppw-v22-world-tabs .ppw-industry-button{font-size:10px!important}#game .ppw-industry-company-summary{grid-template-columns:19px 36px minmax(0,1fr) 83px;gap:5px;padding:9px 6px}#game .ppw-v22-editorial-art{width:37%;margin-left:8px}#game .ppw-news .ppw-news-lead .ppw-news-story-title{font-size:19px!important}}
+
+/* Final V22 typography/geometry reconciliation, limited to the six World pages. */
+html:is([data-ppw-screen=industry],[data-ppw-screen=promotions],[data-ppw-screen=broadcasts],[data-ppw-screen=news]) #game .ppw-industry :is(h1,h2,h3){text-wrap:wrap!important}
+#game .ppw-industry-head[data-world-view=broadcasts]{display:block!important;height:auto!important;min-height:0!important;max-height:none!important;align-content:start!important;justify-content:start!important;gap:0!important;padding:0!important;margin:0 0 16px!important}
+#game .ppw-industry-head[data-world-view=broadcasts] h1{font-weight:700!important}
+#game .ppw-v22-world-section{gap:6px;margin:21px 0 10px!important}
+#game .ppw-v22-world-section :is(h2,h3){font:700 19px/1.2 system-ui!important;letter-spacing:-.55px!important;flex:1;min-width:0;text-wrap:wrap!important}
+#game .ppw-v22-world-section small{font:400 11px/1.3 system-ui!important;white-space:nowrap;flex:none}
+#game .ppw-v22-world-tabs .ppw-industry-button,#game .ppw-v22-media-tabs .ppw-industry-button,#game .ppw-v22-history-tabs .ppw-industry-button{font-weight:700!important;letter-spacing:-.25px!important}
+#game .ppw-v22-world-intro{padding:16px!important}
+#game .ppw-v22-world-intro .ppw-industry-kicker{font-weight:800!important}
+#game .ppw-v22-world-intro h2{font-weight:700!important}
+#game .ppw-v22-world-intro .ppw-industry-muted{margin:6px 0 12px!important}
+#game .ppw-v22-world-clock{letter-spacing:0!important;font-weight:700!important}
+#game .ppw-industry-company-summary .ppw-v22-promotion-rank{background:none!important;border:0!important;box-shadow:none!important;color:#9ab1c4!important;padding:0!important;width:auto!important;font:700 12px/1.2 system-ui!important}
+#game .ppw-industry-company-identity .ppw-industry-company-name{font-weight:700!important;color:#edf7ff!important}
+#game .ppw-industry-company-summary .ppw-industry-company-crest{margin:0!important}
+#game .ppw-news .ppw-news-story-title{font-weight:700!important;letter-spacing:-.45px!important}
+#game .ppw-news .ppw-news-story p{letter-spacing:0!important}
+#game .ppw-v22-dirt-attribution{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:5px 0}
+#game .ppw-news-dirt .ppw-v22-dirt-attribution :is(.ppw-dirt-outlet,.ppw-dirt-byline){margin:0!important;line-height:1.2!important}
+#game .ppw-news .ppw-news-story .ppw-hot-tag-thread{margin:7px 0 0!important}
+#game .ppw-news .ppw-hot-tag-summary{font-weight:600!important;letter-spacing:0!important}
+#game .ppw-news .ppw-v22-editorial-art{margin:0 0 9px 12px!important}
+#game .ppw-v22-fan-feature h2{font-weight:700!important}
+#game .ppw-news-hot .ppw-hot-tag-news-copy strong{font-weight:700!important;letter-spacing:0!important}
+#game .ppw-news-hot .ppw-hot-tag-news-copy p{letter-spacing:0!important}
+#game .ppw-v22-broadcast-identity strong{font-weight:700!important}
+#game .ppw-v22-broadcast-list .ppw-industry-button{font-weight:700!important;letter-spacing:0!important}

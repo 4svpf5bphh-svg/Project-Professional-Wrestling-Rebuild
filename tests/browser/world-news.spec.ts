@@ -151,8 +151,8 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
   path:testInfo.outputPath("phase45-dirt-sheets-390.png")});
 
  await expect(page.locator(".ppw-news-story-title").filter({hasText:"Creative shake-up?"})).toBeVisible();
- await expect(page.getByText("IN-GAME RUMOUR")).toBeVisible();
- await expect(page.getByText("IN-GAME GOSSIP")).toBeVisible();
+ await expect(page.getByText("Unconfirmed report",{exact:true})).toBeVisible();
+ await expect(page.getByText("Unconfirmed gossip",{exact:true})).toBeVisible();
  await expect(page.locator(".ppw-dirt-outlet")).toHaveCount(2);
  await expect(page.locator(".ppw-news-dirt")).toHaveCount(1);
  await expect(page.locator(".ppw-news-dirt .ppw-news-voice"),

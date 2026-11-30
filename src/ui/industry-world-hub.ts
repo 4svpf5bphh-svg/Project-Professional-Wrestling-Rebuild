@@ -995,15 +995,14 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       const wild=!official&&story.id.startsWith("wild:");
       const byline=dirtSheetByline(story.id);
       if(wild)item.classList.add("ppw-news-wild-theory");
-      if(!official){
-       item.append(el("div","ppw-dirt-outlet",byline.name),
-        el("span","ppw-dirt-byline",byline.byline+" · INSIDE REPORT"));
-      }
+      const attribution=!official?el("div","ppw-v22-dirt-attribution"):null;
+      attribution?.append(el("div","ppw-dirt-outlet",byline.name),el("span","ppw-dirt-byline",byline.byline+" · INSIDE REPORT"));
       item.append(el("span","ppw-news-desk",official?(story.sourceKind==="TITLE"?"CHAMPIONSHIP":story.sourceKind==="MATCH"?"MATCH REPORT":story.sourceKind==="ANGLE"?"ANGLE":"BROADCAST"):story.id===lead?"THE RUMOUR MILL":"AROUND THE CIRCUIT"),
-       ...(!official?[el("span","ppw-v22-rumour",wild?"Unconfirmed gossip":"Unconfirmed report")]:[]),
+       ...(!official?[el("span","ppw-v22-rumour",wild?"Unconfirmed gossip":"Unconfirmed report"),el("span","ppw-v22-visually-hidden",wild?"IN-GAME GOSSIP":"IN-GAME RUMOUR")]:[]),
        el("strong","ppw-news-story-title",story.editorial?.headline??weeklyDisplayHeadline(story)),
        el("p","",official?story.summary:commentary??story.summary));
       if(editorialOpinion)item.append(editorialOpinion);
+      if(attribution)item.append(attribution);
       item.append(el("small","ppw-industry-muted",[story.promotionName,story.showName,
        "Year "+story.year,"Week "+story.week].filter(Boolean).join(" · ")));
 
