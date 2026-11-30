@@ -226,6 +226,7 @@ export function mountWorldHomePage(root:HTMLElement,scope:Scope,
   dismissAttentionBatch:attentionIds=>call("dismissAttentionBatch",{attentionIds}),
   openWrestler:personId=>openWrestlerDossier(root,scope,call,personId),
   planner:go("planner",()=>mountPlannerPage(root,scope,()=>mountWorldHomePage(root,scope))),
+  programmes:go("programmes",()=>mountProgrammePage(root,scope)),
   openUpcomingShow,
   openProgramme:(programmeId,lane)=>{
    if(onNavigate){
