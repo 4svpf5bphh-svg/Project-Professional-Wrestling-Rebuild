@@ -198,3 +198,8 @@ html[data-ppw-screen="home"] body:has(.v22-home) #account .ppw-shell-brand{flex:
  #game .ppw-home[data-office].v22-home .prestige .count{font-size:10px}
  #game .ppw-home[data-office].v22-home .hero .showname{margin-top:16px}
 }
+
+@media(max-width:430px){
+ #game .ppw-home[data-office].v22-home .hero{padding-bottom:8px}
+ #game .ppw-home[data-office].v22-home .hero .showname{margin-bottom:8px}
+}
