@@ -89,7 +89,10 @@ for(const width of [320,390]){
   await expect(page.getByLabel("Message from Dr Lena Winters"))
    .toContainText("contracted wrestlers are fatigued");
   await expect.poll(()=>read.length).toBe(2);
-  await expect(page.locator(".ppw-backstage-world-thread")).toBeVisible();
+  const thread=page.locator(".ppw-backstage-world-thread");
+  await expect(thread).toBeVisible();
+  await expect(thread).toHaveCSS("background-color","rgb(16, 35, 52)");
+  await expect(thread.locator(".ppw-backstage-phone-header")).toHaveCSS("background-color","rgb(16, 35, 52)");
   await page.getByRole("button",{name:"Back to messages"}).click();
   await page.getByRole("button",{name:"Free agents",exact:true}).click();
   await expect(page.locator(".ppw-backstage-world-contact")).toHaveCount(1);

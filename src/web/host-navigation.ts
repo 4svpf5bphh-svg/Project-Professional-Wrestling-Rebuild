@@ -87,7 +87,7 @@ interface HostMenuGroup{label:string;icon:string;destinations:readonly [HostSect
 export const HOST_MORE_GROUPS:readonly HostMenuGroup[]=[
  {label:"Show week",icon:"◫",destinations:[
   ["planner","Planner"],["gorilla","Gorilla Position"],["backstage","Backstage"],["results","Show Results"],["calendar","Calendar"],
-  ["programmes","Programmes"],["staff","Staff Office"],["showtime","Showtime"]]},
+  ["programmes","Programmes"],["staff","Staff Office"]]},
  {label:"Business",icon:"$",destinations:[
   ["business","Company"],["finances","Finances"],["commercials","Broadcasters & Sponsors"],
   ["ratings-war","Ratings War"],["business-standing","Standing"],["business-activity","Activity"],
@@ -97,11 +97,11 @@ export const HOST_MORE_GROUPS:readonly HostMenuGroup[]=[
   ["teams","Tag Teams"],["stables","Stables"],["connections","Connections"],
   ["tournaments","Tournaments"]]},
  {label:"World & history",icon:"◎",destinations:[
-  ["news","PPW Wire & Hot Tag"],["promotions","Promotions"],["broadcasts","Recent Broadcasts"],
+  ["news","PPW Wire & Dirt Sheets"],["promotions","Promotions"],["broadcasts","Recent Broadcasts"],
   ["records","Record Book"],["hall-of-fame","Hall of Fame"],["annual-awards","Annual Awards"],
   ["world-moments","World Moments"]]},
  {label:"Collection & rewards",icon:"★",destinations:[
-  ["wallet","KP Wallet"],["kayfabe","Kayfabe Points & Cosmetics"],["notifications","Notifications"],["legends","Legends Vault"],
+  ["wallet","KP Wallet"],["kayfabe","Presentation Studio"],["notifications","Notifications"],["legends","Legends Vault"],
   ["collection","My Collection"],["achievements","Trophy Room"],["admin","Admin"]]}
 ];
 

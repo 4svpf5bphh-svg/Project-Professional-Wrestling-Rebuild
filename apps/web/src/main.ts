@@ -391,7 +391,7 @@ function renderNavigation(section:HostSection){
  const tiles=el("div","ppw-v22-hub-tiles");essentials.append(tiles);drawer.append(essentials);
  const groups=el("div","ppw-nav-groups");
  const definitions=[
-  {label:"Show production",description:"Creative & live events",icon:"▤",tone:"cyan",ids:["planner","gorilla","results","calendar","programmes","showtime"]},
+  {label:"Show production",description:"Creative & live events",icon:"▤",tone:"cyan",ids:["planner","gorilla","results","calendar","programmes"]},
   {label:"Backstage",description:"People & staff",icon:"◉",tone:"violet",ids:["backstage","staff"]},
   {label:"Talent & titles",description:"Roster & championships",icon:"♛",tone:"gold",ids:HOST_MORE_GROUPS[2]!.destinations.map(x=>x[0])},
   {label:"Business",description:"Money & growth",icon:"↗",tone:"green",ids:HOST_MORE_GROUPS[1]!.destinations.map(x=>x[0])},
@@ -480,7 +480,12 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  if((section==="admin"&&!session.canManualAdvance&&!session.canAiBenchmark)||
   (section==="showtime"&&!session.canManualAdvance)){
   history.replaceState(null,"",hostSectionHash("home"));section="home";
+ }else if(section==="showtime"){
+  // Old bookmarks remain valid for an authorised operator; there is no
+  // separate player-facing World advancement workspace.
+  history.replaceState(history.state,"",hostSectionHash("admin"));section="admin";
  }
+ if(location.hash==="#/news/hot")history.replaceState(history.state,"",hostSectionHash("news"));
  markHostVisit();
  renderedHash=location.hash;
  lastRenderedSection=section;
@@ -534,7 +539,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  game.replaceChildren(view);
  if(!reduced&&section!=="card")view.classList.add("ppw-route-arrive");
  const back=()=>returnToPreviousScreen();
- const openShowtime=session.canManualAdvance?()=>openSection("showtime"):undefined;
+ const openShowtime=session.canManualAdvance?()=>openSection("admin"):undefined;
  const openResults=(showId:string)=>{
   if(!confirmLeavingBooking("results"))return;
   if(location.hash===hostSectionHash("results")&&
@@ -649,10 +654,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   case "gorilla":mountGorillaPage(view,scope,back);break;
   case "showtime":case "admin":{
    const context={csrfToken:session.csrfToken,back,
-    benchmarkOnly:!session.canManualAdvance&&!!session.canAiBenchmark,
-    showtime:section==="showtime"?{
-     book:()=>openSection("planner"),results:()=>openSection("results"),home:back,
-    }:undefined};
+    benchmarkOnly:!session.canManualAdvance&&!!session.canAiBenchmark};
    view.append(el("p","ppw-access-loading","Checking World readiness…"));
    void import("./operator-desks.js").then(({mountAdminCentre})=>{
     if(view.isConnected)return mountAdminCentre(view,context);

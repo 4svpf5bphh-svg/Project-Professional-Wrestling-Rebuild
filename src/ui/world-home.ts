@@ -348,10 +348,9 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   check.append(v22Icon("globe"),document.createTextNode(loading?"Checking status…":"World status"));
   check.setAttribute("aria-label","Check World status");check.disabled=loading;
   strip.append(check);
-  const showtime=actionButton("","",port.openShowtime??port.calendar);
-  showtime.append(v22Icon(port.openShowtime?"sliders":"calendar"),
-   document.createTextNode(port.openShowtime?"Showtime controls":"Calendar"));
-  strip.append(showtime);hero.append(strip);root.append(hero);
+  const calendar=actionButton("","",port.calendar);
+  calendar.append(v22Icon("calendar"),document.createTextNode("Calendar"));
+  strip.append(calendar);hero.append(strip);root.append(hero);
   if(bookingOpen&&!longTestWindow)startClock(detail,world,()=>{expiredOnScreen=key;draw();});
   if(progressedFrom){
    const status=el("p","ppw-home-week-notice",

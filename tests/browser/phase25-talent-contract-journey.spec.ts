@@ -54,6 +54,11 @@ test("320px Talent Market keeps talent visible, remembers scouting filters, and 
  await expect(page.getByRole("button",{name:"Men",exact:true})).toBeVisible();
  await expect(page.getByRole("button",{name:"Women",exact:true})).toBeVisible();
  await expect(page.getByLabel("Sort by")).toBeVisible();
+ await expect(page.getByRole("button",{name:"Refine filters"})).toHaveAttribute("aria-expanded","false");
+ await expect(page.getByRole("button",{name:"Champions",exact:true})).toBeHidden();
+ await page.getByRole("button",{name:"Refine filters"}).click();
+ await expect(page.getByRole("button",{name:"Champions",exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"Refine filters"}).click();
  await expect(page.getByLabel("Recruitment interest")).toBeHidden();
  await page.getByRole("button",{name:"Free agents"}).click();
  await expect(page.getByRole("button",{name:"Free agents"})).toHaveAttribute("aria-pressed","true");

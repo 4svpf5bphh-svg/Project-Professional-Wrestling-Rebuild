@@ -583,7 +583,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   // A quick Free Agents tap must not expand the advanced filter form.
   // The summary still displays the active count until the player opens it.
   refinements.open=filtersExpanded;
-  refinements.hidden=!quickFiltersOpen&&!filtersExpanded;
+  if(filter.view==="ROSTER")refinements.hidden=!quickFiltersOpen&&!filtersExpanded;
   const refineSummary=el("summary","",
    "Refine talent"+(enabled+attributeCount?
     " · "+(enabled+attributeCount)+" active":""));

@@ -949,7 +949,7 @@ test("small iPhones have four direct links and More at the bottom",async({page})
  await expect(nav).toBeHidden();
  await page.setViewportSize({width:390,height:844});
  await page.getByRole("button",{name:"More",exact:true}).click();
- await page.getByRole("link",{name:"PPW Wire & Hot Tag"}).click();
+ await page.getByRole("link",{name:"PPW Wire & Dirt Sheets"}).click();
  await expect(page).toHaveURL(/#\/news$/);
  await expect(nav).toBeHidden();
  expect(await overflow()).toBeLessThanOrEqual(1);
@@ -1028,7 +1028,7 @@ test("slow abandoned results cannot overwrite the next mobile workspace",async({
  await requested;
  const nav=page.getByRole("dialog",{name:"More"});
  await page.getByRole("button",{name:"More",exact:true}).click();
- await page.getByRole("link",{name:"PPW Wire & Hot Tag"}).click();
+ await page.getByRole("link",{name:"PPW Wire & Dirt Sheets"}).click();
  await expect(page).toHaveURL(/#\/news$/);
  releaseShow();
  await page.waitForTimeout(250);
@@ -2286,7 +2286,7 @@ for(const width of [320,390]){
   await expect(workspace).toHaveAttribute("aria-label","Wrestling World");
   await expect(workspace).toBeFocused();
   await page.getByRole("button",{name:"More",exact:true}).click();
-  await nav.getByRole("link",{name:"PPW Wire & Hot Tag"}).focus();
+  await nav.getByRole("link",{name:"PPW Wire & Dirt Sheets"}).focus();
   await page.keyboard.press("Enter");
   await expect(workspace).toHaveAttribute("aria-label","News");
   await expect(workspace).toBeFocused();

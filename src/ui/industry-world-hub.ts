@@ -170,7 +170,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     hash==="#/broadcasts"?"BROADCASTS":
     hash==="#/records"?"RECORDS":
     ["#/hall-of-fame","#/annual-awards","#/world-moments"].includes(hash)?"HERITAGE":
-    hash==="#/news/hot"?"HOT":hash==="#/news/dirt"?"DIRT":hash==="#/news"?"OFFICIAL":"STANDINGS";
+    hash==="#/news/dirt"?"DIRT":hash==="#/news"||hash==="#/news/hot"?"OFFICIAL":"STANDINGS";
  let view:IndustryHubView|null=null,loading=false,error="",
   active=routeView(route),search="",tier="ALL",sort:IndustryOrder="REACH";
  let watched:PublicCompletedShow|null=null,watching=false,watchError="";
@@ -474,8 +474,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    if(newsLayout){
     const nav=el("nav","ppw-industry-nav ppw-v22-media-tabs");
    nav.setAttribute("aria-label","News desks");
-   for(const [key,label] of [["OFFICIAL","Official News"],["DIRT","Dirt Sheets"],["HOT","Hot Tag"]] as const){
-    const b=btn(label,()=>{if(active===key)return;active=key;const hash=key==="HOT"?"#/news/hot":key==="DIRT"?"#/news/dirt":"#/news";if(location.hash!==hash)window.history.pushState(null,"",hash);render();void loadNews();root.querySelector<HTMLElement>('.ppw-v22-media-tabs [aria-current="page"]')?.focus({preventScroll:true});});
+   for(const [key,label] of [["OFFICIAL","Official News"],["DIRT","Dirt Sheets"]] as const){
+    const b=btn(label,()=>{if(active===key)return;const hash=key==="DIRT"?"#/news/dirt":"#/news";if(location.hash!==hash)location.hash=hash;else{active=key;render();void loadNews();}});
     b.setAttribute("aria-current",active===key?"page":"false");
     nav.append(b);
    }
@@ -624,7 +624,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    sortSelect.onchange=()=>{sort=sortSelect.value as IndustryOrder;drawCompanies();};
    drawCompanies();root.append(section);
     const network=el("section","ppw-v22-media-network");network.append(el("h2","","The PPW media network"));
-    for(const [kind,href,label,subtitle] of [["wire","#/news","PPW Wire","Official news"],["dirt","#/news/dirt","Dirt Sheets","Rumours"],["hot","#/news/hot","Hot Tag","Fan reaction"]] as const){
+    for(const [kind,href,label,subtitle] of [["wire","#/news","PPW Wire","Official news"],["dirt","#/news/dirt","Dirt Sheets","Rumours"]] as const){
      const link=el("a","ppw-v22-media-link") as HTMLAnchorElement;link.href=href;link.dataset.desk=kind;
      const image=document.createElement("img");image.src="/branding/arena-pulse/"+kind+".webp";image.alt=label;image.loading="lazy";
      link.append(image,el("span","",subtitle+" →"));network.append(link);
