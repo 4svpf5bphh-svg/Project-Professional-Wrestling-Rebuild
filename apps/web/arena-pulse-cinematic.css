@@ -60,3 +60,5 @@
 .ppw-launch-loading-track{width:96px;height:3px;background:#34576b;border-radius:3px;overflow:hidden}.ppw-launch-loading-track:after{content:"";display:block;width:50%;height:100%;background:#f8d98c;animation:ppw-launch-load 1.3s ease-in-out infinite alternate}@keyframes ppw-launch-load{to{transform:translateX(100%)}}
 @media(max-height:440px){.ppw-launch-logo{max-width:220px}.ppw-launch-tagline{margin:9px 0;font-size:19px}.ppw-launch-enter{position:relative;bottom:auto;margin-top:12px}.ppw-launch-note{display:none}}
 @media(prefers-reduced-motion:reduce){.ppw-launch-loading-track:after{animation:none}}
+
+.ppw-launch-subline{font:400 13px/1.4 system-ui;color:#adc6d7;margin:0 0 12px}

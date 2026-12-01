@@ -1,7 +1,7 @@
 name: V22 World visual review
 on:
   push:
-    branches: [arena-pulse/v22-complete]
+    branches: [arena-pulse/v22-complete, arena-pulse/v22-polish]
     paths:
       - 'tests/browser/v22-world-review.spec.ts'
       - 'src/ui/history-v22.ts'
@@ -11,6 +11,9 @@ on:
       - 'src/ui/kayfabe-desk.ts'
       - 'tests/browser/v22-control-review.spec.ts'
       - '.github/workflows/v22-world-review.yml'
+      - 'apps/web/**'
+      - 'src/ui/**'
+      - 'tests/browser/**'
 jobs:
   capture:
     runs-on: ubuntu-latest
@@ -24,7 +27,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run web:build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/browser/v22-world-review.spec.ts tests/browser/world-honours.spec.ts tests/browser/world-records.spec.ts tests/browser/achievements.spec.ts tests/browser/legends-vault.spec.ts tests/browser/v22-control-review.spec.ts tests/browser/kayfabe-points.spec.ts tests/browser/animated-event-posters.spec.ts tests/browser/broadcast-packages.spec.ts tests/browser/staff-office-themes.spec.ts tests/browser/admin-centre.spec.ts tests/browser/two-manager-host-access.spec.ts tests/browser/arena-pulse-shell.spec.ts tests/browser/backstage-certified-stories.spec.ts tests/browser/backstage-mentorship.spec.ts tests/browser/backstage-rivalry-handoff.spec.ts tests/browser/backstage-staff-story.spec.ts tests/browser/backstage-texting.spec.ts tests/browser/backstage-world-inbox.spec.ts tests/browser/iphone-host.spec.ts tests/browser/milestone7-promises.spec.ts tests/browser/phase47-commitment-recovery.spec.ts tests/browser/presentation-recovery.spec.ts tests/browser/phase50-media-edition-links.spec.ts tests/browser/public-spectator.spec.ts tests/browser/staff-office.spec.ts tests/browser/world-news.spec.ts tests/browser/v22-full-booking.spec.ts --workers=4
+      - run: npx playwright test tests/browser/v22-world-review.spec.ts tests/browser/world-honours.spec.ts tests/browser/world-records.spec.ts tests/browser/achievements.spec.ts tests/browser/legends-vault.spec.ts tests/browser/v22-control-review.spec.ts tests/browser/kayfabe-points.spec.ts tests/browser/animated-event-posters.spec.ts tests/browser/broadcast-packages.spec.ts tests/browser/staff-office-themes.spec.ts tests/browser/admin-centre.spec.ts tests/browser/two-manager-host-access.spec.ts tests/browser/arena-pulse-shell.spec.ts tests/browser/backstage-certified-stories.spec.ts tests/browser/backstage-mentorship.spec.ts tests/browser/backstage-rivalry-handoff.spec.ts tests/browser/backstage-staff-story.spec.ts tests/browser/backstage-texting.spec.ts tests/browser/backstage-world-inbox.spec.ts tests/browser/iphone-host.spec.ts tests/browser/milestone7-promises.spec.ts tests/browser/phase47-commitment-recovery.spec.ts tests/browser/presentation-recovery.spec.ts tests/browser/phase50-media-edition-links.spec.ts tests/browser/public-spectator.spec.ts tests/browser/staff-office.spec.ts tests/browser/world-news.spec.ts tests/browser/v22-full-booking.spec.ts tests/browser/ringside-review.spec.ts tests/browser/roster-quick-filters.spec.ts tests/browser/calendar-unified-week.spec.ts tests/browser/tournaments.spec.ts tests/browser/phase25-talent-contract-journey.spec.ts --workers=4
       - uses: actions/upload-artifact@v4
         if: always()
         with:

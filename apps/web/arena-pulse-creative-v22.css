@@ -189,11 +189,11 @@ body>.ppw-card-edit-shade :is(.ppw-guide-actions,.ppw-guide-booking[data-quick=t
 }
 
 /* Second pass: exact V22 shell and full editor hierarchy. */
-:is(html[data-ppw-screen=card],html[data-ppw-screen=planner],html[data-ppw-screen=programmes],html[data-ppw-screen=calendar],html[data-ppw-screen=staff]:has(.ppw-gorilla-desk)) body{
+:is(html[data-ppw-screen=card],html[data-ppw-screen=planner],html[data-ppw-screen=programmes],html[data-ppw-screen=calendar],html[data-ppw-screen=staff]:has(.ppw-gorilla-desk),html[data-ppw-screen=gorilla]) body{
  background:radial-gradient(ellipse at 85% 1%,#173b57 0,transparent 30%),linear-gradient(160deg,#08121e,#0b1724 60%,#08121e)!important;
 }
-:is(html[data-ppw-screen=card],html[data-ppw-screen=planner],html[data-ppw-screen=programmes],html[data-ppw-screen=calendar],html[data-ppw-screen=staff]:has(.ppw-gorilla-desk)) body #game{width:min(100%,510px);max-width:510px;margin-inline:auto;padding:0 14px;box-sizing:border-box}
-:is(html[data-ppw-screen=card],html[data-ppw-screen=planner],html[data-ppw-screen=programmes],html[data-ppw-screen=calendar],html[data-ppw-screen=staff]:has(.ppw-gorilla-desk)) body #game>.ppw-workspace{background:none!important;box-shadow:none!important;border:0!important;padding-inline:0!important}
+:is(html[data-ppw-screen=card],html[data-ppw-screen=planner],html[data-ppw-screen=programmes],html[data-ppw-screen=calendar],html[data-ppw-screen=staff]:has(.ppw-gorilla-desk),html[data-ppw-screen=gorilla]) body #game{width:min(100%,510px);max-width:510px;margin-inline:auto;padding:0 14px;box-sizing:border-box}
+:is(html[data-ppw-screen=card],html[data-ppw-screen=planner],html[data-ppw-screen=programmes],html[data-ppw-screen=calendar],html[data-ppw-screen=staff]:has(.ppw-gorilla-desk),html[data-ppw-screen=gorilla]) body #game>.ppw-workspace{background:none!important;box-shadow:none!important;border:0!important;padding-inline:0!important}
 #game .ppw-v22-booking-links{display:flex;gap:6px;flex-wrap:wrap}
 #game .ppw-v22-booking-links button{font-size:11px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0;color:#79d8e7!important;min-height:32px;min-width:0}
 #game .ppw-card-booking .ppw-card-show-identity .ppw-eyebrow{width:max-content;max-width:100%;border:1px solid #5ee0ee99;border-radius:6px;color:#a2f5ff!important;padding:5px 9px;font-size:9px!important;letter-spacing:1.7px;font-weight:800;background:#092638cc}
@@ -324,3 +324,8 @@ body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-v22-editor-primary:disabled{
 #game .ppw-card-booking :is(.ppw-card,.ppw-card-appearance-cost,.ppw-card-box-office){scroll-margin-bottom:170px;scroll-margin-top:15px}
 body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-check input[type=checkbox]{min-height:18px!important;width:18px!important;height:18px!important;flex:0 0 18px}
 body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-check{display:flex!important;align-items:center;gap:8px;padding:0!important}
+
+#game .ppw-v22-calendar-tabs{flex-wrap:wrap;overflow:visible}
+#game .ppw-v22-calendar-tabs button{min-width:0;flex:1 1 auto;min-height:44px!important;white-space:normal;line-height:1.25}
+#game .ppw-world-calendar :is(.ppw-calendar-view-tabs,.ppw-calendar-type-tabs){flex-wrap:wrap}
+#game .ppw-world-calendar :is(.ppw-calendar-view-tabs,.ppw-calendar-type-tabs) button{flex:1 1 auto;min-height:44px!important;white-space:normal}

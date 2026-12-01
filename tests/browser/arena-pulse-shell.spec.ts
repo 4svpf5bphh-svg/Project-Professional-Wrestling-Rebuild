@@ -42,7 +42,17 @@ for(const width of [320,390,430]){
   await expect(profile).toHaveCount(0);
   await expect(page.locator(".ppw-bottom-navigation .ppw-bottom-tab")).toHaveCount(5);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
-  await page.evaluate(()=>window.scrollTo(0,0));await page.getByRole("button",{name:"More",exact:true}).click();
+  const dock=page.locator(".ppw-bottom-navigation");
+  await page.evaluate(()=>{(document.activeElement as HTMLElement)?.blur();window.scrollTo(0,0);});
+  const maxScroll=await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight);
+  expect(maxScroll).toBeGreaterThan(40);
+  const fullHeight=(await dock.boundingBox())!.height;
+  await page.evaluate(()=>window.scrollTo(0,Math.min(240,document.documentElement.scrollHeight-innerHeight)));
+  await expect(dock).toHaveClass(/ppw-dock-compact/);await expect(dock.locator(".ppw-bottom-tab-label").first()).toBeHidden();
+  expect((await dock.boundingBox())!.height).toBeLessThan(fullHeight);
+  await page.screenshot({path:"test-results/v22-dock-compact-"+width+".png",animations:"disabled"});
+  await page.evaluate(()=>window.scrollTo(0,0));await expect(dock).not.toHaveClass(/ppw-dock-compact/);await expect(dock.locator(".ppw-bottom-tab-label").first()).toBeVisible();
+  await page.getByRole("button",{name:"More",exact:true}).click();
   const hub=page.getByRole("dialog",{name:"More"});await expect(hub).toBeVisible();await expect(hub.locator(".ppw-v22-hub-tiles button")).toHaveCount(6);await expect(hub.getByRole("button",{name:/Administration,/})).toHaveCount(0);
   await page.screenshot({path:"test-results/v22-management-hub-"+width+".png",animations:"disabled"});
   for(const [query,label] of [["Planner","Planner"],["Gorilla","Gorilla Position"],["Tape Library","Show Results"]]){await hub.getByRole("searchbox",{name:"Search management destinations"}).fill(query);await expect(hub.getByRole("link",{name:label,exact:true})).toBeVisible();}
@@ -51,5 +61,18 @@ for(const width of [320,390,430]){
   await hub.getByRole("button",{name:/Business, [0-9]+ destinations/}).click();await expect(hub.getByRole("link",{name:"Finances",exact:true})).toBeVisible();await expect(hub.getByRole("link",{name:"Contract Desk",exact:true})).toBeHidden();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog",{name:"More"})).toBeHidden();
+  // Fresh launch (not a deep link): hold the actual video in place so controls are inspectable.
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.addInitScript(()=>{const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this.closest(\'[data-cinematic-kind="opening"]\'))return Promise.resolve();return play.call(this);};});
+  await page.goto("/");
+  const intro=page.locator(".ppw-cinematic-dialog[data-cinematic-kind=opening]");await expect(intro).toBeVisible();
+  const sound=intro.getByRole("button",{name:"Sound off"});await sound.click();await expect(intro.getByRole("button",{name:"Sound on"})).toHaveAttribute("aria-pressed","true");
+  await page.screenshot({path:"test-results/v22-opening-video-"+width+".png",animations:"disabled"});
+  await intro.getByRole("button",{name:/Skip intro/}).click();
+  const splash=page.getByRole("dialog",{name:"PPW opening"});await expect(splash).toBeVisible();await expect(splash.getByRole("button")).toHaveCount(1);
+  await expect(splash.getByRole("img",{name:/PPW/})).toBeVisible();
+  await page.screenshot({path:"test-results/v22-opening-splash-"+width+".png",animations:"disabled"});
+  await splash.getByRole("button",{name:/Enter PPW/}).click();await expect(splash).toHaveCount(0);await expect(page.locator(".ppw-home-phase-tag")).toBeVisible();
+  await page.reload();await expect(page.locator(".ppw-home-phase-tag")).toBeVisible();await expect(intro).toHaveCount(0);
  });
 }

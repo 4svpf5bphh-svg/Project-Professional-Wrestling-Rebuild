@@ -314,12 +314,12 @@ let lastDockScroll=0,dockTravel=0;
 window.addEventListener("scroll",()=>{
  const y=Math.max(0,window.scrollY),delta=y-lastDockScroll;lastDockScroll=y;
  const bar=document.querySelector<HTMLElement>(".ppw-bottom-navigation");
- if(!bar||drawerExpanded||document.querySelector("dialog[open]")){dockTravel=0;return;}
- if(y<24){bar.classList.remove("ppw-dock-compact");dockTravel=0;return;}
+ if(!bar||drawerExpanded||document.querySelector("dialog[open],.ppw-card-edit-shade,.ppw-sheet-shade")){dockTravel=0;return;}
+ if(y<35){bar.classList.remove("ppw-dock-compact");dockTravel=0;return;}
  if(Math.sign(delta)!==Math.sign(dockTravel))dockTravel=0;
  dockTravel+=delta;
- if(dockTravel>24){bar.classList.add("ppw-dock-compact");dockTravel=0;}
- else if(dockTravel< -24){bar.classList.remove("ppw-dock-compact");dockTravel=0;}
+ if(dockTravel>22){bar.classList.add("ppw-dock-compact");dockTravel=0;}
+ else if(dockTravel< -18){bar.classList.remove("ppw-dock-compact");dockTravel=0;}
 },{passive:true});
 function renderNavigation(section:HostSection){
  navigation.replaceChildren();
@@ -632,7 +632,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   case "results":{
     const showId=readResultsHistory(history.state,scope.worldId,scope.promotionId);
     if(showId)void mountResultsPage(view,{...scope,showId},()=>history.back(),"previous screen",{
-     weekShows:session.overview.promotion.latestShows,openShow:openResults,
+     weekShows:session.overview.promotion.latestShows,openShow:openResults,openArchive:()=>openSection("results"),
     });
     else void mountResultsArchivePage(view,scope,back,openResults);
     break;
@@ -793,7 +793,7 @@ function presentOpening(){
   artwork.src="/branding/arena-pulse/launch-logo.svg";artwork.alt="PPW — Project Professional Wrestling";artwork.decoding="async";
   const finish=()=>{if(scene.open)scene.close();scene.remove();document.querySelector<HTMLElement>("#game > .ppw-workspace")?.focus({preventScroll:true});};
   const enter=button("Enter PPW →",finish);enter.className="ppw-launch-enter";
-  scene.append(el("div","ppw-launch-note","THE PROMOTER EXPERIENCE"),artwork,el("div","ppw-launch-edition","ARENA PULSE EDITION"),el("h1","ppw-launch-tagline","Your promotion.\nYour wrestling world."),enter);
+  scene.append(el("div","ppw-launch-note","THE PROMOTER EXPERIENCE"),artwork,el("div","ppw-launch-edition","ARENA PULSE EDITION"),el("h1","ppw-launch-tagline","Your promotion.\nYour wrestling world."),el("p","ppw-launch-subline","The next great show starts here."),enter);
   document.body.append(scene);
   scene.addEventListener("cancel",event=>{event.preventDefault();finish();});
   try{scene.showModal();enter.focus({preventScroll:true});}catch{finish();}

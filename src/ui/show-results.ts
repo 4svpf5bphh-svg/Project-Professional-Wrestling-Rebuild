@@ -69,7 +69,7 @@ function control(label:string,css:string,action:()=>void){
  button.type="button";button.className=css;button.textContent=label;
  button.onclick=action;return button;
 }
-export type ResultsNavigation={weekShows?:readonly CompletedWeekShow[];openShow?:(showId:string)=>void};
+export type ResultsNavigation={weekShows?:readonly CompletedWeekShow[];openShow?:(showId:string)=>void;openArchive?:()=>void;back?:()=>void};
 function showError(root:HTMLElement,e:unknown){
  root.replaceChildren(node("p","ppw-alert ppw-error",
   e instanceof Error?e.message:"Unable to load show results"));
@@ -801,14 +801,17 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   }
  }
  const full=node("section","ppw-results-page");full.dataset.page="full";
+ const reportHead=node("div","ppw-v22-ringside-intro");
+ const top=node("header","ppw-v22-ringside-top");
+ const copy=node("div","");copy.append(node("span","ppw-eyebrow","PPW / BROADCAST CENTRE"),node("h1","","Ringside"));if(navigation?.openArchive)copy.append(control("Tape Library →","ppw-v22-ringside-archive",navigation.openArchive));top.append(copy);if(navigation?.back){const back=control("‹","ppw-v22-ringside-back",navigation.back);back.setAttribute("aria-label","Back to previous screen");top.append(back);}
  const masthead=node("section","ppw-ringside-masthead");
  const showType=show.bookingClass==="PREMIUM"?"PPV":show.audience?.format==="TV"?"TV":"Live event";
  masthead.append(node("span","ppw-ringside-certification","Certified · "+showType),
   node("span","","Year "+show.year+" · Week "+show.week),
   node("strong","ppw-ringside-crowd",Math.round(show.crowdResponse)+"/100 crowd"));
- full.append(masthead);
- if(premiumOpening)full.append(premiumOpening);
- else if(televisionOpening)full.append(televisionOpening);
+ reportHead.append(masthead);
+ if(premiumOpening)reportHead.append(premiumOpening);
+ else if(televisionOpening)reportHead.append(televisionOpening);
  else{
   const identity=node("header","ppw-results-show-intro ppw-ringside-marquee");
   if(show.bookingClass==="PREMIUM")identity.classList.add("ppw-results-premium-intro");
@@ -820,7 +823,9 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   name.append(node("p","",show.promotionName??"PPW"),
    node("h1","",show.showName??"The completed show"));
   identity.append(name);
-  full.append(identity);
+  reportHead.append(identity);
+  // Standard broadcasts use their real event artwork, not a fictitious video or purchased package.
+  televisionOpening=identity;identity.classList.add("ppw-v22-standard-opening");
  }
  const opening=premiumOpening??televisionOpening;
  let stopOpening=()=>{};
@@ -847,7 +852,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
  for(const [label,value] of signals){
   const tile=node("div","ppw-pulse-night-metric");tile.append(node("strong","",value),node("span","",label));ribbon.append(tile);
  }
- full.append(ribbon);
+ reportHead.append(ribbon);
  if(audiencePanel)full.append(audiencePanel);
  if(audienceExplanation)full.append(audienceExplanation);
  if(featured.length)full.append(highlights);
@@ -1015,7 +1020,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
  sections.append(fullShowTab,postShowTab);
  const related=(show.weekShows??navigation?.weekShows)?.filter(item=>item.year===show.year&&item.week===show.week)??[];
  const shows=node("nav","ppw-ringside-week");shows.setAttribute("aria-label","Certified shows this week");
- if(navigation?.openShow&&related.length>1){
+ if(navigation?.openShow&&related.length){
   for(const item of related){
    const format=item.bookingClass==="PREMIUM"?"PPV":item.broadcastFormat??"Live event";
    const label=node("span","ppw-ringside-week-format",format);
@@ -1026,7 +1031,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    link.append(label,node("strong","",item.showName));shows.append(link);
   }
  }
- root.replaceChildren(...(shows.childElementCount?[shows]:[]),sections,full,after);
+ root.replaceChildren(top,...(shows.childElementCount?[shows]:[]),reportHead,sections,full,after);
  changePage=(index:1|2)=>{
   full.hidden=index!==1;
   after.hidden=index!==2;

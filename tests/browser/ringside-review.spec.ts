@@ -804,6 +804,7 @@ test("430px Ringside makes event motion optional and keeps the title result and 
  await page.goto("/#/results");
  await page.getByRole("button",{name:/Read ringside report/}).tap();
  const opening=page.locator(".ppw-ringside-opening");
+ await expect(page.getByRole("heading",{name:"Ringside",exact:true})).toBeVisible();await expect(page.getByRole("button",{name:/Tape Library/})).toBeVisible();
  const title=page.locator(".ppw-ringside-title-change");
  await expect(title).toContainText("Kenny Omega captures World Title from Samoa Joe");
  await expect(title.locator("img")).toHaveAttribute("src","/belts/aew-world.svg");

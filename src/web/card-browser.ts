@@ -850,7 +850,7 @@ export async function mountResultsPage(root:HTMLElement,scope:Scope,onBack?:()=>
   },
   openWrestler:personId=>openWrestlerDossier(root,scope,createCardClient(scope),personId),
   openProgrammes:personId=>openFocusedProgrammes(root,scope,personId),
-  navigation,
+  navigation:{...navigation,back:onBack,openArchive:navigation?.openArchive??(()=>void mountResultsArchivePage(root,scope,onBack,navigation?.openShow))},
   commentary:async()=>{
    const res=await fetch("/api/results-commentary",{
     method:"POST",credentials:"same-origin",

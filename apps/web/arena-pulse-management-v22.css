@@ -193,3 +193,6 @@ html[data-ppw-screen=backstage] #game .ppw-messenger-inbox .ppw-persona-header h
 #game .ppw-v22-connection-selection>strong{font-size:17px;overflow-wrap:break-word}
 html[data-ppw-screen=backstage] body{background:#0b1724!important}
 html[data-ppw-screen=backstage] #game{background:#0b1724!important}
+
+#game :is(.ppw-v22-business-tabs,.ppw-contract-tabs,.ppw-staff-nav){flex-wrap:wrap!important;overflow:visible!important}
+#game :is(.ppw-v22-business-tabs,.ppw-contract-tabs,.ppw-staff-nav)>button{flex:1 1 auto;min-width:0;white-space:normal;min-height:44px!important}
