@@ -125,6 +125,7 @@ function renderGenerationTrace(root:HTMLElement,trace:GenerationTrace,review:Rec
   textDisclosure("Which card came from where",JSON.stringify(origins,null,2)));
 }
 type Context={csrfToken:string;benchmarkOnly?:boolean;back?:()=>void;
+ worldNavigation?:{book():void;results():void;home():void};
  showtime?:{book():void;results():void;home():void}};
 const el=(tag:string,cls="",text="")=>{
  const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;
@@ -978,19 +979,20 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
   world.append(status,actions,info);
   const stages=el("section","ct-panel");stages.append(el("h2","","World processing stages"));const phase=ready.phase;const stageData:[string,boolean,boolean][]=[["Booking clearance",ready.cleared!==null&&ready.cleared>=ready.submitted&&phase!=="OPEN",phase==="OPEN"],["Resolve submitted shows",phase!=="OPEN"&&ready.detailedResolved>=ready.submitted,phase!=="OPEN"&&ready.detailedResolved<ready.submitted],["Certify results",ready.certified!==null&&ready.certified>=ready.submitted&&phase!=="OPEN",phase!=="OPEN"&&ready.certified!==null&&ready.certified<ready.submitted],["World editorial",!!progress&&progress.completed>=progress.total,phase==="UPDATING"],["Publish the next week",false, false]];for(const [i,[label,done,current]] of stageData.entries()){const row=el("div","ct-stage");row.dataset.state=done?"done":current?"current":"pending";row.append(el("i","",done?"✓":String(i+1)),el("span","",label));stages.append(row);}world.append(stages);
   if(focusStatus)heading.focus({preventScroll:true});
-  if(showtime){
+  const worldNavigation=ctx.worldNavigation??showtime;
+  if(worldNavigation){
    const follow=el("nav","ppw-showtime-follow-up");
    follow.setAttribute("aria-label","After World readiness");
    const destinations:[[string,()=>void],[string,()=>void]]=publishedWeek?
-    [["See certified results",showtime.results],["Return to Home",showtime.home]]:
-    [["Return to Booking Room",showtime.book],["Return to Home",showtime.home]];
+    [["See certified results",worldNavigation.results],["Return to Home",worldNavigation.home]]:
+    [["Return to Booking Room",worldNavigation.book],["Return to Home",worldNavigation.home]];
    for(const [label,open] of destinations){
     const next=el("button","ppw-admin-secondary",label) as HTMLButtonElement;
     next.type="button";next.onclick=open;follow.append(next);
    }
    world.append(follow);
-   return;
   }
+  if(showtime)return;
   world.append(el("p","ppw-admin-small",
    "No automatic World advance or reset. Only your explicit Advance Week action moves the clock."));
   if(!data)return;

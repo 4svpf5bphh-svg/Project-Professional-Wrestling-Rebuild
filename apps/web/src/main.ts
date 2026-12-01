@@ -654,7 +654,8 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   case "gorilla":mountGorillaPage(view,scope,back);break;
   case "admin":{
    const context={csrfToken:session.csrfToken,back,
-    benchmarkOnly:!session.canManualAdvance&&!!session.canAiBenchmark};
+    benchmarkOnly:!session.canManualAdvance&&!!session.canAiBenchmark,
+    worldNavigation:session.canManualAdvance?{book:()=>openSection("planner"),results:()=>openSection("results"),home:()=>openSection("home")}:undefined};
    view.append(el("p","ppw-access-loading","Checking World readiness…"));
    void import("./operator-desks.js").then(({mountAdminCentre})=>{
     if(view.isConnected)return mountAdminCentre(view,context);

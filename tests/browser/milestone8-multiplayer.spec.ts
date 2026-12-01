@@ -47,6 +47,8 @@ test("two signed managers retain private cards through World readiness and venue
    await signIn(rival,rivalManagerId,"Atlas Wrestling");
    await expect(rival.getByText("Match still to book",{exact:false})).toHaveCount(0);
    await expect(rival.getByRole("button",{name:"Showtime controls"})).toHaveCount(0);
+    await rival.goto(host.origin+"/#/admin");await expect(rival).toHaveURL(/#\/home$/);
+    await expect(rival.getByRole("button",{name:"Advance Week",exact:true})).toHaveCount(0);
 
    async function saveAndConfirm(manager:Page,scope:string,showId:string,people:string[]){
     const session=await (await manager.request.get(host.origin+"/api/session")).json();

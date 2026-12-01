@@ -14,5 +14,12 @@ test("V22 controls render real authenticated pages and keep actions owner-scoped
  await page.goto("/#/notifications");await expect(page.getByText("Will Ospreay · Renewal")).toBeVisible();await shot("notifications");await page.getByRole("button",{name:"Mark all read"}).click();await expect.poll(()=>marked.sort()).toEqual(["offer-1","title-1"]);await page.getByRole("button",{name:"Unread",exact:true}).click();await expect(page.getByText("Will Ospreay · Renewal")).toHaveCount(0);await expect(page.getByText("Card needs attention")).toBeVisible();
  await page.getByRole("button",{name:"Promoter profile",exact:true}).click();await expect(page.getByRole("dialog",{name:"Promoter profile"})).toBeVisible();await shot("account");await page.getByRole("button",{name:"Close",exact:true}).click();
  await page.goto("/#/showtime");await expect(page).toHaveURL(/#\/admin$/);await expect(page.getByRole("heading",{name:"World processing stages"})).toBeVisible();await expect(page.getByRole("heading",{name:"Control Room"})).toBeVisible();await expect(page.getByRole("button",{name:"Advance Week"})).toBeVisible();await shot("admin");
+ await expect(page.getByRole("button",{name:"See certified results"})).toHaveCount(0);
+ await expect(page.getByRole("button",{name:"Return to Booking Room"})).toBeVisible();
+ await page.route("**/api/playtest-week",r=>r.fulfill({json:{status:"PUBLISHED",steps:[],blockers:[]}}));
+ page.once("dialog",dialog=>dialog.accept());await page.getByRole("button",{name:"Advance Week",exact:true}).click();
+ await expect(page.getByRole("button",{name:"See certified results"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Return to Booking Room"})).toHaveCount(0);
+ await page.getByRole("button",{name:"See certified results"}).click();await expect(page).toHaveURL(/#\/results$/);
 });
 test("V22 onboarding uses the existing private login form",async({page},info)=>{await page.setViewportSize({width:390,height:844});await page.route("**/api/session",r=>r.fulfill({status:401,json:{error:"Sign in"}}));await page.goto("/");await expect(page.getByRole("heading",{name:"Enter the locker room"})).toBeVisible();await expect(page.getByRole("textbox",{name:"Private access code"})).toBeVisible();await page.screenshot({path:info.outputPath("onboarding-actual.png"),animations:"disabled"});});
