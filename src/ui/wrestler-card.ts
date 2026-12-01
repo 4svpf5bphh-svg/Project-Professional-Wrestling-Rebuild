@@ -38,6 +38,8 @@ export function createWrestlerCard(p:WrestlerCardModel,options:{
  label?:string;onSelect?:()=>void;disabled?:boolean;
  compact?:boolean;
  showPortrait?:boolean;
+ /** Metrics shown by the parent card lens must not be repeated in its identity. */
+ hideOverness?:boolean;hideStatus?:boolean;
 }):HTMLElement{
  const selectable=!!options.onSelect;
  const root=document.createElement(selectable?"button":"div");
@@ -95,7 +97,7 @@ export function createWrestlerCard(p:WrestlerCardModel,options:{
  const identity=[p.gimmickId?wrestlerLabel(p.gimmickId):null,
   p.primaryStyle?wrestlerLabel(p.primaryStyle):null].filter(Boolean);
  if(identity.length)copy.append(span("ppw-wrestler-identity",identity.join(" · ")));
- if(typeof p.overness==="number"){
+ if(typeof p.overness==="number"&&!options.hideOverness){
   const score=span("ppw-wrestler-overness","OVER "+Math.round(p.overness));
   score.title="Overness: live crowd connection, separate from popularity and momentum";
   copy.append(score);
@@ -135,7 +137,7 @@ export function createWrestlerCard(p:WrestlerCardModel,options:{
  const footer=span("ppw-wrestler-status",options.label??p.status??"");
  footer.setAttribute("aria-live","off");
  if(p.reason&&p.available===false)footer.title=wrestlerLabel(p.reason);
- if((options.label??p.status)?.trim()){
+ if(!options.hideStatus&&(options.label??p.status)?.trim()){
   badges.append(footer);
   if(options.context==="BOOKING"&&p.available===false)
    footer.classList.add("ppw-wrestler-status-blocked");

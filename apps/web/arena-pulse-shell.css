@@ -86,3 +86,13 @@ body:has(.ppw-bottom-navigation) { padding-bottom:calc(90px + env(safe-area-inse
 @media(prefers-reduced-motion:reduce) {
  #ppw-account-profile *, .ppw-bottom-navigation * { animation:none!important; transition:none!important; }
 }
+
+/* Shrink on sustained downward scrolling, restore on upward scrolling. Keep the
+   document's bottom reserve fixed to avoid scroll-position feedback loops. */
+.ppw-bottom-navigation{transition:width .18s ease,padding .18s ease}
+.ppw-bottom-navigation.ppw-dock-compact{width:min(340px,calc(100% - 35px));padding:3px}
+.ppw-bottom-navigation.ppw-dock-compact .ppw-bottom-tab{min-height:44px;gap:0;padding:3px}
+.ppw-bottom-navigation.ppw-dock-compact .ppw-bottom-tab-label{display:none}
+.ppw-bottom-navigation.ppw-dock-compact:focus-within{width:min(540px,calc(100% - 24px))}
+.ppw-bottom-navigation.ppw-dock-compact:focus-within .ppw-bottom-tab-label{display:block}
+@media(prefers-reduced-motion:reduce){.ppw-bottom-navigation{transition:none}}

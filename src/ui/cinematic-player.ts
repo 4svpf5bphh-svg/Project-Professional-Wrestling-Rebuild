@@ -64,19 +64,20 @@ export function playCinematic(kind:CinematicKind,onFinish?:(fallback:boolean)=>v
   if(previous?.isConnected)previous.focus({preventScroll:true});
   if(notify)onFinish?.(fallback);
  };
- const skip=button("Skip cinematic",()=>finish(false));
+ const skip=button(kind==="opening"?"Skip intro ›":"Skip cinematic",()=>finish(false));skip.className="ppw-cinematic-skip";
  const sound=button("Sound off",()=>{
   video.muted=!video.muted;sound.textContent=video.muted?"Sound off":"Sound on";
   sound.setAttribute("aria-pressed",String(!video.muted));
  });
- sound.setAttribute("aria-pressed","false");
- const play=button("Play video",()=>{
+ sound.setAttribute("aria-pressed","false");sound.className="ppw-cinematic-sound";
+ const play=button(kind==="opening"?"Play opening":"Play video",()=>{
   void video.play().catch(()=>{if(!settled){status.textContent="Playback unavailable. Skip to the reveal.";play.hidden=false;}});
  });
- play.hidden=true;
+ play.hidden=true;play.className="ppw-cinematic-play";
  const controls=el("div","ppw-cinematic-controls");
  controls.append(sound,play,skip);
  dialog.append(el("h2","ppw-cinematic-title",titles[kind]),video,status,controls);
+ if(kind==="opening"){const track=el("div","ppw-cinematic-progress");track.setAttribute("aria-hidden","true");const fill=el("span","");track.append(fill);dialog.append(track);video.addEventListener("timeupdate",()=>{if(Number.isFinite(video.duration)&&video.duration>0)fill.style.width=(100*video.currentTime/video.duration)+"%";});}
  active={cancel:()=>finish(false,false)};
  dialog.addEventListener("cancel",e=>{e.preventDefault();finish(false);});
  dialog.addEventListener("close",()=>finish(false));

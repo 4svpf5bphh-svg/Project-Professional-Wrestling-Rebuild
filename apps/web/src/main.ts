@@ -283,7 +283,7 @@ function sectionLink(label:string,section:HostSection,cls:string){
  return link;
 }
 function decorateTab(tab:HTMLElement,key:HostNavTab,label:string){
- tab.dataset.tab=key;
+ tab.dataset.tab=key;tab.setAttribute("aria-label",label);
  const art=el("span","ppw-bottom-tab-glyph");
  art.append(departmentIcon(key));
  tab.replaceChildren(art,el("span","ppw-bottom-tab-label",label));
@@ -308,8 +308,19 @@ function renderBottomNavigation(section:HostSection){
  more.className="ppw-bottom-tab";more.setAttribute("aria-haspopup","dialog");
  more.setAttribute("aria-controls","navigation");
  decorateTab(more,"more","More");bar.append(more);
- document.body.append(bar);
+ document.body.append(bar);lastDockScroll=window.scrollY;dockTravel=0;
 }
+let lastDockScroll=0,dockTravel=0;
+window.addEventListener("scroll",()=>{
+ const y=Math.max(0,window.scrollY),delta=y-lastDockScroll;lastDockScroll=y;
+ const bar=document.querySelector<HTMLElement>(".ppw-bottom-navigation");
+ if(!bar||drawerExpanded||document.querySelector("dialog[open]")){dockTravel=0;return;}
+ if(y<24){bar.classList.remove("ppw-dock-compact");dockTravel=0;return;}
+ if(Math.sign(delta)!==Math.sign(dockTravel))dockTravel=0;
+ dockTravel+=delta;
+ if(dockTravel>24){bar.classList.add("ppw-dock-compact");dockTravel=0;}
+ else if(dockTravel< -24){bar.classList.remove("ppw-dock-compact");dockTravel=0;}
+},{passive:true});
 function renderNavigation(section:HostSection){
  navigation.replaceChildren();
  document.querySelector("#ppw-drawer-backdrop")?.remove();
@@ -433,7 +444,7 @@ function showFirstShowGuideFor(promotionId:string){
 function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  if(!session?.overview?.promotion)return;
  closeCinematic();closeAccountProfile();
- document.querySelector(".ppw-opening")?.remove();
+ document.querySelector(".ppw-launch-splash")?.remove();
  document.documentElement.dataset.ppwPromotion=promotionBrand(session.overview.promotion.name).key;
  let section=readHostSection(location.hash);
  if(section==="card"&&!readBookingHistory(history.state,session.worldId,session.overview.promotion.id)){
@@ -674,7 +685,7 @@ window.addEventListener("ppw:open-backstage",event=>{
 async function loadSession(){
  const sequence=++sessionReadSequence;
  closeCinematic();closeAccountProfile();
- document.querySelector(".ppw-opening")?.remove();
+ document.querySelector(".ppw-launch-splash")?.remove();
  pendingBackstageThread=null;pendingLegends=null;
  lastRenderedSection=null;backstageReturnSection="home";
  clearBookingFocus();clearTitleChallengeFocus();clearLegendRevealPortal();
@@ -685,7 +696,7 @@ async function loadSession(){
  account.replaceChildren();navigation.replaceChildren();navigation.hidden=true;
  document.querySelector('.ppw-bottom-navigation')?.remove();
  delete document.documentElement.dataset.ppwScreen;
- game.replaceChildren(el("p","ppw-access-loading","Opening your promotion…"));
+ const loading=el("section","ppw-launch-loading");loading.setAttribute("role","status");const mark=document.createElement("img");mark.src="/branding/arena-pulse/launch-logo.svg";mark.alt="PPW";loading.append(mark,el("span","ppw-launch-edition","ARENA PULSE EDITION"),el("p","","Opening your promotion…"),el("span","ppw-launch-loading-track"));game.replaceChildren(loading);
  try{
   const r=await fetch("/api/session",{credentials:"same-origin",
    cache:"no-store"});
@@ -774,20 +785,16 @@ function presentOpening(){
   if(!session||session.worldId!==scope.worldId||session.playerId!==scope.playerId||
    session.overview.promotion?.id!==promotionId||
    (location.hash!==""&&location.hash!=="#/"))return;
-  const scene=el("section","ppw-opening");
+  const scene=document.createElement("dialog");scene.className="ppw-launch-splash";
   scene.setAttribute("aria-label","PPW opening");
-  const artwork=document.createElement("img");
-  artwork.className="ppw-opening-art";
-  artwork.src="/branding/ppw-intro-stage.webp";
-  artwork.alt="PPW — Project Professional Wrestling";
-  artwork.decoding="async";artwork.loading="eager";
-  const finish=()=>{scene.remove();};
-  const enter=button("Continue to PPW →",finish);
-  enter.className="ppw-opening-skip";
-  scene.append(artwork,enter);
+  const artwork=document.createElement("img");artwork.className="ppw-launch-logo";
+  artwork.src="/branding/arena-pulse/launch-logo.svg";artwork.alt="PPW — Project Professional Wrestling";artwork.decoding="async";
+  const finish=()=>{if(scene.open)scene.close();scene.remove();document.querySelector<HTMLElement>("#game > .ppw-workspace")?.focus({preventScroll:true});};
+  const enter=button("Enter PPW →",finish);enter.className="ppw-launch-enter";
+  scene.append(el("div","ppw-launch-note","THE PROMOTER EXPERIENCE"),artwork,el("div","ppw-launch-edition","ARENA PULSE EDITION"),el("h1","ppw-launch-tagline","Your promotion.\nYour wrestling world."),enter);
   document.body.append(scene);
-  scene.addEventListener("keydown",event=>{if(event.key==="Escape")finish();});
-  enter.focus();
+  scene.addEventListener("cancel",event=>{event.preventDefault();finish();});
+  try{scene.showModal();enter.focus({preventScroll:true});}catch{finish();}
  };
  // Start the approved film before creating the splash. Muted inline
  // playback is attempted on launch; the player already has a manual Play

@@ -57,9 +57,9 @@ html:is([data-ppw-screen=business],[data-ppw-screen=finances],[data-ppw-screen=c
 #game .ppw-pulse-payroll>.ppw-eyebrow{font-size:10px!important;color:#79d8e7!important}
 #game .ppw-pulse-payroll>strong{font-size:31px!important;letter-spacing:-1px}
 #game .ppw-pulse-payroll .ppw-contract-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0}
-#game .ppw-pulse-payroll .ppw-contract-metric{background:#102437!important;border:1px solid #35526a!important;border-radius:10px;padding:8px}
-#game .ppw-pulse-payroll .ppw-contract-metric span{font-size:9px!important}
-#game .ppw-pulse-payroll .ppw-contract-metric strong{font-size:21px!important}
+#game .ppw-pulse-payroll .ppw-contract-metric{background:#102437!important;border:1px solid #35526a!important;border-radius:10px;padding:8px;color:#edf6ff!important;box-shadow:none!important}
+#game .ppw-pulse-payroll .ppw-contract-metric span{font-size:10px!important;color:#b9cddb!important;overflow-wrap:normal}
+#game .ppw-pulse-payroll .ppw-contract-metric strong{font-size:21px!important;color:#edf6ff!important}
 #game .ppw-pulse-payroll .ppw-contract-exposure{margin:9px 0 0!important;padding:10px!important;background:#102437!important;border-radius:11px!important}
 #game .ppw-contract-exposure summary{font-size:11px!important;color:#d7e7f3!important}
 #game .ppw-contract-card>summary{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:12px!important}
@@ -80,7 +80,7 @@ html:is([data-ppw-screen=business],[data-ppw-screen=finances],[data-ppw-screen=c
 #game .ppw-v22-office-link small{font-size:11px;font-weight:500;color:#a7bacb}
 #game .ppw-staff-overview-grid{gap:7px}
 #game .ppw-staff-overview-metric{padding:9px 6px!important;background:#132638!important;border:1px solid #35526a!important;border-radius:12px!important;box-shadow:none!important}
-#game .ppw-staff-overview-metric strong{font-size:18px!important;letter-spacing:-.5px;overflow-wrap:anywhere}
+#game .ppw-staff-overview-metric strong{font-size:clamp(13px,4vw,18px)!important;letter-spacing:-.3px;white-space:nowrap;overflow:visible;text-overflow:clip}
 #game .ppw-staff-overview-metric small{font-size:9px!important}
 #game .ppw-messenger-inbox .ppw-backstage-inbox{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 #game .ppw-v22-inbox-search{display:flex;align-items:center;gap:10px;padding:0 11px;background:#132638;border:1px solid #426078;border-radius:14px;margin:9px 0}
@@ -176,3 +176,10 @@ html[data-ppw-screen=backstage] #game .ppw-promise-card[data-status=broken] .ppw
 @media(max-width:345px){#game .ppw-staff-market .ppw-staff-departments{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}#game .ppw-staff-market .ppw-staff-departments>button{min-width:0!important;min-height:44px!important;font-size:12px!important;padding-inline:3px!important}html[data-ppw-screen=staff] #game{padding-inline:8px!important}#game .ppw-staff-market{padding-inline:6px!important}}
 
 html[data-ppw-screen=backstage] #game .ppw-messenger-inbox .ppw-persona-header h1{color:#f3f7fb!important}
+
+@media(max-width:380px){#game .ppw-staff-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#game .ppw-staff-overview-metric:last-child{grid-column:1/-1}#game .ppw-staff-overview-metric small{letter-spacing:0;overflow-wrap:normal;white-space:normal}}
+#game .ppw-v22-market .ppw-talent-search{grid-template-columns:21px minmax(0,1fr) auto!important;align-items:center;gap:6px}
+#game .ppw-v22-market .ppw-talent-search .ppw-v22-search-icon{margin:0}
+#game .ppw-v22-market .ppw-talent-search>button{min-width:64px;min-height:44px;padding:8px;font-size:12px}
+#game .ppw-v22-market .ppw-talent-sort-row select{font-size:13px!important;padding:6px!important}
+#game .ppw-v22-market .ppw-talent-chip-row{flex-wrap:wrap!important;overflow:visible}

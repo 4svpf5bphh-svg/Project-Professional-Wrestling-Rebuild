@@ -140,7 +140,6 @@
 #game .ppw-v22-roster-card .ppw-wrestler-identity{font-size:9px!important}
 #game .ppw-v22-roster-card .ppw-wrestler-championship-titles{font-size:9px!important}
 #game .ppw-v22-roster-card .ppw-wrestler-fans{font-size:9px!important}
-#game .ppw-v22-roster-card .ppw-v22-duplicate-dates{font-size:8px!important;padding:1px 3px!important;background:transparent!important;border:0!important;color:#b5d1df!important}
 .ppw-v22-sort-sheet{width:min(94vw,460px);max-height:85dvh;overflow:auto;background:#12263a;color:#f3f7fb;border:1px solid #426077;border-radius:20px;padding:15px}
 .ppw-v22-sort-sheet::backdrop{background:#06101cd9}.ppw-v22-sort-sheet h2{font-size:19px}.ppw-v22-sort-sheet button{display:block;width:100%;min-height:44px;padding:8px 12px;text-align:left;margin:4px 0;border:1px solid #35526a;border-radius:10px;color:#f3f7fb;background:#20374c;font-weight:700}.ppw-v22-sort-sheet button[aria-pressed=true]{border-color:#75d5ed;color:#b7effb}
 body>.ppw-profile-overlay.ppw-wrestler-profile{background:radial-gradient(ellipse at 90% 0,#183a54,transparent 48%),#0c1825!important;color:#f3f7fb!important}

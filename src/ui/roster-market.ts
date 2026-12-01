@@ -70,7 +70,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
  // Like the booking picker, these act on the loaded roster page only.
  // Server-backed division, role, search and sort remain comprehensive.
  const quickChips=new Set<"AVAILABLE"|"FACE"|"HEEL"|"POPULAR"|"DATES"|"CHAMPIONS">();
- let querySerial=0;
+ let querySerial=0,restoreSortFocus=false;
  function pick(next:Partial<DirectoryFilter>){
   filter={...filter,...next,offset:0};void load();
  }
@@ -83,7 +83,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   }catch(e){
    if(current!==querySerial)return;
    error=e instanceof Error?e.message:"Could not load wrestler directory";
-  }finally{if(current===querySerial){loading=false;render();}}
+  }finally{if(current===querySerial){loading=false;render();if(restoreSortFocus){restoreSortFocus=false;root.querySelector<HTMLElement>('[aria-label="Sort wrestlers"]')?.focus({preventScroll:true});}}}
  }
  const numbers=(box:HTMLElement,caption:string,initial:number,min:number,max:number,
   onchange:(n:number)=>void)=>{
@@ -556,8 +556,8 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   if(filter.view==="ROSTER"){
    const sorting=btn("↗",()=>{
     const sheet=document.createElement("dialog");sheet.className="ppw-v22-sort-sheet";sheet.setAttribute("aria-label","Sort wrestlers");sheet.append(el("h2","","Sort wrestlers"));
-    for(const [id,label] of sortOptions){const choice=btn(label,()=>{sheet.close();pick({sort:id});});choice.setAttribute("aria-pressed",String(filter.sort===id));sheet.append(choice);}
-    sheet.append(btn("Done",()=>sheet.close()));sheet.onclose=()=>{sheet.remove();sorting.focus();};document.body.append(sheet);sheet.showModal();
+    for(const [id,label] of sortOptions){const choice=btn(label,()=>{restoreSortFocus=true;sheet.close();pick({sort:id});});choice.setAttribute("aria-pressed",String(filter.sort===id));sheet.append(choice);}
+    sheet.append(btn("Done",()=>sheet.close()));sheet.onclose=()=>{sheet.remove();if(!restoreSortFocus)root.querySelector<HTMLElement>('[aria-label="Sort wrestlers"]')?.focus({preventScroll:true});};document.body.append(sheet);sheet.showModal();
    });sorting.setAttribute("aria-label","Sort wrestlers");sorting.title=sortOptions.find(x=>x[0]===filter.sort)?.[1]??"Name";
    const more=btn("☷",()=>{quickFiltersOpen=!quickFiltersOpen;render();root.querySelector<HTMLButtonElement>(".ppw-v22-filter-toggle")?.focus({preventScroll:true});});more.classList.add("ppw-v22-filter-toggle");more.setAttribute("aria-label","Refine filters");more.setAttribute("aria-expanded",String(quickFiltersOpen));
    sortRow.append(sorting,more);controls.dataset.expanded=String(quickFiltersOpen);
@@ -704,7 +704,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     p.availability==="FREE_AGENT"?"FREE AGENT":"NON-EXCLUSIVE";
    if(filter.view==="ROSTER"){
     const card=createWrestlerCard({...p,status:label},{
-     context:"ROSTER",label,onSelect:()=>{if(!comparing){port.openWrestler(p.personId,"ROSTER");return;}if(compared.has(p.personId))compared.delete(p.personId);else if(compared.size<2)compared.add(p.personId);render();}
+     context:"ROSTER",label,hideOverness:cardLens==="AUDIENCE",hideStatus:(cardLens==="AUDIENCE"||cardLens==="CONTRACTS")&&p.availability==="YOUR_ROSTER"&&p.medicalWeeksRemaining==null&&!p.affiliatedViaParent&&!p.pendingOffer&&!(p.startsInWeeks&&p.startsInWeeks>0),onSelect:()=>{if(!comparing){port.openWrestler(p.personId,"ROSTER");return;}if(compared.has(p.personId))compared.delete(p.personId);else if(compared.size<2)compared.add(p.personId);render();}
     });
     const role=p.roleExpectation??"UNASSIGNED";
     card.classList.add("ppw-v22-roster-card");
@@ -712,8 +712,6 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     const meta=el("span","ppw-v22-roster-role",(p.division==="WOMEN"?"Women":p.division==="MEN"?"Men":"Roster")+" · "+role.replaceAll("_"," ").toLowerCase());
     card.querySelector(".ppw-wrestler-name")?.after(meta);
     const top=card.querySelector(".ppw-v22-wrestler-main");
-    const statusBadge=card.querySelector<HTMLElement>(".ppw-wrestler-badges .ppw-wrestler-status:last-child");
-    if(statusBadge&&p.availability==="YOUR_ROSTER"&&ready(p))statusBadge.classList.add("ppw-v22-duplicate-dates");
     const state=el("span","ppw-v22-roster-status",comparing?(compared.has(p.personId)?"✓ Selected":"Select"):ready(p)?"● Ready":p.medicalWeeksRemaining!=null?"Injured":p.startsInWeeks?"Starts soon":"No dates");
     state.dataset.ready=String(ready(p));top?.append(state);
     const details=el("span","ppw-pulse-talent-detail");
