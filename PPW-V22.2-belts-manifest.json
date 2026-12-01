@@ -1,0 +1,30 @@
+[
+  {
+    "path": "apps/web/public/branding/arena-pulse/belts/world.webp",
+    "sha256": "9483633b74e924edc4b088cbd6f42c9cf7c08c0fba11848fb5cc4f456ad428b2",
+    "bytes": 76732,
+    "width": 720,
+    "height": 480
+  },
+  {
+    "path": "apps/web/public/branding/arena-pulse/belts/secondary.webp",
+    "sha256": "9498ca7fb0dff5bc58e4e15d84338a82649ab967d15afb0408e4130faf908a44",
+    "bytes": 56828,
+    "width": 720,
+    "height": 480
+  },
+  {
+    "path": "apps/web/public/branding/arena-pulse/belts/tag.webp",
+    "sha256": "6db5dc65cbf7bae5f580cacc5f7645c5986ab8a025cd956c2f61ff3231b3232f",
+    "bytes": 61146,
+    "width": 720,
+    "height": 480
+  },
+  {
+    "path": "apps/web/public/branding/arena-pulse/belts/women.webp",
+    "sha256": "4c1e5a1b56cd042d0b2422f207ca9cb3774a280f15beb561d230878908b7ee00",
+    "bytes": 65796,
+    "width": 720,
+    "height": 480
+  }
+]

@@ -987,7 +987,16 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       if(story.id.startsWith("press:"))item.classList.add("ppw-news-press");
       if(story.id===lead){
        item.classList.add("ppw-news-lead");
-       if(!hot){const img=arenaPulseArt(official?(story.sourceKind==="TITLE"?"championship":"crowd"):"backstage","ppw-v22-editorial-art");img.alt="";item.append(img);}
+       if(!hot){
+        // The old crowd photo contains a NEW CHAMP sign. It must never
+        // imply a title change on unrelated match, signing or industry news.
+        const img=arenaPulseArt(official?(story.sourceKind==="TITLE"?"championship":"world"):"backstage","ppw-v22-editorial-art");
+        if(official&&["MATCH","ANGLE"].includes(story.sourceKind)){
+         img.src="/branding/award-"+(story.sourceKind==="MATCH"?"match":"angle")+".webp";
+         img.removeAttribute("width");img.removeAttribute("height");
+        }
+        img.alt="";item.append(img);
+       }
       }
       else if(official&&story.promotionId===view.ownPromotionId)item.append(el("span","ppw-news-eyebrow","YOUR PROMOTION"));
       const wild=!official&&story.id.startsWith("wild:");

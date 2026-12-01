@@ -4,7 +4,7 @@
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {wrestlerInitials} from "./wrestler-card.js";
 import {promotionBrand} from "./broadcast-identity.js";
-import {beltCategory,championshipArtworkSource} from "./championship-artwork.js";
+import {beltCategory,championshipArtworkSource,premiumChampionshipArtworkSource} from "./championship-artwork.js";
 import type {TournamentPort} from "./tournament-desk.js";
 import type {ChampionshipDirectory,ChampionshipHistory,ChampionshipCard,ReignCursor}
  from "../db/championship-history.js";
@@ -198,7 +198,11 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
     title.promotionName+" / "+(title.division==="TAG"?"TAG TEAM":"SINGLES")+
     " · "+(title.titleRole==="SECONDARY"?"SECONDARY TITLE":"PRIMARY TITLE"));
    identity.append(promo);
-   const belt=element("img","ppw-v22-belt-art") as HTMLImageElement;belt.src=championshipArtworkSource(title.name,title.division,title.promotionName);belt.alt="";belt.loading="lazy";belt.decoding="async";belt.onerror=()=>belt.remove();identity.append(belt);
+   const belt=element("img","ppw-v22-belt-art") as HTMLImageElement;
+   belt.src=premiumChampionshipArtworkSource(title.name,title.division,title.bookingDivision);
+   belt.alt="";belt.loading="lazy";belt.decoding="async";belt.width=720;belt.height=480;
+   belt.onerror=()=>{belt.onerror=()=>belt.remove();belt.classList.add("ppw-belt-art-fallback");belt.src=championshipArtworkSource(title.name,title.division,title.promotionName);};
+   identity.append(belt);
    const throne=element("span","ppw-belt-current-display");
    if(title.holderType==="PERSON"&&title.holderName){
     // Preserve the same premium monogram when a genuine Commons image

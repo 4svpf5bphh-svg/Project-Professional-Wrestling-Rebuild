@@ -12,3 +12,8 @@ export function championshipArtworkSource(name:string,division:"SINGLES"|"TAG",p
  const known=["wwe","aew","njpw","roh","tna","nxt","stardom","cmll","crown-wrestling","revolution-pro","frontier-wrestling","atlas-wrestling","titan-combat","custom"].includes(brand)?brand:"custom";
  return "/belts/"+known+"-"+beltCategory(name,division)+".svg";
 }
+/** Category artwork represents the title family, not a real promotion's belt. */
+export function premiumChampionshipArtworkSource(name:string,division:"SINGLES"|"TAG",bookingDivision?:string|null):string{
+ const family=division==="TAG"?"tag":bookingDivision==="WOMEN"?"women":beltCategory(name,division);
+ return "/branding/arena-pulse/belts/"+family+".webp";
+}
