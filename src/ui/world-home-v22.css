@@ -118,7 +118,7 @@
 #game .ppw-home[data-office].v22-home .v22-period{white-space:nowrap}
 html:not([data-ppw-screen="home"]) .ppw-v22-wordmark,
 html:not([data-ppw-screen="home"]) .ppw-v22-period{display:none}
-:is(html[data-ppw-screen="home"]:has(.v22-home),html[data-ppw-screen]:where(:not([data-ppw-screen="home"],[data-ppw-screen="onboarding"]))) body #account{max-width:510px;margin:auto;background:transparent;padding:calc(13px + env(safe-area-inset-top)) 14px 18px}
+:is(html[data-ppw-screen="home"]:has(.v22-home),html[data-ppw-screen]:where(:not([data-ppw-screen="home"],[data-ppw-screen="onboarding"]))) body #account{max-width:510px;margin:auto;background:#0b1724;padding:calc(13px + env(safe-area-inset-top)) 14px 18px}
 :is(html[data-ppw-screen="home"]:has(.v22-home),html[data-ppw-screen]:where(:not([data-ppw-screen="home"],[data-ppw-screen="onboarding"]))) body #account .ppw-account-banner{min-height:52px;margin:0;padding:0;gap:12px;background:transparent;border:0;box-shadow:none}
 :is(html[data-ppw-screen="home"]:has(.v22-home),html[data-ppw-screen]:where(:not([data-ppw-screen="home"],[data-ppw-screen="onboarding"]))) body #account .ppw-shell-identity{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 :is(html[data-ppw-screen="home"]:has(.v22-home),html[data-ppw-screen]:where(:not([data-ppw-screen="home"],[data-ppw-screen="onboarding"]))) body #account .ppw-shell-logo{display:none}

@@ -50,6 +50,7 @@ for(const width of [320,390,430]){
   await page.evaluate(()=>window.scrollTo(0,Math.min(240,document.documentElement.scrollHeight-innerHeight)));
   await expect(dock).toHaveClass(/ppw-dock-compact/);await expect(dock.locator(".ppw-bottom-tab-label").first()).toBeHidden();
   expect((await dock.boundingBox())!.height).toBeLessThan(fullHeight);
+  await expect(page.locator("#account")).toHaveCSS("background-color","rgb(11, 23, 36)");
   await page.screenshot({path:"test-results/v22-dock-compact-"+width+".png",animations:"disabled"});
   await page.evaluate(()=>window.scrollTo(0,0));await expect(dock).not.toHaveClass(/ppw-dock-compact/);await expect(dock.locator(".ppw-bottom-tab-label").first()).toBeVisible();
   await page.getByRole("button",{name:"More",exact:true}).click();
@@ -66,7 +67,11 @@ for(const width of [320,390,430]){
   await page.addInitScript(()=>{const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this.closest('[data-cinematic-kind="opening"]'))return Promise.resolve();return play.call(this);};});
   await page.goto("/");
   const intro=page.locator(".ppw-cinematic-dialog[data-cinematic-kind=opening]");await expect(intro).toBeVisible();
-  const sound=intro.getByRole("button",{name:"Sound off"});await sound.click();await expect(intro.getByRole("button",{name:"Sound on"})).toHaveAttribute("aria-pressed","true");
+  const sound=intro.getByRole("button",{name:"Sound off"});
+  const controls=intro.locator(".ppw-cinematic-controls"), progress=intro.locator(".ppw-cinematic-progress");
+  const bounds=(await controls.boundingBox())!, track=(await progress.boundingBox())!;
+  expect(bounds.y).toBeGreaterThan(844/2);expect(bounds.y+bounds.height).toBeLessThan(track.y);
+  await sound.click();await expect(intro.getByRole("button",{name:"Sound on"})).toHaveAttribute("aria-pressed","true");
   await page.screenshot({path:"test-results/v22-opening-video-"+width+".png",animations:"disabled"});
   await intro.getByRole("button",{name:/Skip intro/}).click();
   const splash=page.getByRole("dialog",{name:"PPW opening"});await expect(splash).toBeVisible();await expect(splash.getByRole("button")).toHaveCount(1);
