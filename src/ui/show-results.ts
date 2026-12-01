@@ -1035,6 +1035,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
  changePage=(index:1|2)=>{
   full.hidden=index!==1;
   after.hidden=index!==2;
+  if(opening)opening.hidden=index!==1;
   fullShowTab.setAttribute("aria-pressed",String(index===1));
   postShowTab.setAttribute("aria-pressed",String(index===2));
   if(index===1)setBreakdown(compactFullShow);

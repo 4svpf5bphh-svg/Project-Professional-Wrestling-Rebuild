@@ -142,6 +142,11 @@ test("430px keyboard inspection returns to the same unsaved match and talent sea
  await expect(profile).toHaveCount(0);
  await expect(inspect).toBeFocused();
  await expect(search).toHaveValue("Alice");
+ // The inactive parent is intentionally absent from the accessibility tree.
+ await expect(editor).toHaveCount(0);
+ await expect(page.locator(".ppw-card-edit-sheet")).toContainText("Alice Vale");
+ await page.keyboard.press("Escape");
+ await expect(picker).toHaveCount(0);
  await expect(editor).toContainText("Alice Vale");
  await expect(page.getByText("Unsaved changes")).toBeVisible();
  expect(calls).not.toContain("save");

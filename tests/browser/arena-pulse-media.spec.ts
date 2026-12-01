@@ -52,7 +52,7 @@ test("all approved films play from the actual built assets, lazily and without A
    // Natural completion must reveal the unchanged parent and return focus.
    await expect(dialog).toHaveCount(0,{timeout:20000});
   }else{
-   await dialog.getByRole("button",{name:"Skip cinematic"}).click();
+   await dialog.getByRole("button",{name:key==="opening"?/Skip intro/: "Skip cinematic"}).click();
    await expect(dialog).toHaveCount(0);
   }
   await expect(profile).toBeVisible();

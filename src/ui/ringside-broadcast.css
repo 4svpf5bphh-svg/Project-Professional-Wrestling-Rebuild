@@ -274,3 +274,5 @@ html[data-ppw-screen=results] #game{max-width:510px;width:100%;margin:auto;paddi
 
 /* Page state must win over report-skin layout declarations, including display:grid. */
 #game .ppw-results .ppw-results-page[hidden]{display:none!important}
+
+#game .ppw-results .ppw-ringside-opening[hidden]{display:none!important}

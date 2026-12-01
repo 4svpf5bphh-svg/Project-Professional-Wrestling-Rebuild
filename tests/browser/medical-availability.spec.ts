@@ -40,7 +40,7 @@ for(const width of [320,390]){
   const cards=page.locator(".ppw-directory-list .ppw-wrestler-card.ppw-wrestler-roster");
   await expect(cards).toHaveCount(2);
   await expect(cards.first()).toContainText("INJURED · 1 WEEK TO CLEARANCE");
-  await expect(cards.nth(1)).toContainText("UNLIMITED DATES");
+  await expect(cards.nth(1).locator(".ppw-pulse-talent-stat").filter({has:page.getByText("Dates left",{exact:true})}).locator("strong")).toHaveText("Unlimited");
   // Immediate medical status remains prominent; full attributes belong in the dossier.
   await expect(cards.first()).toHaveRole("button");
   await expect(cards.first()).not.toContainText("NaN");
