@@ -729,8 +729,10 @@ html[data-ppw-screen=broadcasts] body #game>.ppw-workspace.ppw-industry{padding:
  min-width:0;
  width:100%;
 }
-#game .ppw-v22-world-tabs .ppw-industry-button {
- white-space:normal!important;
+@media(max-width:345px){
+ #game .ppw-v22-world-tabs .ppw-industry-button {
+  white-space:normal!important;
+ }
 }
 #game .ppw-news-hot .ppw-hot-tag-wrestler .ppw-hot-tag-avatar img {
  display:block;

@@ -1,6 +1,7 @@
 import {readdirSync} from "node:fs";
 import {test,expect} from "@playwright/test";
 import {mkdirSync} from "node:fs";
+import {openDisclosure} from "../fixtures/browser-details.js";
 const images="test-results/presentation-screenshots";
 mkdirSync(images,{recursive:true});
 
@@ -117,21 +118,23 @@ test("Backstage owns the entire phone, preserves inbox state, and leaves for the
  const menu=page.getByRole("button",{name:"More",exact:true});
  await expect(menu).toBeHidden();
  await expect(page.getByRole("button",{name:"Leave Backstage"})).toBeVisible();
+ await openDisclosure(page,".ppw-backstage-secondary");
  await page.getByRole("button",{name:"Unread",exact:true}).click();
  await page.getByRole("button",{name:"People",exact:true}).click();
  await expect(menu).toBeHidden();
- await page.getByRole("button",{name:"Chats",exact:true}).click();
- const channels=page.locator(".ppw-backstage-filters");
- await expect(channels).toBeVisible();
- await expect(channels.getByRole("button")).toHaveCount(13);
-  await expect(channels.getByRole("button",{name:"Storylines"})).toBeVisible();
+ await page.getByRole("button",{name:"Back to messages"}).click();
+ const views=page.getByRole("navigation",{name:"Backstage inbox views"});
+ await expect(views.getByRole("button")).toHaveText(["Inbox","Action Needed","Promises","Archive"]);
+ await openDisclosure(page,".ppw-backstage-secondary");
+ const channels=page.locator(".ppw-backstage-secondary");
+ await expect(channels.getByRole("button",{name:"Storylines"})).toBeVisible();
  await channels.getByRole("button",{name:"Scouting",exact:true}).click();
  await expect(page.getByRole("button",{name:"Scouting",exact:true})).toHaveClass(/ppw-persona-selected/);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
   .toBeLessThanOrEqual(1);
  await page.getByRole("button",{name:"Unread",exact:true}).click();
  await expect(page.getByRole("button",{name:"Unread",exact:true})).toHaveClass(/ppw-persona-selected/);
- await page.getByRole("button",{name:"All",exact:true}).click();
+ await views.getByRole("button",{name:"Inbox",exact:true}).click();
  const replyStatus=page.locator(".ppw-messenger-inbox .ppw-messenger-awaiting").first();
  await expect(replyStatus).toBeVisible();
  await expect(replyStatus).toHaveCSS("color","rgb(233, 255, 245)");

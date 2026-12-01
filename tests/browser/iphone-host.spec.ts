@@ -1068,7 +1068,8 @@ test("Backstage phone inbox stays visible without seeded personas; local filters
  await expect(page.locator("#account")).toBeHidden();
  await expect(page.locator(".ppw-bottom-navigation")).toBeHidden();
  await expect(page.getByRole("button",{name:"Leave Backstage"})).toBeVisible();
- await expect(page.getByRole("navigation",{name:"Backstage messages and contacts"})).toBeVisible();
+ await expect(page.getByRole("navigation",{name:"Backstage inbox views"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"People",exact:true})).toBeVisible();
  // The approved dark inbox replaces the legacy masthead and panel palette.
  await expect(page.getByRole("heading",{name:"Messages"})).toHaveCSS("color","rgb(243, 247, 251)");
  const inboxContrast=await page.locator(".ppw-backstage-contact").first().evaluate(card=>{
@@ -1081,12 +1082,13 @@ test("Backstage phone inbox stays visible without seeded personas; local filters
  expect(inboxContrast.labels).toBeGreaterThanOrEqual(2);
  expect(inboxContrast.ratio).toBeGreaterThanOrEqual(4.5);
  await expect(page.getByRole("searchbox",{name:"Search Backstage conversations"})).toBeVisible();
- await expect(page.locator(".ppw-messenger-inbox-topline")).toContainText("2 chats");
- await expect(page.locator(".ppw-messenger-inbox-topline")).toContainText("1 unread");
+ await expect(page.locator(".ppw-pulse-inbox-status")).toContainText("2 conversations");
+ await expect(page.locator(".ppw-pulse-inbox-status")).toContainText("1 unread");
  await expect(page.locator(".ppw-messenger-awaiting")).toHaveCount(1);
  await expect(page.locator(".ppw-backstage-contact")).toHaveCount(2);
  await expect(page.locator(".ppw-backstage-avatar")).toHaveCount(2);
  const before=methods.length;
+ await openDisclosure(page,".ppw-backstage-secondary");
  await page.getByRole("button",{name:"Unread"}).click();
  await expect(page.locator(".ppw-backstage-contact")).toHaveCount(1);
  await expect(page.getByRole("button",{name:/Ava Adams/})).toBeVisible();
@@ -1136,7 +1138,7 @@ test("Backstage messages read and archive in place without fetching the entire i
  await expect.poll(()=>methods.filter(m=>m==="markBackstageRead").length).toBe(1);
  await expect(page.locator(".ppw-persona-chat .ppw-backstage-date")).toContainText(["Y1 · W5"]);
  await page.getByRole("button",{name:"Back to messages"}).click();
- await expect(page.locator(".ppw-messenger-inbox-count")).toHaveText("1 chats");
+ await expect(page.locator(".ppw-pulse-inbox-status")).toContainText("1 conversation");
  await expect(page.locator(".ppw-backstage-unread-dot")).toHaveCount(0);
  expect(methods.filter(m=>m==="backstage").length).toBe(initial+1);
  await page.locator(".ppw-backstage-contact").first().click();

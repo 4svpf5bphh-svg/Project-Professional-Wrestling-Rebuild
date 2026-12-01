@@ -790,7 +790,8 @@ export function mountPersonaDesk(root:HTMLElement,
     w.latestIncoming.read_week_index===null&&!w.latestIncoming.archived).length+
     (view.worldMessages??[]).filter(x=>!x.read).length;
    const status=el("div","ppw-pulse-inbox-status");
-   status.append(el("span","",unreadCount+" unread"),el("span","",threadCount+" conversations"));
+   status.append(el("span","",unreadCount+" unread"),
+    el("span","",threadCount+(threadCount===1?" conversation":" conversations")));
    inbox.append(status);
    const primary=el("nav","ppw-backstage-filters");
    primary.setAttribute("aria-label","Backstage inbox views");

@@ -77,7 +77,8 @@ test("certified PPV reopens with the purchased skin and its animated event poste
    const after=page.getByRole("button",{name:"After the Bell",exact:true});
    await after.tap();
    await page.screenshot({path:join(evidence!,"after-the-bell.png"),animations:"disabled"});
-   await page.getByRole("button",{name:"Open your KP wallet"}).tap();
+   await page.getByRole("button",{name:"Promoter profile"}).tap();
+   await page.getByRole("button",{name:"Presentation Studio",exact:true}).tap();
    const retro=page.locator(".ppw-kp-results-skin-row").filter({hasText:"Retro Booker"});
    await expect(retro).toBeVisible();
    const purchase=retro.getByRole("button",{name:/Unlock|Apply/});

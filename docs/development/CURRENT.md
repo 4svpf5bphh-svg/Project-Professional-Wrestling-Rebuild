@@ -1,11 +1,11 @@
 # Current PPW development state — Milestones 12–17
 Updated 2026-12-01. Verify remote state before acting.
 - Production V22.2 confirmed READY at 818ad018fb571a5459226fadbb6667ec369d2f8f, Vercel dpl_8GfppHapaGsEm9TK4x2sEWZQz9aj. [Full CI](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46693285512); [Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46693285584). No cron; no live change in this assignment.
-- Active development branch: milestone-12/integrity-reliability. Baseline: 818ad018fb571a5459226fadbb6667ec369d2f8f. Latest checkpoint: remote branch HEAD, see git log. Last fully verified application SHA: baseline. The integrated candidate is awaiting its exact-head gate.
+- Active development branch: milestone-12/integrity-reliability. Baseline: 818ad018fb571a5459226fadbb6667ec369d2f8f. Latest checkpoint: remote branch HEAD, see git log. The last released verified SHA is the baseline. [Draft PR #154 and exact-head checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/154/checks)
 - Authoritative prospective plan: [MASTERPLAN](MASTERPLAN.md), [DECISIONS](DECISIONS.md), [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md), [active brief](milestones/12-integrity.md), [start/resume prompts](CODEX-START.md).
 - 12A corrected the reproduced scoring, career and rumour defects. 12B implements sealed staff and commercial awards, fixed broadcast nights and shared dark-week consent before Lock and during eligible capacity recovery. 12C includes mobile navigation, filters, notifications, image delivery and lazy Gorilla loading.
-- Local verification includes the history-aware singles playtest, signed solo and two-manager playtests, mobile Chromium at 320/390/430 pixels, and separate 52- and 156-week certifications. The fixed 643-person SQL budget passed after removing empty fields from routine Home reads. See [milestone evidence](../milestone-12-evidence/README.md).
-- Next action: finish the exact-head integrated gate and record the matched 2/8/13-company workloads and 13/52/156-week comparisons. Owner acceptance follows verification. M13–17 remain gated on acceptance. Physical iPhone and production Neon billing have not been measured in this workspace.
+- Local verification includes 235 PostgreSQL passes with zero skips, 52 targeted Chromium passes, signed solo and two-manager playtests including locked capacity recovery, 320/390/430 pixel mobile checks, 52- and 156-week certifications, and an authentic 643-person Genesis week with 13 certified shows. The fixed 643-person SQL budget passed. [Gameplay evidence and measured workloads](../milestone-12-evidence/README.md)
+- Next action is owner review after the exact-head hosted check on PR #154. M13–17 remain gated on acceptance. Physical iPhone sign-off and production Neon billing measurements remain open.
 
 ## Historical handover (superseded as active queue; retain evidence)
 
