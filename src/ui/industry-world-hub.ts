@@ -164,15 +164,15 @@ function arrangeNewsEditions(
  }
 }
 export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,initialLegends?:LegendsVaultView){
- const route=typeof window==="undefined"?"":window.location.hash;
+ let route=typeof window==="undefined"?"":window.location.hash;
+ const routeView=(hash:string):"STANDINGS"|"BROADCASTS"|"OFFICIAL"|"DIRT"|"HOT"|"RECORDS"|"HERITAGE"|"LEGENDS"=>
+    hash==="#/industry/legends"||hash==="#/legends"?"LEGENDS":
+    hash==="#/broadcasts"?"BROADCASTS":
+    hash==="#/records"?"RECORDS":
+    ["#/hall-of-fame","#/annual-awards","#/world-moments"].includes(hash)?"HERITAGE":
+    hash==="#/news/hot"?"HOT":hash==="#/news/dirt"?"DIRT":hash==="#/news"?"OFFICIAL":"STANDINGS";
  let view:IndustryHubView|null=null,loading=false,error="",
-  active:"STANDINGS"|"BROADCASTS"|"OFFICIAL"|"DIRT"|"HOT"|"RECORDS"|"HERITAGE"|"LEGENDS"=
-    route==="#/industry/legends"||route==="#/legends"?"LEGENDS":
-    route==="#/broadcasts"?"BROADCASTS":
-    route==="#/records"?"RECORDS":
-    ["#/hall-of-fame","#/annual-awards","#/world-moments"].includes(route)?"HERITAGE":
-    route==="#/news/hot"?"HOT":route==="#/news/dirt"?"DIRT":route==="#/news"?"OFFICIAL":"STANDINGS",
-  search="",tier="ALL",sort:IndustryOrder="REACH";
+  active=routeView(route),search="",tier="ALL",sort:IndustryOrder="REACH";
  let watched:PublicCompletedShow|null=null,watching=false,watchError="";
  async function readRivalResult(targetPromotionId:string,showId:string){
   if(!port.publicResults||watching)return;
@@ -396,6 +396,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   }finally{featuredBusy.delete(promotionId);}
  }
  async function load(){
+  if(loading)return;
   loading=true;render();
   try{view=await port.load();error="";}
   catch(e){error=e instanceof Error?e.message:"Could not load Industry";}
@@ -403,6 +404,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
  }
  function recordPortrait(name:string,id:string){const box=el("span","hi-portrait",name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase());const image=createWrestlerPortrait(name,86,id);if(image){image.alt="";image.onerror=()=>image.remove();box.append(image);}return box;}
  function render(){
+  // Detached workspaces must never close a newer screen’s global modal.
+  if(!root.isConnected)return;
   clearLegendRevealPortal();
   if(watching||watched||watchError){renderPublicShow();return;}
   activateWorkspaceRoot(root,"ppw-industry");root.replaceChildren();
@@ -434,26 +437,6 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   if(history){root.append(historyBar(()=>port.back?.(),view?.kpBalance),historyHero(active==="RECORDS"?"records":heritageTab==="HALL"?"hall":heritageTab==="MOMENTS"?"moments":"awards"),historyTabs(active==="RECORDS"?"records":heritageTab==="HALL"?"hall-of-fame":heritageTab==="MOMENTS"?"world-moments":"annual-awards"));}
   else if(active==="LEGENDS"){root.append(historyBar(()=>port.back?.(),legends?.balance??view?.kpBalance,true));if(!legends)root.append(head);}else root.append(head);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
-  if(!view){if(!loading)root.append(btn("Retry",()=>void load()));return;}
-  // World destinations have distinct URLs and no duplicated Industry
-  // menu/booking clock. News alone uses two editorial desk tabs.
-  if(newsLayout||active==="STANDINGS"||active==="BROADCASTS"){
-    const workspace=el("nav","ppw-v22-world-tabs");workspace.setAttribute("aria-label","World workspaces");
-    for(const [href,label,current] of [["#/industry","Industry",active==="STANDINGS"],["#/ratings-war","Ratings War",false],["#/news","Media",newsLayout],["#/broadcasts","Broadcasts",active==="BROADCASTS"]] as const){
-     const link=el("a","ppw-industry-button",label) as HTMLAnchorElement;link.href=href;
-     if(current)link.setAttribute("aria-current","page");workspace.append(link);
-    }root.append(workspace);
-   }
-   if(newsLayout){
-    const nav=el("nav","ppw-industry-nav ppw-v22-media-tabs");
-   nav.setAttribute("aria-label","News desks");
-   for(const [key,label] of [["OFFICIAL","Official News"],["DIRT","Dirt Sheets"],["HOT","Hot Tag"]] as const){
-    const b=btn(label,()=>{if(active===key)return;active=key;const hash=key==="HOT"?"#/news/hot":key==="DIRT"?"#/news/dirt":"#/news";if(location.hash!==hash)window.history.pushState(null,"",hash);render();void loadNews();root.querySelector<HTMLElement>('.ppw-v22-media-tabs [aria-current="page"]')?.focus({preventScroll:true});});
-    b.setAttribute("aria-current",active===key?"page":"false");
-    nav.append(b);
-   }
-   root.append(nav);
-  }
   if(active==="LEGENDS"){
    const section=el("section","ppw-industry-list ppw-legends");
    if(legends){
@@ -475,7 +458,29 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     btn("Retry",()=>{legends=null;void loadLegends();}));
    if(legendNotice)section.append(el("p","ppw-alert ppw-success",legendNotice));
    root.append(section);
-  }else if(active==="STANDINGS"){
+   return;
+  }
+  if(!view){if(!loading)root.append(btn("Retry",()=>void load()));return;}
+  // World destinations have distinct URLs and no duplicated Industry
+  // menu/booking clock. News alone uses two editorial desk tabs.
+  if(newsLayout||active==="STANDINGS"||active==="BROADCASTS"){
+    const workspace=el("nav","ppw-v22-world-tabs");workspace.setAttribute("aria-label","World workspaces");
+    for(const [href,label,current] of [["#/industry","Industry",active==="STANDINGS"],["#/ratings-war","Ratings War",false],["#/news","Media",newsLayout],["#/broadcasts","Broadcasts",active==="BROADCASTS"]] as const){
+     const link=el("a","ppw-industry-button",label) as HTMLAnchorElement;link.href=href;
+     if(current)link.setAttribute("aria-current","page");workspace.append(link);
+    }root.append(workspace);
+   }
+   if(newsLayout){
+    const nav=el("nav","ppw-industry-nav ppw-v22-media-tabs");
+   nav.setAttribute("aria-label","News desks");
+   for(const [key,label] of [["OFFICIAL","Official News"],["DIRT","Dirt Sheets"],["HOT","Hot Tag"]] as const){
+    const b=btn(label,()=>{if(active===key)return;active=key;const hash=key==="HOT"?"#/news/hot":key==="DIRT"?"#/news/dirt":"#/news";if(location.hash!==hash)window.history.pushState(null,"",hash);render();void loadNews();root.querySelector<HTMLElement>('.ppw-v22-media-tabs [aria-current="page"]')?.focus({preventScroll:true});});
+    b.setAttribute("aria-current",active===key?"page":"false");
+    nav.append(b);
+   }
+   root.append(nav);
+  }
+  if(active==="STANDINGS"){
    const overview=el("section","ppw-pulse-world-overview");
    overview.setAttribute("aria-label","Public World overview");
    for(const [label,value] of [["Promotions listed",view.promotions.length],["Recent broadcasts",view.broadcasts.length]] as const){
@@ -1145,12 +1150,22 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    root.append(section);
   }
  }
- void load();
- // Deep link from the completed weekly show / operator desk. No polling;
- // the Vault is read once and the unseen one-time reveal appears immediately.
- if(active==="LEGENDS")void loadLegends();
- if(route==="#/news"||route==="#/news/hot"||route==="#/news/dirt")void loadNews();
- if(active==="HERITAGE")void loadHeritage();
- if(active==="RECORDS")void loadRecords();
- return {refresh:load};
+ function openRouteData(){
+  if(active==="LEGENDS"){render();void loadLegends();return;}
+  if(!view&&!loading)void load();
+  if(active==="OFFICIAL"||active==="HOT"||active==="DIRT")void loadNews();
+  if(active==="HERITAGE")void loadHeritage();
+  if(active==="RECORDS")void loadRecords();
+ }
+ // Adjacent read-only desks share their already authorised projections.
+ // No global cache; leaving the department or changing session discards them.
+ function navigate(hash:string){
+  route=hash;active=routeView(hash);
+  heritageTab=hash==="#/hall-of-fame"?"HALL":hash==="#/world-moments"?"MOMENTS":"AWARDS";
+  heritageYear=null;
+  watched=null;watchError="";
+  render();openRouteData();
+ }
+ openRouteData();
+ return {refresh:load,navigate,canNavigate:()=>!watching&&!revealBusy&&!legendsBusy};
 }

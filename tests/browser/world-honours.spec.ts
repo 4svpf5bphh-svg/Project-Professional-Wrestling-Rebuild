@@ -64,7 +64,19 @@ test("World History is an on-demand accessible iPhone archive for annual honours
  await page.getByRole("button",{name:"Title changes"}).click();await expect(page.getByText("A world classic for the ages")).toHaveCount(0);await page.getByRole("button",{name:"All",exact:true}).click();await page.getByRole("button",{name:"Load older World Moments"}).click();
  await expect(page.getByText("A historic championship change")).toBeVisible();
  await expect(page.getByRole("button",{name:"Load older World Moments"})).toHaveCount(0);
- expect(called.filter(x=>x==="industry")).toHaveLength(3);
- expect(called.filter(x=>x==="worldHeritage")).toHaveLength(3);
+ expect(called.filter(x=>x==="industry")).toHaveLength(1);
+ expect(called.filter(x=>x==="worldHeritage")).toHaveLength(1);
  expect(called.filter(x=>x==="worldMomentsOlder")).toHaveLength(1);
+ // A browser-history revisit keeps the same bounded archive and cursor.
+ await page.goBack();
+ await expect(page.getByRole("heading",{name:"The Hall of Fame"})).toBeVisible();
+ expect(called.filter(x=>x==="worldHeritage")).toHaveLength(1);
+ // Leaving the department invalidates the visit; a new one reauthorises.
+ await page.getByRole("button",{name:"More",exact:true}).click();
+ await nav.getByRole("link",{name:/Finances/}).click();
+ await expect(page).toHaveURL(/#\/finances$/);
+ await page.getByRole("button",{name:"More",exact:true}).click();
+ await nav.getByRole("link",{name:/Hall of Fame/}).click();
+ await expect(page.getByRole("heading",{name:"The Hall of Fame"})).toBeVisible();
+ expect(called.filter(x=>x==="worldHeritage")).toHaveLength(2);
 });

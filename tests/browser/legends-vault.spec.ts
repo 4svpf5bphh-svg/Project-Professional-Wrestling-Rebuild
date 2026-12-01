@@ -67,7 +67,8 @@ test("Legends Vault lazy-loads, honours mystery hints and replays offline unlock
  const box=await tile.boundingBox();
  expect(box).not.toBeNull();
  expect(box!.x+box!.width).toBeLessThanOrEqual(391);
- expect(called).toContain("legendsVault");
+ expect(called.filter(x=>x==="legendsVault")).toHaveLength(1);
+ expect(called).not.toContain("industry");
  expect(called).toContain("legendSeen");
  expect(called).not.toContain("kpAction");
  await page.getByRole("link",{name:"Open My Collection"}).click();

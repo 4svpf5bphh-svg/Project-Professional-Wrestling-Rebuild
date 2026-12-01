@@ -73,6 +73,8 @@ let lastRenderedSection:HostSection|null=null;
 let bookingDirty=false;
 let activeBooking:ReturnType<typeof bookingHistoryState>|null=null;
 let renderedHash:string|null=null;
+const adjacentWorldRoutes=new Set<HostSection>(["industry","promotions","broadcasts","news","records","hall-of-fame","annual-awards","world-moments"]);
+let worldWorkspace:{root:HTMLElement;session:SessionView;mounted:ReturnType<typeof mountIndustryPage>;enteredAt:number}|null=null;
 function confirmLeavingBooking(next:HostSection,showId=activeBooking?.ppwBooking.showId??null){
  if(!bookingDirty||(next==="card"&&showId===activeBooking?.ppwBooking.showId))return true;
  if(!window.confirm("You have unsaved changes to this show. Leave without saving?"))
@@ -476,6 +478,17 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  account.querySelector(".ppw-shell-brand strong")?.classList.toggle("ppw-home-promotion-name",section==="home");
  renderBottomNavigation(section);
  renderNavigation(section);
+ // Reuse only an uninterrupted read-only World visit (not Vault, account,
+ // another promotion, another department or a long-lived snapshot).
+ if(worldWorkspace&&adjacentWorldRoutes.has(section)&&worldWorkspace.session===session&&
+    worldWorkspace.root.isConnected&&worldWorkspace.root.classList.contains("ppw-industry")&&
+    Date.now()-worldWorkspace.enteredAt<60_000&&worldWorkspace.mounted.canNavigate()){
+  const view=worldWorkspace.root;
+  view.setAttribute("aria-label",HOST_SECTIONS.find(entry=>entry.id===section)!.label);
+  worldWorkspace.mounted.navigate(location.hash);
+  window.scrollTo(0,0);if(moveFocus)view.focus({preventScroll:true});return;
+ }
+ worldWorkspace=null;
  // A fresh mounted viewport prevents slow replies from an abandoned desk
  // replacing the next screen. No extra RPC or global store is involved.
  const view=el("div","ppw-workspace");
@@ -621,11 +634,17 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   case "hall-of-fame":
   case "annual-awards":
   case "world-moments":
-   mountIndustryPage(view,scope,pendingLegends??undefined,openResults);
-   pendingLegends=null;break;
+   {
+    const mounted=mountIndustryPage(view,scope,pendingLegends??undefined,openResults);
+    if(adjacentWorldRoutes.has(section))worldWorkspace={root:view,session,mounted,enteredAt:Date.now()};
+    pendingLegends=null;break;
+   }
    case "collection":mountCollectionPage(view,scope);break;
    case "achievements":mountAchievementsPage(view,scope,()=>openSection("home"),()=>openSection("wallet"));break;
-   case "news":mountIndustryPage(view,scope,undefined,openResults);break;
+   case "news":{
+    const mounted=mountIndustryPage(view,scope,undefined,openResults);
+    worldWorkspace={root:view,session,mounted,enteredAt:Date.now()};break;
+   }
   case "wallet":case "kayfabe":mountKayfabePage(view,scope,back,()=>openSection("achievements"),section==="wallet"?"wallet":"cosmetics");break;
   case "notifications":{const call=createCardClient(scope);mountNotifications(view,{initial:session.overview,load:()=>call("overview"),dismiss:ids=>ids.length===1?call("dismissAttention",{attentionId:ids[0]}):call("dismissAttentionBatch",{attentionIds:ids}),open:route=>openSection(route),back});break;}
   case "calendar":mountCalendarPage(view,scope,back,openBooking);break;
@@ -689,7 +708,7 @@ async function loadSession(){
  closeCinematic();closeAccountProfile();
  document.querySelector(".ppw-launch-splash")?.remove();
  pendingBackstageThread=null;pendingLegends=null;
- lastRenderedSection=null;backstageReturnSection="home";
+ lastRenderedSection=null;backstageReturnSection="home";worldWorkspace=null;
  clearBookingFocus();clearTitleChallengeFocus();clearLegendRevealPortal();
  document.querySelectorAll(".ppw-profile-overlay").forEach(overlay=>overlay.remove());
  drawerExpanded=false;account.inert=game.inert=false;

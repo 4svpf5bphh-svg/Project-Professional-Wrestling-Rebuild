@@ -324,7 +324,7 @@ test("320px: a new angle chooses What, casts initiator and target with independe
  await expect(page.locator(".ppw-card-appearance-cost")).toHaveCount(0);
  await page.screenshot({path:"test-results/presentation-screenshots/phase25-angle-staff-review-320.png",animations:"disabled"});
  expect(saved).toHaveLength(0);
- expect(calls.filter(c=>c==="talent")).toHaveLength(2);
+ expect(calls.filter(c=>c==="talent")).toHaveLength(1);
  await dialog.getByRole("button",{name:"Complete angle"}).click();
  await expect(dialog).toHaveCount(0);
  await expect(page.locator(".ppw-angle-card")).toBeInViewport({ratio:0.8});
@@ -505,7 +505,7 @@ test("320px: Medical reduces an authored bloody attack only when explicitly tapp
  await expect(review).not.toContainText("Coordinate the staged violence");
  await dialog.getByRole("button",{name:"Complete angle"}).click();
  expect(saved).toHaveLength(0);
- expect(calls.filter(x=>x==="talent")).toHaveLength(2);
+ expect(calls.filter(x=>x==="talent")).toHaveLength(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
   .toBeLessThanOrEqual(1);
 });
