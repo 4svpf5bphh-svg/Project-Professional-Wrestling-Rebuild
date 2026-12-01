@@ -640,6 +640,14 @@ html[data-ppw-screen=backstage] #game .ppw-messenger :is(.ppw-gimmick-drawer>sum
 }
 #game .ppw-messenger-inbox .ppw-backstage-filters>button {
  min-height:44px!important;
+ padding-inline:3px!important;
+ overflow-wrap:normal;
+ word-break:normal;
+}
+@media(max-width:350px){
+ #game .ppw-messenger-inbox .ppw-backstage-filters {
+  grid-template-columns:minmax(0,.85fr) minmax(0,1.1fr) minmax(0,1.12fr) minmax(0,.93fr)!important;
+ }
 }
 #game .ppw-v22-inbox-search:focus-within {
  outline:2px solid #96c9f0;

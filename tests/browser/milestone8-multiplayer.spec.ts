@@ -1,4 +1,5 @@
 import {randomUUID} from "node:crypto";
+import {mkdir} from "node:fs/promises";
 import {resolve} from "node:path";
 import {expect,test,type Page} from "@playwright/test";
 import {postgresPool} from "../../src/db/postgres.js";
@@ -210,6 +211,12 @@ test("two signed managers retain private cards through World readiness and venue
     await page.getByRole("button",{name:/Ascension.*Read ringside report/}).tap();
     await expect(page.getByText("Time-limit draw",{exact:false}).first()).toBeVisible();
     await expect(page.locator(".ppw-pulse-winner")).toHaveCount(0);
+    const evidenceDir=process.env.PPW_M8_EVIDENCE;
+    if(evidenceDir){
+     await mkdir(evidenceDir,{recursive:true});
+     await page.getByText("Time-limit draw",{exact:false}).first().scrollIntoViewIfNeeded();
+     await page.screenshot({path:resolve(evidenceDir,"certified-draws.png"),animations:"disabled"});
+    }
    }
    expect(host.providerRequests).toBe(0);
   }finally{await rivalContext.close();await host.close();}

@@ -18,4 +18,12 @@ The signed host uses loopback PostgreSQL and asserts zero AI-provider requests. 
 
 The baseline signed Backstage screen had 13 primary filter buttons and a 1px border on both the search wrapper and search field at 320 and 390 pixels. The new screen has four primary views. World Mail and People remain reachable. The booking picker keeps its contextual filters in a disclosure. Discard requires the Card actions disclosure and confirmation.
 
-Two existing Home images are served separately, with identical bytes verified by the browser regression. The earlier bundle measured 550,723 initial gzip bytes. A candidate build after extraction and lazy Gorilla loading measured 504,681 bytes. Chromium captures and matched workload results are recorded as verification completes.
+Two existing Home images are served separately, with identical bytes checked by the browser regression. The strict 643-person workload still fits 15 SQL statements across Home, roster, market, Business, Staff and Industry. The combined six-view result was 44,091 serialized bytes.
+
+| Signed Chromium capture | Evidence |
+| --- | --- |
+| Backstage at 320 × 568 | [V22.2](backstage-v22.2-320.png) · [Milestone 12](backstage-m12-320.png) |
+| Ratings War at 320 × 568 | [V22.2](ratings-war-v22.2-320.png) · [Milestone 12](ratings-war-m12-320.png) |
+| World sorting at 390 × 844 | [Milestone 12](world-sort-m12-390.png) |
+
+The same signed fixture verified Back and scroll restoration, World Mail, People and the World tab at 320, 390 and 430 pixels. All captures use an isolated fictional promotion.

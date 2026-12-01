@@ -1,4 +1,5 @@
 import {randomUUID} from "node:crypto";
+import {mkdir} from "node:fs/promises";
 import {resolve} from "node:path";
 import {expect,test,type Page} from "@playwright/test";
 import {postgresPool} from "../../src/db/postgres.js";
@@ -95,6 +96,12 @@ test("signed managers settle sealed bids and mutually choose a dark week before 
     }
    }
    await expect(signers[1]!.getByText("Both managers approved a dark week",{exact:true})).toHaveCount(2);
+   const evidenceDir=process.env.PPW_M8_EVIDENCE;
+   if(evidenceDir){
+    await mkdir(evidenceDir,{recursive:true});
+    await signers[1]!.getByText("Shared World readiness",{exact:true}).scrollIntoViewIfNeeded();
+    await signers[1]!.screenshot({path:resolve(evidenceDir,"mutual-dark-week.png"),animations:"disabled"});
+   }
    await page.goto(host.origin+"/#/admin");
    page.once("dialog",dialog=>dialog.accept());
    await page.getByRole("button",{name:"Advance Week",exact:true}).tap();

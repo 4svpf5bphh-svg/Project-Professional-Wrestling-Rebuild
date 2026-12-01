@@ -970,6 +970,7 @@ jobs:
           PPW_M8_NO_WINNER_FINISHES=singles node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
           node scripts/ppw.mjs playtest milestone12-recovery.spec.ts
           PPW_M12_REVERSE_OFFERS=1 node scripts/ppw.mjs playtest milestone12-recovery.spec.ts
+          node scripts/ppw.mjs playtest milestone12-capacity.spec.ts
           node scripts/ppw.mjs playtest milestone12-mobile.spec.ts
           node scripts/ppw.mjs playtest milestone10-fans-decide.spec.ts
           node scripts/ppw.mjs playtest milestone11-making-stars.spec.ts
