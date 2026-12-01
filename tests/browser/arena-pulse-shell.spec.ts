@@ -63,7 +63,7 @@ for(const width of [320,390,430]){
   await expect(page.getByRole("dialog",{name:"More"})).toBeHidden();
   // Fresh launch (not a deep link): hold the actual video in place so controls are inspectable.
   await page.emulateMedia({reducedMotion:"no-preference"});
-  await page.addInitScript(()=>{const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this.closest(\'[data-cinematic-kind="opening"]\'))return Promise.resolve();return play.call(this);};});
+  await page.addInitScript(()=>{const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this.closest('[data-cinematic-kind="opening"]'))return Promise.resolve();return play.call(this);};});
   await page.goto("/");
   const intro=page.locator(".ppw-cinematic-dialog[data-cinematic-kind=opening]");await expect(intro).toBeVisible();
   const sound=intro.getByRole("button",{name:"Sound off"});await sound.click();await expect(intro.getByRole("button",{name:"Sound on"})).toHaveAttribute("aria-pressed","true");
