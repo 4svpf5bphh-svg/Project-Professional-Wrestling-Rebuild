@@ -129,7 +129,7 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
   if(notice)root.append(el("p","ppw-alert ppw-success",notice));
   if(!view){if(!busy)root.append(btn("Retry",()=>void reload()));return;}
   const strip=el("div","ppw-v22-gorilla-status");
-  for(const [label,detail] of [[view.canEdit?"PRE-SHOW":"WORLD LOCKED","Y"+view.year+" · W"+view.week],[view.shows.length+" CARDS","Saved show drafts"]]){const tile=el("div","");tile.append(el("strong","",label),el("small","",detail));strip.append(tile);}
+  for(const [label,detail] of [[view.canEdit?"PRE-SHOW":"WORLD LOCKED","Y"+view.year+" · W"+view.week],[view.shows.length+(view.shows.length===1?" CARD":" CARDS"),"Saved show drafts"]]){const tile=el("div","");tile.append(el("strong","",label),el("small","",detail));strip.append(tile);}
   root.append(strip);
   if(anyDirty())root.append(el("p","ppw-gorilla-unsaved",
    "Unsaved production notes. Changes take effect only after you save them before World Lock."));

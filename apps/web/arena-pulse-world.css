@@ -45,3 +45,8 @@
 /* Decorative art leaves all authoritative names and performance data readable. */
 #game .ppw-title-hero .ppw-pulse-championship-art{max-height:106px;max-width:128px;margin:6px auto;object-fit:contain}
 #game .ppw-crowd-flow .ppw-pulse-crowd-art{max-height:70px;max-width:170px;margin:6px auto;object-fit:contain}
+
+#game .ppw-industry-company-crest{white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;font-size:clamp(9px,2.6vw,12px)!important;letter-spacing:-.02em}
+#game .ppw-tournament-bout{background:#132638!important;border-color:#63849c!important}
+#game .ppw-tournament-bout:last-of-type{background:linear-gradient(115deg,#3e372a,#132638)!important;border-left-color:#e9c785!important}
+#game .ppw-tournament-bout small{color:#a7d9e9!important}

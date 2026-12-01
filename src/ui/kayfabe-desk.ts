@@ -98,7 +98,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
    el("p","ppw-kp-muted","Earned account-wide. A creative collection, never a shortcut to winning."));
   if(mode==="legacy")root.append(head);else if(mode==="wallet"){root.append(historyBar(port.back,view?.balance),historyHero("wallet"),historyTabs("wallet",true));}else{
    const hero=controlHero("KAYFABE POINTS / ACCOUNT COLLECTION","PRESENTATION\nSTUDIO","Make the show yours. Change the look, never the outcome.","Presentation Studio");hero.classList.add("ct-cosmetics-hero");if(view)hero.append(el("small","ct-cosmetics-balance",format(view.balance)+" AVAILABLE"));
-   const tabs=el("nav","ppw-v22-collection-links ct-cosmetics-tabs");tabs.setAttribute("aria-label","Legacy and rewards");for(const [href,label] of [["legends","Legends Vault"],["collection","My Collection"],["kayfabe","Cosmetics"],["wallet","KP Wallet"]]){const link=el("a",href==="kayfabe"?"ppw-v22-collection-current":"ppw-legend-button ppw-collection-back",label) as HTMLAnchorElement;link.href="#/"+href;if(href==="kayfabe")link.setAttribute("aria-current","page");tabs.append(link);}root.append(historyBar(port.back,view?.balance,true),hero,tabs);
+   root.append(historyBar(port.back,view?.balance,true),hero,historyTabs("kayfabe",true));
   }
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(notice)root.append(el("p","ppw-alert ppw-success",notice));

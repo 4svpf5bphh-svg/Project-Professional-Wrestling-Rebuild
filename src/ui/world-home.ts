@@ -399,8 +399,15 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const spark=document.createElementNS("http://www.w3.org/2000/svg","svg");
   spark.setAttribute("class","spark");spark.setAttribute("viewBox","0 0 56 29");
   spark.setAttribute("aria-hidden","true");
-  // The overview supplies two certified snapshots, not a trend series.
-  spark.innerHTML='<path d="M3 17H53" fill="none" stroke="#5edcf2" stroke-width="2" stroke-dasharray="4 4"/>';
+  // A comparison icon, not an invented historical trend: the two bars
+  // use the actual certified ratings already in the Home projection.
+  const ownNumber=comparison?.ownLatestShow?.tvRating;
+  const rivalNumber=comparison?.rivalLatestShow?.tvRating;
+  if(typeof ownNumber==="number"&&typeof rivalNumber==="number"&&Number.isFinite(ownNumber)&&Number.isFinite(rivalNumber)){
+   const max=Math.max(ownNumber,rivalNumber,0.01);
+   const bar=(x:number,n:number,colour:string)=>{const height=Math.max(2,Math.min(23,23*n/max));return '<rect x="'+x+'" y="'+(26-height)+'" width="12" height="'+height+'" rx="2" fill="'+colour+'"/>';};
+   spark.innerHTML=bar(13,ownNumber,"#79d8e7")+bar(31,rivalNumber,"#e9c785");
+  }else spark.innerHTML='<path d="M7 4V25H50" stroke="#718ca0" stroke-width="2" fill="none"/>';
   rival.append(ownRating,spark);war.append(rival);
   const sub=el("div","sub");
   if(comparison){

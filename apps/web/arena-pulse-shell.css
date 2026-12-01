@@ -96,3 +96,11 @@ body:has(.ppw-bottom-navigation) { padding-bottom:calc(90px + env(safe-area-inse
 .ppw-bottom-navigation.ppw-dock-compact:focus-within{width:min(540px,calc(100% - 24px))}
 .ppw-bottom-navigation.ppw-dock-compact:focus-within .ppw-bottom-tab-label{display:block}
 @media(prefers-reduced-motion:reduce){.ppw-bottom-navigation{transition:none}}
+
+/* Standalone iOS safe area is accounted for by the sticky account banner.
+   The old arena body padding duplicated the top inset on first arrival. */
+html[data-ppw-screen] body{padding-top:0}
+html[data-ppw-screen=backstage] #game{padding-top:env(safe-area-inset-top)}
+.ppw-bottom-navigation.ppw-dock-compact:not(:focus-within){padding:2px}
+.ppw-bottom-navigation.ppw-dock-compact:not(:focus-within) .ppw-bottom-tab{min-height:44px;padding:0}
+#game .ppw-home .ppw-home-brief{background:#14283a!important;border-color:#426078!important;box-shadow:none!important;color:#edf6ff!important}

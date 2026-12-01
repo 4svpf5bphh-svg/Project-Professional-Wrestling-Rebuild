@@ -219,3 +219,8 @@ html[data-ppw-screen=backstage] #game{background:#0b1724!important}
 #game .ppw-v22-market .ppw-talent-chip-row{gap:5px!important}
 #game .ppw-v22-market .ppw-directory-quick-chip{min-height:38px!important;padding:6px 9px!important;font-size:11px!important}
 #game .ppw-gorilla-desk .ppw-gorilla-refresh{margin-bottom:10px}
+
+#game .ppw-gorilla-refresh{margin:8px 0 12px!important}
+#game .ppw-gorilla-refresh + .ppw-staff-panel{margin-top:8px}
+#game .ppw-kp :is(.ppw-kp-input,input[type=search],input[type=text],textarea,select){background:#102334!important;color:#edf6ff!important;border-color:#426078!important;box-shadow:none!important;min-width:0;max-width:100%}
+#game .ppw-business .ppw-business-panel + .ppw-business-panel{margin-top:12px!important}
