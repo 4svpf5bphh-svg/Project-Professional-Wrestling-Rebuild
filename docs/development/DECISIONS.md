@@ -17,3 +17,6 @@ Updated 2026-12-01. This is the authoritative rules ledger. Append dated owner d
 | D12-12 | No hard arbitrary 220 KB bundle goal; pursue measured savings and retain gameplay. | Agreed plan |
 
 Numerical bonuses, thresholds, PPV pricing/distributor split, mandates, limits and cadence in briefs are design proposals unless explicitly approved. Calibrate with matched tests and record final constants; ask owner only for material rule changes, not routine technical decisions. Never create extra currency or competitive benefits from cosmetic purchases. If ownership wishes to broaden cooperation or introduce mandatory fallback, record explicit decision before implementing that rule.
+
+## 2026-12-01 — M12 release decisions
+Owner authorized release after technical acceptance. Sealed staff/commercial awards, four-week pending staff salary affordability check (not escrow; rechecked at settlement), and explicit two-owner exact-week dark-week consent including eligible pre-clearance recovery accepted as implemented. A missing approval remains a legitimate blocker; no auto-cancellation, automatic World Lock, forced rebooking or unilateral owner authority. Existing active broadcast nights remain protected; competing slot offers addressed in M14. M13 must preserve these rules. Historical career impact remains investigation-only.
