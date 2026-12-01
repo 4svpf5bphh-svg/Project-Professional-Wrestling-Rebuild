@@ -19,8 +19,8 @@ const chooseChallenger=process.env.PPW_M8_TITLE_WINNER!=="champion";
 const commercial=process.env.PPW_M8_COMMERCIAL==="1";
 const resumeWeekTwo=process.env.PPW_M8_RESUME_WEEK_TWO==="1";
 const tap=async(locator:Locator)=>{
- if(process.env.PPW_M8_KEYBOARD==="1"){await locator.focus();await locator.press("Enter");}
- else await locator.tap();
+ try{if(process.env.PPW_M8_KEYBOARD==="1"){await locator.focus();await locator.press("Enter");}
+ else await locator.tap();}catch(error){throw new Error("Signed journey control failed: "+locator.toString(),{cause:error});}
 };
 const control=(page:Page|Locator,name:string|RegExp)=>page.getByRole("button",{name,exact:typeof name==="string"});
 const game= (page:Page)=>page.locator("#game");
@@ -63,14 +63,19 @@ async function bookMatch(page:Page,options:{
   await act(control(page,/Quick (?:book|singles)/i).first());
  else await act(addMatch(page));
  const dialog=page.getByRole("dialog",{name:"Edit match"});
- if(options.stipulation)await act(control(dialog,options.stipulation));
+ if(options.stipulation){
+  if(await dialog.locator(".ppw-v22-editor-scroll").count()){await act(control(dialog,/^Stipulation ·/));await act(control(page.getByRole("dialog",{name:"Stipulation",exact:true}),options.stipulation));}
+  else await act(control(dialog,options.stipulation));
+ }
  const step=control(dialog,"Continue · Select wrestlers");
  if(await step.isVisible())await act(step);
  if(options.capture)await screenshot(page,"advanced-editing");
  const picker=page.getByRole("dialog",{name:"Choose wrestler"});
- if(!await picker.isVisible())await act(control(dialog,/^Choose (?:a )?wrestler$/).first());
+ const full=await dialog.locator(".ppw-v22-editor-scroll").count()>0;
+ const emptySlot=()=>full?dialog.locator(".ppw-side .ppw-picker-button").filter({hasText:"Choose wrestler"}).first():control(dialog,/^Choose (?:a )?wrestler(?:\s*›)?$/).first();
+ if(!await picker.isVisible())await act(emptySlot());
  for(const name of [options.first,options.second]){
-  if(!await picker.isVisible())await act(control(dialog,/^Choose (?:a )?wrestler$/).last());
+  if(!await picker.isVisible())await act(emptySlot());
   await act(picker.locator(".ppw-wrestler-card").filter({hasText:name}).first());
  }
  const outcome=control(dialog,"Next · Script outcome");
@@ -80,10 +85,14 @@ async function bookMatch(page:Page,options:{
   await act(control(page,/Crown World Championship/).last());
  }
  const winner=dialog.locator(".ppw-winner-choice").nth(options.winner);
- if(await winner.count()&&await winner.getAttribute("aria-pressed")!=="true")await act(winner);
+ if(await dialog.locator(".ppw-v22-editor-scroll").count()){
+  await act(control(dialog,/^Scripted winner ·/));
+  await act(control(page.getByRole("dialog",{name:"Scripted winner",exact:true}),options.winner===0?options.first:options.second));
+ }else if(await winner.count()&&await winner.getAttribute("aria-pressed")!=="true")await act(winner);
  const briefing=control(dialog,"Next · Staff briefing");
  if(await briefing.isVisible())await act(briefing);
  if(options.ordinary)await screenshot(page,"quick-booking");
+ const review=control(dialog,"Add to card");if(await review.isVisible())await act(review);
  await act(control(dialog,/^Complete match$|^Add match to (?:card|run sheet)$/i));
  return interactions;
 }
