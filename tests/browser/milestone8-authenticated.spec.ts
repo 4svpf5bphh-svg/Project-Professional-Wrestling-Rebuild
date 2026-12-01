@@ -107,8 +107,8 @@ async function saveAndConfirm(page:Page){
 }
 
 async function advance(page:Page,origin:string,week:number){
- await page.goto(origin+(baseline?"/#/admin":"/#/showtime"));
- await expect(page.getByRole("heading",{name:baseline?"Control Room":"Showtime"})).toBeVisible();
+ await page.goto(origin+"/#/admin");
+ await expect(page.getByRole("heading",{name:"Control Room"})).toBeVisible();
  await screenshot(page,"week-"+week+"-readiness");
  page.once("dialog",dialog=>dialog.accept());
  await tap(control(page,"Advance Week"));

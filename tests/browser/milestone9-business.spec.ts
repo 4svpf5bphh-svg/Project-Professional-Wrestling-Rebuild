@@ -126,7 +126,7 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
     await scheduled.getByRole("button",{name:"Edit card"}).nth(show).tap();
    };
    const advance=async(week:number)=>{
-    await visit("showtime");
+    await visit("admin");
     page.once("dialog",dialog=>dialog.accept());
     await button(page,"Advance Week").tap();
     await expect(page.getByText(/next playable week is ready|Week advanced/i).first()).toBeVisible({timeout:60_000});

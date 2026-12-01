@@ -93,8 +93,8 @@ test("two signed managers retain private cards through World readiness and venue
    }
 
    const crown=await saveAndConfirm(page,promotionId,"tv-1",["alex-shelley","chris-sabin"]);
-   await page.goto(host.origin+"/#/showtime");
-   await expect(page.getByRole("heading",{name:"World readiness"})).toBeVisible();
+   await page.goto(host.origin+"/#/admin");
+   await expect(page.getByRole("heading",{name:"Control Room"})).toBeVisible();
    const advance=async()=>{
     page.once("dialog",dialog=>dialog.accept());
     await page.getByRole("button",{name:"Advance Week",exact:true}).tap();
