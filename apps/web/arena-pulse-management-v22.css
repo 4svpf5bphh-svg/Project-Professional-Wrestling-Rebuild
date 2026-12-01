@@ -240,3 +240,17 @@ html[data-ppw-screen=backstage] #game{background:#0b1724!important}
 #game :is(.ppw-pair-choice,.ppw-stable-founder-choice){margin:8px 0}
 #game :is(.ppw-pair-scout,.ppw-stable-founder-scout){background:transparent!important;border-color:#426078!important;color:#a8dbe9!important;min-height:36px!important;font-size:11px!important}
 #game .ppw-kp .ppw-kp-input{background:#102334!important;color:#edf6ff!important;border:1px solid #426078!important;border-radius:11px!important;box-shadow:none!important}
+
+/* Both phone roots are mounted directly on the workspace, rather than
+   consistently nested inside .ppw-messenger. Override the old light-phone
+   surface at the final management layer and keep one document scroller. */
+html[data-ppw-screen=backstage],html[data-ppw-screen=backstage] body{background:#0b1724!important}
+html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread,.ppw-messenger-profile){background:#0b1724!important;color:#edf6ff!important}
+html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread,.ppw-messenger-profile) :is(.ppw-persona-chat,.ppw-backstage-thread-exit,.ppw-backstage-phone-header,.ppw-backstage-composer){background:#102334!important;color:#edf6ff!important;border-color:#426078!important}
+html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread,.ppw-messenger-profile) :is(.ppw-backstage-phone-back,.ppw-backstage-phone-details,.ppw-backstage-phone-identity strong){color:#d8f3ff!important}
+html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread,.ppw-messenger-profile) :is(.ppw-backstage-phone-identity small,.ppw-backstage-world-evidence,.ppw-backstage-date,.ppw-backstage-phone-info){color:#b3c9da!important}
+html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread) .ppw-persona-chat .ppw-persona-in{background:#1b3448!important;color:#edf6ff!important}
+html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread) .ppw-persona-chat .ppw-persona-out{background:#245465!important;color:#effcff!important}
+html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread) :is(.ppw-backstage-world-actions,.ppw-backstage-replies,.ppw-backstage-composer) .ppw-persona-button{background:#183043!important;border-color:#426078!important;color:#edf6ff!important}
+
+#game .ppw-business .ppw-ratings-war-trend + .ppw-ratings-war-trend{margin-top:14px!important}

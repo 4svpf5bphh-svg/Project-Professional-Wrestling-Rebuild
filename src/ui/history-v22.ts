@@ -22,11 +22,14 @@ export function historyHero(kind:keyof typeof art){
 export function historyBar(back:()=>void,balance?:number,legacy=false){
  const bar=el("div","hi-subbar");const b=el("button","hi-back","‹") as HTMLButtonElement;b.type="button";b.setAttribute("aria-label","Back");b.onclick=back;
  const link=el("a","hi-kp",typeof balance==="number"?balance.toLocaleString("en-GB")+" KP":"KP Wallet") as HTMLAnchorElement;link.href="#/wallet";
- bar.append(b,el("span","",legacy?"PPW / LEGACY & REWARDS":"PPW / HISTORY & REWARDS"),link);return bar;
+ bar.append(b,el("span","",legacy?"PPW / LEGACY & REWARDS":"PPW / HISTORY & REWARDS"));
+ // The rewards rail already contains the Wallet; show the balance without a second link.
+ if(legacy||location.hash==="#/wallet"){const amount=el("span","hi-kp",typeof balance==="number"?balance.toLocaleString("en-GB")+" KP":"");bar.append(amount);}else bar.append(link);
+ return bar;
 }
 export function historyTabs(current:string,rewards=false,openWallet?:()=>void){
  const nav=el("nav","hi-tabs hi-destination-tabs");nav.setAttribute("aria-label",rewards?"History and rewards":"World history");
- const items=rewards?[["wallet","Wallet"],["achievements","Trophy Room"],["kayfabe","Cosmetics"],["legends","Legends"],["collection","Collection"]]:[["records","Record Book"],["hall-of-fame","Hall of Fame"],["annual-awards","Annual Awards"],["world-moments","World Moments"]];
+ const items=rewards?[["wallet","KP Wallet"],["achievements","Trophy Room"],["kayfabe","Presentation Studio"],["legends","Legends Vault"],["collection","My Collection"]]:[["records","Record Book"],["hall-of-fame","Hall of Fame"],["annual-awards","Annual Awards"],["world-moments","World Moments"]];
  for(const [i,[route,label]] of items.entries()){
   if(rewards&&i===0&&openWallet){const b=el("button","hi-chip",label) as HTMLButtonElement;b.type="button";b.setAttribute("aria-label","★ KP Wallet");b.onclick=openWallet;nav.append(b);continue;}
   const a=el("a","hi-chip",label) as HTMLAnchorElement;a.href="#/"+route;if(route===current)a.setAttribute("aria-current","page");nav.append(a);

@@ -82,7 +82,7 @@ for(const width of [320,390]){
    .toBe(1);
   await page.reload();
   await page.getByRole("button",{name:"More",exact:true}).click();
-  await page.getByRole("dialog",{name:"More"}).getByRole("link",{name:"PPW Wire & Hot Tag"}).click();
+  await page.getByRole("dialog",{name:"More"}).getByRole("link",{name:"PPW Wire & Dirt Sheets"}).click();
   await page.getByRole("button",{name:"Dirt Sheets"}).click();
   const dirt=page.locator(".ppw-news-dirt .ppw-news-press");
   await expect(dirt).toHaveCount(1);

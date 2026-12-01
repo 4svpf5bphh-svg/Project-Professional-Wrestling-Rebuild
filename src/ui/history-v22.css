@@ -140,3 +140,8 @@ html:is([data-ppw-screen=records],[data-ppw-screen=hall-of-fame],[data-ppw-scree
 #game .hi-tabs.hi-destination-tabs :is(button,a){flex:1 0 auto;white-space:nowrap!important;min-height:42px!important}
 #game .hi-hero>div>p{width:auto;max-width:100%;overflow-wrap:normal}
 #game .hi-hero>div>small{white-space:normal}
+
+#game .hi-destination-tabs a:last-child{flex-basis:auto}
+#game .hi-moments>div{max-width:65%}
+#game .hi-moments svg{right:0;top:18%;width:39%;opacity:.82}
+#game .ppw-v22-history :is(input[type=search],input[type=text],select){background:#102334!important;color:#edf6ff!important;border-color:#426078!important;box-shadow:none!important}

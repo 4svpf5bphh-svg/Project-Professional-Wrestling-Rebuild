@@ -93,7 +93,10 @@ for(const width of [320,390,1280]){
   await expect(page.getByRole("button",{name:/Open Backstage, 5 unread messages/})).toBeVisible();
   const war=page.getByRole("region",{name:"Your current promotional competition"});
   await expect(war.locator(".label")).toHaveText("Ratings war");
-  await expect(war.locator(".spark path")).toHaveAttribute("stroke-dasharray","4 4");
+  await expect(war.locator(".spark rect")).toHaveCount(2);
+  await expect(war.locator(".spark rect").first()).toHaveAttribute("height","23");
+  await expect(war.locator(".spark rect").last()).toHaveAttribute("height","23");
+  await expect(war.locator(".spark [stroke-dasharray]")).toHaveCount(0);
   await expect(war.locator(".ppw-home-ratings-score")).toHaveCount(0);
   await expect(war.locator(".ppw-home-ratings-label")).toHaveCount(0);
   await expect(war.locator(".ppw-home-ratings-tv")).toHaveText(["0.10","0.10"]);
