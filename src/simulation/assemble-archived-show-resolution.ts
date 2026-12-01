@@ -24,7 +24,20 @@ export function assembleArchivedShowResolution(
 ):ArchivedShowResolution{
  if(!resolutionId||resolutionId.length>200)
   throw new Error("Invalid World resolution identifier");
- const matches=deriveArchivedMatchEvidence(projection);
+ const pacing=new Map(projection.showPacingPreview?.matches.map(m=>[m.matchId,m]));
+ const alignments=new Map(projection.showAlignmentPreview?.matches.map(m=>[m.matchId,m]));
+ const finishes=new Map(projection.showFinishPreview?.map(m=>[m.matchId,m]));
+ const programmes=new Map(projection.showProgrammePreview?.map(m=>[m.matchId,m]));
+ const matches=deriveArchivedMatchEvidence(projection).map(({receipt,evidence})=>{
+  const flow=pacing.get(receipt.matchId);
+  const alignment=alignments.get(receipt.matchId);
+  const finish=finishes.get(receipt.matchId);
+  const programme=projection.audienceProfile?undefined:programmes.get(receipt.matchId);
+  const change=(flow?.pacingModifier??0)+(alignment?.modifier??0)+
+   (finish?.modifier??0)+(programme?.modifier??0);
+  const crowdResponse=Math.round(Math.max(0,Math.min(100,receipt.crowdResponse+change))*10)/10;
+  return {evidence,receipt:{...receipt,crowdResponse},weight:flow?.weight??1};
+ });
  const scoredSegments=evaluateAuthoredSegmentCrowd(segments);
  const kinds=new Map(segments.map(s=>[s.segment.slotId,s.segment.kind]));
  const responseByPosition=new Map(projection.audienceProfile?reactToShowCard(projection.audienceProfile,[
@@ -36,6 +49,9 @@ export function assembleArchivedShowResolution(
     spectacle:x.spectacle,story:x.story,strength:50,tag:x.tag,women:x.women,title,
     mainEvent:index===matches.length-1,heat:x.memory?.heat,repetition:x.memory?.repetition,
     progressed:x.memory?.progressed,
+    pacingReason:pacing.get(m.matchId)?.pacingReason??null,
+    duration:projection.projections[index]!.score.actualLengthMinutes,
+    certifiedPacing:pacing.has(m.matchId),certifiedFinish:finishes.has(m.matchId),
     dirty:m.actualFinish==="FOREIGN_OBJECT"||m.actualFinish==="PROTECTED_FINISH",
     winnerIds:x.sides.find(s=>s.id===m.actualWinnerSide)?.people,talent:x.talent};
   }),
@@ -53,7 +69,7 @@ export function assembleArchivedShowResolution(
   if(ids.has(m.receipt.matchId)||positions.has(m.receipt.position))
    throw new Error("Duplicate show slot");
   ids.add(m.receipt.matchId);positions.add(m.receipt.position);
-  const weight=1;
+  const weight=m.weight;
   total+=weight;weighted+=weight*(responseByPosition.get(m.receipt.position)?.crowd??m.receipt.crowdResponse);
  }
  for(const s of scoredSegments){

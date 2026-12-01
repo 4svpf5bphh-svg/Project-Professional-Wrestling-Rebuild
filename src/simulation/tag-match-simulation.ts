@@ -6,7 +6,7 @@
 import type {CanonicalMatchLayout} from "../domain/match-sides.js";
 import {scoreArchivedFieldBeforeInjuriesWithRng,type ScoredWrestler,
  type ScoringInput} from "./legacy/match-scoring.js";
-import type {MatchIntent} from "./legacy/types.js";
+import type {MatchIntent,MatchStyleProfile} from "./legacy/types.js";
 import {isNoWinnerMatchFinish,type MatchFinish} from "./legacy/match-finishes.js";
 import type {MatchStipulation} from "../domain/match-stipulations.js";
 import {findStoppageInjury,injuryStoppageScore,type InjuryResolutionPreview,type InjuryRecordPreview}
@@ -18,7 +18,7 @@ import {previewArchivedInterference,type BookedInterference,
 export interface TagSimulationInput{
  layout:CanonicalMatchLayout;wrestlers:ReadonlyMap<string,ScoredWrestler>;
  worldSeed:string;matchId:string;order:number;eventImportance:number;
- intent:MatchIntent;plannedFinish:MatchFinish;plannedLengthMinutes:number;
+ intent:MatchIntent;style?:MatchStyleProfile|null;plannedFinish:MatchFinish;plannedLengthMinutes:number;
  chemistryModifier:number;injuryRateMultiplier:number;
  stipulation?:MatchStipulation;
  mediaReach:number;isMainEvent:boolean;
@@ -66,7 +66,7 @@ export function simulateBookedTagMatch(input:TagSimulationInput){
   throw new Error("Multi-team run-ins require separate authored rules");
  const scoring:ScoringInput={
   worldSeed:input.worldSeed,matchId:input.matchId,order:input.order,
-  eventImportance:input.eventImportance,intent:input.intent,style:null,
+  eventImportance:input.eventImportance,intent:input.intent,style:input.style??null,
   plannedFinish:input.plannedFinish,plannedLengthMinutes:input.plannedLengthMinutes,
   chemistryModifier:input.chemistryModifier,stipulation:input.stipulation,
   people:teams.map(average) as [ScoredWrestler,ScoredWrestler],

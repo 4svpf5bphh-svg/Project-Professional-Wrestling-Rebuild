@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {assembleArchivedShowResolution}
  from "../src/simulation/assemble-archived-show-resolution.js";
+import {evaluateArchivedMatchPacing} from "../src/simulation/legacy/show-pacing.js";
 const projection={worldId:"w",promotionId:"p",showId:"s",year:1,week:1,
  projections:[{slotId:"m",position:0,winnerId:"a",personIds:["a","b"],
   plannedFinish:"CLEAN_PIN",
@@ -33,4 +34,34 @@ test("cross-type duplicate slot or position fails before persistence",()=>{
 });
 test("invalid resolver identifier cannot complete a show",()=>{
  assert.throws(()=>assembleArchivedShowResolution(projection as never,[],""),/identifier/);
+});
+
+test("certification rewards a well-placed closer while retaining both authored finishes",()=>{
+ const ordered=(strongLast:boolean)=>{
+  const opener={...projection.projections[0]!,slotId:"low",position:strongLast?0:1,
+   interferencePreview:{...projection.projections[0]!.interferencePreview,crowdResponse:48}};
+  const closer={...projection.projections[0]!,slotId:"high",position:strongLast?1:0};
+  const projections=[opener,closer].sort((a,b)=>a.position-b.position);
+  const showPacingPreview=evaluateArchivedMatchPacing(projections.map(m=>({
+   matchId:m.slotId,position:m.position,intent:m.slotId==="high"?"EPIC":"SHOWCASE",
+   crowdResponse:m.interferencePreview.crowdResponse
+  })));
+  return assembleArchivedShowResolution({...projection,projections,showPacingPreview} as never,[],"ordered").receipt;
+ };
+ const build=ordered(true),reversed=ordered(false);
+ assert.ok(build.crowdResponse-reversed.crowdResponse>=3,`${build.crowdResponse} vs ${reversed.crowdResponse}`);
+ const outcomes=(show:typeof build)=>show.matches.map(m=>[m.matchId,m.actualFinish,m.actualWinnerSide]).sort();
+ assert.deepEqual(outcomes(build),outcomes(reversed));
+});
+
+test("certification uses known alignment and dirty-finish modifiers exactly once",()=>{
+ const base=projection.projections[0]!;
+ const showPacingPreview=evaluateArchivedMatchPacing([{
+  matchId:base.slotId,position:0,intent:"COMPETITIVE",crowdResponse:80
+ }]);
+ const run=(modifier:number)=>assembleArchivedShowResolution({...projection,showPacingPreview,
+  showAlignmentPreview:{matches:[{matchId:"m",modifier,reason:"FACE_HEEL_CLARITY"}]},
+  showFinishPreview:[{matchId:"m",modifier:1,reason:"HEEL_CHEATING_HEAT"}]} as never,[],"context").receipt;
+ assert.equal(run(0).matches[0]!.crowdResponse,81);
+ assert.equal(run(2).crowdResponse,83);
 });

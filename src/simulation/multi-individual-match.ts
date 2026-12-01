@@ -6,7 +6,7 @@
 import type {CanonicalMatchLayout,MatchSideId} from "../domain/match-sides.js";
 import {scoreArchivedFieldBeforeInjuriesWithRng,type ScoredWrestler}
  from "./legacy/match-scoring.js";
-import type {MatchIntent} from "./legacy/types.js";
+import type {MatchIntent,MatchStyleProfile} from "./legacy/types.js";
 import type {MatchFinish} from "./legacy/match-finishes.js";
 import type {MatchStipulation} from "../domain/match-stipulations.js";
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
@@ -16,7 +16,7 @@ export interface MultiIndividualInput{
  layout:CanonicalMatchLayout;
  wrestlers:ReadonlyMap<string,ScoredWrestler>;
  worldSeed:string;matchId:string;order:number;eventImportance:number;
- intent:MatchIntent;plannedFinish:MatchFinish;plannedLengthMinutes:number;
+ intent:MatchIntent;style?:MatchStyleProfile|null;chemistryModifier?:number;plannedFinish:MatchFinish;plannedLengthMinutes:number;
  injuryRateMultiplier:number;mediaReach:number;isMainEvent:boolean;
  stipulation?:MatchStipulation;
 }
@@ -41,8 +41,8 @@ export function simulateMultiIndividualMatch(input:MultiIndividualInput){
  const {score,rng}=scoreArchivedFieldBeforeInjuriesWithRng({
   worldSeed:input.worldSeed,matchId:input.matchId,order:input.order,
   eventImportance:input.eventImportance,intent:input.intent,
-  style:null,plannedFinish:layout.sides.length>4?"CLEAN_PIN":input.plannedFinish,
-  plannedLengthMinutes:input.plannedLengthMinutes,chemistryModifier:0,people,
+  style:input.style??null,plannedFinish:layout.sides.length>4?"CLEAN_PIN":input.plannedFinish,
+  plannedLengthMinutes:input.plannedLengthMinutes,chemistryModifier:input.chemistryModifier??0,people,
   stipulation:input.stipulation,
  });
  const injuries: {personId:string;severity:"MINOR"|"MODERATE"|"MAJOR"|"SEVERE";
@@ -79,17 +79,23 @@ export function simulateMultiIndividualMatch(input:MultiIndividualInput){
   "OVER_THE_TOP_ROPE":input.plannedFinish;
  const crowdResponse=injuredWinner?round1(clamp(score.crowdResponse-4,0,100)):
   score.crowdResponse;
+ const completedEliminationOrder=injuredWinner?[]:[...layout.eliminationOrder];
+ const eliminationRank=new Map(completedEliminationOrder.map((side,index)=>[side,index]));
  const members=people.map((p,i)=>{
   const injury=injuries.find(x=>x.personId===ids[i])??null;
   const won=i===actualIndex;
-  const baseLoad=score.actualLengthMinutes*
+  const rank=eliminationRank.get(layout.sides[i]!.sideId);
+  // Only order is certified. Earlier exits use a bounded share of the
+  // ordinary bout load, without inventing timestamps or reducing injuries.
+  const exposure=rank===undefined?1:.4+.6*(rank+1)/completedEliminationOrder.length;
+  const baseLoad=score.actualLengthMinutes*exposure*
    (input.intent==="HIGH_RISK"?.7:input.intent==="EPIC"?.61:.47)*
    (1.15-p.skills.stamina/220);
   const fatigueFloor=injury?
    ({MINOR:35,MODERATE:50,MAJOR:65,SEVERE:80})[injury.severity]:0;
   const injuryWear=injury?
    ({MINOR:.5,MODERATE:1.5,MAJOR:3,SEVERE:5})[injury.severity]:0;
-  const wear=score.actualLengthMinutes*
+  const wear=score.actualLengthMinutes*exposure*
    (input.intent==="HIGH_RISK"?.018:input.intent==="EPIC"?.012:.008)*
    (1.15-p.skills.safety/260);
   const momentumDelta=won?1.5:score.criticalRatingStars>=4?.3:-.4;
@@ -113,7 +119,7 @@ export function simulateMultiIndividualMatch(input:MultiIndividualInput){
  return {score:{...score,crowdResponse},members,injuries,
   plannedWinnerSide:plannedSide,actualWinnerSide,actualFinish,
   injuryStoppage:Boolean(injuredWinner),
-  completedEliminationOrder:injuredWinner?[]:[...layout.eliminationOrder],
+  completedEliminationOrder,
   medical:injuredWinner?{injuredPersonId:injuredWinner.personId,
    severity:injuredWinner.severity as "MAJOR"|"SEVERE",stoppage:true as const}:null};
 }

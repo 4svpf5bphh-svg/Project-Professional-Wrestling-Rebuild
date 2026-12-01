@@ -1,3 +1,4 @@
+import type {ShowFlowReasonCode} from "../simulation/legacy/show-pacing.js";
 /** A small, deterministic adjustment to the existing crowd score. The inputs
  * are the locked card, current market and bounded certified programme form. */
 export const AUDIENCE_TASTES=["TECHNIQUE","SPECTACLE","STORIES","STARS"] as const;
@@ -22,6 +23,8 @@ export interface CrowdBeat{
  title?:boolean;mainEvent?:boolean;tag?:boolean;women?:boolean;
  heat?:number;repetition?:number;progressed?:boolean;
  dirty?:boolean;winnerIds?:readonly string[];talent?:readonly AudienceTalent[];
+ certifiedPacing?:boolean;certifiedFinish?:boolean;
+ pacingReason?:ShowFlowReasonCode|null;duration?:number;
 }
 const clamp=(n:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,n));
 const round=(n:number)=>Math.round(n*10)/10;
@@ -36,7 +39,7 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
  };
  const taste=AUDIENCE_TASTES.reduce((best,item)=>tastes[item]>tastes[best]?item:best);
  const ordered=[...beats].sort((a,b)=>a.position-b.position);
- let intensity=0,previous:number|null=null;
+ let intensity=0,previous:CrowdBeat|null=null;
  return ordered.map((beat,index)=>{
   const talents=beat.talent??[];
   const featured=talents.reduce((max,p)=>Math.max(max,(p.popularity+p.recognition)/2),beat.strength);
@@ -56,22 +59,27 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
    (beat.story>=63||beat.title||beat.progressed)?talents.filter(p=>
     !beat.winnerIds?.includes(p.id)&&p.alignment==="FACE"&&strongestWinner-p.popularity>=18):[];
   const underdog=supported.length?(taste==="STORIES"?4:2.5):0;
-  const heat=beat.dirty&&winners.some(p=>p.alignment==="HEEL")&&
+  const heat=!beat.certifiedFinish&&beat.dirty&&winners.some(p=>p.alignment==="HEEL")&&
    (beat.heat!==undefined||beat.story>=60)?(taste==="STORIES"?5:3):0;
-  const contrast=previous!==null&&Math.abs(previous-beat.spectacle)>=28?1.8:0;
-  const fatigue=intensity>=2&&beat.spectacle>=67?Math.min(4,(intensity-1)*1.5):0;
+  const matchTransition=beat.certifiedPacing&&previous?.kind==="MATCH";
+  const contrast=!matchTransition&&previous!==null&&Math.abs(previous.spectacle-beat.spectacle)>=28?1.8:0;
+  const fatigue=!beat.certifiedPacing&&intensity>=2&&beat.spectacle>=67?Math.min(4,(intensity-1)*1.5):0;
+  const lengthHold=beat.kind==="MATCH"&&(beat.duration??0)>25&&beat.crowd<60?
+   Math.min(2,(beat.duration!-25)*.12):0;
   const pacing=contrast-fatigue+(index===0&&beat.crowd>=62?1:0);
   intensity=beat.spectacle>=67?intensity+1:0;
-  previous=beat.spectacle;
+  previous=beat;
   const flatMainEvent=beat.mainEvent&&beat.crowd<54;
   const expectation=flatMainEvent?clamp(memory+stakes+4,2,10):0;
   const investment=round(clamp(beat.crowd*.51+beat.story*.32+memory+stakes+progression+heat+underdog-repetition,0,100));
   const crowd=round(clamp(beat.crowd+clamp(fit+stakes+memory+progression-repetition+
-   (heat+underdog)*.55+pacing-expectation*.36,-10,12),0,100));
-  const reason:AudienceReason=heat?"HEEL_HEAT":underdog?"UNDERDOG":fatigue>=3?"TIRED_CROWD":
+   (heat+underdog)*.55+pacing-lengthHold-expectation*.36,-10,12),0,100));
+  const reason:AudienceReason=heat?"HEEL_HEAT":underdog?"UNDERDOG":
+   fatigue>=3||beat.pacingReason==="HIGH_INTENSITY_STREAK"||lengthHold>=1.5?"TIRED_CROWD":
    flatMainEvent?"FLAT_MAIN_EVENT":
    progression&&beat.repetition?"ESCALATION":repetition>2.5?"FAMILIAR":
-   beat.title?"STAKE":contrast?"PACED_CARD":"STYLE_FIT";
+   beat.title?"STAKE":contrast||beat.pacingReason==="BREATHER"||beat.pacingReason==="PACE_CONTRAST"?
+    "PACED_CARD":"STYLE_FIT";
   return {position:beat.position,crowd,response:{taste,reason,investment,
    ...(supported.length?{supportedUnderdogIds:supported.map(p=>p.id)}:{})} satisfies AudienceResponse};
  });

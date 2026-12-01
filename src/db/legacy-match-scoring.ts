@@ -12,8 +12,8 @@ import {isBookableMatchFinish,isNoWinnerMatchFinish,type MatchFinish} from "../s
 import {normalizeMatchStyle,defaultMatchStyleForIntent} from "../simulation/legacy/match-style.js";
 import type {AudienceProfile,AudienceTalent} from "../domain/audience-reaction.js";
 import {readMatchStipulation,permittedStipulationFinishes,stipulationScoringFinish,
- stipulationInjuryRisk,stipulationMinimumMinutes} from "../domain/match-stipulations.js";
-import type {MatchIntent} from "../simulation/legacy/types.js";
+ stipulationInjuryRisk,stipulationMinimumMinutes,type MatchStipulation} from "../domain/match-stipulations.js";
+import type {MatchIntent,MatchStyleProfile} from "../simulation/legacy/types.js";
 import {adaptBookedSinglesMatch,type WrestlerSimReadiness}
   from "../simulation/booked-match-adapter.js";
 import {scoreArchivedSinglesBeforeInjuries,type ScoredWrestler}
@@ -49,6 +49,17 @@ const pairKey=(a:string,b:string)=>a<b?a+"\\u0000"+b:b+"\\u0000"+a;
 const pairIds=(a:string,b:string):[string,string]=>a<b?[a,b]:[b,a];
 const assertStat=(v:unknown):v is number=>
   typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=100;
+function stipulationStyle(stip:MatchStipulation,style:MatchStyleProfile){
+ if(stip==="STANDARD")return undefined;
+ const technical=["SUBMISSION","IRON_MAN","TWO_OUT_OF_THREE"].includes(stip);
+ const risk=technical?3:stip==="TLC"?35:stip==="LADDER"?25:stip==="BACKSTAGE_BRAWL"?30:18;
+ const intensity=technical?2:stip==="TLC"?20:stip==="LADDER"?15:10;
+ return normalizeMatchStyle({...style,risk:Math.min(100,style.risk+risk),
+  intensity:Math.min(100,style.intensity+intensity),
+  technical:Math.min(100,style.technical+(technical?15:0))});
+}
+const opponentPairs=(ids:readonly string[])=>ids.flatMap((id,i)=>
+ ids.slice(i+1).map(other=>pairIds(id,other)));
 const readPerson=(r:PersonRow):ScoredWrestler=>{
   const all=[r.in_ring_quality,r.match_craft,r.presentation,r.stamina,
     r.safety,r.fatigue,r.wear,r.popularity,r.recognition,r.momentum];
@@ -152,7 +163,9 @@ export async function previewArchivedShowMatchScoresInTransaction(
       if(kind==="SINGLES"){
         const [a,b]=pairIds(ids[0]!.personId,ids[1]!.personId);
         pairMap.set(pairKey(a,b),[a,b]);
-      }else if(kind==="TAG"){
+      }else if(kind==="TRIPLE_THREAT"||kind==="FOUR_WAY"){
+        for(const [a,b] of opponentPairs(ids.map(p=>p.personId)))pairMap.set(pairKey(a,b),[a,b]);
+      }else if(kind==="TAG"||kind==="MULTI_TEAM"){
         for(const side of layout.sides){
           for(let i=0;i<side.participants.length;i++){
             for(let j=i+1;j<side.participants.length;j++){
@@ -164,8 +177,8 @@ export async function previewArchivedShowMatchScoresInTransaction(
         }
       }
     }
-    if(appearances.size>100||pairMap.size>100||
-       tagPairs.size>500||interferers.size>100)
+    if(appearances.size>100||pairMap.size>600||
+       tagPairs.size>1000||interferers.size>100)
       throw new Error("Original match scoring input too large");
     const allPeople=[...new Set([...appearances,...interferers])].sort();
     if(allPeople.length>200)throw new Error("World-scoped scoring roster exceeds batch limit");
@@ -263,11 +276,19 @@ export async function previewArchivedShowMatchScoresInTransaction(
           !Number.isFinite(Number(show.injury_rate_multiplier))||
           !Number.isFinite(show.media_reach))
          throw new Error("Canonical multi-person injury or media ruleset missing");
+        const pairs=ids.length<=4?opponentPairs(ids):[];
+        const modifier=pairs.length?pairs.reduce((sum,[a,b])=>{
+         const chem=mutableChem.get(pairKey(a,b));
+         if(chem)return sum+chem.compatibility*.35+Math.min(2,chem.familiarity*.025);
+         const rng=new DeterministicRng(deterministicSeedFromText(`${worldSeed}:chemistry:SINGLES:${a}:${b}`));
+         return sum+rng.float(-12,13)*.35;
+        },0)/pairs.length:0;
         const result=simulateMultiIndividualMatch({
           layout,wrestlers:talent,worldSeed:String(show.seed),
           matchId:`${input.showId}:${slot.slot_id}`,
           order:index+1,eventImportance:show.event_importance!,
-          intent:intent as MatchIntent,stipulation:stip,plannedFinish:
+          intent:intent as MatchIntent,style:stipulationStyle(stip,defaultMatchStyleForIntent(intent as MatchIntent)),
+          chemistryModifier:modifier,stipulation:stip,plannedFinish:
            scoringFinish as "CLEAN_PIN"|"FLASH_PIN"|"SUBMISSION"|"PROTECTED_FINISH",
           plannedLengthMinutes:length,
           injuryRateMultiplier:Math.min(10,Number(show.injury_rate_multiplier)*
@@ -282,7 +303,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
          personIds:[ids[0]!,ids[1]!] as [string,string],
          plannedFinish:finish as "CLEAN_PIN"|"FLASH_PIN"|"SUBMISSION"|"PROTECTED_FINISH",
          authoredFinish:String(finish),stipulation:stip,
-         finishCheaterId:null,readiness:"READY" as const,chemistryModifier:0,
+         finishCheaterId:null,readiness:"READY" as const,chemistryModifier:Math.round(modifier*1000)/1000,
          score:result.score,injuryPreview:null,interferencePreview:{
           crowdResponse:result.score.crowdResponse,actualFinish:result.actualFinish,
           actualWinnerId:ids[layout.sides.findIndex(s=>s.sideId===result.actualWinnerSide)]!,
@@ -354,6 +375,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
           matchId:`${input.showId}:${slot.slot_id}`,order:index+1,
           eventImportance:show.event_importance!,
           intent:intent as MatchIntent,plannedFinish,
+          style:stipulationStyle(stipulated,defaultMatchStyleForIntent(intent as MatchIntent)),
           plannedLengthMinutes:length,chemistryModifier:modifier,
           stipulation:stipulated,injuryRateMultiplier:Math.min(10,rate*stipulationInjuryRisk(stipulated)),
           mediaReach:show.media_reach,
@@ -387,21 +409,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
       const scoringFinish=stipulationScoringFinish(authoredFinish);
       const baseline=adaptBookedSinglesMatch(
        {...scoringBooking,plannedFinish:scoringFinish},readiness);
-      const elevated=stipulated==="STANDARD"?null:(()=>{
-       const style=baseline.style;
-       const technical=["SUBMISSION","IRON_MAN","TWO_OUT_OF_THREE",
-        ].includes(stipulated);
-       const risk=technical?3:
-        stipulated==="TLC"?35:stipulated==="LADDER"?25:
-        stipulated==="BACKSTAGE_BRAWL"?30:18;
-       const intensity=technical?2:
-        stipulated==="TLC"?20:stipulated==="LADDER"?15:10;
-       return normalizeMatchStyle({...style,
-        risk:Math.min(100,style.risk+risk),
-        intensity:Math.min(100,style.intensity+intensity),
-        technical:technical?
-         Math.min(100,style.technical+15):style.technical});
-      })();
+      const elevated=stipulationStyle(stipulated,baseline.style);
       const match=elevated?adaptBookedSinglesMatch(
        {...scoringBooking,plannedFinish:scoringFinish,style:elevated},readiness):baseline;
       if(divisions.get(match.personIds[0])!==divisions.get(match.personIds[1]))
@@ -472,11 +480,10 @@ export async function previewArchivedShowMatchScoresInTransaction(
     const readyForPacing=projections.every(match=>match.interferencePreview!==null);
     const pacingCard:PacingMatch[]=readyForPacing?projections.map((match,index)=>{
       const original=matches[index]!.payload as Record<string,unknown>;
-      const intent=original.intent===undefined?"COMPETITIVE":original.intent;
-      return {matchId:match.slotId,position:match.position,
-        intent:intent as PacingMatch["intent"],
-        style:original.style===undefined?undefined:
-          (original.style as PacingMatch["style"]),
+      const intent=(original.intent??"COMPETITIVE") as MatchIntent;
+      const style=original.style as MatchStyleProfile|undefined;
+      return {matchId:match.slotId,position:match.position,intent,
+        style:stipulationStyle(match.stipulation,style??defaultMatchStyleForIntent(intent))??style,
         crowdResponse:match.interferencePreview!.crowdResponse};
     }):[];
     const showPacingPreview=readyForPacing?

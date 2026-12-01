@@ -89,3 +89,18 @@ test("disabled medical risk never injures wrestlers in repeated four-ways",()=>{
   assert.equal(match.actualWinnerSide,layout.scriptedWinnerSide);
  }
 });
+
+test("certified early eliminations lower ordinary load without changing the winner",()=>{
+ const ids=["a","b","c","d","e","f"];
+ const layout=readCanonicalMatchLayout({matchType:"BATTLE_ROYAL",family:"INDIVIDUAL",
+  participants:ids.map(person),sides:ids.map((id,i)=>({sideId:"ABCDEF"[i],participants:[person(id)]})),
+  ruleset:"ELIMINATION",eliminationOrder:["A","B","C","D","E"],scriptedWinnerSide:"F",plannedFinish:"OVER_THE_TOP_ROPE"});
+ const wrestlers=new Map(ids.map(id=>[id,roster.get("a")!] as const));
+ const result=simulateMultiIndividualMatch({layout,wrestlers,worldSeed:"321",matchId:"load",
+  order:1,eventImportance:70,intent:"COMPETITIVE",plannedFinish:"CLEAN_PIN",plannedLengthMinutes:23,
+  injuryRateMultiplier:0,mediaReach:75,isMainEvent:true});
+ assert.equal(result.actualWinnerSide,"F");
+ assert.deepEqual(result.completedEliminationOrder,["A","B","C","D","E"]);
+ assert.ok(result.members[0]!.after.fatigue<result.members[5]!.after.fatigue);
+ assert.ok(result.members[0]!.after.wear<result.members[5]!.after.wear);
+});
