@@ -1,0 +1,19 @@
+# PPW design decisions — active cycle
+Updated 2026-12-01. This is the authoritative rules ledger. Append dated owner decisions, affected brief, rationale and acceptance implications. Distinguish owner-approved scope from proposed tuning. Never quietly reinterpret protected rules.
+
+| ID | Decision | Status |
+| --- | --- | --- |
+| D12-01 | Preserve existing real-world universe for private/invite-only play. No commercial IP transition or mod pack in this cycle. Private use does not establish licensing rights for publication. | Current scope |
+| D12-02 | Fix independently reported bugs and restore meaningful consequences before adding competitive pressure; preserve historical records and live saves. | Agreed plan |
+| D12-03 | Two humans, AI rivals, asynchronous weekly progression. Fair sealed resolution for scarce talent/staff/commercial rights. No real-time rounds, polling or automatic lock. | Protected |
+| D12-04 | Owners choose scripted finishes/winners; no-win draws valid; authorized injury exception only. Staff tactics cannot change finish or consume extra unapproved talent. | Protected |
+| D12-05 | Existing paid Terra/free Groq budgets, caps and dispatch remain unchanged. Certified deterministic evidence first. | Protected |
+| D12-06 | Preserve Arena Pulse and purchased assets. Codex implements using existing design; ChatGPT/owner approve new visual direction. | Agreed |
+| D12-07 | Single review by Antigravity after M17; one substantial milestone assignment at a time; checkpoint log in GitHub across personal/workspace sessions. | Owner approved |
+| D12-08 | M15 permits limited mutually consensual human-only supershows and talent sharing; this supersedes earlier categorical prohibition ONLY for those human partnerships. AI cross-promotion shows/loans remain prohibited. | Owner approved scope |
+| D12-09 | Never silently impose financial penalties, missed-week booking authority or automatic substitutions. Design safe consent-first recovery; dark week and blocked conflict policies require fair explicit opt-in. | Proposed safe default; confirm alternatives if needed |
+| D12-10 | Meaningful but non-destructive commercial consequences, not forced company deletion or takeover; owners retain creative control. | Proposed design; tune and seek approval if changing risk materially |
+| D12-11 | Initial M15 limits: one active pact; up to 4 guest dates per wrestler within 8 weeks; one jointly promoted premium event/year; equal booking opportunity and shared gate/production split, own talent fees. Both managers and applicable wrestler consent; no permanent contract transfers. | Proposed starting rules, validate and obtain owner acceptance before release |
+| D12-12 | No hard arbitrary 220 KB bundle goal; pursue measured savings and retain gameplay. | Agreed plan |
+
+Numerical bonuses, thresholds, PPV pricing/distributor split, mandates, limits and cadence in briefs are design proposals unless explicitly approved. Calibrate with matched tests and record final constants; ask owner only for material rule changes, not routine technical decisions. Never create extra currency or competitive benefits from cosmetic purchases. If ownership wishes to broaden cooperation or introduce mandatory fallback, record explicit decision before implementing that rule.

@@ -1,3 +1,14 @@
+# Current PPW development state — Milestones 12–17
+Updated 2026-12-01. Verify remote state before acting.
+- Production V22.2 confirmed READY at 818ad018fb571a5459226fadbb6667ec369d2f8f, Vercel dpl_8GfppHapaGsEm9TK4x2sEWZQz9aj. [Full CI](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46693285512); [Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46693285584). No cron; no live change in this assignment.
+- Active development branch: milestone-12/integrity-reliability. Baseline: 818ad018fb571a5459226fadbb6667ec369d2f8f. Latest checkpoint: remote branch HEAD, see git log. Last verified application SHA: baseline. No gameplay work started. PR not yet created.
+- Authoritative prospective plan: [MASTERPLAN](MASTERPLAN.md), [DECISIONS](DECISIONS.md), [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md), [active brief](milestones/12-integrity.md), [start/resume prompts](CODEX-START.md).
+- 12A simulation integrity: Pending. 12B fairness/recovery: Pending. 12C UI/efficiency: Pending. M13–17: Pending, do not start in parallel.
+- Next exact action: fetch origin, checkout milestone-12/integrity-reliability, node scripts/ppw.mjs status; inspect legacy-match-scoring.ts no-winner with all-singles loaded alignment/dirty-finish history; add failing isolated regression and fix, then singles-career duplicate and rumour continuity repros. Proceed through full brief. Prepare disposable PostgreSQL per WORKFLOW, provider fetches disabled. 
+- Known limitations: review findings need independent reproduction, full editorial art library deferred, physical iPhone sign-off and production Neon billed workload not yet established. No release authorisation for this new cycle.
+
+## Historical handover (superseded as active queue; retain evidence)
+
 # Current PPW development state
 Updated 2026-11-29. Verify against GitHub before acting.
 - Released gameplay baseline is Milestone 10 on main at `c39f5531a92d6e5937c50413c33011523aed081a` (PR #150). Manual World Lock is in effect.

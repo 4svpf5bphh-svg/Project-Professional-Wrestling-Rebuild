@@ -1,5 +1,7 @@
 # PPW Rebuild — Master Roadmap
 
+> **Current delivery queue (2026-12-01):** [Milestones 12–17 masterplan](development/MASTERPLAN.md), [current handover](development/CURRENT.md), [agreed decisions](development/DECISIONS.md). The remainder of this document is historical context; do not execute its older queue or superseded blanket prohibition on human-only partnerships.
+
 ## Current delivery queue — 1 November 2026 (Neon Free / Phase 21 hold)
 
 **Current deployed code:** Rebuild `main` commit `57497014` (Phase 20). **Next release candidate:** [draft PR #48](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/48), head `baa23731`, Phase 21. CI passed at this checkpoint, but no merge or Vercel Production deployment has occurred. Historical sections below reflect their respective dates; do not mistake previously delivered Phase 18–20 work for new tasks.
