@@ -392,7 +392,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   const pending=inProgressWizards.get(slotId);
   if(!pending){
    if(editBaseline?.slotId===slotId&&editBaseline.revision===view?.worldRevision){matches=editBaseline.matches;segments=editBaseline.segments;order=editBaseline.order;dirty=editBaseline.dirty;pendingRequestId=editBaseline.requestId;port.onDraftChange?.(dirty);error="";success="";}
-   editBaseline=null;if(!preferGuided)slotBookingSteps.delete(slotId);expanded=null;render();return;
+   editBaseline=null;if(!preferGuided)slotBookingSteps.delete(slotId);expanded=null;render();[...root.querySelectorAll<HTMLElement>(".ppw-card[data-booking-slot-id]")].find(node=>node.dataset.bookingSlotId===slotId)?.querySelector<HTMLElement>(".ppw-card-open-zone")?.focus({preventScroll:true});return;
   }
   const match=matches.get(slotId),angle=segments.get(slotId);
   const hasParticipants=match?assignedIds(match).length>0:
@@ -410,7 +410,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   slotBookingSteps.delete(slotId);
   guidedPickerSlots.delete(slotId);
   dirty=pending.wasDirty;pendingRequestId=null;error="";success="";
-  port.onDraftChange?.(dirty);expanded=null;render();
+  port.onDraftChange?.(dirty);expanded=null;render();root.querySelector<HTMLElement>(match?".ppw-action-match":".ppw-action-angle")?.focus({preventScroll:true});
  }
  function setMatch(slotId:string,next:EditorMatch){
   matches.set(slotId,next);markDirty();render();
@@ -563,6 +563,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   }
  }
  function pickFor(slotId:string,side:number,member:number){
+  pickerOpener="CAST:"+side+":"+member;
   picker={slotId,side,member,query:"",cursor:null,items:[],sort:"POPULARITY",division:"ALL"};
   render();
   void findTalent("");
@@ -728,11 +729,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   }catch(e){error=errorText(e);render();}
  }
  function chooseRunInTalent(slotId:string){
+  pickerOpener="RUN_IN";
   picker={slotId,side:0,member:0,role:"RUN_IN",query:"",cursor:null,items:[],
    sort:"POPULARITY",division:"ALL"};
   render();void findTalent("");
  }
  function chooseSegmentTalent(slotId:string,role:"actors"|"targets"){
+  pickerOpener=role;
   picker={slotId,side:role==="actors"?0:1,member:0,role,query:"",cursor:null,
    items:[],sort:"POPULARITY",division:"ALL"};
   const linked=view?.programmes.find(p=>p.programmeId===segments.get(slotId)?.programmeId);
@@ -972,6 +975,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   }catch(e){error=errorText(e);}
   finally{saving=false;render();}
  }
+ let pickerOpener:string|null=null;
  let activeEditShade:HTMLElement|null=null;
  let activePickerShade:HTMLElement|null=null;
  function render(){
@@ -995,7 +999,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   resetGuideScroll=false;
   activeEditShade?.remove();activeEditShade=null;
   activePickerShade?.remove();activePickerShade=null;
-  root.replaceChildren();
+  root.inert=false;root.replaceChildren();
   root.classList.add("ppw-editor","ppw-card-booking");
   root.dataset.broadcastPackage=broadcastPackageClass(view?.broadcastPackage);
   root.classList.toggle("ppw-editing-card",expanded!==null);
@@ -1956,6 +1960,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        (role==="actors"&&segment.actors.length>=SEGMENT_BOOKING_RULES[segment.kind].maxActors)||
        (role==="targets"&&["RESCUE","POST_MATCH_ASSAULT"].includes(segment.kind)&&
         segment.targets.length>=1),"ppw-angle-cast-button"));
+     section.querySelector<HTMLElement>(".ppw-angle-cast-button")?.setAttribute("data-picker-opener",role);
      // Existing 2v2/3v3 units are already available from the card projection.
      // Faction members are looked up once, only if the user requests them.
      // Whole-unit shortcuts are for ensemble scenes, not individual
@@ -2341,9 +2346,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      }
      for(let member=0;member<m.teams[side]!.length;member++){
       const picked=m.teams[side]![member];
-      sideCard.append(button(selectedName(picked),()=>{
-       pickFor(slotId,side,member);
-      },!mutable(),"ppw-picker-button"));
+      const choose=button(selectedName(picked),()=>{pickFor(slotId,side,member);},!mutable(),"ppw-picker-button");choose.dataset.pickerOpener="CAST:"+side+":"+member;choose.setAttribute("aria-label",selectedName(picked));sideCard.append(choose);
      }
      body.append(sideCard);
     }
@@ -2495,7 +2498,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         if(quickCast.childElementCount)participants.append(quickCast);
        }
        for(const [index,side] of cast.entries()){
-        if(index===0&&!segment.actors.length){const title=side.querySelector("h3");if(title&&segment.kind==="PROMO")title.textContent="Initiator";const field=el("div","ppw-choice-field");const choose=button("Select wrestler",()=>chooseSegmentTalent(slotId,"actors"),!mutable(),"ppw-picker-button");choose.setAttribute("aria-label","Select wrestler");field.append(el("span","","Initiator 1"),choose);side.prepend(field);}
+        if(index===0&&!segment.actors.length){const title=side.querySelector("h3");if(title&&segment.kind==="PROMO")title.textContent="Initiator";const field=el("div","ppw-choice-field");const choose=button("Select wrestler",()=>chooseSegmentTalent(slotId,"actors"),!mutable(),"ppw-picker-button");choose.setAttribute("aria-label","Select wrestler");choose.dataset.pickerOpener="actors";field.append(el("span","","Initiator 1"),choose);side.prepend(field);}
         for(const choice of [...side.querySelectorAll<HTMLElement>(".ppw-field:has(select)")]){const next=popout(choice);if(next)side.append(next);}
         participants.append(side);
        }
@@ -3382,12 +3385,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    // skip the opening animation; only genuinely opening a card animates.
    if(priorModal)editShade.classList.add("ppw-card-edit-retained");
    (root.isConnected?document.body:root).append(editShade);
+   if(root.isConnected&&!root.contains(editShade))root.inert=true;
+   if(picker){editShade.inert=true;editShade.setAttribute("aria-hidden","true");editShade.querySelector(".ppw-card-edit-sheet")?.removeAttribute("aria-modal");}
    if(priorModal){
     const scroll=editShade.querySelector<HTMLElement>(".ppw-card-edit-sheet");
     if(scroll){
      (scroll.querySelector<HTMLElement>(".ppw-v22-editor-scroll")??scroll).scrollTop=previousScroll;
-     if(!picker)restoreFocus(scroll,previousEditorFocus,
-      scroll.querySelector<HTMLElement>(".ppw-card-edit-close"));
+     if(!picker){const opener=previousPicker&&pickerOpener?[...scroll.querySelectorAll<HTMLElement>("[data-picker-opener]")].find(node=>node.dataset.pickerOpener===pickerOpener&&!(node instanceof HTMLButtonElement&&node.disabled)):null;if(opener)opener.focus({preventScroll:true});else restoreFocus(scroll,previousEditorFocus,scroll.querySelector<HTMLElement>(".ppw-card-edit-close"));pickerOpener=null;}
     }
    }else editShade.querySelector<HTMLButtonElement>(".ppw-card-edit-close")?.focus();
   }
@@ -3395,7 +3399,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const current=picker;
    const shade=el("div","ppw-sheet-shade");
    shade.onclick=e=>{if(e.target===shade){picker=null;render();}};
-   const sheet=el("div","ppw-sheet");
+   const sheet=el("div","ppw-sheet ppw-v22-cast-picker");
    sheet.setAttribute("role","dialog");sheet.setAttribute("aria-modal","true");
    sheet.setAttribute("aria-label","Choose wrestler");
    const quickPicker=quickSlots.has(current.slotId)&&!current.role;
@@ -3405,9 +3409,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const title=el("h2","",current.role==="RUN_IN"?"Choose a run-in wrestler":
     quickPicker?current.side===0?"Choose the first wrestler":"Choose their opponent":"Choose wrestler");
    title.tabIndex=-1;
-   const close=button("×",()=>{picker=null;render();});
+   const close=button("‹ Back",()=>{picker=null;render();},false,"ppw-v22-picker-close");
    close.setAttribute("aria-label","Close wrestler picker");
-   heading.append(title,close);
+   heading.append(close,title);
    sheet.append(heading);
    sheet.onkeydown=event=>{
     if(event.target instanceof Element&&event.target.closest(".ppw-profile-overlay"))return;
@@ -3788,7 +3792,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  void load();
  return {reload:load,destroy:()=>{
   activeEditShade?.remove();activePickerShade?.remove();
-  root.replaceChildren();delete root.dataset.broadcastPackage;
+  root.inert=false;root.replaceChildren();delete root.dataset.broadcastPackage;
    root.classList.remove("ppw-editor","ppw-card-booking");
  }};
 }

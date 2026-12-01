@@ -86,8 +86,12 @@ for(const width of [320,390]){
   for(const name of ["Match setup","Participants","Finish","Match presentation"])await expect(editor.getByRole("heading",{name,exact:true})).toBeVisible();
   await expect(editor.getByRole("button",{name:"Add to card",exact:true})).toBeDisabled();
   await page.screenshot({path:"test-results/v22-match-editor-"+width+".png",animations:"disabled"});
-  await editor.locator(".ppw-side .ppw-picker-button").first().click();
+  const firstSlot=editor.locator(".ppw-side .ppw-picker-button").first();await firstSlot.click();
   const picker=page.getByRole("dialog",{name:"Choose wrestler"});
+  await expect(picker).toBeVisible();await expect(page.locator(".ppw-card-edit-shade")).toHaveAttribute("aria-hidden","true");
+  await page.keyboard.press("Escape");await expect(firstSlot).toBeFocused();
+  await page.keyboard.press("Escape");await expect(page.getByRole("button",{name:"+ Add match"})).toBeFocused();
+  await page.getByRole("button",{name:"+ Add match"}).click();await editor.locator(".ppw-side .ppw-picker-button").first().click();
   await picker.getByRole("button",{name:/^Alice · Women/}).click();
   await editor.locator(".ppw-side .ppw-picker-button").nth(1).click();
   await picker.getByRole("button",{name:/^Bea · Women/}).click();

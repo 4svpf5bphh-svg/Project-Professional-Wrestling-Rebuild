@@ -90,7 +90,7 @@ type SlotRow={slot_id:string;position:number;kind:string;payload:unknown};
 type CombinedCardRow={slot_id:string|null;position:number|null;kind:string;
  payload:unknown;show_id:string|null;show_name:string|null};
 type ContractRow={person_id:string;contract_id:string;name:string|null;
- popularity:number|null;recognition:number|null;momentum:number|null;
+ popularity:number|null;recognition:number|null;momentum:number|null;overness?:number|null;
  in_ring_quality:number|null;match_craft:number|null;presentation:number|null;
  stamina:number|null;safety:number|null;fatigue:number|null;wear:number|null;
  default_alignment:string|null;active_alignment:string|null;
@@ -626,7 +626,7 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
   const rows=await tx.query<ContractRow>([
     "SELECT c.person_id,c.contract_id,COALESCE(c.renewal_terms->>'appearanceFee',c.appearance_fee::text) AS appearance_fee,",
     "COALESCE(c.renewal_terms->>'creativeControl',c.creative_control) AS creative_control,p.name,p.booking_division,",
-    "p.popularity,p.recognition,p.momentum,p.in_ring_quality,p.match_craft,",
+    "p.popularity,p.recognition,p.momentum,COALESCE(p.overness,COALESCE(p.popularity,50)*0.55+COALESCE(p.momentum,50)*0.45) AS overness,p.in_ring_quality,p.match_craft,",
     "p.presentation,p.stamina,p.safety,p.fatigue,p.wear,"+
     workingPairsSql("p")+" AS working_connections,",
     "p.default_alignment,aligned.alignment AS active_alignment,",
@@ -699,7 +699,7 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
     ringName,gimmickId:gimmick??null,primaryStyle:identityStyle,
     signatureMove:signatureName,finisherMove:finisherName,
     alignment:effectiveWrestlerAlignment(show.seed,c.person_id,c.default_alignment,c.active_alignment),
-    popularity:c.popularity,recognition:c.recognition,momentum:c.momentum,
+    popularity:c.popularity,recognition:c.recognition,momentum:c.momentum,overness:c.overness??null,
     inRingQuality:c.in_ring_quality,matchCraft:c.match_craft,presentation:c.presentation,
     stamina:c.stamina,safety:c.safety,fatigue:c.fatigue,wear:c.wear,
     division:c.booking_division,available:rights.available&&
