@@ -271,3 +271,6 @@ html[data-ppw-screen=results] #game{max-width:510px;width:100%;margin:auto;paddi
 #game .ppw-results-archive .ppw-archive-show-name{color:#edf6ff!important;font:750 15px/1.25 system-ui;overflow-wrap:break-word}
 @media(max-width:345px){html[data-ppw-screen=results] #game{padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){#game .ppw-results .ppw-v22-standard-opening[data-playing=true] .ppw-ringside-event-art{animation:none}}
+
+/* Page state must win over report-skin layout declarations, including display:grid. */
+#game .ppw-results .ppw-results-page[hidden]{display:none!important}

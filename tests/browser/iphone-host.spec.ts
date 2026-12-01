@@ -7,7 +7,7 @@ const overview={
 };
 const current={worldId:"genesis",playerId:"test-owner",
  csrfToken:"opaque-browser-csrf",overview,availablePromotions:[]};
-test("failed opening film falls back to approved splash and accessible Continue at 320/390",async({page})=>{
+test("failed opening film falls back to approved splash and accessible Enter PPW at 320/390",async({page})=>{
  let filmAttempts=0;
  await page.route("**/cinematics/opening.mp4",route=>{filmAttempts++;return route.abort();});
  await page.route("**/api/session",route=>route.fulfill({json:current}));
@@ -16,35 +16,37 @@ test("failed opening film falls back to approved splash and accessible Continue 
  for(const width of [320,390]){
   await page.setViewportSize({width,height:844});
   await page.goto("/");
-  const opening=page.locator(".ppw-opening");
+  const opening=page.locator(".ppw-launch-splash");
   await expect(opening).toBeVisible();
   await expect(opening.locator("img")).toHaveCount(1);
   await expect(opening.locator("button")).toHaveCount(1);
   expect(filmAttempts).toBe(width===320?1:2);
   await expect(page.getByRole("dialog",{name:"Entering PPW cinematic"})).toHaveCount(0);
-  const art=opening.locator(".ppw-opening-art");
-  await expect(art).toHaveAttribute("src","/branding/ppw-intro-stage.webp");
-  await expect.poll(()=>art.evaluate(x=>(x as HTMLImageElement).naturalWidth))
-   .toBe(1080);
-  const full=await art.boundingBox();
+  const art=opening.getByRole("img",{name:/PPW/});
+  await expect(art).toHaveAttribute("src","/branding/arena-pulse/launch-logo.svg");
+  await expect.poll(()=>art.evaluate(x=>(x as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  const full=await opening.boundingBox();
   expect(full).not.toBeNull();
   expect(full!.width).toBeGreaterThanOrEqual(width-1);
   expect(full!.height).toBeGreaterThanOrEqual(843);
-  await expect(opening.getByRole("button",{name:/Continue to PPW/})).toBeVisible();
-  const continueButton=opening.getByRole("button",{name:/Continue to PPW/});
+  const logo=await art.boundingBox();
+  expect(logo).not.toBeNull();
+  expect(logo!.width).toBeLessThanOrEqual(width);
+  await expect(opening.getByRole("button",{name:/Enter PPW/})).toBeVisible();
+  const continueButton=opening.getByRole("button",{name:/Enter PPW/});
   const continueBounds=await continueButton.boundingBox();
   expect(continueBounds).not.toBeNull();
-  expect(continueBounds!.height,"Continue should fit on one line").toBeLessThan(60);
+  expect(continueBounds!.height,"Enter PPW should fit on one line").toBeLessThan(60);
   expect(continueBounds!.width).toBeLessThanOrEqual(width-20);
   await expect(opening).not.toContainText("THE LIVING WRESTLING WORLD");
-  await expect(opening.locator(".ppw-opening-logo")).toHaveCount(0);
+  await expect(opening.locator(".ppw-launch-logo")).toHaveCount(1);
   // Capture the fully faded-in composition, not the translucent first frame.
   await art.evaluate(async node=>{
    await Promise.all(node.getAnimations().map(animation=>animation.finished));
   });
   await expect(opening).toHaveCSS("opacity","1");
   await opening.screenshot({path:`test-results/phase45r-iphone-intro-${width}.png`});
-  await opening.getByRole("button",{name:/Continue to PPW/}).click();
+  await opening.getByRole("button",{name:/Enter PPW/}).click();
   await expect(opening).toHaveCount(0);
   // The game's normal Home opens without a second intro for this session.
   await expect(page.locator(".ppw-home-phase-tag")).toBeVisible();
@@ -60,7 +62,7 @@ test("the real opening cinematic plays before the PPW splash and does not repeat
   route.request().postDataJSON().method==="overview"?overview:{}}));
  await page.goto("/");
  const film=page.getByRole("dialog",{name:"Entering PPW cinematic"});
- const opening=page.locator(".ppw-opening");
+ const opening=page.locator(".ppw-launch-splash");
  await expect(film).toBeVisible();
  await expect(opening).toHaveCount(0);
  const video=film.locator("video");
@@ -75,7 +77,7 @@ test("the real opening cinematic plays before the PPW splash and does not repeat
  await page.screenshot({path:info.outputPath("opening-film-before-splash.png")});
  await expect(opening).toBeVisible({timeout:25000});
  await expect(film).toHaveCount(0);
- const enter=opening.getByRole("button",{name:/Continue to PPW/});
+ const enter=opening.getByRole("button",{name:/Enter PPW/});
  await expect(enter).toBeFocused();
  await enter.click();
  await expect(opening).toHaveCount(0);
@@ -87,10 +89,10 @@ test("the real opening cinematic plays before the PPW splash and does not repeat
  await page.evaluate(()=>sessionStorage.clear());
  await page.reload();
  await expect(film).toBeVisible();
- await film.getByRole("button",{name:"Skip cinematic"}).click();
+ await film.getByRole("button",{name:/Skip intro/}).click();
  await expect(opening).toBeVisible();
  await expect(film).toHaveCount(0);
- await opening.getByRole("button",{name:/Continue to PPW/}).click();
+ await opening.getByRole("button",{name:/Enter PPW/}).click();
  await expect(opening).toHaveCount(0);
 });
 
@@ -103,17 +105,17 @@ test("reduced motion and disabled films respect player launch preferences",async
  await page.emulateMedia({reducedMotion:"reduce"});
  await page.goto("/");
  await expect(page.locator(".ppw-home-phase-tag")).toBeVisible();
- await expect(page.locator(".ppw-opening,.ppw-cinematic-dialog")).toHaveCount(0);
+ await expect(page.locator(".ppw-launch-splash,.ppw-cinematic-dialog")).toHaveCount(0);
  expect(filmAttempts).toBe(0);
  await page.emulateMedia({reducedMotion:"no-preference"});
  await page.evaluate(()=>localStorage.setItem(
   "ppw-cinematic-preference:"+JSON.stringify(["genesis","test-owner"]),"off"));
  await page.reload();
- const opening=page.locator(".ppw-opening");
+ const opening=page.locator(".ppw-launch-splash");
  await expect(opening).toBeVisible();
  await expect(page.locator(".ppw-cinematic-dialog")).toHaveCount(0);
  expect(filmAttempts).toBe(0);
- await opening.getByRole("button",{name:/Continue to PPW/}).click();
+ await opening.getByRole("button",{name:/Enter PPW/}).click();
  await expect(opening).toHaveCount(0);
 });
 
@@ -497,7 +499,7 @@ test("Tag partner cards and roster disciplines stay fast without person-by-perso
  await expect(page.getByRole("heading",{name:"Trios",exact:true})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Named Trios"})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Form a team"})).toHaveCount(0);
- const tabs=page.getByRole("navigation",{name:"Team workspaces"});
+ const tabs=page.getByRole("navigation",{name:"Talent workspaces"});
  await expect(tabs.getByRole("button",{name:"Trios"})).toHaveAttribute("aria-pressed","true");
  const before=methods.filter(x=>x==="tagTeams").length;
  await tabs.getByRole("button",{name:"Tag Teams"}).click();
@@ -543,7 +545,8 @@ test("parent-company affiliates remain visible on the iPhone roster without edit
  await expect(child.locator(".ppw-wrestler-stats")).toHaveCount(0);
  await expect(child.getByRole("button",{name:"Manage contract →"})).toHaveCount(0);
  const direct=cards.nth(1);
- await expect(direct).toContainText("4 DATES LEFT");
+ await expect(direct.locator(".ppw-pulse-talent-stat").filter({has:page.getByText("Dates left",{exact:true})}).locator("strong")).toHaveText("4");
+ await expect(direct).toHaveAccessibleName(/4 DATES LEFT/);
  await expect(direct.locator(".ppw-wrestler-stats")).toHaveCount(0);
  expect(methods,"These details must come from the same bounded roster read")
   .toEqual(["wrestlerDirectory"]);

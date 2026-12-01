@@ -50,8 +50,10 @@ for(const width of [320,390,1280])test(`${width}px roster quick chips follow boo
  const compare=page.getByRole("dialog");await expect(compare).toContainText("Rose Sinclair");await expect(compare).toContainText("Samoa Joe");await expect(compare).toContainText("83");await compare.getByRole("button",{name:"Close"}).click();
  await page.getByRole("button",{name:"Compare",exact:true}).click();
  expect(requests).toHaveLength(1);
- await expect(cards.first().locator(".ppw-wrestler-overness")).toBeVisible();
- await expect(cards.first().locator(".ppw-wrestler-overness")).toContainText("OVER 83");
+ await expect(cards.first().locator(".ppw-wrestler-overness")).toHaveCount(0);
+ const overness=cards.first().locator(".ppw-pulse-talent-stat").filter({has:page.getByText("Overness",{exact:true})});
+ await expect(overness).toBeVisible();
+ await expect(overness.locator("strong")).toHaveText("83");
  const lenses=page.getByRole("navigation",{name:"Roster card details"});
  await expect(cards.first().locator(".ppw-pulse-talent-detail")).toContainText("Popularity");
  await lenses.getByRole("button",{name:"Ability",exact:true}).click();
@@ -93,8 +95,10 @@ for(const width of [320,390,1280])test(`${width}px roster quick chips follow boo
  const nameBounds=await cards.first().locator(".ppw-wrestler-name").boundingBox();
  expect(nameBounds).not.toBeNull();
  expect(bounds!.x+bounds!.width+4).toBeLessThanOrEqual(nameBounds!.x);
- await expect(cards.first().locator(".ppw-wrestler-badges .ppw-wrestler-status"))
-  .toBeVisible();
+ await expect(cards.first().locator(".ppw-wrestler-badges .ppw-wrestler-status")).toHaveCount(0);
+ await expect(cards.first().locator(".ppw-v22-roster-status")).toContainText("Ready");
+ const dates=cards.first().locator(".ppw-pulse-talent-stat").filter({has:page.getByText("Dates left",{exact:true})});
+ await expect(dates.locator("strong")).toHaveText("18");
  const chipsBox=await chips.boundingBox();
  expect(chipsBox).not.toBeNull();
  expect(chipsBox!.x+chipsBox!.width).toBeLessThanOrEqual(width+1);
