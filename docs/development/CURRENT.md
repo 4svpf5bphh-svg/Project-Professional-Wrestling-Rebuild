@@ -5,7 +5,7 @@ Updated 2026-12-01. Verify remote state before acting.
 - Authoritative prospective plan: [MASTERPLAN](MASTERPLAN.md), [DECISIONS](DECISIONS.md), [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md), [active brief](milestones/12-integrity.md), [start/resume prompts](CODEX-START.md).
 - 12A corrected the reproduced scoring, career and rumour defects. 12B implements sealed staff and commercial awards, fixed broadcast nights and shared dark-week consent before Lock and during eligible capacity recovery. 12C includes mobile navigation, filters, notifications, image delivery and lazy Gorilla loading.
 - Local verification includes 235 PostgreSQL passes with zero skips, 52 targeted Chromium passes, signed solo and two-manager playtests including locked capacity recovery, 320/390/430 pixel mobile checks, 52- and 156-week certifications, and an authentic 643-person Genesis week with 13 certified shows. The fixed 643-person SQL budget passed. [Gameplay evidence and measured workloads](../milestone-12-evidence/README.md)
-- Next action is owner review after the exact-head hosted check on PR #154. M13–17 remain gated on acceptance. Physical iPhone sign-off and production Neon billing measurements remain open.
+- The prior hosted gate passed ordinary Chromium, unit tests, migration retries and the capacity journey. The follow-up keeps the Promises title on one line with a signed fit check at all three widths. Next action is owner review after the exact-head hosted check on PR #154. M13–17 remain gated on acceptance. Physical iPhone sign-off and production Neon billing measurements remain open.
 
 ## Historical handover (superseded as active queue; retain evidence)
 

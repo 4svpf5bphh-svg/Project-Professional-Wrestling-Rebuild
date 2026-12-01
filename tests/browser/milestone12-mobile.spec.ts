@@ -57,12 +57,15 @@ test("signed mobile player can filter Backstage and navigate World tabs at 320, 
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     expect(count).toBe(4);
     expect(borders.inner).toBe("0px");
-    const promiseLines=await page.getByRole("button",{name:"Promises",exact:true}).evaluate(button=>{
+    const promiseLabel=await page.getByRole("button",{name:"Promises",exact:true}).evaluate(async button=>{
+     await document.fonts.ready;
      const range=document.createRange();
      range.selectNodeContents(button);
-     return range.getClientRects().length;
+     return {lines:range.getClientRects().length,
+      text:range.getBoundingClientRect().width,button:button.getBoundingClientRect().width};
     });
-    expect(promiseLines).toBe(1);
+    expect(promiseLabel.lines,`Backstage Promises at ${width}px`).toBe(1);
+    expect(promiseLabel.text,`Backstage Promises fits at ${width}px`).toBeLessThanOrEqual(promiseLabel.button);
     await page.getByText("Message filters",{exact:true}).tap();
     await page.getByRole("button",{name:"World Mail",exact:true}).tap();
     await expect(page.getByRole("button",{name:"World Mail",exact:true})).toHaveAttribute("aria-pressed","true");

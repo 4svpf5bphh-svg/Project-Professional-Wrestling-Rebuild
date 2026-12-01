@@ -65,7 +65,7 @@ test("the signed career journey is readable in Office, Talent Market, Ringside a
 
   await go("news");
   await expect(page.getByRole("button",{name:"Official News"})).toBeVisible();
-  const thread=page.locator(".ppw-hot-tag-thread").first();
+  const thread=page.locator(".ppw-news-official .ppw-hot-tag-thread:visible").first();
   await expect(thread).toBeVisible();
   await capture(page,"news");
   await thread.locator("summary").click();

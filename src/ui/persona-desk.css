@@ -644,6 +644,9 @@ html[data-ppw-screen=backstage] #game .ppw-messenger :is(.ppw-gimmick-drawer>sum
  overflow-wrap:normal;
  word-break:normal;
 }
+#game .ppw-messenger-inbox .ppw-backstage-filters>.ppw-backstage-promises {
+ white-space:nowrap!important;
+}
 @media(max-width:350px){
  #game .ppw-messenger-inbox .ppw-backstage-filters {
   grid-template-columns:minmax(0,.85fr) minmax(0,1.1fr) minmax(0,1.12fr) minmax(0,.93fr)!important;

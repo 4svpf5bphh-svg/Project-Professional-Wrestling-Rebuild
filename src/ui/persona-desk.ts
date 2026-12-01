@@ -809,7 +809,11 @@ export function mountPersonaDesk(root:HTMLElement,
     return b;
    };
    primary.append(filterButton("ALL","Inbox"),filterButton("ACTIVE","Action Needed"));
-   if(port.promises)primary.append(button("Promises",()=>{pane="PROMISES";void loadPromises(promiseView);},promiseBusy));
+   if(port.promises){
+    const promises=button("Promises",()=>{pane="PROMISES";void loadPromises(promiseView);},promiseBusy);
+    promises.classList.add("ppw-backstage-promises");
+    primary.append(promises);
+   }
    primary.append(filterButton("ARCHIVED","Archive"));
    const filterRail=el("div","ppw-v22-inbox-filter-rail");
    filterRail.append(primary);
