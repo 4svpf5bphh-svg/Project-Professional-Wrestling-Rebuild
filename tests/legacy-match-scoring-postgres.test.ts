@@ -5,6 +5,7 @@ import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {previewArchivedShowMatchScores} from "../src/db/legacy-match-scoring.js";
+import {NO_WINNER_MATCH_FINISHES} from "../src/simulation/legacy/match-finishes.js";
 import {deriveArchivedMatchEvidence} from "../src/simulation/derive-archived-match-evidence.js";
 import {scoreArchivedSinglesBeforeInjuries} from "../src/simulation/legacy/match-scoring.js";
 import {previewArchivedMatchConsequences}
@@ -461,6 +462,52 @@ test("original match rating/crowd run from only current-week relational context"
     await assert.rejects(previewArchivedShowMatchScores(db.pool,input),
      /Inactive wrestler cannot be scored/,
      "Injured talent without an active same-week receipt remains unavailable");
+
+
+    // Exercise the history-aware all-singles path with a real prior dirty finish.
+    await withWorldTransaction(db.pool,async tx=>{
+      await tx.query("UPDATE ppw_worlds SET week=2,alignment_history_loaded=true,dirty_finish_history_loaded=true WHERE world_id=$1",[worldId]);
+      await tx.query("UPDATE ppw_booking_drafts SET week=2 WHERE world_id=$1 AND draft_id=$2",[worldId,showId]);
+      await tx.query("UPDATE ppw_week_resource_clearances SET week=2 WHERE world_id=$1",[worldId]);
+      await tx.query("UPDATE ppw_people SET status='ACTIVE' WHERE world_id=$1 AND person_id=$2",[worldId,personIds[0]]);
+      await tx.query(`INSERT INTO ppw_completed_dirty_finishes(
+        world_id,promotion_id,match_id,week_index,actual_finish,cheater_person_id,participant_ids)
+        VALUES($1,$2,'prior-dq',0,'DISQUALIFICATION',$3,$4)`,[worldId,promotionId,personIds[1],personIds]);
+    });
+    for(const plannedFinish of NO_WINNER_MATCH_FINISHES){
+      await withWorldTransaction(db.pool,tx=>tx.query(`
+        UPDATE ppw_card_slots SET payload=payload-'scriptedWinner' ||
+         jsonb_build_object('plannedFinish',$3::text,'plannedLengthMinutes',17)
+        WHERE world_id=$1 AND draft_id=$2 AND slot_id='opening'`,[worldId,showId,plannedFinish]));
+      const result=await previewArchivedShowMatchScores(db.pool,input);
+      const [match]=deriveArchivedMatchEvidence(result);
+      assert.equal(match!.receipt.actualFinish,plannedFinish);
+      assert.equal(match!.receipt.actualWinnerSide,null);
+      if(plannedFinish==="TIME_LIMIT_DRAW")
+        assert.equal(result.projections[0]!.score.actualLengthMinutes,17);
+      assert.deepEqual(result.showFinishPreview,[{
+        matchId:"opening",modifier:0,reason:null,repeatCount:0,programmeLinked:false
+      }]);
+      assert.deepEqual(await previewArchivedShowMatchScores(db.pool,input),result);
+    }
+    // The fixed scorecard ID and original scoring RNG provide a deterministic
+    // major stoppage seed. No medical exception may invent a winner here.
+    let stoppage;
+    for(let seed=1;seed<=32;seed++){
+      await withWorldTransaction(db.pool,tx=>tx.query(
+        "UPDATE ppw_worlds SET seed=$2,injury_rate_multiplier=10 WHERE world_id=$1",[worldId,seed]));
+      const attempt=await previewArchivedShowMatchScores(db.pool,input);
+      if(attempt.projections[0]!.injuryPreview!.injuryStoppage){
+        stoppage=attempt;
+        break;
+      }
+    }
+    assert.ok(stoppage,"Fixed fixture must contain an authorized major or severe stop");
+    const stopped=deriveArchivedMatchEvidence(stoppage)[0]!.receipt;
+    assert.equal(stopped.actualWinnerSide,null);
+    assert.equal(stopped.actualFinish,"INJURY_STOPPAGE");
+    assert.ok(stoppage.projections[0]!.injuryPreview!.preInjury.actualLengthMinutes<17);
+
 
   }finally{
     await withWorldTransaction(db.pool,async tx=>{

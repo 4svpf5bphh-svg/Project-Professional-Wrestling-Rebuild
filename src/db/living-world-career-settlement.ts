@@ -30,18 +30,14 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
   SELECT show_id FROM ppw_completed_shows
   WHERE world_id=$1 AND year=$2 AND week=$3
  ), bouts AS (
-  -- Singles matches previously had no normalized career-effect child rows:
-  -- derive ONLY the two verified card participants from an immutable
-  -- completed-match report. This also handles legacy two-person card layouts.
-  SELECT fighter.item->>'personId' AS person_id,
-   f.rating_stars::double precision AS stars
+  -- Older singles bouts lack an effect row. Merge verified card identities
+  -- with typed effects using the full bout/person key so newer singles count
+  -- once and someone wrestling twice on the same show gets both appearances.
+  SELECT card.draft_id AS show_id,card.slot_id AS match_id,
+   fighter.item->>'personId' AS person_id
   FROM done d
   JOIN ppw_card_slots card ON card.world_id=$1 AND card.draft_id=d.show_id
    AND card.kind='MATCH'
-  JOIN ppw_completed_show_matches match ON match.world_id=card.world_id
-   AND match.show_id=d.show_id AND match.match_id=card.slot_id
-  JOIN ppw_completed_match_report_facts f ON f.world_id=match.world_id
-   AND f.show_id=match.show_id AND f.match_id=match.match_id
   CROSS JOIN LATERAL jsonb_array_elements(card.payload->'participants')
    AS fighter(item)
   WHERE jsonb_typeof(card.payload->'participants')='array'
@@ -53,21 +49,20 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
        WHERE jsonb_typeof(side->'participants')='array'
         AND jsonb_array_length(side->'participants')=1)=2))
    AND fighter.item->>'personId' IS NOT NULL
-  UNION ALL
-  SELECT e.person_id,f.rating_stars::double precision AS stars
+  UNION
+  SELECT e.show_id,e.match_id,e.person_id
   FROM done d JOIN ppw_individual_field_career_effects e
    ON e.world_id=$1 AND e.show_id=d.show_id
-  JOIN ppw_completed_match_report_facts f ON f.world_id=e.world_id
-   AND f.show_id=e.show_id AND f.match_id=e.match_id
-  UNION ALL
-  SELECT e.person_id,f.rating_stars::double precision AS stars
+  UNION
+  SELECT e.show_id,e.match_id,e.person_id
   FROM done d JOIN ppw_tag_match_career_effects e
    ON e.world_id=$1 AND e.show_id=d.show_id
-  JOIN ppw_completed_match_report_facts f ON f.world_id=e.world_id
-   AND f.show_id=e.show_id AND f.match_id=e.match_id
  ), matches AS (
-  SELECT person_id,count(*)::integer AS matches,avg(stars) AS stars
-  FROM bouts GROUP BY person_id
+  SELECT b.person_id,count(*)::integer AS matches,
+   avg(f.rating_stars::double precision) AS stars
+  FROM bouts b JOIN ppw_completed_match_report_facts f
+   ON f.world_id=$1 AND f.show_id=b.show_id AND f.match_id=b.match_id
+  GROUP BY b.person_id
  )
  SELECT p.person_id,p.name,p.status,p.career_stage,p.biological_age,
   p.career_experience,p.development_aptitude,p.wear,p.recognition,

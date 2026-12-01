@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {chooseWeeklyAwards,composeWorldNews,composeTournamentVictory,composeConfirmedSigningNews,type TournamentFinal} from "../src/db/world-news.js";
+import {publicRumourDevelopment,type RumourCase} from "../src/domain/wrestling-rumour-cases.js";
 const names=new Map([["a","Alice"],["b","Bob"],["c","Cara"],["d","Drew"]]);
 const pub=(show_id:string,promotion_id:string,crowd_response=86)=>({
  show_id,promotion_id,promotion_name:promotion_id==="human"?"Human Pro":"AI Elite",
@@ -232,4 +233,46 @@ test("certified foreign-object and disqualification results remain separate from
  assert.doesNotMatch(foreign.summary,/disqualification/);
  assert.match(dq.summary,/Bob took the decision by disqualification at Fight Night/);
  assert.match(cleanlyRecorded.find(s=>s.key==="event:s2")!.title,/Final Clash closes with Cara vs Drew/);
+});
+
+test("a published title rumour can follow a certified change of the same championship",()=>{
+ const title={...pub("s1","human"),slot_id:"m1",title_name:"World Title",
+  championship_id:"belt",winner_name:"Alice",prior_reign_id:null};
+ const pitch=composeWorldNews([],[],[],[title],names).find(s=>s.desk==="DIRT")!;
+ const origin:RumourCase={
+  case_key:pitch.key,origin_week_index:0,last_followup_week_index:null,chapter:0,
+  veracity:"DISTORTED",promotion_id:pitch.promotionId,promotion_name:pitch.promotionName,
+  show_id:pitch.showId,headline:pitch.title,subject:pitch.rumourSubject!
+ };
+ const news=composeWorldNews([],[],[],[{...title,show_id:"s2",winner_name:"Bob",
+  prior_reign_id:"alice-reign",prior_holder_name:"Alice"}],names);
+ assert.equal(publicRumourDevelopment(origin,news),news[0]);
+});
+
+test("angle and breakout arcs follow verified identities across headlines and ring names",()=>{
+ const stages=new Map([["a","PROSPECT"]]);
+ for(const kind of ["TURN","STABLE_EXIT","ATTACK"]){
+  const scene={...angles[0]!,kind};
+  const pitch=composeWorldNews([], [scene],[],[],names).find(s=>s.desk==="DIRT")!;
+  const origin:RumourCase={
+   case_key:pitch.key,origin_week_index:0,last_followup_week_index:null,chapter:0,
+   veracity:"DISTORTED",promotion_id:pitch.promotionId,promotion_name:pitch.promotionName,
+   show_id:pitch.showId,headline:pitch.title,subject:pitch.rumourSubject!
+  };
+  const renamed=new Map(names).set("a","The Ace").set("b","The Rival");
+  const later=composeWorldNews([], [{...scene,show_id:"s2",kind:"CONFRONTATION"}],
+    [],[],renamed);
+  assert.equal(publicRumourDevelopment(origin,later),later[0]);
+  const unrelated=composeWorldNews([], [{...scene,show_id:"s2",story_json:{actorIds:["c"],targetIds:["b"]}}],
+    [],[],new Map(renamed).set("c","Alice"));
+  assert.equal(publicRumourDevelopment(origin,unrelated),undefined);
+ }
+ const pitch=composeWorldNews([b1],[],[],[],names,[],stages).find(s=>s.desk==="DIRT")!;
+ const origin:RumourCase={
+  case_key:pitch.key,origin_week_index:0,last_followup_week_index:null,chapter:0,
+  veracity:"FABRICATED",promotion_id:pitch.promotionId,promotion_name:pitch.promotionName,
+  show_id:pitch.showId,headline:pitch.title,subject:pitch.rumourSubject!
+ };
+ const later=composeWorldNews([{...b1,show_id:"s2"}],[],[],[],new Map(names).set("a","The Ace"),[],stages);
+ assert.equal(publicRumourDevelopment(origin,later),later[0]);
 });

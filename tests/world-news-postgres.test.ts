@@ -227,6 +227,10 @@ test("certified human and AI shows publish public awards, kept replay-safe and i
     world_id,show_id,match_id,rating_stars,execution_quality,
     chemistry_modifier,actual_minutes)
     VALUES($1,'nextshow','nextmatch',4.5,82,1,17)`,[world]);
+   await tx.query(`INSERT INTO ppw_championship_contests(
+    world_id,promotion_id,championship_id,show_id,slot_id,
+    prior_reign_id,winner_person_id,title_changed)
+    VALUES($1,'promotion-0','news-title','nextshow','nextmatch','news-reign',$2,true)`,[world,b]);
    await tx.query("UPDATE ppw_worlds SET week=2 WHERE world_id=$1",[world]);
    await tx.query(`INSERT INTO ppw_week_resolution_seals(
     world_id,year,week,certified_promotions) VALUES($1,1,2,1)`,[world]);
@@ -246,6 +250,20 @@ test("certified human and AI shows publish public awards, kept replay-safe and i
   assert.doesNotMatch(JSON.stringify(followup),/PRIVATE FUTURE PLANS/);
   assert.equal((await withWorldTransaction(db.pool,tx=>
    publishCertifiedWorldNews(tx,world,1,2))).published,false);
+  const arc=await withWorldTransaction(db.pool,async tx=>({
+   cases:await tx.query(`SELECT case_key,chapter,last_followup_week_index,subject
+    FROM ppw_world_rumour_cases WHERE world_id=$1`,[world]),
+   stories:await tx.query<{story_key:string;summary:string;certainty:string}>(`
+    SELECT story_key,summary,certainty FROM ppw_world_news_items
+    WHERE world_id=$1 AND year=1 AND week=2
+     AND (story_key LIKE 'followup:%' OR story_key LIKE 'rumour:title:%')`,[world])
+  }));
+  assert.deepEqual(arc.cases,[{case_key:"rumour:title:hshow:hmatch",chapter:1,
+   last_followup_week_index:1,subject:{kind:"TITLE",championshipId:"news-title"}}]);
+  assert.deepEqual(arc.stories.map(s=>[s.story_key,s.certainty]),[
+   ["followup:rumour:title:hshow:hmatch:1:2","SPECULATION"]]);
+  assert.match(arc.stories[0]!.summary,/captures World Crown at Next Broadcast/);
+
   await withWorldTransaction(db.pool,async tx=>{
    await tx.query(`INSERT INTO ppw_world_news_weeks(world_id,year,week)
     SELECT $1,1,generate_series(2,52) ON CONFLICT DO NOTHING`,[world]);

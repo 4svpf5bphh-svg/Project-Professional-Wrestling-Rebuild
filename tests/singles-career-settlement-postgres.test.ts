@@ -7,6 +7,7 @@ import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {previewArchivedShowMatchScores} from "../src/db/legacy-match-scoring.js";
 import {settleCanonicalSinglesCareerConsequences}
  from "../src/db/singles-career-settlement.js";
+import {settleLivingWrestlerCareers} from "../src/db/living-world-career-settlement.js";
 import {applyVerifiedMedicalLoadInTransaction}
  from "../src/db/medical-availability.js";
 
@@ -118,6 +119,20 @@ test("certified singles wins and protected losses persist once, rollback cleanly
   await assert.rejects(withWorldTransaction(db.pool,tx=>
    settleCanonicalSinglesCareerConsequences(tx,projection)),
    /baseline moved/,"The same match cannot apply momentum twice");
+
+  // Weekly career ageing consumes the same bout through the verified report
+  // and a normalized effect row. A four-star bout is worth 0.13 experience.
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`UPDATE ppw_people SET career_stage='PRIME',biological_age=28,
+    career_experience=50,development_aptitude=65 WHERE world_id=$1`,[worldId]);
+   await tx.query(`INSERT INTO ppw_completed_match_report_facts(
+    world_id,show_id,match_id,rating_stars,execution_quality,chemistry_modifier,actual_minutes)
+    VALUES($1,$2,'main',4,78,0,16)`,[worldId,showId]);
+   await settleLivingWrestlerCareers(tx,worldId,1,1);
+   const careers=await tx.query(
+    "SELECT career_experience FROM ppw_people WHERE world_id=$1 ORDER BY person_id",[worldId]);
+   assert.deepEqual(careers,[{career_experience:50.13},{career_experience:50.13}]);
+  });
   const previous=after.find(p=>p.person_id===winner)!;
   await withWorldTransaction(db.pool,tx=>applyVerifiedMedicalLoadInTransaction(tx,
    worldId,[{personId:winner,severity:"MINOR",weeksOut:1}],people));

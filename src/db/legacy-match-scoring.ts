@@ -623,7 +623,12 @@ export async function previewArchivedShowMatchScoresInTransaction(
         const ids=projection.personIds;
         const actualWinnerSide=resolved.actualWinnerId===ids[0]?"A":
           resolved.actualWinnerId===ids[1]?"B":null;
-        if(!actualWinnerSide)throw new Error("Unrecognized actual match winner");
+        const certifiedNoWinner=resolved.actualWinnerId===null &&
+          isNoWinnerMatchFinish(projection.authoredFinish) &&
+          (isNoWinnerMatchFinish(resolved.actualFinish) ||
+            (resolved.actualFinish==="INJURY_STOPPAGE"&&resolved.injuryStoppage));
+        if(!actualWinnerSide&&!certifiedNoWinner)
+          throw new Error("Unrecognized actual match winner");
         return {matchId:slot.slot_id,promotionId:input.promotionId,
           weekIndex:currentWeekIndex,actualFinish:resolved.actualFinish as MatchFinish,
           actualWinnerSide,finishCheaterPersonId:

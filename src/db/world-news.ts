@@ -10,6 +10,7 @@ import type {SqlRows} from "./world-operations.js";
 import {readCardParticipants} from "../domain/card-participants.js";
 import {readCanonicalMatchLayout} from "../domain/match-sides.js";
 import {publishCertifiedWorldHeritage} from "./world-honours.js";
+import type {RumourSubject} from "../domain/wrestling-rumour-cases.js";
 import {continueWorldRumours} from "./world-rumour-continuity.js";
 import {composePostPressFollowthrough}
  from "../domain/post-press-followthrough.js";
@@ -28,7 +29,7 @@ interface Angle extends Broadcast{
  angle_crowd:string|number;story_json:unknown;
 }
 interface TitleChange extends Broadcast{
- slot_id:string;title_name:string;winner_name?:string|null;
+ slot_id:string;title_name:string;championship_id?:string;winner_name?:string|null;
  prior_reign_id?:string|null;prior_holder_name?:string|null;
 }
 export interface TournamentFinal extends Broadcast {
@@ -72,6 +73,7 @@ export interface WorldNewsStory{
  key:string;desk:"OFFICIAL"|"DIRT";certainty:"CONFIRMED"|"SPECULATION";
  promotionId:string;promotionName:string;showId:string;title:string;
  summary:string;sourceKind:"MATCH"|"ANGLE"|"TITLE"|"EVENT"|"CROWD";
+ rumourSubject?:RumourSubject;
 }
 /** World signings become public only after a signed ledger event is committed.
  * This is news about employment, never a leak of competing private offers.
@@ -180,10 +182,11 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
  careerStages:ReadonlyMap<string,string>=new Map()):WorldNewsStory[]{
  const official:WorldNewsStory[]=[],dirt:WorldNewsStory[]=[];
  const add=(desk:"OFFICIAL"|"DIRT",s:Broadcast,key:string,title:string,
-  summary:string,sourceKind:WorldNewsStory["sourceKind"])=>{
+  summary:string,sourceKind:WorldNewsStory["sourceKind"],rumourSubject?:RumourSubject)=>{
   const item:WorldNewsStory={key,desk,certainty:desk==="OFFICIAL"?"CONFIRMED":"SPECULATION",
    promotionId:s.promotion_id,promotionName:s.promotion_name,showId:s.show_id,
-   title:title.slice(0,240),summary:summary.slice(0,600),sourceKind};
+   title:title.slice(0,240),summary:summary.slice(0,600),sourceKind,
+   ...(rumourSubject?{rumourSubject}:{})};
   (desk==="OFFICIAL"?official:dirt).push(item);
  };
  for(const final of [...tournamentFinals].sort((a,b)=>
@@ -206,12 +209,13 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
       c.prior_reign_id?"The previous reign ended there.":""):
     "The "+c.title_name+" changed hands at "+c.show_name+
     ".",
-   "TITLE");
+   "TITLE",c.championship_id?{kind:"TITLE",championshipId:c.championship_id}:undefined);
  }
  for(const s of [...angles].filter(x=>x.authored_outcome==="HAPPENS"&&
   significant.has(x.kind)).sort((a,b)=>impact(a.kind)-impact(b.kind)||
    Number(b.angle_crowd)-Number(a.angle_crowd)||byId(a,b)).slice(0,5)){
-  const cast=storyPeople(s.story_json).map(id=>names.get(id)).filter(
+  const castIds=storyPeople(s.story_json);
+  const cast=castIds.map(id=>names.get(id)).filter(
    (x):x is string=>!!x).slice(0,4);
   const [lead,other]=cast;
   const pair=other?lead+" and "+other:lead;
@@ -235,7 +239,7 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    (reported?String(recap!.summary):(cast.length?cast.join(", ")+" featured in the "+name(s.kind).toLowerCase():
     "The "+name(s.kind).toLowerCase()+" played out")+" on "+s.promotion_name+
    "'s "+s.show_name+".")+ (reaction>=80?" The segment drew a strong crowd reaction.":""),
-   "ANGLE");
+   "ANGLE",castIds.length?{kind:"ANGLE",personIds:castIds}:undefined);
  }
  for(const s of [...bouts].filter(x=>x.actual_finish==="FOREIGN_OBJECT"||
   x.actual_finish==="DISQUALIFICATION"||x.rating_stars!==null&&Number(x.rating_stars)>=4||
@@ -268,7 +272,8 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    " The finish drew heat for the winner." :s.audience_reason==="UNDERDOG"?
    " The underdog earned audience support in defeat.":s.audience_reason==="ESCALATION"?
    " The new stakes paid off with the crowd.":"";
-  add("OFFICIAL",s,"match:"+s.show_id+":"+s.slot_id,matchTitle,matchResult+response,"MATCH");
+  add("OFFICIAL",s,"match:"+s.show_id+":"+s.slot_id,matchTitle,matchResult+response,"MATCH",
+   {kind:"MATCH",personIds:participants(s.payload)});
  }
  for(const s of shows.filter(s=>s.booking_class==="PREMIUM")
   .sort((a,b)=>Number(b.crowd_response)-Number(a.crowd_response)||
@@ -313,10 +318,10 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
   add("DIRT",title,"rumour:title:"+title.show_id+":"+title.slot_id,
    "What will "+champion+" do with the "+title.title_name+" spotlight?",
    champion+" left "+title.show_name+" with the "+title.title_name+". The desk theory: "+idea,
-   "EVENT");
+   "EVENT",title.championship_id?{kind:"TITLE",championshipId:title.championship_id}:undefined);
  }else if(hot){
-  const cast=storyPeople(hot.story_json).map(id=>names.get(id))
-   .filter((x):x is string=>!!x);
+  const castIds=storyPeople(hot.story_json).filter(id=>names.has(id)).slice(0,2);
+  const cast=castIds.map(id=>names.get(id)!);
   const star=cast[0]??"a wrestler";
   const other=cast[1]??"another member of the roster";
   add("DIRT",hot,"rumour:angle:"+hot.show_id+":"+hot.slot_id,
@@ -327,18 +332,18 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    (hot.kind==="STABLE_EXIT"?"The fun theory is that the faction gives the departing member's spot to the last person they would want there.":
     hot.kind==="TURN"?"If the turn sticks, every old ally on that entrance ramp becomes a potential problem.":
      "Our theory? Give them one microphone between them and see who gets to finish a sentence."),
-   "ANGLE");
+   "ANGLE",castIds.length?{kind:"ANGLE",personIds:castIds}:undefined);
  }else if(breakout){
   const participantId=participants(breakout.payload).find(id=>
    careerStages.get(id)==="PROSPECT"&&names.has(id));
   const wrestler=participantId?names.get(participantId):undefined;
-  if(wrestler)add("DIRT",breakout,
+  if(participantId&&wrestler)add("DIRT",breakout,
    "rumour:breakout:"+breakout.show_id+":"+breakout.slot_id,
    "How soon does "+wrestler+" get the big slot?",
    wrestler+" made the most of a standout match at "+breakout.show_name+". "+
    "The theory dividing our office is whether "+breakout.promotion_name+
    " should put that name on the poster now or let the crowd ask for it a little louder.",
-   "MATCH");
+   "MATCH",{kind:"MATCH",personIds:[participantId]});
  }else if(rough){
   add("DIRT",rough,"rumour:creative:"+rough.show_id,
    "Could "+rough.promotion_name+" ditch the long walk to the ring?",
@@ -454,9 +459,9 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
    LEFT JOIN ppw_card_slots slot ON slot.world_id=a.world_id AND slot.draft_id=a.show_id AND slot.slot_id=a.slot_id
    WHERE c.world_id=$1 AND c.year=$2 AND c.week=$3
    ORDER BY a.show_id,a.position LIMIT 3001`,[worldId,year,week]),
-  tx.query<{show_id:string;slot_id:string;title_name:string;
+  tx.query<{show_id:string;slot_id:string;title_name:string;championship_id:string;
    winner_name:string|null;prior_reign_id:string|null;prior_holder_name:string|null}>(`
-   SELECT x.show_id,x.slot_id,t.name AS title_name,x.prior_reign_id,
+   SELECT x.show_id,x.slot_id,x.championship_id,t.name AS title_name,x.prior_reign_id,
     coalesce(person.name,team.name) AS winner_name,
     coalesce(previous_person.name,previous_team.name) AS prior_holder_name
    FROM ppw_completed_shows c
@@ -598,7 +603,7 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
    promotionName:s.promotion_name,showName:s.show_name})),
   publishedStories:weeklyStories
  });
- const followups=await continueWorldRumours(tx,worldId,year,week,weeklyStories);
+ const rumourEdition=await continueWorldRumours(tx,worldId,year,week,weeklyStories);
  // The edition curates a bounded selection of public signings. All settled
  // signings remain in the ledger, including on weeks with large renewal queues.
  const signings=await tx.query<{event_id:string;event_type:ConfirmedWorldSigning["eventType"];
@@ -621,7 +626,7 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
   promotionId:e.promotion_id,promotionName:e.promotion_name,headliner:e.headliner
  })));
  const programmes=await readCertifiedAiProgrammeNews(tx,worldId,year,week);
- const stories=[...publicSignings,...programmes,...weeklyStories,...pressFollowups,...followups];
+ const stories=[...publicSignings,...programmes,...rumourEdition,...pressFollowups];
  if(awards.length)await tx.query(`
   INSERT INTO ppw_world_news_awards(world_id,year,week,kind,
    promotion_id,promotion_name,show_id,show_name,slot_id,title,

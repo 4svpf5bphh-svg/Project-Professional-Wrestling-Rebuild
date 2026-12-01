@@ -11,10 +11,12 @@ import {accessCode,disposableDatabaseUrl,managerId,promotionId,rivalManagerId,
 
 test.skip(!process.env.PPW_M8_DATABASE_URL,"Use a migrated disposable PostgreSQL instance.");
 
-const draws=process.env.PPW_M8_NO_WINNER_FINISHES==="1";
+const historyDraws=process.env.PPW_M8_NO_WINNER_FINISHES==="singles";
+const draws=historyDraws||process.env.PPW_M8_NO_WINNER_FINISHES==="1";
 
 test("two signed managers retain private cards through World readiness and venue arbitration"+
- (draws?" with three no-winner finishes":""),async({page,browser})=>{
+ (historyDraws?" with loaded history and three singles no-winner finishes":
+  draws?" with three no-winner finishes":""),async({page,browser})=>{
  const worldId="m8-two-managers-"+randomUUID();
  const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
  const db=postgresPool(database);
@@ -29,7 +31,14 @@ test("two signed managers retain private cards through World readiness and venue
     WHERE world_id=$1 AND draft_id='atlas-1'`,[worldId]);
    if(draws)await tx.query(`INSERT INTO ppw_championships(
     world_id,promotion_id,championship_id,name,division,status,prestige)
-    VALUES($1,$2,'crown-tag','Crown Tag Championship','TAG','ACTIVE',70)`,[worldId,promotionId]);
+    VALUES($1,$2,$3,'Crown Vacant Championship',$4,'ACTIVE',70)`,
+    [worldId,promotionId,historyDraws?"crown-vacant":"crown-tag",historyDraws?"SINGLES":"TAG"]);
+   if(historyDraws){
+    await tx.query(`UPDATE ppw_worlds SET alignment_history_loaded=true,
+     dirty_finish_history_loaded=true,programme_history_loaded=true WHERE world_id=$1`,[worldId]);
+    await tx.query("UPDATE ppw_people SET default_alignment='FACE' WHERE world_id=$1",[worldId]);
+    await tx.query("UPDATE ppw_people SET default_alignment='HEEL' WHERE world_id=$1 AND person_id='will-ospreay'",[worldId]);
+   }
   });
   const host=await startMilestone8Host(resolve(process.env.PPW_M8_APP_ROOT??"."),database,worldId);
   const rivalContext=await browser.newContext({ignoreHTTPSErrors:true,isMobile:true,
@@ -70,8 +79,10 @@ test("two signed managers retain private cards through World readiness and venue
     const drawCard=draws&&scope===promotionId;
     const matches=drawCard?[
      match("opener",people.map(id=>[id]),"DOUBLE_COUNT_OUT",null),
-     match("tag",[["aj-styles","kurt-angle"],["ricochet","cody-rhodes"]],
-      "DOUBLE_DISQUALIFICATION",null,"crown-tag"),
+     historyDraws?
+      match("vacant",[["aj-styles"],["kurt-angle"]],"DOUBLE_DISQUALIFICATION",null,"crown-vacant"):
+      match("tag",[["aj-styles","kurt-angle"],["ricochet","cody-rhodes"]],
+       "DOUBLE_DISQUALIFICATION",null,"crown-tag"),
      match("title",[["samoa-joe"],["will-ospreay"]],"TIME_LIMIT_DRAW",null,"crown-world"),
     ]:[match("opener",people.map(id=>[id]),"CLEAN_PIN","B")];
     const save=await call("save",{requestId:"save-"+showId,expectedRevision:edit.worldRevision,
@@ -95,6 +106,11 @@ test("two signed managers retain private cards through World readiness and venue
    }
 
    const crown=await saveAndConfirm(page,promotionId,"tv-1",["alex-shelley","chris-sabin"]);
+   if(historyDraws)await withWorldTransaction(db.pool,tx=>tx.query(`
+    INSERT INTO ppw_programme_finales(
+     world_id,promotion_id,programme_id,show_id,slot_id,kind,payoff,planned_week_index)
+    SELECT world_id,promotion_id,programme_id,'tv-1','title','MATCH','TITLE_SHOWDOWN',0
+    FROM ppw_programmes WHERE world_id=$1 AND promotion_id=$2`,[worldId,promotionId]));
    await page.goto(host.origin+"/#/admin");
    await expect(page.getByRole("heading",{name:"Control Room"})).toBeVisible();
    const advance=async()=>{
@@ -174,6 +190,9 @@ test("two signed managers retain private cards through World readiness and venue
        {status:"ACTIVE",draws:1,side_a_wins:0,side_b_wins:0}]);
      expect(await tx.query(`SELECT defenses FROM ppw_championship_reigns
       WHERE world_id=$1 AND reign_id='initial-reign'`,[worldId])).toEqual([{defenses:0}]);
+     if(historyDraws)expect(await tx.query(`SELECT resolved_week_index,resolved_winner_side
+      FROM ppw_programme_finales WHERE world_id=$1`,[worldId])).toEqual([
+       {resolved_week_index:null,resolved_winner_side:null}]);
     });
    }
    const repeat=await page.request.post(host.origin+"/api/playtest-week",{headers:crown,
