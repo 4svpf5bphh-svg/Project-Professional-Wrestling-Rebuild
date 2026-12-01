@@ -2,10 +2,10 @@
  * promotion's own recurring regular calendar. This is not permission to
  * ignore a regular show that is actually due, or to skip another manager.
  * Fragment is embedded in existing weekly reads (no extra Neon roundtrip).
- * Every caller uses $2=year, $3=week and a trusted SQL promotion alias.
+ * The default parameters are $2=year and $3=week. All expressions are trusted.
  */
-export function premiumOnlyWeekSql(promotionAlias:"p"){
- const idx="(($2::integer-1)*52+$3::integer-1)";
+export function premiumOnlyWeekSql(promotionAlias:"p",year="$2",week="$3"){
+ const idx=`((${year}::integer-1)*52+${week}::integer-1)`;
  const series=`s.world_id=${promotionAlias}.world_id AND
   s.promotion_id=${promotionAlias}.promotion_id AND s.active=true
   AND s.event_type='REGULAR'`;

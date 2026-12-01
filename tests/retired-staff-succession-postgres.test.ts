@@ -8,6 +8,7 @@ import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {publishRetiredStaffCandidates} from "../src/db/retired-staff-succession.js";
 import {readStaffWorkspace} from "../src/db/staff-workspace.js";
 import {readPromotionRecordBook} from "../src/db/promotion-record-book.js";
+import {settleSealedStaffOffers} from "../src/db/sealed-staff-market.js";
 import {hireWorldStaff} from "../src/db/staff-employment.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
@@ -101,14 +102,23 @@ test("certified retired wrestler becomes a single contested World staff identity
   assert.equal(hire.status,"APPLIED");
   if(hire.status!=="APPLIED")throw Error("Expected World alumni offer to apply");
   assert.equal(hire.result.accepted,true);
+  const contested=await hireWorldStaff(db.pool,{...scope(playerB,"human-b"),
+   staffId:alumnus.staffId,weeklySalary:alumnus.weeklySalary,termWeeks:52,
+   requestId:"alumni-rival",expectedRevision:1});
+  if(contested.status!=="APPLIED")throw Error("Expected a sealed rival bid");
+  assert.equal(contested.result.pending,true);
+  await withWorldTransaction(db.pool,async tx=>{
+   await settleSealedStaffOffers(tx,world,1,15);
+   await tx.query("UPDATE ppw_worlds SET week=16 WHERE world_id=$1",[world]);
+  });
   const office=await readStaffWorkspace(db.pool,scope(playerA,"human-a"));
   assert.equal(office.employees.find(e=>e.staffId===alumnus.staffId)?.name,"Mara Bell");
-  await assert.rejects(hireWorldStaff(db.pool,{...scope(playerB,"human-b"),
-   staffId:alumnus.staffId,weeklySalary:alumnus.weeklySalary,termWeeks:52,
-   requestId:"alumni-rival",expectedRevision:1}),/already employed/);
+  const rivalOffice=await readStaffWorkspace(db.pool,scope(playerB,"human-b"));
+  assert.equal(rivalOffice.market.some(e=>e.staffId===alumnus.staffId),false);
+  assert.equal(rivalOffice.staffOffers[0]!.status,"UNAVAILABLE");
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
-   for(const table of ["ppw_individual_field_career_effects","ppw_completed_show_matches",
+   for(const table of ["ppw_sealed_staff_offers","ppw_individual_field_career_effects","ppw_completed_show_matches",
     "ppw_completed_shows","ppw_booking_drafts","ppw_staff_employments",
     "ppw_staff_alumni","ppw_ledger_events","ppw_command_receipts",
     "ppw_promotion_controls","ppw_memberships","ppw_contracts","ppw_people","ppw_promotions"])

@@ -42,3 +42,14 @@ test("unknown denied shows and duplicate show venues fail closed",()=>{
   assert.throws(()=>planResourceRemediations([venue("A",3)],[loss("VENUE","bogus")],["main"]),/unknown show/);
   assert.throws(()=>planResourceRemediations([venue("A",3),venue("A",3)],[],["main"]),/Duplicate/);
 });
+
+test("logistics cannot move a regular show away from a signed broadcast night",()=>{
+ const claims=[
+  {kind:"VENUE" as const,resourceId:"arena",promotionId:"a",showId:"first",day:5},
+  {kind:"VENUE" as const,resourceId:"arena",promotionId:"b",showId:"second",day:5,fixedBroadcastDay:5},
+ ];
+ const outcomes=[{kind:"VENUE" as const,resourceId:"arena",day:5,reason:"SAME_DAY" as const,
+  denied:{promotionId:"b",showId:"second"},protected:[{promotionId:"a",showId:"first"}]}];
+ const options=planResourceRemediations(claims,outcomes,["arena","alternate"]);
+ assert.deepEqual(options.shows[0]?.choices,[{kind:"CHANGE_VENUE",day:5,venueId:"alternate"}]);
+});

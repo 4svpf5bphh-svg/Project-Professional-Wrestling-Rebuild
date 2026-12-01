@@ -232,6 +232,7 @@ export function mountWorldHomePage(root:HTMLElement,scope:Scope,
   ()=>onNavigate(section):fallback;
  const port:WorldHomePort={
   manualAdvance,extendBooking,onWeekPublished,openShowtime,
+  setSharedDarkWeek:fields=>call("setSharedDarkWeek",fields),
   claimWeeklyKP:()=>call("kpClaimWeek") as Promise<{awarded:number;reason?:string}>,
   openKayfabe:()=>onNavigate?.("wallet"),
   openAchievements:()=>onNavigate?.("achievements"),

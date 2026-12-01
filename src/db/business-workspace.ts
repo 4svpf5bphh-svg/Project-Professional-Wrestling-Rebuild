@@ -1,3 +1,4 @@
+import type {CommercialMarketReceipt} from "./sealed-commercial-market.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 /** Private promotion business desk. Original resolved finances only: current
  * canonical balances, paid commitments, settled show receipts and local market
@@ -45,6 +46,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     airingDay:number|null;airingHour:number|null;
     lastSlotChange:number|null;
     regularSchedule:{cadenceWeeks:number;anchorWeek:number}[]|null}[];
+   commercial_bids:CommercialMarketReceipt[];
    world_partner_claims:{offerCode:string;promotionId:string;promotionName:string;
     endWeekIndex:number;kind:"BROADCAST"|"SPONSOR"}[];
   }>(`
@@ -119,6 +121,15 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
        AND d.status='ACTIVE'
       ORDER BY d.kind,d.deal_id LIMIT 2
      ) agreement),'[]'::jsonb) AS commercial_deals,
+     COALESCE((SELECT jsonb_agg(to_jsonb(receipt)) FROM(
+      SELECT b.kind,b.offer_code AS "offerCode",b.agreed_income AS "weeklyIncome",
+       b.term_weeks AS "termWeeks",b.airing_day AS "airingDay",b.airing_hour AS "airingHour",
+       b.week_index AS "weekIndex",b.status
+      FROM ppw_sealed_commercial_offers b
+      WHERE b.world_id=w.world_id AND b.promotion_id=$3 AND b.player_id=$2
+       AND b.week_index BETWEEN (w.year-1)*52+w.week-2 AND (w.year-1)*52+w.week-1
+      ORDER BY b.week_index DESC,b.kind LIMIT 4
+     ) receipt),'[]'::jsonb) AS commercial_bids,
      COALESCE((SELECT jsonb_agg(to_jsonb(claim)) FROM(
       SELECT d.offer_code AS "offerCode",d.promotion_id AS "promotionId",
        other.name AS "promotionName",d.end_week_index AS "endWeekIndex",
@@ -383,6 +394,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
   });
   const earnedOffers=allQualified.filter(offer=>
    !w.commercial_deals.some(d=>d.kind===offer.kind)&&
+   !w.commercial_bids.some(b=>b.kind===offer.kind&&b.status==="PENDING")&&
    !w.world_partner_claims.some(held=>held.offerCode===offer.code));
   const edition=w.ratings_editorial;
   const ratingStory=edition?readWeeklyRatingsStory(edition.story,edition.year,edition.week):null;
@@ -448,7 +460,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
        rating:show.tv_household_rating===null?null:Number(show.tv_household_rating)
       })),lastWeek);
     return {...deal,networkReview};
-   }),commercialOffers:earnedOffers,
+   }),commercialOffers:earnedOffers,commercialBids:w.commercial_bids,
    partnerInventory:w.world_partner_claims,averageTvRating,
    recentTvEpisodes:tvReceipts.length,
    recentPremiumShows:premiumReceipts.length,averagePpvBuys,

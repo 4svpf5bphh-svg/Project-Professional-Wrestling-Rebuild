@@ -69,18 +69,20 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][term.preferredDay-1]:null;
   const schedule=offerCode.startsWith("BROADCAST_")&&weekday?
    " Your weekly TV shows will be fixed to "+weekday+" at "+term.airtime+
-   ". Move conflicting existing bookings before signing.":"";
-  if(!window.confirm("Sign this commercial agreement? Its weekly income and distribution apply until the term ends."+
+   ". Move conflicting existing bookings before the agreement starts.":"";
+  if(!window.confirm("Submit this commercial offer? Signed terms apply until the agreement ends."+
    schedule+" The offer cannot be replaced early."))return;
   commercialBusy=true;error="";commercialNotice="";draw();
   try{
    const result=await port.signCommercial({offerCode,requestId:crypto.randomUUID(),
     expectedRevision:view.worldRevision});
-   const receipt=result as {status?:string;result?:{accepted?:boolean}};
+   const receipt=result as {status?:string;result?:{accepted?:boolean;pending?:boolean}};
    if(receipt.status==="STALE"){
     error="The World changed before you signed. Review current offers.";await refresh();
    }else if(receipt.status==="APPLIED"||receipt.status==="REPLAYED"){
-    await refresh();commercialNotice="Commercial agreement signed. It will settle with your normal weekly accounts.";
+    await refresh();commercialNotice=receipt.result?.pending?
+     "Private commercial offer submitted for this World Lock.":
+     "Commercial agreement signed. It will settle with your normal weekly accounts.";
    }else error="The agreement was not accepted.";
   }catch(e){error=e instanceof Error?e.message:"Agreement could not be signed";}
   finally{commercialBusy=false;draw();}
@@ -1104,6 +1106,13 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    const now=(view.year-1)*52+view.week-1;
    section.append(el("h2","","Commercials"),
     el("p","ppw-business-muted","Broadcast networks, streaming services and sponsors."));
+   for(const bid of view.commercialBids??[]){
+    if(bid.kind!==commercialKind)continue;
+    const result=bid.status==="PENDING"?"Sealed until World Lock":
+     bid.status==="SIGNED"?"Signed":bid.status==="EXPIRED"?"Expired":"Unavailable at settlement";
+    section.append(el("p","ppw-commercial-note",
+     (COMMERCIAL_COMPANIES[bid.offerCode]?.name??bid.offerCode)+" · "+result));
+   }
    const rows=el("div","ppw-commercial-deal-tabs");
    for(const [kind,label] of [["BROADCAST","Networks & streaming"],["SPONSOR","Sponsors"]] as const){
     const choice=button(label,()=>{commercialKind=kind;draw();});

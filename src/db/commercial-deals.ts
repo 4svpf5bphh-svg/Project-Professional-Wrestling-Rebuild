@@ -5,6 +5,8 @@ import {weekDateRangeSql} from "./week-date-sql.js";
 import {randomUUID} from "node:crypto";
 import {promotionCompetitionProjectionSql,type PromotionCompetitionCard}
  from "./promotion-competition.js";
+import {sharedManagerMarketSql} from "./sealed-staff-market.js";
+import {commercialPartnerFit} from "../domain/commercial-ai-market.js";
 import {applyWorldCommand} from "./world-commands.js";
 import type {TransactionPool} from "./transaction.js";
 import {commercialOffers,COMMERCIAL_COMPANIES,type CommercialKind,type CommercialEvidence}
@@ -28,11 +30,12 @@ export async function signCommercialDeal(pool:TransactionPool,input:CommercialSi
   commandType:"SIGN_COMMERCIAL_DEAL",requiresOpenWeek:true,
   execute:async tx=>{
    const rows=await tx.query<CommercialEvidence&{year:number;week:number;
-    management_mode:string;existing_kinds:string[];
+    management_mode:string;existing_kinds:string[];shared:boolean;
     recentTvEpisodes:number;averageTvRating:number|null;
     recentPremiumShows:number;averagePpvBuys:number|null;
     competition:PromotionCompetitionCard|null}>(`
     SELECT w.year,w.week,p.management_mode,p.tier,p.media_reach AS "mediaReach",
+     ${sharedManagerMarketSql} AS shared,
      p.weekly_media_income::numeric::float8 AS "weeklyMediaIncome",
      p.weekly_sponsor_income::numeric::float8 AS "weeklySponsorIncome",
      coalesce(results.completed,0)::integer AS "completedShows",
@@ -103,6 +106,7 @@ export async function signCommercialDeal(pool:TransactionPool,input:CommercialSi
    const airingDay=valid.kind==="BROADCAST"?time?.preferredDay??5:null;
    const airingHour=valid.kind==="BROADCAST"?
     Number(time?.airtime.slice(0,2)??"20"):null;
+   const effectiveStart=start+(p.shared?1:0);
    if(airingDay!==null){
     // Reconcile existing TV plans before signing, never quietly move a
     // player's submitted card into an unexpected broadcast slot.
@@ -112,11 +116,26 @@ export async function signCommercialDeal(pool:TransactionPool,input:CommercialSi
       AND status IN ('DRAFT','SUBMITTED') AND show_day IS NOT NULL
       AND ${weekDateRangeSql("","$3","$4")} AND show_day<>$5
      ORDER BY year,week LIMIT 1`,
-     [input.worldId,input.promotionId,start,start+valid.termWeeks-1,airingDay]);
+     [input.worldId,input.promotionId,effectiveStart,effectiveStart+valid.termWeeks-1,airingDay]);
     if(conflict.length)throw new Error(
      "Your planned weekly shows must use "+
       ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][airingDay-1]+
      " before signing. Change their dates in Planner.");
+   }
+   if(p.shared){
+    const queued=await tx.query(`
+     INSERT INTO ppw_sealed_commercial_offers(world_id,offer_id,promotion_id,player_id,
+      week_index,kind,offer_code,agreed_income,reach_increase,term_weeks,
+      airing_day,airing_hour,audience_fit)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+     ON CONFLICT DO NOTHING RETURNING offer_id`,
+     [input.worldId,dealId,input.promotionId,input.playerId,start,valid.kind,valid.code,
+      valid.weeklyIncome,valid.reachIncrease,valid.termWeeks,airingDay,airingHour,
+      commercialPartnerFit(p,valid.code)]);
+    if(!queued.length)throw new Error("You already submitted a private offer for this category this week");
+    return {accepted:true,pending:true,offerId:dealId,kind:valid.kind,offerCode:valid.code,
+     weeklyIncome:valid.weeklyIncome,reachIncrease:valid.reachIncrease,
+     endWeekIndex:effectiveStart+valid.termWeeks-1,airingDay,airingHour};
    }
    await tx.query(`
     INSERT INTO ppw_commercial_deals(world_id,deal_id,promotion_id,kind,

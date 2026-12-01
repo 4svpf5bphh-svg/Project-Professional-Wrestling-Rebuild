@@ -2,6 +2,7 @@
  * the World lock/receipt with booking and charge buyouts exactly once.
  */
 import {randomUUID} from "node:crypto";
+import {sharedManagerMarketSql} from "./sealed-staff-market.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {worldStaff,evaluateStaffOffer,staffBuyout,type StaffRole}
  from "../domain/world-staff.js";
@@ -17,8 +18,9 @@ type ContractTerm=52|104;
 const money=(n:number)=>Number.isSafeInteger(n)&&n>0&&n<=1_000_000;
 async function employer(tx:SqlRows,
  input:StaffEmploymentInput){
- const owner=await tx.query<{seed:string;cash:string;year:number;week:number;legacy_staff_ids:string[];alumni_staff:unknown}>([
+ const owner=await tx.query<{seed:string;cash:string;year:number;week:number;legacy_staff_ids:string[];alumni_staff:unknown;shared:boolean}>([
   "SELECT w.seed::text AS seed,p.cash::text AS cash,w.year,w.week,",
+   sharedManagerMarketSql+" AS shared,",
    "ARRAY(SELECT staff_id FROM ppw_staff_legacy_identities",
    "WHERE world_id=w.world_id) AS legacy_staff_ids,",
   STAFF_ALUMNI_JSON_SQL,
@@ -55,6 +57,25 @@ export async function hireWorldStaff(pool:TransactionPool,
    const initialMorale=Math.max(50,Math.min(90,Math.round(74+
     (input.weeklySalary-member.weeklySalary)/
      Math.max(100,member.weeklySalary)*32)));
+   if(m.shared){
+    const queued=await tx.query(`
+     INSERT INTO ppw_sealed_staff_offers(world_id,offer_id,promotion_id,player_id,
+      week_index,staff_id,staff_name,role,weekly_salary,term_weeks,morale)
+     SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11
+     WHERE $12::bigint>=4*($9::bigint+coalesce((
+      SELECT sum(b.weekly_salary) FROM ppw_sealed_staff_offers b
+      WHERE b.world_id=$1 AND b.promotion_id=$3 AND b.week_index=$5 AND b.status='PENDING'),0))
+      AND NOT EXISTS(SELECT FROM ppw_staff_employments e
+       WHERE e.world_id=$1 AND e.status='ACTIVE'
+        AND (e.staff_id=$6 OR (e.promotion_id=$3 AND e.role=$8)))
+     ON CONFLICT DO NOTHING RETURNING offer_id`,
+     [input.worldId,employmentId,input.promotionId,input.playerId,current,member.staffId,
+      member.name,member.role,input.weeklySalary,input.termWeeks,initialMorale,m.cash]);
+    if(queued.length!==1)throw new Error("Staff member or department is unavailable, or the salary reserve is committed");
+    return {accepted:true,pending:true,offerId:employmentId,staffId:member.staffId,
+     name:member.name,role:member.role,weeklySalary:input.weeklySalary,morale:initialMorale,
+     termWeeks:input.termWeeks,expiresWeekIndex:current+input.termWeeks};
+   }
    const saved=await tx.query<{employment_id:string}>([
     "INSERT INTO ppw_staff_employments(world_id,employment_id,staff_id,",
     "promotion_id,role,status,weekly_salary,start_week_index,term_weeks,expires_week_index,morale)",

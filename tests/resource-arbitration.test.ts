@@ -55,3 +55,12 @@ test("invalid, duplicate or inconsistent claims fail closed",()=>{
   assert.throws(()=>planResourceArbitration(base,[wrestler("A","a",3,1),wrestler("B","b",4,2)]),/Inconsistent/);
   assert.throws(()=>planResourceArbitration(base,[venue("A","a",8)]),/Invalid/);
 });
+
+test("a regular show and a premium event can share a wrestler in the same week",()=>{
+ const first={...wrestler("A","a",2,2),bookingClass:"REGULAR" as const};
+ const extra={...wrestler("A","b",6,2),bookingClass:"PREMIUM" as const};
+ assert.deepEqual(planResourceArbitration(base,[first,extra]).outcomes,[]);
+ const limited=planResourceArbitration(base,[extra,first].map(claim=>({...claim,weeklyCapacity:1})));
+ assert.equal(limited.outcomes[0]!.reason,"WEEKLY_CAPACITY");
+ assert.equal(limited.outcomes[0]!.denied.showId,"b");
+});

@@ -211,3 +211,18 @@ html[data-ppw-screen] body .ppw-bottom-navigation.ppw-dock-compact:not(:focus-wi
 html[data-ppw-screen] body .ppw-bottom-navigation.ppw-dock-compact:not(:focus-within) .ppw-bottom-tab-label{display:none}
 html[data-ppw-screen] body .ppw-bottom-navigation.ppw-dock-compact:focus-within{height:67px}
 html[data-ppw-screen=backstage] body{background:#0b1724!important}
+
+.v22-home .ppw-home-recovery {
+ padding: 1rem;
+}
+.v22-home .ppw-home-recovery summary {
+ cursor: pointer;
+ min-height: 2.75rem;
+}
+.v22-home .ppw-home-recovery-row {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr);
+ gap: .4rem;
+ padding-block: .65rem;
+ overflow-wrap: anywhere;
+}

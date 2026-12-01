@@ -8,6 +8,8 @@ export interface ResourceClaim {
   kind:"VENUE"|"WRESTLER";
   resourceId:string;day:number;promotionId:string;showId:string;
   weeklyCapacity?:number;
+  fixedBroadcastDay?:number;
+  bookingClass?:"REGULAR"|"PREMIUM";
 }
 export interface ArbitrationContext {worldId:string;worldSeed:string;year:number;week:number}
 export interface ArbitrationOutcome {
@@ -42,7 +44,7 @@ export function planResourceArbitration(context:ArbitrationContext,claims:readon
     if(c.kind!=="VENUE"&&c.kind!=="WRESTLER")throw new Error("Unknown arbitration resource kind");
     if(c.kind==="WRESTLER"&&(!Number.isSafeInteger(c.weeklyCapacity)||c.weeklyCapacity!<1||c.weeklyCapacity!>7))
       throw new Error("Invalid wrestler service capacity");
-    const key=[c.kind,c.resourceId,c.promotionId].join("\u0000");
+    const key=[c.kind,c.resourceId,c.promotionId,c.bookingClass??"REGULAR"].join("\u0000");
     if(keys.has(key)) throw new Error("Duplicate promotion/resource claim");
     keys.add(key);
   }
@@ -57,7 +59,8 @@ export function planResourceArbitration(context:ArbitrationContext,claims:readon
   ])).digest("hex");
   const ranked=(items:ResourceClaim[])=>[...items].sort((a,b)=>{
     const sa=score(a),sb=score(b);
-    return sa===sb?a.promotionId.localeCompare(b.promotionId,"en"):sa<sb?-1:1;
+    return sa===sb?a.promotionId.localeCompare(b.promotionId,"en")||
+      Number(a.bookingClass==="PREMIUM")-Number(b.bookingClass==="PREMIUM"):sa<sb?-1:1;
   });
   const venues=new Map<string,ResourceClaim[]>();
   const wrestlers=new Map<string,ResourceClaim[]>();

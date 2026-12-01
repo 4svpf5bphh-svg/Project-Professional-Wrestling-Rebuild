@@ -6,7 +6,8 @@
 import type {SqlRows} from "./world-operations.js";
 import {COMMERCIAL_COMPANIES,type CommercialEvidence}
  from "../domain/commercial-offers.js";
-import {awardAiCommercialPartners} from "../domain/commercial-ai-market.js";
+import {settleSealedCommercialOffers} from "./sealed-commercial-market.js";
+import {awardAiCommercialPartners,commercialPartnerFit} from "../domain/commercial-ai-market.js";
 import {settleRatingsWarWorldWeek} from "./ratings-war-week.js";
 import {reviewWorldBroadcasters} from "./broadcast-network-audit.js";
 import {settleNetworkReplies} from "./backstage-network-replies.js";
@@ -285,14 +286,22 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
  // Human and AI bidders share one finite World inventory. Rank eligible AI
  // bidders by the actual audience each partner values, not promotion ID.
  // Existing agreements still block a company’s kind until term expiry.
- const occupied=await tx.query<{offer_code:string}>(`
-  SELECT DISTINCT offer_code FROM ppw_commercial_deals
-  WHERE world_id=$1 AND status='ACTIVE'
- `,[worldId]);
- const taken=new Set(occupied.map(row=>row.offer_code));
- for(const {promotion:p,offer:choice} of awardAiCommercialPartners(
-  owners.map(o=>({...o,currentWeekIndex:nextWeek,
-   active_kinds:o.canOfferBroadcast?o.active_kinds:[...o.active_kinds,"BROADCAST"]})),taken)){
+ const [market]=await tx.query<{taken:string[];sealed:boolean}>(`
+  SELECT ARRAY(SELECT DISTINCT offer_code FROM ppw_commercial_deals
+   WHERE world_id=$1 AND status='ACTIVE') AS taken,
+   EXISTS(SELECT FROM ppw_sealed_commercial_offers
+    WHERE world_id=$1 AND status='PENDING' AND week_index<=$2) AS sealed
+ `,[worldId,weekIndex]);
+ const taken=new Set(market!.taken);
+ const candidates=owners.map(o=>({...o,currentWeekIndex:nextWeek,
+  active_kinds:o.canOfferBroadcast?o.active_kinds:[...o.active_kinds,"BROADCAST"]}));
+ if(market!.sealed){
+  const initialAiBids=new Map(awardAiCommercialPartners(candidates,taken).map(({promotion,offer})=>[
+   offer.code,{score:commercialPartnerFit(promotion,offer.code),promotionId:promotion.promotion_id}
+  ]));
+  await settleSealedCommercialOffers(tx,worldId,year,week,taken,initialAiBids);
+ }
+ for(const {promotion:p,offer:choice} of awardAiCommercialPartners(candidates,taken)){
   const kind=choice.kind;
   const baseline=kind==="BROADCAST"?p.weeklyMediaIncome:p.weeklySponsorIncome;
   if(baseline===null)throw new Error("AI commercial offer lacks an income baseline");

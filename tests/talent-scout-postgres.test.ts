@@ -5,6 +5,7 @@ import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction,type TransactionPool} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {worldStaff} from "../src/domain/world-staff.js";
+import {settleSealedStaffOffers} from "../src/db/sealed-staff-market.js";
 import {hireWorldStaff} from "../src/db/staff-employment.js";
 import {readStaffWorkspace} from "../src/db/staff-workspace.js";
 import {MeasuredQuerySession} from "../src/db/query-meter.js";
@@ -48,6 +49,11 @@ test("hired Scout recommends only unsigned prospects in a private bounded three-
   assert.equal(hire.status,"APPLIED");
   if(hire.status!=="APPLIED")throw Error("Scout hire rejected");
   assert.equal(hire.result.accepted,true);
+  assert.equal(hire.result.pending,true);
+  await withWorldTransaction(db.pool,async tx=>{
+   await settleSealedStaffOffers(tx,world,1,1);
+   await tx.query("UPDATE ppw_worlds SET week=2 WHERE world_id=$1",[world]);
+  });
   const meter=new MeasuredQuerySession("private-scout-office");
   const measured:TransactionPool={async connect(){
    const client=await db.pool.connect();
@@ -70,7 +76,7 @@ test("hired Scout recommends only unsigned prospects in a private bounded three-
    promotionId:promotion,playerId:rival}),/access denied/);
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
-   for(const table of ["ppw_ledger_events","ppw_staff_employments",
+   for(const table of ["ppw_sealed_staff_offers","ppw_ledger_events","ppw_staff_employments",
     "ppw_command_receipts","ppw_promotion_controls","ppw_memberships","ppw_contracts",
     "ppw_people","ppw_promotions"])
     await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[world]);

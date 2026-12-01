@@ -22,14 +22,14 @@ export function planResourceRemediations(
   if(venues.length!==activeVenueIds.length||venues.some(v=>!v||v.length>200))
     throw new Error("Invalid venue catalogue");
   venues.sort();
-  const shows=new Map<string,{promotionId:string;showId:string;day:number;venueId:string}>();
+  const shows=new Map<string,{promotionId:string;showId:string;day:number;venueId:string;fixedBroadcastDay?:number}>();
   const peopleByShow=new Map<string,Set<string>>();
   for(const c of claims){
     if(!c.showId||!c.promotionId||!c.resourceId||!Number.isSafeInteger(c.day)||c.day<1||c.day>7)
       throw new Error("Invalid remediation claim");
     if(c.kind==="VENUE"){
       if(shows.has(c.showId))throw new Error("Duplicate show venue claim");
-      shows.set(c.showId,{promotionId:c.promotionId,showId:c.showId,day:c.day,venueId:c.resourceId});
+      shows.set(c.showId,{promotionId:c.promotionId,showId:c.showId,day:c.day,venueId:c.resourceId,fixedBroadcastDay:c.fixedBroadcastDay});
     }else if(c.kind==="WRESTLER"){
       const p=peopleByShow.get(c.showId)??new Set<string>();
       p.add(c.resourceId);peopleByShow.set(c.showId,p);
@@ -70,7 +70,8 @@ export function planResourceRemediations(
       }
       for(let shift=1;shift<=6&&choices.length<3;shift++){
         const day=((show.day-1+shift)%7)+1;
-        if(possible(showId,day,show.venueId))
+        if((show.fixedBroadcastDay===undefined||day===show.fixedBroadcastDay)&&
+            possible(showId,day,show.venueId))
           choices.push({kind:"CHANGE_DAY",day,venueId:show.venueId});
       }
     }

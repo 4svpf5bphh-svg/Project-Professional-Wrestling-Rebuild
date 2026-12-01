@@ -24,7 +24,7 @@ const tierRank:Readonly<Record<string,number>>={
 };
 /** Partners weigh certified audience differently, rather than choosing the
  * first alphabetically sorted promotion. No fictitious Hardcore evidence. */
-function partnerFit(p:AiCommercialCandidate,code:string):number{
+export function commercialPartnerFit(p:CommercialEvidence,code:string):number{
  const crowd=Math.max(0,Math.min(100,p.averageCrowd??0));
  const shows=Math.max(0,Math.min(12,p.completedShows));
  const rating=p.recentTvEpisodes!==undefined&&p.recentTvEpisodes>=2&&
@@ -55,7 +55,7 @@ export function awardAiCommercialPartners<T extends AiCommercialCandidate>(
    const bidders=qualified.flatMap(({promotion,offers})=>{
     if(promotion.active_kinds.includes(kind))return [];
     const offer=offers.find(o=>o.code===code);
-    return offer?[{promotion,offer,score:partnerFit(promotion,code)}]:[];
+    return offer?[{promotion,offer,score:commercialPartnerFit(promotion,code)}]:[];
    });
    if(!bidders.length)continue;
    bidders.sort((a,b)=>b.score-a.score||

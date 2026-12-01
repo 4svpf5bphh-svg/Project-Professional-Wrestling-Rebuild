@@ -13,6 +13,7 @@ import {readBusinessWorkspace} from "../src/db/business-workspace.js";
 import {reviewWorldPromotionCompetition}
  from "../src/db/promotion-competition.js";
 import {commercialOffers} from "../src/domain/commercial-offers.js";
+import {settleSealedCommercialOffers} from "../src/db/sealed-commercial-market.js";
 import {signCommercialDeal} from "../src/db/commercial-deals.js";
 const url=process.env.PPW_NEON_TEST_URL;
 test("two human local managers get each other as their circuit rival, and tier growth moves a company to AI competition without another Home or Business query",{
@@ -212,13 +213,18 @@ test("two human local managers get each other as their circuit rival, and tier g
   if(signed.status!=="APPLIED")throw Error("Human rival signing was not applied");
   assert.equal(signed.result.weeklyIncome,offered!.weeklyIncome,
    "Private preview and server-authoritative signing use exactly one rival state");
+  assert.equal(signed.result.pending,true);
+  const pending=await readBusinessWorkspace(db.pool,{worldId:world,promotionId:"promotion-1",playerId:b});
+  assert.equal(pending.commercialAgreements.length,0);
+  await withWorldTransaction(db.pool,tx=>
+   settleSealedCommercialOffers(tx,world,1,9,new Set(),new Map()));
   const post=await readBusinessWorkspace(db.pool,{
    worldId:world,promotionId:"promotion-1",playerId:b});
   assert.equal(post.cash,cashBefore,"Winning a rivalry cannot mint instant cash");
   assert.equal(post.commercialAgreements.filter(x=>x.kind==="SPONSOR").length,1);
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
-   for(const table of ["ppw_promotion_competition",
+   for(const table of ["ppw_sealed_commercial_offers","ppw_promotion_competition",
     "ppw_commercial_bonus_receipts","ppw_commercial_deals",
     "ppw_show_economics","ppw_completed_show_matches",
     "ppw_completed_shows","ppw_card_slots","ppw_booking_drafts",

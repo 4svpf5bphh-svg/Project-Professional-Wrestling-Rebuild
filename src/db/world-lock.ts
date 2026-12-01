@@ -1,10 +1,12 @@
 import type { TransactionPool } from "./transaction.js";
+import {prepareManualWeekContinuity} from "./shared-dark-week.js";
 import { applyWorldCommand } from "./world-commands.js";
 
 export interface LockWorldWeekInput {
   worldId:string; requestId:string; expectedRevision:number;
   /** Restricted to the authenticated private-preview World operator. */
   manualPreview?:boolean;
+  checkPlayerReadiness?:boolean;
 }
 
 /** The ONE weekly deadline. Only server scheduler code invokes this.
@@ -27,6 +29,8 @@ export async function lockWorldWeek(pool:TransactionPool,input:LockWorldWeekInpu
       if(!Number.isSafeInteger(year)||year<1||!Number.isSafeInteger(week)||week<1||week>52) throw new Error("Invalid World clock");
       const weekIndex=(year-1)*52+week-1;
       if(!Number.isSafeInteger(weekIndex)) throw new Error("Invalid World week");
+      if(input.manualPreview&&input.checkPlayerReadiness)
+        await prepareManualWeekContinuity(tx,input.worldId,year,week);
       const locked=await tx.query<{world_id:string}>(
         "UPDATE ppw_worlds SET phase='LOCKED',"+
         " next_lock_at=CASE WHEN $2::boolean THEN clock_timestamp()-interval '1 second'"+

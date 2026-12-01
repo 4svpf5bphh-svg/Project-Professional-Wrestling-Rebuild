@@ -10,6 +10,7 @@ import type {HomeCompletedShow,HomeUpcomingShow,PlayerWorldOverview} from "../db
 import type {OfficePromise} from "../db/promoter-office-sql.js";
 export interface WorldHomePort{
  load():Promise<PlayerWorldOverview|null>;
+ setSharedDarkWeek?(input:{targetPromotionId:string;approve:boolean;requestId:string;expectedRevision:number}):Promise<unknown>;
  /** Only enabled for the selected private preview operator. Never on a timer. */
  manualAdvance?:(year:number,week:number)=>Promise<{
   status:"PUBLISHED"|"BLOCKED"|"LIMIT_REACHED";blockers:string[]}>;
@@ -360,6 +361,45 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   if(!promotion){
    root.append(el("p","ppw-home-small","Choose a promotion to take charge of talent, bookings and business."));
    return;
+  }
+
+  if(overview.sharedWeekReadiness?.length&&port.setSharedDarkWeek){
+   const panel=el("details","panel ppw-home-recovery") as HTMLDetailsElement;
+   panel.append(el("summary","label","Shared World readiness"));
+   const feedback=el("p","ppw-home-small");feedback.setAttribute("role","status");
+   for(const manager of overview.sharedWeekReadiness){
+    const row=el("div","ppw-home-recovery-row");
+    row.append(el("strong","",manager.name),el("p","ppw-home-small",manager.ready?
+     "Card confirmed":manager.approvals===2?"Both managers approved a dark week":
+     !manager.available?"Manager unavailable":"Card needs attention"));
+    if(bookingOpen&&!manager.ready&&!manager.submitted){
+     const approve=!manager.approvedByYou;
+     const action=actionButton("primary",approve?"Approve dark week":"Withdraw approval",async()=>{
+      if(approve&&!window.confirm("Approve a dark week for "+manager.name+
+       "? Both managers must agree. Their promotion will keep its contracts and skip this week's shows."))return;
+      action.disabled=true;
+      try{
+       const result=await port.setSharedDarkWeek!({targetPromotionId:manager.promotionId,approve,
+        requestId:crypto.randomUUID(),expectedRevision:world.revision});
+       const stale=(result as {status?:string}).status==="STALE";
+       await load();
+       const updated=root.querySelector<HTMLDetailsElement>(".ppw-home-recovery");
+       if(updated){
+        updated.open=true;
+        const status=updated.querySelector<HTMLElement>('[role="status"]');
+        if(stale&&status)status.textContent="The World changed. Review the current approvals and try again.";
+       }
+      }catch(e){
+       feedback.textContent=e instanceof Error?e.message:"Approval could not be saved.";
+       action.disabled=false;
+      }
+     });
+     action.setAttribute("aria-label",action.textContent+" for "+manager.name);
+     row.append(action);
+    }
+    panel.append(row);
+   }
+   panel.append(feedback);root.append(panel);
   }
 
   const pair=el("div","pair");

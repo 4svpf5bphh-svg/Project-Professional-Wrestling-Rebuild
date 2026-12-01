@@ -30,7 +30,7 @@ test("One unique shared staff employee; 52/104-week contracts; buyout is exact, 
     [world,manager,rival]);
    await tx.query(`
     INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id,active)
-    VALUES($1,$2,$3,true),($1,$4,$5,true)`,[world,manager,promotion,rival,other]);
+    VALUES($1,$2,$3,true)`,[world,manager,promotion]);
    await tx.query("UPDATE ppw_promotions SET cash=1000000 WHERE world_id=$1",[world]);
   });
   const first=await hireWorldStaff(db.pool,{...offer,
@@ -41,8 +41,13 @@ test("One unique shared staff employee; 52/104-week contracts; buyout is exact, 
   const replay=await hireWorldStaff(db.pool,{...offer,
    requestId:"hire-agent",expectedRevision:0});
   assert.equal(replay.status,"REPLAYED");
+  // The second manager joins after signing. Their arrival cannot preempt
+  // an existing agreement from a previously single-manager World.
+  await withWorldTransaction(db.pool,tx=>tx.query(`
+   INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id,active)
+   VALUES($1,$2,$3,true)`,[world,rival,other]));
   await assert.rejects(hireWorldStaff(db.pool,{...offer,promotionId:other,
-   playerId:rival,requestId:"rival-attempt",expectedRevision:1}),/employed/);
+   playerId:rival,requestId:"rival-attempt",expectedRevision:1}),/unavailable/);
   const office=await readStaffWorkspace(db.pool,{worldId:world,
    promotionId:promotion,playerId:manager});
   assert.equal(office.employees.length,1);

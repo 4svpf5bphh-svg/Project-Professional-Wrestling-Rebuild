@@ -1,3 +1,4 @@
+import type {StaffMarketReceipt} from "./sealed-staff-market.js";
 import {agreedNextTermSql} from "./contract-renewal-status-sql.js";
 import {managementProgrammeSql} from "./backstage-management-programme.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
@@ -30,7 +31,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
    permitted_days:number[]|null;permitted_venue_ids:string[]|null;
    frozen_logistics:boolean|null;auto_renew_same_terms:boolean|null;
    gorilla_policy:GorillaPolicy|null;
-   world_seed:string;promotion_cash:string;employments:unknown;
+   world_seed:string;promotion_cash:string;employments:unknown;staff_offers:StaffMarketReceipt[];
    contracts_due:unknown;repeated_programmes:number;medical_risks:number;medical_example:string|null;employment_history:unknown;
    recent_shows:number;recent_matches:number;recent_disqualifications:number;
    fatigue_concerns:number;active_programmes:number;
@@ -44,6 +45,14 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
   }>(`
    SELECT w.year,w.week,w.revision,w.seed::text AS world_seed,
     p.cash::text AS promotion_cash,
+    COALESCE((SELECT jsonb_agg(to_jsonb(receipt)) FROM (
+     SELECT staff_id AS "staffId",staff_name AS name,role,weekly_salary AS "weeklySalary",
+      term_weeks AS "termWeeks",week_index AS "weekIndex",status
+     FROM ppw_sealed_staff_offers b WHERE b.world_id=w.world_id
+      AND b.promotion_id=$3 AND b.player_id=$2
+      AND b.week_index BETWEEN clock.week_index-1 AND clock.week_index
+     ORDER BY b.week_index DESC,b.role LIMIT 16
+    ) receipt),'[]'::jsonb) AS staff_offers,
     coalesce(discussion.cases,'[]'::jsonb) AS management_cases,calendar.next_show,
     coalesce(medical.workload,roster.tired) AS workload,roster.roster_depth,
     jsonb_build_object('cash',p.cash,'debt',p.debt,
@@ -460,7 +469,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
    talentManager:employed?{...employed,employmentId:current.employment_id!,
     weeklySalary:Number(current.manager_salary)}:null,
    availableManagers:employed?[]:managers.filter(m=>!busy.has(m.staffId)),
-   employees,market:catalog.filter(m=>!busy.has(m.staffId)),
+   employees,market:catalog.filter(m=>!busy.has(m.staffId)),staffOffers:current.staff_offers,
    promotionCash:Number(current.promotion_cash),
    weeklyPayroll:employees.reduce((sum,e)=>sum+e.weeklySalary,0),
    notices:notices.slice(0,8),

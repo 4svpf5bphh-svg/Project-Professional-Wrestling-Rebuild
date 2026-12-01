@@ -1,0 +1,85 @@
+import {weekDateRangeSql} from "./week-date-sql.js";
+import type {CommercialKind} from "../domain/commercial-offers.js";
+import type {SqlRows} from "./world-operations.js";
+
+export type CommercialMarketReceipt={
+ kind:CommercialKind;offerCode:string;weeklyIncome:number;termWeeks:number;
+ airingDay:number|null;airingHour:number|null;weekIndex:number;
+ status:"PENDING"|"SIGNED"|"UNAVAILABLE"|"EXPIRED";
+};
+
+export async function settleSealedCommercialOffers(
+ tx:SqlRows,worldId:string,year:number,week:number,taken:Set<string>,
+ aiBids:ReadonlyMap<string,{score:number;promotionId:string}>,
+){
+ const index=(year-1)*52+week-1;
+ const pending=await tx.query<{offer_id:string;promotion_id:string;kind:CommercialKind;
+  offer_code:string;weekly_income:string;reach_increase:number;term_weeks:number;
+  airing_day:number|null;airing_hour:number|null;audience_fit:number;eligible:boolean}>(`
+  SELECT b.offer_id,b.promotion_id,b.kind,b.offer_code,b.agreed_income AS weekly_income,
+   b.reach_increase,b.term_weeks,b.airing_day,b.airing_hour,b.audience_fit,
+   (b.week_index=$2 AND p.lifecycle='ACTIVE'
+   AND EXISTS(SELECT FROM ppw_promotion_controls c
+    JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'
+    WHERE c.world_id=b.world_id AND c.promotion_id=b.promotion_id AND c.player_id=b.player_id AND c.active)
+   AND NOT EXISTS(SELECT FROM ppw_commercial_deals d
+    WHERE d.world_id=b.world_id AND d.promotion_id=b.promotion_id
+     AND d.status='ACTIVE' AND d.kind=b.kind)
+   AND (b.airing_day IS NULL OR NOT EXISTS(SELECT FROM ppw_booking_drafts d
+    WHERE d.world_id=b.world_id AND d.promotion_id=b.promotion_id
+     AND d.booking_class='REGULAR' AND d.status IN ('DRAFT','SUBMITTED')
+     AND d.show_day<>b.airing_day
+     AND ${weekDateRangeSql("d","$2+1","$2+b.term_weeks")}))) AS eligible
+  FROM ppw_sealed_commercial_offers b
+  LEFT JOIN ppw_promotions p ON p.world_id=b.world_id AND p.promotion_id=b.promotion_id
+  WHERE b.world_id=$1 AND b.status='PENDING' AND b.week_index<=$2
+  ORDER BY b.offer_code,b.audience_fit DESC,b.promotion_id COLLATE "C" LIMIT 129`,[worldId,index]);
+ if(!pending.length)return;
+ if(pending.length>128)throw new Error("Commercial bid batch exceeded");
+ const awards=pending.filter(offer=>{
+  if(!offer.eligible||taken.has(offer.offer_code))return false;
+  const rival=aiBids.get(offer.offer_code);
+  if(rival&&(rival.score>offer.audience_fit||
+   (rival.score===offer.audience_fit&&rival.promotionId<offer.promotion_id)))return false;
+  taken.add(offer.offer_code);
+  return true;
+ });
+ if(awards.length)await tx.query(`
+  WITH signed AS (
+   INSERT INTO ppw_commercial_deals(world_id,deal_id,promotion_id,kind,offer_code,
+    status,baseline_income,agreed_income,baseline_reach,agreed_reach,
+    start_week_index,end_week_index,source,exclusive_rights,airing_day,airing_hour)
+   SELECT $1,x.offer_id,x.promotion_id,x.kind,x.offer_code,'ACTIVE',
+    CASE WHEN x.kind='BROADCAST' THEN p.weekly_media_income ELSE p.weekly_sponsor_income END,
+    x.weekly_income,
+    CASE WHEN x.kind='BROADCAST' THEN least(100,p.media_reach) END,
+    CASE WHEN x.kind='BROADCAST' THEN least(100,p.media_reach+x.reach_increase) END,
+    $4+1,$4+x.term_weeks,'HUMAN',true,x.airing_day,x.airing_hour
+   FROM jsonb_to_recordset($5::jsonb) AS x(offer_id text,promotion_id text,kind text,
+    offer_code text,weekly_income bigint,reach_increase double precision,
+    term_weeks integer,airing_day smallint,airing_hour smallint)
+   JOIN ppw_promotions p ON p.world_id=$1 AND p.promotion_id=x.promotion_id
+   RETURNING deal_id,promotion_id,kind,agreed_income,agreed_reach,end_week_index
+  ), amounts AS (
+   SELECT promotion_id,
+    max(agreed_income) FILTER(WHERE kind='BROADCAST') AS media,
+    max(agreed_income) FILTER(WHERE kind='SPONSOR') AS sponsor,
+    max(agreed_reach) FILTER(WHERE kind='BROADCAST') AS reach
+   FROM signed GROUP BY promotion_id
+  ), updated AS (
+   UPDATE ppw_promotions p SET weekly_media_income=coalesce(amounts.media,p.weekly_media_income),
+    weekly_sponsor_income=coalesce(amounts.sponsor,p.weekly_sponsor_income),
+    media_reach=coalesce(amounts.reach,p.media_reach)
+   FROM amounts WHERE p.world_id=$1 AND p.promotion_id=amounts.promotion_id
+  )
+  INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
+  SELECT $1,$2,$3,'COMMERCIAL_DEAL_SIGNED',jsonb_build_object(
+   'promotionId',promotion_id,'kind',kind,'dealId',deal_id,
+   'income',agreed_income,'termWeeks',end_week_index-$4)
+  FROM signed`,[worldId,year,week,index,JSON.stringify(awards)]);
+ await tx.query(`
+  UPDATE ppw_sealed_commercial_offers SET status=CASE WHEN offer_id=ANY($3::text[]) THEN 'SIGNED'
+   WHEN week_index<$2 THEN 'EXPIRED' ELSE 'UNAVAILABLE' END
+  WHERE world_id=$1 AND week_index<=$2 AND status='PENDING'`,
+  [worldId,index,awards.map(offer=>offer.offer_id)]);
+}

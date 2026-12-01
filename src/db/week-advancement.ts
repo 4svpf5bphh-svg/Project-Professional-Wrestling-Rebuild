@@ -19,6 +19,7 @@ import {inspectWeekConflicts} from "./week-conflicts.js";
 import {settleWeeklyPromotionHealth} from "./weekly-finance-health.js";
 import {settleRecurringWorldFinances} from "./weekly-recurring-finances.js";
 import {expireAndRetainAiContracts} from "./ai-contract-continuity.js";
+import {settleSealedStaffOffers} from "./sealed-staff-market.js";
 import {settleCommercialWorldWeek} from "./weekly-commercial-settlement.js";
 import {reviewWorldPromotionCompetition} from "./promotion-competition.js";
 import {evaluateYearEndPromotionStandings} from "./annual-promotion-standing.js";
@@ -53,10 +54,13 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
     worldId:input.worldId,playerId:"system",requestId:input.requestId,
     expectedRevision:input.expectedRevision,commandType:"ADVANCE_RESOLVED_WORLD_WEEK",
     execute:async tx=>{
-      const states=await tx.query<{year:number;week:number;phase:string;seed:string|number;projects:boolean}>(`
+      const states=await tx.query<{year:number;week:number;phase:string;seed:string|number;projects:boolean;staffBids:boolean}>(`
         SELECT year,week,phase,seed,EXISTS(
          SELECT 1 FROM ppw_career_projects p WHERE p.world_id=w.world_id AND NOT p.paused
-        ) AS projects FROM ppw_worlds w WHERE world_id=$1`,[input.worldId],
+        ) AS projects,EXISTS (
+         SELECT FROM ppw_sealed_staff_offers b WHERE b.world_id=w.world_id
+          AND b.status='PENDING' AND b.week_index<=(w.year-1)*52+w.week-1
+        ) AS "staffBids" FROM ppw_worlds w WHERE world_id=$1`,[input.worldId],
       );
       if(states.length!==1 || states[0]!.phase!=="RESOLVING") throw new Error("World is not resolving");
       const {year,week}=states[0]!;
@@ -242,6 +246,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
        UPDATE ppw_staff_employments SET status='ENDED',ended_week_index=$2+1
        WHERE world_id=$1 AND status='ACTIVE' AND expires_week_index<=$2
       `,[input.worldId,weekIndex]);
+      if(states[0]!.staffBids)await settleSealedStaffOffers(tx,input.worldId,year,week);
       // Record booking opportunity before roster restructures or contract rollover rewrite service windows.
       await settleBackstagePromises(tx,input.worldId,weekIndex);
       // Original long-term World systems: one atomic certified-week mutation.

@@ -74,11 +74,12 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
     action==="RENEW"?await port.renew({requestId,expectedRevision,
      employmentId:identity,weeklySalary:salary,termWeeks}):
     await port.release({requestId,expectedRevision,employmentId:identity});
-   const response=result as {status?:string;result?:{accepted?:boolean;reason?:string}};
+   const response=result as {status?:string;result?:{accepted?:boolean;pending?:boolean;reason?:string}};
    if(response?.status==="STALE")throw new Error("Staff contracts changed. Reload before deciding.");
    hydrate(await port.load());confirming="";renewing="";
    notice=response?.result?.accepted===false?
     response.result.reason??"This offer was declined.":
+    response?.result?.pending?"Private staff offer submitted for this World Lock.":
     action==="HIRE"?"Staff contract signed. Weekly payroll now includes this employee.":
     action==="RENEW"?"Staff contract renewed on the agreed terms.":
     "Employee released. The buyout was charged once and the position is free.";
@@ -426,6 +427,12 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
   const available=view.market.filter(m=>m.role===department);
   if(!available.length)candidates.append(el("p","ppw-staff-muted",
    "No free candidates in this department. A rival may have hired them."));
+  for(const bid of view.staffOffers??[]){
+   if(bid.role!==department)continue;
+   const result=bid.status==="PENDING"?"Sealed until World Lock":
+    bid.status==="SIGNED"?"Signed":bid.status==="EXPIRED"?"Expired":"Unavailable at settlement";
+   market.append(el("p","ppw-staff-note",bid.name+" · "+result));
+  }
   for(const candidate of available){
    const card=el("article","ppw-staff-candidate ppw-staff-market-card");
    const identity=el("div","");
@@ -443,7 +450,8 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
    const controls=el("div","ppw-staff-market-actions");
    controls.append(amount,button("Offer contract",
     ()=>void act("HIRE",candidate.staffId,Number(amount.value)),
-    saving||!view.canEdit||view.employees.some(e=>e.role===department),"primary"));
+    saving||!view.canEdit||view.employees.some(e=>e.role===department)||
+     (view.staffOffers??[]).some(b=>b.role===department&&b.status==="PENDING"),"primary"));
    card.append(identity,staffDossier(candidate),controls);candidates.append(card);
   }
   market.append(candidates);if(pane==="MARKET")root.append(market);

@@ -49,11 +49,17 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
   if(!Number.isSafeInteger(year)||year<1 || !Number.isSafeInteger(week)||week<1||week>52)
     throw new Error("Invalid World clock");
   const promotions=await tx.query<{
-    promotion_id:string;draft_id:string|null;booking_class:"REGULAR"|"PREMIUM"|null;show_day:number|null;venue_id:string|null;already_resolved:boolean;already_completed:boolean;premium_only_week:boolean;no_regular_required:boolean;
+    promotion_id:string;draft_id:string|null;booking_class:"REGULAR"|"PREMIUM"|null;show_day:number|null;venue_id:string|null;already_resolved:boolean;already_completed:boolean;fixed_broadcast_day:number|null;premium_only_week:boolean;no_regular_required:boolean;
   }>(
     `SELECT p.promotion_id,(${premiumOnlyWeekSql("p")}) AS premium_only_week, CASE WHEN d.booking_class = 'REGULAR' THEN false
               ELSE (${noRegularShowRequiredSql()}) END AS no_regular_required,
             d.draft_id,d.booking_class,d.show_day,d.venue_id,
+            CASE WHEN d.booking_class='REGULAR' THEN (
+             SELECT terms.airing_day FROM ppw_commercial_deals terms
+             WHERE terms.world_id=d.world_id AND terms.promotion_id=d.promotion_id
+              AND terms.kind='BROADCAST' AND terms.status='ACTIVE'
+              AND (($2::integer-1)*52+$3::integer-1) BETWEEN terms.start_week_index AND terms.end_week_index
+             LIMIT 1) END AS fixed_broadcast_day,
             (r.show_id IS NOT NULL) AS already_resolved,
             (done.show_id IS NOT NULL) AS already_completed
        FROM ppw_promotions p LEFT JOIN ppw_booking_drafts d
@@ -95,7 +101,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
   // A booking may be submitted early. Arrival order never resolves a conflict.
   const venues=new Map<string,{promotionId:string;showId:string;day:number;venueId:string}>();
   const wrestlers=new Map<string,{promotionId:string;showId:string;day:number;personId:string}>();
-  const requested:Array<{promotionId:string;showId:string;day:number;personId:string;contractId:string;alreadyResolved:boolean;alreadyCompleted:boolean}>=[];
+  const requested:Array<{promotionId:string;showId:string;day:number;personId:string;contractId:string;alreadyResolved:boolean;alreadyCompleted:boolean;bookingClass:"REGULAR"|"PREMIUM"}>=[];
   const venuesNeeded=new Set<string>();
   const reservedContractDates=new Map<string,number>();
   const arbitrationClaims:ResourceClaim[]=[];
@@ -124,7 +130,8 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
     } else {
       venuesNeeded.add(p.venue_id);
       arbitrationClaims.push({kind:"VENUE",resourceId:p.venue_id,day:p.show_day,
-        promotionId:p.promotion_id,showId});
+        promotionId:p.promotion_id,showId,bookingClass:p.booking_class??"REGULAR",
+        ...(p.fixed_broadcast_day!=null?{fixedBroadcastDay:p.fixed_broadcast_day}:{})});
       const key=p.show_day+"\u0000"+p.venue_id;
       const prev=venues.get(key);
       if(prev && prev.showId!==showId) blockers.push({
@@ -147,7 +154,8 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
     if(p.show_day===null || p.show_day<1 || p.show_day>7)continue;
     for(const a of appearances) {
       requested.push({promotionId:p.promotion_id,showId,day:p.show_day,personId:a.personId,
-        contractId:a.contractId,alreadyResolved:p.already_resolved,alreadyCompleted:p.already_completed});
+        contractId:a.contractId,alreadyResolved:p.already_resolved,alreadyCompleted:p.already_completed,
+        bookingClass:p.booking_class??"REGULAR"});
       if(!p.already_resolved)reservedContractDates.set(a.contractId,
         (reservedContractDates.get(a.contractId)??0)+1);
       const key=p.show_day+"\u0000"+a.personId;
@@ -255,7 +263,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
       if(!Number.isSafeInteger(cap)||cap<1||cap>7) throw new Error("Invalid weekly service capacity");
       capacity.set(a.personId,cap);
       arbitrationClaims.push({kind:"WRESTLER",resourceId:a.personId,day:a.day,
-        promotionId:a.promotionId,showId:a.showId,weeklyCapacity:cap});
+        promotionId:a.promotionId,showId:a.showId,weeklyCapacity:cap,bookingClass:a.bookingClass});
       const arr=scheduled.get(a.personId)??[];
       arr.push(a);scheduled.set(a.personId,arr);
     }

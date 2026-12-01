@@ -1,3 +1,4 @@
+import {setSharedDarkWeekConsent} from "../db/shared-dark-week.js";
 import {isCareerApproach} from "../domain/career-project.js";
 import {readRenewalDelegation} from "../domain/delegated-renewal.js";
 import type {WorldApiContext} from "../api/world-service.js";
@@ -33,6 +34,13 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  const showId=["load","talent","save","ready","creativeConsent","results"].includes(method)?
   id("showId"):"";
  if(method==="overview")return overviewAsActor(context,worldId);
+ if(method==="setSharedDarkWeek"){
+  if(typeof p.approve!=="boolean"||!Number.isSafeInteger(p.expectedRevision))
+   throw new Error("Invalid dark week approval");
+  return setSharedDarkWeekConsent(context.pool,{worldId,promotionId,playerId:context.actor.playerId,
+   targetPromotionId:id("targetPromotionId"),expectedRevision:p.expectedRevision as number,
+   requestId:id("requestId"),approve:p.approve});
+ }
  if(method==="dismissAttention")return dismissAttentionAsActor(context,
   worldId,promotionId,id("attentionId"));
  if(method==="dismissAttentionBatch"){

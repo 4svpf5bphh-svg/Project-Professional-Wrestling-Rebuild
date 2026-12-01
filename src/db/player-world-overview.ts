@@ -1,3 +1,4 @@
+import {sharedWeekReadinessSql,type SharedWeekReadiness} from "./shared-dark-week.js";
 import {publishedShowSql} from "./published-show-sql.js";
 import {staffPressureSql,staffPressureEvidenceSql} from "./staff-pressure-sql.js";
 import {creativeAdviceSourcesSql,creativeAdviceEvidenceSql} from "./creative-staff-advice.js";
@@ -30,6 +31,7 @@ export interface PlayerWorldOverview {
  world:{id:string;name:string;year:number;week:number;day:number;
   phase:string;revision:number;nextLockEpoch:number;serverEpoch:number};
  membership:"ACTIVE"|"INACTIVE"|"NONE";
+ sharedWeekReadiness?:SharedWeekReadiness[];
  promotion:null|{id:string;name:string;tier:string;homeMarketName:string|null;cash:number;debt:number;
     milestoneFrame?:"GOLD"|"PLATINUM"|null;
     promoterPrestige?:{rank:string;earnedCount:number;total:number;prestigeScore:number};
@@ -92,6 +94,7 @@ export async function readPlayerWorldOverview(
   const rows=await tx.query<{
    world_id:string;world_name:string;year:number;week:number;day:number;
    phase:string;revision:string|number;next_lock_epoch:string;
+   shared_week_readiness:SharedWeekReadiness[]|null;
    server_epoch:string;membership_status:"ACTIVE"|"INACTIVE"|null;
    promotion_id:string|null;promotion_name:string|null;tier:string|null;
    home_market_name:string|null;prestige_style:string|null;prestige_metrics:unknown;
@@ -116,6 +119,11 @@ export async function readPlayerWorldOverview(
     floor(extract(epoch FROM w.next_lock_at))::text AS next_lock_epoch,
     extract(epoch FROM clock_timestamp())::text AS server_epoch,
     m.status AS membership_status,
+    CASE WHEN m.status='ACTIVE' AND owned.promotion_id IS NOT NULL THEN (
+     SELECT jsonb_agg(to_jsonb(recovery_row)) FROM (
+      ${sharedWeekReadinessSql("w.world_id","w.year","w.week","$2")}
+     ) recovery_row HAVING count(*)=2
+    ) END AS shared_week_readiness,
     owned.promotion_id,owned.name AS promotion_name,owned.tier,owned.home_market_name,
      showcase.style AS prestige_style,achievement.prestige_metrics,
      (SELECT style FROM ppw_kp_broadcast_packages WHERE player_id=$2)
@@ -1016,6 +1024,7 @@ export async function readPlayerWorldOverview(
   const latestShows=last?recent.filter(s=>s.year===last.year&&s.week===last.week)
    .sort((a,b)=>(a.showDay??7)-(b.showDay??7)||a.showId.localeCompare(b.showId)):[];
   return {
+   ...(x.shared_week_readiness?{sharedWeekReadiness:x.shared_week_readiness}:{}),
    world:{id:x.world_id,name:x.world_name,
     year:x.year,week:x.week,day:x.day,phase:x.phase,
     revision:Number(x.revision),nextLockEpoch:Number(x.next_lock_epoch),
