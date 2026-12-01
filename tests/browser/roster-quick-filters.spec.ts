@@ -46,7 +46,13 @@ for(const width of [320,390,1280])test(`${width}px roster quick chips follow boo
  await page.screenshot({path:info.outputPath("v22-roster-"+width+".png"),fullPage:true});
  await page.getByRole("button",{name:"Compare",exact:true}).click();
  await cards.nth(0).click();await cards.nth(1).click();
- await page.getByRole("button",{name:"Compare selected wrestlers"}).click();
+ const compareControl=page.getByRole("button",{name:"Compare selected wrestlers"});
+ await expect(compareControl).toBeVisible();
+ await compareControl.scrollIntoViewIfNeeded();
+ const compareBox=await compareControl.boundingBox(),dockBox=await page.locator(".ppw-bottom-navigation").boundingBox();
+ expect(compareBox).not.toBeNull();expect(dockBox).not.toBeNull();
+ expect(compareBox!.y+compareBox!.height).toBeLessThanOrEqual(dockBox!.y);
+ await compareControl.click();
  const compare=page.getByRole("dialog");await expect(compare).toContainText("Rose Sinclair");await expect(compare).toContainText("Samoa Joe");await expect(compare).toContainText("83");await compare.getByRole("button",{name:"Close"}).click();
  await page.getByRole("button",{name:"Compare",exact:true}).click();
  expect(requests).toHaveLength(1);

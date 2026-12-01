@@ -196,3 +196,26 @@ html[data-ppw-screen=backstage] #game{background:#0b1724!important}
 
 #game :is(.ppw-v22-business-tabs,.ppw-contract-tabs,.ppw-staff-nav){flex-wrap:wrap!important;overflow:visible!important}
 #game :is(.ppw-v22-business-tabs,.ppw-contract-tabs,.ppw-staff-nav)>button{flex:1 1 auto;min-width:0;white-space:normal;min-height:44px!important}
+
+/* Physical iPhone review: populated and expanded desks. */
+#game .ppw-business-outlook-week{margin:7px 0!important;padding:0 10px!important;box-sizing:border-box}
+#game .ppw-business-outlook-week summary{gap:6px;min-height:44px;padding:8px 0!important;font-size:12px;line-height:1.3;flex-wrap:wrap}
+#game .ppw-business-outlook-week summary strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+#game .ppw-business-outlook-week .ppw-business-outlook-line{gap:10px;padding:6px 0}
+#game .ppw-business-outlook-week + .ppw-business-desk-link{margin-top:10px;padding:12px!important;min-height:44px;display:flex;align-items:center}
+#game .ppw-v22-finance-recorded .ppw-finance-snapshot{gap:9px;margin:10px 0}
+#game .ppw-finance-group-label{margin:10px 0 8px!important;line-height:1.35}
+#game .ppw-business-event-stat{background:#132638!important;border-color:#426078!important;color:#edf6ff!important;box-shadow:none!important}
+#game .ppw-business-event-stat>span{color:#a9d7e8!important}
+#game .ppw-business-event-stat>small{color:#b9cbd9!important}
+#game .ppw-business-event-stat>strong:not(.ppw-positive):not(.ppw-negative){color:#f5d798!important}
+#game .ppw-business-event-stat>strong.ppw-positive{color:#82e5bc!important}
+#game .ppw-business-event-stat>strong.ppw-negative{color:#ffb7b7!important}
+#game .ppw-v22-inbox-search{min-width:0;box-sizing:border-box;width:100%}
+#game .ppw-v22-inbox-search input{min-width:0!important;box-shadow:none!important;color:#eef6ff!important}
+#game .ppw-v22-backstage-brand{width:100%;box-sizing:border-box}
+#game :is(.ppw-v22-market,.ppw-contract-desk,.ppw-staff-desk,.ppw-gorilla-desk,.ppw-kp-desk,.ppw-programme-desk,.ppw-stable-desk,.ppw-tag-team-desk) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#102334!important;color:#edf6ff!important;border-color:#426078!important;box-shadow:none!important;max-width:100%;min-width:0}
+#game .ppw-v22-market .ppw-talent-sort-row select{font-size:12px!important;text-overflow:ellipsis;min-width:0}
+#game .ppw-v22-market .ppw-talent-chip-row{gap:5px!important}
+#game .ppw-v22-market .ppw-directory-quick-chip{min-height:38px!important;padding:6px 9px!important;font-size:11px!important}
+#game .ppw-gorilla-desk .ppw-gorilla-refresh{margin-bottom:10px}

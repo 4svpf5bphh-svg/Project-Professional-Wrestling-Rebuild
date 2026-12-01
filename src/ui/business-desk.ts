@@ -331,7 +331,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      "Confirmed network + sponsor"),
     item("Weekly commitments",fixedWeekly===null?"Not reported":money(fixedWeekly),"Wages, staff and overhead"));
    snapshot.classList.add("ppw-v22-finance-weekly");
-   const recorded=el("section","ppw-business-panel ppw-v22-finance-recorded");recorded.append(recurring,el("h3","ppw-finance-group-label","Recorded cash activity"));
+   const recorded=el("section","ppw-business-panel ppw-v22-finance-recorded");recorded.append(el("h3","ppw-finance-group-label","Recorded cash activity"));
    const settled=el("div","ppw-finance-snapshot ppw-finance-settled");
    settled.append(item("Last week net",view.lastWeeklyNet===null?"Not settled":
     money(view.lastWeeklyNet),"Weekly settlement"));
@@ -347,7 +347,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     ()=>port.openContracts?.()));
    actions.append(button(spendingExpanded?"Close spending limits":
     "Manage spending limits",()=>{spendingExpanded=!spendingExpanded;draw();}));
-   recorded.append(actions);root.append(bank,snapshot);
+   recorded.append(actions);root.append(bank,recurring,snapshot);
    const outlook=el("section","ppw-business-panel ppw-business-outlook");
    const outlookHeading=el("div","ppw-v22-outlook-head");outlookHeading.append(el("h2","","Six-week cash outlook"),el("small","","6 weeks · forecast"));outlook.append(outlookHeading);
    if(!view.outlook?.length){

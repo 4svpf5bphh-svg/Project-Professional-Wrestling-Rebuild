@@ -704,7 +704,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     p.availability==="FREE_AGENT"?"FREE AGENT":"NON-EXCLUSIVE";
    if(filter.view==="ROSTER"){
     const card=createWrestlerCard({...p,status:label},{
-     context:"ROSTER",label,hideOverness:cardLens==="AUDIENCE",hideStatus:(cardLens==="AUDIENCE"||cardLens==="CONTRACTS")&&p.availability==="YOUR_ROSTER"&&p.medicalWeeksRemaining==null&&!p.affiliatedViaParent&&!p.pendingOffer&&!(p.startsInWeeks&&p.startsInWeeks>0),onSelect:()=>{if(!comparing){port.openWrestler(p.personId,"ROSTER");return;}if(compared.has(p.personId))compared.delete(p.personId);else if(compared.size<2)compared.add(p.personId);render();}
+     context:"ROSTER",label,hideOverness:true,hideStatus:p.availability==="YOUR_ROSTER"&&p.medicalWeeksRemaining==null&&!p.affiliatedViaParent&&!p.pendingOffer&&!(p.startsInWeeks&&p.startsInWeeks>0),onSelect:()=>{if(!comparing){port.openWrestler(p.personId,"ROSTER");return;}if(compared.has(p.personId))compared.delete(p.personId);else if(compared.size<2)compared.add(p.personId);render();}
     });
     const role=p.roleExpectation??"UNASSIGNED";
     card.classList.add("ppw-v22-roster-card");
@@ -815,7 +815,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     void load();},loading||!view.hasMore));
   listing.append(pager);root.append(listing);
   if(filter.view==="ROSTER"&&comparing){
-   const tray=el("section","ppw-v22-compare-tray");const chosen=view.people.filter(p=>compared.has(p.personId));
+   const tray=el("section","ppw-v22-compare-tray");tray.setAttribute("aria-label","Selected wrestlers");const chosen=view.people.filter(p=>compared.has(p.personId));
    tray.append(el("p","",chosen.length?chosen.map(p=>p.ringName||p.name).join(" · "):"Choose two wrestlers to compare"));
    tray.append(btn("Compare selected wrestlers",()=>{
     const dialog=document.createElement("dialog");dialog.className="ppw-v22-compare-dialog";dialog.setAttribute("aria-label","Compare wrestlers");

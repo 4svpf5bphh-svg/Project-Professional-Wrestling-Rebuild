@@ -329,3 +329,6 @@ body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-check{display:flex!important
 #game .ppw-v22-calendar-tabs button{min-width:0;flex:1 1 auto;min-height:44px!important;white-space:normal;line-height:1.25}
 #game .ppw-world-calendar :is(.ppw-calendar-view-tabs,.ppw-calendar-type-tabs){flex-wrap:wrap}
 #game .ppw-world-calendar :is(.ppw-calendar-view-tabs,.ppw-calendar-type-tabs) button{flex:1 1 auto;min-height:44px!important;white-space:normal}
+
+#game .ppw-planner .ppw-planner-board-tile{box-sizing:border-box;flex:0 0 78px;min-width:78px}
+#game .ppw-planner .ppw-planner-board-tile strong{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font-size:21px!important;font-variant-numeric:tabular-nums}

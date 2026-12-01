@@ -622,3 +622,15 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-persona-header
 html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-persona-header .ppw-backstage-exit {
  color:#f5f8ff!important;border-color:#a8b9e780!important;background:#18233de8!important;
 }
+
+/* Replace the historical white phone surface for private AND World threads. */
+html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread,.ppw-messenger-profile){background:#0b1724!important;color:#eaf5ff!important;box-shadow:none!important;border-color:#35526a!important}
+html[data-ppw-screen=backstage] #game .ppw-messenger :is(.ppw-persona-chat,.ppw-backstage-world-thread,.ppw-backstage-thread-exit,.ppw-backstage-phone-header,.ppw-backstage-composer){background:#102334!important;color:#eaf5ff!important;border-color:#35526a!important;box-shadow:none!important}
+html[data-ppw-screen=backstage] #game .ppw-messenger :is(.ppw-backstage-phone-identity strong,.ppw-backstage-phone-back,.ppw-backstage-phone-details,.ppw-backstage-exit){color:#d8f3ff!important}
+html[data-ppw-screen=backstage] #game .ppw-messenger :is(.ppw-backstage-phone-identity small,.ppw-backstage-date,.ppw-backstage-phone-info,.ppw-backstage-world-evidence){color:#a9bfce!important}
+html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-chat .ppw-persona-in{background:#1b3448!important;color:#edf6ff!important;border-color:#426078!important}
+html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-chat .ppw-persona-out{background:#245465!important;color:#effcff!important;border-color:#527f90!important}
+html[data-ppw-screen=backstage] #game .ppw-messenger :is(.ppw-backstage-world-actions,.ppw-backstage-replies,.ppw-backstage-composer) .ppw-persona-button,html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-backstage-reply-choice{background:#183043!important;color:#edf6ff!important;border:1px solid #426078!important;box-shadow:none!important}
+html[data-ppw-screen=backstage] #game .ppw-messenger :is(.ppw-backstage-reply-intent,.ppw-backstage-reply-statement){color:#d6e9f5!important}
+html[data-ppw-screen=backstage] #game .ppw-messenger :is(.ppw-gimmick-drawer,.ppw-gimmick-choice,.ppw-gimmick-pitch-controls){background:#14283a!important;color:#edf6ff!important;border-color:#426078!important}
+html[data-ppw-screen=backstage] #game .ppw-messenger :is(.ppw-gimmick-drawer>summary,.ppw-gimmick-intro,.ppw-gimmick-pick-name,.ppw-gimmick-choice strong,.ppw-gimmick-choice small,.ppw-gimmick-choice span){color:#d5e7f3!important}

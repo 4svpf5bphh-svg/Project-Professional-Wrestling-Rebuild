@@ -179,7 +179,7 @@ for(const width of [320,390]){
   }).click();
   await expect(page).toHaveURL(/#\/card$/);
   expect(await page.evaluate(()=>history.state?.ppwBooking?.programmeId)).toBe("feud");
-  expect(loaded).toEqual(["card-1"]);
+  await expect.poll(()=>loaded).toEqual(["card-1"]);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
    .toBeLessThanOrEqual(1);
  });

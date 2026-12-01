@@ -449,7 +449,7 @@ export function mountPersonaDesk(root:HTMLElement,
   const head=el("header","ppw-persona-header");
   const exit=pane==="PROFILE"?returnToMessages:onBack;
    if(exit){
-    const control=button(pane==="PROFILE"?"‹ Chats":"‹ Control room",exit);
+    const control=button(pane==="PROFILE"?"‹ Chats":"‹ Back",exit);
     control.classList.add("ppw-backstage-exit");
     control.setAttribute("aria-label",pane==="PROFILE"?"Back to messages":"Leave Backstage");
     head.append(control);

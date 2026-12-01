@@ -223,3 +223,13 @@ body>.ppw-profile-overlay.ppw-wrestler-profile{background:radial-gradient(ellips
 #game .ppw-v22-collection-links :is(button,a){flex:1 1 38%;min-width:0;min-height:44px;white-space:normal!important;line-height:1.25;text-align:center}
 #game .ppw-roster-v22 .ppw-talent-chip-row{scrollbar-width:thin;scrollbar-color:#52748a transparent}
 #game .ppw-roster-v22 .ppw-talent-chip-row::-webkit-scrollbar{display:block;height:4px}
+
+/* Physical iPhone: reserve the expanded dock height even in compact mode. */
+#game .ppw-v22-compare-tray{position:sticky;bottom:calc(82px + env(safe-area-inset-bottom));z-index:12;box-sizing:border-box;width:100%;min-width:0;gap:8px;box-shadow:0 5px 18px #02070caa}
+#game .ppw-v22-compare-tray p{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+#game .ppw-v22-compare-tray button{flex:0 1 58%;min-width:0;min-height:44px;padding:8px;font-size:12px;line-height:1.2;white-space:normal;overflow-wrap:normal}
+#game .ppw-v22-title-refine .ppw-title-overview-fact strong{color:#f1f6fc!important;text-shadow:none!important;opacity:1!important}
+.ppw-wrestler-profile :is(.ppw-profile-contract-budget-item,.ppw-profile-contract-budget-total,.ppw-career-spotlight,.ppw-career-spotlight-item){background:#132638!important;border-color:#426078!important;color:#eaf5ff!important;box-shadow:none!important}
+.ppw-wrestler-profile .ppw-profile-contract-budget-total{border-color:#a38b56!important;background:#1c303d!important}
+.ppw-wrestler-profile :is(input:not([type=checkbox]):not([type=radio]),textarea,select){background:#102334!important;border-color:#426078!important;color:#edf6ff!important;box-shadow:none!important;min-width:0;max-width:100%;font-size:16px}
+.ppw-wrestler-profile .ppw-profile-manage-actions button:not(:first-child){background:#183043!important;color:#d5e7f3!important;border-color:#426078!important;box-shadow:none!important}
