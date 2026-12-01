@@ -69,6 +69,24 @@ let drawerExpanded=false;
 // Private one-shot navigation target; no wrestler IDs in URLs or storage.
 let pendingBackstageThread:{personId:string;conversationId?:string}|null=null;
 let backstageReturnSection:HostSection="home";
+// Annotate only authenticated, same-promotion host entries. Preserve private
+// booking/results state and never navigate back out of PPW on a direct link.
+let hostVisit:{scope:string;depth:number}|null=null;
+function markHostVisit(){
+ if(!session?.overview.promotion)return;
+ const scope=JSON.stringify([session.worldId,session.playerId,session.overview.promotion.id]);
+ const state=history.state??{};
+ const saved=state.ppwHostVisit;
+ if(saved?.scope===scope&&Number.isSafeInteger(saved.depth)&&saved.depth>=0){
+  hostVisit={scope,depth:saved.depth};return;
+ }
+ hostVisit={scope,depth:hostVisit?.scope===scope?hostVisit.depth+1:0};
+ history.replaceState({...state,ppwHostVisit:hostVisit},"",location.href);
+}
+function returnToPreviousScreen(fallback:HostSection="home"){
+ if(hostVisit&&hostVisit.depth>0){history.back();return;}
+ openSection(fallback);
+}
 let lastRenderedSection:HostSection|null=null;
 let bookingDirty=false;
 let activeBooking:ReturnType<typeof bookingHistoryState>|null=null;
@@ -463,6 +481,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   (section==="showtime"&&!session.canManualAdvance)){
   history.replaceState(null,"",hostSectionHash("home"));section="home";
  }
+ markHostVisit();
  renderedHash=location.hash;
  lastRenderedSection=section;
  if(section!=="card"){bookingDirty=false;activeBooking=null;}
@@ -514,7 +533,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  // snapshots above new buttons during rapid mobile navigation.
  game.replaceChildren(view);
  if(!reduced&&section!=="card")view.classList.add("ppw-route-arrive");
- const back=()=>openSection("home");
+ const back=()=>returnToPreviousScreen();
  const openShowtime=session.canManualAdvance?()=>openSection("showtime"):undefined;
  const openResults=(showId:string)=>{
   if(!confirmLeavingBooking("results"))return;
@@ -600,7 +619,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    if(!showId)break;
    const storyFocus=readBookingProgrammeFocus(history.state,scope.worldId,scope.promotionId);
    activeBooking=bookingHistoryState(scope.worldId,scope.promotionId,showId,storyFocus);
-   mountBookingPageForHost(view,{...scope,showId},()=>openSection("planner"),
+   mountBookingPageForHost(view,{...scope,showId},()=>returnToPreviousScreen("planner"),
     dirty=>{
      if(view.isConnected&&readHostSection(location.hash)==="card"&&
       activeBooking?.ppwBooking.showId===showId)bookingDirty=dirty;
@@ -615,9 +634,9 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   case "career":void mountCareerPage(view,scope);break;
   case "backstage":mountPersonaPage(view,scope,
    location.hash===backstageUnreadHash?"UNREAD":"ALL",
-   backstageThread?.personId,()=>openSection(backstageReturnSection),backstageThread?.conversationId);break;
+   backstageThread?.personId,()=>returnToPreviousScreen(backstageReturnSection),backstageThread?.conversationId);break;
   case "market":mountTalentMarketPage(view,scope);break;
-  case "contracts":mountContractsPage(view,scope,readContractFocus(location.hash));break;
+  case "contracts":mountContractsPage(view,scope,readContractFocus(location.hash),back);break;
   case "business":case "finances":case "commercials":case "ratings-war":
   case "business-standing":case "business-activity":case "business-events":
   case "business-territories":{
@@ -627,7 +646,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    break;
   }
   case "staff":mountStaffPage(view,scope);break;
-  case "gorilla":mountGorillaPage(view,scope);break;
+  case "gorilla":mountGorillaPage(view,scope,back);break;
   case "showtime":case "admin":{
    const context={csrfToken:session.csrfToken,back,
     benchmarkOnly:!session.canManualAdvance&&!!session.canAiBenchmark,
@@ -652,14 +671,14 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   case "annual-awards":
   case "world-moments":
    {
-    const mounted=mountIndustryPage(view,scope,pendingLegends??undefined,openResults);
+    const mounted=mountIndustryPage(view,scope,pendingLegends??undefined,openResults,back);
     if(adjacentWorldRoutes.has(section))worldWorkspace={root:view,session,mounted,enteredAt:Date.now()};
     pendingLegends=null;break;
    }
    case "collection":mountCollectionPage(view,scope);break;
-   case "achievements":mountAchievementsPage(view,scope,()=>openSection("home"),()=>openSection("wallet"));break;
+   case "achievements":mountAchievementsPage(view,scope,back,()=>openSection("wallet"));break;
    case "news":{
-    const mounted=mountIndustryPage(view,scope,undefined,openResults);
+    const mounted=mountIndustryPage(view,scope,undefined,openResults,back);
     worldWorkspace={root:view,session,mounted,enteredAt:Date.now()};break;
    }
   case "wallet":case "kayfabe":mountKayfabePage(view,scope,back,()=>openSection("achievements"),section==="wallet"?"wallet":"cosmetics");break;
@@ -667,7 +686,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   case "calendar":mountCalendarPage(view,scope,back,openBooking);break;
   case "results":{
     const showId=readResultsHistory(history.state,scope.worldId,scope.promotionId);
-    if(showId)void mountResultsPage(view,{...scope,showId},()=>history.back(),"previous screen",{
+    if(showId)void mountResultsPage(view,{...scope,showId},back,"previous screen",{
      weekShows:session.overview.promotion.latestShows,openShow:openResults,openArchive:()=>openSection("results"),
     });
     else void mountResultsArchivePage(view,scope,back,openResults);
@@ -684,7 +703,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    break;
   }
   case "championships":void mountChampionshipsPage(view,scope,back,"MINE");break;
-  case "tournaments":void mountTournamentsPage(view,scope,()=>openSection("roster"));break;
+  case "tournaments":void mountTournamentsPage(view,scope,()=>returnToPreviousScreen("roster"));break;
   case "teams":mountTagTeamsPage(view,scope);break;
   case "stables":mountStablesPage(view,scope);break;
   case "connections":mountWorkingConnectionsPage(view,scope);break;
@@ -725,7 +744,7 @@ async function loadSession(){
  closeCinematic();closeAccountProfile();
  document.querySelector(".ppw-launch-splash")?.remove();
  pendingBackstageThread=null;pendingLegends=null;
- lastRenderedSection=null;backstageReturnSection="home";worldWorkspace=null;businessWorkspace=null;
+ lastRenderedSection=null;backstageReturnSection="home";hostVisit=null;worldWorkspace=null;businessWorkspace=null;
  clearBookingFocus();clearTitleChallengeFocus();clearLegendRevealPortal();
  document.querySelectorAll(".ppw-profile-overlay").forEach(overlay=>overlay.remove());
  drawerExpanded=false;account.inert=game.inert=false;

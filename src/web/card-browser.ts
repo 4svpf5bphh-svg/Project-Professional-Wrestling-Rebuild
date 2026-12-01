@@ -450,7 +450,7 @@ function contractPort(call:ReturnType<typeof createCardClient>,
   openWrestler:personId=>openWrestlerDossier(root,scope,call,personId)};
 }
 function industryPort(root:HTMLElement,scope:Scope,
- call:ReturnType<typeof createCardClient>,openResults?:(showId:string)=>void):IndustryHubPort{
+ call:ReturnType<typeof createCardClient>,openResults?:(showId:string)=>void,onBack?:()=>void):IndustryHubPort{
  return {
   cinematicScope:cinematicScope(scope),
   load:()=>call("industry"),
@@ -473,14 +473,14 @@ function industryPort(root:HTMLElement,scope:Scope,
    ()=>mountIndustryWorldHub(root,industryPort(root,scope,call))),
   openOwnResults:openResults??(showId=>{void mountResultsPage(root,{...scope,showId},
    ()=>mountIndustryWorldHub(root,industryPort(root,scope,call)),"industry");}),
-  back:scope.showId?()=>mountBookingPage(root,scope):
-   ()=>{window.location.hash=hostSectionHash("home");}
+  back:onBack??(scope.showId?()=>mountBookingPage(root,scope):
+   ()=>{window.location.hash=hostSectionHash("home");})
  };
 }
 export function mountIndustryPage(root:HTMLElement,scope:Scope,initialLegends?:LegendsVaultView,
- openResults?:(showId:string)=>void){
+ openResults?:(showId:string)=>void,onBack?:()=>void){
  const call=createCardClient(scope);
- return mountIndustryWorldHub(root,industryPort(root,scope,call,openResults),initialLegends);
+ return mountIndustryWorldHub(root,industryPort(root,scope,call,openResults,onBack),initialLegends);
 }
 /** Account-only card binder: one lazy Vault query, no extra World scan. */
 export function mountCollectionPage(root:HTMLElement,scope:Scope){
@@ -568,8 +568,8 @@ function staffPort(root:HTMLElement,scope:Scope,
    ()=>mountWorldHomePage(root,scope)
  };
 }
-export function mountGorillaPage(root:HTMLElement,scope:Scope){
- const call=createCardClient(scope);return mountGorillaDesk(root,{load:()=>call("gorillaWorkspace"),save:input=>call("saveGorillaShow",{...input,targetShowId:input.showId}),back:()=>{location.hash=hostSectionHash("staff");}});
+export function mountGorillaPage(root:HTMLElement,scope:Scope,onBack?:()=>void){
+ const call=createCardClient(scope);return mountGorillaDesk(root,{load:()=>call("gorillaWorkspace"),save:input=>call("saveGorillaShow",{...input,targetShowId:input.showId}),back:onBack??(()=>{location.hash=hostSectionHash("staff");})});
 }
 export function mountStaffPage(root:HTMLElement,scope:Scope){
  const call=createCardClient(scope);
@@ -581,7 +581,7 @@ export function mountKayfabePage(root:HTMLElement,scope:Scope,onBack:()=>void,
  const call=createCardClient(scope);
  return mountKayfabeDesk(root,{
   load:()=>call("kpWorkspace"),claim:()=>call("kpClaimWeek"),
-  apply:action=>call("kpAction",{...action}),back:onBack,backLabel:"← Back to World",
+  apply:action=>call("kpAction",{...action}),back:onBack,backLabel:"← Back",
   openAchievements:onAchievements,mode
  });
 }
@@ -716,8 +716,10 @@ function rosterMarketPort(root:HTMLElement,scope:Scope,
   load:(filter:DirectoryFilter)=>call("wrestlerDirectory",{filter}),
   offer:({personId,requestId,expectedRevision,terms})=>
    call("submitContractOffer",{personId,requestId,expectedRevision,terms}),
-  openContracts:(personId?:string)=>mountContractDesk(root,contractPort(call,root,scope),
-   ()=>open("ROSTER"),"ATTENTION",personId),
+  openContracts:(personId?:string)=>{
+   if(!personId&&location.hash==="#/market"){location.hash=hostSectionHash("contracts");return;}
+   mountContractDesk(root,contractPort(call,root,scope),()=>open("ROSTER"),"ATTENTION",personId);
+  },
   openTagTeams:(workspace="TEAMS")=>mountTagTeamDesk(root,tagTeamPort(call,root,scope),
    ()=>open("ROSTER"),workspace,"← Back to roster"),
   openChampionships:()=>void mountChampionshipsPage(root,scope,()=>open("ROSTER"),"MINE"),
@@ -752,12 +754,12 @@ export function mountTalentMarketPage(root:HTMLElement,scope:Scope){
 }
 /** Contracts are promotion-private and require a real verified session. */
 export function mountContractsPage(root:HTMLElement,scope:Scope,
- focus:ContractFocus="ATTENTION"){
+ focus:ContractFocus="ATTENTION",onBack?:()=>void){
  const call=createCardClient(scope);
  const pending=pendingContractFocus;
  pendingContractFocus=null;
  const personId=pending?.worldId===scope.worldId&&pending.promotionId===scope.promotionId?pending.personId:undefined;
- return mountContractDesk(root,contractPort(call,root,scope),undefined,focus,personId);
+ return mountContractDesk(root,contractPort(call,root,scope),onBack,focus,personId);
 }
 
 function tagTeamPort(call:ReturnType<typeof createCardClient>,

@@ -503,7 +503,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    const button=btn(name,cb);
    button.className+=" ppw-directory-quick-chip";
    button.setAttribute("aria-pressed",String(selected));
-   if(filter.view==="ROSTER"&&!["All","Men","Women"].includes(name)){button.classList.add("ppw-v22-extra-chip");button.hidden=!quickFiltersOpen;}
+   if(!["All","Men","Women","Free agents","Can approach"].includes(name)){button.classList.add("ppw-v22-extra-chip");button.hidden=!quickFiltersOpen;}
    chips.append(button);
   };
   addChip("All",()=>{
@@ -561,11 +561,15 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    });sorting.setAttribute("aria-label","Sort wrestlers");sorting.title=sortOptions.find(x=>x[0]===filter.sort)?.[1]??"Name";
    const more=btn("☷",()=>{quickFiltersOpen=!quickFiltersOpen;render();root.querySelector<HTMLButtonElement>(".ppw-v22-filter-toggle")?.focus({preventScroll:true});});more.classList.add("ppw-v22-filter-toggle");more.setAttribute("aria-label","Refine filters");more.setAttribute("aria-expanded",String(quickFiltersOpen));
    sortRow.append(sorting,more);controls.dataset.expanded=String(quickFiltersOpen);
-  }else sortRow.append(selection("Sort by",sortOptions,
-   sortOptions.some(x=>x[0]===filter.sort)?filter.sort??"NAME":"INTEREST",sort=>pick({sort})),
-   selection("Division",[
-    ["ALL","All divisions"],["MEN","Men"],["WOMEN","Women"]
-   ] as const,filter.division??"ALL",division=>pick({division})));
+  }else{
+   // Division already has direct chips. Retain a single compact sort control
+   // and reveal additional filters only when the manager asks for them.
+   sortRow.append(selection("Sort by",sortOptions,
+    sortOptions.some(x=>x[0]===filter.sort)?filter.sort??"NAME":"INTEREST",sort=>pick({sort})));
+   const more=btn(quickFiltersOpen?"Less filters":"More filters",()=>{quickFiltersOpen=!quickFiltersOpen;render();root.querySelector<HTMLButtonElement>(".ppw-v22-filter-toggle")?.focus({preventScroll:true});});
+   more.classList.add("ppw-v22-filter-toggle");more.setAttribute("aria-label","Refine filters");more.setAttribute("aria-expanded",String(quickFiltersOpen));
+   sortRow.append(more);
+  }
   controls.append(createTalentFilterFrame(searchRow,sortRow,chips));
   const enabled=filter.view==="ROSTER"?
    Number(filter.role!=="ALL")+Number(filter.contract!=="ALL"):
@@ -579,7 +583,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   // A quick Free Agents tap must not expand the advanced filter form.
   // The summary still displays the active count until the player opens it.
   refinements.open=filtersExpanded;
-  if(filter.view==="ROSTER")refinements.hidden=!quickFiltersOpen;
+  refinements.hidden=!quickFiltersOpen&&!filtersExpanded;
   const refineSummary=el("summary","",
    "Refine talent"+(enabled+attributeCount?
     " · "+(enabled+attributeCount)+" active":""));
