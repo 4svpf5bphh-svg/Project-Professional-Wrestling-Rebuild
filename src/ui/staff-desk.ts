@@ -183,8 +183,8 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
      for(const item of items){
       const note=el("article","ppw-staff-consultation-note");
       note.append(el("strong","",item.staffName+" · "+roles(item.role)),
-       el("p","ppw-staff-dialogue",item.opinion),
-       el("p","ppw-staff-meeting-recommendation",item.suggestion));
+       el("p","ppw-staff-meeting-recommendation",item.suggestion),
+       el("small","ppw-staff-consultation-reason",item.opinion));
       const action=item.target==="contracts"?port.openContracts:
        item.target==="roster"?port.openRoster:item.target==="programmes"?port.openProgrammes:
        item.target==="gorilla"?port.openGorilla:item.target==="market"?port.openMarket:undefined;

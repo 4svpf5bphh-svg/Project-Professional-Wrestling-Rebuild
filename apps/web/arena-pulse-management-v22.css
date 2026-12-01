@@ -231,3 +231,12 @@ html[data-ppw-screen=backstage] #game{background:#0b1724!important}
 #game .ppw-v22-market .ppw-talent-sort-row .ppw-v22-filter-toggle{min-height:44px;padding:6px 8px;font-size:11px;white-space:nowrap}
 #game .ppw-v22-market .ppw-talent-search input{box-shadow:none!important}
 #game .ppw-v22-market .ppw-directory-quick-chip[hidden],#game .ppw-directory-refinements[hidden]{display:none!important}
+
+/* Shared picker cards keep their existing selection and eligibility logic. */
+#game :is(.ppw-pair-create,.ppw-stable-create,.ppw-trio-workspace) .ppw-wrestler-card{background:linear-gradient(125deg,#20394d,#122436)!important;border:1px solid #426078!important;border-radius:13px!important;box-shadow:none!important;padding:10px!important;color:#edf6ff}
+#game :is(.ppw-pair-create,.ppw-stable-create,.ppw-trio-workspace) .ppw-wrestler-card[aria-pressed=true]{border-color:#e9c785!important;box-shadow:inset 0 0 0 1px #e9c785!important}
+#game :is(.ppw-pair-create,.ppw-stable-create,.ppw-trio-workspace) .ppw-wrestler-card .ppw-wrestler-media{width:52px!important;min-width:52px!important;height:64px!important;background:#132638!important;border-color:#426078!important}
+#game :is(.ppw-pair-create,.ppw-stable-create,.ppw-trio-workspace) :is(input[type=text],input[type=search],select){background:#102334!important;color:#edf6ff!important;border-color:#426078!important;box-shadow:none!important}
+#game :is(.ppw-pair-choice,.ppw-stable-founder-choice){margin:8px 0}
+#game :is(.ppw-pair-scout,.ppw-stable-founder-scout){background:transparent!important;border-color:#426078!important;color:#a8dbe9!important;min-height:36px!important;font-size:11px!important}
+#game .ppw-kp .ppw-kp-input{background:#102334!important;color:#edf6ff!important;border:1px solid #426078!important;border-radius:11px!important;box-shadow:none!important}

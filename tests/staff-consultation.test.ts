@@ -64,3 +64,14 @@ test("Creative proposals use the actual programme format and do not invent a riv
  assert.match(options[0],/medical status permit/);
  assert.match(options[1],/without assuming/);
 });
+
+test("Consultation uses the real event and the last certified chapter in its options",()=>{
+ const nextShow={name:"Ascension",weekIndex:38,premium:false,venue:"River Market",venueCost:24000,venueSuitability:70};
+ const facts={...evidence,nextShow};
+ const options=contextualConsultationOptions("CREATIVE",facts);
+ assert.match(options[0],/The Undertaker \(70\/100 heat\)/);
+ assert.match(options[0],/last angle/);
+ assert.match(options[1],/Ascension/);
+ assert.match(contextualConsultationOptions("PRODUCTION",facts)[1],/Ascension at River Market/);
+ assert.match(contextualConsultationOptions("COMMENTATOR",facts)[1],/last certified angle/);
+});

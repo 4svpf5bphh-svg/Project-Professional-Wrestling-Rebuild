@@ -162,7 +162,10 @@ export function staffMeetingBrief(role:StaffRole,f:StaffMeetingFacts,
     " The last certified chapter was "+managementWeek(context.lastChapterWeek)+".":"";
    const direction=context.programmeId?
     ambitious&&nextShow?.premium?"Write a payoff that could carry "+nextShow.name+" once the cast's dates are confirmed.":
-     "Develop one fresh chapter around the current cast. An interview can advance the story without a repeat bout.":
+     "For "+discussion.personName+": "+(nextShow?"use "+nextShow.name+" for ":"plan ")+
+     (f.featuredProgramme?.lastKind==="MATCH"&&f.featuredProgramme.sideA.includes(discussion.personName)?
+      "a short interview about what the last match changed. Give the audience a reason to see the next appearance.":
+      "a character scene with one clear objective and an obstacle. Avoid repeating the last chapter.") :
     ambitious?"Give them an earned step towards contender status. Start with a match that tests that case.":
      "Try a short character scene that shows what they want. Give it time before committing to a long arc.";
    return {target:"programmes",urgency:nextNeedsCover?"ACTION":"WATCH",conversationId:discussion.conversationId,
@@ -214,7 +217,7 @@ export function staffMeetingBrief(role:StaffRole,f:StaffMeetingFacts,
     " still needs a venue."),
    nextStep:nextShow.venueSuitability!==null&&nextShow.venueSuitability<55?
     "Keep the production setup simple at this venue. Compare a better-equipped room before paying for extra presentation.":
-    "Confirm the running order and keep the venue and production quote within the event budget."};
+    "For "+nextShow.name+": "+(!nextShow.venue?"compare available venues and settle the booking first.":"review the production quote"+(nextShow.venueCost!==null?" against the $"+nextShow.venueCost.toLocaleString("en-GB")+" venue charge":"")+" before adding extras. Keep the running order within the agreed show length.")};
   return {target:"staff",urgency:count(f.recentShows)>0?"WATCH":"CLEAR",
    message:count(f.recentShows)>0?
     "We've delivered "+count(f.recentShows)+" shows in the recent nine-week window.":

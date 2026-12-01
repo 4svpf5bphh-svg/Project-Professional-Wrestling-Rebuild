@@ -45,8 +45,23 @@ export function contextualConsultationOptions(role:StaffRole,facts:StaffMeetingF
  readonly [string,string]{
  const brief=staffMeetingBrief(role,facts,member);
  const alternate=CONSULTATION_OPTIONS[role][1];
- if(brief.conversationId)
-  return [brief.nextStep,alternate];
+ // The shared management case already includes the real contract and next
+ // show evidence. Do not discard it in favour of a generic role template.
+ if(brief.conversationId&&facts.managementCase){
+  const c=facts.managementCase,show=facts.nextShow;
+  if(role==="CREATIVE")return [brief.nextStep,
+   "For "+c.personName+": "+(c.context.programmeId?
+    "Use a short interview to clarify what they want next"+(show?" on "+show.name:"")+
+    ". End with a question for a later chapter; only use confirmed appearance dates.":
+    "Test one clear character motivation in a short interview before committing to a long programme.")];
+  if(role==="TALENT_MANAGER")return [brief.nextStep,
+   "For "+c.personName+": "+(show?"Check coverage for "+show.name+". ":"")+
+   "Keep an alternate card ready until the actual contract decision is recorded."];
+  if(role==="ROAD_AGENT")return [brief.nextStep,
+   "For "+c.personName+": "+(show?"Review their proposed minutes for "+show.name+". ":"")+
+   "Keep the planned finish intact and change the pacing if the card is too demanding."];
+  return [brief.nextStep,"For "+c.personName+": "+alternate];
+ }
  if(role==="MEDICAL"){
   if(facts.medicalRisks>0)return [brief.nextStep,
    "Review non-physical presentation options for unavailable talent; keep all recorded medical restrictions in force."];
@@ -60,8 +75,9 @@ export function contextualConsultationOptions(role:StaffRole,facts:StaffMeetingF
    const change=storyFollowUpBrief("CHANGE_PRESENTATION",format);
    const slow=storyFollowUpBrief("SLOW_BURN",format);
    return [
-    "For "+cast+": "+change.direction+" "+change.next,
-    "For "+cast+": "+slow.direction+" "+slow.next
+    "For "+cast+(story.heat!=null?" ("+story.heat+"/100 heat)":"")+": "+
+     (story.lastKind==="MATCH"?"Follow the match with a short character interview. State one new goal and a concrete obstacle. ":story.lastKind==="SEGMENT"?"Follow the last angle with a visible consequence, not another explanation. ":"Establish one clear motivation in an opening scene. ")+change.next,
+    "For "+cast+": "+(facts.nextShow?"Use "+facts.nextShow.name+" to advance the story without forcing a match. ":"")+slow.direction+" "+slow.next
    ];
   }
   const pairing=cast+" and "+story.sideB;
@@ -95,13 +111,26 @@ export function contextualConsultationOptions(role:StaffRole,facts:StaffMeetingF
   brief.nextStep,"Compare "+facts.scoutLeads.map(s=>s.name).slice(0,3).join(", ")+
    " with a real roster need and check their available contract terms before an offer."
  ];
+ if(role==="PRODUCTION"&&facts.nextShow){
+  const show=facts.nextShow;
+  return [brief.nextStep,show.venue?
+   "For "+show.name+" at "+show.venue+": compare the actual venue and production quote with the event budget before adding presentation extras.":
+   "Select a venue for "+show.name+" before finalising the production plan. Compare the available rooms and their quoted costs."];
+ }
+ if(role==="COMMENTATOR"&&story){
+  const cast=story.sideA+(story.sideB?" and "+story.sideB:"");
+  return [brief.nextStep,"For "+cast+": prepare a short callback to "+
+   (story.lastKind==="MATCH"?"their last certified match":story.lastKind==="SEGMENT"?"their last certified angle":"the established character motivation")+
+   "; then explain what the next appearance could establish, without announcing an unbooked result."];
+ }
  return [brief.nextStep,alternate];
 }
 export function consultationMessages(anchors:readonly ConsultationAnchor[]){
  return [{role:"system",content:
   "You are a dialogue editor for a fictional wrestling management game. Each specialist is actually employed. "+
   "Return one JSON object keyed by supplied keys, each value {choice:0 or 1,opinion:string}. "+
-  "Choose one of the two supplied permissible recommendations. Give a vivid 10-23 word first-person reason "+
+  "Choose the recommendation that best addresses the named wrestler, programme, or event in the evidence. Give a vivid 10-23 word first-person reason "+
+  "that explains the trade-off or why this recommendation is preferable now. Do not paraphrase the recommendation, use generic motivational filler, or repeat the same rationale across departments. "+
   "reflecting the temperament and role: frank is terse, patient measured, ambitious sees upside, "+
   "loyal protects relationships, eccentric uses a fresh wrestling metaphor. In a disagreement, "+
   "express the specialist's priorities, not an agreed compromise. Opinions and conditional preferences only. "+

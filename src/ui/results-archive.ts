@@ -42,6 +42,9 @@ export async function mountResultsArchive(root:HTMLElement,port:ArchivePort){
     const art=document.createElement("img");
     art.className="ppw-archive-art";art.alt="";
     art.src=eventArtworkSource(title,"",premium);art.loading="lazy";art.decoding="async";
+    // Named events keep their established identity; generic custom events use
+    // the approved ring/crowd art rather than an unreadable tiny emblem.
+    if(/\/custom-(weekly|premium)\.svg$/.test(art.src))art.src="/branding/arena-pulse/"+(premium?"championship":"crowd")+".webp";
     const info=el("span","ppw-archive-info");
     const caption=el("span","ppw-archive-week","Y"+show.year+" W"+show.week+
      (premium?" · PPV":""));

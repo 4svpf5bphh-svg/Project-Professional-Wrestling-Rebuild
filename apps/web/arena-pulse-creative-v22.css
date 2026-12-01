@@ -332,3 +332,8 @@ body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-check{display:flex!important
 
 #game .ppw-planner .ppw-planner-board-tile{box-sizing:border-box;flex:0 0 78px;min-width:78px}
 #game .ppw-planner .ppw-planner-board-tile strong{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font-size:21px!important;font-variant-numeric:tabular-nums}
+
+#game .ppw-programme-desk :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#102334!important;color:#edf6ff!important;border-color:#426078!important;box-shadow:none!important}
+#game .ppw-programme-desk .ppw-programme-portrait{background:linear-gradient(140deg,#254b61,#102334)!important;border-color:#426078!important}
+#game .ppw-programme-desk .ppw-programme-switch{background:#172c3e!important;border-color:#426078!important}
+#game .ppw-programme-desk .ppw-programme-switch[aria-pressed=true]{border-color:#e9c785!important;background:#254052!important}

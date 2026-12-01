@@ -652,7 +652,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   }
   case "staff":mountStaffPage(view,scope);break;
   case "gorilla":mountGorillaPage(view,scope,back);break;
-  case "showtime":case "admin":{
+  case "admin":{
    const context={csrfToken:session.csrfToken,back,
     benchmarkOnly:!session.canManualAdvance&&!!session.canAiBenchmark};
    view.append(el("p","ppw-access-loading","Checking World readiness…"));

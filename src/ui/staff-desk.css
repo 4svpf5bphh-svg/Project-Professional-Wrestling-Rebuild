@@ -219,3 +219,9 @@
  display:block;margin:7px 2px;color:#b6d6e8;font-size:12px;
  line-height:1.5;overflow-wrap:anywhere}
 .ppw-staff-meeting-boundary{color:#aebfd2}
+
+#game .ppw-staff-consultation-note{display:grid;gap:7px;padding:12px;margin:10px 0;border:1px solid #426078;border-radius:12px;background:#112537;color:#eef6ff}
+#game .ppw-staff-consultation-note>strong{color:#a8e4f2;font-size:14px}
+#game .ppw-staff-consultation-note .ppw-staff-meeting-recommendation{margin:0;line-height:1.45;color:#edf6ff}
+#game .ppw-staff-consultation-reason{color:#a9c2d3;font-size:12px;line-height:1.4}
+#game .ppw-staff-consultation-note button{justify-self:start;min-height:40px}
