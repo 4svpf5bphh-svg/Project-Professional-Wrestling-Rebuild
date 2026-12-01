@@ -59,7 +59,8 @@
 
 #game .ppw-album-search input{background:#102334!important;color:#edf6ff!important;border:1px solid #426078!important;border-radius:11px!important;box-shadow:none!important;min-width:0;width:100%;font-size:16px}
 #game .ppw-album-tools{gap:8px!important}
-#game .ppw-v22-collection-hero{min-height:208px!important;box-sizing:border-box}
+#game .ppw-v22-collection-hero{min-height:176px!important;box-sizing:border-box}
+@media(max-width:350px){#game .ppw-v22-collection-hero{min-height:156px!important;padding:14px!important}}
 #game .ppw-v22-collection-links{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:6px!important;padding-bottom:6px!important;scrollbar-width:thin}
 #game .ppw-v22-collection-links>*{flex:0 0 auto!important;white-space:nowrap!important;min-height:42px!important;box-sizing:border-box}
 #game .ppw-news-lead .ppw-v22-editorial-art{object-fit:cover;max-height:160px}

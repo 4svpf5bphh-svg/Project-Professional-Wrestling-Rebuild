@@ -96,7 +96,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
   head.append(el("span","ppw-kp-kicker","YOUR PERSONAL LEGACY"),
    el("h1","","Kayfabe Points"),
    el("p","ppw-kp-muted","Earned account-wide. A creative collection, never a shortcut to winning."));
-  if(mode==="legacy")root.append(head);else if(mode==="wallet"){root.append(historyBar(port.back,view?.balance),historyHero("wallet"),historyTabs("wallet",true));}else{
+  if(mode==="legacy")root.append(head);else if(mode==="wallet"){root.append(historyBar(port.back,view?.balance,true),historyHero("wallet"));}else{
    const hero=controlHero("KAYFABE POINTS / ACCOUNT COLLECTION","PRESENTATION\nSTUDIO","Make the show yours. Change the look, never the outcome.","Presentation Studio");hero.classList.add("ct-cosmetics-hero");if(view)hero.append(el("small","ct-cosmetics-balance",format(view.balance)+" AVAILABLE"));
    root.append(historyBar(port.back,view?.balance,true),hero,historyTabs("kayfabe",true));
   }
