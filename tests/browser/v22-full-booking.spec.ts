@@ -89,6 +89,7 @@ for(const width of [320,390]){
   const firstSlot=editor.locator(".ppw-side .ppw-picker-button").first();await firstSlot.click();
   const picker=page.getByRole("dialog",{name:"Choose wrestler"});
   await expect(picker).toBeVisible();await expect(page.locator(".ppw-card-edit-shade")).toHaveAttribute("aria-hidden","true");
+  await expect(picker.getByRole("button",{name:/^Alice · Women/})).toBeVisible();
   await page.keyboard.press("Escape");await expect(firstSlot).toBeFocused();
   await page.keyboard.press("Escape");await expect(page.getByRole("button",{name:"+ Add match"})).toBeFocused();
   await page.getByRole("button",{name:"+ Add match"}).click();await editor.locator(".ppw-side .ppw-picker-button").first().click();
@@ -111,9 +112,18 @@ for(const width of [320,390]){
   await picker.getByRole("button",{name:/^Alice · Women/}).click();
   await editor.getByRole("button",{name:"Add to card",exact:true}).click();
   await editor.getByRole("button",{name:"Complete angle",exact:true}).click();
+  // Four picker entrances (including the cancelled one), one bounded RPC.
+  expect(methods.filter(x=>x==="talent")).toHaveLength(1);
   await page.getByRole("button",{name:"Save changes",exact:true}).click();
   await expect(page.getByText("Show card saved")).toBeVisible();
   expect(saves).toBe(1);
+  // A save and authoritative reload invalidate the show-scoped talent page.
+  await page.getByRole("button",{name:"+ Add match"}).click();
+  await page.getByRole("dialog",{name:"Edit match"}).locator(".ppw-side .ppw-picker-button").first().click();
+  await expect(picker.getByRole("button",{name:/^Alice · Women/})).toBeVisible();
+  expect(methods.filter(x=>x==="talent")).toHaveLength(2);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
   await page.reload();
   await expect(page.locator(".ppw-booking-run-sheet .ppw-card")).toHaveCount(3);
   await page.locator(".ppw-booking-run-sheet .ppw-match-card .ppw-expand").nth(1).click();

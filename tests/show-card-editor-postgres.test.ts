@@ -208,7 +208,7 @@ for(const mode of ["ROYAL","TEAMS"] as const){
    const first=await saveCardEditorAsActor({...context,pool:meteredPool},
     {...identity,requestId:"save-1",expectedRevision:0,
      matches:[{slotId:"main",payload:raw}],runningOrder:["main","angle"]});
-   const sample=meter.assertBudget({maxQueries:15,maxResultBytes:40_000});
+   const sample=meter.assertBudget({maxQueries:14,maxResultBytes:40_000});
    assert.ok(sample.queryCount>=12);
    console.log("PPW booking card query budget:",JSON.stringify(sample));
    assert.equal(first.status,"APPLIED");
@@ -325,7 +325,8 @@ for(const mode of ["ROYAL","TEAMS"] as const){
    }};
    const anchoredSave=await anchored("anchor-valid","main",["main","angle"],anchorPool);
    assert.equal(anchoredSave.status,"APPLIED");
-   anchoredMeter.assertBudget({maxQueries:15,maxResultBytes:40_000});
+   const anchoredSample=anchoredMeter.assertBudget({maxQueries:14,maxResultBytes:40_000});
+   console.log("PPW anchored full-card query budget:",JSON.stringify(anchoredSample));
    const withAftermath=await showCardEditorAsActor(context,world,promotion,show);
    assert.deepEqual(withAftermath.slots.map(s=>s.slotId),["main","angle"]);
    assert.equal((withAftermath.slots[1]!.payload as typeof aftermath).sourceMatchSlotId,"main");

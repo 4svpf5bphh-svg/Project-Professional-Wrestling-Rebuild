@@ -1057,33 +1057,24 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
     "UPDATE ppw_card_slots SET position=position+10000",
     "WHERE world_id=$1 AND draft_id=$3"
    ].join(" "),[input.worldId,input.promotionId,input.showId,authored!==undefined]);
-   await tx.query("DELETE FROM ppw_card_slots WHERE world_id=$1"+
-    " AND draft_id=$2 AND kind='MATCH' AND NOT(slot_id=ANY($3::text[]))",
-    [input.worldId,input.showId,matches.map(m=>m.slotId)]);
    const order=new Map(input.runningOrder.map((id,i)=>[id,i]));
+   // Retired and retained match IDs are disjoint, just as for angle writes.
+   // Preserve the position-shift barrier above; no overlapping CTE writes.
    const inserted=await tx.query<{slot_id:string}>([
+    "WITH removed AS (",
+    "DELETE FROM ppw_card_slots WHERE world_id=$1 AND draft_id=$2",
+    "AND kind='MATCH' AND NOT(slot_id=ANY($4::text[])) RETURNING slot_id",
+    "), saved AS (",
     "INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)",
     "SELECT $1,$2,x.slot_id,x.position,'MATCH',x.payload FROM",
     "jsonb_to_recordset($3::jsonb) AS x(slot_id text,position integer,payload jsonb)",
     "ON CONFLICT(world_id,draft_id,slot_id) DO UPDATE",
     "SET position=EXCLUDED.position,payload=EXCLUDED.payload RETURNING slot_id",
+    ") SELECT slot_id FROM saved"
    ].join(" "),[input.worldId,input.showId,
     JSON.stringify(matches.map(m=>({slot_id:m.slotId,position:order.get(m.slotId)!,
-     payload:m.payload})))]);
+     payload:m.payload}))),matches.map(m=>m.slotId)]);
    if(inserted.length!==matches.length)throw new Error("Incomplete match card write");
-   if(programmeMatchLinks.length){
-    const linked=await tx.query<{slot_id:string}>([
-     "INSERT INTO ppw_programme_match_activities",
-     "(world_id,promotion_id,programme_id,draft_id,slot_id,kind)",
-     "SELECT $1,$2,x.programme_id,$3,x.slot_id,'MATCH'",
-     "FROM jsonb_to_recordset($4::jsonb) AS x(programme_id text,slot_id text)",
-     "RETURNING slot_id"
-    ].join(" "),[input.worldId,input.promotionId,input.showId,
-     JSON.stringify(programmeMatchLinks.map(x=>({
-      programme_id:x.programmeId,slot_id:x.slotId})))]);
-    if(linked.length!==programmeMatchLinks.length)
-     throw new Error("Incomplete automatic rivalry match links");
-   }
    if(authored!==undefined){
     // Replace retired angles and upsert the new ones atomically in ONE query.
     // Both sets are disjoint: retained slot IDs cannot be deleted here.
@@ -1117,19 +1108,22 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
       slot_id:s.slotId,position:order.get(s.slotId)!})))]);
     if(moved.length!==segments.length)throw new Error("Incomplete segment running order");
    }
-   if(authored!==undefined){
-    const links=authored.flatMap(s=>s.programmeId?[{
-     programme_id:s.programmeId,slot_id:s.slotId}]:[]);
-    if(links.length){
-     const inserted=await tx.query<{slot_id:string}>([
-      "INSERT INTO ppw_programme_match_activities",
-      "(world_id,promotion_id,programme_id,draft_id,slot_id,kind)",
-      "SELECT $1,$2,x.programme_id,$3,x.slot_id,'SEGMENT'",
-      "FROM jsonb_to_recordset($4::jsonb) AS x(programme_id text,slot_id text)",
-      "RETURNING slot_id",
-     ].join(" "),[input.worldId,input.promotionId,input.showId,JSON.stringify(links)]);
-     if(inserted.length!==links.length)throw new Error("Incomplete angle programme links");
-    }
+   // All referenced slots now exist. Write both types of programme links
+   // in a single bounded batch, preserving legacy angle links if omitted.
+   const links=[
+    ...programmeMatchLinks.map(x=>({programme_id:x.programmeId,slot_id:x.slotId,kind:"MATCH"})),
+    ...(authored??[]).flatMap(s=>s.programmeId?[{
+     programme_id:s.programmeId,slot_id:s.slotId,kind:"SEGMENT"}]:[])
+   ];
+   if(links.length){
+    const linked=await tx.query<{slot_id:string}>([
+     "INSERT INTO ppw_programme_match_activities",
+     "(world_id,promotion_id,programme_id,draft_id,slot_id,kind)",
+     "SELECT $1,$2,x.programme_id,$3,x.slot_id,x.kind",
+     "FROM jsonb_to_recordset($4::jsonb) AS x(programme_id text,slot_id text,kind text)",
+     "RETURNING slot_id"
+    ].join(" "),[input.worldId,input.promotionId,input.showId,JSON.stringify(links)]);
+    if(linked.length!==links.length)throw new Error("Incomplete programme card links");
    }
    // Ordinary cards keep their existing Neon query budget. Only a newly
    // marked tournament match or a previously marked slot needs reservation SQL.

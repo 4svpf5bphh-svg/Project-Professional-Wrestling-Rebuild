@@ -192,7 +192,16 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  let loading=false,saving=false,dirty=false,error="",success="";
  const draftConsentFeedback=new Map<string,{name:string;text:string;failed:boolean}>();
  let talentRequestSequence=0;
- let firstTalentPage:TalentPage|null=null;
+ // One short-lived first-page read per mounted, show-scoped editor. Share
+ // in-flight requests too; never reuse named eligibility checks or later pages.
+ let firstTalentPage:{promise:Promise<TalentPage>;expiresAt:number}|null=null;
+ function initialTalentPage(){
+  if(firstTalentPage&&firstTalentPage.expiresAt>Date.now())return firstTalentPage.promise;
+  const entry={promise:port.talent("",null),expiresAt:Date.now()+30_000};
+  firstTalentPage=entry;
+  void entry.promise.catch(()=>{if(firstTalentPage===entry)firstTalentPage=null;});
+  return entry.promise;
+ }
  let pendingRequestId:string|null=null;
  let needsRevisionRefresh=false;
  let stableChoices:{stableId:string;name:string;members?:{
@@ -437,6 +446,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   catch(e){error=errorText(e);render();}
  }
  async function load(){
+  firstTalentPage=null;
   loading=true;render();
   try{
    view=await port.load();
@@ -550,10 +560,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   const cursor=append?request.cursor:null;
   if(!append)request.searchDraft=query;
   try{
-   const reusable=!query&&!append&&quickSlots.has(request.slotId);
-   const page=reusable&&firstTalentPage?firstTalentPage:await port.talent(query,cursor);
+   const page=await (!query&&!append?initialTalentPage():port.talent(query,cursor));
    if(picker!==request||sequence!==talentRequestSequence)return;
-   if(reusable)firstTalentPage=page;
    picker.query=query;picker.items=append?[...picker.items,...page.talent]:page.talent;
    picker.cursor=page.cursor;
    for(const p of page.talent)roster.set(p.personId,{...p});
@@ -864,6 +872,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  async function refreshRevisionKeepingDraft(){
   if(!view||!dirty||!needsRevisionRefresh)return;
   const prior=view;
+  firstTalentPage=null;
   try{
    const fresh=await port.load();
    const changed=hasConcurrentCardChange(prior,fresh);
