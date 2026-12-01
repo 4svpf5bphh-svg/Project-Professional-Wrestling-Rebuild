@@ -42,9 +42,10 @@ for(const width of [320,390,430]){
   await expect(profile).toHaveCount(0);
   await expect(page.locator(".ppw-bottom-navigation .ppw-bottom-tab")).toHaveCount(5);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
-  await page.getByRole("button",{name:"More",exact:true}).click();
+  await page.evaluate(()=>window.scrollTo(0,0));await page.getByRole("button",{name:"More",exact:true}).click();
   const hub=page.getByRole("dialog",{name:"More"});await expect(hub).toBeVisible();await expect(hub.locator(".ppw-v22-hub-tiles button")).toHaveCount(6);await expect(hub.getByRole("button",{name:/Administration,/})).toHaveCount(0);
   await page.screenshot({path:"test-results/v22-management-hub-"+width+".png",animations:"disabled"});
+  for(const [query,label] of [["Planner","Planner"],["Gorilla","Gorilla Position"],["Tape Library","Show Results"]]){await hub.getByRole("searchbox",{name:"Search management destinations"}).fill(query);await expect(hub.getByRole("link",{name:label,exact:true})).toBeVisible();}
   await hub.getByRole("searchbox",{name:"Search management destinations"}).fill("contract desk");await expect(hub.getByRole("link",{name:"Contract Desk",exact:true})).toBeVisible();await expect(hub.getByRole("link",{name:"Finances",exact:true})).toBeHidden();
   await hub.getByRole("button",{name:"‹ Departments"}).click();await expect(hub.locator(".ppw-v22-hub-tiles")).toBeVisible();
   await hub.getByRole("button",{name:/Business, [0-9]+ destinations/}).click();await expect(hub.getByRole("link",{name:"Finances",exact:true})).toBeVisible();await expect(hub.getByRole("link",{name:"Contract Desk",exact:true})).toBeHidden();

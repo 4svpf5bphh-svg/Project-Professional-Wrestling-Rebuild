@@ -1,3 +1,4 @@
+import {talentWorkspaceFrame} from "./talent-workspace-frame.js";
 /** Mobile faction desk from original PPW, not a tag-team editor.
  * Certified authored membership decisions settle automatically at World resolution.
  * Manual tools remain for corrections or off-screen changes.
@@ -66,7 +67,7 @@ export function mountStableDesk(root:HTMLElement,port:StableDeskPort,onBack?:()=
    el("h1","","Stables"),
    el("p","ppw-muted",
     "Build your factions and manage off-screen changes. Successful booked joins and exits take effect when their show is certified."));
-  root.append(header);
+  root.append(header,talentWorkspaceFrame("stables",header));
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(success)root.append(el("p","ppw-alert ppw-success",success));
   if(!view){root.append(btn(working?"Loading…":"Retry",()=>void load(),working));return;}

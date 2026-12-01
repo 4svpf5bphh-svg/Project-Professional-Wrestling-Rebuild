@@ -426,6 +426,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   };
   const heading=headings[active]??headings.STANDINGS!;
   if(active==="BROADCASTS"){heading[0]="PPW / INDUSTRY";heading[1]="Broadcasts";}
+  if(newsLayout)head.append(el("h1","ppw-visually-hidden",active==="OFFICIAL"?"PPW Wire":active==="DIRT"?"Dirt Sheets":"Hot Tag"));
   if(!newsLayout){head.append(el("span",active==="BROADCASTS"?"ppw-v22-broadcast-kicker":"ppw-industry-kicker",heading[0]),el("h1","",heading[1]));if(active!=="BROADCASTS")head.append(el("p","ppw-industry-muted",view?view.worldName+" · Year "+view.year+" · Week "+view.week:"The shared wrestling World."));}
   if(active==="BROADCASTS"&&view){const status=el("span","ppw-v22-world-week","W"+view.week);status.dataset.phase=String(view.phase??"").toLowerCase();head.append(status);}
   if(active==="STANDINGS"){const art=arenaPulseArt("world","ppw-pulse-world-art");art.alt="PPW World — PPW Media Desk";head.prepend(art);}
@@ -447,7 +448,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     const nav=el("nav","ppw-industry-nav ppw-v22-media-tabs");
    nav.setAttribute("aria-label","News desks");
    for(const [key,label] of [["OFFICIAL","Official News"],["DIRT","Dirt Sheets"],["HOT","Hot Tag"]] as const){
-    const b=btn(label,()=>{active=key;render();void loadNews();});
+    const b=btn(label,()=>{if(active===key)return;active=key;const hash=key==="HOT"?"#/news/hot":key==="DIRT"?"#/news/dirt":"#/news";if(location.hash!==hash)window.history.pushState(null,"",hash);render();void loadNews();root.querySelector<HTMLElement>('.ppw-v22-media-tabs [aria-current="page"]')?.focus({preventScroll:true});});
     b.setAttribute("aria-current",active===key?"page":"false");
     nav.append(b);
    }

@@ -22,6 +22,7 @@ export const HOST_SECTIONS=[
  {id:"business-events",label:"Event Accounts",glyph:"▣"},
  {id:"business-territories",label:"Territories",glyph:"◎"},
  {id:"staff",label:"Staff",glyph:"◉"},
+ {id:"gorilla",label:"Gorilla Position",glyph:"▤"},
  {id:"admin",label:"Admin",glyph:"⚙"},
  {id:"showtime",label:"Showtime",glyph:"▶"},
  {id:"industry",label:"Wrestling World",glyph:"◎"},
@@ -71,7 +72,7 @@ export const hostSectionHash=(section:HostSection)=>"#/"+section;
 
 export const HOST_PRIMARY_NAV=[
  {key:"home",label:"Home",landing:"home",sections:["home"]},
- {key:"book",label:"Book",landing:"planner",sections:["planner","card","calendar","programmes","showtime"]},
+ {key:"book",label:"Book",landing:"planner",sections:["planner","card","calendar","programmes","showtime","gorilla"]},
  {key:"roster",label:"Roster",landing:"roster",
   sections:["roster","career","market","contracts","championships","tournaments","teams","stables","connections"]},
  {key:"world",label:"World",landing:"industry",
@@ -85,7 +86,7 @@ export function navTabForSection(section:HostSection):HostNavTab{
 interface HostMenuGroup{label:string;icon:string;destinations:readonly [HostSection,string][]}
 export const HOST_MORE_GROUPS:readonly HostMenuGroup[]=[
  {label:"Show week",icon:"◫",destinations:[
-  ["backstage","Backstage"],["results","Show Results"],["calendar","Calendar"],
+  ["planner","Planner"],["gorilla","Gorilla Position"],["backstage","Backstage"],["results","Show Results"],["calendar","Calendar"],
   ["programmes","Programmes"],["staff","Staff Office"],["showtime","Showtime"]]},
  {label:"Business",icon:"$",destinations:[
   ["business","Company"],["finances","Finances"],["commercials","Broadcasters & Sponsors"],

@@ -550,6 +550,9 @@ function staffPort(root:HTMLElement,scope:Scope,
    ()=>mountWorldHomePage(root,scope)
  };
 }
+export function mountGorillaPage(root:HTMLElement,scope:Scope){
+ const call=createCardClient(scope);return mountGorillaDesk(root,{load:()=>call("gorillaWorkspace"),save:input=>call("saveGorillaShow",{...input,targetShowId:input.showId}),back:()=>{location.hash=hostSectionHash("staff");}});
+}
 export function mountStaffPage(root:HTMLElement,scope:Scope){
  const call=createCardClient(scope);
  return mountStaffDesk(root,staffPort(root,scope,call));

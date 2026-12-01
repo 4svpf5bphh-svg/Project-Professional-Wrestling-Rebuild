@@ -1,3 +1,4 @@
+import {talentWorkspaceFrame} from "./talent-workspace-frame.js";
 /** Compact four/eight-person tournament archive in the existing
  * Championships workspace. No new root navigation or client polling.
  */
@@ -37,7 +38,7 @@ export async function mountTournamentDesk(root:HTMLElement,
   el("span","ppw-eyebrow","MY PROMOTION / TOURNAMENTS"),
   el("h1","","The Road to the Final"),
   el("p","ppw-muted","Book the matches on your ordinary shows. Winners advance only after certified results."));
- root.replaceChildren(head);
+ root.replaceChildren(head,talentWorkspaceFrame("tournaments",head));
  const history=el("section","ppw-tournament-heritage");
  history.append(el("h2","","The Tournament Record Book"),
   el("p","ppw-muted","Traditions are earned through completed editions in different World seasons, not bought or awarded for simply creating a draw."));

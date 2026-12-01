@@ -1,6 +1,6 @@
 import {mountWorldHomePage,mountPlannerPage,mountRosterPage,mountCareerPage,
  mountTalentMarketPage,mountContractsPage,mountPersonaPage,
- mountResultsArchivePage,mountResultsPage,mountBusinessPage,mountStaffPage,mountIndustryPage,mountCollectionPage,mountKayfabePage,mountAchievementsPage,
+ mountResultsArchivePage,mountResultsPage,mountBusinessPage,mountStaffPage,mountGorillaPage,mountIndustryPage,mountCollectionPage,mountKayfabePage,mountAchievementsPage,
  mountCalendarPage,mountProgrammePage,mountChampionshipsPage,mountTournamentsPage,
  mountTagTeamsPage,mountStablesPage,mountWorkingConnectionsPage,
  mountBookingPage as mountBookingPageForHost,consumeProgrammeFocus,
@@ -369,7 +369,7 @@ function renderNavigation(section:HostSection){
  const tiles=el("div","ppw-v22-hub-tiles");essentials.append(tiles);drawer.append(essentials);
  const groups=el("div","ppw-nav-groups");
  const definitions=[
-  {label:"Show production",description:"Creative & live events",icon:"▤",tone:"cyan",ids:["results","calendar","programmes","showtime"]},
+  {label:"Show production",description:"Creative & live events",icon:"▤",tone:"cyan",ids:["planner","gorilla","results","calendar","programmes","showtime"]},
   {label:"Backstage",description:"People & staff",icon:"◉",tone:"violet",ids:["backstage","staff"]},
   {label:"Talent & titles",description:"Roster & championships",icon:"♛",tone:"gold",ids:HOST_MORE_GROUPS[2]!.destinations.map(x=>x[0])},
   {label:"Business",description:"Money & growth",icon:"↗",tone:"green",ids:HOST_MORE_GROUPS[1]!.destinations.map(x=>x[0])},
@@ -391,7 +391,8 @@ function renderNavigation(section:HostSection){
    if(id==="showtime"&&!session?.canManualAdvance)continue;
    const link=sectionLink(label,id,"ppw-nav-drawer-entry");
    if(id===section)link.setAttribute("aria-current","page");
-   link.dataset.search=(label+" "+group.label+" "+group.description).toLowerCase();entries.append(link);
+   const aliases:Partial<Record<HostSection,string>>={results:"Tape Library Ringside archive previous shows",planner:"Book production board schedule",gorilla:"pre-show contingencies crew",news:"Media Dirt Sheets Official News PPW Wire Hot Tag"};
+   link.dataset.search=(label+" "+group.label+" "+group.description+" "+(aliases[id]??"")).toLowerCase();entries.append(link);
   }
   if(!entries.childElementCount)continue;
   sectionGroup.dataset.department=group.label;sectionGroup.append(entries);groups.append(sectionGroup);
@@ -596,6 +597,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   case "business-standing":case "business-activity":case "business-events":
   case "business-territories":mountBusinessPage(view,scope);break;
   case "staff":mountStaffPage(view,scope);break;
+  case "gorilla":mountGorillaPage(view,scope);break;
   case "showtime":case "admin":{
    const context={csrfToken:session.csrfToken,back,
     benchmarkOnly:!session.canManualAdvance&&!!session.canAiBenchmark,

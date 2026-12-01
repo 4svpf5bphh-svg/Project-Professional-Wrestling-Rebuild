@@ -183,3 +183,13 @@ html[data-ppw-screen=backstage] #game .ppw-messenger-inbox .ppw-persona-header h
 #game .ppw-v22-market .ppw-talent-search>button{min-width:64px;min-height:44px;padding:8px;font-size:12px}
 #game .ppw-v22-market .ppw-talent-sort-row select{font-size:13px!important;padding:6px!important}
 #game .ppw-v22-market .ppw-talent-chip-row{flex-wrap:wrap!important;overflow:visible}
+
+#game .ppw-v22-talent-workspace-head{position:relative;overflow:hidden;padding-right:80px!important;min-height:116px;isolation:isolate}
+#game .ppw-v22-talent-workspace-head .ppw-v22-talent-workspace-emblem{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#e4c784;font:500 60px/1 Georgia;opacity:.66;z-index:-1}
+#game .ppw-v22-talent-workspaces{display:flex!important;flex-wrap:wrap!important;gap:5px;border:1px solid #36556d;border-radius:12px;padding:5px;background:#102334;margin:12px 0}
+#game .ppw-v22-talent-workspaces :is(button,a){flex:1 1 27%;display:grid;place-items:center;min-height:44px;min-width:0;text-align:center;font:700 11px/1.25 system-ui;color:#b8ccda!important;background:#14283a!important;border:1px solid #35526a!important;border-radius:9px;padding:5px;text-decoration:none;box-shadow:none;white-space:normal}
+#game .ppw-v22-talent-workspaces :is([aria-pressed=true],[aria-current=page]){color:#15202b!important;background:#e9c785!important;border-color:#e9c785!important}
+#game .ppw-v22-connection-selection{display:grid;gap:8px;min-width:0;color:#eff6ff}
+#game .ppw-v22-connection-selection>strong{font-size:17px;overflow-wrap:break-word}
+html[data-ppw-screen=backstage] body{background:#0b1724!important}
+html[data-ppw-screen=backstage] #game{background:#0b1724!important}

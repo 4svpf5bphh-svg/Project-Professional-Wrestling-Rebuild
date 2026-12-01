@@ -821,7 +821,7 @@ export function mountPersonaDesk(root:HTMLElement,
    searchInput.setAttribute("aria-label","Search Backstage conversations");
    searchInput.className="ppw-backstage-inbox-search";
    const entries=el("div","ppw-backstage-contacts");
-   entries.setAttribute("role","list");
+   entries.setAttribute("role","group");
    entries.setAttribute("aria-label","Private conversations");
    entries.onscroll=()=>{lastInboxScroll=entries.scrollTop;};
    const searchWrap=el("div","ppw-v22-inbox-search");searchWrap.append(el("span","ppw-v22-search-icon"),searchInput);inbox.insertBefore(searchWrap,filterRail);

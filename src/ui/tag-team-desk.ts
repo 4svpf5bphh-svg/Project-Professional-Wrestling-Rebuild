@@ -1,3 +1,4 @@
+import {talentWorkspaceFrame} from "./talent-workspace-frame.js";
 /** Mobile tag-team roster: searchable performers, portable identity and
  * original PPW's earned familiarity and championship history.
  */
@@ -100,7 +101,7 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
    tab.setAttribute("aria-pressed",String(workspace===kind));
    workspaceTabs.append(tab);
   }
-  root.append(workspaceTabs);
+  root.append(talentWorkspaceFrame("teams",head,workspaceTabs));
   const overview=el("div","ppw-pair-overview");
   const titles=view.teams.reduce((total,t)=>total+t.currentTitles.length,0);
   const stats=workspace==="TRIOS"?

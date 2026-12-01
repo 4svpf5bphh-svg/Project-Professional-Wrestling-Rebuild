@@ -1,3 +1,5 @@
+import {createChoiceDialog} from "./choice-dialog.js";
+import {talentWorkspaceFrame} from "./talent-workspace-frame.js";
 /** Small-screen wrestler-to-wrestler professional connections, original PPW
  * evidence rules. Match chemistry is NEVER equivalent to personal hostility.
  */
@@ -30,7 +32,7 @@ export function mountWorkingConnections(root:HTMLElement,
   header.append(el("span","ppw-eyebrow","THE LOCKER ROOM / RELATIONSHIPS"),
    el("h1","","Working connections"),
    el("p","ppw-muted","Who works well together? This is verified in-ring cooperation, not scripted animosity."));
-  root.append(header);
+  root.append(header,talentWorkspaceFrame("connections",header));
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(!view){
    const retry=el("button","ppw-connections-button",loading?"Loading…":"Retry") as HTMLButtonElement;
@@ -41,19 +43,8 @@ export function mountWorkingConnections(root:HTMLElement,
    root.append(el("p","ppw-muted","No signed wrestlers on your current roster."));
    return;
   }
-  const inspect=el("section","ppw-v22-connections-inspect");inspect.append(el("span","ppw-eyebrow","INSPECT WRESTLER"));const field=el("label","ppw-field");
-  field.append(el("span","","Roster wrestler"));
-  const choose=document.createElement("select");
-  choose.setAttribute("aria-label","Inspect roster wrestler connections");
-  choose.disabled=loading;
-  for(const p of view.roster){
-   const option=document.createElement("option");
-   option.value=p.personId;option.textContent=p.name;
-   option.selected=p.personId===view.selectedPersonId;choose.append(option);
-  }
-  choose.value=view.selectedPersonId??"";
-  choose.onchange=()=>void load(choose.value);
-  field.append(choose);inspect.append(field);root.append(inspect);
+  const inspect=el("section","ppw-v22-connections-inspect");inspect.append(el("span","ppw-eyebrow","INSPECT WRESTLER"));const selected=view.roster.find(p=>p.personId===view?.selectedPersonId);
+  const summary=el("div","ppw-v22-connection-selection");summary.append(el("strong","",selected?.name??"Choose a wrestler"),createChoiceDialog("Change wrestler",view.selectedPersonId??"",view.roster.map(p=>({value:p.personId,label:p.name})),id=>void load(id),loading));inspect.append(summary);root.append(inspect);
   if(view.selectedPersonId&&port.openWrestler){
    const scout=el("button","ppw-connections-button","View wrestler dossier ↗") as HTMLButtonElement;
    scout.type="button";scout.onclick=()=>port.openWrestler?.(view!.selectedPersonId!);
