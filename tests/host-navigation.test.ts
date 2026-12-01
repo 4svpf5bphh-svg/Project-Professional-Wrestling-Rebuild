@@ -31,7 +31,11 @@ test("direct tabs and More reach every desk, including back- and forward-compati
  const destinations=HOST_MORE_GROUPS.flatMap(group=>group.destinations.map(([section])=>section));
  assert.equal(destinations.length,new Set(destinations).size);
  assert.deepEqual(new Set([...destinations,...HOST_PRIMARY_NAV.map(tab=>tab.landing),"card"]),
-  new Set(HOST_SECTIONS.map(section=>section.id)));
+  new Set(HOST_SECTIONS.map(section=>section.id).filter(id=>id!=="showtime")));
+ // Showtime remains addressable solely for authorised legacy bookmarks.
+ assert.equal(readHostSection("#/showtime"),"showtime");
+ assert.ok(!destinations.includes("showtime"));
+ assert.ok(destinations.includes("admin"));
  for(const tab of HOST_PRIMARY_NAV){
   for(const section of tab.sections)assert.equal(navTabForSection(section),tab.key);
  }

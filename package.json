@@ -13,7 +13,7 @@
     "playtest:recover-careers": "tsx scripts/playtest-recover-careers.ts",
     "playtest:preflight": "tsx scripts/playtest-preflight.ts",
     "playtest:week": "tsx scripts/playtest-week.ts",
-    "web:build": "node scripts/install-original-legends.mjs && node scripts/build-brand-assets.mjs && vite build",
+    "web:build": "node scripts/verify-v22.2-belts.mjs && node scripts/install-original-legends.mjs && node scripts/build-brand-assets.mjs && vite build && node scripts/verify-v22.2-belts.mjs --dist",
     "web:release": "node scripts/verify-arena-pulse-media.mjs && npm run web:build && node scripts/verify-arena-pulse-media.mjs --dist && node scripts/verify-legend-release-bundle.mjs",
     "web:dev": "vite --host 127.0.0.1",
     "test:browser": "playwright test --config playwright.config.ts",

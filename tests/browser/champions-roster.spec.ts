@@ -41,6 +41,11 @@ for(const width of [320,390,1280]){
   await expect(page.getByRole("heading",{name:"My Champions"})).toBeVisible();
   await expect(page.locator(".ppw-belt-card:visible")).toHaveCount(1);
   await expect(page.locator(".ppw-belt-card:visible")).toContainText("Home Heavyweight");
+  const art=page.locator(".ppw-belt-card:visible .ppw-v22-belt-art");
+  await expect(art).toHaveAttribute("src","/branding/arena-pulse/belts/world.webp");
+  await expect(art).toHaveJSProperty("naturalWidth",720);
+  await expect(art).toHaveJSProperty("naturalHeight",480);
+  await expect(art).not.toHaveClass(/ppw-belt-art-fallback/);
   await page.screenshot({path:info.outputPath("v22-champions-"+width+".png"),fullPage:true});
   await page.getByRole("button",{name:"World Championships"}).click();
   await expect(page.locator(".ppw-belt-card:visible")).toHaveCount(2);
