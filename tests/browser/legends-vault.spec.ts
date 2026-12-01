@@ -79,7 +79,8 @@ test("Legends Vault lazy-loads, honours mystery hints and replays offline unlock
  await expect(page.locator(".ppw-album-slot")).toHaveCount(0);
  await page.getByRole("navigation",{name:"Card album pages"}).getByRole("button",{name:"All pages"}).click();
  await expect(page.locator(".ppw-album-slot")).toHaveCount(3);
- expect(called.filter(x=>x==="industry")).toHaveLength(1);
+ expect(called.filter(x=>x==="industry")).toHaveLength(0);
+ expect(called.filter(x=>x==="legendsVault")).toHaveLength(2);
 });
 
 test("Undertaker pilot reuses the exact bundled real-photo card in reveal, Vault, paid cabinet and full viewer",async({page})=>{

@@ -4,7 +4,11 @@ import "../ui/world-home.css";
 import {mountWorldCalendar,type CalendarPort} from "../ui/world-calendar.js";
 import "../ui/world-calendar.css";
 import "../ui/show-planner.css";
-import {mountCardEditor,type CardEditorPort} from "../ui/card-editor.js";
+import type {CardEditorPort} from "../ui/card-editor.js";
+// Keep the original stylesheet cascade in the shell while deferring the
+// large authoring engine until a manager opens an actual booked show.
+import "../ui/choice-dialog.css";
+import "../ui/booking-room.css";
 import {createCardClient,type CardSessionScope} from "./card-client.js";
 import type {PlayerWorldOverview} from "../db/player-world-overview.js";
 import {plannerCardHash,hostSectionHash,type HostSection,type ContractFocus,
@@ -54,6 +58,20 @@ import "../ui/talent-filter-controls.css";
 import {activateWorkspaceRoot} from "../ui/workspace-root.js";
 import {cinematicScope} from "../ui/cinematic-player.js";
 type Scope=CardSessionScope;
+async function mountCardEditor(root:HTMLElement,port:CardEditorPort){
+ const loading=document.createElement("p");
+ loading.className="ppw-access-loading";loading.setAttribute("role","status");
+ loading.textContent="Opening your show card…";root.replaceChildren(loading);
+ try{
+  const {mountCardEditor:mount}=await import("../ui/card-editor.js");
+  if(loading.isConnected&&loading.parentElement===root)return mount(root,port);
+ }catch{
+  if(loading.isConnected&&loading.parentElement===root){
+   loading.textContent="The booking editor could not open. Reload the page to retry.";
+   loading.setAttribute("role","alert");
+  }
+ }
+}
 // The Results → Ratings War handoff is a one-use local navigation context.
 // No completed-show ID or private user detail is placed into the URL.
 type ResultsRatingsOrigin={worldId:string;promotionId:string;showId:string;

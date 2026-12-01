@@ -67,7 +67,7 @@ test("iPhone Business retains authentic home market, broadcast reach and no-fetc
  }
  await page.getByRole("button",{name:"← Business"}).click();
  await page.goto("/#/business-standing");
- await expect(page.getByRole("heading",{name:"Company standing"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Company standing",level:2})).toBeVisible();
  await expect(page.getByText("82 / 100")).toHaveCount(2);
  await expect(page.getByText("78 / 100")).toBeVisible();
  await expect(page.getByText("74 / 100")).toBeVisible();

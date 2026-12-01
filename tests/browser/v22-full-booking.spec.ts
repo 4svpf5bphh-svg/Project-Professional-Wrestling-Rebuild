@@ -40,6 +40,8 @@ for(const width of [320,390]){
    {personId:"y",contractId:"cy",name:"Y",division:"MEN"}
   ].map(person=>({...person,available:true,reason:"AVAILABLE",remainingDates:8,appearanceFee:1000}));
   const methods:string[]=[];
+  const editorAssets:string[]=[];
+  page.on("request",request=>{if(/\/assets\/card-editor-[^/]+\.js$/.test(new URL(request.url()).pathname))editorAssets.push(request.url());});
   let revision=4,saves=0;
   let slots:{slotId:string;kind:"MATCH"|"SEGMENT";position:number;payload:unknown}[]=[
    {slotId:"opening",kind:"MATCH",position:0,payload:opening}
@@ -75,8 +77,11 @@ for(const width of [320,390]){
    return route.fulfill({json:{}});
   });
   await page.goto("/#/planner");
+  await expect(page.getByRole("button",{name:"Edit card"})).toBeVisible();
+  expect(editorAssets).toHaveLength(0);
   await page.getByRole("button",{name:"Edit card"}).click();
   await expect(page.locator(".ppw-card-booking")).toBeVisible();
+  expect(editorAssets).toHaveLength(1);
   await expect(page.locator("#account .ppw-v22-wordmark")).toBeVisible();
   await page.evaluate(()=>window.scrollTo(0,0));
   await page.screenshot({path:"test-results/v22-booking-"+width+".png",animations:"disabled"});

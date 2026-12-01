@@ -59,5 +59,5 @@ test("iPhone can read another human's completed results without viewing any unbo
  await page.locator(".ppw-industry-broadcast").getByRole("button",{name:"Read Results"}).click();
  await expect(page.getByRole("heading",{name:"Saturday Slam"})).toBeVisible();
  await expect(page.getByText(/future creative remain private/)).toBeVisible();
- expect(calls).toEqual(["industry","industryFeatured","publicResults","industry","publicResults"]);
+ expect(calls).toEqual(["industry","industryFeatured","publicResults","publicResults"]);
 });

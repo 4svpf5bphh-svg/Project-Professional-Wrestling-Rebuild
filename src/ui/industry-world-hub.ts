@@ -324,6 +324,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    revealingLegend=id;
   }finally{
    revealBusy=false;
+   if(!root.isConnected)return;
    if(revealingLegend)retainScroll();
    else if(dossierPersonId&&!legendsError){
     // Both dialogs portal to <body>. Remove the reveal first so the dossier
