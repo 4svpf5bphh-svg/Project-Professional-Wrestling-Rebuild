@@ -16,17 +16,24 @@ export async function snapshotPreparedShowDemand(
  slots:readonly CommercialSlot[],
  status:"DRAFT"|"SUBMITTED"="DRAFT",
 ):Promise<CommercialSnapshot>{
+ const titles=[...new Set(slots.flatMap(({payload})=>{
+  const title=(payload as {championshipId?:unknown}|null)?.championshipId;
+  return typeof title==="string"?[title]:[];
+ }))];
  const rows=await tx.query<{
   market_id:string|null;event_type:EventType|null;ticket_strategy:TicketStrategy|null;
   media_reach:number|null;venue_market_id:string|null;venue_status:string|null;
   capacity:number|null;audience_potential:number|null;wrestling_interest:number|null;
   spending_index:number|null;awareness:number|null;live_strength:number|null;
-  loyalty:number|null;
+  loyalty:number|null;title_prestige:number;event_prestige:number;
  }>(`
  SELECT d.market_id,d.event_type,d.ticket_strategy,p.media_reach,
    v.market_id AS venue_market_id,v.status AS venue_status,v.capacity,
    m.audience_potential,m.wrestling_interest,m.spending_index,
-   ps.awareness,ps.live_strength,ps.loyalty
+   ps.awareness,ps.live_strength,ps.loyalty,
+   coalesce((SELECT max(c.prestige) FROM ppw_championships c WHERE c.world_id=d.world_id
+    AND c.promotion_id=d.promotion_id AND c.championship_id=ANY($5::text[]) AND c.status='ACTIVE'),0) AS title_prestige,
+   coalesce(series.earned_prestige,0) AS event_prestige
  FROM ppw_booking_drafts d
  JOIN ppw_worlds w ON w.world_id=d.world_id AND w.show_economics_enabled
  JOIN ppw_promotions p ON p.world_id=d.world_id AND p.promotion_id=d.promotion_id
@@ -34,9 +41,11 @@ export async function snapshotPreparedShowDemand(
  LEFT JOIN ppw_markets m ON m.world_id=d.world_id AND m.market_id=d.market_id
  LEFT JOIN ppw_promotion_market_states ps ON ps.world_id=d.world_id
   AND ps.promotion_id=d.promotion_id AND ps.market_id=d.market_id
+ LEFT JOIN ppw_show_series series ON series.world_id=d.world_id
+  AND series.promotion_id=d.promotion_id AND series.series_id=d.show_series_id AND series.active
  WHERE d.world_id=$1 AND d.promotion_id=$2 AND d.draft_id=$3
    AND d.status=$4`,
- [worldId,promotionId,showId,status]);
+ [worldId,promotionId,showId,status,titles]);
  const x=rows[0];
  if(rows.length!==1||!x||!x.market_id||!x.event_type||!x.ticket_strategy
   ||x.venue_status!=="ACTIVE"||x.venue_market_id!==x.market_id
@@ -60,6 +69,7 @@ export async function snapshotPreparedShowDemand(
   expectedDemand:originalExpectedDemand({
    promotionId,marketId:x.market_id,day:1,eventType:x.event_type,
    ticketStrategy:x.ticket_strategy,mediaReach:x.media_reach,
+   titlePrestige:x.title_prestige,eventPrestige:x.event_prestige,
    market:{audiencePotential:x.audience_potential,
     wrestlingInterest:x.wrestling_interest,spendingIndex:x.spending_index},
    local:{awareness:x.awareness,liveStrength:x.live_strength,loyalty:x.loyalty},

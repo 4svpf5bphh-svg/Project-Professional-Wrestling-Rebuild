@@ -1,3 +1,4 @@
+import {distributorNetPpvRevenue,projectShowAudience} from "../src/domain/show-audience.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {randomUUID} from "node:crypto";
@@ -18,7 +19,8 @@ import {originalShowSettlement,originalExpectedDemand,originalCompetitionFactor,
  originalTicketYield} from "../src/domain/legacy-show-economics.js";
 const url=process.env.PPW_NEON_TEST_URL;
 
-test("PostgreSQL: original gate, rival pressure, venue costs and already-paid appearances settle atomically without World scan",{
+for(const eventType of ["REGULAR","MAJOR"] as const)test(
+ "PostgreSQL: "+eventType+" gate and distribution settle atomically without charging appearance fees twice",{
  skip:!url?"No disposable PostgreSQL":false,
 },async()=>{
  const id=randomUUID(),world="event-"+id,db=postgresPool(url!,3),
@@ -48,10 +50,10 @@ test("PostgreSQL: original gate, rival pressure, venue costs and already-paid ap
    await tx.query(`INSERT INTO ppw_venues(world_id,venue_id,name,market_id,
     capacity,weekly_hire_cost,status) VALUES($1,'arena','Arena','metro',1000,10000,'ACTIVE')`,[world]);
    await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,
-    status,show_day,venue_id,market_id,event_type,ticket_strategy)
-    VALUES($1,$2,$3,1,1,'SUBMITTED',2,'arena','metro','REGULAR','STANDARD'),
-          ($1,$4,$5,1,1,'SUBMITTED',3,'arena','metro','REGULAR','PREMIUM')`,
-    [world,show,promoter,rival,opponent]);
+    status,show_day,venue_id,market_id,event_type,ticket_strategy,booking_class)
+    VALUES($1,$2,$3,1,1,'SUBMITTED',2,'arena','metro',$6,'STANDARD',$7),
+          ($1,$4,$5,1,1,'SUBMITTED',3,'arena','metro','REGULAR','PREMIUM','REGULAR')`,
+    [world,show,promoter,rival,opponent,eventType,eventType==="MAJOR"?"PREMIUM":"REGULAR"]);
    await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,recognition,popularity,
      presentation) VALUES($1,'a','A',70,80,85),($1,'b','B',60,75,80)`,[world]);
    await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
@@ -67,7 +69,7 @@ test("PostgreSQL: original gate, rival pressure, venue costs and already-paid ap
    const people=[{recognition:70,popularity:80,presentation:85},
     {recognition:60,popularity:75,presentation:80}];
    const expectedDemand=originalExpectedDemand({promotionId:promoter,marketId:"metro",
-    day:2,eventType:"REGULAR",ticketStrategy:"STANDARD",mediaReach:65,
+    day:2,eventType,ticketStrategy:"STANDARD",mediaReach:65,
     market,local,people});
    await tx.query(`UPDATE ppw_booking_drafts
     SET booking_expected_demand=$3,booking_ticket_yield=$4,
@@ -102,17 +104,22 @@ test("PostgreSQL: original gate, rival pressure, venue costs and already-paid ap
   const people=[{recognition:70,popularity:80,presentation:85},
    {recognition:60,popularity:75,presentation:80}];
   const expected=originalExpectedDemand({promotionId:promoter,marketId:"metro",day:2,
-   eventType:"REGULAR",ticketStrategy:"STANDARD",mediaReach:65,market,local,people});
+   eventType,ticketStrategy:"STANDARD",mediaReach:65,market,local,people});
   const factor=originalCompetitionFactor({showId:show,promotionId:promoter,
    marketId:"metro",day:2,mediaReach:65,local},[
     {showId:show,promotionId:promoter,marketId:"metro",day:2,mediaReach:65,local},
     {showId:rival,promotionId:opponent,marketId:"metro",day:3,mediaReach:90,local}]);
   const pure=originalShowSettlement({seed:42,showId:show,expectedDemand:expected,
    competitionFactor:factor,capacity:1000,ticketYield:originalTicketYield("STANDARD",100),
-   venueCost:10000,tier:"LOCAL",eventType:"REGULAR",participants:2,
+   venueCost:10000,tier:"LOCAL",eventType,participants:2,
    away:false,appearanceFees:2000});
-  assert.deepEqual(result,pure);
-  assert.equal(result.totalCost,24000);
+  const modeled=projectShowAudience({tier:"LOCAL",eventType,mediaReach:65,
+   ...local,wrestlingInterest:70,expectedDemand:expected,averageMatchRating:3.5});
+  const ppv=distributorNetPpvRevenue("LOCAL",modeled.ppvBuys);
+  assert.deepEqual(result,{...pure,netResult:pure.netResult+ppv,incrementalCash:pure.incrementalCash+ppv,
+   ...(eventType==="MAJOR"?{ppvRevenue:ppv}:{})});
+  if(eventType==="MAJOR")assert.ok(ppv>0);
+  assert.equal(result.totalCost,eventType==="MAJOR"?33000:24000);
   assert.equal(result.incrementalCash,result.netResult+2000);
   const after=await read<{cash:string;receipt_count:number;ledger_count:number;
    recorded_net:string;recorded_attendance:number}>(`
@@ -155,7 +162,7 @@ test("PostgreSQL: original gate, rival pressure, venue costs and already-paid ap
    SELECT awareness,live_strength,loyalty FROM ppw_promotion_market_states
    WHERE world_id=$1 AND promotion_id=$2 AND market_id='metro'`,[world,promoter]);
   const expectedMarket=balancedMarketAfterEvent({awareness:70,liveStrength:60,loyalty:55},{
-   eventType:"REGULAR",isHomeMarket:true,expectedDemand:result.expectedDemand,
+   eventType,isHomeMarket:true,expectedDemand:result.expectedDemand,
    attendance:result.attendance,capacity:1000,averageMatchRating:3.5,crowdResponse:78});
   assert.deepEqual(state[0],{awareness:expectedMarket.awareness,
    live_strength:expectedMarket.liveStrength,loyalty:expectedMarket.loyalty});
@@ -169,6 +176,7 @@ test("PostgreSQL: original gate, rival pressure, venue costs and already-paid ap
   assert.equal(desk.shows.length,1);
   assert.equal(desk.shows[0]!.showId,show);
   assert.equal(desk.shows[0]!.gateRevenue,result.gateRevenue);
+  assert.equal(desk.shows[0]!.ppvRevenue,eventType==="MAJOR"?ppv:undefined);
   assert.equal(desk.shows[0]!.netResult,result.netResult);
   assert.equal(desk.shows[0]!.incrementalCash,result.incrementalCash);
   assert.equal(desk.lastWeeklyNet,result.incrementalCash-2000);

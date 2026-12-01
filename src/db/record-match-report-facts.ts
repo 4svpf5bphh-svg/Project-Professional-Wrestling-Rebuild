@@ -19,7 +19,7 @@ export interface RecordedMatchReportFact{
  injuries:{personId:string;severity:string;weeksOut:number}[];
 }
 export function deriveCompletedMatchReportFacts(
- projection:Projection,
+ projection:Projection,ratings?:ReadonlyMap<string,number>,
 ):RecordedMatchReportFact[]{
  if(projection.projections.length>100)throw new Error("Match report limit exceeded");
  const links=projection.showProgrammePreview==null?null:
@@ -71,7 +71,7 @@ export function deriveCompletedMatchReportFacts(
   const recordedCheater=["DISQUALIFICATION","FOREIGN_OBJECT"].includes(actualFinish)?
    p.finishCheaterId:null;
   const career=p.multi?.result.members??p.tag?.result.members??p.consequencesPreview?.performers??[];
-  return {matchId:p.slotId,personIds:[...participantIds],ratingStars:score.criticalRatingStars,
+  return {matchId:p.slotId,personIds:[...participantIds],ratingStars:ratings?.get(p.slotId)??score.criticalRatingStars,
    executionQuality:score.executionQuality,
    chemistryModifier:p.chemistryModifier,
    finishCheaterPersonId:recordedCheater,
@@ -84,9 +84,8 @@ export function deriveCompletedMatchReportFacts(
  });
 }
 export async function recordCompletedMatchReportFactsInTransaction(
- tx:SqlRows,projection:Projection,
+ tx:SqlRows,projection:Projection,facts=deriveCompletedMatchReportFacts(projection),
 ):Promise<AcceptedMedicalInjury[]>{
- const facts=deriveCompletedMatchReportFacts(projection);
  if(!facts.length)return [];
  const sql=[
   "INSERT INTO ppw_completed_match_report_facts(",

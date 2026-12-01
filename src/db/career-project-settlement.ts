@@ -1,7 +1,7 @@
-import {careerReviewWeeks,type CareerObservation} from "../domain/career-project.js";
+import {careerReviewWeeks,earnedCareerDevelopment,type CareerApproach,type CareerObservation} from "../domain/career-project.js";
 import type {SqlRows} from "./world-operations.js";
 
-type Evidence=CareerObservation & Record<string,unknown> & {promotionId:string;personId:string;observations:CareerObservation[]};
+type Evidence=CareerObservation & Record<string,unknown> & {promotionId:string;personId:string;observations:CareerObservation[];approach:CareerApproach;execution:number|null};
 
 /** Runs against the sealed card in the existing locked World rollover.
  * One observed opportunity per project and one lesson per wrestler per week. */
@@ -17,10 +17,10 @@ export async function settleCareerProjects(tx:SqlRows,worldId:string,year:number
     AND coalesce((p.observations->-1->>'weekIndex')::integer,-1)<$4
   )
   SELECT active.promotion_id AS "promotionId",active.person_id AS "personId",
-   active.observations,$4::integer AS "weekIndex",opportunity.*
+   active.observations,active.approach,$4::integer AS "weekIndex",opportunity.*
   FROM active JOIN LATERAL (
    SELECT sh.show_id AS "showId",coalesce(d.show_name,'Weekly show') AS "showName",
-    played.slot_id AS "slotId",played.kind,played.crowd,played.stars,played.result,
+    played.slot_id AS "slotId",played.kind,played.crowd,played.stars,played.result,played.execution,
     CASE WHEN played.crowd>=67 AND (played.stars IS NULL OR played.stars>=2.75)
       THEN 'CONNECTED'
      WHEN played.crowd<50 OR played.stars<1.75 THEN 'COOL'
@@ -74,28 +74,34 @@ export async function settleCareerProjects(tx:SqlRows,worldId:string,year:number
     FROM ppw_completed_show_segments a
     JOIN ppw_card_slots slot ON slot.world_id=a.world_id AND slot.draft_id=a.show_id AND slot.slot_id=a.slot_id
     WHERE a.world_id=sh.world_id AND a.show_id=sh.show_id
-     AND a.kind IN ('PROMO','INTERVIEW','CONFRONTATION','CHALLENGE','TURN','DEBUT','CELEBRATION')
+     AND a.authored_outcome='HAPPENS' AND a.kind IN ('PROMO','INTERVIEW','CONFRONTATION','CHALLENGE','TURN','DEBUT','CELEBRATION')
      AND slot.payload->'actorIds' @> jsonb_build_array(active.person_id)
      AND (active.approach='CHARACTER' OR (active.approach='TELEVISION' AND broadcast.audience_format='TV'))
    ) played ON true
    WHERE sh.world_id=$1 AND sh.year=$2 AND sh.week=$3 AND sh.promotion_id=active.promotion_id
    ORDER BY "matchCraftLesson" DESC,
+    (active.approach='PROVING_GROUND' AND played.result='LOSS' AND played.crowd>=60
+     AND played.stars>=2.75 AND played.execution>=64) DESC NULLS LAST,
     CASE WHEN played.crowd>=67 AND (played.stars IS NULL OR played.stars>=2.75) THEN 0 ELSE 1 END,
     played.crowd DESC,played.stars DESC NULLS LAST,sh.show_id,played.slot_id
    LIMIT 1
   ) opportunity ON true
   ORDER BY active.promotion_id,active.person_id`,[worldId,year,week,weekIndex]);
- const lessons=new Set<string>();
- for(const row of evidence.filter(row=>row.matchCraftLesson)
-  .sort((a,b)=>(b.stars??0)-(a.stars??0)||b.crowd-a.crowd)){
-  if(lessons.has(row.personId))row.matchCraftLesson=false;
-  else lessons.add(row.personId);
+ const lessons=new Map<string,CareerApproach>();
+ for(const row of [...evidence].sort((a,b)=>(b.stars??0)-(a.stars??0)||b.crowd-a.crowd)){
+  const earned=earnedCareerDevelopment(row.approach,row,row.execution);
+  if(!earned||lessons.has(row.personId)){
+   row.matchCraftLesson=false;
+   continue;
+  }
+  lessons.set(row.personId,earned);
+  if(earned!=="MENTORSHIP")row.development=earned;
  }
  if(evidence.length)await tx.query(`
   UPDATE ppw_career_projects p SET observations=x.observations
   FROM jsonb_to_recordset($2::jsonb) x("promotionId" text,"personId" text,observations jsonb)
   WHERE p.world_id=$1 AND p.promotion_id=x."promotionId" AND p.person_id=x."personId"`,
-  [worldId,JSON.stringify(evidence.map(({promotionId,personId,observations,...observation})=>({
+  [worldId,JSON.stringify(evidence.map(({promotionId,personId,observations,approach,execution,...observation})=>({
    promotionId,personId,observations:[...observations.filter(o=>o.weekIndex>weekIndex-careerReviewWeeks),observation]
   })))]);
  return lessons;

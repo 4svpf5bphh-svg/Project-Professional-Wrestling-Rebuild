@@ -10,16 +10,17 @@ export interface SettledWorkingTag{
 export interface WorkingPartnershipScope{
  worldId:string;showId:string;year:number;week:number;
  matches:readonly SettledWorkingTag[];
+ opponents?:readonly {matchId:string;executionQuality:number;personIds:readonly [string,string]}[];
 }
 const pair=(a:string,b:string)=>a<b?{person_a_id:a,person_b_id:b}:
  {person_a_id:b,person_b_id:a};
 export async function settleWorkingPartnerships(tx:SqlRows,input:WorkingPartnershipScope):
  Promise<{appearances:number;developments:number}>{
  const weekIndex=(input.year-1)*52+input.week-1;
- if(!input.worldId||!input.showId||input.matches.length>100||
+ if(!input.worldId||!input.showId||input.matches.length+(input.opponents?.length??0)>100||
   !Number.isSafeInteger(weekIndex)||weekIndex<0||input.week<1||input.week>52)
   throw new Error("Invalid settled team show");
- const appearances=input.matches.flatMap(m=>{
+ const teammates=input.matches.flatMap(m=>{
   const members=[...m.sideA,...m.sideB];
   if(!m.matchId||!Number.isFinite(m.executionQuality)||
    m.executionQuality<0||m.executionQuality>100||
@@ -36,63 +37,76 @@ export async function settleWorkingPartnerships(tx:SqlRows,input:WorkingPartners
     week_index:weekIndex,execution_quality:m.executionQuality,
    }))));
  });
- if(appearances.length>100||new Set(appearances.map(a=>
-  a.person_a_id+"|"+a.person_b_id)).size!==appearances.length)
-  throw new Error("Team working evidence must be one pair per completed show");
+ const opponents=(input.opponents??[]).map(m=>{
+  const [a,b]=m.personIds;
+  if(!a||!b||a===b||!m.matchId||!Number.isFinite(m.executionQuality)||
+   m.executionQuality<0||m.executionQuality>100)throw new Error("Invalid verified singles opponent evidence");
+  return {...pair(a,b),show_id:input.showId,match_id:m.matchId,week_index:weekIndex,
+   execution_quality:m.executionQuality};
+ });
+ const key=(a:string,b:string)=>JSON.stringify([a,b]);
+ type Appearance=(typeof teammates)[number];
+ const strongest=new Map<string,Appearance>();
+ for(const row of [...teammates,...opponents]){
+  const id=key(row.person_a_id,row.person_b_id);
+  if((strongest.get(id)?.execution_quality??-1)<row.execution_quality)strongest.set(id,row);
+ }
+ const appearances=[...strongest.values()];
  if(!appearances.length)return {appearances:0,developments:0};
- const inserted=await tx.query<{person_a_id:string}>([
-  "INSERT INTO ppw_tag_working_pair_appearances(world_id,show_id,match_id,",
-  "person_a_id,person_b_id,week_index,execution_quality)",
-  "SELECT $1,x.show_id,x.match_id,x.person_a_id,x.person_b_id,",
-  "x.week_index,x.execution_quality FROM jsonb_to_recordset($2::jsonb) AS x(",
-  "show_id text,match_id text,person_a_id text,person_b_id text,",
-  "week_index integer,execution_quality double precision) RETURNING person_a_id"
- ].join(" "),[input.worldId,JSON.stringify(appearances)]);
- if(inserted.length!==appearances.length)
-  throw new Error("Failed to retain real completed tag appearances");
+ const shape=`show_id text,match_id text,person_a_id text,person_b_id text,
+  week_index integer,execution_quality double precision`;
+ const fields=`world_id,show_id,match_id,person_a_id,person_b_id,week_index,execution_quality`;
+ const values=`$1,x.show_id,x.match_id,x.person_a_id,x.person_b_id,x.week_index,x.execution_quality`;
+ const inserted=await tx.query<{count:number}>(`
+  WITH teams AS (
+   INSERT INTO ppw_tag_working_pair_appearances(${fields})
+   SELECT ${values} FROM jsonb_to_recordset($2::jsonb) AS x(${shape}) RETURNING 1
+  ), singles AS (
+   INSERT INTO ppw_singles_working_pair_appearances(${fields})
+   SELECT ${values} FROM jsonb_to_recordset($3::jsonb) AS x(${shape}) RETURNING 1
+  )
+  SELECT ((SELECT count(*) FROM teams)+(SELECT count(*) FROM singles))::integer AS count
+ `,[input.worldId,JSON.stringify(teammates),JSON.stringify(opponents)]);
+ const savedCount=inserted[0]?.count??0;
+ if(savedCount!==teammates.length+opponents.length)
+  throw new Error("Failed to retain certified working appearances");
  const pairs=appearances.map(a=>({person_a_id:a.person_a_id,person_b_id:a.person_b_id}));
  const evidence=await tx.query<{person_a_id:string;person_b_id:string;
-  good_shows:string|number;poor_shows:string|number;has_good:boolean}>([
-  "SELECT e.person_a_id,e.person_b_id,",
-  "count(DISTINCT e.show_id) FILTER(WHERE e.execution_quality>=68) AS good_shows,",
-  "count(DISTINCT e.show_id) FILTER(WHERE e.execution_quality<=40",
+  good_shows:string|number;poor_shows:string|number;has_good:boolean;
+  professional_trust:number|null;familiarity:number|null;
+  last_improved_week_index:number|null;last_strained_week_index:number|null}>([
+  "WITH pairs AS (SELECT * FROM jsonb_to_recordset($2::jsonb) AS x(person_a_id text,person_b_id text))",
+  "SELECT x.person_a_id,x.person_b_id,stats.*,",
+  "r.professional_trust,r.familiarity,r.last_improved_week_index,r.last_strained_week_index",
+  "FROM pairs x LEFT JOIN ppw_wrestler_relationships r",
+  "ON r.world_id=$1 AND r.person_a_id=x.person_a_id AND r.person_b_id=x.person_b_id",
+  "CROSS JOIN LATERAL (SELECT",
+  "count(DISTINCT e.week_index) FILTER(WHERE e.execution_quality>=68) AS good_shows,",
+  "count(DISTINCT e.week_index) FILTER(WHERE e.execution_quality<=40",
   "AND e.week_index >=$3) AS poor_shows,",
   "coalesce(bool_or(e.execution_quality>=68),false) AS has_good",
-  "FROM ppw_tag_working_pair_appearances e",
-  "JOIN jsonb_to_recordset($2::jsonb) AS x(",
-  "person_a_id text,person_b_id text)",
-  "ON x.person_a_id=e.person_a_id AND x.person_b_id=e.person_b_id",
-  "WHERE e.world_id=$1 AND e.week_index BETWEEN $4 AND $5",
-  "GROUP BY e.person_a_id,e.person_b_id"
+  "FROM (SELECT week_index,execution_quality FROM ppw_tag_working_pair_appearances",
+  "WHERE world_id=$1 AND person_a_id=x.person_a_id AND person_b_id=x.person_b_id AND week_index BETWEEN $4 AND $5",
+  "UNION ALL SELECT week_index,execution_quality FROM ppw_singles_working_pair_appearances",
+  "WHERE world_id=$1 AND person_a_id=x.person_a_id AND person_b_id=x.person_b_id AND week_index BETWEEN $4 AND $5) e",
+  ") stats"
  ].join(" "),[input.worldId,JSON.stringify(pairs),Math.max(0,weekIndex-9),
   Math.max(0,weekIndex-11),weekIndex]);
  if(evidence.length!==pairs.length)
   throw new Error("Missing accepted partner match evidence");
- const existing=await tx.query<{person_a_id:string;person_b_id:string;
-  professional_trust:number;familiarity:number;
-  last_improved_week_index:number|null;last_strained_week_index:number|null}>([
-  "SELECT r.person_a_id,r.person_b_id,r.professional_trust,r.familiarity,",
-  "r.last_improved_week_index,r.last_strained_week_index",
-  "FROM ppw_wrestler_relationships r JOIN jsonb_to_recordset($2::jsonb) AS x(",
-  "person_a_id text,person_b_id text) ON x.person_a_id=r.person_a_id",
-  "AND x.person_b_id=r.person_b_id WHERE r.world_id=$1"
- ].join(" "),[input.worldId,JSON.stringify(pairs)]);
- const key=(a:string,b:string)=>JSON.stringify([a,b]);
- const previous=new Map(existing.map(x=>[key(x.person_a_id,x.person_b_id),x]));
  const byEvidence=new Map(evidence.map(x=>[key(x.person_a_id,x.person_b_id),x]));
  const developments=appearances.flatMap(a=>{
   const k=key(a.person_a_id,a.person_b_id);
   const e=byEvidence.get(k);
   if(!e)throw new Error("Partner scoring evidence unavailable");
-  const prior=previous.get(k);
   const d=evolveWorkingPartnership({
    goodShows12:Number(e.good_shows),poorShows10:Number(e.poor_shows),
    hasGood12:e.has_good,currentExecution:a.execution_quality,
    currentWeekIndex:weekIndex,
-  },prior?{
-   professionalTrust:prior.professional_trust,familiarity:prior.familiarity,
-   lastImprovedWeekIndex:prior.last_improved_week_index,
-   lastStrainedWeekIndex:prior.last_strained_week_index,
+  },e.professional_trust!==null&&e.familiarity!==null?{
+   professionalTrust:e.professional_trust,familiarity:e.familiarity,
+   lastImprovedWeekIndex:e.last_improved_week_index,
+   lastStrainedWeekIndex:e.last_strained_week_index,
   }:null);
   return d?[{...a,kind:d.kind,trust:d.professionalTrust,
    familiarity:d.familiarity,trust_delta:d.trustDelta,
@@ -150,5 +164,5 @@ export async function settleWorkingPartnerships(tx:SqlRows,input:WorkingPartners
    "verified_shows integer)"
   ].join(" "),[input.worldId,JSON.stringify(developments),input.year,input.week]);
  }
- return {appearances:inserted.length,developments:developments.length};
+ return {appearances:savedCount,developments:developments.length};
 }

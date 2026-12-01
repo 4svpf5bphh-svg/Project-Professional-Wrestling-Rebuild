@@ -3,7 +3,7 @@ import type {ShowFlowReasonCode} from "../simulation/legacy/show-pacing.js";
  * are the locked card, current market and bounded certified programme form. */
 export const AUDIENCE_TASTES=["TECHNIQUE","SPECTACLE","STORIES","STARS"] as const;
 export const AUDIENCE_REASONS=["STYLE_FIT","STAKE","FAMILIAR","ESCALATION","UNDERDOG",
- "HEEL_HEAT","PACED_CARD","TIRED_CROWD","FLAT_MAIN_EVENT"] as const;
+ "HEEL_HEAT","PROGRAMME_PAYOFF","PACED_CARD","TIRED_CROWD","FLAT_MAIN_EVENT"] as const;
 export type AudienceTaste=typeof AUDIENCE_TASTES[number];
 export type AudienceReason=typeof AUDIENCE_REASONS[number];
 export interface AudienceResponse{
@@ -16,11 +16,12 @@ export interface AudienceProfile{
 }
 export interface AudienceTalent{
  id:string;popularity:number;recognition:number;stage:string|null;alignment:string|null;
+ currentOverness?:number|null;gimmickReception?:number|null;
 }
 export interface CrowdBeat{
  crowd:number;position:number;kind:"MATCH"|"SEGMENT";
  technical:number;spectacle:number;story:number;strength:number;
- title?:boolean;mainEvent?:boolean;tag?:boolean;women?:boolean;
+ title?:boolean;titlePrestige?:number;payoff?:number;mainEvent?:boolean;tag?:boolean;women?:boolean;
  heat?:number;repetition?:number;progressed?:boolean;
  dirty?:boolean;winnerIds?:readonly string[];talent?:readonly AudienceTalent[];
  certifiedPacing?:boolean;certifiedFinish?:boolean;
@@ -47,7 +48,7 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
   const affinity:Record<AudienceTaste,number>={TECHNIQUE:beat.technical,
    SPECTACLE:beat.spectacle,STORIES:beat.story,STARS:featured};
   const fit=clamp((affinity[taste]-50)*(.065+Math.max(0,tastes[taste])*.001),-4,5);
-  const stakes=(beat.title?2.5:0)+(localProspect?1.5:0)+(beat.tag&&taste==="TECHNIQUE"?1:0)+
+  const stakes=(beat.title?(beat.titlePrestige===undefined?2.5:.5+.035*beat.titlePrestige):0)+(localProspect?1.5:0)+(beat.tag&&taste==="TECHNIQUE"?1:0)+
    (beat.women&&taste==="SPECTACLE"&&beat.spectacle>=62?1:0)+
    (talents.some(p=>p.stage==="SPECIAL_ATTRACTION")&&taste==="STARS"?1.8:0);
   const memory=clamp(((beat.heat??50)-50)*.12,-3,4.5);
@@ -71,10 +72,13 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
   previous=beat;
   const flatMainEvent=beat.mainEvent&&beat.crowd<54;
   const expectation=flatMainEvent?clamp(memory+stakes+4,2,10):0;
-  const investment=round(clamp(beat.crowd*.51+beat.story*.32+memory+stakes+progression+heat+underdog-repetition,0,100));
-  const crowd=round(clamp(beat.crowd+clamp(fit+stakes+memory+progression-repetition+
+  const connection=talents.length?talents.reduce((sum,p)=>sum+
+   (p.currentOverness==null?0:clamp((p.currentOverness-p.popularity)*.045,-2,2))+
+   (p.gimmickReception==null?0:clamp((p.gimmickReception-50)*.025,-1.25,1.25)*beat.story/100),0)/talents.length:0;
+  const investment=round(clamp(beat.crowd*.51+beat.story*.32+memory+stakes+progression+heat+underdog-repetition+connection+(beat.payoff??0),0,100));
+  const crowd=round(clamp(beat.crowd+clamp(fit+stakes+memory+progression-repetition+connection+(beat.payoff??0)+
    (heat+underdog)*.55+pacing-lengthHold-expectation*.36,-10,12),0,100));
-  const reason:AudienceReason=heat?"HEEL_HEAT":underdog?"UNDERDOG":
+  const reason:AudienceReason=beat.payoff?"PROGRAMME_PAYOFF":heat?"HEEL_HEAT":underdog?"UNDERDOG":
    fatigue>=3||beat.pacingReason==="HIGH_INTENSITY_STREAK"||lengthHold>=1.5?"TIRED_CROWD":
    flatMainEvent?"FLAT_MAIN_EVENT":
    progression&&beat.repetition?"ESCALATION":repetition>2.5?"FAMILIAR":
@@ -87,6 +91,7 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
 
 export function audienceResponseNote(reaction:AudienceResponse):string{
  switch(reaction.reason){
+  case "PROGRAMME_PAYOFF":return "The earlier chapters gave this finish a payoff the crowd could follow.";
   case "FLAT_MAIN_EVENT":return "The main event left the crowd quiet. Give the next closer clearer stakes or bring a livelier pairing up the card.";
   case "HEEL_HEAT":return "The shortcut gave the crowd a reason to want the heel beaten next time.";
   case "UNDERDOG":return "The underdog earned more of the crowd in defeat. Give that support a reason to carry into the next appearance.";

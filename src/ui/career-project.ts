@@ -1,4 +1,4 @@
-import {careerApproaches,careerProjectReview,developmentRead,type CareerApproach} from "../domain/career-project.js";
+import {careerApproaches,careerDevelopmentLabel,careerProjectReview,developmentRead,type CareerApproach} from "../domain/career-project.js";
 import type {CareerProjectEdit} from "../db/career-projects.js";
 import type {readWrestlerProfile} from "../db/wrestler-profile.js";
 import {wrestlerLabel} from "./wrestler-card.js";
@@ -60,7 +60,7 @@ export function careerDevelopmentPanel(view:Profile,save:((decision:ProjectDecis
    row.append(el("span",when(item.weekIndex)),el("strong",item.showName),
     el("span",response+" · "+Math.round(item.crowd)+"/100"+
      (item.stars===null?"":" · "+item.stars.toFixed(2)+"★")+
-     (item.matchCraftLesson?" · Match craft lesson":"")));
+     (item.matchCraftLesson?" · Match craft lesson":item.development?" · "+careerDevelopmentLabel[item.development]:"")));
    weeks.append(row);
   }
   panel.append(el("p",review.connected+" strong "+(review.connected===1?"week":"weeks")+

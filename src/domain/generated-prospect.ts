@@ -31,3 +31,16 @@ export function originalGeneratedProspect(input:{seed:string|number;weekIndex:nu
  const persona=authoredPersonaForPerson(p);
  return {...p,division,alignment,persona};
 }
+
+/** Preserve the original name draws and RNG sequence for stats. New ring
+ * names get a plain first/last option and a deterministic series of initials
+ * when that name is already in the World. */
+export function prospectRingNameChoices(originalName:string){
+ const [first,last,sequence]=originalName.split(" ");
+ const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+ const suffix=Number(sequence);
+ const initials=(n:number)=>[alphabet[Math.floor(n/26)%26],alphabet[n%26]].join(".")+".";
+ const start=Number.isSafeInteger(suffix)?suffix:0;
+ return [first+" "+last,...Array.from({length:27},(_,i)=>
+  first+" "+(i<26?alphabet[(start+i)%26]+".":initials(start))+" "+last)];
+}

@@ -10,6 +10,7 @@ import {simulateBookedTagMatch} from "../simulation/tag-match-simulation.js";
 import {simulateMultiIndividualMatch} from "../simulation/multi-individual-match.js";
 import {isBookableMatchFinish,isNoWinnerMatchFinish,type MatchFinish} from "../simulation/legacy/match-finishes.js";
 import {normalizeMatchStyle,defaultMatchStyleForIntent} from "../simulation/legacy/match-style.js";
+import type {ProgrammePayoff} from "../domain/programme-finales.js";
 import type {AudienceProfile,AudienceTalent} from "../domain/audience-reaction.js";
 import {readMatchStipulation,permittedStipulationFinishes,stipulationScoringFinish,
  stipulationInjuryRisk,stipulationMinimumMinutes,type MatchStipulation} from "../domain/match-stipulations.js";
@@ -41,7 +42,7 @@ type PersonRow={
   in_ring_quality:number|null;match_craft:number|null;presentation:number|null;
   stamina:number|null;safety:number|null;fatigue:number|null;wear:number|null;
   popularity:number|null;recognition:number|null;momentum:number|null;career_stage:string|null;
-  default_alignment:WrestlerAlignment|null;
+  default_alignment:WrestlerAlignment|null;overness:number|null;gimmick_reception:number|null;
 };
 type ChemistryRow={person_a_id:string;person_b_id:string;
   compatibility:string|number;familiarity:string|number;matches_together:number};
@@ -133,11 +134,13 @@ export async function previewArchivedShowMatchScoresInTransaction(
     if(!assertStat(show.event_importance))
       throw new Error("Original event importance has not been migrated");
     const slots=await tx.query<{
-      slot_id:string;position:number;kind:string;payload:unknown;
+      slot_id:string;position:number;kind:string;payload:unknown;title_prestige:number|null;
     }>(
-      `SELECT slot_id,position,kind,payload FROM ppw_card_slots
-        WHERE world_id=$1 AND draft_id=$2 ORDER BY position LIMIT 101`,
-      [input.worldId,input.showId],
+      `SELECT slot_id,position,kind,payload,c.prestige AS title_prestige FROM ppw_card_slots slot
+        LEFT JOIN ppw_championships c ON c.world_id=slot.world_id AND c.promotion_id=$3
+         AND c.championship_id=slot.payload->>'championshipId' AND c.status='ACTIVE'
+        WHERE slot.world_id=$1 AND slot.draft_id=$2 ORDER BY position LIMIT 101`,
+      [input.worldId,input.showId,input.promotionId],
     );
     if(slots.length===0||slots.length>100)throw new Error("Invalid scored show card");
     const matches=slots.filter(s=>s.kind==="MATCH");
@@ -194,7 +197,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
         THEN 'ACTIVE' ELSE p.status END AS status,
         p.booking_division,p.in_ring_quality,p.match_craft,
         p.presentation,p.stamina,p.safety,p.fatigue,p.wear,
-        p.popularity,p.recognition,p.momentum,p.default_alignment,p.career_stage
+        p.popularity,p.recognition,p.momentum,p.default_alignment,p.career_stage,p.overness,p.gimmick_reception
         FROM ppw_people p WHERE p.world_id=$1 AND p.person_id=ANY($2::text[])`,
       [input.worldId,allPeople,(show.year-1)*52+show.week-1],
     );
@@ -535,29 +538,37 @@ export async function previewArchivedShowMatchScoresInTransaction(
       }
     }
     let showProgrammePreview:ReturnType<typeof evaluateArchivedProgrammeReactions>|null=null;
-    const audienceMemory=new Map<string,{heat:number;repetition:number;progressed:boolean}>();
+    const audienceMemory=new Map<string,{heat:number;repetition:number;progressed:boolean;finale?:ProgrammePayoff}>();
     // A genuinely booked rivalry has its own canonical history even when
     // historical Genesis imports are incomplete. Unlinked shows remain neutral.
     if(showPacingPreview!==null&&
       (show.programme_history_loaded||show.linked_programme_matches)){
-      const links=await tx.query<{slot_id:string;programme_id:string}>(
-        `SELECT a.slot_id,a.programme_id
+      const links=await tx.query<{slot_id:string;programme_id:string;payoff:ProgrammePayoff|null}>(
+        `SELECT a.slot_id,a.programme_id,f.payoff
          FROM ppw_programme_match_activities a
+         LEFT JOIN ppw_programme_finales f ON (f.world_id,f.promotion_id,f.programme_id,f.show_id,f.slot_id)=
+          (a.world_id,a.promotion_id,a.programme_id,a.draft_id,a.slot_id)
+          AND f.resolved_week_index IS NULL AND f.planned_week_index<=$5
          WHERE a.world_id=$1 AND a.promotion_id=$2
            AND a.draft_id=$3 AND a.kind='MATCH'
            AND a.slot_id=ANY($4::text[])
          ORDER BY a.slot_id,a.programme_id LIMIT 10001`,
-        [input.worldId,input.promotionId,input.showId,matches.map(x=>x.slot_id)],
+        [input.worldId,input.promotionId,input.showId,matches.map(x=>x.slot_id),(show.year-1)*52+show.week-1],
       );
       if(links.length>10000)throw new Error("Programme links exceed bounded show scope");
       const ids=[...new Set(links.map(x=>x.programme_id))].sort();
       if(ids.length>500)throw new Error("Programme context exceeds bounded show scope");
       const programmes=ids.length===0?[]:await tx.query<{
         programme_id:string;promotion_id:string;status:"ACTIVE"|"INACTIVE"|"COMPLETED";
-        heat:number|null;repetition:number;
+        heat:number|null;repetition:number;earned_build:boolean;
         last_beat:{kind:string;crowd:number;stipulation:string|null;championshipId:string|null}|null;
       }>(
         `SELECT p.programme_id,p.promotion_id,p.status,p.heat,p.repetition,
+          (SELECT count(DISTINCT recent.week_index)>=2 AND count(DISTINCT recent.signature)>=2
+           FROM ppw_programme_resolved_activities recent
+           WHERE recent.world_id=p.world_id AND recent.promotion_id=p.promotion_id
+            AND recent.programme_id=p.programme_id AND recent.week_index BETWEEN greatest(0,$5-7) AND $5
+            AND recent.crowd_response>=58) AS earned_build,
           (SELECT jsonb_build_object('kind',a.kind,'crowd',a.crowd_response,
            'stipulation',slot.payload->>'stipulation','championshipId',slot.payload->>'championshipId')
            FROM ppw_programme_resolved_activities a
@@ -581,7 +592,10 @@ export async function previewArchivedShowMatchScoresInTransaction(
       for(const [slotId,linked] of byMatch){
        const stories=linked.map(id=>programmeById.get(id)!).filter(p=>p.status==="ACTIVE");
        const booking=lockedById.get(slotId)!;
+       const finale=links.find(link=>link.slot_id===slotId&&link.payoff&&stories.some(story=>
+        story.programme_id===link.programme_id&&story.earned_build&&(story.heat??0)>=53));
        if(stories.length)audienceMemory.set(slotId,{
+        ...(finale?.payoff?{finale:finale.payoff}:{}),
         heat:Math.max(...stories.map(p=>p.heat??50)),repetition:Math.max(...stories.map(p=>p.repetition)),
         progressed:stories.some(({last_beat:prior})=>prior?.kind==="SEGMENT"&&prior.crowd>=55||
          prior?.kind==="MATCH"&&(typeof booking.championshipId==="string"&&booking.championshipId!==prior.championshipId||
@@ -698,10 +712,13 @@ export async function previewArchivedShowMatchScoresInTransaction(
      const talent:AudienceTalent[]=layout.participants.map(({personId:id})=>{
       const p=interfererProfiles.get(id)!;
       return {id,popularity:p.popularity!,recognition:p.recognition!,
-       stage:p.career_stage,alignment:baseAlignments.get(id)??null};
+       stage:p.career_stage,alignment:baseAlignments.get(id)??null,
+       currentOverness:p.overness,gimmickReception:p.gimmick_reception};
      });
      const stipulation=projections[i]!.stipulation;
      return {slotId:match.matchId,technical:style.technical,
+      titlePrestige:matches[i]!.title_prestige??undefined,
+      payload:matches[i]!.payload,
       spectacle:Math.max((style.intensity+style.risk+style.epic)/3,
        ["HARDCORE","TLC","TABLES","LADDER","STEEL_CAGE"].includes(stipulation)?75:0),
       story:style.story,tag:layout.family==="TEAMS",women:divisions.get(talent[0]!.id)==="WOMEN",

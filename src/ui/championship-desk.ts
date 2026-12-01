@@ -1,3 +1,4 @@
+import type {VacateChampionshipInput} from "../db/championship-vacancies.js";
 /** iPhone-first championship history adapted from original PPW.
  * Opening a belt loads only its first 15 reigns, not the World's history.
  */
@@ -12,6 +13,7 @@ export interface ChampionshipPort extends Partial<TournamentPort> {
  loadDirectory():Promise<ChampionshipDirectory>;
  createChampionship?(input:{requestId:string;expectedRevision:number;
   kind:"SECONDARY_MEN"|"WOMEN_SINGLES";name:string}):Promise<unknown>;
+ vacateChampionship?(input:Pick<VacateChampionshipInput,"requestId"|"expectedRevision"|"championshipId"|"reason">):Promise<unknown>;
  loadHistory(promotionId:string,championshipId:string,cursor:ReignCursor|null):Promise<ChampionshipHistory>;
  openWrestler?(id:string):void;
  openTeam?(id:string):void;
@@ -204,6 +206,31 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
    belt.onerror=()=>{belt.onerror=()=>belt.remove();belt.classList.add("ppw-belt-art-fallback");belt.src=championshipArtworkSource(title.name,title.division,title.promotionName);};
    identity.append(belt);
    const throne=element("span","ppw-belt-current-display");
+   if(port.vacateChampionship&&initialScope==="MINE"&&directory.canEdit&&
+    title.promotionId===directory.viewerPromotionId&&title.currentReignId){
+    const change=document.createElement("details");
+    change.append(element("summary","ppw-title-back","End this reign"));
+    const reason=document.createElement("select");
+    reason.setAttribute("aria-label","Reason for ending the reign");
+    for(const [value,text] of [["VOLUNTARY","Champion vacates voluntarily"],
+     ["UNABLE_TO_DEFEND","Champion cannot defend"],["PROMOTION_DECISION","Promotion strips the title"]]){
+     const option=document.createElement("option");option.value=value;option.textContent=text;reason.append(option);
+    }
+    const apply=document.createElement("button");apply.type="button";apply.className="ppw-title-back";
+    apply.textContent="Confirm vacancy";
+    const feedback=element("p","ppw-muted");feedback.setAttribute("role","status");
+    apply.onclick=async()=>{
+     if(!window.confirm("End "+title.holderName+"’s reign and leave the title vacant?"))return;
+     apply.disabled=true;
+     try{
+      const result=await port.vacateChampionship!({requestId:crypto.randomUUID(),expectedRevision:directory.worldRevision,
+       championshipId:title.championshipId,reason:reason.value as VacateChampionshipInput["reason"]}) as {status?:string};
+      if(result.status==="STALE")throw new Error("The World changed. Reopen Championships to review the current reign.");
+      await mountChampionshipDesk(root,port,onBack,initialScope,title.championshipId);
+     }catch(error){feedback.textContent=error instanceof Error?error.message:"The reign could not be ended.";apply.disabled=false;}
+    };
+    change.append(reason,apply,feedback);details.append(change);
+   }
    if(title.holderType==="PERSON"&&title.holderName){
     // Preserve the same premium monogram when a genuine Commons image
     // is absent or the remote file cannot load.
@@ -309,7 +336,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
       if(reign.isCurrent)article.classList.add("ppw-title-reign-current");
       article.append(name,
        element("span","ppw-title-reign-state",
-        reign.isCurrent?"REIGNING CHAMPION":label(reign.status)),
+        reign.isCurrent?"REIGNING CHAMPION":label(reign.endReason??reign.status)),
        element("span","ppw-title-reign-period",week(reign.startWeekIndex)+
         " → "+(reign.endedWeekIndex===null?"PRESENT":week(reign.endedWeekIndex))),
        element("span","ppw-title-defenses",reign.defenses+

@@ -204,7 +204,7 @@ test("13 certified publications follow two human desks through form, contracts, 
     await answer("rook","MOMENTUM_OPPORTUNITY","PROMISE_APPEARANCE");
    }
    if(week===4){
-    await recordOutcome("rook","MOMENTUM_OPPORTUNITY","FULFILLED","VERIFIED_BOOKING",0);
+    await recordOutcome("rook","MOMENTUM_OPPORTUNITY","FULFILLED","VERIFIED_BOOKING",2);
     await recordOutcome("north","MORALE","BROKEN","UNFULFILLED_COMMITMENT",-3);
     const after=(await readStaffWorkspace(db.pool,a)).employees.find(e=>e.role==="MEDICAL")!;
     assert.equal(after.morale,72);
@@ -381,7 +381,7 @@ test("13 certified publications follow two human desks through form, contracts, 
    FROM ppw_backstage_requests WHERE world_id=$1 GROUP BY kind ORDER BY kind`);
   const trust=await sql<{person_id:string;trust:number}>(`SELECT person_id,trust
    FROM ppw_backstage_promotion_trust WHERE world_id=$1 ORDER BY person_id`);
-  assert.deepEqual(trust,[{person_id:"north",trust:47}]);
+  assert.deepEqual(trust,[{person_id:"north",trust:47},{person_id:"rook",trust:52}]);
   assert.equal((await readPortablePersonaWorkspace(db.pool,{...b,inboxOnly:true})).roster.some(p=>p.personId==="north"),false);
   const history=await sql<{memories:number;requests:number;repeats:number}>(`
    SELECT (SELECT count(*)::integer FROM ppw_backstage_memories WHERE world_id=$1) AS memories,

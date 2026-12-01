@@ -250,9 +250,9 @@ test("Phase 47 booking commitments distinguish draft, verified delivery, injured
    "Refusal is remembered as a private decision, never a false promise");
   const trust=await query<{person_id:string;trust:number}>(
    "SELECT person_id,trust FROM ppw_backstage_promotion_trust"+
-   " WHERE world_id=$1",[worldId]);
-  assert.deepEqual(trust.map(x=>[x.person_id,x.trust]),[["d",47]],
-   "Only the manager's truly missed commitment changes promotion trust");
+   " WHERE world_id=$1 ORDER BY person_id",[worldId]);
+  assert.deepEqual(trust.map(x=>[x.person_id,x.trust]),[["a",52],["b",52],["d",47]],
+   "Certified fulfilment and a missed commitment change trust. Excused or declined requests do not");
   assert.equal((await withWorldTransaction(db.pool,tx=>
    settleBackstagePromises(tx,worldId,3))).settled,0,
    "No replay double-charges trust or rewrites certified consequences");

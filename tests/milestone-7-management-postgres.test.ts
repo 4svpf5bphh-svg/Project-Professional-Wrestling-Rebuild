@@ -265,7 +265,7 @@ test("Milestone 7 names creative issues and keeps one certified, private promise
   assert.ok(history.entries.filter(x=>x.status==="BROKEN").every(x=>x.detail.includes("trust -3")));
   const trust=await withWorldTransaction(db.pool,tx=>tx.query<{trust:number}>(
    "SELECT trust FROM ppw_backstage_promotion_trust WHERE world_id=$1 ORDER BY person_id",[worldId]));
-  assert.deepEqual(trust.map(x=>x.trust),[47,47]);
+  assert.deepEqual(trust.map(x=>x.trust),[52,47,47]);
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_player_attention_dismissals","ppw_backstage_staff_replies","ppw_backstage_promotion_trust",

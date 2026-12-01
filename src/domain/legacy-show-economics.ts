@@ -22,6 +22,7 @@ export interface TicketContext {
  promotionId:string;marketId:string;day:number;eventType:EventType;
  ticketStrategy:TicketStrategy;mediaReach:number;market:ShowMarket;
  local:LocalAudience;people:readonly StarPull[];
+ titlePrestige?:number;eventPrestige?:number;
 }
 const clamp=(v:number,low:number,high:number)=>Math.max(low,Math.min(high,v));
 const finite=(v:number)=>typeof v==="number"&&Number.isFinite(v);
@@ -58,7 +59,7 @@ export function originalExpectedDemand(c:TicketContext):number {
   c.market.audiencePotential*115*localFactor*
   (.68+c.market.wrestlingInterest/190)*
   (.78+c.mediaReach/245)*(c.eventType==="MAJOR"?1.32:.86)*
-  (.74+avg/210)*ticketFactor));
+  (.74+avg/210)*ticketFactor*(1+clamp(c.titlePrestige??0,0,100)/1500+clamp(c.eventPrestige??0,0,100)/2500)));
 }
 function audiencePower(local:LocalAudience,mediaReach:number){
  stats([...strengths(local),mediaReach],"competition context");

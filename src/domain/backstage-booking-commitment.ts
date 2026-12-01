@@ -33,7 +33,8 @@ export function describeBookingCommitment(input:PromiseEvidence,
   " weeks remaining":"";
  if(input.status==="FULFILLED")return {
   stage:"FULFILLED",headline:kind+" delivered",
-  detail:"A completed, certified show fulfilled this booking commitment.",
+  detail:"A completed, certified show fulfilled this booking commitment."+
+   (input.trustDelta>0?" Keeping your word builds promotion trust.":""),
   canReviewBooking:false};
  if(input.status==="BROKEN")return {
   stage:"BROKEN",headline:kind+" commitment missed",

@@ -28,7 +28,7 @@ export interface ReignCursor {startWeekIndex:number;reignId:string}
 export interface ChampionshipReign {
  reignId:string;holderId:string;holderType:"PERSON"|"TEAM";holderName:string;
  status:"ACTIVE"|"ENDED";startWeekIndex:number;endedWeekIndex:number|null;
- defenses:number;isCurrent:boolean;
+ defenses:number;isCurrent:boolean;endReason?:string;
 }
 export interface ChampionshipHistory {
  championship:ChampionshipCard;reigns:ChampionshipReign[];
@@ -122,11 +122,11 @@ export async function readChampionshipHistory(pool:TransactionPool,
   if(title.length!==1)throw new Error("Championship not found");
   const rows=await tx.query<{
    reign_id:string;holder_type:"PERSON"|"TEAM";holder_id:string;holder_name:string;
-   status:"ACTIVE"|"ENDED";start_week_index:number;ended_week_index:number|null;defenses:number;
+   status:"ACTIVE"|"ENDED";start_week_index:number;ended_week_index:number|null;end_reason?:string|null;defenses:number;
   }>(`
  SELECT r.reign_id,r.holder_type,COALESCE(r.person_id,r.team_id) AS holder_id,
  COALESCE(person.name,team.name,'Unknown wrestler or team') AS holder_name,
- r.status,r.start_week_index,r.ended_week_index,r.defenses
+ r.status,r.start_week_index,r.ended_week_index,r.end_reason,r.defenses
  FROM ppw_championship_reigns r
  LEFT JOIN ppw_people person ON person.world_id=r.world_id AND person.person_id=r.person_id
  LEFT JOIN ppw_tag_teams team ON team.world_id=r.world_id AND team.team_id=r.team_id
@@ -141,6 +141,7 @@ export async function readChampionshipHistory(pool:TransactionPool,
     reignId:r.reign_id,holderId:r.holder_id,holderType:r.holder_type,
     holderName:r.holder_name,status:r.status,startWeekIndex:r.start_week_index,
     endedWeekIndex:r.ended_week_index,defenses:r.defenses,
+    ...(r.end_reason?{endReason:r.end_reason}:{}),
     isCurrent:r.reign_id===title[0]!.current_reign_id&&r.status==="ACTIVE"
   })),nextCursor:rows.length>15&&last?
     {startWeekIndex:last.start_week_index,reignId:last.reign_id}:null};

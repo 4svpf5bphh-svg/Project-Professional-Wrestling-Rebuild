@@ -168,9 +168,15 @@ export async function settleCompletedProgrammeHistory(
    payoff:link.finale_payoff,payload,winnerSide:record.winner_side,
    actualFinish:resolvedMatches.get(link.slot_id)?.actualFinish??null,
    angleHappened:link.kind==="SEGMENT"}))return [];
+  const build=history.filter(row=>row.programme_id===link.programme_id&&row.week_index<index&&row.impact>=57);
+  const earned=record.crowd_response>=67&&record.impact>=63&&
+   new Set(build.map(row=>row.week_index)).size>=2&&new Set(build.map(row=>row.signature)).size>=2;
+  const featured=(payload as {actorIds?:string[]}).actorIds;
+  const rewarded=earned?(link.kind==="MATCH"?readCardParticipants(payload).map(person=>person.personId):
+   featured??[]):[];
   return [{programme_id:link.programme_id,show_id:input.showId,
    slot_id:link.slot_id,payoff:link.finale_payoff,week_index:index,
-   crowd_response:record.crowd_response,winner_side:record.winner_side}];
+   crowd_response:record.crowd_response,winner_side:record.winner_side,rewarded}];
  });
  if(delivered.length){
   const settled=await tx.query<{programme_id:string}>([
@@ -194,6 +200,13 @@ export async function settleCompletedProgrammeHistory(
    delivered.map(x=>x.programme_id)]);
   if(completed.length!==delivered.length)
    throw new Error("Unable to close all certified rivalry finales");
+  const rewarded=[...new Set(delivered.flatMap(x=>x.rewarded))];
+  if(rewarded.length)await tx.query(`
+   UPDATE ppw_people person SET momentum=least(100,person.momentum+1.2)
+   WHERE person.world_id=$1 AND person.person_id=ANY($2::text[]) AND person.momentum IS NOT NULL
+    AND NOT EXISTS(SELECT FROM ppw_ledger_events e WHERE e.world_id=$1 AND e.year=$3 AND e.week=$4
+     AND e.event_type='PROGRAMME_FINALE_DELIVERED' AND e.payload->'rewarded' ? person.person_id)
+  `,[input.worldId,rewarded,input.year,input.week]);
   // A completed feud is an immutable historical snapshot: later bookings
   // may change these wrestlers, but never retroactively change its grade.
   await tx.query(`
@@ -212,10 +225,10 @@ export async function settleCompletedProgrammeHistory(
    "jsonb_build_object('promotionId',$4::text,",
    "'programmeId',x.programme_id,'showId',x.show_id,",
    "'slotId',x.slot_id,'payoff',x.payoff,",
-   "'winnerSide',x.winner_side,'crowdResponse',x.crowd_response)",
+   "'winnerSide',x.winner_side,'crowdResponse',x.crowd_response,'rewarded',x.rewarded)",
    "FROM jsonb_to_recordset($5::jsonb) AS x(",
    "programme_id text,show_id text,slot_id text,payoff text,",
-   "week_index integer,crowd_response double precision,winner_side text)",
+   "week_index integer,crowd_response double precision,winner_side text,rewarded jsonb)",
    "RETURNING (payload->>'programmeId') AS programme_id"
   ].join(" "),[input.worldId,input.year,input.week,
    input.promotionId,JSON.stringify(delivered)]);

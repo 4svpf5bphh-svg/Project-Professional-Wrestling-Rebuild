@@ -1,5 +1,6 @@
 import {originalExpectedDemand,originalProductionCost,originalTicketYield,originalTravelCost,
  type ShowTier,type StarPull,type TicketContext} from "./legacy-show-economics.js";
+import {distributorNetPpvRevenue,projectShowAudience} from "./show-audience.js";
 import {staffedProductionCost} from "./staff-production.js";
 import type {WorldStaffMember} from "./world-staff.js";
 
@@ -8,6 +9,20 @@ export interface EventFinanceContext extends Omit<TicketContext,"people"|"day"|"
  capacity:number;
  weeklyHireCost:number;
  away:boolean;
+ premium?:boolean;
+ commercialSupport?:number;
+}
+
+/** A scaled production package uses the booked venue's earning capacity
+ * and part of the current signed commercial support. A change in standing
+ * alone cannot force the full tier package before the reach catches up. */
+export function eventProductionBudget(tier:ShowTier,eventType:TicketContext["eventType"],
+ venueCost:number,gateCapacity:number,commercialSupport:number){
+ const full=originalProductionCost(tier,eventType);
+ if(tier!=="GLOBAL"&&tier!=="NATIONAL"&&tier!=="RISING")return full;
+ const floor={GLOBAL:.52,NATIONAL:.60,RISING:.75}[tier];
+ const supported=(gateCapacity-venueCost)*.75+Math.max(0,commercialSupport)*.45;
+ return Math.round(Math.max(full*floor,Math.min(full,supported)));
 }
 
 /** A ticket scenario before rival bookings and certified attendance variation.
@@ -26,11 +41,18 @@ export function previewEventFinances(context:EventFinanceContext,options:{
  const ticketYield=options.frozenTicketYield??originalTicketYield(ticketStrategy,market.spendingIndex);
  const attendance=Math.min(capacity,demand);
  const gate=Math.round(attendance*ticketYield);
- const production=staffedProductionCost(originalProductionCost(tier,eventType),options.producer??null).cost;
+ const production=staffedProductionCost(eventProductionBudget(tier,eventType,
+  weeklyHireCost,gate,context.commercialSupport??0),options.producer??null).cost;
  const travel=originalTravelCost(tier,options.participants,away);
  const costs=weeklyHireCost+production+travel+options.appearanceFees;
  // Gate receipts round to the nearest dollar at settlement.
- const breakEven=Math.max(0,Math.ceil((costs-.5)/ticketYield));
- return {demand,attendance,gate,production,travel,costs,breakEven,net:gate-costs,
-  selloutNet:Math.round(capacity*ticketYield)-costs,ticketYield};
+ const buys=(context.premium??eventType==="MAJOR")?projectShowAudience({
+  tier,eventType:"MAJOR",mediaReach:context.mediaReach,awareness:context.local.awareness,
+  liveStrength:context.local.liveStrength,loyalty:context.local.loyalty,
+  wrestlingInterest:market.wrestlingInterest,expectedDemand:demand,averageMatchRating:2.5
+ }).ppvBuys:null;
+ const ppv=distributorNetPpvRevenue(tier,buys);
+ const breakEven=Math.max(0,Math.ceil((costs-ppv-.5)/ticketYield));
+ return {demand,attendance,gate,production,travel,costs,breakEven,net:gate+ppv-costs,
+  selloutNet:Math.round(capacity*ticketYield)+ppv-costs,ticketYield,ppv};
 }

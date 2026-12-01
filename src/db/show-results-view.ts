@@ -89,7 +89,7 @@ export interface CompletedShowView {
   ratingsWarChange?:number|null;ratingsWarOpponents?:number|null}|null;
  gorillaLog?:GorillaShowLog|null;
  /** Certified event P&L; appearance fees were charged separately during World resolution. */
- economics?:{attendance:number;gateRevenue:string;venueCost:string;
+ economics?:{attendance:number;gateRevenue:string;ppvRevenue?:string;venueCost:string;
   bookedDemand?:number;
   attendanceBasis?:{venueCapacity:number;competitiveDemand:number};
   productionCost:string;travelCost:string;appearanceFees:string;
@@ -113,7 +113,7 @@ export async function readCompletedShowView(
     ratings_war_base_rating:string|null;ratings_war_opponents:number|null;
     promotion_name:string;staff_report:RoadAgentReport|null;
     gorilla_log:GorillaShowLog|null;
-    attendance:number|null;booked_demand:number|null;gate_revenue:string|null;venue_cost:string|null;
+    attendance:number|null;booked_demand:number|null;gate_revenue:string|null;ppv_revenue?:string|null;venue_cost:string|null;
     attendance_basis:{venueCapacity:number;competitiveDemand:number}|null;
     production_cost:string|null;travel_cost:string|null;
     appearance_fees:string|null;total_cost:string|null;
@@ -128,7 +128,7 @@ export async function readCompletedShowView(
     economics.audience_format,economics.tv_household_rating::text,
     economics.estimated_viewers::text,economics.ppv_buys::text,
     economics.ratings_war_base_rating::text,economics.ratings_war_opponents,
-    economics.attendance,economics.gate_revenue::text,economics.venue_cost::text,
+    economics.attendance,economics.gate_revenue::text,economics.venue_cost::text,economics.ppv_revenue::text,
     CASE WHEN d.lock_ready_by_player_id IS NOT NULL AND d.booking_expected_demand=economics.expected_demand
      THEN economics.expected_demand END AS booked_demand,
     (SELECT jsonb_build_object('venueCapacity',receipt.payload->'venueCapacity',
@@ -547,6 +547,7 @@ export async function readCompletedShowView(
     ...(typeof rows[0]!.booked_demand==="number"?{bookedDemand:rows[0]!.booked_demand}:{}),
     ...(rows[0]!.attendance_basis?{attendanceBasis:rows[0]!.attendance_basis}:{}),
     gateRevenue:rows[0]!.gate_revenue!,
+    ...(rows[0]!.ppv_revenue==null?{}:{ppvRevenue:rows[0]!.ppv_revenue}),
     venueCost:rows[0]!.venue_cost!,
     productionCost:rows[0]!.production_cost!,
     travelCost:rows[0]!.travel_cost!,

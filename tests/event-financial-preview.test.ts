@@ -1,6 +1,7 @@
+import {distributorNetPpvRevenue} from "../src/domain/show-audience.js";
 import assert from "node:assert/strict";
 import test from "node:test";
-import {previewEventFinances,type EventFinanceContext} from "../src/domain/event-financial-preview.js";
+import {eventProductionBudget,previewEventFinances,type EventFinanceContext} from "../src/domain/event-financial-preview.js";
 import {businessOutlook} from "../src/domain/business-outlook.js";
 
 test("a larger building can lose money despite a bigger gate",()=>{
@@ -31,4 +32,20 @@ test("signed wages and deal expiry affect different weeks, and planned hire is c
  assert.deepEqual(weeks.map(week=>[week.income,week.outgoings,week.balance,week.afterPlannedShows]),[
   [11000,8000,13000,8000],[3000,7500,8500,3500]
  ]);
+});
+
+test("distributor proceeds rise with verified buys and cannot grow without bound",()=>{
+ assert.equal(distributorNetPpvRevenue("GLOBAL",null),0);
+ assert.equal(distributorNetPpvRevenue("GLOBAL",0),0);
+ assert.ok(distributorNetPpvRevenue("GLOBAL",400000)>distributorNetPpvRevenue("GLOBAL",200000));
+ assert.ok(distributorNetPpvRevenue("GLOBAL",400000)<distributorNetPpvRevenue("GLOBAL",200000)*2);
+ assert.throws(()=>distributorNetPpvRevenue("GLOBAL",-1),/Invalid pay-per-view/);
+});
+test("a move up in tier can retain a smaller viable production package",()=>{
+ const identicalVenue={hire:9000,gate:76000,signedSupport:25000};
+ const cost=(tier:"NATIONAL"|"RISING")=>eventProductionBudget(tier,"REGULAR",
+  identicalVenue.hire,identicalVenue.gate,identicalVenue.signedSupport);
+ assert.equal(cost("RISING"),60000);
+ assert.equal(cost("NATIONAL"),75000);
+ assert.equal(eventProductionBudget("NATIONAL","REGULAR",10000,180000,50000),125000);
 });

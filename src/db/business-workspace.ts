@@ -214,7 +214,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    show_id:string;year:number;week:number;show_day:number|null;
    show_name:string|null;booking_class:string;
    attendance:number;expected_demand:number;
-   gate_revenue:string;venue_cost:string;production_cost:string;
+   gate_revenue:string;ppv_revenue?:string|null;venue_cost:string;production_cost:string;
    travel_cost:string;appearance_fees:string;total_cost:string;
    net_result:string;incremental_cash:string;crowd_response:string|number;
    audience_format:string|null;tv_household_rating:string|null;
@@ -224,7 +224,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    creative_stars:number;creative_stories:number;
   }>(`
    SELECT e.show_id,e.year,e.week,d.show_name,d.booking_class,d.show_day,
-    e.attendance,e.expected_demand,e.gate_revenue::text,
+    e.attendance,e.expected_demand,e.gate_revenue::text,e.ppv_revenue::text,
     e.venue_cost::text,e.production_cost::text,e.travel_cost::text,
     e.appearance_fees::text,e.total_cost::text,e.net_result::text,
     e.incremental_cash::text,cs.crowd_response,
@@ -487,6 +487,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     name:s.show_name??(s.booking_class==="PREMIUM"?"Premium event":"Weekly show"),
     bookingClass:s.booking_class,attendance:s.attendance,expectedDemand:s.expected_demand,
     gateRevenue:Number(s.gate_revenue),venueCost:Number(s.venue_cost),
+    ...(s.ppv_revenue==null?{}:{ppvRevenue:Number(s.ppv_revenue)}),
     productionCost:Number(s.production_cost),travelCost:Number(s.travel_cost),
     appearanceFees:Number(s.appearance_fees),totalCost:Number(s.total_cost),
     netResult:Number(s.net_result),incrementalCash:Number(s.incremental_cash),

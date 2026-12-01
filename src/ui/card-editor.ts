@@ -1279,7 +1279,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       [{recognition:person.recognition,popularity:person.popularity,presentation:person.presentation}]:[];
     });
     const frozen=!dirty&&view.ready&&eventContext.frozenDemand!=null;
-    const quote=previewEventFinances(eventContext,{people:people.length<=100?people:[],participants:feeEstimate.performers,
+    const bookedTitles=new Set(committedMatches.map(match=>match.championshipId));
+    const titlePrestige=Math.max(0,...view.championships
+     .filter(title=>bookedTitles.has(title.championshipId)).map(title=>title.prestige??0));
+    const quote=previewEventFinances({...eventContext,titlePrestige},{people:people.length<=100?people:[],participants:feeEstimate.performers,
      appearanceFees:feeEstimate.amount,producer:eventContext.producer,
      frozenDemand:frozen?eventContext.frozenDemand:null,
      frozenTicketYield:frozen?eventContext.frozenTicketYield:null});
@@ -1295,7 +1298,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      const occupancy=Math.round(quote.attendance/eventContext.capacity*100);
      for(const [label,value] of [["Expected attendance",count(quote.attendance)],
       ["Venue occupancy",occupancy+"%"],["Tickets to break even",count(quote.breakEven)],
-      ["Ticket revenue",dollars(quote.gate)],["Event costs",dollars(quote.costs)]]){
+      ["Ticket revenue",dollars(quote.gate)],
+      ...((eventContext.premium??eventContext.eventType==="MAJOR")?[["Estimated PPV distribution",dollars(quote.ppv)]]:[]),
+      ["Event costs",dollars(quote.costs)]]){
       const tile=el("div","");tile.append(el("dt","",label),el("dd","",value));figures.append(tile);
      }
      forecast.append(figures);
@@ -1316,7 +1321,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     add("Appearance fees",dollars(feeEstimate.amount)+(feeEstimate.complete?"":" + unknown"));
     if(quote.breakEven>eventContext.capacity||complete&&quote.net<0)
      panel.append(el("p","ppw-card-financial-warning",quote.breakEven>eventContext.capacity?
-      "A sellout would still leave a loss on ticket sales.":"The estimated gate falls short of event costs."));
+      "A sellout would still leave an event loss.":"Estimated event income falls short of event costs."));
     const financials=view.bookingFinancials;
     if(financials&&quote.costs>Math.max(0,financials.cash-(financials.cashReserve??0)))
      panel.append(el("p","ppw-card-financial-warning","Paying these event costs before ticket income would put pressure on your cash reserve."));

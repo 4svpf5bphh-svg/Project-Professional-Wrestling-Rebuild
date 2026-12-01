@@ -595,6 +595,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
      const figures=node("dl","","ppw-planner-finance-figures");
      for(const [label,value] of [
       ["Estimated gate",formatMoney(current.gate)],
+      ...(premium?[["Estimated PPV distribution",formatMoney(current.ppv)]]:[]),
       ["Hire, production and base travel",formatMoney(current.costs)],
       ["Tickets to break even",tickets(current.breakEven)],
       ["Estimated attendance",tickets(current.attendance)+" / "+tickets(currentVenue.capacity)],
@@ -603,7 +604,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
      finance.append(figures);
      if(current.breakEven>currentVenue.capacity)
       finance.append(node("p","Even a sellout falls short of base costs at this ticket price.","ppw-planner-finance-risk"));
-     else if(current.net<0)finance.append(node("p","The projected gate falls short of base costs.","ppw-planner-finance-risk"));
+     else if(current.net<0)finance.append(node("p","Projected event income falls short of base costs.","ppw-planner-finance-risk"));
      const gates=node("details","","ppw-planner-finance-comparison") as HTMLDetailsElement;
      gates.open=open[0]??false;
      gates.append(node("summary","Compare ticket prices"));

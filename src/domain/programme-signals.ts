@@ -35,12 +35,10 @@ export function evaluateProgrammeSignals(
   if(prior>0)repeatPressure+=14*recency(age,8);
   seen.set(activity.signature,prior+1);
  }
- const density=ages.filter(x=>x.age<6);
- const activeWeeks=new Set(density.map(x=>x.activity.weekIndex));
- const currentCount=density.filter(x=>x.age===0).length;
- const repetition=clamp(repeatPressure+
-  Math.max(0,activeWeeks.size-2)*5+
-  Math.max(0,currentCount-1)*6,0,100);
+ const appearancesThisWeek=ages.filter(x=>x.age===0).length;
+ // Weekly visibility carries no repetition cost. Multiple chapters on one
+ // card still create modest saturation, and identical beats age out slowly.
+ const repetition=clamp(repeatPressure+Math.max(0,appearancesThisWeek-2)*3,0,100);
  const recent=ages.filter(x=>x.age<10);
  let weight=0,total=0;
  for(const {activity,age} of recent){

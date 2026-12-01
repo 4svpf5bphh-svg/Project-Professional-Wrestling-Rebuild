@@ -6,7 +6,8 @@ import type {SqlRows} from "./world-operations.js";
 import {worldStaff} from "../domain/world-staff.js";
 import {staffedProductionCost} from "../domain/staff-production.js";
 import {appearancesFromSlots} from "../domain/card-participants.js";
-import {projectShowAudience} from "../domain/show-audience.js";
+import {eventProductionBudget} from "../domain/event-financial-preview.js";
+import {distributorNetPpvRevenue,projectShowAudience} from "../domain/show-audience.js";
 import {originalCompetitionFactor,originalShowSettlement,
  type Competitor,type LocalAudience,
  type ShowTier,type EventType,type TicketStrategy}
@@ -26,12 +27,13 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   media_reach:number|null;audience_potential:number|null;
   wrestling_interest:number|null;spending_index:number|null;
   awareness:number|null;live_strength:number|null;loyalty:number|null;
-  resource_charged:boolean;show_completed:boolean;production_staff_id:string|null;
+  commercial_support:string;resource_charged:boolean;show_completed:boolean;production_staff_id:string|null;
  }>(`
  SELECT w.seed,d.market_id,d.show_day,d.event_type,d.ticket_strategy,d.booking_class,
   d.booking_expected_demand,d.booking_ticket_yield::text,
   d.booking_snapshot_fingerprint,
   p.promotion_id,p.home_market_id,p.tier,p.media_reach,
+  (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::text AS commercial_support,
   v.market_id AS venue_market_id,v.capacity,v.weekly_hire_cost,
   v.status AS venue_status,
   m.audience_potential,m.wrestling_interest,m.spending_index,
@@ -134,28 +136,34 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   worldStaff(x.seed).find(s=>s.staffId===x.production_staff_id)??null;
  if(x.production_staff_id&&!employee)
   throw new Error("Unknown assigned World production employee");
- const efficiency=staffedProductionCost(original.productionCost,employee);
- const quote={...original,productionCost:efficiency.cost,
-  totalCost:original.totalCost-efficiency.saving,
-  netResult:original.netResult+efficiency.saving,
-  incrementalCash:original.incrementalCash+efficiency.saving};
  const audience=projectShowAudience({tier:x.tier,
   eventType:x.booking_class==="PREMIUM"?"MAJOR":"REGULAR",
   mediaReach:x.media_reach,awareness:x.awareness,liveStrength:x.live_strength,
   loyalty:x.loyalty,wrestlingInterest:x.wrestling_interest,
   expectedDemand,averageMatchRating:input.averageMatchRating});
+ const ppvRevenue=distributorNetPpvRevenue(x.tier,audience.ppvBuys);
+ const productionBudget=eventProductionBudget(x.tier,x.event_type,original.venueCost,
+  Math.round(Math.min(x.capacity,expectedDemand)*Number(x.booking_ticket_yield)),
+  Number(x.commercial_support));
+ const production=staffedProductionCost(productionBudget,employee).cost;
+ const savedProduction=original.productionCost-production;
+ const quote={...original,productionCost:production,
+  ...(audience.ppvBuys===null?{}:{ppvRevenue}),
+  totalCost:original.totalCost-savedProduction,
+  netResult:original.netResult+savedProduction+ppvRevenue,
+  incrementalCash:original.incrementalCash+savedProduction+ppvRevenue};
  const inserted=await tx.query<{show_id:string}>(`
  INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,
   attendance,expected_demand,gate_revenue,venue_cost,production_cost,travel_cost,
   appearance_fees,total_cost,net_result,incremental_cash,average_match_rating,
-  audience_format,tv_household_rating,estimated_viewers,ppv_buys)
- VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)
+  audience_format,tv_household_rating,estimated_viewers,ppv_buys,ppv_revenue)
+ VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
  RETURNING show_id`,
  [input.worldId,input.showId,input.promotionId,input.year,input.week,
   quote.attendance,quote.expectedDemand,quote.gateRevenue,quote.venueCost,
   quote.productionCost,quote.travelCost,quote.appearanceFees,quote.totalCost,
   quote.netResult,quote.incrementalCash,input.averageMatchRating,
-  audience.format,audience.householdRating,audience.estimatedViewers,audience.ppvBuys]);
+  audience.format,audience.householdRating,audience.estimatedViewers,audience.ppvBuys,audience.ppvBuys===null?null:ppvRevenue]);
  if(inserted.length!==1)throw new Error("Event economics result not recorded");
  const paid=await tx.query<{promotion_id:string}>(`
   UPDATE ppw_promotions SET cash=cash+$3
@@ -171,10 +179,11 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
    'venueCost',$8::bigint,'productionCost',$9::bigint,
    'travelCost',$10::bigint,'appearanceFees',$11::bigint,
    'attendance',$12::integer,'eventNet',$13::bigint,
-   'venueCapacity',$14::integer,'competitiveDemand',$15::integer))`,
+    'venueCapacity',$14::integer,'competitiveDemand',$15::integer)
+   || CASE WHEN $16::bigint IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('ppvRevenue',$16::bigint) END)`,
  [input.worldId,input.year,input.week,input.promotionId,input.showId,
   quote.incrementalCash,quote.gateRevenue,quote.venueCost,quote.productionCost,
   quote.travelCost,quote.appearanceFees,quote.attendance,quote.netResult,
-  x.capacity,Math.round(expectedDemand*factor)]);
+  x.capacity,Math.round(expectedDemand*factor),audience.ppvBuys===null?null:ppvRevenue]);
  return quote;
 }

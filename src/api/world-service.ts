@@ -1,3 +1,4 @@
+import {vacatePromotionChampionship,type VacateChampionshipInput} from "../db/championship-vacancies.js";
 import {saveCareerProject,type CareerProjectEdit} from "../db/career-projects.js";
 import {readBackstagePromiseBook,type PromiseBookCursor,type PromiseBookView} from "../db/backstage-promise-book.js";
 import {readTournamentWorkspace,createTournament,cancelTournament,type CreateTournamentInput,type CancelTournamentInput}
@@ -625,6 +626,12 @@ export async function createChampionshipAsActor(context:WorldApiContext,
  validate(context.actor.playerId,"actor");validateMutation(input);
  validate(input.promotionId,"promotion");
  return createPromotionChampionship(context.pool,{...input,playerId:context.actor.playerId});
+}
+export async function vacateChampionshipAsActor(context:WorldApiContext,
+ input:Omit<VacateChampionshipInput,"playerId">){
+ validate(context.actor.playerId,"actor");validateMutation(input);
+ validate(input.promotionId,"promotion");validate(input.championshipId,"championship");
+ return vacatePromotionChampionship(context.pool,{...input,playerId:context.actor.playerId});
 }
 export async function championshipHistoryAsActor(context:WorldApiContext,
  worldId:string,promotionId:string,titlePromotionId:string,

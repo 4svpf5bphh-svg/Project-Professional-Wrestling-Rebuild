@@ -159,7 +159,7 @@ test("two promotions resolve, certify and publish after restart without double c
    SELECT heat,repetition FROM ppw_programmes
    WHERE world_id=$1 AND promotion_id=$2`,[worldId,promotions[0]!]);
   assert.equal(programmes.length,1);
-  assert.equal(programmes[0]!.repetition,6,"Same-week match and angle apply original activity-density pressure");
+  assert.equal(programmes[0]!.repetition,0,"A distinct match and angle can advance the story on the same card");
   assert.ok(programmes[0]!.heat>50);
   assert.equal((await read<{n:string}>(
    "SELECT count(*)::text AS n FROM ppw_show_resolutions WHERE world_id=$1",[worldId]
@@ -176,7 +176,7 @@ test("two promotions resolve, certify and publish after restart without double c
   const finalProgramme=await read<{repetition:number}>(
    "SELECT repetition FROM ppw_programmes WHERE world_id=$1 AND promotion_id=$2",
    [worldId,promotions[0]!]);
-  assert.equal(finalProgramme[0]!.repetition,6,"World retry must never double-apply match and angle activity");
+  assert.equal(finalProgramme[0]!.repetition,0,"World retry must never duplicate the match or angle");
   const activity=await read<{kind:string;week_index:number;signature:string}>(
    "SELECT kind,week_index,signature FROM ppw_programme_resolved_activities WHERE world_id=$1",
    [worldId]);

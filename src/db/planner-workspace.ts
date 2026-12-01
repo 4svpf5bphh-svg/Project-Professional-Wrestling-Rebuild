@@ -63,7 +63,7 @@ export interface PlannerView {
  activeProgrammes:ActiveProgrammeOutline[];homeMarketId:string|null;eventPosterStyle?:string|null;broadcastPackage?:string|null;
  venues:PlannerVenue[];weeks:PlannerWeek[];venuePressure:PlannerVenuePressure[];
  broadcastSlot:BroadcastPlannerSlot|null;
- eventFinance?:{tier:ShowTier;mediaReach:number};
+ eventFinance?:{tier:ShowTier;mediaReach:number;commercialSupport?:number};
 }
 const id=(s:unknown):s is string=>typeof s==="string"&&s.trim().length>0&&s.length<=200;
 function checkScope(s:PlannerScope){
@@ -76,7 +76,7 @@ type Owner={world_name:string;promotion_name:string;year:number;week:number;
  revision:string|number;booking_open:boolean;cadence:number;
  premium_plan_start_year:number;annual_plans:unknown;
  major_interval:number|null;home_market_id:string|null;event_poster:string|null;
- economics_tier:ShowTier|null;economics_reach:number|null;
+ economics_tier:ShowTier|null;economics_reach:number|null;economics_support:string|null;
  broadcast_package:string|null;creative_outline:unknown;active_programmes:unknown;
  broadcast_slot:{offerCode:string;day:number|null;hour:number|null;
  startWeekIndex:number;endWeekIndex:number}|null};
@@ -90,6 +90,8 @@ async function owner(tx:SqlRows,s:PlannerScope):Promise<Owner>{
   p.home_market_id,
   CASE WHEN w.show_economics_enabled THEN p.tier END AS economics_tier,
   CASE WHEN w.show_economics_enabled THEN p.media_reach END AS economics_reach,
+  CASE WHEN w.show_economics_enabled THEN
+   (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::text END AS economics_support,
   -- Include active storylines even when no future chapter exists yet. This
   -- bounded lateral projection reuses the owner read, not a fifth RPC/query.
   (SELECT coalesce(jsonb_agg(jsonb_build_object(
@@ -311,7 +313,8 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
  return {
   worldName:owned.world_name,promotionName:owned.promotion_name,
   ...(owned.economics_tier&&owned.economics_reach!==null?{
-   eventFinance:{tier:owned.economics_tier,mediaReach:owned.economics_reach}
+   eventFinance:{tier:owned.economics_tier,mediaReach:owned.economics_reach,
+    commercialSupport:Number(owned.economics_support??0)}
   }:{}),
   year:owned.year,week:owned.week,worldRevision:Number(owned.revision),
   creativeOutline,

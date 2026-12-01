@@ -15,6 +15,14 @@ export function certifiedProgrammeBeatSignature(input:{
  if(ids.length===0||ids.length>30||ids.some(x=>!x||x.length>200))
   throw new Error("Invalid certified programme participants");
  let category:string=input.kind;
+ if(input.kind==="MATCH"&&input.payload&&typeof input.payload==="object"){
+  const match=input.payload as {stipulation?:unknown;championshipId?:unknown};
+  const stipulation=typeof match.stipulation==="string"&&match.stipulation!=="STANDARD"?
+   match.stipulation:null;
+  const title=typeof match.championshipId==="string"&&match.championshipId?match.championshipId:null;
+  if(stipulation||title)category+=":stakes:"+createHash("sha256")
+   .update(JSON.stringify([stipulation,title])).digest("hex").slice(0,16);
+ }
  if(input.kind==="SEGMENT"){
   if(!input.payload||typeof input.payload!=="object"||Array.isArray(input.payload))
    throw new Error("Missing certified angle identity");

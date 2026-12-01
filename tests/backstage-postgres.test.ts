@@ -102,14 +102,19 @@ test("Backstage: incoming privacy, reply, booker-authored promise and verified m
    "SELECT person_id,status FROM ppw_backstage_requests WHERE world_id=$1",[worldId]);
   assert.equal(statuses.find(x=>x.person_id===inbox.personId)!.status,"FULFILLED");
   assert.equal(statuses.find(x=>x.person_id!==inbox.personId)!.status,"BROKEN");
-  const penalties=await read<{person_id:string;trust:number}>(
-   "SELECT person_id,trust FROM ppw_backstage_promotion_trust WHERE world_id=$1",[worldId]);
-  assert.deepEqual(penalties.map(x=>[x.person_id,x.trust]),[
-   [inbox.roster.find(x=>x.personId!==inbox.personId)!.personId,47]]);
-  const morale=await read<{person_id:string;morale:number}>(
-   "SELECT person_id,morale FROM ppw_people WHERE world_id=$1",[worldId]);
-  assert.ok(morale.every(x=>x.morale===20),"Chat never earns global morale");
+  const trust=()=>read<{person_id:string;trust:number}>(
+   "SELECT person_id,trust FROM ppw_backstage_promotion_trust WHERE world_id=$1 ORDER BY person_id",[worldId]);
+  const known=await trust();
+  assert.equal(known.find(x=>x.person_id===inbox.personId)!.trust,52);
+  assert.equal(known.find(x=>x.person_id!==inbox.personId)!.trust,47);
+  const readMorale=()=>read<{person_id:string;morale:number}>(
+   "SELECT person_id,morale FROM ppw_people WHERE world_id=$1 ORDER BY person_id",[worldId]);
+  const morale=await readMorale();
+  assert.equal(morale.find(x=>x.person_id===inbox.personId)!.morale,22);
+  assert.equal(morale.find(x=>x.person_id!==inbox.personId)!.morale,20);
   assert.equal((await withWorldTransaction(db.pool,tx=>settleBackstagePromises(tx,worldId,4))).settled,0);
+  assert.deepEqual(await trust(),known);
+  assert.deepEqual(await readMorale(),morale);
   const last=await readPortablePersonaWorkspace(db.pool,scope);
   assert.equal(last.conversations[0]!.status,"FULFILLED");
   // A wrestler-initiated creative request is fulfilled only by an authored,

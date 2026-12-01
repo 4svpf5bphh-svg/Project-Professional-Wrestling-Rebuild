@@ -63,7 +63,7 @@ export async function resolveCanonicalShow(
    throw new Error("Canonical show week differs from World resolution");
   const segments=await readCanonicalSegmentContextsInTransaction(tx,input);
   const completed=assembleArchivedShowResolution(projection,segments,input.resolutionId);
-  const facts=deriveCompletedMatchReportFacts(projection);
+  const facts=deriveCompletedMatchReportFacts(projection,completed.ratings);
   const gorilla=await calculateGorillaShow(tx,world[0]!.seed,completed.receipt,facts);
   const receipt=gorilla?{...completed.receipt,crowdResponse:gorilla.crowdAfter}:completed.receipt;
   const stories=segments.map(({segment,performers})=>{
@@ -76,14 +76,9 @@ export async function resolveCanonicalShow(
    tx,receipt,completed.evidence,stories);
   if(recorded==="RECORDED"){
    // One immutable batch in the same World transaction as completed results.
-   const certifiedInjuries=await recordCompletedMatchReportFactsInTransaction(tx,projection);
+   const certifiedInjuries=await recordCompletedMatchReportFactsInTransaction(tx,projection,facts);
    await recordRoadAgentReport(tx,world[0]!.seed,receipt,facts);
    if(gorilla)await recordGorillaShow(tx,receipt,gorilla);
-   await settleCompletedProgrammeHistory(tx,{
-    ...input,eventImportance:projection.eventImportance,
-    matches:projection.projections.map(p=>({
-     slotId:p.slotId,executionQuality:p.score.executionQuality})),
-   },receipt);
    await settleCanonicalAuthoredTurns(tx,input,segments);
    await settleCertifiedStableStories(tx,input,segments);
    if(projection.titleBookings.length)
@@ -95,11 +90,15 @@ export async function resolveCanonicalShow(
    await settleCanonicalSinglesCareerConsequences(tx,projection);
    await settleCanonicalTagCareerConsequences(tx,projection);
    await settleMultiIndividualCareerConsequences(tx,projection);
+   await settleCompletedProgrammeHistory(tx,{
+    ...input,eventImportance:projection.eventImportance,
+    matches:projection.projections.map(p=>({
+     slotId:p.slotId,executionQuality:p.score.executionQuality})),
+   },receipt);
    // A genuine recorded audience reaction changes performer overness in the
    // same transaction, AFTER the original career simulation. No fame/momentum
    // rules are replaced, and an absent promo target never receives credit.
-   const matchStars=new Map(projection.projections.map(x=>
-    [x.slotId,x.score.criticalRatingStars]));
+   const matchStars=completed.ratings;
    const matchLayout=new Map(projection.projections.map(x=>[
     x.slotId,x.multi?.layout??x.tag?.layout??null] as const));
    const changeSet=deriveCertifiedOvernessChanges(
@@ -131,7 +130,9 @@ export async function resolveCanonicalShow(
    );
    await settleCertifiedTalentOvernessInTransaction(tx,input.worldId,changeSet);
    await settleWorkingPartnerships(tx,{
-    ...input,matches:projection.projections.flatMap(p=>{
+    ...input,opponents:projection.projections.flatMap(p=>p.tag||p.multi?[]:[{
+     matchId:p.slotId,executionQuality:p.score.executionQuality,personIds:p.personIds,
+    }]),matches:projection.projections.flatMap(p=>{
      const sides=p.tag?.layout.sides;
      if(!sides||sides.length!==2||![2,3].includes(sides[0]?.participants.length??0)||
       sides[0]!.participants.length!==sides[1]!.participants.length)
@@ -152,7 +153,7 @@ export async function resolveCanonicalShow(
   if(recorded==="RECORDED"&&world[0]!.show_economics_enabled)
    await settleCompletedShowEconomics(tx,{
      ...input,averageMatchRating:Math.round(
-       projection.projections.reduce((sum,m)=>sum+m.score.criticalRatingStars,0)/
+       facts.reduce((sum,m)=>sum+m.ratingStars,0)/
        projection.projections.length*100)/100,
     });
   return recorded;

@@ -12,11 +12,13 @@ import {validateCompletedShowReceipt,type CompletedShowReceipt}
 import {staffShowPresentationBonus} from "../domain/staff-show-presentation.js";
 import type {CompletedMatchEvidence}
  from "../domain/completed-match-evidence.js";
+import {certifiedFinaleDelivered} from "../domain/programme-finales.js";
 import {reactToShowCard,type CrowdBeat} from "../domain/audience-reaction.js";
 type Projection=Awaited<ReturnType<typeof previewArchivedShowMatchScores>>;
 export interface ArchivedShowResolution {
  receipt:CompletedShowReceipt;
  evidence:readonly CompletedMatchEvidence[];
+ ratings:ReadonlyMap<string,number>;
 }
 export function assembleArchivedShowResolution(
  projection:Projection,segments:readonly SegmentCrowdContext[],
@@ -36,7 +38,8 @@ export function assembleArchivedShowResolution(
   const change=(flow?.pacingModifier??0)+(alignment?.modifier??0)+
    (finish?.modifier??0)+(programme?.modifier??0);
   const crowdResponse=Math.round(Math.max(0,Math.min(100,receipt.crowdResponse+change))*10)/10;
-  return {evidence,receipt:{...receipt,crowdResponse},weight:flow?.weight??1};
+  return {evidence,receipt:{...receipt,crowdResponse},weight:flow?.weight??1,
+   baseCrowd:receipt.crowdResponse};
  });
  const scoredSegments=evaluateAuthoredSegmentCrowd(segments);
  const kinds=new Map(segments.map(s=>[s.segment.slotId,s.segment.kind]));
@@ -45,7 +48,12 @@ export function assembleArchivedShowResolution(
    const x=projection.audienceMatches[index]!;
    const title=projection.titleBookings.some(t=>t.slotId===m.matchId)||
     projection.tagTitleBookings.some(t=>t.slotId===m.matchId);
-   return {crowd:m.crowdResponse,position:m.position,kind:"MATCH",technical:x.technical,
+   const payoff=x.memory?.finale&&m.crowdResponse>=67&&
+    projection.projections[index]!.score.executionQuality>=62&&
+    certifiedFinaleDelivered({kind:"MATCH",payoff:x.memory.finale,payload:x.payload,
+     winnerSide:m.actualWinnerSide==="A"||m.actualWinnerSide==="B"?m.actualWinnerSide:null,
+     angleHappened:false,actualFinish:m.actualFinish})?2.5:0;
+   return {crowd:m.crowdResponse,payoff,titlePrestige:x.titlePrestige,position:m.position,kind:"MATCH",technical:x.technical,
     spectacle:x.spectacle,story:x.story,strength:50,tag:x.tag,women:x.women,title,
     mainEvent:index===matches.length-1,heat:x.memory?.heat,repetition:x.memory?.repetition,
     progressed:x.memory?.progressed,
@@ -94,5 +102,11 @@ export function assembleArchivedShowResolution(
    kind:kinds.get(s.slotId)!,outcome:s.outcome,
    crowdResponse:s.crowdResponse,ratingStars:s.ratingStars})),
  });
- return {receipt,evidence:matches.map(m=>m.evidence)};
+ const ratings=new Map(projection.projections.flatMap((match,index)=>{
+  if(!match.score)return [];
+  const lift=receipt.matches[index]!.crowdResponse-matches[index]!.baseCrowd;
+  const correction=lift>=5?.25:lift<=-5?-.25:0;
+  return [[match.slotId,Math.min(5,Math.max(.5,match.score.criticalRatingStars+correction))] as const];
+ }));
+ return {receipt,ratings,evidence:matches.map(m=>m.evidence)};
 }

@@ -4,7 +4,9 @@
 import type {SqlRows} from "./world-operations.js";
 import {originalCareerWeek,type CareerStage,type CareerState,type CareerStatus}
  from "../domain/living-career.js";
-import {originalGeneratedProspect} from "../domain/generated-prospect.js";
+import type {CareerApproach} from "../domain/career-project.js";
+import {authoredPersonaForPerson} from "../domain/generated-prospect-identity.js";
+import {originalGeneratedProspect,prospectRingNameChoices} from "../domain/generated-prospect.js";
 import {publishRetiredStaffCandidates} from "./retired-staff-succession.js";
 import {DeterministicRng,deterministicSeedFromText} from "../simulation/legacy/rng.js";
 type Row={person_id:string;name:string;status:CareerStatus;career_stage:CareerStage|null;
@@ -14,7 +16,7 @@ type Row={person_id:string;name:string;status:CareerStatus;career_stage:CareerSt
  match_craft:number|null;safety:number|null;stamina:number|null;
  presentation:number|null;matches:number;stars:string|number|null};
 const finite=(x:unknown)=>typeof x==="number"&&Number.isFinite(x);
-export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year:number,week:number,mentorLessons:ReadonlySet<string>=new Set()){
+export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year:number,week:number,development:ReadonlyMap<string,CareerApproach>=new Map()){
  if(!worldId||worldId.length>200||!Number.isSafeInteger(year)||year<1||
   !Number.isSafeInteger(week)||week<1||week>52)throw new Error("Invalid career World week");
  const weekIndex=(year-1)*52+week-1;
@@ -92,19 +94,22 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
    status:p.status,wear:p.wear!,popularity:p.popularity!,recognition:p.recognition!,
    skills:{inRingQuality:p.in_ring_quality!,matchCraft:p.match_craft!,
     safety:p.safety!,stamina:p.stamina!,presentation:p.presentation!}};
+  const approach=development.get(p.person_id);
+  const learning=Math.max(.12,1-p.career_experience!/108);
   const change=originalCareerWeek(previous,p.matches,
-   p.stars===null?0:Number(p.stars),mentorLessons.has(p.person_id));
+   p.stars===null?0:Number(p.stars),approach==="MENTORSHIP");
   const rng=new DeterministicRng(deterministicSeedFromText(
    `${clocks[0]!.seed}:${weekIndex}:${p.person_id}:retirement`));
   const retired=change.retirementProbability>0&&rng.chance(change.retirementProbability);
   saved.push({person_id:p.person_id,before_age:p.biological_age!,
    age:change.next.biologicalAge,experience:change.next.careerExperience,
-   career_stage:change.next.careerStage,ring:change.next.skills.inRingQuality,
+   career_stage:change.next.careerStage,ring:Math.min(100,change.next.skills.inRingQuality+(approach==="PROVING_GROUND"?.32*learning:0)),
    craft:change.next.skills.matchCraft,safety:change.next.skills.safety,
-   stamina:change.next.skills.stamina,presentation:change.next.skills.presentation,
+   stamina:change.next.skills.stamina,presentation:Math.min(100,change.next.skills.presentation+(approach==="CHARACTER"?.4*learning:0)),
    // A certified run can introduce an emerging name to the wider audience.
    // The usual crowd, popularity and contract systems still determine value.
-   ...(breakthroughs.has(p.person_id)?{recognition_boost:1.25}:{}),
+   recognition_boost:(breakthroughs.has(p.person_id)?1.25:0)+
+    (approach==="TELEVISION"?.55*Math.max(.12,1-p.recognition!/108):0)||undefined,
    retire:retired,from_stage:p.career_stage});
  }
  if(saved.length){
@@ -176,19 +181,24 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
    [worldId,retired]);
   if(vacated.length){
    await tx.query(`
-    UPDATE ppw_championship_reigns r SET status='ENDED',ended_week_index=$3
+    WITH ended AS (
+    UPDATE ppw_championship_reigns r SET status='ENDED',ended_week_index=$3,end_reason='RETIRED'
     FROM jsonb_to_recordset($2::jsonb) x(
      promotion_id text,championship_id text,reign_id text)
     WHERE r.world_id=$1 AND r.promotion_id=x.promotion_id
      AND r.championship_id=x.championship_id AND r.reign_id=x.reign_id
-     AND r.status='ACTIVE'`,[worldId,JSON.stringify(vacated),weekIndex]);
-   await tx.query(`
+     AND r.status='ACTIVE' RETURNING r.promotion_id,r.championship_id,r.reign_id
+    ), vacant AS (
     UPDATE ppw_championships c SET current_reign_id=NULL
-    FROM jsonb_to_recordset($2::jsonb) x(
-     promotion_id text,championship_id text,reign_id text)
+    FROM ended x
     WHERE c.world_id=$1 AND c.promotion_id=x.promotion_id
      AND c.championship_id=x.championship_id
-     AND c.current_reign_id=x.reign_id`,[worldId,JSON.stringify(vacated)]);
+     AND c.current_reign_id=x.reign_id RETURNING x.*
+    )
+    INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
+    SELECT $1,$4,$5,'CHAMPIONSHIP_VACATED',jsonb_build_object(
+     'promotionId',promotion_id,'championshipId',championship_id,'reignId',reign_id,'reason','RETIRED')
+    FROM vacant`,[worldId,JSON.stringify(vacated),weekIndex,year,week]);
   }
   await tx.query(`UPDATE ppw_tag_team_members SET active=false
    WHERE world_id=$1 AND person_id=ANY($2::text[]) AND active`,[worldId,retired]);
@@ -236,6 +246,19 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
     division:annualIntake?(i===0?"WOMEN":"MEN"):undefined,
     marketIds:market.map(x=>x.market_id)});
   });
+  const candidates=generatedPeople.map(person=>prospectRingNameChoices(person.name));
+  const taken=await tx.query<{name:string}>(`
+   SELECT lower(name) AS name FROM ppw_people
+   WHERE world_id=$1 AND lower(name)=ANY($2::text[])
+  `,[worldId,candidates.flat().map(name=>name.toLowerCase())]);
+  const used=new Set(taken.map(row=>row.name));
+  for(const [i,person] of generatedPeople.entries()){
+   const name=candidates[i]!.find(name=>!used.has(name.toLowerCase()));
+   if(!name)throw new Error("No unique prospect ring name remains in the seeded choices");
+   used.add(name.toLowerCase());
+   person.name=name;
+   person.persona=authoredPersonaForPerson(person);
+  }
   const inserted=await tx.query<{person_id:string}>(`
    INSERT INTO ppw_people(world_id,person_id,name,status,career_stage,
     biological_age,career_experience,development_aptitude,

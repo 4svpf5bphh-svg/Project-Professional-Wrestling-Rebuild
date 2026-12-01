@@ -59,3 +59,14 @@ export function projectShowAudience(x:ShowAudienceInput):ShowAudienceReceipt{
  return {format:"PPV",householdRating:null,estimatedViewers:null,
   ppvBuys:cap(buys,0,x.tier==="GLOBAL"?1600000:base[x.tier]*2)};
 }
+
+/** The model sells a PPV alongside the separate local ticket gate. The
+ * distributor pays a sliding net rate as larger bundles clear at lower rates.
+ * Marginal payout remains positive and does not depend on event spending. */
+export function distributorNetPpvRevenue(tier:ShowTier,buys:number|null):number{
+ if(buys===null)return 0;
+ if(!Number.isSafeInteger(buys)||buys<0||!Object.hasOwn(PPV_TIER_BASE_BUYS,tier))
+  throw new Error("Invalid pay-per-view settlement");
+ const netPerBuy={GLOBAL:1.4,NATIONAL:1.35,RISING:1.3,INDEPENDENT:1.2,LOCAL:1.1}[tier];
+ return Math.round(buys*netPerBuy/(1+buys/PPV_TIER_BASE_BUYS[tier]));
+}

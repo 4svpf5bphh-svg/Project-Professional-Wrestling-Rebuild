@@ -807,7 +807,9 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     card.append(summary);
     const body=el("div","ppw-business-show-detail");
     for(const [label,n] of [
-     ["Gate revenue",show.gateRevenue],["Venue",-show.venueCost],
+     ["Gate revenue",show.gateRevenue],
+     ...(show.ppvRevenue===undefined?[]:[["Net PPV distribution",show.ppvRevenue] as const]),
+     ["Venue",-show.venueCost],
      ["Production",-show.productionCost],["Travel",-show.travelCost],
      ["Appearance fees",-show.appearanceFees],
      ["Total event costs",-show.totalCost],

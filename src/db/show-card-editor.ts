@@ -122,6 +122,11 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
      AND local.awareness IS NOT NULL AND local.live_strength IS NOT NULL AND local.loyalty IS NOT NULL
      THEN jsonb_build_object('tier',p.tier,'mediaReach',p.media_reach,'marketId',d.market_id,
       'eventType',d.event_type,'ticketStrategy',d.ticket_strategy,'capacity',v.capacity,
+      'premium',d.booking_class='PREMIUM',
+      'eventPrestige',coalesce((SELECT series.earned_prestige FROM ppw_show_series series
+       WHERE series.world_id=d.world_id AND series.promotion_id=d.promotion_id
+        AND series.series_id=d.show_series_id AND series.active),0),
+      'commercialSupport',coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0),
       'weeklyHireCost',v.weekly_hire_cost,'away',d.market_id<>p.home_market_id,
       'market',jsonb_build_object('audiencePotential',mkt.audience_potential,
        'wrestlingInterest',mkt.wrestling_interest,'spendingIndex',mkt.spending_index),
@@ -419,10 +424,10 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
   if(activeProgrammes.length>100)throw new Error("Too many active programmes");
   const titles=await tx.query<{
    championship_id:string;name:string;division:"SINGLES"|"TAG";
-   booking_division:"MEN"|"WOMEN"|null;
+   booking_division:"MEN"|"WOMEN"|null;prestige:number|null;
    holder_name:string|null;holder_id:string|null;current_reign_id:string|null;
   }>([
-   "SELECT c.championship_id,c.name,c.division,c.current_reign_id,c.booking_division,",
+   "SELECT c.championship_id,c.name,c.division,c.current_reign_id,c.booking_division,c.prestige,",
    "COALESCE(p.name,t.name) AS holder_name,r.person_id AS holder_id",
    "FROM ppw_championships c",
    "LEFT JOIN ppw_championship_reigns r ON r.world_id=c.world_id",
@@ -573,6 +578,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
     workingConnections:Array.isArray(p.working_connections)?p.working_connections:[]})),
    championships:titles.map(c=>({championshipId:c.championship_id,
     name:c.name,division:c.division,
+    ...(show.event_finance?{prestige:c.prestige??0}:{}),
     bookingDivision:c.booking_division,holderName:c.holder_name,
     holderId:c.holder_id,vacant:c.current_reign_id===null})),
    programmes:activeProgrammes.map(p=>{

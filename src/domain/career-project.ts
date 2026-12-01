@@ -31,6 +31,18 @@ export interface CareerObservation {
  result:"WIN"|"LOSS"|null;
  response:"CONNECTED"|"MIXED"|"COOL";
  matchCraftLesson:boolean;
+ development?:Exclude<CareerApproach,"MENTORSHIP">;
+}
+export const careerDevelopmentLabel={
+ TELEVISION:"Wider recognition",PROVING_GROUND:"In-ring lesson",CHARACTER:"Stronger presentation"
+} as const;
+
+export function earnedCareerDevelopment(approach:CareerApproach,observation:CareerObservation,execution:number|null){
+ if(approach==="MENTORSHIP")return observation.matchCraftLesson?approach:null;
+ if(approach==="PROVING_GROUND")return observation.result==="LOSS"&&observation.crowd>=60&&
+  (observation.stars??0)>=2.75&&(execution??0)>=64?approach:null;
+ if(observation.response!=="CONNECTED")return null;
+ return approach==="CHARACTER"&&observation.kind!=="ANGLE"?null:approach;
 }
 export interface CareerProject {
  approach:CareerApproach;

@@ -233,7 +233,7 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
   "WHEN NOT p.had_deal THEN 'CONTRACT_UNAVAILABLE'",
   "WHEN NOT p.had_nonmedical_slot THEN 'MEDICAL_UNAVAILABLE'",
   "ELSE 'EXTERNAL_BOOKING_UNAVAILABLE' END,",
-  "trust_delta=CASE WHEN NOT p.fulfilled AND p.title_available AND p.first_opportunity IS NOT NULL THEN -3 ELSE 0 END,",
+  "trust_delta=CASE WHEN p.fulfilled THEN 2 WHEN NOT p.fulfilled AND p.title_available AND p.first_opportunity IS NOT NULL THEN -3 ELSE 0 END,",
   "settled_week_index=$2,first_opportunity_week_index=p.first_opportunity,read_week_index=NULL",
   "FROM promises p WHERE r.world_id=$1 AND r.request_id=p.request_id",
   "AND (p.fulfilled OR r.due_week_index<=$2)",
@@ -244,20 +244,24 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
  ].join(" "),[worldId,weekIndex]);
  if(rows.length>512)throw new Error("Backstage promise settlement overflow");
  if(!rows.length)return {settled:0,broken:0};
- const penalties=rows.filter(row=>row.trust_delta<0);
- if(penalties.length){
+ const assessed=rows.filter(row=>row.trust_delta!==0);
+ if(assessed.length){
   // One batched upsert keyed by promotion AND person. The same wrestler can
   // work in several feds without an unrelated promoter's trust suffering.
   await tx.query([
+   "WITH outcomes AS (SELECT * FROM jsonb_to_recordset($2::jsonb) AS x(",
+   "promotion_id text,person_id text,trust_delta integer)), rewarded AS (",
+   "UPDATE ppw_people SET morale=least(100,morale+2)",
+   "WHERE world_id=$1 AND morale IS NOT NULL",
+   "AND person_id IN(SELECT person_id FROM outcomes WHERE trust_delta>0))",
    "INSERT INTO ppw_backstage_promotion_trust(world_id,promotion_id,person_id,trust)",
    "SELECT $1,x.promotion_id,x.person_id,",
-   "greatest(0,50+sum(x.trust_delta))",
-   "FROM jsonb_to_recordset($2::jsonb) AS x(",
-   "promotion_id text,person_id text,trust_delta integer)",
+   "50+greatest(-50,least(2,sum(x.trust_delta)))",
+   "FROM outcomes x",
    "GROUP BY x.promotion_id,x.person_id",
    "ON CONFLICT(world_id,promotion_id,person_id) DO UPDATE",
-   "SET trust=greatest(0,ppw_backstage_promotion_trust.trust+EXCLUDED.trust-50)"
-  ].join(" "),[worldId,JSON.stringify(penalties)]);
+   "SET trust=least(100,greatest(0,ppw_backstage_promotion_trust.trust+EXCLUDED.trust-50))"
+  ].join(" "),[worldId,JSON.stringify(assessed)]);
  }
  await tx.query([
   "INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)",
@@ -270,7 +274,7 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
   "assessment_reason text,trust_delta integer)"
  ].join(" "),[worldId,Math.floor(weekIndex/52)+1,weekIndex%52+1,JSON.stringify(rows)]);
  await publishCareerAnnouncementOutcomes(tx,worldId,weekIndex,rows.filter(r=>r.public_title).map(r=>r.request_id));
- return {settled:rows.length,broken:penalties.length};
+ return {settled:rows.length,broken:rows.filter(row=>row.trust_delta<0).length};
 }
 /** Original PPW cadence: one new private discussion per promotion/week,
  * at most three outstanding. Role grievances require four verified matches

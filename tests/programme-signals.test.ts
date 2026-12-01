@@ -18,3 +18,11 @@ test("invalid future events fail closed and no stories leave heat unknown",()=>{
  assert.throws(()=>evaluateProgrammeSignals([a(6)],4),/Invalid completed/);
  assert.ok(evaluateProgrammeSignals([a(0)],9).heat!<50);
 });
+
+test("six distinct weekly chapters build heat without weekly presence becoming repetition",()=>{
+ const fresh=evaluateProgrammeSignals(Array.from({length:6},(_,week)=>a(week,"chapter-"+week)),5);
+ const stale=evaluateProgrammeSignals(Array.from({length:6},(_,week)=>a(week)),5);
+ assert.equal(fresh.repetition,0);
+ assert.ok(stale.repetition>=40);
+ assert.ok(fresh.heat!-stale.heat!>=10);
+});

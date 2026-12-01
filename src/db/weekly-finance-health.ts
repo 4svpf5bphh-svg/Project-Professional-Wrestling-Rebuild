@@ -2,7 +2,7 @@ import type {SqlRows} from "./world-operations.js";
 
 /** Finalise original PPW finances ONCE, during the World-locked rollover.
  *
- * A bounded four-week ledger window measures AI cash runway across its
+ * A bounded four-week ledger window measures cash runway across the
  * operating cadence. The displayed weekly net is still the exact current week. Reads no historical shows, whole World blobs or per-wrestler rows.
  * Player-owned queries subsequently read p.last_weekly_net/runway_weeks.
  * World-command rollback/replay makes the changes atomic and exactly once.
@@ -38,15 +38,14 @@ export async function settleWeeklyPromotionHealth(
   ), operating AS (
   SELECT promotion_id,
    COALESCE(sum(weekly_net) FILTER(WHERE year=$2 AND week=$3),0)::bigint AS net,
-   sum(weekly_net)/$6::numeric AS cycle_net
+   avg(weekly_net) AS cycle_net
   FROM weekly_events GROUP BY promotion_id
  ), base AS (
    SELECT p.promotion_id,p.cash,p.financial_distress AS old_distress,
     COALESCE(e.net,0::bigint) AS net,
-    CASE WHEN p.management_mode='AI' AND NOT EXISTS(
-     SELECT FROM ppw_promotion_controls c WHERE c.world_id=p.world_id
-      AND c.promotion_id=p.promotion_id AND c.active)
-    THEN COALESCE(e.cycle_net,0) ELSE COALESCE(e.net,0) END AS assessment_net
+    CASE WHEN e.net<0 AND p.cash<=2*abs(e.net) THEN
+      least(e.net,coalesce(e.cycle_net,e.net))
+     ELSE coalesce(e.cycle_net,0) END AS assessment_net
    FROM ppw_promotions p
    LEFT JOIN operating e ON e.promotion_id=p.promotion_id
    WHERE p.world_id=$1 AND p.lifecycle NOT IN ('DORMANT','CLOSED')
@@ -87,7 +86,7 @@ export async function settleWeeklyPromotionHealth(
   )
   SELECT (SELECT count(*)::integer FROM updated) AS evaluated,
    (SELECT count(*)::integer FROM changes) AS distress_changes
- `,[worldId,year,week,Math.floor(first/52)+1,first%52+1,index-first+1]);
+ `,[worldId,year,week,Math.floor(first/52)+1,first%52+1]);
  if(rows.length!==1)throw new Error("Weekly finance health settlement failed");
  return {evaluated:rows[0]!.evaluated,distressChanges:rows[0]!.distress_changes};
 }

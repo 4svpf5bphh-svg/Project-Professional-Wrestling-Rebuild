@@ -642,13 +642,16 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    show.economics.bookedDemand===undefined?"Recorded event attendance":
     show.economics.bookedDemand.toLocaleString("en-GB")+" tickets in demand when confirmed, before venue capacity and weekly competition");
   fact("TICKET GATE",usd(show.economics.gateRevenue),"Recorded ticket receipts");
+  if(show.economics.ppvRevenue!==undefined)
+   fact("PPV DISTRIBUTION",usd(show.economics.ppvRevenue),"Net proceeds from certified buys");
   fact("EVENT COST",usd(show.economics.totalCost),
    "Includes venue, production, travel and appearance fees");
   fact("EVENT PROFIT / LOSS",
    (BigInt(show.economics.netResult)<0n?"−$":"$")+
     number(BigInt(show.economics.netResult)<0n?
      (-BigInt(show.economics.netResult)).toString():show.economics.netResult),
-   "Ticket gate less venue, production, travel and appearance fees");
+   show.economics.ppvRevenue===undefined?"Ticket gate less venue, production, travel and appearance fees":
+    "Ticket gate and PPV proceeds less event costs");
  }
  overview.append(scoreWrap,pulseRow,facts);
  if(show.economics?.attendanceBasis){
