@@ -1338,5 +1338,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   }
  }
  void refresh();
- return {refresh};
+ return {refresh,navigate:(next:typeof pane)=>{
+  pane=next;renaming=false;selectedBudget=null;draw();
+ },canNavigate:()=>!!view&&!loading&&!error&&!commercialBusy&&!renameBusy&&!rescueBusy&&!spendingBusy&&!renaming&&!spendingDraft};
 }

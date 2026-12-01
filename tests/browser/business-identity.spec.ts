@@ -36,6 +36,7 @@ test("iPhone Business retains authentic home market, broadcast reach and no-fetc
  });
  await page.goto("/#/business");
  await expect(page.getByRole("heading",{name:"Business"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Operating position"})).toBeVisible();
  await page.goto("/#/finances");
  await expect(page.locator(".ppw-business-pulse>summary")).toHaveText("Talent Manager · Financial outlook");
  await page.locator(".ppw-business-pulse>summary").click();
@@ -84,7 +85,11 @@ test("iPhone Business retains authentic home market, broadcast reach and no-fetc
  await page.getByRole("button",{name:"← Business"}).click();
  await page.goto("/#/finances");
  await expect(page.getByText("BROADCAST REACH")).toBeVisible();
- expect(methods).toEqual(["business","business","business","business","business","business"]);
+ expect(methods).toEqual(["business"]);
+ // A new app launch must re-read the current accounts.
+ await page.reload();
+ await expect(page.getByText("BROADCAST REACH")).toBeVisible();
+ expect(methods).toEqual(["business","business"]);
 });
 
 test("iPhone owner adjusts allocation without spending bank cash or inventing a show",async({page})=>{

@@ -612,9 +612,7 @@ function businessPort(root:HTMLElement,scope:Scope,
    ()=>mountWorldHomePage(root,scope))
  };
 }
-export function mountBusinessPage(root:HTMLElement,scope:Scope){
- const call=createCardClient(scope);
- const isRatings=["#/business/ratings","#/ratings-war"].includes(window.location.hash);
+export function businessPaneForHash(hash:string){
  const businessPanes:Record<string,"OVERVIEW"|"FINANCES"|"COMMERCIAL"|
   "RATINGS"|"STANDING"|"ACTIVITY"|"EVENTS"|"TERRITORIES">={
   "#/business":"OVERVIEW","#/finances":"FINANCES",
@@ -622,7 +620,12 @@ export function mountBusinessPage(root:HTMLElement,scope:Scope){
   "#/business/ratings":"RATINGS",
   "#/business-standing":"STANDING","#/business-activity":"ACTIVITY",
   "#/business-events":"EVENTS","#/business-territories":"TERRITORIES"};
- const startingPane=businessPanes[window.location.hash]??"OVERVIEW";
+ return businessPanes[hash]??"OVERVIEW";
+}
+export function mountBusinessPage(root:HTMLElement,scope:Scope){
+ const call=createCardClient(scope);
+ const isRatings=["#/business/ratings","#/ratings-war"].includes(window.location.hash);
+ const startingPane=businessPaneForHash(window.location.hash);
  const origin=pendingResultsRatingsOrigin;
  pendingResultsRatingsOrigin=null;
  const returning=isRatings&&origin?.worldId===scope.worldId&&

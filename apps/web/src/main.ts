@@ -1,6 +1,6 @@
 import {mountWorldHomePage,mountPlannerPage,mountRosterPage,mountCareerPage,
  mountTalentMarketPage,mountContractsPage,mountPersonaPage,
- mountResultsArchivePage,mountResultsPage,mountBusinessPage,mountStaffPage,mountGorillaPage,mountIndustryPage,mountCollectionPage,mountKayfabePage,mountAchievementsPage,
+ mountResultsArchivePage,mountResultsPage,mountBusinessPage,businessPaneForHash,mountStaffPage,mountGorillaPage,mountIndustryPage,mountCollectionPage,mountKayfabePage,mountAchievementsPage,
  mountCalendarPage,mountProgrammePage,mountChampionshipsPage,mountTournamentsPage,
  mountTagTeamsPage,mountStablesPage,mountWorkingConnectionsPage,
  mountBookingPage as mountBookingPageForHost,consumeProgrammeFocus,
@@ -75,6 +75,8 @@ let activeBooking:ReturnType<typeof bookingHistoryState>|null=null;
 let renderedHash:string|null=null;
 const adjacentWorldRoutes=new Set<HostSection>(["industry","promotions","broadcasts","news","records","hall-of-fame","annual-awards","world-moments"]);
 let worldWorkspace:{root:HTMLElement;session:SessionView;mounted:ReturnType<typeof mountIndustryPage>;enteredAt:number}|null=null;
+const adjacentBusinessRoutes=new Set<HostSection>(["business","finances","commercials","business-standing","business-activity","business-events","business-territories"]);
+let businessWorkspace:{root:HTMLElement;session:SessionView;mounted:ReturnType<typeof mountBusinessPage>;enteredAt:number}|null=null;
 function confirmLeavingBooking(next:HostSection,showId=activeBooking?.ppwBooking.showId??null){
  if(!bookingDirty||(next==="card"&&showId===activeBooking?.ppwBooking.showId))return true;
  if(!window.confirm("You have unsaved changes to this show. Leave without saving?"))
@@ -489,6 +491,16 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   window.scrollTo(0,0);if(moveFocus)view.focus({preventScroll:true});return;
  }
  worldWorkspace=null;
+ if(businessWorkspace&&adjacentBusinessRoutes.has(section)&&businessPaneForHash(location.hash)!=="RATINGS"&&
+    businessWorkspace.session===session&&businessWorkspace.root.isConnected&&
+    businessWorkspace.root.classList.contains("ppw-business")&&
+    Date.now()-businessWorkspace.enteredAt<30_000&&businessWorkspace.mounted.canNavigate()){
+  const view=businessWorkspace.root;
+  view.setAttribute("aria-label",HOST_SECTIONS.find(entry=>entry.id===section)!.label);
+  businessWorkspace.mounted.navigate(businessPaneForHash(location.hash));
+  window.scrollTo(0,0);if(moveFocus)view.focus({preventScroll:true});return;
+ }
+ businessWorkspace=null;
  // A fresh mounted viewport prevents slow replies from an abandoned desk
  // replacing the next screen. No extra RPC or global store is involved.
  const view=el("div","ppw-workspace");
@@ -608,7 +620,12 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   case "contracts":mountContractsPage(view,scope,readContractFocus(location.hash));break;
   case "business":case "finances":case "commercials":case "ratings-war":
   case "business-standing":case "business-activity":case "business-events":
-  case "business-territories":mountBusinessPage(view,scope);break;
+  case "business-territories":{
+   const mounted=mountBusinessPage(view,scope);
+   if(adjacentBusinessRoutes.has(section)&&businessPaneForHash(location.hash)!=="RATINGS")
+    businessWorkspace={root:view,session,mounted,enteredAt:Date.now()};
+   break;
+  }
   case "staff":mountStaffPage(view,scope);break;
   case "gorilla":mountGorillaPage(view,scope);break;
   case "showtime":case "admin":{
@@ -708,7 +725,7 @@ async function loadSession(){
  closeCinematic();closeAccountProfile();
  document.querySelector(".ppw-launch-splash")?.remove();
  pendingBackstageThread=null;pendingLegends=null;
- lastRenderedSection=null;backstageReturnSection="home";worldWorkspace=null;
+ lastRenderedSection=null;backstageReturnSection="home";worldWorkspace=null;businessWorkspace=null;
  clearBookingFocus();clearTitleChallengeFocus();clearLegendRevealPortal();
  document.querySelectorAll(".ppw-profile-overlay").forEach(overlay=>overlay.remove());
  drawerExpanded=false;account.inert=game.inert=false;

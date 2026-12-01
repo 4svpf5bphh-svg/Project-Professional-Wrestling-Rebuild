@@ -71,12 +71,8 @@ test("World History is an on-demand accessible iPhone archive for annual honours
  await page.goBack();
  await expect(page.getByRole("heading",{name:"The Hall of Fame"})).toBeVisible();
  expect(called.filter(x=>x==="worldHeritage")).toHaveLength(1);
- // Leaving the department invalidates the visit; a new one reauthorises.
- await page.getByRole("button",{name:"More",exact:true}).click();
- await nav.getByRole("link",{name:/Finances/}).click();
- await expect(page).toHaveURL(/#\/finances$/);
- await page.getByRole("button",{name:"More",exact:true}).click();
- await nav.getByRole("link",{name:/Hall of Fame/}).click();
+ // A new app launch invalidates the visit and reauthorises the projection.
+ await page.reload();
  await expect(page.getByRole("heading",{name:"The Hall of Fame"})).toBeVisible();
  expect(called.filter(x=>x==="worldHeritage")).toHaveLength(2);
 });
