@@ -194,7 +194,7 @@ test("a capacity-blocked locked World resumes only after both managers consent t
   const attempt=()=>advancePlaytestWeek(db.pool,worldId,1,1);
   const blocked=await attempt();
   assert.equal(blocked.status,"BLOCKED");
-  assert.ok(blocked.blockers.includes("WRESTLER_WEEK_CAPACITY"));
+  assert.ok(blocked.blockers.some(code=>code==="WRESTLER_WEEK_CAPACITY"));
   const consent=async(i:number,requestId:string)=>{
    const [state]=await read<{revision:string}>("SELECT revision FROM ppw_worlds WHERE world_id=$1");
    const args={worldId,promotionId:promotions[i]!,playerId:players[i]!,targetPromotionId:denied,
