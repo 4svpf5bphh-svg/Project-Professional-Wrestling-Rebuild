@@ -1,3 +1,4 @@
+import {openDisclosure} from "../fixtures/browser-details.js";
 import {test,expect} from "@playwright/test";
 const overview={
  world:{revision:4,name:"Genesis",year:1,week:5,phase:"OPEN",
@@ -1141,7 +1142,7 @@ test("Backstage messages read and archive in place without fetching the entire i
  await page.locator(".ppw-backstage-contact").first().click();
  await page.locator("summary").filter({hasText:"Conversation options"}).click();
  await page.getByRole("button",{name:"Archive conversation"}).click();
- await expect(page.getByRole("button",{name:"Archived",exact:true})).toHaveClass(/ppw-persona-selected/);
+ await expect(page.getByRole("button",{name:"Archive",exact:true})).toHaveClass(/ppw-persona-selected/);
  await expect(page.locator(".ppw-backstage-contact")).toHaveCount(1);
  expect(methods.filter(m=>m==="backstage").length).toBe(initial+1);
  expect(methods.filter(m=>m==="backstageArchive")).toHaveLength(1);
@@ -1966,6 +1967,7 @@ test("iPhone unsaved show authorship survives browser back and can be deliberate
  await editor.getByLabel("Minutes").press("Tab");
  await editor.getByRole("button",{name:"Close card editor"}).click();
  await expect(page.getByText("Unsaved changes")).toBeVisible();
+ await openDisclosure(page,".ppw-card-edit-actions");
  await expect(page.getByRole("button",{name:"Discard unsaved edits"})).toBeVisible();
  page.once("dialog",d=>d.dismiss());
  await page.goBack();
@@ -1973,6 +1975,7 @@ test("iPhone unsaved show authorship survives browser back and can be deliberate
  await expect(page.getByText("Unsaved changes")).toBeVisible();
  expect(calls).not.toContain("save");
  page.once("dialog",d=>d.accept());
+ await openDisclosure(page,".ppw-card-edit-actions");
  await page.getByRole("button",{name:"Discard unsaved edits"}).click();
  await expect(page.getByText("Unsaved changes")).toHaveCount(0);
  await expect(page.getByText("18 / 120 min")).toBeVisible();

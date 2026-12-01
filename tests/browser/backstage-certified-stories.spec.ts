@@ -1,3 +1,4 @@
+import {openDisclosure} from "../fixtures/browser-details.js";
 import {test,expect} from "@playwright/test";
 
 /** Storyline correspondence is an earned channel, not another scripted
@@ -51,6 +52,7 @@ for(const width of [320,390]){
    return r.fulfill({json:{}});
   });
   await page.goto("/#/backstage");
+  await openDisclosure(page,".ppw-backstage-secondary");
   const staffDisagreement=page.getByRole("button",{name:"Staff disagreements"});
   await expect(staffDisagreement).toBeVisible();
   const staffLayout=await staffDisagreement.evaluate(el=>{
@@ -61,6 +63,7 @@ for(const width of [320,390]){
   });
   expect(staffLayout.inside).toBe(true);
   expect(staffLayout.textFits).toBe(true);
+  await openDisclosure(page,".ppw-backstage-secondary");
   await page.getByRole("button",{name:"Storylines"}).click();
   await expect(page.locator('.ppw-backstage-world-contact[data-story-chapter="true"]'))
    .toHaveCount(2);
@@ -172,6 +175,7 @@ for(const width of [320,390]){
    throw Error("Unrequested card RPC: "+input.method);
   });
   await page.goto("/#/backstage");
+  await openDisclosure(page,".ppw-backstage-secondary");
   await page.getByRole("button",{name:"Storylines"}).click();
   await page.getByRole("button",{name:/About that chapter/}).click();
   const thread=page.getByLabel("Message from Character B");

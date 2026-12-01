@@ -4,6 +4,8 @@ import {randomUUID} from "node:crypto";
 import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
+import {setSharedDarkWeekConsent} from "../src/db/shared-dark-week.js";
+import {advancePlaytestWeek} from "../src/db/manual-playtest-week.js";
 import {lockWorldWeek} from "../src/db/world-lock.js";
 import {driveWorldResolution,planNextWorldResolutionAction}
  from "../src/db/world-resolution-pipeline.js";
@@ -162,6 +164,88 @@ test("human-controlled same-day wrestler loss blocks after deterministic proposa
   assert.equal(again.status,"BLOCKED");
   assert.deepEqual(again.steps.map(s=>s.action),["ARBITRATE_OR_REMEDIATE"]);
  }finally{await cleanup(db.pool,worldId).finally(()=>db.close());}
+});
+
+
+test("a capacity-blocked locked World resumes only after both managers consent to the same off-week",{
+ skip:!url?"No disposable PostgreSQL":false
+},async()=>{
+ const db=postgresPool(url!,4),worldId="shared-capacity-"+randomUUID();
+ const players=[worldId+"-a",worldId+"-b"];
+ const read=<T extends Record<string,unknown>>(sql:string,args:unknown[]=[worldId])=>
+  withWorldTransaction(db.pool,tx=>tx.query<T>(sql,args));
+ try{
+  const {promotions,shows,people}=await fixture(db.pool,worldId,"WRESTLER");
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_promotions SET management_mode='HUMAN' WHERE world_id=$1",[worldId]);
+   await tx.query("UPDATE ppw_people SET weekly_service_capacity=1 WHERE world_id=$1 AND person_id=$2",[worldId,people[0]]);
+   await tx.query("UPDATE ppw_booking_drafts SET show_day=4 WHERE world_id=$1 AND draft_id=$2",[worldId,shows[1]]);
+   for(const [i,player] of players.entries()){
+    await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[player]);
+    await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,player]);
+    await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id) VALUES($1,$2,$3)",
+     [worldId,player,promotions[i]]);
+   }
+  });
+  const original=await read("SELECT draft_id,payload FROM ppw_card_slots WHERE world_id=$1 ORDER BY draft_id");
+  const preview=await previewWorldWeekArbitration(db.pool,worldId);
+  const denied=preview.outcomes[0]!.denied.promotionId;
+  assert.equal(preview.outcomes[0]!.reason,"WEEKLY_CAPACITY");
+  const attempt=()=>advancePlaytestWeek(db.pool,worldId,1,1);
+  const blocked=await attempt();
+  assert.equal(blocked.status,"BLOCKED");
+  assert.ok(blocked.blockers.includes("WRESTLER_WEEK_CAPACITY"));
+  const consent=async(i:number,requestId:string)=>{
+   const [state]=await read<{revision:string}>("SELECT revision FROM ppw_worlds WHERE world_id=$1");
+   const args={worldId,promotionId:promotions[i]!,playerId:players[i]!,targetPromotionId:denied,
+    requestId,expectedRevision:Number(state!.revision),approve:true};
+   assert.equal((await setSharedDarkWeekConsent(db.pool,args)).status,"APPLIED");
+   assert.equal((await setSharedDarkWeekConsent(db.pool,args)).status,"REPLAYED");
+  };
+  await consent(0,"first-approval");
+  assert.equal((await attempt()).status,"BLOCKED");
+  assert.deepEqual(await read("SELECT remaining_dates FROM ppw_contracts WHERE world_id=$1"),
+   Array(4).fill({remaining_dates:1}));
+  await consent(1,"second-approval");
+  // A clearance indicates one or more shows may already have charged dates.
+  // It makes the same administrative recovery ineligible, even with consent.
+  await read(`INSERT INTO ppw_week_resource_clearances(
+   world_id,year,week,eligible_promotions,inspected_slots,command_request_id)
+   VALUES($1,1,1,2,2,'interrupted-test-clearance')`);
+  const [revision]=await read<{revision:string}>("SELECT revision FROM ppw_worlds WHERE world_id=$1");
+  await assert.rejects(setSharedDarkWeekConsent(db.pool,{
+   worldId,promotionId:promotions[0]!,playerId:players[0]!,targetPromotionId:denied,
+   requestId:"too-late",expectedRevision:Number(revision!.revision),approve:false
+  }),/approval has closed/);
+  assert.deepEqual(await read("SELECT promotion_id FROM ppw_playtest_dark_weeks WHERE world_id=$1"),[]);
+  await read("DELETE FROM ppw_week_resource_clearances WHERE world_id=$1");
+  let finished=await attempt();
+  for(let i=0;i<3&&finished.status==="LIMIT_REACHED";i++)finished=await attempt();
+  assert.equal(finished.status,"PUBLISHED");
+  const remaining=promotions.find(id=>id!==denied)!;
+  assert.deepEqual(await read("SELECT promotion_id FROM ppw_completed_shows WHERE world_id=$1"),[{promotion_id:remaining}]);
+  assert.deepEqual(await read("SELECT remaining_dates FROM ppw_contracts WHERE world_id=$1 AND promotion_id=$2",[worldId,remaining]),
+   [{remaining_dates:0},{remaining_dates:0}]);
+  assert.deepEqual(await read("SELECT remaining_dates FROM ppw_contracts WHERE world_id=$1 AND promotion_id=$2",[worldId,denied]),
+   [{remaining_dates:1},{remaining_dates:1}]);
+  assert.deepEqual(await read("SELECT status FROM ppw_booking_drafts WHERE world_id=$1 AND promotion_id=$2",[worldId,denied]),
+   [{status:"CANCELLED"}]);
+  assert.deepEqual(await read("SELECT draft_id,payload FROM ppw_card_slots WHERE world_id=$1 ORDER BY draft_id"),original);
+  assert.deepEqual(await read(`SELECT count(*)::integer AS n FROM ppw_ledger_events
+   WHERE world_id=$1 AND event_type='SHARED_DARK_WEEK_RECOVERY'`),[{n:1}]);
+  await assert.rejects(attempt(),/already progressed/);
+  // Past-week consent can never carry forward to the next booking window.
+  await assert.rejects(advancePlaytestWeek(db.pool,worldId,1,2),/unfinished current-week show/);
+
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const table of ["ppw_shared_dark_week_consents","ppw_playtest_dark_weeks",
+    "ppw_promotion_controls","ppw_memberships"])
+    await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id=ANY($1::text[])",[players]);
+  });
+  await cleanup(db.pool,worldId).finally(()=>db.close());
+ }
 });
 
 

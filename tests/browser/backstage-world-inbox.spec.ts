@@ -1,3 +1,4 @@
+import {openDisclosure} from "../fixtures/browser-details.js";
 import {test,expect} from "@playwright/test";
 
 /** The public World news and actual staff channels arrive through the existing
@@ -68,6 +69,7 @@ for(const width of [320,390]){
   await shortcut.click();
   await expect(page).toHaveURL(/#\/backstage\/unread$/);
   await expect(page.locator(".ppw-backstage-world-contact")).toHaveCount(2);
+  await openDisclosure(page,".ppw-backstage-secondary");
   await page.getByRole("button",{name:"Networks"}).click();
   await expect(page.locator(".ppw-backstage-world-contact")).toHaveCount(1);
   await page.getByRole("button",{name:/VibeFlix demands better television/}).click();
@@ -83,6 +85,7 @@ for(const width of [320,390]){
   await expect(page.getByRole("button",{name:"Promise to improve ratings"})).toHaveCount(0);
   await expect.poll(()=>read.length).toBe(1);
   await page.getByRole("button",{name:"Back to messages"}).click();
+  await openDisclosure(page,".ppw-backstage-secondary");
   await page.getByRole("button",{name:"Staff",exact:true}).click();
   await expect(page.locator(".ppw-backstage-world-contact")).toHaveCount(1);
   await page.getByRole("button",{name:/Dr Lena Winters/}).click();
@@ -94,6 +97,7 @@ for(const width of [320,390]){
   await expect(thread).toHaveCSS("background-color","rgb(16, 35, 52)");
   await expect(thread.locator(".ppw-backstage-phone-header")).toHaveCSS("background-color","rgb(16, 35, 52)");
   await page.getByRole("button",{name:"Back to messages"}).click();
+  await openDisclosure(page,".ppw-backstage-secondary");
   await page.getByRole("button",{name:"Free agents",exact:true}).click();
   await expect(page.locator(".ppw-backstage-world-contact")).toHaveCount(1);
   await page.getByRole("button",{name:/Available Prospect/}).click();
@@ -226,6 +230,7 @@ for(const width of [320,390]){
    return r.fulfill({json:{}});
   });
   await page.goto("/#/backstage");
+  await openDisclosure(page,".ppw-backstage-secondary");
   await page.getByRole("button",{name:"Staff",exact:true}).click();
   await page.getByRole("button",{name:/The roster needs a breather/}).click();
   const medical=page.getByLabel("Message from Dr Lena Winters");
@@ -464,6 +469,7 @@ for(const width of [320,390]){
    return r.fulfill({json:{}});
   });
   await page.goto("/#/backstage");
+  await openDisclosure(page,".ppw-backstage-secondary");
   await page.getByRole("button",{name:"Staff disagreements"}).click();
   await expect(page.locator(".ppw-backstage-world-contact")).toHaveCount(1);
   await page.getByRole("button",{name:/Medical and Creative see Toby differently/}).click();
@@ -473,6 +479,7 @@ for(const width of [320,390]){
   await expect(conflict).toContainText("real fatigue or programme changes");
   await expect(page.getByRole("button",{name:"Prioritise medical recovery"})).toHaveCount(0);
   await page.getByRole("button",{name:"Back to messages"}).click();
+  await openDisclosure(page,".ppw-backstage-secondary");
   await page.getByRole("button",{name:"Locker room"}).click();
   const locker=page.locator(".ppw-backstage-contacts .ppw-backstage-contact");
   await expect(locker).toHaveCount(1);
@@ -555,6 +562,7 @@ for(const width of [320,390]){
   const home=page.getByRole("button",{name:"Open Backstage, 1 unread message"});
   await expect(home).toBeVisible();
   await home.click();
+  await openDisclosure(page,".ppw-backstage-secondary");
   await page.getByRole("button",{name:"Locker room"}).click();
   const card=page.getByRole("button",{name:/Joe.*About working with Lance/});
   await expect(card).toBeVisible();
@@ -621,6 +629,7 @@ for(const width of [320,390]){
    return r.fulfill({json:{}});
   });
   await page.goto("/#/backstage");
+  await openDisclosure(page,".ppw-backstage-secondary");
   await page.getByRole("button",{name:"Locker room"}).click();
   await expect(page.locator(".ppw-backstage-world-contact")).toHaveCount(2);
   await page.getByRole("button",{name:/That tag match did not fix things/}).click();
@@ -699,6 +708,7 @@ for(const width of [320,390]){
    return r.fulfill({json:{}});
   });
   await page.goto("/#/backstage");
+  await openDisclosure(page,".ppw-backstage-secondary");
   await page.getByRole("button",{name:"Staff disagreements"}).click();
   await page.getByRole("button",{name:/Medical and Creative see Toby differently/}).click();
   const thread=page.getByLabel("Message from Dr Lena Winters");
@@ -795,6 +805,7 @@ for(const width of [320,390]){
   await expect(thread).toContainText("programme needs to genuinely change or finish");
   await expect(page.getByRole("button",{name:"Refresh the creative programme"})).toHaveCount(0);
   await page.getByRole("button",{name:"Back to messages"}).click();
+  await openDisclosure(page,".ppw-backstage-secondary");
   await page.getByRole("button",{name:"Staff disagreements"}).click();
   await expect(page.locator(".ppw-backstage-world-contact")).toHaveCount(2);
   expect(readCount).toBe(1);
@@ -845,6 +856,7 @@ for(const width of [320,390]){
    return r.fulfill({json:{}});
   });
   await page.goto("/#/backstage");
+  await openDisclosure(page,".ppw-backstage-secondary");
   await page.getByRole("button",{name:"Staff disagreements"}).click();
   await expect(page.locator(".ppw-backstage-world-contact")).toHaveCount(2);
   await page.getByRole("button",{name:/Creative after the staff review/}).click();

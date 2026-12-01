@@ -132,3 +132,7 @@ html[data-ppw-screen=onboarding] body:before,html[data-ppw-screen=onboarding] bo
 #game .ppw-showtime .ppw-admin-world-data{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
 #game .ppw-showtime .ppw-admin-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
 #game .ppw-showtime .ct-panel{padding:0!important;border:0!important;background:none!important}
+
+html[data-ppw-screen="onboarding"] body:has(#game .ppw-access-mark) #account .ppw-shell-logo {
+ display:none;
+}

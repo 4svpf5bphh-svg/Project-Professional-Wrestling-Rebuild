@@ -634,3 +634,48 @@ html[data-ppw-screen=backstage] #game .ppw-messenger :is(.ppw-backstage-world-ac
 html[data-ppw-screen=backstage] #game .ppw-messenger :is(.ppw-backstage-reply-intent,.ppw-backstage-reply-statement){color:#d6e9f5!important}
 html[data-ppw-screen=backstage] #game .ppw-messenger :is(.ppw-gimmick-drawer,.ppw-gimmick-choice,.ppw-gimmick-pitch-controls){background:#14283a!important;color:#edf6ff!important;border-color:#426078!important}
 html[data-ppw-screen=backstage] #game .ppw-messenger :is(.ppw-gimmick-drawer>summary,.ppw-gimmick-intro,.ppw-gimmick-pick-name,.ppw-gimmick-choice strong,.ppw-gimmick-choice small,.ppw-gimmick-choice span){color:#d5e7f3!important}
+
+#game .ppw-messenger-inbox .ppw-backstage-filters {
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+}
+#game .ppw-messenger-inbox .ppw-backstage-filters>button {
+ min-height:44px!important;
+}
+#game .ppw-v22-inbox-search:focus-within {
+ outline:2px solid #96c9f0;
+ outline-offset:2px;
+}
+#game .ppw-messenger-inbox .ppw-v22-inbox-search input.ppw-backstage-inbox-search {
+ outline:0!important;
+ box-shadow:none!important;
+}
+#game .ppw-backstage-secondary-row {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ align-items:start;
+ gap:8px;
+}
+#game .ppw-backstage-secondary>summary {
+ display:list-item;
+ cursor:pointer;
+ min-height:44px;
+ padding:12px 8px;
+ color:#e6f2ff;
+}
+#game .ppw-backstage-secondary-options {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:5px;
+ margin-bottom:8px;
+}
+#game .ppw-backstage-secondary-options button {
+ min-width:0;
+ min-height:44px;
+ white-space:normal;
+ overflow-wrap:anywhere;
+}
+html[data-ppw-screen="backstage"] #game .ppw-backstage-exit {
+ background:#1d394e!important;
+ color:#f2f7ff!important;
+ border-color:#627b93;
+}

@@ -235,3 +235,21 @@ body>.ppw-profile-overlay.ppw-wrestler-profile{background:radial-gradient(ellips
 .ppw-wrestler-profile .ppw-profile-manage-actions button:not(:first-child){background:#183043!important;color:#d5e7f3!important;border-color:#426078!important;box-shadow:none!important}
 
 #game .ppw-championship-desk .ppw-v22-belt-art:not(.ppw-belt-art-fallback){width:100%;max-width:none;height:auto;max-height:180px;object-fit:cover;aspect-ratio:3/2;border-radius:10px;filter:none}
+
+#game .ppw-v22-collection-links {
+ display:grid!important;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,7.25rem),1fr));
+ overflow:visible!important;
+}
+#game .ppw-v22-collection-links>* {
+ min-width:0!important;
+ min-height:44px!important;
+ white-space:normal!important;
+}
+
+.ppw-wrestler-profile .ppw-v22-dossier-hero:has(.ppw-profile-photo-credit-icon) {
+ padding-top:58px;
+}
+.ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-identity {
+ overflow-wrap:anywhere;
+}

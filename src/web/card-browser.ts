@@ -29,7 +29,6 @@ import {mountBusinessDesk,type BusinessPort} from "../ui/business-desk.js";
 import {mountKayfabeDesk} from "../ui/kayfabe-desk.js";
 import {mountAchievementDesk,type TrophyRoomView} from "../ui/achievements-desk.js";
 import {mountStaffDesk,type StaffPort} from "../ui/staff-desk.js";
-import {mountGorillaDesk} from "../ui/gorilla-desk.js";
 import {mountIndustryWorldHub,type IndustryHubPort} from "../ui/industry-world-hub.js";
 import "../ui/industry-world-hub.css";
 import "../ui/legends-vault.css";
@@ -548,11 +547,7 @@ function staffPort(root:HTMLElement,scope:Scope,
   hire:input=>call("hireStaff",input),
   release:input=>call("releaseStaff",input),
   renew:input=>call("renewStaff",input),
-  openGorilla:()=>mountGorillaDesk(root,{
-   load:()=>call("gorillaWorkspace"),
-   save:input=>call("saveGorillaShow",{...input,targetShowId:input.showId}),
-   back:()=>mountStaffDesk(root,staffPort(root,scope,call))
-  }),
+  openGorilla:()=>void mountGorillaPage(root,scope,()=>mountStaffDesk(root,staffPort(root,scope,call))),
   openContracts:personId=>openFocusedContracts(scope,personId),
   openRoster:()=>{window.location.hash=hostSectionHash("roster");},
   openProspect:personId=>openWrestlerDossier(root,scope,call,personId),
@@ -569,7 +564,9 @@ function staffPort(root:HTMLElement,scope:Scope,
    ()=>mountWorldHomePage(root,scope)
  };
 }
-export function mountGorillaPage(root:HTMLElement,scope:Scope,onBack?:()=>void){
+export async function mountGorillaPage(root:HTMLElement,scope:Scope,onBack?:()=>void){
+ const {mountGorillaDesk}=await import("../ui/gorilla-desk.js");
+ if(!root.isConnected)return;
  const call=createCardClient(scope);return mountGorillaDesk(root,{load:()=>call("gorillaWorkspace"),save:input=>call("saveGorillaShow",{...input,targetShowId:input.showId}),back:onBack??(()=>{location.hash=hostSectionHash("staff");})});
 }
 export function mountStaffPage(root:HTMLElement,scope:Scope){

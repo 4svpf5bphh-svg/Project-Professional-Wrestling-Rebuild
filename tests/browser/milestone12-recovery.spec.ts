@@ -10,7 +10,9 @@ import {accessCode,disposableDatabaseUrl,managerId,promotionId,rivalManagerId,
 
 test.skip(!process.env.PPW_M8_DATABASE_URL,"Use a migrated disposable PostgreSQL instance.");
 
-test("signed managers settle sealed bids and mutually choose a dark week before Admin resumes",async({page,browser})=>{
+const reverseTiming=process.env.PPW_M12_REVERSE_OFFERS==="1";
+test("signed managers settle sealed bids and mutually choose a dark week before Admin resumes"+
+ (reverseTiming?" with the other manager submitting first":""),async({page,browser})=>{
  const worldId="m12-signed-"+randomUUID();
  const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
  const db=postgresPool(database);
@@ -60,7 +62,8 @@ test("signed managers settle sealed bids and mutually choose a dark week before 
    const card=(manager:Page,promotion:string,headers:Record<string,string>,method:string,fields={})=>
     manager.request.post(host.origin+"/api/card",{headers,data:{worldId,promotionId:promotion,method,...fields}});
    const staff=worldStaff(8213).find(s=>s.role==="REFEREE")!;
-   for(const [manager,promotion,headers] of [[page,promotionId,crown],[rival,rivalPromotionId,atlas]] as const){
+   const bookers=[[page,promotionId,crown],[rival,rivalPromotionId,atlas]] as const;
+   for(const [manager,promotion,headers] of reverseTiming?bookers.slice().reverse():bookers){
     const bid=async(method:string,fields:Record<string,unknown>)=>{
      const expectedRevision=Number((await world()).revision);
      const response=await card(manager,promotion,headers,method,{...fields,expectedRevision,
@@ -81,7 +84,8 @@ test("signed managers settle sealed bids and mutually choose a dark week before 
    expect(blocked.status()).toBe(409);
    expect(await blocked.json()).toMatchObject({error:expect.stringContaining("unfinished current-week show")});
    expect((await world()).phase).toBe("OPEN");
-   for(const manager of [page,rival]){
+   const signers=reverseTiming?[rival,page]:[page,rival];
+   for(const manager of signers){
     await manager.reload();
     await manager.getByText("Shared World readiness",{exact:true}).tap();
     for(const name of ["Crown Wrestling","Atlas Wrestling"]){
@@ -90,7 +94,7 @@ test("signed managers settle sealed bids and mutually choose a dark week before 
      await expect(manager.getByRole("button",{name:"Withdraw approval for "+name})).toBeVisible();
     }
    }
-   await expect(rival.getByText("Both managers approved a dark week",{exact:true})).toHaveCount(2);
+   await expect(signers[1]!.getByText("Both managers approved a dark week",{exact:true})).toHaveCount(2);
    await page.goto(host.origin+"/#/admin");
    page.once("dialog",dialog=>dialog.accept());
    await page.getByRole("button",{name:"Advance Week",exact:true}).tap();

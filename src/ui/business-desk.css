@@ -645,3 +645,8 @@ html[data-ppw-screen=ratings-war] #game .ppw-ratings-war-return{display:none}
 #game .ppw-ratings-war-head .ppw-v22-world-week:not([data-phase=open]){color:#e6c786}
 #game .ppw-ratings-war-head .ppw-v22-world-week:not([data-phase=open]):before{background:#e6c786}
 #game .ppw-ratings-war-faceoff .ppw-ratings-war-score .ppw-v22-ratings-crest{letter-spacing:0!important}
+
+#game .ppw-v22-rating-tabs a {
+ white-space:normal!important;
+ padding-inline:3px;
+}

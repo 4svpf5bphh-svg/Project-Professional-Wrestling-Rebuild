@@ -132,6 +132,11 @@ test("multiple active human controllers cannot silently skip each other's show",
     [worldId,people[0],promos[0],people[1],promos[1]]);
   });
   await assert.rejects(advancePlaytestWeek(db.pool,worldId,1,1),/unfinished current-week show/);
+  await withWorldTransaction(db.pool,tx=>tx.query(
+   "UPDATE ppw_memberships SET status='INACTIVE' WHERE world_id=$1 AND player_id=$2",
+   [worldId,people[1]]));
+  await assert.rejects(advancePlaytestWeek(db.pool,worldId,1,1),/unfinished current-week show/);
+
   const state=await withWorldTransaction(db.pool,tx=>tx.query<{phase:string}>(
    "SELECT phase FROM ppw_worlds WHERE world_id=$1",[worldId]));
   assert.deepEqual(state,[{phase:"OPEN"}]);

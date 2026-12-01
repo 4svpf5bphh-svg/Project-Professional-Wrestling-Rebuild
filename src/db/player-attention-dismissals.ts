@@ -7,9 +7,11 @@ import {withSqlClient} from "./postgres.js";
 export interface DismissalScope{
  worldId:string;promotionId:string;playerId:string;attentionId:string;
 }
+const sealedBidNotice=(id:string)=>/^(?:staff-bid:staff-employment|commercial-bid:commercial)-[0-9a-f-]{36}$/.test(id);
+
 export async function dismissResolvedOfferAttention(pool:TransactionPool,scope:DismissalScope){
  const {worldId,promotionId,playerId,attentionId}=scope;
- if(typeof attentionId==="string"&&attentionId.startsWith("renewal-result:")){
+ if(typeof attentionId==="string"&&(attentionId.startsWith("renewal-result:")||sealedBidNotice(attentionId))){
   const result=await dismissResolvedAttentionBatch(pool,{worldId,promotionId,playerId,attentionIds:[attentionId]});
   return {dismissed:true,firstDismissal:result.firstDismissals===1};
  }
@@ -281,7 +283,7 @@ export async function dismissResolvedAttentionBatch(pool:TransactionPool,s:{
   (id.startsWith("title-reign:")&&id.length>12&&id.length<=212)||
   /^contract-dates:[1-9][0-9]{0,18}$/.test(id)||
   /^injury-report:[0-9a-f]{32}$/.test(id)||
-   /^medical-clearance:[1-9][0-9]{0,18}:[0-9a-f]{32}$/.test(id);
+   /^medical-clearance:[1-9][0-9]{0,18}:[0-9a-f]{32}$/.test(id)||sealedBidNotice(id);
  if(![worldId,promotionId,playerId].every(x=>
   typeof x==="string"&&x.trim().length>0&&x.length<=200)||
   !Array.isArray(attentionIds)||attentionIds.length<1||attentionIds.length>10||
@@ -412,6 +414,12 @@ export async function dismissResolvedAttentionBatch(pool:TransactionPool,s:{
    "AND contract.status='SIGNED'",
    "AND contract.start_week_index<=(w.year-1)*52+w.week-1",
    "AND contract.expires_week_index>=(w.year-1)*52+w.week-1))",
+   "OR EXISTS (SELECT FROM ppw_sealed_staff_offers b WHERE b.world_id=w.world_id",
+   "AND b.promotion_id=$2 AND b.player_id=$3 AND requested.attention_id='staff-bid:'||b.offer_id",
+   "AND b.status<>'PENDING' AND b.week_index BETWEEN (w.year-1)*52+w.week-4 AND (w.year-1)*52+w.week-2)",
+   "OR EXISTS (SELECT FROM ppw_sealed_commercial_offers b WHERE b.world_id=w.world_id",
+   "AND b.promotion_id=$2 AND b.player_id=$3 AND requested.attention_id='commercial-bid:'||b.offer_id",
+   "AND b.status<>'PENDING' AND b.week_index BETWEEN (w.year-1)*52+w.week-4 AND (w.year-1)*52+w.week-2)",
    "), inserted AS (",
    "INSERT INTO ppw_player_attention_dismissals",
    "(world_id,player_id,promotion_id,attention_id)",

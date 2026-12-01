@@ -1,4 +1,4 @@
-import {sharedWeekReadinessSql,type SharedWeekReadiness} from "./shared-dark-week.js";
+import {beforeWeekClearanceSql,sharedWeekReadinessSql,type SharedWeekReadiness} from "./shared-dark-week.js";
 import {publishedShowSql} from "./published-show-sql.js";
 import {staffPressureSql,staffPressureEvidenceSql} from "./staff-pressure-sql.js";
 import {creativeAdviceSourcesSql,creativeAdviceEvidenceSql} from "./creative-staff-advice.js";
@@ -27,11 +27,15 @@ export interface HomeUpcomingShow{
  broadcastFormat?:ShowAudienceReceipt["format"];
  posterStyle?:string;
 }
+type MarketResultNotice={
+ id:string;name:string;category:"STAFF"|"COMMERCIAL";status:"SIGNED"|"UNAVAILABLE"|"EXPIRED";
+};
 export interface PlayerWorldOverview {
  world:{id:string;name:string;year:number;week:number;day:number;
   phase:string;revision:number;nextLockEpoch:number;serverEpoch:number};
  membership:"ACTIVE"|"INACTIVE"|"NONE";
  sharedWeekReadiness?:SharedWeekReadiness[];
+ sharedDarkRecovery?:boolean;
  promotion:null|{id:string;name:string;tier:string;homeMarketName:string|null;cash:number;debt:number;
     milestoneFrame?:"GOLD"|"PLATINUM"|null;
     promoterPrestige?:{rank:string;earnedCount:number;total:number;prestigeScore:number};
@@ -52,7 +56,7 @@ export interface PlayerWorldOverview {
    development?:OfficeCareerProject;
    programme?:OfficeProgramme;
    promise?:OfficePromise;
-   pendingContractOffers:boolean;plannedShows:number;
+   pendingContractOffers:boolean;plannedShows:number;marketResults?:MarketResultNotice[];
    backstageRequests?:{personId:string;name:string;kind:string}[];
    offerResults?:{id:string;personId:string;name:string;status:"ACCEPTED"|"REJECTED";renewal?:boolean;startWeekIndex?:number|null;counteroffer?:boolean}[];
    dateDecisions?:{id:string;contractId:string;personId:string;name:string;
@@ -94,7 +98,7 @@ export async function readPlayerWorldOverview(
   const rows=await tx.query<{
    world_id:string;world_name:string;year:number;week:number;day:number;
    phase:string;revision:string|number;next_lock_epoch:string;
-   shared_week_readiness:SharedWeekReadiness[]|null;
+   shared_week_readiness:SharedWeekReadiness[]|null;shared_dark_recovery:boolean;
    server_epoch:string;membership_status:"ACTIVE"|"INACTIVE"|null;
    promotion_id:string|null;promotion_name:string|null;tier:string|null;
    home_market_name:string|null;prestige_style:string|null;prestige_metrics:unknown;
@@ -106,6 +110,7 @@ export async function readPlayerWorldOverview(
    pending_backstage:boolean|null;backstage_unread_count:number|null;
    expiring_talent:boolean|null;
    pending_contract_offers:boolean|null;offer_results:unknown;date_decisions:unknown;
+   market_results:MarketResultNotice[]|null;
    backstage_requests:unknown;backstage_results:unknown;business_updates:unknown;
    contract_alerts:unknown;title_news:unknown;injury_news:unknown;
    medical_clearances:unknown;world_stories:unknown;
@@ -121,15 +126,38 @@ export async function readPlayerWorldOverview(
     m.status AS membership_status,
     CASE WHEN m.status='ACTIVE' AND owned.promotion_id IS NOT NULL THEN (
      SELECT jsonb_agg(to_jsonb(recovery_row)) FROM (
-      ${sharedWeekReadinessSql("w.world_id","w.year","w.week","$2")}
+      ${sharedWeekReadinessSql("w.world_id","w.year","w.week","$2","w.phase='RESOLVING'")}
      ) recovery_row HAVING count(*)=2
     ) END AS shared_week_readiness,
+    (owned.promotion_id IS NOT NULL AND w.phase='RESOLVING' AND
+     ${beforeWeekClearanceSql("w.world_id","w.year","w.week")}) AS shared_dark_recovery,
     owned.promotion_id,owned.name AS promotion_name,owned.tier,owned.home_market_name,
      showcase.style AS prestige_style,achievement.prestige_metrics,
      (SELECT style FROM ppw_kp_broadcast_packages WHERE player_id=$2)
       AS broadcast_package_style,
     owned.cash,owned.debt,owned.last_weekly_net,
     owned.runway_weeks,owned.financial_distress,
+    CASE WHEN owned.promotion_id IS NOT NULL THEN (
+     SELECT jsonb_agg(to_jsonb(result)) FROM (
+      SELECT bids.id,bids.name,bids.category,bids.status
+      FROM (
+       SELECT 'staff-bid:'||b.offer_id AS id,b.staff_name AS name,'STAFF' AS category,b.status
+       FROM ppw_sealed_staff_offers b
+       WHERE b.world_id=w.world_id AND b.promotion_id=owned.promotion_id AND b.player_id=$2
+        AND b.week_index BETWEEN (w.year-1)*52+w.week-4 AND (w.year-1)*52+w.week-2
+        AND b.status<>'PENDING'
+       UNION ALL
+       SELECT 'commercial-bid:'||b.offer_id,b.offer_code,'COMMERCIAL',b.status
+       FROM ppw_sealed_commercial_offers b
+       WHERE b.world_id=w.world_id AND b.promotion_id=owned.promotion_id AND b.player_id=$2
+        AND b.week_index BETWEEN (w.year-1)*52+w.week-4 AND (w.year-1)*52+w.week-2
+        AND b.status<>'PENDING'
+      ) bids WHERE NOT EXISTS(SELECT FROM ppw_player_attention_dismissals seen
+       WHERE seen.world_id=w.world_id AND seen.promotion_id=owned.promotion_id
+        AND seen.player_id=$2 AND seen.attention_id=bids.id)
+      ORDER BY bids.category,bids.name,bids.id LIMIT 12
+     ) result
+    ) END AS market_results,
     notices.planned_shows,notices.unprepared_show,
     notices.pending_backstage,notices.backstage_unread_count,
     notices.expiring_talent,notices.pending_contract_offers,
@@ -1024,7 +1052,8 @@ export async function readPlayerWorldOverview(
   const latestShows=last?recent.filter(s=>s.year===last.year&&s.week===last.week)
    .sort((a,b)=>(a.showDay??7)-(b.showDay??7)||a.showId.localeCompare(b.showId)):[];
   return {
-   ...(x.shared_week_readiness?{sharedWeekReadiness:x.shared_week_readiness}:{}),
+   ...(x.shared_week_readiness?{sharedWeekReadiness:x.shared_week_readiness,
+    sharedDarkRecovery:x.shared_dark_recovery}:{}),
    world:{id:x.world_id,name:x.world_name,
     year:x.year,week:x.week,day:x.day,phase:x.phase,
     revision:Number(x.revision),nextLockEpoch:Number(x.next_lock_epoch),
@@ -1052,7 +1081,8 @@ export async function readPlayerWorldOverview(
     cash:Number(x.cash),debt:Number(x.debt),
     lastWeeklyNet:x.last_weekly_net===null?null:Number(x.last_weekly_net),
     runwayWeeks:x.runway_weeks,financialDistress:x.financial_distress,
-    attention:{kpClaimAvailable:x.kp_claim_available===true,
+    attention:{
+    ...(x.market_results?{marketResults:x.market_results}:{}),kpClaimAvailable:x.kp_claim_available===true,
      unseenLegends:Number(x.unseen_legends??0),
      unpreparedShow:x.unprepared_show===true,
      pendingBackstage:x.pending_backstage===true,

@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 import {test,expect} from "@playwright/test";
 import {readFileSync} from "node:fs";
 const approvedHome=readFileSync(new URL("../fixtures/PPW-Home-V22-review.html",import.meta.url),"utf8");
@@ -163,7 +164,16 @@ for(const width of [320,390,1280]){
     const style=async (locator:typeof actual)=>locator.evaluate(e=>({radius:getComputedStyle(e).borderRadius,image:getComputedStyle(e,"::before").backgroundImage}));
     const actualStyle=await style(actual),approvedStyle=await style(approved);
     expect(actualStyle.radius).toBe(approvedStyle.radius);
-    expect(actualStyle.image).toBe(approvedStyle.image);
+    const actualUrl=actualStyle.image.match(/url\("([^"]+)"\)/)?.[1]??"";
+    const approvedData=approvedStyle.image.match(/url\("data:image\/webp;base64,([^"]+)"\)/)?.[1]??"";
+    expect(actualUrl).toMatch(/\/branding\/arena-pulse\/home-(arena|championship)\.webp$/);
+    expect(approvedData.length).toBeGreaterThan(0);
+    const asset=await page.request.get(actualUrl);
+    expect(asset.ok()).toBe(true);
+    const digest=(bytes:Buffer)=>createHash("sha256").update(bytes).digest("hex");
+    expect(digest(await asset.body())).toBe(digest(Buffer.from(approvedData,"base64")));
+    expect(actualStyle.image.replace(/url\("[^"]+"\)/,""))
+     .toBe(approvedStyle.image.replace(/url\("[^"]+"\)/,""));
    }
   }
   await reference.close();

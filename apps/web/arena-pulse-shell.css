@@ -104,3 +104,10 @@ html[data-ppw-screen=backstage] #game{padding-top:env(safe-area-inset-top)}
 .ppw-bottom-navigation.ppw-dock-compact:not(:focus-within){padding:2px}
 .ppw-bottom-navigation.ppw-dock-compact:not(:focus-within) .ppw-bottom-tab{min-height:44px;padding:0}
 #game .ppw-home .ppw-home-brief{background:#14283a!important;border-color:#426078!important;box-shadow:none!important;color:#edf6ff!important}
+
+html:has(.ppw-bottom-navigation) {
+ scroll-padding-bottom:calc(94px + env(safe-area-inset-bottom));
+}
+html[data-ppw-screen="backstage"] {
+ scroll-padding-bottom:env(safe-area-inset-bottom);
+}

@@ -369,10 +369,10 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    const feedback=el("p","ppw-home-small");feedback.setAttribute("role","status");
    for(const manager of overview.sharedWeekReadiness){
     const row=el("div","ppw-home-recovery-row");
-    row.append(el("strong","",manager.name),el("p","ppw-home-small",manager.ready?
-     "Card confirmed":manager.approvals===2?"Both managers approved a dark week":
+    row.append(el("strong","",manager.name),el("p","ppw-home-small",
+     manager.approvals===2?"Both managers approved a dark week":manager.ready?"Card confirmed":
      !manager.available?"Manager unavailable":"Card needs attention"));
-    if(bookingOpen&&!manager.ready&&!manager.submitted){
+    if((bookingOpen&&!manager.ready&&!manager.submitted)||overview.sharedDarkRecovery){
      const approve=!manager.approvedByYou;
      const action=actionButton("primary",approve?"Approve dark week":"Withdraw approval",async()=>{
       if(approve&&!window.confirm("Approve a dark week for "+manager.name+

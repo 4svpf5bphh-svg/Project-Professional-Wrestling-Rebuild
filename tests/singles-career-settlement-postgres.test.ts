@@ -133,6 +133,60 @@ test("certified singles wins and protected losses persist once, rollback cleanly
     "SELECT career_experience FROM ppw_people WHERE world_id=$1 ORDER BY person_id",[worldId]);
    assert.deepEqual(careers,[{career_experience:50.13},{career_experience:50.13}]);
   });
+  await withWorldTransaction(db.pool,async tx=>{
+   const next="mixed-card",unsignedDraft="uncompleted-week";
+   const extras=["field-winner","tag-partner","tag-loser"];
+   const all=[winner,loser,...extras];
+   await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,career_stage,biological_age,
+    career_experience,development_aptitude,wear,popularity,recognition,
+    in_ring_quality,match_craft,safety,stamina,presentation)
+    SELECT $1,id,id,'PRIME',28,50,65,9,50,58,84,78,88,80,77
+    FROM unnest($2::text[]) id`,[worldId,extras]);
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status)
+    VALUES($1,$2,$3,1,2,'SUBMITTED'),($1,$4,$3,1,2,'DRAFT')`,
+    [worldId,next,promotionId,unsignedDraft]);
+   await tx.query(`INSERT INTO ppw_completed_shows(
+    world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+    VALUES($1,$2,$3,1,2,'mixed-receipt',75,'{}',repeat('b',64))`,[worldId,promotionId,next]);
+   const slots=[
+    {id:"legacy",rating:2,people:[winner,loser],finish:"CLEAN_PIN",winningSide:"A"},
+    {id:"draw",rating:4,people:[winner,loser],finish:"TIME_LIMIT_DRAW",winningSide:null},
+    {id:"field",rating:3,people:[winner,extras[0],extras[1]],finish:"CLEAN_PIN",winningSide:"B"},
+    {id:"tag",rating:5,people:[winner,extras[1],loser,extras[2]],finish:"CLEAN_PIN",winningSide:"A"},
+   ];
+   for(const [position,bout] of slots.entries()){
+    await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+     VALUES($1,$2,$3,$4,'MATCH',$5::jsonb)`,
+     [worldId,next,bout.id,position,JSON.stringify({participants:bout.people.map(personId=>({personId}))})]);
+    await tx.query(`INSERT INTO ppw_completed_show_matches(
+     world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side)
+     VALUES($1,$2,$3,$4,75,$5,$6)`,[worldId,next,bout.id,position,bout.finish,bout.winningSide]);
+    await tx.query(`INSERT INTO ppw_completed_match_report_facts(
+     world_id,show_id,match_id,rating_stars,execution_quality,chemistry_modifier,actual_minutes)
+     VALUES($1,$2,$3,$4,78,0,16)`,[worldId,next,bout.id,bout.rating]);
+   }
+   for(const [table,bouts] of [
+    ["ppw_individual_field_career_effects",slots.slice(1,3)],
+    ["ppw_tag_match_career_effects",slots.slice(3)],
+   ] as const){
+    for(const bout of bouts){
+     await tx.query(`INSERT INTO ${table}(
+      world_id,show_id,match_id,person_id,actual_winner_side,performer_side,won,before_stats,after_stats)
+      SELECT $1,$2,$3,participant,$5,CASE WHEN i=1 THEN 'A' ELSE 'B' END,
+       CASE WHEN $5::text IS NULL THEN NULL ELSE $5=CASE WHEN i=1 THEN 'A' ELSE 'B' END END,'{}','{}'
+      FROM unnest($4::text[]) WITH ORDINALITY AS people(participant,i)`,
+      [worldId,next,bout.id,bout.people,bout.winningSide]);
+    }
+   }
+   await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+    VALUES($1,$2,'never-ran',0,'MATCH',$3::jsonb)`,
+    [worldId,unsignedDraft,JSON.stringify({participants:all.map(personId=>({personId}))})]);
+   await settleLivingWrestlerCareers(tx,worldId,1,2);
+   const careers=await tx.query<{person_id:string;career_experience:number}>(`
+    SELECT person_id,career_experience FROM ppw_people WHERE world_id=$1`,[worldId]);
+   const experience=new Map(careers.map(p=>[p.person_id,p.career_experience]));
+   assert.deepEqual(all.map(id=>experience.get(id)),[50.49,50.41,50.12,50.21,50.14]);
+  });
   const previous=after.find(p=>p.person_id===winner)!;
   await withWorldTransaction(db.pool,tx=>applyVerifiedMedicalLoadInTransaction(tx,
    worldId,[{personId:winner,severity:"MINOR",weeksOut:1}],people));
@@ -144,6 +198,7 @@ test("certified singles wins and protected losses persist once, rollback cleanly
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    await tx.query("DELETE FROM ppw_week_resource_clearances WHERE world_id=$1",[worldId]);
+   await tx.query("DELETE FROM ppw_tag_match_career_effects WHERE world_id=$1",[worldId]);
    await tx.query("DELETE FROM ppw_individual_field_career_effects WHERE world_id=$1",[worldId]);
    await tx.query("DELETE FROM ppw_completed_show_matches WHERE world_id=$1",[worldId]);
    await tx.query("DELETE FROM ppw_completed_shows WHERE world_id=$1",[worldId]);

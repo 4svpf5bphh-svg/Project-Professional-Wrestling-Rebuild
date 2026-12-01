@@ -296,8 +296,9 @@ body:has(.ppw-profile-overlay){overflow:hidden}
 .ppw-profile-title-strip img {width:32px;height:auto}
 .ppw-profile-title-names {margin:0;padding:0;list-style:none;color:var(--dossier-highlight);font-size:11px;font-weight:800}
 .ppw-wrestler-profile .ppw-profile-photo-credit-icon {
- top:auto;bottom:0;right:auto;left:0;width:44px;height:44px;min-height:44px;
- border-radius:0;background:#101c29c9;
+ top:8px;right:8px;left:auto;bottom:auto;
+ width:44px;height:44px;min-height:44px;
+ border-radius:50%;background:#101c29ed;
 }
 .ppw-wrestler-profile .ppw-profile-manage,
 .ppw-wrestler-profile .ppw-profile-section {

@@ -1027,10 +1027,14 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    top.append(button("Refresh booking status (keep edits)",()=>{
     void refreshRevisionKeepingDraft();
    },false,"ppw-card-retry-status"));
-  if(dirty&&!saving)top.append(button("Discard unsaved edits",()=>{
-   if(window.confirm("Discard the changes you have not saved to this show?"))
-    void load();
-  },false,"ppw-card-discard"));
+  if(dirty&&!saving){
+   const actions=document.createElement("details");
+   actions.className="ppw-card-edit-actions";
+   actions.append(el("summary","","Card actions"),button("Discard unsaved edits",()=>{
+    if(window.confirm("Discard the changes you have not saved to this show?"))void load();
+   },false,"ppw-card-discard"));
+   top.append(actions);
+  }
 
   const headline=el("p","ppw-muted",loading?"Loading your show…":
    view?"Year "+view.year+" · Week "+view.week+" · "+
@@ -3429,8 +3433,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    };
    const pickerFilters=el("details","ppw-booking-picker-filters") as HTMLDetailsElement;
    pickerFilters.open=Boolean(current.showFilters);
-   pickerFilters.ontoggle=()=>{if(pickerFilters.isConnected)current.showFilters=pickerFilters.open;};
-   pickerFilters.append(el("summary","","Roster filters and groups"));
+   const filterSummary=el("summary","","Roster filters and groups");
+   filterSummary.onclick=()=>{current.showFilters=!pickerFilters.open;};
+   pickerFilters.append(filterSummary);
    const focusedStory=(current.role==="actors"||current.role==="targets")?
     view?.programmes.find(x=>x.programmeId===segments.get(current.slotId)?.programmeId):null;
    if(focusedStory?.programmeFormat==="SOLO"&&current.role==="targets")
@@ -3485,7 +3490,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      tab.setAttribute("aria-pressed",String((current.source??"ALL")===key));
      sources.append(tab);
     }
-    sheet.append(sources);
+    pickerFilters.append(sources);
     const source=current.source??"ALL";
     if(source!=="ALL"){
      const units=el("div","ppw-picker-unit-list");
@@ -3506,7 +3511,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       source==="FACTIONS"&&stableChoices===null?
        "Loading factions only when requested…":
        "No eligible "+source.toLowerCase()+" are available to filter by."));
-     sheet.append(units);
+     pickerFilters.append(units);
     }
    }
    if(matchPicker&&!current.role){
@@ -3537,7 +3542,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      },false,"ppw-picker-source-tab");
      tab.setAttribute("aria-pressed",String(source===key));sources.append(tab);
     }
-    const sourceTarget=quickPicker?pickerFilters:sheet;
+    const sourceTarget=pickerFilters;
     sourceTarget.append(sources);
     if(source==="FEUDS"){
      const groups=el("div","ppw-picker-unit-list");
@@ -3658,7 +3663,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     }
    }
    const filterFrame=createTalentFilterFrame(form,tools,chips);
-   if(quickPicker){pickerFilters.append(tools,chips);filterFrame.append(pickerFilters);}
+   pickerFilters.append(tools,chips);filterFrame.append(pickerFilters);
    sheet.append(filterFrame);
 
    const matchForPicker=matches.get(current.slotId);

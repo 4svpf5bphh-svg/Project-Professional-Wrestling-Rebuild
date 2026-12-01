@@ -103,7 +103,8 @@ export function mountPersonaDesk(root:HTMLElement,
  let pendingStaff:{mailId:string;decision:"COMMIT"|"DEFER";
   requestId:string;expectedRevision:number}|null=null;
  let inboxFilter:"ALL"|"UNREAD"|"ACTIVE"|"HISTORY"|"ARCHIVED"|
-  "STAFF"|"NETWORK"|"SCOUT"|"FREE_AGENT"|"WRESTLERS"|"DISAGREEMENTS"|"LOCKER_ROOM"|"STORIES"=initialInboxFilter;
+  "STAFF"|"NETWORK"|"SCOUT"|"FREE_AGENT"|"WRESTLERS"|"DISAGREEMENTS"|"LOCKER_ROOM"|"STORIES"|"WORLD"=initialInboxFilter;
+ let inboxFiltersOpen=initialInboxFilter==="UNREAD";
  let inboxSearch="";
  let lastInboxScroll=0;
  let scrollToLatest=false;
@@ -473,19 +474,22 @@ export function mountPersonaDesk(root:HTMLElement,
   }
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(!view){root.append(button(loading?"Loading…":"Retry",()=>void load(personId),loading));return;}
-  const tabs=el("nav","ppw-backstage-tabs");
-  tabs.setAttribute("aria-label","Backstage messages and contacts");
-  for(const [id,label] of [["INBOX","Chats"],["PROFILE","People"]] as const){
-   const tab=button(label,()=>{pane=id;render();});
-   if(pane===id)tab.classList.add("ppw-persona-selected");
-   tabs.append(tab);
+  if(pane==="PROFILE"||pane==="PROMISES"){
+   const tabs=el("nav","ppw-backstage-tabs");
+   tabs.setAttribute("aria-label","Backstage messages and contacts");
+   tabs.append(button("Inbox",returnToMessages));
+   const people=button("People",()=>{pane="PROFILE";render();});
+   people.setAttribute("aria-pressed",String(pane==="PROFILE"));
+   if(pane==="PROFILE")people.classList.add("ppw-persona-selected");
+   tabs.append(people);
+   if(port.promises){
+    const promises=button("Promises",()=>{pane="PROMISES";void loadPromises(promiseView);},promiseBusy);
+    if(pane==="PROMISES")promises.classList.add("ppw-persona-selected");
+    promises.setAttribute("aria-pressed",String(pane==="PROMISES"));
+    tabs.append(promises);
+   }
+   root.append(tabs);
   }
-  if(port.promises){
-   const promises=button("Promises",()=>{pane="PROMISES";void loadPromises(promiseView);},promiseBusy);
-   if(pane==="PROMISES")promises.classList.add("ppw-persona-selected");
-   promises.setAttribute("aria-pressed",String(pane==="PROMISES"));tabs.append(promises);
-  }
-  if(pane!=="THREAD"&&pane!=="WORLD_THREAD")root.append(tabs);
   if(pane==="PROMISES"){
    const section=el("section","ppw-promise-book");
    const filters=el("div","ppw-backstage-tabs");
@@ -785,35 +789,47 @@ export function mountPersonaDesk(root:HTMLElement,
    const unreadCount=view.roster.filter(w=>w.isCurrent&&w.latestIncoming&&
     w.latestIncoming.read_week_index===null&&!w.latestIncoming.archived).length+
     (view.worldMessages??[]).filter(x=>!x.read).length;
-   const topline=el("div","ppw-messenger-inbox-topline");
-   topline.append(el("span","ppw-messenger-inbox-label","MY CONVERSATIONS"),
-    el("span","ppw-messenger-inbox-count",
-     threadCount+" chats"+(unreadCount?" · "+unreadCount+" unread":"")));
-   inbox.append(topline);
    const status=el("div","ppw-pulse-inbox-status");
-   // Keep the existing Unread filter as the only actionable control.
-   status.append(el("span","",unreadCount+" unread"),el("span","",threadCount+" conversations"));inbox.append(status);
-   const controls=el("div","ppw-backstage-filters");
-   for(const [filter,label] of [["ALL","All"],["UNREAD","Unread"],
-    ["ACTIVE","Requests"],["WRESTLERS","Wrestlers"],["STAFF","Staff"],
-    ["NETWORK","Networks"],["SCOUT","Scouting"],
-    ["FREE_AGENT","Free agents"],["STORIES","Storylines"],["DISAGREEMENTS","Disagreements"],
-    ["LOCKER_ROOM","Locker room"],["HISTORY","History"],["ARCHIVED","Archived"]] as const){
+   status.append(el("span","",unreadCount+" unread"),el("span","",threadCount+" conversations"));
+   inbox.append(status);
+   const primary=el("nav","ppw-backstage-filters");
+   primary.setAttribute("aria-label","Backstage inbox views");
+   const filterButton=(filter:typeof inboxFilter,label:string)=>{
     const b=button(label,()=>{
      inboxFilter=filter;
-     if(inboxWorldMessages===null&&["STAFF","NETWORK","SCOUT","FREE_AGENT","DISAGREEMENTS","STORIES"].includes(filter)){
+     if(inboxWorldMessages===null&&["WORLD","STAFF","NETWORK","SCOUT","FREE_AGENT","DISAGREEMENTS","STORIES"].includes(filter)){
       void load();return;
      }
      render();
     });
-    if(filter==="DISAGREEMENTS")b.setAttribute("aria-label","Staff disagreements");
-    b.setAttribute("aria-pressed",String(filter===inboxFilter));
-    if(filter===inboxFilter)b.classList.add("ppw-persona-selected");
-    controls.append(b);
-   }
-   const filterRail=el("div","ppw-v22-inbox-filter-rail");filterRail.append(controls);inbox.append(filterRail);
-   if(inboxWorldMessages===null)inbox.append(button("Load company messages",
-    ()=>void load()));
+    const selected=filter==="ALL"?!["ACTIVE","ARCHIVED"].includes(inboxFilter):filter===inboxFilter;
+    b.setAttribute("aria-pressed",String(selected));
+    if(selected)b.classList.add("ppw-persona-selected");
+    return b;
+   };
+   primary.append(filterButton("ALL","Inbox"),filterButton("ACTIVE","Action Needed"));
+   if(port.promises)primary.append(button("Promises",()=>{pane="PROMISES";void loadPromises(promiseView);},promiseBusy));
+   primary.append(filterButton("ARCHIVED","Archive"));
+   const filterRail=el("div","ppw-v22-inbox-filter-rail");
+   filterRail.append(primary);
+   const secondary=document.createElement("details");
+   secondary.className="ppw-backstage-secondary";
+   secondary.open=inboxFiltersOpen;
+   const filterSummary=el("summary","","Message filters");
+   filterSummary.onclick=()=>{inboxFiltersOpen=!secondary.open;};
+   secondary.append(filterSummary);
+   const filters=el("div","ppw-backstage-secondary-options");
+   for(const [filter,label] of [["UNREAD","Unread"],["WORLD","World Mail"],
+    ["WRESTLERS","Wrestlers"],["STAFF","Staff"],["NETWORK","Networks"],
+    ["SCOUT","Scouting"],["FREE_AGENT","Free agents"],["STORIES","Storylines"],
+    ["DISAGREEMENTS","Staff disagreements"],["LOCKER_ROOM","Locker room"],["HISTORY","History"]] as const)
+    filters.append(filterButton(filter,label));
+   secondary.append(filters);
+   const contacts=el("div","ppw-backstage-secondary-row");
+   contacts.append(secondary,button("People",()=>{pane="PROFILE";render();}));
+   filterRail.append(contacts);
+   inbox.append(filterRail);
+   if(inboxWorldMessages===null)inbox.append(button("Load company messages",()=>void load()));
    // Local filtering keeps the iPhone keyboard and focus in place.
    const searchInput=document.createElement("input");
    searchInput.type="search";searchInput.value=inboxSearch;
@@ -827,7 +843,7 @@ export function mountPersonaDesk(root:HTMLElement,
    const searchWrap=el("div","ppw-v22-inbox-search");searchWrap.append(el("span","ppw-v22-search-icon"),searchInput);inbox.insertBefore(searchWrap,filterRail);
    let count=0;
    for(const mail of [...(view.worldMessages??[])].filter(item=>
-    inboxFilter==="ALL"||inboxFilter===item.kind||
+    inboxFilter==="ALL"||inboxFilter==="WORLD"||inboxFilter===item.kind||
      (inboxFilter==="STORIES"&&item.storyChapter===true)||
     (inboxFilter==="DISAGREEMENTS"&&
      (item.canDisagree||!!item.disagreementResponse||
@@ -858,7 +874,7 @@ export function mountPersonaDesk(root:HTMLElement,
     entries.append(item);count++;
    }
    for(const wrestler of [...view.roster].filter(w=>{
-    if(["STAFF","NETWORK","SCOUT","FREE_AGENT","DISAGREEMENTS","STORIES"].includes(inboxFilter))
+    if(["WORLD","STAFF","NETWORK","SCOUT","FREE_AGENT","DISAGREEMENTS","STORIES"].includes(inboxFilter))
      return false;
     if(inboxFilter==="LOCKER_ROOM")return w.latestIncoming?.kind==="PARTNERSHIP"&&
      !w.latestIncoming.archived;

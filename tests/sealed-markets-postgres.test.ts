@@ -9,6 +9,8 @@ import {worldStaff} from "../src/domain/world-staff.js";
 import {signCommercialDeal} from "../src/db/commercial-deals.js";
 import {settleCommercialWorldWeek} from "../src/db/weekly-commercial-settlement.js";
 import {settleSealedStaffOffers} from "../src/db/sealed-staff-market.js";
+import {readPlayerWorldOverview} from "../src/db/player-world-overview.js";
+import {dismissResolvedOfferAttention} from "../src/db/player-attention-dismissals.js";
 import {readBusinessWorkspace} from "../src/db/business-workspace.js";
 import {readStaffWorkspace} from "../src/db/staff-workspace.js";
 
@@ -116,9 +118,21 @@ test("exclusive staff, broadcaster and sponsor awards are sealed, private, repla
     const loser=await readBusinessWorkspace(db.pool,scope(low));
     assert.deepEqual(loser.commercialBids.map(b=>b.status),["UNAVAILABLE","UNAVAILABLE"]);
     assert.equal((await readStaffWorkspace(db.pool,scope(low))).staffOffers[0]!.status,"UNAVAILABLE");
+    await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_worlds SET week=5 WHERE world_id=$1",[worldId]));
+    const ownNotices=async(promotionId:string)=>(await readPlayerWorldOverview(
+     db.pool,worldId,players.get(promotionId)!
+    ))?.promotion?.attention.marketResults??[];
+    const winnerNotices=await ownNotices(high),loserNotices=await ownNotices(low);
+    assert.deepEqual(winnerNotices.map(n=>n.status),["SIGNED","SIGNED","SIGNED"]);
+    assert.deepEqual(loserNotices.map(n=>n.status),["UNAVAILABLE","UNAVAILABLE","UNAVAILABLE"]);
+    await assert.rejects(dismissResolvedOfferAttention(db.pool,{...scope(low),attentionId:winnerNotices[0]!.id}),/unavailable/);
+    assert.equal((await dismissResolvedOfferAttention(db.pool,{...scope(high),attentionId:winnerNotices[0]!.id})).firstDismissal,true);
+    assert.equal((await ownNotices(high)).length,2);
+    assert.equal((await ownNotices(low)).length,3);
+
    }finally{
     await withWorldTransaction(db.pool,async tx=>{
-     for(const table of ["ppw_sealed_commercial_offers","ppw_sealed_staff_offers","ppw_ledger_events",
+     for(const table of ["ppw_player_attention_dismissals","ppw_sealed_commercial_offers","ppw_sealed_staff_offers","ppw_ledger_events",
       "ppw_staff_employments","ppw_commercial_deals","ppw_show_economics","ppw_completed_shows",
       "ppw_booking_drafts","ppw_command_receipts","ppw_promotion_controls","ppw_memberships","ppw_promotions"])
       await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);

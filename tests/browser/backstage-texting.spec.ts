@@ -1,3 +1,4 @@
+import {openDisclosure} from "../fixtures/browser-details.js";
 import {test,expect} from "@playwright/test";
 
 test("320px Backstage: actual SMS choices retry the same World command after a lost mobile reply",async({page})=>{
@@ -240,12 +241,14 @@ test("read but still unanswered company messages remain under Requests, not Unre
   }:{}});
  });
  await page.goto("/#/backstage");
- await page.getByRole("button",{name:"Requests",exact:true}).click();
+ await page.getByRole("button",{name:"Action Needed",exact:true}).click();
  await expect(page.locator(".ppw-backstage-world-contact")).toHaveCount(1);
  await expect(page.locator(".ppw-backstage-world-contact")).toContainText("We need a fresh approach");
  await expect(page.locator(".ppw-backstage-world-contact")).toContainText("REPLY");
+ await openDisclosure(page,".ppw-backstage-secondary");
  await page.getByRole("button",{name:"Unread",exact:true}).click();
  await expect(page.locator(".ppw-backstage-world-contact")).toHaveCount(0);
+ await openDisclosure(page,".ppw-backstage-secondary");
  await page.getByRole("button",{name:"Staff",exact:true}).click();
  await expect(page.locator(".ppw-backstage-world-contact")).toHaveCount(2);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))

@@ -1,3 +1,4 @@
+import {openDisclosure} from "../fixtures/browser-details.js";
 import {test,expect} from "@playwright/test";
 
 const a={personId:"alice",contractId:"alice-deal"};
@@ -76,11 +77,13 @@ for(const conflicting of [false,true]){
   await expect(dialog.locator(".ppw-winner-choice").nth(1))
    .toHaveAttribute("aria-pressed","true");
   await dialog.getByRole("button",{name:"Close card editor"}).click();
+  await openDisclosure(page,".ppw-card-edit-actions");
   await expect(page.getByRole("button",{name:"Discard unsaved edits"})).toBeVisible();
   await page.getByRole("button",{name:/Save card|Save changes/}).click();
   const msg=conflicting?/saved card changed elsewhere/:/Another manager changed the World/;
   await expect(page.locator(".ppw-alert.ppw-error").getByText(msg)).toBeVisible();
    await expect(page.locator(".ppw-save .ppw-save-error")).toContainText(msg);
+  await openDisclosure(page,".ppw-card-edit-actions");
   await expect(page.getByRole("button",{name:"Discard unsaved edits"})).toBeVisible();
   await page.locator(".ppw-card-bar .ppw-expand").first().click();
   await expect(page.getByRole("dialog",{name:"Edit match"})

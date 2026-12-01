@@ -135,6 +135,9 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           ORDER BY e.year DESC,e.week DESC,e.show_id DESC LIMIT 1
          ) recent ON true
          WHERE a.world_id=$1 AND a.year=$2 AND a.week=$3
+          AND NOT EXISTS(SELECT FROM ppw_playtest_dark_weeks off
+           WHERE off.world_id=a.world_id AND off.year=a.year AND off.week=a.week
+            AND off.promotion_id=a.promotion_id)
            AND a.show_id IS NULL AND p.lifecycle='ACTIVE'
            AND (a.status='STAFF_FALLBACK_ELIGIBLE' OR
              (a.status='AI_MANAGED' AND p.management_mode='AI'

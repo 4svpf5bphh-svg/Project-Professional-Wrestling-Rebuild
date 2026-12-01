@@ -45,7 +45,7 @@ import "../../../src/ui/history-v22.css";
 import {managementArtwork} from "../../../src/ui/v22-management-art.js";
 import {closeCinematic,cinematicPreferences,cinematicsEnabled,playCinematic} from "../../../src/ui/cinematic-player.js";
 import {renderFirstShowGuide} from "./first-show-guide.js";
-import {controlBar,controlHero,mountNotifications} from "../../../src/ui/control-v22.js";
+import {controlBar,controlHero,mountNotifications,unreadNotificationCount} from "../../../src/ui/control-v22.js";
 import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js";
 
 type SessionView={
@@ -71,16 +71,44 @@ let pendingBackstageThread:{personId:string;conversationId?:string}|null=null;
 let backstageReturnSection:HostSection="home";
 // Annotate only authenticated, same-promotion host entries. Preserve private
 // booking/results state and never navigate back out of PPW on a direct link.
-let hostVisit:{scope:string;depth:number}|null=null;
+let hostVisit:{scope:string;depth:number;id:number}|null=null;
+let hostVisitSequence=0;
+const hostScroll=new Map<number,number>();
+let cancelScrollRestore=()=>{};
+history.scrollRestoration="manual";
+
+function restoreHostScroll(root:HTMLElement,top:number){
+ window.scrollTo(0,top);
+ if(window.scrollY>=top-2)return;
+ const stop=()=>{
+  observer.disconnect();
+  window.removeEventListener("touchstart",stop);
+  window.removeEventListener("wheel",stop);
+  window.removeEventListener("keydown",stop);
+  if(cancelScrollRestore===stop)cancelScrollRestore=()=>{};
+ };
+ const observer=new ResizeObserver(()=>{
+  if(!root.isConnected){stop();return;}
+  window.scrollTo(0,top);
+  if(window.scrollY>=top-2)stop();
+ });
+ observer.observe(root);
+ window.addEventListener("touchstart",stop,{once:true,passive:true});
+ window.addEventListener("wheel",stop,{once:true,passive:true});
+ window.addEventListener("keydown",stop,{once:true});
+ cancelScrollRestore=stop;
+}
 function markHostVisit(){
  if(!session?.overview.promotion)return;
  const scope=JSON.stringify([session.worldId,session.playerId,session.overview.promotion.id]);
  const state=history.state??{};
  const saved=state.ppwHostVisit;
- if(saved?.scope===scope&&Number.isSafeInteger(saved.depth)&&saved.depth>=0){
-  hostVisit={scope,depth:saved.depth};return;
+ if(saved?.scope===scope&&Number.isSafeInteger(saved.depth)&&saved.depth>=0&&
+  Number.isSafeInteger(saved.id)&&saved.id>0){
+  hostVisitSequence=Math.max(hostVisitSequence,saved.id);
+  hostVisit={scope,depth:saved.depth,id:saved.id};return;
  }
- hostVisit={scope,depth:hostVisit?.scope===scope?hostVisit.depth+1:0};
+ hostVisit={scope,depth:hostVisit?.scope===scope?hostVisit.depth+1:0,id:++hostVisitSequence};
  history.replaceState({...state,ppwHostVisit:hostVisit},"",location.href);
 }
 function returnToPreviousScreen(fallback:HostSection="home"){
@@ -219,17 +247,16 @@ function accountGlyph(kind:"profile"|"bell"){
  }
  return svg;
 }
-function updateShellUnread(overview:PlayerWorldOverview){
+function updateShellUnread(overview:PlayerWorldOverview,count=unreadNotificationCount(overview)){
  const control=account.querySelector<HTMLButtonElement>(".ppw-shell-inbox");
  if(!control)return;
- const count=overview.promotion?.attention?.backstageUnreadCount;
  const badge=control.querySelector<HTMLElement>(".ppw-shell-unread");
  if(badge){
   badge.hidden=!(typeof count==="number"&&count>0);
   badge.textContent=typeof count==="number"&&count>0?String(Math.min(99,count)):"";
  }
  control.setAttribute("aria-label",typeof count==="number"&&count>0?
-  "Notifications · "+Math.min(99,count)+" unread backstage messages at last check":"Open notifications");
+  "Notifications · "+count+(count===1?" unread item":" unread items"):"Open notifications");
 }
 function closeAccountProfile(){
  const dialog=document.querySelector<HTMLDialogElement>("#ppw-account-profile");
@@ -486,7 +513,12 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   history.replaceState(history.state,"",hostSectionHash("admin"));section="admin";
  }
  if(location.hash==="#/news/hot")history.replaceState(history.state,"",hostSectionHash("news"));
+ cancelScrollRestore();
+ const priorVisit=hostVisit;
+ if(priorVisit)hostScroll.set(priorVisit.id,window.scrollY);
+ if(hostScroll.size>100)hostScroll.delete(hostScroll.keys().next().value!);
  markHostVisit();
+ const priorScroll=hostVisit&&hostVisit.id!==priorVisit?.id?hostScroll.get(hostVisit.id)??0:0;
  renderedHash=location.hash;
  lastRenderedSection=section;
  if(section!=="card"){bookingDirty=false;activeBooking=null;}
@@ -512,7 +544,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   const view=worldWorkspace.root;
   view.setAttribute("aria-label",HOST_SECTIONS.find(entry=>entry.id===section)!.label);
   worldWorkspace.mounted.navigate(location.hash);
-  window.scrollTo(0,0);if(moveFocus)view.focus({preventScroll:true});return;
+  restoreHostScroll(view,priorScroll);if(moveFocus)view.focus({preventScroll:true});return;
  }
  worldWorkspace=null;
  if(businessWorkspace&&adjacentBusinessRoutes.has(section)&&businessPaneForHash(location.hash)!=="RATINGS"&&
@@ -522,7 +554,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   const view=businessWorkspace.root;
   view.setAttribute("aria-label",HOST_SECTIONS.find(entry=>entry.id===section)!.label);
   businessWorkspace.mounted.navigate(businessPaneForHash(location.hash));
-  window.scrollTo(0,0);if(moveFocus)view.focus({preventScroll:true});return;
+  restoreHostScroll(view,priorScroll);if(moveFocus)view.focus({preventScroll:true});return;
  }
  businessWorkspace=null;
  // A fresh mounted viewport prevents slow replies from an abandoned desk
@@ -563,7 +595,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    }
   });
  };
- if(window.scrollY>0)window.scrollTo(0,0);
+ restoreHostScroll(view,priorScroll);
  if(moveFocus)view.focus({preventScroll:true});
  switch(section){
   case "home":{
@@ -685,7 +717,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
     worldWorkspace={root:view,session,mounted,enteredAt:Date.now()};break;
    }
   case "wallet":case "kayfabe":mountKayfabePage(view,scope,back,()=>openSection("achievements"),section==="wallet"?"wallet":"cosmetics");break;
-  case "notifications":{const call=createCardClient(scope);mountNotifications(view,{initial:session.overview,load:()=>call("overview"),dismiss:ids=>ids.length===1?call("dismissAttention",{attentionId:ids[0]}):call("dismissAttentionBatch",{attentionIds:ids}),open:route=>openSection(route),back});break;}
+  case "notifications":{const call=createCardClient(scope);mountNotifications(view,{initial:session.overview,load:()=>call("overview"),dismiss:ids=>ids.length===1?call("dismissAttention",{attentionId:ids[0]}):call("dismissAttentionBatch",{attentionIds:ids}),open:route=>openSection(route),back,onUnread:count=>{if(view.isConnected&&session)updateShellUnread(session.overview,count);}});break;}
   case "calendar":mountCalendarPage(view,scope,back,openBooking);break;
   case "results":{
     const showId=readResultsHistory(history.state,scope.worldId,scope.promotionId);
@@ -902,7 +934,7 @@ function showOwnerName(){
  const form=document.createElement("form");form.className="ppw-access-form";
  const name=document.createElement("input");
  name.type="text";name.required=true;name.maxLength=48;
- name.autocomplete="name";name.placeholder="Josh Robinson";
+ name.autocomplete="name";name.placeholder="Manager name";
  name.setAttribute("aria-label","Your manager name");
  const submit=document.createElement("button");submit.type="submit";
  submit.className="ppw-access-button";submit.textContent="Enter the wrestling world";

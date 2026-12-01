@@ -44,7 +44,10 @@ export async function evaluateYearEndPromotionStandings(
    AND p.promotion_id=s.promotion_id
   LEFT JOIN LATERAL (
    SELECT count(*) FILTER(WHERE cs.show_id IS NOT NULL)::integer AS completed,
-    count(*) FILTER(WHERE d.status='CANCELLED')::integer AS cancelled,
+    count(*) FILTER(WHERE d.status='CANCELLED' AND NOT EXISTS(
+     SELECT FROM ppw_playtest_dark_weeks off WHERE off.world_id=d.world_id
+      AND off.promotion_id=d.promotion_id AND off.year=d.year AND off.week=d.week
+    ))::integer AS cancelled,
     avg(cs.crowd_response)::double precision AS mean_crowd,
     avg(LEAST(105.0, 100.0*eco.attendance/
       greatest(1,least(eco.expected_demand,

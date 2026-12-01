@@ -107,7 +107,7 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-backstage-filt
  background:#25534f!important;color:#e1fff4!important;border-color:#78b8aa!important;
 }
 html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-backstage-inbox-search{
- background:#101f2d!important;color:#f0f7ff!important;border:1px solid #47647b!important;
+ background:transparent!important;color:#f0f7ff!important;border:0!important;
 }
 html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-backstage-inbox-search::placeholder{
  color:#a8becd!important;

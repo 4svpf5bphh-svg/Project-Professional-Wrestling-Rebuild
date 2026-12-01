@@ -1,3 +1,4 @@
+import {beforeWeekClearanceSql,recoverSharedDarkWeek} from "./shared-dark-week.js";
 import type {TransactionPool} from "./transaction.js";
 import {withWorldTransaction} from "./transaction.js";
 import {lockWorldWeek} from "./world-lock.js";
@@ -12,21 +13,35 @@ export async function advancePlaytestWeek(pool:TransactionPool,worldId:string,
   !Number.isSafeInteger(expectedWeek)||expectedWeek<1||expectedWeek>52)
   throw new Error("Invalid preview week request");
  const gate=await withWorldTransaction(pool,async tx=>{
-  const rows=await tx.query<{year:number;week:number;phase:string;revision:number|string}>(
-   "SELECT year,week,phase,revision FROM ppw_worlds WHERE world_id=$1 FOR UPDATE",
+  const rows=await tx.query<{year:number;week:number;phase:string;revision:number|string;has_recovery:boolean}>(`
+   SELECT year,week,phase,revision,(phase='RESOLVING' AND
+    ${beforeWeekClearanceSql("w.world_id","w.year","w.week")} AND EXISTS(
+    SELECT FROM ppw_shared_dark_week_consents consent
+    WHERE consent.world_id=w.world_id AND consent.year=w.year AND consent.week=w.week
+     AND consent.recover_after_lock AND NOT EXISTS(
+      SELECT FROM ppw_playtest_dark_weeks off WHERE off.world_id=consent.world_id
+       AND off.year=consent.year AND off.week=consent.week AND off.promotion_id=consent.promotion_id
+     )
+    GROUP BY consent.promotion_id HAVING count(*)=2
+   )) AS has_recovery FROM ppw_worlds w WHERE world_id=$1 FOR UPDATE`,
    [worldId]);
   const w=rows[0];
   if(!w||rows.length!==1||w.year!==expectedYear||w.week!==expectedWeek||
     !["OPEN","LOCKED","RESOLVING"].includes(w.phase))
    throw new Error("The World has already progressed. Refresh Home before continuing.");
   // The existing single authoritative World Lock owns the transition.
-  return {phase:w.phase,revision:Number(w.revision)};
+  return {phase:w.phase,revision:Number(w.revision),hasRecovery:w.has_recovery};
  });
  const resolutionId="manual-preview:"+worldId+":"+expectedYear+":"+expectedWeek;
  if(gate.phase==="OPEN"){
   const lock=await lockWorldWeek(pool,{worldId,
    requestId:resolutionId+":lock",expectedRevision:gate.revision,manualPreview:true,checkPlayerReadiness:true});
   if(lock.status==="STALE")throw new Error("Another manager changed the World. Refresh and review.");
+ }
+ if(gate.hasRecovery){
+  const recovery=await recoverSharedDarkWeek(pool,{worldId,year:expectedYear,week:expectedWeek,
+   requestId:resolutionId+":shared-dark:"+gate.revision,expectedRevision:gate.revision});
+  if(recovery.status==="STALE")throw Error("Shared World approvals changed. Refresh and compare the current week.");
  }
  const result=await driveWorldResolution(pool,{worldId,resolutionId,maxStages:6,manualRecovery:true,deferEditorial});
  return {status:result.status,steps:result.steps,blockers:result.blockers,

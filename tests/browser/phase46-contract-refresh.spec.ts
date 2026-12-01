@@ -1,3 +1,4 @@
+import {openDisclosure} from "../fixtures/browser-details.js";
 import {test,expect} from "@playwright/test";
 
 for(const width of [320,390]){
@@ -69,10 +70,12 @@ for(const width of [320,390]){
   const oldScript=saved.scriptedWinnerSide;
   await update.click();
   await expect(update).toHaveCount(0);
+  await openDisclosure(page,".ppw-card-edit-actions");
   await expect(page.getByRole("button",{name:"Discard unsaved edits"})).toBeVisible();
   // A manager can abandon a renewal correction without changing the saved
   // card, and the same valid offer remains available on reopening.
   page.once("dialog",dialog=>{void dialog.accept();});
+  await openDisclosure(page,".ppw-card-edit-actions");
   await page.getByRole("button",{name:"Discard unsaved edits"}).click();
   await expect(update).toBeVisible();
   expect(requests).toHaveLength(0);

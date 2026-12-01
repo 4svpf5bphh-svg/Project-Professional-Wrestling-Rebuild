@@ -721,3 +721,32 @@ html[data-ppw-screen=broadcasts] body #game>.ppw-workspace.ppw-industry{padding:
 #game .ppw-news-official .ppw-news-story .ppw-hot-tag-thread .ppw-hot-tag-news-copy p{color:#e6ecf8!important;clear:none!important}
 
 #game .ppw-v22-exact-tiers{grid-column:1/-1;color:#b4c5d3;font:600 12px/1.3 system-ui;border:1px solid #36536a;border-radius:10px;padding:0 10px;background:#142638}#game .ppw-v22-exact-tiers summary{min-height:34px;display:flex;align-items:center;cursor:pointer;justify-content:space-between}#game .ppw-v22-exact-tiers summary:after{content:"+"}#game .ppw-v22-exact-tiers[open] summary:after{content:"−"}#game .ppw-v22-exact-tier-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-bottom:8px}#game .ppw-v22-exact-tier-options button{min-height:44px;background:#1d394e;color:#e6edf6;border:1px solid #45667e;border-radius:8px}#game .ppw-v22-exact-tier-options button[aria-pressed=true]{background:#f3cf7d;color:#14212b}
+
+#game .ppw-industry-filters:has(.ppw-v22-tier-chips) {
+ grid-template-columns:minmax(0,1fr) minmax(92px, auto);
+}
+#game .ppw-industry-filters:has(.ppw-v22-tier-chips) select {
+ min-width:0;
+ width:100%;
+}
+#game .ppw-v22-world-tabs .ppw-industry-button {
+ white-space:normal!important;
+}
+#game .ppw-news-hot .ppw-hot-tag-wrestler .ppw-hot-tag-avatar img {
+ display:block;
+}
+#game .ppw-news-hot .ppw-hot-tag-dossier {
+ color:#fff0d6;
+ background:#463123;
+ border-color:#a97753;
+}
+
+#game .ppw-industry-filters:has(.ppw-v22-tier-chips) {
+ align-items:end;
+}
+#game .ppw-industry-sort-field>span {
+ display:block;
+ color:#b4c5d3;
+ font-size:12px;
+ margin-bottom:4px;
+}

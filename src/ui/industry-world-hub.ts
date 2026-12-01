@@ -489,10 +489,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    }
    const intro=el("section","ppw-v22-world-intro");
     intro.append(el("span","ppw-industry-kicker","THE WRESTLING INDUSTRY"),el("p","ppw-industry-muted","Follow the companies, broadcasts and stories shaping your wrestling World."));
-    const actions=el("div","ppw-v22-world-actions");
-    for(const [href,label] of [["#/ratings-war","Ratings War"],["#/news","PPW Wire"]]){const a=el("a","ppw-industry-button",label) as HTMLAnchorElement;a.href=href;actions.append(a);}
     intro.insertBefore(el("p","ppw-v22-world-clock",(view.phase==="OPEN"?"● World open":"World "+String(view.phase??"").toLowerCase())+" · Year "+view.year+", Week "+view.week),intro.children[1]??null);
-    intro.append(actions);root.append(intro);
+    root.append(intro);
     const history=el("nav","ppw-v22-history-tabs");history.setAttribute("aria-label","World history");
     for(const [href,label] of [["#/records","Record Book"],["#/hall-of-fame","Hall of Fame"],["#/annual-awards","Annual Awards"],["#/world-moments","World Moments"]]){const a=el("a","ppw-industry-button",label) as HTMLAnchorElement;a.href=href;history.append(a);}root.append(history);
     const section=el("section","ppw-industry-list");
@@ -504,7 +502,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    query.setAttribute("aria-label","Search promotions");
    queryLabel.append(query);
    const dropdown=(label:string,values:readonly string[],current:string)=>{
-    const field=el("label","ppw-industry-field",label);
+    const field=el("label","ppw-industry-field ppw-industry-sort-field");
+    field.append(el("span","",label));
     const select=document.createElement("select");
     select.setAttribute("aria-label",label);
     for(const value of values){
@@ -624,7 +623,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    sortSelect.onchange=()=>{sort=sortSelect.value as IndustryOrder;drawCompanies();};
    drawCompanies();root.append(section);
     const network=el("section","ppw-v22-media-network");network.append(el("h2","","The PPW media network"));
-    for(const [kind,href,label,subtitle] of [["wire","#/news","PPW Wire","Official news"],["dirt","#/news/dirt","Dirt Sheets","Rumours"]] as const){
+    for(const [kind,href,label,subtitle] of [["dirt","#/news/dirt","Dirt Sheets","Rumours"]] as const){
      const link=el("a","ppw-v22-media-link") as HTMLAnchorElement;link.href=href;link.dataset.desk=kind;
      const image=document.createElement("img");image.src="/branding/arena-pulse/"+kind+".webp";image.alt=label;image.loading="lazy";
      link.append(image,el("span","",subtitle+" →"));network.append(link);
@@ -1045,7 +1044,10 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      const avatar=el("span","ppw-hot-tag-avatar",post.avatar);
      if(personId){
       const photo=createWrestlerPortrait(post.displayName,68,personId);
-      if(photo)avatar.replaceChildren(photo);
+      if(photo){
+       photo.alt="";photo.loading="lazy";photo.onerror=()=>{photo.remove();avatar.textContent=post.avatar;};
+       avatar.replaceChildren(photo);
+      }
      }
      card.append(avatar);
      const copy=el("div","ppw-hot-tag-news-copy");
