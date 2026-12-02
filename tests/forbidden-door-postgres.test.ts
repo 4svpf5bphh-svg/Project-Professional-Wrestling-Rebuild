@@ -32,11 +32,19 @@ test("Forbidden Door optional event yields to injury, expiry, cash, conflicts an
   const {showId}=await change(crown,terms);
   const keys={showId,termsVersion:1};
   await change(atlas,{...keys,kind:"APPROVE_TERMS"});
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_contracts SET creative_control='FULL_APPROVAL' WHERE world_id=$1 AND person_id='talent-1-2'",[worldId]);
+   await tx.query(`UPDATE ppw_people SET morale=95,fatigue=0,contract_priorities='{"money":25,"role":10,"prestige":10,"schedule":10,"loyalty":40,"exposure":5}' WHERE world_id=$1 AND person_id='talent-1-2'`,[worldId]);
+  });
   const match=(a:string,b:string)=>({
    participants:[{personId:a},{personId:b}],scriptedWinnerSide:"B",plannedFinish:"CLEAN_PIN",
   });
   await change(crown,{...keys,kind:"SCRIPT",cardVersion:1,allocation:1,share:true,
    match:match("alex-shelley","talent-1-2")});
+  await withWorldTransaction(db.pool,async tx=>{
+   assert.deepEqual(await tx.query("SELECT decision FROM ppw_shared_creative_consents WHERE world_id=$1 AND show_id=$2",[worldId,showId]),[{decision:"APPROVED"}]);
+   await tx.query("UPDATE ppw_people SET morale=0,fatigue=100 WHERE world_id=$1 AND person_id='talent-1-2'",[worldId]);
+  });
   await change(atlas,{...keys,kind:"SCRIPT",cardVersion:2,allocation:1,share:true,
    match:match("talent-1-3","talent-1-4")});
   await change(atlas,{...keys,kind:"APPROVE_SLOT",cardVersion:3,slotId:"A1"});

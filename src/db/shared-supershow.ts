@@ -5,7 +5,7 @@ import {applyWorldCommand} from "./world-commands.js";
 import type {SqlRows} from "./world-operations.js";
 import {exactHumanPartnershipSql,readHumanPartners,type PartnerScope} from "./human-promotion-partners.js";
 import {normalizeBookableMatch,type BookableMatch} from "../domain/bookable-match.js";
-import {buildCreativeConcerns,creativeDecisionScore,type CreativeContract} from "../domain/match-creative-consent.js";
+import {buildCreativeConcerns,creativeDecisionScore,type CreativeContract,type MatchCreativeReceipt} from "../domain/match-creative-consent.js";
 import {originalShowSettlement,originalTicketYield,type ShowTier,type TicketStrategy} from "../domain/legacy-show-economics.js";
 import {eventProductionBudget} from "../domain/event-financial-preview.js";
 import {preparedDraftFingerprint} from "../domain/prepared-show.js";
@@ -21,7 +21,7 @@ type Joint={
  card_version:number;confirmed_a:number|null;confirmed_b:number|null;
  status:"NEGOTIATING"|"CANCELLED"|"SUBMITTED"|"CERTIFIED";cancellation_reason:string|null;prestige:number;
 };
-type JointMatch={match:BookableMatch;titlePromotionId:string|null};
+type JointMatch={match:BookableMatch;titlePromotionId:string|null;creativeStatus?:"APPROVED"|"DECLINED"|"NOT_REQUESTED";creativeWeek?:number};
 type JointSlot={slot_id:string;side:Side;allocation:number;private_match:JointMatch|null;
  shared_match:JointMatch|null;partner_approved:boolean};
 const jointColumns=`j.show_id,j.promotion_a,j.promotion_b,j.manager_a,j.manager_b,j.year,j.week,j.day,
@@ -81,7 +81,7 @@ export async function readSharedSupershow(pool:TransactionPool,scope:PartnerScop
    confirmedPartner:(side==="A"?j.confirmed_b:j.confirmed_a)===j.card_version,
    order:j.running_order,slots:slots.map(({private_match,shared_match,...slot})=>{
     const project=(script:JointMatch|null)=>script?{...script,match:{
-     participants:script.match.participants.map(p=>({personId:p.personId})),
+     matchType:script.match.matchType,participants:script.match.participants.map(p=>({personId:p.personId})),
      scriptedWinnerSide:script.match.scriptedWinnerSide,plannedFinish:script.match.plannedFinish,
      plannedLengthMinutes:script.match.plannedLengthMinutes,championshipId:script.match.championshipId
     }}:null;
@@ -112,9 +112,9 @@ export async function sharedTitleChoices(pool:TransactionPool,scope:PartnerScope
  return withSqlClient(pool,async tx=>{
   const {own,partner}=await readHumanPartners(tx,scope);
   if(!partner||![own.promotion_id,partner.promotion_id].includes(lender))return [];
-  return tx.query<{id:string;name:string}>(`
-   SELECT championship_id AS id,name FROM ppw_championships WHERE world_id=$1 AND promotion_id=$2
-    AND status='ACTIVE' AND division='SINGLES' ORDER BY name,championship_id LIMIT 30`,[scope.worldId,lender]);
+  return tx.query<{id:string;name:string;division:"SINGLES"|"TAG"}>(`
+   SELECT championship_id AS id,name,division FROM ppw_championships WHERE world_id=$1 AND promotion_id=$2
+    AND status='ACTIVE' AND division IN ('SINGLES','TAG') ORDER BY division,name,championship_id LIMIT 30`,[scope.worldId,lender]);
  });
 }
 
@@ -143,15 +143,16 @@ async function contractMatches(tx:SqlRows,world:string,j:Joint,matches:readonly 
    people.map(p=>p.contractId)]);
  return rows;
 }
-type Title={promotion_id:string;championship_id:string;booking_division:string|null;holder:string|null};
+type Title={promotion_id:string;championship_id:string;division:"SINGLES"|"TAG";booking_division:string|null;holder:string|null;team_id:string|null;champion_people:string[];current_reign_id:string|null};
 async function sharedTitlesForScripts(tx:SqlRows,world:string,scripts:readonly JointMatch[]){
  const wanted=scripts.filter(s=>s.match.championshipId);
  if(!wanted.length)return [];
  return tx.query<Title>(`
-  SELECT c.promotion_id,c.championship_id,c.booking_division,r.person_id AS holder
+  SELECT c.promotion_id,c.championship_id,c.division,c.booking_division,r.person_id AS holder,r.team_id,c.current_reign_id,
+   ARRAY(SELECT person_id FROM ppw_tag_team_members m WHERE m.world_id=c.world_id AND m.team_id=r.team_id AND m.active ORDER BY person_id) AS champion_people
   FROM unnest($2::text[],$3::text[]) requested(promotion_id,championship_id)
   JOIN ppw_championships c ON c.world_id=$1 AND c.promotion_id=requested.promotion_id
-   AND c.championship_id=requested.championship_id AND c.status='ACTIVE' AND c.division='SINGLES'
+   AND c.championship_id=requested.championship_id AND c.status='ACTIVE' AND c.division IN ('SINGLES','TAG')
   LEFT JOIN ppw_championship_reigns r ON r.world_id=c.world_id AND r.promotion_id=c.promotion_id
    AND r.championship_id=c.championship_id AND r.reign_id=c.current_reign_id AND r.status='ACTIVE'`,
   [world,wanted.map(s=>s.titlePromotionId),wanted.map(s=>s.match.championshipId)]);
@@ -160,18 +161,64 @@ function sharedTitleIsValid(script:JointMatch,contracts:readonly Contract[],titl
  const {match,titlePromotionId}=script;
  if(!match.championshipId)return true;
  const title=titles.find(t=>t.promotion_id===titlePromotionId&&t.championship_id===match.championshipId);
- if(!title||title.booking_division&&title.booking_division!==contracts[0]?.booking_division||
-  title.holder&&!contracts.some(c=>c.person_id===title.holder))return false;
- const winning=match.sides.find(s=>s.sideId===match.scriptedWinnerSide)?.participants[0]?.personId;
- return !winning||contracts.some(c=>c.person_id===winning&&c.promotion_id===titlePromotionId);
+ if(!title||title.division!==match.matchType||
+  title.booking_division&&contracts.some(c=>c.booking_division!==title.booking_division))return false;
+ if(title.current_reign_id){
+  if(title.division==="SINGLES"){
+   if(!title.holder||!contracts.some(c=>c.person_id===title.holder))return false;
+  }else{
+   const champions=[...title.champion_people].sort().join("|");
+   if(!title.team_id||title.champion_people.length!==2||
+    !match.sides.some(side=>side.participants.map(p=>p.personId).sort().join("|")===champions))return false;
+  }
+ }
+ const winning=match.sides.find(s=>s.sideId===match.scriptedWinnerSide)?.participants;
+ return !winning||winning.every(p=>contracts.some(c=>c.person_id===p.personId&&c.promotion_id===titlePromotionId));
 }
 
-function creativelyEligible(j:Joint,slotId:string,match:BookableMatch,contracts:readonly Contract[]){
+type SharedConsent=MatchCreativeReceipt&{score:number;decidedWeekIndex:number;titleOwner:string;eventWeek:number};
+/** Use the ordinary exact-match signatures and decision rule. A joint event
+ * has no canonical draft until admission. Keep its pending decisions scoped
+ * to the exact show, slot, contract, title owner and date; never re-score at Lock.
+ */
+async function sharedCreativeReceipts(tx:SqlRows,world:string,j:Joint,
+ slots:readonly {slotId:string;script:JointMatch}[],contracts:readonly Contract[],requestWeek?:number){
  const creative=contracts.map(c=>({promotionId:j.promotion_a,contractId:c.contract_id,
   personId:c.person_id,name:c.name,creativeControl:c.creative_control,roleExpectation:c.role_expectation,
   morale:c.morale,fatigue:c.fatigue,priorities:c.contract_priorities}));
- return buildCreativeConcerns(j.show_id,j.promotion_a,[{slotId,payload:match}],creative)
-  .every(c=>!c.requiresConsent||creativeDecisionScore(creative.find(x=>x.personId===c.personId)!,c.reason)>=55);
+ const eventWeek=weekIndex(j.year,j.week);
+ const concerns=slots.flatMap(({slotId,script})=>buildCreativeConcerns(j.show_id,j.promotion_a,
+  [{slotId,payload:script.match}],creative).filter(x=>x.requiresConsent).map(x=>({
+   ...x,titleOwner:script.titlePromotionId??"",eventWeek
+  })));
+ if(!concerns.length)return {ready:true,receipts:[] as SharedConsent[]};
+ const keys=concerns.map(x=>({slot_id:x.slotId,person_id:x.personId,contract_id:x.contractId,
+  signature:x.signature,title_owner:x.titleOwner,event_week:x.eventWeek}));
+ const read=()=>tx.query<SharedConsent>(`
+  SELECT c.show_id AS "showId",c.slot_id AS "slotId",c.person_id AS "personId",c.contract_id AS "contractId",
+   c.signature,c.decision,c.score,c.decided_week_index AS "decidedWeekIndex",
+   c.title_owner AS "titleOwner",c.event_week AS "eventWeek"
+  FROM ppw_shared_creative_consents c JOIN jsonb_to_recordset($3::jsonb)
+   x(slot_id text,person_id text,contract_id text,signature text,title_owner text,event_week integer)
+   USING(slot_id,person_id,contract_id,signature,title_owner,event_week)
+  WHERE c.world_id=$1 AND c.show_id=$2`,[world,j.show_id,JSON.stringify(keys)]);
+ let receipts=await read();
+ if(requestWeek!==undefined&&receipts.length<concerns.length){
+  const proposed=concerns.flatMap((x,i)=>{
+   if(receipts.some(r=>r.slotId===x.slotId&&r.personId===x.personId&&r.contractId===x.contractId&&
+    r.signature===x.signature&&r.titleOwner===x.titleOwner&&r.eventWeek===x.eventWeek))return [];
+   const score=creativeDecisionScore(creative.find(c=>c.contractId===x.contractId)!,x.reason);
+   return [{...keys[i]!,score,decision:score>=55?"APPROVED":"DECLINED",decided_week_index:requestWeek}];
+  });
+  await tx.query(`INSERT INTO ppw_shared_creative_consents
+   (world_id,show_id,slot_id,person_id,contract_id,signature,title_owner,event_week,score,decision,decided_week_index)
+   SELECT $1,$2,x.slot_id,x.person_id,x.contract_id,x.signature,x.title_owner,x.event_week,x.score,x.decision,x.decided_week_index
+   FROM jsonb_to_recordset($3::jsonb) x(slot_id text,person_id text,contract_id text,signature text,
+    title_owner text,event_week integer,score integer,decision text,decided_week_index integer)
+   ON CONFLICT DO NOTHING`,[world,j.show_id,JSON.stringify(proposed)]);
+  receipts=await read();
+ }
+ return {ready:receipts.length===concerns.length&&receipts.every(x=>x.decision==="APPROVED"),receipts};
 }
 
 export async function changeSharedSupershow(pool:TransactionPool,scope:PartnerScope&{
@@ -237,13 +284,18 @@ export async function changeSharedSupershow(pool:TransactionPool,scope:PartnerSc
     if(!int(x.allocation,1,4)||!x.match||typeof x.match!=="object")throw Error("Choose one of your four slots");
     const raw=x.match as Record<string,unknown>;
     const rawPeople=Array.isArray(raw.participants)?raw.participants:[];
-    if(rawPeople.length!==2||rawPeople.some(p=>!p||!validId(p.personId)))throw Error("Choose two distinct wrestlers");
+    const tag=raw.matchType==="TAG",size=tag?4:2;
+    if(rawPeople.length!==size||rawPeople.some(p=>!p||!validId(p.personId))||
+     new Set(rawPeople.map(p=>p.personId)).size!==size)throw Error("Choose distinct wrestlers for both sides");
+    if(raw.matchType!==undefined&&!["SINGLES","TAG"].includes(String(raw.matchType)))throw Error("Choose singles or tag team");
     const participants=rawPeople.map(p=>({personId:p.personId,contractId:p.personId}));
-    const draft=normalizeBookableMatch({...raw,participants,sides:participants.map((p,i)=>({
-     sideId:i===0?"A":"B",participants:[p]})),matchType:"SINGLES",family:"INDIVIDUAL"});
+    const half=size/2;
+    const draft=normalizeBookableMatch({...raw,participants,sides:[
+     {sideId:"A",participants:participants.slice(0,half)},{sideId:"B",participants:participants.slice(half)}
+    ],matchType:tag?"TAG":"SINGLES",family:tag?"TEAMS":"INDIVIDUAL"});
     if(draft.interference||draft.tournamentId)throw Error("Book the supershow outside existing tournaments or run-ins");
     const rights=await contractMatches(tx,world,j,[draft]);
-    if(rights.length!==2||rights[0]!.booking_division!==rights[1]!.booking_division||
+    if(rights.length!==size||new Set(rights.map(c=>c.booking_division)).size!==1||
      !rights.some(c=>c.promotion_id===scope.promotionId))
      throw Error("Book eligible wrestlers from your roster, with an optional partner opponent");
     const match=normalizeBookableMatch({...draft,
@@ -253,11 +305,15 @@ export async function changeSharedSupershow(pool:TransactionPool,scope:PartnerSc
     const titlePromotionId=match.championshipId&&validId(x.titlePromotionId)?x.titlePromotionId:null;
     if(match.championshipId&&(!titlePromotionId||![j.promotion_a,j.promotion_b].includes(titlePromotionId)))
      throw Error("Choose the title's promotion");
-    const script={match,titlePromotionId};
+    const script:JointMatch={match,titlePromotionId};
     const slotId=side+String(x.allocation);
     if(!sharedTitleIsValid(script,rights,await sharedTitlesForScripts(tx,world,[script])))throw Error("The title or proposed winner is ineligible");
-    if(!creativelyEligible(j,slotId,match,rights))throw Error("A wrestler declined the proposed finish or match");
     const shared=x.share===true;
+    if(shared){
+     const consent=await sharedCreativeReceipts(tx,world,j,[{slotId,script}],rights,own.week_index);
+     script.creativeStatus=consent.ready?"APPROVED":"DECLINED";
+     script.creativeWeek=weekIndex(j.year,j.week);
+    }else script.creativeStatus="NOT_REQUESTED";
     await tx.query(`INSERT INTO ppw_shared_supershow_slots(world_id,show_id,slot_id,side,allocation,private_match,shared_match,partner_approved)
      VALUES($1,$2,$3,$4,$5,$6::jsonb,CASE WHEN $7 THEN $6::jsonb END,false)
      ON CONFLICT(world_id,show_id,slot_id) DO UPDATE SET private_match=EXCLUDED.private_match,
@@ -301,6 +357,13 @@ export async function changeSharedSupershow(pool:TransactionPool,scope:PartnerSc
     const titles=slots.flatMap(s=>s.shared_match!.match.championshipId?
      [s.shared_match!.titlePromotionId+":"+s.shared_match!.match.championshipId]:[]);
     if(new Set(titles).size!==titles.length)throw Error("Each title may be contested once");
+    const sharedSlots=slots.map(s=>({slotId:s.slot_id,script:s.shared_match!}));
+    const rights=await contractMatches(tx,world,j,sharedSlots.map(s=>s.script.match));
+    if(rights.length!==people.length||sharedSlots.some(s=>s.script.match.participants.some(p=>
+     !rights.some(c=>c.person_id===p.personId&&c.contract_id===p.contractId))))
+     throw Error("A booked wrestler no longer has the agreed contract rights");
+    if(!(await sharedCreativeReceipts(tx,world,j,sharedSlots,rights)).ready)
+     throw Error("Request all required wrestler approvals by sharing the exact match again; a refusal requires a different script");
     const forecast=await sharedAffordability(tx,world,j,slots);
     if(!forecast.affordable)throw Error("The agreed budget or one promotion’s funds cannot cover the forecast");
     await tx.query(`UPDATE ppw_shared_supershows SET
@@ -379,15 +442,23 @@ export async function prepareSharedSupershow(tx:SqlRows,world:string,normal:Week
   const contracts=rights.filter(c=>script.match.participants.some(p=>p.personId===c.person_id));
   if(contracts.length!==script.match.participants.length||script.match.participants.some(p=>
    !contracts.some(c=>c.person_id===p.personId&&c.contract_id===p.contractId))||
-   !creativelyEligible(j,slot.slot_id,script.match,contracts)||!sharedTitleIsValid(script,contracts,titles))
+   !sharedTitleIsValid(script,contracts,titles))
    return cancel("TALENT_OR_TITLE_UNAVAILABLE");
  }
+ const consent=await sharedCreativeReceipts(tx,world,j,slots.map(s=>({slotId:s.slot_id,script:s.shared_match!})),rights);
+ if(!consent.ready)return cancel("TALENT_OR_TITLE_UNAVAILABLE");
  // The optional event enters the ordinary canonical card pipeline only here.
  // An invalid or conflicted event releases its claim before any fees or dates.
  await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,show_day,venue_id,
   market_id,event_type,ticket_strategy,event_importance,show_name,booking_class)
   VALUES($1,$2,$3,$4,$5,$6,$7,$8,'MAJOR',$9,87,$10,'PREMIUM')`,
   [...key,j.promotion_a,j.year,j.week,j.day,j.venue_id,j.market_id,j.ticket_strategy,j.name]);
+ if(consent.receipts.length)await tx.query(`INSERT INTO ppw_match_creative_consents
+  (world_id,show_id,slot_id,person_id,contract_id,signature,decision,score,decided_week_index)
+  SELECT $1,$2,x."slotId",x."personId",x."contractId",x.signature,x.decision,x.score,x."decidedWeekIndex"
+  FROM jsonb_to_recordset($3::jsonb) x("slotId" text,"personId" text,"contractId" text,
+   signature text,decision text,score integer,"decidedWeekIndex" integer)
+  ON CONFLICT DO NOTHING`,[world,j.show_id,JSON.stringify(consent.receipts)]);
  const scripts=slots.map(s=>({slot_id:s.slot_id,position:j.running_order.indexOf(s.slot_id),kind:"MATCH" as const,
   payload:{...s.shared_match!.match,titlePromotionId:s.shared_match!.titlePromotionId}}));
  let snapshot;

@@ -24,7 +24,8 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
     WHERE world_id=$1 AND person_id='talent-1-2'`,[worldId]);
    await tx.query(`INSERT INTO ppw_championships
     (world_id,promotion_id,championship_id,name,division,status,prestige)
-    VALUES($1,$2,'atlas-cup','Atlas Heritage Championship','SINGLES','ACTIVE',62)`,[worldId,rivalPromotionId]);
+    VALUES($1,$2,'atlas-cup','Atlas Heritage Championship','SINGLES','ACTIVE',62),
+     ($1,$2,'atlas-tag','Atlas Tag Championship','TAG','ACTIVE',62)`,[worldId,rivalPromotionId]);
   });
   const host=await startMilestone8Host(resolve(process.env.PPW_M8_APP_ROOT??"."),database,worldId);
   const context=await browser.newContext({ignoreHTTPSErrors:true,isMobile:true,hasTouch:true,viewport:{width:390,height:844}});
@@ -79,7 +80,9 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
    }
    async function book(owner:Owner,week:number,a:string,b:string,guest=false){
     const showId=(owner===crown?"tv":"atlas")+"-"+week,script=payload(a,b);
-    await change(owner,"save",{showId,runningOrder:["main"],segments:[],matches:[{slotId:"main",payload:script}]});
+    const segments=guest?[{slotId:"guest-promo",payload:{kind:"PROMO",actorIds:[b],targetIds:[],
+      participants:[{personId:b,contractId:"deal-"+b}],outcome:"HAPPENS",durationMinutes:5}}]:[];
+     await change(owner,"save",{showId,runningOrder:guest?["guest-promo","main"]:["main"],segments,matches:[{slotId:"main",payload:script}]});
     if(guest)await change(owner,"creativeConsent",{showId,slotId:"main",personId:b});
     await change(owner,"ready",{showId,confirmReadyToRun:true});
    }
@@ -180,8 +183,12 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
     match:{...payload("talent-1-5","talent-1-6","TIME_LIMIT_DRAW",null),championshipId:"atlas-cup"}});
    await joint(crown,"SCRIPT",{allocation:1,share:true,match:payload("alex-shelley","talent-1-2")});
    await joint(crown,"APPROVE_SLOT",{slotId:"B1"});
+   await joint(atlas,"SCRIPT",{allocation:2,share:true,titlePromotionId:rivalPromotionId,
+    match:{matchType:"TAG",participants:["aj-styles","kurt-angle","talent-1-3","talent-1-4"].map(personId=>({personId})),
+     scriptedWinnerSide:"B",plannedFinish:"CLEAN_PIN",plannedLengthMinutes:16,championshipId:"atlas-tag"}});
+   await joint(crown,"APPROVE_SLOT",{slotId:"B2"});
    await joint(atlas,"APPROVE_SLOT",{slotId:"A1"});
-   await joint(atlas,"ORDER",{order:["A1","B1"]});
+   await joint(atlas,"ORDER",{order:["A1","B2","B1"]});
    const panel=await relations(page);
    await panel.getByRole("button",{name:"Annual supershow",exact:true}).click();
    await expect(panel.getByText("Main event", {exact:true})).toBeVisible();
@@ -231,9 +238,9 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
    });
    const c=await call(crown,"results",{showId});
    const a=await call(atlas,"results",{showId});
-   expect(c).toMatchObject({showId,matchCount:2,bookingClass:"PREMIUM"});
-   expect(a).toMatchObject({showId,matchCount:2,bookingClass:"PREMIUM",staffReport:null,gorillaLog:null});
-   expect(c.entries.map((x:{outcome:string})=>x.outcome)).toEqual(["CLEAN_PIN","TIME_LIMIT_DRAW"]);
+   expect(c).toMatchObject({showId,matchCount:3,bookingClass:"PREMIUM"});
+   expect(a).toMatchObject({showId,matchCount:3,bookingClass:"PREMIUM",staffReport:null,gorillaLog:null});
+   expect(c.entries.map((x:{outcome:string})=>x.outcome)).toEqual(["CLEAN_PIN","CLEAN_PIN","TIME_LIMIT_DRAW"]);
    expect(a.entries.map((entry:{slotId:string;outcome:string})=>[entry.slotId,entry.outcome]))
     .toEqual(c.entries.map((entry:{slotId:string;outcome:string})=>[entry.slotId,entry.outcome]));
    const summary=await withWorldTransaction(db.pool,async tx=>(await tx.query<{
@@ -253,6 +260,14 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
     WHERE l.world_id=$1 AND e.show_id=$2 AND l.payload->>'showId'=$2 AND l.event_type='SHOW_EVENT_ECONOMICS'
     GROUP BY e.gate_revenue,e.ppv_revenue,e.appearance_fees`,[worldId,showId]))[0]!);
    expect(summary).toEqual({completions:1,receipts:1,shares:2,gate:true,ppv:true,fees:true,null_winners:1,loan_dates:1});
+   await withWorldTransaction(db.pool,async tx=>{
+    const tag=await tx.query(`SELECT winner_team_id,title_changed FROM ppw_championship_contests
+     WHERE world_id=$1 AND show_id=$2 AND promotion_id=$3 AND championship_id='atlas-tag'`,[worldId,showId,rivalPromotionId]);
+    expect(tag).toHaveLength(1);expect(tag[0]).toMatchObject({title_changed:true,winner_team_id:expect.any(String)});
+    const consent=await tx.query(`SELECT decision FROM ppw_match_creative_consents
+     WHERE world_id=$1 AND show_id=$2 AND person_id='talent-1-2'`,[worldId,showId]);
+    expect(consent).toEqual([{decision:"APPROVED"}]);
+   });
    await call(atlas,"results",{showId:"tv-3"},400);
    expect((await call(atlas,"resultsArchive")).items).toEqual(expect.arrayContaining([expect.objectContaining({showId})]));
    for(const [owner,view] of [[crown,c],[atlas,a]] as const){

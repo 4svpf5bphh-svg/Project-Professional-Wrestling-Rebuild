@@ -959,11 +959,13 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
    }
    const guests=new Set(rows.filter(r=>r.guest).map(r=>r.person_id));
    if(guests.size&&(
-    appearancesFromSlots(segments.map(s=>s.payload)).some(p=>guests.has(p.personId))||
+    segments.some(s=>appearancesFromSlots([s.payload]).some(p=>guests.has(p.personId))&&
+      !["PROMO","INTERVIEW","CHALLENGE","CONFRONTATION","CELEBRATION","INTERRUPTION"].includes(
+       String((s.payload as {kind?:unknown}).kind)))||
     runIns.some(p=>guests.has(p.personId))||
     matches.some(m=>(m.payload.championshipId||m.payload.tournamentId)&&
      m.payload.participants.some(p=>guests.has(p.personId)))))
-    throw Error("Guest dates are for non-title matches outside tournament brackets");
+    throw Error("Guest dates support non-title matches and promotional angles, not turns, run-ins or tournaments");
    for(const m of matches){
     const divisions=new Set(m.payload.participants.map(x=>
      byContract.get(x.personId+"\0"+x.contractId)?.booking_division));

@@ -54,3 +54,22 @@ CREATE INDEX IF NOT EXISTS ppw_shared_supershow_prestige
 CREATE INDEX IF NOT EXISTS ppw_shared_supershow_partner_archive
  ON ppw_shared_supershows(world_id,promotion_b,year DESC,week DESC,show_id DESC)
  WHERE status='CERTIFIED';
+
+-- A pending joint match has no canonical draft until the show is admitted.
+CREATE TABLE IF NOT EXISTS ppw_shared_creative_consents (
+ world_id text NOT NULL,
+ show_id text NOT NULL,
+ slot_id text NOT NULL,
+ person_id text NOT NULL,
+ contract_id text NOT NULL,
+ signature text NOT NULL CHECK(signature ~ '^[0-9a-f]{64}$'),
+ title_owner text NOT NULL,
+ event_week integer NOT NULL CHECK(event_week>=0),
+ score integer NOT NULL CHECK(score BETWEEN 0 AND 100),
+ decision text NOT NULL CHECK(decision IN ('APPROVED','DECLINED')),
+ decided_week_index integer NOT NULL CHECK(decided_week_index>=0),
+ PRIMARY KEY(world_id,show_id,slot_id,person_id,contract_id,signature,title_owner,event_week),
+ FOREIGN KEY(world_id,show_id) REFERENCES ppw_shared_supershows(world_id,show_id) ON DELETE CASCADE,
+ FOREIGN KEY(world_id,person_id) REFERENCES ppw_people(world_id,person_id),
+ FOREIGN KEY(world_id,contract_id) REFERENCES ppw_contracts(world_id,contract_id)
+);

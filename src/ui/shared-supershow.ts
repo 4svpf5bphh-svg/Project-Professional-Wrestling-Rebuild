@@ -68,7 +68,7 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
  let error="";
  let busy=false;
  let terms:{year:number;week:number;day:number;name:string;venueId:string;venueLabel:string;budget:number;ticketStrategy:string}|null=null;
- let script:{allocation:number;personA?:{value:string;label:string};personB?:{value:string;label:string};
+ let script:{allocation:number;format:"SINGLES"|"TAG";personA?:{value:string;label:string};personB?:{value:string;label:string};personA2?:{value:string;label:string};personB2?:{value:string;label:string};
   winner:string;finish:string;minutes:number;title?:{id:string;name:string;promotionId:string}}|null=null;
  let order:string[]|null=null;
  async function reload(){view=await port.loadShared();}
@@ -121,11 +121,15 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
   const slot=event.slots.find(s=>s.side===event.side&&s.allocation===allocation);
   const saved=slot?.private_match??slot?.shared_match;
   const label=(value:string)=>event.labels.find(l=>l.person_id===value)?.name??value;
-  script={allocation,winner:saved?.match.scriptedWinnerSide??"A",
+  script={allocation,format:saved?.match.matchType==="TAG"?"TAG":"SINGLES",winner:saved?.match.scriptedWinnerSide??"A",
    finish:saved?.match.plannedFinish??"CLEAN_PIN",minutes:saved?.match.plannedLengthMinutes??14};
   for(const [i,p] of (saved?.match.participants??[]).entries()){
    const item={value:p.personId,label:label(p.personId)};
-   if(i===0)script.personA=item;else script.personB=item;
+   if(i===0)script.personA=item;
+   else if(script.format==="SINGLES")script.personB=item;
+   else if(i===1)script.personA2=item;
+   else if(i===2)script.personB=item;
+   else script.personB2=item;
   }
   if(saved?.titlePromotionId&&saved.match.championshipId)
    script.title={promotionId:saved.titlePromotionId,id:saved.match.championshipId,name:"Selected championship"};
@@ -133,10 +137,17 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
  }
  function paintMatch(m:NonNullable<typeof script>){
   const owners=[view!.own,view!.partner!];
-  root.append(el("h4","Your slot "+m.allocation));
-  for(const position of ["personA","personB"] as const){
+  root.append(el("h4","Your slot "+m.allocation),createChoiceDialog("Match type",m.format,
+   [{value:"SINGLES",label:"Singles"},{value:"TAG",label:"Tag team"}],value=>{
+    m.format=value==="TAG"?"TAG":"SINGLES";delete m.title;render();
+   },busy));
+  const positions=m.format==="TAG"?["personA","personA2","personB","personB2"] as const:["personA","personB"] as const;
+  for(const position of positions){
    const group=el("fieldset");
-   group.append(el("legend",position==="personA"?"Wrestler A":"Wrestler B"),
+   group.append(el("legend",m.format==="TAG"?
+    position==="personA"?"Team A · first wrestler":position==="personA2"?"Team A · partner":
+    position==="personB"?"Team B · first wrestler":"Team B · partner":
+    position==="personA"?"Wrestler A":"Wrestler B"),
     el("strong",m[position]?.label??"Choose a wrestler"));
    for(const owner of owners)group.append(remotePicker(owner.name+" wrestlers",async search=>
     (await port.search(owner.id,search)).map(p=>({value:p.personId,label:p.name})),
@@ -147,20 +158,21 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
   root.append(createChoiceDialog("Finish",m.finish,finishes.map(([value,label])=>({value,label})),
    value=>{m.finish=value;render();},busy));
   if(!draw)root.append(createChoiceDialog("Scripted winner",m.winner,
-   [{value:"A",label:m.personA?.label??"Wrestler A"},{value:"B",label:m.personB?.label??"Wrestler B"}],
+   [{value:"A",label:m.format==="TAG"?[m.personA?.label,m.personA2?.label].filter(Boolean).join(" & ")||"Team A":m.personA?.label??"Wrestler A"},
+    {value:"B",label:m.format==="TAG"?[m.personB?.label,m.personB2?.label].filter(Boolean).join(" & ")||"Team B":m.personB?.label??"Wrestler B"}],
    value=>{m.winner=value;render();},busy));
   root.append(field("Match minutes",String(m.minutes),x=>m.minutes=Number(x),"number"));
   const title=el("fieldset");title.append(el("legend","Championship"),el("p",m.title?.name??"Non-title match"));
   for(const owner of owners){
    const pick=button("Titles from "+owner.name,()=>void (async()=>{
     try{
-     const choices=await port.titles(owner.id);
+     const choices=(await port.titles(owner.id)).filter(c=>c.division===m.format);
      const list=createChoiceDialog(owner.name+" titles","",choices.map(c=>({value:c.id,label:c.name})),id=>{
       const selected=choices.find(c=>c.id===id);
       if(selected)m.title={...selected,promotionId:owner.id};
       render();
      });
-     if(!choices.length){title.append(el("p","No singles championships."));return;}
+     if(!choices.length){title.append(el("p","No championships for this match type."));return;}
      title.append(list);list.querySelector("button")?.click();
     }catch(e){error=e instanceof Error?e.message:"Titles unavailable";render();}
    })());
@@ -169,12 +181,12 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
   if(m.title)title.append(button("Clear championship",()=>{delete m.title;render();}));
   root.append(title);
   for(const share of [false,true]){
-   const save=button(share?"Share match for approval":"Save private match",()=>void move({
+   const save=button(share?"Share match and request wrestler approval":"Save private match",()=>void move({
     kind:"SCRIPT",allocation:m.allocation,share,titlePromotionId:m.title?.promotionId,
-    match:{participants:[{personId:m.personA?.value},{personId:m.personB?.value}],
+    match:{matchType:m.format,participants:positions.map(position=>({personId:m[position]?.value})),
      scriptedWinnerSide:draw?null:m.winner,plannedFinish:m.finish,plannedLengthMinutes:m.minutes,
      championshipId:m.title?.id}}));
-   save.disabled=busy||!m.personA||!m.personB||m.personA.value===m.personB.value;
+   save.disabled=busy||positions.some(position=>!m[position])||new Set(positions.map(position=>m[position]?.value)).size!==positions.length;
    root.append(save);
   }
   root.append(button("Back to card",()=>{script=null;render();}));
@@ -185,9 +197,10 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
   const name=(id:string)=>e.labels.find(l=>l.person_id===id)?.name??id;
   const match=script.match;
   const names=match.participants.map(p=>name(p.personId));
-  const winner=match.scriptedWinnerSide===null?"No winner":names[match.scriptedWinnerSide==="A"?0:1];
-  return names.join(" vs ")+" · "+nameOfFinish(match.plannedFinish)+" · "+winner+
-   (match.championshipId?" · Championship":"");
+  const sides=match.matchType==="TAG"?[names.slice(0,2).join(" & "),names.slice(2).join(" & ")]:names;
+  const winner=match.scriptedWinnerSide===null?"No winner":sides[match.scriptedWinnerSide==="A"?0:1];
+  return sides.join(" vs ")+" · "+nameOfFinish(match.plannedFinish)+" · "+winner+
+   (match.championshipId?" · Championship":"")+(script.creativeStatus==="DECLINED"?" · Wrestler approval refused":script.creativeStatus==="APPROVED"?" · Wrestler rights cleared":"");
  }
  function render(){
   root.replaceChildren(el("h3","Annual supershow"));
@@ -220,6 +233,7 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
   if(!e.approvedYou)root.append(act("Accept event terms","APPROVE_TERMS"));
   root.append(button("Revise event terms",()=>beginTerms(e)),act("Withdraw event consent","CANCEL"));
   if(!e.approvedYou||!e.approvedPartner)return;
+  root.append(el("p","Sharing an exact match requests required wrestler approvals. Re-share after changing the event date; a refusal requires a different script."));
   if(e.forecast)root.append(el("p","Combined cost forecast up to "+money(e.forecast.totalCost)+
    " · shared costs "+money(e.forecast.sharedCost)));
   const own=e.slots.filter(s=>s.side===e.side);
