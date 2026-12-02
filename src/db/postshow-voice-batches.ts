@@ -48,7 +48,8 @@ async function claim(pool:TransactionPool,scope:Scope,row:Published){
   JOIN ppw_worlds w ON w.world_id=c.world_id
    AND (w.year>c.year OR (w.year=c.year AND w.week>c.week))
   WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.show_id=$3
-   AND c.receipt_digest=$5
+   AND c.receipt_digest=$5 AND NOT EXISTS(SELECT 1 FROM ppw_shared_supershows shared
+    WHERE shared.world_id=c.world_id AND shared.show_id=c.show_id AND shared.status='CERTIFIED')
   ON CONFLICT(world_id,promotion_id,show_id,player_id) DO NOTHING
   RETURNING show_id`,[scope.worldId,row.promotion_id,row.show_id,
   row.player_id,row.receipt_digest]));
@@ -226,6 +227,8 @@ export async function publishPostShowVoiceBatches(pool:TransactionPool,scope:Sco
   JOIN ppw_worlds w ON w.world_id=c.world_id
    AND (w.year>c.year OR (w.year=c.year AND w.week>c.week))
   WHERE c.world_id=$1 AND c.year=$2 AND c.week=$3
+   AND NOT EXISTS(SELECT 1 FROM ppw_shared_supershows shared
+    WHERE shared.world_id=c.world_id AND shared.show_id=c.show_id AND shared.status='CERTIFIED')
   ORDER BY c.promotion_id,c.show_id LIMIT 9`,
   [scope.worldId,scope.year,scope.week]));
  if(!rows.length)return {eligible:0,generated:0,failed:0,skipped:0};

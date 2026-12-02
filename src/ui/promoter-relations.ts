@@ -164,7 +164,7 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
     body.append(group);
    }
   }else if(mediaKind==="MISDIRECTION")body.append(element("p",
-   "Dirt Sheets treats this as kayfabe speculation. A certified title match earns 1% demand. An exposed tease costs 1%."));
+   "Dirt Sheets treats this as kayfabe speculation. A title match or a four-star diversion earns 1% demand. An exposed tease costs 1%."));
   else {
    body.append(element("p","Use a recent public PPV below 3 stars. A substantiated claim earns 1% demand."));
    if(media.sources.length)body.append(createChoiceDialog("Certified PPV",evidenceShow,
@@ -205,7 +205,7 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
   if(!partner){body.append(element("p","Talent sharing requires two active human managers."));return;}
   body.append(element("p",own.name+" & "+partner.name));
   if(editing&&open){
-   body.append(element("p","Trade guest dates or agree a paid loan. The borrowing promotion covers the disclosed appearance charge and any loan fee."));
+   body.append(element("p","Trade guest dates or agree a paid loan. The borrowing promotion covers the appearance charge and any loan fee, capped at the greater of $5,000 or three times the appearance charge."));
    for(const promotion of [own,partner]){
     const side=element("fieldset");
     side.append(element("legend",promotion.name+" lends"));

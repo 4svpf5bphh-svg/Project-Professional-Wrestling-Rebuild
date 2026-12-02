@@ -3,6 +3,7 @@ import {mkdir} from "node:fs/promises";
 import {resolve} from "node:path";
 import {expect,test,type Page} from "@playwright/test";
 import {postgresPool} from "../../src/db/postgres.js";
+import {startWorldUpdating} from "../../src/db/world-updating.js";
 import {withWorldTransaction} from "../../src/db/transaction.js";
 import {startMilestone8Host} from "../fixtures/milestone8-local-host.js";
 import {accessCode,disposableDatabaseUrl,managerId,promotionId,rivalManagerId,
@@ -66,6 +67,7 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
    }
    async function relations(p:Page){
     await p.goto(host.origin+"/#/industry");
+    await p.reload();
     await p.getByRole("button",{name:"Promoter Relations",exact:true}).click();
     return p.getByRole("dialog",{name:"Promoter Relations"});
    }
@@ -82,6 +84,7 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
     await change(owner,"ready",{showId,confirmReadyToRun:true});
    }
    async function advance(week:number){
+    const from=host.samples.length;
     for(let i=0;i<8;i++){
      const response=await page.request.post(host.origin+"/api/playtest-week",{
       headers:crown.headers,data:{confirm:"ADVANCE_SHARED_WORLD",year:1,week}});
@@ -90,7 +93,19 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
      expect(body,JSON.stringify(body)).toMatchObject({status:"LIMIT_REACHED"});
     }
     expect(await clock()).toMatchObject({week:week+1,phase:"OPEN"});
+    if(week===3){
+     const workload=host.samples.slice(from).reduce((sum,sample)=>({
+      requests:sum.requests+1,sql:sum.sql+sample.sqlStatements,rows:sum.rows+sample.sqlResultRows,
+      resultBytes:sum.resultBytes+sample.sqlResultBytes,changedRows:sum.changedRows+sample.sqlChangedRows,
+      apiBytes:sum.apiBytes+sample.bytes,milliseconds:sum.milliseconds+sample.milliseconds
+     }),{requests:0,sql:0,rows:0,resultBytes:0,changedRows:0,apiBytes:0,milliseconds:0});
+     console.log("Signed Week 3 workload",JSON.stringify(workload));
+    }
    }
+   await call({...atlas,promotion:promotionId},"talentSharing",{},400);
+   await call({...atlas,promotion:promotionId},"sharedSupershow",{},400);
+   const noConsent=await change(crown,"sharedSupershowAction",{action:{
+    kind:"PROPOSE",year:1,week:1,day:7,venueId:"arena-0",name:"Unsigned Invitational",budget:45000,ticketStrategy:"STANDARD"}});
    const terms=[{lender:rivalPromotionId,personId:"talent-1-2",dates:3,fee:500}];
    const proposed=await change(crown,"talentPact",{action:{kind:"PROPOSE",weeks:4,terms}});
    const {id:pactId,version}=proposed.result;
@@ -112,6 +127,11 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
    await book(crown,1,"alex-shelley","chris-sabin");
    await book(atlas,1,"talent-1-0","talent-1-1");
    await advance(1);
+   expect((await call(crown,"sharedSupershow")).event).toMatchObject({
+    id:noConsent.result.showId,status:"CANCELLED",cancellationReason:"MISSING_FINAL_CONSENT"
+   });
+   await call(atlas,"mediaPlay",{kind:"PUBLIC_RECORD",evidenceShow:"the-lottery",
+    expectedRevision:Number((await clock()).revision),requestId:randomUUID()},400);
 
    const guests=await call(crown,"talent",{showId:"tv-2",search:"Wrestler 1-2"});
    expect(guests.talent[0]).toMatchObject({personId:"talent-1-2",guest:true,available:true,
@@ -122,10 +142,28 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
    await advance(2);
    const pact=await call(atlas,"talentSharing");
    expect(pact.pact.terms[0]).toMatchObject({used:1,fee:750});
+   const fees=await withWorldTransaction(db.pool,tx=>tx.query<{amount:number;promotion:string}>(`
+    SELECT (payload->>'amount')::int AS amount,payload->>'promotionId' AS promotion FROM ppw_ledger_events
+    WHERE world_id=$1 AND year=1 AND week=2 AND event_type='TALENT_SHARING_FEE' ORDER BY amount`,[worldId]));
+   expect(fees).toEqual([{amount:-750,promotion:promotionId},{amount:750,promotion:rivalPromotionId}]);
    const media=await call(crown,"strategicMedia");
    expect(media.recent[0]).toMatchObject({outcome:"DELIVERED",demandEffect:3});
    expect((await call(atlas,"strategicMedia")).recent[0]).toMatchObject({outcome:"MISSED",demandEffect:-3});
 
+   if(process.env.PPW_M15_ORDINARY==="1"){
+    await book(crown,3,"chris-sabin","samoa-joe");
+    await book(atlas,3,"talent-1-0","talent-1-1");
+    await advance(3);
+    expect(host.providerRequests).toBe(0);
+    return;
+   }
+   if(evidence){
+    const mediaPanel=await relations(page);
+    await mediaPanel.getByRole("button",{name:"Media plays",exact:true}).click();
+    await expect(mediaPanel.getByText(/Delivered · next regular show demand/)).toBeVisible();
+    await capture(page,"media-delivered");
+    await mediaPanel.getByRole("button",{name:"Close",exact:true}).click();
+   }
    const event={year:1,week:3,day:7,venueId:"arena-0",name:"The Forbidden Door",
     budget:45000,ticketStrategy:"STANDARD"};
    const show=await change(atlas,"sharedSupershowAction",{action:{kind:"PROPOSE",...event}});
@@ -152,13 +190,26 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
     const original=page.viewportSize()!;
     for(const width of [320,390,430,1280]){
      await page.setViewportSize({width,height:844});
+     await panel.getByText("Running order",{exact:true}).scrollIntoViewIfNeeded();
      await capture(page,"supershow-card");
     }
     await page.setViewportSize(original);
    }
    await panel.getByRole("button",{name:"Close",exact:true}).click();
-   const confirmed=await joint(atlas,"CONFIRM");
-   await joint(crown,"CONFIRM");
+   const approvedState=(await call(atlas,"sharedSupershow")).event;
+   const confirmation={kind:"CONFIRM",showId,termsVersion:approvedState.termsVersion,
+    cardVersion:approvedState.cardVersion};
+   const jointRevision=Number((await clock()).revision);
+   const concurrent=await Promise.all([atlas,crown].map(owner=>call(owner,"sharedSupershowAction",{
+    action:confirmation,requestId:"confirmation-"+owner.promotion,expectedRevision:jointRevision})));
+   expect(concurrent.map(r=>r.status).sort()).toEqual(["APPLIED","STALE"]);
+   const accepted=concurrent[0].status==="APPLIED"?atlas:crown;
+   const waiting=accepted===atlas?crown:atlas;
+   const confirmed=concurrent.find(r=>r.status==="APPLIED");
+   const retry=await call(accepted,"sharedSupershowAction",{
+    action:confirmation,requestId:"confirmation-"+accepted.promotion,expectedRevision:jointRevision});
+   expect(retry.status).toBe("REPLAYED");
+   await joint(waiting,"CONFIRM");
    const replay=await call(atlas,"sharedSupershow");
    expect(replay.event).toMatchObject({confirmedYou:true,confirmedPartner:true});
    expect(confirmed.result.forecast.affordable).toBe(true);
@@ -166,6 +217,17 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
    await book(crown,3,"chris-sabin","samoa-joe");
    await book(atlas,3,"talent-1-0","talent-1-1");
    await advance(3);
+   await withWorldTransaction(db.pool,async tx=>{
+    const existing=await tx.query("SELECT 1 FROM ppw_world_update_runs WHERE world_id=$1 AND year=1 AND week=3",[worldId]);
+    if(!existing.length){
+     await tx.query("SAVEPOINT editorial_check",[]);
+     await startWorldUpdating(tx,{worldId,year:1,week:3});
+    }
+    const jobs=await tx.query<{show_id:string}>(`
+     SELECT show_id FROM ppw_world_update_jobs WHERE world_id=$1 AND year=1 AND week=3 ORDER BY show_id`,[worldId]);
+    expect(jobs.map(j=>j.show_id)).toEqual(["atlas-3","tv-3"]);
+    if(!existing.length)await tx.query("ROLLBACK TO SAVEPOINT editorial_check",[]);
+   });
    const c=await call(crown,"results",{showId});
    const a=await call(atlas,"results",{showId});
    expect(c).toMatchObject({showId,matchCount:2,bookingClass:"PREMIUM"});
@@ -191,6 +253,26 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
     GROUP BY e.gate_revenue,e.ppv_revenue,e.appearance_fees`,[worldId,showId]))[0]!);
    expect(summary).toEqual({completions:1,receipts:1,shares:2,gate:true,ppv:true,fees:true,null_winners:1,loan_dates:1});
    await call(atlas,"results",{showId:"tv-3"},400);
+   expect((await call(atlas,"resultsArchive")).items).toEqual(expect.arrayContaining([expect.objectContaining({showId})]));
+   for(const [owner,view] of [[crown,c],[atlas,a]] as const){
+    const business=await call(owner,"business");
+    expect(business.shows.find((x:{showId:string})=>x.showId===showId)).toMatchObject({
+     bookingClass:"PREMIUM",gateRevenue:Number(view.economics.gateRevenue),
+     ppvRevenue:Number(view.economics.ppvRevenue),netResult:Number(view.economics.netResult)
+    });
+   }
+   const scrum=async(owner:Owner,action:string,extra:Record<string,unknown>={})=>{
+    const reply=await owner.p.request.post(host.origin+"/api/media-scrum",{headers:owner.headers,
+     data:{action,showId,promotionId:owner.promotion,...extra}});
+    const body=await reply.json();
+    expect(reply.ok(),JSON.stringify(body)).toBe(true);
+    return body;
+   };
+   expect((await scrum(crown,"READ")).questions[0].question).toMatch(/lack of a winner/);
+   const answer={questionId:"BIG_PICTURE",answerIndex:0};
+   expect(await scrum(crown,"ANSWER",answer)).toMatchObject({saved:true,demandEffect:1});
+   expect(await scrum(crown,"ANSWER",answer)).toMatchObject({saved:false});
+   expect((await scrum(atlas,"READ")).questions[1].answerIndex).toBeNull();
    const report=await relations(rival);
    await report.getByRole("button",{name:"Annual supershow",exact:true}).click();
    await report.getByRole("button",{name:"Read shared Ringside report"}).click();
@@ -204,6 +286,11 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
    await book(crown,4,"alex-shelley","chris-sabin");
    await book(atlas,4,"talent-1-0","talent-1-1");
    await advance(4);
+   await call(atlas,"sharedSupershowAction",{action:{kind:"PROPOSE",...event,week:5},
+    requestId:randomUUID(),expectedRevision:Number((await clock()).revision)},400);
+   // Exercise the year gate with the certified event still present.
+   await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_worlds SET year=2,week=1 WHERE world_id=$1",[worldId]));
+   await change(atlas,"sharedSupershowAction",{action:{kind:"PROPOSE",...event,year:2,week:1}});
    expect(host.providerRequests).toBe(0);
   }finally{await context.close();await host.close();}
  }finally{await db.close();}

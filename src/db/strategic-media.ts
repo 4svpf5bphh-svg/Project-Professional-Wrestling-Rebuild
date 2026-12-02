@@ -10,7 +10,7 @@ const kinds=["SURPRISE","CHALLENGE","MISDIRECTION","PUBLIC_RECORD"] as const;
 type MediaKind=typeof kinds[number];
 type MediaPlay={
  promotion_id:string;promotion_name:string;played_week:number;due_week:number;kind:MediaKind;
- a_name:string|null;b_name:string|null;evidence_show:string|null;delivered:boolean;
+ a_name:string|null;b_name:string|null;evidence_show:string|null;delivered:boolean;credible_redirect:boolean;
  rival_name:string|null;evidence_name:string|null;rating:number|null;
 };
 const validId=(id:unknown):id is string=>typeof id==="string"&&id.length>0&&id.length<=200;
@@ -111,7 +111,11 @@ export async function resolveStrategicMedia(tx:SqlRows,worldId:string,year:numbe
         WHERE side->'participants' @> jsonb_build_array(jsonb_build_object('personId',a.person_a),
          jsonb_build_object('personId',a.person_b)))
       WHEN 'MISDIRECTION' THEN slot.payload ? 'championshipId' ELSE false END
-   ) AS delivered
+   ) AS delivered,
+   CASE WHEN a.kind='MISDIRECTION' THEN EXISTS(
+    SELECT 1 FROM ppw_completed_shows s JOIN ppw_completed_match_report_facts fact USING(world_id,show_id)
+    WHERE s.world_id=a.world_id AND s.promotion_id=a.promotion_id AND s.year=$2 AND s.week=$3
+     AND fact.rating_stars>=4) ELSE false END AS credible_redirect
   FROM ppw_media_plays a JOIN ppw_promotions p USING(world_id,promotion_id)
   LEFT JOIN ppw_people first ON first.world_id=a.world_id AND first.person_id=a.person_a
   LEFT JOIN ppw_people second ON second.world_id=a.world_id AND second.person_id=a.person_b
@@ -141,11 +145,14 @@ export async function resolveStrategicMedia(tx:SqlRows,worldId:string,year:numbe
   if(row.kind==="MISDIRECTION"){
    story("rumour","DIRT",row.promotion_name+" teases a title bout",
     "An in-game kayfabe rumour was planted about a championship match on this week's card.");
-   story("verdict","OFFICIAL",row.delivered?"A title bout backed up the teaser":"The title teaser never made it to the ring",
+   story("verdict","OFFICIAL",row.delivered?"A title bout backed up the teaser":
+    row.credible_redirect?"A standout match won over fans after the title tease":"The title teaser never made it to the ring",
     row.delivered?"A certified title contest confirmed what the tease had suggested.":
+     row.credible_redirect?"The promised title match was absent. A certified four-star match gave fans another reason to talk.":
      "Fans debated the bait-and-switch after the week's certified results showed no title match.");
    outcomes.push({promotion:row.promotion_id,played:row.played_week,
-    outcome:row.delivered?"DELIVERED":"MISDIRECTED",effect:row.delivered?1:-1});
+    outcome:row.delivered?"DELIVERED":row.credible_redirect?"MISDIRECTED":"EXPOSED",
+    effect:row.delivered||row.credible_redirect?1:-1});
    continue;
   }
   if(row.played_week===index)

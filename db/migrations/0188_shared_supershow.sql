@@ -50,3 +50,7 @@ ALTER TABLE ppw_shared_supershows ADD COLUMN IF NOT EXISTS prestige numeric(5,2)
  NOT NULL DEFAULT 0 CHECK(prestige BETWEEN 0 AND 100);
 CREATE INDEX IF NOT EXISTS ppw_shared_supershow_prestige
  ON ppw_shared_supershows(world_id,year DESC) WHERE status='CERTIFIED';
+
+CREATE INDEX IF NOT EXISTS ppw_shared_supershow_partner_archive
+ ON ppw_shared_supershows(world_id,promotion_b,year DESC,week DESC,show_id DESC)
+ WHERE status='CERTIFIED';

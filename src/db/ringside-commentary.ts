@@ -27,7 +27,7 @@ import {ringsideFacts,ringsideBrief,recoverRingsideCopy,cleanRingsidePrivateMeta
 export type RingsideResponse={status:"ready";review:RingsideCopy}|
  {status:"pending"|"unavailable"};
 type Scope={worldId:string;promotionId:string;showId:string;playerId:string};
-type CacheRow={state:"PENDING"|"READY"|"FAILED";report_json:unknown;
+type CacheRow={shared_show?:boolean;state:"PENDING"|"READY"|"FAILED";report_json:unknown;
  receipt_digest:string;model:string;attempts:number;claim_until:string|null;update_state:string|null;locked_current:boolean};
 const scoped=(s:Scope)=>[s.worldId,s.promotionId,s.showId,RINGSIDE_PROMPT_VERSION] as const;
 export function immutableResultDigest(show:CompletedShowView):string{
@@ -815,12 +815,15 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
  // expansion, roster fetch, model call, or polling.
  const current=await withSqlClient(pool,async db=>db.query<CacheRow>(`
   SELECT r.state,r.report_json,r.receipt_digest,r.model,r.attempts,r.claim_until,j.state AS update_state,
-   NOT (${publishedShowSql("c","w")}) AS locked_current
+   NOT (${publishedShowSql("c","w")}) AS locked_current,
+   (shared.show_id IS NOT NULL) AS shared_show
   FROM ppw_completed_shows c
   JOIN ppw_worlds w ON w.world_id=c.world_id
+  LEFT JOIN ppw_shared_supershows shared ON shared.world_id=c.world_id AND shared.show_id=c.show_id
+   AND shared.status='CERTIFIED'
   LEFT JOIN ppw_world_update_jobs j ON j.world_id=c.world_id AND j.year=c.year AND j.week=c.week AND j.show_id=c.show_id
   JOIN ppw_promotion_controls p ON p.world_id=c.world_id
-   AND p.promotion_id=c.promotion_id AND p.player_id=$2 AND p.active
+   AND p.promotion_id=$3 AND p.player_id=$2 AND p.active
   JOIN ppw_memberships m ON m.world_id=p.world_id AND m.player_id=p.player_id
    AND m.status='ACTIVE'
   LEFT JOIN LATERAL (
@@ -839,11 +842,12 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
      r.created_at DESC
    LIMIT 1
   ) r ON TRUE
-  WHERE c.world_id=$1 AND c.promotion_id=$3 AND c.show_id=$4
+  WHERE c.world_id=$1 AND (c.promotion_id=$3 OR shared.promotion_b=$3) AND c.show_id=$4
   LIMIT 1`,[scope.worldId,scope.playerId,scope.promotionId,scope.showId,
    RINGSIDE_PROMPT_VERSION,RINGSIDE_PREVIOUS_VERSION,RINGSIDE_OLDER_VERSION,RINGSIDE_LEGACY_VERSION]));
  if(!current.length)throw new Error("Completed show unavailable to this controller");
  const saved=current[0];
+ if(saved?.shared_show)return {status:"unavailable"};
  if(mode!=="UPDATE"&&saved?.locked_current)return {status:"pending"};
  if(saved?.state==="READY"){
   // A database cache entry remains untrusted; validate its bounded shape

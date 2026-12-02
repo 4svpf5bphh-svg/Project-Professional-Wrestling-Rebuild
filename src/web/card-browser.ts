@@ -1088,6 +1088,11 @@ export function mountPlannerPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
  const call=createCardClient(scope);
  const port:PlannerPort={
   load:()=>call("planner"),
+  openSupershow:trigger=>{
+   const relations=industryPort(root,scope,call).promoterRelations;
+   if(!relations)return;
+   void import("../ui/promoter-relations.js").then(m=>m.openPromoterRelations(relations,trigger,"SHARED"));
+  },
   save:input=>call("planShow",input),
   saveCreativeOutline:input=>call("saveCreativeOutline",input),
   // Resume the same booked date after a broadcaster detour, with fresh

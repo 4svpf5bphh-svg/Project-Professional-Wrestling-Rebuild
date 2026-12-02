@@ -193,13 +193,13 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
     // The unnest join checks BOTH promotion-specific contracts and global
     // exclusive rights in one round-trip. Every requested slot is validated.
     const rows=await tx.query<{
-      promotion_id:string;person_id:string;contract_id:string;show_id:string;
+      request_position:number;
       person_status:string|null;weekly_service_capacity:number|null;
       contract_status:string|null;family:string|null;guest_remaining:number|null;
       remaining_dates:number|null;expires_week_index:number|null;
       exclusive_elsewhere:boolean;
     }>(
-      `SELECT req.promotion_id,req.person_id,req.contract_id,req.show_id,
+      `SELECT (req.position-1)::integer AS request_position,
            p.status AS person_status,p.weekly_service_capacity,
            c.status AS contract_status,c.family,c.remaining_dates,c.expires_week_index,
            guest.remaining AS guest_remaining,
@@ -208,7 +208,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
                AND x.promotion_id<>c.promotion_id AND x.status='SIGNED'
                AND x.family='EXCLUSIVE' AND x.start_week_index <= $5
                AND x.expires_week_index >= $5) AS exclusive_elsewhere
-         FROM unnest($2::text[],$3::text[],$4::text[],$6::text[]) AS req(promotion_id,person_id,contract_id,show_id)
+         FROM unnest($2::text[],$3::text[],$4::text[],$6::text[]) WITH ORDINALITY AS req(promotion_id,person_id,contract_id,show_id,position)
          LEFT JOIN ppw_people p ON p.world_id=$1 AND p.person_id=req.person_id
          LEFT JOIN ppw_contracts c ON c.world_id=$1 AND c.contract_id=req.contract_id
            AND c.person_id=req.person_id AND c.start_week_index<=$5
@@ -224,13 +224,19 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
         requested.map(a=>a.contractId),weekIndex,requested.map(a=>a.showId)],
     );
     if(rows.length!==requested.length) throw new Error("Wrestler availability batch mismatch");
-    contractEvidence=[...rows].sort((a,b)=>
+    const evidence=rows.map(({request_position,...row})=>{
+      const appearance=requested[request_position];
+      if(!appearance)throw Error("Invalid wrestler availability position");
+      return {...row,promotion_id:appearance.promotionId,person_id:appearance.personId,
+       contract_id:appearance.contractId,show_id:appearance.showId};
+    });
+    contractEvidence=evidence.sort((a,b)=>
       [a.promotion_id,a.person_id,a.contract_id,a.show_id].join("\u0000")
       .localeCompare([b.promotion_id,b.person_id,b.contract_id,b.show_id].join("\u0000"),"en"));
     // Scoring honours every card cleared before a same-week injury. During
     // retrospective inspection, accept the verified incident only for
     // already completed cards. New bookings and prior injuries still block.
-    const injured=[...new Set(rows.filter(r=>r.person_status==="INJURED")
+    const injured=[...new Set(evidence.filter(r=>r.person_status==="INJURED")
      .map(r=>r.person_id))];
     const medical=injured.length?await tx.query<{person_id:string}>(`
       SELECT a.person_id FROM ppw_medical_absences a
@@ -244,10 +250,10 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
     const injuredThisWeek=new Set(medical.map(x=>x.person_id));
     const capacity=new Map<string,number>();
     // Associating by IDs avoids relying on unspecified SQL result order.
-    const byContract=new Map(rows.map(r=>[r.promotion_id+"\u0000"+r.person_id+"\u0000"+r.contract_id+"\u0000"+r.show_id,r]));
+    const byContract=new Map(rows.map(r=>[requested[r.request_position]!,r]));
     const scheduled=new Map<string,typeof requested>();
     for(const a of requested){
-      const r=byContract.get(a.promotionId+"\u0000"+a.personId+"\u0000"+a.contractId+"\u0000"+a.showId);
+      const r=byContract.get(a);
       if(!r) throw new Error("Missing wrestler eligibility row");
       const wasClearedBeforeInjury=a.alreadyResolved&&a.alreadyCompleted&&
        r.person_status==="INJURED"&&injuredThisWeek.has(a.personId);
@@ -278,7 +284,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
      family:string|null}>();
     for(const a of requested){
       const key=a.contractId;
-      const info=byContract.get(a.promotionId+"\u0000"+a.personId+"\u0000"+a.contractId+"\u0000"+a.showId)!;
+      const info=byContract.get(a)!;
       const item=neededByContract.get(key)??{bookings:[],balance:info.remaining_dates,
        family:info.family};
       item.bookings.push(a);neededByContract.set(key,item);
@@ -296,7 +302,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
     const guestGroups=new Map<string,{remaining:number;bookings:typeof requested}>();
     for(const a of requested){
       if(a.alreadyResolved)continue;
-      const info=byContract.get(a.promotionId+"\u0000"+a.personId+"\u0000"+a.contractId+"\u0000"+a.showId)!;
+      const info=byContract.get(a)!;
       if(info.guest_remaining===null)continue;
       const group=guestGroups.get(a.contractId)??{remaining:info.guest_remaining,bookings:[]};
       group.bookings.push(a);guestGroups.set(a.contractId,group);

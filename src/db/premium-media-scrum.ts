@@ -30,7 +30,8 @@ export async function readPremiumScrum(pool:TransactionPool,s:PremiumScrumScope)
  const answered=new Map(rows.map(r=>[r.question_id,r.answer_index]));
  return {showId:show.showId,showName:show.showName,
   dismissed:answered.has("DISMISSED"),questions:questions.map(q=>({
-  ...q,answerIndex:answered.get(q.id)??null
+  ...q,answerIndex:answered.get(q.id)??null,
+  demandChoices:q.answers.map((_,index)=>pressDemandReaction(show,q.id,index))
  }))};
 }
 export async function answerPremiumScrum(pool:TransactionPool,s:PremiumScrumScope,

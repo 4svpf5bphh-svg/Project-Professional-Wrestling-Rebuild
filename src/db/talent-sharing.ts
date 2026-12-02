@@ -49,7 +49,8 @@ export async function readTalentSharing(pool:TransactionPool,scope:PartnerScope)
    used:number;fee:number;appearanceFee:number;available:boolean}>(`
    SELECT t.lender,t.person_id AS "personId",s.name,t.appearance_limit AS dates,t.used,
     t.loan_fee::double precision AS fee,t.appearance_fee::double precision AS "appearanceFee",
-    c.status='SIGNED' AND c.expires_week_index>=$4 AND s.status='ACTIVE'
+    c.status='SIGNED' AND $4 BETWEEN c.start_week_index AND c.expires_week_index AND s.status='ACTIVE'
+     AND c.appearance_fee=t.appearance_fee
      AND (c.family='EXCLUSIVE' OR c.remaining_dates>0) AND t.used<t.appearance_limit AS available
    FROM ppw_talent_pact_terms t JOIN ppw_people s ON s.world_id=t.world_id AND s.person_id=t.person_id
    JOIN ppw_contracts c ON c.world_id=t.world_id AND c.contract_id=t.contract_id
@@ -109,6 +110,7 @@ export async function changeTalentPact(pool:TransactionPool,scope:PartnerScope&{
       WHERE c.world_id=s.world_id AND c.person_id=s.person_id AND c.promotion_id=term.lender
        AND c.status='SIGNED' AND c.start_week_index<=$3 AND c.expires_week_index>=$4
        AND (c.family='EXCLUSIVE' OR c.remaining_dates>=term.dates)
+       AND term.fee<=greatest(5000::bigint,3*c.appearance_fee)
        AND NOT EXISTS(SELECT 1 FROM ppw_contracts other WHERE other.world_id=c.world_id
         AND other.person_id=c.person_id AND other.promotion_id<>c.promotion_id AND other.status='SIGNED'
         AND other.family='EXCLUSIVE' AND other.start_week_index<=$4 AND other.expires_week_index>=$3)

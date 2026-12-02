@@ -1,3 +1,4 @@
+import {sharedShowShareSql,sharedShowAmountsSql} from "./shared-show-finance.js";
 import {publishedShowSql} from "./published-show-sql.js";
 /** Controller-scoped results, composed from persisted World-authoritative receipts.
  * At most five bounded indexed reads; no World JSON, client scores or resimulation.
@@ -130,9 +131,7 @@ export async function readCompletedShowView(
     economics.estimated_viewers::text,economics.ppv_buys::text,
     economics.ratings_war_base_rating::text,economics.ratings_war_opponents,
     economics.attendance,
-    coalesce(share.payload->>'gateRevenue',economics.gate_revenue::text) AS gate_revenue,
-    coalesce(share.payload->>'venueCost',economics.venue_cost::text) AS venue_cost,
-    coalesce(share.payload->>'ppvRevenue',economics.ppv_revenue::text) AS ppv_revenue,
+    ${sharedShowAmountsSql("economics")},
     CASE WHEN d.lock_ready_by_player_id IS NOT NULL AND d.booking_expected_demand=economics.expected_demand
      THEN economics.expected_demand END AS booked_demand,
     (SELECT jsonb_build_object('venueCapacity',receipt.payload->'venueCapacity',
@@ -142,14 +141,6 @@ export async function readCompletedShowView(
       AND receipt.week=c.week AND receipt.event_type='SHOW_EVENT_ECONOMICS'
       AND receipt.payload->>'showId'=c.show_id AND receipt.payload->>'promotionId'=c.promotion_id
       AND receipt.payload ? 'venueCapacity' LIMIT 1) AS attendance_basis,
-    coalesce(share.payload->>'productionCost',economics.production_cost::text) AS production_cost,
-    coalesce(share.payload->>'travelCost',economics.travel_cost::text) AS travel_cost,
-    coalesce(share.payload->>'appearanceFees',economics.appearance_fees::text) AS appearance_fees,
-    coalesce(((share.payload->>'incrementalCash')::bigint-(share.payload->>'eventNet')::bigint+
-     (share.payload->>'venueCost')::bigint+(share.payload->>'travelCost')::bigint+
-     (share.payload->>'productionCost')::bigint)::text,economics.total_cost::text) AS total_cost,
-    coalesce(share.payload->>'eventNet',economics.net_result::text) AS net_result,
-    coalesce(share.payload->>'incrementalCash',economics.incremental_cash::text) AS incremental_cash,
     (SELECT jsonb_agg(to_jsonb(moment) ORDER BY moment.name,moment."personId")
      FROM (
       SELECT person.person_id AS "personId",person.name,event.payload->>'slotId' AS "slotId"
@@ -214,12 +205,7 @@ export async function readCompletedShowView(
     AND series_art.series_id=d.show_series_id AND series_art.player_id=$2
    LEFT JOIN ppw_shared_supershows shared ON shared.world_id=c.world_id
     AND shared.show_id=c.show_id AND shared.status='CERTIFIED'
-   LEFT JOIN LATERAL (
-    SELECT l.payload FROM ppw_ledger_events l WHERE shared.show_id IS NOT NULL
-     AND l.world_id=c.world_id AND l.year=c.year AND l.week=c.week
-     AND l.event_type='SHOW_EVENT_ECONOMICS' AND l.payload->>'showId'=c.show_id
-     AND l.payload->>'promotionId'=$3 LIMIT 1
-   ) share ON true
+   ${sharedShowShareSql("c","shared","$3")}
    JOIN ppw_promotions identity ON identity.world_id=c.world_id
     AND identity.promotion_id=$3
    LEFT JOIN ppw_promotions anchor ON anchor.world_id=c.world_id AND anchor.promotion_id=shared.promotion_a
