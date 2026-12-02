@@ -39,6 +39,7 @@ test("expired booking offers the authorised Crown operator a shared recovery act
  await expect(page.locator(".ppw-bottom-navigation .ppw-bottom-tab")).toHaveCount(5);
  await page.getByRole("button",{name:"Keep booking open for 5 years"}).click();
  await page.getByRole("dialog",{name:"Extend the booking deadline?"}).getByRole("button",{name:"Extend booking",exact:true}).click();
+ await expect(page.getByText("Booking deadline extended. All saved cards remain intact.",{exact:true})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Control Room"})).toBeVisible();
  await expect(page.getByRole("button",{name:"Keep booking open for 5 years"})).toBeVisible();
  await page.goto("/#/home");
