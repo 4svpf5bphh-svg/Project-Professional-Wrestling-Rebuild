@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {randomUUID} from "node:crypto";
 import {handlePpwHostApi} from "../src/web/ppw-host-api.js";
+import {postgresPool,withSqlClient} from "../src/db/postgres.js";
 import {inviteDigest} from "../src/web/invite-session.js";
 
 const enabled=process.env.CI==="true"&&
@@ -16,7 +17,8 @@ test("authentic original-main Genesis: two humans independently claim fictional 
  skip:!enabled?"Requires explicitly authorised disposable CI Genesis":false
 },async()=>{
  const dsn=new URL(process.env.PPW_PLAYTEST_DB_URL!);
- if(!["localhost","127.0.0.1"].includes(dsn.hostname))
+ if(!["localhost","127.0.0.1"].includes(dsn.hostname)||
+  !/^\/ppw_test(?:_[a-z0-9_]+)?$/.test(dsn.pathname)||dsn.search||dsn.hash)
   throw new Error("Real Genesis multiplayer smoke is restricted to local disposable PostgreSQL");
  const source=JSON.parse(readFileSync(process.env.SOURCE_FILE!,"utf8")) as {
   world:{id:string};promotions:Array<{
@@ -51,7 +53,10 @@ test("authentic original-main Genesis: two humans independently claim fictional 
   });
  const send=async(path:string,method:"POST"|"GET",body:unknown,
   cookie="",csrf="")=>handlePpwHostApi(request(path,method,body,cookie,csrf));
- const managers: Array<{id:string;cookie:string;csrf:string;promotionId:string}>=[];
+ type Manager={id:string;cookie:string;csrf:string;promotionId:string};
+ const managers: Manager[]=[];
+ const card=(manager:Manager,method:string,extra:Record<string,unknown>={})=>
+  send("/api/card","POST",{method,worldId,promotionId:manager.promotionId,...extra},manager.cookie,manager.csrf);
  for(let index=0;index<2;index++){
   const login=await send("/api/auth","POST",{
    playerId:identities[index],accessCode:passwords[index]});
@@ -89,6 +94,9 @@ test("authentic original-main Genesis: two humans independently claim fictional 
   assert.equal(state.overview.world.week,1);
   managers.push({id:identities[index]!,cookie,csrf:state.csrfToken,
    promotionId:target.id});
+  const relations=await card(managers[index]!,"talentSharing");
+  assert.equal(relations.status,200,"Claimed Genesis promotion can open Promoter Relations");
+  assert.equal((await relations.json()).partner?.id,managers[index-1]?.promotionId);
   const planner=await send("/api/card","POST",{
    method:"planner",worldId,promotionId:target.id,showId:""
   },cookie,state.csrfToken);
@@ -102,6 +110,33 @@ test("authentic original-main Genesis: two humans independently claim fictional 
 
  }
  assert.notEqual(managers[0]!.promotionId,managers[1]!.promotionId);
+ const [first,second]=managers as [Manager,Manager];
+ const db=postgresPool(dsn.href);
+ try {await withSqlClient(db.pool,async sql=>{
+  const modes=await sql.query(`SELECT management_mode FROM ppw_promotions
+   WHERE world_id=$1 AND promotion_id=ANY($2::text[])`,[worldId,managers.map(m=>m.promotionId)]);
+  assert.deepEqual(modes,[{management_mode:"AI"},{management_mode:"AI"}]);
+  for(const [owner,partner] of [[first,second],[second,first]] as const){
+   for(const method of ["talentSharing","sharedSupershow","strategicMedia"]){
+    const response=await card(owner,method);
+    assert.equal(response.status,200,method);
+    if(method!=="strategicMedia")assert.equal((await response.json()).partner.id,partner.promotionId);
+   }
+  }
+  assert.equal((await card(first,"talentSharing",{worldId:"wrong-world"})).status,403);
+  assert.equal((await card(first,"talentSharing",{promotionId:[...reserved][0]})).status,400);
+  await sql.query(`UPDATE ppw_promotion_controls SET active=false
+   WHERE world_id=$1 AND player_id=$2`,[worldId,second.id]);
+  try {
+   assert.equal((await card(second,"talentSharing")).status,400,"Revoked controller cannot read the desk");
+   const lone=await card(first,"sharedSupershow");
+   assert.equal(lone.status,200);
+   assert.equal((await lone.json()).partner,null);
+  } finally {
+   await sql.query(`UPDATE ppw_promotion_controls SET active=true
+    WHERE world_id=$1 AND player_id=$2`,[worldId,second.id]);
+  }
+ });} finally {await db.close();}
  // Booking must also work with the actual original-main contracts, personas
  // and venue markets. No invented wrestler IDs or prepared-card fixtures.
  const prepared:string[]=[];
