@@ -176,7 +176,7 @@ function sharedTitleIsValid(script:JointMatch,contracts:readonly Contract[],titl
  return !winning||winning.every(p=>contracts.some(c=>c.person_id===p.personId&&c.promotion_id===titlePromotionId));
 }
 
-type SharedConsent=MatchCreativeReceipt&{score:number;decidedWeekIndex:number;titleOwner:string;eventWeek:number};
+type SharedConsent=Pick<MatchCreativeReceipt,keyof MatchCreativeReceipt>&{score:number;decidedWeekIndex:number;titleOwner:string;eventWeek:number};
 /** Use the ordinary exact-match signatures and decision rule. A joint event
  * has no canonical draft until admission. Keep its pending decisions scoped
  * to the exact show, slot, contract, title owner and date; never re-score at Lock.
