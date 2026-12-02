@@ -6,7 +6,7 @@ import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {worldStaff} from "../domain/world-staff.js";
 import {GORILLA_POLICIES,planGorillaPosition,
- type GorillaPolicy,type GorillaShowLog,type GorillaAgent} from "../domain/gorilla-position.js";
+ type GorillaPolicy,type GorillaShowLog,type GorillaAgent,type GorillaRunningTime} from "../domain/gorilla-position.js";
 import type {CompletedShowReceipt} from "../domain/completed-show-receipt.js";
 import type {RecordedMatchReportFact} from "./record-match-report-facts.js";
 import type {GorillaMatchInstruction} from "../domain/gorilla-position.js";
@@ -48,7 +48,7 @@ export async function setGorillaPolicy(pool:TransactionPool,input:GorillaPolicyI
 }
 export async function calculateGorillaShow(
  tx:SqlRows,seed:string|number,receipt:CompletedShowReceipt,
- facts:readonly RecordedMatchReportFact[],
+ facts:readonly RecordedMatchReportFact[],runningTime?:GorillaRunningTime,
 ):Promise<GorillaShowLog|null>{
  // The active controller, not any anonymous visitor, owns this log. AI
  // promotions have no policy and produce no costly extra narrative.
@@ -100,8 +100,8 @@ export async function calculateGorillaShow(
   people:staff.people,reliability:staff.reliability}:null;
  const approved=await tx.query<{slot_id:string;protect_script:boolean;
   crowd_choice:GorillaMatchInstruction["crowdChoice"];
-  timing_choice:GorillaMatchInstruction["timingChoice"]}>(`
-  SELECT g.slot_id,g.protect_script,g.crowd_choice,g.timing_choice
+  timing_choice:GorillaMatchInstruction["timingChoice"];audible:GorillaMatchInstruction["audible"]}>(`
+  SELECT g.slot_id,g.protect_script,g.crowd_choice,g.timing_choice,g.audible
   FROM ppw_gorilla_match_instructions g
   JOIN ppw_card_slots s ON s.world_id=g.world_id AND s.draft_id=g.show_id
    AND s.slot_id=g.slot_id AND s.kind='MATCH'
@@ -112,7 +112,7 @@ export async function calculateGorillaShow(
  if(approved.length>100)throw new Error("Gorilla match instruction capacity exceeded");
  return planGorillaPosition(receipt,facts,row.policy??"STICK_TO_CARD",agent,
   approved.map(x=>({matchId:x.slot_id,protectScript:x.protect_script,
-   crowdChoice:x.crowd_choice,timingChoice:x.timing_choice})));
+   crowdChoice:x.crowd_choice,timingChoice:x.timing_choice,audible:x.audible})),runningTime);
 }
 export async function recordGorillaShow(tx:SqlRows,receipt:CompletedShowReceipt,log:GorillaShowLog){
  if(receipt.crowdResponse!==log.crowdAfter)

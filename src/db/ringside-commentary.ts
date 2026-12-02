@@ -303,6 +303,8 @@ function ringsideRequestPayload(show:CompletedShowView,settings:RingsideSettings
        name:"ppw_ringside_review",strict:true,schema
       }},
      messages:[{role:"system",content:writingGuide+ringsideVoiceInstruction(settings)+terraEnergy+
+      (show.entries.some(e=>e.fallout?.narration)?
+       "\nCERTIFIED REPLAY OVERRIDE: For every slot with a replay array, specific moves, tags, counters and near falls may only appear in an exact supplied replay sentence. Lead into those sentences with stakes and follow them with a judgment based on the recorded finish and crowd.":"")+
       (previewProvider==="OPENAI"?
        "\nTERRA EDITORIAL DESK: Write indirect speech in filmed segments by default. "+
        "Do not invent dialogue, chant transcripts, interview questions inside recaps, or quoted catchphrases. "+
@@ -312,7 +314,7 @@ function ringsideRequestPayload(show:CompletedShowView,settings:RingsideSettings
        "recap independently against its own facts: one legal finish, no guessed fall victim, "+
        "no new consequences, no invented speech. Write natural varied wrestling journalism, "+
        "not a report about game mechanics. "+ 
-       "TERRA EVIDENCE RULE (overrides suggested action and dramatic cues above): the repertoire and director's possible exchanges are style context, not replay evidence. "+
+       "TERRA EVIDENCE RULE (overrides suggested action and dramatic cues above): match replay lines are the only certified specific in-ring action. Incorporate a replay line verbatim when you report that action. Write your own observations around it. An empty replay allows description of the recorded format, finish and crowd, without additional spots. "+
        "Do not report an unrecorded move, counter, tag, kickout, near-fall, referee bump, interference or elimination. "+
        "Build pace from duration, sides, crowd, stakes and the finish. Start at the bell on a short match, or trace how the length makes the ending hit on a long one. For a team match name the winning team together unless the receipt names the scorer. A recorded run-in gets a cause-and-effect sentence only when the receipt says it affected the result. Use the named object only as recorded; never guess how it was wielded. Show why a clean three-count, a controversial ruling or a stipulation changed the reader's verdict. "+
        "In a weak match, judge the payoff or reaction the facts support. Use the opening to set up the card and the closing to pick its lasting talking point, without replaying the finish. "+

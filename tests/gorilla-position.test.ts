@@ -93,3 +93,37 @@ test("Verified major timing overrun means runtime exceeded BOOKED time",()=>{
  assert.ok(actual.incidents.some(i=>i.kind==="TIME_PRESSURE"&&
   i.evidence.includes("against 15 booked minutes")));
 });
+
+test("the same hot bout uses two minutes only when authorised and the broadcast can fit it",()=>{
+ const feature=facts[1]!;
+ const match={...receipt.matches[1]!,crowdResponse:81};
+ const card={...receipt,matches:[match]};
+ const decision={matchId:match.matchId,protectScript:false,crowdChoice:"DELEGATE" as const,
+  timingChoice:"DELEGATE" as const,audible:"EXTEND_HOT_MATCH" as const};
+ const fresh={...feature,actualMinutes:19,plannedMinutes:20,executionQuality:80,
+  workload:[{personId:"one",fatigue:28,wear:18,momentum:50}]};
+ const clock={bookingClass:"REGULAR" as const,angleMinutes:96,extendableMatches:new Set([match.matchId])};
+ const control=planGorillaPosition(card,[fresh],"STICK_TO_CARD",agent,[],clock);
+ const authorised=planGorillaPosition(card,[fresh],"STICK_TO_CARD",agent,[decision],clock);
+ assert.equal(authorised.audibles?.[0]?.extraMinutes,2);
+ assert.equal(authorised.audibles?.[0]?.extraFatigue,.7);
+ assert.equal(authorised.crowdAfter-control.crowdAfter>1,true);
+ const tight=planGorillaPosition(card,[fresh],"STICK_TO_CARD",agent,[decision],{...clock,angleMinutes:100});
+ assert.equal(tight.audibles?.[0]?.applied,false);
+ const tired=planGorillaPosition(card,[{...fresh,workload:[{...fresh.workload[0]!,fatigue:65}]}],
+  "STICK_TO_CARD",agent,[decision],clock);
+ assert.equal(tired.audibles?.[0]?.crowdImpact,-.4);
+ const premium=planGorillaPosition(card,[fresh],"STICK_TO_CARD",agent,[decision],{...clock,bookingClass:"PREMIUM"});
+ assert.equal(premium.audibles?.[0]?.applied,false);
+ assert.equal(card.matches[0]?.actualWinnerSide,match.actualWinnerSide);
+});
+
+test("a small simulated overrun can create genuine broadcast time pressure",()=>{
+ const card={...receipt,matches:[receipt.matches[1]!]};
+ const fact={...facts[1]!,actualMinutes:22,plannedMinutes:20};
+ const scenario={bookingClass:"REGULAR" as const,angleMinutes:100,extendableMatches:new Set<string>()};
+ const log=planGorillaPosition(card,[fact],"STICK_TO_CARD",agent,[],scenario);
+ assert.ok(log.incidents.some(i=>i.kind==="TIME_PRESSURE"&&i.evidence.includes("122 minutes")));
+ assert.ok(!planGorillaPosition(card,[fact],"STICK_TO_CARD",agent,[],
+  {...scenario,angleMinutes:96}).incidents.some(i=>i.kind==="TIME_PRESSURE"));
+});

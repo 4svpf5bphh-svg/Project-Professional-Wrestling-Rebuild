@@ -67,7 +67,7 @@ export function stipulationLabel(value:MatchStipulation):string{
  return MATCH_STIPULATIONS.find(x=>x.value===value)!.label;
 }
 export function permittedStipulationFinishes(value:MatchStipulation,
- format:string,context:{elimination?:boolean;tournament?:boolean}={}):readonly string[]{
+ format:string,context:{elimination?:boolean;tournament?:boolean;block?:boolean}={}):readonly string[]{
  const finishes=value!=="STANDARD"?allowed[value].filter(f=>
   !["TRIPLE_THREAT","FOUR_WAY"].includes(format)||f!=="FOREIGN_OBJECT"):
   format==="BATTLE_ROYAL"?["OVER_THE_TOP_ROPE"]:
@@ -77,7 +77,7 @@ export function permittedStipulationFinishes(value:MatchStipulation,
     "DISQUALIFICATION","FOREIGN_OBJECT",...(singleOrTag.has(format)?["COUNT_OUT",...NO_WINNER_MATCH_FINISHES]:
      format==="LARGE_TEAM"?NO_WINNER_MATCH_FINISHES:[])];
  return finishes.filter(f=>!isNoWinnerMatchFinish(f)||
-  (!context.elimination&&!context.tournament&&(singleOrTag.has(format)||
+  (!context.elimination&&(!context.tournament||context.block&&f==="TIME_LIMIT_DRAW")&&(singleOrTag.has(format)||
    format==="LARGE_TEAM"&&value==="STANDARD")));
 }
 export function defaultStipulationFinish(value:MatchStipulation):string{

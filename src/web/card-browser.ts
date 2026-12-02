@@ -377,6 +377,37 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
   openMarket:navigate("market",()=>mountRosterMarket(root,rosterMarketPort(root,scope,call),"MARKET")),
   openBusiness:navigate("commercials",()=>mountBusinessDesk(root,businessPort(root,scope,call), "COMMERCIAL")),
   openStaff:navigate("staff",()=>mountStaffDesk(root,staffPort(root,scope,call))),
+  openGorilla:async(showId,refresh)=>{
+   const {mountGorillaDesk}=await import("../ui/gorilla-desk.js");
+   if(!root.isConnected||root.querySelector(".ppw-gorilla-sheet"))return;
+   const focus=document.activeElement;
+   const sheet=document.createElement("dialog");
+   sheet.className="ppw-gorilla-sheet";
+   sheet.setAttribute("aria-label","Tactical audibles");
+   const close=document.createElement("button");
+   close.type="button";close.className="ppw-staff-button";close.textContent="Close";
+   const body=document.createElement("div");
+   let saved=false;
+   sheet.append(close,body);root.append(sheet);
+   const back=mountGorillaDesk(body,{showId,
+    load:()=>call("gorillaWorkspace"),
+    save:async input=>{
+     const result=await call("saveGorillaShow",{...input,targetShowId:input.showId});
+     const status=(result as {status?:string}).status;
+     if(status==="APPLIED"||status==="REPLAYED")saved=true;
+     return result;
+    },
+    back:()=>sheet.close()
+   });
+   close.onclick=back;
+   sheet.oncancel=event=>{event.preventDefault();back();};
+   sheet.onclose=()=>{
+    sheet.remove();
+    if(saved)refresh();
+    else if(focus instanceof HTMLElement)focus.focus();
+   };
+   sheet.showModal();
+  },
   openIndustry:navigate("industry",()=>mountIndustryWorldHub(root,industryPort(root,scope,call))),
   openStables:navigate("stables",()=>mountStableDesk(root,stablePort(call,root,scope),
    ()=>mountCardEditor(root,port))),
@@ -402,8 +433,7 @@ export async function mountChampionshipsPage(root:HTMLElement,scope:Scope,
    call("createChampionship",{requestId,expectedRevision,name,kind}),
   vacateChampionship:input=>call("vacateChampionship",input),
   loadTournaments:()=>call("tournaments"),
-  createTournament:({requestId,expectedRevision,name,division,entrants,championshipId})=>
-   call("createTournament",{requestId,expectedRevision,name,division,entrants,championshipId}),
+  createTournament:input=>call("createTournament",input),
   cancelTournament:({requestId,expectedRevision,tournamentId})=>
    call("cancelTournament",{requestId,expectedRevision,tournamentId}),
   loadHistory:(titlePromotionId,championshipId,cursor)=>
@@ -428,7 +458,11 @@ export function mountTournamentsPage(root:HTMLElement,scope:Scope,onBack:()=>voi
  const port:TournamentPort={
   loadTournaments:()=>call("tournaments"),
   createTournament:input=>call("createTournament",input),
-  cancelTournament:input=>call("cancelTournament",input)
+  cancelTournament:input=>call("cancelTournament",input),
+  planTitleChallenge:choice=>{
+   queueTitleChallengeFocus({worldId:scope.worldId,promotionId:scope.promotionId,...choice});
+   location.hash=plannerCardHash;
+  }
  };
  return mountTournamentDesk(root,port,onBack);
 }

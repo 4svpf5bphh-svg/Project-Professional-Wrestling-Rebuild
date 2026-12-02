@@ -1,3 +1,4 @@
+import {TOURNAMENT_FORMATS,type TournamentFormat} from "../domain/tournament-bracket.js";
 import {readSharedSupershow,changeSharedSupershow,sharedVenueChoices,sharedTitleChoices} from "../db/shared-supershow.js";
 import {readStrategicMedia,submitMediaPlay} from "../db/strategic-media.js";
 import {changeTalentPact,readTalentSharing,searchPartnerTalent} from "../db/talent-sharing.js";
@@ -272,7 +273,8 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  }
  if(method==="createTournament"){
   if(typeof p.name!=="string"||!["MEN","WOMEN"].includes(String(p.division))||
-   !Array.isArray(p.entrants)||![4,8].includes(p.entrants.length)||
+   p.format!==undefined&&!TOURNAMENT_FORMATS.includes(p.format as TournamentFormat)||
+   !Array.isArray(p.entrants)||![4,6,8].includes(p.entrants.length)||
    p.entrants.some(x=>typeof x!=="string"||!x||x.length>200)||
    !(p.championshipId===undefined||p.championshipId===null||
     typeof p.championshipId==="string"))
@@ -280,7 +282,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   return createTournamentAsActor(context,{
    worldId,promotionId,requestId,expectedRevision,
    name:p.name,division:p.division as "MEN"|"WOMEN",
-   entrants:p.entrants as string[],
+   entrants:p.entrants as string[],format:p.format as TournamentFormat|undefined,
    championshipId:p.championshipId as string|null|undefined});
  }
  if(method==="saveCareerProject"){

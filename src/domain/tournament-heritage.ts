@@ -1,3 +1,4 @@
+import type {TournamentFormat,TournamentSize} from "./tournament-bracket.js";
 /** Promotion-scoped tournament heritage derived from certified bracket winners.
  * No random prestige score or business modifier. A repeated title counts as a
  * tradition only when actual completed editions span different World seasons.
@@ -5,7 +6,7 @@
  */
 export type TournamentHistoryRow={
  tournamentId:string;name:string;division:"MEN"|"WOMEN";
- status:"ACTIVE"|"COMPLETE"|"CANCELLED";entrantsCount:4|8;
+ status:"ACTIVE"|"COMPLETE"|"CANCELLED";entrantsCount:TournamentSize;format?:TournamentFormat;
  createdWeekIndex:number;winnerPersonId:string|null;winnerName:string|null;
  finalResolvedWeekIndex:number|null;finalRatingStars:number|null;
 };
@@ -13,7 +14,7 @@ export type TournamentHeritage={
  key:string;name:string;division:"MEN"|"WOMEN";
  completedEditions:number;seasons:number;firstSeason:number|null;
  lastSeason:number|null;latestChampion:{personId:string;name:string}|null;
- latestCompletedTournamentId:string|null;latestEntrantsCount:4|8;
+ latestCompletedTournamentId:string|null;latestEntrantsCount:TournamentSize;format?:TournamentFormat;
  lastFinalRatingStars:number|null;averageFinalRatingStars:number|null;
  mostWins:number;leaders:{personId:string;name:string;wins:number}[];
  legacy:"FIRST EDITION"|"RETURNING CUP"|"ESTABLISHED TRADITION"|"ANNUAL FIXTURE"|"LONG-RUNNING CLASSIC";
@@ -31,7 +32,7 @@ export function tournamentHeritage(rows:readonly TournamentHistoryRow[]):Tournam
  const ordered=[...rows].sort((a,b)=>b.createdWeekIndex-a.createdWeekIndex||
   b.tournamentId.localeCompare(a.tournamentId));
  for(const t of ordered){
-  const k=tournamentSeriesKey(t.name,t.division);
+  const k=tournamentSeriesKey(t.name,t.division)+(t.format&&t.format!=="SINGLES_ELIMINATION"?":"+t.format:"");
   const group=grouped.get(k)??[];
   group.push(t);grouped.set(k,group);
  }
@@ -61,7 +62,7 @@ export function tournamentHeritage(rows:readonly TournamentHistoryRow[]):Tournam
    "LONG-RUNNING CLASSIC":annualStreak>=3?"ANNUAL FIXTURE":
    yearCount>=3?"ESTABLISHED TRADITION":
    yearCount>=2?"RETURNING CUP":"FIRST EDITION";
-  return {key,name:editions[0]!.name,division:editions[0]!.division,
+  return {key,name:editions[0]!.name,division:editions[0]!.division,format:editions[0]!.format,
    completedEditions:completed.length,seasons:yearCount,
    firstSeason:years.length?Math.min(...years):null,
    lastSeason:years.length?Math.max(...years):null,

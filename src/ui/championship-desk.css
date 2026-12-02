@@ -286,3 +286,11 @@
  color:#fff3d7;font:800 12px/1.2 system-ui;padding:8px 11px;cursor:pointer}
 #game .ppw-title-contender-plan:focus-visible{outline:3px solid #a7d9f8;
  outline-offset:2px}
+
+.ppw-tournament-standings table { width:100%; border-collapse:collapse; font-size:.88rem; }
+.ppw-tournament-standings th,.ppw-tournament-standings td { padding:7px 4px;
+ border-bottom:1px solid #466177; text-align:left; overflow-wrap:anywhere; }
+.ppw-tournament-standings :is(th,td):last-child { text-align:right; }
+.ppw-tournament-create .ppw-choice-field button { color:#f3f9ff; min-height:44px; }
+.ppw-tournament-create .ppw-choice-field { min-width:0; }
+.ppw-tournament-seeds > p { grid-column:1/-1; }

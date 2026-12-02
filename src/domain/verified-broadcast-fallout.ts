@@ -1,3 +1,4 @@
+import {narrateCertifiedMatchBeats,type NarratedMatchBeat} from "./certified-match-beats.js";
 /** Authoritative, historically stable consequences from a locked match.
  * Never infer a title transfer, injury, run-in or elimination from crowd score.
  * This projector is pure: the World resolver already verified each evidence row.
@@ -27,6 +28,7 @@ export interface BroadcastFallout{
  injuries:BroadcastMedical[];
  interference?:{personName:string|null;outcome:"SUCCESS"|"THWARTED"|"ABORTED"};
  eliminations:string[];
+ narration?:NarratedMatchBeat[];
 }
 export interface RecordedMatchFalloutRow extends Record<string,unknown>{
  match_id:string;evidence_json:unknown;
@@ -127,6 +129,7 @@ export function projectVerifiedBroadcastFallout(
   if(!evidence||evidence.matchId!==match.matchId)
    throw new Error("Invalid historic match evidence");
   validateCompletedMatchEvidence(receipt,[evidence]);
+  if(evidence.narration)result.narration=narrateCertifiedMatchBeats(evidence.narration,name);
   const resolution=evidence.resolution;
   if(resolution.medical?.stoppage){
    result.injuries.push({personName:name(resolution.medical.injuredPersonId),

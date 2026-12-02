@@ -6,7 +6,8 @@ import type {TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {readCardParticipants} from "../domain/card-participants.js";
-import type {GorillaMatchInstruction,GorillaCrowdDirective,GorillaTimingDirective} from "../domain/gorilla-position.js";
+import {GORILLA_AUDIBLES,MAX_GORILLA_AUDIBLES,
+ type GorillaMatchInstruction,type GorillaCrowdDirective,type GorillaTimingDirective} from "../domain/gorilla-position.js";
 const valid=(s:unknown):s is string=>typeof s==="string"&&s.length>0&&s.length<=200;
 export interface GorillaScope{worldId:string;promotionId:string;playerId:string}
 export interface GorillaMatchItem extends GorillaMatchInstruction{
@@ -38,13 +39,13 @@ export async function readGorillaWorkspace(pool:TransactionPool,input:GorillaSco
   const rows=await tx.query<{draft_id:string;show_name:string|null;year:number;
    week:number;status:string;slot_id:string|null;position:number|null;
    payload:unknown;stored_protect:boolean|null;stored_crowd:string|null;
-   stored_timing:string|null;signature_valid:boolean|null}>(`
+   stored_timing:string|null;audible:GorillaMatchInstruction["audible"]}>(`
     SELECT d.draft_id,d.show_name,d.year,d.week,d.status,
      s.slot_id,s.position,s.payload,
      CASE WHEN g.slot_signature=md5(s.payload::text) THEN g.protect_script END AS stored_protect,
      CASE WHEN g.slot_signature=md5(s.payload::text) THEN g.crowd_choice END AS stored_crowd,
      CASE WHEN g.slot_signature=md5(s.payload::text) THEN g.timing_choice END AS stored_timing,
-     (g.slot_signature=md5(s.payload::text)) AS signature_valid
+     CASE WHEN g.slot_signature=md5(s.payload::text) THEN g.audible END AS audible
     FROM ppw_booking_drafts d
     JOIN ppw_promotion_controls c ON c.world_id=d.world_id
      AND c.promotion_id=d.promotion_id AND c.player_id=$2 AND c.active
@@ -89,7 +90,7 @@ export async function readGorillaWorkspace(pool:TransactionPool,input:GorillaSco
     description:participants.map(p=>nameOf.get(p.personId)??p.personId).join(" vs "),
     unavailable:participants.filter(p=>unavailable.has(p.personId))
      .map(p=>nameOf.get(p.personId)??p.personId),
-    protectScript:r.stored_protect===true,
+    protectScript:r.stored_protect===true,audible:r.audible??null,
     crowdChoice:((["DELEGATE","PROTECT_SCRIPT","RESET_COMMENTARY","LET_CROWD_BREATHE"].includes(r.stored_crowd??"")
       ?r.stored_crowd:"DELEGATE") as GorillaCrowdDirective),
     timingChoice:((["DELEGATE","PROTECT_SCRIPT","TIGHTEN_TRANSITIONS"].includes(r.stored_timing??"")
@@ -111,8 +112,11 @@ export async function saveGorillaShowInstructions(pool:TransactionPool,input:Sav
    typeof m.protectScript!=="boolean"||
    !["DELEGATE","PROTECT_SCRIPT","RESET_COMMENTARY","LET_CROWD_BREATHE"].includes(m.crowdChoice)||
    !["DELEGATE","PROTECT_SCRIPT","TIGHTEN_TRANSITIONS"].includes(m.timingChoice))||
+  input.matches.some(m=>m.audible!=null&&!GORILLA_AUDIBLES.includes(m.audible))||
   new Set(input.matches.map(m=>m.matchId)).size!==input.matches.length)
   throw new Error("Invalid Gorilla match instructions");
+ if(input.matches.filter(m=>m.audible!=null).length>MAX_GORILLA_AUDIBLES)
+  throw new Error("A show can have up to two tactical audibles");
  return applyWorldCommand(pool,{worldId:input.worldId,playerId:input.playerId,
   requestId:input.requestId,expectedRevision:input.expectedRevision,
   requiresOpenWeek:true,commandType:"SAVE_GORILLA_SHOW_INSTRUCTIONS",execute:async tx=>{
@@ -143,18 +147,18 @@ export async function saveGorillaShowInstructions(pool:TransactionPool,input:Sav
     const saved=await tx.query<{slot_id:string}>(`
      INSERT INTO ppw_gorilla_match_instructions
      (world_id,show_id,slot_id,promotion_id,owner_player_id,slot_signature,
-      protect_script,crowd_choice,timing_choice)
+      protect_script,crowd_choice,timing_choice,audible)
      SELECT $1,$2,s.slot_id,$3,$4,md5(s.payload::text),
-      choices.protect_script,choices.crowd_choice,choices.timing_choice
+      choices.protect_script,choices.crowd_choice,choices.timing_choice,choices.audible
      FROM jsonb_to_recordset($5::jsonb)
-      choices(match_id text,protect_script boolean,crowd_choice text,timing_choice text)
+      choices(match_id text,protect_script boolean,crowd_choice text,timing_choice text,audible text)
      JOIN ppw_card_slots s ON s.world_id=$1 AND s.draft_id=$2
       AND s.slot_id=choices.match_id AND s.kind='MATCH'
      RETURNING slot_id`,
      [input.worldId,input.showId,input.promotionId,input.playerId,
       JSON.stringify(input.matches.map(m=>({match_id:m.matchId,
        protect_script:m.protectScript,crowd_choice:m.crowdChoice,
-       timing_choice:m.timingChoice})))]);
+       timing_choice:m.timingChoice,audible:m.audible??null})))]);
     if(saved.length!==input.matches.length)throw new Error("Gorilla card changed during save");
    }
    return {showId:input.showId,saved:input.matches.length};

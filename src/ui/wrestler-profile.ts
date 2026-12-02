@@ -498,6 +498,18 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    connections.append(list("Working relationships",view.connections.map(r=>
     r.name+" · Trust "+fmt(r.professionalTrust)+" · Familiarity "+fmt(r.familiarity))));
   sections("OVERVIEW",connections);
+  const notebook=section("Booker’s Notebook");
+  const observations=view.notebook??[];
+  if(!observations.length)notebook.append(el("p","ppw-profile-muted",
+   "Unknown combinations. Book a match with this wrestler to start learning what works."));
+  for(const note of observations){
+   const observation=el("div","ppw-profile-affiliation");
+   observation.append(el("strong","",note.name+" · "+note.confidence),
+    el("p","",note.observation+" "+note.next));
+   if(note.marketNote)observation.append(el("p","ppw-profile-muted",note.marketNote));
+   notebook.append(observation);
+  }
+  sections("OVERVIEW",notebook);
   const history=section("Career & character timeline");
   history.append(el("p","ppw-profile-info","Career stage · "+
    wrestlerLabel(view.careerStage)+" · "+

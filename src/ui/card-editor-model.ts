@@ -1,3 +1,4 @@
+import {isTournamentBoutNo,TOURNAMENT_FORMATS,type TournamentBoutNo,type TournamentFormat} from "../domain/tournament-bracket.js";
 /** Browser-neutral card editor state, adapted from the original PPW card
  * running-order and wrestler-picker interactions. Server validates final saves.
  */
@@ -21,7 +22,7 @@ export interface EditorMatch{
  intent:string;plannedFinish:string;plannedLengthMinutes:number;
  elimination:boolean;eliminationOrder:number[];
  /** Existing optional booking metadata must survive an edit. */
- championshipId?:string;tournamentId?:string;tournamentBoutNo?:1|2|3|4|5|6|7;
+ championshipId?:string;tournamentId?:string;tournamentBoutNo?:TournamentBoutNo;tournamentFormat?:TournamentFormat;
  /** The saved association is in ppw_programme_match_activities, never the
   * canonical result payload; existing matches remain unchanged. */
  programmeId?:string|null;
@@ -90,8 +91,10 @@ export function restoreEditorMatch(slotId:string,payload:unknown):EditorMatch{
    layout.sides.findIndex(s=>s.sideId===x)),
   ...(typeof raw.championshipId==="string"?{championshipId:raw.championshipId}:{}),
   ...(typeof raw.tournamentId==="string"&&
-   [1,2,3,4,5,6,7].includes(raw.tournamentBoutNo as number)?
-   {tournamentId:raw.tournamentId,tournamentBoutNo:raw.tournamentBoutNo as 1|2|3|4|5|6|7}:{}),
+   isTournamentBoutNo(raw.tournamentBoutNo)?
+   {tournamentId:raw.tournamentId,tournamentBoutNo:raw.tournamentBoutNo,
+    ...(TOURNAMENT_FORMATS.includes(raw.tournamentFormat as TournamentFormat)?
+     {tournamentFormat:raw.tournamentFormat as TournamentFormat}:{})}:{}),
   ...(raw.interference===undefined?{}:{interference:readBookedInterference(raw)??undefined}),
   ...(raw.style===undefined?{}:{style:raw.style}),
   ...(typeof raw.cheatingWrestlerId==="string"?
@@ -127,7 +130,7 @@ export function changeMatchStipulation(match:EditorMatch,
   "LARGE_TEAM":match.format;
  readMatchStipulation(stipulation,format);
  const keepFinish=permittedStipulationFinishes(stipulation,format,{
-  elimination:match.elimination,tournament:Boolean(match.tournamentId),
+  elimination:match.elimination,tournament:Boolean(match.tournamentId),block:match.tournamentFormat==="ROUND_ROBIN",
  }).includes(match.plannedFinish);
  return {...match,stipulation,
   plannedLengthMinutes:Math.max(match.plannedLengthMinutes,stipulationMinimumMinutes(stipulation)),
@@ -301,7 +304,8 @@ export function buildBookedMatch(match:EditorMatch):BookableMatch{
   plannedLengthMinutes:match.plannedLengthMinutes,intent:match.intent,
   ...(match.championshipId?{championshipId:match.championshipId}:{}),
   ...(match.tournamentId&&match.tournamentBoutNo?
-   {tournamentId:match.tournamentId,tournamentBoutNo:match.tournamentBoutNo}:{}),
+   {tournamentId:match.tournamentId,tournamentBoutNo:match.tournamentBoutNo,
+    ...(match.tournamentFormat?{tournamentFormat:match.tournamentFormat}:{})}:{}),
   ...(match.stipulation&&match.stipulation!=="STANDARD"?{stipulation:match.stipulation}:{}),
   ...(match.interference?{interference:match.interference}:{}),
   ...(match.style?{style:match.style}:{}),

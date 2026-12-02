@@ -1,3 +1,4 @@
+import {isTournamentBoutNo,TOURNAMENT_FORMATS,type TournamentBoutNo,type TournamentFormat} from "./tournament-bracket.js";
 /** Canonical player-authored match booking. Scoring and UI share this
  * normalizer; never trust arbitrary browser fields as World match evidence.
  */
@@ -48,7 +49,8 @@ export interface BookableMatch {
  intent:string;
  championshipId?:string;
  tournamentId?:string;
- tournamentBoutNo?:1|2|3|4|5|6|7;
+ tournamentBoutNo?:TournamentBoutNo;
+ tournamentFormat?:TournamentFormat;
  interference?:unknown;
  style?:unknown;
  cheatingWrestlerId?:string;
@@ -85,6 +87,7 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
  if(typeof finish!=="string"||
   !permittedStipulationFinishes(stipulation,format,{
    elimination:layout.ruleset==="ELIMINATION",tournament:raw.tournamentId!==undefined,
+   block:raw.tournamentFormat==="ROUND_ROBIN",
   }).includes(finish)||
   (stipulation==="STANDARD"&&!(format==="BATTLE_ROYAL"?
    finish==="OVER_THE_TOP_ROPE":format==="TRIPLE_THREAT"||format==="FOUR_WAY"?
@@ -114,12 +117,16 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
   throw new Error("Unsupported championship format");
  if((raw.tournamentId===undefined)!==(raw.tournamentBoutNo===undefined))
   throw new Error("Incomplete tournament match identity");
+ if(raw.tournamentFormat!==undefined&&
+  (raw.tournamentId===undefined||!TOURNAMENT_FORMATS.includes(raw.tournamentFormat as TournamentFormat)))
+  throw new Error("Invalid tournament competition format");
  if(raw.tournamentId!==undefined&&(
   typeof raw.tournamentId!=="string"||!raw.tournamentId||
   raw.tournamentId.length>200||
-  ![1,2,3,4,5,6,7].includes(raw.tournamentBoutNo as number)||
-  format!=="SINGLES"||layout.ruleset==="ELIMINATION"))
-  throw new Error("Tournament bouts must be standard two-person singles matches");
+  !isTournamentBoutNo(raw.tournamentBoutNo)||
+  !["SINGLES","TAG"].includes(format)||layout.ruleset==="ELIMINATION"||
+  (format==="TAG"&&!layout.sides.every(s=>s.participants.length===2))))
+  throw new Error("Tournament bouts require singles or two-on-two tags");
  if(raw.interference!==undefined&&
   !["STANDARD","HARDCORE"].includes(stipulation))
   throw new Error("This stipulated match cannot contain an outside run-in");
@@ -142,7 +149,8 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
   ...(stipulation==="STANDARD"?{}:{stipulation}),
   ...(raw.championshipId===undefined?{}:{championshipId:raw.championshipId as string}),
   ...(raw.tournamentId===undefined?{}:{tournamentId:raw.tournamentId as string,
-   tournamentBoutNo:raw.tournamentBoutNo as 1|2|3|4|5|6|7}),
+   tournamentBoutNo:raw.tournamentBoutNo as TournamentBoutNo,
+   ...(raw.tournamentFormat?{tournamentFormat:raw.tournamentFormat as TournamentFormat}:{})}),
   ...(interference?{interference}:{}),
   ...(raw.finishProp?{finishProp:raw.finishProp as FinishProp}:{}),
   ...(raw.refereeSpot?{refereeSpot:raw.refereeSpot as RefereeSpot}:{}),

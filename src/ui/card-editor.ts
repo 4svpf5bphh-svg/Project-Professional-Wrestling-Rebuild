@@ -22,7 +22,7 @@ import {createChoiceDialog} from "./choice-dialog.js";
 import {createWrestlerCard} from "./wrestler-card.js";
 import {createTalentFilterFrame} from "./talent-filter-controls.js";
 import {SEGMENT_BOOKING_RULES} from "../domain/segment-booking.js";
-import {tournamentBoutLabel} from "../domain/tournament-bracket.js";
+import {tournamentBoutLabel,type TournamentBoutNo} from "../domain/tournament-bracket.js";
 import {matchCastingReadiness,matchCastStageReadiness,angleCastingReadiness,angleCastStageReadiness,reservedPickerPeople} from "./card-booking-readiness.js";
 import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
 import {MATCH_STYLE_DIMENSIONS,type MatchStyleDimension} from "../simulation/legacy/match-style.js";
@@ -105,6 +105,7 @@ export interface CardEditorPort{
  openMarket?():void;
  openBusiness?():void;
  openStaff?():void;
+ openGorilla?(showId:string,refresh:()=>void):void;
  openIndustry?():void;
  openStables?():void;
  openWorkingConnections?():void;
@@ -486,7 +487,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     }
    }
    for(const bout of view.tournamentBouts??[]){
-    for(const side of [bout.personA,bout.personB]){
+    for(const side of bout.teams?.flatMap(team=>team.members)??[bout.personA,bout.personB]){
      const old=roster.get(side.personId);
      roster.set(side.personId,{...old,personId:side.personId,
       contractId:side.contractId,name:side.name,
@@ -1262,6 +1263,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    airtime.append(el("small","ppw-card-time-warning",airtimeEstimate.overBy?
     "Shorten this card by "+airtimeEstimate.overBy+" min before saving.":
     "Very little time left for entrances, breaks and commentary."));
+  if(port.openGorilla&&committedMatches.length){
+   airtime.append(button("Tactical audibles",()=>port.openGorilla?.(view!.showId,()=>void load()),
+    dirty||saving,"ppw-card-audibles"));
+   if(dirty)airtime.append(el("small","","Save the card to authorise tactical calls."));
+  }
   root.append(airtime);
    const financialRail=el("section","ppw-v22-booking-financial-rail");
    const feeEstimate=forecastCardAppearanceFees(participation,roster);
@@ -1413,20 +1419,20 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    for(const bout of tournamentFixtures){
     const row=el("div","ppw-card-tournament-fixture");
     const label=el("div","ppw-card-tournament-names");
-    label.append(el("small","",bout.tournamentName+" · "+
-     tournamentBoutLabel(bout.entrantsCount,bout.boutNo)),
-     el("strong","",bout.personA.name+" vs "+bout.personB.name));
+    const sides=bout.teams?.map(team=>team.members)??[[bout.personA],[bout.personB]];
+    label.append(el("small","",bout.tournamentName+" · "+(bout.round?
+     "Block round "+bout.round:tournamentBoutLabel(bout.entrantsCount,bout.boutNo))),
+     el("strong","",(bout.teams?.map(team=>team.name)??[bout.personA.name,bout.personB.name]).join(" vs ")));
     row.append(label,button("Book bout",()=>{
-     if([...matches.values()].some(m=>assignedIds(m).some(id=>
-      id===bout.personA.personId||id===bout.personB.personId))){
+     const people=new Set(sides.flat().map(person=>person.personId));
+     if([...matches.values()].some(m=>assignedIds(m).some(id=>people.has(id)))){
       error="These tournament wrestlers are already booked on the card.";render();return;
      }
      const id="match-"+crypto.randomUUID();
-     matches.set(id,{...newEditorMatch(id,"SINGLES"),
-      teams:[[{personId:bout.personA.personId,contractId:bout.personA.contractId}],
-       [{personId:bout.personB.personId,contractId:bout.personB.contractId}]],
+     matches.set(id,{...newEditorMatch(id,bout.teams?"TAG":"SINGLES"),
+      teams:sides.map(side=>side.map(({personId,contractId})=>({personId,contractId}))),
       tournamentId:bout.tournamentId,
-      tournamentBoutNo:bout.boutNo as 1|2|3|4|5|6|7,
+      tournamentBoutNo:bout.boutNo as TournamentBoutNo,tournamentFormat:bout.format,
       ...(bout.championshipId?{championshipId:bout.championshipId}:{})});
      order.push(id);expanded=id;slotBookingSteps.set(id,"OUTCOME");startWizard(id);
     },!mutable(),"ppw-card-tournament-book"));
@@ -2034,10 +2040,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       b.tournamentId===m.tournamentId&&b.boutNo===m.tournamentBoutNo);
      const tag=el("div","ppw-tournament-match-note");
      tag.append(el("strong","","Tournament · "+(bracket?.tournamentName??"Bracket")+
-      " · "+tournamentBoutLabel(bracket?.entrantsCount??4,m.tournamentBoutNo??0)),
+      " · "+(bracket?.round?"Block round "+bracket.round:tournamentBoutLabel(bracket?.entrantsCount??4,m.tournamentBoutNo??0))),
       el("small","","The wrestlers must match the bracket; the selected winner remains yours to script."));
      if(mutable())tag.append(button("Make this a regular match",()=>{
-      edit(m,{tournamentId:undefined,tournamentBoutNo:undefined,
+      edit(m,{tournamentId:undefined,tournamentBoutNo:undefined,tournamentFormat:undefined,
        championshipId:undefined});
      }));
      body.append(tag);
@@ -2167,6 +2173,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     controls.append(field("Finish",selector(m.plannedFinish,
      permittedStipulationFinishes(m.stipulation??"STANDARD",simFormat,{
       elimination:m.elimination,tournament:Boolean(m.tournamentId),
+      block:m.tournamentFormat==="ROUND_ROBIN",
      }).map(x=>[x,nice(x)]),
       v=>{
        if(v===m.plannedFinish)return;

@@ -91,9 +91,20 @@ try{
   assert.equal(facts?.week,2);
   await body(await card("business"));
   const settledBusiness=host.samples.at(-1);
+  const recapResponse=await body(await card("overview"));
+  const publishedHome=host.samples.at(-1);
+  const resultResponse=await body(await card("results"));
+  const publishedResults=host.samples.at(-1);
+  await body(await card("wrestlerProfile",{personId:"will-ospreay"}));
+  const dossier=host.samples.at(-1);
+  const [storage]=await withWorldTransaction(db.pool,tx=>tx.query<{matches:number;evidenceBytes:number}>(`
+   SELECT count(*)::int AS matches,coalesce(sum(pg_column_size(evidence_json)),0)::int AS "evidenceBytes"
+   FROM ppw_completed_match_evidence WHERE world_id=$1`,[worldId]));
   assert.equal(host.providerRequests,0);
   console.log(JSON.stringify({companies,replicate,home,business,forecastWeeks,planner,booking,preparation,settledBusiness,
-   weekly:{...weekly,milliseconds},facts,
+   weekly:{...weekly,milliseconds},facts,publishedHome,publishedResults,dossier,storage,
+   recapShows:recapResponse.promotion?.weeklyRecap?.shows.length??0,
+   resultSlots:resultResponse.entries.length,
    ...(careerProjectSample?{careerProject:careerProjectSample}:{}),providerRequests:host.providerRequests}));
  }finally{
   await browser.dispose();

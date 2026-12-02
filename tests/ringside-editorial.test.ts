@@ -709,3 +709,21 @@ test("Ringside and short-form commentary describe each no-winner finish from its
   }})?.news??null,null);
  }
 });
+
+test("an archived replay supplies exact actions to the provider and to the offline feature",()=>{
+ const modern=structuredClone(example);
+ modern.entries[0]!.fallout!.narration=[
+  {kind:"NEAR_FALL",line:"Opponent got two. Kenny Omega kicked out."},
+  {kind:"FINISHER",line:"Kenny Omega went to One Winged Angel for the finish.",move:"One Winged Angel"}
+ ];
+ const brief=ringsideBrief(modern,undefined,true);
+ assert.deepEqual(brief.slots[0]!.replay,modern.entries[0]!.fallout!.narration.map(x=>x.line));
+ assert.match(buildVerifiedRingsideFallback(modern).slots[0]!.recap,/Kenny Omega kicked out/);
+ const withReplay={...valid,slots:[{...valid.slots[0]!,
+  recap:"Opponent got two. Kenny Omega kicked out. Kenny Omega went to One Winged Angel for the finish. The cover held for three."
+ },valid.slots[1]!]};
+ assert.equal(validateRingsideCopy(withReplay,modern).slots.length,2);
+ const invented={...withReplay,slots:[{...withReplay.slots[0]!,
+  recap:withReplay.slots[0]!.recap+" Omega hit a second V-Trigger."},withReplay.slots[1]!]};
+ assert.throws(()=>validateRingsideCopy(invented,modern),/absent from the certified replay/);
+});

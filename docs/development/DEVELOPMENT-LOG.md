@@ -152,3 +152,10 @@ Append concise factual checkpoints in chronological order, with milestone/slice,
 
 - The corrected M15 application passed hosted regression, signed journeys and 52-week certification. Production released `c8553df34784413c0c7558972c3c59b3c162a256` after the owner-authorized 0186–0188 rehearsal, migration and unchanged history checks. World remained OPEN at Year 1, Week 38, Day 1, revision 1251. [Release PR #157](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/157)
 - Started `milestone-16/wrestling-experience` from that exact release for independent acceptance. [Milestone brief](milestones/16-experience.md)
+
+## 2026-12-02 — Milestone 16 playable checkpoint
+
+- Booking authorises two capped, exact-match audibles. A hot bout can take two available minutes and accumulate extra fatigue. A tired finish can lose crowd response. Road-agent recovery needs a cold match and suitable staff. Certified runtime can expose a broadcaster timing risk.
+- New immutable match evidence records compact replay beats used by offline Ringside, Terra and the existing public edition. Home projects its preceding published week, including separate TV and PPV and agreed joint shares. The dossier derives recent observations from the booker’s certified appearances.
+- Tag elimination and bounded round-robin fixtures use the ordinary booking and consent checks. Tag finals can settle a vacant tag championship. A block can earn a normal title challenge. The signed seven-week fixture produced a tag champion, a four-way points tie settled by the declared seed, a certified title change and a dark week for both human promotions while the AI promotion ran.
+- Focused PostgreSQL regressions and signed Chromium gameplay passed on disposable fixtures. Integrated verification, comparative workload tests, mobile review and migration evidence remain in progress. [Draft PR #158](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/158)

@@ -1,3 +1,4 @@
+import {describeNoWinnerFinish} from "./show-match-story.js";
 import {finishPropLabel} from "./bookable-match.js";
 /** Succinct, result-compatible match colour when a Groq report is unavailable. */
 import type {ShowResultEntry} from "../db/show-results-view.js";
@@ -11,6 +12,7 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
  if(entry.type==="SEGMENT"){
   return entry.summary;
  }
+ if(entry.fallout?.narration)return certifiedMatchFeature(entry,showId).recap;
  const winner=entry.matchContext?.winnerNames.join(" & ")||"The winner";
 
  const mood=entry.audienceReaction?.reason==="HEEL_HEAT"?"The finish gave the crowd a reason to want the heel beaten.":
@@ -57,4 +59,65 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
  else if(runIn?.outcome==="THWARTED")consequences.push(
   "An attempted ringside intervention was stopped before it could decide the finish.");
  return [story,...consequences,mood].join(" ");
+}
+
+export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
+ const {fallout,matchContext}=entry;
+ const winner=matchContext?.winnerNames.join(" & ");
+ const title=fallout?.title;
+ const finish=entry.outcome;
+ const key=showId+":"+entry.slotId;
+ const beats=fallout?.narration??[];
+ const action=beats.map(beat=>beat.line);
+ const has= (kind:string)=>beats.some(beat=>beat.kind===kind);
+ const clean=finish==="CLEAN_PIN";
+ const flash=finish==="FLASH_PIN";
+ const hot=entry.crowdResponse>=75;
+ const stars=fallout?.ratingStars??0;
+ const bout=matchContext?.sides.map(side=>side.join(" & ")).join(" vs ");
+ const titleLine=title?(title.changed?title.winnerName+" takes "+title.name:
+  title.priorHolderName?title.priorHolderName+" holds on to "+title.name:
+  title.name+" stays vacant"):null;
+ const headline=titleLine??(!winner?(bout&&finish!=="INJURY_STOPPAGE"?bout+" ends level":entry.headline):
+  flash?winner+" steals the fall":finish==="SUBMISSION"?winner+" finds the submission":
+  finish==="DISQUALIFICATION"?winner+" takes a contentious decision":
+  finish==="FOREIGN_OBJECT"?winner+" gets away with it":
+  has("HOT_TAG")?winner+" makes the tag count":
+  finish==="INJURY_STOPPAGE"?winner+" wins after the stoppage":
+  has("NEAR_FALL")?winner+" survives the scare":
+  clean?winner+" scores the three-count":entry.headline);
+ const finishLine=!winner?describeNoWinnerFinish(finish,matchContext?.format.startsWith("Iron Man"))??entry.summary:
+  clean?has("FINISHER")?"The cover held for three.":
+   winner+(has("NEAR_FALL")?" came back to take the deciding fall.":" earned the three-count."):
+  flash?winner+" stole it with a flash pin.":
+  finish==="SUBMISSION"?has("FINISHER")?"That forced the tap.":winner+" forced the tap.":
+  finish==="FOREIGN_OBJECT"?
+   (matchContext?.finishProp?"A "+finishPropLabel(matchContext.finishProp):"A concealed weapon")+
+    " swung the result "+(fallout?.finishCheaterName?"for "+fallout.finishCheaterName:"out of the referee’s sight")+
+    ". "+winner+" got the decision.":
+  finish==="PROTECTED_FINISH"?winner+" got the decision.":
+  finish==="DISQUALIFICATION"?"The referee disqualified the other side and awarded it to "+winner+".":
+  finish==="COUNT_OUT"?winner+" won when the referee’s count ran out.":
+  finish==="INJURY_STOPPAGE"?"The referee called for the bell after the injury. "+winner+" took the result.":
+  entry.summary;
+ const runIn=fallout?.interference;
+ const intervention=runIn?.outcome==="SUCCESS"?
+  (runIn.personName??"The ringside interference")+" tipped the finish.":
+  runIn?.outcome==="THWARTED"?(runIn.personName??"A ringside intruder")+" tried to get involved and was stopped.":"";
+ const judgement=stars>=4&&hot?choice([
+  "The crowd stayed with it right to the bell.","The wrestling gave the crowd something worth getting up for."
+ ],key,4):stars>=4?"The wrestling deserved more than it got from this crowd.":
+  stars>0&&stars<2.5?(hot?"The crowd bought the ending. Getting there was another matter.":
+   "The finish settled the result. The wrestling gave the crowd little to get behind."):
+  hot?"The building gave the finish plenty back.":entry.crowdResponse<45?"The reaction stayed quiet.":"";
+ const lead=action.length?"":
+  fallout?.actualMinutes&&fallout.actualMinutes<=6?
+   bout?bout+" was decided in "+fallout.actualMinutes+" minutes.":"This one was short work.":
+  fallout?.actualMinutes&&fallout.actualMinutes>=22?"They had "+fallout.actualMinutes+" minutes to make it count.":"";
+ const aftermath=title?.changed&&title.priorHolderName?"That ends "+title.priorHolderName+"’s reign.":
+  title&&title.priorHolderName&&title.winnerName!==null&&title.priorHolderName!==title.winnerName?
+   "The title remains with "+title.priorHolderName+".":"";
+ return {headline:headline.slice(0,140),recap:[
+  lead,...action,intervention,finishLine,aftermath,judgement
+ ].filter(Boolean).join(" ")};
 }

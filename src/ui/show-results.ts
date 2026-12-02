@@ -39,7 +39,7 @@ import {eventArtworkSource} from "./event-artwork.js";
 import {showCrowdFlow} from "../domain/show-crowd-flow.js";
 import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
 import {replayVerifiedMatchFinish} from "../domain/show-finish-replay.js";
-import {shortResultColour} from "../domain/show-result-colour.js";
+import {certifiedMatchFeature,shortResultColour} from "../domain/show-result-colour.js";
 import {broadcastShowPulse,reviewCompletedEntry}
  from "../domain/show-broadcast-review.js";
 
@@ -493,7 +493,8 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    append(meta,node("span","ppw-result-programme",
     "● "+entry.fallout.linkedProgrammes+" "+(entry.fallout.linkedProgrammes===1?
      "STORY":"STORIES")));
-  const heading=node("span","ppw-result-headline",review.headline);
+  const heading=node("span","ppw-result-headline",entry.fallout?.narration?
+   certifiedMatchFeature(entry,show.showId).headline:review.headline);
   if(entry.fallout?.title?.changed)
    append(meta,node("span","ppw-result-flag ppw-flag-gold","NEW CHAMPION"));
   if(entry.fallout?.injuries.length)
@@ -756,8 +757,20 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    node("p","",gorilla.staffName+" · "+
     gorilla.policy.replaceAll("_"," ").toLowerCase()),
    node("p","","The crew's account of what happened between the curtain and the ring."));
-  if(!gorilla.incidents.length)position.append(node("p","",
+  if(!gorilla.incidents.length&&!gorilla.audibles?.length)position.append(node("p","",
    "The crew kept the show on course. No production intervention was needed."));
+  for(const audible of gorilla.audibles??[]){
+   const line=node("article","ppw-gorilla-incident");
+   const source=show.entries.find(entry=>entry.slotId===audible.matchId);
+   line.append(node("strong","",(audible.audible==="EXTEND_HOT_MATCH"?"Give it two more minutes":"Recover the crowd")+
+    " · "+(audible.applied?"Called":"Held")),node("p","",source?.headline??""),
+    node("p","",audible.reason));
+   if(audible.extraMinutes)line.append(node("p","",
+    "+"+audible.extraMinutes+" minutes in the ring · added fatigue for the performers"));
+   if(audible.crowdImpact)line.append(node("p","",
+    (audible.crowdImpact>0?"+":"")+audible.crowdImpact+" to the show's crowd response"));
+   position.append(line);
+  }
   for(const incident of gorilla.incidents.slice(0,12)){
    const line=node("article","ppw-gorilla-incident");
    const source=show.entries.find(entry=>entry.position===incident.position);

@@ -1,202 +1,200 @@
-/** Book tournament matches on the ordinary card. The World Lock validates
- * certified results and advances this same bracket inside show resolution.
- * No alternate results, AI runs, scheduled jobs or separate World state.
- */
+/** Tournament fixtures use ordinary cards and one canonical World result. */
 import type {SqlRows} from "./world-operations.js";
 import type {CompletedShowReceipt} from "../domain/completed-show-receipt.js";
 import type {BookableMatch} from "../domain/bookable-match.js";
 import {readCanonicalMatchLayout} from "../domain/match-sides.js";
-import {verifiedTournamentWinner,tournamentFinalBoutNo} from "../domain/tournament-bracket.js";
+import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
+import {roundRobinStandings,tournamentFinalBoutNo,type TournamentFormat,
+ type TournamentSize} from "../domain/tournament-bracket.js";
 
 type Scope={worldId:string;promotionId:string;showId:string};
 type Match={slotId:string;payload:BookableMatch};
-export async function readBookableTournamentBouts(tx:SqlRows,
- scope:Scope,weekIndex:number){
- const rows=await tx.query<{
-  tournament_id:string;name:string;bout_no:number;
-  person_a:string;person_b:string;name_a:string;name_b:string;
-  contract_a:string;contract_b:string;championship_id:string|null;
-  entrants_count:4|8;
- }>(`
-  SELECT t.tournament_id,t.name,t.entrants_count,b.bout_no,b.person_a,b.person_b,
-   a.name AS name_a,z.name AS name_b,ca.contract_id AS contract_a,
-   cb.contract_id AS contract_b,t.championship_id
-  FROM ppw_tournament_bouts b JOIN ppw_tournaments t
-   ON t.world_id=b.world_id AND t.promotion_id=b.promotion_id
-   AND t.tournament_id=b.tournament_id AND t.status='ACTIVE'
-  JOIN ppw_people a ON a.world_id=b.world_id AND a.person_id=b.person_a
-   AND a.status='ACTIVE'
-  JOIN ppw_people z ON z.world_id=b.world_id AND z.person_id=b.person_b
-   AND z.status='ACTIVE'
-  JOIN LATERAL(SELECT c.contract_id FROM ppw_contracts c
-   WHERE c.world_id=b.world_id AND c.promotion_id=b.promotion_id
-    AND c.person_id=b.person_a AND c.status='SIGNED'
-    AND c.start_week_index<=$4 AND c.expires_week_index>=$4
-    AND (c.family='EXCLUSIVE' OR c.remaining_dates>0)
-   ORDER BY c.start_week_index DESC,CASE WHEN c.family='EXCLUSIVE' THEN 0 ELSE 1 END,
-    c.contract_id LIMIT 1) ca ON TRUE
-  JOIN LATERAL(SELECT c.contract_id FROM ppw_contracts c
-   WHERE c.world_id=b.world_id AND c.promotion_id=b.promotion_id
-    AND c.person_id=b.person_b AND c.status='SIGNED'
-    AND c.start_week_index<=$4 AND c.expires_week_index>=$4
-    AND (c.family='EXCLUSIVE' OR c.remaining_dates>0)
-   ORDER BY c.start_week_index DESC,CASE WHEN c.family='EXCLUSIVE' THEN 0 ELSE 1 END,
-    c.contract_id LIMIT 1) cb ON TRUE
-  WHERE b.world_id=$1 AND b.promotion_id=$2
-   AND b.winner_person_id IS NULL
-   AND NOT EXISTS(SELECT 1 FROM ppw_contracts other
-    WHERE other.world_id=b.world_id AND other.status='SIGNED'
-     AND other.family='EXCLUSIVE' AND other.promotion_id<>b.promotion_id
-     AND other.person_id IN(b.person_a,b.person_b)
-     AND other.expires_week_index>=$4)
-   AND (b.show_id IS NULL OR b.show_id=$3)
-   AND NOT EXISTS(SELECT 1 FROM ppw_medical_absences med
-    WHERE med.world_id=b.world_id AND med.person_id IN(b.person_a,b.person_b)
-     AND med.status='ACTIVE' AND med.injured_week_index<$4
-     AND med.cleared_week_index>$4)
-  ORDER BY t.created_week_index,b.bout_no LIMIT 5`,
-  [scope.worldId,scope.promotionId,scope.showId,weekIndex]);
- if(rows.length>4)throw new Error("Tournament fixtures exceed safe booker limit");
- return rows.map(x=>({tournamentId:x.tournament_id,tournamentName:x.name,
-  boutNo:x.bout_no,entrantsCount:x.entrants_count,
-  championshipId:x.bout_no===tournamentFinalBoutNo(x.entrants_count)?x.championship_id:null,
-  personA:{personId:x.person_a,name:x.name_a,contractId:x.contract_a},
-  personB:{personId:x.person_b,name:x.name_b,contractId:x.contract_b}}));
+type Fixture={
+ tournament_id:string;bout_no:number;person_a:string|null;person_b:string|null;
+ team_a:string|null;team_b:string|null;people_a:string[]|null;people_b:string[]|null;
+ show_id:string|null;slot_id:string|null;resolved_week_index:number|null;
+ status:string;championship_id:string|null;entrants_count:TournamentSize;
+ format:TournamentFormat;round_no:number|null;earlier_open:boolean;
+};
+const fixtureProjection=(settling=false)=>`
+ SELECT b.tournament_id,b.bout_no,b.person_a,b.person_b,b.team_a,b.team_b,
+  b.show_id,b.slot_id,b.resolved_week_index,b.round_no,
+  t.status,t.championship_id,t.entrants_count,t.format,
+  CASE WHEN b.team_a IS NOT NULL THEN ARRAY(
+   SELECT member.person_id FROM ppw_tag_team_members member
+   WHERE member.world_id=b.world_id AND member.team_id=b.team_a ${settling?"":"AND member.active"}
+   ORDER BY member.person_id LIMIT 3) END AS people_a,
+  CASE WHEN b.team_b IS NOT NULL THEN ARRAY(
+   SELECT member.person_id FROM ppw_tag_team_members member
+   WHERE member.world_id=b.world_id AND member.team_id=b.team_b ${settling?"":"AND member.active"}
+   ORDER BY member.person_id LIMIT 3) END AS people_b,
+  b.round_no IS NOT NULL AND EXISTS(
+   SELECT FROM ppw_tournament_bouts earlier
+   WHERE earlier.world_id=b.world_id AND earlier.promotion_id=b.promotion_id
+    AND earlier.tournament_id=b.tournament_id AND earlier.round_no<b.round_no
+    AND earlier.resolved_week_index IS NULL) AS earlier_open
+`;
+const fixtureTables=`FROM ppw_tournament_bouts b JOIN ppw_tournaments t
+ USING(world_id,promotion_id,tournament_id)`;
+const fixtureScope=`WHERE b.world_id=$1 AND b.promotion_id=$2`;
+
+function verifiedSides(bout:Fixture,payload:unknown){
+ const layout=readCanonicalMatchLayout(payload);
+ const tag=bout.format==="TAG_ELIMINATION";
+ const a=tag?bout.people_a:bout.person_a?[bout.person_a]:null;
+ const b=tag?bout.people_b:bout.person_b?[bout.person_b]:null;
+ if(!a||!b||a.length!==(tag?2:1)||b.length!==a.length||
+  layout.sides.length!==2||layout.family!==(tag?"TEAMS":"INDIVIDUAL")||
+  layout.sides.some(side=>side.participants.length!==a.length))
+  throw new Error("Tournament booking must use its actual available pair or teams");
+ const exact=(ids:readonly string[])=>layout.sides.find(side=>
+  side.participants.every(p=>ids.includes(p.personId)))?.sideId;
+ const sideA=exact(a),sideB=exact(b);
+ if(!sideA||!sideB||sideA===sideB)throw new Error("Tournament booking must use its actual available pair or teams");
+ return new Map([[sideA,tag?bout.team_a!:bout.person_a!],
+  [sideB,tag?bout.team_b!:bout.person_b!]]);
 }
-export async function reserveBookedTournamentBouts(tx:SqlRows,scope:Scope,
- matches:readonly Match[]){
+
+function validateReservation(scope:Scope,bout:Fixture|undefined,payload:BookableMatch){
+ if(!bout||bout.status!=="ACTIVE"||bout.resolved_week_index!==null||
+  bout.show_id!==null&&bout.show_id!==scope.showId||bout.earlier_open)
+  throw new Error("Tournament fixture is not yet open for this card");
+ verifiedSides(bout,payload);
+ const block=bout.format==="ROUND_ROBIN";
+ if(payload.tournamentFormat!==undefined&&payload.tournamentFormat!==bout.format)
+  throw new Error("Tournament format differs from the certified draw");
+ const final=!block&&bout.bout_no===tournamentFinalBoutNo(bout.entrants_count);
+ if(payload.championshipId!==(final?bout.championship_id??undefined:undefined)||
+  (isNoWinnerMatchFinish(payload.plannedFinish)&&(!block||payload.plannedFinish!=="TIME_LIMIT_DRAW")))
+  throw new Error("Tournament booking must use its allowed finish and championship prize");
+}
+
+export async function verifyProposedTournamentFixture(tx:SqlRows,scope:Scope,payload:BookableMatch){
+ const rows=await tx.query<Fixture>(`${fixtureProjection()} ${fixtureTables} ${fixtureScope}
+  AND b.tournament_id=$3 AND b.bout_no=$4`,
+ [scope.worldId,scope.promotionId,payload.tournamentId,payload.tournamentBoutNo]);
+ validateReservation(scope,rows[0],payload);
+}
+
+export async function reserveBookedTournamentBouts(tx:SqlRows,scope:Scope,matches:readonly Match[]){
  const tagged=matches.filter(m=>m.payload.tournamentId!==undefined);
+ if(tagged.length>4)throw new Error("At most four tournament bouts can be booked on one show");
  const tournamentIds=[...new Set(tagged.map(m=>m.payload.tournamentId!))];
- // Existing reservations must be explicitly cleared if their slot is deleted
- // or changed by a full-card save. This query also serializes bout claims.
- const rows=await tx.query<{
-  tournament_id:string;bout_no:number;person_a:string|null;person_b:string|null;
-  show_id:string|null;slot_id:string|null;winner_person_id:string|null;
-  status:string;championship_id:string|null;entrants_count:4|8;
- }>(`
-  SELECT b.tournament_id,b.bout_no,b.person_a,b.person_b,
-   b.show_id,b.slot_id,b.winner_person_id,t.status,t.championship_id,t.entrants_count
-  FROM ppw_tournament_bouts b JOIN ppw_tournaments t
-   ON t.world_id=b.world_id AND t.promotion_id=b.promotion_id
-    AND t.tournament_id=b.tournament_id
-  WHERE b.world_id=$1 AND b.promotion_id=$2
-   AND (b.show_id=$3 OR b.tournament_id=ANY($4::text[]))
+ const rows=await tx.query<Fixture>(`${fixtureProjection()} ${fixtureTables} ${fixtureScope}
+  AND (b.show_id=$3 OR b.tournament_id=ANY($4::text[]))
   ORDER BY b.tournament_id,b.bout_no LIMIT 21 FOR UPDATE OF b`,
   [scope.worldId,scope.promotionId,scope.showId,tournamentIds]);
  if(rows.length>20)throw new Error("Tournament save exceeds safe fixture limit");
  const seen=new Set<string>();
  for(const match of tagged){
-  const p=match.payload, key=p.tournamentId+":"+p.tournamentBoutNo;
+  const p=match.payload,key=p.tournamentId+":"+p.tournamentBoutNo;
   if(seen.has(key))throw new Error("A tournament bout may appear only once on a card");
   seen.add(key);
-  const found=rows.find(b=>b.tournament_id===p.tournamentId&&b.bout_no===p.tournamentBoutNo);
-  const layout=readCanonicalMatchLayout(p);
-  if(!found||found.status!=="ACTIVE"||found.winner_person_id!==null||
-   !found.person_a||!found.person_b||
-   found.show_id!==null&&found.show_id!==scope.showId||
-   layout.family!=="INDIVIDUAL"||layout.sides.length!==2||
-   layout.sides.some(s=>s.participants.length!==1)||
-   ![found.person_a,found.person_b].every(id=>
-    layout.participants.some(person=>person.personId===id))||
-   (p.tournamentBoutNo===tournamentFinalBoutNo(found.entrants_count)?
-    p.championshipId!==(found.championship_id??undefined):
-    p.championshipId!==undefined))
-   throw new Error("Tournament booking must use its actual available pair and championship prize");
+  validateReservation(scope,rows.find(b=>b.tournament_id===p.tournamentId&&b.bout_no===p.tournamentBoutNo),p);
  }
  if(!rows.some(b=>b.show_id===scope.showId)&&!tagged.length)return;
- await tx.query(`
-  UPDATE ppw_tournament_bouts SET show_id=NULL,slot_id=NULL
-  WHERE world_id=$1 AND promotion_id=$2 AND show_id=$3
-   AND winner_person_id IS NULL`,
+ await tx.query(`UPDATE ppw_tournament_bouts SET show_id=NULL,slot_id=NULL
+  WHERE world_id=$1 AND promotion_id=$2 AND show_id=$3 AND resolved_week_index IS NULL`,
   [scope.worldId,scope.promotionId,scope.showId]);
- if(tagged.length){
-  const reserved=await tx.query<{bout_no:number}>(`
-   UPDATE ppw_tournament_bouts b SET show_id=$3,slot_id=x.slot_id
-   FROM jsonb_to_recordset($4::jsonb) x(tournament_id text,bout_no smallint,slot_id text)
-   WHERE b.world_id=$1 AND b.promotion_id=$2
-    AND b.tournament_id=x.tournament_id AND b.bout_no=x.bout_no
-    AND b.show_id IS NULL AND b.winner_person_id IS NULL
-   RETURNING b.bout_no`,
-   [scope.worldId,scope.promotionId,scope.showId,
-    JSON.stringify(tagged.map(m=>({tournament_id:m.payload.tournamentId,
-     bout_no:m.payload.tournamentBoutNo,slot_id:m.slotId})))]);
-  if(reserved.length!==tagged.length)
-   throw new Error("Tournament fixture already reserved for another show");
- }
+ if(!tagged.length)return;
+ const reserved=await tx.query<{bout_no:number}>(`
+  UPDATE ppw_tournament_bouts b SET show_id=$3,slot_id=x.slot_id
+  FROM jsonb_to_recordset($4::jsonb) x(tournament_id text,bout_no smallint,slot_id text)
+  WHERE b.world_id=$1 AND b.promotion_id=$2
+   AND b.tournament_id=x.tournament_id AND b.bout_no=x.bout_no
+   AND b.show_id IS NULL AND b.resolved_week_index IS NULL
+  RETURNING b.bout_no`,
+  [scope.worldId,scope.promotionId,scope.showId,JSON.stringify(tagged.map(m=>({
+   tournament_id:m.payload.tournamentId,bout_no:m.payload.tournamentBoutNo,slot_id:m.slotId
+  })))]);
+ if(reserved.length!==tagged.length)throw new Error("Tournament fixture already reserved for another show");
 }
-/** This function executes in the same canonical show transaction *after* title
- * changes and immutable match evidence. All bout results are receipt-derived.
- */
-export async function settleCertifiedTournamentBouts(tx:SqlRows,
- receipt:CompletedShowReceipt){
- const rows=await tx.query<{
-  tournament_id:string;bout_no:number;person_a:string;person_b:string;
-  slot_id:string;payload:unknown;championship_id:string|null;
-  entrants_count:4|8;
- }>(`
-  SELECT b.tournament_id,b.bout_no,b.person_a,b.person_b,
-   b.slot_id,s.payload,t.championship_id,t.entrants_count
-  FROM ppw_tournament_bouts b JOIN ppw_tournaments t
-   ON t.world_id=b.world_id AND t.promotion_id=b.promotion_id
-    AND t.tournament_id=b.tournament_id AND t.status='ACTIVE'
+
+/** Runs after canonical title settlement in the same transaction. */
+export async function settleCertifiedTournamentBouts(tx:SqlRows,receipt:CompletedShowReceipt){
+ const params=[receipt.worldId,receipt.promotionId,receipt.showId] as const;
+ const rows=await tx.query<Fixture&{payload:unknown;seed_order:string[]|null}>(`
+  ${fixtureProjection(true)},s.payload,t.seed_order ${fixtureTables}
   JOIN ppw_card_slots s ON s.world_id=b.world_id
    AND s.draft_id=b.show_id AND s.slot_id=b.slot_id AND s.kind='MATCH'
-  WHERE b.world_id=$1 AND b.promotion_id=$2 AND b.show_id=$3
-    AND b.winner_person_id IS NULL
-  ORDER BY b.bout_no LIMIT 5`,
-  [receipt.worldId,receipt.promotionId,receipt.showId]);
+  ${fixtureScope} AND b.show_id=$3 AND t.status='ACTIVE' AND b.resolved_week_index IS NULL
+  ORDER BY b.bout_no LIMIT 5`,[...params]);
+ if(!rows.length)return {settled:0};
  if(rows.length>4)throw new Error("Too many certified tournament matches");
  const week=(receipt.year-1)*52+receipt.week-1;
- for(const bout of rows){
+ const outcomes=rows.map(bout=>{
   const result=receipt.matches.find(m=>m.matchId===bout.slot_id);
   if(!result)throw new Error("Tournament fixture missing certified match result");
-  const layout=readCanonicalMatchLayout(bout.payload);
-  const sides=layout.sides.map(s=>({sideId:s.sideId,
-   personIds:s.participants.map(p=>p.personId)}));
-  const outcome=verifiedTournamentWinner(
-   bout.person_a,bout.person_b,sides,result.actualWinnerSide);
-  const updated=await tx.query<{bout_no:number}>(`
-   UPDATE ppw_tournament_bouts SET winner_person_id=$5,resolved_week_index=$6
-   WHERE world_id=$1 AND promotion_id=$2 AND tournament_id=$3
-    AND bout_no=$4 AND winner_person_id IS NULL
-   RETURNING bout_no`,[
-   receipt.worldId,receipt.promotionId,bout.tournament_id,bout.bout_no,
-   outcome.winner,week]);
-  if(updated.length!==1)throw new Error("Tournament match already certified");
-  if(bout.bout_no===tournamentFinalBoutNo(bout.entrants_count)){
-   const finished=await tx.query<{tournament_id:string}>(`
-    UPDATE ppw_tournaments SET status='COMPLETE',winner_person_id=$4
-    WHERE world_id=$1 AND promotion_id=$2 AND tournament_id=$3
-     AND status='ACTIVE' AND winner_person_id IS NULL
-    RETURNING tournament_id`,[
-     receipt.worldId,receipt.promotionId,bout.tournament_id,outcome.winner]);
-   if(finished.length!==1)throw new Error("Tournament winner not recorded");
+  const sides=verifiedSides(bout,bout.payload);
+  const winner=result.actualWinnerSide===null?null:sides.get(result.actualWinnerSide);
+  const noContest=winner===null&&result.actualFinish==="INJURY_STOPPAGE";
+  if(winner===undefined||winner===null&&(bout.format!=="ROUND_ROBIN"||
+   !(noContest||result.actualFinish==="TIME_LIMIT_DRAW")))
+   throw new Error("Tournament fixture missing its certified decision");
+  return {tournament_id:bout.tournament_id,bout_no:bout.bout_no,
+   person:bout.format==="TAG_ELIMINATION"?null:winner,
+   team:bout.format==="TAG_ELIMINATION"?winner:null,no_contest:noContest};
+ });
+ const updated=await tx.query<{bout_no:number}>(`
+  UPDATE ppw_tournament_bouts b SET winner_person_id=x.person,winner_team_id=x.team,
+   resolved_week_index=$4,no_contest=x.no_contest
+  FROM jsonb_to_recordset($5::jsonb) x(tournament_id text,bout_no smallint,
+   person text,team text,no_contest boolean)
+  WHERE b.world_id=$1 AND b.promotion_id=$2 AND b.show_id=$3
+   AND b.tournament_id=x.tournament_id AND b.bout_no=x.bout_no AND b.resolved_week_index IS NULL
+  RETURNING b.bout_no`,[...params,week,JSON.stringify(outcomes)]);
+ if(updated.length!==rows.length)throw new Error("Tournament result already certified");
+
+ const block=rows[0]!.format==="ROUND_ROBIN";
+ const tournamentId=rows[0]!.tournament_id;
+ if(rows.some(row=>row.tournament_id!==tournamentId))
+  throw new Error("A show cannot settle fixtures for two active tournaments");
+ if(block){
+  const fixtures=await tx.query<{person_a:string;person_b:string;winner_person_id:string|null;
+   resolved_week_index:number|null;no_contest:boolean}>(`
+   SELECT person_a,person_b,winner_person_id,resolved_week_index,no_contest
+   FROM ppw_tournament_bouts WHERE world_id=$1 AND promotion_id=$2 AND tournament_id=$3
+   ORDER BY bout_no LIMIT 16`,[receipt.worldId,receipt.promotionId,tournamentId]);
+  const seeding=rows[0]!.seed_order??[];
+  if(fixtures.length!==seeding.length*(seeding.length-1)/2)
+   throw new Error("Missing round-robin fixtures");
+  if(fixtures.every(f=>f.resolved_week_index!==null)){
+   const champion=roundRobinStandings(seeding,fixtures.map(f=>({
+    a:f.person_a,b:f.person_b,winner:f.winner_person_id,complete:true,noContest:f.no_contest
+   })))[0]!;
+   await completeTournament(tx,receipt,tournamentId,champion.id,null,rows.at(-1)!.bout_no);
   }
+  return {settled:rows.length};
  }
- // A later round only unlocks after *both* predecessor bouts have
- // certified actual winners. The eight-person route is QF 1+2 → SF 5,
- // QF 3+4 → SF 6, then SF 5+6 → Final 7. Four-person history stays
- // semifinal 1+2 → final 3. One bounded SQL update per settled show.
- if(rows.some(x=>x.bout_no<tournamentFinalBoutNo(x.entrants_count))){
+ const final=outcomes.find(f=>f.bout_no===tournamentFinalBoutNo(rows[0]!.entrants_count));
+ if(final){
+  await completeTournament(tx,receipt,tournamentId,final.person,final.team,final.bout_no);
+ }else{
   await tx.query(`
-   UPDATE ppw_tournament_bouts next SET
-    person_a=a.winner_person_id,person_b=b.winner_person_id
-   FROM ppw_tournaments t,
-    (VALUES (4,1,2,3),(8,1,2,5),(8,3,4,6),(8,5,6,7))
-     AS path(size,first_bout,second_bout,next_bout),
+   UPDATE ppw_tournament_bouts next SET person_a=a.winner_person_id,
+    person_b=b.winner_person_id,team_a=a.winner_team_id,team_b=b.winner_team_id
+   FROM (VALUES(4,1,2,3),(8,1,2,5),(8,3,4,6),(8,5,6,7))
+    AS path(size,first_bout,second_bout,next_bout),ppw_tournaments t,
     ppw_tournament_bouts a,ppw_tournament_bouts b
-   WHERE next.world_id=$1 AND next.promotion_id=$2
-    AND next.bout_no=path.next_bout AND next.person_a IS NULL
-    AND t.world_id=next.world_id AND t.promotion_id=next.promotion_id
-    AND t.tournament_id=next.tournament_id AND t.status='ACTIVE'
-    AND t.entrants_count=path.size
-    AND a.world_id=next.world_id AND a.promotion_id=next.promotion_id
-    AND a.tournament_id=next.tournament_id AND a.bout_no=path.first_bout
-    AND a.winner_person_id IS NOT NULL
-    AND b.world_id=next.world_id AND b.promotion_id=next.promotion_id
-    AND b.tournament_id=next.tournament_id AND b.bout_no=path.second_bout
-    AND b.winner_person_id IS NOT NULL`,
-   [receipt.worldId,receipt.promotionId]);
+   WHERE next.world_id=$1 AND next.promotion_id=$2 AND next.tournament_id=$3
+    AND next.bout_no=path.next_bout AND next.person_a IS NULL AND next.team_a IS NULL
+    AND (t.world_id,t.promotion_id,t.tournament_id)=(next.world_id,next.promotion_id,next.tournament_id)
+    AND t.status='ACTIVE' AND t.entrants_count=path.size
+    AND (a.world_id,a.promotion_id,a.tournament_id)=(next.world_id,next.promotion_id,next.tournament_id)
+    AND a.bout_no=path.first_bout AND a.resolved_week_index IS NOT NULL
+    AND (b.world_id,b.promotion_id,b.tournament_id)=(next.world_id,next.promotion_id,next.tournament_id)
+    AND b.bout_no=path.second_bout AND b.resolved_week_index IS NOT NULL`,
+    [receipt.worldId,receipt.promotionId,tournamentId]);
  }
  return {settled:rows.length};
+}
+
+async function completeTournament(tx:SqlRows,scope:Scope,tournamentId:string,
+ person:string|null,team:string|null,bout:number){
+ const done=await tx.query<{tournament_id:string}>(`
+  UPDATE ppw_tournaments SET status='COMPLETE',winner_person_id=$4,
+   winner_team_id=$5,completion_bout_no=$6
+  WHERE world_id=$1 AND promotion_id=$2 AND tournament_id=$3 AND status='ACTIVE'
+  RETURNING tournament_id`,[scope.worldId,scope.promotionId,tournamentId,person,team,bout]);
+ if(done.length!==1)throw new Error("Tournament winner not recorded");
 }

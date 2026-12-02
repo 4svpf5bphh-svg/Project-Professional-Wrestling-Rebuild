@@ -26,3 +26,11 @@
 .ppw-gorilla-actions button:disabled{cursor:not-allowed;opacity:.55}
 .ppw-gorilla-shows button:focus-visible,.ppw-gorilla-actions button:focus-visible,
 .ppw-gorilla-protect input:focus-visible{outline:3px solid #e9c785;outline-offset:3px}
+
+#game .ppw-gorilla-sheet { width:min(100% - 20px,650px); max-height:85dvh; overflow:auto;
+ color:#f3f9ff; background:#101f30; border:1px solid #3c6078; border-radius:15px; padding:12px;
+ overscroll-behavior:contain; }
+#game .ppw-gorilla-sheet::backdrop { background:#050c16cd; }
+#game .ppw-gorilla-sheet > button { display:block; margin:0 0 8px auto; }
+#game .ppw-gorilla-sheet .ppw-gorilla-desk { margin:0; padding:0; }
+#game .ppw-card-airtime .ppw-card-audibles { min-height:44px; margin-top:5px; }

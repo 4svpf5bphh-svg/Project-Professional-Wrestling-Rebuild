@@ -1,3 +1,5 @@
+import {certifiedMatchFeature} from "./show-result-colour.js";
+import {writeFinalBellEditorial} from "./show-broadcast-editorial.js";
 import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
 import {contradictsNoWinner,describeNoWinnerFinish,supportsNoWinnerFinish} from "./show-match-story.js";
 import {finishPropLabel} from "./bookable-match.js";
@@ -346,6 +348,22 @@ function assertUnrecordedMultiPersonVictim(entry:ShowResultEntry,prose:string):v
  }
 }
 
+/** Specific new-era replay action is available as exact sentences. Using
+ * the supplied sentence preserves actor, recipient, chronology and call. */
+function assertRecordedReplay(entry:ShowResultEntry,prose:string){
+ if(!entry.fallout?.narration)return;
+ let opinion=" "+moveSurface(prose)+" ";
+ for(const beat of entry.fallout.narration)
+  opinion=opinion.replace(" "+moveSurface(beat.line)+" "," ");
+ if(/\b(?:kick(?:ed|s)? out|kickout|near fall|nearfall|two count|count of two|hot tag|made the tag|tagged (?:in|out)|suplex(?:ed|es)?|piledriver|powerbomb|dropkick|superkick|moonsault|splash off|top rope dive|dove through|dived through|ddt|rko|chokeslam|headlock|armlock|clothesline|elbow drop|leg drop|german suplex|neckbreaker|spinebuster|backbreaker|referee bump)\b/i.test(opinion))
+  throw new Error("Ringside narrated a spot absent from the certified replay");
+ for(const identity of entry.performerIdentities??[])for(const move of
+  [...identity.signatureMoves,...identity.finishingMoves]){
+  const named=moveSurface(move);
+  if(named.length>3&&opinion.includes(" "+named+" "))
+   throw new Error("Ringside narrated a move absent from the certified replay");
+ }
+}
 export class RingsideSlotValidationError extends Error{
  constructor(public readonly slotIndex:number,message:string){super(message);}
 }
@@ -481,6 +499,7 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
   if(!hadInterference&&/\b(?:outside interference|run-in (?:decided|cost|secured)|(?:manager|referee) (?:interfered|attacked)|(?:third party|outsider) interfered)\b/i.test(prose))
    throw new Error("Invented interference");
   if(source.type==="MATCH"){
+   assertRecordedReplay(source,prose);
    assertUnrecordedMultiPersonVictim(source,prose);
    if(source.outcome==="SUBMISSION"&&
     /\b(?:count(?:ed|ing)?\s+(?:of\s+)?taps?|(?:two|three|four|\d+)\s+taps?|taps?\s+(?:were|was)\s+counted)\b/iu.test(prose))
@@ -666,11 +685,13 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
  // When one AI slot fails, report its actual wrestlers and official method
  // instead of printing the old "decision in the ring" non-story. These
  // sentences contain no invented moves, dialogue, feud outcome or scorer.
+ const modern=show.entries.some(entry=>entry.fallout?.narration);
+ const bell=modern?writeFinalBellEditorial(show):null;
  return {
-  showHeadline:"Ringside: "+(show.showName??"The show").slice(0,90),
-  opening:(show.promotionName??"The promotion")+" presented "+
+  showHeadline:bell?.headline.slice(0,140)??"Ringside: "+(show.showName??"The show").slice(0,90),
+  opening:bell?.paragraphs[0]??(show.promotionName??"The promotion")+" presented "+
    (show.showName??"its next card")+". Every finish below comes from the show.",
-  closing:"The bell has sounded. What the promotion does with those results remains to be seen.",
+  closing:bell?.paragraphs[1]??"The bell has sounded. What the promotion does with those results remains to be seen.",
   slots:show.entries.map(entry=>{
    if(entry.type==="SEGMENT"){
     const context=entry.segmentContext;
@@ -716,6 +737,7 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
     return {slotId:entry.slotId,headline:(composed?entry.headline:headline).slice(0,140),
      recap:(composed?entry.summary:setup+scripted+end+absent).slice(0,1600)};
    }
+   if(entry.fallout?.narration)return {slotId:entry.slotId,...certifiedMatchFeature(entry,show.showId)};
    const sides=entry.matchContext?.sides??[];
    const names=entry.matchContext?.winnerNames??[];
    const winner=names.length?names.join(" & "):"The contest";
@@ -961,22 +983,23 @@ export function ringsideBrief(show:CompletedShowView,memory:RingsideMemory={prio
    const noWinner=isNoWinnerMatchFinish(e.outcome)||
     (e.outcome==="INJURY_STOPPAGE"&&e.matchContext?.winnerNames.length===0);
    const stipulation=verifiedStipulationNote(format,e.outcome,noWinner);
-   const stipulationRules=stipulation&&certifiedActionOnly?
+   const stipulationRules=stipulation&&(certifiedActionOnly||e.fallout?.narration)?
     {...stipulation,plausibleAction:undefined,dramaticBeats:undefined}:stipulation;
    return {
    editorialLens:ringsideEditorialLens(e),
    ...(noWinner?{noWinner:describeNoWinnerFinish(e.outcome,format.startsWith("Iron Man Match · "))+
     " Leave both sides without a win. Keep the existing champion or the vacancy. Use the supplied audience reaction."}:{}),
-   ...(e.type==="MATCH"&&certifiedActionOnly?{}:{
+   ...(e.type==="MATCH"&&(certifiedActionOnly||e.fallout?.narration)?{}:{
     director:e.type==="MATCH"?directRingsideMatch(e):directRingsideAngle(e)
    }),
-   ...(!certifiedActionOnly&&ringsideDramaCue(e)?{dramaticCue:ringsideDramaCue(e)}:{}),
+   ...(!certifiedActionOnly&&!e.fallout?.narration&&ringsideDramaCue(e)?{dramaticCue:ringsideDramaCue(e)}:{}),
+   ...(e.fallout?.narration?{replay:e.fallout.narration.map(beat=>beat.line)}:{}),
    key:"card_"+i,type:e.type,finish:e.outcome,audienceMood:crowdMood(e.crowdResponse),
    summary:e.summary,
    ...(ringsideViewerCallback(slotStories[i]??null)?{
     storyThread:ringsideViewerCallback(slotStories[i]??null)}:{}),
    ...(e.matchContext?{match:{format:e.matchContext.format,
-    ...(!certifiedActionOnly&&wrestlingMatchIQ(e)?{wrestlingIQ:{
+    ...(!certifiedActionOnly&&!e.fallout?.narration&&wrestlingMatchIQ(e)?{wrestlingIQ:{
      format:wrestlingMatchIQ(e)!.format,
      tempo:(e.fallout?.actualMinutes??e.matchContext.plannedMinutes??12)<7?"BRIEF":
       (e.fallout?.actualMinutes??e.matchContext.plannedMinutes??12)>=20?"LONG":"STANDARD",
@@ -999,7 +1022,7 @@ export function ringsideBrief(show:CompletedShowView,memory:RingsideMemory={prio
     eliminations:e.fallout.eliminations}}:{}),
    wrestlers:(e.performerIdentities??[]).map(p=>({
     name:p.ringName,character:p.character,style:p.style,
-    ...(!certifiedActionOnly?{signatures:p.signatureMoves.slice(0,3),finishers:p.finishingMoves.slice(0,3)}:{})
+    ...(!certifiedActionOnly&&!e.fallout?.narration?{signatures:p.signatureMoves.slice(0,3),finishers:p.finishingMoves.slice(0,3)}:{})
    }))
    };
   })};

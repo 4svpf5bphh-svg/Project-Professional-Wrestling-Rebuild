@@ -1,4 +1,9 @@
 import {test,expect} from "@playwright/test";
+async function choose(page:import("@playwright/test").Page,field:string,choice:string){
+ await page.locator('[data-choice-label="'+field+'"] > button').click();
+ await page.getByRole("dialog",{name:field,exact:true}).getByRole("button",{name:choice,exact:true}).click();
+}
+
 const overview={world:{id:"genesis",name:"Genesis",year:1,week:5,revision:4,
  phase:"OPEN",nextLockEpoch:Date.now()/1000+5000,serverEpoch:Date.now()/1000},
  membership:"ACTIVE",promotion:{id:"home",name:"Home Wrestling",tier:"LOCAL",
@@ -49,11 +54,11 @@ for(const width of [320,390])for(const size of [4,8] as const){
   await page.goto("/#/tournaments");
   await expect(page.getByRole("heading",{name:"The Road to the Final"})).toBeVisible();
   await page.getByRole("textbox",{name:"Tournament name"}).fill("King's Crown");
-  await page.getByRole("combobox",{name:"Draw size"}).selectOption(String(size));
-  const seeds=page.locator("select[aria-label^='Seed ']");
+  await choose(page,"Draw size",size+" wrestlers");
+  const seeds=page.locator("[data-choice-label^='Seed ']");
   await expect(seeds).toHaveCount(size);
-  for(let i=0;i<size;i++)await seeds.nth(i).selectOption("p"+i);
-  await page.getByRole("combobox",{name:"Vacant championship prize"}).selectOption("vacant");
+  for(let i=0;i<size;i++)await choose(page,"Seed "+(i+1),"Wrestler "+(i+1));
+  await choose(page,"Vacant championship prize","World Heavyweight");
   await page.getByRole("button",{name:"Create tournament"}).click();
   await expect(page.getByText("Wrestler 1 vs Wrestler "+size)).toBeVisible();
   await expect(page.getByText("Wrestler "+(size===4?2:4)+" vs Wrestler "+(size===4?3:5))).toBeVisible();
@@ -119,12 +124,11 @@ for(const width of [320,390]){
   await expect(historical.getByText("Wrestler 2 vs Wrestler 3")).toBeVisible();
   await page.getByRole("button",{name:"Plan another edition"}).click();
   await expect(page.getByRole("textbox",{name:"Tournament name"})).toHaveValue("King's Crown");
-  await expect(page.getByRole("combobox",{name:"Draw size"})).toHaveValue("8");
-  await expect(page.locator("select[aria-label='Seed 1']")).toHaveValue("p1");
+  await expect(page.getByRole("button",{name:"Draw size · 8 wrestlers"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Seed 1 · Wrestler 2"})).toBeVisible();
   await expect(page.getByText(/Returning winner selected as Seed 1/)).toBeVisible();
   const seedOptions=["p1","p0","p2","p3","p4","p5","p6","p7"];
-  for(let i=1;i<8;i++)await page.locator(`select[aria-label='Seed ${i+1}']`)
-   .selectOption(seedOptions[i]!);
+  for(let i=1;i<8;i++)await choose(page,"Seed "+(i+1),"Wrestler "+(Number(seedOptions[i]!.slice(1))+1));
   await page.getByRole("button",{name:"Create tournament"}).click();
   await expect.poll(()=>posted).not.toBeNull();
   expect((posted as Record<string,unknown>|null)?.entrants).toEqual(seedOptions);
