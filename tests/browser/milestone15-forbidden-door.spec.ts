@@ -78,11 +78,12 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
      sides:participants.map((person,i)=>({sideId:i?"B":"A",participants:[person]})),
      plannedLengthMinutes:14,scriptedWinnerSide:winner,plannedFinish:finish};
    }
-   async function book(owner:Owner,week:number,a:string,b:string,guest=false){
+   async function book(owner:Owner,week:number,a:string,b:string,guest=false,angleGuest?:string){
     const showId=(owner===crown?"tv":"atlas")+"-"+week,script=payload(a,b);
-    const segments=guest?[{slotId:"guest-promo",payload:{kind:"PROMO",actorIds:[b],targetIds:[],
-      participants:[{personId:b,contractId:"deal-"+b}],outcome:"HAPPENS",durationMinutes:5}}]:[];
-     await change(owner,"save",{showId,runningOrder:guest?["guest-promo","main"]:["main"],segments,matches:[{slotId:"main",payload:script}]});
+    const promoGuest=guest?b:angleGuest;
+     const segments=promoGuest?[{slotId:"guest-promo",payload:{kind:"PROMO",actorIds:[promoGuest],targetIds:[],
+      participants:[{personId:promoGuest,contractId:"deal-"+promoGuest}],outcome:"HAPPENS",durationMinutes:5}}]:[];
+     await change(owner,"save",{showId,runningOrder:promoGuest?["guest-promo","main"]:["main"],segments,matches:[{slotId:"main",payload:script}]});
     if(guest)await change(owner,"creativeConsent",{showId,slotId:"main",personId:b});
     await change(owner,"ready",{showId,confirmReadyToRun:true});
    }
@@ -193,6 +194,7 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
    await panel.getByRole("button",{name:"Annual supershow",exact:true}).click();
    await expect(panel.getByText("Main event", {exact:true})).toBeVisible();
    await expect(panel.getByText(/Time-limit draw · No winner/)).toBeVisible();
+   await expect(panel.getByText(/AJ Styles & Kurt Angle vs Wrestler 1-3 & Wrestler 1-4/)).toBeVisible();
    if(evidence){
     const original=page.viewportSize()!;
     for(const width of [320,390,430,1280]){
@@ -299,9 +301,13 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
      await capture(rival,"supershow-ringside");
     }
    }
-   await book(crown,4,"alex-shelley","chris-sabin");
+   await book(crown,4,"alex-shelley","chris-sabin",false,"talent-1-2");
    await book(atlas,4,"talent-1-0","talent-1-1");
    await advance(4);
+   expect((await call(atlas,"talentSharing")).pact.terms[0]).toMatchObject({used:2,fee:750});
+   const guestAngle=await withWorldTransaction(db.pool,tx=>tx.query(`
+    SELECT count(*)::int AS dates FROM ppw_talent_pact_appearances WHERE world_id=$1 AND show_id='tv-4'`,[worldId]));
+   expect(guestAngle).toEqual([{dates:1}]);
    await call(atlas,"sharedSupershowAction",{action:{kind:"PROPOSE",...event,week:5},
     requestId:randomUUID(),expectedRevision:Number((await clock()).revision)},400);
    // Exercise the year gate with the certified event still present.

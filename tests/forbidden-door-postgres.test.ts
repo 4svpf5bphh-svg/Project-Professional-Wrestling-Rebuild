@@ -47,10 +47,26 @@ test("Forbidden Door optional event yields to injury, expiry, cash, conflicts an
   });
   await change(atlas,{...keys,kind:"SCRIPT",cardVersion:2,allocation:1,share:true,
    match:match("talent-1-3","talent-1-4")});
-  await change(atlas,{...keys,kind:"APPROVE_SLOT",cardVersion:3,slotId:"A1"});
-  await change(crown,{...keys,kind:"APPROVE_SLOT",cardVersion:3,slotId:"B1"});
-  await change(crown,{...keys,kind:"CONFIRM",cardVersion:3});
-  await change(atlas,{...keys,kind:"CONFIRM",cardVersion:3});
+  const original=match("alex-shelley","talent-1-2");
+  const changed={...original,plannedLengthMinutes:21};
+  await change(crown,{...keys,kind:"SCRIPT",cardVersion:3,allocation:1,share:true,match:changed});
+  await change(atlas,{...keys,kind:"APPROVE_SLOT",cardVersion:4,slotId:"A1"});
+  await change(crown,{...keys,kind:"APPROVE_SLOT",cardVersion:4,slotId:"B1"});
+  await assert.rejects(change(crown,{...keys,kind:"CONFIRM",cardVersion:4}),/refusal requires a different script/);
+  await withWorldTransaction(db.pool,async tx=>{
+   assert.deepEqual(await tx.query("SELECT decision FROM ppw_shared_creative_consents WHERE world_id=$1 AND show_id=$2 ORDER BY decision",[worldId,showId]),[{decision:"APPROVED"},{decision:"DECLINED"}]);
+   await tx.query("UPDATE ppw_people SET morale=95,fatigue=0 WHERE world_id=$1 AND person_id='talent-1-2'",[worldId]);
+  });
+  // Re-sharing a declined script is not a new roll, even with improved morale.
+  await change(crown,{...keys,kind:"SCRIPT",cardVersion:4,allocation:1,share:true,match:changed});
+  await change(atlas,{...keys,kind:"APPROVE_SLOT",cardVersion:5,slotId:"A1"});
+  await assert.rejects(change(crown,{...keys,kind:"CONFIRM",cardVersion:5}),/refusal requires a different script/);
+  await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_people SET morale=0,fatigue=100 WHERE world_id=$1 AND person_id='talent-1-2'",[worldId]));
+  // Restoring the exact approved script preserves the original agreement.
+  await change(crown,{...keys,kind:"SCRIPT",cardVersion:5,allocation:1,share:true,match:original});
+  await change(atlas,{...keys,kind:"APPROVE_SLOT",cardVersion:6,slotId:"A1"});
+  await change(crown,{...keys,kind:"CONFIRM",cardVersion:6});
+  await change(atlas,{...keys,kind:"CONFIRM",cardVersion:6});
   await withWorldTransaction(db.pool,async tx=>{
    await tx.query("UPDATE ppw_worlds SET phase='RESOLVING' WHERE world_id=$1",[worldId]);
    const ordinary=[[promotionId,"tv-1","will-ospreay","samoa-joe"],
@@ -65,6 +81,13 @@ test("Forbidden Door optional event yields to injury, expiry, cash, conflicts an
    }
    const normal=await inspectWeekConflicts(tx,worldId);
    assert.equal(normal.provisionalClear,true);
+   await tx.query("SAVEPOINT successful_admission",[]);
+   const admitted=await prepareSharedSupershow(tx,worldId,normal);
+   assert.equal(admitted.provisionalClear,true);
+   assert.deepEqual(await tx.query("SELECT status FROM ppw_shared_supershows WHERE world_id=$1 AND show_id=$2",[worldId,showId]),[{status:"SUBMITTED"}]);
+   assert.deepEqual(await tx.query("SELECT decision FROM ppw_match_creative_consents WHERE world_id=$1 AND show_id=$2",[worldId,showId]),[{decision:"APPROVED"}]);
+   await tx.query("ROLLBACK TO SAVEPOINT successful_admission",[]);
+   await tx.query("RELEASE SAVEPOINT successful_admission",[]);
    const adverse=[
     ["UPDATE ppw_promotions SET cash=0 WHERE world_id=$1","UNAFFORDABLE"],
     ["UPDATE ppw_people SET status='INJURED' WHERE world_id=$1 AND person_id='talent-1-2'","TALENT_OR_TITLE_UNAVAILABLE"],
