@@ -14,6 +14,7 @@ import type {SpecialMomentSku} from "../domain/special-moments.js";
 import {validatePostMatchLinks} from "../domain/post-match-links.js";
 import type {SegmentCrowdContext}
  from "../simulation/legacy/segment-crowd.js";
+import {certifiedFinaleDelivered,type ProgrammePayoff} from "../domain/programme-finales.js";
 export interface CanonicalSegmentScope {
  worldId:string;promotionId:string;showId:string;year:number;week:number;
 }
@@ -96,14 +97,23 @@ export async function readCanonicalSegmentContextsInTransaction(
   // Only the submitted show's explicitly linked active stories affect its
   // segment score. One indexed, capped read; never scan World-wide feuds.
   const links=await tx.query<{slot_id:string;programme_id:string;heat:number|null;
-   repetition:number;status:string}>([
-   "SELECT a.slot_id,a.programme_id,p.heat,p.repetition,p.status",
+   repetition:number;status:string;payoff:ProgrammePayoff|null;earned:boolean|null}>([
+   "SELECT a.slot_id,a.programme_id,p.heat,p.repetition,p.status,f.payoff,",
+   "CASE WHEN f.payoff IS NOT NULL AND p.heat>=53 THEN (",
+   "SELECT count(DISTINCT chapter.week_index)>=2 AND count(DISTINCT chapter.signature)>=2",
+   "FROM ppw_programme_resolved_activities chapter",
+   "WHERE (chapter.world_id,chapter.promotion_id,chapter.programme_id)=",
+   "(a.world_id,a.promotion_id,a.programme_id)",
+   "AND chapter.week_index BETWEEN greatest(0,$4-8) AND $4-1 AND chapter.impact>=57) END AS earned",
    "FROM ppw_programme_match_activities a",
    "JOIN ppw_programmes p ON p.world_id=a.world_id",
    "AND p.promotion_id=a.promotion_id AND p.programme_id=a.programme_id",
+   "LEFT JOIN ppw_programme_finales f ON (f.world_id,f.promotion_id,f.programme_id,f.show_id,f.slot_id)=",
+   "(a.world_id,a.promotion_id,a.programme_id,a.draft_id,a.slot_id)",
+   "AND f.resolved_week_index IS NULL AND f.planned_week_index<=$4",
    "WHERE a.world_id=$1 AND a.promotion_id=$2 AND a.draft_id=$3",
    "AND a.kind='SEGMENT' ORDER BY a.slot_id LIMIT 101",
-  ].join(" "),[scope.worldId,scope.promotionId,scope.showId]);
+  ].join(" "),[scope.worldId,scope.promotionId,scope.showId,(scope.year-1)*52+scope.week-1]);
   if(links.length>100)throw new Error("Excess segment programme links");
   const linked=new Map<string,Array<(typeof links)[number]>>();
   const segmentIds=new Set(segments.map(x=>x.slotId));
@@ -114,10 +124,10 @@ export async function readCanonicalSegmentContextsInTransaction(
    group.push(link);linked.set(link.slot_id,group);
   }
   const people=await tx.query<{person_id:string;name:string;popularity:number|null;
-   presentation:number|null;momentum:number|null;overness:number|null}>(
+   presentation:number|null;momentum:number|null;overness:number|null;gimmick_reception:number|null}>(
    "SELECT person_id,name,popularity,presentation,momentum,"+
     "COALESCE(overness,COALESCE(popularity,50)*0.55+"+
-    "COALESCE(momentum,50)*0.45) AS overness FROM ppw_people "+
+    "COALESCE(momentum,50)*0.45) AS overness,gimmick_reception FROM ppw_people "+
     "WHERE world_id=$1 AND person_id=ANY($2::text[])",
    [scope.worldId,[...allIds]]);
   if(people.length!==allIds.size)throw new Error("Missing canonical segment performer");
@@ -129,7 +139,8 @@ export async function readCanonicalSegmentContextsInTransaction(
     if(p.popularity===null||p.presentation===null||p.momentum===null)
      throw new Error("Missing segment performer scoring context");
     return {personId:id,name:p.name,popularity:p.popularity,
-     presentation:p.presentation,momentum:p.momentum,overness:p.overness??50};
+     presentation:p.presentation,momentum:p.momentum,overness:p.overness??50,
+     gimmickReception:p.gimmick_reception??50};
    }),
    // Unknown historical heat remains neutral; known active heat and
    // repetition are not silently discarded.
@@ -141,7 +152,11 @@ export async function readCanonicalSegmentContextsInTransaction(
    repetitionCount:(()=>{
     const active=(linked.get(segment.slotId)??[]).filter(x=>x.status==="ACTIVE");
     return active.length?Math.floor(
-     active.reduce((n,x)=>n+x.repetition,0)/active.length):0;
+     active.reduce((n,x)=>n+x.repetition,0)/(active.length*14)):0;
    })(),
+   earnedFinale:(linked.get(segment.slotId)??[]).some(link=>
+    link.status==="ACTIVE"&&link.earned&&link.payoff&&certifiedFinaleDelivered({
+     kind:"SEGMENT",payoff:link.payoff,payload:segment,winnerSide:null,angleHappened:segment.outcome==="HAPPENS"
+    })),
   }));
 }

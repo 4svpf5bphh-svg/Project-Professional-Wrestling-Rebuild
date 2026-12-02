@@ -20,6 +20,9 @@ export async function captureBalanceSnapshot(pool:TransactionPool,world:string,w
      avg(e.tv_household_rating) AS avg_tv,min(e.tv_household_rating) AS min_tv,
      max(e.tv_household_rating) AS max_tv,avg(e.ppv_buys)::bigint AS avg_buys,
      count(e.ppv_buys) AS ppvs,sum(e.ppv_buys) AS ppv_buys,
+     coalesce(sum((to_jsonb(e)->>'ppv_revenue')::bigint),0) AS ppv_revenue,
+     count(*) FILTER(WHERE e.net_result<>e.gate_revenue+
+      coalesce((to_jsonb(e)->>'ppv_revenue')::bigint,0)-e.total_cost)::integer AS unreconciled,
      sum(e.gate_revenue) FILTER(WHERE e.ppv_buys IS NOT NULL) AS ppv_gate,
      sum(e.total_cost) FILTER(WHERE e.ppv_buys IS NOT NULL) AS ppv_cost,
      count(DISTINCT d.market_id) AS visited_markets
@@ -57,7 +60,7 @@ export async function captureBalanceSnapshot(pool:TransactionPool,world:string,w
    SELECT p.promotion_id,p.tier,p.lifecycle,p.cash,p.debt,p.financial_distress,
     p.media_reach,s.prestige,m.awareness,m.live_strength,m.loyalty,
     a.shows,a.regular_shows,a.gate,a.event_cost,a.venue_cost,a.production_cost,a.travel_cost,a.appearance,a.attendance,a.occupancy,
-    a.avg_tv,a.min_tv,a.max_tv,a.ppvs,a.avg_buys,a.ppv_buys,a.ppv_gate,a.ppv_cost,a.visited_markets,
+    a.avg_tv,a.min_tv,a.max_tv,a.ppvs,a.avg_buys,a.ppv_buys,a.ppv_revenue,a.unreconciled,a.ppv_gate,a.ppv_cost,a.visited_markets,
     l.media,l.sponsor,l.overhead,
     l.staff,l.guarantees,l.bonus,l.tv_expiries,l.charged_appearances,l.one_off_cost,l.restructures,l.recoveries,
     (SELECT count(DISTINCT c.person_id) FROM ppw_contracts c

@@ -152,15 +152,23 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       const priority=orderStaffPromotions(input.worldId,String(worlds[0]!.seed),year,week,
         all.map(x=>x.promotion_id));
       const delegations=new Map(all.map(x=>[x.promotion_id,x]));
-      const draftRows=await tx.query<{promotion_id:string;booking_class:"REGULAR"|"PREMIUM"}>(
-        `SELECT promotion_id,booking_class FROM ppw_booking_drafts
-          WHERE world_id=$1 AND year=$2 AND week=$3 AND status IN ('DRAFT','SUBMITTED')
-            AND promotion_id=ANY($4::text[]) LIMIT 257`,
+      const draftRows=await tx.query<{promotion_id:string;booking_class:"REGULAR"|"PREMIUM";titles:string[]}>(
+        `SELECT d.promotion_id,d.booking_class,ARRAY(
+           SELECT DISTINCT s.payload->>'championshipId' FROM ppw_card_slots s
+           WHERE s.world_id=d.world_id AND s.draft_id=d.draft_id AND s.kind='MATCH'
+            AND s.payload->>'championshipId' IS NOT NULL
+         ) AS titles FROM ppw_booking_drafts d
+          WHERE d.world_id=$1 AND d.year=$2 AND d.week=$3 AND d.status IN ('DRAFT','SUBMITTED')
+            AND d.promotion_id=ANY($4::text[]) LIMIT 257`,
         [input.worldId,year,week,priority],
       );
       if(draftRows.length>256)throw new Error("Too many draft records");
       const existingDrafts=new Set(draftRows.filter(x=>x.booking_class==="REGULAR").map(x=>x.promotion_id));
       const existingPremiums=new Set(draftRows.filter(x=>x.booking_class==="PREMIUM").map(x=>x.promotion_id));
+      const reservedTitles=new Map(priority.map(id=>[id,new Set<string>()]));
+      for(const draft of draftRows)
+       for(const title of draft.titles)reservedTitles.get(draft.promotion_id)!.add(title);
+      const titleAvailable=(promotionId:string,championshipId:string)=>!reservedTitles.get(promotionId)!.has(championshipId);
       const candidates=await tx.query<SignedCandidate>(
         `SELECT booking.promotion_id,c.person_id,c.contract_id,p.booking_division,
                 p.weekly_service_capacity,p.momentum,p.recognition,p.popularity,
@@ -440,6 +448,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       const creativeFor=(promotionId:string,roster:AiRosterCandidate[],premium:boolean)=>{
        const programme=stories.get(promotionId);
        if(!programme||staged.has(promotionId))return null;
+       if(programme.championshipId&&!titleAvailable(promotionId,programme.championshipId))return null;
        const next=nextPremium.get(promotionId)??null;
        // With two broadcasts this week, reserve a ready finale for the PPV.
        // A development beat can still air on TV when the story needs it.
@@ -455,6 +464,10 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       };
       const registerCreative=(promotionId:string,card:Extract<ReturnType<typeof chooseAiWorldCard>,{status:"READY"}>)=>{
        const participants=[...card.matches.flatMap(m=>m.participants),...(card.angle?.payload.participants??[])];
+       // Both cards are locked before either title result exists. Keep a
+       // belt on one AI card per week so a transfer cannot invalidate the other card.
+       for(const match of card.matches)if(match.championshipId)
+        reservedTitles.get(promotionId)!.add(match.championshipId);
        const id=stories.get(promotionId)?.programmeId;
        if(id&&(card.angle?.programmeId===id||card.matches.some(m=>m.programmeId===id||m.supportingProgrammeId===id)))
         staged.add(promotionId);
@@ -508,7 +521,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            // Defences are focused on title programmes and true PPVs rather
            // than pseudo-premium regular broadcasts.
            const titles=(context?.championships.get(promotionId)??[]).filter(t=>
-            !titleReserved(promotionId,t)).filter(t=>{
+            titleAvailable(promotionId,t.championshipId)&&!titleReserved(promotionId,t)).filter(t=>{
              const vacancy=t.holderId===null&&t.championshipId===chaseTitle(promotionId)?.championshipId;
              if(vacancy)return !duePremium.has(promotionId);
              return (eventType==="MAJOR"&&year<worlds[0]!.premium_plan_start_year)||
@@ -552,7 +565,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
              featuredPairs:[...challengers,...rivals],
              establishedPartners,
              establishedTeams:context?.teams,separatedTagPairs:separations.get(promotionId),
-             tagTitles:context?.tagChampionships.get(promotionId),
+             tagTitles:context?.tagChampionships.get(promotionId)?.filter(t=>titleAvailable(promotionId,t.championshipId)),
            });
           });
           if(card.status==="UNFILLED"){
@@ -619,7 +632,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
         const rosterById=new Map(roster.map(p=>[p.personId,p]));
         const creative=creativeFor(promotionId,roster,true);
         const titleChallenges=(context?.championships.get(promotionId)??[])
-         .filter(t=>!titleReserved(promotionId,t))
+         .filter(t=>titleAvailable(promotionId,t.championshipId)&&!titleReserved(promotionId,t))
          .flatMap<AiFeaturedPair>(title=>{
           if(title.holderId===null){
             const pair=inauguralPair(roster,title.bookingDivision);
@@ -664,7 +677,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           establishedPartners:roster.flatMap(p=>
             (context?.partners.get(p.personId)??[])
               .filter(bId=>p.personId<bId).map(bId=>({aId:p.personId,bId}))),
-          tagTitles:context?.tagChampionships.get(promotionId)
+          tagTitles:context?.tagChampionships.get(promotionId)?.filter(t=>titleAvailable(promotionId,t.championshipId))
         });
         if(card.status==="UNFILLED"){
           unfilled.push({promotionId,reason:"OPTIONAL_PPV_"+card.reason});

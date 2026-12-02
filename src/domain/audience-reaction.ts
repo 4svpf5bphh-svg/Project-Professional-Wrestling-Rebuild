@@ -25,6 +25,7 @@ export interface CrowdBeat{
  heat?:number;repetition?:number;progressed?:boolean;
  dirty?:boolean;winnerIds?:readonly string[];talent?:readonly AudienceTalent[];
  certifiedPacing?:boolean;certifiedFinish?:boolean;
+ finishModifier?:number;
  pacingReason?:ShowFlowReasonCode|null;duration?:number;
 }
 const clamp=(n:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,n));
@@ -67,7 +68,7 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
   const fatigue=!beat.certifiedPacing&&intensity>=2&&beat.spectacle>=67?Math.min(4,(intensity-1)*1.5):0;
   const lengthHold=beat.kind==="MATCH"&&(beat.duration??0)>25&&beat.crowd<60?
    Math.min(2,(beat.duration!-25)*.12):0;
-  const pacing=contrast-fatigue+(index===0&&beat.crowd>=62?1:0);
+  const pacing=contrast-fatigue+(!beat.certifiedPacing&&index===0&&beat.crowd>=62?1:0);
   intensity=beat.spectacle>=67?intensity+1:0;
   previous=beat;
   const flatMainEvent=beat.mainEvent&&beat.crowd<54;
@@ -78,7 +79,7 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
   const investment=round(clamp(beat.crowd*.51+beat.story*.32+memory+stakes+progression+heat+underdog-repetition+connection+(beat.payoff??0),0,100));
   const crowd=round(clamp(beat.crowd+clamp(fit+stakes+memory+progression-repetition+connection+(beat.payoff??0)+
    (heat+underdog)*.55+pacing-lengthHold-expectation*.36,-10,12),0,100));
-  const reason:AudienceReason=beat.payoff?"PROGRAMME_PAYOFF":heat?"HEEL_HEAT":underdog?"UNDERDOG":
+  const reason:AudienceReason=beat.payoff?"PROGRAMME_PAYOFF":heat||beat.dirty&&(beat.finishModifier??0)>0?"HEEL_HEAT":underdog?"UNDERDOG":
    fatigue>=3||beat.pacingReason==="HIGH_INTENSITY_STREAK"||lengthHold>=1.5?"TIRED_CROWD":
    flatMainEvent?"FLAT_MAIN_EVENT":
    progression&&beat.repetition?"ESCALATION":repetition>2.5?"FAMILIAR":

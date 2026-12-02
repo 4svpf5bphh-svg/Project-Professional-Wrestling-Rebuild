@@ -60,15 +60,17 @@ export function assembleArchivedShowResolution(
     pacingReason:pacing.get(m.matchId)?.pacingReason??null,
     duration:projection.projections[index]!.score.actualLengthMinutes,
     certifiedPacing:pacing.has(m.matchId),certifiedFinish:finishes.has(m.matchId),
+    finishModifier:finishes.get(m.matchId)?.modifier,
     dirty:m.actualFinish==="FOREIGN_OBJECT"||m.actualFinish==="PROTECTED_FINISH",
     winnerIds:x.sides.find(s=>s.id===m.actualWinnerSide)?.people,talent:x.talent};
   }),
   ...scoredSegments.map((result,index):CrowdBeat=>{
-   const {segment,storylineHeat,repetitionCount}=segments[index]!;
-   return {crowd:result.crowdResponse,position:result.position,kind:"SEGMENT",technical:20,
+   const {segment,storylineHeat,earnedFinale}=segments[index]!;
+   const payoff=earnedFinale&&result.crowdResponse>=67&&result.ratingStars>=3?2.5:0;
+   return {crowd:result.crowdResponse,payoff,position:result.position,kind:"SEGMENT",technical:20,
     spectacle:["ATTACK","POST_MATCH_ASSAULT","INTERFERENCE"].includes(segment.kind)?72:32,
     story:result.outcome==="HAPPENS"?75:35,strength:50,heat:storylineHeat,
-    repetition:repetitionCount*14,progressed:segment.kind==="TURN"&&result.outcome==="HAPPENS"};
+    progressed:segment.kind==="TURN"&&result.outcome==="HAPPENS"};
   }),
  ]).map(r=>[r.position,r]):[]);
  const ids=new Set<string>(),positions=new Set<number>();

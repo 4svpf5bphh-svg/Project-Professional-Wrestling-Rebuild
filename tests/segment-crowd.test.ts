@@ -21,6 +21,18 @@ test("storyline heat helps and repetition eventually hurts",()=>{
  assert.ok(hot.crowdResponse>evaluateAuthoredSegmentCrowd([
   {...c,storylineHeat:10}])[0]!.crowdResponse);
 });
+
+test("character work rewards the scene the same talent can actually deliver",()=>{
+ const context:SegmentCrowdContext={...c,segment:{...c.segment,kind:"INTERVIEW",
+  targetIds:[],scene:{location:"INTERVIEW_AREA",visual:"NONE",purpose:"BUILD_CHARACTER"}}};
+ const decide=(presentation:number,purpose:"BUILD_CHARACTER"|"MAKE_STATEMENT")=>
+  evaluateAuthoredSegmentCrowd([{...context,
+   segment:{...context.segment,scene:{...context.segment.scene!,purpose}},
+   performers:[{...c.performers[0]!,presentation,gimmickReception:65}]}])[0]!;
+ assert.ok(decide(88,"BUILD_CHARACTER").crowdResponse>decide(88,"MAKE_STATEMENT").crowdResponse);
+ assert.ok(decide(24,"BUILD_CHARACTER").crowdResponse<decide(24,"MAKE_STATEMENT").crowdResponse);
+ assert.equal(decide(24,"BUILD_CHARACTER").outcome,"HAPPENS");
+});
 test("hype video needs authored subtype and scores independently",()=>{
  const video={...c,segment:{...c.segment,kind:"VIDEO_PACKAGE" as const,
   videoPurpose:"RETURN_HYPE" as const,targetIds:[]}};

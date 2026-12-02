@@ -224,21 +224,36 @@ test("signed manager books, advances and reads actual certified weeks",async({pa
     if(commercial){
      const formats=await read<{audience_format:string;ppv_buys:number|null;tv_household_rating:number|null;net_result:string}>(`
       SELECT audience_format,ppv_buys::integer,tv_household_rating::double precision,net_result::text
+       ${baseline?"":",ppv_revenue::text,gate_revenue::text,total_cost::text"}
       FROM ppw_show_economics WHERE world_id=$1 AND promotion_id=$2 AND week=2
       ORDER BY audience_format`,[worldId,promotionId]);
      expect(formats).toMatchObject([
       {audience_format:"PPV",ppv_buys:expect.any(Number),tv_household_rating:null},
       {audience_format:"TV",ppv_buys:null,tv_household_rating:expect.any(Number)},
      ]);
+     if(!baseline){
+      const [premium,tv]=formats as Array<(typeof formats)[number]&{
+       ppv_revenue:string|null;gate_revenue:string;total_cost:string}>;
+      const outset=BigInt(premium!.ppv_revenue!);
+      expect(outset).toBeGreaterThan(0n);
+      expect(BigInt(premium!.net_result)).toBe(BigInt(premium!.gate_revenue)+outset-BigInt(premium!.total_cost));
+      expect(tv!.ppv_revenue).toBeNull();
+      expect(BigInt(tv!.net_result)).toBe(BigInt(tv!.gate_revenue)-BigInt(tv!.total_cost));
+     }
      measurements={...measurements,formats};
     }
     await enterHome(page,host.origin);
     await tap(control(page,/Read The Lottery/).first());
     await expect(game(page).getByText("The Lottery",{exact:true}).first()).toBeVisible();
-    await screenshot(page,"certified-premium-result");
     const afterBell=control(page,"After the Bell");
+    await screenshot(page,"certified-premium-result");
     if(await afterBell.count()){
      await tap(afterBell);
+     if(commercial&&!baseline){
+      const distribution=game(page).getByText("PPV DISTRIBUTION",{exact:true});
+      await expect(distribution).toBeVisible();
+      await distribution.scrollIntoViewIfNeeded();
+     }
      await screenshot(page,"after-the-bell");
     }
     await page.reload();

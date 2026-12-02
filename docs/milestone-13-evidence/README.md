@@ -16,4 +16,8 @@ Development branch `milestone-13/every-decision-matters` starts from the release
 
 ## Matched verification
 
-The released eight-company seed 8213 completed 156 certified weeks. The in-progress candidate run completed 136 weeks before tag title validation blocked week 137. A reproducible runtime trace and the final matched balance are pending. The fixture uses the same seed, initial people, businesses, calendar and real World resolution command.
+The released eight-company seed 8213 completed 156 certified weeks. The first candidate completed 136 weeks before tag title validation blocked week 137. An integrated repeat completed all 156 weeks. A separate repeatable TV-plus-PPV fixture then reproduced duplicate vacant tag title booking. The corrected card generation produces one contest across two broadcasts and publishes successfully.
+
+The authentic original-main Genesis export populated 643 wrestlers and 13 promotions. Two signed managers submitted their own shows. The disposable live simulation certified 13 shows and moved to Year 1, Week 2. Both managers could open their own results.
+
+The full local PostgreSQL suite passed 236 cases at the integrated checkpoint. The real signed business, two-manager, singles-draw, offer-order and locked capacity fixtures passed. The first hosted Chromium run identified two mobile challengers whose test targeted both the belt and the new vacancy disclosure. The regression now selects the direct belt control. [Draft PR #155](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/155) · [First hosted run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46754937660)

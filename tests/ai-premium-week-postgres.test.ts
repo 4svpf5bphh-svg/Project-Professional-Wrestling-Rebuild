@@ -197,3 +197,39 @@ test("AI settles a committed PPV during biweekly TV's off-week and returns to it
   assert.equal(run.status,"PUBLISHED",JSON.stringify(run));
  }
 });
+
+test("a vacant tag championship is booked only once across television and a same-week PPV",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const world="ai-vacant-title-"+randomUUID(),db=postgresPool(url!,4);
+ const query=<T extends Record<string,unknown>>(sql:string)=>withWorldTransaction(db.pool,tx=>tx.query<T>(sql,[world]));
+ try{
+  await importOriginalGenesis(db.pool,originalGenesisFixture(world,160));
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_show_series(world_id,promotion_id,series_id,name,role,event_type,cadence_weeks,anchor_week,importance)
+    VALUES($1,'promotion-0','premium','Tag Showcase','PREMIUM','MAJOR',52,24,80)`,[world]);
+   await tx.query(`INSERT INTO ppw_annual_premium_plans(world_id,promotion_id,year,events,tier_at_commit,confirmed_week_index)
+    VALUES($1,'promotion-0',1,'[{"seriesId":"premium","week":25}]','INDEPENDENT',0)`,[world]);
+   await tx.query(`UPDATE ppw_worlds SET week=25,injury_rate_multiplier=0,
+    next_lock_at=clock_timestamp()-interval '1 second' WHERE world_id=$1`,[world]);
+   await tx.query(`UPDATE ppw_championships SET status='INACTIVE'
+    WHERE world_id=$1 AND promotion_id='promotion-0' AND division='SINGLES'`,[world]);
+   await tx.query(`UPDATE ppw_contracts SET family='EXCLUSIVE',remaining_dates=NULL,appearance_fee=0
+    WHERE world_id=$1 AND promotion_id='promotion-0'`,[world]);
+  });
+  assert.equal((await lockWorldWeek(db.pool,{worldId:world,requestId:"lock",expectedRevision:0})).status,"APPLIED");
+  assert.equal((await recordWeekContinuity(db.pool,{worldId:world,requestId:"continuity",expectedRevision:1})).status,"APPLIED");
+  assert.equal((await finalizePreparedWorldShows(db.pool,{worldId:world,requestId:"finalize",expectedRevision:2})).status,"APPLIED");
+  assert.equal((await beginWorldResolution(db.pool,{worldId:world,requestId:"begin",expectedRevision:3})).status,"APPLIED");
+  assert.equal((await generateWeekStaffFallbackCards(db.pool,{worldId:world,requestId:"generate",expectedRevision:4})).status,"APPLIED");
+  const booked=await query<{booking_class:string;contests:number}>(`
+   SELECT d.booking_class,count(*) FILTER(WHERE s.payload->>'championshipId'='founding:tag')::integer AS contests
+   FROM ppw_booking_drafts d JOIN ppw_card_slots s ON (s.world_id,s.draft_id)=(d.world_id,d.draft_id)
+   WHERE d.world_id=$1 AND d.promotion_id='promotion-0' GROUP BY d.booking_class ORDER BY d.booking_class`);
+  assert.deepEqual(booked,[{booking_class:"PREMIUM",contests:0},{booking_class:"REGULAR",contests:1}]);
+  const result=await driveWorldResolution(db.pool,{worldId:world,resolutionId:"tag-crown",maxStages:16});
+  assert.equal(result.status,"PUBLISHED");
+  assert.deepEqual(await query(`SELECT count(*)::integer AS contests FROM ppw_championship_contests
+   WHERE world_id=$1 AND promotion_id='promotion-0' AND championship_id='founding:tag'`),[{contests:1}]);
+ }finally{await db.close();}
+});

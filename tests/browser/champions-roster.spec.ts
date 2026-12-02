@@ -152,7 +152,7 @@ for(const width of [320,390]){
   });
   await page.goto("/#/championships");
   const belt=page.locator(".ppw-belt-card").first();
-  await belt.locator("summary").click();
+  await belt.locator(":scope > .ppw-belt-summary").click();
   await belt.getByRole("button",{name:"Plan title challenge"}).click();
   // Planner automatically opens the real draft when there is only one.
   // Both the transient Planner and the final exact-card route are valid.

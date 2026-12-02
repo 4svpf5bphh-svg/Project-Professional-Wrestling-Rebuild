@@ -7,10 +7,11 @@ export interface SegmentPerformerContext {
  personId:string;name?:string;popularity:number;presentation:number;momentum:number;
  /** Live crowd connection; legacy input without it uses popularity. */
  overness?:number;
+ gimmickReception?:number;
 }
 export interface SegmentCrowdContext {
  segment:AuthoredSegment;performers:readonly SegmentPerformerContext[];
- storylineHeat:number;repetitionCount:number;
+ storylineHeat:number;repetitionCount:number;earnedFinale?:boolean;
 }
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 const round1=(n:number)=>Math.round(n*10)/10;
@@ -39,7 +40,7 @@ export function evaluateAuthoredSegmentCrowd(
    performers.length===0||performers.length>40||
    new Set(performers.map(p=>p.personId)).size!==performers.length||
    performers.some(p=>!p.personId||
-    [p.popularity,p.presentation,p.momentum,p.overness??p.popularity].some(n=>
+    [p.popularity,p.presentation,p.momentum,p.overness??p.popularity,p.gimmickReception??50].some(n=>
      !Number.isFinite(n)||n<0||n>100)))
    throw new Error("Invalid segment crowd context");
   // A named target in a solo PROMO may be mentioned, not present on camera.
@@ -52,6 +53,8 @@ export function evaluateAuthoredSegmentCrowd(
   if(ids.length===0||ids.some(id=>!performers.some(p=>p.personId===id)))
    throw new Error("Missing segment participant");
   const featured=performers.filter(p=>ids.includes(p.personId));
+  const delivery=featured.reduce((sum,p)=>
+   sum+p.presentation*0.72+p.momentum*0.28,0)/featured.length;
   const performer=featured.reduce((n,p)=>n+
    p.popularity*0.22+(p.overness??p.popularity)*0.23+
    p.presentation*0.4+p.momentum*0.15,0)/featured.length;
@@ -69,7 +72,13 @@ export function evaluateAuthoredSegmentCrowd(
     debut.objective==="UNSETTLE_RIVAL"?(storylineHeat>=60?2:-1):
     debut.objective==="REIGNITE_PROGRAMME"?(storylineHeat>=65?3:-2):0)
   ):0;
-  const kind=baseByKind[segment.kind]+arrivalFit+
+  const purpose=segment.scene?.purpose;
+  const reception=featured.reduce((sum,p)=>sum+(p.gimmickReception??50),0)/featured.length;
+  const sceneFit=purpose==="BUILD_CHARACTER"||purpose==="REINVENT_CHARACTER"?
+   clamp((delivery-55)/12+(reception-50)/30,-2,2):
+   purpose==="BUILD_RIVALRY"||purpose==="RECAP_RIVALRY"?
+    clamp((storylineHeat-50)/12,-2,2):0;
+  const kind=baseByKind[segment.kind]+arrivalFit+sceneFit+
    (segment.videoPurpose?videoByPurpose[segment.videoPurpose]:0);
   const repetition=-Math.min(14,repetitionCount*2);
   const crowdResponse=round1(clamp(performer+storyline+kind+repetition,0,100));
@@ -77,8 +86,6 @@ export function evaluateAuthoredSegmentCrowd(
   // Grade execution/presentation, coherent story stakes and originality
   // separately from the popularity-led crowd metric. Star grades are
   // quarter-step, World-certified and never supplied by generative AI.
-  const delivery=featured.reduce((sum,p)=>
-   sum+p.presentation*0.72+p.momentum*0.28,0)/featured.length;
   const craft=delivery*0.67+storylineHeat*0.20+7+
    Math.max(0,kind)*0.9-Math.min(18,repetitionCount*1.75);
   const ratingStars=Math.round(clamp(craft/20,0,5)*4)/4;
