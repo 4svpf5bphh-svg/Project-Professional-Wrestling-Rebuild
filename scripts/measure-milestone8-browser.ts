@@ -102,7 +102,7 @@ try{
       rosterBack:await navigate(()=>page.goBack(),roster),
       business:await navigate(()=>page.goto(host.origin+"/#/business"),page.getByRole("heading",{name:"Operating position",exact:true})),
       career:await navigate(()=>page.goto(host.origin+"/#/career"),page.getByRole("heading",{name:"Project portfolio",exact:true})),
-      cosmetics:await navigate(()=>page.goto(host.origin+"/#/kayfabe"),page.locator(".ppw-kp-total")),
+      cosmetics:await navigate(()=>page.goto(host.origin+"/#/kayfabe"),page.locator(".ct-cosmetics-balance")),
      };
      samples.push({repetition,cold,warm,requests,idleSeconds,idleRequests,idleNetwork,championshipRequests,titleRoute,routes});
     }finally{await context.close();}
