@@ -1,9 +1,10 @@
+import type {WrestlerPersonality} from "./wrestler-personality.js";
 /** Original PPW's conservative evidence-only tag working relationships.
  * Scripted hostility, betrayals, finishes and winners never change real trust.
  */
 export interface WorkingEvidence{
  goodShows12:number;poorShows10:number;hasGood12:boolean;
- currentExecution:number;currentWeekIndex:number;
+ currentExecution:number;currentWeekIndex:number;personalities?:readonly WrestlerPersonality[];
 }
 export interface WorkingRelationshipState{
  professionalTrust:number;familiarity:number;
@@ -37,8 +38,9 @@ export function evolveWorkingPartnership(
  const cool=(last:number|null,weeks:number)=>last===null||e.currentWeekIndex-last>=weeks;
  if(e.currentExecution>=68&&e.goodShows12>=2&&
   cool(state.lastImprovedWeekIndex,8)){
+  const reinforced=e.currentExecution>=78&&e.goodShows12>=3&&e.personalities?.includes("CRAFT_PURIST");
   const trust=Math.max(state.professionalTrust,
-   round1(Math.min(75,state.professionalTrust+0.8)));
+   round1(Math.min(75,state.professionalTrust+(reinforced?1:0.8))));
   const familiarity=Math.min(100,state.familiarity+2);
   if(trust===state.professionalTrust&&familiarity===state.familiarity)return null;
   return {kind:"IMPROVEMENT",professionalTrust:trust,familiarity,
@@ -50,7 +52,8 @@ export function evolveWorkingPartnership(
   !e.hasGood12&&state.familiarity>=12&&state.professionalTrust>35&&
   cool(state.lastStrainedWeekIndex,12)&&
   cool(state.lastImprovedWeekIndex,12)){
-  const trust=round1(Math.max(35,state.professionalTrust-0.6));
+  const aggravated=e.poorShows10>=4&&e.personalities?.includes("VOLATILE");
+  const trust=round1(Math.max(35,state.professionalTrust-(aggravated?0.8:0.6)));
   if(trust===state.professionalTrust)return null;
   return {kind:"STRAIN",professionalTrust:trust,familiarity:state.familiarity,
    trustDelta:round1(trust-state.professionalTrust),familiarityDelta:0,

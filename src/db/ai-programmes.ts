@@ -54,19 +54,21 @@ export async function readAiProgrammes(tx: SqlRows, worldId: string, promotionId
    ORDER BY a.week_index DESC,a.show_id DESC,a.slot_id DESC LIMIT 1
   ) last_match ON true
   `, [worldId, promotionIds, week]);
- const active = new Map<string, AiProgramme>();
+ const active = new Map<string, AiProgramme[]>();
  const history = new Map<string, { blueprintId: string; people: string[]; programmeKey: string | null; ended: number }[]>();
  for (const row of rows) {
   const intent = parseProgrammeCreativeIntent(row.creative_intent);
   if (!intent) continue;
   if (row.status === "ACTIVE") {
-   active.set(row.promotion_id, {
+   const stories = active.get(row.promotion_id) ?? [];
+   stories.push({
     programmeId: row.programme_id, format: row.programme_format, intent,
     sideA: row.side_a, sideB: row.side_b, championshipId: row.championship_id,
     started: row.started_week_index, angleCount: row.segment_count, matchCount: row.match_count,
     lastWeek: row.last_week, lastCrowd: row.last_crowd, lastFinish: row.last_finish,
     lastWinnerSide: row.last_winner_side, lastMatchWeek: row.last_match_week,
    });
+   active.set(row.promotion_id,stories);
   } else if (row.ended_week_index !== null) {
    const companyHistory = history.get(row.promotion_id) ?? [];
    companyHistory.push({ blueprintId: intent.blueprintId, people: [...row.side_a, ...row.side_b],

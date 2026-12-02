@@ -1,12 +1,13 @@
 /** Fictional commercial universe; terms come from certified shows, not client cash.
  * One live broadcaster and sponsor at a time. AI and players use this catalogue.
  */
+import type {ShowTier} from "./legacy-show-economics.js";
 import {PPV_TIER_BASE_BUYS,projectShowAudience} from "./show-audience.js";
 export type CommercialKind="BROADCAST"|"SPONSOR";
 export type CommercialOffer={
  code:string;kind:CommercialKind;name:string;description:string;
  weeklyIncome:number;reachIncrease:number;termWeeks:13|26|52;
- obligation:string;tagline?:string;preference?:string;
+ obligation:string;mandateTarget?:number;tagline?:string;preference?:string;
 };
 export type CommercialEvidence={
  tier:string;mediaReach:number|null;weeklyMediaIncome:number|null;
@@ -37,7 +38,7 @@ export const COMMERCIAL_COMPANIES:Readonly<Record<string,{
  BROADCAST_ARCHIVE:{name:"VaultVision+",tagline:"Build a legacy worth replaying.",
   preference:"Regular shows and a strong library of broadcasts",mark:"V+",voice:"Bring us episodes worth revisiting and we'll keep the lights on.",style:"PRESTIGE",preferredDay:7,airtime:"18:00",ratingPressure:0.8},
  BROADCAST_GLOBAL:{name:"Titan Prime",tagline:"The whole world is watching.",
-  preference:"Major events and international visibility",mark:"T★",voice:"We expect tentpole television that defines the week.",style:"PRESTIGE",preferredDay:6,airtime:"21:00",ratingPressure:1.45},
+  preference:"Major events and international visibility",mark:"T★",voice:"We expect tentpole television that defines the week.",style:"PRESTIGE",preferredDay:6,airtime:"20:00",ratingPressure:1.45},
  SPONSOR_LOCAL:{name:"Jack's Crematorium",tagline:"You bring 'em, we grill 'em!",
   preference:"Rowdy wrestling and spectacular brawls",mark:"J☄",voice:"More chaos, more customers. Keep the audience talking.",style:"CHAOS",preferredDay:6,airtime:"19:00",ratingPressure:0.8},
  SPONSOR_PARTNER:{name:"Warpath Energy",tagline:"No quit. No mercy.",
@@ -160,7 +161,8 @@ export const commercialEntryRequirements:Readonly<Record<string,{
 export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
  const count=e.completedShows,crowd=e.averageCrowd??0,reach=e.mediaReach;
  const sample=(e.recentTvEpisodes??0)>=2&&Number.isFinite(e.averageTvRating);
- const target=COMMERCIAL_TIER_RATING_TARGET[e.tier]??.25;
+ const tier=(e.tier in COMMERCIAL_TIER_RATING_TARGET?e.tier:"LOCAL") as ShowTier;
+ const target=COMMERCIAL_TIER_RATING_TARGET[tier]!;
  const ratio=sample?Math.max(0,Math.min(2.2,e.averageTvRating!/target)):1;
  // The audience premium is additional guaranteed weekly income and remains
  // deliberately capped; it does not invent or post revenue before signing.
@@ -172,10 +174,20 @@ export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
   reachPercent:number,termWeeks:13|26|52,description:string,obligation:string)=>{
   const entry=commercialEntryRequirements[code]!;
   if(count<entry.shows||crowd<entry.crowd||entry.tiers&&!entry.tiers.includes(e.tier)||
-   entry.ratingRatio!==undefined&&sample&&ratio<entry.ratingRatio)return;
+   entry.ratingRatio!==undefined&&(!sample||ratio<entry.ratingRatio))return;
   const company=COMMERCIAL_COMPANIES[code]!;
   // Identity copy lives in the already-shipped client catalogue; do not
   // transfer it repeatedly in every Business workspace RPC.
+  const reachIncrease=Math.max(0,Math.min(100-Math.min(100,reach??0),
+   Math.round(Math.min(100,reach??0)*reachPercent)));
+  const offeredReach=Math.min(100,(reach??0)+reachIncrease);
+  const mandateTarget=kind==="BROADCAST"?Number(Math.min(
+   broadcasterRatingTarget(code,e.tier,offeredReach)*.8,
+   sample?Math.max(.01,e.averageTvRating!*.86):Infinity,
+   projectShowAudience({tier,eventType:"REGULAR",mediaReach:offeredReach,
+    awareness:65,liveStrength:60,loyalty:55,wrestlingInterest:65,
+    expectedDemand:0,averageMatchRating:3.5}).householdRating??.04
+  ).toFixed(2)):undefined;
   offers.push({code,kind,name:company.name,
    description:kind==="SPONSOR"?
     description+(verifiedPpvLift>0?
@@ -188,9 +200,7 @@ export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
     (kind==="SPONSOR"?verifiedPpvLift+circuitLift:0)))),
    // Reach is a percentage-sized, 0–100 audience index. New TV terms
    // may improve distribution but never put the World above its valid cap.
-   reachIncrease:Math.max(0,Math.min(100-Math.min(100,reach??0),
-    Math.round(Math.min(100,reach??0)*reachPercent))),
-   termWeeks,obligation});
+   reachIncrease,termWeeks,obligation,...(mandateTarget&&{mandateTarget})});
  };
  if(good(e.weeklyMediaIncome)&&good(reach)){
   const base=e.weeklyMediaIncome;

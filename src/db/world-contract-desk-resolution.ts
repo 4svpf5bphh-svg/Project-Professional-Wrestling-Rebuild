@@ -6,7 +6,7 @@
 import {createHash} from "node:crypto";
 import type {TransactionPool} from "./transaction.js";
 import {withWorldTransaction} from "./transaction.js";
-import {resolvePersonContractOffers} from "./manual-contract-offers.js";
+import {resolvePersonContractOffers,resolveAiBundleOffers} from "./manual-contract-offers.js";
 import {resolveRenewal} from "./resolve-contract-renewal.js";
 import {resolveDateRequest} from "./contract-date-decisions.js";
 
@@ -30,10 +30,11 @@ export async function settlePendingWorldContracts(pool:TransactionPool,input:Con
   if(world.length!==1||world[0]!.phase!=="RESOLVING"||world[0]!.year!==input.year||
     world[0]!.week!==input.week)throw new Error("World changed during contract settlement");
   const current=(input.year-1)*52+input.week-1;
-  const people=await tx.query<{person_id:string}>(`
-   SELECT DISTINCT person_id FROM ppw_contract_offers
-   WHERE world_id=$1 AND status='PENDING' AND submitted_week_index<=$2
-   ORDER BY person_id LIMIT $3`,[input.worldId,current,batchSize]);
+  const bids=await tx.query<{id:string;bundle:boolean}>(`
+   SELECT DISTINCT coalesce(ai_bundle_id,person_id) AS id,ai_bundle_id IS NOT NULL AS bundle
+   FROM ppw_contract_offers
+   WHERE world_id=$1 AND status='PENDING' AND coalesce(final_week_index,submitted_week_index)<=$2
+   ORDER BY bundle DESC,id LIMIT $3`,[input.worldId,current,batchSize]);
   const renewals=await tx.query<{proposal_id:string;promotion_id:string}>(`
    SELECT proposal_id,promotion_id FROM ppw_contract_renewal_proposals
    WHERE world_id=$1 AND status='PENDING' AND created_week_index<=$2
@@ -44,7 +45,7 @@ export async function settlePendingWorldContracts(pool:TransactionPool,input:Con
    ORDER BY request_id LIMIT $3`,[input.worldId,current,batchSize]);
   const revision=Number(world[0]!.revision);
   if(!Number.isSafeInteger(revision))throw new Error("Invalid World revision");
-  return {revision,people,renewals,dates};
+  return {revision,bids,renewals,dates};
  });
  let revision=snapshot.revision,answered=0,accepted=0,rejected=0;
  const check=(result:{status:"APPLIED"|"REPLAYED"|"STALE";revision:number;result?:unknown})=>{
@@ -53,10 +54,13 @@ export async function settlePendingWorldContracts(pool:TransactionPool,input:Con
   answered++;
  };
  const authority={source:"WORLD_RESOLUTION" as const,worldId:input.worldId};
- for(const p of snapshot.people){
-  const result=await resolvePersonContractOffers(pool,{
-   worldId:input.worldId,personId:p.person_id,
-   requestId:receiptKey(input,"offer",p.person_id),expectedRevision:revision,
+ for(const bid of snapshot.bids){
+  const result=bid.bundle?await resolveAiBundleOffers(pool,{
+   worldId:input.worldId,bundleId:bid.id,weekIndex:(input.year-1)*52+input.week-1,
+   requestId:receiptKey(input,"bundle",bid.id),expectedRevision:revision,
+  }):await resolvePersonContractOffers(pool,{
+   worldId:input.worldId,personId:bid.id,
+   requestId:receiptKey(input,"offer",bid.id),expectedRevision:revision,
   },authority);
   check(result);
   if(result.status!=="STALE"){accepted+=result.result.accepted;rejected+=result.result.rejected;}
@@ -88,10 +92,11 @@ export async function settlePendingWorldContracts(pool:TransactionPool,input:Con
  if(!answered){
   const pending=await withWorldTransaction(pool,async tx=>{
    const results=await tx.query<{outstanding:boolean}>(`
-    SELECT (EXISTS(SELECT 1 FROM ppw_contract_offers WHERE world_id=$1 AND status='PENDING')
+    SELECT (EXISTS(SELECT 1 FROM ppw_contract_offers WHERE world_id=$1 AND status='PENDING'
+      AND coalesce(final_week_index,submitted_week_index)<=$2)
      OR EXISTS(SELECT 1 FROM ppw_contract_renewal_proposals WHERE world_id=$1 AND status='PENDING')
      OR EXISTS(SELECT 1 FROM ppw_contract_date_requests WHERE world_id=$1 AND status='PENDING')
-    ) AS outstanding`,[input.worldId]);
+    ) AS outstanding`,[input.worldId,(input.year-1)*52+input.week-1]);
    return results[0]!.outstanding;
   });
   if(pending)throw new Error("Pending contract negotiations remain unresolved");

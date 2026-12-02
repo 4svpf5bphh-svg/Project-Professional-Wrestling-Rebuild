@@ -1,3 +1,4 @@
+import {administrationVenueOverBudgetSql} from "./financial-administration.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 /** Six-week show planning, retaining PPW's authored schedule and provisional
  * venue claims. One indexed controlled-promotion snapshot, never World hydration.
@@ -448,8 +449,10 @@ export async function planShowWeek(pool:TransactionPool,input:PlanWeekInput){
     throw new Error("Your signed network requires "+
      ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][slot.day-1]+
      " television. Request a new slot in Business → Deals.");
-   const eligible=await tx.query<{venue_id:string}>(`
-    SELECT v.venue_id FROM ppw_venues v
+   const eligible=await tx.query<{venue_id:string;over_budget:boolean}>(`
+    SELECT v.venue_id,${administrationVenueOverBudgetSql("p","v")} AS over_budget
+    FROM ppw_venues v
+    JOIN ppw_promotions p ON p.world_id=v.world_id AND p.promotion_id=$2
     JOIN ppw_promotion_market_states local ON local.world_id=v.world_id
      AND local.market_id=v.market_id AND local.promotion_id=$2
     WHERE v.world_id=$1 AND v.venue_id=$3 AND v.market_id=$4
@@ -472,6 +475,8 @@ export async function planShowWeek(pool:TransactionPool,input:PlanWeekInput){
     throw new Error("This week already has a planned show");
    if(allDrafts.some(x=>x.booking_class!==bookingClass&&x.show_day===input.day))
     throw new Error("Your weekly show and PPV must run on different days");
+   if(eligible[0]!.over_budget&&existing[0]?.venue_id!==input.venueId)
+    throw new Error("Financial administration requires an affordable venue in this market");
    if(existing.length&&existing[0]!.show_series_id!== (selected?.seriesId??null))
     throw new Error("A different show identity already occupies this weekly slot");
    if(input.draftId){

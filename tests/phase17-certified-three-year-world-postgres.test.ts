@@ -29,6 +29,8 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
  const weeks=Number(process.env.PPW_BALANCE_WEEKS??156),started=Date.now();
  assert.ok(seed===null||Number.isSafeInteger(seed)&&seed>=0);
  assert.ok(seed===null?weeks===156:[13,52,156].includes(weeks));
+ const stockCompanies=Number(process.env.PPW_BALANCE_COMPANIES??8);
+ assert.ok(stockCompanies===2||stockCompanies===8);
  const originalPath=process.env.PPW_BALANCE_GENESIS;
  const original=originalPath?JSON.parse(await readFile(originalPath,"utf8")) as OriginalGenesisSource:null;
  if(original){
@@ -68,6 +70,13 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   const fixture=original??originalGenesisFixture(world);
   if(!original&&seed!==null){
    fixture.world.seed=seed;
+   if(stockCompanies===2){
+    const allowed=new Set(fixture.promotions.slice(0,2).map(p=>p.id));
+    fixture.promotions=fixture.promotions.filter(p=>allowed.has(p.id));
+    fixture.contracts=fixture.contracts.filter(c=>allowed.has(c.promotionId));
+    fixture.promotionStandings=fixture.promotionStandings?.filter(p=>allowed.has(p.promotionId));
+    fixture.promotionMarketStates=fixture.promotionMarketStates.filter(m=>allowed.has(m.promotionId));
+   }
    fixture.people.forEach((person,index)=>{
     const age={PROSPECT:20,PRIME:28,VETERAN:38,SPECIAL_ATTRACTION:45}[person.careerStage];
     person.biologicalAge=age+index%7;
@@ -85,7 +94,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
      "WHERE c.world_id=p.world_id AND c.person_id=p.person_id",
      "AND c.status='SIGNED'))::integer AS free_agents",
      "FROM ppw_people p WHERE p.world_id=$1"].join(" "),[world]));
-  if(!original)assert.deepEqual(population,[{talent:643,free_agents:243}],
+  if(!original)assert.deepEqual(population,[{talent:643,free_agents:643-stockCompanies*50}],
    "Real Genesis depth matters; an all-contracted synthetic market cannot recruit");
   // Use the real company identities; the named premium calendar
   // belongs to WWE and AEW, not to anonymous Genesis fixture labels.
@@ -196,7 +205,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    assert.equal(f.weekly_ledger,1,"World should publish only once per week");
    if(original)assert.ok(f.payroll>0&&f.payroll<=f.certified,
     "The archived World has affiliate promotions without direct payroll");
-   else assert.equal(f.payroll,8,"Every company pays its actual weekly contracts");
+   else assert.equal(f.payroll,stockCompanies,"Every company pays its actual weekly contracts");
    if(week===1||week%8===0)diagnostic("week certified",{
     week,matches:f.matches,completed:f.completed,certified:f.certified
    });
@@ -272,7 +281,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
      "WHERE slot.world_id=$1 AND slot.kind='MATCH'",
      "AND d.year=1 AND d.week<=52",
      "GROUP BY d.promotion_id ORDER BY d.promotion_id"].join(" "),[world]));
-  assert.equal(usage.length,8);
+  assert.equal(usage.length,stockCompanies);
   assert.ok(usage.every(x=>x.unique_talent>=10),
    "Every AI company must involve real roster depth across the first year");
   const companies=await withWorldTransaction(db.pool,tx=>tx.query<{
@@ -292,7 +301,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    "AS completed_shows",
    "FROM ppw_promotions p WHERE p.world_id=$1 ORDER BY p.promotion_id"
   ].join(" "),[world,weeks-1]));
-  assert.equal(companies.length,8,"All AI companies must retain identity");
+  assert.equal(companies.length,stockCompanies,"All AI companies must retain identity");
   assert.ok(companies.every(p=>p.completed_shows>=Math.floor(weeks/4)),
    "Each rival must remain active throughout the replay");
   console.log("Phase 17 three-year company survival:",JSON.stringify(companies));

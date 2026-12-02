@@ -1,3 +1,4 @@
+import type {WrestlerPersonality} from "./wrestler-personality.js";
 /** Text is presentation; request, decision and certified match evidence are gameplay. */
 import {managementContractHorizon,managementWeek,type BackstageManagementContext}
  from "./backstage-management-context.js";
@@ -57,7 +58,7 @@ export function backstageMessage(kind:BackstageKind,evidence?:{
  relevantTitle?:string|null;
  managementContext?:BackstageManagementContext|null;
  careerStage?:"PROSPECT"|"PRIME"|"VETERAN"|"SPECIAL_ATTRACTION"|null;
- createdWeekIndex?:number|null;
+ createdWeekIndex?:number|null;personality?:WrestlerPersonality;
 },requestId=""){
  // Pure, deterministic conversational inflection; never generate a new
  // message just because a wrestler thread is reopened.
@@ -66,6 +67,18 @@ export function backstageMessage(kind:BackstageKind,evidence?:{
  const voice=requestId?Math.abs(hash%3):0;
  const partner=evidence?.partnerName??"that wrestler";
  const management=evidence?.managementContext;
+ if(kind==="BOOKING_OMISSION"&&evidence?.personality==="LEADER"&&evidence.observedAbsentWeeks)
+  return "I've missed "+evidence.observedAbsentWeeks+
+   " weeks. If there's room on the card, put me with someone who could use an experienced hand.";
+ if(kind==="ROLE_USAGE"&&evidence?.personality==="POLITICIAN"&&(evidence.observedMatchShows??0)>=4)
+  return "I've worked "+evidence.observedMatchShows+" shows. Can we talk about where you see me on the card?";
+ if(kind==="TRUST_CHECK_IN"&&evidence?.personality==="LOYALIST")
+  return "I want things to work here. Can we talk through what happened before we make another promise?";
+ if(kind==="LOSS_STREAK"&&evidence?.personality==="VOLATILE"&&evidence.observedLosses)
+  return "That's "+evidence.observedLosses+" losses. I need to know where you're taking this before the next show.";
+ if(kind==="PARTNERSHIP"&&evidence?.personality==="CRAFT_PURIST"&&(evidence.workingVerifiedShows??0)>1)
+  return "I've worked with "+partner+" on "+evidence.workingVerifiedShows+
+   " shows. Can we work through how we put the match together before we go out again?";
  if(kind==="CONTRACT"&&management){
   const opening=management.strongMatches>=2?
    "We've had a good run lately. I'd like to know how much further we can take it together.":

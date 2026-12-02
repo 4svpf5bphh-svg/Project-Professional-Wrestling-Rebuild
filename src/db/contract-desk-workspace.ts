@@ -161,16 +161,17 @@ export async function readContractDesk(
   // The very same fifth SQL read now includes recent decisions, allowing Home's
   // contract news to lead into a meaningful detail view without extra reads.
   const offers=await tx.query<{offer_id:string;person_id:string;person_name:string;
-   source_contract_id:string|null;terms:unknown;submitted_week_index:number;
+   source_contract_id:string|null;terms:unknown;submitted_week_index:number;final_week_index:number|null;final_terms_revised:boolean;
    status:"PENDING"|"ACCEPTED"|"REJECTED";rejection_reason:string|null;counter_terms:OfferTerms|null;strategy:RenewalStrategy|null}>(`
    SELECT o.offer_id,o.person_id,p.name AS person_name,o.source_contract_id,
-    o.terms,o.submitted_week_index,o.status,o.rejection_reason,o.counter_terms,q.strategy
+    o.terms,o.submitted_week_index,o.final_week_index,o.final_terms_revised,
+    o.status,o.rejection_reason,o.counter_terms,q.strategy
    FROM ppw_contract_offers o JOIN ppw_people p
     ON p.world_id=o.world_id AND p.person_id=o.person_id
    LEFT JOIN ppw_delegated_contract_renewals q ON q.world_id=o.world_id AND q.request_id=o.offer_id
    WHERE o.world_id=$1 AND o.promotion_id=$2
     AND (o.status='PENDING' OR
-     (o.status IN ('ACCEPTED','REJECTED') AND o.submitted_week_index
+     (o.status IN ('ACCEPTED','REJECTED') AND coalesce(o.final_week_index,o.submitted_week_index)
        BETWEEN greatest(0,$3::integer-3) AND $3::integer))
    ORDER BY CASE WHEN o.status='PENDING' THEN 0 ELSE 1 END,
     o.submitted_week_index DESC,o.offer_id DESC LIMIT 200`,

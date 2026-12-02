@@ -67,7 +67,7 @@ export async function captureBalanceSnapshot(pool:TransactionPool,world:string,w
      WHERE c.world_id=$1 AND c.promotion_id=p.promotion_id AND c.status='SIGNED'
       AND $5 BETWEEN c.start_week_index AND c.expires_week_index) AS roster,
     (SELECT count(*) FROM ppw_championship_reigns r
-     JOIN ppw_championships c USING(world_id,championship_id)
+     JOIN ppw_championships c USING(world_id,promotion_id,championship_id)
      WHERE r.world_id=$1 AND c.promotion_id=p.promotion_id) AS reigns
    FROM ppw_promotions p LEFT JOIN events a USING(promotion_id)
    LEFT JOIN ledger l USING(promotion_id)
@@ -106,6 +106,20 @@ export async function captureBalanceSnapshot(pool:TransactionPool,world:string,w
    WHERE s.world_id=$1 AND s.year=$2 AND s.week BETWEEN $3 AND $4
    GROUP BY 1 ORDER BY 1
   `,[world,year,start,end]);
-  return {world,weeks,promotions,careers,population,injuries};
+  const competition=await tx.query(`
+   SELECT p.promotion_id,
+    (SELECT count(*) FILTER(WHERE to_jsonb(o)->>'ai_bid'='true') FROM ppw_contract_offers o
+     WHERE o.world_id=p.world_id AND o.promotion_id=p.promotion_id AND o.submitted_week_index BETWEEN $2 AND $3) AS ai_bids,
+    (SELECT count(*) FILTER(WHERE o.status='ACCEPTED' AND to_jsonb(o)->>'ai_bid'='true') FROM ppw_contract_offers o
+     WHERE o.world_id=p.world_id AND o.promotion_id=p.promotion_id AND o.submitted_week_index BETWEEN $2 AND $3) AS ai_awards,
+    (SELECT count(*) FILTER(WHERE to_jsonb(o)->>'final_week_index' IS NOT NULL) FROM ppw_contract_offers o
+     WHERE o.world_id=p.world_id AND o.promotion_id=p.promotion_id AND o.submitted_week_index BETWEEN $2 AND $3) AS final_bids,
+    (SELECT count(*) FROM ppw_programmes a
+     WHERE a.world_id=p.world_id AND a.promotion_id=p.promotion_id AND a.ai_authored AND a.status='ACTIVE') AS active_programmes,
+    (SELECT count(*) FROM ppw_commercial_deals d WHERE d.world_id=p.world_id AND d.promotion_id=p.promotion_id
+     AND to_jsonb(d)->'mandate_progress'->>'stage'='CANCELLED' AND d.end_week_index BETWEEN $2 AND $3) AS lost_mandates
+   FROM ppw_promotions p WHERE p.world_id=$1 ORDER BY p.promotion_id
+  `,[world,Math.max(0,weeks-13),weeks-1]);
+  return {world,weeks,promotions,careers,population,injuries,competition};
  });
 }

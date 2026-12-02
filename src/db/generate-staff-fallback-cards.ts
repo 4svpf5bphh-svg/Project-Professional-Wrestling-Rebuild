@@ -28,6 +28,8 @@ type Delegated={
   financial_distress:string|null;media_reach:number|null;
   financial_caution:number|null;appearance_room:number|null;prefer_home:boolean|null;
   home_market_id:string|null;prestige:number|null;fan_reputation:number|null;
+  rival_market_id:string|null;rival_market_awareness:number|null;
+  rival_market_cost:number|null;home_under_pressure:boolean;
 };
 type SignedCandidate={
   promotion_id:string;person_id:string;contract_id:string;
@@ -98,6 +100,17 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            p.name AS promotion_name,p.event_cadence_weeks AS cadence,p.tier,
            p.financial_distress,p.media_reach,p.home_market_id,p.ai_financial_caution AS financial_caution,
            standing.prestige,standing.fan_reputation,
+           rival.home_market_id AS rival_market_id,away.awareness AS rival_market_awareness,
+           greatest(0,coalesce(recent.gate_revenue,competition.own_avg_attendance*25)*.16)::float8 AS rival_market_cost,
+           EXISTS(
+            SELECT FROM ppw_show_economics e
+            JOIN ppw_booking_drafts d ON d.world_id=e.world_id AND d.draft_id=e.show_id
+            WHERE e.world_id=p.world_id AND e.promotion_id=rival.promotion_id
+             AND d.market_id=p.home_market_id AND rival.home_market_id<>p.home_market_id
+             AND (e.year,e.week)<($2,$3) AND (e.year,e.week)>=(
+              greatest(0,(($2-1)*52+$3-5))/52+1,
+              mod(greatest(0,(($2-1)*52+$3-5)),52)+1)
+           ) AS home_under_pressure,
            CASE WHEN recent.net_result IS NOT NULL
            THEN greatest(0,recent.gate_revenue-recent.venue_cost-
             recent.production_cost-recent.travel_cost)::float8
@@ -114,6 +127,13 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
          JOIN ppw_promotions p ON p.world_id=a.world_id AND p.promotion_id=a.promotion_id
          LEFT JOIN ppw_promotion_standings standing
           ON standing.world_id=p.world_id AND standing.promotion_id=p.promotion_id
+         LEFT JOIN ppw_promotion_competition competition ON competition.world_id=p.world_id
+          AND competition.promotion_id=p.promotion_id
+          AND competition.reviewed_week_index>=greatest(0,($2-1)*52+$3-10)
+         LEFT JOIN ppw_promotions rival ON rival.world_id=p.world_id
+          AND rival.promotion_id=competition.rival_promotion_id AND rival.lifecycle='ACTIVE'
+         LEFT JOIN ppw_promotion_market_states away ON away.world_id=p.world_id
+          AND away.promotion_id=p.promotion_id AND away.market_id=rival.home_market_id
          LEFT JOIN ppw_promotion_controls c ON c.world_id=a.world_id
             AND c.promotion_id=a.promotion_id AND c.active
          LEFT JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id
@@ -224,13 +244,20 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           aiRoster.set(c.promotion_id,ranked);
         }
       }
-      const venueRows=await tx.query<{venue_id:string;market_id:string|null}>(
-        "SELECT venue_id,market_id FROM ppw_venues WHERE world_id=$1 AND status='ACTIVE' AND ($2::boolean=false OR (market_id IS NOT NULL AND capacity IS NOT NULL AND weekly_hire_cost IS NOT NULL)) ORDER BY venue_id LIMIT 257",
+      const venueRows=await tx.query<{venue_id:string;market_id:string|null;hire_cost:number|null}>(
+        "SELECT venue_id,market_id,weekly_hire_cost::float8 AS hire_cost FROM ppw_venues WHERE world_id=$1 AND status='ACTIVE' AND ($2::boolean=false OR (market_id IS NOT NULL AND capacity IS NOT NULL AND weekly_hire_cost IS NOT NULL)) ORDER BY venue_id LIMIT 257",
         [input.worldId,worlds[0]!.show_economics_enabled],
       );
       if(venueRows.length>256)throw new Error("Venue catalogue limit exceeded");
-      const homeVenues=(company:Delegated)=>company.prefer_home?
-        venueRows.filter(v=>v.market_id===company.home_market_id).map(v=>v.venue_id):undefined;
+      const preferredVenues=(company:Delegated,premium=false)=>{
+       const home=venueRows.filter(v=>v.market_id===company.home_market_id).map(v=>v.venue_id);
+       if(company.prefer_home||company.home_under_pressure)return home;
+       if(premium||weekIndex%4!==1||company.financial_distress!=="HEALTHY"||
+        company.rival_market_id===company.home_market_id||(company.rival_market_awareness??0)<24)
+        return undefined;
+       return venueRows.filter(v=>v.market_id===company.rival_market_id&&
+        v.hire_cost!==null&&v.hire_cost<=(company.rival_market_cost??0)).map(v=>v.venue_id);
+      };
       const before=await inspectWeekConflicts(tx,input.worldId);
       const existing=new Map<string,ExistingShowBooking>();
       for(const claim of before.arbitrationClaims){
@@ -400,77 +427,81 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       };
       const titleFor=(promotionId:string,programme:AiProgramme)=>
        context?.championships.get(promotionId)?.find(title=>title.championshipId===programme.championshipId);
-      const chaseTitle=(promotionId:string)=>{
-       const story=stories.get(promotionId);
-       return story?.championshipId?titleFor(promotionId,story):undefined;
-      };
-      const titleReserved=(promotionId:string,title:NonNullable<ReturnType<typeof chaseTitle>>)=>
-       title.holderId!==null&&title.championshipId===stories.get(promotionId)?.championshipId&&
-       title.holderId===stories.get(promotionId)?.sideB[0];
+      const chaseTitle=(promotionId:string)=>stories.get(promotionId)
+       ?.find(programme=>programme.championshipId)?.championshipId;
+      const titleReserved=(promotionId:string,title:{championshipId:string;holderId:string|null})=>
+       title.holderId!==null&&stories.get(promotionId)?.some(programme=>
+        title.championshipId===programme.championshipId&&title.holderId===programme.sideB[0]);
       if(creativeContext)for(const promotionId of aiCompanyIds){
-       const existingStory=stories.get(promotionId);
+       const company=delegations.get(promotionId)!;
        const roster=aiRoster.get(promotionId)??[];
        const healthy=new Set(roster.map(p=>p.personId));
-       if(existingStory){
-        const staleTitle=existingStory.championshipId&&
-         titleFor(promotionId,existingStory)?.holderId!==existingStory.sideB[0];
-        const cast=staleTitle?existingStory.sideA:[...existingStory.sideA,...existingStory.sideB];
+       const ongoing=(stories.get(promotionId)??[]).filter(programme=>{
+        const staleTitle=programme.championshipId&&
+         titleFor(promotionId,programme)?.holderId!==programme.sideB[0];
+        const cast=staleTitle?programme.sideA:[...programme.sideA,...programme.sideB];
         const missing=cast.filter(id=>!healthy.has(id));
         const injured=injuredByPromotion.get(promotionId);
-        const idle=weekIndex-(existingStory.lastWeek??existingStory.started);
+        const idle=weekIndex-(programme.lastWeek??programme.started);
         const reason=missing.some(id=>!injured?.has(id))?"CAST_DEPARTURE":
          missing.length&&idle>=6?"MEDICAL_HIATUS":
-         idle>=14||weekIndex-existingStory.started>=22?"STALLED":null;
-        if(reason){
-         retired.push({promotionId,programmeId:existingStory.programmeId,reason});
-         stories.delete(promotionId);
-        }
-        continue;
-       }
+         idle>=14||weekIndex-programme.started>=22?"STALLED":null;
+        if(reason)retired.push({promotionId,programmeId:programme.programmeId,reason});
+        return !reason;
+       });
+       stories.set(promotionId,ongoing);
+       const capacity=company.prefer_home?1:
+        company.tier==="GLOBAL"&&healthy.size>=18?3:
+         (company.tier==="GLOBAL"||company.tier==="NATIONAL")&&healthy.size>=10?2:1;
        const history=creativeContext.history.get(promotionId)??[];
-       if(history.some(x=>weekIndex-x.ended<=1)||existingDrafts.has(promotionId)||
-        context?.programmes.get(promotionId)?.length)continue;
+       if(ongoing.length>=capacity||existingDrafts.has(promotionId)||
+        !ongoing.length&&(history.some(x=>weekIndex-x.ended<=1)||context?.programmes.get(promotionId)?.length)||
+        ongoing.some(p=>weekIndex-p.started<2))continue;
        const profile=profilesByPromotion.get(promotionId);
        if(!profile||profile.ai_risk_tolerance===null||profile.ai_match_quality_preference===null||
         profile.ai_star_preference===null)continue;
        const next=nextPremium.get(promotionId);
+       const occupied=new Set(ongoing.flatMap(p=>[...p.sideA,...p.sideB]));
        const programme=startAiProgramme({seed:String(worlds[0]!.seed),promotionId,week:weekIndex,
-        roster,strategy:strategyFor(promotionId),titles:context?.championships.get(promotionId)??[],
+        roster:roster.filter(p=>!occupied.has(p.personId)),strategy:strategyFor(promotionId),
+        titles:(context?.championships.get(promotionId)??[]).filter(t=>!titleReserved(promotionId,t)),
         contenders:context?.recentSingles.get(promotionId)??[],
         teams:(context?.teams??[]).filter(team=>!separations.get(promotionId)?.has(aiTagPairKey(team.aId,team.bId))),
         factions:factions.get(promotionId)??[],history,premiumSoon:next!==undefined&&next-weekIndex<=4});
        if(programme){
         starts.set(promotionId,programme);
-        stories.set(promotionId,programme);
+        ongoing.push(programme);
        }
       }
       const staged=new Set<string>();
-      const creativeFor=(promotionId:string,roster:AiRosterCandidate[],premium:boolean)=>{
-       const programme=stories.get(promotionId);
-       if(!programme||staged.has(promotionId))return null;
-       if(programme.championshipId&&!titleAvailable(promotionId,programme.championshipId))return null;
+      const creativeFor=(promotionId:string,roster:AiRosterCandidate[],premium:boolean,hold?:string)=>{
        const next=nextPremium.get(promotionId)??null;
-       // With two broadcasts this week, reserve a ready finale for the PPV.
-       // A development beat can still air on TV when the story needs it.
-       const options={programme,roster,week:weekIndex,nextPremium:next,
-        strategy:strategyFor(promotionId),results:context?.recentSingles.get(promotionId)??[],
-        title:titleFor(promotionId,programme)};
-       return planAiProgrammeBeat({...options,premium});
+       const beats=(stories.get(promotionId)??[]).flatMap(programme=>{
+        if(staged.has(programme.programmeId)||programme.programmeId===hold||
+         programme.championshipId&&!titleAvailable(promotionId,programme.championshipId))return [];
+        const beat=planAiProgrammeBeat({programme,roster,week:weekIndex,nextPremium:next,
+         strategy:strategyFor(promotionId),results:context?.recentSingles.get(promotionId)??[],
+         title:titleFor(promotionId,programme),premium});
+        return beat?[beat]:[];
+       });
+       return beats.sort((a,b)=>Number(!!b.payoff)-Number(!!a.payoff)||
+        (a.programme.lastWeek??a.programme.started-3)-(b.programme.lastWeek??b.programme.started-3)||
+        a.programme.programmeId.localeCompare(b.programme.programmeId))[0]??null;
       };
       const protectedPair=(promotionId:string):[string,string]|undefined=>{
-       const programme=stories.get(promotionId);
-       return programme?.format==="RIVALRY"&&programme.sideA.length===1&&programme.sideB.length===1?
-        [programme.sideA[0]!,programme.sideB[0]!]:undefined;
+       const programme=stories.get(promotionId)?.find(p=>
+        p.format==="RIVALRY"&&p.sideA.length===1&&p.sideB.length===1);
+       return programme?[programme.sideA[0]!,programme.sideB[0]!]:undefined;
       };
       const registerCreative=(promotionId:string,card:Extract<ReturnType<typeof chooseAiWorldCard>,{status:"READY"}>)=>{
        const participants=[...card.matches.flatMap(m=>m.participants),...(card.angle?.payload.participants??[])];
-       // Both cards are locked before either title result exists. Keep a
-       // belt on one AI card per week so a transfer cannot invalidate the other card.
-       for(const match of card.matches)if(match.championshipId)
-        reservedTitles.get(promotionId)!.add(match.championshipId);
-       const id=stories.get(promotionId)?.programmeId;
-       if(id&&(card.angle?.programmeId===id||card.matches.some(m=>m.programmeId===id||m.supportingProgrammeId===id)))
-        staged.add(promotionId);
+       // Both cards are locked before either title result exists.
+       for(const match of card.matches){
+        if(match.championshipId)reservedTitles.get(promotionId)!.add(match.championshipId);
+        if(match.programmeId)staged.add(match.programmeId);
+        if(match.supportingProgrammeId)staged.add(match.supportingProgrammeId);
+       }
+       if(card.angle)staged.add(card.angle.programmeId);
        return participants;
       };
       for(const promotionId of priority){
@@ -516,13 +547,14 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           const card=chooseAiTelevisionCard(eligible,premiumCast,roster=>{
            const byId=new Map(roster.map(p=>[p.personId,p]));
            const rivals=context?.programmes.get(promotionId)??[];
-           const creative=d.premium_only_week||premiumFinale?.payoff?null:creativeFor(promotionId,roster,false);
+           const creative=d.premium_only_week?null:creativeFor(promotionId,roster,false,
+            premiumFinale?.payoff?premiumFinale.programme.programmeId:undefined);
            // Vacant titles can still be crowned on periodic television.
            // Defences are focused on title programmes and true PPVs rather
            // than pseudo-premium regular broadcasts.
            const titles=(context?.championships.get(promotionId)??[]).filter(t=>
             titleAvailable(promotionId,t.championshipId)&&!titleReserved(promotionId,t)).filter(t=>{
-             const vacancy=t.holderId===null&&t.championshipId===chaseTitle(promotionId)?.championshipId;
+             const vacancy=t.holderId===null&&t.championshipId===chaseTitle(promotionId);
              if(vacancy)return !duePremium.has(promotionId);
              return (eventType==="MAJOR"&&year<worlds[0]!.premium_plan_start_year)||
               (t.holderId===null&&weekIndex%4===0&&!rivals.some(r=>r.heat>=85));
@@ -554,7 +586,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
              worldId:input.worldId,worldSeed:String(worlds[0]!.seed),year,week,
              promotionId,showId,roster,
              activeVenues:venueRows.map(x=>x.venue_id),bookedShows:booked,
-             eventType,appearanceRoom:d.appearance_room??undefined,preferredVenueIds:homeVenues(d),riskTolerance:profile.ai_risk_tolerance!,
+             eventType,appearanceRoom:d.appearance_room??undefined,preferredVenueIds:preferredVenues(d),riskTolerance:profile.ai_risk_tolerance!,
              matchQualityPreference:profile.ai_match_quality_preference!,
              starPreference:profile.ai_star_preference!,
              strategy:strategyFor(promotionId),creative,
@@ -662,11 +694,12 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             ...generated.filter(g=>g.promotionId===promotionId).map(g=>g.day)])],
           activeVenues:venueRows.map(x=>x.venue_id),eventType:"MAJOR",
           appearanceRoom:delegations.get(promotionId)!.appearance_room??undefined,
-          preferredVenueIds:homeVenues(delegations.get(promotionId)!),
+          preferredVenueIds:preferredVenues(delegations.get(promotionId)!,true),
           riskTolerance:profile.ai_risk_tolerance,
           matchQualityPreference:profile.ai_match_quality_preference,
           starPreference:profile.ai_star_preference,
           strategy:strategyFor(promotionId),creative,
+          allowMultiWay:roster.length>=14,
           protectedProgrammePair:protectedPair(promotionId),
           recentPairs:recent.get(promotionId)??[],
              recentResults:[...(context?.recentSingles.get(promotionId)??[]),
@@ -698,7 +731,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       const scope={worldId:input.worldId,year,week,weekIndex};
       await retireAiProgrammes(tx,scope,retired);
       await insertAiProgrammes(tx,scope,[...starts].flatMap(([promotionId,programme])=>
-       staged.has(promotionId)?[{promotionId,programme}]:[]));
+       staged.has(programme.programmeId)?[{promotionId,programme}]:[]));
       if(generated.length){
         const drafts=await tx.query<{draft_id:string}>(`
           INSERT INTO ppw_booking_drafts
@@ -730,7 +763,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             position:index+(show.angle&&index>=show.angle.payload.position?1:0),payload:{
               participants:match.participants,scriptedWinner:match.scriptedWinner,
               scriptedBy:"AI_WORLD_BOOKER",matchType:match.matchType??"SINGLES",
-              ...(match.matchType==="TAG"?{family:"TEAMS",sides:match.sides,
+              ...(match.sides?{family:match.family??"TEAMS",sides:match.sides,
                 scriptedWinnerSide:match.scriptedWinnerSide}:{}),
               bookingDivision:match.bookingDivision,intent:match.intent,
               plannedFinish:match.plannedFinish,

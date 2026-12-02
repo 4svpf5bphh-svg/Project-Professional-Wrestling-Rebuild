@@ -1,3 +1,4 @@
+import {wrestlerPersonality} from "../domain/wrestler-personality.js";
 /** Original weekly morale and annual wrestler/promotion trust.
  * Only verified appearances, actual contractual roles, health and finances
  * contribute. No predicted outcomes or player-authored finish modifications. */
@@ -63,7 +64,16 @@ export async function settleLivingMorale(tx:SqlRows,worldId:string,year:number,w
   });
   const next=originalWeeklyMorale({morale:p.morale!,momentum:p.momentum!,
    fatigue:p.fatigue!,injured:p.person_status==="INJURED",contracts:relevant});
-  if(next!==p.morale)updates.push({person_id:person,before:p.morale!,next});
+  const personality=wrestlerPersonality(person);
+  const booked=relevant.some(job=>job.hadVerifiedShow&&job.used);
+  const omitted=relevant.some(job=>job.hadVerifiedShow&&!job.used&&
+   (job.role==="UPPER_CARD"||job.role==="MAIN_EVENT"));
+  const reaction=p.person_status==="INJURED"?0:
+   personality==="LEADER"&&booked?0.2:
+   personality==="POLITICIAN"&&omitted?-.3:
+   personality==="VOLATILE"&&omitted?-.2:0;
+  const adjusted=Math.round(Math.max(5,Math.min(95,next+reaction))*10)/10;
+  if(adjusted!==p.morale)updates.push({person_id:person,before:p.morale!,next:adjusted});
  }
  if(updates.length){
   const saved=await tx.query<{person_id:string}>(`

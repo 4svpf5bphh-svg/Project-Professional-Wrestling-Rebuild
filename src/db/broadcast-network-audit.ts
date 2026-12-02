@@ -1,3 +1,4 @@
+import type {BroadcasterMandate} from "../domain/broadcaster-mandates.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 /** Bounded certified World-wide broadcast review. Reads at most five recent
  * regular-show receipts per active network, never private drafts or imagined
@@ -9,6 +10,7 @@ import {assessBroadcastNetwork,type BroadcastNetworkReview,
  from "../domain/broadcast-network-review.js";
 interface ReviewRow extends Record<string,unknown>{
  deal_id:string;promotion_id:string;promotion_name:string;offer_code:string;
+ mandate_target:number|null;mandate_progress:BroadcasterMandate|null;
  agreed_reach:number|null;tier:string;start_week_index:number;end_week_index:number;
  airing_day:number|null;airing_hour:number|null;last_slot_change_week:number|null;
  show_id:string|null;year:number|null;week:number|null;
@@ -20,6 +22,7 @@ export interface NetworkAudit{
  dealId:string;promotionId:string;promotionName:string;offerCode:string;
  airingDay:number|null;airingHour:number|null;
  review:BroadcastNetworkReview;
+ mandate?:{target:number;start:number;end:number;progress:BroadcasterMandate|null};
 }
 export async function reviewWorldBroadcasters(tx:SqlRows,
  worldId:string,year:number,week:number):Promise<NetworkAudit[]>{
@@ -30,6 +33,7 @@ export async function reviewWorldBroadcasters(tx:SqlRows,
  const rows=await tx.query<ReviewRow>(`
  SELECT deal.deal_id,deal.promotion_id,p.name AS promotion_name,
   deal.offer_code,p.tier,deal.start_week_index,deal.end_week_index,
+  deal.mandate_target,deal.mandate_progress,
   deal.airing_day,deal.airing_hour,deal.agreed_reach,
   regular.schedule AS regular_schedule,
   (SELECT max((e.payload->>'effectiveWeekIndex')::integer)
@@ -100,6 +104,8 @@ export async function reviewWorldBroadcasters(tx:SqlRows,
   if(!review)throw new Error("Active network lacks a signed review week");
   return {dealId:first.deal_id,promotionId:first.promotion_id,
    promotionName:first.promotion_name,offerCode:first.offer_code,
-   airingDay:first.airing_day,airingHour:first.airing_hour,review};
+   airingDay:first.airing_day,airingHour:first.airing_hour,review,
+   ...(first.mandate_target===null?{}:{mandate:{target:first.mandate_target,start:first.start_week_index,
+    end:first.end_week_index,progress:first.mandate_progress}})};
  });
 }

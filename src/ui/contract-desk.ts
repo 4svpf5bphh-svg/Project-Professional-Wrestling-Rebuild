@@ -20,6 +20,7 @@ export interface ContractDeskPort{
  cancelDates(input:Mutation&{dateRequestId:string}):Promise<unknown>;
  renewal(input:Mutation&{contractId:string;delegation?:RenewalDelegation}):Promise<unknown>;
  negotiatedRenewal(input:Mutation&{personId:string;sourceContractId:string;terms:OfferTerms}):Promise<unknown>;
+ reviseFinalOffer?(input:Mutation&{personId:string;finalOfferId:string;terms:OfferTerms}):Promise<unknown>;
  withdrawRenewal(input:Mutation&{proposalId:string}):Promise<unknown>;
  withdrawOffer(input:Mutation&{offerId:string}):Promise<unknown>;
  openWrestler?(personId:string):void;
@@ -78,6 +79,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
  const expandedRenewals=new Set<string>();
  // Keep the selected family, money and duration when the card redraws.
  const renewalDrafts=new Map<string,OfferTerms>();
+ const finalDrafts=new Map<string,OfferTerms>();
  const renewalPlans=new Map<string,RenewalDelegation>();
  const strategyNames:Record<RenewalStrategy,string>={EXISTING_TERMS:"Existing terms",
   PRIORITY_RETENTION:"Priority retention",BALANCED:"Balanced negotiation",REDUCE_COSTS:"Reduce costs"};
@@ -244,7 +246,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
     const terms=[
      t.family?title(t.family):null,
      typeof t.termWeeks==="number"?t.termWeeks+" weeks":null,
-     typeof t.dateEntitlement==="number"?(t.family==="EXCLUSIVE"?"Exclusive":t.dateEntitlement+" dates"):null,
+     typeof t.dateEntitlement==="number"&&t.family!=="EXCLUSIVE"?t.dateEntitlement+" dates":null,
      typeof t.weeklyGuarantee==="number"?money(t.weeklyGuarantee)+"/week":null,
      typeof t.appearanceFee==="number"&&t.appearanceFee>0?money(t.appearanceFee)+"/appearance":null,
      typeof t.signingBonus==="number"&&t.signingBonus>0?money(t.signingBonus)+" signing bonus":null
@@ -255,6 +257,42 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      const cost=packageCost(t as OfferTerms);
      copy.append(el("strong","ppw-contract-offer-value",
       "Potential full-term cost · "+money(cost.plannedFullTermCost)));
+    }
+    const finalWeek=o.final_week_index;
+    if(finalWeek!=null){
+     copy.append(el("strong","ppw-contract-offer-status","BEST AND FINAL"),
+      el("p","ppw-muted","The agent has competing offers. Decision at World Lock in Year "+
+       (Math.floor(finalWeek/52)+1)+", Week "+(finalWeek%52+1)+". Your current offer stands unless you withdraw or improve it."));
+     if(o.final_terms_revised)copy.append(el("p","ppw-muted","Your final terms are submitted."));
+     else if(port.reviseFinalOffer&&view.currentWeekIndex===finalWeek&&editable()){
+      const revise=port.reviseFinalOffer;
+      const draft=finalDrafts.get(o.offer_id)??{...t as OfferTerms};
+      finalDrafts.set(o.offer_id,draft);
+      const panel=document.createElement("details");
+      panel.append(el("summary","","Improve final offer"));
+      const fields:Array<[keyof Pick<OfferTerms,"weeklyGuarantee"|"appearanceFee"|"signingBonus">,string]>=[
+       ["signingBonus","Signing bonus"]
+      ];
+      if(t.family!=="ONE_OFF")fields.unshift(["weeklyGuarantee","Weekly guarantee"]);
+      if(t.family!=="EXCLUSIVE")fields.unshift(["appearanceFee","Appearance fee"]);
+      const form=el("div","ppw-contract-renegotiate-fields");
+      const inputs=fields.map(([key,label])=>{
+       const field=document.createElement("label");
+       field.textContent=label;
+       const input=document.createElement("input");
+       input.type="number";input.min=String(t[key]);input.max="1000000000";input.step="1";
+       input.value=String(draft[key]);input.required=true;
+       input.addEventListener("input",()=>{draft[key]=input.valueAsNumber;clear("final:"+o.offer_id);});
+       field.append(input);form.append(field);
+       return input;
+      });
+      panel.append(form,btn("Submit final terms",()=>{
+       if(inputs.some(input=>!input.reportValidity()))return;
+       void action("final:"+o.offer_id,m=>revise({...m,personId:o.person_id,finalOfferId:o.offer_id,terms:draft}),
+        "Private final offer submitted.");
+      }));
+      copy.append(panel);
+     }
     }
     if(port.openWrestler)copy.append(btn("View wrestler dossier ↗",
      ()=>port.openWrestler?.(o.person_id)));

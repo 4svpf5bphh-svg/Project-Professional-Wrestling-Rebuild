@@ -78,6 +78,8 @@ export async function expireAndRetainAiContracts(tx:SqlRows,worldId:string,year:
     AND c.expires_week_index>$2) AS commitments
  FROM decisions d WHERE d.retain
  AND NOT EXISTS(SELECT 1 FROM ppw_contract_renewal_proposals r WHERE r.world_id=$1 AND r.contract_id=d.contract_id AND r.status='ACCEPTED')
+ AND NOT EXISTS(SELECT 1 FROM ppw_contract_offers bid WHERE bid.world_id=$1
+  AND bid.person_id=d.person_id AND bid.status='PENDING' AND bid.final_week_index>$2)
  ORDER BY d.person_id,d.division_rank,d.contract_id
  `,[worldId,index]);
  const allocations=new Map<string,ExistingCommitment[]>();

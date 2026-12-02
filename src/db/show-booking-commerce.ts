@@ -1,3 +1,4 @@
+import {administrationVenueOverBudgetSql} from "./financial-administration.js";
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
@@ -17,8 +18,8 @@ export async function chooseShowMarketAndTickets(pool:TransactionPool,input:SetC
   expectedRevision:input.expectedRevision,requiresOpenWeek:true,
   commandType:"CHOOSE_SHOW_MARKET_AND_TICKETS",
   execute:async tx=>{
-   const owned=await tx.query<{draft_id:string}>(`
-    SELECT d.draft_id FROM ppw_booking_drafts d
+   const owned=await tx.query<{draft_id:string;venue_id:string|null}>(`
+    SELECT d.draft_id,d.venue_id FROM ppw_booking_drafts d
     JOIN ppw_worlds w ON w.world_id=d.world_id
       AND w.show_economics_enabled AND w.year=d.year AND w.week=d.week
     JOIN ppw_promotions p ON p.world_id=d.world_id AND p.promotion_id=d.promotion_id
@@ -30,14 +31,18 @@ export async function chooseShowMarketAndTickets(pool:TransactionPool,input:SetC
       AND d.status='DRAFT' AND p.lifecycle='ACTIVE'`,
     [input.worldId,input.showId,input.promotionId,input.playerId]);
    if(owned.length!==1)throw new Error("Editable show not owned by this player");
-   const venue=await tx.query<{venue_id:string}>(`
-    SELECT v.venue_id FROM ppw_venues v
+   const venue=await tx.query<{venue_id:string;over_budget:boolean}>(`
+    SELECT v.venue_id,${administrationVenueOverBudgetSql("p","v")} AS over_budget
+    FROM ppw_venues v
+    JOIN ppw_promotions p ON p.world_id=v.world_id AND p.promotion_id=$3
     JOIN ppw_promotion_market_states s ON s.world_id=v.world_id
       AND s.market_id=v.market_id AND s.promotion_id=$3
     WHERE v.world_id=$1 AND v.venue_id=$2 AND v.market_id=$4
       AND v.status='ACTIVE' AND v.capacity IS NOT NULL AND v.weekly_hire_cost IS NOT NULL`,
     [input.worldId,input.venueId,input.promotionId,input.marketId]);
    if(venue.length!==1)throw new Error("Venue and market must match an active original territory");
+   if(venue[0]!.over_budget&&owned[0]!.venue_id!==input.venueId)
+    throw new Error("Financial administration requires an affordable venue in this market");
    const changed=await tx.query<{draft_id:string}>(`
     UPDATE ppw_booking_drafts SET market_id=$4,venue_id=$5,ticket_strategy=$6,
      booking_expected_demand=NULL,booking_ticket_yield=NULL,

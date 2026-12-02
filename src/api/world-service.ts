@@ -1,3 +1,4 @@
+import {setSportingGoal,type SportingGoalKind} from "../db/promotion-sporting-goals.js";
 import {vacatePromotionChampionship,type VacateChampionshipInput} from "../db/championship-vacancies.js";
 import {saveCareerProject,type CareerProjectEdit} from "../db/career-projects.js";
 import {readBackstagePromiseBook,type PromiseBookCursor,type PromiseBookView} from "../db/backstage-promise-book.js";
@@ -100,6 +101,11 @@ export async function businessAsActor(context:WorldApiContext,
   playerId:context.actor.playerId});
 }
 /** Owner allocations do not change finance settlement or invent spend. */
+export async function setSportingGoalAsActor(context:WorldApiContext,
+ input:WorldMutationInput&{promotionId:string;goal:SportingGoalKind|null;targetWeeks:number}){
+ validate(context.actor.playerId,"actor");validateMutation(input);validate(input.promotionId,"promotion");
+ return setSportingGoal(context.pool,{...input,playerId:context.actor.playerId});
+}
 export async function spendingPlanAsActor(context:WorldApiContext,
  input:{worldId:string;promotionId:string;requestId:string;
  expectedRevision:number;weeklyWageLimit:number;showTalentLimit:number;
@@ -472,10 +478,11 @@ export async function withdrawRenewalAsActor(
 
 /** Original manual human recruitment/renegotiation with verified controller identity. */
 export async function submitContractOfferAsActor(context:WorldApiContext,
- input:WorldMutationInput & {promotionId:string;personId:string;sourceContractId?:string|null;terms:OfferTerms}){
+ input:WorldMutationInput & {promotionId:string;personId:string;sourceContractId?:string|null;terms:OfferTerms;finalOfferId?:string}){
  validate(context.actor.playerId,"actor");validateMutation(input);
  validate(input.promotionId,"promotion");validate(input.personId,"wrestler");
  if(input.sourceContractId!=null)validate(input.sourceContractId,"source contract");
+ if(input.finalOfferId!==undefined)validate(input.finalOfferId,"final offer");
  return submitManualContractOffer(context.pool,{...input,playerId:context.actor.playerId});
 }
 export async function withdrawContractOfferAsActor(context:WorldApiContext,

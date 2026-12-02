@@ -15,9 +15,9 @@ export async function settleSealedCommercialOffers(
  const index=(year-1)*52+week-1;
  const pending=await tx.query<{offer_id:string;promotion_id:string;kind:CommercialKind;
   offer_code:string;weekly_income:string;reach_increase:number;term_weeks:number;
-  airing_day:number|null;airing_hour:number|null;audience_fit:number;eligible:boolean}>(`
+  airing_day:number|null;airing_hour:number|null;mandate_target:number|null;audience_fit:number;eligible:boolean}>(`
   SELECT b.offer_id,b.promotion_id,b.kind,b.offer_code,b.agreed_income AS weekly_income,
-   b.reach_increase,b.term_weeks,b.airing_day,b.airing_hour,b.audience_fit,
+   b.reach_increase,b.term_weeks,b.airing_day,b.airing_hour,b.audience_fit,b.mandate_target,
    (b.week_index=$2 AND p.lifecycle='ACTIVE'
    AND EXISTS(SELECT FROM ppw_promotion_controls c
     JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'
@@ -48,16 +48,16 @@ export async function settleSealedCommercialOffers(
   WITH signed AS (
    INSERT INTO ppw_commercial_deals(world_id,deal_id,promotion_id,kind,offer_code,
     status,baseline_income,agreed_income,baseline_reach,agreed_reach,
-    start_week_index,end_week_index,source,exclusive_rights,airing_day,airing_hour)
+    start_week_index,end_week_index,source,exclusive_rights,airing_day,airing_hour,mandate_target)
    SELECT $1,x.offer_id,x.promotion_id,x.kind,x.offer_code,'ACTIVE',
     CASE WHEN x.kind='BROADCAST' THEN p.weekly_media_income ELSE p.weekly_sponsor_income END,
     x.weekly_income,
     CASE WHEN x.kind='BROADCAST' THEN least(100,p.media_reach) END,
     CASE WHEN x.kind='BROADCAST' THEN least(100,p.media_reach+x.reach_increase) END,
-    $4+1,$4+x.term_weeks,'HUMAN',true,x.airing_day,x.airing_hour
+    $4+1,$4+x.term_weeks,'HUMAN',true,x.airing_day,x.airing_hour,x.mandate_target
    FROM jsonb_to_recordset($5::jsonb) AS x(offer_id text,promotion_id text,kind text,
     offer_code text,weekly_income bigint,reach_increase double precision,
-    term_weeks integer,airing_day smallint,airing_hour smallint)
+    term_weeks integer,airing_day smallint,airing_hour smallint,mandate_target double precision)
    JOIN ppw_promotions p ON p.world_id=$1 AND p.promotion_id=x.promotion_id
    RETURNING deal_id,promotion_id,kind,agreed_income,agreed_reach,end_week_index
   ), amounts AS (

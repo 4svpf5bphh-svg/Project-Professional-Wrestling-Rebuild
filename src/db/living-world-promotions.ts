@@ -422,6 +422,8 @@ export async function recruitDistressedAiRosters(
   p.popularity IS NOT NULL AND p.in_ring_quality IS NOT NULL AND
   p.match_craft IS NOT NULL AND p.presentation IS NOT NULL AND
   p.contract_priorities IS NOT NULL
+  AND NOT EXISTS(SELECT 1 FROM ppw_contract_offers o
+   WHERE o.world_id=p.world_id AND o.person_id=p.person_id AND o.status='PENDING')
   AND NOT EXISTS(SELECT 1 FROM ppw_contracts c
    WHERE c.world_id=p.world_id AND c.person_id=p.person_id
     AND c.status='SIGNED' AND c.expires_week_index>=$2)
