@@ -17,7 +17,7 @@ import {settleRecurringWorldFinances} from "../src/db/weekly-recurring-finances.
 import {settleWeekLocalMarkets} from "../src/db/market-response.js";
 import {balancedMarketAfterEvent} from "../src/domain/legacy-market-drift.js";
 import {originalShowSettlement,originalExpectedDemand,originalCompetitionFactor,
- originalAiTicketStrategy,originalTicketYield,type ShowTier} from "../src/domain/legacy-show-economics.js";
+ originalAiTicketStrategy,originalTicketYield,type EventType,type ShowTier} from "../src/domain/legacy-show-economics.js";
 const url=process.env.PPW_NEON_TEST_URL;
 
 for(const eventType of ["REGULAR","MAJOR"] as const)test(
@@ -270,9 +270,9 @@ test("matched booking and payroll choices put all five promotion tiers on differ
      let premiumExample:{buys:number;net:number;cost:number;gate:number;distribution:number}|undefined;
      for(let week=1;week<=quarter;week++){
       await tx.query("UPDATE ppw_worlds SET week=$2 WHERE world_id=$1",[world,week]);
-      const programme=[];
-      if((week-1)%p.regularGap===0)programme.push("REGULAR" as const);
-      if(p.ppvWeeks.includes(week))programme.push("MAJOR" as const);
+      const programme:EventType[]=[];
+      if((week-1)%p.regularGap===0)programme.push("REGULAR");
+      if(p.ppvWeeks.includes(week))programme.push("MAJOR");
       for(const eventType of programme){
        const premium=eventType==="MAJOR",showId=eventType+"-"+week,day=premium?6:2;
        const ticketStrategy=originalAiTicketStrategy(p.tier,eventType,65);
