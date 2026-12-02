@@ -10,5 +10,8 @@ Resume PPW from the existing active development branch, not from main. Fetch rem
 ## Milestone handoff
 After owner acceptance/release verify actual main and Vercel SHA. Create next named milestone branch from accepted head (if release deliberately deferred, use accepted candidate as documented parent). Update CURRENT and log with scope, base, prior accepted SHA and first actionable repro. Read next brief; do not start multiple milestones at once. Final Antigravity assignment only after all six.
 
-## Current assignment — Milestone 13
+## Previous assignment — Milestone 13
 Use branch milestone-13/every-decision-matters and Extra High effort. Read CURRENT, MASTERPLAN, DECISIONS, DEVELOPMENT-LOG, milestones/13-decisions.md and the M12 evidence README. Implement all 13A/B/C, not just disconnected modifier fixes. Match baseline fixtures, record calibration, and preserve the current World. Do not begin M14 before acceptance, do not release without fresh authorization.
+
+## Current assignment — Milestone 14
+Use branch milestone-14/industry-fights-back with Extra High effort. Read CURRENT, MASTERPLAN, DECISIONS, DEVELOPMENT-LOG, milestones/14-industry.md and M13 gameplay/economic-balance evidence. Implement complete competitive-world and commercial-stakes scope. Reuse sealed arbitration and existing canonical weekly settlement. Check recurring commercial income/contract calibration before imposing consequences. Maintain coherent pushed checkpoints and actual test evidence. No M15 or deployment until accepted and separately authorized.
