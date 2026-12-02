@@ -112,3 +112,49 @@ test("Forbidden Door pact has a single immutable offer, protects fees and requir
   assert.equal((await readTalentSharing(db.pool,a)).pact?.cancellation,"AGREED");
  }finally{await db.close();}
 });
+
+test("Strategic media accepts published rival PPV evidence and exposes failed kayfabe misdirection",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const db=postgresPool(url!,4),worldId="m15-media-"+randomUUID();
+ const a={worldId,promotionId,playerId:managerId},b={worldId,promotionId:rivalPromotionId,playerId:rivalManagerId};
+ const {submitMediaPlay,readStrategicMedia,resolveStrategicMedia}=await import("../src/db/strategic-media.js");
+ try{
+  await seedMilestone8World(db.pool,worldId,{companies:2,secondManager:true,commercial:true});
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_worlds SET week=2 WHERE world_id=$1",[worldId]);
+   await tx.query("UPDATE ppw_booking_drafts SET week=1,status='SUBMITTED' WHERE world_id=$1 AND draft_id='the-lottery'",[worldId]);
+   await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,
+    resolution_id,crowd_response,receipt_json,receipt_digest)
+    VALUES($1,$2,'the-lottery',1,1,'test-only',40,'{}',repeat('a',64))`,[worldId,promotionId]);
+   await tx.query(`INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,
+    attendance,expected_demand,gate_revenue,venue_cost,production_cost,travel_cost,
+    appearance_fees,total_cost,net_result,incremental_cash,audience_format,average_match_rating,ppv_buys,ppv_revenue)
+    VALUES($1,'the-lottery',$2,1,1,500,900,1700,1500,500,0,1000,3000,-1250,-250,'PPV',2.5,80,50)`,[worldId,promotionId]);
+  });
+  async function act(owner:typeof a,kind:string,evidenceShow?:string){
+   const {revision}=await readStrategicMedia(db.pool,owner);
+   return submitMediaPlay(db.pool,{...owner,requestId:randomUUID(),expectedRevision:revision,kind,evidenceShow});
+  }
+  await assert.rejects(act(b,"PUBLIC_RECORD","the-lottery"),/published rival/);
+  await withWorldTransaction(db.pool,tx=>tx.query(
+   "INSERT INTO ppw_world_news_weeks(world_id,year,week) VALUES($1,1,1)",[worldId]));
+  await assert.rejects(act(a,"PUBLIC_RECORD","the-lottery"),/published rival/);
+  assert.deepEqual((await readStrategicMedia(db.pool,b)).sources,
+   [{showId:"the-lottery",label:"Crown Wrestling · The Lottery · 2.50 ★"}]);
+  assert.equal((await act(b,"PUBLIC_RECORD","the-lottery")).status,"APPLIED");
+  assert.equal((await act(a,"MISDIRECTION")).status,"APPLIED");
+  await assert.rejects(act(a,"MISDIRECTION"),/already made/);
+  await withWorldTransaction(db.pool,async tx=>{
+   const stories=await resolveStrategicMedia(tx,worldId,1,2);
+   assert.ok(stories.some(s=>s.desk==="DIRT"&&s.certainty==="SPECULATION"&&/in-game kayfabe/.test(s.summary)));
+   assert.ok(stories.some(s=>s.desk==="OFFICIAL"&&s.certainty==="CONFIRMED"&&/2.50 stars/.test(s.summary)));
+   assert.deepEqual(await resolveStrategicMedia(tx,worldId,1,2),[]);
+  });
+  assert.equal((await readStrategicMedia(db.pool,a)).recent[0]?.outcome,"EXPOSED");
+  assert.equal((await readStrategicMedia(db.pool,a)).recent[0]?.demandEffect,-1);
+  assert.equal((await readStrategicMedia(db.pool,b)).recent[0]?.outcome,"SUBSTANTIATED");
+  assert.equal((await readStrategicMedia(db.pool,b)).recent[0]?.demandEffect,1);
+  assert.deepEqual((await readStrategicMedia(db.pool,b)).sources,[]);
+ }finally{await db.close();}
+});

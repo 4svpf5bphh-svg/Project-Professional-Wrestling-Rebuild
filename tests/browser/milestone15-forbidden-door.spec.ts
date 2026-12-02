@@ -200,10 +200,11 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
    const confirmation={kind:"CONFIRM",showId,termsVersion:approvedState.termsVersion,
     cardVersion:approvedState.cardVersion};
    const jointRevision=Number((await clock()).revision);
-   const concurrent=await Promise.all([atlas,crown].map(owner=>call(owner,"sharedSupershowAction",{
+   const confirmationOrder=process.env.PPW_M15_REVERSE==="1"?[crown,atlas]:[atlas,crown];
+   const concurrent=await Promise.all(confirmationOrder.map(owner=>call(owner,"sharedSupershowAction",{
     action:confirmation,requestId:"confirmation-"+owner.promotion,expectedRevision:jointRevision})));
    expect(concurrent.map(r=>r.status).sort()).toEqual(["APPLIED","STALE"]);
-   const accepted=concurrent[0].status==="APPLIED"?atlas:crown;
+   const accepted=confirmationOrder[concurrent[0].status==="APPLIED"?0:1]!;
    const waiting=accepted===atlas?crown:atlas;
    const confirmed=concurrent.find(r=>r.status==="APPLIED");
    const retry=await call(accepted,"sharedSupershowAction",{

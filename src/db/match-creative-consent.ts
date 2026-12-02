@@ -11,7 +11,7 @@ export {creativeApprovalRequired};
 type Row={person_id:string;contract_id:string;promotion_id:string;name:string;
  creative_control:CreativeRight;role_expectation:string;morale:number|null;
  fatigue:number|null;contract_priorities:CreativeContract["priorities"];
- start_week_index:number;expires_week_index:number};
+ start_week_index:number;expires_week_index:number;guest_borrowers:string[]|null};
 export async function creativeReviewsInTransaction(tx:SqlRows,worldId:string,
  shows:readonly CreativeReviewShow[]):Promise<CreativeConcern[]>{
  const active=shows.filter(x=>x.slots.some(s=>s.kind==="MATCH"));
@@ -27,11 +27,14 @@ export async function creativeReviewsInTransaction(tx:SqlRows,worldId:string,
  const contracts=await tx.query<Row>([
   "SELECT c.person_id,c.contract_id,c.promotion_id,p.name,",
   "c.creative_control,c.role_expectation,p.morale,p.fatigue,p.contract_priorities,",
-  "c.start_week_index,c.expires_week_index FROM ppw_contracts c",
+  "c.start_week_index,c.expires_week_index,guest.borrowers AS guest_borrowers FROM ppw_contracts c",
   "JOIN ppw_people p ON p.world_id=c.world_id AND p.person_id=c.person_id",
-  `WHERE c.world_id=$1 AND (c.promotion_id=ANY($2::text[]) OR EXISTS (
-   SELECT 1 FROM unnest($2::text[],$6::integer[]) request(promotion_id,week_index)
-   WHERE ${guestRightExistsSql("c","request.promotion_id","request.week_index")}) )`,
+  `LEFT JOIN LATERAL (
+   SELECT array_agg(DISTINCT request.promotion_id) AS borrowers
+   FROM unnest($2::text[],$6::integer[]) request(promotion_id,week_index)
+   WHERE ${guestRightExistsSql("c","request.promotion_id","request.week_index")}
+  ) guest ON true`,
+  "WHERE c.world_id=$1 AND (c.promotion_id=ANY($2::text[]) OR guest.borrowers IS NOT NULL)",
   "AND c.person_id=ANY($3::text[]) AND c.status='SIGNED'",
   "AND c.creative_control<>'NONE' AND c.start_week_index<=$4",
   "AND c.expires_week_index>=$5 ORDER BY c.person_id,c.contract_id LIMIT 3001"
@@ -41,7 +44,8 @@ export async function creativeReviewsInTransaction(tx:SqlRows,worldId:string,
  const scoped=(show:CreativeReviewShow):CreativeContract[]=>{
   const bookedContracts=new Set(show.slots.filter(s=>s.kind==="MATCH")
    .flatMap(s=>normalizeBookableMatch(s.payload).participants.map(p=>p.contractId)));
-  return contracts.filter(c=>(c.promotion_id===show.promotionId||bookedContracts.has(c.contract_id))&&
+  return contracts.filter(c=>(c.promotion_id===show.promotionId||
+   c.guest_borrowers?.includes(show.promotionId)&&bookedContracts.has(c.contract_id))&&
    c.start_week_index<=show.weekIndex&&c.expires_week_index>=show.weekIndex)
    .map(c=>({promotionId:show.promotionId,personId:c.person_id,
     contractId:c.contract_id,name:c.name,creativeControl:c.creative_control,

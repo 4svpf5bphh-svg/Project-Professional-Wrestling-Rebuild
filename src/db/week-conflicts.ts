@@ -195,7 +195,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
     const rows=await tx.query<{
       request_position:number;
       person_status:string|null;weekly_service_capacity:number|null;
-      contract_status:string|null;family:string|null;guest_remaining:number|null;
+      contract_status:string|null;family:string|null;guest_remaining:number|null;joint_right:boolean|null;
       remaining_dates:number|null;expires_week_index:number|null;
       exclusive_elsewhere:boolean;
     }>(
@@ -203,6 +203,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
            p.status AS person_status,p.weekly_service_capacity,
            c.status AS contract_status,c.family,c.remaining_dates,c.expires_week_index,
            guest.remaining AS guest_remaining,
+           CASE WHEN c.promotion_id<>req.promotion_id THEN ${jointContractRightSql("c","req.promotion_id","req.show_id")} END AS joint_right,
            EXISTS(SELECT 1 FROM ppw_contracts x
              WHERE x.world_id=$1 AND x.person_id=req.person_id
                AND x.promotion_id<>c.promotion_id AND x.status='SIGNED'
@@ -282,8 +283,10 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
     }
     const neededByContract=new Map<string,{bookings:typeof requested;balance:number|null;
      family:string|null}>();
+    const borrowed=new Set(rows.flatMap(r=>r.guest_remaining!==null||r.joint_right?
+      [requested[r.request_position]!.contractId]:[]));
     for(const a of requested){
-      const key=a.contractId;
+      const key=borrowed.has(a.contractId)?a.contractId:[a.promotionId,a.personId,a.contractId].join("\u0000");
       const info=byContract.get(a)!;
       const item=neededByContract.get(key)??{bookings:[],balance:info.remaining_dates,
        family:info.family};
