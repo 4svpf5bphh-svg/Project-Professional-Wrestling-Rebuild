@@ -42,8 +42,12 @@ export function seededSemifinals(entrants:readonly string[]){
  return [[entrants[0]!,entrants[3]!],
          [entrants[1]!,entrants[2]!]] as const;
 }
-export function isTournamentBoutNo(n:unknown):n is TournamentBoutNo{
- return typeof n==='number'&&Number.isInteger(n)&&n>=1&&n<=15;
+export function isTournamentBoutNo(n:unknown):n is 1|2|3|4|5|6|7{
+ return typeof n==="number"&&Number.isInteger(n)&&n>=1&&n<=7;
+}
+export function isTournamentFixtureNo(n:unknown,format:unknown):n is TournamentBoutNo{
+ return format==="ROUND_ROBIN"?
+  typeof n==="number"&&Number.isInteger(n)&&n>=1&&n<=15:isTournamentBoutNo(n);
 }
 export function verifiedTournamentWinner(a:string,b:string,
  bookedSides:readonly {sideId:string;personIds:readonly string[]}[],

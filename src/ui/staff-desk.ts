@@ -285,6 +285,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
      const item=el("div","ppw-staff-scout-pick");
      item.append(el("strong","",prospect.name),
       el("small","",prospect.observation));
+     if(prospect.bookingNote)item.append(el("small","",prospect.bookingNote));
      if(port.openProspect){
       const open=button("View profile",()=>port.openProspect?.(prospect.personId));
       open.setAttribute("aria-label","View "+prospect.name+"'s profile");

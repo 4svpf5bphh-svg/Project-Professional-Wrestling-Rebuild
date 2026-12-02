@@ -1,4 +1,4 @@
-import {isTournamentBoutNo,TOURNAMENT_FORMATS,type TournamentBoutNo,type TournamentFormat} from "../domain/tournament-bracket.js";
+import {isTournamentFixtureNo,TOURNAMENT_FORMATS,type TournamentBoutNo,type TournamentFormat} from "../domain/tournament-bracket.js";
 /** Browser-neutral card editor state, adapted from the original PPW card
  * running-order and wrestler-picker interactions. Server validates final saves.
  */
@@ -91,7 +91,7 @@ export function restoreEditorMatch(slotId:string,payload:unknown):EditorMatch{
    layout.sides.findIndex(s=>s.sideId===x)),
   ...(typeof raw.championshipId==="string"?{championshipId:raw.championshipId}:{}),
   ...(typeof raw.tournamentId==="string"&&
-   isTournamentBoutNo(raw.tournamentBoutNo)?
+   isTournamentFixtureNo(raw.tournamentBoutNo,raw.tournamentFormat)?
    {tournamentId:raw.tournamentId,tournamentBoutNo:raw.tournamentBoutNo,
     ...(TOURNAMENT_FORMATS.includes(raw.tournamentFormat as TournamentFormat)?
      {tournamentFormat:raw.tournamentFormat as TournamentFormat}:{})}:{}),

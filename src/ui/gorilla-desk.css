@@ -34,3 +34,7 @@
 #game .ppw-gorilla-sheet > button { display:block; margin:0 0 8px auto; }
 #game .ppw-gorilla-sheet .ppw-gorilla-desk { margin:0; padding:0; }
 #game .ppw-card-airtime .ppw-card-audibles { min-height:44px; margin-top:5px; }
+#game .ppw-gorilla-sheet .ppw-gorilla-protect { display:grid; grid-template-columns:44px minmax(0,1fr);
+ align-items:center; gap:8px; min-height:44px; padding:4px 8px; }
+#game .ppw-gorilla-sheet .ppw-gorilla-protect > input[type="checkbox"] { appearance:auto; width:22px;
+ height:22px; min-width:0; min-height:0; padding:0; margin:auto; }

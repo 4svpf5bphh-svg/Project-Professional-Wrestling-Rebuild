@@ -141,6 +141,9 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    const dialog=page.getByRole("dialog",{name:"Tactical audibles",exact:true});
    await dialog.getByRole("button",{name:"Give a hot match two extra minutes"}).first().click();
    await dialog.getByRole("button",{name:"Ask the agent to recover a cold crowd"}).last().click();
+   await page.setViewportSize({width:320,height:844});
+   expect(await dialog.locator(".ppw-gorilla-protect").evaluateAll(labels=>
+    Math.max(...labels.map(label=>label.getBoundingClientRect().height)))).toBeLessThan(92);
    await capture("booking-audibles",".ppw-gorilla-sheet");
    await dialog.getByRole("button",{name:"Save audibles",exact:true}).click();
    await expect(dialog.getByText("Gorilla contingencies saved before World Lock.")).toBeVisible();
@@ -175,7 +178,8 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    if(!await bout.evaluate(node=>(node as HTMLDetailsElement).open))await bout.locator(":scope > summary").click();
    await expect(bout.locator(".ppw-ringside-slot")).toBeVisible();
    await expect(bout.locator(".ppw-ringside-slot")).not.toBeEmpty();
-   await capture("certified-match",".ppw-result-match >> nth=0");
+   await bout.locator(".ppw-ringside-slot").scrollIntoViewIfNeeded();
+   await capture("certified-match");
    await capture("ringside-offline");
    const finals=await getFixtures("tv-2");
    expect(finals).toHaveLength(1);

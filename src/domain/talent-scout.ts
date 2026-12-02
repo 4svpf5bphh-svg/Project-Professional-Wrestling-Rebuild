@@ -7,7 +7,7 @@ export interface ScoutProspect {
  aptitude:number;ring:number;craft:number;presentation:number;popularity:number;recognition?:number|null;
 }
 export interface ScoutRecommendation {
- personId:string;name:string;division:string|null;observation:string;
+ personId:string;name:string;division:string|null;observation:string;bookingNote:string;
 }
 export function selectScoutRecommendations(
  prospects:readonly ScoutProspect[],scout:{insight:number;specialism:string;weekIndex?:number}
@@ -66,6 +66,8 @@ export function selectScoutRecommendations(
    return {personId:p.personId,name:p.name,division:p.division,
     observation:specialism+brief.join(" ")+
      " "+approach.firstOpportunity+" "+(scout.insight>=65&&approach.potential?approach.potential+" ":"")+
-     "Early scouting impression. "+pairing};
+     "Consider a short-term offer before a year-long commitment. "+
+     "This is a lead, not a guaranteed future headliner.",
+    bookingNote:"Early scouting impression. "+pairing};
   });
 }

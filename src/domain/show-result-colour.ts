@@ -64,6 +64,8 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
 export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
  const {fallout,matchContext}=entry;
  const winner=matchContext?.winnerNames.join(" & ");
+ const plural=(matchContext?.winnerNames.length??0)>1;
+ const say=(singular:string,multiple:string)=>winner+" "+(plural?multiple:singular);
  const title=fallout?.title;
  const finish=entry.outcome;
  const key=showId+":"+entry.slotId;
@@ -82,13 +84,13 @@ export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
   finish==="DOUBLE_DISQUALIFICATION"?"The referee throws it out":
   finish==="DOUBLE_COUNT_OUT"?"Neither side beats the count":entry.headline;
  const headline=titleLine??(!winner?none:
-  flash?winner+" steals the fall":finish==="SUBMISSION"?winner+" finds the submission":
-  finish==="DISQUALIFICATION"?winner+" takes a contentious decision":
-  finish==="FOREIGN_OBJECT"?winner+" gets away with it":
-  has("HOT_TAG")?winner+" makes the tag count":
-  finish==="INJURY_STOPPAGE"?winner+" wins after the stoppage":
-  has("NEAR_FALL")?winner+" survives the scare":
-  clean?winner+" scores the three-count":entry.headline);
+  flash?say("steals the fall","steal the fall"):finish==="SUBMISSION"?say("finds the submission","find the submission"):
+  finish==="DISQUALIFICATION"?say("takes a contentious decision","take a contentious decision"):
+  finish==="FOREIGN_OBJECT"?say("gets away with it","get away with it"):
+  has("HOT_TAG")?say("makes the tag count","make the tag count"):
+  finish==="INJURY_STOPPAGE"?say("wins after the stoppage","win after the stoppage"):
+  has("NEAR_FALL")?say("survives the scare","survive the scare"):
+  clean?say("scores the three-count","score the three-count"):entry.headline);
  const finishLine=!winner?describeNoWinnerFinish(finish,matchContext?.format.startsWith("Iron Man"))??entry.summary:
   clean?has("FINISHER")?"The cover held for three.":
    winner+(has("NEAR_FALL")?" came back to take the deciding fall.":" earned the three-count."):

@@ -1,4 +1,4 @@
-import {isTournamentBoutNo,TOURNAMENT_FORMATS,type TournamentBoutNo,type TournamentFormat} from "./tournament-bracket.js";
+import {isTournamentFixtureNo,TOURNAMENT_FORMATS,type TournamentBoutNo,type TournamentFormat} from "./tournament-bracket.js";
 /** Canonical player-authored match booking. Scoring and UI share this
  * normalizer; never trust arbitrary browser fields as World match evidence.
  */
@@ -123,7 +123,7 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
  if(raw.tournamentId!==undefined&&(
   typeof raw.tournamentId!=="string"||!raw.tournamentId||
   raw.tournamentId.length>200||
-  !isTournamentBoutNo(raw.tournamentBoutNo)||
+  !isTournamentFixtureNo(raw.tournamentBoutNo,raw.tournamentFormat)||
   !["SINGLES","TAG"].includes(format)||layout.ruleset==="ELIMINATION"||
   (format==="TAG"&&!layout.sides.every(s=>s.participants.length===2))))
   throw new Error("Tournament bouts require singles or two-on-two tags");

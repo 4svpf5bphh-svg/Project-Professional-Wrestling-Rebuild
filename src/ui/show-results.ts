@@ -512,7 +512,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    const copy=node("div","ppw-pulse-verdict-copy");
    copy.append(node("small","","OFFICIAL RESULT"));
    const winners=entry.matchContext?.winnerNames??[];
-   if(winners.length)copy.append(node("strong","ppw-result-verdict",winners.join(" & ")+" wins"));
+   if(winners.length)copy.append(node("strong","ppw-result-verdict",winners.join(" & ")+(winners.length===1?" wins":" win")));
    else if(isNoWinnerMatchFinish(entry.outcome)||
     entry.outcome==="INJURY_STOPPAGE"&&entry.matchContext)
     copy.append(node("strong","ppw-result-verdict","No winner"));
