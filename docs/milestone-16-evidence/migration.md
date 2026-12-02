@@ -1,6 +1,6 @@
 # Milestone 16 migration and rollback
 
-Migration 0189 adds the nullable audible to the existing exact-slot instructions. Migration 0190 extends the existing tournament and fixture tables. Released rows keep singles elimination as the default. New team and block fields are nullable or defaulted. Replay beats occupy the existing certified match evidence JSON and need no historical conversion.
+Migration 0189 adds the nullable audible to the existing exact-slot instructions. Migration 0190 extends the existing tournament and fixture tables and adds the promotion-scoped archive order index. Released rows keep singles elimination as the default. New team and block fields are nullable or defaulted. Replay beats occupy the existing certified match evidence JSON and need no historical conversion.
 
 Rehearse on a disposable copy of the released M15 schema with a bounded lock. Compare the M15 contract, finance, title, match, consent and World checksums before and after both passes. Check the tournament constraints and confirm there are no invalid indexes. After separate owner release authorisation, apply both migrations in the same transaction on the approved target.
 

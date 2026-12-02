@@ -47,6 +47,11 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
    winner_name:string|null;created_week_index:number;
    final_resolved_week_index:number|null;final_rating_stars:number|null;
   }>(`
+   WITH recent AS MATERIALIZED (
+    SELECT * FROM ppw_tournaments WHERE world_id=$1 AND promotion_id=$2
+    ORDER BY CASE WHEN status='ACTIVE' THEN 0 ELSE 1 END,created_week_index DESC,tournament_id
+    LIMIT 21
+   )
    SELECT t.tournament_id,t.name,t.division,t.status,t.entrants_count,t.format,t.seed_order,
     t.winner_team_id,reign.person_id AS prize_holder_id,holder.name AS prize_holder_name,
     EXISTS(SELECT FROM ppw_championship_contests contest
@@ -62,7 +67,7 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
     t.winner_person_id,COALESCE(p.name,team.name) AS winner_name,t.created_week_index,
     last.resolved_week_index AS final_resolved_week_index,
     fact.rating_stars::double precision AS final_rating_stars
-   FROM ppw_tournaments t
+   FROM recent t
    LEFT JOIN ppw_tournament_bouts last ON last.world_id=t.world_id
     AND last.promotion_id=t.promotion_id AND last.tournament_id=t.tournament_id
     AND last.bout_no=coalesce(t.completion_bout_no,CASE WHEN t.format<>'ROUND_ROBIN' THEN t.entrants_count-1 END)
@@ -77,9 +82,8 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
    LEFT JOIN ppw_tag_teams team ON team.world_id=t.world_id AND team.team_id=t.winner_team_id
    LEFT JOIN ppw_people p ON p.world_id=t.world_id
     AND p.person_id=t.winner_person_id
-   WHERE t.world_id=$1 AND t.promotion_id=$2
    ORDER BY CASE WHEN t.status='ACTIVE' THEN 0 ELSE 1 END,
-    t.created_week_index DESC,t.tournament_id LIMIT 21`,
+    t.created_week_index DESC,t.tournament_id`,
    [scope.worldId,scope.promotionId]);
   const visible=tournaments.slice(0,20);
   // Older editions contribute to the visible record book without transferring

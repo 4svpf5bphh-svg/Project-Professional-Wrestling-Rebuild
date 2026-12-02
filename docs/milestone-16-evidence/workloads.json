@@ -1022,6 +1022,21 @@
       "apiBytes": 52371,
       "visibleDraws": 20,
       "fixtures": 90
+    },
+    "indexPlan": {
+      "additionalArchiveEditions": 20000,
+      "index": "ppw_tournament_archive_order",
+      "recentIndexEntries": 21,
+      "recordBookIndexEntries": 201,
+      "fixtureRolledBack": true
+    },
+    "olderDrawBrowser": {
+      "viewportWidth": 320,
+      "fixturesDisplayed": 15,
+      "apiRequests": 1,
+      "apiBytes": 52371,
+      "databaseBytes": 76435,
+      "sqlStatements": 7
     }
   }
 }

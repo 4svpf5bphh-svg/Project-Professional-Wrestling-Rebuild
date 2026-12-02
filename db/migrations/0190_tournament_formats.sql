@@ -21,6 +21,10 @@ ALTER TABLE ppw_tournaments
   (status='COMPLETE')=(winner_person_id IS NOT NULL OR winner_team_id IS NOT NULL)
   AND (CASE WHEN format='TAG_ELIMINATION' THEN winner_person_id IS NULL ELSE winner_team_id IS NULL END));
 
+CREATE INDEX IF NOT EXISTS ppw_tournament_archive_order
+ ON ppw_tournaments (world_id,promotion_id,(CASE WHEN status='ACTIVE' THEN 0 ELSE 1 END),
+  created_week_index DESC,tournament_id);
+
 ALTER TABLE ppw_tournament_bouts
  ADD COLUMN IF NOT EXISTS team_a text,
  ADD COLUMN IF NOT EXISTS team_b text,
