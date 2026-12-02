@@ -586,7 +586,7 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
   showId:earned.showId,sourceKind:"MATCH",
   title:earned.personName+" breaks through at "+earned.showName,
   summary:"A featured performance capped three separate weeks of strong crowd response for "+
-   earned.promotionName+". The audience reception is part of the certified match record."
+   earned.promotionName+"."
  }));
  const leadCareer=breakthroughs[0];
  if(leadCareer)careerNews.push({

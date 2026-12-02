@@ -1,5 +1,6 @@
 /** Protected operator desk. All sensitive reads and writes are server-authorised;
  * this client never stores an API key, resets a World or runs a timer. */
+import {confirmAction} from "./confirm-action.js";
 import {controlBar,controlHero} from "./control-v22.js";
 import type {RingsideSettings} from "../domain/ringside-settings.js";
 import {estimateTerraStandardUsd} from "../domain/paid-editorial-cost.js";
@@ -908,7 +909,9 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
   advance.type="button";
   advance.onclick=async()=>{
    if(busy)return;
-   if(ready.phase==="OPEN"&&!window.confirm(`Advance from Week ${p.week}? The shared World will check show readiness and resolve eligible events. In a one-manager World, a week with no show can run as an off-week.`))return;
+   if(ready.phase==="OPEN"&&!await confirmAction(`Advance from Week ${p.week}? The shared World will check confirmed cards before running eligible shows. If you are the only manager and have no show, your promotion may take an off-week.`,
+    {title:"Advance the shared World?",confirm:"Advance Week"}))return;
+   if(busy||!advance.isConnected)return;
    busy=true;advance.disabled=true;
    message(info,"Checking certified World stages…");
    try{
@@ -958,7 +961,8 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
   const reopen=el("button","ppw-admin-secondary","Keep booking open for 5 years") as HTMLButtonElement;
   reopen.type="button";
   reopen.onclick=async()=>{
-   if(busy||!window.confirm("Extend the World booking window for five years? All existing cards and venues remain intact."))return;
+   if(busy||!await confirmAction("Extend the World booking window for five years?",
+    {title:"Extend the booking deadline?",confirm:"Extend booking"})||busy||!reopen.isConnected)return;
    busy=true;reopen.disabled=true;
    try{
     await request("/api/playtest-booking","POST",ctx.csrfToken,{
@@ -1008,7 +1012,8 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
    if(wallet.granted)grant.textContent="Test credit already claimed";
    const result=el("p","ppw-admin-message","");
    grant.onclick=async()=>{
-    if(busy||wallet.granted||!window.confirm("Top your account up to 50,000 KP once for cosmetic testing? No other manager is affected."))return;
+    if(busy||wallet.granted||!await confirmAction("Top up your account to 50,000 KP once for cosmetic testing.",
+     {title:"Credit test KP?",confirm:"Credit 50,000 test KP"})||busy||!grant.isConnected)return;
     busy=true;grant.disabled=true;
     try{
      const response=await request("/api/admin","POST",ctx.csrfToken,{action:"GRANT_PLAYTEST_KP"}) as
@@ -1044,9 +1049,10 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
     isArmed?"Cancel armed reveal test":"Arm Undertaker for next completed show") as HTMLButtonElement;
    change.type="button";change.disabled=ready.phase!=="OPEN"||busy;
    change.onclick=async()=>{
-    if(busy||!window.confirm(isArmed?
-     "Cancel the armed Undertaker test? No World results or existing legends will change.":
-     "Release the Undertaker into the shared free-agent market after YOUR next certified weekly show? This is a one-time test and does not sign him to your promotion."))return;
+    if(busy||!await confirmAction(isArmed?
+     "Cancel the armed Undertaker reveal test.":
+     "Your next certified weekly show will release the Undertaker into the shared free-agent market.",
+     {title:isArmed?"Cancel the reveal test?":"Arm the reveal test?",confirm:isArmed?"Cancel reveal":"Arm reveal"})||busy||!change.isConnected)return;
     busy=true;change.disabled=true;
     try{
      await request("/api/admin","POST",ctx.csrfToken,{
@@ -1196,7 +1202,8 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
   latest.addEventListener("change",toggleRetry);
   toggleRetry();
   recover.onclick=async()=>{
-   if(busy||!window.confirm("Use this show's Admin retry to request a new Ringside article?"))return;
+   if(busy||!await confirmAction("Use this show’s Admin retry to request a new Ringside article?",
+    {title:"Retry the Ringside report?",confirm:"Request retry"})||busy||!recover.isConnected)return;
    busy=true;recover.disabled=true;
    try{
     const result=await request("/api/admin-preview","POST",ctx.csrfToken,{

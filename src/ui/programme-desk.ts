@@ -898,7 +898,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    list.append(panel);
   }
   if(!active.length)list.append(element("p","ppw-muted",
-   "No active rivalries. Start a story below."));
+   view.canEdit?"No active programmes. Start a story below.":"No active programmes."));
   if(!archiveView)root.append(list);
   if(view.canEdit&&!archiveView){
    const creation=element("section","ppw-programme-create");

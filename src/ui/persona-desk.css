@@ -374,12 +374,13 @@
 /* The booking decision is shown as the exact SMS the manager will send. */
 .ppw-messenger-thread .ppw-backstage-reply-choice{display:grid!important;gap:5px;
  text-align:left!important;padding:12px 14px!important;min-height:58px!important;
- border-radius:16px!important;background:#fff!important;
- border:1px solid #b9c9da!important;box-shadow:none!important}
+ border-radius:16px!important;background:#183043!important;
+ border:1px solid #426078!important;box-shadow:none!important;
+ color:#edf6ff!important;white-space:normal!important;overflow-wrap:anywhere}
 .ppw-messenger-thread .ppw-backstage-reply-intent{font-size:10px;font-weight:850;
- letter-spacing:.07em;text-transform:uppercase;color:#3367a6}
+ letter-spacing:.07em;text-transform:uppercase;color:#a9d6f4}
 .ppw-messenger-thread .ppw-backstage-reply-statement{font-size:14px;
- font-weight:600;line-height:1.48;color:#1c304b;white-space:normal}
+ font-weight:600;line-height:1.48;color:#edf6ff;white-space:normal}
 .ppw-messenger-thread .ppw-backstage-reply-choice:focus-visible{
  outline:3px solid #0a84ff!important;outline-offset:2px}
 
@@ -471,9 +472,9 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-thread{
 #game .ppw-messenger-thread .ppw-backstage-phone-identity{
  min-width:0!important;max-width:100%;overflow:hidden;display:grid}
 #game .ppw-messenger-thread .ppw-backstage-phone-identity strong{
- color:#19334c!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ color:#19334c!important;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 #game .ppw-messenger-thread .ppw-backstage-phone-identity small{
- color:#587089!important}
+ color:#587089!important;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 #game .ppw-messenger-thread .ppw-backstage-phone-details{
  margin:0!important;min-width:0!important;white-space:nowrap!important;
  font-size:12px!important;padding:4px!important;color:#1555a7!important}
@@ -689,4 +690,11 @@ html[data-ppw-screen="backstage"] #game .ppw-backstage-exit {
  background:#1d394e!important;
  color:#f2f7ff!important;
  border-color:#627b93;
+}
+
+#game .ppw-messenger .ppw-backstage-archive{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:370px){
+ #game .ppw-messenger-thread .ppw-backstage-phone-header{
+  grid-template-columns:auto minmax(0,1fr) auto!important;
+ }
 }

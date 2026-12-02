@@ -71,7 +71,10 @@ test("a signed new manager compares promotions, books, confirms and reads certif
     await capture("dossier");
     await page.keyboard.press("Escape");
     await expect(search).toHaveValue("Shelley");
+    await page.getByRole("button",{name:"Sort wrestlers"}).click();
+    await expect(page.getByRole("dialog",{name:"Sort wrestlers"})).toBeVisible();
     await page.goBack();
+    await expect(page.getByRole("dialog",{name:"Sort wrestlers"})).toHaveCount(0);
     await expect(guide.getByRole("button",{name:"Open Contract Desk"})).toBeVisible();
     const returnStart=host.samples.length;
     await page.goForward();
@@ -81,6 +84,29 @@ test("a signed new manager compares promotions, books, confirms and reads certif
     await guide.getByRole("button",{name:"Open Contract Desk"}).click();
     await expect(page.getByRole("heading",{name:"Contract Desk",exact:true})).toBeVisible();
     await capture("contract-desk");
+    await page.goBack();
+    await expect(guide.getByRole("button",{name:"Skip to booking"})).toBeVisible();
+   }
+   if(!baseline){
+    await page.goto(host.origin+"/#/backstage");
+    await page.getByRole("button",{name:/Alex Shelley/}).first().click();
+    const thread=page.getByLabel("Conversation with Alex Shelley");
+    const reply=thread.locator(".ppw-backstage-reply-choice").first();
+    await expect(reply).toBeVisible();
+    const contrast=await reply.evaluate(button=>{
+     const luminance=(color:string)=>{
+      const channels=color.match(/\d+(?:\.\d+)?/g)!.slice(0,3).map(n=>Number(n)/255)
+       .map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+      return .2126*channels[0]!+.7152*channels[1]!+.0722*channels[2]!;
+     };
+     const statement=button.querySelector(".ppw-backstage-reply-statement")!;
+     const tones=[luminance(getComputedStyle(button).backgroundColor),luminance(getComputedStyle(statement).color)];
+     return (Math.max(...tones)+.05)/(Math.min(...tones)+.05);
+    });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+    await capture("backstage-actionable-reply",reply);
+    await thread.getByText("Conversation options",{exact:true}).click();
+    await capture("backstage-conversation-options",thread.getByRole("button",{name:"Archive conversation"}));
     await page.goBack();
     await expect(guide.getByRole("button",{name:"Skip to booking"})).toBeVisible();
    }
@@ -106,7 +132,13 @@ test("a signed new manager compares promotions, books, confirms and reads certif
     await editor.locator(".ppw-side .ppw-picker-button").nth(index).click();
     const choice=picker.locator(".ppw-wrestler-card").filter({hasText:name}).first();
     await expect(choice).toBeVisible();
-    if(index===0)await capture("participant-picker");
+    if(index===0){
+     if(!baseline){
+      await expect(choice.locator(".ppw-wrestler-booking-stats")).toContainText("Fatigue");
+      await expect(choice.locator(".ppw-wrestler-media")).toBeVisible();
+     }
+     await capture("participant-picker",choice);
+    }
     await choice.click();
    }
    await editor.getByRole("button",{name:/^Scripted winner ·/}).click();
@@ -122,6 +154,12 @@ test("a signed new manager compares promotions, books, confirms and reads certif
    await picker.locator(".ppw-wrestler-card").filter({hasText:"Alex Shelley"}).first().click();
    await angle.getByRole("button",{name:"Add to card",exact:true}).click();
    await angle.getByRole("button",{name:"Complete angle",exact:true}).click();
+   const rail=page.getByRole("group",{name:"Save and confirm show"});
+   if(!baseline){
+    await capture("booking-actions-and-dock",rail);
+    const railBox=await rail.boundingBox(),dockBox=await nav.boundingBox();
+    expect(railBox!.y+railBox!.height).toBeLessThanOrEqual(dockBox!.y);
+   }
    const saveStart=host.samples.length;
    const confirmStarted=Date.now();
    if(baseline){
@@ -141,8 +179,9 @@ test("a signed new manager compares promotions, books, confirms and reads certif
    }else await page.goto(host.origin+"/#/admin");
    await expect(page.getByRole("heading",{name:"Control Room"})).toBeVisible();
    await capture("world-readiness");
-   page.once("dialog",dialog=>dialog.accept());
+   if(baseline)page.once("dialog",dialog=>dialog.accept());
    await page.getByRole("button",{name:"Advance Week",exact:true}).click();
+   if(!baseline)await page.getByRole("dialog",{name:"Advance the shared World?"}).getByRole("button",{name:"Advance Week",exact:true}).click();
    await expect(page.getByRole("button",{name:"See certified results"})).toBeVisible({timeout:60_000});
    await page.goto(host.origin+"/#/home");
    if(!baseline){
@@ -157,6 +196,12 @@ test("a signed new manager compares promotions, books, confirms and reads certif
    if(!baseline){
     await page.goBack();
     await expect(guide).toHaveCount(0);
+   }
+   if(!baseline&&art){
+    await page.goto(host.origin+"/#/ratings-war");
+    const ratings=page.locator(".ppw-ratings-war-desk");
+    await expect(ratings).toBeVisible();
+    await capture("certified-ratings-war",ratings.getByRole("link",{name:"Ratings War",exact:true}));
    }
    const facts=await withSqlClient(db.pool,tx=>tx.query<{week:number;published:number}>(
     "SELECT week,(SELECT count(*)::int FROM ppw_completed_shows WHERE world_id=$1 AND promotion_id=$2) AS published FROM ppw_worlds WHERE world_id=$1",

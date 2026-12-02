@@ -1,8 +1,9 @@
 /** Certified-audience auction for the World’s finite fictional commercial slots.
  * Exactly one broadcaster and one sponsor can sign per rollover. Existing
  * human and AI contracts remain protected; player negotiations remain manual.
- * No database access or random calls: equal bids are resolved by stable ID.
+ * No database access or random calls: equal bids use the World’s deterministic arbitration seed.
  */
+import {seededPromotionRank,type ArbitrationContext} from "./resource-arbitration.js";
 import {commercialOffers,COMMERCIAL_COMPANIES,
  certifiedPremiumSponsorLift,certifiedCircuitSponsorLift,type CommercialEvidence,
  type CommercialKind,type CommercialOffer} from "./commercial-offers.js";
@@ -44,8 +45,13 @@ export function commercialPartnerFit(p:CommercialEvidence,code:string):number{
  if(style==="SPORT")return crowd+shows*.5+(rating??0)*3+premium*12+circuit;
  return crowd+shows*.3+premium*8+circuit;
 }
+export function compareCommercialTie(context:ArbitrationContext,code:string,a:string,b:string){
+ const rank=(promotionId:string)=>seededPromotionRank("ppw-sealed-market-v1",context,"COMMERCIAL",code,promotionId);
+ const first=rank(a),second=rank(b);
+ return first<second?-1:first>second?1:0;
+}
 export function awardAiCommercialPartners<T extends AiCommercialCandidate>(
- candidates:readonly T[],occupied:ReadonlySet<string>
+ candidates:readonly T[],occupied:ReadonlySet<string>,context:ArbitrationContext
 ):AiCommercialAward<T>[]{
  const qualified=candidates.map(p=>({promotion:p,offers:commercialOffers(p)}));
  const awards:AiCommercialAward<T>[]=[];
@@ -59,8 +65,7 @@ export function awardAiCommercialPartners<T extends AiCommercialCandidate>(
    });
    if(!bidders.length)continue;
    bidders.sort((a,b)=>b.score-a.score||
-    (a.promotion.promotion_id<b.promotion.promotion_id?-1:
-     a.promotion.promotion_id>b.promotion.promotion_id?1:0));
+    compareCommercialTie(context,code,a.promotion.promotion_id,b.promotion.promotion_id));
    awards.push({promotion:bidders[0]!.promotion,offer:bidders[0]!.offer});
    break;
   }

@@ -95,8 +95,8 @@ test("iPhone Kayfabe Points shows cosmetic catalogue, secure account actions and
  await page.getByRole("button",{name:"Review Wrestler"}).click();
  await expect(page.getByRole("heading",{name:"Jules Comet"})).toBeVisible();
  await expect(page.getByText("Comet Driver")).toBeVisible();
- await page.once("dialog",dialog=>void dialog.accept());
  await page.getByRole("button",{name:/Finalise · 3,000 KP/}).click();
+ await page.getByRole("dialog",{name:"Finalise wrestler?"}).getByRole("button",{name:"Finalise wrestler"}).click();
  await expect(page.getByText(/Jules Comet has entered the shared World/)).toBeVisible();
  const bounds=await page.locator(".ppw-kp-funds").boundingBox();
  expect(bounds).not.toBeNull();expect(bounds!.x).toBeGreaterThanOrEqual(0);

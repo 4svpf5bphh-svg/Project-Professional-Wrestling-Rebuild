@@ -6,7 +6,7 @@ import {removeReadAttention} from "./attention-read-state.js";
 import type {HostSection,HomeAttentionFocus} from "../web/host-navigation.js";
 const el=(tag:string,cls="",label="")=>{const n=document.createElement(tag);n.className=cls;n.textContent=label;return n;};
 const button=(label:string,fn:()=>void,cls="ct-btn")=>{const n=el("button",cls,label) as HTMLButtonElement;n.type="button";n.onclick=fn;return n;};
-export function controlBar(back:()=>void,tag="ACCESS & CONTROL"){const bar=el("div","ct-head");bar.append(button("‹ Back",back),el("span","","PPW / "+tag),el("strong","","V22"));return bar;}
+export function controlBar(back:()=>void,tag="ACCESS & CONTROL"){const bar=el("div","ct-head");bar.append(button("‹ Back",back),el("span","","PPW / "+tag));return bar;}
 export function controlHero(kicker:string,title:string,description:string,accessibleTitle=title.replaceAll("\n"," ")){const hero=el("section","ct-hero");const h=el("h1");const lines=title.split("\n");lines.forEach((line,i)=>{if(i)h.append(document.createElement("br"));h.append(document.createTextNode(line));});h.setAttribute("aria-label",accessibleTitle);hero.append(el("span","ct-kicker",kicker),h,el("p","",description));return hero;}
 type Alert={
  key:string;id?:string;unread:number;kind:"Action"|"Moment"|"Results";

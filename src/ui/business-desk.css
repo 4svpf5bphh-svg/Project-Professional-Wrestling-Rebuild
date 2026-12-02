@@ -588,7 +588,7 @@ html[data-ppw-screen=ratings-war] body #game,html[data-ppw-screen=business]:has(
 #game .ppw-v22-ratings-legend i{width:12px;height:4px;border-radius:3px}
 @media(max-width:345px){#game .ppw-ratings-war-rating{font-size:29px}#game .ppw-v22-ratings-crest{width:48px;height:48px}}
 
-#game .ppw-v22-rating-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#142636;border:1px solid #30485c;border-radius:14px;padding:5px;margin:0 0 12px}
+#game .ppw-v22-rating-tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.85fr) minmax(0,1.15fr);gap:4px;background:#142636;border:1px solid #30485c;border-radius:14px;padding:5px;margin:0 0 12px}
 #game .ppw-v22-rating-tabs a{display:grid;place-items:center;text-align:center;text-decoration:none;min-height:44px;min-width:0;padding:4px 2px;border:0;background:none;font-size:12px;color:#c0d0de;white-space:normal;line-height:1.2}
 #game .ppw-v22-rating-tabs a[aria-current=page]{background:#f3cf7d;color:#111e28;border-radius:10px}
 #game .ppw-ratings-war-return{margin-bottom:4px}
@@ -603,7 +603,7 @@ html[data-ppw-screen=ratings-war] #game .ppw-ratings-war-return{display:none}
 #game .ppw-ratings-war-head h2{font:750 27px/1.12 system-ui!important;letter-spacing:-.8px!important;text-transform:none!important;color:#eff6ff!important;margin:7px 0 0!important}
 #game .ppw-ratings-war-head p{display:none}
 #game .ppw-v22-rating-tabs{margin:0 0 16px!important}
-#game .ppw-v22-rating-tabs a{font:750 12px/1.2 system-ui!important;letter-spacing:0!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
+#game .ppw-v22-rating-tabs a{font:750 12px/1.2 system-ui!important;letter-spacing:0!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
 #game .ppw-ratings-war-faceoff{display:block!important;padding:15px 12px!important;margin:0 0 21px!important}
 #game .ppw-v22-rating-kicker{font:850 10px/1.2 system-ui;letter-spacing:1.5px;color:#64d9ed}
 #game .ppw-ratings-war-faceoff-scores{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);margin:18px 0 13px}
@@ -613,6 +613,7 @@ html[data-ppw-screen=ratings-war] #game .ppw-ratings-war-return{display:none}
 #game .ppw-v22-ratings-crest img{width:55px;height:55px;object-fit:contain}
 #game .ppw-ratings-war-promotion{display:block;font:750 13px/1.2 system-ui!important;color:#eff6ff!important;min-height:30px}
 #game .ppw-ratings-war-rating{display:block;font:750 34px/1.2 system-ui!important;letter-spacing:-1px!important;color:#eff6ff!important}
+#game .ppw-ratings-war-score .ppw-ratings-war-raw{display:block;margin-top:3px}
 #game .ppw-ratings-war-score small{font:400 11px/1.3 system-ui!important;color:#b1c4d1!important}
 #game .ppw-ratings-war-versus{font:italic 900 22px/1 system-ui!important;color:#f3cf7d}
 #game .ppw-v22-ratings-split{width:100%!important;height:8px!important;gap:3px;margin:12px 0!important}

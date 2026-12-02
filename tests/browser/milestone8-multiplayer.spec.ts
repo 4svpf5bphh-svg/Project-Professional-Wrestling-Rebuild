@@ -115,8 +115,8 @@ test("two signed managers retain private cards through World readiness and venue
    await page.goto(host.origin+"/#/admin");
    await expect(page.getByRole("heading",{name:"Control Room"})).toBeVisible();
    const advance=async()=>{
-    page.once("dialog",dialog=>dialog.accept());
     await page.getByRole("button",{name:"Advance Week",exact:true}).tap();
+    await page.getByRole("dialog",{name:"Advance the shared World?"}).getByRole("button",{name:"Advance Week",exact:true}).click();
    };
    await advance();
    await expect(page.getByText("A manager has an unfinished current-week show",{exact:false})).toBeVisible();

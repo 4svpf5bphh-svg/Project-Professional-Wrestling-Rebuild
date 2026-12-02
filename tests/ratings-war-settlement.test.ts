@@ -34,20 +34,23 @@ test("strong performers can win an even-airtime contest without promotion-order 
  assert.deepEqual(projectRatingsWarWeek([...list].reverse()),result,
   "World show order does not change the certified audience contest");
 });
-test("same-slot ties, small local audiences and solo weekly events do not fabricate a battle",()=>{
+test("same-slot ties and solo broadcasts stay level while a local audience can move by hundredths",()=>{
  const tied=projectRatingsWarWeek([e("a","a",4,20,1.9),e("b","b",4,20,1.9)]);
  assert.ok(tied.every(x=>x.change===0&&x.opponents===1));
  const tiny=projectRatingsWarWeek([e("a","a",4,20,.2),e("b","b",4,20,1.9)]);
- assert.ok(tiny.every(x=>x.change===0));
+ assert.deepEqual(tiny.map(x=>x.change),[-.04,.04]);
+ assert.deepEqual(tiny.map(x=>x.householdRating),[.16,1.94]);
+ assert.deepEqual(projectRatingsWarWeek([e("a","a",4,20,.04),e("b","b",4,20,1.9)]).map(x=>x.change),[0,0]);
  assert.deepEqual(projectRatingsWarWeek([e("solo","solo",7,18,.07)])[0]!.householdRating,.07);
 });
 test("a crowded ratings night remains zero sum, capped and deterministic",()=>{
  const input=Array.from({length:12},(_,i)=>e("episode-"+i,"promotion-"+i,6,21,
   0.9+i*.3,52+i*3));
  const out=projectRatingsWarWeek(input);
- assert.equal(out.reduce((s,x)=>s+Math.round(x.change*10),0),0);
+ assert.equal(out.reduce((s,x)=>s+Math.round(x.change*100),0),0);
+ assert.equal(out.reduce((sum,x)=>sum+x.estimatedViewers,0),input.reduce((sum,x)=>sum+x.estimatedViewers,0));
  for(const x of out){
-  assert.ok(Math.abs(x.change)<=Math.floor(x.baseRating*2)/10);
+  assert.ok(Math.abs(x.change)<=Math.floor(Math.round(x.baseRating*100)/5)/100);
   assert.equal(x.opponents,11);
   assert.ok(x.householdRating>=0);
  }

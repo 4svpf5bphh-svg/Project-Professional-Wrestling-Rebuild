@@ -15,6 +15,9 @@ export type WorkingDevelopment={
  kind:"IMPROVEMENT"|"STRAIN";professionalTrust:number;familiarity:number;
  trustDelta:number;familiarityDelta:number;verifiedShows:number;
 };
+export function workingPartnershipIsStrained(professionalTrust:number,lastChangeType?:string|null){
+ return professionalTrust<=40||lastChangeType==="STRAIN"&&professionalTrust<50;
+}
 const round1=(n:number)=>Math.round(n*10)/10;
 export function evolveWorkingPartnership(
  evidence:WorkingEvidence,prior:WorkingRelationshipState|null,

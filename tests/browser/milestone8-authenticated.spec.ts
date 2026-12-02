@@ -110,8 +110,8 @@ async function advance(page:Page,origin:string,week:number){
  await page.goto(origin+"/#/admin");
  await expect(page.getByRole("heading",{name:"Control Room"})).toBeVisible();
  await screenshot(page,"week-"+week+"-readiness");
- page.once("dialog",dialog=>dialog.accept());
  await tap(control(page,"Advance Week"));
+ await page.getByRole("dialog",{name:"Advance the shared World?"}).getByRole("button",{name:"Advance Week",exact:true}).click();
  await expect(page.getByText(/next playable week is ready|Week advanced/i).first()).toBeVisible({timeout:60_000});
 }
 async function assetMetrics(page:Page){
@@ -283,8 +283,8 @@ test("signed manager books, advances and reads actual certified weeks",async({pa
      const titleName=await belt.locator(".ppw-belt-name").textContent();
      await tap(belt.getByText("End this reign",{exact:true}));
      await belt.getByLabel("Reason for ending the reign").selectOption("VOLUNTARY");
-     page.once("dialog",dialog=>void dialog.accept());
      await tap(control(belt,"Confirm vacancy"));
+     await page.getByRole("dialog",{name:"Vacate the championship?"}).getByRole("button",{name:"End reign",exact:true}).click();
      const vacant=game(page).locator('.ppw-belt-card[data-reign="VACANT"]').filter({hasText:titleName!});
      await expect(vacant.getByText("No current champion",{exact:true})).toBeVisible();
      const lineage=vacant.locator(".ppw-title-reign-state").filter({hasText:"Voluntary"});

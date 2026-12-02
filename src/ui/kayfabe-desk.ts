@@ -1,3 +1,4 @@
+import {confirmAction} from "./confirm-action.js";
 /** Kayfabe Points: an on-demand, account-owned collection and identity desk.
  * No polling, extra global navigation, or generic wrestler-card catalogue.
  */
@@ -495,10 +496,10 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
      el("p","ppw-kp-muted","Prospect-level stats fixed for fair multiplayer. The wrestler joins the free-agent market; no contract is awarded to you."));
     draft.append(details);
     const actions=el("div","ppw-kp-creator-actions");
-    actions.append(btn("Finalise · "+format(view.createTalentPrice),()=>{
-     if(!window.confirm("Finalise "+name.trim()+" and spend "+
-      format(view!.createTalentPrice)+"? This creates a permanent shared free agent, "+
-      "not a wrestler on your roster. All promotions may bid. This cannot be undone."))return;
+    actions.append(btn("Finalise · "+format(view.createTalentPrice),async()=>{
+     if(!await confirmAction("Spend "+format(view!.createTalentPrice)+" to add "+name.trim()+
+      " to the shared free-agent market permanently. All promotions may bid.",
+      {title:"Finalise wrestler?",confirm:"Finalise wrestler",destructive:true})||!actions.isConnected)return;
      void run({kind:"CREATE_WRESTLER",name:name.trim(),division,
       alignment,primaryStyle,gimmickId,
       signatureMove:signatureMove.trim(),finishingMove:finishingMove.trim(),

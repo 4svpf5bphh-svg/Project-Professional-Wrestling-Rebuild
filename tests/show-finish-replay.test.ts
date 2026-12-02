@@ -124,5 +124,5 @@ test("offline title fallout distinguishes winning the match from retaining the c
  transfer.fallout={injuries:[],eliminations:[],
   title:{name:"CWA Women's Title",winnerName:"Alice",
    priorHolderName:"Bob",changed:true}};
- assert.match(shortResultColour(transfer,"title-win"),/Alice is the new CWA Women's Title champion/);
+ assert.match(shortResultColour(transfer,"title-win"),/Alice won the CWA Women's Title/);
 });

@@ -45,7 +45,7 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
  const title=entry.fallout?.title;
  if(title){
   if(title.changed)consequences.push(title.winnerName+
-   " is the new "+title.name+" champion.");
+   " won the "+title.name+".");
   else if(!title.priorHolderName)consequences.push("The "+title.name+" remains vacant.");
   else if(title.winnerName===null||title.priorHolderName===title.winnerName)
    consequences.push(title.priorHolderName+" retained the "+title.name+".");

@@ -21,7 +21,8 @@ test("V22 controls render real authenticated pages and keep actions owner-scoped
  await expect(page.getByRole("button",{name:"See certified results"})).toHaveCount(0);
  await expect(page.getByRole("button",{name:"Return to Booking Room"})).toBeVisible();
  await page.route("**/api/playtest-week",r=>r.fulfill({json:{status:"PUBLISHED",steps:[],blockers:[]}}));
- page.once("dialog",dialog=>dialog.accept());await page.getByRole("button",{name:"Advance Week",exact:true}).click();
+ await page.getByRole("button",{name:"Advance Week",exact:true}).click();
+ await page.getByRole("dialog",{name:"Advance the shared World?"}).getByRole("button",{name:"Advance Week",exact:true}).click();
  await expect(page.getByRole("button",{name:"See certified results"})).toBeVisible();
  await expect(page.getByRole("button",{name:"Return to Booking Room"})).toHaveCount(0);
  await page.getByRole("button",{name:"See certified results"}).click();await expect(page).toHaveURL(/#\/results$/);

@@ -1,3 +1,4 @@
+import {workingPartnershipIsStrained} from "../domain/working-relationship-evolution.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {talentWorkspaceFrame} from "./talent-workspace-frame.js";
 /** Small-screen wrestler-to-wrestler professional connections, original PPW
@@ -31,7 +32,7 @@ export function mountWorkingConnections(root:HTMLElement,
   }
   header.append(el("span","ppw-eyebrow","THE LOCKER ROOM / RELATIONSHIPS"),
    el("h1","","Working connections"),
-   el("p","ppw-muted","Who works well together? This is verified in-ring cooperation, not scripted animosity."));
+   el("p","ppw-muted","Review tag teammates and established professional connections."));
   root.append(header,talentWorkspaceFrame("connections",header));
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(!view){
@@ -53,17 +54,17 @@ export function mountWorkingConnections(root:HTMLElement,
   const list=el("section","ppw-connections-list");
   list.append(el("h2","","Recent connections"));
   const overview=el("section","ppw-pulse-world-overview");
-  for(const [label,value] of [["Connections listed",view.connections.length],["Established partnerships",view.connections.filter(c=>c.established).length]] as const){
+  for(const [label,value] of [["Connections listed",view.connections.length],["Established connections",view.connections.filter(c=>c.established).length]] as const){
    const tile=el("div","ppw-pulse-world-metric");tile.append(el("small","",label),el("strong","",String(value)));overview.append(tile);
   }
   list.append(overview);
   if(!view.connections.length)
-   list.append(el("p","ppw-muted","No established partnership or verified recent tag appearances yet."));
+   list.append(el("p","ppw-muted","No established connections or recent tag teammates yet."));
   for(const c of view.connections){
    const card=el("article","ppw-connection-card");
    card.dataset.connection=c.established?"established":"recent";
    card.append(el("span","ppw-connection-status",
-    c.established?"ESTABLISHED PARTNERSHIP":"RECENT TEAMMATES"),
+    c.established?"ESTABLISHED CONNECTION":"RECENT TEAMMATES"),
     el("h3","",c.name));
    if(port.openWrestler){
     const scout=el("button","ppw-connections-button","View "+c.name+"'s dossier ↗") as HTMLButtonElement;
@@ -77,7 +78,7 @@ export function mountWorkingConnections(root:HTMLElement,
     facts.append(el("span","","Professional trust · "+c.professionalTrust.toFixed(1)));
     card.append(el("p","ppw-connection-verdict",
      c.professionalTrust>=70?"They have earned the trust to work together again.":
-     c.professionalTrust<=30?"Recent work has left this partnership under strain.":
+     workingPartnershipIsStrained(c.professionalTrust,c.lastDevelopment?.kind)?"This professional connection is under strain.":
      "A workable connection, with trust still being earned between the ropes."));
     if(c.tags.length)card.append(el("p","ppw-muted","Background · "+c.tags.join(", ")));
     if(c.lastDevelopment)
@@ -92,7 +93,7 @@ export function mountWorkingConnections(root:HTMLElement,
   }
   root.append(list);
   root.append(el("p","ppw-muted",
-   "Professional confidence changes only after independently verified tag matches. Winning, feuding and staged betrayals do not create real-life dislike."));
+   "Tag matches between teammates can improve or strain professional trust. Singles bouts and matches against each other build in-ring chemistry."));
  }
  void load();
  return {refresh:()=>load(requested)};

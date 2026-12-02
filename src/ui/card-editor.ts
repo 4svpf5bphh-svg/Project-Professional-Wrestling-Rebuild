@@ -3834,7 +3834,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const entry=el("div","ppw-picker-wrestler");
     entry.append(createWrestlerCard({...candidate,name:candidate.name??candidate.personId,
      status:label},{
-     context:"BOOKING",compact:true,showPortrait:false,label:taken?
+     context:"BOOKING",compact:true,label:taken?
       (current.role==="actors"||current.role==="targets"?"ALREADY IN SCENE":
        current.role==="RUN_IN"?"IN THIS MATCH":"ALREADY BOOKED"):label,
      disabled:!candidate.available||taken||Boolean(contextReason),onSelect:()=>chooseTalent(candidate)}));

@@ -289,7 +289,7 @@ function openAccountProfile(){
  const close=button("‹ Back",()=>dialog.close());close.setAttribute("aria-label","Close");
  close.className="ppw-pulse-secondary";
  const title=el("h1","","Promoter profile");title.id="ppw-account-profile-title";
- top.className="ct-head";top.append(close,el("span","","PPW / ACCESS & CONTROL"),el("strong","","V22"));
+ top.className="ct-head";top.append(close,el("span","","PPW / ACCESS & CONTROL"));
  const hero=controlHero("YOUR WORLD / ACCOUNT","PROMOTER\nPROFILE","Your private identity and presentation preferences.","Promoter profile");hero.querySelector("h1")!.id=title.id;
  const profile=el("section","ppw-pulse-panel");
  profile.append(el("h2","","Account identity"),
@@ -528,7 +528,9 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  if(!session?.overview?.promotion)return;
  const currentSession=session,promotion=session.overview.promotion;
  closeCinematic();closeAccountProfile();
- document.querySelector<HTMLDialogElement>(".ppw-confirm-action[open]")?.close();
+ for(const dialog of document.querySelectorAll<HTMLDialogElement>(
+  "#game dialog[open], body > dialog:is(.ppw-choice-dialog,.ppw-v22-sort-sheet,.ppw-v22-compare-dialog)[open]"))
+  dialog.close();
  document.querySelector(".ppw-launch-splash")?.remove();
  document.documentElement.dataset.ppwPromotion=promotionBrand(session.overview.promotion.name).key;
  let section=readHostSection(location.hash);
@@ -635,7 +637,11 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   if(!guide.isConnected)view.before(guide);
   renderFirstShowGuide(guide,overview,progress,{
    open:openSection,results:openResults,canCheckReadiness:!!openShowtime,
-   skipProgramme:()=>{completeGuideVisit("programmes");openSection("book");},
+   skipProgramme:()=>{
+    completeGuideVisit("programmes");
+    const step=guideStep(overview,{...progress,visited:[...progress.visited,"programmes"]});
+    openSection(step?.section==="planner"?"planner":"book");
+   },
    dismiss:()=>{
     storeGuide(guideKey,{...progress,done:true});
     guide.remove();view.focus({preventScroll:true});

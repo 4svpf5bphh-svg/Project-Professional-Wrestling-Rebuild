@@ -1001,7 +1001,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    const compare=el("section","ppw-ratings-war-faceoff");
    compare.setAttribute("aria-label","Certified TV ratings comparison");
    const cards=el("div","ppw-ratings-war-faceoff-scores");
-   const scoreCard=(name:string,rating:number|null,kind:"OWNER"|"RIVAL",showName?:string)=>{
+   const scoreCard=(name:string,rating:number|null,kind:"OWNER"|"RIVAL",showName?:string,transfer?:number|null)=>{
     const tile=el("div","ppw-ratings-war-score");tile.dataset.side=kind;
     const brand=promotionBrand(name);const mark=el("span","ppw-v22-ratings-crest",brand.key==="custom"&&/^[A-Z]{2,5}$/.test(name)?name:brand.mark);mark.setAttribute("aria-hidden","true");
     if(fictionalPromotionLogoSources[brand.key]){const logo=createPromotionLogo(brand.key,90);if(logo){logo.loading="eager";logo.onload=()=>mark.replaceChildren(logo);mark.append(logo);}}tile.append(mark);
@@ -1009,12 +1009,14 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      el("strong","ppw-ratings-war-promotion",name),
      el("b","ppw-ratings-war-rating",rating===null?"—":formatTvRating(rating)),
      el("small","",rating===null?"No recent certified TV result":showName??"Household rating"));
+    if(rating!==null&&typeof transfer==="number")
+     tile.append(el("small","ppw-ratings-war-raw","Before transfer · "+formatTvRating(rating-transfer)));
     return tile;
    };
-   cards.append(scoreCard(own?.name??view.name,own?.householdRating??null,"OWNER",own?.showName),
+   cards.append(scoreCard(own?.name??view.name,own?.householdRating??null,"OWNER",own?.showName,own?.ratingsWarChange),
     el("span","ppw-ratings-war-versus","VS"),
     scoreCard(opponent?.name??circuit?.name??"No matched challenger",
-     opponent?.householdRating??null,"RIVAL",opponent?.showName));
+     opponent?.householdRating??null,"RIVAL",opponent?.showName,opponent?.ratingsWarChange));
    if(opponent?.humanManaged)
     cards.lastElementChild?.prepend(el("small","ppw-ratings-war-human-label",
      "HUMAN MANAGER"));
@@ -1022,7 +1024,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    if(own&&opponent){
     const total=own.householdRating+opponent.householdRating;
     if(total>0){const split=el("div","ppw-v22-ratings-split");split.setAttribute("aria-hidden","true");const mine=el("i"),theirs=el("i");mine.style.flex=String(own.householdRating/total);theirs.style.flex=String(opponent.householdRating/total);split.append(mine,theirs);compare.append(split);}
-    const difference=own.householdRating-opponent.householdRating;
+    const difference=Math.round((own.householdRating-opponent.householdRating)*100)/100;
     const score=Math.abs(difference).toFixed(2).replace(/0$/,"");
     compare.append(el("p","ppw-ratings-war-result",difference===0?
      "Latest broadcasts are level on household rating.":
@@ -1049,7 +1051,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      compare.append(el("p","ppw-ratings-war-impact",
       change>0?"YOU GAINED "+formatTvRating(change)+" RATING POINTS IN YOUR AIRTIME BATTLE":
       change<0?"YOU LOST "+formatTvRating(Math.abs(change))+" RATING POINTS IN YOUR AIRTIME BATTLE":
-      "YOUR LATEST AIRTIME BATTLE ENDED EVEN"));
+      "NO NET AUDIENCE TRANSFER FOR YOUR LATEST BROADCAST"));
     }
    }else compare.append(el("p","ppw-ratings-war-result",
     circuit&&!opponent?

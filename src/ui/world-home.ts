@@ -1,3 +1,4 @@
+import {confirmAction} from "./confirm-action.js";
 import {careerApproaches} from "../domain/career-project.js";
 /** PPW's iPhone-first landing surface. Uses an existing small overview read,
  * never polls, advances time, or invents future show and finance outcomes.
@@ -370,8 +371,10 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     if((bookingOpen&&!manager.ready&&!manager.submitted)||overview.sharedDarkRecovery){
      const approve=!manager.approvedByYou;
      const action=actionButton("primary",approve?"Approve dark week":"Withdraw approval",async()=>{
-      if(approve&&!window.confirm("Approve a dark week for "+manager.name+
-       "? Both managers must agree. Their promotion will keep its contracts and skip this week's shows."))return;
+      if(approve&&!await confirmAction("Both managers must agree. "+manager.name+
+       " will keep its contracts and skip this week’s shows.",
+       {title:"Approve a dark week?",confirm:"Approve dark week"}))return;
+      if(!action.isConnected)return;
       action.disabled=true;
       try{
        const result=await port.setSharedDarkWeek!({targetPromotionId:manager.promotionId,approve,

@@ -167,11 +167,20 @@ test("claimed Genesis promotions can loan, book and certify together",async({pag
     await mkdir(evidence,{recursive:true});
     for(const width of [320,390,430,1280]){
      await page.setViewportSize({width,height:844});
+     await panel.evaluate(dialog=>{dialog.scrollTop=0;});
+     await page.screenshot({path:resolve(evidence,"genesis-relations-"+width+".png"),animations:"disabled"});
      await panel.getByText("Running order",{exact:true}).scrollIntoViewIfNeeded();
      expect(await page.locator("body").evaluate(body=>body.scrollWidth)).toBeLessThanOrEqual(width);
      await page.screenshot({path:resolve(evidence,"genesis-partnership-"+width+".png"),animations:"disabled"});
     }
    }
+   await page.evaluate(()=>{location.hash="#/home";});
+   await expect(panel).toHaveCount(0);
+   await page.goBack();
+   await expect(page.getByRole("button",{name:"Promoter Relations",exact:true})).toBeVisible();
+   await expect(panel).toHaveCount(0);
+   await page.goForward();
+   await expect(page).toHaveURL(/#\/home$/);
    await advance(3);
    for(const owner of [borrower,lender]){
     expect((await card(owner,"sharedSupershow")).event).toMatchObject({id:event.showId,status:"CERTIFIED"});

@@ -24,6 +24,7 @@ function element<K extends keyof HTMLElementTagNameMap>(tag:K,text=""){
 }
 
 export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLElement,initial:"TALENT"|"SHARED"|"MEDIA"="TALENT"){
+ if(!trigger.isConnected)return;
  const panel=element("dialog");
  panel.className="ppw-choice-dialog ppw-relations";
  panel.setAttribute("aria-label","Promoter Relations");

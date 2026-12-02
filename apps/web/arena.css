@@ -238,9 +238,7 @@ transition:transform .13s ease,border-color .13s ease,filter .13s ease}
 #game .ppw-belt-tag .ppw-title-engraving-field{fill:#223852;stroke:#adcedb}
 #game .ppw-belt-tag .ppw-title-engraving-inlay{stroke:#c0e3ec}
 #game .ppw-belt-tag .ppw-title-engraving-crown{fill:#effaff;stroke:#a5d6eb}
-/* Existing Backstage selectors include important backgrounds: override deliberately
-   so the lighter thread and inbox both remain legible. */
-html[data-ppw-screen=backstage] #game .ppw-messenger.ppw-messenger-thread,
+/* Preserve the profile's paper surface alongside the dark chat. */
 html[data-ppw-screen=backstage] #game .ppw-messenger.ppw-messenger-profile{
  background:#eef2f7!important;color:#18283d!important;border:1px solid #d5dce7}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-header h1,
@@ -260,10 +258,10 @@ html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-chat .ppw-pers
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-backstage-composer{
  background:#e8eef6!important;border:1px solid #bcc8d9!important}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-backstage-composer-caption{
- color:#425b74!important}
+ color:#a9bfce!important}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-chat
- .ppw-backstage-composer .ppw-persona-button{background:#d6e5f5!important;
- color:#143b64!important;border:1px solid #91b7d4!important}
+ .ppw-backstage-composer .ppw-persona-button{background:#183043!important;
+ color:#edf6ff!important;border:1px solid #426078!important}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-active,
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-history,
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-alternates{

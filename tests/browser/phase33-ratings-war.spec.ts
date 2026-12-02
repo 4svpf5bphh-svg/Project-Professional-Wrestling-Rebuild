@@ -2,10 +2,11 @@ import {test,expect} from "@playwright/test";
 
 /** Public certified TV metrics are shared World facts, but the Business read
  * remains promotion-authenticated. Filters are client-only and never poll. */
-for(const width of [320,390]){
+for(const width of [320,390,430,1280]){
  test("Phase 33 direct Ratings War compares real companies without another Neon read at "+width+"px",async({page},info)=>{
   await page.setViewportSize({width,height:width===320?568:844});
   const methods:string[]=[];
+  const zeroTransfer=width===430;
   const owner={world:{revision:25,name:"PPW",year:1,week:19,phase:"OPEN",
    nextLockEpoch:Date.now()/1000+5000,serverEpoch:Date.now()/1000},
    membership:"ACTIVE",promotion:{id:"mine",name:"CWA",tier:"NATIONAL",cash:5000000,debt:0}};
@@ -31,11 +32,11 @@ for(const width of [320,390]){
     ],
     competitorBroadcasts:[
      {promotionId:"other",name:"North Wrestling",showName:"Uprising",day:2,year:1,week:19,
-      airingHour:20,ratingsWarOpponents:1,ratingsWarChange:-0.2,
+      airingHour:20,ratingsWarOpponents:1,ratingsWarChange:zeroTransfer?0:-0.2,
       householdRating:3.0,estimatedViewers:4300000,networkOfferCode:"BROADCAST_GROWTH",
       isYours:false,humanManaged:false},
      {promotionId:"mine",name:"CWA",showName:"Ascension",day:2,year:1,week:19,
-      airingHour:20,ratingsWarOpponents:1,ratingsWarChange:0.2,
+      airingHour:20,ratingsWarOpponents:1,ratingsWarChange:zeroTransfer?0:0.2,
       householdRating:2.4,estimatedViewers:3800000,networkOfferCode:"BROADCAST_TV",
       isYours:true,humanManaged:true},
      {promotionId:"rival",name:"Another Wrestling Company",showName:"Rumble",day:4,year:1,week:18,
@@ -49,7 +50,13 @@ for(const width of [320,390]){
   await expect(page).toHaveURL(/#\/business\/ratings$/);
   const war=page.locator(".ppw-ratings-war-desk");
   await expect(war.getByRole("heading",{name:"Ratings War"})).toBeVisible();
-   await expect(war.locator(".ppw-v22-ratings-split")).toBeVisible();
+  await expect(war.locator(".ppw-v22-ratings-split")).toBeVisible();
+  const tabFits=await war.getByRole("link",{name:"Ratings War",exact:true}).evaluate(link=>{
+   const range=document.createRange();range.selectNodeContents(link);
+   const label=range.getBoundingClientRect(),tab=link.getBoundingClientRect();
+   return label.left>=tab.left&&label.right<=tab.right;
+  });
+  expect(tabFits).toBe(true);
   const vsBounds=await war.locator(".ppw-ratings-war-faceoff").boundingBox();
   expect(vsBounds).not.toBeNull();
   expect(vsBounds!.y).toBeLessThan(390);
@@ -72,7 +79,9 @@ for(const width of [320,390]){
   await war.getByRole("button",{name:"Compare against North Wrestling"}).click();
   await expect(war.locator(".ppw-ratings-war-result")).toContainText("North Wrestling leads by 0.6 rating points.");
   await expect(war.locator(".ppw-ratings-war-note")).toContainText("HEAD-TO-HEAD");
-  await expect(war.locator(".ppw-ratings-war-impact")).toContainText("YOU GAINED 0.2");
+  await expect(war.locator(".ppw-ratings-war-impact")).toContainText(zeroTransfer?
+   "NO NET AUDIENCE TRANSFER":"YOU GAINED 0.2");
+  if(zeroTransfer)await expect(war.locator(".ppw-ratings-war-raw").first()).toContainText("Before transfer");
   await expect(war.locator('.ppw-ratings-war-rival[data-selected="true"]')).toContainText("North Wrestling");
   await war.getByRole("button",{name:"Networks & sponsors"}).click();
   await expect(page.getByRole("heading",{name:"Commercials",level:1})).toBeVisible();

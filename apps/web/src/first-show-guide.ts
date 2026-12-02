@@ -48,6 +48,11 @@ export function guideStep(overview:PlayerWorldOverview,progress:FirstShowProgres
   text:"A programme connects matches and angles across shows. Start one for a story you want to develop, or go straight to booking.",
   label:"Explore programmes",section:"programmes" as const,optional:true,
  };
+ if(!shows.length)return {
+  title:"Schedule your first show",
+  text:"In Planner, pick an available date and venue. Then open the show to book your card.",
+  label:"Open Planner",section:"planner" as const,
+ };
  return {
   title:"Book and confirm your card",
   text:"Choose this week’s event, add participants and finishes to the running order, then confirm your card before World Lock.",

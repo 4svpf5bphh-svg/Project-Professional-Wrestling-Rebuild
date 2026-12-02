@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {awardAiCommercialPartners,type AiCommercialCandidate}
+import {awardAiCommercialPartners as award,type AiCommercialCandidate}
  from "../src/domain/commercial-ai-market.js";
 const candidate=(promotion_id:string,averageTvRating:number,
  averageCrowd:number,overrides:Partial<AiCommercialCandidate>={}):
@@ -10,6 +10,10 @@ const candidate=(promotion_id:string,averageTvRating:number,
  completedShows:5,averageCrowd,recentTvEpisodes:3,averageTvRating,
  ...overrides
 });
+const context={worldId:"market",worldSeed:"8213",year:1,week:4};
+const awardAiCommercialPartners=(candidates:readonly AiCommercialCandidate[],occupied:ReadonlySet<string>)=>
+ award(candidates,occupied,context);
+
 test("AI exclusive bidders compete on certified audience, not name order",()=>{
  const small=candidate("a-weak",.15,66);
  const strong=candidate("z-strong",.43,84);
@@ -42,7 +46,7 @@ test("one unverified TV outlier does not steal the next partner slot",()=>{
  assert.equal(awarded.find(a=>a.offer.kind==="BROADCAST")?.promotion.promotion_id,
   "b-certified");
 });
-test("fair alphabetical tie-breaking and sponsor personality remain deterministic",()=>{
+test("seeded tie-breaking and sponsor preferences remain deterministic",()=>{
  const east=candidate("east",.2,77,{recentTvEpisodes:0,averageTvRating:null});
  const west=candidate("west",.2,77,{recentTvEpisodes:0,averageTvRating:null});
  const a=awardAiCommercialPartners([west,east],new Set());
