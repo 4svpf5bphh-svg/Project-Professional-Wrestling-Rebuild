@@ -16,8 +16,9 @@ test("only explicit active links provide segment feud heat and repetition",async
      participants:[{personId:"a",contractId:"c"}]}
    }] as unknown as T[];
    if(sql.includes("FROM ppw_programme_match_activities"))return [
-    {slot_id:"angle",programme_id:"rivalry",status:"ACTIVE",heat:90,repetition:4},
-    {slot_id:"angle",programme_id:"ended",status:"COMPLETED",heat:100,repetition:20},
+    {slot_id:"angle",programme_id:"rivalry",status:"ACTIVE",heat:90,repetition:61},
+    {slot_id:"angle",programme_id:"ended",status:"COMPLETED",heat:100,repetition:100,
+     payoff:"FINAL_CHAPTER",earned:true},
    ] as unknown as T[];
    if(sql.includes("FROM ppw_people"))return [{
     person_id:"a",name:"Wrestler A",popularity:65,presentation:60,momentum:60,
@@ -27,4 +28,5 @@ test("only explicit active links provide segment feud heat and repetition",async
  const result=await readCanonicalSegmentContexts(pool,scope);
  assert.equal(result[0]!.storylineHeat,90);
  assert.equal(result[0]!.repetitionCount,4);
+ assert.equal(result[0]!.earnedFinale,false);
 });
