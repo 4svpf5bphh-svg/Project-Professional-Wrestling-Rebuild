@@ -1,43 +1,86 @@
 import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js";
+import type {HostSection} from "../../../src/web/host-navigation.js";
+
+export type FirstShowStep="roster"|"contracts"|"programmes";
+export interface FirstShowProgress {
+ start:number;
+ visited:FirstShowStep[];
+ done:boolean;
+}
+
+export function guideStep(overview:PlayerWorldOverview,progress:FirstShowProgress){
+ const {promotion,world}=overview;
+ if(!promotion||progress.done)return null;
+ const latest=promotion.latestShows?.find(show=>(show.year-1)*52+show.week>=progress.start);
+ if(latest)return {
+  title:"Read your first results",
+  text:"See the certified finishes, crowd response and business receipts in Ringside.",
+  label:"Open show results",showId:latest.showId,
+ };
+ if(world.phase!=="OPEN")return {
+  title:"World Lock",
+  text:"World Lock closes editing and settles shared dates and venues before publishing everyone’s results.",
+  label:"World readiness",section:"admin" as const,
+ };
+ const shows=(promotion.upcomingShows??[]).filter(show=>show.year===world.year&&show.week===world.week);
+ if(shows.length&&shows.every(show=>show.ready||show.status==="SUBMITTED"))return {
+  title:"Your card is confirmed",
+  text:"The operator starts World Lock manually. Check Home for publication, then open your certified results.",
+  label:"World readiness",section:"admin" as const,
+ };
+ if(!progress.visited.includes("roster"))return {
+  title:"Meet your roster",
+  text:"Popularity reflects established appeal, recognition is how widely a wrestler is known, and overness is how strongly crowds respond now.",
+  label:"View roster",section:"roster" as const,
+ };
+ if(!progress.visited.includes("contracts"))return {
+  title:"Check contracts and availability",
+  text:"Appearance fees are charged when a wrestler works. Guaranteed terms carry a wage commitment. Check remaining dates and medical clearance before booking.",
+  label:"Open Contract Desk",section:"contracts" as const,
+ };
+ if(!progress.visited.includes("programmes")&&!promotion.attention?.programme)return {
+  title:"Plan an optional programme",
+  text:"A programme connects matches and angles across shows. Start one for a story you want to develop, or go straight to booking.",
+  label:"Explore programmes",section:"programmes" as const,optional:true,
+ };
+ return {
+  title:"Book and confirm your card",
+  text:"Choose this week’s event, add participants and finishes to the running order, then confirm your card before World Lock.",
+  label:"Open Booking Room",section:"book" as const,
+ };
+}
 
 interface GuidePort {
- book(): void;
- showtime?: () => void;
- dismiss(): void;
+ open(section:HostSection):void;
+ results(showId:string):void;
+ skipProgramme():void;
+ dismiss():void;
+ canCheckReadiness:boolean;
 }
 
 export function renderFirstShowGuide(
- root: HTMLElement, overview: PlayerWorldOverview, port: GuidePort,
+ root:HTMLElement,overview:PlayerWorldOverview,progress:FirstShowProgress,port:GuidePort,
 ){
- const {promotion,world}=overview;
- if(!promotion||promotion.latestShow||(promotion.latestShows?.length??0)>0){
-  root.remove();return;
- }
-
- const shows=(promotion.upcomingShows??[]).filter(show=>show.year===world.year&&show.week===world.week);
- const ready=shows.length>0&&shows.every(show=>show.ready||show.status==="SUBMITTED");
- const processing=world.phase!=="OPEN";
+ const step=guideStep(overview,progress);
+ if(!step){root.remove();return;}
  const heading=document.createElement("h2");
- heading.textContent="Your first show";
+ heading.textContent="Your first show · "+step.title;
  const guidance=document.createElement("p");
- guidance.textContent=processing?
-  "The World is processing this week. Open Results after it publishes.":
-  ready?"Your saved card is ready. The World checks shared venues and talent before certifying results.":
-   "Choose an event in Book, set its date and venue, then cast your opener and choose the finish. Save the card and mark it ready.";
-
- const dismiss=document.createElement("button");
- dismiss.type="button";dismiss.className="ppw-first-show-dismiss";
- dismiss.textContent="×";dismiss.setAttribute("aria-label","Dismiss first show guide");
- dismiss.onclick=port.dismiss;
-
+ guidance.textContent=step.text;
+ const button=(label:string,action:()=>void,className:string)=>{
+  const control=document.createElement("button");
+  control.type="button";control.className=className;control.textContent=label;control.onclick=action;
+  return control;
+ };
+ const dismiss=button("×",port.dismiss,"ppw-first-show-dismiss");
+ dismiss.setAttribute("aria-label","Dismiss first show guide");
  root.className="ppw-first-show";
  root.setAttribute("aria-label","First show guide");
  root.replaceChildren(heading,guidance,dismiss);
- const action=processing||ready?port.showtime:port.book;
- if(action){
-  const next=document.createElement("button");
-  next.type="button";next.className="ppw-first-show-action";
-  next.textContent=processing||ready?"World readiness":"Open Booking Room";
-  next.onclick=action;root.append(next);
+ if(step.showId)root.append(button(step.label,()=>port.results(step.showId!),"ppw-first-show-action"));
+ else if(step.section&&(step.section!=="admin"||port.canCheckReadiness)){
+  const section=step.section;
+  root.append(button(step.label,()=>port.open(section),"ppw-first-show-action"));
  }
+ if(step.optional)root.append(button("Skip to booking",port.skipProgramme,"ppw-first-show-action ppw-first-show-skip"));
 }

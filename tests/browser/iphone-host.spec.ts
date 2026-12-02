@@ -850,7 +850,7 @@ test("Home reminders open the unfinished card and unread locker room directly",a
  // Card editing stays task-focused; the existing contextual Planner return
  // replaces the retired Management Tools accordion.
  await expect(page.locator("details.ppw-management-menu")).toHaveCount(0);
- await page.getByRole("button",{name:"← Planner"}).click();
+ await page.getByRole("button",{name:"← Back"}).click();
  await expect(page).toHaveURL(/#\/planner$/);
  await expect(page.getByRole("heading",{name:"Show Planner"})).toBeVisible();
  await expect.poll(()=>methods).toEqual(["overview","planner","load","planner"]);
@@ -1831,7 +1831,7 @@ test("iPhone restores the exact premium card instead of reopening the weekly sho
  await expect(page.locator(".ppw-card-show-copy").getByText("The Big Event")).toBeVisible();
  expect(selected).toEqual(["premium","premium"]);
  expect(page.url()).not.toContain("premium");
- await page.getByRole("button",{name:"← Planner"}).click();
+ await page.getByRole("button",{name:"← Back"}).click();
  await expect(page).toHaveURL(/#\/planner$/);
  await expect(page.getByRole("heading",{name:"Show Planner"})).toBeVisible();
 });
@@ -1981,7 +1981,7 @@ test("iPhone unsaved show authorship survives browser back and can be deliberate
  await page.getByRole("button",{name:"Discard unsaved edits"}).click();
  await expect(page.getByText("Unsaved changes")).toHaveCount(0);
  await expect(page.getByText("18 / 120 min")).toBeVisible();
- await page.getByRole("button",{name:"← Planner"}).click();
+ await page.getByRole("button",{name:"← Back"}).click();
  await expect(page).toHaveURL(/#\/planner$/);
  expect(calls).not.toContain("save");
 });

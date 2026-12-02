@@ -334,6 +334,7 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
  }
  const port:CardEditorPort={
   onDraftChange,
+  back:onReturnToPlanner,
   focusProgrammeId,
   focusProgrammeIdeaKind:focusProgrammeIdeaKind as CardEditorPort["focusProgrammeIdeaKind"],
   focusBlueprintBeat,
@@ -359,7 +360,7 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
    call("planProgrammeFinale",{requestId,expectedRevision,programmeId,
     targetShowId:showId,targetSlotId:slotId,payoff}),
   openPlanner:()=>{
-   if(onReturnToPlanner){onReturnToPlanner();return;}
+   if(onNavigate){onNavigate("planner");return;}
    // A reminder can enter directly at #/planner/card. Leaving that
    // one-time action must clear the focus route or a later reload would
    // unexpectedly jump back into the same card.
@@ -1119,8 +1120,8 @@ export function mountPersonaPage(root:HTMLElement,scope:Scope,
  */
 export function mountPlannerPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
  openUnfinishedCard=false,initialTarget?:import("../ui/world-calendar.js").CalendarPlanningTarget,
- onOpenBooking?:(draftId:string,programmeId?:string)=>void,
- focusedProgrammeId?:string){
+ onOpenBooking?:(draftId:string,programmeId?:string,replaceEntry?:boolean)=>void,
+ focusedProgrammeId?:string,bookThisWeek=false){
  const call=createCardClient(scope);
  const port:PlannerPort={
   load:()=>call("planner"),
@@ -1135,14 +1136,14 @@ export function mountPlannerPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
   // contract terms rather than returning the player to World Home.
   openDeals:target=>mountBusinessDesk(root,businessPort(root,scope,call,
    ()=>mountPlannerPage(root,scope,onBack,false,target,onOpenBooking)),"COMMERCIAL"),
-  openCard:(draftId,programmeId)=>onOpenBooking?onOpenBooking(draftId,programmeId):
+  openCard:(draftId,programmeId,replaceEntry)=>onOpenBooking?onOpenBooking(draftId,programmeId,replaceEntry):
    mountBookingPage(root,{...scope,showId:draftId},
     undefined,undefined,undefined,programmeId),
   openCalendar:()=>mountCalendarPage(root,scope,
    ()=>mountPlannerPage(root,scope,onBack,false,undefined,onOpenBooking),onOpenBooking)
  };
  return mountPlanner(root,port,onBack,openUnfinishedCard,initialTarget,
-  focusedProgrammeId);
+  focusedProgrammeId,bookThisWeek);
 }
 
 /** Show identity recurrence editor; no private rival draft plans are exposed. */

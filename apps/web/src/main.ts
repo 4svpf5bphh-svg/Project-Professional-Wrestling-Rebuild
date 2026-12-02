@@ -44,17 +44,19 @@ import "../arena-pulse-management-v22.css";
 import "../../../src/ui/history-v22.css";
 import {managementArtwork} from "../../../src/ui/v22-management-art.js";
 import {closeCinematic,cinematicPreferences,cinematicsEnabled,playCinematic} from "../../../src/ui/cinematic-player.js";
-import {renderFirstShowGuide} from "./first-show-guide.js";
+import {guideStep,renderFirstShowGuide,type FirstShowProgress,type FirstShowStep} from "./first-show-guide.js";
 import {controlBar,controlHero,mountNotifications,unreadNotificationCount} from "../../../src/ui/control-v22.js";
 import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js";
+import type {AvailablePromotion} from "../../../src/db/available-promotions.js";
+import {commercialCompanyName} from "../../../src/domain/commercial-offers.js";
+import {formatDollars} from "../../../src/ui/money-format.js";
 
 type SessionView={
  worldId:string;playerId:string;ownerName?:string|null;csrfToken:string;
  overview:PlayerWorldOverview;
  canManualAdvance?:boolean;canAiBenchmark?:boolean;
  unseenLegendReveal?:boolean;
- availablePromotions:{id:string;name:string;tier:string;
-  homeMarketName?:string|null;rosterSize?:number}[];
+ availablePromotions:AvailablePromotion[];
 };
 const game=document.querySelector<HTMLElement>("#game")!;
 const account=document.querySelector<HTMLElement>("#account")!;
@@ -203,7 +205,7 @@ function openSection(section:HostSection,focus?:HomeAttentionFocus,personId?:str
  * its exact card, including a second PPV. World and promotion must still match.
  * No player, contract, or show identity appears in the shareable URL.
  */
-function openBooking(showId:string,focus?:ProgrammeBookingFocus|null){
+function openBooking(showId:string,focus?:ProgrammeBookingFocus|null,replaceEntry=false){
  if(!session?.overview.promotion)return;
  const worldId=session.worldId,promotionId=session.overview.promotion.id;
  const validFocus=focus&&focus.worldId===worldId&&
@@ -212,7 +214,9 @@ function openBooking(showId:string,focus?:ProgrammeBookingFocus|null){
  bookingDirty=false;activeBooking=state;
  if(location.hash===plannerCardHash)
   history.replaceState(null,"",hostSectionHash("planner"));
- history.pushState(state,"",hostSectionHash("card"));
+ if(replaceEntry)
+  history.replaceState({...history.state,...state},"",hostSectionHash("card"));
+ else history.pushState(state,"",hostSectionHash("card"));
  renderSection(true);
 }
 
@@ -485,11 +489,29 @@ async function offerUnseenLegendReveals(scope:CardSessionScope,view:HTMLElement)
   // authenticated sign-in retries it without a provider call or timer.
  }
 }
-let firstShowGuideKey:string|null=null;
+const guideMemory=new Map<string,FirstShowProgress>();
+const guideKeyFor=(scope:SessionView,promotionId:string)=>
+ JSON.stringify(["ppw-first-show",scope.worldId,scope.playerId,promotionId]);
+function storeGuide(key:string,progress:FirstShowProgress){
+ guideMemory.set(key,progress);
+ try{localStorage.setItem(key,JSON.stringify(progress));}catch{/* Browser storage is optional. */}
+}
+function readGuide(key:string){
+ const local=guideMemory.get(key);
+ if(local)return local;
+ try{
+  const data=JSON.parse(localStorage.getItem(key)??"null") as FirstShowProgress|null;
+  if(data&&Number.isSafeInteger(data.start)&&typeof data.done==="boolean"&&Array.isArray(data.visited)){
+   guideMemory.set(key,data);return data;
+  }
+ }catch{/* Browser storage is optional. */}
+ return null;
+}
 function showFirstShowGuideFor(promotionId:string){
  if(!session)return;
- firstShowGuideKey=JSON.stringify(["ppw-first-show",session.worldId,session.playerId,promotionId]);
- try{sessionStorage.setItem(firstShowGuideKey,"1");}catch{/* Browser storage is optional. */}
+ const key=guideKeyFor(session,promotionId);
+ const {year,week}=session.overview.world;
+ if(!readGuide(key))storeGuide(key,{start:(year-1)*52+week,visited:[],done:false});
 }
 function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  if(!session?.overview?.promotion)return;
@@ -522,7 +544,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  renderedHash=location.hash;
  lastRenderedSection=section;
  if(section!=="card"){bookingDirty=false;activeBooking=null;}
- if(section!=="card"&&section!=="planner"){
+ if(section!=="card"&&section!=="planner"&&section!=="book"){
   clearBookingFocus();clearTitleChallengeFocus();
  }
  const backstageThread=section==="backstage"?pendingBackstageThread:null;
@@ -579,18 +601,23 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   history.pushState(resultsHistoryState(scope.worldId,scope.promotionId,showId),"",hostSectionHash("results"));
   renderSection(true);
  };
- const guideKey=JSON.stringify(["ppw-first-show",session.worldId,session.playerId,scope.promotionId]);
+ const guideKey=guideKeyFor(session,scope.promotionId);
+ const completeGuideVisit=(step:FirstShowStep)=>{
+  const progress=readGuide(guideKey);
+  if(progress&&!progress.done&&!progress.visited.includes(step))
+   storeGuide(guideKey,{...progress,visited:[...progress.visited,step]});
+ };
+ if(section==="roster"||section==="contracts"||section==="programmes")completeGuideVisit(section);
  const guide=el("aside");
  const updateGuide=(overview:PlayerWorldOverview)=>{
-  let enabled=firstShowGuideKey===guideKey;
-  try{enabled||=sessionStorage.getItem(guideKey)==="1";}catch{/* Browser storage is optional. */}
-  if(!enabled)return;
+  const progress=readGuide(guideKey);
+  if(!progress||progress.done)return;
   if(!guide.isConnected)view.before(guide);
-  renderFirstShowGuide(guide,overview,{
-   book:()=>openSection("planner"),showtime:openShowtime,
+  renderFirstShowGuide(guide,overview,progress,{
+   open:openSection,results:openResults,canCheckReadiness:!!openShowtime,
+   skipProgramme:()=>{completeGuideVisit("programmes");openSection("book");},
    dismiss:()=>{
-    firstShowGuideKey=null;
-    try{sessionStorage.removeItem(guideKey);}catch{/* Browser storage is optional. */}
+    storeGuide(guideKey,{...progress,done:true});
     guide.remove();view.focus({preventScroll:true});
    }
   });
@@ -639,16 +666,17 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    async()=>{await offerUnseenLegendReveals(scope,view);},openResults,
    openBooking,initialOverview,openShowtime);break;
   }
-  case "planner":{
-   const storyFocus=consumeProgrammeBookingFocus(scope.worldId,scope.promotionId);
+  case "book":case "planner":{
+   const storyFocus=section==="planner"?consumeProgrammeBookingFocus(scope.worldId,scope.promotionId):null;
    mountPlannerPage(view,scope,back,
     location.hash===plannerCardHash||!!storyFocus,
     storyFocus?.bookedDraft?{...storyFocus.bookedDraft,seriesId:""}:undefined,
-    (showId,programmeId)=>openBooking(showId,
-     storyFocus&&(!programmeId||storyFocus.programmeId===programmeId)?
+    (showId,programmeId,replaceEntry)=>{
+     if(!view.isConnected)return;
+     openBooking(showId,storyFocus&&(!programmeId||storyFocus.programmeId===programmeId)?
       storyFocus:programmeId?{worldId:scope.worldId,
-       promotionId:scope.promotionId,programmeId}:null),
-    storyFocus?.programmeId);
+       promotionId:scope.promotionId,programmeId}:null,replaceEntry);
+    },storyFocus?.programmeId,section==="book");
    break;
   }
   case "card":{
@@ -721,6 +749,9 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   case "calendar":mountCalendarPage(view,scope,back,openBooking);break;
   case "results":{
     const showId=readResultsHistory(history.state,scope.worldId,scope.promotionId);
+   const progress=readGuide(guideKey);
+   if(showId&&progress&&guideStep(session.overview,progress)?.showId===showId)
+    storeGuide(guideKey,{...progress,done:true});
     if(showId)void mountResultsPage(view,{...scope,showId},back,"previous screen",{
      weekShows:session.overview.promotion.latestShows,openShow:openResults,openArchive:()=>openSection("results"),
     });
@@ -1028,6 +1059,11 @@ function showClaim(){
   if(p.homeMarketName)facts.append(el("span","","Home territory · "+p.homeMarketName));
   if(typeof p.rosterSize==="number"&&p.rosterSize>=0)
    facts.append(el("span","",p.rosterSize.toLocaleString("en-GB")+" signed wrestlers"));
+  if(p.standing>0)facts.append(el("span","","World standing · "+p.standing+" of "+p.promotionCount));
+  if(typeof p.startingCash==="number")facts.append(el("span","","Starting cash · "+formatDollars(p.startingCash)));
+  if(p.rosterHighlights?.length)facts.append(el("span","","Featured talent · "+p.rosterHighlights.join(", ")));
+  if(p.championships?.length)facts.append(el("span","","Championships · "+p.championships.join(", ")));
+  if(p.broadcastNetwork)facts.append(el("span","","Broadcast · "+commercialCompanyName(p.broadcastNetwork)));
   if(facts.childElementCount)identity.append(facts);
   item.append(identity);
   item.append(button("Run this promotion",async()=>{

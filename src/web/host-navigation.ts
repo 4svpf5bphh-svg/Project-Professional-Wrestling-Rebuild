@@ -7,6 +7,7 @@ export const HOST_SECTIONS=[
  {id:"notifications",label:"Notifications",glyph:"◉"},
  {id:"achievements",label:"Achievements",glyph:"✦"},
  {id:"planner",label:"Plan",glyph:"P",primary:true},
+ {id:"book",label:"Book this week",glyph:"P"},
  {id:"card",label:"The Card",glyph:"▤"},
  {id:"roster",label:"Talent",glyph:"T",primary:true},
  {id:"career",label:"Career Development",glyph:"✦"},
@@ -72,7 +73,7 @@ export const hostSectionHash=(section:HostSection)=>"#/"+section;
 
 export const HOST_PRIMARY_NAV=[
  {key:"home",label:"Home",landing:"home",sections:["home"]},
- {key:"book",label:"Book",landing:"planner",sections:["planner","card","calendar","programmes","showtime","gorilla"]},
+ {key:"book",label:"Book",landing:"book",sections:["book","planner","card","calendar","programmes","showtime","gorilla"]},
  {key:"roster",label:"Roster",landing:"roster",
   sections:["roster","career","market","contracts","championships","tournaments","teams","stables","connections"]},
  {key:"world",label:"World",landing:"industry",

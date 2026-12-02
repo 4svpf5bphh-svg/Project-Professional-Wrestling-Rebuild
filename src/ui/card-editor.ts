@@ -96,6 +96,7 @@ export interface CardEditorPort{
   programmeId:string;showId:string;slotId:string;payoff:ProgrammePayoff}):Promise<unknown>;
  /** Notify the host only when the active editor has locally unsaved authorship. */
  onDraftChange?(dirty:boolean):void;
+ back?():void;
  openPlanner?():void;
  openProgrammes?():void;
  openChampionships?():void;
@@ -204,6 +205,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   return entry.promise;
  }
  let pendingRequestId:string|null=null;
+ let pendingConfirmation:{requestId:string;revision:number}|null=null;
  let needsRevisionRefresh=false;
  let stableChoices:{stableId:string;name:string;members?:{
   personId:string;contractId:string;name:string}[]}[]|null=null;
@@ -782,8 +784,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  function edit(match:EditorMatch,patch:Partial<EditorMatch>){
   setMatch(match.slotId,{...match,...patch});
  }
- async function save(){
+ async function save(alsoConfirm=false){
   if(!mutable()||!view||needsRevisionRefresh)return;
+  let savedRevision:number|null=null;
   try{
    if(inProgressWizards.size)
     throw new Error("Complete or cancel the open booking before saving the running order.");
@@ -827,12 +830,21 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    if(result.status!=="APPLIED"&&result.status!=="REPLAYED")
     throw new Error("The booking command was not confirmed. Keep your draft and retry.");
    const previous=result.status;
-   if(await load())
+   if(await load()){
+    savedRevision=result.revision;
     success=previous==="REPLAYED"?"Booking already saved":"Show card saved";
-   else
+   }else
     error="The booking was accepted, but its refreshed card could not load. Retry without changing your selections.";
   }catch(e){error=errorText(e);}
   finally{saving=false;render();}
+  if(alsoConfirm&&savedRevision!==null){
+   // Another tab can replace the saved card before the refresh returns.
+   // Confirm only the exact World revision returned by this save receipt.
+   if(view?.worldRevision!==savedRevision){
+    error="Draft saved. The World has changed. Review the current card before confirming.";
+    render();
+   }else await confirm(true);
+  }
  }
  /** Finales are only authoritatively planned after this exact angle is saved
   * and linked to an active Programme. A failed network response replays the
@@ -968,22 +980,34 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    record(response,Boolean(error)||response.toLowerCase().includes("declined"));
   }
  }
- async function confirm(){
+ async function confirm(draftSaved=false){
   if(!mutable()||!view||dirty||view.ready||!port.confirmReady)return;
   saving=true;error="";success="";render();
   try{
-   const response=await port.confirmReady({requestId:crypto.randomUUID(),
-    expectedRevision:view.worldRevision});
+   const revision=view.worldRevision;
+   if(pendingConfirmation?.revision!==revision)
+    pendingConfirmation={requestId:crypto.randomUUID(),revision};
+   const response=await port.confirmReady({
+    requestId:pendingConfirmation.requestId,expectedRevision:revision,
+   });
    const loaded=await load();
-   if(response.status==="STALE")
+   if(response.status==="STALE"){
+    pendingConfirmation=null;
     error="The show has changed. Review the latest lineup and confirm again.";
-   else if(!loaded)
+   }else if(!loaded)
     error="Confirmation response received but the card could not refresh. Reload and verify readiness.";
-   else if(response.status==="APPLIED"||response.status==="REPLAYED")
+   else if(response.status==="APPLIED"||response.status==="REPLAYED"){
+    pendingConfirmation=null;
     success="Your card is confirmed for the weekly deadline";
-   else error="The show was not confirmed. Review and try again.";
+   }else{
+    pendingConfirmation=null;
+    error="The show was not confirmed. Review and try again.";
+   }
   }catch(e){error=errorText(e);}
-  finally{saving=false;render();}
+  finally{
+   if(draftSaved&&error)error="Draft saved. "+error;
+   saving=false;render();
+  }
  }
  let pickerOpener:string|null=null;
  let activeEditShade:HTMLElement|null=null;
@@ -1021,8 +1045,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   heading.append(el("span","ppw-pulse-booking-kicker","CREATIVE / SHOW PRODUCTION"),title);
   if(port.openPlanner){const links=el("div","ppw-v22-booking-links");links.append(button("Production board →",()=>port.openPlanner?.(),dirty||saving));heading.append(links);}
   bookingNav.append(heading);
-  if(port.openPlanner)bookingNav.append(button("← Planner",()=>port.openPlanner?.(),
-   dirty||saving,"ppw-card-back"));
+  if(port.back||port.openPlanner)bookingNav.append(button(port.back?"← Back":"← Planner",
+   ()=> (port.back??port.openPlanner)?.(),saving,"ppw-card-back"));
   top.append(bookingNav);
   if(dirty&&needsRevisionRefresh&&!saving)
    top.append(button("Refresh booking status (keep edits)",()=>{
@@ -3389,9 +3413,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   foot.append(button(saving?"Saving…":dirty?"Save changes":"Save card",()=>{void save();},
     !mutable()||needsRevisionRefresh||needsMatch||wizardOpen,"ppw-primary"));
   if(port.confirmReady)foot.append(button(
-   view.ready?"Confirmed":"Confirm show",
-   ()=>{void confirm();},
-   !mutable()||dirty||view.ready||needsMatch||wizardOpen,"ppw-confirm"));
+   dirty?"Save & confirm show":view.ready?"Confirmed":"Confirm show",
+   ()=>{if(dirty)void save(true);else void confirm();},
+   !mutable()||needsRevisionRefresh||(!dirty&&view.ready)||needsMatch||wizardOpen,"ppw-confirm"));
   if(needsMatch&&committedSegments.length){
    const guidance=el("small","ppw-card-save-hint",
     "Add and complete a match to enable saving. An angle-only show cannot be submitted.");
