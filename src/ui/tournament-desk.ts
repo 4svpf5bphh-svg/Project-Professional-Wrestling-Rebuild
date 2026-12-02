@@ -12,7 +12,7 @@ type Heritage=View["heritage"][number];
 type Result=Awaited<ReturnType<typeof createTournament>>;
 type CancelResult=Awaited<ReturnType<typeof cancelTournament>>;
 export interface TournamentPort{
- loadTournaments():Promise<View>;
+ loadTournaments(selectedId?:string):Promise<View>;
  createTournament(input:{requestId:string;expectedRevision:number;
   name:string;division:"MEN"|"WOMEN";entrants:string[];
   championshipId:string|null;format?:TournamentFormat}):Promise<Result>;
@@ -32,11 +32,11 @@ const button=(label:string,click:()=>void)=>{
  x.type="button";x.onclick=click;return x;
 };
 export async function mountTournamentDesk(root:HTMLElement,
- port:TournamentPort,onBack:()=>void){
+ port:TournamentPort,onBack:()=>void,selectedId?:string){
  root.classList.add("ppw-editor","ppw-tournament-desk");
  root.replaceChildren(el("p","ppw-muted","Opening your tournament brackets…"));
  let view:View;
- try{view=await port.loadTournaments();}
+ try{view=await port.loadTournaments(selectedId);}
  catch(e){root.replaceChildren(button("← Promotion",onBack),
   el("p","ppw-alert ppw-error",e instanceof Error?e.message:"Unable to load tournaments"));return;}
  const head=el("header","ppw-title-hero");
@@ -78,7 +78,7 @@ export async function mountTournamentDesk(root:HTMLElement,
   if(seriesIndex<3)history.append(item);else older.append(item);
  }
  if(older.children.length>1)history.append(older);
- if((view.heritage??[]).length>12)history.append(el("p","ppw-muted",
+ if(view.heritageTruncated||(view.heritage??[]).length>12)history.append(el("p","ppw-muted",
   "Showing 12 tournament series from the recent history window."));
  if(!view.heritage?.length)history.append(el("p","ppw-muted",
   "Complete a tournament to begin your promotion's record book."));
@@ -89,6 +89,7 @@ export async function mountTournamentDesk(root:HTMLElement,
   const tags=t.format==="TAG_ELIMINATION";
   const entrants=tags?" teams":" wrestlers";
   const card=el("article","ppw-tournament-card");
+  if(t.tournamentId===selectedId)card.dataset.focusedTournament="true";
   card.append(el("span","ppw-eyebrow",
    t.status==="COMPLETE"?"TOURNAMENT COMPLETE":
     t.status==="CANCELLED"?"TOURNAMENT CANCELLED":"TOURNAMENT IN PROGRESS"),
@@ -96,56 +97,63 @@ export async function mountTournamentDesk(root:HTMLElement,
    el("p","ppw-muted","Year "+(Math.floor(t.createdWeekIndex/52)+1)+
     " · "+t.entrantsCount+entrants+" · "+t.division+
     " · "+(t.championshipName?(block?"Title opportunity at ":"Prize: ")+t.championshipName:"Tournament honours")));
-  const progress=t.bouts.filter(b=>b.resolvedWeekIndex!=null||!!b.winnerPersonId||!!b.winnerTeamId).length;
-  card.append(el("p","ppw-muted",progress+" / "+t.bouts.length+
-   " certified tournament matches"));
-  const meter=document.createElement("progress");
-  meter.className="ppw-pulse-tournament-progress";meter.max=Math.max(1,t.bouts.length);meter.value=progress;
-  meter.setAttribute("aria-label",t.name+" certified match progress");card.append(meter);
-  if(block&&t.standings){
-   const standing=el("div","ppw-tournament-standings");
-   standing.append(el("h3","","Block standings"),el("p","ppw-muted",roundRobinRules));
-   const table=document.createElement("table");
-   table.setAttribute("aria-label",t.name+" standings");
-   const head=table.createTHead().insertRow();
-   for(const label of ["Entrant","W–D–L","Pts"]){
-    const cell=el("th","",label);
-    cell.setAttribute("scope","col");head.append(cell);
+  if(t.detailsLoaded===false){
+   const open=button("Load recorded fixtures",()=>{void mountTournamentDesk(root,port,onBack,t.tournamentId);});
+   open.setAttribute("aria-label","Load recorded fixtures for "+t.name);
+   card.append(open);
+  }else{
+   const progress=t.bouts.filter(b=>b.resolvedWeekIndex!=null||!!b.winnerPersonId||!!b.winnerTeamId).length;
+   card.append(el("p","ppw-muted",progress+" / "+t.bouts.length+
+    " certified tournament matches"));
+   const meter=document.createElement("progress");
+   meter.className="ppw-pulse-tournament-progress";meter.max=Math.max(1,t.bouts.length);meter.value=progress;
+   meter.setAttribute("aria-label",t.name+" certified match progress");card.append(meter);
+   if(block&&t.standings){
+    const standing=el("div","ppw-tournament-standings");
+    standing.append(el("h3","","Block standings"),el("p","ppw-muted",roundRobinRules));
+    const table=document.createElement("table");
+    table.setAttribute("aria-label",t.name+" standings");
+    const head=table.createTHead().insertRow();
+    for(const label of ["Entrant","W–D–L","Pts"]){
+     const cell=el("th","",label);
+     cell.setAttribute("scope","col");head.append(cell);
+    }
+    const body=table.createTBody();
+    for(const row of t.standings){
+     const line=body.insertRow();
+     line.insertCell().textContent=row.name;
+     line.insertCell().textContent=row.wins+"–"+row.draws+"–"+row.losses+
+      (row.noContests?" · "+row.noContests+" NC":"");
+     line.insertCell().textContent=String(row.points);
+    }
+    standing.append(table);card.append(standing);
    }
-   const body=table.createTBody();
-   for(const row of t.standings){
-    const line=body.insertRow();
-    line.insertCell().textContent=row.name;
-    line.insertCell().textContent=row.wins+"–"+row.draws+"–"+row.losses+
-     (row.noContests?" · "+row.noContests+" NC":"");
-    line.insertCell().textContent=String(row.points);
+   const rounds=t.status==="ACTIVE"&&!block?card:
+    el("details","ppw-tournament-archived-rounds");
+   if(rounds!==card){
+    rounds.append(el("summary","",(block?"View block fixtures":"View recorded bracket")+" ("+t.bouts.length+" matches)"));
+    (rounds as HTMLDetailsElement).open=t.tournamentId===selectedId;
+    card.append(rounds);
    }
-   standing.append(table);card.append(standing);
-  }
-  const rounds=t.status==="ACTIVE"&&!block?card:
-   el("details","ppw-tournament-archived-rounds");
-  if(rounds!==card){
-   rounds.append(el("summary","",(block?"View block fixtures":"View recorded bracket")+" ("+t.bouts.length+" matches)"));
-   card.append(rounds);
-  }
-  for(const bout of t.bouts){
-   const round=bout.boutNo;
-   const row=el("div","ppw-tournament-bout");
-   row.append(el("small","",block?"ROUND "+bout.round:tournamentBoutLabel(t.entrantsCount,round).toUpperCase()),
-    el("strong","",(bout.nameA??(t.entrantsCount===8&&round<7?
-      "Awaiting quarterfinal winner":"Awaiting first finalist"))+" vs "+
-     (bout.nameB??(t.entrantsCount===8&&round<7?
-      "Awaiting quarterfinal winner":"Awaiting second finalist"))),
-    el("span","",bout.winnerName?"Winner: "+bout.winnerName:
-     bout.resolvedWeekIndex!=null?bout.noContest?"Medical no-contest":"Time-limit draw":
-     bout.showId?"Booked — awaiting certified show":
-     bout.personA&&bout.personB?
-      block&&t.bouts.some(b=>b.round!==null&&bout.round!==null&&b.round<bout.round&&b.resolvedWeekIndex==null)?
-       "Waiting for the earlier round":"Check availability in Booking":
+   for(const bout of t.bouts){
+    const round=bout.boutNo;
+    const row=el("div","ppw-tournament-bout");
+    row.append(el("small","",block?"ROUND "+bout.round:tournamentBoutLabel(t.entrantsCount,round).toUpperCase()),
+     el("strong","",(bout.nameA??(t.entrantsCount===8&&round<7?
+       "Awaiting quarterfinal winner":"Awaiting first finalist"))+" vs "+
+      (bout.nameB??(t.entrantsCount===8&&round<7?
+       "Awaiting quarterfinal winner":"Awaiting second finalist"))),
+     el("span","",bout.winnerName?"Winner: "+bout.winnerName:
+      bout.resolvedWeekIndex!=null?bout.noContest?"Medical no-contest":"Time-limit draw":
+      bout.showId?"Booked — awaiting certified show":
+      bout.personA&&bout.personB?
+       block&&t.bouts.some(b=>b.round!==null&&bout.round!==null&&b.round<bout.round&&b.resolvedWeekIndex==null)?
+        "Waiting for the earlier round":"Check availability in Booking":
 
-     t.entrantsCount===8&&round<7?"Waiting for quarterfinal results":
-     "Waiting for the semifinals"));
-   rounds.append(row);
+      t.entrantsCount===8&&round<7?"Waiting for quarterfinal results":
+      "Waiting for the semifinals"));
+    rounds.append(row);
+   }
   }
   if(t.winnerName){
    const finish=t.finalResolvedWeekIndex;
@@ -221,6 +229,10 @@ export async function mountTournamentDesk(root:HTMLElement,
  if(!view.tournaments.length)
   root.append(el("p","ppw-muted","No tournaments yet."));
  root.append(history);
+ if(selectedId){
+  const focused=root.querySelector<HTMLElement>("[data-focused-tournament]");
+  if(focused){focused.tabIndex=-1;focused.focus({preventScroll:true});focused.scrollIntoView({block:"start"});}
+ }
  if(!view.canEdit||view.tournaments.some(t=>t.status==="ACTIVE"))return;
  const form=el("section","ppw-tournament-create");
  form.append(el("h2","","Create a tournament"));

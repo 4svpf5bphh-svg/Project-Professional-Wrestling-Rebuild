@@ -1,3 +1,5 @@
+import {MeasuredQuerySession} from "../src/db/query-meter.js";
+import {competitionFixtures} from "../src/domain/tournament-bracket.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
@@ -198,6 +200,70 @@ test("promotion-only 4-person bracket books two semis, advances from certified w
     await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[world]);
    await tx.query("DELETE FROM ppw_players WHERE player_id=ANY($1::text[])",[[player,outsider]]);
    await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[world]);
+  }).finally(()=>db.close());
+ }
+});
+
+test("a mature block archive fits the read budget and opens older fixtures on demand",{
+ skip:!url?"No disposable PostgreSQL":false
+},async()=>{
+ const suffix=randomUUID(),worldId="blocks-history-"+suffix,promotionId="crown",playerId="owner-"+suffix;
+ const scope={worldId,promotionId,playerId};
+ const roster=["a","b","c","d","e","f"].map(id=>id+"-"+suffix);
+ const db=postgresPool(url!,3);
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:worldId,name:"Block archive budget",seed:58,rulesetVersion:"test"});
+   await addPromotion(tx,worldId,{id:promotionId,name:"Crown",tier:"LOCAL"});
+   await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[playerId]);
+   await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",
+    [worldId,playerId]);
+   await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id) VALUES($1,$2,$3)",
+    [worldId,playerId,promotionId]);
+   await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,booking_division)
+    SELECT $1,id,'Wrestler '||left(id,1),'MEN' FROM unnest($2::text[]) ids(id)`,[worldId,roster]);
+   // Synthetic historical rows exercise worst-case archive transport.
+   await tx.query(`INSERT INTO ppw_tournaments(world_id,promotion_id,tournament_id,name,division,
+    status,created_week_index,entrants_count,format,seed_order,winner_person_id,completion_bout_no)
+    SELECT $1,$2,'block-'||n,'Grand Prix '||n,'MEN','COMPLETE',n,6,'ROUND_ROBIN',$3,$4,15
+    FROM generate_series(1,205) blocks(n)`,[worldId,promotionId,roster,roster[0]]);
+   await tx.query(`INSERT INTO ppw_tournament_bouts(world_id,promotion_id,tournament_id,bout_no,
+    person_a,person_b,winner_person_id,round_no,resolved_week_index,show_id,slot_id)
+    SELECT $1,$2,'block-'||b.edition,x.n,x.a,x.b,x.a,x.round,b.edition,
+     'show-'||b.edition||'-'||x.n,'bout-'||x.n
+    FROM generate_series(1,205) b(edition)
+    CROSS JOIN jsonb_to_recordset($3::jsonb) x(n smallint,a text,b text,round smallint)`,
+    [worldId,promotionId,JSON.stringify(competitionFixtures("ROUND_ROBIN",roster))]);
+  });
+  async function measure(tournamentId?:string){
+   const meter=new MeasuredQuerySession("block archive");
+   const pool={async connect(){
+    const client=await db.pool.connect();
+    return {release:()=>client.release(),query:<T extends Record<string,unknown>>(
+     sql:string,params:readonly unknown[])=>meter.execute(()=>client.query<T>(sql,params))};
+   }};
+   const result=await readTournamentWorkspace(pool,scope,tournamentId);
+   meter.assertBudget({maxQueries:10,maxResultBytes:100_000});
+   assert.ok(Buffer.byteLength(JSON.stringify(result))<=100_000);
+   return result;
+  }
+  const archive=await measure();
+  assert.equal(archive.tournaments.length,20);
+  assert.equal(archive.historyTruncated,true);
+  assert.equal(archive.heritageTruncated,true);
+  assert.equal(archive.tournaments.filter(t=>t.detailsLoaded).length,5);
+  const oldest=archive.tournaments.at(-1)!;
+  assert.equal(oldest.detailsLoaded,false);
+  const expanded=(await measure(oldest.tournamentId)).tournaments.find(t=>t.tournamentId===oldest.tournamentId);
+  assert.equal(expanded?.bouts.length,15);
+  assert.equal(expanded?.standings?.length,6);
+  await assert.rejects(measure("another-promotions-draw"),/Tournament unavailable/);
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const table of ["ppw_tournament_bouts","ppw_tournaments","ppw_promotion_controls",
+    "ppw_memberships","ppw_people","ppw_promotions","ppw_worlds"])
+    await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id=$1",[playerId]);
   }).finally(()=>db.close());
  }
 });

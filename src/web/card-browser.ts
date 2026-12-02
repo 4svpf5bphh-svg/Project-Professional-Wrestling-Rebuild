@@ -432,7 +432,7 @@ export async function mountChampionshipsPage(root:HTMLElement,scope:Scope,
   createChampionship:({requestId,expectedRevision,name,kind})=>
    call("createChampionship",{requestId,expectedRevision,name,kind}),
   vacateChampionship:input=>call("vacateChampionship",input),
-  loadTournaments:()=>call("tournaments"),
+  loadTournaments:tournamentId=>call("tournaments",tournamentId?{tournamentId}:{}),
   createTournament:input=>call("createTournament",input),
   replaceEntrant:input=>call("replaceTournamentEntrant",input),
   cancelTournament:({requestId,expectedRevision,tournamentId})=>
@@ -457,7 +457,7 @@ export async function mountChampionshipsPage(root:HTMLElement,scope:Scope,
 export function mountTournamentsPage(root:HTMLElement,scope:Scope,onBack:()=>void){
  const call=createCardClient(scope);
  const port:TournamentPort={
-  loadTournaments:()=>call("tournaments"),
+  loadTournaments:tournamentId=>call("tournaments",tournamentId?{tournamentId}:{}),
   createTournament:input=>call("createTournament",input),
   replaceEntrant:input=>call("replaceTournamentEntrant",input),
   cancelTournament:input=>call("cancelTournament",input),

@@ -170,3 +170,8 @@ Append concise factual checkpoints in chronological order, with milestone/slice,
 
 - Fixed the tactical protection layout at 320 px and plural tag-team headlines. The signed visual check now measures the label and captures the complete result viewport, the tag cup, the block, the recap and the Notebook.
 - Restored the released Scout’s contract guidance and added its early booking suggestion as a separate detail. Existing bracket fixture numbers retain their released bounds. The expanded range applies only to round-robin fixtures. Local integrated PostgreSQL passed all 248 cases, and the 52- and two 156-week trial runs completed. The hosted gate is pending for this checkpoint.
+
+## 2026-12-02 — M16 archive bounds and acceptance evidence
+
+- Reproduced a 142 KB database response on a signed promotion with 20 six-entrant block histories. Summaries stay visible and older fixtures open on demand. With 200 archived editions the default view used seven statements and 69,967 bytes. Opening an older block used seven statements and 76,435 bytes. The regression also verifies that all 15 fixtures remain accessible in the requested draw.
+- The evidence pack contains the authenticated captures at four widths, the matched tactical decision, exact typed upper bounds and comparable PostgreSQL bytes and physical writes. The disposable M15 rehearsal retained historical checksums and World state on both migration passes. [Acceptance evidence](../milestone-16-evidence/README.md)

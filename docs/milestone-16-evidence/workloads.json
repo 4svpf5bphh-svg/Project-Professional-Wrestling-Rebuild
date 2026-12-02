@@ -1,0 +1,1027 @@
+{
+  "releasedBaseline": "c8553df34784413c0c7558972c3c59b3c162a256",
+  "database": "Disposable loopback PostgreSQL 16",
+  "ordinaryWorkloads": [
+    {
+      "promotions": 2,
+      "baseline": {
+        "home": {
+          "bytes": 1709,
+          "sqlStatements": 3,
+          "sqlResultRows": 3,
+          "sqlResultBytes": 1737,
+          "sqlChangedRows": 0,
+          "milliseconds": 427.65
+        },
+        "business": {
+          "bytes": 2794,
+          "sqlStatements": 4,
+          "sqlResultRows": 2,
+          "sqlResultBytes": 2409,
+          "sqlChangedRows": 0,
+          "milliseconds": 33.34
+        },
+        "planner": {
+          "bytes": 3582,
+          "sqlStatements": 4,
+          "sqlResultRows": 5,
+          "sqlResultBytes": 1907,
+          "sqlChangedRows": 0,
+          "milliseconds": 9.38
+        },
+        "booking": {
+          "bytes": 1145,
+          "sqlStatements": 6,
+          "sqlResultRows": 1,
+          "sqlResultBytes": 1039,
+          "sqlChangedRows": 0,
+          "milliseconds": 22.92
+        },
+        "publishedHome": {
+          "bytes": 2102,
+          "sqlStatements": 1,
+          "sqlResultRows": 1,
+          "sqlResultBytes": 2314,
+          "sqlChangedRows": 0,
+          "milliseconds": 135.69
+        },
+        "publishedResults": {
+          "bytes": 2726,
+          "sqlStatements": 5,
+          "sqlResultRows": 5,
+          "sqlResultBytes": 3400,
+          "sqlChangedRows": 0,
+          "milliseconds": 22.15
+        },
+        "dossier": {
+          "bytes": 1851,
+          "sqlStatements": 7,
+          "sqlResultRows": 3,
+          "sqlResultBytes": 1308,
+          "sqlChangedRows": 0,
+          "milliseconds": 19.37
+        },
+        "weekly": {
+          "requests": 4,
+          "bytes": 940,
+          "sqlStatements": 576,
+          "sqlResultRows": 641,
+          "sqlResultBytes": 114527,
+          "sqlChangedRows": 223,
+          "milliseconds": 904.57
+        },
+        "physicalTuples": {
+          "inserted": 195,
+          "updated": 134,
+          "deleted": 0
+        },
+        "evidenceStorage": {
+          "matches": 5,
+          "evidenceBytes": 1263
+        },
+        "providerRequests": 0,
+        "recapShows": 0
+      },
+      "candidate": {
+        "home": {
+          "bytes": 1709,
+          "sqlStatements": 3,
+          "sqlResultRows": 3,
+          "sqlResultBytes": 1757,
+          "sqlChangedRows": 0,
+          "milliseconds": 574.64
+        },
+        "business": {
+          "bytes": 2794,
+          "sqlStatements": 4,
+          "sqlResultRows": 2,
+          "sqlResultBytes": 2409,
+          "sqlChangedRows": 0,
+          "milliseconds": 59.38
+        },
+        "planner": {
+          "bytes": 3582,
+          "sqlStatements": 4,
+          "sqlResultRows": 5,
+          "sqlResultBytes": 1907,
+          "sqlChangedRows": 0,
+          "milliseconds": 30.51
+        },
+        "booking": {
+          "bytes": 1145,
+          "sqlStatements": 6,
+          "sqlResultRows": 1,
+          "sqlResultBytes": 1039,
+          "sqlChangedRows": 0,
+          "milliseconds": 30.42
+        },
+        "publishedHome": {
+          "bytes": 2612,
+          "sqlStatements": 1,
+          "sqlResultRows": 1,
+          "sqlResultBytes": 2825,
+          "sqlChangedRows": 0,
+          "milliseconds": 325.85
+        },
+        "publishedResults": {
+          "bytes": 3069,
+          "sqlStatements": 5,
+          "sqlResultRows": 5,
+          "sqlResultBytes": 3646,
+          "sqlChangedRows": 0,
+          "milliseconds": 43.92
+        },
+        "dossier": {
+          "bytes": 2213,
+          "sqlStatements": 7,
+          "sqlResultRows": 3,
+          "sqlResultBytes": 1457,
+          "sqlChangedRows": 0,
+          "milliseconds": 25.83
+        },
+        "weekly": {
+          "requests": 4,
+          "bytes": 940,
+          "sqlStatements": 576,
+          "sqlResultRows": 641,
+          "sqlResultBytes": 116224,
+          "sqlChangedRows": 223,
+          "milliseconds": 2022.97
+        },
+        "physicalTuples": {
+          "inserted": 195,
+          "updated": 134,
+          "deleted": 0
+        },
+        "evidenceStorage": {
+          "matches": 5,
+          "evidenceBytes": 2207
+        },
+        "providerRequests": 0,
+        "recapShows": 1
+      }
+    },
+    {
+      "promotions": 8,
+      "baseline": {
+        "home": {
+          "bytes": 1709,
+          "sqlStatements": 3,
+          "sqlResultRows": 3,
+          "sqlResultBytes": 1737,
+          "sqlChangedRows": 0,
+          "milliseconds": 467.2
+        },
+        "business": {
+          "bytes": 3598,
+          "sqlStatements": 4,
+          "sqlResultRows": 2,
+          "sqlResultBytes": 3213,
+          "sqlChangedRows": 0,
+          "milliseconds": 36.18
+        },
+        "planner": {
+          "bytes": 5988,
+          "sqlStatements": 4,
+          "sqlResultRows": 11,
+          "sqlResultBytes": 4487,
+          "sqlChangedRows": 0,
+          "milliseconds": 20.82
+        },
+        "booking": {
+          "bytes": 1145,
+          "sqlStatements": 6,
+          "sqlResultRows": 1,
+          "sqlResultBytes": 1039,
+          "sqlChangedRows": 0,
+          "milliseconds": 31
+        },
+        "publishedHome": {
+          "bytes": 2111,
+          "sqlStatements": 1,
+          "sqlResultRows": 1,
+          "sqlResultBytes": 2324,
+          "sqlChangedRows": 0,
+          "milliseconds": 455.73
+        },
+        "publishedResults": {
+          "bytes": 2726,
+          "sqlStatements": 5,
+          "sqlResultRows": 5,
+          "sqlResultBytes": 3400,
+          "sqlChangedRows": 0,
+          "milliseconds": 29.13
+        },
+        "dossier": {
+          "bytes": 1851,
+          "sqlStatements": 7,
+          "sqlResultRows": 3,
+          "sqlResultBytes": 1308,
+          "sqlChangedRows": 0,
+          "milliseconds": 23.28
+        },
+        "weekly": {
+          "requests": 4,
+          "bytes": 996,
+          "sqlStatements": 982,
+          "sqlResultRows": 2656,
+          "sqlResultBytes": 559920,
+          "sqlChangedRows": 812,
+          "milliseconds": 2260.6
+        },
+        "physicalTuples": {
+          "inserted": 692,
+          "updated": 526,
+          "deleted": 0
+        },
+        "evidenceStorage": {
+          "matches": 29,
+          "evidenceBytes": 7353
+        },
+        "providerRequests": 0,
+        "recapShows": 0
+      },
+      "candidate": {
+        "home": {
+          "bytes": 1709,
+          "sqlStatements": 3,
+          "sqlResultRows": 3,
+          "sqlResultBytes": 1757,
+          "sqlChangedRows": 0,
+          "milliseconds": 285.82
+        },
+        "business": {
+          "bytes": 3598,
+          "sqlStatements": 4,
+          "sqlResultRows": 2,
+          "sqlResultBytes": 3213,
+          "sqlChangedRows": 0,
+          "milliseconds": 90
+        },
+        "planner": {
+          "bytes": 5988,
+          "sqlStatements": 4,
+          "sqlResultRows": 11,
+          "sqlResultBytes": 4487,
+          "sqlChangedRows": 0,
+          "milliseconds": 32.99
+        },
+        "booking": {
+          "bytes": 1145,
+          "sqlStatements": 6,
+          "sqlResultRows": 1,
+          "sqlResultBytes": 1039,
+          "sqlChangedRows": 0,
+          "milliseconds": 57.4
+        },
+        "publishedHome": {
+          "bytes": 2622,
+          "sqlStatements": 1,
+          "sqlResultRows": 1,
+          "sqlResultBytes": 2835,
+          "sqlChangedRows": 0,
+          "milliseconds": 144.5
+        },
+        "publishedResults": {
+          "bytes": 3069,
+          "sqlStatements": 5,
+          "sqlResultRows": 5,
+          "sqlResultBytes": 3646,
+          "sqlChangedRows": 0,
+          "milliseconds": 26.9
+        },
+        "dossier": {
+          "bytes": 2213,
+          "sqlStatements": 7,
+          "sqlResultRows": 3,
+          "sqlResultBytes": 1457,
+          "sqlChangedRows": 0,
+          "milliseconds": 27.3
+        },
+        "weekly": {
+          "requests": 4,
+          "bytes": 996,
+          "sqlStatements": 982,
+          "sqlResultRows": 2656,
+          "sqlResultBytes": 568283,
+          "sqlChangedRows": 812,
+          "milliseconds": 2349.83
+        },
+        "physicalTuples": {
+          "inserted": 692,
+          "updated": 526,
+          "deleted": 0
+        },
+        "evidenceStorage": {
+          "matches": 29,
+          "evidenceBytes": 11833
+        },
+        "providerRequests": 0,
+        "recapShows": 1
+      }
+    },
+    {
+      "promotions": 13,
+      "baseline": {
+        "home": {
+          "bytes": 1711,
+          "sqlStatements": 3,
+          "sqlResultRows": 3,
+          "sqlResultBytes": 1739,
+          "sqlChangedRows": 0,
+          "milliseconds": 226
+        },
+        "business": {
+          "bytes": 4274,
+          "sqlStatements": 4,
+          "sqlResultRows": 2,
+          "sqlResultBytes": 3889,
+          "sqlChangedRows": 0,
+          "milliseconds": 38.73
+        },
+        "planner": {
+          "bytes": 7999,
+          "sqlStatements": 4,
+          "sqlResultRows": 16,
+          "sqlResultBytes": 6643,
+          "sqlChangedRows": 0,
+          "milliseconds": 21.44
+        },
+        "booking": {
+          "bytes": 1145,
+          "sqlStatements": 6,
+          "sqlResultRows": 1,
+          "sqlResultBytes": 1039,
+          "sqlChangedRows": 0,
+          "milliseconds": 41.84
+        },
+        "publishedHome": {
+          "bytes": 2114,
+          "sqlStatements": 1,
+          "sqlResultRows": 1,
+          "sqlResultBytes": 2326,
+          "sqlChangedRows": 0,
+          "milliseconds": 248.59
+        },
+        "publishedResults": {
+          "bytes": 2726,
+          "sqlStatements": 5,
+          "sqlResultRows": 5,
+          "sqlResultBytes": 3402,
+          "sqlChangedRows": 0,
+          "milliseconds": 25.46
+        },
+        "dossier": {
+          "bytes": 1851,
+          "sqlStatements": 7,
+          "sqlResultRows": 3,
+          "sqlResultBytes": 1308,
+          "sqlChangedRows": 0,
+          "milliseconds": 23.25
+        },
+        "weekly": {
+          "requests": 5,
+          "bytes": 1176,
+          "sqlStatements": 1366,
+          "sqlResultRows": 4482,
+          "sqlResultBytes": 946677,
+          "sqlChangedRows": 1296,
+          "milliseconds": 3256.71
+        },
+        "physicalTuples": {
+          "inserted": 1104,
+          "updated": 850,
+          "deleted": 0
+        },
+        "evidenceStorage": {
+          "matches": 49,
+          "evidenceBytes": 12488
+        },
+        "providerRequests": 0,
+        "recapShows": 0
+      },
+      "candidate": {
+        "home": {
+          "bytes": 1712,
+          "sqlStatements": 3,
+          "sqlResultRows": 3,
+          "sqlResultBytes": 1759,
+          "sqlChangedRows": 0,
+          "milliseconds": 241.56
+        },
+        "business": {
+          "bytes": 4274,
+          "sqlStatements": 4,
+          "sqlResultRows": 2,
+          "sqlResultBytes": 3889,
+          "sqlChangedRows": 0,
+          "milliseconds": 30.93
+        },
+        "planner": {
+          "bytes": 7999,
+          "sqlStatements": 4,
+          "sqlResultRows": 16,
+          "sqlResultBytes": 6643,
+          "sqlChangedRows": 0,
+          "milliseconds": 14.25
+        },
+        "booking": {
+          "bytes": 1145,
+          "sqlStatements": 6,
+          "sqlResultRows": 1,
+          "sqlResultBytes": 1039,
+          "sqlChangedRows": 0,
+          "milliseconds": 19.38
+        },
+        "publishedHome": {
+          "bytes": 2624,
+          "sqlStatements": 1,
+          "sqlResultRows": 1,
+          "sqlResultBytes": 2837,
+          "sqlChangedRows": 0,
+          "milliseconds": 147.75
+        },
+        "publishedResults": {
+          "bytes": 3069,
+          "sqlStatements": 5,
+          "sqlResultRows": 5,
+          "sqlResultBytes": 3648,
+          "sqlChangedRows": 0,
+          "milliseconds": 16.71
+        },
+        "dossier": {
+          "bytes": 2213,
+          "sqlStatements": 7,
+          "sqlResultRows": 3,
+          "sqlResultBytes": 1457,
+          "sqlChangedRows": 0,
+          "milliseconds": 15.29
+        },
+        "weekly": {
+          "requests": 5,
+          "bytes": 1176,
+          "sqlStatements": 1366,
+          "sqlResultRows": 4482,
+          "sqlResultBytes": 961269,
+          "sqlChangedRows": 1296,
+          "milliseconds": 2689.82
+        },
+        "physicalTuples": {
+          "inserted": 1104,
+          "updated": 850,
+          "deleted": 0
+        },
+        "evidenceStorage": {
+          "matches": 49,
+          "evidenceBytes": 20256
+        },
+        "providerRequests": 0,
+        "recapShows": 1
+      }
+    }
+  ],
+  "matchedTactics": [
+    {
+      "policy": "CONTROL",
+      "audible": null,
+      "crowd": 88.1,
+      "finish": "CLEAN_PIN",
+      "winners": [
+        "Will Ospreay"
+      ],
+      "minutes": 18,
+      "fatigue": [
+        {
+          "person_id": "samoa-joe",
+          "before": 5,
+          "after": 11.4
+        },
+        {
+          "person_id": "will-ospreay",
+          "before": 5,
+          "after": 11.4
+        }
+      ]
+    },
+    {
+      "policy": "EXTEND",
+      "audible": {
+        "reason": "Gorilla gave a hot match two spare minutes. The crowd stayed with it.",
+        "applied": true,
+        "audible": "EXTEND_HOT_MATCH",
+        "matchId": "main",
+        "position": 0,
+        "crowdImpact": 1.2,
+        "extraFatigue": 0.7,
+        "extraMinutes": 2
+      },
+      "crowd": 89.3,
+      "finish": "CLEAN_PIN",
+      "winners": [
+        "Will Ospreay"
+      ],
+      "minutes": 20,
+      "fatigue": [
+        {
+          "person_id": "samoa-joe",
+          "before": 5,
+          "after": 12.1
+        },
+        {
+          "person_id": "will-ospreay",
+          "before": 5,
+          "after": 12.1
+        }
+      ]
+    }
+  ],
+  "balanceCheckpoints": [
+    {
+      "fixture": "stock",
+      "seed": 8213,
+      "promotions": 8,
+      "baseline": [
+        {
+          "weeks": 13,
+          "closingCash": 31809678,
+          "crisisPromotions": 0,
+          "topIncumbentCash": 2633635,
+          "tiers": {
+            "GLOBAL": 1,
+            "INDEPENDENT": 3,
+            "NATIONAL": 2,
+            "RISING": 2
+          }
+        },
+        {
+          "weeks": 52,
+          "closingCash": 54354909,
+          "crisisPromotions": 0,
+          "topIncumbentCash": 2440844,
+          "tiers": {
+            "GLOBAL": 3,
+            "NATIONAL": 2,
+            "RISING": 3
+          }
+        },
+        {
+          "weeks": 156,
+          "closingCash": 119540888,
+          "crisisPromotions": 0,
+          "topIncumbentCash": 14234276,
+          "tiers": {
+            "GLOBAL": 5,
+            "NATIONAL": 3
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "weeks": 13,
+          "closingCash": 31809678,
+          "crisisPromotions": 0,
+          "topIncumbentCash": 2633635,
+          "tiers": {
+            "GLOBAL": 1,
+            "INDEPENDENT": 3,
+            "NATIONAL": 2,
+            "RISING": 2
+          }
+        },
+        {
+          "weeks": 52,
+          "closingCash": 54353392,
+          "crisisPromotions": 0,
+          "topIncumbentCash": 2440844,
+          "tiers": {
+            "GLOBAL": 3,
+            "NATIONAL": 2,
+            "RISING": 3
+          }
+        },
+        {
+          "weeks": 156,
+          "closingCash": 119407032,
+          "crisisPromotions": 0,
+          "topIncumbentCash": 14167013,
+          "tiers": {
+            "GLOBAL": 5,
+            "NATIONAL": 3
+          }
+        }
+      ],
+      "candidateRepeat": [
+        {
+          "weeks": 13,
+          "closingCash": 31809678,
+          "crisisPromotions": 0,
+          "topIncumbentCash": 2633635,
+          "tiers": {
+            "GLOBAL": 1,
+            "INDEPENDENT": 3,
+            "NATIONAL": 2,
+            "RISING": 2
+          }
+        },
+        {
+          "weeks": 52,
+          "closingCash": 54369649,
+          "crisisPromotions": 0,
+          "topIncumbentCash": 2457101,
+          "tiers": {
+            "GLOBAL": 3,
+            "NATIONAL": 2,
+            "RISING": 3
+          }
+        },
+        {
+          "weeks": 156,
+          "closingCash": 119617217,
+          "crisisPromotions": 0,
+          "topIncumbentCash": 14495752,
+          "tiers": {
+            "GLOBAL": 5,
+            "NATIONAL": 3
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "genesis",
+      "seed": 20261019,
+      "promotions": 13,
+      "baseline": [
+        {
+          "weeks": 13,
+          "closingCash": 242073488,
+          "crisisPromotions": 0,
+          "topIncumbentCash": 100156704,
+          "tiers": {
+            "GLOBAL": 1,
+            "INDEPENDENT": 7,
+            "NATIONAL": 2,
+            "RISING": 3
+          }
+        },
+        {
+          "weeks": 52,
+          "closingCash": 253332495,
+          "crisisPromotions": 0,
+          "topIncumbentCash": 119552049,
+          "tiers": {
+            "GLOBAL": 1,
+            "INDEPENDENT": 7,
+            "NATIONAL": 2,
+            "RISING": 3
+          }
+        },
+        {
+          "weeks": 156,
+          "closingCash": 458364196,
+          "crisisPromotions": 2,
+          "topIncumbentCash": 284600764,
+          "tiers": {
+            "GLOBAL": 3,
+            "INDEPENDENT": 6,
+            "RISING": 4
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "weeks": 13,
+          "closingCash": 242074015,
+          "crisisPromotions": 0,
+          "topIncumbentCash": 100156704,
+          "tiers": {
+            "GLOBAL": 1,
+            "INDEPENDENT": 7,
+            "NATIONAL": 2,
+            "RISING": 3
+          }
+        },
+        {
+          "weeks": 52,
+          "closingCash": 253278319,
+          "crisisPromotions": 0,
+          "topIncumbentCash": 119543017,
+          "tiers": {
+            "GLOBAL": 1,
+            "INDEPENDENT": 7,
+            "NATIONAL": 2,
+            "RISING": 3
+          }
+        },
+        {
+          "weeks": 156,
+          "closingCash": 457950234,
+          "crisisPromotions": 2,
+          "topIncumbentCash": 284702764,
+          "tiers": {
+            "GLOBAL": 3,
+            "INDEPENDENT": 6,
+            "RISING": 4
+          }
+        }
+      ],
+      "candidateRepeat": [
+        {
+          "weeks": 13,
+          "closingCash": 242073488,
+          "crisisPromotions": 0,
+          "topIncumbentCash": 100156704,
+          "tiers": {
+            "GLOBAL": 1,
+            "INDEPENDENT": 7,
+            "NATIONAL": 2,
+            "RISING": 3
+          }
+        },
+        {
+          "weeks": 52,
+          "closingCash": 253332495,
+          "crisisPromotions": 0,
+          "topIncumbentCash": 119552049,
+          "tiers": {
+            "GLOBAL": 1,
+            "INDEPENDENT": 7,
+            "NATIONAL": 2,
+            "RISING": 3
+          }
+        },
+        {
+          "weeks": 156,
+          "closingCash": 458044885,
+          "crisisPromotions": 2,
+          "topIncumbentCash": 284601734,
+          "tiers": {
+            "GLOBAL": 3,
+            "INDEPENDENT": 6,
+            "RISING": 4
+          }
+        }
+      ]
+    }
+  ],
+  "browser": {
+    "base": {
+      "providerRequests": 0,
+      "trace": {
+        "samples": [
+          {
+            "repetition": 1,
+            "cold": {
+              "milliseconds": 2817,
+              "jsEncodedBytes": 340520,
+              "cssEncodedBytes": 168460,
+              "jsTransferredBytes": 340820,
+              "cssTransferredBytes": 168760
+            },
+            "warm": {
+              "milliseconds": 1436,
+              "jsEncodedBytes": 340520,
+              "cssEncodedBytes": 168460,
+              "jsTransferredBytes": 0,
+              "cssTransferredBytes": 0
+            },
+            "requests": [
+              {
+                "path": "/api/session",
+                "bytes": 2099,
+                "sqlStatements": 3
+              },
+              {
+                "path": "/api/session",
+                "bytes": 2099,
+                "sqlStatements": 3
+              }
+            ],
+            "championshipRequests": [
+              {
+                "path": "/api/card",
+                "bytes": 572,
+                "sqlStatements": 5
+              }
+            ]
+          },
+          {
+            "repetition": 2,
+            "cold": {
+              "milliseconds": 1487,
+              "jsEncodedBytes": 340520,
+              "cssEncodedBytes": 168460,
+              "jsTransferredBytes": 340820,
+              "cssTransferredBytes": 168760
+            },
+            "warm": {
+              "milliseconds": 669,
+              "jsEncodedBytes": 340520,
+              "cssEncodedBytes": 168460,
+              "jsTransferredBytes": 0,
+              "cssTransferredBytes": 0
+            },
+            "requests": [
+              {
+                "path": "/api/session",
+                "bytes": 2099,
+                "sqlStatements": 3
+              },
+              {
+                "path": "/api/session",
+                "bytes": 2099,
+                "sqlStatements": 3
+              }
+            ],
+            "championshipRequests": [
+              {
+                "path": "/api/card",
+                "bytes": 572,
+                "sqlStatements": 5
+              }
+            ]
+          },
+          {
+            "repetition": 3,
+            "cold": {
+              "milliseconds": 1497,
+              "jsEncodedBytes": 340520,
+              "cssEncodedBytes": 168460,
+              "jsTransferredBytes": 340820,
+              "cssTransferredBytes": 168760
+            },
+            "warm": {
+              "milliseconds": 1094,
+              "jsEncodedBytes": 340520,
+              "cssEncodedBytes": 168460,
+              "jsTransferredBytes": 0,
+              "cssTransferredBytes": 0
+            },
+            "requests": [
+              {
+                "path": "/api/session",
+                "bytes": 2099,
+                "sqlStatements": 3
+              },
+              {
+                "path": "/api/session",
+                "bytes": 2099,
+                "sqlStatements": 3
+              }
+            ],
+            "championshipRequests": [
+              {
+                "path": "/api/card",
+                "bytes": 572,
+                "sqlStatements": 5
+              }
+            ]
+          }
+        ],
+        "providerRequests": 0
+      }
+    },
+    "candidate": {
+      "providerRequests": 0,
+      "trace": {
+        "samples": [
+          {
+            "repetition": 1,
+            "cold": {
+              "milliseconds": 1235,
+              "jsEncodedBytes": 344084,
+              "cssEncodedBytes": 168946,
+              "jsTransferredBytes": 344384,
+              "cssTransferredBytes": 169246
+            },
+            "warm": {
+              "milliseconds": 923,
+              "jsEncodedBytes": 344084,
+              "cssEncodedBytes": 168946,
+              "jsTransferredBytes": 0,
+              "cssTransferredBytes": 0
+            },
+            "requests": [
+              {
+                "path": "/api/session",
+                "bytes": 2099,
+                "sqlStatements": 3
+              },
+              {
+                "path": "/api/session",
+                "bytes": 2099,
+                "sqlStatements": 3
+              }
+            ],
+            "championshipRequests": [
+              {
+                "path": "/api/card",
+                "bytes": 572,
+                "sqlStatements": 5
+              }
+            ]
+          },
+          {
+            "repetition": 2,
+            "cold": {
+              "milliseconds": 537,
+              "jsEncodedBytes": 344084,
+              "cssEncodedBytes": 168946,
+              "jsTransferredBytes": 344384,
+              "cssTransferredBytes": 169246
+            },
+            "warm": {
+              "milliseconds": 204,
+              "jsEncodedBytes": 344084,
+              "cssEncodedBytes": 168946,
+              "jsTransferredBytes": 0,
+              "cssTransferredBytes": 0
+            },
+            "requests": [
+              {
+                "path": "/api/session",
+                "bytes": 2099,
+                "sqlStatements": 3
+              },
+              {
+                "path": "/api/session",
+                "bytes": 2099,
+                "sqlStatements": 3
+              }
+            ],
+            "championshipRequests": [
+              {
+                "path": "/api/card",
+                "bytes": 572,
+                "sqlStatements": 5
+              }
+            ]
+          },
+          {
+            "repetition": 3,
+            "cold": {
+              "milliseconds": 491,
+              "jsEncodedBytes": 344084,
+              "cssEncodedBytes": 168946,
+              "jsTransferredBytes": 344384,
+              "cssTransferredBytes": 169246
+            },
+            "warm": {
+              "milliseconds": 174,
+              "jsEncodedBytes": 344084,
+              "cssEncodedBytes": 168946,
+              "jsTransferredBytes": 0,
+              "cssTransferredBytes": 0
+            },
+            "requests": [
+              {
+                "path": "/api/session",
+                "bytes": 2098,
+                "sqlStatements": 3
+              },
+              {
+                "path": "/api/session",
+                "bytes": 2099,
+                "sqlStatements": 3
+              }
+            ],
+            "championshipRequests": [
+              {
+                "path": "/api/card",
+                "bytes": 572,
+                "sqlStatements": 5
+              }
+            ]
+          }
+        ],
+        "providerRequests": 0
+      }
+    }
+  },
+  "matchedTacticsCheckpoint": "2cdfd50dbd0406bcda97b9902ae54246978e6b96",
+  "firstLongRunCheckpoint": "92bfe1460bcb35c84202363fe7f829f00d98eb40",
+  "ordinaryWorkloadCheckpoint": "df23f437c86afcc4f0659a73cdebe7a999776471",
+  "exactLongRunCheckpoint": "df23f437c86afcc4f0659a73cdebe7a999776471",
+  "tournamentArchiveStress": {
+    "preloading20Blocks": {
+      "queries": 6,
+      "databaseBytes": 142039,
+      "apiBytes": 135793,
+      "visibleDraws": 20,
+      "fixtures": 300
+    },
+    "cappedPreloadWith200OlderEditions": {
+      "queries": 7,
+      "databaseBytes": 69967,
+      "apiBytes": 46702,
+      "visibleDraws": 20,
+      "fixtures": 75
+    },
+    "oneRequestedOlderDrawWith200OlderEditions": {
+      "queries": 7,
+      "databaseBytes": 76435,
+      "apiBytes": 52371,
+      "visibleDraws": 20,
+      "fixtures": 90
+    }
+  }
+}

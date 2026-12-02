@@ -606,11 +606,11 @@ export async function requestMatchConsentAsActor(context:WorldApiContext,
 /** Authenticated, read-only final show broadcast. */
 /** Title lineage is shared history, but access requires a verified manager. */
 export async function tournamentsAsActor(context:WorldApiContext,
- worldId:string,promotionId:string){
+ worldId:string,promotionId:string,selectedId?:string){
  validate(context.actor.playerId,"actor");validate(worldId,"World");
  validate(promotionId,"promotion");
  return readTournamentWorkspace(context.pool,{
-  worldId,promotionId,playerId:context.actor.playerId});
+  worldId,promotionId,playerId:context.actor.playerId},selectedId);
 }
 export async function cancelTournamentAsActor(context:WorldApiContext,
  input:Omit<CancelTournamentInput,"playerId">){

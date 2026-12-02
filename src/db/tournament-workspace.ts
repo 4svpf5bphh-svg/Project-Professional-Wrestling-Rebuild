@@ -18,8 +18,10 @@ export type CreateTournamentInput=Scope&{
 };
 const valid=(x:unknown):x is string=>typeof x==="string"&&
  x.trim().length>0&&x.length<=200;
-export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope){
- if(![scope.worldId,scope.promotionId,scope.playerId].every(valid))
+const RECENT_DRAWS_WITH_FIXTURES=5;
+
+export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,selectedId?:string){
+ if(![scope.worldId,scope.promotionId,scope.playerId].every(valid)||selectedId!==undefined&&!valid(selectedId))
   throw new Error("Invalid tournament manager");
  return withSqlClient(pool,async tx=>{
   const owners=await tx.query<{year:number;week:number;revision:string;
@@ -77,23 +79,59 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope){
     AND p.person_id=t.winner_person_id
    WHERE t.world_id=$1 AND t.promotion_id=$2
    ORDER BY CASE WHEN t.status='ACTIVE' THEN 0 ELSE 1 END,
-    t.created_week_index DESC,t.tournament_id LIMIT 201`,
+    t.created_week_index DESC,t.tournament_id LIMIT 21`,
    [scope.worldId,scope.promotionId]);
-  // Show a compact, bounded page of 20 brackets while retaining the last
-  // 200 editions as heritage evidence. Never refuse to open old promotions.
-  // Truncation is explicit: earlier records must not be claimed as all-time.
-  const historyTruncated=tournaments.length>200;
-  const history=tournaments.slice(0,200);
-  const visible=history.slice(0,20);
-  const ids=visible.map(t=>t.tournament_id);
-  const heritage=tournamentHeritage(history.map((t):TournamentHistoryRow=>({
-   tournamentId:t.tournament_id,name:t.name,division:t.division,
-   status:t.status,entrantsCount:t.entrants_count,format:t.format,
-   createdWeekIndex:t.created_week_index,
-   winnerPersonId:t.winner_person_id??t.winner_team_id,winnerName:t.winner_name,
-   finalResolvedWeekIndex:t.final_resolved_week_index,
-   finalRatingStars:t.final_rating_stars
-  })));
+  const visible=tournaments.slice(0,20);
+  // Older editions contribute to the visible record book without transferring
+  // their seeds, prize state or full brackets. Only 12 series are presented.
+  type Edition=[id:string,name:string,division:"MEN"|"WOMEN",status:TournamentHistoryRow["status"],
+   size:TournamentSize,format:TournamentFormat,created:number,winner:string|null,displayName:string|null,
+   completed:number|null,stars:number|null];
+  const older=tournaments.length>20?await tx.query<{edition:Edition}>(`
+   WITH past AS (
+    SELECT t.* FROM ppw_tournaments t WHERE t.world_id=$1 AND t.promotion_id=$2
+    ORDER BY CASE WHEN t.status='ACTIVE' THEN 0 ELSE 1 END,t.created_week_index DESC,t.tournament_id
+    LIMIT 181 OFFSET 20
+   )
+   SELECT jsonb_build_array(t.tournament_id,t.name,t.division,t.status,t.entrants_count,
+    t.format,t.created_week_index,coalesce(t.winner_person_id,t.winner_team_id),
+    coalesce(person.name,team.name),last.resolved_week_index,
+    CASE WHEN t.format<>'ROUND_ROBIN' THEN fact.rating_stars END) AS edition
+   FROM past t
+   LEFT JOIN ppw_people person ON person.world_id=t.world_id AND person.person_id=t.winner_person_id
+   LEFT JOIN ppw_tag_teams team ON team.world_id=t.world_id AND team.team_id=t.winner_team_id
+   LEFT JOIN ppw_tournament_bouts last ON last.world_id=t.world_id
+    AND last.promotion_id=t.promotion_id AND last.tournament_id=t.tournament_id
+    AND last.bout_no=coalesce(t.completion_bout_no,t.entrants_count-1)
+   LEFT JOIN ppw_completed_match_report_facts fact ON fact.world_id=last.world_id
+    AND fact.show_id=last.show_id AND fact.match_id=last.slot_id
+   ORDER BY CASE WHEN t.status='ACTIVE' THEN 0 ELSE 1 END,t.created_week_index DESC,t.tournament_id`,
+    [scope.worldId,scope.promotionId]):[];
+  const historyTruncated=older.length>180;
+  const priorEditions=older.slice(0,180).map(({edition})=>{
+   const [tournamentId,name,division,status,entrantsCount,format,createdWeekIndex,winnerPersonId,
+    winnerName,finalResolvedWeekIndex,finalRatingStars]=edition;
+   return {tournamentId,name,division,status,entrantsCount,format,createdWeekIndex,
+    winnerPersonId,winnerName,finalResolvedWeekIndex,finalRatingStars} satisfies TournamentHistoryRow;
+  });
+  const heritage=tournamentHeritage([
+   ...visible.map((t):TournamentHistoryRow=>({
+    tournamentId:t.tournament_id,name:t.name,division:t.division,
+    status:t.status,entrantsCount:t.entrants_count,format:t.format,
+    createdWeekIndex:t.created_week_index,
+    winnerPersonId:t.winner_person_id??t.winner_team_id,winnerName:t.winner_name,
+    finalResolvedWeekIndex:t.final_resolved_week_index,
+    finalRatingStars:t.format==="ROUND_ROBIN"?null:t.final_rating_stars
+   })),...priorEditions
+  ]);
+  // Keep all archive cards. Full brackets for old draws are read on demand.
+  const ids=visible.slice(0,RECENT_DRAWS_WITH_FIXTURES).map(t=>t.tournament_id);
+  if(selectedId&&!ids.includes(selectedId)){
+   if(!visible.some(t=>t.tournament_id===selectedId))throw new Error("Tournament unavailable");
+   ids.push(selectedId);
+  }
+  const loadFixtures=new Set(ids);
+  const maxBouts=(RECENT_DRAWS_WITH_FIXTURES+1)*15;
   const bouts=ids.length?await tx.query<{
    tournament_id:string;bout_no:number;person_a:string|null;
    person_b:string|null;name_a:string|null;name_b:string|null;
@@ -115,9 +153,9 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope){
     AND w.person_id=b.winner_person_id
    WHERE b.world_id=$1 AND b.promotion_id=$2
     AND b.tournament_id=ANY($3::text[])
-   ORDER BY b.tournament_id,b.bout_no LIMIT 301`,
+   ORDER BY b.tournament_id,b.bout_no LIMIT ${maxBouts+1}`,
    [scope.worldId,scope.promotionId,ids]):[];
-  if(bouts.length>300)throw new Error("Tournament bracket exceeds safe limit");
+  if(bouts.length>maxBouts)throw new Error("Tournament bracket exceeds safe limit");
   const roster=await tx.query<{person_id:string;name:string;division:string}>(`
    SELECT DISTINCT ON (p.person_id) p.person_id,p.name,
     p.booking_division AS division
@@ -160,7 +198,7 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope){
   if(titles.length>40)throw new Error("Too many active titles");
   return {year:owner.year,week:owner.week,
    worldRevision:Number(owner.revision),canEdit:owner.can_edit,
-   heritage,historyTruncated,
+   heritage:heritage.slice(0,12),heritageTruncated:heritage.length>12,historyTruncated,
    roster:roster.map(p=>({personId:p.person_id,name:p.name,
     division:p.division as "MEN"|"WOMEN"})),
    tagTeams:teams.map(t=>({teamId:t.team_id,name:t.name,division:t.division})),
@@ -172,10 +210,11 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope){
     .map(t=>({championshipId:t.championship_id,name:t.name,
      division:t.booking_division??roster.find(p=>p.person_id===t.holder_id)?.division??null})),
    tournaments:visible.map(t=>{
+    const detailsLoaded=loadFixtures.has(t.tournament_id);
     const fixtures=bouts.filter(b=>b.tournament_id===t.tournament_id);
     const teams=t.format==="TAG_ELIMINATION";
     const block=t.format==="ROUND_ROBIN";
-    const standings=block?roundRobinStandings(t.seed_order??[],fixtures.map(b=>({
+    const standings=block&&detailsLoaded?roundRobinStandings(t.seed_order??[],fixtures.map(b=>({
      a:b.person_a!,b:b.person_b!,winner:b.winner_person_id,
      complete:b.resolved_week_index!==null,noContest:b.no_contest
     }))).map(row=>({...row,name:fixtures.find(b=>b.person_a===row.id)?.name_a??
@@ -186,8 +225,8 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope){
      currentPeople.has(t.winner_person_id)&&currentPeople.has(t.prize_holder_id);
     return {
     tournamentId:t.tournament_id,name:t.name,status:t.status,division:t.division,
-    entrantsCount:t.entrants_count,format:t.format,standings,seedOrder:t.seed_order,
-    canReplaceEntrant:t.status==="ACTIVE"&&t.seed_order!==null&&
+    entrantsCount:t.entrants_count,format:t.format,standings,detailsLoaded,seedOrder:t.seed_order,
+    canReplaceEntrant:detailsLoaded&&t.status==="ACTIVE"&&t.seed_order!==null&&
      fixtures.every(b=>b.show_id===null&&b.resolved_week_index===null),
     prizeUsed:t.prize_used,
     prizeChallenge:canBookPrize?{championshipId:t.championship_id!,championshipName:t.championship_name!,

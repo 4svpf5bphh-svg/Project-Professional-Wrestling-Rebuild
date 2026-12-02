@@ -58,7 +58,8 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="planner")return plannerAsActor(context,worldId,promotionId);
  if(method==="calendar")return calendarAsActor(context,worldId,promotionId);
  if(method==="championships")return championshipsAsActor(context,worldId,promotionId);
- if(method==="tournaments")return tournamentsAsActor(context,worldId,promotionId);
+ if(method==="tournaments")return tournamentsAsActor(context,worldId,promotionId,
+  p.tournamentId===undefined?undefined:id("tournamentId"));
  if(method==="championshipHistory"){
   const cursor=p.cursor??null;
   if(cursor!==null&&(typeof cursor!=="object"||Array.isArray(cursor)||
