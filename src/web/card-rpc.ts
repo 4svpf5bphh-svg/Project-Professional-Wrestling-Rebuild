@@ -26,7 +26,7 @@ import {calendarAsActor,upsertCalendarAsActor,archiveCalendarAsActor,
  workingConnectionsAsActor,stableChoicesAsActor,stableWorkspaceAsActor,createStableAsActor,addStableMemberAsActor,
  removeStableMemberAsActor,disbandStableAsActor,
  programmeWorkspaceAsActor,startProgrammeAsActor,endProgrammeAsActor,programmeFinaleAsActor,programmeDirectionAsActor,programmeCreativeIntentAsActor,standingCreativeAgreementAsActor,
- completedShowAsActor,completedShowArchiveAsActor,publicCompletedShowAsActor,championshipsAsActor,createChampionshipAsActor,vacateChampionshipAsActor,tournamentsAsActor,createTournamentAsActor,cancelTournamentAsActor,championshipHistoryAsActor,showCardEditorAsActor,cardTalentAsActor,saveCardEditorAsActor,requestMatchConsentAsActor,markPreparedShowReadyAsActor} from "../api/world-service.js";
+ completedShowAsActor,completedShowArchiveAsActor,publicCompletedShowAsActor,championshipsAsActor,createChampionshipAsActor,vacateChampionshipAsActor,tournamentsAsActor,createTournamentAsActor,cancelTournamentAsActor,replaceTournamentEntrantAsActor,championshipHistoryAsActor,showCardEditorAsActor,cardTalentAsActor,saveCardEditorAsActor,requestMatchConsentAsActor,markPreparedShowReadyAsActor} from "../api/world-service.js";
 
 /** Framework-independent authenticated RPC router. Caller must verify the session,
  * origin, CSRF and request size before invoking. Browser-supplied actor IDs are ignored.
@@ -255,6 +255,9 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  const requestId=id("requestId"),expectedRevision=p.expectedRevision;
  if(typeof expectedRevision!=="number"||!Number.isSafeInteger(expectedRevision)||expectedRevision<0)
   throw new Error("Invalid revision");
+ if(method==="replaceTournamentEntrant")return replaceTournamentEntrantAsActor(context,{
+  worldId,promotionId,requestId,expectedRevision,tournamentId:id("tournamentId"),
+  outgoingId:id("outgoingId"),incomingId:id("incomingId")});
  if(method==="cancelTournament")return cancelTournamentAsActor(context,{
   worldId,promotionId,requestId,expectedRevision,tournamentId:id("tournamentId")});
  if(method==="vacateChampionship"){

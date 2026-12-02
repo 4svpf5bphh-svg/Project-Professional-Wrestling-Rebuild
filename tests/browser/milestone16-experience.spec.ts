@@ -162,12 +162,19 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    const deck=page.getByRole("region",{name:"Weekly recap",exact:true});
    await deck.getByRole("button",{name:"Read recap"}).click();
    await expect(deck.getByText("At the gate")).toBeVisible();
-   await deck.getByRole("button",{name:"Next"}).click();
+   await deck.locator(".ppw-recap-body").evaluate(body=>{
+    const pointer=(x:number)=>new Touch({identifier:1,target:body,clientX:x,clientY:80});
+    body.dispatchEvent(new TouchEvent("touchstart",{touches:[pointer(240)],bubbles:true}));
+    body.dispatchEvent(new TouchEvent("touchend",{changedTouches:[pointer(65)],bubbles:true}));
+   });
    await expect(deck.getByText("Match of the week")).toBeVisible();
    await deck.getByRole("button",{name:"Read Ringside"}).click();
    const editorial=page.locator(".ppw-ringside-dispatch");
    await expect(editorial).toHaveAttribute("data-ai-status","fallback");
-   await page.locator(".ppw-result-match").first().locator("summary").click().catch(()=>{});
+   const bout=page.locator(".ppw-result-match").first();
+   await bout.locator("summary").click();
+   await expect(bout.locator(".ppw-ringside-slot")).not.toBeEmpty();
+   await capture("certified-match",".ppw-result-match >> nth=0");
    await capture("ringside-offline");
    const finals=await getFixtures("tv-2");
    expect(finals).toHaveLength(1);
@@ -181,6 +188,9 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    });
    expect((await call(crown,"results",{showId:"tv-2"})).entries[0].fallout.title)
     .toMatchObject({changed:true,winnerName:"The Night Shift"});
+   await page.goto(host.origin+"/#/tournaments");await page.reload();
+   await expect(page.getByText(/The Night Shift wins Crown Tag Cup/)).toBeVisible();
+   await capture("tag-cup",".ppw-tournament-card:has-text('Crown Tag Cup')");
    const comparison=(await call(crown,"overview")).promotion.weeklyRecap;
    expect(comparison.shows).toHaveLength(2);
    expect(comparison.shows.map((s:{format:string})=>s.format)).toEqual(["TV","PPV"]);
@@ -198,14 +208,24 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    expect((await call(atlas,"wrestlerProfile",{personId:"aj-styles"})).notebook).toEqual([]);
 
    const block=await change(crown,"createTournament",{name:"Crown Grand Prix",division:"MEN",
-    entrants:["will-ospreay","alex-shelley","aj-styles","kurt-angle"],format:"ROUND_ROBIN",
+    entrants:["will-ospreay","alex-shelley","aj-styles","chris-sabin"],format:"ROUND_ROBIN",
     championshipId:"crown-world"});
+   const replacement={tournamentId:block.result.tournamentId,outgoingId:"chris-sabin",incomingId:"kurt-angle"};
+   const placement={...replacement,requestId:randomUUID(),expectedRevision:Number((await clock()).revision)};
+   expect((await call(crown,"replaceTournamentEntrant",placement)).status).toBe("APPLIED");
+   expect((await call(crown,"replaceTournamentEntrant",placement)).status).toBe("REPLAYED");
+   await call(atlas,"replaceTournamentEntrant",{...placement,requestId:randomUUID(),
+    expectedRevision:Number((await clock()).revision)},400);
    for(let week=3;week<=5;week++){
     const showId="tv-"+week;
     const fixtures=await getFixtures(showId);
     expect(fixtures.map(f=>f.round)).toEqual([week-2,week-2]);
     await save(crown,showId,fixtures.map(b=>fixture(b,true)));
     await ready(crown,showId);await bookAtlas(week);await advance(week);
+    if(week===3)await call(crown,"replaceTournamentEntrant",{
+     tournamentId:block.result.tournamentId,outgoingId:"kurt-angle",incomingId:"chris-sabin",
+     requestId:randomUUID(),expectedRevision:Number((await clock()).revision)
+    },400);
    }
    const finished=(await call(crown,"tournaments")).tournaments.find((t:{tournamentId:string})=>
     t.tournamentId===block.result.tournamentId);
@@ -229,6 +249,13 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    expect((await call(crown,"wrestlerProfile",{personId:"aj-styles"})).notebook)
     .toEqual(expect.arrayContaining([expect.objectContaining({otherId:"kurt-angle",confidence:"Established",context:"SINGLES"})]));
 
+   await page.goto(host.origin+"/#/roster");await page.reload();
+   const pick=page.locator(".ppw-directory-list .ppw-wrestler-card.ppw-wrestler-roster").filter({hasText:"AJ Styles"});
+   await pick.click();
+   const notebookPanel=page.getByRole("dialog",{name:"Wrestler dossier"});
+   await expect(notebookPanel.getByText("Booker’s Notebook")).toBeVisible();
+   await expect(notebookPanel.getByText("Kurt Angle · Established")).toBeVisible();
+   await capture("bookers-notebook","[aria-label='Wrestler dossier'] .ppw-profile-section:has-text('Booker’s Notebook')");
    for(const owner of [crown,atlas])for(const targetPromotionId of [promotionId,rivalPromotionId])
     await change(owner,"setSharedDarkWeek",{targetPromotionId,approve:true});
    await advance(7);

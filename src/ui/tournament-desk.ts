@@ -5,7 +5,7 @@ import {talentWorkspaceFrame} from "./talent-workspace-frame.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {roundRobinRules,tournamentBoutLabel,type TournamentFormat,type TournamentSize}
  from "../domain/tournament-bracket.js";
-import type {readTournamentWorkspace,createTournament,cancelTournament}
+import type {readTournamentWorkspace,createTournament,cancelTournament,replaceTournamentEntrant}
  from "../db/tournament-workspace.js";
 type View=Awaited<ReturnType<typeof readTournamentWorkspace>>;
 type Heritage=View["heritage"][number];
@@ -18,6 +18,8 @@ export interface TournamentPort{
   championshipId:string|null;format?:TournamentFormat}):Promise<Result>;
  cancelTournament(input:{requestId:string;expectedRevision:number;
   tournamentId:string}):Promise<CancelResult>;
+ replaceEntrant?(input:{requestId:string;expectedRevision:number;tournamentId:string;
+  outgoingId:string;incomingId:string}):ReturnType<typeof replaceTournamentEntrant>;
  planTitleChallenge?(choice:{championshipId:string;holderId:string;
   holderName:string;challengerId:string;challengerName:string}):void;
 }
@@ -159,6 +161,45 @@ export async function mountTournamentDesk(root:HTMLElement,
   }else if(t.prizeUsed)card.append(el("p","ppw-muted","The winner’s title match has been used."));
   else if(block&&t.status==="COMPLETE"&&t.championshipName)
    card.append(el("p","ppw-muted","The title opportunity is on record. The champion and challenger need eligible dates."));
+  if(t.canReplaceEntrant&&t.seedOrder?.length&&view.canEdit&&port.replaceEntrant){
+   const seeds=t.seedOrder;
+   const roster=(tags?(view.tagTeams??[]).map(team=>({id:team.teamId,name:team.name,division:team.division})):
+    view.roster.map(person=>({id:person.personId,name:person.name,division:person.division})))
+    .filter(e=>e.division===t.division&&!seeds.includes(e.id));
+   if(roster.length){
+    const panel=document.createElement("details");
+    panel.className="ppw-tournament-replacement";
+    panel.append(el("summary","","Replace an entrant"));
+    const fields=el("div","ppw-tournament-seeds");
+    const status=el("p","ppw-muted","The replacement inherits the original seed.");
+    status.setAttribute("role","status");
+    let outgoingId="",incomingId="",busy=false;
+    const submit=button("Confirm replacement",()=>{void(async()=>{
+     if(busy||!incomingId||!outgoingId)return;
+     busy=true;submit.disabled=true;
+     try{
+      const result=await port.replaceEntrant!({requestId:crypto.randomUUID(),expectedRevision:view.worldRevision,
+       tournamentId:t.tournamentId,outgoingId,incomingId});
+      if(result.status==="STALE")throw Error("The World changed. Reopen the tournament before replacing a seed.");
+      await mountTournamentDesk(root,port,onBack);
+     }catch(err){
+      busy=false;submit.disabled=false;
+      status.textContent=err instanceof Error?err.message:"Unable to replace entrant";
+     }
+    })();});
+    const choices=seeds.map((id,index)=>({value:id,label:"Seed "+(index+1)+" · "+
+     (t.bouts.find(b=>b.personA===id)?.nameA??t.bouts.find(b=>b.personB===id)?.nameB??id)}));
+    const redraw=()=>{
+     submit.disabled=busy||!outgoingId||!incomingId;
+     fields.replaceChildren(
+      createChoiceDialog("Outgoing entrant",outgoingId,choices,value=>{outgoingId=value;redraw();}),
+      createChoiceDialog("Replacement",incomingId,roster.map(e=>({value:e.id,label:e.name})),
+       value=>{incomingId=value;redraw();})
+     );
+    };
+    redraw();panel.append(fields,submit,status);card.append(panel);
+   }
+  }
   if(t.status==="ACTIVE"&&view.canEdit){
    const cancel=button("Cancel tournament",()=>{void(async()=>{
     if(!window.confirm("Cancel this tournament? Certified results stay on record. First remove unfinished tournament matches from planned cards."))return;
@@ -227,7 +268,7 @@ export async function mountTournamentDesk(root:HTMLElement,
     ...titles.map(t=>({value:t.championshipId,label:t.name}))
    ],value=>{prize=value;drawFields(block()?"Contender prize":"Vacant championship prize");}),
    el("p","ppw-muted",block()?roundRobinRules:"Both bouts feeding a round must be certified before that round opens."),
-   el("p","ppw-muted","Wait for medical clearance. To replace an unavailable entrant before the first result, remove any reserved fixtures, cancel, and seed a new draw. Once the competition starts, the field is fixed.")
+   el("p","ppw-muted","Replace an entrant before any fixture is booked. Clear reservations first if needed. Once a result is certified, the field is fixed and injured entrants must wait for clearance.")
   );
   if(restore)fields.querySelector<HTMLElement>('[data-choice-label="'+restore+'"] button')?.focus();
  };

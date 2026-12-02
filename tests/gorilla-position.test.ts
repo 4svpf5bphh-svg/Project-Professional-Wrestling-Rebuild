@@ -102,7 +102,7 @@ test("the same hot bout uses two minutes only when authorised and the broadcast 
   timingChoice:"DELEGATE" as const,audible:"EXTEND_HOT_MATCH" as const};
  const fresh={...feature,actualMinutes:19,plannedMinutes:20,executionQuality:80,
   workload:[{personId:"one",fatigue:28,wear:18,momentum:50}]};
- const clock={bookingClass:"REGULAR" as const,angleMinutes:96,extendableMatches:new Set([match.matchId])};
+ const clock={bookingClass:"REGULAR" as const,angleMinutes:94,extendableMatches:new Set([match.matchId])};
  const control=planGorillaPosition(card,[fresh],"STICK_TO_CARD",agent,[],clock);
  const authorised=planGorillaPosition(card,[fresh],"STICK_TO_CARD",agent,[decision],clock);
  assert.equal(authorised.audibles?.[0]?.extraMinutes,2);
@@ -125,5 +125,35 @@ test("a small simulated overrun can create genuine broadcast time pressure",()=>
  const log=planGorillaPosition(card,[fact],"STICK_TO_CARD",agent,[],scenario);
  assert.ok(log.incidents.some(i=>i.kind==="TIME_PRESSURE"&&i.evidence.includes("122 minutes")));
  assert.ok(!planGorillaPosition(card,[fact],"STICK_TO_CARD",agent,[],
-  {...scenario,angleMinutes:96}).incidents.some(i=>i.kind==="TIME_PRESSURE"));
+  {...scenario,angleMinutes:92}).incidents.some(i=>i.kind==="TIME_PRESSURE"));
+});
+
+
+test("Gorilla can trim only the unallocated television transitions",()=>{
+ const match=receipt.matches[1]!;
+ const card={...receipt,matches:[match]};
+ const fact={...facts[1]!,actualMinutes:22,plannedMinutes:20};
+ const clock={bookingClass:"REGULAR" as const,angleMinutes:98,extendableMatches:new Set<string>()};
+ const keep=planGorillaPosition(card,[fact],"STICK_TO_CARD",agent,[],clock);
+ const recover=planGorillaPosition(card,[fact],"FOLLOW_THE_CROWD",agent,[],clock);
+ assert.equal(keep.incidents.find(i=>i.kind==="TIME_PRESSURE")?.choice,"PROTECT_SCRIPT");
+ assert.equal(recover.incidents.find(i=>i.kind==="TIME_PRESSURE")?.transitionMinutesSaved,2);
+ assert.equal(recover.crowdAfter,keep.crowdAfter);
+ assert.equal(card.matches[0]!.actualFinish,"SUBMISSION");
+});
+
+test("a pre-approved crowd reset needs an employed road agent and a genuinely cold match",()=>{
+ const match=receipt.matches[0]!;
+ const card={...receipt,matches:[match]};
+ const fact=facts[0]!;
+ const choice={matchId:match.matchId,protectScript:false,crowdChoice:"DELEGATE" as const,
+  timingChoice:"DELEGATE" as const,audible:"RECOVER_CROWD" as const};
+ const control=planGorillaPosition(card,[fact],"STICK_TO_CARD",agent);
+ const called=planGorillaPosition(card,[fact],"STICK_TO_CARD",agent,[choice]);
+ assert.equal(called.audibles?.[0]?.applied,true);
+ assert.ok(called.crowdAfter>control.crowdAfter);
+ assert.equal(called.audibles?.[0]?.extraMinutes,0);
+ const noStaff=planGorillaPosition(card,[fact],"STICK_TO_CARD",null,[choice]);
+ assert.equal(noStaff.audibles?.[0]?.applied,false);
+ assert.equal(noStaff.crowdAfter,control.crowdAfter);
 });

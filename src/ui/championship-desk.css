@@ -294,3 +294,5 @@
 .ppw-tournament-create .ppw-choice-field button { color:#f3f9ff; min-height:44px; }
 .ppw-tournament-create .ppw-choice-field { min-width:0; }
 .ppw-tournament-seeds > p { grid-column:1/-1; }
+.ppw-tournament-replacement { margin-top:10px; border-top:1px solid #466177; padding-top:8px; }
+.ppw-tournament-replacement .ppw-tournament-seeds { margin:6px 0; }

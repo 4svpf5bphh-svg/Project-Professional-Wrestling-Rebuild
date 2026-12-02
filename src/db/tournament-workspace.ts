@@ -1,3 +1,4 @@
+import type {SqlRows} from "./world-operations.js";
 /** Private manager tournament hub. First-class signed entrants, genuine
  * vacancies, and a three-match bracket; no background ticks or new World.
  */
@@ -185,7 +186,9 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope){
      currentPeople.has(t.winner_person_id)&&currentPeople.has(t.prize_holder_id);
     return {
     tournamentId:t.tournament_id,name:t.name,status:t.status,division:t.division,
-    entrantsCount:t.entrants_count,format:t.format,standings,
+    entrantsCount:t.entrants_count,format:t.format,standings,seedOrder:t.seed_order,
+    canReplaceEntrant:t.status==="ACTIVE"&&t.seed_order!==null&&
+     fixtures.every(b=>b.show_id===null&&b.resolved_week_index===null),
     prizeUsed:t.prize_used,
     prizeChallenge:canBookPrize?{championshipId:t.championship_id!,championshipName:t.championship_name!,
      holderId:t.prize_holder_id!,holderName:t.prize_holder_name!,
@@ -216,7 +219,6 @@ export async function createTournament(pool:TransactionPool,input:CreateTourname
  if(!TOURNAMENT_FORMATS.includes(format))throw new Error("Invalid tournament format");
  const initialBouts=competitionFixtures(format,input.entrants);
  const tag=format==="TAG_ELIMINATION";
- const block=format==="ROUND_ROBIN";
  return applyWorldCommand(pool,{
   worldId:input.worldId,playerId:input.playerId,requestId:input.requestId,
   expectedRevision:input.expectedRevision,requiresOpenWeek:true,
@@ -240,6 +242,33 @@ export async function createTournament(pool:TransactionPool,input:CreateTourname
     [input.worldId,input.promotionId]);
    if(active.length)throw new Error("Complete the active tournament before starting another");
    const idx=(owner[0]!.year-1)*52+owner[0]!.week-1;
+   await verifyTournamentEntrants(tx,input,idx,format);
+   const tournamentId=randomUUID();
+   await tx.query(`INSERT INTO ppw_tournaments(
+    world_id,promotion_id,tournament_id,name,division,status,
+    championship_id,created_week_index,entrants_count,format,seed_order)
+    VALUES($1,$2,$3,$4,$5,'ACTIVE',$6,$7,$8,$9,$10)`,[
+    input.worldId,input.promotionId,tournamentId,input.name.trim(),
+    input.division,input.championshipId??null,idx,input.entrants.length,format,input.entrants]);
+   const saved=await tx.query<{bout_no:number}>(`
+    INSERT INTO ppw_tournament_bouts(world_id,promotion_id,tournament_id,
+     bout_no,person_a,person_b,team_a,team_b,round_no)
+    SELECT $1,$2,$3,x.n,${tag?"NULL,NULL,x.a,x.b":"x.a,x.b,NULL,NULL"},x.round
+    FROM jsonb_to_recordset($4::jsonb) AS x(n smallint,a text,b text,round smallint) RETURNING bout_no`,[
+     input.worldId,input.promotionId,tournamentId,JSON.stringify(initialBouts)
+    ]);
+   if(saved.length!==initialBouts.length)throw new Error("Incomplete tournament bracket");
+   return {tournamentId,name:input.name.trim(),status:"ACTIVE" as const};
+  }
+ });
+}
+
+async function verifyTournamentEntrants(tx:SqlRows,input:{
+ worldId:string;promotionId:string;entrants:readonly string[];division:"MEN"|"WOMEN";
+ championshipId?:string|null;
+},idx:number,format:TournamentFormat){
+ const tag=format==="TAG_ELIMINATION";
+ const block=format==="ROUND_ROBIN";
    const field=await tx.query<{entrant_id:string;members:number}>(`
     WITH requested AS (
      SELECT id AS entrant_id,id AS person_id FROM unnest($3::text[]) field(id) WHERE NOT $6::boolean
@@ -280,22 +309,60 @@ export async function createTournament(pool:TransactionPool,input:CreateTourname
      "Choose a held championship outside the block field for the title opportunity":
      "Choose a vacant owned championship in this tournament’s division");
    }
-   const tournamentId=randomUUID();
-   await tx.query(`INSERT INTO ppw_tournaments(
-    world_id,promotion_id,tournament_id,name,division,status,
-    championship_id,created_week_index,entrants_count,format,seed_order)
-    VALUES($1,$2,$3,$4,$5,'ACTIVE',$6,$7,$8,$9,$10)`,[
-    input.worldId,input.promotionId,tournamentId,input.name.trim(),
-    input.division,input.championshipId??null,idx,input.entrants.length,format,block?input.entrants:null]);
-   const saved=await tx.query<{bout_no:number}>(`
-    INSERT INTO ppw_tournament_bouts(world_id,promotion_id,tournament_id,
-     bout_no,person_a,person_b,team_a,team_b,round_no)
-    SELECT $1,$2,$3,x.n,${tag?"NULL,NULL,x.a,x.b":"x.a,x.b,NULL,NULL"},x.round
-    FROM jsonb_to_recordset($4::jsonb) AS x(n smallint,a text,b text,round smallint) RETURNING bout_no`,[
-     input.worldId,input.promotionId,tournamentId,JSON.stringify(initialBouts)
-    ]);
-   if(saved.length!==initialBouts.length)throw new Error("Incomplete tournament bracket");
-   return {tournamentId,name:input.name.trim(),status:"ACTIVE" as const};
+}
+
+export type ReplaceTournamentEntrantInput=Scope&{
+ requestId:string;expectedRevision:number;tournamentId:string;outgoingId:string;incomingId:string;
+};
+
+export async function replaceTournamentEntrant(pool:TransactionPool,input:ReplaceTournamentEntrantInput){
+ if(![input.worldId,input.playerId,input.promotionId,input.tournamentId,input.outgoingId,input.incomingId].every(valid)||
+  input.outgoingId===input.incomingId)throw new Error("Invalid tournament replacement");
+ return applyWorldCommand(pool,{
+  worldId:input.worldId,playerId:input.playerId,requestId:input.requestId,
+  expectedRevision:input.expectedRevision,requiresOpenWeek:true,commandType:"REPLACE_TOURNAMENT_ENTRANT",
+  execute:async tx=>{
+   const [draw]=await tx.query<{
+    format:TournamentFormat;division:"MEN"|"WOMEN";seed_order:string[]|null;
+    championship_id:string|null;week_index:number;begun:boolean;
+   }>(`
+    SELECT t.format,t.division,t.seed_order,t.championship_id,
+     (w.year-1)*52+w.week-1 AS week_index,
+     EXISTS(SELECT FROM ppw_tournament_bouts bout WHERE bout.world_id=t.world_id
+      AND bout.promotion_id=t.promotion_id AND bout.tournament_id=t.tournament_id
+      AND (bout.show_id IS NOT NULL OR bout.resolved_week_index IS NOT NULL)) AS begun
+    FROM ppw_tournaments t JOIN ppw_worlds w ON w.world_id=t.world_id
+    JOIN ppw_promotion_controls c ON c.world_id=t.world_id AND c.promotion_id=t.promotion_id
+     AND c.player_id=$3 AND c.active
+    JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'
+    JOIN ppw_promotions p ON p.world_id=t.world_id AND p.promotion_id=t.promotion_id AND p.lifecycle='ACTIVE'
+    WHERE t.world_id=$1 AND t.promotion_id=$2 AND t.tournament_id=$4 AND t.status='ACTIVE'
+    FOR UPDATE OF t`,[input.worldId,input.promotionId,input.playerId,input.tournamentId]);
+   if(!draw?.seed_order)throw new Error("Active seeded tournament unavailable");
+   if(draw.begun)throw new Error("Clear reserved fixtures before replacing an entrant. Certified fields stay fixed.");
+   if(!draw.seed_order.includes(input.outgoingId)||draw.seed_order.includes(input.incomingId))
+    throw new Error("Choose an existing seed and an unused entrant");
+   const entrants=draw.seed_order.map(id=>id===input.outgoingId?input.incomingId:id);
+   // Verify the replacement's current rights and that the entire draw still
+   // has its original division and lawful prize. Neither operation books dates.
+   await verifyTournamentEntrants(tx,{...input,entrants,division:draw.division,
+    championshipId:draw.championship_id},draw.week_index,draw.format);
+   const tag=draw.format==="TAG_ELIMINATION";
+   const [sideA,sideB]=tag?["team_a","team_b"]:["person_a","person_b"];
+   const updated=await tx.query<{bout_no:number}>(`
+    UPDATE ppw_tournament_bouts SET
+     ${sideA}=CASE WHEN ${sideA}=$4 THEN $5 ELSE ${sideA} END,
+     ${sideB}=CASE WHEN ${sideB}=$4 THEN $5 ELSE ${sideB} END
+    WHERE world_id=$1 AND promotion_id=$2 AND tournament_id=$3
+     AND $4 IN (${sideA},${sideB}) AND show_id IS NULL AND resolved_week_index IS NULL
+    RETURNING bout_no`,[input.worldId,input.promotionId,input.tournamentId,input.outgoingId,input.incomingId]);
+   if(updated.length!==(draw.format==="ROUND_ROBIN"?entrants.length-1:1))
+    throw new Error("The draw no longer matches the original seed");
+   await tx.query(`
+    UPDATE ppw_tournaments SET seed_order=$4
+    WHERE world_id=$1 AND promotion_id=$2 AND tournament_id=$3`,
+    [input.worldId,input.promotionId,input.tournamentId,entrants]);
+   return {tournamentId:input.tournamentId,seedOrder:entrants};
   }
  });
 }

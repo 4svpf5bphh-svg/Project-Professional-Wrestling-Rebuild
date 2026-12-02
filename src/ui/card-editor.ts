@@ -3790,7 +3790,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         "Already in another live scene · You can book another scene; "+
         "physical workload will be reviewed by staff."));
     }
-    if(port.openProfile)entry.append(button("View full wrestler profile",()=>{
+    if(port.openProfile)entry.append(button("View wrestler profile & Notebook",()=>{
      const overlay=el("div","ppw-profile-overlay");
      overlay.setAttribute("role","dialog");
      overlay.setAttribute("aria-modal","true");

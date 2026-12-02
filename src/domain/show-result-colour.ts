@@ -78,7 +78,10 @@ export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
  const titleLine=title?(title.changed?title.winnerName+" takes "+title.name:
   title.priorHolderName?title.priorHolderName+" holds on to "+title.name:
   title.name+" stays vacant"):null;
- const headline=titleLine??(!winner?(bout&&finish!=="INJURY_STOPPAGE"?bout+" ends level":entry.headline):
+ const none=finish==="TIME_LIMIT_DRAW"&&bout?bout+" goes to the time limit":
+  finish==="DOUBLE_DISQUALIFICATION"?"The referee throws it out":
+  finish==="DOUBLE_COUNT_OUT"?"Neither side beats the count":entry.headline;
+ const headline=titleLine??(!winner?none:
   flash?winner+" steals the fall":finish==="SUBMISSION"?winner+" finds the submission":
   finish==="DISQUALIFICATION"?winner+" takes a contentious decision":
   finish==="FOREIGN_OBJECT"?winner+" gets away with it":

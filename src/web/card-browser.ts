@@ -434,6 +434,7 @@ export async function mountChampionshipsPage(root:HTMLElement,scope:Scope,
   vacateChampionship:input=>call("vacateChampionship",input),
   loadTournaments:()=>call("tournaments"),
   createTournament:input=>call("createTournament",input),
+  replaceEntrant:input=>call("replaceTournamentEntrant",input),
   cancelTournament:({requestId,expectedRevision,tournamentId})=>
    call("cancelTournament",{requestId,expectedRevision,tournamentId}),
   loadHistory:(titlePromotionId,championshipId,cursor)=>
@@ -458,6 +459,7 @@ export function mountTournamentsPage(root:HTMLElement,scope:Scope,onBack:()=>voi
  const port:TournamentPort={
   loadTournaments:()=>call("tournaments"),
   createTournament:input=>call("createTournament",input),
+  replaceEntrant:input=>call("replaceTournamentEntrant",input),
   cancelTournament:input=>call("cancelTournament",input),
   planTitleChallenge:choice=>{
    queueTitleChallengeFocus({worldId:scope.worldId,promotionId:scope.promotionId,...choice});

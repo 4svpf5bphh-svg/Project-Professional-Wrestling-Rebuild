@@ -132,7 +132,7 @@ test("430px keyboard inspection returns to the same unsaved match and talent sea
  const search=picker.locator('input[type="search"]');
  try{await search.fill("Alice");}
  finally{releaseTalent();}
- const inspect=picker.getByRole("button",{name:"View full wrestler profile"});
+ const inspect=picker.getByRole("button",{name:"View wrestler profile & Notebook"});
  await inspect.focus();await page.keyboard.press("Enter");
  const profile=page.getByRole("dialog",{name:"Wrestler profile"});
  await expect(profile.getByRole("heading",{name:"Alice Vale",level:1})).toBeVisible();

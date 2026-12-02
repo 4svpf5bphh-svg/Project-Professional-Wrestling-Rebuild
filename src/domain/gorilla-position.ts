@@ -25,7 +25,7 @@ export interface GorillaMatchInstruction{
 export interface GorillaIncident{
  matchId:string;position:number;kind:GorillaIncidentKind;
  evidence:string;legalChoices:readonly GorillaChoice[];
- choice:GorillaChoice;reason:string;
+ choice:GorillaChoice;reason:string;transitionMinutesSaved?:number;
 }
 export interface GorillaAudibleDecision{
  matchId:string;position:number;audible:GorillaAudible;applied:boolean;
@@ -76,7 +76,12 @@ export function planGorillaPosition(
  const bookedMatchMinutes=facts.reduce((sum,f)=>sum+(f.plannedMinutes??f.actualMinutes),0);
  const angleMinutes=runningTime?.angleMinutes??0;
  const airtime=runningTime?.bookingClass==="REGULAR"?120:bookedMatchMinutes+angleMinutes;
- let remaining=airtime-originalMatchMinutes-angleMinutes;
+ // Entrances and commercial transitions can use at most four minutes
+ // of the unallocated television window. No authored slot is removed.
+ let transitionMinutes=runningTime?.bookingClass==="REGULAR"?
+  Math.min(4,Math.max(0,airtime-bookedMatchMinutes-angleMinutes)):0;
+ let remaining=airtime-originalMatchMinutes-angleMinutes-transitionMinutes;
+ let addedMatchMinutes=0;
  let elapsedDifference=0;
  const strongestPosition=Math.max(...receipt.matches.map(m=>m.position));
  for(const match of [...receipt.matches].sort((a,b)=>a.position-b.position)){
@@ -92,6 +97,7 @@ export function planGorillaPosition(
    });
    audibles.push(decision);
    remaining-=decision.extraMinutes;
+   addedMatchMinutes+=decision.extraMinutes;
   }
   if(medical){
    incidents.push({matchId:match.matchId,position:match.position,kind:"MEDICAL_STOPPAGE",
@@ -125,20 +131,26 @@ export function planGorillaPosition(
   // A small overrun becomes material on a full television card. Use
   // the elapsed matches and the booked time still owed to following slots.
   const extra=fact.actualMinutes-(fact.plannedMinutes??fact.actualMinutes);
-  const projected=bookedMatchMinutes+angleMinutes+elapsedDifference+extra;
+  const projected=bookedMatchMinutes+angleMinutes+transitionMinutes+
+   elapsedDifference+extra+addedMatchMinutes;
   const overrun=extra>=8&&extra>=Math.ceil((fact.plannedMinutes??0)*.25)||
    (runningTime?.bookingClass==="REGULAR"&&extra>=1&&projected>120);
   elapsedDifference+=extra;
   if(overrun){
-   const choices:readonly GorillaChoice[]=protectedMainEvent?["PROTECT_SCRIPT"]:
-    ["PROTECT_SCRIPT","TIGHTEN_TRANSITIONS"];
+   const choices:readonly GorillaChoice[]=protectedMainEvent||runningTime&&transitionMinutes===0?
+    ["PROTECT_SCRIPT"]:["PROTECT_SCRIPT","TIGHTEN_TRANSITIONS"];
    const explicit=instruction?.timingChoice;
    const choice=choices.length===1?"PROTECT_SCRIPT":
     explicit&&explicit!=="DELEGATE"&&choices.includes(explicit as GorillaChoice)?
      explicit as GorillaChoice:
     agent!==null&&policy!=="STICK_TO_CARD"&&agent.craft>=70?
      "TIGHTEN_TRANSITIONS":"PROTECT_SCRIPT";
+   const transitionMinutesSaved=choice==="TIGHTEN_TRANSITIONS"?
+    Math.min(transitionMinutes,2,Math.max(1,projected-airtime)):0;
+   transitionMinutes-=transitionMinutesSaved;
+   remaining+=transitionMinutesSaved;
    incidents.push({matchId:match.matchId,position:match.position,
+    ...(transitionMinutesSaved?{transitionMinutesSaved}:{}),
     kind:"TIME_PRESSURE",evidence:"Certified runtime "+fact.actualMinutes+
      " minutes against "+fact.plannedMinutes+" booked minutes"+
      (runningTime?.bookingClass==="REGULAR"&&projected>120?
@@ -146,7 +158,8 @@ export function planGorillaPosition(
     legalChoices:choices,choice,
     reason:choice==="TIGHTEN_TRANSITIONS"?
      (explicit==="TIGHTEN_TRANSITIONS"?"Manager-authorised":"Road Agent-guided")+
-     " tightening of unbooked transitions only. All card slots and results stay intact.":
+     " tightening of unbooked transitions"+
+     (transitionMinutesSaved?" saved "+transitionMinutesSaved+" minute"+(transitionMinutesSaved===1?"":"s")+".":"."):
      "Keep the booked running order and document the lengthy match."});
   }
 
