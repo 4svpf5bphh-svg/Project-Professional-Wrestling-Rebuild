@@ -13,7 +13,7 @@ AGENTS.md, CURRENT.md, this file, DECISIONS.md, the active milestone brief under
 | --- | --- | --- | --- |
 | 12 Integrity & Reliability | Correct certified simulation, fair shared resources and recovery; usability defects | milestones/12-integrity.md | Accepted / released |
 | 13 Every Decision Matters | Meaningful show flow, star development, stories, promises, titles and viable business | milestones/13-decisions.md | Accepted / released |
-| 14 The Industry Fights Back | Competitive AI, negotiation, personalities and bounded commercial consequences | milestones/14-industry.md | Ready to start |
+| 14 The Industry Fights Back | Competitive AI, negotiation, personalities and bounded commercial consequences | milestones/14-industry.md | Implemented candidate, owner acceptance pending |
 | 15 The Forbidden Door | Consensual limited human cooperation and media rivalry | milestones/15-forbidden-door.md | Pending |
 | 16 The Wrestling Experience | Tactical audibles, factual wrestling narration, discovery, recap and tournaments | milestones/16-experience.md | Pending |
 | 17 The Premium Edition | Streamlined navigation, booking, onboarding, efficiency and real-device polish | milestones/17-premium.md | Pending |
