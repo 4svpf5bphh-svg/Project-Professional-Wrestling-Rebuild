@@ -172,7 +172,8 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    const editorial=page.locator(".ppw-ringside-dispatch");
    await expect(editorial).toHaveAttribute("data-ai-status","fallback");
    const bout=page.locator(".ppw-result-match").first();
-   await bout.locator("summary").click();
+   if(!await bout.evaluate(node=>(node as HTMLDetailsElement).open))await bout.locator(":scope > summary").click();
+   await expect(bout.locator(".ppw-ringside-slot")).toBeVisible();
    await expect(bout.locator(".ppw-ringside-slot")).not.toBeEmpty();
    await capture("certified-match",".ppw-result-match >> nth=0");
    await capture("ringside-offline");

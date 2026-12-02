@@ -1019,6 +1019,13 @@ jobs:
             ${{ runner.temp }}/ppw-signed-decisions/certified-title-lineage.png
             ${{ runner.temp }}/ppw-signed-decisions/browser-measurements.json
           if-no-files-found: ignore
+      - name: Retain signed Milestone 16 gameplay captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ppw-wrestling-experience
+          path: ${{ runner.temp }}/ppw-signed-wrestling-experience/*.png
+          if-no-files-found: ignore
       - name: Verify real concurrent claims and transaction rollback
         env:
           PPW_NEON_TEST_URL: postgres://ppw_test:ppw_test@localhost:5432/ppw_test
