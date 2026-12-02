@@ -147,3 +147,8 @@ Append concise factual checkpoints in chronological order, with milestone/slice,
 - Joint booking accepts 1v1 and 2v2, validates title ownership/holder and routes tag title settlement to the actual belt owner. Guest promotional angles use existing unique-show appearance accounting. Required wrestler decisions are persisted against the exact joint script, title owner and event week and copied to the existing consent ledger at admission; no score-based reapproval at Lock. Expanded signed and focused tests. The updated 0188 migration is still unreleased. Verify exact correction head before acceptance; previous evidence is not a pass on this correction.
 
 - Expanded correction regression to verify a refused script cannot be rerolled by re-sharing after morale improves, restoring the previously approved script does not rescore, and a guest promo without a match charges exactly one separate guest date. Fixed the first hosted TypeScript error in the SQL receipt row shape. Verification of corrected head pending.
+
+## 2026-12-02 — M15 production release and M16 branch
+
+- The corrected M15 application passed hosted regression, signed journeys and 52-week certification. Production released `c8553df34784413c0c7558972c3c59b3c162a256` after the owner-authorized 0186–0188 rehearsal, migration and unchanged history checks. World remained OPEN at Year 1, Week 38, Day 1, revision 1251. [Release PR #157](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/157)
+- Started `milestone-16/wrestling-experience` from that exact release for independent acceptance. [Milestone brief](milestones/16-experience.md)
