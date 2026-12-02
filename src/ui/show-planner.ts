@@ -725,7 +725,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     event.append(node("p",
      (dayName??"Day unassigned")+" · "+(show.venueName??"Venue not chosen")+" · "+
      (show.marketName??"Market not chosen")+" · "+show.slots+" card slots"+
-     (show.status==="SUBMITTED"?" · Submitted":show.ready?" · Prepared for World Lock":" · Draft")));
+     (show.status==="SUBMITTED"?" · Submitted · read-only.":show.ready?" · Prepared for World Lock":" · Draft")));
     const competing=show.venueId&&show.day!==null?
      venuePressureCount(data,week.year,week.week,show.day,show.venueId):0;
     if(competing)event.append(node("p",competing+" other "+
@@ -735,10 +735,10 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     if(show.venueId&&(week.canEdit&&show.status==="DRAFT"||show.ready||show.status==="SUBMITTED"))
      event.append(button(week.canEdit&&show.status==="DRAFT"?"Edit card":"View card",
       ()=>port.openCard(show.draftId),busy));
-    else if(show.status==="SUBMITTED")
-     event.append(node("p","Submitted · read-only."));
-    else if(!show.venueId)event.append(node("p","Confirm a venue to start booking the card."));
-    else if(!week.canEdit)event.append(node("p","Booking is closed during World Lock."));
+    else if(show.status!=="SUBMITTED"){
+     if(!show.venueId)event.append(node("p","Confirm a venue to start booking the card."));
+     else if(!week.canEdit)event.append(node("p","Booking is closed during World Lock."));
+    }
     if(week.canEdit&&show.status==="DRAFT")
      event.append(button("Change venue / date",()=>edit(week,show),busy));
     card.append(event);
