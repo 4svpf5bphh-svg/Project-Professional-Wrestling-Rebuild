@@ -1,4 +1,4 @@
-import {distributorNetPpvRevenue,projectShowAudience} from "../src/domain/show-audience.js";
+import {distributorNetPpvRevenue,PPV_TIER_BASE_BUYS,projectShowAudience} from "../src/domain/show-audience.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {randomUUID} from "node:crypto";
@@ -6,17 +6,18 @@ import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction,type TransactionPool} from "../src/db/transaction.js";
 import {MeasuredQuerySession} from "../src/db/query-meter.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
-import {recordCompletedShow} from "../src/db/completed-show-results.js";
+import {recordCompletedShow,recordCompletedShowInTransaction} from "../src/db/completed-show-results.js";
 import {joinWorld} from "../src/db/membership-operations.js";
 import {submitPromotionClaim} from "../src/db/promotion-commands.js";
 import {readBusinessWorkspace} from "../src/db/business-workspace.js";
 import type {CompletedShowReceipt} from "../src/domain/completed-show-receipt.js";
 import {settleCompletedShowEconomics} from "../src/db/show-economics.js";
 import {settleWeeklyPromotionHealth} from "../src/db/weekly-finance-health.js";
+import {settleRecurringWorldFinances} from "../src/db/weekly-recurring-finances.js";
 import {settleWeekLocalMarkets} from "../src/db/market-response.js";
 import {balancedMarketAfterEvent} from "../src/domain/legacy-market-drift.js";
 import {originalShowSettlement,originalExpectedDemand,originalCompetitionFactor,
- originalTicketYield} from "../src/domain/legacy-show-economics.js";
+ originalAiTicketStrategy,originalTicketYield,type ShowTier} from "../src/domain/legacy-show-economics.js";
 const url=process.env.PPW_NEON_TEST_URL;
 
 for(const eventType of ["REGULAR","MAJOR"] as const)test(
@@ -196,4 +197,142 @@ for(const eventType of ["REGULAR","MAJOR"] as const)test(
    await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[world]);
   }).finally(()=>db.close());
  }
+});
+
+test("matched booking and payroll choices put all five promotion tiers on different cash paths",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async t=>{
+ const db=postgresPool(url!,2);
+ const promotion="company",seed=427,quarter=13;
+ const scenarios=["competent","wages","venue","weakPPV","poor"] as const;
+ const profiles=[
+  {tier:"LOCAL",reach:18,market:[27,60,86],audience:[28,26,40],
+   venue:[1500,11000],oversize:[12000,95000],regularGap:3,ppvWeeks:[10],
+   media:9000,sponsor:4000,overhead:12000,guarantees:5000,excess:11000,start:140000},
+  {tier:"INDEPENDENT",reach:32,market:[43,65,92],audience:[40,40,52],
+   venue:[3400,24500],oversize:[14500,125000],regularGap:2,ppvWeeks:[11],
+   media:50000,sponsor:15000,overhead:50000,guarantees:23000,excess:55000,start:450000},
+  {tier:"RISING",reach:53,market:[53,70,96],audience:[47,52,60],
+   venue:[4700,35000],oversize:[16500,140000],regularGap:2,ppvWeeks:[5,13],
+   media:174000,sponsor:52000,overhead:170000,guarantees:90000,excess:165000,start:820000},
+  {tier:"NATIONAL",reach:74,market:[62,75,100],audience:[61,60,65],
+   venue:[5500,44500],oversize:[18400,156000],regularGap:1,ppvWeeks:[3,8,13],
+   media:540000,sponsor:145000,overhead:480000,guarantees:313000,excess:440000,start:1550000},
+  {tier:"GLOBAL",reach:89,market:[72,80,104],audience:[72,68,74],
+   venue:[8000,63000],oversize:[18600,157000],regularGap:1,ppvWeeks:[4,8,12],
+   media:1740000,sponsor:380000,overhead:900000,guarantees:1450000,excess:1700000,start:3600000}
+ ] satisfies {tier:ShowTier;reach:number;market:[number,number,number];audience:[number,number,number];
+  venue:[number,number];oversize:[number,number];regularGap:number;ppvWeeks:number[];
+  media:number;sponsor:number;overhead:number;guarantees:number;excess:number;start:number}[];
+ const people=[{recognition:65,popularity:63,presentation:70},{recognition:72,popularity:70,presentation:65}];
+ try{
+  for(const p of profiles){
+   const results=[];
+   const baseBuys=PPV_TIER_BASE_BUYS[p.tier];
+   const single=distributorNetPpvRevenue(p.tier,baseBuys);
+   const double=distributorNetPpvRevenue(p.tier,baseBuys*2);
+   assert.ok(distributorNetPpvRevenue(p.tier,0)===0&&double>single&&double<single*2);
+   for(const scenario of scenarios){
+    const world="decision-budget-"+randomUUID(),poor=scenario==="poor";
+    const [capacity,hire]=poor||scenario==="venue"?p.oversize:p.venue;
+    const wages=poor||scenario==="wages"?p.excess:p.guarantees;
+    const weak=poor||scenario==="weakPPV";
+    const [audiencePotential,wrestlingInterest,spendingIndex]=p.market;
+    const [awareness,liveStrength,loyalty]=p.audience;
+    const market={audiencePotential,wrestlingInterest,spendingIndex};
+    const local={awareness,liveStrength,loyalty};
+    // The same seed and show IDs couple attendance randomness across choices.
+    // Keep market and talent fixed to isolate each decision's accounting.
+    // Roll back each disposable scenario after observing the certified result.
+    const tx=await db.pool.connect();
+    try{
+     await tx.query("BEGIN",[]);
+     await createWorld(tx,{id:world,name:"Quarterly decision rehearsal",seed,rulesetVersion:"test"});
+     await addPromotion(tx,world,{id:promotion,name:"Home Wrestling",tier:p.tier});
+     await tx.query("UPDATE ppw_worlds SET phase='RESOLVING',show_economics_enabled=true WHERE world_id=$1",[world]);
+     await tx.query(`INSERT INTO ppw_markets(world_id,market_id,name,audience_potential,wrestling_interest,spending_index)
+      VALUES($1,'home','Home',$2,$3,$4)`,[world,...p.market]);
+     await tx.query(`INSERT INTO ppw_promotion_market_states(world_id,promotion_id,market_id,awareness,live_strength,loyalty)
+      VALUES($1,$2,'home',$3,$4,$5)`,[world,promotion,...p.audience]);
+     await tx.query(`UPDATE ppw_promotions SET cash=$3,media_reach=$4,home_market_id='home',
+      weekly_media_income=$5,weekly_sponsor_income=$6,weekly_fixed_overhead=$7,financial_distress='HEALTHY'
+      WHERE world_id=$1 AND promotion_id=$2`,[world,promotion,p.start,p.reach,p.media,p.sponsor,p.overhead]);
+     await tx.query(`INSERT INTO ppw_venues(world_id,venue_id,name,market_id,capacity,weekly_hire_cost,status)
+      VALUES($1,'hall','Hall','home',$2,$3,'ACTIVE')`,[world,capacity,hire]);
+     await tx.query(`INSERT INTO ppw_people(world_id,person_id,name)
+      SELECT $1,'worker-'||n,'Worker '||n FROM generate_series(1,10) n`,[world]);
+     await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,family,status,
+      expires_week_index,weekly_guarantee)
+      SELECT $1,'deal-'||n,'worker-'||n,$2,'EXCLUSIVE','SIGNED',12,$3::bigint/10
+      FROM generate_series(1,10) n`,[world,promotion,wages]);
+
+     let eventCount=0, eventMargin=0, ppvReceipts=0, crisisWeeks=0, lowestCash=p.start;
+     let premiumExample:{buys:number;net:number;cost:number;gate:number;distribution:number}|undefined;
+     for(let week=1;week<=quarter;week++){
+      await tx.query("UPDATE ppw_worlds SET week=$2 WHERE world_id=$1",[world,week]);
+      const programme=[];
+      if((week-1)%p.regularGap===0)programme.push("REGULAR" as const);
+      if(p.ppvWeeks.includes(week))programme.push("MAJOR" as const);
+      for(const eventType of programme){
+       const premium=eventType==="MAJOR",showId=eventType+"-"+week,day=premium?6:2;
+       const ticketStrategy=originalAiTicketStrategy(p.tier,eventType,65);
+       const demand=originalExpectedDemand({promotionId:promotion,marketId:"home",day,eventType,
+        ticketStrategy,mediaReach:p.reach,market,local,people});
+       const yieldPerTicket=originalTicketYield(ticketStrategy,spendingIndex);
+       await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,
+        venue_id,market_id,event_type,ticket_strategy,booking_class,booking_expected_demand,booking_ticket_yield,booking_snapshot_fingerprint)
+        VALUES($1,$2,$3,1,$4,'SUBMITTED',$5,'hall','home',$6,$7,$8,$9,$10,repeat('a',64))`,
+       [world,showId,promotion,week,day,eventType,ticketStrategy,premium?"PREMIUM":"REGULAR",demand,yieldPerTicket]);
+       await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+        VALUES($1,$2,'main',0,'MATCH',$3::jsonb)`,[world,showId,JSON.stringify({
+        participants:[1,2].map(n=>({personId:"worker-"+n,contractId:"deal-"+n})),
+        matchType:"SINGLES",scriptedWinner:"worker-1",plannedFinish:"CLEAN_PIN"
+       })]);
+       await tx.query(`INSERT INTO ppw_show_resolutions(world_id,show_id,promotion_id,resolved_week_index,
+        command_request_id,performers_count,dates_charged) VALUES($1,$2,$3,$4,$2,2,0)`,[world,showId,promotion,week-1]);
+       const crowd=premium?(weak?49:84):72;
+       assert.equal(await recordCompletedShowInTransaction(tx,{worldId:world,promotionId:promotion,
+        showId,year:1,week,resolutionId:showId,crowdResponse:crowd,segments:[],
+        matches:[{matchId:"main",position:0,crowdResponse:crowd,actualFinish:"CLEAN_PIN",actualWinnerSide:"A"}]}),"RECORDED");
+       const quote=await settleCompletedShowEconomics(tx,{worldId:world,promotionId:promotion,
+        showId,year:1,week,averageMatchRating:premium?(weak?2:4.5):3.65});
+       assert.equal(quote.netResult,quote.gateRevenue+(quote.ppvRevenue??0)-quote.totalCost);
+       eventMargin+=quote.netResult;
+       eventCount++;
+       if(premium){
+        const [saved]=await tx.query<{ppv_buys:string}>(`
+         SELECT ppv_buys::text FROM ppw_show_economics WHERE world_id=$1 AND show_id=$2`,[world,showId]);
+        ppvReceipts+=quote.ppvRevenue!;
+        premiumExample??={buys:Number(saved?.ppv_buys),net:quote.netResult,
+         cost:quote.totalCost,gate:quote.gateRevenue,distribution:quote.ppvRevenue!};
+       }
+      }
+      await settleRecurringWorldFinances(tx,world,1,week);
+      await settleWeeklyPromotionHealth(tx,world,1,week);
+      const [health]=await tx.query<{cash:string;financial_distress:string}>(`
+       SELECT cash::text,financial_distress FROM ppw_promotions WHERE world_id=$1 AND promotion_id=$2`,[world,promotion]);
+      if(health!.financial_distress==="CRISIS")crisisWeeks++;
+      const cash=Number(health!.cash);
+      lowestCash=Math.min(lowestCash,cash);
+      if(week===quarter){
+       assert.equal(cash,p.start+eventMargin+quarter*(p.media+p.sponsor-p.overhead-wages));
+       results.push({scenario,cash,distress:health!.financial_distress,crisisWeeks,lowestCash,
+        eventCount,ppvReceipts,premiumExample:premiumExample!});
+      }
+     }
+    }finally{
+     await tx.query("ROLLBACK",[]);
+     tx.release();
+    }
+   }
+   const [good,wages,venue,weak,bad]=results;
+   assert.ok(good!.cash>p.start&&good!.crisisWeeks===0,JSON.stringify(good));
+   assert.ok(wages!.cash<good!.cash&&venue!.cash<good!.cash);
+   assert.ok(weak!.cash<good!.cash&&weak!.ppvReceipts<good!.ppvReceipts);
+   assert.ok(good!.premiumExample.distribution>0&&good!.premiumExample.distribution<good!.premiumExample.cost);
+   assert.equal(bad!.distress,"CRISIS");
+   assert.ok(bad!.cash<0&&bad!.crisisWeeks>=2);
+   t.diagnostic(JSON.stringify({tier:p.tier,initialCash:p.start,weeklyWages:[p.guarantees,p.excess],results}));
+  }
+ }finally{await db.close();}
 });

@@ -12,7 +12,7 @@ import type {previewHumanPromotionRestructure} from "../db/human-promotion-restr
 import {recommendPromotionBudgets,type BudgetRisk} from "../domain/financial-adviser.js";
 import {broadcasterReaction,broadcastScheduleLabel}
  from "../domain/broadcast-network-review.js";
-import {originalAnnualTier,type PromotionTier} from "../domain/living-career.js";
+import {annualExpansionTargets,originalAnnualTier,type PromotionTier} from "../domain/living-career.js";
 export type BusinessView=Awaited<ReturnType<typeof readBusinessWorkspace>>;
 export type RescueView=NonNullable<Awaited<ReturnType<typeof previewHumanPromotionRestructure>>>;
 export interface BusinessPort{
@@ -623,11 +623,17 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      "Your promotion's official standing in the wrestling industry. Ratings change at the annual review."));
    const tierName=(tier:string)=>tier.charAt(0)+tier.slice(1).toLowerCase();
    const nextTier=originalAnnualTier(view.tier as PromotionTier,100);
+   const target=annualExpansionTargets[view.tier as PromotionTier];
    const growth=el("section","ppw-business-growth");
    growth.append(el("h3","",tierName(view.tier)+" promotion"),
     el("p","ppw-business-muted",nextTier===view.tier?
      "Defend your place at the top of the industry when the season closes in Week 52.":
      "Next level · "+tierName(nextTier)+". The Week 52 review weighs certified show performance, local audiences, media reach and financial health."));
+   if(target)growth.append(el("p","ppw-business-muted",
+    "The TV route needs "+target.weeks+" certified weeks with a household rating of "+target.tvRating+" or higher. "+
+     "The live route needs "+target.weeks+" weeks drawing at least "+target.attendance.toLocaleString("en-US")+
+     " paid, including two qualifying weeks in each of "+
+     (target.liveMarkets===1?"at least one market.":"at least "+target.liveMarkets+" markets.")));
    const home=view.territories.find(territory=>territory.isHome);
    const strongestAway=view.territories.find(territory=>!territory.isHome);
    if(home)growth.append(el("p","",home.name+" · "+Math.round(home.liveStrength)+" local strength · "+

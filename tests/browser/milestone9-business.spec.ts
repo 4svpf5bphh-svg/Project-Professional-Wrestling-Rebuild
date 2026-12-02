@@ -207,6 +207,7 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
      .toEqual([{offer_code:"SPONSOR_LOCAL"}]);
     await visit("business-standing");
     await expect(page.getByText(/Next level · Independent/)).toBeVisible();
+    await expect(page.getByText(/The TV route needs 6 certified weeks/)).toContainText("at least 250 paid");
     await expect(page.getByText(/requires healthy finances/)).toBeVisible();
    }
    expect(host.providerRequests).toBe(0);

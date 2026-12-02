@@ -114,20 +114,32 @@ export function originalAnnualTier(tier:PromotionTier,score:number):PromotionTie
  return tier;
 }
 
-/** Financially unsafe companies cannot increase their operating tier.
- * Preserve the authentic audience score and downward movement unchanged.
- * Recovering to HEALTHY restores promotion eligibility at the next year end.
- */
+export const annualExpansionTargets:Readonly<Partial<Record<PromotionTier,{
+ weeks:number;attendance:number;tvRating:number;liveMarkets:number
+}>>>={
+ LOCAL:{weeks:6,attendance:250,tvRating:.06,liveMarkets:1},
+ INDEPENDENT:{weeks:10,attendance:600,tvRating:.18,liveMarkets:1},
+ RISING:{weeks:13,attendance:1800,tvRating:.55,liveMarkets:2},
+ NATIONAL:{weeks:18,attendance:5000,tvRating:1.8,liveMarkets:3}
+};
+
+/** Score still governs retention. A move up also needs a sustainable season
+ * at the next scale, shown by repeat paid gates or certified television. */
 export function sustainableAnnualTier(
  tier:PromotionTier,score:number,
  distress:"HEALTHY"|"WATCH"|"DISTRESSED"|"CRISIS",
- completedShows:number,expansionScore=score,
+ expansionScore:number,
+ audience:{liveWeeks:number;tvWeeks:number;repeatLiveMarkets:number},
 ):PromotionTier{
- if(!Number.isSafeInteger(completedShows)||completedShows<0)
-  throw new Error("Invalid annual certified show count");
+ if(!Object.values(audience).every(n=>Number.isSafeInteger(n)&&n>=0)||
+  audience.liveWeeks>52||audience.tvWeeks>52||audience.repeatLiveMarkets>128)
+  throw new Error("Invalid annual certified audience counts");
  const proposed=originalAnnualTier(tier,score);
+ const target=annualExpansionTargets[tier];
+ const earned=target&&(audience.tvWeeks>=target.weeks||
+  audience.liveWeeks>=target.weeks&&audience.repeatLiveMarkets>=target.liveMarkets);
  return ORDER.indexOf(proposed)>ORDER.indexOf(tier)&&
-  (distress!=="HEALTHY"||completedShows===0||
+  (distress!=="HEALTHY"||!earned||
    originalAnnualTier(tier,expansionScore)!==proposed)?tier:proposed;
 }
 

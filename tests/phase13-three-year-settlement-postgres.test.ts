@@ -346,3 +346,62 @@ test("healthy, high-reach company cannot scale without certified shows",{
   }).finally(()=>db.close());
  }
 });
+
+test("Global expansion requires a sustained paying audience or a proven television audience",{
+ skip:!url?"Disposable PostgreSQL required":false,
+},async()=>{
+ const world="phase13-earned-scale-"+randomUUID(),db=postgresPool(url!,2);
+ const companies=[
+  {id:"small-sellouts",tier:"NATIONAL",weeks:32,attendance:2200,tv:.95,markets:3},
+  {id:"one-large-week",tier:"NATIONAL",weeks:1,attendance:8500,tv:2.4,markets:1},
+  {id:"large-home-gate",tier:"NATIONAL",weeks:24,attendance:6500,tv:.95,markets:1},
+  {id:"proven-broadcast",tier:"NATIONAL",weeks:24,attendance:2200,tv:2.1,markets:1},
+  {id:"proven-tour",tier:"NATIONAL",weeks:24,attendance:6500,tv:.95,markets:3},
+  {id:"existing-global",tier:"GLOBAL",weeks:24,attendance:2200,tv:.95,markets:1},
+ ] as const;
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:world,name:"Earned promotion scale",seed:304,rulesetVersion:"test"});
+   for(const p of companies)await addPromotion(tx,world,{id:p.id,name:p.id,tier:p.tier});
+   await tx.query(`INSERT INTO ppw_markets(world_id,market_id,name,audience_potential,wrestling_interest,spending_index)
+    SELECT $1,'market-'||n,'Market '||n,90,80,100 FROM generate_series(0,2) n`,[world]);
+   await tx.query(`INSERT INTO ppw_promotion_market_states(world_id,promotion_id,market_id,awareness,live_strength,loyalty)
+    SELECT $1,p.promotion_id,m.market_id,96,98,97 FROM ppw_promotions p JOIN ppw_markets m USING(world_id)
+    WHERE p.world_id=$1`,[world]);
+   await tx.query(`UPDATE ppw_promotions SET financial_distress='HEALTHY',media_reach=95,
+    home_market_id='market-0',cash=2000000 WHERE world_id=$1`,[world]);
+   const rows=companies.flatMap(p=>Array.from({length:p.weeks},(_,i)=>({
+    ...p,week:i+1,show:p.id+"-"+(i+1),market:"market-"+i%p.markets
+   })));
+   const payload=[world,JSON.stringify(rows)];
+   const booked=`jsonb_to_recordset($2::jsonb) AS x(id text,show text,week integer,market text,attendance integer,tv numeric)`;
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,market_id)
+    SELECT $1,x.show,x.id,1,x.week,'SUBMITTED',x.market FROM ${booked}`,payload);
+   await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+    SELECT $1,x.id,x.show,1,x.week,'earned-scale',86,'{}'::jsonb,repeat('a',64) FROM ${booked}`,payload);
+   await tx.query(`INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,attendance,expected_demand,
+    gate_revenue,venue_cost,production_cost,travel_cost,appearance_fees,total_cost,net_result,incremental_cash,
+    average_match_rating,audience_format,tv_household_rating,estimated_viewers)
+    SELECT $1,x.show,x.id,1,x.week,x.attendance,x.attendance,
+     x.attendance*40,10000,10000,0,0,20000,x.attendance*40-20000,x.attendance*40-20000,
+     4.0,'TV',x.tv,round(x.tv*1687500) FROM ${booked}`,payload);
+   const result=await settleAnnualPromotionScale(tx,world,1,52);
+   assert.deepEqual(result,{evaluated:6,changed:2});
+   const updated=await tx.query<{promotion_id:string;tier:string}>(`
+    SELECT promotion_id,tier FROM ppw_promotions WHERE world_id=$1 ORDER BY promotion_id`,[world]);
+   assert.deepEqual(Object.fromEntries(updated.map(x=>[x.promotion_id,x.tier])),{
+    "small-sellouts":"NATIONAL","one-large-week":"NATIONAL","large-home-gate":"NATIONAL",
+    "proven-broadcast":"GLOBAL","proven-tour":"GLOBAL","existing-global":"GLOBAL"
+   });
+   assert.deepEqual(await settleAnnualPromotionScale(tx,world,1,52),{evaluated:6,changed:0});
+   assert.deepEqual(await tx.query(`SELECT count(*)::integer AS changes FROM ppw_ledger_events
+    WHERE world_id=$1 AND event_type='PROMOTION_TIER_CHANGED'`,[world]),[{changes:2}]);
+  });
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const name of ["ppw_ledger_events","ppw_show_economics","ppw_completed_shows","ppw_booking_drafts",
+    "ppw_promotion_market_states","ppw_promotions","ppw_markets","ppw_worlds"])
+    await tx.query("DELETE FROM "+name+" WHERE world_id=$1",[world]);
+  }).finally(()=>db.close());
+ }
+});

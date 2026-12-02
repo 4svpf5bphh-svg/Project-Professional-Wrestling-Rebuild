@@ -6,7 +6,7 @@
 import type {SqlRows} from "./world-operations.js";
 import {aiPromotionIdentity,type AiPromotionIdentity} from "../domain/ai-promotion-strategy.js";
 import {originalSurvivalCounters,
- originalPromotionScaleScore,sustainableAnnualTier,ORIGINAL_ROSTER_TARGET,
+ originalPromotionScaleScore,sustainableAnnualTier,annualExpansionTargets,ORIGINAL_ROSTER_TARGET,
  type PromotionTier} from "../domain/living-career.js";
 type Distress="HEALTHY"|"WATCH"|"DISTRESSED"|"CRISIS";
 type SurvivalRow={promotion_id:string;tier:PromotionTier;lifecycle:string;
@@ -241,11 +241,13 @@ export async function settleLivingPromotionSurvival(
 }
 type AnnualRow={promotion_id:string;tier:PromotionTier;financial_distress:Distress;
  media_reach:number;markets:unknown;show_performance:string|number|null;
- completed:number;certified_markets:string[]|null};
+ completed:number;certified_markets:string[]|null;
+ live_weeks:number;tv_weeks:number;repeat_live_markets:number};
+const expansionEvidence=JSON.stringify(Object.entries(annualExpansionTargets)
+ .map(([tier,{attendance,tvRating}])=>({tier,attendance,tv_rating:tvRating})));
 export async function settleAnnualPromotionScale(
  tx:SqlRows,worldId:string,year:number,week:number){
  if(week!==52)return {evaluated:0,changed:0};
- const first=(year-1)*52;
  const rows=await tx.query<AnnualRow>(`
  WITH locals AS (
   SELECT s.promotion_id,jsonb_agg(jsonb_build_object(
@@ -253,28 +255,46 @@ export async function settleAnnualPromotionScale(
    'loyalty',s.loyalty) ORDER BY s.market_id) AS markets
   FROM ppw_promotion_market_states s WHERE s.world_id=$1
   GROUP BY s.promotion_id
- ), events AS (
-  SELECT completed.promotion_id,count(*)::integer AS completed,
-   array_agg(DISTINCT booked.market_id) FILTER(WHERE booked.market_id IS NOT NULL) AS certified_markets,
-   avg(completed.crowd_response*.55+
+ ), season AS (
+  SELECT completed.promotion_id,completed.week,booked.market_id,
+   eco.attendance>=rules.attendance AS paid_draw,
+   eco.audience_format='TV' AND eco.tv_household_rating>=rules.tv_rating AS tv_draw,
+   completed.crowd_response*.55+
     least(100,greatest(0,eco.attendance::double precision/
-     greatest(1,eco.expected_demand)*75))*.45) AS show_performance
+     greatest(1,eco.expected_demand)*75))*.45 AS performance
   FROM ppw_completed_shows completed
+  JOIN ppw_promotions promotion ON (promotion.world_id,promotion.promotion_id)=
+   (completed.world_id,completed.promotion_id)
   JOIN ppw_show_economics eco ON eco.world_id=completed.world_id
    AND eco.show_id=completed.show_id
+  LEFT JOIN jsonb_to_recordset($3::jsonb) rules(tier text,attendance integer,tv_rating numeric)
+   ON rules.tier=promotion.tier
   LEFT JOIN ppw_booking_drafts booked ON booked.world_id=completed.world_id
    AND booked.promotion_id=completed.promotion_id AND booked.draft_id=completed.show_id
    AND booked.status='SUBMITTED'
   WHERE completed.world_id=$1 AND (completed.year,completed.week)
    BETWEEN ($2::integer,1) AND ($2::integer,52)
-  GROUP BY completed.promotion_id
+ ), events AS (
+  SELECT promotion_id,count(*)::integer AS completed,avg(performance) AS show_performance,
+   array_agg(DISTINCT market_id) FILTER(WHERE market_id IS NOT NULL) AS certified_markets,
+   count(DISTINCT week) FILTER(WHERE paid_draw)::integer AS live_weeks,
+   count(DISTINCT week) FILTER(WHERE tv_draw)::integer AS tv_weeks
+  FROM season GROUP BY promotion_id
+ ), touring AS (
+  SELECT promotion_id,count(*)::integer AS markets FROM (
+   SELECT promotion_id,market_id FROM season WHERE market_id IS NOT NULL AND paid_draw
+   GROUP BY promotion_id,market_id HAVING count(DISTINCT week)>=2
+  ) repeat_draws GROUP BY promotion_id
  )
  SELECT p.promotion_id,p.tier,p.financial_distress,p.media_reach,
-  locals.markets,events.show_performance,events.certified_markets,coalesce(events.completed,0) AS completed
+  locals.markets,events.show_performance,events.certified_markets,coalesce(events.completed,0) AS completed,
+  coalesce(events.live_weeks,0) AS live_weeks,coalesce(events.tv_weeks,0) AS tv_weeks,
+  coalesce(touring.markets,0) AS repeat_live_markets
  FROM ppw_promotions p LEFT JOIN locals ON locals.promotion_id=p.promotion_id
  LEFT JOIN events ON events.promotion_id=p.promotion_id
+ LEFT JOIN touring ON touring.promotion_id=p.promotion_id
  WHERE p.world_id=$1 AND p.lifecycle NOT IN ('DORMANT','CLOSED')
- ORDER BY p.promotion_id LIMIT 129`,[worldId,year]);
+ ORDER BY p.promotion_id LIMIT 129`,[worldId,year,expansionEvidence]);
  if(rows.length>128)throw new Error("Annual promotion scale capacity exceeded");
  const eligible=rows.flatMap(x=>{
   if(!x.financial_distress||x.media_reach===null||!x.markets||
@@ -292,9 +312,10 @@ export async function settleAnnualPromotionScale(
   const markets=new Set(x.certified_markets??[]);
   const expansionScore=originalPromotionScaleScore({...evidence,
    localMarkets:local.map(m=>({...m,certifiedShow:markets.has(m.marketId)}))});
-  const next=sustainableAnnualTier(x.tier,score,x.financial_distress,x.completed,expansionScore);
+  const audience={liveWeeks:x.live_weeks,tvWeeks:x.tv_weeks,repeatLiveMarkets:x.repeat_live_markets};
+  const next=sustainableAnnualTier(x.tier,score,x.financial_distress,expansionScore,audience);
   return [{promotion_id:x.promotion_id,from_tier:x.tier,to_tier:next,
-   score,expansionScore,cadence:{GLOBAL:1,NATIONAL:1,RISING:2,INDEPENDENT:2,LOCAL:3}[next]}];
+   score,expansionScore,audience,cadence:{GLOBAL:1,NATIONAL:1,RISING:2,INDEPENDENT:2,LOCAL:3}[next]}];
  });
  const changed=eligible.filter(x=>x.from_tier!==x.to_tier);
  if(changed.length){
@@ -323,9 +344,9 @@ export async function settleAnnualPromotionScale(
    SELECT $1,$3,$4,'PROMOTION_TIER_CHANGED',
     jsonb_build_object('promotionId',x.promotion_id,'fromTier',x.from_tier,
      'toTier',x.to_tier,'scaleScore',x.score,'expansionScore',x."expansionScore",
-     'normalCadenceWeeks',x.cadence,'significance','NOTABLE')
+     'audienceEvidence',x.audience,'normalCadenceWeeks',x.cadence,'significance','NOTABLE')
    FROM jsonb_to_recordset($2::jsonb) x(promotion_id text,from_tier text,
-    to_tier text,score double precision,"expansionScore" double precision,cadence integer)`,
+    to_tier text,score double precision,"expansionScore" double precision,audience jsonb,cadence integer)`,
    [worldId,JSON.stringify(changed),year,week]);
  }
  return {evaluated:eligible.length,changed:changed.length};

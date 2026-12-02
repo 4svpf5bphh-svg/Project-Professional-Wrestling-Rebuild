@@ -40,27 +40,31 @@ test("annual trust penalises terminations and tier thresholds only move one rung
 });
 
 test("financially unstable companies cannot expand their tier, but can recover or decline",()=>{
+ const audience={liveWeeks:24,tvWeeks:24,repeatLiveMarkets:3};
  for(const distress of ["WATCH","DISTRESSED","CRISIS"] as const){
-  assert.equal(sustainableAnnualTier("LOCAL",95,distress,12),"LOCAL");
-  assert.equal(sustainableAnnualTier("INDEPENDENT",95,distress,12),"INDEPENDENT");
-  assert.equal(sustainableAnnualTier("RISING",95,distress,12),"RISING");
-  assert.equal(sustainableAnnualTier("NATIONAL",0,distress,12),"RISING");
+  assert.equal(sustainableAnnualTier("LOCAL",95,distress,95,audience),"LOCAL");
+  assert.equal(sustainableAnnualTier("INDEPENDENT",95,distress,95,audience),"INDEPENDENT");
+  assert.equal(sustainableAnnualTier("RISING",95,distress,95,audience),"RISING");
+  assert.equal(sustainableAnnualTier("NATIONAL",0,distress,0,audience),"RISING");
  }
- assert.equal(sustainableAnnualTier("LOCAL",95,"HEALTHY",12),"INDEPENDENT");
- assert.equal(sustainableAnnualTier("RISING",95,"HEALTHY",12),"NATIONAL");
- assert.equal(sustainableAnnualTier("LOCAL",0,"CRISIS",12),"LOCAL");
+ assert.equal(sustainableAnnualTier("LOCAL",95,"HEALTHY",95,audience),"INDEPENDENT");
+ assert.equal(sustainableAnnualTier("INDEPENDENT",95,"HEALTHY",95,audience),"RISING");
+ assert.equal(sustainableAnnualTier("RISING",95,"HEALTHY",95,audience),"NATIONAL");
+ assert.equal(sustainableAnnualTier("LOCAL",0,"CRISIS",0,audience),"LOCAL");
 });
 
-test("a strong legacy audience alone cannot promote a company without certified shows",()=>{
+test("a strong legacy audience alone cannot replace a season of paid gates",()=>{
  const score=originalPromotionScaleScore({
   localMarkets:[{liveStrength:98,awareness:96,loyalty:97}],
   mediaReach:95,showPerformance:45,financialDistress:"HEALTHY",
  });
  assert.ok(score>30,"Previously this would promote a company that ran no shows");
- assert.equal(sustainableAnnualTier("LOCAL",score,"HEALTHY",0),"LOCAL");
- assert.equal(sustainableAnnualTier("LOCAL",score,"HEALTHY",1),"INDEPENDENT");
- assert.throws(()=>sustainableAnnualTier("LOCAL",score,"HEALTHY",-1),
-  /Invalid annual certified show count/);
+ const local=(liveWeeks:number)=>sustainableAnnualTier("LOCAL",score,"HEALTHY",score,
+  {liveWeeks,tvWeeks:0,repeatLiveMarkets:1});
+ assert.equal(local(0),"LOCAL");
+ assert.equal(local(5),"LOCAL");
+ assert.equal(local(6),"INDEPENDENT");
+ assert.throws(()=>local(-1),/Invalid annual certified audience counts/);
 });
 
 test("small weekly age effects accumulate over five years for an established veteran",()=>{
@@ -80,7 +84,11 @@ test("annual expansion earns its territorial breadth from certified markets",()=
  const evidence={mediaReach:76,showPerformance:51,financialDistress:"HEALTHY" as const};
  const estimate=(visits:number)=>originalPromotionScaleScore({...evidence,
   localMarkets:Array.from({length:4},(_,index)=>({...market,certifiedShow:index<visits}))});
- assert.equal(sustainableAnnualTier("NATIONAL",estimate(4),"HEALTHY",52,estimate(1)),"NATIONAL");
- assert.equal(sustainableAnnualTier("GLOBAL",estimate(4),"HEALTHY",52,estimate(0)),"GLOBAL");
- assert.equal(sustainableAnnualTier("NATIONAL",estimate(4),"HEALTHY",52),"GLOBAL");
+ const tour={liveWeeks:24,tvWeeks:0,repeatLiveMarkets:3};
+ assert.equal(sustainableAnnualTier("NATIONAL",estimate(4),"HEALTHY",estimate(1),tour),"NATIONAL");
+ const noEvidence={liveWeeks:0,tvWeeks:0,repeatLiveMarkets:0};
+ assert.equal(sustainableAnnualTier("GLOBAL",estimate(4),"HEALTHY",estimate(0),noEvidence),"GLOBAL");
+ assert.equal(sustainableAnnualTier("NATIONAL",estimate(4),"HEALTHY",estimate(4),tour),"GLOBAL");
+ assert.equal(sustainableAnnualTier("NATIONAL",estimate(4),"HEALTHY",estimate(4),
+  {...tour,repeatLiveMarkets:2}),"NATIONAL");
 });

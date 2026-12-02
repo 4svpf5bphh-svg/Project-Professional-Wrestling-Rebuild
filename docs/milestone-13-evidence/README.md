@@ -2,6 +2,8 @@
 
 Development branch `milestone-13/every-decision-matters` starts from the released Milestone 12 application at `20a120b0762f48f37591c642a1c5aa34173626b3`. The locally verified application and test checkpoint is `01c527a45972e489d70af3f3f8aa0ff12ecec9fa`. The review commit adds this handover to that checkpoint. All runs use disposable databases. Acceptance is pending. [Exact review checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/155/checks)
 
+The targeted economic follow-up compares all five tiers, corrects inherited expansion eligibility and reconciles the 84.1% cash difference. The figures below describe the earlier integrated review, before the targeted change. [Economic acceptance assessment](economic-balance.md)
+
 ## Reproduced and verified locally
 
 | Decision | Released behavior | Candidate evidence |
