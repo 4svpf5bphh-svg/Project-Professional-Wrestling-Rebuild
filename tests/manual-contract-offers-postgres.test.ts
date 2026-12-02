@@ -15,6 +15,8 @@ import {readContractDesk} from "../src/db/contract-desk-workspace.js";
 import {settlePendingWorldContracts} from "../src/db/world-contract-desk-resolution.js";
 import {offerUtility,type OfferTerms} from "../src/domain/contract-economics.js";
 
+import {wrestlerPersonality} from "../src/domain/wrestler-personality.js";
+
 const url=process.env.PPW_NEON_TEST_URL;
 test("PostgreSQL: two human promoters compete for one wrestler; addenda, renewal, secrecy and replay",{
  skip:!url?"No disposable PostgreSQL":false,
@@ -87,10 +89,10 @@ test("PostgreSQL: two human promoters compete for one wrestler; addenda, renewal
    morale:80,priorities:{money:60,role:10,prestige:10,schedule:10,loyalty:5,exposure:5}};
   const lowTrustScore=offerUtility(economicProfile,limited,{
    tier:"INDEPENDENT",mediaReach:40,hasPriorRelationship:false,
-   trust:20,seed:"7",offerId:offerA});
+   trust:20,seed:"7",offerId:offerA,personality:wrestlerPersonality(person)});
   const neutralScore=offerUtility(economicProfile,limited,{
    tier:"INDEPENDENT",mediaReach:40,hasPriorRelationship:false,
-   trust:50,seed:"7",offerId:offerA});
+   trust:50,seed:"7",offerId:offerA,personality:wrestlerPersonality(person)});
   assert.ok(lowTrustScore<neutralScore,"Broken promises and annual trust reduce real offers");
   assert.equal(result.result.decisions.find(d=>d.id===offerA)?.score,lowTrustScore);
   assert.equal((await resolvePersonContractOffers(db.pool,{worldId:world,personId:person,

@@ -1,3 +1,5 @@
+import {personalityContractAdjustment,type WrestlerPersonality} from "./wrestler-personality.js";
+
 /** Port of original packages/sim-core/src/contracts.ts and creative-control.ts.
  * Operates on person-scoped relational rows; never loads or mutates a World blob.
  * Keep these coefficients in parity with the original until playtest balancing.
@@ -166,6 +168,7 @@ function randomUtility(seed:string):number{
 }
 export function offerUtility(p:PersonEconomics,t:OfferTerms,context:{
  tier:string;mediaReach:number;hasPriorRelationship:boolean;trust:number;seed:string;offerId:string;
+ personality?:WrestlerPersonality;
 }):number{
  requireEconomics(p);
  const market=Math.max(1,marketWeeklyValue(p));
@@ -187,7 +190,9 @@ export function offerUtility(p:PersonEconomics,t:OfferTerms,context:{
  const termCred=t.family==="ONE_OFF"?.35:Math.min(1,.65+t.termWeeks*.035);
  const bonus=Math.round(base*multiplier*10)/10;
  const rights=Math.round(bonus*credibility*termCred*10)/10;
- return Math.round((raw+rights+(randomUtility(context.seed+":"+context.offerId+":utility")*6-3))*10)/10;
+ const personality=context.personality?personalityContractAdjustment(context.personality,
+  context.trust,context.hasPriorRelationship,ROLES[t.roleExpectation],base):0;
+ return Math.round((raw+rights+personality+(randomUtility(context.seed+":"+context.offerId+":utility")*6-3))*10)/10;
 }
 
 /** Original DATES_ADDENDUM branch of evaluateContractOffer: incremental cash

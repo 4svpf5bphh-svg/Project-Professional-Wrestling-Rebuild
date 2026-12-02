@@ -1,3 +1,4 @@
+import {wrestlerPersonality} from "../domain/wrestler-personality.js";
 import {plannedPromiseBookingSql,titlePromiseTargetSql} from "./backstage-promise-sql.js";
 import {managementProgrammeSql} from "./backstage-management-programme.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
@@ -162,7 +163,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    rival_verified_matches:number|null;rival_professional_trust:number|string|null;
    follow_through_week_index:number|null;follow_through_kind:string|null;
    observed_absent_weeks:number|null;observed_losses:number|null;
-   relevant_title:string|null;career_stage_at_request:string|null;
+   relevant_title:string|null;career_stage_at_request:string|null;personality_voice:boolean;
    active_programme_id:string|null;settled_week_index:number|null;management_context:BackstageManagementContext|null;
    promise_available_through:number|null;partner_available:boolean;title_promise_available:boolean;
    planned_show_name:string|null;planned_show_year:number|null;
@@ -176,7 +177,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    "team_verified_matches,observed_execution_quality,",
    "rival_verified_matches,rival_professional_trust,",
    "follow_through_week_index,follow_through_kind,",
-   "observed_absent_weeks,observed_losses,relevant_title,career_stage_at_request,",
+   "observed_absent_weeks,observed_losses,relevant_title,career_stage_at_request,r.personality_voice,",
    "r.settled_week_index,r.management_context,",
    `CASE WHEN r.management_context IS NOT NULL THEN
     (SELECT live.programme_id FROM (${managementProgrammeSql("r.world_id","r.promotion_id","r.person_id","$4")}) live)
@@ -297,6 +298,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
     observedAbsentWeeks:x.observed_absent_weeks,
     observedLosses:x.observed_losses,relevantTitle:x.relevant_title,
     careerStageAtRequest:x.career_stage_at_request,
+    personality:x.personality_voice?wrestlerPersonality(wrestler.person_id):undefined,
     managementContext:x.management_context,activeProgrammeId:x.active_programme_id,settledWeekIndex:x.settled_week_index,
     promiseAvailableThrough:x.promise_available_through,partnerAvailable:x.partner_available,
     titlePromiseAvailable:x.title_promise_available,

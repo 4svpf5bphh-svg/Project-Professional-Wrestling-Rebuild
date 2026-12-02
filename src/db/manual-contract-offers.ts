@@ -1,3 +1,4 @@
+import {wrestlerPersonality} from "../domain/wrestler-personality.js";
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
@@ -14,7 +15,7 @@ type ContractRow={contract_id:string;person_id:string;promotion_id:string;family
  status:string;remaining_dates:number|null;start_week_index:number;expires_week_index:number;is_renewal:boolean};
 type PendingRow={delegated:boolean;offer_id:string;person_id:string;promotion_id:string;source_contract_id:string|null;
  submitted_week_index:number;terms:OfferTerms;tier:string;media_reach:number|null;
- has_history:boolean;backstage_trust:number;cash:string;active:boolean;final_week_index:number|null;};
+ has_history:boolean;backstage_trust:number;cash:string;active:boolean;ai_bid:boolean;ai_eligible:boolean;ai_expense_room:number;final_week_index:number|null;};
 function profile(row:ProfileRow):PersonEconomics{
  const p={recognition:row.recognition,popularity:row.popularity,inRingQuality:row.in_ring_quality,
  matchCraft:row.match_craft,presentation:row.presentation,stamina:row.stamina,
@@ -157,7 +158,20 @@ export async function resolvePersonContractOffers(pool:TransactionPool,input:Res
   const current=(clock[0]!.year-1)*52+clock[0]!.week-1;
   const bids=await tx.query<PendingRow>(`SELECT o.offer_id,o.person_id,o.promotion_id,o.source_contract_id,
    o.submitted_week_index,o.terms,o.final_week_index,p.tier,p.media_reach,p.cash::text,
-   (p.lifecycle='ACTIVE') AS active,
+   (p.lifecycle='ACTIVE') AS active,o.ai_bid,
+   CASE WHEN o.ai_bid THEN p.management_mode='AI' AND p.financial_distress='HEALTHY'
+    AND NOT EXISTS(SELECT 1 FROM ppw_promotion_controls c
+     WHERE c.world_id=o.world_id AND c.promotion_id=o.promotion_id AND c.active)
+    ELSE true END AS ai_eligible,
+   CASE WHEN o.ai_bid THEN (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0)-
+    coalesce(p.weekly_fixed_overhead,0)-coalesce((SELECT sum(c.weekly_guarantee+
+     c.appearance_fee::numeric*coalesce(c.remaining_dates,0)/greatest(1,c.expires_week_index-$3))
+     FROM ppw_contracts c WHERE c.world_id=o.world_id AND c.promotion_id=o.promotion_id
+      AND c.status='SIGNED' AND $3+1 BETWEEN c.start_week_index AND c.expires_week_index),0)-
+    coalesce((SELECT sum(e.weekly_salary) FROM ppw_staff_employments e
+     WHERE e.world_id=o.world_id AND e.promotion_id=o.promotion_id
+      AND e.status='ACTIVE' AND $3+1 BETWEEN e.start_week_index AND e.expires_week_index),0))::float8
+    ELSE 0 END AS ai_expense_room,
    q.request_id IS NOT NULL AS delegated,
    CASE WHEN annual.trust IS NULL THEN coalesce(backstage.trust,50)
     ELSE round(((coalesce(backstage.trust,50)+annual.trust)/2)::numeric,1)::double precision
@@ -188,7 +202,7 @@ export async function resolvePersonContractOffers(pool:TransactionPool,input:Res
    const penalty=b.source_contract_id?Math.round(
     Math.max(0,55-(p.morale+b.backstage_trust)/2)*.2*10)/10:0;
    const scoreTerms=(terms:OfferTerms)=>Math.round((offerUtility(p,terms,{tier:b.tier,mediaReach,
-    hasPriorRelationship:b.has_history,trust:b.backstage_trust,
+    hasPriorRelationship:b.has_history,trust:b.backstage_trust,personality:wrestlerPersonality(input.personId),
     seed:String(clock[0]!.seed),offerId:b.offer_id})-penalty)*10)/10;
    return {...b,score:scoreTerms(b.terms),scoreTerms};
   }).sort((a,b)=>b.score-a.score||a.promotion_id.localeCompare(b.promotion_id)||a.offer_id.localeCompare(b.offer_id));
@@ -199,7 +213,10 @@ export async function resolvePersonContractOffers(pool:TransactionPool,input:Res
   const charges=new Map<string,number>();
   const validBid=(b:typeof rated[number],decisionWeek:number,commitments:ExistingCommitment[])=>{
    const t=b.terms,start=Math.max(t.startWeekIndex,decisionWeek+1);
-   if(!b.active)return "promotion unavailable";
+   if(!b.active||!b.ai_eligible)return "promotion unavailable";
+   const weeklyCost=t.weeklyGuarantee+t.appearanceFee*t.dateEntitlement/t.termWeeks;
+   if(b.ai_bid&&(weeklyCost>b.ai_expense_room*.22||4*weeklyCost+t.signingBonus>Number(b.cash)*.15))
+    return "AI recruitment exceeds its budget";
    if(t.signingBonus>Math.max(0,Number(b.cash)))return "signing bonus exceeds current cash";
    if(b.score<threshold)return "offer utility below acceptance threshold";
    if(people[0]!.status==="RETIRED")return "wrestler retired";

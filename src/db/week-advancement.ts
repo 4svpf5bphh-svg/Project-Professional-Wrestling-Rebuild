@@ -10,7 +10,7 @@ import {settleCertifiedWorldLegends} from "./legends-settlement.js";
 import {publishYearEndHallOfFame} from "./world-honours.js";
 import {settleLivingMorale,settleAnnualLivingTalentTrust} from "./living-world-morale.js";
 import {settleLivingPromotionSurvival,settleAnnualPromotionScale,
- recruitDistressedAiRosters,recruitStrategicAiRosters}
+ recruitDistressedAiRosters}
  from "./living-world-promotions.js";
 import {settleMedicalAvailabilityForNewWeek,settleWeeklyFatigueRecovery} from "./medical-availability.js";
 import {applyWorldCommand} from "./world-commands.js";
@@ -19,6 +19,7 @@ import {trainerFatigueBonus} from "../domain/staff-training.js";
 import {inspectWeekConflicts} from "./week-conflicts.js";
 import {settleWeeklyPromotionHealth} from "./weekly-finance-health.js";
 import {settleRecurringWorldFinances} from "./weekly-recurring-finances.js";
+import {queueAiMarketBids} from "./ai-market-bids.js";
 import {expireAndRetainAiContracts} from "./ai-contract-continuity.js";
 import {settleSealedStaffOffers} from "./sealed-staff-market.js";
 import {settleCommercialWorldWeek} from "./weekly-commercial-settlement.js";
@@ -55,13 +56,16 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
     worldId:input.worldId,playerId:"system",requestId:input.requestId,
     expectedRevision:input.expectedRevision,commandType:"ADVANCE_RESOLVED_WORLD_WEEK",
     execute:async tx=>{
-      const states=await tx.query<{year:number;week:number;phase:string;seed:string|number;projects:boolean;staffBids:boolean}>(`
+      const states=await tx.query<{year:number;week:number;phase:string;seed:string|number;projects:boolean;staffBids:boolean;aiFinals:boolean}>(`
         SELECT year,week,phase,seed,EXISTS(
          SELECT 1 FROM ppw_career_projects p WHERE p.world_id=w.world_id AND NOT p.paused
         ) AS projects,EXISTS (
          SELECT FROM ppw_sealed_staff_offers b WHERE b.world_id=w.world_id
           AND b.status='PENDING' AND b.week_index<=(w.year-1)*52+w.week-1
-        ) AS "staffBids" FROM ppw_worlds w WHERE world_id=$1`,[input.worldId],
+        ) AS "staffBids",EXISTS(
+         SELECT FROM ppw_contract_offers o WHERE o.world_id=w.world_id
+          AND o.status='PENDING' AND o.ai_bid AND o.final_week_index=(w.year-1)*52+w.week
+        ) AS "aiFinals" FROM ppw_worlds w WHERE world_id=$1`,[input.worldId],
       );
       if(states.length!==1 || states[0]!.phase!=="RESOLVING") throw new Error("World is not resolving");
       const {year,week}=states[0]!;
@@ -256,13 +260,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       // before contract expiry and next week's player planning rights.
       await settleLivingPromotionSurvival(tx,input.worldId,year,week);
       const emergencyRecruits=await recruitDistressedAiRosters(tx,input.worldId,year,week);
-      // Solvent AI promotions may make one affordable, free-agent signing
-      // per quarter when their actual contracted roster is understaffed.
-      const strategicRecruits=await recruitStrategicAiRosters(tx,input.worldId,year,week);
-      // The first World News edition was sealed before weekly recruitment;
-      // publish genuine newly signed AI talent only when needed. No query
-      // on the many ordinary weeks without any AI recruitment.
-      if(emergencyRecruits.signed+strategicRecruits.signed>0)
+      if(emergencyRecruits.signed>0)
        await publishLateAiSigningNews(tx,input.worldId,year,week);
       await settleLivingWrestlerCareers(tx,input.worldId,year,week,careerDevelopment);
       // The current roster settles first; legends enter NEXT week as ordinary free agents.
@@ -314,6 +312,8 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
         AND c.world_id=r.world_id AND c.contract_id=r.contract_id
         AND c.start_week_index=$2+1`,[input.worldId,weekIndex]);
       await expireAndRetainAiContracts(tx,input.worldId,year,week);
+      if((weekIndex+1)%4===0||states[0]!.aiFinals)
+       await queueAiMarketBids(tx,input.worldId,weekIndex,String(states[0]!.seed));
       await settleDepartedChampions(tx,input.worldId,year,week);
       await tx.query(`UPDATE ppw_contract_renewal_proposals r SET status='REJECTED'
         FROM ppw_contracts c WHERE r.world_id=$1 AND r.status='PENDING'

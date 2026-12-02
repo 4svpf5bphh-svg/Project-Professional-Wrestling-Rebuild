@@ -30,6 +30,7 @@ export interface AiCardInput{
  recentPairs?:readonly string[];
  protectedProgrammePair?:readonly [string,string];
  creative?:AiProgrammeBeat|null;
+ allowMultiWay?:boolean;
  recentResults?:readonly CertifiedContenderResult[];
  establishedPartners?:readonly {aId:string;bId:string}[];
  separatedTagPairs?:ReadonlySet<string>;
@@ -40,8 +41,8 @@ export interface AiCardInput{
 }
 export type AiCardMatch={
  participants:{personId:string;contractId:string}[];
- matchType?:"SINGLES"|"TAG";family?:"TEAMS";
- sides?:readonly {sideId:"A"|"B";participants:{personId:string;contractId:string}[]}[];
+ matchType?:"SINGLES"|"TAG";family?:"TEAMS"|"INDIVIDUAL";
+ sides?:readonly {sideId:"A"|"B"|"C";participants:{personId:string;contractId:string}[]}[];
  scriptedWinnerSide?:"A"|"B";
  scriptedWinner:string;bookingDivision:"MEN"|"WOMEN";
  intent:"COMPETITIVE"|"STORY"|"PROTECTIVE"|"SHOWCASE"|"TECHNICAL"|"HIGH_RISK"|"EPIC";
@@ -652,5 +653,20 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  });
  const angle=input.creative?.kind==="ANGLE"?
   bookAiProgrammeAngle(input.creative,byId,Math.max(1,matches.length-1)):null;
+ if(input.allowMultiWay&&!input.strategy?.cautious&&input.week%3===0&&matches.length>=3){
+  const opener=matches[0]!;
+  if(opener.participants.length===2&&!opener.championshipId&&!opener.programmeId&&!opener.supportingProgrammeId){
+   const used=new Set([...matches.flatMap(m=>m.participants),...(angle?.payload.participants??[])].map(p=>p.personId));
+   const third=available.find(p=>!used.has(p.personId)&&p.bookingDivision===opener.bookingDivision&&
+    (p.appearanceFee??0)===0);
+   if(third){
+    const participants=[...opener.participants,{personId:third.personId,contractId:third.contractId}];
+    const ids=["A","B","C"] as const;
+    matches[0]={...opener,family:"INDIVIDUAL",participants,plannedFinish:"CLEAN_PIN",
+     sides:participants.map((person,index)=>({sideId:ids[index]!,participants:[person]})),
+     scriptedWinnerSide:opener.scriptedWinner===participants[0]!.personId?"A":"B"};
+   }
+  }
+ }
  return {status:"READY",schedule,matches,...(angle?{angle}:{})};
 }

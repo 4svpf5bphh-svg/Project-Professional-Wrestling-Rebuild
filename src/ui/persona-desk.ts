@@ -1249,7 +1249,7 @@ export function mountPersonaDesk(root:HTMLElement,
      managementContext:item.managementContext,
      careerStage:item.careerStageAtRequest as
       "PROSPECT"|"PRIME"|"VETERAN"|"SPECIAL_ATTRACTION"|null,
-     createdWeekIndex:item.createdWeekIndex},item.conversationId)));
+     createdWeekIndex:item.createdWeekIndex,personality:item.personality},item.conversationId)));
    if(item.conversationId===conversationToFocus){
     focusedMessage=chat.lastElementChild as HTMLElement;
     focusedMessage.tabIndex=-1;
