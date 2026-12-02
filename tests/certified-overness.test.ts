@@ -41,7 +41,7 @@ test("Repetitive angles cannot farm extreme gains or double-count one booked ide
  assert.equal(earned!.overnessDelta,single!.overnessDelta);
  assert.equal(earned!.standout,single!.standout);
  assert.ok(earned!.standout>0);
- assert.ok(earned!.gimmickDelta<=3.5);
+ assert.equal(earned!.gimmickDelta,single!.gimmickDelta);
  assert.throws(()=>deriveCertifiedOvernessChanges([fight,fight],[]),/Invalid/);
  assert.throws(()=>deriveCertifiedOvernessChanges([],[{...spoken,
   targetIds:["a"]}]),/Invalid/);

@@ -17,6 +17,7 @@ import {accessCode,disposableDatabaseUrl,managerId,promotionId,rivalManagerId,
 test.skip(!process.env.PPW_M8_DATABASE_URL,"Use a migrated disposable PostgreSQL database.");
 const baseline=process.env.PPW_M8_BASELINE==="1";
 const ordinary=process.env.PPW_M11_VARIANT==="ordinary";
+const overbooked=process.env.PPW_M11_VARIANT==="overbooked";
 const evidence=process.env.PPW_M8_EVIDENCE;
 const prospect="will-ospreay",veteran="samoa-joe";
 type Profile=Awaited<ReturnType<typeof readWrestlerProfile>>;
@@ -170,13 +171,14 @@ test("a signed thirteen-week season develops a prospect through certified opport
     const match={matchType:"SINGLES",family:"INDIVIDUAL",participants:contracted,
      sides:[{sideId:"A",participants:[contracted[0]]},{sideId:"B",participants:[contracted[1]]}],
      scriptedWinnerSide:winner,plannedFinish:"CLEAN_PIN",intent,plannedLengthMinutes:intent==="SHOWCASE"?7:17};
-    const segments=angle?[{slotId:"interview",payload:buildBookedSegmentPayload({
-     slotId:"interview",position:0,kind:"INTERVIEW",actorIds:[prospect],targetIds:[],outcome:"HAPPENS",
+    const interviewIds=angle?overbooked?["interview","repeat-one","repeat-two"]:["interview"]:[];
+    const segments=interviewIds.map((slotId,position)=>({slotId,payload:buildBookedSegmentPayload({
+     slotId,position,kind:"INTERVIEW",actorIds:[prospect],targetIds:[],outcome:"HAPPENS",
      scene:{location:"INTERVIEW_AREA",purpose:"BUILD_CHARACTER",visual:"NONE"}
-    },[contracted[0]!])}]:[];
+    },[contracted[0]!])}));
     const loaded=await call("load",{},showId);
     const save=await call("save",{requestId:"save-"+showId,expectedRevision:loaded.worldRevision,
-     matches:[{slotId:"main",payload:match}],segments,runningOrder:angle?["interview","main"]:["main"]},showId);
+     matches:[{slotId:"main",payload:match}],segments,runningOrder:[...interviewIds,"main"]},showId);
     expect(save).toMatchObject({status:"APPLIED"});
     expect(await call("ready",{requestId:"ready-"+showId,expectedRevision:save.revision,confirmReadyToRun:true},
      showId)).toMatchObject({status:"APPLIED"});
@@ -235,6 +237,7 @@ test("a signed thirteen-week season develops a prospect through certified opport
     const after=await profile();
     outcomes.push({week,winner:mainMatch.matchContext?.winnerNames[0],crowd:mainMatch.crowdResponse,
      stars:mainMatch.fallout?.ratingStars,overness:after.overness,craft:after.matchCraft,
+     presentation:after.presentation,gimmickReception:after.gimmickReception,
      recognition:after.recognition,popularity:after.popularity,marketWeeklyValue:after.marketWeeklyValue,
      breakthrough:after.careerBreakthrough,
      project:after.careerProject});
@@ -254,8 +257,10 @@ test("a signed thirteen-week season develops a prospect through certified opport
      expect(after.careerProject?.paused).toBe(true);
      expect(after.careerProject?.observations.map(o=>o.weekIndex)).toEqual(ordinary?[0,1,2,3,4,5]:[5]);
     }
-    if(!baseline&&!ordinary&&week===13)
+    if(!baseline&&!ordinary&&week===13){
      expect(after.careerProject?.observations.map(o=>o.kind)).toEqual(Array(5).fill("ANGLE"));
+     if(overbooked)expect(show.entries.filter(entry=>entry.type==="SEGMENT")).toHaveLength(3);
+    }
    }
    const last=outcomes.at(-1)!;
    const replay=await advanceRequest(13);

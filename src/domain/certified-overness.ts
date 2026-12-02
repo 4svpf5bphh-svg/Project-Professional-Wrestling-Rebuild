@@ -36,15 +36,15 @@ export function deriveCertifiedOvernessChanges(
  if(matches.length+angles.length>100)throw new Error("Overness card exceeds bounded size");
  const seen=new Set<string>();
  const totals=new Map<string,{
-  best:number;worst:number;standout:number;stale:number;gimmick:number;appearances:number;
+  best:number;worst:number;standout:number;stale:number;bestCharacter:number;worstCharacter:number;
  }>();
  const earn=(id:string,overness:number,gimmick:number,
   beat:CertifiedOvernessMatch|CertifiedOvernessAngle,exposure=1)=>{
-  const s=totals.get(id)??{best:0,worst:0,standout:0,stale:0,gimmick:0,appearances:0};
+  const s=totals.get(id)??{best:0,worst:0,standout:0,stale:0,bestCharacter:0,worstCharacter:0};
   s.best=Math.max(s.best,overness);
   s.worst=Math.min(s.worst,overness);
-  s.gimmick+=gimmick;
-  s.appearances++;
+  s.bestCharacter=Math.max(s.bestCharacter,gimmick);
+  s.worstCharacter=Math.min(s.worstCharacter,gimmick);
   const audience=beat.audienceReaction;
   if(audience?.reason==="FAMILIAR"){
    // A familiar pairing that still holds the audience's interest keeps its connection.
@@ -102,10 +102,9 @@ export function deriveCertifiedOvernessChanges(
  }
  if(totals.size>400)throw new Error("Too many earned overness identities");
  return [...totals].sort(([a],[b])=>a.localeCompare(b)).map(([personId,s])=>{
-  const damp=1+Math.max(0,s.appearances-1)*0.2;
   return {personId,
    overnessDelta:round2(s.best+s.worst),
-   gimmickDelta:round2(clamp(s.gimmick/damp,-3,3.5)),
+   gimmickDelta:round2(clamp(s.bestCharacter+s.worstCharacter,-3,3.5)),
    standout:round2(s.standout),staleCooling:round2(s.stale)};
  });
 }

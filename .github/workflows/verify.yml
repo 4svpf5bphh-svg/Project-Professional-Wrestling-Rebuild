@@ -989,6 +989,7 @@ jobs:
           name: ppw-certified-decisions
           path: |
             ${{ runner.temp }}/ppw-signed-decisions/after-the-bell.png
+            ${{ runner.temp }}/ppw-signed-decisions/certified-title-lineage.png
             ${{ runner.temp }}/ppw-signed-decisions/browser-measurements.json
           if-no-files-found: ignore
       - name: Verify real concurrent claims and transaction rollback

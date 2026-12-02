@@ -276,6 +276,22 @@ test("signed manager books, advances and reads actual certified weeks",async({pa
     expect(continuity[0]).toMatchObject({week:5,seals:4,show_weeks:[1,2,2,4],
      holder:chooseChallenger?"will-ospreay":"samoa-joe",defences:chooseChallenger?1:2});
     measurements={...measurements,continuity:continuity[0]};
+    if(!baseline){
+     await page.goto(host.origin+"/#/championships");
+     const belt=game(page).locator('.ppw-belt-card.ppw-belt-ours:not([data-reign="VACANT"])').first();
+     await tap(belt.locator(":scope > .ppw-belt-summary"));
+     const titleName=await belt.locator(".ppw-belt-name").textContent();
+     await tap(belt.getByText("End this reign",{exact:true}));
+     await belt.getByLabel("Reason for ending the reign").selectOption("VOLUNTARY");
+     page.once("dialog",dialog=>void dialog.accept());
+     await tap(control(belt,"Confirm vacancy"));
+     const vacant=game(page).locator('.ppw-belt-card[data-reign="VACANT"]').filter({hasText:titleName!});
+     await expect(vacant.getByText("No current champion",{exact:true})).toBeVisible();
+     const lineage=vacant.locator(".ppw-title-reign-state").filter({hasText:"Voluntary"});
+     await expect(lineage).toBeVisible();
+     await lineage.scrollIntoViewIfNeeded();
+     await screenshot(page,"certified-title-lineage");
+    }
    }
    expect(host.providerRequests).toBe(0);
    const data={baseline,viewport:page.viewportSize(),...measurements,providerRequests:host.providerRequests};

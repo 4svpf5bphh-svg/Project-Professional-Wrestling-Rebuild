@@ -206,6 +206,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
    belt.onerror=()=>{belt.onerror=()=>belt.remove();belt.classList.add("ppw-belt-art-fallback");belt.src=championshipArtworkSource(title.name,title.division,title.promotionName);};
    identity.append(belt);
    const throne=element("span","ppw-belt-current-display");
+   let vacancy:HTMLDetailsElement|undefined;
    if(port.vacateChampionship&&initialScope==="MINE"&&directory.canEdit&&
     title.promotionId===directory.viewerPromotionId&&title.currentReignId){
     const change=document.createElement("details");
@@ -229,7 +230,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
       await mountChampionshipDesk(root,port,onBack,initialScope,title.championshipId);
      }catch(error){feedback.textContent=error instanceof Error?error.message:"The reign could not be ended.";apply.disabled=false;}
     };
-    change.append(reason,apply,feedback);details.append(change);
+    change.append(reason,apply,feedback);vacancy=change;
    }
    if(title.holderType==="PERSON"&&title.holderName){
     // Preserve the same premium monogram when a genuine Commons image
@@ -247,7 +248,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
    }
    const reign=element("span","ppw-belt-champion-copy");
    reign.append(element("small","ppw-belt-reign-title",title.holderId?"REIGNING CHAMPION":"TITLE VACANT"),
-    element("strong","ppw-belt-current",title.holderName??"Awaiting first champion"));
+    element("strong","ppw-belt-current",title.holderName??"No current champion"));
    throne.append(reign);identity.append(throne);
    const more=element("span","ppw-belt-meta");
    for(const [label,value] of [["Prestige",String(Math.round(title.prestige))],["Defences",String(title.defenses)]]){const cell=element("span","ppw-v22-belt-fact");cell.append(element("small","",label),element("strong","",value));more.append(cell);}
@@ -309,7 +310,9 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
      "Last certified title contest: "+week(title.lastContestWeekIndex)));
    else history.append(element("p","ppw-title-heritage-fact",
     "No verified championship contest has been recorded yet."));
-   details.append(head,history);
+   details.append(head);
+   if(vacancy)details.append(vacancy);
+   details.append(history);
    let page:ReignCursor|null=null,loaded=false,busy=false;
    async function loadMore(){
     if(busy)return;
