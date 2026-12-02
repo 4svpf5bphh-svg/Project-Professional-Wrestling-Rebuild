@@ -1,3 +1,4 @@
+import {guestRightExistsSql} from "./talent-sharing.js";
 import type {SqlRows} from "./world-operations.js";
 import {standingCoveredConcerns} from "./standing-programme-review.js";
 import {normalizeBookableMatch} from "../domain/bookable-match.js";
@@ -10,7 +11,7 @@ export {creativeApprovalRequired};
 type Row={person_id:string;contract_id:string;promotion_id:string;name:string;
  creative_control:CreativeRight;role_expectation:string;morale:number|null;
  fatigue:number|null;contract_priorities:CreativeContract["priorities"];
- start_week_index:number;expires_week_index:number};
+ start_week_index:number;expires_week_index:number;guest_borrowers:string[]|null};
 export async function creativeReviewsInTransaction(tx:SqlRows,worldId:string,
  shows:readonly CreativeReviewShow[]):Promise<CreativeConcern[]>{
  const active=shows.filter(x=>x.slots.some(s=>s.kind==="MATCH"));
@@ -26,22 +27,31 @@ export async function creativeReviewsInTransaction(tx:SqlRows,worldId:string,
  const contracts=await tx.query<Row>([
   "SELECT c.person_id,c.contract_id,c.promotion_id,p.name,",
   "c.creative_control,c.role_expectation,p.morale,p.fatigue,p.contract_priorities,",
-  "c.start_week_index,c.expires_week_index FROM ppw_contracts c",
+  "c.start_week_index,c.expires_week_index,guest.borrowers AS guest_borrowers FROM ppw_contracts c",
   "JOIN ppw_people p ON p.world_id=c.world_id AND p.person_id=c.person_id",
-  "WHERE c.world_id=$1 AND c.promotion_id=ANY($2::text[])",
+  `LEFT JOIN LATERAL (
+   SELECT array_agg(DISTINCT request.promotion_id) AS borrowers
+   FROM unnest($2::text[],$6::integer[]) request(promotion_id,week_index)
+   WHERE ${guestRightExistsSql("c","request.promotion_id","request.week_index")}
+  ) guest ON true`,
+  "WHERE c.world_id=$1 AND (c.promotion_id=ANY($2::text[]) OR guest.borrowers IS NOT NULL)",
   "AND c.person_id=ANY($3::text[]) AND c.status='SIGNED'",
   "AND c.creative_control<>'NONE' AND c.start_week_index<=$4",
   "AND c.expires_week_index>=$5 ORDER BY c.person_id,c.contract_id LIMIT 3001"
- ].join(" "),[worldId,[...new Set(active.map(x=>x.promotionId))],
-  people,Math.max(...weeks),Math.min(...weeks)]);
+ ].join(" "),[worldId,active.map(x=>x.promotionId),
+  people,Math.max(...weeks),Math.min(...weeks),weeks]);
  if(contracts.length>3000)throw new Error("Creative contract limit exceeded");
- const scoped=(show:CreativeReviewShow):CreativeContract[]=>
-  contracts.filter(c=>c.promotion_id===show.promotionId&&
+ const scoped=(show:CreativeReviewShow):CreativeContract[]=>{
+  const bookedContracts=new Set(show.slots.filter(s=>s.kind==="MATCH")
+   .flatMap(s=>normalizeBookableMatch(s.payload).participants.map(p=>p.contractId)));
+  return contracts.filter(c=>(c.promotion_id===show.promotionId||
+   c.guest_borrowers?.includes(show.promotionId)&&bookedContracts.has(c.contract_id))&&
    c.start_week_index<=show.weekIndex&&c.expires_week_index>=show.weekIndex)
-   .map(c=>({promotionId:c.promotion_id,personId:c.person_id,
+   .map(c=>({promotionId:show.promotionId,personId:c.person_id,
     contractId:c.contract_id,name:c.name,creativeControl:c.creative_control,
     roleExpectation:c.role_expectation,morale:c.morale,fatigue:c.fatigue,
     priorities:c.contract_priorities}));
+ };
  const concerns=active.flatMap(show=>buildCreativeConcerns(
   show.showId,show.promotionId,show.slots.filter(x=>x.kind==="MATCH")
    .map(x=>({slotId:x.slot_id,payload:x.payload})),scoped(show)));
@@ -124,7 +134,7 @@ export async function requestMatchCreativeConsent(pool:TransactionPool,input:{
       "AND med.person_id=c.person_id AND med.status='ACTIVE'",
       "AND med.injured_week_index<$5 AND med.cleared_week_index>$5) AS injured",
       "FROM ppw_contracts c JOIN ppw_people p ON p.world_id=c.world_id",
-      "AND p.person_id=c.person_id WHERE c.world_id=$1 AND c.promotion_id=$2",
+      `AND p.person_id=c.person_id WHERE c.world_id=$1 AND (c.promotion_id=$2 OR ${guestRightExistsSql("c","$2","$5")})`,
       "AND c.status='SIGNED' AND c.contract_id=ANY($3::text[])",
       "AND c.person_id=ANY($4::text[]) LIMIT 101"
      ].join(" "),[input.worldId,input.promotionId,people.map(p=>p.contractId),
@@ -181,8 +191,8 @@ export async function requestMatchCreativeConsent(pool:TransactionPool,input:{
     "FROM ppw_contracts c JOIN ppw_people p",
     "ON p.world_id=c.world_id AND p.person_id=c.person_id",
     "WHERE c.world_id=$1 AND c.contract_id=$2 AND c.person_id=$3",
-    "AND c.promotion_id=$4 AND c.status='SIGNED'"
-   ].join(" "),[input.worldId,issue.contractId,input.personId,input.promotionId]);
+    `AND (c.promotion_id=$4 OR ${guestRightExistsSql("c","$4","$5")}) AND c.status='SIGNED'`
+   ].join(" "),[input.worldId,issue.contractId,input.personId,input.promotionId,showWeek]);
    if(rows.length!==1)throw new Error("Creative contract expired");
    const c=rows[0]!;
    const score=creativeDecisionScore({

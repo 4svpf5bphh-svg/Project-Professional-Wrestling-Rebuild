@@ -9,12 +9,12 @@ Independent review of this exact baseline gave a subjective 5.9/10 overall. Its 
 AGENTS.md, CURRENT.md, this file, DECISIONS.md, the active milestone brief under milestones/, relevant existing contracts and code. DEVELOPMENT-LOG.md is a concise checkpoint ledger. The database efficiency and premium presentation standards remain binding. If historical requirements conflict with the newer approved narrow human partnership exception, apply DECISIONS.md; otherwise preserve existing rules.
 
 ## Delivery sequence
-| Milestone | Outcome | Brief | Initial state |
+| Milestone | Outcome | Brief | State |
 | --- | --- | --- | --- |
 | 12 Integrity & Reliability | Correct certified simulation, fair shared resources and recovery; usability defects | milestones/12-integrity.md | Accepted / released |
 | 13 Every Decision Matters | Meaningful show flow, star development, stories, promises, titles and viable business | milestones/13-decisions.md | Accepted / released |
-| 14 The Industry Fights Back | Competitive AI, negotiation, personalities and bounded commercial consequences | milestones/14-industry.md | Implemented candidate, owner acceptance pending |
-| 15 The Forbidden Door | Consensual limited human cooperation and media rivalry | milestones/15-forbidden-door.md | Pending |
+| 14 The Industry Fights Back | Competitive AI, negotiation, personalities and bounded commercial consequences | milestones/14-industry.md | Accepted / released |
+| 15 The Forbidden Door | Consensual limited human cooperation and media rivalry | milestones/15-forbidden-door.md | In development |
 | 16 The Wrestling Experience | Tactical audibles, factual wrestling narration, discovery, recap and tournaments | milestones/16-experience.md | Pending |
 | 17 The Premium Edition | Streamlined navigation, booking, onboarding, efficiency and real-device polish | milestones/17-premium.md | Pending |
 

@@ -5,10 +5,10 @@ import "./premium-press-screen.css";
 import type {ScrumQuestionId} from "../domain/premium-media-scrum.js";
 export type PremiumPressView={showId:string;showName?:string|null;dismissed:boolean;
  questions:{id:ScrumQuestionId;journalist:string;question:string;
-  answers:readonly [string,string,string];answerIndex:number|null}[]};
+  answers:readonly [string,string,string];answerIndex:number|null;demandChoices?:readonly number[]}[]};
 export interface PremiumPressPort{
  read():Promise<PremiumPressView>;
- answer(id:ScrumQuestionId,index:number):Promise<{answerIndex:number}>;
+ answer(id:ScrumQuestionId,index:number):Promise<{answerIndex:number;demandEffect?:number}>;
  dismiss():Promise<{dismissed:boolean}>;
 }
 const el=(tag:string,cls="",text="")=>{
@@ -74,7 +74,15 @@ export function mountPremiumPressScrum(root:HTMLElement,port:PremiumPressPort,
      }catch(e){error=e instanceof Error?e.message:"Could not record answer";
       busy=false;draw();}
     })());
-    select.disabled=busy;choices.append(select);
+    select.disabled=busy;
+    choices.append(select);
+    const effect=q.demandChoices?.[option]??0;
+    if(effect){
+     const hint=el("small","ppw-muted",effect>0?"+1% demand for a timely reply":"−1% demand for a timely reply");
+     hint.id="press-reply-effect-"+option;
+     select.setAttribute("aria-describedby",hint.id);
+     choices.append(hint);
+    }
    }
    card.append(choices);
   }

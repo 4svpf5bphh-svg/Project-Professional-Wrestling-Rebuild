@@ -1,3 +1,4 @@
+import {mediaDemandEffectSql} from "./strategic-media.js";
 /** Transactional original ticket/venue settlement, after certified card
  * scoring and CONTRACT_APPEARANCE_FEES, before publishing completed results.
  * Only a trusted World-locked resolver can call this. No player API.
@@ -18,7 +19,7 @@ export interface SettleShowInput{worldId:string;promotionId:string;showId:string
 export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowInput){
  const rows=await tx.query<{
   seed:string|number;market_id:string|null;show_day:number|null;event_type:EventType|null;
-  booking_class:"REGULAR"|"PREMIUM";
+  booking_class:"REGULAR"|"PREMIUM";media_demand_effect:number;partner:string|null;
   booking_expected_demand:number|null;booking_ticket_yield:string|null;
   booking_snapshot_fingerprint:string|null;
   ticket_strategy:TicketStrategy|null;promotion_id:string;
@@ -31,7 +32,8 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
  }>(`
  SELECT w.seed,d.market_id,d.show_day,d.event_type,d.ticket_strategy,d.booking_class,
   d.booking_expected_demand,d.booking_ticket_yield::text,
-  d.booking_snapshot_fingerprint,
+  d.booking_snapshot_fingerprint,${mediaDemandEffectSql("d")} AS media_demand_effect,
+  shared.promotion_b AS partner,
   p.promotion_id,p.home_market_id,p.tier,p.media_reach,
   (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::text AS commercial_support,
   v.market_id AS venue_market_id,v.capacity,v.weekly_hire_cost,
@@ -50,6 +52,8 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
  JOIN ppw_worlds w ON w.world_id=d.world_id AND w.phase='RESOLVING'
   AND w.year=$4 AND w.week=$5 AND w.show_economics_enabled
  JOIN ppw_promotions p ON p.world_id=d.world_id AND p.promotion_id=d.promotion_id
+ LEFT JOIN ppw_shared_supershows shared ON shared.world_id=d.world_id AND shared.show_id=d.draft_id
+  AND shared.promotion_a=d.promotion_id AND shared.status='SUBMITTED'
  LEFT JOIN ppw_venues v ON v.world_id=d.world_id AND v.venue_id=d.venue_id
  LEFT JOIN ppw_markets m ON m.world_id=d.world_id AND m.market_id=d.market_id
  LEFT JOIN ppw_promotion_market_states local ON local.world_id=d.world_id
@@ -79,6 +83,7 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
  // Booking's forecast is frozen when the player confirms Ready to Run.
  // A rival or wrestler profile change after that point cannot rewrite it.
  const expectedDemand=x.booking_expected_demand;
+ const deliveredDemand=Math.max(100,Math.round(expectedDemand*(1+x.media_demand_effect/100)));
  const slots=await tx.query<{payload:unknown}>(`
   SELECT payload FROM ppw_card_slots
   WHERE world_id=$1 AND draft_id=$2 ORDER BY position LIMIT 101`,
@@ -117,21 +122,23 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   throw new Error("Current show missing from World competition");
  const factor=originalCompetitionFactor({
   showId:input.showId,promotionId:input.promotionId,marketId:x.market_id,
-  day:x.show_day,mediaReach:x.media_reach,local},competitors);
+  day:x.show_day,mediaReach:x.media_reach,local},competitors.filter(c=>c.promotionId!==x.partner));
  // Appearance cost is already debited by the World resource-charge step.
  // Count it for event profitability but NEVER pay it again.
- const appearance=await tx.query<{amount:string}>(`
-  SELECT coalesce(sum((payload->>'amount')::bigint),0)::text AS amount
+ const appearance=await tx.query<{amount:string;promotion_id:string}>(`
+  SELECT coalesce(sum(CASE WHEN event_type='TALENT_SHARING_FEE' THEN greatest(0,-(payload->>'amount')::bigint)
+   ELSE (payload->>'amount')::bigint END),0)::text AS amount,payload->>'promotionId' AS promotion_id
   FROM ppw_ledger_events WHERE world_id=$1 AND year=$2 AND week=$3
-   AND event_type='CONTRACT_APPEARANCE_FEES'
-   AND payload->>'showId'=$4 AND payload->>'promotionId'=$5`,
-  [input.worldId,input.year,input.week,input.showId,input.promotionId]);
+   AND event_type IN ('CONTRACT_APPEARANCE_FEES','TALENT_SHARING_FEE')
+   AND payload->>'showId'=$4 AND (payload->>'promotionId'=$5 OR payload->>'promotionId'=$6)
+  GROUP BY payload->>'promotionId'`,
+  [input.worldId,input.year,input.week,input.showId,input.promotionId,x.partner]);
  const original=originalShowSettlement({seed:x.seed,showId:input.showId,
-  expectedDemand,competitionFactor:factor,capacity:x.capacity,
+  expectedDemand:deliveredDemand,competitionFactor:factor,capacity:x.capacity,
   ticketYield:Number(x.booking_ticket_yield),
   venueCost:Number(x.weekly_hire_cost),tier:x.tier,eventType:x.event_type,
   participants:everyone.size,away:x.market_id!==x.home_market_id,
-  appearanceFees:Number(appearance[0]?.amount??0)});
+  appearanceFees:appearance.reduce((total,a)=>total+Number(a.amount),0)});
  const employee=x.production_staff_id===null?null:
   worldStaff(x.seed).find(s=>s.staffId===x.production_staff_id)??null;
  if(x.production_staff_id&&!employee)
@@ -147,7 +154,7 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   Number(x.commercial_support));
  const production=staffedProductionCost(productionBudget,employee).cost;
  const savedProduction=original.productionCost-production;
- const quote={...original,productionCost:production,
+ const quote={...original,expectedDemand,productionCost:production,
   ...(audience.ppvBuys===null?{}:{ppvRevenue}),
   totalCost:original.totalCost-savedProduction,
   netResult:original.netResult+savedProduction+ppvRevenue,
@@ -165,25 +172,36 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   quote.netResult,quote.incrementalCash,input.averageMatchRating,
   audience.format,audience.householdRating,audience.estimatedViewers,audience.ppvBuys,audience.ppvBuys===null?null:ppvRevenue]);
  if(inserted.length!==1)throw new Error("Event economics result not recorded");
+ // Store one total receipt and issue itemized cash postings for the two
+ // promotions. The canonical promotion receives each odd dollar.
+ const participants=x.partner?[input.promotionId,x.partner]:[input.promotionId];
+ const items=participants.map((promotionId,index)=>{
+  const split=(amount:number)=>participants.length===1?amount:index===0?Math.ceil(amount/2):Math.floor(amount/2);
+  const gateRevenue=split(quote.gateRevenue),venueCost=split(quote.venueCost);
+  const productionCost=split(quote.productionCost),travelCost=split(quote.travelCost);
+  const ppv=split(ppvRevenue);
+  const appearanceFees=Number(appearance.find(r=>r.promotion_id===promotionId)?.amount??0);
+  const incrementalCash=gateRevenue+ppv-venueCost-productionCost-travelCost;
+  return {promotionId,showId:input.showId,gateRevenue,venueCost,productionCost,travelCost,appearanceFees,
+   incrementalCash,eventNet:incrementalCash-appearanceFees,attendance:quote.attendance,
+   venueCapacity:x.capacity,competitiveDemand:Math.round(deliveredDemand*factor),
+   ...(audience.ppvBuys===null?{}:{ppvRevenue:ppv}),
+   ...(x.partner?{sharedEvent:true}:{})};
+ });
  const paid=await tx.query<{promotion_id:string}>(`
-  UPDATE ppw_promotions SET cash=cash+$3
-  WHERE world_id=$1 AND promotion_id=$2 AND lifecycle='ACTIVE'
-  RETURNING promotion_id`,
-  [input.worldId,input.promotionId,quote.incrementalCash]);
- if(paid.length!==1)throw new Error("Show income promotion is not active");
- await tx.query(`
- INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
- VALUES($1,$2,$3,'SHOW_EVENT_ECONOMICS',
-  jsonb_build_object('promotionId',$4::text,'showId',$5::text,
-   'incrementalCash',$6::bigint,'gateRevenue',$7::bigint,
-   'venueCost',$8::bigint,'productionCost',$9::bigint,
-   'travelCost',$10::bigint,'appearanceFees',$11::bigint,
-   'attendance',$12::integer,'eventNet',$13::bigint,
-    'venueCapacity',$14::integer,'competitiveDemand',$15::integer)
-   || CASE WHEN $16::bigint IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('ppvRevenue',$16::bigint) END)`,
- [input.worldId,input.year,input.week,input.promotionId,input.showId,
-  quote.incrementalCash,quote.gateRevenue,quote.venueCost,quote.productionCost,
-  quote.travelCost,quote.appearanceFees,quote.attendance,quote.netResult,
-  x.capacity,Math.round(expectedDemand*factor),audience.ppvBuys===null?null:ppvRevenue]);
+  WITH items AS (SELECT value AS payload FROM jsonb_array_elements($4::jsonb)),
+  certified AS (
+   UPDATE ppw_shared_supershows SET status='CERTIFIED' WHERE world_id=$1 AND show_id=$5 AND status='SUBMITTED'
+  ),
+  paid AS (
+   UPDATE ppw_promotions p SET cash=cash+(items.payload->>'incrementalCash')::bigint
+   FROM items WHERE p.world_id=$1 AND p.promotion_id=items.payload->>'promotionId' AND p.lifecycle='ACTIVE'
+   RETURNING p.promotion_id,items.payload
+  )
+  INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
+  SELECT $1,$2,$3,'SHOW_EVENT_ECONOMICS',payload FROM paid
+  RETURNING payload->>'promotionId' AS promotion_id`,
+  [input.worldId,input.year,input.week,JSON.stringify(items),input.showId]);
+ if(paid.length!==participants.length)throw new Error("Show income promotion is not active");
  return quote;
 }

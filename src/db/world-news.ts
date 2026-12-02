@@ -1,3 +1,4 @@
+import {resolveStrategicMedia} from "./strategic-media.js";
 import {recordPublicCareerAnnouncements} from "./public-career-commitment.js";
 import {recordCareerBreakthroughs,type BreakthroughCandidate} from "./career-project-settlement.js";
 import { readCertifiedAiProgrammeNews } from "./ai-programme-news.js";
@@ -17,7 +18,7 @@ import {composePostPressFollowthrough}
 
 type Broadcast = {
  show_id:string;promotion_id:string;promotion_name:string;show_name:string;
- crowd_response:number|string;booking_class:string;
+ crowd_response:number|string;booking_class:string;partner_name?:string|null;
 };
 interface Bout extends Broadcast{
  slot_id:string;position:number;rating_stars:string|number|null;
@@ -416,19 +417,24 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
   WHERE seal.world_id=$1 AND seal.year=$2 AND seal.week=$3`,[worldId,year,week]);
  if(certified.length!==1||certified[0]!.certified_promotions<1)
   throw new Error("World news cannot precede certification");
- const begun=await tx.query<{world_id:string}>(`
+ const begun=await tx.query<{world_id:string;media:boolean}>(`
   INSERT INTO ppw_world_news_weeks(world_id,year,week)
-  VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING world_id`,[worldId,year,week]);
+  VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING world_id, EXISTS(
+   SELECT 1 FROM ppw_media_plays m WHERE m.world_id=$1 AND m.outcome IS NULL
+    AND m.due_week BETWEEN ($2-1)*52+$3-1 AND ($2-1)*52+$3) AS media`,[worldId,year,week]);
  if(!begun.length)return {published:false,awards:0,stories:0};
  const shows=await tx.query<Broadcast>(`
   SELECT c.show_id,c.promotion_id,p.name AS promotion_name,
    COALESCE(d.show_name,CASE WHEN d.booking_class='PREMIUM'
     THEN 'Premium event' ELSE 'Weekly show' END) AS show_name,
-   c.crowd_response,d.booking_class
+   c.crowd_response,d.booking_class,partner.name AS partner_name
   FROM ppw_completed_shows c
   JOIN ppw_booking_drafts d ON d.world_id=c.world_id AND d.draft_id=c.show_id
    AND d.promotion_id=c.promotion_id AND d.status='SUBMITTED'
   JOIN ppw_promotions p ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id
+  LEFT JOIN ppw_shared_supershows joint ON joint.world_id=c.world_id AND joint.show_id=c.show_id
+   AND joint.status='CERTIFIED'
+  LEFT JOIN ppw_promotions partner ON partner.world_id=c.world_id AND partner.promotion_id=joint.promotion_b
   WHERE c.world_id=$1 AND c.year=$2 AND c.week=$3
   ORDER BY c.promotion_id,c.show_id LIMIT 257`,[worldId,year,week]);
  if(shows.length>256)throw new Error("World news show limit exceeded");
@@ -466,7 +472,7 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
     coalesce(previous_person.name,previous_team.name) AS prior_holder_name
    FROM ppw_completed_shows c
    JOIN ppw_championship_contests x ON x.world_id=c.world_id
-    AND x.show_id=c.show_id AND x.promotion_id=c.promotion_id AND x.title_changed
+    AND x.show_id=c.show_id AND x.title_changed
    JOIN ppw_championships t ON t.world_id=x.world_id
     AND t.promotion_id=x.promotion_id AND t.championship_id=x.championship_id
    LEFT JOIN ppw_people person ON person.world_id=x.world_id
@@ -583,7 +589,14 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
  const awards=chooseWeeklyAwards(bouts,angles,names);
  const announced=await recordPublicCareerAnnouncements(tx,worldId,year,week,
   [...new Set(segments.filter(s=>s.title_announcement).map(s=>s.show_id))]);
- const weeklyStories=[...announced,...careerNews,...composeWorldNews(bouts,angles,shows,titles,names,tournamentFinals,stages)];
+ const jointNews=shows.flatMap(show=>show.partner_name?[{
+  key:"event:shared:"+show.show_id,desk:"OFFICIAL",certainty:"CONFIRMED",promotionId:show.promotion_id,
+  promotionName:show.promotion_name+" & "+show.partner_name,showId:show.show_id,
+  title:show.promotion_name+" and "+show.partner_name+" present "+show.show_name,
+  summary:"The two promotions co-promoted one certified premium event at "+show.show_name+".",
+  sourceKind:"EVENT"
+ } satisfies WorldNewsStory]:[]);
+ const weeklyStories=[...jointNews,...announced,...careerNews,...composeWorldNews(bouts,angles,shows,titles,names,tournamentFinals,stages)];
  // Last week's PUBLIC, already published press words only. This indexed,
  // World-Lock-only read never touches private drafts, wrestler DMs or the
  // user's News screen. The two-human case is bounded to four source rows.
@@ -626,7 +639,8 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
   promotionId:e.promotion_id,promotionName:e.promotion_name,headliner:e.headliner
  })));
  const programmes=await readCertifiedAiProgrammeNews(tx,worldId,year,week);
- const stories=[...publicSignings,...programmes,...rumourEdition,...pressFollowups];
+ const media=begun[0]!.media?await resolveStrategicMedia(tx,worldId,year,week):[];
+ const stories=[...publicSignings,...programmes,...rumourEdition,...pressFollowups,...media];
  if(awards.length)await tx.query(`
   INSERT INTO ppw_world_news_awards(world_id,year,week,kind,
    promotion_id,promotion_name,show_id,show_name,slot_id,title,

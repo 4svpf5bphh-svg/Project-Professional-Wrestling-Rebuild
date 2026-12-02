@@ -26,6 +26,7 @@ export async function settleWeeklyPromotionHealth(
     sum(CASE event_type
       WHEN 'CONTRACT_SIGNED' THEN -COALESCE((payload->>'signingBonus')::bigint,0)
       WHEN 'CONTRACT_EXTRA_DATES_ACCEPTED' THEN -COALESCE((payload->>'additionalPayment')::bigint,0)
+      WHEN 'TALENT_SHARING_FEE' THEN COALESCE((payload->>'amount')::bigint,0)
       WHEN 'CONTRACT_APPEARANCE_FEES' THEN -COALESCE((payload->>'amount')::bigint,0)
       WHEN 'CONTRACT_GUARANTEE_PAID' THEN -COALESCE((payload->>'amount')::bigint,0)
       WHEN 'CONTRACT_TERMINATED_DURING_RESTRUCTURING'
@@ -38,7 +39,7 @@ export async function settleWeeklyPromotionHealth(
    FROM ppw_ledger_events
    WHERE world_id=$1 AND (year,week) BETWEEN ($4::integer,$5::integer) AND ($2::integer,$3::integer)
      AND event_type IN ('CONTRACT_SIGNED','CONTRACT_EXTRA_DATES_ACCEPTED',
-      'CONTRACT_APPEARANCE_FEES','CONTRACT_GUARANTEE_PAID',
+      'TALENT_SHARING_FEE','CONTRACT_APPEARANCE_FEES','CONTRACT_GUARANTEE_PAID',
       'CONTRACT_TERMINATED_DURING_RESTRUCTURING',
       'PROMOTION_RECURRING_FINANCES','SHOW_EVENT_ECONOMICS','STAFF_BUYOUT',
       'COMMERCIAL_PERFORMANCE_BONUS')

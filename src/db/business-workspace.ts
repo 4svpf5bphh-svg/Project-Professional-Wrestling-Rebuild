@@ -1,3 +1,4 @@
+import {sharedShowShareSql,sharedShowAmountsSql} from "./shared-show-finance.js";
 import type {SportingGoalKind} from "./promotion-sporting-goals.js";
 import {sharedManagerMarketSql} from "./sealed-staff-market.js";
 import {probationPay,type BroadcasterMandate} from "../domain/broadcaster-mandates.js";
@@ -253,20 +254,27 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    creative_workrate:number;creative_spectacle:number;
    creative_stars:number;creative_stories:number;
   }>(`
+   WITH events AS (
+    (SELECT e.show_id FROM ppw_show_economics e WHERE e.world_id=$1 AND e.promotion_id=$2
+     ORDER BY e.year DESC,e.week DESC,e.show_id DESC LIMIT 13)
+    UNION ALL
+    (SELECT j.show_id FROM ppw_shared_supershows j WHERE j.world_id=$1 AND j.promotion_b=$2 AND j.status='CERTIFIED'
+     ORDER BY j.year DESC,j.week DESC,j.show_id DESC LIMIT 13)
+   )
    SELECT e.show_id,e.year,e.week,d.show_name,d.booking_class,d.show_day,
-    e.attendance,e.expected_demand,e.gate_revenue::text,e.ppv_revenue::text,
-    e.venue_cost::text,e.production_cost::text,e.travel_cost::text,
-    e.appearance_fees::text,e.total_cost::text,e.net_result::text,
-    e.incremental_cash::text,cs.crowd_response,
+    e.attendance,e.expected_demand,${sharedShowAmountsSql("e")},cs.crowd_response,
     e.audience_format,e.tv_household_rating::text,
     e.estimated_viewers::text,e.ppv_buys::text,
     e.ratings_war_base_rating::text,e.ratings_war_opponents,
     style.workrate AS creative_workrate,style.spectacle AS creative_spectacle,
     style.stars AS creative_stars,style.stories AS creative_stories
-   FROM ppw_show_economics e JOIN ppw_completed_shows cs
+   FROM events JOIN ppw_show_economics e ON e.world_id=$1 AND e.show_id=events.show_id
+   JOIN ppw_completed_shows cs
     ON cs.world_id=e.world_id AND cs.show_id=e.show_id
    JOIN ppw_booking_drafts d
     ON d.world_id=e.world_id AND d.draft_id=e.show_id
+   LEFT JOIN ppw_shared_supershows j ON j.world_id=e.world_id AND j.show_id=e.show_id AND j.status='CERTIFIED'
+   ${sharedShowShareSql("e","j","$2")}
    LEFT JOIN LATERAL (
     SELECT
      count(*) FILTER (WHERE slot.payload->>'intent'
@@ -283,7 +291,6 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     WHERE slot.world_id=e.world_id AND slot.draft_id=e.show_id
      AND slot.kind='MATCH'
    ) style ON true
-   WHERE e.world_id=$1 AND e.promotion_id=$2
    ORDER BY e.year DESC,e.week DESC,e.show_id DESC LIMIT 13`,
    [worldId,promotionId]);
   if(shows.length>13)throw new Error("Event receipt read exceeded limit");

@@ -81,10 +81,18 @@ export async function resolveCanonicalShow(
    if(gorilla)await recordGorillaShow(tx,receipt,gorilla);
    await settleCanonicalAuthoredTurns(tx,input,segments);
    await settleCertifiedStableStories(tx,input,segments);
-   if(projection.titleBookings.length)
-    await settleCanonicalSinglesTitleContests(tx,receipt,projection.titleBookings);
-   if(projection.tagTitleBookings.length)
-    await settleCanonicalTagTitleContests(tx,receipt,projection.tagTitleBookings);
+   if(projection.titleBookings.length){
+    const owners=new Set(projection.titleBookings.map(b=>b.promotionId??receipt.promotionId));
+    for(const promotionId of owners)
+     await settleCanonicalSinglesTitleContests(tx,{...receipt,promotionId},
+      projection.titleBookings.filter(b=>(b.promotionId??receipt.promotionId)===promotionId));
+   }
+   if(projection.tagTitleBookings.length){
+    const owners=new Set(projection.tagTitleBookings.map(b=>b.promotionId??receipt.promotionId));
+    for(const promotionId of owners)
+     await settleCanonicalTagTitleContests(tx,{...receipt,promotionId},
+      projection.tagTitleBookings.filter(b=>(b.promotionId??receipt.promotionId)===promotionId));
+   }
    await settleCertifiedTournamentBouts(tx,receipt);
    // The original singles match effects were previewed but not persisted.
    await settleCanonicalSinglesCareerConsequences(tx,projection);

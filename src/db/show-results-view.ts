@@ -1,3 +1,4 @@
+import {sharedShowShareSql,sharedShowAmountsSql} from "./shared-show-finance.js";
 import {publishedShowSql} from "./published-show-sql.js";
 /** Controller-scoped results, composed from persisted World-authoritative receipts.
  * At most five bounded indexed reads; no World JSON, client scores or resimulation.
@@ -124,11 +125,13 @@ export async function readCompletedShowView(
     weekly_threads:{story:WeeklyStory;copy:unknown}[]|null}>(`
    SELECT c.receipt_json,d.show_name,d.booking_class,skin.style AS results_skin,
     series_art.style AS event_poster_style,
-    bpack.style AS broadcast_package, identity.name AS promotion_name,
+    bpack.style AS broadcast_package,
+    CASE WHEN shared.show_id IS NULL THEN identity.name ELSE anchor.name||' & '||partner.name END AS promotion_name,
     economics.audience_format,economics.tv_household_rating::text,
     economics.estimated_viewers::text,economics.ppv_buys::text,
     economics.ratings_war_base_rating::text,economics.ratings_war_opponents,
-    economics.attendance,economics.gate_revenue::text,economics.venue_cost::text,economics.ppv_revenue::text,
+    economics.attendance,
+    ${sharedShowAmountsSql("economics")},
     CASE WHEN d.lock_ready_by_player_id IS NOT NULL AND d.booking_expected_demand=economics.expected_demand
      THEN economics.expected_demand END AS booked_demand,
     (SELECT jsonb_build_object('venueCapacity',receipt.payload->'venueCapacity',
@@ -138,9 +141,6 @@ export async function readCompletedShowView(
       AND receipt.week=c.week AND receipt.event_type='SHOW_EVENT_ECONOMICS'
       AND receipt.payload->>'showId'=c.show_id AND receipt.payload->>'promotionId'=c.promotion_id
       AND receipt.payload ? 'venueCapacity' LIMIT 1) AS attendance_basis,
-    economics.production_cost::text,economics.travel_cost::text,
-    economics.appearance_fees::text,economics.total_cost::text,
-    economics.net_result::text,economics.incremental_cash::text,
     (SELECT jsonb_agg(to_jsonb(moment) ORDER BY moment.name,moment."personId")
      FROM (
       SELECT person.person_id AS "personId",person.name,event.payload->>'slotId' AS "slotId"
@@ -151,8 +151,8 @@ export async function readCompletedShowView(
        AND event.payload->>'promotionId'=c.promotion_id
       ORDER BY event.event_id LIMIT 3
      ) moment) AS career_breakthroughs,
-    report.analysis_json AS staff_report,
-    gorilla.log_json AS gorilla_log,
+    CASE WHEN c.promotion_id=$3 THEN report.analysis_json END AS staff_report,
+    CASE WHEN c.promotion_id=$3 THEN gorilla.log_json END AS gorilla_log,
     voices.copy_json AS shortform_json,
     voices.state AS shortform_state,
     public_threads.threads AS weekly_threads,
@@ -169,7 +169,7 @@ export async function readCompletedShowView(
        AND draft.promotion_id=own.promotion_id AND draft.draft_id=own.show_id
       LEFT JOIN ppw_show_economics commercial ON commercial.world_id=own.world_id
        AND commercial.promotion_id=own.promotion_id AND commercial.show_id=own.show_id
-      WHERE own.world_id=c.world_id AND own.promotion_id=c.promotion_id
+      WHERE own.world_id=c.world_id AND (own.promotion_id=$3 OR own.show_id=c.show_id)
        AND own.year=c.year AND own.week=c.week
       ORDER BY draft.show_day NULLS LAST,own.show_id LIMIT 12
      ) sibling)`:"NULL"} AS week_shows
@@ -203,13 +203,18 @@ export async function readCompletedShowView(
    LEFT JOIN ppw_kp_series_posters series_art ON
     series_art.world_id=d.world_id AND series_art.promotion_id=d.promotion_id
     AND series_art.series_id=d.show_series_id AND series_art.player_id=$2
+   LEFT JOIN ppw_shared_supershows shared ON shared.world_id=c.world_id
+    AND shared.show_id=c.show_id AND shared.status='CERTIFIED'
+   ${sharedShowShareSql("c","shared","$3")}
    JOIN ppw_promotions identity ON identity.world_id=c.world_id
-    AND identity.promotion_id=c.promotion_id
+    AND identity.promotion_id=$3
+   LEFT JOIN ppw_promotions anchor ON anchor.world_id=c.world_id AND anchor.promotion_id=shared.promotion_a
+   LEFT JOIN ppw_promotions partner ON partner.world_id=c.world_id AND partner.promotion_id=shared.promotion_b
    JOIN ppw_promotion_controls p ON p.world_id=c.world_id
-    AND p.promotion_id=c.promotion_id AND p.player_id=$2 AND p.active
+    AND p.promotion_id=$3 AND p.player_id=$2 AND p.active
    JOIN ppw_memberships m ON m.world_id=p.world_id
     AND m.player_id=p.player_id AND m.status='ACTIVE'
-   WHERE c.world_id=$1 AND c.promotion_id=$3 AND c.show_id=$4
+   WHERE c.world_id=$1 AND (c.promotion_id=$3 OR shared.promotion_b=$3) AND c.show_id=$4
     ${publishedOnly?`AND EXISTS(SELECT 1 FROM ppw_worlds w WHERE w.world_id=c.world_id
      AND ${publishedShowSql("c","w")})` : ""}`,
    [input.worldId,input.playerId,input.promotionId,input.showId]);

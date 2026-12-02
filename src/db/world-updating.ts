@@ -29,6 +29,8 @@ export async function startWorldUpdating(tx:SqlRows,scope:Scope){
   JOIN ppw_promotion_controls p ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id AND p.active
   JOIN ppw_memberships m ON m.world_id=p.world_id AND m.player_id=p.player_id AND m.status='ACTIVE'
   JOIN ppw_booking_drafts d ON d.world_id=c.world_id AND d.draft_id=c.show_id
+  WHERE NOT EXISTS(SELECT 1 FROM ppw_shared_supershows shared
+   WHERE shared.world_id=c.world_id AND shared.show_id=c.show_id AND shared.status='CERTIFIED')
  `,p);
  const moved=await tx.query(`UPDATE ppw_worlds SET phase='UPDATING' WHERE world_id=$1 AND phase='OPEN' RETURNING world_id`,[scope.worldId]);
  if(moved.length!==1)throw Error("World updating could not be started");

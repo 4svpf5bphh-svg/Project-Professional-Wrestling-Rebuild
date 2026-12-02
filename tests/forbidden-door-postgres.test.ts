@@ -1,0 +1,191 @@
+import {test} from "node:test";
+import {strict as assert} from "node:assert";
+import {randomUUID} from "node:crypto";
+import {postgresPool} from "../src/db/postgres.js";
+import {withWorldTransaction} from "../src/db/transaction.js";
+import {changeSharedSupershow,prepareSharedSupershow} from "../src/db/shared-supershow.js";
+import {changeTalentPact,readTalentSharing} from "../src/db/talent-sharing.js";
+import {inspectWeekConflicts} from "../src/db/week-conflicts.js";
+import {seedMilestone8World,managerId,promotionId,rivalManagerId,rivalPromotionId}
+ from "./fixtures/milestone8-local-world.js";
+
+const url=process.env.PPW_NEON_TEST_URL;
+test("Forbidden Door optional event yields to injury, expiry, cash, conflicts and revoked management",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const db=postgresPool(url!,4),worldId="m15-preflight-"+randomUUID();
+ const crown={worldId,promotionId,playerId:managerId};
+ const atlas={worldId,promotionId:rivalPromotionId,playerId:rivalManagerId};
+ try{
+  await seedMilestone8World(db.pool,worldId,{companies:2,secondManager:true,commercial:true});
+  const revision=()=>withWorldTransaction(db.pool,async tx=>Number((await tx.query<{revision:string}>(
+   "SELECT revision FROM ppw_worlds WHERE world_id=$1",[worldId]))[0]!.revision));
+  async function change(owner:typeof crown,action:Record<string,unknown>){
+   const result=await changeSharedSupershow(db.pool,{...owner,action,expectedRevision:await revision(),requestId:randomUUID()});
+   assert.equal(result.status,"APPLIED");
+   return result.result;
+  }
+  const terms={kind:"PROPOSE",name:"Boundary City",year:1,week:1,day:7,venueId:"arena-0",
+   budget:45000,ticketStrategy:"STANDARD"};
+  await assert.rejects(change({...atlas,playerId:managerId},terms),/active human promotion/);
+  await assert.rejects(change(crown,{...terms,budget:1}),/budget/);
+  const {showId}=await change(crown,terms);
+  const keys={showId,termsVersion:1};
+  await change(atlas,{...keys,kind:"APPROVE_TERMS"});
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_contracts SET creative_control='FULL_APPROVAL' WHERE world_id=$1 AND person_id='talent-1-2'",[worldId]);
+   await tx.query(`UPDATE ppw_people SET morale=95,fatigue=0,contract_priorities='{"money":25,"role":10,"prestige":10,"schedule":10,"loyalty":40,"exposure":5}' WHERE world_id=$1 AND person_id='talent-1-2'`,[worldId]);
+  });
+  const match=(a:string,b:string)=>({
+   participants:[{personId:a},{personId:b}],scriptedWinnerSide:"B",plannedFinish:"CLEAN_PIN",
+  });
+  await change(crown,{...keys,kind:"SCRIPT",cardVersion:1,allocation:1,share:true,
+   match:match("alex-shelley","talent-1-2")});
+  await withWorldTransaction(db.pool,async tx=>{
+   assert.deepEqual(await tx.query("SELECT decision FROM ppw_shared_creative_consents WHERE world_id=$1 AND show_id=$2",[worldId,showId]),[{decision:"APPROVED"}]);
+   await tx.query("UPDATE ppw_people SET morale=0,fatigue=100 WHERE world_id=$1 AND person_id='talent-1-2'",[worldId]);
+  });
+  await change(atlas,{...keys,kind:"SCRIPT",cardVersion:2,allocation:1,share:true,
+   match:match("talent-1-3","talent-1-4")});
+  const original=match("alex-shelley","talent-1-2");
+  const changed={...original,plannedLengthMinutes:21};
+  await change(crown,{...keys,kind:"SCRIPT",cardVersion:3,allocation:1,share:true,match:changed});
+  await change(atlas,{...keys,kind:"APPROVE_SLOT",cardVersion:4,slotId:"A1"});
+  await change(crown,{...keys,kind:"APPROVE_SLOT",cardVersion:4,slotId:"B1"});
+  await assert.rejects(change(crown,{...keys,kind:"CONFIRM",cardVersion:4}),/refusal requires a different script/);
+  await withWorldTransaction(db.pool,async tx=>{
+   assert.deepEqual(await tx.query("SELECT decision FROM ppw_shared_creative_consents WHERE world_id=$1 AND show_id=$2 ORDER BY decision",[worldId,showId]),[{decision:"APPROVED"},{decision:"DECLINED"}]);
+   await tx.query("UPDATE ppw_people SET morale=95,fatigue=0 WHERE world_id=$1 AND person_id='talent-1-2'",[worldId]);
+  });
+  // Re-sharing a declined script is not a new roll, even with improved morale.
+  await change(crown,{...keys,kind:"SCRIPT",cardVersion:4,allocation:1,share:true,match:changed});
+  await change(atlas,{...keys,kind:"APPROVE_SLOT",cardVersion:5,slotId:"A1"});
+  await assert.rejects(change(crown,{...keys,kind:"CONFIRM",cardVersion:5}),/refusal requires a different script/);
+  await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_people SET morale=0,fatigue=100 WHERE world_id=$1 AND person_id='talent-1-2'",[worldId]));
+  // Restoring the exact approved script preserves the original agreement.
+  await change(crown,{...keys,kind:"SCRIPT",cardVersion:5,allocation:1,share:true,match:original});
+  await change(atlas,{...keys,kind:"APPROVE_SLOT",cardVersion:6,slotId:"A1"});
+  await change(crown,{...keys,kind:"CONFIRM",cardVersion:6});
+  await change(atlas,{...keys,kind:"CONFIRM",cardVersion:6});
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_worlds SET phase='RESOLVING' WHERE world_id=$1",[worldId]);
+   const ordinary=[[promotionId,"tv-1","will-ospreay","samoa-joe"],
+    [rivalPromotionId,"atlas-1","talent-1-0","talent-1-1"]];
+   for(const [promotion,show,first,second] of ordinary){
+    await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND promotion_id=$2 AND draft_id=$3",
+     [worldId,promotion,show]);
+    const people=[first!,second!].map(personId=>({personId,contractId:"deal-"+personId}));
+    await tx.query(`
+     INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+     VALUES($1,$2,'ordinary',0,'MATCH',$3::jsonb)`,[worldId,show,JSON.stringify({participants:people})]);
+   }
+   const normal=await inspectWeekConflicts(tx,worldId);
+   assert.equal(normal.provisionalClear,true);
+   await tx.query("SAVEPOINT successful_admission",[]);
+   const admitted=await prepareSharedSupershow(tx,worldId,normal);
+   assert.equal(admitted.provisionalClear,true);
+   assert.deepEqual(await tx.query("SELECT status FROM ppw_shared_supershows WHERE world_id=$1 AND show_id=$2",[worldId,showId]),[{status:"SUBMITTED"}]);
+   assert.deepEqual(await tx.query("SELECT decision FROM ppw_match_creative_consents WHERE world_id=$1 AND show_id=$2",[worldId,showId]),[{decision:"APPROVED"}]);
+   await tx.query("ROLLBACK TO SAVEPOINT successful_admission",[]);
+   await tx.query("RELEASE SAVEPOINT successful_admission",[]);
+   const adverse=[
+    ["UPDATE ppw_promotions SET cash=0 WHERE world_id=$1","UNAFFORDABLE"],
+    ["UPDATE ppw_people SET status='INJURED' WHERE world_id=$1 AND person_id='talent-1-2'","TALENT_OR_TITLE_UNAVAILABLE"],
+    ["UPDATE ppw_people SET status='RETIRED' WHERE world_id=$1 AND person_id='talent-1-2'","TALENT_OR_TITLE_UNAVAILABLE"],
+    ["UPDATE ppw_contracts SET status='EXPIRED' WHERE world_id=$1 AND person_id='talent-1-2'","TALENT_OR_TITLE_UNAVAILABLE"],
+    ["UPDATE ppw_memberships SET status='INACTIVE' WHERE world_id=$1 AND player_id='m8-rival'","MISSING_FINAL_CONSENT"],
+    ["UPDATE ppw_people SET weekly_service_capacity=1 WHERE world_id=$1 AND person_id='alex-shelley'; " +
+     "UPDATE ppw_card_slots SET payload=jsonb_set(payload,'{participants,0}',jsonb_build_object('personId','alex-shelley','contractId','deal-alex-shelley')) "+
+     "WHERE world_id=$1 AND draft_id='tv-1'","RESOURCE_OR_WRESTLER_CONFLICT"]
+   ] as const;
+   for(const [scenario,reason] of adverse){
+    await tx.query("SAVEPOINT scenario",[]);
+    if(reason==="MISSING_FINAL_CONSENT")
+     await tx.query("UPDATE ppw_memberships SET status='INACTIVE' WHERE world_id=$1 AND player_id=$2",[worldId,rivalManagerId]);
+    else for(const sql of scenario.split("; "))await tx.query(sql,[worldId]);
+    const report=await prepareSharedSupershow(tx,worldId,normal);
+    assert.equal(report.provisionalClear,true,reason);
+    assert.deepEqual(await tx.query(`SELECT status,cancellation_reason FROM ppw_shared_supershows
+     WHERE world_id=$1 AND show_id=$2`,[worldId,showId]),[{status:"CANCELLED",cancellation_reason:reason}]);
+    assert.equal((await tx.query(`SELECT 1 FROM ppw_show_resolutions WHERE world_id=$1 AND show_id=$2`,
+     [worldId,showId])).length,0);
+    await tx.query("ROLLBACK TO SAVEPOINT scenario",[]);
+    await tx.query("RELEASE SAVEPOINT scenario",[]);
+   }
+  });
+ }finally{await db.close();}
+});
+
+test("Forbidden Door pact has a single immutable offer, protects fees and requires mutual cancellation",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const db=postgresPool(url!,4),worldId="m15-pact-"+randomUUID();
+ const a={worldId,promotionId,playerId:managerId},b={worldId,promotionId:rivalPromotionId,playerId:rivalManagerId};
+ try{
+  await seedMilestone8World(db.pool,worldId,{companies:3,secondManager:true,commercial:true});
+  async function act(owner:typeof a,action:Record<string,unknown>){
+   const clock=await readTalentSharing(db.pool,owner);
+   const result=await changeTalentPact(db.pool,{...owner,action,expectedRevision:clock.revision,requestId:randomUUID()});
+   assert.equal(result.status,"APPLIED");
+   return result.result;
+  }
+  const offer={lender:b.promotionId,personId:"talent-1-2",dates:4,fee:1000};
+  await assert.rejects(act(a,{kind:"PROPOSE",weeks:8,terms:[{...offer,lender:"rival-2"}]}),/two human/);
+  await assert.rejects(act(a,{kind:"PROPOSE",weeks:8,terms:[{...offer,fee:1000000}]}),/eligible dates/);
+  const proposed=await act(a,{kind:"PROPOSE",weeks:8,terms:[offer]});
+  const pactKeys={pactId:proposed.id,version:proposed.version};
+  await assert.rejects(act(a,{kind:"PROPOSE",weeks:8,terms:[offer]}),/pending proposal/);
+  await act(b,{...pactKeys,kind:"APPROVE"});
+  await act(a,{...pactKeys,kind:"CANCEL"});
+  assert.equal((await readTalentSharing(db.pool,b)).pact?.cancellation,"PARTNER");
+  await assert.rejects(act(b,{...pactKeys,kind:"KEEP"}),/your own/);
+  await act(b,{...pactKeys,kind:"CANCEL"});
+  assert.equal((await readTalentSharing(db.pool,a)).pact?.cancellation,"AGREED");
+ }finally{await db.close();}
+});
+
+test("Strategic media accepts published rival PPV evidence and exposes failed kayfabe misdirection",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const db=postgresPool(url!,4),worldId="m15-media-"+randomUUID();
+ const a={worldId,promotionId,playerId:managerId},b={worldId,promotionId:rivalPromotionId,playerId:rivalManagerId};
+ const {submitMediaPlay,readStrategicMedia,resolveStrategicMedia}=await import("../src/db/strategic-media.js");
+ try{
+  await seedMilestone8World(db.pool,worldId,{companies:2,secondManager:true,commercial:true});
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_worlds SET week=2 WHERE world_id=$1",[worldId]);
+   await tx.query("UPDATE ppw_booking_drafts SET week=1,status='SUBMITTED' WHERE world_id=$1 AND draft_id='the-lottery'",[worldId]);
+   await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,
+    resolution_id,crowd_response,receipt_json,receipt_digest)
+    VALUES($1,$2,'the-lottery',1,1,'test-only',40,'{}',repeat('a',64))`,[worldId,promotionId]);
+   await tx.query(`INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,
+    attendance,expected_demand,gate_revenue,venue_cost,production_cost,travel_cost,
+    appearance_fees,total_cost,net_result,incremental_cash,audience_format,average_match_rating,ppv_buys,ppv_revenue)
+    VALUES($1,'the-lottery',$2,1,1,500,900,1700,1500,500,0,1000,3000,-1250,-250,'PPV',2.5,80,50)`,[worldId,promotionId]);
+  });
+  async function act(owner:typeof a,kind:string,evidenceShow?:string){
+   const {revision}=await readStrategicMedia(db.pool,owner);
+   return submitMediaPlay(db.pool,{...owner,requestId:randomUUID(),expectedRevision:revision,kind,evidenceShow});
+  }
+  await assert.rejects(act(b,"PUBLIC_RECORD","the-lottery"),/published rival/);
+  await withWorldTransaction(db.pool,tx=>tx.query(
+   "INSERT INTO ppw_world_news_weeks(world_id,year,week) VALUES($1,1,1)",[worldId]));
+  await assert.rejects(act(a,"PUBLIC_RECORD","the-lottery"),/published rival/);
+  assert.deepEqual((await readStrategicMedia(db.pool,b)).sources,
+   [{showId:"the-lottery",label:"Crown Wrestling · The Lottery · 2.50 ★"}]);
+  assert.equal((await act(b,"PUBLIC_RECORD","the-lottery")).status,"APPLIED");
+  assert.equal((await act(a,"MISDIRECTION")).status,"APPLIED");
+  await assert.rejects(act(a,"MISDIRECTION"),/already made/);
+  await withWorldTransaction(db.pool,async tx=>{
+   const stories=await resolveStrategicMedia(tx,worldId,1,2);
+   assert.ok(stories.some(s=>s.desk==="DIRT"&&s.certainty==="SPECULATION"&&/in-game kayfabe/.test(s.summary)));
+   assert.ok(stories.some(s=>s.desk==="OFFICIAL"&&s.certainty==="CONFIRMED"&&/2.50 stars/.test(s.summary)));
+   assert.deepEqual(await resolveStrategicMedia(tx,worldId,1,2),[]);
+  });
+  assert.equal((await readStrategicMedia(db.pool,a)).recent[0]?.outcome,"EXPOSED");
+  assert.equal((await readStrategicMedia(db.pool,a)).recent[0]?.demandEffect,-1);
+  assert.equal((await readStrategicMedia(db.pool,b)).recent[0]?.outcome,"SUBSTANTIATED");
+  assert.equal((await readStrategicMedia(db.pool,b)).recent[0]?.demandEffect,1);
+  assert.deepEqual((await readStrategicMedia(db.pool,b)).sources,[]);
+ }finally{await db.close();}
+});

@@ -1,3 +1,6 @@
+import {readSharedSupershow,changeSharedSupershow,sharedVenueChoices,sharedTitleChoices} from "../db/shared-supershow.js";
+import {readStrategicMedia,submitMediaPlay} from "../db/strategic-media.js";
+import {changeTalentPact,readTalentSharing,searchPartnerTalent} from "../db/talent-sharing.js";
 import {setSportingGoalAsActor} from "../api/world-service.js";
 import {titleVacancyReasons} from "../db/championship-vacancies.js";
 import {setSharedDarkWeekConsent} from "../db/shared-dark-week.js";
@@ -73,6 +76,26 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   return readStaffConsultation(context.pool,{worldId,promotionId,playerId:context.actor.playerId});
  }
  if(method==="gorillaWorkspace")return gorillaWorkspaceAsActor(context,worldId,promotionId);
+ const partnerScope={worldId,promotionId,playerId:context.actor.playerId};
+ if(method==="sharedSupershow")return readSharedSupershow(context.pool,partnerScope);
+ if(method==="sharedSupershowAction")return changeSharedSupershow(context.pool,{...partnerScope,
+  requestId:id("requestId"),expectedRevision:Number(p.expectedRevision),action:p.action});
+ if(method==="sharedVenues"){
+  if(typeof p.search!=="string")throw Error("Invalid venue search");
+  return sharedVenueChoices(context.pool,partnerScope,p.search);
+ }
+ if(method==="sharedTitles")return sharedTitleChoices(context.pool,partnerScope,id("lender"));
+ if(method==="strategicMedia")return readStrategicMedia(context.pool,partnerScope);
+ if(method==="mediaPlay")return submitMediaPlay(context.pool,{...partnerScope,
+  requestId:id("requestId"),expectedRevision:Number(p.expectedRevision),kind:p.kind,
+  personA:p.personA,personB:p.personB,evidenceShow:p.evidenceShow});
+ if(method==="talentSharing")return readTalentSharing(context.pool,partnerScope);
+ if(method==="partnerTalent"){
+  if(typeof p.search!=="string")throw Error("Invalid wrestler search");
+  return searchPartnerTalent(context.pool,partnerScope,id("lender"),p.search);
+ }
+ if(method==="talentPact")return changeTalentPact(context.pool,{...partnerScope,
+  requestId:id("requestId"),expectedRevision:Number(p.expectedRevision),action:p.action});
  if(method==="industry")return industryWorldAsActor(context,worldId,promotionId);
  if(method==="industryNews")return industryNewsAsActor(context,worldId,promotionId);
  if(method==="worldHeritage")return worldHeritageAsActor(context,worldId,promotionId);

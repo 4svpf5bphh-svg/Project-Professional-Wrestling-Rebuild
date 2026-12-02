@@ -1,3 +1,5 @@
+import {jointContractRightSql} from "./shared-supershow.js";
+import {guestRightExistsSql,guestRightSql} from "./talent-sharing.js";
 import {noRegularShowRequiredSql,premiumOnlyWeekSql} from "./premium-only-week.js";
 import type {SqlRows} from "./world-operations.js";
 import {createHash} from "node:crypto";
@@ -28,7 +30,7 @@ export interface WeekConflictReport {
   stateFingerprint:string;
   /** Strict schedule, venue registry, signed date entitlement and capacity
    * checks; NOT creative approvals or future AI/staff show fallbacks. */
-  provisionalClear:boolean;
+  provisionalClear:boolean;sharedPending:boolean;
 }
 
 /** Read-only server-side inspection. Must be called inside the trusted World
@@ -40,8 +42,11 @@ export interface WeekConflictReport {
  */
 export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<WeekConflictReport> {
   if(!worldId || worldId.length>200) throw new Error("Invalid World");
-  const states=await tx.query<{year:number;week:number;phase:string;seed:string|number}>(
-    "SELECT year,week,phase,seed FROM ppw_worlds WHERE world_id=$1 FOR UPDATE",[worldId],
+  const states=await tx.query<{year:number;week:number;phase:string;seed:string|number;shared_pending:boolean}>(
+    `SELECT year,week,phase,seed,EXISTS(SELECT 1 FROM ppw_shared_supershows joint
+     WHERE joint.world_id=w.world_id AND joint.year=w.year AND joint.week=w.week
+      AND joint.status='NEGOTIATING') AS shared_pending
+    FROM ppw_worlds w WHERE world_id=$1 FOR UPDATE`,[worldId],
   );
   if(states.length!==1 || states[0]!.phase!=="RESOLVING") throw new Error("World is not resolving");
   const {year,week}=states[0]!;
@@ -107,9 +112,9 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
   const arbitrationClaims:ResourceClaim[]=[];
   let venueEvidence:Array<{venue_id:string;status:string}>=[];
   let contractEvidence:Array<{
-    promotion_id:string;person_id:string;contract_id:string;
+    promotion_id:string;person_id:string;contract_id:string;show_id:string;
     person_status:string|null;weekly_service_capacity:number|null;
-    contract_status:string|null;family:string|null;
+    contract_status:string|null;family:string|null;guest_remaining:number|null;
     remaining_dates:number|null;expires_week_index:number|null;
     exclusive_elsewhere:boolean;
   }>=[];
@@ -188,21 +193,23 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
     // The unnest join checks BOTH promotion-specific contracts and global
     // exclusive rights in one round-trip. Every requested slot is validated.
     const rows=await tx.query<{
-      promotion_id:string;person_id:string;contract_id:string;
+      request_position:number;
       person_status:string|null;weekly_service_capacity:number|null;
-      contract_status:string|null;family:string|null;
+      contract_status:string|null;family:string|null;guest_remaining:number|null;joint_right:boolean|null;
       remaining_dates:number|null;expires_week_index:number|null;
       exclusive_elsewhere:boolean;
     }>(
-      `SELECT req.promotion_id,req.person_id,req.contract_id,
+      `SELECT (req.position-1)::integer AS request_position,
            p.status AS person_status,p.weekly_service_capacity,
            c.status AS contract_status,c.family,c.remaining_dates,c.expires_week_index,
+           guest.remaining AS guest_remaining,
+           CASE WHEN c.promotion_id<>req.promotion_id THEN ${jointContractRightSql("c","req.promotion_id","req.show_id")} END AS joint_right,
            EXISTS(SELECT 1 FROM ppw_contracts x
              WHERE x.world_id=$1 AND x.person_id=req.person_id
                AND x.promotion_id<>c.promotion_id AND x.status='SIGNED'
                AND x.family='EXCLUSIVE' AND x.start_week_index <= $5
                AND x.expires_week_index >= $5) AS exclusive_elsewhere
-         FROM unnest($2::text[],$3::text[],$4::text[]) AS req(promotion_id,person_id,contract_id)
+         FROM unnest($2::text[],$3::text[],$4::text[],$6::text[]) WITH ORDINALITY AS req(promotion_id,person_id,contract_id,show_id,position)
          LEFT JOIN ppw_people p ON p.world_id=$1 AND p.person_id=req.person_id
          LEFT JOIN ppw_contracts c ON c.world_id=$1 AND c.contract_id=req.contract_id
            AND c.person_id=req.person_id AND c.start_week_index<=$5
@@ -212,18 +219,25 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
               AND target.promotion_id=a.promotion_id
              WHERE a.world_id=c.world_id AND a.person_id=c.person_id
               AND a.promotion_id=req.promotion_id AND a.basis='PARENT_COMPANY'
-              AND target.parent_promotion_id=c.promotion_id))`,
+              AND target.parent_promotion_id=c.promotion_id) OR ${jointContractRightSql("c","req.promotion_id","req.show_id")} OR ${guestRightExistsSql("c","req.promotion_id","$5","req.show_id")})
+         LEFT JOIN LATERAL (${guestRightSql("c","req.promotion_id","$5","req.show_id")}) guest ON c.promotion_id<>req.promotion_id AND NOT (${jointContractRightSql("c","req.promotion_id","req.show_id")})`,
       [worldId,requested.map(a=>a.promotionId),requested.map(a=>a.personId),
-        requested.map(a=>a.contractId),weekIndex],
+        requested.map(a=>a.contractId),weekIndex,requested.map(a=>a.showId)],
     );
     if(rows.length!==requested.length) throw new Error("Wrestler availability batch mismatch");
-    contractEvidence=[...rows].sort((a,b)=>
-      [a.promotion_id,a.person_id,a.contract_id].join("\u0000")
-      .localeCompare([b.promotion_id,b.person_id,b.contract_id].join("\u0000"),"en"));
+    const evidence=rows.map(({request_position,...row})=>{
+      const appearance=requested[request_position];
+      if(!appearance)throw Error("Invalid wrestler availability position");
+      return {...row,promotion_id:appearance.promotionId,person_id:appearance.personId,
+       contract_id:appearance.contractId,show_id:appearance.showId};
+    });
+    contractEvidence=evidence.sort((a,b)=>
+      [a.promotion_id,a.person_id,a.contract_id,a.show_id].join("\u0000")
+      .localeCompare([b.promotion_id,b.person_id,b.contract_id,b.show_id].join("\u0000"),"en"));
     // Scoring honours every card cleared before a same-week injury. During
     // retrospective inspection, accept the verified incident only for
     // already completed cards. New bookings and prior injuries still block.
-    const injured=[...new Set(rows.filter(r=>r.person_status==="INJURED")
+    const injured=[...new Set(evidence.filter(r=>r.person_status==="INJURED")
      .map(r=>r.person_id))];
     const medical=injured.length?await tx.query<{person_id:string}>(`
       SELECT a.person_id FROM ppw_medical_absences a
@@ -237,10 +251,10 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
     const injuredThisWeek=new Set(medical.map(x=>x.person_id));
     const capacity=new Map<string,number>();
     // Associating by IDs avoids relying on unspecified SQL result order.
-    const byContract=new Map(rows.map(r=>[r.promotion_id+"\u0000"+r.person_id+"\u0000"+r.contract_id,r]));
+    const byContract=new Map(rows.map(r=>[requested[r.request_position]!,r]));
     const scheduled=new Map<string,typeof requested>();
     for(const a of requested){
-      const r=byContract.get(a.promotionId+"\u0000"+a.personId+"\u0000"+a.contractId);
+      const r=byContract.get(a);
       if(!r) throw new Error("Missing wrestler eligibility row");
       const wasClearedBeforeInjury=a.alreadyResolved&&a.alreadyCompleted&&
        r.person_status==="INJURED"&&injuredThisWeek.has(a.personId);
@@ -269,9 +283,11 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
     }
     const neededByContract=new Map<string,{bookings:typeof requested;balance:number|null;
      family:string|null}>();
+    const borrowed=new Set(rows.flatMap(r=>r.guest_remaining!==null||r.joint_right?
+      [requested[r.request_position]!.contractId]:[]));
     for(const a of requested){
-      const key=a.promotionId+"\u0000"+a.personId+"\u0000"+a.contractId;
-      const info=byContract.get(key)!;
+      const key=borrowed.has(a.contractId)?a.contractId:[a.promotionId,a.personId,a.contractId].join("\u0000");
+      const info=byContract.get(a)!;
       const item=neededByContract.get(key)??{bookings:[],balance:info.remaining_dates,
        family:info.family};
       item.bookings.push(a);neededByContract.set(key,item);
@@ -285,6 +301,20 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
          showIds:[...new Set(uncharged.map(a=>a.showId))],
          resourceId:uncharged[0]!.personId});
       }
+    }
+    const guestGroups=new Map<string,{remaining:number;bookings:typeof requested}>();
+    for(const a of requested){
+      if(a.alreadyResolved)continue;
+      const info=byContract.get(a)!;
+      if(info.guest_remaining===null)continue;
+      const group=guestGroups.get(a.contractId)??{remaining:info.guest_remaining,bookings:[]};
+      group.bookings.push(a);guestGroups.set(a.contractId,group);
+    }
+    for(const group of guestGroups.values()){
+      if(group.bookings.length>group.remaining)blockers.push({
+        code:"CONTRACT_UNAVAILABLE",promotionIds:[group.bookings[0]!.promotionId],
+        showIds:group.bookings.map(a=>a.showId),resourceId:group.bookings[0]!.personId
+      });
     }
     for(const [personId,bookings] of scheduled){
       if(bookings.length>(capacity.get(personId)??7)) blockers.push({
@@ -301,7 +331,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
     worldId,worldSeed,year,week,promotions,slots,venues:venueEvidence,
     contracts:contractEvidence,
   })).digest("hex");
-  return {year,week,activePromotions:activePromotionIds.size,submittedShows,
+  return {year,week,sharedPending:states[0]!.shared_pending,activePromotions:activePromotionIds.size,submittedShows,
     inspectedSlots:slots.length,blockers,worldSeed,arbitrationClaims,reservedContractDates,stateFingerprint,
     provisionalClear:activePromotionIds.size>0 &&
    blockers.length===0};

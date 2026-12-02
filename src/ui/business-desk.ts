@@ -760,7 +760,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    section.append(figures);
    const labels:Record<string,string>={
     MEDIA_INCOME:"Broadcast income",SPONSOR_INCOME:"Sponsorship",
-    PERFORMANCE_BONUS:"Certified-show commercial reward",
+    PERFORMANCE_BONUS:"Certified-show commercial reward", TALENT_SHARING:"Talent sharing fees", PPV_REVENUE:"Net PPV revenue",
     FIXED_OVERHEAD:"Fixed overhead",STAFF_SALARY:"Staff salaries",
     STAFF_BUYOUT:"Staff contract buyouts",
     CONTRACT_GUARANTEE:"Talent guarantees",

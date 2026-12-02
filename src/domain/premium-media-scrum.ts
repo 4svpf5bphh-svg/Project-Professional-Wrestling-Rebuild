@@ -38,6 +38,7 @@ export function premiumScrumQuestions(show:CompletedShowView):ScrumQuestion[]{
     disputedTitle?"How do you respond to the fans questioning the finish?":"How does that result change the title picture?"}`:
    main?
    `At ${event}, ${mainContest}. ${
+    main.matchContext?.winnerNames.length===0?"What did the lack of a winner do to the crowd’s reaction?":
     main.outcome==="FOREIGN_OBJECT"?"What do you say to the fans arguing over how that result was earned?":
     main.outcome==="DISQUALIFICATION"?"What did the referee's decision do to the main event?":
     "What will people take away from the way that match ended?"}`:
@@ -76,6 +77,19 @@ export function premiumScrumQuestions(show:CompletedShowView):ScrumQuestion[]{
    "Expect the unexpected. That's what a wrestling promotion should deliver."
   ]
  }];
+}
+
+/** Only the next regular show can benefit from a timely reply. Two or more
+ * positive choices still share the same weekly demand ceiling as media plays. */
+export function pressDemandReaction(show:CompletedShowView,id:ScrumQuestionId,index:number):number{
+ const main=show.entries.filter(e=>e.type==="MATCH").at(-1);
+ if(id==="MAIN_EVENT"){
+  const contentious=Boolean(main&&(["FOREIGN_OBJECT","DISQUALIFICATION","COUNT_OUT"].includes(main.outcome)||
+   main.matchContext?.winnerNames.length===0));
+  return index===0?(contentious?0:1):index===2?-1:0;
+ }
+ if(id==="BIG_PICTURE")return index===0?1:index===2?-1:0;
+ return index===1?1:0;
 }
 
 export type TerraPressQuestionTails=Partial<Record<ScrumQuestionId,string>>;

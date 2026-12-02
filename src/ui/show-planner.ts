@@ -17,6 +17,7 @@ export interface PlannerPort {
   notes:CreativeWeekOutline[]}):Promise<unknown>;
  openCard(draftId:string,programmeId?:string):void;
  openCalendar?():void;
+ openSupershow?(trigger:HTMLElement):void;
  openDeals?(target?:CalendarPlanningTarget):void;
 }
 const node=(tag:string,text="",className="")=>{
@@ -400,6 +401,10 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   if(onBack)subhead.append(button("← Back",onBack));else subhead.append(node("span"));
   subhead.append(node("span",(data?.promotionName??"PPW")+" / PRODUCTION CONTROL"),node("strong",data?"W"+data.week:""));header.append(subhead);
   if(port.openCalendar){const calendar=button("Show Calendar",()=>port.openCalendar?.());calendar.classList.add("ppw-v22-production-calendar-link");header.append(calendar);}
+  if(port.openSupershow&&!editing){
+   const shared=button("Annual supershow",()=>port.openSupershow?.(shared));
+   header.append(shared);
+  }
   const title=node("div","","ppw-pulse-planner-title");
   const graphic=node("div","","ppw-pulse-planner-graphic");
   graphic.setAttribute("aria-hidden","true");

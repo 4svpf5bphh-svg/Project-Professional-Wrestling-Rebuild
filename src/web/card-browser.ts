@@ -457,6 +457,19 @@ function industryPort(root:HTMLElement,scope:Scope,
  return {
   cinematicScope:cinematicScope(scope),
   load:()=>call("industry"),
+  promoterRelations:{
+   load:()=>call("talentSharing"),
+   loadShared:()=>call("sharedSupershow"),
+   changeShared:(action,expectedRevision,requestId)=>call("sharedSupershowAction",{action,expectedRevision,requestId}),
+   searchVenues:search=>call("sharedVenues",{search}),
+   titles:lender=>call("sharedTitles",{lender}),
+   openResults:showId=>{void mountResultsPage(root,{...scope,showId},
+    ()=>mountIndustryWorldHub(root,industryPort(root,scope,call)),"industry");},
+   loadMedia:()=>call("strategicMedia"),
+   playMedia:(action,expectedRevision,requestId)=>call("mediaPlay",{...action,expectedRevision,requestId}),
+   search:(lender,search)=>call("partnerTalent",{lender,search}),
+   change:(action,expectedRevision,requestId)=>call("talentPact",{action,expectedRevision,requestId})
+  },
   news:()=>call("industryNews"),
   heritage:()=>call("worldHeritage"),
   legends:()=>call("legendsVault"),
@@ -1075,6 +1088,11 @@ export function mountPlannerPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
  const call=createCardClient(scope);
  const port:PlannerPort={
   load:()=>call("planner"),
+  openSupershow:trigger=>{
+   const relations=industryPort(root,scope,call).promoterRelations;
+   if(!relations)return;
+   void import("../ui/promoter-relations.js").then(m=>m.openPromoterRelations(relations,trigger,"SHARED"));
+  },
   save:input=>call("planShow",input),
   saveCreativeOutline:input=>call("saveCreativeOutline",input),
   // Resume the same booked date after a broadcaster detour, with fresh

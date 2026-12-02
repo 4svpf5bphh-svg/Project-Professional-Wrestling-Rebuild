@@ -65,7 +65,8 @@ export function cardActionDomain(method:string):
 export type DeskErrorCode="KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOCKED"|
  "RENEWAL_ARRANGED"|"RENEWAL_MANUAL"|"CONTRACT_EXPIRED"|"STORY_CHANGED"|
  "OFFER_PENDING"|"OFFER_OVERLAP"|"OFFER_MINIMUM"|"OFFER_START"|
- "OFFER_CAPACITY"|"OFFER_TERMS"|"RENEWAL_SOURCE"|"CAREER_PROJECT";
+ "OFFER_CAPACITY"|"OFFER_TERMS"|"RENEWAL_SOURCE"|"CAREER_PROJECT"|
+ "SHARED_COST"|"SHARED_CARD"|"TALENT_PACT_TERMS"|"MEDIA_PLAY_LIMIT"|"MEDIA_PLAY_EVIDENCE";
 export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
  const domain=cardActionDomain(method);
  if(domain==="contracts"){
@@ -80,6 +81,16 @@ export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
   if(/invalid contract terms|exclusive employment has unlimited|purchased appearances cannot exceed|one-off agreements|renewal must be an exclusive|changing contract family|invalid contract offer/i.test(message))return "OFFER_TERMS";
   if(/renewal source is no longer available|contract not found|invalid renewal source/i.test(message))return "RENEWAL_SOURCE";
   return null;
+ }
+ if(method==="sharedSupershowAction"){
+  if(/budget|funds|combined cost/i.test(message))return "SHARED_COST";
+  if(/choose one of your|wrestler|shared match|running order|confirmin|title.*eligible/i.test(message))return "SHARED_CARD";
+ }
+ if(method==="talentPact"&&/reciprocal exchange|lacks eligible dates|paid loan/i.test(message))
+  return "TALENT_PACT_TERMS";
+ if(method==="mediaPlay"){
+  if(/already made|earlier promise/i.test(message))return "MEDIA_PLAY_LIMIT";
+  if(/published rival|certified result/i.test(message))return "MEDIA_PLAY_EVIDENCE";
  }
  if(method==="saveCareerProject"&&/career approach|career project slots|project is no longer open/i.test(message))return "CAREER_PROJECT";
  if(method==="chooseBackstageStoryFollowUp"&&/story chapter can no longer|already received a reply|storyline has already/i.test(message))return "STORY_CHANGED";
@@ -107,6 +118,11 @@ export function deskErrorMessage(code:unknown):string|null{
   OFFER_TERMS:"Those terms are not valid for this contract type. Review its length, dates, wage and appearance fee.",
   RENEWAL_SOURCE:"The current agreement is no longer eligible for renewal. Refresh Contract Desk and review the wrestler's latest contract.",
   CAREER_PROJECT:"Check the wrestler’s current deal, your three available project slots and the chosen veteran’s roster availability.",
+  SHARED_COST:"Review the combined budget, venue and appearance fees. Both promotions must be able to pay their shares.",
+  SHARED_CARD:"Review the shared participants, finish, title and running order. Both managers must approve the exact card.",
+  TALENT_PACT_TERMS:"Check the wrestler’s signed availability and the duration. A one-way loan needs a fee.",
+  MEDIA_PLAY_LIMIT:"Review your current media play or wait for the open promise to settle.",
+  MEDIA_PLAY_EVIDENCE:"Choose a recent, certified public PPV result from the press desk.",
   STORY_CHANGED:"That chapter is no longer awaiting a decision. Reopen Backstage to review the latest story."
  };
  return typeof code==="string"&&Object.prototype.hasOwnProperty.call(map,code)?
