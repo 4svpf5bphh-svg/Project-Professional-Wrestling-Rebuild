@@ -447,8 +447,7 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
   ORDER BY c.promotion_id,c.show_id LIMIT 257`,[worldId,year,week]);
  if(shows.length>256)throw new Error("World news show limit exceeded");
  const sources=new Map(shows.map(s=>[s.show_id,s]));
- const [matches,segments,changes]=await Promise.all([
-  tx.query<{show_id:string;slot_id:string;position:number;
+ const matches=await tx.query<{show_id:string;slot_id:string;position:number;
    rating_stars:string|number|null;match_crowd:string|number;payload:unknown;actual_finish:string;actual_winner_side:string|null;
    audience_reason:string|null;replay_moment:MatchBeat|null}>(`
    SELECT m.show_id,m.match_id AS slot_id,m.position,
@@ -465,8 +464,8 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
    LEFT JOIN ppw_completed_match_report_facts f ON f.world_id=m.world_id
     AND f.show_id=m.show_id AND f.match_id=m.match_id
    WHERE c.world_id=$1 AND c.year=$2 AND c.week=$3
-   ORDER BY m.show_id,m.position LIMIT 3001`,[worldId,year,week]),
-  tx.query<{show_id:string;slot_id:string;position:number;kind:string;
+   ORDER BY m.show_id,m.position LIMIT 3001`,[worldId,year,week]);
+ const segments=await tx.query<{show_id:string;slot_id:string;position:number;kind:string;
    authored_outcome:string;angle_crowd:string|number;story_json:unknown;title_announcement:boolean}>(`
    SELECT a.show_id,a.slot_id,a.position,a.kind,a.authored_outcome,
     a.crowd_response AS angle_crowd,a.story_json,
@@ -475,8 +474,8 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
    JOIN ppw_completed_show_segments a ON a.world_id=c.world_id AND a.show_id=c.show_id
    LEFT JOIN ppw_card_slots slot ON slot.world_id=a.world_id AND slot.draft_id=a.show_id AND slot.slot_id=a.slot_id
    WHERE c.world_id=$1 AND c.year=$2 AND c.week=$3
-   ORDER BY a.show_id,a.position LIMIT 3001`,[worldId,year,week]),
-  tx.query<{show_id:string;slot_id:string;title_name:string;championship_id:string;
+   ORDER BY a.show_id,a.position LIMIT 3001`,[worldId,year,week]);
+ const changes=await tx.query<{show_id:string;slot_id:string;title_name:string;championship_id:string;
    winner_name:string|null;prior_reign_id:string|null;prior_holder_name:string|null}>(`
    SELECT x.show_id,x.slot_id,x.championship_id,t.name AS title_name,x.prior_reign_id,
     coalesce(person.name,team.name) AS winner_name,
@@ -498,8 +497,7 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
    LEFT JOIN ppw_tag_teams previous_team ON previous_team.world_id=previous.world_id
     AND previous_team.team_id=previous.team_id
    WHERE c.world_id=$1 AND c.year=$2 AND c.week=$3
-   ORDER BY x.show_id,x.slot_id LIMIT 501`,[worldId,year,week])
- ]);
+   ORDER BY x.show_id,x.slot_id LIMIT 501`,[worldId,year,week]);
  if(matches.length>3000||segments.length>3000||changes.length>500)
   throw new Error("World news results exceed safe batch");
  const join=<T extends {show_id:string}>(rows:readonly T[]):(T&Broadcast)[]=>

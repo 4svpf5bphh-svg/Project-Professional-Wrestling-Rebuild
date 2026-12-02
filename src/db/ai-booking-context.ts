@@ -22,8 +22,7 @@ export async function readWorldAiBookingContext(
  if(!Number.isSafeInteger(weekIndex)||weekIndex<0||
   promotionIds.length>128||new Set(promotionIds).size!==promotionIds.length)
   throw new Error("Invalid AI booking context batch");
- const [programmeRows,titleRows,teamRows,tagTitleRows,formRows]=await Promise.all([
-  tx.query<{promotion_id:string;programme_id:string;heat:number;
+ const programmeRows=await tx.query<{promotion_id:string;programme_id:string;heat:number;
     a_id:string;b_id:string}>(`
    SELECT p.promotion_id,p.programme_id,p.heat,
     max(CASE WHEN r.side='A' THEN r.person_id END) AS a_id,
@@ -37,8 +36,8 @@ export async function readWorldAiBookingContext(
    HAVING count(*)=2 AND count(*) FILTER(WHERE r.side='A')=1
      AND count(*) FILTER(WHERE r.side='B')=1
    ORDER BY p.promotion_id,p.heat DESC,p.programme_id LIMIT 257`,
-   [worldId,promotionIds]),
-  tx.query<{promotion_id:string;championship_id:string;person_id:string|null;prestige:number;booking_division:"MEN"|"WOMEN"|null}>(`
+   [worldId,promotionIds]);
+ const titleRows=await tx.query<{promotion_id:string;championship_id:string;person_id:string|null;prestige:number;booking_division:"MEN"|"WOMEN"|null}>(`
    SELECT c.promotion_id,c.championship_id,r.person_id,c.prestige,c.booking_division
     FROM ppw_championships c
     LEFT JOIN ppw_championship_reigns r ON r.world_id=c.world_id
@@ -50,16 +49,16 @@ export async function readWorldAiBookingContext(
      AND (c.current_reign_id IS NULL OR
       (r.status='ACTIVE' AND r.holder_type='PERSON' AND r.person_id IS NOT NULL))
    ORDER BY c.promotion_id,c.prestige DESC,c.championship_id LIMIT 257`,
-   [worldId,promotionIds]),
-  tx.query<{team_id:string;person_a:string;person_b:string}>(`
+   [worldId,promotionIds]);
+ const teamRows=await tx.query<{team_id:string;person_a:string;person_b:string}>(`
    SELECT g.team_id,min(t.person_id) AS person_a,max(t.person_id) AS person_b
    FROM ppw_tag_teams g
     JOIN ppw_tag_team_members t ON t.world_id=g.world_id
      AND t.team_id=g.team_id AND t.active
    WHERE g.world_id=$1 AND g.status='ACTIVE'
    GROUP BY g.team_id
-   HAVING count(*)=2 ORDER BY g.team_id LIMIT 513`,[worldId]),
-  tx.query<{promotion_id:string;championship_id:string;team_id:string|null;prestige:number;booking_division:"MEN"|"WOMEN"|null}>(`
+   HAVING count(*)=2 ORDER BY g.team_id LIMIT 513`,[worldId]);
+ const tagTitleRows=await tx.query<{promotion_id:string;championship_id:string;team_id:string|null;prestige:number;booking_division:"MEN"|"WOMEN"|null}>(`
    SELECT c.promotion_id,c.championship_id,r.team_id,c.prestige,c.booking_division
    FROM ppw_championships c LEFT JOIN ppw_championship_reigns r
      ON r.world_id=c.world_id AND r.promotion_id=c.promotion_id
@@ -70,10 +69,9 @@ export async function readWorldAiBookingContext(
     AND (c.current_reign_id IS NULL OR
       (r.status='ACTIVE' AND r.holder_type='TEAM' AND r.team_id IS NOT NULL))
    ORDER BY c.promotion_id,c.prestige DESC,c.championship_id LIMIT 257`,
-   [worldId,promotionIds]),
-   // One World batch: at most 32 recent career entries per AI promotion.
-   // Bounded transfer and fair sampling even with the full 128 AI companies.
-   tx.query<{promotion_id:string;show_id:string;match_id:string;
+   [worldId,promotionIds]);
+ // Read up to 32 recent career entries per AI promotion in the same batch.
+ const formRows=await tx.query<{promotion_id:string;show_id:string;match_id:string;
     person_id:string;performer_side:string;won:boolean|null;week_index:number;
     format:"SINGLES"|"TAG";
     popularity_before:number;rating_stars:number|null;
@@ -112,8 +110,7 @@ export async function readWorldAiBookingContext(
      format,week_index,popularity_before,rating_stars,title_match,major_event
     FROM ranked WHERE form_rank<=32
     ORDER BY promotion_id,form_rank LIMIT 4096`,
-    [worldId,promotionIds,Math.max(0,weekIndex-13),weekIndex-1]),
- ]);
+    [worldId,promotionIds,Math.max(0,weekIndex-13),weekIndex-1]);
  if(programmeRows.length>256||titleRows.length>256||teamRows.length>512||
   tagTitleRows.length>256||formRows.length>4096)
   throw new Error("AI World booking context exceeds indexed bounds");

@@ -12,6 +12,8 @@ type PublicChapter = {
 };
 
 export async function readCertifiedAiProgrammeNews(tx: SqlRows, worldId: string, year: number, week: number) {
+ // Begin with this week's certified shows. The lateral lookups retain the
+ // show/key bounds even when PostgreSQL underestimates the historical tables.
  const rows = await tx.query<PublicChapter>(`
   WITH chapters AS (
    SELECT DISTINCT ON (p.promotion_id)
@@ -21,15 +23,30 @@ export async function readCertifiedAiProgrammeNews(tx: SqlRows, worldId: string,
     f.payoff,d.booking_class,coalesce(d.show_name,
      CASE WHEN d.booking_class='PREMIUM' THEN 'the premium event' ELSE 'television' END) show_name
    FROM ppw_completed_shows s
-   JOIN ppw_booking_drafts d ON (d.world_id,d.draft_id)=(s.world_id,s.show_id)
-    AND d.booking_origin='AI'
-   JOIN ppw_programme_match_activities l ON (l.world_id,l.draft_id)=(s.world_id,s.show_id)
-   JOIN ppw_programme_resolved_activities a ON (a.world_id,a.promotion_id,a.programme_id,a.show_id,a.slot_id)=
-    (l.world_id,l.promotion_id,l.programme_id,l.draft_id,l.slot_id)
-   JOIN ppw_programmes p ON (p.world_id,p.promotion_id,p.programme_id)=
-    (a.world_id,a.promotion_id,a.programme_id) AND p.ai_authored
-   LEFT JOIN ppw_programme_finales f ON (f.world_id,f.promotion_id,f.programme_id,f.show_id,f.slot_id)=
-    (a.world_id,a.promotion_id,a.programme_id,a.show_id,a.slot_id) AND f.resolved_week_index=a.week_index
+   JOIN LATERAL (
+    SELECT booking_class,show_name FROM ppw_booking_drafts d
+    WHERE (d.world_id,d.draft_id)=(s.world_id,s.show_id) AND d.booking_origin='AI' LIMIT 1
+   ) d ON true
+   JOIN LATERAL (
+    SELECT promotion_id,programme_id,draft_id,slot_id FROM ppw_programme_match_activities l
+    WHERE (l.world_id,l.draft_id)=(s.world_id,s.show_id) OFFSET 0
+   ) l ON true
+   JOIN LATERAL (
+    SELECT show_id,slot_id,kind,week_index,crowd_response,winner_side
+    FROM ppw_programme_resolved_activities a
+    WHERE (a.world_id,a.promotion_id,a.programme_id,a.show_id,a.slot_id)=
+     (s.world_id,l.promotion_id,l.programme_id,l.draft_id,l.slot_id) LIMIT 1
+   ) a ON true
+   JOIN LATERAL (
+    SELECT promotion_id,programme_id,started_week_index,championship_id,creative_intent
+    FROM ppw_programmes p WHERE (p.world_id,p.promotion_id,p.programme_id)=
+     (s.world_id,l.promotion_id,l.programme_id) AND p.ai_authored LIMIT 1
+   ) p ON true
+   LEFT JOIN LATERAL (
+    SELECT payoff FROM ppw_programme_finales f
+    WHERE (f.world_id,f.promotion_id,f.programme_id,f.show_id,f.slot_id)=
+     (s.world_id,l.promotion_id,l.programme_id,a.show_id,a.slot_id) AND f.resolved_week_index=a.week_index LIMIT 1
+   ) f ON true
    WHERE s.world_id=$1 AND s.year=$2 AND s.week=$3
    ORDER BY p.promotion_id,(f.payoff IS NOT NULL) DESC,a.crowd_response DESC,a.show_id,a.slot_id
   )

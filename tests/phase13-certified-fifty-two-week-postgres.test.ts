@@ -7,7 +7,15 @@ import {importOriginalGenesis} from "../src/db/import-original-genesis.js";
 import {originalGenesisFixture} from "./fixtures/original-genesis.js";
 import {lockWorldWeek} from "../src/db/world-lock.js";
 import {driveWorldResolution} from "../src/db/world-resolution-pipeline.js";
+import {readCertifiedAiProgrammeNews} from "../src/db/ai-programme-news.js";
+import type {SqlRows} from "../src/db/world-operations.js";
 const url=process.env.PPW_NEON_TEST_URL;
+
+type Plan={"Relation Name"?:string;"Actual Loops":number;Plans?:Plan[]};
+function completedShowScans(plan:Plan):number{
+ return (plan["Relation Name"]==="ppw_completed_shows"?plan["Actual Loops"]:0)+
+  (plan.Plans??[]).reduce((total,child)=>total+completedShowScans(child),0);
+}
 
 // An authentic multi-week World Lock replay, unlike separate financial
 // scenarios: real AI books every card, original result simulation scores
@@ -131,6 +139,18 @@ test("eight AI promotions complete a real fifty-two-week World and annual recali
    assert.equal(f.certified,8,"All eight companies must be certified once");
    assert.equal(f.completed,f.shows,"Every submitted card must have real results");
    assert.ok(f.matches>=f.completed,"Each completed event has at least one real match");
+   if(week===13||week===52){
+    await withWorldTransaction(db.pool,async tx=>{
+     const explain:SqlRows={async query(sql,params){
+      const [row]=await tx.query<{"QUERY PLAN":Array<{Plan:Plan}>}>(
+       "EXPLAIN (ANALYZE, FORMAT JSON) "+sql,params);
+      assert.equal(completedShowScans(row!["QUERY PLAN"][0]!.Plan),1,
+       "Programme news must drive its lookup from one scan of this week's completed shows");
+      return [];
+     }};
+     await readCertifiedAiProgrammeNews(explain,world,1,week);
+    });
+   }
    if(f.shows>0){
     for(const step of ["PREPARE_AI_AND_STAFF_COMMERCE","RESOLVE_LEGACY_SHOWS","RESOLVE_DETAILED_SHOWS"])
      assert.ok(trace.includes(step),"Week "+week+" skipped "+step);

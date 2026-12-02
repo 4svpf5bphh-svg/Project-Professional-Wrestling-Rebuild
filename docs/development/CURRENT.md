@@ -7,8 +7,8 @@ Released M16 main: `eb8756601e6c70b3daf88e6a408fdde2c5dea9ed` (PR #158; migratio
 
 ## Completed and outstanding
 
-The PC0A ownership correction passed a signed authentic Genesis replay from original main `039a7648`. Two managers claimed distinct promotions through onboarding and could read all three Promoter Relations desks with both persisted management modes still `AI`. Wrong-World, AI-company and revoked-controller reads were denied. The three existing PostgreSQL partnership/media cases passed. No schema change.
+The PC0A ownership correction passed a signed authentic Genesis replay from original main `039a7648`. Two managers claimed distinct promotions through onboarding and could read all three Promoter Relations desks with both persisted management modes still `AI`. Wrong-World, AI-company and revoked-controller reads were denied. The three existing PostgreSQL partnership/media cases passed. The PC0B query now starts from the certified week and preserves the same story selection. The local 52-week, mixed PostgreSQL and matched authentic 156-week runs passed. No schema change.
 
 ## Exact next action
 
-Complete the signed authentic loan, guest promo/match, supershow consent/settlement and media journey. Continue PC0B with a populated query plan and the 52-week replay, then PC0C–E. See the [phase checklist](promoters-cut/00-reliability.md) for outstanding coverage. Exact final candidate CI, physical iPhone/Safari, production smoke and billed Neon observation are pending. Use disposable loopback fixtures with providers disabled.
+Finish and check in the signed authentic partnership journey, then verify PC0C–D mobile and game-rule changes. Run the integrated exact-head gate for PC0E. See the [phase checklist](promoters-cut/00-reliability.md) for outstanding coverage. Exact final candidate CI, physical iPhone/Safari, production smoke and billed Neon observation are pending. Use disposable loopback fixtures with providers disabled.
