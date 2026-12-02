@@ -1,3 +1,4 @@
+import {narrateCertifiedMatchBeats,type MatchBeat} from "../domain/certified-match-beats.js";
 import {resolveStrategicMedia} from "./strategic-media.js";
 import {recordPublicCareerAnnouncements} from "./public-career-commitment.js";
 import {recordCareerBreakthroughs,type BreakthroughCandidate} from "./career-project-settlement.js";
@@ -7,6 +8,7 @@ import { readCertifiedAiProgrammeNews } from "./ai-programme-news.js";
  * admissible evidence. No drafts, pending bids or private contract terms.
  * Called within ADVANCE_RESOLVED_WORLD_WEEK's existing World transaction.
  */
+import type {TournamentFormat,TournamentSize} from "../domain/tournament-bracket.js";
 import type {SqlRows} from "./world-operations.js";
 import {readCardParticipants} from "../domain/card-participants.js";
 import {readCanonicalMatchLayout} from "../domain/match-sides.js";
@@ -24,6 +26,7 @@ interface Bout extends Broadcast{
  slot_id:string;position:number;rating_stars:string|number|null;
  match_crowd:string|number;payload:unknown;actual_finish?:string;actual_winner_side?:string|null;
  audience_reason?:string|null;
+ replay_moment?:MatchBeat|null;
 }
 interface Angle extends Broadcast{
  slot_id:string;position:number;kind:string;authored_outcome:string;
@@ -36,7 +39,7 @@ interface TitleChange extends Broadcast{
 export interface TournamentFinal extends Broadcast {
  [key:string]:unknown;
  tournament_id:string;tournament_name:string;division:"MEN"|"WOMEN";
- winner_name:string;winner_person_id:string;entrants_count:4|8;
+ winner_name:string;winner_person_id:string;entrants_count:TournamentSize;format?:TournamentFormat;
  slot_id:string;final_rating_stars:number|string|null;
  series_years:number[];prior_editions:number|string;
 }
@@ -50,15 +53,17 @@ export function composeTournamentVictory(final:TournamentFinal){
  const consecutive=[latestYear,latestYear-1,latestYear-2].every(y=>
   y>0&&years.includes(y));
  const editions=Number(final.prior_editions)+1;
- const validRating=final.final_rating_stars!==null&&
+ const block=final.format==="ROUND_ROBIN";
+ const teams=final.format==="TAG_ELIMINATION";
+ const validRating=!block&&final.final_rating_stars!==null&&
   Number.isFinite(Number(final.final_rating_stars))&&
   Number(final.final_rating_stars)>=0&&Number(final.final_rating_stars)<=5;
  return {
   title:final.winner_name+" wins "+final.tournament_name+" at "+final.show_name,
   summary:final.winner_name+" won "+final.tournament_name+" for "+
-   final.promotion_name+" in a certified "+final.entrants_count+"-wrestler "+
-   (final.division==="WOMEN"?"women's":"men's")+" bracket."+
-   " The final took place at "+final.show_name+"."+
+   final.promotion_name+" in a "+final.entrants_count+(teams?"-team ":"-wrestler ")+
+   (final.division==="WOMEN"?"women's":"men's")+(block?" round-robin block.":" bracket.")+
+   (block?" The standings were settled at ":" The final took place at ")+final.show_name+"." +
    (consecutive?" The tournament has now been contested in three consecutive World seasons.":
     editions>1?" Another completed chapter in the tournament's history.":"")+
    (validRating?" The final earned "+Number(final.final_rating_stars).toFixed(2)+
@@ -203,8 +208,7 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
   add("OFFICIAL",c,"title:"+c.show_id+":"+c.slot_id,
    champion?champion+" captures "+c.title_name+" at "+c.show_name:
     c.title_name+" changes hands at "+c.show_name,
-   champion?champion+" is the new "+c.title_name+
-    " champion after the match at "+c.show_name+". "+
+   champion?champion+" won "+c.title_name+" at "+c.show_name+". "+
     (c.prior_reign_id===null?"The title was vacant heading into the contest.":
      c.prior_holder_name?"That ends "+c.prior_holder_name+"’s reign.":
       c.prior_reign_id?"The previous reign ended there.":""):
@@ -273,7 +277,11 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    " The finish drew heat for the winner." :s.audience_reason==="UNDERDOG"?
    " The underdog earned audience support in defeat.":s.audience_reason==="ESCALATION"?
    " The new stakes paid off with the crowd.":"";
-  add("OFFICIAL",s,"match:"+s.show_id+":"+s.slot_id,matchTitle,matchResult+response,"MATCH",
+  const replay=s.replay_moment;
+  const replayLine=replay?narrateCertifiedMatchBeats({v:1,beats:[replay]},
+   id=>names.get(id)??"A wrestler")[0]?.line:null;
+  add("OFFICIAL",s,"match:"+s.show_id+":"+s.slot_id,matchTitle,
+   matchResult+(replayLine?" "+replayLine:"")+response,"MATCH",
    {kind:"MATCH",personIds:participants(s.payload)});
  }
  for(const s of shows.filter(s=>s.booking_class==="PREMIUM")
@@ -442,15 +450,18 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
  const [matches,segments,changes]=await Promise.all([
   tx.query<{show_id:string;slot_id:string;position:number;
    rating_stars:string|number|null;match_crowd:string|number;payload:unknown;actual_finish:string;actual_winner_side:string|null;
-   audience_reason:string|null}>(`
+   audience_reason:string|null;replay_moment:MatchBeat|null}>(`
    SELECT m.show_id,m.match_id AS slot_id,m.position,
     f.rating_stars,m.crowd_response AS match_crowd,slot.payload,m.actual_finish,m.actual_winner_side,
+    jsonb_path_query_first(e.evidence_json,'$.narration ? (@.v == 1).beats[*] ? (
+     @.kind == "NEAR_FALL" || @.kind == "HOT_TAG" || @.kind == "FINISHER")') AS replay_moment,
     jsonb_path_query_first(c.receipt_json,'$.matches[*] ? (@.matchId == $slot).audienceReaction',
      jsonb_build_object('slot',m.match_id))->>'reason' AS audience_reason
    FROM ppw_completed_shows c
    JOIN ppw_completed_show_matches m ON m.world_id=c.world_id AND m.show_id=c.show_id
    JOIN ppw_card_slots slot ON slot.world_id=m.world_id
     AND slot.draft_id=m.show_id AND slot.slot_id=m.match_id
+   LEFT JOIN ppw_completed_match_evidence e ON e.world_id=m.world_id AND e.show_id=m.show_id AND e.match_id=m.match_id
    LEFT JOIN ppw_completed_match_report_facts f ON f.world_id=m.world_id
     AND f.show_id=m.show_id AND f.match_id=m.match_id
    WHERE c.world_id=$1 AND c.year=$2 AND c.week=$3
@@ -498,14 +509,15 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
  // fixtures or accept a drafted outcome as an actual winner.
  const tournamentFinals=await tx.query<TournamentFinal>(`
   SELECT t.tournament_id,t.name AS tournament_name,t.division,
-   t.entrants_count,t.winner_person_id,p.name AS winner_name,
+   t.entrants_count,t.format,coalesce(t.winner_person_id,t.winner_team_id) AS winner_person_id,
+   coalesce(p.name,winner_team.name) AS winner_name,
    c.show_id,c.promotion_id,company.name AS promotion_name,
    COALESCE(d.show_name,'Completed show') AS show_name,
    c.crowd_response,d.booking_class,b.slot_id,
    facts.rating_stars::double precision AS final_rating_stars,
    (SELECT count(*)::integer FROM ppw_tournaments prior
     WHERE prior.world_id=t.world_id AND prior.promotion_id=t.promotion_id
-     AND prior.division=t.division AND prior.status='COMPLETE'
+     AND prior.division=t.division AND prior.format=t.format AND prior.status='COMPLETE'
      AND prior.tournament_id<>t.tournament_id
      AND lower(regexp_replace(btrim(prior.name),'\\s+',' ','g'))=
       lower(regexp_replace(btrim(t.name),'\\s+',' ','g'))) AS prior_editions,
@@ -513,7 +525,7 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
     FROM ppw_tournaments history
     WHERE history.world_id=t.world_id
      AND history.promotion_id=t.promotion_id
-     AND history.division=t.division AND history.status='COMPLETE'
+     AND history.division=t.division AND history.format=t.format AND history.status='COMPLETE'
      AND lower(regexp_replace(btrim(history.name),'\\s+',' ','g'))=
       lower(regexp_replace(btrim(t.name),'\\s+',' ','g'))
     ORDER BY 1 DESC LIMIT 30) AS series_years
@@ -526,13 +538,12 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
   JOIN ppw_tournaments t ON t.world_id=b.world_id
    AND t.promotion_id=b.promotion_id
    AND t.tournament_id=b.tournament_id AND t.status='COMPLETE'
-   AND b.bout_no=t.entrants_count-1
-   AND b.winner_person_id=t.winner_person_id
+   AND b.bout_no=coalesce(t.completion_bout_no,t.entrants_count-1)
    AND b.resolved_week_index=($2::integer-1)*52+$3::integer-1
   JOIN ppw_completed_show_matches m ON m.world_id=b.world_id
    AND m.show_id=b.show_id AND m.match_id=b.slot_id
-  JOIN ppw_people p ON p.world_id=t.world_id
-   AND p.person_id=t.winner_person_id
+  LEFT JOIN ppw_people p ON p.world_id=t.world_id AND p.person_id=t.winner_person_id
+  LEFT JOIN ppw_tag_teams winner_team ON winner_team.world_id=t.world_id AND winner_team.team_id=t.winner_team_id
   JOIN ppw_promotions company ON company.world_id=c.world_id
    AND company.promotion_id=c.promotion_id
   LEFT JOIN ppw_completed_match_report_facts facts ON facts.world_id=b.world_id

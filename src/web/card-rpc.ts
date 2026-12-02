@@ -1,3 +1,4 @@
+import {TOURNAMENT_FORMATS,type TournamentFormat} from "../domain/tournament-bracket.js";
 import {readSharedSupershow,changeSharedSupershow,sharedVenueChoices,sharedTitleChoices} from "../db/shared-supershow.js";
 import {readStrategicMedia,submitMediaPlay} from "../db/strategic-media.js";
 import {changeTalentPact,readTalentSharing,searchPartnerTalent} from "../db/talent-sharing.js";
@@ -25,7 +26,7 @@ import {calendarAsActor,upsertCalendarAsActor,archiveCalendarAsActor,
  workingConnectionsAsActor,stableChoicesAsActor,stableWorkspaceAsActor,createStableAsActor,addStableMemberAsActor,
  removeStableMemberAsActor,disbandStableAsActor,
  programmeWorkspaceAsActor,startProgrammeAsActor,endProgrammeAsActor,programmeFinaleAsActor,programmeDirectionAsActor,programmeCreativeIntentAsActor,standingCreativeAgreementAsActor,
- completedShowAsActor,completedShowArchiveAsActor,publicCompletedShowAsActor,championshipsAsActor,createChampionshipAsActor,vacateChampionshipAsActor,tournamentsAsActor,createTournamentAsActor,cancelTournamentAsActor,championshipHistoryAsActor,showCardEditorAsActor,cardTalentAsActor,saveCardEditorAsActor,requestMatchConsentAsActor,markPreparedShowReadyAsActor} from "../api/world-service.js";
+ completedShowAsActor,completedShowArchiveAsActor,publicCompletedShowAsActor,championshipsAsActor,createChampionshipAsActor,vacateChampionshipAsActor,tournamentsAsActor,createTournamentAsActor,cancelTournamentAsActor,replaceTournamentEntrantAsActor,championshipHistoryAsActor,showCardEditorAsActor,cardTalentAsActor,saveCardEditorAsActor,requestMatchConsentAsActor,markPreparedShowReadyAsActor} from "../api/world-service.js";
 
 /** Framework-independent authenticated RPC router. Caller must verify the session,
  * origin, CSRF and request size before invoking. Browser-supplied actor IDs are ignored.
@@ -57,7 +58,8 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="planner")return plannerAsActor(context,worldId,promotionId);
  if(method==="calendar")return calendarAsActor(context,worldId,promotionId);
  if(method==="championships")return championshipsAsActor(context,worldId,promotionId);
- if(method==="tournaments")return tournamentsAsActor(context,worldId,promotionId);
+ if(method==="tournaments")return tournamentsAsActor(context,worldId,promotionId,
+  p.tournamentId===undefined?undefined:id("tournamentId"));
  if(method==="championshipHistory"){
   const cursor=p.cursor??null;
   if(cursor!==null&&(typeof cursor!=="object"||Array.isArray(cursor)||
@@ -254,6 +256,9 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  const requestId=id("requestId"),expectedRevision=p.expectedRevision;
  if(typeof expectedRevision!=="number"||!Number.isSafeInteger(expectedRevision)||expectedRevision<0)
   throw new Error("Invalid revision");
+ if(method==="replaceTournamentEntrant")return replaceTournamentEntrantAsActor(context,{
+  worldId,promotionId,requestId,expectedRevision,tournamentId:id("tournamentId"),
+  outgoingId:id("outgoingId"),incomingId:id("incomingId")});
  if(method==="cancelTournament")return cancelTournamentAsActor(context,{
   worldId,promotionId,requestId,expectedRevision,tournamentId:id("tournamentId")});
  if(method==="vacateChampionship"){
@@ -272,7 +277,8 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  }
  if(method==="createTournament"){
   if(typeof p.name!=="string"||!["MEN","WOMEN"].includes(String(p.division))||
-   !Array.isArray(p.entrants)||![4,8].includes(p.entrants.length)||
+   p.format!==undefined&&!TOURNAMENT_FORMATS.includes(p.format as TournamentFormat)||
+   !Array.isArray(p.entrants)||![4,6,8].includes(p.entrants.length)||
    p.entrants.some(x=>typeof x!=="string"||!x||x.length>200)||
    !(p.championshipId===undefined||p.championshipId===null||
     typeof p.championshipId==="string"))
@@ -280,7 +286,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   return createTournamentAsActor(context,{
    worldId,promotionId,requestId,expectedRevision,
    name:p.name,division:p.division as "MEN"|"WOMEN",
-   entrants:p.entrants as string[],
+   entrants:p.entrants as string[],format:p.format as TournamentFormat|undefined,
    championshipId:p.championshipId as string|null|undefined});
  }
  if(method==="saveCareerProject"){

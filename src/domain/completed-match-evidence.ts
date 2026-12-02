@@ -1,3 +1,4 @@
+import {validateCertifiedMatchBeats,type CertifiedMatchBeats} from "./certified-match-beats.js";
 import type {CompletedShowReceipt} from "./completed-show-receipt.js";
 import {verifyResolvedSinglesEvidence,type BookedSinglesOutcome,
  type ResolvedSinglesEvidence} from "./verified-match-evidence.js";
@@ -5,10 +6,10 @@ import {verifyResolvedTeamEvidence,type BookedTeamOutcome,
  type ResolvedTeamEvidence} from "./verified-team-evidence.js";
 import {verifyMultiIndividualEvidence,type BookedMultiIndividualOutcome,
  type ResolvedMultiIndividualEvidence} from "./verified-multi-individual.js";
-export type CompletedMatchEvidence =
+export type CompletedMatchEvidence = {narration?:CertifiedMatchBeats} & (
  |{matchId:string;booking:BookedSinglesOutcome;resolution:ResolvedSinglesEvidence}
  |{matchId:string;booking:BookedTeamOutcome;resolution:ResolvedTeamEvidence}
- |{matchId:string;booking:BookedMultiIndividualOutcome;resolution:ResolvedMultiIndividualEvidence};
+ |{matchId:string;booking:BookedMultiIndividualOutcome;resolution:ResolvedMultiIndividualEvidence});
 /** Consistency only. Provenance must be established by the World resolver. */
 export function validateCompletedMatchEvidence(
  receipt:CompletedShowReceipt,evidence:readonly CompletedMatchEvidence[],
@@ -28,5 +29,15 @@ export function validateCompletedMatchEvidence(
   if(match.actualWinnerSide!==verified.actualWinnerSide||
    match.actualFinish!==verified.actualFinish)
    throw new Error("Completed match contradicts resolution evidence");
+  if(item.narration){
+   const booking=item.booking;
+   const sides="family" in booking&&booking.family==="TEAMS"?
+    booking.sides.map(side=>({id:side.sideId,people:side.participants})):
+    ("participants" in booking?booking.participants:[]).map((id,i)=>
+     ({id:String.fromCharCode(65+i),people:[id]}));
+   validateCertifiedMatchBeats(item.narration,sides.flatMap(s=>s.people),
+    sides.map(s=>s.people),match.actualFinish,
+    sides.find(s=>s.id===match.actualWinnerSide)?.people??[]);
+  }
  }
 }

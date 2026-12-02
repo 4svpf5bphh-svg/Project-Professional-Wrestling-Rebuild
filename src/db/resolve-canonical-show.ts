@@ -1,3 +1,4 @@
+import {resolveMatchBeats} from "../simulation/resolve-match-beats.js";
 /** A single locked transaction for match scoring, authored segments,
  * receipt validation and durable result/evidence insertion.
  * Internal World resolver command only; do not route from player API.
@@ -58,13 +59,35 @@ export async function resolveCanonicalShow(
     throw new Error("Conflicting completed show resolution");
    return "IDENTICAL_RETRY";
   }
-  const projection=await previewArchivedShowMatchScoresInTransaction(tx,input);
+  const projection=await previewArchivedShowMatchScoresInTransaction(tx,input,true);
   if(projection.year!==input.year||projection.week!==input.week)
    throw new Error("Canonical show week differs from World resolution");
   const segments=await readCanonicalSegmentContextsInTransaction(tx,input);
   const completed=assembleArchivedShowResolution(projection,segments,input.resolutionId);
   const facts=deriveCompletedMatchReportFacts(projection,completed.ratings);
-  const gorilla=await calculateGorillaShow(tx,world[0]!.seed,completed.receipt,facts);
+  const gorilla=await calculateGorillaShow(tx,world[0]!.seed,completed.receipt,facts,{
+   bookingClass:projection.bookingClass,
+   angleMinutes:segments.reduce((sum,item)=>sum+(item.segment.durationMinutes??5),0),
+   extendableMatches:new Set(projection.projections.filter(p=>
+    p.stipulation==="STANDARD"&&!p.multi&&
+    (!p.tag||p.tag.layout.sides.length===2&&p.tag.layout.sides.every(s=>s.participants.length===2))&&
+    ["CLEAN_PIN","FLASH_PIN","SUBMISSION"].includes(p.authoredFinish)&&
+    !(p.tag?.result.final??p.interferencePreview)?.interference
+   ).map(p=>p.slotId)),
+  });
+  // An audible is part of the same immutable show transaction. Only its
+  // additional bell-to-bell load is added to the original career effects.
+  for(const audible of gorilla?.audibles??[]){
+   if(!audible.extraMinutes)continue;
+   const bout=projection.projections.find(p=>p.slotId===audible.matchId)!;
+   const fact=facts.find(f=>f.matchId===audible.matchId)!;
+   fact.actualMinutes+=audible.extraMinutes;
+   for(const wrestler of bout.tag?.result.members??bout.consequencesPreview?.performers??[]){
+    wrestler.after.fatigue=Math.min(100,Math.round((wrestler.after.fatigue+audible.extraFatigue)*10)/10);
+    if("delta" in wrestler)
+     wrestler.delta.fatigue=Math.round((wrestler.after.fatigue-wrestler.before.fatigue)*10)/10;
+   }
+  }
   const receipt=gorilla?{...completed.receipt,crowdResponse:gorilla.crowdAfter}:completed.receipt;
   const stories=segments.map(({segment,performers})=>{
    const names=new Map(performers.map(p=>[p.personId,p.name??p.personId]));
@@ -72,8 +95,17 @@ export async function resolveCanonicalShow(
    const intent=authoredConsequenceIntents(segment)[0]?.intent??null;
    return {...story,intent};
   });
-  const recorded=await recordCompletedShowInTransaction(
-   tx,receipt,completed.evidence,stories);
+  const beatsByMatch=new Map(projection.matchBeatContexts.map(beat=>[beat.slotId,beat]));
+  const factsByMatch=new Map(facts.map(fact=>[fact.matchId,fact]));
+  const certifiedByMatch=new Map(receipt.matches.map(match=>[match.matchId,match]));
+  const evidence=completed.evidence.map(item=>{
+   const context=beatsByMatch.get(item.matchId)!;
+   const fact=factsByMatch.get(item.matchId)!;
+   const narration=resolveMatchBeats({...context,match:certifiedByMatch.get(item.matchId)!,
+    minutes:fact.actualMinutes,execution:fact.executionQuality,repertoire:projection.repertoires});
+   return {...item,narration};
+  });
+  const recorded=await recordCompletedShowInTransaction(tx,receipt,evidence,stories);
   if(recorded==="RECORDED"){
    // One immutable batch in the same World transaction as completed results.
    const certifiedInjuries=await recordCompletedMatchReportFactsInTransaction(tx,projection,facts);

@@ -1,3 +1,5 @@
+import {originalPersonaBaseline,validatePortablePersona} from "../domain/portable-persona.js";
+import type {PortablePersona} from "../domain/portable-identity-types.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import type {TransactionPool} from "./transaction.js";
 import {staffAlumnusSql,worldStaffWithAlumni} from "../domain/alumni-staff-catalog.js";
@@ -39,6 +41,7 @@ import {DeterministicRng,deterministicSeedFromText}
 export interface OriginalMatchScoringInput{worldId:string;promotionId:string;showId:string}
 type PersonRow={
   person_id:string;status:string;booking_division:string|null;
+  name:string;portable_gimmick_id:string|null;persona:unknown;
   in_ring_quality:number|null;match_craft:number|null;presentation:number|null;
   stamina:number|null;safety:number|null;fatigue:number|null;wear:number|null;
   popularity:number|null;recognition:number|null;momentum:number|null;career_stage:string|null;
@@ -84,15 +87,15 @@ export async function previewArchivedShowMatchScores(pool:TransactionPool,input:
   return withWorldTransaction(pool,tx=>previewArchivedShowMatchScoresInTransaction(tx,input));
 }
 export async function previewArchivedShowMatchScoresInTransaction(
- tx:SqlRows,input:OriginalMatchScoringInput,
+ tx:SqlRows,input:OriginalMatchScoringInput,includeMatchBeats=false,
 ){
-    const shows=await tx.query<{year:number;week:number;seed:string|number;
+    const shows=await tx.query<{year:number;week:number;seed:string|number;booking_class:"REGULAR"|"PREMIUM";
       event_importance:number|null;injury_rate_multiplier:string|number|null;
       media_reach:number|null;alignment_history_loaded:boolean;programme_history_loaded:boolean;
       dirty_finish_history_loaded:boolean;linked_programme_matches:boolean;
       audience_profile:AudienceProfile|null;
       show_staff:{staffId:string;alumnus:unknown}[]}>(
-      `SELECT d.year,d.week,w.seed,d.event_importance,w.injury_rate_multiplier,
+      `SELECT d.year,d.week,w.seed,d.booking_class,d.event_importance,w.injury_rate_multiplier,
           w.alignment_history_loaded,w.programme_history_loaded,
           w.dirty_finish_history_loaded,p.media_reach,
           CASE WHEN market.market_id IS NOT NULL THEN jsonb_build_object(
@@ -202,7 +205,11 @@ export async function previewArchivedShowMatchScoresInTransaction(
         p.booking_division,p.in_ring_quality,p.match_craft,
         p.presentation,p.stamina,p.safety,p.fatigue,p.wear,
         p.popularity,p.recognition,p.momentum,p.default_alignment,p.career_stage,p.overness,p.gimmick_reception
-        FROM ppw_people p WHERE p.world_id=$1 AND p.person_id=ANY($2::text[])`,
+        ${includeMatchBeats?",p.name,p.portable_gimmick_id,identity.persona":""}
+        FROM ppw_people p
+        ${includeMatchBeats?`LEFT JOIN ppw_portable_personas identity
+          ON identity.world_id=p.world_id AND identity.person_id=p.person_id`:""}
+        WHERE p.world_id=$1 AND p.person_id=ANY($2::text[])`,
       [input.worldId,allPeople,(show.year-1)*52+show.week-1],
     );
     if(persons.filter(p=>appearances.has(p.person_id)).length!==appearances.size)
@@ -731,10 +738,31 @@ export async function previewArchivedShowMatchScoresInTransaction(
       sides:layout.sides.map(s=>({id:s.sideId,people:s.participants.map(p=>p.personId)})),talent,
       memory:audienceMemory.get(match.matchId)};
     }):[];
+    const matchBeatContexts=includeMatchBeats?matches.map((slot,i)=>{
+     const layout=layouts[i]!;
+     const raw=slot.payload as Record<string,unknown>;
+     const style=raw.style?normalizeMatchStyle(raw.style as MatchStyleProfile):
+      defaultMatchStyleForIntent((raw.intent??"COMPETITIVE") as MatchIntent);
+     return {slotId:slot.slot_id,seed:`${worldSeed}:${input.showId}:${slot.slot_id}`,
+      sides:layout.sides.map(side=>({id:side.sideId,people:side.participants.map(p=>p.personId)})),
+      technical:style.technical,competitiveness:style.competitiveness,
+      standardRules:projections[i]!.stipulation==="STANDARD",
+      elimination:layout.eliminationOrder.length>0,
+      refereeSpot:raw.plannedFinish===projections[i]!.authoredFinish?raw.refereeSpot:undefined};
+    }):[];
+    const repertoires=new Map<string,PortablePersona>();
+    if(includeMatchBeats)for(const p of persons){
+     // Old imported identities that fail current repertoire validation can
+     // still wrestle. They simply have no named spots in the new account.
+     try{repertoires.set(p.person_id,p.persona?
+      validatePortablePersona(p.persona,p.name):originalPersonaBaseline(p.name,p.portable_gimmick_id));}
+     catch{/* Omit unusable repertoire. */}
+    }
     return {titleBookings,tagTitleBookings,eventImportance:show.event_importance,
+     matchBeatContexts,repertoires,
      audienceProfile:show.audience_profile,audienceMatches,
      worldId:input.worldId,promotionId:input.promotionId,showId:input.showId,
-      year:show.year,week:show.week,stage:"PRE_INJURY_PRE_INTERFERENCE_PRE_SHOW_FLOW" as const,
+      year:show.year,week:show.week,bookingClass:show.booking_class,stage:"PRE_INJURY_PRE_INTERFERENCE_PRE_SHOW_FLOW" as const,
       projections,showPacingPreview,showAlignmentPreview,showProgrammePreview,showFinishPreview,showMatchContextPreview,
       showStaff:worldStaffWithAlumni(show.seed,[],(show.show_staff??[]).flatMap(
        employee=>employee.alumnus?[employee.alumnus]:[])).filter(s=>

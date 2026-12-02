@@ -1,3 +1,5 @@
+import {bookersNotebookSql} from "./bookers-notebook-sql.js";
+import {bookingObservation,type NotebookEvidence} from "../domain/bookers-notebook.js";
 import {recordedMarketWeeklyValue} from "../domain/contract-economics.js";
 /** One wrestler, on demand. Never called by directory or booking lists.
  * Uses indexed World + wrestler / promotion keys, bounded rows, no snapshots.
@@ -49,6 +51,7 @@ type BookingPromiseContext={id:string;decision:string;status:string;title:string
 type RecentAchievement={showName:string;year:number;week:number;stars:number|null;
  title:string|null;titleChanged:boolean};
 type ProfilePerson=Person&CareerProjectProfile&{
+ notebook:NotebookEvidence[]|null;
  active_programmes:ProgrammeContext[];
  booking_promise:BookingPromiseContext|null;
  recent_achievement:RecentAchievement|null;
@@ -95,7 +98,7 @@ const personSql=(includeDossier=false)=>String.raw`
    LIMIT 1
   ) AS shared_human
  ${includeDossier?`,programmes.active_programmes, promise.booking_promise,
-  achievement.recent_achievement,${careerProjectProfileFields}`:``}
+  achievement.recent_achievement,booker.notebook,${careerProjectProfileFields}`:``}
  FROM ppw_people p
  ${currentWrestlerTitlesJoin}
  LEFT JOIN ppw_medical_absences medical ON medical.world_id=p.world_id
@@ -150,7 +153,8 @@ const personSql=(includeDossier=false)=>String.raw`
   ORDER BY CASE WHEN r.status IN ('PENDING','PROMISED') THEN 0 ELSE 1 END,
    r.created_week_index DESC,r.request_id DESC LIMIT 1
  ) expressed ON TRUE
- ${includeDossier?dossierContextSql+careerProjectProfileSql:``}
+ ${includeDossier?dossierContextSql+careerProjectProfileSql+
+  ` LEFT JOIN LATERAL (${bookersNotebookSql}) booker ON TRUE`:``}
  WHERE p.world_id=$1 AND p.person_id=$3`;
 
 /** Display-only context for one dossier. Existing owner, promotion/person,
@@ -353,6 +357,7 @@ export async function readWrestlerProfile(pool:TransactionPool,s:ProfileScope){
     creativeControl:c.creative_control})),
    teams:teams.slice(0,10).map(t=>({id:t.team_id,name:t.name})),
    stables:stables.slice(0,10).map(t=>({id:t.stable_id,name:t.name})),
+   notebook:(p.notebook??[]).map(bookingObservation),
    connections:connections.slice(0,8).map(c=>({
     name:c.name,professionalTrust:c.professional_trust,familiarity:c.familiarity,
     rivalryHeat:c.rivalry_heat,affinity:c.affinity,

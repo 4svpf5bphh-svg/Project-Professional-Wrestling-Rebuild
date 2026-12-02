@@ -68,6 +68,11 @@ function bounded(v:unknown,story:WeeklyStory,min:number,max:number,chars:number,
  if(story.id===WEEKLY_RATINGS_STORY&&/\bCHA\b/.test(text)&&/Chaotic Wrestling Alliance/i.test(source)){
   reject("UNVERIFIED_PROMOTION_ALIAS");return undefined;
  }
+ const replaySpot=/\b(?:kick(?:ed|s)? out|kickout|hot tag|near fall|suplex|piledriver|powerbomb|dropkick|chokeslam|landed|made the tag|referee bump)\b/i;
+ if(replaySpot.test(text)&&!text.split(/(?<=[.!?])\s+/u).filter(line=>replaySpot.test(line))
+  .every(line=>story.desk==="OFFICIAL"&&norm(source).includes(norm(line)))){
+  reject("UNVERIFIED_MATCH_SPOT");return undefined;
+ }
  const sourceNumbers=(source.match(/\d+(?:\.\d+)?/g)??[]).map(Number);
  if((text.match(/\d+(?:\.\d+)?/g)??[]).map(Number).some(n=>!sourceNumbers.includes(n))){reject("NUMBER");return undefined;}
  for(const match of text.matchAll(risky)){

@@ -2,7 +2,7 @@ import {setSportingGoal,type SportingGoalKind} from "../db/promotion-sporting-go
 import {vacatePromotionChampionship,type VacateChampionshipInput} from "../db/championship-vacancies.js";
 import {saveCareerProject,type CareerProjectEdit} from "../db/career-projects.js";
 import {readBackstagePromiseBook,type PromiseBookCursor,type PromiseBookView} from "../db/backstage-promise-book.js";
-import {readTournamentWorkspace,createTournament,cancelTournament,type CreateTournamentInput,type CancelTournamentInput}
+import {readTournamentWorkspace,createTournament,cancelTournament,replaceTournamentEntrant,type CreateTournamentInput,type CancelTournamentInput,type ReplaceTournamentEntrantInput}
  from "../db/tournament-workspace.js";
 import {readPromotionCalendar,upsertPromotionSeries,archivePromotionSeries,
  type SeriesMutation,type ArchiveSeries} from "../db/calendar-workspace.js";
@@ -606,17 +606,23 @@ export async function requestMatchConsentAsActor(context:WorldApiContext,
 /** Authenticated, read-only final show broadcast. */
 /** Title lineage is shared history, but access requires a verified manager. */
 export async function tournamentsAsActor(context:WorldApiContext,
- worldId:string,promotionId:string){
+ worldId:string,promotionId:string,selectedId?:string){
  validate(context.actor.playerId,"actor");validate(worldId,"World");
  validate(promotionId,"promotion");
  return readTournamentWorkspace(context.pool,{
-  worldId,promotionId,playerId:context.actor.playerId});
+  worldId,promotionId,playerId:context.actor.playerId},selectedId);
 }
 export async function cancelTournamentAsActor(context:WorldApiContext,
  input:Omit<CancelTournamentInput,"playerId">){
  validate(context.actor.playerId,"actor");validateMutation(input);
  validate(input.promotionId,"promotion");validate(input.tournamentId,"tournament");
  return cancelTournament(context.pool,{...input,playerId:context.actor.playerId});
+}
+export async function replaceTournamentEntrantAsActor(context:WorldApiContext,
+ input:Omit<ReplaceTournamentEntrantInput,"playerId">){
+ validate(context.actor.playerId,"actor");validateMutation(input);
+ validate(input.promotionId,"promotion");validate(input.tournamentId,"tournament");
+ return replaceTournamentEntrant(context.pool,{...input,playerId:context.actor.playerId});
 }
 export async function createTournamentAsActor(context:WorldApiContext,
  input:Omit<CreateTournamentInput,"playerId">){

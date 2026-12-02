@@ -1,3 +1,4 @@
+import {weeklyRecapSql,type WeeklyRecap} from "./weekly-recap.js";
 import {beforeWeekClearanceSql,sharedWeekReadinessSql,type SharedWeekReadiness} from "./shared-dark-week.js";
 import {publishedShowSql} from "./published-show-sql.js";
 import {staffPressureSql,staffPressureEvidenceSql} from "./staff-pressure-sql.js";
@@ -47,6 +48,7 @@ export interface PlayerWorldOverview {
    upcomingShows?:HomeUpcomingShow[];
    latestShow?:{year:number;week:number;showName:string;crowdResponse:number}|null;
    latestShows?:HomeCompletedShow[];
+   weeklyRecap?:WeeklyRecap;
    flagshipName?:string|null;
   lastWeeklyNet:number|null;runwayWeeks:number|null;financialDistress:string|null;
   attention:{
@@ -117,7 +119,7 @@ export async function readPlayerWorldOverview(
    office:{development?:OfficeCareerProject;medical?:OfficeMedicalHold;programme?:OfficeProgramme;
     promise?:OfficePromise;sharedWeekReadiness?:SharedWeekReadiness[];sharedDarkRecovery?:true;
     marketResults?:MarketResultNotice[]}|null;
-   cp:PromotionCompetitionCard|null;
+   cp:PromotionCompetitionCard|null;weekly_recap:WeeklyRecap|null;
   }>(`
    SELECT w.world_id,w.name AS world_name,w.year,w.week,w.day,
     w.phase,w.revision,
@@ -138,7 +140,7 @@ export async function readPlayerWorldOverview(
     notices.business_updates,notices.contract_alerts,notices.title_news,
     notices.injury_news,notices.medical_clearances,
     public_news.world_stories,kp.kp_claim_available,legends.unseen_legends,
-    dashboard.standing,dashboard.upcoming_shows,dashboard.latest_shows,dashboard.flagship_name,
+    dashboard.standing,dashboard.upcoming_shows,dashboard.latest_shows,dashboard.flagship_name,recap.recap AS weekly_recap,
     (SELECT jsonb_object_agg(key,value) FROM jsonb_each(
      coalesce(to_jsonb(office),'{}'::jsonb)||jsonb_build_object(
       'sharedWeekReadiness',CASE WHEN m.status='ACTIVE' AND owned.promotion_id IS NOT NULL THEN (
@@ -1027,6 +1029,7 @@ export async function readPlayerWorldOverview(
        ORDER BY c.year DESC,c.week DESC,d.show_day DESC NULLS LAST,c.show_id DESC LIMIT 2
       ) recent) AS latest_shows
    ) dashboard ON owned.promotion_id IS NOT NULL
+   LEFT JOIN LATERAL (${weeklyRecapSql}) recap ON owned.promotion_id IS NOT NULL
    LEFT JOIN LATERAL (${promoterOfficeSql}) office ON owned.promotion_id IS NOT NULL
    WHERE w.world_id=$1`,[worldId,playerId]);
   if(!rows.length)return null;
@@ -1078,7 +1081,7 @@ export async function readPlayerWorldOverview(
     upcomingShows,
     latestShow:last?{year:last.year,week:last.week,showName:last.showName,
      crowdResponse:last.crowdResponse}:null,
-    latestShows,flagshipName:x.flagship_name??null,
+    latestShows,...(x.weekly_recap?{weeklyRecap:x.weekly_recap}:{}),flagshipName:x.flagship_name??null,
     homeMarketName:x.home_market_name,
     cash:Number(x.cash),debt:Number(x.debt),
     lastWeeklyNet:x.last_weekly_net===null?null:Number(x.last_weekly_net),

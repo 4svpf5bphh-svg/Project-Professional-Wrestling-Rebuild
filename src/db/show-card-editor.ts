@@ -1,3 +1,4 @@
+import {bookableTournamentFixturesSql,type BookableTournamentFixture} from "./tournament-fixtures-sql.js";
 import {guestRightExistsSql,guestRightSql} from "./talent-sharing.js";
 import {validatePublicCareerAnnouncement} from "./public-career-commitment.js";
 /** Authenticated editor: bounded seven-week reads and atomic full-card saves.
@@ -83,10 +84,7 @@ type ShowRow={year:number;week:number;status:string;revision:string|number;seed:
   showTalentLimit:number|null;cashReserve:number|null;
  };
  advisers?:{role:string;staffId:string;alumnus?:unknown;legacy?:boolean}[];
- tournament_bouts?:{tournamentId:string;tournamentName:string;boutNo:number;entrantsCount:4|8;
-  championshipId:string|null;
-  personA:{personId:string;name:string;contractId:string;appearanceFee:number;creativeControl:string};
-  personB:{personId:string;name:string;contractId:string;appearanceFee:number;creativeControl:string}}[]};
+ tournament_bouts?:BookableTournamentFixture[]};
 type SlotRow={slot_id:string;position:number;kind:string;payload:unknown};
 type CombinedCardRow={slot_id:string|null;position:number|null;kind:string;
  payload:unknown;show_id:string|null;show_name:string|null};
@@ -169,70 +167,7 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
     "FROM ppw_promotion_spending_plans plan WHERE plan.world_id=d.world_id",
     "AND plan.promotion_id=d.promotion_id)) AS booking_financials,"
    ]:[]),
-   ...(includeTournament?[`
-   (SELECT coalesce(jsonb_agg(jsonb_build_object(
-    'tournamentId',bookable.tournament_id,
-    'tournamentName',bookable.tournament_name,
-    'boutNo',bookable.bout_no,
-    'championshipId',CASE WHEN bookable.bout_no=bookable.entrants_count-1
-       THEN bookable.championship_id ELSE NULL END,
-    'entrantsCount',bookable.entrants_count,
-    'personA',jsonb_build_object('personId',bookable.person_a,
-      'name',bookable.name_a,'contractId',bookable.contract_a,'appearanceFee',bookable.fee_a,'creativeControl',bookable.creative_a),
-    'personB',jsonb_build_object('personId',bookable.person_b,
-      'name',bookable.name_b,'contractId',bookable.contract_b,'appearanceFee',bookable.fee_b,'creativeControl',bookable.creative_b)
-   )), '[]'::jsonb)
-   FROM (
-    SELECT t.tournament_id,t.name AS tournament_name,b.bout_no,
-     t.entrants_count,t.championship_id,b.person_a,b.person_b,a.name AS name_a,
-     z.name AS name_b,ca.contract_id AS contract_a,cb.contract_id AS contract_b,
-     ca.appearance_fee AS fee_a,cb.appearance_fee AS fee_b,
-     ca.creative_control AS creative_a,cb.creative_control AS creative_b
-    FROM ppw_tournament_bouts b
-    JOIN ppw_tournaments t ON t.world_id=b.world_id
-     AND t.promotion_id=b.promotion_id
-     AND t.tournament_id=b.tournament_id AND t.status='ACTIVE'
-    JOIN ppw_people a ON a.world_id=b.world_id
-     AND a.person_id=b.person_a AND a.status='ACTIVE'
-    JOIN ppw_people z ON z.world_id=b.world_id
-     AND z.person_id=b.person_b AND z.status='ACTIVE'
-    JOIN LATERAL (
-     SELECT c.contract_id,c.appearance_fee::double precision,c.creative_control FROM ppw_contracts c
-     WHERE c.world_id=b.world_id AND c.promotion_id=b.promotion_id
-      AND c.person_id=b.person_a AND c.status='SIGNED'
-      AND c.start_week_index<=(d.year-1)*52+d.week-1
-      AND c.expires_week_index>=(d.year-1)*52+d.week-1
-      AND (c.family='EXCLUSIVE' OR c.remaining_dates>0)
-     ORDER BY c.start_week_index DESC,CASE WHEN c.family='EXCLUSIVE' THEN 0 ELSE 1 END,
-      c.contract_id LIMIT 1
-    ) ca ON TRUE
-    JOIN LATERAL (
-     SELECT c.contract_id,c.appearance_fee::double precision,c.creative_control FROM ppw_contracts c
-     WHERE c.world_id=b.world_id AND c.promotion_id=b.promotion_id
-      AND c.person_id=b.person_b AND c.status='SIGNED'
-      AND c.start_week_index<=(d.year-1)*52+d.week-1
-      AND c.expires_week_index>=(d.year-1)*52+d.week-1
-      AND (c.family='EXCLUSIVE' OR c.remaining_dates>0)
-     ORDER BY c.start_week_index DESC,CASE WHEN c.family='EXCLUSIVE' THEN 0 ELSE 1 END,
-      c.contract_id LIMIT 1
-    ) cb ON TRUE
-    WHERE b.world_id=d.world_id AND b.promotion_id=d.promotion_id
-     AND b.winner_person_id IS NULL
-     AND (b.show_id IS NULL OR b.show_id=d.draft_id)
-     AND NOT EXISTS(SELECT 1 FROM ppw_contracts rival
-      WHERE rival.world_id=b.world_id AND rival.status='SIGNED'
-       AND rival.family='EXCLUSIVE' AND rival.promotion_id<>b.promotion_id
-       AND rival.person_id IN(b.person_a,b.person_b)
-       AND rival.expires_week_index>=(d.year-1)*52+d.week-1)
-     AND NOT EXISTS(SELECT 1 FROM ppw_medical_absences med
-      WHERE med.world_id=b.world_id
-       AND med.person_id IN(b.person_a,b.person_b)
-       AND med.status='ACTIVE'
-       AND med.injured_week_index<(d.year-1)*52+d.week-1
-       AND med.cleared_week_index>(d.year-1)*52+d.week-1)
-    ORDER BY t.created_week_index,b.bout_no LIMIT 5
-   ) bookable) AS tournament_bouts
-`]:[]),
+   ...(includeTournament?[`(${bookableTournamentFixturesSql}) AS tournament_bouts`]:[]),
   "FROM ppw_worlds w JOIN ppw_booking_drafts d",
   "ON d.world_id=w.world_id",
   "JOIN ppw_promotions p ON p.world_id=d.world_id AND p.promotion_id=d.promotion_id",

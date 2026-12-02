@@ -16,6 +16,11 @@ Use branch milestone-13/every-decision-matters and Extra High effort. Read CURRE
 ## Previous assignment — Milestone 14
 Use branch milestone-14/industry-fights-back with Extra High effort. Read CURRENT, MASTERPLAN, DECISIONS, DEVELOPMENT-LOG, milestones/14-industry.md and M13 gameplay/economic-balance evidence. Implement complete competitive-world and commercial-stakes scope. Reuse sealed arbitration and existing canonical weekly settlement. Check recurring commercial income/contract calibration before imposing consequences. Maintain coherent pushed checkpoints and actual test evidence. No M15 or deployment until accepted and separately authorized.
 
-## Current assignment — Milestone 15
+## Previous assignment — Milestone 15
 
 Use branch `milestone-15/forbidden-door` from released M14 main. Follow the [M15 brief](milestones/15-forbidden-door.md) and current development records. Complete human talent sharing, the annual shared supershow, strategic media and PPV press consequences with signed verification and matched database measurements. Keep rehearsals isolated and preserve manual World Lock. Independent acceptance and owner authorization precede any release.
+
+
+## Current assignment — Milestone 16
+
+Use `milestone-16/wrestling-experience` from the released M15 merge `c8553df34784413c0c7558972c3c59b3c162a256`. Read the current state, Milestone 16 brief, draft PR #158 and the acceptance evidence. Review the signed seven-week journey, tactical thresholds, archive budget, replay validation, and tournament tie and injury rules. Check the exact GitHub result before independent acceptance. Separate owner authorisation governs release. [Evidence](../milestone-16-evidence/README.md) · [Draft PR #158](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/158)

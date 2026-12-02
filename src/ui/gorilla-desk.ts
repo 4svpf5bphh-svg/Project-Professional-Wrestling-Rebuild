@@ -1,6 +1,7 @@
 /** Pre-show Gorilla clipboard. It never opens a second live booking deadline. */
 import type {readGorillaWorkspace} from "../db/gorilla-workspace.js";
-import type {GorillaMatchInstruction,GorillaCrowdDirective,GorillaTimingDirective}
+import {MAX_GORILLA_AUDIBLES,type GorillaAudible,
+ type GorillaMatchInstruction,type GorillaCrowdDirective,type GorillaTimingDirective}
  from "../domain/gorilla-position.js";
 type View=Awaited<ReturnType<typeof readGorillaWorkspace>>;
 export interface GorillaDeskPort{
@@ -8,6 +9,7 @@ export interface GorillaDeskPort{
  save(input:{requestId:string;expectedRevision:number;showId:string;
   matches:GorillaMatchInstruction[]}):Promise<unknown>;
  back():void;
+ showId?:string;
 }
 const el=(tag:string,cls="",text="")=>{
  const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;
@@ -68,7 +70,7 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
     loadChoices(id);
     edits.set(id,values);
    }
-   showId=fresh.shows.some(s=>s.showId===selected)?selected:fresh.shows[0]?.showId??"";
+   showId=port.showId??(fresh.shows.some(s=>s.showId===selected)?selected:fresh.shows[0]?.showId??"");
    loadChoices(showId);
    return true;
   }catch(e){
@@ -124,20 +126,21 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
    el("span","ppw-v22-production-window","STANDING POLICY · "+(view?.policy.replaceAll("_"," ")??"LOADING")),monitor);
   hero.querySelector("h1")?.setAttribute("aria-label","At the curtain");
   const subhead=el("div","ppw-v22-production-head");subhead.append(btn("← Staff Office",goBack),el("span","","PRODUCTION CONTROL"),el("strong","",view?"W"+view.week:""));head.append(subhead,hero);
-  root.append(head);
+  if(!port.showId)root.append(head);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(notice)root.append(el("p","ppw-alert ppw-success",notice));
   if(!view){if(!busy)root.append(btn("Retry",()=>void reload()));return;}
   const strip=el("div","ppw-v22-gorilla-status");
   for(const [label,detail] of [[view.canEdit?"PRE-SHOW":"WORLD LOCKED","Y"+view.year+" · W"+view.week],[view.shows.length+(view.shows.length===1?" CARD":" CARDS"),"Saved show drafts"]]){const tile=el("div","");tile.append(el("strong","",label),el("small","",detail));strip.append(tile);}
-  root.append(strip);
+  if(!port.showId)root.append(strip);
   if(anyDirty())root.append(el("p","ppw-gorilla-unsaved",
    "Unsaved production notes. Changes take effect only after you save them before World Lock."));
   const refresh=btn("Refresh clipboard",()=>{
    if(anyDirty()&&!window.confirm("Discard unsaved Gorilla changes and reload the World clipboard?"))return;
    pendingSaves.clear();void reload(showId);
   },busy);
-  refresh.classList.add("ppw-gorilla-refresh");root.append(refresh);
+  refresh.classList.add("ppw-gorilla-refresh");
+  if(!port.showId||error)root.append(refresh);
   if(!view.canEdit)root.append(el("p","ppw-staff-lock",
    "The World is locked; these instructions can only be changed during an open week."));
   if(!view.shows.length){root.append(el("p","ppw-staff-panel",
@@ -151,19 +154,23 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
    tab.setAttribute("aria-pressed",String(showId===show.showId));
    tabs.append(tab);
   }
-  navigator.append(el("h2","","Upcoming cards"),tabs);root.append(navigator);
+  navigator.append(el("h2","","Upcoming cards"),tabs);
+  if(!port.showId)root.append(navigator);
   const show=view.shows.find(s=>s.showId===showId);
-  if(!show)return;
+  if(!show){
+   if(port.showId)root.append(el("p","ppw-staff-panel","Save a show card before setting audibles."));
+   return;
+  }
   const block=el("section","ppw-staff-panel");
   block.append(el("span","ppw-gorilla-eyebrow","SHOW PRODUCTION / "+
    (show.status==="SUBMITTED"?"PREPARED":"DRAFT CARD")),
-   el("h2","",show.name+" · Production instructions"),
+   el("h2","",show.name+" · Tactical audibles"),
    el("p","ppw-staff-muted",
-    "Only exceptional crowd reactions and serious overruns are handled here. "+
-    "Booked winners, finishes, matches and injuries never change."));
+    "Choose up to two calls for this card. Gorilla plays them only when the match earns it and there is room to act."));
   if(!show.matches.length)block.append(el("p","ppw-staff-muted",
    "No matches have been saved on this card yet."));
   const disabled=busy||!view.canEdit||!show.canEdit;
+  const calls=[...choices.values()].filter(i=>i.audible).length;
   for(const match of show.matches){
    const current=choices.get(match.matchId)??match;
    const card=el("article","ppw-gorilla-match");
@@ -181,7 +188,14 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
    if(current.protectScript)card.append(el("p","ppw-gorilla-locked-note",
     "Protected: the crowd and timing contingencies below are held, not executed. "+
     "Untick protection to use them."));
-   card.append(
+   const audible=select<GorillaAudible|"NONE">("Tactical call",[
+    ["NONE","No audible"],
+    ["EXTEND_HOT_MATCH","Give a hot match two extra minutes"],
+    ["RECOVER_CROWD","Ask the agent to recover a cold crowd"]
+   ],current.audible??"NONE",v=>edit(match.matchId,{audible:v==="NONE"?null:v}),
+   disabled||current.protectScript||!current.audible&&calls>=MAX_GORILLA_AUDIBLES);
+   card.append(audible);
+   if(!port.showId)card.append(
     select<GorillaCrowdDirective>("Exceptional crowd response",[
      ["DELEGATE","Use the standing instruction"],
      ["PROTECT_SCRIPT","Stick to the booked broadcast"],
@@ -198,15 +212,17 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
    block.append(card);
   }
   const actions=el("div","ppw-gorilla-actions");
-  actions.append(btn(busy?"Saving…":"Save match contingencies",()=>void save(),
+  actions.append(btn(busy?"Saving…":port.showId?"Save audibles":"Save match contingencies",()=>void save(),
    disabled||!show.matches.length||!isDirty(showId)));
   if(isDirty(showId))actions.append(btn("Discard changes",()=>{
    if(!view)return;
    edits.delete(showId);baselines.delete(showId);loadChoices(showId);
    pendingSaves.delete(showId);error="";notice="";draw();
   },disabled));
+  if(port.showId)actions.append(btn("Back to booking",goBack,busy));
   block.append(actions);root.append(block);
-  const guarantees=el("section","ppw-staff-panel ppw-v22-gorilla-guarantees");guarantees.append(el("span","ppw-gorilla-eyebrow","AUTHORIAL GUARANTEES"),el("p","ppw-staff-muted","Scripted winners, finishes, running order, title transfers, contracts and medical facts remain protected. Contingencies are limited to commentary and unscripted transitions. No live attendance is required."));root.append(guarantees);
+  const guarantees=el("section","ppw-staff-panel ppw-v22-gorilla-guarantees");guarantees.append(el("span","ppw-gorilla-eyebrow","AUTHORIAL GUARANTEES"),el("p","ppw-staff-muted","Scripted winners, finishes, running order, title transfers, contracts and medical facts remain protected. Extra match time uses spare airtime and adds fatigue. Commentary recovery needs an employed Road Agent."));if(!port.showId)root.append(guarantees);
  }
- void reload();
+ void reload(port.showId);
+ return goBack;
 }

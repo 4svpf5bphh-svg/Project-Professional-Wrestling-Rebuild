@@ -147,3 +147,33 @@ Append concise factual checkpoints in chronological order, with milestone/slice,
 - Joint booking accepts 1v1 and 2v2, validates title ownership/holder and routes tag title settlement to the actual belt owner. Guest promotional angles use existing unique-show appearance accounting. Required wrestler decisions are persisted against the exact joint script, title owner and event week and copied to the existing consent ledger at admission; no score-based reapproval at Lock. Expanded signed and focused tests. The updated 0188 migration is still unreleased. Verify exact correction head before acceptance; previous evidence is not a pass on this correction.
 
 - Expanded correction regression to verify a refused script cannot be rerolled by re-sharing after morale improves, restoring the previously approved script does not rescore, and a guest promo without a match charges exactly one separate guest date. Fixed the first hosted TypeScript error in the SQL receipt row shape. Verification of corrected head pending.
+
+## 2026-12-02 — M15 production release and M16 branch
+
+- The corrected M15 application passed hosted regression, signed journeys and 52-week certification. Production released `c8553df34784413c0c7558972c3c59b3c162a256` after the owner-authorized 0186–0188 rehearsal, migration and unchanged history checks. World remained OPEN at Year 1, Week 38, Day 1, revision 1251. [Release PR #157](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/157)
+- Started `milestone-16/wrestling-experience` from that exact release for independent acceptance. [Milestone brief](milestones/16-experience.md)
+
+## 2026-12-02 — Milestone 16 playable checkpoint
+
+- Booking authorises two capped, exact-match audibles. A hot bout can take two available minutes and accumulate extra fatigue. A tired finish can lose crowd response. Road-agent recovery needs a cold match and suitable staff. Certified runtime can expose a broadcaster timing risk.
+- New immutable match evidence records compact replay beats used by offline Ringside, Terra and the existing public edition. Home projects its preceding published week, including separate TV and PPV and agreed joint shares. The dossier derives recent observations from the booker’s certified appearances.
+- Tag elimination and bounded round-robin fixtures use the ordinary booking and consent checks. Tag finals can settle a vacant tag championship. A block can earn a normal title challenge. The signed seven-week fixture produced a tag champion, a four-way points tie settled by the declared seed, a certified title change and a dark week for both human promotions while the AI promotion ran.
+- Focused PostgreSQL regressions and signed Chromium gameplay passed on disposable fixtures. Integrated verification, comparative workload tests, mobile review and migration evidence remain in progress. [Draft PR #158](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/158)
+
+## 2026-12-02 — M16 match comparisons and replacement rules
+
+- Seed replacements now use a revision-checked promotion command and preserve the fixture draw. Reservations and all certified results block a replacement. The booking talent picker opens the wrestler dossier and Notebook together. The broadcaster timing call accounts for up to four unallocated transition minutes and can reclaim at most two when authorised.
+- The signed matched match ended in the same clean pin by Will Ospreay. Authorising the extension changed the running time from 18 to 20 minutes, show crowd response from 88.1 to 89.3 and fatigue from 11.4 to 12.1 for each wrestler. No additional result or settlement rows were written by the extension itself.
+- The three company-size comparisons kept statement, returned-row and changed-row counts. Replay action and the new Home and dossier projections account for the extra data. Local 52-week certification, original roster export and the initial signed seven-week journey passed. Exact-head hosted checks and final captures are in progress. [Draft PR #158](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/158)
+
+## 2026-12-02 — M16 mobile and compatibility corrections
+
+- Fixed the tactical protection layout at 320 px and plural tag-team headlines. The signed visual check now measures the label and captures the complete result viewport, the tag cup, the block, the recap and the Notebook.
+- Restored the released Scout’s contract guidance and added its early booking suggestion as a separate detail. Existing bracket fixture numbers retain their released bounds. The expanded range applies only to round-robin fixtures. Local integrated PostgreSQL passed all 248 cases, and the 52- and two 156-week trial runs completed. The hosted gate is pending for this checkpoint.
+
+## 2026-12-02 — M16 archive bounds and acceptance evidence
+
+- Reproduced a 142 KB database response on a signed promotion with 20 six-entrant block histories. Summaries stay visible and older fixtures open on demand. With 200 archived editions the default view used seven statements and 69,967 bytes. Opening an older block used seven statements and 76,435 bytes. The regression also verifies that all 15 fixtures remain accessible in the requested draw.
+- The evidence pack contains the authenticated captures at four widths, the matched tactical decision, exact typed upper bounds and comparable PostgreSQL bytes and physical writes. The disposable M15 rehearsal retained historical checksums and World state on both migration passes. [Acceptance evidence](../milestone-16-evidence/README.md)
+- The archive order index kept recent editions and the record book bounded at scale. The SQL rollback rehearsal restored the released schema and protected hashes. The released application completed a signed partnership on the committed additive schema before any Milestone 16 gameplay writes.
+- Creating a tag draw or replacing a seed now checks that each wrestler represents one team in the field. The signed journey rejected a cross-team entrant before creating brackets, then played the legal tag cup and tied block. [Exact candidate checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/158/checks)

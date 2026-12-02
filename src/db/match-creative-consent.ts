@@ -1,3 +1,4 @@
+import {verifyProposedTournamentFixture} from "./tournament-booking.js";
 import {guestRightExistsSql} from "./talent-sharing.js";
 import type {SqlRows} from "./world-operations.js";
 import {standingCoveredConcerns} from "./standing-programme-review.js";
@@ -154,18 +155,7 @@ export async function requestMatchCreativeConsent(pool:TransactionPool,input:{
       if(c.booking_division)divisions.add(c.booking_division);
      }
      if(divisions.size!==1)throw new Error("Proposed match divisions do not match");
-     if(proposed.tournamentId){
-      const bouts=await tx.query<{person_a:string;person_b:string}>([
-       "SELECT person_a,person_b FROM ppw_tournament_bouts",
-       "WHERE world_id=$1 AND promotion_id=$2 AND tournament_id=$3",
-       "AND bout_no=$4 AND winner_person_id IS NULL",
-       "AND (show_id IS NULL OR show_id=$5) LIMIT 2"
-      ].join(" "),[input.worldId,input.promotionId,proposed.tournamentId,
-       proposed.tournamentBoutNo,input.showId]);
-      if(bouts.length!==1||people.map(p=>p.personId).sort().join("|")!==
-       [bouts[0]!.person_a,bouts[0]!.person_b].sort().join("|"))
-       throw new Error("Proposed tournament match does not match its active bracket");
-     }
+     if(proposed.tournamentId)await verifyProposedTournamentFixture(tx,input,proposed);
     }
     const slots=proposed?[{slot_id:input.slotId,kind:"MATCH",payload:proposed}]:
      await tx.query<{slot_id:string;kind:string;payload:unknown}>(

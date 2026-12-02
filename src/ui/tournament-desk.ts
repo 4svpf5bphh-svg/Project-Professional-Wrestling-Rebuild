@@ -2,20 +2,26 @@ import {talentWorkspaceFrame} from "./talent-workspace-frame.js";
 /** Compact four/eight-person tournament archive in the existing
  * Championships workspace. No new root navigation or client polling.
  */
-import {tournamentBoutLabel} from "../domain/tournament-bracket.js";
-import type {readTournamentWorkspace,createTournament,cancelTournament}
+import {createChoiceDialog} from "./choice-dialog.js";
+import {roundRobinRules,tournamentBoutLabel,type TournamentFormat,type TournamentSize}
+ from "../domain/tournament-bracket.js";
+import type {readTournamentWorkspace,createTournament,cancelTournament,replaceTournamentEntrant}
  from "../db/tournament-workspace.js";
 type View=Awaited<ReturnType<typeof readTournamentWorkspace>>;
 type Heritage=View["heritage"][number];
 type Result=Awaited<ReturnType<typeof createTournament>>;
 type CancelResult=Awaited<ReturnType<typeof cancelTournament>>;
 export interface TournamentPort{
- loadTournaments():Promise<View>;
+ loadTournaments(selectedId?:string):Promise<View>;
  createTournament(input:{requestId:string;expectedRevision:number;
   name:string;division:"MEN"|"WOMEN";entrants:string[];
-  championshipId:string|null}):Promise<Result>;
+  championshipId:string|null;format?:TournamentFormat}):Promise<Result>;
  cancelTournament(input:{requestId:string;expectedRevision:number;
   tournamentId:string}):Promise<CancelResult>;
+ replaceEntrant?(input:{requestId:string;expectedRevision:number;tournamentId:string;
+  outgoingId:string;incomingId:string}):ReturnType<typeof replaceTournamentEntrant>;
+ planTitleChallenge?(choice:{championshipId:string;holderId:string;
+  holderName:string;challengerId:string;challengerName:string}):void;
 }
 const el=(tag:string,cls="",value="")=>{
  const node=document.createElement(tag);
@@ -26,11 +32,11 @@ const button=(label:string,click:()=>void)=>{
  x.type="button";x.onclick=click;return x;
 };
 export async function mountTournamentDesk(root:HTMLElement,
- port:TournamentPort,onBack:()=>void){
+ port:TournamentPort,onBack:()=>void,selectedId?:string){
  root.classList.add("ppw-editor","ppw-tournament-desk");
  root.replaceChildren(el("p","ppw-muted","Opening your tournament brackets…"));
  let view:View;
- try{view=await port.loadTournaments();}
+ try{view=await port.loadTournaments(selectedId);}
  catch(e){root.replaceChildren(button("← Promotion",onBack),
   el("p","ppw-alert ppw-error",e instanceof Error?e.message:"Unable to load tournaments"));return;}
  const head=el("header","ppw-title-hero");
@@ -72,48 +78,82 @@ export async function mountTournamentDesk(root:HTMLElement,
   if(seriesIndex<3)history.append(item);else older.append(item);
  }
  if(older.children.length>1)history.append(older);
- if((view.heritage??[]).length>12)history.append(el("p","ppw-muted",
+ if(view.heritageTruncated||(view.heritage??[]).length>12)history.append(el("p","ppw-muted",
   "Showing 12 tournament series from the recent history window."));
  if(!view.heritage?.length)history.append(el("p","ppw-muted",
   "Complete a tournament to begin your promotion's record book."));
- const archiveTitle=el("h2","ppw-tournament-archive-title","Recent Brackets");
+ const archiveTitle=el("h2","ppw-tournament-archive-title","Recent Tournaments");
  root.append(archiveTitle);
  for(const t of [...view.tournaments].sort((a,b)=>Number(b.status==="ACTIVE")-Number(a.status==="ACTIVE"))){
+  const block=t.format==="ROUND_ROBIN";
+  const tags=t.format==="TAG_ELIMINATION";
+  const entrants=tags?" teams":" wrestlers";
   const card=el("article","ppw-tournament-card");
+  if(t.tournamentId===selectedId)card.dataset.focusedTournament="true";
   card.append(el("span","ppw-eyebrow",
    t.status==="COMPLETE"?"TOURNAMENT COMPLETE":
     t.status==="CANCELLED"?"TOURNAMENT CANCELLED":"TOURNAMENT IN PROGRESS"),
    el("h2","",t.name),
    el("p","ppw-muted","Year "+(Math.floor(t.createdWeekIndex/52)+1)+
-    " · "+t.entrantsCount+" wrestlers · "+t.division+
-    " · "+(t.championshipName?"Prize: "+t.championshipName:"Tournament honours")));
-  const progress=t.bouts.filter(b=>!!b.winnerPersonId).length;
-  card.append(el("p","ppw-muted",progress+" / "+t.bouts.length+
-   " certified tournament matches"));
-  const meter=document.createElement("progress");
-  meter.className="ppw-pulse-tournament-progress";meter.max=Math.max(1,t.bouts.length);meter.value=progress;
-  meter.setAttribute("aria-label",t.name+" certified match progress");card.append(meter);
-  const rounds=t.status==="ACTIVE"?card:
-   el("details","ppw-tournament-archived-rounds");
-  if(rounds!==card){
-   rounds.append(el("summary","","View recorded bracket ("+t.bouts.length+" matches)"));
-   card.append(rounds);
-  }
-  for(const round of Array.from({length:t.entrantsCount-1},(_,i)=>i+1)){
-   const bout=t.bouts.find(b=>b.boutNo===round);
-   if(!bout)continue;
-   const row=el("div","ppw-tournament-bout");
-   row.append(el("small","",tournamentBoutLabel(t.entrantsCount,round).toUpperCase()),
-    el("strong","",(bout.nameA??(t.entrantsCount===8&&round<7?
-      "Awaiting quarterfinal winner":"Awaiting first finalist"))+" vs "+
-     (bout.nameB??(t.entrantsCount===8&&round<7?
-      "Awaiting quarterfinal winner":"Awaiting second finalist"))),
-    el("span","",bout.winnerName?"Winner: "+bout.winnerName:
-     bout.showId?"Booked — awaiting certified show":
-     bout.personA&&bout.personB?"Ready to book":
-     t.entrantsCount===8&&round<7?"Waiting for quarterfinal results":
-     "Waiting for the semifinals"));
-   rounds.append(row);
+    " · "+t.entrantsCount+entrants+" · "+t.division+
+    " · "+(t.championshipName?(block?"Title opportunity at ":"Prize: ")+t.championshipName:"Tournament honours")));
+  if(t.detailsLoaded===false){
+   const open=button("Load recorded fixtures",()=>{void mountTournamentDesk(root,port,onBack,t.tournamentId);});
+   open.setAttribute("aria-label","Load recorded fixtures for "+t.name);
+   card.append(open);
+  }else{
+   const progress=t.bouts.filter(b=>b.resolvedWeekIndex!=null||!!b.winnerPersonId||!!b.winnerTeamId).length;
+   card.append(el("p","ppw-muted",progress+" / "+t.bouts.length+
+    " certified tournament matches"));
+   const meter=document.createElement("progress");
+   meter.className="ppw-pulse-tournament-progress";meter.max=Math.max(1,t.bouts.length);meter.value=progress;
+   meter.setAttribute("aria-label",t.name+" certified match progress");card.append(meter);
+   if(block&&t.standings){
+    const standing=el("div","ppw-tournament-standings");
+    standing.append(el("h3","","Block standings"),el("p","ppw-muted",roundRobinRules));
+    const table=document.createElement("table");
+    table.setAttribute("aria-label",t.name+" standings");
+    const head=table.createTHead().insertRow();
+    for(const label of ["Entrant","W–D–L","Pts"]){
+     const cell=el("th","",label);
+     cell.setAttribute("scope","col");head.append(cell);
+    }
+    const body=table.createTBody();
+    for(const row of t.standings){
+     const line=body.insertRow();
+     line.insertCell().textContent=row.name;
+     line.insertCell().textContent=row.wins+"–"+row.draws+"–"+row.losses+
+      (row.noContests?" · "+row.noContests+" NC":"");
+     line.insertCell().textContent=String(row.points);
+    }
+    standing.append(table);card.append(standing);
+   }
+   const rounds=t.status==="ACTIVE"&&!block?card:
+    el("details","ppw-tournament-archived-rounds");
+   if(rounds!==card){
+    rounds.append(el("summary","",(block?"View block fixtures":"View recorded bracket")+" ("+t.bouts.length+" matches)"));
+    (rounds as HTMLDetailsElement).open=t.tournamentId===selectedId;
+    card.append(rounds);
+   }
+   for(const bout of t.bouts){
+    const round=bout.boutNo;
+    const row=el("div","ppw-tournament-bout");
+    row.append(el("small","",block?"ROUND "+bout.round:tournamentBoutLabel(t.entrantsCount,round).toUpperCase()),
+     el("strong","",(bout.nameA??(t.entrantsCount===8&&round<7?
+       "Awaiting quarterfinal winner":"Awaiting first finalist"))+" vs "+
+      (bout.nameB??(t.entrantsCount===8&&round<7?
+       "Awaiting quarterfinal winner":"Awaiting second finalist"))),
+     el("span","",bout.winnerName?"Winner: "+bout.winnerName:
+      bout.resolvedWeekIndex!=null?bout.noContest?"Medical no-contest":"Time-limit draw":
+      bout.showId?"Booked — awaiting certified show":
+      bout.personA&&bout.personB?
+       block&&t.bouts.some(b=>b.round!==null&&bout.round!==null&&b.round<bout.round&&b.resolvedWeekIndex==null)?
+        "Waiting for the earlier round":"Check availability in Booking":
+
+      t.entrantsCount===8&&round<7?"Waiting for quarterfinal results":
+      "Waiting for the semifinals"));
+    rounds.append(row);
+   }
   }
   if(t.winnerName){
    const finish=t.finalResolvedWeekIndex;
@@ -122,6 +162,51 @@ export async function mountTournamentDesk(root:HTMLElement,
     (finish!==null?" · Year "+(Math.floor(finish/52)+1):"")));
    if(t.finalRatingStars!==null)card.append(el("p","ppw-muted",
     "Certified final rating: "+t.finalRatingStars.toFixed(2)+" ★"));
+  }
+  if(t.prizeChallenge&&port.planTitleChallenge){
+   const prize=t.prizeChallenge;
+   card.append(button("Book earned title match",()=>port.planTitleChallenge!(prize)));
+  }else if(t.prizeUsed)card.append(el("p","ppw-muted","The winner’s title match has been used."));
+  else if(block&&t.status==="COMPLETE"&&t.championshipName)
+   card.append(el("p","ppw-muted","The title opportunity is on record. The champion and challenger need eligible dates."));
+  if(t.canReplaceEntrant&&t.seedOrder?.length&&view.canEdit&&port.replaceEntrant){
+   const seeds=t.seedOrder;
+   const roster=(tags?(view.tagTeams??[]).map(team=>({id:team.teamId,name:team.name,division:team.division})):
+    view.roster.map(person=>({id:person.personId,name:person.name,division:person.division})))
+    .filter(e=>e.division===t.division&&!seeds.includes(e.id));
+   if(roster.length){
+    const panel=document.createElement("details");
+    panel.className="ppw-tournament-replacement";
+    panel.append(el("summary","","Replace an entrant"));
+    const fields=el("div","ppw-tournament-seeds");
+    const status=el("p","ppw-muted","The replacement inherits the original seed.");
+    status.setAttribute("role","status");
+    let outgoingId="",incomingId="",busy=false;
+    const submit=button("Confirm replacement",()=>{void(async()=>{
+     if(busy||!incomingId||!outgoingId)return;
+     busy=true;submit.disabled=true;
+     try{
+      const result=await port.replaceEntrant!({requestId:crypto.randomUUID(),expectedRevision:view.worldRevision,
+       tournamentId:t.tournamentId,outgoingId,incomingId});
+      if(result.status==="STALE")throw Error("The World changed. Reopen the tournament before replacing a seed.");
+      await mountTournamentDesk(root,port,onBack);
+     }catch(err){
+      busy=false;submit.disabled=false;
+      status.textContent=err instanceof Error?err.message:"Unable to replace entrant";
+     }
+    })();});
+    const choices=seeds.map((id,index)=>({value:id,label:"Seed "+(index+1)+" · "+
+     (t.bouts.find(b=>b.personA===id)?.nameA??t.bouts.find(b=>b.personB===id)?.nameB??id)}));
+    const redraw=()=>{
+     submit.disabled=busy||!outgoingId||!incomingId;
+     fields.replaceChildren(
+      createChoiceDialog("Outgoing entrant",outgoingId,choices,value=>{outgoingId=value;redraw();}),
+      createChoiceDialog("Replacement",incomingId,roster.map(e=>({value:e.id,label:e.name})),
+       value=>{incomingId=value;redraw();})
+     );
+    };
+    redraw();panel.append(fields,submit,status);card.append(panel);
+   }
   }
   if(t.status==="ACTIVE"&&view.canEdit){
    const cancel=button("Cancel tournament",()=>{void(async()=>{
@@ -142,79 +227,94 @@ export async function mountTournamentDesk(root:HTMLElement,
   root.append(card);
  }
  if(!view.tournaments.length)
-  root.append(el("p","ppw-muted","No tournament brackets yet. Start with four or eight signed wrestlers."));
+  root.append(el("p","ppw-muted","No tournaments yet."));
  root.append(history);
+ if(selectedId){
+  const focused=root.querySelector<HTMLElement>("[data-focused-tournament]");
+  if(focused){focused.tabIndex=-1;focused.focus({preventScroll:true});focused.scrollIntoView({block:"start"});}
+ }
  if(!view.canEdit||view.tournaments.some(t=>t.status==="ACTIVE"))return;
- const roster=view.roster;
  const form=el("section","ppw-tournament-create");
- form.append(el("h2","","Create a singles tournament"),
-  el("p","ppw-muted","Choose a four- or eight-person seeded draw. The final opens only after certified wins in both semifinals. One active tournament per promotion."));
+ form.append(el("h2","","Create a tournament"));
  const name=document.createElement("input");
  name.type="text";name.maxLength=64;name.placeholder="Tournament name";
  name.setAttribute("aria-label","Tournament name");
- const division=document.createElement("select");
- division.setAttribute("aria-label","Tournament division");
- for(const d of ["MEN","WOMEN"] as const){
-  const o=document.createElement("option");o.value=d;o.textContent=d==="MEN"?"Men's singles":"Women's singles";
-  division.append(o);
- }
- const sizeSelect=document.createElement("select");
- sizeSelect.setAttribute("aria-label","Draw size");
- sizeSelect.append(new Option("Four wrestlers · 3 matches","4"),
-  new Option("Eight wrestlers · 7 matches","8"));
- const seedGrid=el("div","ppw-tournament-seeds");
- let seeds:HTMLSelectElement[]=[];
- const belt=document.createElement("select");
- belt.setAttribute("aria-label","Vacant championship prize");
- belt.append(new Option("Tournament honours (non-title)",""));
- for(const b of view.vacantTitles)belt.append(new Option(b.name,b.championshipId));
- const fill=()=>{
-  const old=seeds.map(x=>x.value);
-  const n=Number(sizeSelect.value);
-  const choices=roster.filter(p=>p.division===division.value);
-  seeds=Array.from({length:n},(_,i)=>{
-   const select=document.createElement("select");
-   select.setAttribute("aria-label","Seed "+(i+1));
-   select.append(new Option("Seed "+(i+1)+" · Choose wrestler",""));
-   for(const p of choices)select.append(new Option(p.name,p.personId));
-   select.value=choices.some(p=>p.personId===old[i])?old[i]!:"";
-   return select;
-  });
-  seedGrid.replaceChildren(...seeds);
- };
- division.onchange=fill;sizeSelect.onchange=fill;fill();
+ const fields=el("div","ppw-tournament-seeds");
  const error=el("p","ppw-alert");
+ error.setAttribute("role","status");
+ let format:TournamentFormat="SINGLES_ELIMINATION";
+ let division:"MEN"|"WOMEN"="MEN";
+ let size:TournamentSize=4;
+ let entrants:string[]=[];
+ let prize="";
+ const formatNames:Record<TournamentFormat,string>={
+  SINGLES_ELIMINATION:"Singles elimination",TAG_ELIMINATION:"Tag-team elimination",ROUND_ROBIN:"Round robin"
+ };
+ const teams=()=>format==="TAG_ELIMINATION";
+ const block=()=>format==="ROUND_ROBIN";
+ const drawFields=(restore?:string)=>{
+  const entrantKind=teams()?"team":"wrestler";
+  const roster=teams()?(view.tagTeams??[]).map(t=>({id:t.teamId,name:t.name,division:t.division})):
+   view.roster.map(p=>({id:p.personId,name:p.name,division:p.division}));
+  const choices=roster.filter(p=>p.division===division);
+  const sizes=block()?[4,6]:[4,8];
+  const titles=(block()?(view.contenderTitles??[]):teams()?(view.vacantTagTitles??[]):view.vacantTitles)
+   .filter(t=>!t.division||t.division===division);
+  fields.replaceChildren(
+   createChoiceDialog("Competition format",format,Object.entries(formatNames).map(([value,label])=>({value,label})),
+    value=>{format=value as TournamentFormat;size=4;entrants=[];prize="";drawFields("Competition format");}),
+   createChoiceDialog("Tournament division",division,[{value:"MEN",label:"Men’s division"},{value:"WOMEN",label:"Women’s division"}],
+    value=>{division=value as "MEN"|"WOMEN";entrants=[];prize="";drawFields("Tournament division");}),
+   createChoiceDialog("Draw size",String(size),sizes.map(value=>({value:String(value),
+    label:value+" "+entrantKind+"s"})),value=>{size=Number(value) as TournamentSize;
+    entrants.length=Math.min(entrants.length,size);drawFields("Draw size");}),
+   ...Array.from({length:size},(_,i)=>{
+    const label="Seed "+(i+1);
+    return createChoiceDialog(label,entrants[i]??"",
+     [{value:"",label:"Choose "+entrantKind},...choices.map(c=>({value:c.id,label:c.name,
+      disabled:entrants.some((id,j)=>i!==j&&id===c.id)}))],
+     value=>{entrants[i]=value;drawFields(label);});
+   }),
+   createChoiceDialog(block()?"Contender prize":"Vacant championship prize",prize,[
+    {value:"",label:"Tournament honours"},
+    ...titles.map(t=>({value:t.championshipId,label:t.name}))
+   ],value=>{prize=value;drawFields(block()?"Contender prize":"Vacant championship prize");}),
+   el("p","ppw-muted",block()?roundRobinRules:"Both bouts feeding a round must be certified before that round opens."),
+   el("p","ppw-muted","Replace an entrant before any fixture is booked. Clear reservations first if needed. Once a result is certified, the field is fixed and injured entrants must wait for clearance.")
+  );
+  if(restore)fields.querySelector<HTMLElement>('[data-choice-label="'+restore+'"] button')?.focus();
+ };
+ drawFields();
  prepareEdition=(heritage)=>{
-  name.value=heritage.name;
-  division.value=heritage.division;
-  sizeSelect.value=String(heritage.latestEntrantsCount);
-  fill();
-  const returning=heritage.latestChampion&&roster.find(p=>
-   p.personId===heritage.latestChampion!.personId&&
-   p.division===heritage.division);
-  if(returning&&seeds[0])seeds[0].value=returning.personId;
-  error.textContent=returning?
-   "Returning winner selected as Seed 1. Choose the other wrestlers and confirm the new draw.":
-   "Previous champion is not currently eligible. Choose all the wrestlers for the new draw.";
-  form.scrollIntoView({block:"start",behavior:"smooth"});
+  name.value=heritage.name;division=heritage.division;
+  format=heritage.format??"SINGLES_ELIMINATION";size=heritage.latestEntrantsCount;
+  const returning=heritage.latestChampion&&(teams()?
+   (view.tagTeams??[]).some(t=>t.teamId===heritage.latestChampion!.personId&&t.division===division):
+   view.roster.some(p=>p.personId===heritage.latestChampion!.personId&&p.division===division));
+  entrants=returning?[heritage.latestChampion!.personId]:[];
+  prize="";
+  drawFields();
+  error.textContent=returning?"Returning winner selected as Seed 1.":"Choose the entrants for the new draw.";
+  name.focus({preventScroll:true});
+  form.scrollIntoView({block:"start"});
  };
  const submit=button("Create tournament",()=>{void(async()=>{
-  const entrants=seeds.map(x=>x.value);
-  if(name.value.trim().length<3||new Set(entrants).size!==entrants.length||entrants.some(x=>!x)){
-   error.textContent="Enter a name and choose four or eight distinct signed wrestlers.";return;
+  const seeds=Array.from({length:size},(_,i)=>entrants[i]??"");
+  if(name.value.trim().length<3||new Set(seeds).size!==size||seeds.some(id=>!id)){
+   error.textContent="Enter a name and choose "+size+" distinct signed "+(teams()?"teams.":"wrestlers.");return;
   }
   submit.disabled=true;error.textContent="";
   try{
-   await port.createTournament({requestId:crypto.randomUUID(),
-    expectedRevision:view.worldRevision,name:name.value.trim(),
-    division:division.value as "MEN"|"WOMEN",entrants,
-    championshipId:belt.value||null});
+   const result=await port.createTournament({requestId:crypto.randomUUID(),
+    expectedRevision:view.worldRevision,name:name.value.trim(),division,format,entrants:seeds,
+    championshipId:prize||null});
+   if(result.status==="STALE")throw Error("The World changed. Reopen the competition to review the current field.");
    await mountTournamentDesk(root,port,onBack);
   }catch(e){
    error.textContent=e instanceof Error?e.message:"Unable to create tournament";
    submit.disabled=false;
   }
  })();});
- form.append(name,sizeSelect,division,seedGrid,belt,submit,error);
+ form.append(name,fields,submit,error);
  root.append(form);
 }

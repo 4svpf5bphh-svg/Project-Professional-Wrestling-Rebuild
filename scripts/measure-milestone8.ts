@@ -12,6 +12,8 @@ assert.ok(["2","8","13"].includes(size));
 assert.match(replicate,/^[a-z0-9]{1,12}$/);
 const companies=Number(size);
 const commercial=process.env.PPW_M8_COMMERCIAL==="1";
+const tactics=process.env.PPW_M16_TACTICS;
+assert.ok(tactics===undefined||tactics==="CONTROL"||tactics==="EXTEND");
 const url=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
 const worldId="m8-benchmark-"+size+"-"+replicate;
 const db=postgresPool(url);
@@ -20,6 +22,10 @@ try{
  if(commercial)await withWorldTransaction(db.pool,tx=>tx.query(`
   UPDATE ppw_promotions SET weekly_media_income=30000,weekly_sponsor_income=2500
   WHERE world_id=$1`,[worldId]));
+ if(tactics)await withWorldTransaction(db.pool,tx=>tx.query(`
+  UPDATE ppw_people SET in_ring_quality=94,match_craft=94,presentation=96,popularity=97,
+   recognition=92,momentum=91
+  WHERE world_id=$1 AND person_id IN('samoa-joe','will-ospreay')`,[worldId]));
  const host=await startMilestone8Host(resolve(root),url,worldId);
  const browser=await request.newContext({baseURL:host.origin,ignoreHTTPSErrors:true,
   extraHTTPHeaders:{origin:host.origin}});
@@ -63,7 +69,13 @@ try{
   const saved=await body(await card("save",{requestId:"measure-save",expectedRevision:edit.worldRevision,
    matches:[{slotId:"main",payload:match}],segments:[],runningOrder:["main"]}));
   assert.equal(saved.status,"APPLIED");
-  const ready=await body(await card("ready",{requestId:"measure-ready",expectedRevision:saved.revision,
+  const plan=tactics==="EXTEND"?await body(await card("saveGorillaShow",{
+   targetShowId:"tv-1",requestId:"measure-audible",expectedRevision:saved.revision,
+   matches:[{matchId:"main",protectScript:false,crowdChoice:"DELEGATE",
+    timingChoice:"DELEGATE",audible:"EXTEND_HOT_MATCH"}]
+  })):null;
+  if(plan)assert.equal(plan.status,"APPLIED");
+  const ready=await body(await card("ready",{requestId:"measure-ready",expectedRevision:plan?.revision??saved.revision,
    confirmReadyToRun:true}));
   assert.equal(ready.status,"APPLIED");
   const preparation=host.samples.slice(-2);
@@ -91,9 +103,30 @@ try{
   assert.equal(facts?.week,2);
   await body(await card("business"));
   const settledBusiness=host.samples.at(-1);
+  const recapResponse=await body(await card("overview"));
+  const publishedHome=host.samples.at(-1);
+  const resultResponse=await body(await card("results"));
+  const publishedResults=host.samples.at(-1);
+  await body(await card("wrestlerProfile",{personId:"will-ospreay"}));
+  const dossier=host.samples.at(-1);
+  const [storage]=await withWorldTransaction(db.pool,tx=>tx.query<{matches:number;evidenceBytes:number}>(`
+   SELECT count(*)::int AS matches,coalesce(sum(pg_column_size(evidence_json)),0)::int AS "evidenceBytes"
+   FROM ppw_completed_match_evidence WHERE world_id=$1`,[worldId]));
+  const measuredDecision=tactics?{
+   policy:tactics,audible:resultResponse.gorillaLog?.audibles?.[0]??null,
+   crowd:resultResponse.crowdResponse,finish:resultResponse.entries[0]?.outcome,
+   winners:resultResponse.entries[0]?.matchContext?.winnerNames,
+   minutes:resultResponse.entries[0]?.fallout?.actualMinutes,
+   fatigue:await withWorldTransaction(db.pool,tx=>tx.query(`
+    SELECT person_id, before_stats->'fatigue' AS before,after_stats->'fatigue' AS after
+    FROM ppw_individual_field_career_effects
+    WHERE world_id=$1 AND show_id='tv-1' AND match_id='main' ORDER BY person_id`,[worldId]))
+  }:undefined;
   assert.equal(host.providerRequests,0);
   console.log(JSON.stringify({companies,replicate,home,business,forecastWeeks,planner,booking,preparation,settledBusiness,
-   weekly:{...weekly,milliseconds},facts,
+   weekly:{...weekly,milliseconds},facts,publishedHome,publishedResults,dossier,storage,
+   recapShows:recapResponse.promotion?.weeklyRecap?.shows.length??0,
+   resultSlots:resultResponse.entries.length,...(measuredDecision?{measuredDecision}:{}),
    ...(careerProjectSample?{careerProject:careerProjectSample}:{}),providerRequests:host.providerRequests}));
  }finally{
   await browser.dispose();

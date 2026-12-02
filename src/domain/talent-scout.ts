@@ -7,7 +7,7 @@ export interface ScoutProspect {
  aptitude:number;ring:number;craft:number;presentation:number;popularity:number;recognition?:number|null;
 }
 export interface ScoutRecommendation {
- personId:string;name:string;division:string|null;observation:string;
+ personId:string;name:string;division:string|null;observation:string;bookingNote:string;
 }
 export function selectScoutRecommendations(
  prospects:readonly ScoutProspect[],scout:{insight:number;specialism:string;weekIndex?:number}
@@ -58,10 +58,16 @@ export function selectScoutRecommendations(
    const brief=order===0?facts:order===1?[facts[2],facts[0],facts[1]]:
     [facts[1],facts[2],facts[0]];
    const approach=developmentRead(p);
+   const pairing=best.name==="match craft"?
+    "Try a short competitive bout with a steadier hand to see how they pace a finish.":
+    best.name==="in-ring ability"?
+     "Start with a technical opponent and see whether the crowd follows the wrestling.":
+     "Put them opposite someone who can carry the early exchanges while they find the crowd.";
    return {personId:p.personId,name:p.name,division:p.division,
     observation:specialism+brief.join(" ")+
      " "+approach.firstOpportunity+" "+(scout.insight>=65&&approach.potential?approach.potential+" ":"")+
-     "Consider a short-term offer before a year-long commitment; "+
-     "this is a lead, not a guaranteed future headliner."};
+     "Consider a short-term offer before a year-long commitment. "+
+     "This is a lead, not a guaranteed future headliner.",
+    bookingNote:"Early scouting impression. "+pairing};
   });
 }

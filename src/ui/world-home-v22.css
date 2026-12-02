@@ -226,3 +226,15 @@ html[data-ppw-screen=backstage] body{background:#0b1724!important}
  padding-block: .65rem;
  overflow-wrap: anywhere;
 }
+
+#game .ppw-home[data-office].v22-home .ppw-weekly-recap { margin:0 0 10px; padding:8px 12px; }
+.ppw-weekly-recap header,.ppw-weekly-recap footer { display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; }
+.ppw-weekly-recap header .label,.ppw-weekly-recap footer span { flex:1; }
+.ppw-weekly-recap button { min-height:44px; padding:0 7px; color:var(--cyan); font-size:13px; background:none; }
+.ppw-weekly-recap button:disabled { opacity:.55; }
+.ppw-weekly-recap button:focus-visible { outline:2px solid var(--gold); outline-offset:1px; border-radius:5px; }
+.ppw-weekly-recap .ppw-recap-body { border-top:1px solid #3c6078; touch-action:pan-y; }
+.ppw-weekly-recap article h3 { margin:10px 0 5px; font-size:17px; }
+.ppw-weekly-recap article p { margin:4px 0; color:#c9dce8; font-size:13px; overflow-wrap:anywhere; }
+.ppw-weekly-recap .ppw-recap-action { margin-top:8px; padding:0 12px; }
+.ppw-weekly-recap footer { justify-content:space-between; text-align:center; font-size:12px; }

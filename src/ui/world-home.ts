@@ -3,6 +3,7 @@ import {careerApproaches} from "../domain/career-project.js";
  * never polls, advances time, or invents future show and finance outcomes.
  */
 import "./world-home-v22.css";
+import {createWeeklyRecap,dismissWeeklyRecap,weeklyRecapDismissed} from "./weekly-recap.js";
 import {createBroadcastPackageFrame} from "./broadcast-package-frame.js";
 import {createAnimatedEventPoster} from "./animated-event-poster.js";
 import {describeBookingCommitment} from "../domain/backstage-booking-commitment.js";
@@ -361,6 +362,21 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   if(!promotion){
    root.append(el("p","ppw-home-small","Choose a promotion to take charge of talent, bookings and business."));
    return;
+  }
+
+  const recap=promotion.weeklyRecap;
+  const recapScope=JSON.stringify([world.id,promotion.id]);
+  if(recap&&!weeklyRecapDismissed(recapScope,recap)){
+   const priority=officeActions[0];
+   const next=priority?.action??{
+    label:focus?focus.ready?"Review confirmed card":"Review next card":"Open Planner",
+    open:focus?upcomingAction(focus):port.planner
+   };
+   const deck=createWeeklyRecap(recap,{next,advice:priority?.headline,
+    results:port.openCompletedShow??port.results,ratings:port.ratingsWar,
+    dismiss:()=>{dismissWeeklyRecap(recapScope,recap);deck.remove();primary.focus();}
+   });
+   masthead.after(deck);
   }
 
   if(overview.sharedWeekReadiness?.length&&port.setSharedDarkWeek){

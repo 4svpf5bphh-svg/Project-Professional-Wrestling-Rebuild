@@ -227,6 +227,13 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
    await book(crown,3,"chris-sabin","samoa-joe");
    await book(atlas,3,"talent-1-0","talent-1-1");
    await advance(3);
+   for(const owner of [crown,atlas]){
+    const recap=(await call(owner,"overview")).promotion.weeklyRecap;
+    const shared=recap.shows.filter((event:{showId:string})=>event.showId===showId);
+    expect(shared).toHaveLength(1);
+    expect(shared[0]).toMatchObject({joint:true,format:"PPV",gate:expect.any(Number),net:expect.any(Number)});
+    if(owner===atlas)expect(shared[0].agent).toBeNull();
+   }
    await withWorldTransaction(db.pool,async tx=>{
     const existing=await tx.query("SELECT 1 FROM ppw_world_update_runs WHERE world_id=$1 AND year=1 AND week=3",[worldId]);
     if(!existing.length){
