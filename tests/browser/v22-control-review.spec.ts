@@ -12,7 +12,7 @@ test("V22 controls render real authenticated pages and keep actions owner-scoped
  await page.goto("/#/wallet");await expect(page.locator(".ppw-kp-total")).toHaveText("6,200 KP");await shot("wallet");await page.getByRole("button",{name:"Claim 100 KP"}).click();await expect(page.locator(".ppw-kp-total")).toHaveText("6,300 KP");await expect(page.getByRole("button",{name:"Claim 100 KP"})).toBeDisabled();
  await page.goto("/#/kayfabe");await expect(page.getByRole("heading",{name:"Presentation Studio"})).toBeVisible();await expect(page.getByRole("button",{name:"Results skins",exact:true})).toBeVisible();await shot("kayfabe");const before=reads.length;await page.getByRole("button",{name:"Special moments",exact:true}).click();await expect(page.getByRole("heading",{name:"Unlock Special Moments"})).toBeVisible();expect(reads).toHaveLength(before);
  await page.goto("/#/notifications");await expect(page.getByText("Will Ospreay · Renewal")).toBeVisible();await shot("notifications");await page.getByRole("button",{name:"Mark all read"}).click();await expect.poll(()=>marked.sort()).toEqual(["offer-1","title-1"]);await page.getByRole("button",{name:"Unread",exact:true}).click();await expect(page.getByText("Will Ospreay · Renewal")).toHaveCount(0);
- await expect(page.getByRole("button",{name:"Notifications · 1 unread item"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Notifications · 3 unread items"})).toBeVisible();
  await expect(page.getByText("Backstage inbox", {exact:true})).toBeVisible();
  await page.getByRole("button",{name:"Action",exact:true}).click();
  await expect(page.getByText("Card needs attention")).toBeVisible();

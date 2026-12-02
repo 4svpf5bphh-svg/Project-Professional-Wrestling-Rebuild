@@ -55,7 +55,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
      const scheduled=unplannedEvents(current);
      // Count saved and scheduled shows before choosing. A confirmed TV
      // card and an unplanned PPV still represent two distinct events.
-     if(current.shows.length+scheduled.length===1){
+     if(!data.sharedEvent&&current.shows.length+scheduled.length===1){
       const draft=current.shows[0];
       if(draft?.venueId&&(current.canEdit||draft.ready||draft.status==="SUBMITTED")){
        navigated=true;port.openCard(draft.draftId,undefined,true);return;
@@ -692,12 +692,13 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     week.shows.some(show=>show.bookingClass==="REGULAR");
    const hasPpv=week.scheduled.some(s=>s.eventType==="MAJOR")||
     week.shows.some(show=>show.bookingClass==="PREMIUM");
+   const shared=week.offset===0?data.sharedEvent:undefined;
+   const eventCount=week.shows.length+unplannedEvents(week).length+Number(!!shared);
    card.append(node("h2",bookThisWeek&&week.offset===0?
-    (week.shows.length+unplannedEvents(week).length>1?"Choose this week’s event":
-     week.shows.length+unplannedEvents(week).length===0?"No show this week":"This week’s event"):
+    (eventCount>1?"Choose this week’s event":eventCount===0?"No show this week":"This week’s event"):
     "Year "+week.year+" · Week "+week.week),
     node("p",hasTv&&hasPpv?"TV and PPV scheduled this week":
-     hasPpv?"PPV week":hasTv?"Television week":"Optional show week"));
+     hasPpv?"PPV week":hasTv?"Television week":shared?"Shared supershow week":"Optional show week"));
    const contracted=data.broadcastSlot,weekIndex=(week.year-1)*52+week.week-1;
    const dueTV=week.scheduled.find(s=>s.eventType==="REGULAR");
    if(dueTV&&contracted&&weekIndex>=contracted.startWeekIndex&&
@@ -741,6 +742,15 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     if(week.canEdit&&show.status==="DRAFT")
      event.append(button("Change venue / date",()=>edit(week,show),busy));
     card.append(event);
+   }
+   if(shared&&port.openSupershow){
+    const event=node("article","","ppw-pulse-event-card");
+    event.dataset.bookingClass="PREMIUM";
+    event.append(node("span","SHARED SUPERSHOW","ppw-pulse-event-tag"),
+     node("strong",shared.name,"ppw-planner-week-show-name"),
+     node("p",shared.status==="SUBMITTED"?"Submitted":"Joint card · Both managers confirm"));
+    const action=button("Open shared card",()=>port.openSupershow?.(action),busy);
+    event.append(action);card.append(event);
    }
    if(week.canEdit){
     for(const s of unplannedEvents(week)){

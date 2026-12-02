@@ -1,21 +1,17 @@
-import {mountWorldHomePage,mountPlannerPage,mountRosterPage,mountCareerPage,
- mountTalentMarketPage,mountContractsPage,mountPersonaPage,
- mountResultsArchivePage,mountResultsPage,mountBusinessPage,businessPaneForHash,mountStaffPage,mountGorillaPage,mountIndustryPage,mountCollectionPage,mountKayfabePage,mountAchievementsPage,
- mountCalendarPage,mountProgrammePage,mountChampionshipsPage,mountTournamentsPage,
- mountTagTeamsPage,mountStablesPage,mountWorkingConnectionsPage,
- mountBookingPage as mountBookingPageForHost,consumeProgrammeFocus,
- consumeBackstageRivalryFocus,consumeBackstageStoryFocus,
+import {mountWorldHomePage} from "../../../src/web/home-browser.js";
+import "./workspace-styles.js";
+import {consumeProgrammeFocus,consumeBackstageRivalryFocus,consumeBackstageStoryFocus,
  consumeBookingFocus,clearBookingFocus,consumeProgrammeBookingFocus,
- consumeTitleChallengeFocus,clearTitleChallengeFocus,
- type ProgrammeBookingFocus}
- from "../../../src/web/card-browser.js";
+ consumeTitleChallengeFocus,clearTitleChallengeFocus,type ProgrammeBookingFocus}
+ from "../../../src/web/workspace-focus.js";
 import {HOST_SECTIONS,HOST_PRIMARY_NAV,HOST_MORE_GROUPS,navTabForSection,readHostSection,hostSectionHash,
  type HostSection,type HostNavTab,contractAttentionHash,readContractFocus,
- plannerCardHash,backstageUnreadHash,bookingHistoryState,readBookingHistory,
+ plannerCardHash,backstageUnreadHash,businessRatingsHash,bookingHistoryState,readBookingHistory,
  type HomeAttentionFocus,legendsVaultHash,readBookingProgrammeFocus,resultsHistoryState,readResultsHistory}
  from "../../../src/web/host-navigation.js";
 import {createCardClient,type CardSessionScope} from "../../../src/web/card-client.js";
-import {clearLegendRevealPortal,type LegendsVaultView} from "../../../src/ui/legends-vault.js";
+import {clearLegendRevealPortal} from "../../../src/ui/legend-reveal-portal.js";
+import type {LegendsVaultView} from "../../../src/ui/legends-vault.js";
 import {requireSuccessfulPromotionClaim} from "../../../src/web/promotion-claim-feedback.js";
 import "../screen.css";
 import "../polish.css";
@@ -50,6 +46,7 @@ import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js
 import type {AvailablePromotion} from "../../../src/db/available-promotions.js";
 import {commercialCompanyName} from "../../../src/domain/commercial-offers.js";
 import {formatDollars} from "../../../src/ui/money-format.js";
+import {confirmAction} from "../../../src/ui/confirm-action.js";
 
 type SessionView={
  worldId:string;playerId:string;ownerName?:string|null;csrfToken:string;
@@ -118,20 +115,31 @@ function returnToPreviousScreen(fallback:HostSection="home"){
  openSection(fallback);
 }
 let lastRenderedSection:HostSection|null=null;
-let bookingDirty=false;
-let activeBooking:ReturnType<typeof bookingHistoryState>|null=null;
+type DeskModule=typeof import("../../../src/web/card-browser.js");
+type BookingController=NonNullable<Awaited<ReturnType<DeskModule["mountBookingPage"]>>>;
+let desks:DeskModule|undefined;
+type BookingWorkspace={key:string;root:HTMLElement;dirty:boolean;scroll:number;
+ controller?:BookingController};
+let bookingWorkspace:BookingWorkspace|null=null;
+const suspendedBookings=new Map<string,BookingWorkspace>();
+const directoryWorkspaces=new Map<number,{section:HostSection;scope:string;root:HTMLElement}>();
+const hasUnsavedBooking=()=>bookingWorkspace?.dirty||
+ [...suspendedBookings.values()].some(workspace=>workspace.dirty);
+function suspendBooking(){
+ const workspace=bookingWorkspace;
+ bookingWorkspace=null;
+ if(!workspace)return;
+ if(workspace.dirty){
+  workspace.scroll=window.scrollY;
+  workspace.controller?.suspend();
+  suspendedBookings.set(workspace.key,workspace);
+ }else workspace.controller?.destroy();
+}
 let renderedHash:string|null=null;
 const adjacentWorldRoutes=new Set<HostSection>(["industry","promotions","broadcasts","news","records","hall-of-fame","annual-awards","world-moments"]);
-let worldWorkspace:{root:HTMLElement;session:SessionView;mounted:ReturnType<typeof mountIndustryPage>;enteredAt:number}|null=null;
+let worldWorkspace:{root:HTMLElement;session:SessionView;mounted:ReturnType<DeskModule["mountIndustryPage"]>;enteredAt:number}|null=null;
 const adjacentBusinessRoutes=new Set<HostSection>(["business","finances","commercials","business-standing","business-activity","business-events","business-territories"]);
-let businessWorkspace:{root:HTMLElement;session:SessionView;mounted:ReturnType<typeof mountBusinessPage>;enteredAt:number}|null=null;
-function confirmLeavingBooking(next:HostSection,showId=activeBooking?.ppwBooking.showId??null){
- if(!bookingDirty||(next==="card"&&showId===activeBooking?.ppwBooking.showId))return true;
- if(!window.confirm("You have unsaved changes to this show. Leave without saving?"))
-  return false;
- bookingDirty=false;activeBooking=null;
- return true;
-}
+let businessWorkspace:{root:HTMLElement;session:SessionView;mounted:ReturnType<DeskModule["mountBusinessPage"]>;enteredAt:number}|null=null;
 const el=(tag:string,cls="",value="")=>{
  const x=document.createElement(tag);x.className=cls;x.textContent=value;return x;
 };
@@ -176,7 +184,6 @@ function commandAccepted(result:unknown){
 }
 /** Mobile shell is independent of the workspace root and remains accessible. */
 function openSection(section:HostSection,focus?:HomeAttentionFocus,personId?:string,conversationId?:string){
- if(!confirmLeavingBooking(section))return;
  const wasDrawerOpen=drawerExpanded;
  drawerExpanded=false;
  if(section==="backstage"){
@@ -211,9 +218,8 @@ function openBooking(showId:string,focus?:ProgrammeBookingFocus|null,replaceEntr
  const validFocus=focus&&focus.worldId===worldId&&
   focus.promotionId===promotionId?focus:null;
  const state=bookingHistoryState(worldId,promotionId,showId,validFocus);
- bookingDirty=false;activeBooking=state;
  if(location.hash===plannerCardHash)
-  history.replaceState(null,"",hostSectionHash("planner"));
+  history.replaceState(history.state,"",hostSectionHash("planner"));
  if(replaceEntry)
   history.replaceState({...history.state,...state},"",hostSectionHash("card"));
  else history.pushState(state,"",hostSectionHash("card"));
@@ -407,7 +413,7 @@ function renderNavigation(section:HostSection){
  drawer.setAttribute("aria-labelledby","ppw-more-title");
  const head=el("header","ppw-nav-drawer-heading");
  const headingCopy=el("div","ppw-v22-hub-heading");headingCopy.append(el("span","ppw-v22-hub-kicker","PROMOTER’S OFFICE / "+(session?.overview.promotion?.name??"PPW").toUpperCase()));
- const title=el("h2","","Management hub");title.id="ppw-more-title";title.setAttribute("aria-label","More");headingCopy.append(title,el("p","","Every department. One promotion."));head.append(headingCopy);
+ const title=el("h2","","Management hub");title.id="ppw-more-title";title.setAttribute("aria-label","More");headingCopy.append(title);head.append(headingCopy);
  const closeButton=button("×",close);
  closeButton.className="ppw-nav-drawer-close";
  closeButton.setAttribute("aria-label","Close menu");
@@ -418,7 +424,7 @@ function renderNavigation(section:HostSection){
  essentials.append(sectionHead("QUICK ACCESS","Weekly essentials"));
  const quick=el("div","ppw-v22-hub-quick");
  for(const [id,label,glyph] of [["backstage","Backstage","☷"],["results","Last show","▣"],["finances","Finances","$"]] as const){const shortcut=button("",()=>openSection(id));shortcut.className="ppw-v22-hub-shortcut";shortcut.setAttribute("aria-label","Quick access: "+label);shortcut.append(managementArtwork(glyph),el("strong","",label));quick.append(shortcut);}
- essentials.append(quick,sectionHead("DEPARTMENTS","6 areas"));
+ essentials.append(quick,sectionHead("DEPARTMENTS",""));
  const tiles=el("div","ppw-v22-hub-tiles");essentials.append(tiles);drawer.append(essentials);
  const groups=el("div","ppw-nav-groups");
  const definitions=[
@@ -515,7 +521,9 @@ function showFirstShowGuideFor(promotionId:string){
 }
 function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  if(!session?.overview?.promotion)return;
+ const currentSession=session,promotion=session.overview.promotion;
  closeCinematic();closeAccountProfile();
+ document.querySelector<HTMLDialogElement>(".ppw-confirm-action[open]")?.close();
  document.querySelector(".ppw-launch-splash")?.remove();
  document.documentElement.dataset.ppwPromotion=promotionBrand(session.overview.promotion.name).key;
  let section=readHostSection(location.hash);
@@ -539,11 +547,11 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  const priorVisit=hostVisit;
  if(priorVisit)hostScroll.set(priorVisit.id,window.scrollY);
  if(hostScroll.size>100)hostScroll.delete(hostScroll.keys().next().value!);
+ suspendBooking();
  markHostVisit();
  const priorScroll=hostVisit&&hostVisit.id!==priorVisit?.id?hostScroll.get(hostVisit.id)??0:0;
  renderedHash=location.hash;
  lastRenderedSection=section;
- if(section!=="card"){bookingDirty=false;activeBooking=null;}
  if(section!=="card"&&section!=="planner"&&section!=="book"){
   clearBookingFocus();clearTitleChallengeFocus();
  }
@@ -569,16 +577,23 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   restoreHostScroll(view,priorScroll);if(moveFocus)view.focus({preventScroll:true});return;
  }
  worldWorkspace=null;
- if(businessWorkspace&&adjacentBusinessRoutes.has(section)&&businessPaneForHash(location.hash)!=="RATINGS"&&
+ if(businessWorkspace&&desks&&adjacentBusinessRoutes.has(section)&&location.hash!==businessRatingsHash&&
     businessWorkspace.session===session&&businessWorkspace.root.isConnected&&
     businessWorkspace.root.classList.contains("ppw-business")&&
     Date.now()-businessWorkspace.enteredAt<30_000&&businessWorkspace.mounted.canNavigate()){
   const view=businessWorkspace.root;
   view.setAttribute("aria-label",HOST_SECTIONS.find(entry=>entry.id===section)!.label);
-  businessWorkspace.mounted.navigate(businessPaneForHash(location.hash));
+  businessWorkspace.mounted.navigate(desks.businessPaneForHash(location.hash));
   restoreHostScroll(view,priorScroll);if(moveFocus)view.focus({preventScroll:true});return;
  }
  businessWorkspace=null;
+ const directory=hostVisit?directoryWorkspaces.get(hostVisit.id):undefined;
+ if(directory&&directory.section===section&&directory.scope===hostVisit?.scope){
+  game.replaceChildren(directory.root);
+  restoreHostScroll(directory.root,priorScroll);
+  if(moveFocus)directory.root.focus({preventScroll:true});
+  return;
+ }
  // A fresh mounted viewport prevents slow replies from an abandoned desk
  // replacing the next screen. No extra RPC or global store is involved.
  const view=el("div","ppw-workspace");
@@ -595,7 +610,6 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  const back=()=>returnToPreviousScreen();
  const openShowtime=session.canManualAdvance?()=>openSection("admin"):undefined;
  const openResults=(showId:string)=>{
-  if(!confirmLeavingBooking("results"))return;
   if(location.hash===hostSectionHash("results")&&
    readResultsHistory(history.state,scope.worldId,scope.promotionId)===showId)return;
   history.pushState(resultsHistoryState(scope.worldId,scope.promotionId,showId),"",hostSectionHash("results"));
@@ -607,7 +621,8 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   if(progress&&!progress.done&&!progress.visited.includes(step))
    storeGuide(guideKey,{...progress,visited:[...progress.visited,step]});
  };
- if(section==="roster"||section==="contracts"||section==="programmes")completeGuideVisit(section);
+ if(section==="business"||section==="roster"||section==="contracts"||section==="programmes")
+  completeGuideVisit(section);
  const guide=el("aside");
  const updateGuide=(overview:PlayerWorldOverview)=>{
   const progress=readGuide(guideKey);
@@ -664,54 +679,8 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
     confirm:"EXTEND_SHARED_BOOKING",year,week
    },session?.csrfToken):undefined,
    async()=>{await offerUnseenLegendReveals(scope,view);},openResults,
-   openBooking,initialOverview,openShowtime);break;
+   openBooking,initialOverview,openShowtime);return;
   }
-  case "book":case "planner":{
-   const storyFocus=section==="planner"?consumeProgrammeBookingFocus(scope.worldId,scope.promotionId):null;
-   mountPlannerPage(view,scope,back,
-    location.hash===plannerCardHash||!!storyFocus,
-    storyFocus?.bookedDraft?{...storyFocus.bookedDraft,seriesId:""}:undefined,
-    (showId,programmeId,replaceEntry)=>{
-     if(!view.isConnected)return;
-     openBooking(showId,storyFocus&&(!programmeId||storyFocus.programmeId===programmeId)?
-      storyFocus:programmeId?{worldId:scope.worldId,
-       promotionId:scope.promotionId,programmeId}:null,replaceEntry);
-    },storyFocus?.programmeId,section==="book");
-   break;
-  }
-  case "card":{
-   const showId=readBookingHistory(history.state,scope.worldId,scope.promotionId);
-   if(!showId)break;
-   const storyFocus=readBookingProgrammeFocus(history.state,scope.worldId,scope.promotionId);
-   activeBooking=bookingHistoryState(scope.worldId,scope.promotionId,showId,storyFocus);
-   mountBookingPageForHost(view,{...scope,showId},()=>returnToPreviousScreen("planner"),
-    dirty=>{
-     if(view.isConnected&&readHostSection(location.hash)==="card"&&
-      activeBooking?.ppwBooking.showId===showId)bookingDirty=dirty;
-    },section=>openSection(section),storyFocus?.programmeId,
-    storyFocus?.ideaKind,
-    consumeBookingFocus(scope.worldId,scope.promotionId)??undefined,
-    consumeTitleChallengeFocus(scope.worldId,scope.promotionId)??undefined,
-    storyFocus?.blueprintBeat);
-   break;
-  }
-  case "roster":mountRosterPage(view,scope);break;
-  case "career":void mountCareerPage(view,scope);break;
-  case "backstage":mountPersonaPage(view,scope,
-   location.hash===backstageUnreadHash?"UNREAD":"ALL",
-   backstageThread?.personId,()=>returnToPreviousScreen(backstageReturnSection),backstageThread?.conversationId);break;
-  case "market":mountTalentMarketPage(view,scope);break;
-  case "contracts":mountContractsPage(view,scope,readContractFocus(location.hash),back);break;
-  case "business":case "finances":case "commercials":case "ratings-war":
-  case "business-standing":case "business-activity":case "business-events":
-  case "business-territories":{
-   const mounted=mountBusinessPage(view,scope);
-   if(adjacentBusinessRoutes.has(section)&&businessPaneForHash(location.hash)!=="RATINGS")
-    businessWorkspace={root:view,session,mounted,enteredAt:Date.now()};
-   break;
-  }
-  case "staff":mountStaffPage(view,scope);break;
-  case "gorilla":mountGorillaPage(view,scope,back);break;
   case "admin":{
    const context={csrfToken:session.csrfToken,back,
     benchmarkOnly:!session.canManualAdvance&&!!session.canAiBenchmark,
@@ -723,68 +692,166 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
     if(view.isConnected)view.replaceChildren(el("p","ppw-access-error",
      "This desk could not open. Reload the page to retry."));
    });
-   break;
+   return;
   }
-  case "industry":
-  case "promotions":
-  case "broadcasts":
-  case "records":
-  case "legends":
-  case "hall-of-fame":
-  case "annual-awards":
-  case "world-moments":
-   {
-    const mounted=mountIndustryPage(view,scope,pendingLegends??undefined,openResults,back);
-    if(adjacentWorldRoutes.has(section))worldWorkspace={root:view,session,mounted,enteredAt:Date.now()};
-    pendingLegends=null;break;
-   }
-   case "collection":mountCollectionPage(view,scope);break;
-   case "achievements":mountAchievementsPage(view,scope,back,()=>openSection("wallet"));break;
-   case "news":{
-    const mounted=mountIndustryPage(view,scope,undefined,openResults,back);
-    worldWorkspace={root:view,session,mounted,enteredAt:Date.now()};break;
-   }
-  case "wallet":case "kayfabe":mountKayfabePage(view,scope,back,()=>openSection("achievements"),section==="wallet"?"wallet":"cosmetics");break;
-  case "notifications":{const call=createCardClient(scope);mountNotifications(view,{initial:session.overview,load:()=>call("overview"),dismiss:ids=>ids.length===1?call("dismissAttention",{attentionId:ids[0]}):call("dismissAttentionBatch",{attentionIds:ids}),open:route=>openSection(route),back,onUnread:count=>{if(view.isConnected&&session)updateShellUnread(session.overview,count);}});break;}
-  case "calendar":mountCalendarPage(view,scope,back,openBooking);break;
-  case "results":{
-    const showId=readResultsHistory(history.state,scope.worldId,scope.promotionId);
-   const progress=readGuide(guideKey);
-   if(showId&&progress&&guideStep(session.overview,progress)?.showId===showId)
-    storeGuide(guideKey,{...progress,done:true});
-    if(showId)void mountResultsPage(view,{...scope,showId},back,"previous screen",{
-     weekShows:session.overview.promotion.latestShows,openShow:openResults,openArchive:()=>openSection("results"),
-    });
-    else void mountResultsArchivePage(view,scope,back,openResults);
+  case "notifications":{
+   const call=createCardClient(scope);
+   mountNotifications(view,{
+    initial:currentSession.overview,load:()=>call("overview"),
+    dismiss:ids=>ids.length===1?call("dismissAttention",{attentionId:ids[0]}):
+     call("dismissAttentionBatch",{attentionIds:ids}),
+    open:openSection,back,onOverview:updated=>{
+     if(session!==currentSession||updated.promotion?.id!==scope.promotionId)return;
+     currentSession.overview=updated;
+     updateShellUnread(updated);
+    },
+   });
+   return;
+  }
+ }
+ const mountDesks=(workspace:DeskModule)=>{
+  if(!view.isConnected||session!==currentSession)return;
+  const {mountPlannerPage,mountRosterPage,mountCareerPage,
+ mountTalentMarketPage,mountContractsPage,mountPersonaPage,
+ mountResultsArchivePage,mountResultsPage,mountBusinessPage,businessPaneForHash,mountStaffPage,mountGorillaPage,mountIndustryPage,mountCollectionPage,mountKayfabePage,mountAchievementsPage,
+ mountCalendarPage,mountProgrammePage,mountChampionshipsPage,mountTournamentsPage,
+ mountTagTeamsPage,mountStablesPage,mountWorkingConnectionsPage,
+ mountBookingPage:mountBookingPageForHost}=workspace;
+  switch(section){
+   case "book":case "planner":{
+    const storyFocus=section==="planner"?consumeProgrammeBookingFocus(scope.worldId,scope.promotionId):null;
+    mountPlannerPage(view,scope,back,
+     location.hash===plannerCardHash||!!storyFocus,
+     storyFocus?.bookedDraft?{...storyFocus.bookedDraft,seriesId:""}:undefined,
+     (showId,programmeId,replaceEntry)=>{
+      if(!view.isConnected)return;
+      openBooking(showId,storyFocus&&(!programmeId||storyFocus.programmeId===programmeId)?
+       storyFocus:programmeId?{worldId:scope.worldId,
+        promotionId:scope.promotionId,programmeId}:null,replaceEntry);
+     },storyFocus?.programmeId,section==="book");
     break;
    }
-  case "programmes":{
-   const dossierFocus=consumeProgrammeFocus();
-   const pitchFocus=consumeBackstageRivalryFocus(scope.worldId,scope.promotionId);
-   const storyFocus=consumeBackstageStoryFocus(scope.worldId,scope.promotionId);
-   mountProgrammePage(view,scope,
-    pitchFocus?.personId??dossierFocus??undefined,pitchFocus?.opponentId,
-    storyFocus?.programmeId,
-    {openShow:openResults,openArchive:()=>openSection("results")},storyFocus?.lane);
-   break;
+   case "card":{
+    const showId=readBookingHistory(history.state,scope.worldId,scope.promotionId);
+    if(!showId)break;
+    const key=JSON.stringify([scope.worldId,scope.playerId,scope.promotionId,showId]);
+    const stored=suspendedBookings.get(key);
+    if(stored){
+     suspendedBookings.delete(key);
+     bookingWorkspace=stored;
+     game.replaceChildren(stored.root);
+     if(moveFocus)stored.root.focus({preventScroll:true});
+     stored.controller?.resume();
+     restoreHostScroll(stored.root,stored.scroll);
+     break;
+    }
+    const storyFocus=readBookingProgrammeFocus(history.state,scope.worldId,scope.promotionId);
+    const workspace:BookingWorkspace={key,root:view,dirty:false,scroll:0};
+    bookingWorkspace=workspace;
+    const readCsrfToken=()=>session?.worldId===scope.worldId&&session.playerId===scope.playerId&&
+     session.overview.promotion?.id===scope.promotionId?session.csrfToken:undefined;
+    void mountBookingPageForHost(view,{...scope,showId,readCsrfToken},()=>returnToPreviousScreen("planner"),
+     dirty=>{workspace.dirty=dirty;},section=>openSection(section),storyFocus?.programmeId,
+     storyFocus?.ideaKind,
+     consumeBookingFocus(scope.worldId,scope.promotionId)??undefined,
+     consumeTitleChallengeFocus(scope.worldId,scope.promotionId)??undefined,
+     storyFocus?.blueprintBeat).then(controller=>{workspace.controller=controller;});
+    break;
+   }
+   case "roster":case "market":{
+    if(hostVisit){
+     if(directoryWorkspaces.size>=6)directoryWorkspaces.delete(directoryWorkspaces.keys().next().value!);
+     directoryWorkspaces.set(hostVisit.id,{section,scope:hostVisit.scope,root:view});
+    }
+    if(section==="roster")mountRosterPage(view,scope);else mountTalentMarketPage(view,scope);
+    break;
+   }
+   case "career":void mountCareerPage(view,scope);break;
+   case "backstage":mountPersonaPage(view,scope,
+    location.hash===backstageUnreadHash?"UNREAD":"ALL",
+    backstageThread?.personId,()=>returnToPreviousScreen(backstageReturnSection),backstageThread?.conversationId,()=>{
+     if(session!==currentSession)return;
+     const attention=currentSession.overview.promotion?.attention;
+     const count=attention?.backstageUnreadCount??0;
+     if(attention&&count>0&&count<99)attention.backstageUnreadCount=count-1;
+     updateShellUnread(currentSession.overview);
+    });break;
+   case "contracts":mountContractsPage(view,scope,readContractFocus(location.hash),back);break;
+   case "business":case "finances":case "commercials":case "ratings-war":
+   case "business-standing":case "business-activity":case "business-events":
+   case "business-territories":{
+    const mounted=mountBusinessPage(view,scope);
+    if(adjacentBusinessRoutes.has(section)&&location.hash!==businessRatingsHash)
+     businessWorkspace={root:view,session:currentSession,mounted,enteredAt:Date.now()};
+    break;
+   }
+   case "staff":mountStaffPage(view,scope);break;
+   case "gorilla":mountGorillaPage(view,scope,back);break;
+   case "industry":
+   case "promotions":
+   case "broadcasts":
+   case "records":
+   case "legends":
+   case "hall-of-fame":
+   case "annual-awards":
+   case "world-moments":
+    {
+     const mounted=mountIndustryPage(view,scope,pendingLegends??undefined,openResults,back);
+     if(adjacentWorldRoutes.has(section))worldWorkspace={root:view,session:currentSession,mounted,enteredAt:Date.now()};
+     pendingLegends=null;break;
+    }
+    case "collection":mountCollectionPage(view,scope);break;
+    case "achievements":mountAchievementsPage(view,scope,back,()=>openSection("wallet"));break;
+    case "news":{
+     const mounted=mountIndustryPage(view,scope,undefined,openResults,back);
+    worldWorkspace={root:view,session:currentSession,mounted,enteredAt:Date.now()};break;
+    }
+   case "wallet":case "kayfabe":mountKayfabePage(view,scope,back,()=>openSection("achievements"),section==="wallet"?"wallet":"cosmetics");break;
+   case "calendar":mountCalendarPage(view,scope,back,openBooking);break;
+   case "results":{
+     const showId=readResultsHistory(history.state,scope.worldId,scope.promotionId);
+     if(showId)void mountResultsPage(view,{...scope,showId},back,"previous screen",{
+      weekShows:promotion.latestShows,openShow:openResults,openArchive:()=>openSection("results"),
+    },()=>{
+     const progress=readGuide(guideKey);
+     if(progress&&guideStep(currentSession.overview,progress)?.showId===showId)
+      storeGuide(guideKey,{...progress,done:true});
+     });
+     else void mountResultsArchivePage(view,scope,back,openResults);
+     break;
+    }
+   case "programmes":{
+    const dossierFocus=consumeProgrammeFocus();
+    const pitchFocus=consumeBackstageRivalryFocus(scope.worldId,scope.promotionId);
+    const storyFocus=consumeBackstageStoryFocus(scope.worldId,scope.promotionId);
+    mountProgrammePage(view,scope,
+     pitchFocus?.personId??dossierFocus??undefined,pitchFocus?.opponentId,
+     storyFocus?.programmeId,
+     {openShow:openResults,openArchive:()=>openSection("results")},storyFocus?.lane);
+    break;
+   }
+   case "championships":void mountChampionshipsPage(view,scope,back,"MINE");break;
+   case "tournaments":void mountTournamentsPage(view,scope,()=>returnToPreviousScreen("roster"));break;
+   case "teams":mountTagTeamsPage(view,scope);break;
+   case "stables":mountStablesPage(view,scope);break;
+   case "connections":mountWorkingConnectionsPage(view,scope);break;
   }
-  case "championships":void mountChampionshipsPage(view,scope,back,"MINE");break;
-  case "tournaments":void mountTournamentsPage(view,scope,()=>returnToPreviousScreen("roster"));break;
-  case "teams":mountTagTeamsPage(view,scope);break;
-  case "stables":mountStablesPage(view,scope);break;
-  case "connections":mountWorkingConnectionsPage(view,scope);break;
-
- }
+ };
+ if(desks){mountDesks(desks);return;}
+ view.append(el("p","ppw-access-loading","Opening "+view.getAttribute("aria-label")+"…"));
+ void import("../../../src/web/card-browser.js").then(workspace=>{
+  desks=workspace;
+  if(!view.isConnected)return;
+  view.replaceChildren();
+  mountDesks(workspace);
+ }).catch(()=>{
+  if(!view.isConnected)return;
+  const retry=button("Reload PPW",()=>location.reload());
+  view.replaceChildren(el("p","ppw-access-error","This workspace could not open. Check your connection."),retry);
+ });
 }
+
 function restoreHistoryRoute(){
- const section=readHostSection(location.hash);
- const booking=activeBooking;
- const showId=booking&&section==="card"?readBookingHistory(
-  history.state,booking.ppwBooking.worldId,booking.ppwBooking.promotionId):null;
- if(!confirmLeavingBooking(section,showId)){
-  if(booking)history.pushState(booking,"",hostSectionHash("card"));
-  return;
- }
  drawerExpanded=false;renderSection(true);
 }
 window.addEventListener("hashchange",restoreHistoryRoute);
@@ -796,7 +863,7 @@ window.addEventListener("popstate",()=>{
  if(location.hash===renderedHash&&(section==="card"||section==="results"))restoreHistoryRoute();
 });
 window.addEventListener("beforeunload",event=>{
- if(bookingDirty){event.preventDefault();event.returnValue="";}
+ if(hasUnsavedBooking()){event.preventDefault();event.returnValue="";}
 });
 window.addEventListener("ppw:session-lost",()=>{void loadSession();});
 window.addEventListener("ppw:open-backstage",event=>{
@@ -810,6 +877,7 @@ async function loadSession(){
  closeCinematic();closeAccountProfile();
  document.querySelector(".ppw-launch-splash")?.remove();
  pendingBackstageThread=null;pendingLegends=null;
+ suspendBooking();directoryWorkspaces.clear();
  lastRenderedSection=null;backstageReturnSection="home";hostVisit=null;worldWorkspace=null;businessWorkspace=null;
  clearBookingFocus();clearTitleChallengeFocus();clearLegendRevealPortal();
  document.querySelectorAll(".ppw-profile-overlay").forEach(overlay=>overlay.remove());
@@ -1092,17 +1160,23 @@ function showClaim(){
 }
 let signingOut=false;
 async function signOut(){
- if(signingOut||!confirmLeavingBooking("home"))return;
+ if(signingOut)return;
  signingOut=true;
  const control=document.querySelector<HTMLButtonElement>("#ppw-account-profile .ppw-shell-signout")??account.querySelector<HTMLButtonElement>(".ppw-shell-signout");
  if(control)control.disabled=true;
  try{
+  if(hasUnsavedBooking()&&!await confirmAction("Signing out will discard your unsaved show edits.",{
+   title:"Sign out and discard edits?",confirm:"Sign out",destructive:true,
+  }))return;
   if(session){
    const response=await fetch("/api/auth",{method:"DELETE",credentials:"same-origin",
     headers:{"x-ppw-csrf":session.csrfToken}});
    if(!response.ok&&response.status!==401)
     throw new Error("Sign-out was not confirmed. Your promotion is still signed in.");
   }
+  bookingWorkspace?.controller?.destroy();bookingWorkspace=null;
+  for(const workspace of suspendedBookings.values())workspace.controller?.destroy();
+  suspendedBookings.clear();
   await loadSession();
  }catch{
   // Do not claim logout or hide an active account on network/host errors.

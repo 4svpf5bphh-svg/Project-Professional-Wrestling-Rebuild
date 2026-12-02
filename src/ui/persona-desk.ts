@@ -1,3 +1,4 @@
+import "./persona-desk.css";
 import type {readBackstagePromiseBook,PromiseBookView,PromiseBookCursor} from "../db/backstage-promise-book.js";
 /** The wrestler owns their character. Edits are proposals, not overrides.
  * Compact phone-like conversation shows the actual wrestler's response.
@@ -790,8 +791,10 @@ export function mountPersonaDesk(root:HTMLElement,
     w.latestIncoming.read_week_index===null&&!w.latestIncoming.archived).length+
     (view.worldMessages??[]).filter(x=>!x.read).length;
    const status=el("div","ppw-pulse-inbox-status");
+   const decisions=view.roster.filter(w=>w.isCurrent&&w.latestIncoming?.status==="PENDING"&&!w.latestIncoming.archived).length+
+    (view.worldMessages??[]).filter(worldNeedsReply).length;
    status.append(el("span","",unreadCount+" unread"),
-    el("span","",threadCount+(threadCount===1?" conversation":" conversations")));
+    el("span","",decisions?decisions+" to reply to":threadCount+(threadCount===1?" conversation":" conversations")));
    inbox.append(status);
    const primary=el("nav","ppw-backstage-filters");
    primary.setAttribute("aria-label","Backstage inbox views");

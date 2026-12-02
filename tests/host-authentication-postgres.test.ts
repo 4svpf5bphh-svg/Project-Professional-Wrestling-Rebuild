@@ -108,10 +108,15 @@ test("End-to-end host: two signed players, one World, independent claims and pri
    promotionId:promoA,playerId:p2},cookie1,csrf1)).status,200);
   assert.equal((await post("/api/join",{requestId:"join2",expectedRevision:2},
    cookie2,csrf2)).status,200);
+  await withWorldTransaction(db.pool,tx=>tx.query(`
+   INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id,active)
+   VALUES($1,$2,$3,false)`,[world,p1,promoB]));
   const optionsForSecond=await (await handlePpwHostApi(request("/api/session","GET",
    undefined,cookie2))).json();
   assert.deepEqual(optionsForSecond.availablePromotions.map((option:{id:string})=>option.id),[promoB],
    "A controlled company and its cash must stay out of another manager’s comparison");
+  assert.equal("startingCash" in optionsForSecond.availablePromotions[0],false,
+   "Companies formerly controlled by a player keep their private finances");
   assert.equal((await post("/api/claim",{requestId:"claim2",expectedRevision:3,
    promotionId:promoB},cookie2,csrf2)).status,200);
   const a=await (await handlePpwHostApi(request("/api/session","GET",

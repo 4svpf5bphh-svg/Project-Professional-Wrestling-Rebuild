@@ -22,6 +22,10 @@ export default defineConfig({
   const lazyEditor=Object.values(bundle).find(file=>file.type==="chunk"&&file.isDynamicEntry&&file.name==="card-editor");
   console.log("PPW initial gzip transfer bytes:",JSON.stringify({initialJs,initialCss,total:initialJs+initialCss,bookingEditor:lazyEditor?size(lazyEditor.fileName):null}));
   if(!lazyEditor||initial.has(lazyEditor.fileName))this.error("Booking editor must remain a lazy workspace");
+  for(const name of ["card-browser","persona-desk","career-desk","kayfabe-desk","world-calendar"]){
+   const workspace=Object.values(bundle).find(file=>file.type==="chunk"&&file.name===name);
+   if(!workspace||initial.has(workspace.fileName))this.error(name+" must load on demand");
+  }
   if(initialJs+initialCss>606_000)this.error("Initial shell exceeds measured V22.1 gzip transfer baseline");
  }}],
  build:{outDir:"../../dist/web",emptyOutDir:true,target:"es2022"},

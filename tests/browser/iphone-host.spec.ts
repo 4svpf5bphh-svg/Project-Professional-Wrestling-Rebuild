@@ -211,7 +211,7 @@ test("iPhone signs in and opens every department through a single drawer",async(
  await nav.getByRole("link",{name:"Contract Desk"}).click();
  await expect(page).toHaveURL(/#\/contracts$/);
  await page.getByRole("link",{name:"Book",exact:true}).click();
- await expect(page).toHaveURL(/#\/planner$/);
+ await expect(page).toHaveURL(/#\/book$/);
  await expect(page.getByRole("heading",{name:"Show Planner"})).toBeVisible();
  await page.goto("/#/home");
  await expect(nav).toBeHidden();
@@ -763,11 +763,10 @@ test("iPhone finish confirmation preserves the authored match on cancel and clea
    return result;
   };
  });
- page.once("dialog",async prompt=>{
-  expect(prompt.message()).toContain("clear the scripted cheating, weapon and referee details");
-  await prompt.dismiss();
- });
  await cleanPin.press("Enter");
+ const finishPrompt=page.getByRole("dialog",{name:"Change the finish?"});
+ await expect(finishPrompt).toContainText("clear the scripted cheating, weapon and referee details");
+ await finishPrompt.getByRole("button",{name:"Cancel",exact:true}).click();
  await expect(cleanPin).toBeFocused();
  expect(await scrollPosition()).toEqual(beforeCancel);
  await expect(page.locator("html")).toHaveAttribute("data-finish-after-change","FOREIGN_OBJECT");
@@ -789,8 +788,8 @@ test("iPhone finish confirmation preserves the authored match on cancel and clea
   finishProp:"STEEL_CHAIR",refereeSpot:"REF_BUMP",scriptedWinnerSide:"A",plannedLengthMinutes:18});
  await page.locator(".ppw-card-bar .ppw-expand").click();
  await expect(foreignObject).toHaveAttribute("aria-pressed","true");
- page.once("dialog",prompt=>prompt.accept());
  await cleanPin.click();
+ await finishPrompt.getByRole("button",{name:"Change finish",exact:true}).click();
  await expect(cleanPin).toHaveAttribute("aria-pressed","true");
  await expect(foreignObject).toHaveAttribute("aria-pressed","false");
  await expect(focused.getByLabel("Weapon used")).toHaveCount(0);
@@ -1971,14 +1970,19 @@ test("iPhone unsaved show authorship survives browser back and can be deliberate
  await expect(page.getByText("Unsaved changes")).toBeVisible();
  await openDisclosure(page,".ppw-card-edit-actions");
  await expect(page.getByRole("button",{name:"Discard unsaved edits"})).toBeVisible();
- page.once("dialog",d=>d.dismiss());
  await page.goBack();
+ await expect(page).toHaveURL(/#\/planner$/);
+ await page.goForward();
  await expect(page).toHaveURL(/#\/card$/);
  await expect(page.getByText("Unsaved changes")).toBeVisible();
+ await expect(page.getByText("26 / 120 min")).toBeVisible();
+ expect(calls.filter(method=>method==="load")).toHaveLength(1);
  expect(calls).not.toContain("save");
- page.once("dialog",d=>d.accept());
  await openDisclosure(page,".ppw-card-edit-actions");
  await page.getByRole("button",{name:"Discard unsaved edits"}).click();
+ const discard=page.getByRole("dialog",{name:"Discard unsaved edits?"});
+ await expect(discard.getByRole("button",{name:"Cancel",exact:true})).toBeFocused();
+ await discard.getByRole("button",{name:"Discard edits",exact:true}).click();
  await expect(page.getByText("Unsaved changes")).toHaveCount(0);
  await expect(page.getByText("18 / 120 min")).toBeVisible();
  await page.getByRole("button",{name:"← Back"}).click();

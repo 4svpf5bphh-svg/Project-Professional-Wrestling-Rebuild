@@ -28,7 +28,8 @@ async function measure(page:Page,open:()=>Promise<unknown>){
     sizes.cssTransferredBytes+=entry.transferSize;
    }
   }
-  return {milliseconds:Math.round(performance.now()),...sizes};
+  const paint=performance.getEntriesByType("paint").find(entry=>entry.name==="first-contentful-paint");
+  return {milliseconds:Math.round(performance.now()),firstPaintMs:paint?.startTime??null,...sizes};
  });
 }
 
@@ -58,17 +59,32 @@ try{
       path,bytes,sqlStatements,
      }));
      const requests=measuredRequests(start);
+     const idleStart=host.samples.length;
+     const idleNetwork:string[]=[];
+     const captureIdle=(request:import("@playwright/test").Request)=>
+      void idleNetwork.push(new URL(request.url()).pathname);
+     page.on("request",captureIdle);
+     await page.waitForTimeout(4000);
+     page.off("request",captureIdle);
+     const idleRequests=measuredRequests(idleStart);
      const titleStart=host.samples.length;
      const titleUrl=host.origin+"/#/championships";
      const titleDesk=page.getByRole("heading",{name:"My Champions",exact:true});
+     const titleResourceStart=await page.evaluate(()=>performance.now());
      await page.goto(titleUrl);
      await titleDesk.waitFor();
+     const titleRoute=await page.evaluate(start=>({
+      milliseconds:Math.round(performance.now()-start),
+      assets:(performance.getEntriesByType("resource") as PerformanceResourceTiming[])
+       .filter(entry=>entry.startTime>=start&&/\.(js|css)$/.test(new URL(entry.name).pathname))
+       .map(entry=>({name:new URL(entry.name).pathname,bytes:entry.encodedBodySize})),
+     }),titleResourceStart);
      await page.setViewportSize({width:320,height:844});
      await page.goto(titleUrl);
      await titleDesk.waitFor();
      const championshipRequests=measuredRequests(titleStart);
      assert.equal(championshipRequests.filter(sample=>sample.path==="/api/card").length,1);
-     samples.push({repetition,cold,warm,requests,championshipRequests});
+     samples.push({repetition,cold,warm,requests,idleSeconds:4,idleRequests,idleNetwork,championshipRequests,titleRoute});
     }finally{await context.close();}
    }
    console.log(JSON.stringify({samples,providerRequests:host.providerRequests},null,2));

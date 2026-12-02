@@ -1,5 +1,6 @@
 import type {SportingGoalKind} from "../db/promotion-sporting-goals.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
+import {confirmAction} from "./confirm-action.js";
 import {promotionBrand} from "./broadcast-identity.js";
 import {createPromotionLogo,fictionalPromotionLogoSources} from "./promotion-logo.js";
 import type {readBusinessWorkspace} from "../db/business-workspace.js";
@@ -87,9 +88,12 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    " Your weekly TV shows will be fixed to "+weekday+" at "+slotHour+
    ". Move conflicting existing bookings before the agreement starts.":"";
   const mandate=view.commercialOffers.find(o=>o.code===offerCode)?.mandateTarget;
-  if(!window.confirm("Submit this commercial offer?"+schedule+
+  if(!await confirmAction((schedule||
+   "The offer will use the terms shown for this partner.")+
    (mandate?" The 13-week mandate can reduce the guaranteed uplift or end the deal after notice.":"")+
-   (renewal?" The next term starts after the current one ends.":"")))return;
+   (renewal?" The next term starts after the current one ends.":""),{
+    title:"Submit commercial offer?",confirm:"Submit offer",
+   }))return;
   commercialBusy=true;error="";commercialNotice="";draw();
   try{
    const result=await port.signCommercial({offerCode,requestId:crypto.randomUUID(),
@@ -110,8 +114,10 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   const current=view.commercialAgreements.find(x=>x.dealId===dealId);
   if(!current||current.kind!=="BROADCAST"||current.airingDay===chosenBroadcastDay)return;
   const dayName=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][chosenBroadcastDay-1];
-  if(!window.confirm("Request "+dayName+" from your network? The network permits one approved day change per contract."+
-   " Any unsubmitted TV cards will move with the slot and need to be marked ready again."))return;
+  if(!await confirmAction("The network permits one approved day change per contract."+
+   " Any unsubmitted TV cards will move with the slot and need to be marked ready again.",{
+    title:"Request "+dayName+" from your network?",confirm:"Request change",
+   }))return;
   commercialBusy=true;error="";commercialNotice="";draw();
   try{
    const response=await port.requestBroadcastDay({dealId,requestedDay:chosenBroadcastDay,
@@ -140,10 +146,11 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
  async function approveRescue(){
   if(rescueBusy||!rescue||!rescueReceipt||!port.restructure)return;
   const names=rescue.releases.map(p=>p.name).join(", ");
-  if(!window.confirm("Confirm voluntary restructuring for "+view?.name+
-   "? This changes weekly overhead and event cadence, withdraws pending offers"+
+  if(!await confirmAction("This changes weekly overhead and event cadence, withdraws pending offers"+
    (names?", and terminates contracts for "+names:"")+
-   ". Contract settlements are paid immediately. This cannot be undone."))return;
+   ". Contract settlements are paid immediately and the resulting changes are permanent.",{
+    title:"Restructure "+view?.name+"?",confirm:"Confirm restructuring",destructive:true,
+   }))return;
   rescueBusy=true;error="";draw();
   try{
    const outcome=await port.restructure({requestId:rescueReceipt,

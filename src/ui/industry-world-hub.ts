@@ -1,3 +1,4 @@
+import {clearLegendRevealPortal} from "./legend-reveal-portal.js";
 import type {PromoterRelationsPort} from "./promoter-relations.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 import {historyBar,historyHero,historyTabs} from "./history-v22.js";
@@ -15,7 +16,7 @@ import {certifiedCareerMoment} from "../domain/certified-career-moments.js";
 import {HOT_TAG_NAME,HOT_TAG_TAGLINE,projectHotTagBroadcasterPost,dirtSheetByline} from "../domain/hot-tag-news.js";
 import {weeklyHotTagThread,weeklyEditorialAnchors,weeklyStoryPriority,weeklyDisplayHeadline} from "../domain/weekly-world-editorial.js";
 import {projectHotTagNewsWrestlerPost} from "../domain/hot-tag-wrestler-voice.js";
-import {drawLegendsVault,clearLegendRevealPortal,type LegendsVaultView} from "./legends-vault.js";
+import {drawLegendsVault,type LegendsVaultView} from "./legends-vault.js";
 import {createWrestlerCard} from "./wrestler-card.js";
 import {originalPersonaBaseline} from "../domain/portable-persona.js";
 import {promotionBrand} from "./broadcast-identity.js";

@@ -1,7 +1,7 @@
 import type {PlayerWorldOverview} from "../../../src/db/player-world-overview.js";
 import type {HostSection} from "../../../src/web/host-navigation.js";
 
-export type FirstShowStep="roster"|"contracts"|"programmes";
+export type FirstShowStep="business"|"roster"|"contracts"|"programmes";
 export interface FirstShowProgress {
  start:number;
  visited:FirstShowStep[];
@@ -13,7 +13,7 @@ export function guideStep(overview:PlayerWorldOverview,progress:FirstShowProgres
  if(!promotion||progress.done)return null;
  const latest=promotion.latestShows?.find(show=>(show.year-1)*52+show.week>=progress.start);
  if(latest)return {
-  title:"Read your first results",
+  title:"Read your results",
   text:"See the certified finishes, crowd response and business receipts in Ringside.",
   label:"Open show results",showId:latest.showId,
  };
@@ -27,6 +27,11 @@ export function guideStep(overview:PlayerWorldOverview,progress:FirstShowProgres
   title:"Your card is confirmed",
   text:"The operator starts World Lock manually. Check Home for publication, then open your certified results.",
   label:"World readiness",section:"admin" as const,
+ };
+ if(!progress.visited.includes("business"))return {
+  title:"Get to know "+promotion.name,
+  text:"Check your company standing, home market and financial outlook to decide what you can afford this week.",
+  label:"Open Business Desk",section:"business" as const,
  };
  if(!progress.visited.includes("roster"))return {
   title:"Meet your roster",

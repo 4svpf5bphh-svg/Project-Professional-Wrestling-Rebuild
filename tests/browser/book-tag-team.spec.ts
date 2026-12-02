@@ -192,12 +192,13 @@ test("iPhone books an Iron Man match with legal fall finish, minimum airtime and
  let dialog=page.getByRole("dialog",{name:"Edit match"});
  await dialog.getByRole("button",{name:"← Change cast"}).click();
  await dialog.getByRole("button",{name:"← Match or scene type"}).click();
- page.once("dialog",prompt=>prompt.dismiss());
+ const rules=page.getByRole("dialog",{name:"Change match rules?"});
  await dialog.getByRole("button",{name:"Iron Man Match"}).click();
+ await rules.getByRole("button",{name:"Cancel",exact:true}).click();
  await expect(dialog.getByRole("button",{name:"Iron Man Match"}))
   .toHaveAttribute("aria-pressed","false");
- page.once("dialog",prompt=>prompt.accept());
  await dialog.getByRole("button",{name:"Iron Man Match"}).click();
+ await rules.getByRole("button",{name:"Change rules",exact:true}).click();
  await expect(dialog.locator(".ppw-guide-rules-brief")).toContainText("physical risk");
  await expect(dialog.getByRole("button",{name:"Iron Man Match"}))
   .toHaveAttribute("aria-pressed","true");
@@ -224,8 +225,8 @@ test("iPhone books an Iron Man match with legal fall finish, minimum airtime and
   .toHaveAttribute("aria-pressed","true");
  const falls=dialog.getByRole("button",{name:"Falls Count Anywhere"});
  await falls.focus();
- page.once("dialog",prompt=>prompt.dismiss());
  await falls.press("Enter");
+ await rules.getByRole("button",{name:"Cancel",exact:true}).click();
  await expect(falls).toBeFocused();
  await expect(falls).toHaveAttribute("aria-pressed","false");
  await expect(dialog.getByRole("button",{name:"Iron Man Match"}))
@@ -236,8 +237,8 @@ test("iPhone books an Iron Man match with legal fall finish, minimum airtime and
  await expect(dialog.getByLabel("Minutes")).toHaveValue("30");
  await dialog.getByRole("button",{name:"← Change cast"}).click();
  await dialog.getByRole("button",{name:"← Match or scene type"}).click();
- page.once("dialog",prompt=>prompt.accept());
  await falls.click();
+ await rules.getByRole("button",{name:"Change rules",exact:true}).click();
  await expect(dialog.locator(".ppw-guide-rules-brief")).toContainText("physical risk");
  await dialog.getByRole("button",{name:"Continue · Select wrestlers"}).click();
  await dialog.getByRole("button",{name:"Next · Script outcome"}).click();

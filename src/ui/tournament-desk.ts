@@ -3,6 +3,7 @@ import {talentWorkspaceFrame} from "./talent-workspace-frame.js";
  * Championships workspace. No new root navigation or client polling.
  */
 import {createChoiceDialog} from "./choice-dialog.js";
+import {confirmAction} from "./confirm-action.js";
 import {roundRobinRules,tournamentBoutLabel,type TournamentFormat,type TournamentSize}
  from "../domain/tournament-bracket.js";
 import type {readTournamentWorkspace,createTournament,cancelTournament,replaceTournamentEntrant}
@@ -210,7 +211,9 @@ export async function mountTournamentDesk(root:HTMLElement,
   }
   if(t.status==="ACTIVE"&&view.canEdit){
    const cancel=button("Cancel tournament",()=>{void(async()=>{
-    if(!window.confirm("Cancel this tournament? Certified results stay on record. First remove unfinished tournament matches from planned cards."))return;
+    if(!await confirmAction("Certified results stay on record. First remove unfinished tournament matches from planned cards.",{
+     title:"Cancel this tournament?",confirm:"Cancel tournament",destructive:true,
+    }))return;
     cancel.disabled=true;
     try{
      await port.cancelTournament({requestId:crypto.randomUUID(),

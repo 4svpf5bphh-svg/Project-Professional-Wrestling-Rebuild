@@ -1,3 +1,5 @@
+import "./world-calendar.css";
+import {confirmAction} from "./confirm-action.js";
 import {eventDesign} from "./broadcast-identity.js";
 import {createPromotionLogo} from "./promotion-logo.js";
 import {promotionBrand} from "./broadcast-identity.js";
@@ -695,8 +697,10 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
      "ppw-calendar-tradition"));
    line.append(description,
     button("Edit",()=>{editing={...s};render();},!data.canEdit||busy));
-   if(s.role!=="FLAGSHIP")line.append(button("Archive",()=>{
-    if(window.confirm("Archive "+s.name+"?"))void change(s.seriesId);
+   if(s.role!=="FLAGSHIP")line.append(button("Archive",async()=>{
+    if(await confirmAction("This removes the recurring event from future scheduling.",{
+     title:"Archive "+s.name+"?",confirm:"Archive event",destructive:true,
+    }))void change(s.seriesId);
    },!data.canEdit||busy));
    manage.append(line);
   }

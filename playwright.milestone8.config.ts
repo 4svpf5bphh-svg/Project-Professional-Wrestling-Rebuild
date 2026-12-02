@@ -2,7 +2,7 @@ import {defineConfig} from "@playwright/test";
 
 export default defineConfig({
  testDir:"./tests/browser",
- testMatch:"milestone{8,9,10,11,12,14,15,16}-*.spec.ts",
+ testMatch:"milestone{8,9,10,11,12,14,15,16,17}-*.spec.ts",
  outputDir:process.env.PPW_M8_REPORT_DIR??"test-results/milestone8",
  timeout:300_000,
  expect:{timeout:15_000},

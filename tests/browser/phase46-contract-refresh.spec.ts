@@ -74,9 +74,10 @@ for(const width of [320,390]){
   await expect(page.getByRole("button",{name:"Discard unsaved edits"})).toBeVisible();
   // A manager can abandon a renewal correction without changing the saved
   // card, and the same valid offer remains available on reopening.
-  page.once("dialog",dialog=>{void dialog.accept();});
   await openDisclosure(page,".ppw-card-edit-actions");
   await page.getByRole("button",{name:"Discard unsaved edits"}).click();
+  await page.getByRole("dialog",{name:"Discard unsaved edits?"})
+   .getByRole("button",{name:"Discard edits",exact:true}).click();
   await expect(update).toBeVisible();
   expect(requests).toHaveLength(0);
   await update.click();
