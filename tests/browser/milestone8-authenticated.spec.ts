@@ -110,8 +110,9 @@ async function advance(page:Page,origin:string,week:number){
  await page.goto(origin+"/#/admin");
  await expect(page.getByRole("heading",{name:"Control Room"})).toBeVisible();
  await screenshot(page,"week-"+week+"-readiness");
+ if(baseline)page.once("dialog",dialog=>dialog.accept());
  await tap(control(page,"Advance Week"));
- await page.getByRole("dialog",{name:"Advance the shared World?"}).getByRole("button",{name:"Advance Week",exact:true}).click();
+ if(!baseline)await page.getByRole("dialog",{name:"Advance the shared World?"}).getByRole("button",{name:"Advance Week",exact:true}).click();
  await expect(page.getByText(/next playable week is ready|Week advanced/i).first()).toBeVisible({timeout:60_000});
 }
 async function assetMetrics(page:Page){

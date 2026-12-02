@@ -90,7 +90,7 @@ test("a locked weekly capacity conflict waits for fresh consent from two signed 
    }
    await page.goto(host.origin+"/#/admin");
    await page.getByRole("button",{name:"Advance Week",exact:true}).tap();
-   await page.getByRole("dialog",{name:"Advance the shared World?"}).getByRole("button",{name:"Advance Week",exact:true}).click();
+   await expect(page.getByRole("dialog",{name:"Advance the shared World?"})).toHaveCount(0);
    await expect(page.getByRole("button",{name:"See certified results"})).toBeVisible({timeout:45_000});
    expect(await read("SELECT promotion_id FROM ppw_completed_shows WHERE world_id=$1")).toEqual([{promotion_id:promotionId}]);
    expect(await read(`SELECT status FROM ppw_booking_drafts

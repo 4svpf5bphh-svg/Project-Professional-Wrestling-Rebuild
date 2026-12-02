@@ -127,8 +127,9 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
    };
    const advance=async(week:number)=>{
     await visit("admin");
+    if(baseline)page.once("dialog",dialog=>dialog.accept());
     await button(page,"Advance Week").tap();
-    await page.getByRole("dialog",{name:"Advance the shared World?"}).getByRole("button",{name:"Advance Week",exact:true}).click();
+    if(!baseline)await page.getByRole("dialog",{name:"Advance the shared World?"}).getByRole("button",{name:"Advance Week",exact:true}).click();
     await expect(page.getByText(/next playable week is ready|Week advanced/i).first()).toBeVisible({timeout:60_000});
     expect(await read("SELECT week FROM ppw_worlds WHERE world_id=$1",[worldId])).toEqual([{week:week+1}]);
    };

@@ -9,4 +9,56 @@ Active: milestone-17/premium-edition, draft PR #159; M16 released eb8756601e6c70
   - [x] The actionable signed thread confirmed the pale reply also came from the higher-specificity shell rule. The reply and archive render at all four widths. Ratings displays the pre-transfer figure and reports zero transfer separately from the ratings comparison. The focused Chromium suite passed 29 cases.
 - [x] PC0D Working connections strain floor vs UI threshold, truthful singles/opponent copy; use existing domain classification, defer numerical relationship calibration to PC2. Compact actual portraits, permitted fatigue/ability in picker using existing read/asset path, fix sticky booking action/dock crowding. First-show guide includes scheduling if no event (no automatic show creation); retain optional programme. Accessible confirmations incl manual Advance Week, no bypass. Clean remaining residual editorial copy (no compliance prose, championship champion, wrong reception band, Programme empty state, V22 badge, zero recap), preserve factual quotes and certified results. Fix deterministic sealed commercial/staff exact-tie bias with World/week/item/eligible-promotion seeded hash consistent with talent arbitration, reversed submission test; no retroactive award changes.
   - [x] Existing domain strain guidance, picker rights and price terms remain authoritative. The pure Ratings War checks include local/global tiers, exact zero-sum hundredths and viewer counts, caps and reversed input. Both PostgreSQL sealed market tests passed, including exact ties under reversed submissions. Integrated evidence remains in PC0E.
-- [ ] PC0E Complete integrated exact-candidate gate and actual mobile visual evidence (reply options, Ratings War, picker, dock, real Genesis partnership). Record remaining debt separately: no speculative global CSS rewrite or wholesale code split; PC5 measures first-desk costs. Physical iPhone Safari and standalone PWA script on authorised disposable preview, mark unverified if unavailable. No live provider calls. Check schema/rollback; no migration unless needed. Provide evidence and draft PR #159 handoff. Ask owner for release separately. PC1 not started before acceptance.
+- [ ] PC0E Exact branch-head integrated gate and independent handoff. The final hosted outcome is recorded on draft PR #159. Completed local and visual evidence (reply options, Ratings War, picker, dock, real Genesis partnership). Record remaining debt separately: no speculative global CSS rewrite or wholesale code split; PC5 measures first-desk costs. Physical iPhone Safari and standalone PWA script on authorised disposable preview, mark unverified if unavailable. No live provider calls. Check schema/rollback; no migration unless needed. Provide evidence and draft PR #159 handoff. Ask owner for release separately. PC1 not started before acceptance.
+
+  - [x] Local verification, signed evidence, workload and balance comparisons, plus schema and rollback preflight. See the results below.
+  - [ ] Exact-branch hosted integration and Genesis. Check the conclusion on the [draft PR](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/159).
+
+## Candidate evidence
+
+Application commit cab2761b030c7186dbb75a7eab84410c4e00c602. Both signed Chromium journeys passed locally. The genuine Genesis workflow also passed at that application commit. The fixture export came from original main 039a76481412df289704a5710d1622dc20f74fec with seed 20261019. [Exact application Genesis run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46991090933)
+
+The signed routes were examined at 320, 390 and 430 px and on a 1280 px desktop. The 320 px thread keeps the wrestler identity and subtitle together, wraps the Archive action, and passed the 4.5:1 reply contrast assertion. The picker shows compact portraits when the existing source is reachable and uses initials when it is unavailable. The local Commons images fell back to initials. The active booking rail clears the dock, and the confirmed rail returns to the document flow.
+
+| Signed view | Capture |
+| --- | --- |
+| Actionable Backstage conversation | [320 px](evidence/backstage-320.webp) |
+| Certified Ratings War | [320 px](evidence/ratings-war-320.webp) |
+| Booking picker and condition | [390 px](evidence/booking-picker-390.webp) |
+| Card actions above the navigation dock | [390 px](evidence/booking-dock-390.webp) |
+| Real Genesis supershow | [430 px](evidence/genesis-partnership-430.webp) |
+
+### Integrated verification
+
+Local typecheck and approved-media build passed. The unit gate passed 1,369 domain and four toolkit cases, with 244 gated skips in the domain invocation. The disposable PostgreSQL gate passed all 250 cases. The stock 52-week replay passed with the 20-second statement ceiling and one completed-show lookup at Weeks 13 and 52. The signed M8 first show and multiplayer, M9 Business, M12 recovery in both submission orders and locked capacity, M15 Forbidden Door, M16, M17 and authentic Genesis journeys passed.
+
+The earlier exact application run stopped at Chromium. Its full local reproduction exposed a legacy picker test expecting the portrait to be absent. The final test asserts compact portraits and the authorised condition metrics. The focused rerun passed. The locked-recovery test also passed after distinguishing continuation of an already-locked week from initiation of a new World Lock. The final hosted check tracks the entire matrix on the branch head. [Earlier hosted run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46991098881)
+
+### Ratings and market calibration
+
+Same-day, same-hour traction and the 0.30-per-pair and 20%-per-promotion limits govern the transfer. The candidate moves whole hundredths and conserves household share and estimated viewers within each slot. Both the 8-company stock seed 8213 and the authentic 13-company seed 20261019 certified 156 weeks. Sampled economic windows were the 13 weeks ending at weeks 13, 52 and 156. The same set of companies stayed active in each matched run. No broadcaster mandates were lost in the sampled windows.
+
+| Fixture | Week 13 cash, baseline → candidate | Week 52 cash, baseline → candidate | Week 156 cash, baseline → candidate | Week 156 TV range |
+| --- | ---: | ---: | ---: | --- |
+| Stock, 8 promotions | $31,809,678 → $31,832,144 | $54,353,392 → $54,455,209 | $119,551,011 → $119,800,723 | 0.74–6.10 → 0.74–6.12 |
+| Authentic Genesis, 13 promotions | $242,073,488 → $242,137,432 | $253,332,495 → $253,400,230 | $458,292,023 → $459,370,598 | 0.05–5.60 → 0.04–5.60 |
+
+The local/global test moves 0.04 from a 0.20 broadcast in a decisive pairing and preserves zero transfer when the available share is below one hundredth. The crowded-slot test checks 12 broadcasts, aggregate conservation, individual caps and reversed input. The sealed-market PostgreSQL replay chooses the same eligible promotion in both submission orders when its seeded rank beats the alphabetically earlier promotion. Higher salary, term and commercial score still decide unequal offers.
+
+### Local workload
+
+Matched against 899c207e5977bc674aeda6a00586931f0296d4a5 using identical World IDs, fixtures and manual operator requests. Local PostgreSQL 16, Node 24 and Chromium 156. One weekly publication per pair. Local timings include concurrent test load.
+
+| Promotions | Requests | SQL statements | Returned rows | SQL result bytes, baseline → candidate | API bytes | Publication, baseline → candidate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 4 | 576 | 635 | 115,961 → 115,981 | 940 | 2.29 → 2.44 s |
+| 8 | 4 | 982 | 2,662 | 568,504 → 568,524 | 996 | 4.19 → 2.21 s |
+| 13 | 5 | 1,366 | 4,482 | 961,222 → 961,242 | 1,176 | 4.70 → 5.10 s |
+
+The weekly read returns 20 additional encoded bytes for the World seed used in market arbitration. The Home session, Business, Planner and card reads kept the same statement, row and byte counts in each pair. Physical inserts/updates/deletes were 455/503/0 at eight promotions and 722/817/0 at thirteen in both applications. At two promotions both settled databases showed identical final per-table totals. The early counter subtraction returned 132/123/0 and 132/128/0 while the final counters agreed.
+
+Two 390 px client repetitions at 13 companies measured 204,860 → 205,271 initially encoded JavaScript/CSS bytes. Warm reloads transferred zero JavaScript or CSS bytes. First Championships transfer was 259,567 → 259,692 bytes. Backstage was 24,903 → 24,901 bytes. Returning to Roster took zero API requests. The 8-second idle samples recorded zero network requests. The measured cold Home renders were 758–1,392 ms before and 1,197–1,265 ms after. Warm was 411–1,042 ms before and 392–397 ms after. These two local repetitions do not establish a latency change or billed Neon usage.
+
+### Remaining acceptance evidence
+
+The candidate uses the M16 schema and the M16 rollback application. All 190 migration files replayed with the repeat steps defined in the integrated workflow. Chromium exercised the PWA web flow. Playwright WebKit download was blocked by HTTP 403, and the physical Safari and installed PWA script remains unverified. Production smoke, backup and rollback readiness, and billed Neon observation belong to the separately authorised release review. [Physical iPhone script](../../milestone-17-evidence/iphone-review.md)
