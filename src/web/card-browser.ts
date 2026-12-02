@@ -394,9 +394,11 @@ export async function mountGorillaPage(root:HTMLElement,scope:Scope,onBack?:()=>
  if(!root.isConnected)return;
  const call=createCardClient(scope);return mountGorillaDesk(root,{load:()=>call("gorillaWorkspace"),save:input=>call("saveGorillaShow",{...input,targetShowId:input.showId}),back:onBack??(()=>{location.hash=hostSectionHash("staff");})});
 }
-export function mountStaffPage(root:HTMLElement,scope:Scope){
+export function mountStaffPage(root:HTMLElement,scope:Scope,onBack?:()=>void){
  const call=createCardClient(scope);
- return mountStaffDesk(root,staffPort(root,scope,call));
+ const port=staffPort(root,scope,call);
+ if(onBack)port.back=onBack;
+ return mountStaffDesk(root,port);
 }
 /** Header KP route: fetch the wallet only when the player opens it. */
 export function mountKayfabePage(root:HTMLElement,scope:Scope,onBack:()=>void,
@@ -464,7 +466,7 @@ export function businessPaneForHash(hash:string){
   "#/business-events":"EVENTS","#/business-territories":"TERRITORIES"};
  return businessPanes[hash]??"OVERVIEW";
 }
-export function mountBusinessPage(root:HTMLElement,scope:Scope){
+export function mountBusinessPage(root:HTMLElement,scope:Scope,onBack?:()=>void){
  const call=createCardClient(scope);
  const isRatings=["#/business/ratings","#/ratings-war"].includes(window.location.hash);
  const startingPane=businessPaneForHash(window.location.hash);
@@ -479,7 +481,7 @@ export function mountBusinessPage(root:HTMLElement,scope:Scope){
   void mountResultsPage(root,{...scope,showId:returning.showId},
    returning.onBack??(()=>void mountResultsArchivePage(root,scope)),"results");
  }:undefined;
- const port=businessPort(root,scope,call,goBack);
+ const port=businessPort(root,scope,call,goBack??onBack);
  if(goBack)port.returnToResults=goBack;
  return mountBusinessDesk(root,port,startingPane);
 }
@@ -711,7 +713,7 @@ export async function mountResultsPage(root:HTMLElement,scope:Scope,onBack?:()=>
    return res.json();
   }
  });
- if(onBack){
+ if(onBack&&!root.querySelector(".ppw-v22-ringside-back")){
   const back=document.createElement("button");
   back.type="button";back.textContent="← Back";
   back.className="ppw-programme-action";

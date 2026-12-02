@@ -122,7 +122,12 @@ type BookingWorkspace={key:string;root:HTMLElement;dirty:boolean;scroll:number;
  controller?:BookingController};
 let bookingWorkspace:BookingWorkspace|null=null;
 const suspendedBookings=new Map<string,BookingWorkspace>();
-const directoryWorkspaces=new Map<number,{section:HostSection;scope:string;root:HTMLElement}>();
+const retainedVisits=new Map<number,{section:HostSection;scope:string;root:HTMLElement}>();
+function retainWorkspace(view:HTMLElement,section:HostSection){
+ if(!hostVisit)return;
+ if(retainedVisits.size>=6)retainedVisits.delete(retainedVisits.keys().next().value!);
+ retainedVisits.set(hostVisit.id,{section,scope:hostVisit.scope,root:view});
+}
 const hasUnsavedBooking=()=>bookingWorkspace?.dirty||
  [...suspendedBookings.values()].some(workspace=>workspace.dirty);
 function suspendBooking(){
@@ -587,11 +592,11 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   restoreHostScroll(view,priorScroll);if(moveFocus)view.focus({preventScroll:true});return;
  }
  businessWorkspace=null;
- const directory=hostVisit?directoryWorkspaces.get(hostVisit.id):undefined;
- if(directory&&directory.section===section&&directory.scope===hostVisit?.scope){
-  game.replaceChildren(directory.root);
-  restoreHostScroll(directory.root,priorScroll);
-  if(moveFocus)directory.root.focus({preventScroll:true});
+ const retained=hostVisit?retainedVisits.get(hostVisit.id):undefined;
+ if(retained&&retained.section===section&&retained.scope===hostVisit?.scope&&!backstageThread){
+  game.replaceChildren(retained.root);
+  restoreHostScroll(retained.root,priorScroll);
+  if(moveFocus)retained.root.focus({preventScroll:true});
   return;
  }
  // A fresh mounted viewport prevents slow replies from an abandoned desk
@@ -759,15 +764,14 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
     break;
    }
    case "roster":case "market":{
-    if(hostVisit){
-     if(directoryWorkspaces.size>=6)directoryWorkspaces.delete(directoryWorkspaces.keys().next().value!);
-     directoryWorkspaces.set(hostVisit.id,{section,scope:hostVisit.scope,root:view});
-    }
+    retainWorkspace(view,section);
     if(section==="roster")mountRosterPage(view,scope);else mountTalentMarketPage(view,scope);
     break;
    }
    case "career":void mountCareerPage(view,scope);break;
-   case "backstage":mountPersonaPage(view,scope,
+   case "backstage":{
+    const visit=hostVisit?.id;
+    void mountPersonaPage(view,scope,
     location.hash===backstageUnreadHash?"UNREAD":"ALL",
     backstageThread?.personId,()=>returnToPreviousScreen(backstageReturnSection),backstageThread?.conversationId,()=>{
      if(session!==currentSession)return;
@@ -775,17 +779,21 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
      const count=attention?.backstageUnreadCount??0;
      if(attention&&count>0&&count<99)attention.backstageUnreadCount=count-1;
      updateShellUnread(currentSession.overview);
-    });break;
+    }).then(mounted=>{
+     if(mounted&&view.isConnected&&hostVisit?.id===visit)retainWorkspace(view,section);
+    });
+    break;
+   }
    case "contracts":mountContractsPage(view,scope,readContractFocus(location.hash),back);break;
    case "business":case "finances":case "commercials":case "ratings-war":
    case "business-standing":case "business-activity":case "business-events":
    case "business-territories":{
-    const mounted=mountBusinessPage(view,scope);
+    const mounted=mountBusinessPage(view,scope,back);
     if(adjacentBusinessRoutes.has(section)&&location.hash!==businessRatingsHash)
      businessWorkspace={root:view,session:currentSession,mounted,enteredAt:Date.now()};
     break;
    }
-   case "staff":mountStaffPage(view,scope);break;
+   case "staff":mountStaffPage(view,scope,back);break;
    case "gorilla":mountGorillaPage(view,scope,back);break;
    case "industry":
    case "promotions":
@@ -877,7 +885,7 @@ async function loadSession(){
  closeCinematic();closeAccountProfile();
  document.querySelector(".ppw-launch-splash")?.remove();
  pendingBackstageThread=null;pendingLegends=null;
- suspendBooking();directoryWorkspaces.clear();
+ suspendBooking();retainedVisits.clear();
  lastRenderedSection=null;backstageReturnSection="home";hostVisit=null;worldWorkspace=null;businessWorkspace=null;
  clearBookingFocus();clearTitleChallengeFocus();clearLegendRevealPortal();
  document.querySelectorAll(".ppw-profile-overlay").forEach(overlay=>overlay.remove());

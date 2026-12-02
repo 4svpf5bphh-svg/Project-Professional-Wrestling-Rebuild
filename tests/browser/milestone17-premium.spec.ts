@@ -58,7 +58,7 @@ test("a signed new manager compares promotions, books, confirms and reads certif
     await guide.getByRole("button",{name:"Open Business Desk"}).click();
     await expect(page.getByRole("heading",{name:"Business",exact:true})).toBeVisible();
     await capture("business");
-    await page.goBack();
+    await page.getByRole("button",{name:"← Back",exact:true}).click();
     await guide.getByRole("button",{name:"View roster"}).click();
     const search=page.getByRole("searchbox").first();
     await search.fill("Shelley");
@@ -69,6 +69,12 @@ test("a signed new manager compares promotions, books, confirms and reads certif
     await capture("dossier");
     await page.keyboard.press("Escape");
     await expect(search).toHaveValue("Shelley");
+    await page.goBack();
+    await expect(guide.getByRole("button",{name:"Open Contract Desk"})).toBeVisible();
+    const returnStart=host.samples.length;
+    await page.goForward();
+    await expect(search).toHaveValue("Shelley");
+    expect(host.samples.length).toBe(returnStart);
     await page.goBack();
     await guide.getByRole("button",{name:"Open Contract Desk"}).click();
     await expect(page.getByRole("heading",{name:"Contract Desk",exact:true})).toBeVisible();

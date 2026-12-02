@@ -193,3 +193,10 @@ Append concise factual checkpoints in chronological order, with milestone/slice,
 - Home and the notification bell mirror successful acknowledgements in the signed overview. Book, Backstage and the contract queues open directly from their notices. Pending negotiations stay distinct from fresh expiry action, and an agreed future term still shows a real gap in remaining dates when applicable.
 - Split Home from the feature imports and deferred additional independent workspaces. Latest production build measured 47,646 JavaScript and 150,476 CSS gzip bytes at initial entry. The sole remaining authored CSS data URI is the small select chevron. Both Home art assets were already static on released M16.
 - The integrated local verification and matched workload recordings are in progress. The earlier focused checkpoint passed 21 browser and 11 PostgreSQL cases. Signed M15 and M16 journeys passed on disposable fixtures. WebKit download returned HTTP 403 from the configured mirrors. Physical iPhone and billed Neon evidence remain open. No schema migration or release action in M17.
+
+
+## 2026-12-02 — M17 contextual return and acceptance preparation
+
+- Parent `dc7c82f12e6d16d0074d10561f60d88820faf22b`. Business and Staff use the actual previous screen. Backstage keeps the selected conversation and inbox filters on a return visit. The signed walkthrough checks retained roster search after Back and Forward, including no second roster request. Ringside keeps its own Back control on a rendered show.
+- Full unit verification passed 1,368 domain and four toolkit cases. The 243 database-gated domain cases are exercised separately. Updated the shell tests to expect the same three unread messages displayed in Backstage, instead of one inbox category. Exact application replay and visual evidence are in progress.
+- Added the [physical iPhone acceptance script](../milestone-17-evidence/iphone-review.md). The candidate uses the released schema and the same manual operator. No production action.
