@@ -286,10 +286,11 @@ export async function planNextWorldResolutionAction(
    const pending=await withWorldTransaction(pool,async tx=>{
     const rows=await tx.query<{outstanding:boolean}>(`
       SELECT (
-       EXISTS(SELECT 1 FROM ppw_contract_offers WHERE world_id=$1 AND status='PENDING')
+       EXISTS(SELECT 1 FROM ppw_contract_offers WHERE world_id=$1 AND status='PENDING'
+        AND coalesce(final_week_index,submitted_week_index)<=$2)
        OR EXISTS(SELECT 1 FROM ppw_contract_renewal_proposals WHERE world_id=$1 AND status='PENDING')
        OR EXISTS(SELECT 1 FROM ppw_contract_date_requests WHERE world_id=$1 AND status='PENDING')
-      ) AS outstanding`,[worldId]);
+      ) AS outstanding`,[worldId,(ready.year-1)*52+ready.week-1]);
     return rows[0]!.outstanding;
    });
    action=pending?"RESOLVE_CONTRACTS":"PUBLISH_WEEK";

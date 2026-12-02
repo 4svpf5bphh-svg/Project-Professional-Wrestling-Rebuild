@@ -173,10 +173,11 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
         throw new Error("World week has unresolved schedule conflicts");
       // No certified World can bypass unsettled wrestler negotiations.
       const outstanding=await tx.query<{pending:boolean}>(`
-       SELECT (EXISTS(SELECT 1 FROM ppw_contract_offers WHERE world_id=$1 AND status='PENDING')
+       SELECT (EXISTS(SELECT 1 FROM ppw_contract_offers WHERE world_id=$1 AND status='PENDING'
+        AND coalesce(final_week_index,submitted_week_index)<=$2)
         OR EXISTS(SELECT 1 FROM ppw_contract_renewal_proposals WHERE world_id=$1 AND status='PENDING')
         OR EXISTS(SELECT 1 FROM ppw_contract_date_requests WHERE world_id=$1 AND status='PENDING'))
-        AS pending`,[input.worldId]);
+        AS pending`,[input.worldId,weekIndex]);
       if(outstanding[0]!.pending)throw new Error("Contract desk negotiations must resolve before World rollover");
       // One atomic, idempotent publication of completed World news; no new cron.
       // If news publishing fails the entire Week rollover rolls back.

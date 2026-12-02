@@ -442,6 +442,8 @@ function contractPort(call:ReturnType<typeof createCardClient>,
    call("cancelContractDates",{requestId,expectedRevision,dateRequestId}),
   renewal:({requestId,expectedRevision,contractId,delegation})=>
    call("renewContract",{requestId,expectedRevision,contractId,delegation}),
+  reviseFinalOffer:({requestId,expectedRevision,personId,finalOfferId,terms})=>
+   call("submitContractOffer",{requestId,expectedRevision,personId,finalOfferId,terms}),
   negotiatedRenewal:({requestId,expectedRevision,personId,sourceContractId,terms})=>
    call("submitContractOffer",{requestId,expectedRevision,personId,sourceContractId,terms}),
   withdrawRenewal:({requestId,expectedRevision,proposalId})=>

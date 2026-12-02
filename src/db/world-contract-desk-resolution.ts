@@ -32,7 +32,7 @@ export async function settlePendingWorldContracts(pool:TransactionPool,input:Con
   const current=(input.year-1)*52+input.week-1;
   const people=await tx.query<{person_id:string}>(`
    SELECT DISTINCT person_id FROM ppw_contract_offers
-   WHERE world_id=$1 AND status='PENDING' AND submitted_week_index<=$2
+   WHERE world_id=$1 AND status='PENDING' AND coalesce(final_week_index,submitted_week_index)<=$2
    ORDER BY person_id LIMIT $3`,[input.worldId,current,batchSize]);
   const renewals=await tx.query<{proposal_id:string;promotion_id:string}>(`
    SELECT proposal_id,promotion_id FROM ppw_contract_renewal_proposals
@@ -88,10 +88,11 @@ export async function settlePendingWorldContracts(pool:TransactionPool,input:Con
  if(!answered){
   const pending=await withWorldTransaction(pool,async tx=>{
    const results=await tx.query<{outstanding:boolean}>(`
-    SELECT (EXISTS(SELECT 1 FROM ppw_contract_offers WHERE world_id=$1 AND status='PENDING')
+    SELECT (EXISTS(SELECT 1 FROM ppw_contract_offers WHERE world_id=$1 AND status='PENDING'
+      AND coalesce(final_week_index,submitted_week_index)<=$2)
      OR EXISTS(SELECT 1 FROM ppw_contract_renewal_proposals WHERE world_id=$1 AND status='PENDING')
      OR EXISTS(SELECT 1 FROM ppw_contract_date_requests WHERE world_id=$1 AND status='PENDING')
-    ) AS outstanding`,[input.worldId]);
+    ) AS outstanding`,[input.worldId,(input.year-1)*52+input.week-1]);
    return results[0]!.outstanding;
   });
   if(pending)throw new Error("Pending contract negotiations remain unresolved");

@@ -417,6 +417,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   return submitContractOfferAsActor(context,{worldId,promotionId,requestId,
    expectedRevision,personId:id("personId"),
    sourceContractId:source as string|null|undefined,
+   finalOfferId:p.finalOfferId===undefined?undefined:id("finalOfferId"),
    terms:terms as import("../domain/contract-economics.js").OfferTerms});
  }
  if(method==="requestContractDates"){

@@ -472,10 +472,11 @@ export async function withdrawRenewalAsActor(
 
 /** Original manual human recruitment/renegotiation with verified controller identity. */
 export async function submitContractOfferAsActor(context:WorldApiContext,
- input:WorldMutationInput & {promotionId:string;personId:string;sourceContractId?:string|null;terms:OfferTerms}){
+ input:WorldMutationInput & {promotionId:string;personId:string;sourceContractId?:string|null;terms:OfferTerms;finalOfferId?:string}){
  validate(context.actor.playerId,"actor");validateMutation(input);
  validate(input.promotionId,"promotion");validate(input.personId,"wrestler");
  if(input.sourceContractId!=null)validate(input.sourceContractId,"source contract");
+ if(input.finalOfferId!==undefined)validate(input.finalOfferId,"final offer");
  return submitManualContractOffer(context.pool,{...input,playerId:context.actor.playerId});
 }
 export async function withdrawContractOfferAsActor(context:WorldApiContext,
