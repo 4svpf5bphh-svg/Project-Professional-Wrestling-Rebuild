@@ -246,7 +246,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
     const terms=[
      t.family?title(t.family):null,
      typeof t.termWeeks==="number"?t.termWeeks+" weeks":null,
-     typeof t.dateEntitlement==="number"?(t.family==="EXCLUSIVE"?"Exclusive":t.dateEntitlement+" dates"):null,
+     typeof t.dateEntitlement==="number"&&t.family!=="EXCLUSIVE"?t.dateEntitlement+" dates":null,
      typeof t.weeklyGuarantee==="number"?money(t.weeklyGuarantee)+"/week":null,
      typeof t.appearanceFee==="number"&&t.appearanceFee>0?money(t.appearanceFee)+"/appearance":null,
      typeof t.signingBonus==="number"&&t.signingBonus>0?money(t.signingBonus)+" signing bonus":null
@@ -275,6 +275,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
       ];
       if(t.family!=="ONE_OFF")fields.unshift(["weeklyGuarantee","Weekly guarantee"]);
       if(t.family!=="EXCLUSIVE")fields.unshift(["appearanceFee","Appearance fee"]);
+      const form=el("div","ppw-contract-renegotiate-fields");
       const inputs=fields.map(([key,label])=>{
        const field=document.createElement("label");
        field.textContent=label;
@@ -282,10 +283,10 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
        input.type="number";input.min=String(t[key]);input.max="1000000000";input.step="1";
        input.value=String(draft[key]);input.required=true;
        input.addEventListener("input",()=>{draft[key]=input.valueAsNumber;clear("final:"+o.offer_id);});
-       field.append(input);panel.append(field);
+       field.append(input);form.append(field);
        return input;
       });
-      panel.append(btn("Submit final terms",()=>{
+      panel.append(form,btn("Submit final terms",()=>{
        if(inputs.some(input=>!input.reportValidity()))return;
        void action("final:"+o.offer_id,m=>revise({...m,personId:o.person_id,finalOfferId:o.offer_id,terms:draft}),
         "Private final offer submitted.");

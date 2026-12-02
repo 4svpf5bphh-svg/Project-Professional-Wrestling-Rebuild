@@ -1,3 +1,4 @@
+import {setSportingGoalAsActor} from "../api/world-service.js";
 import {titleVacancyReasons} from "../db/championship-vacancies.js";
 import {setSharedDarkWeekConsent} from "../db/shared-dark-week.js";
 import {isCareerApproach} from "../domain/career-project.js";
@@ -342,6 +343,12 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  }
  if(method==="restructurePromotion")
   return restructurePromotionAsActor(context,{worldId,promotionId,requestId,expectedRevision});
+ if(method==="setSportingGoal"){
+  if((p.goal!==null&&p.goal!=="TV"&&p.goal!=="GATE")||typeof p.targetWeeks!=="number")
+   throw new Error("Invalid sporting goal");
+  return setSportingGoalAsActor(context,{worldId,promotionId,requestId,expectedRevision,
+   goal:p.goal,targetWeeks:p.targetWeeks});
+ }
  if(method==="setSpendingPlan"){
   const values=[p.weeklyWageLimit,p.showTalentLimit,p.cashReserve];
   if(values.some(v=>typeof v!=="number"||!Number.isSafeInteger(v)||

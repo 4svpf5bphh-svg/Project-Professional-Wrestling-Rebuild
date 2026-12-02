@@ -1,3 +1,4 @@
+import {settleBroadcasterMandates} from "./broadcaster-mandate-settlement.js";
 /** Expire contracts and prepare AI commercial choices inside the existing
  * certified weekly rollover. The canonical recurring-finance SQL has ALREADY
  * paid weekIndex when this runs. New agreements affect only the following week.
@@ -173,6 +174,7 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
  // Close the exact ending week's active deals AFTER the week's financial credit.
  // This also restores the original income and reach baselines, without
  // reverting legitimate territory awareness earned while the deal was live.
+ await settleBroadcasterMandates(tx,worldId,year,week,networks);
  const expired=await tx.query<{promotion_id:string;kind:string;deal_id:string;offer_code:string}>(`
  WITH closing AS (
   UPDATE ppw_commercial_deals d SET status='EXPIRED'
@@ -281,7 +283,7 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
  type Proposal={deal_id:string;promotion_id:string;kind:string;offer_code:string;
   baseline_income:number;agreed_income:number;baseline_reach:number|null;
   agreed_reach:number|null;start_week_index:number;end_week_index:number;source:"AI";
-  airing_day:number|null;airing_hour:number|null};
+  airing_day:number|null;airing_hour:number|null;mandate_target:number|null};
  const proposals:Proposal[]=[];
  // Human and AI bidders share one finite World inventory. Rank eligible AI
  // bidders by the actual audience each partner values, not promotion ID.
@@ -318,7 +320,8 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
     (p.recentShowDay&&p.recentShowDay>=1&&p.recentShowDay<=7?
      p.recentShowDay:COMMERCIAL_COMPANIES[choice.code]?.preferredDay??6):null,
    airing_hour:kind==="BROADCAST"?
-    Number(COMMERCIAL_COMPANIES[choice.code]?.airtime.slice(0,2)??"20"):null});
+    Number(COMMERCIAL_COMPANIES[choice.code]?.airtime.slice(0,2)??"20"):null,
+   mandate_target:choice.mandateTarget??null});
  }
  if(proposals.length){
   // Insert strictly before applying amounts; WHERE status active filters out
@@ -327,15 +330,15 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
    agreed_income:string;agreed_reach:number|null}>(`
    INSERT INTO ppw_commercial_deals(world_id,deal_id,promotion_id,kind,offer_code,
     status,baseline_income,agreed_income,baseline_reach,agreed_reach,
-    start_week_index,end_week_index,source,exclusive_rights,airing_day,airing_hour)
+    start_week_index,end_week_index,source,exclusive_rights,airing_day,airing_hour,mandate_target)
    SELECT $1,x.deal_id,x.promotion_id,x.kind,x.offer_code,'ACTIVE',
     x.baseline_income,x.agreed_income,x.baseline_reach,x.agreed_reach,
-    x.start_week_index,x.end_week_index,x.source,true,x.airing_day,x.airing_hour
+    x.start_week_index,x.end_week_index,x.source,true,x.airing_day,x.airing_hour,x.mandate_target
    FROM jsonb_to_recordset($2::jsonb) AS x(
     deal_id text,promotion_id text,kind text,offer_code text,
     baseline_income bigint,agreed_income bigint,baseline_reach double precision,
     agreed_reach double precision,start_week_index integer,end_week_index integer,
-    source text,airing_day smallint,airing_hour smallint)
+    source text,airing_day smallint,airing_hour smallint,mandate_target double precision)
    ON CONFLICT DO NOTHING
    RETURNING promotion_id,kind,agreed_income::text,agreed_reach
   `,[worldId,JSON.stringify(proposals)]);

@@ -614,6 +614,7 @@ function businessPort(root:HTMLElement,scope:Scope,
   signCommercial:input=>call("signCommercial",input),
   requestBroadcastDay:input=>call("requestBroadcastDay",input),
   setSpendingPlan:input=>call("setSpendingPlan",{...input}),
+  setSportingGoal:input=>call("setSportingGoal",input),
   previewRestructure:()=>call("previewRestructure"),
   restructure:input=>call("restructurePromotion",input),
   openKayfabe:()=>mountKayfabeDesk(root,{

@@ -1,3 +1,4 @@
+import {setSportingGoal,type SportingGoalKind} from "../db/promotion-sporting-goals.js";
 import {vacatePromotionChampionship,type VacateChampionshipInput} from "../db/championship-vacancies.js";
 import {saveCareerProject,type CareerProjectEdit} from "../db/career-projects.js";
 import {readBackstagePromiseBook,type PromiseBookCursor,type PromiseBookView} from "../db/backstage-promise-book.js";
@@ -100,6 +101,11 @@ export async function businessAsActor(context:WorldApiContext,
   playerId:context.actor.playerId});
 }
 /** Owner allocations do not change finance settlement or invent spend. */
+export async function setSportingGoalAsActor(context:WorldApiContext,
+ input:WorldMutationInput&{promotionId:string;goal:SportingGoalKind|null;targetWeeks:number}){
+ validate(context.actor.playerId,"actor");validateMutation(input);validate(input.promotionId,"promotion");
+ return setSportingGoal(context.pool,{...input,playerId:context.actor.playerId});
+}
 export async function spendingPlanAsActor(context:WorldApiContext,
  input:{worldId:string;promotionId:string;requestId:string;
  expectedRevision:number;weeklyWageLimit:number;showTalentLimit:number;

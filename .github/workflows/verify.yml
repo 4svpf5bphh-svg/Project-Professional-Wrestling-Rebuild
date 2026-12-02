@@ -966,6 +966,12 @@ jobs:
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0181_concurrent_ai_programmes.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0182_wrestler_personality_messages.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0182_wrestler_personality_messages.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0183_financial_administration.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0183_financial_administration.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0184_broadcaster_mandates.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0184_broadcaster_mandates.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0185_sporting_goals.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0185_sporting_goals.sql
       - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
         env:
           PGPASSWORD: ppw_test
@@ -987,6 +993,7 @@ jobs:
           PPW_M12_REVERSE_OFFERS=1 node scripts/ppw.mjs playtest milestone12-recovery.spec.ts
           node scripts/ppw.mjs playtest milestone12-capacity.spec.ts
           node scripts/ppw.mjs playtest milestone12-mobile.spec.ts
+          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-industry" node scripts/ppw.mjs playtest milestone14-industry.spec.ts
           node scripts/ppw.mjs playtest milestone10-fans-decide.spec.ts
           node scripts/ppw.mjs playtest milestone11-making-stars.spec.ts
           node scripts/ppw.mjs playtest milestone11-career-commitment.spec.ts

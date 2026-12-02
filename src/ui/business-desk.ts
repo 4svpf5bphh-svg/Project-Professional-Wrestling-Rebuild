@@ -1,3 +1,4 @@
+import type {SportingGoalKind} from "../db/promotion-sporting-goals.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 import {promotionBrand} from "./broadcast-identity.js";
 import {createPromotionLogo,fictionalPromotionLogoSources} from "./promotion-logo.js";
@@ -20,6 +21,7 @@ export interface BusinessPort{
  renamePromotion?(name:string):Promise<{name:string;changed:boolean}>;
  signCommercial?(input:{requestId:string;expectedRevision:number;offerCode:string}):Promise<unknown>;
  requestBroadcastDay?(input:{requestId:string;expectedRevision:number;dealId:string;requestedDay:number}):Promise<unknown>;
+ setSportingGoal?(input:{goal:SportingGoalKind|null;targetWeeks:number;requestId:string;expectedRevision:number}):Promise<unknown>;
  setSpendingPlan?(input:PromotionSpendingPlan&{requestId:string;expectedRevision:number}):Promise<unknown>;
  previewRestructure?():Promise<RescueView|null>;
  openKayfabe?():void;
@@ -50,7 +52,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   rescueReceipt:string|null=null,
   pane:"OVERVIEW"|"FINANCES"|"STANDING"|"ACTIVITY"|"EVENTS"|"TERRITORIES"|"COMMERCIAL"|"RATINGS"=initialPane,
   selectedRatingsRivalId:string|null=null,
-  commercialBusy=false,commercialNotice="",requestingDayFor:string|null=null,
+  goalBusy=false,commercialBusy=false,commercialNotice="",requestingDayFor:string|null=null,
   chosenBroadcastDay=5,renaming=false,renameBusy=false,
   commercialKind:"BROADCAST"|"SPONSOR"="BROADCAST",
   spendingExpanded=false;
@@ -62,16 +64,32 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   catch(e){error=e instanceof Error?e.message:"Cannot load your finances";}
   finally{loading=false;draw();}
  }
+ async function saveSportingGoal(goal:SportingGoalKind|null,targetWeeks:number){
+  if(!view||!port.setSportingGoal||goalBusy)return;
+  goalBusy=true;error="";
+  try{
+   const result=await port.setSportingGoal({goal,targetWeeks,requestId:crypto.randomUUID(),expectedRevision:view.worldRevision});
+   if((result as {status?:string})?.status==="STALE")throw new Error("The World changed. Review your current sporting goal.");
+   await refresh();
+  }catch(err){error=err instanceof Error?err.message:"The sporting goal could not be saved.";}
+  finally{goalBusy=false;draw();}
+ }
  async function acceptCommercial(offerCode:string){
   if(commercialBusy||!port.signCommercial||!view)return;
   const term=COMMERCIAL_COMPANIES[offerCode];
-  const weekday=term?.preferredDay?
-   ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][term.preferredDay-1]:null;
+  const currentWeek=(view.year-1)*52+view.week-1;
+  const renewal=view.commercialAgreements.find(d=>d.offerCode===offerCode&&d.endWeekIndex===currentWeek);
+  const slotDay=renewal?.airingDay??term?.preferredDay;
+  const slotHour=renewal?.airingHour!=null?String(renewal.airingHour).padStart(2,"0")+":00":term?.airtime;
+  const weekday=slotDay?
+   ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][slotDay-1]:null;
   const schedule=offerCode.startsWith("BROADCAST_")&&weekday?
-   " Your weekly TV shows will be fixed to "+weekday+" at "+term.airtime+
+   " Your weekly TV shows will be fixed to "+weekday+" at "+slotHour+
    ". Move conflicting existing bookings before the agreement starts.":"";
-  if(!window.confirm("Submit this commercial offer? Signed terms apply until the agreement ends."+
-   schedule+" The offer cannot be replaced early."))return;
+  const mandate=view.commercialOffers.find(o=>o.code===offerCode)?.mandateTarget;
+  if(!window.confirm("Submit this commercial offer?"+schedule+
+   (mandate?" The 13-week mandate can reduce the guaranteed uplift or end the deal after notice.":"")+
+   (renewal?" The next term starts after the current one ends.":"")))return;
   commercialBusy=true;error="";commercialNotice="";draw();
   try{
    const result=await port.signCommercial({offerCode,requestId:crypto.randomUUID(),
@@ -538,6 +556,46 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      "Current cash-runway estimate: "+view.runwayWeeks.toFixed(1)+
       " weeks at the recently observed rate. This is not a deadline or a Game Over."));
    root.append(overview);
+   if(port.setSportingGoal){
+    const goal=view.sportingGoal;
+    const now=(view.year-1)*52+view.week-1;
+    const panel=document.createElement("details");
+    panel.className="ppw-business-panel";panel.open=!!goal;
+    panel.append(el("summary","","Your 13-week sporting goal"));
+    const text={TV:"TV crowd response of 70 or higher",GATE:"Positive certified event margin"};
+    if(goal){
+     const stillOpen=now<=goal.startWeekIndex+12;
+     panel.append(el("p","",""+goal.completedWeeks+" of "+goal.targetWeeks+" qualifying weeks · "+text[goal.kind]),
+      el("p","ppw-business-muted",goal.completedWeeks>=goal.targetWeeks?"Goal achieved.":
+       stillOpen?(goal.startWeekIndex+13-now)+" weeks left.":"Goal ended."),
+      button("Clear goal",()=>void saveSportingGoal(null,0),goalBusy));
+    }else{
+     const kind=document.createElement("select");
+     kind.setAttribute("aria-label","Sporting goal");
+     for(const [value,label] of Object.entries(text)){
+      const option=el("option","",label) as HTMLOptionElement;option.value=value;kind.add(option);
+     }
+     const target=document.createElement("input");
+     target.type="number";target.min="1";target.max="13";target.step="1";target.value="6";target.required=true;
+     const field=el("label","","Qualifying weeks");field.append(target);
+     panel.append(kind,field,button("Set sporting goal",()=>{
+      if(target.reportValidity())void saveSportingGoal(kind.value as SportingGoalKind,target.valueAsNumber);
+     },goalBusy));
+    }
+    root.append(panel);
+   }
+   if(view.administration){
+    const plan=el("section","ppw-business-panel");
+    const active=view.administration.sinceWeek!==null;
+    plan.append(el("h2","",active?"Financial administration":"Insolvency warning"),
+     el("p","ppw-business-muted",active?
+      "New signing bonuses are paused. Choose a lower-cost venue where one is available. Existing deals are paid on schedule.":
+      view.administration.lossWeeks+" consecutive insolvent operating weeks. Administration begins at six."),
+     el("p","ppw-business-muted","Review weekly payroll and book a smaller venue to rebuild cash. "+
+      "A positive cash balance and three sustainable operating weeks clear administration."));
+    if(active)plan.append(el("strong","",view.administration.recoveryWeeks+" of 3 recovery weeks"));
+    root.append(plan);
+   }
    const cards=el("section","ppw-business-grid");
    cards.append(metric("HOME TERRITORY",view.homeMarketName??"Not designated"),
     metric("BROADCAST REACH",view.mediaReach==null?"Not reported":
@@ -1156,6 +1214,9 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     section.append(premium);
    }
    const current=view.commercialAgreements.filter(d=>d.kind===commercialKind);
+   if(commercialKind==="BROADCAST"&&view.mandateCancellation)
+    section.append(el("p","ppw-business-runway-warning",
+     commercialCompanyName(view.mandateCancellation)+" ended its agreement after the cure period. Review new offers below."));
    if(current.length)section.append(el("h3","","Your partner"));
    for(const deal of current){
     const item=el("article","ppw-commercial-offer");
@@ -1197,7 +1258,23 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      item.append(line);
     }
     item.append(el("strong","",
-     money(deal.weeklyIncome)+" weekly guarantee"));
+     money(deal.currentWeeklyIncome??deal.weeklyIncome)+" weekly guarantee"));
+    if(deal.mandateTarget){
+     const progress=deal.mandateProgress;
+     const state=progress?.stage??"ON_TRACK";
+     const heading=state==="WARNING"?"Mandate warning":state==="PROBATION"?"Network probation":
+      state==="NOTICE"?"Contract notice":"13-week network mandate";
+     const mandate=el("div","ppw-commercial-partner-review");
+     mandate.append(el("strong","",heading),
+      el("small","",String(progress?.delivered??0)+" of "+String(progress?.scheduled??0)+
+       " scheduled episodes have reached "+formatTvRating(deal.mandateTarget)+". Target is 75%."));
+     if(state==="WARNING")mandate.append(el("small","","Meet the target in the next review window to avoid probation."));
+     if(state==="PROBATION"||state==="NOTICE")mandate.append(el("small","",
+      "Probation pays half the guaranteed uplift. Meet the delivery target to restore full pay."));
+     if(state==="NOTICE")mandate.append(el("small","",
+      "The network can end the agreement after at least four weeks and two scheduled episodes unless delivery recovers."));
+     item.append(mandate);
+    }
     item.append(el("small","ppw-commercial-status",
      Math.max(0,deal.endWeekIndex-now+1)+" weeks left on this agreement"));
     const uplift=deal.weeklyIncome-deal.baselineIncome;
@@ -1251,8 +1328,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    marketBody.append(el("p","ppw-commercial-world-note",
     "Partners are exclusive in this World. Stronger audiences attract better offers."));
    for(const [code,identity] of brands){
-    if(current.some(d=>d.offerCode===code))continue;
-    const reserved=(view.partnerInventory??[]).find(d=>d.offerCode===code);
+    if(current.some(d=>d.offerCode===code&&d.endWeekIndex>now))continue;
+    const reserved=(view.partnerInventory??[]).find(d=>d.offerCode===code&&d.endWeekIndex>now);
     const offer=view.commercialOffers.find(d=>d.code===code);
     const qualified=(view.commercialQualified??view.commercialOffers).find(d=>d.code===code);
     const offeredReach=view.mediaReach==null?null:Math.min(100,
@@ -1269,30 +1346,38 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      item.append(el("span","ppw-commercial-status",
       "Exclusive partner of "+reserved.promotionName+" · "+
       Math.max(0,reserved.endWeekIndex-now+1)+" weeks remaining"));
-    }else if(current.length){
+    }else if(current.some(d=>d.endWeekIndex>now)){
      item.append(el("span","ppw-commercial-status",
       "Your current "+(commercialKind==="BROADCAST"?"network":"sponsor")+
       " agreement runs until expiry"));
     }else if(offer){
      item.append(el("strong","",money(offer.weeklyIncome)+"/week · "+
       offer.termWeeks+" weeks"));
-     const baseline=offer.kind==="BROADCAST"?view.weeklyMediaIncome:view.weeklySponsorIncome;
+     const ending=current.find(d=>d.endWeekIndex===now);
+     const baseline=ending?.baselineIncome??(offer.kind==="BROADCAST"?view.weeklyMediaIncome:view.weeklySponsorIncome);
      if(baseline!==null){
       const change=offer.weeklyIncome-baseline;
       item.append(el("small","",change===0?"Same income as your current weekly rate":
        money(Math.abs(change))+(change>0?" more":" less")+" each week for the term"));
      }
      if(offer.kind==="BROADCAST"){
+      const renewal=ending?.offerCode===code?ending:undefined;
+      const offeredDay=renewal?.airingDay??identity.preferredDay;
+      const offeredHour=renewal?.airingHour===null||renewal?.airingHour===undefined?
+       identity.airtime:String(renewal.airingHour).padStart(2,"0")+":00";
       item.append(el("span","ppw-commercial-slot",
-       "Contracted weekly slot: "+(day[identity.preferredDay-1]??"weekly")+
-       " at "+identity.airtime+" · Rating target "+
+       "Contracted weekly slot · "+(day[offeredDay-1]??"weekly")+
+       " at "+offeredHour+" · Rating target "+
        broadcasterRatingTarget(code,view.tier,offeredReach).toFixed(2)));
       item.append(el("span","ppw-commercial-slot",
        "+"+Math.round(offer.reachIncrease)+" distribution reach"));
+      if(offer.mandateTarget)item.append(el("p","ppw-muted",
+       "Every 13 weeks, 75% of scheduled episodes must air on time and reach "+
+       formatTvRating(offer.mandateTarget)+". A missed review triggers a warning. Repeated misses can halve the uplift, then end the agreement after notice and a cure period."));
      }else item.append(el("small","ppw-commercial-slot",identity.preference));
      item.append(el("small","",offer.obligation));
      if(port.signCommercial){
-      const sign=button(commercialBusy?"Negotiating…":"Sign "+identity.name,
+      const sign=button(commercialBusy?"Negotiating…":ending?"Bid for next term":"Sign "+identity.name,
        ()=>void acceptCommercial(code));
       sign.dataset.ppwAction="primary";
       (sign as HTMLButtonElement).disabled=commercialBusy;

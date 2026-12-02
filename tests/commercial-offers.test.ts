@@ -29,7 +29,7 @@ test("one earned broadcaster tradeoff and sensible sponsorship, with capped init
  assert.deepEqual(options.map(x=>x.termWeeks),[26,26,13,26]);
 });
 test("major terms require sustained genuine results and national standing",()=>{
- const strong={...settled,tier:"NATIONAL",completedShows:10,averageCrowd:78};
+ const strong={...settled,tier:"NATIONAL",completedShows:10,averageCrowd:78,recentTvEpisodes:2,averageTvRating:1.35};
  const offers=commercialOffers(strong);
  assert.deepEqual(offers.filter(x=>["BROADCAST_STABLE","BROADCAST_GROWTH",
   "BROADCAST_TV","SPONSOR_LOCAL","SPONSOR_PARTNER"].includes(x.code))
@@ -45,7 +45,7 @@ test("major terms require sustained genuine results and national standing",()=>{
 
 test("fictional sponsor and broadcaster identities keep their economics separate",()=>{
  const offers=commercialOffers({...settled,completedShows:12,averageCrowd:84,
-  tier:"GLOBAL"});
+  tier:"GLOBAL",recentTvEpisodes:4,averageTvRating:3.1});
  assert.equal(new Set(offers.map(x=>x.name)).size,offers.length);
  assert.ok(offers.length>=11);
  assert.equal(offers.find(x=>x.code==="SPONSOR_LOCAL")?.name,"Jack's Crematorium");
@@ -70,7 +70,7 @@ test("long-term broadcasters saturate at 100 rather than blocking demand in late
 
 test("verified TV ratings strengthen partner terms, poor ratings close premium doors",()=>{
  const baseline=commercialOffers({...settled,tier:"NATIONAL",
-  completedShows:10,averageCrowd:78});
+  completedShows:10,averageCrowd:78,recentTvEpisodes:2,averageTvRating:1.35});
  const great=commercialOffers({...settled,tier:"NATIONAL",
   completedShows:10,averageCrowd:78,recentTvEpisodes:4,averageTvRating:2.2});
  const bad=commercialOffers({...settled,tier:"NATIONAL",
@@ -78,6 +78,8 @@ test("verified TV ratings strengthen partner terms, poor ratings close premium d
  assert.ok(great.find(x=>x.code==="BROADCAST_TV")!.weeklyIncome>
   baseline.find(x=>x.code==="BROADCAST_TV")!.weeklyIncome);
  assert.ok(!bad.some(x=>x.code==="BROADCAST_TV"));
+ assert.ok(!commercialOffers({...settled,tier:"NATIONAL",completedShows:10,averageCrowd:78})
+  .some(x=>x.code==="BROADCAST_TV"));
  assert.equal(commercialOffers({...settled,recentTvEpisodes:1,averageTvRating:99})
   .find(x=>x.code==="BROADCAST_STABLE")!.weeklyIncome,
   commercialOffers(settled).find(x=>x.code==="BROADCAST_STABLE")!.weeklyIncome);

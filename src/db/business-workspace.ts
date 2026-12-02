@@ -1,3 +1,6 @@
+import type {SportingGoalKind} from "./promotion-sporting-goals.js";
+import {sharedManagerMarketSql} from "./sealed-staff-market.js";
+import {probationPay,type BroadcasterMandate} from "../domain/broadcaster-mandates.js";
 import type {CommercialMarketReceipt} from "./sealed-commercial-market.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 /** Private promotion business desk. Original resolved finances only: current
@@ -24,13 +27,14 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
   v.length>0&&v.length<=200))throw new Error("Invalid business scope");
  return withSqlClient(pool,async tx=>{
   const rows=await tx.query<{
-   year:number;week:number;revision:number|string;phase:string;name:string;tier:ShowTier;kp_style:string|null;
+   year:number;week:number;revision:number|string;phase:string;shared:boolean;name:string;tier:ShowTier;kp_style:string|null;
    home_market_name:string|null;media_reach:number|null;
    cash:string;debt:string;weekly_media_income:string|null;
    weekly_sponsor_income:string|null;weekly_fixed_overhead:string|null;
    last_weekly_net:string|null;runway_weeks:number|null;
    remaining_roster_potential:string;remaining_roster_guaranteed:string;
    financial_distress:string|null;guarantees:string;staff_payroll:string;
+   administration_since_week:number|null;administration_loss_weeks:number;administration_recovery_weeks:number;
    finance_horizon:(WeeklyBusinessCommitments&{regular:number;major:number;away:number})[]|null;
    spending_plan:{weeklyWageLimit:number;showTalentLimit:number;cashReserve:number}|null;
    standing_prestige:number|null;standing_fan:number|null;
@@ -44,13 +48,14 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     weeklyIncome:number;baselineIncome:number;reachIncrease:number;agreedReach:number|null;
     startWeekIndex:number;endWeekIndex:number;source:"HUMAN"|"AI";
     airingDay:number|null;airingHour:number|null;
-    lastSlotChange:number|null;
+    lastSlotChange:number|null;baselineReach:number|null;mandateTarget?:number|null;mandateProgress?:BroadcasterMandate|null;
     regularSchedule:{cadenceWeeks:number;anchorWeek:number}[]|null}[];
-   commercial_bids:CommercialMarketReceipt[];
+   commercial_bids:CommercialMarketReceipt[];mandate_cancellation:string|null;
+   sporting_goal:{kind:SportingGoalKind;startWeekIndex:number;targetWeeks:number;completedWeeks:number}|null;
    world_partner_claims:{offerCode:string;promotionId:string;promotionName:string;
     endWeekIndex:number;kind:"BROADCAST"|"SPONSOR"}[];
   }>(`
-   SELECT w.year,w.week,w.revision,w.phase,p.name,p.tier,p.cash::text,p.debt::text,
+   SELECT w.year,w.week,w.revision,w.phase,${sharedManagerMarketSql} AS shared,p.name,p.tier,p.cash::text,p.debt::text,
     (SELECT k.style FROM ppw_kp_promotion_styles k WHERE k.world_id=p.world_id
      AND k.promotion_id=p.promotion_id AND k.player_id=$2) AS kp_style,
      p.media_reach,
@@ -59,7 +64,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
        AND market.market_id=p.home_market_id) AS home_market_name,
      p.weekly_media_income::text,p.weekly_sponsor_income::text,
      p.weekly_fixed_overhead::text,p.last_weekly_net::text,
-     p.runway_weeks,p.financial_distress,
+     p.runway_weeks,p.financial_distress,p.administration_since_week,
+     p.administration_loss_weeks,p.administration_recovery_weeks,
      -- A remaining-term commitment is a scenario, not a payable liability.
      -- The same signed contract rows already indexed for the owner are
      -- projected in SQL; never sum past bonuses or invent future income.
@@ -94,6 +100,22 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
        AND (b.year,b.week)<(w.year,w.week)
       ORDER BY b.year DESC,b.week DESC LIMIT 1) AS ratings_editorial,
      financial.finance_event_count,financial.finance_categories,financial.finance_recent,
+     (SELECT jsonb_build_object('kind',goal.goal,'startWeekIndex',goal.start_week_index,
+      'targetWeeks',goal.target_weeks,'completedWeeks',(
+       SELECT count(DISTINCT (e.year,e.week)) FROM ppw_show_economics e
+       JOIN ppw_booking_drafts d ON d.world_id=e.world_id AND d.draft_id=e.show_id
+        AND d.promotion_id=e.promotion_id AND d.status='SUBMITTED'
+       JOIN ppw_completed_shows result ON result.world_id=e.world_id AND result.show_id=e.show_id
+        AND result.promotion_id=e.promotion_id AND result.year=e.year AND result.week=e.week
+       WHERE e.world_id=goal.world_id AND e.promotion_id=goal.promotion_id
+        AND (e.year,e.week) BETWEEN
+         (goal.start_week_index/52+1,goal.start_week_index%52+1)
+         AND ((goal.start_week_index+12)/52+1,(goal.start_week_index+12)%52+1)
+        AND (e.year,e.week)<(w.year,w.week)
+        AND CASE WHEN goal.goal='GATE' THEN e.net_result>0
+         ELSE d.booking_class='REGULAR' AND e.audience_format='TV' AND result.crowd_response>=70 END))
+      FROM ppw_promotion_sporting_goals goal
+      WHERE goal.world_id=p.world_id AND goal.promotion_id=p.promotion_id) AS sporting_goal,
      CASE WHEN plan.world_id IS NULL THEN NULL ELSE jsonb_build_object(
       'weeklyWageLimit',plan.weekly_wage_limit::double precision,
       'showTalentLimit',plan.show_talent_limit::double precision,
@@ -105,6 +127,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
        coalesce(d.agreed_reach-d.baseline_reach,0) AS "reachIncrease",d.agreed_reach AS "agreedReach",
        d.start_week_index AS "startWeekIndex",d.end_week_index AS "endWeekIndex",
        d.source,d.airing_day AS "airingDay",d.airing_hour AS "airingHour",
+       d.baseline_reach AS "baselineReach",d.mandate_target AS "mandateTarget",
+       d.mandate_progress AS "mandateProgress",
        (SELECT jsonb_agg(jsonb_build_object(
         'cadenceWeeks',series.cadence_weeks,'anchorWeek',series.anchor_week)
         ORDER BY series.series_id)
@@ -121,6 +145,12 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
        AND d.status='ACTIVE'
       ORDER BY d.kind,d.deal_id LIMIT 2
      ) agreement),'[]'::jsonb) AS commercial_deals,
+     (SELECT d.offer_code FROM ppw_commercial_deals d
+      WHERE d.world_id=p.world_id AND d.promotion_id=p.promotion_id
+       AND d.status='EXPIRED' AND d.kind='BROADCAST'
+       AND d.end_week_index BETWEEN greatest(0,(w.year-1)*52+w.week-5) AND (w.year-1)*52+w.week-2
+       AND d.mandate_progress->>'stage'='CANCELLED'
+      ORDER BY d.end_week_index DESC LIMIT 1) AS mandate_cancellation,
      COALESCE((SELECT jsonb_agg(to_jsonb(receipt)) FROM(
       SELECT b.kind,b.offer_code AS "offerCode",b.agreed_income AS "weeklyIncome",
        b.term_weeks AS "termWeeks",b.airing_day AS "airingDay",b.airing_hour AS "airingHour",
@@ -383,9 +413,12 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
   const averagePpvBuys=premiumReceipts.length?
    premiumReceipts.reduce((n,show)=>n+Number(show.ppv_buys),0)/
     premiumReceipts.length:null;
+  const finishingTv=w.commercial_deals.find(d=>d.kind==="BROADCAST"&&d.endWeekIndex===now);
+  const finishingSponsor=w.commercial_deals.find(d=>d.kind==="SPONSOR"&&d.endWeekIndex===now);
   const allQualified=commercialOffers({
-   tier:w.tier,mediaReach:w.media_reach,weeklyMediaIncome:weeklyMedia,
-   weeklySponsorIncome:weeklySponsor,completedShows:certified.length,
+   tier:w.tier,mediaReach:finishingTv?.baselineReach??w.media_reach,
+   weeklyMediaIncome:finishingTv?.baselineIncome??weeklyMedia,
+   weeklySponsorIncome:finishingSponsor?.baselineIncome??weeklySponsor,completedShows:certified.length,
    averageCrowd:certified.length?
     certified.reduce((n,show)=>n+Number(show.crowd_response),0)/certified.length:null,
    recentTvEpisodes:tvReceipts.length,averageTvRating,
@@ -393,9 +426,10 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    competition:w.cp,currentWeekIndex:now
   });
   const earnedOffers=allQualified.filter(offer=>
-   !w.commercial_deals.some(d=>d.kind===offer.kind)&&
+   !w.commercial_deals.some(d=>d.kind===offer.kind&&d.endWeekIndex>now)&&
    !w.commercial_bids.some(b=>b.kind===offer.kind&&b.status==="PENDING")&&
-   !w.world_partner_claims.some(held=>held.offerCode===offer.code));
+   !w.world_partner_claims.some(held=>held.offerCode===offer.code&&
+    held.endWeekIndex>=now+Number(w.shared||!!(offer.kind==="BROADCAST"?finishingTv:finishingSponsor))));
   const edition=w.ratings_editorial;
   const ratingStory=edition?readWeeklyRatingsStory(edition.story,edition.year,edition.week):null;
   const ratingCopy=ratingStory&&edition?validateWeeklyStoryCopy(ratingStory,edition.copy):null;
@@ -436,7 +470,10 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    }:{}),
    lastWeeklyNet:number(w.last_weekly_net),runwayWeeks:w.runway_weeks,
    financialDistress:w.financial_distress,
-   spendingPlan:w.spending_plan,
+   administration:w.administration_since_week!==null||w.administration_loss_weeks>=3?{
+    sinceWeek:w.administration_since_week,lossWeeks:w.administration_loss_weeks,
+    recoveryWeeks:w.administration_recovery_weeks}:null,
+   spendingPlan:w.spending_plan,mandateCancellation:w.mandate_cancellation,sportingGoal:w.sporting_goal,
    commercialAgreements:w.commercial_deals.map(deal=>{
     // The same twelve certified results already loaded for this dashboard
     // are sufficient to assess the latest five contracted weeks.
@@ -459,7 +496,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
         show.audience_format==="PPV"?"PPV" as const:null,
        rating:show.tv_household_rating===null?null:Number(show.tv_household_rating)
       })),lastWeek);
-    return {...deal,networkReview};
+    return {...deal,networkReview,...(deal.mandateTarget?{
+     currentWeeklyIncome:probationPay(deal.weeklyIncome,deal.baselineIncome,deal.mandateProgress?.stage??"ON_TRACK")}:{})};
    }),commercialOffers:earnedOffers,commercialBids:w.commercial_bids,
    partnerInventory:w.world_partner_claims,averageTvRating,
    recentTvEpisodes:tvReceipts.length,

@@ -1,3 +1,4 @@
+import {wrestlerPersonality} from "../domain/wrestler-personality.js";
 /** Audited, World-authoritative professional partnership evolution.
  * Called only after canonical match results have been frozen. No relationship
  * changes on view, preview, booking, losing, scripted turns or personal feud.
@@ -102,7 +103,7 @@ export async function settleWorkingPartnerships(tx:SqlRows,input:WorkingPartners
   const d=evolveWorkingPartnership({
    goodShows12:Number(e.good_shows),poorShows10:Number(e.poor_shows),
    hasGood12:e.has_good,currentExecution:a.execution_quality,
-   currentWeekIndex:weekIndex,
+   currentWeekIndex:weekIndex,personalities:[wrestlerPersonality(a.person_a_id),wrestlerPersonality(a.person_b_id)],
   },e.professional_trust!==null&&e.familiarity!==null?{
    professionalTrust:e.professional_trust,familiarity:e.familiarity,
    lastImprovedWeekIndex:e.last_improved_week_index,
