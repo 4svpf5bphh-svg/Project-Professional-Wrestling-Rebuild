@@ -7,7 +7,7 @@ Released M16 main: `eb8756601e6c70b3daf88e6a408fdde2c5dea9ed` (PR #158; migratio
 
 ## Candidate for independent acceptance
 
-Application **cab2761b030c7186dbb75a7eab84410c4e00c602**. Subsequent evidence and browser test alignment are at the branch head. The booking-recovery regression now waits for the visible extension receipt before returning to Home. Five focused repetitions passed. PC0A–D are complete. The signed authentic 643/13 Genesis settled the loan, guest promo/match, shared supershow and media. Local gates passed typecheck, approved media, 1,369 domain and four toolkit cases, all 250 PostgreSQL cases, the 52-week replay under the existing statement limit, and matched stock and authentic 156-week replays. The signed journey and workload evidence is in the [Phase 0 checklist](promoters-cut/00-reliability.md).
+The current branch head is the application candidate. It adds a narrow Ratings War navigation correction to `cab2761b030c7186dbb75a7eab84410c4e00c602` so the four tabs fit their labels across viewport sizes and system fonts. The recovery test waits for the visible extension receipt. PC0A–D are complete. The signed authentic 643/13 Genesis settled the loan, guest promo/match, shared supershow and media. Local gates passed typecheck, approved media, 1,369 domain and four toolkit cases, all 250 PostgreSQL cases, the 52-week replay under the existing statement limit, and matched stock and authentic 156-week replays. The signed journey and workload evidence is in the [Phase 0 checklist](promoters-cut/00-reliability.md).
 
 ## Exact next action
 

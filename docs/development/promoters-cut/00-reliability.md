@@ -16,7 +16,7 @@ Active: milestone-17/premium-edition, draft PR #159; M16 released eb8756601e6c70
 
 ## Candidate evidence
 
-Application commit cab2761b030c7186dbb75a7eab84410c4e00c602. Both signed Chromium journeys passed locally. The genuine Genesis workflow also passed at that application commit. The fixture export came from original main 039a76481412df289704a5710d1622dc20f74fec with seed 20261019. [Exact application Genesis run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46991090933)
+The current application adds the intrinsic-width Ratings War tabs to cab2761b030c7186dbb75a7eab84410c4e00c602. Both signed Chromium journeys passed locally on the base application. The fixture export came from original main 039a76481412df289704a5710d1622dc20f74fec with seed 20261019. The latest Genesis result is linked on PR #159. [Base application Genesis run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46991090933)
 
 The signed routes were examined at 320, 390 and 430 px and on a 1280 px desktop. The 320 px thread keeps the wrestler identity and subtitle together, wraps the Archive action, and passed the 4.5:1 reply contrast assertion. The picker shows compact portraits when the existing source is reachable and uses initials when it is unavailable. The local Commons images fell back to initials. The active booking rail clears the dock, and the confirmed rail returns to the document flow.
 
@@ -34,7 +34,7 @@ Local typecheck and approved-media build passed. The unit gate passed 1,369 doma
 
 The earlier exact application run stopped at Chromium. Its full local reproduction exposed a legacy picker test expecting the portrait to be absent. The final test asserts compact portraits and the authorised condition metrics. The focused rerun passed. The locked-recovery test also passed after distinguishing continuation of an already-locked week from initiation of a new World Lock. The final hosted check tracks the entire matrix on the branch head. [Earlier hosted run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46991098881)
 
-The next Chromium attempt exposed a timing race when the booking-recovery test navigated to Home immediately after confirming an asynchronous extension. The updated assertion waits for the visible receipt and still checks the reopened booking control and exact request count. Five focused repetitions passed. The application commit remains the same. [Previous integrated run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46992571886)
+The next Chromium attempt exposed a timing race when the booking-recovery test navigated to Home immediately after confirming an asynchronous extension. The assertion waits for the visible receipt and still checks the reopened booking control and exact request count. Five focused repetitions passed. The same hosted run also caught a Ratings War navigation wrap. Rating tabs now use their text widths as column minimums. The focused Chromium pass covers all four single-line labels and checks their bounds at 320, 390, 430 and 1280 px. [Previous integrated run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46992571886)
 
 ### Ratings and market calibration
 

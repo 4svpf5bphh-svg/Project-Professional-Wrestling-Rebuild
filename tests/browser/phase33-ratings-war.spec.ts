@@ -51,12 +51,15 @@ for(const width of [320,390,430,1280]){
   const war=page.locator(".ppw-ratings-war-desk");
   await expect(war.getByRole("heading",{name:"Ratings War"})).toBeVisible();
   await expect(war.locator(".ppw-v22-ratings-split")).toBeVisible();
-  const tabFits=await war.getByRole("link",{name:"Ratings War",exact:true}).evaluate(link=>{
+  const worldTabs=war.getByRole("navigation",{name:"World workspaces"});
+  await expect(worldTabs.getByRole("link")).toHaveCount(4);
+  await page.evaluate(async()=>{await document.fonts.ready;});
+  const clippedTabs=await worldTabs.getByRole("link").evaluateAll(links=>links.filter(link=>{
    const range=document.createRange();range.selectNodeContents(link);
    const label=range.getBoundingClientRect(),tab=link.getBoundingClientRect();
-   return label.left>=tab.left&&label.right<=tab.right;
-  });
-  expect(tabFits).toBe(true);
+   return range.getClientRects().length!==1||label.left<tab.left||label.right>tab.right;
+  }).map(link=>link.textContent));
+  expect(clippedTabs).toEqual([]);
   const vsBounds=await war.locator(".ppw-ratings-war-faceoff").boundingBox();
   expect(vsBounds).not.toBeNull();
   expect(vsBounds!.y).toBeLessThan(390);

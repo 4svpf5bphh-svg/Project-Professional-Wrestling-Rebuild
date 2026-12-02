@@ -260,3 +260,8 @@ Append concise factual checkpoints in chronological order, with milestone/slice,
 
 - Parent 248ffbc1af99880cbb46cdce4e7b7d286a24f44e. Exact branch-head Genesis passed. The wider Chromium replay reproduced a booking-recovery assertion racing ahead of the asynchronous extension receipt. The test now waits for that visible receipt, then checks the reopened booking control and the exact extension count. Five focused repetitions passed. This checkpoint changes the test and handover only. The application remains cab2761b030c7186dbb75a7eab84410c4e00c602.
 - A deprecation trace of the signed first-show replay isolated an older queued-client read in Legends Vault. The season pipeline is clear of that warning. The final exact hosted rerun is tracked on draft PR #159.
+
+## 2026-12-02 — PC0E stabilise Ratings War navigation across Chromium hosts
+
+- Parent 124c34345f3aacc01134c5fcad1a344adadcefb3. Exact Genesis passed, and hosted run 46993905894 cleared the broad Chromium suite. Earlier hosted Chromium had also caught a Ratings War navigation wrap. Each tab now allocates at least its single-line text width. The test checks all four labels for wrapping and clipping at 320, 390, 430 and 1280 px.
+- Typecheck, approved-media build and 11 focused Chromium tests passed. The static entry graph measured 205,111 compressed JavaScript and CSS bytes. This checkpoint changes navigation CSS and its test. Exact integration and Genesis are tracked on draft PR #159.
