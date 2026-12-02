@@ -1,4 +1,6 @@
 # PPW: From booking simulator to promotion management game
+
+**Successor queue:** [The Promoter's Cut](PROMOTERS-CUT.md) is the owner-directed next development cycle. PC0 completes M17 review corrections before subsequent phases. This document preserves accepted baseline rules and gates; see CURRENT.md for the active assignment.
 Owner-directed development cycle, 1 December 2026. Authoritative prospective specification for Milestones 12–17. Historical roadmaps remain reference material, not parallel backlogs.
 
 ## Baseline and intent
@@ -16,7 +18,7 @@ AGENTS.md, CURRENT.md, this file, DECISIONS.md, the active milestone brief under
 | 14 The Industry Fights Back | Competitive AI, negotiation, personalities and bounded commercial consequences | milestones/14-industry.md | Accepted / released |
 | 15 The Forbidden Door | Consensual limited human cooperation and media rivalry | milestones/15-forbidden-door.md | Accepted / released |
 | 16 The Wrestling Experience | Tactical audibles, factual wrestling narration, discovery, recap and tournaments | milestones/16-experience.md | Accepted / released |
-| 17 The Premium Edition | Streamlined navigation, booking, onboarding, efficiency and real-device polish | milestones/17-premium.md | Candidate verified. Independent acceptance pending. |
+| 17 The Premium Edition | Streamlined navigation, booking, onboarding, efficiency and real-device polish | milestones/17-premium.md | Candidate independently assessed; PC0 corrections and release pending. |
 
 Complete one integrated milestone at a time. Carry forward relevant UX fixes alongside gameplay work. Certified narrative evidence begins in 13 if useful to show-flow acceptance; full narrative/recap delivery in 16. Financial sanctions only after 13 proves viable economics. No independent Antigravity calls until all six milestones are complete; use internal evidence and ChatGPT acceptance at each boundary. Owner retains release authority for each candidate. No blanket permission for production deployment, cron, live advancement or migrations.
 
