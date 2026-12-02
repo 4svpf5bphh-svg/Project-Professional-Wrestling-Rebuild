@@ -268,7 +268,7 @@ function updateShellUnread(overview:PlayerWorldOverview,count=unreadNotification
  const badge=control.querySelector<HTMLElement>(".ppw-shell-unread");
  if(badge){
   badge.hidden=!(typeof count==="number"&&count>0);
-  badge.textContent=typeof count==="number"&&count>0?String(Math.min(99,count)):"";
+  badge.textContent=count>99?"99+":count>0?String(count):"";
  }
  control.setAttribute("aria-label",typeof count==="number"&&count>0?
   "Notifications · "+count+(count===1?" unread item":" unread items"):"Open notifications");

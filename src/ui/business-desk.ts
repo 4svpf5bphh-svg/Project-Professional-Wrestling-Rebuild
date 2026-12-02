@@ -31,6 +31,7 @@ export interface BusinessPort{
  openResults?(showId:string):void;
  returnToResults?():void;
  openRoster?():void;openContracts?():void;openStaff?():void;
+ openPane?(pane:BusinessRoutePane):void;
  back?():void;
 }
 const el=(tag:string,cls="",content="")=>{
@@ -42,8 +43,9 @@ const button=(label:string,fn:()=>void,disabled=false)=>{
 };
 import {formatDollars as money} from "./money-format.js";
 const tone=(n:number)=>n>=0?"ppw-positive":"ppw-negative";
-const businessRoutes={FINANCES:"finances",COMMERCIAL:"commercials",STANDING:"business-standing",
+export const businessRoutes={OVERVIEW:"business",FINANCES:"finances",COMMERCIAL:"commercials",STANDING:"business-standing",
  EVENTS:"business-events",ACTIVITY:"business-activity",TERRITORIES:"business-territories"} as const;
+type BusinessRoutePane=keyof typeof businessRoutes;
 /** Read-only company balance-sheet and verified event P&L, no invented revenues. */
 export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
  initialPane:"OVERVIEW"|"FINANCES"|"RATINGS"|"COMMERCIAL"|"STANDING"|
@@ -202,6 +204,12 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   if(additional)card.append(el("small","",additional));
   return card;
  }
+ function openPane(next:BusinessRoutePane){
+  if(pane===next)return;
+  if(port.openPane){port.openPane(next);return;}
+  pane=next;
+  draw();
+ }
  function draw(){
   activateWorkspaceRoot(root,"ppw-business");root.replaceChildren();
   const ratingsFocused=pane==="RATINGS";
@@ -227,14 +235,23 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    returnNav.setAttribute("aria-label","Ratings War navigation");
    if(port.returnToResults)
     returnNav.append(button("← Ringside Results",()=>port.returnToResults?.()));
-   returnNav.append(button("← Business",()=>{
-    pane="OVERVIEW";
-    if(["#/business/ratings","#/ratings-war"].includes(window.location.hash))
-     window.history.replaceState(null,"","#/business");
-    draw();
-   }));
+   returnNav.append(button("← Business",()=>openPane("OVERVIEW")));
    root.append(returnNav);
-  }else {root.append(head);const nav=el("nav","ppw-v22-business-tabs");nav.setAttribute("aria-label","Business workspaces");for(const [id,label] of [["FINANCES","Finances"],["EVENTS","Events"],["COMMERCIAL","Deals"]] as const){const control=button(label,()=>{pane=id;window.history.replaceState(null,"","#/"+businessRoutes[id]);draw();});control.setAttribute("aria-current",pane===id?"page":"false");nav.append(control);if(id==="EVENTS"){const box=el("a","ppw-business-action","Box office") as HTMLAnchorElement;box.href="#/planner";nav.append(box);}}root.append(nav);}
+  }else{
+   root.append(head);
+   const nav=el("nav","ppw-v22-business-tabs");
+   nav.setAttribute("aria-label","Business workspaces");
+   for(const [id,label] of [["FINANCES","Finances"],["EVENTS","Events"],["COMMERCIAL","Deals"]] as const){
+    const control=button(label,()=>openPane(id));
+    control.setAttribute("aria-current",pane===id?"page":"false");
+    nav.append(control);
+    if(id==="EVENTS"){
+     const box=el("a","ppw-business-action","Box office") as HTMLAnchorElement;
+     box.href="#/planner";nav.append(box);
+    }
+   }
+   root.append(nav);
+  }
   if(!ratingsFocused&&renaming&&view&&port.renamePromotion){
    const panel=el("section","ppw-business-panel");
    panel.append(el("h2","","Promotion identity"),
@@ -305,11 +322,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     link.onclick=event=>{
      if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
      event.preventDefault();
-     pane=destination;
-     window.history.replaceState(null,"",link.getAttribute("href")!);
-     draw();
-     const heading=root.querySelector("h1");
-     if(heading){heading.tabIndex=-1;heading.focus();}
+     openPane(destination);
     };
     desks.append(link);
    }
@@ -318,11 +331,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   if(pane!=="RATINGS"){
    const nav=el("nav","ppw-business-back-nav");
    nav.setAttribute("aria-label","Business navigation");
-   nav.append(button("← Business",()=>{
-    pane="OVERVIEW";
-    window.history.replaceState(null,"","#/business");
-    draw();
-   }));
+   nav.append(button("← Business",()=>openPane("OVERVIEW")));
    root.append(nav);
   }
   if(pane==="FINANCES"){

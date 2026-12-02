@@ -205,3 +205,9 @@ Append concise factual checkpoints in chronological order, with milestone/slice,
 
 - Parent `f4c53b6b11cead6b20ab1460d80ba12eb9de3921`. Restored the released Backstage stylesheet order and conversation count after the full mobile sweep exposed a colour and inbox regression. Backstage scripting still loads on entry. Confirmed, unedited cards no longer expose an enabled Save action that would clear their readiness.
 - All 249 disposable PostgreSQL cases passed. Local authentic Genesis used original main `039a76481412df289704a5710d1622dc20f74fec`. The export and import included 643 wrestlers and 13 promotions. Two signed managers authored independent cards, and local certification published all 13 shows. Final exact candidate browser and workload evidence is pending.
+
+## 2026-12-02 — M17 Business navigation and visible unread counts
+
+- Recovered draft PR #159 at `22d6cb4433462a0a6fb8a65f1fb6999919f71f8f` and verified the released M16 comparison ref. The resumed environment's installed PostgreSQL template lacked released migrations. A new loopback template replayed all 190 migrations in the hosted order with its repeated applications.
+- Business report links keep the preceding page in browser history and use the same cached read for adjacent reports. The bell displays the same unread count as its accessible label. The 320 px screenshots exposed the dot-only display. The browser benchmark now records route assets, complete request samples and a configurable idle window for the matched World sizes.
+- The retrieved checkpoint passed the local production build and approved Arena Pulse and Legends media checks. Its hosted regression run was cancelled. Final signed, comparison and hosted evidence is still in progress.

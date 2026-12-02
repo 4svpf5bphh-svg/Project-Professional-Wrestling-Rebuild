@@ -61,6 +61,8 @@ test("a signed new manager compares promotions, books, confirms and reads certif
     await page.getByRole("button",{name:"← Back",exact:true}).click();
     await guide.getByRole("button",{name:"View roster"}).click();
     const search=page.getByRole("searchbox").first();
+    await expect(page.locator(".ppw-directory-list .ppw-wrestler-card").first()).toBeVisible();
+    await capture("roster");
     await search.fill("Shelley");
     await search.press("Enter");
     await page.locator(".ppw-directory-list .ppw-wrestler-card").filter({hasText:"Alex Shelley"}).first().click();
@@ -102,7 +104,10 @@ test("a signed new manager compares promotions, books, confirms and reads certif
    const picker=page.getByRole("dialog",{name:"Choose wrestler"});
    for(const [index,name] of ["Alex Shelley","Chris Sabin"].entries()){
     await editor.locator(".ppw-side .ppw-picker-button").nth(index).click();
-    await picker.locator(".ppw-wrestler-card").filter({hasText:name}).first().click();
+    const choice=picker.locator(".ppw-wrestler-card").filter({hasText:name}).first();
+    await expect(choice).toBeVisible();
+    if(index===0)await capture("participant-picker");
+    await choice.click();
    }
    await editor.getByRole("button",{name:/^Scripted winner ·/}).click();
    await page.getByRole("dialog",{name:"Scripted winner",exact:true})

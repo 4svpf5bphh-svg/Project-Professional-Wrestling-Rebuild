@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {resolve} from "node:path";
-import {chromium, type Page} from "@playwright/test";
+import {chromium, type Locator, type Page, type Request} from "@playwright/test";
 import {postgresPool} from "../src/db/postgres.js";
 import {startMilestone8Host} from "../tests/fixtures/milestone8-local-host.js";
 import {accessCode, disposableDatabaseUrl, managerId, seedMilestone8World}
@@ -8,6 +8,12 @@ import {accessCode, disposableDatabaseUrl, managerId, seedMilestone8World}
 
 const [appRoot=".",sampleLabel="one"]=process.argv.slice(2);
 if(!/^[a-z0-9]{1,16}$/.test(sampleLabel))throw new Error("Invalid sample label");
+const companies=Number(process.env.PPW_M17_BENCHMARK_COMPANIES??2);
+assert.ok([2,8,13].includes(companies));
+const idleSeconds=Number(process.env.PPW_M17_IDLE_SECONDS??4);
+assert.ok(Number.isInteger(idleSeconds)&&idleSeconds>=4&&idleSeconds<=120);
+const repetitions=Number(process.env.PPW_M17_BROWSER_REPETITIONS??3);
+assert.ok(Number.isInteger(repetitions)&&repetitions>=1&&repetitions<=3);
 const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
 const worldId="m8-frontend-comparison-"+sampleLabel;
 const db=postgresPool(database);
@@ -34,7 +40,7 @@ async function measure(page:Page,open:()=>Promise<unknown>){
 }
 
 try{
- await seedMilestone8World(db.pool,worldId);
+ await seedMilestone8World(db.pool,worldId,{companies});
  const host=await startMilestone8Host(resolve(appRoot),database,worldId);
  try{
   const browser=await chromium.launch({executablePath:process.env.PPW_M8_CHROMIUM});
@@ -47,7 +53,7 @@ try{
    await entry.close();
 
    const samples=[];
-   for(let repetition=1;repetition<=3;repetition++){
+   for(let repetition=1;repetition<=repetitions;repetition++){
     const context=await browser.newContext({storageState,ignoreHTTPSErrors:true,
      viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:"block"});
     try{
@@ -55,39 +61,53 @@ try{
      const start=host.samples.length;
      const cold=await measure(page,()=>page.goto(host.origin+"/#/home"));
      const warm=await measure(page,()=>page.reload());
-     const measuredRequests=(from:number)=>host.samples.slice(from).map(({path,bytes,sqlStatements})=>({
-      path,bytes,sqlStatements,
-     }));
+     const measuredRequests=(from:number)=>host.samples.slice(from);
      const requests=measuredRequests(start);
      const idleStart=host.samples.length;
      const idleNetwork:string[]=[];
-     const captureIdle=(request:import("@playwright/test").Request)=>
+     const captureIdle=(request:Request)=>
       void idleNetwork.push(new URL(request.url()).pathname);
      page.on("request",captureIdle);
-     await page.waitForTimeout(4000);
+     await page.waitForTimeout(idleSeconds*1000);
      page.off("request",captureIdle);
      const idleRequests=measuredRequests(idleStart);
+     async function navigate(open:()=>Promise<unknown>,ready:Locator){
+      const apiStart=host.samples.length;
+      const resourceStart=await page.evaluate(()=>performance.now());
+      await open();
+      await ready.waitFor();
+      const transfer=await page.evaluate(start=>({
+       milliseconds:Math.round(performance.now()-start),
+       assets:(performance.getEntriesByType("resource") as PerformanceResourceTiming[])
+        .filter(entry=>entry.startTime>=start&&/\.(js|css)$/.test(new URL(entry.name).pathname))
+        .map(entry=>({name:new URL(entry.name).pathname,bytes:entry.encodedBodySize,
+         transferredBytes:entry.transferSize})),
+      }),resourceStart);
+      return {...transfer,requests:measuredRequests(apiStart)};
+     }
      const titleStart=host.samples.length;
      const titleUrl=host.origin+"/#/championships";
      const titleDesk=page.getByRole("heading",{name:"My Champions",exact:true});
-     const titleResourceStart=await page.evaluate(()=>performance.now());
-     await page.goto(titleUrl);
-     await titleDesk.waitFor();
-     const titleRoute=await page.evaluate(start=>({
-      milliseconds:Math.round(performance.now()-start),
-      assets:(performance.getEntriesByType("resource") as PerformanceResourceTiming[])
-       .filter(entry=>entry.startTime>=start&&/\.(js|css)$/.test(new URL(entry.name).pathname))
-       .map(entry=>({name:new URL(entry.name).pathname,bytes:entry.encodedBodySize})),
-     }),titleResourceStart);
+     const titleRoute=await navigate(()=>page.goto(titleUrl),titleDesk);
      await page.setViewportSize({width:320,height:844});
      await page.goto(titleUrl);
      await titleDesk.waitFor();
      const championshipRequests=measuredRequests(titleStart);
      assert.equal(championshipRequests.filter(sample=>sample.path==="/api/card").length,1);
-     samples.push({repetition,cold,warm,requests,idleSeconds:4,idleRequests,idleNetwork,championshipRequests,titleRoute});
+     await page.setViewportSize({width:390,height:844});
+     const roster=page.locator(".ppw-directory-list .ppw-wrestler-card").first();
+     const routes={
+      roster:await navigate(()=>page.goto(host.origin+"/#/roster"),roster),
+      backstage:await navigate(()=>page.goto(host.origin+"/#/backstage"),page.locator(".ppw-pulse-inbox-status")),
+      rosterBack:await navigate(()=>page.goBack(),roster),
+      business:await navigate(()=>page.goto(host.origin+"/#/business"),page.getByRole("heading",{name:"Operating position",exact:true})),
+      career:await navigate(()=>page.goto(host.origin+"/#/career"),page.getByRole("heading",{name:"Project portfolio",exact:true})),
+      cosmetics:await navigate(()=>page.goto(host.origin+"/#/kayfabe"),page.locator(".ppw-kp-total")),
+     };
+     samples.push({repetition,cold,warm,requests,idleSeconds,idleRequests,idleNetwork,championshipRequests,titleRoute,routes});
     }finally{await context.close();}
    }
-   console.log(JSON.stringify({samples,providerRequests:host.providerRequests},null,2));
+   console.log(JSON.stringify({companies,samples,providerRequests:host.providerRequests},null,2));
   }finally{await browser.close();}
  }finally{await host.close();}
 }finally{await db.close();}

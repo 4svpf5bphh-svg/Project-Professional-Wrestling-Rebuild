@@ -20,7 +20,7 @@ import {mountTournamentDesk,type TournamentPort} from "../ui/tournament-desk.js"
 import {mountTagTeamDesk,type TagTeamPort} from "../ui/tag-team-desk.js";
 import {mountContractDesk,type ContractDeskPort} from "../ui/contract-desk.js";
 import {mountRosterMarket,type RosterMarketPort} from "../ui/roster-market.js";
-import {mountBusinessDesk,type BusinessPort} from "../ui/business-desk.js";
+import {businessRoutes,mountBusinessDesk,type BusinessPort} from "../ui/business-desk.js";
 import type {TrophyRoomView} from "../ui/achievements-desk.js";
 import {mountStaffDesk,type StaffPort} from "../ui/staff-desk.js";
 import {mountIndustryWorldHub,type IndustryHubPort} from "../ui/industry-world-hub.js";
@@ -482,6 +482,7 @@ export function mountBusinessPage(root:HTMLElement,scope:Scope,onBack?:()=>void)
    returning.onBack??(()=>void mountResultsArchivePage(root,scope)),"results");
  }:undefined;
  const port=businessPort(root,scope,call,goBack??onBack);
+ port.openPane=pane=>{window.location.hash=hostSectionHash(businessRoutes[pane]);};
  if(goBack)port.returnToResults=goBack;
  return mountBusinessDesk(root,port,startingPane);
 }
