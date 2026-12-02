@@ -200,3 +200,8 @@ Append concise factual checkpoints in chronological order, with milestone/slice,
 - Parent `dc7c82f12e6d16d0074d10561f60d88820faf22b`. Business and Staff use the actual previous screen. Backstage keeps the selected conversation and inbox filters on a return visit. The signed walkthrough checks retained roster search after Back and Forward, including no second roster request. Ringside keeps its own Back control on a rendered show.
 - Full unit verification passed 1,368 domain and four toolkit cases. The 243 database-gated domain cases are exercised separately. Updated the shell tests to expect the same three unread messages displayed in Backstage, instead of one inbox category. Exact application replay and visual evidence are in progress.
 - Added the [physical iPhone acceptance script](../milestone-17-evidence/iphone-review.md). The candidate uses the released schema and the same manual operator. No production action.
+
+## 2026-12-02 — M17 browser parity corrections
+
+- Parent `f4c53b6b11cead6b20ab1460d80ba12eb9de3921`. Restored the released Backstage stylesheet order and conversation count after the full mobile sweep exposed a colour and inbox regression. Backstage scripting still loads on entry. Confirmed, unedited cards no longer expose an enabled Save action that would clear their readiness.
+- All 249 disposable PostgreSQL cases passed. Local authentic Genesis used original main `039a76481412df289704a5710d1622dc20f74fec`. The export and import included 643 wrestlers and 13 promotions. Two signed managers authored independent cards, and local certification published all 13 shows. Final exact candidate browser and workload evidence is pending.

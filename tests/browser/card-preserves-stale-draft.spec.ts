@@ -148,6 +148,7 @@ test("Book opens a sole current card and confirmation retry retains the saved sh
  expect(saved.scriptedWinnerSide).toEqual("B");
  await page.getByRole("button",{name:"Confirm show",exact:true}).click();
  await expect(page.getByRole("button",{name:"Confirmed",exact:true})).toBeDisabled();
+ await expect(page.getByRole("button",{name:"Save card",exact:true})).toBeDisabled();
  expect(saveIds).toHaveLength(1);
  expect(confirmationIds).toEqual([confirmationIds[0],confirmationIds[0]]);
  expect(calls.slice(-5)).toEqual(["save","load","ready","ready","load"]);

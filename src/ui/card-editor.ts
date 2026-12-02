@@ -3456,7 +3456,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   const needsMatch=committedMatches.length===0;
   const wizardOpen=inProgressWizards.size>0;
   foot.append(button(saving?"Saving…":dirty?"Save changes":"Save card",()=>{void save();},
-    !mutable()||needsRevisionRefresh||needsMatch||wizardOpen,"ppw-primary"));
+    !mutable()||needsRevisionRefresh||needsMatch||wizardOpen||(!dirty&&view.ready),"ppw-primary"));
   if(port.confirmReady)foot.append(button(
    dirty?"Save & confirm show":view.ready?"Confirmed":"Confirm show",
    ()=>{if(dirty)void save(true);else void confirm();},

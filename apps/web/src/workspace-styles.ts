@@ -11,6 +11,7 @@ import "../../../src/ui/business-desk.css";
 import "../../../src/ui/roster-market.css";
 import "../../../src/ui/wrestler-card.css";
 import "../../../src/ui/wrestler-profile.css";
+import "../../../src/ui/persona-desk.css";
 import "../../../src/ui/working-connections.css";
 import "../../../src/ui/stable-desk.css";
 import "../../../src/ui/championship-desk.css";
