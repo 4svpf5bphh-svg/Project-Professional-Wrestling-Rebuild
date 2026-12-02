@@ -120,3 +120,8 @@ Append concise factual checkpoints in chronological order, with milestone/slice,
 - The signed multiplayer case passed at 320, 390, 430 and 1280 px. A signed continuation produced separate active solo and rivalry programmes for the AI promotion. Eligible BBS and Titan tenders independently settled into the Saturday 20:00 slot. The finance screen, sporting goal and new broadcaster warning were also reviewed on a signed 390 px viewport.
 - All seven migrations replayed on fresh and populated disposable copies. Legacy talent, commercial, title and conversation checksums and the World clock matched. Matched game and workload figures, economic attribution, screenshots and rollback considerations are recorded in the [evidence](../milestone-14-evidence/README.md).
 - The handover is ready for owner acceptance of the proposed network and administration thresholds. Milestone 15 and release authorisation remain pending. [Verification](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46866523826) · [Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46866523872)
+
+## 2026-12-02 — Milestone 14 release and Milestone 15 branch
+
+- [PR #156](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/156) records owner acceptance and release at `3dd81f9c3b8224b7d8faf093fa9d0e116d56ff71`, including migration rehearsals, protected history checksums, and OPEN Y1 W38 revision 1251 with manual World Lock.
+- Started `milestone-15/forbidden-door` from that exact release. First implementation work connects promoter consent and partnership rights to existing World commands, then adds canonical settlement and signed gameplay coverage.

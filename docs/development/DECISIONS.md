@@ -1,5 +1,5 @@
 # PPW design decisions — active cycle
-Updated 2026-12-01. This is the authoritative rules ledger. Append dated owner decisions, affected brief, rationale and acceptance implications. Distinguish owner-approved scope from proposed tuning. Never quietly reinterpret protected rules.
+Updated 2026-12-02. This is the authoritative rules ledger. Append dated owner decisions, affected brief, rationale and acceptance implications. Distinguish owner-approved scope from proposed tuning. Never quietly reinterpret protected rules.
 
 | ID | Decision | Status |
 | --- | --- | --- |
@@ -24,9 +24,11 @@ Owner authorized release after technical acceptance. Sealed staff/commercial awa
 ## 2026-12-02 — M13 accepted and released
 Owner authorized release after technical and economic review. Adopt certified pacing, bounded project/character/story/payoff and promise consequences, title lineage/vacancy reasons, direct distributor PPV receipts, scaled production and earned annual expansion requirements as implemented. No backfill of historic receipts or standings, and no change to prior retention/demotion thresholds. Exact calibration and scenario evidence: [M13 gameplay](../milestone-13-evidence/README.md) and [economic assessment](../milestone-13-evidence/economic-balance.md). M14 should investigate recurring commercial income outliers before introducing sanctions; preserve existing signed terms, use prospective offers/renewals, and obtain owner acceptance of actual sanctions and financial-risk thresholds before release. No arbitrary income cut, no forced takeover or retroactive penalty.
 
-## 2026-12-02 — M14 thresholds proposed for review
+## 2026-12-02 — M14 thresholds accepted and released
 
 - The close-offer threshold is three utility points and the extra bidding round lasts one World week. Each bidder can stand, withdraw or improve its own finances once. Private rivals' terms remain sealed.
 - Solvent AI scouting runs every four weeks. Outside approaches observe a four-week expiration window and first legal service date. Individual bids use the existing shared arbitration. Eligible Legend teammates can receive a joint offer with atomic acceptance. Observe actual recruitment and roster gaps before increasing cadence.
 - New network terms review 75% on-slot delivery above a signed reachable floor every 13 weeks. Warning and a full cure window precede probation. Probation halves only the increase above inherited support. Repeated failure may end an agreement after further notice and at least four weeks with two scheduled episodes to cure.
-- Human financial administration warns after three consecutive verified insolvent operating weeks and begins after six. It restricts new bonuses and new luxury venues when an affordable local option exists. Three sustainable weeks with positive cash clear administration. These proposed thresholds and sanctions require owner acceptance before release. Signed terms and the Milestone 13 calibration are protected.
+- Human financial administration warns after three consecutive verified insolvent operating weeks and begins after six. It restricts new bonuses and new luxury venues when an affordable local option exists. Three sustainable weeks with positive cash clear administration. Signed terms and the Milestone 13 calibration are protected.
+
+The owner authorized release of the implemented final-round bids, broadcaster mandates and non-destructive financial administration thresholds. The accepted production baseline for M15 is `3dd81f9c3b8224b7d8faf093fa9d0e116d56ff71`. [Release PR #156](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/156)
