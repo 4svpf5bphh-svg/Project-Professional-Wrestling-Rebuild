@@ -1,3 +1,4 @@
+import {prepareSharedSupershow} from "./shared-supershow.js";
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {inspectWeekConflicts} from "./week-conflicts.js";
@@ -18,7 +19,8 @@ export async function clearWorldWeekResources(pool:TransactionPool,input:ClearWo
     execute:async tx=>{
       // The World is locked by applyWorldCommand. No player can change the
       // schedule through the booking mutation boundary after World Lock.
-      const report=await inspectWeekConflicts(tx,input.worldId);
+      const ordinary=await inspectWeekConflicts(tx,input.worldId);
+      const report=ordinary.provisionalClear&&ordinary.sharedPending?await prepareSharedSupershow(tx,input.worldId,ordinary):ordinary;
       if(!report.provisionalClear)
         throw new Error("Week resources blocked: "+[...new Set(report.blockers.map(b=>b.code))].join(","));
       const weekIndex=(report.year-1)*52+report.week-1;

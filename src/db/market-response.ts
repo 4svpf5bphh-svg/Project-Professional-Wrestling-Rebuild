@@ -22,23 +22,25 @@ export async function settleWeekLocalMarkets(
   capacity:number|null;average_match_rating:string|null;crowd_response:string;
   awareness:number|null;live_strength:number|null;loyalty:number|null;
  }>(`
- SELECT e.show_id,e.promotion_id,d.market_id,p.home_market_id,
+ SELECT e.show_id,credit.promotion_id,d.market_id,p.home_market_id,
   d.event_type,d.show_day,e.expected_demand,e.attendance,
   v.capacity,e.average_match_rating::text,cs.crowd_response::text,
   s.awareness,s.live_strength,s.loyalty
  FROM ppw_show_economics e
  JOIN ppw_booking_drafts d ON d.world_id=e.world_id AND d.draft_id=e.show_id
   AND d.status='SUBMITTED'
+ LEFT JOIN ppw_shared_supershows j ON j.world_id=e.world_id AND j.show_id=e.show_id AND j.status='CERTIFIED'
+ CROSS JOIN LATERAL (SELECT e.promotion_id UNION ALL SELECT j.promotion_b WHERE j.promotion_b IS NOT NULL) credit
  JOIN ppw_promotions p ON p.world_id=e.world_id
-  AND p.promotion_id=e.promotion_id AND p.lifecycle='ACTIVE'
+  AND p.promotion_id=credit.promotion_id AND p.lifecycle='ACTIVE'
  JOIN ppw_completed_shows cs ON cs.world_id=e.world_id AND cs.show_id=e.show_id
  LEFT JOIN ppw_venues v ON v.world_id=d.world_id AND v.venue_id=d.venue_id
  LEFT JOIN ppw_promotion_market_states s ON s.world_id=d.world_id
-  AND s.promotion_id=e.promotion_id AND s.market_id=d.market_id
+  AND s.promotion_id=credit.promotion_id AND s.market_id=d.market_id
  WHERE e.world_id=$1 AND e.year=$2 AND e.week=$3
- ORDER BY d.show_day,e.promotion_id,e.show_id LIMIT 257`,
+ ORDER BY d.show_day,credit.promotion_id,e.show_id LIMIT 258`,
  [worldId,year,week]);
- if(shows.length>256)throw new Error("World market response batch limit exceeded");
+ if(shows.length>257)throw new Error("World market response batch limit exceeded");
  const map=new Map<string,{promotion:string;market:string;local:LocalAudience}>();
  for(const show of shows){
   if(!show.market_id||!show.home_market_id||!show.event_type||
@@ -77,6 +79,6 @@ export async function settleWeekLocalMarkets(
  INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
  VALUES($1,$2,$3,'SHOW_MARKET_RESPONSE_SETTLED',
   jsonb_build_object('territories',$4::integer,'shows',$5::integer))`,
- [worldId,year,week,rows.length,shows.length]);
+ [worldId,year,week,rows.length,new Set(shows.map(s=>s.show_id)).size]);
  return {affected:rows.length};
 }

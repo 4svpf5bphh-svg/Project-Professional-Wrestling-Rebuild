@@ -81,8 +81,12 @@ export async function resolveCanonicalShow(
    if(gorilla)await recordGorillaShow(tx,receipt,gorilla);
    await settleCanonicalAuthoredTurns(tx,input,segments);
    await settleCertifiedStableStories(tx,input,segments);
-   if(projection.titleBookings.length)
-    await settleCanonicalSinglesTitleContests(tx,receipt,projection.titleBookings);
+   if(projection.titleBookings.length){
+    const owners=new Set(projection.titleBookings.map(b=>b.promotionId??receipt.promotionId));
+    for(const promotionId of owners)
+     await settleCanonicalSinglesTitleContests(tx,{...receipt,promotionId},
+      projection.titleBookings.filter(b=>(b.promotionId??receipt.promotionId)===promotionId));
+   }
    if(projection.tagTitleBookings.length)
     await settleCanonicalTagTitleContests(tx,receipt,projection.tagTitleBookings);
    await settleCertifiedTournamentBouts(tx,receipt);

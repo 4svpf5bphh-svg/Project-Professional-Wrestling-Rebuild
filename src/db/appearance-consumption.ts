@@ -1,3 +1,5 @@
+import {jointContractRightSql} from "./shared-supershow.js";
+import {guestRightExistsSql,guestRightSql,settleGuestAppearance} from "./talent-sharing.js";
 import type { TransactionPool } from "./transaction.js";
 import { applyWorldCommand } from "./world-commands.js";
 import { uniqueShowAppearances } from "../domain/appearance-policy.js";
@@ -30,11 +32,13 @@ export async function consumeShowAppearances(pool:TransactionPool,input:ConsumeA
       if (!Number.isSafeInteger(weekIndex)) throw new Error("Invalid World week");
       // Check submitted status, correct World week and prior resolution
       // together, avoiding a separate existence round-trip.
-      const submitted=await tx.query<{draft_id:string;already_resolved:boolean;resources_cleared:boolean}>(
+      const submitted=await tx.query<{draft_id:string;already_resolved:boolean;resources_cleared:boolean;joint_partner:string|null}>(
         `SELECT d.draft_id,(r.show_id IS NOT NULL) AS already_resolved,
-                  (clearance.world_id IS NOT NULL) AS resources_cleared
+                  (clearance.world_id IS NOT NULL) AS resources_cleared,j.promotion_b AS joint_partner
            FROM ppw_booking_drafts d LEFT JOIN ppw_show_resolutions r
              ON r.world_id=d.world_id AND r.show_id=d.draft_id
+           LEFT JOIN ppw_shared_supershows j ON j.world_id=d.world_id AND j.show_id=d.draft_id
+            AND j.promotion_a=d.promotion_id AND j.status='SUBMITTED'
            LEFT JOIN ppw_week_resource_clearances clearance
              ON clearance.world_id=d.world_id AND clearance.year=d.year AND clearance.week=d.week
           WHERE d.world_id=$1 AND d.draft_id=$2 AND d.promotion_id=$3
@@ -59,10 +63,12 @@ export async function consumeShowAppearances(pool:TransactionPool,input:ConsumeA
       if(appearances.length>0) {
         const contracts=await tx.query<{
           person_id:string;contract_id:string;family:string|null;
+          promotion_id:string|null;pact_id:string|null;version:number|null;lender:string|null;loan_fee:string|number|null;
           status:string|null;remaining_dates:number|null;expires_week_index:number|null;start_week_index:number|null;appearance_fee:string|number|null;
         }>(
           `SELECT booked.person_id,booked.contract_id,c.family,c.status,
-                  c.remaining_dates,c.expires_week_index,c.start_week_index,c.appearance_fee
+                  c.remaining_dates,c.expires_week_index,c.start_week_index,c.appearance_fee,c.promotion_id,
+                  guest.pact_id,guest.version,guest.lender,guest.loan_fee
              FROM unnest($3::text[],$4::text[]) AS booked(person_id,contract_id)
              LEFT JOIN ppw_contracts c ON c.world_id=$1
                AND c.person_id=booked.person_id
@@ -73,12 +79,14 @@ export async function consumeShowAppearances(pool:TransactionPool,input:ConsumeA
                  AND target.promotion_id=a.promotion_id
                 WHERE a.world_id=c.world_id AND a.person_id=c.person_id
                  AND a.promotion_id=$2 AND a.basis='PARENT_COMPANY'
-                 AND target.parent_promotion_id=c.promotion_id))`,
-          [input.worldId,input.promotionId,people,ids],
+                 AND target.parent_promotion_id=c.promotion_id) OR ${jointContractRightSql("c","$2","$6")} OR ${guestRightExistsSql("c","$2","$5","$6")})
+             LEFT JOIN LATERAL (${guestRightSql("c","$2","$5","$6")}) guest ON c.promotion_id<>$2 AND NOT (${jointContractRightSql("c","$2","$6")})`,
+          [input.worldId,input.promotionId,people,ids,weekIndex,input.showId],
         );
         if(contracts.length!==appearances.length) throw new Error("Invalid contract batch");
         const finite:string[]=[];
-        let appearanceFees=0;
+        const joint=submitted[0]!.joint_partner!==null;
+        const appearanceFees=new Map<string,number>();
         for(const c of contracts) {
           const valid= c.status==="SIGNED"
             && typeof c.expires_week_index==="number" && c.expires_week_index>=weekIndex
@@ -88,35 +96,41 @@ export async function consumeShowAppearances(pool:TransactionPool,input:ConsumeA
                   && typeof c.remaining_dates==="number" && c.remaining_dates>0));
           if(!valid) throw new Error("Contract unavailable for show: "+c.contract_id);
           if(c.family!=="EXCLUSIVE" && c.remaining_dates!==null) finite.push(c.contract_id);
-          appearanceFees+=Number(c.appearance_fee??0);
-          if(!Number.isSafeInteger(appearanceFees)||appearanceFees<0)throw new Error("Invalid appearance fee");
+          const payer=joint?c.promotion_id!:input.promotionId;
+          const total=(appearanceFees.get(payer)??0)+Number(c.appearance_fee??0);
+          if(!Number.isSafeInteger(total)||total<0)throw new Error("Invalid appearance fee");
+          if(total>0)appearanceFees.set(payer,total);
         }
-        if(appearanceFees>0){
-          await tx.query("UPDATE ppw_promotions SET cash=cash-$3 WHERE world_id=$1 AND promotion_id=$2",[input.worldId,input.promotionId,appearanceFees]);
-          await tx.query("INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload) VALUES($1,$2,$3,'CONTRACT_APPEARANCE_FEES',jsonb_build_object('promotionId',$4::text,'showId',$5::text,'amount',$6::bigint))",[input.worldId,year,week,input.promotionId,input.showId,appearanceFees]);
+        if(appearanceFees.size){
+          await tx.query(`WITH charged AS (
+           UPDATE ppw_promotions p SET cash=cash-f.amount
+           FROM unnest($2::text[],$3::bigint[]) f(promotion_id,amount)
+           WHERE p.world_id=$1 AND p.promotion_id=f.promotion_id RETURNING p.promotion_id,f.amount
+          )
+          INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
+          SELECT $1,$4,$5,'CONTRACT_APPEARANCE_FEES',jsonb_build_object(
+           'promotionId',promotion_id,'showId',$6::text,'amount',amount) FROM charged`,
+          [input.worldId,[...appearanceFees.keys()],[...appearanceFees.values()],year,week,input.showId]);
         }
         if(finite.length>0) {
           const updated=await tx.query<{contract_id:string}>(
             `UPDATE ppw_contracts SET remaining_dates=remaining_dates-1
               WHERE world_id=$1
-                AND contract_id=ANY($3::text[]) AND status='SIGNED'
-                AND (promotion_id=$2 OR EXISTS (
-                 SELECT 1 FROM ppw_wrestler_promotion_affiliations a
-                 JOIN ppw_promotions target ON target.world_id=a.world_id
-                  AND target.promotion_id=a.promotion_id
-                 WHERE a.world_id=ppw_contracts.world_id
-                  AND a.person_id=ppw_contracts.person_id
-                  AND a.promotion_id=$2 AND a.basis='PARENT_COMPANY'
-                  AND target.parent_promotion_id=ppw_contracts.promotion_id))
-                AND remaining_dates>0 AND expires_week_index>=$4
+                AND contract_id=ANY($2::text[]) AND status='SIGNED'
+                AND remaining_dates>0 AND expires_week_index>=$3
                 AND family IN ('ONE_OFF','LIMITED_NON_EXCLUSIVE','EXCLUSIVE')
               RETURNING contract_id`,
-            [input.worldId,input.promotionId,finite,weekIndex],
+            [input.worldId,finite,weekIndex],
           );
           // An unexpected concurrent contract change aborts the WHOLE
           // World transaction, including every date decrement.
           if(updated.length!==finite.length) throw new Error("Contract availability changed during resolution");
           charged=updated.length;
+        }
+        for(const c of contracts){
+          if(c.pact_id!==null&&c.version!==null&&c.lender!==null&&c.loan_fee!==null)
+           await settleGuestAppearance(tx,{...input,year,week},{...c,
+            pact_id:c.pact_id,version:c.version,lender:c.lender,loan_fee:c.loan_fee});
         }
       }
       await tx.query(

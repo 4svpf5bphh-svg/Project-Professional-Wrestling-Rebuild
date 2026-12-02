@@ -1,3 +1,4 @@
+import {closeTalentPactAfterWeek} from "./talent-sharing.js";
 import {settleDepartedChampions} from "./championship-vacancies.js";
 import {settleCareerProjects} from "./career-project-settlement.js";
 import {startWorldUpdating} from "./world-updating.js";
@@ -56,7 +57,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
     worldId:input.worldId,playerId:"system",requestId:input.requestId,
     expectedRevision:input.expectedRevision,commandType:"ADVANCE_RESOLVED_WORLD_WEEK",
     execute:async tx=>{
-      const states=await tx.query<{year:number;week:number;phase:string;seed:string|number;projects:boolean;staffBids:boolean;aiFinals:boolean}>(`
+      const states=await tx.query<{year:number;week:number;phase:string;seed:string|number;projects:boolean;staffBids:boolean;aiFinals:boolean;closing_pact:boolean}>(`
         SELECT year,week,phase,seed,EXISTS(
          SELECT 1 FROM ppw_career_projects p WHERE p.world_id=w.world_id AND NOT p.paused
         ) AS projects,EXISTS (
@@ -65,7 +66,10 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
         ) AS "staffBids",EXISTS(
          SELECT FROM ppw_contract_offers o WHERE o.world_id=w.world_id
           AND o.status='PENDING' AND o.ai_bid AND o.final_week_index=(w.year-1)*52+w.week
-        ) AS "aiFinals" FROM ppw_worlds w WHERE world_id=$1`,[input.worldId],
+        ) AS "aiFinals", EXISTS(
+         SELECT 1 FROM ppw_talent_pacts p WHERE p.world_id=w.world_id AND p.status='ACTIVE'
+          AND (p.ends_week<=(w.year-1)*52+w.week-1 OR p.cancellation_by='BOTH')
+        ) AS closing_pact FROM ppw_worlds w WHERE world_id=$1`,[input.worldId],
       );
       if(states.length!==1 || states[0]!.phase!=="RESOLVING") throw new Error("World is not resolving");
       const {year,week}=states[0]!;
@@ -187,6 +191,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       // If news publishing fails the entire Week rollover rolls back.
       const careerDevelopment=states[0]!.projects?await settleCareerProjects(tx,input.worldId,year,week):undefined;
       await publishCertifiedWorldNews(tx,input.worldId,year,week);
+      if(states[0]!.closing_pact)await closeTalentPactAfterWeek(tx,input.worldId,weekIndex);
       // The original simulator decays inactive rivalries every week, not only
       // when a segment was booked. One indexed, bounded global history read.
       await refreshWorldProgrammeSignals(tx,input.worldId,weekIndex);

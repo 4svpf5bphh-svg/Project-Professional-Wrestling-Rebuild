@@ -1,0 +1,262 @@
+import {mountSharedSupershow,type SharedSupershowPort} from "./shared-supershow.js";
+import type {readStrategicMedia} from "../db/strategic-media.js";
+import type {readTalentSharing} from "../db/talent-sharing.js";
+import {createChoiceDialog} from "./choice-dialog.js";
+import "./promoter-relations.css";
+
+type Relations=Awaited<ReturnType<typeof readTalentSharing>>;
+type TalentChoice={personId:string;name:string};
+type TalentOffer=TalentChoice&{lender:string;dates:number;fee:number};
+export interface PromoterRelationsPort extends SharedSupershowPort{
+ load():Promise<Relations>;
+ loadMedia():Promise<Awaited<ReturnType<typeof readStrategicMedia>>>;
+ playMedia(action:Record<string,unknown>,revision:number,requestId:string):Promise<{status:string;revision:number}>;
+ search(lender:string,search:string):Promise<TalentChoice[]>;
+ change(action:Record<string,unknown>,revision:number,requestId:string):Promise<{status:string;revision:number}>;
+}
+const currency=(value:number)=>"$"+value.toLocaleString("en-GB");
+const date=(week:number)=>"Y"+(Math.floor(week/52)+1)+" W"+(week%52+1);
+
+function element<K extends keyof HTMLElementTagNameMap>(tag:K,text=""){
+ const result=document.createElement(tag);
+ result.textContent=text;
+ return result;
+}
+
+export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLElement,initial:"TALENT"|"SHARED"|"MEDIA"="TALENT"){
+ const panel=element("dialog");
+ panel.className="ppw-choice-dialog ppw-relations";
+ panel.setAttribute("aria-label","Promoter Relations");
+ const header=element("header");
+ const close=element("button","Close");
+ close.type="button";close.onclick=()=>panel.close();
+ header.append(element("h2","Promoter Relations"),close);
+ const body=element("section");
+ const feedback=element("p");feedback.setAttribute("role","status");feedback.hidden=true;
+ panel.append(header,feedback,body);
+ panel.onclose=()=>{panel.remove();if(trigger.isConnected)trigger.focus();};
+ document.body.append(panel);
+ panel.showModal();
+ close.focus();
+ let view:Relations|undefined;
+ let editing=false;
+ let busy=false;
+ let weeks=8;
+ let terms:TalentOffer[]=[];
+ let error="";
+ const button=(text:string,click:()=>void)=>{
+  const b=element("button",text);
+  b.type="button";b.className="ppw-industry-button";b.disabled=busy;b.onclick=click;
+  return b;
+ };
+ const field=(label:string,value:number,min:number,max:number,change:(n:number)=>void)=>{
+  const wrap=element("label",label);
+  const input=element("input");input.type="number";input.min=String(min);input.max=String(max);
+  input.value=String(value);input.oninput=()=>change(input.valueAsNumber);
+  wrap.append(input);return wrap;
+ };
+ function updateFeedback(){feedback.textContent=error;feedback.hidden=!error;}
+ async function refresh(){
+  busy=true;render();
+  try{view=await port.load();}catch(e){error=e instanceof Error?e.message:"Could not open Promoter Relations";}
+  finally{busy=false;render();}
+ }
+ async function act(kind:string,fields:Record<string,unknown>={}){
+  if(!view||busy)return;
+  error="";busy=true;render();
+  const pact=view.pact;
+  try{
+   const result=await port.change({kind,...(pact?{pactId:pact.id,version:pact.version}:{}),...fields},
+    view.revision,crypto.randomUUID());
+   if(result.status==="STALE"){
+    error="The World changed. Review the current terms and try again.";
+   }else editing=false;
+   view=await port.load();
+  }catch(e){error=e instanceof Error?e.message:"The agreement could not be saved";}
+  finally{busy=false;render();}
+ }
+ function chooseWrestler(lender:string,label:string,onPick?:(choice:TalentChoice)=>void){
+  const search=element("input");search.type="search";
+  search.setAttribute("aria-label","Search "+label+" wrestlers");
+  const matches=element("div");
+  const find=button("Search",()=>void runSearch());
+  async function runSearch(){
+   find.disabled=true;matches.replaceChildren(element("p","Searching…"));
+   try{
+    const choices=await port.search(lender,search.value.trim());
+    const pick=createChoiceDialog("Wrestler from "+label,"",
+     choices.map(c=>({label:c.name,value:c.personId})),id=>{
+      const selected=choices.find(c=>c.personId===id);
+      if(!selected)return;
+      if(onPick){onPick(selected);return;}
+      const old=terms.find(t=>t.lender===lender);
+      terms=[...terms.filter(t=>t.lender!==lender),
+       {...selected,lender,dates:old?.dates??4,fee:old?.fee??0}];
+      render();
+     });
+    matches.replaceChildren(choices.length?pick:element("p","No eligible wrestlers found."));
+    pick.querySelector("button")?.click();
+   }catch(e){matches.replaceChildren(element("p",e instanceof Error?e.message:"Search failed"));}
+   finally{find.disabled=false;}
+  }
+  search.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();void runSearch();}};
+  const line=element("div");line.className="ppw-relation-search";
+  line.append(search,find);
+  return [line,matches];
+ }
+ let tab:"TALENT"|"MEDIA"|"SHARED"=initial;
+ const sharedBody=element("div");
+ sharedBody.className="ppw-supershow-body";
+ let sharedMounted=false;
+ let media:Awaited<ReturnType<typeof readStrategicMedia>>|undefined;
+ let mediaKind="";
+ let subjectA:TalentChoice|undefined;
+ let subjectB:TalentChoice|undefined;
+ let evidenceShow="";
+ async function showMedia(){
+  tab="MEDIA";error="";busy=true;render();
+  try{media=await port.loadMedia();}
+  catch(e){error=e instanceof Error?e.message:"Could not open media plays";}
+  finally{busy=false;render();}
+ }
+ async function publishMedia(){
+  if(!media||busy)return;
+  busy=true;error="";render();
+  try{
+   const outcome=await port.playMedia({kind:mediaKind,personA:subjectA?.personId,
+    personB:subjectB?.personId,evidenceShow},media.revision,crypto.randomUUID());
+   if(outcome.status==="STALE")error="The World changed. Review your media play before trying again.";
+   media=await port.loadMedia();
+  }catch(e){error=e instanceof Error?e.message:"Media play could not be saved";}
+  finally{busy=false;render();}
+ }
+ function renderMedia(){
+  if(!view)return;
+  body.append(element("h3","Media plays"));
+  if(!media){body.append(busy?element("p","Opening the press desk…"):button("Retry",()=>void showMedia()));return;}
+  const labels:{[kind:string]:string}={SURPRISE:"Plant buzz about a surprise win",CHALLENGE:"Issue a match challenge",
+   MISDIRECTION:"Plant a title-match rumour",PUBLIC_RECORD:"Cite a rival’s certified PPV"};
+  for(const play of media.recent){
+   const row=element("article");
+   row.append(element("strong",labels[play.kind]??play.kind),element("p",
+    play.outcome?(play.outcome[0]+play.outcome.slice(1).toLowerCase()+
+     (play.demandEffect===null?"":" · next regular show demand "+
+      (play.demandEffect>0?"+":"")+play.demandEffect+"%")):"Due at the end of "+date(play.dueWeek)));
+   body.append(row);
+  }
+  if(!media.open||media.recent.some(p=>p.playedWeek===media!.weekIndex))return;
+  body.append(createChoiceDialog("Media play",mediaKind,Object.entries(labels)
+   .map(([value,label])=>({value,label})),value=>{mediaKind=value;render();},busy));
+  if(!mediaKind)return;
+  if(mediaKind==="SURPRISE"||mediaKind==="CHALLENGE"){
+   body.append(element("p",mediaKind==="SURPRISE"?
+    "Deliver a certified win by the end of next week. Delivery boosts demand by 3%. A missed promise costs 3%.":
+    "Book the two wrestlers against each other by the end of next week. Delivery boosts demand by 3%. A missed promise costs 3%."));
+   const subjects=mediaKind==="SURPRISE"?[1]:[1,2];
+   for(const position of subjects){
+    const subject=position===1?subjectA:subjectB;
+    const group=element("fieldset");group.append(element("legend","Wrestler "+position),
+     ...(subject?[element("strong",subject.name)]:[]),
+     ...chooseWrestler(view.own.id,view.own.name,choice=>{
+      if(position===1)subjectA=choice;else subjectB=choice;
+      render();
+     }));
+    body.append(group);
+   }
+  }else if(mediaKind==="MISDIRECTION")body.append(element("p",
+   "Dirt Sheets treats this as kayfabe speculation. A certified title match earns 1% demand. An exposed tease costs 1%."));
+  else {
+   body.append(element("p","Use a recent public PPV below 3 stars. A substantiated claim earns 1% demand."));
+   if(media.sources.length)body.append(createChoiceDialog("Certified PPV",evidenceShow,
+    media.sources.map(s=>({value:s.showId,label:s.label})),id=>{evidenceShow=id;render();},busy));
+   else body.append(element("p","No eligible public results this week."));
+  }
+  const publish=button("Make media play",()=>void publishMedia());
+  publish.disabled=busy||(mediaKind==="SURPRISE"&&!subjectA)||
+   (mediaKind==="CHALLENGE"&&(!subjectA||!subjectB||subjectA.personId===subjectB.personId))||
+   (mediaKind==="PUBLIC_RECORD"&&!evidenceShow);
+  body.append(publish);
+ }
+ function render(){
+  body.replaceChildren();updateFeedback();
+  if(!view){
+   body.append(busy?element("p","Opening promoter relations…"):button("Retry",()=>void refresh()));
+   return;
+  }
+  const tabs=element("nav");
+  const talentTab=button("Talent sharing",()=>{tab="TALENT";error="";render();});
+  const mediaTab=button("Media plays",()=>void showMedia());
+  talentTab.setAttribute("aria-pressed",String(tab==="TALENT"));
+  mediaTab.setAttribute("aria-pressed",String(tab==="MEDIA"));
+  const sharedTab=button("Annual supershow",()=>{tab="SHARED";error="";sharedMounted=false;render();});
+  sharedTab.setAttribute("aria-pressed",String(tab==="SHARED"));
+  tabs.append(talentTab,sharedTab,mediaTab);body.append(tabs);
+  if(tab==="SHARED"){
+   body.append(sharedBody);
+   if(!sharedMounted){
+    sharedMounted=true;
+    mountSharedSupershow(sharedBody,{...port,openResults:id=>{panel.close();port.openResults(id);}});
+   }
+   return;
+  }
+  if(tab==="MEDIA"){renderMedia();return;}
+  body.append(element("h3","Talent sharing"));
+  const {own,partner,pact,open}=view;
+  if(!partner){body.append(element("p","Talent sharing requires two active human managers."));return;}
+  body.append(element("p",own.name+" & "+partner.name));
+  if(editing&&open){
+   body.append(element("p","Trade guest dates or agree a paid loan. The borrowing promotion covers the disclosed appearance charge and any loan fee."));
+   for(const promotion of [own,partner]){
+    const side=element("fieldset");
+    side.append(element("legend",promotion.name+" lends"));
+    const term=terms.find(t=>t.lender===promotion.id);
+    if(term){
+     side.append(element("strong",term.name),field("Guest dates",term.dates,1,4,n=>term.dates=n),
+      field("Loan fee per appearance",term.fee,0,1000000,n=>term.fee=n),
+      button("Remove "+term.name,()=>{terms=terms.filter(t=>t!==term);render();}));
+    }
+    side.append(...chooseWrestler(promotion.id,promotion.name));body.append(side);
+   }
+   body.append(field("Agreement length in weeks",weeks,1,8,n=>weeks=n),
+    button(pact?"Send counteroffer":"Send proposal",()=>void act(pact?"COUNTER":"PROPOSE",{terms,weeks})),
+    button("Back to agreement",()=>{editing=false;render();}));
+   return;
+  }
+  function edit(){
+   terms=pact?.terms.map(t=>({...t}))??[];
+   weeks=pact?pact.endsWeek-pact.startsWeek+1:8;
+   editing=true;render();
+  }
+  if(!pact){
+   body.append(element("p","No current talent sharing agreement."));
+   if(open)body.append(button("Propose talent sharing",edit));
+   return;
+  }
+  const title=pact.status==="PROPOSED"?"Awaiting approval":
+   pact.status==="AGREED"?"Agreed · activates at World Lock":"Active";
+  body.append(element("h4",title),
+   element("p",date(pact.startsWeek)+" to "+date(pact.endsWeek)));
+  if(pact.status==="PROPOSED")body.append(element("p","Respond by World Lock · "+date(pact.decisionWeek)));
+  for(const term of pact.terms){
+   const row=element("article");row.append(element("strong",term.name),
+    element("p",(term.lender===own.id?own.name:partner.name)+" lends · "+(term.dates-term.used)+" of "+term.dates+" dates left"),
+    element("p",currency(term.appearanceFee)+" appearance charge · "+currency(term.fee)+" loan fee"),
+    ...(pact.status==="ACTIVE"&&!term.available?[element("p","Unavailable this week")]:[]));
+   body.append(row);
+  }
+  if(!open)return;
+  if(pact.status==="PROPOSED"){
+   if(!pact.approvedYou)body.append(button("Accept terms",()=>void act("APPROVE")));
+   body.append(button("Counteroffer",edit),button(pact.approvedYou?"Withdraw proposal":"Decline proposal",
+    ()=>void act(pact.approvedYou?"WITHDRAW":"DECLINE")));
+  }else if(pact.cancellation==="AGREED"){
+   body.append(element("p","Both managers agreed to cancel after current-week appearances."));
+  }else if(pact.cancellation==="YOU"){
+   body.append(element("p","Awaiting the other manager’s consent to cancel."),
+    button("Withdraw cancellation request",()=>void act("KEEP")));
+  }else{
+   body.append(button(pact.cancellation==="PARTNER"?"Agree to cancel":"Request cancellation",()=>void act("CANCEL")));
+  }
+ }
+ void refresh().then(()=>{if(initial==="MEDIA")void showMedia();});
+}

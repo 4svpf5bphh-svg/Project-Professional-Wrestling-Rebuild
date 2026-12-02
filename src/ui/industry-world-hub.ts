@@ -1,3 +1,4 @@
+import {openPromoterRelations,type PromoterRelationsPort} from "./promoter-relations.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 import {historyBar,historyHero,historyTabs} from "./history-v22.js";
 import {formatTvRating} from "../domain/commercial-offers.js";
@@ -44,6 +45,7 @@ export function visibleIndustryPromotions<T extends {
 }
 export interface IndustryHubPort{
  cinematicScope?:CinematicScope;
+ promoterRelations?:PromoterRelationsPort;
  load():Promise<IndustryHubView>;
  news?():Promise<IndustryNewsView>;
  heritage?():Promise<WorldHeritageView>;
@@ -490,6 +492,10 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    const intro=el("section","ppw-v22-world-intro");
     intro.append(el("span","ppw-industry-kicker","THE WRESTLING INDUSTRY"),el("p","ppw-industry-muted","Follow the companies, broadcasts and stories shaping your wrestling World."));
     intro.insertBefore(el("p","ppw-v22-world-clock",(view.phase==="OPEN"?"● World open":"World "+String(view.phase??"").toLowerCase())+" · Year "+view.year+", Week "+view.week),intro.children[1]??null);
+    if(port.promoterRelations){
+     const relations=btn("Promoter Relations",()=>openPromoterRelations(port.promoterRelations!,relations));
+     intro.append(relations);
+    }
     root.append(intro);
     const history=el("nav","ppw-v22-history-tabs");history.setAttribute("aria-label","World history");
     for(const [href,label] of [["#/records","Record Book"],["#/hall-of-fame","Hall of Fame"],["#/annual-awards","Annual Awards"],["#/world-moments","World Moments"]]){const a=el("a","ppw-industry-button",label) as HTMLAnchorElement;a.href=href;history.append(a);}root.append(history);
@@ -850,6 +856,10 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    if(newsBusy){
     const pending=el("p","ppw-industry-muted","Opening this week’s edition…");
     pending.setAttribute("role","status");section.append(pending);
+   }
+   if(port.promoterRelations){
+    const plays=btn("Make a media play",()=>openPromoterRelations(port.promoterRelations!,plays,"MEDIA"));
+    section.append(plays);
    }
    if(newsError)section.append(el("p","ppw-alert ppw-error",newsError),
     btn("Retry",()=>void loadNews()));

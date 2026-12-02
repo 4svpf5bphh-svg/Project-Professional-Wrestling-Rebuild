@@ -134,10 +134,14 @@ export async function previewArchivedShowMatchScoresInTransaction(
     if(!assertStat(show.event_importance))
       throw new Error("Original event importance has not been migrated");
     const slots=await tx.query<{
-      slot_id:string;position:number;kind:string;payload:unknown;title_prestige:number|null;
+      slot_id:string;position:number;kind:string;payload:unknown;title_prestige:number|null;title_promotion_id:string|null;
     }>(
-      `SELECT slot_id,position,kind,payload,c.prestige AS title_prestige FROM ppw_card_slots slot
-        LEFT JOIN ppw_championships c ON c.world_id=slot.world_id AND c.promotion_id=$3
+      `SELECT slot_id,position,kind,payload,c.prestige AS title_prestige,c.promotion_id AS title_promotion_id FROM ppw_card_slots slot
+        LEFT JOIN ppw_championships c ON c.world_id=slot.world_id AND c.promotion_id=coalesce((
+         SELECT slot.payload->>'titlePromotionId' FROM ppw_shared_supershows j
+         WHERE j.world_id=slot.world_id AND j.show_id=slot.draft_id AND j.promotion_a=$3
+          AND j.status='SUBMITTED' AND slot.payload->>'titlePromotionId' IN (j.promotion_a,j.promotion_b)
+        ),$3)
          AND c.championship_id=slot.payload->>'championshipId' AND c.status='ACTIVE'
         WHERE slot.world_id=$1 AND slot.draft_id=$2 ORDER BY position LIMIT 101`,
       [input.worldId,input.showId,input.promotionId],
@@ -687,6 +691,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
          layout.sides.some(side=>side.participants.length!==2))
         throw new Error("A tag title requires 2–6 verified pairs");
       return [{slotId:slot.slot_id,championshipId:payload.championshipId,
+       ...(slot.title_promotion_id&&slot.title_promotion_id!==input.promotionId?{promotionId:slot.title_promotion_id}:{}),
        sides:layout.sides.map(side=>({sideId:side.sideId,
         personIds:side.participants.map(x=>x.personId)}))}];
     });
@@ -704,6 +709,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
       if(![2,3,4].includes(ids.length))
         throw new Error("Battle royal title changes need explicit championship rules");
       return [{slotId:slot.slot_id,championshipId:payload.championshipId,
+       ...(slot.title_promotion_id&&slot.title_promotion_id!==input.promotionId?{promotionId:slot.title_promotion_id}:{}),
        participants:ids.map(x=>x.personId)}];
     });
     const audienceMatches=show.audience_profile?pacingCard.map((match,i)=>{

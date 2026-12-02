@@ -125,3 +125,8 @@ Append concise factual checkpoints in chronological order, with milestone/slice,
 
 - [PR #156](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/156) records owner acceptance and release at `3dd81f9c3b8224b7d8faf093fa9d0e116d56ff71`, including migration rehearsals, protected history checksums, and OPEN Y1 W38 revision 1251 with manual World Lock.
 - Started `milestone-15/forbidden-door` from that exact release. First implementation work connects promoter consent and partnership rights to existing World commands, then adds canonical settlement and signed gameplay coverage.
+
+## 2026-12-02 — Forbidden Door application checkpoint
+
+- Talents share their existing signed contract and capacity through exact pact revisions. Shared event negotiations preserve private slot drafts and pass one mutually confirmed card to the existing resolver. Shared costs and revenue post as two shares of a single event. The media plays use immutable certified evidence, finite follow-through windows and bounded demand effects.
+- Disposable verification has certified 52 weeks and a seeded eight-promotion 156 weeks during development. Signed testing reproduced and corrected a multi-World partnership scope issue and an invalid shared booking fingerprint. Final signed, adverse-case and workload evidence is in progress. No production changes.

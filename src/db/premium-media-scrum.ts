@@ -5,7 +5,7 @@ import type {TransactionPool} from "./transaction.js";
 import {withWorldTransaction} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
 import {readCompletedShowView} from "./show-results-view.js";
-import {premiumScrumQuestions,applyTerraPressQuestions,type ScrumQuestionId} from "../domain/premium-media-scrum.js";
+import {premiumScrumQuestions,applyTerraPressQuestions,pressDemandReaction,type ScrumQuestionId} from "../domain/premium-media-scrum.js";
 import {publishablePressEditorial} from "../domain/premium-press-editorial.js";
 export interface PremiumScrumScope{
  worldId:string;promotionId:string;playerId:string;showId:string;
@@ -63,7 +63,20 @@ export async function answerPremiumScrum(pool:TransactionPool,s:PremiumScrumScop
    ON CONFLICT(world_id,show_id,player_id,question_id) DO NOTHING
    RETURNING answer_index`,
    [s.worldId,s.promotionId,s.showId,s.playerId,question.id,answerIndex]);
-  if(existing.length)return {questionId:question.id,answerIndex,answer:question.answers[answerIndex]!,saved:true};
+  if(existing.length){
+   const effect=pressDemandReaction(show,question.id,answerIndex);
+   const effectWeek=(show.year-1)*52+show.week;
+   const reaction=effect?await tx.query<{demand_effect:number}>(`
+    INSERT INTO ppw_press_reactions(world_id,show_id,promotion_id,question_id,effect_week,demand_effect)
+    SELECT world_id,$2,$3,$4,$5,$6 FROM (
+     SELECT world_id FROM ppw_worlds WHERE world_id=$1 AND (year-1)*52+week-1=$5
+      AND phase='OPEN' AND next_lock_at>clock_timestamp() FOR UPDATE
+    ) open_week
+    ON CONFLICT DO NOTHING RETURNING demand_effect`,
+    [s.worldId,s.showId,s.promotionId,question.id,effectWeek,effect]):[];
+   return {questionId:question.id,answerIndex,answer:question.answers[answerIndex]!,saved:true,
+    demandEffect:reaction[0]?.demand_effect??0};
+  }
   const stored=await tx.query<{answer_index:number}>(`
    SELECT answer_index FROM ppw_premium_media_scrum_answers
    WHERE world_id=$1 AND show_id=$2 AND player_id=$3 AND question_id=$4`,
@@ -118,6 +131,10 @@ export async function dismissPremiumScrum(pool:TransactionPool,s:PremiumScrumSco
   }
   const manager=publishedAnswers[0]?.display_name?.trim()||
    (show.promotionName??"Promotion")+" management";
+  const [joint]=await tx.query<{shared:boolean}>(`
+   SELECT true AS shared FROM ppw_shared_supershows
+   WHERE world_id=$1 AND show_id=$2 AND status='CERTIFIED'
+    AND promotion_a<>$3 AND promotion_b=$3`,[s.worldId,s.showId,s.promotionId]);
   const articles=publishablePressEditorial(show,manager,picked,{sessionEnded:true});
   for(const article of articles){
    await tx.query(`
@@ -127,7 +144,7 @@ export async function dismissPremiumScrum(pool:TransactionPool,s:PremiumScrumSco
     WHERE EXISTS(SELECT 1 FROM ppw_world_news_weeks
      WHERE world_id=$1 AND year=$2 AND week=$3)
     ON CONFLICT(world_id,year,week,story_key) DO NOTHING`,[
-    s.worldId,show.year,show.week,article.storyKey,article.desk,
+    s.worldId,show.year,show.week,joint?.shared?article.storyKey+":"+s.promotionId:article.storyKey,article.desk,
     article.certainty,s.promotionId,
     publishedAnswers[0]?.promotion_name??show.promotionName??"Promotion",
     s.showId,article.title,article.summary]);

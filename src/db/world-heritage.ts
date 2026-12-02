@@ -31,7 +31,7 @@ export async function settleWorldHeritage(tx:SqlRows,worldId:string,
         THEN 0.25 ELSE 0 END)::numeric AS merit
    FROM ppw_completed_shows done
    JOIN ppw_championship_contests x ON x.world_id=done.world_id
-    AND x.show_id=done.show_id AND x.promotion_id=done.promotion_id
+    AND x.show_id=done.show_id
    JOIN ppw_completed_show_matches bout ON bout.world_id=x.world_id
     AND bout.show_id=x.show_id AND bout.match_id=x.slot_id
    LEFT JOIN ppw_completed_match_report_facts facts ON facts.world_id=x.world_id
@@ -63,7 +63,18 @@ export async function settleWorldHeritage(tx:SqlRows,worldId:string,
  // Event heritage counts an edition ONLY when the linked show was truly
  // completed. A skipped scheduled edition cools the brand slightly.
  await tx.query(`
-  WITH editions AS (
+  WITH supershow_prestige AS (
+   UPDATE ppw_shared_supershows j SET
+    prestige=least(100,coalesce((
+     SELECT old.prestige FROM ppw_shared_supershows old WHERE old.world_id=j.world_id
+      AND old.status='CERTIFIED' AND old.year<j.year ORDER BY old.year DESC LIMIT 1
+    ),0)+CASE WHEN c.crowd_response>=85 AND EXISTS(
+     SELECT 1 FROM ppw_completed_match_report_facts fact
+     WHERE fact.world_id=c.world_id AND fact.show_id=c.show_id AND fact.rating_stars>=4
+    ) THEN 2.4 WHEN c.crowd_response>=70 THEN 1.3 ELSE 0.45 END)
+   FROM ppw_completed_shows c WHERE j.world_id=$1 AND j.year=$2 AND j.week=$3
+    AND j.status='CERTIFIED' AND c.world_id=j.world_id AND c.show_id=j.show_id
+  ), editions AS (
    SELECT d.promotion_id,d.show_series_id,
     count(DISTINCT done.show_id)::integer AS appearances,
     max(done.crowd_response)::double precision AS crowd,

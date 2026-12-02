@@ -1,0 +1,33 @@
+.ppw-relations > section {
+ display: grid;
+ gap: .65rem;
+ padding: .85rem;
+}
+.ppw-relations :is(h3,h4,p) { margin: 0 }
+.ppw-relations > p[role="status"] { padding: .65rem .85rem }
+.ppw-relations :is(article,fieldset) {
+ display: grid;
+ gap: .4rem;
+ margin: 0;
+ min-inline-size: 0;
+ padding: .65rem;
+ border: 1px solid var(--ppw-line, #454651);
+ border-radius: .5rem;
+}
+.ppw-relations label { display: grid; gap: .25rem }
+.ppw-relations input {
+ min-width: 0;
+ width: 100%;
+ box-sizing: border-box;
+ min-height: 42px;
+ font: inherit;
+ font-size: 16px;
+}
+.ppw-relation-search {
+ display: grid;
+ grid-template-columns: minmax(0,1fr) auto;
+ gap: .4rem;
+}
+
+.ppw-supershow-body { display:grid; gap:.65rem }
+.ppw-relations nav { display:flex; flex-wrap:wrap; gap:.35rem }

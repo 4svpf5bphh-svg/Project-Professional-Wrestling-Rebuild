@@ -1,3 +1,4 @@
+import {advanceTalentPactAtLock} from "./talent-sharing.js";
 import type { TransactionPool } from "./transaction.js";
 import {prepareManualWeekContinuity} from "./shared-dark-week.js";
 import { applyWorldCommand } from "./world-commands.js";
@@ -18,12 +19,14 @@ export async function lockWorldWeek(pool:TransactionPool,input:LockWorldWeekInpu
     worldId:input.worldId,playerId:"system",requestId:input.requestId,
     expectedRevision:input.expectedRevision,commandType:"LOCK_WORLD_WEEK",
     execute:async tx=>{
-      const clocks=await tx.query<{year:number;week:number;phase:string;due:boolean}>(
-        "SELECT year,week,phase,(next_lock_at<=clock_timestamp()) AS due FROM ppw_worlds WHERE world_id=$1",
+      const clocks=await tx.query<{year:number;week:number;phase:string;due:boolean;talent_pact:boolean}>(
+        `SELECT year,week,phase,(next_lock_at<=clock_timestamp()) AS due,EXISTS(
+         SELECT 1 FROM ppw_talent_pacts p WHERE p.world_id=w.world_id AND status IN ('PROPOSED','AGREED','ACTIVE')
+        ) AS talent_pact FROM ppw_worlds w WHERE world_id=$1`,
         [input.worldId],
       );
       if(clocks.length!==1) throw new Error("World not found");
-      const {year,week,phase,due}=clocks[0]!;
+      const {year,week,phase,due,talent_pact}=clocks[0]!;
       if(phase!=="OPEN") throw new Error("World is not open");
       if(!due&&!input.manualPreview) throw new Error("World deadline not reached");
       if(!Number.isSafeInteger(year)||year<1||!Number.isSafeInteger(week)||week<1||week>52) throw new Error("Invalid World clock");
@@ -39,6 +42,7 @@ export async function lockWorldWeek(pool:TransactionPool,input:LockWorldWeekInpu
         [input.worldId,input.manualPreview===true],
       );
       if(locked.length!==1) throw new Error("World lock failed");
+      if(talent_pact)await advanceTalentPactAtLock(tx,input.worldId,weekIndex);
       return {year,week,weekIndex};
     },
   });
