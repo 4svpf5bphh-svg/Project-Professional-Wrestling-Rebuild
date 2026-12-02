@@ -66,7 +66,8 @@ export type DeskErrorCode="KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOC
  "RENEWAL_ARRANGED"|"RENEWAL_MANUAL"|"CONTRACT_EXPIRED"|"STORY_CHANGED"|
  "OFFER_PENDING"|"OFFER_OVERLAP"|"OFFER_MINIMUM"|"OFFER_START"|
  "OFFER_CAPACITY"|"OFFER_TERMS"|"RENEWAL_SOURCE"|"CAREER_PROJECT"|
- "SHARED_COST"|"SHARED_CARD"|"TALENT_PACT_TERMS"|"MEDIA_PLAY_LIMIT"|"MEDIA_PLAY_EVIDENCE";
+ "SHARED_COST"|"SHARED_CARD"|"TALENT_PACT_TERMS"|"MEDIA_PLAY_LIMIT"|"MEDIA_PLAY_EVIDENCE"|
+ "TOURNAMENT_SHARED_ENTRANT";
 export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
  const domain=cardActionDomain(method);
  if(domain==="contracts"){
@@ -92,6 +93,8 @@ export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
   if(/already made|earlier promise/i.test(message))return "MEDIA_PLAY_LIMIT";
   if(/published rival|certified result/i.test(message))return "MEDIA_PLAY_EVIDENCE";
  }
+ if((method==="createTournament"||method==="replaceTournamentEntrant")&&
+  message==="Each wrestler can represent only one team in a tournament draw")return "TOURNAMENT_SHARED_ENTRANT";
  if(method==="saveCareerProject"&&/career approach|career project slots|project is no longer open/i.test(message))return "CAREER_PROJECT";
  if(method==="chooseBackstageStoryFollowUp"&&/story chapter can no longer|already received a reply|storyline has already/i.test(message))return "STORY_CHANGED";
  if(domain!=="kayfabe"&&domain!=="legends")return null;
@@ -123,6 +126,7 @@ export function deskErrorMessage(code:unknown):string|null{
   TALENT_PACT_TERMS:"Check the wrestler’s signed availability and the duration. A one-way loan needs a fee.",
   MEDIA_PLAY_LIMIT:"Review your current media play or wait for the open promise to settle.",
   MEDIA_PLAY_EVIDENCE:"Choose a recent, certified public PPV result from the press desk.",
+  TOURNAMENT_SHARED_ENTRANT:"Each wrestler can represent only one team in a tournament draw. Choose a team with different members.",
   STORY_CHANGED:"That chapter is no longer awaiting a decision. Reopen Backstage to review the latest story."
  };
  return typeof code==="string"&&Object.prototype.hasOwnProperty.call(map,code)?

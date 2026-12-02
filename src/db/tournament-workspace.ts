@@ -312,7 +312,7 @@ async function verifyTournamentEntrants(tx:SqlRows,input:{
 },idx:number,format:TournamentFormat){
  const tag=format==="TAG_ELIMINATION";
  const block=format==="ROUND_ROBIN";
-   const field=await tx.query<{entrant_id:string;members:number}>(`
+   const field=await tx.query<{entrant_id:string;members:number;shared_member:boolean}>(`
     WITH requested AS (
      SELECT id AS entrant_id,id AS person_id FROM unnest($3::text[]) field(id) WHERE NOT $6::boolean
      UNION ALL
@@ -330,11 +330,16 @@ async function verifyTournamentEntrants(tx:SqlRows,input:{
       AND rival.promotion_id<>$2 AND rival.family='EXCLUSIVE' AND rival.status='SIGNED' AND rival.expires_week_index>=$5)
      AND NOT EXISTS(SELECT FROM ppw_medical_absences med WHERE med.world_id=p.world_id
       AND med.person_id=p.person_id AND med.status='ACTIVE' AND med.injured_week_index<$5 AND med.cleared_week_index>$5)
+    ), membership AS (
+     SELECT entrant_id,count(*) OVER (PARTITION BY person_id) AS team_count FROM eligible
     )
-    SELECT entrant_id,count(*)::int AS members FROM eligible GROUP BY entrant_id`,
+    SELECT entrant_id,count(*)::int AS members,bool_or(team_count>1) AS shared_member
+    FROM membership GROUP BY entrant_id`,
     [input.worldId,input.promotionId,input.entrants,input.division,idx,tag]);
    if(field.length!==input.entrants.length||field.some(e=>e.members!==(tag?2:1)))
     throw new Error("All entrants need signed active rights in the same division");
+   if(tag&&field.some(e=>e.shared_member))
+    throw new Error("Each wrestler can represent only one team in a tournament draw");
    if(input.championshipId){
     const available=await tx.query<{championship_id:string}>(`
      SELECT c.championship_id FROM ppw_championships c

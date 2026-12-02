@@ -32,6 +32,9 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
     await tx.query(`INSERT INTO ppw_tag_team_members(world_id,team_id,person_id)
      SELECT $1,$2,unnest($3::text[])`,[worldId,team.id,team.members]);
    }
+   await tx.query("INSERT INTO ppw_tag_teams VALUES($1,'crossover','Crossover','ACTIVE')",[worldId]);
+   await tx.query(`INSERT INTO ppw_tag_team_members(world_id,team_id,person_id)
+    VALUES($1,'crossover','samoa-joe'),($1,'crossover','aj-styles')`,[worldId]);
    await tx.query(`INSERT INTO ppw_championships
     (world_id,promotion_id,championship_id,name,division,status,prestige)
     VALUES($1,$2,'crown-tag','Crown Tag Championship','TAG','ACTIVE',78)`,[worldId,promotionId]);
@@ -128,6 +131,10 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    const getFixtures=async (showId:string):Promise<BookableTournamentFixture[]>=>
     (await call(crown,"load",{showId})).tournamentBouts;
 
+   const blockedDraw=await call(crown,"createTournament",{name:"Overlapping Tag Cup",division:"MEN",
+    entrants:["crossover",...teams.slice(0,3).map(t=>t.id)],format:"TAG_ELIMINATION",
+    requestId:randomUUID(),expectedRevision:Number((await clock()).revision)},400);
+   expect(blockedDraw).toMatchObject({code:"TOURNAMENT_SHARED_ENTRANT"});
    const tagCup=await change(crown,"createTournament",{name:"Crown Tag Cup",division:"MEN",
     entrants:teams.map(t=>t.id),format:"TAG_ELIMINATION",championshipId:"crown-tag"});
    const first=await getFixtures("tv-1");
