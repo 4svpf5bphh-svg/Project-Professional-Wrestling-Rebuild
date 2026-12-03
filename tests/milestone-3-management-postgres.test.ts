@@ -397,6 +397,7 @@ test("13 certified publications follow two human desks through form, contracts, 
    for(const table of [
     "ppw_world_news_items","ppw_world_news_awards","ppw_world_news_weeks","ppw_playtest_dark_weeks",
     "ppw_backstage_partner_replies","ppw_backstage_staff_disagreements","ppw_staff_employments","ppw_backstage_memories",
+    "ppw_backstage_curveballs","ppw_gimmick_presentations",
     "ppw_medical_absences","ppw_wrestler_relationship_changes","ppw_tag_working_pair_appearances",
     "ppw_wrestler_relationships",
     "ppw_backstage_promotion_trust","ppw_backstage_requests","ppw_ledger_events",

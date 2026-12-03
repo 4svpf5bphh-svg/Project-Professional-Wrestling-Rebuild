@@ -847,7 +847,7 @@ function decode(rows:readonly MailRow[]):WorldMail[]{
    !Number.isSafeInteger(r.reply_due_week_index)||r.kind!=="NETWORK"))
    throw new Error("Invalid broadcaster reply receipt");
   return {id:r.id,kind:r.kind,
-   sender:r.kind==="CURVEBALL"?r.sender_name??"Promoter's Office":
+   sender:r.kind==="CURVEBALL"?r.sender_name??"Front Office":
     r.kind==="FREE_AGENT"||r.kind==="LOCKER_ROOM"?r.sender_name!:
     network??catalogue.get(r.sender_key)??(r.kind==="NETWORK"?"Your broadcaster":"Staff Office"),
    subject:r.subject,body:r.kind==="STAFF"&&staffProfiles.has(r.sender_key)?

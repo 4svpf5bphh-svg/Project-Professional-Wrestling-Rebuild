@@ -799,6 +799,7 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
     throw new Error("Running order must include each match and segment exactly once");
    // Pure authoritative check against this controlled card; no new SQL read.
    validatePostMatchLinks(matches,segments,input.runningOrder);
+   await verifyFactionWarRosters(tx,input,matches);
    // A double turn belongs to a real active two-person tag team, not an
    // arbitrary pair selected in the UI. Verify all planned turns in one read.
    const turnPairs=segments.flatMap(s=>{
@@ -1135,3 +1136,4 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
   },
  });
 }
+import {verifyFactionWarRosters} from "./faction-development.js";

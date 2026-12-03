@@ -30,6 +30,7 @@ import {settleWeekLocalMarkets} from "./market-response.js";
 import {refreshWorldProgrammeSignals} from "./programme-week-signals.js";
 import {settleBackstagePromises,publishBackstageRequests} from "./backstage-conversations.js";
 import {publishBackstageCurveballs,settleBackstageCurveballs} from "./backstage-curveballs.js";
+import {settleFactionWeek} from "./faction-development.js";
 import {publishBackstageMemories} from "./backstage-memories.js";
 import {publishBackstageTeamMoments} from "./backstage-team-moments.js";
 import {settleBackstageMediations} from "./backstage-mediation.js";
@@ -191,6 +192,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       // One atomic, idempotent publication of completed World news; no new cron.
       // If news publishing fails the entire Week rollover rolls back.
       const careerDevelopment=states[0]!.projects?await settleCareerProjects(tx,input.worldId,year,week):undefined;
+      await settleFactionWeek(tx,input.worldId,year,week);
       await publishCertifiedWorldNews(tx,input.worldId,year,week);
       if(states[0]!.closing_pact)await closeTalentPactAfterWeek(tx,input.worldId,weekIndex);
       // The original simulator decays inactive rivalries every week, not only

@@ -39,7 +39,9 @@ test("a certified accepted faction invitation joins its wrestler atomically with
  const db=fake();const r=await settleCertifiedStableStories(db.tx,scope,[
   segment("STABLE_INVITATION","HAPPENS","ACCEPTED")]);
  assert.deepEqual(r,{joined:1,left:0,skipped:0});
- assert.equal(db.calls.filter(x=>x.includes("INSERT INTO ppw_stable_memberships")).length,1);
+ const join=db.calls.findIndex(sql=>sql.includes("INSERT INTO ppw_stable_memberships"));
+ assert.deepEqual(JSON.parse(db.params[join]![3] as string).map((member:{stable_id:string;person_id:string})=>
+  [member.stable_id,member.person_id]),[["stable","prospect"]]);
  assert.ok(db.calls.some(x=>x.includes("STABLE_MEMBER_JOINED")||x.includes("ppw_ledger_events")));
 });
 test("refused, interrupted and unanswered angles never open a faction SQL transaction",async()=>{
@@ -62,7 +64,7 @@ test("a certified expulsion removes the wrestler; optional beating victim is not
  const update=db.calls.findIndex(x=>x.includes("UPDATE ppw_stable_memberships"));
  assert.ok(update>=0);
  const moves=JSON.parse(db.params[update]![3] as string);
- assert.equal(moves[0].personId,"leader");
+ assert.equal(moves[0].person_id,"leader");
 });
 test("full faction and conflicting membership do not rewrite a resolved result",async()=>{
  const full=fake({count:12});
@@ -86,5 +88,5 @@ test("an on-screen faction beatdown expels the named target, not the faction lea
  assert.deepEqual(result,{joined:0,left:1,skipped:0});
  const update=db.calls.findIndex(x=>x.includes("UPDATE ppw_stable_memberships"));
  const moves=JSON.parse(db.params[update]![3] as string);
- assert.equal(moves[0].personId,"prospect");
+ assert.equal(moves[0].person_id,"prospect");
 });

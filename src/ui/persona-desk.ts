@@ -486,9 +486,7 @@ export function mountPersonaDesk(root:HTMLElement,
    const identity=el("div","ppw-v22-office-brand ppw-v22-backstage-brand");
    identity.append(el("span","ppw-eyebrow","PPW / PRIVATE PROMOTION NETWORK"));const wordmark=el("div","ppw-v22-office-wordmark");const mark=el("span","ppw-v22-office-emblem","≋");mark.setAttribute("aria-hidden","true");const title=el("h1","","Backstage");title.setAttribute("aria-label",pane==="PROMISES"?"Promises":"Messages");wordmark.append(mark,title);identity.append(wordmark,el("p","ppw-muted","The conversations behind the curtain."));head.append(identity);
   }
-  else if(pane==="PROFILE")head.append(el("span","ppw-eyebrow","BACKSTAGE / ROSTER"),
-   el("h1","","People"),
-   el("p","ppw-muted","Characters, conversations and career history."));
+  else if(pane==="PROFILE")head.append(el("h1","","People"));
   else head.append(el("h1","","Conversation"));
   if(pane!=="THREAD"&&pane!=="WORLD_THREAD")root.append(head);
   else if(onBack){
@@ -576,6 +574,7 @@ export function mountPersonaDesk(root:HTMLElement,
     el("small","",mail.kind==="NETWORK"?"Broadcast partner":
      mail.kind==="SCOUT"?"Talent scouting":
      mail.kind==="FREE_AGENT"?"Free agent":
+     mail.kind==="CURVEBALL"?(mail.action==="COMMERCIALS"?"Sponsor":"Backstage decision"):
      mail.kind==="LOCKER_ROOM"?"Locker room":"Staff Office"));
    header.append(back,avatar,identity);chat.append(header);
    chat.append(el("small","ppw-backstage-date","YEAR "+
@@ -586,7 +585,7 @@ export function mountPersonaDesk(root:HTMLElement,
    chat.append(message);
    if(mail.curveball){
     const detail=mail.curveball,choice=backstageCurveballChoices[detail.kind];
-    const prompt=el("section","ppw-backstage-chapter");
+    const prompt=el("section","ppw-backstage-chapter ppw-backstage-curveball");
     const status={PENDING:"Reply by ",COMMITTED:"Deliver by ",DECLINED:"Passed",
      DELIVERED:"Delivered on a certified show",MISSED:"Delivery window closed",
      EXPIRED:"Reply window closed"}[detail.status];
@@ -825,7 +824,7 @@ export function mountPersonaDesk(root:HTMLElement,
    if(mail.storyChapter&&mail.storyProgrammeId&&port.openStoryProgramme)
      actions.append(button("Open this exact storyline",
       ()=>port.openStoryProgramme!(mail.storyProgrammeId!),loading));
-    else actions.append(button(actionNames[mail.action],()=>port.openDepartment?.(mail.action),
+    else if(!mail.curveball)actions.append(button(actionNames[mail.action],()=>port.openDepartment?.(mail.action),
     loading||!port.openDepartment));
    actions.append(button("Back to messages",returnToMessages));
    chat.append(actions);root.append(chat);return;

@@ -25,10 +25,10 @@ export async function settleWorkingPartnerships(tx:SqlRows,input:WorkingPartners
   const members=[...m.sideA,...m.sideB];
   if(!m.matchId||!Number.isFinite(m.executionQuality)||
    m.executionQuality<0||m.executionQuality>100||
-   ![2,3].includes(m.sideA.length)||m.sideB.length!==m.sideA.length||
+   ![2,3,4].includes(m.sideA.length)||m.sideB.length!==m.sideA.length||
    new Set(members).size!==members.length||
    members.some(p=>typeof p!=="string"||!p||p.length>200))
-   throw new Error("Only verified 2v2 or 3v3 completed matches develop working trust");
+   throw new Error("Only verified 2v2, 3v3 or 4v4 matches develop working trust");
   // A certified trios bout establishes evidence for each of the three
   // teammate pairs. It does NOT fabricate previous weeks or reward a
   // trio simply because its name was entered in the management screen.

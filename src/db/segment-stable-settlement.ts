@@ -5,12 +5,18 @@
 import {randomUUID} from "node:crypto";
 import type {SqlRows} from "./world-operations.js";
 import type {SegmentCrowdContext} from "../simulation/legacy/segment-crowd.js";
+import type {CompletedSegmentReceipt} from "../domain/completed-show-receipt.js";
+import {factionWarTensionWeeks} from "../domain/faction-development.js";
+import {recentFactionEvidenceSql} from "./faction-development.js";
 type Scope={worldId:string;promotionId:string;year:number;week:number;showId:string};
-type Move={stableId:string;personId:string;slotId:string;kind:string;action:"ADD"|"REMOVE"};
+type Move={stableId:string;personId:string;slotId:string;kind:string;action:"ADD"|"REMOVE";
+ coupActorId?:string;coupCrowd?:number};
 export async function settleCertifiedStableStories(
  tx:SqlRows,scope:Scope,contexts:readonly SegmentCrowdContext[],
+ results:readonly CompletedSegmentReceipt[]=[],
 ):Promise<{joined:number;left:number;skipped:number}>{
  const candidates:Move[]=[];
+ const crowd=new Map(results.map(result=>[result.slotId,result.crowdResponse]));
  for(const {segment} of [...contexts].sort((a,b)=>a.segment.position-b.segment.position)){
   if(segment.outcome!=="HAPPENS"||!segment.stableId)continue;
   const add=segment.kind==="STABLE_INVITATION"||
@@ -25,7 +31,8 @@ export async function settleCertifiedStableStories(
   const personId=add||expelled?segment.targetIds[0]:segment.actorIds[0];
   if(!personId)continue;
   candidates.push({stableId:segment.stableId,personId,slotId:segment.slotId,
-   kind:segment.kind,action:add?"ADD":"REMOVE"});
+   kind:segment.kind,action:add?"ADD":"REMOVE",
+   ...(expelled?{coupActorId:segment.actorIds[0],coupCrowd:crowd.get(segment.slotId)}:{})});
  }
  if(!candidates.length)return {joined:0,left:0,skipped:0};
  if(candidates.length>100)throw new Error("Too many scripted faction changes");
@@ -39,8 +46,8 @@ export async function settleCertifiedStableStories(
   "FROM ppw_stables s WHERE s.world_id=$1 AND s.promotion_id=$2",
   "AND s.stable_id=ANY($3::text[]) FOR UPDATE"
  ].join(" "),[scope.worldId,scope.promotionId,ids]);
- const active=await tx.query<{stable_id:string;person_id:string}>([
-  "SELECT stable_id,person_id FROM ppw_stable_memberships",
+ const active=await tx.query<{stable_id:string;person_id:string;faction_role?:string|null}>([
+  "SELECT stable_id,person_id,faction_role FROM ppw_stable_memberships",
   "WHERE world_id=$1 AND promotion_id=$2 AND active",
   "AND (stable_id=ANY($3::text[]) OR person_id=ANY($4::text[]))",
   "ORDER BY stable_id,person_id FOR UPDATE"
@@ -81,6 +88,7 @@ export async function settleCertifiedStableStories(
  }
  const leaving=planned.filter(x=>x.action==="REMOVE");
  const joining=planned.filter(x=>x.action==="ADD");
+ const leaders=new Set(active.filter(member=>member.faction_role==="LEADER").map(member=>member.person_id));
  if(leaving.length){
   const updated=await tx.query<{person_id:string}>([
    "UPDATE ppw_stable_memberships m SET active=false,left_week_index=$3",
@@ -88,9 +96,49 @@ export async function settleCertifiedStableStories(
    "WHERE m.world_id=$1 AND m.promotion_id=$2 AND m.active",
    "AND m.stable_id=a.stable_id AND m.person_id=a.person_id",
    "RETURNING m.person_id"
-  ].join(" "),[scope.worldId,scope.promotionId,weekIndex,JSON.stringify(leaving)]);
+  ].join(" "),[scope.worldId,scope.promotionId,weekIndex,JSON.stringify(leaving.map(move=>({
+   stable_id:move.stableId,person_id:move.personId,
+  })))]);
   if(updated.length!==leaving.length)throw new Error("Scripted stable exit was not settled");
  }
+ const coups=leaving.filter(move=>leaders.has(move.personId)&&move.coupActorId&&move.coupCrowd!==undefined);
+ if(coups.length)await tx.query(`
+  WITH eligible AS MATERIALIZED (
+   SELECT DISTINCT ON (coup."stableId") coup.*,programme.programme_id
+   FROM jsonb_to_recordset($5::jsonb) AS coup("stableId" text,"personId" text,
+    "coupActorId" text,"coupCrowd" float8,"slotId" text)
+   JOIN ppw_stables stable ON stable.world_id=$1 AND stable.promotion_id=$2 AND stable.stable_id=coup."stableId"
+   CROSS JOIN LATERAL (${recentFactionEvidenceSql("stable","$4")}) recent
+   JOIN ppw_programme_match_activities link ON link.world_id=$1 AND link.promotion_id=$2
+    AND link.draft_id=$3 AND link.slot_id=coup."slotId" AND link.kind='SEGMENT'
+   JOIN ppw_programmes programme ON programme.world_id=link.world_id AND programme.promotion_id=link.promotion_id
+    AND programme.programme_id=link.programme_id AND programme.faction_stable_id=stable.stable_id
+    AND programme.status='ACTIVE' AND programme.creative_intent->>'blueprintId'='FACTION_CIVIL_WAR'
+   JOIN ppw_stable_memberships member ON member.world_id=stable.world_id AND member.promotion_id=stable.promotion_id
+    AND member.stable_id=stable.stable_id AND member.person_id=coup."coupActorId" AND member.active
+   WHERE recent.tension_weeks>=$6 AND stable.status='ACTIVE'
+    AND 2=(SELECT count(*) FROM ppw_programme_participants participant
+     WHERE participant.world_id=$1 AND participant.promotion_id=$2 AND participant.programme_id=programme.programme_id
+      AND participant.person_id IN (coup."personId",coup."coupActorId"))
+    AND EXISTS(SELECT 1 FROM ppw_contracts deal WHERE deal.world_id=$1 AND deal.promotion_id=$2
+     AND deal.person_id=member.person_id AND deal.status='SIGNED'
+     AND $4 BETWEEN deal.start_week_index AND deal.expires_week_index)
+   ORDER BY coup."stableId",programme.programme_id
+  ), succeeded AS (
+   UPDATE ppw_stable_memberships member SET faction_role='LEADER'
+   FROM eligible WHERE member.world_id=$1 AND member.promotion_id=$2 AND member.active
+    AND member.stable_id=eligible."stableId" AND member.person_id=eligible."coupActorId"
+    AND eligible."coupCrowd">=60
+   RETURNING member.stable_id
+  )
+  INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
+  SELECT $1,($4::integer/52)+1,($4::integer%52)+1,
+   CASE WHEN succeeded.stable_id IS NULL THEN 'STABLE_COUP_MISSED' ELSE 'STABLE_COUP_CERTIFIED' END,
+   jsonb_build_object('promotionId',$2::text,'showId',$3::text,'stableId',eligible."stableId",
+    'programmeId',eligible.programme_id,'slotId',eligible."slotId",'challengerId',eligible."coupActorId",
+    'formerLeaderId',eligible."personId",'crowdResponse',eligible."coupCrowd")
+  FROM eligible LEFT JOIN succeeded ON succeeded.stable_id=eligible."stableId"`,
+ [scope.worldId,scope.promotionId,scope.showId,weekIndex,JSON.stringify(coups),factionWarTensionWeeks]);
  if(joining.length){
   const inserted=await tx.query<{person_id:string}>([
    "INSERT INTO ppw_stable_memberships",
@@ -100,7 +148,8 @@ export async function settleCertifiedStableStories(
    "AS x(stable_id text,membership_id text,person_id text)",
    "RETURNING person_id"
   ].join(" "),[scope.worldId,scope.promotionId,weekIndex,
-   JSON.stringify(joining.map(x=>({...x,membership_id:"member-"+randomUUID()})))]);
+   JSON.stringify(joining.map(move=>({stable_id:move.stableId,person_id:move.personId,
+    membership_id:"member-"+randomUUID()})))]);
   if(inserted.length!==joining.length)throw new Error("Scripted stable invitation was not settled");
  }
  if(planned.length){
@@ -114,8 +163,9 @@ export async function settleCertifiedStableStories(
    "AS x(stable_id text,person_id text,slot_id text,event_type text)",
    "RETURNING event_type"
   ].join(" "),[scope.worldId,scope.year,scope.week,scope.promotionId,
-   scope.showId,JSON.stringify(planned.map(x=>({
-    ...x,event_type:x.action==="ADD"?"STABLE_MEMBER_JOINED":"STABLE_MEMBER_LEFT"})))]);
+   scope.showId,JSON.stringify(planned.map(move=>({
+    stable_id:move.stableId,person_id:move.personId,slot_id:move.slotId,
+    event_type:move.action==="ADD"?"STABLE_MEMBER_JOINED":"STABLE_MEMBER_LEFT"})))]);
   if(events.length!==planned.length)throw new Error("Incomplete certified stable history");
  }
  return {joined:joining.length,left:leaving.length,skipped:candidates.length-planned.length};

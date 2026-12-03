@@ -5,7 +5,7 @@
  border-radius:16px;margin:0 0 13px}
 .ppw-stable-card h3{font-size:19px;margin:0 0 9px}
 .ppw-stable-member{display:flex;align-items:center;justify-content:space-between;
- gap:10px;border-bottom:1px solid #284456;padding:8px 0}
+ flex-wrap:wrap;gap:10px;border-bottom:1px solid #284456;padding:8px 0}
 .ppw-stable-action{min-height:44px}
 .ppw-stable-join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;
  padding-top:12px;align-items:center}

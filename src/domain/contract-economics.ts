@@ -201,8 +201,11 @@ export function offerUtility(p:PersonEconomics,t:OfferTerms,context:{
   reach:context.mediaReach,money,termWeeks:t.termWeeks,
   exclusive:t.family==="EXCLUSIVE",guaranteed:t.weeklyGuarantee>0});
  const moneyPreference=traits.includes("MERCENARY")?(money-50)*.015:0;
- return Math.round((raw+rights+personality+ambitionBonus+moneyPreference+
-  (randomUtility(context.seed+":"+context.offerId+":utility")*6-3))*10)/10;
+ const inheritedTenths=Math.round((raw+rights+personality+
+  (randomUtility(context.seed+":"+context.offerId+":utility")*6-3))*10);
+ // Identical contract terms earn identical preference points. Round them
+ // independently so the inherited three-point close-offer boundary is stable.
+ return (inheritedTenths+Math.round((ambitionBonus+moneyPreference)*10))/10;
 }
 
 /** Original DATES_ADDENDUM branch of evaluateContractOffer: incremental cash

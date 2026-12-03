@@ -524,6 +524,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(match.interference&&!next.interference)changes.push("remove the run-in");
   if(next.plannedLengthMinutes!==match.plannedLengthMinutes&&assignedIds(match).length)
    changes.push("extend the match to "+next.plannedLengthMinutes+" minutes");
+  if(next.elimination&&!match.elimination&&assignedIds(match).length)
+   changes.push("use elimination rules");
   if(changes.length){
    void confirmAction("These match rules will "+changes.join(", ")+".",{
     title:"Change match rules?",confirm:"Change rules",
@@ -2341,7 +2343,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const simFormat=m.format==="MULTI_TEAM"?"MULTI_TEAM":
      ["TRIOS","FOUR_V_FOUR","FIVE_V_FIVE"].includes(m.format)?"LARGE_TEAM":m.format;
     controls.append(field("Stipulation",selector(m.stipulation??"STANDARD",
-     compatibleStipulations(simFormat).map(code=>[
+     compatibleStipulations(simFormat).filter(code=>code!=="FACTION_WAR"||
+      ["TRIOS","FOUR_V_FOUR"].includes(m.format)).map(code=>[
       code,MATCH_STIPULATIONS.find(x=>x.value===code)!.label]),
      v=>setStipulation(m,v as MatchStipulation),!mutable())));
     const stip=m.stipulation??"STANDARD";
@@ -2571,7 +2574,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(m.format!=="BATTLE_ROYAL"){
      const label=el("label","ppw-check");
      const check=document.createElement("input");
-     check.type="checkbox";check.checked=m.elimination;check.disabled=!mutable()||noWinner;
+     check.type="checkbox";check.checked=m.elimination;check.disabled=!mutable()||noWinner||m.stipulation==="FACTION_WAR";
      check.onchange=()=>edit(m,{elimination:check.checked});
      label.append(check,el("span","","Elimination rules"));
      elimination.append(label);

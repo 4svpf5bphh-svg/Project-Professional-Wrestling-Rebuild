@@ -15,13 +15,15 @@ import {eligibleProgrammePayoffs,PROGRAMME_PAYOFFS,type ProgrammePayoff}
 import {parseProgrammeCreativeIntent,type ProgrammeCreativeIntent}
  from "../domain/programme-creative-intent.js";
 import {STORY_BLUEPRINTS} from "../domain/story-blueprints.js";
+import {factionWarTensionWeeks} from "../domain/faction-development.js";
+import {recentFactionEvidenceSql} from "./faction-development.js";
 import {readProgrammeBlueprintProgress}
  from "../domain/programme-blueprint-progress.js";
 export type {ProgrammePayoff} from "../domain/programme-finales.js";
 type Scope={worldId:string;promotionId:string;playerId:string};
 export type ProgrammeCommandInput=Scope&{requestId:string;expectedRevision:number};
 export type StartProgrammeInput=ProgrammeCommandInput&ProgrammeSides&{
- programmeFormat?:ProgrammeFormat;championshipId?:string|null};
+ programmeFormat?:ProgrammeFormat;championshipId?:string|null;factionStableId?:string;civilWar?:boolean};
 export type EndProgrammeInput=ProgrammeCommandInput&{programmeId:string};
 export type ProgrammeFinaleInput=ProgrammeCommandInput&{programmeId:string;
  showId:string|null;slotId:string|null;payoff:ProgrammePayoff|null};
@@ -490,6 +492,8 @@ export async function saveProgrammeCreativeIntent(pool:TransactionPool,
 export async function startProgramme(pool:TransactionPool,input:StartProgrammeInput){
  const programmeFormat=input.programmeFormat??"RIVALRY";
  const sides=validateProgrammeSides(input,programmeFormat);
+ if((input.factionStableId!==undefined&&(!valid(input.factionStableId)||programmeFormat!=="FACTION"))||
+  (input.civilWar===true&&!input.factionStableId))throw new Error("Choose a faction for this programme");
  if(input.championshipId!==undefined&&input.championshipId!==null&&!valid(input.championshipId))
   throw new Error("Invalid programme championship");
  const identity=programmeIdentity(sides,programmeFormat);
@@ -536,6 +540,19 @@ export async function startProgramme(pool:TransactionPool,input:StartProgrammeIn
    ].join(" "),[input.worldId,input.promotionId,unique,currentWeek]);
    if(roster.length!==unique.length)
     throw new Error("Programme participants must be on the current roster");
+   if(input.factionStableId){
+    const [faction]=await tx.query<{members:number;leader:boolean;tension_weeks:number}>(`
+     SELECT count(*)::integer AS members,coalesce(bool_or(member.faction_role='LEADER'),false) AS leader,
+      recent.tension_weeks
+     FROM ppw_stables stable JOIN ppw_stable_memberships member USING(world_id,promotion_id,stable_id)
+     CROSS JOIN LATERAL (${recentFactionEvidenceSql("stable","$4")}) recent
+     WHERE stable.world_id=$1 AND stable.promotion_id=$2 AND stable.stable_id=$5
+      AND stable.status='ACTIVE' AND member.active AND member.person_id=ANY($3::text[])
+     GROUP BY recent.tension_weeks`,[input.worldId,input.promotionId,unique,currentWeek,input.factionStableId]);
+    if(faction?.members!==unique.length)throw new Error("Use eligible members of your active faction");
+    if(input.civilWar&&(!faction.leader||faction.tension_weeks<factionWarTensionWeeks))
+     throw new Error("A civil war needs the faction leader and two recent certified weeks of tension");
+   }
    if(input.championshipId){
     const titles=await tx.query<{championship_id:string}>([
      "SELECT championship_id FROM ppw_championships",
@@ -544,19 +561,30 @@ export async function startProgramme(pool:TransactionPool,input:StartProgrammeIn
     ].join(" "),[input.worldId,input.promotionId,input.championshipId]);
     if(titles.length!==1)throw new Error("Programme championship must be active and promotion-owned");
    }
-   const duplicate=await tx.query<{programme_id:string}>([
-    "SELECT programme_id FROM ppw_programmes",
+   const civilWarIntent=input.civilWar?JSON.stringify({blueprintId:"FACTION_CIVIL_WAR",
+    motivation:"Challenge the faction leadership",audienceGoal:"Divided loyalties",
+    destination:"Settle the leadership on screen"}):null;
+   const duplicate=await tx.query<{programme_id:string;faction_stable_id:string|null}>([
+    "SELECT programme_id,faction_stable_id FROM ppw_programmes",
     "WHERE world_id=$1 AND promotion_id=$2",
     "AND status='ACTIVE' AND programme_key=$3"
    ].join(" "),[input.worldId,input.promotionId,identity]);
+   if(duplicate[0]&&civilWarIntent&&duplicate[0].faction_stable_id===input.factionStableId){
+    await tx.query(`
+     UPDATE ppw_programmes SET creative_intent=coalesce(creative_intent,'{}'::jsonb)||$4::jsonb
+     WHERE world_id=$1 AND promotion_id=$2 AND programme_id=$3 AND status='ACTIVE'`,
+    [input.worldId,input.promotionId,duplicate[0].programme_id,civilWarIntent]);
+    return {programmeId:duplicate[0].programme_id,status:"ACTIVE" as const,
+     programmeFormat,participants:unique.length};
+   }
    if(duplicate.length)throw new Error("This active story already exists");
    const programmeId="programme-"+randomUUID();
    await tx.query([
     "INSERT INTO ppw_programmes(world_id,promotion_id,programme_id,status,",
-    "heat,repetition,started_week_index,championship_id,programme_key,programme_format)",
-    "VALUES($1,$2,$3,'ACTIVE',NULL,0,$4,$5,$6,$7)"
+    "heat,repetition,started_week_index,championship_id,programme_key,programme_format,faction_stable_id,creative_intent)",
+    "VALUES($1,$2,$3,'ACTIVE',NULL,0,$4,$5,$6,$7,$8,$9::jsonb)"
    ].join(" "),[input.worldId,input.promotionId,programmeId,currentWeek,
-    input.championshipId??null,identity,programmeFormat]);
+    input.championshipId??null,identity,programmeFormat,input.factionStableId??null,civilWarIntent]);
    const inserted=await tx.query<{ref_id:string}>([
     "INSERT INTO ppw_programme_side_refs(world_id,promotion_id,programme_id,",
     "side,position,ref_kind,ref_id)",

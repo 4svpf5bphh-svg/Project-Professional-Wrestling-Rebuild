@@ -78,9 +78,12 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
   throw new Error("This stipulation needs at least "+
    stipulationMinimumMinutes(stipulation)+" minutes");
  if(layout.family==="TEAMS"&&layout.sides[0]!.participants.length>2&&
-  !["STANDARD","HARDCORE"].includes(stipulation))
-  throw new Error("Only standard or hardcore rules support large teams");
- if(stipulation!=="STANDARD"&&layout.ruleset==="ELIMINATION")
+  !["STANDARD","HARDCORE","FACTION_WAR"].includes(stipulation))
+  throw new Error("Choose standard, hardcore or eligible Faction War rules for large teams");
+ if(stipulation==="FACTION_WAR"&&(format!=="TAG"||![3,4].includes(layout.sides[0]!.participants.length)||
+  layout.ruleset!=="ELIMINATION"||raw.interference!=null||raw.championshipId!=null||raw.tournamentId!=null))
+  throw new Error("Faction War requires 3-on-3 or 4-on-4 elimination without titles, tournaments or run-ins");
+ if(stipulation!=="STANDARD"&&stipulation!=="FACTION_WAR"&&layout.ruleset==="ELIMINATION")
   throw new Error("Special stipulations do not support elimination matches");
  const finish=raw.plannedFinish??(stipulation==="STANDARD"?
   format==="BATTLE_ROYAL"?"OVER_THE_TOP_ROPE":"CLEAN_PIN":

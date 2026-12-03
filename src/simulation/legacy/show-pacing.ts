@@ -11,7 +11,7 @@ import type {MatchStipulation} from "../../domain/match-stipulations.js";
 import type {MatchIntent,MatchStyleProfile} from "./types.js";
 
 export function stipulatedMatchStyle(stipulation:MatchStipulation,style:MatchStyleProfile){
- if(stipulation==="STANDARD")return undefined;
+ if(stipulation==="STANDARD"||stipulation==="FACTION_WAR")return undefined;
  const technical=["SUBMISSION","IRON_MAN","TWO_OUT_OF_THREE"].includes(stipulation);
  const risk=technical?3:stipulation==="TLC"?35:stipulation==="LADDER"?25:stipulation==="BACKSTAGE_BRAWL"?30:18;
  const intensity=technical?2:stipulation==="TLC"?20:stipulation==="LADDER"?15:10;

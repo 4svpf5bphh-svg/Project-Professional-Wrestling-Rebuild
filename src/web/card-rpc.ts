@@ -2,7 +2,8 @@ import {TOURNAMENT_FORMATS,type TournamentFormat} from "../domain/tournament-bra
 import {readSharedSupershow,changeSharedSupershow,sharedVenueChoices,sharedTitleChoices} from "../db/shared-supershow.js";
 import {readStrategicMedia,submitMediaPlay} from "../db/strategic-media.js";
 import {changeTalentPact,readTalentSharing,searchPartnerTalent} from "../db/talent-sharing.js";
-import {replyToBackstageCurveballAsActor,setSportingGoalAsActor,setPromotionHouseStyleAsActor} from "../api/world-service.js";
+import {replyToBackstageCurveballAsActor,setStableRoleAsActor,setSportingGoalAsActor,setPromotionHouseStyleAsActor} from "../api/world-service.js";
+import {isFactionRole} from "../domain/faction-development.js";
 import {titleVacancyReasons} from "../db/championship-vacancies.js";
 import {setSharedDarkWeekConsent} from "../db/shared-dark-week.js";
 import {isCareerApproach} from "../domain/career-project.js";
@@ -533,6 +534,11 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  }
  if(method==="disbandStable")return disbandStableAsActor(context,{
   worldId,promotionId,requestId,expectedRevision,stableId:id("stableId")});
+ if(method==="setStableRole"){
+  if(p.role!==null&&!isFactionRole(p.role))throw new Error("Invalid faction role");
+  return setStableRoleAsActor(context,{worldId,promotionId,requestId,expectedRevision,
+   stableId:id("stableId"),personId:id("personId"),role:p.role});
+ }
  if(method==="startProgramme"){
   const programmeFormat=p.programmeFormat??"RIVALRY";
   if(!["RIVALRY","SOLO","RELATIONSHIP","FACTION"].includes(String(programmeFormat)))
@@ -546,10 +552,12 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
    p.championshipId===undefined||p.championshipId===null||
    typeof p.championshipId==="string"))
    throw new Error("Invalid programme cast");
+  if(p.civilWar!==undefined&&typeof p.civilWar!=="boolean")throw new Error("Invalid faction programme");
   return startProgrammeAsActor(context,{worldId,promotionId,requestId,
    expectedRevision,sideA:p.sideA,sideB:p.sideB,
    programmeFormat:programmeFormat as import("../domain/programme-lifecycle.js").ProgrammeFormat,
-   championshipId:p.championshipId as string|null|undefined});
+   championshipId:p.championshipId as string|null|undefined,
+   factionStableId:p.factionStableId===undefined?undefined:id("factionStableId"),civilWar:p.civilWar});
  }
  if(method==="saveProgrammeCreativeIntent"){
   const payload=p.creativeIntent;

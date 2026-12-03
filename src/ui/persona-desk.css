@@ -560,6 +560,21 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-thread{
  min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4;
  padding:12px!important;min-height:46px!important}
 .ppw-messenger-profile .ppw-persona-header h1{margin-bottom:3px}
+html[data-ppw-screen=backstage] #game .ppw-messenger-profile .ppw-persona-header{
+ display:flex;align-items:center;justify-content:flex-start;gap:12px;
+}
+html[data-ppw-screen=backstage] #game .ppw-messenger-profile .ppw-persona-active .ppw-muted{
+ color:#425b73!important;
+}
+html[data-ppw-screen=backstage] #game .ppw-messenger-profile .ppw-persona-active .ppw-eyebrow{
+ color:#285a6e!important;
+}
+html[data-ppw-screen=backstage] #game .ppw-messenger-profile .ppw-persona-gimmick{
+ background:#dceaf3;color:#15364d!important;
+}
+html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-backstage-curveball>strong{
+ color:#edf6ff!important;
+}
 @media(max-width:390px){
  .ppw-messenger-inbox .ppw-backstage-world-contact{gap:8px!important;
   min-width:0;padding:10px 8px!important}

@@ -194,6 +194,7 @@ test("two promotions resolve, certify and publish after restart without double c
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of [
+    "ppw_backstage_curveballs","ppw_gimmick_presentations",
     "ppw_programme_resolved_activities",
     "ppw_wrestler_relationship_changes","ppw_tag_working_pair_appearances",
     "ppw_wrestler_relationships",

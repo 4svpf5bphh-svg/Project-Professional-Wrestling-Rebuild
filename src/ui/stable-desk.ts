@@ -6,6 +6,8 @@ import {talentWorkspaceFrame} from "./talent-workspace-frame.js";
  */
 import type {readStableWorkspace} from "../db/stable-workspace.js";
 import {createWrestlerCard} from "./wrestler-card.js";
+import {factionRoles,isFactionRole,type FactionRole} from "../domain/faction-development.js";
+import {createChoiceDialog} from "./choice-dialog.js";
 export type StableDeskView=Awaited<ReturnType<typeof readStableWorkspace>>;
 type Mutation={requestId:string;expectedRevision:number};
 export interface StableDeskPort {
@@ -14,6 +16,10 @@ export interface StableDeskPort {
  add(input:Mutation&{stableId:string;personId:string}):Promise<unknown>;
  remove(input:Mutation&{stableId:string;personId:string}):Promise<unknown>;
  disband(input:Mutation&{stableId:string}):Promise<unknown>;
+ setRole?(input:Mutation&{stableId:string;personId:string;role:FactionRole|null}):Promise<unknown>;
+ startArc?(input:Mutation&{stableId:string;personIds:string[];civilWar:boolean}):
+  Promise<{status:string;result?:{programmeId:string}}>;
+ openProgramme?(programmeId:string):void;
  openWrestler?(personId:string):void;
 }
 const el=(tag:string,cls="",value="")=>{
@@ -46,6 +52,18 @@ export function mountStableDesk(root:HTMLElement,port:StableDeskPort,onBack?:()=
    selected=new Set();name="";
   }catch(e){error=e instanceof Error?e.message:"The faction could not be changed";}
   finally{working=false;render();}
+ }
+ async function startArc(stableId:string,personIds:string[],civilWar:boolean){
+  if(working||!port.startArc)return;
+  const command={...request(),stableId,personIds,civilWar};
+  working=true;error="";render();
+  try{
+   const created=await port.startArc(command);
+   if(!["APPLIED","REPLAYED"].includes(created.status)||!created.result)
+    throw new Error("The faction changed. Refresh before starting the programme.");
+   port.openProgramme?.(created.result.programmeId);
+  }catch(e){error=e instanceof Error?e.message:"The faction programme could not be started";}
+  finally{working=false;if(root.isConnected)render();}
  }
  function selector(options:readonly {value:string;label:string}[],
   value:string,change:(v:string)=>void):HTMLElement{
@@ -109,6 +127,31 @@ export function mountStableDesk(root:HTMLElement,port:StableDeskPort,onBack?:()=
    card.append(el("h3","",stable.name),
     el("p","ppw-muted",stable.currentMembers.length+" members · Formed Y"+
       (Math.floor(stable.formedWeekIndex/52)+1)+" W"+(stable.formedWeekIndex%52+1)));
+   if(stable.heat!=null)card.append(el("p","",
+    "Faction heat "+stable.heat.toFixed(1)+(stable.cohesion!=null?
+     " · Tag execution "+stable.cohesion.toFixed(1):"")));
+   if(stable.tensionWeeks>0)card.append(el("p","ppw-muted",
+    stable.tensionWeeks+(stable.tensionWeeks===1?" recent week":" recent weeks")+" of certified tension"));
+   if(stable.lastCoup)card.append(el("p","",stable.lastCoup.status==="WON"?
+    stable.lastCoup.name+" took leadership on air.":stable.lastCoup.name+" failed to take leadership on air."));
+   if(view.canEdit&&port.startArc){
+    const eligible=new Set(view.roster.map(person=>person.personId));
+    const cast=stable.currentMembers.filter(member=>eligible.has(member.personId)).sort((a,b)=>
+     Number(b.role==="LEADER")-Number(a.role==="LEADER")||a.joinedWeekIndex-b.joinedWeekIndex||
+     a.personId.localeCompare(b.personId)).slice(0,5);
+    if(cast.length>=3){
+     const ids=cast.map(member=>member.personId);
+     const confirmArc=async(civilWar:boolean)=>{
+      const title=civilWar?"Start a faction civil war":"Start a faction programme";
+      const guidance=civilWar?" Book a linked expulsion with the challenger as actor and the current leader as target. A certified crowd response of 60 earns the challenger leadership.":"";
+      if(await confirmAction("Cast "+cast.map(member=>member.name).join(", ")+" in the programme?"+guidance,
+       {title,confirm:"Start programme"})&&card.isConnected)void startArc(stable.stableId,ids,civilWar);
+     };
+     card.append(btn("Start faction programme",()=>void confirmArc(false),working));
+     if(stable.canStartCivilWar&&cast.some(member=>member.role==="LEADER"))
+      card.append(btn("Start civil war",()=>void confirmArc(true),working));
+    }
+   }
    for(const member of stable.currentMembers){
     const line=el("div","ppw-stable-member");
     if(port.openWrestler){
@@ -117,6 +160,14 @@ export function mountStableDesk(root:HTMLElement,port:StableDeskPort,onBack?:()=
      file.setAttribute("aria-label","Open "+member.name+"'s wrestler dossier");
      line.append(file);
     }else line.append(el("span","",member.name));
+    const roleName=member.role?member.role[0]+member.role.slice(1).toLowerCase():"Member";
+    if(port.setRole&&view.canEdit)line.append(createChoiceDialog(
+     member.name+" faction role",member.role??"MEMBER",
+     [{value:"MEMBER",label:"Member"},...factionRoles.map(role=>({
+      value:role,label:role[0]+role.slice(1).toLowerCase()}))],
+     value=>void run(()=>port.setRole!({...request(),stableId:stable.stableId,personId:member.personId,
+      role:isFactionRole(value)?value:null}),"Faction role updated"),working));
+    else if(member.role)line.append(el("small","ppw-muted",roleName));
     line.append(btn("Remove",()=>void run(()=>port.remove({...request(),
       stableId:stable.stableId,personId:member.personId}),"Wrestler left the faction"),
      working||!view.canEdit));

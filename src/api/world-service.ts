@@ -41,8 +41,8 @@ import {decideBackstageRequest,type BackstageDecisionInput} from "../db/backstag
 import {requestPortablePersonaChange,type PersonaChangeInput}
  from "../db/portable-persona-change.js";
 import {readStableWorkspace,readActiveStableChoices,
- createStable,addStableMember,removeStableMember,disbandStable,
- type CreateStableInput,type ChangeStableInput,type DisbandStableInput}
+ createStable,addStableMember,removeStableMember,disbandStable,setStableRole,
+ type CreateStableInput,type ChangeStableInput,type DisbandStableInput,type StableRoleInput}
  from "../db/stable-workspace.js";
 import {readProgrammeWorkspace,startProgramme,endProgramme,chooseProgrammeDirection,chooseProgrammeFinale,
  saveProgrammeCreativeIntent,
@@ -792,6 +792,12 @@ export async function disbandStableAsActor(context:WorldApiContext,
  validate(context.actor.playerId,"actor");validateMutation(input);
  validate(input.promotionId,"promotion");
  return disbandStable(context.pool,{...input,playerId:context.actor.playerId});
+}
+
+export async function setStableRoleAsActor(context:WorldApiContext,input:Omit<StableRoleInput,"playerId">){
+ validate(context.actor.playerId,"actor");validateMutation(input);
+ validate(input.promotionId,"promotion");
+ return setStableRole(context.pool,{...input,playerId:context.actor.playerId});
 }
 
 export async function stableChoicesAsActor(context:WorldApiContext,

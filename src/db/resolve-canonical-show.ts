@@ -139,7 +139,7 @@ export async function resolveCanonicalShow(
    await recordRoadAgentReport(tx,world[0]!.seed,receipt,facts);
    if(gorilla)await recordGorillaShow(tx,receipt,gorilla);
    const turns=await settleCanonicalAuthoredTurns(tx,input,segments);
-   await settleCertifiedStableStories(tx,input,segments);
+   await settleCertifiedStableStories(tx,input,segments,receipt.segments);
    if(projection.titleBookings.length){
     const owners=new Set(projection.titleBookings.map(b=>b.promotionId??receipt.promotionId));
     for(const promotionId of owners)
@@ -206,7 +206,7 @@ export async function resolveCanonicalShow(
      matchId:p.slotId,executionQuality:p.score.executionQuality,personIds:p.personIds,
     }]),matches:projection.projections.flatMap(p=>{
      const sides=p.tag?.layout.sides;
-     if(!sides||sides.length!==2||![2,3].includes(sides[0]?.participants.length??0)||
+     if(!sides||sides.length!==2||![2,3,4].includes(sides[0]?.participants.length??0)||
       sides[0]!.participants.length!==sides[1]!.participants.length)
       return [];
      return [{matchId:p.slotId,executionQuality:p.score.executionQuality,

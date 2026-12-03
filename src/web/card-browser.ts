@@ -829,6 +829,15 @@ function stablePort(call:ReturnType<typeof createCardClient>,
    call("removeStableMember",{requestId,expectedRevision,stableId,personId}),
   disband:({requestId,expectedRevision,stableId})=>
    call("disbandStable",{requestId,expectedRevision,stableId}),
+  setRole:input=>call("setStableRole",input),
+  startArc:({personIds,stableId,civilWar,...mutation})=>call("startProgramme",{
+   ...mutation,programmeFormat:"FACTION",factionStableId:stableId,civilWar,sideB:[],
+   sideA:personIds.map(refId=>({kind:"PERSON",refId})),
+  }),
+  openProgramme:programmeId=>{
+   queueBackstageStoryFocus({worldId:scope.worldId,promotionId:scope.promotionId,programmeId,lane:"PLAN"});
+   window.location.hash=hostSectionHash("programmes");
+  },
   openWrestler:personId=>openWrestlerDossier(root,scope,call,personId),
  };
 }
