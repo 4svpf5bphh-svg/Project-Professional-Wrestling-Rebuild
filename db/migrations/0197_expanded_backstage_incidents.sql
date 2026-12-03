@@ -24,3 +24,5 @@ ALTER TABLE ppw_backstage_curveballs ADD CONSTRAINT ppw_curveball_fine_check CHE
  OR (kind<>'WELLNESS' AND fine_contract_id IS NULL AND fine_amount IS NULL AND fine_settled_amount IS NULL));
 CREATE INDEX IF NOT EXISTS ppw_curveball_person_incidents ON ppw_backstage_curveballs(world_id,person_id,opened_week_index)
  WHERE kind IN ('TRAVEL','WELLNESS');
+CREATE INDEX IF NOT EXISTS ppw_curveball_world_incidents ON ppw_backstage_curveballs(world_id,opened_week_index)
+ WHERE kind IN ('TRAVEL','WELLNESS');

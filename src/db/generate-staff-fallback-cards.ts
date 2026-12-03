@@ -1,3 +1,4 @@
+import type {BookedSegmentPayload} from "../domain/segment-booking.js";
 import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {aiRegularOffWeekSql} from "./premium-only-week.js";
 import type {TransactionPool} from "./transaction.js";
@@ -31,6 +32,7 @@ type Delegated={
   home_market_id:string|null;prestige:number|null;fan_reputation:number|null;
   rival_market_id:string|null;rival_market_awareness:number|null;
   rival_market_cost:number|null;home_under_pressure:boolean;
+  incident:AiCardInput["incident"];
 };
 type SignedCandidate={
   promotion_id:string;person_id:string;contract_id:string;
@@ -43,7 +45,7 @@ type SignedCandidate={
 type Generated={promotionId:string;showId:string;day:number;venueId:string;
   participants:{personId:string;contractId:string}[];
   scriptedWinner:string;bookingDivision:"MEN"|"WOMEN";origin:"STAFF_FALLBACK"|"AI";
-  matches?:AiCardMatch[];angle?:AiProgrammeAngle;bookingClass:"REGULAR"|"PREMIUM";
+  matches?:AiCardMatch[];angle?:AiProgrammeAngle;incidentPromo?:BookedSegmentPayload;bookingClass:"REGULAR"|"PREMIUM";
   eventType:"REGULAR"|"MAJOR";importance:number;
   seriesId:string|null;showName:string|null};
 type Unfilled={promotionId:string;reason:string};
@@ -101,6 +103,12 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            p.name AS promotion_name,p.event_cadence_weeks AS cadence,p.tier,
            p.financial_distress,p.media_reach,p.home_market_id,p.ai_financial_caution AS financial_caution,
            standing.prestige,standing.fan_reputation,
+           (SELECT jsonb_build_object('kind',i.kind,'personId',i.person_id,'partnerId',i.partner_id)
+            FROM ppw_backstage_curveballs i WHERE a.status='AI_MANAGED'
+             AND i.world_id=p.world_id AND i.promotion_id=p.promotion_id AND i.status='COMMITTED'
+             AND i.opened_week_index BETWEEN greatest(0,($2-1)*52+$3-2) AND ($2-1)*52+$3-1
+             AND i.due_week_index>=($2-1)*52+$3-1
+             ORDER BY i.opened_week_index DESC,i.curveball_id LIMIT 1) AS incident,
            rival.home_market_id AS rival_market_id,away.awareness AS rival_market_awareness,
            greatest(0,coalesce(recent.gate_revenue,competition.own_avg_attendance*25)*.16)::float8 AS rival_market_cost,
            EXISTS(
@@ -584,7 +592,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
              (context?.partners.get(aId)??[]).filter(bId=>aId<bId)
                .map(bId=>({aId,bId})));
            return chooseAiWorldCard({
-              contractedDay:d.contracted_day,
+              contractedDay:d.contracted_day,incident:d.incident,
              worldId:input.worldId,worldSeed:String(worlds[0]!.seed),year,week,
              promotionId,showId,roster,
              activeVenues:venueRows.map(x=>x.venue_id),bookedShows:booked,
@@ -611,7 +619,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           generated.push({promotionId,showId,day:card.schedule.day,
             venueId:card.schedule.venueId,participants:main.participants,
             scriptedWinner:main.scriptedWinner,bookingDivision:main.bookingDivision,
-            origin:"AI",matches:card.matches,angle:card.angle,bookingClass:"REGULAR",
+            origin:"AI",matches:card.matches,angle:card.angle,incidentPromo:card.incidentPromo,bookingClass:"REGULAR",
             eventType,importance,seriesId:tv?.seriesId??null,showName:tv?.name??null});
           const performers=registerCreative(promotionId,card);
           reserveDates(performers);
@@ -762,7 +770,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             showId:show.showId,slotId:"ai-"+(match.matchType==="TAG"?"tag":"singles")+"-"+
               String(index+1).padStart(2,"0"),
             kind:"MATCH" as const,programmeId:match.programmeId,payoff:match.creativePayoff,
-            position:index+(show.angle&&index>=show.angle.payload.position?1:0),payload:{
+            position:index+((show.angle||show.incidentPromo)&&index>=(show.angle?.payload.position??show.incidentPromo!.position)?1:0),payload:{
               participants:match.participants,scriptedWinner:match.scriptedWinner,
               scriptedBy:"AI_WORLD_BOOKER",matchType:match.matchType??"SINGLES",
               ...(match.sides?{family:match.family??"TEAMS",sides:match.sides,
@@ -777,7 +785,10 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             },
           })),...(show.angle?[{showId:show.showId,slotId:show.angle.payload.slotId,
             position:show.angle.payload.position,kind:"SEGMENT" as const,programmeId:show.angle.programmeId,
-            payoff:show.angle.payoff,payload:{...show.angle.payload,scriptedBy:"AI_WORLD_BOOKER"}}]:[])]:
+            payoff:show.angle.payoff,payload:{...show.angle.payload,scriptedBy:"AI_WORLD_BOOKER"}}]:[]),
+            ...(show.incidentPromo?[{showId:show.showId,slotId:show.incidentPromo.slotId,
+             position:show.incidentPromo.position,kind:"SEGMENT" as const,
+             payload:{...show.incidentPromo,scriptedBy:"AI_WORLD_BOOKER"}}]:[])]:
           [{showId:show.showId,slotId:"emergency-singles",position:0,kind:"MATCH",
            payload:{participants:show.participants,
             scriptedWinner:show.scriptedWinner,

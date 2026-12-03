@@ -201,13 +201,7 @@ export async function publishBackstageCurveballs(tx:SqlRows,worldId:string,year:
    WHEN kind='WELLNESS' AND right(draw,1)<'8' THEN 'DECLINED'
    WHEN kind IN ('AVAILABILITY','SPONSOR_OFFER','SPONSOR_CONFLICT','MENTOR','TENSION',
     'TRAVEL','WELLNESS','TAG_BREAKOUT','MIC_BREAKOUT','HEEL_BUZZ','VETERAN_OFFER') THEN 'COMMITTED'
-   WHEN kind='CHANT' AND EXISTS(
-    SELECT 1 FROM ppw_completed_show_segments segment
-    JOIN ppw_card_slots slot ON slot.world_id=segment.world_id AND slot.draft_id=segment.show_id AND slot.slot_id=segment.slot_id
-    WHERE segment.world_id=$1 AND segment.show_id=selected.show_id
-     AND segment.authored_outcome='HAPPENS' AND segment.kind IN ('PROMO','INTERVIEW')
-     AND segment.crowd_response>=62 AND slot.payload->'actorIds' ? selected.person_id
-   ) THEN 'COMMITTED'
+   WHEN kind='CHANT' THEN 'COMMITTED'
    ELSE 'DECLINED' END,
   CASE WHEN NOT human THEN $5 END,
   fine.contract_id,fine.amount

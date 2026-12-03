@@ -3945,6 +3945,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     NOT_SIGNED:"No signed agreement",NOT_STARTED:"Agreement starts after this show",
     EXPIRED:"Agreement ends before this show",NO_DATES:"No contracted dates left",
     INVALID_CONTRACT:"Contract terms unavailable",INACTIVE:"Wrestler is inactive",
+    TEMPORARILY_UNAVAILABLE:"Unavailable for live appearances this week",
     EXCLUSIVE_ELSEWHERE:"Exclusive to another promotion"
    };
    const otherWorkloads=new Map<string,Set<string>>();
