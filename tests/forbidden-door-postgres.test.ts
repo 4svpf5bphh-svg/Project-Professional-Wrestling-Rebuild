@@ -39,6 +39,8 @@ test("Forbidden Door optional event yields to injury, expiry, cash, conflicts an
   const match=(a:string,b:string)=>({
    participants:[{personId:a},{personId:b}],scriptedWinnerSide:"B",plannedFinish:"CLEAN_PIN",
   });
+  await assert.rejects(change(crown,{...keys,kind:"SCRIPT",cardVersion:1,allocation:1,share:true,
+   match:{...match("alex-shelley","talent-1-2"),afterBell:"BEATDOWN"}}),/Match psychology/);
   await change(crown,{...keys,kind:"SCRIPT",cardVersion:1,allocation:1,share:true,
    match:match("alex-shelley","talent-1-2")});
   await withWorldTransaction(db.pool,async tx=>{

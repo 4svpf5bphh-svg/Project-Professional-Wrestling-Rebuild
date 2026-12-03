@@ -41,3 +41,10 @@ Gate: signed multi-week TV-to-PPV storyline with positive and negative booking c
 
 - The running-order ribbon applies the certified pacing model to the authored tempo, stipulation, style and positions with an unknown crowd. It flags demanding stretches, repetition and quiet closers. The picker batches up to eight recent own-promotion singles connections per candidate from up to 36 certified shows and shows the selected pairing's date and qualitative execution. No extra browser request per participant. Bookmarks keep up to 20 wrestler IDs per signed manager, World and promotion on the device.
 - Seven pacing regressions passed, including a measured breather and the same-order crowded comparison. The integrated signed fixture checked saved house style, the pacing ribbon and a certified pairing from the real database. Actual captures span 320/390/430/1280 px. The newer signed TV-to-PPV finale and tactical-title replay is part of the final gate.
+
+
+## Integrated acceptance evidence
+
+- The full editor and the guided path expose the same match psychology. In the signed fixture a booker selected Slow-Burn, Technical Showcase and a handshake in the actual PPV editor. The saved card allocated 28 minutes, including one after the bell, and preserved the clean pin. The prior TV confrontation and the PPV conclusion used the existing programme linkage. The later title match applied Go Home Early, removed two ring minutes and 0.7 fatigue, and retained the clean-pin title change. The duplicate signed tactical save replayed its receipt.
+- The existing joint script desk continues to use the presentation both promoters can see and approve. Routine loan dates continue to exclude post-match beatdowns and creative turns. Ordinary match-specific wrestler approvals cover the selected advanced controls.
+- [Season, migration, workload and mobile evidence](../../promoters-cut-01-evidence/README.md) · [Exact-head hosted checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/160/checks)

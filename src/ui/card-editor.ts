@@ -467,6 +467,31 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    next.afterBell==="BEATDOWN"&&isNoWinnerMatchFinish(next.plannedFinish))next={...next,afterBell:undefined};
   matches.set(slotId,next);markDirty();render();
  }
+ const openMatchPsychology=new Set<string>();
+ function matchPsychologyControls(m:EditorMatch){
+  if(m.elimination||m.format!=="SINGLES"&&m.format!=="TAG")return null;
+  const psychology=el("div","ppw-guide-extra-content");
+  const choices=Object.entries(MATCH_DIRECTIVES).filter(([key])=>
+   acceptsDirective(key as MatchDirective,m.plannedFinish));
+  const beats=Object.entries(AFTER_BELL).filter(([key])=>
+   (key!=="TITLE_STAREDOWN"||Boolean(m.championshipId))&&
+   (key!=="BEATDOWN"||!isNoWinnerMatchFinish(m.plannedFinish)));
+  psychology.append(
+   field("Pacing",selector(m.tempo??"BALANCED",Object.entries(MATCH_TEMPOS),
+    value=>setMatch(m.slotId,{...m,tempo:value as MatchTempo}),!mutable())),
+   field("Directive",selector(m.directive??"",[["","None"],...choices],
+    value=>setMatch(m.slotId,{...m,directive:value?value as MatchDirective:undefined}),!mutable())),
+   field("After the bell",selector(m.afterBell??"",[["","None"],...beats.map(([key,beat])=>
+    [key,beat.label+" · "+beat.minutes+" min"])],
+    value=>setMatch(m.slotId,{...m,afterBell:value?value as AfterBell:undefined}),!mutable())),
+   el("p","ppw-angle-guidance",m.tempo==="CAR_CRASH"?"More exertion and medical risk. Short, well-conditioned matches handle the pace best.":
+    m.tempo==="SLOW_BURN"?"Rewards craft and longer matches. A short slot can leave the crowd waiting.":
+    m.tempo==="SPRINT"?"Favors stamina and a short slot. Trying to hold the pace for longer can hurt execution.":
+    "Pacing and direction shape the performance. Choose a post-match beat to reserve one or two minutes."));
+  if(m.afterBell)psychology.append(el("p","ppw-angle-guidance",
+   afterBellMinutes(m.afterBell)+" minute"+(m.afterBell==="BEATDOWN"?"s":"")+" reserved after the bell."));
+  return psychology;
+ }
  function scriptWinner(match:EditorMatch,side:number){
   explicitlyScripted.add(match.slotId);
   setMatch(match.slotId,changeWinner(match,side));
@@ -1608,7 +1633,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const card=el("article","ppw-card "+(m?"ppw-match-card":"ppw-angle-card"));
    card.dataset.slot=String(i+1).padStart(2,"0");
    card.dataset.bookingSlotId=slotId;
-   const slotMinutes=m?.plannedLengthMinutes??segment?.durationMinutes??0;
+   const slotMinutes=m?m.plannedLengthMinutes+afterBellMinutes(m.afterBell):segment?.durationMinutes??0;
    const clock=el("div","ppw-booking-slot-clock");
    const hours=Math.floor(elapsedMinutes/60);
    const minutes=elapsedMinutes%60;
@@ -2634,6 +2659,14 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        const extras=grid(take("Weapon used"),take("Referee spot"),take("Who gets caught cheating?"),take("Who uses the foreign object?"));if(extras.childElementCount)finish.append(extras);
        controlGrid.querySelector(".ppw-winner-picker")?.remove();
        const presentation=block("Match presentation",grid(take("Intent","Match intent"),take("Minutes","Duration (minutes)")));
+       const psychology=matchPsychologyControls(m);
+       if(psychology){
+        const details=document.createElement("details");details.className="ppw-booking-psychology";
+        details.open=openMatchPsychology.has(slotId);
+        const summary=el("summary","","Match psychology");
+        summary.onclick=()=>{if(details.open)openMatchPsychology.delete(slotId);else openMatchPsychology.add(slotId);};
+        details.append(summary,psychology);presentation.append(details);
+       }
        const minutes=presentation.querySelector<HTMLElement>('[aria-label="Minutes"]');if(minutes){minutes.setAttribute("aria-label","Duration (minutes)");const label=minutes.closest(".ppw-field")?.querySelector("span");if(label)label.textContent="Duration (minutes)";}
        const championship=controlGrid.querySelector<HTMLElement>('[data-choice-label="Championship"]');if(championship)presentation.append(championship);
        const elimination=takeNode(":scope > .ppw-elimination");if(elimination)presentation.append(elimination);
@@ -2776,29 +2809,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        else openQuickExtras.delete(slotId);
       };
       extra.append(extraSummary);
-      if(m&&!m.elimination&&(m.format==="SINGLES"||m.format==="TAG")){
-       const psychology=el("div","ppw-guide-extra-content");
-       const choices=Object.entries(MATCH_DIRECTIVES).filter(([key])=>
-        acceptsDirective(key as MatchDirective,m.plannedFinish));
-       const beats=Object.entries(AFTER_BELL).filter(([key])=>
-        (key!=="TITLE_STAREDOWN"||Boolean(m.championshipId))&&
-        (key!=="BEATDOWN"||!isNoWinnerMatchFinish(m.plannedFinish)));
-       psychology.append(
-        field("Pacing",selector(m.tempo??"BALANCED",Object.entries(MATCH_TEMPOS),
-         value=>setMatch(slotId,{...m,tempo:value as MatchTempo}),!mutable())),
-        field("Directive",selector(m.directive??"",[["","None"],...choices],
-         value=>setMatch(slotId,{...m,directive:value?value as MatchDirective:undefined}),!mutable())),
-        field("After the bell",selector(m.afterBell??"",[["","None"],...beats.map(([key,beat])=>
-         [key,beat.label+" · "+beat.minutes+" min"])],
-         value=>setMatch(slotId,{...m,afterBell:value?value as AfterBell:undefined}),!mutable())),
-        el("p","ppw-angle-guidance",m.tempo==="CAR_CRASH"?"More exertion and medical risk. Short, well-conditioned matches handle the pace best.":
-         m.tempo==="SLOW_BURN"?"Rewards craft and longer matches. A short slot can leave the crowd waiting.":
-         m.tempo==="SPRINT"?"Favors stamina and a short slot. Trying to hold the pace for longer can hurt execution.":
-         "Pacing and direction shape the performance. Choose a post-match beat to reserve one or two minutes."));
-       if(m.afterBell)psychology.append(el("p","ppw-angle-guidance",
-        afterBellMinutes(m.afterBell)+" minute"+(m.afterBell==="BEATDOWN"?"s":"")+" reserved after the bell."));
-       extra.append(psychology);
-      }
+      const psychology=m?matchPsychologyControls(m):null;
+      if(psychology)extra.append(psychology);
       if(advancedFields.childElementCount)extra.append(advancedFields);
       const extraContent=el("div","ppw-guide-extra-content");
       for(const node of other)if(!node.classList.contains("ppw-card-match-consents")&&

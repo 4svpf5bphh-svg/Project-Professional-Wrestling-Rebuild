@@ -224,7 +224,24 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    const finals=await getFixtures("tv-2");
    expect(finals).toHaveLength(1);
    await save(crown,"tv-2",finals.map(b=>fixture(b)));
-   await save(crown,"the-lottery",[{slotId:"lottery-main",payload:match([["aj-styles"],["kurt-angle"]],{plannedLengthMinutes:27,tempo:"SLOW_BURN",directive:"TECHNICAL_SHOWCASE",afterBell:"HANDSHAKE"})}]);
+   await save(crown,"the-lottery",[{slotId:"lottery-main",payload:match([["aj-styles"],["kurt-angle"]],{plannedLengthMinutes:27})}]);
+   await page.goto(host.origin+"/#/home");await page.reload();
+   await page.locator("[data-ppw-upcoming-show='The Lottery']").first().click();
+   await page.getByRole("button",{name:/^Edit match in slot 1/}).click();
+   const editor=page.getByRole("dialog",{name:"Edit match"});
+   await editor.getByText("Match psychology",{exact:true}).click();
+   await editor.getByLabel("Pacing",{exact:true}).selectOption("SLOW_BURN");
+   await editor.getByLabel("Directive",{exact:true}).selectOption("TECHNICAL_SHOWCASE");
+   await editor.getByLabel("After the bell",{exact:true}).selectOption("HANDSHAKE");
+   await capture("advanced-psychology",".ppw-booking-psychology");
+   await editor.getByRole("button",{name:"Save changes",exact:true}).click();
+   await editor.getByRole("button",{name:"Complete match",exact:true}).click();
+   await page.getByRole("button",{name:"Save changes",exact:true}).click();
+   await expect(page.getByRole("button",{name:"Confirm show",exact:true})).toBeEnabled();
+   const lottery=await call(crown,"load",{showId:"the-lottery"});
+   expect(lottery.slots[0].payload).toMatchObject({
+    tempo:"SLOW_BURN",directive:"TECHNICAL_SHOWCASE",afterBell:"HANDSHAKE",
+   });
    await change(crown,"planProgrammeFinale",{programmeId,targetShowId:"the-lottery",
     targetSlotId:"lottery-main",payoff:"DECISIVE_MATCH"});
    await ready(crown,"tv-2");await ready(crown,"the-lottery");
