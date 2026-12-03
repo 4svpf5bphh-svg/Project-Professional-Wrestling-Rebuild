@@ -59,5 +59,11 @@
 #game .ppw-stable-member .ppw-choice-trigger{width:100%}
 #game .ppw-stable-join{grid-template-columns:minmax(0,1fr) auto}
 #game .ppw-stable-join .ppw-choice-field{min-width:0}
-@media(max-width:350px){#game .ppw-stable-desk .ppw-stable-member{grid-template-columns:minmax(0,1fr) minmax(70px,.85fr) auto;gap:3px}
-#game .ppw-stable-member .ppw-stable-action{padding-inline:5px!important}}
+/* Narrow phones need two rows, not split words in the role and invite labels. */
+@media(max-width:350px){
+ #game .ppw-stable-desk .ppw-stable-member{grid-template-columns:minmax(0,1fr) auto;gap:5px}
+ #game .ppw-stable-member>:first-child{grid-column:1/-1}
+ #game .ppw-stable-member .ppw-stable-action{padding-inline:7px!important}
+ #game .ppw-stable-desk .ppw-stable-join{grid-template-columns:minmax(0,1fr)}
+ #game .ppw-stable-desk .ppw-stable-join>.ppw-stable-action{width:100%}
+}

@@ -238,9 +238,9 @@ transition:transform .13s ease,border-color .13s ease,filter .13s ease}
 #game .ppw-belt-tag .ppw-title-engraving-field{fill:#223852;stroke:#adcedb}
 #game .ppw-belt-tag .ppw-title-engraving-inlay{stroke:#c0e3ec}
 #game .ppw-belt-tag .ppw-title-engraving-crown{fill:#effaff;stroke:#a5d6eb}
-/* Preserve the profile's paper surface alongside the dark chat. */
+/* Arena Pulse uses a dark private profile, not the retired paper surface. */
 html[data-ppw-screen=backstage] #game .ppw-messenger.ppw-messenger-profile{
- background:#eef2f7!important;color:#18283d!important;border:1px solid #d5dce7}
+ background:#0b1724!important;color:#eaf5ff!important;border:1px solid #35526a}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-header h1,
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-backstage-phone-identity strong{
  color:#16283b!important;text-shadow:none}
@@ -265,13 +265,17 @@ html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-chat
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-active,
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-history,
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-alternates{
- background:#fff!important;border-color:#c9d4e3;color:#1e324a}
+ background:#142838!important;border-color:#36536b!important;color:#eaf5ff!important}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-gimmick-choice{
- background:#e2e8f3!important;border-color:#a9bed7!important}
+ background:#1d354a!important;border-color:#49677e!important}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-gimmick-choice strong{
- color:#142f4b!important}
+ color:#eaf5ff!important}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-gimmick-choice :is(small,span){
- color:#465f80!important}
+ color:#d5e7f3!important}
+html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-backstage-curveball .ppw-persona-button{
+ background:#183043!important;border-color:#426078!important;color:#edf6ff!important}
+html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-backstage-curveball .ppw-persona-button:first-of-type{
+ background:#245465!important;border-color:#5792a2!important;color:#effcff!important}
 
 /* THE EVENT MARQUEE: calendar tiles are broadcast posters, not list entries. */
 #game .ppw-calendar-header h1,#game .ppw-planner-header h1{

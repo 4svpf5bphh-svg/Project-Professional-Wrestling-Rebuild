@@ -119,6 +119,22 @@ test("signed Behind the Curtain managers follow a promise, launch a persona and 
     for(const width of [320,390,430,1280]){
      await tab.setViewportSize({width,height:width>600?900:844});
      expect(await tab.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+     if(label==="gimmick-lab"){
+      const profile=tab.locator(".ppw-messenger-profile");
+      await expect(profile).toHaveCSS("background-color","rgb(11, 23, 36)");
+      const lab=profile.locator(".ppw-persona-active").filter({hasText:"GIMMICK LAB"});
+      await expect(lab).toHaveCSS("background-color","rgb(20, 40, 56)");
+      await expect(lab.locator("h2")).toHaveCSS("color","rgb(234, 245, 255)");
+      await expect(profile.locator(".ppw-persona-history")).toHaveCSS("background-color","rgb(20, 40, 56)");
+     }
+     if(label==="faction"&&width===320){
+      const member=tab.locator(".ppw-stable-member").first();
+      await expect(member.locator(".ppw-stable-member-profile")).toHaveCSS("grid-column-end","-1");
+      const role=member.locator(".ppw-choice-trigger");
+      expect((await role.boundingBox())!.width).toBeGreaterThanOrEqual(105);
+      const join=tab.locator(".ppw-stable-join").first();
+      expect((await join.locator(".ppw-choice-trigger").boundingBox())!.width).toBeGreaterThanOrEqual(180);
+     }
      if(art){
       const path=resolve(art,label+"-"+width+".png");
       if(selector){
