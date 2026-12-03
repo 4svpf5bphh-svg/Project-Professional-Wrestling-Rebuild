@@ -4,7 +4,7 @@ import {wrestlerPersonality} from "../domain/wrestler-personality.js";
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
-import {canAcceptTerms,offerUtility,requireEconomics,validateOfferTerms,
+import {canAcceptTerms,expiringExclusiveStart,offerUtility,requireEconomics,validateOfferTerms,
  type OfferTerms,type PersonEconomics,type ExistingCommitment} from "../domain/contract-economics.js";
 
 type ProfileRow={
@@ -14,7 +14,8 @@ type ProfileRow={
  morale:number|null;contract_priorities:PersonEconomics["priorities"]|null;
 };
 type ContractRow={contract_id:string;person_id:string;promotion_id:string;family:ExistingCommitment["family"];
- status:string;remaining_dates:number|null;start_week_index:number;expires_week_index:number;is_renewal:boolean};
+ status:string;remaining_dates:number|null;start_week_index:number;expires_week_index:number;is_renewal:boolean;
+ human_controller:boolean};
 type PendingRow={booking_philosophy?:Philosophy|null;delegated:boolean;offer_id:string;person_id:string;promotion_id:string;source_contract_id:string|null;
  submitted_week_index:number;terms:OfferTerms;tier:string;media_reach:number|null;
  has_history:boolean;backstage_trust:number;cash:string;active:boolean;ai_bid:boolean;ai_eligible:boolean;ai_expense_room:number;final_week_index:number|null;};
@@ -37,9 +38,14 @@ const controllerSql=`SELECT c.promotion_id,p.administration_since_week FROM ppw_
 const peopleSql=`SELECT person_id,status,recognition,popularity,in_ring_quality,match_craft,
  presentation,stamina,fatigue,weekly_service_capacity,career_stage,morale,contract_priorities
  FROM ppw_people WHERE world_id=$1 AND person_id=$2`;
-const contractsSql=`SELECT contract_id,person_id,promotion_id,family,status,remaining_dates,
- start_week_index,expires_week_index,is_renewal FROM ppw_signed_service_windows
- WHERE world_id=$1 AND person_id=$2 AND status='SIGNED' ORDER BY expires_week_index,contract_id LIMIT 100`;
+const contractsSql=`SELECT service.contract_id,service.person_id,service.promotion_id,service.family,service.status,service.remaining_dates,
+ service.start_week_index,service.expires_week_index,service.is_renewal,
+ EXISTS(SELECT FROM ppw_promotion_controls c JOIN ppw_memberships m
+  ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'
+  WHERE c.world_id=service.world_id AND c.promotion_id=service.promotion_id AND c.active) AS human_controller
+ FROM ppw_signed_service_windows service
+ WHERE service.world_id=$1 AND service.person_id=$2 AND service.status='SIGNED'
+ ORDER BY service.expires_week_index,service.contract_id LIMIT 100`;
 export interface ManualContractOfferInput {
  worldId:string;playerId:string;promotionId:string;personId:string;sourceContractId?:string|null;
  requestId:string;expectedRevision:number;terms:OfferTerms;finalOfferId?:string;
@@ -61,7 +67,9 @@ export async function submitManualContractOffer(pool:TransactionPool,input:Manua
    offer_id:string;source_contract_id:string|null;terms:OfferTerms;
   }>(`SELECT offer_id,source_contract_id,terms FROM ppw_contract_offers
    WHERE world_id=$1 AND promotion_id=$2 AND person_id=$3 AND offer_id=$4
-    AND status='PENDING' AND final_week_index=$5 AND NOT final_terms_revised`,
+    AND status='PENDING' AND final_week_index=$5 AND NOT final_terms_revised
+    AND NOT EXISTS(SELECT FROM ppw_delegated_contract_renewals
+     WHERE world_id=$1 AND request_id=$4)`,
    [input.worldId,input.promotionId,input.personId,input.finalOfferId,current]))[0]:undefined;
   if(input.finalOfferId&&!final)throw new Error("Final offer is unavailable or already revised");
   // A final submission can improve the financial package once. Standing is
@@ -78,6 +86,7 @@ export async function submitManualContractOffer(pool:TransactionPool,input:Manua
   if(people.length!==1||people[0]!.status==="RETIRED")throw new Error("Wrestler unavailable");
   const p=profile(people[0]!);
   const signed=await tx.query<ContractRow>(contractsSql,[input.worldId,input.personId]);
+  const commitments=signed.map(commitment);
   const source=final?final.source_contract_id:input.sourceContractId??null;
   if(source){
    const sourceRow=signed.find(c=>c.contract_id===source&&!c.is_renewal);
@@ -93,9 +102,10 @@ export async function submitManualContractOffer(pool:TransactionPool,input:Manua
     [input.worldId,source]);
    if(accepted.length)throw new Error("Renewal already arranged");
   }
-  if(!source&&!final&&terms.startWeekIndex!==current)
-   throw new Error("Recruitment offer must start in the current week");
-  const reason=canAcceptTerms(p,{...terms,startWeekIndex:Math.max(terms.startWeekIndex,current+1)},signed.map(commitment),current);
+  if(!source&&!final&&terms.startWeekIndex!==current&&
+   (terms.family!=="EXCLUSIVE"||terms.startWeekIndex!==expiringExclusiveStart(commitments,current)))
+   throw new Error("Recruitment offer must start in the current week or after an eligible expiring exclusive");
+  const reason=canAcceptTerms(p,{...terms,startWeekIndex:Math.max(terms.startWeekIndex,current+1)},commitments,current);
   if(reason)throw new Error(reason);
   if(final){
    await tx.query(`UPDATE ppw_contract_offers SET terms=$3::jsonb,final_terms_revised=true
@@ -104,11 +114,12 @@ export async function submitManualContractOffer(pool:TransactionPool,input:Manua
   }
   const pending=await tx.query<{offer_id:string}>(`SELECT offer_id FROM ppw_contract_offers
    WHERE world_id=$1 AND person_id=$2 AND
-    ((promotion_id=$3 AND status='PENDING') OR final_week_index=$5)
+    ((promotion_id=$3 AND status='PENDING') OR
+     (final_week_index=$5 AND ($6::text IS NULL OR response_contract_id IS DISTINCT FROM $6)))
    UNION ALL SELECT q.request_id FROM ppw_delegated_contract_renewals q
     JOIN ppw_contracts c USING(world_id,contract_id)
    WHERE q.world_id=$1 AND c.person_id=$2 AND q.promotion_id=$3 AND q.owner_player_id=$4
-    AND q.status='QUEUED' LIMIT 1`,[input.worldId,input.personId,input.promotionId,input.playerId,current]);
+   AND q.status='QUEUED' LIMIT 1`,[input.worldId,input.personId,input.promotionId,input.playerId,current,source]);
   if(pending.length)throw new Error("An offer to this wrestler is already pending");
   await tx.query(`INSERT INTO ppw_contract_offers
    (world_id,offer_id,person_id,promotion_id,source_contract_id,submitted_week_index,terms)
@@ -253,18 +264,25 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
     startWeekIndex:start,expiresWeekIndex:start+t.termWeeks-1};
   };
   const finalists=competition.filter(b=>!b.delegated&&b.final_week_index===null&&!validBid(b,current+1,signed));
-  if(leader&&challenger&&finalists.length===competition.length&&finalists.length>=2&&
+  const closeFinal=leader&&challenger&&finalists.length===competition.length&&finalists.length>=2&&
    Math.abs(leader.score-challenger.score)<=3&&
    validBid(challenger,current,[...signed,window(leader,current)])&&
-   validBid(challenger,current+1,[...signed,window(leader,current+1)])){
-   const finalIds=new Set(finalists.map(b=>b.offer_id));
+   validBid(challenger,current+1,[...signed,window(leader,current+1)]);
+  const approachStart=expiringExclusiveStart(signed,current);
+  const incumbent=bundleId===null&&approachStart!==null&&bids.every(b=>b.final_week_index===null)?
+   existing.find(c=>!c.is_renewal&&c.human_controller&&c.family==="EXCLUSIVE"&&
+    c.start_week_index<=current&&c.expires_week_index===approachStart-1&&
+    finalists.some(b=>b.promotion_id!==c.promotion_id&&b.terms.family==="EXCLUSIVE"&&
+     b.terms.startWeekIndex===approachStart)):undefined;
+  if(incumbent||closeFinal){
+   const finalIds=new Set((incumbent?competition:finalists).map(b=>b.offer_id));
    const declined=rated.filter(b=>!finalIds.has(b.offer_id)).map(b=>({
     id:b.offer_id,score:b.score,reason:validBid(b,current,signed),
    }));
-   await tx.query(`UPDATE ppw_contract_offers SET final_week_index=$3,
+   await tx.query(`UPDATE ppw_contract_offers SET final_week_index=$3,response_contract_id=$5,
     terms=jsonb_set(terms,'{startWeekIndex}',to_jsonb(greatest((terms->>'startWeekIndex')::integer,$3::integer)))
     WHERE world_id=$1 AND person_id=$2 AND offer_id=ANY($4::text[]) AND status='PENDING'`,
-    [worldId,personId,current+1,[...finalIds]]);
+    [worldId,personId,current+1,[...finalIds],incumbent?.contract_id??null]);
    if(declined.length)await tx.query(`UPDATE ppw_contract_offers o SET status='REJECTED',
     resolved_utility=d.score,rejection_reason=d.reason
     FROM jsonb_to_recordset($2::jsonb) AS d(id text,score double precision,reason text)

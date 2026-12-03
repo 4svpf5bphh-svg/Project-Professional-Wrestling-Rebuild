@@ -527,6 +527,8 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
     }
     const negotiatedPending=c.renewalArranged||view!.offers.some(o=>o.source_contract_id===c.contractId)||
      view!.renewals.some(r=>r.contract_id===c.contractId);
+    if(c.rightToRespond)body.append(el("p","ppw-contract-renew-hint",
+     "The agent is reviewing an outside offer. You have until this World Lock to put forward a renewal."));
     if(c.renewalArranged)body.append(el("p","ppw-contract-renew-hint",
      "The next term has been agreed."+(c.nextTermStart===null?"":
       " It begins in Year "+(Math.floor(c.nextTermStart/52)+1)+" Week "+(c.nextTermStart%52+1)+".")+

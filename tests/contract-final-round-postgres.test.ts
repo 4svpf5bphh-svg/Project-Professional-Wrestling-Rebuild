@@ -92,3 +92,76 @@ for(const reverse of [false,true]){
   }
  });
 }
+
+for(const employerFirst of [false,true]){
+ test("A prospective exclusive gives the incumbent a sealed reply without a veto ("+
+  (employerFirst?"employer submits first":"challenger submits first")+")",{skip:!url},async()=>{
+  const world="outside-approach-"+randomUUID(),db=postgresPool(url!,3);
+  const manager=world+"-manager",challenger=world+"-challenger";
+  const query=<T extends Record<string,unknown>>(sql:string,params:unknown[]=[world])=>
+   withWorldTransaction(db.pool,tx=>tx.query<T>(sql,params));
+  const clock=async()=>Number((await query<{revision:string}>(`SELECT revision FROM ppw_worlds WHERE world_id=$1`))[0]!.revision);
+  const setClock=(week:number,phase:"OPEN"|"RESOLVING")=>query(
+   "UPDATE ppw_worlds SET week=$2,phase=$3,next_lock_at=clock_timestamp()+interval '1 day' WHERE world_id=$1",[world,week,phase]);
+  const settle=(week:number)=>settlePendingWorldContracts(db.pool,{worldId:world,year:1,week,resolutionId:"approach-"+week});
+  const terms:OfferTerms={family:"EXCLUSIVE",termWeeks:13,dateEntitlement:13,
+   roleExpectation:"MAIN_EVENT",creativeControl:"PROTECTED_FINISHES",startWeekIndex:13,
+   weeklyGuarantee:15321,appearanceFee:0,signingBonus:0};
+  try{
+   await withWorldTransaction(db.pool,async tx=>{
+    await createWorld(tx,{id:world,name:"Prospective exclusive",seed:12,rulesetVersion:"test"});
+    for(const id of ["home","rival"])await addPromotion(tx,world,{id,name:id,tier:"NATIONAL"});
+    await tx.query("UPDATE ppw_promotions SET cash=200000,media_reach=80 WHERE world_id=$1",[world]);
+    await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,status,recognition,popularity,
+     in_ring_quality,match_craft,presentation,stamina,fatigue,career_stage,morale,contract_priorities)
+     VALUES($1,'star','Riley Stone','ACTIVE',80,80,80,80,80,90,0,'PRIME',70,
+      '{"money":65,"role":20,"prestige":5,"schedule":5,"loyalty":0,"exposure":5}')`,[world]);
+    await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,family,status,
+     start_week_index,expires_week_index,date_entitlement,weekly_guarantee,creative_control,role_expectation)
+     VALUES($1,'original','star','home','EXCLUSIVE','SIGNED',0,12,13,7000,'FULL_APPROVAL','REGULAR')`,[world]);
+   });
+   for(const [index,[owner,promotion]] of [[manager,"home"],[challenger,"rival"]].entries()){
+    await joinWorld(db.pool,{worldId:world,playerId:owner!,requestId:"join-"+index,expectedRevision:index*2});
+    await submitPromotionClaim(db.pool,{worldId:world,playerId:owner!,promotionId:promotion!,
+     requestId:"claim-"+index,expectedRevision:index*2+1});
+   }
+   const respond=async()=>submitManualContractOffer(db.pool,{worldId:world,playerId:manager,
+    promotionId:"home",personId:"star",sourceContractId:"original",requestId:"incumbent-private",
+    expectedRevision:await clock(),terms:{...terms,weeklyGuarantee:7900,creativeControl:"FULL_APPROVAL"}});
+   const approach=async(startWeekIndex:number,requestId:string)=>submitManualContractOffer(db.pool,{
+    worldId:world,playerId:challenger,promotionId:"rival",personId:"star",requestId,
+    expectedRevision:await clock(),terms:{...terms,startWeekIndex}});
+   await setClock(9,"OPEN");
+   await assert.rejects(approach(13,"outside-window"),/eligible expiring exclusive/);
+   await setClock(10,"OPEN");
+   await assert.rejects(approach(12,"overlap"),/eligible expiring exclusive/);
+   if(employerFirst)assert.equal((await respond()).status,"APPLIED");
+   assert.equal((await approach(13,"challenger-private")).status,"APPLIED");
+   await setClock(10,"RESOLVING");
+   assert.equal((await settle(10)).accepted,0);
+   assert.equal((await settle(10)).answered,0);
+   await setClock(11,"OPEN");
+   const home=await readContractDesk(db.pool,world,manager,"home");
+   assert.equal(home.roster.find(c=>c.contractId==="original")?.rightToRespond,true);
+   assert.doesNotMatch(JSON.stringify(home),/challenger-private|15321/);
+   if(!employerFirst)assert.equal((await respond()).status,"APPLIED");
+   const rival=await readContractDesk(db.pool,world,challenger,"rival");
+   assert.doesNotMatch(JSON.stringify(rival),/incumbent-private|7900/);
+   await setClock(11,"RESOLVING");
+   assert.equal((await settle(11)).accepted,1);
+   assert.equal((await settle(11)).answered,0);
+   assert.deepEqual(await query(`SELECT promotion_id,start_week_index,expires_week_index,
+    weekly_guarantee::text,creative_control FROM ppw_contracts WHERE world_id=$1 ORDER BY start_week_index`),[
+    {promotion_id:"home",start_week_index:0,expires_week_index:12,weekly_guarantee:"7000",creative_control:"FULL_APPROVAL"},
+    {promotion_id:"rival",start_week_index:13,expires_week_index:25,weekly_guarantee:"15321",creative_control:"PROTECTED_FINISHES"}
+   ]);
+  }finally{
+   await withWorldTransaction(db.pool,async tx=>{
+    for(const table of ["ppw_contract_renewal_proposals","ppw_ledger_events","ppw_contract_offers","ppw_command_receipts",
+     "ppw_contracts","ppw_people","ppw_promotion_controls","ppw_memberships","ppw_promotions","ppw_worlds"])
+     await tx.query(`DELETE FROM ${table} WHERE world_id=$1`,[world]);
+    await tx.query("DELETE FROM ppw_players WHERE player_id=ANY($1::text[])",[[manager,challenger]]);
+   }).finally(()=>db.close());
+  }
+ });
+}

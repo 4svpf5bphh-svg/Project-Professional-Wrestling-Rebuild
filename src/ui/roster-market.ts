@@ -123,13 +123,15 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   const draft=choices.get(personId)??offerDefaults();
   const exclusive=draft.family==="EXCLUSIVE";
   const oneOff=draft.family==="ONE_OFF";
-  const marketValue=view?.people.find(p=>p.personId===personId)?.estimatedWeeklyValue;
+  const prospect=view.people.find(p=>p.personId===personId);
+  const marketValue=prospect?.estimatedWeeklyValue;
   const floor=marketValue===null||marketValue===undefined?null:
    minimumExclusiveWeeklyGuarantee(marketValue);
   const terms:OfferTerms={
    family:draft.family,roleExpectation:draft.role,creativeControl:
     oneOff?"NONE":draft.creative,
-   startWeekIndex:view.currentWeekIndex,termWeeks:oneOff?1:draft.weeks,
+   startWeekIndex:exclusive?prospect?.exclusiveApproachWeek??view.currentWeekIndex:view.currentWeekIndex,
+   termWeeks:oneOff?1:draft.weeks,
    dateEntitlement:oneOff?1:exclusive?draft.weeks:draft.dates,
    weeklyGuarantee:oneOff?0:draft.weekly,
    appearanceFee:exclusive?0:draft.appearance,signingBonus:draft.bonus
@@ -141,7 +143,6 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    terms.weeklyGuarantee>1e9||terms.appearanceFee>1e9||terms.signingBonus>1e9){
    error="Review the term length, dates and non-negative payment amounts.";render();return;
   }
-  const prospect=view.people.find(p=>p.personId===personId);
   const fit=prospect?.offerDateLimits?.[terms.termWeeks-1];
   if(terms.family==="EXCLUSIVE"&&prospect?.exclusiveTermLimit!=null&&terms.termWeeks>prospect.exclusiveTermLimit){error=prospect.exclusiveTermLimit===0?"Another signed agreement prevents an exclusive offer. Try available non-exclusive terms.":"Exclusive terms can last up to "+prospect.exclusiveTermLimit+" weeks before another signed agreement starts.";render();return;}
   if(terms.family!=="EXCLUSIVE"&&fit!=null&&terms.dateEntitlement>fit){error="Available dates for this term: "+fit+". Reduce the dates or choose another duration.";render();return;}
@@ -178,7 +179,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    popularity:prospect.popularity,recognition:prospect.recognition,
    morale:prospect.morale,careerStage:prospect.careerStage,
    age:prospect.age,developmentAptitude:prospect.developmentAptitude,
-   division:prospect.division,startWeekIndex:view!.currentWeekIndex+1,
+   division:prospect.division,startWeekIndex:prospect.exclusiveApproachWeek??view!.currentWeekIndex+1,
    interest:prospect.interest as TalentOfferProfile["interest"],
    purchasedDateLimits:prospect.offerDateLimits,exclusiveTermLimit:prospect.exclusiveTermLimit,
    budget:view?.offerBudget
@@ -191,7 +192,9 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    appearance:proposed.terms.appearanceFee,
    bonus:proposed.terms.signingBonus
   }:null;
-  const draft=choices.get(personId)??fromProposal??offerDefaults();
+  const defaults=offerDefaults();
+  const draft=choices.get(personId)??fromProposal??(prospect?.exclusiveApproachWeek==null?
+   defaults:{...defaults,family:"EXCLUSIVE" as const,dates:defaults.weeks});
   choices.set(personId,draft);
   const editor=el("div","ppw-directory-offer");
   editor.append(el("h3","","Make an offer"));
@@ -217,16 +220,18 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    }
    editor.append(pitch);
   }
-  const signableWeek=view!.currentWeekIndex+1;
-  const eligibleWeek="Year "+(Math.floor(signableWeek/52)+1)+
-   " Week "+(signableWeek%52+1);
   const signingWindowNote=el("p","ppw-directory-offer-timing");
   const capacityNote=el("p","ppw-directory-offer-timing");
   const updateCapacity=()=>{const fit=prospect?.offerDateLimits?.[(draft.family==="ONE_OFF"?1:draft.weeks)-1];
    capacityNote.textContent=draft.family==="EXCLUSIVE"?(prospect?.exclusiveTermLimit==null?"":prospect.exclusiveTermLimit===0?"Exclusive terms unavailable while another agreement is signed.":"Available exclusive term: up to "+prospect.exclusiveTermLimit+" weeks."):(fit==null?"":"Available purchased dates for this term: "+fit+"."+(draft.dates>fit?" Reduce the dates or choose another term.":""));};
-  const updateTiming=()=>{signingWindowNote.textContent=draft.family==="ONE_OFF"?
-   "One-night booking available in "+eligibleWeek+" if accepted.":
-   "Starts "+eligibleWeek+" if accepted.";};
+  const updateTiming=()=>{
+   const start=draft.family==="EXCLUSIVE"?
+    prospect?.exclusiveApproachWeek??view!.currentWeekIndex+1:view!.currentWeekIndex+1;
+   const label="Year "+(Math.floor(start/52)+1)+" Week "+(start%52+1);
+   signingWindowNote.textContent=draft.family==="ONE_OFF"?
+    "One-night booking available in "+label+" if accepted.":
+    "Starts "+label+" if accepted.";
+  };
   updateTiming();updateCapacity();editor.append(signingWindowNote,capacityNote);
   const termsMenu=el("section","ppw-directory-term-menu");
   termsMenu.append(el("strong","","Choose a deal length"));
@@ -767,7 +772,8 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
      ". Indicative only: agreed terms and acceptance are still uncertain."));
 
     detail.append(el("p","ppw-directory-muted",p.availability==="EXCLUSIVE_ELSEWHERE"?
-     p.interest==="UNAVAILABLE"?"Exclusive contract held elsewhere. Recruitment is currently blocked.":
+     p.exclusiveApproachWeek!=null?"This deal is nearing expiry. An exclusive offer can start after the current term.":
+      p.interest==="UNAVAILABLE"?"Exclusive contract held elsewhere. Recruitment is currently blocked.":
       "The current exclusive deal ends before a new offer can start.":
      p.availability==="FUTURE_EXCLUSIVE_ELSEWHERE"?
       "Another promotion's exclusive agreement begins in "+

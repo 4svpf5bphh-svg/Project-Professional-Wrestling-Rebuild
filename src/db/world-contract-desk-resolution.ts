@@ -73,7 +73,8 @@ export async function settlePendingWorldContracts(pool:TransactionPool,input:Con
   },authority);
   check(result);
   if(result.status!=="STALE"){
-   if(result.result.decision==="ACCEPTED")accepted++;else rejected++;
+   if(result.result.decision==="ACCEPTED")accepted++;
+   else if(result.result.decision==="REJECTED")rejected++;
   }
  }
  for(const d of snapshot.dates){

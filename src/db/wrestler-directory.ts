@@ -7,7 +7,8 @@ import {currentWrestlerTitlesJoin,normaliseCurrentTitles} from "./current-wrestl
 import type {TransactionPool} from "./transaction.js";
 import {originalPersonaBaseline} from "../domain/portable-persona.js";
 import {effectiveWrestlerAlignment} from "../domain/original-alignment.js";
-import {purchasedDateLimits,maxExclusiveTermWeeks,unpackSignedCommitments,type CompactSignedCommitment,type Stage} from "../domain/contract-economics.js";
+import {purchasedDateLimits,maxExclusiveTermWeeks,unpackSignedCommitments,expiringExclusiveStart,
+ OUTSIDE_APPROACH_WEEKS,type CompactSignedCommitment,type Stage} from "../domain/contract-economics.js";
 import {worldStaff} from "../domain/world-staff.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 export type DirectoryView="ROSTER"|"MARKET";
@@ -243,6 +244,8 @@ export async function readWrestlerDirectory(
        AS exclusive_to,
      coalesce(bool_or(c.family='EXCLUSIVE' AND c.start_week_index<=$3+1
       AND c.expires_week_index>=$3+1),false) AS signing_week_exclusive,
+     coalesce(bool_or(c.family='EXCLUSIVE' AND c.start_week_index<=$3
+      AND c.expires_week_index BETWEEN $3+1 AND $3+${OUTSIDE_APPROACH_WEEKS-1}),false) AS expiring_exclusive,
      count(*) FILTER(WHERE c.promotion_id<>$2
       AND c.start_week_index<=$3)::integer AS other_contracts,
      count(*) FILTER(WHERE c.start_week_index<=$3)::integer AS active_contracts,
@@ -281,13 +284,13 @@ export async function readWrestlerDirectory(
     AND ($14::text='ALL' OR mine.role_expectation=$14)
     AND ($15::text='ALL' OR mine.family=$15)
     AND ($16::text='ALL' OR ($16='OPEN_PLUS' AND
-      interest.score>=40 AND (contracts.exclusive_to IS NULL OR contracts.signing_week_exclusive IS FALSE)) OR
-      ($16='INTERESTED_PLUS' AND interest.score>=63 AND (contracts.exclusive_to IS NULL OR contracts.signing_week_exclusive IS FALSE)))
+      interest.score>=40 AND (contracts.exclusive_to IS NULL OR contracts.signing_week_exclusive IS FALSE OR contracts.expiring_exclusive)) OR
+      ($16='INTERESTED_PLUS' AND interest.score>=63 AND (contracts.exclusive_to IS NULL OR contracts.signing_week_exclusive IS FALSE OR contracts.expiring_exclusive)))
     AND (${f.view==="ROSTER"?
      "mine.contract_id IS NOT NULL AND $11::text IS NOT NULL":
      "mine.contract_id IS NULL"})
     ${f.view==="MARKET"?
-     "AND ($11::text='ALL' OR ($11='APPROACHABLE' AND (contracts.exclusive_to IS NULL OR contracts.signing_week_exclusive IS FALSE)) OR ($11='FREE_AGENT' AND contracts.active_contracts=0 AND contracts.future_contracts=0) OR ($11='NON_EXCLUSIVE' AND (contracts.exclusive_to IS NULL OR contracts.signing_week_exclusive IS FALSE) AND contracts.active_contracts>0))":
+     "AND ($11::text='ALL' OR ($11='APPROACHABLE' AND (contracts.exclusive_to IS NULL OR contracts.signing_week_exclusive IS FALSE OR contracts.expiring_exclusive)) OR ($11='FREE_AGENT' AND contracts.active_contracts=0 AND contracts.future_contracts=0) OR ($11='NON_EXCLUSIVE' AND (contracts.exclusive_to IS NULL OR contracts.signing_week_exclusive IS FALSE) AND contracts.active_contracts>0))":
      ""}
    ORDER BY ${sortSql[f.sort]}
    LIMIT $12 OFFSET $13`,
@@ -321,6 +324,7 @@ export async function readWrestlerDirectory(
    hasMore,people:rows.slice(0,f.limit).map(p=>{
     const fallback=originalPersonaBaseline(p.name,p.gid);
     const commitments=unpackSignedCommitments(p.commitments);
+    const exclusiveApproachWeek=f.view==="MARKET"?expiringExclusiveStart(commitments,now):null;
     const project=auth[0]!.projects?.[p.person_id];
     return {
     personId:p.person_id,name:p.name,division:p.booking_division,
@@ -341,7 +345,7 @@ export async function readWrestlerDirectory(
     roleExpectation:p.role_expectation??null,
     ...(project!==undefined?{development:(typeof project==="boolean"?project:project.paused)?"PAUSED" as const:"ACTIVE" as const}:{}),
     interest:p.contract_id==null&&p.exclusive_to&&p.exclusive_to!==who.promotionId&&
-     (f.view!=="MARKET"||commitments.some(c=>c.family==="EXCLUSIVE"&&
+     (f.view!=="MARKET"||exclusiveApproachWeek===null&&commitments.some(c=>c.family==="EXCLUSIVE"&&
       c.startWeekIndex<=now+1&&c.expiresWeekIndex>=now+1))?"UNAVAILABLE":
      p.it===null?"UNKNOWN":p.it>=78?"KEEN":
      p.it>=63?"INTERESTED":p.it>=40?"OPEN_TO_TALKS":
@@ -363,7 +367,8 @@ export async function readWrestlerDirectory(
     // a full 25-person iPhone roster without weakening any Neon limits.
     estimatedWeeklyValue:f.view==="MARKET"?p.estimated_value:null,
     ...(f.view==="MARKET"?{age:p.biological_age,developmentAptitude:p.development_aptitude,
-     exclusiveTermLimit:maxExclusiveTermWeeks(now+1,commitments),offerDateLimits:p.stamina!=null&&p.fatigue!=null&&p.career_stage?
+     ...(exclusiveApproachWeek!==null&&{exclusiveApproachWeek}),
+     exclusiveTermLimit:maxExclusiveTermWeeks(exclusiveApproachWeek??now+1,commitments),offerDateLimits:p.stamina!=null&&p.fatigue!=null&&p.career_stage?
      purchasedDateLimits({careerStage:p.career_stage as Stage,stamina:p.stamina,fatigue:p.fatigue,weeklyServiceCapacity:p.weekly_service_capacity},now+1,commitments,now):null}:{}),
     // Availability only describes contract eligibility. It is NOT a promise
     // that a particular wrestler will accept terms at World resolution.

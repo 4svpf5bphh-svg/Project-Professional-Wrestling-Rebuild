@@ -77,6 +77,7 @@ export async function readContractDesk(
    presentation:number|null;stamina:number|null;fatigue:number|null;weekly_service_capacity:number|null;
    other_commitments:CompactSignedCommitment[]|null;
    backstage_contract_request_id:string|null;next_term_start:number|null;
+   response_open:boolean;
   }>(`
    SELECT c.contract_id,c.person_id,p.name,c.family,c.status,
      c.remaining_dates,c.expires_week_index,c.start_week_index,c.date_entitlement,c.weekly_guarantee,
@@ -87,6 +88,10 @@ export async function readContractDesk(
       FROM ppw_signed_service_windows other WHERE other.world_id=c.world_id AND other.person_id=c.person_id
        AND other.contract_id<>c.contract_id AND other.status='SIGNED' AND other.expires_week_index>=$3) AS other_commitments,
      (${agreedNextTermSql("c")}) AS next_term_start,
+     EXISTS(SELECT FROM ppw_contract_offers bid
+      WHERE bid.world_id=c.world_id AND bid.response_contract_id=c.contract_id
+       AND bid.status='PENDING' AND bid.final_week_index=$3
+       AND bid.promotion_id<>c.promotion_id) AS response_open,
      (SELECT request_id FROM ppw_backstage_requests r
       WHERE r.world_id=c.world_id AND r.promotion_id=c.promotion_id
         AND r.person_id=c.person_id AND r.kind='CONTRACT'
@@ -286,6 +291,7 @@ export async function readContractDesk(
     pendingRenewalOffer:awaitingRenewalOfferIds.has(c.contractId),
     renewalArranged:arrangedIds.has(c.contractId)||cost.next_term_start!==null,
     nextTermStart:cost.next_term_start,delegatedRenewalQueued:queuedRenewals.has(c.contractId),
+    ...(cost.response_open&&{rightToRespond:true}),
     backstageContractConversationId:cost.backstage_contract_request_id};}),
    requests:requests.map(q=>({...q,additional_payment:Number(q.additional_payment)})),
    renewals,offers:pendingOffers,delegations,

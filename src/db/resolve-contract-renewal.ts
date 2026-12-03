@@ -37,10 +37,28 @@ export async function resolveRenewal(pool:TransactionPool,input:RenewalDecision,
     WHERE world_id=$1 AND contract_id=$2 AND promotion_id=$3 FOR UPDATE`,
     [input.worldId,proposal.contract_id,input.promotionId]);
    if(contracts.length!==1)throw new Error("Contract missing");
-   const clocks=await tx.query<{year:number;week:number;seed:string|number;offer_acceptance_threshold:number}>(`
-    SELECT year,week,seed,offer_acceptance_threshold FROM ppw_worlds WHERE world_id=$1`,[input.worldId]);
+   const clocks=await tx.query<{year:number;week:number;seed:string|number;offer_acceptance_threshold:number;
+    response_week:number|null}>(`
+    SELECT w.year,w.week,w.seed,w.offer_acceptance_threshold,
+     (SELECT b.final_week_index FROM ppw_contract_offers b WHERE b.world_id=w.world_id
+      AND b.response_contract_id=$2 AND b.status='PENDING'
+      AND b.final_week_index>(w.year-1)*52+w.week-1 LIMIT 1) AS response_week
+    FROM ppw_worlds w WHERE w.world_id=$1`,[input.worldId,proposal.contract_id]);
    const {year,week}=clocks[0]!,current=(year-1)*52+week-1;
    const old=contracts[0]!;
+   const responseWeek=clocks[0]!.response_week;
+   if(responseWeek!==null&&input.decision==="ACCEPTED"&&old.status==="SIGNED"&&old.expires_week_index>=responseWeek){
+    const terms={...proposal.proposed_terms,startWeekIndex:old.expires_week_index+1,signingBonus:0};
+    validateOfferTerms(terms,current);
+    await tx.query(`INSERT INTO ppw_contract_offers(world_id,offer_id,person_id,promotion_id,
+      source_contract_id,submitted_week_index,final_week_index,response_contract_id,terms)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$5,$8::jsonb)`,
+     [input.worldId,"response:"+input.proposalId,proposal.person_id,input.promotionId,
+      proposal.contract_id,current,responseWeek,JSON.stringify(terms)]);
+    await tx.query(`UPDATE ppw_contract_renewal_proposals SET status='WITHDRAWN',resolved_week_index=$3
+     WHERE world_id=$1 AND proposal_id=$2 AND status='PENDING'`,[input.worldId,input.proposalId,current]);
+    return {proposalId:input.proposalId,contractId:proposal.contract_id,decision:"DEFERRED" as const};
+   }
    let decision:RenewalDecision["decision"]=input.decision;
    if(old.status!=="SIGNED"||old.expires_week_index<current)decision="REJECTED";
    if(decision==="ACCEPTED"){
