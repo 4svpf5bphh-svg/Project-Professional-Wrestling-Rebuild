@@ -112,7 +112,7 @@ test("certified retired wrestler becomes a single contested World staff identity
    await settleSealedStaffOffers(tx,world,1,15);
    await tx.query("UPDATE ppw_worlds SET week=16 WHERE world_id=$1",[world]);
   });
-  const context={worldId:world,worldSeed:41,year:1,week:15};
+  const context={worldId:world,worldSeed:"41",year:1,week:15};
   const rank=(id:string)=>seededPromotionRank("ppw-sealed-market-v1",context,"STAFF",alumnus.staffId,id);
   const owners=[scope(playerA,"human-a"),scope(playerB,"human-b")]
    .sort((a,b)=>rank(a.promotionId).localeCompare(rank(b.promotionId)));

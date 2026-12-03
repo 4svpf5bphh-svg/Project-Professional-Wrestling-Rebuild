@@ -224,7 +224,7 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    const finals=await getFixtures("tv-2");
    expect(finals).toHaveLength(1);
    await save(crown,"tv-2",finals.map(b=>fixture(b)));
-   await save(crown,"the-lottery",[{slotId:"lottery-main",programmeId,payload:match([["aj-styles"],["kurt-angle"]],{plannedLengthMinutes:27,tempo:"SLOW_BURN",directive:"TECHNICAL_SHOWCASE",afterBell:"HANDSHAKE"})}]);
+   await save(crown,"the-lottery",[{slotId:"lottery-main",payload:match([["aj-styles"],["kurt-angle"]],{plannedLengthMinutes:27,tempo:"SLOW_BURN",directive:"TECHNICAL_SHOWCASE",afterBell:"HANDSHAKE"})}]);
    await change(crown,"planProgrammeFinale",{programmeId,targetShowId:"the-lottery",
     targetSlotId:"lottery-main",payoff:"DECISIVE_MATCH"});
    await ready(crown,"tv-2");await ready(crown,"the-lottery");

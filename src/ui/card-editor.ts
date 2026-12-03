@@ -1402,7 +1402,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   }
   if(port.openGorilla&&committedMatches.length){
    airtime.append(button("Tactical audibles",()=>port.openGorilla?.(view!.showId,()=>void load()),
-    dirty||saving,"ppw-card-audibles"));
+    dirty||saving||loading,"ppw-card-audibles"));
    if(dirty)airtime.append(el("small","","Save the card to authorise tactical calls."));
   }
   root.append(airtime);

@@ -163,6 +163,12 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
    const body=document.createElement("div");
    let saved=false;
    sheet.append(close,body);root.append(sheet);
+   const finishClose=()=>{
+    if(!sheet.isConnected)return;
+    sheet.remove();
+    if(saved)refresh();
+    else if(focus instanceof HTMLElement)focus.focus();
+   };
    const back=mountGorillaDesk(body,{showId,
     load:()=>call("gorillaWorkspace"),
     save:async input=>{
@@ -171,15 +177,11 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
      if(status==="APPLIED"||status==="REPLAYED")saved=true;
      return result;
     },
-    back:()=>sheet.close()
+    back:()=>{sheet.close();finishClose();}
    });
    close.onclick=back;
    sheet.oncancel=event=>{event.preventDefault();back();};
-   sheet.onclose=()=>{
-    sheet.remove();
-    if(saved)refresh();
-    else if(focus instanceof HTMLElement)focus.focus();
-   };
+   sheet.onclose=finishClose;
    sheet.showModal();
   },
   openIndustry:navigate("industry",()=>mountIndustryWorldHub(root,industryPort(root,scope,call))),
