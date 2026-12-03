@@ -3,6 +3,8 @@ import {applyWorldCommand} from "./world-commands.js";
 import {validatePreparedDraft,preparedDraftFingerprint,type ReadyDraftEvidence} from "../domain/prepared-show.js";
 import {snapshotPreparedShowDemand} from "./prepared-show-demand.js";
 import {creativeReviewsInTransaction,creativeApprovalRequired} from "./match-creative-consent.js";
+import {verifyFactionWarRosters} from "./faction-development.js";
+import {normalizeBookableMatch} from "../domain/bookable-match.js";
 
 export interface MarkPreparedShowInput {
   worldId:string;playerId:string;requestId:string;expectedRevision:number;
@@ -47,6 +49,9 @@ export async function markPreparedShowReady(pool:TransactionPool,input:MarkPrepa
       };
       const bad=validatePreparedDraft(evidence);
       if(bad)throw new Error("Prepared show is incomplete: "+bad);
+      await verifyFactionWarRosters(tx,input,slots.flatMap(slot=>slot.kind==="MATCH"&&
+       (slot.payload as {stipulation?:string}|null)?.stipulation==="FACTION_WAR"?
+       [{payload:normalizeBookableMatch(slot.payload)}]:[]));
       const concerns=await creativeReviewsInTransaction(tx,input.worldId,[{
        showId:input.showId,promotionId:input.promotionId,
        weekIndex:(draft.year-1)*52+draft.week-1,slots

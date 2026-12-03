@@ -206,6 +206,8 @@ test("signed Behind the Curtain managers follow a promise, launch a persona and 
     stableId:ids[0],creativeBeat:{kind:"STABLE_EXIT",departure:"EXPULSION_SCENE"},
     scene:{location:"IN_RING",purpose:"EXPLAIN_SPLIT",visual:"NONE"},
    },civilWar)]);
+   await mutate(crown,"removeStableMember",{stableId:ids[0],personId:first[2]},400);
+   await mutate(crown,"disbandStable",{stableId:ids[1]},400);
    await advance(3);
    expect((await read("SELECT actual_winner_side,actual_finish FROM ppw_completed_show_matches WHERE world_id=$1 AND show_id='tv-3' AND match_id='faction-war'"))[0])
     .toMatchObject({actual_winner_side:"A",actual_finish:"CLEAN_PIN"});

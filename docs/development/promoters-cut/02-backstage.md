@@ -17,3 +17,8 @@ Gate: signed differentiated personalities, accepted/refused promises, mentor and
 
 - [x] Exact application hosted verification, matched workload and 13/52/156-week comparison, and populated migration rehearsal. [Acceptance evidence](../../promoters-cut-02-evidence/README.md).
 - [ ] Independent owner/ChatGPT acceptance.
+
+## Owner-expanded PC2 acceptance scope — 2026-12-03
+The owner requested more positive and disruptive wrestling incidents and wrestler-initiated stale-gimmick requests. Existing GIMMICK_PITCH already existed; this checkpoint aligns it with certified recent character appearances (three weeks, average <=54), retains cold match-only fallback, removes once-per-contract suppression in favour of existing 26-week same-kind and 12-week new-character/launch cooldowns. No conversation changes gimmick automatically. Added dark Gimmick Lab reception meter and compact searchable faction controls. Guard direct membership removals/disbanding for saved Faction Wars and revalidate at ready; signed regression added. Curveball variety ranks eligible seeded kinds by recent 26-week use; AI commits contextually to a breakout when it has certified qualifying mic time, and considers evidenced mentor/tension opportunities. This is not yet the full owner-expanded incident system. Exact-head verification pending. No production changes.
+
+- [ ] Complete [owner-expanded incident gate](02-incidents.md) before release.

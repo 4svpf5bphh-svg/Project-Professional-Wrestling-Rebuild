@@ -10,7 +10,7 @@ import type {SqlRows} from "./world-operations.js";
 import {stableStoryFollowThrough} from "../domain/stable-story-followthrough.js";
 import {originalPersonaBaseline} from "../domain/portable-persona.js";
 import {factionWarTensionWeeks,isFactionRole,type FactionRole} from "../domain/faction-development.js";
-import {recentFactionEvidenceSql} from "./faction-development.js";
+import {recentFactionEvidenceSql,guardBookedFactionWarMembership} from "./faction-development.js";
 import {validateStableFounders,validateStableMemberId,STABLE_MAX_MEMBERS}
  from "../domain/stable-roster.js";
 export type StableScope={worldId:string;promotionId:string;playerId:string};
@@ -247,6 +247,7 @@ export async function removeStableMember(pool:TransactionPool,input:ChangeStable
    const auth=await controlledPromotion(tx,input);
    if(!auth.booking_open)throw new Error("Stable changes closed");
    await lockedStable(tx,input,input.stableId);
+   await guardBookedFactionWarMembership(tx,input,auth.weekIndex,personId);
    const row=await tx.query<{membership_id:string}>([
     "UPDATE ppw_stable_memberships SET active=false,left_week_index=$5",
     "WHERE world_id=$1 AND promotion_id=$2 AND stable_id=$3",
@@ -265,6 +266,7 @@ export async function disbandStable(pool:TransactionPool,input:DisbandStableInpu
    const auth=await controlledPromotion(tx,input);
    if(!auth.booking_open)throw new Error("Stable changes closed");
    await lockedStable(tx,input,input.stableId);
+   await guardBookedFactionWarMembership(tx,input,auth.weekIndex);
    const former=await tx.query<{person_id:string}>([
     "UPDATE ppw_stable_memberships SET active=false,left_week_index=$4",
     "WHERE world_id=$1 AND promotion_id=$2 AND stable_id=$3 AND active",

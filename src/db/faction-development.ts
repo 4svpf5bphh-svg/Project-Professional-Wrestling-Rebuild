@@ -90,3 +90,22 @@ export async function settleFactionWeek(tx:SqlRows,worldId:string,year:number,we
  SELECT $1,promotion_id,stable_id,$4,max(crowd_response),max(tag_execution),bool_or(tension)
  FROM evidence GROUP BY promotion_id,stable_id ON CONFLICT DO NOTHING`,[worldId,year,week,index]);
 }
+
+/** Reject a manual membership edit which would invalidate a saved future/current
+ * Faction War. The booker can revise that card first; no scripted winner or
+ * unrelated booking is rewritten. Certified on-air changes remain authoritative. */
+export async function guardBookedFactionWarMembership(tx:SqlRows,scope:{worldId:string;promotionId:string;stableId:string},weekIndex:number,personId?:string){
+ const rows=await tx.query<{draft_id:string}>(`
+ SELECT d.draft_id FROM ppw_booking_drafts d
+ JOIN ppw_card_slots slot ON slot.world_id=d.world_id AND slot.draft_id=d.draft_id AND slot.kind='MATCH'
+ WHERE d.world_id=$1 AND d.promotion_id=$2 AND d.status IN ('DRAFT','SUBMITTED')
+ AND (d.year,d.week)>=((($4::integer/52)+1),($4::integer%52)+1)
+ AND slot.payload->>'stipulation'='FACTION_WAR'
+ AND EXISTS(SELECT 1 FROM ppw_stable_memberships member
+  WHERE member.world_id=d.world_id AND member.promotion_id=d.promotion_id
+   AND member.stable_id=$3 AND member.active AND ($5::text IS NULL OR member.person_id=$5)
+   AND slot.payload->'participants' @> jsonb_build_array(jsonb_build_object('personId',member.person_id)))
+ ORDER BY d.year,d.week,d.draft_id LIMIT 1`,
+ [scope.worldId,scope.promotionId,scope.stableId,weekIndex,personId??null]);
+ if(rows.length)throw new Error("Revise the booked Faction War before changing its membership");
+}

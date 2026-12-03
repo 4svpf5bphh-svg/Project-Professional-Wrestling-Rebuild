@@ -125,7 +125,11 @@ export async function publishBackstageCurveballs(tx:SqlRows,worldId:string,year:
  ), selected AS (
   SELECT DISTINCT ON (promotion_id) * FROM evidence
   WHERE left(draw,2)<='45'
-  ORDER BY promotion_id,draw,show_id,kind
+  ORDER BY promotion_id,
+   (SELECT count(*) FROM ppw_backstage_curveballs prior
+    WHERE prior.world_id=$1 AND prior.promotion_id=evidence.promotion_id AND prior.kind=evidence.kind
+     AND prior.opened_week_index BETWEEN greatest(1,$5-26) AND $5-1),
+   draw,show_id,kind
  )
  INSERT INTO ppw_backstage_curveballs(world_id,promotion_id,curveball_id,kind,
   opened_week_index,due_week_index,source_show_id,person_id,partner_id,commercial_deal_id,
@@ -133,7 +137,14 @@ export async function publishBackstageCurveballs(tx:SqlRows,worldId:string,year:
  SELECT $1,promotion_id,'backstage-world:'||md5('curveball:'||draw),kind,
   $5,$5+1,show_id,person_id,partner_id,deal_id,
   CASE WHEN human THEN 'PENDING'
-   WHEN kind IN ('AVAILABILITY','SPONSOR_OFFER','SPONSOR_CONFLICT') THEN 'COMMITTED'
+   WHEN kind IN ('AVAILABILITY','SPONSOR_OFFER','SPONSOR_CONFLICT','MENTOR','TENSION') THEN 'COMMITTED'
+   WHEN kind='CHANT' AND EXISTS(
+    SELECT 1 FROM ppw_completed_show_segments segment
+    JOIN ppw_card_slots slot ON slot.world_id=segment.world_id AND slot.draft_id=segment.show_id AND slot.slot_id=segment.slot_id
+    WHERE segment.world_id=$1 AND segment.show_id=selected.show_id
+     AND segment.authored_outcome='HAPPENS' AND segment.kind IN ('PROMO','INTERVIEW')
+     AND segment.crowd_response>=62 AND slot.payload->'actorIds' ? selected.person_id
+   ) THEN 'COMMITTED'
    ELSE 'DECLINED' END,
   CASE WHEN NOT human THEN $5 END
  FROM selected ON CONFLICT DO NOTHING`,[worldId,year,week,index,opened,seed]);

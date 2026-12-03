@@ -65,18 +65,6 @@ export function mountStableDesk(root:HTMLElement,port:StableDeskPort,onBack?:()=
   }catch(e){error=e instanceof Error?e.message:"The faction programme could not be started";}
   finally{working=false;if(root.isConnected)render();}
  }
- function selector(options:readonly {value:string;label:string}[],
-  value:string,change:(v:string)=>void):HTMLElement{
-  const control=document.createElement("select");
-  control.setAttribute("aria-label","Select wrestler");
-  control.disabled=working||!view?.canEdit;
-  for(const item of options){
-   const o=document.createElement("option");o.value=item.value;
-   o.textContent=item.label;control.append(o);
-  }
-  control.value=value;control.onchange=()=>change(control.value);
-  return control;
- }
  function render(){
   root.classList.add("ppw-editor","ppw-stable-desk");
   root.replaceChildren();
@@ -155,18 +143,21 @@ export function mountStableDesk(root:HTMLElement,port:StableDeskPort,onBack?:()=
    for(const member of stable.currentMembers){
     const line=el("div","ppw-stable-member");
     if(port.openWrestler){
-     const file=btn(member.name+" ↗",()=>port.openWrestler?.(member.personId));
+     const file=btn(member.name,()=>port.openWrestler?.(member.personId));
      file.classList.add("ppw-stable-member-profile");
      file.setAttribute("aria-label","Open "+member.name+"'s wrestler dossier");
      line.append(file);
     }else line.append(el("span","",member.name));
     const roleName=member.role?member.role[0]+member.role.slice(1).toLowerCase():"Member";
-    if(port.setRole&&view.canEdit)line.append(createChoiceDialog(
-     member.name+" faction role",member.role??"MEMBER",
-     [{value:"MEMBER",label:"Member"},...factionRoles.map(role=>({
-      value:role,label:role[0]+role.slice(1).toLowerCase()}))],
-     value=>void run(()=>port.setRole!({...request(),stableId:stable.stableId,personId:member.personId,
-      role:isFactionRole(value)?value:null}),"Faction role updated"),working));
+    if(port.setRole&&view.canEdit){
+     const choice=createChoiceDialog(
+      member.name+" faction role",member.role??"MEMBER",
+      [{value:"MEMBER",label:"Member"},...factionRoles.map(role=>({
+       value:role,label:role[0]+role.slice(1).toLowerCase()}))],
+      value=>void run(()=>port.setRole!({...request(),stableId:stable.stableId,personId:member.personId,
+       role:isFactionRole(value)?value:null}),"Faction role updated"),working);
+     choice.classList.add("ppw-stable-role");line.append(choice);
+    }
     else if(member.role)line.append(el("small","ppw-muted",roleName));
     line.append(btn("Remove",()=>void run(()=>port.remove({...request(),
       stableId:stable.stableId,personId:member.personId}),"Wrestler left the faction"),
@@ -177,9 +168,9 @@ export function mountStableDesk(root:HTMLElement,port:StableDeskPort,onBack?:()=
     const options=view.roster.filter(p=>p.stableId===null);
     const current=newMember.get(stable.stableId)??"";
     const field=el("div","ppw-stable-join");
-    field.append(selector([{value:"",label:"Choose a wrestler to invite"},
-     ...options.map(p=>({value:p.personId,label:p.name}))],
-      current,v=>{newMember.set(stable.stableId,v);}),
+    field.append(createChoiceDialog("Choose a wrestler to invite",current,
+     [{value:"",label:"Choose wrestler"},...options.map(p=>({value:p.personId,label:p.name}))],
+     v=>{newMember.set(stable.stableId,v);render();},working||!options.length),
      btn("Add member",()=>{
       const personId=newMember.get(stable.stableId);
       if(!personId)return;

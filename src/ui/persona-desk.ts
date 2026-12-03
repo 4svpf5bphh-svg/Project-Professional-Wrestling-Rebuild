@@ -1083,7 +1083,17 @@ export function mountPersonaDesk(root:HTMLElement,
    const lab=view.gimmickLab;
    const freshness={NEW_DIRECTION:"New direction",EVERGREEN:"Evergreen",
     COOLING:"Cooling",ESTABLISHED:"Established"}[lab.freshness];
-   live.append(el("p","",freshness+(lab.reception!==null?" · Reception "+lab.reception.toFixed(1)+"/100":"")));
+   const status=el("div","ppw-gimmick-status");
+   status.dataset.freshness=lab.freshness;
+   status.append(el("strong","",freshness));
+   if(lab.reception!==null){
+    status.append(el("span","ppw-gimmick-reception-label","Reception "+lab.reception.toFixed(1)+"/100"));
+    const meter=document.createElement("meter");meter.min=0;meter.max=100;
+    meter.value=Math.max(0,Math.min(100,lab.reception));meter.low=50;meter.high=70;meter.optimum=100;
+    meter.setAttribute("aria-label","Character reception");status.append(meter);
+   }
+   live.append(status);
+   if(lab.freshness==="COOLING")live.append(el("p","ppw-muted","Recent character appearances are losing the crowd. The wrestler may ask to discuss a new direction."));
    if(lab.averageCrowd!==null)live.append(el("p","ppw-muted",
     "Recent crowd response "+lab.averageCrowd.toFixed(1)+" · "+lab.presentedWeeks+
     (lab.presentedWeeks===1?" week":" weeks")+" on screen"));
