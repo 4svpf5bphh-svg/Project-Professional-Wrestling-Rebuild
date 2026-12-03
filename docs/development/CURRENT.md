@@ -24,3 +24,5 @@ Exact integrated verification, cross-phase signed two-manager authentic journey,
 
 ## ChatGPT final refinement checkpoint
 Owner approved the focused PC5 review corrections. The candidate now distinguishes interim career title records using the open-cycle pointer, retains lineal display compatibility, adds interim champion portrait/monogram treatment, improves approved art visibility, and reuses the shared choice dialog for Rivalry Ledger. Added regression assertions for interim→unified records, picker focus, and signed Classic Vault/career timeline captures. Existing artwork bytes unchanged. Verification pending on this exact candidate; do not claim accepted or release until integrated checks and captures reviewed. No migration or gameplay settlement change. Additional editorial category evidence remains to review.
+
+Verification follow-up: run 47207531691 failed at the Node Industry filter test because reuse of the shared chooser made its CSS import reachable from a Node-only module. Move existing stylesheet import to browser entry, retaining CSS and chooser logic. Re-run exact candidate; no production release yet.

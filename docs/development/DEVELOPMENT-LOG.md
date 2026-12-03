@@ -557,3 +557,6 @@ The application tree at `a781d101` passed the signed Dynasty journey, including 
 
 ## 2026-12-03 — PC5 final independent refinements
 Owner approved review corrections at 8e69f9c6. Corrected interim career current-title projection and historical labels using existing open-cycle pointer; no extra read or data mutation. Scoped artwork crop/overlay, portrait/monogram parity, Rivalry Ledger shared choice dialog and responsive spacing. Added career and signed browser regression assertions/captures. Exact hosted verification pending. No migration, provider, release or World advancement authority.
+
+## 2026-12-03 — PC5 verification follow-up
+First refined head 1ad3e794 passed the build/typecheck but npm test failed because Industry's Node-only filter test imported the chooser stylesheet. Moved the same stylesheet import to the browser entry (existing pattern). No change to test assertions or gameplay. Exact verification pending.

@@ -37,6 +37,7 @@ import "../arena-pulse-world.css";
 import "../arena-pulse-talent-v22.css";
 import "../arena-pulse-creative-v22.css";
 import "../arena-pulse-management-v22.css";
+import "../../../src/ui/choice-dialog.css";
 import "../../../src/ui/legacy-artwork.css";
 import "../../../src/ui/history-v22.css";
 import {managementArtwork} from "../../../src/ui/v22-management-art.js";
