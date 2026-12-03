@@ -12,7 +12,7 @@ export const backstageCurveballChoices={
  TRAVEL:{label:"Rework the card",
   terms:"The wrestler is unavailable for live appearances this week after an away-event travel disruption. Rebook with available talent; return is automatic next week."},
  WELLNESS:{label:"Suspend for this week",
-  terms:"Fictional PPW policy incident. Suspend for the current week with guaranteed pay intact, or select the displayed capped fine instead. No automatic title change."},
+  terms:"Suspend for the current week with guaranteed pay intact, or select the displayed capped fine instead. No automatic title change."},
  TAG_BREAKOUT:{label:"Give the team another outing",
   terms:"Book them as teammates. Certified tag execution of 68 or better earns each 1 morale."},
  MIC_BREAKOUT:{label:"Build on the character moment",

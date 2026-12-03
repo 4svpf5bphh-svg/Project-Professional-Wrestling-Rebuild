@@ -65,3 +65,7 @@ Use a continuous weighted crowd fit for distinctive blends, retaining default ba
 
 ## 2026-12-03 — PC1 release and PC2 active phase
 Owner approved specified branch deletion and PC1 release after integrated verification and populated rehearsal. Earlier long-season and workload evidence is not exact-refined evidence; preserve limitation and include released behavior in next regression. Existing PC2 design brief and calibration gates remain binding. No new scope or live authority. PC2 active on `promoters-cut/02-backstage` from `41d07f6d1fecd92afee217bad914610e69eb7b59`.
+
+
+## Owner-approved PC2 release — immersion copy refinement
+Owner accepts Phase 2 and authorises preparation and release after removing redundant fictional/in-game wording from private wellness mail and action terms. Keep neutral public availability reporting, no allegation of a specific substance or criminal offence, and unchanged deterministic disciplinary rules, privacy, pay, title safeguards and AI caps. Exact previously accepted app 98dcb406 passed integrated run 47129106990 (230 steps) and all 20 refreshed captures; matched season and migration evidence 47117271005. This checkpoint changes only wellness display strings, signed regression and handoff; verify exact-head before releasing. Production Neon main has ten branches, the prior documented branch limit. No deletion authorised by this release request. Fresh backup and populated rehearsal require capacity; retain all existing branches until owner explicitly identifies/approves deletion. No production change or cron.

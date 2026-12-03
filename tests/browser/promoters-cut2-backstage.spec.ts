@@ -263,6 +263,8 @@ test("signed Behind the Curtain managers follow a promise, launch a persona and 
    await book(atlas,"atlas-4",[bout("wellness-blocked",[["talent-1-0"],["talent-1-1"]])],[],400);
    const fineMail=(await call(atlas,"backstage",{inboxOnly:true})).worldMessages.find((m:{id:string})=>m.id===fineId);
    expect(fineMail?.curveball).toMatchObject({kind:"WELLNESS",status:"PENDING",fineAmount:125});
+   expect(fineMail?.subject).toBe("Wellness policy decision");
+   expect(JSON.stringify(fineMail)).not.toMatch(/fictional PPW scenario|in-game wellness|no real-world claim/i);
    await atlas.tab.goto(origin+"/#/backstage");
    await atlas.tab.getByRole("button",{name:new RegExp(fineMail.subject)}).click();
    await capture("wellness-incident",".ppw-backstage-world-thread",atlas.tab);
