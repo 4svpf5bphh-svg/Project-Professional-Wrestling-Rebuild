@@ -14,3 +14,7 @@ Migrations 0191–0192 passed fresh repeat, populated repeat and pre-use rollbac
 
 ## Independent acceptance
 Use the draft PR's current head and [checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/160/checks). Review the proposed values, particularly premium demand over time, the strength of house identity and fatigue trade-offs. Physical iPhone Safari, installed PWA and billed Neon remain separate evidence. Production release needs owner authorisation. PC2 remains queued.
+
+
+## PC1 independent refinement checkpoint — 2026-12-03
+Reused the established match psychology pop-outs, added graphical house-style sliders and a continuous weighted blend (up to 65%; balanced retains legacy market). Added hybrid and signed browser assertions. Verification pending; next align PPV forecasts and complete integrated gates. No production changes.

@@ -295,3 +295,8 @@ body>.ppw-sheet-shade .ppw-quick-talent-sheet { padding-bottom:max(16px,env(safe
 }
 .ppw-booking-pacing-list li[data-pace="watch"] {font-weight:700}
 .ppw-picker-pairing {display:block;padding:3px 0;line-height:1.35}
+
+.ppw-psychology-choice .ppw-choice-trigger{background:#142538;border-color:#49677e;color:#eef8ff;border-radius:11px}
+.ppw-psychology-choice .ppw-choice-dialog{background:#122536;border-color:#49677e}
+.ppw-psychology-choice .ppw-choice-dialog button{background:#1b344a;border-color:#49677e;color:#eef8ff}
+.ppw-psychology-choice .ppw-choice-dialog button[aria-pressed=true]{background:#253e4d;border-color:#e8bd69;color:#fff2cd}

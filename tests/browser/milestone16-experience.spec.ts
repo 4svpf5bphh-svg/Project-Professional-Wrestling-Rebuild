@@ -139,6 +139,8 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    await page.getByRole("spinbutton",{name:"Entertainment (%)"}).fill("15");
    await page.getByRole("spinbutton",{name:"Traditional (%)"}).fill("20");
    await page.getByRole("spinbutton",{name:"Alternative (%)"}).fill("10");
+   await expect(page.getByRole("slider",{name:"Workrate share",exact:true})).toHaveValue("55");
+   await expect(page.getByRole("img",{name:/^Target house style: Workrate 55%/})).toBeVisible();
    await capture("house-style",".ppw-business-standing-card:has-text('House style')");
    await page.getByRole("button",{name:"Set house style"}).click();
    await expect(page.getByText(/Takes hold in 8 weeks/)).toBeVisible();
@@ -230,9 +232,13 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    await page.getByRole("button",{name:/^Edit match in slot 1/}).click();
    const editor=page.getByRole("dialog",{name:"Edit match"});
    await editor.getByText("Match psychology",{exact:true}).click();
-   await editor.getByLabel("Pacing",{exact:true}).selectOption("SLOW_BURN");
-   await editor.getByLabel("Directive",{exact:true}).selectOption("TECHNICAL_SHOWCASE");
-   await editor.getByLabel("After the bell",{exact:true}).selectOption("HANDSHAKE");
+   await editor.getByRole("button",{name:/^Pacing ·/}).click();
+   await page.getByRole("dialog",{name:"Pacing",exact:true}).getByRole("button",{name:"Slow-Burn",exact:true}).click();
+   await editor.getByRole("button",{name:/^Directive ·/}).click();
+   await page.getByRole("dialog",{name:"Directive",exact:true}).getByRole("button",{name:"Technical showcase",exact:true}).click();
+   await editor.getByRole("button",{name:/^After the bell ·/}).click();
+   await page.getByRole("dialog",{name:"After the bell",exact:true}).getByRole("button",{name:"Respect / handshake · 1 min",exact:true}).click();
+   await expect(editor.locator(".ppw-psychology-choice select")).toHaveCount(0);
    await capture("advanced-psychology",".ppw-booking-psychology");
    await editor.getByRole("button",{name:"Save changes",exact:true}).click();
    await editor.getByRole("button",{name:"Complete match",exact:true}).click();

@@ -758,6 +758,18 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     const labels=Object.entries(HOUSE_STYLE_LABELS) as [keyof HouseStyle,string][];
     panel.append(el("p","ppw-business-muted",labels.map(([key,label])=>label+" "+current[key]+"%").join(" · ")));
     const draft={...style?.target??current};
+    const blendBar=(shares:HouseStyle,label:string)=>{
+     const bar=el("div","ppw-house-blend");bar.setAttribute("role","img");
+     const update=(value:HouseStyle)=>{
+      bar.setAttribute("aria-label",label+": "+labels.map(([key,name])=>name+" "+(Number.isFinite(value[key])?value[key]:0)+"%").join(", "));
+      for(const [key] of labels){const piece=bar.querySelector<HTMLElement>('[data-style="'+key+'"]');
+       if(piece)piece.style.flexGrow=String(Math.max(0,Math.min(100,value[key]||0)));}
+     };
+     for(const [key] of labels){const piece=el("span","");piece.dataset.style=key;bar.append(piece);}
+     update(shares);return {bar,update};
+    };
+    panel.append(blendBar(current,"Current house style").bar);
+    const targetBlend=blendBar(draft,"Target house style");panel.append(el("span","ppw-business-muted","Target blend"),targetBlend.bar);
     if(style?.weeksRemaining)panel.append(el("p","ppw-business-muted",
      "Target: "+labels.map(([key,label])=>label+" "+draft[key]+"%").join(" · ")+
      ". Takes hold in "+style.weeksRemaining+" weeks."));
@@ -767,19 +779,26 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      total.setAttribute("aria-live","polite");
      const save=button("Set house style",()=>void saveHouseStyle(draft),styleBusy||view.phase!=="OPEN");
      const baseline=JSON.stringify(current);save.disabled=true;
+     const rows=el("div","ppw-house-style-controls");
      for(const [key,label] of labels){
-      const field=document.createElement("label");field.append(label+" (%)");
+      const row=el("div","ppw-house-style-row");row.dataset.style=key;
+      const heading=el("span","",label);
       const input=document.createElement("input");input.type="number";input.min="0";input.max="100";
-      input.step="1";input.value=String(draft[key]);
-      input.oninput=()=>{
-       draft[key]=input.valueAsNumber;
+      input.step="1";input.value=String(draft[key]);input.setAttribute("aria-label",label+" (%)");
+      const slider=document.createElement("input");slider.type="range";slider.min="0";slider.max="100";
+      slider.step="1";slider.value=String(draft[key]);slider.setAttribute("aria-label",label+" share");
+      const update=()=>{
        const sum=Object.values(draft).reduce((a,b)=>a+b,0);
-       total.textContent=Number.isNaN(sum)?"Enter all four shares.":"Total "+sum+"%";
+       total.textContent=Number.isNaN(sum)?"Enter all four shares.":"Total "+sum+"%"+(sum===100?" · Ready":" · Adjust to 100%");
+       targetBlend.update(draft);
        save.disabled=styleBusy||view?.phase!=="OPEN"||sum!==100||JSON.stringify(draft)===baseline||
         Object.values(draft).some(n=>!Number.isInteger(n)||n<0||n>100);
       };
-      field.append(input);panel.append(field);
+      input.oninput=()=>{draft[key]=input.valueAsNumber;if(Number.isFinite(draft[key]))slider.value=String(draft[key]);update();};
+      slider.oninput=()=>{draft[key]=slider.valueAsNumber;input.value=slider.value;update();};
+      row.append(heading,input,slider);rows.append(row);
      }
+     panel.append(rows);
      panel.append(total,save);
     }
     section.append(panel);

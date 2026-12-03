@@ -68,3 +68,15 @@ test("a completed payoff reports both a big response and a quiet disappointment"
  assert.match(certifiedPayoffLine({...chapter,finaleCrowd:43})!,/next programme an earlier turning point/);
  assert.equal(certifiedPayoffLine(chapter),null);
 });
+
+test("hybrid house styles contribute both tastes continuously and balanced retains market",()=>{
+ const market:AudienceProfile={interest:50,loyalty:50,home:false,risk:50,workrate:50,stars:50};
+ const base:CrowdBeat={crowd:65,position:0,kind:"MATCH",technical:35,spectacle:35,story:35,strength:35};
+ const hybrid={workrate:50,entertainment:50,traditional:0,alternative:0};
+ const run=(style:AudienceProfile["style"],beat:CrowdBeat)=>reactToShowCard({...market,style},[beat])[0]!.crowd;
+ assert.equal(run({workrate:25,entertainment:25,traditional:25,alternative:25},base),run(undefined,base));
+ assert.ok(run(hybrid,{...base,technical:95})>run(hybrid,base));
+ assert.ok(run(hybrid,{...base,strength:95})>run(hybrid,base));
+ assert.ok(Math.abs(run({...hybrid,workrate:51,entertainment:49},{...base,technical:95})-
+  run({...hybrid,workrate:49,entertainment:51},{...base,technical:95}))<=.3);
+});

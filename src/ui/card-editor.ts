@@ -476,15 +476,19 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   const beats=Object.entries(AFTER_BELL).filter(([key])=>
    (key!=="TITLE_STAREDOWN"||Boolean(m.championshipId))&&
    (key!=="BEATDOWN"||!isNoWinnerMatchFinish(m.plannedFinish)));
-  psychology.append(
-   field("Pacing",selector(m.tempo??"BALANCED",Object.entries(MATCH_TEMPOS),
-    value=>setMatch(m.slotId,{...m,tempo:value as MatchTempo}),!mutable())),
-   field("Directive",selector(m.directive??"",[["","None"],...choices],
-    value=>setMatch(m.slotId,{...m,directive:value?value as MatchDirective:undefined}),!mutable())),
-   field("After the bell",selector(m.afterBell??"",[["","None"],...beats.map(([key,beat])=>
-    [key,beat.label+" · "+beat.minutes+" min"])],
-    value=>setMatch(m.slotId,{...m,afterBell:value?value as AfterBell:undefined}),!mutable())),
-   el("p","ppw-angle-guidance",m.tempo==="CAR_CRASH"?"More exertion and medical risk. Short, well-conditioned matches handle the pace best.":
+  const pick=(label:string,value:string,items:readonly (readonly [string,string])[],change:(value:string)=>void)=>{
+    const field=createChoiceDialog(label,value,items.map(([value,label])=>({value,label})),change,!mutable());
+    field.classList.add("ppw-psychology-choice");return field;
+   };
+   psychology.append(
+    pick("Pacing",m.tempo??"BALANCED",Object.entries(MATCH_TEMPOS),
+     value=>setMatch(m.slotId,{...m,tempo:value as MatchTempo})),
+    pick("Directive",m.directive??"",[["","None"],...choices],
+     value=>setMatch(m.slotId,{...m,directive:value?value as MatchDirective:undefined})),
+    pick("After the bell",m.afterBell??"",[["","None"],...beats.map(([key,beat])=>
+     [key,beat.label+" · "+beat.minutes+" min"] as const)],
+     value=>setMatch(m.slotId,{...m,afterBell:value?value as AfterBell:undefined})),
+    el("p","ppw-angle-guidance",m.tempo==="CAR_CRASH"?"More exertion and medical risk. Short, well-conditioned matches handle the pace best.":
     m.tempo==="SLOW_BURN"?"Rewards craft and longer matches. A short slot can leave the crowd waiting.":
     m.tempo==="SPRINT"?"Favors stamina and a short slot. Trying to hold the pace for longer can hurt execution.":
     "Pacing and direction shape the performance. Choose a post-match beat to reserve one or two minutes."));
