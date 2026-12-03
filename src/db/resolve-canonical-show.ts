@@ -215,14 +215,23 @@ export async function resolveCanonicalShow(
     p.consequencesPreview?.performers.map(m=>m.personId)??[]);
    await applyVerifiedMedicalLoadInTransaction(tx,input.worldId,certifiedInjuries,careerApplied);
   }
-  if(recorded==="RECORDED"&&world[0]!.show_economics_enabled)
+  if(recorded==="RECORDED"&&world[0]!.show_economics_enabled){
+   const lastTwo=projection.audienceMatches.slice(-2);
+   const attractions=lastTwo.map(bout=>{
+    const top=Math.max(20,...bout.talent.map(person=>person.recognition*.53+person.popularity*.47));
+    return top;
+   });
+   const headliners=attractions.length===2?attractions[1]!*.7+attractions[0]!*.3:attractions[0]??40;
    await settleCompletedShowEconomics(tx,{
-     ...input,certifiedBooking:{people:[...new Set(facts.flatMap(f=>f.personIds??[]))],
-      titleShare:(projection.titleBookings.length+projection.tagTitleBookings.length)/facts.length},
-     averageMatchRating:Math.round(
-       facts.reduce((sum,m)=>sum+m.ratingStars,0)/
-       projection.projections.length*100)/100,
-    });
+     ...input,certifiedBooking:{
+      people:[...new Set(facts.flatMap(f=>f.personIds??[]))],
+      titleShare:(projection.titleBookings.length+projection.tagTitleBookings.length)/facts.length,
+      headliners,programmeHeat:Math.max(0,...lastTwo.map(bout=>bout.memory?.heat??0)),
+      titlePrestige:Math.max(0,...lastTwo.map(bout=>bout.titlePrestige??0)),
+     },
+     averageMatchRating:Math.round(facts.reduce((sum,m)=>sum+m.ratingStars,0)/facts.length*100)/100,
+   });
+  }
   return recorded;
  });
 }

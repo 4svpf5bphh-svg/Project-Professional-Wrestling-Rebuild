@@ -288,3 +288,8 @@ Append concise factual checkpoints in chronological order, with milestone/slice,
 
 - Parent `63574e88b2170d2fe23f46aaa1fa7d4ae1986ecd`. The Business desk now accepts a four-way house-style blend with an eight-week transition. Certified cards establish promotion philosophy and a bounded recruiting fit. Programme heat bands, distinct Blueprint-stage receipts and breakout finales build on existing history and its single reward path.
 - Typecheck and 19 focused cases passed, including real PostgreSQL finale, contract and economic settlement. Reapplied 0192 on the released sequence with 0191. The final integrated build will compare seasonal results against the completed stock and original 643/13 baseline replays. [Phase checklist](promoters-cut/01-booking.md)
+
+## 2026-12-03 — PC1D premium demand and tier offers
+
+- Parent `b02ce47b67acbe183d080d13fda28f66e470ecdd`. Premium buyers react to headliners, programme heat, championship stakes and six-week saturation. The finance desk gives a pre-show estimate. The existing booked calendar, contracts, distribution ledger and TV path remain authoritative. Only future offers use the calibrated tier band.
+- Passed 12 focused economics cases and the 10 commercial offer cases. Both eight-promotion stock and 643-wrestler / 13-promotion authentic replays certified all 156 weeks for baseline and candidate. Integrated signed Pacing and house-style work continues in PC1E. No additional schema change. [Phase checklist](promoters-cut/01-booking.md)

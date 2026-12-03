@@ -1,3 +1,4 @@
+import {weekDateRangeSql} from "./week-date-sql.js";
 import {evolvePromotionPhilosophy,type Philosophy} from "../domain/promotion-house-style.js";
 import {mediaDemandEffectSql} from "./strategic-media.js";
 /** Transactional original ticket/venue settlement, after certified card
@@ -15,7 +16,8 @@ import {originalCompetitionFactor,originalShowSettlement,
  type ShowTier,type EventType,type TicketStrategy}
  from "../domain/legacy-show-economics.js";
 export interface SettleShowInput{worldId:string;promotionId:string;showId:string;year:number;week:number;
- averageMatchRating:number;certifiedBooking?:{titleShare:number;people:readonly string[]}}
+ averageMatchRating:number;certifiedBooking?:{titleShare:number;people:readonly string[];
+  headliners:number;programmeHeat:number;titlePrestige:number}}
 
 export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowInput){
  const rows=await tx.query<{
@@ -29,13 +31,19 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   media_reach:number|null;audience_potential:number|null;
   wrestling_interest:number|null;spending_index:number|null;
   awareness:number|null;live_strength:number|null;loyalty:number|null;
-  booking_philosophy?:Philosophy|null;commercial_support:string;resource_charged:boolean;show_completed:boolean;production_staff_id:string|null;
+  booking_philosophy?:Philosophy|null;recent_premium?:number|null;commercial_support:string;resource_charged:boolean;show_completed:boolean;production_staff_id:string|null;
  }>(`
  SELECT w.seed,d.market_id,d.show_day,d.event_type,d.ticket_strategy,d.booking_class,
   d.booking_expected_demand,d.booking_ticket_yield::text,
   d.booking_snapshot_fingerprint,${mediaDemandEffectSql("d")} AS media_demand_effect,
   shared.promotion_b AS partner,
   p.promotion_id,p.home_market_id,p.tier,p.media_reach,p.booking_philosophy,
+  CASE WHEN d.booking_class='PREMIUM' AND ($4,$5)>(1,1) THEN (
+   SELECT count(*)::int FROM ppw_completed_shows history
+   JOIN ppw_show_economics pay ON pay.world_id=history.world_id AND pay.show_id=history.show_id
+   WHERE history.world_id=d.world_id AND history.promotion_id=d.promotion_id AND pay.audience_format='PPV'
+    AND ${weekDateRangeSql("history","greatest(0,($4::integer-1)*52+$5::integer-7)","($4::integer-1)*52+$5::integer-2")}
+  ) END AS recent_premium,
   (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::text AS commercial_support,
   v.market_id AS venue_market_id,v.capacity,v.weekly_hire_cost,
   v.status AS venue_status,
@@ -169,7 +177,11 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   eventType:x.booking_class==="PREMIUM"?"MAJOR":"REGULAR",
   mediaReach:x.media_reach,awareness:x.awareness,liveStrength:x.live_strength,
   loyalty:x.loyalty,wrestlingInterest:x.wrestling_interest,
-  expectedDemand,averageMatchRating:input.averageMatchRating});
+  expectedDemand,averageMatchRating:input.averageMatchRating,
+  ...(input.certifiedBooking&&x.booking_class==="PREMIUM"?{premiumBooking:{
+   headliners:input.certifiedBooking.headliners,programmeHeat:input.certifiedBooking.programmeHeat,
+   titlePrestige:input.certifiedBooking.titlePrestige,recentEvents:x.recent_premium??0,
+  }}:{})});
  const ppvRevenue=distributorNetPpvRevenue(x.tier,audience.ppvBuys);
  const productionBudget=eventProductionBudget(x.tier,x.event_type,original.venueCost,
   Math.round(Math.min(x.capacity,expectedDemand)*Number(x.booking_ticket_yield)),

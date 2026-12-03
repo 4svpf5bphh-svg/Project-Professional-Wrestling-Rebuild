@@ -49,7 +49,9 @@ export function previewEventFinances(context:EventFinanceContext,options:{
  const buys=(context.premium??eventType==="MAJOR")?projectShowAudience({
   tier,eventType:"MAJOR",mediaReach:context.mediaReach,awareness:context.local.awareness,
   liveStrength:context.local.liveStrength,loyalty:context.local.loyalty,
-  wrestlingInterest:market.wrestlingInterest,expectedDemand:demand,averageMatchRating:2.5
+  wrestlingInterest:market.wrestlingInterest,expectedDemand:demand,averageMatchRating:2.5,
+  premiumBooking:{headliners:Math.max(25,...options.people.map(p=>p.recognition*.53+p.popularity*.47)),
+   programmeHeat:0,titlePrestige:context.titlePrestige??0,recentEvents:0}
  }).ppvBuys:null;
  const ppv=distributorNetPpvRevenue(tier,buys);
  const breakEven=Math.max(0,Math.ceil((costs-ppv-.5)/ticketYield));

@@ -176,6 +176,7 @@ export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
   if(count<entry.shows||crowd<entry.crowd||entry.tiers&&!entry.tiers.includes(e.tier)||
    entry.ratingRatio!==undefined&&(!sample||ratio<entry.ratingRatio))return;
   const company=COMMERCIAL_COMPANIES[code]!;
+  const tierBand=sample&&count>=8?{LOCAL:0,INDEPENDENT:0,RISING:.01,NATIONAL:.025,GLOBAL:.04}[tier]:0;
   // Identity copy lives in the already-shipped client catalogue; do not
   // transfer it repeatedly in every Business workspace RPC.
   const reachIncrease=Math.max(0,Math.min(100-Math.min(100,reach??0),
@@ -195,7 +196,7 @@ export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
     (circuitLift>0?" Outdrawing your rival improves our offer.":
      circuitLift<0?" Your rival's stronger gate limits the terms.":""):
     description,
-   weeklyIncome:Math.max(0,Math.round(term(base,percent)*(1+earnedPremium*
+   weeklyIncome:Math.max(0,Math.round(term(base,percent)*(1+tierBand+earnedPremium*
     (kind==="BROADCAST"?1:.4)+
     (kind==="SPONSOR"?verifiedPpvLift+circuitLift:0)))),
    // Reach is a percentage-sized, 0–100 audience index. New TV terms

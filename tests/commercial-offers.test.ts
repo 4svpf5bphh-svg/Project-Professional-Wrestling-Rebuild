@@ -36,8 +36,8 @@ test("major terms require sustained genuine results and national standing",()=>{
   .map(x=>x.code),["BROADCAST_STABLE","BROADCAST_GROWTH","BROADCAST_TV",
     "SPONSOR_LOCAL","SPONSOR_PARTNER"]);
  assert.ok(offers.length>=9,"Established promotions receive a wide fictional commercial market");
- assert.equal(offers.find(x=>x.code==="BROADCAST_TV")?.weeklyIncome,12000);
- assert.equal(offers.find(x=>x.code==="SPONSOR_PARTNER")?.weeklyIncome,2320);
+ assert.equal(offers.find(x=>x.code==="BROADCAST_TV")?.weeklyIncome,12300);
+ assert.equal(offers.find(x=>x.code==="SPONSOR_PARTNER")?.weeklyIncome,2378);
  assert.equal(commercialOffers({...strong,tier:"RISING"}).some(x=>x.code==="BROADCAST_TV"),false);
  assert.equal(commercialOffers({...strong,averageCrowd:71}).some(x=>x.code==="BROADCAST_TV"),false);
  assert.equal(commercialOffers({...strong,completedShows:8}).some(x=>x.code==="BROADCAST_TV"),false);
