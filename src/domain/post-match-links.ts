@@ -22,6 +22,8 @@ export function validatePostMatchLinks(
   if(typeof ref!=="string"||!ref.trim()||ref.length>200)
    throw new Error("Choose the bout before booking the assault");
   const match=matchMap.get(ref);
+  if(match&&(match.payload as {afterBell?:unknown}).afterBell==="BEATDOWN")
+   throw new Error("Book the beatdown in the match or as its linked assault.");
   if(!match||positions.get(ref)===undefined||
    positions.get(angle.slotId)===undefined||
    positions.get(ref)!>=positions.get(angle.slotId)!)

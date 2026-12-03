@@ -1,5 +1,6 @@
 import {administrationVenueOverBudgetSql} from "./financial-administration.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
+import {recentPremiumHistorySql} from "./premium-history-sql.js";
 /** Six-week show planning, retaining PPW's authored schedule and provisional
  * venue claims. One indexed controlled-promotion snapshot, never World hydration.
  * Calendar dates are PPW weeks, not real local dates or scheduler activations.
@@ -66,7 +67,7 @@ export interface PlannerView {
  venues:PlannerVenue[];weeks:PlannerWeek[];venuePressure:PlannerVenuePressure[];
  broadcastSlot:BroadcastPlannerSlot|null;
  sharedEvent?:{name:string;status:"NEGOTIATING"|"SUBMITTED"};
- eventFinance?:{tier:ShowTier;mediaReach:number;commercialSupport?:number};
+ eventFinance?:{tier:ShowTier;mediaReach:number;commercialSupport?:number;recentPremiumWeeks?:number[]};
 }
 const id=(s:unknown):s is string=>typeof s==="string"&&s.trim().length>0&&s.length<=200;
 function checkScope(s:PlannerScope){
@@ -79,7 +80,7 @@ type Owner={world_name:string;promotion_name:string;year:number;week:number;
  revision:string|number;booking_open:boolean;cadence:number;
  premium_plan_start_year:number;annual_plans:unknown;
  major_interval:number|null;home_market_id:string|null;event_poster:string|null;
- economics_tier:ShowTier|null;economics_reach:number|null;economics_support:string|null;
+ economics_tier:ShowTier|null;economics_reach:number|null;economics_support:string|null;recent_premium_weeks?:number[];
  broadcast_package:string|null;creative_outline:unknown;active_programmes:unknown;
  shared_event?:PlannerView["sharedEvent"]|null;
  broadcast_slot:{offerCode:string;day:number|null;hour:number|null;
@@ -96,6 +97,9 @@ async function owner(tx:SqlRows,s:PlannerScope,includeSharedEvent=false):Promise
   CASE WHEN w.show_economics_enabled THEN p.media_reach END AS economics_reach,
   CASE WHEN w.show_economics_enabled THEN
    (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::text END AS economics_support,
+  ${includeSharedEvent?`CASE WHEN w.show_economics_enabled AND (w.year-1)*52+w.week-1>0 THEN
+   ARRAY(${recentPremiumHistorySql("w.world_id","p.promotion_id","(w.year-1)*52+w.week-1")})
+   ELSE ARRAY[]::integer[] END AS recent_premium_weeks,`:""}
   -- Include active storylines even when no future chapter exists yet. This
   -- bounded lateral projection reuses the owner read, not a fifth RPC/query.
   (SELECT coalesce(jsonb_agg(jsonb_build_object(
@@ -325,7 +329,7 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
   worldName:owned.world_name,promotionName:owned.promotion_name,
   ...(owned.economics_tier&&owned.economics_reach!==null?{
    eventFinance:{tier:owned.economics_tier,mediaReach:owned.economics_reach,
-    commercialSupport:Number(owned.economics_support??0)}
+    commercialSupport:Number(owned.economics_support??0),recentPremiumWeeks:owned.recent_premium_weeks??[]}
   }:{}),
   year:owned.year,week:owned.week,worldRevision:Number(owned.revision),
   creativeOutline,

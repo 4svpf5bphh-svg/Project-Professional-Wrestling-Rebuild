@@ -1,9 +1,20 @@
 import {confirmAction} from "./confirm-action.js";
 /** Pre-show Gorilla clipboard. It never opens a second live booking deadline. */
 import type {readGorillaWorkspace} from "../db/gorilla-workspace.js";
-import {MAX_GORILLA_AUDIBLES,type GorillaAudible,
+import {GORILLA_AUDIBLES,GORILLA_AUDIBLE_LABELS,MAX_GORILLA_AUDIBLES,type GorillaAudible,
  type GorillaMatchInstruction,type GorillaCrowdDirective,type GorillaTimingDirective}
  from "../domain/gorilla-position.js";
+const audibleAdvice:Record<GorillaAudible,string>={
+ EXTEND_HOT_MATCH:"Two spare minutes for a hot standard match. The extra work can dull a tired finish.",
+ RECOVER_CROWD:"A skilled Road Agent can talk a cold audience back into the show.",
+ CALL_IT_IN_THE_RING:"A veteran and a skilled agent improvise the route to the booked finish. Poor timing can cost crowd response and fatigue.",
+ GO_HOME_EARLY:"A skilled agent can cut two minutes when the card or wrestlers are under pressure. A hot crowd may feel shortchanged.",
+ PROTECT_THE_FINISH:"A skilled agent frames a disputed result. Fans who wanted a decisive ending may still turn on it.",
+ LET_THE_MOMENT_BREATHE:"Hold the camera for one spare minute after a strong, booked aftermath. The bell-to-bell time stays the same.",
+};
+const audibleOptions:readonly (readonly ["NONE"|GorillaAudible,string])[]=[
+ ["NONE","No audible"],...GORILLA_AUDIBLES.map(audible=>[audible,GORILLA_AUDIBLE_LABELS[audible]] as const),
+];
 type View=Awaited<ReturnType<typeof readGorillaWorkspace>>;
 export interface GorillaDeskPort{
  load():Promise<View>;
@@ -19,7 +30,7 @@ const btn=(name:string,action:()=>void,disabled=false)=>{
  const b=el("button","ppw-staff-button",name) as HTMLButtonElement;
  b.type="button";b.disabled=disabled;b.onclick=action;return b;
 };
-function select<T extends string>(label:string,options:readonly [T,string][],value:T,
+function select<T extends string>(label:string,options:readonly (readonly [T,string])[],value:T,
  action:(v:T)=>void,disabled:boolean){
  const field=el("fieldset","ppw-gorilla-field ppw-v22-gorilla-field");field.setAttribute("aria-label",label);
  field.append(el("legend","",label));
@@ -44,7 +55,7 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
    const matches=view?.shows.find(s=>s.showId===id)?.matches??[];
    const values=new Map(matches.map(m=>[m.matchId,{matchId:m.matchId,
     protectScript:m.protectScript,crowdChoice:m.crowdChoice,
-    timingChoice:m.timingChoice}]));
+    timingChoice:m.timingChoice,audible:m.audible??null}]));
    edits.set(id,values);baselines.set(id,snapshot(values));
   }
   choices=edits.get(id)!;
@@ -60,14 +71,17 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
  async function reload(selected="",preserveOther=false):Promise<boolean>{
   const prior=preserveOther?[...edits.entries()].filter(([id])=>id!==selected&&isDirty(id)):[] as
    [string,Map<string,GorillaMatchInstruction>][];
+  const previousView=view;
   busy=true;draw();
   try{
    const fresh=await port.load();view=fresh;error="";
    edits.clear();baselines.clear();
    for(const [id,values] of prior){
     const next=fresh.shows.find(s=>s.showId===id);
-    if(!next||next.matches.length!==values.size||
-     next.matches.some(m=>!values.has(m.matchId)))continue;
+    const previous=previousView?.shows.find(s=>s.showId===id);
+    const signatures=new Map(previous?.matches.map(m=>[m.matchId,m.scriptSignature]));
+    if(!next||next.matches.length!==values.size||next.matches.some(m=>
+     !values.has(m.matchId)||signatures.get(m.matchId)!==m.scriptSignature))continue;
     // Rebase only valid saved-slot IDs on the newly received World revision.
     // Never carry options onto a different match or an unavailable show.
     loadChoices(id);
@@ -86,6 +100,11 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
    choices.set(id,{...existing,...values});pendingSaves.delete(showId);notice="";
   }
   draw();
+  if(values.audible!==undefined){
+   const card=[...root.querySelectorAll<HTMLElement>(".ppw-gorilla-match")]
+    .find(element=>element.dataset.matchId===id);
+   card?.querySelector<HTMLButtonElement>(".ppw-gorilla-audibles [aria-pressed='true']")?.focus({preventScroll:true});
+  }
  };
  async function save(){
   if(!view?.canEdit||!showId||busy||!isDirty(showId))return;
@@ -171,14 +190,15 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
    (show.status==="SUBMITTED"?"PREPARED":"DRAFT CARD")),
    el("h2","",show.name+" · Tactical audibles"),
    el("p","ppw-staff-muted",
-    "Choose up to two calls for this card. Gorilla plays them only when the match earns it and there is room to act."));
+    "Authorize up to two calls on saved matches. The headset log explains which calls Gorilla used."));
   if(!show.matches.length)block.append(el("p","ppw-staff-muted",
    "No matches have been saved on this card yet."));
   const disabled=busy||!view.canEdit||!show.canEdit;
   const calls=[...choices.values()].filter(i=>i.audible).length;
+  block.append(el("p","ppw-staff-muted",calls+" of "+MAX_GORILLA_AUDIBLES+" calls selected"));
   for(const match of show.matches){
    const current=choices.get(match.matchId)??match;
-   const card=el("article","ppw-gorilla-match");
+   const card=el("article","ppw-gorilla-match");card.dataset.matchId=match.matchId;
    card.append(el("span","ppw-gorilla-match-number","MATCH "+(match.position+1)),
     el("strong","",(match.position+1)+". "+match.description));
    if(match.unavailable.length)card.append(el("p","ppw-staff-lock",
@@ -193,12 +213,11 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
    if(current.protectScript)card.append(el("p","ppw-gorilla-locked-note",
     "Protected: the crowd and timing contingencies below are held, not executed. "+
     "Untick protection to use them."));
-   const audible=select<GorillaAudible|"NONE">("Tactical call",[
-    ["NONE","No audible"],
-    ["EXTEND_HOT_MATCH","Give a hot match two extra minutes"],
-    ["RECOVER_CROWD","Ask the agent to recover a cold crowd"]
-   ],current.audible??"NONE",v=>edit(match.matchId,{audible:v==="NONE"?null:v}),
-   disabled||current.protectScript||!current.audible&&calls>=MAX_GORILLA_AUDIBLES);
+   const audible=select("Tactical call",audibleOptions,current.audible??"NONE",
+    v=>edit(match.matchId,{audible:v==="NONE"?null:v}),
+    disabled||current.protectScript||!current.audible&&calls>=MAX_GORILLA_AUDIBLES);
+   audible.classList.add("ppw-gorilla-audibles");
+   if(current.audible)audible.append(el("p","ppw-staff-muted",audibleAdvice[current.audible]));
    card.append(audible);
    if(!port.showId)card.append(
     select<GorillaCrowdDirective>("Exceptional crowd response",[

@@ -13,4 +13,4 @@ Resume Project-Professional-Wrestling-Rebuild from GitHub. Fetch origin, inspect
 6. At final gate, record application SHA and any subsequent evidence-only changes; verify actual exact head hosted checks. Independent acceptance and owner release are separate. After accepted/released phase, create next named branch from verified main or explicit accepted parent, update CURRENT, phase status and decision ledger. No two simultaneous writers, no unapproved phase or release.
 
 ## Current start
-PC0 on existing milestone-17/premium-edition (PR #159). See [current state](CURRENT.md) and [PC0 brief](promoters-cut/00-reliability.md). M12–17 prior instructions are historical (Git history). No need to paste the full independent reports or previous long prompts.
+PC1 on `promoters-cut/01-booking` from released M17/PC0 `95cb1876623cab17959ea3c542302b8f1c7a23bd`. Fetch and explicitly check out latest remote branch before reading instructions. Find existing draft PR by branch. See [current state](CURRENT.md) and [PC1 brief](promoters-cut/01-booking.md). M12–17 and PC0 completed; no need to reread old reports. For future phases use explicit active branch from owner handover.

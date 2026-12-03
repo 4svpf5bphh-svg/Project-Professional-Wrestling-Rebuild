@@ -8,6 +8,29 @@ export interface ShowAudienceInput{
  tier:ShowTier;eventType:EventType;mediaReach:number;awareness:number;
  liveStrength:number;loyalty:number;wrestlingInterest:number;
  expectedDemand:number;averageMatchRating:number;
+ premiumBooking?:PremiumBookingDemand;
+}
+export interface PremiumBookingDemand{
+ headliners:number;programmeHeat:number;titlePrestige:number;recentEvents:number;
+}
+/** Shared final-two-match billing for authorised forecasts and settlement. */
+export function premiumBookingFromMatches(matches:readonly {
+ talent:readonly {recognition:number;popularity:number}[];
+ programmeHeat?:number;titlePrestige?:number;
+}[],recentEvents:number):PremiumBookingDemand{
+ const lastTwo=matches.slice(-2);
+ const attractions=lastTwo.map(bout=>Math.max(20,...bout.talent.map(person=>person.recognition*.53+person.popularity*.47)));
+ return {headliners:attractions.length===2?attractions[1]!*.7+attractions[0]!*.3:attractions[0]??40,
+  programmeHeat:Math.max(0,...lastTwo.map(bout=>bout.programmeHeat??0)),
+  titlePrestige:Math.max(0,...lastTwo.map(bout=>bout.titlePrestige??0)),recentEvents};
+}
+export function premiumBookingMultiplier(event:PremiumBookingDemand):number{
+ if([event.headliners,event.programmeHeat,event.titlePrestige].some(v=>!Number.isFinite(v)||v<0||v>100)||
+  !Number.isSafeInteger(event.recentEvents)||event.recentEvents<0)
+  throw Error("Invalid premium demand evidence");
+ const hype=.58+event.headliners*.0047+Math.max(0,event.programmeHeat-35)*.0038+event.titlePrestige*.0018;
+ const saturation=1-Math.min(.34,event.recentEvents*.105);
+ return Math.max(.43,Math.min(1.48,hype*saturation));
 }
 export interface ShowAudienceReceipt{
  format:"TV"|"PPV";householdRating:number|null;
@@ -55,7 +78,7 @@ export function projectShowAudience(x:ShowAudienceInput):ShowAudienceReceipt{
  const base=PPV_TIER_BASE_BUYS;
  const demand=cap(.6+Math.sqrt(x.expectedDemand/36000)*.15,.63,1.27);
  const buys=Math.round(base[x.tier]*(0.30+0.70*reach)*fan*
-  interest*quality*demand/10)*10;
+  interest*quality*demand*(x.premiumBooking?premiumBookingMultiplier(x.premiumBooking):1)/10)*10;
  return {format:"PPV",householdRating:null,estimatedViewers:null,
   ppvBuys:cap(buys,0,x.tier==="GLOBAL"?1600000:base[x.tier]*2)};
 }

@@ -1,3 +1,8 @@
+import {bookingPacingStyle,evaluateArchivedMatchPacing,type ShowFlowReasonCode}
+ from "../simulation/legacy/show-pacing.js";
+import type {MatchIntent} from "../simulation/legacy/types.js";
+import {MATCH_TEMPOS,MATCH_DIRECTIVES,AFTER_BELL,acceptsDirective,afterBellMinutes,
+ type MatchTempo,type MatchDirective,type AfterBell} from "../domain/booking-psychology.js";
 import {FINISH_PROPS,REFEREE_SPOTS,type FinishProp,type RefereeSpot} from "../domain/bookable-match.js";
 import {formatDollars} from "./money-format.js";
 /** Mobile-first PWA card editor, with no new runtime/framework dependency.
@@ -46,6 +51,7 @@ import {hasConcurrentCardChange} from "./card-draft-conflict.js";
 import {forecastCardAppearanceFees,forecastIncrementalAppearanceFees} from "../domain/card-appearance-forecast.js";
 import {bookingFinanceBrief} from "../domain/booking-financial-brief.js";
 import {previewEventFinances} from "../domain/event-financial-preview.js";
+import {premiumBookingFromMatches} from "../domain/show-audience.js";
 import {matchStaffNotes,angleStaffNotes,showWorkloadNotes,crossShowWorkloadNotes,matchPartnershipNotes,type StaffNote,type AdvisorPerson} from "../domain/staff-context-advice.js";
 import type {StaffRole} from "../domain/world-staff.js";
 import {broadcastPackageClass} from "../domain/broadcast-packages.js";
@@ -77,6 +83,7 @@ const WEEKLY_OUTLINE=[
 ] as const;
 export interface CardEditorPort{
  load():Promise<View>;
+ notebookKey?:string;
  /** Transient on-page focus from the Programme Desk, not a saved game command. */
  focusProgrammeId?:string;
  focusProgrammeIdeaKind?:ProgrammeAngleIdea["kind"];
@@ -192,9 +199,27 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   source?:"ALL"|"FEUDS"|"TEAMS"|"TRIOS"|"FACTIONS";
   sourceId?:string;showFilters?:boolean;chipsBySide?:Map<number,Set<string>>;
   divisionBySide?:Map<number,"ALL"|"MEN"|"WOMEN">}|null=null;
- let loading=false,saving=false,dirty=false,error="",success="";
+ let loading=false,saving=false,dirty=false,error="",success="",filterBookmarks=false;
  const draftConsentFeedback=new Map<string,{name:string;text:string;failed:boolean}>();
  let talentRequestSequence=0;
+ const pairingNotes=new Map<string,NonNullable<TalentPage["pairings"]>[number]>();
+ const pairingKey=(a:string,b:string)=>JSON.stringify([a,b].sort());
+ const bookmarks=new Set<string>();
+ if(port.notebookKey)try{
+  const saved:unknown=JSON.parse(localStorage.getItem(port.notebookKey)??"[]");
+  if(Array.isArray(saved))for(const id of saved.slice(0,20))
+   if(typeof id==="string"&&id.length>0&&id.length<=200)bookmarks.add(id);
+ }catch{/* The current booking remains usable without device storage. */}
+ function toggleBookmark(id:string){
+  if(bookmarks.has(id)){bookmarks.delete(id);if(!bookmarks.size)filterBookmarks=false;}
+  else{
+   if(bookmarks.size>=20)bookmarks.delete(bookmarks.values().next().value!);
+   bookmarks.add(id);
+  }
+  if(port.notebookKey)try{localStorage.setItem(port.notebookKey,JSON.stringify([...bookmarks]));}
+  catch{/* The bookmark is available for this visit. */}
+  render();
+ }
  // One short-lived first-page read per mounted, show-scoped editor. Share
  // in-flight requests too; never reuse named eligibility checks or later pages.
  let firstTalentPage:{promise:Promise<TalentPage>;expiresAt:number}|null=null;
@@ -436,7 +461,41 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   port.onDraftChange?.(dirty);expanded=null;render();root.querySelector<HTMLElement>(match?".ppw-action-match":".ppw-action-angle")?.focus({preventScroll:true});
  }
  function setMatch(slotId:string,next:EditorMatch){
+  if(next.elimination||next.format!=="SINGLES"&&next.format!=="TAG")
+   next={...next,tempo:undefined,directive:undefined,afterBell:undefined};
+  if(next.directive&&!acceptsDirective(next.directive,next.plannedFinish))next={...next,directive:undefined};
+  if(next.afterBell==="TITLE_STAREDOWN"&&!next.championshipId||
+   next.afterBell==="BEATDOWN"&&isNoWinnerMatchFinish(next.plannedFinish))next={...next,afterBell:undefined};
   matches.set(slotId,next);markDirty();render();
+ }
+ const openMatchPsychology=new Set<string>();
+ function matchPsychologyControls(m:EditorMatch){
+  if(m.elimination||m.format!=="SINGLES"&&m.format!=="TAG")return null;
+  const psychology=el("div","ppw-guide-extra-content");
+  const choices=Object.entries(MATCH_DIRECTIVES).filter(([key])=>
+   acceptsDirective(key as MatchDirective,m.plannedFinish));
+  const beats=Object.entries(AFTER_BELL).filter(([key])=>
+   (key!=="TITLE_STAREDOWN"||Boolean(m.championshipId))&&
+   (key!=="BEATDOWN"||!isNoWinnerMatchFinish(m.plannedFinish)));
+  const pick=(label:string,value:string,items:readonly (readonly [string,string])[],change:(value:string)=>void)=>{
+    const field=createChoiceDialog(label,value,items.map(([value,label])=>({value,label})),change,!mutable());
+    field.classList.add("ppw-psychology-choice");return field;
+   };
+   psychology.append(
+    pick("Pacing",m.tempo??"BALANCED",Object.entries(MATCH_TEMPOS),
+     value=>setMatch(m.slotId,{...m,tempo:value as MatchTempo})),
+    pick("Directive",m.directive??"",[["","None"],...choices],
+     value=>setMatch(m.slotId,{...m,directive:value?value as MatchDirective:undefined})),
+    pick("After the bell",m.afterBell??"",[["","None"],...beats.map(([key,beat])=>
+     [key,beat.label+" · "+beat.minutes+" min"] as const)],
+     value=>setMatch(m.slotId,{...m,afterBell:value?value as AfterBell:undefined})),
+    el("p","ppw-angle-guidance",m.tempo==="CAR_CRASH"?"More exertion and medical risk. Short, well-conditioned matches handle the pace best.":
+    m.tempo==="SLOW_BURN"?"Rewards craft and longer matches. A short slot can leave the crowd waiting.":
+    m.tempo==="SPRINT"?"Favors stamina and a short slot. Trying to hold the pace for longer can hurt execution.":
+    "Pacing and direction shape the performance. Choose a post-match beat to reserve one or two minutes."));
+  if(m.afterBell)psychology.append(el("p","ppw-angle-guidance",
+   afterBellMinutes(m.afterBell)+" minute"+(m.afterBell==="BEATDOWN"?"s":"")+" reserved after the bell."));
+  return psychology;
  }
  function scriptWinner(match:EditorMatch,side:number){
   explicitlyScripted.add(match.slotId);
@@ -599,6 +658,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    picker.query=query;picker.items=append?[...picker.items,...page.talent]:page.talent;
    picker.cursor=page.cursor;
    for(const p of page.talent)roster.set(p.personId,{...p});
+   for(const pair of page.pairings??[]){
+    if(pairingNotes.size>=320)pairingNotes.delete(pairingNotes.keys().next().value!);
+    pairingNotes.set(pairingKey(pair.person_id,pair.other_id),pair);
+   }
    error="";render();
   }catch(e){
    if(picker===request&&sequence===talentRequestSequence){error=errorText(e);render();}
@@ -839,7 +902,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     catch(e){throw new Error("Slot "+(order.indexOf(m.slotId)+1)+" (match): "+errorText(e));}
    });
    if(!payloads.length)throw new Error("Book at least one match");
-   const usedMinutes=payloads.reduce((n,m)=>n+m.payload.plannedLengthMinutes,0)+
+   const usedMinutes=payloads.reduce((n,m)=>n+m.payload.plannedLengthMinutes+afterBellMinutes(m.payload.afterBell),0)+
     segmentPayloads.reduce((n,a)=>n+(a.payload.durationMinutes??5),0);
    if(view.bookingClass==="REGULAR"&&usedMinutes>120)
     throw new Error("Your card needs "+usedMinutes+" minutes but only has 120. Reduce match or angle durations.");
@@ -1144,6 +1207,19 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    matches.has(id)?[matches.get(id)!]:[]);
   const committedSegments=committedOrder.flatMap(id=>
    segments.has(id)?[segments.get(id)!]:[]);
+  const programmeMembers=view.programmes.flatMap(p=>(p.cast??[]).flatMap(member=>
+   member.side==="A"||member.side==="B"?[{programmeId:p.programmeId,
+    personId:member.personId,side:member.side}]:[]));
+  const automaticStoryLinks=dirty&&programmeMembers.length<=600&&committedMatches.length<=100?inferProgrammeMatchLinks(
+   committedMatches.flatMap(m=>!m.tournamentId&&m.teams.length===2&&matchCastingReadiness(m).complete?[{
+    slotId:m.slotId,sideA:m.teams[0]!.flatMap(member=>member?[member.personId]:[]),
+    sideB:m.teams[1]!.flatMap(member=>member?[member.personId]:[])
+   }]:[]),programmeMembers):[];
+  const savedStories=new Map<string,string[]>();
+  for(const link of (dirty?automaticStoryLinks:view.matchProgrammeLinks??automaticStoryLinks)){
+   const stories=savedStories.get(link.slotId)??[];
+   stories.push(link.programmeId);savedStories.set(link.slotId,stories);
+  }
   const concerns=view.creativeConcerns??[];
   const approvals=concerns.filter(c=>c.requiresConsent&&c.decision!=="APPROVED");
   const participation=[...committedMatches.flatMap(match=>[
@@ -1288,7 +1364,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   // Authored match and angle minutes count towards the TV ceiling. Entrances
   // and commentary may need some of the remaining time.
   const matchMinutes=committedMatches.reduce((n,m)=>n+m.plannedLengthMinutes,0);
-  const angleMinutes=committedSegments.reduce((n,a)=>n+a.durationMinutes,0);
+  const angleMinutes=committedSegments.reduce((n,a)=>n+a.durationMinutes,0)+
+   committedMatches.reduce((n,m)=>n+afterBellMinutes(m.afterBell),0);
   const usedMinutes=airtimeEstimate.total;
   const limit=airtimeEstimate.limit;
   const airtime=el("section","ppw-card-airtime");
@@ -1332,9 +1409,43 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    airtime.append(el("small","ppw-card-time-warning",airtimeEstimate.overBy?
     "Shorten this card by "+airtimeEstimate.overBy+" min before saving.":
     "Very little time left for entrances, breaks and commentary."));
+  if(committedMatches.length>1){
+   const pace=evaluateArchivedMatchPacing(committedMatches.map(match=>({
+    matchId:match.slotId,position:committedOrder.indexOf(match.slotId),
+    intent:match.intent as MatchIntent,
+    style:bookingPacingStyle(match.intent as MatchIntent,
+     match.style===undefined?undefined:editorMatchStyle(match),match.stipulation??"STANDARD",match.tempo),
+    // The original order/intensity model is also used at certification.
+    // Use neutral crowd here so this preview cannot predict a result.
+    crowdResponse:50,
+   })));
+   const categories:Partial<Record<ShowFlowReasonCode,string>>={
+    REPEATED_INTENT:"Similar style",REPEATED_STYLE:"Similar style",BREATHER:"Breather",
+    BACK_TO_BACK_INTENSITY:"Demanding stretch",HIGH_INTENSITY_STREAK:"Demanding stretch",
+    PACE_CONTRAST:"Change of pace",INTENSITY_BUILD:"Builds pace",FLAT_CLOSER:"Quiet closer",BIG_CLOSER:"Big finish",
+   };
+   const ribbon=el("div","ppw-booking-pacing");
+   ribbon.setAttribute("role","group");ribbon.setAttribute("aria-label","Pacing outlook");
+   ribbon.append(el("strong","","Pacing outlook"));
+   const beats=el("ol","ppw-booking-pacing-list");
+   pace.matches.slice(0,8).forEach((match,index)=>{
+    const item=el("li","",categories[match.pacingReason!]??"Steady");
+    item.dataset.pace=match.pacingModifier<0?"watch":"steady";
+    item.title="Match "+(index+1)+": "+matchLabel(committedMatches[index]!);
+    item.setAttribute("aria-label",item.title+" · "+item.textContent);
+    beats.append(item);
+   });
+   if(pace.matches.length>8)beats.append(el("li","","+"+(pace.matches.length-8)+" matches"));
+   ribbon.append(beats);
+   const dense=pace.matches.some(m=>m.pacingReason==="HIGH_INTENSITY_STREAK"||m.pacingReason==="BACK_TO_BACK_INTENSITY");
+   const flatter=pace.matches.at(-1)?.pacingReason==="FLAT_CLOSER";
+   ribbon.append(el("small","",dense?"Consider moving a lower-intensity match between the hardest bouts.":
+    flatter?"Try a stronger closing pace or bring the quieter match forward.":"The running order and booked pace shape this outlook. Crowd response is uncertain."));
+   airtime.append(ribbon);
+  }
   if(port.openGorilla&&committedMatches.length){
    airtime.append(button("Tactical audibles",()=>port.openGorilla?.(view!.showId,()=>void load()),
-    dirty||saving,"ppw-card-audibles"));
+    dirty||saving||loading,"ppw-card-audibles"));
    if(dirty)airtime.append(el("small","","Save the card to authorise tactical calls."));
   }
   root.append(airtime);
@@ -1357,7 +1468,17 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const bookedTitles=new Set(committedMatches.map(match=>match.championshipId));
     const titlePrestige=Math.max(0,...view.championships
      .filter(title=>bookedTitles.has(title.championshipId)).map(title=>title.prestige??0));
+    const premiumBooking=(eventContext.premium??eventContext.eventType==="MAJOR")&&committedMatches.length?premiumBookingFromMatches(
+     committedMatches.slice(-2).map(match=>{
+      const stories=new Set([...(savedStories.get(match.slotId)??[]),...(match.programmeId?[match.programmeId]:[])]);
+      return {talent:assignedIds(match).flatMap(id=>{
+       const person=roster.get(id);
+       return person?.recognition!=null&&person.popularity!=null?[{recognition:person.recognition,popularity:person.popularity}]:[];
+      }),programmeHeat:Math.max(0,...view!.programmes.filter(story=>stories.has(story.programmeId)).map(story=>story.heat??50)),
+       titlePrestige:view!.championships.find(title=>title.championshipId===match.championshipId)?.prestige??0};
+     }),eventContext.recentPremiumEvents??0):undefined;
     const quote=previewEventFinances({...eventContext,titlePrestige},{people:people.length<=100?people:[],participants:feeEstimate.performers,
+     premiumBooking,
      appearanceFees:feeEstimate.amount,producer:eventContext.producer,
      frozenDemand:frozen?eventContext.frozenDemand:null,
      frozenTicketYield:frozen?eventContext.frozenTicketYield:null});
@@ -1389,6 +1510,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(complete){
      add(frozen?"Confirmed ticket demand":"Ticket demand before competition",count(quote.demand));
      add("Venue capacity",count(eventContext.capacity));
+     if(premiumBooking){
+      add("Final-two-match billing",Math.round(premiumBooking.headliners)+" / 100");
+      add("Linked programme heat",Math.round(premiumBooking.programmeHeat)+" / 100");
+      add("Title stakes",Math.round(premiumBooking.titlePrestige)+" / 100");
+      add("Certified PPVs in prior six weeks",String(premiumBooking.recentEvents));
+      panel.append(el("p","","PPV estimate uses the current card and 2.5-star match quality. Future bookings, changing form and competition may alter the final receipt."));
+     }
     }else panel.append(el("p","","Some drawing or fee information is missing. Save the card to refresh booked talent details."));
     add("Venue hire",dollars(eventContext.weeklyHireCost));
     add("Production",dollars(quote.production));
@@ -1517,19 +1645,6 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   runSheet.append(runTitle,el("span","",committedOrder.length+
    (committedOrder.length===1?" slot":" slots")+" · "+(view.ready?"Prepared":dirty?"Unsaved":"Draft")));
   if(!committedOrder.length)list.append(el("p","ppw-booking-empty","Your show has no matches or angles yet."));
-  const programmeMembers=view.programmes.flatMap(p=>(p.cast??[]).flatMap(member=>
-   member.side==="A"||member.side==="B"?[{programmeId:p.programmeId,
-    personId:member.personId,side:member.side}]:[]));
-  const automaticStoryLinks=dirty&&programmeMembers.length<=600&&committedMatches.length<=100?inferProgrammeMatchLinks(
-   committedMatches.flatMap(m=>!m.tournamentId&&m.teams.length===2&&matchCastingReadiness(m).complete?[{
-    slotId:m.slotId,sideA:m.teams[0]!.flatMap(member=>member?[member.personId]:[]),
-    sideB:m.teams[1]!.flatMap(member=>member?[member.personId]:[])
-   }]:[]),programmeMembers):[];
-  const savedStories=new Map<string,string[]>();
-  for(const link of (dirty?automaticStoryLinks:view.matchProgrammeLinks??automaticStoryLinks)){
-   const stories=savedStories.get(link.slotId)??[];
-   stories.push(link.programmeId);savedStories.set(link.slotId,stories);
-  }
   const linked=[...segments.values()].map(s=>({slotId:s.slotId,
    kind:s.kind,sourceMatchSlotId:s.sourceMatchSlotId}));
   let editShade:HTMLElement|null=null;
@@ -1540,7 +1655,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const card=el("article","ppw-card "+(m?"ppw-match-card":"ppw-angle-card"));
    card.dataset.slot=String(i+1).padStart(2,"0");
    card.dataset.bookingSlotId=slotId;
-   const slotMinutes=m?.plannedLengthMinutes??segment?.durationMinutes??0;
+   const slotMinutes=m?m.plannedLengthMinutes+afterBellMinutes(m.afterBell):segment?.durationMinutes??0;
    const clock=el("div","ppw-booking-slot-clock");
    const hours=Math.floor(elapsedMinutes/60);
    const minutes=elapsedMinutes%60;
@@ -2566,6 +2681,14 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        const extras=grid(take("Weapon used"),take("Referee spot"),take("Who gets caught cheating?"),take("Who uses the foreign object?"));if(extras.childElementCount)finish.append(extras);
        controlGrid.querySelector(".ppw-winner-picker")?.remove();
        const presentation=block("Match presentation",grid(take("Intent","Match intent"),take("Minutes","Duration (minutes)")));
+       const psychology=matchPsychologyControls(m);
+       if(psychology){
+        const details=document.createElement("details");details.className="ppw-booking-psychology";
+        details.open=openMatchPsychology.has(slotId);
+        const summary=el("summary","","Match psychology");
+        summary.onclick=()=>{if(details.open)openMatchPsychology.delete(slotId);else openMatchPsychology.add(slotId);};
+        details.append(summary,psychology);presentation.append(details);
+       }
        const minutes=presentation.querySelector<HTMLElement>('[aria-label="Minutes"]');if(minutes){minutes.setAttribute("aria-label","Duration (minutes)");const label=minutes.closest(".ppw-field")?.querySelector("span");if(label)label.textContent="Duration (minutes)";}
        const championship=controlGrid.querySelector<HTMLElement>('[data-choice-label="Championship"]');if(championship)presentation.append(championship);
        const elimination=takeNode(":scope > .ppw-elimination");if(elimination)presentation.append(elimination);
@@ -2708,6 +2831,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        else openQuickExtras.delete(slotId);
       };
       extra.append(extraSummary);
+      const psychology=m?matchPsychologyControls(m):null;
+      if(psychology)extra.append(psychology);
       if(advancedFields.childElementCount)extra.append(advancedFields);
       const extraContent=el("div","ppw-guide-extra-content");
       for(const node of other)if(!node.classList.contains("ppw-card-match-consents")&&
@@ -3743,6 +3868,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       currentDivision===key:flags.has(key)));chips.append(chip);
     }
    }
+   if(port.notebookKey&&bookmarks.size){
+    const saved=button("Bookmarked",()=>{filterBookmarks=!filterBookmarks;render();},false,"ppw-picker-filter-chip");
+    saved.setAttribute("aria-pressed",String(filterBookmarks));chips.append(saved);
+   }
    const filterFrame=createTalentFilterFrame(form,tools,chips);
    pickerFilters.append(tools,chips);filterFrame.append(pickerFilters);
    sheet.append(filterFrame);
@@ -3780,6 +3909,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const sorted=current.items
     .filter(p=>(!focusedStory||current.showOther||
      focusedStory.cast?.some(member=>member.personId===p.personId))&&
+     (!filterBookmarks||bookmarks.has(p.personId))&&
      (currentDivision==="ALL"||p.division===currentDivision)&&
      (source==="ALL"||groupMembers.has(p.personId))&&
      (!flags.has("AVAILABLE")||p.available)&&
@@ -3838,6 +3968,23 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       (current.role==="actors"||current.role==="targets"?"ALREADY IN SCENE":
        current.role==="RUN_IN"?"IN THIS MATCH":"ALREADY BOOKED"):label,
      disabled:!candidate.available||taken||Boolean(contextReason),onSelect:()=>chooseTalent(candidate)}));
+    if(matchForPicker&&!current.role&&candidate.available&&!taken){
+     const counterparts=matchForPicker.teams.flatMap((side,index)=>index===current.side?[]:side.filter(Boolean));
+     const observations=counterparts.flatMap(other=>{
+      const note=pairingNotes.get(pairingKey(candidate.personId,other!.personId));
+      return note?[{other:other!,note}]:[];
+     }).sort((a,b)=>b.note.last_week-a.note.last_week);
+     const paired=observations[0];
+     if(paired){
+      const when=Math.max(1,((view!.year-1)*52+view!.week-1)-paired.note.last_week);
+      const quality=paired.note.average_execution>=68?"Strong work together":
+       paired.note.average_execution<=48?"Uneven work together":"Worked together";
+      entry.append(el("small","ppw-picker-pairing",quality+" · "+selectedName(paired.other)+
+       " · "+(when===1?"Last week":when+" weeks ago")));
+     }else if(counterparts.some(other=>candidate.workingConnections?.some(pair=>pair.personId===other!.personId))){
+      entry.append(el("small","ppw-picker-pairing","Known working relationship"));
+     }
+    }
     const otherShows=otherWorkloads.get(candidate.personId);
     if(otherShows?.size)entry.append(el("small","ppw-picker-other-show",
      "Also on this week’s card · "+[...otherShows].join(", ")));
@@ -3858,6 +4005,12 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         "Appearance fee counted once; physical workload reviewed by staff.":
         "Already in another live scene · You can book another scene; "+
         "physical workload will be reviewed by staff."));
+    }
+    if(port.notebookKey){
+     const pinned=bookmarks.has(candidate.personId);
+     const pin=button(pinned?"Bookmarked":"Bookmark",()=>toggleBookmark(candidate.personId),false,"ppw-picker-bookmark");
+     pin.setAttribute("aria-label",(pinned?"Remove bookmark for ":"Bookmark ")+(candidate.name??candidate.personId));
+     pin.setAttribute("aria-pressed",String(pinned));entry.append(pin);
     }
     if(port.openProfile)entry.append(button("View wrestler profile & Notebook",()=>{
      const overlay=el("div","ppw-profile-overlay");

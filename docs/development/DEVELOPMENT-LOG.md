@@ -268,3 +268,52 @@ Append concise factual checkpoints in chronological order, with milestone/slice,
 
 ## 2026-12-03 — PC0 independent acceptance and authorised release prep
 - Reviewed exact `4d017ac8c075cb41793ff7aeb7005ff110c91d12` hosted integrated and Genesis logs and all five captures. 459 Chromium, 1,369 domain, 4 toolkit, 250 PostgreSQL plus signed journeys and 52-week passed. Three-year hosted job skipped; local matched runs documented. Owner authorised release. Residual deterministic angle language corrected with regression assertions preserving factual outcomes. New exact-head checks required. Production read-only check OPEN Y1W38D1 revision 1251, five COMPLETE runs, no schema changes or cron. No production mutation yet.
+
+
+## 2026-12-03 — M17 / PC0 released; PC1 handover
+- M17 + PC0 released 2026-12-03: main `95cb1876623cab17959ea3c542302b8f1c7a23bd`, merged PR #159, application `c6109258cbb2f2947ce7ee8b6fc928a39ca22b35` passed [47051551998](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47051551998) (459 Chromium, 1,370 domain, 4 toolkit, 250 PostgreSQL, signed flows, 52-week; hosted optional 156-week skipped, local matched 156-week evidence retained). Authentic Genesis [46994954784](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46994954784) passed at reviewed `4d017ac8`; subsequent cleanup only editorial wording/tests. Vercel production `dpl_CWCzKDv7qhY5Tkc7aASqiu44WMia` READY, live alias confirmed. OPEN Y1W38D1 revision 1251 unchanged; zero incomplete update runs. No migration, live state edits, cron or AI changes. Previous M16 production `dpl_F5qmT2p1NogRz6DzunW7nALP1Ku4` rollback-compatible. Immediate error/fatal scan returned no matching logs; real iPhone Safari/PWA, authenticated live gameplay, Terra and billed Neon unverified.
+- Created `promoters-cut/01-booking` from exact released main. PC1 brief remains unchecked; next PC1A exact-slot Gorilla extension. No PC1 app or schema edits yet. Single writer checkpoint protocol remains binding.
+
+## 2026-12-03 — PC1A expand the Gorilla clipboard
+
+- Parent `07d51f2945b8d8e5912197f4c2e6a76cc10bc89a`. The clipboard now saves and reloads six calls against the authoritative match script. Ringside reports held calls, misfires, actual minutes, fatigue and crowd response. A matched full TV and premium card saved two minutes in the opener and spent them on the hot feature. The reverse order held the extension. Certified winners, finishes and medical evidence remained intact.
+- Passed 14 focused Gorilla cases, four canonical segment cases, typecheck, build and the signed seven-week M16 Chromium journey. Reviewed the 320 px tactical controls. Replayed all released migrations and 0191 twice in disposable PostgreSQL. The populated repeat and constraint rollback preserved checked hashes for the World, contracts, shows, matches, facts, Gorilla logs and approvals. See [Phase 1](promoters-cut/01-booking.md) for tuning and outstanding integration. [Draft PR #160](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/160)
+
+## 2026-12-03 — PC1B match psychology and after the bell
+
+- Parent `98d5877875bd1b56366aa52d615d25df28489cdf`. The advanced match editor now offers tempo, compatible directions and timed post-match beats. The normal saved match and its consent retain authority. Ringside reads the certified beat, while medical and guest rules apply to the same match. Recent certified stipulations change crowd novelty and physical load through bounded checks.
+- Passed typecheck, web build, 34 focused regressions and the signed seven-week TV/PPV journey. The premium bout retained its clean pin and certified exactly one minute of sportsmanship. PC1B needs no schema change. [Phase checklist](promoters-cut/01-booking.md)
+
+## 2026-12-03 — PC1C promotion identity and certified payoffs
+
+- Parent `63574e88b2170d2fe23f46aaa1fa7d4ae1986ecd`. The Business desk now accepts a four-way house-style blend with an eight-week transition. Certified cards establish promotion philosophy and a bounded recruiting fit. Programme heat bands, distinct Blueprint-stage receipts and breakout finales build on existing history and its single reward path.
+- Typecheck and 19 focused cases passed, including real PostgreSQL finale, contract and economic settlement. Reapplied 0192 on the released sequence with 0191. The final integrated build will compare seasonal results against the completed stock and original 643/13 baseline replays. [Phase checklist](promoters-cut/01-booking.md)
+
+## 2026-12-03 — PC1D premium demand and tier offers
+
+- Parent `b02ce47b67acbe183d080d13fda28f66e470ecdd`. Premium buyers react to headliners, programme heat, championship stakes and six-week saturation. The finance desk gives a pre-show estimate. The existing booked calendar, contracts, distribution ledger and TV path remain authoritative. Only future offers use the calibrated tier band.
+- Passed 12 focused economics cases and the 10 commercial offer cases. Both eight-promotion stock and 643-wrestler / 13-promotion authentic replays certified all 156 weeks for baseline and candidate. Integrated signed Pacing and house-style work continues in PC1E. No additional schema change. [Phase checklist](promoters-cut/01-booking.md)
+
+## 2026-12-03 — PC1E contextual booking
+
+- Parent `d85e0847`. The running sheet previews the shared pacing model. Talent cards add bounded certified results for the current pairing, plus optional device-local bookmarks. The after-bell script requires exact approval where the wrestler has that right; a standing outcome agreement only covers the bout.
+- Typecheck, approved-media build, seven pacing cases and the first integrated signed replay passed. The two-company query benchmark required a repeat after PostgreSQL's asynchronous physical counters underreported the first candidate sample. No live services were accessed. Updated the older alumni regression to expect the existing seeded winner of a true salary tie.
+
+## 2026-12-03 — PC1 verification recovery
+
+- Parent `a2238de1f6eb86fc5ce6d0f090014c97dc1eddfa`. Corrected the Gorilla close/reopen race that could discard the second click while the card was refreshing. The signed rivalry now uses canonical automatic match linking into its PPV finale. The alumni fixture now computes the seeded result with the same seed type as production.
+- Populated migration 0192 passed both rehearsals and the pre-use rollback checksum check. PostgreSQL verified that an interrupted Blueprint scene earns no stage and a repeated certified scene receives no second impact. The latest branch needs the exact-head integrated and authentic CI verdicts. [Draft PR #160](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/160)
+
+## 2026-12-03 — PC1 independent acceptance candidate
+
+- Parent `2bae8b3c0435cf8f371519c657750f2d88033568`. Exposed the shared psychology controls in the default full editor and reserved after-bell time in the running-order clock. Kept optional psychology out of shared scripts whose joint approval surface cannot display those choices.
+- The final signed seven-week fixture set the premium bout's pace, directive and after-bell beat through the full editor, certified the TV-to-PPV finale, replayed the Gorilla save receipt and shortened a later title match while keeping its clean scripted winner. The signed 320 px capture and four-width evidence accompany the 2/8/13-company workload and stock/authentic 156-week comparison. The latest local PostgreSQL suite passed all 250 checks. [Acceptance evidence](../promoters-cut-01-evidence/README.md)
+- The first local one-year run under parallel browser load published all 52 weeks but exceeded the 420-second test time limit. The final hosted gate is the isolated release-equivalent check. The branch stays draft for independent review and separate owner release authority. [Draft PR #160](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/160)
+
+
+## PC1 independent refinement checkpoint — 2026-12-03
+Reused the established match psychology pop-outs, added graphical house-style sliders and a continuous weighted blend (up to 65%; balanced retains legacy market). Added hybrid and signed browser assertions. Verification pending; next align PPV forecasts and complete integrated gates. No production changes.
+
+
+## 2026-12-03 — PC1 PPV forecast consistency
+- Parent `2e0f421b2e5fce937e6b41d6db972def915b97b7`. Independent refinements: existing psychology pop-outs, graphical house blend, continuous distinctive audience mix up to 65% (balanced/unconfigured retain market), shared final-two-match billing/heat/title stakes and bounded six-week PPV history for booking forecast, Planner and settlement. No new migration, SQL round trip or provider request intended. Future form and match quality remain uncertain. Exact-head tests, signed captures, matched workload and seasonal regression pending. Shared psychology deferred to PC3 mutual approval.

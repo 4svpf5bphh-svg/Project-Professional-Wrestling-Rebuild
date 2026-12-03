@@ -285,3 +285,18 @@ body>.ppw-sheet-shade .ppw-quick-talent-sheet { padding-bottom:max(16px,env(safe
  #game .ppw-card-booking .ppw-card-bar .ppw-actions { grid-column:4; }
  #game .ppw-card-booking .ppw-card-bar:has(.ppw-actions) .ppw-card-open-zone { grid-row:1; }
 }
+
+.ppw-booking-pacing {display:grid;gap:6px;min-width:0}
+.ppw-booking-pacing-list {
+ display:flex;gap:6px;flex-wrap:wrap;list-style:none;padding:0;margin:0;
+}
+.ppw-booking-pacing-list li {
+ border:1px solid currentColor;border-radius:6px;padding:4px 7px;font-size:.74rem;
+}
+.ppw-booking-pacing-list li[data-pace="watch"] {font-weight:700}
+.ppw-picker-pairing {display:block;padding:3px 0;line-height:1.35}
+
+.ppw-psychology-choice .ppw-choice-trigger{background:#142538;border-color:#49677e;color:#eef8ff;border-radius:11px}
+.ppw-psychology-choice .ppw-choice-dialog{background:#122536;border-color:#49677e}
+.ppw-psychology-choice .ppw-choice-dialog button{background:#1b344a;border-color:#49677e;color:#eef8ff}
+.ppw-psychology-choice .ppw-choice-dialog button[aria-pressed=true]{background:#253e4d;border-color:#e8bd69;color:#fff2cd}

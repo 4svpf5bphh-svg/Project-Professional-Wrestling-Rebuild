@@ -9,6 +9,7 @@ import {publishRetiredStaffCandidates} from "../src/db/retired-staff-succession.
 import {readStaffWorkspace} from "../src/db/staff-workspace.js";
 import {readPromotionRecordBook} from "../src/db/promotion-record-book.js";
 import {settleSealedStaffOffers} from "../src/db/sealed-staff-market.js";
+import {seededPromotionRank} from "../src/domain/resource-arbitration.js";
 import {hireWorldStaff} from "../src/db/staff-employment.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
@@ -111,9 +112,14 @@ test("certified retired wrestler becomes a single contested World staff identity
    await settleSealedStaffOffers(tx,world,1,15);
    await tx.query("UPDATE ppw_worlds SET week=16 WHERE world_id=$1",[world]);
   });
-  const office=await readStaffWorkspace(db.pool,scope(playerA,"human-a"));
+  const context={worldId:world,worldSeed:"41",year:1,week:15};
+  const rank=(id:string)=>seededPromotionRank("ppw-sealed-market-v1",context,"STAFF",alumnus.staffId,id);
+  const owners=[scope(playerA,"human-a"),scope(playerB,"human-b")]
+   .sort((a,b)=>rank(a.promotionId).localeCompare(rank(b.promotionId)));
+  const office=await readStaffWorkspace(db.pool,owners[0]!);
   assert.equal(office.employees.find(e=>e.staffId===alumnus.staffId)?.name,"Mara Bell");
-  const rivalOffice=await readStaffWorkspace(db.pool,scope(playerB,"human-b"));
+  const rivalOffice=await readStaffWorkspace(db.pool,owners[1]!);
+  assert.ok(!rivalOffice.employees.some(e=>e.staffId===alumnus.staffId));
   assert.equal(rivalOffice.market.some(e=>e.staffId===alumnus.staffId),false);
   assert.equal(rivalOffice.staffOffers[0]!.status,"UNAVAILABLE");
  }finally{

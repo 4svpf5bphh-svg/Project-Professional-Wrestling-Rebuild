@@ -41,12 +41,13 @@ test("Two-manager per-match Gorilla clipboard saves once, respects ownership and
   const prepared={worldId:world,promotionId:promotions[0]!,playerId:players[0]!,
    showId,requestId:"booked-match",expectedRevision:1,
    matches:[{matchId,protectScript:true,crowdChoice:"DELEGATE" as const,
-    timingChoice:"PROTECT_SCRIPT" as const}]};
+    timingChoice:"PROTECT_SCRIPT" as const,audible:"GO_HOME_EARLY" as const}]};
   assert.equal((await saveGorillaShowInstructions(db.pool,prepared)).status,"APPLIED");
   assert.equal((await saveGorillaShowInstructions(db.pool,prepared)).status,"REPLAYED");
   const owner=await readGorillaWorkspace(db.pool,{worldId:world,
    promotionId:promotions[0]!,playerId:players[0]!});
   assert.equal(owner.shows[0]!.matches[0]!.protectScript,true);
+  assert.equal(owner.shows[0]!.matches[0]!.audible,"GO_HOME_EARLY");
   assert.equal(owner.shows[0]!.matches[0]!.timingChoice,"PROTECT_SCRIPT");
   assert.equal(owner.shows[0]!.matches[0]!.description,"Wrestler A vs Wrestler B");
   const rival=await readGorillaWorkspace(db.pool,{worldId:world,
@@ -66,6 +67,10 @@ test("Two-manager per-match Gorilla clipboard saves once, respects ownership and
   const changed=await readGorillaWorkspace(db.pool,{worldId:world,
    promotionId:promotions[0]!,playerId:players[0]!});
   assert.equal(changed.shows[0]!.matches[0]!.protectScript,false);
+  assert.equal(changed.shows[0]!.matches[0]!.audible,null);
+  assert.notEqual(changed.shows[0]!.matches[0]!.scriptSignature,owner.shows[0]!.matches[0]!.scriptSignature);
+  assert.equal((await saveGorillaShowInstructions(db.pool,{...prepared,
+   requestId:"stale",expectedRevision:1})).status,"STALE");
   const resaved=await saveGorillaShowInstructions(db.pool,{...prepared,
    requestId:"new-script",expectedRevision:2});
   assert.equal(resaved.status,"APPLIED");

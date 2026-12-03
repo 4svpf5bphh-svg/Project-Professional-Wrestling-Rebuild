@@ -106,6 +106,7 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
  }
  const port:CardEditorPort={
   onDraftChange,
+  notebookKey:"ppw.booking.notebook."+JSON.stringify([scope.worldId,scope.promotionId,scope.playerId??null]),
   back:onReturnToPlanner,
   focusProgrammeId,
   focusProgrammeIdeaKind:focusProgrammeIdeaKind as CardEditorPort["focusProgrammeIdeaKind"],
@@ -113,7 +114,7 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
   focusWrestler,
   focusTitleChallenge,
   load:()=>call("load"),
-  talent:(search,cursor)=>call("talent",{search,cursor}),
+  talent:(search,cursor)=>call("talent",{search,cursor,withPairing:true}),
   stableChoices:()=>call("stableChoices"),
   specialMoments:async()=>{
    const data=await call("kpWorkspace") as {entitlements:string[]};
@@ -162,6 +163,12 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
    const body=document.createElement("div");
    let saved=false;
    sheet.append(close,body);root.append(sheet);
+   const finishClose=()=>{
+    if(!sheet.isConnected)return;
+    sheet.remove();
+    if(saved)refresh();
+    else if(focus instanceof HTMLElement)focus.focus();
+   };
    const back=mountGorillaDesk(body,{showId,
     load:()=>call("gorillaWorkspace"),
     save:async input=>{
@@ -170,15 +177,11 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
      if(status==="APPLIED"||status==="REPLAYED")saved=true;
      return result;
     },
-    back:()=>sheet.close()
+    back:()=>{sheet.close();finishClose();}
    });
    close.onclick=back;
    sheet.oncancel=event=>{event.preventDefault();back();};
-   sheet.onclose=()=>{
-    sheet.remove();
-    if(saved)refresh();
-    else if(focus instanceof HTMLElement)focus.focus();
-   };
+   sheet.onclose=finishClose;
    sheet.showModal();
   },
   openIndustry:navigate("industry",()=>mountIndustryWorldHub(root,industryPort(root,scope,call))),
@@ -439,6 +442,7 @@ function businessPort(root:HTMLElement,scope:Scope,
   requestBroadcastDay:input=>call("requestBroadcastDay",input),
   setSpendingPlan:input=>call("setSpendingPlan",{...input}),
   setSportingGoal:input=>call("setSportingGoal",input),
+  setHouseStyle:input=>call("setHouseStyle",input),
   previewRestructure:()=>call("previewRestructure"),
   restructure:input=>call("restructurePromotion",input),
   openKayfabe:()=>mountKayfabeDesk(root,{

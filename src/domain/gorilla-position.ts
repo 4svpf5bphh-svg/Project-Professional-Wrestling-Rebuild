@@ -4,6 +4,7 @@
  * title transfer, appearance or match/angle order. Bookers may also authorise
  * up to two conditional audibles on the exact saved card.
  */
+import {DeterministicRng,deterministicSeedFromText} from "../simulation/legacy/rng.js";
 import type {CompletedShowReceipt} from "./completed-show-receipt.js";
 import type {RecordedMatchReportFact} from "../db/record-match-report-facts.js";
 export const GORILLA_POLICIES=[
@@ -14,9 +15,20 @@ export type GorillaIncidentKind="MEDICAL_STOPPAGE"|"CROWD_DIP"|"CROWD_SURGE"|"TI
 export type GorillaChoice="PROTECT_SCRIPT"|"BRIEF_MEDICAL"|"RESET_COMMENTARY"|"LET_CROWD_BREATHE"|"TIGHTEN_TRANSITIONS";
 export type GorillaCrowdDirective="DELEGATE"|"PROTECT_SCRIPT"|"RESET_COMMENTARY"|"LET_CROWD_BREATHE";
 export type GorillaTimingDirective="DELEGATE"|"PROTECT_SCRIPT"|"TIGHTEN_TRANSITIONS";
-export const GORILLA_AUDIBLES=["EXTEND_HOT_MATCH","RECOVER_CROWD"] as const;
+export const GORILLA_AUDIBLES=[
+ "EXTEND_HOT_MATCH","RECOVER_CROWD","CALL_IT_IN_THE_RING",
+ "GO_HOME_EARLY","PROTECT_THE_FINISH","LET_THE_MOMENT_BREATHE",
+] as const;
 export type GorillaAudible=typeof GORILLA_AUDIBLES[number];
 export const MAX_GORILLA_AUDIBLES=2;
+export const GORILLA_AUDIBLE_LABELS:Record<GorillaAudible,string>={
+ EXTEND_HOT_MATCH:"Give a hot match two extra minutes",
+ RECOVER_CROWD:"Ask the agent to recover a cold crowd",
+ CALL_IT_IN_THE_RING:"Call it in the ring",
+ GO_HOME_EARLY:"Go home early",
+ PROTECT_THE_FINISH:"Protect the finish",
+ LET_THE_MOMENT_BREATHE:"Let the moment breathe",
+};
 export interface GorillaMatchInstruction{
  matchId:string;protectScript:boolean;
  crowdChoice:GorillaCrowdDirective;timingChoice:GorillaTimingDirective;
@@ -30,10 +42,15 @@ export interface GorillaIncident{
 export interface GorillaAudibleDecision{
  matchId:string;position:number;audible:GorillaAudible;applied:boolean;
  reason:string;extraMinutes:number;crowdImpact:number;extraFatigue:number;
+ aftermathMinutes?:number;misfired?:boolean;
 }
 export interface GorillaRunningTime {
  bookingClass:"REGULAR"|"PREMIUM";angleMinutes:number;
  extendableMatches:ReadonlySet<string>;
+ veteranMatches?:ReadonlySet<string>;
+ aftermathByMatch?:ReadonlyMap<string,string>;
+ afterBellCrowd?:ReadonlyMap<string,number>;
+ seed?:number|string;
 }
 export interface GorillaShowLog{
  policy:GorillaPolicy;staffId:string|null;staffName:string;
@@ -81,7 +98,7 @@ export function planGorillaPosition(
  let transitionMinutes=runningTime?.bookingClass==="REGULAR"?
   Math.min(4,Math.max(0,airtime-bookedMatchMinutes-angleMinutes)):0;
  let remaining=airtime-originalMatchMinutes-angleMinutes-transitionMinutes;
- let addedMatchMinutes=0;
+ let addedMinutes=0;
  let elapsedDifference=0;
  const strongestPosition=Math.max(...receipt.matches.map(m=>m.position));
  for(const match of [...receipt.matches].sort((a,b)=>a.position-b.position)){
@@ -93,11 +110,16 @@ export function planGorillaPosition(
   if(instruction?.audible){
    const decision=decideAudible(instruction.audible,match,fact,{
     protected:protectedMainEvent,medical,agent,remaining,
-    extendable:runningTime?.extendableMatches.has(match.matchId)===true
+    extendable:runningTime?.extendableMatches.has(match.matchId)===true,
+    veteran:runningTime?.veteranMatches?.has(match.matchId)===true,
+    aftermath:receipt.segments.find(s=>s.slotId===runningTime?.aftermathByMatch?.get(match.matchId)),
+    afterBellCrowd:runningTime?.afterBellCrowd?.get(match.matchId),
+    seed:JSON.stringify([runningTime?.seed,receipt.worldId,receipt.showId,match.matchId,"gorilla"]),
    });
    audibles.push(decision);
-   remaining-=decision.extraMinutes;
-   addedMatchMinutes+=decision.extraMinutes;
+   const minutes=decision.extraMinutes+(decision.aftermathMinutes??0);
+   remaining-=minutes;
+   addedMinutes+=minutes;
   }
   if(medical){
    incidents.push({matchId:match.matchId,position:match.position,kind:"MEDICAL_STOPPAGE",
@@ -132,7 +154,7 @@ export function planGorillaPosition(
   // the elapsed matches and the booked time still owed to following slots.
   const extra=fact.actualMinutes-(fact.plannedMinutes??fact.actualMinutes);
   const projected=bookedMatchMinutes+angleMinutes+transitionMinutes+
-   elapsedDifference+extra+addedMatchMinutes;
+   elapsedDifference+extra+addedMinutes;
   const overrun=extra>=8&&extra>=Math.ceil((fact.plannedMinutes??0)*.25)||
    (runningTime?.bookingClass==="REGULAR"&&extra>=1&&projected>120);
   elapsedDifference+=extra;
@@ -182,7 +204,8 @@ export function planGorillaPosition(
 
 function decideAudible(audible:GorillaAudible,match:CompletedShowReceipt["matches"][number],
  fact:RecordedMatchReportFact,context:{protected:boolean;medical:boolean;agent:GorillaAgent|null;
- remaining:number;extendable:boolean}):GorillaAudibleDecision{
+ remaining:number;extendable:boolean;veteran:boolean;
+ aftermath?:CompletedShowReceipt["segments"][number];afterBellCrowd?:number;seed:string}):GorillaAudibleDecision{
  const base={matchId:match.matchId,position:match.position,audible,applied:false,
   extraMinutes:0,crowdImpact:0,extraFatigue:0};
  const hold=(reason:string)=>({...base,reason});
@@ -197,11 +220,54 @@ function decideAudible(audible:GorillaAudible,match:CompletedShowReceipt["matche
   return {...base,applied:true,crowdImpact,
    reason:agent.name+" used the break to bring the audience back into the show."};
  }
+ const agent=context.agent;
+ if(audible==="PROTECT_THE_FINISH"){
+  if(!agent||agent.people<62||agent.reliability<60)
+   return hold("The call needed a Road Agent with strong people skills and reliability.");
+  if(!match.actualWinnerSide||!["DISQUALIFICATION","FOREIGN_OBJECT","PROTECTED_FINISH","COUNT_OUT"].includes(match.actualFinish))
+   return hold("The certified finish gave commentary no disputed loss to frame.");
+  const crowdImpact=match.crowdResponse>=58?.6:-.3;
+  return {...base,applied:true,crowdImpact,
+   reason:crowdImpact>0?"Commentary made the disputed loss clear to an invested crowd.":
+    "Commentary framed the disputed loss, but the crowd wanted a decisive ending."};
+ }
+ if(audible==="LET_THE_MOMENT_BREATHE"){
+  if(!agent||agent.people<60)return hold("The call needed a Road Agent who could read the room.");
+  const aftermath=context.aftermath;
+  if(Math.max(context.afterBellCrowd??0,aftermath?.outcome==="HAPPENS"?aftermath.crowdResponse:0)<74)
+   return hold("The booked aftermath did not earn a longer hold.");
+  if(context.remaining<1)return hold("The card had no spare minute after the bell.");
+  return {...base,applied:true,aftermathMinutes:1,crowdImpact:.8,
+   reason:"Gorilla stayed with the certified aftermath for one spare minute."};
+ }
  if(!context.extendable)return hold("This bout’s rules or planned closing sequence needed its original time.");
+ const workload=fact.workload??[];
+ if(audible==="GO_HOME_EARLY"){
+  if(!agent||agent.craft<60||agent.reliability<64)
+   return hold("No Road Agent on duty could safely cue the booked finish early.");
+  if(fact.actualMinutes<8||!workload.length)
+   return hold("There was too little safe working time to shorten the match.");
+  if(context.remaining>=2&&!workload.some(p=>p.fatigue>=52||p.wear>=66))
+   return hold("The broadcast and the wrestlers had time to finish as planned.");
+  return {...base,applied:true,extraMinutes:-2,extraFatigue:-.7,
+   crowdImpact:match.crowdResponse>=76?-.6:-.2,
+   reason:"The agent cued the booked finish two minutes early and lightened the wrestlers' load."};
+ }
+ if(audible==="CALL_IT_IN_THE_RING"){
+  if(!agent||agent.craft<65)return hold("The call needed a Road Agent with strong match craft.");
+  if(!context.veteran||!workload.length||workload.some(p=>p.fatigue>=70||p.wear>=75))
+   return hold("The wrestlers needed a veteran lead and a manageable workload.");
+  const chance=Math.max(.20,Math.min(.85,.55+fact.chemistryModifier/30+
+   (fact.executionQuality-65)/130+(agent.craft-65)/150));
+  const misfired=!new DeterministicRng(deterministicSeedFromText(context.seed)).chance(chance);
+  return {...base,applied:true,misfired,crowdImpact:misfired?-1.4:.9,extraFatigue:misfired?.3:0,
+   reason:misfired?"The wrestlers lost their timing in the improvised stretch. The booked finish stood.":
+    "A veteran found the crowd's rhythm in the ring and brought it into the booked finish."};
+ }
+
  if(match.crowdResponse<76||fact.executionQuality<67)
   return hold("The match needed both a hot crowd and strong wrestling to earn extra time.");
  if(context.remaining<2||fact.actualMinutes>58)return hold("The card had fewer than two safe minutes to spare.");
- const workload=fact.workload??[];
  if(!workload.length||workload.some(p=>p.fatigue>=70||p.wear>=75))
   return hold("The wrestlers' workload made the extra minutes a poor risk.");
  const tiring=workload.some(p=>p.fatigue>=52);

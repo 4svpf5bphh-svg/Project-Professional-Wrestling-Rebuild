@@ -1,3 +1,5 @@
+import {afterBellMinutes} from "../domain/booking-psychology.js";
+import {premiumBookingFromMatches} from "../domain/show-audience.js";
 import {resolveMatchBeats} from "../simulation/resolve-match-beats.js";
 /** A single locked transaction for match scoring, authored segments,
  * receipt validation and durable result/evidence insertion.
@@ -65,9 +67,25 @@ export async function resolveCanonicalShow(
   const segments=await readCanonicalSegmentContextsInTransaction(tx,input);
   const completed=assembleArchivedShowResolution(projection,segments,input.resolutionId);
   const facts=deriveCompletedMatchReportFacts(projection,completed.ratings);
+  const precedingMatch=new Map(completed.receipt.matches.map(match=>[match.position+1,match]));
+  const participants=new Map(facts.map(fact=>[fact.matchId,new Set(fact.personIds)]));
+  const aftermathByMatch=new Map(segments.flatMap(({segment})=>{
+   const match=precedingMatch.get(segment.position);
+   if(!match)return [];
+   const follows=segment.kind==="POST_MATCH_ASSAULT"&&segment.sourceMatchSlotId===match.matchId||
+    segment.kind==="CELEBRATION"&&segment.actorIds.length>0&&
+    segment.actorIds.every(id=>participants.get(match.matchId)?.has(id));
+   return follows?[[match.matchId,segment.slotId] as const]:[];
+  }));
   const gorilla=await calculateGorillaShow(tx,world[0]!.seed,completed.receipt,facts,{
-   bookingClass:projection.bookingClass,
-   angleMinutes:segments.reduce((sum,item)=>sum+(item.segment.durationMinutes??5),0),
+   bookingClass:projection.bookingClass,seed:world[0]!.seed,
+   veteranMatches:projection.veteranMatches,aftermathByMatch,
+   afterBellCrowd:new Map(completed.evidence.flatMap(item=>{
+    const match=completed.receipt.matches.find(m=>m.matchId===item.matchId);
+    return item.afterBell&&!item.afterBell.held&&match?[[item.matchId,match.crowdResponse] as const]:[];
+   })),
+   angleMinutes:segments.reduce((sum,item)=>sum+(item.segment.durationMinutes??5),0)+
+    [...projection.psychologyByMatch.values()].reduce((sum,item)=>sum+afterBellMinutes(item.afterBell),0),
    extendableMatches:new Set(projection.projections.filter(p=>
     p.stipulation==="STANDARD"&&!p.multi&&
     (!p.tag||p.tag.layout.sides.length===2&&p.tag.layout.sides.every(s=>s.participants.length===2))&&
@@ -75,17 +93,25 @@ export async function resolveCanonicalShow(
     !(p.tag?.result.final??p.interferencePreview)?.interference
    ).map(p=>p.slotId)),
   });
-  // An audible is part of the same immutable show transaction. Only its
-  // additional bell-to-bell load is added to the original career effects.
-  for(const audible of gorilla?.audibles??[]){
-   if(!audible.extraMinutes)continue;
-   const bout=projection.projections.find(p=>p.slotId===audible.matchId)!;
-   const fact=facts.find(f=>f.matchId===audible.matchId)!;
-   fact.actualMinutes+=audible.extraMinutes;
-   for(const wrestler of bout.tag?.result.members??bout.consequencesPreview?.performers??[]){
-    wrestler.after.fatigue=Math.min(100,Math.round((wrestler.after.fatigue+audible.extraFatigue)*10)/10);
-    if("delta" in wrestler)
+  // Career effects and runtime share the single certified settlement.
+  const decisions=new Map(gorilla?.audibles?.map(audible=>[audible.matchId,audible]));
+  const beatEffects=new Map(completed.evidence.map(item=>[item.matchId,item.afterBell]));
+  for(const [index,bout] of projection.projections.entries()){
+   const physical=projection.physicalByMatch.get(bout.slotId);
+   const audible=decisions.get(bout.slotId);
+   const beat=beatEffects.get(bout.slotId);
+   const fatigue=(physical?.fatigue??0)+(audible?.extraFatigue??0)+
+    (beat&&!beat.held?(beat.beat==="BEATDOWN"?.6:.2):0);
+   const wear=physical?.wear??0;
+   facts[index]!.actualMinutes+=audible?.extraMinutes??0;
+   if(!fatigue&&!wear)continue;
+   for(const wrestler of bout.multi?.result.members??bout.tag?.result.members??bout.consequencesPreview?.performers??[]){
+    wrestler.after.fatigue=Math.max(0,Math.min(100,Math.round((wrestler.after.fatigue+fatigue)*10)/10));
+    wrestler.after.wear=Math.min(100,Math.round((wrestler.after.wear+wear)*10)/10);
+    if("delta" in wrestler){
      wrestler.delta.fatigue=Math.round((wrestler.after.fatigue-wrestler.before.fatigue)*10)/10;
+     wrestler.delta.wear=Math.round((wrestler.after.wear-wrestler.before.wear)*10)/10;
+    }
    }
   }
   const receipt=gorilla?{...completed.receipt,crowdResponse:gorilla.crowdAfter}:completed.receipt;
@@ -190,12 +216,20 @@ export async function resolveCanonicalShow(
     p.consequencesPreview?.performers.map(m=>m.personId)??[]);
    await applyVerifiedMedicalLoadInTransaction(tx,input.worldId,certifiedInjuries,careerApplied);
   }
-  if(recorded==="RECORDED"&&world[0]!.show_economics_enabled)
+  if(recorded==="RECORDED"&&world[0]!.show_economics_enabled){
+   const billing=premiumBookingFromMatches(projection.audienceMatches.slice(-2).map(bout=>({
+    talent:bout.talent,programmeHeat:bout.memory?.heat,titlePrestige:bout.titlePrestige,
+   })),0);
    await settleCompletedShowEconomics(tx,{
-     ...input,averageMatchRating:Math.round(
-       facts.reduce((sum,m)=>sum+m.ratingStars,0)/
-       projection.projections.length*100)/100,
-    });
+     ...input,certifiedBooking:{
+      people:[...new Set(facts.flatMap(f=>f.personIds??[]))],
+      titleShare:(projection.titleBookings.length+projection.tagTitleBookings.length)/facts.length,
+      headliners:billing.headliners,programmeHeat:billing.programmeHeat,
+      titlePrestige:billing.titlePrestige,
+     },
+     averageMatchRating:Math.round(facts.reduce((sum,m)=>sum+m.ratingStars,0)/facts.length*100)/100,
+   });
+  }
   return recorded;
  });
 }

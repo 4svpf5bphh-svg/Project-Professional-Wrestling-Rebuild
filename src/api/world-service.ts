@@ -1,3 +1,4 @@
+import {setPromotionHouseStyle} from "../db/promotion-house-style.js";
 import {setSportingGoal,type SportingGoalKind} from "../db/promotion-sporting-goals.js";
 import {vacatePromotionChampionship,type VacateChampionshipInput} from "../db/championship-vacancies.js";
 import {saveCareerProject,type CareerProjectEdit} from "../db/career-projects.js";
@@ -101,6 +102,11 @@ export async function businessAsActor(context:WorldApiContext,
   playerId:context.actor.playerId});
 }
 /** Owner allocations do not change finance settlement or invent spend. */
+export async function setPromotionHouseStyleAsActor(context:WorldApiContext,
+ input:WorldMutationInput&{promotionId:string;style:unknown}){
+ validate(context.actor.playerId,"actor");validateMutation(input);validate(input.promotionId,"promotion");
+ return setPromotionHouseStyle(context.pool,{...input,playerId:context.actor.playerId});
+}
 export async function setSportingGoalAsActor(context:WorldApiContext,
  input:WorldMutationInput&{promotionId:string;goal:SportingGoalKind|null;targetWeeks:number}){
  validate(context.actor.playerId,"actor");validateMutation(input);validate(input.promotionId,"promotion");
@@ -579,11 +585,11 @@ export async function showCardEditorAsActor(context:WorldApiContext,
 }
 export async function cardTalentAsActor(context:WorldApiContext,
  worldId:string,promotionId:string,showId:string,search="",
- after:{name:string;personId:string;contractId:string}|null=null,limit=40){
+ after:{name:string;personId:string;contractId:string}|null=null,limit=40,withPairing=false){
  validate(context.actor.playerId,"actor");
  validate(worldId,"World");validate(promotionId,"promotion");validate(showId,"show");
  return readBookableCardTalent(context.pool,{worldId,promotionId,showId,
-  playerId:context.actor.playerId},search,after,limit);
+  playerId:context.actor.playerId},search,after,limit,withPairing);
 }
 export async function saveCardEditorAsActor(context:WorldApiContext,
  input:WorldMutationInput & {promotionId:string;showId:string;

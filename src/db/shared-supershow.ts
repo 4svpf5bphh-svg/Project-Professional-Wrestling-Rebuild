@@ -294,6 +294,10 @@ export async function changeSharedSupershow(pool:TransactionPool,scope:PartnerSc
      {sideId:"A",participants:participants.slice(0,half)},{sideId:"B",participants:participants.slice(half)}
     ],matchType:tag?"TAG":"SINGLES",family:tag?"TEAMS":"INDIVIDUAL"});
     if(draft.interference||draft.tournamentId)throw Error("Book the supershow outside existing tournaments or run-ins");
+    // The joint approval surface displays the existing finish and runtime.
+    // Its script editor has no way for both promoters to review these details.
+    if(draft.tempo||draft.directive||draft.afterBell)
+     throw Error("Match psychology is available on regular and premium cards in your Booking Room.");
     const rights=await contractMatches(tx,world,j,[draft]);
     if(rights.length!==size||new Set(rights.map(c=>c.booking_division)).size!==1||
      !rights.some(c=>c.promotion_id===scope.promotionId))

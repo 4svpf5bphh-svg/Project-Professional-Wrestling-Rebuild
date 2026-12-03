@@ -1,6 +1,6 @@
 import {originalExpectedDemand,originalProductionCost,originalTicketYield,originalTravelCost,
  type ShowTier,type StarPull,type TicketContext} from "./legacy-show-economics.js";
-import {distributorNetPpvRevenue,projectShowAudience} from "./show-audience.js";
+import {distributorNetPpvRevenue,projectShowAudience,type PremiumBookingDemand} from "./show-audience.js";
 import {staffedProductionCost} from "./staff-production.js";
 import type {WorldStaffMember} from "./world-staff.js";
 
@@ -11,6 +11,7 @@ export interface EventFinanceContext extends Omit<TicketContext,"people"|"day"|"
  away:boolean;
  premium?:boolean;
  commercialSupport?:number;
+ recentPremiumEvents?:number;
 }
 
 /** A scaled production package uses the booked venue's earning capacity
@@ -34,6 +35,7 @@ export function previewEventFinances(context:EventFinanceContext,options:{
  producer?:Pick<WorldStaffMember,"role"|"craft">|null;
  frozenDemand?:number|null;
  frozenTicketYield?:number|null;
+ premiumBooking?:PremiumBookingDemand;
 }){
  const {eventType,ticketStrategy,tier,capacity,weeklyHireCost,away,market}=context;
  const demand=options.frozenDemand??originalExpectedDemand({...context,day:1,promotionId:"",
@@ -49,7 +51,9 @@ export function previewEventFinances(context:EventFinanceContext,options:{
  const buys=(context.premium??eventType==="MAJOR")?projectShowAudience({
   tier,eventType:"MAJOR",mediaReach:context.mediaReach,awareness:context.local.awareness,
   liveStrength:context.local.liveStrength,loyalty:context.local.loyalty,
-  wrestlingInterest:market.wrestlingInterest,expectedDemand:demand,averageMatchRating:2.5
+  wrestlingInterest:market.wrestlingInterest,expectedDemand:demand,averageMatchRating:2.5,
+  premiumBooking:options.premiumBooking??{headliners:Math.max(25,...options.people.map(p=>p.recognition*.53+p.popularity*.47)),
+   programmeHeat:0,titlePrestige:context.titlePrestige??0,recentEvents:context.recentPremiumEvents??0}
  }).ppvBuys:null;
  const ppv=distributorNetPpvRevenue(tier,buys);
  const breakEven=Math.max(0,Math.ceil((costs-ppv-.5)/ticketYield));

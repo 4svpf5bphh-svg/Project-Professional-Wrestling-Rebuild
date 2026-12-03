@@ -21,6 +21,8 @@ export interface ScoringInput {
   /** Optional: original standard matches keep their exact scoring and RNG. */
   stipulation?:MatchStipulation;
   people:readonly [ScoredWrestler,ScoredWrestler];
+  presentationAdjustment?:{execution:number;crowd:number};
+  distinctAttraction?:boolean;
 }
 export interface PreliminaryMatchScore {
   stage:"PRE_INJURY_PRE_INTERFERENCE_PRE_SHOW_FLOW";
@@ -162,7 +164,9 @@ export function scoreArchivedFieldBeforeInjuriesWithRng(
   const averageStamina=sideAverage(p=>p.skills.stamina);
   const averageSafety=sideAverage(p=>p.skills.safety);
   const averageFatigue=sideAverage(p=>p.fatigue);
-  const averageStar=sideAverage(p=>(p.popularity+p.recognition+p.momentum)/3);
+  const averageStar=input.distinctAttraction?
+   sideAverage(p=>p.popularity*.49+p.recognition*.35+p.momentum*.16):
+   sideAverage(p=>(p.popularity+p.recognition+p.momentum)/3);
   const chemistry=input.chemistryModifier;
   const stipulationFit=stipulationExecutionFit(input.stipulation??"STANDARD",{
    inRing:averageRing,craft:averageCraft,presentation:averagePresentation,
@@ -186,7 +190,7 @@ export function scoreArchivedFieldBeforeInjuriesWithRng(
         + averageCraft * 0.37
         + averagePresentation * 0.08
         + 8
-        + chemistry
+        + chemistry+(input.presentationAdjustment?.execution??0)
         + stipulationFit
         + intentBonus
         + finishExecution
@@ -202,7 +206,7 @@ export function scoreArchivedFieldBeforeInjuriesWithRng(
         + averagePresentation * 0.08
         + averageSafety * 0.03
         + 7
-        + chemistry
+        + chemistry+(input.presentationAdjustment?.execution??0)
         + stipulationFit
         + styleEvaluation.realizedUpside
         - styleEvaluation.difficultyPenalty
@@ -236,7 +240,7 @@ export function scoreArchivedFieldBeforeInjuriesWithRng(
       + (noWinner?drawReception:styleEvaluation === null
         ? finishCrowdModifier(match.intent, bookedFinish)
         : styledFinishCrowdModifier(match, bookedFinish))
-      + styledCrowdDelivery
+      + styledCrowdDelivery+(input.presentationAdjustment?.crowd??0)
       + rng.float(-6, 6),
     0,
     100,

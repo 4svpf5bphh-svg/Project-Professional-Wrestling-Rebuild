@@ -645,3 +645,18 @@ html[data-ppw-screen=ratings-war] #game .ppw-ratings-war-return{display:none}
 #game .ppw-ratings-war-head .ppw-v22-world-week:not([data-phase=open]){color:#e6c786}
 #game .ppw-ratings-war-head .ppw-v22-world-week:not([data-phase=open]):before{background:#e6c786}
 #game .ppw-ratings-war-faceoff .ppw-ratings-war-score .ppw-v22-ratings-crest{letter-spacing:0!important}
+
+.ppw-house-blend{display:flex;height:13px;overflow:hidden;border:1px solid #49677e;border-radius:999px;margin:6px 0 12px;background:#152536;gap:0}
+.ppw-house-blend>span{flex-basis:0;min-width:0}
+.ppw-house-blend [data-style="workrate"]{background:#5ed4e8}
+.ppw-house-blend [data-style="entertainment"]{background:#e8bd69}
+.ppw-house-blend [data-style="traditional"]{background:#9bb7e5}
+.ppw-house-blend [data-style="alternative"]{background:#c5a0e8}
+.ppw-house-style-controls{display:grid;gap:6px}
+.ppw-house-style-row{display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:3px 8px;align-items:center}
+.ppw-house-style-row>span{font-size:13px;font-weight:700}
+.ppw-business .ppw-house-style-row input[type=number]{width:74px;min-width:0;text-align:center;padding:5px}
+.ppw-business .ppw-house-style-row input[type=range]{grid-column:1/-1;width:100%;min-width:0;min-height:32px;padding:0;accent-color:#5ed4e8}
+.ppw-house-style-row[data-style=entertainment] input[type=range]{accent-color:#e8bd69}
+.ppw-house-style-row[data-style=traditional] input[type=range]{accent-color:#9bb7e5}
+.ppw-house-style-row[data-style=alternative] input[type=range]{accent-color:#c5a0e8}

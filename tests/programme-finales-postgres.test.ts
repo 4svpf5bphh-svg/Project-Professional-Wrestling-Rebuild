@@ -30,15 +30,15 @@ test("a booked programme finale cannot close a feud until its exact angle happen
   actorIds:[alice],targetIds:[bob],outcome:"HAPPENS",
   participants:[{personId:alice,contractId:"contract-a-"+uuid},
    {personId:bob,contractId:"contract-b-"+uuid}],
-  durationMinutes:5,creativeBeat:kind==="PROMO"?
+  durationMinutes:5,scene:{purpose:kind==="PROMO"?"REVEAL_MOTIVATION":"BUILD_RIVALRY"},creativeBeat:kind==="PROMO"?
    {kind:"PROMO",purpose:"STATEMENT_OF_INTENT"}:
    {kind:"CONFRONTATION",ending:"STAREDOWN"}});
  const prepare=async(showId:string,week:number,slotId:string,
-  kind:"CONFRONTATION"|"PROMO"="CONFRONTATION")=>{
+  kind:"CONFRONTATION"|"PROMO"="CONFRONTATION",bookingClass="REGULAR")=>{
   await withWorldTransaction(db.pool,async tx=>{
    await tx.query("INSERT INTO ppw_booking_drafts("+
-    "world_id,draft_id,promotion_id,year,week,status)"+
-    " VALUES($1,$2,$3,1,$4,'DRAFT')",[worldId,showId,promotionId,week]);
+    "world_id,draft_id,promotion_id,year,week,status,booking_class)"+
+    " VALUES($1,$2,$3,1,$4,'DRAFT',$5)",[worldId,showId,promotionId,week,bookingClass]);
    await tx.query("INSERT INTO ppw_card_slots("+
     "world_id,draft_id,slot_id,position,kind,payload)"+
     " VALUES($1,$2,$3,0,'SEGMENT',$4::jsonb)",
@@ -92,6 +92,15 @@ test("a booked programme finale cannot close a feud until its exact angle happen
   assert.equal(started.status,"APPLIED");
   if(started.status!=="APPLIED")throw Error("No programme");
   programmeId=started.result.programmeId;
+  await withWorldTransaction(db.pool,tx=>tx.query(
+   "UPDATE ppw_programmes SET creative_intent=$4::jsonb WHERE world_id=$1 AND promotion_id=$2 AND programme_id=$3",
+   [worldId,promotionId,programmeId,JSON.stringify({
+    blueprintId:"REDEMPTION",motivation:"Make amends",audienceGoal:"Respect",destination:"A final challenge",
+   })]));
+  const rewards=()=>withWorldTransaction(db.pool,tx=>tx.query<{beat_id:string;slot_id:string}>(
+   "SELECT beat_id,slot_id FROM ppw_programme_blueprint_rewards WHERE world_id=$1 ORDER BY beat_id",
+   [worldId]));
+
   await prepare("week1",1,"staredown");
   await assert.rejects(chooseProgrammeFinale(db.pool,{...scope,programmeId,
    requestId:"wrong",expectedRevision:1,
@@ -123,9 +132,14 @@ test("a booked programme finale cannot close a feud until its exact angle happen
   assert.equal(current.finale?.resolvedWeekIndex,null);
   await withWorldTransaction(db.pool,tx=>tx.query(
    "UPDATE ppw_worlds SET week=2 WHERE world_id=$1",[worldId]));
+  assert.deepEqual(await rewards(),[],"An interrupted segment cannot earn its Blueprint stage");
+  await prepare("week2-first-promo",2,"first-promo","PROMO");
+  assert.deepEqual(await complete("week2-first-promo",2,"first-promo","HAPPENS","PROMO"),
+   {recorded:1,programmes:1});
+  assert.deepEqual(await rewards(),[{beat_id:"own",slot_id:"first-promo"}]);
   // A solo promo is a valid owner-authored final chapter: no compulsory
   // betrayal, attack, alliance, title change or actual match is invented.
-  await prepare("week2",2,"final-faceoff","PROMO");
+  await prepare("week2",2,"final-faceoff","PROMO","PREMIUM");
   const replanned=await chooseProgrammeFinale(db.pool,{...scope,programmeId,
    requestId:"plan-2",expectedRevision:2,
    showId:"week2",slotId:"final-faceoff",payoff:"FINAL_CHAPTER"});
@@ -138,7 +152,12 @@ test("a booked programme finale cannot close a feud until its exact angle happen
   assert.equal(current.endedWeekIndex,1);
   assert.equal(current.finale?.resolvedWeekIndex,1);
   assert.equal(current.finale?.resolvedCrowdResponse,79);
-  assert.equal(current.segmentCount,1);
+  assert.equal(current.segmentCount,2);
+  assert.deepEqual(await rewards(),[{beat_id:"own",slot_id:"first-promo"}]);
+  const impacts=await withWorldTransaction(db.pool,tx=>tx.query<{slot_id:string;impact:number}>(
+   "SELECT slot_id,impact FROM ppw_programme_resolved_activities WHERE world_id=$1 ORDER BY impact DESC",
+   [worldId]));
+  assert.deepEqual(impacts,[{slot_id:"first-promo",impact:81.6},{slot_id:"final-faceoff",impact:78.6}]);
   assert.deepEqual(await withWorldTransaction(db.pool,tx=>tx.query(
     "SELECT event_type FROM ppw_ledger_events WHERE world_id=$1"+
     " AND event_type='PROGRAMME_FINALE_DELIVERED'",[worldId])),
