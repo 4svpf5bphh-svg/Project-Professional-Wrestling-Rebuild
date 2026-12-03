@@ -1,5 +1,9 @@
 .ppw-relations > section {
  display: grid;
+ grid-template-columns: minmax(0,1fr);
+ min-inline-size: 0;
+ max-inline-size: 100%;
+ box-sizing: border-box;
  gap: .65rem;
  padding: .85rem;
 }
@@ -29,7 +33,7 @@
  gap: .4rem;
 }
 
-.ppw-supershow-body { display:grid; gap:.65rem }
+.ppw-supershow-body { display:grid; grid-template-columns:minmax(0,1fr); min-inline-size:0; gap:.65rem }
 .ppw-relations nav { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr); gap:.35rem }
 .ppw-relations nav button {
  min-width:0;
@@ -51,12 +55,21 @@
  color:var(--desk-text);
  background:#0a1524;
  border-color:#54748e;
- inline-size:min(44rem,calc(100vw - 1rem));
+ /* Constrain the top-layer dialog and its flex/grid children on every
+    viewport change, including a desktop-to-phone resize while open. */
+ width:min(44rem,calc(100vw - 1.5rem));
+ min-width:0;
+ max-width:calc(100vw - max(12px,env(safe-area-inset-left)) - max(12px,env(safe-area-inset-right)));
+ box-sizing:border-box;
  max-block-size:calc(100dvh - 2rem);
  padding:0;
  overflow:auto;
  scroll-padding-block:4.75rem 1rem;
 }
+.ppw-relations > :is(header,section,p) { min-width:0; max-width:100%; box-sizing:border-box }
+.ppw-relations > section > * { min-width:0; max-width:100%; box-sizing:border-box }
+.ppw-relations :is(article,fieldset,label,.ppw-tv-timeline,.ppw-shared-bout) { min-width:0; max-width:100%; box-sizing:border-box }
+.ppw-relations :is(button,legend) { min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere }
 .ppw-relations > header {
  position:sticky;
  inset-block-start:0;
@@ -97,7 +110,8 @@
  background:#091725;color:var(--desk-text);border:1px solid #54748e;
  border-radius:.55rem;padding:.45rem .55rem;
 }
-.ppw-relation-partners { padding:.6rem;flex-wrap:wrap;font-size:.9rem }
+.ppw-relation-partners { padding:.6rem;flex-wrap:wrap;min-width:0;max-width:100%;font-size:.9rem }
+.ppw-relation-partners strong { min-width:0;overflow-wrap:anywhere }
 .ppw-relation-partners span { color:var(--desk-gold) }
 .ppw-tv-timeline { display:grid;gap:.45rem }
 .ppw-relations .ppw-tv-history {

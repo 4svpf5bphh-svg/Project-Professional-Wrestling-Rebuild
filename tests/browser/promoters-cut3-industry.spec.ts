@@ -105,6 +105,30 @@ test("signed Wednesday and Friday broadcasts settle TV offers and a promoted sho
    await page.goto(host.origin+"/#/industry");
    await page.getByRole("button",{name:"Promoter Relations",exact:true}).click();
    const relations=page.getByRole("dialog",{name:"Promoter Relations"});
+   // A native top-layer dialog can retain its desktop layout until the
+   // first paint following a viewport change. Check the actual reflowed
+   // width, not just the requested viewport. Keep the strict overflow gate
+   // and report the widest children if it fails.
+   async function checkRelationsWidth(width:number,label:string){
+    await page.setViewportSize({width,height:844});
+    await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+    const layout=await relations.evaluate(dialog=>{
+     const rect=dialog.getBoundingClientRect();
+     return {viewport:window.innerWidth,client:dialog.clientWidth,scroll:dialog.scrollWidth,
+      left:rect.left,right:rect.right,documentWidth:document.documentElement.scrollWidth,
+      wide:[...dialog.querySelectorAll("*")].filter(node=>{
+       const r=node.getBoundingClientRect();
+       return r.width>0&&(r.right>rect.right+1||r.left<rect.left-1);
+      }).slice(0,12).map(node=>({tag:node.tagName,className:node.getAttribute("class"),width:node.getBoundingClientRect().width}))};
+    });
+    const detail=label+" "+width+"px "+JSON.stringify(layout);
+    expect(layout.viewport,detail).toBe(width);
+    expect(layout.left,detail).toBeGreaterThanOrEqual(0);
+    expect(layout.right,detail).toBeLessThanOrEqual(width);
+    expect(layout.scroll,detail).toBeLessThanOrEqual(layout.client+1);
+    expect(layout.documentWidth,detail).toBeLessThanOrEqual(width);
+    expect(layout.wide,detail).toEqual([]);
+   }
    await relations.getByRole("button",{name:"Media plays",exact:true}).click();
    await relations.getByRole("button",{name:/^Media play/}).last().click();
    await page.getByRole("button",{name:"Announce a tag-team showcase",exact:true}).click();
@@ -113,9 +137,8 @@ test("signed Wednesday and Friday broadcasts settle TV offers and a promoted sho
    await expect(relations.getByText("$450",{exact:true})).toBeVisible();
    await expect(relations.getByText("Up to +0.16 rating",{exact:true})).toBeVisible();
    for(const width of [320,390,430,1280]){
-    await page.setViewportSize({width,height:844});
+    await checkRelationsWidth(width,"media");
     await relations.getByRole("button",{name:"Make media play",exact:true}).scrollIntoViewIfNeeded();
-    expect(await relations.evaluate(dialog=>dialog.scrollWidth)).toBeLessThanOrEqual(width);
     if(evidence)await page.screenshot({path:resolve(evidence,"tv-media-"+width+".png"),animations:"disabled"});
    }
    await relations.getByRole("button",{name:"Make media play",exact:true}).click();
@@ -218,8 +241,7 @@ test("signed Wednesday and Friday broadcasts settle TV offers and a promoted sho
    await page.getByRole("button",{name:"Promoter Relations",exact:true}).click();
    await expect(relations.getByText(/Invited invasion · Agreed/)).toBeVisible();
    for(const width of [320,390,430,1280]){
-    await page.setViewportSize({width,height:844});
-    expect(await relations.evaluate(dialog=>dialog.scrollWidth)).toBeLessThanOrEqual(width);
+    await checkRelationsWidth(width,"agreed invasion");
     if(evidence)await page.screenshot({path:resolve(evidence,"relations-"+width+".png"),animations:"disabled"});
    }
    await relations.getByRole("button",{name:"Close",exact:true}).click();
