@@ -22,10 +22,14 @@ Typecheck and the approved-media build passed. Thirteen settlement and fixed-day
 
 The final signed three-week fixture certified three Wednesday broadcasters and a Friday pair with exact ratings and viewer conservation. Its TV showcase earned the advertised demand and recorded the $450 production charge once. An actual signed incumbent responded to a sealed outside offer. The new contract started after the original exclusive and both of the original term's dates remained binding. The approved one-show guest invasion delivered its scripted run-in and posted the paired $750 fee. Ordinary guest bookings retain their existing restrictions. This fixture represents four promotions with two human managers. The latest authentic Genesis and exact hosted gates are linked from the [draft PR](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/162/checks).
 
-## Acceptance evidence and next action
+## Original acceptance evidence
 
 The authentic signed Genesis replay certified Wednesday in Week 1 and Friday in Week 3 with four broadcasters in each slot, including both human managers. It preserved the Week 2 dark interval and reconciled the shared show and loan. Each clash redistributed 0.04 points and 68,000 estimated viewers while preserving both totals.
 
 The application at `41e695ef481bbd495e07829cd33f0e85ba476704` passed the six matched stock/authentic season comparisons, three signed workload comparisons and a populated migration rehearsal. All 259 local PostgreSQL tests passed. The workload recorded equal statement and physical write counts at 2, 8 and 13 promotions, with no idle network or provider requests. The matched stock season ended with 13.5% fewer final-quarter PPV buys, predominantly from one fewer Global PPV. The authentic candidate ended with one more distressed promotion and three more active programmes. [Numbers, candidate settings and 12 reviewed captures](../promoters-cut-03-evidence/README.md).
 
-The final evidence checkpoint adds the signed authentic clashes to the hosted Genesis fixture and publishes the comparative evidence. The [draft PR checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/162/checks) certify the exact head. The remaining step is independent acceptance of the candidate and its balance calibration. Human–AI partnership eligibility and production release require separate owner authorisation.
+## Owner-approved refinement
+
+PR #162 approves immediate results for TV campaigns, timely sealed response alerts and an Arena Pulse polish pass across the Phase 3 desks. Human–AI partnerships are deferred. Refinement parent is `4dbf70f7f94d14ece39249cb94776d0434d4cc01`.
+
+The first checkpoint records the advertised airtime and applies a bounded immediate TV effect on the exact aired card. A delivered attraction adds up to 0.16 points or 12% of its rating. A miss loses up to 0.10 points or 8%. The existing slot contest conserves the resulting audience. New TV campaigns have no separate ticket-demand effect. Signed delivery, miss and World settlement, typecheck and 20 focused tests passed. Migration 0201 applied twice on disposable PostgreSQL. Next is the private contract alert and delegated/AI recruitment evidence, then signed presentation and the final matched and integrated gates.

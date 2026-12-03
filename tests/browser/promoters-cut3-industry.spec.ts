@@ -138,6 +138,7 @@ test("signed Wednesday and Friday broadcasts settle TV offers and a promoted sho
     expect(result.status,result.error).toBe("APPLIED");
     return result.result;
    };
+   await mutate(atlas,"mediaPlay",{kind:"TV_TITLE",targetShow:"atlas-2"});
    function match(slotId:string,memberIds:string[][]){
     const sides=memberIds.map((ids,index)=>({sideId:index?"B":"A",
      participants:ids.map(personId=>({personId,contractId:"deal-"+personId}))}));
@@ -219,7 +220,11 @@ test("signed Wednesday and Friday broadcasts settle TV offers and a promoted sho
     WHERE e.world_id=$1 AND e.show_id='tv-2'`);
    expect(quote!.production).toBe(eventProductionBudget(quote!.tier,"REGULAR",quote!.venue,quote!.estimatedGate,quote!.support)+450);
    const media=await call(crown,"strategicMedia",{});
-   expect(media.recent[0]).toMatchObject({kind:"TV_SHOWCASE",outcome:"DELIVERED",demandEffect:2});
+   expect(media.recent[0]).toMatchObject({kind:"TV_SHOWCASE",outcome:"DELIVERED",demandEffect:0});
+   expect(media.recent[0].ratingChange).toBeGreaterThan(0);
+   const missed=(await call(atlas,"strategicMedia",{})).recent[0];
+   expect(missed).toMatchObject({kind:"TV_TITLE",outcome:"MISSED",demandEffect:0});
+   expect(missed.ratingChange).toBeLessThan(0);
    const desk=await call(atlas,"contracts",{});
    expect(desk.roster.find((entry:{contractId:string})=>entry.contractId==="deal-talent-1-6")).toMatchObject({
     rightToRespond:true});

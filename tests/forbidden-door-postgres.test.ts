@@ -180,7 +180,7 @@ test("Strategic media accepts published rival PPV evidence and exposes failed ka
   await assert.rejects(act(a,"MISDIRECTION"),/already made/);
   await withWorldTransaction(db.pool,async tx=>{
    const stories=await resolveStrategicMedia(tx,worldId,1,2);
-   assert.ok(stories.some(s=>s.desk==="DIRT"&&s.certainty==="SPECULATION"&&/in-game kayfabe/.test(s.summary)));
+   assert.ok(stories.some(s=>s.desk==="DIRT"&&s.certainty==="SPECULATION"&&/A rumour is doing the rounds/.test(s.summary)));
    assert.ok(stories.some(s=>s.desk==="OFFICIAL"&&s.certainty==="CONFIRMED"&&/2.50 stars/.test(s.summary)));
    assert.deepEqual(await resolveStrategicMedia(tx,worldId,1,2),[]);
   });
@@ -192,12 +192,12 @@ test("Strategic media accepts published rival PPV evidence and exposes failed ka
  }finally{await db.close();}
 });
 
-test("Television promotions protect the mystery, reconcile the selected show and share the hype cap",{
+test("Television promotions protect the mystery, reconcile the selected show and preserve independent demand",{
  skip:!url?"No disposable PostgreSQL":false,
 },async()=>{
  const db=postgresPool(url!,4),worldId="pc3-television-"+randomUUID();
  const a={worldId,promotionId,playerId:managerId},b={worldId,promotionId:rivalPromotionId,playerId:rivalManagerId};
- const {submitMediaPlay,readStrategicMedia,resolveStrategicMedia,televisionGambitCostSql,mediaDemandEffectSql}
+ const {submitMediaPlay,readStrategicMedia,resolveStrategicMedia,televisionGambitForDraftSql,mediaDemandEffectSql}
   =await import("../src/db/strategic-media.js");
  try{
   await seedMilestone8World(db.pool,worldId,{companies:2,secondManager:true,commercial:true});
@@ -212,7 +212,7 @@ test("Television promotions protect the mystery, reconcile the selected show and
   assert.equal((await play(b,"TV_TITLE","atlas-2")).status,"APPLIED");
   await withWorldTransaction(db.pool,async tx=>{
    const teaser=await resolveStrategicMedia(tx,worldId,1,1);
-   assert.ok(teaser.some(s=>s.title==="Crown Wrestling teases a mystery debut"&&s.key.endsWith("tv-slot-3")));
+   assert.ok(teaser.some(s=>s.title==="Crown Wrestling teases a mystery debut"&&s.key.endsWith("tv-slot-3-20")));
    assert.ok(teaser.some(s=>s.title==="Atlas Wrestling promises a championship main event"));
    assert.doesNotMatch(JSON.stringify(teaser),/Alex Shelley|tv-2|alex-shelley/);
    await tx.query("UPDATE ppw_worlds SET week=2 WHERE world_id=$1",[worldId]);
@@ -226,9 +226,11 @@ test("Television promotions protect the mystery, reconcile the selected show and
     VALUES($1,'tv-2','debut',0,'DEBUT','HAPPENS',83)`,[worldId]);
    await tx.query(`INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,
     attendance,expected_demand,gate_revenue,venue_cost,production_cost,travel_cost,
-    appearance_fees,total_cost,net_result,incremental_cash,audience_format,tv_household_rating,estimated_viewers)
-    VALUES($1,'tv-2',$2,1,2,1000,1200,24000,8500,8200,0,1500,18200,5800,7300,'TV',.25,420000)`,[worldId,promotionId]);
-   assert.deepEqual(await tx.query(`SELECT draft_id,${televisionGambitCostSql("d")} AS cost FROM ppw_booking_drafts d
+    appearance_fees,total_cost,net_result,incremental_cash,audience_format,tv_household_rating,estimated_viewers,
+    tv_campaign_delivered,tv_campaign_rating_change)
+    VALUES($1,'tv-2',$2,1,2,1000,1200,24000,8500,8200,0,1500,18200,5800,7300,'TV',.25,420000,true,.02)`,[worldId,promotionId]);
+   assert.deepEqual(await tx.query(`SELECT draft_id,coalesce(campaign.production_cost,0) AS cost FROM ppw_booking_drafts d
+    LEFT JOIN LATERAL (${televisionGambitForDraftSql("d")}) campaign ON true
     WHERE world_id=$1 AND draft_id IN ('tv-1','tv-2','the-lottery') ORDER BY draft_id`,[worldId]),
     [{draft_id:"the-lottery",cost:0},{draft_id:"tv-1",cost:0},{draft_id:"tv-2",cost:200}]);
    const verdict=await resolveStrategicMedia(tx,worldId,1,2);
@@ -238,11 +240,11 @@ test("Television promotions protect the mystery, reconcile the selected show and
    await tx.query(`INSERT INTO ppw_press_reactions(world_id,show_id,promotion_id,question_id,effect_week,demand_effect)
     VALUES($1,'tv-2',$2,'a',2,1),($1,'tv-2',$2,'b',2,1)`,[worldId,promotionId]);
    assert.deepEqual(await tx.query(`SELECT ${mediaDemandEffectSql("d")} AS effect FROM ppw_booking_drafts d
-    WHERE world_id=$1 AND draft_id='tv-3'`,[worldId]),[{effect:3}]);
+    WHERE world_id=$1 AND draft_id='tv-3'`,[worldId]),[{effect:2}]);
   });
   await assert.rejects(play(a,"TV_SHOWCASE","tv-3"),/Allow four weeks/);
-  assert.equal((await readStrategicMedia(db.pool,a)).recent[0]?.demandEffect,2);
-  assert.equal((await readStrategicMedia(db.pool,b)).recent[0]?.demandEffect,-2);
+  assert.deepEqual((await readStrategicMedia(db.pool,a)).recent[0],{kind:"MYSTERY_DEBUT",playedWeek:0,dueWeek:1,outcome:"DELIVERED",demandEffect:0,ratingChange:.02});
+  assert.deepEqual((await readStrategicMedia(db.pool,b)).recent[0],{kind:"TV_TITLE",playedWeek:0,dueWeek:1,outcome:"MISSED",demandEffect:0,ratingChange:null});
  }finally{await db.close();}
 });
 

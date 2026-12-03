@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {projectRatingsWarWeek,type RatingsWarEpisode} from "../src/domain/ratings-war-settlement.js";
+import {televisionCampaignRating} from "../src/domain/television-gambits.js";
 const e=(showId:string,promotionId:string,day:number,hour:number,
  householdRating:number,crowdResponse=80):RatingsWarEpisode=>({
  showId,promotionId,day,hour,householdRating,
@@ -101,4 +102,18 @@ test("A signed broadcaster loses head-to-head eligibility when a certified show 
  const out=projectRatingsWarWeek([e("a","a",5,20,2.8),{...e("b","b",5,20,2.2),hour:null}]);
  assert.ok(out.every(x=>x.opponents===0&&x.change===0));
  assert.equal(out[1]!.householdRating,2.2);
+});
+
+test("a delivered campaign raises only its own pre-contest audience and a miss has a smaller downside",()=>{
+ assert.deepEqual(televisionCampaignRating(.30,true),{rating:.33,change:.03});
+ assert.deepEqual(televisionCampaignRating(.30,false),{rating:.28,change:-.02});
+ assert.deepEqual(televisionCampaignRating(4,true),{rating:4.16,change:.16});
+ assert.deepEqual(televisionCampaignRating(4,false),{rating:3.9,change:-.10});
+ assert.equal(televisionCampaignRating(9.97,true).rating,10);
+ const broadcasts=[e("promoted","a",3,20,4.16),e("rival","b",3,20,3),e("other hour","c",3,21,2.4)];
+ const ratings=projectRatingsWarWeek(broadcasts);
+ assert.deepEqual(ratings.map(result=>result.opponents),[1,1,0]);
+ assert.equal(ratings.reduce((sum,result)=>sum+result.estimatedViewers,0),
+  broadcasts.reduce((sum,episode)=>sum+episode.estimatedViewers,0));
+ assert.equal(ratings.reduce((sum,result)=>sum+Math.round(result.change*100),0),0);
 });

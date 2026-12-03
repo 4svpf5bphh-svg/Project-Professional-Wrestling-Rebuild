@@ -36,3 +36,10 @@ Two signed managers and two AI rivals certified Weeks 7–9 through the real Wor
 ### Authentic Genesis and acceptance evidence — 2026-12-03
 
 Two signed managers contested Wednesday in Week 1 and Friday in Week 3 against AI in the original 643-wrestler, 13-promotion World. The inherited dark week, exact shared show, loan and receipts all certified. Both contested slots retained exact rating and viewer totals. The published [acceptance evidence](../../promoters-cut-03-evidence/README.md) includes the matched season, workload and migration records, candidate settings and four reviewed widths. Independent review covers the candidate calibration and the separate human–AI partnership eligibility decision.
+
+### Owner-approved refinement
+
+- [x] Record the advertised day and hour, settle its immediate audience effect, and base AI preparation on previous published exact slots. Keep historical campaign outcomes.
+- [ ] Show the private contract response and prove manual and delegated renewals against human and AI bids.
+- [ ] Trace the matched balance differences and review all affected Arena Pulse screens at 320/390/430/1280.
+- [ ] Verify the revised exact head and publish the matched evidence. Human–AI partnerships are deferred.

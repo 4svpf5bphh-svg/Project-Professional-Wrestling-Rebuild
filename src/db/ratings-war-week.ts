@@ -1,3 +1,4 @@
+import {broadcastHourSql} from "./broadcast-slot-sql.js";
 /** Apply the on-air Ratings War once in the existing certified weekly
  * rollover, before broadcasters award performance bonuses. Bounded World
  * reads and one batch update; never changes matches, gate money or PPVs.
@@ -30,35 +31,7 @@ export async function settleRatingsWarWorldWeek(tx:SqlRows,
    econ.tv_household_rating::text,econ.estimated_viewers::text,
    econ.ratings_war_base_rating::text,
    econ.ratings_war_base_viewers::text,econ.ratings_war_opponents,
-   CASE WHEN EXISTS(SELECT 1 FROM ppw_commercial_deals d
-    WHERE d.world_id=econ.world_id AND d.promotion_id=econ.promotion_id
-     AND d.kind='BROADCAST'
-     AND d.start_week_index<=$4 AND d.end_week_index>=$4)
-   THEN (SELECT CASE WHEN coalesce(
-      (SELECT (change.payload->>'oldDay')::integer
-       FROM ppw_ledger_events change
-       WHERE change.world_id=d.world_id
-        AND change.event_type='BROADCAST_SLOT_CHANGED'
-        AND change.payload->>'dealId'=d.deal_id
-        AND (change.payload->>'effectiveWeekIndex')::integer>$4
-       ORDER BY change.year DESC,change.week DESC LIMIT 1),
-      d.airing_day) IS NOT NULL AND
-      coalesce(
-       (SELECT (change.payload->>'oldDay')::integer
-        FROM ppw_ledger_events change
-        WHERE change.world_id=d.world_id
-         AND change.event_type='BROADCAST_SLOT_CHANGED'
-         AND change.payload->>'dealId'=d.deal_id
-         AND (change.payload->>'effectiveWeekIndex')::integer>$4
-        ORDER BY change.year DESC,change.week DESC LIMIT 1),
-       d.airing_day)<>draft.show_day THEN NULL
-     ELSE coalesce(d.airing_hour,20) END
-    FROM ppw_commercial_deals d
-    WHERE d.world_id=econ.world_id AND d.promotion_id=econ.promotion_id
-     AND d.kind='BROADCAST'
-     AND d.start_week_index<=$4 AND d.end_week_index>=$4
-    ORDER BY d.start_week_index DESC,d.deal_id DESC LIMIT 1)
-   ELSE 20 END::integer AS airing_hour
+   ${broadcastHourSql("draft","$4")}::integer AS airing_hour
   FROM ppw_show_economics econ
   JOIN ppw_completed_shows done ON done.world_id=econ.world_id
    AND done.show_id=econ.show_id AND done.promotion_id=econ.promotion_id
