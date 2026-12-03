@@ -47,9 +47,12 @@ test("signed Behind the Curtain managers follow a promise, launch a persona and 
     VALUES($1,'local-sponsor',$2,'SPONSOR','SPONSOR_LOCAL','ACTIVE',1000,1200,0,20,'HUMAN')`,[worldId,promotionId]);
   });
   const [sponsorSource]=await read<{id:string}>(`
-   SELECT 'launch-tv-'||n AS id FROM generate_series(1,1000) n
-   WHERE left(md5(jsonb_build_array('8213',$1::text,1,'SPONSOR_OFFER','launch-tv-'||n,NULL,NULL)::text),2)<='45'
-    AND left(md5(jsonb_build_array('8213',$1::text,1,'SPONSOR_CONFLICT','launch-tv-'||n,NULL,NULL)::text),2)<='45'
+   SELECT 'launch-tv-'||n AS id FROM generate_series(1,10000) n
+   WHERE left(md5(jsonb_build_array('8213',$1::text,1,'SPONSOR_OFFER','launch-tv-'||n,NULL,NULL)::text),2)<='0f'
+    AND left(md5(jsonb_build_array('8213',$1::text,1,'SPONSOR_CONFLICT','launch-tv-'||n,NULL,NULL)::text),2)<='0f'
+    AND NOT EXISTS(SELECT 1 FROM (VALUES ('alex-shelley','chris-sabin'),('aj-styles','kurt-angle')) pair(a,b)
+     CROSS JOIN (VALUES ('TAG_BREAKOUT'),('TENSION')) kinds(kind)
+     WHERE left(md5(jsonb_build_array('8213',$1::text,1,kinds.kind,'launch-tv-'||n,pair.a,pair.b)::text),2)<='0f')
    ORDER BY n LIMIT 1`,[promotionId]);
   expect(sponsorSource).toBeTruthy();
   await read("UPDATE ppw_booking_drafts SET draft_id=$2 WHERE world_id=$1 AND draft_id='tv-1'",[worldId,sponsorSource!.id]);
@@ -223,12 +226,43 @@ test("signed Behind the Curtain managers follow a promise, launch a persona and 
    await open("stables");await page.reload();
    await expect(page.getByRole("heading",{name:"Night Shift"})).toBeVisible();
    await capture("faction",".ppw-stable-card:has-text('Night Shift')");
+   // Seed exact certified incident receipts to exercise both owner decisions
+   // independently of the intentionally rare publication gate.
+   const travelId="backstage-world:"+ "1".repeat(32),fineId="backstage-world:"+ "2".repeat(32);
+   await read(`INSERT INTO ppw_backstage_curveballs(world_id,promotion_id,curveball_id,kind,
+    opened_week_index,due_week_index,source_show_id,person_id,status,fine_contract_id,fine_amount)
+    VALUES($1,$2,$3,'TRAVEL',3,4,'tv-3','samoa-joe','PENDING',NULL,NULL),
+    ($1,$4,$5,'WELLNESS',3,4,'atlas-3','talent-1-0','PENDING','deal-talent-1-0',125)`,
+    [worldId,promotionId,travelId,rivalPromotionId,fineId]);
+   const travelMail=(await call(crown,"backstage",{inboxOnly:true})).worldMessages.find((m:{id:string})=>m.id===travelId);
+   expect(travelMail?.curveball).toMatchObject({kind:"TRAVEL",status:"PENDING",dueWeekIndex:3,canRespond:true});
+   expect((await call(atlas,"backstage",{inboxOnly:true})).worldMessages.some((m:{id:string})=>m.id===travelId)).toBe(false);
+   await mutate(atlas,"respondBackstageCurveball",{promotionId,mailId:travelId,decision:"COMMIT"},400);
+   await book(crown,"tv-4",[bout("travel-blocked",[[first[0]!],[first[1]!]])],[],400);
+   await open("backstage");await page.reload();
+   await page.getByRole("button",{name:new RegExp(travelMail.subject)}).click();
+   await capture("travel-incident",".ppw-backstage-world-thread");
+   await page.getByRole("button",{name:"Rework the card",exact:true}).click();
+   await expect(page.getByText(/Current.week|Rebook|Acknowledged|Unavailable|Deliver by/i).first()).toBeVisible();
+   await book(atlas,"atlas-4",[bout("wellness-blocked",[["talent-1-0"],["talent-1-1"]])],[],400);
+   const fineMail=(await call(atlas,"backstage",{inboxOnly:true})).worldMessages.find((m:{id:string})=>m.id===fineId);
+   expect(fineMail?.curveball).toMatchObject({kind:"WELLNESS",status:"PENDING",fineAmount:125});
+   await atlas.tab.goto(origin+"/#/backstage");
+   await atlas.tab.getByRole("button",{name:new RegExp(fineMail.subject)}).click();
+   await atlas.tab.getByRole("button",{name:"Fine $125 instead",exact:true}).click();
+   await expect(atlas.tab.getByText(/Fine selected/)).toBeVisible();
    await book(crown,"tv-4",[bout("trios-faction-war",[first.slice(1),second.slice(0,3)],{
     ruleset:"ELIMINATION",eliminationOrder:["A"],scriptedWinnerSide:"B",stipulation:"FACTION_WAR",
    })]);
    await advance(4);
    expect((await read("SELECT actual_winner_side FROM ppw_completed_show_matches WHERE world_id=$1 AND show_id='tv-4' AND match_id='trios-faction-war'"))[0])
     .toMatchObject({actual_winner_side:"B"});
+   expect((await read("SELECT fine_settled_amount FROM ppw_backstage_curveballs WHERE world_id=$1 AND curveball_id=$2",[worldId,fineId]))[0])
+    .toMatchObject({fine_settled_amount:125});
+   expect((await read("SELECT count(*)::integer AS count FROM ppw_ledger_events WHERE world_id=$1 AND event_type='DISCIPLINARY_FINE'"))[0])
+    .toMatchObject({count:1});
+   expect((await read("SELECT current_reign_id FROM ppw_championships WHERE world_id=$1 AND championship_id='crown-world'"))[0])
+    .toMatchObject({current_reign_id:"initial-reign"});
   }finally{await secondContext.close();}
  }finally{
   await host?.close();
