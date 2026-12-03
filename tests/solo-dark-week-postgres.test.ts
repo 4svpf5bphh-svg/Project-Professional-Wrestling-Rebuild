@@ -100,8 +100,7 @@ test("solo dark week advances with AI results, without fabricating the owner's s
   await assert.rejects(advancePlaytestWeek(db.pool,worldId,1,1),/already progressed/);
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
-   // Remove medical records before deleting their referenced completed show.
-   for(const table of ["ppw_world_update_jobs","ppw_world_update_runs","ppw_medical_absences","ppw_completed_match_evidence","ppw_completed_show_segments",
+   for(const table of ["ppw_world_update_jobs","ppw_world_update_runs","ppw_backstage_curveballs","ppw_medical_absences","ppw_completed_match_evidence","ppw_completed_show_segments",
     "ppw_individual_field_career_effects","ppw_tag_match_career_effects",
     "ppw_completed_show_matches","ppw_completed_shows","ppw_show_resolutions",
     "ppw_week_resolution_seals","ppw_week_resource_clearances",

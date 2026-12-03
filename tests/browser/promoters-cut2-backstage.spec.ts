@@ -38,7 +38,7 @@ test("signed Behind the Curtain managers follow a promise, launch a persona and 
     WHERE world_id=$1 AND person_id=ANY($2::text[])`,[worldId,[...first,...second]]);
    await tx.query(`UPDATE ppw_people SET popularity=45,recognition=72,portable_gimmick_id=NULL,
     career_stage='PROSPECT' WHERE world_id=$1 AND person_id=$2`,[worldId,launchPerson]);
-   await tx.query("UPDATE ppw_people SET career_stage='VETERAN' WHERE world_id=$1 AND person_id='samoa-joe'",[worldId]);
+   await tx.query("UPDATE ppw_people SET career_stage='VETERAN' WHERE world_id=$1 AND person_id IN ('samoa-joe','aj-styles')",[worldId]);
    await tx.query("UPDATE ppw_contracts SET expires_week_index=51 WHERE world_id=$1 AND contract_id='deal-cody-rhodes'",[worldId]);
    await tx.query(`INSERT INTO ppw_backstage_requests(world_id,request_id,promotion_id,person_id,kind,created_week_index,source_contract_id)
     VALUES($1,'do-not-promise',$2,'kurt-angle','MORALE',0,'deal-kurt-angle')`,[worldId,promotionId]);
@@ -133,8 +133,10 @@ test("signed Behind the Curtain managers follow a promise, launch a persona and 
    }
    const joe=await call(crown,"backstage",{personId:"samoa-joe"});
    const ricochet=await call(crown,"backstage",{personId:launchPerson});
-   expect(joe.backstageProfile.ambition.label).not.toBe(ricochet.backstageProfile.ambition.label);
-   expect(joe.backstageProfile.traits).not.toEqual(ricochet.backstageProfile.traits);
+   const mentor=await call(crown,"backstage",{personId:"aj-styles"});
+   expect(joe.backstageProfile).toMatchObject({traits:["Loyalist","Company Soldier"],ambition:{label:"Find a stable home"}});
+   expect(ricochet.backstageProfile).toMatchObject({traits:["Workhorse","Mercenary"],ambition:{label:"Build an international profile"}});
+   expect(mentor.backstageProfile).toMatchObject({traits:["Loyalist","Mentor"],ambition:{label:"Mentor the next generation"}});
    await call(atlas,"backstage",{promotionId,personId:launchPerson},400);
    await mutate(crown,"backstageDecision",{conversationId:"do-not-promise",decision:"DECLINE"});
    const accepted=await mutate(crown,"requestPersona",{personId:launchPerson,gimmickId:launch.id});
@@ -174,7 +176,7 @@ test("signed Behind the Curtain managers follow a promise, launch a persona and 
     page.getByRole("button",{name:new RegExp(sponsor.subject)}).click(),
    ]);
    await capture("curveball",".ppw-backstage-world-thread");
-   await page.getByRole("button",{name:/Commit a TV promo|Offer a stronger TV spot/}).click();
+   await page.getByRole("button",{name:/Commit a TV promo|Offer a stronger TV spot/}).press("Enter");
    await expect(page.getByText(/Deliver by/)).toBeVisible();
    const lab=await call(crown,"backstage",{personId:launchPerson});
    expect(lab.gimmickLab.lastLaunch.kind).toBe("REPACKAGE");
@@ -189,6 +191,10 @@ test("signed Behind the Curtain managers follow a promise, launch a persona and 
    ]);
    await book(crown,"the-lottery",[bout("premium-women",[["iyo-sky"],["asuka"]])]);
    await advance(2);
+   const credit=await read(`SELECT payload->>'amount' AS amount,payload->>'showId' AS show_id
+    FROM ppw_ledger_events WHERE world_id=$1 AND event_type='COMMERCIAL_PERFORMANCE_BONUS'
+    AND payload->>'promotionId'=$2 AND payload ? 'curveballId'`,[worldId,promotionId]);
+   expect(credit).toEqual([{amount:"750",show_id:"tv-2"}]);
    const state=await call(crown,"stables");
    expect(state.stables.find((stable:{stableId:string})=>stable.stableId===ids[0])).toMatchObject({tensionWeeks:2,canStartCivilWar:true});
    const civilWar=(await mutate(crown,"startProgramme",startWar)).programmeId;
@@ -210,9 +216,8 @@ test("signed Behind the Curtain managers follow a promise, launch a persona and 
    expect(faction.status).toBe("ACTIVE");
    expect(faction.currentMembers.map((person:{personId:string})=>person.personId)).not.toContain(first[0]);
    expect(faction.lastCoup?.name).toBe("Will Ospreay");
-   expect(["WON","MISSED"]).toContain(faction.lastCoup.status);
-   if(faction.lastCoup.status==="WON")
-    expect(faction.currentMembers.find((person:{personId:string})=>person.personId===first[1]).role).toBe("LEADER");
+   expect(faction.lastCoup.status).toBe("WON");
+   expect(faction.currentMembers.find((person:{personId:string})=>person.personId===first[1]).role).toBe("LEADER");
    await open("stables");await page.reload();
    await expect(page.getByRole("heading",{name:"Night Shift"})).toBeVisible();
    await capture("faction",".ppw-stable-card:has-text('Night Shift')");

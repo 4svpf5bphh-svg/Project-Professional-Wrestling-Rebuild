@@ -3,10 +3,10 @@ Depends on accepted PC1. Use existing Backstage Messenger, promises, persona, re
 - [x] 2A (1): extend five existing personality archetypes to meaningful combined traits (company soldier, workhorse, politician, hothead, mentor, spotlight hungry, loyalist, mercenary), preserve existing authored persona and deterministic assignment. Tendencies not deterministic caricature; align match/angle/contract preferences and consent. Bounded locker-room allies/cliques via real interactions, no all-pairs scans or real-person allegations. Positive promise fulfilment and credible broken consequences once, no promise farming; calibrate trust pace, strain and recovery, singles/tag partner/opponent evidence. One-tap promise-context booking link. Wrestler ambitions evolve with career (championship, headline, international, mentorship, stability), connect to existing negotiation, morale and story evidence without automatic outcomes.
   - [x] Deterministic combined traits and private career ambition profile, with bounded effects in negotiation, wrestler consent and certified morale.
   - [x] Private locker-room circle, teammate/opponent pacing, promise reward cadence and contextual booking links.
-  - [x] Signed contrasting private profiles, kept promise, refusal and scoped access.
+  - [x] Signed contrasting mentor, established veteran and ambitious prospect profiles, kept promise, refusal and scoped access. Signed Making Stars and Industry fixtures exercise real mentorship, prospect development and contract negotiations.
 - [x] 2B (9): bounded contextual positive and negative curveballs (breakout fan chant, mentor offer, sponsor opportunity/conflict, availability disruption, locker-room tension). Conditions based on existing certified data plus deterministic bounded variation, not guaranteed crisis timer. 2–3 actual choices with legible costs, deadlines and fair cadence; reuse Action/Messenger rows. Never alter confirmed card or medical evidence, never force real-world allegations, no free overness farm. AI responds under same bounded rules.
   - [x] Existing Messenger choices, six-week promotion cooldown, two-week delivery and shared human/AI certification rules. Focused land/pass/miss, retry and rival access checks passed.
-  - [x] Signed certified sponsor choice. Long-run comparison remains part of the integrated gate.
+  - [x] Signed keyboard sponsor choice and one certified credit. Both 156-week fixtures respect the promotion cooldown.
 - [x] 2C (10): Gimmick Lab freshness/reception tied to actual presentation and promo/angle/merch where existing economics support it; optional repackage vignettes, on-air turns, archetype change, credible audience response. Preserve existing portable personas, alignment history and anti-flip-flop. No arbitrary decline of evergreen successful gimmick; no automatic high reception on turn. Rewards earned by certified reinvention.
   - [x] Gimmick Lab, negotiated repackage vignette, certified turn reception and shared gain/cooldown caps.
   - [x] Signed accepted repackage and separate certified turn.
@@ -15,5 +15,5 @@ Depends on accepted PC1. Use existing Backstage Messenger, promises, persona, re
 
 Gate: signed differentiated personalities, accepted/refused promises, mentor and ambitious recruit, contextual curveball choices, gimmick turn/repackage and faction arc with payoff or failure, no forced booking, scoped privacy and anti-farm 13/52/156-week runs. Demonstrate contrasting outcomes, not mere flavour text. Calibrate before acceptance.
 
-- [ ] Exact-head hosted verification, matched workload and 13/52/156-week evidence, and populated migration rehearsal.
+- [x] Exact application hosted verification, matched workload and 13/52/156-week comparison, and populated migration rehearsal. [Acceptance evidence](../../promoters-cut-02-evidence/README.md).
 - [ ] Independent owner/ChatGPT acceptance.

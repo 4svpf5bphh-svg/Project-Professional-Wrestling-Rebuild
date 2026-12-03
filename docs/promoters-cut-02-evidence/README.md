@@ -1,0 +1,87 @@
+# Behind the Curtain — Phase 2 acceptance evidence
+
+Application `4717ac081d4a169d4b00d8acb916c89273280783`. Released comparison `41d07f6d1fecd92afee217bad914610e69eb7b59`. [Draft PR #161](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/161) · [Phase checklist](../development/promoters-cut/02-backstage.md) · [Handover](../development/CURRENT.md).
+
+## Signed gameplay
+
+Two separately signed managers played four canonical World weeks in a three-company fixture. Crown saw three distinct private profiles. Samoa Joe wanted a stable home, Ricochet wanted international exposure, and AJ Styles wanted to mentor. Atlas was denied Crown’s Backstage and faction commands. Alex Shelley’s promise linked directly to the relevant booking card and settled when the booked match happened. Kurt Angle’s request was declined. The Making Stars and Industry checks also cover authored mentorship, prospect development and competing contract offers.
+
+Crown accepted an existing sponsor’s offer with the keyboard and earned $750 after a qualifying certified TV promo. The focused relational cases cover a pass, a committed opportunity that misses its deadline, a rival’s rejected reply and repeat settlement. Ricochet agreed to a repackage and his certified launch scored 77.7. A separate authored Alex Shelley turn scored 98.3. The low-reception regression checks a cool launch, repeat protection and the evergreen case.
+
+A Faction Civil War was unavailable before two certified tension weeks. Booking rejected mixed faction lineups. A field of eight certified a clean Side A win, and a linked expulsion scored 96 to install Will Ospreay as leader. The faction continued with three members and the next six-person Faction War certified the scripted Side B win. The eight-person bout recorded twelve teammate-pair appearances. The ordinary medical and finish validation paths still apply.
+
+| Signed screen | 320 px | 390 px | 430 px | 1280 px |
+| --- | --- | --- | --- | --- |
+| Sponsor offer, deadline and choices | [320](screens/curveball-320.webp) | [390](screens/curveball-390.webp) | [430](screens/curveball-430.webp) | [1280](screens/curveball-1280.webp) |
+| Gimmick Lab and certified launch | [320](screens/gimmick-lab-320.webp) | [390](screens/gimmick-lab-390.webp) | [430](screens/gimmick-lab-430.webp) | [1280](screens/gimmick-lab-1280.webp) |
+| Faction history and leadership | [320](screens/faction-320.webp) | [390](screens/faction-390.webp) | [430](screens/faction-430.webp) | [1280](screens/faction-1280.webp) |
+
+The signed capture runs used reduced motion and asserted no horizontal document overflow. Visual review covered the offer deadline, Gimmick Lab labels and the faction role controls. Captures use fixture accounts. Physical iPhone/Safari and installed PWA behaviour remain unverified.
+
+## Gameplay calibration
+
+| Mechanic | Candidate settings |
+| --- | --- |
+| Private personality and locker-room circle | Two stable traits across five archetypes. Current stage, recognition and fatigue can change ambition. Certified week morale from a trait is bounded to −0.3 through +0.3. The circle shows at most three current colleagues and considers twelve recent weeks of evidence. |
+| Promise follow-through | One eight-week trust reward window per promotion and wrestler, plus one world-wide morale reward window per wrestler. Signed terms and booked finishes remain authoritative. |
+| Curveball receipt | One per promotion per six weeks, selected among eligible certified evidence by a seeded draw (70 of 256 values per candidate source). Two weeks to reply and deliver. A delivered sponsor opportunity adds $750, conflict recovery adds $250. Other completed choices award up to one morale point per wrestler per week, capped at 95. |
+| Gimmick Lab | Eight weeks of actual filmed presentation. A launch at 70 or higher connects and one at 50 or below cools. The change is +1 or −0.5 reception, with a shared rise cap and twelve-week launch cooldown. Sustained crowd response can keep a presentation evergreen. Standard show accounting has no merchandise category. |
+| Faction | One evidence row per faction per week in the eight-week read window. Established teammate pairs contribute +0.35 each, averaged across their side. A civil-war attempt requires two recorded tension weeks. A certified linked expulsion at 60 or higher promotes the eligible challenger. A cooler expulsion leaves leadership open. |
+
+## Matched seasons
+
+The released and candidate builds each certified all 156 weeks for stock seed 8213 (eight AI promotions) and original seed 20261019 (643 exported wrestlers and thirteen promotions, from original main `039a76481412df289704a5710d1622dc20f74fec`). Each build used an independent database with the same starting world, seed and simulation inputs. Cash is at the stated week. PPV counts and buys cover the 13-week period ending at that checkpoint. Arrows read released to candidate.
+
+| Fixture | Week | Cash | Distressed promotions | PPVs | PPV buys | Mean overness |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stock | 13 | $31,827,716 → $31,828,466 | 1 → 1 | 11 → 11 | 1,370,770 → 1,370,770 | 55.022 → 55.022 |
+| Stock | 52 | $55,167,405 → $55,174,905 | 0 → 0 | 16 → 16 | 2,695,310 → 2,695,310 | 57.603 → 57.603 |
+| Stock | 156 | $125,719,649 → $125,520,924 | 0 → 0 | 22 → 22 | 9,271,020 → 9,080,340 | 60.499 → 60.545 |
+| Authentic | 13 | $242,235,216 → $242,236,716 | 0 → 0 | 16 → 16 | 1,343,200 → 1,343,200 | 54.721 → 54.721 |
+| Authentic | 52 | $255,787,970 → $255,793,853 | 0 → 0 | 22 → 22 | 2,167,970 → 2,167,970 | 57.497 → 57.496 |
+| Authentic | 156 | $475,925,828 → $475,796,927 | 3 → 3 | 22 → 22 | 2,572,500 → 2,584,630 | 60.907 → 60.900 |
+
+Worst year-three cash was $10,695,608 → $10,656,942 in stock and −$1,320,585 in both authentic runs. Year-three tier distribution, injuries by severity in the sampled windows, retirements and breakthroughs matched within each fixture. Stock finished with five Global, three National, 26 retirements and 29 breakthroughs. Authentic finished with three Global, four Rising, six Independent, eight retirements and six breakthroughs. The 90th-percentile overness moved 88.64 → 88.75 (stock) and 86.81 → 87.10 (authentic). Cash and buys after 156 weeks reflect downstream AI decisions and do not isolate any one modifier.
+
+| Candidate curveballs | Availability | Chant | Sponsor opportunity | Sponsor credits |
+| --- | --- | --- | --- | ---: |
+| Stock (138) | 4 delivered | 71 passed | 29 delivered, 34 missed | $21,750 |
+| Authentic (112) | 3 delivered, 1 missed | 34 passed | 26 delivered, 47 missed, 1 still within its deadline | $19,500 |
+
+Both seasonal runs enforced a six-week minimum between offers to the same promotion. The two automated fixtures produced no mentor, tension or sponsor conflict events. The mentor and tension paths depend on authored or strained pair evidence. Targeted tests and the signed journeys exercise specific interactions. The candidate keeps the tested thresholds for independent calibration.
+
+## Workload
+
+The signed 2/8/13-company comparisons used the same fixtures and ordinary card on fresh loopback copies. Result bytes are JSON-encoded PostgreSQL result rows. The second matched sample allowed physical counters to settle for twelve seconds after closing the host. Timing is a local observation on a shared machine.
+
+| Companies | API requests | SQL statements | SQL result rows | SQL result bytes | API bytes | Elapsed ms | Inserts / updates / deletes on both |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 2 | 4 → 4 | 579 → 582 | 644 → 644 | 116,562 → 118,497 | 940 → 940 | 1,596 → 1,892 | 133 / 128 / 0 |
+| 8 | 4 → 4 | 997 → 1,000 | 2,677 → 2,677 | 570,257 → 578,216 | 996 → 996 | 2,134 → 1,810 | 462 / 508 / 0 |
+| 13 | 5 → 5 | 1,391 → 1,394 | 4,507 → 4,507 | 963,992 → 976,971 | 1,176 → 1,176 | 2,572 → 2,277 | 734 / 822 / 0 |
+
+The three additional publication statements select and settle curveballs and record faction evidence. Home uses three statements, ordinary Booking uses six and the Backstage landing uses five. The combined private wrestler view stays within fourteen statements. The synthetic runs made zero provider requests.
+
+Initial normalized gzip was 205,804 → 205,924 bytes. The deferred booking editor was 59,822 → 59,913. Browser-encoded assets measured 205,919 → 206,036 for cold Home, 0 → 0 transferred JavaScript/CSS bytes for warm Home, 24,903 → 26,272 for the deferred Backstage bundle and 261,490 → 262,561 on first title-route access. Each size had two browser repetitions.
+
+| Companies | Cold Home ms | Warm Home ms | First Backstage ms |
+| ---: | ---: | ---: | ---: |
+| 2 | 587–684 → 468–632 | 191–310 → 191–461 | 106–263 → 124–219 |
+| 8 | 401–602 → 473–603 | 164–238 → 152–251 | 119–126 → 112–133 |
+| 13 | 328–506 → 314–512 | 141–167 → 126–186 | 106–107 → 106–113 |
+
+All six additional 65-second idle measurements recorded zero network or API requests and zero provider requests.
+
+## Migration and recovery
+
+Migrations 0193–0196 passed fresh migration after the full released sequence and repeat application. A separate populated clone took the four migrations atomically twice, then exercised a pre-use schema rollback and reapplied them. All 15 pre-existing row counts and sorted-record digests matched after both passes and rollback. The guards included seven Worlds, 5,758 wrestlers, 552 contracts, one historical offer, 24 shows, 84 results, 20 segments, 23 resolutions, four title reigns, 23 programmes, three faction memberships (active and historical), one authored turn, one prior persona, one purchased poster entitlement and 165 ledger entries. Legacy stables and programmes retained empty new role and linkage fields. The released app also certified an ordinary two-promotion week against the expanded schema on a separate clone.
+
+Pre-use schema recovery removes faction evidence and its programme link, the faction indexes and role column, the Gimmick Lab and curveball receipt tables, and the promise cadence index in reverse order. Use a compatibility build or a forward repair once Phase 2 records exist. Completed receipts and booked Faction Wars must survive any future recovery. Rehearsals were disposable local PostgreSQL 16. Billed Neon traffic, storage and real provider usage require separate evidence.
+
+## Verification
+
+- The integrated workflow completed 230 successful steps on the exact application SHA, including Chromium, authenticated host smoke, signed two-manager journeys and purchased cosmetics, full PostgreSQL, mixed human and AI programmes, and 52-week certification. [Integrated workflow](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47095784538).
+- Local exact application typecheck, production web build, 15 approved media checks, 95 original Legends checks, 1,388 domain tests with 246 database-gated skips and four toolkit tests passed. The final fixture rerun passed all 253 PostgreSQL tests with zero skips, then the signed Phase 2 journey passed with the explicit career-profile assertions.
+- The independent local 52-week fixture certified all 52 weeks. The four 156-week runs cover weeks 13, 52 and 156 as shown above. [Authentic Genesis import and certification](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47095773015).
+
+Rerun the signed fixture with `npm run ppw -- playtest promoters-cut2-backstage.spec.ts` after a production web build against migrated loopback PostgreSQL. Use `npm run ppw -- verify three-years` with `PPW_BALANCE_WEEKS=156`, `PPW_BALANCE_OVERNESS=1` and the selected seed. Set `PPW_BALANCE_COMPANIES=8` for stock or `PPW_BALANCE_GENESIS` to the matching original export. The reporter now emits aggregate curveball cadence, terminal status and sponsor credits before disposing of the fixture. Follow the [toolkit workflow](../development/WORKFLOW.md) for signed databases and benchmarks.
