@@ -31,7 +31,7 @@ type Delegated={
   financial_caution:number|null;appearance_room:number|null;prefer_home:boolean|null;
   home_market_id:string|null;prestige:number|null;fan_reputation:number|null;
   rival_market_id:string|null;rival_market_awareness:number|null;
-  rival_market_cost:number|null;home_under_pressure:boolean;
+  rival_market_cost:number|null;home_under_pressure:boolean;public_tv_pressure_days:number[];
   incident:AiCardInput["incident"];
 };
 type SignedCandidate={
@@ -103,6 +103,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            p.name AS promotion_name,p.event_cadence_weeks AS cadence,p.tier,
            p.financial_distress,p.media_reach,p.home_market_id,p.ai_financial_caution AS financial_caution,
            standing.prestige,standing.fan_reputation,
+           public_tv.days AS public_tv_pressure_days,
            (SELECT jsonb_build_object('kind',i.kind,'personId',i.person_id,'partnerId',i.partner_id)
             FROM ppw_backstage_curveballs i WHERE a.status='AI_MANAGED'
              AND i.world_id=p.world_id AND i.promotion_id=p.promotion_id AND i.status='COMMITTED'
@@ -134,6 +135,13 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            (${aiRegularOffWeekSql()}) AS premium_only_week
          FROM ppw_week_continuity_assessments a
          JOIN ppw_promotions p ON p.world_id=a.world_id AND p.promotion_id=a.promotion_id
+         CROSS JOIN (
+          SELECT ARRAY(SELECT DISTINCT right(news.story_key,1)::integer
+           FROM ppw_world_news_items news WHERE news.world_id=$1 AND news.desk='OFFICIAL'
+            AND (news.year,news.week)=(($2::integer-1)+CASE WHEN $3::integer>1 THEN 1 ELSE 0 END,
+             CASE WHEN $3::integer>1 THEN $3::integer-1 ELSE 52 END)
+            AND news.story_key~'^media:.*:tv-slot-[1-7]$') AS days
+         ) public_tv
          LEFT JOIN ppw_promotion_standings standing
           ON standing.world_id=p.world_id AND standing.promotion_id=p.promotion_id
          LEFT JOIN ppw_promotion_competition competition ON competition.world_id=p.world_id
@@ -591,14 +599,16 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            const establishedPartners=[...byId.keys()].flatMap(aId=>
              (context?.partners.get(aId)??[]).filter(bId=>aId<bId)
                .map(bId=>({aId,bId})));
+           const counterProgram=d.financial_distress==="HEALTHY"&&d.contracted_day!==null&&
+            d.public_tv_pressure_days.includes(d.contracted_day);
            return chooseAiWorldCard({
               contractedDay:d.contracted_day,incident:d.incident,
              worldId:input.worldId,worldSeed:String(worlds[0]!.seed),year,week,
              promotionId,showId,roster,
              activeVenues:venueRows.map(x=>x.venue_id),bookedShows:booked,
              eventType,appearanceRoom:d.appearance_room??undefined,preferredVenueIds:preferredVenues(d),riskTolerance:profile.ai_risk_tolerance!,
-             matchQualityPreference:profile.ai_match_quality_preference!,
-             starPreference:profile.ai_star_preference!,
+             matchQualityPreference:Math.min(100,profile.ai_match_quality_preference!+(counterProgram?6:0)),
+             starPreference:Math.min(100,profile.ai_star_preference!+(counterProgram?8:0)),
              strategy:strategyFor(promotionId),creative,
              protectedProgrammePair:protectedPair(promotionId),
              recentPairs:recent.get(promotionId)??[],

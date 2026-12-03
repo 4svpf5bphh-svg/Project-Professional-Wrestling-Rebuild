@@ -16,3 +16,7 @@ A single slot evaluation allocates each broadcast up to 0.30 points or 20% of ba
 ### 3B exclusive response checkpoint — 2026-12-03
 
 Inside the established four-week approach window, an eligible outside exclusive can begin at the first legal service week. The current human employer receives a sealed World-week reply and can submit a renewal through Contracts. Existing sealed final terms handle the decision from current trust, ambitions, promotion fit and the negotiated package. Original service terms and creative rights remain binding. Both answer orders and replay passed against PostgreSQL. Signed Market UI and comparative recruitment evidence remain open.
+
+### 3C television promotion checkpoint — 2026-12-03
+
+Announce a title main event, tag showcase or mystery debut on a specific next-week television card. The public reveal contains no private cast. Delivered promises earn 2% next-show ticket demand and misses lose 2%, inside the existing shared ±3% cap. Production uses the declared amount only on the target show, and new promotions are four weeks apart. AI booking considers only published same-day announcements for this response. PostgreSQL verified mystery delivery, missed title, duplicate settlement, cooldown, the targeted charge projection and cap. Signed UI confirmed the tag showcase and its disclosed price. [Reviewed captures at four widths](../../promoters-cut-03-evidence/screens/). Season, production-cost comparison and integrated gate remain open.

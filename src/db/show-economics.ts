@@ -1,6 +1,6 @@
 import {recentPremiumCountSql} from "./premium-history-sql.js";
 import {evolvePromotionPhilosophy,type Philosophy} from "../domain/promotion-house-style.js";
-import {mediaDemandEffectSql} from "./strategic-media.js";
+import {mediaDemandEffectSql,televisionGambitCostSql} from "./strategic-media.js";
 /** Transactional original ticket/venue settlement, after certified card
  * scoring and CONTRACT_APPEARANCE_FEES, before publishing completed results.
  * Only a trusted World-locked resolver can call this. No player API.
@@ -22,7 +22,7 @@ export interface SettleShowInput{worldId:string;promotionId:string;showId:string
 export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowInput){
  const rows=await tx.query<{
   seed:string|number;market_id:string|null;show_day:number|null;event_type:EventType|null;
-  booking_class:"REGULAR"|"PREMIUM";media_demand_effect:number;partner:string|null;
+  booking_class:"REGULAR"|"PREMIUM";media_demand_effect:number;tv_promotion_cost:number;partner:string|null;
   booking_expected_demand:number|null;booking_ticket_yield:string|null;
   booking_snapshot_fingerprint:string|null;
   ticket_strategy:TicketStrategy|null;promotion_id:string;
@@ -36,6 +36,7 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
  SELECT w.seed,d.market_id,d.show_day,d.event_type,d.ticket_strategy,d.booking_class,
   d.booking_expected_demand,d.booking_ticket_yield::text,
   d.booking_snapshot_fingerprint,${mediaDemandEffectSql("d")} AS media_demand_effect,
+  ${televisionGambitCostSql("d")} AS tv_promotion_cost,
   shared.promotion_b AS partner,
   p.promotion_id,p.home_market_id,p.tier,p.media_reach,p.booking_philosophy,
   CASE WHEN d.booking_class='PREMIUM' THEN ${recentPremiumCountSql("d.world_id","d.promotion_id","($4::integer-1)*52+$5::integer-1")} END AS recent_premium,
@@ -181,7 +182,7 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
  const productionBudget=eventProductionBudget(x.tier,x.event_type,original.venueCost,
   Math.round(Math.min(x.capacity,expectedDemand)*Number(x.booking_ticket_yield)),
   Number(x.commercial_support));
- const production=staffedProductionCost(productionBudget,employee).cost;
+ const production=staffedProductionCost(productionBudget,employee).cost+x.tv_promotion_cost;
  const savedProduction=original.productionCost-production;
  const quote={...original,expectedDemand,productionCost:production,
   ...(audience.ppvBuys===null?{}:{ppvRevenue}),

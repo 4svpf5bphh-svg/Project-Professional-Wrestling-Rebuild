@@ -85,6 +85,26 @@ test("signed TV offers show public airtime and seal a Wednesday bid",async({page
     FROM ppw_sealed_commercial_offers WHERE world_id=$1`);
    expect(bids).toEqual([{promotion_id:promotionId,offer_code:"BROADCAST_CIRCUIT_ONE",
     status:"PENDING",airing_day:3,airing_hour:20}]);
+   await page.goto(host.origin+"/#/industry");
+   await page.getByRole("button",{name:"Promoter Relations",exact:true}).click();
+   const relations=page.getByRole("dialog",{name:"Promoter Relations"});
+   await relations.getByRole("button",{name:"Media plays",exact:true}).click();
+   await relations.getByRole("button",{name:/^Media play/}).last().click();
+   await page.getByRole("button",{name:"Announce a tag-team showcase",exact:true}).click();
+   await relations.getByRole("button",{name:/Advertised broadcast/}).click();
+   await page.getByRole("button",{name:"Ascension · Wednesday",exact:true}).click();
+   await expect(relations.getByText(/\$450 added to production/)).toBeVisible();
+   for(const width of [320,390,430,1280]){
+    await page.setViewportSize({width,height:844});
+    await relations.getByRole("button",{name:"Make media play",exact:true}).scrollIntoViewIfNeeded();
+    expect(await relations.evaluate(dialog=>dialog.scrollWidth)).toBeLessThanOrEqual(width);
+    if(evidence)await page.screenshot({path:resolve(evidence,"tv-media-"+width+".png"),animations:"disabled"});
+   }
+   await relations.getByRole("button",{name:"Make media play",exact:true}).click();
+   await expect(relations.getByText("Due at the end of Y1 W8")).toBeVisible();
+   const announcements=await query(`SELECT promotion_id,target_show_id,production_cost
+    FROM ppw_media_plays WHERE world_id=$1`);
+   expect(announcements).toEqual([{promotion_id:promotionId,target_show_id:"tv-2",production_cost:450}]);
    expect(host.providerRequests).toBe(0);
   }finally{await other.close();await host.close();}
  }finally{await db.close();}

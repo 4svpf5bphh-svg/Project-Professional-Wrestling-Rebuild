@@ -5,13 +5,16 @@ import {applyWorldCommand} from "./world-commands.js";
 import {readHumanPartners,type PartnerScope} from "./human-promotion-partners.js";
 import {publishedShowSql} from "./published-show-sql.js";
 import type {WorldNewsStory} from "./world-news.js";
+import {isTelevisionGambit,televisionGambits,televisionGambitCost,type TelevisionGambit}
+ from "../domain/television-gambits.js";
 
 const kinds=["SURPRISE","CHALLENGE","MISDIRECTION","PUBLIC_RECORD"] as const;
-type MediaKind=typeof kinds[number];
+type MediaKind=typeof kinds[number]|TelevisionGambit;
 type MediaPlay={
  promotion_id:string;promotion_name:string;played_week:number;due_week:number;kind:MediaKind;
  a_name:string|null;b_name:string|null;evidence_show:string|null;delivered:boolean;credible_redirect:boolean;
  rival_name:string|null;evidence_name:string|null;rating:number|null;
+ target_show_id:string|null;target_day:number|null;
 };
 const validId=(id:unknown):id is string=>typeof id==="string"&&id.length>0&&id.length<=200;
 const sourceSql=`
@@ -31,35 +34,61 @@ function evidenceScope(week:number){
  const last=Math.max(0,week-1),previous=Math.max(0,week-2);
  return [Math.floor(last/52)+1,last%52+1,Math.floor(previous/52)+1,previous%52+1];
 }
+const tvDraftSql=`
+ FROM ppw_booking_drafts d
+ WHERE d.world_id=$1 AND d.promotion_id=$2 AND d.year=$3 AND d.week=$4
+  AND d.booking_class='REGULAR' AND d.status IN ('DRAFT','SUBMITTED') AND d.show_day IS NOT NULL`;
+const tvWeek=(index:number)=>[Math.floor((index+1)/52)+1,(index+1)%52+1];
+
 export async function readStrategicMedia(pool:TransactionPool,scope:PartnerScope){
  return withSqlClient(pool,async tx=>{
   const {own}=await readHumanPartners(tx,scope);
-  const recent=await tx.query<{kind:MediaKind;playedWeek:number;dueWeek:number;outcome:string|null;demandEffect:number|null}>(`
-   SELECT kind,played_week AS "playedWeek",due_week AS "dueWeek",outcome,demand_effect AS "demandEffect"
-   FROM ppw_media_plays WHERE world_id=$1 AND promotion_id=$2 AND played_week BETWEEN $3-4 AND $3
-   ORDER BY played_week DESC`,[scope.worldId,scope.promotionId,own.week_index]);
+  type Play={kind:MediaKind;playedWeek:number;dueWeek:number;outcome:string|null;demandEffect:number|null};
+  const [campaign]=await tx.query<{recent:Play[];overhead:number;tv:{id:string;name:string;day:number}[]}>(`
+   SELECT coalesce(p.weekly_fixed_overhead,0)::float8 AS overhead,
+    coalesce((SELECT jsonb_agg(jsonb_build_object('kind',m.kind,'playedWeek',m.played_week,
+     'dueWeek',m.due_week,'outcome',m.outcome,'demandEffect',m.demand_effect) ORDER BY m.played_week DESC)
+     FROM ppw_media_plays m WHERE m.world_id=$1 AND m.promotion_id=$2 AND m.played_week BETWEEN $5-4 AND $5),'[]') AS recent,
+    coalesce((SELECT jsonb_agg(to_jsonb(show)) FROM(
+     SELECT d.draft_id AS id,coalesce(d.show_name,'Weekly TV') AS name,d.show_day AS day
+     ${tvDraftSql} ORDER BY d.draft_id LIMIT 4) show),'[]') AS tv
+   FROM ppw_promotions p WHERE p.world_id=$1 AND p.promotion_id=$2
+  `,[scope.worldId,scope.promotionId,...tvWeek(own.week_index),own.week_index]);
   const sources=await tx.query<{showId:string;label:string}>(`
    SELECT s.show_id AS "showId",p.name||' · '||coalesce(d.show_name,'Premium event')||
     ' · '||round(e.average_match_rating::numeric,2)::text||' ★' AS label
    ${sourceSql} ORDER BY e.year DESC,e.week DESC,e.show_id LIMIT 18`,
    [scope.worldId,scope.promotionId,...evidenceScope(own.week_index)]);
-  return {open:own.open,revision:own.revision,weekIndex:own.week_index,recent,sources};
+  return {open:own.open,revision:own.revision,weekIndex:own.week_index,
+   recent:campaign!.recent,upcomingTv:campaign!.tv,weeklyOverhead:campaign!.overhead,sources};
  });
 }
 
 export async function submitMediaPlay(pool:TransactionPool,scope:PartnerScope&{
- requestId:string;expectedRevision:number;kind:unknown;personA?:unknown;personB?:unknown;evidenceShow?:unknown;
+ requestId:string;expectedRevision:number;kind:unknown;personA?:unknown;personB?:unknown;evidenceShow?:unknown;targetShow?:unknown;
 }){
  const {personA,personB,evidenceShow}=scope;
- if(!kinds.includes(scope.kind as MediaKind))throw Error("Choose a media play");
+ const gambit=isTelevisionGambit(scope.kind)?scope.kind:null;
+ if(!gambit&&!kinds.includes(scope.kind as typeof kinds[number]))throw Error("Choose a media play");
  const kind=scope.kind as MediaKind;
- const promise=kind==="SURPRISE"||kind==="CHALLENGE";
+ const promise=kind==="SURPRISE"||kind==="CHALLENGE"||kind==="MYSTERY_DEBUT";
  if((promise&&!validId(personA))||(kind==="CHALLENGE"&&(!validId(personB)||personA===personB))||
   (kind==="PUBLIC_RECORD"&&!validId(evidenceShow)))throw Error("Choose the subjects or certified result for this play");
  return applyWorldCommand(pool,{...scope,requiresOpenWeek:true,commandType:"SUBMIT_MEDIA_PLAY",
   execute:async tx=>{
    const {own}=await readHumanPartners(tx,scope);
    const world=scope.worldId,promo=scope.promotionId,week=own.week_index;
+   const target=gambit?(await tx.query<{day:number;cost_base:number;cash:number}>(`
+    SELECT d.show_day AS day,coalesce(p.weekly_fixed_overhead,0)::float8 AS cost_base,p.cash::float8
+    FROM ppw_promotions p JOIN ppw_worlds w ON w.world_id=p.world_id AND w.show_economics_enabled
+    JOIN (SELECT d.world_id,d.promotion_id,d.show_day ${tvDraftSql} AND d.draft_id=$5) d
+     ON d.world_id=p.world_id AND d.promotion_id=p.promotion_id
+    WHERE p.world_id=$1 AND p.promotion_id=$2 AND NOT EXISTS(SELECT FROM ppw_media_plays m
+     WHERE m.world_id=$1 AND m.promotion_id=$2 AND m.played_week BETWEEN $6-3 AND $6 AND m.target_show_id IS NOT NULL)
+    `,[world,promo,...tvWeek(week),validId(scope.targetShow)?scope.targetShow:null,week]))[0]:undefined;
+   const cost=gambit&&target?televisionGambitCost(gambit,target.cost_base):null;
+   if(gambit&&(!target||cost===null||target.cash<cost))
+    throw Error("Choose a funded television date next week. Allow four weeks between television promotions.");
    if(promise){
     const expected=kind==="CHALLENGE"?[personA,personB]:[personA];
     const valid=await tx.query<{person_id:string;booking_division:string}>(`
@@ -67,11 +96,12 @@ export async function submitMediaPlay(pool:TransactionPool,scope:PartnerScope&{
      WHERE s.world_id=$1 AND s.status='ACTIVE' AND s.person_id=ANY($4::text[])
       AND EXISTS(SELECT 1 FROM ppw_contracts c WHERE c.world_id=s.world_id AND c.person_id=s.person_id
        AND c.promotion_id=$2 AND c.status='SIGNED'
-       AND $3 BETWEEN c.start_week_index AND c.expires_week_index
+       AND $3+CASE WHEN $5 THEN 1 ELSE 0 END BETWEEN c.start_week_index AND c.expires_week_index
+       AND (NOT $5 OR c.start_week_index BETWEEN greatest(0,$3-2) AND $3+1)
        AND (c.family='EXCLUSIVE' OR c.remaining_dates>0))
       AND NOT EXISTS(SELECT 1 FROM ppw_media_plays m WHERE m.world_id=$1 AND m.promotion_id=$2
        AND m.outcome IS NULL AND m.due_week>=$3)
-      `,[world,promo,week,expected]);
+      `,[world,promo,week,expected,kind==="MYSTERY_DEBUT"]);
     if(valid.length!==expected.length||new Set(valid.map(p=>p.booking_division)).size!==1)
      throw Error("Choose eligible signed wrestlers in the same division and settle any earlier promise first");
    }
@@ -81,10 +111,12 @@ export async function submitMediaPlay(pool:TransactionPool,scope:PartnerScope&{
     if(rows.length!==1)throw Error("Choose a recent, published rival premium result");
    }
    const written=await tx.query<{played_week:number;due_week:number}>(`
-    INSERT INTO ppw_media_plays(world_id,promotion_id,played_week,due_week,kind,person_a,person_b,evidence_show)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING RETURNING played_week,due_week`,
-    [world,promo,week,week+(promise?1:0),kind,promise?personA:null,
-     kind==="CHALLENGE"?personB:null,kind==="PUBLIC_RECORD"?evidenceShow:null]);
+    INSERT INTO ppw_media_plays(world_id,promotion_id,played_week,due_week,kind,person_a,person_b,evidence_show,
+     target_show_id,target_day,production_cost)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT DO NOTHING RETURNING played_week,due_week`,
+    [world,promo,week,week+(promise||gambit?1:0),kind,promise?personA:null,
+     kind==="CHALLENGE"?personB:null,kind==="PUBLIC_RECORD"?evidenceShow:null,
+     gambit?scope.targetShow:null,target?.day??null,cost]);
    if(!written.length)throw Error("Your promotion already made its media play for this week");
    return {kind,playedWeek:week,dueWeek:written[0]!.due_week};
   }});
@@ -94,7 +126,7 @@ export async function resolveStrategicMedia(tx:SqlRows,worldId:string,year:numbe
  const index=(year-1)*52+week-1;
  const rows=await tx.query<MediaPlay>(`
   SELECT a.promotion_id,p.name AS promotion_name,a.played_week,a.due_week,a.kind,
-   first.name AS a_name,second.name AS b_name,a.evidence_show,
+   first.name AS a_name,second.name AS b_name,a.evidence_show,a.target_show_id,a.target_day,
    rival.name AS rival_name,d.show_name AS evidence_name,e.average_match_rating::double precision AS rating,
    EXISTS(SELECT 1 FROM ppw_completed_shows s JOIN ppw_completed_show_matches m USING(world_id,show_id)
     JOIN ppw_card_slots slot ON slot.world_id=m.world_id AND slot.draft_id=m.show_id AND slot.slot_id=m.match_id
@@ -111,6 +143,29 @@ export async function resolveStrategicMedia(tx:SqlRows,worldId:string,year:numbe
         WHERE side->'participants' @> jsonb_build_array(jsonb_build_object('personId',a.person_a),
          jsonb_build_object('personId',a.person_b)))
       WHEN 'MISDIRECTION' THEN slot.payload ? 'championshipId' ELSE false END
+   ) OR EXISTS(
+    SELECT FROM ppw_completed_shows s JOIN ppw_booking_drafts booked
+     ON booked.world_id=s.world_id AND booked.draft_id=s.show_id
+    JOIN ppw_show_economics tv ON tv.world_id=s.world_id AND tv.show_id=s.show_id AND tv.audience_format='TV'
+    WHERE s.world_id=a.world_id AND s.promotion_id=a.promotion_id AND s.show_id=a.target_show_id
+     AND booked.show_day=a.target_day AND s.year=$2 AND s.week=$3 AND CASE a.kind
+     WHEN 'TV_TITLE' THEN EXISTS(
+      SELECT FROM ppw_completed_show_matches m JOIN ppw_card_slots slot
+       ON slot.world_id=m.world_id AND slot.draft_id=m.show_id AND slot.slot_id=m.match_id
+      WHERE m.world_id=s.world_id AND m.show_id=s.show_id
+       AND nullif(slot.payload->>'championshipId','') IS NOT NULL
+       AND m.position=(SELECT max(last_match.position) FROM ppw_completed_show_matches last_match
+        WHERE last_match.world_id=m.world_id AND last_match.show_id=m.show_id))
+     WHEN 'TV_SHOWCASE' THEN tv.average_match_rating>=3 AND (
+      SELECT count(*) FROM ppw_completed_show_matches m JOIN ppw_card_slots slot
+       ON slot.world_id=m.world_id AND slot.draft_id=m.show_id AND slot.slot_id=m.match_id
+      WHERE m.world_id=s.world_id AND m.show_id=s.show_id AND slot.payload->>'family'='TEAMS')>=2
+     WHEN 'MYSTERY_DEBUT' THEN EXISTS(
+      SELECT FROM ppw_completed_show_segments segment JOIN ppw_card_slots slot
+       ON slot.world_id=segment.world_id AND slot.draft_id=segment.show_id AND slot.slot_id=segment.slot_id
+      WHERE segment.world_id=s.world_id AND segment.show_id=s.show_id AND segment.kind='DEBUT'
+       AND segment.authored_outcome='HAPPENS' AND slot.payload->'actorIds' @> jsonb_build_array(a.person_a))
+     ELSE false END
    ) AS delivered,
    CASE WHEN a.kind='MISDIRECTION' THEN EXISTS(
     SELECT 1 FROM ppw_completed_shows s JOIN ppw_completed_match_report_facts fact USING(world_id,show_id)
@@ -133,6 +188,22 @@ export async function resolveStrategicMedia(tx:SqlRows,worldId:string,year:numbe
     certainty:desk==="OFFICIAL"?"CONFIRMED":"SPECULATION",promotionId:row.promotion_id,
     promotionName:row.promotion_name,showId,title:title.slice(0,240),summary:summary.slice(0,600),sourceKind:"EVENT"});
   };
+  if(isTelevisionGambit(row.kind)){
+   const weekday=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][row.target_day!-1];
+   const gambit=televisionGambits[row.kind];
+   if(row.played_week===index)story("tv-slot-"+row.target_day,"OFFICIAL",
+    row.promotion_name+" "+gambit.headline,"The promotion put the word out for next "+weekday+"'s broadcast.");
+   if(row.due_week===index){
+    story("verdict","OFFICIAL",row.delivered?row.promotion_name+" delivers its TV special":
+     row.promotion_name+" misses its television promise",row.delivered?
+     row.kind==="MYSTERY_DEBUT"?row.a_name+" made the advertised debut.":
+      "The certified broadcast delivered the announced card.":
+     "The advertised attraction did not take place as announced.",row.delivered?row.target_show_id!:"");
+    outcomes.push({promotion:row.promotion_id,played:row.played_week,
+     outcome:row.delivered?"DELIVERED":"MISSED",effect:row.delivered?2:-2});
+   }
+   continue;
+  }
   if(row.kind==="PUBLIC_RECORD"){
    if(row.rating!==null){
     story("record","OFFICIAL",row.promotion_name+" points to "+row.rival_name+"'s PPV results",
@@ -187,4 +258,11 @@ export function mediaDemandEffectSql(draft:string){
    AND m.promotion_id=${draft}.promotion_id AND m.effect_week=${week} AND m.demand_effect<>0),0)
   + coalesce((SELECT sum(r.demand_effect) FROM ppw_press_reactions r WHERE r.world_id=${draft}.world_id
    AND r.promotion_id=${draft}.promotion_id AND r.effect_week=${week}),0)))::integer ELSE 0 END`;
+}
+
+export function televisionGambitCostSql(draft:string){
+ return `coalesce((SELECT m.production_cost FROM ppw_media_plays m
+  WHERE m.world_id=${draft}.world_id AND m.promotion_id=${draft}.promotion_id
+   AND m.played_week=(${draft}.year-1)*52+${draft}.week-2 AND m.target_show_id=${draft}.draft_id
+   AND ${draft}.booking_class='REGULAR'),0)`;
 }

@@ -2,6 +2,7 @@ import {mountSharedSupershow,type SharedSupershowPort} from "./shared-supershow.
 import type {readStrategicMedia} from "../db/strategic-media.js";
 import type {readTalentSharing} from "../db/talent-sharing.js";
 import {createChoiceDialog} from "./choice-dialog.js";
+import {isTelevisionGambit,televisionGambits,televisionGambitCost} from "../domain/television-gambits.js";
 import "./promoter-relations.css";
 
 type Relations=Awaited<ReturnType<typeof readTalentSharing>>;
@@ -111,6 +112,7 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
  let sharedMounted=false;
  let media:Awaited<ReturnType<typeof readStrategicMedia>>|undefined;
  let mediaKind="";
+ let televisionTarget="";
  let subjectA:TalentChoice|undefined;
  let subjectB:TalentChoice|undefined;
  let evidenceShow="";
@@ -125,7 +127,7 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
   busy=true;error="";render();
   try{
    const outcome=await port.playMedia({kind:mediaKind,personA:subjectA?.personId,
-    personB:subjectB?.personId,evidenceShow},media.revision,crypto.randomUUID());
+    personB:subjectB?.personId,evidenceShow,targetShow:televisionTarget},media.revision,crypto.randomUUID());
    if(outcome.status==="STALE")error="The World changed. Review your media play before trying again.";
    media=await port.loadMedia();
   }catch(e){error=e instanceof Error?e.message:"Media play could not be saved";}
@@ -136,7 +138,9 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
   body.append(element("h3","Media plays"));
   if(!media){body.append(busy?element("p","Opening the press desk…"):button("Retry",()=>void showMedia()));return;}
   const labels:{[kind:string]:string}={SURPRISE:"Plant buzz about a surprise win",CHALLENGE:"Issue a match challenge",
-   MISDIRECTION:"Plant a title-match rumour",PUBLIC_RECORD:"Cite a rival’s certified PPV"};
+   MISDIRECTION:"Plant a title-match rumour",PUBLIC_RECORD:"Cite a rival’s certified PPV",
+   TV_TITLE:televisionGambits.TV_TITLE.label,TV_SHOWCASE:televisionGambits.TV_SHOWCASE.label,
+   MYSTERY_DEBUT:televisionGambits.MYSTERY_DEBUT.label};
   for(const play of media.recent){
    const row=element("article");
    row.append(element("strong",labels[play.kind]??play.kind),element("p",
@@ -146,17 +150,30 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
    body.append(row);
   }
   if(!media.open||media.recent.some(p=>p.playedWeek===media!.weekIndex))return;
+  const tvReady=!!media.upcomingTv?.length&&!media.recent.some(p=>isTelevisionGambit(p.kind)&&
+   p.playedWeek>media!.weekIndex-4);
   body.append(createChoiceDialog("Media play",mediaKind,Object.entries(labels)
+   .filter(([value])=>tvReady||!isTelevisionGambit(value))
    .map(([value,label])=>({value,label})),value=>{mediaKind=value;render();},busy));
   if(!mediaKind)return;
-  if(mediaKind==="SURPRISE"||mediaKind==="CHALLENGE"){
-   body.append(element("p",mediaKind==="SURPRISE"?
+  const tvPlay=isTelevisionGambit(mediaKind)?mediaKind:null;
+  if(tvPlay){
+   if(!tvReady)return;
+   const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+   body.append(createChoiceDialog("Advertised broadcast",televisionTarget,media.upcomingTv
+    .map(show=>({value:show.id,label:show.name+" · "+days[show.day-1]})),id=>{televisionTarget=id;render();},busy),
+    element("p",televisionGambits[tvPlay].delivery),
+    element("p",currency(televisionGambitCost(tvPlay,media.weeklyOverhead))+
+     " added to production when the show runs. Delivery adds 2% demand to your next regular show. Missing the promise costs 2%."));
+  }
+  if(mediaKind==="SURPRISE"||mediaKind==="CHALLENGE"||mediaKind==="MYSTERY_DEBUT"){
+   if(mediaKind!=="MYSTERY_DEBUT")body.append(element("p",mediaKind==="SURPRISE"?
     "Deliver a certified win by the end of next week. Delivery boosts demand by 3%. A missed promise costs 3%.":
     "Book the two wrestlers against each other by the end of next week. Delivery boosts demand by 3%. A missed promise costs 3%."));
-   const subjects=mediaKind==="SURPRISE"?[1]:[1,2];
+   const subjects=mediaKind==="CHALLENGE"?[1,2]:[1];
    for(const position of subjects){
     const subject=position===1?subjectA:subjectB;
-    const group=element("fieldset");group.append(element("legend","Wrestler "+position),
+    const group=element("fieldset");group.append(element("legend",mediaKind==="MYSTERY_DEBUT"?"Private debut choice":"Wrestler "+position),
      ...(subject?[element("strong",subject.name)]:[]),
      ...chooseWrestler(view.own.id,view.own.name,choice=>{
       if(position===1)subjectA=choice;else subjectB=choice;
@@ -166,14 +183,15 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
    }
   }else if(mediaKind==="MISDIRECTION")body.append(element("p",
    "Dirt Sheets treats this as kayfabe speculation. A title match or a four-star diversion earns 1% demand. An exposed tease costs 1%."));
-  else {
+  else if(mediaKind==="PUBLIC_RECORD"){
    body.append(element("p","Use a recent public PPV below 3 stars. A substantiated claim earns 1% demand."));
    if(media.sources.length)body.append(createChoiceDialog("Certified PPV",evidenceShow,
     media.sources.map(s=>({value:s.showId,label:s.label})),id=>{evidenceShow=id;render();},busy));
    else body.append(element("p","No eligible public results this week."));
   }
   const publish=button("Make media play",()=>void publishMedia());
-  publish.disabled=busy||(mediaKind==="SURPRISE"&&!subjectA)||
+  publish.disabled=busy||((mediaKind==="SURPRISE"||mediaKind==="MYSTERY_DEBUT")&&!subjectA)||
+   (!!tvPlay&&!media.upcomingTv.some(show=>show.id===televisionTarget))||
    (mediaKind==="CHALLENGE"&&(!subjectA||!subjectB||subjectA.personId===subjectB.personId))||
    (mediaKind==="PUBLIC_RECORD"&&!evidenceShow);
   body.append(publish);
