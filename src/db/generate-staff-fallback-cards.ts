@@ -1,3 +1,4 @@
+import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {aiRegularOffWeekSql} from "./premium-only-week.js";
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
@@ -209,6 +210,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             AND c.start_week_index <= $3
             AND (c.remaining_dates>0 OR (c.family='EXCLUSIVE' AND c.remaining_dates IS NULL))
             AND p.status IN ('ACTIVE','INJURED') AND p.booking_division IS NOT NULL
+            AND NOT ${incidentRestrictedSql("p.world_id","p.person_id","$3")}
             AND NOT EXISTS (SELECT 1 FROM ppw_contracts x
                  WHERE x.world_id=c.world_id AND x.person_id=c.person_id
                    AND x.promotion_id<>c.promotion_id AND x.status='SIGNED'

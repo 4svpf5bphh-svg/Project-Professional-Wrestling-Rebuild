@@ -119,7 +119,9 @@ export async function validateConfirmedFactionWars(tx:SqlRows,worldId:string,yea
  JOIN ppw_promotions p ON p.world_id=d.world_id AND p.promotion_id=d.promotion_id AND p.lifecycle='ACTIVE'
  WHERE d.world_id=$1 AND d.year=$2 AND d.week=$3 AND slot.kind='MATCH'
  AND slot.payload->>'stipulation'='FACTION_WAR'
- AND (d.status='SUBMITTED' OR (d.status='DRAFT' AND d.lock_ready_fingerprint IS NOT NULL))
+ AND d.status IN ('DRAFT','SUBMITTED')
+ AND NOT EXISTS(SELECT 1 FROM ppw_playtest_dark_weeks dark WHERE dark.world_id=d.world_id
+  AND dark.promotion_id=d.promotion_id AND dark.year=d.year AND dark.week=d.week)
  ORDER BY d.promotion_id,d.draft_id,slot.position LIMIT 20001`,[worldId,year,week]);
  if(rows.length>20000)throw new Error("Too many faction war matches");
  const groups=new Map<string,{payload:BookableMatch}[]>();

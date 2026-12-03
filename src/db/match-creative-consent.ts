@@ -1,3 +1,4 @@
+import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {verifyProposedTournamentFixture} from "./tournament-booking.js";
 import {guestRightExistsSql} from "./talent-sharing.js";
 import type {SqlRows} from "./world-operations.js";
@@ -137,6 +138,7 @@ export async function requestMatchCreativeConsent(pool:TransactionPool,input:{
       "FROM ppw_contracts c JOIN ppw_people p ON p.world_id=c.world_id",
       `AND p.person_id=c.person_id WHERE c.world_id=$1 AND (c.promotion_id=$2 OR ${guestRightExistsSql("c","$2","$5")})`,
       "AND c.status='SIGNED' AND c.contract_id=ANY($3::text[])",
+      `AND NOT ${incidentRestrictedSql("c.world_id","c.person_id","$5")}`,
       "AND c.person_id=ANY($4::text[]) LIMIT 101"
      ].join(" "),[input.worldId,input.promotionId,people.map(p=>p.contractId),
       people.map(p=>p.personId),showWeek]);

@@ -1,3 +1,4 @@
+import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {bookingPacingStyle,stipulatedMatchStyle} from "../simulation/legacy/show-pacing.js";
 import {effectiveHouseStyle,type HouseStyleTransition,type Philosophy} from "../domain/promotion-house-style.js";
 import {psychologyEffect,readMatchPsychology,recentStipulationEffects,
@@ -193,7 +194,8 @@ export async function previewArchivedShowMatchScoresInTransaction(
     // Past-week injuries still strictly block scoring and all new bookings.
     const persons=await tx.query<PersonRow>(
       `SELECT p.person_id,
-        CASE WHEN p.status='INJURED' AND EXISTS (
+        CASE WHEN ${incidentRestrictedSql("p.world_id","p.person_id","$3")} THEN 'TEMPORARILY_UNAVAILABLE'
+         WHEN p.status='INJURED' AND EXISTS (
          SELECT 1 FROM ppw_medical_absences medical
          WHERE medical.world_id=p.world_id AND medical.person_id=p.person_id
           AND medical.status='ACTIVE' AND medical.injured_week_index=$3)

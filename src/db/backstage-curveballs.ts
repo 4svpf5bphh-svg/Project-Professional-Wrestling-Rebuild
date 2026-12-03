@@ -117,15 +117,17 @@ export async function publishBackstageCurveballs(tx:SqlRows,worldId:string,year:
     WHERE pair.world_id=$1 AND pair.show_id=a.show_id AND pair.execution_quality>=78 AND match.crowd_response>=75
     ORDER BY match.crowd_response DESC,pair.person_a_id,pair.person_b_id LIMIT 1)
    UNION ALL
-   (SELECT CASE WHEN person.default_alignment='HEEL' AND segment.crowd_response>=82 THEN 'HEEL_BUZZ' ELSE 'MIC_BREAKOUT' END,
+   (SELECT CASE WHEN coalesce(alignment.alignment,person.default_alignment)='HEEL' AND segment.crowd_response>=82 THEN 'HEEL_BUZZ' ELSE 'MIC_BREAKOUT' END,
      person.person_id,NULL,NULL
     FROM ppw_completed_show_segments segment JOIN ppw_card_slots slot
      ON slot.world_id=segment.world_id AND slot.draft_id=segment.show_id AND slot.slot_id=segment.slot_id
     CROSS JOIN LATERAL jsonb_array_elements_text(CASE WHEN jsonb_typeof(slot.payload->'actorIds')='array' THEN slot.payload->'actorIds' ELSE '[]'::jsonb END) actor(person_id)
     JOIN ppw_people person ON person.world_id=segment.world_id AND person.person_id=actor.person_id AND person.status='ACTIVE'
+    LEFT JOIN ppw_promotion_wrestler_alignments alignment ON alignment.world_id=person.world_id AND alignment.person_id=person.person_id
+     AND alignment.promotion_id=a.promotion_id
     WHERE segment.world_id=$1 AND segment.show_id=a.show_id AND segment.authored_outcome='HAPPENS'
      AND segment.kind IN ('PROMO','INTERVIEW') AND segment.crowd_response>=80
-     AND (person.recognition<75 OR person.default_alignment='HEEL')
+     AND (person.recognition<75 OR coalesce(alignment.alignment,person.default_alignment)='HEEL')
     ORDER BY segment.crowd_response DESC,person.person_id LIMIT 1)
    UNION ALL
    (SELECT 'VETERAN_OFFER',trainee.person_id,mentor.person_id,NULL

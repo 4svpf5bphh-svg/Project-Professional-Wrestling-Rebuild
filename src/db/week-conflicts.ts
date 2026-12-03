@@ -1,3 +1,4 @@
+import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {jointContractRightSql} from "./shared-supershow.js";
 import {guestRightExistsSql,guestRightSql} from "./talent-sharing.js";
 import {noRegularShowRequiredSql,premiumOnlyWeekSql} from "./premium-only-week.js";
@@ -217,7 +218,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
       exclusive_elsewhere:boolean;
     }>(
       `SELECT (req.position-1)::integer AS request_position,
-           p.status AS person_status,p.weekly_service_capacity,
+           CASE WHEN ${incidentRestrictedSql("$1","req.person_id","$5")} THEN 'TEMPORARILY_UNAVAILABLE' ELSE p.status END AS person_status,p.weekly_service_capacity,
            c.status AS contract_status,c.family,c.remaining_dates,c.expires_week_index,
            guest.remaining AS guest_remaining,
            CASE WHEN c.promotion_id<>req.promotion_id THEN ${jointContractRightSql("c","req.promotion_id","req.show_id")} END AS joint_right,
