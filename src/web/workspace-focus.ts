@@ -90,12 +90,13 @@ export function consumeProgrammeBookingFocus(worldId:string,promotionId:string){
  */
 export type TitleChallengeFocus={worldId:string;promotionId:string;
  championshipId:string;holderId:string;holderName:string;
- challengerId:string;challengerName:string;source?:"PROMISE"};
+ challengerId:string;challengerName:string;source?:"PROMISE";titleOpportunityId?:string;titleOpportunityDefence?:true};
 let pendingTitleChallenge:TitleChallengeFocus|null=null;
 export function clearTitleChallengeFocus(){pendingTitleChallenge=null;}
 export function queueTitleChallengeFocus(focus:TitleChallengeFocus){
- if(Object.values(focus).some(x=>typeof x!=="string"||
-  !x.trim()||x.length>200)||focus.holderId===focus.challengerId)return;
+ const {titleOpportunityDefence,...identity}=focus;
+ if(Object.values(identity).some(x=>typeof x!=="string"||!x.trim()||x.length>200)||
+  focus.holderId===focus.challengerId||titleOpportunityDefence&& !focus.titleOpportunityId)return;
  pendingTitleChallenge=focus;
 }
 export function consumeTitleChallengeFocus(worldId:string,promotionId:string):
@@ -104,7 +105,7 @@ export function consumeTitleChallengeFocus(worldId:string,promotionId:string):
  return focus&&focus.worldId===worldId&&focus.promotionId===promotionId?{
   championshipId:focus.championshipId,holderId:focus.holderId,
   holderName:focus.holderName,challengerId:focus.challengerId,
-  challengerName:focus.challengerName,source:focus.source
+  challengerName:focus.challengerName,source:focus.source,titleOpportunityId:focus.titleOpportunityId,titleOpportunityDefence:focus.titleOpportunityDefence
  }:null;
 }
 // Private, one-use route from a wrestler dossier to a genuine unfinished card.

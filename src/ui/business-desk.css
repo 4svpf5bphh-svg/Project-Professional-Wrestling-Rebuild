@@ -660,3 +660,7 @@ html[data-ppw-screen=ratings-war] #game .ppw-ratings-war-return{display:none}
 .ppw-house-style-row[data-style=entertainment] input[type=range]{accent-color:#e8bd69}
 .ppw-house-style-row[data-style=traditional] input[type=range]{accent-color:#9bb7e5}
 .ppw-house-style-row[data-style=alternative] input[type=range]{accent-color:#c5a0e8}
+
+#game .ppw-board-mandate{display:grid;gap:10px;margin-block:12px}
+#game .ppw-board-mandate h3,#game .ppw-board-mandate p{margin:0}
+#game .ppw-board-mandate progress{width:100%;accent-color:#e7bc69}

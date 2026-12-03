@@ -7,7 +7,7 @@ import type {TournamentFormat,TournamentSize} from "./tournament-bracket.js";
 export type TournamentHistoryRow={
  tournamentId:string;name:string;division:"MEN"|"WOMEN";
  status:"ACTIVE"|"COMPLETE"|"CANCELLED";entrantsCount:TournamentSize;format?:TournamentFormat;
- createdWeekIndex:number;winnerPersonId:string|null;winnerName:string|null;
+ createdWeekIndex:number;seriesId?:string|null;winnerPersonId:string|null;winnerName:string|null;
  finalResolvedWeekIndex:number|null;finalRatingStars:number|null;
 };
 export type TournamentHeritage={
@@ -32,7 +32,7 @@ export function tournamentHeritage(rows:readonly TournamentHistoryRow[]):Tournam
  const ordered=[...rows].sort((a,b)=>b.createdWeekIndex-a.createdWeekIndex||
   b.tournamentId.localeCompare(a.tournamentId));
  for(const t of ordered){
-  const k=tournamentSeriesKey(t.name,t.division)+(t.format&&t.format!=="SINGLES_ELIMINATION"?":"+t.format:"");
+  const k=t.seriesId??tournamentSeriesKey(t.name,t.division)+(t.format&&t.format!=="SINGLES_ELIMINATION"?":"+t.format:"");
   const group=grouped.get(k)??[];
   group.push(t);grouped.set(k,group);
  }

@@ -4,6 +4,7 @@
  * report facts. Nothing is inferred from booked-but-unplayed cards, future
  * brand importance, audience popularity or Groq commentary.
  */
+import {reignPeopleSql} from "./interim-championships.js";
 import type {SqlRows} from "./world-operations.js";
 export async function settleWorldHeritage(tx:SqlRows,worldId:string,
  year:number,week:number):Promise<{applied:boolean}>{
@@ -25,6 +26,10 @@ export async function settleWorldHeritage(tx:SqlRows,worldId:string,
     SUM(0.45+
       CASE WHEN facts.rating_stars>=3.5 THEN 0.65 ELSE 0 END+
       CASE WHEN x.title_changed THEN 0.4 ELSE 0 END+
+      CASE WHEN x.unification_defences IS NOT NULL AND facts.rating_stars>=3.5 THEN
+       least(0.80,0.25*x.unification_defences+
+        CASE WHEN facts.programme_signal='HOT_PROGRAMME' THEN 0.35 ELSE 0 END)
+       ELSE 0 END+
       CASE WHEN bout.position=(SELECT max(other.position)
         FROM ppw_completed_show_matches other
         WHERE other.world_id=bout.world_id AND other.show_id=bout.show_id)
@@ -43,22 +48,34 @@ export async function settleWorldHeritage(tx:SqlRows,worldId:string,
     CASE WHEN activity.merit IS NOT NULL THEN
       least(2.2,activity.merit)::double precision
      WHEN c.last_contest_week_index IS NOT NULL
-      AND $4-c.last_contest_week_index>8 THEN -0.18::double precision
+      AND NOT exempt.active AND $4-c.last_contest_week_index-c.defence_exempt_weeks>8 THEN -0.18::double precision
      ELSE 0::double precision END AS delta,
-    (activity.merit IS NOT NULL) AS competed
+    (activity.merit IS NOT NULL) AS competed,
+    CASE WHEN activity.merit IS NOT NULL THEN 0
+     WHEN exempt.active AND c.last_contest_week_index IS NOT NULL THEN c.defence_exempt_weeks+1
+     ELSE c.defence_exempt_weeks END AS exempt_weeks
    FROM ppw_championships c
    LEFT JOIN certified activity ON activity.promotion_id=c.promotion_id
     AND activity.championship_id=c.championship_id
+   LEFT JOIN ppw_championship_reigns r ON (r.world_id,r.promotion_id,r.championship_id,r.reign_id)=
+    (c.world_id,c.promotion_id,c.championship_id,c.current_reign_id)
+   CROSS JOIN LATERAL (SELECT c.current_reign_id IS NOT NULL AND (
+    EXISTS(SELECT FROM ppw_playtest_dark_weeks off WHERE
+     (off.world_id,off.promotion_id,off.year,off.week)=(c.world_id,c.promotion_id,$2,$3))
+    OR EXISTS(SELECT FROM ppw_medical_absences med WHERE med.world_id=c.world_id
+     AND med.person_id=ANY(${reignPeopleSql("r")}) AND med.injured_week_index<$4 AND med.cleared_week_index>$4)
+   ) AS active) exempt
    WHERE c.world_id=$1 AND c.status='ACTIVE'
   )
   UPDATE ppw_championships c SET
    prestige=round(greatest(0::numeric,least(100::numeric,
     (c.prestige+m.delta)::numeric)),2)::double precision,
-   last_prestige_change=m.delta,
+   last_prestige_change=m.delta,defence_exempt_weeks=m.exempt_weeks,
    last_contest_week_index=CASE WHEN m.competed THEN $4
     ELSE c.last_contest_week_index END
   FROM merits m WHERE c.world_id=m.world_id AND c.promotion_id=m.promotion_id
-   AND c.championship_id=m.championship_id
+   AND c.championship_id=m.championship_id AND
+    (m.delta<>0 OR c.last_prestige_change<>0 OR m.competed OR c.defence_exempt_weeks<>m.exempt_weeks)
  `,[worldId,year,week,index]);
  // Event heritage counts an edition ONLY when the linked show was truly
  // completed. A skipped scheduled edition cools the brand slightly.

@@ -208,6 +208,8 @@ export async function mountChampionshipsPage(root:HTMLElement,scope:Scope,
   createChampionship:({requestId,expectedRevision,name,kind})=>
    call("createChampionship",{requestId,expectedRevision,name,kind}),
   vacateChampionship:input=>call("vacateChampionship",input),
+  changeInterimTitle:input=>call("changeInterimTitle",input),
+  setChampionshipHeritage:input=>call("setChampionshipHeritage",input),
   loadTournaments:tournamentId=>call("tournaments",tournamentId?{tournamentId}:{}),
   createTournament:input=>call("createTournament",input),
   replaceEntrant:input=>call("replaceTournamentEntrant",input),
@@ -442,6 +444,8 @@ function businessPort(root:HTMLElement,scope:Scope,
   requestBroadcastDay:input=>call("requestBroadcastDay",input),
   setSpendingPlan:input=>call("setSpendingPlan",{...input}),
   setSportingGoal:input=>call("setSportingGoal",input),
+  setBoardMandate:input=>call("setBoardMandate",input),
+  acceptCareerMove:input=>call("acceptCareerMove",input),
   setHouseStyle:input=>call("setHouseStyle",input),
   previewRestructure:()=>call("previewRestructure"),
   restructure:input=>call("restructurePromotion",input),
@@ -575,7 +579,8 @@ export function mountRosterPage(root:HTMLElement,scope:Scope){
 }
 export function mountCareerPage(root:HTMLElement,scope:Scope){
  const call=createCardClient(scope);
- return mountCareerDesk(root,{directory:filter=>call("wrestlerDirectory",{filter}),profile:personId=>call("wrestlerProfile",{personId}),save:input=>call("saveCareerProject",input),dossier:personId=>openWrestlerDossier(root,scope,call,personId)});
+ return mountCareerDesk(root,{dojo:()=>call("dojo"),changeDojo:input=>call("changeDojo",input),
+  directory:filter=>call("wrestlerDirectory",{filter}),profile:personId=>call("wrestlerProfile",{personId}),save:input=>call("saveCareerProject",input),dossier:personId=>openWrestlerDossier(root,scope,call,personId)});
 }
 export function mountTalentMarketPage(root:HTMLElement,scope:Scope){
  const call=createCardClient(scope);

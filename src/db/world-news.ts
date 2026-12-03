@@ -1,3 +1,4 @@
+import {industryEraAt} from "../domain/industry-era.js";
 import {narrateCertifiedMatchBeats,type MatchBeat} from "../domain/certified-match-beats.js";
 import {resolveStrategicMedia} from "./strategic-media.js";
 import {recordPublicCareerAnnouncements} from "./public-career-commitment.js";
@@ -418,18 +419,26 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
 export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:number,week:number){
  if(!worldId||worldId.length>200||!Number.isSafeInteger(year)||year<1||
   !Number.isSafeInteger(week)||week<1||week>52)throw new Error("Invalid World news week");
- const certified=await tx.query<{certified_promotions:number}>(`
-  SELECT seal.certified_promotions FROM ppw_week_resolution_seals seal
+ const certified=await tx.query<{certified_promotions:number;seed:string|number}>(`
+  SELECT seal.certified_promotions,w.seed FROM ppw_week_resolution_seals seal
   JOIN ppw_worlds w ON w.world_id=seal.world_id AND w.phase='RESOLVING'
    AND w.year=seal.year AND w.week=seal.week
   WHERE seal.world_id=$1 AND seal.year=$2 AND seal.week=$3`,[worldId,year,week]);
  if(certified.length!==1||certified[0]!.certified_promotions<1)
   throw new Error("World news cannot precede certification");
+ const weekIndex=(year-1)*52+week-1;
+ const era=industryEraAt(certified[0]!.seed,weekIndex);
  const begun=await tx.query<{world_id:string;media:boolean}>(`
+  WITH era_record AS (
+   INSERT INTO ppw_industry_eras(world_id,started_week_index,recorded_week_index,ends_week_index,trend,climate_basis_points)
+   SELECT $1::text,$4::integer,$5::integer,$6::integer,$7::text,$8::smallint
+   WHERE NOT EXISTS(SELECT FROM ppw_industry_eras WHERE world_id=$1 AND started_week_index=$4)
+   ON CONFLICT DO NOTHING
+  )
   INSERT INTO ppw_world_news_weeks(world_id,year,week)
   VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING world_id, EXISTS(
    SELECT 1 FROM ppw_media_plays m WHERE m.world_id=$1 AND m.outcome IS NULL
-    AND m.due_week BETWEEN ($2-1)*52+$3-1 AND ($2-1)*52+$3) AS media`,[worldId,year,week]);
+    AND m.due_week BETWEEN ($2-1)*52+$3-1 AND ($2-1)*52+$3) AS media`,[worldId,year,week,era.start,weekIndex,era.end,era.trend,era.climate]);
  if(!begun.length)return {published:false,awards:0,stories:0};
  const shows=await tx.query<Broadcast>(`
   SELECT c.show_id,c.promotion_id,p.name AS promotion_name,
@@ -477,7 +486,8 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
    ORDER BY a.show_id,a.position LIMIT 3001`,[worldId,year,week]);
  const changes=await tx.query<{show_id:string;slot_id:string;title_name:string;championship_id:string;
    winner_name:string|null;prior_reign_id:string|null;prior_holder_name:string|null}>(`
-   SELECT x.show_id,x.slot_id,x.championship_id,t.name AS title_name,x.prior_reign_id,
+   SELECT x.show_id,x.slot_id,x.championship_id,
+    CASE WHEN x.contest_kind='INTERIM' THEN 'Interim '||t.name ELSE t.name END AS title_name,x.prior_reign_id,
     coalesce(person.name,team.name) AS winner_name,
     coalesce(previous_person.name,previous_team.name) AS prior_holder_name
    FROM ppw_completed_shows c

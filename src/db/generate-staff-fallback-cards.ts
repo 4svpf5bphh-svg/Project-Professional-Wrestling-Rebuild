@@ -456,6 +456,33 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       const titleReserved=(promotionId:string,title:{championshipId:string;holderId:string|null})=>
        title.holderId!==null&&stories.get(promotionId)?.some(programme=>
         title.championshipId===programme.championshipId&&title.holderId===programme.sideB[0]);
+      const interimChallengers=(promotionId:string,roster:readonly AiRosterCandidate[],
+       premium:boolean):AiFeaturedPair[]=>{
+       const people=new Map(roster.map(person=>[person.personId,person]));
+       return (context?.interimSingles.get(promotionId)??[]).flatMap<AiFeaturedPair>(title=>{
+        if(!titleAvailable(promotionId,title.championshipId))return [];
+        const {holderId,championshipId,heat,linealId}=title;
+        const holder=holderId?people.get(holderId):null;
+        const lineal=people.get(linealId);
+        if(title.unificationOpen&&holder&&lineal&&holder.bookingDivision===lineal.bookingDivision)
+         return [{aId:holder.personId,bId:lineal.personId,holderId:holder.personId,
+          kind:"SINGLES_TITLE",championshipId,heat,championshipContest:"UNIFICATION"}];
+        if(!premium&&(duePremium.has(promotionId)||holderId!==null&&weekIndex%4!==0))return [];
+        const eligible=roster.filter(person=>person.personId!==linealId&&
+         (!title.bookingDivision||person.bookingDivision===title.bookingDivision));
+        if(holderId===null){
+         const pair=inauguralPair(eligible,title.bookingDivision);
+         return pair?[{...pair,kind:"VACANT_SINGLES_TITLE",championshipId,heat,championshipContest:"INTERIM"}]:[];
+        }
+        if(!holder)return [];
+        const challenger=chooseAiTitleChallenger({
+         roster:eligible,holderId,championshipId,worldSeed:String(worlds[0]!.seed),promotionId,year,week,
+         recentPairs:recent.get(promotionId)??[],recentResults:context?.recentSingles.get(promotionId)??[]
+        });
+        return challenger?[{aId:holderId,bId:challenger.personId,holderId,
+         kind:"SINGLES_TITLE",championshipId,heat,championshipContest:"INTERIM"}]:[];
+       });
+      };
       if(creativeContext)for(const promotionId of aiCompanyIds){
        const company=delegations.get(promotionId)!;
        const roster=aiRoster.get(promotionId)??[];
@@ -622,7 +649,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
              recentPairs:recent.get(promotionId)??[],
               recentResults:[...(context?.recentSingles.get(promotionId)??[]),
                  ...(context?.recentTags.get(promotionId)??[])],
-             featuredPairs:[...challengers,...rivals],
+             featuredPairs:[...interimChallengers(promotionId,roster,false),...challengers,...rivals],
              establishedPartners,
              establishedTeams:context?.teams,separatedTagPairs:separations.get(promotionId),
              tagTitles:context?.tagChampionships.get(promotionId)?.filter(t=>titleAvailable(promotionId,t.championshipId)),
@@ -732,7 +759,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           recentPairs:recent.get(promotionId)??[],
              recentResults:[...(context?.recentSingles.get(promotionId)??[]),
                 ...(context?.recentTags.get(promotionId)??[])],
-          featuredPairs:[...titleChallenges,
+          featuredPairs:[...interimChallengers(promotionId,roster,true),...titleChallenges,
            ...(context?.programmes.get(promotionId)??[])],
           establishedTeams:context?.teams,separatedTagPairs:separations.get(promotionId),
           establishedPartners:roster.flatMap(p=>
@@ -784,7 +811,10 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           showId:string;slotId:string;position:number;kind:"MATCH"|"SEGMENT";
           payload:Record<string,unknown>;programmeId?:string;payoff?:ProgrammePayoff;
         }>(show=>show.matches?
-          [...show.matches.map((match,index)=>({
+          [...show.matches.map((match,index)=>{
+            const rule=match.championshipId?context?.titleRules.get(show.promotionId)?.get(match.championshipId):null;
+            const finish=rule==="TIMED_PURE"&&match.plannedFinish==="PROTECTED_FINISH"?"CLEAN_PIN":match.plannedFinish;
+            return ({
             showId:show.showId,slotId:"ai-"+(match.matchType==="TAG"?"tag":"singles")+"-"+
               String(index+1).padStart(2,"0"),
             kind:"MATCH" as const,programmeId:match.programmeId,payoff:match.creativePayoff,
@@ -794,14 +824,16 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
               ...(match.sides?{family:match.family??"TEAMS",sides:match.sides,
                 scriptedWinnerSide:match.scriptedWinnerSide}:{}),
               bookingDivision:match.bookingDivision,intent:match.intent,
-              plannedFinish:match.plannedFinish,
-              plannedLengthMinutes:match.plannedLengthMinutes,
+              plannedFinish:finish,
+              plannedLengthMinutes:rule==="TIMED_PURE"?Math.min(20,match.plannedLengthMinutes):match.plannedLengthMinutes,
+              ...(rule==="HARDCORE"?{stipulation:"HARDCORE"}:{}),
               mainEvent:match.mainEvent,
               ...(match.programmeId?{programmeId:match.programmeId}:{}),
               ...(match.supportingProgrammeId?{supportingProgrammeId:match.supportingProgrammeId}:{}),
               ...(match.championshipId?{championshipId:match.championshipId}:{}),
+              ...(match.championshipContest?{championshipContest:match.championshipContest}:{}),
             },
-          })),...(show.angle?[{showId:show.showId,slotId:show.angle.payload.slotId,
+          });}),...(show.angle?[{showId:show.showId,slotId:show.angle.payload.slotId,
             position:show.angle.payload.position,kind:"SEGMENT" as const,programmeId:show.angle.programmeId,
             payoff:show.angle.payoff,payload:{...show.angle.payload,scriptedBy:"AI_WORLD_BOOKER"}}]:[]),
             ...(show.incidentPromo?[{showId:show.showId,slotId:show.incidentPromo.slotId,

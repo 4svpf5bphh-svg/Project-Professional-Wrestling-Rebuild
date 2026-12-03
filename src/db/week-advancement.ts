@@ -1,4 +1,7 @@
 import {closeTalentPactAfterWeek} from "./talent-sharing.js";
+import {settleDevelopmentalDojo} from "./developmental-dojo.js";
+import {settleBoardWeek} from "./board-seasons.js";
+import {settleInterimTitleCycles} from "./interim-championships.js";
 import {settleDepartedChampions} from "./championship-vacancies.js";
 import {settleCareerProjects} from "./career-project-settlement.js";
 import {startWorldUpdating} from "./world-updating.js";
@@ -59,7 +62,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
     worldId:input.worldId,playerId:"system",requestId:input.requestId,
     expectedRevision:input.expectedRevision,commandType:"ADVANCE_RESOLVED_WORLD_WEEK",
     execute:async tx=>{
-      const states=await tx.query<{year:number;week:number;phase:string;seed:string|number;projects:boolean;staffBids:boolean;aiFinals:boolean;closing_pact:boolean}>(`
+      const states=await tx.query<{year:number;week:number;phase:string;seed:string|number;projects:boolean;staffBids:boolean;aiFinals:boolean;closing_pact:boolean;interim_cycles:boolean;board_seasons:boolean;dojo:boolean}>(`
         SELECT year,week,phase,seed,EXISTS(
          SELECT 1 FROM ppw_career_projects p WHERE p.world_id=w.world_id AND NOT p.paused
         ) AS projects,EXISTS (
@@ -71,7 +74,16 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
         ) AS "aiFinals", EXISTS(
          SELECT 1 FROM ppw_talent_pacts p WHERE p.world_id=w.world_id AND p.status='ACTIVE'
           AND (p.ends_week<=(w.year-1)*52+w.week-1 OR p.cancellation_by='BOTH')
-        ) AS closing_pact FROM ppw_worlds w WHERE world_id=$1`,[input.worldId],
+        ) AS closing_pact,EXISTS(
+         SELECT FROM ppw_interim_title_cycles i WHERE i.world_id=w.world_id AND i.closed_week_index IS NULL
+         UNION ALL SELECT FROM ppw_medical_absences a WHERE a.world_id=w.world_id AND a.status='ACTIVE'
+          AND a.weeks_out>=6 AND a.cleared_week_index>=((w.year-1)*52+w.week)+5
+        ) AS interim_cycles,EXISTS(
+         SELECT FROM ppw_board_seasons b WHERE (b.world_id,b.year)=(w.world_id,w.year)
+          AND b.status IN ('ACTIVE','TURNAROUND')
+        ) AS board_seasons,EXISTS(
+         SELECT FROM ppw_dojo_enrolments d WHERE d.world_id=w.world_id AND d.status IN ('TRAINING','READY')
+        ) AS dojo FROM ppw_worlds w WHERE world_id=$1`,[input.worldId],
       );
       if(states.length!==1 || states[0]!.phase!=="RESOLVING") throw new Error("World is not resolving");
       const {year,week}=states[0]!;
@@ -191,7 +203,12 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       if(outstanding[0]!.pending)throw new Error("Contract desk negotiations must resolve before World rollover");
       // One atomic, idempotent publication of completed World news; no new cron.
       // If news publishing fails the entire Week rollover rolls back.
-      const careerDevelopment=states[0]!.projects?await settleCareerProjects(tx,input.worldId,year,week):undefined;
+      const careerDevelopment=new Map<string,import("../domain/career-project.js").CareerApproach|"DOJO">(
+       states[0]!.projects?await settleCareerProjects(tx,input.worldId,year,week):[]);
+      if(states[0]!.dojo)
+       for(const personId of await settleDevelopmentalDojo(tx,input.worldId,year,week)){
+        if(!careerDevelopment.has(personId))careerDevelopment.set(personId,"DOJO");
+       }
       await settleFactionWeek(tx,input.worldId,year,week);
       await publishCertifiedWorldNews(tx,input.worldId,year,week);
       if(states[0]!.closing_pact)await closeTalentPactAfterWeek(tx,input.worldId,weekIndex);
@@ -289,6 +306,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
        await evaluateYearEndPromotionStandings(tx,input.worldId,year,week);
        await settleAnnualPromotionScale(tx,input.worldId,year,week);
       }
+      if(states[0]!.board_seasons)await settleBoardWeek(tx,input.worldId,year,week);
       // Make the competitor a living promotion-level relationship rather
       // than a weekly TV-only selector. After Year 52 tier changes, the
       // next circuit review sees the actual promotion size. The review is
@@ -324,6 +342,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       if((weekIndex+1)%4===0||states[0]!.aiFinals)
        await queueAiMarketBids(tx,input.worldId,weekIndex,String(states[0]!.seed));
       await settleDepartedChampions(tx,input.worldId,year,week);
+      if(states[0]!.interim_cycles)await settleInterimTitleCycles(tx,input.worldId,weekIndex+1);
       await tx.query(`UPDATE ppw_contract_renewal_proposals r SET status='REJECTED'
         FROM ppw_contracts c WHERE r.world_id=$1 AND r.status='PENDING'
         AND c.world_id=r.world_id AND c.contract_id=r.contract_id

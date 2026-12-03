@@ -1,3 +1,4 @@
+import {settleTitleOpportunityDefences} from "./tournament-title-opportunity.js";
 import {afterBellMinutes} from "../domain/booking-psychology.js";
 import {premiumBookingFromMatches} from "../domain/show-audience.js";
 import {resolveMatchBeats} from "../simulation/resolve-match-beats.js";
@@ -152,6 +153,7 @@ export async function resolveCanonicalShow(
      await settleCanonicalTagTitleContests(tx,{...receipt,promotionId},
       projection.tagTitleBookings.filter(b=>(b.promotionId??receipt.promotionId)===promotionId));
    }
+   await settleTitleOpportunityDefences(tx,receipt,projection.titleOpportunityDefences);
    await settleCertifiedTournamentBouts(tx,receipt);
    // The original singles match effects were previewed but not persisted.
    await settleCanonicalSinglesCareerConsequences(tx,projection);
@@ -227,7 +229,7 @@ export async function resolveCanonicalShow(
     talent:bout.talent,programmeHeat:bout.memory?.heat,titlePrestige:bout.titlePrestige,
    })),0);
    await settleCompletedShowEconomics(tx,{
-     ...input,certifiedBooking:{
+     ...input,eraMatches:projection.audienceMatches,certifiedBooking:{
       people:[...new Set(facts.flatMap(f=>f.personIds??[]))],
       titleShare:(projection.titleBookings.length+projection.tagTitleBookings.length)/facts.length,
       headliners:billing.headliners,programmeHeat:billing.programmeHeat,

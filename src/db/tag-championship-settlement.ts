@@ -2,12 +2,15 @@
  * This is called after evidence-verified completed results, in that exact
  * World-locked transaction. No winners or team identities are guessed.
  */
+import {validateInterimContest,type InterimContestKind} from "../domain/interim-championship.js";
+import {activeInterimJoin,closeInterimTitleCycle,reignPeopleSql} from "./interim-championships.js";
 import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
 import type {SqlRows} from "./world-operations.js";
 import {isDecisiveChampionshipFinish} from "../domain/championship-finish.js";
 import type {CompletedShowReceipt} from "../domain/completed-show-receipt.js";
 export interface BookedTagTitle{
  slotId:string;championshipId:string;
+ championshipContest?:InterimContestKind;
  sides:readonly {sideId:string;personIds:readonly string[]}[];
 }
 const sorted=(ids:readonly string[])=>[...ids].sort().join("\u0000");
@@ -60,17 +63,27 @@ export async function settleCanonicalTagTitleContests(
   });
   if(ids[0]!==null&&ids[0]===ids[1])
    throw new Error("A tag team cannot challenge itself");
+  const kind=booking.championshipContest;
+  const weekIndex=(receipt.year-1)*52+receipt.week-1;
   const state=await tx.query<{division:string;reign_id:string|null;
-    team_id:string|null;status:string|null;holder_type:string|null}>(`
-   SELECT c.division,r.reign_id,r.team_id,r.status,r.holder_type
+    team_id:string|null;status:string|null;holder_type:string|null;lineal_people:string[];interim_people:string[];
+    cycle_open:boolean;unify_by_week_index:number|null;interim_defences:number|null}>(`
+   SELECT c.division,
+    CASE WHEN $4='INTERIM' THEN interim.reign_id ELSE r.reign_id END AS reign_id,
+    CASE WHEN $4='INTERIM' THEN interim.team_id ELSE r.team_id END AS team_id,
+    CASE WHEN $4='INTERIM' THEN interim.status ELSE r.status END AS status,
+    CASE WHEN $4='INTERIM' THEN interim.holder_type ELSE r.holder_type END AS holder_type,
+    ${reignPeopleSql("r")} AS lineal_people,${reignPeopleSql("interim")} AS interim_people,
+    (cycle.opened_week_index IS NOT NULL) AS cycle_open,cycle.unify_by_week_index,interim.defenses AS interim_defences
    FROM ppw_championships c
    LEFT JOIN ppw_championship_reigns r ON r.world_id=c.world_id
      AND r.promotion_id=c.promotion_id
      AND r.championship_id=c.championship_id
      AND r.reign_id=c.current_reign_id
+   ${activeInterimJoin}
    WHERE c.world_id=$1 AND c.promotion_id=$2
      AND c.championship_id=$3 AND c.status='ACTIVE'
-   FOR UPDATE OF c`,[receipt.worldId,receipt.promotionId,booking.championshipId]);
+   FOR UPDATE OF c`,[receipt.worldId,receipt.promotionId,booking.championshipId,kind??"LINEAL"]);
   const current=state[0];
   const hasChampion=current?.reign_id!=null;
   if(state.length!==1||!current||current.division!=="TAG"||
@@ -80,6 +93,9 @@ export async function settleCanonicalTagTitleContests(
    (!hasChampion&&(current.status!==null||current.holder_type!==null||
     current.team_id!==null)))
    throw new Error("A tag title bout needs its champions or a vacant belt");
+  validateInterimContest({lineal:current.lineal_people,interim:current.interim_people,
+   cycleOpen:current.cycle_open,unifyByWeekIndex:current.unify_by_week_index},
+   booking.sides.map(side=>side.personIds),kind,weekIndex);
   const winningSide=booking.sides.findIndex(s=>s.sideId===bout.actualWinnerSide);
   let winner=ids[winningSide]??null;
   const transfer=winningSide>=0&&(!hasChampion||winner!==current.team_id)&&
@@ -132,11 +148,13 @@ export async function settleCanonicalTagTitleContests(
    await tx.query(`
     INSERT INTO ppw_championship_reigns(
      world_id,promotion_id,championship_id,reign_id,holder_type,
-     team_id,status,start_week_index)
-    VALUES($1,$2,$3,$4,'TEAM',$5,'ACTIVE',$6)`,
+     team_id,status,start_week_index,reign_kind)
+    VALUES($1,$2,$3,$4,'TEAM',$5,'ACTIVE',$6,$7)`,
     [receipt.worldId,receipt.promotionId,booking.championshipId,
-     nextReign,winner,(receipt.year-1)*52+receipt.week-1]);
-   await tx.query(`
+     nextReign,winner,weekIndex,kind==="INTERIM"?"INTERIM":"LINEAL"]);
+   await tx.query(kind==="INTERIM"?`
+    UPDATE ppw_interim_title_cycles SET interim_reign_id=$4
+    WHERE world_id=$1 AND promotion_id=$2 AND championship_id=$3 AND closed_week_index IS NULL`:`
     UPDATE ppw_championships SET current_reign_id=$4
     WHERE world_id=$1 AND promotion_id=$2 AND championship_id=$3`,
     [receipt.worldId,receipt.promotionId,booking.championshipId,nextReign]);
@@ -148,14 +166,19 @@ export async function settleCanonicalTagTitleContests(
       AND reign_id=$4`,[receipt.worldId,receipt.promotionId,
      booking.championshipId,current.reign_id]);
   }
+  const unified=kind==="UNIFICATION"&&winner!==null&&isDecisiveChampionshipFinish(bout.actualFinish);
+  if(unified){
+   await closeInterimTitleCycle(tx,{...receipt,championshipId:booking.championshipId},weekIndex,"UNIFIED");
+  }
   await tx.query(`
    INSERT INTO ppw_championship_contests(world_id,promotion_id,
     championship_id,show_id,slot_id,prior_reign_id,
-    winner_team_id,winning_pair_person_ids,title_changed)
-   VALUES($1,$2,$3,$4,$5,$6,$7,$8::text[],$9)`,
+    winner_team_id,winning_pair_person_ids,title_changed,contest_kind,unification_defences)
+   VALUES($1,$2,$3,$4,$5,$6,$7,$8::text[],$9,$10,$11)`,
    [receipt.worldId,receipt.promotionId,booking.championshipId,
     receipt.showId,booking.slotId,current.reign_id,
-    winner,winnerPair,transfer]);
+    winner,winnerPair,transfer,kind??"LINEAL",
+    unified?Math.min(3,current.interim_defences??0):null]);
  }
  await tx.query(`
   INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)

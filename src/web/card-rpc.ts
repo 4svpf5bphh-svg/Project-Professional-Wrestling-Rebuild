@@ -2,8 +2,9 @@ import {TOURNAMENT_FORMATS,type TournamentFormat} from "../domain/tournament-bra
 import {readSharedSupershow,changeSharedSupershow,sharedVenueChoices,sharedTitleChoices} from "../db/shared-supershow.js";
 import {readStrategicMedia,submitMediaPlay} from "../db/strategic-media.js";
 import {changeTalentPact,readTalentSharing,searchPartnerTalent} from "../db/talent-sharing.js";
-import {replyToBackstageCurveballAsActor,setStableRoleAsActor,setSportingGoalAsActor,setPromotionHouseStyleAsActor} from "../api/world-service.js";
+import {replyToBackstageCurveballAsActor,setStableRoleAsActor,setSportingGoalAsActor,dojoAsActor,changeDojoAsActor,acceptCareerMoveAsActor,setBoardMandateAsActor,setPromotionHouseStyleAsActor} from "../api/world-service.js";
 import {isFactionRole} from "../domain/faction-development.js";
+import {isHeritageRule} from "../domain/championship-heritage-rule.js";
 import {titleVacancyReasons} from "../db/championship-vacancies.js";
 import {setSharedDarkWeekConsent} from "../db/shared-dark-week.js";
 import {isCareerApproach} from "../domain/career-project.js";
@@ -27,7 +28,7 @@ import {calendarAsActor,upsertCalendarAsActor,archiveCalendarAsActor,
  workingConnectionsAsActor,stableChoicesAsActor,stableWorkspaceAsActor,createStableAsActor,addStableMemberAsActor,
  removeStableMemberAsActor,disbandStableAsActor,
  programmeWorkspaceAsActor,startProgrammeAsActor,endProgrammeAsActor,programmeFinaleAsActor,programmeDirectionAsActor,programmeCreativeIntentAsActor,standingCreativeAgreementAsActor,
- completedShowAsActor,completedShowArchiveAsActor,publicCompletedShowAsActor,championshipsAsActor,createChampionshipAsActor,vacateChampionshipAsActor,tournamentsAsActor,createTournamentAsActor,cancelTournamentAsActor,replaceTournamentEntrantAsActor,championshipHistoryAsActor,showCardEditorAsActor,cardTalentAsActor,saveCardEditorAsActor,requestMatchConsentAsActor,markPreparedShowReadyAsActor} from "../api/world-service.js";
+ completedShowAsActor,completedShowArchiveAsActor,publicCompletedShowAsActor,championshipsAsActor,createChampionshipAsActor,setChampionshipHeritageAsActor,vacateChampionshipAsActor,changeInterimTitleAsActor,tournamentsAsActor,createTournamentAsActor,cancelTournamentAsActor,replaceTournamentEntrantAsActor,championshipHistoryAsActor,showCardEditorAsActor,cardTalentAsActor,saveCardEditorAsActor,requestMatchConsentAsActor,markPreparedShowReadyAsActor} from "../api/world-service.js";
 
 /** Framework-independent authenticated RPC router. Caller must verify the session,
  * origin, CSRF and request size before invoking. Browser-supplied actor IDs are ignored.
@@ -130,6 +131,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="promotionRecordBook")return promotionRecordBookAsActor(context,worldId,promotionId);
  if(method==="industryFeatured")return industryFeaturedAsActor(context,
   worldId,promotionId,id("targetPromotionId"));
+ if(method==="dojo")return dojoAsActor(context,worldId,promotionId);
  if(method==="business")return businessAsActor(context,worldId,promotionId);
  if(method==="previewRestructure")return previewRestructureAsActor(context,worldId,promotionId);
  if(method==="wrestlerDirectory"){
@@ -269,6 +271,16 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   outgoingId:id("outgoingId"),incomingId:id("incomingId")});
  if(method==="cancelTournament")return cancelTournamentAsActor(context,{
   worldId,promotionId,requestId,expectedRevision,tournamentId:id("tournamentId")});
+ if(method==="changeInterimTitle"){
+  if(p.action!=="OPEN"&&p.action!=="CANCEL")throw new Error("Choose an interim championship action");
+  return changeInterimTitleAsActor(context,{worldId,promotionId,requestId,expectedRevision,
+   championshipId:id("championshipId"),action:p.action});
+ }
+ if(method==="setChampionshipHeritage"){
+  if(p.rule!==null&&!isHeritageRule(p.rule))throw new Error("Choose a championship rule");
+  return setChampionshipHeritageAsActor(context,{worldId,promotionId,requestId,expectedRevision,
+   championshipId:id("championshipId"),rule:p.rule});
+ }
  if(method==="vacateChampionship"){
   const reason=titleVacancyReasons.find(reason=>reason===p.reason);
   if(!reason)throw new Error("Choose why the reign is ending");
@@ -286,8 +298,10 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="createTournament"){
   if(typeof p.name!=="string"||!["MEN","WOMEN"].includes(String(p.division))||
    p.format!==undefined&&!TOURNAMENT_FORMATS.includes(p.format as TournamentFormat)||
-   !Array.isArray(p.entrants)||![4,6,8].includes(p.entrants.length)||
+   !Array.isArray(p.entrants)||![4,6,8,16].includes(p.entrants.length)||
    p.entrants.some(x=>typeof x!=="string"||!x||x.length>200)||
+   (p.interimPrize!==undefined&&p.interimPrize!==true)||
+   (p.annual!==undefined&&p.annual!==true)||(p.contractPrize!==undefined&&p.contractPrize!==true)||
    !(p.championshipId===undefined||p.championshipId===null||
     typeof p.championshipId==="string"))
    throw new Error("Invalid tournament draw");
@@ -295,7 +309,8 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
    worldId,promotionId,requestId,expectedRevision,
    name:p.name,division:p.division as "MEN"|"WOMEN",
    entrants:p.entrants as string[],format:p.format as TournamentFormat|undefined,
-   championshipId:p.championshipId as string|null|undefined});
+   championshipId:p.championshipId as string|null|undefined,interimPrize:p.interimPrize,
+   annual:p.annual,contractPrize:p.contractPrize});
  }
  if(method==="saveCareerProject"){
   const action=p.action;
@@ -382,6 +397,21 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   return restructurePromotionAsActor(context,{worldId,promotionId,requestId,expectedRevision});
  if(method==="setHouseStyle")
   return setPromotionHouseStyleAsActor(context,{worldId,promotionId,requestId,expectedRevision,style:p.style});
+ if(method==="changeDojo"){
+  if(p.action!=="ENROL"&&p.action!=="GRADUATE"&&p.action!=="RELEASE")
+   throw new Error("Choose a Dojo action");
+  return changeDojoAsActor(context,{worldId,promotionId,requestId,expectedRevision,action:p.action,personId:id("personId")});
+ }
+ if(method==="acceptCareerMove"){
+  if(p.acceptMove!==true)throw new Error("Explicit acceptance is required for a career move");
+  return acceptCareerMoveAsActor(context,{worldId,promotionId,targetPromotionId:id("targetPromotionId"),
+   requestId,expectedRevision,acceptMove:true});
+ }
+ if(method==="setBoardMandate"){
+  if(p.objective!==null&&p.objective!=="AUDIENCE"&&p.objective!=="OPERATING_SURPLUS")
+   throw new Error("Choose a board mandate");
+  return setBoardMandateAsActor(context,{worldId,promotionId,requestId,expectedRevision,objective:p.objective});
+ }
  if(method==="setSportingGoal"){
   if((p.goal!==null&&p.goal!=="TV"&&p.goal!=="GATE")||typeof p.targetWeeks!=="number")
    throw new Error("Invalid sporting goal");

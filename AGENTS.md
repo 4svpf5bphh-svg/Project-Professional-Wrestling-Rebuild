@@ -11,3 +11,5 @@ Start with `node scripts/ppw.mjs status` and `docs/development/CURRENT.md`. Read
 - End with exact SHA, test results, evidence, remaining defects and decisions needing review; update the milestone handover before switching sessions.
 
 - Maintain CURRENT.md and DEVELOPMENT-LOG.md with each coherent pushed checkpoint. Follow CODEX-START.md for cross-account recovery. Follow the single-writer cross-workspace handoff protocol; do not commission independent reassessments or begin another phase without owner direction.
+
+- Owner-approved artwork workflow in PREMIUM-UI.md: ChatGPT creates and owner approves all new artwork; Codex integrates only approved assets. Do not generate or substitute art. Gameplay progress must not wait for pending images.

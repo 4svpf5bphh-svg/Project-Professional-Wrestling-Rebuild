@@ -5,6 +5,7 @@ import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
 import type {SqlRows} from "./world-operations.js";
 import {exactHumanPartnershipSql,readHumanPartners,type PartnerScope} from "./human-promotion-partners.js";
+import {championshipRuleError,type HeritageRule} from "../domain/championship-heritage-rule.js";
 import {normalizeBookableMatch,type BookableMatch} from "../domain/bookable-match.js";
 import {buildCreativeConcerns,creativeDecisionScore,type CreativeContract,type MatchCreativeReceipt} from "../domain/match-creative-consent.js";
 import {originalShowSettlement,originalTicketYield,type ShowTier,type TicketStrategy} from "../domain/legacy-show-economics.js";
@@ -148,25 +149,28 @@ async function contractMatches(tx:SqlRows,world:string,j:Joint,matches:readonly 
    people.map(p=>p.contractId)]);
  return rows;
 }
-type Title={promotion_id:string;championship_id:string;division:"SINGLES"|"TAG";booking_division:string|null;holder:string|null;team_id:string|null;champion_people:string[];current_reign_id:string|null};
+type Title={promotion_id:string;championship_id:string;division:"SINGLES"|"TAG";booking_division:string|null;holder:string|null;team_id:string|null;champion_people:string[];current_reign_id:string|null;heritage_rule:HeritageRule|null};
 async function sharedTitlesForScripts(tx:SqlRows,world:string,scripts:readonly JointMatch[]){
  const wanted=scripts.filter(s=>s.match.championshipId);
  if(!wanted.length)return [];
  return tx.query<Title>(`
-  SELECT c.promotion_id,c.championship_id,c.division,c.booking_division,r.person_id AS holder,r.team_id,c.current_reign_id,
+  SELECT c.promotion_id,c.championship_id,c.division,c.booking_division,r.person_id AS holder,r.team_id,c.current_reign_id,c.heritage_rule,
    ARRAY(SELECT person_id FROM ppw_tag_team_members m WHERE m.world_id=c.world_id AND m.team_id=r.team_id AND m.active ORDER BY person_id) AS champion_people
   FROM unnest($2::text[],$3::text[]) requested(promotion_id,championship_id)
   JOIN ppw_championships c ON c.world_id=$1 AND c.promotion_id=requested.promotion_id
    AND c.championship_id=requested.championship_id AND c.status='ACTIVE' AND c.division IN ('SINGLES','TAG')
   LEFT JOIN ppw_championship_reigns r ON r.world_id=c.world_id AND r.promotion_id=c.promotion_id
-   AND r.championship_id=c.championship_id AND r.reign_id=c.current_reign_id AND r.status='ACTIVE'`,
+   AND r.championship_id=c.championship_id AND r.reign_id=c.current_reign_id AND r.status='ACTIVE'
+  WHERE NOT EXISTS(SELECT FROM ppw_interim_title_cycles i WHERE
+   (i.world_id,i.promotion_id,i.championship_id)=(c.world_id,c.promotion_id,c.championship_id)
+   AND i.closed_week_index IS NULL)`,
   [world,wanted.map(s=>s.titlePromotionId),wanted.map(s=>s.match.championshipId)]);
 }
 function sharedTitleIsValid(script:JointMatch,contracts:readonly Contract[],titles:readonly Title[]){
  const {match,titlePromotionId}=script;
  if(!match.championshipId)return true;
  const title=titles.find(t=>t.promotion_id===titlePromotionId&&t.championship_id===match.championshipId);
- if(!title||title.division!==match.matchType||
+ if(!title||title.division!==match.matchType||championshipRuleError(title.heritage_rule,match)||
   title.booking_division&&contracts.some(c=>c.booking_division!==title.booking_division))return false;
  if(title.current_reign_id){
   if(title.division==="SINGLES"){

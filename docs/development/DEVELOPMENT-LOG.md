@@ -472,3 +472,44 @@ The final hosted browser run caught a focus race while the News desk replaced it
 
 ## PC3 independent completion checkpoint — 2026-12-03
 Business Codex exhausted its allowance; owner asks ChatGPT to finish remaining verification without using Personal allowance. Latest exact head 3d79a90a passed matched evidence 47160750878 and authentic Genesis 47160750077, but integrated 47160740123 failed signed PC3 desktop-to-320 resize: all eight offer/media captures uploaded, then agreed-invasion dialog scrollWidth 702 versus viewport 320. No gameplay failure established. Constrain Relations top-layer and nested grid/flex content explicitly; assert after two animation frames that requested viewport, dialog bounds, actual scroll width and document width agree, and report offending elements with label. This is a candidate correction, not a verified pass. Exact integrated run and refreshed signed screenshots required; no simulation/schema change, no release/PC4/AI partnership approval. Reuse prior exact matched and Genesis gameplay evidence for CSS-only diff. No local repo/network available; use existing hosted verification. Do not restart already completed development.
+
+
+## 2026-12-03 — PC3 release and PC4 handover
+PC3 [PR #162](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/162) released at `8a5a6384fa7d095411ebb60c72b8f7272ddac0be`, identical application tree to accepted `c274f50e25e36d76435be50178aaaf8e11d5fb31`. All 231 integrated steps passed (459 browser, 18 signed journeys, 1,397 unit passes with 256 database-gated skips, four toolkit, 263 PostgreSQL passes with no skips). Matched/Genesis evidence on gameplay-identical predecessor. Production deployment `dpl_Ai2bQN3mWe9g4519wP1SGzaiRa91` READY, live alias confirmed. Migrations 0198–0201 passed two populated rehearsals and guarded atomic production apply: all 159 original tables / 22,313 rows preserved; World Y1 W38 D1 OPEN rev1251, zero unfinished. Preserve pre-PC3 recovery branch. No production World advance, cron or provider change. Physical iPhone and actual Neon billing remain unverified.
+Owner authorises PC4 on `promoters-cut/04-dynasty`; Personal Codex resumes at 4A. Handover documentation only; no PC4 application code or schema changes yet. Art created/approved in ChatGPT, Codex integrates approved files only. Existing visuals and functionality remain intact until asset handoff. Human–AI partnerships remain deferred.
+
+## 2026-12-03 — PC4A interim championship booking and lineage
+
+Parent `17421830`. Migration 0202 adds one active interim cycle and distinct lineal/interim reign history for each championship. The Championship desk and card editor use the established contract and creative-consent path. Owners can hold the belt, use the existing vacancy command or open a medically eligible interim reign. Canonical decisive unification closes the cycle. Returning wrestlers get six weeks to unify, with a medical exception if injured again. Separate results and lineage identify interim stakes. No artwork changes.
+
+Quick build/typecheck, seven local PostgreSQL cases and twelve targeted Chromium cases passed. Fresh schema replay and repeat migration succeeded. Reviewed four responsive Championship captures from mocked API fixtures. Next are an interim tournament prize, AI handling, prestige/defence treatment and the signed journey before marking 4A complete.
+
+## 2026-12-03 — PC4A interim finals, AI decisions and prestige
+
+Parent `e0d73357`. Existing elimination draws can award the vacant interim title tied to their original cycle. A closed cycle leaves the tournament honours available. AI can open a cycle for a longer absence at an established belt, crown or defend the interim title, and book exact eligible title holders after clearance. The defence clock exempts medically unavailable champions and agreed dark weeks. Earned interim defences and hot certified programme evidence add bounded prestige for decisive unification through the existing weekly formula.
+
+Migration 0203 accepted two applications on populated disposable PostgreSQL after adjusting the new nullable checks for historic rows. Typecheck and the 33-case PostgreSQL/domain set passed, including bracket crowning and a 13-week AI programme run. Twenty-eight focused prepared-card and AI checks passed with the exact unification case. Eleven Championship and tournament browser cases passed. Continue the annual editions and title opportunity contract slice. Signed PC4A, adverse branches and cumulative acceptance gates remain open.
+
+## 2026-12-03 — PC4B annual editions and title opportunity contracts
+
+Parent `7c24aa15`. Annual editions share a stable series per promotion and division, have one draw per year and earn bounded prestige only at certified completion. A singles or block winner can earn a 12-week opportunity for an eligible held title. The announced current-week match uses the ordinary title, creative and service authority. A successful certification spends the exact opportunity once. Legacy block opportunities, original formats, trophies and vacant or interim title prizes retain their paths.
+
+Typecheck, six targeted PostgreSQL cases and thirteen Chromium cases passed. Migration 0204 applied twice on a populated disposable database. Next is the board mandate journey. Signed verification, expanded format and optional cash-in variants remain open.
+
+## 2026-12-03 — PC4C season mandates and board confidence
+
+Parent `4dad8cf3`. Company Standing offers seasonal audience and operating mandates scoped to the owner. Targets reflect time remaining, tier, health and certified crowd form. A Week 39 turnaround creates a recovery target and the Week 52 review can award 1.5 business reputation once. Financial Administration and broadcaster mandates use their existing paths.
+
+Migration 0205 applied twice. Typecheck, four PostgreSQL checks including the Business query budget and a Week 39–52 turnaround, and six Company Standing/Business Chromium cases passed. Four responsive board captures were produced. Career moves and signed seasonal acceptance still need verification. Next is the Dojo.
+
+## 2026-12-03 — PC4D Dojo and PC4E industry eras
+
+Parent `ca14c80d`. The three-place Dojo uses existing Trainer jobs and signed prospect identities. Paid weekly lessons are included in the operating ledger and the established progression batch. Eight lessons and two booked match weeks qualify a prospect for explicit graduation. The candidate ageing rate is 0.18 biological years per World year. Named prospect and Legend creation remain on their original paths.
+
+Industry publishes a deterministic era with advance notice and retains the certified history. The accounting receipt records the demand contribution from the last two matches. The frozen forecast and scripted finish remain authoritative. Repeat migrations 0206–0207, 23 combined PostgreSQL/domain cases, typecheck and six World News Chromium cases passed. The matched Phase 4 workflow is ready on this checkpoint. Signed dynasty evidence and remaining optional rules are still open.
+
+## 2026-12-03 — PC4 signed Dynasty and remaining play options
+
+Parent `23a68a8f`. Extended elimination and two-block formats now run through the original fixture reservation and certification. An inconclusive elimination result can be rebooked with its original result archived. An earned opportunity can be defended or pledged to a scheduled cash-in following an exact bout. The trophy winner stays on the record when a title opportunity changes hands. The voluntarily accepted career move takes an available AI office while the outgoing company retains contracts, accounts and history. Optional defence rules appear on the Championship desk and are checked before confirmation and at certification.
+
+Twenty focused PostgreSQL cases plus the heritage rules test and the signed eight-week scenario passed locally. A five-week injury actually occurred in the seeded simulator. The signed managers certified an interim tournament crown, interim defence, unification draw and clear outcome, then graduated a Dojo prospect. Signed screenshots cover 320, 390, 430 and 1280 px. The preliminary integrated local suites at `23a68a8f` passed 1,400 unit cases (261 gated skips) and 268 PostgreSQL cases (no skips). The new head needs exact hosted results. The earlier secondary authentic job failed before gameplay because the fixture's declared seed did not match the simulation seed. Both now use the same export seed.

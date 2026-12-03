@@ -1,3 +1,6 @@
+import type {HeritageRule} from "../domain/championship-heritage-rule.js";
+import {activeInterimJoin,reignPeopleSql} from "./interim-championships.js";
+import type {AiCardInput} from "../domain/ai-world-card.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import type {SqlRows} from "./world-operations.js";
 import type {CertifiedContenderResult} from "../domain/earned-contenders.js";
@@ -5,13 +8,19 @@ import type {CertifiedContenderResult} from "../domain/earned-contenders.js";
  * Five bounded reads are per WORLD stage, never per show/match.
  * Nothing is inferred from an absent championship or unknown programme.
  */
+type AiSinglesTitle={championshipId:string;holderId:string|null;heat:number;
+ bookingDivision:"MEN"|"WOMEN"|null};
+type AiInterimSingles=AiSinglesTitle&{linealId:string;unificationOpen:boolean};
+type AiTagTitle=NonNullable<AiCardInput["tagTitles"]>[number];
+
 export interface AiBookingContext{
  programmes:Map<string,Array<{aId:string;bId:string;kind:"PROGRAMME";
   programmeId:string;heat:number}>>;
- championships:Map<string,Array<{championshipId:string;holderId:string|null;heat:number;bookingDivision:"MEN"|"WOMEN"|null}>>;
+ championships:Map<string,AiSinglesTitle[]>;
+ interimSingles:Map<string,AiInterimSingles[]>;titleRules:Map<string,Map<string,HeritageRule>>;
  partners:Map<string,string[]>;
  teams:readonly {teamId:string;aId:string;bId:string}[];
- tagChampionships:Map<string,Array<{championshipId:string;holderTeamId:string|null;heat:number;bookingDivision:"MEN"|"WOMEN"|null}>>;
+ tagChampionships:Map<string,AiTagTitle[]>;
  /** Verified 13-week singles evidence; one read shared among all AI clubs. */
  recentSingles:Map<string,CertifiedContenderResult[]>;
  recentTags:Map<string,CertifiedContenderResult[]>;
@@ -37,13 +46,18 @@ export async function readWorldAiBookingContext(
      AND count(*) FILTER(WHERE r.side='B')=1
    ORDER BY p.promotion_id,p.heat DESC,p.programme_id LIMIT 257`,
    [worldId,promotionIds]);
- const titleRows=await tx.query<{promotion_id:string;championship_id:string;person_id:string|null;prestige:number;booking_division:"MEN"|"WOMEN"|null}>(`
-   SELECT c.promotion_id,c.championship_id,r.person_id,c.prestige,c.booking_division
+ const titleRows=await tx.query<{promotion_id:string;championship_id:string;person_id:string|null;
+   prestige:number;booking_division:"MEN"|"WOMEN"|null;interim_person_id:string|null;cycle_open:boolean;
+   unify_by_week_index:number|null;heritage_rule:HeritageRule|null}>(`
+   SELECT c.promotion_id,c.championship_id,r.person_id,c.prestige,c.booking_division,c.heritage_rule,
+    interim.person_id AS interim_person_id,(cycle.opened_week_index IS NOT NULL) AS cycle_open,
+    cycle.unify_by_week_index
     FROM ppw_championships c
     LEFT JOIN ppw_championship_reigns r ON r.world_id=c.world_id
      AND r.promotion_id=c.promotion_id
      AND r.championship_id=c.championship_id
      AND r.reign_id=c.current_reign_id
+    ${activeInterimJoin}
     WHERE c.world_id=$1 AND c.promotion_id=ANY($2::text[])
      AND c.status='ACTIVE' AND c.division='SINGLES'
      AND (c.current_reign_id IS NULL OR
@@ -58,12 +72,17 @@ export async function readWorldAiBookingContext(
    WHERE g.world_id=$1 AND g.status='ACTIVE'
    GROUP BY g.team_id
    HAVING count(*)=2 ORDER BY g.team_id LIMIT 513`,[worldId]);
- const tagTitleRows=await tx.query<{promotion_id:string;championship_id:string;team_id:string|null;prestige:number;booking_division:"MEN"|"WOMEN"|null}>(`
-   SELECT c.promotion_id,c.championship_id,r.team_id,c.prestige,c.booking_division
+ const tagTitleRows=await tx.query<{promotion_id:string;championship_id:string;team_id:string|null;
+   prestige:number;booking_division:"MEN"|"WOMEN"|null;interim_team_id:string|null;cycle_open:boolean;
+   unify_by_week_index:number|null;lineal_people:string[];heritage_rule:HeritageRule|null}>(`
+   SELECT c.promotion_id,c.championship_id,r.team_id,c.prestige,c.booking_division,c.heritage_rule,
+    interim.team_id AS interim_team_id,(cycle.opened_week_index IS NOT NULL) AS cycle_open,
+    cycle.unify_by_week_index,${reignPeopleSql("r")} AS lineal_people
    FROM ppw_championships c LEFT JOIN ppw_championship_reigns r
      ON r.world_id=c.world_id AND r.promotion_id=c.promotion_id
     AND r.championship_id=c.championship_id
     AND r.reign_id=c.current_reign_id
+   ${activeInterimJoin}
    WHERE c.world_id=$1 AND c.promotion_id=ANY($2::text[])
     AND c.status='ACTIVE' AND c.division='TAG'
     AND (c.current_reign_id IS NULL OR
@@ -121,8 +140,25 @@ export async function readWorldAiBookingContext(
    programmeId:row.programme_id,heat:row.heat});
   programmes.set(row.promotion_id,list);
  }
- const championships=new Map<string,Array<{championshipId:string;holderId:string|null;heat:number;bookingDivision:"MEN"|"WOMEN"|null}>>();
+ const titleRules=new Map<string,Map<string,HeritageRule>>();
+ for(const title of [...titleRows,...tagTitleRows])if(title.heritage_rule){
+  let rules=titleRules.get(title.promotion_id);
+  if(!rules){rules=new Map();titleRules.set(title.promotion_id,rules);}
+  rules.set(title.championship_id,title.heritage_rule);
+ }
+ const championships=new Map<string,AiSinglesTitle[]>();
+ const interimSingles=new Map<string,AiInterimSingles[]>();
  for(const row of titleRows){
+  if(row.cycle_open){
+   if(row.person_id){
+    const entries=interimSingles.get(row.promotion_id)??[];
+    entries.push({championshipId:row.championship_id,holderId:row.interim_person_id,
+     linealId:row.person_id,heat:row.prestige,bookingDivision:row.booking_division,
+     unificationOpen:row.unify_by_week_index!==null&&weekIndex<=row.unify_by_week_index});
+    interimSingles.set(row.promotion_id,entries);
+   }
+   continue;
+  }
   const list=championships.get(row.promotion_id)??[];
   list.push({championshipId:row.championship_id,holderId:row.person_id,heat:row.prestige,bookingDivision:row.booking_division});
   championships.set(row.promotion_id,list);
@@ -133,11 +169,16 @@ export async function readWorldAiBookingContext(
   a.push(row.person_b);b.push(row.person_a);
   partners.set(row.person_a,a);partners.set(row.person_b,b);
  }
- const tagChampionships=new Map<string,Array<{championshipId:string;holderTeamId:string|null;heat:number;bookingDivision:"MEN"|"WOMEN"|null}>>();
+ const tagChampionships=new Map<string,AiTagTitle[]>();
  for(const row of tagTitleRows){
   const entries=tagChampionships.get(row.promotion_id)??[];
-  entries.push({championshipId:row.championship_id,
-   holderTeamId:row.team_id,heat:row.prestige,bookingDivision:row.booking_division});
+  const unify=row.cycle_open&&row.interim_team_id&&row.team_id&&
+   row.unify_by_week_index!==null&&weekIndex<=row.unify_by_week_index;
+  entries.push({championshipId:row.championship_id,heat:row.prestige,bookingDivision:row.booking_division,
+   holderTeamId:row.cycle_open?row.interim_team_id:row.team_id,
+   ...(row.cycle_open?{championshipContest:unify?"UNIFICATION":"INTERIM",
+    unificationOpponentTeamId:unify?row.team_id!:undefined,
+    excludedPeople:unify?undefined:row.lineal_people}:{})});
   tagChampionships.set(row.promotion_id,entries);
  }
  const recentSingles=new Map<string,CertifiedContenderResult[]>();
@@ -181,7 +222,7 @@ export async function readWorldAiBookingContext(
    recentTags.set(first.promotion_id,records);
   }
  }
- return {programmes,championships,partners,
+ return {programmes,championships,interimSingles,titleRules,partners,
   teams:teamRows.map(r=>({teamId:r.team_id,aId:r.person_a,bId:r.person_b})),
   tagChampionships,recentSingles,recentTags};
 }

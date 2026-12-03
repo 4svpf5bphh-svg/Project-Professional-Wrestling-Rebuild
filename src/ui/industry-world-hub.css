@@ -752,3 +752,10 @@ html[data-ppw-screen=broadcasts] body #game>.ppw-workspace.ppw-industry{padding:
  font-size:12px;
  margin-bottom:4px;
 }
+
+#game .ppw-industry-era{
+ padding:14px 16px;margin-block:12px;border:1px solid #355268;
+ border-radius:14px;background:#112639;color:#eef6ff
+}
+#game .ppw-industry-era summary{cursor:pointer;font-weight:800;color:#f6d78c}
+#game .ppw-industry-era p,#game .ppw-industry-era h3{margin:9px 0 0}

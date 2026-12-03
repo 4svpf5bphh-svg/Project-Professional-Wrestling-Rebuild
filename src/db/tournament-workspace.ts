@@ -1,20 +1,21 @@
+import {activeInterimJoin,reignPeopleSql} from "./interim-championships.js";
 import type {SqlRows} from "./world-operations.js";
 /** Private manager tournament hub. First-class signed entrants, genuine
  * vacancies, and a three-match bracket; no background ticks or new World.
  */
-import {randomUUID} from "node:crypto";
+import {createHash,randomUUID} from "node:crypto";
 import type {TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {competitionFixtures,roundRobinStandings,TOURNAMENT_FORMATS,
  type TournamentFormat,type TournamentSize} from "../domain/tournament-bracket.js";
-import {tournamentHeritage,type TournamentHistoryRow} from "../domain/tournament-heritage.js";
+import {tournamentHeritage,tournamentSeriesKey,type TournamentHistoryRow} from "../domain/tournament-heritage.js";
 
 type Scope={worldId:string;promotionId:string;playerId:string};
 export type CreateTournamentInput=Scope&{
  requestId:string;expectedRevision:number;name:string;
  division:"MEN"|"WOMEN";entrants:readonly string[];
- championshipId?:string|null;format?:TournamentFormat;
+ championshipId?:string|null;format?:TournamentFormat;interimPrize?:true;annual?:true;contractPrize?:true;
 };
 const valid=(x:unknown):x is string=>typeof x==="string"&&
  x.trim().length>0&&x.length<=200;
@@ -42,9 +43,10 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
    tournament_id:string;name:string;division:"MEN"|"WOMEN";
    status:"ACTIVE"|"COMPLETE"|"CANCELLED";entrants_count:TournamentSize;championship_id:string|null;
    format:TournamentFormat;seed_order:string[]|null;winner_team_id:string|null;
-   prize_holder_id:string|null;prize_holder_name:string|null;prize_used:boolean;
-   championship_name:string|null;winner_person_id:string|null;
-   winner_name:string|null;created_week_index:number;
+   prize_holder_id:string|null;prize_holder_name:string|null;prize_used:boolean;opportunity_holder_id:string|null;opportunity_holder_name:string|null;
+   championship_name:string|null;winner_person_id:string|null;interim_prize_opened_week:number|null;
+   winner_name:string|null;created_week_index:number;annual_series_id:string|null;
+   edition_year:number|null;edition_prestige:number|null;contract_prize:boolean;opportunity_expires_week:number|null;
    final_resolved_week_index:number|null;final_rating_stars:number|null;
   }>(`
    WITH recent AS MATERIALIZED (
@@ -52,9 +54,13 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
     ORDER BY CASE WHEN status='ACTIVE' THEN 0 ELSE 1 END,created_week_index DESC,tournament_id
     LIMIT 21
    )
-   SELECT t.tournament_id,t.name,t.division,t.status,t.entrants_count,t.format,t.seed_order,
-    t.winner_team_id,reign.person_id AS prize_holder_id,holder.name AS prize_holder_name,
-    EXISTS(SELECT FROM ppw_championship_contests contest
+   SELECT t.tournament_id,t.name,t.division,t.status,t.entrants_count,t.format,t.seed_order,t.interim_prize_opened_week,
+    t.winner_team_id,t.annual_series_id,t.edition_year,t.edition_prestige::double precision,
+    t.contract_prize,t.opportunity_expires_week,coalesce(t.opportunity_holder_id,t.winner_person_id) AS opportunity_holder_id,
+    coalesce(recipient.name,p.name) AS opportunity_holder_name,
+    CASE WHEN cycle.opened_week_index IS NULL THEN reign.person_id END AS prize_holder_id,
+    holder.name AS prize_holder_name,
+    CASE WHEN t.contract_prize THEN t.opportunity_redeemed_show_id IS NOT NULL ELSE EXISTS(SELECT FROM ppw_championship_contests contest
      JOIN ppw_completed_shows event ON event.world_id=contest.world_id AND event.show_id=contest.show_id
      JOIN ppw_individual_field_career_effects entrant ON entrant.world_id=event.world_id
       AND entrant.show_id=event.show_id AND entrant.match_id=contest.slot_id
@@ -62,7 +68,7 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
      WHERE t.format='ROUND_ROBIN' AND contest.world_id=t.world_id AND contest.promotion_id=t.promotion_id
       AND contest.championship_id=t.championship_id
       AND (event.year,event.week)>(last.resolved_week_index/52+1,last.resolved_week_index%52+1)
-    ) AS prize_used,
+    ) END AS prize_used,
     t.championship_id,c.name AS championship_name,
     t.winner_person_id,COALESCE(p.name,team.name) AS winner_name,t.created_week_index,
     last.resolved_week_index AS final_resolved_week_index,
@@ -79,9 +85,11 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
     AND reign.promotion_id=c.promotion_id AND reign.championship_id=c.championship_id
     AND reign.reign_id=c.current_reign_id AND c.status='ACTIVE'
    LEFT JOIN ppw_people holder ON holder.world_id=reign.world_id AND holder.person_id=reign.person_id
+   ${activeInterimJoin}
    LEFT JOIN ppw_tag_teams team ON team.world_id=t.world_id AND team.team_id=t.winner_team_id
    LEFT JOIN ppw_people p ON p.world_id=t.world_id
     AND p.person_id=t.winner_person_id
+   LEFT JOIN ppw_people recipient ON (recipient.world_id,recipient.person_id)=(t.world_id,t.opportunity_holder_id)
    ORDER BY CASE WHEN t.status='ACTIVE' THEN 0 ELSE 1 END,
     t.created_week_index DESC,t.tournament_id`,
    [scope.worldId,scope.promotionId]);
@@ -90,7 +98,7 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
   // their seeds, prize state or full brackets. Only 12 series are presented.
   type Edition=[id:string,name:string,division:"MEN"|"WOMEN",status:TournamentHistoryRow["status"],
    size:TournamentSize,format:TournamentFormat,created:number,winner:string|null,displayName:string|null,
-   completed:number|null,stars:number|null];
+   completed:number|null,stars:number|null,seriesId:string|null];
   const older=tournaments.length>20?await tx.query<{edition:Edition}>(`
    WITH past AS (
     SELECT t.* FROM ppw_tournaments t WHERE t.world_id=$1 AND t.promotion_id=$2
@@ -100,7 +108,7 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
    SELECT jsonb_build_array(t.tournament_id,t.name,t.division,t.status,t.entrants_count,
     t.format,t.created_week_index,coalesce(t.winner_person_id,t.winner_team_id),
     coalesce(person.name,team.name),last.resolved_week_index,
-    CASE WHEN t.format<>'ROUND_ROBIN' THEN fact.rating_stars END) AS edition
+    CASE WHEN t.format<>'ROUND_ROBIN' THEN fact.rating_stars END,t.annual_series_id) AS edition
    FROM past t
    LEFT JOIN ppw_people person ON person.world_id=t.world_id AND person.person_id=t.winner_person_id
    LEFT JOIN ppw_tag_teams team ON team.world_id=t.world_id AND team.team_id=t.winner_team_id
@@ -114,13 +122,13 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
   const historyTruncated=older.length>180;
   const priorEditions=older.slice(0,180).map(({edition})=>{
    const [tournamentId,name,division,status,entrantsCount,format,createdWeekIndex,winnerPersonId,
-    winnerName,finalResolvedWeekIndex,finalRatingStars]=edition;
+    winnerName,finalResolvedWeekIndex,finalRatingStars,seriesId]=edition;
    return {tournamentId,name,division,status,entrantsCount,format,createdWeekIndex,
-    winnerPersonId,winnerName,finalResolvedWeekIndex,finalRatingStars} satisfies TournamentHistoryRow;
+    winnerPersonId,winnerName,finalResolvedWeekIndex,finalRatingStars,seriesId} satisfies TournamentHistoryRow;
   });
   const heritage=tournamentHeritage([
    ...visible.map((t):TournamentHistoryRow=>({
-    tournamentId:t.tournament_id,name:t.name,division:t.division,
+    tournamentId:t.tournament_id,name:t.name,division:t.division,seriesId:t.annual_series_id,
     status:t.status,entrantsCount:t.entrants_count,format:t.format,
     createdWeekIndex:t.created_week_index,
     winnerPersonId:t.winner_person_id??t.winner_team_id,winnerName:t.winner_name,
@@ -190,13 +198,15 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
    HAVING count(*)=2 AND count(DISTINCT p.booking_division)=1
    ORDER BY t.name,t.team_id LIMIT 100`,[scope.worldId,[...currentPeople]]):[];
   const titles=await tx.query<{championship_id:string;name:string;division:"SINGLES"|"TAG";
-   booking_division:"MEN"|"WOMEN"|null;holder_id:string|null;vacant:boolean}>(`
+   booking_division:"MEN"|"WOMEN"|null;holder_id:string|null;vacant:boolean;interim_vacant:boolean}>(`
    SELECT c.championship_id,c.name,c.division,c.booking_division,
-    reign.person_id AS holder_id,c.current_reign_id IS NULL AS vacant
+    reign.person_id AS holder_id,c.current_reign_id IS NULL AS vacant,
+    cycle.opened_week_index IS NOT NULL AND cycle.interim_reign_id IS NULL AS interim_vacant
    FROM ppw_championships c
    LEFT JOIN ppw_championship_reigns reign ON reign.world_id=c.world_id
     AND reign.promotion_id=c.promotion_id AND reign.championship_id=c.championship_id
     AND reign.reign_id=c.current_reign_id
+   ${activeInterimJoin}
    WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.status='ACTIVE'
    ORDER BY c.name LIMIT 41`,[scope.worldId,scope.promotionId]);
   if(titles.length>40)throw new Error("Too many active titles");
@@ -206,6 +216,8 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
    roster:roster.map(p=>({personId:p.person_id,name:p.name,
     division:p.division as "MEN"|"WOMEN"})),
    tagTeams:teams.map(t=>({teamId:t.team_id,name:t.name,division:t.division})),
+   interimTitles:titles.filter(t=>t.interim_vacant).map(t=>({
+    championshipId:t.championship_id,name:t.name,format:t.division,division:t.booking_division})),
    vacantTitles:titles.filter(t=>t.vacant&&t.division==="SINGLES")
     .map(t=>({championshipId:t.championship_id,name:t.name,division:t.booking_division})),
    vacantTagTitles:titles.filter(t=>t.vacant&&t.division==="TAG")
@@ -218,28 +230,41 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
     const fixtures=bouts.filter(b=>b.tournament_id===t.tournament_id);
     const teams=t.format==="TAG_ELIMINATION";
     const block=t.format==="ROUND_ROBIN";
-    const standings=block&&detailsLoaded?roundRobinStandings(t.seed_order??[],fixtures.map(b=>({
+    const blockRows=(fixtures:typeof bouts,seeds:readonly string[])=>roundRobinStandings(seeds,fixtures.map(b=>({
      a:b.person_a!,b:b.person_b!,winner:b.winner_person_id,
      complete:b.resolved_week_index!==null,noContest:b.no_contest
     }))).map(row=>({...row,name:fixtures.find(b=>b.person_a===row.id)?.name_a??
-     fixtures.find(b=>b.person_b===row.id)?.name_b??row.id})):null;
-    const canBookPrize=block&&t.status==="COMPLETE"&&!t.prize_used&&t.championship_id&&
-     t.championship_name&&t.winner_person_id&&t.winner_name&&t.prize_holder_id&&
-     t.prize_holder_name&&t.winner_person_id!==t.prize_holder_id&&
-     currentPeople.has(t.winner_person_id)&&currentPeople.has(t.prize_holder_id);
+     fixtures.find(b=>b.person_b===row.id)?.name_b??row.id}));
+    const standings=block&&detailsLoaded?blockRows(fixtures,t.seed_order??[]):null;
+    const crossover=t.format==="TWO_BLOCKS"&&detailsLoaded?[
+     blockRows(fixtures.filter(b=>b.bout_no<=6),t.seed_order!.slice(0,4)),
+     blockRows(fixtures.filter(b=>b.bout_no>=7&&b.bout_no<=12),t.seed_order!.slice(4))
+    ]:null;
+    const expired=t.contract_prize&&t.opportunity_expires_week!==null&&t.opportunity_expires_week<index;
+    const canBookPrize=(t.contract_prize?!expired&&t.opportunity_expires_week!==null:block)&&
+     t.status==="COMPLETE"&&!t.prize_used&&t.championship_id&&
+     t.championship_name&&t.opportunity_holder_id&&t.opportunity_holder_name&&t.prize_holder_id&&
+     t.prize_holder_name&&t.opportunity_holder_id!==t.prize_holder_id&&
+     currentPeople.has(t.opportunity_holder_id)&&currentPeople.has(t.prize_holder_id);
     return {
     tournamentId:t.tournament_id,name:t.name,status:t.status,division:t.division,
     entrantsCount:t.entrants_count,format:t.format,standings,detailsLoaded,seedOrder:t.seed_order,
+    ...(crossover?{crossover}:{}),
     canReplaceEntrant:detailsLoaded&&t.status==="ACTIVE"&&t.seed_order!==null&&
      fixtures.every(b=>b.show_id===null&&b.resolved_week_index===null),
     prizeUsed:t.prize_used,
+    ...(t.edition_year===null?{}:{editionYear:t.edition_year,editionPrestige:t.edition_prestige}),
+    ...(t.contract_prize?{opportunity:{expiresWeek:t.opportunity_expires_week,expired}}:{}),
     prizeChallenge:canBookPrize?{championshipId:t.championship_id!,championshipName:t.championship_name!,
      holderId:t.prize_holder_id!,holderName:t.prize_holder_name!,
-     challengerId:t.winner_person_id!,challengerName:t.winner_name!}:null,
+     challengerId:t.opportunity_holder_id!,challengerName:t.opportunity_holder_name!,
+     ...(t.contract_prize?{titleOpportunityId:t.tournament_id}:{})}:null,
     createdWeekIndex:t.created_week_index,
     finalResolvedWeekIndex:t.final_resolved_week_index,
     finalRatingStars:block?null:t.final_rating_stars,
-    championshipId:t.championship_id,championshipName:t.championship_name,
+    championshipId:t.championship_id,
+    championshipName:t.championship_name&&t.interim_prize_opened_week!==null?
+     "Interim "+t.championship_name:t.championship_name,
     winnerPersonId:t.winner_person_id,winnerTeamId:t.winner_team_id,winnerName:t.winner_name,
     bouts:fixtures.map(b=>({
      boutNo:b.bout_no,personA:teams?b.team_a:b.person_a,personB:teams?b.team_b:b.person_b,
@@ -285,14 +310,22 @@ export async function createTournament(pool:TransactionPool,input:CreateTourname
     [input.worldId,input.promotionId]);
    if(active.length)throw new Error("Complete the active tournament before starting another");
    const idx=(owner[0]!.year-1)*52+owner[0]!.week-1;
-   await verifyTournamentEntrants(tx,input,idx,format);
+   const interimPrizeWeek=await verifyTournamentEntrants(tx,input,idx,format);
+   const editionYear=input.annual?owner[0]!.year:null;
+   const seriesId=input.annual?createHash("sha256").update(tournamentSeriesKey(input.name,input.division))
+    .digest("hex"):null;
    const tournamentId=randomUUID();
-   await tx.query(`INSERT INTO ppw_tournaments(
+   const savedDraw=await tx.query(`INSERT INTO ppw_tournaments(
     world_id,promotion_id,tournament_id,name,division,status,
-    championship_id,created_week_index,entrants_count,format,seed_order)
-    VALUES($1,$2,$3,$4,$5,'ACTIVE',$6,$7,$8,$9,$10)`,[
+    championship_id,created_week_index,entrants_count,format,seed_order,interim_prize_opened_week,
+    annual_series_id,edition_year,contract_prize)
+    VALUES($1,$2,$3,$4,$5,'ACTIVE',$6,$7,$8,$9,$10,$11,$12,$13,$14)
+    ON CONFLICT(world_id,promotion_id,annual_series_id,edition_year)
+     WHERE annual_series_id IS NOT NULL DO NOTHING RETURNING tournament_id`,[
     input.worldId,input.promotionId,tournamentId,input.name.trim(),
-    input.division,input.championshipId??null,idx,input.entrants.length,format,input.entrants]);
+    input.division,input.championshipId??null,idx,input.entrants.length,format,input.entrants,
+    interimPrizeWeek,seriesId,editionYear,input.contractPrize===true]);
+   if(savedDraw.length!==1)throw new Error("This annual tournament already has an edition for the current year");
    const saved=await tx.query<{bout_no:number}>(`
     INSERT INTO ppw_tournament_bouts(world_id,promotion_id,tournament_id,
      bout_no,person_a,person_b,team_a,team_b,round_no)
@@ -308,7 +341,7 @@ export async function createTournament(pool:TransactionPool,input:CreateTourname
 
 async function verifyTournamentEntrants(tx:SqlRows,input:{
  worldId:string;promotionId:string;entrants:readonly string[];division:"MEN"|"WOMEN";
- championshipId?:string|null;
+ championshipId?:string|null;interimPrize?:true;contractPrize?:true;
 },idx:number,format:TournamentFormat){
  const tag=format==="TAG_ELIMINATION";
  const block=format==="ROUND_ROBIN";
@@ -340,23 +373,35 @@ async function verifyTournamentEntrants(tx:SqlRows,input:{
     throw new Error("All entrants need signed active rights in the same division");
    if(tag&&field.some(e=>e.shared_member))
     throw new Error("Each wrestler can represent only one team in a tournament draw");
+   if(input.contractPrize&&(tag||input.interimPrize||!input.championshipId))
+    throw new Error("A title opportunity contract needs a held singles championship");
+   if(input.interimPrize&&(block||!input.championshipId))
+    throw new Error("Choose an elimination draw and a vacant interim championship");
    if(input.championshipId){
-    const available=await tx.query<{championship_id:string}>(`
-     SELECT c.championship_id FROM ppw_championships c
-     LEFT JOIN ppw_championship_reigns reign ON reign.world_id=c.world_id AND reign.promotion_id=c.promotion_id
-      AND reign.championship_id=c.championship_id AND reign.reign_id=c.current_reign_id
-     LEFT JOIN ppw_people holder ON holder.world_id=reign.world_id AND holder.person_id=reign.person_id
+    const available=await tx.query<{interim_week:number|null}>(`
+     SELECT cycle.opened_week_index AS interim_week FROM ppw_championships c
+     LEFT JOIN ppw_championship_reigns r ON r.world_id=c.world_id AND r.promotion_id=c.promotion_id
+      AND r.championship_id=c.championship_id AND r.reign_id=c.current_reign_id
+     LEFT JOIN ppw_people holder ON holder.world_id=r.world_id AND holder.person_id=r.person_id
+     ${activeInterimJoin}
      WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.championship_id=$3
       AND c.division=$4 AND c.status='ACTIVE'
       AND (c.booking_division IS NULL OR c.booking_division=$5)
-      AND (CASE WHEN $6::boolean THEN reign.person_id IS NOT NULL
-       AND holder.booking_division=$5 AND NOT (reign.person_id=ANY($7::text[]))
+      AND (CASE WHEN $8::boolean THEN cycle.opened_week_index IS NOT NULL AND cycle.interim_reign_id IS NULL
+       AND NOT EXISTS(SELECT FROM ppw_tag_team_members m WHERE $4='TAG' AND m.world_id=c.world_id
+        AND m.team_id=ANY($7::text[]) AND m.active AND m.person_id=ANY(${reignPeopleSql("r")}))
+       AND ($4='TAG' OR NOT (r.person_id=ANY($7::text[])))
+       WHEN $6::boolean THEN r.person_id IS NOT NULL AND cycle.opened_week_index IS NULL
+        AND holder.booking_division=$5 AND NOT (r.person_id=ANY($7::text[]))
        ELSE c.current_reign_id IS NULL END)`,
-     [input.worldId,input.promotionId,input.championshipId,tag?"TAG":"SINGLES",input.division,block,input.entrants]);
-    if(available.length!==1)throw new Error(block?
+     [input.worldId,input.promotionId,input.championshipId,tag?"TAG":"SINGLES",input.division,
+      block||input.contractPrize===true,input.entrants,input.interimPrize===true]);
+    if(available.length!==1)throw new Error(block||input.contractPrize?
      "Choose a held championship outside the block field for the title opportunity":
-     "Choose a vacant owned championship in this tournament’s division");
+     "Choose a vacant owned championship in this tournament’s division and keep the lineal champion out of the draw");
+    return input.interimPrize?available[0]!.interim_week:null;
    }
+   return null;
 }
 
 export type ReplaceTournamentEntrantInput=Scope&{
@@ -372,9 +417,9 @@ export async function replaceTournamentEntrant(pool:TransactionPool,input:Replac
   execute:async tx=>{
    const [draw]=await tx.query<{
     format:TournamentFormat;division:"MEN"|"WOMEN";seed_order:string[]|null;
-    championship_id:string|null;week_index:number;begun:boolean;
+    championship_id:string|null;interim_prize_opened_week:number|null;contract_prize:boolean;week_index:number;begun:boolean;
    }>(`
-    SELECT t.format,t.division,t.seed_order,t.championship_id,
+    SELECT t.format,t.division,t.seed_order,t.championship_id,t.interim_prize_opened_week,t.contract_prize,
      (w.year-1)*52+w.week-1 AS week_index,
      EXISTS(SELECT FROM ppw_tournament_bouts bout WHERE bout.world_id=t.world_id
       AND bout.promotion_id=t.promotion_id AND bout.tournament_id=t.tournament_id
@@ -394,7 +439,9 @@ export async function replaceTournamentEntrant(pool:TransactionPool,input:Replac
    // Verify the replacement's current rights and that the entire draw still
    // has its original division and lawful prize. Neither operation books dates.
    await verifyTournamentEntrants(tx,{...input,entrants,division:draw.division,
-    championshipId:draw.championship_id},draw.week_index,draw.format);
+    championshipId:draw.interim_prize_opened_week===null?draw.championship_id:null,
+    ...(draw.contract_prize?{contractPrize:true as const}:{})},
+    draw.week_index,draw.format);
    const tag=draw.format==="TAG_ELIMINATION";
    const [sideA,sideB]=tag?["team_a","team_b"]:["person_a","person_b"];
    const updated=await tx.query<{bout_no:number}>(`
@@ -404,7 +451,7 @@ export async function replaceTournamentEntrant(pool:TransactionPool,input:Replac
     WHERE world_id=$1 AND promotion_id=$2 AND tournament_id=$3
      AND $4 IN (${sideA},${sideB}) AND show_id IS NULL AND resolved_week_index IS NULL
     RETURNING bout_no`,[input.worldId,input.promotionId,input.tournamentId,input.outgoingId,input.incomingId]);
-   if(updated.length!==(draw.format==="ROUND_ROBIN"?entrants.length-1:1))
+   if(updated.length!==(draw.format==="ROUND_ROBIN"?entrants.length-1:draw.format==="TWO_BLOCKS"?3:1))
     throw new Error("The draw no longer matches the original seed");
    await tx.query(`
     UPDATE ppw_tournaments SET seed_order=$4

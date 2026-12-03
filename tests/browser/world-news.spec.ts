@@ -227,3 +227,26 @@ test("Final Bell uses the recorded MAJOR retirement flag and exact event id, nev
  await expect(page.getByText("Major Star hangs up the boots")).toBeVisible();
  await expect(film).toHaveCount(0);
 });
+
+for(const width of [320,390,430,1280]){
+ test(`The Industry desk reports the coming era at ${width}px`,async({page},info)=>{
+  await page.setViewportSize({width,height:840});
+  const requests:string[]=[];
+  await page.route("**/api/session",r=>r.fulfill({json:session}));
+  await page.route("**/api/card",r=>{
+   const method=r.request().postDataJSON().method;
+   requests.push(method);
+   if(method!=="industry")return r.fulfill({json:{stories:[],awards:[],annualAwards:[],voices:[]}});
+   return r.fulfill({json:{worldName:"PPW",year:2,week:40,phase:"OPEN",nextLockEpoch:Date.now()/1000+6000,
+    ownPromotionId:"human",ownPromotionName:"Human Pro",promotions:[],broadcasts:[],headlines:[],
+    era:{current:{name:"Technical Renaissance",trend:"TECHNIQUE",start:0,end:103,climate:15},
+     next:{name:"Rivalry Cycle",trend:"STORIES",start:104,end:259,climate:-15},history:[]}}});
+  });
+  await page.goto("/#/industry");
+  await page.getByText("Industry era · Technical Renaissance",{exact:true}).click();
+  await expect(page.getByText("Next era · Rivalry Cycle · Year 3 · Week 1")).toBeVisible();
+  expect(requests).toEqual(["industry"]);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+  await page.screenshot({path:info.outputPath("industry-era-"+width+".png"),fullPage:true});
+ });
+}

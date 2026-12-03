@@ -1,3 +1,5 @@
+import {championshipRuleError,type HeritageRule} from "../domain/championship-heritage-rule.js";
+import {readInterimContestKind} from "../domain/interim-championship.js";
 import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {bookingPacingStyle,stipulatedMatchStyle} from "../simulation/legacy/show-pacing.js";
 import {effectiveHouseStyle,type HouseStyleTransition,type Philosophy} from "../domain/promotion-house-style.js";
@@ -134,9 +136,9 @@ export async function previewArchivedShowMatchScoresInTransaction(
     if(!assertStat(show.event_importance))
       throw new Error("Original event importance has not been migrated");
     const slots=await tx.query<{
-      slot_id:string;position:number;kind:string;payload:unknown;title_prestige:number|null;title_promotion_id:string|null;
+      slot_id:string;position:number;kind:string;payload:unknown;title_prestige:number|null;title_promotion_id:string|null;heritage_rule:HeritageRule|null;
     }>(
-      `SELECT slot_id,position,kind,payload,c.prestige AS title_prestige,c.promotion_id AS title_promotion_id FROM ppw_card_slots slot
+      `SELECT slot_id,position,kind,payload,c.prestige AS title_prestige,c.promotion_id AS title_promotion_id,c.heritage_rule FROM ppw_card_slots slot
         LEFT JOIN ppw_championships c ON c.world_id=slot.world_id AND c.promotion_id=coalesce((
          SELECT slot.payload->>'titlePromotionId' FROM ppw_shared_supershows j
          WHERE j.world_id=slot.world_id AND j.show_id=slot.draft_id AND j.promotion_a=$3
@@ -149,6 +151,10 @@ export async function previewArchivedShowMatchScoresInTransaction(
     if(slots.length===0||slots.length>100)throw new Error("Invalid scored show card");
     const matches=slots.filter(s=>s.kind==="MATCH");
     if(matches.length===0)throw new Error("No matches on scored show");
+    for(const slot of matches)if(slot.heritage_rule){
+     const invalid=championshipRuleError(slot.heritage_rule,normalizeBookableMatch(slot.payload));
+     if(invalid)throw new Error(invalid);
+    }
     const appearances=new Set<string>();
     const interferers=new Set<string>();
     const bookedForShow=new Set<string>();
@@ -759,6 +765,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
          layout.sides.some(side=>side.participants.length!==2))
         throw new Error("A tag title requires 2–6 verified pairs");
       return [{slotId:slot.slot_id,championshipId:payload.championshipId,
+       championshipContest:readInterimContestKind(payload.championshipContest),
        ...(slot.title_promotion_id&&slot.title_promotion_id!==input.promotionId?{promotionId:slot.title_promotion_id}:{}),
        sides:layout.sides.map(side=>({sideId:side.sideId,
         personIds:side.participants.map(x=>x.personId)}))}];
@@ -778,7 +785,15 @@ export async function previewArchivedShowMatchScoresInTransaction(
         throw new Error("Battle royal title changes need explicit championship rules");
       return [{slotId:slot.slot_id,championshipId:payload.championshipId,
        ...(slot.title_promotion_id&&slot.title_promotion_id!==input.promotionId?{promotionId:slot.title_promotion_id}:{}),
+       championshipContest:readInterimContestKind(payload.championshipContest),
+       titleOpportunityId:typeof payload.titleOpportunityId==="string"?payload.titleOpportunityId:undefined,
+       titleOpportunityAfterSlotId:typeof payload.titleOpportunityAfterSlotId==="string"?payload.titleOpportunityAfterSlotId:undefined,
        participants:ids.map(x=>x.personId)}];
+    });
+    const titleOpportunityDefences=matches.flatMap((slot,index)=>{
+      const payload=slot.payload as Record<string,unknown>;
+      return payload.titleOpportunityDefence===true&&typeof payload.titleOpportunityId==="string"?
+       [{id:payload.titleOpportunityId,slotId:slot.slot_id,people:layouts[index]!.participants.map(p=>p.personId)}]:[];
     });
     const audienceProfile=show.audience_profile?{...show.audience_profile,
      ...(show.house_style?{style:effectiveHouseStyle(show.house_style,thisWeek)}:{}),
@@ -822,7 +837,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
       validatePortablePersona(p.persona,p.name):originalPersonaBaseline(p.name,p.portable_gimmick_id));}
      catch{/* Omit unusable repertoire. */}
     }
-    return {titleBookings,tagTitleBookings,eventImportance:show.event_importance,
+    return {titleBookings,tagTitleBookings,titleOpportunityDefences,eventImportance:show.event_importance,
      matchBeatContexts,repertoires,psychologyByMatch,physicalByMatch,
      veteranMatches:new Set(includeMatchBeats?layouts.flatMap((layout,i)=>
       layout.participants.some(({personId})=>["VETERAN","SPECIAL_ATTRACTION"]

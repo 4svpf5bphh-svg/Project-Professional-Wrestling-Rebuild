@@ -1,5 +1,6 @@
+import {readInterimContestKind,type InterimContestKind} from "./interim-championship.js";
 import {readMatchPsychology,type MatchPsychology} from "./booking-psychology.js";
-import {isTournamentFixtureNo,TOURNAMENT_FORMATS,type TournamentBoutNo,type TournamentFormat} from "./tournament-bracket.js";
+import {isTournamentBlockBout,isTournamentFixtureNo,TOURNAMENT_FORMATS,type TournamentBoutNo,type TournamentFormat} from "./tournament-bracket.js";
 /** Canonical player-authored match booking. Scoring and UI share this
  * normalizer; never trust arbitrary browser fields as World match evidence.
  */
@@ -49,6 +50,10 @@ export interface BookableMatch extends MatchPsychology {
  plannedLengthMinutes:number;
  intent:string;
  championshipId?:string;
+ championshipContest?:InterimContestKind;
+ titleOpportunityId?:string;
+ titleOpportunityDefence?:true;
+ titleOpportunityAfterSlotId?:string;
  tournamentId?:string;
  tournamentBoutNo?:TournamentBoutNo;
  tournamentFormat?:TournamentFormat;
@@ -91,7 +96,7 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
  if(typeof finish!=="string"||
   !permittedStipulationFinishes(stipulation,format,{
    elimination:layout.ruleset==="ELIMINATION",tournament:raw.tournamentId!==undefined,
-   block:raw.tournamentFormat==="ROUND_ROBIN",
+   block:isTournamentBlockBout(raw.tournamentFormat,raw.tournamentBoutNo),
   }).includes(finish)||
   (stipulation==="STANDARD"&&!(format==="BATTLE_ROYAL"?
    finish==="OVER_THE_TOP_ROPE":format==="TRIPLE_THREAT"||format==="FOUR_WAY"?
@@ -119,6 +124,20 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
    ((format==="TAG"||format==="MULTI_TEAM")&&
     (layout.family!=="TEAMS"||layout.sides.some(s=>s.participants.length!==2)))))
   throw new Error("Unsupported championship format");
+ const championshipContest=readInterimContestKind(raw.championshipContest);
+ if(championshipContest&&(!raw.championshipId||layout.sides.length!==2||layout.ruleset==="ELIMINATION"))
+  throw new Error("Interim championship stakes require a title and exactly two sides");
+ if(raw.titleOpportunityId!==undefined&&
+  (typeof raw.titleOpportunityId!=="string"||!raw.titleOpportunityId||raw.titleOpportunityId.length>200||
+   championshipContest||raw.tournamentId!==undefined||format!=="SINGLES"||
+   (raw.titleOpportunityDefence===true?raw.championshipId!==undefined:!raw.championshipId)))
+  throw new Error("A title opportunity needs a singles bout with the appropriate championship stakes");
+ if(raw.titleOpportunityDefence!==undefined&&(raw.titleOpportunityDefence!==true||!raw.titleOpportunityId))
+  throw new Error("A defence needs an existing title opportunity");
+ if(raw.titleOpportunityAfterSlotId!==undefined&&
+  (typeof raw.titleOpportunityAfterSlotId!=="string"||!raw.titleOpportunityAfterSlotId||
+   raw.titleOpportunityAfterSlotId.length>200||!raw.titleOpportunityId||raw.titleOpportunityDefence))
+  throw new Error("A post-match cash-in needs a title opportunity and the preceding bout");
  if((raw.tournamentId===undefined)!==(raw.tournamentBoutNo===undefined))
   throw new Error("Incomplete tournament match identity");
  if(raw.tournamentFormat!==undefined&&
@@ -127,7 +146,7 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
  if(raw.tournamentId!==undefined&&(
   typeof raw.tournamentId!=="string"||!raw.tournamentId||
   raw.tournamentId.length>200||
-  !isTournamentFixtureNo(raw.tournamentBoutNo,raw.tournamentFormat)||
+  !isTournamentFixtureNo(raw.tournamentBoutNo)||
   !["SINGLES","TAG"].includes(format)||layout.ruleset==="ELIMINATION"||
   (format==="TAG"&&!layout.sides.every(s=>s.participants.length===2))))
   throw new Error("Tournament bouts require singles or two-on-two tags");
@@ -154,6 +173,10 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
    elimination:layout.ruleset==="ELIMINATION",finish,championship:raw.championshipId!==undefined,
    winner:layout.scriptedWinnerSide!==null}),
   ...(stipulation==="STANDARD"?{}:{stipulation}),
+  ...(championshipContest?{championshipContest}:{}),
+  ...(typeof raw.titleOpportunityId==="string"?{titleOpportunityId:raw.titleOpportunityId}:{}),
+  ...(raw.titleOpportunityDefence===true?{titleOpportunityDefence:true}:{}),
+  ...(typeof raw.titleOpportunityAfterSlotId==="string"?{titleOpportunityAfterSlotId:raw.titleOpportunityAfterSlotId}:{}),
   ...(raw.championshipId===undefined?{}:{championshipId:raw.championshipId as string}),
   ...(raw.tournamentId===undefined?{}:{tournamentId:raw.tournamentId as string,
    tournamentBoutNo:raw.tournamentBoutNo as TournamentBoutNo,
