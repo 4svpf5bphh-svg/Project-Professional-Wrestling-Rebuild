@@ -57,6 +57,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    house_style?:HouseStyleTransition|null;booking_philosophy?:Philosophy|null;
    sporting_goal:{kind:SportingGoalKind;startWeekIndex:number;targetWeeks:number;completedWeeks:number}|null;
    world_partner_claims:{offerCode:string;promotionId:string;promotionName:string;
+    airingDay:number|null;airingHour:number|null;startWeekIndex:number;
     endWeekIndex:number;kind:"BROADCAST"|"SPONSOR"}[];
   }>(`
    SELECT w.year,w.week,w.revision,w.phase,${sharedManagerMarketSql} AS shared,p.name,p.tier,p.cash::text,p.debt::text,
@@ -167,6 +168,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
      COALESCE((SELECT jsonb_agg(to_jsonb(claim)) FROM(
       SELECT d.offer_code AS "offerCode",d.promotion_id AS "promotionId",
        other.name AS "promotionName",d.end_week_index AS "endWeekIndex",
+       d.airing_day AS "airingDay",d.airing_hour AS "airingHour",
+       d.start_week_index AS "startWeekIndex",
        d.kind
       FROM ppw_commercial_deals d
       JOIN ppw_promotions other ON other.world_id=d.world_id
@@ -433,7 +436,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     certified.reduce((n,show)=>n+Number(show.crowd_response),0)/certified.length:null,
    recentTvEpisodes:tvReceipts.length,averageTvRating,
    recentPremiumShows:premiumReceipts.length,averagePpvBuys,
-   competition:w.cp,currentWeekIndex:now
+   competition:w.cp,currentWeekIndex:now,renewingBroadcaster:finishingTv
   });
   const earnedOffers=allQualified.filter(offer=>
    !w.commercial_deals.some(d=>d.kind===offer.kind&&d.endWeekIndex>now)&&
@@ -507,12 +510,14 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
        showId:show.show_id,showDay:show.show_day,
        audienceFormat:show.audience_format==="TV"?"TV" as const:
         show.audience_format==="PPV"?"PPV" as const:null,
-       rating:show.tv_household_rating===null?null:Number(show.tv_household_rating)
+       rating:show.tv_household_rating===null?null:Number(show.tv_household_rating),
+       gainedAudience:(show.ratings_war_opponents??0)>0&&
+        show.ratings_war_base_rating!==null&&Number(show.tv_household_rating)>Number(show.ratings_war_base_rating)
       })),lastWeek);
     return {...deal,networkReview,...(deal.mandateTarget?{
      currentWeeklyIncome:probationPay(deal.weeklyIncome,deal.baselineIncome,deal.mandateProgress?.stage??"ON_TRACK")}:{})};
    }),commercialOffers:earnedOffers,commercialBids:w.commercial_bids,
-   partnerInventory:w.world_partner_claims,averageTvRating,
+   partnerInventory:w.world_partner_claims,commercialMarketShared:w.shared,averageTvRating,
    recentTvEpisodes:tvReceipts.length,
    recentPremiumShows:premiumReceipts.length,averagePpvBuys,
    recentAverageCrowd:certified.length?Math.round(

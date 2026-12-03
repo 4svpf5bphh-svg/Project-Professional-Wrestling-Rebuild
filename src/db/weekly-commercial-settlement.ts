@@ -307,6 +307,7 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
  }
  for(const {promotion:p,offer:choice} of awardAiCommercialPartners(candidates,taken,context)){
   const kind=choice.kind;
+  const partner=COMMERCIAL_COMPANIES[choice.code];
   const baseline=kind==="BROADCAST"?p.weeklyMediaIncome:p.weeklySponsorIncome;
   if(baseline===null)throw new Error("AI commercial offer lacks an income baseline");
   const originalReach=kind==="BROADCAST"&&p.mediaReach!==null?
@@ -319,10 +320,10 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
     Math.min(100,originalReach+choice.reachIncrease),
    start_week_index:nextWeek,end_week_index:nextWeek+choice.termWeeks-1,source:"AI",
    airing_day:kind==="BROADCAST"?
-    (p.recentShowDay&&p.recentShowDay>=1&&p.recentShowDay<=7?
-     p.recentShowDay:COMMERCIAL_COMPANIES[choice.code]?.preferredDay??6):null,
+    (!partner?.window&&p.recentShowDay&&p.recentShowDay>=1&&p.recentShowDay<=7?
+     p.recentShowDay:partner?.preferredDay??6):null,
    airing_hour:kind==="BROADCAST"?
-    Number(COMMERCIAL_COMPANIES[choice.code]?.airtime.slice(0,2)??"20"):null,
+    Number(partner?.airtime.slice(0,2)??"20"):null,
    mandate_target:choice.mandateTarget??null});
  }
  if(proposals.length){

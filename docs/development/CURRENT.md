@@ -8,8 +8,10 @@ Phase 2 [PR #161](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestli
 
 ## Latest checkpoint
 
-3A's weekly settlement allocates one capped, zero-sum shift per broadcast across its slot. The PostgreSQL replay preserves pre-PC3 settled TV receipts and separates PPVs and other time slots. Typecheck and 13 targeted cases passed on disposable PostgreSQL 16, including the existing signed-day and cadence paths. The network test emits a pg concurrent-client deprecation warning. No PC3 schema change so far.
+3A uses one capped, zero-sum TV audience shift per broadcast and preserves previous ratings on replay. Four prospective networks offer Wednesday, Friday and early Sunday terms alongside the existing Saturday broadcasters. The private Commercials desk projects rival signed slots, consecutive audience gains and earned renewal pricing from the existing mandate. The owner can keep or replace a deal at its normal expiry. No new migration or SQL round trip for 3A.
+
+Typecheck and the approved-media build passed. Thirteen settlement and fixed-day checks and 35 commercial, mandate, privacy and Business-query checks passed against disposable PostgreSQL 16. The signed two-manager offer journey passed, with actual [320, 390, 430 and 1280 px captures](../promoters-cut-03-evidence/screens/) and zero provider requests. The separate inherited signed two-lock industry scenario passed. PostgreSQL emitted an existing concurrent-client deprecation warning in the network fixture.
 
 ## Next unfinished action
 
-Extend the prospective offer choices in `src/domain/commercial-offers.ts` and connect the signed offer and public slot presentation through `commercial-deals.ts`, `business-workspace.ts` and `business-desk.ts`. 3A network confidence and signed verification, 3B–3E, matched workloads and seasons, screenshots and integrated verification remain open. Human–AI partnership eligibility remains subject to separate owner review. No production authority is in scope.
+3B begins with the prospective effective date in `contract-economics.ts` and the sealed response window in `manual-contract-offers.ts`. Continue with the Contract Desk projection and reversed-order, expiry and rights verification. The extended signed Wednesday/Friday season, 3B–3E, matched workloads and seasons, and the integrated release-candidate gate remain open. Human–AI partnership eligibility requires a separate review.

@@ -41,3 +41,8 @@
  background:#0e2b3c;border:1px solid #456c86}
 .ppw-commercial-market-trend strong{color:#ffe4ab;font-size:19px}
 .ppw-commercial-market-trend small{color:#c1dbea;font-size:12px}
+@media(max-width:350px){
+ .ppw-commercial-brand{gap:8px;padding:7px}
+ .ppw-commercial-brand-mark{flex-basis:34px;height:34px;border-radius:8px}
+ .ppw-commercial-brand-mark svg{width:24px;height:24px}
+}

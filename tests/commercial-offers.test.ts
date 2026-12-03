@@ -84,8 +84,8 @@ test("verified TV ratings strengthen partner terms, poor ratings close premium d
   .find(x=>x.code==="BROADCAST_STABLE")!.weeklyIncome,
   commercialOffers(settled).find(x=>x.code==="BROADCAST_STABLE")!.weeklyIncome);
 });
-test("fictional partner catalogue has twelve distinct branded personalities and scarcity messages",()=>{
- assert.equal(Object.keys(COMMERCIAL_COMPANIES).length,12);
+test("fictional partner catalogue has sixteen distinct branded personalities and scarcity messages",()=>{
+ assert.equal(Object.keys(COMMERCIAL_COMPANIES).length,16);
  for(const [code,brand] of Object.entries(COMMERCIAL_COMPANIES)){
   assert.ok(brand.name&&brand.voice&&brand.mark&&brand.tagline);
   assert.ok(brand.preferredDay>=1&&brand.preferredDay<=7,
@@ -101,6 +101,39 @@ test("fictional partner catalogue has twelve distinct branded personalities and 
     averageTvRating:target*1.4,current:false}),/stronger deal/);
   }
  }
+});
+
+test("new prime time and early Sunday offers trade reach and guarantees against audience targets",()=>{
+ const evidence={...settled,tier:"RISING",completedShows:8,averageCrowd:74,
+  recentTvEpisodes:8,averageTvRating:.38,mediaReach:75};
+ const offers=commercialOffers(evidence);
+ const prime=offers.find(x=>x.code==="BROADCAST_CIRCUIT_ONE")!;
+ const sunday=offers.find(x=>x.code==="BROADCAST_PULSE_STREAM")!;
+ assert.equal(COMMERCIAL_COMPANIES[prime.code]!.preferredDay,3);
+ assert.equal(COMMERCIAL_COMPANIES[sunday.code]!.preferredDay,7);
+ assert.equal(COMMERCIAL_COMPANIES.BROADCAST_METRO_CABLE!.preferredDay,5);
+ assert.equal(COMMERCIAL_COMPANIES.BROADCAST_APEX_STREAM!.airtime,COMMERCIAL_COMPANIES[prime.code]!.airtime);
+ assert.ok(prime.weeklyIncome>sunday.weeklyIncome&&prime.reachIncrease>sunday.reachIncrease);
+ assert.ok(prime.mandateTarget!>sunday.mandateTarget!);
+ assert.ok(prime.termWeeks>sunday.termWeeks);
+ assert.ok(!commercialOffers({...evidence,recentTvEpisodes:1})
+  .some(x=>x.code==="BROADCAST_CIRCUIT_ONE"));
+});
+
+test("sustained certified delivery or an active warning affects only the incumbent renewal offer",()=>{
+ const evidence={...settled,completedShows:9,averageCrowd:74,currentWeekIndex:20};
+ const terms=(scheduled:number,delivered:number,stage:"ON_TRACK"|"WARNING",assessedWeek=19)=>
+  commercialOffers({...evidence,renewingBroadcaster:{offerCode:"BROADCAST_PULSE_STREAM",
+   mandateProgress:{scheduled,delivered,stage,assessedWeek,missedReviews:Number(stage==="WARNING")}}});
+ const original=commercialOffers(evidence);
+ const renewing=terms(6,5,"ON_TRACK");
+ const premium=renewing.find(x=>x.code==="BROADCAST_PULSE_STREAM")!;
+ assert.equal(premium.renewalConfidence,"STRONG");
+ assert.ok(premium.weeklyIncome>original.find(x=>x.code===premium.code)!.weeklyIncome);
+ assert.deepEqual(renewing.filter(x=>x.code!==premium.code),original.filter(x=>x.code!==premium.code));
+ assert.equal(terms(0,0,"WARNING").find(x=>x.code===premium.code)!.renewalConfidence,"LOW");
+ assert.deepEqual(terms(2,2,"ON_TRACK"),original);
+ assert.deepEqual(terms(6,5,"ON_TRACK",18),original);
 });
 
 test("sponsors react in different voices to certified strong and weak crowd runs",()=>{

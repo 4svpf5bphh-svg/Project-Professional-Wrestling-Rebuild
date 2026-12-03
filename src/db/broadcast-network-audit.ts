@@ -15,7 +15,7 @@ interface ReviewRow extends Record<string,unknown>{
  airing_day:number|null;airing_hour:number|null;last_slot_change_week:number|null;
  show_id:string|null;year:number|null;week:number|null;
  show_day:number|null;audience_format:"TV"|"PPV"|null;
- tv_rating:string|null;
+ tv_rating:string|null;gained_audience:boolean|null;
  regular_schedule:{cadenceWeeks:number;anchorWeek:number}[]|null;
 }
 export interface NetworkAudit{
@@ -42,7 +42,7 @@ export async function reviewWorldBroadcasters(tx:SqlRows,
     AND e.event_type IN ('BROADCAST_SLOT_CHANGED','BROADCAST_SLOT_RECOVERED')
     AND e.payload->>'dealId'=deal.deal_id) AS last_slot_change_week,
   evidence.show_id,evidence.year,evidence.week,
-  evidence.show_day,evidence.audience_format,evidence.tv_rating
+  evidence.show_day,evidence.audience_format,evidence.tv_rating,evidence.gained_audience
  FROM ppw_commercial_deals deal
  JOIN ppw_promotions p ON p.world_id=deal.world_id
   AND p.promotion_id=deal.promotion_id AND p.lifecycle='ACTIVE'
@@ -58,7 +58,9 @@ export async function reviewWorldBroadcasters(tx:SqlRows,
  LEFT JOIN LATERAL (
   SELECT economics.show_id,economics.year,economics.week,draft.show_day,
    economics.audience_format,
-   economics.tv_household_rating::text AS tv_rating
+   economics.tv_household_rating::text AS tv_rating,
+   economics.ratings_war_opponents>0 AND
+    economics.tv_household_rating>economics.ratings_war_base_rating AS gained_audience
   FROM ppw_show_economics economics
   JOIN ppw_completed_shows completed ON completed.world_id=economics.world_id
    AND completed.show_id=economics.show_id
@@ -86,7 +88,7 @@ export async function reviewWorldBroadcasters(tx:SqlRows,
    batch.episodes.push({weekIndex:(row.year-1)*52+row.week-1,
     showId:row.show_id,showDay:row.show_day,
     audienceFormat:row.audience_format,
-    rating:row.tv_rating===null?null:Number(row.tv_rating)});
+    rating:row.tv_rating===null?null:Number(row.tv_rating),gainedAudience:row.gained_audience===true});
  }
  if(batches.size>128)throw new Error("Network review exceeded active promoters");
  return [...batches.values()].map(({first,episodes})=>{
