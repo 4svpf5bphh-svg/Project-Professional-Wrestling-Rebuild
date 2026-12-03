@@ -92,7 +92,7 @@ type ShowRow={year:number;week:number;status:string;revision:string|number;seed:
 type SlotRow={slot_id:string;position:number;kind:string;payload:unknown};
 type CombinedCardRow={slot_id:string|null;position:number|null;kind:string;
  payload:unknown;show_id:string|null;show_name:string|null};
-type ContractRow={guest:boolean;loan_fee:string|null;person_id:string;contract_id:string;name:string|null;
+type ContractRow={guest:boolean;invasion?:boolean|null;loan_fee:string|null;person_id:string;contract_id:string;name:string|null;
  popularity:number|null;recognition:number|null;momentum:number|null;overness?:number|null;
  in_ring_quality:number|null;match_craft:number|null;presentation:number|null;
  stamina:number|null;safety:number|null;fatigue:number|null;wear:number|null;
@@ -578,7 +578,7 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
   const week=(show.year-1)*52+show.week-1;
   const rows=await tx.query<ContractRow>([
     "SELECT c.person_id,c.contract_id,COALESCE(c.renewal_terms->>'appearanceFee',c.appearance_fee::text) AS appearance_fee,",
-    "COALESCE(c.renewal_terms->>'creativeControl',c.creative_control) AS creative_control,p.name,p.booking_division, c.guest, c.loan_fee,",
+    "COALESCE(c.renewal_terms->>'creativeControl',c.creative_control) AS creative_control,p.name,p.booking_division, c.guest, c.loan_fee,c.invasion,",
     "p.popularity,p.recognition,p.momentum,COALESCE(p.overness,COALESCE(p.popularity,50)*0.55+COALESCE(p.momentum,50)*0.45) AS overness,p.in_ring_quality,p.match_craft,",
     "p.presentation,p.stamina,p.safety,p.fatigue,p.wear,"+
     workingPairsSql("p")+" AS working_connections,",
@@ -605,8 +605,8 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
     "AS exclusive_elsewhere",
     // Prefer an eligible agreement. Keep the best unavailable signed one so a
     // manager can see why a wrestler is missing for this particular event.
-    "FROM (SELECT DISTINCT ON(c.person_id) c.*,renewal.terms AS renewal_terms,(guest.pact_id IS NOT NULL) AS guest,guest.loan_fee FROM ppw_contracts c",
-    `LEFT JOIN LATERAL (${guestRightSql("c","$2","$5")}) guest ON c.promotion_id<>$2 AND $9`,
+    "FROM (SELECT DISTINCT ON(c.person_id) c.*,renewal.terms AS renewal_terms,(guest.pact_id IS NOT NULL) AS guest,guest.loan_fee,guest.invasion FROM ppw_contracts c",
+    `LEFT JOIN LATERAL (${guestRightSql("c","$2","$5","$10")}) guest ON c.promotion_id<>$2 AND $9`,
     "LEFT JOIN LATERAL (SELECT r.proposed_terms AS terms FROM ppw_contract_renewal_proposals r",
     "WHERE r.world_id=c.world_id AND r.contract_id=c.contract_id AND r.status='ACCEPTED'",
     "AND $5 BETWEEN c.expires_week_index+1 AND c.expires_week_index+(r.proposed_terms->>'termWeeks')::integer",
@@ -635,7 +635,7 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
     "($4::text,$6::text,$7::text))",
     "ORDER BY p.name,p.person_id,c.contract_id LIMIT $8"
    ].join(" "),[id.worldId,id.promotionId,search,after?.name??null,week,
-    after?.personId??null,after?.contractId??null,limit+1,show.is_current_week]);
+    after?.personId??null,after?.contractId??null,limit+1,show.is_current_week,id.showId]);
   const page=rows.slice(0,limit);
   const talent=page.map(c=>{
    const rights=contractAvailability({family:c.family as
@@ -651,6 +651,7 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
    const signatureName=c.identity_exists?c.identity_signature:baseline.signatureMoves[0]?.name??null;
    const finisherName=c.identity_exists?c.identity_finisher:baseline.finishingMoves[0]?.name??null;
    return {personId:c.person_id,contractId:c.contract_id,name:c.name,guest:c.guest,
+    ...(c.invasion===true&&{invitedRunIn:true}),
     ringName,gimmickId:gimmick??null,primaryStyle:identityStyle,
     signatureMove:signatureName,finisherMove:finisherName,
     alignment:effectiveWrestlerAlignment(show.seed,c.person_id,c.default_alignment,c.active_alignment),
@@ -888,7 +889,7 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
      tx,input.worldId,input.promotionId,scene.actorIds[0]!,week);
    }
    const rows=appearances.length?await tx.query<ContractRow>([
-    "SELECT booked.person_id,booked.contract_id,p.name,p.booking_division,guest.allowed AS guest,",
+    "SELECT booked.person_id,booked.contract_id,p.name,p.booking_division,guest.pact_id IS NOT NULL AS guest,guest.invasion,",
     "(SELECT a.cleared_week_index FROM ppw_medical_absences a WHERE a.world_id=$1 AND a.person_id=booked.person_id AND a.status='ACTIVE' AND a.injured_week_index<$5 AND a.cleared_week_index>$5 LIMIT 1) AS med,",
     `${incidentRestrictedSql("$1","booked.person_id","$5")} AS incident_blocked,`,
     "p.status AS person_status,COALESCE(renewal.terms->>'family',c.family) AS family,c.status,",
@@ -903,17 +904,17 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
     "FROM unnest($3::text[],$4::text[]) AS booked(person_id,contract_id)",
     "LEFT JOIN ppw_contracts c ON c.world_id=$1",
     "AND c.person_id=booked.person_id AND c.contract_id=booked.contract_id",
-    `AND (c.promotion_id=$2 OR ($6 AND ${guestRightExistsSql("c","$2","$5")}) OR EXISTS (`,
+    `AND (c.promotion_id=$2 OR ($6 AND ${guestRightExistsSql("c","$2","$5","$7")}) OR EXISTS (`,
     "SELECT 1 FROM ppw_wrestler_promotion_affiliations a",
     "JOIN ppw_promotions target ON target.world_id=a.world_id",
     "AND target.promotion_id=a.promotion_id",
     "WHERE a.world_id=c.world_id AND a.person_id=c.person_id",
     "AND a.promotion_id=$2 AND a.basis='PARENT_COMPANY'",
     "AND target.parent_promotion_id=c.promotion_id))",
-    `LEFT JOIN LATERAL (SELECT c.promotion_id<>$2 AND $6 AND ${guestRightExistsSql("c","$2","$5")} AS allowed) guest ON true`,
+    `LEFT JOIN LATERAL (${guestRightSql("c","$2","$5","$7")}) guest ON c.promotion_id<>$2 AND $6`,
     "LEFT JOIN LATERAL (SELECT r.proposed_terms AS terms FROM ppw_contract_renewal_proposals r WHERE r.world_id=c.world_id AND r.contract_id=c.contract_id AND r.status='ACCEPTED' AND $5 BETWEEN c.expires_week_index+1 AND c.expires_week_index+(r.proposed_terms->>'termWeeks')::integer ORDER BY r.proposal_id LIMIT 1) renewal ON TRUE",
     "LEFT JOIN ppw_people p ON p.world_id=$1 AND p.person_id=booked.person_id",
-   ].join(" "),[input.worldId,input.promotionId,ids,contracts,week,show.is_current_week]):[];
+   ].join(" "),[input.worldId,input.promotionId,ids,contracts,week,show.is_current_week,input.showId]):[];
    if(rows.length!==appearances.length)
     throw new Error("Incomplete contract lookup for booked show");
    const byContract=new Map(rows.map(r=>[r.person_id+"\0"+r.contract_id,r]));
@@ -938,7 +939,7 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
     segments.some(s=>appearancesFromSlots([s.payload]).some(p=>guests.has(p.personId))&&
       !["PROMO","INTERVIEW","CHALLENGE","CONFRONTATION","CELEBRATION","INTERRUPTION"].includes(
        String((s.payload as {kind?:unknown}).kind)))||
-    runIns.some(p=>guests.has(p.personId))||
+    runIns.some(p=>guests.has(p.personId)&&!byContract.get(p.personId+"\0"+p.contractId)?.invasion)||
     matches.some(m=>(m.payload.championshipId||m.payload.tournamentId||m.payload.afterBell==="BEATDOWN")&&
      m.payload.participants.some(p=>guests.has(p.personId)))))
     throw Error("Guest dates support non-title matches and promotional angles. After-bell attacks, turns, run-ins and tournament bouts require other rights.");

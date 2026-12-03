@@ -3,11 +3,13 @@
  */
 import type {ShowTier} from "./legacy-show-economics.js";
 import {PPV_TIER_BASE_BUYS,projectShowAudience} from "./show-audience.js";
+import type {BroadcasterMandate} from "./broadcaster-mandates.js";
 export type CommercialKind="BROADCAST"|"SPONSOR";
 export type CommercialOffer={
  code:string;kind:CommercialKind;name:string;description:string;
  weeklyIncome:number;reachIncrease:number;termWeeks:13|26|52;
  obligation:string;mandateTarget?:number;tagline?:string;preference?:string;
+ renewalConfidence?:"STRONG"|"LOW";
 };
 export type CommercialEvidence={
  tier:string;mediaReach:number|null;weeklyMediaIncome:number|null;
@@ -17,6 +19,7 @@ export type CommercialEvidence={
  // reservation, TV/streamer audience or a future booking draft.
  recentPremiumShows?:number;averagePpvBuys?:number|null;
  currentWeekIndex?:number;
+ renewingBroadcaster?:{offerCode:string;mandateProgress?:BroadcasterMandate|null};
  competition?:{
   ownShowCount:number;rivalShowCount:number;
   ownAvgAttendance:number|null;rivalAvgAttendance:number|null;
@@ -26,7 +29,7 @@ export type CommercialEvidence={
 export const COMMERCIAL_COMPANIES:Readonly<Record<string,{
  name:string;tagline:string;preference:string;
  mark:string;voice:string;style:"SPORT"|"DIGITAL"|"PRESTIGE"|"INDIE"|"CHAOS"|"UTILITY";
- preferredDay:number;airtime:string;ratingPressure:number}>>={
+ preferredDay:number;airtime:string;ratingPressure:number;window?:"PRIME"|"OFF_PEAK"}>>={
  BROADCAST_STABLE:{name:"GrappleGrid TV",tagline:"Every bell. Every week.",
   preference:"Established schedules and reliable weekly programming",mark:"GG",voice:"If you can deliver on schedule, we can build a habit together.",style:"SPORT",preferredDay:6,airtime:"19:00",ratingPressure:0.7},
  BROADCAST_GROWTH:{name:"VibeFlix",tagline:"Stream the spectacle.",
@@ -39,6 +42,22 @@ export const COMMERCIAL_COMPANIES:Readonly<Record<string,{
   preference:"Regular shows and a strong library of broadcasts",mark:"V+",voice:"Bring us episodes worth revisiting and we'll keep the lights on.",style:"PRESTIGE",preferredDay:7,airtime:"18:00",ratingPressure:0.8},
  BROADCAST_GLOBAL:{name:"Titan Prime",tagline:"The whole world is watching.",
   preference:"Major events and international visibility",mark:"T★",voice:"We expect tentpole television that defines the week.",style:"PRESTIGE",preferredDay:6,airtime:"20:00",ratingPressure:1.45},
+ BROADCAST_CIRCUIT_ONE:{name:"CircuitOne",tagline:"Own Wednesday night.",
+  preference:"Regional and national shows ready to compete head to head",mark:"C1",
+  voice:"Bring a Wednesday show that can hold the audience.",style:"SPORT",
+  preferredDay:3,airtime:"20:00",ratingPressure:1.1,window:"PRIME"},
+ BROADCAST_PULSE_STREAM:{name:"PulseStream",tagline:"Wrestling before the weekend is out.",
+  preference:"Dependable early evening shows that keep subscribers coming back",mark:"PS",
+  voice:"Sunday viewers come back when they know they can count on you.",style:"DIGITAL",
+  preferredDay:7,airtime:"17:00",ratingPressure:.65,window:"OFF_PEAK"},
+ BROADCAST_METRO_CABLE:{name:"MetroCable",tagline:"Friday starts at the bell.",
+  preference:"Established television shows that can take on Friday competition",mark:"MC",
+  voice:"Friday viewers have choices. Give them a reason to stay with you.",style:"SPORT",
+  preferredDay:5,airtime:"20:00",ratingPressure:1.15,window:"PRIME"},
+ BROADCAST_APEX_STREAM:{name:"Apex Stream",tagline:"The Wednesday main event.",
+  preference:"Established national and worldwide audiences",mark:"AS",
+  voice:"We sell Wednesday on the strength of your headliners. Deliver them.",style:"PRESTIGE",
+  preferredDay:3,airtime:"20:00",ratingPressure:1.32,window:"PRIME"},
  SPONSOR_LOCAL:{name:"Jack's Crematorium",tagline:"You bring 'em, we grill 'em!",
   preference:"Rowdy wrestling and spectacular brawls",mark:"J☄",voice:"More chaos, more customers. Keep the audience talking.",style:"CHAOS",preferredDay:6,airtime:"19:00",ratingPressure:0.8},
  SPONSOR_PARTNER:{name:"Warpath Energy",tagline:"No quit. No mercy.",
@@ -150,6 +169,10 @@ export const commercialEntryRequirements:Readonly<Record<string,{
  BROADCAST_ARCHIVE:{shows:8,crowd:65},
  BROADCAST_TV:{shows:9,crowd:72,tiers:["NATIONAL","GLOBAL"],ratingRatio:.75},
  BROADCAST_GLOBAL:{shows:12,crowd:80,tiers:["GLOBAL"],ratingRatio:.9},
+ BROADCAST_CIRCUIT_ONE:{shows:6,crowd:57,ratingRatio:.55},
+ BROADCAST_PULSE_STREAM:{shows:6,crowd:52},
+ BROADCAST_METRO_CABLE:{shows:8,crowd:65,tiers:["RISING","NATIONAL","GLOBAL"],ratingRatio:.68},
+ BROADCAST_APEX_STREAM:{shows:10,crowd:74,tiers:["NATIONAL","GLOBAL"],ratingRatio:.8},
  SPONSOR_LOCAL:{shows:3,crowd:48},
  SPONSOR_GEAR:{shows:3,crowd:55},
  SPONSOR_FOOD:{shows:6,crowd:60},
@@ -176,6 +199,11 @@ export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
   if(count<entry.shows||crowd<entry.crowd||entry.tiers&&!entry.tiers.includes(e.tier)||
    entry.ratingRatio!==undefined&&(!sample||ratio<entry.ratingRatio))return;
   const company=COMMERCIAL_COMPANIES[code]!;
+  const progress=e.renewingBroadcaster?.offerCode===code&&kind==="BROADCAST"?
+   e.renewingBroadcaster.mandateProgress:null;
+  const confidence=progress&&e.currentWeekIndex!==undefined&&progress.assessedWeek===e.currentWeekIndex-1?
+   progress.stage!=="ON_TRACK"?"LOW":
+   progress.scheduled>=3&&progress.delivered*5>=progress.scheduled*4?"STRONG":undefined:undefined;
   const tierBand=sample&&count>=8?{LOCAL:0,INDEPENDENT:0,RISING:.01,NATIONAL:.025,GLOBAL:.04}[tier]:0;
   // Identity copy lives in the already-shipped client catalogue; do not
   // transfer it repeatedly in every Business workspace RPC.
@@ -198,10 +226,12 @@ export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
     description,
    weeklyIncome:Math.max(0,Math.round(term(base,percent)*(1+tierBand+earnedPremium*
     (kind==="BROADCAST"?1:.4)+
-    (kind==="SPONSOR"?verifiedPpvLift+circuitLift:0)))),
+    (kind==="SPONSOR"?verifiedPpvLift+circuitLift:0)+
+    (confidence==="STRONG"?.02:confidence==="LOW"?-.02:0)))),
    // Reach is a percentage-sized, 0–100 audience index. New TV terms
    // may improve distribution but never put the World above its valid cap.
-   reachIncrease,termWeeks,obligation,...(mandateTarget&&{mandateTarget})});
+   reachIncrease,termWeeks,obligation,...(mandateTarget&&{mandateTarget}),
+   ...(confidence&&{renewalConfidence:confidence})});
  };
  if(good(e.weeklyMediaIncome)&&good(reach)){
   const base=e.weeklyMediaIncome;
@@ -223,6 +253,18 @@ export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
   add("BROADCAST_GLOBAL","BROADCAST",base,.23,.24,52,
     "Prime-time global distribution with demanding prestige expectations.",
     "A full year of major-scale shows and an exclusive broadcast slot.");
+  add("BROADCAST_CIRCUIT_ONE","BROADCAST",base,.14,.16,26,
+   "Wednesday prime time offers greater reach and head-to-head competition.",
+   "Hold the Wednesday slot and sustain the contracted audience.");
+  add("BROADCAST_PULSE_STREAM","BROADCAST",base,.06,.08,13,
+   "Early Sunday offers a shorter commitment and a lower audience target.",
+   "Keep a dependable Sunday schedule.");
+  add("BROADCAST_METRO_CABLE","BROADCAST",base,.17,.18,26,
+   "Friday prime time pairs a larger guarantee with a tougher audience target.",
+   "Keep Friday broadcasts on schedule and hold your audience against rivals.");
+  add("BROADCAST_APEX_STREAM","BROADCAST",base,.21,.21,26,
+   "A high-reach Wednesday offer for established promotions.",
+   "Maintain national-calibre ratings in a contested time slot.");
  }
  if(good(e.weeklySponsorIncome)){
   const base=e.weeklySponsorIncome;

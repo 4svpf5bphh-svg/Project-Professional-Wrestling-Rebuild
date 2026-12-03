@@ -423,10 +423,17 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  // Keep recognisable headliners, but rotate credible undercard opportunities.
  // The old same top-ten selection excluded 18 of 28 eligible wrestlers forever.
  const recent=new Set(input.recentPairs??[]);
+ const recentAppearances=new Map<string,Set<number>>();
+ const rotationWeek=(input.year-1)*52+input.week-1;
+ for(const result of input.recentResults??[]){
+  if(result.format!=="SINGLES"||result.weekIndex>=rotationWeek||result.weekIndex<rotationWeek-3)continue;
+  const weeks=recentAppearances.get(result.id)??new Set<number>();
+  weeks.add(result.weekIndex);recentAppearances.set(result.id,weeks);
+ }
  const rotationScore=(p:AiRosterCandidate)=>{
   const draw=parseInt(hash(["ppw-ai-depth-v1",input.worldSeed,input.promotionId,
    input.year,input.week,p.personId]).slice(0,8),16)/0xffffffff;
-  return rank(p)+opportunity(p)+draw*85;
+  return rank(p)+opportunity(p)+draw*85-(recentAppearances.get(p.personId)?.size??0)*12;
  };
  const nextDivision=(division:AiRosterCandidate[])=>{
   const leader=[...division].sort(best)[0];

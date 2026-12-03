@@ -2270,8 +2270,11 @@ for(const width of [320,390]){
  test(`keyboard navigation moves focus into the selected workspace at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:844});
   await page.route("**/api/session",route=>route.fulfill({json:current}));
-  await page.route("**/api/card",route=>{
+  let releaseNews!:()=>void;
+  const newsReady=new Promise<void>(resolve=>{releaseNews=resolve;});
+  await page.route("**/api/card",async route=>{
    const method=route.request().postDataJSON().method;
+   if(method==="industryNews")await newsReady;
    return route.fulfill({json:method==="overview"?overview:method==="industry"?{
     worldName:"Genesis",year:1,week:5,ownPromotionId:"aew",ownPromotionName:"AEW",
     promotions:[],headlines:[],broadcasts:[]
@@ -2301,7 +2304,11 @@ for(const width of [320,390]){
   await expect(workspace).toBeFocused();
   await expect(workspace.getByRole("button",{name:"Official News"})).toBeVisible();
   await page.keyboard.press("Tab");
-  expect(await workspace.evaluate(el=>el.contains(document.activeElement))).toBe(true);
+  const firstNewsLink=workspace.getByRole("navigation",{name:"World workspaces"}).getByRole("link",{name:"Industry",exact:true});
+  await expect(firstNewsLink).toBeFocused();
+  releaseNews();
+  await expect(workspace.getByRole("button",{name:"Browse published editions"})).toBeVisible();
+  await expect(firstNewsLink).toBeFocused();
   await page.goBack();
   await expect(workspace).toHaveAttribute("aria-label","Wrestling World");
   await expect(workspace).toBeFocused();

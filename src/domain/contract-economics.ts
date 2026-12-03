@@ -129,6 +129,15 @@ export function maxExclusiveTermWeeks(start:number,contracts:readonly ExistingCo
  return Math.max(0,Math.min(52,...contracts.filter(c=>c.status==="SIGNED"&&c.expiresWeekIndex>=start)
   .map(c=>c.startWeekIndex-start)));
 }
+export const OUTSIDE_APPROACH_WEEKS=4;
+/** A prospective offer can reserve only new service after the current deal. */
+export function expiringExclusiveStart(contracts:readonly ExistingCommitment[],currentWeek:number):number|null{
+ const incumbent=contracts.find(c=>c.family==="EXCLUSIVE"&&c.status==="SIGNED"&&
+  c.startWeekIndex<=currentWeek&&c.expiresWeekIndex>=currentWeek+1);
+ const start=incumbent?incumbent.expiresWeekIndex+1:null;
+ return start!==null&&start<=currentWeek+OUTSIDE_APPROACH_WEEKS&&
+  maxExclusiveTermWeeks(start,contracts)>0?start:null;
+}
 export function purchasedDateLimits(p:ServiceProfile,start:number,contracts:readonly ExistingCommitment[],currentWeek:number,ignoreContractId:string|null=null){
  return Array.from({length:52},(_,i)=>maxPurchasedDates(p,start,i+1,contracts,currentWeek,ignoreContractId));
 }

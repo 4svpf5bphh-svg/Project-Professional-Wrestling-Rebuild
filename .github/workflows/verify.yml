@@ -996,6 +996,14 @@ jobs:
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0196_faction_roles_and_weekly_evidence.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0197_expanded_backstage_incidents.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0197_expanded_backstage_incidents.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0198_sealed_incumbent_response.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0198_sealed_incumbent_response.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0199_television_gambits.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0199_television_gambits.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0200_talent_partnership_programmes.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0200_talent_partnership_programmes.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0201_television_campaign_audience.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0201_television_campaign_audience.sql
       - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
         env:
           PGPASSWORD: ppw_test
@@ -1025,6 +1033,14 @@ jobs:
           node scripts/ppw.mjs playtest milestone11-making-stars.spec.ts
           node scripts/ppw.mjs playtest milestone11-career-commitment.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-pc2" node scripts/ppw.mjs playtest promoters-cut2-backstage.spec.ts
+          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-pc3" node scripts/ppw.mjs playtest promoters-cut3-industry.spec.ts
+      - name: Retain signed Wrestling Wars captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ppw-wrestling-wars
+          path: ${{ runner.temp }}/ppw-signed-pc3/*.png
+          if-no-files-found: ignore
       - name: Retain signed Behind the Curtain captures
         if: always()
         uses: actions/upload-artifact@v4

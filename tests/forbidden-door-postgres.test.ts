@@ -40,7 +40,7 @@ test("Forbidden Door optional event yields to injury, expiry, cash, conflicts an
    participants:[{personId:a},{personId:b}],scriptedWinnerSide:"B",plannedFinish:"CLEAN_PIN",
   });
   await assert.rejects(change(crown,{...keys,kind:"SCRIPT",cardVersion:1,allocation:1,share:true,
-   match:{...match("alex-shelley","talent-1-2"),afterBell:"BEATDOWN"}}),/Match psychology/);
+   match:{...match("alex-shelley","talent-1-2"),directive:"HEAT_SEEKING"}}),/compatible scripted finish/);
   await change(crown,{...keys,kind:"SCRIPT",cardVersion:1,allocation:1,share:true,
    match:match("alex-shelley","talent-1-2")});
   await withWorldTransaction(db.pool,async tx=>{
@@ -180,7 +180,7 @@ test("Strategic media accepts published rival PPV evidence and exposes failed ka
   await assert.rejects(act(a,"MISDIRECTION"),/already made/);
   await withWorldTransaction(db.pool,async tx=>{
    const stories=await resolveStrategicMedia(tx,worldId,1,2);
-   assert.ok(stories.some(s=>s.desk==="DIRT"&&s.certainty==="SPECULATION"&&/in-game kayfabe/.test(s.summary)));
+   assert.ok(stories.some(s=>s.desk==="DIRT"&&s.certainty==="SPECULATION"&&/A rumour is doing the rounds/.test(s.summary)));
    assert.ok(stories.some(s=>s.desk==="OFFICIAL"&&s.certainty==="CONFIRMED"&&/2.50 stars/.test(s.summary)));
    assert.deepEqual(await resolveStrategicMedia(tx,worldId,1,2),[]);
   });
@@ -189,5 +189,137 @@ test("Strategic media accepts published rival PPV evidence and exposes failed ka
   assert.equal((await readStrategicMedia(db.pool,b)).recent[0]?.outcome,"SUBSTANTIATED");
   assert.equal((await readStrategicMedia(db.pool,b)).recent[0]?.demandEffect,1);
   assert.deepEqual((await readStrategicMedia(db.pool,b)).sources,[]);
+ }finally{await db.close();}
+});
+
+test("Television promotions protect the mystery, reconcile the selected show and preserve independent demand",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const db=postgresPool(url!,4),worldId="pc3-television-"+randomUUID();
+ const a={worldId,promotionId,playerId:managerId},b={worldId,promotionId:rivalPromotionId,playerId:rivalManagerId};
+ const {submitMediaPlay,readStrategicMedia,resolveStrategicMedia,televisionGambitForDraftSql,mediaDemandEffectSql}
+  =await import("../src/db/strategic-media.js");
+ try{
+  await seedMilestone8World(db.pool,worldId,{companies:2,secondManager:true,commercial:true});
+  async function play(owner:typeof a,kind:string,targetShow:string,personA?:string){
+   const {revision}=await readStrategicMedia(db.pool,owner);
+   return submitMediaPlay(db.pool,{...owner,requestId:randomUUID(),expectedRevision:revision,kind,targetShow,personA});
+  }
+  assert.deepEqual((await readStrategicMedia(db.pool,a)).upcomingTv.map(s=>s.id),["tv-2"]);
+  await assert.rejects(play(a,"TV_TITLE","atlas-2"),/funded television date/);
+  await assert.rejects(play(a,"MYSTERY_DEBUT","tv-2","talent-1-0"),/eligible signed wrestlers/);
+  assert.equal((await play(a,"MYSTERY_DEBUT","tv-2","alex-shelley")).status,"APPLIED");
+  assert.equal((await play(b,"TV_TITLE","atlas-2")).status,"APPLIED");
+  await withWorldTransaction(db.pool,async tx=>{
+   const teaser=await resolveStrategicMedia(tx,worldId,1,1);
+   assert.ok(teaser.some(s=>s.title==="Crown Wrestling teases a mystery debut"&&s.key.endsWith("tv-slot-3-20")));
+   assert.ok(teaser.some(s=>s.title==="Atlas Wrestling promises a championship main event"));
+   assert.doesNotMatch(JSON.stringify(teaser),/Alex Shelley|tv-2|alex-shelley/);
+   await tx.query("UPDATE ppw_worlds SET week=2 WHERE world_id=$1",[worldId]);
+   await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND draft_id='tv-2'",[worldId]);
+   await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+    VALUES($1,'tv-2','debut',0,'SEGMENT','{"actorIds":["alex-shelley"]}')`,[worldId]);
+   await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,
+    resolution_id,crowd_response,receipt_json,receipt_digest)
+    VALUES($1,$2,'tv-2',1,2,'pc3-media-cert',72,'{}',repeat('e',64))`,[worldId,promotionId]);
+   await tx.query(`INSERT INTO ppw_completed_show_segments(world_id,show_id,slot_id,position,kind,authored_outcome,crowd_response)
+    VALUES($1,'tv-2','debut',0,'DEBUT','HAPPENS',83)`,[worldId]);
+   await tx.query(`INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,
+    attendance,expected_demand,gate_revenue,venue_cost,production_cost,travel_cost,
+    appearance_fees,total_cost,net_result,incremental_cash,audience_format,tv_household_rating,estimated_viewers,
+    tv_campaign_delivered,tv_campaign_rating_change)
+    VALUES($1,'tv-2',$2,1,2,1000,1200,24000,8500,8200,0,1500,18200,5800,7300,'TV',.25,420000,true,.02)`,[worldId,promotionId]);
+   assert.deepEqual(await tx.query(`SELECT draft_id,coalesce(campaign.production_cost,0) AS cost FROM ppw_booking_drafts d
+    LEFT JOIN LATERAL (${televisionGambitForDraftSql("d")}) campaign ON true
+    WHERE world_id=$1 AND draft_id IN ('tv-1','tv-2','the-lottery') ORDER BY draft_id`,[worldId]),
+    [{draft_id:"the-lottery",cost:0},{draft_id:"tv-1",cost:0},{draft_id:"tv-2",cost:200}]);
+   const verdict=await resolveStrategicMedia(tx,worldId,1,2);
+   assert.ok(verdict.some(s=>s.showId==="tv-2"&&/Alex Shelley/.test(s.summary)));
+   assert.ok(verdict.some(s=>s.title==="Atlas Wrestling misses its television promise"));
+   assert.deepEqual(await resolveStrategicMedia(tx,worldId,1,2),[]);
+   await tx.query(`INSERT INTO ppw_press_reactions(world_id,show_id,promotion_id,question_id,effect_week,demand_effect)
+    VALUES($1,'tv-2',$2,'a',2,1),($1,'tv-2',$2,'b',2,1)`,[worldId,promotionId]);
+   assert.deepEqual(await tx.query(`SELECT ${mediaDemandEffectSql("d")} AS effect FROM ppw_booking_drafts d
+    WHERE world_id=$1 AND draft_id='tv-3'`,[worldId]),[{effect:2}]);
+  });
+  await assert.rejects(play(a,"TV_SHOWCASE","tv-3"),/Allow four weeks/);
+  assert.deepEqual((await readStrategicMedia(db.pool,a)).recent[0],{kind:"MYSTERY_DEBUT",playedWeek:0,dueWeek:1,outcome:"DELIVERED",demandEffect:0,ratingChange:.02});
+  assert.deepEqual((await readStrategicMedia(db.pool,b)).recent[0],{kind:"TV_TITLE",playedWeek:0,dueWeek:1,outcome:"MISSED",demandEffect:0,ratingChange:null});
+ }finally{await db.close();}
+});
+
+test("An invited invasion grants only the two managers' exact television appearance",{skip:!url},async()=>{
+ const db=postgresPool(url!,4),worldId="pc3-invasion-"+randomUUID();
+ const crown={worldId,promotionId,playerId:managerId};
+ const atlas={worldId,promotionId:rivalPromotionId,playerId:rivalManagerId};
+ const {advanceTalentPactAtLock,guestRightExistsSql}=await import("../src/db/talent-sharing.js");
+ try{
+  await seedMilestone8World(db.pool,worldId,{companies:3,secondManager:true,commercial:true});
+  const act=async(owner:typeof crown,action:Record<string,unknown>)=>changeTalentPact(db.pool,{
+   ...owner,action,requestId:randomUUID(),expectedRevision:(await readTalentSharing(db.pool,owner)).revision});
+  const terms=[{lender:rivalPromotionId,personId:"talent-1-2",dates:1,fee:750,invitedShowId:"tv-2"}];
+  await assert.rejects(act(atlas,{kind:"PROPOSE",programme:"INVASION",terms,weeks:2}),/eligible dates/);
+  const proposed=await act(crown,{kind:"PROPOSE",programme:"INVASION",terms,weeks:2});
+  assert.equal(proposed.status,"APPLIED");
+  if(proposed.status!=="APPLIED")throw Error("Expected an invasion proposal");
+  const {id:pactId,version}=proposed.result;
+  const right=async(showId:string,week:number,borrower=promotionId)=>withWorldTransaction(db.pool,async tx=>{
+   const [row]=await tx.query<{allowed:boolean}>(`SELECT ${guestRightExistsSql("c","$2","$3","$4")} AS allowed
+    FROM ppw_contracts c WHERE c.world_id=$1 AND c.contract_id='deal-talent-1-2'`,[worldId,borrower,week,showId]);
+   return row!.allowed;
+  });
+  assert.equal(await right("tv-2",1),false);
+  await assert.rejects(act(crown,{kind:"APPROVE",pactId,version}),/other manager/);
+  assert.equal((await readTalentSharing(db.pool,atlas)).pact?.terms[0]?.invitedShowName,"Ascension");
+  assert.equal((await act(atlas,{kind:"APPROVE",pactId,version})).status,"APPLIED");
+  await withWorldTransaction(db.pool,tx=>advanceTalentPactAtLock(tx,worldId,0));
+  assert.equal(await right("tv-2",1),true);
+  assert.equal(await right("tv-3",2),false);
+  assert.equal(await right("tv-2",1,"rival-2"),false);
+  await withWorldTransaction(db.pool,tx=>advanceTalentPactAtLock(tx,worldId,3));
+  assert.equal(await right("tv-2",1),false);
+ }finally{await db.close();}
+});
+
+test("An excursion credits certified development and return momentum exactly once",{skip:!url},async()=>{
+ const db=postgresPool(url!,4),worldId="pc3-excursion-"+randomUUID();
+ const crown={worldId,promotionId,playerId:managerId};
+ const atlas={worldId,promotionId:rivalPromotionId,playerId:rivalManagerId};
+ const {advanceTalentPactAtLock,closeTalentPactAfterWeek,settleGuestAppearance}=await import("../src/db/talent-sharing.js");
+ try{
+  await seedMilestone8World(db.pool,worldId,{companies:2,secondManager:true,commercial:true});
+  const propose=await changeTalentPact(db.pool,{...crown,requestId:randomUUID(),
+   expectedRevision:(await readTalentSharing(db.pool,crown)).revision,
+   action:{kind:"PROPOSE",programme:"EXCURSION",weeks:2,terms:[{lender:rivalPromotionId,personId:"talent-1-2",dates:2,fee:750}]}});
+  assert.equal(propose.status,"APPLIED");
+  if(propose.status!=="APPLIED")throw Error("Expected an excursion proposal");
+  const {id:pactId,version}=propose.result;
+  await changeTalentPact(db.pool,{...atlas,requestId:randomUUID(),expectedRevision:propose.revision,
+   action:{kind:"APPROVE",pactId,version}});
+  await withWorldTransaction(db.pool,async tx=>{
+   await advanceTalentPactAtLock(tx,worldId,0);
+   for(const week of [2,3]){
+    const showId="tv-"+week;
+    await settleGuestAppearance(tx,{worldId,promotionId,showId,year:1,week},
+     {pact_id:pactId,version,lender:rivalPromotionId,loan_fee:750});
+    await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,
+     resolution_id,crowd_response,receipt_json,receipt_digest)
+     VALUES($1,$2,$3,1,$4::integer,'excursion-cert-'||$4::integer,78,'{}',repeat('f',63)||$4::integer)`,[worldId,promotionId,showId,week]);
+    await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+     VALUES($1,$2,'bout',0,'MATCH','{"participants":[{"personId":"talent-1-2"}]}')`,[worldId,showId]);
+    await tx.query(`INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side)
+     VALUES($1,$2,'bout',0,78,'CLEAN_PIN','A')`,[worldId,showId]);
+    await tx.query(`INSERT INTO ppw_completed_match_report_facts(world_id,show_id,match_id,rating_stars,execution_quality,chemistry_modifier,actual_minutes)
+     VALUES($1,$2,'bout',3.5,78,0,14)`,[worldId,showId]);
+   }
+   await closeTalentPactAfterWeek(tx,worldId,2);
+   await closeTalentPactAfterWeek(tx,worldId,2);
+   assert.deepEqual(await tx.query(`SELECT match_craft,momentum FROM ppw_people WHERE world_id=$1 AND person_id='talent-1-2'`,[worldId]),
+    [{match_craft:85.8,momentum:67}]);
+   assert.deepEqual(await tx.query(`SELECT cash::int FROM ppw_promotions WHERE world_id=$1 ORDER BY cash`,[worldId]),
+    [{cash:2398500},{cash:2401500}]);
+   assert.deepEqual(await tx.query(`SELECT payload->>'certifiedDates' AS dates FROM ppw_ledger_events
+    WHERE world_id=$1 AND event_type='TALENT_EXCURSION_RETURN'`,[worldId]),[{dates:"2"}]);
+  });
  }finally{await db.close();}
 });

@@ -1,9 +1,10 @@
+import {broadcastHourSql} from "./broadcast-slot-sql.js";
 /** Apply the on-air Ratings War once in the existing certified weekly
  * rollover, before broadcasters award performance bonuses. Bounded World
  * reads and one batch update; never changes matches, gate money or PPVs.
  */
 import type {SqlRows} from "./world-operations.js";
-import {projectRatingsWarWeek,type RatingsWarEpisode}
+import {projectRatingsWarWeek,type RatingsWarEpisode,type RatingsWarResult}
  from "../domain/ratings-war-settlement.js";
 /** Verified public highlights; all facts come from the same settled week. */
 export interface RatingsWarHighlight{
@@ -16,6 +17,7 @@ interface EpisodeRow extends Record<string,unknown>{
  crowd_response:number|string;
  tv_household_rating:string;estimated_viewers:string;
  ratings_war_base_rating:string|null;ratings_war_base_viewers:string|null;
+ ratings_war_opponents:number|null;
 }
 export async function settleRatingsWarWorldWeek(tx:SqlRows,
  worldId:string,year:number,week:number){
@@ -28,36 +30,8 @@ export async function settleRatingsWarWorldWeek(tx:SqlRows,
    done.crowd_response,
    econ.tv_household_rating::text,econ.estimated_viewers::text,
    econ.ratings_war_base_rating::text,
-   econ.ratings_war_base_viewers::text,
-   CASE WHEN EXISTS(SELECT 1 FROM ppw_commercial_deals d
-    WHERE d.world_id=econ.world_id AND d.promotion_id=econ.promotion_id
-     AND d.kind='BROADCAST'
-     AND d.start_week_index<=$4 AND d.end_week_index>=$4)
-   THEN (SELECT CASE WHEN coalesce(
-      (SELECT (change.payload->>'oldDay')::integer
-       FROM ppw_ledger_events change
-       WHERE change.world_id=d.world_id
-        AND change.event_type='BROADCAST_SLOT_CHANGED'
-        AND change.payload->>'dealId'=d.deal_id
-        AND (change.payload->>'effectiveWeekIndex')::integer>$4
-       ORDER BY change.year DESC,change.week DESC LIMIT 1),
-      d.airing_day) IS NOT NULL AND
-      coalesce(
-       (SELECT (change.payload->>'oldDay')::integer
-        FROM ppw_ledger_events change
-        WHERE change.world_id=d.world_id
-         AND change.event_type='BROADCAST_SLOT_CHANGED'
-         AND change.payload->>'dealId'=d.deal_id
-         AND (change.payload->>'effectiveWeekIndex')::integer>$4
-        ORDER BY change.year DESC,change.week DESC LIMIT 1),
-       d.airing_day)<>draft.show_day THEN NULL
-     ELSE coalesce(d.airing_hour,20) END
-    FROM ppw_commercial_deals d
-    WHERE d.world_id=econ.world_id AND d.promotion_id=econ.promotion_id
-     AND d.kind='BROADCAST'
-     AND d.start_week_index<=$4 AND d.end_week_index>=$4
-    ORDER BY d.start_week_index DESC,d.deal_id DESC LIMIT 1)
-   ELSE 20 END::integer AS airing_hour
+   econ.ratings_war_base_viewers::text,econ.ratings_war_opponents,
+   ${broadcastHourSql("draft","$4")}::integer AS airing_hour
   FROM ppw_show_economics econ
   JOIN ppw_completed_shows done ON done.world_id=econ.world_id
    AND done.show_id=econ.show_id AND done.promotion_id=econ.promotion_id
@@ -76,7 +50,8 @@ export async function settleRatingsWarWorldWeek(tx:SqlRows,
  if(rows.length>128)throw new Error("Ratings War World week exceeds population");
  const episodes:RatingsWarEpisode[]=rows.map(r=>{
   if(r.show_day===null)throw new Error("Certified TV episode lacks show day");
-  if((r.ratings_war_base_rating===null)!==(r.ratings_war_base_viewers===null))
+  const published=r.ratings_war_base_rating!==null;
+  if(published!==(r.ratings_war_base_viewers!==null)||published!==(r.ratings_war_opponents!==null))
    throw new Error("Incomplete original Ratings War evidence");
   return {showId:r.show_id,promotionId:r.promotion_id,day:r.show_day,
    hour:r.airing_hour===null?null:Number(r.airing_hour),crowdResponse:Number(r.crowd_response),
@@ -84,10 +59,21 @@ export async function settleRatingsWarWorldWeek(tx:SqlRows,
    estimatedViewers:Number(r.ratings_war_base_viewers??r.estimated_viewers)};
  });
  if(!episodes.length)return {broadcasts:0,contested:0,changed:0,highlights:[] as RatingsWarHighlight[]};
- const results=projectRatingsWarWeek(episodes);
- // Save original episode baselines. Reruns never transfer the already
- // adjusted audiences a second time, even after a contract has expired.
- const updated=await tx.query<{show_id:string}>(`
+ const published=rows.filter(r=>r.ratings_war_base_rating!==null).length;
+ if(published!==0&&published!==rows.length)
+  throw new Error("Partially settled Ratings War World week");
+ // A previously settled week keeps the verdict under which it was published.
+ const results:RatingsWarResult[]=published?episodes.map((episode,index)=>{
+  const row=rows[index]!;
+  const rating=Number(row.tv_household_rating);
+  return {showId:episode.showId,promotionId:episode.promotionId,
+   householdRating:rating,estimatedViewers:Number(row.estimated_viewers),
+   baseRating:episode.householdRating,baseViewers:episode.estimatedViewers,
+   opponents:row.ratings_war_opponents!,
+   change:Math.round((rating-episode.householdRating)*100)/100};
+ }):projectRatingsWarWeek(episodes);
+ if(!published){
+  const updated=await tx.query<{show_id:string}>(`
   WITH projected AS (
    SELECT * FROM jsonb_to_recordset($4::jsonb) AS x(
     show_id text,promotion_id text,household_rating numeric,
@@ -102,15 +88,16 @@ export async function settleRatingsWarWorldWeek(tx:SqlRows,
    FROM projected x
    WHERE e.world_id=$1 AND e.year=$2 AND e.week=$3
     AND e.show_id=x.show_id AND e.promotion_id=x.promotion_id
-    AND e.audience_format='TV'
+    AND e.audience_format='TV' AND e.ratings_war_base_rating IS NULL
    RETURNING e.show_id
  `,[worldId,year,week,JSON.stringify(results.map(x=>({
   show_id:x.showId,promotion_id:x.promotionId,household_rating:x.householdRating,
   viewers:x.estimatedViewers,base_rating:x.baseRating,
   base_viewers:x.baseViewers,opponents:x.opponents
  })))]);
- if(updated.length!==results.length)
-  throw new Error("Ratings War could not record every certified TV audience");
+  if(updated.length!==results.length)
+   throw new Error("Ratings War could not record every certified TV audience");
+ }
  const byPromotion=new Map(rows.map(r=>[r.promotion_id,r]));
  const highlights:RatingsWarHighlight[]=results.filter(x=>
   x.change>=.2&&x.opponents>0).sort((a,b)=>

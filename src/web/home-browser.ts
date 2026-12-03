@@ -51,7 +51,7 @@ export function mountWorldHomePage(root:HTMLElement,scope:CardSessionScope,
    queueBackstageStoryFocus({worldId:scope.worldId,promotionId:scope.promotionId,programmeId,lane});
    onNavigate("programmes");
   },
-  openContract:personId=>openFocusedContracts(scope,personId),
+  openContract:(personId,contractId)=>openFocusedContracts(scope,personId,contractId),
   openPromisedBooking:(showId,promise)=>{
    if(promise.decision==="PROMISE_TITLE_MATCH"){
     const title=promise.title;

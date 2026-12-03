@@ -8,6 +8,7 @@ import {promotionCompetitionProjectionSql,type PromotionCompetitionCard}
 import {sharedManagerMarketSql} from "./sealed-staff-market.js";
 import {commercialPartnerFit} from "../domain/commercial-ai-market.js";
 import {applyWorldCommand} from "./world-commands.js";
+import type {BroadcasterMandate} from "../domain/broadcaster-mandates.js";
 import type {TransactionPool} from "./transaction.js";
 import {commercialOffers,COMMERCIAL_COMPANIES,type CommercialKind,type CommercialEvidence}
  from "../domain/commercial-offers.js";
@@ -31,7 +32,7 @@ export async function signCommercialDeal(pool:TransactionPool,input:CommercialSi
   execute:async tx=>{
    const rows=await tx.query<CommercialEvidence&{year:number;week:number;
     management_mode:string;existing_kinds:string[];shared:boolean;
-    finishing:{kind:CommercialKind;baselineIncome:number;baselineReach:number|null;airingDay:number|null;airingHour:number|null;offerCode:string}[];
+    finishing:{kind:CommercialKind;baselineIncome:number;baselineReach:number|null;airingDay:number|null;airingHour:number|null;offerCode:string;mandateProgress:BroadcasterMandate|null}[];
     recentTvEpisodes:number;averageTvRating:number|null;
     recentPremiumShows:number;averagePpvBuys:number|null;
     competition:PromotionCompetitionCard|null}>(`
@@ -51,7 +52,8 @@ export async function signCommercialDeal(pool:TransactionPool,input:CommercialSi
       WHERE d.world_id=w.world_id AND d.promotion_id=p.promotion_id
        AND d.status='ACTIVE' AND d.end_week_index>(w.year-1)*52+w.week-1) AS existing_kinds,
      coalesce((SELECT jsonb_agg(jsonb_build_object('kind',d.kind,'baselineIncome',d.baseline_income,
-      'baselineReach',d.baseline_reach,'offerCode',d.offer_code,'airingDay',d.airing_day,'airingHour',d.airing_hour))
+      'baselineReach',d.baseline_reach,'offerCode',d.offer_code,'airingDay',d.airing_day,'airingHour',d.airing_hour,
+      'mandateProgress',d.mandate_progress))
       FROM ppw_commercial_deals d WHERE d.world_id=w.world_id AND d.promotion_id=p.promotion_id
        AND d.status='ACTIVE' AND d.end_week_index=(w.year-1)*52+w.week-1),'[]') AS finishing
     FROM ppw_worlds w JOIN ppw_promotion_controls c
@@ -91,7 +93,8 @@ export async function signCommercialDeal(pool:TransactionPool,input:CommercialSi
    const sponsor=finishingSponsor?.baselineIncome??p.weeklySponsorIncome;
    const reach=finishingTv?.baselineReach??p.mediaReach;
    const valid=commercialOffers({...p,mediaReach:reach,weeklyMediaIncome:media,
-    weeklySponsorIncome:sponsor,currentWeekIndex:start}).find(x=>x.code===input.offerCode);
+    weeklySponsorIncome:sponsor,currentWeekIndex:start,
+    renewingBroadcaster:finishingTv}).find(x=>x.code===input.offerCode);
    if(!valid)throw new Error("This commercial offer is no longer available");
    if(p.existing_kinds.includes(valid.kind))
     throw new Error("A current agreement must expire before new terms are available");

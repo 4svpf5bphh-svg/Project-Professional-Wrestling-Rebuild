@@ -44,7 +44,7 @@ export async function proposeSameTermsRenewal(pool:TransactionPool,input:Renewal
     appearanceFee:Number(c.appearance_fee),roleExpectation:c.role_expectation,
     creativeControl:c.creative_control});
    if(!terms)throw new Error("Manual negotiation required for these terms");
-   const [state]=await tx.query<{blocked:boolean;has_manager:boolean}>(`
+   const [state]=await tx.query<{blocked:boolean;has_manager:boolean;response_open:boolean}>(`
     SELECT EXISTS(${agreedNextTermSql("c")}) OR EXISTS(
      SELECT 1 FROM ppw_contract_offers bid WHERE bid.world_id=c.world_id
       AND bid.person_id=c.person_id AND bid.promotion_id=c.promotion_id AND bid.status='PENDING')
@@ -54,7 +54,10 @@ export async function proposeSameTermsRenewal(pool:TransactionPool,input:Renewal
       AND task.contract_id=c.contract_id AND task.status='QUEUED' AND task.owner_player_id=$4) AS blocked,
      EXISTS(SELECT 1 FROM ppw_staff_employments e WHERE e.world_id=c.world_id AND e.promotion_id=c.promotion_id
       AND e.role='TALENT_MANAGER' AND e.status='ACTIVE' AND $5 BETWEEN e.start_week_index AND e.expires_week_index)
-      AS has_manager
+      AS has_manager,
+     EXISTS(SELECT FROM ppw_contract_offers b WHERE b.world_id=c.world_id
+      AND b.response_contract_id=c.contract_id AND b.status='PENDING' AND b.final_week_index=$5)
+      AS response_open
     FROM ppw_contracts c WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.contract_id=$3`,
     [input.worldId,input.promotionId,input.contractId,input.playerId,week]);
    if(state?.blocked)throw new Error("Renewal already arranged or awaiting a decision");
@@ -70,6 +73,14 @@ export async function proposeSameTermsRenewal(pool:TransactionPool,input:Renewal
      [input.worldId,input.requestId,input.promotionId,input.playerId,input.contractId,c.start_week_index,
       week,delegation.strategy,delegation.maxWeeklyGuarantee,delegation.maxAppearanceFee]);
     return {proposalId:input.requestId,contractId:input.contractId,status:"QUEUED" as const,terms:null};
+   }
+   if(state?.response_open){
+    await tx.query(`INSERT INTO ppw_contract_offers(world_id,offer_id,person_id,promotion_id,
+     source_contract_id,submitted_week_index,final_week_index,response_contract_id,terms)
+     VALUES($1,$2,$3,$4,$5,$6,$6,$5,$7::jsonb)`,
+     [input.worldId,input.requestId,c.person_id,input.promotionId,input.contractId,week,
+      JSON.stringify({...terms,startWeekIndex:c.expires_week_index+1})]);
+    return {proposalId:input.requestId,contractId:input.contractId,status:"PENDING" as const,terms};
    }
    await tx.query(`INSERT INTO ppw_contract_renewal_proposals
     (world_id,proposal_id,contract_id,promotion_id,person_id,created_week_index,proposed_terms)

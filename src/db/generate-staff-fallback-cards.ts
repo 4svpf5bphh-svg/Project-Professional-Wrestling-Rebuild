@@ -26,12 +26,12 @@ type Delegated={
   owner_player_id:string|null;current_controller:string|null;
   delegated:boolean|null;status:string;management_mode:string;
   promotion_name:string;cadence:number;tier:StandingTier;
-  contracted_day:number|null;premium_only_week:boolean;
+  contracted_day:number|null;contracted_hour:number|null;premium_only_week:boolean;
   financial_distress:string|null;media_reach:number|null;
   financial_caution:number|null;appearance_room:number|null;prefer_home:boolean|null;
   home_market_id:string|null;prestige:number|null;fan_reputation:number|null;
   rival_market_id:string|null;rival_market_awareness:number|null;
-  rival_market_cost:number|null;home_under_pressure:boolean;
+  rival_market_cost:number|null;home_under_pressure:boolean;public_tv_pressure_slots:number[];
   incident:AiCardInput["incident"];
 };
 type SignedCandidate={
@@ -97,12 +97,23 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
         throw new Error("Staff card generation must precede weekly resource clearance");
       if(gating[0]!.prior)throw new Error("Staff card fallback already evaluated this week");
       const all=await tx.query<Delegated>(
-        `SELECT a.promotion_id,a.show_id,a.controller_player_id,
+        `WITH public_tv_slots AS MATERIALIZED (
+          SELECT news.promotion_id,parts[1]::integer*24+parts[2]::integer AS slot
+          FROM ppw_world_news_items news
+          JOIN ppw_world_news_weeks edition USING(world_id,year,week)
+          CROSS JOIN LATERAL regexp_match(news.story_key,'^media:.*:tv-slot-([1-7])-([01][0-9]|2[0-3])$') AS matched(parts)
+          WHERE news.world_id=$1 AND news.desk='OFFICIAL'
+           AND (news.year,news.week)=(($2::integer-1)+CASE WHEN $3::integer>1 THEN 1 ELSE 0 END,
+            CASE WHEN $3::integer>1 THEN $3::integer-1 ELSE 52 END)
+         )
+         SELECT a.promotion_id,a.show_id,a.controller_player_id,
           s.owner_player_id,s.allow_unfinished_fallback AS delegated,
           m.player_id AS current_controller,p.management_mode,a.status,
            p.name AS promotion_name,p.event_cadence_weeks AS cadence,p.tier,
            p.financial_distress,p.media_reach,p.home_market_id,p.ai_financial_caution AS financial_caution,
            standing.prestige,standing.fan_reputation,
+           ARRAY(SELECT DISTINCT slot.slot FROM public_tv_slots slot
+            WHERE slot.promotion_id<>p.promotion_id) AS public_tv_pressure_slots,
            (SELECT jsonb_build_object('kind',i.kind,'personId',i.person_id,'partnerId',i.partner_id)
             FROM ppw_backstage_curveballs i WHERE a.status='AI_MANAGED'
              AND i.world_id=p.world_id AND i.promotion_id=p.promotion_id AND i.status='COMMITTED'
@@ -125,15 +136,18 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             recent.production_cost-recent.travel_cost)::float8
            END AS appearance_room,
            (p.financial_distress IN ('DISTRESSED','CRISIS') OR recent.net_result<0) AS prefer_home,
-           (SELECT d.airing_day FROM ppw_commercial_deals d
-             WHERE d.world_id=p.world_id AND d.promotion_id=p.promotion_id
-             AND d.kind='BROADCAST' AND d.status='ACTIVE'
-             AND d.start_week_index <= ($2::integer-1)*52+$3::integer-1
-             AND d.end_week_index >= ($2::integer-1)*52+$3::integer-1
-             ORDER BY d.end_week_index DESC,d.deal_id LIMIT 1) AS contracted_day,
+           broadcaster.airing_day AS contracted_day,broadcaster.airing_hour AS contracted_hour,
            (${aiRegularOffWeekSql()}) AS premium_only_week
          FROM ppw_week_continuity_assessments a
          JOIN ppw_promotions p ON p.world_id=a.world_id AND p.promotion_id=a.promotion_id
+         LEFT JOIN LATERAL (
+          SELECT d.airing_day,coalesce(d.airing_hour,20) AS airing_hour
+          FROM ppw_commercial_deals d
+          WHERE d.world_id=p.world_id AND d.promotion_id=p.promotion_id
+           AND d.kind='BROADCAST' AND d.status='ACTIVE'
+           AND (($2::integer-1)*52+$3::integer-1) BETWEEN d.start_week_index AND d.end_week_index
+          ORDER BY d.end_week_index DESC,d.deal_id LIMIT 1
+         ) broadcaster ON true
          LEFT JOIN ppw_promotion_standings standing
           ON standing.world_id=p.world_id AND standing.promotion_id=p.promotion_id
          LEFT JOIN ppw_promotion_competition competition ON competition.world_id=p.world_id
@@ -462,7 +476,8 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
        stories.set(promotionId,ongoing);
        const capacity=company.prefer_home?1:
         company.tier==="GLOBAL"&&healthy.size>=18?3:
-         (company.tier==="GLOBAL"||company.tier==="NATIONAL")&&healthy.size>=10?2:1;
+         (company.tier==="GLOBAL"||company.tier==="NATIONAL")&&healthy.size>=10?2:
+         company.tier==="RISING"&&company.financial_distress==="HEALTHY"&&healthy.size>=18?2:1;
        const history=creativeContext.history.get(promotionId)??[];
        if(ongoing.length>=capacity||existingDrafts.has(promotionId)||
         !ongoing.length&&(history.some(x=>weekIndex-x.ended<=1)||context?.programmes.get(promotionId)?.length)||
@@ -591,14 +606,17 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            const establishedPartners=[...byId.keys()].flatMap(aId=>
              (context?.partners.get(aId)??[]).filter(bId=>aId<bId)
                .map(bId=>({aId,bId})));
+           const counterProgram=eventType==="REGULAR"&&d.status==="AI_MANAGED"&&d.financial_distress==="HEALTHY"&&
+            d.contracted_day!==null&&d.contracted_hour!==null&&
+            d.public_tv_pressure_slots.includes(d.contracted_day*24+d.contracted_hour);
            return chooseAiWorldCard({
               contractedDay:d.contracted_day,incident:d.incident,
              worldId:input.worldId,worldSeed:String(worlds[0]!.seed),year,week,
              promotionId,showId,roster,
              activeVenues:venueRows.map(x=>x.venue_id),bookedShows:booked,
              eventType,appearanceRoom:d.appearance_room??undefined,preferredVenueIds:preferredVenues(d),riskTolerance:profile.ai_risk_tolerance!,
-             matchQualityPreference:profile.ai_match_quality_preference!,
-             starPreference:profile.ai_star_preference!,
+             matchQualityPreference:Math.min(100,profile.ai_match_quality_preference!+(counterProgram?6:0)),
+             starPreference:Math.min(100,profile.ai_star_preference!+(counterProgram?8:0)),
              strategy:strategyFor(promotionId),creative,
              protectedProgrammePair:protectedPair(promotionId),
              recentPairs:recent.get(promotionId)??[],

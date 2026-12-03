@@ -1,6 +1,8 @@
 import {recentPremiumCountSql} from "./premium-history-sql.js";
 import {evolvePromotionPhilosophy,type Philosophy} from "../domain/promotion-house-style.js";
-import {mediaDemandEffectSql} from "./strategic-media.js";
+import {mediaDemandEffectSql,televisionGambitForDraftSql,televisionGambitDeliveredSql} from "./strategic-media.js";
+import {broadcastHourSql} from "./broadcast-slot-sql.js";
+import {televisionCampaignRating} from "../domain/television-gambits.js";
 /** Transactional original ticket/venue settlement, after certified card
  * scoring and CONTRACT_APPEARANCE_FEES, before publishing completed results.
  * Only a trusted World-locked resolver can call this. No player API.
@@ -10,7 +12,7 @@ import {worldStaff} from "../domain/world-staff.js";
 import {staffedProductionCost} from "../domain/staff-production.js";
 import {appearancesFromSlots} from "../domain/card-participants.js";
 import {eventProductionBudget} from "../domain/event-financial-preview.js";
-import {distributorNetPpvRevenue,projectShowAudience} from "../domain/show-audience.js";
+import {distributorNetPpvRevenue,estimateViewersForRating,projectShowAudience} from "../domain/show-audience.js";
 import {originalCompetitionFactor,originalShowSettlement,
  type Competitor,type LocalAudience,
  type ShowTier,type EventType,type TicketStrategy}
@@ -22,7 +24,8 @@ export interface SettleShowInput{worldId:string;promotionId:string;showId:string
 export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowInput){
  const rows=await tx.query<{
   seed:string|number;market_id:string|null;show_day:number|null;event_type:EventType|null;
-  booking_class:"REGULAR"|"PREMIUM";media_demand_effect:number;partner:string|null;
+  booking_class:"REGULAR"|"PREMIUM";media_demand_effect:number;tv_promotion_cost:number;
+  tv_campaign_delivered:boolean|null;partner:string|null;
   booking_expected_demand:number|null;booking_ticket_yield:string|null;
   booking_snapshot_fingerprint:string|null;
   ticket_strategy:TicketStrategy|null;promotion_id:string;
@@ -36,6 +39,11 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
  SELECT w.seed,d.market_id,d.show_day,d.event_type,d.ticket_strategy,d.booking_class,
   d.booking_expected_demand,d.booking_ticket_yield::text,
   d.booking_snapshot_fingerprint,${mediaDemandEffectSql("d")} AS media_demand_effect,
+  coalesce(campaign.production_cost,0) AS tv_promotion_cost,
+  CASE WHEN campaign.target_hour IS NOT NULL AND campaign.target_day=d.show_day
+   AND campaign.target_hour=${broadcastHourSql("d","(($4::integer-1)*52+$5::integer-1)")}
+   THEN ${televisionGambitDeliveredSql("campaign","d.world_id","d.draft_id","$6::double precision")}
+  END AS tv_campaign_delivered,
   shared.promotion_b AS partner,
   p.promotion_id,p.home_market_id,p.tier,p.media_reach,p.booking_philosophy,
   CASE WHEN d.booking_class='PREMIUM' THEN ${recentPremiumCountSql("d.world_id","d.promotion_id","($4::integer-1)*52+$5::integer-1")} END AS recent_premium,
@@ -56,6 +64,7 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
  JOIN ppw_worlds w ON w.world_id=d.world_id AND w.phase='RESOLVING'
   AND w.year=$4 AND w.week=$5 AND w.show_economics_enabled
  JOIN ppw_promotions p ON p.world_id=d.world_id AND p.promotion_id=d.promotion_id
+ LEFT JOIN LATERAL (${televisionGambitForDraftSql("d")}) campaign ON true
  LEFT JOIN ppw_shared_supershows shared ON shared.world_id=d.world_id AND shared.show_id=d.draft_id
   AND shared.promotion_a=d.promotion_id AND shared.status='SUBMITTED'
  LEFT JOIN ppw_venues v ON v.world_id=d.world_id AND v.venue_id=d.venue_id
@@ -69,7 +78,7 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
  WHERE d.world_id=$1 AND d.draft_id=$2 AND d.promotion_id=$3
   AND d.year=$4 AND d.week=$5 AND d.status='SUBMITTED'
  FOR UPDATE OF w`,
- [input.worldId,input.showId,input.promotionId,input.year,input.week]);
+ [input.worldId,input.showId,input.promotionId,input.year,input.week,input.averageMatchRating]);
  if(rows.length!==1)throw new Error("Original show economics requires a submitted show");
  const x=rows[0]!;
  if(!x.show_completed||!x.resource_charged||x.venue_status!=="ACTIVE"||!x.market_id
@@ -177,11 +186,13 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
    headliners:input.certifiedBooking.headliners,programmeHeat:input.certifiedBooking.programmeHeat,
    titlePrestige:input.certifiedBooking.titlePrestige,recentEvents:x.recent_premium??0,
   }}:{})});
+ const campaignAudience=audience.householdRating!==null&&x.tv_campaign_delivered!==null?
+  televisionCampaignRating(audience.householdRating,x.tv_campaign_delivered):null;
  const ppvRevenue=distributorNetPpvRevenue(x.tier,audience.ppvBuys);
  const productionBudget=eventProductionBudget(x.tier,x.event_type,original.venueCost,
   Math.round(Math.min(x.capacity,expectedDemand)*Number(x.booking_ticket_yield)),
   Number(x.commercial_support));
- const production=staffedProductionCost(productionBudget,employee).cost;
+ const production=staffedProductionCost(productionBudget,employee).cost+x.tv_promotion_cost;
  const savedProduction=original.productionCost-production;
  const quote={...original,expectedDemand,productionCost:production,
   ...(audience.ppvBuys===null?{}:{ppvRevenue}),
@@ -192,14 +203,18 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
  INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,
   attendance,expected_demand,gate_revenue,venue_cost,production_cost,travel_cost,
   appearance_fees,total_cost,net_result,incremental_cash,average_match_rating,
-  audience_format,tv_household_rating,estimated_viewers,ppv_buys,ppv_revenue)
- VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
+  audience_format,tv_household_rating,estimated_viewers,ppv_buys,ppv_revenue,
+  tv_campaign_delivered,tv_campaign_rating_change)
+ VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)
  RETURNING show_id`,
  [input.worldId,input.showId,input.promotionId,input.year,input.week,
   quote.attendance,quote.expectedDemand,quote.gateRevenue,quote.venueCost,
   quote.productionCost,quote.travelCost,quote.appearanceFees,quote.totalCost,
   quote.netResult,quote.incrementalCash,input.averageMatchRating,
-  audience.format,audience.householdRating,audience.estimatedViewers,audience.ppvBuys,audience.ppvBuys===null?null:ppvRevenue]);
+  audience.format,campaignAudience?.rating??audience.householdRating,
+  campaignAudience?estimateViewersForRating(campaignAudience.rating):audience.estimatedViewers,
+  audience.ppvBuys,audience.ppvBuys===null?null:ppvRevenue,
+  x.tv_campaign_delivered,campaignAudience?.change??null]);
  if(inserted.length!==1)throw new Error("Event economics result not recorded");
  // Store one total receipt and issue itemized cash postings for the two
  // promotions. The canonical promotion receives each odd dollar.

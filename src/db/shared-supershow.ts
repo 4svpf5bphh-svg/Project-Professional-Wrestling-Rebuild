@@ -22,7 +22,9 @@ type Joint={
  card_version:number;confirmed_a:number|null;confirmed_b:number|null;
  status:"NEGOTIATING"|"CANCELLED"|"SUBMITTED"|"CERTIFIED";cancellation_reason:string|null;prestige:number;
 };
-type JointMatch={match:BookableMatch;titlePromotionId:string|null;creativeStatus?:"APPROVED"|"DECLINED"|"NOT_REQUESTED";creativeWeek?:number};
+type JointFinish=Pick<BookableMatch,"plannedFinish"|"scriptedWinnerSide">;
+type JointMatch={match:BookableMatch;titlePromotionId:string|null;creativeStatus?:"APPROVED"|"DECLINED"|"NOT_REQUESTED";creativeWeek?:number;
+ finishCounter?:JointFinish};
 type JointSlot={slot_id:string;side:Side;allocation:number;private_match:JointMatch|null;
  shared_match:JointMatch|null;partner_approved:boolean};
 const jointColumns=`j.show_id,j.promotion_a,j.promotion_b,j.manager_a,j.manager_b,j.year,j.week,j.day,
@@ -84,7 +86,8 @@ export async function readSharedSupershow(pool:TransactionPool,scope:PartnerScop
     const project=(script:JointMatch|null)=>script?{...script,match:{
      matchType:script.match.matchType,participants:script.match.participants.map(p=>({personId:p.personId})),
      scriptedWinnerSide:script.match.scriptedWinnerSide,plannedFinish:script.match.plannedFinish,
-     plannedLengthMinutes:script.match.plannedLengthMinutes,championshipId:script.match.championshipId
+     plannedLengthMinutes:script.match.plannedLengthMinutes,championshipId:script.match.championshipId,
+     tempo:script.match.tempo,directive:script.match.directive,afterBell:script.match.afterBell
     }}:null;
     return {...slot,private_match:project(private_match),shared_match:project(shared_match)};
    }),labels,
@@ -292,14 +295,13 @@ export async function changeSharedSupershow(pool:TransactionPool,scope:PartnerSc
     if(raw.matchType!==undefined&&!["SINGLES","TAG"].includes(String(raw.matchType)))throw Error("Choose singles or tag team");
     const participants=rawPeople.map(p=>({personId:p.personId,contractId:p.personId}));
     const half=size/2;
-    const draft=normalizeBookableMatch({...raw,participants,sides:[
+    if(raw.interference||raw.tournamentId)throw Error("Book the supershow outside existing tournaments or run-ins");
+    const draft=normalizeBookableMatch({participants,sides:[
      {sideId:"A",participants:participants.slice(0,half)},{sideId:"B",participants:participants.slice(half)}
-    ],matchType:tag?"TAG":"SINGLES",family:tag?"TEAMS":"INDIVIDUAL"});
-    if(draft.interference||draft.tournamentId)throw Error("Book the supershow outside existing tournaments or run-ins");
-    // The joint approval surface displays the existing finish and runtime.
-    // Its script editor has no way for both promoters to review these details.
-    if(draft.tempo||draft.directive||draft.afterBell)
-     throw Error("Match psychology is available on regular and premium cards in your Booking Room.");
+    ],matchType:tag?"TAG":"SINGLES",family:tag?"TEAMS":"INDIVIDUAL",
+     scriptedWinner:raw.scriptedWinner,scriptedWinnerSide:raw.scriptedWinnerSide,
+     plannedFinish:raw.plannedFinish,plannedLengthMinutes:raw.plannedLengthMinutes,
+     championshipId:raw.championshipId,tempo:raw.tempo,directive:raw.directive,afterBell:raw.afterBell});
     const rights=await contractMatches(tx,world,j,[draft]);
     if(rights.length!==size||new Set(rights.map(c=>c.booking_division)).size!==1||
      !rights.some(c=>c.promotion_id===scope.promotionId))
@@ -342,8 +344,43 @@ export async function changeSharedSupershow(pool:TransactionPool,scope:PartnerSc
    if(x.kind==="APPROVE_SLOT"){
     const approved=await tx.query(`UPDATE ppw_shared_supershow_slots SET partner_approved=true
      WHERE world_id=$1 AND show_id=$2 AND slot_id=$3 AND side<>$4 AND shared_match IS NOT NULL
+      AND NOT (shared_match ? 'finishCounter')
      RETURNING slot_id`,[...key,x.slotId,side]);
     if(!approved.length)throw Error("Choose an exact shared match from the other manager");
+    return {showId:j.show_id};
+   }
+   if(x.kind==="COUNTER_FINISH"||x.kind==="ACCEPT_FINISH_COUNTER"||x.kind==="DECLINE_FINISH_COUNTER"){
+    const slot=(await jointSlots(tx,world,j.show_id,side)).find(s=>s.slot_id===x.slotId);
+    if(!slot?.shared_match)throw Error("Choose a shared match");
+    const {finishCounter,...shared}=slot.shared_match;
+    const propose=x.kind==="COUNTER_FINISH";
+    if(propose?slot.side===side:slot.side!==side||!finishCounter)
+     throw Error("The other manager proposes the finish. The match author answers it.");
+    let next:JointMatch;
+    if(propose){
+     if(typeof x.plannedFinish!=="string"||![null,"A","B"].includes(x.scriptedWinnerSide as string|null))
+      throw Error("Choose the finish and winning side");
+     const draft=normalizeBookableMatch({...shared.match,scriptedWinner:undefined,
+      plannedFinish:x.plannedFinish,scriptedWinnerSide:x.scriptedWinnerSide});
+     const rights=await contractMatches(tx,world,j,[draft]);
+     if(!sharedTitleIsValid({...shared,match:draft},rights,await sharedTitlesForScripts(tx,world,[shared])))
+      throw Error("The counteroffer is incompatible with the championship");
+     next={...shared,finishCounter:{plannedFinish:draft.plannedFinish,scriptedWinnerSide:draft.scriptedWinnerSide}};
+    }else if(x.kind==="ACCEPT_FINISH_COUNTER"){
+     const match=normalizeBookableMatch({...shared.match,...finishCounter,scriptedWinner:undefined});
+     const rights=await contractMatches(tx,world,j,[match]);
+     if(rights.length!==match.participants.length||
+      !sharedTitleIsValid({...shared,match},rights,await sharedTitlesForScripts(tx,world,[shared])))
+      throw Error("Talent or championship rights changed. Share a revised match.");
+     const consent=await sharedCreativeReceipts(tx,world,j,[{slotId:slot.slot_id,script:{...shared,match}}],rights,own.week_index);
+     next={...shared,match,creativeStatus:consent.ready?"APPROVED":"DECLINED",creativeWeek:weekIndex(j.year,j.week)};
+    }else next=shared;
+    const agreed=x.kind==="ACCEPT_FINISH_COUNTER";
+    await tx.query(`UPDATE ppw_shared_supershow_slots SET shared_match=$4::jsonb,partner_approved=$5,
+     private_match=CASE WHEN $5 THEN $4::jsonb ELSE private_match END
+     WHERE world_id=$1 AND show_id=$2 AND slot_id=$3`,
+     [...key,slot.slot_id,JSON.stringify(next),agreed]);
+    await tx.query("UPDATE ppw_shared_supershows SET card_version=card_version+1 WHERE world_id=$1 AND show_id=$2",key);
     return {showId:j.show_id};
    }
    if(x.kind==="ORDER"){

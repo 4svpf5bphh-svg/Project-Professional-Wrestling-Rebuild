@@ -137,6 +137,7 @@ function arrangeNewsEditions(
   el("small","ppw-news-edition-context","Latest published edition · Y"+issue.year+" W"+issue.week));
  const editionButton=el("button","ppw-v22-edition-button","Week "+issue.week+" ▾") as HTMLButtonElement;
  editionButton.type="button";editionButton.setAttribute("aria-label","Browse published editions");
+ editionButton.dataset.newsFocus="editions";
  editionButton.onclick=()=>{const archive=section.querySelector<HTMLDetailsElement>(".ppw-news-previous-weeks");if(archive){archive.open=true;archive.scrollIntoView({block:"start",behavior:"smooth"});}};
  banner.append(editionButton);
  section.append(banner,current);
@@ -408,6 +409,21 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
  }
  function recordPortrait(name:string,id:string){const box=el("span","hi-portrait",name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase());const image=createWrestlerPortrait(name,86,id);if(image){image.alt="";image.onerror=()=>image.remove();box.append(image);}return box;}
  function render(){
+  // A published edition can finish after a keyboard user has reached the
+  // toolbar. Restore the replaced control without scrolling or re-reading.
+  const focused=document.activeElement;
+  const keepFocus=focused instanceof HTMLElement&&focused!==root&&root.contains(focused)&&
+   root.classList.contains("ppw-news-layout")&&!watching&&!watched&&!watchError;
+  const key=keepFocus?focused.dataset.newsFocus:undefined;
+  paint();
+  if(keepFocus&&!focused.isConnected&&document.activeElement===document.body&&
+   root.classList.contains("ppw-news-layout")){
+   const next=key?Array.from(root.querySelectorAll<HTMLElement>("[data-news-focus]"))
+    .find(control=>control.dataset.newsFocus===key):undefined;
+   (next??root).focus({preventScroll:true});
+  }
+ }
+ function paint(){
   // Detached workspaces must never close a newer screen’s global modal.
   if(!root.isConnected)return;
   clearLegendRevealPortal();
@@ -419,7 +435,11 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   const head=el("header",active==="BROADCASTS"?"ppw-v22-broadcast-head":"ppw-industry-head");
   head.dataset.worldView=active.toLowerCase();
   if(active==="HERITAGE")head.dataset.heritage=heritageTab.toLowerCase();
-  if(port.back&&active!=="BROADCASTS")head.append(btn("← Back",()=>port.back?.()));
+  if(port.back&&active!=="BROADCASTS"){
+   const back=btn("← Back",()=>port.back?.());
+   if(newsLayout)back.dataset.newsFocus="back";
+   head.append(back);
+  }
   const headings:Record<string,[string,string]>={
    STANDINGS:["THE WORLD / COMPANIES",route==="#/industry"?"Industry":"Promotions"],
    BROADCASTS:["THE WORLD / COMPLETED SHOWS","Recent Broadcasts"],
@@ -471,6 +491,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     const workspace=el("nav","ppw-v22-world-tabs");workspace.setAttribute("aria-label","World workspaces");
     for(const [href,label,current] of [["#/industry","Industry",active==="STANDINGS"],["#/ratings-war","Ratings War",false],["#/news","Media",newsLayout],["#/broadcasts","Broadcasts",active==="BROADCASTS"]] as const){
      const link=el("a","ppw-industry-button",label) as HTMLAnchorElement;link.href=href;
+     if(newsLayout)link.dataset.newsFocus=href;
      if(current)link.setAttribute("aria-current","page");workspace.append(link);
     }root.append(workspace);
    }
@@ -479,6 +500,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    nav.setAttribute("aria-label","News desks");
    for(const [key,label] of [["OFFICIAL","Official News"],["DIRT","Dirt Sheets"]] as const){
     const b=btn(label,()=>{if(active===key)return;const hash=key==="DIRT"?"#/news/dirt":"#/news";if(location.hash!==hash)location.hash=hash;else{active=key;render();void loadNews();}});
+    b.dataset.newsFocus=key;
     b.setAttribute("aria-current",active===key?"page":"false");
     nav.append(b);
    }

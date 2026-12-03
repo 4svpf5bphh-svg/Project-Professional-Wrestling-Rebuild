@@ -587,8 +587,8 @@ export function mountTalentMarketPage(root:HTMLElement,scope:Scope){
 export function mountContractsPage(root:HTMLElement,scope:Scope,
  focus:ContractFocus="ATTENTION",onBack?:()=>void){
  const call=createCardClient(scope);
- const personId=consumeContractFocus(scope.worldId,scope.promotionId);
- return mountContractDesk(root,contractPort(call,root,scope),onBack,focus,personId);
+ const target=consumeContractFocus(scope.worldId,scope.promotionId);
+ return mountContractDesk(root,contractPort(call,root,scope),onBack,focus,target?.personId,target?.contractId);
 }
 
 function tagTeamPort(call:ReturnType<typeof createCardClient>,

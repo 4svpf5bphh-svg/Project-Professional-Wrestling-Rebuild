@@ -1,5 +1,8 @@
 import type {readSharedSupershow,sharedVenueChoices,sharedTitleChoices} from "../db/shared-supershow.js";
+import {arenaPulseIcon} from "./arena-pulse-icons.js";
 import {createChoiceDialog} from "./choice-dialog.js";
+import {AFTER_BELL,MATCH_DIRECTIVES,MATCH_TEMPOS,acceptsDirective,
+ type MatchPsychology,type MatchTempo,type MatchDirective,type AfterBell} from "../domain/booking-psychology.js";
 
 export interface SharedSupershowPort{
  loadShared():Promise<Awaited<ReturnType<typeof readSharedSupershow>>>;
@@ -16,6 +19,7 @@ const finishes=[
  ["TIME_LIMIT_DRAW","Time-limit draw"]
 ] as const;
 const nameOfFinish=(id:string)=>finishes.find(x=>x[0]===id)?.[1]??id;
+const drawFinish=(finish:string)=>["DOUBLE_COUNT_OUT","DOUBLE_DISQUALIFICATION","TIME_LIMIT_DRAW"].includes(finish);
 const money=(amount:number)=>"$"+amount.toLocaleString("en-GB");
 const el=<K extends keyof HTMLElementTagNameMap>(tag:K,text="")=>{
  const item=document.createElement(tag);item.textContent=text;return item;
@@ -69,7 +73,8 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
  let busy=false;
  let terms:{year:number;week:number;day:number;name:string;venueId:string;venueLabel:string;budget:number;ticketStrategy:string}|null=null;
  let script:{allocation:number;format:"SINGLES"|"TAG";personA?:{value:string;label:string};personB?:{value:string;label:string};personA2?:{value:string;label:string};personB2?:{value:string;label:string};
-  winner:string;finish:string;minutes:number;title?:{id:string;name:string;promotionId:string}}|null=null;
+  winner:string;finish:string;minutes:number;title?:{id:string;name:string;promotionId:string}}&MatchPsychology|null=null;
+ let finishCounter:{slotId:string;finish:string;winner:"A"|"B"}|null=null;
  let order:string[]|null=null;
  async function reload(){view=await port.loadShared();}
  async function move(action:Record<string,unknown>){
@@ -80,7 +85,7 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
    const reply=await port.changeShared({...event&&{showId:event.id,termsVersion:event.termsVersion,cardVersion:event.cardVersion},
     ...action},view.revision,crypto.randomUUID());
    if(reply.status==="STALE")error="The World changed. Review the latest card and try again.";
-   else {terms=null;script=null;order=null;}
+   else {terms=null;script=null;order=null;finishCounter=null;}
    await reload();
   }catch(e){error=e instanceof Error?e.message:"The supershow action could not be saved.";}
   finally{busy=false;render();}
@@ -122,7 +127,8 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
   const saved=slot?.private_match??slot?.shared_match;
   const label=(value:string)=>event.labels.find(l=>l.person_id===value)?.name??value;
   script={allocation,format:saved?.match.matchType==="TAG"?"TAG":"SINGLES",winner:saved?.match.scriptedWinnerSide??"A",
-   finish:saved?.match.plannedFinish??"CLEAN_PIN",minutes:saved?.match.plannedLengthMinutes??14};
+   finish:saved?.match.plannedFinish??"CLEAN_PIN",minutes:saved?.match.plannedLengthMinutes??14,
+   tempo:saved?.match.tempo,directive:saved?.match.directive,afterBell:saved?.match.afterBell};
   for(const [i,p] of (saved?.match.participants??[]).entries()){
    const item={value:p.personId,label:label(p.personId)};
    if(i===0)script.personA=item;
@@ -139,7 +145,9 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
   const owners=[view!.own,view!.partner!];
   root.append(el("h4","Your slot "+m.allocation),createChoiceDialog("Match type",m.format,
    [{value:"SINGLES",label:"Singles"},{value:"TAG",label:"Tag team"}],value=>{
-    m.format=value==="TAG"?"TAG":"SINGLES";delete m.title;render();
+    m.format=value==="TAG"?"TAG":"SINGLES";delete m.title;
+    if(m.afterBell==="TITLE_STAREDOWN")delete m.afterBell;
+    render();
    },busy));
   const positions=m.format==="TAG"?["personA","personA2","personB","personB2"] as const:["personA","personB"] as const;
   for(const position of positions){
@@ -154,9 +162,14 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
     choice=>{m[position]=choice;render();}));
    root.append(group);
   }
-  const draw=["DOUBLE_COUNT_OUT","DOUBLE_DISQUALIFICATION","TIME_LIMIT_DRAW"].includes(m.finish);
+  const draw=drawFinish(m.finish);
   root.append(createChoiceDialog("Finish",m.finish,finishes.map(([value,label])=>({value,label})),
-   value=>{m.finish=value;render();},busy));
+   value=>{
+    m.finish=value;
+    if(m.directive&&!acceptsDirective(m.directive,m.finish))delete m.directive;
+    if(drawFinish(m.finish)&&m.afterBell==="BEATDOWN")delete m.afterBell;
+    render();
+   },busy));
   if(!draw)root.append(createChoiceDialog("Scripted winner",m.winner,
    [{value:"A",label:m.format==="TAG"?[m.personA?.label,m.personA2?.label].filter(Boolean).join(" & ")||"Team A":m.personA?.label??"Wrestler A"},
     {value:"B",label:m.format==="TAG"?[m.personB?.label,m.personB2?.label].filter(Boolean).join(" & ")||"Team B":m.personB?.label??"Wrestler B"}],
@@ -178,29 +191,68 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
    })());
    title.append(pick);
   }
-  if(m.title)title.append(button("Clear championship",()=>{delete m.title;render();}));
+  if(m.title)title.append(button("Clear championship",()=>{
+   delete m.title;if(m.afterBell==="TITLE_STAREDOWN")delete m.afterBell;render();
+  }));
   root.append(title);
+  const box=el("fieldset");
+  box.append(el("legend","Match psychology"),
+   createChoiceDialog("Pacing",m.tempo??"BALANCED",Object.entries(MATCH_TEMPOS).map(([value,label])=>({value,label})),
+    value=>{m.tempo=value as MatchTempo;render();},busy),
+   createChoiceDialog("Directive",m.directive??"",[{value:"",label:"None"},...Object.entries(MATCH_DIRECTIVES)
+    .filter(([value])=>acceptsDirective(value as MatchDirective,m.finish)).map(([value,label])=>({value,label}))],
+    value=>{m.directive=value?value as MatchDirective:undefined;render();},busy),
+   createChoiceDialog("After the bell",m.afterBell??"",[{value:"",label:"None"},...Object.entries(AFTER_BELL)
+    .filter(([value])=>(value!=="TITLE_STAREDOWN"||!!m.title)&&(value!=="BEATDOWN"||!draw))
+    .map(([value,beat])=>({value,label:beat.label+" · "+beat.minutes+" min"}))],
+    value=>{m.afterBell=value?value as AfterBell:undefined;render();},busy));
+  root.append(box);
   for(const share of [false,true]){
    const save=button(share?"Share match and request wrestler approval":"Save private match",()=>void move({
     kind:"SCRIPT",allocation:m.allocation,share,titlePromotionId:m.title?.promotionId,
     match:{matchType:m.format,participants:positions.map(position=>({personId:m[position]?.value})),
      scriptedWinnerSide:draw?null:m.winner,plannedFinish:m.finish,plannedLengthMinutes:m.minutes,
-     championshipId:m.title?.id}}));
+     championshipId:m.title?.id,tempo:m.tempo,directive:m.directive,afterBell:m.afterBell}}));
    save.disabled=busy||positions.some(position=>!m[position])||new Set(positions.map(position=>m[position]?.value)).size!==positions.length;
    root.append(save);
   }
   root.append(button("Back to card",()=>{script=null;render();}));
  }
- function matchText(e:Event,s:Event["slots"][number]){
-  const script=s.shared_match??s.private_match;
-  if(!script)return s.slot_id;
-  const name=(id:string)=>e.labels.find(l=>l.person_id===id)?.name??id;
+ function matchSides(event:Event,match:NonNullable<Event["slots"][number]["shared_match"]>["match"]){
+  const names=match.participants.map(p=>event.labels.find(label=>label.person_id===p.personId)?.name??"Wrestler");
+  return match.matchType==="TAG"?[names.slice(0,2).join(" & "),names.slice(2).join(" & ")]:names;
+ }
+ function labelValue(list:HTMLElement,label:string,value:string,tone?:string){
+  const cell=el("div");
+  if(tone)cell.dataset.tone=tone;
+  cell.append(el("dt",label),el("dd",value));list.append(cell);
+ }
+ function matchDetails(event:Event,slot:Event["slots"][number]){
+  const script=slot.shared_match!;
   const match=script.match;
-  const names=match.participants.map(p=>name(p.personId));
-  const sides=match.matchType==="TAG"?[names.slice(0,2).join(" & "),names.slice(2).join(" & ")]:names;
-  const winner=match.scriptedWinnerSide===null?"No winner":sides[match.scriptedWinnerSide==="A"?0:1];
-  return sides.join(" vs ")+" · "+nameOfFinish(match.plannedFinish)+" · "+winner+
-   (match.championshipId?" · Championship":"")+(script.creativeStatus==="DECLINED"?" · Wrestler approval refused":script.creativeStatus==="APPROVED"?" · Wrestler rights cleared":"");
+  const sides=matchSides(event,match);
+  const details=el("div");details.className="ppw-shared-bout";
+  const cast=el("div");cast.className="ppw-shared-cast";
+  cast.append(el("strong",sides[0]),el("span","vs"),el("strong",sides[1]));
+  const facts=el("dl");
+  if(match.championshipId)labelValue(facts,"Stakes","Championship match");
+  labelValue(facts,"Finish",nameOfFinish(match.plannedFinish));
+  labelValue(facts,"Winner",match.scriptedWinnerSide===null?"No winner":sides[match.scriptedWinnerSide==="A"?0:1]!);
+  labelValue(facts,"Runtime",match.plannedLengthMinutes+" min");
+  labelValue(facts,"Pace",MATCH_TEMPOS[match.tempo??"BALANCED"]);
+  labelValue(facts,"Directive",match.directive?MATCH_DIRECTIVES[match.directive]:"None");
+  labelValue(facts,"After the bell",match.afterBell?
+   AFTER_BELL[match.afterBell].label+" · "+AFTER_BELL[match.afterBell].minutes+" min":"None");
+  const clearances=el("dl");clearances.className="ppw-shared-approvals";
+  labelValue(clearances,"Your approval",slot.side===event.side?"Script shared":slot.partner_approved?"Approved":"Pending",
+   slot.side===event.side||slot.partner_approved?"good":"pending");
+  labelValue(clearances,"Partner approval",slot.side!==event.side?"Script shared":slot.partner_approved?"Approved":"Pending",
+   slot.side!==event.side||slot.partner_approved?"good":"pending");
+  labelValue(clearances,"Wrestler rights",script.creativeStatus==="APPROVED"?"Cleared":
+   script.creativeStatus==="DECLINED"?"Declined":"Awaiting clearance",
+   script.creativeStatus==="APPROVED"?"good":"pending");
+  details.append(cast,facts,clearances);
+  return details;
  }
  function render(){
   root.replaceChildren(el("h3","Annual supershow"));
@@ -214,17 +266,20 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
    if(view.open)root.append(button("Propose supershow",()=>beginTerms()));
    return;
   }
-  root.append(el("strong",e.name),el("p",view.own.name+" & "+view.partner.name),
+  const eventInfo=el("article");eventInfo.className="ppw-shared-event";
+  const eventName=el("h4",e.name);eventName.prepend(arenaPulseIcon("crown"));
+  eventInfo.append(eventName,el("p",view.own.name+" & "+view.partner.name),
    el("p",days[e.day-1]+" · Y"+e.year+" W"+e.week+" · "+(e.venueName??e.venueId)),
-   el("p","Maximum combined cost "+money(e.budget)+" · "+e.ticketStrategy.toLowerCase()+" tickets"));
+   el("small","Budget cap "+money(e.budget)+" · "+e.ticketStrategy.toLowerCase()+" tickets"));
+  root.append(eventInfo);
   if(e.status==="CERTIFIED"){
-   root.append(el("p","Certified shared event · Prestige "+e.prestige),button("Read shared Ringside report",()=>port.openResults(e.id)));
+   root.append(el("p","Event complete · Prestige "+e.prestige),button("Read shared Ringside report",()=>port.openResults(e.id)));
    const currentYear=Math.floor(view.weekIndex/52)+1;
    if(view.open&&view.weekIndex%52>=46&&e.year===currentYear)
     root.append(button("Plan next year's supershow",()=>{beginTerms();terms!.year=currentYear+1;terms!.week=1;render();}));
    return;
   }
-  if(e.status!=="NEGOTIATING"||!view.open){root.append(el("p","Awaiting World certification."));return;}
+  if(e.status!=="NEGOTIATING"||!view.open){root.append(el("p","The shared card is awaiting results."));return;}
   if(script){paintMatch(script);return;}
   const act=(label:string,kind:string,extra:Record<string,unknown>={})=>{
    const b=button(label,()=>void move({kind,...extra}));b.disabled=busy;return b;
@@ -233,18 +288,18 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
   if(!e.approvedYou)root.append(act("Accept event terms","APPROVE_TERMS"));
   root.append(button("Revise event terms",()=>beginTerms(e)),act("Withdraw event consent","CANCEL"));
   if(!e.approvedYou||!e.approvedPartner)return;
-  root.append(el("p","Sharing an exact match requests required wrestler approvals. Re-share after changing the event date; a refusal requires a different script."));
+  root.append(el("p","Shared scripts need both promoters’ approval and any required wrestler clearance."));
   if(e.forecast)root.append(el("p","Combined cost forecast up to "+money(e.forecast.totalCost)+
    " · shared costs "+money(e.forecast.sharedCost)));
   const own=e.slots.filter(s=>s.side===e.side);
+  const editors=el("div");editors.className="ppw-shared-editors";
   for(let i=1;i<=4;i++){
    const match=own.find(s=>s.allocation===i);
    const group=el("article");
    group.append(el("strong","Slot "+i+(match?match.shared_match?" · Shared":" · Private":"")),
-    ...(match?[el("p",matchText(e,match))]:[]),
     button(match?"Edit slot "+i:"Book slot "+i,()=>beginMatch(e,i)));
    if(match)group.append(act("Remove slot "+i,"REMOVE",{slotId:match.slot_id}));
-   root.append(group);
+   editors.append(group);
   }
   const sharedOrder=order??e.order;
   if(sharedOrder.length)root.append(el("h4","Running order"));
@@ -252,10 +307,45 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
    const slot=e.slots.find(s=>s.slot_id===id);
    if(!slot)continue;
    const row=el("article");
-   row.append(el("strong",i===sharedOrder.length-1?"Main event":"Match "+(i+1)),el("p",matchText(e,slot)));
-   if(slot.side!==e.side&&!slot.partner_approved)
-    row.append(act("Approve "+id+" participants, finish and title","APPROVE_SLOT",{slotId:id}));
-   else row.append(el("p",slot.partner_approved?"Approved":"Awaiting partner approval"));
+   row.className="ppw-shared-order";
+   const heading=el("h5",i===sharedOrder.length-1?"Main event":"Match "+(i+1));
+   heading.prepend(arenaPulseIcon(i===sharedOrder.length-1?"crown":"sliders"));
+   row.append(heading);
+   const shared=slot.shared_match;
+   if(!shared)continue;
+   row.append(matchDetails(e,slot));
+   const proposed=shared.finishCounter;
+   const sideName=(side:"A"|"B")=>{
+    const group=shared.match.matchType==="TAG"?2:1;
+    return shared.match.participants.slice(side==="A"?0:group,side==="A"?group:group*2)
+     .map(p=>e.labels.find(entry=>entry.person_id===p.personId)?.name??p.personId).join(" & ");
+   };
+   if(proposed){
+    row.append(el("p","Proposed finish · "+nameOfFinish(proposed.plannedFinish)+" · "+
+     (proposed.scriptedWinnerSide==="A"||proposed.scriptedWinnerSide==="B"?sideName(proposed.scriptedWinnerSide):"No winner")));
+    if(slot.side===e.side)row.append(act("Accept proposed finish","ACCEPT_FINISH_COUNTER",{slotId:id}),
+     act("Decline proposed finish","DECLINE_FINISH_COUNTER",{slotId:id}));
+   }else if(slot.side!==e.side&&!slot.partner_approved)
+    row.append(act("Approve "+id+" exact match script","APPROVE_SLOT",{slotId:id}));
+
+   if(slot.side!==e.side){
+    if(finishCounter?.slotId===id){
+     const counter=finishCounter;
+     row.append(createChoiceDialog("Proposed finish",counter.finish,finishes
+      .filter(([value])=>(!shared.match.directive||acceptsDirective(shared.match.directive,value))&&
+       (shared.match.afterBell!=="BEATDOWN"||!drawFinish(value)))
+      .map(([value,label])=>({value,label})),value=>{counter.finish=value;render();},busy));
+     if(!drawFinish(counter.finish))row.append(createChoiceDialog("Proposed winner",counter.winner,
+      [{value:"A",label:sideName("A")},{value:"B",label:sideName("B")}],
+      value=>{counter.winner=value==="B"?"B":"A";render();},busy));
+     row.append(act("Send finish proposal","COUNTER_FINISH",{slotId:id,plannedFinish:counter.finish,
+      scriptedWinnerSide:drawFinish(counter.finish)?null:counter.winner}));
+    }else row.append(button("Propose a finish",()=>{
+     finishCounter={slotId:id,finish:proposed?.plannedFinish??shared.match.plannedFinish,
+      winner:(proposed?.scriptedWinnerSide??shared.match.scriptedWinnerSide)==="B"?"B":"A"};
+     render();
+    }));
+   }
    if(i>0)row.append(button("Move "+id+" earlier",()=>{
     order=[...sharedOrder];[order[i-1],order[i]]=[order[i]!,order[i-1]!];render();
    }));
@@ -264,11 +354,18 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
    }));
    root.append(row);
   }
+  root.append(editors);
   if(order)root.append(act("Share running order","ORDER",{order}));
-  root.append(el("p","Your confirmation: "+(e.confirmedYou?"given":"pending")+
-   " · Partner: "+(e.confirmedPartner?"given":"pending")));
-  root.append(e.confirmedYou?act("Withdraw card confirmation","UNCONFIRM"):
-   act("Confirm shared card and main event","CONFIRM"));
+  const confirmations=el("article");confirmations.className="ppw-shared-confirmations";
+  confirmations.append(el("h4","Card confirmation"));
+  const approvals=el("dl");approvals.className="ppw-shared-approvals";
+  labelValue(approvals,"You",e.confirmedYou?"Confirmed":"Pending",e.confirmedYou?"good":"pending");
+  labelValue(approvals,"Partner",e.confirmedPartner?"Confirmed":"Pending",e.confirmedPartner?"good":"pending");
+  confirmations.append(approvals);root.append(confirmations);
+  const confirm=e.confirmedYou?act("Withdraw card confirmation","UNCONFIRM"):
+   act("Confirm shared card and main event","CONFIRM");
+  if(!e.confirmedYou)confirm.dataset.action="primary";
+  root.append(confirm);
  }
  void start();
 }

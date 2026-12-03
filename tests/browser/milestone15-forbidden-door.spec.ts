@@ -182,24 +182,41 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
    expect((await call(crown,"sharedSupershow")).event.slots).toEqual([]);
    await joint(atlas,"SCRIPT",{allocation:1,share:true,titlePromotionId:rivalPromotionId,
     match:{...payload("talent-1-5","talent-1-6","TIME_LIMIT_DRAW",null),championshipId:"atlas-cup"}});
-   await joint(crown,"SCRIPT",{allocation:1,share:true,match:payload("alex-shelley","talent-1-2")});
+   await joint(crown,"SCRIPT",{allocation:1,share:true,match:{
+    ...payload("alex-shelley","talent-1-2"),tempo:"SLOW_BURN",directive:"TECHNICAL_SHOWCASE",afterBell:"HANDSHAKE"}});
    await joint(crown,"APPROVE_SLOT",{slotId:"B1"});
    await joint(atlas,"SCRIPT",{allocation:2,share:true,titlePromotionId:rivalPromotionId,
     match:{matchType:"TAG",participants:["aj-styles","kurt-angle","talent-1-3","talent-1-4"].map(personId=>({personId})),
      scriptedWinnerSide:"B",plannedFinish:"CLEAN_PIN",plannedLengthMinutes:16,championshipId:"atlas-tag"}});
    await joint(crown,"APPROVE_SLOT",{slotId:"B2"});
-   await joint(atlas,"APPROVE_SLOT",{slotId:"A1"});
+   const originalA1=(await call(atlas,"sharedSupershow")).event.slots.find((slot:{slot_id:string})=>slot.slot_id==="A1");
+   expect(originalA1.shared_match.match).toMatchObject({
+    tempo:"SLOW_BURN",directive:"TECHNICAL_SHOWCASE",afterBell:"HANDSHAKE"});
+   await joint(atlas,"COUNTER_FINISH",{slotId:"A1",plannedFinish:"SUBMISSION",scriptedWinnerSide:"B"});
+   await joint(crown,"ACCEPT_FINISH_COUNTER",{slotId:"A1"});
    await joint(atlas,"ORDER",{order:["A1","B2","B1"]});
    const panel=await relations(page);
    await panel.getByRole("button",{name:"Annual supershow",exact:true}).click();
    await expect(panel.getByText("Main event", {exact:true})).toBeVisible();
-   await expect(panel.getByText(/Time-limit draw · No winner/)).toBeVisible();
-   await expect(panel.getByText(/AJ Styles & Kurt Angle vs Wrestler 1-3 & Wrestler 1-4/)).toBeVisible();
+   const titleBout=panel.getByRole("article").filter({hasText:"Time-limit draw"});
+   await expect(titleBout.getByText("No winner",{exact:true})).toBeVisible();
+   await expect(titleBout.getByText("Wrestler 1-5",{exact:true})).toBeVisible();
+   await expect(titleBout.getByText("Wrestler 1-6",{exact:true})).toBeVisible();
+   const tagBout=panel.getByRole("article").filter({hasText:"AJ Styles & Kurt Angle"});
+   await expect(tagBout.locator(".ppw-shared-cast").getByText("AJ Styles & Kurt Angle",{exact:true})).toBeVisible();
+   await expect(tagBout.locator(".ppw-shared-cast").getByText("Wrestler 1-3 & Wrestler 1-4",{exact:true})).toBeVisible();
+   const negotiated=panel.getByRole("article").filter({hasText:"Technical showcase"});
+   await expect(negotiated.getByText("Submission",{exact:true})).toBeVisible();
+   await expect(negotiated.getByText("Slow-Burn",{exact:true})).toBeVisible();
+   await expect(negotiated.getByText(/Respect \/ handshake/)).toBeVisible();
+   await expect(negotiated.getByText("Wrestler rights",{exact:true})).toBeVisible();
    if(evidence){
     const original=page.viewportSize()!;
     for(const width of [320,390,430,1280]){
      await page.setViewportSize({width,height:844});
-     await panel.getByText("Running order",{exact:true}).scrollIntoViewIfNeeded();
+     await negotiated.getByText("Cleared",{exact:true}).scrollIntoViewIfNeeded();
+     expect(await panel.evaluate(dialog=>dialog.scrollWidth)).toBeLessThanOrEqual(width);
+     await expect(panel.getByRole("button",{name:"Close",exact:true})).toBeInViewport();
      await capture(page,"supershow-card");
     }
     await page.setViewportSize(original);
@@ -249,7 +266,9 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
    const a=await call(atlas,"results",{showId});
    expect(c).toMatchObject({showId,matchCount:3,bookingClass:"PREMIUM"});
    expect(a).toMatchObject({showId,matchCount:3,bookingClass:"PREMIUM",staffReport:null,gorillaLog:null});
-   expect(c.entries.map((x:{outcome:string})=>x.outcome)).toEqual(["CLEAN_PIN","CLEAN_PIN","TIME_LIMIT_DRAW"]);
+   expect(c.entries.map((x:{outcome:string})=>x.outcome)).toEqual(["SUBMISSION","CLEAN_PIN","TIME_LIMIT_DRAW"]);
+   expect(c.entries.find((entry:{slotId:string})=>entry.slotId==="A1")).toMatchObject({
+    matchContext:{winnerNames:["Wrestler 1-2"]},fallout:{afterBell:{beat:"HANDSHAKE",minutes:1}}});
    expect(a.entries.map((entry:{slotId:string;outcome:string})=>[entry.slotId,entry.outcome]))
     .toEqual(c.entries.map((entry:{slotId:string;outcome:string})=>[entry.slotId,entry.outcome]));
    const summary=await withWorldTransaction(db.pool,async tx=>(await tx.query<{

@@ -91,7 +91,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="strategicMedia")return readStrategicMedia(context.pool,partnerScope);
  if(method==="mediaPlay")return submitMediaPlay(context.pool,{...partnerScope,
   requestId:id("requestId"),expectedRevision:Number(p.expectedRevision),kind:p.kind,
-  personA:p.personA,personB:p.personB,evidenceShow:p.evidenceShow});
+  personA:p.personA,personB:p.personB,evidenceShow:p.evidenceShow,targetShow:p.targetShow});
  if(method==="talentSharing")return readTalentSharing(context.pool,partnerScope);
  if(method==="partnerTalent"){
   if(typeof p.search!=="string")throw Error("Invalid wrestler search");

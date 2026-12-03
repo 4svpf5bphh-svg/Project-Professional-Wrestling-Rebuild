@@ -1,3 +1,4 @@
+import {arenaPulseIcon} from "./arena-pulse-icons.js";
 import {BALANCED_HOUSE_STYLE,HOUSE_STYLE_LABELS,PROMOTION_PHILOSOPHIES,type HouseStyle}
  from "../domain/promotion-house-style.js";
 import type {SportingGoalKind} from "../db/promotion-sporting-goals.js";
@@ -106,7 +107,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   const weekday=slotDay?
    ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][slotDay-1]:null;
   const schedule=offerCode.startsWith("BROADCAST_")&&weekday?
-   " Your weekly TV shows will be fixed to "+weekday+" at "+slotHour+
+   " Your regular TV shows will be fixed to "+weekday+" at "+slotHour+
    ". Move conflicting existing bookings before the agreement starts.":"";
   const mandate=view.commercialOffers.find(o=>o.code===offerCode)?.mandateTarget;
   if(!await confirmAction((schedule||
@@ -1069,14 +1070,14 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    // broadcaster (often WWE) merely because it leads the TV standings.
    // Without a saved or provisional peer, a certified same-slot opponent
    // is meaningful. Every other broadcaster remains selectable below.
-   const sameSlot=others.find(episode=>own&&episode.year===own.year&&
+   const slotRivals=others.filter(episode=>own&&episode.year===own.year&&
      episode.week===own.week&&episode.day===own.day&&
      episode.airingHour!==null&&episode.airingHour!==undefined&&
      episode.airingHour===own.airingHour&&
      (own.ratingsWarOpponents??0)>0&&(episode.ratingsWarOpponents??0)>0);
    const opponent=explicitOpponent??
     (circuit?others.find(episode=>episode.promotionId===circuit.promotionId)??null:
-     sameSlot??null);
+     slotRivals[0]??null);
    const recentRanking=ranking.filter(episode=>episode.isRecent!==false);
    const ownRank=recentRanking.findIndex(episode=>episode.isYours);
    const compare=el("section","ppw-ratings-war-faceoff");
@@ -1101,7 +1102,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    if(opponent?.humanManaged)
     cards.lastElementChild?.prepend(el("small","ppw-ratings-war-human-label",
      "HUMAN MANAGER"));
-   compare.append(el("span","ppw-v22-rating-kicker",own&&opponent&&sameSlot===opponent?"SAME BROADCAST SLOT · COMPARISON":"CERTIFIED TV · COMPARISON"),cards);
+   compare.append(el("span","ppw-v22-rating-kicker",opponent&&slotRivals.includes(opponent)?
+    "SAME BROADCAST SLOT · COMPARISON":"CERTIFIED TV · COMPARISON"),cards);
    if(own&&opponent){
     const total=own.householdRating+opponent.householdRating;
     if(total>0){const split=el("div","ppw-v22-ratings-split");split.setAttribute("aria-hidden","true");const mine=el("i"),theirs=el("i");mine.style.flex=String(own.householdRating/total);theirs.style.flex=String(opponent.householdRating/total);split.append(mine,theirs);compare.append(split);}
@@ -1115,11 +1117,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     const stat=el("div","ppw-v22-rating-stat");stat.append(el("span","","Week "+own.week+" · TV rating"),el("b","",difference===0?"Level":difference>0?"+"+score:"−"+score));compare.append(stat);
     const chooser=button("Compare with "+opponent.name+" ▾",()=>{const target=section.querySelector<HTMLElement>(".ppw-ratings-war-leaderboard");target?.scrollIntoView({block:"start",behavior:"smooth"});});chooser.classList.add("ppw-v22-rating-chooser");compare.append(chooser);
     const sameWeek=own.year===opponent.year&&own.week===opponent.week;
-    const sameSlot=sameWeek&&own.day===opponent.day&&
-     own.airingHour!==null&&own.airingHour!==undefined&&
-     own.airingHour===opponent.airingHour&&
-     (own.ratingsWarOpponents??0)>0&&(opponent.ratingsWarOpponents??0)>0;
-    if(sameSlot)
+    if(slotRivals.includes(opponent))
      compare.append(el("small","ppw-ratings-war-note",
       "HEAD-TO-HEAD · Same night, same broadcast hour. These ratings include audience competition."));
     else if(!sameWeek)
@@ -1141,6 +1139,17 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      "No certified same-slot TV challenger yet. Select a broadcaster "+
       "below to compare public TV standings."));
    section.append(compare);
+   if(own&&slotRivals.length>=2){
+    const clash=el("section","ppw-ratings-circuit");
+    clash.append(el("h3","","Your broadcast slot"));
+    const ratings=el("ul","ppw-business-muted");
+    for(const episode of [own,...slotRivals]){
+     const shift=episode.ratingsWarChange??0;
+     ratings.append(el("li","",episode.name+" · "+episode.householdRating.toFixed(2)+
+      " TV · "+(shift>0?"+":"")+shift.toFixed(2)+" audience transfer"));
+    }
+    clash.append(ratings);section.append(clash);
+   }
    if(view.ratingsEditorial){
     const edition=view.ratingsEditorial,editorial=el("aside","ppw-ratings-circuit ppw-ratings-editorial");
     editorial.append(el("span","ppw-business-kicker","WORLD TV WATCH · Y"+edition.year+" W"+edition.week),
@@ -1354,6 +1363,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
         " · Performance bonuses suspended until delivery improves":"")));
      else if(!review.bonusEligible)
       line.append(el("small","","Performance bonus not earned this week; guaranteed weekly income is unchanged"));
+     if((review.slotWinStreak??0)>=2)line.append(el("small","",
+      review.slotWinStreak+" consecutive broadcasts gained audience share against rival TV"));
      item.append(line);
     }
     item.append(el("strong","",
@@ -1464,17 +1475,38 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
       const offeredDay=renewal?.airingDay??identity.preferredDay;
       const offeredHour=renewal?.airingHour===null||renewal?.airingHour===undefined?
        identity.airtime:String(renewal.airingHour).padStart(2,"0")+":00";
-      item.append(el("span","ppw-commercial-slot",
-       "Contracted weekly slot · "+(day[offeredDay-1]??"weekly")+
-       " at "+offeredHour+" · Rating target "+
-       broadcasterRatingTarget(code,view.tier,offeredReach).toFixed(2)));
-      item.append(el("span","ppw-commercial-slot",
-       "+"+Math.round(offer.reachIncrease)+" distribution reach"));
-      if(offer.mandateTarget)item.append(el("p","ppw-muted",
-       "Every 13 weeks, 75% of scheduled episodes must air on time and reach "+
-       formatTvRating(offer.mandateTarget)+". A missed review triggers a warning. Repeated misses can halve the uplift, then end the agreement after notice and a cure period."));
+      const offerWeek=now+Number(view.commercialMarketShared||!!ending);
+      const signedRivals=(view.partnerInventory??[]).filter(agreement=>
+       agreement.kind==="BROADCAST"&&agreement.offerCode!==renewal?.offerCode&&
+       agreement.startWeekIndex<=offerWeek&&agreement.endWeekIndex>=offerWeek&&
+       agreement.airingDay===offeredDay&&agreement.airingHour===Number(offeredHour.slice(0,2)));
+      const facts=el("div","ppw-network-facts");
+      const timing=el("div","ppw-network-timing");
+      timing.append(arenaPulseIcon("tv"),el("strong","",(day[offeredDay-1]??"Weekly")+" · "+offeredHour),
+       el("span","",identity.window==="PRIME"?"Prime time":identity.window==="OFF_PEAK"?"Off peak":"Fixed slot"));
+      const measures=el("dl","");
+      for(const [label,value] of [["Rating target",broadcasterRatingTarget(code,view.tier,offeredReach).toFixed(2)],
+       ["Distribution reach","+"+Math.round(offer.reachIncrease)]]){
+       const result=el("div","");result.append(el("dt","",label),el("dd","",value));measures.append(result);
+      }
+      const slot=el("p","ppw-network-occupancy",signedRivals.length?
+       signedRivals.map(rival=>rival.promotionName).join(", ")+" already signed for this slot":
+       "No rival network agreements in this slot");
+      slot.dataset.occupied=String(!!signedRivals.length);
+      facts.append(timing,measures,slot);
+      item.append(el("span","ppw-network-open",view.commercialMarketShared?"Open to bids":"Open offer"),facts);
+      if(offer.renewalConfidence)item.append(el("small","",offer.renewalConfidence==="STRONG"?
+       "Consistent delivery improved your renewal offer.":
+       "Recent mandate warnings reduced your renewal offer."));
+      if(offer.mandateTarget){
+       const mandate=document.createElement("details");
+       mandate.append(el("summary","ppw-commercial-slot",
+        "13-week mandate · "+formatTvRating(offer.mandateTarget)+" rating"),
+        el("small","","At least 75% of scheduled episodes must air on time and meet this rating. After a warning, repeated misses can halve the uplift or end the deal."));
+       item.append(mandate);
+      }
      }else item.append(el("small","ppw-commercial-slot",identity.preference));
-     item.append(el("small","",offer.obligation));
+     if(offer.kind!=="BROADCAST")item.append(el("small","",offer.obligation));
      if(port.signCommercial){
       const sign=button(commercialBusy?"Negotiating…":ending?"Bid for next term":"Sign "+identity.name,
        ()=>void acceptCommercial(code));

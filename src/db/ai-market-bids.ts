@@ -1,6 +1,6 @@
 import {createHash} from "node:crypto";
 import {canAcceptTerms,marketWeeklyValue,maxPurchasedDates,minimumExclusiveWeeklyGuarantee,
- offerUtility,type ExistingCommitment,type OfferTerms,type PersonEconomics} from "../domain/contract-economics.js";
+ offerUtility,OUTSIDE_APPROACH_WEEKS,type ExistingCommitment,type OfferTerms,type PersonEconomics} from "../domain/contract-economics.js";
 import {wrestlerPersonality} from "../domain/wrestler-personality.js";
 import {aiPromotionIdentity} from "../domain/ai-promotion-strategy.js";
 import {ORIGINAL_ROSTER_TARGET,type PromotionTier} from "../domain/living-career.js";
@@ -15,8 +15,10 @@ interface Candidate extends Record<string,unknown> {
  person_id:string;booking_division:"MEN"|"WOMEN";profile:PersonEconomics;
  commitments:(ExistingCommitment&{promotionId:string})[];legend_members:string[]|null;
 }
-const approachWeeks=4;
 const newBidInterval=4;
+const poachPopularity:Readonly<Record<PromotionTier,number>>={
+ LOCAL:52,INDEPENDENT:57,RISING:62,NATIONAL:67,GLOBAL:74
+};
 const meanWeeklyCost=(offer:OfferTerms)=>offer.weeklyGuarantee+
  offer.appearanceFee*offer.dateEntitlement/offer.termWeeks;
 
@@ -43,8 +45,8 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
     count(DISTINCT c.person_id) FILTER(WHERE c.expires_week_index>=$2+4 AND p.booking_division='WOMEN')::integer AS women,
     max(p.popularity) FILTER(WHERE c.expires_week_index>=$2+4) AS top
    FROM ppw_contracts c JOIN ppw_people p USING(world_id,person_id)
-   WHERE c.world_id=$1 AND c.status='SIGNED' AND p.status='ACTIVE'
-    AND $2 BETWEEN c.start_week_index AND c.expires_week_index
+   WHERE c.world_id=$1 AND c.status='SIGNED' AND p.status IN ('ACTIVE','INJURED')
+    AND c.start_week_index<=$2+4 AND c.expires_week_index>=$2
    GROUP BY c.promotion_id
   )
   SELECT p.promotion_id,p.tier,p.media_reach AS reach,p.cash::float8 AS cash,
@@ -122,7 +124,7 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
    FROM ppw_signed_service_windows c WHERE c.world_id=p.world_id AND c.person_id=p.person_id
     AND c.status='SIGNED' AND c.expires_week_index>=$2
   ) service ON true
- `,[worldId,week,approachWeeks]);
+ `,[worldId,week,OUTSIDE_APPROACH_WEEKS]);
  const bids:{offer_id:string;person_id:string;promotion_id:string;source_contract_id:string|null;terms:OfferTerms;ai_bundle_id:string|null}[]=[];
  const byId=new Map(candidates.map(p=>[p.person_id,p]));
  for(const club of eligible){
@@ -138,7 +140,7 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
    const incumbent=candidate.commitments.find(c=>c.promotionId===club.promotion_id&&c.family!=="ONE_OFF");
    const need=strategicRosterNeed(legacy,roster);
    if(need<0&&!incumbent)return [];
-   if(candidate.commitments.length&&p.popularity<70&&!incumbent)return [];
+   if(candidate.commitments.length&&p.popularity<poachPopularity[club.tier]&&!incumbent)return [];
    return [{candidate,score:strategicTalentFit(legacy,identity)+Math.max(0,need)+(incumbent?18:0),incumbent}];
   }).sort((a,b)=>b.score-a.score||a.candidate.person_id.localeCompare(b.candidate.person_id));
   function packageFor(candidate:Candidate,incumbent:Candidate["commitments"][number]|undefined,bundleId:string|null){
@@ -148,16 +150,18 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
     const start=incumbent?incumbent.expiresWeekIndex+1:Math.max(week+1,expiring+1);
     const role=p.popularity>=84?"MAIN_EVENT":p.popularity>=70?"UPPER_CARD":
      p.careerStage==="PROSPECT"?"DEVELOPMENTAL":"FEATURED";
+    const external=candidate.commitments.length>0&&!incumbent;
     const exclusive:OfferTerms={family:"EXCLUSIVE",roleExpectation:role,
      creativeControl:"NONE",startWeekIndex:start,termWeeks:26,dateEntitlement:26,
-     weeklyGuarantee:Math.max(minimumExclusiveWeeklyGuarantee(price),Math.round(price*.78)),
+     weeklyGuarantee:Math.max(minimumExclusiveWeeklyGuarantee(price),Math.round(price*(external ? .88 : .78))),
      appearanceFee:0,signingBonus:0};
     const dates=Math.min(12,maxPurchasedDates(p,start,26,candidate.commitments,week));
     const limited:OfferTerms={...exclusive,family:"LIMITED_NON_EXCLUSIVE",dateEntitlement:dates,
      weeklyGuarantee:Math.round(price*.28),appearanceFee:Math.round(price*.92)};
     const id="ai-market:"+createHash("sha256").update(JSON.stringify(
      [club.promotion_id,candidate.person_id,week])).digest("hex").slice(0,32);
-    const packages=(!bundleId&&p.popularity>=74&&club.tier!=="LOCAL")?[exclusive,limited]:[limited];
+    const packages=(!bundleId&&club.tier!=="LOCAL"&&
+     p.popularity>=Math.max(68,poachPopularity[club.tier]))?[exclusive,limited]:[limited];
     const terms=packages.find(t=>t.dateEntitlement>0&&affordable(club,t)&&
      !canAcceptTerms(p,t,candidate.commitments,week)&&offerUtility(p,t,{
       tier:club.tier,mediaReach:club.reach,trust:50,hasPriorRelationship:!!incumbent,seed,offerId:id,

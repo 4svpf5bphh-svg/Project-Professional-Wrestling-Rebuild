@@ -135,6 +135,18 @@ test("long-cycle regular schedules use the same valid 260-week cadence as the ca
   {cadenceWeeks:0,anchorWeek:4}]},[],1),/Invalid/);
 });
 
+test("Ratings War wins are consecutive scheduled deliveries and pause on a biweekly dark week",()=>{
+ const fortnight={...deal,startWeekIndex:20,endWeekIndex:45,
+  regularSchedule:[{cadenceWeeks:2,anchorWeek:20}]};
+ const won=(week:number)=>({...ep(week,2),gainedAudience:true});
+ const wins=[won(20),won(22),won(24)];
+ assert.equal(assessBroadcastNetwork(fortnight,wins,25)!.slotWinStreak,3);
+ assert.equal(assessBroadcastNetwork(fortnight,[...wins,ep(26,2)],26)!.slotWinStreak,0);
+ assert.equal(assessBroadcastNetwork(fortnight,[won(20),won(24)],24)!.slotWinStreak,1);
+ const offSlot={...won(26),showDay:fortnight.airingDay===3?5:3};
+ assert.equal(assessBroadcastNetwork(fortnight,[...wins,offSlot],26)!.slotWinStreak,0);
+});
+
 test("network desk describes actual recurrence without implying an off-week violation",()=>{
  const {regularSchedule}=({regularSchedule:[{cadenceWeeks:2,anchorWeek:20}]});
  assert.equal(broadcastScheduleLabel(regularSchedule),"Every other week");

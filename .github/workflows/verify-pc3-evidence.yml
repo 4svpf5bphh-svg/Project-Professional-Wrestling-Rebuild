@@ -1,0 +1,317 @@
+name: PC3 matched disposable acceptance evidence
+# Deliberate evidence gate for this phase only. No deployment or live credentials.
+on:
+  push:
+    branches: [promoters-cut/03-industry]
+    paths:
+      - '.github/workflows/verify-pc3-evidence.yml'
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pc3-evidence-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  seasons:
+    if: github.event_name != 'pull_request' || (github.head_ref == 'promoters-cut/03-industry' && github.event.label.name == 'ppw-pc3-evidence')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [stock, authentic]
+        weeks: [13, 52, 156]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ppw_test
+          POSTGRES_PASSWORD: ppw_test
+          POSTGRES_DB: ppw_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ppw_test -d ppw_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 4dbf70f7f94d14ece39249cb94776d0434d4cc01
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.fixture == 'authentic'
+        with:
+          repository: 4svpf5bphh-svg/Project-Professional-Wrestling
+          ref: 039a76481412df289704a5710d1622dc20f74fec
+          path: original
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned checkouts and confirm candidate
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$(git -C baseline rev-parse HEAD)" = 4dbf70f7f94d14ece39249cb94776d0434d4cc01
+          (cd candidate && npm install --no-audit --no-fund)
+          (cd baseline && npm install --no-audit --no-fund)
+      - name: Export matched authentic Genesis
+        if: matrix.fixture == 'authentic'
+        run: |
+          test "$(git -C original rev-parse HEAD)" = 039a76481412df289704a5710d1622dc20f74fec
+          # Name the disposable local checkout main; the exporter refuses detached or alpha branches.
+          git -C original switch -c main
+          (cd original && npm install --no-audit --no-fund)
+          test "$(git -C original rev-parse HEAD)" = 039a76481412df289704a5710d1622dc20f74fec
+          cd candidate
+          npm run playtest:export-original -- --original-root "$GITHUB_WORKSPACE/original" --seed 20261019 --out "$RUNNER_TEMP/genesis.json"
+          node -e 'const a=require(process.argv[1]);if(a.people.length!==643||a.promotions.length!==13)throw Error("Unexpected original Genesis")' "$RUNNER_TEMP/genesis.json"
+      - name: Run matched certified seasons against independent schemas
+        env:
+          PGPASSWORD: ppw_test
+          FIXTURE: ${{ matrix.fixture }}
+          PPW_BALANCE_WEEKS: ${{ matrix.weeks }}
+          PPW_BALANCE_COMPANIES: '8'
+          PPW_BALANCE_OVERNESS: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pc3-evidence"
+          printf 'Baseline %s\nCandidate %s\nFixture %s\nWeeks %s\n' \
+            "$(git -C baseline rev-parse HEAD)" "$(git -C candidate rev-parse HEAD)" "$FIXTURE" "$PPW_BALANCE_WEEKS" \
+            > "$RUNNER_TEMP/pc3-evidence/season-revisions.txt"
+          if [ "$FIXTURE" = authentic ]; then
+            export PPW_BALANCE_SEED=20261019 PPW_BALANCE_GENESIS="$RUNNER_TEMP/genesis.json"
+          else
+            export PPW_BALANCE_SEED=8213
+          fi
+          for version in baseline candidate; do
+            db="ppw_test_$version"
+            createdb -h 127.0.0.1 -U ppw_test "$db"
+            for migration in "$version"/db/migrations/*.sql; do
+              psql -X -h 127.0.0.1 -U ppw_test -d "$db" -v ON_ERROR_STOP=1 -f "$migration" >/dev/null
+            done
+            export PPW_NEON_TEST_URL="postgres://ppw_test:ppw_test@127.0.0.1:5432/$db"
+            (
+              cd "$version"
+              echo "SEASON $FIXTURE $version $(git rev-parse HEAD)"
+              npm run test:world-three-years
+            ) 2>&1 | tee "$RUNNER_TEMP/pc3-evidence/$FIXTURE-$version.log"
+            # Both test variants explicitly certify all weeks. The authentic
+            # variant intentionally returns before the stock-only survival report.
+            grep -Eq 'Balance snapshot .*"weeks":'"$PPW_BALANCE_WEEKS" "$RUNNER_TEMP/pc3-evidence/$FIXTURE-$version.log"
+            grep -Eq '"event":"all weeks certified".*"weeks":'"$PPW_BALANCE_WEEKS" "$RUNNER_TEMP/pc3-evidence/$FIXTURE-$version.log"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pc3-seasons-${{ matrix.fixture }}-${{ matrix.weeks }}
+          path: ${{ runner.temp }}/pc3-evidence/
+          if-no-files-found: ignore
+  workload:
+    if: github.event_name != 'pull_request' || (github.head_ref == 'promoters-cut/03-industry' && github.event.label.name == 'ppw-pc3-evidence')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        companies: [2, 8, 13]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ppw_test
+          POSTGRES_PASSWORD: ppw_test
+          POSTGRES_DB: ppw_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ppw_test -d ppw_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 4dbf70f7f94d14ece39249cb94776d0434d4cc01
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build both matched applications
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$(git -C baseline rev-parse HEAD)" = 4dbf70f7f94d14ece39249cb94776d0434d4cc01
+          for version in baseline candidate; do
+            (cd "$version" && npm install --no-audit --no-fund && npm run web:build)
+          done
+          (cd candidate && npx playwright install chromium)
+          # Apply the same measurement-only flush delay to both disposable
+          # harnesses. Earlier 1.6-second samples underreported physical writes.
+          for version in baseline candidate; do
+            file="$version/scripts/measure-milestone8.ts"
+            test "$(grep -c 'setTimeout(resolve,1600)' "$file")" = 1
+            sed -i 's/setTimeout(resolve,1600)/setTimeout(resolve,12000)/' "$file"
+          done
+      - name: Measure real signed publication, browser transfer and idle activity
+        env:
+          PGPASSWORD: ppw_test
+          COMPANIES: ${{ matrix.companies }}
+          PPW_M17_BENCHMARK_COMPANIES: ${{ matrix.companies }}
+          PPW_M17_MEASURE_WRITES: '1'
+          PPW_M17_IDLE_SECONDS: '65'
+          PPW_M17_BROWSER_REPETITIONS: '2'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pc3-evidence"
+          for version in baseline candidate; do
+            for mode in world browser; do
+              db="ppw_m8_${version}_${mode}"
+              createdb -h 127.0.0.1 -U ppw_test "$db"
+              for migration in "$version"/db/migrations/*.sql; do
+                psql -X -h 127.0.0.1 -U ppw_test -d "$db" -v ON_ERROR_STOP=1 -f "$migration" >/dev/null
+              done
+              export PPW_M8_DATABASE_URL="postgres://ppw_test:ppw_test@127.0.0.1:5432/$db"
+              (
+                cd "$version"
+                if [ "$mode" = world ]; then
+                  npm exec -- tsx scripts/measure-milestone8.ts . "$COMPANIES" one
+                else
+                  npm exec -- tsx scripts/measure-milestone8-browser.ts . one
+                fi
+              ) | tee "$RUNNER_TEMP/pc3-evidence/$COMPANIES-$version-$mode.log"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pc3-workload-${{ matrix.companies }}
+          path: ${{ runner.temp }}/pc3-evidence/
+          if-no-files-found: ignore
+  migration:
+    if: github.event_name != 'pull_request' || (github.head_ref == 'promoters-cut/03-industry' && github.event.label.name == 'ppw-pc3-evidence')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ppw_test
+          POSTGRES_PASSWORD: ppw_test
+          POSTGRES_DB: ppw_m8_rehearsal
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ppw_test -d ppw_m8_rehearsal"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: e5aeb191395ff16830b7eceff20a33c586c2f108
+          path: before
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build the released baseline and certify disposable industry history
+        env:
+          PGPASSWORD: ppw_test
+          PPW_M8_DATABASE_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_rehearsal
+          PPW_M8_REDUCED_MOTION: '1'
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$(git -C before rev-parse HEAD)" = e5aeb191395ff16830b7eceff20a33c586c2f108
+          for migration in before/db/migrations/*.sql; do
+            psql -X -h 127.0.0.1 -U ppw_test -d ppw_m8_rehearsal -v ON_ERROR_STOP=1 -f "$migration" >/dev/null
+          done
+          cd before
+          npm install --no-audit --no-fund
+          npm run web:build
+          npx playwright install chromium
+          node scripts/ppw.mjs playtest milestone14-industry.spec.ts
+          node scripts/ppw.mjs playtest milestone15-forbidden-door.spec.ts
+      - name: Rehearse Phase 3 migrations on populated data with rollback and repeat
+        env:
+          PGPASSWORD: ppw_test
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pc3-migration"
+          evidence="$RUNNER_TEMP/pc3-migration"
+          sql=(psql -X -h 127.0.0.1 -U ppw_test -d ppw_m8_rehearsal -v ON_ERROR_STOP=1)
+          migrations=("$GITHUB_WORKSPACE"/candidate/db/migrations/019[89]_*.sql "$GITHUB_WORKSPACE"/candidate/db/migrations/020[01]_*.sql)
+          test "${#migrations[@]}" = 4
+          # A populated fixture is mandatory; don't pass an empty schema.
+          test "$("${sql[@]}" -Atc 'SELECT count(*) FROM ppw_contract_offers')" -gt 0
+          test "$("${sql[@]}" -Atc 'SELECT count(*) FROM ppw_completed_shows')" -gt 0
+          # Hash every existing PPW table in stable row order, stripping only
+          # Phase 3 additive fields. The artifacts contain hashes and counts.
+          guards() {
+            "${sql[@]}" -At <<'SQL'
+          SELECT format(
+            'SELECT %L,count(*),md5(coalesce(string_agg(%s::text,chr(10) ORDER BY %s::text),'''')) FROM %I.%I r',
+            table_name,expr,expr,table_schema,table_name)
+          FROM (
+            SELECT table_name,table_schema,
+              CASE table_name
+              WHEN 'ppw_contract_offers' THEN '(to_jsonb(r) - ''response_contract_id'')'
+              WHEN 'ppw_media_plays' THEN '(to_jsonb(r) - ARRAY[''target_show_id'',''target_day'',''target_hour'',''production_cost'']::text[])'
+              WHEN 'ppw_show_economics' THEN '(to_jsonb(r) - ARRAY[''tv_campaign_delivered'',''tv_campaign_rating_change'']::text[])'
+              WHEN 'ppw_talent_pacts' THEN '(to_jsonb(r) - ''programme'')'
+              WHEN 'ppw_talent_pact_terms' THEN '(to_jsonb(r) - ''invited_show_id'')'
+              ELSE 'to_jsonb(r)' END expr
+            FROM information_schema.tables
+            WHERE table_schema='public' AND table_type='BASE TABLE' AND left(table_name,4)='ppw_'
+          ) guards ORDER BY table_name
+          \gexec
+          SQL
+          }
+          schema() {
+            pg_dump -h 127.0.0.1 -U ppw_test -d ppw_m8_rehearsal --schema-only --no-owner --no-privileges |
+              sed '/^\\restrict /d; /^\\unrestrict /d'
+          }
+          guards > "$evidence/before.txt"
+          schema > "$RUNNER_TEMP/schema-before.sql"
+          # Roll back DDL on the populated copy before committing any change.
+          { echo 'BEGIN;'; cat "${migrations[@]}"; echo 'ROLLBACK;'; } | "${sql[@]}"
+          guards > "$evidence/rollback.txt"
+          schema > "$RUNNER_TEMP/schema-rollback.sql"
+          diff -u "$evidence/before.txt" "$evidence/rollback.txt"
+          diff -u "$RUNNER_TEMP/schema-before.sql" "$RUNNER_TEMP/schema-rollback.sql"
+          for pass in first second; do
+            cat "${migrations[@]}" | "${sql[@]}" --single-transaction -f -
+            guards > "$evidence/$pass.txt"
+            diff -u "$evidence/before.txt" "$evidence/$pass.txt"
+            "${sql[@]}" -Atc "SELECT conname,convalidated FROM pg_constraint WHERE conname IN ('ppw_contract_response_contract_fk','ppw_media_plays_kind_check','ppw_media_plays_tv_commitment','ppw_talent_pacts_programme_check','ppw_media_plays_target_hour_check','ppw_show_economics_tv_campaign_rating_change_check') ORDER BY conname" > "$evidence/$pass-constraints.txt"
+            test "$("${sql[@]}" -Atc "SELECT count(*) FROM pg_constraint WHERE conname IN ('ppw_contract_response_contract_fk','ppw_media_plays_kind_check','ppw_media_plays_tv_commitment','ppw_talent_pacts_programme_check','ppw_media_plays_target_hour_check','ppw_show_economics_tv_campaign_rating_change_check') AND convalidated")" = 6
+            test "$("${sql[@]}" -Atc "SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND indexname='ppw_contract_open_responses'")" = 1
+            test "$("${sql[@]}" -Atc "SELECT count(*) FROM ppw_talent_pacts WHERE programme<>'EXCHANGE'")" = 0
+          done
+          diff -u "$evidence/first-constraints.txt" "$evidence/second-constraints.txt"
+          echo "PC3 migrations: populated data, transactional rollback, repeat application and $(wc -l < "$evidence/before.txt") table guards verified."
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pc3-migration-0198-0201
+          path: ${{ runner.temp }}/pc3-migration/
+          if-no-files-found: ignore

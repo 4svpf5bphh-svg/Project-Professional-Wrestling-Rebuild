@@ -14,11 +14,13 @@ export interface BroadcastNetworkTerms{
 export interface CertifiedNetworkWeek{
  weekIndex:number;showId:string;showDay:number|null;
  audienceFormat:"TV"|"PPV"|null;rating:number|null;
+ gainedAudience?:boolean;
 }
 export interface BroadcastNetworkReview{
  dealId:string;offerCode:string;reviewWeekIndex:number;
  target:number;rating:number|null;showId:string|null;status:BroadcastDelivery;
  missedConsecutively:number;previousMisses:number;milestone:BroadcastMilestone;
+ slotWinStreak?:number;
  bonusEligible:boolean;
 }
 /** Human wording for the very same regular TV series that drive reviews. */
@@ -74,29 +76,32 @@ export function assessBroadcastNetwork(terms:BroadcastNetworkTerms,
    evidence.has(e.weekIndex))throw new Error("Invalid or duplicate certified network evidence");
   evidence.set(e.weekIndex,e);
  }
- const streak=(at:number)=>{
+ const streak=(at:number,matches:(status:BroadcastDelivery,e?:CertifiedNetworkWeek)=>boolean)=>{
   let n=0;
   // Count scheduled TV deliveries, not empty calendar weeks; at most five
   // due episodes over the last year. The DB remains bounded to five receipts.
   for(let w=at;w>=Math.max(terms.startWeekIndex,at-52)&&n<5;w--){
    if(!scheduled(terms,w))continue;
-   if(!missed(delivery(terms,evidence.get(w),target,w)))break;
+   const e=evidence.get(w);
+   if(!matches(delivery(terms,e,target,w),e))break;
    n++;
   }
   return n;
  };
  const current=evidence.get(reviewWeekIndex);
  const status=delivery(terms,current,target,reviewWeekIndex);
- const missedConsecutively=streak(reviewWeekIndex);
+ const missedConsecutively=streak(reviewWeekIndex,missed);
  const previousMisses=reviewWeekIndex===terms.startWeekIndex?0:
-  streak(reviewWeekIndex-1);
+  streak(reviewWeekIndex-1,missed);
+ const slotWinStreak=streak(reviewWeekIndex,(status,e)=>
+  !!e?.gainedAudience&&(status==="ON_TARGET"||status==="WATCH"||status==="BELOW_TARGET"));
  const milestone:BroadcastMilestone=status==="OFF_WEEK"?null:
   missedConsecutively===3&&previousMisses<3?"WARNING":
   missedConsecutively===5&&previousMisses<5?"FINAL_WARNING":
   status==="ON_TARGET"&&previousMisses>=3?"RECOVERED":null;
  return {dealId:terms.dealId,offerCode:terms.offerCode,reviewWeekIndex,
   target,rating:["LEGACY","NO_TV","OFF_WEEK"].includes(status)?null:current?.rating??null,
-  showId:current?.showId??null,status,missedConsecutively,previousMisses,
+  showId:current?.showId??null,status,missedConsecutively,previousMisses,slotWinStreak,
   milestone,bonusEligible:["ON_TARGET","WATCH","LEGACY"].includes(status)};
 }
 const voices:Record<string,{strong:string;low:string;slot:string;warning:string;return:string}>={
@@ -132,9 +137,13 @@ const voices:Record<string,{strong:string;low:string;slot:string;warning:string;
   return:"That is the global-level performance we signed for."}
 };
 export function broadcasterReaction(r:BroadcastNetworkReview):string{
- const p=voices[r.offerCode];
- if(!p)return COMMERCIAL_COMPANIES[r.offerCode]?.voice??
-  "We will review the confirmed audience and schedule.";
+ const p=voices[r.offerCode]??{
+  strong:COMMERCIAL_COMPANIES[r.offerCode]?.voice??"We will review the confirmed audience and schedule.",
+  return:"That's the audience recovery we were looking for.",
+  warning:"The last run of broadcasts missed our expectations. We need a turnaround.",
+  slot:"Our audience expects the agreed time. Keep the next broadcast in its slot.",
+  low:"We need stronger audience figures from the next broadcast."
+ };
  return r.status==="OFF_WEEK"?"No broadcast was due under our agreed schedule. We'll review the next scheduled episode.":
   r.milestone==="RECOVERED"?p.return:
   r.milestone==="WARNING"||r.milestone==="FINAL_WARNING"?p.warning:

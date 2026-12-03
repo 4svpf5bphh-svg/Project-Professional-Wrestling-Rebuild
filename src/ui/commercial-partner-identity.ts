@@ -20,11 +20,14 @@ export function commercialPartnerBrand(code:string):HTMLElement{
  const identity=COMMERCIAL_COMPANIES[code];
  if(!identity){brand.textContent=code.replaceAll("_"," ");return brand;}
  const mark=document.createElement("span");mark.className="ppw-commercial-brand-mark";
- const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
- svg.setAttribute("viewBox","0 0 32 32");svg.setAttribute("width","31");
- svg.setAttribute("height","31");svg.setAttribute("aria-hidden","true");
- svg.innerHTML=paths[code]??"";
- mark.append(svg);
+ mark.setAttribute("aria-hidden","true");
+ if(paths[code]){
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 32 32");svg.setAttribute("width","31");
+  svg.setAttribute("height","31");
+  svg.innerHTML=paths[code];
+  mark.append(svg);
+ }else mark.textContent=identity.mark;
  const names=document.createElement("span");names.className="ppw-commercial-brand-name";
  const title=document.createElement("strong");title.textContent=identity.name;
  const tag=document.createElement("small");tag.textContent=identity.tagline;

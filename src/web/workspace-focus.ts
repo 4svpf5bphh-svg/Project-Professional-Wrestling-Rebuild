@@ -23,9 +23,9 @@ export function consumeBackstageStoryFocus(worldId:string,promotionId:string){
  pendingBackstageStoryFocus=null;
  return focus&&focus.worldId===worldId&&focus.promotionId===promotionId?focus:null;
 }
-let pendingContractFocus:{worldId:string;promotionId:string;personId:string}|null=null;
-export function openFocusedContracts(scope:CardSessionScope,personId?:string){
- pendingContractFocus=personId?{worldId:scope.worldId,promotionId:scope.promotionId,personId}:null;
+let pendingContractFocus:{worldId:string;promotionId:string;personId:string;contractId?:string}|null=null;
+export function openFocusedContracts(scope:CardSessionScope,personId?:string,contractId?:string){
+ pendingContractFocus=personId?{worldId:scope.worldId,promotionId:scope.promotionId,personId,contractId}:null;
  window.location.hash=hostSectionHash("contracts");
 }
 /** A single private route handoff to the *existing* recruitment editor.
@@ -134,5 +134,5 @@ export function consumeContractFocus(worldId:string,promotionId:string){
  const focus=pendingContractFocus;
  pendingContractFocus=null;
  return focus&&focus.worldId===worldId&&focus.promotionId===promotionId?
-  focus.personId:undefined;
+  focus:undefined;
 }
