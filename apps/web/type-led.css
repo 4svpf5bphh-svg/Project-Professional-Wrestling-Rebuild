@@ -64,7 +64,7 @@
 .ppw-results .ppw-crowd-flow{min-width:0}
 .ppw-results .ppw-crowd-flow-bars{display:grid;grid-template-columns:minmax(0,1fr);
  gap:5px;overflow:visible;padding:6px 0}
-.ppw-results .ppw-crowd-flow-point{width:100%;min-width:0;min-height:38px;
+.ppw-results .ppw-crowd-flow-point{width:100%;min-width:0;min-height:44px;
  display:grid;grid-template-columns:27px minmax(0,1fr) 33px 41px;
  grid-template-rows:1fr;align-items:center;justify-items:stretch;gap:8px;
  padding:6px 9px;text-align:left;flex:auto}
@@ -73,7 +73,11 @@
  display:block;border-radius:6px}
 .ppw-results .ppw-flow-fill{height:100%!important;min-height:0;border-radius:6px}
 .ppw-results .ppw-flow-slot{grid-column:1;grid-row:1;text-align:center}
-.ppw-results .ppw-flow-kind{grid-column:4;grid-row:1;text-align:right;font-size:9px}
+.ppw-results .ppw-flow-kind{grid-column:4;grid-row:1;text-align:right;font-size:10px}
+.ppw-results .ppw-flow-markers{grid-column:2/-1;grid-row:2;color:#ffdb88;font-size:12px}
+.ppw-results .ppw-crowd-curve{width:100%;height:clamp(55px,14vw,125px);display:block;
+ border:1px solid #416278;border-radius:10px;background:#132737}
+.ppw-results .ppw-ringside-best-match .ppw-pulse-stars{margin-block:4px}
 @media(max-width:350px){
  #game .ppw-calendar-artwork-shell,#game .ppw-planner-event-shell{padding:13px 11px}
  #game .ppw-calendar-event-major .ppw-calendar-artwork-shell{padding:16px 12px}

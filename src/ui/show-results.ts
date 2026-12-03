@@ -38,7 +38,7 @@ import {createBroadcastPackageFrame} from "./broadcast-package-frame.js";
 import {createAnimatedEventPoster} from "./animated-event-poster.js";
 import {eventPosterByStyle} from "../domain/event-poster-skins.js";
 import {eventArtworkSource} from "./event-artwork.js";
-import {showCrowdFlow} from "../domain/show-crowd-flow.js";
+import {matchOfTheNight,showCrowdFlow} from "../domain/show-crowd-flow.js";
 import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
 import {replayVerifiedMatchFinish} from "../domain/show-finish-replay.js";
 import {certifiedMatchFeature,shortResultColour} from "../domain/show-result-colour.js";
@@ -287,12 +287,38 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
  // Verified operational numbers live in optional manager analysis, not the headline.
  const flowScores=showCrowdFlow(show);
  const crowdFlow=node("section","ppw-crowd-flow");
- if(flowScores.length>=2){
+ if(flowScores.length){
   append(crowdFlow,node("span","ppw-eyebrow","PPW / AUDIENCE RESPONSE"),
    node("h2","ppw-crowd-flow-heading","THE CROWD FLOW"),
    arenaPulseArt("crowd","ppw-pulse-crowd-art"),
-   node("p","ppw-crowd-flow-detail",
-    "Verified audience score after each card item. Not a minute-by-minute action replay."));
+   node("p","ppw-crowd-flow-detail","How the crowd responded from opening bell to closing moment."));
+  if(flowScores.length>1){
+   const chart=document.createElement("canvas");
+   chart.className="ppw-crowd-curve";
+   chart.setAttribute("aria-hidden","true");
+   chart.width=960;chart.height=160;
+   const ctx=chart.getContext("2d");
+   if(ctx){
+    const points=flowScores.map((point,index)=>({
+     x:10+940*index/(flowScores.length-1),y:148-136*point.crowdResponse/100,
+    }));
+    ctx.lineWidth=3;
+    ctx.strokeStyle="#86e5ef";
+    ctx.beginPath();
+    for(const [index,{x,y}] of points.entries()){
+     if(index===0)ctx.moveTo(x,y);
+     else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    for(const [{x,y},point] of points.map((coordinates,index)=>[coordinates,flowScores[index]!] as const)){
+     ctx.beginPath();
+     ctx.arc(x,y,point.markers.length||point.standout?6:3,0,2*Math.PI);
+     ctx.fillStyle=point.markers.length||point.standout?"#ffdb88":"#86e5ef";
+     ctx.fill();
+    }
+    crowdFlow.append(chart);
+   }
+  }
   const bars=node("div","ppw-crowd-flow-bars");
   bars.setAttribute("role","group");
   bars.setAttribute("aria-label","Crowd response for each completed card item");
@@ -303,8 +329,8 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
     (point.cold?" ppw-flow-cold":"");
    const kind=point.kind==="MATCH"?"match":"angle";
    button.setAttribute("aria-label","Card "+(point.position+1)+", "+kind+
-    ", audience response "+point.crowdResponse.toFixed(1)+
-    " out of 100. Open the completed report.");
+    ", "+point.title+", crowd "+point.crowdResponse.toFixed(1)+" out of 100"+
+    (point.markers.length?", "+point.markers.join(", "):""));
    button.title=point.title;
    const graph=node("span","ppw-flow-track");
    const fill=node("span","ppw-flow-fill");
@@ -315,6 +341,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
     graph,
     node("span","ppw-flow-slot",String(point.position+1)),
     node("span","ppw-flow-kind",kind.toUpperCase()));
+   if(point.markers.length)button.append(node("span","ppw-flow-markers",point.markers.join(" · ")));
    button.onclick=()=>openMoment(point.slotId);
    append(bars,button);
   }
@@ -408,15 +435,27 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
  const entriesById=new Map(show.entries.map(entry=>[entry.slotId,entry]));
  const storyLinks=new Map<string,HTMLElement>();
  function openMoment(slotId:string){
-  revealNarrative();changePage(1);
+  changePage(1);revealNarrative();
   const target=storyLinks.get(slotId);
   if(target instanceof HTMLDetailsElement)target.open=true;
   target?.querySelector("summary")?.focus({preventScroll:true});
   target?.scrollIntoView({block:"start",behavior:"instant"});
  }
  const careerMoments=show.careerBreakthroughs??[];
- if(featured.length||careerMoments.length){
+ const bestMatch=matchOfTheNight(show.entries);
+ if(featured.length||careerMoments.length||bestMatch){
   append(highlights,node("h2","ppw-ringside-heading","The moments that mattered"));
+  if(bestMatch){
+   const card=node("article","ppw-ringside-moment ppw-ringside-best-match");
+   const copy=node("div","ppw-ringside-moment-copy");
+   const stars=bestMatch.fallout!.ratingStars!;
+   append(copy,node("small","ppw-eyebrow","Match of the night"),
+    node("h3","",bestMatch.headline),
+    fractionalStars(stars),
+    node("p","",stars.toFixed(2)+" / 5 stars · "+Math.round(bestMatch.crowdResponse)+" / 100 crowd"),
+    control("Read the match","ppw-ringside-text-button",()=>openMoment(bestMatch.slotId)));
+   card.append(copy);highlights.append(card);
+  }
   for(const moment of careerMoments){
    const card=node("article","ppw-ringside-moment");
    const copy=node("div","ppw-ringside-moment-copy");
@@ -426,6 +465,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    card.append(copy);highlights.append(card);
   }
   for(const item of featured){
+   if(item.category==="MATCH"&&item.slotId===bestMatch?.slotId)continue;
    const article=node("article","ppw-ringside-moment");
    article.dataset.slotId=item.slotId;
    article.dataset.category=item.category;
@@ -1019,7 +1059,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
  const handoffHeading=node("h2","ppw-ringside-handoff-heading","AFTER THE BELL");
  handoffHeading.tabIndex=-1;
  after.append(handoffHeading,management,overview,
-  ...(flowScores.length>=2?[crowdFlow]:[]),
+  ...(flowScores.length?[crowdFlow]:[]),
   ...(officialDispatch?[officialDispatch]:[]),
   ...(reactions.length||wrestlerPosts.length?[noise]:[]),
   ...(position?[position]:[]));

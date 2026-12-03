@@ -1,7 +1,7 @@
 import type {WeeklyRecap} from "../db/weekly-recap.js";
 
 interface RecapAction {label:string;open:()=>void}
-interface RecapCard {title:string;lines:string[];action?:RecapAction}
+interface RecapCard {title:string;lines:string[];action?:RecapAction;shows?:WeeklyRecap["shows"]}
 interface RecapOptions {
  results:(showId:string)=>void;
  ratings?:()=>void;
@@ -16,22 +16,17 @@ const grade=(crowd:number)=>crowd>=85?"Electric crowd":crowd>=70?"Hot crowd":
 
 function recapCards(recap:WeeklyRecap,options:RecapOptions):RecapCard[]{
  const shows=recap.shows;
- const eventLines=shows.map(s=>s.name+" · "+(s.joint?"Joint PPV":s.format??
-  (s.premium?"Premium event":"Regular event"))+" · "+grade(s.crowd)+
-  (s.attendance===null?"":" · "+count.format(s.attendance)+" in attendance")+
-  (s.gate===null||s.net===null?"":" · "+(s.joint?"Your share ":"")+
-   usd.format(s.gate)+" gate · "+usd.format(s.net)+" net"));
  const best=shows.filter(s=>s.match).sort((a,b)=>b.match!.stars-a.match!.stars||
   b.match!.crowd-a.match!.crowd||a.showId.localeCompare(b.showId))[0];
  const audience=shows.filter(s=>s.format==="TV"||s.format==="PPV");
  const television=audience.some(s=>s.format==="TV");
  const tvBattle=audience.some(s=>s.format==="TV"&&(s.opponents??0)>0);
  const agent=shows.find(s=>s.agent?.insight)?.agent;
- const cards:RecapCard[]=[{title:"At the gate",lines:eventLines.length?eventLines:
-  ["Your promotion had no show this week."]}];
+ const cards:RecapCard[]=[{title:"At the gate",shows,lines:shows.length?[]:
+  ["Your promotion went dark this week."]}];
  if(best?.match)cards.push({title:"Match of the week",lines:[
   best.match.names?.length?best.match.names.join(" · "):"Standout bout",
-  best.name+" · "+best.match.stars+" stars"
+  best.name+" · "+best.match.stars.toFixed(2)+" / 5 stars · "+Math.round(best.match.crowd)+" / 100 crowd"
  ],action:{label:"Read Ringside",open:()=>options.results(best.showId)}});
  if(audience.length)cards.push({title:tvBattle?"Ratings battle":"The broadcast",lines:audience.map(s=>{
   if(s.format==="PPV")return s.name+(s.buys===null?" · PPV":" · "+count.format(s.buys)+" buys");
@@ -98,6 +93,17 @@ export function createWeeklyRecap(recap:WeeklyRecap,options:RecapOptions){
  function drawCard(){
   const card=cards[index]!;
   content.replaceChildren(node("h3",card.title),...card.lines.map(line=>node("p",line)));
+  for(const show of card.shows??[]){
+   const details=node("div","","ppw-recap-show");
+   details.append(node("h4",show.name),node("p",(show.joint?"Joint PPV":show.format??
+    (show.premium?"Premium event":"Live event"))+" · "+grade(show.crowd)+
+    (show.attendance===null?"":" · "+count.format(show.attendance)+" in attendance")));
+   if(show.gate!==null&&show.net!==null)details.append(node("p",
+    (show.joint?"Your share · ":"")+usd.format(show.gate)+" gate · "+usd.format(show.net)+" net"));
+   const report=button("View results",()=>options.results(show.showId));
+   report.setAttribute("aria-label","View results for "+show.name);
+   details.append(report);content.append(details);
+  }
   if(card.action){
    const action=card.action;
    const open=button(action.label,()=>{
@@ -113,6 +119,7 @@ export function createWeeklyRecap(recap:WeeklyRecap,options:RecapOptions){
   progress.textContent=(index+1)+" of "+cards.length;
  }
  function draw(){
+  start.setAttribute("aria-expanded",String(expanded));
   header.replaceChildren(title,expanded?dismiss:start);
   if(!expanded)header.append(dismiss);
   container.replaceChildren(header);

@@ -1,3 +1,4 @@
+import {legacyArtwork} from "./legacy-artwork.js";
 import {arenaPulseIcon} from "./arena-pulse-icons.js";
 import {BALANCED_HOUSE_STYLE,HOUSE_STYLE_LABELS,PROMOTION_PHILOSOPHIES,type HouseStyle}
  from "../domain/promotion-house-style.js";
@@ -786,8 +787,10 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      WITHDRAWN:"Withdrawn"}[mandate.status];
     const label=mandate.objective==="AUDIENCE"?"Crowd response of "+mandate.audienceFloor+" or higher":
      "Certified weeks with positive cash and non-negative operating result";
-    board.append(el("strong","",status+" · Year "+mandate.year+" · "+mandate.confidence+"/100"),
-     el("p","ppw-business-muted",label));
+    const score=el("div","ppw-board-score");
+    score.append(el("strong","",mandate.confidence+"/100"),
+     el("span","","Year "+mandate.year+" · "+status));
+    board.append(score,el("p","ppw-business-muted",label));
     const progress=document.createElement("progress");
     progress.max=mandate.targetWeeks;progress.value=mandate.qualifiedWeeks;
     progress.setAttribute("aria-label","Qualified weeks toward the board target");
@@ -801,7 +804,10 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     (mandate.status==="ACTIVE"||mandate.status==="TURNAROUND")){
     board.append(button("Withdraw mandate",()=>void saveBoardMandate(null),boardBusy));
    }
-   if(board.childElementCount>1)section.append(board);
+   if(board.childElementCount>1){
+    board.classList.add("ppw-legacy-art-surface");
+    board.prepend(legacyArtwork("boardroom"));section.append(board);
+   }
    if(view.careerOffer){
     const offer=el("section","ppw-business-standing-card ppw-board-mandate");
     offer.append(el("h3","","Career offer · "+view.careerOffer.name),

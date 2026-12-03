@@ -1,4 +1,3 @@
-import "./choice-dialog.css";
 
 interface Choice {
  value:string;

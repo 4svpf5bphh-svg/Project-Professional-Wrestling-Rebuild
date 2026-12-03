@@ -198,7 +198,9 @@ for(const width of [320,390,430,1280]){
   await page.goto("/#/business-standing");
   await page.getByRole("button",{name:"Accept audience mandate"}).click();
   await page.getByRole("dialog").getByRole("button",{name:"Accept mandate",exact:true}).click();
-  await expect(page.getByText("In progress · Year 1 · 60/100")).toBeVisible();
+  const board=page.locator(".ppw-board-mandate");
+  await expect(board.getByText("60/100",{exact:true})).toBeVisible();
+  await expect(board.getByText("Year 1 · In progress",{exact:true})).toBeVisible();
   await expect(page.getByRole("progressbar",{name:"Qualified weeks toward the board target"})).toBeVisible();
   await expect(page.getByRole("button",{name:"Withdraw mandate",exact:true})).toBeEnabled();
   await page.getByRole("heading",{name:"Board confidence",exact:true}).scrollIntoViewIfNeeded();

@@ -37,6 +37,8 @@ import "../arena-pulse-world.css";
 import "../arena-pulse-talent-v22.css";
 import "../arena-pulse-creative-v22.css";
 import "../arena-pulse-management-v22.css";
+import "../../../src/ui/choice-dialog.css";
+import "../../../src/ui/legacy-artwork.css";
 import "../../../src/ui/history-v22.css";
 import {managementArtwork} from "../../../src/ui/v22-management-art.js";
 import {closeCinematic,cinematicPreferences,cinematicsEnabled,playCinematic} from "../../../src/ui/cinematic-player.js";
@@ -262,6 +264,13 @@ function accountGlyph(kind:"profile"|"bell"){
  }
  return svg;
 }
+function updateShellPeriod(year:number,week:number){
+ const line=account.querySelector<HTMLElement>(".ppw-shell-brand small");
+ if(line&&session)line.textContent=(session.ownerName?session.ownerName+" · ":"")+
+  "Y"+year+" W"+week+" · "+session.overview.world.name;
+ const period=account.querySelector<HTMLElement>(".ppw-v22-period");
+ if(period)period.textContent="Season "+year+" · Week "+week;
+}
 function updateShellUnread(overview:PlayerWorldOverview,count=unreadNotificationCount(overview)){
  const control=account.querySelector<HTMLButtonElement>(".ppw-shell-inbox");
  if(!control)return;
@@ -455,7 +464,8 @@ function renderNavigation(section:HostSection){
    if(id==="showtime"&&!session?.canManualAdvance)continue;
    const link=sectionLink(label,id,"ppw-nav-drawer-entry");
    if(id===section)link.setAttribute("aria-current","page");
-   const aliases:Partial<Record<HostSection,string>>={results:"Tape Library Ringside archive previous shows",planner:"Book production board schedule",gorilla:"pre-show contingencies crew",news:"Media Dirt Sheets Official News PPW Wire Hot Tag"};
+   const aliases:Partial<Record<HostSection,string>>={results:"Tape Library Ringside archive previous shows",planner:"Book production board schedule",gorilla:"pre-show contingencies crew",news:"Media Dirt Sheets Official News PPW Wire Hot Tag",records:"Rivalry Ledger Rankings Find a Career",
+    "world-moments":"Classic Match Vault certified history"};
    link.dataset.search=(label+" "+group.label+" "+group.description+" "+(aliases[id]??"")).toLowerCase();entries.append(link);
   }
   if(!entries.childElementCount)continue;
@@ -665,11 +675,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    // No repeated World polling. One Vault check if a shared week's
    // change was already observed by the current Home request.
    if(changed)void offerUnseenLegendReveals(scope,view);
-   const line=account.querySelector<HTMLElement>(".ppw-shell-brand small");
-   if(line)line.textContent=(session.ownerName?session.ownerName+" · ":"")+
-    "Y"+updated.world.year+" W"+updated.world.week+" · "+updated.world.name;
-   const period=account.querySelector<HTMLElement>(".ppw-v22-period");
-   if(period)period.textContent="Season "+updated.world.year+" · Week "+updated.world.week;
+   updateShellPeriod(updated.world.year,updated.world.week);
   },
    session.canManualAdvance?async(year,week)=>{
     for(let batch=0;batch<24;batch++){
@@ -694,6 +700,12 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   }
   case "admin":{
    const context={csrfToken:session.csrfToken,back,
+    onWorldPeriod:(year:number,week:number)=>{
+     if(!view.isConnected||session!==currentSession)return;
+     const world=currentSession.overview.world;
+     if(year!==world.year||week!==world.week)worldWorkspace=null;
+     updateShellPeriod(year,week);
+    },
     benchmarkOnly:!session.canManualAdvance&&!!session.canAiBenchmark,
     worldNavigation:session.canManualAdvance?{book:()=>openSection("planner"),results:()=>openSection("results"),home:()=>openSection("home")}:undefined};
    view.append(el("p","ppw-access-loading","Checking World readiness…"));
@@ -720,6 +732,9 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    return;
   }
  }
+ const showWorldPeriod=(year:number,week:number)=>{
+  if(view.isConnected&&session===currentSession)updateShellPeriod(year,week);
+ };
  const mountDesks=(workspace:DeskModule)=>{
   if(!view.isConnected||session!==currentSession)return;
   const {mountPlannerPage,mountRosterPage,mountCareerPage,
@@ -810,14 +825,14 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    case "annual-awards":
    case "world-moments":
     {
-     const mounted=mountIndustryPage(view,scope,pendingLegends??undefined,openResults,back);
+     const mounted=mountIndustryPage(view,scope,pendingLegends??undefined,openResults,back,showWorldPeriod);
      if(adjacentWorldRoutes.has(section))worldWorkspace={root:view,session:currentSession,mounted,enteredAt:Date.now()};
      pendingLegends=null;break;
     }
     case "collection":mountCollectionPage(view,scope);break;
     case "achievements":mountAchievementsPage(view,scope,back,()=>openSection("wallet"));break;
     case "news":{
-     const mounted=mountIndustryPage(view,scope,undefined,openResults,back);
+     const mounted=mountIndustryPage(view,scope,undefined,openResults,back,showWorldPeriod);
     worldWorkspace={root:view,session:currentSession,mounted,enteredAt:Date.now()};break;
     }
    case "wallet":case "kayfabe":mountKayfabePage(view,scope,back,()=>openSection("achievements"),section==="wallet"?"wallet":"cosmetics");break;

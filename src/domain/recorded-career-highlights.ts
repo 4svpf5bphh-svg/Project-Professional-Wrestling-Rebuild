@@ -5,7 +5,7 @@ export interface CareerHighlightEvidence{
  summary:{matches:number;wins:number};
  currentChampionships:readonly {name:string;promotion:string;
   startWeekIndex:number;defenses:number;holderType:"PERSON"|"TEAM";
-  teamName:string|null}[];
+  teamName:string|null;reignKind?:"INTERIM"}[];
  singlesTitles:readonly {name:string;promotion:string;startWeekIndex:number;
   endedWeekIndex:number|null;defenses:number}[];
 }
@@ -20,7 +20,8 @@ export function recordedCareerHighlights(e:CareerHighlightEvidence):CareerHighli
  for(const t of e.currentChampionships.slice(0,2)){
   if(!t.name||!t.promotion||!valid(t.startWeekIndex)||!valid(t.defenses))continue;
   found.push({key:"current:"+t.promotion+":"+t.name,
-   headline:t.holderType==="TEAM"?"Reigning tag champion":"Reigning singles champion",
+   headline:t.reignKind==="INTERIM"?(t.holderType==="TEAM"?"Interim tag champion":"Interim singles champion"):
+    t.holderType==="TEAM"?"Reigning tag champion":"Reigning singles champion",
    detail:t.name+" · "+t.promotion+
     (t.holderType==="TEAM"&&t.teamName?" · "+t.teamName:"")+
     " · Since "+week(t.startWeekIndex)+" · "+

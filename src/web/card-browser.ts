@@ -289,8 +289,9 @@ function industryPort(root:HTMLElement,scope:Scope,
   legends:()=>call("legendsVault"),
   legendSeen:legendId=>call("legendSeen",{legendId}),
   collectLegend:legendId=>call("kpAction",{kind:"COLLECT_LEGEND",legendId,requestId:crypto.randomUUID()}),
-  olderMoments:cursor=>call("worldMomentsOlder",{cursor}),
+  olderMoments:(cursor,classicOnly)=>call("worldMomentsOlder",{cursor,classicOnly}),
   rankings:()=>call("worldRankings"),
+  rivalry:(rivalId,year)=>call("rivalryLedger",{rivalId,year}),
   careers:search=>call("worldCareerSearch",{search}),
   records:()=>call("promotionRecordBook"),
   featured:targetPromotionId=>call("industryFeatured",{targetPromotionId}),
@@ -308,9 +309,15 @@ function industryPort(root:HTMLElement,scope:Scope,
  };
 }
 export function mountIndustryPage(root:HTMLElement,scope:Scope,initialLegends?:LegendsVaultView,
- openResults?:(showId:string)=>void,onBack?:()=>void){
+ openResults?:(showId:string)=>void,onBack?:()=>void,onWorldPeriod?:(year:number,week:number)=>void){
  const call=createCardClient(scope);
- return mountIndustryWorldHub(root,industryPort(root,scope,call,openResults,onBack),initialLegends);
+ const port=industryPort(root,scope,call,openResults,onBack);
+ const load=port.load;
+ return mountIndustryWorldHub(root,{...port,load:async()=>{
+  const view=await load();
+  if(root.isConnected)onWorldPeriod?.(view.year,view.week);
+  return view;
+ }},initialLegends);
 }
 /** Account-only card binder: one lazy Vault query, no extra World scan. */
 export function mountCollectionPage(root:HTMLElement,scope:Scope){

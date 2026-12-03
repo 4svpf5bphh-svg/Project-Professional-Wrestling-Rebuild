@@ -9,10 +9,11 @@ import {originalGenesisFixture} from "./fixtures/original-genesis.js";
 import {joinWorld} from "../src/db/membership-operations.js";
 import {submitPromotionClaim} from "../src/db/promotion-commands.js";
 import {readWrestlerCareer} from "../src/db/wrestler-career.js";
+import {readRivalryLedger} from "../src/db/rivalry-ledger.js";
 import {dispatchCardRpc} from "../src/web/card-rpc.js";
 const url=process.env.PPW_NEON_TEST_URL;
 
-test("wrestler career is scoped, three-query and reproduces only verified completed outcomes",{
+test("wrestler career is scoped, bounded and reproduces only verified completed outcomes",{
  skip:!url?"No disposable PostgreSQL":false
 },async()=>{
  const world="career-"+randomUUID(),player="career-controller-"+randomUUID();
@@ -149,6 +150,34 @@ test("wrestler career is scoped, three-query and reproduces only verified comple
   }]);
   assert.equal(view.recent[0]?.weeksOut,2);
   assert.equal(view.recent[0]?.stars,4.25);
+  assert.deepEqual(view.milestones,[
+   {kind:"First singles title",weekIndex:0,detail:"World Title"},
+   {kind:"In-ring return",weekIndex:5,detail:"Promotion 0"},
+  ]);
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day)
+    VALUES($1,'rival-tv','promotion-1',1,1,'SUBMITTED',4)`,[world]);
+   await tx.query("UPDATE ppw_booking_drafts SET show_day=4 WHERE world_id=$1 AND draft_id='career-show'",[world]);
+   await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,
+    resolution_id,crowd_response,receipt_json,receipt_digest)
+    VALUES($1,'promotion-1','rival-tv',1,1,'rival-tv-result',80,'{}',repeat('e',64))`,[world]);
+   await tx.query(`INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,attendance,
+    expected_demand,gate_revenue,venue_cost,production_cost,travel_cost,appearance_fees,total_cost,
+    net_result,incremental_cash,audience_format,tv_household_rating,estimated_viewers,
+    ratings_war_base_rating,ratings_war_base_viewers,ratings_war_opponents)
+    VALUES($1,'career-show',$2,1,1,130,130,1300,100,0,0,0,100,1200,1200,'TV',.55,550000,.5,500000,1),
+     ($1,'rival-tv','promotion-1',1,1,120,120,1200,100,0,0,0,100,1100,1100,'TV',.45,450000,.5,500000,1)`,
+    [world,promotionId]);
+  });
+  const ledger=await readRivalryLedger(db.pool,{worldId:world,playerId:player,promotionId},"promotion-1",1);
+  assert.deepEqual(ledger.headToHead,{wins:1,losses:0,draws:0});
+  assert.equal(ledger.promotions[0]?.stars,4.25);
+  assert.equal(ledger.promotions[0]?.shows,3);
+  assert.equal(ledger.promotions[0]?.attendance,130);
+  assert.equal(ledger.promotions[1]?.shows,2);
+  assert.equal(JSON.stringify(ledger).includes("cash"),false);
+  await assert.rejects(readRivalryLedger(db.pool,{worldId:world,playerId:"outsider",promotionId},
+   "promotion-1",1),/unavailable/);
   assert.deepEqual(view.currentChampionships,[
    {name:"Tag Titles",promotion:"Promotion 0",holderType:"TEAM",
     teamName:"The Team",startWeekIndex:5,defenses:2},
@@ -196,12 +225,32 @@ test("wrestler career is scoped, three-query and reproduces only verified comple
   const rpc=await dispatchCardRpc({pool:db.pool,actor:{playerId:player}},
    "wrestlerCareer",{worldId:world,promotionId,personId});
   assert.equal((rpc as typeof view).summary.wins,1);
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+    SELECT world_id,'live-show','match-2',2,kind,payload FROM ppw_card_slots
+    WHERE world_id=$1 AND draft_id='career-show' AND slot_id='match-1'`,[world]);
+   await tx.query(`UPDATE ppw_people SET name='New Ring Name' WHERE world_id=$1 AND person_id='person-1'`,[world]);
+   await tx.query(`INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,
+    crowd_response,actual_finish,actual_winner_side)
+    VALUES($1,'live-show','match-2',2,85,'CLEAN_PIN','B')`,[world]);
+   await tx.query(`INSERT INTO ppw_individual_field_career_effects
+    (world_id,show_id,match_id,person_id,actual_winner_side,performer_side,won,before_stats,after_stats)
+    VALUES($1,'live-show','match-2',$2,'B','A',false,'{}','{}')`,[world,personId]);
+   await tx.query(`INSERT INTO ppw_completed_match_report_facts
+    (world_id,show_id,match_id,rating_stars,execution_quality,chemistry_modifier,actual_minutes,injuries_json)
+    VALUES($1,'live-show','match-2',4.75,90,0,15,'[]')`,[world]);
+  });
+  const classics=await readWrestlerCareer(db.pool,scope);
+  assert.deepEqual(classics.classicRivals,[{personId:"person-1",name:"New Ring Name",
+   matches:2,wins:1,losses:1,draws:0,bestStars:4.75}]);
   // Losing an older saved card must never invent opponents from outcomes.
   await withWorldTransaction(db.pool,tx=>tx.query(
    "DELETE FROM ppw_card_slots WHERE world_id=$1 AND draft_id='career-show'",[world]));
   const withoutCard=await readWrestlerCareer(db.pool,scope);
-  assert.equal(withoutCard.recent[0]?.partners,null);
-  assert.equal(withoutCard.recent[0]?.opponents,null);
+  const historical=withoutCard.recent.find(match=>match.showId==="career-show");
+  assert.equal(historical?.partners,null);
+  assert.equal(historical?.opponents,null);
+  assert.deepEqual(withoutCard.classicRivals,[]);
   await assert.rejects(readWrestlerCareer(db.pool,{...scope,playerId:"outsider"}),
    /access denied/i);
   await assert.rejects(readWrestlerCareer(db.pool,{...scope,personId:"not-known"}),
@@ -211,7 +260,7 @@ test("wrestler career is scoped, three-query and reproduces only verified comple
    for(const table of [
     "ppw_completed_match_report_facts","ppw_individual_field_career_effects",
     "ppw_completed_show_matches","ppw_completed_show_segments",
-    "ppw_completed_shows","ppw_show_resolutions","ppw_booking_drafts",
+    "ppw_show_economics","ppw_completed_shows","ppw_show_resolutions","ppw_booking_drafts",
     "ppw_championship_reigns","ppw_tag_team_members","ppw_tag_teams",
     "ppw_contract_offers","ppw_contract_renewal_proposals",
     "ppw_contract_date_requests","ppw_ledger_events","ppw_command_receipts",

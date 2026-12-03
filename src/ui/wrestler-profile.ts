@@ -585,6 +585,33 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     tile.append(el("small","",title),el("strong","",value));stats.append(tile);
    }
    careerBody.append(stats);
+   const timeline=el("section","ppw-profile-career-honors");
+   timeline.append(el("h3","","Career milestones"));
+   const appearancesByPromotion=career.liveAppearances??[];
+   const milestones:{kind:string;weekIndex:number;detail:string|null}[]=[...(career.milestones??[])];
+   for(const record of appearancesByPromotion){
+    if(record.firstWeekIndex!==null)milestones.push({
+     kind:"First verified appearance",weekIndex:record.firstWeekIndex,detail:record.promotion,
+    });
+   }
+   for(const moment of milestones.sort((a,b)=>a.weekIndex-b.weekIndex)){
+    const item=el("article","ppw-profile-career-match");
+    item.append(el("strong","",moment.kind==="First singles title"?"First recorded singles title":moment.kind),el("span","",timelineWeek(moment.weekIndex)+
+     (moment.detail?" · "+moment.detail:"")));
+    timeline.append(item);
+   }
+   if(milestones.length)careerBody.append(timeline);
+   if(career.classicRivals?.length){
+    const rivals=el("section","ppw-profile-career-honors");
+    rivals.append(el("h3","","Classic rivalries"));
+    for(const rival of career.classicRivals){
+     const bout=el("article","ppw-profile-career-match");
+     bout.append(el("strong","",rival.name),el("span","",rival.wins+" wins · "+rival.losses+
+      " losses · "+rival.draws+" draws · "+rival.bestStars.toFixed(2)+"★ best"));
+     rivals.append(bout);
+    }
+    careerBody.append(rivals);
+   }
    // Spotlight recorded reigns and career stage without another API read.
    const highlights=recordedCareerHighlights({
     status:view!.status,careerStage:view!.careerStage,

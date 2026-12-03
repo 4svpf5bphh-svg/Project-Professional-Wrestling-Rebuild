@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import {strict as assert} from "node:assert";
-import {showCrowdFlow} from "../src/domain/show-crowd-flow.js";
+import {matchOfTheNight,showCrowdFlow} from "../src/domain/show-crowd-flow.js";
 import type {CompletedShowView,ShowResultEntry} from "../src/db/show-results-view.js";
 const row=(id:string,position:number,score:number,kind:"MATCH"|"SEGMENT"="MATCH"):
  ShowResultEntry=>({slotId:id,position,type:kind,crowdResponse:score,
@@ -35,4 +35,31 @@ test("invalid or duplicate published scores cannot generate invented chart point
  }
  assert.throws(()=>showCrowdFlow(show(Array.from({length:101},
   (_,i)=>row("x"+i,i,75)))),/slot bound/);
+});
+
+test("the best match uses stars then crowd then card order, with no inferred stars",()=>{
+ const rated=(id:string,position:number,crowd:number,ratingStars:number):ShowResultEntry=>(
+  {...row(id,position,crowd),fallout:{ratingStars,injuries:[],eliminations:[]}}
+ );
+ const entries=[row("unrated",0,100),rated("loud",1,98,4),
+  rated("third",3,75,4.25),rated("second",2,75,4.25)];
+ assert.equal(matchOfTheNight(entries)?.slotId,"second");
+ assert.equal(matchOfTheNight([entries[0]!]),undefined);
+});
+test("crowd flow annotates the exact published change, finale and private production slot",()=>{
+ const match={...row("title",0,87),fallout:{injuries:[],eliminations:[],
+  title:{name:"World Championship",changed:true as const,winnerName:"Winner",priorHolderName:"Champion"}},
+  programmeChapters:[{programmeId:"rivalry",sideA:"Winner",sideB:"Champion",precedingMatches:2,
+   precedingAngles:1,previousWinner:null,previousMatchWeek:null,currentWinner:null,finaleCrowd:87}]};
+ const view=show([match,row("next",1,67)]);
+ const privateView={...view,gorillaLog:{
+  policy:"STICK_TO_CARD" as const,staffId:null,staffName:"Crew",crowdAdjustment:0,
+  crowdBefore:77,crowdAfter:77,incidents:[],guarantees:[
+   "SCRIPTED_WINNERS_UNCHANGED","FINISHES_UNCHANGED","MEDICAL_EVIDENCE_UNCHANGED"] as const,
+  audibles:[{matchId:"next",position:1,audible:"GO_HOME_EARLY" as const,applied:true,
+   reason:"Called",extraMinutes:0,crowdImpact:0,extraFatigue:0}]}};
+ assert.deepEqual(showCrowdFlow(privateView).map(x=>x.markers),
+  [["Title change","Story finale"],["Gorilla call"]]);
+ assert.deepEqual(showCrowdFlow(view).map(x=>x.markers),
+  [["Title change","Story finale"],[]]);
 });

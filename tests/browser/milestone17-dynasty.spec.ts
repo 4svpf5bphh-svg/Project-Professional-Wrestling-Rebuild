@@ -78,12 +78,18 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   const owner=await login(page,managerId,promotionId,"Crown Wrestling");
   const rival=await login(otherPage,rivalManagerId,rivalPromotionId,"Atlas Wrestling");
   const go=(route:string)=>page.goto(host.origin+"/#/"+route);
+  await go("contracts");
+  const contractArt=page.locator(".ppw-contract-header .ppw-legacy-artwork");
+  await expect.poll(()=>contractArt.evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBe(1279);
+  await capture(page,"pc5-contracts",page.locator(".ppw-contract-header"));
   await go("career");
   await page.getByText("Developmental Dojo",{exact:true}).click();
   await page.getByRole("button",{name:/Enrol a prospect/}).click();
   await page.getByRole("dialog").getByRole("button",{name:"Will Ospreay",exact:true}).click();
   await page.getByRole("dialog").getByRole("button",{name:"Enrol prospect",exact:true}).click();
   await expect(page.locator(".ppw-dojo-place")).toContainText("Training");
+  await expect(page.getByRole("progressbar",{name:"Lessons for Will Ospreay"})).toHaveAttribute("value","0");
+  await expect(page.getByRole("progressbar",{name:"Match weeks for Will Ospreay"})).toHaveAttribute("value","0");
   await capture(page,"dynasty-dojo",page.locator(".ppw-dojo-panel"));
   await go("business-standing");
   await page.getByRole("button",{name:"Accept audience mandate"}).click();
@@ -166,7 +172,12 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
    if(!installed.length)installed.push(match("main",["will-ospreay","kurt-angle"]));
    await book(owner,tv,installed);
    await book(rival,"atlas-"+week,[match("main",["talent-1-0","talent-1-1"])]);
-   await advance(week);
+   if(week===1){
+    await go("admin");
+    await page.getByRole("button",{name:"Advance Week",exact:true}).click();
+    await page.getByRole("dialog",{name:"Advance the shared World?"}).getByRole("button",{name:"Advance Week",exact:true}).click();
+    await expect(page.locator(".ppw-v22-period")).toHaveText("Season 1 · Week 2");
+   }else await advance(week);
    if(week===1){
     const [absence]=await withWorldTransaction(db.pool,tx=>tx.query<{weeks_out:number;match_id:string}>(`
      SELECT weeks_out,match_id FROM ppw_medical_absences WHERE (world_id,person_id)=($1,'samoa-joe')`,[worldId]));
@@ -179,9 +190,20 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
     await page.reload();
     await page.locator("summary").filter({hasText:"Crown World Championship"}).click();
     await expect(page.getByRole("heading",{name:"Interim championship",exact:true})).toBeVisible();
+    await expect(page.locator(".ppw-legacy-champion .ppw-belt-champion-well")).toBeVisible();
     await capture(page,"dynasty-championships",page.getByRole("heading",{name:"Interim championship",exact:true}));
    }
-   if(week===6)expect(await championship()).toMatchObject({holderName:"Samoa Joe",interim:{defenses:1}});
+   if(week===6){
+    expect(await championship()).toMatchObject({holderName:"Samoa Joe",interim:{defenses:1}});
+    await go("championships");
+    await page.reload();
+    await page.locator("summary").filter({hasText:"Crown World Championship"}).click();
+    const unification=page.locator(".ppw-interim-title-panel").filter({hasText:"Unification window"});
+    const art=unification.locator(".ppw-legacy-artwork");
+    await art.scrollIntoViewIfNeeded();
+    await expect.poll(()=>art.evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBe(1280);
+    await capture(page,"pc5-unification",unification);
+   }
   }
   expect(await championship()).toMatchObject({holderId:interimWinner});
   expect((await championship()).interim).toBeUndefined();
@@ -197,8 +219,64 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   const era=await owner.card("industry");
   expect(era.era.current.name).toBeTruthy();
   await go("industry");
+  await expect(page.locator(".ppw-v22-period")).toHaveText("Season 1 · Week 9");
   await page.getByText("Industry era · "+era.era.current.name,{exact:true}).click();
   await capture(page,"dynasty-industry");
+  await go("tournaments");
+  await expect(page.getByRole("heading",{name:"The Road to the Final"})).toBeVisible();
+  await capture(page,"pc5-tournaments",page.locator(".ppw-title-hero"));
+  await go("records");
+  await page.getByRole("button",{name:"Rivalry Ledger",exact:true}).click();
+  await page.getByRole("button",{name:/^Rival promotion ·/}).click();
+  const rivalDialog=page.getByRole("dialog",{name:"Rival promotion",exact:true});
+  await rivalDialog.getByRole("button",{name:"Atlas Wrestling",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Rival promotion · Atlas Wrestling"})).toBeFocused();
+  await page.getByRole("button",{name:"Compare season"}).click();
+  await expect(page.getByRole("heading",{name:/Crown Wrestling vs Atlas Wrestling/})).toBeVisible();
+  const previousViewport=page.viewportSize()!;
+  await page.setViewportSize({width:320,height:previousViewport.height});
+  const rivalPicker=page.getByRole("button",{name:"Rival promotion · Atlas Wrestling"});
+  expect((await rivalPicker.boundingBox())!.width).toBeGreaterThan(170);
+  await page.setViewportSize(previousViewport);
+  await capture(page,"pc5-rivalry",page.locator(".ppw-rivalry-ledger"));
+  await go("news");
+  const specialIssue=page.getByText("Unification special",{exact:true}).first();
+  await expect(specialIssue).toBeVisible();
+  await expect(specialIssue).toHaveCSS("color","rgb(255, 219, 136)");
+  await expect(specialIssue.locator("..").locator(".ppw-legacy-thumb")).toHaveAttribute("src",/news-title-news\.webp$/);
+  await capture(page,"pc5-editorial",specialIssue);
+  await go("world-moments");
+  await page.getByRole("button",{name:"Classic Match Vault",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Classic Match Vault",exact:true})).toHaveAttribute("aria-pressed","true");
+  await expect(page.getByText("Opening the Classic Match Vault…")).toHaveCount(0);
+  await capture(page,"pc5-classic-vault",page.getByRole("button",{name:"Classic Match Vault",exact:true}));
+
+  // Replay an earned year-end offer with the same signed manager and session.
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_worlds SET year=2,week=1 WHERE world_id=$1",[worldId]);
+   await tx.query(`UPDATE ppw_promotions SET tier=CASE WHEN promotion_id=$2 THEN 'LOCAL' ELSE 'INDEPENDENT' END,
+    financial_distress='HEALTHY',ai_risk_tolerance=50,ai_match_quality_preference=50,ai_star_preference=50
+    WHERE world_id=$1`,[worldId,promotionId]);
+   await tx.query(`UPDATE ppw_board_seasons SET status='ACHIEVED',confidence=90,
+    qualified_weeks=target_weeks,reviewed_week=52 WHERE world_id=$1 AND promotion_id=$2`,[worldId,promotionId]);
+  });
+  const business=await owner.card("business");
+  expect(business.careerOffer).toBeTruthy();
+  await go("business-standing");
+  await page.getByRole("button",{name:"Review career move"}).click();
+  const move=page.getByRole("dialog",{name:"Accept the new promotion?"});
+  await move.getByRole("button",{name:"Cancel",exact:true}).click();
+  await expect(page.locator(".ppw-shell-brand strong")).toHaveText("Crown Wrestling");
+  const moveData={worldId,promotionId,method:"acceptCareerMove",targetPromotionId:business.careerOffer.promotionId,
+   expectedRevision:business.worldRevision,requestId:"move-without-consent",acceptMove:false};
+  expect((await owner.post("/api/card",moveData)).status()).toBe(400);
+  await page.getByRole("button",{name:"Review career move"}).click();
+  await move.getByRole("button",{name:"Accept career move",exact:true}).click();
+  await expect(page.locator(".ppw-shell-brand strong")).toHaveText(business.careerOffer.name);
+  const target=await owner.post("/api/card",{worldId,promotionId:business.careerOffer.promotionId,method:"business"});
+  expect(target.ok()).toBe(true);
+  const old=await owner.post("/api/card",{worldId,promotionId,method:"business"});
+  expect(old.ok()).toBe(false);
  }finally{
   Date.now=realNow;
   await partner.close();

@@ -274,7 +274,9 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    expect(comparison.shows.map((s:{format:string})=>s.format)).toEqual(["TV","PPV"]);
    await page.goto(host.origin+"/#/home");await page.reload();
    await deck.getByRole("button",{name:"Read recap"}).click();
-   await expect(deck.getByText(/The Lottery · PPV/)).toBeVisible();
+   const lotteryRecap=deck.locator(".ppw-recap-show").filter({hasText:"The Lottery"});
+   await expect(lotteryRecap.getByText(/^PPV/)).toBeVisible();
+   await expect(lotteryRecap.getByRole("button",{name:"View results for The Lottery"})).toBeVisible();
    await capture("weekly-recap",".ppw-weekly-recap");
    await deck.getByRole("button",{name:"Dismiss recap"}).click();
    await page.reload();
@@ -359,13 +361,17 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    await expect(notebookPanel.getByText("Booker’s Notebook")).toBeVisible();
    await expect(notebookPanel.getByText("Kurt Angle · Established")).toBeVisible();
    await capture("bookers-notebook","[aria-label='Wrestler dossier'] .ppw-profile-section:has-text('Booker’s Notebook')");
+   await notebookPanel.getByRole("button",{name:"Career",exact:true}).click();
+   await notebookPanel.locator(".ppw-profile-career-trigger").click();
+   await expect(notebookPanel.getByRole("heading",{name:"Career milestones",exact:true})).toBeVisible();
+   await capture("pc5-career-timeline","[aria-label='Wrestler dossier'] .ppw-profile-career-body");
    for(const owner of [crown,atlas])for(const targetPromotionId of [promotionId,rivalPromotionId])
     await change(owner,"setSharedDarkWeek",{targetPromotionId,approve:true});
    await advance(7);
    expect((await call(crown,"overview")).promotion.weeklyRecap).toMatchObject({week:7,shows:[]});
    await page.goto(host.origin+"/#/home");await page.reload();
    await deck.getByRole("button",{name:"Read recap"}).click();
-   await expect(deck.getByText("Your promotion had no show this week.")).toBeVisible();
+   await expect(deck.getByText("Your promotion went dark this week.")).toBeVisible();
    await capture("dark-week",".ppw-weekly-recap");
    expect(host.providerRequests).toBe(0);
   }finally{

@@ -1,3 +1,4 @@
+import {readRivalryLedger} from "../db/rivalry-ledger.js";
 import {TOURNAMENT_FORMATS,type TournamentFormat} from "../domain/tournament-bracket.js";
 import {readSharedSupershow,changeSharedSupershow,sharedVenueChoices,sharedTitleChoices} from "../db/shared-supershow.js";
 import {readStrategicMedia,submitMediaPlay} from "../db/strategic-media.js";
@@ -121,8 +122,10 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
    typeof cursor.key!=="string")
    throw new Error("Invalid World Moments cursor");
   return olderWorldMomentsAsActor(context,worldId,promotionId,
-   cursor as unknown as import("../db/world-honours.js").WorldMomentCursor);
+   cursor as unknown as import("../db/world-honours.js").WorldMomentCursor,p.classicOnly===true);
  }
+ if(method==="rivalryLedger")return readRivalryLedger(context.pool,
+  {worldId,promotionId,playerId:context.actor.playerId},id("rivalId"),Number(p.year));
  if(method==="worldRankings")return worldTalentRankingsAsActor(context,worldId,promotionId);
  if(method==="worldCareerSearch"){
   if(typeof p.search!=="string")throw new Error("Invalid World career search");

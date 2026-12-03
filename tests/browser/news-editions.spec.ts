@@ -90,6 +90,9 @@ for(const width of [320,390]){
     await expect(digest.getByText("A public signing, not a debut.")).toBeVisible();
     const signing=digest.locator(".ppw-news-brief").filter({hasText:"Rival Wrestling signs a prospect"});
     await expect(signing.locator(".ppw-hot-tag-thread")).toHaveCount(0);
+    await expect(signing.locator(".ppw-legacy-thumb")).toHaveAttribute("src",/news-signing\.webp$/);
+    await expect(article.locator(".ppw-legacy-thumb")).toHaveAttribute("src",/news-title-news\.webp$/);
+    await expect(digest.locator(".ppw-news-brief").filter({hasText:"Alix Vale answers a challenge"}).locator(".ppw-legacy-thumb")).toHaveAttribute("src",/news-programme-update\.webp$/);
     await digest.getByText("Alix Vale answers a challenge").click();
     await expect(digest.getByRole("link",{name:"Read results"})).toHaveAttribute("href","#/results");
     await expect(article).toContainText("Winter Crown");
@@ -100,6 +103,7 @@ for(const width of [320,390]){
    }else{
     await expect(news.getByText("Could the new champion face a colder reception after Winter Crown?")).toBeVisible();
     await expect(news.locator(".ppw-news-edition-current .ppw-news-lead .ppw-hot-tag-thread")).toBeVisible();
+    await expect(news.locator(".ppw-news-edition-current .ppw-news-lead .ppw-legacy-thumb")).toHaveAttribute("src",/news-dirt-sheets\.webp$/);
    }
    await expect(news.getByText(/View confirmed facts|View source report/)).toHaveCount(0);
    await page.evaluate(()=>window.scrollTo(0,0));
