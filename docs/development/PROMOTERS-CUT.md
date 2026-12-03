@@ -11,8 +11,8 @@ PPW is a premium iPhone-first promotion management game: meaningful booking, org
 | PC1 | The Art of Booking: psychology, production, audience and story payoffs | [PC1](promoters-cut/01-booking.md) | Released (PR #160) |
 | PC2 | Behind the Curtain: personalities, curveballs, character and factions | [PC2](promoters-cut/02-backstage.md) | Released (PR #161) |
 | PC3 | The Wrestling Wars: broadcast, contracts, counter-programming, diplomacy | [PC3](promoters-cut/03-industry.md) | Released (PR #162) |
-| PC4 | Building a Dynasty: titles, traditions, development and season stakes | [PC4](promoters-cut/04-dynasty.md) | Active on promoters-cut/04-dynasty |
-| PC5 | Wrestling Immortalised: results, history, editorial and mobile polish | [PC5](promoters-cut/05-legacy.md) | Queued |
+| PC4 | Building a Dynasty: titles, traditions, development and season stakes | [PC4](promoters-cut/04-dynasty.md) | Released (PR #163) |
+| PC5 | Wrestling Immortalised: results, history, editorial and mobile polish | [PC5](promoters-cut/05-legacy.md) | Active on promoters-cut/05-legacy |
 
 PC0 stays on milestone-17/premium-edition. PC1–5 each start on one named promoters-cut/0N-* branch from the verified accepted/released parent. Owner/ChatGPT acceptance and separate release authority at each boundary. If a release is deliberately deferred, record its accepted parent and cumulative migrations; never silently branch from stale main. No automatic deployments, production mutations or cron. No speculative architecture or scope creep. Do not require another independent review after every phase; ChatGPT reviews each complete candidate, optional final independent playtest only at owner decision.
 
