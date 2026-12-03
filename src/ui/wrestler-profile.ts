@@ -601,6 +601,17 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     timeline.append(item);
    }
    if(milestones.length)careerBody.append(timeline);
+   if(career.classicRivals?.length){
+    const rivals=el("section","ppw-profile-career-honors");
+    rivals.append(el("h3","","Classic rivalries"));
+    for(const rival of career.classicRivals){
+     const bout=el("article","ppw-profile-career-match");
+     bout.append(el("strong","",rival.name),el("span","",rival.wins+" wins · "+rival.losses+
+      " losses · "+rival.draws+" draws · "+rival.bestStars.toFixed(2)+"★ best"));
+     rivals.append(bout);
+    }
+    careerBody.append(rivals);
+   }
    // Spotlight recorded reigns and career stage without another API read.
    const highlights=recordedCareerHighlights({
     status:view!.status,careerStage:view!.careerStage,

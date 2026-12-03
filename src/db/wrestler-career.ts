@@ -20,6 +20,9 @@ export interface CareerMilestone {
   "In-ring return"|"25 appearances"|"50 appearances"|"100 appearances"|"First anniversary";
  weekIndex:number;detail:string|null;
 }
+interface ClassicRival {
+ personId:string;name:string;matches:number;wins:number;losses:number;draws:number;bestStars:number;
+}
 export interface CareerView{
  personId:string;
  summary:{matches:number;wins:number;losses:number;draws:number;singles:number;tag:number;
@@ -39,6 +42,7 @@ export interface CareerView{
  injuryHistory:InjuryIncident[];
  reputations?:EarnedReputation[];
  milestones?:CareerMilestone[];
+ classicRivals?:ClassicRival[];
 }
 const id=(s:string)=>typeof s==="string"&&s.length>0&&s.length<=200;
 type MatchRow={
@@ -46,7 +50,7 @@ type MatchRow={
  year:number;week:number;format:"SINGLES"|"TAG";won:boolean|null;
  rating_stars:string|null;actual_minutes:number|null;actual_finish:string;
  injury_severity:string|null;injury_weeks_out:number|null;
- lineup_json:unknown;injury_history:unknown;
+ lineup_json:unknown;injury_history:unknown;classic_rivals:ClassicRival[]|null;
  total_matches:string;total_wins:string;total_draws:string;total_singles:string;total_tags:string;
  total_rated:string;average_stars:string|null;best_stars:string|null;total_injuries:string;
 };
@@ -78,7 +82,11 @@ export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope)
      (SELECT 'Tournament win',bout.resolved_week_index,t.name
       FROM ppw_tournaments t JOIN ppw_tournament_bouts bout USING(world_id,promotion_id,tournament_id)
       JOIN ppw_completed_shows result ON result.world_id=bout.world_id AND result.show_id=bout.show_id
-      WHERE t.world_id=person.world_id AND t.winner_person_id=person.person_id AND t.status='COMPLETE'
+      WHERE t.world_id=person.world_id AND t.status='COMPLETE'
+       AND (t.winner_person_id=person.person_id OR (t.winner_team_id IS NOT NULL AND EXISTS(
+        SELECT 1 FROM ppw_tag_match_career_effects appearance
+        WHERE (appearance.world_id,appearance.show_id,appearance.match_id,appearance.person_id)=
+         (bout.world_id,bout.show_id,bout.slot_id,person.person_id) AND appearance.won)))
        AND bout.bout_no=coalesce(t.completion_bout_no,CASE WHEN t.format<>'ROUND_ROBIN' THEN t.entrants_count-1 END)
        AND bout.resolved_week_index IS NOT NULL AND ${publishedShowSql("result","w")}
       ORDER BY bout.resolved_week_index DESC,t.tournament_id LIMIT 4)
@@ -150,6 +158,18 @@ export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope)
    "injury_weeks_out,promotion_name FROM career",
    "WHERE injury_severity IS NOT NULL AND injury_weeks_out IS NOT NULL",
    "ORDER BY year DESC,week DESC,show_id DESC,match_id DESC LIMIT 6",
+   "), classic_rivals AS (",
+   "SELECT coalesce(jsonb_agg(to_jsonb(rival) ORDER BY rival.\"bestStars\" DESC,rival.matches DESC,rival.\"personId\"),'[]') AS classic_rivals",
+   "FROM (SELECT opponent.entry->>0 AS \"personId\",max(opponent.entry->>1) AS name,",
+   "count(*)::int AS matches,count(*) FILTER(WHERE won)::int AS wins,",
+   "count(*) FILTER(WHERE NOT won)::int AS losses,count(*) FILTER(WHERE won IS NULL)::int AS draws,",
+   "max(rating_stars) AS \"bestStars\" FROM career",
+   "CROSS JOIN LATERAL jsonb_array_elements(career.lineup_json) opponent(entry)",
+   "WHERE format='SINGLES' AND jsonb_array_length(career.lineup_json)=2 AND opponent.entry->>0<>$2",
+   "AND (career.lineup_json->0->>0=$2 OR career.lineup_json->1->>0=$2)",
+   "AND career.lineup_json->0->>2<>career.lineup_json->1->>2",
+   "GROUP BY opponent.entry->>0 HAVING count(*)>=2 AND max(rating_stars)>=4.75",
+   "ORDER BY max(rating_stars) DESC,count(*) DESC,opponent.entry->>0 LIMIT 4) rival",
    "), injury_summary AS (",
    "SELECT coalesce(jsonb_agg(jsonb_build_object(",
    "'showId',inc.show_id,'matchId',inc.match_id,",
@@ -160,6 +180,8 @@ export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope)
    "'[]'::jsonb) AS injury_history FROM recent_injuries inc",
    ")",
    "SELECT career.*,injury_summary.injury_history,",
+   "CASE WHEN row_number() OVER(ORDER BY year DESC,week DESC,show_id DESC,match_id DESC)=1",
+   "THEN classic_rivals.classic_rivals END AS classic_rivals,",
    "count(*) OVER()::text AS total_matches,",
    "count(*) FILTER(WHERE won) OVER()::text AS total_wins,",
    "count(*) FILTER(WHERE won IS NULL) OVER()::text AS total_draws,",
@@ -169,7 +191,7 @@ export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope)
    "avg(rating_stars) OVER()::text AS average_stars,",
    "max(rating_stars) OVER()::text AS best_stars,",
    "count(*) FILTER(WHERE injury_severity IS NOT NULL) OVER()::text AS total_injuries",
-   "FROM career CROSS JOIN injury_summary",
+   "FROM career CROSS JOIN injury_summary CROSS JOIN classic_rivals",
    "ORDER BY year DESC,week DESC,show_id DESC,match_id DESC LIMIT 12"
   ].join(" "),[scope.worldId,scope.personId]);
   const titles=await tx.query<{name:string;promotion_name:string;
@@ -290,6 +312,7 @@ export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope)
     injuries:n(total?.total_injuries)},
    liveAppearances,
    injuryHistory:readInjuryIncidents(total?.injury_history),
+   classicRivals:total?.classic_rivals??[],
    recent:matches.map(m=>({
     showId:m.show_id,matchId:m.match_id,showName:m.show_name??"PPW event",
     promotion:m.promotion_name,year:m.year,week:m.week,format:m.format,

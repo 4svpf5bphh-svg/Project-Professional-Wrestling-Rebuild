@@ -225,12 +225,32 @@ test("wrestler career is scoped, bounded and reproduces only verified completed 
   const rpc=await dispatchCardRpc({pool:db.pool,actor:{playerId:player}},
    "wrestlerCareer",{worldId:world,promotionId,personId});
   assert.equal((rpc as typeof view).summary.wins,1);
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+    SELECT world_id,'live-show','match-2',2,kind,payload FROM ppw_card_slots
+    WHERE world_id=$1 AND draft_id='career-show' AND slot_id='match-1'`,[world]);
+   await tx.query(`UPDATE ppw_people SET name='New Ring Name' WHERE world_id=$1 AND person_id='person-1'`,[world]);
+   await tx.query(`INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,
+    crowd_response,actual_finish,actual_winner_side)
+    VALUES($1,'live-show','match-2',2,85,'CLEAN_PIN','B')`,[world]);
+   await tx.query(`INSERT INTO ppw_individual_field_career_effects
+    (world_id,show_id,match_id,person_id,actual_winner_side,performer_side,won,before_stats,after_stats)
+    VALUES($1,'live-show','match-2',$2,'B','A',false,'{}','{}')`,[world,personId]);
+   await tx.query(`INSERT INTO ppw_completed_match_report_facts
+    (world_id,show_id,match_id,rating_stars,execution_quality,chemistry_modifier,actual_minutes,injuries_json)
+    VALUES($1,'live-show','match-2',4.75,90,0,15,'[]')`,[world]);
+  });
+  const classics=await readWrestlerCareer(db.pool,scope);
+  assert.deepEqual(classics.classicRivals,[{personId:"person-1",name:"New Ring Name",
+   matches:2,wins:1,losses:1,draws:0,bestStars:4.75}]);
   // Losing an older saved card must never invent opponents from outcomes.
   await withWorldTransaction(db.pool,tx=>tx.query(
    "DELETE FROM ppw_card_slots WHERE world_id=$1 AND draft_id='career-show'",[world]));
   const withoutCard=await readWrestlerCareer(db.pool,scope);
-  assert.equal(withoutCard.recent[0]?.partners,null);
-  assert.equal(withoutCard.recent[0]?.opponents,null);
+  const historical=withoutCard.recent.find(match=>match.showId==="career-show");
+  assert.equal(historical?.partners,null);
+  assert.equal(historical?.opponents,null);
+  assert.deepEqual(withoutCard.classicRivals,[]);
   await assert.rejects(readWrestlerCareer(db.pool,{...scope,playerId:"outsider"}),
    /access denied/i);
   await assert.rejects(readWrestlerCareer(db.pool,{...scope,personId:"not-known"}),
