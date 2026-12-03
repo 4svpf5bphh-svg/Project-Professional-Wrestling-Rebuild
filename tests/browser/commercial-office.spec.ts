@@ -66,7 +66,10 @@ test("320px Business commercial agreements are optional, readable and consented 
  await expect(page.getByText("VibeFlix",{exact:true})).toBeVisible();
  await expect(page.getByText("$312,000/week")).toBeVisible();
  await expect(page.getByText("26 weeks")).toBeVisible();
- await expect(page.getByText("+15 distribution reach")).toBeVisible();
+ const vibeFlix=page.locator("article.ppw-commercial-offer").filter({hasText:"VibeFlix"});
+ const reach=vibeFlix.locator("dl > div").filter({has:page.getByText("Distribution reach",{exact:true})});
+ await expect(reach.getByText("Distribution reach",{exact:true})).toBeVisible();
+ await expect(reach.getByText("+15",{exact:true})).toBeVisible();
  expect(methods).toEqual(["business"]);
  await page.getByRole("button",{name:"Sign VibeFlix"}).click();
  await page.getByRole("dialog",{name:"Submit commercial offer?"}).getByRole("button",{name:"Cancel",exact:true}).click();
