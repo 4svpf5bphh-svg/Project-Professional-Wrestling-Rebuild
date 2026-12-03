@@ -1,4 +1,4 @@
-import {wrestlerPersonality} from "../domain/wrestler-personality.js";
+import {wrestlerTraits} from "../domain/wrestler-personality.js";
 /** Audited, World-authoritative professional partnership evolution.
  * Called only after canonical match results have been frozen. No relationship
  * changes on view, preview, booking, losing, scripted turns or personal feud.
@@ -47,8 +47,9 @@ export async function settleWorkingPartnerships(tx:SqlRows,input:WorkingPartners
  });
  const key=(a:string,b:string)=>JSON.stringify([a,b]);
  type Appearance=(typeof teammates)[number];
- const strongest=new Map<string,Appearance>();
- for(const row of [...teammates,...opponents]){
+ const strongest=new Map<string,Appearance&{role:"TEAMMATE"|"OPPONENT"}>();
+ for(const row of [...teammates.map(a=>({...a,role:"TEAMMATE" as const})),
+  ...opponents.map(a=>({...a,role:"OPPONENT" as const}))]){
   const id=key(row.person_a_id,row.person_b_id);
   if((strongest.get(id)?.execution_quality??-1)<row.execution_quality)strongest.set(id,row);
  }
@@ -73,7 +74,7 @@ export async function settleWorkingPartnerships(tx:SqlRows,input:WorkingPartners
   throw new Error("Failed to retain certified working appearances");
  const pairs=appearances.map(a=>({person_a_id:a.person_a_id,person_b_id:a.person_b_id}));
  const evidence=await tx.query<{person_a_id:string;person_b_id:string;
-  good_shows:string|number;poor_shows:string|number;has_good:boolean;
+  good_shows:string|number;good_tag_weeks:string|number;poor_shows:string|number;has_good:boolean;
   professional_trust:number|null;familiarity:number|null;
   last_improved_week_index:number|null;last_strained_week_index:number|null}>([
   "WITH pairs AS (SELECT * FROM jsonb_to_recordset($2::jsonb) AS x(person_a_id text,person_b_id text))",
@@ -83,12 +84,13 @@ export async function settleWorkingPartnerships(tx:SqlRows,input:WorkingPartners
   "ON r.world_id=$1 AND r.person_a_id=x.person_a_id AND r.person_b_id=x.person_b_id",
   "CROSS JOIN LATERAL (SELECT",
   "count(DISTINCT e.week_index) FILTER(WHERE e.execution_quality>=68) AS good_shows,",
+  "count(DISTINCT e.week_index) FILTER(WHERE e.teammates AND e.execution_quality>=68) AS good_tag_weeks,",
   "count(DISTINCT e.week_index) FILTER(WHERE e.execution_quality<=40",
   "AND e.week_index >=$3) AS poor_shows,",
   "coalesce(bool_or(e.execution_quality>=68),false) AS has_good",
-  "FROM (SELECT week_index,execution_quality FROM ppw_tag_working_pair_appearances",
+  "FROM (SELECT week_index,execution_quality,true AS teammates FROM ppw_tag_working_pair_appearances",
   "WHERE world_id=$1 AND person_a_id=x.person_a_id AND person_b_id=x.person_b_id AND week_index BETWEEN $4 AND $5",
-  "UNION ALL SELECT week_index,execution_quality FROM ppw_singles_working_pair_appearances",
+  "UNION ALL SELECT week_index,execution_quality,false FROM ppw_singles_working_pair_appearances",
   "WHERE world_id=$1 AND person_a_id=x.person_a_id AND person_b_id=x.person_b_id AND week_index BETWEEN $4 AND $5) e",
   ") stats"
  ].join(" "),[input.worldId,JSON.stringify(pairs),Math.max(0,weekIndex-9),
@@ -103,7 +105,8 @@ export async function settleWorkingPartnerships(tx:SqlRows,input:WorkingPartners
   const d=evolveWorkingPartnership({
    goodShows12:Number(e.good_shows),poorShows10:Number(e.poor_shows),
    hasGood12:e.has_good,currentExecution:a.execution_quality,
-   currentWeekIndex:weekIndex,personalities:[wrestlerPersonality(a.person_a_id),wrestlerPersonality(a.person_b_id)],
+   currentWeekIndex:weekIndex,currentRole:a.role,goodTagWeeks:Number(e.good_tag_weeks),
+   traits:[...wrestlerTraits(a.person_a_id),...wrestlerTraits(a.person_b_id)],
   },e.professional_trust!==null&&e.familiarity!==null?{
    professionalTrust:e.professional_trust,familiarity:e.familiarity,
    lastImprovedWeekIndex:e.last_improved_week_index,

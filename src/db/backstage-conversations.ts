@@ -106,8 +106,7 @@ export async function decideBackstageRequest(pool:TransactionPool,i:BackstageDec
    ].join(" "),[i.worldId,i.conversationId,i.promotionId,
     effect.status,i.decision,weekIndex,deadline,effect.promise?promiseContract:null,r.promised_title]);
    if(changed.length!==1)throw new Error("Backstage request changed");
-   // No instant morale/chemistry reward for selecting a reply. Only a
-   // verified broken promise can affect promotion-scoped trust later.
+   // A reply starts the commitment. Certified follow-through settles trust.
    await tx.query([
     "INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)",
     "VALUES($1,$2,$3,'BACKSTAGE_RESPONSE',",
@@ -123,7 +122,8 @@ export async function decideBackstageRequest(pool:TransactionPool,i:BackstageDec
 }
 /** Match/promo commitments only resolve against authoritative completed
  * results. Stat progression from the actual show already happened elsewhere.
- * A broken word affects only promotion-specific trust; no global morale bonus.
+ * Broken words affect promotion-specific trust. Kept words can reward it
+ * once per eight weeks and raise morale at most once across all employers.
  */
 export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekIndex:number){
  const rows=await tx.query<{request_id:string;promotion_id:string;person_id:string;
@@ -233,9 +233,15 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
   "WHEN NOT p.had_deal THEN 'CONTRACT_UNAVAILABLE'",
   "WHEN NOT p.had_nonmedical_slot THEN 'MEDICAL_UNAVAILABLE'",
   "ELSE 'EXTERNAL_BOOKING_UNAVAILABLE' END,",
-  "trust_delta=CASE WHEN p.fulfilled THEN 2 WHEN NOT p.fulfilled AND p.title_available AND p.first_opportunity IS NOT NULL THEN -3 ELSE 0 END,",
+  "trust_delta=CASE WHEN p.fulfilled THEN CASE WHEN EXISTS(",
+  "SELECT 1 FROM ppw_backstage_requests kept WHERE kept.world_id=$1",
+  "AND kept.person_id=p.person_id AND kept.promotion_id=p.promotion_id",
+  "AND kept.status='FULFILLED' AND kept.trust_delta>0",
+  "AND kept.settled_week_index BETWEEN greatest(0,$2-7) AND $2",
+  ") THEN 0 ELSE 2 END",
+  "WHEN p.title_available AND p.first_opportunity IS NOT NULL THEN -3 ELSE 0 END,",
   "settled_week_index=$2,first_opportunity_week_index=p.first_opportunity,read_week_index=NULL",
-  "FROM promises p WHERE r.world_id=$1 AND r.request_id=p.request_id",
+  "FROM promises p WHERE r.world_id=$1 AND r.request_id=p.request_id AND r.status='PROMISED'",
   "AND (p.fulfilled OR r.due_week_index<=$2)",
   "RETURNING r.request_id,r.promotion_id,r.person_id,r.status,",
   "r.assessment_reason,r.trust_delta,",
@@ -252,8 +258,11 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
    "WITH outcomes AS (SELECT * FROM jsonb_to_recordset($2::jsonb) AS x(",
    "promotion_id text,person_id text,trust_delta integer)), rewarded AS (",
    "UPDATE ppw_people SET morale=least(100,morale+2)",
-   "WHERE world_id=$1 AND morale IS NOT NULL",
-   "AND person_id IN(SELECT person_id FROM outcomes WHERE trust_delta>0))",
+   "WHERE world_id=$1 AND morale IS NOT NULL AND status<>'RETIRED'",
+   "AND person_id IN(SELECT person_id FROM outcomes WHERE trust_delta>0)",
+   "AND NOT EXISTS(SELECT 1 FROM ppw_backstage_requests kept WHERE kept.world_id=$1",
+   "AND kept.person_id=ppw_people.person_id AND kept.status='FULFILLED' AND kept.trust_delta>0",
+   "AND kept.settled_week_index BETWEEN greatest(0,$3::integer-7) AND $3::integer-1))",
    "INSERT INTO ppw_backstage_promotion_trust(world_id,promotion_id,person_id,trust)",
    "SELECT $1,x.promotion_id,x.person_id,",
    "50+greatest(-50,least(2,sum(x.trust_delta)))",
@@ -261,7 +270,7 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
    "GROUP BY x.promotion_id,x.person_id",
    "ON CONFLICT(world_id,promotion_id,person_id) DO UPDATE",
    "SET trust=least(100,greatest(0,ppw_backstage_promotion_trust.trust+EXCLUDED.trust-50))"
-  ].join(" "),[worldId,JSON.stringify(assessed)]);
+  ].join(" "),[worldId,JSON.stringify(assessed),weekIndex]);
  }
  await tx.query([
   "INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)",

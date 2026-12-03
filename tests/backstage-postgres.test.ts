@@ -5,6 +5,7 @@ import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {readPortablePersonaWorkspace} from "../src/db/portable-persona-workspace.js";
+import {readBackstagePromiseBook} from "../src/db/backstage-promise-book.js";
 import {publishBackstageRequests,settleBackstagePromises}
  from "../src/db/backstage-conversations.js";
 import {dispatchCardRpc} from "../src/web/card-rpc.js";
@@ -45,6 +46,7 @@ test("Backstage: incoming privacy, reply, booker-authored promise and verified m
   assert.equal(inbox.roster.filter(p=>p.latestIncoming?.status==="PENDING").length,2);
   assert.equal(inbox.conversations.length,1);
   assert.equal(inbox.conversations[0]!.careerStageAtRequest,"PROSPECT");
+  assert.equal(inbox.backstageProfile?.traits.length,2);
   assert.equal(inbox.roster.find(x=>x.personId===one)?.latestIncoming?.
    career_stage_at_request,"PROSPECT");
   await withWorldTransaction(db.pool,tx=>tx.query(
@@ -96,6 +98,11 @@ test("Backstage: incoming privacy, reply, booker-authored promise and verified m
    await tx.query("INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side) VALUES($1,$2,$3,1,60,'PIN','A')",
     [worldId,showId,"slot-"+id]);
   });
+  const promiseBook=await readBackstagePromiseBook(db.pool,{...scope,view:"OUTSTANDING"});
+  assert.deepEqual(promiseBook.entries.find(p=>p.personId===inbox.personId)?.bookingFocus,{
+   personId:inbox.personId,name:"First Worker",decision:"PROMISE_APPEARANCE",title:null,showId,
+  });
+  await assert.rejects(readBackstagePromiseBook(db.pool,{...scope,playerId:outsiderId,view:"OUTSTANDING"}),/denied/);
   const settled=await withWorldTransaction(db.pool,tx=>settleBackstagePromises(tx,worldId,3));
   assert.equal(settled.settled,2);
   const statuses=await read<{person_id:string;status:string}>(
@@ -147,6 +154,9 @@ test("Backstage: incoming privacy, reply, booker-authored promise and verified m
   assert.equal((await withWorldTransaction(db.pool,tx=>settleBackstagePromises(tx,worldId,9))).settled,1);
   const final=(await readPortablePersonaWorkspace(db.pool,scope)).conversations.at(-1)!;
   assert.equal(final.status,"FULFILLED");
+  assert.equal(final.trustDelta,0,"A repeat kept promise still closes within the reward cooldown");
+  assert.deepEqual(await trust(),known);
+  assert.equal((await readMorale()).find(x=>x.person_id===inbox.personId)!.morale,65);
   const archive=await dispatchCardRpc(context,"backstageArchive",
    {worldId,promotionId,showId,personId:inbox.personId,archived:true});
   assert.equal((archive as {archivedThroughWeekIndex:number}).archivedThroughWeekIndex,9);

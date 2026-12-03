@@ -13,7 +13,7 @@ export function titlePromiseTargetSql(request:string){
 }
 
 export function plannedPromiseBookingSql(request:string,week:string){
- return `SELECT d.show_name,d.year,d.week,d.status,s.kind
+ return `SELECT d.draft_id,d.show_name,d.year,d.week,d.status,s.kind
   FROM ppw_booking_drafts d JOIN ppw_card_slots s ON s.world_id=d.world_id AND s.draft_id=d.draft_id
   WHERE ${request}.status='PROMISED' AND d.world_id=${request}.world_id
    AND d.promotion_id=${request}.promotion_id AND d.status IN ('DRAFT','SUBMITTED')
@@ -29,4 +29,16 @@ export function plannedPromiseBookingSql(request:string,week:string){
      <=CASE WHEN ${request}.promised_role='MAIN_EVENT' THEN 0 ELSE 1 END
     ELSE s.kind='MATCH' END
   ORDER BY d.year,d.week,d.draft_id,s.position LIMIT 1`;
+}
+
+export function promisedTitleFocusSql(request:string){
+ return `SELECT jsonb_build_object('id',title.championship_id,'holderId',holder.person_id,
+   'holderName',holder.name)
+  FROM ppw_championships title JOIN ppw_championship_reigns reign
+   ON reign.world_id=title.world_id AND reign.promotion_id=title.promotion_id
+   AND reign.championship_id=title.championship_id AND reign.reign_id=title.current_reign_id
+  JOIN ppw_people holder ON holder.world_id=title.world_id AND holder.person_id=reign.person_id
+  WHERE title.world_id=${request}.world_id AND title.promotion_id=${request}.promotion_id
+   AND title.championship_id=${request}.promised_championship_id AND title.status='ACTIVE'
+   AND holder.person_id<>${request}.person_id`;
 }

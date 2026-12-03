@@ -13,6 +13,7 @@ import {BACKSTAGE_CHOICES,BACKSTAGE_LABELS,backstageManagerReply,backstageMessag
  type BackstageDecision} from "../domain/backstage-conversations.js";
 import type {WorldMail,WorldMailAction} from "../db/backstage-world-mail.js";
 import type {StaffConsultation} from "../domain/staff-consultation.js";
+import type {PromiseBookingFocus} from "../domain/backstage-booking-commitment.js";
 import {staffDebateReaction} from "../domain/backstage-staff-dialogue.js";
 import {STORY_FOLLOW_UPS,type StoryFollowUpChoice}
  from "../domain/programme-story-follow-up.js";
@@ -57,6 +58,7 @@ export interface PersonaDeskPort{
   requestId:string;expectedRevision:number}):Promise<unknown>;
  openWrestler?(personId:string):void;
  openPlanner?():void;
+ openPromisedBooking?(focus:PromiseBookingFocus):void;
 }
 const el=(tag:string,cls="",label="")=>{
  const n=document.createElement(tag);n.className=cls;n.textContent=label;return n;
@@ -516,7 +518,12 @@ export function mountPersonaDesk(root:HTMLElement,
      el("small","ppw-muted","Made "+managementWeek(promise.made)+
       (promise.due===null?"":" · Due "+managementWeek(promise.due))),
      el("p","",promise.detail));
-    if(promise.nextAction==="PLANNER"&&port.openPlanner)card.append(button("Open Show Planner",port.openPlanner));
+    if(promise.nextAction==="PLANNER"){
+     const focus=promise.bookingFocus;
+     if(focus&&port.openPromisedBooking)card.append(button(
+      focus.showId?"Open promised booking":"Book this promise",()=>port.openPromisedBooking?.(focus)));
+     else if(port.openPlanner)card.append(button("Open Show Planner",port.openPlanner));
+    }
     if(promise.nextAction==="CONTRACTS"&&port.openContract)
      card.append(button("Open contract",()=>port.openContract?.(promise.personId)));
     if(promise.conversationId&&promiseView==="OUTSTANDING")card.append(button("Open conversation",()=>{
@@ -1011,6 +1018,16 @@ export function mountPersonaDesk(root:HTMLElement,
    if(view.backstageProfile.ambition)profile.append(
     el("h3","",view.backstageProfile.ambition.label),
     el("p","ppw-muted",view.backstageProfile.ambition.detail));
+   if(view.backstageProfile.circle.length){
+    const circle=el("section","ppw-persona-moves");
+    circle.append(el("h3","","Locker-room circle"));
+    for(const colleague of view.backstageProfile.circle){
+     const evidence=[colleague.teamWeeks>0?colleague.teamWeeks+" as teammates":"",
+      colleague.opponentWeeks>0?colleague.opponentWeeks+" as opponents":""].filter(Boolean);
+     circle.append(el("p","",colleague.name+" · Certified good weeks · "+evidence.join(" · ")));
+    }
+    profile.append(circle);
+   }
    root.append(profile);
   }
   if(persona){
@@ -1327,8 +1344,11 @@ export function mountPersonaDesk(root:HTMLElement,
      report.dataset.commitmentStage=chapter.stage;
      report.append(el("strong","",chapter.headline),
       el("span","",chapter.detail));
-     if(chapter.canReviewBooking&&view.canEdit&&port.openPlanner){
-      report.append(button("Review booking →",()=>port.openPlanner?.(),loading));
+     if(chapter.canReviewBooking&&view.canEdit){
+      const focus=item.bookingFocus;
+      if(focus&&port.openPromisedBooking)report.append(button(
+       focus.showId?"Open promised booking":"Book this promise",()=>port.openPromisedBooking?.(focus),loading));
+      else if(port.openPlanner)report.append(button("Review booking →",()=>port.openPlanner?.(),loading));
      }
      chat.append(report);
     }
