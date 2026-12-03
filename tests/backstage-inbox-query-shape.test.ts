@@ -27,8 +27,8 @@ test("Backstage inbox scans only a manager's history, with indexed windows acros
   assert.match(sql,/SELECT DISTINCT owner\.promotion_id/);
   assert.match(sql,/member\.status='ACTIVE'/);
   assert.match(sql,/owner\.active/);
-  assert.equal((sql.match(/(?:FROM|JOIN) human_promotions human/g)??[]).length,5,
-   "Show, tag strain, two career sources and recent shows must all be human scoped");
+  assert.equal((sql.match(/(?:FROM|JOIN) human_promotions human/g)??[]).length,6,
+   "Show, presentation, tag strain, two career sources and recent shows must all be human scoped");
   assert.match(sql,/\(sh\.year,sh\.week\) BETWEEN \(\$3::integer,\$4::integer\)/);
   assert.match(sql,/\(\$7::integer,\$8::integer\)/);
   assert.doesNotMatch(sql,/\(sh\.year-1\)\*52/);

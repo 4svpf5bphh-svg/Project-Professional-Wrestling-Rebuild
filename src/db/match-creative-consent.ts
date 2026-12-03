@@ -1,3 +1,4 @@
+import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {verifyProposedTournamentFixture} from "./tournament-booking.js";
 import {guestRightExistsSql} from "./talent-sharing.js";
 import type {SqlRows} from "./world-operations.js";
@@ -137,6 +138,7 @@ export async function requestMatchCreativeConsent(pool:TransactionPool,input:{
       "FROM ppw_contracts c JOIN ppw_people p ON p.world_id=c.world_id",
       `AND p.person_id=c.person_id WHERE c.world_id=$1 AND (c.promotion_id=$2 OR ${guestRightExistsSql("c","$2","$5")})`,
       "AND c.status='SIGNED' AND c.contract_id=ANY($3::text[])",
+      `AND NOT ${incidentRestrictedSql("c.world_id","c.person_id","$5")}`,
       "AND c.person_id=ANY($4::text[]) LIMIT 101"
      ].join(" "),[input.worldId,input.promotionId,people.map(p=>p.contractId),
       people.map(p=>p.personId),showWeek]);
@@ -185,12 +187,16 @@ export async function requestMatchCreativeConsent(pool:TransactionPool,input:{
    ].join(" "),[input.worldId,issue.contractId,input.personId,input.promotionId,showWeek]);
    if(rows.length!==1)throw new Error("Creative contract expired");
    const c=rows[0]!;
+   const exactMatch=normalizeBookableMatch(slots[0]!.payload);
+   const side=exactMatch.sides.find(side=>side.participants.some(person=>person.personId===input.personId));
+   const cleanDefeat=!!side&&exactMatch.scriptedWinnerSide!==null&&side.sideId!==exactMatch.scriptedWinnerSide&&
+    ["CLEAN_PIN","SUBMISSION"].includes(exactMatch.plannedFinish);
    const score=creativeDecisionScore({
     promotionId:input.promotionId,personId:input.personId,contractId:issue.contractId,
     name:issue.name,creativeControl:"FULL_APPROVAL",
     roleExpectation:c.role_expectation,morale:c.morale,fatigue:c.fatigue,
     priorities:c.contract_priorities
-   },issue.reason);
+   },issue.reason,{cleanDefeat});
    const decision=score>=55?"APPROVED" as const:"DECLINED" as const;
    const wrote=await tx.query<{decision:string}>([
     "INSERT INTO ppw_match_creative_consents",

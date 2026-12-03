@@ -5,6 +5,7 @@
  */
 import {createHash} from "node:crypto";
 import {NAMED_PERSONA_OWNERS} from "../content/gimmick-catalog.js";
+import {wrestlerTraits} from "./wrestler-personality.js";
 export interface PersonaConsentInput{
  worldSeed:string;personId:string;realName:string;
  currentGimmickId:string;requestedGimmickId:string;
@@ -31,8 +32,11 @@ export function evaluatePersonaConsent(x:PersonaConsentInput){
  const rights=x.creativeControl==="FULL_APPROVAL"?19:
   x.creativeControl==="PROTECTED_FINISHES"?8:
   x.creativeControl==="CONSULTATION"?4:0;
+ const traits=wrestlerTraits(x.personId);
+ const tendency=(traits.includes("SPOTLIGHT_HUNGRY")?2:0)+
+  (traits.includes("COMPANY_SOLDIER")?1:0)-(traits.includes("LOYALIST")?2:0);
  const willingness=clamp(75-x.popularity*.33-x.recognition*.24-
-  tenure-(deeplyPersonal?24:0)-rights+(100-x.morale)*.18,5,90);
+  tenure-(deeplyPersonal?24:0)-rights+(100-x.morale)*.18+tendency,5,90);
  const digest=createHash("sha256").update(JSON.stringify([
   x.worldSeed,x.personId,x.currentGimmickId,
   x.requestedGimmickId,x.weekIndex])).digest();

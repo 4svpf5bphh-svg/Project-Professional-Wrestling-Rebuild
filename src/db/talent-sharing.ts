@@ -1,3 +1,4 @@
+import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {randomUUID} from "node:crypto";
 import {withSqlClient} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
@@ -50,7 +51,8 @@ export async function readTalentSharing(pool:TransactionPool,scope:PartnerScope)
    SELECT t.lender,t.person_id AS "personId",s.name,t.appearance_limit AS dates,t.used,
     t.loan_fee::double precision AS fee,t.appearance_fee::double precision AS "appearanceFee",
     c.status='SIGNED' AND $4 BETWEEN c.start_week_index AND c.expires_week_index AND s.status='ACTIVE'
-     AND c.appearance_fee=t.appearance_fee
+     AND NOT ${incidentRestrictedSql("s.world_id","s.person_id","$4")}
+      AND c.appearance_fee=t.appearance_fee
      AND (c.family='EXCLUSIVE' OR c.remaining_dates>0) AND t.used<t.appearance_limit AS available
    FROM ppw_talent_pact_terms t JOIN ppw_people s ON s.world_id=t.world_id AND s.person_id=t.person_id
    JOIN ppw_contracts c ON c.world_id=t.world_id AND c.contract_id=t.contract_id

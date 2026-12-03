@@ -1,4 +1,4 @@
-import {wrestlerPersonality} from "../domain/wrestler-personality.js";
+import {personalityMoraleReaction,wrestlerCareerAmbition,wrestlerTraits} from "../domain/wrestler-personality.js";
 /** Original weekly morale and annual wrestler/promotion trust.
  * Only verified appearances, actual contractual roles, health and finances
  * contribute. No predicted outcomes or player-authored finish modifications. */
@@ -10,6 +10,7 @@ type ContractRow={
  person_status:string;promotion_id:string|null;role_expectation:string|null;
  financial_distress:string|null;lifecycle:string|null;
  had_show:boolean|null;used:boolean|null;
+ career_stage:string|null;recognition:number|null;featured:boolean;mentoring:boolean;
 };
 const roles=new Set(["DEVELOPMENTAL","REGULAR","FEATURED","UPPER_CARD",
  "MAIN_EVENT","SPECIAL_ATTRACTION"]);
@@ -26,14 +27,31 @@ export async function settleLivingMorale(tx:SqlRows,worldId:string,year:number,w
   week<1||week>52)throw new Error("Invalid weekly morale settlement");
  const rows=await tx.query<ContractRow>(`
  WITH verified AS (
-  SELECT r.promotion_id,r.appearance_person_ids
+  SELECT r.show_id,r.promotion_id,r.appearance_person_ids
   FROM ppw_show_resolutions r JOIN ppw_completed_shows show
    ON show.world_id=r.world_id AND show.show_id=r.show_id
    AND show.promotion_id=r.promotion_id AND show.year=$2 AND show.week=$3
   WHERE r.world_id=$1 AND r.resolved_week_index=$4
    AND r.appearance_person_ids IS NOT NULL
+ ), featured AS MATERIALIZED (
+  SELECT DISTINCT v.promotion_id,cast_member->>'personId' AS person_id
+  FROM verified v CROSS JOIN LATERAL (
+   SELECT m.match_id FROM ppw_completed_show_matches m
+   WHERE m.world_id=$1 AND m.show_id=v.show_id
+   ORDER BY m.position DESC LIMIT 2
+  ) played JOIN ppw_card_slots slot ON slot.world_id=$1 AND slot.draft_id=v.show_id
+   AND slot.slot_id=played.match_id
+  CROSS JOIN LATERAL jsonb_array_elements(
+   CASE WHEN jsonb_typeof(slot.payload->'participants')='array'
+    THEN slot.payload->'participants' ELSE '[]'::jsonb END) cast_member
+ ), mentoring AS MATERIALIZED (
+  SELECT DISTINCT mentor_id FROM ppw_career_projects
+  WHERE world_id=$1 AND approach='MENTORSHIP' AND mentor_id IS NOT NULL
+   AND observations->-1 @> jsonb_build_object('weekIndex',$4::integer,'matchCraftLesson',true)
  )
  SELECT p.person_id,p.morale,p.momentum,p.fatigue,p.status AS person_status,
+  p.career_stage,p.recognition,(f.person_id IS NOT NULL) AS featured,
+  (mentor.mentor_id IS NOT NULL) AS mentoring,
   c.promotion_id,c.role_expectation,pr.financial_distress,pr.lifecycle,
   EXISTS(SELECT 1 FROM verified v WHERE v.promotion_id=c.promotion_id) AS had_show,
   EXISTS(SELECT 1 FROM verified v WHERE v.promotion_id=c.promotion_id
@@ -43,6 +61,8 @@ export async function settleLivingMorale(tx:SqlRows,worldId:string,year:number,w
   AND c.start_week_index<=$4 AND c.expires_week_index>=$4
  LEFT JOIN ppw_promotions pr ON pr.world_id=c.world_id
   AND pr.promotion_id=c.promotion_id
+ LEFT JOIN featured f ON f.promotion_id=c.promotion_id AND f.person_id=p.person_id
+ LEFT JOIN mentoring mentor ON mentor.mentor_id=p.person_id
  WHERE p.world_id=$1 AND p.status<>'RETIRED'
  ORDER BY p.person_id,c.promotion_id LIMIT 12001`,[worldId,year,week,index]);
  if(rows.length>12000)throw new Error("Wrestler moral evidence exceeds bounded World");
@@ -64,14 +84,17 @@ export async function settleLivingMorale(tx:SqlRows,worldId:string,year:number,w
   });
   const next=originalWeeklyMorale({morale:p.morale!,momentum:p.momentum!,
    fatigue:p.fatigue!,injured:p.person_status==="INJURED",contracts:relevant});
-  const personality=wrestlerPersonality(person);
+  const traits=wrestlerTraits(person);
+  const ambition=wrestlerCareerAmbition(traits,{
+   stage:p.career_stage,recognition:p.recognition,fatigue:p.fatigue,
+  });
   const booked=relevant.some(job=>job.hadVerifiedShow&&job.used);
   const omitted=relevant.some(job=>job.hadVerifiedShow&&!job.used&&
    (job.role==="UPPER_CARD"||job.role==="MAIN_EVENT"));
-  const reaction=p.person_status==="INJURED"?0:
-   personality==="LEADER"&&booked?0.2:
-   personality==="POLITICIAN"&&omitted?-.3:
-   personality==="VOLATILE"&&omitted?-.2:0;
+  const reaction=p.person_status==="INJURED"?0:personalityMoraleReaction(traits,{
+   booked,omitted,ambition,featured:contracts.some(job=>job.featured),
+   mentoring:p.mentoring,
+  });
   const adjusted=Math.round(Math.max(5,Math.min(95,next+reaction))*10)/10;
   if(adjusted!==p.morale)updates.push({person_id:person,before:p.morale!,next:adjusted});
  }

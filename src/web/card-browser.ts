@@ -829,6 +829,15 @@ function stablePort(call:ReturnType<typeof createCardClient>,
    call("removeStableMember",{requestId,expectedRevision,stableId,personId}),
   disband:({requestId,expectedRevision,stableId})=>
    call("disbandStable",{requestId,expectedRevision,stableId}),
+  setRole:input=>call("setStableRole",input),
+  startArc:({personIds,stableId,civilWar,...mutation})=>call("startProgramme",{
+   ...mutation,programmeFormat:"FACTION",factionStableId:stableId,civilWar,sideB:[],
+   sideA:personIds.map(refId=>({kind:"PERSON",refId})),
+  }),
+  openProgramme:programmeId=>{
+   queueBackstageStoryFocus({worldId:scope.worldId,promotionId:scope.promotionId,programmeId,lane:"PLAN"});
+   window.location.hash=hostSectionHash("programmes");
+  },
   openWrestler:personId=>openWrestlerDossier(root,scope,call,personId),
  };
 }
@@ -849,7 +858,7 @@ export function mountWorkingConnectionsPage(root:HTMLElement,scope:Scope){
 }
 
 function personaPort(call:ReturnType<typeof createCardClient>,
- root:HTMLElement,scope:Scope,onRead?:()=>void):PersonaDeskPort{
+ root:HTMLElement,scope:Scope,onRead?:()=>void,onOpenPromiseShow?:(showId:string)=>void):PersonaDeskPort{
  const read=async(method:string,fields:Record<string,unknown>)=>{
   const receipt=await call(method,fields) as {readCount:number};
   if(receipt.readCount>0)onRead?.();
@@ -869,6 +878,7 @@ function personaPort(call:ReturnType<typeof createCardClient>,
    window.location.hash=hostSectionHash("programmes");
   },
   respondNetwork:input=>call("respondBackstageNetwork",input),
+  respondCurveball:input=>call("respondBackstageCurveball",input),
   respondStaff:input=>call("respondBackstageStaff",input),
   respondDisagreement:input=>call("respondBackstageDisagreement",input),
   respondPartner:input=>call("respondPartnerMediation",input),
@@ -888,13 +898,25 @@ function personaPort(call:ReturnType<typeof createCardClient>,
    call("requestPersona",{personId,gimmickId,requestId,expectedRevision}),
   openWrestler:personId=>openWrestlerDossier(root,scope,call,personId),
   openPlanner:()=>{window.location.hash=hostSectionHash("planner");},
+  openPromisedBooking:focus=>{
+   if(focus.showId&&onOpenPromiseShow){
+    onOpenPromiseShow(focus.showId);
+    return;
+   }
+   if(focus.title)queueTitleChallengeFocus({...scope,championshipId:focus.title.id,
+    holderId:focus.title.holderId,holderName:focus.title.holderName,
+    challengerId:focus.personId,challengerName:focus.name,source:"PROMISE"});
+   else queueBookingFocus(scope,{personId:focus.personId,name:focus.name,
+    promiseSlot:focus.decision==="PROMISE_SEGMENT"?"ANGLE":"MATCH"});
+   window.location.hash=plannerCardHash;
+  },
  };
 }
 /** Direct wrestler-directory route; display never edits a booked card. */
 export function mountPersonaPage(root:HTMLElement,scope:Scope,
  filter:"ALL"|"UNREAD"="ALL",initialPersonId?:string,onBack?:()=>void,conversationId?:string,
- onRead?:()=>void){
- return mountPersonaDesk(root,personaPort(createCardClient(scope),root,scope,onRead),
+ onRead?:()=>void,onOpenPromiseShow?:(showId:string)=>void){
+ return mountPersonaDesk(root,personaPort(createCardClient(scope),root,scope,onRead,onOpenPromiseShow),
   onBack,(personId,opponentId)=>{
    queueBackstageRivalryFocus({worldId:scope.worldId,
     promotionId:scope.promotionId,personId,opponentId});

@@ -3,6 +3,11 @@
  * medical interruptions never masquerade as a broken word.
  */
 export type BookingPromiseDecision="PROMISE_APPEARANCE"|"PROMISE_SEGMENT"|"PROMISE_FEATURED"|"PROMISE_TITLE_MATCH";
+export interface PromiseBookingFocus{
+ personId:string;name:string;decision:BookingPromiseDecision;
+ title?:{id:string;holderId:string;holderName:string}|null;
+ showId?:string;
+}
 export interface UpcomingPromiseBooking{
  showName:string;year:number;week:number;status:string;kind:string;
 }
@@ -19,7 +24,7 @@ const when=(weekIndex:number)=>"Y"+(Math.floor(weekIndex/52)+1)+
  " W"+(weekIndex%52+1);
 const name=(decision:BookingPromiseDecision)=>decision==="PROMISE_SEGMENT"?
  "Promo/angle":decision==="PROMISE_FEATURED"?"Featured match":"Match";
-const isBookingPromise=(value:string|null):value is BookingPromiseDecision=>
+export const isBookingPromise=(value:string|null):value is BookingPromiseDecision=>
  value==="PROMISE_APPEARANCE"||value==="PROMISE_SEGMENT"||
  value==="PROMISE_FEATURED"||value==="PROMISE_TITLE_MATCH";
 export function describeBookingCommitment(input:PromiseEvidence,

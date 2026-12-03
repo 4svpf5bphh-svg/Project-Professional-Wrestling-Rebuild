@@ -89,10 +89,10 @@ test("PostgreSQL: two human promoters compete for one wrestler; addenda, renewal
    morale:80,priorities:{money:60,role:10,prestige:10,schedule:10,loyalty:5,exposure:5}};
   const lowTrustScore=offerUtility(economicProfile,limited,{
    tier:"INDEPENDENT",mediaReach:40,hasPriorRelationship:false,
-   trust:20,seed:"7",offerId:offerA,personality:wrestlerPersonality(person)});
+   trust:20,seed:"7",offerId:offerA,personality:wrestlerPersonality(person),personId:person});
   const neutralScore=offerUtility(economicProfile,limited,{
    tier:"INDEPENDENT",mediaReach:40,hasPriorRelationship:false,
-   trust:50,seed:"7",offerId:offerA,personality:wrestlerPersonality(person)});
+   trust:50,seed:"7",offerId:offerA,personality:wrestlerPersonality(person),personId:person});
   assert.ok(lowTrustScore<neutralScore,"Broken promises and annual trust reduce real offers");
   assert.equal(result.result.decisions.find(d=>d.id===offerA)?.score,lowTrustScore);
   assert.equal((await resolvePersonContractOffers(db.pool,{worldId:world,personId:person,

@@ -137,6 +137,8 @@ export function changeMatchStipulation(match:EditorMatch,
   elimination:match.elimination,tournament:Boolean(match.tournamentId),block:match.tournamentFormat==="ROUND_ROBIN",
  }).includes(match.plannedFinish);
  return {...match,stipulation,
+  ...(stipulation==="FACTION_WAR"?{elimination:true,
+   eliminationOrder:match.teams.flatMap((_,index)=>index===match.winnerSide?[]:[index])}:{}),
   plannedLengthMinutes:Math.max(match.plannedLengthMinutes,stipulationMinimumMinutes(stipulation)),
   ...(keepFinish?{}:{plannedFinish:defaultStipulationFinish(stipulation),
    directive:match.directive&&acceptsDirective(match.directive,defaultStipulationFinish(stipulation))?match.directive:undefined,

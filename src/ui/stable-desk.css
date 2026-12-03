@@ -5,7 +5,7 @@
  border-radius:16px;margin:0 0 13px}
 .ppw-stable-card h3{font-size:19px;margin:0 0 9px}
 .ppw-stable-member{display:flex;align-items:center;justify-content:space-between;
- gap:10px;border-bottom:1px solid #284456;padding:8px 0}
+ flex-wrap:wrap;gap:10px;border-bottom:1px solid #284456;padding:8px 0}
 .ppw-stable-action{min-height:44px}
 .ppw-stable-join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;
  padding-top:12px;align-items:center}
@@ -50,3 +50,20 @@
  text-align:right;font-size:12px;text-decoration:underline;text-underline-offset:3px;
  padding:5px 12px;min-height:38px}
 .ppw-stable-founder-scout:focus-visible{outline:2px solid #8bdcff;outline-offset:2px}
+
+/* Three compact, wrapping-safe controls per member even at phone widths. */
+#game .ppw-stable-desk .ppw-stable-member{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(80px,.9fr) auto;gap:5px;align-items:center;padding:6px 0!important}
+#game .ppw-stable-member .ppw-stable-role{min-width:0;margin:0!important}
+#game .ppw-stable-member .ppw-stable-role>span{display:none}
+#game .ppw-stable-member :is(.ppw-stable-action,.ppw-choice-trigger){min-width:0;min-height:44px!important;font-size:12px!important;padding:5px 7px!important;white-space:normal;overflow-wrap:anywhere}
+#game .ppw-stable-member .ppw-choice-trigger{width:100%}
+#game .ppw-stable-join{grid-template-columns:minmax(0,1fr) auto}
+#game .ppw-stable-join .ppw-choice-field{min-width:0}
+/* Narrow phones need two rows, not split words in the role and invite labels. */
+@media(max-width:350px){
+ #game .ppw-stable-desk .ppw-stable-member{grid-template-columns:minmax(0,1fr) auto;gap:5px}
+ #game .ppw-stable-member>:first-child{grid-column:1/-1}
+ #game .ppw-stable-member .ppw-stable-action{padding-inline:7px!important}
+ #game .ppw-stable-desk .ppw-stable-join{grid-template-columns:minmax(0,1fr)}
+ #game .ppw-stable-desk .ppw-stable-join>.ppw-stable-action{width:100%}
+}

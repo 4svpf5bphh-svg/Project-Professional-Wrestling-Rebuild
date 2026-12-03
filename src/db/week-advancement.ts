@@ -29,6 +29,8 @@ import {evaluateYearEndPromotionStandings} from "./annual-promotion-standing.js"
 import {settleWeekLocalMarkets} from "./market-response.js";
 import {refreshWorldProgrammeSignals} from "./programme-week-signals.js";
 import {settleBackstagePromises,publishBackstageRequests} from "./backstage-conversations.js";
+import {publishBackstageCurveballs,settleBackstageCurveballs} from "./backstage-curveballs.js";
+import {settleFactionWeek} from "./faction-development.js";
 import {publishBackstageMemories} from "./backstage-memories.js";
 import {publishBackstageTeamMoments} from "./backstage-team-moments.js";
 import {settleBackstageMediations} from "./backstage-mediation.js";
@@ -190,6 +192,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       // One atomic, idempotent publication of completed World news; no new cron.
       // If news publishing fails the entire Week rollover rolls back.
       const careerDevelopment=states[0]!.projects?await settleCareerProjects(tx,input.worldId,year,week):undefined;
+      await settleFactionWeek(tx,input.worldId,year,week);
       await publishCertifiedWorldNews(tx,input.worldId,year,week);
       if(states[0]!.closing_pact)await closeTalentPactAfterWeek(tx,input.worldId,weekIndex);
       // The original simulator decays inactive rivalries every week, not only
@@ -227,6 +230,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       // no per-promotion historical ledger scan or added player polling.
       // Apply exact-once commercial rewards after regular income but before
       // calculating weekly financial health and the saved promotion net.
+      await settleBackstageCurveballs(tx,input.worldId,year,week);
       await settleCommercialWorldWeek(tx,input.worldId,year,week);
       await settleWeeklyPromotionHealth(tx,input.worldId,year,week);
       // Staff morale responds once to the current week's audited finances.
@@ -346,6 +350,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
        await publishBackstageRequests(tx,input.worldId,weekIndex+1);
        await publishBackstageTeamMoments(tx,input.worldId,weekIndex+1);
       }
+      await publishBackstageCurveballs(tx,input.worldId,year,week,String(states[0]!.seed));
       await tx.query(
         "INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload) VALUES($1,$2,$3,'WORLD_WEEK_COMPLETED',$4::jsonb)",
         [input.worldId,year,week,JSON.stringify({resolvedPromotions:resolved})],

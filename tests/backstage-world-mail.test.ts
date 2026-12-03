@@ -30,7 +30,7 @@ test("World mail projection contains only genuine controlled certified sources",
  assert.match(WORLD_MAIL_SQL,/ppw_player_attention_dismissals/);
  assert.match(WORLD_MAIL_SQL,/ppw_completed_shows completed JOIN ppw_world_news_weeks news/);
  assert.match(WORLD_MAIL_SQL,/p.popularity BETWEEN 25 AND 70/);
- assert.match(WORLD_MAIL_SQL,/ORDER BY c.created_week_index DESC,c.id DESC LIMIT 20/);
+ assert.match(WORLD_MAIL_SQL,/ORDER BY coalesce\(curveball.status IN \('PENDING','COMMITTED'\),false\) DESC,c.created_week_index DESC,c.id DESC LIMIT 20/);
  assert.match(WORLD_MAIL_SQL,/JOIN ppw_completed_shows done/);
  assert.match(WORLD_MAIL_SQL,/draft.status='SUBMITTED' AND draft.booking_class='REGULAR'/);
  assert.doesNotMatch(WORLD_MAIL_SQL,/groq|random\(\)/i);

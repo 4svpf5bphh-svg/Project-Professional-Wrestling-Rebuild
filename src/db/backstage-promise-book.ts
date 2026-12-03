@@ -1,7 +1,8 @@
 import type {TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
-import {plannedPromiseBookingSql} from "./backstage-promise-sql.js";
-import {describeBookingCommitment,type UpcomingPromiseBooking} from "../domain/backstage-booking-commitment.js";
+import {plannedPromiseBookingSql,promisedTitleFocusSql} from "./backstage-promise-sql.js";
+import {describeBookingCommitment,isBookingPromise,type UpcomingPromiseBooking,
+ type PromiseBookingFocus} from "../domain/backstage-booking-commitment.js";
 
 export type PromiseBookCursor={order:number;id:string};
 export type PromiseBookView="OUTSTANDING"|"HISTORY";
@@ -9,6 +10,7 @@ type PromiseRow={
  id:string;conversation_id:string|null;person_id:string;name:string;decision:string;status:string;
  title:string|null;made:number;due:number|null;assessment:string|null;trust_delta:number;
  planned:UpcomingPromiseBooking|null;sort_order:number;
+ booking_id:string|null;title_focus:PromiseBookingFocus["title"];
 };
 
 export async function readBackstagePromiseBook(pool:TransactionPool,scope:{
@@ -65,7 +67,9 @@ export async function readBackstagePromiseBook(pool:TransactionPool,scope:{
   ), page AS MATERIALIZED (
    SELECT * FROM selected ORDER BY sort_order ${direction},id ${direction} LIMIT 26
   )
-  SELECT owner.now,coalesce((SELECT jsonb_agg(to_jsonb(page)||jsonb_build_object('name',person.name,'planned',
+  SELECT owner.now,coalesce((SELECT jsonb_agg(to_jsonb(page)||jsonb_build_object('name',person.name,
+   'booking_id',CASE WHEN (booking.year-1)*52+booking.week-1=owner.now THEN booking.draft_id END,
+   'title_focus',CASE WHEN r.decision='PROMISE_TITLE_MATCH' THEN (${promisedTitleFocusSql("r")}) END,'planned',
    CASE WHEN booking.show_name IS NULL THEN NULL ELSE jsonb_build_object('showName',booking.show_name,
     'year',booking.year,'week',booking.week,'status',booking.status,'kind',booking.kind) END)
    ORDER BY page.sort_order ${direction},page.id ${direction})
@@ -92,8 +96,12 @@ export async function readBackstagePromiseBook(pool:TransactionPool,scope:{
     "The agreed contract term took effect.":
    row.status==="FULFILLED"?"A renewal offer was submitted. The wrestler retains the decision on the terms.":
     row.status==="EXCUSED"?"The original contract term has ended.": "Open Contracts to put an offer on the table.");
+  const bookingFocus:PromiseBookingFocus|undefined=booking?.canReviewBooking&&isBookingPromise(row.decision)?
+   {personId:row.person_id,name:row.name,decision:row.decision,
+    title:row.title_focus,showId:row.booking_id??undefined}:undefined;
   return {id:row.id,conversationId:row.conversation_id,personId:row.person_id,name:row.name,
    commitment:labels[row.decision]!,status,made:row.made,due:row.due,detail,
+   bookingFocus,
    nextAction:booking?.canReviewBooking?"PLANNER":open&&!booking?"CONTRACTS":null};
  }),next:result.entries.length>25&&last?{order:last.sort_order,id:last.id}:null};
 }

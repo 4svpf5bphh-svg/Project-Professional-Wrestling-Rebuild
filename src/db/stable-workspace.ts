@@ -9,6 +9,8 @@ import type {TransactionPool} from "./transaction.js";
 import type {SqlRows} from "./world-operations.js";
 import {stableStoryFollowThrough} from "../domain/stable-story-followthrough.js";
 import {originalPersonaBaseline} from "../domain/portable-persona.js";
+import {factionWarTensionWeeks,isFactionRole,type FactionRole} from "../domain/faction-development.js";
+import {recentFactionEvidenceSql,guardBookedFactionWarMembership} from "./faction-development.js";
 import {validateStableFounders,validateStableMemberId,STABLE_MAX_MEMBERS}
  from "../domain/stable-roster.js";
 export type StableScope={worldId:string;promotionId:string;playerId:string};
@@ -16,6 +18,7 @@ export type StableCommand=StableScope&{requestId:string;expectedRevision:number}
 export type CreateStableInput=StableCommand&{name:string;personIds:string[]};
 export type ChangeStableInput=StableCommand&{stableId:string;personId:string};
 export type DisbandStableInput=StableCommand&{stableId:string};
+export type StableRoleInput=ChangeStableInput&{role:FactionRole|null};
 const valid=(v:unknown):v is string=>typeof v==="string"&&!!v.trim()&&v.length<=200;
 async function controlledPromotion(tx:SqlRows,s:StableScope){
  if(![s.worldId,s.promotionId,s.playerId].every(valid))
@@ -56,11 +59,24 @@ export async function readStableWorkspace(pool:TransactionPool,s:StableScope){
  return withSqlClient(pool,async tx=>{
   const auth=await controlledPromotion(tx,s);
   const stables=await tx.query<{stable_id:string;name:string;status:string;
-   formed_week_index:number;disbanded_week_index:number|null}>([
-   "SELECT stable_id,name,status,formed_week_index,disbanded_week_index",
-   "FROM ppw_stables WHERE world_id=$1 AND promotion_id=$2",
-   "ORDER BY CASE WHEN status='ACTIVE' THEN 0 ELSE 1 END,name,stable_id LIMIT 101"
-  ].join(" "),[s.worldId,s.promotionId]);
+   formed_week_index:number;disbanded_week_index:number|null;
+   heat:number|null;cohesion:number|null;tension_weeks:number;
+   last_coup:{status:"WON"|"MISSED";name:string}|null}>(`
+   SELECT stable.stable_id,stable.name,stable.status,stable.formed_week_index,stable.disbanded_week_index,
+    recent.heat,recent.cohesion,recent.tension_weeks,
+    (SELECT jsonb_build_object('status',CASE WHEN event.event_type='STABLE_COUP_CERTIFIED'
+      THEN 'WON' ELSE 'MISSED' END,'name',challenger.name)
+     FROM ppw_ledger_events event JOIN ppw_people challenger ON challenger.world_id=event.world_id
+      AND challenger.person_id=event.payload->>'challengerId'
+     WHERE event.world_id=stable.world_id AND event.payload->>'promotionId'=stable.promotion_id
+      AND event.payload->>'stableId'=stable.stable_id
+      AND event.event_type IN ('STABLE_COUP_CERTIFIED','STABLE_COUP_MISSED')
+      AND ${weekDateRangeSql("event","greatest(0,$3-8)","$3-1")}
+     ORDER BY event.year DESC,event.week DESC,event.event_id DESC LIMIT 1) AS last_coup
+   FROM ppw_stables stable CROSS JOIN LATERAL (${recentFactionEvidenceSql("stable","$3")}) recent
+   WHERE stable.world_id=$1 AND stable.promotion_id=$2
+   ORDER BY CASE WHEN stable.status='ACTIVE' THEN 0 ELSE 1 END,stable.name,stable.stable_id LIMIT 101
+  `,[s.worldId,s.promotionId,auth.weekIndex]);
   if(stables.length>100)throw new Error("Stable workspace limit reached");
   const roster=await tx.query<{person_id:string;name:string;
     booking_division:string|null;popularity:number|null;recognition:number|null;
@@ -78,9 +94,9 @@ export async function readStableWorkspace(pool:TransactionPool,s:StableScope){
   if(roster.length>500)throw new Error("Stable roster exceeds supported size");
   const members=stables.length?await tx.query<{
    stable_id:string;membership_id:string;person_id:string;name:string;
-   joined_week_index:number;left_week_index:number|null;active:boolean}>([
+   joined_week_index:number;left_week_index:number|null;active:boolean;faction_role:FactionRole|null}>([
    "SELECT m.stable_id,m.membership_id,m.person_id,p.name,",
-   "m.joined_week_index,m.left_week_index,m.active",
+   "m.joined_week_index,m.left_week_index,m.active,m.faction_role",
    "FROM ppw_stable_memberships m JOIN ppw_people p",
    "ON p.world_id=m.world_id AND p.person_id=m.person_id",
    "WHERE m.world_id=$1 AND m.promotion_id=$2",
@@ -126,8 +142,11 @@ export async function readStableWorkspace(pool:TransactionPool,s:StableScope){
    stables:stables.map(st=>({
     stableId:st.stable_id,name:st.name,status:st.status,
     formedWeekIndex:st.formed_week_index,disbandedWeekIndex:st.disbanded_week_index,
+    heat:st.heat,cohesion:st.cohesion,tensionWeeks:st.tension_weeks,
+    lastCoup:st.last_coup,
+    canStartCivilWar:st.tension_weeks>=factionWarTensionWeeks,
     currentMembers:members.filter(m=>m.stable_id===st.stable_id&&m.active)
-     .map(m=>({personId:m.person_id,name:m.name,joinedWeekIndex:m.joined_week_index})),
+     .map(m=>({personId:m.person_id,name:m.name,joinedWeekIndex:m.joined_week_index,role:m.faction_role})),
     memberHistory:members.filter(m=>m.stable_id===st.stable_id)
      .map(m=>({personId:m.person_id,name:m.name,joinedWeekIndex:m.joined_week_index,
       leftWeekIndex:m.left_week_index,active:m.active}))
@@ -176,6 +195,29 @@ async function lockedStable(tx:SqlRows,s:StableScope,stableId:string){
   throw new Error("Stable is not active in your promotion");
  return row[0]!;
 }
+export function setStableRole(pool:TransactionPool,input:StableRoleInput){
+ const personId=validateStableMemberId(input.personId);
+ if(input.role!==null&&!isFactionRole(input.role))throw new Error("Choose a valid faction role");
+ return applyWorldCommand(pool,{worldId:input.worldId,playerId:input.playerId,
+  requestId:input.requestId,expectedRevision:input.expectedRevision,
+  commandType:"SET_STABLE_ROLE",requiresOpenWeek:true,execute:async tx=>{
+   const auth=await controlledPromotion(tx,input);
+   if(!auth.booking_open)throw new Error("Stable changes closed");
+   await lockedStable(tx,input,input.stableId);
+   await requireSignedRoster(tx,input,[personId],auth.weekIndex);
+   const keys=[input.worldId,input.promotionId,input.stableId,personId];
+   if(input.role==="LEADER")await tx.query(`
+    UPDATE ppw_stable_memberships SET faction_role=NULL
+    WHERE world_id=$1 AND promotion_id=$2 AND stable_id=$3 AND person_id<>$4
+     AND active AND faction_role='LEADER'`,keys);
+   const changed=await tx.query<{person_id:string}>(`
+    UPDATE ppw_stable_memberships SET faction_role=$5
+    WHERE world_id=$1 AND promotion_id=$2 AND stable_id=$3 AND person_id=$4 AND active
+    RETURNING person_id`,[...keys,input.role]);
+   if(changed.length!==1)throw new Error("Choose a current member of your faction");
+   return {stableId:input.stableId,personId,role:input.role};
+  }});
+}
 export async function addStableMember(pool:TransactionPool,input:ChangeStableInput){
  const personId=validateStableMemberId(input.personId);
  return applyWorldCommand(pool,{worldId:input.worldId,playerId:input.playerId,
@@ -205,6 +247,7 @@ export async function removeStableMember(pool:TransactionPool,input:ChangeStable
    const auth=await controlledPromotion(tx,input);
    if(!auth.booking_open)throw new Error("Stable changes closed");
    await lockedStable(tx,input,input.stableId);
+   await guardBookedFactionWarMembership(tx,input,auth.weekIndex,personId);
    const row=await tx.query<{membership_id:string}>([
     "UPDATE ppw_stable_memberships SET active=false,left_week_index=$5",
     "WHERE world_id=$1 AND promotion_id=$2 AND stable_id=$3",
@@ -223,6 +266,7 @@ export async function disbandStable(pool:TransactionPool,input:DisbandStableInpu
    const auth=await controlledPromotion(tx,input);
    if(!auth.booking_open)throw new Error("Stable changes closed");
    await lockedStable(tx,input,input.stableId);
+   await guardBookedFactionWarMembership(tx,input,auth.weekIndex);
    const former=await tx.query<{person_id:string}>([
     "UPDATE ppw_stable_memberships SET active=false,left_week_index=$4",
     "WHERE world_id=$1 AND promotion_id=$2 AND stable_id=$3 AND active",

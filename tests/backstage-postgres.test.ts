@@ -5,6 +5,7 @@ import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {readPortablePersonaWorkspace} from "../src/db/portable-persona-workspace.js";
+import {readBackstagePromiseBook} from "../src/db/backstage-promise-book.js";
 import {publishBackstageRequests,settleBackstagePromises}
  from "../src/db/backstage-conversations.js";
 import {dispatchCardRpc} from "../src/web/card-rpc.js";
@@ -45,6 +46,7 @@ test("Backstage: incoming privacy, reply, booker-authored promise and verified m
   assert.equal(inbox.roster.filter(p=>p.latestIncoming?.status==="PENDING").length,2);
   assert.equal(inbox.conversations.length,1);
   assert.equal(inbox.conversations[0]!.careerStageAtRequest,"PROSPECT");
+  assert.equal(inbox.backstageProfile?.traits.length,2);
   assert.equal(inbox.roster.find(x=>x.personId===one)?.latestIncoming?.
    career_stage_at_request,"PROSPECT");
   await withWorldTransaction(db.pool,tx=>tx.query(
@@ -96,6 +98,11 @@ test("Backstage: incoming privacy, reply, booker-authored promise and verified m
    await tx.query("INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side) VALUES($1,$2,$3,1,60,'PIN','A')",
     [worldId,showId,"slot-"+id]);
   });
+  const promiseBook=await readBackstagePromiseBook(db.pool,{...scope,view:"OUTSTANDING"});
+  assert.deepEqual(promiseBook.entries.find(p=>p.personId===inbox.personId)?.bookingFocus,{
+   personId:inbox.personId,name:"First Worker",decision:"PROMISE_APPEARANCE",title:null,showId,
+  });
+  await assert.rejects(readBackstagePromiseBook(db.pool,{...scope,playerId:outsiderId,view:"OUTSTANDING"}),/denied/);
   const settled=await withWorldTransaction(db.pool,tx=>settleBackstagePromises(tx,worldId,3));
   assert.equal(settled.settled,2);
   const statuses=await read<{person_id:string;status:string}>(
@@ -147,6 +154,9 @@ test("Backstage: incoming privacy, reply, booker-authored promise and verified m
   assert.equal((await withWorldTransaction(db.pool,tx=>settleBackstagePromises(tx,worldId,9))).settled,1);
   const final=(await readPortablePersonaWorkspace(db.pool,scope)).conversations.at(-1)!;
   assert.equal(final.status,"FULFILLED");
+  assert.equal(final.trustDelta,0,"A repeat kept promise still closes within the reward cooldown");
+  assert.deepEqual(await trust(),known);
+  assert.equal((await readMorale()).find(x=>x.person_id===inbox.personId)!.morale,65);
   const archive=await dispatchCardRpc(context,"backstageArchive",
    {worldId,promotionId,showId,personId:inbox.personId,archived:true});
   assert.equal((archive as {archivedThroughWeekIndex:number}).archivedThroughWeekIndex,9);
@@ -233,10 +243,26 @@ test("Backstage character pitch uses four cold completed matches and never autom
   assert.equal(Number(count[0]!.count),0,"Chat may not silently replace a wrestler's character");
   assert.equal((await dispatchCardRpc({pool:db.pool,actor:{playerId}},
    "backstageDecision",command) as {status:string}).status,"REPLAYED");
+  await withWorldTransaction(db.pool,async tx=>{
+   for(let week=36;week<=38;week++){
+    const showId="cold-promo-"+week+"-"+key,slotId="promo-"+week+"-"+key;
+    await tx.query("INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week) VALUES($1,$2,$3,1,$4)",[worldId,showId,promotionId,week]);
+    await tx.query("INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload) VALUES($1,$2,$3,0,'SEGMENT',jsonb_build_object('actorIds',jsonb_build_array($4::text)))",[worldId,showId,slotId,personId]);
+    await tx.query("INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest) VALUES($1,$2,$3,1,$4,$5,45,'{}'::jsonb,$6)",[worldId,promotionId,showId,week,"res-"+showId,"d".repeat(64)]);
+    await tx.query("INSERT INTO ppw_completed_show_segments(world_id,show_id,slot_id,position,kind,authored_outcome,crowd_response) VALUES($1,$2,$3,0,'PROMO','HAPPENS',45)",[worldId,showId,slotId]);
+   }
+   await tx.query("UPDATE ppw_worlds SET week=39 WHERE world_id=$1",[worldId]);
+  });
+  assert.equal((await withWorldTransaction(db.pool,tx=>publishBackstageRequests(tx,worldId,38))).newMessages,1);
+  const second=(await readPortablePersonaWorkspace(db.pool,scope)).conversations.find(item=>item.status==="PENDING");
+  assert.equal(second?.kind,"GIMMICK_PITCH");
+  assert.equal(second?.observedMatchShows,3);
+  assert.equal(second?.averageCrowd,45);
+  assert.notEqual(second?.conversationId,thread.conversationId);
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_backstage_thread_archives","ppw_backstage_promotion_trust",
-    "ppw_backstage_requests","ppw_completed_show_matches","ppw_completed_shows",
+    "ppw_backstage_requests","ppw_completed_show_segments","ppw_completed_show_matches","ppw_completed_shows",
     "ppw_card_slots","ppw_booking_drafts","ppw_ledger_events","ppw_command_receipts",
     "ppw_contracts","ppw_people","ppw_promotion_controls","ppw_memberships",
     "ppw_promotions"])await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);

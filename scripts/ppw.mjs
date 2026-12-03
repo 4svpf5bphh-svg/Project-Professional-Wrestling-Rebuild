@@ -46,7 +46,7 @@ export function plan(args){
   }
   if(command==='playtest'){
     const names=[mode,...rest].filter(x=>x!==undefined);
-    if(names.every(x=>/^milestone(?:8|9|10|11|12|14|15|16|17)-[a-z0-9-]+\.spec\.ts$/.test(x)))
+    if(names.every(x=>/^(?:milestone(?:8|9|10|11|12|14|15|16|17)-[a-z0-9-]+|promoters-cut2-backstage)\.spec\.ts$/.test(x)))
       return [['npm',['exec','--','playwright','test','--config','playwright.milestone8.config.ts',...names],'signed']];
   }
   if(command==='benchmark'){

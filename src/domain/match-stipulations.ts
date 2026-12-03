@@ -7,6 +7,7 @@ import {NO_WINNER_MATCH_FINISHES,isNoWinnerMatchFinish}
 
 export const MATCH_STIPULATIONS=[
  {value:"STANDARD",label:"Standard rules",summary:"Pinfall, submission or an allowed booked finish."},
+ {value:"FACTION_WAR",label:"Faction War",summary:"Two full factions face off in a 3-on-3 or 4-on-4 elimination match."},
  {value:"HARDCORE",label:"Hardcore / No DQ",summary:"No disqualifications; higher physical risk and weapon finishes."},
  {value:"STEEL_CAGE",label:"Steel Cage",summary:"Contained contest; pinfall or submission, no outside interference."},
  {value:"LADDER",label:"Ladder Match",summary:"Win by retrieving the prize above the ring."},
@@ -27,6 +28,7 @@ export type StipulatedWinMethod="RETRIEVAL"|"TABLE_BREAK"|"TEN_COUNT"|
  "MOST_FALLS"|"SECOND_FALL"|"VERBAL_SURRENDER"|"FIRST_BLOOD"|"CASKET_CLOSE";
 const allowed:Record<MatchStipulation,readonly string[]>={
  STANDARD:[],
+ FACTION_WAR:["CLEAN_PIN","SUBMISSION","FLASH_PIN","PROTECTED_FINISH"],
  HARDCORE:["CLEAN_PIN","FLASH_PIN","SUBMISSION","PROTECTED_FINISH","FOREIGN_OBJECT"],
  STEEL_CAGE:["CLEAN_PIN","SUBMISSION"],
  LADDER:["RETRIEVAL"],TABLES:["TABLE_BREAK"],TLC:["RETRIEVAL"],
@@ -41,6 +43,7 @@ const singleOrTag=new Set(["SINGLES","TAG"]);
 const field=new Set(["SINGLES","TAG","TRIPLE_THREAT","FOUR_WAY"]);
 export function compatibleStipulations(format:string):MatchStipulation[]{
  return MATCH_STIPULATIONS.filter(({value})=>value==="STANDARD"||
+  value==="FACTION_WAR"&&(format==="TAG"||format==="LARGE_TEAM")||
   value==="HARDCORE"&&field.has(format)||
   value==="LADDER"&&field.has(format)||
   value==="STEEL_CAGE"&&singleOrTag.has(format)||
@@ -98,7 +101,7 @@ export function stipulationScoringFinish(finish:string):string{
 }
 export function stipulationInjuryRisk(value:MatchStipulation):number{
  const risk:Record<MatchStipulation,number>={
-  STANDARD:1,HARDCORE:1.22,STEEL_CAGE:1.18,LADDER:1.35,
+  STANDARD:1,FACTION_WAR:1,HARDCORE:1.22,STEEL_CAGE:1.18,LADDER:1.35,
   TABLES:1.25,TLC:1.48,LAST_MAN_STANDING:1.2,SUBMISSION:1.05,
   IRON_MAN:1.16,TWO_OUT_OF_THREE:1.09,FALLS_COUNT_ANYWHERE:1.3,
   I_QUIT:1.25,FIRST_BLOOD:1.22,BACKSTAGE_BRAWL:1.37,CASKET:1.23
@@ -118,12 +121,12 @@ export function stipulationExecutionFit(stip:MatchStipulation,context:{
  inRing:number;craft:number;presentation:number;stamina:number;safety:number;
  fatigue:number;length:number;intent:string;
 }):number{
- if(stip==="STANDARD")return 0;
+ if(stip==="STANDARD"||stip==="FACTION_WAR")return 0;
  const c=context;
  const technical=(c.inRing*.45+c.craft*.4+c.stamina*.15);
  const physical=(c.inRing*.32+c.craft*.18+c.presentation*.23+c.safety*.27);
  const showmanship=(c.presentation*.4+c.craft*.25+c.inRing*.2+c.safety*.15);
- const fits:Record<Exclude<MatchStipulation,"STANDARD">,number>={
+ const fits:Record<Exclude<MatchStipulation,"STANDARD"|"FACTION_WAR">,number>={
   HARDCORE:physical,LADDER:physical,STEEL_CAGE:technical*.4+physical*.6,
   TABLES:physical,TLC:physical*.7+showmanship*.3,
   LAST_MAN_STANDING:physical*.6+c.stamina*.4,
@@ -145,6 +148,6 @@ export function stipulationExecutionFit(stip:MatchStipulation,context:{
   (fit-64)*.105+(suitedIntent?1.2:-.7)-fatiguePenalty-lengthPenalty))*10)/10;
 }
 export function stipulationMinimumMinutes(stip:MatchStipulation):number{
- return stip==="IRON_MAN"?30:stip==="TWO_OUT_OF_THREE"?15:
+ return stip==="IRON_MAN"?30:stip==="TWO_OUT_OF_THREE"||stip==="FACTION_WAR"?15:
   stip==="LAST_MAN_STANDING"||stip==="I_QUIT"?10:3;
 }

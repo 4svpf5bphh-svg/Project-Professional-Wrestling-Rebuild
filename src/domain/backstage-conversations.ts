@@ -289,7 +289,7 @@ export function backstageMessage(kind:BackstageKind,evidence?:{
    (evidence?.partnerName??"my partner")+". We have been tearing it up together ("+
    (evidence?.verifiedTagShows??"several")+" matches so far). Could we make it official?";
   case "GIMMICK_PITCH":return "The crowd response has been cold across "+
-   (evidence?.observedMatchShows??"several")+" matches"+
+   (evidence?.observedMatchShows??"several")+" recent appearances"+
    (evidence?.averageCrowd!==null&&evidence?.averageCrowd!==undefined?
     " (average "+evidence.averageCrowd+"/100)":"")+
    ". Maybe a different character could work? I'm open to hearing a pitch.";

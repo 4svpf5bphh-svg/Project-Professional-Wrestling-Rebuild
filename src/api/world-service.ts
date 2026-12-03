@@ -28,6 +28,7 @@ import {readWorkingConnections} from "../db/working-connections-workspace.js";
 import {readPortablePersonaWorkspace} from "../db/portable-persona-workspace.js";
 import {markBackstageThreadRead} from "../db/backstage-conversations.js";
 import {markWorldMailRead} from "../db/backstage-world-mail.js";
+import {replyToBackstageCurveball,type CurveballReplyInput} from "../db/backstage-curveballs.js";
 import {chooseBackstageStoryFollowUp,type BackstageStoryFollowUpInput}
  from "../db/backstage-story-follow-up.js";
 import {replyToBroadcaster,type NetworkReplyInput} from "../db/backstage-network-replies.js";
@@ -40,8 +41,8 @@ import {decideBackstageRequest,type BackstageDecisionInput} from "../db/backstag
 import {requestPortablePersonaChange,type PersonaChangeInput}
  from "../db/portable-persona-change.js";
 import {readStableWorkspace,readActiveStableChoices,
- createStable,addStableMember,removeStableMember,disbandStable,
- type CreateStableInput,type ChangeStableInput,type DisbandStableInput}
+ createStable,addStableMember,removeStableMember,disbandStable,setStableRole,
+ type CreateStableInput,type ChangeStableInput,type DisbandStableInput,type StableRoleInput}
  from "../db/stable-workspace.js";
 import {readProgrammeWorkspace,startProgramme,endProgramme,chooseProgrammeDirection,chooseProgrammeFinale,
  saveProgrammeCreativeIntent,
@@ -793,6 +794,12 @@ export async function disbandStableAsActor(context:WorldApiContext,
  return disbandStable(context.pool,{...input,playerId:context.actor.playerId});
 }
 
+export async function setStableRoleAsActor(context:WorldApiContext,input:Omit<StableRoleInput,"playerId">){
+ validate(context.actor.playerId,"actor");validateMutation(input);
+ validate(input.promotionId,"promotion");
+ return setStableRole(context.pool,{...input,playerId:context.actor.playerId});
+}
+
 export async function stableChoicesAsActor(context:WorldApiContext,
  worldId:string,promotionId:string){
  validate(context.actor.playerId,"actor");validate(worldId,"World");
@@ -856,6 +863,13 @@ export async function markBackstageWorldMailReadAsActor(context:WorldApiContext,
  validate(promotionId,"promotion");
  return markWorldMailRead(context.pool,{worldId,promotionId,playerId:context.actor.playerId,
   mailId});
+}
+
+export async function replyToBackstageCurveballAsActor(context:WorldApiContext,
+ input:Omit<CurveballReplyInput,"playerId">){
+ validate(context.actor.playerId,"actor");validateMutation(input);
+ validate(input.promotionId,"promotion");validate(input.mailId,"message");
+ return replyToBackstageCurveball(context.pool,{...input,playerId:context.actor.playerId});
 }
 
 /** Real broadcaster answer: authenticated, serialized and revision guarded. */

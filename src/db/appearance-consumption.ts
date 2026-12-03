@@ -1,3 +1,4 @@
+import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {jointContractRightSql} from "./shared-supershow.js";
 import {guestRightExistsSql,guestRightSql,settleGuestAppearance} from "./talent-sharing.js";
 import type { TransactionPool } from "./transaction.js";
@@ -64,11 +65,12 @@ export async function consumeShowAppearances(pool:TransactionPool,input:ConsumeA
         const contracts=await tx.query<{
           person_id:string;contract_id:string;family:string|null;
           promotion_id:string|null;pact_id:string|null;version:number|null;lender:string|null;loan_fee:string|number|null;
-          status:string|null;remaining_dates:number|null;expires_week_index:number|null;start_week_index:number|null;appearance_fee:string|number|null;
+          incident_blocked:boolean;status:string|null;remaining_dates:number|null;expires_week_index:number|null;start_week_index:number|null;appearance_fee:string|number|null;
         }>(
           `SELECT booked.person_id,booked.contract_id,c.family,c.status,
                   c.remaining_dates,c.expires_week_index,c.start_week_index,c.appearance_fee,c.promotion_id,
-                  guest.pact_id,guest.version,guest.lender,guest.loan_fee
+                  guest.pact_id,guest.version,guest.lender,guest.loan_fee,
+                  ${incidentRestrictedSql("$1","booked.person_id","$5")} AS incident_blocked
              FROM unnest($3::text[],$4::text[]) AS booked(person_id,contract_id)
              LEFT JOIN ppw_contracts c ON c.world_id=$1
                AND c.person_id=booked.person_id
@@ -88,7 +90,7 @@ export async function consumeShowAppearances(pool:TransactionPool,input:ConsumeA
         const joint=submitted[0]!.joint_partner!==null;
         const appearanceFees=new Map<string,number>();
         for(const c of contracts) {
-          const valid= c.status==="SIGNED"
+          const valid= !c.incident_blocked && c.status==="SIGNED"
             && typeof c.expires_week_index==="number" && c.expires_week_index>=weekIndex
             && typeof c.start_week_index==="number" && c.start_week_index<=weekIndex
             && (c.family==="EXCLUSIVE"

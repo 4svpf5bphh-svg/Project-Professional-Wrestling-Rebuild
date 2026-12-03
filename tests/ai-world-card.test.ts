@@ -460,3 +460,21 @@ test("a cash-constrained show books an affordable pair before discretionary unde
  assert.equal(result.matches[0]!.participants.reduce((sum,p)=>
   sum+priced.find(x=>x.personId===p.personId)!.appearanceFee,0),100);
 });
+
+test("AI follows certified breakout opportunities without extra appearances or displacing titles",()=>{
+ const featuredPairs=[{aId:"talent-01",bId:"talent-02",kind:"SINGLES_TITLE" as const,championshipId:"title",holderId:"talent-01",heat:90}];
+ for(const kind of ["TAG_BREAKOUT","VETERAN_OFFER","MIC_BREAKOUT"] as const){
+  const card=chooseAiWorldCard({...base,featuredPairs,incident:{kind,personId:"talent-19",partnerId:"talent-20"}});
+  assert.equal(card.status,"READY");
+  if(card.status!=="READY")continue;
+  assert.equal(card.matches.at(-1)?.championshipId,"title");
+  const ids=card.matches.flatMap(m=>m.participants.map(p=>p.personId));
+  assert.equal(ids.length,new Set(ids).size);assert.ok(ids.length<=10);
+  if(kind==="TAG_BREAKOUT")assert.ok(card.matches.some(m=>m.matchType==="TAG"&&m.sides?.some(s=>s.participants.map(p=>p.personId).sort().join(",")==="talent-19,talent-20")));
+  if(kind==="VETERAN_OFFER")assert.ok(card.matches.some(m=>m.participants.map(p=>p.personId).sort().join(",")==="talent-19,talent-20"));
+  if(kind==="MIC_BREAKOUT"){
+   assert.equal(card.incidentPromo?.actorIds[0],"talent-19");
+   assert.ok(ids.includes("talent-19"));
+  }
+ }
+});

@@ -1,3 +1,4 @@
+import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {bookingPacingStyle,stipulatedMatchStyle} from "../simulation/legacy/show-pacing.js";
 import {effectiveHouseStyle,type HouseStyleTransition,type Philosophy} from "../domain/promotion-house-style.js";
 import {psychologyEffect,readMatchPsychology,recentStipulationEffects,
@@ -193,7 +194,8 @@ export async function previewArchivedShowMatchScoresInTransaction(
     // Past-week injuries still strictly block scoring and all new bookings.
     const persons=await tx.query<PersonRow>(
       `SELECT p.person_id,
-        CASE WHEN p.status='INJURED' AND EXISTS (
+        CASE WHEN ${incidentRestrictedSql("p.world_id","p.person_id","$3")} THEN 'TEMPORARILY_UNAVAILABLE'
+         WHEN p.status='INJURED' AND EXISTS (
          SELECT 1 FROM ppw_medical_absences medical
          WHERE medical.world_id=p.world_id AND medical.person_id=p.person_id
           AND medical.status='ACTIVE' AND medical.injured_week_index=$3)
@@ -284,20 +286,35 @@ export async function previewArchivedShowMatchScoresInTransaction(
     }
     const tags=[...tagPairs.values()].sort((a,b)=>
       pairKey(...a).localeCompare(pairKey(...b),"en"));
-    const tagChemistry=tags.length?await tx.query<ChemistryRow>(`
-      SELECT c.person_a_id,c.person_b_id,c.compatibility,
-       c.familiarity,c.matches_together FROM ppw_working_chemistry c
-      JOIN unnest($2::text[],$3::text[]) AS asked(a,b)
-       ON c.person_a_id=asked.a AND c.person_b_id=asked.b
-      WHERE c.world_id=$1 AND c.context='TAG'`,
-      [input.worldId,tags.map(x=>x[0]),tags.map(x=>x[1])]):[];
+    const tagChemistry=tags.length?await tx.query<Omit<ChemistryRow,"compatibility"|"familiarity">&{
+     compatibility:string|number|null;familiarity:string|number|null;cohesive:boolean}>(`
+      SELECT asked.a AS person_a_id,asked.b AS person_b_id,c.compatibility,c.familiarity,c.matches_together,
+       (bond.person_a_id IS NOT NULL AND EXISTS(
+        SELECT 1 FROM ppw_stable_memberships first
+        JOIN ppw_stable_memberships second USING(world_id,promotion_id,stable_id)
+        JOIN ppw_stables stable USING(world_id,promotion_id,stable_id)
+        WHERE first.world_id=$1 AND first.promotion_id=$4 AND first.person_id=asked.a
+         AND second.person_id=asked.b AND first.active AND second.active AND stable.status='ACTIVE'
+       )) AS cohesive
+      FROM unnest($2::text[],$3::text[]) AS asked(a,b)
+      LEFT JOIN ppw_working_chemistry c ON c.world_id=$1 AND c.context='TAG'
+       AND c.person_a_id=asked.a AND c.person_b_id=asked.b
+      LEFT JOIN ppw_wrestler_relationships bond ON bond.world_id=$1
+       AND bond.person_a_id=asked.a AND bond.person_b_id=asked.b AND bond.familiarity>=4
+       AND bond.professional_trust>=51 AND bond.last_change_type='IMPROVEMENT'
+      WHERE c.world_id IS NOT NULL OR bond.person_a_id IS NOT NULL`,
+      [input.worldId,tags.map(x=>x[0]),tags.map(x=>x[1]),input.promotionId]):[];
     if(tagChemistry.length>tags.length)throw new Error("Duplicate tag chemistry");
     const mutableTagChem=new Map<string,{compatibility:number;familiarity:number}>();
+    const cohesivePairs=new Set<string>();
     for(const c of tagChemistry){
+      const key=pairKey(c.person_a_id,c.person_b_id);
+      if(c.cohesive)cohesivePairs.add(key);
+      if(c.compatibility===null||c.familiarity===null)continue;
       const compatibility=Number(c.compatibility),familiarity=Number(c.familiarity);
       if(!Number.isFinite(compatibility)||compatibility< -12||compatibility>13||
        !assertStat(familiarity))throw new Error("Invalid team chemistry");
-      mutableTagChem.set(pairKey(c.person_a_id,c.person_b_id),{compatibility,familiarity});
+      mutableTagChem.set(key,{compatibility,familiarity});
     }
     const worldSeed=String(show.seed);
     const readiness=new Map<string,WrestlerSimReadiness>(talent);
@@ -378,7 +395,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
         const stipulated=readMatchStipulation(raw.stipulation,format);
         const authoredFinish=String(raw.plannedFinish??"CLEAN_PIN");
         const plannedFinish=stipulationScoringFinish(authoredFinish) as MatchFinish;
-        if(isNoWinnerMatchFinish(authoredFinish))normalizeBookableMatch(raw);
+        if(isNoWinnerMatchFinish(authoredFinish)||stipulated==="FACTION_WAR")normalizeBookableMatch(raw);
         const length=raw.plannedLengthMinutes??18;
         if(typeof intent!=="string"||!allowed.includes(intent)||
           !permittedStipulationFinishes(stipulated,format).includes(authoredFinish)||
@@ -403,7 +420,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
                 familiarity:0};
               mutableTagChem.set(key,chem);
             }
-            sideSum+=chem.compatibility*.55+chem.familiarity*.04;
+            sideSum+=chem.compatibility*.55+chem.familiarity*.04+(cohesivePairs.has(key)?.35:0);
             chem.familiarity=Math.min(100,chem.familiarity+4);
             pairCount++;
            }

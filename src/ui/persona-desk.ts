@@ -13,6 +13,8 @@ import {BACKSTAGE_CHOICES,BACKSTAGE_LABELS,backstageManagerReply,backstageMessag
  type BackstageDecision} from "../domain/backstage-conversations.js";
 import type {WorldMail,WorldMailAction} from "../db/backstage-world-mail.js";
 import type {StaffConsultation} from "../domain/staff-consultation.js";
+import type {PromiseBookingFocus} from "../domain/backstage-booking-commitment.js";
+import {backstageCurveballChoices} from "../domain/backstage-curveballs.js";
 import {staffDebateReaction} from "../domain/backstage-staff-dialogue.js";
 import {STORY_FOLLOW_UPS,type StoryFollowUpChoice}
  from "../domain/programme-story-follow-up.js";
@@ -22,6 +24,8 @@ export interface PersonaDeskPort{
  consultStaff?():Promise<StaffConsultation>;
  markRead(personId:string):Promise<{readCount:number}>;
  markWorldRead?(mailId:string):Promise<{readCount:number}>;
+ respondCurveball?(input:{mailId:string;decision:"COMMIT"|"PASS";requestId:string;expectedRevision:number}):
+  Promise<{status:string;revision:number;result?:{mailId:string;status:"COMMITTED"|"DECLINED";dueWeekIndex:number}}>;
  respondNetwork?(input:{mailId:string;decision:"COMMIT_RECOVERY"|"COMMIT_STANDARDS"|"STAND_FIRM";
   requestId:string;expectedRevision:number}):Promise<{status:string;revision:number;
   result?:{mailId:string;decision:"COMMIT_RECOVERY"|"COMMIT_STANDARDS"|"STAND_FIRM";
@@ -57,6 +61,7 @@ export interface PersonaDeskPort{
   requestId:string;expectedRevision:number}):Promise<unknown>;
  openWrestler?(personId:string):void;
  openPlanner?():void;
+ openPromisedBooking?(focus:PromiseBookingFocus):void;
 }
 const el=(tag:string,cls="",label="")=>{
  const n=document.createElement(tag);n.className=cls;n.textContent=label;return n;
@@ -90,6 +95,7 @@ export function mountPersonaDesk(root:HTMLElement,
   finally{promiseBusy=false;render();}
  }
  let selectedWorldMailId:string|null=null;
+ let pendingCurveball:Parameters<NonNullable<PersonaDeskPort["respondCurveball"]>>[0]|null=null;
  let pendingNetwork:{mailId:string;decision:"COMMIT_RECOVERY"|"COMMIT_STANDARDS"|"STAND_FIRM";
   requestId:string;expectedRevision:number}|null=null;
  let pendingDisagreement:{mailId:string;decision:"PRIORITISE_HEALTH"|"REFRESH_PROGRAMME"|"DEFER";
@@ -254,6 +260,27 @@ export function mountPersonaDesk(root:HTMLElement,
     x.id===mailId?{...x,read:true}:x)};
     if(pane==="WORLD_THREAD"&&selectedWorldMailId===mailId)render();}
   }catch(e){error=e instanceof Error?e.message:"Could not mark message read";render();}
+ }
+ async function answerCurveball(mailId:string,decision:"COMMIT"|"PASS"){
+  if(!view||loading||!port.respondCurveball||view.worldRevision===null)return;
+  const same=pendingCurveball?.mailId===mailId&&pendingCurveball.decision===decision;
+  const reply=same?pendingCurveball!:{mailId,decision,requestId:crypto.randomUUID(),
+   expectedRevision:view.worldRevision};
+  pendingCurveball=reply;loading=true;error="";render();
+  try{
+   const applied=await port.respondCurveball(reply);
+   const receipt=applied.result;
+   if(!["APPLIED","REPLAYED"].includes(applied.status)||receipt?.mailId!==mailId)
+    throw new Error("The World changed. Reopen Backstage to check the decision.");
+   const update=(messages:WorldMail[]|undefined)=>(messages??[]).map(mail=>
+    mail.id===mailId&&mail.curveball?{...mail,curveball:{...mail.curveball,
+     status:receipt.status,canRespond:false}}:mail);
+   view={...view,worldRevision:applied.revision,worldMessages:update(view.worldMessages)};
+   if(inboxWorldMessages!==null)inboxWorldMessages=update(inboxWorldMessages);
+   inboxWorldRevision=applied.revision;
+   pendingCurveball=null;
+  }catch(e){error=e instanceof Error?e.message:"Could not save the Backstage decision";}
+  finally{loading=false;render();}
  }
  async function answerNetwork(mailId:string,decision:"COMMIT_RECOVERY"|"COMMIT_STANDARDS"|"STAND_FIRM"){
   if(!view||loading||!port.respondNetwork||view.worldRevision===null)return;
@@ -436,7 +463,7 @@ export function mountPersonaDesk(root:HTMLElement,
   (mail.canDisagree===true&&!mail.disagreementResponse)||
   (mail.canPartnerRespond===true&&!mail.partnerResponse)||
   (mail.canFreeAgentRespond===true&&!mail.freeAgentResponse)||
-  (mail.canChooseStoryFollowUp===true&&!mail.storyFollowUp);
+  (mail.canChooseStoryFollowUp===true&&!mail.storyFollowUp)||mail.curveball?.canRespond===true;
  function render(){
   const previous=root.querySelector<HTMLElement>(".ppw-persona-chat");
   const previousDocumentScroll=window.scrollY;
@@ -459,9 +486,7 @@ export function mountPersonaDesk(root:HTMLElement,
    const identity=el("div","ppw-v22-office-brand ppw-v22-backstage-brand");
    identity.append(el("span","ppw-eyebrow","PPW / PRIVATE PROMOTION NETWORK"));const wordmark=el("div","ppw-v22-office-wordmark");const mark=el("span","ppw-v22-office-emblem","≋");mark.setAttribute("aria-hidden","true");const title=el("h1","","Backstage");title.setAttribute("aria-label",pane==="PROMISES"?"Promises":"Messages");wordmark.append(mark,title);identity.append(wordmark,el("p","ppw-muted","The conversations behind the curtain."));head.append(identity);
   }
-  else if(pane==="PROFILE")head.append(el("span","ppw-eyebrow","BACKSTAGE / ROSTER"),
-   el("h1","","People"),
-   el("p","ppw-muted","Characters, conversations and career history."));
+  else if(pane==="PROFILE")head.append(el("h1","","People"));
   else head.append(el("h1","","Conversation"));
   if(pane!=="THREAD"&&pane!=="WORLD_THREAD")root.append(head);
   else if(onBack){
@@ -516,7 +541,12 @@ export function mountPersonaDesk(root:HTMLElement,
      el("small","ppw-muted","Made "+managementWeek(promise.made)+
       (promise.due===null?"":" · Due "+managementWeek(promise.due))),
      el("p","",promise.detail));
-    if(promise.nextAction==="PLANNER"&&port.openPlanner)card.append(button("Open Show Planner",port.openPlanner));
+    if(promise.nextAction==="PLANNER"){
+     const focus=promise.bookingFocus;
+     if(focus&&port.openPromisedBooking)card.append(button(
+      focus.showId?"Open promised booking":"Book this promise",()=>port.openPromisedBooking?.(focus)));
+     else if(port.openPlanner)card.append(button("Open Show Planner",port.openPlanner));
+    }
     if(promise.nextAction==="CONTRACTS"&&port.openContract)
      card.append(button("Open contract",()=>port.openContract?.(promise.personId)));
     if(promise.conversationId&&promiseView==="OUTSTANDING")card.append(button("Open conversation",()=>{
@@ -544,6 +574,7 @@ export function mountPersonaDesk(root:HTMLElement,
     el("small","",mail.kind==="NETWORK"?"Broadcast partner":
      mail.kind==="SCOUT"?"Talent scouting":
      mail.kind==="FREE_AGENT"?"Free agent":
+     mail.kind==="CURVEBALL"?(mail.action==="COMMERCIALS"?"Sponsor":"Backstage decision"):
      mail.kind==="LOCKER_ROOM"?"Locker room":"Staff Office"));
    header.append(back,avatar,identity);chat.append(header);
    chat.append(el("small","ppw-backstage-date","YEAR "+
@@ -552,6 +583,30 @@ export function mountPersonaDesk(root:HTMLElement,
    const message=el("article","ppw-persona-bubble ppw-persona-in ppw-backstage-world-body");
    message.append(el("strong","",mail.subject),el("p","",mail.body));
    chat.append(message);
+   if(mail.curveball){
+    const detail=mail.curveball,choice=backstageCurveballChoices[detail.kind];
+    const prompt=el("section","ppw-backstage-chapter ppw-backstage-curveball");
+    const status={PENDING:"Reply by ",COMMITTED:"Deliver by ",DECLINED:"Passed",
+     DELIVERED:"Delivered on a certified show",MISSED:"Delivery window closed",
+     EXPIRED:"Reply window closed"}[detail.status];
+    const incident=detail.kind==="WELLNESS"||detail.kind==="TRAVEL";
+    const receipt=detail.kind==="WELLNESS"&&detail.status==="DECLINED"?
+     detail.fineSettledAmount==null?"Fine selected · settled with payroll":detail.fineSettledAmount?"Fine collected · $"+detail.fineSettledAmount:"Fine not collected · contract unavailable":
+     incident&&detail.status==="COMMITTED"?"Current-week absence confirmed":
+     incident&&detail.status==="DELIVERED"?"Absence covered":
+     incident&&["MISSED","EXPIRED"].includes(detail.status)?"Incident window closed":
+     status+(detail.status==="PENDING"||detail.status==="COMMITTED"?managementWeek(detail.dueWeekIndex):"");
+    prompt.append(el("strong","",receipt));
+    if(detail.status==="PENDING"||detail.status==="COMMITTED")prompt.append(el("p","",choice.terms));
+    if(detail.canRespond&&port.respondCurveball){
+     prompt.append(button(choice.label,()=>void answerCurveball(mail.id,"COMMIT"),loading));
+     if(detail.kind!=="TRAVEL")prompt.append(button(detail.kind==="WELLNESS"?
+      "Fine $"+(detail.fineAmount??0)+" instead":"Pass",()=>void answerCurveball(mail.id,"PASS"),loading));
+    }
+    if((detail.status==="COMMITTED"||incident)&&port.openPlanner)prompt.append(
+     button("Open Show Planner",port.openPlanner,loading));
+    chat.append(prompt);
+   }
    if(mail.kind==="STAFF"&&mail.staffDebate){
     for(const [role,staff] of [["MEDICAL",mail.staffDebate.medical],
      ["CREATIVE",mail.staffDebate.creative]] as const){
@@ -580,7 +635,7 @@ export function mountPersonaDesk(root:HTMLElement,
     });
     consultation.append(ask,details);chat.append(consultation);
    }
-   if(!mail.storyChapter&&!mail.adviceProgrammeId&&mail.kind!=="STAFF")chat.append(el("p","ppw-backstage-world-evidence",
+   if(!mail.curveball&&!mail.storyChapter&&!mail.adviceProgrammeId&&mail.kind!=="STAFF")chat.append(el("p","ppw-backstage-world-evidence",
     mail.contentConcern?"From a completed television match with a verified hardcore stipulation.":
     mail.kind==="NETWORK"?"From a certified, completed broadcast review.":
      mail.kind==="SCOUT"?"The prospect is currently uncontracted; talks are not guaranteed.":
@@ -777,7 +832,7 @@ export function mountPersonaDesk(root:HTMLElement,
    if(mail.storyChapter&&mail.storyProgrammeId&&port.openStoryProgramme)
      actions.append(button("Open this exact storyline",
       ()=>port.openStoryProgramme!(mail.storyProgrammeId!),loading));
-    else actions.append(button(actionNames[mail.action],()=>port.openDepartment?.(mail.action),
+    else if(!mail.curveball)actions.append(button(actionNames[mail.action],()=>port.openDepartment?.(mail.action),
     loading||!port.openDepartment));
    actions.append(button("Back to messages",returnToMessages));
    chat.append(actions);root.append(chat);return;
@@ -1004,15 +1059,59 @@ export function mountPersonaDesk(root:HTMLElement,
    }));
   }
   const persona=view.persona;
+  if(pane==="PROFILE"&&view.backstageProfile){
+   const profile=el("section","ppw-persona-active");
+   profile.append(el("h2","","Backstage profile"),
+    el("p","",view.backstageProfile.traits.join(" · ")));
+   if(view.backstageProfile.ambition)profile.append(
+    el("h3","",view.backstageProfile.ambition.label),
+    el("p","ppw-muted",view.backstageProfile.ambition.detail));
+   if(view.backstageProfile.circle.length){
+    const circle=el("section","ppw-persona-moves");
+    circle.append(el("h3","","Locker-room circle"));
+    for(const colleague of view.backstageProfile.circle){
+     const evidence=[colleague.teamWeeks>0?colleague.teamWeeks+" as teammates":"",
+      colleague.opponentWeeks>0?colleague.opponentWeeks+" as opponents":""].filter(Boolean);
+     circle.append(el("p","",colleague.name+" · Certified good weeks · "+evidence.join(" · ")));
+    }
+    profile.append(circle);
+   }
+   root.append(profile);
+  }
   if(persona){
   const live=el("section","ppw-persona-active");
-  live.append(el("span","ppw-eyebrow","CURRENT CHARACTER"),
+  live.append(el("span","ppw-eyebrow",view.gimmickLab?"GIMMICK LAB":"CURRENT CHARACTER"),
    el("h2","",persona.personaName),
    el("strong","ppw-persona-gimmick",persona.gimmickId.replaceAll("_"," ")),
    el("p","ppw-muted",persona.primaryStyle?
     "Style · "+persona.primaryStyle.replaceAll("_"," ")+
      (persona.secondaryStyle?" / "+persona.secondaryStyle.replaceAll("_"," "):""):
     "Wrestling style not documented yet"));
+  if(view.gimmickLab){
+   const lab=view.gimmickLab;
+   const freshness={NEW_DIRECTION:"New direction",EVERGREEN:"Evergreen",
+    COOLING:"Cooling",ESTABLISHED:"Established"}[lab.freshness];
+   const status=el("div","ppw-gimmick-status");
+   status.dataset.freshness=lab.freshness;
+   status.append(el("strong","",freshness));
+   if(lab.reception!==null){
+    status.append(el("span","ppw-gimmick-reception-label","Reception "+lab.reception.toFixed(1)+"/100"));
+    const meter=document.createElement("meter");meter.min=0;meter.max=100;
+    meter.value=Math.max(0,Math.min(100,lab.reception));meter.low=50;meter.high=70;meter.optimum=100;
+    meter.setAttribute("aria-label","Character reception");status.append(meter);
+   }
+   live.append(status);
+   if(lab.freshness==="COOLING")live.append(el("p","ppw-muted","Recent character appearances are losing the crowd. The wrestler may ask to discuss a new direction."));
+   if(lab.averageCrowd!==null)live.append(el("p","ppw-muted",
+    "Recent crowd response "+lab.averageCrowd.toFixed(1)+" · "+lab.presentedWeeks+
+    (lab.presentedWeeks===1?" week":" weeks")+" on screen"));
+   if(lab.lastLaunch)live.append(el("p","",
+    (lab.lastLaunch.kind==="TURN"?"Turn":"Repackage")+" · "+
+    ({CONNECTED:"Connected",MIXED:"Mixed response",COOL:"Cool response"}[lab.lastLaunch.outcome])+
+    " · "+managementWeek(lab.lastLaunch.weekIndex)));
+   else if(lab.freshness==="NEW_DIRECTION"&&view.canEdit)live.append(el("p","ppw-muted",
+    "Introduce the agreed character with a Video Package and choose Reinvent their identity. The certified crowd response decides how the launch lands."));
+  }
   for(const [title,moves] of [["Signature moves",persona.signatureMoves],
    ["Finishers",persona.finishingMoves]] as const){
    const section=el("div","ppw-persona-moves");
@@ -1318,8 +1417,11 @@ export function mountPersonaDesk(root:HTMLElement,
      report.dataset.commitmentStage=chapter.stage;
      report.append(el("strong","",chapter.headline),
       el("span","",chapter.detail));
-     if(chapter.canReviewBooking&&view.canEdit&&port.openPlanner){
-      report.append(button("Review booking →",()=>port.openPlanner?.(),loading));
+     if(chapter.canReviewBooking&&view.canEdit){
+      const focus=item.bookingFocus;
+      if(focus&&port.openPromisedBooking)report.append(button(
+       focus.showId?"Open promised booking":"Book this promise",()=>port.openPromisedBooking?.(focus),loading));
+      else if(port.openPlanner)report.append(button("Review booking →",()=>port.openPlanner?.(),loading));
      }
      chat.append(report);
     }

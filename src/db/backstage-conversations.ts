@@ -106,8 +106,7 @@ export async function decideBackstageRequest(pool:TransactionPool,i:BackstageDec
    ].join(" "),[i.worldId,i.conversationId,i.promotionId,
     effect.status,i.decision,weekIndex,deadline,effect.promise?promiseContract:null,r.promised_title]);
    if(changed.length!==1)throw new Error("Backstage request changed");
-   // No instant morale/chemistry reward for selecting a reply. Only a
-   // verified broken promise can affect promotion-scoped trust later.
+   // A reply starts the commitment. Certified follow-through settles trust.
    await tx.query([
     "INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)",
     "VALUES($1,$2,$3,'BACKSTAGE_RESPONSE',",
@@ -123,7 +122,8 @@ export async function decideBackstageRequest(pool:TransactionPool,i:BackstageDec
 }
 /** Match/promo commitments only resolve against authoritative completed
  * results. Stat progression from the actual show already happened elsewhere.
- * A broken word affects only promotion-specific trust; no global morale bonus.
+ * Broken words affect promotion-specific trust. Kept words can reward it
+ * once per eight weeks and raise morale at most once across all employers.
  */
 export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekIndex:number){
  const rows=await tx.query<{request_id:string;promotion_id:string;person_id:string;
@@ -233,9 +233,15 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
   "WHEN NOT p.had_deal THEN 'CONTRACT_UNAVAILABLE'",
   "WHEN NOT p.had_nonmedical_slot THEN 'MEDICAL_UNAVAILABLE'",
   "ELSE 'EXTERNAL_BOOKING_UNAVAILABLE' END,",
-  "trust_delta=CASE WHEN p.fulfilled THEN 2 WHEN NOT p.fulfilled AND p.title_available AND p.first_opportunity IS NOT NULL THEN -3 ELSE 0 END,",
+  "trust_delta=CASE WHEN p.fulfilled THEN CASE WHEN EXISTS(",
+  "SELECT 1 FROM ppw_backstage_requests kept WHERE kept.world_id=$1",
+  "AND kept.person_id=p.person_id AND kept.promotion_id=p.promotion_id",
+  "AND kept.status='FULFILLED' AND kept.trust_delta>0",
+  "AND kept.settled_week_index BETWEEN greatest(0,$2-7) AND $2",
+  ") THEN 0 ELSE 2 END",
+  "WHEN p.title_available AND p.first_opportunity IS NOT NULL THEN -3 ELSE 0 END,",
   "settled_week_index=$2,first_opportunity_week_index=p.first_opportunity,read_week_index=NULL",
-  "FROM promises p WHERE r.world_id=$1 AND r.request_id=p.request_id",
+  "FROM promises p WHERE r.world_id=$1 AND r.request_id=p.request_id AND r.status='PROMISED'",
   "AND (p.fulfilled OR r.due_week_index<=$2)",
   "RETURNING r.request_id,r.promotion_id,r.person_id,r.status,",
   "r.assessment_reason,r.trust_delta,",
@@ -252,8 +258,11 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
    "WITH outcomes AS (SELECT * FROM jsonb_to_recordset($2::jsonb) AS x(",
    "promotion_id text,person_id text,trust_delta integer)), rewarded AS (",
    "UPDATE ppw_people SET morale=least(100,morale+2)",
-   "WHERE world_id=$1 AND morale IS NOT NULL",
-   "AND person_id IN(SELECT person_id FROM outcomes WHERE trust_delta>0))",
+   "WHERE world_id=$1 AND morale IS NOT NULL AND status<>'RETIRED'",
+   "AND person_id IN(SELECT person_id FROM outcomes WHERE trust_delta>0)",
+   "AND NOT EXISTS(SELECT 1 FROM ppw_backstage_requests kept WHERE kept.world_id=$1",
+   "AND kept.person_id=ppw_people.person_id AND kept.status='FULFILLED' AND kept.trust_delta>0",
+   "AND kept.settled_week_index BETWEEN greatest(0,$3::integer-7) AND $3::integer-1))",
    "INSERT INTO ppw_backstage_promotion_trust(world_id,promotion_id,person_id,trust)",
    "SELECT $1,x.promotion_id,x.person_id,",
    "50+greatest(-50,least(2,sum(x.trust_delta)))",
@@ -261,7 +270,7 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
    "GROUP BY x.promotion_id,x.person_id",
    "ON CONFLICT(world_id,promotion_id,person_id) DO UPDATE",
    "SET trust=least(100,greatest(0,ppw_backstage_promotion_trust.trust+EXCLUDED.trust-50))"
-  ].join(" "),[worldId,JSON.stringify(assessed)]);
+  ].join(" "),[worldId,JSON.stringify(assessed),weekIndex]);
  }
  await tx.query([
   "INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)",
@@ -333,6 +342,20 @@ export async function publishBackstageRequests(tx:SqlRows,worldId:string,weekInd
   "FROM completed_slots m CROSS JOIN LATERAL",
   "jsonb_array_elements(m.participants) AS x(participant)",
   "GROUP BY m.promotion_id,person_id,contract_id",
+  "), presentation_weeks AS (",
+  "SELECT sh.promotion_id,actor.person_id,sh.year,sh.week,max(segment.crowd_response) AS response",
+  "FROM human_promotions human JOIN ppw_completed_shows sh ON sh.world_id=$1 AND sh.promotion_id=human.promotion_id",
+  "JOIN ppw_completed_show_segments segment ON segment.world_id=sh.world_id AND segment.show_id=sh.show_id",
+  "JOIN ppw_card_slots slot ON slot.world_id=segment.world_id AND slot.draft_id=segment.show_id AND slot.slot_id=segment.slot_id",
+  "CROSS JOIN LATERAL jsonb_array_elements_text(CASE WHEN jsonb_typeof(slot.payload->'actorIds')='array' THEN slot.payload->'actorIds' ELSE '[]'::jsonb END) actor(person_id)",
+  "LEFT JOIN ppw_portable_personas persona ON persona.world_id=sh.world_id AND persona.person_id=actor.person_id",
+  "WHERE (sh.year,sh.week) BETWEEN ($7::integer,$8::integer) AND ($5::integer,$6::integer)",
+  "AND segment.authored_outcome='HAPPENS' AND segment.kind IN ('PROMO','INTERVIEW','VIDEO_PACKAGE','TURN','DEBUT')",
+  "AND (sh.year,sh.week)>=((coalesce(persona.introduced_week_index,0)/52)+1,(coalesce(persona.introduced_week_index,0)%52)+1)",
+  "GROUP BY sh.promotion_id,actor.person_id,sh.year,sh.week",
+  "), presentation_evidence AS (",
+  "SELECT promotion_id,person_id,count(*)::integer AS presented_weeks,round(avg(response)::numeric,1)::float8 AS average_crowd",
+  "FROM presentation_weeks GROUP BY promotion_id,person_id",
   "), working_strains AS (",
   "SELECT DISTINCT ON (sh.promotion_id,x.person_id)",
   "sh.promotion_id,x.person_id,x.partner_id,ch.verified_shows,ch.trust_delta",
@@ -397,6 +420,8 @@ export async function publishBackstageRequests(tx:SqlRows,worldId:string,weekInd
   "coalesce(ev.strong_matches,0) AS strong_matches,",
   "coalesce(ev.recent_strong_match,false) AS recent_strong_match,",
   "coalesce(ev.average_response,100) AS average_response,",
+  "coalesce(presentation.presented_weeks,0) AS presented_weeks,",
+  "presentation.average_crowd AS presented_crowd,",
   "CASE WHEN c.role_expectation='MAIN_EVENT' THEN",
   "coalesce(ev.main_shows,0) ELSE coalesce(ev.upper_shows,0) END",
   "AS observed_featured_shows,",
@@ -432,6 +457,7 @@ export async function publishBackstageRequests(tx:SqlRows,worldId:string,weekInd
   "AND member.player_id=owner.player_id AND member.status='ACTIVE'",
   "LEFT JOIN role_evidence ev ON ev.promotion_id=c.promotion_id",
   "AND ev.person_id=c.person_id AND ev.contract_id=c.contract_id",
+  "LEFT JOIN presentation_evidence presentation ON presentation.promotion_id=c.promotion_id AND presentation.person_id=c.person_id",
   "LEFT JOIN loss_evidence losses ON losses.promotion_id=c.promotion_id",
   "AND losses.person_id=c.person_id",
   "LEFT JOIN recent_shows shows ON shows.promotion_id=c.promotion_id",
@@ -505,15 +531,15 @@ export async function publishBackstageRequests(tx:SqlRows,worldId:string,weekInd
   "THEN 75 ELSE 0 END),",
   "('MORALE',CASE WHEN e.morale<35 THEN 70 ELSE 0 END),",
   "('MOMENTUM',CASE WHEN e.momentum<25 THEN 65 ELSE 0 END),",
-  "('GIMMICK_PITCH',CASE WHEN e.observed_match_shows>=4",
-  "AND e.average_response<=55 AND e.start_week_index<=$2-6",
+  "('GIMMICK_PITCH',CASE WHEN ((e.presented_weeks>=3 AND e.presented_crowd<=54)",
+  "OR (e.presented_weeks=0 AND e.observed_match_shows>=4 AND e.average_response<=55))",
+  "AND e.start_week_index<=$2-6",
   "AND NOT EXISTS(SELECT 1 FROM ppw_persona_change_requests change",
   "WHERE change.world_id=$1 AND change.promotion_id=e.promotion_id",
-  "AND change.person_id=e.person_id AND change.submitted_week_index>=$2-6)",
-  "AND NOT EXISTS(SELECT 1 FROM ppw_backstage_requests prior",
-  "WHERE prior.world_id=$1 AND prior.promotion_id=e.promotion_id",
-  "AND prior.source_contract_id=e.contract_id AND prior.kind='GIMMICK_PITCH')",
-  "THEN 60 ELSE 0 END),",
+  "AND change.person_id=e.person_id AND change.submitted_week_index>=$2-12)",
+  "AND NOT EXISTS(SELECT 1 FROM ppw_gimmick_presentations launch",
+  "WHERE launch.world_id=$1 AND launch.person_id=e.person_id AND launch.week_index>=$2-12)",
+  "THEN 76 ELSE 0 END),",
   "('CREATIVE',CASE WHEN e.recognition>=55 AND e.momentum<55",
   "THEN 56 ELSE 0 END),",
   "('PARTNERSHIP',CASE WHEN e.related_person_id IS NOT NULL",
@@ -543,15 +569,14 @@ export async function publishBackstageRequests(tx:SqlRows,worldId:string,weekInd
   "observed_average_crowd,working_verified_shows,working_trust_delta,",
   "observed_absent_weeks,observed_losses,relevant_title,career_stage_at_request,management_context)",
   "SELECT $1,CASE WHEN kind='ROLE_USAGE' THEN",
-  "'backstage:role:'||contract_id WHEN kind='GIMMICK_PITCH' THEN",
-  "'backstage:gimmick:'||contract_id ELSE",
+  "'backstage:role:'||contract_id ELSE",
   "'backstage:'||$2::text||':'||promotion_id||':'||person_id END,",
   "promotion_id,person_id,related_person_id,kind,$2,contract_id,",
   "CASE WHEN kind='ROLE_USAGE' THEN role_expectation ELSE NULL END,",
-  "CASE WHEN kind IN ('ROLE_USAGE','GIMMICK_PITCH')",
-  "THEN observed_match_shows ELSE NULL END,",
+  "CASE WHEN kind='GIMMICK_PITCH' AND presented_weeks>=3 THEN presented_weeks",
+  "WHEN kind IN ('ROLE_USAGE','GIMMICK_PITCH') THEN observed_match_shows ELSE NULL END,",
   "CASE WHEN kind='ROLE_USAGE' THEN observed_featured_shows ELSE NULL END,",
-  "CASE WHEN kind='GIMMICK_PITCH' THEN average_response ELSE NULL END,",
+  "CASE WHEN kind='GIMMICK_PITCH' THEN coalesce(presented_crowd,average_response) ELSE NULL END,",
   "CASE WHEN kind='PARTNERSHIP' THEN working_verified_shows ELSE NULL END,",
   "CASE WHEN kind='PARTNERSHIP' THEN working_trust_delta ELSE NULL END,",
   "CASE WHEN kind='BOOKING_OMISSION' THEN promotion_shows ELSE NULL END,",

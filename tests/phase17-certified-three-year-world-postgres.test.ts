@@ -231,6 +231,24 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    }]);
   }
   diagnostic("all weeks certified",{weeks});
+  const curveballs=await withWorldTransaction(db.pool,tx=>tx.query<{
+   kind:string;status:string;total:number;minimum_interval:number|null;
+  }>(`
+   WITH intervals AS (
+    SELECT kind,status,opened_week_index-lag(opened_week_index) OVER (
+     PARTITION BY promotion_id ORDER BY opened_week_index
+    ) AS interval
+    FROM ppw_backstage_curveballs WHERE world_id=$1
+   )
+   SELECT kind,status,count(*)::integer AS total,min(interval)::integer AS minimum_interval
+   FROM intervals GROUP BY kind,status ORDER BY kind,status`,[world]));
+  assert.ok(curveballs.every(row=>row.minimum_interval===null||row.minimum_interval>=6),
+   "A promotion must have at least six weeks between certified curveballs");
+  const [credits]=await withWorldTransaction(db.pool,tx=>tx.query<{count:number;amount:number}>(`
+   SELECT count(*)::integer AS count,coalesce(sum((payload->>'amount')::integer),0)::integer AS amount
+   FROM ppw_ledger_events WHERE world_id=$1 AND event_type='COMMERCIAL_PERFORMANCE_BONUS'
+    AND payload ? 'curveballId'`,[world]));
+  console.log("Phase 2 curveballs",JSON.stringify({curveballs,credits}));
   assert.equal(snapshots.length,weeks);
   assert.notEqual(snapshots[weeks-1]!.cash,snapshots[0]!.cash);
   if(weeks>=52){

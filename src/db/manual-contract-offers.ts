@@ -215,6 +215,7 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
    const scoreTerms=(terms:OfferTerms)=>Math.round((offerUtility(p,terms,{tier:b.tier,mediaReach,
     hasPriorRelationship:b.has_history,trust:b.backstage_trust,
     personality:b.delegated?undefined:wrestlerPersonality(personId),
+    personId:b.delegated?undefined:personId,
     seed:String(clock[0]!.seed),offerId:b.offer_id})-penalty+alignment)*10)/10;
    return {...b,score:scoreTerms(b.terms),scoreTerms};
   }).sort((a,b)=>b.score-a.score||a.promotion_id.localeCompare(b.promotion_id)||a.offer_id.localeCompare(b.offer_id));

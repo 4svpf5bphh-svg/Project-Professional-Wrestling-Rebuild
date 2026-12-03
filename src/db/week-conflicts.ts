@@ -1,3 +1,4 @@
+import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {jointContractRightSql} from "./shared-supershow.js";
 import {guestRightExistsSql,guestRightSql} from "./talent-sharing.js";
 import {noRegularShowRequiredSql,premiumOnlyWeekSql} from "./premium-only-week.js";
@@ -6,6 +7,8 @@ import {createHash} from "node:crypto";
 import {appearancesFromSlots} from "../domain/card-participants.js";
 import {uniqueShowAppearances} from "../domain/appearance-policy.js";
 import type {ResourceClaim} from "../domain/resource-arbitration.js";
+import {verifyFactionWarRosters} from "./faction-development.js";
+import {normalizeBookableMatch} from "../domain/bookable-match.js";
 
 export type WeekBlockerCode =
   | "MISSING_SHOW" | "MISSING_SCHEDULE" | "EMPTY_CARD" | "INVALID_CARD"
@@ -156,6 +159,21 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
       blockers.push({code:"INVALID_CARD",promotionIds:[p.promotion_id],showIds:[showId]});
       continue;
     }
+    // Before any show settles, stale affiliations are an actionable card blocker.
+    // Do not re-check historical frozen affiliations after a same-week on-air exit.
+    if(!promotions.some(show=>show.already_completed||show.already_resolved)){
+      const wars=slots.filter(slot=>slot.draft_id===showId&&slot.kind==="MATCH"&&
+       (slot.payload as {stipulation?:string}|null)?.stipulation==="FACTION_WAR");
+      if(wars.length){
+        try{await verifyFactionWarRosters(tx,{worldId,promotionId:p.promotion_id},
+         wars.map(slot=>({payload:normalizeBookableMatch(slot.payload)})));}
+        catch(error){
+          if(!(error instanceof Error)||!error.message.includes("Faction War needs"))throw error;
+          blockers.push({code:"INVALID_CARD",promotionIds:[p.promotion_id],showIds:[showId]});
+          continue;
+        }
+      }
+    }
     if(p.show_day===null || p.show_day<1 || p.show_day>7)continue;
     for(const a of appearances) {
       requested.push({promotionId:p.promotion_id,showId,day:p.show_day,personId:a.personId,
@@ -200,7 +218,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
       exclusive_elsewhere:boolean;
     }>(
       `SELECT (req.position-1)::integer AS request_position,
-           p.status AS person_status,p.weekly_service_capacity,
+           CASE WHEN ${incidentRestrictedSql("$1","req.person_id","$5")} THEN 'TEMPORARILY_UNAVAILABLE' ELSE p.status END AS person_status,p.weekly_service_capacity,
            c.status AS contract_status,c.family,c.remaining_dates,c.expires_week_index,
            guest.remaining AS guest_remaining,
            CASE WHEN c.promotion_id<>req.promotion_id THEN ${jointContractRightSql("c","req.promotion_id","req.show_id")} END AS joint_right,

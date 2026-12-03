@@ -785,7 +785,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
      const count=attention?.backstageUnreadCount??0;
      if(attention&&count>0&&count<99)attention.backstageUnreadCount=count-1;
      updateShellUnread(currentSession.overview);
-    }).then(mounted=>{
+    },showId=>openBooking(showId)).then(mounted=>{
      if(mounted&&view.isConnected&&hostVisit?.id===visit)retainWorkspace(view,section);
     });
     break;

@@ -1,3 +1,4 @@
+import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {randomUUID} from "node:crypto";
 import {withSqlClient} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
@@ -137,6 +138,7 @@ async function contractMatches(tx:SqlRows,world:string,j:Joint,matches:readonly 
     (c.family='EXCLUSIVE') DESC,c.start_week_index DESC,c.contract_id LIMIT 1
   ) c ON true
   WHERE s.world_id=$1 AND s.person_id=ANY($4::text[]) AND s.status='ACTIVE'
+    AND NOT ${incidentRestrictedSql("s.world_id","s.person_id","$3")}
    AND NOT EXISTS(SELECT 1 FROM ppw_medical_absences med WHERE med.world_id=s.world_id
     AND med.person_id=s.person_id AND med.status='ACTIVE' AND med.injured_week_index<$3 AND med.cleared_week_index>$3)`,
   [world,[j.promotion_a,j.promotion_b],weekIndex(j.year,j.week),people.map(p=>p.personId),

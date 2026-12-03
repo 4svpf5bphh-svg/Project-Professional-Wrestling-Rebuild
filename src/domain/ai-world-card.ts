@@ -11,6 +11,8 @@ import type {EventType} from "./legacy-show-economics.js";
 import type {AiPromotionStrategy} from "./ai-promotion-strategy.js";
 import {rankEarnedContenders,type CertifiedContenderResult} from "./earned-contenders.js";
 import {aiTagPairKey,bookAiProgrammeAngle,type AiProgrammeAngle,type AiProgrammeBeat} from "./ai-programmes.js";
+import type {BackstageCurveballKind} from "./backstage-curveballs.js";
+import {buildBookedSegmentPayload,type BookedSegmentPayload} from "./segment-booking.js";
 import type {ProgrammePayoff} from "./programme-finales.js";
 export interface AiRosterCandidate extends StaffWrestlerCandidate{
  momentum:number;popularity:number;recognition:number;presentation:number;matchCraft:number;
@@ -30,6 +32,7 @@ export interface AiCardInput{
  recentPairs?:readonly string[];
  protectedProgrammePair?:readonly [string,string];
  creative?:AiProgrammeBeat|null;
+ incident?:{kind:BackstageCurveballKind;personId:string|null;partnerId:string|null}|null;
  allowMultiWay?:boolean;
  recentResults?:readonly CertifiedContenderResult[];
  establishedPartners?:readonly {aId:string;bId:string}[];
@@ -52,7 +55,7 @@ export type AiCardMatch={
  creativePayoff?:ProgrammePayoff;supportingProgrammeId?:string;
 };
 export type AiCardResult=
- |{status:"READY";schedule:{day:number;venueId:string};matches:AiCardMatch[];angle?:AiProgrammeAngle}
+ |{status:"READY";schedule:{day:number;venueId:string};matches:AiCardMatch[];angle?:AiProgrammeAngle;incidentPromo?:BookedSegmentPayload}
  |{status:"UNFILLED";reason:"NO_ELIGIBLE_PAIR"|"NO_VENUE_OR_DAY"};
 const push=(p:AiRosterCandidate)=>p.momentum*.4+p.popularity*.3+
  p.recognition*.2+p.presentation*.1;
@@ -390,7 +393,31 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
    Math.min(1,p.remainingDates/Math.max(1,p.contractExpires-weekIndex+1))
  ),0);
  const appearanceBudget=Math.max(2,Math.floor(coverage/2)*2);
- const tagChoice=creativeTag??ordinaryTag;
+ // Certified opportunities may inform discretionary bouts, never replace a title
+ // defence or an authored programme payoff. No extra contracted dates.
+ const incident=input.incident;
+ const ia=incident?.personId?byId.get(incident.personId):undefined;
+ const ib=incident?.partnerId?byId.get(incident.partnerId):undefined;
+ const incidentFee=(p:AiRosterCandidate)=>p.appearanceFee??0;
+ const reserveCost=reserve?incidentFee(byId.get(reserve.aId)!)+incidentFee(byId.get(reserve.bId)!):0;
+ const remainingRoom=(input.appearanceRoom??Infinity)-reserveCost;
+ const incidentPairEligible=!!(ia&&ib&&ia!==ib&&ia.bookingDivision===ib.bookingDivision&&
+  ![reserve?.aId,reserve?.bId].some(id=>id===ia.personId||id===ib.personId));
+ const otherIncidentTeam=incidentPairEligible&&ia&&ib&&
+  (incident?.kind==="TAG_BREAKOUT"||incident?.kind==="TENSION")&&
+  !creativeTag&&!ordinaryTag?.titleId&&canTeam(ia.personId,ib.personId)&&
+  appearanceBudget>=(reserve?6:4)?
+  available.filter(p=>p.bookingDivision===ia.bookingDivision&&
+    ![ia.personId,ib.personId,reserve?.aId,reserve?.bId].includes(p.personId)):[];
+ const incidentOpponents=otherIncidentTeam.flatMap((a,i)=>otherIncidentTeam.slice(i+1)
+  .filter(b=>canTeam(a.personId,b.personId)&&
+    incidentFee(a)+incidentFee(b)+incidentFee(ia!)+incidentFee(ib!)<=remainingRoom)
+  .map(b=>[a,b] as const))[0];
+ const incidentTag=ia&&ib&&incidentOpponents?{
+  first:{aId:ia.personId,bId:ib.personId},
+  second:{aId:incidentOpponents[0].personId,bId:incidentOpponents[1].personId},
+  titleId:null,inaugural:false}:null;
+ const tagChoice=creativeTag??incidentTag??ordinaryTag;
  const tagIds=new Set(tagChoice?[tagChoice.first.aId,tagChoice.first.bId,
   tagChoice.second.aId,tagChoice.second.bId]:[]);
  // Keep recognisable headliners, but rotate credible undercard opportunities.
@@ -425,6 +452,13 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  const fee=(p:AiRosterCandidate)=>p.appearanceFee??0;
  const room=input.appearanceRoom??Infinity;
  let castCost=chosen.reduce((sum,p)=>sum+fee(p),0);
+ const mentoringPair=ia&&ib&&incidentPairEligible&&
+  (incident?.kind==="MENTOR"||incident?.kind==="VETERAN_OFFER")&&
+  !tagIds.has(ia.personId)&&!tagIds.has(ib.personId)&&
+  !(input.protectedProgrammePair?.includes(ia.personId)&&input.protectedProgrammePair.includes(ib.personId))&&
+  chosen.length<=maxCast-2&&castCost+fee(ia)+fee(ib)<=room?[ia,ib] as const:null;
+ if(mentoringPair){chosen.push(...mentoringPair);castCost+=fee(ia!)+fee(ib!);}
+
  if(room===Infinity&&men.length>=2&&women.length>=2&&available.length>=4){
   for(const p of [...nextDivision(men),...nextDivision(women)]){
    if(chosen.length<maxCast&&!chosen.some(x=>x.personId===p.personId))chosen.push(p);
@@ -444,6 +478,8 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
   chosen.push(p,opponent);
   return true;
  };
+ if(ia&&(incident?.kind==="CHANT"||incident?.kind==="MIC_BREAKOUT"||incident?.kind==="HEEL_BUZZ"))
+  reservePair(ia);
  if(room!==Infinity&&!chosen.length&&!rotationOrder.some(p=>reservePair(p))){
   // Honor the scheduled show with the lowest-cost legal pair when even
   // two appearances exceed the margin. Featured bouts were reserved above.
@@ -489,6 +525,11 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  if(reserve){
   const a=pool.find(p=>p.personId===reserve.aId)!;
   const b=pool.find(p=>p.personId===reserve.bId)!;
+  pool.splice(pool.indexOf(a),1);pool.splice(pool.indexOf(b),1);
+  cards.push([a,b]);
+ }
+ if(mentoringPair){
+  const [a,b]=mentoringPair;
   pool.splice(pool.indexOf(a),1);pool.splice(pool.indexOf(b),1);
   cards.push([a,b]);
  }
@@ -668,5 +709,15 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
    }
   }
  }
- return {status:"READY",schedule,matches,...(angle?{angle}:{})};
+ const booked=matches.flatMap(m=>m.participants);
+ const mic=incident?.kind==="CHANT"||incident?.kind==="MIC_BREAKOUT"||incident?.kind==="HEEL_BUZZ";
+ const sponsor=incident?.kind==="SPONSOR_OFFER"||incident?.kind==="SPONSOR_CONFLICT";
+ // Follow-up only uses existing cast; a canonical story angle takes priority.
+ const actor=!angle?(mic?booked.find(p=>p.personId===incident?.personId):
+  sponsor?[...booked].sort((a,b)=>byId.get(b.personId)!.presentation-byId.get(a.personId)!.presentation||
+   a.personId.localeCompare(b.personId,"en"))[0]:undefined):undefined;
+ const incidentPromo=actor?buildBookedSegmentPayload({
+  slotId:"ai-curveball-promo",position:Math.max(0,matches.length-1),kind:"PROMO",
+  actorIds:[actor.personId],targetIds:[],outcome:"HAPPENS",durationMinutes:3},[actor]):undefined;
+ return {status:"READY",schedule,matches,...(angle?{angle}:{}),...(incidentPromo?{incidentPromo}:{})};
 }

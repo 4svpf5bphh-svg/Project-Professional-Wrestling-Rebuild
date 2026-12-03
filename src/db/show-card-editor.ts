@@ -1,3 +1,4 @@
+import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import {recentPremiumCountSql} from "./premium-history-sql.js";
 import {afterBellMinutes} from "../domain/booking-psychology.js";
@@ -101,7 +102,7 @@ type ContractRow={guest:boolean;loan_fee:string|null;person_id:string;contract_i
  identity_exists:boolean;identity_name:string|null;identity_gimmick:string|null;
  identity_style:string|null;identity_signature:string|null;identity_finisher:string|null;
  status:string|null;start_week_index:number|null;expires_week_index:number|null;
- med:number|null;appearance_fee:string|null;creative_control:string|null;
+ incident_blocked?:boolean;med:number|null;appearance_fee:string|null;creative_control:string|null;
   remaining_dates:number|null;exclusive_elsewhere:boolean;
  working_connections:WorkingPairSnapshot[]|null};
 async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
@@ -341,6 +342,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    "AND affiliation.promotion_id=$2 AND affiliation.basis='PARENT_COMPANY'",
    "AND target.parent_promotion_id=contract.promotion_id))",
    "AND person2.status='ACTIVE'",
+   `AND NOT ${incidentRestrictedSql("$1","chapter_cast.person_id","$3")}`,
    "AND NOT EXISTS (SELECT 1 FROM ppw_medical_absences medical",
    "WHERE medical.world_id=$1 AND medical.person_id=chapter_cast.person_id",
    "AND medical.status='ACTIVE' AND medical.injured_week_index<$3",
@@ -415,6 +417,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
     " AND affiliation.promotion_id=$3 AND affiliation.basis='PARENT_COMPANY'"+
     " AND parent.parent_promotion_id=c.promotion_id) OR guest.pact_id IS NOT NULL)"+
     " AND p.status='ACTIVE'"+
+    ` AND NOT ${incidentRestrictedSql("p.world_id","p.person_id","$4")}`+
     " AND NOT EXISTS (SELECT 1 FROM ppw_medical_absences med"+
     " WHERE med.world_id=p.world_id AND med.person_id=p.person_id"+
     " AND med.status='ACTIVE' AND med.injured_week_index<$4"+
@@ -469,7 +472,8 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    "AND other.family='EXCLUSIVE' AND other.expires_week_index>=$3)",
    "ORDER BY c.start_week_index DESC,CASE WHEN c.family='EXCLUSIVE' THEN 0 ELSE 1 END,",
    "c.contract_id LIMIT 1) rights ON TRUE",
-   "WHERE NOT EXISTS(SELECT 1 FROM ppw_medical_absences absence",
+   `WHERE NOT ${incidentRestrictedSql("u.world_id","m.person_id","$3")}`,
+   "AND NOT EXISTS(SELECT 1 FROM ppw_medical_absences absence",
    "WHERE absence.world_id=u.world_id AND absence.person_id=m.person_id",
    "AND absence.status='ACTIVE' AND absence.injured_week_index<$3",
    "AND absence.cleared_week_index>$3)",
@@ -585,6 +589,7 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
     "identity.persona->>'primaryStyle' AS identity_style,",
     "identity.persona->'signatureMoves'->0->>'name' AS identity_signature,",
     "identity.persona->'finishingMoves'->0->>'name' AS identity_finisher,",
+    `${incidentRestrictedSql("p.world_id","p.person_id","$5")} AS incident_blocked,`,
     "p.status AS person_status,COALESCE(c.renewal_terms->>'family',c.family) AS family,c.status,",
     "CASE WHEN c.renewal_terms IS NOT NULL THEN c.expires_week_index+1 ELSE c.start_week_index END AS start_week_index,",
     "CASE WHEN c.renewal_terms IS NOT NULL THEN c.expires_week_index+(c.renewal_terms->>'termWeeks')::integer ELSE c.expires_week_index END AS expires_week_index,",
@@ -653,8 +658,8 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
     inRingQuality:c.in_ring_quality,matchCraft:c.match_craft,presentation:c.presentation,
     stamina:c.stamina,safety:c.safety,fatigue:c.fatigue,wear:c.wear,
     division:c.booking_division,available:rights.available&&
-     c.person_status==="ACTIVE"&&c.med===null&&!c.exclusive_elsewhere,
-    reason:c.med!==null?"INJURED":
+     c.person_status==="ACTIVE"&&c.med===null&&!c.incident_blocked&&!c.exclusive_elsewhere,
+    reason:c.incident_blocked?"TEMPORARILY_UNAVAILABLE":c.med!==null?"INJURED":
        c.person_status!=="ACTIVE"?"INACTIVE":
       c.exclusive_elsewhere?"EXCLUSIVE_ELSEWHERE":rights.reason,
     medicalWeeksRemaining:c.med===null?null:
@@ -799,6 +804,7 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
     throw new Error("Running order must include each match and segment exactly once");
    // Pure authoritative check against this controlled card; no new SQL read.
    validatePostMatchLinks(matches,segments,input.runningOrder);
+   await verifyFactionWarRosters(tx,input,matches);
    // A double turn belongs to a real active two-person tag team, not an
    // arbitrary pair selected in the UI. Verify all planned turns in one read.
    const turnPairs=segments.flatMap(s=>{
@@ -884,6 +890,7 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
    const rows=appearances.length?await tx.query<ContractRow>([
     "SELECT booked.person_id,booked.contract_id,p.name,p.booking_division,guest.allowed AS guest,",
     "(SELECT a.cleared_week_index FROM ppw_medical_absences a WHERE a.world_id=$1 AND a.person_id=booked.person_id AND a.status='ACTIVE' AND a.injured_week_index<$5 AND a.cleared_week_index>$5 LIMIT 1) AS med,",
+    `${incidentRestrictedSql("$1","booked.person_id","$5")} AS incident_blocked,`,
     "p.status AS person_status,COALESCE(renewal.terms->>'family',c.family) AS family,c.status,",
     "CASE WHEN renewal.terms IS NOT NULL THEN c.expires_week_index+1 ELSE c.start_week_index END AS start_week_index,",
     "CASE WHEN renewal.terms IS NOT NULL THEN c.expires_week_index+(renewal.terms->>'termWeeks')::integer ELSE c.expires_week_index END AS expires_week_index,",
@@ -912,6 +919,7 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
    const byContract=new Map(rows.map(r=>[r.person_id+"\0"+r.contract_id,r]));
    for(const appearance of appearances){
     const c=byContract.get(appearance.personId+"\0"+appearance.contractId);
+    if(c?.incident_blocked)throw Error("This wrestler is temporarily unavailable for the selected booking week");
     if(c?.med!==null&&
        c?.med!==undefined)
       throw new Error("Injured wrestler is not medically cleared to perform");
@@ -1135,3 +1143,4 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
   },
  });
 }
+import {verifyFactionWarRosters} from "./faction-development.js";

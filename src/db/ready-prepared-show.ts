@@ -1,8 +1,11 @@
+import {assertIncidentAvailability,worldIncidentExistsSql} from "./backstage-incident-availability.js";
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {validatePreparedDraft,preparedDraftFingerprint,type ReadyDraftEvidence} from "../domain/prepared-show.js";
 import {snapshotPreparedShowDemand} from "./prepared-show-demand.js";
 import {creativeReviewsInTransaction,creativeApprovalRequired} from "./match-creative-consent.js";
+import {verifyFactionWarRosters} from "./faction-development.js";
+import {normalizeBookableMatch} from "../domain/bookable-match.js";
 
 export interface MarkPreparedShowInput {
   worldId:string;playerId:string;requestId:string;expectedRevision:number;
@@ -21,8 +24,9 @@ export async function markPreparedShowReady(pool:TransactionPool,input:MarkPrepa
     commandType:"MARK_PREPARED_SHOW_READY",requiresOpenWeek:true,
     execute:async tx=>{
       const control=await tx.query<{draft_id:string;year:number;week:number;show_day:number|null;
-        venue_id:string|null;show_economics_enabled:boolean}>(
-        `SELECT d.draft_id,d.year,d.week,d.show_day,d.venue_id,w.show_economics_enabled
+        venue_id:string|null;show_economics_enabled:boolean;has_incidents:boolean}>(
+        `SELECT d.draft_id,d.year,d.week,d.show_day,d.venue_id,w.show_economics_enabled,
+          ${worldIncidentExistsSql("d.world_id","(d.year-1)*52+d.week-1")} AS has_incidents
           FROM ppw_booking_drafts d
           JOIN ppw_worlds w ON w.world_id=d.world_id
           JOIN ppw_promotions p ON p.world_id=d.world_id AND p.promotion_id=d.promotion_id
@@ -47,6 +51,10 @@ export async function markPreparedShowReady(pool:TransactionPool,input:MarkPrepa
       };
       const bad=validatePreparedDraft(evidence);
       if(bad)throw new Error("Prepared show is incomplete: "+bad);
+      await verifyFactionWarRosters(tx,input,slots.flatMap(slot=>slot.kind==="MATCH"&&
+       (slot.payload as {stipulation?:string}|null)?.stipulation==="FACTION_WAR"?
+       [{payload:normalizeBookableMatch(slot.payload)}]:[]));
+      if(draft.has_incidents)await assertIncidentAvailability(tx,input.worldId,(draft.year-1)*52+draft.week-1,slots.map(slot=>slot.payload));
       const concerns=await creativeReviewsInTransaction(tx,input.worldId,[{
        showId:input.showId,promotionId:input.promotionId,
        weekIndex:(draft.year-1)*52+draft.week-1,slots

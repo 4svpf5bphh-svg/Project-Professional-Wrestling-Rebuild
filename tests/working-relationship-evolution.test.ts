@@ -35,3 +35,11 @@ test("high seeded trust never drops to the growth ceiling",()=>{
   lastImprovedWeekIndex:null,lastStrainedWeekIndex:null,
  })?.professionalTrust,91);
 });
+test("singles opponents build respect more slowly, and repeated good work can repair strain",()=>{
+ const opponents={...good,currentRole:"OPPONENT" as const,goodTagWeeks:0};
+ assert.equal(evolveWorkingPartnership(opponents,null)?.trustDelta,.5);
+ assert.equal(evolveWorkingPartnership(opponents,null)?.familiarityDelta,1);
+ const strained={professionalTrust:47,familiarity:15,
+  lastImprovedWeekIndex:3,lastStrainedWeekIndex:8};
+ assert.equal(evolveWorkingPartnership({...opponents,goodShows12:3},strained)?.trustDelta,1);
+});
