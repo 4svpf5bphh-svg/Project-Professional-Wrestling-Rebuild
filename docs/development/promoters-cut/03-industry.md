@@ -42,6 +42,8 @@ Two signed managers contested Wednesday in Week 1 and Friday in Week 3 against A
 - [x] Record the advertised day and hour, settle its immediate audience effect, and base AI preparation on previous published exact slots. Keep historical campaign outcomes.
 - [x] Show the private contract response and prove manual and delegated renewals against human and AI bids.
 - [x] Trace the matched balance differences and inspect the revised signed Arena Pulse desk captures at 320/390/430/1280.
-- [ ] Verify the revised exact head and publish the matched evidence. Human–AI partnerships are deferred.
+- [x] Publish all six matched season comparisons, populated migration rollback and the signed 2/8/13 workload, with 24 reviewed Arena Pulse captures.
+
+The [draft PR checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/162/checks) record exact integrated and authentic Genesis verification. Human–AI partnerships are deferred.
 
 [Owner-approved calibration, screenshots and verification](../../promoters-cut-03-evidence/REFINEMENT.md).

@@ -36,6 +36,29 @@ Existing PPV, distress, roster and programme calibration remains in force. No fi
 
 The long-name contract alert fits and opens the exact agreement by keyboard. The response button clears the bottom dock. The dialog keeps the close control visible while the running order scrolls. Offer states, costs and both promoter and wrestler clearances are visible in the signed browser fixtures. All 24 responsive captures are from the running application.
 
-## Verification
+## Verified comparisons
 
-The [draft checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/162/checks) track the final integrated and authentic signed candidate. The matched workflow measures desktop/mobile Chromium transfers and local PostgreSQL 16 execution. Physical iPhone, Safari, installed-PWA use and billed Neon consumption require separate evidence.
+The six matched pairs certified every requested World week in independent databases. Each final snapshot had zero unreconciled event entries, with eight stock or thirteen authentic promotions active. Cash and distress are measured at the checkpoint. PPV buys and sealed awards follow the reporter's final 13-week window, while active programmes describe the checkpoint itself. Arrows compare the first verified PC3 draft to the revised application.
+
+| Fixture | Weeks | Cash | Final-quarter PPV buys | Healthy promotions | AI awards | Active programmes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stock | 13 | $32,296,600 → $32,296,600 | 1,399,820 → 1,399,820 | 7 → 7 | 0 → 0 | 5 → 5 |
+| Stock | 52 | $62,619,482 → $62,623,260 | 2,763,660 → 2,763,600 | 8 → 8 | 0 → 0 | 0 → 0 |
+| Stock | 156 | $139,860,763 → $139,839,432 | 8,002,390 → 7,925,120 | 8 → 8 | 0 → 0 | 0 → 0 |
+| Authentic | 13 | $242,222,031 → $242,222,031 | 1,341,270 → 1,341,270 | 13 → 13 | 5 → 5 | 14 → 14 |
+| Authentic | 52 | $257,723,041 → $257,859,527 | 2,068,220 → 2,084,340 | 13 → 13 | 1 → 1 | 5 → 6 |
+| Authentic | 156 | $479,496,198 → $479,467,271 | 2,471,080 → 2,481,590 | 9 → 9 | 5 → 5 | 8 → 8 |
+
+The revised Year 3 stock fixture ended 0.97% lower on final-quarter PPV buys. The authentic fixture ended 0.43% higher. TNA and the overall authentic health distribution were the same in both revised-comparison builds. Some repeated season snapshots on the verified comparator vary across executions. These runs are individual seeded samples.
+
+The signed three-way Week 8 television slot delivered the $450 tag showcase and missed the rival title promise. Their pre-contest ratings moved by +0.09 and −0.05 respectively. The slot then transferred an additional 0.10 points and 169,000 viewers between the two, conserving the total. Both played the following week with zero campaign ticket-demand bonus.
+
+| Promotions | Publication SQL statements | Returned rows | SQL result bytes | Physical inserts/updates/deletes | Publication ms |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 510 → 510 | 538 → 538 | 98,390 → 98,412 | 104/110/0 → 104/110/0 | 714 → 1130 |
+| 8 | 808 → 808 | 2,120 → 2,120 | 459,896 → 460,050 | 326/428/0 → 326/428/0 | 2643 → 939 |
+| 13 | 1,096 → 1,096 | 3,542 → 3,542 | 773,079 → 773,343 | 511/693/0 → 511/693/0 | 2427 → 1395 |
+
+The four publication responses totalled 877, 933 and 1,045 bytes at 2, 8 and 13 promotions in both builds. Home, Business and Booking retained three, four and six reads respectively. All twelve 65-second idle windows recorded zero network requests, with zero provider calls. Cold Home encoded JavaScript and CSS moved from 207,156 to 208,015 bytes and warm Home transferred zero asset bytes. Browser recordings used disposable PostgreSQL 16 and Chromium. Latency comes from individual runner observations. [Matched workflow](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47156476021)
+
+Migrations 0198–0201 passed transactional rollback and repeat application across 159 populated table guards, with six validated constraints. The local release build, typecheck, 263 PostgreSQL tests and both revised signed journeys passed. The [draft checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/162/checks) record exact integrated and authentic signed Genesis verification. Physical iPhone, Safari, installed-PWA use and billed Neon consumption require separate evidence.
