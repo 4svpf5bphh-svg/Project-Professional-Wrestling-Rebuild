@@ -1,3 +1,4 @@
+import {normalizeBookableMatch} from "../domain/bookable-match.js";
 import {factionEvidenceWeeks} from "../domain/faction-development.js";
 import type {SqlRows} from "./world-operations.js";
 import type {BookableMatch} from "../domain/bookable-match.js";
@@ -108,4 +109,36 @@ export async function guardBookedFactionWarMembership(tx:SqlRows,scope:{worldId:
  ORDER BY d.year,d.week,d.draft_id LIMIT 1`,
  [scope.worldId,scope.promotionId,scope.stableId,weekIndex,personId??null]);
  if(rows.length)throw new Error("Revise the booked Faction War before changing its membership");
+}
+
+/** Confirm live affiliations before lock, not after a certified same-week exit. */
+export async function validateConfirmedFactionWars(tx:SqlRows,worldId:string,year:number,week:number){
+ const rows=await tx.query<{promotion_id:string;draft_id:string;payload:unknown}>(`
+ SELECT d.promotion_id,d.draft_id,slot.payload FROM ppw_booking_drafts d
+ JOIN ppw_card_slots slot ON slot.world_id=d.world_id AND slot.draft_id=d.draft_id
+ JOIN ppw_promotions p ON p.world_id=d.world_id AND p.promotion_id=d.promotion_id AND p.lifecycle='ACTIVE'
+ WHERE d.world_id=$1 AND d.year=$2 AND d.week=$3 AND slot.kind='MATCH'
+ AND slot.payload->>'stipulation'='FACTION_WAR'
+ AND (d.status='SUBMITTED' OR (d.status='DRAFT' AND d.lock_ready_fingerprint IS NOT NULL))
+ ORDER BY d.promotion_id,d.draft_id,slot.position LIMIT 20001`,[worldId,year,week]);
+ if(rows.length>20000)throw new Error("Too many faction war matches");
+ const groups=new Map<string,{payload:BookableMatch}[]>();
+ for(const row of rows){
+  const group=groups.get(row.promotion_id)??[];
+  group.push({payload:normalizeBookableMatch(row.payload)});groups.set(row.promotion_id,group);
+ }
+ for(const [promotionId,matches] of groups)await verifyFactionWarRosters(tx,{worldId,promotionId},matches);
+}
+export async function invalidateFutureFactionWars(tx:SqlRows,scope:{worldId:string;promotionId:string},weekIndex:number,personIds:readonly string[]){
+ if(!personIds.length)return;
+ await tx.query(`
+ UPDATE ppw_booking_drafts d SET lock_ready_by_player_id=NULL,lock_ready_fingerprint=NULL,
+  booking_expected_demand=NULL,booking_ticket_yield=NULL,booking_snapshot_fingerprint=NULL,revision=d.revision+1
+ WHERE d.world_id=$1 AND d.promotion_id=$2 AND d.status='DRAFT' AND d.lock_ready_fingerprint IS NOT NULL
+  AND (d.year,d.week)>((($3::integer/52)+1),($3::integer%52)+1)
+  AND EXISTS(SELECT 1 FROM ppw_card_slots slot WHERE slot.world_id=d.world_id AND slot.draft_id=d.draft_id
+   AND slot.kind='MATCH' AND slot.payload->>'stipulation'='FACTION_WAR'
+   AND EXISTS(SELECT 1 FROM unnest($4::text[]) leaving(person_id)
+    WHERE slot.payload->'participants' @> jsonb_build_array(jsonb_build_object('personId',leaving.person_id))))`,
+ [scope.worldId,scope.promotionId,weekIndex,personIds]);
 }

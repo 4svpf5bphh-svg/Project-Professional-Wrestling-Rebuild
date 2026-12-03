@@ -66,3 +66,12 @@ test("approval score follows original morale, fatigue, role and loyalty tradeoff
  assert.throws(()=>creativeDecisionScore({...p,morale:null},"PROTECTED_LOSS"),
   /complete personnel record/);
 });
+
+test("full approval distinguishes a scripted clean defeat from other match terms",()=>{
+ const p=terms("bob","FULL_APPROVAL");
+ assert.ok(creativeDecisionScore(p,"MATCH_APPROVAL",{cleanDefeat:true})<
+  creativeDecisionScore(p,"MATCH_APPROVAL",{cleanDefeat:false}));
+ assert.equal(creativeDecisionScore(p,"PROTECTED_LOSS",{cleanDefeat:true}),
+  creativeDecisionScore(p,"PROTECTED_LOSS"));
+ assert.equal(buildCreativeConcerns("show","local",[{slotId:"one",payload:match()}],[terms("bob","NONE")]).length,0);
+});

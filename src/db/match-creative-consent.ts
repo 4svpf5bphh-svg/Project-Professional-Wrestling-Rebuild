@@ -185,12 +185,16 @@ export async function requestMatchCreativeConsent(pool:TransactionPool,input:{
    ].join(" "),[input.worldId,issue.contractId,input.personId,input.promotionId,showWeek]);
    if(rows.length!==1)throw new Error("Creative contract expired");
    const c=rows[0]!;
+   const exactMatch=normalizeBookableMatch(slots[0]!.payload);
+   const side=exactMatch.sides.find(side=>side.participants.some(person=>person.personId===input.personId));
+   const cleanDefeat=!!side&&exactMatch.scriptedWinnerSide!==null&&side.sideId!==exactMatch.scriptedWinnerSide&&
+    ["CLEAN_PIN","SUBMISSION"].includes(exactMatch.plannedFinish);
    const score=creativeDecisionScore({
     promotionId:input.promotionId,personId:input.personId,contractId:issue.contractId,
     name:issue.name,creativeControl:"FULL_APPROVAL",
     roleExpectation:c.role_expectation,morale:c.morale,fatigue:c.fatigue,
     priorities:c.contract_priorities
-   },issue.reason);
+   },issue.reason,{cleanDefeat});
    const decision=score>=55?"APPROVED" as const:"DECLINED" as const;
    const wrote=await tx.query<{decision:string}>([
     "INSERT INTO ppw_match_creative_consents",

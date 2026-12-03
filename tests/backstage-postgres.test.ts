@@ -243,10 +243,26 @@ test("Backstage character pitch uses four cold completed matches and never autom
   assert.equal(Number(count[0]!.count),0,"Chat may not silently replace a wrestler's character");
   assert.equal((await dispatchCardRpc({pool:db.pool,actor:{playerId}},
    "backstageDecision",command) as {status:string}).status,"REPLAYED");
+  await withWorldTransaction(db.pool,async tx=>{
+   for(let week=36;week<=38;week++){
+    const showId="cold-promo-"+week+"-"+key,slotId="promo-"+week+"-"+key;
+    await tx.query("INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week) VALUES($1,$2,$3,1,$4)",[worldId,showId,promotionId,week]);
+    await tx.query("INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload) VALUES($1,$2,$3,0,'SEGMENT',jsonb_build_object('actorIds',jsonb_build_array($4::text)))",[worldId,showId,slotId,personId]);
+    await tx.query("INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest) VALUES($1,$2,$3,1,$4,$5,45,'{}'::jsonb,$6)",[worldId,promotionId,showId,week,"res-"+showId,"d".repeat(64)]);
+    await tx.query("INSERT INTO ppw_completed_show_segments(world_id,show_id,slot_id,position,kind,authored_outcome,crowd_response) VALUES($1,$2,$3,0,'PROMO','HAPPENS',45)",[worldId,showId,slotId]);
+   }
+   await tx.query("UPDATE ppw_worlds SET week=39 WHERE world_id=$1",[worldId]);
+  });
+  assert.equal((await withWorldTransaction(db.pool,tx=>publishBackstageRequests(tx,worldId,38))).newMessages,1);
+  const second=(await readPortablePersonaWorkspace(db.pool,scope)).conversations.find(item=>item.status==="PENDING");
+  assert.equal(second?.kind,"GIMMICK_PITCH");
+  assert.equal(second?.observedMatchShows,3);
+  assert.equal(second?.averageCrowd,45);
+  assert.notEqual(second?.conversationId,thread.conversationId);
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_backstage_thread_archives","ppw_backstage_promotion_trust",
-    "ppw_backstage_requests","ppw_completed_show_matches","ppw_completed_shows",
+    "ppw_backstage_requests","ppw_completed_show_segments","ppw_completed_show_matches","ppw_completed_shows",
     "ppw_card_slots","ppw_booking_drafts","ppw_ledger_events","ppw_command_receipts",
     "ppw_contracts","ppw_people","ppw_promotion_controls","ppw_memberships",
     "ppw_promotions"])await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);

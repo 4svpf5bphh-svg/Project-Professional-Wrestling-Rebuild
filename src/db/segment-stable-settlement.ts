@@ -7,7 +7,7 @@ import type {SqlRows} from "./world-operations.js";
 import type {SegmentCrowdContext} from "../simulation/legacy/segment-crowd.js";
 import type {CompletedSegmentReceipt} from "../domain/completed-show-receipt.js";
 import {factionWarTensionWeeks} from "../domain/faction-development.js";
-import {recentFactionEvidenceSql} from "./faction-development.js";
+import {recentFactionEvidenceSql,invalidateFutureFactionWars} from "./faction-development.js";
 type Scope={worldId:string;promotionId:string;year:number;week:number;showId:string};
 type Move={stableId:string;personId:string;slotId:string;kind:string;action:"ADD"|"REMOVE";
  coupActorId?:string;coupCrowd?:number};
@@ -100,6 +100,7 @@ export async function settleCertifiedStableStories(
    stable_id:move.stableId,person_id:move.personId,
   })))]);
   if(updated.length!==leaving.length)throw new Error("Scripted stable exit was not settled");
+  await invalidateFutureFactionWars(tx,scope,weekIndex,leaving.map(move=>move.personId));
  }
  const coups=leaving.filter(move=>leaders.has(move.personId)&&move.coupActorId&&move.coupCrowd!==undefined);
  if(coups.length)await tx.query(`

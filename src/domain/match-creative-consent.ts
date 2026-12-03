@@ -61,7 +61,8 @@ export function buildCreativeConcerns(showId:string,promotionId:string,
  }
  return found;
 }
-export function creativeDecisionScore(c:CreativeContract,reason:CreativeReason):number{
+export function creativeDecisionScore(c:CreativeContract,reason:CreativeReason,
+ context?:{cleanDefeat:boolean}):number{
  if(!Number.isFinite(c.morale)||!Number.isFinite(c.fatigue)||
   !c.priorities||!Number.isFinite(c.priorities.loyalty)||
   !Number.isFinite(c.priorities.role))
@@ -69,13 +70,17 @@ export function creativeDecisionScore(c:CreativeContract,reason:CreativeReason):
  const importance=["MAIN_EVENT","SPECIAL_ATTRACTION"].includes(c.roleExpectation)?13:
   c.roleExpectation==="UPPER_CARD"?8:3;
  const protectedLoss=reason==="PROTECTED_LOSS";
+ // Full approval also covers being asked to put someone over. No new veto.
+ const fullApprovalDefeat=reason==="MATCH_APPROVAL"&&context?.cleanDefeat===true;
+ const losing=protectedLoss||fullApprovalDefeat;
  const traits=wrestlerTraits(c.personId);
  const tendency=(traits.includes("COMPANY_SOLDIER")?1.5:0)+
-  (protectedLoss&&traits.includes("HOTHEAD")?-2:0)+
-  (protectedLoss&&traits.includes("SPOTLIGHT_HUNGRY")?-1:0)+
-  (!protectedLoss&&traits.includes("WORKHORSE")?1:0);
+  (losing&&traits.includes("HOTHEAD")?-2:0)+
+  (losing&&traits.includes("SPOTLIGHT_HUNGRY")?-1:0)+
+  (!losing&&traits.includes("WORKHORSE")?1:0);
  const raw=67+(c.morale!-50)*.38+(c.priorities.loyalty-c.priorities.role)*.08-
-  c.fatigue!*.09-(protectedLoss?importance+13:importance*.45)+tendency;
+  c.fatigue!*.09-(protectedLoss?importance+13:importance*.45)+tendency-
+  (fullApprovalDefeat?4+importance*.25:0);
  return Math.max(0,Math.min(100,Math.round(raw)));
 }
 export function creativeApprovalRequired(items:readonly CreativeConcern[]){

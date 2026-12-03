@@ -23,6 +23,7 @@ function fake(input:{members?:{stable_id:string;person_id:string}[];
    return (input.members??[{stable_id:"stable",person_id:"leader"}]) as unknown as T[];
   if(sql.includes("FROM ppw_contracts c"))
    return (input.contract===false?[]:[{person_id:"prospect"}]) as unknown as T[];
+  if(sql.includes("UPDATE ppw_booking_drafts"))return [] as T[];
   if(sql.includes("UPDATE ppw_stable_memberships"))return [
    {person_id:"leader"}] as unknown as T[];
   if(sql.includes("INSERT INTO ppw_stable_memberships"))return [
@@ -65,6 +66,9 @@ test("a certified expulsion removes the wrestler; optional beating victim is not
  assert.ok(update>=0);
  const moves=JSON.parse(db.params[update]![3] as string);
  assert.equal(moves[0].person_id,"leader");
+ const invalidation=db.calls.findIndex(x=>x.includes("UPDATE ppw_booking_drafts"));
+ assert.ok(invalidation>update);
+ assert.deepEqual(db.params[invalidation]!.slice(2),[3,["leader"]]);
 });
 test("full faction and conflicting membership do not rewrite a resolved result",async()=>{
  const full=fake({count:12});
