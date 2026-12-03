@@ -21,7 +21,8 @@ test("Ratings War settles all certified programmes atomically, keeps PPVs and re
    const episodes=[
     {show:"war-main",promotion:"promotion-0",day:2,crowd:88,rating:3.2,viewers:5392000},
     {show:"war-rival",promotion:"promotion-1",day:2,crowd:64,rating:2.5,viewers:4213000},
-    {show:"war-other-day",promotion:"promotion-2",day:3,crowd:90,rating:.07,viewers:118000}
+    {show:"war-other-day",promotion:"promotion-2",day:3,crowd:90,rating:.07,viewers:118000},
+    {show:"war-ai",promotion:"promotion-4",day:2,crowd:60,rating:2.4,viewers:4044000}
    ];
    for(const x of episodes){
     await tx.query(`INSERT INTO ppw_booking_drafts
@@ -57,12 +58,12 @@ test("Ratings War settles all certified programmes atomically, keeps PPVs and re
      30000,80000,80000,'PPV',420000)`,[world]);
   });
   const once=await withWorldTransaction(db.pool,tx=>settleRatingsWarWorldWeek(tx,world,1,1));
-  assert.equal(once.broadcasts,3);
-  assert.equal(once.contested,2);
-  assert.equal(once.changed,2);
+  assert.equal(once.broadcasts,4);
+  assert.equal(once.contested,3);
+  assert.equal(once.changed,3);
   assert.equal(once.highlights.length,1);
   assert.equal(once.highlights[0]!.promotionId,"promotion-0");
-  assert.equal(once.highlights[0]!.rivalName,"Promotion 1");
+  assert.equal(once.highlights[0]!.rivalName,"rival broadcasts");
   type Row={show_id:string;audience_format:string;tv_household_rating:string|null;
    ratings_war_base_rating:string|null;ratings_war_opponents:number|null;
    estimated_viewers:string|null;ratings_war_base_viewers:string|null;
@@ -74,9 +75,10 @@ test("Ratings War settles all certified programmes atomically, keeps PPVs and re
    FROM ppw_show_economics WHERE world_id=$1
    ORDER BY show_id`,[world]));
   const rows=await inspect(),byId=new Map(rows.map(x=>[x.show_id,x]));
-  assert.ok(Number(byId.get("war-main")!.tv_household_rating)>3.2);
+  assert.equal(Number(byId.get("war-main")!.tv_household_rating),3.5);
   assert.ok(Number(byId.get("war-rival")!.tv_household_rating)<2.5);
-  assert.equal(byId.get("war-main")!.ratings_war_opponents,1);
+  assert.ok(Number(byId.get("war-ai")!.tv_household_rating)<2.4);
+  assert.equal(byId.get("war-main")!.ratings_war_opponents,2);
   assert.equal(byId.get("war-other-day")!.ratings_war_opponents,0);
   assert.equal(Number(byId.get("war-other-day")!.tv_household_rating),.07);
   assert.equal(Number(byId.get("war-main")!.ratings_war_base_rating),3.2);
@@ -87,6 +89,17 @@ test("Ratings War settles all certified programmes atomically, keeps PPVs and re
   const twice=await withWorldTransaction(db.pool,tx=>settleRatingsWarWorldWeek(tx,world,1,1));
   assert.deepEqual(twice,once);
   assert.deepEqual(await inspect(),rows,"Reruns never re-transfer the same viewers");
+  // Simulate this week having already been published under the old pairwise rule.
+  await withWorldTransaction(db.pool,tx=>tx.query(`
+   UPDATE ppw_show_economics e
+   SET tv_household_rating=legacy.rating,estimated_viewers=legacy.viewers
+   FROM (VALUES ('war-main',3.8,6404000),('war-rival',2.2,3707000),('war-ai',2.1,3538000))
+    AS legacy(show_id,rating,viewers)
+   WHERE e.world_id=$1 AND e.show_id=legacy.show_id`,[world]));
+  const archived=await inspect();
+  const replay=await withWorldTransaction(db.pool,tx=>settleRatingsWarWorldWeek(tx,world,1,1));
+  assert.equal(replay.highlights[0]!.gain,.6);
+  assert.deepEqual(await inspect(),archived,"New settlement must preserve historical ratings and viewers");
   const owner=world+"-owner";
   const projected=[];
   for(const [i,reach] of [36,37,40,45,51].entries()){

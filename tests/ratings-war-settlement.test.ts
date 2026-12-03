@@ -51,10 +51,41 @@ test("a crowded ratings night remains zero sum, capped and deterministic",()=>{
  assert.equal(out.reduce((sum,x)=>sum+x.estimatedViewers,0),input.reduce((sum,x)=>sum+x.estimatedViewers,0));
  for(const x of out){
   assert.ok(Math.abs(x.change)<=Math.floor(Math.round(x.baseRating*100)/5)/100);
+  assert.ok(Math.abs(x.change)<=.30);
   assert.equal(x.opponents,11);
   assert.ok(x.householdRating>=0);
  }
  assert.deepEqual(projectRatingsWarWeek([...input].reverse()),out);
+});
+
+test("one slot loss is shared by two tied leaders without charging the trailing show twice",()=>{
+ const input=[e("first","a",5,20,5),e("third","c",5,20,3),e("second","b",5,20,5)];
+ const out=projectRatingsWarWeek(input);
+ assert.deepEqual(out.map(x=>x.change),[.15,.15,-.30]);
+ assert.deepEqual(out.map(x=>x.opponents),[2,2,2]);
+ assert.equal(out[0]!.estimatedViewers-input[0]!.estimatedViewers,
+  out[1]!.estimatedViewers-input[2]!.estimatedViewers);
+ assert.equal(out.reduce((sum,x)=>sum+x.estimatedViewers,0),
+  input.reduce((sum,x)=>sum+x.estimatedViewers,0));
+ for(const first of input){
+  const rest=input.filter(x=>x!==first);
+  assert.deepEqual(projectRatingsWarWeek([first,...rest]),out);
+  assert.deepEqual(projectRatingsWarWeek([first,...rest.reverse()]),out);
+ }
+});
+
+test("slot-wide ties are neutral and a station at the rating ceiling can receive only its remaining headroom",()=>{
+ const tied=projectRatingsWarWeek([e("one","a",3,20,3),e("two","b",3,20,3),e("three","c",3,20,3)]);
+ assert.deepEqual(tied.map(x=>x.change),[0,0,0]);
+ assert.deepEqual(tied.map(x=>x.opponents),[2,2,2]);
+
+ const input=[e("one","a",3,20,9.99),e("two","b",3,20,5),e("three","c",3,20,3)];
+ const out=projectRatingsWarWeek(input);
+ assert.equal(out[0]!.householdRating,10);
+ assert.equal(out[0]!.change,.01);
+ assert.equal(out.reduce((sum,x)=>sum+Math.round(x.change*100),0),0);
+ assert.equal(out.reduce((sum,x)=>sum+x.estimatedViewers,0),
+  input.reduce((sum,x)=>sum+x.estimatedViewers,0));
 });
 test("malformed broadcasts, duplicate companies and unbounded worlds fail closed",()=>{
  assert.throws(()=>projectRatingsWarWeek([e("one","p",1,20,1),e("two","p",1,20,2)]),/Invalid/);

@@ -8,3 +8,7 @@ Depends on accepted PC2. Expand existing broadcaster catalogues, sealed markets,
 Gate: authentic two-human plus AI signed multi-week rival Friday/Wednesday seasons, three-competitor pure fixtures, 0.01 conservation/ties, sealed right-to-respond and reversed submission, expiry/counteroffer/cancellation, loans/return/invasion/joint show with exact accounting and privacy, historical terms unchanged. Matched 13/52/156-week recruitment/economics across tiers; quantify expected and worst-case transfer/writes. Report proposed design/eligibility changes for owner decision.
 
 - [ ] During PC3 partnership expansion, allow optional PC1 psychology only once both promoters can inspect and approve every tempo, directive and after-bell beat under exact immutable joint consent. Keep the existing restriction until that complete journey is proven.
+
+### 3A settlement checkpoint — 2026-12-03
+
+A single slot evaluation allocates each broadcast up to 0.30 points or 20% of baseline, whichever is lower. Integer traction retains the established two-show verdict, and a proportional split conserves audience in crowded slots. Stable promotion IDs break remainders at the smallest unit. Archived settlements retain their original receipts on replay. Three-show, tie, ceiling, reversed order, PPV separation and signed-day regressions passed. Prospective offer options, earned confidence and signed gameplay verification are still open.

@@ -17,16 +17,28 @@ export interface RatingsWarResult{
 }
 const units=(rating:number)=>Math.round(rating*100);
 const safe=(x:number)=>Number.isFinite(x);
-const byId=(a:{promotionId:string;showId:string},b:{promotionId:string;showId:string})=>
- a.promotionId.localeCompare(b.promotionId)||a.showId.localeCompare(b.showId);
+const byPromotion=(a:RatingsWarEpisode,b:RatingsWarEpisode)=>
+ a.promotionId<b.promotionId?-1:a.promotionId>b.promotionId?1:0;
+
+function apportion(total:number,weights:readonly number[]):number[]{
+ if(total===0)return weights.map(()=>0);
+ const weightSum=weights.reduce((sum,weight)=>sum+weight,0);
+ const shares=weights.map((weight,index)=>{
+  const numerator=total*weight;
+  return {index,amount:Math.floor(numerator/weightSum),remainder:numerator%weightSum};
+ });
+ const unallocated=total-shares.reduce((sum,share)=>sum+share.amount,0);
+ // Exact fractional ties use the already sorted promotion IDs.
+ const remainderOrder=[...shares].sort((a,b)=>b.remainder-a.remainder||a.index-b.index);
+ for(const share of remainderOrder.slice(0,unallocated))share.amount++;
+ return shares.map(share=>share.amount);
+}
 /** Fans can switch programmes during genuinely overlapping broadcasts;
  * general league rankings from different days are NOT direct competition.
  *
- * The winner of each on-air pairing may gain up to 0.3 household rating
- * points from the loser, never more than 20% of either side's baseline
- * audience over the entire week. Equal traction means no redistribution.
- * Transfer whole hundredths of a rating point and the same viewer count
- * between both broadcasts.
+ * A programme can gain or lose up to 0.30 household rating points once
+ * per slot, bounded by 20% of its baseline and the rating range. Ratings
+ * settle in whole hundredths and the slot conserves its original viewer count.
  */
 export function projectRatingsWarWeek(episodes:readonly RatingsWarEpisode[]):RatingsWarResult[]{
  if(episodes.length>128)throw new Error("Ratings War exceeds bounded World promotion population");
@@ -43,50 +55,49 @@ export function projectRatingsWarWeek(episodes:readonly RatingsWarEpisode[]):Rat
    throw new Error("Invalid certified Ratings War episode");
   seen.add(e.promotionId);
  }
- const ordered=[...episodes].sort(byId);
- const map=new Map(ordered.map(e=>[e.promotionId,{
-  episode:e,raw:units(e.householdRating),delta:0,
-  losses:0,gains:0,viewers:e.estimatedViewers,opponents:0
- }]));
+ const ordered=[...episodes].sort(byPromotion).map(episode=>({
+  episode,rating:units(episode.householdRating),change:0,
+  viewers:episode.estimatedViewers,opponents:0
+ }));
  const slots=new Map<string,typeof ordered>();
  for(const e of ordered){
-  if(e.hour===null)continue; // A verified off-slot TV show cannot win a scheduled audience clash.
-  const key=e.day+":"+e.hour;
+  const {day,hour}=e.episode;
+  if(hour===null)continue;
+  const key=day+":"+hour;
   const members=slots.get(key)??[];members.push(e);slots.set(key,members);
  }
  for(const slot of slots.values()){
-  if(slot.length<2)continue;
-  // Signed broadcasting and chosen show-day jointly determine a clash.
-  // Sorting gives the same result for every submitted-show resolution order.
-  const pairs:{first:RatingsWarEpisode;second:RatingsWarEpisode;diff:number}[]=[];
-  for(let i=0;i<slot.length;i++)for(let j=i+1;j<slot.length;j++){
-   const a=slot[i]!,b=slot[j]!;
-   const score=(e:RatingsWarEpisode)=>units(e.householdRating)*.4+
-    Math.round((e.crowdResponse-65)/5);
-   pairs.push({first:a,second:b,diff:score(a)-score(b)});
+  const count=slot.length;
+  if(count<2)continue;
+  // Traction in fifths of the original score keeps the verdict exact.
+  const traction=slot.map(x=>2*x.rating+5*Math.round((x.episode.crowdResponse-65)/5));
+  const totalTraction=traction.reduce((sum,score)=>sum+score,0);
+  const gainCapacity:number[]=[],lossCapacity:number[]=[];
+  for(const [index,broadcast] of slot.entries()){
+   broadcast.opponents=count-1;
+   // Twice the distance from the slot mean gives the original gap for two shows.
+   const margin=2*(traction[index]!*count-totalTraction);
+   const capacity=Math.abs(margin)<20*count?0:
+    Math.min(30,Math.floor(broadcast.rating/5),10*Math.ceil(Math.abs(margin)/(80*count)));
+   gainCapacity.push(margin>0?Math.min(capacity,1000-broadcast.rating):0);
+   lossCapacity.push(margin<0?capacity:0);
   }
-  for(const e of slot)map.get(e.promotionId)!.opponents=slot.length-1;
-  pairs.sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff)||
-   byId(a.first,b.first)||byId(a.second,b.second));
-  for(const pair of pairs){
-   if(Math.abs(pair.diff)<4)continue;
-   const winning=map.get((pair.diff>0?pair.first:pair.second).promotionId)!;
-   const losing=map.get((pair.diff>0?pair.second:pair.first).promotionId)!;
-   const loseBudget=Math.max(0,Math.floor(losing.raw/5))-losing.losses;
-   const gainBudget=Math.max(0,Math.floor(winning.raw/5))-winning.gains;
-   const transfer=Math.min(30,10*Math.ceil(Math.abs(pair.diff)/16),loseBudget,gainBudget);
-   if(transfer<=0)continue;
-   losing.delta-=transfer;losing.losses+=transfer;
-   winning.delta+=transfer;winning.gains+=transfer;
-   const viewers=Math.min(losing.viewers,estimateViewersForRating(transfer/100));
-   losing.viewers-=viewers;winning.viewers+=viewers;
+  const transfer=Math.min(gainCapacity.reduce((sum,n)=>sum+n,0),lossCapacity.reduce((sum,n)=>sum+n,0));
+  if(transfer===0)continue;
+  const gains=apportion(transfer,gainCapacity);
+  const losses=apportion(transfer,lossCapacity);
+  const viewersLost=slot.map((broadcast,index)=>
+   Math.min(broadcast.viewers,estimateViewersForRating(losses[index]!/100)));
+  const viewersGained=apportion(viewersLost.reduce((sum,n)=>sum+n,0),gains);
+  for(const [index,broadcast] of slot.entries()){
+   broadcast.change=gains[index]!-losses[index]!;
+   broadcast.viewers+=viewersGained[index]!-viewersLost[index]!;
   }
  }
- return ordered.map(e=>{
-  const result=map.get(e.promotionId)!;
-  return {showId:e.showId,promotionId:e.promotionId,
-   householdRating:(result.raw+result.delta)/100,estimatedViewers:result.viewers,
-   baseRating:e.householdRating,baseViewers:e.estimatedViewers,
-   opponents:result.opponents,change:result.delta/100};
- });
+ return ordered.map(({episode,rating,change,viewers,opponents})=>({
+  showId:episode.showId,promotionId:episode.promotionId,
+  householdRating:(rating+change)/100,estimatedViewers:viewers,
+  baseRating:episode.householdRating,baseViewers:episode.estimatedViewers,
+  opponents,change:change/100
+ }));
 }
