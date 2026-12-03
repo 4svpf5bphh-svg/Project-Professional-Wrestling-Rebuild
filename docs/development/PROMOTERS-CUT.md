@@ -8,8 +8,8 @@ PPW is a premium iPhone-first promotion management game: meaningful booking, org
 | Phase | Deliverable | Brief | State |
 |---|---|---|---|
 | PC0 | Final Edition: reliability, polish and M17 release readiness | [PC0](promoters-cut/00-reliability.md) | Released (PR #159) |
-| PC1 | The Art of Booking: psychology, production, audience and story payoffs | [PC1](promoters-cut/01-booking.md) | Active on promoters-cut/01-booking |
-| PC2 | Behind the Curtain: personalities, curveballs, character and factions | [PC2](promoters-cut/02-backstage.md) | Queued |
+| PC1 | The Art of Booking: psychology, production, audience and story payoffs | [PC1](promoters-cut/01-booking.md) | Released (PR #160) |
+| PC2 | Behind the Curtain: personalities, curveballs, character and factions | [PC2](promoters-cut/02-backstage.md) | Active on promoters-cut/02-backstage |
 | PC3 | The Wrestling Wars: broadcast, contracts, counter-programming, diplomacy | [PC3](promoters-cut/03-industry.md) | Queued |
 | PC4 | Building a Dynasty: titles, traditions, development and season stakes | [PC4](promoters-cut/04-dynasty.md) | Queued |
 | PC5 | Wrestling Immortalised: results, history, editorial and mobile polish | [PC5](promoters-cut/05-legacy.md) | Queued |

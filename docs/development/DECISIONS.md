@@ -61,3 +61,7 @@ PC0 independently accepted and owner-authorised release verified. PC1 now active
 
 ## PC1 refinement design
 Use a continuous weighted crowd fit for distinctive blends, retaining default balanced market response and eight-week transition. Forecast using certified recent PPVs and final-two-match stakes rather than promising results. New weighting awaits measured acceptance. No change to provider policy.
+
+
+## 2026-12-03 — PC1 release and PC2 active phase
+Owner approved specified branch deletion and PC1 release after integrated verification and populated rehearsal. Earlier long-season and workload evidence is not exact-refined evidence; preserve limitation and include released behavior in next regression. Existing PC2 design brief and calibration gates remain binding. No new scope or live authority. PC2 active on `promoters-cut/02-backstage` from `41d07f6d1fecd92afee217bad914610e69eb7b59`.
