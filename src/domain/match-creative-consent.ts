@@ -1,5 +1,6 @@
 import {createHash} from "node:crypto";
 import {normalizeBookableMatch,type BookableMatch} from "./bookable-match.js";
+import {wrestlerTraits} from "./wrestler-personality.js";
 export type CreativeRight="NONE"|"CONSULTATION"|"PROTECTED_FINISHES"|"FULL_APPROVAL";
 export type CreativeReason="CONSULTATION_REQUESTED"|"PROTECTED_LOSS"|"MATCH_APPROVAL";
 export type CreativeDecision="APPROVED"|"DECLINED"|"NOT_REQUESTED";
@@ -68,8 +69,13 @@ export function creativeDecisionScore(c:CreativeContract,reason:CreativeReason):
  const importance=["MAIN_EVENT","SPECIAL_ATTRACTION"].includes(c.roleExpectation)?13:
   c.roleExpectation==="UPPER_CARD"?8:3;
  const protectedLoss=reason==="PROTECTED_LOSS";
+ const traits=wrestlerTraits(c.personId);
+ const tendency=(traits.includes("COMPANY_SOLDIER")?1.5:0)+
+  (protectedLoss&&traits.includes("HOTHEAD")?-2:0)+
+  (protectedLoss&&traits.includes("SPOTLIGHT_HUNGRY")?-1:0)+
+  (!protectedLoss&&traits.includes("WORKHORSE")?1:0);
  const raw=67+(c.morale!-50)*.38+(c.priorities.loyalty-c.priorities.role)*.08-
-  c.fatigue!*.09-(protectedLoss?importance+13:importance*.45);
+  c.fatigue!*.09-(protectedLoss?importance+13:importance*.45)+tendency;
  return Math.max(0,Math.min(100,Math.round(raw)));
 }
 export function creativeApprovalRequired(items:readonly CreativeConcern[]){

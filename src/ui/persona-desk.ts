@@ -1004,6 +1004,15 @@ export function mountPersonaDesk(root:HTMLElement,
    }));
   }
   const persona=view.persona;
+  if(pane==="PROFILE"&&view.backstageProfile){
+   const profile=el("section","ppw-persona-active");
+   profile.append(el("h2","","Backstage profile"),
+    el("p","",view.backstageProfile.traits.join(" · ")));
+   if(view.backstageProfile.ambition)profile.append(
+    el("h3","",view.backstageProfile.ambition.label),
+    el("p","ppw-muted",view.backstageProfile.ambition.detail));
+   root.append(profile);
+  }
   if(persona){
   const live=el("section","ppw-persona-active");
   live.append(el("span","ppw-eyebrow","CURRENT CHARACTER"),

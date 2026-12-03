@@ -1,4 +1,5 @@
-import {personalityContractAdjustment,type WrestlerPersonality} from "./wrestler-personality.js";
+import {ambitionOfferAdjustment,personalityContractAdjustment,wrestlerCareerAmbition,wrestlerTraits,
+ type WrestlerPersonality,type WrestlerTrait} from "./wrestler-personality.js";
 
 /** Port of original packages/sim-core/src/contracts.ts and creative-control.ts.
  * Operates on person-scoped relational rows; never loads or mutates a World blob.
@@ -168,7 +169,7 @@ function randomUtility(seed:string):number{
 }
 export function offerUtility(p:PersonEconomics,t:OfferTerms,context:{
  tier:string;mediaReach:number;hasPriorRelationship:boolean;trust:number;seed:string;offerId:string;
- personality?:WrestlerPersonality;
+ personality?:WrestlerPersonality;personId?:string;
 }):number{
  requireEconomics(p);
  const market=Math.max(1,marketWeeklyValue(p));
@@ -192,7 +193,16 @@ export function offerUtility(p:PersonEconomics,t:OfferTerms,context:{
  const rights=Math.round(bonus*credibility*termCred*10)/10;
  const personality=context.personality?personalityContractAdjustment(context.personality,
   context.trust,context.hasPriorRelationship,ROLES[t.roleExpectation],base):0;
- return Math.round((raw+rights+personality+(randomUtility(context.seed+":"+context.offerId+":utility")*6-3))*10)/10;
+ const traits:readonly WrestlerTrait[]=context.personId?wrestlerTraits(context.personId):[];
+ const ambition=context.personId?wrestlerCareerAmbition(traits,{
+  stage:p.careerStage,recognition:p.recognition,fatigue:p.fatigue,
+ }):null;
+ const ambitionBonus=ambitionOfferAdjustment(ambition,{role:ROLES[t.roleExpectation],
+  reach:context.mediaReach,money,termWeeks:t.termWeeks,
+  exclusive:t.family==="EXCLUSIVE",guaranteed:t.weeklyGuarantee>0});
+ const moneyPreference=traits.includes("MERCENARY")?(money-50)*.015:0;
+ return Math.round((raw+rights+personality+ambitionBonus+moneyPreference+
+  (randomUtility(context.seed+":"+context.offerId+":utility")*6-3))*10)/10;
 }
 
 /** Original DATES_ADDENDUM branch of evaluateContractOffer: incremental cash

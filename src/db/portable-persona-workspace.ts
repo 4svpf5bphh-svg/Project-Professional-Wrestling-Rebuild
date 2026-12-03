@@ -1,4 +1,5 @@
-import {wrestlerPersonality} from "../domain/wrestler-personality.js";
+import {careerAmbitionNotes,wrestlerCareerAmbition,wrestlerPersonality,wrestlerTraits,
+ wrestlerTraitLabels} from "../domain/wrestler-personality.js";
 import {plannedPromiseBookingSql,titlePromiseTargetSql} from "./backstage-promise-sql.js";
 import {managementProgrammeSql} from "./backstage-management-programme.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
@@ -40,10 +41,10 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
   const roster=await tx.query<{person_id:string;name:string;
    portable_gimmick_id:string|null;morale:number|null;
    momentum:number|null;career_stage:string|null;status:string;
-   fatigue:number|null;is_current:boolean}>([
+   fatigue:number|null;recognition:number|null;is_current:boolean}>([
    "WITH current_roster AS (",
    "SELECT DISTINCT p.person_id,p.name,p.portable_gimmick_id,p.morale,",
-   "p.momentum,p.career_stage,p.status,p.fatigue,true AS is_current",
+   "p.momentum,p.career_stage,p.status,p.fatigue,p.recognition,true AS is_current",
    "FROM ppw_people p JOIN ppw_contracts c",
    "ON c.world_id=p.world_id AND c.person_id=p.person_id",
    // An injured signed wrestler is still on the manager's roster and must
@@ -61,11 +62,11 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    "GROUP BY r.person_id ORDER BY last_contact DESC,r.person_id LIMIT 51",
    "), former_roster AS (",
    "SELECT p.person_id,p.name,p.portable_gimmick_id,p.morale,p.momentum,",
-   "p.career_stage,p.status,p.fatigue,false AS is_current FROM former_ids old JOIN ppw_people p",
+   "p.career_stage,p.status,p.fatigue,p.recognition,false AS is_current FROM former_ids old JOIN ppw_people p",
    "ON p.world_id=$1 AND p.person_id=old.person_id",
    "), combined AS (SELECT * FROM current_roster UNION ALL",
    "SELECT * FROM former_roster)",
-   "SELECT person_id,name,portable_gimmick_id,morale,momentum,career_stage,status,fatigue,is_current",
+   "SELECT person_id,name,portable_gimmick_id,morale,momentum,career_stage,status,fatigue,recognition,is_current",
    "FROM combined ORDER BY is_current DESC,name,person_id LIMIT 552"
   ].join(" "),[s.worldId,s.promotionId,now]);
   if(roster.length>550)throw new Error("Too many Backstage contacts");
@@ -266,7 +267,15 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    ") recent ORDER BY occurred_week_index DESC,source_id DESC LIMIT 13"
   ].join(" "),[s.worldId,s.promotionId,selected,now]);
   const reference=wrestlerIdentityReference(wrestler.name);
+  const traits=wrestlerTraits(selected);
+  const ambition=wrestlerCareerAmbition(traits,{
+   stage:wrestler.career_stage,recognition:wrestler.recognition,fatigue:wrestler.fatigue,
+  });
   return {roster:listed,...mailPayload,personId:selected,personName:wrestler.name,
+   backstageProfile:wrestler.is_current?{
+    traits:traits.map(trait=>wrestlerTraitLabels[trait]),
+    ambition:ambition?careerAmbitionNotes[ambition]:null,
+   }:undefined,
    persona,revision:current[0]?.revision??0,
    memories:memories.map(m=>({kind:m.kind,sourceId:m.source_id,
     weekIndex:m.occurred_week_index,importance:m.importance,

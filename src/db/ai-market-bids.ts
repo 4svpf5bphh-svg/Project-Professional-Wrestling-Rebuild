@@ -161,7 +161,7 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
     const terms=packages.find(t=>t.dateEntitlement>0&&affordable(club,t)&&
      !canAcceptTerms(p,t,candidate.commitments,week)&&offerUtility(p,t,{
       tier:club.tier,mediaReach:club.reach,trust:50,hasPriorRelationship:!!incumbent,seed,offerId:id,
-      personality:wrestlerPersonality(candidate.person_id)})>=48);
+      personality:wrestlerPersonality(candidate.person_id),personId:candidate.person_id})>=48);
     return terms?{offer_id:id,person_id:candidate.person_id,promotion_id:club.promotion_id,
      source_contract_id:incumbent?.contractId??null,terms,ai_bundle_id:bundleId}:null;
    }catch(error){
