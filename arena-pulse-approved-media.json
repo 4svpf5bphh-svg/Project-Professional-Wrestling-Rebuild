@@ -50,5 +50,89 @@
   "apps/web/public/cinematics/retirement.mp4": {
     "bytes": 535229,
     "sha256": "0055b3b4298437f98a5d837621d37d8d68301092ec70dbebbd0d3407b9e4b4ed"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/boardroom.webp": {
+    "bytes": 124394,
+    "sha256": "1ba79b2114a0b8076b3f5b3d94df743c35904c41b6a4fccdcc7257a93cd9ef39"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/championship-unification.webp": {
+    "bytes": 174336,
+    "sha256": "9a856b89093be1758c276ad2e220f4472344487a72a751b23d92cb2342f4932d"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/contract-desk.webp": {
+    "bytes": 103740,
+    "sha256": "977a48f1b92d32266379dff026678253a8808a492a12c5d3afa3218e60c2878e"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/developmental-dojo.webp": {
+    "bytes": 110560,
+    "sha256": "43330a4a15ca76e4e075b3ef7aae590bf26da02b762884ad4827ce145b3965ea"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/era-spectacle.webp": {
+    "bytes": 70438,
+    "sha256": "7c79acbb620713900ba10b282325c0455506b2b3e7051a5662e565c034ffe2aa"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/era-stars.webp": {
+    "bytes": 46814,
+    "sha256": "5de9ae002f8111ef4eaf37545c473a49b3d5c9c15d9ed32251dabecc031de25f"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/era-stories.webp": {
+    "bytes": 58836,
+    "sha256": "2edce7e3f43e2823f61471c5f9b4c5f4aedd09f87a6a4229bbc85fcf21def911"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/era-technique.webp": {
+    "bytes": 44420,
+    "sha256": "5d55a37a536767dc8b341e2db2f2de10ee7806572c317406fa36eadba331fed4"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/news-departure.webp": {
+    "bytes": 12396,
+    "sha256": "0e1bd68e9eaad8e5819f5c59a34c897be4433b67b46aa3b8baae147cba6cdfa5"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/news-dirt-sheets.webp": {
+    "bytes": 17316,
+    "sha256": "72d1337708042d3aca8f8732d3f7c85653b936757129093e7cb026216c5f1667"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/news-hot-tag.webp": {
+    "bytes": 12714,
+    "sha256": "2be50acb14edd0fb02f6ff45746703ea33e689479f33da6881bf79389b3be075"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/news-industry-news.webp": {
+    "bytes": 13318,
+    "sha256": "afc0978225e7d9457c478dfba41527c01522d9600242b35e66a1fa71ccc594f4"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/news-injury-update.webp": {
+    "bytes": 10762,
+    "sha256": "701e9d47eb34bfaf6756b2e5214a019d9e6193c3ad3bff7314991f42593e5477"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/news-press-room.webp": {
+    "bytes": 12728,
+    "sha256": "1180fa9686ea021d6c83f9af9808c2b9d32d9bae9a7efb607cd3ef280d24f1bd"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/news-programme-update.webp": {
+    "bytes": 14720,
+    "sha256": "275fa5a4d554e57f7b25d5c4d0293dabaf9dd984de49b5a32eda0698adb225f5"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/news-ratings-war.webp": {
+    "bytes": 10696,
+    "sha256": "7358d30aa701128a1814b39678c3ffe64ff3a6591d47d7be1e8f7054d8330d3d"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/news-return.webp": {
+    "bytes": 11938,
+    "sha256": "4f89699637300f4ca0d2ec3a9ad77d0572544f690fc44d62b0fd6785e33de48c"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/news-signing.webp": {
+    "bytes": 11974,
+    "sha256": "ccf751f870c58cbfed94b77bc9b82ce0aee86c931803dcac39efa8aeb489a798"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/news-title-news.webp": {
+    "bytes": 21088,
+    "sha256": "db4989402b57c2df26e52c0b22098ee01fed2ecf24633a464b8990f75e6674d8"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/news-wire.webp": {
+    "bytes": 15286,
+    "sha256": "ca154f30b3f3a0daf15b99197a6e1e597e9ba7b25dc95a1db212586c8f7a27d2"
+  },
+  "apps/web/public/branding/arena-pulse/legacy/tournaments.webp": {
+    "bytes": 103938,
+    "sha256": "2e61ae9039976fb46e471a1df59844efe386fda1acfc40d5492b1acf6279cde2"
   }
 }

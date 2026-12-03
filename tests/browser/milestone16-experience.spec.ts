@@ -367,7 +367,7 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    expect((await call(crown,"overview")).promotion.weeklyRecap).toMatchObject({week:7,shows:[]});
    await page.goto(host.origin+"/#/home");await page.reload();
    await deck.getByRole("button",{name:"Read recap"}).click();
-   await expect(deck.getByText("Your promotion had no show this week.")).toBeVisible();
+   await expect(deck.getByText("Your promotion went dark this week.")).toBeVisible();
    await capture("dark-week",".ppw-weekly-recap");
    expect(host.providerRequests).toBe(0);
   }finally{

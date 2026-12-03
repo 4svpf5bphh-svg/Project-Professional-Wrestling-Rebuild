@@ -8,9 +8,9 @@ import assert from "node:assert/strict";
 const root=resolve(process.argv.find(a=>a.startsWith("--root="))?.slice(7)??process.cwd());
 const dist=process.argv.includes("--dist");
 const manifest=JSON.parse(await readFile(new URL("../arena-pulse-approved-media.json",import.meta.url),"utf8"));
-assert.equal(Object.keys(manifest).length,13,"The approved collection must contain six films and seven graphics");
+assert.equal(Object.keys(manifest).length,34,"The approved collection must contain six films and 28 graphics");
 const checks=Object.entries(manifest).map(([path,expected])=>{
- assert.match(path,/^apps\/web\/public\/(cinematics\/[a-z-]+\.mp4|branding\/arena-pulse\/[a-z-]+\.webp)$/);
+ assert.match(path,/^apps\/web\/public\/(cinematics\/[a-z-]+\.mp4|branding\/arena-pulse\/(?:legacy\/)?[a-z-]+\.webp)$/);
  assert.match(expected.sha256,/^[0-9a-f]{64}$/);
  assert.ok(Number.isSafeInteger(expected.bytes)&&expected.bytes>0);
  return [dist?path.replace("apps/web/public/","dist/web/"):path,expected];

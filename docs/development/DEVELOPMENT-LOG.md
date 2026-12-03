@@ -523,3 +523,10 @@ PC5 handover only; no application changes. Owner-approved art integration deferr
 ## 2026-12-03 — PC5A Ringside and weekly recap
 
 Parent `5c3de49e`. Added the recorded slot crowd curve and title, finale and private Gorilla markers. Match of the night uses the certified quarter-star rating with crowd and card order as tie breakers. The recap presents each show and its own results link, and retains private staff and joint-event shares. No changes to the database projection or provider dispatch. Typecheck, release build, 24 focused results and presentation tests and two additional marker/rating assertions passed. The signed two-manager journey reached the multi-event recap, where it exposed a stale contiguous-text check. The updated check asserts the same PPV and its specific results link. Signed rerun and final review pending.
+
+
+## 2026-12-03 — PC5 history, editorial, artwork and shell
+
+Parent `f211cba0`. The Record Book compares a selected rival in one World season using public certified TV results, best crowd, match and PPV figures, year-end honours and shared events. World Moments pages the Classic Match Vault independently. The four-read career dossier now adds tournament wins, first singles title, annual honours, retirement, breakthroughs and verified appearance milestones. Weekly News publishes unification and era context from existing settlement data. PPV issues and category art use the existing news read. All 21 owner-approved files matched the manifest and join the existing source/build integrity check. The Dojo has separate progress bars and the Contract Desk uses the approved artwork behind real labels and controls. Control Room now updates the shell date from its existing readiness response.
+
+The focused Ringside Chromium suite passed 48 cases, the history/news/mandate/interim set passed 22, and the updated history query passed its scoped PostgreSQL budget case. Later signed and full suites are required for final verification. No migration. Local and hosted verification use disposable data with provider calls disabled.

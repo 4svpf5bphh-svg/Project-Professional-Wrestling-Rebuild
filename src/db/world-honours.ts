@@ -289,7 +289,7 @@ export async function readWorldHeritage(pool:TransactionPool,
  * The same owner/membership trust boundary applies to every older page.
  */
 export async function readOlderWorldMoments(pool:TransactionPool,
- scope:WorldHeritageScope,cursor:WorldMomentCursor){
+ scope:WorldHeritageScope,cursor:WorldMomentCursor,classicOnly=false){
  if(!validHeritageScope(scope)||
   !cursor||!Number.isSafeInteger(cursor.year)||cursor.year<1||
   !Number.isSafeInteger(cursor.week)||cursor.week<1||cursor.week>52||
@@ -312,8 +312,9 @@ export async function readOlderWorldMoments(pool:TransactionPool,
    SELECT year,week,moment_key,kind,headline,description,promotion_name,show_id
    FROM ppw_world_moments WHERE world_id=$1
     AND (year,week,moment_key)<($2::integer,$3::integer,$4::text)
+    AND (NOT $5::boolean OR kind='CLASSIC')
    ORDER BY year DESC,week DESC,moment_key DESC LIMIT 41
-  `,[scope.worldId,cursor.year,cursor.week,cursor.key]);
+  `,[scope.worldId,cursor.year,cursor.week,cursor.key,classicOnly]);
   return {moments:rows.slice(0,40).map(momentFromRow),
    momentCursor:rows.length>40?{year:rows[39]!.year,
     week:rows[39]!.week,key:rows[39]!.moment_key}:null};

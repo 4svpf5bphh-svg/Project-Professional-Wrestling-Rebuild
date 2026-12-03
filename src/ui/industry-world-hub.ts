@@ -1,3 +1,6 @@
+import type {readRivalryLedger} from "../db/rivalry-ledger.js";
+import {rivalryLedgerPanel} from "./rivalry-ledger.js";
+import {legacyArtwork} from "./legacy-artwork.js";
 import {audienceTasteLabel} from "../domain/audience-reaction.js";
 import {clearLegendRevealPortal} from "./legend-reveal-portal.js";
 import type {PromoterRelationsPort} from "./promoter-relations.js";
@@ -54,9 +57,10 @@ export interface IndustryHubPort{
  legends?():Promise<LegendsVaultView>;
  legendSeen?(id:string):Promise<unknown>;
  collectLegend?(id:string):Promise<unknown>;
- olderMoments?(cursor:WorldMomentCursor):Promise<{
+ olderMoments?(cursor:WorldMomentCursor,classicOnly?:boolean):Promise<{
   moments:WorldHeritageView["moments"];momentCursor:WorldMomentCursor|null}>;
  rankings?():Promise<WorldRankingsView>;
+ rivalry?(rivalId:string,year:number):ReturnType<typeof readRivalryLedger>;
  careers?(search:string):Promise<WorldCareersView>;
  featured?(targetPromotionId:string):Promise<IndustryFeaturedView>;
  records?():Promise<PromotionRecordView>;
@@ -73,10 +77,27 @@ const btn=(label:string,fn:()=>void)=>{
  const x=el("button","ppw-industry-button",label) as HTMLButtonElement;
  x.type="button";x.onclick=fn;return x;
 };
+function editorialThumbnail(story:IndustryNewsView["stories"][number],desk:"HOT"|"OFFICIAL"|"DIRT"){
+ if(desk==="HOT")return legacyArtwork("news-hot-tag","HOT TAG illustration",true);
+ if(desk==="DIRT")return legacyArtwork("news-dirt-sheets","Dirt Sheets illustration",true);
+ const id=story.id;
+ const category=story.sourceKind==="TITLE"?"title-news":
+  id.startsWith("press:")?"press-room":
+  id.startsWith("signing:")?"signing":
+  id.startsWith("injury:")?"injury-update":
+  id.startsWith("return:")?"return":
+  id.startsWith("departure:")?"departure":
+  id.startsWith("programme:official:")?"programme-update":
+  id.startsWith("broadcast:clash:")?"ratings-war":
+  id.startsWith("industry:")?"industry-news":"wire";
+ const alt=category==="wire"?"PPW Wire":category.replaceAll("-"," ");
+ return legacyArtwork("news-"+category,alt+" illustration",true);
+}
 function industryEraPanel(eras:IndustryHubView["era"]){
  const week=(index:number)=>"Year "+(Math.floor(index/52)+1)+" · Week "+(index%52+1);
  const pane=el("details","ppw-industry-era") as HTMLDetailsElement;
  pane.append(el("summary","","Industry era · "+eras.current.name),
+  legacyArtwork("era-"+eras.current.trend.toLowerCase(),"Illustration for "+eras.current.name),
   el("p","","Current audiences lean toward "+audienceTasteLabel[eras.current.trend]+"."),
   el("p","ppw-industry-muted","Through "+week(eras.current.end)+" · "+
    (eras.current.climate>0?"Expanding event demand":"Tighter event demand")));
@@ -250,7 +271,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   root.append(section);
  }
  let records:PromotionRecordView|null=null,recordsBusy=false,recordsError="";
- let recordsTab:"MY"|"WORLD"|"SEARCH"="MY",division:"MEN"|"WOMEN"="MEN";
+ let recordsTab:"MY"|"WORLD"|"SEARCH"|"RIVALRY"="MY",division:"MEN"|"WOMEN"="MEN";
  let recordOrder:"WINS"|"MATCHES"|"RATING"="WINS";
  let rankings:WorldRankingsView|null=null,rankingBusy=false,rankingError="";
  let careerSearch="",careerResults:WorldCareersView|null=null,
@@ -286,6 +307,17 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
  let olderMoments:WorldHeritageView["moments"]=[],olderBusy=false,olderError="";
  let heritageYear:number|null=null,momentFilter="ALL";
  let moreMoments:WorldMomentCursor|null=null;
+ let classicMoments:WorldHeritageView["moments"]=[],classicCursor:WorldMomentCursor|null=null;
+ let classicLoaded=false,classicBusy=false,classicError="";
+ async function loadClassics(year:number){
+  if(!port.olderMoments||classicBusy||classicLoaded&&!classicCursor)return;
+  classicBusy=true;classicError="";render();
+  try{
+   const page=await port.olderMoments(classicCursor??{year:year+1,week:1,key:" "},true);
+   classicMoments.push(...page.moments);classicCursor=page.momentCursor;classicLoaded=true;
+  }catch(error){classicError=error instanceof Error?error.message:"The vault could not open.";}
+  finally{classicBusy=false;render();}
+ }
  async function loadOlderMoments(){
   if(!port.olderMoments||!moreMoments||olderBusy)return;
   olderBusy=true;olderError="";render();
@@ -367,6 +399,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   }catch(e){legendsError=e instanceof Error?e.message:"Card could not be collected";}
   finally{legendsBusy=false;render();}
  }
+ let rivalryPanel:HTMLElement|undefined;
  const loadRecords=async()=>{
   if(!port.records||recordsBusy||records)return;
   recordsBusy=true;recordsError="";render();
@@ -746,21 +779,33 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      card.append(detail);section.append(card);
     }
    }else{
-    section.append(el("p","hi-note","Only certified landmark events belong here. Filters apply to the loaded archive."));
-    const filters=el("div","hi-tabs");for(const [key,label] of [["ALL","All"],["TITLE","Title changes"],["CLASSIC","Classics"],["TURN","Turns"],["EVENT","Landmarks"]]){const b=btn(label,()=>{momentFilter=key;render();});b.setAttribute("aria-pressed",String(key===momentFilter));filters.append(b);}section.append(filters);
-    if(heritage&&![...heritage.moments,...olderMoments].some(x=>momentFilter==="ALL"||x.kind===momentFilter))section.append(el("p","ppw-industry-empty",
-     momentFilter==="ALL"?"The World hasn't recorded a landmark moment yet.":"No loaded moments match this filter."));
-    for(const moment of [...(heritage?.moments??[]),...olderMoments].filter(x=>momentFilter==="ALL"||x.kind===momentFilter)){
+    section.append(el("p","hi-note","Landmark matches, titles and turns from the World archives."));
+    const filters=el("div","hi-tabs");for(const [key,label] of [["ALL","All"],["TITLE","Title changes"],["CLASSIC","Classic Match Vault"],["TURN","Turns"],["EVENT","Landmarks"]]){const b=btn(label,()=>{
+     momentFilter=key;render();
+     if(key==="CLASSIC"&&!classicLoaded)void loadClassics(view!.year);
+    });b.setAttribute("aria-pressed",String(key===momentFilter));filters.append(b);}section.append(filters);
+    const vault=momentFilter==="CLASSIC"&&!!port.olderMoments;
+    const visible=(vault?classicMoments:[...(heritage?.moments??[]),...olderMoments])
+     .filter(x=>momentFilter==="ALL"||x.kind===momentFilter);
+    if((vault?classicLoaded:!!heritage)&&!visible.length)section.append(el("p","ppw-industry-empty",
+     vault?"No World classic has entered the vault yet.":"No moments in this part of the archive."));
+    for(const moment of visible){
      const card=el("article","ppw-heritage-moment");
      card.dataset.kind=moment.kind.toLowerCase();
      const date=el("span","hi-date","Y"+moment.year);date.append(el("b","","W"+moment.week));const copy=el("div","hi-moment-copy");copy.append(el("span","ppw-news-desk",({TITLE:"TITLE CHANGE",CLASSIC:"CLASSIC MATCH",TURN:"TURN",EVENT:"LANDMARK"}[moment.kind]??moment.kind)+" · "+moment.promotionName),el("strong","",moment.title),el("p","",moment.description));
      const company=view.promotions.find(x=>x.name===moment.promotionName);if(moment.showId&&company){const open=company.isYours&&port.openOwnResults?()=>port.openOwnResults?.(moment.showId):port.publicResults?()=>void readRivalResult(company.promotionId,moment.showId):null;if(open)copy.append(btn("Read linked report ↗",open));}card.append(date,copy);
      section.append(card);
     }
-    if(olderBusy)section.append(el("p","ppw-industry-muted","Turning back the World clock…"));
-    if(olderError)section.append(el("p","ppw-alert ppw-error",olderError),
+    if(vault){
+     if(classicBusy)section.append(el("p","ppw-industry-muted","Opening the Classic Match Vault…"));
+     if(classicError)section.append(el("p","ppw-alert ppw-error",classicError),
+      btn("Retry the vault",()=>void loadClassics(view!.year)));
+     else if(classicCursor&&!classicBusy)section.append(btn("Load older classics",()=>void loadClassics(view!.year)));
+    }
+    if(!vault&&olderBusy)section.append(el("p","ppw-industry-muted","Turning back the World clock…"));
+    if(!vault&&olderError)section.append(el("p","ppw-alert ppw-error",olderError),
      btn("Retry older moments",()=>void loadOlderMoments()));
-    if(moreMoments&&!olderBusy)section.append(btn("Load older World Moments",
+    if(!vault&&moreMoments&&!olderBusy)section.append(btn("Load older World Moments",
      ()=>void loadOlderMoments()));
    }
    root.append(section);
@@ -769,7 +814,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    section.append(el("h2","hi-sr","The Record Books"));
    const choice=el("div","ppw-industry-nav hi-tabs");
    for(const [key,label] of [["MY","My Promotion"],["WORLD","World Rankings"],
-    ["SEARCH","Find a Career"]] as const){
+    ["SEARCH","Find a Career"],["RIVALRY","Rivalry Ledger"]] as const){
+    if(key==="RIVALRY"&&!port.rivalry)continue;
     const control=btn(label,()=>{
      recordsTab=key;render();
      if(key==="MY")void loadRecords();
@@ -810,6 +856,11 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      item.append(el("strong","ppw-record-position",String(i+1).padStart(2,"0")),recordPortrait(w.name,w.personId),identity);
      if(port.openWrestler)item.append(btn("Dossier →",()=>port.openWrestler?.(w.personId)));
      section.append(item);
+    }
+   }else if(recordsTab==="RIVALRY"){
+    if(port.rivalry){
+     rivalryPanel??=rivalryLedgerPanel(view,port.rivalry);
+     section.append(rivalryPanel);
     }
    }else if(recordsTab==="WORLD"){
     section.append(el("p","ppw-industry-muted",
@@ -1024,6 +1075,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       if(!digest){digest=el("section","ppw-news-digest");digest.dataset.newsYear=String(story.year);digest.dataset.newsWeek=String(story.week);digest.append(el("h3","ppw-news-eyebrow","ELSEWHERE THIS WEEK"));section.append(digest);}
       const brief=item;brief.className="ppw-news-brief";
       brief.append(el("summary","ppw-news-story-title",weeklyDisplayHeadline(story)),el("p","",story.summary),el("small","ppw-industry-muted",[story.promotionName,story.showName].filter(Boolean).join(" · ")));
+      brief.insertBefore(editorialThumbnail(story,"OFFICIAL"),brief.children[1]??null);
       if(editorialOpinion)brief.append(editorialOpinion);
       if(story.id.startsWith("press:")&&story.promotionId===view.ownPromotionId&&port.openOwnResults)brief.append(btn("Read the completed PPV",()=>port.openOwnResults?.(story.showId)));
       if(story.id.startsWith("programme:official:")){
@@ -1036,19 +1088,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       item.dataset.newsYear=String(story.year);
       item.dataset.newsWeek=String(story.week);
       if(story.id.startsWith("press:"))item.classList.add("ppw-news-press");
-      if(story.id===lead){
-       item.classList.add("ppw-news-lead");
-       if(!hot){
-        // The old crowd photo contains a NEW CHAMP sign. It must never
-        // imply a title change on unrelated match, signing or industry news.
-        const img=arenaPulseArt(official?(story.sourceKind==="TITLE"?"championship":"world"):"backstage","ppw-v22-editorial-art");
-        if(official&&["MATCH","ANGLE"].includes(story.sourceKind)){
-         img.src="/branding/award-"+(story.sourceKind==="MATCH"?"match":"angle")+".webp";
-         img.removeAttribute("width");img.removeAttribute("height");
-        }
-        img.alt="";item.append(img);
-       }
-      }
+      item.append(editorialThumbnail(story,hot?"HOT":official?"OFFICIAL":"DIRT"));
+      if(story.id===lead)item.classList.add("ppw-news-lead");
       else if(official&&story.promotionId===view.ownPromotionId)item.append(el("span","ppw-news-eyebrow","YOUR PROMOTION"));
       const wild=!official&&story.id.startsWith("wild:");
       const byline=dirtSheetByline(story.id);
@@ -1059,6 +1100,10 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
        ...(!official?[el("span","ppw-v22-rumour",wild?"Unconfirmed gossip":"Unconfirmed report"),el("span","ppw-v22-visually-hidden",wild?"IN-GAME GOSSIP":"IN-GAME RUMOUR")]:[]),
        el("strong","ppw-news-story-title",story.editorial?.headline??weeklyDisplayHeadline(story)),
        el("p","",official?story.summary:commentary??story.summary));
+      if(official&&(story.id.startsWith("title:unification:")||story.id.startsWith("event:"))){
+       const label=story.id.startsWith("title:unification:")?"Unification special":"PPV special";
+       item.prepend(el("span","ppw-news-eyebrow ppw-special-issue",label));
+      }
       if(editorialOpinion)item.append(editorialOpinion);
       if(attribution)item.append(attribution);
       item.append(el("small","ppw-industry-muted",[story.promotionName,story.showName,
@@ -1168,10 +1213,12 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      item.dataset.newsYear=String(story.year);
      item.dataset.newsWeek=String(story.week);
      item.append(el("span","ppw-news-desk",moment?
-      "CERTIFIED CAREER CHAPTER":"CONFIRMED / INDUSTRY"),
+      "CAREER NEWS":"INDUSTRY NEWS"),
       el("strong","ppw-news-story-title",moment?.title??
        titles[story.kind]?.(story)??"Industry update"));
      if(moment)item.append(el("p","",moment.detail));
+     item.prepend(legacyArtwork(story.kind==="WRESTLER_RETIRED"?"news-departure":"news-industry-news",
+      story.kind==="WRESTLER_RETIRED"?"Departure illustration":"Industry news illustration",true));
      // Living-career settlement already records MAJOR vs NOTABLE using the
      // retired wrestler's reputation at the event. Never infer eligibility
      // from the headline, current stats, or a fictional retirement rumour.

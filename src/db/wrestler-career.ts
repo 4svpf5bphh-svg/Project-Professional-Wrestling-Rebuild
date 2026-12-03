@@ -1,7 +1,8 @@
+import {publishedShowSql} from "./published-show-sql.js";
 /** Wrestler career: on-demand, exact-person history; nothing preloaded by lists. */
 import {withSqlClient} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
-import {liveAppearanceStatus,type LiveAppearanceStatus} from "../domain/live-appearance-history.js";
+import {MIN_RETURN_ABSENCE_WEEKS,liveAppearanceStatus,type LiveAppearanceStatus} from "../domain/live-appearance-history.js";
 import {careerMatchLineup} from "../domain/career-match-lineup.js";
 import {earnedWrestlerReputations,type EarnedReputation} from "../domain/earned-reputations.js";
 import {readInjuryIncidents,type InjuryIncident} from "../domain/career-injury-incidents.js";
@@ -13,6 +14,11 @@ export interface CareerMatch{
  injury:string|null;weeksOut:number|null;
  /** Null means surviving evidence does not identify partners/opponents. */
  partners:string[]|null;opponents:string[]|null;
+}
+export interface CareerMilestone {
+ kind:"First singles title"|"Tournament win"|"Annual honour"|"Retirement"|"Breakthrough"|
+  "In-ring return"|"25 appearances"|"50 appearances"|"100 appearances"|"First anniversary";
+ weekIndex:number;detail:string|null;
 }
 export interface CareerView{
  personId:string;
@@ -32,6 +38,7 @@ export interface CareerView{
  /** Six most recent verified injury incidents; current clearance is in the dossier. */
  injuryHistory:InjuryIncident[];
  reputations?:EarnedReputation[];
+ milestones?:CareerMilestone[];
 }
 const id=(s:string)=>typeof s==="string"&&s.length>0&&s.length<=200;
 type MatchRow={
@@ -46,16 +53,57 @@ type MatchRow={
 export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope):Promise<CareerView>{
  if(!Object.values(scope).every(id))throw new Error("Invalid wrestler career scope");
  return withSqlClient(pool,async tx=>{
-  const authority=await tx.query<{person_id:string}>([
-   "SELECT person.person_id FROM ppw_promotion_controls c",
-   "JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id",
-   "AND m.status='ACTIVE' JOIN ppw_promotions owner",
-   "ON owner.world_id=c.world_id AND owner.promotion_id=c.promotion_id",
-   "AND owner.lifecycle='ACTIVE' JOIN ppw_people person",
-   "ON person.world_id=c.world_id AND person.person_id=$4",
-   "WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.player_id=$3",
-   "AND c.active LIMIT 1"
-  ].join(" "),[scope.worldId,scope.promotionId,scope.playerId,scope.personId]);
+  const authority=await tx.query<{person_id:string;milestones:CareerMilestone[]}>(`
+   SELECT person.person_id,coalesce(timeline.milestones,'[]'::jsonb) AS milestones
+   FROM ppw_promotion_controls c
+   JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id
+    AND m.status='ACTIVE'
+   JOIN ppw_promotions owner ON owner.world_id=c.world_id AND owner.promotion_id=c.promotion_id
+    AND owner.lifecycle='ACTIVE'
+   JOIN ppw_people person ON person.world_id=c.world_id AND person.person_id=$4
+   JOIN ppw_worlds w ON w.world_id=c.world_id
+   LEFT JOIN LATERAL (
+    SELECT jsonb_agg(jsonb_build_object('kind',event.kind,'weekIndex',event.week_index,
+     'detail',event.detail) ORDER BY event.week_index DESC,event.kind,event.detail) AS milestones
+    FROM (
+     (SELECT 'First singles title' AS kind,reign.start_week_index AS week_index,
+       title.name AS detail
+      FROM ppw_championship_reigns reign JOIN ppw_championships title
+       USING(world_id,promotion_id,championship_id)
+      WHERE reign.world_id=person.world_id AND reign.person_id=person.person_id
+       AND reign.holder_type='PERSON'
+       AND reign.start_week_index<=(w.year-1)*52+w.week-1
+      ORDER BY reign.start_week_index,reign.reign_id LIMIT 1)
+     UNION ALL
+     (SELECT 'Tournament win',bout.resolved_week_index,t.name
+      FROM ppw_tournaments t JOIN ppw_tournament_bouts bout USING(world_id,promotion_id,tournament_id)
+      JOIN ppw_completed_shows result ON result.world_id=bout.world_id AND result.show_id=bout.show_id
+      WHERE t.world_id=person.world_id AND t.winner_person_id=person.person_id AND t.status='COMPLETE'
+       AND bout.bout_no=coalesce(t.completion_bout_no,CASE WHEN t.format<>'ROUND_ROBIN' THEN t.entrants_count-1 END)
+       AND bout.resolved_week_index IS NOT NULL AND ${publishedShowSql("result","w")}
+      ORDER BY bout.resolved_week_index DESC,t.tournament_id LIMIT 4)
+     UNION ALL
+     (SELECT 'Annual honour',h.year*52-1,h.citation
+      FROM ppw_world_year_honours h JOIN ppw_world_news_weeks edition ON edition.world_id=h.world_id
+       AND edition.year=h.year AND edition.week=52
+      WHERE h.world_id=person.world_id AND h.subject_id=person.person_id
+       AND h.category IN('WRESTLER_MEN','WRESTLER_WOMEN') AND ${publishedShowSql("edition","w")}
+      ORDER BY h.year DESC LIMIT 4)
+     UNION ALL
+     (SELECT CASE WHEN event.event_type='WRESTLER_RETIRED' THEN 'Retirement' ELSE 'Breakthrough' END,
+       (event.year-1)*52+event.week-1,p.name
+      FROM ppw_ledger_events event JOIN ppw_world_news_weeks edition
+       USING(world_id,year,week)
+      LEFT JOIN ppw_promotions p ON p.world_id=event.world_id
+       AND p.promotion_id=event.payload->>'promotionId'
+      WHERE event.world_id=person.world_id AND event.payload->>'personId'=person.person_id
+       AND event.event_type IN('WRESTLER_RETIRED','CAREER_BREAKTHROUGH')
+       AND ${publishedShowSql("edition","w")}
+      ORDER BY event.year DESC,event.week DESC,event.event_id DESC LIMIT 4)
+    ) event
+   ) timeline ON TRUE
+   WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.player_id=$3 AND c.active LIMIT 1
+  `,[scope.worldId,scope.promotionId,scope.playerId,scope.personId]);
   if(authority.length!==1)throw new Error("Wrestler career access denied");
   // Person-keyed indexed activity, window totals, only 12 recent matches returned.
   // NULL report facts remain unknown rather than fabricated historical stars.
@@ -73,6 +121,7 @@ export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope)
    "lineup.lineup_json,",
    "f.rating_stars,f.actual_minutes FROM activity a",
    "JOIN ppw_completed_shows s ON s.world_id=a.world_id AND s.show_id=a.show_id",
+   "JOIN ppw_worlds w ON w.world_id=s.world_id",
    "JOIN ppw_promotions p ON p.world_id=s.world_id AND p.promotion_id=s.promotion_id",
    "JOIN ppw_completed_show_matches m ON m.world_id=a.world_id",
    "AND m.show_id=a.show_id AND m.match_id=a.match_id",
@@ -94,7 +143,8 @@ export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope)
    "AND perf.person_id=member.item->>'personId'",
    ") lineup ON TRUE",
    "LEFT JOIN ppw_completed_match_report_facts f ON f.world_id=a.world_id",
-   "AND f.show_id=a.show_id AND f.match_id=a.match_id)",
+   "AND f.show_id=a.show_id AND f.match_id=a.match_id",
+   `WHERE ${publishedShowSql("s","w")})`,
    ", recent_injuries AS (",
    "SELECT show_id,match_id,year,week,format,injury_severity,",
    "injury_weeks_out,promotion_name FROM career",
@@ -154,7 +204,8 @@ export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope)
   const history=await tx.query<{
    promotion_id:string;promotion_name:string;recorded_shows:string;
    first_week_index:number|null;last_week_index:number|null;
-   missing_proof:boolean;current_week_index:number;
+   missing_proof:boolean;current_week_index:number;return_week:number|null;
+   appearance_milestones:{number:25|50|100;weekIndex:number}[]|null;
   }>([
    "WITH physical AS (",
    "SELECT world_id,show_id FROM ppw_individual_field_career_effects",
@@ -171,17 +222,25 @@ export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope)
    "FROM physical JOIN ppw_completed_shows show ON show.world_id=physical.world_id",
    "AND show.show_id=physical.show_id",
    "JOIN ppw_worlds w ON w.world_id=show.world_id",
-   "WHERE (show.year-1)*52+show.week-1<=(w.year-1)*52+w.week-1",
+   `WHERE ${publishedShowSql("show","w")}`,
+   "), ordered AS (",
+   "SELECT promotion_id,week_index,",
+   "row_number() OVER visit_order AS appearance,lag(week_index) OVER visit_order AS prior",
+   "FROM visits WINDOW visit_order AS (PARTITION BY promotion_id ORDER BY week_index,show_id)",
    "), aggregates AS (",
    "SELECT promotion_id,count(*)::text AS recorded_shows,",
    "min(week_index)::integer AS first_week_index,",
-   "max(week_index)::integer AS last_week_index FROM visits GROUP BY promotion_id",
+   "max(week_index)::integer AS last_week_index,",
+   `max(week_index) FILTER(WHERE week_index-prior>=${MIN_RETURN_ABSENCE_WEEKS}) AS return_week,`,
+   "jsonb_agg(jsonb_build_object('number',appearance,'weekIndex',week_index))",
+   "FILTER(WHERE appearance IN(25,50,100)) AS appearance_milestones",
+   "FROM ordered GROUP BY promotion_id",
    "), employers AS (",
    "SELECT promotion_id FROM aggregates UNION SELECT $3::text",
    ")",
    "SELECT p.promotion_id,p.name AS promotion_name,",
    "coalesce(a.recorded_shows,'0') AS recorded_shows,",
-   "a.first_week_index,a.last_week_index,",
+   "a.first_week_index,a.last_week_index,a.return_week,a.appearance_milestones,",
    "(SELECT (w.year-1)*52+w.week-1 FROM ppw_worlds w",
    "WHERE w.world_id=p.world_id) AS current_week_index,",
    "EXISTS(SELECT 1 FROM ppw_completed_shows done",
@@ -211,7 +270,18 @@ export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope)
   const total=matches[0];
   const n=(v:string|null|undefined)=>v==null?0:Number(v);
   const count=n(total?.total_matches),wins=n(total?.total_wins),draws=n(total?.total_draws);
-  const record={personId:scope.personId,
+  const milestones=[...authority[0]!.milestones];
+  for(const row of history){
+   if(row.return_week!==null&&!row.missing_proof)milestones.push({
+    kind:"In-ring return",weekIndex:row.return_week,detail:row.promotion_name,
+   });
+   if(row.first_week_index!==null&&row.first_week_index+52<=row.current_week_index)
+    milestones.push({kind:"First anniversary",weekIndex:row.first_week_index+52,detail:row.promotion_name});
+   for(const appearance of row.appearance_milestones??[])milestones.push({
+    kind:`${appearance.number} appearances`,weekIndex:appearance.weekIndex,detail:row.promotion_name,
+   });
+  }
+  const record={personId:scope.personId,milestones,
    summary:{matches:count,wins,losses:count-wins-draws,draws,
     singles:n(total?.total_singles),tag:n(total?.total_tags),
     ratedMatches:n(total?.total_rated),

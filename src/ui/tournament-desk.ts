@@ -1,3 +1,4 @@
+import {legacyArtwork} from "./legacy-artwork.js";
 import {talentWorkspaceFrame} from "./talent-workspace-frame.js";
 /** Compact four/eight-person tournament archive in the existing
  * Championships workspace. No new root navigation or client polling.
@@ -40,8 +41,8 @@ export async function mountTournamentDesk(root:HTMLElement,
  try{view=await port.loadTournaments(selectedId);}
  catch(e){root.replaceChildren(button("← Promotion",onBack),
   el("p","ppw-alert ppw-error",e instanceof Error?e.message:"Unable to load tournaments"));return;}
- const head=el("header","ppw-title-hero");
- head.append(button("← Promotion",onBack),
+ const head=el("header","ppw-title-hero ppw-legacy-art-surface");
+ head.append(legacyArtwork("tournaments"),button("← Promotion",onBack),
   el("span","ppw-eyebrow","MY PROMOTION / TOURNAMENTS"),
   el("h1","","The Road to the Final"),
   el("p","ppw-muted","Book the matches on your ordinary shows. Winners advance only after certified results."));

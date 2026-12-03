@@ -1,3 +1,4 @@
+import {legacyArtwork} from "./legacy-artwork.js";
 import {arenaPulseIcon} from "./arena-pulse-icons.js";
 import {type RenewalDelegation,type RenewalStrategy} from "../domain/delegated-renewal.js";
 /** Mobile contract workspace adapted from original PPW's expiring/offers desk.
@@ -116,7 +117,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
   root.replaceChildren();root.classList.add("ppw-editor","ppw-contract-desk");
   const header=el("header","ppw-contract-header");
   if(onBack)header.append(btn("← Back",onBack,working));
-  const hero=el("div","ppw-v22-management-hero");hero.append(el("span","ppw-eyebrow","PPW / TALENT RELATIONS"),el("h1","","Contract Desk"),el("p","ppw-muted","Know your commitments. Keep your locker room secure."));header.append(hero);
+  const hero=el("div","ppw-v22-management-hero ppw-legacy-art-surface");hero.append(legacyArtwork("contract-desk"),el("span","ppw-eyebrow","PPW / TALENT RELATIONS"),el("h1","","Contract Desk"),el("p","ppw-muted","Know your commitments. Keep your locker room secure."));header.append(hero);
   const links=el("nav","ppw-v22-management-links");for(const [href,label] of [["#/market","Talent Market"],["#/roster","My roster"]]){const link=el("a","",label) as HTMLAnchorElement;link.href=href!;links.append(link);}header.append(links);
   root.append(header);
   if(initialFocus==="PENDING")

@@ -1,3 +1,4 @@
+import {legacyArtwork} from "./legacy-artwork.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {confirmAction} from "./confirm-action.js";
 import type {changeDojoPlace,readDevelopmentalDojo} from "../db/developmental-dojo.js";
@@ -23,7 +24,10 @@ export function developmentalDojo(port:DojoPort){
  const dojo=document.createElement("details");
  dojo.className="ppw-v22-career-panel ppw-dojo-panel";
  const body=el("section");
- dojo.append(el("summary","Developmental Dojo"),body);
+ const summary=el("summary","Developmental Dojo");
+ summary.className="ppw-legacy-art-surface";
+ summary.append(legacyArtwork("developmental-dojo"));
+ dojo.append(summary,body);
  let view:Awaited<ReturnType<typeof readDevelopmentalDojo>>|null=null,busy=false;
  let feedback="";
  function paint(){
@@ -35,8 +39,21 @@ export function developmentalDojo(port:DojoPort){
   for(const place of view.places){
    const card=el("article");card.className="ppw-dojo-place";
    const state={TRAINING:"Training",READY:"Ready to graduate",GRADUATED:"Graduated",ENDED:"Placement ended"}[place.status];
-   card.append(el("h3",place.name),el("p",state+" · "+place.lessons+"/"+view.lessonsNeeded+
-    " lessons · "+place.matchWeeks+"/"+view.matchWeeksNeeded+" match weeks"));
+   const heading=el("div");heading.className="ppw-dojo-place-title";
+   heading.append(el("h3",place.name),el("small",state));
+   const progress=el("div");progress.className="ppw-dojo-progress";
+   for(const {name,value,target} of [
+    {name:"Lessons",value:place.lessons,target:view.lessonsNeeded},
+    {name:"Match weeks",value:place.matchWeeks,target:view.matchWeeksNeeded},
+   ]){
+    const group=el("div"),label=el("label",name);
+    label.append(el("b",value+"/"+target));
+    const bar=document.createElement("progress");
+    bar.max=target;bar.value=value;
+    bar.setAttribute("aria-label",name+" for "+place.name);
+    group.append(label,bar);progress.append(group);
+   }
+   card.append(heading,progress);
    if(view.canEdit&&place.status==="READY")card.append(button("Graduate "+place.name,
     ()=>void act("GRADUATE",place.personId,place.name)));
    if(view.canEdit&&(place.status==="READY"||place.status==="TRAINING"))

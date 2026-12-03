@@ -262,6 +262,13 @@ function accountGlyph(kind:"profile"|"bell"){
  }
  return svg;
 }
+function updateShellPeriod(year:number,week:number){
+ const line=account.querySelector<HTMLElement>(".ppw-shell-brand small");
+ if(line&&session)line.textContent=(session.ownerName?session.ownerName+" · ":"")+
+  "Y"+year+" W"+week+" · "+session.overview.world.name;
+ const period=account.querySelector<HTMLElement>(".ppw-v22-period");
+ if(period)period.textContent="Season "+year+" · Week "+week;
+}
 function updateShellUnread(overview:PlayerWorldOverview,count=unreadNotificationCount(overview)){
  const control=account.querySelector<HTMLButtonElement>(".ppw-shell-inbox");
  if(!control)return;
@@ -665,11 +672,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    // No repeated World polling. One Vault check if a shared week's
    // change was already observed by the current Home request.
    if(changed)void offerUnseenLegendReveals(scope,view);
-   const line=account.querySelector<HTMLElement>(".ppw-shell-brand small");
-   if(line)line.textContent=(session.ownerName?session.ownerName+" · ":"")+
-    "Y"+updated.world.year+" W"+updated.world.week+" · "+updated.world.name;
-   const period=account.querySelector<HTMLElement>(".ppw-v22-period");
-   if(period)period.textContent="Season "+updated.world.year+" · Week "+updated.world.week;
+   updateShellPeriod(updated.world.year,updated.world.week);
   },
    session.canManualAdvance?async(year,week)=>{
     for(let batch=0;batch<24;batch++){
@@ -694,6 +697,12 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
   }
   case "admin":{
    const context={csrfToken:session.csrfToken,back,
+    onWorldPeriod:(year:number,week:number)=>{
+     if(!view.isConnected||session!==currentSession)return;
+     const world=currentSession.overview.world;
+     if(year!==world.year||week!==world.week)worldWorkspace=null;
+     updateShellPeriod(year,week);
+    },
     benchmarkOnly:!session.canManualAdvance&&!!session.canAiBenchmark,
     worldNavigation:session.canManualAdvance?{book:()=>openSection("planner"),results:()=>openSection("results"),home:()=>openSection("home")}:undefined};
    view.append(el("p","ppw-access-loading","Checking World readiness…"));

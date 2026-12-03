@@ -759,3 +759,10 @@ html[data-ppw-screen=broadcasts] body #game>.ppw-workspace.ppw-industry{padding:
 }
 #game .ppw-industry-era summary{cursor:pointer;font-weight:800;color:#f6d78c}
 #game .ppw-industry-era p,#game .ppw-industry-era h3{margin:9px 0 0}
+#game .ppw-rivalry-ledger form,#game .ppw-rivalry-companies {
+ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+}
+#game .ppw-rivalry-ledger form label { display:grid; gap:4px; min-width:0; }
+#game .ppw-rivalry-ledger :is(input,select) { width:100%; min-height:44px; box-sizing:border-box; }
+#game .ppw-rivalry-ledger form button { grid-column:1/-1; }
+#game .ppw-rivalry-companies article { border:1px solid #486b80; border-radius:10px; padding:10px; overflow-wrap:anywhere; }

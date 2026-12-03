@@ -1,3 +1,4 @@
+import {legacyArtwork} from "./legacy-artwork.js";
 import {confirmAction} from "./confirm-action.js";
 import {HERITAGE_RULES,isHeritageRule,type HeritageRule} from "../domain/championship-heritage-rule.js";
 import {createChoiceDialog} from "./choice-dialog.js";
@@ -260,9 +261,15 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
    throne.append(reign);identity.append(throne);
    const interimPanel=element("section","ppw-belt-contender-board ppw-interim-title-panel");
    if(title.interim){
-    interimPanel.append(element("h3","","Interim championship"),
-     element("p","",title.interim.holderName??"Interim championship vacant"));
+    const champion=element("div","ppw-legacy-champion");
+    champion.append(element("span","ppw-eyebrow","Interim champion"),
+     element("strong","",title.interim.holderName??"Interim championship vacant"));
+    interimPanel.append(element("h3","","Interim championship"),champion);
     const deadline=title.interim.unifyByWeekIndex;
+    if(deadline!==null&&title.interim.holderName){
+     interimPanel.classList.add("ppw-legacy-art-surface");
+     interimPanel.prepend(legacyArtwork("championship-unification"));
+    }
     interimPanel.append(element("p","ppw-muted",
      (title.interim.holderName?title.interim.defenses+" certified defences · ":"")+
      (deadline===null?"Awaiting medical clearance":"Unification window through "+week(deadline))));

@@ -35,7 +35,8 @@ interface Angle extends Broadcast{
 }
 interface TitleChange extends Broadcast{
  slot_id:string;title_name:string;championship_id?:string;winner_name?:string|null;
- prior_reign_id?:string|null;prior_holder_name?:string|null;
+ prior_reign_id?:string|null;prior_holder_name?:string|null;prior_defences?:number|null;
+ unified?:boolean;
 }
 export interface TournamentFinal extends Broadcast {
  [key:string]:unknown;
@@ -205,16 +206,20 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
  }
  for(const c of [...changes].sort((a,b)=>byId(a,b))){
   const champion=c.winner_name?.trim()||null;
-  // A vacant belt may have older reigns: never infer inaugural status.
-  add("OFFICIAL",c,"title:"+c.show_id+":"+c.slot_id,
+  // A vacant belt may have older reigns: use only this contest's recorded stakes.
+  const defences=c.prior_defences&&c.prior_defences>0?
+   " The prior reign recorded "+c.prior_defences+(c.prior_defences===1?" defence.":" defences."):"";
+  const prior=c.prior_reign_id===null?"The title was vacant heading into the contest.":
+   c.prior_holder_name?"That ends "+c.prior_holder_name+"’s reign."+defences:
+   c.prior_reign_id?"The previous reign ended there."+defences:"";
+  add("OFFICIAL",c,(c.unified?"title:unification:":"title:")+c.show_id+":"+c.slot_id,
+   c.unified&&champion?champion+" unifies "+c.title_name+" at "+c.show_name:
    champion?champion+" captures "+c.title_name+" at "+c.show_name:
     c.title_name+" changes hands at "+c.show_name,
-   champion?champion+" won "+c.title_name+" at "+c.show_name+". "+
-    (c.prior_reign_id===null?"The title was vacant heading into the contest.":
-     c.prior_holder_name?"That ends "+c.prior_holder_name+"’s reign.":
-      c.prior_reign_id?"The previous reign ended there.":""):
-    "The "+c.title_name+" changed hands at "+c.show_name+
-    ".",
+   c.unified&&champion?champion+" won the unification match at "+c.show_name+
+    ". The interim reign ended with one champion recognised.":
+   champion?champion+" won "+c.title_name+" at "+c.show_name+". "+prior:
+    "The "+c.title_name+" changed hands at "+c.show_name+".",
    "TITLE",c.championship_id?{kind:"TITLE",championshipId:c.championship_id}:undefined);
  }
  for(const s of [...angles].filter(x=>x.authored_outcome==="HAPPENS"&&
@@ -485,14 +490,15 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
    WHERE c.world_id=$1 AND c.year=$2 AND c.week=$3
    ORDER BY a.show_id,a.position LIMIT 3001`,[worldId,year,week]);
  const changes=await tx.query<{show_id:string;slot_id:string;title_name:string;championship_id:string;
-   winner_name:string|null;prior_reign_id:string|null;prior_holder_name:string|null}>(`
+   winner_name:string|null;prior_reign_id:string|null;prior_holder_name:string|null;prior_defences:number|null;unified:boolean}>(`
    SELECT x.show_id,x.slot_id,x.championship_id,
     CASE WHEN x.contest_kind='INTERIM' THEN 'Interim '||t.name ELSE t.name END AS title_name,x.prior_reign_id,
     coalesce(person.name,team.name) AS winner_name,
-    coalesce(previous_person.name,previous_team.name) AS prior_holder_name
+    coalesce(previous_person.name,previous_team.name) AS prior_holder_name,
+    previous.defenses AS prior_defences,x.unification_defences IS NOT NULL AS unified
    FROM ppw_completed_shows c
    JOIN ppw_championship_contests x ON x.world_id=c.world_id
-    AND x.show_id=c.show_id AND x.title_changed
+    AND x.show_id=c.show_id AND (x.title_changed OR x.unification_defences IS NOT NULL)
    JOIN ppw_championships t ON t.world_id=x.world_id
     AND t.promotion_id=x.promotion_id AND t.championship_id=x.championship_id
    LEFT JOIN ppw_people person ON person.world_id=x.world_id
@@ -615,7 +621,15 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
   summary:"The two promotions co-promoted one certified premium event at "+show.show_name+".",
   sourceKind:"EVENT"
  } satisfies WorldNewsStory]:[]);
- const weeklyStories=[...jointNews,...announced,...careerNews,...composeWorldNews(bouts,angles,shows,titles,names,tournamentFinals,stages)];
+ const firstShow=shows[0];
+ const eraNews:WorldNewsStory[]=
+  firstShow&&era.start===weekIndex&&weekIndex>0?[{
+   key:"industry:era:"+weekIndex,desk:"OFFICIAL",certainty:"CONFIRMED",sourceKind:"EVENT",
+   promotionId:firstShow.promotion_id,promotionName:firstShow.promotion_name,showId:firstShow.show_id,
+   title:"Wrestling enters the "+era.name,
+   summary:era.name+" began in Year "+year+", Week "+week+".",
+  }]:[];
+ const weeklyStories=[...eraNews,...jointNews,...announced,...careerNews,...composeWorldNews(bouts,angles,shows,titles,names,tournamentFinals,stages)];
  // Last week's PUBLIC, already published press words only. This indexed,
  // World-Lock-only read never touches private drafts, wrestler DMs or the
  // user's News screen. The two-human case is bounded to four source rows.

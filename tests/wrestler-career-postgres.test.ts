@@ -9,10 +9,11 @@ import {originalGenesisFixture} from "./fixtures/original-genesis.js";
 import {joinWorld} from "../src/db/membership-operations.js";
 import {submitPromotionClaim} from "../src/db/promotion-commands.js";
 import {readWrestlerCareer} from "../src/db/wrestler-career.js";
+import {readRivalryLedger} from "../src/db/rivalry-ledger.js";
 import {dispatchCardRpc} from "../src/web/card-rpc.js";
 const url=process.env.PPW_NEON_TEST_URL;
 
-test("wrestler career is scoped, three-query and reproduces only verified completed outcomes",{
+test("wrestler career is scoped, bounded and reproduces only verified completed outcomes",{
  skip:!url?"No disposable PostgreSQL":false
 },async()=>{
  const world="career-"+randomUUID(),player="career-controller-"+randomUUID();
@@ -149,6 +150,18 @@ test("wrestler career is scoped, three-query and reproduces only verified comple
   }]);
   assert.equal(view.recent[0]?.weeksOut,2);
   assert.equal(view.recent[0]?.stars,4.25);
+  assert.deepEqual(view.milestones,[
+   {kind:"First singles title",weekIndex:0,detail:"World Title"},
+   {kind:"In-ring return",weekIndex:5,detail:"Promotion 0"},
+  ]);
+  const ledger=await readRivalryLedger(db.pool,{worldId:world,playerId:player,promotionId},"promotion-1",1);
+  assert.deepEqual(ledger.headToHead,{wins:0,losses:0,draws:0});
+  assert.equal(ledger.promotions[0]?.stars,4.25);
+  assert.equal(ledger.promotions[0]?.shows,3);
+  assert.equal(ledger.promotions[1]?.shows,1);
+  assert.equal(JSON.stringify(ledger).includes("cash"),false);
+  await assert.rejects(readRivalryLedger(db.pool,{worldId:world,playerId:"outsider",promotionId},
+   "promotion-1",1),/unavailable/);
   assert.deepEqual(view.currentChampionships,[
    {name:"Tag Titles",promotion:"Promotion 0",holderType:"TEAM",
     teamName:"The Team",startWeekIndex:5,defenses:2},

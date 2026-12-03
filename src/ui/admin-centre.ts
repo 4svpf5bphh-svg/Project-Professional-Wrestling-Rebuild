@@ -126,6 +126,7 @@ function renderGenerationTrace(root:HTMLElement,trace:GenerationTrace,review:Rec
   textDisclosure("Which card came from where",JSON.stringify(origins,null,2)));
 }
 type Context={csrfToken:string;benchmarkOnly?:boolean;back?:()=>void;
+ onWorldPeriod?:(year:number,week:number)=>void;
  worldNavigation?:{book():void;results():void;home():void};
  showtime?:{book():void;results():void;home():void}};
 const el=(tag:string,cls="",text="")=>{
@@ -861,6 +862,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
  async function load(focusStatus=false){
   const data=showtime?null:await request("/api/admin","GET",ctx.csrfToken) as AdminData;
   const p=data?.plan??(await request("/api/admin?worldPlan=1","GET",ctx.csrfToken) as {plan:ActionPlan}).plan;
+  if(root.isConnected)ctx.onWorldPeriod?.(p.year,p.week);
   const ready=p.ready;
   const heading=el("h2","",showtime?"World readiness":"World Control");
   heading.tabIndex=-1;

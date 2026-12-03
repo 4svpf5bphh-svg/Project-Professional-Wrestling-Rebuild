@@ -265,11 +265,11 @@ export async function worldHeritageAsActor(context:WorldApiContext,
 }
 /** On-demand, cursor-bounded historical World Moments with actor authority. */
 export async function olderWorldMomentsAsActor(context:WorldApiContext,
- worldId:string,promotionId:string,cursor:WorldMomentCursor){
+ worldId:string,promotionId:string,cursor:WorldMomentCursor,classicOnly=false){
  validate(context.actor.playerId,"actor");validate(worldId,"World");
  validate(promotionId,"promotion");
  return readOlderWorldMoments(context.pool,{worldId,promotionId,
-  playerId:context.actor.playerId},cursor);
+  playerId:context.actor.playerId},cursor,classicOnly);
 }
 /** Read-only, certified public World talent leaderboard. */
 export async function worldTalentRankingsAsActor(context:WorldApiContext,
