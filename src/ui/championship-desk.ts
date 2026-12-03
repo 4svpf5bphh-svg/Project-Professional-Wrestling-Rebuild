@@ -262,8 +262,20 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
    const interimPanel=element("section","ppw-belt-contender-board ppw-interim-title-panel");
    if(title.interim){
     const champion=element("div","ppw-legacy-champion");
-    champion.append(element("span","ppw-eyebrow","Interim champion"),
+    if(title.interim.holderName){
+     const well=element("span","ppw-belt-champion-well");
+     well.setAttribute("aria-hidden","true");
+     well.append(element("span","ppw-belt-champion-initials",wrestlerInitials(title.interim.holderName)));
+     if(title.division==="SINGLES"){
+      const portrait=createWrestlerPortrait(title.interim.holderName,180);
+      if(portrait){portrait.classList.add("ppw-belt-champion-portrait");portrait.onerror=()=>portrait.remove();well.append(portrait);}
+     }
+     champion.append(well);
+    }
+    const copy=element("span","ppw-belt-champion-copy");
+    copy.append(element("span","ppw-eyebrow","Interim champion"),
      element("strong","",title.interim.holderName??"Interim championship vacant"));
+    champion.append(copy);
     interimPanel.append(element("h3","","Interim championship"),champion);
     const deadline=title.interim.unifyByWeekIndex;
     if(deadline!==null&&title.interim.holderName){

@@ -596,7 +596,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    }
    for(const moment of milestones.sort((a,b)=>a.weekIndex-b.weekIndex)){
     const item=el("article","ppw-profile-career-match");
-    item.append(el("strong","",moment.kind),el("span","",timelineWeek(moment.weekIndex)+
+    item.append(el("strong","",moment.kind==="First singles title"?"First recorded singles title":moment.kind),el("span","",timelineWeek(moment.weekIndex)+
      (moment.detail?" · "+moment.detail:"")));
     timeline.append(item);
    }

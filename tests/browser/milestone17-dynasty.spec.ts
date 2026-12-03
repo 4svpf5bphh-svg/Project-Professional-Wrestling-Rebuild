@@ -190,6 +190,7 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
     await page.reload();
     await page.locator("summary").filter({hasText:"Crown World Championship"}).click();
     await expect(page.getByRole("heading",{name:"Interim championship",exact:true})).toBeVisible();
+    await expect(page.locator(".ppw-legacy-champion .ppw-belt-champion-well")).toBeVisible();
     await capture(page,"dynasty-championships",page.getByRole("heading",{name:"Interim championship",exact:true}));
    }
    if(week===6){
@@ -226,12 +227,15 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   await capture(page,"pc5-tournaments",page.locator(".ppw-title-hero"));
   await go("records");
   await page.getByRole("button",{name:"Rivalry Ledger",exact:true}).click();
-  await page.getByLabel("Rival promotion").selectOption(rivalPromotionId);
+  await page.getByRole("button",{name:/^Rival promotion ·/}).click();
+  const rivalDialog=page.getByRole("dialog",{name:"Rival promotion",exact:true});
+  await rivalDialog.getByRole("button",{name:"Atlas Wrestling",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Rival promotion · Atlas Wrestling"})).toBeFocused();
   await page.getByRole("button",{name:"Compare season"}).click();
   await expect(page.getByRole("heading",{name:/Crown Wrestling vs Atlas Wrestling/})).toBeVisible();
   const previousViewport=page.viewportSize()!;
   await page.setViewportSize({width:320,height:previousViewport.height});
-  const rivalPicker=page.getByLabel("Rival promotion");
+  const rivalPicker=page.getByRole("button",{name:"Rival promotion · Atlas Wrestling"});
   expect((await rivalPicker.boundingBox())!.width).toBeGreaterThan(170);
   await page.setViewportSize(previousViewport);
   await capture(page,"pc5-rivalry",page.locator(".ppw-rivalry-ledger"));
@@ -239,7 +243,13 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   const specialIssue=page.getByText("Unification special",{exact:true}).first();
   await expect(specialIssue).toBeVisible();
   await expect(specialIssue).toHaveCSS("color","rgb(255, 219, 136)");
+  await expect(specialIssue.locator("..").locator(".ppw-legacy-thumb")).toHaveAttribute("src",/news-title-news\.webp$/);
   await capture(page,"pc5-editorial",specialIssue);
+  await go("world-moments");
+  await page.getByRole("button",{name:"Classic Match Vault",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Classic Match Vault",exact:true})).toHaveAttribute("aria-pressed","true");
+  await expect(page.getByText("Opening the Classic Match Vault…")).toHaveCount(0);
+  await capture(page,"pc5-classic-vault",page.getByRole("button",{name:"Classic Match Vault",exact:true}));
 
   // Replay an earned year-end offer with the same signed manager and session.
   await withWorldTransaction(db.pool,async tx=>{

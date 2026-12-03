@@ -361,6 +361,10 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    await expect(notebookPanel.getByText("Booker’s Notebook")).toBeVisible();
    await expect(notebookPanel.getByText("Kurt Angle · Established")).toBeVisible();
    await capture("bookers-notebook","[aria-label='Wrestler dossier'] .ppw-profile-section:has-text('Booker’s Notebook')");
+   await notebookPanel.getByRole("button",{name:"Career",exact:true}).click();
+   await notebookPanel.locator(".ppw-profile-career-trigger").click();
+   await expect(notebookPanel.getByRole("heading",{name:"Career milestones",exact:true})).toBeVisible();
+   await capture("pc5-career-timeline","[aria-label='Wrestler dossier'] .ppw-profile-career-body");
    for(const owner of [crown,atlas])for(const targetPromotionId of [promotionId,rivalPromotionId])
     await change(owner,"setSharedDarkWeek",{targetPromotionId,approve:true});
    await advance(7);

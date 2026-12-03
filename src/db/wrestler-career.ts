@@ -34,10 +34,10 @@ export interface CareerView{
   recordedShows:number;firstWeekIndex:number|null;lastWeekIndex:number|null;
   weeksSinceLast:number|null;historyComplete:boolean}[];
  singlesTitles:{name:string;promotion:string;startWeekIndex:number;
-  endedWeekIndex:number|null;defenses:number}[];
+  endedWeekIndex:number|null;defenses:number;reignKind?:"INTERIM"}[];
  /** Current titles only: inactive/broken team membership cannot imply past ownership. */
  currentChampionships:{name:string;promotion:string;holderType:"PERSON"|"TEAM";
-  teamName:string|null;startWeekIndex:number;defenses:number}[];
+  teamName:string|null;startWeekIndex:number;defenses:number;reignKind?:"INTERIM"}[];
  /** Six most recent verified injury incidents; current clearance is in the dossier. */
  injuryHistory:InjuryIncident[];
  reputations?:EarnedReputation[];
@@ -71,7 +71,7 @@ export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope)
      'detail',event.detail) ORDER BY event.week_index DESC,event.kind,event.detail) AS milestones
     FROM (
      (SELECT 'First singles title' AS kind,reign.start_week_index AS week_index,
-       title.name AS detail
+       CASE WHEN reign.reign_kind='INTERIM' THEN 'Interim '||title.name ELSE title.name END AS detail
       FROM ppw_championship_reigns reign JOIN ppw_championships title
        USING(world_id,promotion_id,championship_id)
       WHERE reign.world_id=person.world_id AND reign.person_id=person.person_id
@@ -196,17 +196,23 @@ export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope)
   ].join(" "),[scope.worldId,scope.personId]);
   const titles=await tx.query<{name:string;promotion_name:string;
    start_week_index:number;ended_week_index:number|null;defenses:number;
-   holder_type:"PERSON"|"TEAM";team_name:string|null;is_current:boolean}>([
-   "SELECT title.name,p.name AS promotion_name,reign.start_week_index,",
+   holder_type:"PERSON"|"TEAM";team_name:string|null;is_current:boolean;reign_kind:"LINEAL"|"INTERIM"}>([
+   "SELECT CASE WHEN reign.reign_kind='INTERIM' THEN 'Interim '||title.name ELSE title.name END AS name,",
+   "p.name AS promotion_name,reign.start_week_index,reign.reign_kind,",
    "reign.ended_week_index,reign.defenses,reign.holder_type,",
    "team.name AS team_name,",
    "(title.status='ACTIVE' AND reign.status='ACTIVE'",
-   "AND title.current_reign_id=reign.reign_id) AS is_current",
+   "AND ((reign.reign_kind='LINEAL' AND title.current_reign_id=reign.reign_id)",
+   "OR (reign.reign_kind='INTERIM' AND cycle.interim_reign_id=reign.reign_id",
+   "AND cycle.lineal_reign_id=title.current_reign_id))) AS is_current",
    "FROM ppw_championship_reigns reign",
    "JOIN ppw_championships title ON title.world_id=reign.world_id",
    "AND title.promotion_id=reign.promotion_id AND title.championship_id=reign.championship_id",
    "JOIN ppw_promotions p ON p.world_id=reign.world_id",
    "AND p.promotion_id=reign.promotion_id",
+   "LEFT JOIN ppw_interim_title_cycles cycle ON cycle.world_id=reign.world_id",
+   "AND cycle.promotion_id=reign.promotion_id AND cycle.championship_id=reign.championship_id",
+   "AND cycle.interim_reign_id=reign.reign_id AND cycle.closed_week_index IS NULL",
    "LEFT JOIN ppw_tag_team_members member ON member.world_id=reign.world_id",
    "AND member.team_id=reign.team_id AND member.person_id=$2 AND member.active",
    "LEFT JOIN ppw_tag_teams team ON team.world_id=reign.world_id",
@@ -215,7 +221,9 @@ export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope)
    "(reign.holder_type='PERSON' AND reign.person_id=$2) OR",
    "(reign.holder_type='TEAM' AND team.team_id IS NOT NULL",
    "AND title.status='ACTIVE' AND reign.status='ACTIVE'",
-   "AND title.current_reign_id=reign.reign_id))",
+   "AND ((reign.reign_kind='LINEAL' AND title.current_reign_id=reign.reign_id)",
+   "OR (reign.reign_kind='INTERIM' AND cycle.interim_reign_id=reign.reign_id",
+   "AND cycle.lineal_reign_id=title.current_reign_id))))",
    "ORDER BY reign.start_week_index DESC,reign.reign_id DESC LIMIT 17"
   ].join(" "),[scope.worldId,scope.personId]);
   // A single additional person-keyed read, ONLY on explicit dossier expansion.
@@ -324,10 +332,11 @@ export async function readWrestlerCareer(pool:TransactionPool,scope:CareerScope)
    singlesTitles:titles.filter(t=>t.holder_type==="PERSON").slice(0,8)
     .map(t=>({name:t.name,promotion:t.promotion_name,
      startWeekIndex:t.start_week_index,endedWeekIndex:t.ended_week_index,
-     defenses:t.defenses})),
+     defenses:t.defenses,...(t.reign_kind==="INTERIM"?{reignKind:"INTERIM" as const}:{})})),
    currentChampionships:titles.filter(t=>t.is_current).slice(0,8).map(t=>({
     name:t.name,promotion:t.promotion_name,holderType:t.holder_type,
-    teamName:t.team_name,startWeekIndex:t.start_week_index,defenses:t.defenses
+    teamName:t.team_name,startWeekIndex:t.start_week_index,defenses:t.defenses,
+    ...(t.reign_kind==="INTERIM"?{reignKind:"INTERIM" as const}:{})
    }))};
   return {...record,reputations:earnedWrestlerReputations(record)};
  });

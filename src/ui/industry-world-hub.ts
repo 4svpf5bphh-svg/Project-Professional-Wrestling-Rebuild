@@ -87,9 +87,9 @@ function editorialThumbnail(story:IndustryNewsView["stories"][number],desk:"HOT"
   id.startsWith("injury:")?"injury-update":
   id.startsWith("return:")?"return":
   id.startsWith("departure:")?"departure":
-  id.startsWith("programme:official:")?"programme-update":
+  id.startsWith("programme:official:")||id.startsWith("angle:")?"programme-update":
   id.startsWith("broadcast:clash:")?"ratings-war":
-  id.startsWith("industry:")?"industry-news":"wire";
+  id.startsWith("industry:")||id.startsWith("broadcast:network:")?"industry-news":"wire";
  const alt=category==="wire"?"PPW Wire":category.replaceAll("-"," ");
  return legacyArtwork("news-"+category,alt+" illustration",true);
 }
@@ -1182,7 +1182,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     if(posts.length){
       if(hot){
        const feature=el("article","ppw-v22-hot-story");feature.dataset.newsYear=String(story.year);feature.dataset.newsWeek=String(story.week);
-       const intro=el("div","ppw-v22-fan-feature");const image=arenaPulseArt("crowd","ppw-v22-fan-art");image.alt="";const copy=el("div");copy.append(el("span","ppw-news-eyebrow","FAN REACTION · WEEK "+story.week),el("h2","",story.editorial?.headline??weeklyDisplayHeadline(story)));intro.append(image,copy);feature.append(intro);
+       const intro=el("div","ppw-v22-fan-feature");const image=legacyArtwork("news-hot-tag");image.classList.add("ppw-v22-fan-art");const copy=el("div");copy.append(el("span","ppw-news-eyebrow","FAN REACTION · WEEK "+story.week),el("h2","",story.editorial?.headline??weeklyDisplayHeadline(story)));intro.append(image,copy);feature.append(intro);
        content.querySelectorAll(".ppw-pulse-hot-tag-art,.ppw-hot-tag-brand").forEach(n=>n.remove());feature.append(content);section.append(feature);
       }else{thread.append(content);item.append(thread);}
      }

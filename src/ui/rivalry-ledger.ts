@@ -1,3 +1,4 @@
+import {createChoiceDialog} from "./choice-dialog.js";
 import type {IndustryHubView} from "./industry-world-hub.js";
 import type {readRivalryLedger} from "../db/rivalry-ledger.js";
 
@@ -15,18 +16,24 @@ export function rivalryLedgerPanel(view:IndustryHubView,
  const panel=document.createElement("section");
  panel.className="ppw-industry-list ppw-rivalry-ledger";
  const form=document.createElement("form");
- const rivals=document.createElement("select");
- rivals.setAttribute("aria-label","Rival promotion");
- for(const promotion of view.promotions.filter(company=>!company.isYours)){
-  const option=text("option",promotion.name) as HTMLOptionElement;
-  option.value=promotion.promotionId;rivals.append(option);
+ const choices=view.promotions.filter(company=>!company.isYours).map(company=>({
+  value:company.promotionId,label:company.name
+ }));
+ let rivalId=choices[0]?.value??"";
+ const rivalLabel=document.createElement("div");
+ rivalLabel.className="ppw-rivalry-choice";
+ function paintChoice(){
+  const choice=createChoiceDialog("Rival promotion",rivalId,choices,id=>{
+   rivalId=id;paintChoice();rivalLabel.querySelector("button")?.focus({preventScroll:true});
+  });
+  rivalLabel.replaceChildren(choice);
  }
+ paintChoice();
  const year=document.createElement("input");
  year.type="number";year.min="1";year.max=String(view.year);year.step="1";
  year.value=String(view.year);year.required=true;year.setAttribute("aria-label","World year");
  const submit=text("button","Compare season") as HTMLButtonElement;
  submit.className="ppw-industry-button";
- const rivalLabel=text("label","Rival promotion");rivalLabel.append(rivals);
  const yearLabel=text("label","World year");yearLabel.append(year);
  form.append(rivalLabel,yearLabel,submit);
  const report=document.createElement("div");
@@ -34,11 +41,11 @@ export function rivalryLedgerPanel(view:IndustryHubView,
  const cache=new Map<string,Awaited<ReturnType<typeof readRivalryLedger>>>();
  form.onsubmit=async event=>{
   event.preventDefault();
-  const key=rivals.value+":"+year.value;
+  const key=rivalId+":"+year.value;
   submit.disabled=true;
   report.replaceChildren(text("p","Opening the season record…"));
   try{
-   const season=cache.get(key)??await load(rivals.value,year.valueAsNumber);
+   const season=cache.get(key)??await load(rivalId,year.valueAsNumber);
    if(cache.size>=20)cache.delete(cache.keys().next().value!);
    cache.set(key,season);
    const {wins,losses,draws}=season.headToHead;
@@ -70,7 +77,7 @@ export function rivalryLedgerPanel(view:IndustryHubView,
   }finally{submit.disabled=false;}
  };
  panel.append(text("h3","Rivalry Ledger"));
- if(rivals.options.length)panel.append(form,report);
+ if(choices.length)panel.append(form,report);
  else panel.append(text("p","No other promotion is available to compare."));
  return panel;
 }

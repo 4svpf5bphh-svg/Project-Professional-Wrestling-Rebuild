@@ -3,6 +3,7 @@ import {randomUUID} from "node:crypto";
 import test from "node:test";
 import {changeInterimTitleCycle,settleInterimTitleCycles} from "../src/db/interim-championships.js";
 import {readChampionshipDirectory,readChampionshipHistory} from "../src/db/championship-history.js";
+import {readWrestlerCareer} from "../src/db/wrestler-career.js";
 import {settleCanonicalSinglesTitleContests} from "../src/db/championship-settlement.js";
 import {recordVerifiedMedicalAbsencesInTransaction,settleMedicalAvailabilityForNewWeek}
  from "../src/db/medical-availability.js";
@@ -85,6 +86,13 @@ test("A certified absence supports one interim reign cycle with separate defence
   assert.equal((await settle(2,"crowning","INTERIM",["a","b"],"A","CLEAN_PIN")).transfers,1);
   await settle(3,"defence","INTERIM",["a","b"],"A","SUBMISSION");
   assert.equal((await title()).interim?.defenses,1);
+  await withWorldTransaction(pool.pool,tx=>tx.query("UPDATE ppw_worlds SET week=4 WHERE world_id=$1",[world]));
+  const interimCareer=await readWrestlerCareer(pool.pool,{...scope,personId:"a"});
+  assert.deepEqual(interimCareer.currentChampionships.map(t=>[t.name,t.reignKind,t.defenses]),[["Interim World Championship","INTERIM",1]]);
+  assert.equal(interimCareer.singlesTitles[0]?.reignKind,"INTERIM");
+  assert.ok(interimCareer.milestones?.some(m=>m.kind==="First singles title"&&m.detail==="Interim World Championship"));
+  const linealCareer=await readWrestlerCareer(pool.pool,{...scope,personId:"champ"});
+  assert.deepEqual(linealCareer.currentChampionships.map(t=>t.name),["World Championship"]);
   await assert.rejects(settle(4,"early","UNIFICATION",["champ","a"],"B","CLEAN_PIN"),/within the announced window/);
   await withWorldTransaction(pool.pool,async tx=>{
    await settleMedicalAvailabilityForNewWeek(tx,world,5,1,6);
@@ -97,6 +105,10 @@ test("A certified absence supports one interim reign cycle with separate defence
   const result=await title();
   assert.equal(result.interim,undefined);
   assert.equal(result.holderName,"Challenger A");
+  await withWorldTransaction(pool.pool,tx=>tx.query("UPDATE ppw_worlds SET week=8 WHERE world_id=$1",[world]));
+  const unifiedCareer=await readWrestlerCareer(pool.pool,{...scope,personId:"a"});
+  assert.deepEqual(unifiedCareer.currentChampionships.map(t=>t.name),["World Championship"]);
+  assert.deepEqual(unifiedCareer.singlesTitles.map(t=>[t.name,t.endedWeekIndex===null]),[["World Championship",true],["Interim World Championship",false]]);
   const history=await readChampionshipHistory(pool.pool,world,owner,promotion,promotion,belt);
   assert.deepEqual(history.reigns.map(r=>[r.holderName,r.status,r.reignKind??"LINEAL",r.defenses]),
    [["Challenger A","ACTIVE","LINEAL",0],["Challenger A","ENDED","INTERIM",1],["Lineal Champ","ENDED","LINEAL",0]]);

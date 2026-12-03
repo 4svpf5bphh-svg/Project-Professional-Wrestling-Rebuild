@@ -27,3 +27,9 @@ test("retirement and special attraction are existing recorded states, not unlock
   {...career.currentChampionships[0]!,startWeekIndex:-1}],
   singlesTitles:[]}).length,0);
 });
+
+test("an interim champion is not labelled a lineal champion",()=>{
+ const found=recordedCareerHighlights({...career,currentChampionships:[{...career.currentChampionships[0]!,name:"Interim Women's World",reignKind:"INTERIM"}]});
+ assert.equal(found[0]!.headline,"Interim singles champion");
+ assert.match(found[0]!.detail,/Interim Women's World/);
+});

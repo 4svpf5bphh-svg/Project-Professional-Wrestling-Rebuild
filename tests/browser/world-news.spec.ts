@@ -114,6 +114,7 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
  await expect(officialThread.getByRole("button",{name:"View wrestler dossier"})).toHaveCount(1);
  const networkBrief=page.locator(".ppw-news-official .ppw-news-brief").filter({hasText:"BBS Sports demands better television"});
  await networkBrief.locator(":scope > summary").click();
+ await expect(networkBrief.locator(".ppw-legacy-thumb")).toHaveAttribute("src",/news-industry-news\.webp$/);
  const networkThread=networkBrief.locator(".ppw-hot-tag-thread");
  await networkThread.locator("summary").click();
  const networkPost=networkThread.locator(".ppw-hot-tag-network");
