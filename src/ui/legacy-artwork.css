@@ -47,3 +47,7 @@
  object-fit:contain; border-radius:6px; margin:0 0 5px 10px; background:#122333;
 }
 #game .ppw-news-brief::after,#game .ppw-news-story::after { content:""; display:block; clear:both; }
+#game .ppw-news .ppw-special-issue {
+ display:block; margin-bottom:4px; color:#ffdb88; font-size:12px;
+ font-weight:800; letter-spacing:.06em;
+}

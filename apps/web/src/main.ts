@@ -731,6 +731,9 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    return;
   }
  }
+ const showWorldPeriod=(year:number,week:number)=>{
+  if(view.isConnected&&session===currentSession)updateShellPeriod(year,week);
+ };
  const mountDesks=(workspace:DeskModule)=>{
   if(!view.isConnected||session!==currentSession)return;
   const {mountPlannerPage,mountRosterPage,mountCareerPage,
@@ -821,14 +824,14 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    case "annual-awards":
    case "world-moments":
     {
-     const mounted=mountIndustryPage(view,scope,pendingLegends??undefined,openResults,back);
+     const mounted=mountIndustryPage(view,scope,pendingLegends??undefined,openResults,back,showWorldPeriod);
      if(adjacentWorldRoutes.has(section))worldWorkspace={root:view,session:currentSession,mounted,enteredAt:Date.now()};
      pendingLegends=null;break;
     }
     case "collection":mountCollectionPage(view,scope);break;
     case "achievements":mountAchievementsPage(view,scope,back,()=>openSection("wallet"));break;
     case "news":{
-     const mounted=mountIndustryPage(view,scope,undefined,openResults,back);
+     const mounted=mountIndustryPage(view,scope,undefined,openResults,back,showWorldPeriod);
     worldWorkspace={root:view,session:currentSession,mounted,enteredAt:Date.now()};break;
     }
    case "wallet":case "kayfabe":mountKayfabePage(view,scope,back,()=>openSection("achievements"),section==="wallet"?"wallet":"cosmetics");break;

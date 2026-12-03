@@ -218,6 +218,7 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   const era=await owner.card("industry");
   expect(era.era.current.name).toBeTruthy();
   await go("industry");
+  await expect(page.locator(".ppw-v22-period")).toHaveText("Season 1 · Week 9");
   await page.getByText("Industry era · "+era.era.current.name,{exact:true}).click();
   await capture(page,"dynasty-industry");
   await go("tournaments");
