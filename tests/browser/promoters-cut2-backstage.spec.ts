@@ -113,23 +113,23 @@ test("signed Behind the Curtain managers follow a promise, launch a persona and 
     }
     throw new Error("World week was not published");
    }
-   async function capture(label:string,selector?:string){
+   async function capture(label:string,selector?:string,tab:Page=page){
     const art=process.env.PPW_M8_EVIDENCE;
     if(art)await mkdir(art,{recursive:true});
     for(const width of [320,390,430,1280]){
-     await page.setViewportSize({width,height:width>600?900:844});
-     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+     await tab.setViewportSize({width,height:width>600?900:844});
+     expect(await tab.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
      if(art){
       const path=resolve(art,label+"-"+width+".png");
       if(selector){
-       const section=page.locator(selector).first();
+       const section=tab.locator(selector).first();
        await expect(section).toBeVisible();
        await section.evaluate(node=>node.scrollIntoView({block:"start",behavior:"instant"}));
       }
-      await page.screenshot({path,animations:"disabled"});
+      await tab.screenshot({path,animations:"disabled"});
      }
     }
-    await page.setViewportSize({width:390,height:844});
+    await tab.setViewportSize({width:390,height:844});
    }
    async function open(section:string){
     await page.goto(origin+"/#/"+section);
@@ -249,6 +249,7 @@ test("signed Behind the Curtain managers follow a promise, launch a persona and 
    expect(fineMail?.curveball).toMatchObject({kind:"WELLNESS",status:"PENDING",fineAmount:125});
    await atlas.tab.goto(origin+"/#/backstage");
    await atlas.tab.getByRole("button",{name:new RegExp(fineMail.subject)}).click();
+   await capture("wellness-incident",".ppw-backstage-world-thread",atlas.tab);
    await atlas.tab.getByRole("button",{name:"Fine $125 instead",exact:true}).click();
    await expect(atlas.tab.getByText(/Fine selected/)).toBeVisible();
    await book(crown,"tv-4",[bout("trios-faction-war",[first.slice(1),second.slice(0,3)],{

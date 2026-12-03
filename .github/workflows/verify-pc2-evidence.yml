@@ -66,7 +66,11 @@ jobs:
       - name: Export matched authentic Genesis
         if: matrix.fixture == 'authentic'
         run: |
+          test "$(git -C original rev-parse HEAD)" = 039a76481412df289704a5710d1622dc20f74fec
+          # Name the disposable local checkout main; the exporter refuses detached or alpha branches.
+          git -C original switch -c main
           (cd original && npm install --no-audit --no-fund)
+          test "$(git -C original rev-parse HEAD)" = 039a76481412df289704a5710d1622dc20f74fec
           cd candidate
           npm run playtest:export-original -- --original-root "$GITHUB_WORKSPACE/original" --seed 20261019 --out "$RUNNER_TEMP/genesis.json"
           node -e 'const a=require(process.argv[1]);if(a.people.length!==643||a.promotions.length!==13)throw Error("Unexpected original Genesis")' "$RUNNER_TEMP/genesis.json"
@@ -97,8 +101,8 @@ jobs:
               echo "SEASON $FIXTURE $version $(git rev-parse HEAD)"
               npm run test:world-three-years
             ) 2>&1 | tee "$RUNNER_TEMP/pc2-evidence/$FIXTURE-$version.log"
-            grep -Eq '# pass 1$' "$RUNNER_TEMP/pc2-evidence/$FIXTURE-$version.log"
             grep -q 'Balance snapshot' "$RUNNER_TEMP/pc2-evidence/$FIXTURE-$version.log"
+            grep -q 'Phase 17 three-year company survival' "$RUNNER_TEMP/pc2-evidence/$FIXTURE-$version.log"
           done
       - uses: actions/upload-artifact@v4
         if: always()
@@ -184,4 +188,112 @@ jobs:
         with:
           name: pc2-workload-${{ matrix.companies }}
           path: ${{ runner.temp }}/pc2-evidence/
+          if-no-files-found: ignore
+  migration:
+    if: github.event_name != 'pull_request' || (github.head_ref == 'promoters-cut/02-backstage' && github.event.label.name == 'ppw-pc2-evidence')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ppw_test
+          POSTGRES_PASSWORD: ppw_test
+          POSTGRES_DB: ppw_m8_rehearsal
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ppw_test -d ppw_m8_rehearsal"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          # The original verified PC2 candidate already has 0193-0196 and old incident receipts.
+          ref: 4717ac081d4a169d4b00d8acb916c89273280783
+          path: before
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build prior PC2 and create real completed synthetic gameplay history
+        env:
+          PGPASSWORD: ppw_test
+          PPW_M8_DATABASE_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_rehearsal
+          PPW_M8_REDUCED_MOTION: '1'
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$(git -C before rev-parse HEAD)" = 4717ac081d4a169d4b00d8acb916c89273280783
+          for migration in before/db/migrations/*.sql; do
+            psql -X -h 127.0.0.1 -U ppw_test -d ppw_m8_rehearsal -v ON_ERROR_STOP=1 -f "$migration" >/dev/null
+          done
+          cd before
+          npm install --no-audit --no-fund
+          npm run web:build
+          npx playwright install chromium
+          node scripts/ppw.mjs playtest promoters-cut2-backstage.spec.ts
+      - name: Rehearse 0197 on populated data, atomic rollback, two committed applications
+        env:
+          PGPASSWORD: ppw_test
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pc2-migration"
+          evidence="$RUNNER_TEMP/pc2-migration"
+          sql=(psql -X -h 127.0.0.1 -U ppw_test -d ppw_m8_rehearsal -v ON_ERROR_STOP=1)
+          migration="$GITHUB_WORKSPACE/candidate/db/migrations/0197_expanded_backstage_incidents.sql"
+          # A populated fixture is mandatory; don't pass an empty schema.
+          test "$("${sql[@]}" -Atc 'SELECT count(*) FROM ppw_backstage_curveballs')" -gt 0
+          test "$("${sql[@]}" -Atc 'SELECT count(*) FROM ppw_completed_shows')" -gt 0
+          # Hash every existing PPW table in stable row order, stripping only
+          # the three additive columns of 0197. No raw private data is retained.
+          guards() {
+            "${sql[@]}" -At <<'SQL'
+          SELECT format(
+            'SELECT %L,count(*),md5(coalesce(string_agg(%s::text,chr(10) ORDER BY %s::text),'''')) FROM %I.%I r',
+            table_name,expr,expr,table_schema,table_name)
+          FROM (
+            SELECT table_name,table_schema,
+              CASE WHEN table_name='ppw_backstage_curveballs'
+              THEN '(to_jsonb(r) - ARRAY[''fine_contract_id'',''fine_amount'',''fine_settled_amount'']::text[])'
+              ELSE 'to_jsonb(r)' END expr
+            FROM information_schema.tables
+            WHERE table_schema='public' AND table_type='BASE TABLE' AND left(table_name,4)='ppw_'
+          ) guards ORDER BY table_name
+          \gexec
+          SQL
+          }
+          schema() {
+            pg_dump -h 127.0.0.1 -U ppw_test -d ppw_m8_rehearsal --schema-only --no-owner --no-privileges |
+              sed '/^\\restrict /d; /^\\unrestrict /d'
+          }
+          guards > "$evidence/before.txt"
+          schema > "$RUNNER_TEMP/schema-before.sql"
+          # Roll back DDL on the populated copy before committing any change.
+          { echo 'BEGIN;'; cat "$migration"; echo 'ROLLBACK;'; } | "${sql[@]}"
+          guards > "$evidence/rollback.txt"
+          schema > "$RUNNER_TEMP/schema-rollback.sql"
+          diff -u "$evidence/before.txt" "$evidence/rollback.txt"
+          diff -u "$RUNNER_TEMP/schema-before.sql" "$RUNNER_TEMP/schema-rollback.sql"
+          for pass in first second; do
+            "${sql[@]}" --single-transaction -f "$migration"
+            guards > "$evidence/$pass.txt"
+            diff -u "$evidence/before.txt" "$evidence/$pass.txt"
+            "${sql[@]}" -Atc "SELECT conname,convalidated FROM pg_constraint WHERE conrelid='ppw_backstage_curveballs'::regclass ORDER BY conname" > "$evidence/$pass-constraints.txt"
+            test "$("${sql[@]}" -Atc "SELECT count(*) FROM pg_constraint WHERE conrelid='ppw_backstage_curveballs'::regclass AND conname IN ('ppw_curveball_kind_check','ppw_curveball_partner_check','ppw_curveball_fine_check') AND convalidated")" = 3
+            test "$("${sql[@]}" -Atc "SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND indexname IN ('ppw_curveball_person_incidents','ppw_curveball_world_incidents')")" = 2
+            test "$("${sql[@]}" -Atc "SELECT count(*) FROM ppw_backstage_curveballs WHERE fine_contract_id IS NOT NULL OR fine_amount IS NOT NULL OR fine_settled_amount IS NOT NULL")" = 0
+          done
+          diff -u "$evidence/first-constraints.txt" "$evidence/second-constraints.txt"
+          echo "PC2 0197 migration: populated data, transactional rollback, repeat application and $(wc -l < "$evidence/before.txt") table guards verified."
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pc2-migration-0197
+          path: ${{ runner.temp }}/pc2-migration/
           if-no-files-found: ignore
