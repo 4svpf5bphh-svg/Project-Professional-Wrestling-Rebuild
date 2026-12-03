@@ -9,11 +9,11 @@ type Alignment="FACE"|"HEEL"|"TWEENER";
 export async function settleCanonicalAuthoredTurns(
  tx:SqlRows,input:{worldId:string;promotionId:string;year:number;week:number},
  contexts:readonly SegmentCrowdContext[],
-):Promise<{changed:number}>{
+):Promise<{changed:number;changedPeople:string[]}>{
  const targets=contexts.flatMap(({segment})=>
   segment.kind==="TURN"&&segment.outcome==="HAPPENS"&&segment.turnTargetAlignment?
    segment.actorIds.map(personId=>({personId,to:segment.turnTargetAlignment!})):[]);
- if(!targets.length)return {changed:0};
+ if(!targets.length)return {changed:0,changedPeople:[]};
  if(targets.length>100||new Set(targets.map(t=>t.personId)).size!==targets.length)
   throw new Error("Multiple or excessive turns for the same wrestler");
  const ids=targets.map(x=>x.personId);
@@ -29,7 +29,7 @@ export async function settleCanonicalAuthoredTurns(
   return prior===t.to?[]:[{person_id:t.personId,
    prior_alignment:prior,next_alignment:t.to}];
  });
- if(!changes.length)return {changed:0};
+ if(!changes.length)return {changed:0,changedPeople:[]};
  const updated=await tx.query<{person_id:string}>([
   "UPDATE ppw_people p SET default_alignment=x.next_alignment",
   "FROM jsonb_to_recordset($2::jsonb) AS x(",
@@ -49,5 +49,5 @@ export async function settleCanonicalAuthoredTurns(
  ].join(" "),[input.worldId,input.promotionId,input.year,input.week,
   JSON.stringify(changes.map(({person_id})=>({person_id})))]);
  if(logged.length!==changes.length)throw new Error("Incomplete scripted turn history");
- return {changed:changes.length};
+ return {changed:changes.length,changedPeople:changes.map(change=>change.person_id)};
 }

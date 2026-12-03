@@ -1073,13 +1073,28 @@ export function mountPersonaDesk(root:HTMLElement,
   }
   if(persona){
   const live=el("section","ppw-persona-active");
-  live.append(el("span","ppw-eyebrow","CURRENT CHARACTER"),
+  live.append(el("span","ppw-eyebrow",view.gimmickLab?"GIMMICK LAB":"CURRENT CHARACTER"),
    el("h2","",persona.personaName),
    el("strong","ppw-persona-gimmick",persona.gimmickId.replaceAll("_"," ")),
    el("p","ppw-muted",persona.primaryStyle?
     "Style · "+persona.primaryStyle.replaceAll("_"," ")+
      (persona.secondaryStyle?" / "+persona.secondaryStyle.replaceAll("_"," "):""):
     "Wrestling style not documented yet"));
+  if(view.gimmickLab){
+   const lab=view.gimmickLab;
+   const freshness={NEW_DIRECTION:"New direction",EVERGREEN:"Evergreen",
+    COOLING:"Cooling",ESTABLISHED:"Established"}[lab.freshness];
+   live.append(el("p","",freshness+(lab.reception!==null?" · Reception "+lab.reception.toFixed(1)+"/100":"")));
+   if(lab.averageCrowd!==null)live.append(el("p","ppw-muted",
+    "Recent crowd response "+lab.averageCrowd.toFixed(1)+" · "+lab.presentedWeeks+
+    (lab.presentedWeeks===1?" week":" weeks")+" on screen"));
+   if(lab.lastLaunch)live.append(el("p","",
+    (lab.lastLaunch.kind==="TURN"?"Turn":"Repackage")+" · "+
+    ({CONNECTED:"Connected",MIXED:"Mixed response",COOL:"Cool response"}[lab.lastLaunch.outcome])+
+    " · "+managementWeek(lab.lastLaunch.weekIndex)));
+   else if(lab.freshness==="NEW_DIRECTION"&&view.canEdit)live.append(el("p","ppw-muted",
+    "Introduce the agreed character with a Video Package and choose Reinvent their identity. The certified crowd response decides how the launch lands."));
+  }
   for(const [title,moves] of [["Signature moves",persona.signatureMoves],
    ["Finishers",persona.finishingMoves]] as const){
    const section=el("div","ppw-persona-moves");

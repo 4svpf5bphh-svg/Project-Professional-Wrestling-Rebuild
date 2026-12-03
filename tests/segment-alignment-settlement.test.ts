@@ -22,7 +22,7 @@ test("completed scripted turn applies the exact chosen world alignment",async()=
   throw Error("Unexpected SQL");
  }};
  assert.deepEqual(await settleCanonicalAuthoredTurns(tx,input,[make("HAPPENS","HEEL")]),
-  {changed:1});
+  {changed:1,changedPeople:["a"]});
  assert.equal(sql.length,3);
  assert.match(sql[1]!,/IS NOT DISTINCT FROM/);
  assert.match(sql[2]!,/method,changed/);
@@ -30,9 +30,9 @@ test("completed scripted turn applies the exact chosen world alignment",async()=
 test("refused and unspecified historical turns never change alignment",async()=>{
  const tx:SqlRows={async query(){throw Error("No database access expected");}};
  assert.deepEqual(await settleCanonicalAuthoredTurns(tx,input,[make("REFUSED","HEEL")]),
-  {changed:0});
+  {changed:0,changedPeople:[]});
  assert.deepEqual(await settleCanonicalAuthoredTurns(tx,input,[make("HAPPENS",undefined)]),
-  {changed:0});
+  {changed:0,changedPeople:[]});
 });
 
 
@@ -52,7 +52,7 @@ test("a scripted tag-team turn applies to both wrestlers in one world transactio
  }};
  const turn=make("HAPPENS","HEEL");
  const team={...turn,segment:{...turn.segment,actorIds:["a","b"]}};
- assert.deepEqual(await settleCanonicalAuthoredTurns(tx,input,[team]),{changed:2});
+ assert.deepEqual(await settleCanonicalAuthoredTurns(tx,input,[team]),{changed:2,changedPeople:["a","b"]});
  assert.equal(sql.length,3);
  const changes=JSON.parse(args[1]![1] as string);
  assert.deepEqual(changes.map((p:{person_id:string})=>p.person_id),["a","b"]);

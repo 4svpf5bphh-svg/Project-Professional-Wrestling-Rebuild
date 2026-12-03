@@ -2,6 +2,7 @@ import {careerAmbitionNotes,wrestlerCareerAmbition,wrestlerPersonality,wrestlerT
  wrestlerTraitLabels} from "../domain/wrestler-personality.js";
 import {plannedPromiseBookingSql,promisedTitleFocusSql,titlePromiseTargetSql} from "./backstage-promise-sql.js";
 import {isBookingPromise,type PromiseBookingFocus} from "../domain/backstage-booking-commitment.js";
+import {gimmickFreshness} from "../domain/gimmick-lab.js";
 import {managementProgrammeSql} from "./backstage-management-programme.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 /** Roster-scoped, read-only wrestler-owned personas. The 643-roster guide is
@@ -120,13 +121,15 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    careerStage:x.career_stage,status:x.status,fatigue:x.fatigue,
    lastMessage:latestByPerson.get(x.person_id)??null}));
   if(!selected)return {roster:listed,...mailPayload,personId:null,
-   persona:null,backstageProfile:undefined,history:[],recentRequests:[],conversations:[],memories:[],archetypes:[],
+   persona:null,backstageProfile:undefined,gimmickLab:undefined,history:[],recentRequests:[],conversations:[],memories:[],archetypes:[],
    documentedAlternates:[],worldYear:owns[0]!.year,
    worldWeek:owns[0]!.week,worldRevision:Number(owns[0]!.revision),
    canEdit:false,nextPitchWeek:0};
   const wrestler=roster.find(x=>x.person_id===selected)!;
   const [current]=await tx.query<{persona:unknown;revision:number|null;
-   introduced_week_index:number|null;
+   introduced_week_index:number|null;negotiated:boolean|null;reception:number|null;
+   presented_weeks:number;average_crowd:number|null;
+   last_launch:{kind:"REPACKAGE"|"TURN";outcome:"CONNECTED"|"MIXED"|"COOL";weekIndex:number}|null;
    circle:{person_id:string;team_weeks:number;opponent_weeks:number}[]}>(`
    WITH recent AS (
     SELECT a.show_id,a.week_index,
@@ -156,10 +159,32 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    HAVING count(DISTINCT recent.week_index)>=2
    ORDER BY team_weeks DESC,opponent_weeks DESC,recent.person_id LIMIT 3)
    SELECT stored.persona,stored.revision,stored.introduced_week_index,
+    stored.provenance='NEGOTIATED' AS negotiated,person.gimmick_reception AS reception,
+    exposure.presented_weeks,exposure.average_crowd,
+    (SELECT jsonb_build_object('kind',launch.kind,'outcome',launch.outcome,'weekIndex',launch.week_index)
+     FROM ppw_gimmick_presentations launch
+     WHERE $6 AND launch.world_id=$1 AND launch.person_id=$3 AND launch.promotion_id=$2
+      AND launch.week_index BETWEEN greatest(0,$4-12,coalesce(stored.introduced_week_index,0)) AND $4-1
+     ORDER BY launch.week_index DESC,launch.presentation_id LIMIT 1) AS last_launch,
     coalesce((SELECT jsonb_agg(top_circle ORDER BY team_weeks DESC,opponent_weeks DESC,person_id)
      FROM top_circle),'[]'::jsonb) AS circle
-   FROM (SELECT 1) lookup LEFT JOIN ppw_portable_personas stored
-    ON stored.world_id=$1 AND stored.person_id=$3`,
+   FROM ppw_people person LEFT JOIN ppw_portable_personas stored
+    ON stored.world_id=person.world_id AND stored.person_id=person.person_id
+   CROSS JOIN LATERAL (
+    SELECT count(*)::integer AS presented_weeks,round(avg(weekly.response)::numeric,1)::float8 AS average_crowd
+    FROM (
+     SELECT max(segment.crowd_response) AS response
+     FROM ppw_completed_shows show
+     JOIN ppw_completed_show_segments segment ON segment.world_id=show.world_id AND segment.show_id=show.show_id
+     JOIN ppw_card_slots slot ON slot.world_id=segment.world_id AND slot.draft_id=segment.show_id AND slot.slot_id=segment.slot_id
+     WHERE $6 AND show.world_id=$1 AND show.promotion_id=$2
+      AND ${weekDateRangeSql("show","greatest(0,$4-8,coalesce(stored.introduced_week_index,0))","$4-1")}
+      AND segment.authored_outcome='HAPPENS' AND segment.kind IN ('PROMO','INTERVIEW','VIDEO_PACKAGE','TURN','DEBUT')
+      AND slot.payload->'actorIds' ? $3::text
+     GROUP BY show.year,show.week
+    ) weekly
+   ) exposure
+   WHERE person.world_id=$1 AND person.person_id=$3`,
   [s.worldId,s.promotionId,selected,now,roster.filter(person=>person.is_current).map(person=>person.person_id),wrestler.is_current]);
   if(!current)throw new Error("Missing wrestler identity projection");
   const persona=current.revision!==null?
@@ -308,6 +333,12 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    stage:wrestler.career_stage,recognition:wrestler.recognition,fatigue:wrestler.fatigue,
   });
   return {roster:listed,...mailPayload,personId:selected,personName:wrestler.name,
+   gimmickLab:wrestler.is_current?{
+    freshness:gimmickFreshness({currentWeek:now,introducedWeek:current.negotiated?current.introduced_week_index:null,
+     presentations:current.presented_weeks,averageCrowd:current.average_crowd}),
+    reception:current.reception,presentedWeeks:current.presented_weeks,
+    averageCrowd:current.average_crowd,lastLaunch:current.last_launch,
+   }:undefined,
    backstageProfile:wrestler.is_current?{
     traits:traits.map(trait=>wrestlerTraitLabels[trait]),
     ambition:ambition?careerAmbitionNotes[ambition]:null,

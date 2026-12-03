@@ -15,6 +15,7 @@ import {describeAuthoredSegment} from "../domain/segment-results.js";
 import {authoredConsequenceIntents} from "../domain/segment-consequences.js";
 import {settleCompletedProgrammeHistory} from "./programme-resolution-history.js";
 import {settleCanonicalAuthoredTurns} from "./segment-alignment-settlement.js";
+import {settleGimmickPresentations} from "./gimmick-lab-settlement.js";
 import {settleCertifiedStableStories} from "./segment-stable-settlement.js";
 import {assembleArchivedShowResolution}
  from "../simulation/assemble-archived-show-resolution.js";
@@ -137,7 +138,7 @@ export async function resolveCanonicalShow(
    const certifiedInjuries=await recordCompletedMatchReportFactsInTransaction(tx,projection,facts);
    await recordRoadAgentReport(tx,world[0]!.seed,receipt,facts);
    if(gorilla)await recordGorillaShow(tx,receipt,gorilla);
-   await settleCanonicalAuthoredTurns(tx,input,segments);
+   const turns=await settleCanonicalAuthoredTurns(tx,input,segments);
    await settleCertifiedStableStories(tx,input,segments);
    if(projection.titleBookings.length){
     const owners=new Set(projection.titleBookings.map(b=>b.promotionId??receipt.promotionId));
@@ -194,6 +195,11 @@ export async function resolveCanonicalShow(
       audienceReaction:s.audienceReaction};
     })
    );
+   const reinventions=await settleGimmickPresentations(tx,input,segments,receipt.segments,turns.changedPeople);
+   for(const change of changeSet){
+    const launch=reinventions.get(change.personId);
+    if(launch)change.gimmickDelta=Math.max(-3,Math.min(3.5,change.gimmickDelta+launch));
+   }
    await settleCertifiedTalentOvernessInTransaction(tx,input.worldId,changeSet);
    await settleWorkingPartnerships(tx,{
     ...input,opponents:projection.projections.flatMap(p=>p.tag||p.multi?[]:[{
