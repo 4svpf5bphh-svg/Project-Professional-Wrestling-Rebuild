@@ -464,3 +464,7 @@ The evidence checkpoint adds no application changes to the matched SHA. Use the 
 ## 2026-12-03 — Broadcast offer smoke coverage
 
 The hosted 320 px commercial smoke check expected the old combined reach string. The test now checks the exact Distribution reach label and +15 within the same VibeFlix offer field, while preserving its consent, network and no-extra-request assertions. All seven Commercial Office browser cases passed locally. This checkpoint contains the test and handover update only. The matched application and reviewed captures remain at `c2a05283a0438ede43a1e26059c7c1ed441f5663`. The restarted exact-head integrated and authentic Genesis checks are linked in draft PR #162.
+
+## 2026-12-03 — Preserve keyboard focus during World News publication
+
+The final hosted browser run caught a focus race while the News desk replaced its loading state. A deferred newsroom response reproduced the dropped focus at both mobile widths. The Industry renderer now restores the focused News control on a data refresh without scrolling or fetching again. The stronger regression freezes the reply until the first workspace link has focus, then verifies the same control after the edition renders and the route after Back. All eight repeated cases passed. Typecheck and the approved-media release build passed. Rerun integrated, authentic Genesis and matched workload on this revised application before independent review.
