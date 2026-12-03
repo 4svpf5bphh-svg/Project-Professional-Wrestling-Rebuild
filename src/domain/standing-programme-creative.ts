@@ -18,7 +18,7 @@ export function standingTermsCoverMatch(
   (terms.matchType==="SINGLES"?
    match.family!=="INDIVIDUAL"||match.sides.some(x=>x.participants.length!==1):
    match.family!=="TEAMS"||match.sides.some(x=>x.participants.length!==2))||
-  match.interference!==undefined)return false;
+  match.interference!==undefined||match.afterBell!==undefined)return false;
  const own=match.sides.find(x=>x.participants.some(p=>p.personId===terms.personId));
  if(!own)return false;
  const other=match.sides.find(x=>x.sideId!==own.sideId);

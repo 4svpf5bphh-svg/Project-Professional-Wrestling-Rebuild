@@ -1,3 +1,4 @@
+import {bookingPacingStyle,stipulatedMatchStyle} from "../simulation/legacy/show-pacing.js";
 import {effectiveHouseStyle,type HouseStyleTransition,type Philosophy} from "../domain/promotion-house-style.js";
 import {psychologyEffect,readMatchPsychology,recentStipulationEffects,
  type MatchPsychology} from "../domain/booking-psychology.js";
@@ -56,15 +57,6 @@ const pairKey=(a:string,b:string)=>a<b?a+"\\u0000"+b:b+"\\u0000"+a;
 const pairIds=(a:string,b:string):[string,string]=>a<b?[a,b]:[b,a];
 const assertStat=(v:unknown):v is number=>
   typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=100;
-function stipulationStyle(stip:MatchStipulation,style:MatchStyleProfile){
- if(stip==="STANDARD")return undefined;
- const technical=["SUBMISSION","IRON_MAN","TWO_OUT_OF_THREE"].includes(stip);
- const risk=technical?3:stip==="TLC"?35:stip==="LADDER"?25:stip==="BACKSTAGE_BRAWL"?30:18;
- const intensity=technical?2:stip==="TLC"?20:stip==="LADDER"?15:10;
- return normalizeMatchStyle({...style,risk:Math.min(100,style.risk+risk),
-  intensity:Math.min(100,style.intensity+intensity),
-  technical:Math.min(100,style.technical+(technical?15:0))});
-}
 const opponentPairs=(ids:readonly string[])=>ids.flatMap((id,i)=>
  ids.slice(i+1).map(other=>pairIds(id,other)));
 const readPerson=(r:PersonRow):ScoredWrestler=>{
@@ -351,7 +343,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
           layout,wrestlers:talent,worldSeed:String(show.seed),
           matchId:`${input.showId}:${slot.slot_id}`,
           order:index+1,eventImportance:show.event_importance!,
-          intent:intent as MatchIntent,style:stipulationStyle(stip,defaultMatchStyleForIntent(intent as MatchIntent)),
+          intent:intent as MatchIntent,style:stipulatedMatchStyle(stip,defaultMatchStyleForIntent(intent as MatchIntent)),
           chemistryModifier:modifier,stipulation:stip,plannedFinish:
            scoringFinish as "CLEAN_PIN"|"FLASH_PIN"|"SUBMISSION"|"PROTECTED_FINISH",
           plannedLengthMinutes:length,
@@ -440,7 +432,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
           matchId:`${input.showId}:${slot.slot_id}`,order:index+1,
           eventImportance:show.event_importance!,
           intent:intent as MatchIntent,plannedFinish,
-          style:stipulationStyle(stipulated,defaultMatchStyleForIntent(intent as MatchIntent)),
+          style:stipulatedMatchStyle(stipulated,defaultMatchStyleForIntent(intent as MatchIntent)),
           plannedLengthMinutes:length,chemistryModifier:modifier,
           stipulation:stipulated,injuryRateMultiplier:Math.min(10,rate*stipulationInjuryRisk(stipulated)*(effects.extraRisk??1)),
           mediaReach:show.media_reach,
@@ -473,7 +465,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
       const scoringFinish=stipulationScoringFinish(authoredFinish);
       const baseline=adaptBookedSinglesMatch(
        {...scoringBooking,plannedFinish:scoringFinish},readiness);
-      const elevated=stipulationStyle(stipulated,baseline.style);
+      const elevated=stipulatedMatchStyle(stipulated,baseline.style);
       const match=elevated?adaptBookedSinglesMatch(
        {...scoringBooking,plannedFinish:scoringFinish,style:elevated},readiness):baseline;
       if(divisions.get(match.personIds[0])!==divisions.get(match.personIds[1]))
@@ -549,7 +541,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
       const intent=(original.intent??"COMPETITIVE") as MatchIntent;
       const style=original.style as MatchStyleProfile|undefined;
       return {matchId:match.slotId,position:match.position,intent,
-        style:stipulationStyle(match.stipulation,style??defaultMatchStyleForIntent(intent))??style,
+        style:bookingPacingStyle(intent,style,match.stipulation,psychologyByMatch.get(match.slotId)?.tempo),
         crowdResponse:match.interferencePreview!.crowdResponse};
     }):[];
     const showPacingPreview=readyForPacing?

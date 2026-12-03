@@ -585,11 +585,11 @@ export async function showCardEditorAsActor(context:WorldApiContext,
 }
 export async function cardTalentAsActor(context:WorldApiContext,
  worldId:string,promotionId:string,showId:string,search="",
- after:{name:string;personId:string;contractId:string}|null=null,limit=40){
+ after:{name:string;personId:string;contractId:string}|null=null,limit=40,withPairing=false){
  validate(context.actor.playerId,"actor");
  validate(worldId,"World");validate(promotionId,"promotion");validate(showId,"show");
  return readBookableCardTalent(context.pool,{worldId,promotionId,showId,
-  playerId:context.actor.playerId},search,after,limit);
+  playerId:context.actor.playerId},search,after,limit,withPairing);
 }
 export async function saveCardEditorAsActor(context:WorldApiContext,
  input:WorldMutationInput & {promotionId:string;showId:string;

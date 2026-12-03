@@ -1,3 +1,6 @@
+import {defaultMatchStyleForIntent,normalizeMatchStyle} from "./match-style.js";
+import type {MatchTempo} from "../../domain/booking-psychology.js";
+import type {MatchStipulation} from "../../domain/match-stipulations.js";
 /** PPW original show-flow pacing extraction (archived show-flow.ts).
  * Intent/style intensity, repetition, breather, closer, show weights and
  * signal ordering are retained in the same arithmetic order.
@@ -7,6 +10,23 @@
  */
 import type {MatchIntent,MatchStyleProfile} from "./types.js";
 
+export function stipulatedMatchStyle(stipulation:MatchStipulation,style:MatchStyleProfile){
+ if(stipulation==="STANDARD")return undefined;
+ const technical=["SUBMISSION","IRON_MAN","TWO_OUT_OF_THREE"].includes(stipulation);
+ const risk=technical?3:stipulation==="TLC"?35:stipulation==="LADDER"?25:stipulation==="BACKSTAGE_BRAWL"?30:18;
+ const intensity=technical?2:stipulation==="TLC"?20:stipulation==="LADDER"?15:10;
+ return normalizeMatchStyle({...style,risk:Math.min(100,style.risk+risk),
+  intensity:Math.min(100,style.intensity+intensity),technical:Math.min(100,style.technical+(technical?15:0))});
+}
+export function bookingPacingStyle(intent:MatchIntent,style:MatchStyleProfile|undefined,
+ stipulation:MatchStipulation,tempo?:MatchTempo){
+ const base=style??defaultMatchStyleForIntent(intent);
+ const rules=stipulatedMatchStyle(stipulation,base)??style;
+ if(!tempo||tempo==="BALANCED")return rules;
+ const actual=rules??base;
+ const shift={SPRINT:16,SLOW_BURN:-14,CAR_CRASH:30}[tempo];
+ return normalizeMatchStyle({...actual,intensity:Math.max(0,Math.min(100,actual.intensity+shift))});
+}
 const INTENT_INTENSITY: Record<MatchIntent, number> = {
   COMPETITIVE: 58,
   SHOWCASE: 40,

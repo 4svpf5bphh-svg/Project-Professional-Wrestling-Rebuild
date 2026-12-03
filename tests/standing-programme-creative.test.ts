@@ -22,6 +22,7 @@ test("the agreed rivalry scope permits a win or a protected loss but never a cle
  assert.equal(standingTermsCoverMatch(terms,match("B","PROTECTED_FINISH"),5),true);
  assert.equal(standingTermsCoverMatch(terms,match("B","FLASH_PIN"),7),true);
  assert.equal(standingTermsCoverMatch(terms,match("B"),7),false);
+ assert.equal(standingTermsCoverMatch(terms,{...match(),afterBell:"HANDSHAKE"},5),false);
  assert.equal(standingTermsCoverMatch({
   ...terms,permittedOutcome:"WIN_ONLY"},match("B","PROTECTED_FINISH"),7),false);
  assert.equal(standingTermsCoverMatch({...terms,approved:false},match(),7),false);

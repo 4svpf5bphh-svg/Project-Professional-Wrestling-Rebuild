@@ -251,7 +251,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
    !["name","personId","contractId"].every(k=>typeof (cursor as Record<string,unknown>)[k]==="string")))
    throw new Error("Invalid cursor");
   return cardTalentAsActor(context,worldId,promotionId,showId,search,
-   cursor as {name:string;personId:string;contractId:string}|null);
+   cursor as {name:string;personId:string;contractId:string}|null,40,p.withPairing===true);
  }
  const requestId=id("requestId"),expectedRevision=p.expectedRevision;
  if(typeof expectedRevision!=="number"||!Number.isSafeInteger(expectedRevision)||expectedRevision<0)

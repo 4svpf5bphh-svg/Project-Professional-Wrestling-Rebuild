@@ -106,6 +106,7 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
  }
  const port:CardEditorPort={
   onDraftChange,
+  notebookKey:"ppw.booking.notebook."+JSON.stringify([scope.worldId,scope.promotionId,scope.playerId??null]),
   back:onReturnToPlanner,
   focusProgrammeId,
   focusProgrammeIdeaKind:focusProgrammeIdeaKind as CardEditorPort["focusProgrammeIdeaKind"],
@@ -113,7 +114,7 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
   focusWrestler,
   focusTitleChallenge,
   load:()=>call("load"),
-  talent:(search,cursor)=>call("talent",{search,cursor}),
+  talent:(search,cursor)=>call("talent",{search,cursor,withPairing:true}),
   stableChoices:()=>call("stableChoices"),
   specialMoments:async()=>{
    const data=await call("kpWorkspace") as {entitlements:string[]};

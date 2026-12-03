@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {bookingPacingStyle} from "../src/simulation/legacy/show-pacing.js";
 import test from "node:test";
 import {evaluateArchivedMatchPacing,type PacingMatch}
   from "../src/simulation/legacy/show-pacing.js";
@@ -95,4 +96,17 @@ test("pacing rejects invalid finished-card inputs, never hides missing crowd or 
       competitiveness:99,technical:65,story:60,intensity:101,risk:40,epic:40,
     }),
   ]),/Invalid explicit match style/);
+});
+
+test("authored pace can create a breather without forecast access to outcomes",()=>{
+ const placeholders=["opener","bridge","feature","closer"].map((matchId,position)=>({
+  matchId,position,intent:"HIGH_RISK" as const,crowdResponse:50,
+  style:bookingPacingStyle("EPIC",undefined,"STANDARD","CAR_CRASH"),
+ }));
+ const crowded=evaluateArchivedMatchPacing(placeholders);
+ const slowed=evaluateArchivedMatchPacing(placeholders.map((match,index)=>index===1?
+  {...match,style:bookingPacingStyle("PROTECTIVE",undefined,"STANDARD","SLOW_BURN")}:match));
+ assert.ok(crowded.matches.some(match=>match.pacingReason==="HIGH_INTENSITY_STREAK"));
+ assert.equal(slowed.matches[1]?.pacingReason,"BREATHER");
+ assert.ok(slowed.pacingAdjustment>crowded.pacingAdjustment);
 });

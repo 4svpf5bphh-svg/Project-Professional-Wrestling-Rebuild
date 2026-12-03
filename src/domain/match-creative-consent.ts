@@ -47,7 +47,7 @@ export function buildCreativeConcerns(showId:string,promotionId:string,
    if(!c)continue;
    const loses=match.scriptedWinnerSide!==null&&side.sideId!==match.scriptedWinnerSide;
    const reason:CreativeReason|null=c.creativeControl==="FULL_APPROVAL"?"MATCH_APPROVAL":
-    c.creativeControl==="PROTECTED_FINISHES"&&loses&&clean?"PROTECTED_LOSS":
+    c.creativeControl==="PROTECTED_FINISHES"&&loses&&(clean||match.afterBell==="BEATDOWN")?"PROTECTED_LOSS":
     c.creativeControl==="CONSULTATION"&&loses&&clean?"CONSULTATION_REQUESTED":null;
    if(!reason)continue;
    const signature=creativeMatchSignature(showId,slot.slotId,p.personId,c.contractId,match);

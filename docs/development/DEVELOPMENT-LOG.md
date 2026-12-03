@@ -293,3 +293,8 @@ Append concise factual checkpoints in chronological order, with milestone/slice,
 
 - Parent `b02ce47b67acbe183d080d13fda28f66e470ecdd`. Premium buyers react to headliners, programme heat, championship stakes and six-week saturation. The finance desk gives a pre-show estimate. The existing booked calendar, contracts, distribution ledger and TV path remain authoritative. Only future offers use the calibrated tier band.
 - Passed 12 focused economics cases and the 10 commercial offer cases. Both eight-promotion stock and 643-wrestler / 13-promotion authentic replays certified all 156 weeks for baseline and candidate. Integrated signed Pacing and house-style work continues in PC1E. No additional schema change. [Phase checklist](promoters-cut/01-booking.md)
+
+## 2026-12-03 — PC1E contextual booking
+
+- Parent `d85e0847`. The running sheet previews the shared pacing model. Talent cards add bounded certified results for the current pairing, plus optional device-local bookmarks. The after-bell script requires exact approval where the wrestler has that right; a standing outcome agreement only covers the bout.
+- Typecheck, approved-media build, seven pacing cases and the first integrated signed replay passed. The two-company query benchmark required a repeat after PostgreSQL's asynchronous physical counters underreported the first candidate sample. The retreating database fixture was a clone, and no live services were accessed. Updated the older alumni regression to expect the existing seeded winner of a true salary tie.

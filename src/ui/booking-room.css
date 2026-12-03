@@ -285,3 +285,13 @@ body>.ppw-sheet-shade .ppw-quick-talent-sheet { padding-bottom:max(16px,env(safe
  #game .ppw-card-booking .ppw-card-bar .ppw-actions { grid-column:4; }
  #game .ppw-card-booking .ppw-card-bar:has(.ppw-actions) .ppw-card-open-zone { grid-row:1; }
 }
+
+.ppw-booking-pacing {display:grid;gap:6px;min-width:0}
+.ppw-booking-pacing-list {
+ display:flex;gap:6px;flex-wrap:wrap;list-style:none;padding:0;margin:0;
+}
+.ppw-booking-pacing-list li {
+ border:1px solid currentColor;border-radius:6px;padding:4px 7px;font-size:.74rem;
+}
+.ppw-booking-pacing-list li[data-pace="watch"] {font-weight:700}
+.ppw-picker-pairing {display:block;padding:3px 0;line-height:1.35}

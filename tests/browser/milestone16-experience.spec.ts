@@ -119,8 +119,10 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
       tournamentFormat:b.format,...(b.championshipId?{championshipId:b.championshipId}:{}),
       ...(draw?{scriptedWinnerSide:null,plannedFinish:"TIME_LIMIT_DRAW"}:{})})};
    }
-   async function save(owner:Owner,showId:string,fixtures:{slotId:string;payload:unknown}[]){
-    await change(owner,"save",{showId,matches:fixtures,runningOrder:fixtures.map(f=>f.slotId),segments:[]});
+   async function save(owner:Owner,showId:string,fixtures:{slotId:string;payload:unknown;programmeId?:string}[],
+    segments:{slotId:string;payload:unknown;programmeId?:string}[]=[]){
+    await change(owner,"save",{showId,matches:fixtures,
+     runningOrder:[...fixtures,...segments].map(f=>f.slotId),segments});
    }
    const ready=(owner:Owner,showId:string)=>change(owner,"ready",{showId,confirmReadyToRun:true});
    async function bookAtlas(week:number){
@@ -131,6 +133,23 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    const getFixtures=async (showId:string):Promise<BookableTournamentFixture[]>=>
     (await call(crown,"load",{showId})).tournamentBouts;
 
+   await page.goto(host.origin+"/#/business-standing");await page.reload();
+   await page.getByText("House style",{exact:true}).click();
+   await page.getByRole("spinbutton",{name:"Workrate (%)"}).fill("55");
+   await page.getByRole("spinbutton",{name:"Entertainment (%)"}).fill("15");
+   await page.getByRole("spinbutton",{name:"Traditional (%)"}).fill("20");
+   await page.getByRole("spinbutton",{name:"Alternative (%)"}).fill("10");
+   await capture("house-style",".ppw-business-standing-card:has-text('House style')");
+   await page.getByRole("button",{name:"Set house style"}).click();
+   await expect(page.getByText(/Takes hold in 8 weeks/)).toBeVisible();
+   expect((await call(crown,"business")).houseStyle).toMatchObject({target:{
+    workrate:55,entertainment:15,traditional:20,alternative:10},weeksRemaining:8});
+   await call(atlas,"setHouseStyle",{promotionId,style:{workrate:80,entertainment:10,traditional:5,alternative:5},
+    requestId:randomUUID(),expectedRevision:Number((await clock()).revision)},400);
+   const rivalry=await change(crown,"startProgramme",{
+    sideA:[{kind:"PERSON",refId:"aj-styles"}],sideB:[{kind:"PERSON",refId:"kurt-angle"}],
+   });
+   const programmeId=rivalry.result.programmeId;
    const blockedDraw=await call(crown,"createTournament",{name:"Overlapping Tag Cup",division:"MEN",
     entrants:["crossover",...teams.slice(0,3).map(t=>t.id)],format:"TAG_ELIMINATION",
     requestId:randomUUID(),expectedRevision:Number((await clock()).revision)},400);
@@ -141,9 +160,16 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    expect(first.map(f=>f.teams?.map(t=>t.name))).toEqual([
     ["The Night Shift","Skyline"],["Motor City Machine Guns","The Gold Standard"]
    ]);
-   await save(crown,"tv-1",first.map(b=>fixture(b)));
+   await save(crown,"tv-1",first.map(b=>fixture(b)),[{
+    slotId:"lottery-challenge",programmeId,payload:{
+     kind:"CONFRONTATION",actorIds:["aj-styles"],targetIds:["kurt-angle"],outcome:"HAPPENS",
+     participants:participants(["aj-styles","kurt-angle"]),durationMinutes:3,
+    },
+   }]);
    await page.goto(host.origin+"/#/home");await page.reload();
    await page.locator("[data-ppw-upcoming-show='Ascension']").first().click();
+   await expect(page.getByRole("group",{name:"Pacing outlook",exact:true})).toBeVisible();
+   await capture("pacing-outlook",".ppw-booking-pacing");
    await page.getByRole("button",{name:"Tactical audibles",exact:true}).click();
    const dialog=page.getByRole("dialog",{name:"Tactical audibles",exact:true});
    for(const name of ["Call it in the ring","Go home early","Protect the finish","Let the moment breathe"])
@@ -174,7 +200,7 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
     expect.objectContaining({audible:"EXTEND_HOT_MATCH",applied:true,extraMinutes:2}),
     expect.objectContaining({audible:"RECOVER_CROWD",applied:false})
    ]));
-   expect(report.entries.every((m:{fallout:{narration?:unknown}})=>Array.isArray(m.fallout.narration))).toBe(true);
+   expect(report.entries.filter((entry:{type:string})=>entry.type==="MATCH").every((m:{fallout:{narration?:unknown}})=>Array.isArray(m.fallout.narration))).toBe(true);
    await page.goto(host.origin+"/#/home");await page.reload();
    const deck=page.getByRole("region",{name:"Weekly recap",exact:true});
    await deck.getByRole("button",{name:"Read recap"}).click();
@@ -198,12 +224,19 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    const finals=await getFixtures("tv-2");
    expect(finals).toHaveLength(1);
    await save(crown,"tv-2",finals.map(b=>fixture(b)));
-   await save(crown,"the-lottery",[{slotId:"lottery-main",payload:match([["aj-styles"],["kurt-angle"]],{plannedLengthMinutes:27,tempo:"SLOW_BURN",directive:"TECHNICAL_SHOWCASE",afterBell:"HANDSHAKE"})}]);
+   await save(crown,"the-lottery",[{slotId:"lottery-main",programmeId,payload:match([["aj-styles"],["kurt-angle"]],{plannedLengthMinutes:27,tempo:"SLOW_BURN",directive:"TECHNICAL_SHOWCASE",afterBell:"HANDSHAKE"})}]);
+   await change(crown,"planProgrammeFinale",{programmeId,targetShowId:"the-lottery",
+    targetSlotId:"lottery-main",payoff:"DECISIVE_MATCH"});
    await ready(crown,"tv-2");await ready(crown,"the-lottery");
    await bookAtlas(2);await advance(2);
    const premium=await call(crown,"results",{showId:"the-lottery"});
    expect(premium.entries[0]).toMatchObject({outcome:"CLEAN_PIN",
     fallout:{afterBell:{beat:"HANDSHAKE",minutes:1,held:false}}});
+   const angle=report.entries.find((entry:{slotId:string})=>entry.slotId==="lottery-challenge");
+   expect(angle.programmeChapters).toEqual(expect.arrayContaining([expect.objectContaining({programmeId})]));
+   const stories=await call(crown,"programmes");
+   expect(stories.programmes.find((story:{programmeId:string})=>story.programmeId===programmeId))
+    .toMatchObject({status:"COMPLETED"});
    const archive=await call(crown,"tournaments");
    expect(archive.tournaments.find((t:{tournamentId:string})=>t.tournamentId===tagCup.result.tournamentId)).toMatchObject({
     status:"COMPLETE",winnerTeamId:"night-shift",winnerName:"The Night Shift"
@@ -263,8 +296,33 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    await save(crown,"tv-6",[{slotId:"earned-title-shot",payload:match([["samoa-joe"],["will-ospreay"]],
     {championshipId:prize,scriptedWinnerSide:"B",plannedLengthMinutes:24})},
     {slotId:"notebook-refinement",payload:match([["aj-styles"],["kurt-angle"]])}]);
+   const known=await call(crown,"talent",{showId:"tv-6",search:"AJ Styles",withPairing:true});
+   expect(known.pairings).toEqual(expect.arrayContaining([expect.objectContaining({
+    person_id:"aj-styles",other_id:"kurt-angle",
+   })]));
+   const bookedStyle=(await call(crown,"business")).houseStyle;
+   expect(bookedStyle.current.workrate).toBeGreaterThan(25);
+   expect(bookedStyle.current.workrate).toBeLessThan(55);
+   await withWorldTransaction(db.pool,async tx=>{
+    await tx.query(`UPDATE ppw_staff_employments SET staff_id='staff-road-agent-003'
+     WHERE world_id=$1 AND employment_id='road-agent'`,[worldId]);
+    await tx.query(`UPDATE ppw_people SET fatigue=55
+     WHERE world_id=$1 AND person_id IN ('samoa-joe','will-ospreay')`,[worldId]);
+   });
+   const calls={targetShowId:"tv-6",requestId:randomUUID(),expectedRevision:Number((await clock()).revision),
+    matches:["earned-title-shot","notebook-refinement"].map(matchId=>({
+     matchId,protectScript:false,crowdChoice:"DELEGATE",timingChoice:"DELEGATE",
+     audible:matchId==="earned-title-shot"?"GO_HOME_EARLY":null,
+    }))};
+   expect((await call(crown,"saveGorillaShow",calls)).status).toBe("APPLIED");
+   expect((await call(crown,"saveGorillaShow",calls)).status).toBe("REPLAYED");
    await ready(crown,"tv-6");await bookAtlas(6);await advance(6);
-   expect((await call(crown,"results",{showId:"tv-6"})).entries[0].fallout.title)
+   const titleShow=await call(crown,"results",{showId:"tv-6"});
+   expect(titleShow.entries[0].outcome).toBe("CLEAN_PIN");
+   expect(titleShow.gorillaLog.audibles).toEqual([expect.objectContaining({
+    audible:"GO_HOME_EARLY",applied:true,extraMinutes:-2,extraFatigue:-.7,
+   })]);
+   expect(titleShow.entries[0].fallout.title)
     .toMatchObject({changed:true,winnerName:"Will Ospreay"});
    expect((await call(crown,"tournaments")).tournaments.find((t:{tournamentId:string})=>
     t.tournamentId===block.result.tournamentId)).toMatchObject({prizeUsed:true,prizeChallenge:null});

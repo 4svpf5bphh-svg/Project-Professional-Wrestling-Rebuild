@@ -1,3 +1,6 @@
+import {bookingPacingStyle,evaluateArchivedMatchPacing,type ShowFlowReasonCode}
+ from "../simulation/legacy/show-pacing.js";
+import type {MatchIntent} from "../simulation/legacy/types.js";
 import {MATCH_TEMPOS,MATCH_DIRECTIVES,AFTER_BELL,acceptsDirective,afterBellMinutes,
  type MatchTempo,type MatchDirective,type AfterBell} from "../domain/booking-psychology.js";
 import {FINISH_PROPS,REFEREE_SPOTS,type FinishProp,type RefereeSpot} from "../domain/bookable-match.js";
@@ -79,6 +82,7 @@ const WEEKLY_OUTLINE=[
 ] as const;
 export interface CardEditorPort{
  load():Promise<View>;
+ notebookKey?:string;
  /** Transient on-page focus from the Programme Desk, not a saved game command. */
  focusProgrammeId?:string;
  focusProgrammeIdeaKind?:ProgrammeAngleIdea["kind"];
@@ -194,9 +198,27 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   source?:"ALL"|"FEUDS"|"TEAMS"|"TRIOS"|"FACTIONS";
   sourceId?:string;showFilters?:boolean;chipsBySide?:Map<number,Set<string>>;
   divisionBySide?:Map<number,"ALL"|"MEN"|"WOMEN">}|null=null;
- let loading=false,saving=false,dirty=false,error="",success="";
+ let loading=false,saving=false,dirty=false,error="",success="",filterBookmarks=false;
  const draftConsentFeedback=new Map<string,{name:string;text:string;failed:boolean}>();
  let talentRequestSequence=0;
+ const pairingNotes=new Map<string,NonNullable<TalentPage["pairings"]>[number]>();
+ const pairingKey=(a:string,b:string)=>JSON.stringify([a,b].sort());
+ const bookmarks=new Set<string>();
+ if(port.notebookKey)try{
+  const saved:unknown=JSON.parse(localStorage.getItem(port.notebookKey)??"[]");
+  if(Array.isArray(saved))for(const id of saved.slice(0,20))
+   if(typeof id==="string"&&id.length>0&&id.length<=200)bookmarks.add(id);
+ }catch{/* The current booking remains usable without device storage. */}
+ function toggleBookmark(id:string){
+  if(bookmarks.has(id)){bookmarks.delete(id);if(!bookmarks.size)filterBookmarks=false;}
+  else{
+   if(bookmarks.size>=20)bookmarks.delete(bookmarks.values().next().value!);
+   bookmarks.add(id);
+  }
+  if(port.notebookKey)try{localStorage.setItem(port.notebookKey,JSON.stringify([...bookmarks]));}
+  catch{/* The bookmark is available for this visit. */}
+  render();
+ }
  // One short-lived first-page read per mounted, show-scoped editor. Share
  // in-flight requests too; never reuse named eligibility checks or later pages.
  let firstTalentPage:{promise:Promise<TalentPage>;expiresAt:number}|null=null;
@@ -606,6 +628,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    picker.query=query;picker.items=append?[...picker.items,...page.talent]:page.talent;
    picker.cursor=page.cursor;
    for(const p of page.talent)roster.set(p.personId,{...p});
+   for(const pair of page.pairings??[]){
+    if(pairingNotes.size>=320)pairingNotes.delete(pairingNotes.keys().next().value!);
+    pairingNotes.set(pairingKey(pair.person_id,pair.other_id),pair);
+   }
    error="";render();
   }catch(e){
    if(picker===request&&sequence===talentRequestSequence){error=errorText(e);render();}
@@ -1340,6 +1366,40 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    airtime.append(el("small","ppw-card-time-warning",airtimeEstimate.overBy?
     "Shorten this card by "+airtimeEstimate.overBy+" min before saving.":
     "Very little time left for entrances, breaks and commentary."));
+  if(committedMatches.length>1){
+   const pace=evaluateArchivedMatchPacing(committedMatches.map(match=>({
+    matchId:match.slotId,position:committedOrder.indexOf(match.slotId),
+    intent:match.intent as MatchIntent,
+    style:bookingPacingStyle(match.intent as MatchIntent,
+     match.style===undefined?undefined:editorMatchStyle(match),match.stipulation??"STANDARD",match.tempo),
+    // The original order/intensity model is also used at certification.
+    // Use neutral crowd here so this preview cannot predict a result.
+    crowdResponse:50,
+   })));
+   const categories:Partial<Record<ShowFlowReasonCode,string>>={
+    REPEATED_INTENT:"Similar style",REPEATED_STYLE:"Similar style",BREATHER:"Breather",
+    BACK_TO_BACK_INTENSITY:"Demanding stretch",HIGH_INTENSITY_STREAK:"Demanding stretch",
+    PACE_CONTRAST:"Change of pace",INTENSITY_BUILD:"Builds pace",FLAT_CLOSER:"Quiet closer",BIG_CLOSER:"Big finish",
+   };
+   const ribbon=el("div","ppw-booking-pacing");
+   ribbon.setAttribute("role","group");ribbon.setAttribute("aria-label","Pacing outlook");
+   ribbon.append(el("strong","","Pacing outlook"));
+   const beats=el("ol","ppw-booking-pacing-list");
+   pace.matches.slice(0,8).forEach((match,index)=>{
+    const item=el("li","",categories[match.pacingReason!]??"Steady");
+    item.dataset.pace=match.pacingModifier<0?"watch":"steady";
+    item.title="Match "+(index+1)+": "+matchLabel(committedMatches[index]!);
+    item.setAttribute("aria-label",item.title+" · "+item.textContent);
+    beats.append(item);
+   });
+   if(pace.matches.length>8)beats.append(el("li","","+"+(pace.matches.length-8)+" matches"));
+   ribbon.append(beats);
+   const dense=pace.matches.some(m=>m.pacingReason==="HIGH_INTENSITY_STREAK"||m.pacingReason==="BACK_TO_BACK_INTENSITY");
+   const flatter=pace.matches.at(-1)?.pacingReason==="FLAT_CLOSER";
+   ribbon.append(el("small","",dense?"Consider moving a lower-intensity match between the hardest bouts.":
+    flatter?"Try a stronger closing pace or bring the quieter match forward.":"The running order and booked pace shape this outlook. Crowd response is uncertain."));
+   airtime.append(ribbon);
+  }
   if(port.openGorilla&&committedMatches.length){
    airtime.append(button("Tactical audibles",()=>port.openGorilla?.(view!.showId,()=>void load()),
     dirty||saving,"ppw-card-audibles"));
@@ -3774,6 +3834,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       currentDivision===key:flags.has(key)));chips.append(chip);
     }
    }
+   if(port.notebookKey&&bookmarks.size){
+    const saved=button("Bookmarked",()=>{filterBookmarks=!filterBookmarks;render();},false,"ppw-picker-filter-chip");
+    saved.setAttribute("aria-pressed",String(filterBookmarks));chips.append(saved);
+   }
    const filterFrame=createTalentFilterFrame(form,tools,chips);
    pickerFilters.append(tools,chips);filterFrame.append(pickerFilters);
    sheet.append(filterFrame);
@@ -3811,6 +3875,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const sorted=current.items
     .filter(p=>(!focusedStory||current.showOther||
      focusedStory.cast?.some(member=>member.personId===p.personId))&&
+     (!filterBookmarks||bookmarks.has(p.personId))&&
      (currentDivision==="ALL"||p.division===currentDivision)&&
      (source==="ALL"||groupMembers.has(p.personId))&&
      (!flags.has("AVAILABLE")||p.available)&&
@@ -3869,6 +3934,23 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       (current.role==="actors"||current.role==="targets"?"ALREADY IN SCENE":
        current.role==="RUN_IN"?"IN THIS MATCH":"ALREADY BOOKED"):label,
      disabled:!candidate.available||taken||Boolean(contextReason),onSelect:()=>chooseTalent(candidate)}));
+    if(matchForPicker&&!current.role&&candidate.available&&!taken){
+     const counterparts=matchForPicker.teams.flatMap((side,index)=>index===current.side?[]:side.filter(Boolean));
+     const observations=counterparts.flatMap(other=>{
+      const note=pairingNotes.get(pairingKey(candidate.personId,other!.personId));
+      return note?[{other:other!,note}]:[];
+     }).sort((a,b)=>b.note.last_week-a.note.last_week);
+     const paired=observations[0];
+     if(paired){
+      const when=Math.max(1,((view!.year-1)*52+view!.week-1)-paired.note.last_week);
+      const quality=paired.note.average_execution>=68?"Strong work together":
+       paired.note.average_execution<=48?"Uneven work together":"Worked together";
+      entry.append(el("small","ppw-picker-pairing",quality+" · "+selectedName(paired.other)+
+       " · "+(when===1?"Last week":when+" weeks ago")));
+     }else if(counterparts.some(other=>candidate.workingConnections?.some(pair=>pair.personId===other!.personId))){
+      entry.append(el("small","ppw-picker-pairing","Known working relationship"));
+     }
+    }
     const otherShows=otherWorkloads.get(candidate.personId);
     if(otherShows?.size)entry.append(el("small","ppw-picker-other-show",
      "Also on this week’s card · "+[...otherShows].join(", ")));
@@ -3889,6 +3971,12 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         "Appearance fee counted once; physical workload reviewed by staff.":
         "Already in another live scene · You can book another scene; "+
         "physical workload will be reviewed by staff."));
+    }
+    if(port.notebookKey){
+     const pinned=bookmarks.has(candidate.personId);
+     const pin=button(pinned?"Bookmarked":"Bookmark",()=>toggleBookmark(candidate.personId),false,"ppw-picker-bookmark");
+     pin.setAttribute("aria-label",(pinned?"Remove bookmark for ":"Bookmark ")+(candidate.name??candidate.personId));
+     pin.setAttribute("aria-pressed",String(pinned));entry.append(pin);
     }
     if(port.openProfile)entry.append(button("View wrestler profile & Notebook",()=>{
      const overlay=el("div","ppw-profile-overlay");

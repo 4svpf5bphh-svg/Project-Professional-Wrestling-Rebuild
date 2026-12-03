@@ -1,3 +1,4 @@
+import {weekDateRangeSql} from "./week-date-sql.js";
 import {afterBellMinutes} from "../domain/booking-psychology.js";
 import {bookableTournamentFixturesSql,type BookableTournamentFixture} from "./tournament-fixtures-sql.js";
 import {guestRightExistsSql,guestRightSql} from "./talent-sharing.js";
@@ -560,7 +561,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
 }
 /** Search the controlled promotion's contracts only; keyset limit 40. */
 export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorIdentity,
- search="",after:{name:string;personId:string;contractId:string}|null=null,limit=40){
+ search="",after:{name:string;personId:string;contractId:string}|null=null,limit=40,withPairing=false){
  if(typeof search!=="string"||search.length>80||
   !Number.isSafeInteger(limit)||limit<1||limit>40||
   (after!==null&&!Object.values(after).every(validId)))
@@ -660,8 +661,36 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
      creativeControl:c.creative_control,
     workingConnections:Array.isArray(c.working_connections)?c.working_connections:[]};
   });
+  const pairs=withPairing&&talent.length&&week>0?await tx.query<{
+   person_id:string;other_id:string;meetings:number;last_week:number;average_execution:number}>(`
+   WITH own_shows AS MATERIALIZED (
+    SELECT done.show_id FROM ppw_completed_shows done
+    WHERE done.world_id=$1 AND done.promotion_id=$2
+     AND ${weekDateRangeSql("done","greatest(0,$3::integer-12)","$3::integer-1")}
+     AND NOT EXISTS(SELECT 1 FROM ppw_world_update_runs unfinished
+      WHERE unfinished.world_id=done.world_id AND unfinished.year=done.year
+       AND unfinished.week=done.week AND unfinished.state='ACTIVE')
+    ORDER BY done.year DESC,done.week DESC,done.show_id LIMIT 36
+   ), recent AS (
+    SELECT pair.person_a_id,pair.person_b_id,pair.week_index,pair.execution_quality
+    FROM own_shows show
+    JOIN ppw_singles_working_pair_appearances pair ON pair.world_id=$1 AND pair.show_id=show.show_id
+    WHERE pair.person_a_id=ANY($4::text[]) OR pair.person_b_id=ANY($4::text[])
+   ), summaries AS (
+    SELECT sides.person_id,sides.other_id,count(DISTINCT recent.week_index)::integer AS meetings,
+     max(recent.week_index) AS last_week,round(avg(recent.execution_quality))::integer AS average_execution
+    FROM recent CROSS JOIN LATERAL (VALUES
+     (recent.person_a_id,recent.person_b_id),(recent.person_b_id,recent.person_a_id)) sides(person_id,other_id)
+    WHERE sides.person_id=ANY($4::text[])
+    GROUP BY sides.person_id,sides.other_id
+   )
+   SELECT person_id,other_id,meetings,last_week,average_execution FROM (
+    SELECT summaries.*,row_number() OVER(PARTITION BY person_id ORDER BY last_week DESC,other_id) AS ord
+    FROM summaries
+   ) ranked WHERE ord<=8 ORDER BY person_id,ord
+  `,[id.worldId,id.promotionId,week,talent.map(p=>p.personId)]):[];
   const last=page.at(-1);
-  return {talent,cursor:rows.length>limit&&last?{
+  return {talent,...(pairs.length?{pairings:pairs}:{}),cursor:rows.length>limit&&last?{
    name:last.name!,personId:last.person_id,contractId:last.contract_id}:null};
  });
 }
