@@ -13,13 +13,17 @@ type Fixture={
  tournament_id:string;bout_no:number;person_a:string|null;person_b:string|null;
  team_a:string|null;team_b:string|null;people_a:string[]|null;people_b:string[]|null;
  show_id:string|null;slot_id:string|null;resolved_week_index:number|null;
- status:string;championship_id:string|null;entrants_count:TournamentSize;
+ status:string;championship_id:string|null;interim_prize_opened_week:number|null;interim_prize_valid:boolean;entrants_count:TournamentSize;
  format:TournamentFormat;round_no:number|null;earlier_open:boolean;
 };
 const fixtureProjection=(settling=false)=>`
  SELECT b.tournament_id,b.bout_no,b.person_a,b.person_b,b.team_a,b.team_b,
   b.show_id,b.slot_id,b.resolved_week_index,b.round_no,
-  t.status,t.championship_id,t.entrants_count,t.format,
+  t.status,t.championship_id,t.entrants_count,t.format,t.interim_prize_opened_week,
+  EXISTS(SELECT FROM ppw_interim_title_cycles i WHERE
+   (i.world_id,i.promotion_id,i.championship_id,i.opened_week_index)=
+   (t.world_id,t.promotion_id,t.championship_id,t.interim_prize_opened_week)
+   AND i.closed_week_index IS NULL AND i.interim_reign_id IS NULL) AS interim_prize_valid,
   CASE WHEN b.team_a IS NOT NULL THEN ARRAY(
    SELECT member.person_id FROM ppw_tag_team_members member
    WHERE member.world_id=b.world_id AND member.team_id=b.team_a ${settling?"":"AND member.active"}
@@ -64,7 +68,10 @@ function validateReservation(scope:Scope,bout:Fixture|undefined,payload:Bookable
  if(payload.tournamentFormat!==undefined&&payload.tournamentFormat!==bout.format)
   throw new Error("Tournament format differs from the certified draw");
  const final=!block&&bout.bout_no===tournamentFinalBoutNo(bout.entrants_count);
- if(payload.championshipId!==(final?bout.championship_id??undefined:undefined)||
+ const interimPrize=final&&bout.interim_prize_valid;
+ const titlePrize=final&&(bout.interim_prize_opened_week===null||interimPrize)?
+  bout.championship_id??undefined:undefined;
+ if(payload.championshipId!==titlePrize||payload.championshipContest!==(interimPrize?"INTERIM":undefined)||
   (isNoWinnerMatchFinish(payload.plannedFinish)&&(!block||payload.plannedFinish!=="TIME_LIMIT_DRAW")))
   throw new Error("Tournament booking must use its allowed finish and championship prize");
 }

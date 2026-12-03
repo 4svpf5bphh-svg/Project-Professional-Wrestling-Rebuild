@@ -1006,6 +1006,8 @@ jobs:
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0201_television_campaign_audience.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0202_interim_championships.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0202_interim_championships.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0203_dynasty_title_stakes.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0203_dynasty_title_stakes.sql
       - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
         env:
           PGPASSWORD: ppw_test

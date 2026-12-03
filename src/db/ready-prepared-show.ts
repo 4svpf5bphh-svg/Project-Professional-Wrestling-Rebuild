@@ -43,13 +43,19 @@ export async function markPreparedShowReady(pool:TransactionPool,input:MarkPrepa
       const slots=await tx.query<{slot_id:string;position:number;kind:string;payload:unknown;invalid_interim_stakes:boolean}>(
         `SELECT s.slot_id,s.position,s.kind,s.payload,
           s.kind='MATCH' AND s.payload->>'championshipId' IS NOT NULL AND
-           ((s.payload->>'championshipContest' IS NOT NULL) IS DISTINCT FROM EXISTS(
+           (((s.payload->>'championshipContest' IS NOT NULL) IS DISTINCT FROM EXISTS(
             SELECT FROM ppw_interim_title_cycles i WHERE
              (i.world_id,i.promotion_id,i.championship_id)=($1,$3,s.payload->>'championshipId')
              AND i.closed_week_index IS NULL
-           )) AS invalid_interim_stakes
+           )) OR (s.payload->>'championshipContest' IS NOT NULL AND EXISTS(
+            SELECT FROM ppw_booking_drafts other JOIN ppw_card_slots booked
+             ON (booked.world_id,booked.draft_id)=(other.world_id,other.draft_id)
+            WHERE (other.world_id,other.promotion_id,other.year,other.week)=($1,$3,$4,$5)
+             AND other.draft_id<>$2 AND (other.status='SUBMITTED' OR other.lock_ready_fingerprint IS NOT NULL)
+             AND booked.kind='MATCH' AND booked.payload->>'championshipId'=s.payload->>'championshipId'
+           ))) AS invalid_interim_stakes
           FROM ppw_card_slots s WHERE world_id=$1 AND draft_id=$2 ORDER BY position LIMIT 101`,
-        [input.worldId,input.showId,input.promotionId],
+        [input.worldId,input.showId,input.promotionId,draft.year,draft.week],
       );
       if(slots.some(s=>s.invalid_interim_stakes))
        throw new Error("The title stakes have changed. Review and save this match before confirming the card.");

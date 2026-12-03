@@ -344,9 +344,13 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
     }
     history.append(contenderPanel);
    }
-   if(title.lastContestWeekIndex!==undefined&&title.lastContestWeekIndex!==null)
+   if(title.lastContestWeekIndex!==undefined&&title.lastContestWeekIndex!==null){
+    const idleWeeks=Math.max(0,(directory.year-1)*52+directory.week-1-title.lastContestWeekIndex-
+     (title.defenceExemptWeeks??0));
     history.append(element("p","ppw-title-heritage-fact",
-     "Last certified title contest: "+week(title.lastContestWeekIndex)));
+     title.currentReignId?"Defence clock · "+idleWeeks+" eligible weeks since the last contest":
+      "Last certified title contest · "+week(title.lastContestWeekIndex)));
+   }
    else history.append(element("p","ppw-title-heritage-fact",
     "No verified championship contest has been recorded yet."));
    details.append(head);

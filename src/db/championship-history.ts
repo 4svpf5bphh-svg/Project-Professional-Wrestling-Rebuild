@@ -14,7 +14,7 @@ export interface ChampionshipCard {
  status:"ACTIVE"|"INACTIVE";prestige:number;
  /** Explicit primary/secondary hierarchy; old client fixtures may omit it. */
  titleRole?:"PRIMARY"|"SECONDARY";lastPrestigeChange?:number;
- lastContestWeekIndex?:number|null;
+ lastContestWeekIndex?:number|null;defenceExemptWeeks?:number;
  currentReignId:string|null;holderId:string|null;holderType:"PERSON"|"TEAM"|null;
  holderName:string|null;defenses:number;
  interim?:{holderName:string|null;defenses:number;unifyByWeekIndex:number|null};
@@ -42,7 +42,7 @@ const requireId=(s:string)=>{if(!validId(s))throw new Error("Invalid championshi
 const baseSelect=(includeEligibility=false)=>`
  SELECT c.promotion_id,c.championship_id,p.name AS promotion_name,
  c.name,c.division,c.status,c.prestige,c.current_reign_id,
- c.title_role,c.last_prestige_change,c.last_contest_week_index,c.booking_division,
+ c.title_role,c.last_prestige_change,c.last_contest_week_index,c.defence_exempt_weeks,c.booking_division,
  r.holder_type,COALESCE(r.person_id,r.team_id) AS holder_id,
  COALESCE(person.name,team.name) AS holder_name,
  COALESCE(r.defenses,0)::integer AS defenses,
@@ -72,7 +72,7 @@ type TitleRow={
  division:"SINGLES"|"TAG";booking_division:"MEN"|"WOMEN"|null;
  status:"ACTIVE"|"INACTIVE";prestige:number;
  title_role:"PRIMARY"|"SECONDARY";last_prestige_change:number;
- last_contest_week_index:number|null;
+ last_contest_week_index:number|null;defence_exempt_weeks:number;
  current_reign_id:string|null;holder_type:"PERSON"|"TEAM"|null;
  holder_id:string|null;holder_name:string|null;defenses:number;
  cycle_open:boolean;unify_by_week_index:number|null;
@@ -84,6 +84,7 @@ const card=(r:TitleRow):ChampionshipCard=>({
  status:r.status,prestige:r.prestige,
  titleRole:r.title_role,lastPrestigeChange:r.last_prestige_change,
  lastContestWeekIndex:r.last_contest_week_index,
+ ...(r.defence_exempt_weeks>0?{defenceExemptWeeks:r.defence_exempt_weeks}:{}),
  currentReignId:r.current_reign_id,
  holderId:r.holder_id,holderType:r.holder_type,holderName:r.holder_name,
  defenses:r.defenses,

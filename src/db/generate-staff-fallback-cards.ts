@@ -456,6 +456,33 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       const titleReserved=(promotionId:string,title:{championshipId:string;holderId:string|null})=>
        title.holderId!==null&&stories.get(promotionId)?.some(programme=>
         title.championshipId===programme.championshipId&&title.holderId===programme.sideB[0]);
+      const interimChallengers=(promotionId:string,roster:readonly AiRosterCandidate[],
+       premium:boolean):AiFeaturedPair[]=>{
+       const people=new Map(roster.map(person=>[person.personId,person]));
+       return (context?.interimSingles.get(promotionId)??[]).flatMap<AiFeaturedPair>(title=>{
+        if(!titleAvailable(promotionId,title.championshipId))return [];
+        const {holderId,championshipId,heat,linealId}=title;
+        const holder=holderId?people.get(holderId):null;
+        const lineal=people.get(linealId);
+        if(title.unificationOpen&&holder&&lineal&&holder.bookingDivision===lineal.bookingDivision)
+         return [{aId:holder.personId,bId:lineal.personId,holderId:holder.personId,
+          kind:"SINGLES_TITLE",championshipId,heat,championshipContest:"UNIFICATION"}];
+        if(!premium&&(duePremium.has(promotionId)||holderId!==null&&weekIndex%4!==0))return [];
+        const eligible=roster.filter(person=>person.personId!==linealId&&
+         (!title.bookingDivision||person.bookingDivision===title.bookingDivision));
+        if(holderId===null){
+         const pair=inauguralPair(eligible,title.bookingDivision);
+         return pair?[{...pair,kind:"VACANT_SINGLES_TITLE",championshipId,heat,championshipContest:"INTERIM"}]:[];
+        }
+        if(!holder)return [];
+        const challenger=chooseAiTitleChallenger({
+         roster:eligible,holderId,championshipId,worldSeed:String(worlds[0]!.seed),promotionId,year,week,
+         recentPairs:recent.get(promotionId)??[],recentResults:context?.recentSingles.get(promotionId)??[]
+        });
+        return challenger?[{aId:holderId,bId:challenger.personId,holderId,
+         kind:"SINGLES_TITLE",championshipId,heat,championshipContest:"INTERIM"}]:[];
+       });
+      };
       if(creativeContext)for(const promotionId of aiCompanyIds){
        const company=delegations.get(promotionId)!;
        const roster=aiRoster.get(promotionId)??[];
@@ -622,7 +649,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
              recentPairs:recent.get(promotionId)??[],
               recentResults:[...(context?.recentSingles.get(promotionId)??[]),
                  ...(context?.recentTags.get(promotionId)??[])],
-             featuredPairs:[...challengers,...rivals],
+             featuredPairs:[...interimChallengers(promotionId,roster,false),...challengers,...rivals],
              establishedPartners,
              establishedTeams:context?.teams,separatedTagPairs:separations.get(promotionId),
              tagTitles:context?.tagChampionships.get(promotionId)?.filter(t=>titleAvailable(promotionId,t.championshipId)),
@@ -732,7 +759,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           recentPairs:recent.get(promotionId)??[],
              recentResults:[...(context?.recentSingles.get(promotionId)??[]),
                 ...(context?.recentTags.get(promotionId)??[])],
-          featuredPairs:[...titleChallenges,
+          featuredPairs:[...interimChallengers(promotionId,roster,true),...titleChallenges,
            ...(context?.programmes.get(promotionId)??[])],
           establishedTeams:context?.teams,separatedTagPairs:separations.get(promotionId),
           establishedPartners:roster.flatMap(p=>
@@ -800,6 +827,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
               ...(match.programmeId?{programmeId:match.programmeId}:{}),
               ...(match.supportingProgrammeId?{supportingProgrammeId:match.supportingProgrammeId}:{}),
               ...(match.championshipId?{championshipId:match.championshipId}:{}),
+              ...(match.championshipContest?{championshipContest:match.championshipContest}:{}),
             },
           })),...(show.angle?[{showId:show.showId,slotId:show.angle.payload.slotId,
             position:show.angle.payload.position,kind:"SEGMENT" as const,programmeId:show.angle.programmeId,

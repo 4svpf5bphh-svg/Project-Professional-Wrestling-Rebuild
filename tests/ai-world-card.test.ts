@@ -495,3 +495,19 @@ test("AI follows certified breakout opportunities without extra appearances or d
   }
  }
 });
+
+test("An AI unification booking keeps the exact eligible champions and uses a decisive finish",()=>{
+ const challenge={kind:"SINGLES_TITLE" as const,aId:"talent-01",bId:"talent-02",
+  holderId:"talent-01",championshipId:"territory",championshipContest:"UNIFICATION" as const,heat:75};
+ const card=chooseAiWorldCard({...base,featuredPairs:[challenge]});
+ assert.equal(card.status,"READY");
+ if(card.status!=="READY")return;
+ const title=card.matches.find(x=>x.championshipId==="territory");
+ assert.equal(title?.championshipContest,"UNIFICATION");
+ assert.equal(title?.plannedFinish,"CLEAN_PIN");
+ assert.deepEqual(title?.participants.map(x=>x.personId).sort(),["talent-01","talent-02"]);
+ const injured=chooseAiWorldCard({...base,featuredPairs:[challenge],
+  roster:roster.filter(p=>p.personId!=="talent-02")});
+ assert.equal(injured.status,"READY");
+ if(injured.status==="READY")assert.ok(injured.matches.every(x=>x.championshipId!=="territory"));
+});

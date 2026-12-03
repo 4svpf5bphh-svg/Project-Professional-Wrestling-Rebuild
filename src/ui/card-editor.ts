@@ -1632,7 +1632,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       teams:sides.map(side=>side.map(({personId,contractId})=>({personId,contractId}))),
       tournamentId:bout.tournamentId,
       tournamentBoutNo:bout.boutNo as TournamentBoutNo,tournamentFormat:bout.format,
-      ...(bout.championshipId?{championshipId:bout.championshipId}:{})});
+      ...(bout.championshipId?{championshipId:bout.championshipId,championshipContest:bout.championshipContest??undefined}:{})});
      order.push(id);expanded=id;slotBookingSteps.set(id,"OUTCOME");startWizard(id);
     },!mutable(),"ppw-card-tournament-book"));
     tournament.append(row);
@@ -2232,7 +2232,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       el("small","","The wrestlers must match the bracket; the selected winner remains yours to script."));
      if(mutable())tag.append(button("Make this a regular match",()=>{
       edit(m,{tournamentId:undefined,tournamentBoutNo:undefined,tournamentFormat:undefined,
-       championshipId:undefined});
+       championshipId:undefined,championshipContest:undefined});
      }));
      body.append(tag);
     }

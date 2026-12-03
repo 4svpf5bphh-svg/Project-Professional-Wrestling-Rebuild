@@ -261,6 +261,8 @@ export async function mountTournamentDesk(root:HTMLElement,
    view.roster.map(p=>({id:p.personId,name:p.name,division:p.division}));
   const choices=roster.filter(p=>p.division===division);
   const sizes=block()?[4,6]:[4,8];
+  const interim=block()?[]:(view.interimTitles??[]).filter(t=>t.format===(teams()?"TAG":"SINGLES")&&
+   (!t.division||t.division===division));
   const titles=(block()?(view.contenderTitles??[]):teams()?(view.vacantTagTitles??[]):view.vacantTitles)
    .filter(t=>!t.division||t.division===division);
   fields.replaceChildren(
@@ -280,7 +282,8 @@ export async function mountTournamentDesk(root:HTMLElement,
    }),
    createChoiceDialog(block()?"Contender prize":"Vacant championship prize",prize,[
     {value:"",label:"Tournament honours"},
-    ...titles.map(t=>({value:t.championshipId,label:t.name}))
+    ...titles.map(t=>({value:t.championshipId,label:t.name})),
+    ...interim.map(t=>({value:JSON.stringify([t.championshipId]),label:"Interim "+t.name}))
    ],value=>{prize=value;drawFields(block()?"Contender prize":"Vacant championship prize");}),
    el("p","ppw-muted",block()?roundRobinRules:"Both bouts feeding a round must be certified before that round opens."),
    el("p","ppw-muted","Replace an entrant before any fixture is booked. Clear reservations first if needed. Once a result is certified, the field is fixed and injured entrants must wait for clearance.")
@@ -308,9 +311,11 @@ export async function mountTournamentDesk(root:HTMLElement,
   }
   submit.disabled=true;error.textContent="";
   try{
+   const isInterim=(view.interimTitles??[]).find(t=>JSON.stringify([t.championshipId])===prize);
    const result=await port.createTournament({requestId:crypto.randomUUID(),
     expectedRevision:view.worldRevision,name:name.value.trim(),division,format,entrants:seeds,
-    championshipId:prize||null});
+    championshipId:(isInterim?.championshipId??prize)||null,
+    ...(isInterim?{interimPrize:true as const}:{})});
    if(result.status==="STALE")throw Error("The World changed. Reopen the competition to review the current field.");
    await mountTournamentDesk(root,port,onBack);
   }catch(e){

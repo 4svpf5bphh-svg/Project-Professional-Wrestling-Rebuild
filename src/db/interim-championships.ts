@@ -105,6 +105,24 @@ export async function closeInterimTitleCycle(tx:SqlRows,scope:TitleScope,
 
 /** Called once per lock after medical recovery, departures and retirements. */
 export async function settleInterimTitleCycles(tx:SqlRows,worldId:string,nextWeek:number){
+ // Longer absences at established belts give AI time to crown and defend.
+ // Shorter ones retain the existing hold decision and ordinary vacancy rules.
+ await tx.query(`
+  INSERT INTO ppw_interim_title_cycles(world_id,promotion_id,championship_id,lineal_reign_id,
+   injury_week_index,opened_week_index)
+  SELECT c.world_id,c.promotion_id,c.championship_id,r.reign_id,injury.week_index,$2
+  FROM ppw_championships c JOIN ppw_promotions p USING(world_id,promotion_id)
+  JOIN ppw_championship_reigns r ON (r.world_id,r.promotion_id,r.championship_id,r.reign_id)=
+   (c.world_id,c.promotion_id,c.championship_id,c.current_reign_id)
+  CROSS JOIN LATERAL (${qualifyingInjurySql("$2")}) injury(week_index)
+  WHERE c.world_id=$1 AND c.status='ACTIVE' AND r.status='ACTIVE' AND c.prestige>=55
+   AND p.management_mode='AI' AND p.lifecycle='ACTIVE'
+   AND injury.week_index IS NOT NULL AND EXISTS(SELECT FROM ppw_medical_absences a
+    WHERE a.world_id=c.world_id AND a.person_id=ANY(${reignPeopleSql("r")})
+     AND a.injured_week_index=injury.week_index AND a.cleared_week_index-$2>=5 AND a.status='ACTIVE')
+   AND NOT EXISTS(SELECT FROM ppw_promotion_controls pc JOIN ppw_memberships m USING(world_id,player_id)
+    WHERE (pc.world_id,pc.promotion_id)=(p.world_id,p.promotion_id) AND pc.active AND m.status='ACTIVE')
+  ON CONFLICT DO NOTHING`,[worldId,nextWeek]);
  await tx.query(`
   WITH decisions AS (
    SELECT cycle.world_id,cycle.promotion_id,cycle.championship_id,cycle.interim_reign_id,

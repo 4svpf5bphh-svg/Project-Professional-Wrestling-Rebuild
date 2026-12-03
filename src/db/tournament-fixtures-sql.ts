@@ -5,7 +5,7 @@ export interface TournamentBookerWrestler{
 }
 export interface BookableTournamentFixture {
  tournamentId:string;tournamentName:string;boutNo:number;entrantsCount:TournamentSize;
- championshipId:string|null;format?:TournamentFormat;round?:number|null;
+ championshipId:string|null;championshipContest?:"INTERIM"|null;format?:TournamentFormat;round?:number|null;
  personA:TournamentBookerWrestler;personB:TournamentBookerWrestler;
  teams?:{teamId:string;name:string;members:TournamentBookerWrestler[]}[];
 }
@@ -20,7 +20,8 @@ export const bookableTournamentFixturesSql=`
    'boutNo',b.bout_no,'entrantsCount',t.entrants_count,
    'format',t.format,'round',b.round_no,
    'championshipId',CASE WHEN t.format<>'ROUND_ROBIN' AND b.bout_no=t.entrants_count-1
-     THEN t.championship_id END,
+     AND (t.interim_prize_opened_week IS NULL OR prize.playable) THEN t.championship_id END,
+   'championshipContest',CASE WHEN prize.playable AND b.bout_no=t.entrants_count-1 THEN 'INTERIM' END,
    'personA',a.members->0,'personB',z.members->0
   )||CASE WHEN t.format='TAG_ELIMINATION' THEN
    jsonb_build_object('teams',jsonb_build_array(
@@ -29,6 +30,12 @@ export const bookableTournamentFixturesSql=`
    )) ELSE '{}'::jsonb END AS card
   FROM ppw_tournaments t
   JOIN ppw_tournament_bouts b USING(world_id,promotion_id,tournament_id)
+  CROSS JOIN LATERAL (SELECT EXISTS(
+   SELECT FROM ppw_interim_title_cycles i WHERE
+    (i.world_id,i.promotion_id,i.championship_id,i.opened_week_index)=
+    (t.world_id,t.promotion_id,t.championship_id,t.interim_prize_opened_week)
+    AND i.closed_week_index IS NULL AND i.interim_reign_id IS NULL
+  ) AS playable) prize
   CROSS JOIN LATERAL (
    SELECT (d.year-1)*52+d.week-1 AS week
   ) time
@@ -80,6 +87,7 @@ export const bookableTournamentFixturesSql=`
   ) a
   CROSS JOIN LATERAL (SELECT a.other_members AS members,a.other_name AS team_name) z
   WHERE t.world_id=d.world_id AND t.promotion_id=d.promotion_id AND t.status='ACTIVE'
+   AND (NOT prize.playable OR b.bout_no<>t.entrants_count-1 OR (d.year,d.week)=(w.year,w.week))
    AND b.resolved_week_index IS NULL AND (b.show_id IS NULL OR b.show_id=d.draft_id)
    AND a.member_count=CASE WHEN t.format='TAG_ELIMINATION' THEN 2 ELSE 1 END
    AND a.other_count=a.member_count

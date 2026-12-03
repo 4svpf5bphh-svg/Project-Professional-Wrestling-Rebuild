@@ -67,14 +67,14 @@ export async function settleCanonicalTagTitleContests(
   const weekIndex=(receipt.year-1)*52+receipt.week-1;
   const state=await tx.query<{division:string;reign_id:string|null;
     team_id:string|null;status:string|null;holder_type:string|null;lineal_people:string[];interim_people:string[];
-    cycle_open:boolean;unify_by_week_index:number|null}>(`
+    cycle_open:boolean;unify_by_week_index:number|null;interim_defences:number|null}>(`
    SELECT c.division,
     CASE WHEN $4='INTERIM' THEN interim.reign_id ELSE r.reign_id END AS reign_id,
     CASE WHEN $4='INTERIM' THEN interim.team_id ELSE r.team_id END AS team_id,
     CASE WHEN $4='INTERIM' THEN interim.status ELSE r.status END AS status,
     CASE WHEN $4='INTERIM' THEN interim.holder_type ELSE r.holder_type END AS holder_type,
     ${reignPeopleSql("r")} AS lineal_people,${reignPeopleSql("interim")} AS interim_people,
-    (cycle.opened_week_index IS NOT NULL) AS cycle_open,cycle.unify_by_week_index
+    (cycle.opened_week_index IS NOT NULL) AS cycle_open,cycle.unify_by_week_index,interim.defenses AS interim_defences
    FROM ppw_championships c
    LEFT JOIN ppw_championship_reigns r ON r.world_id=c.world_id
      AND r.promotion_id=c.promotion_id
@@ -166,17 +166,19 @@ export async function settleCanonicalTagTitleContests(
       AND reign_id=$4`,[receipt.worldId,receipt.promotionId,
      booking.championshipId,current.reign_id]);
   }
-  if(kind==="UNIFICATION"&&winner&&isDecisiveChampionshipFinish(bout.actualFinish)){
+  const unified=kind==="UNIFICATION"&&winner!==null&&isDecisiveChampionshipFinish(bout.actualFinish);
+  if(unified){
    await closeInterimTitleCycle(tx,{...receipt,championshipId:booking.championshipId},weekIndex,"UNIFIED");
   }
   await tx.query(`
    INSERT INTO ppw_championship_contests(world_id,promotion_id,
     championship_id,show_id,slot_id,prior_reign_id,
-    winner_team_id,winning_pair_person_ids,title_changed,contest_kind)
-   VALUES($1,$2,$3,$4,$5,$6,$7,$8::text[],$9,$10)`,
+    winner_team_id,winning_pair_person_ids,title_changed,contest_kind,unification_defences)
+   VALUES($1,$2,$3,$4,$5,$6,$7,$8::text[],$9,$10,$11)`,
    [receipt.worldId,receipt.promotionId,booking.championshipId,
     receipt.showId,booking.slotId,current.reign_id,
-    winner,winnerPair,transfer,kind??"LINEAL"]);
+    winner,winnerPair,transfer,kind??"LINEAL",
+    unified?Math.min(3,current.interim_defences??0):null]);
  }
  await tx.query(`
   INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)

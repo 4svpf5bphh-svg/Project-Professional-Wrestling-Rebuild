@@ -74,6 +74,8 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
           AND (p.ends_week<=(w.year-1)*52+w.week-1 OR p.cancellation_by='BOTH')
         ) AS closing_pact,EXISTS(
          SELECT FROM ppw_interim_title_cycles i WHERE i.world_id=w.world_id AND i.closed_week_index IS NULL
+         UNION ALL SELECT FROM ppw_medical_absences a WHERE a.world_id=w.world_id AND a.status='ACTIVE'
+          AND a.weeks_out>=6 AND a.cleared_week_index>=((w.year-1)*52+w.week)+5
         ) AS interim_cycles FROM ppw_worlds w WHERE world_id=$1`,[input.worldId],
       );
       if(states.length!==1 || states[0]!.phase!=="RESOLVING") throw new Error("World is not resolving");
