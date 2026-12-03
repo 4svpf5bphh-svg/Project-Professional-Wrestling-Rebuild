@@ -1,6 +1,7 @@
 import {arenaPulseIcon} from "./arena-pulse-icons.js";
 import {BALANCED_HOUSE_STYLE,HOUSE_STYLE_LABELS,PROMOTION_PHILOSOPHIES,type HouseStyle}
  from "../domain/promotion-house-style.js";
+import type {BoardObjective} from "../db/board-seasons.js";
 import type {SportingGoalKind} from "../db/promotion-sporting-goals.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 import {confirmAction} from "./confirm-action.js";
@@ -26,6 +27,7 @@ export interface BusinessPort{
  signCommercial?(input:{requestId:string;expectedRevision:number;offerCode:string}):Promise<unknown>;
  requestBroadcastDay?(input:{requestId:string;expectedRevision:number;dealId:string;requestedDay:number}):Promise<unknown>;
  setHouseStyle?(input:{style:HouseStyle;requestId:string;expectedRevision:number}):Promise<unknown>;
+ setBoardMandate?(input:{objective:BoardObjective|null;requestId:string;expectedRevision:number}):Promise<unknown>;
  setSportingGoal?(input:{goal:SportingGoalKind|null;targetWeeks:number;requestId:string;expectedRevision:number}):Promise<unknown>;
  setSpendingPlan?(input:PromotionSpendingPlan&{requestId:string;expectedRevision:number}):Promise<unknown>;
  previewRestructure?():Promise<RescueView|null>;
@@ -63,6 +65,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   chosenBroadcastDay=5,renaming=false,renameBusy=false,
   commercialKind:"BROADCAST"|"SPONSOR"="BROADCAST",
   spendingExpanded=false;
+ let boardBusy=false;
  let spendingDraft:PromotionSpendingPlan|null=null,spendingBusy=false,spendingNotice="";
  let selectedBudget:BudgetRisk|null=null;
  let styleBusy=false,styleOpen=false;
@@ -86,6 +89,22 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    await refresh();
   }catch(err){error=err instanceof Error?err.message:"House style could not be saved.";}
   finally{styleBusy=false;draw();}
+ }
+ async function saveBoardMandate(objective:BoardObjective|null){
+  if(!view||!port.setBoardMandate||boardBusy)return;
+  const confirm=objective===null?"Withdraw mandate":"Accept mandate";
+  const detail=objective===null?"Close this season’s mandate? You can choose a fresh one next year.":
+   objective==="AUDIENCE"?"Set a season target based on certified crowd response and recent show form?":
+    "Set a season target for weeks with a certified show, operating surplus and positive cash?";
+  if(!await confirmAction(detail,{title:confirm+"?",confirm,destructive:objective===null}))return;
+  if(boardBusy)return;
+  boardBusy=true;error="";draw();
+  try{
+   const result=await port.setBoardMandate({objective,requestId:crypto.randomUUID(),expectedRevision:view.worldRevision}) as {status:string};
+   if(result.status==="STALE")throw new Error("The World changed. Reopen Company Standing and review the board mandate.");
+   await refresh();
+  }catch(err){error=err instanceof Error?err.message:"The board mandate could not be saved.";}
+  finally{boardBusy=false;draw();}
  }
  async function saveSportingGoal(goal:SportingGoalKind|null,targetWeeks:number){
   if(!view||!port.setSportingGoal||goalBusy)return;
@@ -740,6 +759,30 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    else growth.append(el("p","ppw-business-muted",
     "Run profitable shows where your following is strongest. A new market adds breadth to a promotion bid when it has hosted a certified show and built a local following."));
    section.append(growth);
+   const board=el("section","ppw-business-standing-card ppw-board-mandate");
+   board.append(el("h3","","Board confidence"));
+   const mandate=view.board;
+   if(mandate){
+    const status={ACTIVE:"In progress",TURNAROUND:"Turnaround",ACHIEVED:"Achieved",MISSED:"Missed",
+     WITHDRAWN:"Withdrawn"}[mandate.status];
+    const label=mandate.objective==="AUDIENCE"?"Crowd response of "+mandate.audienceFloor+" or higher":
+     "Certified weeks with positive cash and non-negative operating result";
+    board.append(el("strong","",status+" · Year "+mandate.year+" · "+mandate.confidence+"/100"),
+     el("p","ppw-business-muted",label));
+    const progress=document.createElement("progress");
+    progress.max=mandate.targetWeeks;progress.value=mandate.qualifiedWeeks;
+    progress.setAttribute("aria-label","Qualified weeks toward the board target");
+    board.append(progress,el("p","",mandate.qualifiedWeeks+" of "+mandate.targetWeeks+" qualifying weeks"));
+   }
+   if(port.setBoardMandate&&view.phase==="OPEN"&&mandate?.year!==view.year&&view.week<=39){
+    board.append(el("p","ppw-business-muted","Choose a season mandate for the Week 52 review."),
+     button("Accept audience mandate",()=>void saveBoardMandate("AUDIENCE"),boardBusy),
+     button("Accept operating mandate",()=>void saveBoardMandate("OPERATING_SURPLUS"),boardBusy));
+   }else if(port.setBoardMandate&&view.phase==="OPEN"&&mandate?.year===view.year&&
+    (mandate.status==="ACTIVE"||mandate.status==="TURNAROUND")){
+    board.append(button("Withdraw mandate",()=>void saveBoardMandate(null),boardBusy));
+   }
+   if(board.childElementCount>1)section.append(board);
    if(view.creativeIdentity){
     const identity=el("article","ppw-business-standing-card");
     identity.append(el("span","","EARNED WRESTLING IDENTITY"),

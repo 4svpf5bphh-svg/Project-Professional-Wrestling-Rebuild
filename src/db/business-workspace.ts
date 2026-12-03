@@ -1,3 +1,4 @@
+import type {BoardSeason} from "./board-seasons.js";
 import {effectiveHouseStyle,HOUSE_STYLE_WEEKS,type HouseStyleTransition,type Philosophy}
  from "../domain/promotion-house-style.js";
 import {sharedShowShareSql,sharedShowAmountsSql} from "./shared-show-finance.js";
@@ -42,7 +43,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    spending_plan:{weeklyWageLimit:number;showTalentLimit:number;cashReserve:number}|null;
    standing_prestige:number|null;standing_fan:number|null;
    standing_business:number|null;standing_talent:number|null;
-   standing_year:number|null;
+   standing_year:number|null;board:BoardSeason|null;
    cp:PromotionCompetitionCard|null;
    ratings_editorial:{year:number;week:number;story:unknown;copy:unknown}|null;
    finance_event_count:number;finance_categories:FinanceLine[];
@@ -98,6 +99,11 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
      standing.business_reputation AS standing_business,
      standing.talent_reputation AS standing_talent,
      standing.last_evaluated_year AS standing_year,
+     (SELECT jsonb_build_object('year',b.year,'objective',b.objective,'status',b.status,
+      'startedWeek',b.started_week,'targetWeeks',b.target_weeks,'qualifiedWeeks',b.qualified_weeks,
+      'audienceFloor',b.audience_floor,'confidence',b.confidence)
+      FROM ppw_board_seasons b WHERE (b.world_id,b.promotion_id)=(p.world_id,p.promotion_id)
+       AND b.year BETWEEN w.year-1 AND w.year ORDER BY b.year DESC LIMIT 1) AS board,
      ${promotionCompetitionProjectionSql("w.world_id","p.promotion_id")}
       AS cp,
      (SELECT jsonb_build_object('year',b.year,'week',b.week,'story',b.rating_story,'copy',b.copy_json->($4::text))
@@ -489,7 +495,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    administration:w.administration_since_week!==null||w.administration_loss_weeks>=3?{
     sinceWeek:w.administration_since_week,lossWeeks:w.administration_loss_weeks,
     recoveryWeeks:w.administration_recovery_weeks}:null,
-   spendingPlan:w.spending_plan,mandateCancellation:w.mandate_cancellation,sportingGoal:w.sporting_goal,
+   spendingPlan:w.spending_plan,mandateCancellation:w.mandate_cancellation,sportingGoal:w.sporting_goal,board:w.board,
    commercialAgreements:w.commercial_deals.map(deal=>{
     // The same twelve certified results already loaded for this dashboard
     // are sufficient to assess the latest five contracted weeks.

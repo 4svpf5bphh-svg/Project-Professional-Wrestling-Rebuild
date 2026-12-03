@@ -1,4 +1,5 @@
 import {setPromotionHouseStyle} from "../db/promotion-house-style.js";
+import {setBoardMandate,type BoardObjective} from "../db/board-seasons.js";
 import {setSportingGoal,type SportingGoalKind} from "../db/promotion-sporting-goals.js";
 import {changeInterimTitleCycle,type InterimCycleInput} from "../db/interim-championships.js";
 import {vacatePromotionChampionship,type VacateChampionshipInput} from "../db/championship-vacancies.js";
@@ -108,6 +109,12 @@ export async function setPromotionHouseStyleAsActor(context:WorldApiContext,
  input:WorldMutationInput&{promotionId:string;style:unknown}){
  validate(context.actor.playerId,"actor");validateMutation(input);validate(input.promotionId,"promotion");
  return setPromotionHouseStyle(context.pool,{...input,playerId:context.actor.playerId});
+}
+export async function setBoardMandateAsActor(context:WorldApiContext,input:{
+ worldId:string;promotionId:string;requestId:string;expectedRevision:number;objective:BoardObjective|null;
+}){
+ validate(context.actor.playerId,"actor");validateMutation(input);validate(input.promotionId,"promotion");
+ return setBoardMandate(context.pool,{...input,playerId:context.actor.playerId});
 }
 export async function setSportingGoalAsActor(context:WorldApiContext,
  input:WorldMutationInput&{promotionId:string;goal:SportingGoalKind|null;targetWeeks:number}){

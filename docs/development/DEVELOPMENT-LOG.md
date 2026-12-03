@@ -495,3 +495,9 @@ Migration 0203 accepted two applications on populated disposable PostgreSQL afte
 Parent `7c24aa15`. Annual editions share a stable series per promotion and division, have one draw per year and earn bounded prestige only at certified completion. A singles or block winner can earn a 12-week opportunity for an eligible held title. The announced current-week match uses the ordinary title, creative and service authority. A successful certification spends the exact opportunity once. Legacy block opportunities, original formats, trophies and vacant or interim title prizes retain their paths.
 
 Typecheck, six targeted PostgreSQL cases and thirteen Chromium cases passed. Migration 0204 applied twice on a populated disposable database. Next is the board mandate journey. Signed verification, expanded format and optional cash-in variants remain open.
+
+## 2026-12-03 — PC4C season mandates and board confidence
+
+Parent `4dad8cf3`. Company Standing offers seasonal audience and operating mandates scoped to the owner. Targets reflect time remaining, tier, health and certified crowd form. A Week 39 turnaround creates a recovery target and the Week 52 review can award 1.5 business reputation once. Financial Administration and broadcaster mandates use their existing paths.
+
+Migration 0205 applied twice. Typecheck, four PostgreSQL checks including the Business query budget and a Week 39–52 turnaround, and six Company Standing/Business Chromium cases passed. Four responsive board captures were produced. Career moves and signed seasonal acceptance still need verification. Next is the Dojo.

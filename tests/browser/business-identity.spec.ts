@@ -175,3 +175,34 @@ test("iPhone owner adjusts allocation without spending bank cash or inventing a 
  await page.screenshot({path:"test-results/presentation-screenshots/phase22-finance-spending-plan.png",fullPage:true,animations:"disabled"});
  expect(methods).toEqual(["business","setSpendingPlan","business"]);
 });
+
+for(const width of [320,390,430,1280]){
+ test(`Board mandate can be chosen in Company Standing at ${width}px`,async({page},info)=>{
+  await page.setViewportSize({width,height:830});
+  let enrolled=false;
+  await page.route("**/api/session",r=>r.fulfill({json:session}));
+  await page.route("**/api/card",r=>{
+   const p=r.request().postDataJSON();
+   if(p.method==="setBoardMandate"){
+    expect(p).toMatchObject({objective:"AUDIENCE",expectedRevision:4});
+    enrolled=true;return r.fulfill({json:{status:"APPLIED"}});
+   }
+   if(p.method!=="business")return r.fulfill({json:{}});
+   return r.fulfill({json:{name:"Home",tier:"LOCAL",year:1,week:5,phase:"OPEN",worldRevision:enrolled?5:4,
+    cash:5000000,debt:0,mediaReach:70,financialDistress:"HEALTHY",standing:null,shows:[],
+    rollingFourWeeks:{income:0,spending:0,net:0,byCategory:[]},recentTransactions:[],territories:[],
+    commercialOffers:[],commercialAgreements:[],
+    board:enrolled?{year:1,objective:"AUDIENCE",status:"ACTIVE",startedWeek:5,targetWeeks:25,qualifiedWeeks:0,
+     confidence:60,audienceFloor:66}:null}});
+  });
+  await page.goto("/#/business-standing");
+  await page.getByRole("button",{name:"Accept audience mandate"}).click();
+  await page.getByRole("dialog").getByRole("button",{name:"Accept mandate",exact:true}).click();
+  await expect(page.getByText("In progress · Year 1 · 60/100")).toBeVisible();
+  await expect(page.getByRole("progressbar",{name:"Qualified weeks toward the board target"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Withdraw mandate",exact:true})).toBeEnabled();
+  await page.getByRole("heading",{name:"Board confidence",exact:true}).scrollIntoViewIfNeeded();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+  await page.screenshot({path:info.outputPath("board-mandate-"+width+".png"),fullPage:true});
+ });
+}
