@@ -1,3 +1,4 @@
+import {readMatchPsychology,acceptsDirective,type MatchPsychology} from "../domain/booking-psychology.js";
 import {isTournamentFixtureNo,TOURNAMENT_FORMATS,type TournamentBoutNo,type TournamentFormat} from "../domain/tournament-bracket.js";
 /** Browser-neutral card editor state, adapted from the original PPW card
  * running-order and wrestler-picker interactions. Server validates final saves.
@@ -15,7 +16,7 @@ import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
 export type Format="SINGLES"|"TRIPLE_THREAT"|"FOUR_WAY"|"TAG"|"TRIOS"|
  "FOUR_V_FOUR"|"FIVE_V_FIVE"|"MULTI_TEAM"|"BATTLE_ROYAL";
 export type PersonPick={personId:string;contractId:string};
-export interface EditorMatch{
+export interface EditorMatch extends MatchPsychology{
  slotId:string;format:Format;
  teams:(PersonPick|null)[][];
  winnerSide:number|null;
@@ -86,6 +87,9 @@ export function restoreEditorMatch(slotId:string,payload:unknown):EditorMatch{
   plannedLengthMinutes:typeof raw.plannedLengthMinutes==="number"?
    raw.plannedLengthMinutes:18,
   stipulation:readMatchStipulation(raw.stipulation,format),
+  ...readMatchPsychology(raw,{format,size,elimination:layout.ruleset==="ELIMINATION",
+   finish:typeof raw.plannedFinish==="string"?raw.plannedFinish:"CLEAN_PIN",
+   championship:typeof raw.championshipId==="string",winner:layout.scriptedWinnerSide!==null}),
   elimination:layout.ruleset==="ELIMINATION",
   eliminationOrder:layout.eliminationOrder.map(x=>
    layout.sides.findIndex(s=>s.sideId===x)),
@@ -135,6 +139,7 @@ export function changeMatchStipulation(match:EditorMatch,
  return {...match,stipulation,
   plannedLengthMinutes:Math.max(match.plannedLengthMinutes,stipulationMinimumMinutes(stipulation)),
   ...(keepFinish?{}:{plannedFinish:defaultStipulationFinish(stipulation),
+   directive:match.directive&&acceptsDirective(match.directive,defaultStipulationFinish(stipulation))?match.directive:undefined,
    cheatingWrestlerId:undefined,finishProp:undefined,refereeSpot:undefined}),
   ...(stipulation==="STANDARD"||stipulation==="HARDCORE"?{}:{interference:undefined})};
 }
@@ -302,6 +307,7 @@ export function buildBookedMatch(match:EditorMatch):BookableMatch{
    match.eliminationOrder.map(sideIdAt)}:{}),
   plannedFinish:match.plannedFinish,
   plannedLengthMinutes:match.plannedLengthMinutes,intent:match.intent,
+  tempo:match.tempo,directive:match.directive,afterBell:match.afterBell,
   ...(match.championshipId?{championshipId:match.championshipId}:{}),
   ...(match.tournamentId&&match.tournamentBoutNo?
    {tournamentId:match.tournamentId,tournamentBoutNo:match.tournamentBoutNo,

@@ -1,3 +1,4 @@
+import {AFTER_BELL} from "../domain/booking-psychology.js";
 import {GORILLA_AUDIBLE_LABELS} from "../domain/gorilla-position.js";
 import {formatTvRating} from "../domain/commercial-offers.js";
 import {tvAudienceContext} from "../domain/show-audience.js";
@@ -533,6 +534,10 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   // including when another request holds the editorial claim.
   narrative.textContent=shortResultColour(entry,show.showId);
   append(body,narrative);
+  const afterBell=entry.fallout?.afterBell;
+  if(afterBell)append(body,node("p","ppw-ringside-audience-note",afterBell.held?
+   "Medical took priority over the booked post-match beat.":
+   AFTER_BELL[afterBell.beat].text+" · "+afterBell.minutes+" min"));
   const payoff=entry.programmeChapters?.map(certifiedPayoffLine).find(Boolean);
   if(payoff)append(body,node("p","ppw-ringside-audience-note",payoff));
   if(entry.audienceReaction){

@@ -1,3 +1,4 @@
+import {resolveAfterBell} from "../domain/booking-psychology.js";
 /** Whole-show assembly from DB-backed match projections and canonical,
  * author-owned segment evaluations. Pure: persistence remains World-owned.
  */
@@ -30,15 +31,20 @@ export function assembleArchivedShowResolution(
  const alignments=new Map(projection.showAlignmentPreview?.matches.map(m=>[m.matchId,m]));
  const finishes=new Map(projection.showFinishPreview?.map(m=>[m.matchId,m]));
  const programmes=new Map(projection.showProgrammePreview?.map(m=>[m.matchId,m]));
- const matches=deriveArchivedMatchEvidence(projection).map(({receipt,evidence})=>{
+ const matches=deriveArchivedMatchEvidence(projection).map(({receipt,evidence},index)=>{
+  const bookedBeat=projection.psychologyByMatch?.get(receipt.matchId)?.afterBell;
+  const bout=projection.projections[index]!;
+  const injuries=bout.multi?.result.injuries??bout.tag?.result.injury.injuries??bout.injuryPreview?.injuries??[];
+  const afterBell=bookedBeat?resolveAfterBell(bookedBeat,receipt.crowdResponse,
+   receipt.actualFinish==="INJURY_STOPPAGE"||injuries.length>0):undefined;
   const flow=pacing.get(receipt.matchId);
   const alignment=alignments.get(receipt.matchId);
   const finish=finishes.get(receipt.matchId);
   const programme=projection.audienceProfile?undefined:programmes.get(receipt.matchId);
   const change=(flow?.pacingModifier??0)+(alignment?.modifier??0)+
-   (finish?.modifier??0)+(programme?.modifier??0);
+   (finish?.modifier??0)+(programme?.modifier??0)+(afterBell?.crowdDelta??0);
   const crowdResponse=Math.round(Math.max(0,Math.min(100,receipt.crowdResponse+change))*10)/10;
-  return {evidence,receipt:{...receipt,crowdResponse},weight:flow?.weight??1,
+  return {evidence:afterBell?{...evidence,afterBell}:evidence,receipt:{...receipt,crowdResponse},weight:flow?.weight??1,
    baseCrowd:receipt.crowdResponse};
  });
  const scoredSegments=evaluateAuthoredSegmentCrowd(segments);

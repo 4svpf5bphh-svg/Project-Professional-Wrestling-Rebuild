@@ -1,3 +1,4 @@
+import {AFTER_BELL,type CertifiedAfterBell} from "./booking-psychology.js";
 import {validateCertifiedMatchBeats,type CertifiedMatchBeats} from "./certified-match-beats.js";
 import type {CompletedShowReceipt} from "./completed-show-receipt.js";
 import {verifyResolvedSinglesEvidence,type BookedSinglesOutcome,
@@ -6,7 +7,7 @@ import {verifyResolvedTeamEvidence,type BookedTeamOutcome,
  type ResolvedTeamEvidence} from "./verified-team-evidence.js";
 import {verifyMultiIndividualEvidence,type BookedMultiIndividualOutcome,
  type ResolvedMultiIndividualEvidence} from "./verified-multi-individual.js";
-export type CompletedMatchEvidence = {narration?:CertifiedMatchBeats} & (
+export type CompletedMatchEvidence = {narration?:CertifiedMatchBeats;afterBell?:CertifiedAfterBell} & (
  |{matchId:string;booking:BookedSinglesOutcome;resolution:ResolvedSinglesEvidence}
  |{matchId:string;booking:BookedTeamOutcome;resolution:ResolvedTeamEvidence}
  |{matchId:string;booking:BookedMultiIndividualOutcome;resolution:ResolvedMultiIndividualEvidence});
@@ -29,6 +30,12 @@ export function validateCompletedMatchEvidence(
   if(match.actualWinnerSide!==verified.actualWinnerSide||
    match.actualFinish!==verified.actualFinish)
    throw new Error("Completed match contradicts resolution evidence");
+  const beat=item.afterBell;
+  if(beat&&(!Object.hasOwn(AFTER_BELL,beat.beat)||typeof beat.held!=="boolean"||
+   beat.minutes!==(beat.held?0:AFTER_BELL[beat.beat].minutes)||
+   !Number.isFinite(beat.crowdDelta)||beat.crowdDelta < -2||beat.crowdDelta > 1.4||
+   beat.held&&beat.crowdDelta!==0))
+   throw new Error("Invalid certified post-match beat");
   if(item.narration){
    const booking=item.booking;
    const sides="family" in booking&&booking.family==="TEAMS"?

@@ -1,3 +1,5 @@
+import {MATCH_TEMPOS,MATCH_DIRECTIVES,AFTER_BELL,acceptsDirective,afterBellMinutes,
+ type MatchTempo,type MatchDirective,type AfterBell} from "../domain/booking-psychology.js";
 import {FINISH_PROPS,REFEREE_SPOTS,type FinishProp,type RefereeSpot} from "../domain/bookable-match.js";
 import {formatDollars} from "./money-format.js";
 /** Mobile-first PWA card editor, with no new runtime/framework dependency.
@@ -436,6 +438,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   port.onDraftChange?.(dirty);expanded=null;render();root.querySelector<HTMLElement>(match?".ppw-action-match":".ppw-action-angle")?.focus({preventScroll:true});
  }
  function setMatch(slotId:string,next:EditorMatch){
+  if(next.elimination||next.format!=="SINGLES"&&next.format!=="TAG")
+   next={...next,tempo:undefined,directive:undefined,afterBell:undefined};
+  if(next.directive&&!acceptsDirective(next.directive,next.plannedFinish))next={...next,directive:undefined};
+  if(next.afterBell==="TITLE_STAREDOWN"&&!next.championshipId||
+   next.afterBell==="BEATDOWN"&&isNoWinnerMatchFinish(next.plannedFinish))next={...next,afterBell:undefined};
   matches.set(slotId,next);markDirty();render();
  }
  function scriptWinner(match:EditorMatch,side:number){
@@ -839,7 +846,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     catch(e){throw new Error("Slot "+(order.indexOf(m.slotId)+1)+" (match): "+errorText(e));}
    });
    if(!payloads.length)throw new Error("Book at least one match");
-   const usedMinutes=payloads.reduce((n,m)=>n+m.payload.plannedLengthMinutes,0)+
+   const usedMinutes=payloads.reduce((n,m)=>n+m.payload.plannedLengthMinutes+afterBellMinutes(m.payload.afterBell),0)+
     segmentPayloads.reduce((n,a)=>n+(a.payload.durationMinutes??5),0);
    if(view.bookingClass==="REGULAR"&&usedMinutes>120)
     throw new Error("Your card needs "+usedMinutes+" minutes but only has 120. Reduce match or angle durations.");
@@ -1288,7 +1295,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   // Authored match and angle minutes count towards the TV ceiling. Entrances
   // and commentary may need some of the remaining time.
   const matchMinutes=committedMatches.reduce((n,m)=>n+m.plannedLengthMinutes,0);
-  const angleMinutes=committedSegments.reduce((n,a)=>n+a.durationMinutes,0);
+  const angleMinutes=committedSegments.reduce((n,a)=>n+a.durationMinutes,0)+
+   committedMatches.reduce((n,m)=>n+afterBellMinutes(m.afterBell),0);
   const usedMinutes=airtimeEstimate.total;
   const limit=airtimeEstimate.limit;
   const airtime=el("section","ppw-card-airtime");
@@ -2708,6 +2716,29 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        else openQuickExtras.delete(slotId);
       };
       extra.append(extraSummary);
+      if(m&&!m.elimination&&(m.format==="SINGLES"||m.format==="TAG")){
+       const psychology=el("div","ppw-guide-extra-content");
+       const choices=Object.entries(MATCH_DIRECTIVES).filter(([key])=>
+        acceptsDirective(key as MatchDirective,m.plannedFinish));
+       const beats=Object.entries(AFTER_BELL).filter(([key])=>
+        (key!=="TITLE_STAREDOWN"||Boolean(m.championshipId))&&
+        (key!=="BEATDOWN"||!isNoWinnerMatchFinish(m.plannedFinish)));
+       psychology.append(
+        field("Pacing",selector(m.tempo??"BALANCED",Object.entries(MATCH_TEMPOS),
+         value=>setMatch(slotId,{...m,tempo:value as MatchTempo}),!mutable())),
+        field("Directive",selector(m.directive??"",[["","None"],...choices],
+         value=>setMatch(slotId,{...m,directive:value?value as MatchDirective:undefined}),!mutable())),
+        field("After the bell",selector(m.afterBell??"",[["","None"],...beats.map(([key,beat])=>
+         [key,beat.label+" · "+beat.minutes+" min"])],
+         value=>setMatch(slotId,{...m,afterBell:value?value as AfterBell:undefined}),!mutable())),
+        el("p","ppw-angle-guidance",m.tempo==="CAR_CRASH"?"More exertion and medical risk. Short, well-conditioned matches handle the pace best.":
+         m.tempo==="SLOW_BURN"?"Rewards craft and longer matches. A short slot can leave the crowd waiting.":
+         m.tempo==="SPRINT"?"Favors stamina and a short slot. Trying to hold the pace for longer can hurt execution.":
+         "Pacing and direction shape the performance. Choose a post-match beat to reserve one or two minutes."));
+       if(m.afterBell)psychology.append(el("p","ppw-angle-guidance",
+        afterBellMinutes(m.afterBell)+" minute"+(m.afterBell==="BEATDOWN"?"s":"")+" reserved after the bell."));
+       extra.append(psychology);
+      }
       if(advancedFields.childElementCount)extra.append(advancedFields);
       const extraContent=el("div","ppw-guide-extra-content");
       for(const node of other)if(!node.classList.contains("ppw-card-match-consents")&&

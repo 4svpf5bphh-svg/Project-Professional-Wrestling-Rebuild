@@ -19,6 +19,7 @@ export interface TagSimulationInput{
  layout:CanonicalMatchLayout;wrestlers:ReadonlyMap<string,ScoredWrestler>;
  worldSeed:string;matchId:string;order:number;eventImportance:number;
  intent:MatchIntent;style?:MatchStyleProfile|null;plannedFinish:MatchFinish;plannedLengthMinutes:number;
+ presentationAdjustment?:{execution:number;crowd:number};
  chemistryModifier:number;injuryRateMultiplier:number;
  stipulation?:MatchStipulation;
  mediaReach:number;isMainEvent:boolean;
@@ -69,6 +70,7 @@ export function simulateBookedTagMatch(input:TagSimulationInput){
   eventImportance:input.eventImportance,intent:input.intent,style:input.style??null,
   plannedFinish:input.plannedFinish,plannedLengthMinutes:input.plannedLengthMinutes,
   chemistryModifier:input.chemistryModifier,stipulation:input.stipulation,
+  presentationAdjustment:input.presentationAdjustment,
   people:teams.map(average) as [ScoredWrestler,ScoredWrestler],
  };
  const {score:preliminary,rng}=scoreArchivedFieldBeforeInjuriesWithRng(scoring);

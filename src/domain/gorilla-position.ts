@@ -49,6 +49,7 @@ export interface GorillaRunningTime {
  extendableMatches:ReadonlySet<string>;
  veteranMatches?:ReadonlySet<string>;
  aftermathByMatch?:ReadonlyMap<string,string>;
+ afterBellCrowd?:ReadonlyMap<string,number>;
  seed?:number|string;
 }
 export interface GorillaShowLog{
@@ -112,6 +113,7 @@ export function planGorillaPosition(
     extendable:runningTime?.extendableMatches.has(match.matchId)===true,
     veteran:runningTime?.veteranMatches?.has(match.matchId)===true,
     aftermath:receipt.segments.find(s=>s.slotId===runningTime?.aftermathByMatch?.get(match.matchId)),
+    afterBellCrowd:runningTime?.afterBellCrowd?.get(match.matchId),
     seed:JSON.stringify([runningTime?.seed,receipt.worldId,receipt.showId,match.matchId,"gorilla"]),
    });
    audibles.push(decision);
@@ -203,7 +205,7 @@ export function planGorillaPosition(
 function decideAudible(audible:GorillaAudible,match:CompletedShowReceipt["matches"][number],
  fact:RecordedMatchReportFact,context:{protected:boolean;medical:boolean;agent:GorillaAgent|null;
  remaining:number;extendable:boolean;veteran:boolean;
- aftermath?:CompletedShowReceipt["segments"][number];seed:string}):GorillaAudibleDecision{
+ aftermath?:CompletedShowReceipt["segments"][number];afterBellCrowd?:number;seed:string}):GorillaAudibleDecision{
  const base={matchId:match.matchId,position:match.position,audible,applied:false,
   extraMinutes:0,crowdImpact:0,extraFatigue:0};
  const hold=(reason:string)=>({...base,reason});
@@ -232,7 +234,7 @@ function decideAudible(audible:GorillaAudible,match:CompletedShowReceipt["matche
  if(audible==="LET_THE_MOMENT_BREATHE"){
   if(!agent||agent.people<60)return hold("The call needed a Road Agent who could read the room.");
   const aftermath=context.aftermath;
-  if(aftermath?.outcome!=="HAPPENS"||aftermath.crowdResponse<74)
+  if(Math.max(context.afterBellCrowd??0,aftermath?.outcome==="HAPPENS"?aftermath.crowdResponse:0)<74)
    return hold("The booked aftermath did not earn a longer hold.");
   if(context.remaining<1)return hold("The card had no spare minute after the bell.");
   return {...base,applied:true,aftermathMinutes:1,crowdImpact:.8,

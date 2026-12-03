@@ -16,6 +16,7 @@ export interface MultiIndividualInput{
  layout:CanonicalMatchLayout;
  wrestlers:ReadonlyMap<string,ScoredWrestler>;
  worldSeed:string;matchId:string;order:number;eventImportance:number;
+ presentationAdjustment?:{execution:number;crowd:number};
  intent:MatchIntent;style?:MatchStyleProfile|null;chemistryModifier?:number;plannedFinish:MatchFinish;plannedLengthMinutes:number;
  injuryRateMultiplier:number;mediaReach:number;isMainEvent:boolean;
  stipulation?:MatchStipulation;
@@ -42,6 +43,7 @@ export function simulateMultiIndividualMatch(input:MultiIndividualInput){
   worldSeed:input.worldSeed,matchId:input.matchId,order:input.order,
   eventImportance:input.eventImportance,intent:input.intent,
   style:input.style??null,plannedFinish:layout.sides.length>4?"CLEAN_PIN":input.plannedFinish,
+  presentationAdjustment:input.presentationAdjustment,
   plannedLengthMinutes:input.plannedLengthMinutes,chemistryModifier:input.chemistryModifier??0,people,
   stipulation:input.stipulation,
  });

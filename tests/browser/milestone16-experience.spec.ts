@@ -198,9 +198,12 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    const finals=await getFixtures("tv-2");
    expect(finals).toHaveLength(1);
    await save(crown,"tv-2",finals.map(b=>fixture(b)));
-   await save(crown,"the-lottery",[{slotId:"lottery-main",payload:match([["aj-styles"],["kurt-angle"]],{plannedLengthMinutes:27})}]);
+   await save(crown,"the-lottery",[{slotId:"lottery-main",payload:match([["aj-styles"],["kurt-angle"]],{plannedLengthMinutes:27,tempo:"SLOW_BURN",directive:"TECHNICAL_SHOWCASE",afterBell:"HANDSHAKE"})}]);
    await ready(crown,"tv-2");await ready(crown,"the-lottery");
    await bookAtlas(2);await advance(2);
+   const premium=await call(crown,"results",{showId:"the-lottery"});
+   expect(premium.entries[0]).toMatchObject({outcome:"CLEAN_PIN",
+    fallout:{afterBell:{beat:"HANDSHAKE",minutes:1,held:false}}});
    const archive=await call(crown,"tournaments");
    expect(archive.tournaments.find((t:{tournamentId:string})=>t.tournamentId===tagCup.result.tournamentId)).toMatchObject({
     status:"COMPLETE",winnerTeamId:"night-shift",winnerName:"The Night Shift"

@@ -1,3 +1,4 @@
+import {afterBellMinutes} from "../domain/booking-psychology.js";
 import {bookableTournamentFixturesSql,type BookableTournamentFixture} from "./tournament-fixtures-sql.js";
 import {guestRightExistsSql,guestRightSql} from "./talent-sharing.js";
 import {validatePublicCareerAnnouncement} from "./public-career-commitment.js";
@@ -747,7 +748,7 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
    const segments=authored??existingSegments.map(s=>({
     slotId:s.slot_id,payload:s.payload
    }));
-   const usedMinutes=matches.reduce((n,m)=>n+m.payload.plannedLengthMinutes,0)+
+   const usedMinutes=matches.reduce((n,m)=>n+m.payload.plannedLengthMinutes+afterBellMinutes(m.payload.afterBell),0)+
     segments.reduce((n,a)=>{
      const raw=a.payload;
      const minutes=raw&&typeof raw==="object"&&!Array.isArray(raw)?
@@ -898,9 +899,9 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
       !["PROMO","INTERVIEW","CHALLENGE","CONFRONTATION","CELEBRATION","INTERRUPTION"].includes(
        String((s.payload as {kind?:unknown}).kind)))||
     runIns.some(p=>guests.has(p.personId))||
-    matches.some(m=>(m.payload.championshipId||m.payload.tournamentId)&&
+    matches.some(m=>(m.payload.championshipId||m.payload.tournamentId||m.payload.afterBell==="BEATDOWN")&&
      m.payload.participants.some(p=>guests.has(p.personId)))))
-    throw Error("Guest dates support non-title matches and promotional angles, not turns, run-ins or tournaments");
+    throw Error("Guest dates support non-title matches and promotional angles. After-bell attacks, turns, run-ins and tournament bouts require other rights.");
    for(const m of matches){
     const divisions=new Set(m.payload.participants.map(x=>
      byContract.get(x.personId+"\0"+x.contractId)?.booking_division));

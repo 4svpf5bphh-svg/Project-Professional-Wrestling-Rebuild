@@ -1,3 +1,4 @@
+import {afterBellMinutes} from "../domain/booking-psychology.js";
 import {resolveMatchBeats} from "../simulation/resolve-match-beats.js";
 /** A single locked transaction for match scoring, authored segments,
  * receipt validation and durable result/evidence insertion.
@@ -78,7 +79,12 @@ export async function resolveCanonicalShow(
   const gorilla=await calculateGorillaShow(tx,world[0]!.seed,completed.receipt,facts,{
    bookingClass:projection.bookingClass,seed:world[0]!.seed,
    veteranMatches:projection.veteranMatches,aftermathByMatch,
-   angleMinutes:segments.reduce((sum,item)=>sum+(item.segment.durationMinutes??5),0),
+   afterBellCrowd:new Map(completed.evidence.flatMap(item=>{
+    const match=completed.receipt.matches.find(m=>m.matchId===item.matchId);
+    return item.afterBell&&!item.afterBell.held&&match?[[item.matchId,match.crowdResponse] as const]:[];
+   })),
+   angleMinutes:segments.reduce((sum,item)=>sum+(item.segment.durationMinutes??5),0)+
+    [...projection.psychologyByMatch.values()].reduce((sum,item)=>sum+afterBellMinutes(item.afterBell),0),
    extendableMatches:new Set(projection.projections.filter(p=>
     p.stipulation==="STANDARD"&&!p.multi&&
     (!p.tag||p.tag.layout.sides.length===2&&p.tag.layout.sides.every(s=>s.participants.length===2))&&
@@ -86,17 +92,25 @@ export async function resolveCanonicalShow(
     !(p.tag?.result.final??p.interferencePreview)?.interference
    ).map(p=>p.slotId)),
   });
-  // An audible is part of the same immutable show transaction. Only its
-  // runtime and fatigue deltas amend the original certified career effects.
-  for(const audible of gorilla?.audibles??[]){
-   if(!audible.extraMinutes&&!audible.extraFatigue)continue;
-   const bout=projection.projections.find(p=>p.slotId===audible.matchId)!;
-   const fact=facts.find(f=>f.matchId===audible.matchId)!;
-   fact.actualMinutes+=audible.extraMinutes;
-   for(const wrestler of bout.tag?.result.members??bout.consequencesPreview?.performers??[]){
-    wrestler.after.fatigue=Math.max(0,Math.min(100,Math.round((wrestler.after.fatigue+audible.extraFatigue)*10)/10));
-    if("delta" in wrestler)
+  // Career effects and runtime share the single certified settlement.
+  const decisions=new Map(gorilla?.audibles?.map(audible=>[audible.matchId,audible]));
+  const beatEffects=new Map(completed.evidence.map(item=>[item.matchId,item.afterBell]));
+  for(const [index,bout] of projection.projections.entries()){
+   const physical=projection.physicalByMatch.get(bout.slotId);
+   const audible=decisions.get(bout.slotId);
+   const beat=beatEffects.get(bout.slotId);
+   const fatigue=(physical?.fatigue??0)+(audible?.extraFatigue??0)+
+    (beat&&!beat.held?(beat.beat==="BEATDOWN"?.6:.2):0);
+   const wear=physical?.wear??0;
+   facts[index]!.actualMinutes+=audible?.extraMinutes??0;
+   if(!fatigue&&!wear)continue;
+   for(const wrestler of bout.multi?.result.members??bout.tag?.result.members??bout.consequencesPreview?.performers??[]){
+    wrestler.after.fatigue=Math.max(0,Math.min(100,Math.round((wrestler.after.fatigue+fatigue)*10)/10));
+    wrestler.after.wear=Math.min(100,Math.round((wrestler.after.wear+wear)*10)/10);
+    if("delta" in wrestler){
      wrestler.delta.fatigue=Math.round((wrestler.after.fatigue-wrestler.before.fatigue)*10)/10;
+     wrestler.delta.wear=Math.round((wrestler.after.wear-wrestler.before.wear)*10)/10;
+    }
    }
   }
   const receipt=gorilla?{...completed.receipt,crowdResponse:gorilla.crowdAfter}:completed.receipt;

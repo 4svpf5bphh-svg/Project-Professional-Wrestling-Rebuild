@@ -1,3 +1,4 @@
+import type {CertifiedAfterBell} from "./booking-psychology.js";
 import {narrateCertifiedMatchBeats,type NarratedMatchBeat} from "./certified-match-beats.js";
 /** Authoritative, historically stable consequences from a locked match.
  * Never infer a title transfer, injury, run-in or elimination from crowd score.
@@ -29,6 +30,7 @@ export interface BroadcastFallout{
  interference?:{personName:string|null;outcome:"SUCCESS"|"THWARTED"|"ABORTED"};
  eliminations:string[];
  narration?:NarratedMatchBeat[];
+ afterBell?:CertifiedAfterBell;
 }
 export interface RecordedMatchFalloutRow extends Record<string,unknown>{
  match_id:string;evidence_json:unknown;
@@ -129,6 +131,7 @@ export function projectVerifiedBroadcastFallout(
   if(!evidence||evidence.matchId!==match.matchId)
    throw new Error("Invalid historic match evidence");
   validateCompletedMatchEvidence(receipt,[evidence]);
+  if(evidence.afterBell)result.afterBell=evidence.afterBell;
   if(evidence.narration)result.narration=narrateCertifiedMatchBeats(evidence.narration,name);
   const resolution=evidence.resolution;
   if(resolution.medical?.stoppage){
