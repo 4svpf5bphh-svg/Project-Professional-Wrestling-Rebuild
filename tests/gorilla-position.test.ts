@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {planGorillaPosition, type GorillaPolicy} from "../src/domain/gorilla-position.js";
+import {planGorillaPosition, type GorillaPolicy, type GorillaAudible} from "../src/domain/gorilla-position.js";
 import type {CompletedShowReceipt} from "../src/domain/completed-show-receipt.js";
 import type {RecordedMatchReportFact} from "../src/db/record-match-report-facts.js";
 const receipt:CompletedShowReceipt={
@@ -156,4 +156,69 @@ test("a pre-approved crowd reset needs an employed road agent and a genuinely co
  const noStaff=planGorillaPosition(card,[fact],"STICK_TO_CARD",null,[choice]);
  assert.equal(noStaff.audibles?.[0]?.applied,false);
  assert.equal(noStaff.crowdAfter,control.crowdAfter);
+});
+
+const tactical=(matchId:string,audible:GorillaAudible)=>({
+ matchId,audible,protectScript:false,crowdChoice:"DELEGATE" as const,timingChoice:"DELEGATE" as const,
+});
+const fit=[{personId:"one",fatigue:28,wear:18,momentum:50}];
+
+test("an early cue can fund a later hot extension without exceeding TV or premium airtime",()=>{
+ const card={...receipt,matches:receipt.matches.slice(0,2)};
+ const reports=card.matches.map((m,i)=>({...facts[i]!,actualMinutes:20,plannedMinutes:20,workload:fit}));
+ const calls=[tactical("opener","GO_HOME_EARLY"),tactical("feature","EXTEND_HOT_MATCH")];
+ for(const bookingClass of ["REGULAR","PREMIUM"] as const){
+  const clock={bookingClass,angleMinutes:80,extendableMatches:new Set(["opener","feature"])};
+  const control=planGorillaPosition(card,reports,"STICK_TO_CARD",agent,calls.slice(1),clock);
+  assert.equal(control.audibles?.[0]?.applied,false);
+  const ordered=planGorillaPosition(card,reports,"STICK_TO_CARD",agent,[...calls].reverse(),clock);
+  assert.deepEqual(ordered.audibles?.map(x=>[x.extraMinutes,x.extraFatigue]),[[-2,-.7],[2,.7]]);
+  assert.equal(ordered.crowdAdjustment,1);
+  const reversed={...card,matches:card.matches.map(m=>({...m,position:m.position===0?2:0}))};
+  const held=planGorillaPosition(reversed,reports,"STICK_TO_CARD",agent,calls,clock);
+  assert.deepEqual(held.audibles?.map(x=>x.applied),[false,true]);
+  for(const early of [{...reports[0]!,actualMinutes:7},{...reports[0]!,injuries:facts[2]!.injuries}]){
+   assert.equal(planGorillaPosition(card,[early,reports[1]!],"STICK_TO_CARD",agent,calls,clock)
+    .audibles?.[0]?.applied,false);
+  }
+ }
+ assert.equal(card.matches[1]!.actualFinish,"SUBMISSION");
+});
+
+test("calling it in the ring has a reproducible chance to misfire without touching the match outcome",()=>{
+ const card={...receipt,matches:[receipt.matches[1]!]};
+ const report={...facts[1]!,actualMinutes:20,workload:fit};
+ const call=tactical("feature","CALL_IT_IN_THE_RING");
+ const clock={bookingClass:"REGULAR" as const,angleMinutes:0,extendableMatches:new Set(["feature"]),
+  veteranMatches:new Set(["feature"])};
+ const outcomes=Array.from({length:128},(_,seed)=>
+  planGorillaPosition(card,[report],"STICK_TO_CARD",agent,[call],{...clock,seed}));
+ assert.ok(outcomes.some(log=>log.crowdAdjustment===.9));
+ assert.ok(outcomes.some(log=>log.audibles?.[0]?.misfired&&log.crowdAdjustment===-1.4&&
+  log.audibles?.[0]?.extraFatigue===.3));
+ assert.deepEqual(outcomes[24],planGorillaPosition(card,[report],"STICK_TO_CARD",agent,[call],{...clock,seed:24}));
+ assert.equal(planGorillaPosition(card,[report],"STICK_TO_CARD",agent,[call],{...clock,veteranMatches:undefined})
+  .audibles?.[0]?.applied,false);
+ assert.equal(card.matches[0]!.actualWinnerSide,"B");
+});
+
+test("broadcast framing and a certified aftermath spend only their disclosed consequences",()=>{
+ const match={...receipt.matches[1]!,actualFinish:"FOREIGN_OBJECT"};
+ const aftermath={slotId:"after",position:3,kind:"CELEBRATION",outcome:"HAPPENS" as const,crowdResponse:82};
+ const card={...receipt,matches:[match],segments:[aftermath]};
+ const report={...facts[1]!,actualMinutes:20,plannedMinutes:20,workload:fit};
+ const clock={bookingClass:"REGULAR" as const,angleMinutes:95,extendableMatches:new Set<string>(),
+  aftermathByMatch:new Map([[match.matchId,aftermath.slotId]])};
+ const framing=tactical(match.matchId,"PROTECT_THE_FINISH");
+ const moment=tactical(match.matchId,"LET_THE_MOMENT_BREATHE");
+ const advise=(c:CompletedShowReceipt,a:GorillaAudible,airtime=clock)=>
+  planGorillaPosition(c,[report],"STICK_TO_CARD",agent,[tactical(match.matchId,a)],airtime).audibles?.[0];
+ assert.equal(advise(card,framing.audible)?.crowdImpact,.6);
+ assert.equal(advise({...card,matches:[{...match,crowdResponse:53}]},framing.audible)?.crowdImpact,-.3);
+ assert.equal(advise({...card,matches:[{...match,actualFinish:"TIME_LIMIT_DRAW",actualWinnerSide:null}]},
+  framing.audible)?.applied,false);
+ assert.equal(advise(card,moment.audible)?.aftermathMinutes,1);
+ assert.equal(advise(card,moment.audible)?.extraMinutes,0);
+ assert.equal(advise(card,moment.audible,{...clock,angleMinutes:100})?.applied,false);
+ assert.equal(advise({...card,segments:[{...aftermath,outcome:"REFUSED"}]},moment.audible)?.applied,false);
 });

@@ -23,7 +23,8 @@ const scope={worldId:"w",promotionId:"p",showId:"s",year:1,week:1};
 const payload={participants:[{personId:"a",contractId:"c"}],
  kind:"DEBUT",actorIds:["a"],targetIds:[],outcome:"HAPPENS"};
 test("reads authored segment from canonical submitted card",async()=>{
- const x=await readCanonicalSegmentContexts(fake(payload),scope);
+ const x=await readCanonicalSegmentContexts(fake({...payload,durationMinutes:11}),scope);
+ assert.equal(x[0]!.segment.durationMinutes,11);
  assert.equal(x[0]!.segment.kind,"DEBUT");
  assert.equal(x[0]!.segment.outcome,"HAPPENS");
  assert.equal(x[0]!.performers[0]!.personId,"a");

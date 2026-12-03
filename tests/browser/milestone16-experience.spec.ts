@@ -146,6 +146,8 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    await page.locator("[data-ppw-upcoming-show='Ascension']").first().click();
    await page.getByRole("button",{name:"Tactical audibles",exact:true}).click();
    const dialog=page.getByRole("dialog",{name:"Tactical audibles",exact:true});
+   for(const name of ["Call it in the ring","Go home early","Protect the finish","Let the moment breathe"])
+    await expect(dialog.getByRole("button",{name,exact:true}).first()).toBeVisible();
    await dialog.getByRole("button",{name:"Give a hot match two extra minutes"}).first().click();
    await dialog.getByRole("button",{name:"Ask the agent to recover a cold crowd"}).last().click();
    await page.setViewportSize({width:320,height:844});
@@ -154,6 +156,11 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    await capture("booking-audibles",".ppw-gorilla-sheet");
    await dialog.getByRole("button",{name:"Save audibles",exact:true}).click();
    await expect(dialog.getByText("Gorilla contingencies saved before World Lock.")).toBeVisible();
+   await dialog.getByRole("button",{name:"Back to booking",exact:true}).click();
+   await page.getByRole("button",{name:"Tactical audibles",exact:true}).click();
+   await expect(dialog.getByRole("button",{name:"Give a hot match two extra minutes"}).first())
+    .toHaveAttribute("aria-pressed","true");
+   await expect(dialog.getByText("2 of 2 calls selected")).toBeVisible();
    await dialog.getByRole("button",{name:"Back to booking",exact:true}).click();
    await ready(crown,"tv-1");
    await bookAtlas(1);

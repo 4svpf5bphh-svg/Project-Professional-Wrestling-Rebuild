@@ -71,6 +71,7 @@ export async function readCanonicalSegmentContextsInTransaction(
     throw new Error("Segment roles must reference contracted card participants");
    const segment=buildBookedSegmentPayload({slotId:slot.slot_id,position:slot.position,
     kind:p.kind as AuthoredSegment["kind"],actorIds,targetIds,
+    ...(p.durationMinutes===undefined?{}:{durationMinutes:p.durationMinutes as number}),
     outcome:p.outcome as AuthoredSegment["outcome"],
     ...(p.targetPresence===undefined?{}:{
      targetPresence:p.targetPresence as AuthoredSegment["targetPresence"]}),

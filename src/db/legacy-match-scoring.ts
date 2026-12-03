@@ -760,6 +760,9 @@ export async function previewArchivedShowMatchScoresInTransaction(
     }
     return {titleBookings,tagTitleBookings,eventImportance:show.event_importance,
      matchBeatContexts,repertoires,
+     veteranMatches:new Set(includeMatchBeats?layouts.flatMap((layout,i)=>
+      layout.participants.some(({personId})=>["VETERAN","SPECIAL_ATTRACTION"]
+       .includes(interfererProfiles.get(personId)?.career_stage??""))?[matches[i]!.slot_id]:[]):[]),
      audienceProfile:show.audience_profile,audienceMatches,
      worldId:input.worldId,promotionId:input.promotionId,showId:input.showId,
       year:show.year,week:show.week,bookingClass:show.booking_class,stage:"PRE_INJURY_PRE_INTERFERENCE_PRE_SHOW_FLOW" as const,

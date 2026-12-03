@@ -65,8 +65,19 @@ export async function resolveCanonicalShow(
   const segments=await readCanonicalSegmentContextsInTransaction(tx,input);
   const completed=assembleArchivedShowResolution(projection,segments,input.resolutionId);
   const facts=deriveCompletedMatchReportFacts(projection,completed.ratings);
+  const precedingMatch=new Map(completed.receipt.matches.map(match=>[match.position+1,match]));
+  const participants=new Map(facts.map(fact=>[fact.matchId,new Set(fact.personIds)]));
+  const aftermathByMatch=new Map(segments.flatMap(({segment})=>{
+   const match=precedingMatch.get(segment.position);
+   if(!match)return [];
+   const follows=segment.kind==="POST_MATCH_ASSAULT"&&segment.sourceMatchSlotId===match.matchId||
+    segment.kind==="CELEBRATION"&&segment.actorIds.length>0&&
+    segment.actorIds.every(id=>participants.get(match.matchId)?.has(id));
+   return follows?[[match.matchId,segment.slotId] as const]:[];
+  }));
   const gorilla=await calculateGorillaShow(tx,world[0]!.seed,completed.receipt,facts,{
-   bookingClass:projection.bookingClass,
+   bookingClass:projection.bookingClass,seed:world[0]!.seed,
+   veteranMatches:projection.veteranMatches,aftermathByMatch,
    angleMinutes:segments.reduce((sum,item)=>sum+(item.segment.durationMinutes??5),0),
    extendableMatches:new Set(projection.projections.filter(p=>
     p.stipulation==="STANDARD"&&!p.multi&&
@@ -76,14 +87,14 @@ export async function resolveCanonicalShow(
    ).map(p=>p.slotId)),
   });
   // An audible is part of the same immutable show transaction. Only its
-  // additional bell-to-bell load is added to the original career effects.
+  // runtime and fatigue deltas amend the original certified career effects.
   for(const audible of gorilla?.audibles??[]){
-   if(!audible.extraMinutes)continue;
+   if(!audible.extraMinutes&&!audible.extraFatigue)continue;
    const bout=projection.projections.find(p=>p.slotId===audible.matchId)!;
    const fact=facts.find(f=>f.matchId===audible.matchId)!;
    fact.actualMinutes+=audible.extraMinutes;
    for(const wrestler of bout.tag?.result.members??bout.consequencesPreview?.performers??[]){
-    wrestler.after.fatigue=Math.min(100,Math.round((wrestler.after.fatigue+audible.extraFatigue)*10)/10);
+    wrestler.after.fatigue=Math.max(0,Math.min(100,Math.round((wrestler.after.fatigue+audible.extraFatigue)*10)/10));
     if("delta" in wrestler)
      wrestler.delta.fatigue=Math.round((wrestler.after.fatigue-wrestler.before.fatigue)*10)/10;
    }

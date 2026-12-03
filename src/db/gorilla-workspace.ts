@@ -11,7 +11,7 @@ import {GORILLA_AUDIBLES,MAX_GORILLA_AUDIBLES,
 const valid=(s:unknown):s is string=>typeof s==="string"&&s.length>0&&s.length<=200;
 export interface GorillaScope{worldId:string;promotionId:string;playerId:string}
 export interface GorillaMatchItem extends GorillaMatchInstruction{
- position:number;description:string;unavailable:string[];
+ position:number;description:string;unavailable:string[];scriptSignature:string;
 }
 export interface GorillaShowItem{
  showId:string;name:string;year:number;week:number;status:string;
@@ -38,10 +38,10 @@ export async function readGorillaWorkspace(pool:TransactionPool,input:GorillaSco
   const owner=owners[0]!,now=(owner.year-1)*52+owner.week-1;
   const rows=await tx.query<{draft_id:string;show_name:string|null;year:number;
    week:number;status:string;slot_id:string|null;position:number|null;
-   payload:unknown;stored_protect:boolean|null;stored_crowd:string|null;
+   payload:unknown;script_signature:string|null;stored_protect:boolean|null;stored_crowd:string|null;
    stored_timing:string|null;audible:GorillaMatchInstruction["audible"]}>(`
     SELECT d.draft_id,d.show_name,d.year,d.week,d.status,
-     s.slot_id,s.position,s.payload,
+     s.slot_id,s.position,s.payload,md5(s.payload::text) AS script_signature,
      CASE WHEN g.slot_signature=md5(s.payload::text) THEN g.protect_script END AS stored_protect,
      CASE WHEN g.slot_signature=md5(s.payload::text) THEN g.crowd_choice END AS stored_crowd,
      CASE WHEN g.slot_signature=md5(s.payload::text) THEN g.timing_choice END AS stored_timing,
@@ -86,7 +86,7 @@ export async function readGorillaWorkspace(pool:TransactionPool,input:GorillaSco
    const cardWeek=(r.year-1)*52+r.week-1;
    const unavailable=new Set(absences.filter(a=>a.injured_week_index<cardWeek&&
     a.cleared_week_index>cardWeek).map(a=>a.person_id));
-   show.matches.push({matchId:r.slot_id,position:r.position??0,
+   show.matches.push({matchId:r.slot_id,position:r.position??0,scriptSignature:r.script_signature!,
     description:participants.map(p=>nameOf.get(p.personId)??p.personId).join(" vs "),
     unavailable:participants.filter(p=>unavailable.has(p.personId))
      .map(p=>nameOf.get(p.personId)??p.personId),

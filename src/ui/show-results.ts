@@ -1,3 +1,4 @@
+import {GORILLA_AUDIBLE_LABELS} from "../domain/gorilla-position.js";
 import {formatTvRating} from "../domain/commercial-offers.js";
 import {tvAudienceContext} from "../domain/show-audience.js";
 import {audienceResponseNote,audienceTasteLabel} from "../domain/audience-reaction.js";
@@ -762,11 +763,15 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   for(const audible of gorilla.audibles??[]){
    const line=node("article","ppw-gorilla-incident");
    const source=show.entries.find(entry=>entry.slotId===audible.matchId);
-   line.append(node("strong","",(audible.audible==="EXTEND_HOT_MATCH"?"Give it two more minutes":"Recover the crowd")+
-    " · "+(audible.applied?"Called":"Held")),node("p","",source?.headline??""),
+   line.append(node("strong","",GORILLA_AUDIBLE_LABELS[audible.audible]+
+    " · "+(audible.misfired?"Misfired":audible.applied?"Called":"Held")),node("p","",source?.headline??""),
     node("p","",audible.reason));
    if(audible.extraMinutes)line.append(node("p","",
-    "+"+audible.extraMinutes+" minutes in the ring · added fatigue for the performers"));
+    (audible.extraMinutes>0?"+":"")+audible.extraMinutes+" minutes in the ring"));
+   if(audible.aftermathMinutes)line.append(node("p","",
+    "+"+audible.aftermathMinutes+" minute after the bell"));
+   if(audible.extraFatigue)line.append(node("p","",
+    (audible.extraFatigue>0?"+":"")+audible.extraFatigue+" fatigue per wrestler"));
    if(audible.crowdImpact)line.append(node("p","",
     (audible.crowdImpact>0?"+":"")+audible.crowdImpact+" to the show's crowd response"));
    position.append(line);
