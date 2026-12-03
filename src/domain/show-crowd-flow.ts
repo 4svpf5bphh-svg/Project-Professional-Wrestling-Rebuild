@@ -6,7 +6,7 @@ import type {CompletedShowView,ShowResultEntry} from "../db/show-results-view.js
 export interface CrowdFlowMoment{
  slotId:string;position:number;kind:"MATCH"|"SEGMENT";
  crowdResponse:number;title:string;
- standout:boolean;cold:boolean;
+ standout:boolean;cold:boolean;markers:string[];
 }
 export function showCrowdFlow(show:CompletedShowView):CrowdFlowMoment[]{
  if(show.entries.length>100)throw new Error("Completed show flow exceeds slot bound");
@@ -24,11 +24,29 @@ export function showCrowdFlow(show:CompletedShowView):CrowdFlowMoment[]{
   if(!peak||entry.crowdResponse>peak.crowdResponse)
    peak=entry;
  }
+ const gorillaSlots=new Set([
+  ...(show.gorillaLog?.incidents.map(incident=>incident.matchId)??[]),
+  ...(show.gorillaLog?.audibles?.filter(call=>call.applied||call.misfired)
+   .map(call=>call.matchId)??[]),
+ ]);
  return entries.map(entry=>({
   slotId:entry.slotId,position:entry.position,kind:entry.type,
   crowdResponse:entry.crowdResponse,
   title:entry.headline,
   standout:entry.slotId===peak?.slotId,
   cold:entry.crowdResponse<45,
+  markers:[
+   ...(entry.fallout?.title?.changed?["Title change"]:[]),
+   ...(entry.programmeChapters?.some(chapter=>chapter.finaleCrowd!==undefined)?
+    ["Story finale"]:[]),
+   ...(gorillaSlots.has(entry.slotId)?["Gorilla call"]:[]),
+  ],
  }));
+}
+
+/** A match needs its own certified rating to receive the billing. */
+export function matchOfTheNight(entries:readonly ShowResultEntry[]){
+ return entries.filter(entry=>entry.type==="MATCH"&&entry.fallout?.ratingStars!==undefined)
+  .sort((a,b)=>b.fallout!.ratingStars!-a.fallout!.ratingStars!||
+   b.crowdResponse-a.crowdResponse||a.position-b.position)[0];
 }

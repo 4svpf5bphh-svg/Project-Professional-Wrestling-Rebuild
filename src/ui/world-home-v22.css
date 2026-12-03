@@ -235,6 +235,9 @@ html[data-ppw-screen=backstage] body{background:#0b1724!important}
 .ppw-weekly-recap .ppw-recap-body { border-top:1px solid #3c6078; touch-action:pan-y; }
 .ppw-weekly-recap article h3 { margin:10px 0 5px; font-size:17px; }
 .ppw-weekly-recap article p { margin:4px 0; color:#c9dce8; font-size:13px; overflow-wrap:anywhere; }
+.ppw-recap-show { border-bottom:1px solid #3c6078; padding:8px 0 2px; }
+.ppw-recap-show h4 { margin:0; color:#f2f8fc; font-size:15px; overflow-wrap:anywhere; }
+.ppw-weekly-recap .ppw-recap-show button { padding-inline:0; }
 .ppw-weekly-recap .ppw-recap-action { margin-top:8px; padding:0 12px; }
 .ppw-weekly-recap footer { justify-content:space-between; text-align:center; font-size:12px; }
 

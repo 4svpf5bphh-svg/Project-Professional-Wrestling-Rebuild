@@ -274,7 +274,9 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    expect(comparison.shows.map((s:{format:string})=>s.format)).toEqual(["TV","PPV"]);
    await page.goto(host.origin+"/#/home");await page.reload();
    await deck.getByRole("button",{name:"Read recap"}).click();
-   await expect(deck.getByText(/The Lottery · PPV/)).toBeVisible();
+   const lotteryRecap=deck.locator(".ppw-recap-show").filter({hasText:"The Lottery"});
+   await expect(lotteryRecap.getByText(/^PPV/)).toBeVisible();
+   await expect(lotteryRecap.getByRole("button",{name:"View results for The Lottery"})).toBeVisible();
    await capture("weekly-recap",".ppw-weekly-recap");
    await deck.getByRole("button",{name:"Dismiss recap"}).click();
    await page.reload();
