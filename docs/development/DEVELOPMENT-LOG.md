@@ -265,3 +265,6 @@ Append concise factual checkpoints in chronological order, with milestone/slice,
 
 - Parent 124c34345f3aacc01134c5fcad1a344adadcefb3. Exact Genesis passed, and hosted run 46993905894 cleared the broad Chromium suite. Earlier hosted Chromium had also caught a Ratings War navigation wrap. Each tab now allocates at least its single-line text width. The test checks all four labels for wrapping and clipping at 320, 390, 430 and 1280 px.
 - Typecheck, approved-media build and 11 focused Chromium tests passed. The static entry graph measured 205,111 compressed JavaScript and CSS bytes. This checkpoint changes navigation CSS and its test. Exact integration and Genesis are tracked on draft PR #159.
+
+## 2026-12-03 — PC0 independent acceptance and authorised release prep
+- Reviewed exact `4d017ac8c075cb41793ff7aeb7005ff110c91d12` hosted integrated and Genesis logs and all five captures. 459 Chromium, 1,369 domain, 4 toolkit, 250 PostgreSQL plus signed journeys and 52-week passed. Three-year hosted job skipped; local matched runs documented. Owner authorised release. Residual deterministic angle language corrected with regression assertions preserving factual outcomes. New exact-head checks required. Production read-only check OPEN Y1W38D1 revision 1251, five COMPLETE runs, no schema changes or cron. No production mutation yet.

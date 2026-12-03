@@ -12,7 +12,7 @@ Active: milestone-17/premium-edition, draft PR #159; M16 released eb8756601e6c70
 - [ ] PC0E Exact branch-head integrated gate and independent handoff. The final hosted outcome is recorded on draft PR #159. Completed local and visual evidence (reply options, Ratings War, picker, dock, real Genesis partnership). Record remaining debt separately: no speculative global CSS rewrite or wholesale code split; PC5 measures first-desk costs. Physical iPhone Safari and standalone PWA script on authorised disposable preview, mark unverified if unavailable. No live provider calls. Check schema/rollback; no migration unless needed. Provide evidence and draft PR #159 handoff. Ask owner for release separately. PC1 not started before acceptance.
 
   - [x] Local verification, signed evidence, workload and balance comparisons, plus schema and rollback preflight. See the results below.
-  - [ ] Exact-branch hosted integration and Genesis. Check the conclusion on the [draft PR](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/159).
+  - [x] Reviewed candidate `4d017ac8c075cb41793ff7aeb7005ff110c91d12`: exact hosted integration and authentic Genesis passed; [46994958417](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46994958417), [46994954784](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46994954784). Independent acceptance with editorial cleanup. Final cleanup commit requires exact-head re-verification before release.
 
 ## Candidate evidence
 
@@ -64,3 +64,6 @@ Two 390 px client repetitions at 13 companies measured 204,860 → 205,271 initi
 ### Remaining acceptance evidence
 
 The candidate uses the M16 schema and the M16 rollback application. All 190 migration files replayed with the repeat steps defined in the integrated workflow. Chromium exercised the PWA web flow. The 52-week replay no longer emits the pg concurrent-client warning. A separate trace of the signed browser identifies a remaining queued read in the existing Legends Vault desk. Playwright WebKit download was blocked by HTTP 403, and the physical Safari and installed PWA script remains unverified. Production smoke, backup and rollback readiness, and billed Neon observation belong to the separately authorised release review. [Physical iPhone script](../../milestone-17-evidence/iphone-review.md)
+
+### Independent review and release preparation (2026-12-03)
+Reviewed source and hosted logs at `4d017ac8c075cb41793ff7aeb7005ff110c91d12`; all five retained screenshots inspected. Accepted technical and functional PC0 subject to residual angle wording cleanup. Corrected deterministic completed-angle narration and added regression coverage; no changes to outcome, authorisation, budget or data. Pending exact-head integrated and Genesis gates, release preflight and deployment. No new migration. Physical iOS and real billed usage remain unverified.

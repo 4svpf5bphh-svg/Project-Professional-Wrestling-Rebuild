@@ -1,5 +1,5 @@
 # Current PPW development state — The Promoter's Cut
-Updated 2026-12-02. Remote branch HEAD and PR are authoritative; this is the active queue, not a history dump.
+Updated 2026-12-03. Remote branch HEAD and PR are authoritative; this is the active queue, not a history dump.
 
 ## Active assignment
 PC0 — Final Edition reliability on existing `milestone-17/premium-edition`, [draft PR #159](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/159). Do not create another branch for these corrections. [PC0 checklist](promoters-cut/00-reliability.md) · [New masterplan](PROMOTERS-CUT.md).
@@ -12,3 +12,6 @@ The current branch head is the application candidate. It adds a narrow Ratings W
 ## Exact next action
 
 Use the exact branch-head checks on [draft PR #159](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/159). Once the integrated and authentic Genesis checks are green, hand off the phase for independent acceptance. Address any failure on this branch. The candidate uses the released M16 schema. Physical iPhone Safari, installed PWA, production smoke and billed Neon remain separate acceptance evidence. Owner release authorisation is a separate decision.
+
+## Release preparation — owner authorised 2026-12-03
+Independent review accepted PC0 at `4d017ac8c075cb41793ff7aeb7005ff110c91d12`; exact integrated [46994958417](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46994958417) and authentic Genesis [46994954784](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46994954784) passed. All five retained screenshots inspected. This checkpoint removes residual deterministic angle copy disclaimers and adds regression coverage, without changing certification or state. Exact new-head checks must pass before merge/deploy. Production read-only preflight found OPEN Y1 W38 D1 revision 1251, no incomplete update runs. No migrations. No cron or AI setting changes. Physical iPhone/Safari, authenticated production gameplay, live editorial and billed Neon remain unverified. Next action: confirm exact hosted gates, preflight again, release and verify alias, then create PC1 branch from released main.

@@ -155,19 +155,19 @@ export function confirmedAngleColour(entry:ShowResultEntry,showId:string):string
  const key=showId+":"+entry.slotId;
  switch(kind){
   case "PROMO":return pick([
-   who+" held the microphone. The spoken words were not preserved in the result.",
-   "The microphone belonged to "+who+". The recorded crowd reaction tells us how the appearance landed.",
+   who+" held the microphone and took centre stage for a moment away from the matches.",
+   "The microphone belonged to "+who+", with the spotlight moving from the wrestling to the promo.",
   ],key,51);
   case "INTERVIEW":return pick([
-   who+" faced the interview spotlight. No invented quotes are needed to read the crowd's reaction.",
-   "The booked interview put "+who+" on screen, with the outcome preserved but no fabricated dialogue.",
+   who+" faced the interview spotlight, taking a turn in front of the cameras away from the matches.",
+   "The interview gave "+who+" a moment of their own on the broadcast, with the focus on the featured talent.",
   ],key,52);
   case "CONFRONTATION":return who+" came face-to-face with "+whom+
-   ". The record confirms the confrontation, not an unbooked brawl.";
+   ". For this moment, the focus of the broadcast was squarely on their confrontation.";
   case "CHALLENGE":return who+" issued a challenge to "+whom+
-   ". A challenge is not proof that the opposition accepted.";
+   ". The challenge is out there; the next move belongs to the opposition.";
   case "CELEBRATION":return who+" took the celebration spot. "+
-   "The recorded audience response measures how it was received.";
+   "The celebration took centre stage before the show moved on.";
   case "ATTACK":{
    const place=ctx?.scene?.location?angleSceneLocationPhrase(ctx.scene.location):"at the scene";
    const aftermath=ctx?.scene?.visual==="BLOODIED"?
@@ -179,15 +179,14 @@ export function confirmedAngleColour(entry:ShowResultEntry,showId:string):string
     who+" unmistakably the aggressor and "+whom+" on the receiving end."+
     aftermath;
   }
-  case "TURN":return who+" completed the authored change of allegiance"+
+  case "TURN":return who+" changed allegiance on screen"+
    (ctx?.turnTargetAlignment?" toward a "+ctx.turnTargetAlignment.toLowerCase()+" presentation":"")+
-   ". The player's scripted turn stands; the simulation did not choose a different outcome.";
+   ". The turn marked a new chapter in their on-screen story.";
   case "CONTRACT_SIGNING":return "The signing scene involving "+who+
-   " was performed on the card. A television angle does not itself execute a wrestler contract.";
-  case "INTERFERENCE":return who+" carried out the scripted interference against "+
-   whom+". This angle cannot silently rewrite a recorded match winner.";
-  case "DEBUT":return who+" made the scheduled live debut. This was an actual "+
-   "authored appearance, not merely a video teaser.";
+   " took centre stage on television, with the signing ceremony itself the focus of the segment.";
+  case "INTERFERENCE":return who+" interfered against "+
+   whom+". The outside involvement became part of the story on screen.";
+  case "DEBUT":return who+" made their live debut, taking the spotlight with an appearance in front of the audience.";
   case "VIDEO_PACKAGE":{
    const subjects:Record<string,string>={
     DEBUT_HYPE:"an upcoming debut",RETURN_HYPE:"a return",
@@ -195,21 +194,19 @@ export function confirmedAngleColour(entry:ShowResultEntry,showId:string):string
     EVENT_PROMO:"the event"};
    const topic=ctx?.videoPurpose?subjects[ctx.videoPurpose]:undefined;
    return "The video package spotlighted "+(topic??who)+
-    ". A promotional video is not proof that the advertised event already occurred.";
+    ". The package put that subject in the spotlight without leaving the video presentation.";
   }
   case "STABLE_INVITATION":return ctx?.stableDecision==="ACCEPTED"?
-   whom+" accepted the faction invitation on camera. A story beat is "+
-    "not by itself a transfer of real membership.":
+   whom+" accepted the faction invitation on camera, setting the stage for the next chapter of the story.":
    ctx?.stableDecision==="REJECTED"?
-    whom+" rejected the faction's approach. The booker's decision is the one on record.":
-    who+" invited "+whom+" to the faction. No acceptance was recorded.";
-  case "STABLE_EXIT":return who+" played out the faction departure. "+
-   "The scene cannot silently edit the World roster.";
+    whom+" rejected the faction's approach, turning down the opportunity to stand alongside them.":
+    who+" invited "+whom+" to the faction, leaving the question of an alliance open.";
+  case "STABLE_EXIT":return who+" played out the faction departure on television, bringing the on-screen association into focus.";
   case "STABLE_RECONCILIATION":return ctx?.stableDecision==="ACCEPTED"?
    "The attempted reconciliation between "+who+" and "+whom+" was accepted on screen.":
    ctx?.stableDecision==="REJECTED"?
-    whom+" rebuffed the overture from "+who+". The authored rejection remains decisive.":
-    who+" tried to reconcile with "+whom+". No acceptance was recorded.";
+    whom+" rebuffed the overture from "+who+", leaving the attempted reconciliation unresolved.":
+    who+" tried to reconcile with "+whom+", leaving the outcome of the overture open.";
   default:return null;
  }
 }
@@ -234,7 +231,7 @@ export function reviewCompletedEntry(entry:ShowResultEntry,showId:string):Broadc
     "The planned moment was refused; the advertised action did not take place.":
     entry.outcome==="INTERRUPTED"?
     "The planned moment was interrupted before completion; the full booked action was not performed.":
-    performed??"The segment went ahead as authored.",
+    performed??"The segment went ahead on the broadcast.",
    reactionText+" "+opinion+
     (entry.segmentRatingStars===undefined?"":
      entry.segmentRatingStars*20>=entry.crowdResponse+15?

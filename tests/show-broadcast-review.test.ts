@@ -129,6 +129,7 @@ test("completed segments get detailed, evidence-only copy for all authored angle
   assert.ok(first.paragraphs[1]!.length>65,kind+" must have meaningful copy");
   assert.deepEqual(first,reviewCompletedEntry(entry,"show"));
   assert.doesNotMatch(first.recap,/a surprise finisher|was pinned with|powerbomb/i);
+  assert.doesNotMatch(first.paragraphs[1]!,/invented quotes|fabricated dialogue|not preserved|the record confirms|not proof|simulation|world roster|booker's decision|authored appearance|scripted turn|transfer of real membership/i);
  }
 });
 test("refused or interrupted scripted angles cannot falsely claim their intended effect",()=>{
@@ -153,7 +154,8 @@ test("an accepted faction invitation remains a scripted answer, not a hidden ros
    stableDecision:"ACCEPTED",videoPurpose:null,turnTargetAlignment:null}};
  const result=reviewCompletedEntry(entry,"show");
  assert.match(result.recap,/accepted the faction invitation/);
- assert.match(result.recap,/not by itself a transfer/);
+ assert.match(result.recap,/on camera/);
+ assert.doesNotMatch(result.recap,/officially joined|new member|signed a contract|transfer of real membership/i);
 });
 
 test("the no-AI match review remembers a certified named feud without score-speak",()=>{
@@ -175,4 +177,17 @@ test("the no-AI match review remembers a certified named feud without score-spea
  assert.doesNotMatch(result.recap,
   /\/100|programme heat|meaningful heat|scored compatibility|crowd score|chemistry modifier/i);
  assert.deepEqual(result,reviewCompletedEntry(entry,"fallback-rivalry"));
+});
+
+test("promo and interview fallback variants describe the certified appearance without system disclaimers",()=>{
+ for(const segmentKind of ["PROMO","INTERVIEW"] as const){
+  for(let i=0;i<16;i++){
+   const entry:ShowResultEntry={...basic,type:"SEGMENT",segmentKind,outcome:"HAPPENS",
+    headline:segmentKind,summary:"The segment took place.",
+    segmentContext:{actorNames:["Alpha"],targetNames:[],videoPurpose:null,stableDecision:null,turnTargetAlignment:null}};
+   const review=reviewCompletedEntry(entry,"show-"+i);
+   assert.match(review.paragraphs[1]!,/Alpha/);
+   assert.doesNotMatch(review.paragraphs[1]!,/preserved|invented|fabricated|recorded|said|claimed|promised/i);
+  }
+ }
 });
