@@ -589,13 +589,21 @@ export function mountPersonaDesk(root:HTMLElement,
     const status={PENDING:"Reply by ",COMMITTED:"Deliver by ",DECLINED:"Passed",
      DELIVERED:"Delivered on a certified show",MISSED:"Delivery window closed",
      EXPIRED:"Reply window closed"}[detail.status];
-    prompt.append(el("strong","",status+(detail.status==="PENDING"||detail.status==="COMMITTED"?
-     managementWeek(detail.dueWeekIndex):"")));
+    const incident=detail.kind==="WELLNESS"||detail.kind==="TRAVEL";
+    const receipt=detail.kind==="WELLNESS"&&detail.status==="DECLINED"?
+     detail.fineSettledAmount==null?"Fine selected · settled with payroll":detail.fineSettledAmount?"Fine collected · $"+detail.fineSettledAmount:"Fine not collected · contract unavailable":
+     incident&&detail.status==="COMMITTED"?"Current-week absence confirmed":
+     incident&&detail.status==="DELIVERED"?"Absence covered":
+     incident&&["MISSED","EXPIRED"].includes(detail.status)?"Incident window closed":
+     status+(detail.status==="PENDING"||detail.status==="COMMITTED"?managementWeek(detail.dueWeekIndex):"");
+    prompt.append(el("strong","",receipt));
     if(detail.status==="PENDING"||detail.status==="COMMITTED")prompt.append(el("p","",choice.terms));
-    if(detail.canRespond&&port.respondCurveball)prompt.append(
-     button(choice.label,()=>void answerCurveball(mail.id,"COMMIT"),loading),
-     button("Pass",()=>void answerCurveball(mail.id,"PASS"),loading));
-    if(detail.status==="COMMITTED"&&port.openPlanner)prompt.append(
+    if(detail.canRespond&&port.respondCurveball){
+     prompt.append(button(choice.label,()=>void answerCurveball(mail.id,"COMMIT"),loading));
+     if(detail.kind!=="TRAVEL")prompt.append(button(detail.kind==="WELLNESS"?
+      "Fine $"+(detail.fineAmount??0)+" instead":"Pass",()=>void answerCurveball(mail.id,"PASS"),loading));
+    }
+    if((detail.status==="COMMITTED"||incident)&&port.openPlanner)prompt.append(
      button("Open Show Planner",port.openPlanner,loading));
     chat.append(prompt);
    }

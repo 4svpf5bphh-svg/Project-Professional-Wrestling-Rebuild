@@ -351,7 +351,7 @@ export async function publishBackstageRequests(tx:SqlRows,worldId:string,weekInd
   "LEFT JOIN ppw_portable_personas persona ON persona.world_id=sh.world_id AND persona.person_id=actor.person_id",
   "WHERE (sh.year,sh.week) BETWEEN ($7::integer,$8::integer) AND ($5::integer,$6::integer)",
   "AND segment.authored_outcome='HAPPENS' AND segment.kind IN ('PROMO','INTERVIEW','VIDEO_PACKAGE','TURN','DEBUT')",
-  "AND (sh.year-1)*52+sh.week-1>=coalesce(persona.introduced_week_index,0)",
+  "AND (sh.year,sh.week)>=((coalesce(persona.introduced_week_index,0)/52)+1,(coalesce(persona.introduced_week_index,0)%52)+1)",
   "GROUP BY sh.promotion_id,actor.person_id,sh.year,sh.week",
   "), presentation_evidence AS (",
   "SELECT promotion_id,person_id,count(*)::integer AS presented_weeks,round(avg(response)::numeric,1)::float8 AS average_crowd",
