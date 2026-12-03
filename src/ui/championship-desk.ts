@@ -1,4 +1,6 @@
 import {confirmAction} from "./confirm-action.js";
+import {HERITAGE_RULES,isHeritageRule,type HeritageRule} from "../domain/championship-heritage-rule.js";
+import {createChoiceDialog} from "./choice-dialog.js";
 import type {InterimCycleInput} from "../db/interim-championships.js";
 import type {VacateChampionshipInput} from "../db/championship-vacancies.js";
 /** iPhone-first championship history adapted from original PPW.
@@ -15,6 +17,7 @@ export interface ChampionshipPort extends Partial<TournamentPort> {
  loadDirectory():Promise<ChampionshipDirectory>;
  createChampionship?(input:{requestId:string;expectedRevision:number;
   kind:"SECONDARY_MEN"|"WOMEN_SINGLES";name:string}):Promise<unknown>;
+ setChampionshipHeritage?(input:{championshipId:string;rule:HeritageRule|null;requestId:string;expectedRevision:number}):Promise<unknown>;
  changeInterimTitle?(input:Pick<InterimCycleInput,"requestId"|"expectedRevision"|"championshipId"|"action">):Promise<unknown>;
  vacateChampionship?(input:Pick<VacateChampionshipInput,"requestId"|"expectedRevision"|"championshipId"|"reason">):Promise<unknown>;
  loadHistory(promotionId:string,championshipId:string,cursor:ReignCursor|null):Promise<ChampionshipHistory>;
@@ -355,6 +358,30 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
     "No verified championship contest has been recorded yet."));
    details.append(head);
    if(interimPanel.childElementCount)details.append(interimPanel);
+   const rules=element("section","ppw-belt-contender-board ppw-interim-title-panel");
+   if(title.heritageRule){
+    const theme=HERITAGE_RULES[title.heritageRule];
+    rules.append(element("h3","",theme.label),element("p","ppw-muted",theme.description));
+   }
+   if(port.setChampionshipHeritage&&directory.canEdit&&title.status==="ACTIVE"&&title.promotionId===directory.viewerPromotionId){
+    const feedback=element("p","ppw-muted");feedback.setAttribute("role","status");
+    rules.append(createChoiceDialog("Championship rules",title.heritageRule??"",[
+     {value:"",label:"Standard title rules"},
+     ...Object.entries(HERITAGE_RULES).map(([value,rule])=>({value,label:rule.label}))
+    ],async value=>{
+     const rule=isHeritageRule(value)?value:null;
+     if(rule===(title.heritageRule??null))return;
+     try{
+      const result=await port.setChampionshipHeritage!({rule,championshipId:title.championshipId,
+       requestId:crypto.randomUUID(),expectedRevision:directory.worldRevision}) as {status?:string};
+      if(result.status==="STALE")throw new Error("The World changed. Reopen Championships and review the saved rule.");
+      await mountChampionshipDesk(root,port,onBack,initialScope,title.championshipId);
+     }catch(error){
+      feedback.textContent=error instanceof Error?error.message:"The rule could not be saved.";
+     }
+    }),feedback);
+   }
+   if(rules.childElementCount)details.append(rules);
    if(vacancy)details.append(vacancy);
    details.append(history);
    let page:ReignCursor|null=null,loaded=false,busy=false;

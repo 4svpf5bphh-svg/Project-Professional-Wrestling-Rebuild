@@ -1,3 +1,4 @@
+import {isHeritageRule,type HeritageRule} from "../domain/championship-heritage-rule.js";
 /** Account-authorised promotion belt creation. The lineage is real, vacant
  * until a certified contest; no hidden title handovers or weekly polling.
  * Existing imported championships keep their historical booking eligibility.
@@ -71,4 +72,37 @@ export async function createPromotionChampionship(pool:TransactionPool,input:Cre
    return {championshipId,name,bookingDivision:gender,titleRole:role,vacant:true};
   }
  });
+}
+
+export function setChampionshipHeritageRule(pool:TransactionPool,input:{
+ worldId:string;promotionId:string;playerId:string;requestId:string;expectedRevision:number;
+ championshipId:string;rule:HeritageRule|null;
+}){
+ if(input.rule!==null&&!isHeritageRule(input.rule))throw new Error("Choose an available championship rule");
+ return applyWorldCommand(pool,{...input,commandType:"SET_CHAMPIONSHIP_HERITAGE",requiresOpenWeek:true,
+  execute:async tx=>{
+   const saved=await tx.query(`
+    UPDATE ppw_championships c SET heritage_rule=$5
+    FROM ppw_worlds w WHERE (c.world_id,c.promotion_id,c.championship_id)=($1,$2,$3)
+     AND c.world_id=w.world_id AND c.status='ACTIVE'
+     AND EXISTS(SELECT FROM ppw_promotion_controls pc JOIN ppw_memberships m USING(world_id,player_id)
+      JOIN ppw_promotions p USING(world_id,promotion_id)
+      WHERE (pc.world_id,pc.promotion_id,pc.player_id)=(c.world_id,c.promotion_id,$4)
+       AND pc.active AND m.status='ACTIVE' AND p.lifecycle='ACTIVE')
+     AND NOT EXISTS(SELECT FROM ppw_booking_drafts d JOIN ppw_card_slots s
+      ON (s.world_id,s.draft_id)=(d.world_id,d.draft_id)
+      WHERE (d.world_id,d.promotion_id)=(c.world_id,c.promotion_id) AND (d.year,d.week)>=(w.year,w.week)
+       AND (d.status='SUBMITTED' OR (d.status='DRAFT' AND d.lock_ready_fingerprint IS NOT NULL))
+       AND s.kind='MATCH' AND s.payload->>'championshipId'=c.championship_id)
+     AND NOT EXISTS(SELECT FROM ppw_shared_supershows j JOIN ppw_shared_supershow_slots s USING(world_id,show_id)
+      WHERE j.world_id=c.world_id AND (j.year,j.week)>=(w.year,w.week)
+       AND j.status IN ('NEGOTIATING','SUBMITTED')
+       AND j.confirmed_a=j.card_version AND j.confirmed_b=j.card_version
+       AND s.shared_match->>'titlePromotionId'=c.promotion_id
+       AND s.shared_match->'match'->>'championshipId'=c.championship_id)
+    RETURNING c.championship_id`,
+   [input.worldId,input.promotionId,input.championshipId,input.playerId,input.rule]);
+   if(saved.length!==1)throw new Error("Choose an active title in your promotion without a confirmed match");
+   return {championshipId:input.championshipId,rule:input.rule};
+  }});
 }

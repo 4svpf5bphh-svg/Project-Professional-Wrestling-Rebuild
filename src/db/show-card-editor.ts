@@ -1,4 +1,5 @@
-import {assertTitleOpportunities} from "./tournament-title-opportunity.js";
+import {championshipRuleError,type HeritageRule} from "../domain/championship-heritage-rule.js";
+import {assertTitleOpportunities,titleOpportunityDefenders} from "./tournament-title-opportunity.js";
 import {validateInterimContest} from "../domain/interim-championship.js";
 import {activeInterimJoin,reignPeopleSql} from "./interim-championships.js";
 import {incidentRestrictedSql} from "./backstage-incident-availability.js";
@@ -373,9 +374,9 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    championship_id:string;name:string;division:"SINGLES"|"TAG";
    booking_division:"MEN"|"WOMEN"|null;prestige:number|null;
    holder_name:string|null;holder_id:string|null;current_reign_id:string|null;
-   cycle_open:boolean;interim_name:string|null;unify_by_week_index:number|null;
+   cycle_open:boolean;interim_name:string|null;unify_by_week_index:number|null;heritage_rule:HeritageRule|null;
   }>([
-   "SELECT c.championship_id,c.name,c.division,c.current_reign_id,c.booking_division,c.prestige,",
+   "SELECT c.championship_id,c.name,c.division,c.current_reign_id,c.booking_division,c.prestige,c.heritage_rule,",
    "COALESCE(p.name,t.name) AS holder_name,r.person_id AS holder_id,",
    "(cycle.opened_week_index IS NOT NULL) AS cycle_open,cycle.unify_by_week_index,",
    "COALESCE(interim_person.name,interim_team.name) AS interim_name",
@@ -536,6 +537,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
     name:c.name,division:c.division,
     ...(show.event_finance?{prestige:c.prestige??0}:{}),
     bookingDivision:c.booking_division,holderName:c.holder_name,
+    ...(c.heritage_rule?{heritageRule:c.heritage_rule}:{}),
     holderId:c.holder_id,vacant:c.current_reign_id===null,
     ...(c.cycle_open?{interim:{holderName:c.interim_name,currentWeek:show.is_current_week,
      unificationOpen:c.unify_by_week_index!==null&&
@@ -817,6 +819,16 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
     throw new Error("Running order must include each match and segment exactly once");
    // Pure authoritative check against this controlled card; no new SQL read.
    validatePostMatchLinks(matches,segments,input.runningOrder);
+   const opportunityMatches=matches.filter(m=>m.payload.titleOpportunityId);
+   if(opportunityMatches.length&&!show.is_current_week)
+    throw new Error("Choose the current week for a title opportunity match");
+   if(new Set(opportunityMatches.map(m=>m.payload.titleOpportunityId)).size!==opportunityMatches.length)
+    throw new Error("An opportunity may appear only once on a show");
+   for(const m of opportunityMatches){
+    const before=m.payload.titleOpportunityAfterSlotId;
+    if(before&&(!submitted.has(before)||input.runningOrder.indexOf(m.slotId)!==input.runningOrder.indexOf(before)+1))
+     throw new Error("Book the cash-in immediately after its authorised match");
+   }
    await verifyFactionWarRosters(tx,input,matches);
    // A double turn belongs to a real active two-person tag team, not an
    // arbitrary pair selected in the UI. Verify all planned turns in one read.
@@ -946,13 +958,16 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
        " lacks current contract rights for Week "+show.week+
        ". Re-select them in the talent picker to use a current signed agreement.");
    }
+   await titleOpportunityDefenders(tx,input,week,opportunityMatches.flatMap(({slotId,payload})=>
+    payload.titleOpportunityDefence?[{id:payload.titleOpportunityId!,slotId,
+     people:payload.participants.map(person=>person.personId)}]:[]));
    const guests=new Set(rows.filter(r=>r.guest).map(r=>r.person_id));
    if(guests.size&&(
     segments.some(s=>appearancesFromSlots([s.payload]).some(p=>guests.has(p.personId))&&
       !["PROMO","INTERVIEW","CHALLENGE","CONFRONTATION","CELEBRATION","INTERRUPTION"].includes(
        String((s.payload as {kind?:unknown}).kind)))||
     runIns.some(p=>guests.has(p.personId)&&!byContract.get(p.personId+"\0"+p.contractId)?.invasion)||
-    matches.some(m=>(m.payload.championshipId||m.payload.tournamentId||m.payload.afterBell==="BEATDOWN")&&
+    matches.some(m=>(m.payload.championshipId||m.payload.titleOpportunityId||m.payload.tournamentId||m.payload.afterBell==="BEATDOWN")&&
      m.payload.participants.some(p=>guests.has(p.personId)))))
     throw Error("Guest dates support non-title matches and promotional angles. After-bell attacks, turns, run-ins and tournament bouts require other rights.");
    for(const m of matches){
@@ -972,8 +987,8 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
      throw new Error("A title may be contested only once on a card");
     const titleRows=await tx.query<{championship_id:string;division:string;
      person_id:string|null;team_id:string|null;champion_people:string[];booking_division:"MEN"|"WOMEN"|null;
-     interim_people:string[];cycle_open:boolean;unify_by_week_index:number|null}>([
-     "SELECT c.championship_id,c.division,c.booking_division,r.person_id,r.team_id,",
+     interim_people:string[];cycle_open:boolean;unify_by_week_index:number|null;heritage_rule:HeritageRule|null}>([
+     "SELECT c.championship_id,c.division,c.booking_division,r.person_id,r.team_id,c.heritage_rule,",
      reignPeopleSql("r")+" AS champion_people,"+reignPeopleSql("interim")+" AS interim_people,",
      "(cycle.opened_week_index IS NOT NULL) AS cycle_open,cycle.unify_by_week_index",
      "FROM ppw_championships c LEFT JOIN ppw_championship_reigns r",
@@ -990,6 +1005,8 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
     for(const m of titleMatches){
      const title=byTitle.get(m.payload.championshipId!)!;
      const layout=readCanonicalMatchLayout(m.payload);
+     const ruleError=championshipRuleError(title.heritage_rule,m.payload);
+     if(ruleError)throw new Error(ruleError);
      const kind=m.payload.championshipContest;
      if(kind&&!show.is_current_week)throw new Error("Choose the current week to book interim stakes");
      validateInterimContest({lineal:title.champion_people,interim:title.interim_people,

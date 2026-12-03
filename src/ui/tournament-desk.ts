@@ -22,7 +22,7 @@ export interface TournamentPort{
  replaceEntrant?(input:{requestId:string;expectedRevision:number;tournamentId:string;
   outgoingId:string;incomingId:string}):ReturnType<typeof replaceTournamentEntrant>;
  planTitleChallenge?(choice:{championshipId:string;holderId:string;
-  holderName:string;challengerId:string;challengerName:string;titleOpportunityId?:string}):void;
+  holderName:string;challengerId:string;challengerName:string;titleOpportunityId?:string;titleOpportunityDefence?:true}):void;
 }
 const el=(tag:string,cls="",value="")=>{
  const node=document.createElement(tag);
@@ -88,6 +88,7 @@ export async function mountTournamentDesk(root:HTMLElement,
  for(const t of [...view.tournaments].sort((a,b)=>Number(b.status==="ACTIVE")-Number(a.status==="ACTIVE"))){
   const block=t.format==="ROUND_ROBIN";
   const tags=t.format==="TAG_ELIMINATION";
+  const crossover=t.format==="TWO_BLOCKS";
   const entrants=tags?" teams":" wrestlers";
   const card=el("article","ppw-tournament-card");
   if(t.tournamentId===selectedId)card.dataset.focusedTournament="true";
@@ -109,18 +110,20 @@ export async function mountTournamentDesk(root:HTMLElement,
    const meter=document.createElement("progress");
    meter.className="ppw-pulse-tournament-progress";meter.max=Math.max(1,t.bouts.length);meter.value=progress;
    meter.setAttribute("aria-label",t.name+" certified match progress");card.append(meter);
-   if(block&&t.standings){
+   const tables=t.crossover??(block&&t.standings?[t.standings]:[]);
+   for(const [index,rows] of tables.entries()){
     const standing=el("div","ppw-tournament-standings");
-    standing.append(el("h3","","Block standings"),el("p","ppw-muted",roundRobinRules));
+    const name=crossover?"Block "+(index===0?"A":"B"):"Block standings";
+    standing.append(el("h3","",name),el("p","ppw-muted",roundRobinRules));
     const table=document.createElement("table");
-    table.setAttribute("aria-label",t.name+" standings");
+    table.setAttribute("aria-label",t.name+" "+(crossover?name+" ":"")+"standings");
     const head=table.createTHead().insertRow();
     for(const label of ["Entrant","W–D–L","Pts"]){
      const cell=el("th","",label);
      cell.setAttribute("scope","col");head.append(cell);
     }
     const body=table.createTBody();
-    for(const row of t.standings){
+    for(const row of rows){
      const line=body.insertRow();
      line.insertCell().textContent=row.name;
      line.insertCell().textContent=row.wins+"–"+row.draws+"–"+row.losses+
@@ -129,7 +132,7 @@ export async function mountTournamentDesk(root:HTMLElement,
     }
     standing.append(table);card.append(standing);
    }
-   const rounds=t.status==="ACTIVE"&&!block?card:
+   const rounds=t.status==="ACTIVE"&&!block&&!crossover?card:
     el("details","ppw-tournament-archived-rounds");
    if(rounds!==card){
     rounds.append(el("summary","",(block?"View block fixtures":"View recorded bracket")+" ("+t.bouts.length+" matches)"));
@@ -139,7 +142,7 @@ export async function mountTournamentDesk(root:HTMLElement,
    for(const bout of t.bouts){
     const round=bout.boutNo;
     const row=el("div","ppw-tournament-bout");
-    row.append(el("small","",block?"ROUND "+bout.round:tournamentBoutLabel(t.entrantsCount,round).toUpperCase()),
+    row.append(el("small","",block?"ROUND "+bout.round:tournamentBoutLabel(t.entrantsCount,round,t.format).toUpperCase()),
      el("strong","",(bout.nameA??(t.entrantsCount===8&&round<7?
        "Awaiting quarterfinal winner":"Awaiting first finalist"))+" vs "+
       (bout.nameB??(t.entrantsCount===8&&round<7?
@@ -170,6 +173,18 @@ export async function mountTournamentDesk(root:HTMLElement,
    const prize=t.prizeChallenge;
    card.append(button(prize.titleOpportunityId?"Redeem title opportunity":"Book earned title match",
     ()=>port.planTitleChallenge!(prize)));
+   if(prize.titleOpportunityId){
+    const holder=view.roster.find(person=>person.personId===prize.challengerId);
+    const opponents=holder?view.roster.filter(person=>person.division===holder.division&&
+     ![prize.challengerId,prize.holderId].includes(person.personId)):[];
+    if(opponents.length)card.append(createChoiceDialog("Defend title opportunity","",[
+     {value:"",label:"Choose challenger"},...opponents.map(person=>({value:person.personId,label:person.name}))
+    ],value=>{
+     const challenger=opponents.find(person=>person.personId===value);
+     if(challenger)port.planTitleChallenge!({...prize,holderId:prize.challengerId,holderName:prize.challengerName,
+      challengerId:challenger.personId,challengerName:challenger.name,titleOpportunityDefence:true});
+    }));
+   }
   }else if(t.prizeUsed)card.append(el("p","ppw-muted","The winner’s title match has been used."));
   else if(t.opportunity?.expired)
    card.append(el("p","ppw-muted","The title opportunity expired."));
@@ -261,7 +276,7 @@ export async function mountTournamentDesk(root:HTMLElement,
  let prize="";
  let annual=false;
  const formatNames:Record<TournamentFormat,string>={
-  SINGLES_ELIMINATION:"Singles elimination",TAG_ELIMINATION:"Tag-team elimination",ROUND_ROBIN:"Round robin"
+  SINGLES_ELIMINATION:"Singles elimination",TAG_ELIMINATION:"Tag-team elimination",ROUND_ROBIN:"Round robin",TWO_BLOCKS:"Two blocks and crossover finals"
  };
  const teams=()=>format==="TAG_ELIMINATION";
  const block=()=>format==="ROUND_ROBIN";
@@ -270,7 +285,7 @@ export async function mountTournamentDesk(root:HTMLElement,
   const roster=teams()?(view.tagTeams??[]).map(t=>({id:t.teamId,name:t.name,division:t.division})):
    view.roster.map(p=>({id:p.personId,name:p.name,division:p.division}));
   const choices=roster.filter(p=>p.division===division);
-  const sizes=block()?[4,6]:[4,8];
+  const sizes=block()?[4,6]:format==="TWO_BLOCKS"?[8]:[4,8,16];
   const interim=block()?[]:(view.interimTitles??[]).filter(t=>t.format===(teams()?"TAG":"SINGLES")&&
    (!t.division||t.division===division));
   const titles=(block()?(view.contenderTitles??[]):teams()?(view.vacantTagTitles??[]):view.vacantTitles)
@@ -281,7 +296,7 @@ export async function mountTournamentDesk(root:HTMLElement,
     [{value:"ONE_OFF",label:"One-off tournament"},{value:"ANNUAL",label:"Annual edition"}],
     value=>{annual=value==="ANNUAL";drawFields("Schedule");}),
    createChoiceDialog("Competition format",format,Object.entries(formatNames).map(([value,label])=>({value,label})),
-    value=>{format=value as TournamentFormat;size=4;entrants=[];prize="";drawFields("Competition format");}),
+    value=>{format=value as TournamentFormat;size=format==="TWO_BLOCKS"?8:4;entrants=[];prize="";drawFields("Competition format");}),
    createChoiceDialog("Tournament division",division,[{value:"MEN",label:"Men’s division"},{value:"WOMEN",label:"Women’s division"}],
     value=>{division=value as "MEN"|"WOMEN";entrants=[];prize="";drawFields("Tournament division");}),
    createChoiceDialog("Draw size",String(size),sizes.map(value=>({value:String(value),
@@ -301,7 +316,9 @@ export async function mountTournamentDesk(root:HTMLElement,
     ...opportunities.map(t=>({value:JSON.stringify(["OPPORTUNITY",t.championshipId]),
      label:"Title opportunity · "+t.name}))
    ],value=>{prize=value;drawFields(block()?"Contender prize":"Vacant championship prize");}),
-   el("p","ppw-muted",block()?roundRobinRules:"Both bouts feeding a round must be certified before that round opens."),
+   el("p","ppw-muted",block()?roundRobinRules:format==="TWO_BLOCKS"?
+    "Seeds 1–4 form Block A and seeds 5–8 form Block B. The top two in each block cross over in the semifinals.":
+    "Both bouts feeding a round must be certified before that round opens."),
    el("p","ppw-muted","Replace an entrant before any fixture is booked. Clear reservations first if needed. Once a result is certified, the field is fixed and injured entrants must wait for clearance.")
   );
   if(restore)fields.querySelector<HTMLElement>('[data-choice-label="'+restore+'"] button')?.focus();

@@ -108,6 +108,7 @@ export async function settleInterimTitleCycles(tx:SqlRows,worldId:string,nextWee
  // Longer absences at established belts give AI time to crown and defend.
  // Shorter ones retain the existing hold decision and ordinary vacancy rules.
  await tx.query(`
+  WITH ai_opened AS (
   INSERT INTO ppw_interim_title_cycles(world_id,promotion_id,championship_id,lineal_reign_id,
    injury_week_index,opened_week_index)
   SELECT c.world_id,c.promotion_id,c.championship_id,r.reign_id,injury.week_index,$2
@@ -122,9 +123,8 @@ export async function settleInterimTitleCycles(tx:SqlRows,worldId:string,nextWee
      AND a.injured_week_index=injury.week_index AND a.cleared_week_index-$2>=5 AND a.status='ACTIVE')
    AND NOT EXISTS(SELECT FROM ppw_promotion_controls pc JOIN ppw_memberships m USING(world_id,player_id)
     WHERE (pc.world_id,pc.promotion_id)=(p.world_id,p.promotion_id) AND pc.active AND m.status='ACTIVE')
-  ON CONFLICT DO NOTHING`,[worldId,nextWeek]);
- await tx.query(`
-  WITH decisions AS (
+  ON CONFLICT DO NOTHING
+  ), decisions AS (
    SELECT cycle.world_id,cycle.promotion_id,cycle.championship_id,cycle.interim_reign_id,
     CASE WHEN c.current_reign_id IS DISTINCT FROM cycle.lineal_reign_id THEN 'LINEAL_VACANCY'
      WHEN cycle.interim_reign_id IS NOT NULL AND (

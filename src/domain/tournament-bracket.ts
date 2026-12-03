@@ -2,18 +2,20 @@
  * match simulator. Draw order is user-seeded; actual winners come from
  * canonical certified show receipts only.
  */
-export const TOURNAMENT_FORMATS=["SINGLES_ELIMINATION","TAG_ELIMINATION","ROUND_ROBIN"] as const;
+export const TOURNAMENT_FORMATS=["SINGLES_ELIMINATION","TAG_ELIMINATION","ROUND_ROBIN","TWO_BLOCKS"] as const;
 export type TournamentFormat=typeof TOURNAMENT_FORMATS[number];
-export type TournamentSize=4|6|8;
+export type TournamentSize=4|6|8|16;
 export type TournamentBoutNo=1|2|3|4|5|6|7|8|9|10|11|12|13|14|15;
-export function tournamentFinalBoutNo(size:TournamentSize):3|7{
- return size===8?7:3;
+export function tournamentFinalBoutNo(size:TournamentSize,format?:TournamentFormat):3|7|15{
+ return format==="TWO_BLOCKS"||size===16?15:size===8?7:3;
 }
 export function tournamentOpeningPairings(entrants:readonly string[]){
- if(![4,8].includes(entrants.length)||new Set(entrants).size!==entrants.length||
+ if(![4,8,16].includes(entrants.length)||new Set(entrants).size!==entrants.length||
   entrants.some(p=>typeof p!=="string"||!p||p.length>200))
-  throw new Error("Choose four or eight distinct tournament entrants");
+  throw new Error("Choose four or eight distinct tournament entrants, or a full sixteen");
  if(entrants.length===4)return seededSemifinals(entrants);
+ if(entrants.length===16)return [0,7,3,4,1,6,2,5].map(seed=>
+  [entrants[seed]!,entrants[15-seed]!] as const);
  return [[entrants[0]!,entrants[7]!],
   [entrants[3]!,entrants[4]!],[entrants[1]!,entrants[6]!],
   [entrants[2]!,entrants[5]!]] as const;
@@ -24,14 +26,20 @@ export function tournamentInitialBouts(entrants:readonly string[]){
   n:i+1,a:opening[i]?.[0]??null,b:opening[i]?.[1]??null
  }));
 }
-export function tournamentBoutLabel(size:TournamentSize,n:number){
- if(n===tournamentFinalBoutNo(size))return "Final";
+export function tournamentBoutLabel(size:TournamentSize,n:number,format?:TournamentFormat){
+ if(n===tournamentFinalBoutNo(size,format))return "Final";
+ if(format==="TWO_BLOCKS")return n<=12?"Block "+(n<=6?"A":"B")+" · Fixture "+((n-1)%6+1):
+  "Crossover semifinal "+(n-12);
+ if(size===16&&n<=8)return "Round of 16 · Bout "+n;
+ if(size===16&&n<=12)return "Quarterfinal "+(n-8);
+ if(size===16&&n<=14)return "Semifinal "+(n-12);
  if(size===8&&n<=4)return "Quarterfinal "+n;
  if(size===8&&n>=5&&n<=6)return "Semifinal "+(n-4);
  if(size===4&&n<=2)return "Semifinal "+n;
  return "Unknown round";
 }
 export function tournamentAdvancement(size:TournamentSize){
+ if(size===16)return [[1,2,9],[3,4,10],[5,6,11],[7,8,12],[9,10,13],[11,12,14],[13,14,15]] as const;
  return size===4?[[1,2,3]] as const:
   [[1,2,5],[3,4,6],[5,6,7]] as const;
 }
@@ -45,9 +53,11 @@ export function seededSemifinals(entrants:readonly string[]){
 export function isTournamentBoutNo(n:unknown):n is 1|2|3|4|5|6|7{
  return typeof n==="number"&&Number.isInteger(n)&&n>=1&&n<=7;
 }
-export function isTournamentFixtureNo(n:unknown,format:unknown):n is TournamentBoutNo{
- return format==="ROUND_ROBIN"?
-  typeof n==="number"&&Number.isInteger(n)&&n>=1&&n<=15:isTournamentBoutNo(n);
+export function isTournamentFixtureNo(n:unknown):n is TournamentBoutNo{
+ return typeof n==="number"&&Number.isInteger(n)&&n>=1&&n<=15;
+}
+export function isTournamentBlockBout(format:unknown,boutNo:unknown){
+ return format==="ROUND_ROBIN"||format==="TWO_BLOCKS"&&typeof boutNo==="number"&&boutNo<=12;
 }
 export function verifiedTournamentWinner(a:string,b:string,
  bookedSides:readonly {sideId:string;personIds:readonly string[]}[],
@@ -62,7 +72,15 @@ export function verifiedTournamentWinner(a:string,b:string,
  return {winner,loser:winner===a?b:a};
 }
 
-export function competitionFixtures(format:TournamentFormat,entrants:readonly string[]){
+export function competitionFixtures(format:TournamentFormat,entrants:readonly string[]):
+ {n:number;a:string|null;b:string|null;round:number|null}[]{
+ if(format==="TWO_BLOCKS"){
+  if(entrants.length!==8||new Set(entrants).size!==8)
+   throw new Error("Choose eight distinct wrestlers for the two blocks");
+  const blockA=competitionFixtures("ROUND_ROBIN",entrants.slice(0,4));
+  const blockB=competitionFixtures("ROUND_ROBIN",entrants.slice(4)).map(b=>({...b,n:b.n+6}));
+  return [...blockA,...blockB,...[13,14,15].map(n=>({n,a:null,b:null,round:n===15?5:4}))];
+ }
  if(format!=="ROUND_ROBIN")return tournamentInitialBouts(entrants).map(b=>({...b,round:null}));
  if(![4,6].includes(entrants.length)||new Set(entrants).size!==entrants.length||
   entrants.some(id=>typeof id!=="string"||!id||id.length>200))

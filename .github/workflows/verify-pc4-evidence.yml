@@ -70,6 +70,8 @@ jobs:
           (cd baseline && npm install --no-audit --no-fund)
       - name: Export matched authentic Genesis
         if: matrix.fixture == 'authentic'
+        env:
+          SEED_VARIANT: ${{ matrix.seed_variant }}
         run: |
           test "$(git -C original rev-parse HEAD)" = 039a76481412df289704a5710d1622dc20f74fec
           # Name the disposable local checkout main; the exporter refuses detached or alpha branches.
@@ -77,7 +79,9 @@ jobs:
           (cd original && npm install --no-audit --no-fund)
           test "$(git -C original rev-parse HEAD)" = 039a76481412df289704a5710d1622dc20f74fec
           cd candidate
-          npm run playtest:export-original -- --original-root "$GITHUB_WORKSPACE/original" --seed 20261019 --out "$RUNNER_TEMP/genesis.json"
+          genesis_seed=20261019
+          if [ "$SEED_VARIANT" = secondary ]; then genesis_seed=4129; fi
+          npm run playtest:export-original -- --original-root "$GITHUB_WORKSPACE/original" --seed "$genesis_seed" --out "$RUNNER_TEMP/genesis.json"
           node -e 'const a=require(process.argv[1]);if(a.people.length!==643||a.promotions.length!==13)throw Error("Unexpected original Genesis")' "$RUNNER_TEMP/genesis.json"
       - name: Run matched certified seasons against independent schemas
         env:
@@ -267,8 +271,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/pc4-migration"
           evidence="$RUNNER_TEMP/pc4-migration"
           sql=(psql -X -h 127.0.0.1 -U ppw_test -d ppw_m8_rehearsal -v ON_ERROR_STOP=1)
-          migrations=("$GITHUB_WORKSPACE"/candidate/db/migrations/020[2-7]_*.sql)
-          test "${#migrations[@]}" = 6
+          migrations=("$GITHUB_WORKSPACE"/candidate/db/migrations/020[2-9]_*.sql "$GITHUB_WORKSPACE"/candidate/db/migrations/021[01]_*.sql)
+          test "${#migrations[@]}" = 10
           # A populated fixture is mandatory; don't pass an empty schema.
           test "$("${sql[@]}" -Atc 'SELECT count(*) FROM ppw_contract_offers')" -gt 0
           test "$("${sql[@]}" -Atc 'SELECT count(*) FROM ppw_completed_shows')" -gt 0
@@ -284,13 +288,13 @@ jobs:
               CASE table_name
               WHEN 'ppw_championship_reigns' THEN '(to_jsonb(r) - ''reign_kind'')'
               WHEN 'ppw_championship_contests' THEN '(to_jsonb(r) - ARRAY[''contest_kind'',''unification_defences'']::text[])'
-              WHEN 'ppw_championships' THEN '(to_jsonb(r) - ''defence_exempt_weeks'')'
-              WHEN 'ppw_tournaments' THEN '(to_jsonb(r) - ARRAY[''interim_prize_opened_week'',''annual_series_id'',''edition_year'',''edition_prestige'',''contract_prize'',''opportunity_expires_week'',''opportunity_redeemed_show_id'',''opportunity_redeemed_slot_id'']::text[])'
+              WHEN 'ppw_championships' THEN '(to_jsonb(r) - ARRAY[''defence_exempt_weeks'',''heritage_rule'']::text[])'
+              WHEN 'ppw_tournaments' THEN '(to_jsonb(r) - ARRAY[''interim_prize_opened_week'',''annual_series_id'',''edition_year'',''edition_prestige'',''contract_prize'',''opportunity_expires_week'',''opportunity_redeemed_show_id'',''opportunity_redeemed_slot_id'',''opportunity_holder_id'']::text[])'
               WHEN 'ppw_show_economics' THEN '(to_jsonb(r) - ''era_demand_basis_points'')'
               ELSE 'to_jsonb(r)' END expr
             FROM information_schema.tables
             WHERE table_schema='public' AND table_type='BASE TABLE' AND left(table_name,4)='ppw_'
-             AND table_name NOT IN ('ppw_interim_title_cycles','ppw_board_seasons','ppw_dojo_enrolments','ppw_industry_eras')
+             AND table_name NOT IN ('ppw_interim_title_cycles','ppw_board_seasons','ppw_dojo_enrolments','ppw_industry_eras','ppw_tournament_inconclusive_bouts','ppw_career_moves')
           ) guards ORDER BY table_name
           \gexec
           SQL
@@ -321,6 +325,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pc4-migration-0202-0207
+          name: pc4-migration-0202-0211
           path: ${{ runner.temp }}/pc4-migration/
           if-no-files-found: ignore

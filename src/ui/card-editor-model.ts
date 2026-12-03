@@ -1,6 +1,6 @@
 import {readInterimContestKind,type InterimContestKind} from "../domain/interim-championship.js";
 import {readMatchPsychology,acceptsDirective,type MatchPsychology} from "../domain/booking-psychology.js";
-import {isTournamentFixtureNo,TOURNAMENT_FORMATS,type TournamentBoutNo,type TournamentFormat} from "../domain/tournament-bracket.js";
+import {isTournamentBlockBout,isTournamentFixtureNo,TOURNAMENT_FORMATS,type TournamentBoutNo,type TournamentFormat} from "../domain/tournament-bracket.js";
 /** Browser-neutral card editor state, adapted from the original PPW card
  * running-order and wrestler-picker interactions. Server validates final saves.
  */
@@ -24,7 +24,7 @@ export interface EditorMatch extends MatchPsychology{
  intent:string;plannedFinish:string;plannedLengthMinutes:number;
  elimination:boolean;eliminationOrder:number[];
  /** Existing optional booking metadata must survive an edit. */
- championshipId?:string;championshipContest?:InterimContestKind;titleOpportunityId?:string;tournamentId?:string;tournamentBoutNo?:TournamentBoutNo;tournamentFormat?:TournamentFormat;
+ championshipId?:string;championshipContest?:InterimContestKind;titleOpportunityId?:string;titleOpportunityDefence?:true;titleOpportunityAfterSlotId?:string;tournamentId?:string;tournamentBoutNo?:TournamentBoutNo;tournamentFormat?:TournamentFormat;
  /** The saved association is in ppw_programme_match_activities, never the
   * canonical result payload; existing matches remain unchanged. */
  programmeId?:string|null;
@@ -97,8 +97,10 @@ export function restoreEditorMatch(slotId:string,payload:unknown):EditorMatch{
   ...(typeof raw.championshipId==="string"?{championshipId:raw.championshipId,
    championshipContest:readInterimContestKind(raw.championshipContest)}:{}),
   ...(typeof raw.titleOpportunityId==="string"?{titleOpportunityId:raw.titleOpportunityId}:{}),
+  ...(raw.titleOpportunityDefence===true?{titleOpportunityDefence:true}:{}),
+  ...(typeof raw.titleOpportunityAfterSlotId==="string"?{titleOpportunityAfterSlotId:raw.titleOpportunityAfterSlotId}:{}),
   ...(typeof raw.tournamentId==="string"&&
-   isTournamentFixtureNo(raw.tournamentBoutNo,raw.tournamentFormat)?
+   isTournamentFixtureNo(raw.tournamentBoutNo)?
    {tournamentId:raw.tournamentId,tournamentBoutNo:raw.tournamentBoutNo,
     ...(TOURNAMENT_FORMATS.includes(raw.tournamentFormat as TournamentFormat)?
      {tournamentFormat:raw.tournamentFormat as TournamentFormat}:{})}:{}),
@@ -137,7 +139,7 @@ export function changeMatchStipulation(match:EditorMatch,
   "LARGE_TEAM":match.format;
  readMatchStipulation(stipulation,format);
  const keepFinish=permittedStipulationFinishes(stipulation,format,{
-  elimination:match.elimination,tournament:Boolean(match.tournamentId),block:match.tournamentFormat==="ROUND_ROBIN",
+  elimination:match.elimination,tournament:Boolean(match.tournamentId),block:isTournamentBlockBout(match.tournamentFormat,match.tournamentBoutNo),
  }).includes(match.plannedFinish);
  return {...match,stipulation,
   ...(stipulation==="FACTION_WAR"?{elimination:true,
@@ -313,8 +315,9 @@ export function buildBookedMatch(match:EditorMatch):BookableMatch{
   plannedFinish:match.plannedFinish,
   plannedLengthMinutes:match.plannedLengthMinutes,intent:match.intent,
   tempo:match.tempo,directive:match.directive,afterBell:match.afterBell,
-  ...(match.championshipId?{championshipId:match.championshipId,championshipContest:match.championshipContest,
-   titleOpportunityId:match.titleOpportunityId}:{}),
+  ...(match.championshipId?{championshipId:match.championshipId,championshipContest:match.championshipContest}:{}),
+  ...(match.titleOpportunityId?{titleOpportunityId:match.titleOpportunityId,titleOpportunityDefence:match.titleOpportunityDefence,
+   titleOpportunityAfterSlotId:match.titleOpportunityAfterSlotId}:{}),
   ...(match.tournamentId&&match.tournamentBoutNo?
    {tournamentId:match.tournamentId,tournamentBoutNo:match.tournamentBoutNo,
     ...(match.tournamentFormat?{tournamentFormat:match.tournamentFormat}:{})}:{}),

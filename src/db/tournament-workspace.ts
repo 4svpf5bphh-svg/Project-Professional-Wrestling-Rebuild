@@ -43,7 +43,7 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
    tournament_id:string;name:string;division:"MEN"|"WOMEN";
    status:"ACTIVE"|"COMPLETE"|"CANCELLED";entrants_count:TournamentSize;championship_id:string|null;
    format:TournamentFormat;seed_order:string[]|null;winner_team_id:string|null;
-   prize_holder_id:string|null;prize_holder_name:string|null;prize_used:boolean;
+   prize_holder_id:string|null;prize_holder_name:string|null;prize_used:boolean;opportunity_holder_id:string|null;opportunity_holder_name:string|null;
    championship_name:string|null;winner_person_id:string|null;interim_prize_opened_week:number|null;
    winner_name:string|null;created_week_index:number;annual_series_id:string|null;
    edition_year:number|null;edition_prestige:number|null;contract_prize:boolean;opportunity_expires_week:number|null;
@@ -56,7 +56,8 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
    )
    SELECT t.tournament_id,t.name,t.division,t.status,t.entrants_count,t.format,t.seed_order,t.interim_prize_opened_week,
     t.winner_team_id,t.annual_series_id,t.edition_year,t.edition_prestige::double precision,
-    t.contract_prize,t.opportunity_expires_week,
+    t.contract_prize,t.opportunity_expires_week,coalesce(t.opportunity_holder_id,t.winner_person_id) AS opportunity_holder_id,
+    coalesce(recipient.name,p.name) AS opportunity_holder_name,
     CASE WHEN cycle.opened_week_index IS NULL THEN reign.person_id END AS prize_holder_id,
     holder.name AS prize_holder_name,
     CASE WHEN t.contract_prize THEN t.opportunity_redeemed_show_id IS NOT NULL ELSE EXISTS(SELECT FROM ppw_championship_contests contest
@@ -88,6 +89,7 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
    LEFT JOIN ppw_tag_teams team ON team.world_id=t.world_id AND team.team_id=t.winner_team_id
    LEFT JOIN ppw_people p ON p.world_id=t.world_id
     AND p.person_id=t.winner_person_id
+   LEFT JOIN ppw_people recipient ON (recipient.world_id,recipient.person_id)=(t.world_id,t.opportunity_holder_id)
    ORDER BY CASE WHEN t.status='ACTIVE' THEN 0 ELSE 1 END,
     t.created_week_index DESC,t.tournament_id`,
    [scope.worldId,scope.promotionId]);
@@ -96,7 +98,7 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
   // their seeds, prize state or full brackets. Only 12 series are presented.
   type Edition=[id:string,name:string,division:"MEN"|"WOMEN",status:TournamentHistoryRow["status"],
    size:TournamentSize,format:TournamentFormat,created:number,winner:string|null,displayName:string|null,
-   completed:number|null,stars:number|null];
+   completed:number|null,stars:number|null,seriesId:string|null];
   const older=tournaments.length>20?await tx.query<{edition:Edition}>(`
    WITH past AS (
     SELECT t.* FROM ppw_tournaments t WHERE t.world_id=$1 AND t.promotion_id=$2
@@ -106,7 +108,7 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
    SELECT jsonb_build_array(t.tournament_id,t.name,t.division,t.status,t.entrants_count,
     t.format,t.created_week_index,coalesce(t.winner_person_id,t.winner_team_id),
     coalesce(person.name,team.name),last.resolved_week_index,
-    CASE WHEN t.format<>'ROUND_ROBIN' THEN fact.rating_stars END) AS edition
+    CASE WHEN t.format<>'ROUND_ROBIN' THEN fact.rating_stars END,t.annual_series_id) AS edition
    FROM past t
    LEFT JOIN ppw_people person ON person.world_id=t.world_id AND person.person_id=t.winner_person_id
    LEFT JOIN ppw_tag_teams team ON team.world_id=t.world_id AND team.team_id=t.winner_team_id
@@ -120,13 +122,13 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
   const historyTruncated=older.length>180;
   const priorEditions=older.slice(0,180).map(({edition})=>{
    const [tournamentId,name,division,status,entrantsCount,format,createdWeekIndex,winnerPersonId,
-    winnerName,finalResolvedWeekIndex,finalRatingStars]=edition;
+    winnerName,finalResolvedWeekIndex,finalRatingStars,seriesId]=edition;
    return {tournamentId,name,division,status,entrantsCount,format,createdWeekIndex,
-    winnerPersonId,winnerName,finalResolvedWeekIndex,finalRatingStars} satisfies TournamentHistoryRow;
+    winnerPersonId,winnerName,finalResolvedWeekIndex,finalRatingStars,seriesId} satisfies TournamentHistoryRow;
   });
   const heritage=tournamentHeritage([
    ...visible.map((t):TournamentHistoryRow=>({
-    tournamentId:t.tournament_id,name:t.name,division:t.division,
+    tournamentId:t.tournament_id,name:t.name,division:t.division,seriesId:t.annual_series_id,
     status:t.status,entrantsCount:t.entrants_count,format:t.format,
     createdWeekIndex:t.created_week_index,
     winnerPersonId:t.winner_person_id??t.winner_team_id,winnerName:t.winner_name,
@@ -228,20 +230,26 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
     const fixtures=bouts.filter(b=>b.tournament_id===t.tournament_id);
     const teams=t.format==="TAG_ELIMINATION";
     const block=t.format==="ROUND_ROBIN";
-    const standings=block&&detailsLoaded?roundRobinStandings(t.seed_order??[],fixtures.map(b=>({
+    const blockRows=(fixtures:typeof bouts,seeds:readonly string[])=>roundRobinStandings(seeds,fixtures.map(b=>({
      a:b.person_a!,b:b.person_b!,winner:b.winner_person_id,
      complete:b.resolved_week_index!==null,noContest:b.no_contest
     }))).map(row=>({...row,name:fixtures.find(b=>b.person_a===row.id)?.name_a??
-     fixtures.find(b=>b.person_b===row.id)?.name_b??row.id})):null;
+     fixtures.find(b=>b.person_b===row.id)?.name_b??row.id}));
+    const standings=block&&detailsLoaded?blockRows(fixtures,t.seed_order??[]):null;
+    const crossover=t.format==="TWO_BLOCKS"&&detailsLoaded?[
+     blockRows(fixtures.filter(b=>b.bout_no<=6),t.seed_order!.slice(0,4)),
+     blockRows(fixtures.filter(b=>b.bout_no>=7&&b.bout_no<=12),t.seed_order!.slice(4))
+    ]:null;
     const expired=t.contract_prize&&t.opportunity_expires_week!==null&&t.opportunity_expires_week<index;
     const canBookPrize=(t.contract_prize?!expired&&t.opportunity_expires_week!==null:block)&&
      t.status==="COMPLETE"&&!t.prize_used&&t.championship_id&&
-     t.championship_name&&t.winner_person_id&&t.winner_name&&t.prize_holder_id&&
-     t.prize_holder_name&&t.winner_person_id!==t.prize_holder_id&&
-     currentPeople.has(t.winner_person_id)&&currentPeople.has(t.prize_holder_id);
+     t.championship_name&&t.opportunity_holder_id&&t.opportunity_holder_name&&t.prize_holder_id&&
+     t.prize_holder_name&&t.opportunity_holder_id!==t.prize_holder_id&&
+     currentPeople.has(t.opportunity_holder_id)&&currentPeople.has(t.prize_holder_id);
     return {
     tournamentId:t.tournament_id,name:t.name,status:t.status,division:t.division,
     entrantsCount:t.entrants_count,format:t.format,standings,detailsLoaded,seedOrder:t.seed_order,
+    ...(crossover?{crossover}:{}),
     canReplaceEntrant:detailsLoaded&&t.status==="ACTIVE"&&t.seed_order!==null&&
      fixtures.every(b=>b.show_id===null&&b.resolved_week_index===null),
     prizeUsed:t.prize_used,
@@ -249,7 +257,7 @@ export async function readTournamentWorkspace(pool:TransactionPool,scope:Scope,s
     ...(t.contract_prize?{opportunity:{expiresWeek:t.opportunity_expires_week,expired}}:{}),
     prizeChallenge:canBookPrize?{championshipId:t.championship_id!,championshipName:t.championship_name!,
      holderId:t.prize_holder_id!,holderName:t.prize_holder_name!,
-     challengerId:t.winner_person_id!,challengerName:t.winner_name!,
+     challengerId:t.opportunity_holder_id!,challengerName:t.opportunity_holder_name!,
      ...(t.contract_prize?{titleOpportunityId:t.tournament_id}:{})}:null,
     createdWeekIndex:t.created_week_index,
     finalResolvedWeekIndex:t.final_resolved_week_index,
@@ -443,7 +451,7 @@ export async function replaceTournamentEntrant(pool:TransactionPool,input:Replac
     WHERE world_id=$1 AND promotion_id=$2 AND tournament_id=$3
      AND $4 IN (${sideA},${sideB}) AND show_id IS NULL AND resolved_week_index IS NULL
     RETURNING bout_no`,[input.worldId,input.promotionId,input.tournamentId,input.outgoingId,input.incomingId]);
-   if(updated.length!==(draw.format==="ROUND_ROBIN"?entrants.length-1:1))
+   if(updated.length!==(draw.format==="ROUND_ROBIN"?entrants.length-1:draw.format==="TWO_BLOCKS"?3:1))
     throw new Error("The draw no longer matches the original seed");
    await tx.query(`
     UPDATE ppw_tournaments SET seed_order=$4

@@ -1,3 +1,4 @@
+import {championshipRuleError,type HeritageRule} from "../domain/championship-heritage-rule.js";
 import {TITLE_OPPORTUNITY_WEEKS} from "./tournament-title-opportunity.js";
 import {assertIncidentAvailability,worldIncidentExistsSql} from "./backstage-incident-availability.js";
 import type {TransactionPool} from "./transaction.js";
@@ -41,7 +42,7 @@ export async function markPreparedShowReady(pool:TransactionPool,input:MarkPrepa
       );
       if(control.length!==1)throw new Error("Show is not an editable draft in the advance booking window");
       const draft=control[0]!;
-      const slots=await tx.query<{slot_id:string;position:number;kind:string;payload:unknown;invalid_interim_stakes:boolean;invalid_opportunity:boolean}>(
+      const slots=await tx.query<{slot_id:string;position:number;kind:string;payload:unknown;invalid_interim_stakes:boolean;invalid_opportunity:boolean;heritage_rule:HeritageRule|null}>(
         `SELECT s.slot_id,s.position,s.kind,s.payload,
           s.kind='MATCH' AND s.payload->>'championshipId' IS NOT NULL AND
            (((s.payload->>'championshipContest' IS NOT NULL) IS DISTINCT FROM EXISTS(
@@ -58,7 +59,10 @@ export async function markPreparedShowReady(pool:TransactionPool,input:MarkPrepa
           s.kind='MATCH' AND s.payload->>'titleOpportunityId' IS NOT NULL AND
            (NOT EXISTS(SELECT FROM ppw_tournaments t
              WHERE (t.world_id,t.promotion_id,t.tournament_id)=($1,$3,s.payload->>'titleOpportunityId')
-              AND t.championship_id=s.payload->>'championshipId' AND t.contract_prize AND t.status='COMPLETE'
+              AND (s.payload->>'titleOpportunityDefence'='true' OR t.championship_id=s.payload->>'championshipId')
+              AND t.contract_prize AND t.status='COMPLETE'
+              AND s.payload->'participants' @>
+               jsonb_build_array(jsonb_build_object('personId',coalesce(t.opportunity_holder_id,t.winner_person_id)))
               AND t.opportunity_redeemed_show_id IS NULL
               AND ($4::integer-1)*52+$5::integer-1 BETWEEN
                t.opportunity_expires_week-${TITLE_OPPORTUNITY_WEEKS}+1 AND t.opportunity_expires_week)
@@ -68,14 +72,20 @@ export async function markPreparedShowReady(pool:TransactionPool,input:MarkPrepa
               AND (other.year,other.week)>=($4,$5) AND other.draft_id<>$2
               AND (other.status='SUBMITTED' OR (other.status='DRAFT' AND other.lock_ready_fingerprint IS NOT NULL))
               AND booked.kind='MATCH' AND booked.payload->>'titleOpportunityId'=s.payload->>'titleOpportunityId')
-           ) AS invalid_opportunity
-          FROM ppw_card_slots s WHERE world_id=$1 AND draft_id=$2 ORDER BY position LIMIT 101`,
+           ) AS invalid_opportunity,c.heritage_rule
+          FROM ppw_card_slots s LEFT JOIN ppw_championships c
+           ON (c.world_id,c.promotion_id,c.championship_id)=($1,$3,s.payload->>'championshipId')
+          WHERE s.world_id=$1 AND s.draft_id=$2 ORDER BY s.position LIMIT 101`,
         [input.worldId,input.showId,input.promotionId,draft.year,draft.week],
       );
       if(slots.some(s=>s.invalid_interim_stakes))
        throw new Error("The title stakes have changed. Review and save this match before confirming the card.");
       if(slots.some(s=>s.invalid_opportunity))
        throw new Error("This title opportunity has expired, been redeemed or is reserved on another confirmed card.");
+      for(const slot of slots)if(slot.kind==="MATCH"&&slot.heritage_rule){
+       const invalid=championshipRuleError(slot.heritage_rule,normalizeBookableMatch(slot.payload));
+       if(invalid)throw new Error(invalid);
+      }
       const evidence:ReadyDraftEvidence={
         worldId:input.worldId,promotionId:input.promotionId,showId:input.showId,
         year:draft.year,week:draft.week,day:draft.show_day,venueId:draft.venue_id,

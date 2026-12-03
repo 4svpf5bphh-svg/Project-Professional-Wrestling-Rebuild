@@ -1,3 +1,4 @@
+import type {HeritageRule} from "../domain/championship-heritage-rule.js";
 import {activeInterimJoin,reignPeopleSql} from "./interim-championships.js";
 import type {AiCardInput} from "../domain/ai-world-card.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
@@ -16,7 +17,7 @@ export interface AiBookingContext{
  programmes:Map<string,Array<{aId:string;bId:string;kind:"PROGRAMME";
   programmeId:string;heat:number}>>;
  championships:Map<string,AiSinglesTitle[]>;
- interimSingles:Map<string,AiInterimSingles[]>;
+ interimSingles:Map<string,AiInterimSingles[]>;titleRules:Map<string,Map<string,HeritageRule>>;
  partners:Map<string,string[]>;
  teams:readonly {teamId:string;aId:string;bId:string}[];
  tagChampionships:Map<string,AiTagTitle[]>;
@@ -47,8 +48,8 @@ export async function readWorldAiBookingContext(
    [worldId,promotionIds]);
  const titleRows=await tx.query<{promotion_id:string;championship_id:string;person_id:string|null;
    prestige:number;booking_division:"MEN"|"WOMEN"|null;interim_person_id:string|null;cycle_open:boolean;
-   unify_by_week_index:number|null}>(`
-   SELECT c.promotion_id,c.championship_id,r.person_id,c.prestige,c.booking_division,
+   unify_by_week_index:number|null;heritage_rule:HeritageRule|null}>(`
+   SELECT c.promotion_id,c.championship_id,r.person_id,c.prestige,c.booking_division,c.heritage_rule,
     interim.person_id AS interim_person_id,(cycle.opened_week_index IS NOT NULL) AS cycle_open,
     cycle.unify_by_week_index
     FROM ppw_championships c
@@ -73,8 +74,8 @@ export async function readWorldAiBookingContext(
    HAVING count(*)=2 ORDER BY g.team_id LIMIT 513`,[worldId]);
  const tagTitleRows=await tx.query<{promotion_id:string;championship_id:string;team_id:string|null;
    prestige:number;booking_division:"MEN"|"WOMEN"|null;interim_team_id:string|null;cycle_open:boolean;
-   unify_by_week_index:number|null;lineal_people:string[]}>(`
-   SELECT c.promotion_id,c.championship_id,r.team_id,c.prestige,c.booking_division,
+   unify_by_week_index:number|null;lineal_people:string[];heritage_rule:HeritageRule|null}>(`
+   SELECT c.promotion_id,c.championship_id,r.team_id,c.prestige,c.booking_division,c.heritage_rule,
     interim.team_id AS interim_team_id,(cycle.opened_week_index IS NOT NULL) AS cycle_open,
     cycle.unify_by_week_index,${reignPeopleSql("r")} AS lineal_people
    FROM ppw_championships c LEFT JOIN ppw_championship_reigns r
@@ -138,6 +139,12 @@ export async function readWorldAiBookingContext(
   list.push({aId:row.a_id,bId:row.b_id,kind:"PROGRAMME",
    programmeId:row.programme_id,heat:row.heat});
   programmes.set(row.promotion_id,list);
+ }
+ const titleRules=new Map<string,Map<string,HeritageRule>>();
+ for(const title of [...titleRows,...tagTitleRows])if(title.heritage_rule){
+  let rules=titleRules.get(title.promotion_id);
+  if(!rules){rules=new Map();titleRules.set(title.promotion_id,rules);}
+  rules.set(title.championship_id,title.heritage_rule);
  }
  const championships=new Map<string,AiSinglesTitle[]>();
  const interimSingles=new Map<string,AiInterimSingles[]>();
@@ -215,7 +222,7 @@ export async function readWorldAiBookingContext(
    recentTags.set(first.promotion_id,records);
   }
  }
- return {programmes,championships,interimSingles,partners,
+ return {programmes,championships,interimSingles,titleRules,partners,
   teams:teamRows.map(r=>({teamId:r.team_id,aId:r.person_a,bId:r.person_b})),
   tagChampionships,recentSingles,recentTags};
 }

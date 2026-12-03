@@ -1,4 +1,4 @@
-import {assertTitleOpportunities} from "../src/db/tournament-title-opportunity.js";
+import {assertTitleOpportunities,settleTitleOpportunityDefences} from "../src/db/tournament-title-opportunity.js";
 import {changeInterimTitleCycle} from "../src/db/interim-championships.js";
 import {recordVerifiedMedicalAbsencesInTransaction} from "../src/db/medical-availability.js";
 import {settleCanonicalSinglesTitleContests} from "../src/db/championship-settlement.js";
@@ -88,7 +88,7 @@ test(mode==="OPPORTUNITY"?"Annual editions award a single-use title opportunity 
      facts:[{matchId:"injury",injuries:[{personId:"lineal",severity:"MAJOR",weeksOut:6}]}]});
     await tx.query(`UPDATE ppw_worlds SET week=2 WHERE world_id=$1`,[world]);
    }
-   for(const [show,week] of [[show1,openingWeek],[show2,finalWeek],...(contract?[["redemption",3] as const]:[])] as const)
+   for(const [show,week] of [[show1,openingWeek],[show2,finalWeek],...(contract?[["defence",3] as const,["redemption",4] as const]:[])] as const)
     await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,
      year,week,status,show_day,venue_id,market_id,show_name,booking_class)
      VALUES($1,$2,$3,1,$4,'DRAFT',3,'hall','market','Tournament Show','REGULAR')`,
@@ -199,25 +199,48 @@ test(mode==="OPPORTUNITY"?"Annual editions award a single-use title opportunity 
    await assert.rejects(createTournament(db.pool,{...scope,
     requestId:"duplicate",expectedRevision:completed.worldRevision,
     name:"grand   slam",division:"MEN",entrants:people,annual:true}),/already has an edition/);
+   const defender=people[1]!,challenger=people[3]!;
+   const draft=await showCardEditorAsActor(actor,world,promotion,"defence");
+   const defencematch={slotId:"defend",payload:{matchType:"SINGLES",
+    participants:[{personId:defender,contractId:"deal-"+defender},{personId:challenger,contractId:"deal-"+challenger}],
+    scriptedWinner:challenger,titleOpportunityId:tournamentId,titleOpportunityDefence:true}};
+   const defence=await saveCardEditorAsActor(actor,{worldId:world,promotionId:promotion,showId:"defence",
+    requestId:"book-defence",expectedRevision:draft.worldRevision,matches:[defencematch],runningOrder:["defend"]});
+   assert.equal(defence.status,"APPLIED");
+   await withWorldTransaction(db.pool,async tx=>{
+    await settleTitleOpportunityDefences(tx,receipt("defence",3,[{matchId:"defend",actualWinnerSide:"B"}]),
+     [{id:tournamentId,slotId:"defend",people:[defender,challenger]}]);
+    await assert.rejects(assertTitleOpportunities(tx,{...scope,showId:"redemption"},3,[opportunity]),/unavailable/);
+    await tx.query("UPDATE ppw_worlds SET week=4 WHERE world_id=$1",[world]);
+   });
+   const inherited=await readTournamentWorkspace(db.pool,scope);
+   assert.equal(inherited.tournaments[0]?.winnerPersonId,defender);
+   assert.equal(inherited.tournaments[0]?.prizeChallenge?.challengerId,challenger);
    const view=await showCardEditorAsActor(actor,world,promotion,"redemption");
-   const a=people[1]!;
+   const opener={slotId:"opener",payload:{matchType:"SINGLES",scriptedWinner:people[0],
+    participants:[0,2].map(index=>({personId:people[index],contractId:"deal-"+people[index]}))}};
+   const cashIn={slotId:"redeem",payload:{matchType:"SINGLES",
+    participants:[{personId:"lineal",contractId:"lineal-deal"},{personId:challenger,contractId:"deal-"+challenger}],
+    scriptedWinner:challenger,plannedFinish:"CLEAN_PIN",championshipId:"vacant",
+    titleOpportunityId:tournamentId,titleOpportunityAfterSlotId:"opener"}};
+   await assert.rejects(saveCardEditorAsActor(actor,{worldId:world,promotionId:promotion,showId:"redemption",
+    requestId:"wrong-order",expectedRevision:view.worldRevision,matches:[cashIn,opener],runningOrder:["redeem","opener"]}),
+   /immediately after/);
    const saved=await saveCardEditorAsActor(actor,{worldId:world,promotionId:promotion,showId:"redemption",
-    requestId:"redeem",expectedRevision:view.worldRevision,matches:[{slotId:"redeem",payload:{
-     matchType:"SINGLES",participants:[{personId:"lineal",contractId:"lineal-deal"},
-      {personId:a,contractId:"deal-"+a}],scriptedWinner:a,plannedFinish:"CLEAN_PIN",
-     championshipId:"vacant",titleOpportunityId:tournamentId
-    }}],runningOrder:["redeem"]});
+    requestId:"redeem",expectedRevision:view.worldRevision,matches:[opener,cashIn],runningOrder:["opener","redeem"]});
    assert.equal(saved.status,"APPLIED");
-   const certified=receipt("redemption",3,[{matchId:"redeem",actualWinnerSide:"B"}]);
+   const certified=receipt("redemption",4,[{matchId:"opener",actualWinnerSide:"A"},{matchId:"redeem",actualWinnerSide:"B"}]);
    await withWorldTransaction(db.pool,async tx=>{
     await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,
      resolution_id,crowd_response,receipt_json,receipt_digest)
-     VALUES($1,$2,'redemption',1,3,$3,75,'{}',repeat('a',64))`,[world,promotion,certified.resolutionId]);
+     VALUES($1,$2,'redemption',1,4,$3,75,'{}',repeat('a',64))`,[world,promotion,certified.resolutionId]);
     await tx.query(`INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,crowd_response,
-     actual_finish,actual_winner_side) VALUES($1,'redemption','redeem',0,75,'CLEAN_PIN','B')`,[world]);
+     actual_finish,actual_winner_side) VALUES($1,'redemption','opener',0,75,'CLEAN_PIN','A'),
+     ($1,'redemption','redeem',1,75,'CLEAN_PIN','B')`,[world]);
     await settleCanonicalSinglesTitleContests(tx,certified,[{slotId:"redeem",championshipId:"vacant",
-     titleOpportunityId:tournamentId,participants:["lineal",a]}]);
-    await assert.rejects(assertTitleOpportunities(tx,{...scope,showId:"another-show"},3,[opportunity]),/unavailable/);
+     titleOpportunityId:tournamentId,titleOpportunityAfterSlotId:"opener",participants:["lineal",challenger]}]);
+    await assert.rejects(assertTitleOpportunities(tx,{...scope,showId:"another-show"},4,
+     [{...opportunity,challengerId:challenger}]),/unavailable/);
     await tx.query("UPDATE ppw_worlds SET year=2,week=1 WHERE world_id=$1",[world]);
    });
    const redeemed=await readTournamentWorkspace(db.pool,scope);

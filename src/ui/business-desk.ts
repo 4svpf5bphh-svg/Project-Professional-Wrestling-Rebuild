@@ -27,6 +27,7 @@ export interface BusinessPort{
  signCommercial?(input:{requestId:string;expectedRevision:number;offerCode:string}):Promise<unknown>;
  requestBroadcastDay?(input:{requestId:string;expectedRevision:number;dealId:string;requestedDay:number}):Promise<unknown>;
  setHouseStyle?(input:{style:HouseStyle;requestId:string;expectedRevision:number}):Promise<unknown>;
+ acceptCareerMove?(input:{targetPromotionId:string;requestId:string;expectedRevision:number;acceptMove:true}):Promise<unknown>;
  setBoardMandate?(input:{objective:BoardObjective|null;requestId:string;expectedRevision:number}):Promise<unknown>;
  setSportingGoal?(input:{goal:SportingGoalKind|null;targetWeeks:number;requestId:string;expectedRevision:number}):Promise<unknown>;
  setSpendingPlan?(input:PromotionSpendingPlan&{requestId:string;expectedRevision:number}):Promise<unknown>;
@@ -89,6 +90,24 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    await refresh();
   }catch(err){error=err instanceof Error?err.message:"House style could not be saved.";}
   finally{styleBusy=false;draw();}
+ }
+ async function acceptCareerOffer(){
+  if(!view?.careerOffer||!port.acceptCareerMove||boardBusy)return;
+  const offer=view.careerOffer;
+  const consent=await confirmAction("Take control of "+offer.name+"? "+view.name+
+   " will return to AI management with its contracts, records and finances.",
+   {title:"Accept the new promotion?",confirm:"Accept career move"});
+  if(!consent||boardBusy)return;
+  boardBusy=true;error="";draw();
+  try{
+   const result=await port.acceptCareerMove({targetPromotionId:offer.promotionId,requestId:crypto.randomUUID(),
+    expectedRevision:view.worldRevision,acceptMove:true}) as {status:string};
+   if(result.status==="STALE")throw new Error("The World changed. Review the career offer again.");
+   location.hash="#/home";location.reload();
+  }catch(err){
+   error=err instanceof Error?err.message:"The career move could not be completed.";
+   boardBusy=false;draw();
+  }
  }
  async function saveBoardMandate(objective:BoardObjective|null){
   if(!view||!port.setBoardMandate||boardBusy)return;
@@ -783,6 +802,15 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     board.append(button("Withdraw mandate",()=>void saveBoardMandate(null),boardBusy));
    }
    if(board.childElementCount>1)section.append(board);
+   if(view.careerOffer){
+    const offer=el("section","ppw-business-standing-card ppw-board-mandate");
+    offer.append(el("h3","","Career offer · "+view.careerOffer.name),
+     el("p","ppw-business-muted",tierName(view.careerOffer.tier)+" promotion · Available through Week "+
+      view.careerOffer.expiresWeek));
+    if(port.acceptCareerMove&&view.phase==="OPEN")
+     offer.append(button("Review career move",()=>void acceptCareerOffer(),boardBusy));
+    section.append(offer);
+   }
    if(view.creativeIdentity){
     const identity=el("article","ppw-business-standing-card");
     identity.append(el("span","","EARNED WRESTLING IDENTITY"),

@@ -13,6 +13,7 @@ export interface BookedSinglesTitle{
  slotId:string;championshipId:string;participants:readonly string[];
  championshipContest?:InterimContestKind;
  titleOpportunityId?:string;
+ titleOpportunityAfterSlotId?:string;
 }
 export async function settleCanonicalSinglesTitleContests(
  tx:SqlRows,receipt:CompletedShowReceipt,bookings:readonly BookedSinglesTitle[],
@@ -71,6 +72,9 @@ export async function settleCanonicalSinglesTitleContests(
    cycleOpen:state.cycle_open,unifyByWeekIndex:state.unify_by_week_index},
    booking.participants.map(person=>[person]),kind,weekIndex);
   if(booking.titleOpportunityId){
+   const preceding=booking.titleOpportunityAfterSlotId;
+   if(preceding&&completed.get(preceding)?.position!==bout.position-1)
+    throw new Error("The cash-in must follow its authorised certified bout");
    const challenger=booking.participants.find(person=>person!==state.person_id);
    if(kind||!state.person_id||!challenger||booking.participants.length!==2)
     throw new Error("A title opportunity requires its winner and the reigning champion");

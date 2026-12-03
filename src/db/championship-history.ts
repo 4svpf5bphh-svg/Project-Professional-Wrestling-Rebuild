@@ -2,6 +2,7 @@
  * bounded reads. World title history is shared; contracts and finances are not.
  * Neither endpoint loads a World snapshot or reads unbounded reign histories.
  */
+import type {HeritageRule} from "../domain/championship-heritage-rule.js";
 import {activeInterimJoin,qualifyingInjurySql} from "./interim-championships.js";
 import type {TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
@@ -18,7 +19,7 @@ export interface ChampionshipCard {
  currentReignId:string|null;holderId:string|null;holderType:"PERSON"|"TEAM"|null;
  holderName:string|null;defenses:number;
  interim?:{holderName:string|null;defenses:number;unifyByWeekIndex:number|null};
- interimEligible?:boolean;
+ interimEligible?:boolean;heritageRule?:HeritageRule;
 }
 export interface ChampionshipDirectory {
  worldName:string;year:number;week:number;worldRevision:number;canEdit:boolean;
@@ -41,7 +42,7 @@ const validId=(s:string)=>typeof s==="string"&&s.length>0&&s.length<=200;
 const requireId=(s:string)=>{if(!validId(s))throw new Error("Invalid championship scope");};
 const baseSelect=(includeEligibility=false)=>`
  SELECT c.promotion_id,c.championship_id,p.name AS promotion_name,
- c.name,c.division,c.status,c.prestige,c.current_reign_id,
+ c.name,c.division,c.status,c.prestige,c.current_reign_id,c.heritage_rule,
  c.title_role,c.last_prestige_change,c.last_contest_week_index,c.defence_exempt_weeks,c.booking_division,
  r.holder_type,COALESCE(r.person_id,r.team_id) AS holder_id,
  COALESCE(person.name,team.name) AS holder_name,
@@ -76,7 +77,7 @@ type TitleRow={
  current_reign_id:string|null;holder_type:"PERSON"|"TEAM"|null;
  holder_id:string|null;holder_name:string|null;defenses:number;
  cycle_open:boolean;unify_by_week_index:number|null;
- interim_holder_name:string|null;interim_defenses:number;interim_eligible?:boolean;
+ heritage_rule:HeritageRule|null;interim_holder_name:string|null;interim_defenses:number;interim_eligible?:boolean;
 };
 const card=(r:TitleRow):ChampionshipCard=>({
  promotionId:r.promotion_id,championshipId:r.championship_id,promotionName:r.promotion_name,
@@ -91,6 +92,7 @@ const card=(r:TitleRow):ChampionshipCard=>({
  ...(r.cycle_open?{interim:{holderName:r.interim_holder_name,defenses:r.interim_defenses,
   unifyByWeekIndex:r.unify_by_week_index}}:{}),
  ...(r.interim_eligible?{interimEligible:true}:{}),
+ ...(r.heritage_rule?{heritageRule:r.heritage_rule}:{}),
 });
 /** Verify active control once; the response contains only public World history. */
 async function assertController(tx:{query<T extends Record<string,unknown>>(sql:string,

@@ -5,7 +5,7 @@ import type {CompletedShowReceipt} from "../domain/completed-show-receipt.js";
 import type {BookableMatch} from "../domain/bookable-match.js";
 import {readCanonicalMatchLayout} from "../domain/match-sides.js";
 import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
-import {roundRobinStandings,tournamentFinalBoutNo,type TournamentFormat,
+import {isTournamentBlockBout,roundRobinStandings,tournamentAdvancement,tournamentFinalBoutNo,type TournamentFormat,
  type TournamentSize} from "../domain/tournament-bracket.js";
 
 type Scope={worldId:string;promotionId:string;showId:string};
@@ -65,10 +65,10 @@ function validateReservation(scope:Scope,bout:Fixture|undefined,payload:Bookable
   bout.show_id!==null&&bout.show_id!==scope.showId||bout.earlier_open)
   throw new Error("Tournament fixture is not yet open for this card");
  verifiedSides(bout,payload);
- const block=bout.format==="ROUND_ROBIN";
+ const block=isTournamentBlockBout(bout.format,bout.bout_no);
  if(payload.tournamentFormat!==undefined&&payload.tournamentFormat!==bout.format)
   throw new Error("Tournament format differs from the certified draw");
- const final=!block&&bout.bout_no===tournamentFinalBoutNo(bout.entrants_count);
+ const final=!block&&bout.bout_no===tournamentFinalBoutNo(bout.entrants_count,bout.format);
  const interimPrize=final&&bout.interim_prize_valid;
  const titlePrize=final&&!bout.contract_prize&&(bout.interim_prize_opened_week===null||interimPrize)?
   bout.championship_id??undefined:undefined;
@@ -130,19 +130,34 @@ export async function settleCertifiedTournamentBouts(tx:SqlRows,receipt:Complete
  if(!rows.length)return {settled:0};
  if(rows.length>4)throw new Error("Too many certified tournament matches");
  const week=(receipt.year-1)*52+receipt.week-1;
- const outcomes=rows.map(bout=>{
+ const replays:{boutNo:number;slotId:string}[]=[];
+ const outcomes=rows.flatMap(bout=>{
   const result=receipt.matches.find(m=>m.matchId===bout.slot_id);
   if(!result)throw new Error("Tournament fixture missing certified match result");
   const sides=verifiedSides(bout,bout.payload);
   const winner=result.actualWinnerSide===null?null:sides.get(result.actualWinnerSide);
   const noContest=winner===null&&result.actualFinish==="INJURY_STOPPAGE";
-  if(winner===undefined||winner===null&&(bout.format!=="ROUND_ROBIN"||
-   !(noContest||result.actualFinish==="TIME_LIMIT_DRAW")))
+  const block=isTournamentBlockBout(bout.format,bout.bout_no);
+  if(noContest&&!block){
+   replays.push({boutNo:bout.bout_no,slotId:bout.slot_id!});
+   return [];
+  }
+  if(winner===undefined||winner===null&&(!block||!(noContest||result.actualFinish==="TIME_LIMIT_DRAW")))
    throw new Error("Tournament fixture missing its certified decision");
-  return {tournament_id:bout.tournament_id,bout_no:bout.bout_no,
+  return [{tournament_id:bout.tournament_id,bout_no:bout.bout_no,
    person:bout.format==="TAG_ELIMINATION"?null:winner,
-   team:bout.format==="TAG_ELIMINATION"?winner:null,no_contest:noContest};
+   team:bout.format==="TAG_ELIMINATION"?winner:null,no_contest:noContest}];
  });
+ if(replays.length)await tx.query(`
+  WITH archived AS (
+   INSERT INTO ppw_tournament_inconclusive_bouts(world_id,promotion_id,tournament_id,bout_no,show_id,slot_id)
+   SELECT $1,$2,$4,p."boutNo",$3,p."slotId"
+   FROM jsonb_to_recordset($5::jsonb) p("boutNo" smallint,"slotId" text)
+   RETURNING bout_no
+  )
+  UPDATE ppw_tournament_bouts b SET show_id=NULL,slot_id=NULL FROM archived
+  WHERE (b.world_id,b.promotion_id,b.tournament_id,b.bout_no)=($1,$2,$4,archived.bout_no)
+   AND b.show_id=$3 AND b.resolved_week_index IS NULL`,[...params,rows[0]!.tournament_id,JSON.stringify(replays)]);
  const updated=await tx.query<{bout_no:number}>(`
   UPDATE ppw_tournament_bouts b SET winner_person_id=x.person,winner_team_id=x.team,
    resolved_week_index=$4,no_contest=x.no_contest
@@ -151,9 +166,10 @@ export async function settleCertifiedTournamentBouts(tx:SqlRows,receipt:Complete
   WHERE b.world_id=$1 AND b.promotion_id=$2 AND b.show_id=$3
    AND b.tournament_id=x.tournament_id AND b.bout_no=x.bout_no AND b.resolved_week_index IS NULL
   RETURNING b.bout_no`,[...params,week,JSON.stringify(outcomes)]);
- if(updated.length!==rows.length)throw new Error("Tournament result already certified");
+ if(updated.length!==outcomes.length)throw new Error("Tournament result already certified");
 
- const block=rows[0]!.format==="ROUND_ROBIN";
+ const format=rows[0]!.format;
+ const block=format==="ROUND_ROBIN"||format==="TWO_BLOCKS"&&rows[0]!.bout_no<=12;
  const tournamentId=rows[0]!.tournament_id;
  if(rows.some(row=>row.tournament_id!==tournamentId))
   throw new Error("A show cannot settle fixtures for two active tournaments");
@@ -162,37 +178,52 @@ export async function settleCertifiedTournamentBouts(tx:SqlRows,receipt:Complete
    resolved_week_index:number|null;no_contest:boolean}>(`
    SELECT person_a,person_b,winner_person_id,resolved_week_index,no_contest
    FROM ppw_tournament_bouts WHERE world_id=$1 AND promotion_id=$2 AND tournament_id=$3
-   ORDER BY bout_no LIMIT 16`,[receipt.worldId,receipt.promotionId,tournamentId]);
+   AND ($4::boolean=false OR bout_no<=12)
+   ORDER BY bout_no LIMIT 16`,[receipt.worldId,receipt.promotionId,tournamentId,format==="TWO_BLOCKS"]);
   const seeding=rows[0]!.seed_order??[];
-  if(fixtures.length!==seeding.length*(seeding.length-1)/2)
+  if(fixtures.length!==(format==="TWO_BLOCKS"?12:seeding.length*(seeding.length-1)/2))
    throw new Error("Missing round-robin fixtures");
   if(fixtures.every(f=>f.resolved_week_index!==null)){
-   const champion=roundRobinStandings(seeding,fixtures.map(f=>({
+   const results=fixtures.map(f=>({
     a:f.person_a,b:f.person_b,winner:f.winner_person_id,complete:true,noContest:f.no_contest
-   })))[0]!;
+   }));
+   if(format==="TWO_BLOCKS"){
+    const a=roundRobinStandings(seeding.slice(0,4),results.slice(0,6));
+    const b=roundRobinStandings(seeding.slice(4),results.slice(6));
+    await tx.query(`
+     UPDATE ppw_tournament_bouts fixture SET person_a=pair.a,person_b=pair.b
+     FROM unnest($4::smallint[],$5::text[],$6::text[]) pair(bout,a,b)
+     WHERE (fixture.world_id,fixture.promotion_id,fixture.tournament_id,fixture.bout_no)=($1,$2,$3,pair.bout)
+      AND fixture.person_a IS NULL`,
+     [receipt.worldId,receipt.promotionId,tournamentId,[13,14],[a[0]!.id,b[0]!.id],[b[1]!.id,a[1]!.id]]);
+    return {settled:rows.length};
+   }
+   const champion=roundRobinStandings(seeding,results)[0]!;
    await completeTournament(tx,receipt,tournamentId,champion.id,null,rows.at(-1)!.bout_no);
   }
   return {settled:rows.length};
  }
- const final=outcomes.find(f=>f.bout_no===tournamentFinalBoutNo(rows[0]!.entrants_count));
+ const final=outcomes.find(f=>f.bout_no===tournamentFinalBoutNo(rows[0]!.entrants_count,format));
  if(final){
   await completeTournament(tx,receipt,tournamentId,final.person,final.team,final.bout_no);
  }else{
   await tx.query(`
    UPDATE ppw_tournament_bouts next SET person_a=a.winner_person_id,
     person_b=b.winner_person_id,team_a=a.winner_team_id,team_b=b.winner_team_id
-   FROM (VALUES(4,1,2,3),(8,1,2,5),(8,3,4,6),(8,5,6,7))
-    AS path(size,first_bout,second_bout,next_bout),ppw_tournaments t,
+   FROM unnest($4::smallint[],$5::smallint[],$6::smallint[])
+    AS path(first_bout,second_bout,next_bout),ppw_tournaments t,
     ppw_tournament_bouts a,ppw_tournament_bouts b
    WHERE next.world_id=$1 AND next.promotion_id=$2 AND next.tournament_id=$3
     AND next.bout_no=path.next_bout AND next.person_a IS NULL AND next.team_a IS NULL
     AND (t.world_id,t.promotion_id,t.tournament_id)=(next.world_id,next.promotion_id,next.tournament_id)
-    AND t.status='ACTIVE' AND t.entrants_count=path.size
+    AND t.status='ACTIVE'
     AND (a.world_id,a.promotion_id,a.tournament_id)=(next.world_id,next.promotion_id,next.tournament_id)
     AND a.bout_no=path.first_bout AND a.resolved_week_index IS NOT NULL
     AND (b.world_id,b.promotion_id,b.tournament_id)=(next.world_id,next.promotion_id,next.tournament_id)
     AND b.bout_no=path.second_bout AND b.resolved_week_index IS NOT NULL`,
-    [receipt.worldId,receipt.promotionId,tournamentId]);
+    [receipt.worldId,receipt.promotionId,tournamentId,
+     ...(format==="TWO_BLOCKS"?[[13],[14],[15]]:[0,1,2].map(position=>
+      tournamentAdvancement(rows[0]!.entrants_count).map(path=>path[position])))]);
  }
  return {settled:rows.length};
 }

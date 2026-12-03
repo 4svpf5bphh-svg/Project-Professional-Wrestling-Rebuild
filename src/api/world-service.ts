@@ -1,4 +1,5 @@
 import {setPromotionHouseStyle} from "../db/promotion-house-style.js";
+import {acceptCareerMove} from "../db/voluntary-career-moves.js";
 import {changeDojoPlace,readDevelopmentalDojo} from "../db/developmental-dojo.js";
 import {setBoardMandate,type BoardObjective} from "../db/board-seasons.js";
 import {setSportingGoal,type SportingGoalKind} from "../db/promotion-sporting-goals.js";
@@ -21,7 +22,7 @@ import {readTagTeamWorkspace,createTagTeam,nameTagTeam,createTrio,
  from "../db/tag-team-workspace.js";
 import {readChampionshipDirectory,readChampionshipHistory,type ReignCursor}
  from "../db/championship-history.js";
-import {createPromotionChampionship,type CreateChampionshipInput}
+import {setChampionshipHeritageRule,createPromotionChampionship,type CreateChampionshipInput}
  from "../db/championship-management.js";
 import type { TransactionPool } from "../db/transaction.js";
 import {readCompletedShowView} from "../db/show-results-view.js";
@@ -120,6 +121,12 @@ export async function changeDojoAsActor(context:WorldApiContext,
  validate(context.actor.playerId,"actor");validateMutation(input);
  validate(input.promotionId,"promotion");validate(input.personId,"wrestler");
  return changeDojoPlace(context.pool,{...input,playerId:context.actor.playerId});
+}
+export async function acceptCareerMoveAsActor(context:WorldApiContext,
+ input:Omit<Parameters<typeof acceptCareerMove>[1],"playerId">){
+ validate(context.actor.playerId,"actor");validateMutation(input);
+ validate(input.promotionId,"promotion");validate(input.targetPromotionId,"offered promotion");
+ return acceptCareerMove(context.pool,{...input,playerId:context.actor.playerId});
 }
 export async function setBoardMandateAsActor(context:WorldApiContext,input:{
  worldId:string;promotionId:string;requestId:string;expectedRevision:number;objective:BoardObjective|null;
@@ -665,6 +672,12 @@ export async function createChampionshipAsActor(context:WorldApiContext,
  validate(context.actor.playerId,"actor");validateMutation(input);
  validate(input.promotionId,"promotion");
  return createPromotionChampionship(context.pool,{...input,playerId:context.actor.playerId});
+}
+export async function setChampionshipHeritageAsActor(context:WorldApiContext,
+ input:Omit<Parameters<typeof setChampionshipHeritageRule>[1],"playerId">){
+ validate(context.actor.playerId,"actor");validateMutation(input);
+ validate(input.promotionId,"promotion");validate(input.championshipId,"championship");
+ return setChampionshipHeritageRule(context.pool,{...input,playerId:context.actor.playerId});
 }
 export async function vacateChampionshipAsActor(context:WorldApiContext,
  input:Omit<VacateChampionshipInput,"playerId">){

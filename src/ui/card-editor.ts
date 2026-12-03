@@ -27,7 +27,8 @@ import {createChoiceDialog} from "./choice-dialog.js";
 import {createWrestlerCard} from "./wrestler-card.js";
 import {createTalentFilterFrame} from "./talent-filter-controls.js";
 import {SEGMENT_BOOKING_RULES} from "../domain/segment-booking.js";
-import {tournamentBoutLabel,type TournamentBoutNo} from "../domain/tournament-bracket.js";
+import {HERITAGE_RULES} from "../domain/championship-heritage-rule.js";
+import {isTournamentBlockBout,tournamentBoutLabel,type TournamentBoutNo} from "../domain/tournament-bracket.js";
 import {matchCastingReadiness,matchCastStageReadiness,angleCastingReadiness,angleCastStageReadiness,reservedPickerPeople} from "./card-booking-readiness.js";
 import {confirmAction} from "./confirm-action.js";
 import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
@@ -91,7 +92,7 @@ export interface CardEditorPort{
  /** One-shot dossier route. Must re-check signed rights for the selected show. */
  focusWrestler?:{personId:string;name:string;promiseSlot?:"MATCH"|"ANGLE"};
  focusTitleChallenge?:{championshipId:string;holderId:string;holderName:string;
-  challengerId:string;challengerName:string;source?:"PROMISE";titleOpportunityId?:string};
+  challengerId:string;challengerName:string;source?:"PROMISE";titleOpportunityId?:string;titleOpportunityDefence?:true};
  talent(search:string,cursor:TalentPage["cursor"]):Promise<TalentPage>;
  save(input:{requestId:string;expectedRevision:number;
   matches:{slotId:string;payload:unknown;programmeId?:string|null}[];
@@ -731,7 +732,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   try{
    const title=view.championships.find(t=>
     t.championshipId===focus.championshipId&&t.division==="SINGLES");
-   if(!title||title.vacant||title.holderId!==focus.holderId){
+   if(!title||!focus.titleOpportunityDefence&&(title.vacant||title.holderId!==focus.holderId)){
     error="The championship holder changed. Reopen My Champions to "+
      "check the real current challenger and title status.";
     return;
@@ -765,7 +766,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    let match=newEditorMatch(id,"SINGLES");
    match=assignPerformer(match,0,0,{personId:champ.personId,contractId:champ.contractId});
    match=assignPerformer(match,1,0,{personId:challenger.personId,contractId:challenger.contractId});
-   matches.set(id,{...match,championshipId:focus.championshipId,titleOpportunityId:focus.titleOpportunityId});
+   matches.set(id,{...match,championshipId:focus.titleOpportunityDefence?undefined:focus.championshipId,
+    titleOpportunityId:focus.titleOpportunityId,titleOpportunityDefence:focus.titleOpportunityDefence});
    guidedPickerSlots.add(id);
    focusedChallenge=null;order.push(id);expanded=id;
    slotBookingSteps.set(id,"CAST");resetGuideScroll=true;startWizard(id);
@@ -1619,8 +1621,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const row=el("div","ppw-card-tournament-fixture");
     const label=el("div","ppw-card-tournament-names");
     const sides=bout.teams?.map(team=>team.members)??[[bout.personA],[bout.personB]];
-    label.append(el("small","",bout.tournamentName+" · "+(bout.round?
-     "Block round "+bout.round:tournamentBoutLabel(bout.entrantsCount,bout.boutNo))),
+    label.append(el("small","",bout.tournamentName+" · "+(bout.round&&bout.format==="ROUND_ROBIN"?
+     "Block round "+bout.round:tournamentBoutLabel(bout.entrantsCount,bout.boutNo,bout.format))),
      el("strong","",(bout.teams?.map(team=>team.name)??[bout.personA.name,bout.personB.name]).join(" vs ")));
     row.append(label,button("Book bout",()=>{
      const people=new Set(sides.flat().map(person=>person.personId));
@@ -1901,6 +1903,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        m.championshipContest==="UNIFICATION"?"Title unification":"Title match";
       facts.append(el("span","",stakes+" · "+(title?.name??"Championship")));
      }
+     if(m.titleOpportunityDefence)facts.append(el("span","","Title opportunity defence"));
+     if(m.titleOpportunityAfterSlotId)facts.append(el("span","","Post-match cash-in"));
      if(m.tournamentId)facts.append(el("span","","Tournament bout"));
       const storyIds=m.programmeId?[m.programmeId]:savedStories.get(slotId)??[];
       for(const storyId of storyIds){
@@ -2228,7 +2232,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       b.tournamentId===m.tournamentId&&b.boutNo===m.tournamentBoutNo);
      const tag=el("div","ppw-tournament-match-note");
      tag.append(el("strong","","Tournament · "+(bracket?.tournamentName??"Bracket")+
-      " · "+(bracket?.round?"Block round "+bracket.round:tournamentBoutLabel(bracket?.entrantsCount??4,m.tournamentBoutNo??0))),
+      " · "+(bracket?.round&&bracket.format==="ROUND_ROBIN"?"Block round "+bracket.round:tournamentBoutLabel(bracket?.entrantsCount??4,m.tournamentBoutNo??0,bracket?.format))),
       el("small","","The wrestlers must match the bracket; the selected winner remains yours to script."));
      if(mutable())tag.append(button("Make this a regular match",()=>{
       edit(m,{tournamentId:undefined,tournamentBoutNo:undefined,tournamentFormat:undefined,
@@ -2362,7 +2366,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     controls.append(field("Finish",selector(m.plannedFinish,
      permittedStipulationFinishes(m.stipulation??"STANDARD",simFormat,{
       elimination:m.elimination,tournament:Boolean(m.tournamentId),
-      block:m.tournamentFormat==="ROUND_ROBIN",
+      block:isTournamentBlockBout(m.tournamentFormat,m.tournamentBoutNo),
      }).map(x=>[x,nice(x)]),
       v=>{
        if(v===m.plannedFinish)return;
@@ -2427,6 +2431,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
          ...(c.interim.unificationOpen&&c.interim.holderName?
           [[JSON.stringify(["UNIFICATION",c.championshipId]),c.name+" · Unification"] as [string,string]]:[])];
        })];
+     const rule=view.championships.find(title=>title.championshipId===m.championshipId)?.heritageRule;
+     if(rule)controls.append(el("p","ppw-booking-hint",HERITAGE_RULES[rule].description));
      const titleChoice=m.championshipContest?JSON.stringify([m.championshipContest,m.championshipId]):
       m.championshipId??"";
      controls.append(createChoiceDialog("Championship",titleChoice,
@@ -2434,15 +2440,24 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       value=>{
        const title=view!.championships.find(c=>c.championshipId===value);
        if(!value||title)edit(m,{championshipId:value||undefined,championshipContest:undefined,
-        titleOpportunityId:value===m.championshipId?m.titleOpportunityId:undefined});
+        titleOpportunityId:value===m.championshipId?m.titleOpportunityId:undefined,
+        titleOpportunityDefence:value?undefined:m.titleOpportunityDefence,
+        titleOpportunityAfterSlotId:value===m.championshipId?m.titleOpportunityAfterSlotId:undefined});
        else{
         const [championshipContest,championshipId]=JSON.parse(value) as ["INTERIM"|"UNIFICATION",string];
-        edit(m,{championshipContest,championshipId,titleOpportunityId:undefined});
+        edit(m,{championshipContest,championshipId,titleOpportunityId:undefined,titleOpportunityDefence:undefined,titleOpportunityAfterSlotId:undefined});
        }
       },!mutable()));
     }else if(m.championshipId){
      controls.append(el("p","ppw-alert ppw-error",
       "Championships require 2–4 singles wrestlers or teams of two in a tag match. Remove the title before saving."));
+    }
+    if(m.titleOpportunityId&&!m.titleOpportunityDefence){
+     const previous=order[order.indexOf(m.slotId)-1];
+     if(previous&&matches.has(previous))controls.append(createChoiceDialog("Opportunity timing",
+      m.titleOpportunityAfterSlotId??"",[{value:"",label:"Announced title match"},
+       {value:previous,label:"Cash in after the preceding match"}],
+      value=>edit(m,{titleOpportunityAfterSlotId:value||undefined}),!mutable()));
     }
     controls.append(field("Minutes",numberField(m.plannedLengthMinutes,
      stipulationMinimumMinutes(m.stipulation??"STANDARD"),60,

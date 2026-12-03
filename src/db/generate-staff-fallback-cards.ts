@@ -811,7 +811,10 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           showId:string;slotId:string;position:number;kind:"MATCH"|"SEGMENT";
           payload:Record<string,unknown>;programmeId?:string;payoff?:ProgrammePayoff;
         }>(show=>show.matches?
-          [...show.matches.map((match,index)=>({
+          [...show.matches.map((match,index)=>{
+            const rule=match.championshipId?context?.titleRules.get(show.promotionId)?.get(match.championshipId):null;
+            const finish=rule==="TIMED_PURE"&&match.plannedFinish==="PROTECTED_FINISH"?"CLEAN_PIN":match.plannedFinish;
+            return ({
             showId:show.showId,slotId:"ai-"+(match.matchType==="TAG"?"tag":"singles")+"-"+
               String(index+1).padStart(2,"0"),
             kind:"MATCH" as const,programmeId:match.programmeId,payoff:match.creativePayoff,
@@ -821,15 +824,16 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
               ...(match.sides?{family:match.family??"TEAMS",sides:match.sides,
                 scriptedWinnerSide:match.scriptedWinnerSide}:{}),
               bookingDivision:match.bookingDivision,intent:match.intent,
-              plannedFinish:match.plannedFinish,
-              plannedLengthMinutes:match.plannedLengthMinutes,
+              plannedFinish:finish,
+              plannedLengthMinutes:rule==="TIMED_PURE"?Math.min(20,match.plannedLengthMinutes):match.plannedLengthMinutes,
+              ...(rule==="HARDCORE"?{stipulation:"HARDCORE"}:{}),
               mainEvent:match.mainEvent,
               ...(match.programmeId?{programmeId:match.programmeId}:{}),
               ...(match.supportingProgrammeId?{supportingProgrammeId:match.supportingProgrammeId}:{}),
               ...(match.championshipId?{championshipId:match.championshipId}:{}),
               ...(match.championshipContest?{championshipContest:match.championshipContest}:{}),
             },
-          })),...(show.angle?[{showId:show.showId,slotId:show.angle.payload.slotId,
+          });}),...(show.angle?[{showId:show.showId,slotId:show.angle.payload.slotId,
             position:show.angle.payload.position,kind:"SEGMENT" as const,programmeId:show.angle.programmeId,
             payoff:show.angle.payoff,payload:{...show.angle.payload,scriptedBy:"AI_WORLD_BOOKER"}}]:[]),
             ...(show.incidentPromo?[{showId:show.showId,slotId:show.incidentPromo.slotId,
