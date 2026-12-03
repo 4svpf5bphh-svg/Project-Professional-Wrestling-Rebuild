@@ -229,6 +229,11 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   await page.getByLabel("Rival promotion").selectOption(rivalPromotionId);
   await page.getByRole("button",{name:"Compare season"}).click();
   await expect(page.getByRole("heading",{name:/Crown Wrestling vs Atlas Wrestling/})).toBeVisible();
+  const previousViewport=page.viewportSize()!;
+  await page.setViewportSize({width:320,height:previousViewport.height});
+  const rivalPicker=page.getByLabel("Rival promotion");
+  expect((await rivalPicker.boundingBox())!.width).toBeGreaterThan(170);
+  await page.setViewportSize(previousViewport);
   await capture(page,"pc5-rivalry",page.locator(".ppw-rivalry-ledger"));
   await go("news");
   const specialIssue=page.getByText("Unification special",{exact:true}).first();
