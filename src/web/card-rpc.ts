@@ -27,7 +27,7 @@ import {calendarAsActor,upsertCalendarAsActor,archiveCalendarAsActor,
  workingConnectionsAsActor,stableChoicesAsActor,stableWorkspaceAsActor,createStableAsActor,addStableMemberAsActor,
  removeStableMemberAsActor,disbandStableAsActor,
  programmeWorkspaceAsActor,startProgrammeAsActor,endProgrammeAsActor,programmeFinaleAsActor,programmeDirectionAsActor,programmeCreativeIntentAsActor,standingCreativeAgreementAsActor,
- completedShowAsActor,completedShowArchiveAsActor,publicCompletedShowAsActor,championshipsAsActor,createChampionshipAsActor,vacateChampionshipAsActor,tournamentsAsActor,createTournamentAsActor,cancelTournamentAsActor,replaceTournamentEntrantAsActor,championshipHistoryAsActor,showCardEditorAsActor,cardTalentAsActor,saveCardEditorAsActor,requestMatchConsentAsActor,markPreparedShowReadyAsActor} from "../api/world-service.js";
+ completedShowAsActor,completedShowArchiveAsActor,publicCompletedShowAsActor,championshipsAsActor,createChampionshipAsActor,vacateChampionshipAsActor,changeInterimTitleAsActor,tournamentsAsActor,createTournamentAsActor,cancelTournamentAsActor,replaceTournamentEntrantAsActor,championshipHistoryAsActor,showCardEditorAsActor,cardTalentAsActor,saveCardEditorAsActor,requestMatchConsentAsActor,markPreparedShowReadyAsActor} from "../api/world-service.js";
 
 /** Framework-independent authenticated RPC router. Caller must verify the session,
  * origin, CSRF and request size before invoking. Browser-supplied actor IDs are ignored.
@@ -269,6 +269,11 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   outgoingId:id("outgoingId"),incomingId:id("incomingId")});
  if(method==="cancelTournament")return cancelTournamentAsActor(context,{
   worldId,promotionId,requestId,expectedRevision,tournamentId:id("tournamentId")});
+ if(method==="changeInterimTitle"){
+  if(p.action!=="OPEN"&&p.action!=="CANCEL")throw new Error("Choose an interim championship action");
+  return changeInterimTitleAsActor(context,{worldId,promotionId,requestId,expectedRevision,
+   championshipId:id("championshipId"),action:p.action});
+ }
  if(method==="vacateChampionship"){
   const reason=titleVacancyReasons.find(reason=>reason===p.reason);
   if(!reason)throw new Error("Choose why the reign is ending");

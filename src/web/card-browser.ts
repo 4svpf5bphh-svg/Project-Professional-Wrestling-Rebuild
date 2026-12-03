@@ -208,6 +208,7 @@ export async function mountChampionshipsPage(root:HTMLElement,scope:Scope,
   createChampionship:({requestId,expectedRevision,name,kind})=>
    call("createChampionship",{requestId,expectedRevision,name,kind}),
   vacateChampionship:input=>call("vacateChampionship",input),
+  changeInterimTitle:input=>call("changeInterimTitle",input),
   loadTournaments:tournamentId=>call("tournaments",tournamentId?{tournamentId}:{}),
   createTournament:input=>call("createTournament",input),
   replaceEntrant:input=>call("replaceTournamentEntrant",input),

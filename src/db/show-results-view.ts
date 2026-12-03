@@ -268,7 +268,9 @@ export async function readCompletedShowView(
   // career injuries share a single indexed scan; no per-bout round-trips.
   const falloutRows=receipt.matches.length?await tx.query<RecordedMatchFalloutRow>(`
    SELECT m.match_id,e.evidence_json,
-    championship.name AS championship_name,cc.title_changed,
+    CASE cc.contest_kind WHEN 'INTERIM' THEN 'Interim '||championship.name
+     WHEN 'UNIFICATION' THEN championship.name||' Unification' ELSE championship.name END AS championship_name,
+    cc.title_changed,
     cc.championship_id,championship.division AS championship_division,
     COALESCE(winner.name,winner_team.name) AS title_winner_name,
     COALESCE(prior_person.name,prior_team.name) AS title_prior_holder_name,

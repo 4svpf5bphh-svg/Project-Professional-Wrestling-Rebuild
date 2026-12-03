@@ -38,6 +38,15 @@ export async function vacatePromotionChampionship(pool:TransactionPool,input:Vac
      UPDATE ppw_championships c SET current_reign_id=NULL
      FROM closing WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.championship_id=$3
      RETURNING closing.*
+    ), cycle AS (
+     UPDATE ppw_interim_title_cycles i SET closed_week_index=(v.year-1)*52+v.week-1,
+      close_reason='LINEAL_VACANCY' FROM vacant v
+     WHERE (i.world_id,i.promotion_id,i.championship_id)=($1,$2,$3) AND i.closed_week_index IS NULL
+     RETURNING i.interim_reign_id,i.closed_week_index
+    ), interim_ended AS (
+     UPDATE ppw_championship_reigns r SET status='ENDED',ended_week_index=cycle.closed_week_index
+     FROM cycle WHERE (r.world_id,r.promotion_id,r.championship_id,r.reign_id)=($1,$2,$3,cycle.interim_reign_id)
+      AND r.status='ACTIVE'
     )
     INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
     SELECT $1,year,week,'CHAMPIONSHIP_VACATED',jsonb_build_object(

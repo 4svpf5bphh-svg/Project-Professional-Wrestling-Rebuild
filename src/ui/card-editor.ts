@@ -1897,7 +1897,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      if(winner)facts.append(el("span","","Planned winner · "+winner));
      if(m.championshipId){
       const title=view.championships.find(c=>c.championshipId===m.championshipId);
-      facts.append(el("span","","Title match · "+(title?.name??"Championship")));
+      const stakes=m.championshipContest==="INTERIM"?"Interim title":
+       m.championshipContest==="UNIFICATION"?"Title unification":"Title match";
+      facts.append(el("span","",stakes+" · "+(title?.name??"Championship")));
      }
      if(m.tournamentId)facts.append(el("span","","Tournament bout"));
       const storyIds=m.programmeId?[m.programmeId]:savedStories.get(slotId)??[];
@@ -2416,11 +2418,27 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         return !c.bookingDivision||!people.length||
          picked.size===1&&picked.has(c.bookingDivision);
        })
-       .map(c=>[c.championshipId,c.name+
-        (c.vacant?" · VACANT":c.holderName?" · "+c.holderName:"")] as [string,string])];
-     controls.append(createChoiceDialog("Championship",m.championshipId??"",
+       .flatMap((c):[string,string][]=>{
+        if(!c.interim)return [[c.championshipId,c.name+
+         (c.vacant?" · VACANT":c.holderName?" · "+c.holderName:"")]];
+        if(!c.interim.currentWeek||m.teams.length!==2||m.elimination)return [];
+        return [[JSON.stringify(["INTERIM",c.championshipId]),"Interim "+c.name+
+         " · "+(c.interim.holderName??"Vacant")],
+         ...(c.interim.unificationOpen&&c.interim.holderName?
+          [[JSON.stringify(["UNIFICATION",c.championshipId]),c.name+" · Unification"] as [string,string]]:[])];
+       })];
+     const titleChoice=m.championshipContest?JSON.stringify([m.championshipContest,m.championshipId]):
+      m.championshipId??"";
+     controls.append(createChoiceDialog("Championship",titleChoice,
       choices.map(([value,label])=>({value,label})),
-      value=>edit(m,{championshipId:value||undefined}),!mutable()));
+      value=>{
+       const title=view!.championships.find(c=>c.championshipId===value);
+       if(!value||title)edit(m,{championshipId:value||undefined,championshipContest:undefined});
+       else{
+        const [championshipContest,championshipId]=JSON.parse(value) as ["INTERIM"|"UNIFICATION",string];
+        edit(m,{championshipContest,championshipId});
+       }
+      },!mutable()));
     }else if(m.championshipId){
      controls.append(el("p","ppw-alert ppw-error",
       "Championships require 2–4 singles wrestlers or teams of two in a tag match. Remove the title before saving."));

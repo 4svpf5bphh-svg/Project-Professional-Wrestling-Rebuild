@@ -40,14 +40,23 @@ export async function markPreparedShowReady(pool:TransactionPool,input:MarkPrepa
       );
       if(control.length!==1)throw new Error("Show is not an editable draft in the advance booking window");
       const draft=control[0]!;
-      const slots=await tx.query<{slot_id:string;position:number;kind:string;payload:unknown}>(
-        `SELECT slot_id,position,kind,payload FROM ppw_card_slots
-          WHERE world_id=$1 AND draft_id=$2 ORDER BY position LIMIT 101`,
-        [input.worldId,input.showId],
+      const slots=await tx.query<{slot_id:string;position:number;kind:string;payload:unknown;invalid_interim_stakes:boolean}>(
+        `SELECT s.slot_id,s.position,s.kind,s.payload,
+          s.kind='MATCH' AND s.payload->>'championshipId' IS NOT NULL AND
+           ((s.payload->>'championshipContest' IS NOT NULL) IS DISTINCT FROM EXISTS(
+            SELECT FROM ppw_interim_title_cycles i WHERE
+             (i.world_id,i.promotion_id,i.championship_id)=($1,$3,s.payload->>'championshipId')
+             AND i.closed_week_index IS NULL
+           )) AS invalid_interim_stakes
+          FROM ppw_card_slots s WHERE world_id=$1 AND draft_id=$2 ORDER BY position LIMIT 101`,
+        [input.worldId,input.showId,input.promotionId],
       );
+      if(slots.some(s=>s.invalid_interim_stakes))
+       throw new Error("The title stakes have changed. Review and save this match before confirming the card.");
       const evidence:ReadyDraftEvidence={
         worldId:input.worldId,promotionId:input.promotionId,showId:input.showId,
-        year:draft.year,week:draft.week,day:draft.show_day,venueId:draft.venue_id,slots,
+        year:draft.year,week:draft.week,day:draft.show_day,venueId:draft.venue_id,
+        slots:slots.map(({slot_id,position,kind,payload})=>({slot_id,position,kind,payload})),
       };
       const bad=validatePreparedDraft(evidence);
       if(bad)throw new Error("Prepared show is incomplete: "+bad);

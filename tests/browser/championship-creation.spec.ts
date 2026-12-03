@@ -49,3 +49,51 @@ test("320px My Championships can create independent women's and secondary titles
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
   .toBeLessThanOrEqual(1);
 });
+
+for(const width of [320,390,430,1280]){
+ test(`Championships show the lineal and interim holders at ${width}px`,async({page},info)=>{
+  await page.setViewportSize({width,height:820});
+  let active=false;
+  const title={promotionId:"chaotic",championshipId:"territory",name:"Territory Championship",
+   promotionName:"Chaotic Wrestling Alliance",division:"SINGLES",
+   status:"ACTIVE",prestige:65,currentReignId:"lineal",holderId:"lineal-holder",
+   holderType:"PERSON",holderName:"The Lineal Champion",defenses:3};
+  await page.route("**/api/session",r=>r.fulfill({json:session}));
+  await page.route("**/api/card",r=>{
+   const p=r.request().postDataJSON();
+   switch(p.method){
+    case "championships":
+     return r.fulfill({json:{worldName:"PPW World",year:1,week:15,worldRevision:active?8:7,
+      canEdit:true,viewerPromotionId:"chaotic",titles:[{...title,...(active?{
+       interim:{holderName:"The Interim Champion",defenses:2,unifyByWeekIndex:19}
+      }:{interimEligible:true})}]}});
+    case "changeInterimTitle":
+     expect(p).toMatchObject({expectedRevision:7,championshipId:"territory",action:"OPEN"});
+     active=true;
+     return r.fulfill({json:{status:"APPLIED",revision:8}});
+    case "championshipHistory":
+     return r.fulfill({json:{championship:title,nextCursor:null,reigns:active?[
+      {reignId:"interim",holderId:"interim-holder",holderType:"PERSON",
+       holderName:"The Interim Champion",status:"ACTIVE",startWeekIndex:13,endedWeekIndex:null,
+       defenses:2,isCurrent:false,reignKind:"INTERIM"},
+      {reignId:"lineal",holderId:"lineal-holder",holderType:"PERSON",
+       holderName:"The Lineal Champion",status:"ACTIVE",startWeekIndex:10,endedWeekIndex:null,
+       defenses:3,isCurrent:true}
+     ]:[]}});
+    default:return r.fulfill({json:{}});
+   }
+  });
+  await page.goto("/#/championships");
+  await page.locator("summary").filter({hasText:"Territory Championship"}).click();
+  await page.getByRole("button",{name:"Open interim championship",exact:true}).click();
+  const dialogue=page.getByRole("dialog");
+  await expect(dialogue).toBeVisible();
+  await dialogue.getByRole("button",{name:"Open interim championship",exact:true}).click();
+  await expect(page.locator(".ppw-belt-reign-title")).toHaveText("LINEAL CHAMPION");
+  await expect(page.getByRole("heading",{name:"Interim championship",exact:true})).toBeVisible();
+  await expect(page.getByText("Unification window through", {exact:false})).toBeVisible();
+  await expect(page.locator(".ppw-title-reign-state").getByText("INTERIM CHAMPION",{exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+  await page.screenshot({path:info.outputPath("interim-championship-"+width+".png"),fullPage:true});
+ });
+}

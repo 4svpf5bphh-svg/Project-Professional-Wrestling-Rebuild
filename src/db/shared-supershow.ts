@@ -159,7 +159,10 @@ async function sharedTitlesForScripts(tx:SqlRows,world:string,scripts:readonly J
   JOIN ppw_championships c ON c.world_id=$1 AND c.promotion_id=requested.promotion_id
    AND c.championship_id=requested.championship_id AND c.status='ACTIVE' AND c.division IN ('SINGLES','TAG')
   LEFT JOIN ppw_championship_reigns r ON r.world_id=c.world_id AND r.promotion_id=c.promotion_id
-   AND r.championship_id=c.championship_id AND r.reign_id=c.current_reign_id AND r.status='ACTIVE'`,
+   AND r.championship_id=c.championship_id AND r.reign_id=c.current_reign_id AND r.status='ACTIVE'
+  WHERE NOT EXISTS(SELECT FROM ppw_interim_title_cycles i WHERE
+   (i.world_id,i.promotion_id,i.championship_id)=(c.world_id,c.promotion_id,c.championship_id)
+   AND i.closed_week_index IS NULL)`,
   [world,wanted.map(s=>s.titlePromotionId),wanted.map(s=>s.match.championshipId)]);
 }
 function sharedTitleIsValid(script:JointMatch,contracts:readonly Contract[],titles:readonly Title[]){

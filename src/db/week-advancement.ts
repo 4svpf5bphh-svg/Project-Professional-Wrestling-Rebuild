@@ -1,4 +1,5 @@
 import {closeTalentPactAfterWeek} from "./talent-sharing.js";
+import {settleInterimTitleCycles} from "./interim-championships.js";
 import {settleDepartedChampions} from "./championship-vacancies.js";
 import {settleCareerProjects} from "./career-project-settlement.js";
 import {startWorldUpdating} from "./world-updating.js";
@@ -59,7 +60,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
     worldId:input.worldId,playerId:"system",requestId:input.requestId,
     expectedRevision:input.expectedRevision,commandType:"ADVANCE_RESOLVED_WORLD_WEEK",
     execute:async tx=>{
-      const states=await tx.query<{year:number;week:number;phase:string;seed:string|number;projects:boolean;staffBids:boolean;aiFinals:boolean;closing_pact:boolean}>(`
+      const states=await tx.query<{year:number;week:number;phase:string;seed:string|number;projects:boolean;staffBids:boolean;aiFinals:boolean;closing_pact:boolean;interim_cycles:boolean}>(`
         SELECT year,week,phase,seed,EXISTS(
          SELECT 1 FROM ppw_career_projects p WHERE p.world_id=w.world_id AND NOT p.paused
         ) AS projects,EXISTS (
@@ -71,7 +72,9 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
         ) AS "aiFinals", EXISTS(
          SELECT 1 FROM ppw_talent_pacts p WHERE p.world_id=w.world_id AND p.status='ACTIVE'
           AND (p.ends_week<=(w.year-1)*52+w.week-1 OR p.cancellation_by='BOTH')
-        ) AS closing_pact FROM ppw_worlds w WHERE world_id=$1`,[input.worldId],
+        ) AS closing_pact,EXISTS(
+         SELECT FROM ppw_interim_title_cycles i WHERE i.world_id=w.world_id AND i.closed_week_index IS NULL
+        ) AS interim_cycles FROM ppw_worlds w WHERE world_id=$1`,[input.worldId],
       );
       if(states.length!==1 || states[0]!.phase!=="RESOLVING") throw new Error("World is not resolving");
       const {year,week}=states[0]!;
@@ -324,6 +327,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       if((weekIndex+1)%4===0||states[0]!.aiFinals)
        await queueAiMarketBids(tx,input.worldId,weekIndex,String(states[0]!.seed));
       await settleDepartedChampions(tx,input.worldId,year,week);
+      if(states[0]!.interim_cycles)await settleInterimTitleCycles(tx,input.worldId,weekIndex+1);
       await tx.query(`UPDATE ppw_contract_renewal_proposals r SET status='REJECTED'
         FROM ppw_contracts c WHERE r.world_id=$1 AND r.status='PENDING'
         AND c.world_id=r.world_id AND c.contract_id=r.contract_id

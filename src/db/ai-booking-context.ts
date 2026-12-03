@@ -46,6 +46,9 @@ export async function readWorldAiBookingContext(
      AND r.reign_id=c.current_reign_id
     WHERE c.world_id=$1 AND c.promotion_id=ANY($2::text[])
      AND c.status='ACTIVE' AND c.division='SINGLES'
+     AND NOT EXISTS(SELECT FROM ppw_interim_title_cycles i WHERE
+      (i.world_id,i.promotion_id,i.championship_id)=(c.world_id,c.promotion_id,c.championship_id)
+      AND i.closed_week_index IS NULL)
      AND (c.current_reign_id IS NULL OR
       (r.status='ACTIVE' AND r.holder_type='PERSON' AND r.person_id IS NOT NULL))
    ORDER BY c.promotion_id,c.prestige DESC,c.championship_id LIMIT 257`,
@@ -66,6 +69,9 @@ export async function readWorldAiBookingContext(
     AND r.reign_id=c.current_reign_id
    WHERE c.world_id=$1 AND c.promotion_id=ANY($2::text[])
     AND c.status='ACTIVE' AND c.division='TAG'
+    AND NOT EXISTS(SELECT FROM ppw_interim_title_cycles i WHERE
+     (i.world_id,i.promotion_id,i.championship_id)=(c.world_id,c.promotion_id,c.championship_id)
+     AND i.closed_week_index IS NULL)
     AND (c.current_reign_id IS NULL OR
       (r.status='ACTIVE' AND r.holder_type='TEAM' AND r.team_id IS NOT NULL))
    ORDER BY c.promotion_id,c.prestige DESC,c.championship_id LIMIT 257`,

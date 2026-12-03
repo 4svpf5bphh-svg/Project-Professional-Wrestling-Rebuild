@@ -1,3 +1,5 @@
+import {validateInterimContest} from "../domain/interim-championship.js";
+import {activeInterimJoin,reignPeopleSql} from "./interim-championships.js";
 import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import {recentPremiumCountSql} from "./premium-history-sql.js";
@@ -370,15 +372,21 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    championship_id:string;name:string;division:"SINGLES"|"TAG";
    booking_division:"MEN"|"WOMEN"|null;prestige:number|null;
    holder_name:string|null;holder_id:string|null;current_reign_id:string|null;
+   cycle_open:boolean;interim_name:string|null;unify_by_week_index:number|null;
   }>([
    "SELECT c.championship_id,c.name,c.division,c.current_reign_id,c.booking_division,c.prestige,",
-   "COALESCE(p.name,t.name) AS holder_name,r.person_id AS holder_id",
+   "COALESCE(p.name,t.name) AS holder_name,r.person_id AS holder_id,",
+   "(cycle.opened_week_index IS NOT NULL) AS cycle_open,cycle.unify_by_week_index,",
+   "COALESCE(interim_person.name,interim_team.name) AS interim_name",
    "FROM ppw_championships c",
    "LEFT JOIN ppw_championship_reigns r ON r.world_id=c.world_id",
    "AND r.promotion_id=c.promotion_id AND r.championship_id=c.championship_id",
    "AND r.reign_id=c.current_reign_id AND r.status='ACTIVE'",
    "LEFT JOIN ppw_people p ON p.world_id=r.world_id AND p.person_id=r.person_id",
    "LEFT JOIN ppw_tag_teams t ON t.world_id=r.world_id AND t.team_id=r.team_id",
+   activeInterimJoin,
+   "LEFT JOIN ppw_people interim_person ON (interim_person.world_id,interim_person.person_id)=(interim.world_id,interim.person_id)",
+   "LEFT JOIN ppw_tag_teams interim_team ON (interim_team.world_id,interim_team.team_id)=(interim.world_id,interim.team_id)",
    "WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.status='ACTIVE'",
    "ORDER BY c.division,c.name,c.championship_id LIMIT 101"
   ].join(" "),[id.worldId,id.promotionId]);
@@ -527,7 +535,10 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
     name:c.name,division:c.division,
     ...(show.event_finance?{prestige:c.prestige??0}:{}),
     bookingDivision:c.booking_division,holderName:c.holder_name,
-    holderId:c.holder_id,vacant:c.current_reign_id===null})),
+    holderId:c.holder_id,vacant:c.current_reign_id===null,
+    ...(c.cycle_open?{interim:{holderName:c.interim_name,currentWeek:show.is_current_week,
+     unificationOpen:c.unify_by_week_index!==null&&
+      (show.year-1)*52+show.week-1<=c.unify_by_week_index}}:{})})),
    programmes:activeProgrammes.map(p=>{
     const direction=p.follow_up&&typeof p.follow_up==="object"?
      p.follow_up as Record<string,unknown>:null;
@@ -959,15 +970,16 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
     if(new Set(titleIds).size!==titleIds.length)
      throw new Error("A title may be contested only once on a card");
     const titleRows=await tx.query<{championship_id:string;division:string;
-     person_id:string|null;team_id:string|null;champion_people:string[];booking_division:"MEN"|"WOMEN"|null}>([
+     person_id:string|null;team_id:string|null;champion_people:string[];booking_division:"MEN"|"WOMEN"|null;
+     interim_people:string[];cycle_open:boolean;unify_by_week_index:number|null}>([
      "SELECT c.championship_id,c.division,c.booking_division,r.person_id,r.team_id,",
-     "ARRAY(SELECT person_id FROM ppw_tag_team_members",
-     "WHERE world_id=c.world_id AND team_id=r.team_id AND active",
-     "ORDER BY person_id) AS champion_people",
+     reignPeopleSql("r")+" AS champion_people,"+reignPeopleSql("interim")+" AS interim_people,",
+     "(cycle.opened_week_index IS NOT NULL) AS cycle_open,cycle.unify_by_week_index",
      "FROM ppw_championships c LEFT JOIN ppw_championship_reigns r",
      "ON r.world_id=c.world_id AND r.promotion_id=c.promotion_id",
      "AND r.championship_id=c.championship_id AND r.reign_id=c.current_reign_id",
      "AND r.status='ACTIVE'",
+     activeInterimJoin,
      "WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.status='ACTIVE'",
      "AND c.championship_id=ANY($3::text[])"
     ].join(" "),[input.worldId,input.promotionId,titleIds]);
@@ -977,6 +989,11 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
     for(const m of titleMatches){
      const title=byTitle.get(m.payload.championshipId!)!;
      const layout=readCanonicalMatchLayout(m.payload);
+     const kind=m.payload.championshipContest;
+     if(kind&&!show.is_current_week)throw new Error("Choose the current week to book interim stakes");
+     validateInterimContest({lineal:title.champion_people,interim:title.interim_people,
+      cycleOpen:title.cycle_open,unifyByWeekIndex:title.unify_by_week_index},
+      layout.sides.map(side=>side.participants.map(person=>person.personId)),kind,week);
      const bookedDivisions=new Set(m.payload.participants.map(person=>
       byContract.get(person.personId+"\0"+person.contractId)?.booking_division));
      if(title.booking_division&&
@@ -985,13 +1002,13 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
      if(title.division==="SINGLES"){
       if(layout.family!=="INDIVIDUAL"||layout.sides.length<2||
        layout.sides.length>4||layout.ruleset==="ELIMINATION"||
-       (title.person_id&&!m.payload.participants.some(x=>x.personId===title.person_id)))
+       (!kind&&title.person_id&&!m.payload.participants.some(x=>x.personId===title.person_id)))
        throw new Error("A singles title requires 2–4 wrestlers including its champion");
      }else if(title.division==="TAG"){
       if(layout.family!=="TEAMS"||layout.sides.length<2||
        layout.sides.length>6||
        layout.sides.some(side=>side.participants.length!==2)||
-       (title.team_id&&!layout.sides.some(side=>
+       (!kind&&title.team_id&&!layout.sides.some(side=>
         side.participants.map(x=>x.personId).sort().join("|")===
         [...title.champion_people].sort().join("|"))))
        throw new Error("A tag title needs 2–6 pairs, including the reigning team");

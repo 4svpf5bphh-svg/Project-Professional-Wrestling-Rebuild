@@ -477,7 +477,8 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
    ORDER BY a.show_id,a.position LIMIT 3001`,[worldId,year,week]);
  const changes=await tx.query<{show_id:string;slot_id:string;title_name:string;championship_id:string;
    winner_name:string|null;prior_reign_id:string|null;prior_holder_name:string|null}>(`
-   SELECT x.show_id,x.slot_id,x.championship_id,t.name AS title_name,x.prior_reign_id,
+   SELECT x.show_id,x.slot_id,x.championship_id,
+    CASE WHEN x.contest_kind='INTERIM' THEN 'Interim '||t.name ELSE t.name END AS title_name,x.prior_reign_id,
     coalesce(person.name,team.name) AS winner_name,
     coalesce(previous_person.name,previous_team.name) AS prior_holder_name
    FROM ppw_completed_shows c

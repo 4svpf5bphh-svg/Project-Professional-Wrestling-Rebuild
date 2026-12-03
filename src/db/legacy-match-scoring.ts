@@ -1,3 +1,4 @@
+import {readInterimContestKind} from "../domain/interim-championship.js";
 import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {bookingPacingStyle,stipulatedMatchStyle} from "../simulation/legacy/show-pacing.js";
 import {effectiveHouseStyle,type HouseStyleTransition,type Philosophy} from "../domain/promotion-house-style.js";
@@ -759,6 +760,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
          layout.sides.some(side=>side.participants.length!==2))
         throw new Error("A tag title requires 2–6 verified pairs");
       return [{slotId:slot.slot_id,championshipId:payload.championshipId,
+       championshipContest:readInterimContestKind(payload.championshipContest),
        ...(slot.title_promotion_id&&slot.title_promotion_id!==input.promotionId?{promotionId:slot.title_promotion_id}:{}),
        sides:layout.sides.map(side=>({sideId:side.sideId,
         personIds:side.participants.map(x=>x.personId)}))}];
@@ -778,6 +780,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
         throw new Error("Battle royal title changes need explicit championship rules");
       return [{slotId:slot.slot_id,championshipId:payload.championshipId,
        ...(slot.title_promotion_id&&slot.title_promotion_id!==input.promotionId?{promotionId:slot.title_promotion_id}:{}),
+       championshipContest:readInterimContestKind(payload.championshipContest),
        participants:ids.map(x=>x.personId)}];
     });
     const audienceProfile=show.audience_profile?{...show.audience_profile,

@@ -1,4 +1,5 @@
 import {confirmAction} from "./confirm-action.js";
+import type {InterimCycleInput} from "../db/interim-championships.js";
 import type {VacateChampionshipInput} from "../db/championship-vacancies.js";
 /** iPhone-first championship history adapted from original PPW.
  * Opening a belt loads only its first 15 reigns, not the World's history.
@@ -14,6 +15,7 @@ export interface ChampionshipPort extends Partial<TournamentPort> {
  loadDirectory():Promise<ChampionshipDirectory>;
  createChampionship?(input:{requestId:string;expectedRevision:number;
   kind:"SECONDARY_MEN"|"WOMEN_SINGLES";name:string}):Promise<unknown>;
+ changeInterimTitle?(input:Pick<InterimCycleInput,"requestId"|"expectedRevision"|"championshipId"|"action">):Promise<unknown>;
  vacateChampionship?(input:Pick<VacateChampionshipInput,"requestId"|"expectedRevision"|"championshipId"|"reason">):Promise<unknown>;
  loadHistory(promotionId:string,championshipId:string,cursor:ReignCursor|null):Promise<ChampionshipHistory>;
  openWrestler?(id:string):void;
@@ -211,7 +213,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
    if(port.vacateChampionship&&initialScope==="MINE"&&directory.canEdit&&
     title.promotionId===directory.viewerPromotionId&&title.currentReignId){
     const change=document.createElement("details");
-    change.append(element("summary","ppw-title-back","End this reign"));
+    change.append(element("summary","ppw-title-back",title.interim?"Vacate lineal championship":"End this reign"));
     const reason=document.createElement("select");
     reason.setAttribute("aria-label","Reason for ending the reign");
     for(const [value,text] of [["VOLUNTARY","Champion vacates voluntarily"],
@@ -222,7 +224,8 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
     apply.textContent="Confirm vacancy";
     const feedback=element("p","ppw-muted");feedback.setAttribute("role","status");
     apply.onclick=async()=>{
-     if(!await confirmAction("End "+title.holderName+"’s reign and leave the title vacant?",
+     if(!await confirmAction("End "+title.holderName+"’s reign and leave the title vacant?"+
+      (title.interim?" This also closes the interim cycle.":""),
       {title:"Vacate the championship?",confirm:"End reign",destructive:true})||!apply.isConnected)return;
      apply.disabled=true;
      try{
@@ -249,9 +252,43 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
     throne.append(well);
    }
    const reign=element("span","ppw-belt-champion-copy");
-   reign.append(element("small","ppw-belt-reign-title",title.holderId?"REIGNING CHAMPION":"TITLE VACANT"),
+   reign.append(element("small","ppw-belt-reign-title",title.holderId?title.interim?"LINEAL CHAMPION":"REIGNING CHAMPION":"TITLE VACANT"),
     element("strong","ppw-belt-current",title.holderName??"No current champion"));
    throne.append(reign);identity.append(throne);
+   const interimPanel=element("section","ppw-belt-contender-board ppw-interim-title-panel");
+   if(title.interim){
+    interimPanel.append(element("h3","","Interim championship"),
+     element("p","",title.interim.holderName??"Interim championship vacant"));
+    const deadline=title.interim.unifyByWeekIndex;
+    interimPanel.append(element("p","ppw-muted",
+     (title.interim.holderName?title.interim.defenses+" certified defences · ":"")+
+     (deadline===null?"Awaiting medical clearance":"Unification window through "+week(deadline))));
+   }
+   if(port.changeInterimTitle&&directory.canEdit&&title.promotionId===directory.viewerPromotionId&&
+    (title.interim||title.interimEligible)){
+    const action=title.interim?"CANCEL":"OPEN";
+    const actionLabel=title.interim?"End interim cycle":"Open interim championship";
+    const feedback=element("p","ppw-muted");feedback.setAttribute("role","status");
+    const change=element("button","ppw-title-back",actionLabel) as HTMLButtonElement;
+    change.type="button";
+    change.onclick=async()=>{
+     if(!await confirmAction(action==="OPEN"?
+      "Keep the current reign and open an interim championship while the champion recovers?":
+      "End the interim reign and keep the lineal champion?",
+      {title:actionLabel,confirm:actionLabel,destructive:action==="CANCEL"})||!change.isConnected)return;
+     change.disabled=true;
+     try{
+      const result=await port.changeInterimTitle!({requestId:crypto.randomUUID(),
+       expectedRevision:directory.worldRevision,championshipId:title.championshipId,action}) as {status?:string};
+      if(result.status==="STALE")throw new Error("The World changed. Reopen Championships to review the current reign.");
+      await mountChampionshipDesk(root,port,onBack,initialScope,title.championshipId);
+     }catch(error){
+      feedback.textContent=error instanceof Error?error.message:"The interim championship could not be changed.";
+      change.disabled=false;
+     }
+    };
+    interimPanel.append(change,feedback);
+   }
    const more=element("span","ppw-belt-meta");
    for(const [label,value] of [["Prestige",String(Math.round(title.prestige))],["Defences",String(title.defenses)]]){const cell=element("span","ppw-v22-belt-fact");cell.append(element("small","",label),element("strong","",value));more.append(cell);}
    head.append(identity,more,element("span","ppw-v22-belt-open","View championship ›"));
@@ -291,7 +328,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
       candidate.wins+"W · "+candidate.losses+"L · "+
       candidate.score.toFixed(1)+" form");
      entry.append(place,wrestler,form);
-     if(title.division==="SINGLES"&&title.holderId&&title.holderName&&
+     if(title.division==="SINGLES"&&!title.interim&&title.holderId&&title.holderName&&
       port.planTitleChallenge&&directory.canEdit){
       const plan=element("button","ppw-title-contender-plan",
        "Plan title challenge") as HTMLButtonElement;
@@ -313,6 +350,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
    else history.append(element("p","ppw-title-heritage-fact",
     "No verified championship contest has been recorded yet."));
    details.append(head);
+   if(interimPanel.childElementCount)details.append(interimPanel);
    if(vacancy)details.append(vacancy);
    details.append(history);
    let page:ReignCursor|null=null,loaded=false,busy=false;
@@ -341,6 +379,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
       if(reign.isCurrent)article.classList.add("ppw-title-reign-current");
       article.append(name,
        element("span","ppw-title-reign-state",
+        reign.reignKind==="INTERIM"?reign.status==="ACTIVE"?"INTERIM CHAMPION":"PAST INTERIM REIGN":
         reign.isCurrent?"REIGNING CHAMPION":label(reign.endReason??reign.status)),
        element("span","ppw-title-reign-period",week(reign.startWeekIndex)+
         " → "+(reign.endedWeekIndex===null?"PRESENT":week(reign.endedWeekIndex))),

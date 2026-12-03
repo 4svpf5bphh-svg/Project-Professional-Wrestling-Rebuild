@@ -10,3 +10,7 @@ Gate: genuine injured champ through interim tournament, defences, unification an
 
 ## Owner direction and start
 PC4 authorised from released PC3 main `8a5a6384fa7d095411ebb60c72b8f7272ddac0be`. Begin 4A and deliver the complete original brief, preserving the accepted PC3 mechanics. Human–AI partnerships deferred; no PC5 scope creep. Apply the premium visual standard and artwork workflow in ../PREMIUM-UI.md. ChatGPT/owner create and approve new imagery independently; Codex does not generate or substitute assets. Build complete gameplay and responsive polished interfaces using existing approved media until the explicit approved-art handoff. Consider appropriate interim championship/tournament/boardroom/dojo static art slots and contract desk improvements only when approved assets are supplied. Report pending art explicitly. No release authority.
+
+## Development checkpoints
+
+- 4A ordinary title booking and certification implemented against parent `17421830`. Local PostgreSQL verified a genuine medical absence from certified evidence, separate reigns and defences, rejected early unification, a draw and a decisive unification. The title desk renders both holders at all four target widths. Interim tournaments, AI use, earned payoff, defence clocks and signed acceptance remain open.

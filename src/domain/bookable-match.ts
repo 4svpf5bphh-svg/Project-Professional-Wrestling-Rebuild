@@ -1,3 +1,4 @@
+import {readInterimContestKind,type InterimContestKind} from "./interim-championship.js";
 import {readMatchPsychology,type MatchPsychology} from "./booking-psychology.js";
 import {isTournamentFixtureNo,TOURNAMENT_FORMATS,type TournamentBoutNo,type TournamentFormat} from "./tournament-bracket.js";
 /** Canonical player-authored match booking. Scoring and UI share this
@@ -49,6 +50,7 @@ export interface BookableMatch extends MatchPsychology {
  plannedLengthMinutes:number;
  intent:string;
  championshipId?:string;
+ championshipContest?:InterimContestKind;
  tournamentId?:string;
  tournamentBoutNo?:TournamentBoutNo;
  tournamentFormat?:TournamentFormat;
@@ -119,6 +121,9 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
    ((format==="TAG"||format==="MULTI_TEAM")&&
     (layout.family!=="TEAMS"||layout.sides.some(s=>s.participants.length!==2)))))
   throw new Error("Unsupported championship format");
+ const championshipContest=readInterimContestKind(raw.championshipContest);
+ if(championshipContest&&(!raw.championshipId||layout.sides.length!==2||layout.ruleset==="ELIMINATION"))
+  throw new Error("Interim championship stakes require a title and exactly two sides");
  if((raw.tournamentId===undefined)!==(raw.tournamentBoutNo===undefined))
   throw new Error("Incomplete tournament match identity");
  if(raw.tournamentFormat!==undefined&&
@@ -154,6 +159,7 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
    elimination:layout.ruleset==="ELIMINATION",finish,championship:raw.championshipId!==undefined,
    winner:layout.scriptedWinnerSide!==null}),
   ...(stipulation==="STANDARD"?{}:{stipulation}),
+  ...(championshipContest?{championshipContest}:{}),
   ...(raw.championshipId===undefined?{}:{championshipId:raw.championshipId as string}),
   ...(raw.tournamentId===undefined?{}:{tournamentId:raw.tournamentId as string,
    tournamentBoutNo:raw.tournamentBoutNo as TournamentBoutNo,

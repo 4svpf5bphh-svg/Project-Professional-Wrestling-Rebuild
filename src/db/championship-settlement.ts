@@ -2,12 +2,15 @@
  * Never trusts a request-side "title changed" flag. The booked result (or
  * authorised medical/interference outcome) controls the winner side.
  */
+import {validateInterimContest,type InterimContestKind} from "../domain/interim-championship.js";
+import {activeInterimJoin,closeInterimTitleCycle,reignPeopleSql} from "./interim-championships.js";
 import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
 import type {SqlRows} from "./world-operations.js";
 import {isDecisiveChampionshipFinish} from "../domain/championship-finish.js";
 import type {CompletedShowReceipt} from "../domain/completed-show-receipt.js";
 export interface BookedSinglesTitle{
  slotId:string;championshipId:string;participants:readonly string[];
+ championshipContest?:InterimContestKind;
 }
 export async function settleCanonicalSinglesTitleContests(
  tx:SqlRows,receipt:CompletedShowReceipt,bookings:readonly BookedSinglesTitle[],
@@ -29,21 +32,30 @@ export async function settleCanonicalSinglesTitleContests(
     !isNoWinnerMatchFinish(bout.actualFinish)&&bout.actualFinish!=="INJURY_STOPPAGE"):
    (winnerIndex<0||winnerIndex>=booking.participants.length||isNoWinnerMatchFinish(bout.actualFinish)))
    throw new Error("Title result does not match the booked sides");
+  const kind=booking.championshipContest;
+  const weekIndex=(receipt.year-1)*52+receipt.week-1;
   const title=await tx.query<{
    division:string;reign_id:string|null;person_id:string|null;
-   reign_status:string|null;holder_type:string|null;reign_defenses:number|null;
+   reign_status:string|null;holder_type:string|null;lineal_people:string[];interim_people:string[];
+   cycle_open:boolean;unify_by_week_index:number|null;
   }>(`
-   SELECT c.division,r.reign_id,r.person_id,
-    r.status AS reign_status,r.holder_type,r.defenses AS reign_defenses
+   SELECT c.division,
+    CASE WHEN $4='INTERIM' THEN interim.reign_id ELSE r.reign_id END AS reign_id,
+    CASE WHEN $4='INTERIM' THEN interim.person_id ELSE r.person_id END AS person_id,
+    CASE WHEN $4='INTERIM' THEN interim.status ELSE r.status END AS reign_status,
+    CASE WHEN $4='INTERIM' THEN interim.holder_type ELSE r.holder_type END AS holder_type,
+    ${reignPeopleSql("r")} AS lineal_people,${reignPeopleSql("interim")} AS interim_people,
+    (cycle.opened_week_index IS NOT NULL) AS cycle_open,cycle.unify_by_week_index
    FROM ppw_championships c
     LEFT JOIN ppw_championship_reigns r ON r.world_id=c.world_id
      AND r.promotion_id=c.promotion_id
      AND r.championship_id=c.championship_id
      AND r.reign_id=c.current_reign_id
+   ${activeInterimJoin}
    WHERE c.world_id=$1 AND c.promotion_id=$2
     AND c.championship_id=$3 AND c.status='ACTIVE'
    FOR UPDATE OF c`,
-   [receipt.worldId,receipt.promotionId,booking.championshipId]);
+   [receipt.worldId,receipt.promotionId,booking.championshipId,kind??"LINEAL"]);
   const state=title[0];
   const hasChampion=state?.reign_id!=null;
   if(title.length!==1||!state||state.division!=="SINGLES"||
@@ -53,6 +65,9 @@ export async function settleCanonicalSinglesTitleContests(
    (!hasChampion&&(state.holder_type!==null||state.reign_status!==null||
     state.person_id!==null)))
    throw new Error("A singles title bout needs its champion or a vacant belt");
+  validateInterimContest({lineal:state.lineal_people,interim:state.interim_people,
+   cycleOpen:state.cycle_open,unifyByWeekIndex:state.unify_by_week_index},
+   booking.participants.map(person=>[person]),kind,weekIndex);
   const winner=booking.participants[winnerIndex]??null;
   // A legitimate special match ending (ladder retrieval, I Quit, etc.)
   // is as decisive as a clean pin. Successful concealed cheating is a
@@ -73,11 +88,13 @@ export async function settleCanonicalSinglesTitleContests(
    const nextId=receipt.showId+":"+booking.slotId+":new-reign";
    await tx.query(`
     INSERT INTO ppw_championship_reigns(
-     world_id,promotion_id,championship_id,reign_id,holder_type,person_id,status,start_week_index)
-    VALUES($1,$2,$3,$4,'PERSON',$5,'ACTIVE',$6)`,
+     world_id,promotion_id,championship_id,reign_id,holder_type,person_id,status,start_week_index,reign_kind)
+    VALUES($1,$2,$3,$4,'PERSON',$5,'ACTIVE',$6,$7)`,
     [receipt.worldId,receipt.promotionId,booking.championshipId,nextId,
-     winner,(receipt.year-1)*52+receipt.week-1]);
-   await tx.query(`
+     winner,weekIndex,kind==="INTERIM"?"INTERIM":"LINEAL"]);
+   await tx.query(kind==="INTERIM"?`
+     UPDATE ppw_interim_title_cycles SET interim_reign_id=$4
+     WHERE world_id=$1 AND promotion_id=$2 AND championship_id=$3 AND closed_week_index IS NULL`:`
      UPDATE ppw_championships SET current_reign_id=$4
      WHERE world_id=$1 AND promotion_id=$2 AND championship_id=$3`,
      [receipt.worldId,receipt.promotionId,booking.championshipId,nextId]);
@@ -93,13 +110,16 @@ export async function settleCanonicalSinglesTitleContests(
      [receipt.worldId,receipt.promotionId,booking.championshipId,state.reign_id]);
    }
   }
+  if(kind==="UNIFICATION"&&winner&&isDecisiveChampionshipFinish(bout.actualFinish)){
+   await closeInterimTitleCycle(tx,{...receipt,championshipId:booking.championshipId},weekIndex,"UNIFIED");
+  }
   await tx.query(`
    INSERT INTO ppw_championship_contests(
     world_id,promotion_id,championship_id,show_id,slot_id,
-    prior_reign_id,winner_person_id,title_changed)
-   VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
+    prior_reign_id,winner_person_id,title_changed,contest_kind)
+   VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
    [receipt.worldId,receipt.promotionId,booking.championshipId,
-    receipt.showId,booking.slotId,state.reign_id,winner,transfer]);
+    receipt.showId,booking.slotId,state.reign_id,winner,transfer,kind??"LINEAL"]);
  }
  if(bookings.length)await tx.query(`
     INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)

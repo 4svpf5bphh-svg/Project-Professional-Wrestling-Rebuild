@@ -2,6 +2,7 @@
  * bounded reads. World title history is shared; contracts and finances are not.
  * Neither endpoint loads a World snapshot or reads unbounded reign histories.
  */
+import {activeInterimJoin,qualifyingInjurySql} from "./interim-championships.js";
 import type {TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
 import {readEarnedTitleContendersInTransaction} from "./earned-title-contenders.js";
@@ -16,6 +17,8 @@ export interface ChampionshipCard {
  lastContestWeekIndex?:number|null;
  currentReignId:string|null;holderId:string|null;holderType:"PERSON"|"TEAM"|null;
  holderName:string|null;defenses:number;
+ interim?:{holderName:string|null;defenses:number;unifyByWeekIndex:number|null};
+ interimEligible?:boolean;
 }
 export interface ChampionshipDirectory {
  worldName:string;year:number;week:number;worldRevision:number;canEdit:boolean;
@@ -28,7 +31,7 @@ export interface ReignCursor {startWeekIndex:number;reignId:string}
 export interface ChampionshipReign {
  reignId:string;holderId:string;holderType:"PERSON"|"TEAM";holderName:string;
  status:"ACTIVE"|"ENDED";startWeekIndex:number;endedWeekIndex:number|null;
- defenses:number;isCurrent:boolean;endReason?:string;
+ defenses:number;isCurrent:boolean;endReason?:string;reignKind?:"LINEAL"|"INTERIM";
 }
 export interface ChampionshipHistory {
  championship:ChampionshipCard;reigns:ChampionshipReign[];
@@ -36,13 +39,23 @@ export interface ChampionshipHistory {
 }
 const validId=(s:string)=>typeof s==="string"&&s.length>0&&s.length<=200;
 const requireId=(s:string)=>{if(!validId(s))throw new Error("Invalid championship scope");};
-const baseSelect=`
+const baseSelect=(includeEligibility=false)=>`
  SELECT c.promotion_id,c.championship_id,p.name AS promotion_name,
  c.name,c.division,c.status,c.prestige,c.current_reign_id,
  c.title_role,c.last_prestige_change,c.last_contest_week_index,c.booking_division,
  r.holder_type,COALESCE(r.person_id,r.team_id) AS holder_id,
  COALESCE(person.name,team.name) AS holder_name,
- COALESCE(r.defenses,0)::integer AS defenses
+ COALESCE(r.defenses,0)::integer AS defenses,
+ (cycle.opened_week_index IS NOT NULL) AS cycle_open,cycle.unify_by_week_index,
+ coalesce(interim_person.name,interim_team.name) AS interim_holder_name,
+ coalesce(interim.defenses,0) AS interim_defenses
+ ${includeEligibility?`,CASE WHEN c.promotion_id=$2 AND c.status='ACTIVE' AND cycle.opened_week_index IS NULL
+  AND ($3::integer>0) THEN EXISTS(SELECT FROM (${qualifyingInjurySql("$3")}) AS injury(week_index)
+   WHERE injury.week_index IS NOT NULL AND NOT EXISTS(
+    SELECT FROM ppw_interim_title_cycles old WHERE
+    (old.world_id,old.promotion_id,old.championship_id,old.lineal_reign_id,old.injury_week_index)=
+    (c.world_id,c.promotion_id,c.championship_id,r.reign_id,injury.week_index)))
+  ELSE false END AS interim_eligible`:""}
  FROM ppw_championships c
  JOIN ppw_promotions p ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id
  LEFT JOIN ppw_championship_reigns r ON r.world_id=c.world_id
@@ -50,6 +63,9 @@ const baseSelect=`
   AND r.reign_id=c.current_reign_id AND r.status='ACTIVE'
  LEFT JOIN ppw_people person ON person.world_id=r.world_id AND person.person_id=r.person_id
  LEFT JOIN ppw_tag_teams team ON team.world_id=r.world_id AND team.team_id=r.team_id
+ ${activeInterimJoin}
+ LEFT JOIN ppw_people interim_person ON (interim_person.world_id,interim_person.person_id)=(interim.world_id,interim.person_id)
+ LEFT JOIN ppw_tag_teams interim_team ON (interim_team.world_id,interim_team.team_id)=(interim.world_id,interim.team_id)
 `;
 type TitleRow={
  promotion_id:string;championship_id:string;promotion_name:string;name:string;
@@ -59,6 +75,8 @@ type TitleRow={
  last_contest_week_index:number|null;
  current_reign_id:string|null;holder_type:"PERSON"|"TEAM"|null;
  holder_id:string|null;holder_name:string|null;defenses:number;
+ cycle_open:boolean;unify_by_week_index:number|null;
+ interim_holder_name:string|null;interim_defenses:number;interim_eligible?:boolean;
 };
 const card=(r:TitleRow):ChampionshipCard=>({
  promotionId:r.promotion_id,championshipId:r.championship_id,promotionName:r.promotion_name,
@@ -69,6 +87,9 @@ const card=(r:TitleRow):ChampionshipCard=>({
  currentReignId:r.current_reign_id,
  holderId:r.holder_id,holderType:r.holder_type,holderName:r.holder_name,
  defenses:r.defenses,
+ ...(r.cycle_open?{interim:{holderName:r.interim_holder_name,defenses:r.interim_defenses,
+  unifyByWeekIndex:r.unify_by_week_index}}:{}),
+ ...(r.interim_eligible?{interimEligible:true}:{}),
 });
 /** Verify active control once; the response contains only public World history. */
 async function assertController(tx:{query<T extends Record<string,unknown>>(sql:string,
@@ -93,10 +114,10 @@ export async function readChampionshipDirectory(pool:TransactionPool,
  [worldId,playerId,viewerPromotionId].forEach(requireId);
  return withSqlClient(pool,async tx=>{
   const owner=await assertController(tx,worldId,playerId,viewerPromotionId);
-  const rows=await tx.query<TitleRow>(baseSelect+`
+  const rows=await tx.query<TitleRow>(baseSelect(true)+`
  WHERE c.world_id=$1
  ORDER BY CASE WHEN c.status='ACTIVE' THEN 0 ELSE 1 END,
- c.prestige DESC,p.name,c.name,c.championship_id LIMIT 201`,[worldId]);
+ c.prestige DESC,p.name,c.name,c.championship_id LIMIT 201`,[worldId,viewerPromotionId,(owner.year-1)*52+owner.week-1]);
   if(rows.length>200)throw new Error("World championship directory exceeds safe page limit");
   const titles=rows.map(card);
   const contenders=await readEarnedTitleContendersInTransaction(
@@ -116,17 +137,17 @@ export async function readChampionshipHistory(pool:TransactionPool,
    !validId(cursor.reignId)))throw new Error("Invalid championship lineage cursor");
  return withSqlClient(pool,async tx=>{
   await assertController(tx,worldId,playerId,viewerPromotionId);
-  const title=await tx.query<TitleRow>(baseSelect+`
+  const title=await tx.query<TitleRow>(baseSelect()+`
  WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.championship_id=$3`,
  [worldId,titlePromotionId,championshipId]);
   if(title.length!==1)throw new Error("Championship not found");
   const rows=await tx.query<{
    reign_id:string;holder_type:"PERSON"|"TEAM";holder_id:string;holder_name:string;
-   status:"ACTIVE"|"ENDED";start_week_index:number;ended_week_index:number|null;end_reason?:string|null;defenses:number;
+   status:"ACTIVE"|"ENDED";start_week_index:number;ended_week_index:number|null;end_reason?:string|null;defenses:number;reign_kind:"LINEAL"|"INTERIM";
   }>(`
  SELECT r.reign_id,r.holder_type,COALESCE(r.person_id,r.team_id) AS holder_id,
  COALESCE(person.name,team.name,'Unknown wrestler or team') AS holder_name,
- r.status,r.start_week_index,r.ended_week_index,r.end_reason,r.defenses
+ r.status,r.start_week_index,r.ended_week_index,r.end_reason,r.defenses,r.reign_kind
  FROM ppw_championship_reigns r
  LEFT JOIN ppw_people person ON person.world_id=r.world_id AND person.person_id=r.person_id
  LEFT JOIN ppw_tag_teams team ON team.world_id=r.world_id AND team.team_id=r.team_id
@@ -142,6 +163,7 @@ export async function readChampionshipHistory(pool:TransactionPool,
     holderName:r.holder_name,status:r.status,startWeekIndex:r.start_week_index,
     endedWeekIndex:r.ended_week_index,defenses:r.defenses,
     ...(r.end_reason?{endReason:r.end_reason}:{}),
+    ...(r.reign_kind==="INTERIM"?{reignKind:r.reign_kind}:{}),
     isCurrent:r.reign_id===title[0]!.current_reign_id&&r.status==="ACTIVE"
   })),nextCursor:rows.length>15&&last?
     {startWeekIndex:last.start_week_index,reignId:last.reign_id}:null};

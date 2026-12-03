@@ -1,5 +1,6 @@
 import {setPromotionHouseStyle} from "../db/promotion-house-style.js";
 import {setSportingGoal,type SportingGoalKind} from "../db/promotion-sporting-goals.js";
+import {changeInterimTitleCycle,type InterimCycleInput} from "../db/interim-championships.js";
 import {vacatePromotionChampionship,type VacateChampionshipInput} from "../db/championship-vacancies.js";
 import {saveCareerProject,type CareerProjectEdit} from "../db/career-projects.js";
 import {readBackstagePromiseBook,type PromiseBookCursor,type PromiseBookView} from "../db/backstage-promise-book.js";
@@ -652,6 +653,12 @@ export async function vacateChampionshipAsActor(context:WorldApiContext,
  validate(context.actor.playerId,"actor");validateMutation(input);
  validate(input.promotionId,"promotion");validate(input.championshipId,"championship");
  return vacatePromotionChampionship(context.pool,{...input,playerId:context.actor.playerId});
+}
+export async function changeInterimTitleAsActor(context:WorldApiContext,
+ input:Omit<InterimCycleInput,"playerId">){
+ validate(context.actor.playerId,"actor");validateMutation(input);
+ validate(input.promotionId,"promotion");validate(input.championshipId,"championship");
+ return changeInterimTitleCycle(context.pool,{...input,playerId:context.actor.playerId});
 }
 export async function championshipHistoryAsActor(context:WorldApiContext,
  worldId:string,promotionId:string,titlePromotionId:string,

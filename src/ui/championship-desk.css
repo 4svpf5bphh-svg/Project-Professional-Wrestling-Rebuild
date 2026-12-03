@@ -296,3 +296,12 @@
 .ppw-tournament-seeds > p { grid-column:1/-1; }
 .ppw-tournament-replacement { margin-top:10px; border-top:1px solid #466177; padding-top:8px; }
 .ppw-tournament-replacement .ppw-tournament-seeds { margin:6px 0; }
+
+#game .ppw-interim-title-panel{
+ padding:14px clamp(14px,2vw,24px);
+ gap:7px;
+ background:var(--ppw-surface-raised,#172a3b);
+}
+#game .ppw-interim-title-panel>p{margin:0}
+#game .ppw-interim-title-panel>.ppw-title-back{justify-self:start}
+#game .ppw-interim-title-panel>[role="status"]:empty{display:none}
