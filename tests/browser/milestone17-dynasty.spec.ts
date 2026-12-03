@@ -231,8 +231,10 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   await expect(page.getByRole("heading",{name:/Crown Wrestling vs Atlas Wrestling/})).toBeVisible();
   await capture(page,"pc5-rivalry",page.locator(".ppw-rivalry-ledger"));
   await go("news");
-  await expect(page.getByText("Unification special",{exact:true}).first()).toBeAttached();
-  await capture(page,"pc5-editorial",page.getByText("Unification special",{exact:true}).first());
+  const specialIssue=page.getByText("Unification special",{exact:true}).first();
+  await expect(specialIssue).toBeVisible();
+  await expect(specialIssue).toHaveCSS("color","rgb(255, 219, 136)");
+  await capture(page,"pc5-editorial",specialIssue);
 
   // Replay an earned year-end offer with the same signed manager and session.
   await withWorldTransaction(db.pool,async tx=>{

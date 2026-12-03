@@ -1110,7 +1110,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
        el("p","",official?story.summary:commentary??story.summary));
       if(official&&(story.id.startsWith("title:unification:")||story.id.startsWith("event:"))){
        const label=story.id.startsWith("title:unification:")?"Unification special":"PPV special";
-       item.prepend(el("span","ppw-news-eyebrow ppw-special-issue",label));
+       item.prepend(el("span","ppw-special-issue",label));
       }
       if(editorialOpinion)item.append(editorialOpinion);
       if(attribution)item.append(attribution);
