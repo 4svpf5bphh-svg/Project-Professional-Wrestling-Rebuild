@@ -91,7 +91,7 @@ export interface CardEditorPort{
  /** One-shot dossier route. Must re-check signed rights for the selected show. */
  focusWrestler?:{personId:string;name:string;promiseSlot?:"MATCH"|"ANGLE"};
  focusTitleChallenge?:{championshipId:string;holderId:string;holderName:string;
-  challengerId:string;challengerName:string;source?:"PROMISE"};
+  challengerId:string;challengerName:string;source?:"PROMISE";titleOpportunityId?:string};
  talent(search:string,cursor:TalentPage["cursor"]):Promise<TalentPage>;
  save(input:{requestId:string;expectedRevision:number;
   matches:{slotId:string;payload:unknown;programmeId?:string|null}[];
@@ -765,7 +765,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    let match=newEditorMatch(id,"SINGLES");
    match=assignPerformer(match,0,0,{personId:champ.personId,contractId:champ.contractId});
    match=assignPerformer(match,1,0,{personId:challenger.personId,contractId:challenger.contractId});
-   matches.set(id,{...match,championshipId:focus.championshipId});
+   matches.set(id,{...match,championshipId:focus.championshipId,titleOpportunityId:focus.titleOpportunityId});
    guidedPickerSlots.add(id);
    focusedChallenge=null;order.push(id);expanded=id;
    slotBookingSteps.set(id,"CAST");resetGuideScroll=true;startWizard(id);
@@ -1897,7 +1897,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      if(winner)facts.append(el("span","","Planned winner · "+winner));
      if(m.championshipId){
       const title=view.championships.find(c=>c.championshipId===m.championshipId);
-      const stakes=m.championshipContest==="INTERIM"?"Interim title":
+      const stakes=m.titleOpportunityId?"Title opportunity":m.championshipContest==="INTERIM"?"Interim title":
        m.championshipContest==="UNIFICATION"?"Title unification":"Title match";
       facts.append(el("span","",stakes+" · "+(title?.name??"Championship")));
      }
@@ -2433,10 +2433,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       choices.map(([value,label])=>({value,label})),
       value=>{
        const title=view!.championships.find(c=>c.championshipId===value);
-       if(!value||title)edit(m,{championshipId:value||undefined,championshipContest:undefined});
+       if(!value||title)edit(m,{championshipId:value||undefined,championshipContest:undefined,
+        titleOpportunityId:value===m.championshipId?m.titleOpportunityId:undefined});
        else{
         const [championshipContest,championshipId]=JSON.parse(value) as ["INTERIM"|"UNIFICATION",string];
-        edit(m,{championshipContest,championshipId});
+        edit(m,{championshipContest,championshipId,titleOpportunityId:undefined});
        }
       },!mutable()));
     }else if(m.championshipId){

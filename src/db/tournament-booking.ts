@@ -1,4 +1,5 @@
 /** Tournament fixtures use ordinary cards and one canonical World result. */
+import {TITLE_OPPORTUNITY_WEEKS} from "./tournament-title-opportunity.js";
 import type {SqlRows} from "./world-operations.js";
 import type {CompletedShowReceipt} from "../domain/completed-show-receipt.js";
 import type {BookableMatch} from "../domain/bookable-match.js";
@@ -13,13 +14,13 @@ type Fixture={
  tournament_id:string;bout_no:number;person_a:string|null;person_b:string|null;
  team_a:string|null;team_b:string|null;people_a:string[]|null;people_b:string[]|null;
  show_id:string|null;slot_id:string|null;resolved_week_index:number|null;
- status:string;championship_id:string|null;interim_prize_opened_week:number|null;interim_prize_valid:boolean;entrants_count:TournamentSize;
+ status:string;championship_id:string|null;interim_prize_opened_week:number|null;interim_prize_valid:boolean;contract_prize:boolean;entrants_count:TournamentSize;
  format:TournamentFormat;round_no:number|null;earlier_open:boolean;
 };
 const fixtureProjection=(settling=false)=>`
  SELECT b.tournament_id,b.bout_no,b.person_a,b.person_b,b.team_a,b.team_b,
   b.show_id,b.slot_id,b.resolved_week_index,b.round_no,
-  t.status,t.championship_id,t.entrants_count,t.format,t.interim_prize_opened_week,
+  t.status,t.championship_id,t.entrants_count,t.format,t.interim_prize_opened_week,t.contract_prize,
   EXISTS(SELECT FROM ppw_interim_title_cycles i WHERE
    (i.world_id,i.promotion_id,i.championship_id,i.opened_week_index)=
    (t.world_id,t.promotion_id,t.championship_id,t.interim_prize_opened_week)
@@ -69,7 +70,7 @@ function validateReservation(scope:Scope,bout:Fixture|undefined,payload:Bookable
   throw new Error("Tournament format differs from the certified draw");
  const final=!block&&bout.bout_no===tournamentFinalBoutNo(bout.entrants_count);
  const interimPrize=final&&bout.interim_prize_valid;
- const titlePrize=final&&(bout.interim_prize_opened_week===null||interimPrize)?
+ const titlePrize=final&&!bout.contract_prize&&(bout.interim_prize_opened_week===null||interimPrize)?
   bout.championship_id??undefined:undefined;
  if(payload.championshipId!==titlePrize||payload.championshipContest!==(interimPrize?"INTERIM":undefined)||
   (isNoWinnerMatchFinish(payload.plannedFinish)&&(!block||payload.plannedFinish!=="TIME_LIMIT_DRAW")))
@@ -199,9 +200,20 @@ export async function settleCertifiedTournamentBouts(tx:SqlRows,receipt:Complete
 async function completeTournament(tx:SqlRows,scope:Scope,tournamentId:string,
  person:string|null,team:string|null,bout:number){
  const done=await tx.query<{tournament_id:string}>(`
-  UPDATE ppw_tournaments SET status='COMPLETE',winner_person_id=$4,
-   winner_team_id=$5,completion_bout_no=$6
-  WHERE world_id=$1 AND promotion_id=$2 AND tournament_id=$3 AND status='ACTIVE'
-  RETURNING tournament_id`,[scope.worldId,scope.promotionId,tournamentId,person,team,bout]);
+  UPDATE ppw_tournaments t SET status='COMPLETE',winner_person_id=$4,
+   winner_team_id=$5,completion_bout_no=$6,
+   opportunity_expires_week=CASE WHEN t.contract_prize THEN final.resolved_week_index+${TITLE_OPPORTUNITY_WEEKS} END,
+   edition_prestige=CASE WHEN t.annual_series_id IS NOT NULL THEN
+    least(100,coalesce((SELECT earlier.edition_prestige FROM ppw_tournaments earlier
+     WHERE earlier.world_id=t.world_id AND earlier.promotion_id=t.promotion_id
+      AND earlier.annual_series_id=t.annual_series_id AND earlier.edition_year<t.edition_year
+      AND earlier.edition_prestige IS NOT NULL ORDER BY earlier.edition_year DESC LIMIT 1),20)
+     +CASE WHEN fact.rating_stars>=4 THEN 2.5 WHEN fact.rating_stars>=3 THEN 1.5 ELSE 0.5 END) END
+  FROM ppw_tournament_bouts final
+  LEFT JOIN ppw_completed_match_report_facts fact
+   ON (fact.world_id,fact.show_id,fact.match_id)=(final.world_id,final.show_id,final.slot_id)
+  WHERE (t.world_id,t.promotion_id,t.tournament_id)=($1,$2,$3) AND t.status='ACTIVE'
+   AND (final.world_id,final.promotion_id,final.tournament_id,final.bout_no)=($1,$2,$3,$6)
+  RETURNING t.tournament_id`,[scope.worldId,scope.promotionId,tournamentId,person,team,bout]);
  if(done.length!==1)throw new Error("Tournament winner not recorded");
 }

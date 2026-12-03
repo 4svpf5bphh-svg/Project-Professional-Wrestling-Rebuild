@@ -24,7 +24,7 @@ export interface EditorMatch extends MatchPsychology{
  intent:string;plannedFinish:string;plannedLengthMinutes:number;
  elimination:boolean;eliminationOrder:number[];
  /** Existing optional booking metadata must survive an edit. */
- championshipId?:string;championshipContest?:InterimContestKind;tournamentId?:string;tournamentBoutNo?:TournamentBoutNo;tournamentFormat?:TournamentFormat;
+ championshipId?:string;championshipContest?:InterimContestKind;titleOpportunityId?:string;tournamentId?:string;tournamentBoutNo?:TournamentBoutNo;tournamentFormat?:TournamentFormat;
  /** The saved association is in ppw_programme_match_activities, never the
   * canonical result payload; existing matches remain unchanged. */
  programmeId?:string|null;
@@ -96,6 +96,7 @@ export function restoreEditorMatch(slotId:string,payload:unknown):EditorMatch{
    layout.sides.findIndex(s=>s.sideId===x)),
   ...(typeof raw.championshipId==="string"?{championshipId:raw.championshipId,
    championshipContest:readInterimContestKind(raw.championshipContest)}:{}),
+  ...(typeof raw.titleOpportunityId==="string"?{titleOpportunityId:raw.titleOpportunityId}:{}),
   ...(typeof raw.tournamentId==="string"&&
    isTournamentFixtureNo(raw.tournamentBoutNo,raw.tournamentFormat)?
    {tournamentId:raw.tournamentId,tournamentBoutNo:raw.tournamentBoutNo,
@@ -312,7 +313,8 @@ export function buildBookedMatch(match:EditorMatch):BookableMatch{
   plannedFinish:match.plannedFinish,
   plannedLengthMinutes:match.plannedLengthMinutes,intent:match.intent,
   tempo:match.tempo,directive:match.directive,afterBell:match.afterBell,
-  ...(match.championshipId?{championshipId:match.championshipId,championshipContest:match.championshipContest}:{}),
+  ...(match.championshipId?{championshipId:match.championshipId,championshipContest:match.championshipContest,
+   titleOpportunityId:match.titleOpportunityId}:{}),
   ...(match.tournamentId&&match.tournamentBoutNo?
    {tournamentId:match.tournamentId,tournamentBoutNo:match.tournamentBoutNo,
     ...(match.tournamentFormat?{tournamentFormat:match.tournamentFormat}:{})}:{}),

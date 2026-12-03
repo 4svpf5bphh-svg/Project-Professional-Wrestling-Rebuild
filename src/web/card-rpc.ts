@@ -294,6 +294,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
    !Array.isArray(p.entrants)||![4,6,8].includes(p.entrants.length)||
    p.entrants.some(x=>typeof x!=="string"||!x||x.length>200)||
    (p.interimPrize!==undefined&&p.interimPrize!==true)||
+   (p.annual!==undefined&&p.annual!==true)||(p.contractPrize!==undefined&&p.contractPrize!==true)||
    !(p.championshipId===undefined||p.championshipId===null||
     typeof p.championshipId==="string"))
    throw new Error("Invalid tournament draw");
@@ -301,7 +302,8 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
    worldId,promotionId,requestId,expectedRevision,
    name:p.name,division:p.division as "MEN"|"WOMEN",
    entrants:p.entrants as string[],format:p.format as TournamentFormat|undefined,
-   championshipId:p.championshipId as string|null|undefined,interimPrize:p.interimPrize});
+   championshipId:p.championshipId as string|null|undefined,interimPrize:p.interimPrize,
+   annual:p.annual,contractPrize:p.contractPrize});
  }
  if(method==="saveCareerProject"){
   const action=p.action;

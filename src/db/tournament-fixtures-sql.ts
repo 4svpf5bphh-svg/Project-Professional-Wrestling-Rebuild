@@ -19,7 +19,7 @@ export const bookableTournamentFixturesSql=`
    'tournamentId',t.tournament_id,'tournamentName',t.name,
    'boutNo',b.bout_no,'entrantsCount',t.entrants_count,
    'format',t.format,'round',b.round_no,
-   'championshipId',CASE WHEN t.format<>'ROUND_ROBIN' AND b.bout_no=t.entrants_count-1
+   'championshipId',CASE WHEN t.format<>'ROUND_ROBIN' AND NOT t.contract_prize AND b.bout_no=t.entrants_count-1
      AND (t.interim_prize_opened_week IS NULL OR prize.playable) THEN t.championship_id END,
    'championshipContest',CASE WHEN prize.playable AND b.bout_no=t.entrants_count-1 THEN 'INTERIM' END,
    'personA',a.members->0,'personB',z.members->0

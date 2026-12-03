@@ -16,13 +16,13 @@ export interface TournamentPort{
  loadTournaments(selectedId?:string):Promise<View>;
  createTournament(input:{requestId:string;expectedRevision:number;
   name:string;division:"MEN"|"WOMEN";entrants:string[];
-  championshipId:string|null;format?:TournamentFormat}):Promise<Result>;
+  championshipId:string|null;format?:TournamentFormat;annual?:true;contractPrize?:true;interimPrize?:true}):Promise<Result>;
  cancelTournament(input:{requestId:string;expectedRevision:number;
   tournamentId:string}):Promise<CancelResult>;
  replaceEntrant?(input:{requestId:string;expectedRevision:number;tournamentId:string;
   outgoingId:string;incomingId:string}):ReturnType<typeof replaceTournamentEntrant>;
  planTitleChallenge?(choice:{championshipId:string;holderId:string;
-  holderName:string;challengerId:string;challengerName:string}):void;
+  holderName:string;challengerId:string;challengerName:string;titleOpportunityId?:string}):void;
 }
 const el=(tag:string,cls="",value="")=>{
  const node=document.createElement(tag);
@@ -156,6 +156,8 @@ export async function mountTournamentDesk(root:HTMLElement,
     rounds.append(row);
    }
   }
+  if(t.editionYear!==undefined)card.append(el("p","ppw-muted","Annual edition · Year "+t.editionYear+
+   (t.editionPrestige!=null?" · "+t.editionPrestige.toFixed(1)+" prestige":"")));
   if(t.winnerName){
    const finish=t.finalResolvedWeekIndex;
    card.append(el("p","ppw-tournament-winner",
@@ -166,10 +168,17 @@ export async function mountTournamentDesk(root:HTMLElement,
   }
   if(t.prizeChallenge&&port.planTitleChallenge){
    const prize=t.prizeChallenge;
-   card.append(button("Book earned title match",()=>port.planTitleChallenge!(prize)));
+   card.append(button(prize.titleOpportunityId?"Redeem title opportunity":"Book earned title match",
+    ()=>port.planTitleChallenge!(prize)));
   }else if(t.prizeUsed)card.append(el("p","ppw-muted","The winner’s title match has been used."));
-  else if(block&&t.status==="COMPLETE"&&t.championshipName)
+  else if(t.opportunity?.expired)
+   card.append(el("p","ppw-muted","The title opportunity expired."));
+  else if((block||t.opportunity)&&t.status==="COMPLETE"&&t.championshipName)
    card.append(el("p","ppw-muted","The title opportunity is on record. The champion and challenger need eligible dates."));
+  if(t.opportunity?.expiresWeek!=null&&!t.opportunity.expired&&!t.prizeUsed){
+   const expiry=t.opportunity.expiresWeek;
+   card.append(el("p","ppw-muted","Available through Year "+(Math.floor(expiry/52)+1)+" · Week "+(expiry%52+1)));
+  }
   if(t.canReplaceEntrant&&t.seedOrder?.length&&view.canEdit&&port.replaceEntrant){
    const seeds=t.seedOrder;
    const roster=(tags?(view.tagTeams??[]).map(team=>({id:team.teamId,name:team.name,division:team.division})):
@@ -250,6 +259,7 @@ export async function mountTournamentDesk(root:HTMLElement,
  let size:TournamentSize=4;
  let entrants:string[]=[];
  let prize="";
+ let annual=false;
  const formatNames:Record<TournamentFormat,string>={
   SINGLES_ELIMINATION:"Singles elimination",TAG_ELIMINATION:"Tag-team elimination",ROUND_ROBIN:"Round robin"
  };
@@ -265,7 +275,11 @@ export async function mountTournamentDesk(root:HTMLElement,
    (!t.division||t.division===division));
   const titles=(block()?(view.contenderTitles??[]):teams()?(view.vacantTagTitles??[]):view.vacantTitles)
    .filter(t=>!t.division||t.division===division);
+  const opportunities=teams()?[]:(view.contenderTitles??[]).filter(t=>!t.division||t.division===division);
   fields.replaceChildren(
+   createChoiceDialog("Schedule",annual?"ANNUAL":"ONE_OFF",
+    [{value:"ONE_OFF",label:"One-off tournament"},{value:"ANNUAL",label:"Annual edition"}],
+    value=>{annual=value==="ANNUAL";drawFields("Schedule");}),
    createChoiceDialog("Competition format",format,Object.entries(formatNames).map(([value,label])=>({value,label})),
     value=>{format=value as TournamentFormat;size=4;entrants=[];prize="";drawFields("Competition format");}),
    createChoiceDialog("Tournament division",division,[{value:"MEN",label:"Men’s division"},{value:"WOMEN",label:"Women’s division"}],
@@ -283,7 +297,9 @@ export async function mountTournamentDesk(root:HTMLElement,
    createChoiceDialog(block()?"Contender prize":"Vacant championship prize",prize,[
     {value:"",label:"Tournament honours"},
     ...titles.map(t=>({value:t.championshipId,label:t.name})),
-    ...interim.map(t=>({value:JSON.stringify([t.championshipId]),label:"Interim "+t.name}))
+    ...interim.map(t=>({value:JSON.stringify([t.championshipId]),label:"Interim "+t.name})),
+    ...opportunities.map(t=>({value:JSON.stringify(["OPPORTUNITY",t.championshipId]),
+     label:"Title opportunity · "+t.name}))
    ],value=>{prize=value;drawFields(block()?"Contender prize":"Vacant championship prize");}),
    el("p","ppw-muted",block()?roundRobinRules:"Both bouts feeding a round must be certified before that round opens."),
    el("p","ppw-muted","Replace an entrant before any fixture is booked. Clear reservations first if needed. Once a result is certified, the field is fixed and injured entrants must wait for clearance.")
@@ -292,7 +308,7 @@ export async function mountTournamentDesk(root:HTMLElement,
  };
  drawFields();
  prepareEdition=(heritage)=>{
-  name.value=heritage.name;division=heritage.division;
+  name.value=heritage.name;division=heritage.division;annual=true;
   format=heritage.format??"SINGLES_ELIMINATION";size=heritage.latestEntrantsCount;
   const returning=heritage.latestChampion&&(teams()?
    (view.tagTeams??[]).some(t=>t.teamId===heritage.latestChampion!.personId&&t.division===division):
@@ -312,10 +328,12 @@ export async function mountTournamentDesk(root:HTMLElement,
   submit.disabled=true;error.textContent="";
   try{
    const isInterim=(view.interimTitles??[]).find(t=>JSON.stringify([t.championshipId])===prize);
+   const opportunity=(view.contenderTitles??[]).find(t=>JSON.stringify(["OPPORTUNITY",t.championshipId])===prize);
    const result=await port.createTournament({requestId:crypto.randomUUID(),
     expectedRevision:view.worldRevision,name:name.value.trim(),division,format,entrants:seeds,
-    championshipId:(isInterim?.championshipId??prize)||null,
-    ...(isInterim?{interimPrize:true as const}:{})});
+    championshipId:(opportunity?.championshipId??isInterim?.championshipId??prize)||null,
+    ...(isInterim?{interimPrize:true as const}:{}),...(opportunity?{contractPrize:true as const}:{}),
+    ...(annual?{annual:true as const}:{})});
    if(result.status==="STALE")throw Error("The World changed. Reopen the competition to review the current field.");
    await mountTournamentDesk(root,port,onBack);
   }catch(e){

@@ -1,3 +1,4 @@
+import {assertTitleOpportunities} from "../src/db/tournament-title-opportunity.js";
 import {changeInterimTitleCycle} from "../src/db/interim-championships.js";
 import {recordVerifiedMedicalAbsencesInTransaction} from "../src/db/medical-availability.js";
 import {settleCanonicalSinglesTitleContests} from "../src/db/championship-settlement.js";
@@ -14,11 +15,13 @@ import {settleCertifiedTournamentBouts} from "../src/db/tournament-booking.js";
 import {showCardEditorAsActor,saveCardEditorAsActor} from "../src/api/world-service.js";
 import type {CompletedShowReceipt} from "../src/domain/completed-show-receipt.js";
 const url=process.env.PPW_NEON_TEST_URL;
-for(const interim of [false,true])
-test(interim?"Certified interim tournament crowns separately from its injured lineal champion":
+for(const mode of ["VACANT","INTERIM","OPPORTUNITY"])
+test(mode==="OPPORTUNITY"?"Annual editions award a single-use title opportunity with a deadline":
+ mode==="INTERIM"?"Certified interim tournament crowns separately from its injured lineal champion":
  "promotion-only 4-person bracket books two semis, advances from certified winners, then completes its final",{
  skip:!url?"No disposable PostgreSQL":false
 },async()=>{
+ const interim=mode==="INTERIM",contract=mode==="OPPORTUNITY";
  const id=randomUUID(),world="bracket-"+id,promotion="home-"+id;
  const player="owner-"+id,outsider="impostor-"+id;
  const show1="semi-show-"+id,show2="final-show-"+id;
@@ -64,13 +67,18 @@ test(interim?"Certified interim tournament crowns separately from its injured li
      VALUES($1,$2,$3,$4,'EXCLUSIVE','SIGNED',NULL,52)`,
      [world,"deal-"+people[i],people[i],promotion]);
    }
-   if(interim){
+   if(interim||contract){
     await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,booking_division)
      VALUES($1,'lineal','Lineal Champion','MEN')`,[world]);
     await tx.query(`INSERT INTO ppw_championship_reigns(world_id,promotion_id,championship_id,
      reign_id,holder_type,person_id,status,start_week_index)
      VALUES($1,$2,'vacant','lineal','PERSON','lineal','ACTIVE',0)`,[world,promotion]);
     await tx.query(`UPDATE ppw_championships SET current_reign_id='lineal' WHERE world_id=$1`,[world]);
+    await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,
+      family,status,remaining_dates,expires_week_index) VALUES($1,'lineal-deal','lineal',$2,'EXCLUSIVE','SIGNED',NULL,104)`,
+     [world,promotion]);
+   }
+   if(interim){
     await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status)
      VALUES($1,'injury-show',$2,1,1,'SUBMITTED')`,[world,promotion]);
     await tx.query(`INSERT INTO ppw_completed_shows(world_id,show_id,promotion_id,year,week,resolution_id,
@@ -80,7 +88,7 @@ test(interim?"Certified interim tournament crowns separately from its injured li
      facts:[{matchId:"injury",injuries:[{personId:"lineal",severity:"MAJOR",weeksOut:6}]}]});
     await tx.query(`UPDATE ppw_worlds SET week=2 WHERE world_id=$1`,[world]);
    }
-   for(const [show,week] of [[show1,openingWeek],[show2,finalWeek]] as const)
+   for(const [show,week] of [[show1,openingWeek],[show2,finalWeek],...(contract?[["redemption",3] as const]:[])] as const)
     await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,
      year,week,status,show_day,venue_id,market_id,show_name,booking_class)
      VALUES($1,$2,$3,1,$4,'DRAFT',3,'hall','market','Tournament Show','REGULAR')`,
@@ -89,15 +97,16 @@ test(interim?"Certified interim tournament crowns separately from its injured li
   if(interim)assert.equal((await changeInterimTitleCycle(db.pool,{...scope,championshipId:"vacant",
    expectedRevision:0,requestId:"cycle",action:"OPEN"})).status,"APPLIED");
   const start=await readTournamentWorkspace(db.pool,scope);
-  assert.equal(start.roster.length,4);
-  assert.deepEqual((interim?start.interimTitles:start.vacantTitles).map(x=>x.championshipId),["vacant"]);
+  assert.equal(start.roster.length,contract?5:4);
+  assert.deepEqual((contract?start.contenderTitles:interim?start.interimTitles:start.vacantTitles).map(x=>x.championshipId),["vacant"]);
   await assert.rejects(readTournamentWorkspace(db.pool,{...scope,playerId:outsider}),/access denied/);
   await assert.rejects(createTournament(db.pool,{...scope,
    requestId:"bad-division",expectedRevision:start.worldRevision,
    name:"Grand Slam",division:"WOMEN",entrants:people}),/signed active rights/);
   const created=await createTournament(db.pool,{...scope,
    requestId:"create",expectedRevision:start.worldRevision,
-   name:"Grand Slam",division:"MEN",entrants:people,championshipId:"vacant",...(interim?{interimPrize:true}:{})});
+   name:"Grand Slam",division:"MEN",entrants:people,championshipId:"vacant",
+   ...(interim?{interimPrize:true}:{}),...(contract?{annual:true,contractPrize:true}:{})});
   assert.equal(created.status,"APPLIED");
   if(created.status!=="APPLIED")throw new Error("Tournament creation failed");
   const tournamentId=created.result.tournamentId;
@@ -138,13 +147,13 @@ test(interim?"Certified interim tournament crowns separately from its injured li
    tx.query("UPDATE ppw_worlds SET week=$2 WHERE world_id=$1",[world,finalWeek]));
   const finalView=await showCardEditorAsActor(actor,world,promotion,show2);
   assert.equal(finalView.tournamentBouts.length,1);
-  assert.equal(finalView.tournamentBouts[0]!.championshipId,"vacant");
+  assert.equal(finalView.tournamentBouts[0]!.championshipId,contract?null:"vacant");
   assert.equal(finalView.tournamentBouts[0]!.championshipContest,interim?"INTERIM":null);
   const final=await saveCardEditorAsActor(actor,{
    worldId:world,promotionId:promotion,showId:show2,
    requestId:"final",expectedRevision:finalView.worldRevision,
    matches:[{slotId:"final",payload:makeMatch(people[3]!,people[1]!,
-    tournamentId,3,"vacant")}],runningOrder:["final"]});
+    tournamentId,3,contract?undefined:"vacant")}],runningOrder:["final"]});
   assert.equal(final.status,"APPLIED");
   const finalReceipt=receipt(show2,finalWeek,[{matchId:"final",actualWinnerSide:"B"}]);
   if(interim){
@@ -172,6 +181,55 @@ test(interim?"Certified interim tournament crowns separately from its injured li
   assert.equal(completed.tournaments[0]?.bouts[2]?.winnerPersonId,people[1]);
   assert.equal(completed.tournaments[0]?.bouts[2]?.resolvedWeekIndex,finalWeek-1);
   if(interim)return;
+  if(contract){
+   assert.equal(completed.tournaments[0]?.editionYear,1);
+   assert.equal(completed.tournaments[0]?.editionPrestige,20.5);
+   const prize=completed.tournaments[0]?.prizeChallenge;
+   assert.equal(prize?.titleOpportunityId,tournamentId);
+   assert.equal(completed.tournaments[0]?.opportunity?.expiresWeek,13);
+   const opportunity={id:tournamentId,challengerId:people[1]!,championshipId:"vacant"};
+   await withWorldTransaction(db.pool,async tx=>{
+    await assert.rejects(assertTitleOpportunities(tx,{...scope,showId:"redemption"},1,[opportunity]),/unavailable/);
+    await assert.rejects(assertTitleOpportunities(tx,{...scope,showId:"redemption"},14,[opportunity]),/unavailable/);
+    await assert.rejects(assertTitleOpportunities(tx,{...scope,showId:"redemption"},2,
+     [{...opportunity,challengerId:people[3]!}]),/unavailable/);
+    await assertTitleOpportunities(tx,{...scope,showId:"redemption"},2,[opportunity]);
+    await tx.query("UPDATE ppw_worlds SET week=3 WHERE world_id=$1",[world]);
+   });
+   await assert.rejects(createTournament(db.pool,{...scope,
+    requestId:"duplicate",expectedRevision:completed.worldRevision,
+    name:"grand   slam",division:"MEN",entrants:people,annual:true}),/already has an edition/);
+   const view=await showCardEditorAsActor(actor,world,promotion,"redemption");
+   const a=people[1]!;
+   const saved=await saveCardEditorAsActor(actor,{worldId:world,promotionId:promotion,showId:"redemption",
+    requestId:"redeem",expectedRevision:view.worldRevision,matches:[{slotId:"redeem",payload:{
+     matchType:"SINGLES",participants:[{personId:"lineal",contractId:"lineal-deal"},
+      {personId:a,contractId:"deal-"+a}],scriptedWinner:a,plannedFinish:"CLEAN_PIN",
+     championshipId:"vacant",titleOpportunityId:tournamentId
+    }}],runningOrder:["redeem"]});
+   assert.equal(saved.status,"APPLIED");
+   const certified=receipt("redemption",3,[{matchId:"redeem",actualWinnerSide:"B"}]);
+   await withWorldTransaction(db.pool,async tx=>{
+    await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,
+     resolution_id,crowd_response,receipt_json,receipt_digest)
+     VALUES($1,$2,'redemption',1,3,$3,75,'{}',repeat('a',64))`,[world,promotion,certified.resolutionId]);
+    await tx.query(`INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,crowd_response,
+     actual_finish,actual_winner_side) VALUES($1,'redemption','redeem',0,75,'CLEAN_PIN','B')`,[world]);
+    await settleCanonicalSinglesTitleContests(tx,certified,[{slotId:"redeem",championshipId:"vacant",
+     titleOpportunityId:tournamentId,participants:["lineal",a]}]);
+    await assert.rejects(assertTitleOpportunities(tx,{...scope,showId:"another-show"},3,[opportunity]),/unavailable/);
+    await tx.query("UPDATE ppw_worlds SET year=2,week=1 WHERE world_id=$1",[world]);
+   });
+   const redeemed=await readTournamentWorkspace(db.pool,scope);
+   assert.equal(redeemed.tournaments[0]?.prizeUsed,true);
+   assert.equal(redeemed.tournaments[0]?.prizeChallenge,null);
+   const next=await createTournament(db.pool,{...scope,requestId:"edition-2",
+    expectedRevision:redeemed.worldRevision,name:"Grand Slam",division:"MEN",entrants:people,annual:true});
+   assert.equal(next.status,"APPLIED");
+   const editions=await readTournamentWorkspace(db.pool,scope);
+   assert.deepEqual(editions.tournaments.map(t=>t.editionYear),[2,1]);
+   return;
+  }
   // Certified match-report facts are optional. When present, they must be
   // surfaced as historical evidence, not generated by the tournament desk.
   await withWorldTransaction(db.pool,async tx=>{
@@ -236,6 +294,7 @@ test(interim?"Certified interim tournament crowns separately from its injured li
    "Cancelled synthetic records do not invent winners or prestige");
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_tournaments SET opportunity_redeemed_show_id=NULL,opportunity_redeemed_slot_id=NULL WHERE world_id=$1",[world]);
    for(const table of ["ppw_medical_absences","ppw_interim_title_cycles","ppw_championship_contests",
     "ppw_completed_match_report_facts",
     "ppw_completed_show_matches","ppw_completed_shows",

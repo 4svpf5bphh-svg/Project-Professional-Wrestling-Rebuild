@@ -4,6 +4,7 @@
  */
 import {validateInterimContest,type InterimContestKind} from "../domain/interim-championship.js";
 import {activeInterimJoin,closeInterimTitleCycle,reignPeopleSql} from "./interim-championships.js";
+import {redeemTitleOpportunity} from "./tournament-title-opportunity.js";
 import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
 import type {SqlRows} from "./world-operations.js";
 import {isDecisiveChampionshipFinish} from "../domain/championship-finish.js";
@@ -11,6 +12,7 @@ import type {CompletedShowReceipt} from "../domain/completed-show-receipt.js";
 export interface BookedSinglesTitle{
  slotId:string;championshipId:string;participants:readonly string[];
  championshipContest?:InterimContestKind;
+ titleOpportunityId?:string;
 }
 export async function settleCanonicalSinglesTitleContests(
  tx:SqlRows,receipt:CompletedShowReceipt,bookings:readonly BookedSinglesTitle[],
@@ -68,6 +70,13 @@ export async function settleCanonicalSinglesTitleContests(
   validateInterimContest({lineal:state.lineal_people,interim:state.interim_people,
    cycleOpen:state.cycle_open,unifyByWeekIndex:state.unify_by_week_index},
    booking.participants.map(person=>[person]),kind,weekIndex);
+  if(booking.titleOpportunityId){
+   const challenger=booking.participants.find(person=>person!==state.person_id);
+   if(kind||!state.person_id||!challenger||booking.participants.length!==2)
+    throw new Error("A title opportunity requires its winner and the reigning champion");
+   await redeemTitleOpportunity(tx,receipt,weekIndex,{id:booking.titleOpportunityId,
+    challengerId:challenger,championshipId:booking.championshipId},booking.slotId);
+  }
   const winner=booking.participants[winnerIndex]??null;
   // A legitimate special match ending (ladder retrieval, I Quit, etc.)
   // is as decisive as a clean pin. Successful concealed cheating is a

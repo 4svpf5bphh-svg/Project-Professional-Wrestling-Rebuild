@@ -1,3 +1,4 @@
+import {assertTitleOpportunities} from "./tournament-title-opportunity.js";
 import {validateInterimContest} from "../domain/interim-championship.js";
 import {activeInterimJoin,reignPeopleSql} from "./interim-championships.js";
 import {incidentRestrictedSql} from "./backstage-incident-availability.js";
@@ -1014,6 +1015,15 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
        throw new Error("A tag title needs 2–6 pairs, including the reigning team");
      }else throw new Error("Unsupported championship division");
     }
+    await assertTitleOpportunities(tx,input,week,titleMatches.flatMap(({payload})=>{
+     if(!payload.titleOpportunityId)return [];
+     if(!show.is_current_week)throw new Error("Choose the current week to redeem a title opportunity");
+     const champion=byTitle.get(payload.championshipId!)!.person_id;
+     const challenger=payload.participants.find(person=>person.personId!==champion);
+     if(!champion||!challenger)throw new Error("A title opportunity needs an eligible reigning champion");
+     return [{id:payload.titleOpportunityId,championshipId:payload.championshipId!,
+      challengerId:challenger.personId}];
+    }));
    }
    // Original PPW automatically ties a booked bout to an active rivalry
    // only when its two sides fit exactly one orientation of that feud.

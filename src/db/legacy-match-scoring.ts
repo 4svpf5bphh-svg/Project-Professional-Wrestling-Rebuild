@@ -781,6 +781,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
       return [{slotId:slot.slot_id,championshipId:payload.championshipId,
        ...(slot.title_promotion_id&&slot.title_promotion_id!==input.promotionId?{promotionId:slot.title_promotion_id}:{}),
        championshipContest:readInterimContestKind(payload.championshipContest),
+       titleOpportunityId:typeof payload.titleOpportunityId==="string"?payload.titleOpportunityId:undefined,
        participants:ids.map(x=>x.personId)}];
     });
     const audienceProfile=show.audience_profile?{...show.audience_profile,

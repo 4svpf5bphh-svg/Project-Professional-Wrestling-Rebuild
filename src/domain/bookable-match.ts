@@ -51,6 +51,7 @@ export interface BookableMatch extends MatchPsychology {
  intent:string;
  championshipId?:string;
  championshipContest?:InterimContestKind;
+ titleOpportunityId?:string;
  tournamentId?:string;
  tournamentBoutNo?:TournamentBoutNo;
  tournamentFormat?:TournamentFormat;
@@ -124,6 +125,10 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
  const championshipContest=readInterimContestKind(raw.championshipContest);
  if(championshipContest&&(!raw.championshipId||layout.sides.length!==2||layout.ruleset==="ELIMINATION"))
   throw new Error("Interim championship stakes require a title and exactly two sides");
+ if(raw.titleOpportunityId!==undefined&&
+  (typeof raw.titleOpportunityId!=="string"||!raw.titleOpportunityId||raw.titleOpportunityId.length>200||
+   !raw.championshipId||championshipContest||raw.tournamentId!==undefined||format!=="SINGLES"))
+  throw new Error("A title opportunity needs a regular singles match for the named championship");
  if((raw.tournamentId===undefined)!==(raw.tournamentBoutNo===undefined))
   throw new Error("Incomplete tournament match identity");
  if(raw.tournamentFormat!==undefined&&
@@ -160,6 +165,7 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
    winner:layout.scriptedWinnerSide!==null}),
   ...(stipulation==="STANDARD"?{}:{stipulation}),
   ...(championshipContest?{championshipContest}:{}),
+  ...(typeof raw.titleOpportunityId==="string"?{titleOpportunityId:raw.titleOpportunityId}:{}),
   ...(raw.championshipId===undefined?{}:{championshipId:raw.championshipId as string}),
   ...(raw.tournamentId===undefined?{}:{tournamentId:raw.tournamentId as string,
    tournamentBoutNo:raw.tournamentBoutNo as TournamentBoutNo,
