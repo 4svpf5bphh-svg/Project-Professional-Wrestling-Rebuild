@@ -453,7 +453,14 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
  async function load(){
   if(loading)return;
   loading=true;render();
-  try{view=await port.load();error="";}
+  try{
+   const latest=await port.load();
+   if(view&&(latest.year!==view.year||latest.week!==view.week)){
+    rivalryPanel=undefined;
+    classicMoments=[];classicCursor=null;classicLoaded=false;
+   }
+   view=latest;error="";
+  }
   catch(e){error=e instanceof Error?e.message:"Could not load Industry";}
   finally{loading=false;render();}
  }
@@ -800,7 +807,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      if(classicBusy)section.append(el("p","ppw-industry-muted","Opening the Classic Match Vault…"));
      if(classicError)section.append(el("p","ppw-alert ppw-error",classicError),
       btn("Retry the vault",()=>void loadClassics(view!.year)));
-     else if(classicCursor&&!classicBusy)section.append(btn("Load older classics",()=>void loadClassics(view!.year)));
+     else if(!classicBusy&&(!classicLoaded||classicCursor))section.append(btn(
+      classicLoaded?"Load older classics":"Open the vault",()=>void loadClassics(view!.year)));
     }
     if(!vault&&olderBusy)section.append(el("p","ppw-industry-muted","Turning back the World clock…"));
     if(!vault&&olderError)section.append(el("p","ppw-alert ppw-error",olderError),

@@ -31,7 +31,7 @@ interface Bout extends Broadcast{
 }
 interface Angle extends Broadcast{
  slot_id:string;position:number;kind:string;authored_outcome:string;
- angle_crowd:string|number;story_json:unknown;
+ angle_crowd:string|number;story_json:unknown;return_preview?:boolean;
 }
 interface TitleChange extends Broadcast{
  slot_id:string;title_name:string;championship_id?:string;winner_name?:string|null;
@@ -251,6 +251,19 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
     "The "+name(s.kind).toLowerCase()+" played out")+" on "+s.promotion_name+
    "'s "+s.show_name+".")+ (reaction>=80?" The segment drew a strong crowd reaction.":""),
    "ANGLE",castIds.length?{kind:"ANGLE",personIds:castIds}:undefined);
+ }
+ for(const s of bouts.filter(bout=>bout.actual_finish==="INJURY_STOPPAGE").sort(byId).slice(0,2)){
+  const billing=matchNewsSides(s,names).map(side=>side.names.join(" & ")).join(" vs ");
+  add("OFFICIAL",s,"injury:"+s.show_id+":"+s.slot_id,
+   "Medical stoppage at "+s.show_name,
+   "The referee stopped "+(billing||"the match")+" on medical grounds.","MATCH");
+ }
+ for(const s of angles.filter(angle=>angle.return_preview&&angle.authored_outcome==="HAPPENS")
+  .sort(byId).slice(0,2)){
+  const cast=storyPeople(s.story_json).map(id=>names.get(id)).filter(Boolean).join(" & ");
+  if(cast)add("OFFICIAL",s,"return:"+s.show_id+":"+s.slot_id,
+   "Return preview for "+cast,
+   s.show_name+" aired a video package looking ahead to the return of "+cast+".","ANGLE");
  }
  for(const s of [...bouts].filter(x=>x.actual_finish==="FOREIGN_OBJECT"||
   x.actual_finish==="DISQUALIFICATION"||x.rating_stars!==null&&Number(x.rating_stars)>=4||
@@ -480,10 +493,11 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
    WHERE c.world_id=$1 AND c.year=$2 AND c.week=$3
    ORDER BY m.show_id,m.position LIMIT 3001`,[worldId,year,week]);
  const segments=await tx.query<{show_id:string;slot_id:string;position:number;kind:string;
-   authored_outcome:string;angle_crowd:string|number;story_json:unknown;title_announcement:boolean}>(`
+   authored_outcome:string;angle_crowd:string|number;story_json:unknown;title_announcement:boolean;return_preview:boolean}>(`
    SELECT a.show_id,a.slot_id,a.position,a.kind,a.authored_outcome,
     a.crowd_response AS angle_crowd,a.story_json,
-    coalesce(slot.payload->'scene'->>'purpose'='ANNOUNCE_TITLE_OPPORTUNITY',false) AS title_announcement
+    coalesce(slot.payload->'scene'->>'purpose'='ANNOUNCE_TITLE_OPPORTUNITY',false) AS title_announcement,
+    coalesce(a.kind='VIDEO_PACKAGE' AND slot.payload->>'videoPurpose'='RETURN_HYPE',false) AS return_preview
    FROM ppw_completed_shows c
    JOIN ppw_completed_show_segments a ON a.world_id=c.world_id AND a.show_id=c.show_id
    LEFT JOIN ppw_card_slots slot ON slot.world_id=a.world_id AND slot.draft_id=a.show_id AND slot.slot_id=a.slot_id

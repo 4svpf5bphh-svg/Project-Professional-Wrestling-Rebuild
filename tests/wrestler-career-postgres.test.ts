@@ -154,11 +154,27 @@ test("wrestler career is scoped, bounded and reproduces only verified completed 
    {kind:"First singles title",weekIndex:0,detail:"World Title"},
    {kind:"In-ring return",weekIndex:5,detail:"Promotion 0"},
   ]);
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day)
+    VALUES($1,'rival-tv','promotion-1',1,1,'SUBMITTED',4)`,[world]);
+   await tx.query("UPDATE ppw_booking_drafts SET show_day=4 WHERE world_id=$1 AND draft_id='career-show'",[world]);
+   await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,
+    resolution_id,crowd_response,receipt_json,receipt_digest)
+    VALUES($1,'promotion-1','rival-tv',1,1,'rival-tv-result',80,'{}',repeat('e',64))`,[world]);
+   await tx.query(`INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,attendance,
+    expected_demand,gate_revenue,venue_cost,production_cost,travel_cost,appearance_fees,total_cost,
+    net_result,incremental_cash,audience_format,tv_household_rating,estimated_viewers,
+    ratings_war_base_rating,ratings_war_base_viewers,ratings_war_opponents)
+    VALUES($1,'career-show',$2,1,1,130,130,1300,100,0,0,0,100,1200,1200,'TV',.55,550000,.5,500000,1),
+     ($1,'rival-tv','promotion-1',1,1,120,120,1200,100,0,0,0,100,1100,1100,'TV',.45,450000,.5,500000,1)`,
+    [world,promotionId]);
+  });
   const ledger=await readRivalryLedger(db.pool,{worldId:world,playerId:player,promotionId},"promotion-1",1);
-  assert.deepEqual(ledger.headToHead,{wins:0,losses:0,draws:0});
+  assert.deepEqual(ledger.headToHead,{wins:1,losses:0,draws:0});
   assert.equal(ledger.promotions[0]?.stars,4.25);
   assert.equal(ledger.promotions[0]?.shows,3);
-  assert.equal(ledger.promotions[1]?.shows,1);
+  assert.equal(ledger.promotions[0]?.attendance,130);
+  assert.equal(ledger.promotions[1]?.shows,2);
   assert.equal(JSON.stringify(ledger).includes("cash"),false);
   await assert.rejects(readRivalryLedger(db.pool,{worldId:world,playerId:"outsider",promotionId},
    "promotion-1",1),/unavailable/);
@@ -224,7 +240,7 @@ test("wrestler career is scoped, bounded and reproduces only verified completed 
    for(const table of [
     "ppw_completed_match_report_facts","ppw_individual_field_career_effects",
     "ppw_completed_show_matches","ppw_completed_show_segments",
-    "ppw_completed_shows","ppw_show_resolutions","ppw_booking_drafts",
+    "ppw_show_economics","ppw_completed_shows","ppw_show_resolutions","ppw_booking_drafts",
     "ppw_championship_reigns","ppw_tag_team_members","ppw_tag_teams",
     "ppw_contract_offers","ppw_contract_renewal_proposals",
     "ppw_contract_date_requests","ppw_ledger_events","ppw_command_receipts",

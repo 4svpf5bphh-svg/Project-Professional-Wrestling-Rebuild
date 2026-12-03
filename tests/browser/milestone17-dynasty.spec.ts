@@ -195,6 +195,7 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
    if(week===6){
     expect(await championship()).toMatchObject({holderName:"Samoa Joe",interim:{defenses:1}});
     await go("championships");
+    await page.reload();
     await page.locator("summary").filter({hasText:"Crown World Championship"}).click();
     const unification=page.locator(".ppw-interim-title-panel").filter({hasText:"Unification window"});
     const art=unification.locator(".ppw-legacy-artwork");

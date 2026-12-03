@@ -1,532 +1,1290 @@
-# PPW development checkpoint ledger
-Append concise factual checkpoints in chronological order, with milestone/slice, completed/remaining scope, commit reference or parent SHA for the checkpoint itself (avoid impossible self-referential commit SHA), actual tests/counts/skips and links, migrations, query/byte evidence, issues/decisions and exact next action. After push, CURRENT can point to remote branch HEAD and the previous independently verified commit; use git log to resolve checkpoint SHA. Do not create a second commit just to record its own hash. No secrets, credentials, private player data, raw signed logs or private audit in this public repository.
-
-## 2026-12-01 — Cycle initialization
-- Released baseline: 818ad018fb571a5459226fadbb6667ec369d2f8f (V22.2). [Integrated verification](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46693285512), [Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46693285584). Vercel production dpl_8GfppHapaGsEm9TK4x2sEWZQz9aj READY on that SHA; no new schema migration or cron.
-- Completed: planning and continuity specifications for M12–17, not gameplay implementation. Existing historical handover retained below new current header.
-- Tests: baseline evidence only; documentation checkpoint has no application changes. No new test results claimed.
-- Next: check out milestone-12/integrity-reliability, read brief 12, reproduce no-winner all-singles history failure, singles career double count and rumour continuity; implement and test complete 12A before moving through 12B/C.
-- Reported issues not yet independently reproduced. Expanded editorial photo library remains deferred to approved presentation work. No production actions.
-
-## 2026-12-01 — 12A simulation integrity checkpoint
-- Parent: `8e6e2a568b43419173bea826b93b9ef325fa478f`. At baseline, the scoring regression threw `Unrecognized actual match winner` on an aligned all-singles card with imported dirty-history evidence. The deterministic draw paths now retain null, including a medical stop. Decisive winner validation still applies. See `tests/legacy-match-scoring-postgres.test.ts`.
-- The normalized singles effect and older card-derived path credited the same four-star bout twice. A wrestler at 50.00 experience ended at 50.21 on the baseline and 50.13 with the one-appearance correction. The exact deduplication key is show, match and wrestler, across the current week's certified evidence. Original bout results and career history rows remain intact. Existing save-wide impact is unmeasured.
-- The current title, angle and breakout headlines failed the old headline matcher. New cases use a typed championship or wrestler identity from public evidence, preserve speculation and suppress repeat pitches while a case is open. The two-edition test observes a follow-up about the same belt and a single chapter after replay. Migration 0173 is additive. Earlier editions remain published and legacy cases age out of their six-week window.
-- Local verification: 25 focused tests passed with zero skips, including the loaded-history three-finish/injury assertions, relational career regression and durable World News replay. PostgreSQL 16 migrated using the project's CI steps and migration 0173 replayed. Local TypeScript and web build passed. The signed suite now forwards the no-winner variant through the toolkit.
-- Next: complete the signed variant runs and the remaining 12A parity/finance measurements, then implement 12B from reproduced shared-resource and unresolved-show cases. No release or historical stat reprocessing.
-
-## 2026-12-01 — Shared markets and dark-week consent
-- Parent: `3fdb8757db00ea7f089dcc08a720a4de903e71ba`. Reproduced the immediate staff award path in the existing office fixture and the operator blocker for unfinished two-manager weeks. The completed 12A signed all-singles run certified three draws, held and vacant belts, a pending decisive finale and a safe retry.
-- Shared human Worlds now accept private, owner-scoped broadcaster, sponsor and staff bids. The certified rollover compares eligible bidders deterministically and applies accepted terms from the next week. Existing signed terms are protected. Staff salary tender reserves four weeks against other pending staff tenders. Staff and commercial offer outcomes are available in the owner's desks. Active signed broadcast nights constrain arbitration choices. Migrations 0174–0176 are additive and replayable.
-- Both managers must approve the particular promotion's off-week before manual Lock. One approval alone leaves the World open. Approved marks and the Lock transaction are atomic. The signed Chromium scenario advanced both dark human promotions with an AI show using final contracted dates. Results, exclusive winners, accounting state and provider request count were checked after replay. The shared-market PostgreSQL scenario also exercised reversed inputs, concurrent retries and read isolation.
-- Verification: 18 focused continuity, overview, authorization, conflict and market cases passed. The 52-week World run certified all 52 weeks. The broader PostgreSQL run initially surfaced three fixtures that expected immediate hires or signatures and those fixtures were updated to exercise settlement before reading the award. Full retest and exact-head hosted verification remain due.
-- Next: extend safe manual capacity recovery and conclude the mobile, comparative and integrated gates. Both business award priority and staff reserve rules require owner review with the milestone. No live or release operations.
-
-## 2026-12-01 — Capacity recovery and mobile candidate
-- Parent: `4cb04ab80f1471ebebade0ff4b06f1911796d414`. A real different-day weekly-capacity conflict remained blocked with its deterministic proposal and no date charges. Fresh agreement from both controllers now permits the operator to resume before clearance. The original card contents are retained, and no recovery action is allowed once appearance or certification receipts exist. Inactive membership and old-week approval cannot stand in for consent.
-- Market results now reach the owner’s notification inbox and dismissal respects the original controller scope. Backstage primary navigation, search, picker filters, discard, World sorting, Ratings War and Vault layout, dossier photo credits, onboarding and route back/scroll behavior are updated using the current UI. Two Home images moved out of inline CSS with byte-identical artwork, and Gorilla is lazy-loaded.
-- Local runs observed to date: 25 focused 12A passes, 23 focused capacity and authorization passes, 1,352 unit/toolkit passes with 230 database-gated skips at the time of the run, and successful 52- and 156-week certifications. Signed business, simulation and editing verification are recorded separately in the evidence. Browser and disposable PostgreSQL integration are still being finalized.
-- Next: verify exact-head Actions, complete the signed mobile capture and workload comparisons, then request owner review. M13 remains gated on acceptance.
-
-## 2026-12-01 — Milestone 12 integrated verification candidate
-
-- Parent `daef7350f0a2e5470da4813390ba28a0a4b67efb`. The broad PostgreSQL run passed 234 of 235 cases and exposed 42 excess result bytes in the strict 643-person mobile-session budget. Packing the optional Home readiness and notices into the existing office projection passed the focused budget and privacy rerun with unchanged ceilings.
-- The signed solo journey passed against an immutable web build. The mixed and all-singles draw fixtures passed, and the signed shared-market fixture uses both offer submission orders. Signed mobile verification captured the populated views at 320, 390 and 430 pixels. A 320px visual review also found a last-letter split in the Promises tab and the candidate now checks its complete label on one line.
-- Added a signed capacity recovery regression for fresh approvals after World Lock. Before both approvals the week stays blocked and the shared wrestler keeps both final dates. The operator resumes from Control Room after the two approvals. The test checks the authored card and the replayed result.
-- Next action is the exact-head verification gate, completion of the local matched measurements and owner review. Migrations 0173–0177 are scoped to the disposable rehearsal and the development branch.
-
-## 2026-12-01 — Local verification and review handoff
-
-- Parent `cc51fa4af594ebbb9fd0d3c9706cb52219b64e96`. Full PostgreSQL 16 rerun passed 235 tests with no skips. The targeted Chromium rerun passed 52 cases. Signed normal and reversed markets, mixed and singles draws, and the three-size mobile pass used the release build. A separate signed capacity fixture showed both consenting from Home after Lock, Admin resuming once, and only the certified show charging its final date.
-- The genuine original-main export produced 643 wrestlers and 13 promotions. Two local players accessed independent workspaces, then the disposable first week published 13 certified shows. The 52- and 156-week suites passed and the matched seed runs produced comparison snapshots through week 156. See the evidence for timing and the four-tier distribution.
-- Home keeps its three statements and the same result bytes with 13 earlier weeks of history. The 2-, 8- and 13-company World runs held write volume and transferred the same API bytes. Signed cold Home fell from 550,922 to 504,948 compressed JS/CSS bytes. The [workload and gameplay evidence](../milestone-12-evidence/README.md) includes the measured trade-offs and the preserved gameplay audit.
-- Review is tracked in [draft PR #154](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/154). Confirm exact-head hosted results before recording independent acceptance. PPV revenue, tier economics and the older match-context previews are review findings for a later milestone. M13 implementation is gated on acceptance.
-- The first hosted browser gate reported 449 passes, 12 scoped skips and six failures. The follow-up restored single-line Ratings War tabs at 390 px, retained fitting two-line labels at the smallest widths, and aligned the older regressions with the real Backstage and booking disclosures and the notification badge. The six-case local rerun passed. First-use onboarding at 320 px and the signed purchased-cosmetics journey also passed, and the latter joins the integrated gate. [First hosted run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46727706179)
-
-## 2026-12-01 — Hosted mobile follow-up
-
-- Parent `e4acfb01ee3a0ad0ef78662c64bd51743db60e5b`. The second hosted gate passed ordinary Chromium, unit tests, all migration retries and the signed journeys through locked capacity recovery. The signed mobile case still saw the Backstage Promises label split on the hosted browser. The label now explicitly stays on one line, and the signed measurement verifies both line count and fit after fonts load. The corrected signed Chromium run passed at 320, 390 and 430 px. [Second hosted run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46729810352)
-- The independent matched seed repeat passed from both versions through week 156 and reproduced the earlier snapshots. Authentic Genesis identity and career repair restored 643 wrestlers in the disposable rehearsal, then an identical recovery restored zero more and preserved all 643. Next action is the final exact-head hosted gate and owner review. Milestone 13 remains gated.
-
-## 2026-12-01 — M12 acceptance and production release / M13 handoff
-- Owner authorized release after review. Accepted application SHA `20a120b0762f48f37591c642a1c5aa34173626b3`; [CI](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46732253075), [PR #154](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/154). Exact-head Vercel production deployment dpl_JBQnywyEJXT2XbsTUSYtMb3RG7Dj READY and production alias verified. Main fast-forwarded without force. No automatic World Lock.
-- Rehearsed all five additive migrations 0173–0177 twice on a separately created isolated live-data branch; applied all five in one bounded-lock production transaction guarded by unchanged OPEN World revision. Core counts and World week/revision unchanged before/after, schema columns/tables verified, backup retained with no compute. No application historical settlement rewrite. Rollback: previous deployed application compatible with additive schema; retain schema and inspect pending tenders/consents before any rollback; no live database restore or destructive operation unless separately authorized. Initial runtime error/fatal scan returned no records. Direct public HTTP fetch unavailable from review environment; authenticated physical iPhone and real billing remain unverified.
-- Four-week salary affordability check and mutual consent for dark-week recovery accepted with release; not actual escrow. No unilateral cancellation/auto-advance. M13 uses verified M12 candidate as base, retains its behavior, and requires matched balances and actual gameplay. Existing pre-release backup and separate rehearsal branch retained; cleanup only with explicit authorization. No new gameplay work or new test pass claimed in documentation-only handoff.
-
-## 2026-12-01 — 13A certified show psychology
-- Parent `99fad395c9d41fa75ddc55a8ff6fabc1448cc3fb`, using released application `20a120b0762f48f37591c642a1c5aa34173626b3`. The matched closer and opener both scored 64 crowd before the fix despite different pacing projections. A loaded dirty-finish modifier also left the original score at 80. Both regressions now pass.
-- Canonical assembly applies pacing and known alignment and finish context once, keeps audience taste and segment transitions, and uses the archived final-match weight of 1.26 when multiple matches ran. Stipulations inform field and team scoring. Small fields use bounded opponent chemistry, and verified elimination order reduces ordinary load for earlier exits while preserving medical effects.
-- Local verification passed 21 focused domain tests and eight disposable PostgreSQL cases with zero skips. The released seed 8213 comparison uses a separate disposable database. No schema change in this checkpoint.
-- Next: wire 13B treatment, story payoffs and workplace consequences, then 13C accounting and titles. Calibrate the integrated feature set against the released baseline before acceptance.
-
-## 2026-12-01 — Integrated star, story and business decisions
-
-- Four existing private career paths now leave distinct, bounded effects following eligible certified work. Original project limits, appearance criteria and public breakouts remain in effect. Certified chapters distinguish deliberate progression from repeated material. Strong finales can reward the participating cast once. Singles opponents can earn professional familiarity on separate certified weeks, and keeping a booking promise earns promotion trust and a bounded morale gain.
-- Premium buys earn separate distributor receipts on the same certified ledger as ticket sales. Signed media support and expected venue earnings inform the production package within the promotion tier. Cash health uses up to four reported weeks and reacts immediately to critically low current liquidity. Earned title and event prestige affect demand, and title vacancies preserve the previous reign with a visible reason.
-- The twelve focused decision fixtures passed, including certified PPV accounting, replay, a private fulfilled promise and an explicitly vacated title. Eleven updated legacy PostgreSQL regressions passed, including the four-query promise settlement and the two-promotion publication replay. Migration 0178 adds nullable historical fields and a separate certified singles evidence table.
-- The released seed 8213 passed 156 weeks. The first integrated rerun reached 136 certified weeks and stopped on a tag title validation error the following week. The next steps are a diagnostic repeat, balance review and signed verification. See the [evidence](../milestone-13-evidence/README.md).
-
-## 2026-12-02 — Same-week titles and certification evidence
-
-- A later integrated candidate completed all 156 weeks. Independently reproduced two bookings for the same vacant tag championship on a week with both TV and PPV. With both cards sealed before results, the first title decision can invalidate the other card's entrants. The existing drafting batch now reserves each promotion's planned title across both cards, with a red/green test that publishes the week and records exactly one contest.
-- The integrated checkpoint passed 236 disposable PostgreSQL cases, signed business and two-manager rehearsals, and a fresh authentic Genesis first week with 643 wrestlers and 13 certified shows. The hosted run found that the new vacancy disclosure broadened two mobile title selectors. The title flow targets the belt's direct disclosure.
-- Angle purpose, established character reception and a built angle finale now contribute bounded certified crowd evidence. The signed premium journey checks that distributor receipts reach After the Bell and that TV and PPV net results reconcile separately. The next exact-head replay and hosted gate remain open. [Milestone 13 evidence](../milestone-13-evidence/README.md) · [Draft PR #155](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/155)
-
-## 2026-12-02 — Signed decision review
-
-- The signed player booked and certified The Lottery alongside ordinary television, viewed itemized ticket and distributor receipts, then recorded a voluntary vacancy after another certified title defence. The screenshots show the recorded payout and both reigns. Authentic title fixtures also verify legal dates, exclusive departure, short injury and team dissolution.
-- Kept the strongest positive and negative character response from each card. Repeating a segment no longer multiplies gimmick momentum, while its certified participation and distinct weekly project evidence remain visible. The matched overbooking variation certified three interviews per week during the character phase and awarded one lesson in each of the five weeks.
-- Both 13-week runs with seed 7214 passed, with a separate receipt in the candidate and no unmatched accounts. The exact candidate replay with seed 8213 and hosted integrated gate are in progress. The user-facing footage and workload figures are in the [evidence](../milestone-13-evidence/README.md).
-
-## 2026-12-02 — Matched balance and review handover
-
-- Application and test checkpoint `01c527a45972e489d70af3f3f8aa0ff12ecec9fa`. The candidate passed the separate 52-week test and matched 156-week seed 8213. The short independent seed repeated the first-quarter result. The three-year accounting reconciles every event. Lower-cash companies end with more headroom, the richest company holds comparable cash, and both versions have the same number of retirements and generated prospects. Both runs promote all eight companies to Global by Week 156.
-- Passed typecheck, production-equivalent local build, four toolkit tests, 1,359 unit tests and 237 disposable PostgreSQL tests. Signed checks exercised the kept divisions between receipts, between private managers and between current champion and retained lineage. The authentic export published 13 Week 1 shows with two confirmed human cards and left both results readable.
-- The review pack records signed mobile evidence, exact tuning and workload comparisons. Next is the final head check and owner acceptance of Milestone 13. No further milestone or release activity is in this handover. [Evidence](../milestone-13-evidence/README.md) · [Review checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/155/checks)
-
-## 2026-12-02 — Targeted economic acceptance
-
-- Parent `1c960566824c367490aa9258049d2ee33fff283e` passed technical and gameplay review. Reproduced inherited expansion from one strong week and small sellouts. The stock fixture amplifies it through identical initial commercial income and small, nearly full venues. The correction gates new expansion on sustained local touring gates or actual TV audience, preserves incumbent retention, and adds no schema or live re-evaluation.
-- Matched stock seed 8213 ended with five Global and three National instead of eight Global. Authentic seed 20261019 delayed one Global move and still ended with three Global. Both corrected runs certified 156 weeks.
-- All five levels had profitable competent paths and Crisis under the combined poor strategy. Strong event receipts and the closing cash reconciled at every tier. The original 84.11% cash gap includes $48.92m of newly counted distributor receipts and a $3.47m offset from other movements. Payout, costs and distress constants remain in place. [Economic evidence and exact expansion thresholds](../milestone-13-evidence/economic-balance.md)
-
-## 2026-12-02 — M13 acceptance, production release and M14 handover
-- Owner authorized release after targeted economic acceptance. Exact application SHA `678c0261be29f58b6da54613d24bfcc1c646a459`, [PR #155](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/155), [CI](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46845985389). 455 Chromium, 1,359 unit, four toolkit, 239 PostgreSQL, signed journeys and 52-week verification passed. Local 156-week histories documented. Main fast-forwarded without force. Vercel dpl_7WM7tYs5gB76n6C552od4ay6bhPN READY and production alias matches exact head; immediate scoped error/fatal scan empty. No cron or live World advancement.
-- Migration 0178 ran twice on separate isolated live-data copy. All six schema statements, including replacement of obsolete narrow trust check with widened range, applied in one production transaction with short lock timeout and unchanged OPEN revision guard. Checksums of all historic finance receipts (excluding new nullable field), reigns (excluding new nullable reason), and promotion records match before/after. No previous payout or reign reasons populated; new singles evidence table empty. Pre-release no-compute backup and separate rehearsal retained; no branch cleanup or restore performed. Additive schema compatible with previous code, though earlier UI omits PPV line; rollback review must preserve new certified payouts and positive trust values. Do not reverse data or restore old backup over new player work. Direct HTTP fetch failed DNS; no authenticated production playtest claimed. Actual Neon billed use and physical iPhone unverified.
-- M13 accepted PPV curve, production floors, earned progression targets, bounded rewards and retained old incumbent tier thresholds; see economic-balance.md. M14 must examine the authentic recurring commercial income outlier alongside new contract calibration, not arbitrarily slash income or retroactively change signed terms. This handoff changes documentation only, not application code.
-
-## 2026-12-02 — First Milestone 14 contract checkpoint
-
-- Close, viable bids that cannot coexist can proceed to one sealed best-and-final World week. The Contract Desk shows the decision week, allows one financial improvement or withdrawal, and keeps standing offers in contention. Settlement and rollover exclude offers until their final week. Stable promotion IDs break utility ties. Migration 0179 adds private offer state and leaves signed agreements intact.
-- Seven isolated PostgreSQL cases passed with zero skips, including competing human offers in both orders, a revised bid, withdrawal, retry, next-week contract start and the five-query roster desk. Typecheck, web build and Legends bundle verification passed. Signed browser and AI participation are still open.
-- The authentic original-main fixture at `039a76481412df289704a5710d1622dc20f74fec` starts the incumbent Global with $2,156,567 weekly inherited commercial income against $897,570 fixed overhead, before wages and performances. Expiry restores the base before new offers. Stock and authentic 156-week baselines use separate migrated loopback databases.
-
-## 2026-12-02 — Competitive market, programmes and recurring-income baseline
-
-- Bounded AI proposals enter the same sealed negotiation table as human offers. Candidate selection uses strategy, roster vacancies, signed service windows, and AI cash and obligations. Final-round AI can improve its own offer within the same reserve before the next week opens. Rookie and high-profile packages share the canonical service and utility checks. Existing talent remains bookable on signed terms.
-- Canonical AI programmes can run concurrently with separate casts, rotating certified angles and matches into available TV and PPV slots. The AI can use a legal third entrant for an occasional deep-roster premium opener without displacing a title or authored programme match. New contracts can create genuine Saturday prime-time overlap. Rival-market visits and home defense use certified circuit and territory signals. Personality affects new private messages and offer utility with bounded differences.
-- Typecheck and 12 focused disposable PostgreSQL cases passed without skips. The AI programme fixture certified 115 shows across 13 weeks, with 23 completed programmes, nine premium payoffs and one title payoff. The matching authentic and stock baselines each completed 156 weeks. The [economic reconciliation](../milestone-14-commercial-economy.md) records the recurring guarantees, bonuses, payroll and event costs before sanctions.
-
-## 2026-12-02 — Commercial stakes and signed competition
-
-- New broadcaster deals disclose a 13-week performance clause with a fixed, reachable TV ratings floor and a 75% delivery target. A missed review leads to a warning, repeated failure halves the incremental guarantee, and continued failure can end the agreement after notice and cure. The network can restore full pay. Current signed contracts retain their original terms and dates. Final-week commercial tenders use restored income and reach, and renewals with the same broadcaster keep the signed slot.
-- Human administration requires six consecutive weeks with negative cash and operating losses, verified against four certified weeks. The third week produces a warning. New signing bonuses and luxury venue upgrades are restricted while active. An affordable smaller venue remains available and three sustainable weeks with positive cash clear administration. The owner can set a private 13-week sporting goal.
-- Two human owners and one AI rival submitted sealed terms, certified a private final round after the first lock, then certified an exclusive signing and a genuine ratings clash after the second lock. The AI toured its rival's market on its signed broadcast day. Twelve initial integration cases, 27 finance and commercial cases, and 13 follow-up regressions passed. The follow-up restores the already accepted Talent Manager delegation scoring. A targeted team test passed for both the human-only recruitment window and signing both teammates together.
-- Migrations 0183–0185 are forward compatible with prior receipts and replayed locally. The two-, eight- and 13-company development replays certified 156 weeks. Full exact-head verification and owner acceptance of thresholds remain open.
-
-## 2026-12-02 — Milestone 14 candidate verification and handover
-
-- Application `572722f0120df73addbc11990ed58c6ac7dad9ef` passed exact-head hosted verification and authentic Genesis. Locally passed 1,360 unit, four toolkit and 245 disposable PostgreSQL tests, plus typecheck, web build and bundle verification, a 52-week World and matched 156-week histories in two, eight and 13 companies.
-- The signed multiplayer case passed at 320, 390, 430 and 1280 px. A signed continuation produced separate active solo and rivalry programmes for the AI promotion. Eligible BBS and Titan tenders independently settled into the Saturday 20:00 slot. The finance screen, sporting goal and new broadcaster warning were also reviewed on a signed 390 px viewport.
-- All seven migrations replayed on fresh and populated disposable copies. Legacy talent, commercial, title and conversation checksums and the World clock matched. Matched game and workload figures, economic attribution, screenshots and rollback considerations are recorded in the [evidence](../milestone-14-evidence/README.md).
-- The handover is ready for owner acceptance of the proposed network and administration thresholds. Milestone 15 and release authorisation remain pending. [Verification](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46866523826) · [Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46866523872)
-
-## 2026-12-02 — Milestone 14 release and Milestone 15 branch
-
-- [PR #156](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/156) records owner acceptance and release at `3dd81f9c3b8224b7d8faf093fa9d0e116d56ff71`, including migration rehearsals, protected history checksums, and OPEN Y1 W38 revision 1251 with manual World Lock.
-- Started `milestone-15/forbidden-door` from that exact release. First implementation work connects promoter consent and partnership rights to existing World commands, then adds canonical settlement and signed gameplay coverage.
-
-## 2026-12-02 — Forbidden Door application checkpoint
-
-- Talents share their existing signed contract and capacity through exact pact revisions. Shared event negotiations preserve private slot drafts and pass one mutually confirmed card to the existing resolver. Shared costs and revenue post as two shares of a single event. The media plays use immutable certified evidence, finite follow-through windows and bounded demand effects.
-- Disposable verification has certified 52 weeks and a seeded eight-promotion 156 weeks during development. Signed testing reproduced and corrected a multi-World partnership scope issue and an invalid shared booking fingerprint. Final signed, adverse-case and workload evidence is in progress. No production changes.
-
-## 2026-12-02 — Forbidden Door signed verification checkpoint
-
-- The signed managers played a loan counteroffer, one protected guest booking, a completed canonical supershow, and an independent week after settlement. Two simultaneous confirmations produced one applied command and one stale command; retry recovered the original receipt. The joint finance postings reconcile to the canonical event. A shared null-winner championship match preserved vacancy. The optional event cancelled on missed consent while the normal week advanced.
-- PostgreSQL adverse cases covered insolvency, expired agreements, injury, retirement, stale controller authority and weekly service collisions. The keeper of each finance or creative view retains owner scope. Partner archive and Business reads expose the certified event and the viewer's share.
-- Local regression runs reached 1,360 unit and four toolkit passes, 247 PostgreSQL passes, and separate 52- and 156-week certifications. The application excludes the new event from per-show model dispatch. Matched workloads, confirmed migration checksums and final exact-head verification are tracked in [draft PR #157](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/157).
-
-## 2026-12-02 — Forbidden Door acceptance handover
-
-- Application `cf7485c3042a2b640b086e287815745f2634742f` confines guest creative review to the borrowing promotion, preserves ordinary parent-company contract handling, and passes the signed journey in reversed confirmation order. The additional PostgreSQL media case verifies private and own-promotion evidence rejection, a published rival fact, the consequence of a false rumour and a clean retry.
-- The latest matched application workload retains physical tuple counts on ordinary workloads at 2, 8 and 13 companies. One additional certified supershow used 74 SQL statements and 135 result rows over the signed control week. The populated migration rehearsal kept all recorded history hashes. Authentic M14 repeat and M15 replays certified all 156 weeks. Long-run cash variation and its observed magnitude are in the evidence.
-- Exact application verification passed 455 Chromium, 1,360 unit, four toolkit and 248 PostgreSQL cases, the signed journeys, 52-week certification and authentic Genesis. The draft includes the migration procedure, production restrictions, populated screenshots and candidate rules. Independent acceptance and subsequent release authorization remain separate. [Handover](../milestone-15-evidence/README.md) · [Application CI](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46886421894)
-
-## 2026-12-02 — M15 owner-requested correction checkpoint
-- Joint booking accepts 1v1 and 2v2, validates title ownership/holder and routes tag title settlement to the actual belt owner. Guest promotional angles use existing unique-show appearance accounting. Required wrestler decisions are persisted against the exact joint script, title owner and event week and copied to the existing consent ledger at admission; no score-based reapproval at Lock. Expanded signed and focused tests. The updated 0188 migration is still unreleased. Verify exact correction head before acceptance; previous evidence is not a pass on this correction.
-
-- Expanded correction regression to verify a refused script cannot be rerolled by re-sharing after morale improves, restoring the previously approved script does not rescore, and a guest promo without a match charges exactly one separate guest date. Fixed the first hosted TypeScript error in the SQL receipt row shape. Verification of corrected head pending.
-
-## 2026-12-02 — M15 production release and M16 branch
-
-- The corrected M15 application passed hosted regression, signed journeys and 52-week certification. Production released `c8553df34784413c0c7558972c3c59b3c162a256` after the owner-authorized 0186–0188 rehearsal, migration and unchanged history checks. World remained OPEN at Year 1, Week 38, Day 1, revision 1251. [Release PR #157](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/157)
-- Started `milestone-16/wrestling-experience` from that exact release for independent acceptance. [Milestone brief](milestones/16-experience.md)
-
-## 2026-12-02 — Milestone 16 playable checkpoint
-
-- Booking authorises two capped, exact-match audibles. A hot bout can take two available minutes and accumulate extra fatigue. A tired finish can lose crowd response. Road-agent recovery needs a cold match and suitable staff. Certified runtime can expose a broadcaster timing risk.
-- New immutable match evidence records compact replay beats used by offline Ringside, Terra and the existing public edition. Home projects its preceding published week, including separate TV and PPV and agreed joint shares. The dossier derives recent observations from the booker’s certified appearances.
-- Tag elimination and bounded round-robin fixtures use the ordinary booking and consent checks. Tag finals can settle a vacant tag championship. A block can earn a normal title challenge. The signed seven-week fixture produced a tag champion, a four-way points tie settled by the declared seed, a certified title change and a dark week for both human promotions while the AI promotion ran.
-- Focused PostgreSQL regressions and signed Chromium gameplay passed on disposable fixtures. Integrated verification, comparative workload tests, mobile review and migration evidence remain in progress. [Draft PR #158](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/158)
-
-## 2026-12-02 — M16 match comparisons and replacement rules
-
-- Seed replacements now use a revision-checked promotion command and preserve the fixture draw. Reservations and all certified results block a replacement. The booking talent picker opens the wrestler dossier and Notebook together. The broadcaster timing call accounts for up to four unallocated transition minutes and can reclaim at most two when authorised.
-- The signed matched match ended in the same clean pin by Will Ospreay. Authorising the extension changed the running time from 18 to 20 minutes, show crowd response from 88.1 to 89.3 and fatigue from 11.4 to 12.1 for each wrestler. No additional result or settlement rows were written by the extension itself.
-- The three company-size comparisons kept statement, returned-row and changed-row counts. Replay action and the new Home and dossier projections account for the extra data. Local 52-week certification, original roster export and the initial signed seven-week journey passed. Exact-head hosted checks and final captures are in progress. [Draft PR #158](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/158)
-
-## 2026-12-02 — M16 mobile and compatibility corrections
-
-- Fixed the tactical protection layout at 320 px and plural tag-team headlines. The signed visual check now measures the label and captures the complete result viewport, the tag cup, the block, the recap and the Notebook.
-- Restored the released Scout’s contract guidance and added its early booking suggestion as a separate detail. Existing bracket fixture numbers retain their released bounds. The expanded range applies only to round-robin fixtures. Local integrated PostgreSQL passed all 248 cases, and the 52- and two 156-week trial runs completed. The hosted gate is pending for this checkpoint.
-
-## 2026-12-02 — M16 archive bounds and acceptance evidence
-
-- Reproduced a 142 KB database response on a signed promotion with 20 six-entrant block histories. Summaries stay visible and older fixtures open on demand. With 200 archived editions the default view used seven statements and 69,967 bytes. Opening an older block used seven statements and 76,435 bytes. The regression also verifies that all 15 fixtures remain accessible in the requested draw.
-- The evidence pack contains the authenticated captures at four widths, the matched tactical decision, exact typed upper bounds and comparable PostgreSQL bytes and physical writes. The disposable M15 rehearsal retained historical checksums and World state on both migration passes. [Acceptance evidence](../milestone-16-evidence/README.md)
-- The archive order index kept recent editions and the record book bounded at scale. The SQL rollback rehearsal restored the released schema and protected hashes. The released application completed a signed partnership on the committed additive schema before any Milestone 16 gameplay writes.
-- Creating a tag draw or replacing a seed now checks that each wrestler represents one team in the field. The signed journey rejected a cross-team entrant before creating brackets, then played the legal tag cup and tied block. [Exact candidate checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/158/checks)
-
-
-## 2026-12-02 — M16 release and M17 player journey checkpoint
-
-- Milestone 16 released at `eb8756601e6c70b3daf88e6a408fdde2c5dea9ed`. Migrations 0189–0190 and the deployment completed with World OPEN at Year 1, Week 38, Day 1, revision 1251. Manual World Lock and the protected history were preserved. [Release PR #158](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/158)
-- Created `milestone-17/premium-edition` from the released merge. Book resolves the current schedule before opening a sole playable card, and shows choices for multiple events. Planner and its contextual links remain available. A new manager's guide uses the claim week and certified results, with locally remembered visits and an optional programme. Comparison ranks active companies by the existing media-reach standing and projects eligible public roster, title and broadcast facts. Only a never human-managed promotion exposes its opening cash. The focused signed host authorization regression passed on disposable PostgreSQL.
-- Save & confirm uses the existing save, refresh, readiness and refresh sequence. The revision requirement prevents confirming a different card after another manager or browser changes the World. Save and readiness retain independent idempotent receipts. If readiness fails after save, the card remains a draft. Full authorisation and creative checks run on the server.
-- The released production build passed approved media integrity and measured 344,077 JavaScript and 168,960 CSS bytes in gzip. Captured released 2-, 8- and 13-company benchmarks using the existing toolkit and disposable PostgreSQL. Candidate comparisons, browser captures and acceptance gates are pending.
-
-
-## 2026-12-02 — M17 navigation, recovery and load checkpoint
-
-- Parent `84897fb8d0ee21af77ec0a4072bb3b02841e42c7`. The restored booking workspace keeps its local running order, picker selections and in-flight receipt retries through Back and Forward. Roster and Talent Market return to the same scoped visit. The Book list now includes the authorised same-week shared supershow from the same four-statement Planner read. Commercial and booking confirmations preserve focus and name the actual consequences.
-- Home and the notification bell mirror successful acknowledgements in the signed overview. Book, Backstage and the contract queues open directly from their notices. Pending negotiations stay distinct from fresh expiry action, and an agreed future term still shows a real gap in remaining dates when applicable.
-- Split Home from the feature imports and deferred additional independent workspaces. Latest production build measured 47,646 JavaScript and 150,476 CSS gzip bytes at initial entry. The sole remaining authored CSS data URI is the small select chevron. Both Home art assets were already static on released M16.
-- The integrated local verification and matched workload recordings are in progress. The earlier focused checkpoint passed 21 browser and 11 PostgreSQL cases. Signed M15 and M16 journeys passed on disposable fixtures. WebKit download returned HTTP 403 from the configured mirrors. Physical iPhone and billed Neon evidence remain open. No schema migration or release action in M17.
-
-
-## 2026-12-02 — M17 contextual return and acceptance preparation
-
-- Parent `dc7c82f12e6d16d0074d10561f60d88820faf22b`. Business and Staff use the actual previous screen. Backstage keeps the selected conversation and inbox filters on a return visit. The signed walkthrough checks retained roster search after Back and Forward, including no second roster request. Ringside keeps its own Back control on a rendered show.
-- Full unit verification passed 1,368 domain and four toolkit cases. The 243 database-gated domain cases are exercised separately. Updated the shell tests to expect the same three unread messages displayed in Backstage, instead of one inbox category. Exact application replay and visual evidence are in progress.
-- Added the [physical iPhone acceptance script](../milestone-17-evidence/iphone-review.md). The candidate uses the released schema and the same manual operator. No production action.
-
-## 2026-12-02 — M17 browser parity corrections
-
-- Parent `f4c53b6b11cead6b20ab1460d80ba12eb9de3921`. Restored the released Backstage stylesheet order and conversation count after the full mobile sweep exposed a colour and inbox regression. Backstage scripting still loads on entry. Confirmed, unedited cards no longer expose an enabled Save action that would clear their readiness.
-- All 249 disposable PostgreSQL cases passed. Local authentic Genesis used original main `039a76481412df289704a5710d1622dc20f74fec`. The export and import included 643 wrestlers and 13 promotions. Two signed managers authored independent cards, and local certification published all 13 shows. Final exact candidate browser and workload evidence is pending.
-
-## 2026-12-02 — M17 Business navigation and visible unread counts
-
-- Recovered draft PR #159 at `22d6cb4433462a0a6fb8a65f1fb6999919f71f8f` and verified the released M16 comparison ref. The resumed environment's installed PostgreSQL template lacked released migrations. A new loopback template replayed all 190 migrations in the hosted order with its repeated applications.
-- Business report links keep the preceding page in browser history and use the same cached read for adjacent reports. The bell displays the same unread count as its accessible label. The 320 px screenshots exposed the dot-only display. The browser benchmark now records route assets, complete request samples and a configurable idle window for the matched World sizes.
-- The retrieved checkpoint passed the local production build and approved Arena Pulse and Legends media checks. Its hosted regression run was cancelled. Final signed, comparison and hosted evidence is still in progress.
-
-## 2026-12-02 — M17 populated gameplay review
-
-- The signed first-show flow at `c80d22f339bbd08a9b2221a8cd066aa548f17bd9` joined, claimed, booked and confirmed a real card, then certified Week 1 and opened Ringside. The signed M15 partnership and M16 seven-week journeys also passed locally. All 249 disposable PostgreSQL cases passed. [Authentic Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46953430348)
-- Populated captures revealed a light Backstage exit behind light text and a dark subject on a dark bubble. Both now follow the Arena Pulse palette. The three Promoter Relations tabs have room for the full supershow label at 320 px. Two focused Backstage tests and the production media build passed. The static entry graph reports 47,683 JavaScript and 157,065 CSS gzip bytes.
-
-## 2026-12-02 — M17 verified candidate handover
-
-- Application `f110b26846b8b899e596d952fde4b39091f90d5c` passed the exact hosted build, Chromium regression, 1,368 domain and four toolkit cases, signed gameplay, 249 PostgreSQL cases and 52-week certification. Authentic Genesis exported and imported 643 wrestlers and 13 promotions and certified the opening week. Local signed M15, M16 and M17 replays and the isolated 52-week World also passed. [Hosted integration](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46955274711) · [Hosted Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46955690356)
-- Signed Chromium initially transferred 204,860 encoded JavaScript and CSS bytes against 513,247 for released M16. The matched 2-, 8- and 13-promotion weekly publication counts, rows and response bytes were identical within each pair. Opening the retained Roster through Back used zero additional requests. The 65-second idle samples recorded zero network requests. The 164 actual captures include the reviewed 320 px contrast and label corrections. [Comparison and screenshots](../milestone-17-evidence/README.md)
-- Draft PR #159 carries the handover for independent acceptance. The application uses the released M16 schema and rollback build. Safari, physical iPhone and actual billed Neon remain separate acceptance activities.
-
-
-## 2026-12-02 — Independent assessment and Promoter's Cut planning checkpoint
-- Reviewed M17 candidate f110b26846b8b899e596d952fde4b39091f90d5c and evidence tip ce0d2f8a76acaa01f82995fd8f4fe68af5da4756. Independent score 7.6 vs 5.9, conditional release. Authentic Genesis ownership filter bug, unreadable actionable Backstage replies, and hosted run 46958252633 52-week AI programme news timeout are open. PC0 checklist captures these and targeted usability, fairness and rating precision findings.
-- Created successor roadmap and phase briefs covering creative recommendations and future-proof design direction. Active PC0 remains PR #159; PC1–5 queued. Replaced stale start prompt with shared cross-workspace protocol, concise CURRENT and explicit checklist updates at pushed checkpoints. No app code, tests, migrations or production changes in this planning commit; next action reproduce authentic claim and fix partner eligibility.
-
-## 2026-12-02 — PC0A active-controller correction
-
-- Parent `174de215633ca76a297084b8d16c171123fb5989`. Original main `039a76481412df289704a5710d1622dc20f74fec`, seed 20261019, exported and imported 643 wrestlers and 13 promotions. An actual signed claim succeeded then talent sharing returned HTTP 400. Active controls, memberships and promotions now determine eligibility in the shared reader and exact partnership predicate. The persisted management flags remain AI.
-- The signed Genesis smoke passed (one case, zero skips), including the one-owner and two-owner desks, denied wrong-World and AI-company access, and revocation. Three PostgreSQL Forbidden Door/media cases passed. Replayed all 190 migrations with the hosted repeats. This change needs no migration. Next is the authentic end-to-end partnership settlement and PC0B query investigation.
-
-## 2026-12-02 — PC0B bound certified Programme news
-
-- Parent SHA 899c207e5977bc674aeda6a00586931f0296d4a5. The authentic 13-promotion baseline reached 156 weeks locally. Under the existing 20-second statement ceiling it did not reproduce the hosted timeout, but the Week 13 plan invoked the completed-show index 12,250 times. The week-first lateral lookups reuse existing indexes and keep the same one-query result and story selection. Authentic matched Year 1 Week 13 changed 87,064 to 1,098 shared buffer hits (49.10 to 0.96 ms); Week 26 changed 206,109 to 283 hits (117.73 to 0.46 ms). These timings are single local samples under varying concurrent load.
-- Five focused PostgreSQL cases and the stock 52-week replay passed. The replay now checks one completed-show scan at Weeks 13 and 52 and emitted no concurrent-client deprecation. The warning originated in other same-client batches in AI booking and Legends settlement; those and the equivalent news batch are sequential on their existing transaction. No limits, schema or provider policy changed. Exact hosted head remains outstanding.
-
-## 2026-12-02 — PC0A signed Genesis partnership settlement
-
-- Parent SHA cdf1975c261725248dc5fa5a4b6c218a91a93665. One signed Chromium journey passed on a fresh original-main 643/13 export. Two owners joined and claimed via the real endpoints, agreed the loan in Week 1, gave mutual off-week consent in Week 2, and booked a guest promo and match plus two mutually approved supershow slots in Week 3. Both owners could read the certified supershow. The loan consumed one date and posted equal $750 ledger entries. The public challenge settled as delivered. No provider requests.
-- The authentic workflow now runs this browser scenario on a second migrated database and retains the disposable screenshots. Four local widths passed layout checks. Next is PC0C–D and the final candidate gate. No schema change.
-
-## 2026-12-02 — PC0C–D presentation, audience precision and sealed ties
-
-- Parent SHA 847a9662f440f5d1f5794bc2175007b62967553a. Fixed actual signed Backstage reply contrast at its winning CSS rule and kept the 320 px identity and Archive accessible. Native document dialogs close on route changes. The signed picker uses the existing authorised condition/ability projection and portrait path. The booking action rail becomes static when all actions are disabled and clears the dock while active. The guide sends an unscheduled manager to Planner and keeps programmes optional. Advance Week and other consequential controls use keyboard-accessible confirmations.
-- Ratings War uses whole hundredths under the existing traction threshold, 0.30 pairing maximum and 20% individual caps. Each pair transfers the same viewer count in both directions. The report separates pre-transfer ratings, the difference and net transfer. Sealed staff and commercial awards use the existing World-seeded arbitration pattern for true ties. Reversed submissions and retry tests passed; signed terms are untouched.
-- Local typecheck and approved-media build passed. The local unit gate passed 1,369 domain and four toolkit cases with 244 gated skips. A focused 29-case Chromium pass and 25 focused editorial/replay cases passed. The two PostgreSQL market cases passed. Widened gate, signed captures and matched long-run evidence are in progress. No production action or schema change.
-
-## 2026-12-02 — PC0E acceptance evidence and final hosted gate
-
-- Application parent cab2761b030c7186dbb75a7eab84410c4e00c602. Typecheck, media, 1,369 domain, four toolkit and 250 PostgreSQL cases passed locally. The 52-week stock replay kept the 20-second ceiling. Both matched 156-week fixture pairs certified all weeks. The exact application Genesis workflow and eight stock signed runs plus the local first-show and authentic partnership checks passed.
-- The initial integrated app run stopped at Chromium. A locally reproduced picker assertion expected no portraits. The updated regression verifies compact photos or initials and authorised condition values. The locked-capacity signed replay passed after correcting its expectation for a resumed World Lock. Older baseline browser paths retain their native confirmation handling. These adjustments cover the same game flows against the published rules.
-- Signed captures cover four widths. The retained evidence includes Backstage contrast and wrapped actions, the Ratings War tab, the picker, the dock and the authentic joint card. In matched 2/8/13-promotion workload pairs, request and SQL statement counts were equal and publication returned 20 more encoded SQL bytes for the arbitration seed. Full calibration, timings and measurements are in the phase checklist.
-- No migration. The candidate uses the M16 schema and rollback application. The final exact hosted outcome and draft handover are tracked on PR #159. Physical iPhone Safari and installed PWA remain unverified after the WebKit archive returned HTTP 403. Owner release authorisation remains separate.
-
-## 2026-12-02 — PC0E confirm booking recovery in Chromium
-
-- Parent 248ffbc1af99880cbb46cdce4e7b7d286a24f44e. Exact branch-head Genesis passed. The wider Chromium replay reproduced a booking-recovery assertion racing ahead of the asynchronous extension receipt. The test now waits for that visible receipt, then checks the reopened booking control and the exact extension count. Five focused repetitions passed. This checkpoint changes the test and handover only. The application remains cab2761b030c7186dbb75a7eab84410c4e00c602.
-- A deprecation trace of the signed first-show replay isolated an older queued-client read in Legends Vault. The season pipeline is clear of that warning. The final exact hosted rerun is tracked on draft PR #159.
-
-## 2026-12-02 — PC0E stabilise Ratings War navigation across Chromium hosts
-
-- Parent 124c34345f3aacc01134c5fcad1a344adadcefb3. Exact Genesis passed, and hosted run 46993905894 cleared the broad Chromium suite. Earlier hosted Chromium had also caught a Ratings War navigation wrap. Each tab now allocates at least its single-line text width. The test checks all four labels for wrapping and clipping at 320, 390, 430 and 1280 px.
-- Typecheck, approved-media build and 11 focused Chromium tests passed. The static entry graph measured 205,111 compressed JavaScript and CSS bytes. This checkpoint changes navigation CSS and its test. Exact integration and Genesis are tracked on draft PR #159.
-
-## 2026-12-03 — PC0 independent acceptance and authorised release prep
-- Reviewed exact `4d017ac8c075cb41793ff7aeb7005ff110c91d12` hosted integrated and Genesis logs and all five captures. 459 Chromium, 1,369 domain, 4 toolkit, 250 PostgreSQL plus signed journeys and 52-week passed. Three-year hosted job skipped; local matched runs documented. Owner authorised release. Residual deterministic angle language corrected with regression assertions preserving factual outcomes. New exact-head checks required. Production read-only check OPEN Y1W38D1 revision 1251, five COMPLETE runs, no schema changes or cron. No production mutation yet.
-
-
-## 2026-12-03 — M17 / PC0 released; PC1 handover
-- M17 + PC0 released 2026-12-03: main `95cb1876623cab17959ea3c542302b8f1c7a23bd`, merged PR #159, application `c6109258cbb2f2947ce7ee8b6fc928a39ca22b35` passed [47051551998](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47051551998) (459 Chromium, 1,370 domain, 4 toolkit, 250 PostgreSQL, signed flows, 52-week; hosted optional 156-week skipped, local matched 156-week evidence retained). Authentic Genesis [46994954784](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46994954784) passed at reviewed `4d017ac8`; subsequent cleanup only editorial wording/tests. Vercel production `dpl_CWCzKDv7qhY5Tkc7aASqiu44WMia` READY, live alias confirmed. OPEN Y1W38D1 revision 1251 unchanged; zero incomplete update runs. No migration, live state edits, cron or AI changes. Previous M16 production `dpl_F5qmT2p1NogRz6DzunW7nALP1Ku4` rollback-compatible. Immediate error/fatal scan returned no matching logs; real iPhone Safari/PWA, authenticated live gameplay, Terra and billed Neon unverified.
-- Created `promoters-cut/01-booking` from exact released main. PC1 brief remains unchecked; next PC1A exact-slot Gorilla extension. No PC1 app or schema edits yet. Single writer checkpoint protocol remains binding.
-
-## 2026-12-03 — PC1A expand the Gorilla clipboard
-
-- Parent `07d51f2945b8d8e5912197f4c2e6a76cc10bc89a`. The clipboard now saves and reloads six calls against the authoritative match script. Ringside reports held calls, misfires, actual minutes, fatigue and crowd response. A matched full TV and premium card saved two minutes in the opener and spent them on the hot feature. The reverse order held the extension. Certified winners, finishes and medical evidence remained intact.
-- Passed 14 focused Gorilla cases, four canonical segment cases, typecheck, build and the signed seven-week M16 Chromium journey. Reviewed the 320 px tactical controls. Replayed all released migrations and 0191 twice in disposable PostgreSQL. The populated repeat and constraint rollback preserved checked hashes for the World, contracts, shows, matches, facts, Gorilla logs and approvals. See [Phase 1](promoters-cut/01-booking.md) for tuning and outstanding integration. [Draft PR #160](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/160)
-
-## 2026-12-03 — PC1B match psychology and after the bell
-
-- Parent `98d5877875bd1b56366aa52d615d25df28489cdf`. The advanced match editor now offers tempo, compatible directions and timed post-match beats. The normal saved match and its consent retain authority. Ringside reads the certified beat, while medical and guest rules apply to the same match. Recent certified stipulations change crowd novelty and physical load through bounded checks.
-- Passed typecheck, web build, 34 focused regressions and the signed seven-week TV/PPV journey. The premium bout retained its clean pin and certified exactly one minute of sportsmanship. PC1B needs no schema change. [Phase checklist](promoters-cut/01-booking.md)
-
-## 2026-12-03 — PC1C promotion identity and certified payoffs
-
-- Parent `63574e88b2170d2fe23f46aaa1fa7d4ae1986ecd`. The Business desk now accepts a four-way house-style blend with an eight-week transition. Certified cards establish promotion philosophy and a bounded recruiting fit. Programme heat bands, distinct Blueprint-stage receipts and breakout finales build on existing history and its single reward path.
-- Typecheck and 19 focused cases passed, including real PostgreSQL finale, contract and economic settlement. Reapplied 0192 on the released sequence with 0191. The final integrated build will compare seasonal results against the completed stock and original 643/13 baseline replays. [Phase checklist](promoters-cut/01-booking.md)
-
-## 2026-12-03 — PC1D premium demand and tier offers
-
-- Parent `b02ce47b67acbe183d080d13fda28f66e470ecdd`. Premium buyers react to headliners, programme heat, championship stakes and six-week saturation. The finance desk gives a pre-show estimate. The existing booked calendar, contracts, distribution ledger and TV path remain authoritative. Only future offers use the calibrated tier band.
-- Passed 12 focused economics cases and the 10 commercial offer cases. Both eight-promotion stock and 643-wrestler / 13-promotion authentic replays certified all 156 weeks for baseline and candidate. Integrated signed Pacing and house-style work continues in PC1E. No additional schema change. [Phase checklist](promoters-cut/01-booking.md)
-
-## 2026-12-03 — PC1E contextual booking
-
-- Parent `d85e0847`. The running sheet previews the shared pacing model. Talent cards add bounded certified results for the current pairing, plus optional device-local bookmarks. The after-bell script requires exact approval where the wrestler has that right; a standing outcome agreement only covers the bout.
-- Typecheck, approved-media build, seven pacing cases and the first integrated signed replay passed. The two-company query benchmark required a repeat after PostgreSQL's asynchronous physical counters underreported the first candidate sample. No live services were accessed. Updated the older alumni regression to expect the existing seeded winner of a true salary tie.
-
-## 2026-12-03 — PC1 verification recovery
-
-- Parent `a2238de1f6eb86fc5ce6d0f090014c97dc1eddfa`. Corrected the Gorilla close/reopen race that could discard the second click while the card was refreshing. The signed rivalry now uses canonical automatic match linking into its PPV finale. The alumni fixture now computes the seeded result with the same seed type as production.
-- Populated migration 0192 passed both rehearsals and the pre-use rollback checksum check. PostgreSQL verified that an interrupted Blueprint scene earns no stage and a repeated certified scene receives no second impact. The latest branch needs the exact-head integrated and authentic CI verdicts. [Draft PR #160](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/160)
-
-## 2026-12-03 — PC1 independent acceptance candidate
-
-- Parent `2bae8b3c0435cf8f371519c657750f2d88033568`. Exposed the shared psychology controls in the default full editor and reserved after-bell time in the running-order clock. Kept optional psychology out of shared scripts whose joint approval surface cannot display those choices.
-- The final signed seven-week fixture set the premium bout's pace, directive and after-bell beat through the full editor, certified the TV-to-PPV finale, replayed the Gorilla save receipt and shortened a later title match while keeping its clean scripted winner. The signed 320 px capture and four-width evidence accompany the 2/8/13-company workload and stock/authentic 156-week comparison. The latest local PostgreSQL suite passed all 250 checks. [Acceptance evidence](../promoters-cut-01-evidence/README.md)
-- The first local one-year run under parallel browser load published all 52 weeks but exceeded the 420-second test time limit. The final hosted gate is the isolated release-equivalent check. The branch stays draft for independent review and separate owner release authority. [Draft PR #160](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/160)
-
-
-## PC1 independent refinement checkpoint — 2026-12-03
-Reused the established match psychology pop-outs, added graphical house-style sliders and a continuous weighted blend (up to 65%; balanced retains legacy market). Added hybrid and signed browser assertions. Verification pending; next align PPV forecasts and complete integrated gates. No production changes.
-
-
-## 2026-12-03 — PC1 PPV forecast consistency
-- Parent `2e0f421b2e5fce937e6b41d6db972def915b97b7`. Independent refinements: existing psychology pop-outs, graphical house blend, continuous distinctive audience mix up to 65% (balanced/unconfigured retain market), shared final-two-match billing/heat/title stakes and bounded six-week PPV history for booking forecast, Planner and settlement. No new migration, SQL round trip or provider request intended. Future form and match quality remain uncertain. Exact-head tests, signed captures, matched workload and seasonal regression pending. Shared psychology deferred to PC3 mutual approval.
-
-
-## 2026-12-03 — PC1 released; PC2 handover
-- PC1 released 2026-12-03: main `41d07f6d1fecd92afee217bad914610e69eb7b59` (PR #160), exact application `64e466b8b42e1b575787e7b5b4058d26156d13f0`, [integrated verification 47080483984](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47080483984): 459 browser, 1,382 domain, 4 toolkit, 250 PostgreSQL, signed journeys, 52-week; 229 steps successful. Earlier PC1 authentic Genesis and matched 156-week/workload evidence precede independent refinements. Final refinement code passed integration; refreshed independent visual inspection, exact-refined matched 156-week and performance comparison were not completed before owner-authorised release. Retain these as outstanding evidence, not claimed passes. Vercel `dpl_C7JMJ9vtATTvNGD9XR2Wj6RR8xFU` READY and live alias confirmed; no matching error/fatal logs in immediate scan. Migrations 0191/0192 applied atomically after two identical populated rehearsals; 12 original-data guards matched and 12 new/expanded constraints validated. Pre-PC1 backup `br-falling-sky-zagueoy0` (no compute), rehearsal child `br-little-unit-zagb1ihb`; only two owner-authorised old branches removed. World OPEN Y1W38D1 rev1251 unchanged, zero incomplete runs, zero new blueprint receipts at postflight. No cron, provider budget or gameplay edits. Preserve expanded schema and new receipts; old application rollback requires compatibility review once new mechanics have been used. Real iPhone/PWA, authenticated production gameplay, live Terra and billed Neon remain unverified.
-- Created `promoters-cut/02-backstage` from exact released main; PC2A is next, PC2 brief unchecked. No PC2 app or schema edits in this checkpoint.
-
-
-## 2026-12-03 — PC2A traits, consent and ambitions
-
-- Parent `8ae135572ea6bf1bf279e776b51d58cab10a946d`. Backstage shows a current contact's stable combined traits and evolving ambition. Sealed direct offers and AI scouting use the same bounded preferences. Delegated negotiation retains its existing scoring. Traits influence consent within existing contractual rights. The weekly morale batch uses certified featured matches and earned mentorship, with at most 0.3 points of combined personality adjustment. These are candidate values.
-- Typecheck, production build, approved media checks, 22 focused domain cases and nine disposable PostgreSQL cases passed. The 600-person inbox remained at five reads and 19,655 encoded result bytes. No application migration in this checkpoint. The remaining PC2A relationship and promise work, signed review and measured comparisons are open. [Draft PR #161](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/161)
-
-
-## 2026-12-03 — PC2A locker-room connections and kept promises
-
-- Parent `9eb0ca94003200215fe5ddc07cbd24f287680383`. Certified opponents gain 0.5 trust and one familiarity on an earned improvement; good tag teammates retain their faster improvement. Repeated strong work can recover a strained relationship. Backstage shows up to three current colleagues with certified local good weeks. Promises open the linked current card or focus booking for the available promotion and wrestler. Kept promises always close as fulfilled. Their trust reward is limited to one per promotion and wrestler in eight weeks and the morale reward to one per wrestler in eight weeks.
-- Typecheck, 12 focused database and domain cases, and three commitment description cases passed. The promise test certifies a second kept commitment within cooldown without another morale or trust reward. The scoped inbox/thread budget passes after combining the circle projection with the existing identity read. Migration 0193 adds one partial index and applied twice locally. The released 8213 eight-company baseline certified 156 weeks. Next PC2B. [Draft PR #161](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/161)
-
-
-## 2026-12-03 — PC2B contextual curveballs
-
-- Parent `8430a485`. A deterministic selection over the just-certified show can surface a breakout promo opportunity, a veteran pairing, sponsor follow-up or conflict, a recovery choice or teammate tension. The existing company inbox offers a commitment or pass with the exact requirement and deadline. The opening gate accepts the first 70 of 256 hash values per eligible source. One promotion can receive at most one opportunity every six weeks. Following through can earn one morale point per eligible wrestler in the settlement week or a $250/$750 sponsor credit from an existing active term. A failed or declined option earns no credit. These values await acceptance.
-- Typecheck and three focused PostgreSQL cases passed, including one positive, one declined and one missed outcome, replay and rival rejection. The 600-person inbox remained within its original five statements. Migration 0194 replayed twice on disposable copies. Stock seed 8213 certified 13 weeks in eight companies during development. The exact candidate long-run and signed checks remain open. [Draft PR #161](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/161)
-
-
-## 2026-12-03 — PC2C Gimmick Lab
-
-- Parent `8253365f`. Backstage People compares the current persona's reception and actual local presentation weeks. Established successful work can stay evergreen. An accepted archetype can launch with the existing Video Package and Reinvent their identity direction. A changed, authored on-air turn also records its reception. Crowd response of at least 70 can add one reception point and 50 or less subtract half a point inside the existing show cap. The first certified launch consumes its era receipt, and a shared 12-week cooldown prevents stacking with a turn. Releases before this checkpoint are untouched. No merch income was added because regular show economics have no merchandise category.
-- Typecheck, ten existing focused cases and two new Gimmick Lab cases passed. Migration 0195 replayed twice on loopback. Recent footage and the launch are projected through the existing selected-person read. [Draft PR #161](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/161)
-
-
-## 2026-12-03 — PC2D faction wars and certified coups
-
-- Parent `958888cc`. Stables assigns leaders, enforcers and prospects. Weekly evidence projects eight weeks of heat and cohesive tag work. Established same-faction teammate pairs contribute up to 0.35 tag chemistry per pair, averaged over each side. A civil war requires two tension weeks and the active leader in the cast. A manager can book a linked expulsion, and a response of 60 or above seats its eligible challenger. Faction War uses the existing authored elimination, finish and medical path with three or four members of a different active faction on each side.
-- The four-week signed Chromium journey exercised inherited promise/consent, a sponsor offer, a negotiated repackage, an on-air turn, privacy, rejecting an invalid faction lineup, a certified coup and both match sizes. The journey exposed and corrected an existing camel-case versus SQL-record mapping in on-air membership settlement. The sealed final-round regression exposed a one-tenth rounding difference for identical bids at the three-point threshold. Utility now rounds the added preference points independently. Targeted tests and migration 0196 repeat passed, and the production build passed approved media checks. Exact-head CI, final balance, workload and pre-use migration rehearsal are still being collected. [Draft PR #161](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/161)
-
-## 2026-12-03 — Phase 2 acceptance candidate
-
-- Application `4717ac081d4a169d4b00d8acb916c89273280783`. [Integrated hosted verification](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47095784538) passed 230 steps, including the signed journeys, full PostgreSQL and 52-week certification. [Fresh authentic Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47095773015) passed on the same application SHA.
-- Local unit verification passed 1,388 domain and four toolkit tests with 246 database-gated skips in the unit run. The full local PostgreSQL rerun passed all 253. The earlier premium-only fixture cleanup tried to remove a certified show before its curveball receipt. The test now removes dependent receipts first. Signed checks assert contrasting mentor, stability and international ambitions, the keyboard sponsor commitment and exactly one certified credit, and the successful leader change alongside the programmed Faction War winners.
-- Baseline and candidate both certified all 156 weeks for stock 8213 and authentic 643/13 seed 20261019. The season reporter checks six-week curveball cadence and records observed choices and credits. Three additional publication statements preserved physical writes and API bytes in the matched 2/8/13-company runs. All 65-second idle samples were quiet. Migrations 0193–0196 preserved 15 populated count and digest checks through repeat and pre-use rollback.
-- The [acceptance evidence](../promoters-cut-02-evidence/README.md) includes calibrations, screenshots, measured trade-offs, and reproduction commands. Next action is independent owner/ChatGPT review on [draft PR #161](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/161) after the branch checks. Phase 3 and release remain outside this assignment.
-
-## Owner-expanded PC2 acceptance scope — 2026-12-03
-The owner requested more positive and disruptive wrestling incidents and wrestler-initiated stale-gimmick requests. Existing GIMMICK_PITCH already existed; this checkpoint aligns it with certified recent character appearances (three weeks, average <=54), retains cold match-only fallback, removes once-per-contract suppression in favour of existing 26-week same-kind and 12-week new-character/launch cooldowns. No conversation changes gimmick automatically. Added dark Gimmick Lab reception meter and compact searchable faction controls. Guard direct membership removals/disbanding for saved Faction Wars and revalidate at ready; signed regression added. Curveball variety ranks eligible seeded kinds by recent 26-week use; AI commits contextually to a breakout when it has certified qualifying mic time, and considers evidenced mentor/tension opportunities. This is not yet the full owner-expanded incident system. Exact-head verification pending. No production changes.
-
-
-## 2026-12-03 — PC2 review follow-up
-PC2 follow-up: confirmed faction-war roster check before lock (existing clock query condition avoids ordinary extra round trip); before-clearance conflict inspection reports invalid submitted war, future ready flags cleared after a certified exit without rewriting any saved card. Full-approval clean defeats have an additional small 4 + 25% of role-importance score penalty, including existing personality loss reactions; no new creative rights, exact receipts remain authoritative. Added domain and relational regressions for repeat cooling-gimmick requests and future-card invalidation. New disciplinary and travel incident mechanics, wider incident pool, AI follow-through, exact-head verification remain open.
-
-
-Expanded incident receipt and presentation slice: migration 0197 adds twelve incident types, including one-week travel restriction and fictional private wellness fine/suspension selection. Four new positive types use certified evidence. Fine capped at 10% of current guaranteed pay and $250, separate exact-once payroll-backed credit; zero if original payable contract no longer available. Non-medical booking checks MUST land in same acceptance cycle before release; not yet safe to run on a live World. Corrected query-shape regression (six bounded human sources, indexed tuple era check). Next integrate all eligibility/finance/AI and tests. No production changes.
-
-
-Non-medical availability and finance integration: existing card read/picker/save/ready, before-lock preflight, week conflict, AI roster, guest/joint rights, appearance receipt and scorer now reject the exact unavailable week, independent of medical status. Normal ready/lock checks use existing scope query conditions to avoid extra round trips with no active incident. Affected drafts lose readiness, remain authored. Fines included in weekly cash and recorded cash activity. Broadened Faction War preflight to all saved current cards, including unconfirmed ones. Pending exact verification, signed tests, AI follow-through and balanced season evidence.
-
-
-## Expanded PC2 incident review — 2026-12-03
-Parent `2b6ec50ca771b2b05da81db9f684df55e2d96088`. Independent source review found that publication cleared ready flags for an unavailable wrestler merely mentioned in an angle or appearing in a prerecorded video, although canonical live-appearance policy permits these. Shared SQL predicate now mirrors `appearancesFromSlots` for readiness and preflight, retaining contracted run-ins and on-screen subjects. Added disposable PostgreSQL comparison of eight cast shapes and actual preflight checks. No new schema or queries. This correction is not verified yet: run exact-head CI and inspect the signed journey; previous head passed typecheck, build and browser smoke but is superseded for acceptance. Expanded stock/authentic season and 2/8/13 workload evidence, populated 0197 rehearsal, refreshed mobile review and incident-choice omissions remain open. No release, live mutations or cron.
-
-
-## Hosted PC2 evidence recovery — 2026-12-03
-The previous disposable shell is not available in the resumed session. Reuse the existing season and signed benchmark scripts on isolated GitHub-hosted PostgreSQL runners via `.github/workflows/verify-pc2-evidence.yml`. This deliberate gate compares released PC1 `41d07f6d` with the exact candidate on stock seed 8213 and pinned authentic 643/13 seed 20261019, plus 2/8/13-company signed publication, physical counters, browser transfer and two 65-second idle samples. Both versions use independent loopback schemas; no provider credentials, production access or deployments. Workflow launch is not evidence of a pass. On subsequent material changes retrigger with the `ppw-pc2-evidence` PR label (remove/re-add if present); inspect artifacts and exact SHAs. Continue populated 0197 rehearsal and independent captures before acceptance. No new game rules in this checkpoint.
-
-
-Hosted evidence first attempt (47114599569) hit the original-main exporter detached checkout guard before authentic simulation. Fixed disposable source checkout to a named local main at the exact previously verified original SHA; exporter safeguards unchanged. Added populated 0197 test using prior verified PC2 signed gameplay with all existing PPW table counts/digests, transactional rollback schema comparison and two committed repeats; no live database. Signed journey now captures private wellness decision at all four widths as well as travel. No gameplay change; new evidence workflow and capture remain unverified until actual jobs finish.
-
-## Expanded PC2 matched evidence — 2026-12-03
-Application code unchanged since 5cc78444; test/evidence checkpoint 63e673e9. [Hosted evidence 47115156984](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47115156984) passed five of six jobs (stock seasons, three workloads and migration). Authentic baseline certified all 156 weeks and passed its test with zero failures/skips, but the shell evidence check required a stock-only survival log line; it exited before the candidate simulation. Corrected the completion marker to require the final week-156 snapshot and explicit all-weeks-certified event for both fixtures, without changing gameplay assertions. Physical counter observations at 8/13 companies were inconsistent with identical measured SQL changed rows; increase both disposable benchmark harness flush delays from 1.6 to 12 seconds and retain the actual results rather than infer physical savings. No application change.
-
-Migration 0197: prior PC2 signed gameplay passed, atomic DDL rollback matched schema and 159 existing-table count/digests, two committed applications retained those guards, three constraints validated and two indexes present. [Migration job](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47115156984/job/144284244278).
-
-Stock matched 156 weeks: eight companies both runs, all healthy at final checkpoint, five Global/three National. Cash $125,687,520 -> $126,127,311; final 13-week PPV buys 9,111,230 -> 9,170,920; mean recorded overness 60.505 -> 60.535 (population 665 -> 666), no obvious inflation from expanded mechanics. 152 incident receipts: 53 chants, 55 sponsor offers, 13 tag breakouts, 12 mic breakouts, 8 travel, 8 wellness, 3 availability. All met minimum six-week company cooldown. Sponsor credits 49/$36,750. See evidence report for exact totals. Unobserved contextual types still require targeted coverage; no claim that every type occurred naturally.
-2/8/13 ordinary signed workload: publication SQL 507->510, 805->808, 1093->1096; returned rows 538/2120/3542 unchanged; result bytes 96,067->98,315, 449,941->459,509, 756,764->772,432; API bytes 877/933/1045 unchanged; instrumented changed rows 197/701/1121 unchanged. Home 3 SQL and Booking 6 unchanged. Cold encoded JS/CSS 205,919->206,543 bytes; deferred Backstage 24,903->26,928; warm JS/CSS transfer zero. All twelve 65-second idle samples and provider requests zero. Local hosted synthetic measurements are not billed Neon usage.
-Next: finish exact-head integrated verification, corrected authentic comparison, physical-counter check, refreshed signed mobile inspection and independent acceptance. Do not release or start PC3.
-
-
-## Final PC2 verification and visual correction — 2026-12-03
-Exact pre-visual head `bd575824` passed all seven hosted jobs, including 230 integrated steps ([integrated](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47117282149), [matched evidence](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47117271005)). Physical inserted/updated/deleted counters now match exactly: 2 companies 104/110/0, 8 companies 326/428/0, 13 companies 511/693/0; each adds only three weekly SQL statements, no additional ordinary writes or idle requests/provider calls. Authentic 156-week matched cash 475,861,801→481,141,333; mean overness 60.8996→60.7734; both 10 healthy/1 watch/2 crisis. Final-quarter PPV buys 2,572,510→2,487,950. Authentic receipts include tag opportunities, travel, wellness, veteran offers, heel buzz, sponsor and chant; 51 sponsor credits total 38,250. Some contextual incident types not naturally observed, not evidence of failure. Synthetic comparisons are not live Neon billing. All 20 actual signed captures inspected at 320/390/430/1280. Found an overriding legacy white Gimmick Lab/profile/history surface with pale text, plus broken role/invite word wrapping at 320. Corrected conflicting Arena Pulse rules, made incident choices dark, and stacked small-phone faction controls; added computed-style and layout assertions to signed regression. Application simulation/schema unchanged; do not rerun the long season evidence solely for CSS, but require exact new integrated verification and actual refreshed captures before acceptance. No deployment or cron.
-
-
-## Owner-approved PC2 release — immersion copy refinement
-Owner accepts Phase 2 and authorises preparation and release after removing redundant fictional/in-game wording from private wellness mail and action terms. Keep neutral public availability reporting, no allegation of a specific substance or criminal offence, and unchanged deterministic disciplinary rules, privacy, pay, title safeguards and AI caps. Exact previously accepted app 98dcb406 passed integrated run 47129106990 (230 steps) and all 20 refreshed captures; matched season and migration evidence 47117271005. This checkpoint changes only wellness display strings, signed regression and handoff; verify exact-head before releasing. Production Neon main has ten branches, the prior documented branch limit. No deletion authorised by this release request. Fresh backup and populated rehearsal require capacity; retain all existing branches until owner explicitly identifies/approves deletion. No production change or cron.
-
-## 2026-12-03 — PC3 begins with weekly TV slot settlement
-
-- Branched from released Phase 2 main `e5aeb191395ff16830b7eceff20a33c586c2f108` after checking the squash-merge tree, PR #161 and successful production deployment status.
-- Each simultaneous broadcast now settles one capped rating change against the slot's shared traction. Two-show calculation retains its traction gap and standard transfer rules, with a 10.00 rating ceiling. Exact hundredths and estimated viewers are conserved. Previously settled rows retain their original verdict on replay and need no second write.
-- Typecheck and 13 targeted domain/PostgreSQL cases passed, including the three-show archive replay, PPV separation, network review and existing fixed-day paths. The network fixture emitted a pg concurrent-client deprecation warning. Pending in 3A are prospective offers, sustained confidence, public presentation and the signed journey. No new migration or query round trip.
-
-## 2026-12-03 — PC3A prospective television offers and network confidence
-
-- Parent `ecd99198e1ec1f53c7d7a42e73625564b1b57bb7`. Added CircuitOne, MetroCable, Apex Stream and PulseStream with advertised prime-time or early Sunday terms. Offers show signed rivals in the slot. Previously signed deals and recurrence continue through the existing schedule and authority. Consecutive certified audience gains are visible, and an expiring partner can offer modestly stronger or weaker renewal terms from recent mandate evidence.
-- Typecheck, approved-media release build and 35 commercial, network, sealed market and Business query tests passed. The two signed managers verified the public Wednesday occupancy and sealed the proposed next term, with zero provider calls. The separate inherited two-lock industry journey passed. Inspected four actual mobile and desktop captures and corrected the 320 px brand wrap. No new migration or SQL round trip. Integrated multi-week ratings season and matched economics remain open. Next is the 3B response window for expiring exclusives.
-
-## 2026-12-03 — PC3B sealed incumbent response
-
-- Parent `da02bb19c9cc735b6b2e11a01b399c0d5a1c47cc`. Prospective exclusive offers can begin after an eligible incumbent term within four weeks. The sealed market gives the incumbent one response week. Both employer and challenger terms enter the same decision, including compatible same-terms renewals, without revealing the rival's identity or figures on the Contract Desk. The current agreement's dates, pay and rights remain in force.
-- Typecheck and 11 targeted PostgreSQL cases passed. The reverse order fixtures certified the same future deal and unchanged original receipt. The Contract Desk proxy retained five statements and 75,520 result bytes on the existing 600-person fixture. Additive migration 0198 applied twice locally. Fresh/repeat/populated rollback verification remains part of the integrated gate. Next action is the 3C TV media commitment in the existing Media desk.
-
-## 2026-12-03 — PC3C public television promotions
-
-- Parent `92966c2a8d94c37800d14a21129fdc7f5532bb07`. Added title main events, tag showcases and private mystery debuts using next-week TV cards and existing press settlement. Broadcast cost goes through the single canonical show economics line. Outcomes use actual booked and certified evidence; demand shares the ±3% cap and four-week campaign cadence. AI reads the published newsroom only for this response.
-- Typecheck, approved-media build, the signed offer and TV media journey, and targeted show economics, fallback and Forbidden Door PostgreSQL checks passed. Four signed Media captures were inspected. Migration 0199 applied twice in disposable PostgreSQL. Full matched costs, long seasons and integrated evidence remain open. Next action is exact joint script consent for PC3D.
-
-## 2026-12-03 — PC3D exact supershow approval and human talent programmes
-
-- Parent `42ce59692c6cd704932b5dc7c0926c528a373361`. Shared slots expose exact psychology, runtime and finish. A partner may counter the finish; the slot author accepts or declines. Any accepted change rechecks performer approval and increments the card version. The signed Week 3 supershow certified the negotiated submission and one-minute handshake, preserved the approved title draw and reconciled its two financial receipts.
-- The human partnership now permits a one-show invited invasion and a paid or reciprocal development excursion. The existing guest receipt pays the fee and consumes the date. Certified guest matches earn return craft and, after two qualifying broadcasts, momentum once. Exact-show and expiry tests and excursion accounting passed on local PostgreSQL. Migration 0200 applied twice. Four actual supershow captures inspected. Existing human-only eligibility retained. Next is 3E and the integrated gate.
-
-## 2026-12-03 — PC3E budgeted recruitment, rotation and candidate evidence
-
-- Parent `3e0f3d3d460b9de65545796c261f0143a2e24412`. AI evaluates actual roster needs and tier-appropriate outside approaches, includes injured and imminent signed talent in its budget, rotates recently featured undercard wrestlers and allows a second programme for a healthy Rising roster with at least 18 eligible wrestlers. No forced release, extra recurring AI call or increased spend ceiling. Sealed wrestler decisions use stable seeded ties and modest same-territory schedule fit.
-- Forty-four focused cases passed across booking, recruitment, sealed contracts and diplomacy. Twenty-six AI card cases passed after adding an explicit certified-exposure rotation and title-preservation assertion. Typecheck passed. The new matched workflow compares six independent season pairs and three working World sizes and rehearses migrations 0198–0200 on populated history. Launch and completion are separate evidence.
-
-## 2026-12-03 — PC3 signed industry season and final invasion rights
-
-- Parent `c26dcad1466ad00cacedf9a3b8558e050dddfd92`. Signed two-manager, four-promotion replay certified two three-way Wednesday clashes and a Friday pair. One tag showcase charged $450 against the normal production calculation and earned 2% demand. A prospective exclusive triggered the private reply window. The successful outside offer begins after the original term. The licensed invasion consumed one agreed guest date, certified the scripted run-in and posted balanced $750 entries.
-- The signed run uncovered the previous generic guest run-in restriction. The booking guard now admits only a guest with current mutual invasion authority for the exact draft. The picker identifies that right. Existing guest restrictions still apply to ordinary exchanges and excursions. Signed Chromium, the production-approved media build and targeted PostgreSQL passed. Exact hosted verification and evidence are tracked in [draft PR #162](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/162).
-
-
-## 2026-12-03 — PC3 authentic signed and matched acceptance evidence
-
-- Application `41e695ef481bbd495e07829cd33f0e85ba476704`. The test and evidence checkpoint adds the signed Wednesday and Friday Genesis clashes. Both involved four broadcasters and conserved both ratings and viewer totals. The inherited dark week, named loan, exact shared show and original accounting checks certified. The signed capture set covers 320, 390, 430 and 1280 px. All 259 local PostgreSQL cases passed.
-- The six matched runs against released PC2 certified 13, 52 and 156 weeks independently in both fixtures. At 156 weeks, all eight stock companies and all thirteen authentic companies were active. Stock cash rose 11.1%, while one fewer Global PPV accounted for most of the 13.5% buy reduction in the final quarter. Authentic cash fell 0.3%, buys rose 4.2%, and TNA finished distressed alongside the existing Watch and two crisis promotions. Authentic active programmes rose from four to seven. These are single paired seeds per fixture. [Exact season and workload evidence](../promoters-cut-03-evidence/README.md).
-- The measured 2/8/13-company signed weeks used 510/808/1096 SQL statements in both builds with identical inserted, updated and deleted rows. All twelve 65-second idle observations and all provider counts were zero. Populated rollback and repeat application retained 159 schema data guards and validated four constraints. [Matched workflow](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47145325706).
-- [Draft PR #162](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/162) holds the candidate for independent acceptance. Human–AI partnership eligibility and any production release remain separate owner decisions.
-
-## 2026-12-03 — Owner refinement and immediate TV audience
-
-Parent `4dbf70f7f94d14ece39249cb94776d0434d4cc01`. The owner approved the refinement at the top of draft PR #162 and deferred Human–AI partnerships. Campaigns now fix the advertised day and hour. Booked evidence gives at most +0.16 rating points or 12% of base on delivery and −0.10 or 8% on a miss in the advertised slot. The show receipt precedes one zero-sum slot comparison. Dark or rescheduled broadcasts receive no slot effect. A bounded public news read feeds only genuine AI overlap. New TV plays leave other ticket demand effects independent. Migration 0201 is additive and repeatable. Typecheck, 20 focused cases and the signed showcase plus title miss passed. Next checkpoint will expose the incumbent reply and exercise both renewal routes.
-
-## 2026-12-03 — Arena Pulse contract response and competitive evidence
-
-Parent `fc379ddeb34a0b6d1f14113170e29b2fe92e8217`. The existing private Home query projects the active sealed response into its highest-priority contract alert. The scoped link opens the original agreement and Contract Desk displays both dates. Market tests played a generated AI bid through a first lock and a sealed reply, including success, failed poaching, a rival barred by its wage budget, manual retention and Talent Manager retention against humans and AI. The original service dates and rights reconciled.
-
-Arena Pulse uses the approved local Office icons and semantic palette for the availability and occupancy comparison, exact broadcast commitment, relations, joint running order and the private incumbent decision. Both signed journeys passed and 24 responsive captures were reviewed. Four disposable 156-week traces documented the stock late tier raise and TNA cost changes. The full local PostgreSQL suite passed 263 cases with zero skips. The deliberate matched workflow compares application `c2a05283a0438ede43a1e26059c7c1ed441f5663` with the first verified PC3 draft and rehearses 0198–0201 on released history. [Refinement report](../promoters-cut-03-evidence/REFINEMENT.md).
-
-## 2026-12-03 — PC3 refinement matched gate
-
-The ten matched jobs passed for application `c2a05283a0438ede43a1e26059c7c1ed441f5663`. At 156 weeks the revised stock sample had 0.97% fewer PPV buys and the authentic sample had 0.43% more. The authentic health distribution, AI awards and active programme counts matched. PostgreSQL publication statement and physical write counts matched at 2, 8 and 13 promotions, and all twelve idle windows made zero requests. The signed Week 8 campaign moved the broadcaster's pre-contest rating by +0.09 and the missed rival title promise by −0.05. The same slot conserved the later 0.10-point shift and 169,000 viewers. [Full evidence](../promoters-cut-03-evidence/REFINEMENT.md).
-
-The evidence checkpoint adds no application changes to the matched SHA. Use the exact integrated and Genesis checks on draft PR #162 for independent acceptance. The owner has deferred Human–AI partnerships and has authorised candidate preparation only.
-
-## 2026-12-03 — Broadcast offer smoke coverage
-
-The hosted 320 px commercial smoke check expected the old combined reach string. The test now checks the exact Distribution reach label and +15 within the same VibeFlix offer field, while preserving its consent, network and no-extra-request assertions. All seven Commercial Office browser cases passed locally. This checkpoint contains the test and handover update only. The matched application and reviewed captures remain at `c2a05283a0438ede43a1e26059c7c1ed441f5663`. The restarted exact-head integrated and authentic Genesis checks are linked in draft PR #162.
-
-## 2026-12-03 — Preserve keyboard focus during World News publication
-
-The final hosted browser run caught a focus race while the News desk replaced its loading state. A deferred newsroom response reproduced the dropped focus at both mobile widths. The Industry renderer now restores the focused News control on a data refresh without scrolling or fetching again. The stronger regression freezes the reply until the first workspace link has focus, then verifies the same control after the edition renders and the route after Back. All eight repeated cases passed. Typecheck and the approved-media release build passed. Rerun integrated, authentic Genesis and matched workload on this revised application before independent review.
-
-
-## PC3 independent completion checkpoint — 2026-12-03
-Business Codex exhausted its allowance; owner asks ChatGPT to finish remaining verification without using Personal allowance. Latest exact head 3d79a90a passed matched evidence 47160750878 and authentic Genesis 47160750077, but integrated 47160740123 failed signed PC3 desktop-to-320 resize: all eight offer/media captures uploaded, then agreed-invasion dialog scrollWidth 702 versus viewport 320. No gameplay failure established. Constrain Relations top-layer and nested grid/flex content explicitly; assert after two animation frames that requested viewport, dialog bounds, actual scroll width and document width agree, and report offending elements with label. This is a candidate correction, not a verified pass. Exact integrated run and refreshed signed screenshots required; no simulation/schema change, no release/PC4/AI partnership approval. Reuse prior exact matched and Genesis gameplay evidence for CSS-only diff. No local repo/network available; use existing hosted verification. Do not restart already completed development.
-
-
-## 2026-12-03 — PC3 release and PC4 handover
-PC3 [PR #162](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/162) released at `8a5a6384fa7d095411ebb60c72b8f7272ddac0be`, identical application tree to accepted `c274f50e25e36d76435be50178aaaf8e11d5fb31`. All 231 integrated steps passed (459 browser, 18 signed journeys, 1,397 unit passes with 256 database-gated skips, four toolkit, 263 PostgreSQL passes with no skips). Matched/Genesis evidence on gameplay-identical predecessor. Production deployment `dpl_Ai2bQN3mWe9g4519wP1SGzaiRa91` READY, live alias confirmed. Migrations 0198–0201 passed two populated rehearsals and guarded atomic production apply: all 159 original tables / 22,313 rows preserved; World Y1 W38 D1 OPEN rev1251, zero unfinished. Preserve pre-PC3 recovery branch. No production World advance, cron or provider change. Physical iPhone and actual Neon billing remain unverified.
-Owner authorises PC4 on `promoters-cut/04-dynasty`; Personal Codex resumes at 4A. Handover documentation only; no PC4 application code or schema changes yet. Art created/approved in ChatGPT, Codex integrates approved files only. Existing visuals and functionality remain intact until asset handoff. Human–AI partnerships remain deferred.
-
-## 2026-12-03 — PC4A interim championship booking and lineage
-
-Parent `17421830`. Migration 0202 adds one active interim cycle and distinct lineal/interim reign history for each championship. The Championship desk and card editor use the established contract and creative-consent path. Owners can hold the belt, use the existing vacancy command or open a medically eligible interim reign. Canonical decisive unification closes the cycle. Returning wrestlers get six weeks to unify, with a medical exception if injured again. Separate results and lineage identify interim stakes. No artwork changes.
-
-Quick build/typecheck, seven local PostgreSQL cases and twelve targeted Chromium cases passed. Fresh schema replay and repeat migration succeeded. Reviewed four responsive Championship captures from mocked API fixtures. Next are an interim tournament prize, AI handling, prestige/defence treatment and the signed journey before marking 4A complete.
-
-## 2026-12-03 — PC4A interim finals, AI decisions and prestige
-
-Parent `e0d73357`. Existing elimination draws can award the vacant interim title tied to their original cycle. A closed cycle leaves the tournament honours available. AI can open a cycle for a longer absence at an established belt, crown or defend the interim title, and book exact eligible title holders after clearance. The defence clock exempts medically unavailable champions and agreed dark weeks. Earned interim defences and hot certified programme evidence add bounded prestige for decisive unification through the existing weekly formula.
-
-Migration 0203 accepted two applications on populated disposable PostgreSQL after adjusting the new nullable checks for historic rows. Typecheck and the 33-case PostgreSQL/domain set passed, including bracket crowning and a 13-week AI programme run. Twenty-eight focused prepared-card and AI checks passed with the exact unification case. Eleven Championship and tournament browser cases passed. Continue the annual editions and title opportunity contract slice. Signed PC4A, adverse branches and cumulative acceptance gates remain open.
-
-## 2026-12-03 — PC4B annual editions and title opportunity contracts
-
-Parent `7c24aa15`. Annual editions share a stable series per promotion and division, have one draw per year and earn bounded prestige only at certified completion. A singles or block winner can earn a 12-week opportunity for an eligible held title. The announced current-week match uses the ordinary title, creative and service authority. A successful certification spends the exact opportunity once. Legacy block opportunities, original formats, trophies and vacant or interim title prizes retain their paths.
-
-Typecheck, six targeted PostgreSQL cases and thirteen Chromium cases passed. Migration 0204 applied twice on a populated disposable database. Next is the board mandate journey. Signed verification, expanded format and optional cash-in variants remain open.
-
-## 2026-12-03 — PC4C season mandates and board confidence
-
-Parent `4dad8cf3`. Company Standing offers seasonal audience and operating mandates scoped to the owner. Targets reflect time remaining, tier, health and certified crowd form. A Week 39 turnaround creates a recovery target and the Week 52 review can award 1.5 business reputation once. Financial Administration and broadcaster mandates use their existing paths.
-
-Migration 0205 applied twice. Typecheck, four PostgreSQL checks including the Business query budget and a Week 39–52 turnaround, and six Company Standing/Business Chromium cases passed. Four responsive board captures were produced. Career moves and signed seasonal acceptance still need verification. Next is the Dojo.
-
-## 2026-12-03 — PC4D Dojo and PC4E industry eras
-
-Parent `ca14c80d`. The three-place Dojo uses existing Trainer jobs and signed prospect identities. Paid weekly lessons are included in the operating ledger and the established progression batch. Eight lessons and two booked match weeks qualify a prospect for explicit graduation. The candidate ageing rate is 0.18 biological years per World year. Named prospect and Legend creation remain on their original paths.
-
-Industry publishes a deterministic era with advance notice and retains the certified history. The accounting receipt records the demand contribution from the last two matches. The frozen forecast and scripted finish remain authoritative. Repeat migrations 0206–0207, 23 combined PostgreSQL/domain cases, typecheck and six World News Chromium cases passed. The matched Phase 4 workflow is ready on this checkpoint. Signed dynasty evidence and remaining optional rules are still open.
-
-## 2026-12-03 — PC4 signed Dynasty and remaining play options
-
-Parent `23a68a8f`. Extended elimination and two-block formats now run through the original fixture reservation and certification. An inconclusive elimination result can be rebooked with its original result archived. An earned opportunity can be defended or pledged to a scheduled cash-in following an exact bout. The trophy winner stays on the record when a title opportunity changes hands. The voluntarily accepted career move takes an available AI office while the outgoing company retains contracts, accounts and history. Optional defence rules appear on the Championship desk and are checked before confirmation and at certification.
-
-Twenty focused PostgreSQL cases plus the heritage rules test and the signed eight-week scenario passed locally. A five-week injury actually occurred in the seeded simulator. The signed managers certified an interim tournament crown, interim defence, unification draw and clear outcome, then graduated a Dojo prospect. Signed screenshots cover 320, 390, 430 and 1280 px. The preliminary integrated local suites at `23a68a8f` passed 1,400 unit cases (261 gated skips) and 268 PostgreSQL cases (no skips). The new head needs exact hosted results. The earlier secondary authentic job failed before gameplay because the fixture's declared seed did not match the simulation seed. Both now use the same export seed.
-
-
-## 2026-12-03 — PC4 release and PC5 start
-PC4 released at `983effaa0f4ab31e26de86ef89cfa33be9e847ab` ([PR #163](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/163)), same tree as accepted `48e38af190659dd287498aa1ae2fd1c198930367`. Exact integrated gate 231 steps passed; 12 matched jobs and authentic Genesis green. Production deployment dpl_2wd75qoetPKbYadBH1YCJFJthXb1 READY, live alias confirmed. Ten migrations 0202–0211 applied twice on populated rehearsal then atomically on production; 159 original tables / 22,313 rows preserved, 165 total tables, 203 validated constraints on affected tables. Backup br-steep-wave-za4ih5f3 retained. Postflight Y1 W38 D1 OPEN revision 1251, zero unfinished. No cron, advancement or provider changes. Physical iPhone and actual Neon billing remain unverified.
-PC5 handover only; no application changes. Owner-approved art integration deferred to PC5; see CURRENT and phase brief. Business Codex resumes at 5A.
-
-
-## 2026-12-03 — PC5A Ringside and weekly recap
-
-Parent `5c3de49e`. Added the recorded slot crowd curve and title, finale and private Gorilla markers. Match of the night uses the certified quarter-star rating with crowd and card order as tie breakers. The recap presents each show and its own results link, and retains private staff and joint-event shares. No changes to the database projection or provider dispatch. Typecheck, release build, 24 focused results and presentation tests and two additional marker/rating assertions passed. The signed two-manager journey reached the multi-event recap, where it exposed a stale contiguous-text check. The updated check asserts the same PPV and its specific results link. Signed rerun and final review pending.
-
-
-## 2026-12-03 — PC5 history, editorial, artwork and shell
-
-Parent `f211cba0`. The Record Book compares a selected rival in one World season using public certified TV results, best crowd, match and PPV figures, year-end honours and shared events. World Moments pages the Classic Match Vault independently. The four-read career dossier now adds tournament wins, first singles title, annual honours, retirement, breakthroughs and verified appearance milestones. Weekly News publishes unification and era context from existing settlement data. PPV issues and category art use the existing news read. All 21 owner-approved files matched the manifest and join the existing source/build integrity check. The Dojo has separate progress bars and the Contract Desk uses the approved artwork behind real labels and controls. Control Room now updates the shell date from its existing readiness response.
-
-The focused Ringside Chromium suite passed 48 cases, the history/news/mandate/interim set passed 22, and the updated history query passed its scoped PostgreSQL budget case. Later signed and full suites are required for final verification. No migration. Local and hosted verification use disposable data with provider calls disabled.
+import type {readRivalryLedger} from "../db/rivalry-ledger.js";
+import {rivalryLedgerPanel} from "./rivalry-ledger.js";
+import {legacyArtwork} from "./legacy-artwork.js";
+import {audienceTasteLabel} from "../domain/audience-reaction.js";
+import {clearLegendRevealPortal} from "./legend-reveal-portal.js";
+import type {PromoterRelationsPort} from "./promoter-relations.js";
+import {activateWorkspaceRoot} from "./workspace-root.js";
+import {historyBar,historyHero,historyTabs} from "./history-v22.js";
+import {formatTvRating} from "../domain/commercial-offers.js";
+import {cinematicOffer,type CinematicScope} from "./cinematic-player.js";
+import {arenaPulseArt} from "./arena-pulse-media.js";
+import type {readIndustryWorldHub,readIndustryFeaturedTalent} from "../db/industry-world-hub.js";
+import type {PublicCompletedShow} from "../db/public-completed-show.js";
+import type {readPromotionRecordBook} from "../db/promotion-record-book.js";
+import type {readIndustryWorldNews} from "../db/industry-news.js";
+import type {readWorldTalentRankings,searchPublicWorldCareers} from "../db/world-records.js";
+import type {readWorldHeritage,WorldMomentCursor} from "../db/world-honours.js";
+import {createWrestlerPortrait} from "./wrestler-portrait.js";
+import {certifiedCareerMoment} from "../domain/certified-career-moments.js";
+import {HOT_TAG_NAME,HOT_TAG_TAGLINE,projectHotTagBroadcasterPost,dirtSheetByline} from "../domain/hot-tag-news.js";
+import {weeklyHotTagThread,weeklyEditorialAnchors,weeklyStoryPriority,weeklyDisplayHeadline} from "../domain/weekly-world-editorial.js";
+import {projectHotTagNewsWrestlerPost} from "../domain/hot-tag-wrestler-voice.js";
+import {drawLegendsVault,type LegendsVaultView} from "./legends-vault.js";
+import {createWrestlerCard} from "./wrestler-card.js";
+import {originalPersonaBaseline} from "../domain/portable-persona.js";
+import {promotionBrand} from "./broadcast-identity.js";
+import {createPromotionLogo,fictionalPromotionLogoSources} from "./promotion-logo.js";
+export type IndustryHubView=Awaited<ReturnType<typeof readIndustryWorldHub>>;
+export type IndustryFeaturedView=Awaited<ReturnType<typeof readIndustryFeaturedTalent>>;
+export type IndustryNewsView=Awaited<ReturnType<typeof readIndustryWorldNews>>;
+export type WorldRankingsView=Awaited<ReturnType<typeof readWorldTalentRankings>>;
+export type WorldCareersView=Awaited<ReturnType<typeof searchPublicWorldCareers>>;
+export type WorldHeritageView=Awaited<ReturnType<typeof readWorldHeritage>>;
+export type PromotionRecordView=Awaited<ReturnType<typeof readPromotionRecordBook>>;
+export type IndustryPromotion=IndustryHubView["promotions"][number];
+export type IndustryOrder="REACH"|"FORM"|"NAME";
+/** Public data already fetched with Industry; no search RPC or new DB work. */
+export function visibleIndustryPromotions<T extends {
+ name:string;tier:string;mediaReach:number|null;
+ recentAverageCrowd:number|null;rank:number
+}>(companies:readonly T[],search:string,tier:string,order:IndustryOrder):T[]{
+ const phrase=search.trim().toLocaleLowerCase("en-GB");
+ return companies.filter(c=>
+  (tier==="ALL"||c.tier===tier||(tier==="REGIONAL"&&["RISING","INDEPENDENT","LOCAL"].includes(c.tier))||(tier==="NATIONAL_GROUP"&&["GLOBAL","NATIONAL"].includes(c.tier)))&&(!phrase||
+   c.name.toLocaleLowerCase("en-GB").includes(phrase)||
+   c.tier.toLocaleLowerCase("en-GB").includes(phrase)))
+  .sort((a,b)=>order==="NAME"?a.name.localeCompare(b.name):
+   order==="FORM"?(b.recentAverageCrowd??-1)-(a.recentAverageCrowd??-1)||
+    a.rank-b.rank:a.rank-b.rank);
+}
+export interface IndustryHubPort{
+ cinematicScope?:CinematicScope;
+ promoterRelations?:PromoterRelationsPort;
+ load():Promise<IndustryHubView>;
+ news?():Promise<IndustryNewsView>;
+ heritage?():Promise<WorldHeritageView>;
+ legends?():Promise<LegendsVaultView>;
+ legendSeen?(id:string):Promise<unknown>;
+ collectLegend?(id:string):Promise<unknown>;
+ olderMoments?(cursor:WorldMomentCursor,classicOnly?:boolean):Promise<{
+  moments:WorldHeritageView["moments"];momentCursor:WorldMomentCursor|null}>;
+ rankings?():Promise<WorldRankingsView>;
+ rivalry?(rivalId:string,year:number):ReturnType<typeof readRivalryLedger>;
+ careers?(search:string):Promise<WorldCareersView>;
+ featured?(targetPromotionId:string):Promise<IndustryFeaturedView>;
+ records?():Promise<PromotionRecordView>;
+ openWrestler?(personId:string):void;
+ openProgrammes?(personId:string):void;
+ openOwnResults?(showId:string):void;
+ publicResults?(targetPromotionId:string,showId:string):Promise<PublicCompletedShow>;
+ openBusiness?():void;openPlanner?():void;openMarket?():void;back?():void;
+}
+const el=(tag:string,cls="",content="")=>{
+ const x=document.createElement(tag);x.className=cls;x.textContent=content;return x;
+};
+const btn=(label:string,fn:()=>void)=>{
+ const x=el("button","ppw-industry-button",label) as HTMLButtonElement;
+ x.type="button";x.onclick=fn;return x;
+};
+function editorialThumbnail(story:IndustryNewsView["stories"][number],desk:"HOT"|"OFFICIAL"|"DIRT"){
+ if(desk==="HOT")return legacyArtwork("news-hot-tag","HOT TAG illustration",true);
+ if(desk==="DIRT")return legacyArtwork("news-dirt-sheets","Dirt Sheets illustration",true);
+ const id=story.id;
+ const category=story.sourceKind==="TITLE"?"title-news":
+  id.startsWith("press:")?"press-room":
+  id.startsWith("signing:")?"signing":
+  id.startsWith("injury:")?"injury-update":
+  id.startsWith("return:")?"return":
+  id.startsWith("departure:")?"departure":
+  id.startsWith("programme:official:")?"programme-update":
+  id.startsWith("broadcast:clash:")?"ratings-war":
+  id.startsWith("industry:")?"industry-news":"wire";
+ const alt=category==="wire"?"PPW Wire":category.replaceAll("-"," ");
+ return legacyArtwork("news-"+category,alt+" illustration",true);
+}
+function industryEraPanel(eras:IndustryHubView["era"]){
+ const week=(index:number)=>"Year "+(Math.floor(index/52)+1)+" · Week "+(index%52+1);
+ const pane=el("details","ppw-industry-era") as HTMLDetailsElement;
+ pane.append(el("summary","","Industry era · "+eras.current.name),
+  legacyArtwork("era-"+eras.current.trend.toLowerCase(),"Illustration for "+eras.current.name),
+  el("p","","Current audiences lean toward "+audienceTasteLabel[eras.current.trend]+"."),
+  el("p","ppw-industry-muted","Through "+week(eras.current.end)+" · "+
+   (eras.current.climate>0?"Expanding event demand":"Tighter event demand")));
+ if(eras.next)pane.append(el("p","","Next era · "+eras.next.name+" · "+week(eras.next.start)));
+ if(eras.history.length){
+  pane.append(el("h3","","Recorded eras"));
+  for(const past of eras.history)
+   pane.append(el("p","ppw-industry-muted",past.name+" · "+week(past.start)+" to "+week(past.end)));
+ }
+ return pane;
+}
+
+/** Actual certified publications, never real-world calendar days or
+ * uncompleted future booking weeks. Reuse the existing DOM and HOT TAG
+ * threads without additional queries, cards or content generation.
+ */
+function arrangeNewsEditions(
+ section:HTMLElement,news:IndustryNewsView|null,
+ view:IndustryHubView,official:boolean,
+){
+ if(!news)return;
+ const dated=[...news.awards,...news.stories,...(news.voices??[]),
+  ...(official?view.headlines:[])];
+ const latest=dated.reduce<{year:number;week:number}|null>((a,b)=>
+  !a||b.year>a.year||b.year===a.year&&b.week>a.week?
+   {year:b.year,week:b.week}:a,null);
+ const issue=news.latestEdition??latest??{year:view.year,week:view.week};
+ const key=(year:number,week:number)=>year*52+week;
+ const now=key(issue.year,issue.week);
+ const datedNodes=new Map<number,HTMLElement[]>();
+ const olderAwards:HTMLElement[]=[];
+ let emptyMessage:HTMLElement|null=null;
+ const add=(n:HTMLElement)=>{
+  const year=Number(n.dataset.newsYear),week=Number(n.dataset.newsWeek);
+  if(!Number.isSafeInteger(year)||year<1||
+    !Number.isSafeInteger(week)||week<1||week>52)return;
+  const k=key(year,week),items=datedNodes.get(k)??[];
+  items.push(n);datedNodes.set(k,items);
+ };
+ // The original newsroom explicitly identifies saved owner-verified
+ // post-show remarks. Keep that heading after dividing stories by week.
+ const appendIssue=(target:HTMLElement,items:readonly HTMLElement[])=>{
+  let dispatchLabelled=false;
+  const lead=items.find(item=>item.classList.contains("ppw-news-lead"));
+  if(lead)target.append(lead);
+  for(const item of items){
+   if(item===lead)continue;
+   if(item.classList.contains("ppw-news-voice")&&!dispatchLabelled){
+    target.append(el("span","ppw-news-voices-heading",
+     "THE PROMOTION / POST-SHOW DISPATCHES"));
+    dispatchLabelled=true;
+   }
+   target.append(item);
+  }
+ };
+ for(const n of [...section.children]){
+  if(!(n instanceof HTMLElement))continue;
+  if(n.classList.contains("ppw-news-voices")){
+   for(const article of [...n.querySelectorAll<HTMLElement>(":scope > .ppw-news-voice")])
+    add(article);
+   n.remove();
+  }else if(n.classList.contains("ppw-news-history")){
+   olderAwards.push(n);n.remove();
+  }else if(n.dataset.newsYear&&n.dataset.newsWeek){
+   add(n);
+  }else if(n.classList.contains("ppw-industry-empty")){
+   emptyMessage=n;n.remove();
+  }
+ }
+ const current=el("div","ppw-news-edition-current");
+ const banner=el("header","ppw-news-edition-banner");
+ banner.append(el("strong","ppw-news-edition-label","THIS WEEK"),
+  el("span","ppw-news-edition-clock",
+   "YEAR "+issue.year+" · WEEK "+issue.week),
+  el("small","ppw-news-edition-context","Latest published edition · Y"+issue.year+" W"+issue.week));
+ const editionButton=el("button","ppw-v22-edition-button","Week "+issue.week+" ▾") as HTMLButtonElement;
+ editionButton.type="button";editionButton.setAttribute("aria-label","Browse published editions");
+ editionButton.dataset.newsFocus="editions";
+ editionButton.onclick=()=>{const archive=section.querySelector<HTMLDetailsElement>(".ppw-news-previous-weeks");if(archive){archive.open=true;archive.scrollIntoView({block:"start",behavior:"smooth"});}};
+ banner.append(editionButton);
+ section.append(banner,current);
+ const currentItems=datedNodes.get(now)??[];
+ datedNodes.delete(now);
+ appendIssue(current,currentItems);
+ if(!currentItems.length){
+  current.append(emptyMessage??el("p","ppw-industry-empty",official?
+   "No confirmed stories filed in this edition. Earlier reports are below.":
+   "No fresh dirt-sheet stories this edition. Previous reports are below."));
+ }
+ if(datedNodes.size||olderAwards.length){
+  const archive=document.createElement("details");
+  archive.className="ppw-news-previous-weeks";archive.open=true;
+  archive.append(el("summary","ppw-news-previous-summary","PREVIOUS WEEKS"));
+  const weeks=[...datedNodes.keys()].sort((a,b)=>b-a);
+  for(const weekIndex of weeks){
+   const year=Math.floor((weekIndex-1)/52);
+   const week=weekIndex-year*52;
+   const group=el("section","ppw-news-previous-edition");
+   group.append(el("h3","ppw-news-previous-clock",
+    "YEAR "+year+" · WEEK "+week));
+   appendIssue(group,datedNodes.get(weekIndex)??[]);
+   archive.append(group);
+  }
+  for(const awards of olderAwards)archive.append(awards);
+  section.append(archive);
+ }
+}
+export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,initialLegends?:LegendsVaultView){
+ let route=typeof window==="undefined"?"":window.location.hash;
+ const routeView=(hash:string):"STANDINGS"|"BROADCASTS"|"OFFICIAL"|"DIRT"|"HOT"|"RECORDS"|"HERITAGE"|"LEGENDS"=>
+    hash==="#/industry/legends"||hash==="#/legends"?"LEGENDS":
+    hash==="#/broadcasts"?"BROADCASTS":
+    hash==="#/records"?"RECORDS":
+    ["#/hall-of-fame","#/annual-awards","#/world-moments"].includes(hash)?"HERITAGE":
+    hash==="#/news/dirt"?"DIRT":hash==="#/news"||hash==="#/news/hot"?"OFFICIAL":"STANDINGS";
+ let view:IndustryHubView|null=null,loading=false,error="",
+  active=routeView(route),search="",tier="ALL",sort:IndustryOrder="REACH";
+ let watched:PublicCompletedShow|null=null,watching=false,watchError="";
+ async function readRivalResult(targetPromotionId:string,showId:string){
+  if(!port.publicResults||watching)return;
+  watching=true;watchError="";watched=null;render();
+  try{watched=await port.publicResults(targetPromotionId,showId);}
+  catch(e){watchError=e instanceof Error?e.message:"Completed results unavailable";}
+  finally{watching=false;render();}
+ }
+ function programmeResultButton(story: {promotionId:string;showId:string},compact=false) {
+  if(!story.showId)return null;
+  const open=story.promotionId===view?.ownPromotionId?
+   (port.openOwnResults?()=>port.openOwnResults?.(story.showId):null):
+   (port.publicResults?()=>void readRivalResult(story.promotionId,story.showId):null);
+  if(!open)return null;
+  if(!compact)return btn("Read Results",open);
+  const link=el("a","ppw-news-results-link","Read results") as HTMLAnchorElement;
+  link.href=story.promotionId===view?.ownPromotionId?"#/results":"#/broadcasts";
+  link.onclick=event=>{event.preventDefault();open();};
+  return link;
+ }
+ function renderPublicShow(){
+  activateWorkspaceRoot(root,"ppw-industry");
+  root.replaceChildren();
+  const section=el("section","ppw-public-results");
+  section.append(btn(active==="BROADCASTS"?"← Back to Broadcasts":(active==="OFFICIAL"||active==="DIRT"||active==="HOT")?"← Back to News":"← Back to Promotions",()=>{
+   watched=null;watchError="";watching=false;render();
+  }));
+  if(watching)section.append(el("p","ppw-industry-muted","Opening completed results…"));
+  if(watchError)section.append(el("p","ppw-alert ppw-error",watchError));
+  if(watched){
+   section.append(el("span","ppw-news-eyebrow","PUBLISHED WORLD RESULTS"),
+    el("h2","",watched.showName),
+    el("p","ppw-industry-muted",watched.promotionName+" · Year "+watched.year+
+     " / Week "+watched.week+" · Crowd "+Math.round(watched.crowdResponse)+"/100"),
+    el("p","ppw-industry-privacy",
+     "Completed outcomes only. Personal show reports and future creative remain private."));
+   for(const entry of watched.entries){
+    const card=el("article","ppw-public-result");
+    card.append(el("span","ppw-news-desk",
+     "CARD "+(entry.position+1)+" · "+(entry.type==="MATCH"?"MATCH":"ANGLE")),
+     el("strong","",entry.headline));
+    if(entry.programme)card.append(el("small","ppw-industry-muted",entry.programme));
+    if(entry.type==="MATCH"){
+     if(entry.winner)card.append(el("p","","WINNER · "+entry.winner));
+     card.append(el("small","ppw-industry-muted",
+      entry.outcome.replaceAll("_"," ").toLowerCase()+
+      (entry.ratingStars===null?"":" · ★ "+entry.ratingStars.toFixed(2)+" / 5")));
+    }else card.append(el("small","ppw-industry-muted",
+     entry.outcome==="HAPPENS"?"Aired as planned":
+     entry.outcome==="REFUSED"?"Did not take place":"Interrupted"));
+    section.append(card);
+   }
+  }
+  root.append(section);
+ }
+ let records:PromotionRecordView|null=null,recordsBusy=false,recordsError="";
+ let recordsTab:"MY"|"WORLD"|"SEARCH"|"RIVALRY"="MY",division:"MEN"|"WOMEN"="MEN";
+ let recordOrder:"WINS"|"MATCHES"|"RATING"="WINS";
+ let rankings:WorldRankingsView|null=null,rankingBusy=false,rankingError="";
+ let careerSearch="",careerResults:WorldCareersView|null=null,
+  careerBusy=false,careerError="";
+ async function loadRankings(){
+  if(!port.rankings||rankingBusy||rankings)return;
+  rankingBusy=true;rankingError="";render();
+  try{rankings=await port.rankings();}
+  catch(e){rankingError=e instanceof Error?e.message:"Rankings unavailable";}
+  finally{rankingBusy=false;render();}
+ }
+ async function findCareers(){
+  if(!port.careers||careerBusy)return;
+  if(careerSearch.trim().length<2){
+   careerError="Enter at least two letters";render();return;
+  }
+  careerBusy=true;careerError="";render();
+  try{careerResults=await port.careers(careerSearch.trim());}
+  catch(e){careerError=e instanceof Error?e.message:"Career search unavailable";}
+  finally{careerBusy=false;render();}
+ }
+ let news:IndustryNewsView|null=null,newsBusy=false,newsError="";
+ async function loadNews(){
+  if(!port.news||newsBusy||news)return;
+  newsBusy=true;newsError="";render();
+  try{news=await port.news();}
+  catch(e){newsError=e instanceof Error?e.message:"World News could not load";}
+  finally{newsBusy=false;render();}
+ }
+ let heritage:WorldHeritageView|null=null,heritageBusy=false,heritageError="";
+ let heritageTab:"AWARDS"|"HALL"|"MOMENTS"=
+  route==="#/hall-of-fame"?"HALL":route==="#/world-moments"?"MOMENTS":"AWARDS";
+ let olderMoments:WorldHeritageView["moments"]=[],olderBusy=false,olderError="";
+ let heritageYear:number|null=null,momentFilter="ALL";
+ let moreMoments:WorldMomentCursor|null=null;
+ let classicMoments:WorldHeritageView["moments"]=[],classicCursor:WorldMomentCursor|null=null;
+ let classicLoaded=false,classicBusy=false,classicError="";
+ async function loadClassics(year:number){
+  if(!port.olderMoments||classicBusy||classicLoaded&&!classicCursor)return;
+  classicBusy=true;classicError="";render();
+  try{
+   const page=await port.olderMoments(classicCursor??{year:year+1,week:1,key:" "},true);
+   classicMoments.push(...page.moments);classicCursor=page.momentCursor;classicLoaded=true;
+  }catch(error){classicError=error instanceof Error?error.message:"The vault could not open.";}
+  finally{classicBusy=false;render();}
+ }
+ async function loadOlderMoments(){
+  if(!port.olderMoments||!moreMoments||olderBusy)return;
+  olderBusy=true;olderError="";render();
+  try{
+   const page=await port.olderMoments(moreMoments);
+   olderMoments.push(...page.moments);
+   moreMoments=page.momentCursor;
+  }catch(e){olderError=e instanceof Error?e.message:"Older World Moments unavailable";}
+  finally{olderBusy=false;render();}
+ }
+ async function loadHeritage(){
+  if(!port.heritage||heritageBusy||heritage)return;
+  heritageBusy=true;heritageError="";render();
+  try{
+   heritage=await port.heritage();
+   olderMoments=[];moreMoments=heritage.momentCursor;
+  }
+  catch(e){heritageError=e instanceof Error?e.message:"World history unavailable";}
+  finally{heritageBusy=false;render();}
+ }
+ let legends:LegendsVaultView|null=initialLegends??null,legendsBusy=false,legendsError="";
+ let revealingLegend:string|null=null,inspectingCard:string|null=null,legendNotice="";
+ let revealBusy=false,revealReturnScroll=0;
+ const rarity:Record<string,number>={IMMORTAL:4,ICON:3,LEGEND:2,CULT:1};
+ const nextLegend=(v:LegendsVaultView)=>v.entries
+  .filter(e=>e.unlocked&&!e.revealSeen)
+  .sort((a,b)=>(rarity[b.tier]??0)-(rarity[a.tier]??0)||
+   (a.year??0)-(b.year??0)||(a.week??0)-(b.week??0)||
+   a.id.localeCompare(b.id))[0]?.id??null;
+ const retainScroll=()=>{
+  const current=revealReturnScroll;
+  render();
+  if(typeof window!=="undefined")requestAnimationFrame(()=>window.scrollTo(0,current));
+ };
+ if(legends)revealingLegend=nextLegend(legends);
+ async function loadLegends(){
+  if(!port.legends||legendsBusy||legends)return;
+  legendsBusy=true;legendsError="";render();
+  try{
+   legends=await port.legends();
+   revealingLegend=nextLegend(legends);
+  }catch(e){legendsError=e instanceof Error?e.message:"Legends Vault unavailable";}
+  finally{legendsBusy=false;render();}
+ }
+ async function finishReveal(id:string,navigateMarket=false,dossierPersonId?:string){
+  if(revealBusy)return;
+  revealBusy=true;
+  const alreadySeen=legends?.entries.find(e=>e.id===id)?.revealSeen===true;
+  try{
+   if(!alreadySeen&&port.legendSeen)await port.legendSeen(id);
+   if(legends)legends={...legends,entries:legends.entries.map(e=>e.id===id?
+    {...e,revealSeen:true}:e)};
+   revealingLegend=legends?nextLegend(legends):null;
+   legendNotice="";legendsError="";
+  }catch(e){
+   legendsError=e instanceof Error?e.message:"Could not save reveal acknowledgement";
+   revealingLegend=id;
+  }finally{
+   revealBusy=false;
+   if(!root.isConnected)return;
+   if(revealingLegend)retainScroll();
+   else if(dossierPersonId&&!legendsError){
+    // Both dialogs portal to <body>. Remove the reveal first so the dossier
+    // is the only active modal and closing it cannot expose a stale reveal.
+    clearLegendRevealPortal();
+    port.openWrestler?.(dossierPersonId);
+   }
+   else if(navigateMarket&&!legendsError)port.openMarket?.();
+   else retainScroll();
+  }
+ }
+ async function collectLegend(id:string){
+  if(!port.collectLegend)return;
+  legendsBusy=true;legendNotice="";legendsError="";render();
+  try{
+   await port.collectLegend(id);
+   if(port.legends)legends=await port.legends();
+   legendNotice="Card permanently added to your personal collection.";
+  }catch(e){legendsError=e instanceof Error?e.message:"Card could not be collected";}
+  finally{legendsBusy=false;render();}
+ }
+ let rivalryPanel:HTMLElement|undefined;
+ const loadRecords=async()=>{
+  if(!port.records||recordsBusy||records)return;
+  recordsBusy=true;recordsError="";render();
+  try{records=await port.records();}
+  catch(e){recordsError=e instanceof Error?e.message:"Records could not load";}
+  finally{recordsBusy=false;render();}
+ };
+ const featuredCache=new Map<string,IndustryFeaturedView>();
+ const featuredBusy=new Set<string>();
+ async function showFeatured(promotionId:string,container:HTMLElement){
+  if(!port.featured)return;
+  container.replaceChildren();
+  const available=featuredCache.get(promotionId);
+  if(available){
+   container.append(el("h3","","Featured wrestlers"));
+   if(!available.people.length)container.append(el("p","ppw-industry-muted",
+    "No signed wrestlers are currently listed for this promotion."));
+   for(const person of available.people){
+    const baseline=originalPersonaBaseline(person.name,person.gimmickId);
+    container.append(createWrestlerCard({
+     personId:person.personId,name:person.name,promotion:available.promotionName,
+     ringName:baseline.personaName,
+     division:person.division,gimmickId:baseline.gimmickId,
+     primaryStyle:baseline.primaryStyle,alignment:person.alignment,
+     popularity:person.popularity,recognition:person.recognition,
+     momentum:person.momentum,inRingQuality:person.inRingQuality,
+     matchCraft:person.matchCraft,presentation:person.presentation
+    },{context:"MARKET",compact:true,label:"VIEW WRESTLER DOSSIER",
+     ...(port.openWrestler?{onSelect:()=>port.openWrestler?.(person.personId)}:{})}));
+   }
+   if(available.moreThanEight)container.append(el("p","ppw-industry-muted",
+    "Showing the promotion's eight most prominent active wrestlers."));
+   return;
+  }
+  if(featuredBusy.has(promotionId)){
+   container.append(el("p","ppw-industry-muted","Checking the roster…"));return;
+  }
+  featuredBusy.add(promotionId);
+  container.append(el("p","ppw-industry-muted","Checking the roster…"));
+  try{
+   featuredCache.set(promotionId,await port.featured(promotionId));
+   if(container.isConnected)void showFeatured(promotionId,container);
+  }catch(e){
+   if(container.isConnected){
+    container.replaceChildren(el("p","ppw-industry-muted",
+     e instanceof Error?e.message:"Unable to read this roster"),
+     btn("Try again",()=>void showFeatured(promotionId,container)));
+   }
+  }finally{featuredBusy.delete(promotionId);}
+ }
+ async function load(){
+  if(loading)return;
+  loading=true;render();
+  try{
+   const latest=await port.load();
+   if(view&&(latest.year!==view.year||latest.week!==view.week)){
+    rivalryPanel=undefined;
+    classicMoments=[];classicCursor=null;classicLoaded=false;
+   }
+   view=latest;error="";
+  }
+  catch(e){error=e instanceof Error?e.message:"Could not load Industry";}
+  finally{loading=false;render();}
+ }
+ function recordPortrait(name:string,id:string){const box=el("span","hi-portrait",name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase());const image=createWrestlerPortrait(name,86,id);if(image){image.alt="";image.onerror=()=>image.remove();box.append(image);}return box;}
+ function render(){
+  // A published edition can finish after a keyboard user has reached the
+  // toolbar. Restore the replaced control without scrolling or re-reading.
+  const focused=document.activeElement;
+  const keepFocus=focused instanceof HTMLElement&&focused!==root&&root.contains(focused)&&
+   root.classList.contains("ppw-news-layout")&&!watching&&!watched&&!watchError;
+  const key=keepFocus?focused.dataset.newsFocus:undefined;
+  paint();
+  if(keepFocus&&!focused.isConnected&&document.activeElement===document.body&&
+   root.classList.contains("ppw-news-layout")){
+   const next=key?Array.from(root.querySelectorAll<HTMLElement>("[data-news-focus]"))
+    .find(control=>control.dataset.newsFocus===key):undefined;
+   (next??root).focus({preventScroll:true});
+  }
+ }
+ function paint(){
+  // Detached workspaces must never close a newer screen’s global modal.
+  if(!root.isConnected)return;
+  clearLegendRevealPortal();
+  if(watching||watched||watchError){renderPublicShow();return;}
+  activateWorkspaceRoot(root,"ppw-industry");root.replaceChildren();
+  const newsLayout=active==="OFFICIAL"||active==="DIRT"||active==="HOT";
+  root.classList.toggle("ppw-news-layout",newsLayout);
+  const history=active==="RECORDS"||active==="HERITAGE";root.classList.toggle("ppw-v22-history",history);root.classList.toggle("ppw-v22-legend-vault",active==="LEGENDS");
+  const head=el("header",active==="BROADCASTS"?"ppw-v22-broadcast-head":"ppw-industry-head");
+  head.dataset.worldView=active.toLowerCase();
+  if(active==="HERITAGE")head.dataset.heritage=heritageTab.toLowerCase();
+  if(port.back&&active!=="BROADCASTS"){
+   const back=btn("← Back",()=>port.back?.());
+   if(newsLayout)back.dataset.newsFocus="back";
+   head.append(back);
+  }
+  const headings:Record<string,[string,string]>={
+   STANDINGS:["THE WORLD / COMPANIES",route==="#/industry"?"Industry":"Promotions"],
+   BROADCASTS:["THE WORLD / COMPLETED SHOWS","Recent Broadcasts"],
+   RECORDS:["THE WORLD / THE ARCHIVE","Record Book"],
+   LEGENDS:["THE WORLD / COLLECTIBLES","Legends Vault"],
+   OFFICIAL:["THE PPW WIRE / THE RECORD","World News"],
+   DIRT:["THE PPW WIRE / THE RUMOUR MILL","World News"],
+    HOT:["PPW MEDIA / FAN REACTION","Hot Tag"],
+   HERITAGE:["THE WORLD / THE LEGACY",
+    heritageTab==="HALL"?"Hall of Fame":heritageTab==="MOMENTS"?"World Moments":"Annual Awards"]
+  };
+  const heading=headings[active]??headings.STANDINGS!;
+  if(active==="BROADCASTS"){heading[0]="PPW / INDUSTRY";heading[1]="Broadcasts";}
+  if(newsLayout)head.append(el("h1","ppw-visually-hidden",active==="OFFICIAL"?"PPW Wire":active==="DIRT"?"Dirt Sheets":"Hot Tag"));
+  if(!newsLayout){head.append(el("span",active==="BROADCASTS"?"ppw-v22-broadcast-kicker":"ppw-industry-kicker",heading[0]),el("h1","",heading[1]));if(active!=="BROADCASTS")head.append(el("p","ppw-industry-muted",view?view.worldName+" · Year "+view.year+" · Week "+view.week:"The shared wrestling World."));}
+  if(active==="BROADCASTS"&&view){const status=el("span","ppw-v22-world-week","W"+view.week);status.dataset.phase=String(view.phase??"").toLowerCase();head.append(status);}
+  if(active==="STANDINGS"){const art=arenaPulseArt("world","ppw-pulse-world-art");art.alt="PPW World — PPW Media Desk";head.prepend(art);}
+
+  if(history){root.append(historyBar(()=>port.back?.(),view?.kpBalance),historyHero(active==="RECORDS"?"records":heritageTab==="HALL"?"hall":heritageTab==="MOMENTS"?"moments":"awards"),historyTabs(active==="RECORDS"?"records":heritageTab==="HALL"?"hall-of-fame":heritageTab==="MOMENTS"?"world-moments":"annual-awards"));}
+  else if(active==="LEGENDS"){root.append(historyBar(()=>port.back?.(),legends?.balance??view?.kpBalance,true));if(!legends)root.append(head);}else root.append(head);
+  if(error)root.append(el("p","ppw-alert ppw-error",error));
+  if(active==="LEGENDS"){
+   const section=el("section","ppw-industry-list ppw-legends");
+   if(legends){
+    const content=el("div","ppw-legend-content");
+    section.append(content);
+    drawLegendsVault(content,legends,{
+     showReveal:id=>{revealReturnScroll=window.scrollY;revealingLegend=id;inspectingCard=null;retainScroll();},
+     showCard:id=>{revealReturnScroll=window.scrollY;inspectingCard=id;revealingLegend=null;retainScroll();},
+     closeCard:()=>{inspectingCard=null;retainScroll();},
+     closeReveal:id=>{void finishReveal(id);},
+     collect:id=>{if(!legendsBusy)void collectLegend(id);},
+     openWrestler:port.openWrestler,
+     goToMarket:id=>{void finishReveal(id,true);},
+     goToDossier:(id,personId)=>{void finishReveal(id,false,personId);}
+    },revealingLegend,inspectingCard,port.cinematicScope);
+   }
+   if(legendsBusy)section.append(el("p","ppw-industry-muted","Reading the World Legends…"));
+   if(legendsError)section.append(el("p","ppw-alert ppw-error",legendsError),
+    btn("Retry",()=>{legends=null;void loadLegends();}));
+   if(legendNotice)section.append(el("p","ppw-alert ppw-success",legendNotice));
+   root.append(section);
+   return;
+  }
+  if(!view){if(!loading)root.append(btn("Retry",()=>void load()));return;}
+  if(active==="STANDINGS"&&view.era)root.append(industryEraPanel(view.era));
+  // World destinations have distinct URLs and no duplicated Industry
+  // menu/booking clock. News alone uses two editorial desk tabs.
+  if(newsLayout||active==="STANDINGS"||active==="BROADCASTS"){
+    const workspace=el("nav","ppw-v22-world-tabs");workspace.setAttribute("aria-label","World workspaces");
+    for(const [href,label,current] of [["#/industry","Industry",active==="STANDINGS"],["#/ratings-war","Ratings War",false],["#/news","Media",newsLayout],["#/broadcasts","Broadcasts",active==="BROADCASTS"]] as const){
+     const link=el("a","ppw-industry-button",label) as HTMLAnchorElement;link.href=href;
+     if(newsLayout)link.dataset.newsFocus=href;
+     if(current)link.setAttribute("aria-current","page");workspace.append(link);
+    }root.append(workspace);
+   }
+   if(newsLayout){
+    const nav=el("nav","ppw-industry-nav ppw-v22-media-tabs");
+   nav.setAttribute("aria-label","News desks");
+   for(const [key,label] of [["OFFICIAL","Official News"],["DIRT","Dirt Sheets"]] as const){
+    const b=btn(label,()=>{if(active===key)return;const hash=key==="DIRT"?"#/news/dirt":"#/news";if(location.hash!==hash)location.hash=hash;else{active=key;render();void loadNews();}});
+    b.dataset.newsFocus=key;
+    b.setAttribute("aria-current",active===key?"page":"false");
+    nav.append(b);
+   }
+   root.append(nav);
+  }
+  if(active==="STANDINGS"){
+   const overview=el("section","ppw-pulse-world-overview");
+   overview.setAttribute("aria-label","Public World overview");
+   for(const [label,value] of [["Promotions listed",view.promotions.length],["Recent broadcasts",view.broadcasts.length]] as const){
+    const tile=el("div","ppw-pulse-world-metric");tile.append(el("small","",label),el("strong","",String(value)));overview.append(tile);
+   }
+   const intro=el("section","ppw-v22-world-intro");
+    intro.append(el("span","ppw-industry-kicker","THE WRESTLING INDUSTRY"),el("p","ppw-industry-muted","Follow the companies, broadcasts and stories shaping your wrestling World."));
+    intro.insertBefore(el("p","ppw-v22-world-clock",(view.phase==="OPEN"?"● World open":"World "+String(view.phase??"").toLowerCase())+" · Year "+view.year+", Week "+view.week),intro.children[1]??null);
+    if(port.promoterRelations){
+     const relations=btn("Promoter Relations",()=>{void import("./promoter-relations.js").then(m=>m.openPromoterRelations(port.promoterRelations!,relations));});
+     intro.append(relations);
+    }
+    root.append(intro);
+    const history=el("nav","ppw-v22-history-tabs");history.setAttribute("aria-label","World history");
+    for(const [href,label] of [["#/records","Record Book"],["#/hall-of-fame","Hall of Fame"],["#/annual-awards","Annual Awards"],["#/world-moments","World Moments"]]){const a=el("a","ppw-industry-button",label) as HTMLAnchorElement;a.href=href;history.append(a);}root.append(history);
+    const section=el("section","ppw-industry-list");
+   const landscape=el("div","ppw-v22-world-section");landscape.append(el("h2","","Promotion landscape"),el("small","","Reach & 12-week form"));section.append(landscape);
+   const filters=el("div","ppw-industry-filters");
+   const queryLabel=el("label","ppw-industry-field","Search promotions");
+   const query=document.createElement("input");query.type="search";
+   query.value=search;query.placeholder="Search promotions";
+   query.setAttribute("aria-label","Search promotions");
+   queryLabel.append(query);
+   const dropdown=(label:string,values:readonly string[],current:string)=>{
+    const field=el("label","ppw-industry-field ppw-industry-sort-field");
+    field.append(el("span","",label));
+    const select=document.createElement("select");
+    select.setAttribute("aria-label",label);
+    for(const value of values){
+     const option=document.createElement("option");option.value=value;
+     option.textContent=value==="ALL"?"Every tier":
+      value==="REACH"?"Reach":
+      value==="FORM"?"Form":
+      value==="NAME"?"Name":value[0]+value.slice(1).toLowerCase();
+     select.append(option);
+    }
+    select.value=current;field.append(select);filters.append(field);return select;
+   };
+   filters.append(queryLabel);
+   const sortSelect=dropdown("Sort by",["REACH","FORM","NAME"],sort);
+   const chips=el("div","ppw-v22-tier-chips");chips.setAttribute("role","group");chips.setAttribute("aria-label","Promotion tier");
+   const tierButtons:HTMLButtonElement[]=[];
+   for(const [key,label] of [["ALL","All"],["NATIONAL_GROUP","National"],["REGIONAL","Regional"]]){
+    const chip=btn(label,()=>{tier=key;for(const b of tierButtons)b.setAttribute("aria-pressed",String(b.dataset.tier===tier));drawCompanies();});
+    chip.dataset.tier=key;chip.setAttribute("aria-pressed",String(tier===key));tierButtons.push(chip);chips.append(chip);
+   }filters.append(chips);
+   const exact=el("details","ppw-v22-exact-tiers") as HTMLDetailsElement;const summary=el("summary","","Individual tiers");exact.append(summary);
+   const options=el("div","ppw-v22-exact-tier-options");options.setAttribute("role","group");options.setAttribute("aria-label","Individual promotion tiers");
+   const exactButtons:HTMLButtonElement[]=[];
+   const syncTiers=()=>{for(const b of [...tierButtons,...exactButtons])b.setAttribute("aria-pressed",String(b.dataset.tier===tier));summary.textContent=exactButtons.some(b=>b.dataset.tier===tier)?"Tier: "+tier[0]+tier.slice(1).toLowerCase():"Individual tiers";};
+   for(const key of ["GLOBAL","NATIONAL","RISING","INDEPENDENT","LOCAL"]){const b=btn(key[0]+key.slice(1).toLowerCase(),()=>{tier=key;syncTiers();exact.open=false;drawCompanies();summary.focus();});b.dataset.tier=key;exactButtons.push(b);options.append(b);}exact.append(options);filters.append(exact);syncTiers();
+   for(const b of tierButtons)b.onclick=()=>{tier=b.dataset.tier!;syncTiers();drawCompanies();};
+   section.append(filters);
+   const count=el("p","ppw-industry-result-count ppw-v22-visually-hidden");
+   count.setAttribute("aria-live","polite");
+   const list=el("div","ppw-industry-companies");
+   section.append(count,list);
+   const drawCompanies=()=>{
+    list.replaceChildren();
+    const visible=visibleIndustryPromotions(view!.promotions,search,tier,sort);
+    count.textContent=visible.length+" of "+view!.promotions.length+
+     " promotions · public records only";
+    for(const p of visible){
+     const card=document.createElement("details");card.className="ppw-industry-company";
+     if(p.isYours)card.classList.add("ppw-industry-own");
+      card.dataset.promotionTier=p.tier.toLowerCase();
+     const summary=document.createElement("summary");summary.className="ppw-industry-company-summary";
+     const brand=promotionBrand(p.name);
+     const crest=el("span","ppw-industry-company-crest",brand.mark);
+     crest.setAttribute("aria-hidden","true");
+     if(fictionalPromotionLogoSources[brand.key]){
+      const logo=createPromotionLogo(brand.key,90);
+      if(logo){logo.loading="eager";
+       logo.onload=()=>{crest.replaceChildren(logo);crest.classList.add("ppw-industry-company-crest-img");};
+       crest.append(logo);
+      }
+     }
+     const identity=el("span","ppw-industry-company-identity");
+     identity.append(el("span","ppw-industry-company-name",p.name));
+     const state=el("span","ppw-industry-company-subtitle",
+      p.tier.toLowerCase()+(p.isYours?" · Your promotion":""));
+     identity.append(state);
+     const position=el("span","ppw-industry-company-standing",String(p.rank));
+     position.append(el("small","","MEDIA RANK"));
+     position.classList.add("ppw-v22-promotion-rank");
+      const quick=el("span","ppw-v22-promotion-quick");
+      for(const [label,value] of [["Reach",p.mediaReach===null?"—":Math.round(p.mediaReach).toLocaleString("en-GB")],["Form",p.recentAverageCrowd===null?"—":String(Math.round(p.recentAverageCrowd))]]){
+       const metric=el("span","");metric.append(el("b","",value),el("small","",label));quick.append(metric);
+      }
+      summary.append(position,crest,identity,quick);
+     card.append(summary);
+     const detail=el("div","ppw-industry-company-body");
+     const stats=el("div","ppw-industry-company-metrics");
+     for(const [label,note] of [
+      ["MEDIA REACH",p.mediaReach===null?"Not published":Math.round(p.mediaReach).toLocaleString("en-GB")],
+      ["RECENT SHOWS",String(p.recentShowCount)],
+      ["CROWD FORM",p.recentAverageCrowd===null?"Awaiting results":p.recentAverageCrowd.toFixed(1)+"/100"]
+     ] as const){
+      const metric=el("div","ppw-industry-company-metric");
+      metric.append(el("small","",label),el("strong","",note));stats.append(metric);
+     }
+     detail.append(stats);
+     detail.append(el("p","ppw-industry-muted","Owner: "+p.ownerName));
+     if(p.publicIdentity)detail.append(el("p","ppw-industry-muted",
+      "Creative approach: "+p.publicIdentity+
+      "."));
+     const appearances=view!.broadcasts.filter(show=>show.promotionId===p.promotionId).slice(0,3);
+     if(appearances.length){
+      detail.append(el("h3","","Recent published events"));
+      for(const show of appearances){
+       const row=el("div","ppw-industry-company-show");
+       row.append(el("strong","",show.showName),el("small","",
+        "Y"+show.year+" W"+show.week+
+        " · Crowd "+Math.round(show.crowdResponse)+"/100"));
+       if(show.isYours&&port.openOwnResults)row.append(btn("Open Results",
+        ()=>port.openOwnResults?.(show.showId)));
+       else if((show.humanManaged||show.publicResults)&&port.publicResults)row.append(btn("Read Results",
+        ()=>void readRivalResult(show.promotionId,show.showId)));
+       detail.append(row);
+      }
+     }else detail.append(el("p","ppw-industry-muted",
+      "No published broadcasts in the current public window."));
+     // No wrestler identity data is transferred on opening Industry.
+     // The extra bounded request happens only when this promotion expands.
+     if(port.featured){
+      const featured=el("section","ppw-industry-featured");
+      featured.setAttribute("aria-label","Featured wrestlers for "+p.name);
+      detail.append(featured);
+      card.addEventListener("toggle",()=>{
+       if(card.open)void showFeatured(p.promotionId,featured);
+      });
+     }
+     detail.append(el("p","ppw-industry-privacy",
+      "Public information only. Contracts, wages, cash, draft cards and condition are private."));
+     card.append(detail);
+     list.append(card);
+    }
+    if(!visible.length)list.append(el("p","ppw-industry-empty",
+     "No companies match. Clear the search or choose another tier."));
+   };
+   query.oninput=()=>{search=query.value;drawCompanies();};
+
+   sortSelect.onchange=()=>{sort=sortSelect.value as IndustryOrder;drawCompanies();};
+   drawCompanies();root.append(section);
+    const network=el("section","ppw-v22-media-network");network.append(el("h2","","The PPW media network"));
+    for(const [kind,href,label,subtitle] of [["dirt","#/news/dirt","Dirt Sheets","Rumours"]] as const){
+     const link=el("a","ppw-v22-media-link") as HTMLAnchorElement;link.href=href;link.dataset.desk=kind;
+     const image=document.createElement("img");image.src="/branding/arena-pulse/"+kind+".webp";image.alt=label;image.loading="lazy";
+     link.append(image,el("span","",subtitle+" →"));network.append(link);
+    }root.append(network);
+   }else if(active==="HERITAGE"){
+   const section=el("section","ppw-industry-list ppw-heritage");
+   const latestYear=Math.max(0,...(heritageTab==="HALL"?heritage?.hall??[]:heritage?.honours??[]).map(entry=>entry.year));
+   const chosenYear=heritageYear??(latestYear||view.year);
+   const ceremony=el("section","hi-ceremony");ceremony.append(el("span","","WORLD HERITAGE · SEASON VIEW"));
+   const years=el("div","hi-tabs hi-season-tabs");
+   for(const year of [...new Set([...(heritageTab==="HALL"?heritage?.hall??[]:heritage?.honours??[]).map(e=>e.year),view.year])].sort((a,b)=>a-b)){const b=btn(year===view.year?"Current year · "+year:"Completed year · "+year,()=>{heritageYear=year;render();});b.setAttribute("aria-pressed",String(chosenYear===year));years.append(b);}ceremony.append(years,el("p","hi-note",heritageTab==="HALL"?"Inductions recognise exceptional retired careers only. No playable Legend unlock or KP reward.":"Five honours are awarded only after all 52 weeks are certified and eligibility thresholds are met."));
+   if(heritageBusy)section.append(el("p","ppw-industry-muted",
+    "Opening the World archives…"));
+   if(heritageError)section.append(el("p","ppw-alert ppw-error",heritageError),
+    btn("Retry",()=>void loadHeritage()));
+   if(heritageTab==="AWARDS"){
+    section.append(el("h3","hi-sr","The End-of-Year Honours"),
+     el("p","hi-sr","Only a fully completed year can produce eligible winners."));section.append(ceremony);
+    const labels:Record<string,string>={
+     MATCH:"MATCH OF THE YEAR",ANGLE:"ANGLE OF THE YEAR",
+     WRESTLER_MEN:"MEN'S WRESTLER OF THE YEAR",
+     WRESTLER_WOMEN:"WOMEN'S WRESTLER OF THE YEAR",
+     PROMOTION:"PROMOTION OF THE YEAR"
+    };
+    // A graphic identity for the awards, not a misleading generic cup.
+    const emblem=el("div","ppw-honours-emblem");
+    emblem.setAttribute("aria-hidden","true");
+    emblem.append(el("span","","✦"),el("strong","","YEAR-END HONOURS"));
+    emblem.classList.add("hi-sr");section.append(emblem);
+    if(heritage&&!heritage.honours.some(x=>x.year===chosenYear))section.append(el("div","ppw-heritage-empty-spotlight",
+     "The stage is set. The first annual honours will be announced after 52 weeks of verified wrestling."));
+    for(const [index,award] of (heritage?.honours??[]).filter(x=>x.year===chosenYear).entries()){
+     const card=el("article","ppw-heritage-honour");
+     card.dataset.award=award.category.toLowerCase();
+     const copy=el("div","hi-award-copy");copy.append(el("span","ppw-news-desk",labels[award.category]??award.category),el("strong","ppw-heritage-honour-name",award.name));card.append(el("span","hi-award-star","✦"),copy,el("span","hi-award-no",String(index+1).padStart(2,"0")));
+     if(award.promotionName&&award.promotionName!==award.name)
+      copy.append(el("small","ppw-industry-muted",award.promotionName));
+     copy.append(el("p","ppw-heritage-proof",award.citation));
+     section.append(card);
+    }
+   }else if(heritageTab==="HALL"){
+    section.append(el("h3","hi-sr","The Hall of Fame"),
+     el("p","hi-sr",
+      "A permanent honour for retired wrestlers with exceptional, documented " +
+      "careers. Inductions take place at completed year-end ceremonies. " +
+      "This does not unlock playable legends or award points."));
+    if(heritage&&!heritage.hall.some(x=>x.year===chosenYear)){
+     const wall=el("div","ppw-hall-empty-wall");
+     wall.append(el("span","ppw-hall-emblem","✦"),
+      el("strong","","THE FIRST CLASS AWAITS"),
+      el("p","","Greatness earns a place here. Once eligible retired careers have been certified at year-end, their names become part of this World's history."));
+     section.append(wall);
+    }
+    const classYear=Math.max(0,...(heritage?.hall??[]).map(member=>member.year));
+    if(classYear===view.year-1&&classYear>0&&chosenYear===classYear){
+     const film=cinematicOffer(port.cinematicScope,"hall",[classYear],"Watch the Hall of Fame ceremony");
+     if(film){film.classList.add("hi-ceremony-film");section.append(film);}
+    }
+    section.append(ceremony);
+    for(const member of (heritage?.hall??[]).filter(x=>x.year===chosenYear)){
+     const card=el("article","ppw-heritage-inductee");
+     card.append(el("span","ppw-hall-induction-mark","✦"));
+     const portrait=createWrestlerPortrait(member.name,96,member.personId);
+     const frame=el("div","ppw-heritage-portrait");frame.append(el("span","hi-medallion-initials",member.name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()));
+     if(portrait){portrait.alt="Portrait of "+member.name;portrait.loading="lazy";portrait.onerror=()=>portrait.remove();frame.append(portrait);}frame.append(el("span","hi-medallion-star","✦"));card.append(frame);
+     const detail=el("div","ppw-heritage-inductee-detail");
+     detail.append(el("span","ppw-news-desk","CLASS OF "+member.year+" · "+member.division),
+      el("strong","",member.name),
+      el("small","ppw-industry-muted",member.wins+" career wins · "+
+       member.matches+" certified matches · "+member.bestStars.toFixed(2)+"★ best"));
+     if(port.openWrestler)detail.append(btn("Career dossier →",
+      ()=>port.openWrestler?.(member.personId)));
+     card.append(detail);section.append(card);
+    }
+   }else{
+    section.append(el("p","hi-note","Landmark matches, titles and turns from the World archives."));
+    const filters=el("div","hi-tabs");for(const [key,label] of [["ALL","All"],["TITLE","Title changes"],["CLASSIC","Classic Match Vault"],["TURN","Turns"],["EVENT","Landmarks"]]){const b=btn(label,()=>{
+     momentFilter=key;render();
+     if(key==="CLASSIC"&&!classicLoaded)void loadClassics(view!.year);
+    });b.setAttribute("aria-pressed",String(key===momentFilter));filters.append(b);}section.append(filters);
+    const vault=momentFilter==="CLASSIC"&&!!port.olderMoments;
+    const visible=(vault?classicMoments:[...(heritage?.moments??[]),...olderMoments])
+     .filter(x=>momentFilter==="ALL"||x.kind===momentFilter);
+    if((vault?classicLoaded:!!heritage)&&!visible.length)section.append(el("p","ppw-industry-empty",
+     vault?"No World classic has entered the vault yet.":"No moments in this part of the archive."));
+    for(const moment of visible){
+     const card=el("article","ppw-heritage-moment");
+     card.dataset.kind=moment.kind.toLowerCase();
+     const date=el("span","hi-date","Y"+moment.year);date.append(el("b","","W"+moment.week));const copy=el("div","hi-moment-copy");copy.append(el("span","ppw-news-desk",({TITLE:"TITLE CHANGE",CLASSIC:"CLASSIC MATCH",TURN:"TURN",EVENT:"LANDMARK"}[moment.kind]??moment.kind)+" · "+moment.promotionName),el("strong","",moment.title),el("p","",moment.description));
+     const company=view.promotions.find(x=>x.name===moment.promotionName);if(moment.showId&&company){const open=company.isYours&&port.openOwnResults?()=>port.openOwnResults?.(moment.showId):port.publicResults?()=>void readRivalResult(company.promotionId,moment.showId):null;if(open)copy.append(btn("Read linked report ↗",open));}card.append(date,copy);
+     section.append(card);
+    }
+    if(vault){
+     if(classicBusy)section.append(el("p","ppw-industry-muted","Opening the Classic Match Vault…"));
+     if(classicError)section.append(el("p","ppw-alert ppw-error",classicError),
+      btn("Retry the vault",()=>void loadClassics(view!.year)));
+     else if(!classicBusy&&(!classicLoaded||classicCursor))section.append(btn(
+      classicLoaded?"Load older classics":"Open the vault",()=>void loadClassics(view!.year)));
+    }
+    if(!vault&&olderBusy)section.append(el("p","ppw-industry-muted","Turning back the World clock…"));
+    if(!vault&&olderError)section.append(el("p","ppw-alert ppw-error",olderError),
+     btn("Retry older moments",()=>void loadOlderMoments()));
+    if(!vault&&moreMoments&&!olderBusy)section.append(btn("Load older World Moments",
+     ()=>void loadOlderMoments()));
+   }
+   root.append(section);
+  }else if(active==="RECORDS"){
+   const section=el("section","ppw-industry-list ppw-industry-record-book");
+   section.append(el("h2","hi-sr","The Record Books"));
+   const choice=el("div","ppw-industry-nav hi-tabs");
+   for(const [key,label] of [["MY","My Promotion"],["WORLD","World Rankings"],
+    ["SEARCH","Find a Career"],["RIVALRY","Rivalry Ledger"]] as const){
+    if(key==="RIVALRY"&&!port.rivalry)continue;
+    const control=btn(label,()=>{
+     recordsTab=key;render();
+     if(key==="MY")void loadRecords();
+     if(key==="WORLD")void loadRankings();
+    });
+    control.setAttribute("aria-current",recordsTab===key?"page":"false");
+    choice.append(control);
+   }
+   section.append(choice);
+   if(recordsTab==="MY"){
+    section.append(el("p","ppw-industry-muted",
+     "Eight leading active roster wrestlers by certified wins. Sort this group, not the full talent market."));
+    const sort=el("div","ppw-record-sort hi-tabs");
+    sort.setAttribute("role","group");sort.setAttribute("aria-label","Sort promotion records");
+    for(const [order,label] of [["WINS","Most wins"],["MATCHES","Most matches"],["RATING","Top average rating"]] as const){
+     const control=btn(label,()=>{recordOrder=order;render();});
+     control.setAttribute("aria-pressed",String(recordOrder===order));sort.append(control);
+    }
+    section.append(sort);
+    if(recordsError)section.append(el("p","ppw-alert ppw-error",recordsError),
+     btn("Try again",()=>void loadRecords()));
+    if(recordsBusy)section.append(el("p","ppw-industry-muted","Checking promotion records…"));
+    if(records&&!records.leaders.length)section.append(el("p","ppw-industry-muted",
+     "No certified match records for the current roster yet."));
+    const ordered=[...(records?.leaders??[])].sort((a,b)=>{
+     const main=recordOrder==="WINS"?b.wins-a.wins:recordOrder==="MATCHES"?
+      b.matches-a.matches:(b.averageStars??-1)-(a.averageStars??-1);
+     return main||b.wins-a.wins||b.matches-a.matches||
+      a.name.localeCompare(b.name)||a.personId.localeCompare(b.personId);
+    });
+    for(const [i,w] of ordered.entries()){
+     const item=el("article","ppw-industry-record-row ppw-promotion-record-row");
+     if(i===0)item.classList.add("ppw-record-leader");
+     const identity=el("div","ppw-record-identity");
+     identity.append(el("strong","",w.name),
+      el("small","",w.wins+" wins / "+w.matches+" matches"+
+       (w.averageStars===null?"":" · "+w.averageStars.toFixed(2)+"★ avg")));
+     item.append(el("strong","ppw-record-position",String(i+1).padStart(2,"0")),recordPortrait(w.name,w.personId),identity);
+     if(port.openWrestler)item.append(btn("Dossier →",()=>port.openWrestler?.(w.personId)));
+     section.append(item);
+    }
+   }else if(recordsTab==="RIVALRY"){
+    if(port.rivalry){
+     rivalryPanel??=rivalryLedgerPanel(view,port.rivalry);
+     section.append(rivalryPanel);
+    }
+   }else if(recordsTab==="WORLD"){
+    section.append(el("p","ppw-industry-muted",
+     "Top 20 in each division, ranked on verified recent matches, actual wins, " +
+     "star ratings, crowd reception, level of competition, current form and championships. " +
+     "The latest unfinished week is excluded."));
+    const divisions=el("div","ppw-industry-nav hi-tabs");
+    for(const value of ["MEN","WOMEN"] as const){
+     const control=btn(value==="MEN"?"Men":"Women",()=>{
+      division=value;render();
+     });
+     control.setAttribute("aria-current",division===value?"page":"false");
+     divisions.append(control);
+    }
+    section.append(divisions);
+    if(rankingBusy)section.append(el("p","ppw-industry-muted","Reading the World rankings…"));
+    if(rankingError)section.append(el("p","ppw-alert ppw-error",rankingError),
+     btn("Retry",()=>void loadRankings()));
+    const leaders=(rankings?.leaders??[]).filter(r=>r.division===division);
+    if(rankings&&!leaders.length)section.append(el("p","ppw-industry-empty",
+     "No rated, completed matches in this division's recent window yet."));
+    for(const wrestler of leaders){
+     const item=el("article","ppw-industry-record-row ppw-industry-world-rank");
+     const rank=el("strong","","#"+wrestler.rank);
+     const identity=el("div","ppw-industry-rank-details");
+     identity.append(el("span","",wrestler.name+
+      (wrestler.champion?"  ♛":"")),
+      el("small","",wrestler.wins+"–"+wrestler.losses+(wrestler.draws?"–"+wrestler.draws:"")+" · "+
+       (wrestler.averageStars===null?"Unrated":wrestler.averageStars.toFixed(2)+"★")+" average"));
+     item.append(rank,recordPortrait(wrestler.name,wrestler.personId),identity);
+     if(port.openWrestler)item.append(btn("Career →",
+      ()=>port.openWrestler?.(wrestler.personId)));
+     section.append(item);
+    }
+   }else{
+    section.append(el("p","ppw-industry-muted",
+     "Search wrestlers across every promotion, including former stars. " +
+     "Open an existing dossier for their verified career history and title lineage."));
+    const form=document.createElement("form");form.className="ppw-industry-filters";
+    const label=el("label","ppw-industry-field","Wrestler's name");
+    const input=document.createElement("input");input.type="search";
+    input.value=careerSearch;input.placeholder="Search the wrestling World";
+    input.autocomplete="off";
+    label.append(input);
+    const submit=btn("Search careers",()=>{careerSearch=input.value;void findCareers();});
+    form.append(label,submit);
+    form.onsubmit=e=>{e.preventDefault();careerSearch=input.value;void findCareers();};
+    section.append(form);
+    if(careerBusy)section.append(el("p","ppw-industry-muted","Searching public careers…"));
+    if(careerError)section.append(el("p","ppw-alert ppw-error",careerError));
+    if(careerResults&&!careerResults.people.length)
+     section.append(el("p","ppw-industry-empty","No wrestlers found with that name."));
+    for(const wrestler of careerResults?.people??[]){
+     const item=el("article","ppw-industry-record-row ppw-industry-career-row");
+     const identity=el("div","ppw-industry-rank-details");
+     identity.append(el("span","",wrestler.name),
+      el("small","",(wrestler.division??"World talent").toLowerCase()+
+       " · "+(wrestler.promotionName??wrestler.status.toLowerCase())));
+     item.append(recordPortrait(wrestler.name,wrestler.personId),identity);
+     if(port.openWrestler)item.append(btn("View career →",
+      ()=>port.openWrestler?.(wrestler.personId)));
+     section.append(item);
+    }
+    if(careerResults?.hasMore)section.append(el("p","ppw-industry-muted",
+     "Showing the first 20 matches. Refine your search for more."));
+   }
+   root.append(section);
+  }else if(active==="OFFICIAL"||active==="DIRT"||active==="HOT"){
+   const section=el("section","ppw-industry-list ppw-news");
+   const hot=active==="HOT",official=active==="OFFICIAL";
+    section.classList.add(hot?"ppw-news-hot":official?"ppw-news-official":"ppw-news-dirt");
+   // Crisp editorial mastheads preserve the established PPW desk palettes.
+   // Live headlines, results and award winners are separate DOM text.
+   const masthead=el("div","ppw-news-masthead");
+   const art=document.createElement("img");
+   art.className="ppw-news-masthead-art";
+   art.src="/branding/arena-pulse/"+(hot?"hot":official?"wire":"dirt")+".webp";
+    art.alt=hot?"Hot Tag · The fans have their say":official?"Official News · The PPW Wire":"Dirt Sheets · The Rumour Mill";
+    art.width=760;art.height=hot?147:official?150:186;
+   art.decoding="async";art.loading="eager";
+   art.onerror=()=>{masthead.classList.add("ppw-news-masthead-failed");};
+   masthead.append(art);
+   section.append(masthead,el("h2","ppw-news-masthead-fallback",hot?"Hot Tag":official?"Official News":"Dirt Sheets"));
+    for(const nav of root.querySelectorAll(":scope > .ppw-v22-world-tabs, :scope > .ppw-v22-media-tabs"))section.append(nav);
+   if(newsBusy){
+    const pending=el("p","ppw-industry-muted","Opening this week’s edition…");
+    pending.setAttribute("role","status");section.append(pending);
+   }
+   if(port.promoterRelations){
+    const plays=btn("Make a media play",()=>{void import("./promoter-relations.js").then(m=>m.openPromoterRelations(port.promoterRelations!,plays,"MEDIA"));});
+    section.append(plays);
+   }
+   if(official&&view.era)section.append(industryEraPanel(view.era));
+   if(newsError)section.append(el("p","ppw-alert ppw-error",newsError),
+    btn("Retry",()=>void loadNews()));
+   if(official&&news?.awards.length){
+    const latest=news.awards[0]!;
+    const lead=news.awards.filter(a=>a.year===latest.year&&a.week===latest.week);
+    const features=el("div","ppw-news-features");
+    features.dataset.newsYear=String(latest.year);
+    features.dataset.newsWeek=String(latest.week);
+    for(const award of lead){
+     const poster=el("article","ppw-news-poster");
+     poster.dataset.kind=award.kind.toLowerCase();
+     poster.append(el("span","ppw-news-poster-mast",
+      award.kind==="MATCH"?"★ MATCH OF THE WEEK":"◆ ANGLE OF THE WEEK"),
+      el("span","ppw-news-poster-week","YEAR "+award.year+"  /  WEEK "+award.week));
+     const faces=el("div","ppw-news-faces");
+     for(const person of award.peopleNames.slice(0,3)){
+      const portrait=createWrestlerPortrait(person,145);
+      if(portrait){
+       const frame=el("div","ppw-news-face");
+       portrait.alt="Portrait of "+person;
+       portrait.loading="lazy";
+       portrait.onerror=()=>frame.remove();
+       frame.append(portrait);faces.append(frame);
+      }
+     }
+     if(faces.childElementCount)poster.append(faces);
+     poster.append(el("span","ppw-news-poster-promotion",award.promotionName),
+      el("strong","ppw-news-poster-title",award.title),
+      el("span","ppw-news-poster-event",award.showName),
+      el("strong","ppw-news-poster-rating",
+       award.ratingUnit==="STARS"?award.rating.toFixed(2)+" ★":
+        Math.round(award.rating)+"/100 CROWD"));
+     // Awards lead to their real completed show, never a mock replay,
+     // fabricated award score or rival manager's future booking.
+     if(award.promotionId===view.ownPromotionId&&port.openOwnResults){
+      const watch=btn("Read completed show",()=>port.openOwnResults?.(award.showId));
+      watch.classList.add("ppw-news-poster-open");poster.append(watch);
+     }else if(view.broadcasts.some(b=>b.promotionId===award.promotionId&&
+      b.showId===award.showId&&(b.humanManaged||b.publicResults))&&port.publicResults){
+      const watch=btn("Read rival results",()=>void readRivalResult(
+       award.promotionId,award.showId));
+      watch.classList.add("ppw-news-poster-open");poster.append(watch);
+     }
+     features.append(poster);
+    }
+    section.append(features);
+    // Internal award ordering stays in the resolver, not the reader's newsroom.
+    const history=news.awards.filter(a=>a.year!==latest.year||a.week!==latest.week);
+    if(history.length){
+     const archive=document.createElement("details");
+     archive.className="ppw-news-history";
+     archive.dataset.newsAwardsHistory="true";
+     archive.append(el("summary","","Previous weekly awards"));
+     for(const award of history){
+      const row=el("article","ppw-news-history-row");
+      row.append(el("small","",award.kind+" / Y"+award.year+" W"+award.week),
+       el("strong","",award.title),
+       el("span","",award.promotionName+" · "+
+        (award.ratingUnit==="STARS"?award.rating.toFixed(2)+" ★":
+         Math.round(award.rating)+"/100 crowd")));
+      archive.append(row);
+     }
+     section.append(archive);
+    }
+   }
+   if(official&&news?.voices?.length){
+    const dispatch=el("section","ppw-news-voices");
+    dispatch.append(el("span","ppw-news-eyebrow","THE PROMOTION / POST-SHOW DISPATCHES"));
+    for(const voice of news.voices??[]){
+     const article=el("article","ppw-news-story ppw-news-voice");
+     article.dataset.newsYear=String(voice.year);
+     article.dataset.newsWeek=String(voice.week);
+     article.append(el("span","ppw-news-desk","EXCLUSIVE / VERIFIED AFTERMATH"),
+      el("strong","ppw-news-story-title",voice.headline),
+      el("p","",voice.summary),
+      el("small","ppw-industry-muted",voice.promotionName+
+       " · "+voice.showName+" · Year "+voice.year+" · Week "+voice.week));
+     if(port.openOwnResults)
+      article.append(btn("Read the completed show",()=>port.openOwnResults?.(voice.showId)));
+     dispatch.append(article);
+    }
+    section.append(dispatch);
+   }
+   // A duplicated editorial source must not print the same certified article twice.
+   const seenStories=new Set<string>();
+   const published=(news?.stories??[]).filter(s=>hot||s.desk===(official?"OFFICIAL":"DIRT"))
+    .filter(story=>{
+     const signature=[story.year,story.week,story.promotionId??story.promotionName,
+      story.showId??"",story.title,story.summary].join("\\u001f");
+     if(seenStories.has(signature))return false;
+     seenStories.add(signature);return true;
+    });
+   if(!hot&&!newsBusy&&!newsError&&!published.length&&(!official||!view.headlines.length))
+    section.append(el("p","ppw-industry-empty",official?
+     "No major certified headlines yet. The next completed World week will publish its highlights.":
+     "No new rumours from the locker room this week. The next World Lock may give the wrestling press something to argue about."));
+   const editions=new Map<string,typeof published>();
+   for(const story of published){const key=story.year+":"+story.week;const items=editions.get(key)??[];items.push(story);editions.set(key,items);}
+   const recentFallback:string[][]=[];
+   for(const stories of [...editions.values()].reverse()){
+    const fallbackThisEdition:string[]=[];
+    const usedFanText=new Set<string>();
+    const features=weeklyEditorialAnchors(stories,news?.awards??[]);
+    const featureIds=new Set(features.map(a=>a.story.id));
+    const isFeatured=(s:typeof stories[number])=>hot||!official||featureIds.has(s.id);
+    const first=features[0]?.story.id;
+    const ordered=[...stories].sort((a,b)=>Number(b.id===first)-Number(a.id===first)||Number(isFeatured(b))-Number(isFeatured(a))||weeklyStoryPriority(b)-weeklyStoryPriority(a)||a.id.localeCompare(b.id));
+    const lead=ordered[0]?.id;let digest:HTMLElement|null=null;
+    for(const story of ordered){
+     const isFeature=isFeatured(story);
+     const wrestler=projectHotTagNewsWrestlerPost(story,news?.awards??[]);
+     const broadcaster=projectHotTagBroadcasterPost(story);
+     const item=isFeature?el("article","ppw-news-story"):document.createElement("details");
+     const commentary=story.editorial?.commentary;
+     const editorialOpinion=official&&commentary?.trim()&&commentary.trim()!==story.summary.trim()
+      ?el("p","ppw-news-editorial",commentary):null;
+     editorialOpinion?.prepend(el("strong","ppw-news-opinion-label","Editorial opinion"));
+     if(!isFeature){
+      if(!digest){digest=el("section","ppw-news-digest");digest.dataset.newsYear=String(story.year);digest.dataset.newsWeek=String(story.week);digest.append(el("h3","ppw-news-eyebrow","ELSEWHERE THIS WEEK"));section.append(digest);}
+      const brief=item;brief.className="ppw-news-brief";
+      brief.append(el("summary","ppw-news-story-title",weeklyDisplayHeadline(story)),el("p","",story.summary),el("small","ppw-industry-muted",[story.promotionName,story.showName].filter(Boolean).join(" · ")));
+      brief.insertBefore(editorialThumbnail(story,"OFFICIAL"),brief.children[1]??null);
+      if(editorialOpinion)brief.append(editorialOpinion);
+      if(story.id.startsWith("press:")&&story.promotionId===view.ownPromotionId&&port.openOwnResults)brief.append(btn("Read the completed PPV",()=>port.openOwnResults?.(story.showId)));
+      if(story.id.startsWith("programme:official:")){
+       const open=programmeResultButton(story,true);
+       if(open)brief.append(open);
+      }
+      digest.append(brief);
+      if(!wrestler&&!broadcaster&&!story.editorial?.fans?.some(Boolean))continue;
+     }else{
+      item.dataset.newsYear=String(story.year);
+      item.dataset.newsWeek=String(story.week);
+      if(story.id.startsWith("press:"))item.classList.add("ppw-news-press");
+      item.append(editorialThumbnail(story,hot?"HOT":official?"OFFICIAL":"DIRT"));
+      if(story.id===lead)item.classList.add("ppw-news-lead");
+      else if(official&&story.promotionId===view.ownPromotionId)item.append(el("span","ppw-news-eyebrow","YOUR PROMOTION"));
+      const wild=!official&&story.id.startsWith("wild:");
+      const byline=dirtSheetByline(story.id);
+      if(wild)item.classList.add("ppw-news-wild-theory");
+      const attribution=!official?el("div","ppw-v22-dirt-attribution"):null;
+      attribution?.append(el("div","ppw-dirt-outlet",byline.name),el("span","ppw-dirt-byline",byline.byline+" · INSIDE REPORT"));
+      item.append(el("span","ppw-news-desk",official?(story.sourceKind==="TITLE"?"CHAMPIONSHIP":story.sourceKind==="MATCH"?"MATCH REPORT":story.sourceKind==="ANGLE"?"ANGLE":"BROADCAST"):story.id===lead?"THE RUMOUR MILL":"AROUND THE CIRCUIT"),
+       ...(!official?[el("span","ppw-v22-rumour",wild?"Unconfirmed gossip":"Unconfirmed report"),el("span","ppw-v22-visually-hidden",wild?"IN-GAME GOSSIP":"IN-GAME RUMOUR")]:[]),
+       el("strong","ppw-news-story-title",story.editorial?.headline??weeklyDisplayHeadline(story)),
+       el("p","",official?story.summary:commentary??story.summary));
+      if(official&&(story.id.startsWith("title:unification:")||story.id.startsWith("event:"))){
+       const label=story.id.startsWith("title:unification:")?"Unification special":"PPV special";
+       item.prepend(el("span","ppw-news-eyebrow ppw-special-issue",label));
+      }
+      if(editorialOpinion)item.append(editorialOpinion);
+      if(attribution)item.append(attribution);
+      item.append(el("small","ppw-industry-muted",[story.promotionName,story.showName,
+       "Year "+story.year,"Week "+story.week].filter(Boolean).join(" · ")));
+
+     }
+    // The same HOT TAG identities used for show-result reactions now have
+    // persistent-looking, locally projected threads under published stories.
+    // The thread reads only the public story and makes no new server request.
+    const thread=document.createElement("details");
+    thread.className="ppw-hot-tag-thread";
+    thread.append(el("summary","ppw-hot-tag-summary",
+     "🔥 "+HOT_TAG_NAME+" · Read the reactions"));
+    const content=el("div","ppw-hot-tag-thread-body");
+    content.append(arenaPulseArt("hot","ppw-pulse-hot-tag-art"),el("div","ppw-hot-tag-brand",
+     HOT_TAG_NAME+"  /  "+HOT_TAG_TAGLINE));
+    const verified=wrestler&&story.editorial?.wrestler?.personId===wrestler.personId?
+     {...wrestler,text:story.editorial.wrestler.text}:wrestler;
+    const shown=new Set<string>();
+    const fans=weeklyHotTagThread(story,story.editorial,new Set([...recentFallback.flat(),...usedFanText])).filter(p=>{
+     const key=p.text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+     if(usedFanText.has(key)||(p.replyTo&&!shown.has(p.replyTo)))return false;
+     usedFanText.add(key);shown.add(p.handle);
+     if(!story.editorial?.fans?.some(Boolean))fallbackThisEdition.push(key);
+     return true;
+    });
+    const posts=[...(broadcaster?[broadcaster]:[]),
+     ...(verified?[verified]:[]),...fans];
+    for(const post of posts){
+     const personId="personId" in post && typeof post.personId==="string"?post.personId:null;
+     const wrestler=personId!==null;
+     const network="networkCode" in post;
+     const card=el("div","ppw-hot-tag-news-post"+
+      (wrestler?" ppw-hot-tag-wrestler":network?" ppw-hot-tag-network":""));
+     const avatar=el("span","ppw-hot-tag-avatar",post.avatar);
+     if(personId){
+      const photo=createWrestlerPortrait(post.displayName,68,personId);
+      if(photo){
+       photo.alt="";photo.loading="lazy";photo.onerror=()=>{photo.remove();avatar.textContent=post.avatar;};
+       avatar.replaceChildren(photo);
+      }
+     }
+     card.append(avatar);
+     const copy=el("div","ppw-hot-tag-news-copy");
+     copy.append(el("strong","",post.displayName),
+      el("small","",post.handle+
+       (wrestler?" · Wrestler":network?" · Verified network":" · Fan reaction")));
+     if("replyTo" in post&&typeof post.replyTo==="string")
+      copy.append(el("small","ppw-hot-tag-reply-to","↳ Replying to "+post.replyTo));
+     copy.append(el("p","",post.text),
+      el("span","ppw-hot-tag-news-metrics",
+       "❤️ "+post.likes.toLocaleString("en-GB")+
+       "  ·  💬 "+post.replies+"  ·  🔁 "+post.reposts));
+     if(personId&&port.openWrestler){
+      const dossier=btn("View wrestler dossier",()=>port.openWrestler?.(personId));
+      dossier.classList.add("ppw-hot-tag-dossier");
+      copy.append(dossier);
+     }
+     // Rival promotions have public stories but must not become editable
+     // player storylines. The programme desk rechecks owned roster members.
+     if(personId&&view?.ownPromotionId===story.promotionId&&port.openProgrammes){
+      const develop=btn("Develop programme",()=>port.openProgrammes?.(personId));
+      develop.classList.add("ppw-hot-tag-dossier");
+      copy.append(develop);
+     }
+     card.append(copy);content.append(card);
+    }
+    if(posts.length){
+      if(hot){
+       const feature=el("article","ppw-v22-hot-story");feature.dataset.newsYear=String(story.year);feature.dataset.newsWeek=String(story.week);
+       const intro=el("div","ppw-v22-fan-feature");const image=arenaPulseArt("crowd","ppw-v22-fan-art");image.alt="";const copy=el("div");copy.append(el("span","ppw-news-eyebrow","FAN REACTION · WEEK "+story.week),el("h2","",story.editorial?.headline??weeklyDisplayHeadline(story)));intro.append(image,copy);feature.append(intro);
+       content.querySelectorAll(".ppw-pulse-hot-tag-art,.ppw-hot-tag-brand").forEach(n=>n.remove());feature.append(content);section.append(feature);
+      }else{thread.append(content);item.append(thread);}
+     }
+    if(isFeature&&official&&story.id.startsWith("press:")&&
+      story.promotionId===view.ownPromotionId&&port.openOwnResults){
+     const open=btn("Read the completed PPV",()=>port.openOwnResults?.(story.showId));
+     open.classList.add("ppw-news-press-open");item.append(open);
+    }
+    if(isFeature&&official&&story.id.startsWith("programme:official:")){
+     const open=programmeResultButton(story);
+     if(open)item.append(open);
+    }
+    if(isFeature&&official&&story.id===lead){const archive=el("a","ppw-industry-button ppw-v22-news-archive","Recent broadcasts →") as HTMLAnchorElement;archive.href="#/broadcasts";item.append(archive);}
+    if(isFeature&&!hot)section.append(item);
+    }
+    recentFallback.push(fallbackThisEdition.slice(0,24));
+    if(recentFallback.length>12)recentFallback.shift();
+   }
+   if(official){
+    // The pre-existing ledger headlines stay on the official desk; they
+    // come from verified World changes, not other managers' private state.
+    const titles:Record<string,(s:IndustryHubView["headlines"][number])=>string>={
+     WRESTLER_RETIRED:s=>(s.personName??"A veteran")+" calls time on their in-ring career",
+     WRESTLER_DEBUTED:s=>(s.personName??"A fresh face")+" enters the wrestling business",
+     LEGEND_ARRIVED:s=>(s.personName??"A historic legend")+" awakens in the World talent market",
+     CAREER_STAGE_CHANGED:s=>(s.personName??"A wrestler")+" enters a new career chapter",
+     PROMOTION_TIER_CHANGED:s=>(s.promotionName??"A promotion")+" moves "+
+      (s.toTier??"to a new level"),
+     PROMOTION_RESTRUCTURED:s=>(s.promotionName??"A promotion")+" cuts costs and runs fewer shows",
+     PROMOTION_ENTERED_DORMANCY:s=>(s.promotionName??"A promotion")+" suspends operations",
+     PROMOTION_RECOVERED_FROM_DISTRESS:s=>(s.promotionName??"A promotion")+" finds its feet again"
+    };
+    for(const story of view.headlines){
+     const moment=certifiedCareerMoment(story);
+     const item=el("article","ppw-news-story"+(moment?" ppw-news-story-career":""));
+     item.dataset.newsYear=String(story.year);
+     item.dataset.newsWeek=String(story.week);
+     item.append(el("span","ppw-news-desk",moment?
+      "CAREER NEWS":"INDUSTRY NEWS"),
+      el("strong","ppw-news-story-title",moment?.title??
+       titles[story.kind]?.(story)??"Industry update"));
+     if(moment)item.append(el("p","",moment.detail));
+     item.prepend(legacyArtwork(story.kind==="WRESTLER_RETIRED"?"news-departure":"news-industry-news",
+      story.kind==="WRESTLER_RETIRED"?"Departure illustration":"Industry news illustration",true));
+     // Living-career settlement already records MAJOR vs NOTABLE using the
+     // retired wrestler's reputation at the event. Never infer eligibility
+     // from the headline, current stats, or a fictional retirement rumour.
+     if(story.kind==="WRESTLER_RETIRED"&&story.significance==="MAJOR"&&story.personId&&moment){
+      const film=cinematicOffer(port.cinematicScope,"retirement",[story.id],"Watch The Final Bell · "+story.personName);
+      if(film)item.append(film);
+     }
+     item.append(el("small","ppw-industry-muted",
+      "Year "+story.year+" · Week "+story.week));
+     if(story.personId&&port.openWrestler)
+      item.append(btn("Open wrestler dossier →",()=>port.openWrestler?.(story.personId!)));
+     section.append(item);
+    }
+   }
+   if(hot&&news&&!section.querySelector(".ppw-v22-hot-story"))section.append(el("p","ppw-industry-empty","No published fan reactions in this edition."));
+    arrangeNewsEditions(section,news,view,official);
+   root.append(section);
+  }else{
+   const section=el("section","ppw-industry-list");
+   const archive=el("div","ppw-v22-world-intro");archive.append(el("span","ppw-industry-kicker","THE BROADCAST ARCHIVE"),el("h2","","RECENT SHOWS"),el("p","ppw-industry-muted","Public results from the latest certified events. Regular and premium events remain separate."));section.append(archive);
+   section.append(
+    el("p","ppw-v22-visually-hidden","World-public show identities and crowd reactions. Rival plans, negotiations and finances remain private."));
+   if(!view.broadcasts.length)section.append(el("p","ppw-industry-muted",
+    "No completed broadcasts have been published yet."));
+   let previousGroup="";let broadcastList:HTMLElement|null=null;
+    const broadcasts=[...view.broadcasts].sort((a,b)=>b.year-a.year||b.week-a.week||Number(a.bookingClass==="PREMIUM")-Number(b.bookingClass==="PREMIUM"));
+    for(const show of broadcasts){
+     const group=show.year+"/"+show.week+"/"+show.bookingClass;
+     if(group!==previousGroup){const title=el("div","ppw-v22-world-section ppw-v22-broadcast-group");title.append(el("h3","","Week "+show.week),el("small","",show.bookingClass==="PREMIUM"?"Premium event":"Regular broadcasts"));section.append(title);broadcastList=el("div","ppw-v22-broadcast-list");section.append(broadcastList);previousGroup=group;}
+     const card=el("article","ppw-industry-broadcast");card.dataset.bookingClass=show.bookingClass.toLowerCase();
+     const brand=promotionBrand(show.promotionName);const crest=el("span","ppw-industry-company-crest",brand.mark);crest.setAttribute("aria-hidden","true");
+     if(fictionalPromotionLogoSources[brand.key]){const logo=createPromotionLogo(brand.key,90);if(logo){logo.loading="eager";logo.onload=()=>{crest.replaceChildren(logo);crest.classList.add("ppw-industry-company-crest-img");};crest.append(logo);}}
+     const identity=el("div","ppw-v22-broadcast-identity");
+     identity.append(el("strong","",show.showName),el("small","ppw-industry-muted",brand.mark+" · "+(show.bookingClass==="PREMIUM"?"PPV · no TV rating":show.audienceFormat==="TV"&&typeof show.householdRating==="number"?"TV · "+formatTvRating(show.householdRating)+" rating":"Regular · Crowd "+Math.round(show.crowdResponse)+"/100")));
+     card.append(crest,identity);
+    if(show.isYours&&port.openOwnResults){const report=btn("Report",()=>port.openOwnResults?.(show.showId));report.setAttribute("aria-label","Open Results · "+show.showName);card.append(report);}
+    else if((show.humanManaged||show.publicResults)&&port.publicResults){const report=btn("Report",()=>void readRivalResult(show.promotionId,show.showId));report.setAttribute("aria-label","Read Results · "+show.showName);card.append(report);}
+    broadcastList?.append(card);
+   }
+   root.append(section);
+  }
+ }
+ function openRouteData(){
+  if(active==="LEGENDS"){render();void loadLegends();return;}
+  if(!view&&!loading)void load();
+  if(active==="OFFICIAL"||active==="HOT"||active==="DIRT")void loadNews();
+  if(active==="HERITAGE")void loadHeritage();
+  if(active==="RECORDS")void loadRecords();
+ }
+ // Adjacent read-only desks share their already authorised projections.
+ // No global cache; leaving the department or changing session discards them.
+ function navigate(hash:string){
+  route=hash;active=routeView(hash);
+  heritageTab=hash==="#/hall-of-fame"?"HALL":hash==="#/world-moments"?"MOMENTS":"AWARDS";
+  heritageYear=null;
+  watched=null;watchError="";
+  render();openRouteData();
+ }
+ openRouteData();
+ return {refresh:load,navigate,canNavigate:()=>!watching&&!revealBusy&&!legendsBusy};
+}

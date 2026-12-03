@@ -1,4 +1,3 @@
-import "./legacy-artwork.css";
 
 export function legacyArtwork(name:string,alt="",thumbnail=false){
  const img=document.createElement("img");

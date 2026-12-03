@@ -14,7 +14,7 @@ export function certifiedCareerMoment(e:CertifiedCareerLedgerMoment):
  const who=e.personName.trim();
  if(e.kind==="WRESTLER_RETIRED")return {
   title:who+" hangs up the boots",
-  detail:"Their matches, title reigns and honours tell the story of a career in the ring."};
+  detail:"The confirmed retirement closes a career that can be revisited in the record books."};
  if(e.kind==="CAREER_BREAKTHROUGH")return {
   title:who+" earns a breakthrough",
   detail:"A featured appearance capped three separate weeks of well-received matches."

@@ -1,3 +1,4 @@
+import {publishedShowSql} from "./published-show-sql.js";
 /** Public historic honours. Fed ONLY by completed, certified World weeks.
  * Nothing here grants currency, a playable legend or a competitive advantage.
  */
@@ -309,11 +310,14 @@ export async function readOlderWorldMoments(pool:TransactionPool,
   const rows=await tx.query<{year:number;week:number;moment_key:string;
    kind:WorldMoment["kind"];headline:string;description:string;
    promotion_name:string;show_id:string}>(`
-   SELECT year,week,moment_key,kind,headline,description,promotion_name,show_id
-   FROM ppw_world_moments WHERE world_id=$1
-    AND (year,week,moment_key)<($2::integer,$3::integer,$4::text)
-    AND (NOT $5::boolean OR kind='CLASSIC')
-   ORDER BY year DESC,week DESC,moment_key DESC LIMIT 41
+   SELECT moment.year,moment.week,moment.moment_key,moment.kind,moment.headline,
+    moment.description,moment.promotion_name,moment.show_id
+   FROM ppw_world_moments moment JOIN ppw_worlds w USING(world_id)
+   WHERE moment.world_id=$1
+    AND (moment.year,moment.week,moment.moment_key)<($2::integer,$3::integer,$4::text)
+    AND (NOT $5::boolean OR moment.kind='CLASSIC')
+    AND ${publishedShowSql("moment","w")}
+   ORDER BY moment.year DESC,moment.week DESC,moment.moment_key DESC LIMIT 41
   `,[scope.worldId,cursor.year,cursor.week,cursor.key,classicOnly]);
   return {moments:rows.slice(0,40).map(momentFromRow),
    momentCursor:rows.length>40?{year:rows[39]!.year,
