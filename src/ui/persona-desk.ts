@@ -14,6 +14,7 @@ import {BACKSTAGE_CHOICES,BACKSTAGE_LABELS,backstageManagerReply,backstageMessag
 import type {WorldMail,WorldMailAction} from "../db/backstage-world-mail.js";
 import type {StaffConsultation} from "../domain/staff-consultation.js";
 import type {PromiseBookingFocus} from "../domain/backstage-booking-commitment.js";
+import {backstageCurveballChoices} from "../domain/backstage-curveballs.js";
 import {staffDebateReaction} from "../domain/backstage-staff-dialogue.js";
 import {STORY_FOLLOW_UPS,type StoryFollowUpChoice}
  from "../domain/programme-story-follow-up.js";
@@ -23,6 +24,8 @@ export interface PersonaDeskPort{
  consultStaff?():Promise<StaffConsultation>;
  markRead(personId:string):Promise<{readCount:number}>;
  markWorldRead?(mailId:string):Promise<{readCount:number}>;
+ respondCurveball?(input:{mailId:string;decision:"COMMIT"|"PASS";requestId:string;expectedRevision:number}):
+  Promise<{status:string;revision:number;result?:{mailId:string;status:"COMMITTED"|"DECLINED";dueWeekIndex:number}}>;
  respondNetwork?(input:{mailId:string;decision:"COMMIT_RECOVERY"|"COMMIT_STANDARDS"|"STAND_FIRM";
   requestId:string;expectedRevision:number}):Promise<{status:string;revision:number;
   result?:{mailId:string;decision:"COMMIT_RECOVERY"|"COMMIT_STANDARDS"|"STAND_FIRM";
@@ -92,6 +95,7 @@ export function mountPersonaDesk(root:HTMLElement,
   finally{promiseBusy=false;render();}
  }
  let selectedWorldMailId:string|null=null;
+ let pendingCurveball:Parameters<NonNullable<PersonaDeskPort["respondCurveball"]>>[0]|null=null;
  let pendingNetwork:{mailId:string;decision:"COMMIT_RECOVERY"|"COMMIT_STANDARDS"|"STAND_FIRM";
   requestId:string;expectedRevision:number}|null=null;
  let pendingDisagreement:{mailId:string;decision:"PRIORITISE_HEALTH"|"REFRESH_PROGRAMME"|"DEFER";
@@ -256,6 +260,27 @@ export function mountPersonaDesk(root:HTMLElement,
     x.id===mailId?{...x,read:true}:x)};
     if(pane==="WORLD_THREAD"&&selectedWorldMailId===mailId)render();}
   }catch(e){error=e instanceof Error?e.message:"Could not mark message read";render();}
+ }
+ async function answerCurveball(mailId:string,decision:"COMMIT"|"PASS"){
+  if(!view||loading||!port.respondCurveball||view.worldRevision===null)return;
+  const same=pendingCurveball?.mailId===mailId&&pendingCurveball.decision===decision;
+  const reply=same?pendingCurveball!:{mailId,decision,requestId:crypto.randomUUID(),
+   expectedRevision:view.worldRevision};
+  pendingCurveball=reply;loading=true;error="";render();
+  try{
+   const applied=await port.respondCurveball(reply);
+   const receipt=applied.result;
+   if(!["APPLIED","REPLAYED"].includes(applied.status)||receipt?.mailId!==mailId)
+    throw new Error("The World changed. Reopen Backstage to check the decision.");
+   const update=(messages:WorldMail[]|undefined)=>(messages??[]).map(mail=>
+    mail.id===mailId&&mail.curveball?{...mail,curveball:{...mail.curveball,
+     status:receipt.status,canRespond:false}}:mail);
+   view={...view,worldRevision:applied.revision,worldMessages:update(view.worldMessages)};
+   if(inboxWorldMessages!==null)inboxWorldMessages=update(inboxWorldMessages);
+   inboxWorldRevision=applied.revision;
+   pendingCurveball=null;
+  }catch(e){error=e instanceof Error?e.message:"Could not save the Backstage decision";}
+  finally{loading=false;render();}
  }
  async function answerNetwork(mailId:string,decision:"COMMIT_RECOVERY"|"COMMIT_STANDARDS"|"STAND_FIRM"){
   if(!view||loading||!port.respondNetwork||view.worldRevision===null)return;
@@ -438,7 +463,7 @@ export function mountPersonaDesk(root:HTMLElement,
   (mail.canDisagree===true&&!mail.disagreementResponse)||
   (mail.canPartnerRespond===true&&!mail.partnerResponse)||
   (mail.canFreeAgentRespond===true&&!mail.freeAgentResponse)||
-  (mail.canChooseStoryFollowUp===true&&!mail.storyFollowUp);
+  (mail.canChooseStoryFollowUp===true&&!mail.storyFollowUp)||mail.curveball?.canRespond===true;
  function render(){
   const previous=root.querySelector<HTMLElement>(".ppw-persona-chat");
   const previousDocumentScroll=window.scrollY;
@@ -559,6 +584,22 @@ export function mountPersonaDesk(root:HTMLElement,
    const message=el("article","ppw-persona-bubble ppw-persona-in ppw-backstage-world-body");
    message.append(el("strong","",mail.subject),el("p","",mail.body));
    chat.append(message);
+   if(mail.curveball){
+    const detail=mail.curveball,choice=backstageCurveballChoices[detail.kind];
+    const prompt=el("section","ppw-backstage-chapter");
+    const status={PENDING:"Reply by ",COMMITTED:"Deliver by ",DECLINED:"Passed",
+     DELIVERED:"Delivered on a certified show",MISSED:"Delivery window closed",
+     EXPIRED:"Reply window closed"}[detail.status];
+    prompt.append(el("strong","",status+(detail.status==="PENDING"||detail.status==="COMMITTED"?
+     managementWeek(detail.dueWeekIndex):"")));
+    if(detail.status==="PENDING"||detail.status==="COMMITTED")prompt.append(el("p","",choice.terms));
+    if(detail.canRespond&&port.respondCurveball)prompt.append(
+     button(choice.label,()=>void answerCurveball(mail.id,"COMMIT"),loading),
+     button("Pass",()=>void answerCurveball(mail.id,"PASS"),loading));
+    if(detail.status==="COMMITTED"&&port.openPlanner)prompt.append(
+     button("Open Show Planner",port.openPlanner,loading));
+    chat.append(prompt);
+   }
    if(mail.kind==="STAFF"&&mail.staffDebate){
     for(const [role,staff] of [["MEDICAL",mail.staffDebate.medical],
      ["CREATIVE",mail.staffDebate.creative]] as const){
@@ -587,7 +628,7 @@ export function mountPersonaDesk(root:HTMLElement,
     });
     consultation.append(ask,details);chat.append(consultation);
    }
-   if(!mail.storyChapter&&!mail.adviceProgrammeId&&mail.kind!=="STAFF")chat.append(el("p","ppw-backstage-world-evidence",
+   if(!mail.curveball&&!mail.storyChapter&&!mail.adviceProgrammeId&&mail.kind!=="STAFF")chat.append(el("p","ppw-backstage-world-evidence",
     mail.contentConcern?"From a completed television match with a verified hardcore stipulation.":
     mail.kind==="NETWORK"?"From a certified, completed broadcast review.":
      mail.kind==="SCOUT"?"The prospect is currently uncontracted; talks are not guaranteed.":

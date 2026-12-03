@@ -2,7 +2,7 @@ import {TOURNAMENT_FORMATS,type TournamentFormat} from "../domain/tournament-bra
 import {readSharedSupershow,changeSharedSupershow,sharedVenueChoices,sharedTitleChoices} from "../db/shared-supershow.js";
 import {readStrategicMedia,submitMediaPlay} from "../db/strategic-media.js";
 import {changeTalentPact,readTalentSharing,searchPartnerTalent} from "../db/talent-sharing.js";
-import {setSportingGoalAsActor,setPromotionHouseStyleAsActor} from "../api/world-service.js";
+import {replyToBackstageCurveballAsActor,setSportingGoalAsActor,setPromotionHouseStyleAsActor} from "../api/world-service.js";
 import {titleVacancyReasons} from "../db/championship-vacancies.js";
 import {setSharedDarkWeekConsent} from "../db/shared-dark-week.js";
 import {isCareerApproach} from "../domain/career-project.js";
@@ -162,6 +162,13 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   worldId,promotionId,id("personId"));
  if(method==="markBackstageWorldRead")return markBackstageWorldMailReadAsActor(context,
   worldId,promotionId,id("mailId"));
+ if(method==="respondBackstageCurveball"){
+  if(p.decision!=="COMMIT"&&p.decision!=="PASS")throw new Error("Invalid curveball reply");
+  if(!Number.isSafeInteger(p.expectedRevision)||Number(p.expectedRevision)<0)
+   throw new Error("Invalid World revision");
+  return replyToBackstageCurveballAsActor(context,{worldId,promotionId,mailId:id("mailId"),
+   requestId:id("requestId"),expectedRevision:p.expectedRevision as number,decision:p.decision});
+ }
  if(method==="respondBackstageNetwork"){
   if(p.decision!=="COMMIT_RECOVERY"&&p.decision!=="COMMIT_STANDARDS"&&
     p.decision!=="STAND_FIRM")

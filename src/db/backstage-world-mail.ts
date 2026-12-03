@@ -17,7 +17,8 @@ import {PARTNER_MEDIATION_CANDIDATES_SQL} from "./backstage-partner-replies.js";
 import {COMMERCIAL_COMPANIES} from "../domain/commercial-offers.js";
 import {validStoryFollowUpChoice,type StoryFollowUpChoice}
  from "../domain/programme-story-follow-up.js";
-export type WorldMailKind="NETWORK"|"STAFF"|"SCOUT"|"FREE_AGENT"|"LOCKER_ROOM";
+import type {BackstageCurveballKind,BackstageCurveballStatus} from "../domain/backstage-curveballs.js";
+export type WorldMailKind="NETWORK"|"STAFF"|"SCOUT"|"FREE_AGENT"|"LOCKER_ROOM"|"CURVEBALL";
 export type WorldMailAction="COMMERCIALS"|"CONTRACTS"|"PROGRAMMES"|"STAFF"|"MARKET";
 export interface WorldMail{
  id:string;kind:WorldMailKind;sender:string;subject:string;body:string;
@@ -44,11 +45,15 @@ export interface WorldMail{
  freeAgentResponse?:{decision:"INVITE"|"PASS";status:"INVITED"|"DECLINED"|"PENDING"|"ACCEPTED"|"REJECTED"|"WITHDRAWN"};
  /** Verified market contact; the dossier and actual offer rules remain authoritative. */
  targetPersonId?:string;
+ curveball?:{kind:BackstageCurveballKind;status:BackstageCurveballStatus;
+  dueWeekIndex:number;canRespond:boolean};
 }
 interface MailRow extends Record<string,unknown>{
  id:string;kind:WorldMailKind;sender_key:string;subject:string;
  body:string;action:WorldMailAction;created_week_index:number;
  read:boolean;seed:string;target_person_id:string|null;sender_name:string|null;
+ curveball_kind?:BackstageCurveballKind|null;curveball_status?:BackstageCurveballStatus|null;
+ curveball_due?:number|null;curveball_open?:boolean|null;
  story_chapter?:boolean;story_programme_id?:string|null;
  story_show_id?:string|null;story_slot_id?:string|null;
  story_week_index?:number|null;story_crowd_response?:number|null;
@@ -71,7 +76,8 @@ interface MailRow extends Record<string,unknown>{
  */
 export const WORLD_MAIL_SQL=String.raw`
 WITH owner AS MATERIALIZED (
- SELECT w.seed::text AS seed,(w.year-1)*52+w.week-1 AS now
+ SELECT w.seed::text AS seed,(w.year-1)*52+w.week-1 AS now,
+  w.phase='OPEN' AND w.next_lock_at>clock_timestamp() AS booking_open
  FROM ppw_worlds w
  JOIN ppw_promotion_controls c ON c.world_id=w.world_id
   AND c.promotion_id=$2 AND c.player_id=$3 AND c.active
@@ -608,6 +614,32 @@ WITH owner AS MATERIALIZED (
   AND greatest(r.responded_week_index+1,bid.submitted_week_index+1)
    BETWEEN greatest(0,o.now-12) AND o.now
  ORDER BY bid.submitted_week_index DESC,bid.offer_id DESC LIMIT 2
+), curveball_window AS MATERIALIZED (
+ SELECT c.*,o.now,o.booking_open FROM ppw_backstage_curveballs c JOIN owner o ON true
+ WHERE c.world_id=$1 AND c.promotion_id=$2
+  AND c.opened_week_index BETWEEN greatest(0,o.now-12) AND o.now
+ ORDER BY c.opened_week_index DESC LIMIT 3
+), curveball_mail AS (
+ SELECT 'CURVEBALL'::text AS kind,'curveball:'||c.curveball_id AS evidence,
+  coalesce(person.person_id,'office') AS sender_key,
+  CASE c.kind WHEN 'CHANT' THEN 'The crowd has picked up the chant'
+   WHEN 'MENTOR' THEN 'A veteran offers to work with a prospect'
+   WHEN 'SPONSOR_OFFER' THEN 'The sponsor wants a follow-up'
+   WHEN 'SPONSOR_CONFLICT' THEN 'The sponsor wants a stronger TV spot'
+   WHEN 'AVAILABILITY' THEN 'Plan the week around their absence'
+   ELSE 'Two teammates need to rebuild confidence' END AS subject,
+  CASE c.kind WHEN 'CHANT' THEN 'The completed match drew a standout response for '||person.name||'.'
+   WHEN 'MENTOR' THEN partner.name||' has space to work with '||person.name||' again after their last show.'
+   WHEN 'SPONSOR_OFFER' THEN 'Your existing sponsor is offering a small one-off credit after the last TV show.'
+   WHEN 'SPONSOR_CONFLICT' THEN 'The last TV show drew a cool response. Your sponsor will pay for a stronger follow-up spot.'
+   WHEN 'AVAILABILITY' THEN person.name||' is recovering from the injury recorded on the last show.'
+   ELSE person.name||' and '||partner.name||' had a certified setback as teammates.' END AS body,
+  CASE WHEN c.commercial_deal_id IS NULL THEN 'PROGRAMMES' ELSE 'COMMERCIALS' END AS action,
+  c.opened_week_index AS created_week_index,c.person_id AS target_person_id,
+  CASE WHEN c.kind='MENTOR' THEN partner.name ELSE person.name END AS sender_name
+ FROM curveball_window c
+ LEFT JOIN ppw_people person ON person.world_id=c.world_id AND person.person_id=c.person_id
+ LEFT JOIN ppw_people partner ON partner.world_id=c.world_id AND partner.person_id=c.partner_id
 ), ${STORY_REACTION_CTES}, message AS (
  SELECT * FROM network UNION ALL SELECT * FROM content_notice
  UNION ALL SELECT * FROM network_followup UNION ALL SELECT * FROM staff
@@ -622,8 +654,10 @@ WITH owner AS MATERIALIZED (
  UNION ALL SELECT * FROM partner_mediation_followup
  UNION ALL SELECT * FROM recruitment_result
  UNION ALL SELECT * FROM story_wrestler UNION ALL SELECT * FROM story_creative
+ UNION ALL SELECT * FROM curveball_mail
 ), candidate AS (
- SELECT 'backstage-world:'||md5(message.evidence) AS id,
+ SELECT CASE WHEN message.kind='CURVEBALL' THEN substr(message.evidence,11)
+  ELSE 'backstage-world:'||md5(message.evidence) END AS id,
   message.evidence,message.kind,message.sender_key,message.subject,message.body,
   message.action,message.created_week_index,o.seed,
   message.target_person_id,message.sender_name
@@ -631,6 +665,9 @@ WITH owner AS MATERIALIZED (
 )
 SELECT c.id,c.kind,c.sender_key,c.subject,c.body,c.action,
  c.created_week_index,c.seed,c.target_person_id,c.sender_name,
+ curveball.kind AS curveball_kind,curveball.status AS curveball_status,
+ curveball.due_week_index AS curveball_due,
+ (curveball.status='PENDING' AND curveball.now<=curveball.due_week_index AND curveball.booking_open) AS curveball_open,
  advice.programme_id AS advice_programme_id,
  (receipt.attention_id IS NOT NULL) AS read,
  (c.evidence LIKE 'story-scene:%' OR c.evidence LIKE 'story-staff:%') AS story_chapter,
@@ -702,6 +739,7 @@ SELECT c.id,c.kind,c.sender_key,c.subject,c.body,c.action,
    AND c.id='backstage-world:'||md5('network:'||n.story_key)
  ))) AS can_reply
 FROM candidate c
+LEFT JOIN curveball_window curveball ON c.kind='CURVEBALL' AND curveball.curveball_id=c.id
 LEFT JOIN ppw_backstage_network_replies reply ON reply.world_id=$1
  AND reply.promotion_id=$2 AND reply.mail_id=c.id
 LEFT JOIN ppw_backstage_staff_replies staff_reply ON staff_reply.world_id=$1
@@ -741,7 +779,7 @@ LEFT JOIN ppw_player_attention_dismissals receipt ON receipt.world_id=$1
  AND receipt.promotion_id=$2 AND receipt.player_id=$3
  AND receipt.attention_id=c.id
 WHERE (c.evidence NOT LIKE 'staff:%' OR staff_reply.status IS DISTINCT FROM 'ACKNOWLEDGED')
-ORDER BY c.created_week_index DESC,c.id DESC LIMIT 20
+ORDER BY coalesce(curveball.status IN ('PENDING','COMMITTED'),false) DESC,c.created_week_index DESC,c.id DESC LIMIT 20
 `;
 function decode(rows:readonly MailRow[]):WorldMail[]{
  if(rows.length>20)throw new Error("Backstage World inbox source exceeded bound");
@@ -755,7 +793,7 @@ function decode(rows:readonly MailRow[]):WorldMail[]{
  }
  return rows.map(r=>{
   if(!/^backstage-world:[a-f0-9]{32}$/.test(r.id)||
-   !["NETWORK","STAFF","SCOUT","FREE_AGENT","LOCKER_ROOM"].includes(r.kind)||
+   !["NETWORK","STAFF","SCOUT","FREE_AGENT","LOCKER_ROOM","CURVEBALL"].includes(r.kind)||
    !["COMMERCIALS","CONTRACTS","PROGRAMMES","STAFF","MARKET"].includes(r.action)||
    !Number.isSafeInteger(r.created_week_index)||r.created_week_index<0)
    throw new Error("Invalid certified Backstage World correspondence");
@@ -809,12 +847,16 @@ function decode(rows:readonly MailRow[]):WorldMail[]{
    !Number.isSafeInteger(r.reply_due_week_index)||r.kind!=="NETWORK"))
    throw new Error("Invalid broadcaster reply receipt");
   return {id:r.id,kind:r.kind,
-   sender:r.kind==="FREE_AGENT"||r.kind==="LOCKER_ROOM"?r.sender_name!:
+   sender:r.kind==="CURVEBALL"?r.sender_name??"Promoter's Office":
+    r.kind==="FREE_AGENT"||r.kind==="LOCKER_ROOM"?r.sender_name!:
     network??catalogue.get(r.sender_key)??(r.kind==="NETWORK"?"Your broadcaster":"Staff Office"),
    subject:r.subject,body:r.kind==="STAFF"&&staffProfiles.has(r.sender_key)?
     staffAlertVoice(staffProfiles.get(r.sender_key)!,r.subject,r.body):r.body,
    action:r.action,
    createdWeekIndex:r.created_week_index,read:r.read===true,
+   ...(r.curveball_kind&&r.curveball_status&&r.curveball_due!=null?{curveball:{
+    kind:r.curveball_kind,status:r.curveball_status,dueWeekIndex:r.curveball_due,
+    canRespond:r.curveball_open===true}}:{}),
    ...(r.advice_programme_id?{adviceProgrammeId:r.advice_programme_id}:{}),
     ...(r.story_chapter===true?{
      storyChapter:true,storyProgrammeId:r.story_programme_id!,

@@ -869,6 +869,7 @@ function personaPort(call:ReturnType<typeof createCardClient>,
    window.location.hash=hostSectionHash("programmes");
   },
   respondNetwork:input=>call("respondBackstageNetwork",input),
+  respondCurveball:input=>call("respondBackstageCurveball",input),
   respondStaff:input=>call("respondBackstageStaff",input),
   respondDisagreement:input=>call("respondBackstageDisagreement",input),
   respondPartner:input=>call("respondPartnerMediation",input),

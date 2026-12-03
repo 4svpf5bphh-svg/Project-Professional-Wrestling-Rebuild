@@ -28,6 +28,7 @@ import {readWorkingConnections} from "../db/working-connections-workspace.js";
 import {readPortablePersonaWorkspace} from "../db/portable-persona-workspace.js";
 import {markBackstageThreadRead} from "../db/backstage-conversations.js";
 import {markWorldMailRead} from "../db/backstage-world-mail.js";
+import {replyToBackstageCurveball,type CurveballReplyInput} from "../db/backstage-curveballs.js";
 import {chooseBackstageStoryFollowUp,type BackstageStoryFollowUpInput}
  from "../db/backstage-story-follow-up.js";
 import {replyToBroadcaster,type NetworkReplyInput} from "../db/backstage-network-replies.js";
@@ -856,6 +857,13 @@ export async function markBackstageWorldMailReadAsActor(context:WorldApiContext,
  validate(promotionId,"promotion");
  return markWorldMailRead(context.pool,{worldId,promotionId,playerId:context.actor.playerId,
   mailId});
+}
+
+export async function replyToBackstageCurveballAsActor(context:WorldApiContext,
+ input:Omit<CurveballReplyInput,"playerId">){
+ validate(context.actor.playerId,"actor");validateMutation(input);
+ validate(input.promotionId,"promotion");validate(input.mailId,"message");
+ return replyToBackstageCurveball(context.pool,{...input,playerId:context.actor.playerId});
 }
 
 /** Real broadcaster answer: authenticated, serialized and revision guarded. */
