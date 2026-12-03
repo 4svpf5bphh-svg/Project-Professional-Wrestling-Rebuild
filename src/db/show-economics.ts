@@ -1,3 +1,4 @@
+import {industryEraDemand,type EraMatch} from "../domain/industry-era.js";
 import {recentPremiumCountSql} from "./premium-history-sql.js";
 import {evolvePromotionPhilosophy,type Philosophy} from "../domain/promotion-house-style.js";
 import {mediaDemandEffectSql,televisionGambitForDraftSql,televisionGambitDeliveredSql} from "./strategic-media.js";
@@ -18,7 +19,7 @@ import {originalCompetitionFactor,originalShowSettlement,
  type ShowTier,type EventType,type TicketStrategy}
  from "../domain/legacy-show-economics.js";
 export interface SettleShowInput{worldId:string;promotionId:string;showId:string;year:number;week:number;
- averageMatchRating:number;certifiedBooking?:{titleShare:number;people:readonly string[];
+ averageMatchRating:number;eraMatches?:readonly EraMatch[];certifiedBooking?:{titleShare:number;people:readonly string[];
   headliners:number;programmeHeat:number;titlePrestige:number}}
 
 export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowInput){
@@ -96,7 +97,11 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
  // Booking's forecast is frozen when the player confirms Ready to Run.
  // A rival or wrestler profile change after that point cannot rewrite it.
  const expectedDemand=x.booking_expected_demand;
- const deliveredDemand=Math.max(100,Math.round(expectedDemand*(1+x.media_demand_effect/100)));
+ const thisWeek=(input.year-1)*52+input.week-1;
+ const eraBasisPoints=industryEraDemand(x.seed,thisWeek,input.eraMatches??[]);
+ const adjustedDemand=Math.round(expectedDemand*(1+eraBasisPoints/10_000));
+ const demandShift=Math.max(-.04,Math.min(.04,eraBasisPoints/10_000+x.media_demand_effect/100));
+ const deliveredDemand=Math.max(100,Math.round(expectedDemand*(1+demandShift)));
  const slots=await tx.query<{payload:unknown}>(`
   SELECT payload FROM ppw_card_slots
   WHERE world_id=$1 AND draft_id=$2 ORDER BY position LIMIT 101`,
@@ -105,7 +110,6 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
  const everyone=new Set<string>();
  for(const p of appearancesFromSlots(slots.map(s=>s.payload)))everyone.add(p.personId);
  if(everyone.size<2||everyone.size>100)throw new Error("No valid event talent roster");
- const thisWeek=(input.year-1)*52+input.week-1;
  const philosophy=input.certifiedBooking&&!x.partner?await (async()=>{
   const [cast]=await tx.query<{homegrown:number;loyalty:number;stars:number}>(`
    SELECT count(*) FILTER(WHERE tenure.start_week_index<=$3-8 AND
@@ -181,7 +185,7 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   eventType:x.booking_class==="PREMIUM"?"MAJOR":"REGULAR",
   mediaReach:x.media_reach,awareness:x.awareness,liveStrength:x.live_strength,
   loyalty:x.loyalty,wrestlingInterest:x.wrestling_interest,
-  expectedDemand,averageMatchRating:input.averageMatchRating,
+  expectedDemand:adjustedDemand,averageMatchRating:input.averageMatchRating,
   ...(input.certifiedBooking&&x.booking_class==="PREMIUM"?{premiumBooking:{
    headliners:input.certifiedBooking.headliners,programmeHeat:input.certifiedBooking.programmeHeat,
    titlePrestige:input.certifiedBooking.titlePrestige,recentEvents:x.recent_premium??0,
@@ -204,8 +208,8 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   attendance,expected_demand,gate_revenue,venue_cost,production_cost,travel_cost,
   appearance_fees,total_cost,net_result,incremental_cash,average_match_rating,
   audience_format,tv_household_rating,estimated_viewers,ppv_buys,ppv_revenue,
-  tv_campaign_delivered,tv_campaign_rating_change)
- VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)
+  tv_campaign_delivered,tv_campaign_rating_change,era_demand_basis_points)
+ VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24)
  RETURNING show_id`,
  [input.worldId,input.showId,input.promotionId,input.year,input.week,
   quote.attendance,quote.expectedDemand,quote.gateRevenue,quote.venueCost,
@@ -214,7 +218,7 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   audience.format,campaignAudience?.rating??audience.householdRating,
   campaignAudience?estimateViewersForRating(campaignAudience.rating):audience.estimatedViewers,
   audience.ppvBuys,audience.ppvBuys===null?null:ppvRevenue,
-  x.tv_campaign_delivered,campaignAudience?.change??null]);
+  x.tv_campaign_delivered,campaignAudience?.change??null,eraBasisPoints]);
  if(inserted.length!==1)throw new Error("Event economics result not recorded");
  // Store one total receipt and issue itemized cash postings for the two
  // promotions. The canonical promotion receives each odd dollar.

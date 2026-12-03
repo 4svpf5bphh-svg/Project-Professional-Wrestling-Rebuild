@@ -253,3 +253,12 @@ body>.ppw-profile-overlay.ppw-wrestler-profile{background:radial-gradient(ellips
 .ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-identity {
  overflow-wrap:anywhere;
 }
+#game .ppw-dojo-panel{
+ padding:14px;border:1px solid #35526a;border-radius:14px;background:#132437
+}
+#game .ppw-dojo-panel>summary{cursor:pointer;font-weight:800;color:#f8d88f}
+#game .ppw-dojo-panel[open]>section{display:grid;gap:10px;margin-top:12px}
+#game .ppw-dojo-panel h3,#game .ppw-dojo-panel p{margin:0}
+#game .ppw-dojo-place{
+ display:grid;gap:8px;padding:12px;border:1px solid #35526a;border-radius:12px
+}

@@ -1,4 +1,5 @@
 import {setPromotionHouseStyle} from "../db/promotion-house-style.js";
+import {changeDojoPlace,readDevelopmentalDojo} from "../db/developmental-dojo.js";
 import {setBoardMandate,type BoardObjective} from "../db/board-seasons.js";
 import {setSportingGoal,type SportingGoalKind} from "../db/promotion-sporting-goals.js";
 import {changeInterimTitleCycle,type InterimCycleInput} from "../db/interim-championships.js";
@@ -109,6 +110,16 @@ export async function setPromotionHouseStyleAsActor(context:WorldApiContext,
  input:WorldMutationInput&{promotionId:string;style:unknown}){
  validate(context.actor.playerId,"actor");validateMutation(input);validate(input.promotionId,"promotion");
  return setPromotionHouseStyle(context.pool,{...input,playerId:context.actor.playerId});
+}
+export async function dojoAsActor(context:WorldApiContext,worldId:string,promotionId:string){
+ validate(worldId,"World");validate(promotionId,"promotion");validate(context.actor.playerId,"actor");
+ return readDevelopmentalDojo(context.pool,{worldId,promotionId,playerId:context.actor.playerId});
+}
+export async function changeDojoAsActor(context:WorldApiContext,
+ input:Omit<Parameters<typeof changeDojoPlace>[1],"playerId">){
+ validate(context.actor.playerId,"actor");validateMutation(input);
+ validate(input.promotionId,"promotion");validate(input.personId,"wrestler");
+ return changeDojoPlace(context.pool,{...input,playerId:context.actor.playerId});
 }
 export async function setBoardMandateAsActor(context:WorldApiContext,input:{
  worldId:string;promotionId:string;requestId:string;expectedRevision:number;objective:BoardObjective|null;

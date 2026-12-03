@@ -34,6 +34,7 @@ export async function settleWeeklyPromotionHealth(
       WHEN 'STAFF_BUYOUT' THEN -COALESCE((payload->>'amount')::bigint,0)
       WHEN 'COMMERCIAL_PERFORMANCE_BONUS' THEN COALESCE((payload->>'amount')::bigint,0)
       WHEN 'DISCIPLINARY_FINE' THEN COALESCE((payload->>'amount')::bigint,0)
+      WHEN 'DOJO_STIPEND_PAID' THEN -COALESCE((payload->>'amount')::bigint,0)
       WHEN 'PROMOTION_RECURRING_FINANCES' THEN COALESCE((payload->>'net')::bigint,0)
       WHEN 'SHOW_EVENT_ECONOMICS' THEN COALESCE((payload->>'incrementalCash')::bigint,0)
       ELSE 0::bigint END)::bigint AS weekly_net
@@ -43,7 +44,7 @@ export async function settleWeeklyPromotionHealth(
       'TALENT_SHARING_FEE','CONTRACT_APPEARANCE_FEES','CONTRACT_GUARANTEE_PAID',
       'CONTRACT_TERMINATED_DURING_RESTRUCTURING',
       'PROMOTION_RECURRING_FINANCES','SHOW_EVENT_ECONOMICS','STAFF_BUYOUT',
-      'COMMERCIAL_PERFORMANCE_BONUS','DISCIPLINARY_FINE')
+      'COMMERCIAL_PERFORMANCE_BONUS','DISCIPLINARY_FINE','DOJO_STIPEND_PAID')
    GROUP BY payload->>'promotionId',year,week
   ), operating AS (
   SELECT promotion_id,

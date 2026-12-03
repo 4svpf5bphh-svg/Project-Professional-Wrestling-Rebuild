@@ -227,7 +227,7 @@ export async function resolveCanonicalShow(
     talent:bout.talent,programmeHeat:bout.memory?.heat,titlePrestige:bout.titlePrestige,
    })),0);
    await settleCompletedShowEconomics(tx,{
-     ...input,certifiedBooking:{
+     ...input,eraMatches:projection.audienceMatches,certifiedBooking:{
       people:[...new Set(facts.flatMap(f=>f.personIds??[]))],
       titleShare:(projection.titleBookings.length+projection.tagTitleBookings.length)/facts.length,
       headliners:billing.headliners,programmeHeat:billing.programmeHeat,

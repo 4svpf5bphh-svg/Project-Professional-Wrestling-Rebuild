@@ -1,3 +1,4 @@
+import {audienceTasteLabel} from "../domain/audience-reaction.js";
 import {clearLegendRevealPortal} from "./legend-reveal-portal.js";
 import type {PromoterRelationsPort} from "./promoter-relations.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
@@ -72,6 +73,22 @@ const btn=(label:string,fn:()=>void)=>{
  const x=el("button","ppw-industry-button",label) as HTMLButtonElement;
  x.type="button";x.onclick=fn;return x;
 };
+function industryEraPanel(eras:IndustryHubView["era"]){
+ const week=(index:number)=>"Year "+(Math.floor(index/52)+1)+" · Week "+(index%52+1);
+ const pane=el("details","ppw-industry-era") as HTMLDetailsElement;
+ pane.append(el("summary","","Industry era · "+eras.current.name),
+  el("p","","Current audiences lean toward "+audienceTasteLabel[eras.current.trend]+"."),
+  el("p","ppw-industry-muted","Through "+week(eras.current.end)+" · "+
+   (eras.current.climate>0?"Expanding event demand":"Tighter event demand")));
+ if(eras.next)pane.append(el("p","","Next era · "+eras.next.name+" · "+week(eras.next.start)));
+ if(eras.history.length){
+  pane.append(el("h3","","Recorded eras"));
+  for(const past of eras.history)
+   pane.append(el("p","ppw-industry-muted",past.name+" · "+week(past.start)+" to "+week(past.end)));
+ }
+ return pane;
+}
+
 /** Actual certified publications, never real-world calendar days or
  * uncompleted future booking weeks. Reuse the existing DOM and HOT TAG
  * threads without additional queries, cards or content generation.
@@ -485,6 +502,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    return;
   }
   if(!view){if(!loading)root.append(btn("Retry",()=>void load()));return;}
+  if(active==="STANDINGS"&&view.era)root.append(industryEraPanel(view.era));
   // World destinations have distinct URLs and no duplicated Industry
   // menu/booking clock. News alone uses two editorial desk tabs.
   if(newsLayout||active==="STANDINGS"||active==="BROADCASTS"){
@@ -884,6 +902,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     const plays=btn("Make a media play",()=>{void import("./promoter-relations.js").then(m=>m.openPromoterRelations(port.promoterRelations!,plays,"MEDIA"));});
     section.append(plays);
    }
+   if(official&&view.era)section.append(industryEraPanel(view.era));
    if(newsError)section.append(el("p","ppw-alert ppw-error",newsError),
     btn("Retry",()=>void loadNews()));
    if(official&&news?.awards.length){

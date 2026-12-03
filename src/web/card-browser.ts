@@ -577,7 +577,8 @@ export function mountRosterPage(root:HTMLElement,scope:Scope){
 }
 export function mountCareerPage(root:HTMLElement,scope:Scope){
  const call=createCardClient(scope);
- return mountCareerDesk(root,{directory:filter=>call("wrestlerDirectory",{filter}),profile:personId=>call("wrestlerProfile",{personId}),save:input=>call("saveCareerProject",input),dossier:personId=>openWrestlerDossier(root,scope,call,personId)});
+ return mountCareerDesk(root,{dojo:()=>call("dojo"),changeDojo:input=>call("changeDojo",input),
+  directory:filter=>call("wrestlerDirectory",{filter}),profile:personId=>call("wrestlerProfile",{personId}),save:input=>call("saveCareerProject",input),dossier:personId=>openWrestlerDossier(root,scope,call,personId)});
 }
 export function mountTalentMarketPage(root:HTMLElement,scope:Scope){
  const call=createCardClient(scope);

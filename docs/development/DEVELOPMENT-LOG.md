@@ -501,3 +501,9 @@ Typecheck, six targeted PostgreSQL cases and thirteen Chromium cases passed. Mig
 Parent `4dad8cf3`. Company Standing offers seasonal audience and operating mandates scoped to the owner. Targets reflect time remaining, tier, health and certified crowd form. A Week 39 turnaround creates a recovery target and the Week 52 review can award 1.5 business reputation once. Financial Administration and broadcaster mandates use their existing paths.
 
 Migration 0205 applied twice. Typecheck, four PostgreSQL checks including the Business query budget and a Week 39–52 turnaround, and six Company Standing/Business Chromium cases passed. Four responsive board captures were produced. Career moves and signed seasonal acceptance still need verification. Next is the Dojo.
+
+## 2026-12-03 — PC4D Dojo and PC4E industry eras
+
+Parent `ca14c80d`. The three-place Dojo uses existing Trainer jobs and signed prospect identities. Paid weekly lessons are included in the operating ledger and the established progression batch. Eight lessons and two booked match weeks qualify a prospect for explicit graduation. The candidate ageing rate is 0.18 biological years per World year. Named prospect and Legend creation remain on their original paths.
+
+Industry publishes a deterministic era with advance notice and retains the certified history. The accounting receipt records the demand contribution from the last two matches. The frozen forecast and scripted finish remain authoritative. Repeat migrations 0206–0207, 23 combined PostgreSQL/domain cases, typecheck and six World News Chromium cases passed. The matched Phase 4 workflow is ready on this checkpoint. Signed dynasty evidence and remaining optional rules are still open.

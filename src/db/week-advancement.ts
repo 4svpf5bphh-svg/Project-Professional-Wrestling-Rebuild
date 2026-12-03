@@ -1,4 +1,5 @@
 import {closeTalentPactAfterWeek} from "./talent-sharing.js";
+import {settleDevelopmentalDojo} from "./developmental-dojo.js";
 import {settleBoardWeek} from "./board-seasons.js";
 import {settleInterimTitleCycles} from "./interim-championships.js";
 import {settleDepartedChampions} from "./championship-vacancies.js";
@@ -61,7 +62,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
     worldId:input.worldId,playerId:"system",requestId:input.requestId,
     expectedRevision:input.expectedRevision,commandType:"ADVANCE_RESOLVED_WORLD_WEEK",
     execute:async tx=>{
-      const states=await tx.query<{year:number;week:number;phase:string;seed:string|number;projects:boolean;staffBids:boolean;aiFinals:boolean;closing_pact:boolean;interim_cycles:boolean;board_seasons:boolean}>(`
+      const states=await tx.query<{year:number;week:number;phase:string;seed:string|number;projects:boolean;staffBids:boolean;aiFinals:boolean;closing_pact:boolean;interim_cycles:boolean;board_seasons:boolean;dojo:boolean}>(`
         SELECT year,week,phase,seed,EXISTS(
          SELECT 1 FROM ppw_career_projects p WHERE p.world_id=w.world_id AND NOT p.paused
         ) AS projects,EXISTS (
@@ -80,7 +81,9 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
         ) AS interim_cycles,EXISTS(
          SELECT FROM ppw_board_seasons b WHERE (b.world_id,b.year)=(w.world_id,w.year)
           AND b.status IN ('ACTIVE','TURNAROUND')
-        ) AS board_seasons FROM ppw_worlds w WHERE world_id=$1`,[input.worldId],
+        ) AS board_seasons,EXISTS(
+         SELECT FROM ppw_dojo_enrolments d WHERE d.world_id=w.world_id AND d.status IN ('TRAINING','READY')
+        ) AS dojo FROM ppw_worlds w WHERE world_id=$1`,[input.worldId],
       );
       if(states.length!==1 || states[0]!.phase!=="RESOLVING") throw new Error("World is not resolving");
       const {year,week}=states[0]!;
@@ -200,7 +203,12 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       if(outstanding[0]!.pending)throw new Error("Contract desk negotiations must resolve before World rollover");
       // One atomic, idempotent publication of completed World news; no new cron.
       // If news publishing fails the entire Week rollover rolls back.
-      const careerDevelopment=states[0]!.projects?await settleCareerProjects(tx,input.worldId,year,week):undefined;
+      const careerDevelopment=new Map<string,import("../domain/career-project.js").CareerApproach|"DOJO">(
+       states[0]!.projects?await settleCareerProjects(tx,input.worldId,year,week):[]);
+      if(states[0]!.dojo)
+       for(const personId of await settleDevelopmentalDojo(tx,input.worldId,year,week)){
+        if(!careerDevelopment.has(personId))careerDevelopment.set(personId,"DOJO");
+       }
       await settleFactionWeek(tx,input.worldId,year,week);
       await publishCertifiedWorldNews(tx,input.worldId,year,week);
       if(states[0]!.closing_pact)await closeTalentPactAfterWeek(tx,input.worldId,weekIndex);

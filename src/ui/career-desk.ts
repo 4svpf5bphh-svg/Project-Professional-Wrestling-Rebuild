@@ -1,10 +1,11 @@
+import {developmentalDojo,type DojoPort} from "./developmental-dojo.js";
 import type {DirectoryFilter} from "../db/wrestler-directory.js";
 import type {WrestlerDirectoryData} from "./roster-market.js";
 import type {WrestlerProfilePort} from "./wrestler-profile.js";
 import {careerDevelopmentPanel,type ProjectDecision} from "./career-project.js";
 import {careerApproaches,isCareerApproach} from "../domain/career-project.js";
 
-interface Port {
+interface Port extends Partial<DojoPort> {
  directory(filter:DirectoryFilter):Promise<WrestlerDirectoryData>;
  profile:WrestlerProfilePort["load"];
  save:NonNullable<WrestlerProfilePort["saveProject"]>;
@@ -18,6 +19,9 @@ export async function mountCareerDesk(root:HTMLElement,port:Port){
  const metrics=el("div","ppw-v22-career-metrics"),portfolio=el("section","ppw-v22-career-portfolio"),picker=el("section","ppw-v22-career-picker"),panel=el("section","ppw-v22-career-panel"),message=el("p","ppw-v22-career-message");
  const top=el("div","ppw-v22-career-top");const back=el("a","ppw-v22-career-button","‹ Back to roster") as HTMLAnchorElement;back.href="#/roster";top.append(back,el("span","","PRIVATE DEVELOPMENT"));
  message.setAttribute("role","status");root.append(top,hero,metrics,portfolio,picker,message,panel);
+ if(port.dojo&&port.changeDojo)root.insertBefore(developmentalDojo({
+  dojo:port.dojo,changeDojo:port.changeDojo,
+ }),portfolio);
  let selected:string|null=null,revision=0,offset=0,query="",picking=false,saving=false;
  let directory:WrestlerDirectoryData|null=null;let generation=0;
  const select=async(id:string)=>{

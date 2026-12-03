@@ -2,7 +2,7 @@ import {TOURNAMENT_FORMATS,type TournamentFormat} from "../domain/tournament-bra
 import {readSharedSupershow,changeSharedSupershow,sharedVenueChoices,sharedTitleChoices} from "../db/shared-supershow.js";
 import {readStrategicMedia,submitMediaPlay} from "../db/strategic-media.js";
 import {changeTalentPact,readTalentSharing,searchPartnerTalent} from "../db/talent-sharing.js";
-import {replyToBackstageCurveballAsActor,setStableRoleAsActor,setSportingGoalAsActor,setBoardMandateAsActor,setPromotionHouseStyleAsActor} from "../api/world-service.js";
+import {replyToBackstageCurveballAsActor,setStableRoleAsActor,setSportingGoalAsActor,dojoAsActor,changeDojoAsActor,setBoardMandateAsActor,setPromotionHouseStyleAsActor} from "../api/world-service.js";
 import {isFactionRole} from "../domain/faction-development.js";
 import {titleVacancyReasons} from "../db/championship-vacancies.js";
 import {setSharedDarkWeekConsent} from "../db/shared-dark-week.js";
@@ -130,6 +130,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="promotionRecordBook")return promotionRecordBookAsActor(context,worldId,promotionId);
  if(method==="industryFeatured")return industryFeaturedAsActor(context,
   worldId,promotionId,id("targetPromotionId"));
+ if(method==="dojo")return dojoAsActor(context,worldId,promotionId);
  if(method==="business")return businessAsActor(context,worldId,promotionId);
  if(method==="previewRestructure")return previewRestructureAsActor(context,worldId,promotionId);
  if(method==="wrestlerDirectory"){
@@ -390,6 +391,11 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   return restructurePromotionAsActor(context,{worldId,promotionId,requestId,expectedRevision});
  if(method==="setHouseStyle")
   return setPromotionHouseStyleAsActor(context,{worldId,promotionId,requestId,expectedRevision,style:p.style});
+ if(method==="changeDojo"){
+  if(p.action!=="ENROL"&&p.action!=="GRADUATE"&&p.action!=="RELEASE")
+   throw new Error("Choose a Dojo action");
+  return changeDojoAsActor(context,{worldId,promotionId,requestId,expectedRevision,action:p.action,personId:id("personId")});
+ }
  if(method==="setBoardMandate"){
   if(p.objective!==null&&p.objective!=="AUDIENCE"&&p.objective!=="OPERATING_SURPLUS")
    throw new Error("Choose a board mandate");

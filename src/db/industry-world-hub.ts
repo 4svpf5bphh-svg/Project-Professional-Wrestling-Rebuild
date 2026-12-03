@@ -1,3 +1,5 @@
+import {industryEraAt,industryEraNames,upcomingIndustryEra} from "../domain/industry-era.js";
+import type {AudienceTaste} from "../domain/audience-reaction.js";
 import {publishedShowSql} from "./published-show-sql.js";
 import {fictionalPromotionOwner} from "./owner-identities.js";
 /** The public Industry sheet: one World clock, standings and only finished
@@ -16,8 +18,14 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
   s.length>0&&s.length<=200))throw new Error("Invalid Industry viewer");
  return withSqlClient(pool,async tx=>{
   const clocks=await tx.query<{year:number;week:number;phase:string;
-   next_lock_epoch:string;world_name:string;own_name:string;kp_balance:string|null}>(`
-   SELECT w.year,w.week,w.phase,
+   next_lock_epoch:string;world_name:string;own_name:string;kp_balance:string|null;seed:string|number;
+   era_history:{start:number;end:number;trend:AudienceTaste;climate:number}[]}>(`
+   SELECT w.year,w.week,w.phase,w.seed,
+     coalesce((SELECT jsonb_agg(to_jsonb(previous)) FROM (
+      SELECT started_week_index AS start,ends_week_index AS "end",trend,climate_basis_points AS climate
+      FROM ppw_industry_eras WHERE world_id=w.world_id AND ends_week_index<(w.year-1)*52+w.week-1
+      ORDER BY started_week_index DESC LIMIT 8
+     ) previous),'[]'::jsonb) AS era_history,
      floor(extract(epoch FROM w.next_lock_at))::text AS next_lock_epoch,
      w.name AS world_name,owned.name AS own_name,
      (SELECT balance::text FROM ppw_kp_wallets WHERE player_id=$2) AS kp_balance
@@ -121,6 +129,8 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
      e.payload->>'significance'='NOTABLE')
    ORDER BY e.year DESC,e.week DESC,e.event_id DESC LIMIT 12`,window);
   return {worldName:clock.world_name,year:clock.year,week:clock.week,
+   era:{current:industryEraAt(clock.seed,now),next:upcomingIndustryEra(clock.seed,now),
+    history:clock.era_history.map(era=>({...era,name:industryEraNames[era.trend]}))},
    phase:clock.phase,nextLockEpoch:Number(clock.next_lock_epoch),kpBalance:Number(clock.kp_balance??0),
    ownPromotionId:promotionId,ownPromotionName:clock.own_name,
    promotions:companies.map((p,i)=>({

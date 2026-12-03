@@ -1,0 +1,83 @@
+import {createChoiceDialog} from "./choice-dialog.js";
+import {confirmAction} from "./confirm-action.js";
+import type {changeDojoPlace,readDevelopmentalDojo} from "../db/developmental-dojo.js";
+
+export interface DojoPort{
+ dojo():ReturnType<typeof readDevelopmentalDojo>;
+ changeDojo(input:Omit<Parameters<typeof changeDojoPlace>[1],"worldId"|"promotionId"|"playerId">):
+  ReturnType<typeof changeDojoPlace>;
+}
+
+const el=(tag:string,text="")=>{
+ const node=document.createElement(tag);
+ node.textContent=text;
+ return node;
+};
+const button=(label:string,action:()=>void)=>{
+ const node=document.createElement("button");
+ node.type="button";node.className="ppw-v22-career-button";node.textContent=label;node.onclick=action;
+ return node;
+};
+
+export function developmentalDojo(port:DojoPort){
+ const dojo=document.createElement("details");
+ dojo.className="ppw-v22-career-panel ppw-dojo-panel";
+ const body=el("section");
+ dojo.append(el("summary","Developmental Dojo"),body);
+ let view:Awaited<ReturnType<typeof readDevelopmentalDojo>>|null=null,busy=false;
+ let feedback="";
+ function paint(){
+  if(!view)return;
+  const active=view.places.filter(p=>p.status==="TRAINING"||p.status==="READY");
+  body.replaceChildren(el("p",active.length+" of "+view.capacity+" places · $"+
+   view.stipend+" per completed training week"));
+  if(!view.trainer)body.append(el("p","Hire a Trainer in the Staff Office to run sessions."));
+  for(const place of view.places){
+   const card=el("article");card.className="ppw-dojo-place";
+   const state={TRAINING:"Training",READY:"Ready to graduate",GRADUATED:"Graduated",ENDED:"Placement ended"}[place.status];
+   card.append(el("h3",place.name),el("p",state+" · "+place.lessons+"/"+view.lessonsNeeded+
+    " lessons · "+place.matchWeeks+"/"+view.matchWeeksNeeded+" match weeks"));
+   if(view.canEdit&&place.status==="READY")card.append(button("Graduate "+place.name,
+    ()=>void act("GRADUATE",place.personId,place.name)));
+   if(view.canEdit&&(place.status==="READY"||place.status==="TRAINING"))
+    card.append(button("Close placement",()=>void act("RELEASE",place.personId,place.name)));
+   body.append(card);
+  }
+  if(view.canEdit&&view.trainer&&active.length<view.capacity&&view.prospects.length){
+   body.append(createChoiceDialog("Enrol a prospect","",[
+    {value:"",label:"Choose a signed prospect"},
+    ...view.prospects.map(person=>({value:person.personId,label:person.name}))
+   ],id=>{
+    const prospect=view?.prospects.find(person=>person.personId===id);
+    if(prospect)void act("ENROL",id,prospect.name);
+   },busy));
+  }
+  if(feedback){
+   const status=el("p",feedback);status.setAttribute("role","status");body.append(status);
+  }
+ }
+ async function load(){
+  body.replaceChildren(el("p","Opening the Dojo…"));
+  try{view=await port.dojo();paint();}
+  catch(error){body.replaceChildren(el("p",error instanceof Error?error.message:"The Dojo could not be opened"),
+   button("Retry",()=>void load()));}
+ }
+ async function act(action:"ENROL"|"GRADUATE"|"RELEASE",personId:string,name:string){
+  if(!view||busy)return;
+  const label={ENROL:"Enrol prospect",GRADUATE:"Graduate prospect",RELEASE:"Close placement"}[action];
+  const description=action==="ENROL"?"Add "+name+" to the Dojo for $"+view.stipend+" per completed training week?":
+   action==="GRADUATE"?"Record "+name+"’s graduation and return the training place?":
+    "Close "+name+"’s training placement?";
+  if(!await confirmAction(description,{title:label,confirm:label,destructive:action==="RELEASE"})||busy)return;
+  busy=true;feedback="";
+  try{
+   const result=await port.changeDojo({action,personId,requestId:crypto.randomUUID(),expectedRevision:view.revision});
+   if(result.status==="STALE")throw new Error("The World changed. Reopen the Dojo to review the available places.");
+   feedback=action==="GRADUATE"?"Graduation recorded.":action==="ENROL"?"Prospect enrolled.":"Placement closed.";
+   await load();
+  }catch(error){feedback=error instanceof Error?error.message:"The placement could not be updated.";}
+  finally{busy=false;paint();}
+ }
+ dojo.ontoggle=()=>{if(dojo.open&&!view)void load();};
+ return dojo;
+}
