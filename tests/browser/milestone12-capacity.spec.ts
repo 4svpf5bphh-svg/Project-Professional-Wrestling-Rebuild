@@ -73,8 +73,8 @@ test("a locked weekly capacity conflict waits for fresh consent from two signed 
     await manager.getByRole("button",{name:"Check World status"}).tap();
     await expect(manager.getByText("WORLD PROCESSING",{exact:true})).toBeVisible();
     await manager.getByText("Shared World readiness",{exact:true}).tap();
-    manager.once("dialog",dialog=>dialog.accept());
     await manager.getByRole("button",{name:"Approve dark week for Atlas Wrestling"}).tap();
+    await manager.getByRole("dialog",{name:"Approve a dark week?"}).getByRole("button",{name:"Approve dark week",exact:true}).tap();
     await expect(manager.getByRole("button",{name:"Withdraw approval for Atlas Wrestling"})).toBeVisible();
    };
    await approve(rival);
@@ -89,8 +89,8 @@ test("a locked weekly capacity conflict waits for fresh consent from two signed 
     await page.screenshot({path:resolve(evidence,"locked-recovery-consent.png"),animations:"disabled"});
    }
    await page.goto(host.origin+"/#/admin");
-   page.once("dialog",dialog=>dialog.accept());
    await page.getByRole("button",{name:"Advance Week",exact:true}).tap();
+   await expect(page.getByRole("dialog",{name:"Advance the shared World?"})).toHaveCount(0);
    await expect(page.getByRole("button",{name:"See certified results"})).toBeVisible({timeout:45_000});
    expect(await read("SELECT promotion_id FROM ppw_completed_shows WHERE world_id=$1")).toEqual([{promotion_id:promotionId}]);
    expect(await read(`SELECT status FROM ppw_booking_drafts

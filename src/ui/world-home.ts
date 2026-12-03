@@ -1,3 +1,4 @@
+import {confirmAction} from "./confirm-action.js";
 import {careerApproaches} from "../domain/career-project.js";
 /** PPW's iPhone-first landing surface. Uses an existing small overview read,
  * never polls, advances time, or invents future show and finance outcomes.
@@ -9,6 +10,7 @@ import {createAnimatedEventPoster} from "./animated-event-poster.js";
 import {describeBookingCommitment} from "../domain/backstage-booking-commitment.js";
 import type {HomeCompletedShow,HomeUpcomingShow,PlayerWorldOverview} from "../db/player-world-overview.js";
 import type {OfficePromise} from "../db/promoter-office-sql.js";
+import {removeReadAttention} from "./attention-read-state.js";
 export interface WorldHomePort{
  load():Promise<PlayerWorldOverview|null>;
  setSharedDarkWeek?(input:{targetPromotionId:string;approve:boolean;requestId:string;expectedRevision:number}):Promise<unknown>;
@@ -33,6 +35,7 @@ export interface WorldHomePort{
  industry():void;calendar():void;championships():void;news?():void;
  dismissAttention?(attentionId:string):Promise<unknown>;
  dismissAttentionBatch?(attentionIds:string[]):Promise<unknown>;
+ onAttentionRead?(overview:PlayerWorldOverview):void;
  openWrestler?(personId:string):void;
 }
 const el=(tag:string,cls="",label="")=>{
@@ -229,23 +232,8 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   dismissing.add(id);
   try{
    await port.dismissAttention(id);
-   const news=overview?.promotion?.attention?.offerResults;
-   if(news)overview!.promotion!.attention.offerResults=news.filter(x=>x.id!==id);
-   const dates=overview?.promotion?.attention?.dateDecisions;
-   if(dates)overview!.promotion!.attention.dateDecisions=dates.filter(x=>x.id!==id);
-   const backstage=overview?.promotion?.attention?.backstageResults;
-   if(backstage)overview!.promotion!.attention.backstageResults=
-    backstage.filter(x=>x.id!==id);
-   const injuries=overview?.promotion?.attention?.injuryNews;
-   if(injuries)overview!.promotion!.attention.injuryNews=injuries.filter(x=>x.id!==id);
-   const clearance=overview?.promotion?.attention?.medicalClearances;
-   if(clearance)overview!.promotion!.attention.medicalClearances=
-    clearance.filter(x=>x.id!==id);
-   const titles=overview?.promotion?.attention?.titleNews;
-   if(titles)overview!.promotion!.attention.titleNews=titles.filter(x=>x.id!==id);
-   const business=overview?.promotion?.attention?.businessUpdates;
-   if(business)overview!.promotion!.attention.businessUpdates=
-    business.filter(x=>x.id!==id);
+   removeReadAttention(overview,[id]);
+   if(overview)port.onAttentionRead?.(overview);
    error="";
   }catch(e){error=e instanceof Error?e.message:"Unable to dismiss the update";}
   finally{dismissing.delete(id);draw();}
@@ -263,16 +251,8 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   clearing=true;error="";draw();
   try{
    await port.dismissAttentionBatch(keys);
-   const cleared=new Set(keys);
-   if(attention){
-    attention.offerResults=attention.offerResults?.filter(x=>!cleared.has(x.id));
-    attention.dateDecisions=attention.dateDecisions?.filter(x=>!cleared.has(x.id));
-
-    attention.businessUpdates=attention.businessUpdates?.filter(x=>!cleared.has(x.id));
-    attention.titleNews=attention.titleNews?.filter(x=>!cleared.has(x.id));
-    attention.injuryNews=attention.injuryNews?.filter(x=>!cleared.has(x.id));
-    attention.medicalClearances=attention.medicalClearances?.filter(x=>!cleared.has(x.id));
-   }
+   removeReadAttention(overview,keys);
+   if(overview)port.onAttentionRead?.(overview);
   }catch(e){error=e instanceof Error?e.message:"Could not clear the updates";}
   finally{clearing=false;draw();}
  }
@@ -391,8 +371,10 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     if((bookingOpen&&!manager.ready&&!manager.submitted)||overview.sharedDarkRecovery){
      const approve=!manager.approvedByYou;
      const action=actionButton("primary",approve?"Approve dark week":"Withdraw approval",async()=>{
-      if(approve&&!window.confirm("Approve a dark week for "+manager.name+
-       "? Both managers must agree. Their promotion will keep its contracts and skip this week's shows."))return;
+      if(approve&&!await confirmAction("Both managers must agree. "+manager.name+
+       " will keep its contracts and skip this week’s shows.",
+       {title:"Approve a dark week?",confirm:"Approve dark week"}))return;
+      if(!action.isConnected)return;
       action.disabled=true;
       try{
        const result=await port.setSharedDarkWeek!({targetPromotionId:manager.promotionId,approve,

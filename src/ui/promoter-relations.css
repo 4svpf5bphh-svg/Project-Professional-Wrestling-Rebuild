@@ -30,11 +30,12 @@
 }
 
 .ppw-supershow-body { display:grid; gap:.65rem }
-.ppw-relations nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem }
+.ppw-relations nav { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr); gap:.35rem }
 .ppw-relations nav button {
  min-width:0;
  min-height:44px;
  white-space:normal;
+ overflow-wrap:normal;
  line-height:1.2;
  font-size:.8rem;
  padding:.3rem;

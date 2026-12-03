@@ -37,7 +37,13 @@ test("iPhone Business retains authentic home market, broadcast reach and no-fetc
  await page.goto("/#/business");
  await expect(page.getByRole("heading",{name:"Business"})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Operating position"})).toBeVisible();
- await page.goto("/#/finances");
+ await page.getByRole("navigation",{name:"Business desks"}).getByRole("link",{name:/Finances/}).click();
+ await expect(page).toHaveURL(/#\/finances$/);
+ await expect(page.getByRole("heading",{name:"Finances",exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"← Back",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Operating position"})).toBeVisible();
+ await page.goForward();
+ await expect(page).toHaveURL(/#\/finances$/);
  await expect(page.locator(".ppw-business-pulse>summary")).toHaveText("Talent Manager · Financial outlook");
  await page.locator(".ppw-business-pulse>summary").click();
  await expect(page.locator(".ppw-business-pulse-headline")).toContainText("$250,000");

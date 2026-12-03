@@ -16,6 +16,7 @@ import type {TransactionPool} from "./transaction.js";
 import type {ShowTier,TicketStrategy} from "../domain/legacy-show-economics.js";
 import {commercialCompanyName} from "../domain/commercial-offers.js";
 import {programmeLabelSql} from "./programme-label-sql.js";
+import {exactHumanPartnershipSql} from "./human-promotion-partners.js";
 import {validateCreativeOutline,type CreativeWeekOutline}
  from "../domain/creative-outline.js";
 
@@ -64,6 +65,7 @@ export interface PlannerView {
  activeProgrammes:ActiveProgrammeOutline[];homeMarketId:string|null;eventPosterStyle?:string|null;broadcastPackage?:string|null;
  venues:PlannerVenue[];weeks:PlannerWeek[];venuePressure:PlannerVenuePressure[];
  broadcastSlot:BroadcastPlannerSlot|null;
+ sharedEvent?:{name:string;status:"NEGOTIATING"|"SUBMITTED"};
  eventFinance?:{tier:ShowTier;mediaReach:number;commercialSupport?:number};
 }
 const id=(s:unknown):s is string=>typeof s==="string"&&s.trim().length>0&&s.length<=200;
@@ -79,9 +81,10 @@ type Owner={world_name:string;promotion_name:string;year:number;week:number;
  major_interval:number|null;home_market_id:string|null;event_poster:string|null;
  economics_tier:ShowTier|null;economics_reach:number|null;economics_support:string|null;
  broadcast_package:string|null;creative_outline:unknown;active_programmes:unknown;
+ shared_event?:PlannerView["sharedEvent"]|null;
  broadcast_slot:{offerCode:string;day:number|null;hour:number|null;
  startWeekIndex:number;endWeekIndex:number}|null};
-async function owner(tx:SqlRows,s:PlannerScope):Promise<Owner>{
+async function owner(tx:SqlRows,s:PlannerScope,includeSharedEvent=false):Promise<Owner>{
  checkScope(s);
  const rows=await tx.query<Owner>(`
  SELECT w.name AS world_name,p.name AS promotion_name,w.year,w.week,
@@ -125,6 +128,13 @@ async function owner(tx:SqlRows,s:PlannerScope):Promise<Owner>{
      AND d.kind='BROADCAST' AND d.status='ACTIVE'
      AND d.end_week_index >= (w.year-1)*52+w.week-1
     ORDER BY d.end_week_index DESC LIMIT 1) AS broadcast_slot,
+   ${includeSharedEvent?`(SELECT jsonb_build_object('name',j.name,'status',j.status)
+    FROM ppw_shared_supershows j
+    WHERE j.world_id=w.world_id AND j.year=w.year AND j.week=w.week
+     AND j.status IN ('NEGOTIATING','SUBMITTED')
+     AND (j.promotion_a=p.promotion_id AND j.manager_a=$3
+       OR j.promotion_b=p.promotion_id AND j.manager_b=$3)
+     AND ${exactHumanPartnershipSql("j")} LIMIT 1) AS shared_event,`:""}
    (SELECT coalesce(jsonb_agg(jsonb_build_object('year',pplan.year,
     'events',pplan.events,'tierAtCommit',pplan.tier_at_commit,
     'confirmedWeekIndex',pplan.confirmed_week_index) ORDER BY pplan.year),'[]'::jsonb)
@@ -146,7 +156,7 @@ function major(index:number,interval:number|null){
 }
 export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Promise<PlannerView>{
  return withSqlClient(pool,async tx=>{
-  const owned=await owner(tx,s),start=weekIndex(owned.year,owned.week);
+  const owned=await owner(tx,s,true),start=weekIndex(owned.year,owned.week);
   const drafts=await tx.query<{
    draft_id:string;year:number;week:number;status:string;booking_class:"REGULAR"|"PREMIUM";show_series_id:string|null;show_name:string|null;
    event_type:PlannedEventType|null;show_day:number|null;market_id:string|null;
@@ -326,6 +336,7 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
     item.programmeId.length<=200&&typeof item.name==="string"&&
     item.name.length>0&&item.name.length<=300).slice(0,16):[],
   canEdit:owned.booking_open,homeMarketId:owned.home_market_id,eventPosterStyle:owned.event_poster,
+  ...(owned.shared_event?{sharedEvent:owned.shared_event}:{}),
    broadcastPackage:owned.broadcast_package,
   broadcastSlot:owned.broadcast_slot&&owned.broadcast_slot.day!==null&&
    owned.broadcast_slot.hour!==null&&

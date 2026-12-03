@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {resolve} from "node:path";
 import {request} from "@playwright/test";
-import {postgresPool} from "../src/db/postgres.js";
+import {postgresPool,withSqlClient} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {startMilestone8Host} from "../tests/fixtures/milestone8-local-host.js";
 import {accessCode,disposableDatabaseUrl,managerId,promotionId,seedMilestone8World}
@@ -17,6 +17,19 @@ assert.ok(tactics===undefined||tactics==="CONTROL"||tactics==="EXTEND");
 const url=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
 const worldId="m8-benchmark-"+size+"-"+replicate;
 const db=postgresPool(url);
+const measurePhysicalWrites=process.env.PPW_M17_MEASURE_WRITES==="1";
+type PhysicalWrites={inserted:number;updated:number;deleted:number};
+async function physicalWrites(){
+ return withSqlClient(db.pool,async tx=>{
+  await tx.query("SELECT pg_stat_clear_snapshot()",[]);
+  const [writes]=await tx.query<PhysicalWrites>(`
+   SELECT coalesce(sum(n_tup_ins),0)::int AS inserted,
+     coalesce(sum(n_tup_upd),0)::int AS updated,
+     coalesce(sum(n_tup_del),0)::int AS deleted
+   FROM pg_stat_user_tables`,[]);
+  return writes!;
+ });
+}
 try{
  await seedMilestone8World(db.pool,worldId,{companies,benchmark:true,commercial});
  if(commercial)await withWorldTransaction(db.pool,tx=>tx.query(`
@@ -26,6 +39,9 @@ try{
   UPDATE ppw_people SET in_ring_quality=94,match_craft=94,presentation=96,popularity=97,
    recognition=92,momentum=91
   WHERE world_id=$1 AND person_id IN('samoa-joe','will-ospreay')`,[worldId]));
+ if(measurePhysicalWrites)
+  await withSqlClient(db.pool,tx=>tx.query("SELECT pg_stat_force_next_flush()",[]));
+ const beforeWrites=measurePhysicalWrites?await physicalWrites():undefined;
  const host=await startMilestone8Host(resolve(root),url,worldId);
  const browser=await request.newContext({baseURL:host.origin,ignoreHTTPSErrors:true,
   extraHTTPHeaders:{origin:host.origin}});
@@ -131,5 +147,17 @@ try{
  }finally{
   await browser.dispose();
   await host.close();
+ }
+ if(beforeWrites){
+  // Sample after the isolated host's PostgreSQL clients have idled and
+  // flushed their cumulative counters, outside the measured requests.
+  await new Promise(resolve=>setTimeout(resolve,1600));
+  const after=await physicalWrites();
+  const physical={
+   inserted:after.inserted-beforeWrites.inserted,
+   updated:after.updated-beforeWrites.updated,
+   deleted:after.deleted-beforeWrites.deleted,
+  };
+  console.log(JSON.stringify({companies,replicate,physical}));
  }
 }finally{await db.close();}

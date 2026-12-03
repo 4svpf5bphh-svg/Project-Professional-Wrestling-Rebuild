@@ -1,3 +1,4 @@
+import {workingPartnershipIsStrained} from "./working-relationship-evolution.js";
 /** Pre-show professional notes. Pure, deterministic and deliberately advisory:
  * the authoritative match/angle resolver still decides what actually happens.
  * No extra RPC, writes, random chemistry claims or guaranteed star predictions.
@@ -115,8 +116,7 @@ export function matchPartnershipNotes(match:EditorMatch,
     evidence.professionalTrust< -100||evidence.professionalTrust>100||
     !valid(evidence.familiarity))continue;
    const pair=a.name+" and "+b.name;
-   if(evidence.professionalTrust<=40||
-    evidence.lastChangeType==="STRAIN"&&evidence.professionalTrust<50)
+   if(workingPartnershipIsStrained(evidence.professionalTrust,evidence.lastChangeType))
     notes.push(note("ROAD_AGENT","WATCH","Known partnership strain",
      pair+" have an established working connection with strained professional "+
      "trust. Consider a simpler structure or shorter shared stretch. "+

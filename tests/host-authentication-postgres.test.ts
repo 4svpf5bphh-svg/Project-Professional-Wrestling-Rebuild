@@ -97,12 +97,26 @@ test("End-to-end host: two signed players, one World, independent claims and pri
   assert.equal(beforeClaim.availablePromotions[0]?.homeMarketName,"Home");
   assert.equal(beforeClaim.availablePromotions[0]?.rosterSize,2);
   assert.equal(beforeClaim.availablePromotions[1]?.rosterSize,2);
-  assert.equal("cash" in beforeClaim.availablePromotions[0],false,
-   "Company selection must not disclose private finances");
+  assert.deepEqual(beforeClaim.availablePromotions[0].rosterHighlights,["Wrestler 0","Wrestler 1"]);
+  assert.equal(beforeClaim.availablePromotions[0].standing,1);
+  assert.equal(beforeClaim.availablePromotions[0].promotionCount,2);
+  assert.equal(typeof beforeClaim.availablePromotions[0].startingCash,"number");
+  for(const key of ["cash","debt","contractTerms","staff","card","ledger"])
+   assert.equal(key in beforeClaim.availablePromotions[0],false,
+    "Company selection must not disclose private "+key);
   assert.equal((await post("/api/claim",{requestId:"claim1",expectedRevision:1,
    promotionId:promoA,playerId:p2},cookie1,csrf1)).status,200);
   assert.equal((await post("/api/join",{requestId:"join2",expectedRevision:2},
    cookie2,csrf2)).status,200);
+  await withWorldTransaction(db.pool,tx=>tx.query(`
+   INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id,active)
+   VALUES($1,$2,$3,false)`,[world,p1,promoB]));
+  const optionsForSecond=await (await handlePpwHostApi(request("/api/session","GET",
+   undefined,cookie2))).json();
+  assert.deepEqual(optionsForSecond.availablePromotions.map((option:{id:string})=>option.id),[promoB],
+   "A controlled company and its cash must stay out of another manager’s comparison");
+  assert.equal("startingCash" in optionsForSecond.availablePromotions[0],false,
+   "Companies formerly controlled by a player keep their private finances");
   assert.equal((await post("/api/claim",{requestId:"claim2",expectedRevision:3,
    promotionId:promoB},cookie2,csrf2)).status,200);
   const a=await (await handlePpwHostApi(request("/api/session","GET",

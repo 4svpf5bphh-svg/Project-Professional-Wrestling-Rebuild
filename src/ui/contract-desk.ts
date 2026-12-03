@@ -381,7 +381,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
   }
   const filters=el("div","ppw-contract-filters");
   const input=document.createElement("input");
-  input.type="search";input.placeholder="Search your contracted wrestlers";
+  input.type="search";input.placeholder="Search contracts";
   input.setAttribute("aria-label","Search roster contracts");input.value=search;
   filters.append(input);
   if(deskTab==="ATTENTION"){

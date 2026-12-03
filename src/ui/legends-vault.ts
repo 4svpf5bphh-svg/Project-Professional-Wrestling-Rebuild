@@ -1,3 +1,4 @@
+import {clearLegendRevealPortal} from "./legend-reveal-portal.js";
 /** Industry Legends Vault: no extra navigation bar or asset fakery.
  * One reviewed image asset is used for reveal and private album at every size.
  */
@@ -44,12 +45,6 @@ function cardGraphic(item:LegendsVaultEntry){
 }
 // Source photography and permissions stay recorded in the code manifest.
 // The playable reveal and card viewer do not display attribution URLs.
-/** The reveal is portalled out of animated workspace ancestors.
- * Cleanup is shared with route changes so no modal can outlive its screen. */
-export function clearLegendRevealPortal(){
- document.querySelectorAll("body > .ppw-legend-reveal").forEach(node=>node.remove());
- document.documentElement.classList.remove("ppw-legend-modal-open");
-}
 function showLegendPortal(overlay:HTMLElement){
  document.body.append(overlay);
  document.documentElement.classList.add("ppw-legend-modal-open");

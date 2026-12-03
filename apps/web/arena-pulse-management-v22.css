@@ -251,6 +251,7 @@ html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-w
 html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread,.ppw-messenger-profile) :is(.ppw-backstage-phone-identity small,.ppw-backstage-world-evidence,.ppw-backstage-date,.ppw-backstage-phone-info){color:#b3c9da!important}
 html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread) .ppw-persona-chat .ppw-persona-in{background:#1b3448!important;color:#edf6ff!important}
 html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread) .ppw-persona-chat .ppw-persona-out{background:#245465!important;color:#effcff!important}
+html[data-ppw-screen=backstage] #game .ppw-messenger-world_thread .ppw-backstage-world-body>strong{color:inherit}
 html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread) :is(.ppw-backstage-world-actions,.ppw-backstage-replies,.ppw-backstage-composer) .ppw-persona-button{background:#183043!important;border-color:#426078!important;color:#edf6ff!important}
 
 #game .ppw-business .ppw-ratings-war-trend + .ppw-ratings-war-trend{margin-top:14px!important}

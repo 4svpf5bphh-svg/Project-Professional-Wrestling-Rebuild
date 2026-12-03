@@ -7,6 +7,8 @@ export interface CardSessionScope {
  worldId:string;promotionId:string;showId:string;csrfToken:string;
  /** Browser-only preference scope. Never sent in the card request. */
  playerId?:string;
+ /** Allows a suspended editor to resume after the same manager signs in again. */
+ readCsrfToken?:()=>string|undefined;
 }
 export function createCardClient(scope:CardSessionScope,
  transport:typeof fetch=fetch){
@@ -29,10 +31,12 @@ export function createCardClient(scope:CardSessionScope,
    throw new Error("Unknown card action");
   if(["load","talent","save","ready","results"].includes(method)&&!showId)
    throw new Error("A booked show is required for this action");
+  const token=scope.readCsrfToken?scope.readCsrfToken():csrfToken;
+  if(!token)throw new Error("Sign in to the promotion again before continuing.");
   let response:Response;
   try{response=await transport("/api/card",{
    method:"POST",credentials:"same-origin",
-   headers:{"content-type":"application/json","x-ppw-csrf":csrfToken},
+   headers:{"content-type":"application/json","x-ppw-csrf":token},
    body:JSON.stringify({...extra,worldId,promotionId,showId,method}),
   });}catch{throw new Error("Network unavailable. Check your connection and retry this action.");}
   if(response.status===401&&typeof window!=="undefined")

@@ -15,7 +15,7 @@ export interface PlannerPort {
  save(input:Omit<PlanWeekInput,"worldId"|"promotionId"|"playerId">):Promise<unknown>;
  saveCreativeOutline?(input:{requestId:string;expectedRevision:number;
   notes:CreativeWeekOutline[]}):Promise<unknown>;
- openCard(draftId:string,programmeId?:string):void;
+ openCard(draftId:string,programmeId?:string,replaceEntry?:boolean):void;
  openCalendar?():void;
  openSupershow?(trigger:HTMLElement):void;
  openDeals?(target?:CalendarPlanningTarget):void;
@@ -24,8 +24,9 @@ const node=(tag:string,text="",className="")=>{
  const x=document.createElement(tag);x.textContent=text;x.className=className;return x;};
 export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
  openUnfinishedCard=false,initialTarget?:CalendarPlanningTarget,
- focusedProgrammeId?:string){
+ focusedProgrammeId?:string,bookThisWeek=false){
  let cardRoutePending=openUnfinishedCard;
+ let bookRoutePending=bookThisWeek;
  let focusTarget=initialTarget;
  let data:PlannerView|null=null,error="",busy=false,editing:PlannerWeek|null=null;
  let selectedDraft="",marketId="",venueId="",day=5,strategy:PlanWeekInput["ticketStrategy"]="STANDARD";
@@ -40,10 +41,31 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
  const button=(label:string,action:()=>void,disabled=false)=>{
   const b=node("button",label,"ppw-planner-button") as HTMLButtonElement;
   b.type="button";b.disabled=disabled;b.onclick=action;return b;};
+ const unplannedEvents=(week:PlannerWeek)=>week.scheduled.filter(event=>
+  !week.shows.some(show=>show.bookingClass===(event.eventType==="MAJOR"?"PREMIUM":"REGULAR")));
  async function refresh(){
   busy=true;draw();let navigated=false;
   try{
    data=await port.load();error="";
+   if(!root.isConnected)return;
+   if(bookRoutePending){
+    bookRoutePending=false;
+    const current=data.weeks.find(week=>week.offset===0);
+    if(current){
+     const scheduled=unplannedEvents(current);
+     // Count saved and scheduled shows before choosing. A confirmed TV
+     // card and an unplanned PPV still represent two distinct events.
+     if(!data.sharedEvent&&current.shows.length+scheduled.length===1){
+      const draft=current.shows[0];
+      if(draft?.venueId&&(current.canEdit||draft.ready||draft.status==="SUBMITTED")){
+       navigated=true;port.openCard(draft.draftId,undefined,true);return;
+      }
+      if(current.canEdit){
+       edit(current,draft,scheduled[0]?.seriesId??draft?.showSeriesId??"");return;
+      }
+     }
+    }
+   }
    // A performed Blueprint is different from an already booked one.
    // Open the EXACT future card verified by this owner-only planner read,
    // never whichever unfinished broadcast happens to exist this week.
@@ -422,7 +444,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   const home=data.venues.find(v=>v.marketId===homeMarketId);
   const marketContext=node("p","HOME MARKET  /  "+(home?.marketName??"Not assigned")+" · "+(home?"Your promotion\u0027s local audience and venue territory":"See Business for your promotion identity"),"ppw-planner-home-market");
   const progress=buildSixWeekProduction(data.weeks,data.activeProgrammes??[]);
-  if(!editing)root.append(buildBoard(progress));
+  if(!editing&&!bookThisWeek)root.append(buildBoard(progress));
   if(editing)root.append(summary,marketContext);
   if(editing){
    const form=node("section","","ppw-planner-form");
@@ -670,9 +692,13 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     week.shows.some(show=>show.bookingClass==="REGULAR");
    const hasPpv=week.scheduled.some(s=>s.eventType==="MAJOR")||
     week.shows.some(show=>show.bookingClass==="PREMIUM");
-   card.append(node("h2","Year "+week.year+" · Week "+week.week),
+   const shared=week.offset===0?data.sharedEvent:undefined;
+   const eventCount=week.shows.length+unplannedEvents(week).length+Number(!!shared);
+   card.append(node("h2",bookThisWeek&&week.offset===0?
+    (eventCount>1?"Choose this week’s event":eventCount===0?"No show this week":"This week’s event"):
+    "Year "+week.year+" · Week "+week.week),
     node("p",hasTv&&hasPpv?"TV and PPV scheduled this week":
-     hasPpv?"PPV week":hasTv?"Television week":"Optional show week"));
+     hasPpv?"PPV week":hasTv?"Television week":shared?"Shared supershow week":"Optional show week"));
    const contracted=data.broadcastSlot,weekIndex=(week.year-1)*52+week.week-1;
    const dueTV=week.scheduled.find(s=>s.eventType==="REGULAR");
    if(dueTV&&contracted&&weekIndex>=contracted.startWeekIndex&&
@@ -699,27 +725,35 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     event.append(node("p",
      (dayName??"Day unassigned")+" · "+(show.venueName??"Venue not chosen")+" · "+
      (show.marketName??"Market not chosen")+" · "+show.slots+" card slots"+
-     (show.status==="SUBMITTED"?" · Submitted":show.ready?" · Prepared for World Lock":" · Draft")));
+     (show.status==="SUBMITTED"?" · Submitted · read-only.":show.ready?" · Prepared for World Lock":" · Draft")));
     const competing=show.venueId&&show.day!==null?
      venuePressureCount(data,week.year,week.week,show.day,show.venueId):0;
     if(competing)event.append(node("p",competing+" other "+
      (competing===1?"promotion is":"promotions are")+
      " planning to use this venue on the same day. The venue remains contested "+
      "until bookings close.","ppw-planner-week-contention"));
-    if(week.canEdit&&show.status==="DRAFT"&&show.venueId)
-     event.append(button("Edit card",()=>port.openCard(show.draftId),busy));
-    else if(show.status==="SUBMITTED")
-     event.append(node("p","Submitted · read-only."));
-    else if(!show.venueId)event.append(node("p","Confirm a venue to start booking the card."));
-    else if(!week.canEdit)event.append(node("p","Booking is closed during World Lock."));
+    if(show.venueId&&(week.canEdit&&show.status==="DRAFT"||show.ready||show.status==="SUBMITTED"))
+     event.append(button(week.canEdit&&show.status==="DRAFT"?"Edit card":"View card",
+      ()=>port.openCard(show.draftId),busy));
+    else if(show.status!=="SUBMITTED"){
+     if(!show.venueId)event.append(node("p","Confirm a venue to start booking the card."));
+     else if(!week.canEdit)event.append(node("p","Booking is closed during World Lock."));
+    }
     if(week.canEdit&&show.status==="DRAFT")
      event.append(button("Change venue / date",()=>edit(week,show),busy));
     card.append(event);
    }
+   if(shared&&port.openSupershow){
+    const event=node("article","","ppw-pulse-event-card");
+    event.dataset.bookingClass="PREMIUM";
+    event.append(node("span","SHARED SUPERSHOW","ppw-pulse-event-tag"),
+     node("strong",shared.name,"ppw-planner-week-show-name"),
+     node("p",shared.status==="SUBMITTED"?"Submitted":"Joint card · Both managers confirm"));
+    const action=button("Open shared card",()=>port.openSupershow?.(action),busy);
+    event.append(action);card.append(event);
+   }
    if(week.canEdit){
-    for(const s of week.scheduled){
-     if(!week.shows.some(show=>show.bookingClass===
-       (s.eventType==="MAJOR"?"PREMIUM":"REGULAR")))
+    for(const s of unplannedEvents(week)){
       card.append(button(s.eventType==="MAJOR"?
        "Book PPV · "+s.name:"Plan "+s.name,
        ()=>edit(week,undefined,s.seriesId),busy||!data.venues.length));
@@ -728,6 +762,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    }
    root.append(card);
   }
+  if(!editing&&bookThisWeek)root.append(buildBoard(progress));
   if(!editing)root.append(summary,marketContext);
  }
  void refresh();

@@ -1596,9 +1596,12 @@ body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-v22-picker-close{font:700 12px/1
 body>.ppw-sheet-shade .ppw-v22-cast-picker :is(.ppw-picker-side-tab,.ppw-picker-source-tab,.ppw-picker-filter-chip,.ppw-picker-unit){background:#172e40!important;color:#c8d9e7!important;border:1px solid #456479!important;border-radius:10px!important;min-height:44px;font:650 12px/1.2 system-ui!important;text-shadow:none;box-shadow:none}
 body>.ppw-sheet-shade .ppw-v22-cast-picker :is(.ppw-picker-side-tab,.ppw-picker-source-tab,.ppw-picker-filter-chip,.ppw-picker-unit)[aria-pressed=true]{background:#254c5a!important;border-color:#74c9d7!important;color:#e8fcff!important}
 body>.ppw-sheet-shade .ppw-v22-cast-picker :is(.ppw-picker-source-tabs,.ppw-picker-chips){flex-wrap:wrap!important;overflow:visible!important;gap:5px}
-body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-booking{min-height:72px!important;display:grid;grid-template-columns:minmax(0,1fr)!important;padding:10px 12px!important;background:#152a3d!important;color:#eef7ff!important;border:1px solid #456078!important;border-radius:12px;box-shadow:none;text-align:left}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-booking{min-height:72px!important;display:grid;grid-template-columns:44px minmax(0,1fr)!important;gap:9px;align-items:center;padding:10px 12px!important;background:#152a3d!important;color:#eef7ff!important;border:1px solid #456078!important;border-radius:12px;box-shadow:none;text-align:left}
 body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-booking:before{display:none}
-body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-booking .ppw-wrestler-copy{grid-column:1;display:flex;gap:5px}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-booking .ppw-wrestler-copy{grid-column:2;display:flex;gap:4px;min-width:0}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-media{width:44px;height:52px;min-width:0;min-height:0;border-radius:8px}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-booking-stats{font-size:12px;color:#bfe0ed}
+body>.ppw-sheet-shade .ppw-v22-cast-picker :is(.ppw-wrestler-fans,.ppw-wrestler-trait){display:none}
 body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-name{font:750 15px/1.25 system-ui!important;color:#f0f7fb!important;overflow-wrap:break-word}
 body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-overness{font:700 11px/1.2 system-ui;color:#f3d18a}
 body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-status{font:650 10px/1.25 system-ui;color:#cfebe8;background:#1b484b;border-color:#497d80}

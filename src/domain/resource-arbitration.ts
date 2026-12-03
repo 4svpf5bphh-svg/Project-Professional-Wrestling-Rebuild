@@ -12,6 +12,12 @@ export interface ResourceClaim {
   bookingClass?:"REGULAR"|"PREMIUM";
 }
 export interface ArbitrationContext {worldId:string;worldSeed:string;year:number;week:number}
+export function seededPromotionRank(namespace:string,context:ArbitrationContext,
+ kind:string,resourceId:string,promotionId:string){
+ return createHash("sha256").update(JSON.stringify([
+  namespace,context.worldId,context.worldSeed,context.year,context.week,kind,resourceId,promotionId,
+ ])).digest("hex");
+}
 export interface ArbitrationOutcome {
   kind:"VENUE"|"WRESTLER";resourceId:string;day:number;
   reason:"SAME_DAY"|"WEEKLY_CAPACITY";
@@ -53,10 +59,7 @@ export function planResourceArbitration(context:ArbitrationContext,claims:readon
   const fingerprint=createHash("sha256").update(JSON.stringify({
     worldId:context.worldId,seed:context.worldSeed,year:context.year,week:context.week,claims:sorted,
   })).digest("hex");
-  const score=(c:ResourceClaim)=>createHash("sha256").update(JSON.stringify([
-    "ppw-resource-v1",context.worldId,context.worldSeed,context.year,context.week,
-    c.kind,c.resourceId,c.promotionId,
-  ])).digest("hex");
+  const score=(c:ResourceClaim)=>seededPromotionRank("ppw-resource-v1",context,c.kind,c.resourceId,c.promotionId);
   const ranked=(items:ResourceClaim[])=>[...items].sort((a,b)=>{
     const sa=score(a),sb=score(b);
     return sa===sb?a.promotionId.localeCompare(b.promotionId,"en")||

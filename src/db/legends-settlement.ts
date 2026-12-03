@@ -133,27 +133,25 @@ export async function settleCertifiedWorldLegends(
  const divisions=new Map(people.map(x=>[x.person_id,x.booking_division??""]));
  const metric=emptyMetrics();
  Object.assign(metric,computeCertifiedLegendMatchMetrics(matches,divisions));
- const [segments,dirty,contests,reign]=await Promise.all([
-  tx.query<{count:string}>(`
+ const segments=await tx.query<{count:string}>(`
    SELECT count(*)::text AS count FROM ppw_completed_show_segments a
    JOIN ppw_completed_shows s ON s.world_id=a.world_id AND s.show_id=a.show_id
    WHERE s.world_id=$1 AND s.year=$2 AND s.week=$3
     AND a.authored_outcome='HAPPENS' AND a.crowd_response>=88
-  `,[worldId,year,week]),
-  tx.query<{count:string}>(`
+  `,[worldId,year,week]);
+ const dirty=await tx.query<{count:string}>(`
    SELECT count(*)::text AS count FROM ppw_completed_dirty_finishes
    WHERE world_id=$1 AND week_index=$2
-  `,[worldId,currentIndex]),
-  tx.query<{count:string}>(`
+  `,[worldId,currentIndex]);
+ const contests=await tx.query<{count:string}>(`
    SELECT count(*)::text AS count FROM ppw_championship_contests t
    JOIN ppw_completed_shows s ON s.world_id=t.world_id AND s.show_id=t.show_id
    WHERE s.world_id=$1 AND s.year=$2 AND s.week=$3 AND t.title_changed
-  `,[worldId,year,week]),
-  tx.query<{longest:number|null}>(`
+  `,[worldId,year,week]);
+ const reign=await tx.query<{longest:number|null}>(`
    SELECT max(GREATEST(0,coalesce(ended_week_index,$2)-start_week_index))::integer AS longest
    FROM ppw_championship_reigns WHERE world_id=$1 AND start_week_index<=$2
-  `,[worldId,currentIndex])
- ]);
+  `,[worldId,currentIndex]);
  metric.HOT_ANGLES=Number(segments[0]?.count??0);
  metric.DIRTY_FINISHES=Number(dirty[0]?.count??0);
  metric.TITLE_CHANGES=Number(contests[0]?.count??0);

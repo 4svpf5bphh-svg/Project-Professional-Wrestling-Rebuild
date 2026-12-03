@@ -1,0 +1,71 @@
+{
+  "bookingEntryInteractions": 1,
+  "confirmInteractions": 1,
+  "bookingEntryMilliseconds": 2804,
+  "confirmMilliseconds": 2024,
+  "entrySamples": [
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 4655,
+      "sqlStatements": 4,
+      "sqlResultRows": 9,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3219,
+      "milliseconds": 108.59
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 1553,
+      "sqlStatements": 6,
+      "sqlResultRows": 2,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 1410,
+      "milliseconds": 267.5
+    }
+  ],
+  "saveSamples": [
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 145,
+      "sqlStatements": 14,
+      "sqlResultRows": 7,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1250,
+      "milliseconds": 495.71
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 3273,
+      "sqlStatements": 8,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3236,
+      "milliseconds": 286.63
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 236,
+      "sqlStatements": 13,
+      "sqlResultRows": 9,
+      "sqlChangedRows": 3,
+      "sqlResultBytes": 1813,
+      "milliseconds": 291.52
+    },
+    {
+      "path": "/api/card",
+      "status": 200,
+      "bytes": 3273,
+      "sqlStatements": 8,
+      "sqlResultRows": 6,
+      "sqlChangedRows": 0,
+      "sqlResultBytes": 3299,
+      "milliseconds": 225.15
+    }
+  ],
+  "providerRequests": 0
+}

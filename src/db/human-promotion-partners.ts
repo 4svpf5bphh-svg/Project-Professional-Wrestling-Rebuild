@@ -1,12 +1,13 @@
 import type {SqlRows} from "./world-operations.js";
 
+// Genesis claims establish active controls without changing the imported AI mode.
 export const humanPartnerManagersSql=(world:string)=>`
  SELECT controller.promotion_id,controller.player_id,controlled.name
  FROM ppw_promotion_controls controller
  JOIN ppw_memberships member ON member.world_id=controller.world_id AND member.player_id=controller.player_id AND member.status='ACTIVE'
  JOIN ppw_promotions controlled ON controlled.world_id=controller.world_id AND controlled.promotion_id=controller.promotion_id
  WHERE controller.world_id=${world} AND controller.active AND controlled.lifecycle='ACTIVE'
-  AND controlled.management_mode='HUMAN' ORDER BY controller.promotion_id COLLATE "C" LIMIT 3`;
+ ORDER BY controller.promotion_id COLLATE "C" LIMIT 3`;
 
 export type PartnerScope={worldId:string;promotionId:string;playerId:string};
 export async function readHumanPartners(tx:SqlRows,scope:PartnerScope){

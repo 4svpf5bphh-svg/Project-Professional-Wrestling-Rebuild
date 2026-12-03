@@ -1,0 +1,530 @@
+{
+  "2": {
+    "companies": 2,
+    "samples": [
+      {
+        "repetition": 1,
+        "cold": {
+          "milliseconds": 7303,
+          "firstPaintMs": 1476,
+          "jsEncodedBytes": 344301,
+          "cssEncodedBytes": 168946,
+          "jsTransferredBytes": 344601,
+          "cssTransferredBytes": 169246
+        },
+        "warm": {
+          "milliseconds": 3496,
+          "firstPaintMs": 1168,
+          "jsEncodedBytes": 344301,
+          "cssEncodedBytes": 168946,
+          "jsTransferredBytes": 0,
+          "cssTransferredBytes": 0
+        },
+        "requests": [
+          {
+            "path": "/api/session",
+            "status": 200,
+            "bytes": 2085,
+            "sqlStatements": 3,
+            "sqlResultRows": 3,
+            "sqlChangedRows": 0,
+            "sqlResultBytes": 2265,
+            "milliseconds": 4699.18
+          },
+          {
+            "path": "/api/session",
+            "status": 200,
+            "bytes": 2085,
+            "sqlStatements": 3,
+            "sqlResultRows": 3,
+            "sqlChangedRows": 0,
+            "sqlResultBytes": 2265,
+            "milliseconds": 2394.79
+          }
+        ],
+        "idleSeconds": 65,
+        "idleRequests": [],
+        "idleNetwork": [],
+        "championshipRequests": [
+          {
+            "path": "/api/card",
+            "status": 200,
+            "bytes": 572,
+            "sqlStatements": 5,
+            "sqlResultRows": 14,
+            "sqlChangedRows": 0,
+            "sqlResultBytes": 1962,
+            "milliseconds": 164.73
+          }
+        ],
+        "titleRoute": {
+          "milliseconds": 807,
+          "assets": [],
+          "requests": [
+            {
+              "path": "/api/card",
+              "status": 200,
+              "bytes": 572,
+              "sqlStatements": 5,
+              "sqlResultRows": 14,
+              "sqlChangedRows": 0,
+              "sqlResultBytes": 1962,
+              "milliseconds": 164.73
+            }
+          ]
+        },
+        "routes": {
+          "roster": {
+            "milliseconds": 242,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 10840,
+                "sqlStatements": 2,
+                "sqlResultRows": 13,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 8690,
+                "milliseconds": 111.88
+              }
+            ]
+          },
+          "backstage": {
+            "milliseconds": 321,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 3195,
+                "sqlStatements": 5,
+                "sqlResultRows": 15,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 3570,
+                "milliseconds": 194.89
+              }
+            ]
+          },
+          "rosterBack": {
+            "milliseconds": 124,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 10840,
+                "sqlStatements": 2,
+                "sqlResultRows": 13,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 8690,
+                "milliseconds": 24.72
+              }
+            ]
+          },
+          "business": {
+            "milliseconds": 192,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 1675,
+                "sqlStatements": 4,
+                "sqlResultRows": 1,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 1618,
+                "milliseconds": 82.03
+              }
+            ]
+          },
+          "career": {
+            "milliseconds": 118,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 10840,
+                "sqlStatements": 2,
+                "sqlResultRows": 13,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 8690,
+                "milliseconds": 16.71
+              }
+            ]
+          },
+          "cosmetics": {
+            "milliseconds": 151,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 21716,
+                "sqlStatements": 9,
+                "sqlResultRows": 5,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 588,
+                "milliseconds": 79.14
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "providerRequests": 0
+  },
+  "8": {
+    "companies": 8,
+    "samples": [
+      {
+        "repetition": 1,
+        "cold": {
+          "milliseconds": 3819,
+          "firstPaintMs": 1808,
+          "jsEncodedBytes": 344301,
+          "cssEncodedBytes": 168946,
+          "jsTransferredBytes": 344601,
+          "cssTransferredBytes": 169246
+        },
+        "warm": {
+          "milliseconds": 1111,
+          "firstPaintMs": 272,
+          "jsEncodedBytes": 344301,
+          "cssEncodedBytes": 168946,
+          "jsTransferredBytes": 0,
+          "cssTransferredBytes": 0
+        },
+        "requests": [
+          {
+            "path": "/api/session",
+            "status": 200,
+            "bytes": 2085,
+            "sqlStatements": 3,
+            "sqlResultRows": 3,
+            "sqlChangedRows": 0,
+            "sqlResultBytes": 2265,
+            "milliseconds": 1498.87
+          },
+          {
+            "path": "/api/session",
+            "status": 200,
+            "bytes": 2085,
+            "sqlStatements": 3,
+            "sqlResultRows": 3,
+            "sqlChangedRows": 0,
+            "sqlResultBytes": 2265,
+            "milliseconds": 564.22
+          }
+        ],
+        "idleSeconds": 4,
+        "idleRequests": [],
+        "idleNetwork": [],
+        "championshipRequests": [
+          {
+            "path": "/api/card",
+            "status": 200,
+            "bytes": 572,
+            "sqlStatements": 5,
+            "sqlResultRows": 14,
+            "sqlChangedRows": 0,
+            "sqlResultBytes": 1962,
+            "milliseconds": 54.56
+          }
+        ],
+        "titleRoute": {
+          "milliseconds": 192,
+          "assets": [],
+          "requests": [
+            {
+              "path": "/api/card",
+              "status": 200,
+              "bytes": 572,
+              "sqlStatements": 5,
+              "sqlResultRows": 14,
+              "sqlChangedRows": 0,
+              "sqlResultBytes": 1962,
+              "milliseconds": 54.56
+            }
+          ]
+        },
+        "routes": {
+          "roster": {
+            "milliseconds": 308,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 10840,
+                "sqlStatements": 2,
+                "sqlResultRows": 13,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 8690,
+                "milliseconds": 51.96
+              }
+            ]
+          },
+          "backstage": {
+            "milliseconds": 379,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 3195,
+                "sqlStatements": 5,
+                "sqlResultRows": 15,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 3570,
+                "milliseconds": 168.94
+              }
+            ]
+          },
+          "rosterBack": {
+            "milliseconds": 206,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 10840,
+                "sqlStatements": 2,
+                "sqlResultRows": 13,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 8690,
+                "milliseconds": 49.72
+              }
+            ]
+          },
+          "business": {
+            "milliseconds": 223,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 2479,
+                "sqlStatements": 4,
+                "sqlResultRows": 1,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 2422,
+                "milliseconds": 88.77
+              }
+            ]
+          },
+          "career": {
+            "milliseconds": 146,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 10840,
+                "sqlStatements": 2,
+                "sqlResultRows": 13,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 8690,
+                "milliseconds": 23.4
+              }
+            ]
+          },
+          "cosmetics": {
+            "milliseconds": 318,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 21716,
+                "sqlStatements": 9,
+                "sqlResultRows": 5,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 588,
+                "milliseconds": 129.46
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "providerRequests": 0
+  },
+  "13": {
+    "companies": 13,
+    "samples": [
+      {
+        "repetition": 1,
+        "cold": {
+          "milliseconds": 2622,
+          "firstPaintMs": 1032,
+          "jsEncodedBytes": 344301,
+          "cssEncodedBytes": 168946,
+          "jsTransferredBytes": 344601,
+          "cssTransferredBytes": 169246
+        },
+        "warm": {
+          "milliseconds": 1538,
+          "firstPaintMs": 340,
+          "jsEncodedBytes": 344301,
+          "cssEncodedBytes": 168946,
+          "jsTransferredBytes": 0,
+          "cssTransferredBytes": 0
+        },
+        "requests": [
+          {
+            "path": "/api/session",
+            "status": 200,
+            "bytes": 2088,
+            "sqlStatements": 3,
+            "sqlResultRows": 3,
+            "sqlChangedRows": 0,
+            "sqlResultBytes": 2267,
+            "milliseconds": 1197.01
+          },
+          {
+            "path": "/api/session",
+            "status": 200,
+            "bytes": 2088,
+            "sqlStatements": 3,
+            "sqlResultRows": 3,
+            "sqlChangedRows": 0,
+            "sqlResultBytes": 2267,
+            "milliseconds": 1064.27
+          }
+        ],
+        "idleSeconds": 4,
+        "idleRequests": [],
+        "idleNetwork": [],
+        "championshipRequests": [
+          {
+            "path": "/api/card",
+            "status": 200,
+            "bytes": 572,
+            "sqlStatements": 5,
+            "sqlResultRows": 14,
+            "sqlChangedRows": 0,
+            "sqlResultBytes": 1962,
+            "milliseconds": 135.78
+          }
+        ],
+        "titleRoute": {
+          "milliseconds": 493,
+          "assets": [],
+          "requests": [
+            {
+              "path": "/api/card",
+              "status": 200,
+              "bytes": 572,
+              "sqlStatements": 5,
+              "sqlResultRows": 14,
+              "sqlChangedRows": 0,
+              "sqlResultBytes": 1962,
+              "milliseconds": 135.78
+            }
+          ]
+        },
+        "routes": {
+          "roster": {
+            "milliseconds": 510,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 10840,
+                "sqlStatements": 2,
+                "sqlResultRows": 13,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 8690,
+                "milliseconds": 150.41
+              }
+            ]
+          },
+          "backstage": {
+            "milliseconds": 1510,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 3195,
+                "sqlStatements": 5,
+                "sqlResultRows": 15,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 3570,
+                "milliseconds": 631.93
+              }
+            ]
+          },
+          "rosterBack": {
+            "milliseconds": 301,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 10840,
+                "sqlStatements": 2,
+                "sqlResultRows": 13,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 8690,
+                "milliseconds": 57.5
+              }
+            ]
+          },
+          "business": {
+            "milliseconds": 476,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 3155,
+                "sqlStatements": 4,
+                "sqlResultRows": 1,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 3098,
+                "milliseconds": 227.01
+              }
+            ]
+          },
+          "career": {
+            "milliseconds": 307,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 10840,
+                "sqlStatements": 2,
+                "sqlResultRows": 13,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 8690,
+                "milliseconds": 60.3
+              }
+            ]
+          },
+          "cosmetics": {
+            "milliseconds": 574,
+            "assets": [],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 21716,
+                "sqlStatements": 9,
+                "sqlResultRows": 5,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 588,
+                "milliseconds": 37.17
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "providerRequests": 0
+  }
+}

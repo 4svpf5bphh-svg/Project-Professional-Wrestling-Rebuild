@@ -11,7 +11,7 @@ export interface WrestlerCardModel{
  signatureMove?:string|null;finisherMove?:string|null;
  popularity?:number|null;recognition?:number|null;momentum?:number|null;
  overness?:number|null;
- inRingQuality?:number|null;matchCraft?:number|null;presentation?:number|null;
+ inRingQuality?:number|null;matchCraft?:number|null;presentation?:number|null;fatigue?:number|null;
  remainingDates?:number|null;available?:boolean;reason?:string|null;
  championships?:readonly string[]|null;
  development?:"ACTIVE"|"PAUSED";
@@ -51,15 +51,18 @@ export function createWrestlerCard(p:WrestlerCardModel,options:{
   const button=root as HTMLButtonElement;button.type="button";
   button.disabled=!!options.disabled;button.onclick=options.onSelect!;
  }
+ const condition=options.context==="BOOKING"?[
+  typeof p.inRingQuality==="number"?"In-ring "+Math.round(p.inRingQuality):null,
+  typeof p.fatigue==="number"?"Fatigue "+Math.round(p.fatigue):null,
+ ].filter(Boolean).join(" · "):"";
  root.setAttribute("aria-label",(p.ringName||p.name)+
   (p.division?" · "+wrestlerLabel(p.division):"")+
   (p.alignment?" · "+wrestlerLabel(p.alignment):"")+
   (p.championships?.length?" · Current champion: "+p.championships.join(", "):"")+
-  (options.label?" · "+options.label:""));
+  (options.label?" · "+options.label:"")+(condition?" · "+condition:""));
  if(p.alignment)root.dataset.alignment=p.alignment.toUpperCase();
  if(p.championships?.length){root.dataset.champion="true";root.dataset.titleCount=String(p.championships.length);}
 
- // The booking picker prioritises contract status and keeps roster art in the dossier.
  if(options.showPortrait!==false){
   const media=span("ppw-wrestler-media","");
   media.setAttribute("aria-hidden","true");
@@ -102,6 +105,7 @@ export function createWrestlerCard(p:WrestlerCardModel,options:{
   score.title="Overness: live crowd connection, separate from popularity and momentum";
   copy.append(score);
  }
+ if(condition)copy.append(span("ppw-wrestler-booking-stats",condition));
  if(p.championships?.length){
   const belts=span("ppw-wrestler-championship-titles",p.championships.join(" · "));
   belts.title="Current championships";

@@ -177,3 +177,94 @@ Append concise factual checkpoints in chronological order, with milestone/slice,
 - The evidence pack contains the authenticated captures at four widths, the matched tactical decision, exact typed upper bounds and comparable PostgreSQL bytes and physical writes. The disposable M15 rehearsal retained historical checksums and World state on both migration passes. [Acceptance evidence](../milestone-16-evidence/README.md)
 - The archive order index kept recent editions and the record book bounded at scale. The SQL rollback rehearsal restored the released schema and protected hashes. The released application completed a signed partnership on the committed additive schema before any Milestone 16 gameplay writes.
 - Creating a tag draw or replacing a seed now checks that each wrestler represents one team in the field. The signed journey rejected a cross-team entrant before creating brackets, then played the legal tag cup and tied block. [Exact candidate checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/158/checks)
+
+
+## 2026-12-02 — M16 release and M17 player journey checkpoint
+
+- Milestone 16 released at `eb8756601e6c70b3daf88e6a408fdde2c5dea9ed`. Migrations 0189–0190 and the deployment completed with World OPEN at Year 1, Week 38, Day 1, revision 1251. Manual World Lock and the protected history were preserved. [Release PR #158](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/158)
+- Created `milestone-17/premium-edition` from the released merge. Book resolves the current schedule before opening a sole playable card, and shows choices for multiple events. Planner and its contextual links remain available. A new manager's guide uses the claim week and certified results, with locally remembered visits and an optional programme. Comparison ranks active companies by the existing media-reach standing and projects eligible public roster, title and broadcast facts. Only a never human-managed promotion exposes its opening cash. The focused signed host authorization regression passed on disposable PostgreSQL.
+- Save & confirm uses the existing save, refresh, readiness and refresh sequence. The revision requirement prevents confirming a different card after another manager or browser changes the World. Save and readiness retain independent idempotent receipts. If readiness fails after save, the card remains a draft. Full authorisation and creative checks run on the server.
+- The released production build passed approved media integrity and measured 344,077 JavaScript and 168,960 CSS bytes in gzip. Captured released 2-, 8- and 13-company benchmarks using the existing toolkit and disposable PostgreSQL. Candidate comparisons, browser captures and acceptance gates are pending.
+
+
+## 2026-12-02 — M17 navigation, recovery and load checkpoint
+
+- Parent `84897fb8d0ee21af77ec0a4072bb3b02841e42c7`. The restored booking workspace keeps its local running order, picker selections and in-flight receipt retries through Back and Forward. Roster and Talent Market return to the same scoped visit. The Book list now includes the authorised same-week shared supershow from the same four-statement Planner read. Commercial and booking confirmations preserve focus and name the actual consequences.
+- Home and the notification bell mirror successful acknowledgements in the signed overview. Book, Backstage and the contract queues open directly from their notices. Pending negotiations stay distinct from fresh expiry action, and an agreed future term still shows a real gap in remaining dates when applicable.
+- Split Home from the feature imports and deferred additional independent workspaces. Latest production build measured 47,646 JavaScript and 150,476 CSS gzip bytes at initial entry. The sole remaining authored CSS data URI is the small select chevron. Both Home art assets were already static on released M16.
+- The integrated local verification and matched workload recordings are in progress. The earlier focused checkpoint passed 21 browser and 11 PostgreSQL cases. Signed M15 and M16 journeys passed on disposable fixtures. WebKit download returned HTTP 403 from the configured mirrors. Physical iPhone and billed Neon evidence remain open. No schema migration or release action in M17.
+
+
+## 2026-12-02 — M17 contextual return and acceptance preparation
+
+- Parent `dc7c82f12e6d16d0074d10561f60d88820faf22b`. Business and Staff use the actual previous screen. Backstage keeps the selected conversation and inbox filters on a return visit. The signed walkthrough checks retained roster search after Back and Forward, including no second roster request. Ringside keeps its own Back control on a rendered show.
+- Full unit verification passed 1,368 domain and four toolkit cases. The 243 database-gated domain cases are exercised separately. Updated the shell tests to expect the same three unread messages displayed in Backstage, instead of one inbox category. Exact application replay and visual evidence are in progress.
+- Added the [physical iPhone acceptance script](../milestone-17-evidence/iphone-review.md). The candidate uses the released schema and the same manual operator. No production action.
+
+## 2026-12-02 — M17 browser parity corrections
+
+- Parent `f4c53b6b11cead6b20ab1460d80ba12eb9de3921`. Restored the released Backstage stylesheet order and conversation count after the full mobile sweep exposed a colour and inbox regression. Backstage scripting still loads on entry. Confirmed, unedited cards no longer expose an enabled Save action that would clear their readiness.
+- All 249 disposable PostgreSQL cases passed. Local authentic Genesis used original main `039a76481412df289704a5710d1622dc20f74fec`. The export and import included 643 wrestlers and 13 promotions. Two signed managers authored independent cards, and local certification published all 13 shows. Final exact candidate browser and workload evidence is pending.
+
+## 2026-12-02 — M17 Business navigation and visible unread counts
+
+- Recovered draft PR #159 at `22d6cb4433462a0a6fb8a65f1fb6999919f71f8f` and verified the released M16 comparison ref. The resumed environment's installed PostgreSQL template lacked released migrations. A new loopback template replayed all 190 migrations in the hosted order with its repeated applications.
+- Business report links keep the preceding page in browser history and use the same cached read for adjacent reports. The bell displays the same unread count as its accessible label. The 320 px screenshots exposed the dot-only display. The browser benchmark now records route assets, complete request samples and a configurable idle window for the matched World sizes.
+- The retrieved checkpoint passed the local production build and approved Arena Pulse and Legends media checks. Its hosted regression run was cancelled. Final signed, comparison and hosted evidence is still in progress.
+
+## 2026-12-02 — M17 populated gameplay review
+
+- The signed first-show flow at `c80d22f339bbd08a9b2221a8cd066aa548f17bd9` joined, claimed, booked and confirmed a real card, then certified Week 1 and opened Ringside. The signed M15 partnership and M16 seven-week journeys also passed locally. All 249 disposable PostgreSQL cases passed. [Authentic Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46953430348)
+- Populated captures revealed a light Backstage exit behind light text and a dark subject on a dark bubble. Both now follow the Arena Pulse palette. The three Promoter Relations tabs have room for the full supershow label at 320 px. Two focused Backstage tests and the production media build passed. The static entry graph reports 47,683 JavaScript and 157,065 CSS gzip bytes.
+
+## 2026-12-02 — M17 verified candidate handover
+
+- Application `f110b26846b8b899e596d952fde4b39091f90d5c` passed the exact hosted build, Chromium regression, 1,368 domain and four toolkit cases, signed gameplay, 249 PostgreSQL cases and 52-week certification. Authentic Genesis exported and imported 643 wrestlers and 13 promotions and certified the opening week. Local signed M15, M16 and M17 replays and the isolated 52-week World also passed. [Hosted integration](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46955274711) · [Hosted Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/46955690356)
+- Signed Chromium initially transferred 204,860 encoded JavaScript and CSS bytes against 513,247 for released M16. The matched 2-, 8- and 13-promotion weekly publication counts, rows and response bytes were identical within each pair. Opening the retained Roster through Back used zero additional requests. The 65-second idle samples recorded zero network requests. The 164 actual captures include the reviewed 320 px contrast and label corrections. [Comparison and screenshots](../milestone-17-evidence/README.md)
+- Draft PR #159 carries the handover for independent acceptance. The application uses the released M16 schema and rollback build. Safari, physical iPhone and actual billed Neon remain separate acceptance activities.
+
+
+## 2026-12-02 — Independent assessment and Promoter's Cut planning checkpoint
+- Reviewed M17 candidate f110b26846b8b899e596d952fde4b39091f90d5c and evidence tip ce0d2f8a76acaa01f82995fd8f4fe68af5da4756. Independent score 7.6 vs 5.9, conditional release. Authentic Genesis ownership filter bug, unreadable actionable Backstage replies, and hosted run 46958252633 52-week AI programme news timeout are open. PC0 checklist captures these and targeted usability, fairness and rating precision findings.
+- Created successor roadmap and phase briefs covering creative recommendations and future-proof design direction. Active PC0 remains PR #159; PC1–5 queued. Replaced stale start prompt with shared cross-workspace protocol, concise CURRENT and explicit checklist updates at pushed checkpoints. No app code, tests, migrations or production changes in this planning commit; next action reproduce authentic claim and fix partner eligibility.
+
+## 2026-12-02 — PC0A active-controller correction
+
+- Parent `174de215633ca76a297084b8d16c171123fb5989`. Original main `039a76481412df289704a5710d1622dc20f74fec`, seed 20261019, exported and imported 643 wrestlers and 13 promotions. An actual signed claim succeeded then talent sharing returned HTTP 400. Active controls, memberships and promotions now determine eligibility in the shared reader and exact partnership predicate. The persisted management flags remain AI.
+- The signed Genesis smoke passed (one case, zero skips), including the one-owner and two-owner desks, denied wrong-World and AI-company access, and revocation. Three PostgreSQL Forbidden Door/media cases passed. Replayed all 190 migrations with the hosted repeats. This change needs no migration. Next is the authentic end-to-end partnership settlement and PC0B query investigation.
+
+## 2026-12-02 — PC0B bound certified Programme news
+
+- Parent SHA 899c207e5977bc674aeda6a00586931f0296d4a5. The authentic 13-promotion baseline reached 156 weeks locally. Under the existing 20-second statement ceiling it did not reproduce the hosted timeout, but the Week 13 plan invoked the completed-show index 12,250 times. The week-first lateral lookups reuse existing indexes and keep the same one-query result and story selection. Authentic matched Year 1 Week 13 changed 87,064 to 1,098 shared buffer hits (49.10 to 0.96 ms); Week 26 changed 206,109 to 283 hits (117.73 to 0.46 ms). These timings are single local samples under varying concurrent load.
+- Five focused PostgreSQL cases and the stock 52-week replay passed. The replay now checks one completed-show scan at Weeks 13 and 52 and emitted no concurrent-client deprecation. The warning originated in other same-client batches in AI booking and Legends settlement; those and the equivalent news batch are sequential on their existing transaction. No limits, schema or provider policy changed. Exact hosted head remains outstanding.
+
+## 2026-12-02 — PC0A signed Genesis partnership settlement
+
+- Parent SHA cdf1975c261725248dc5fa5a4b6c218a91a93665. One signed Chromium journey passed on a fresh original-main 643/13 export. Two owners joined and claimed via the real endpoints, agreed the loan in Week 1, gave mutual off-week consent in Week 2, and booked a guest promo and match plus two mutually approved supershow slots in Week 3. Both owners could read the certified supershow. The loan consumed one date and posted equal $750 ledger entries. The public challenge settled as delivered. No provider requests.
+- The authentic workflow now runs this browser scenario on a second migrated database and retains the disposable screenshots. Four local widths passed layout checks. Next is PC0C–D and the final candidate gate. No schema change.
+
+## 2026-12-02 — PC0C–D presentation, audience precision and sealed ties
+
+- Parent SHA 847a9662f440f5d1f5794bc2175007b62967553a. Fixed actual signed Backstage reply contrast at its winning CSS rule and kept the 320 px identity and Archive accessible. Native document dialogs close on route changes. The signed picker uses the existing authorised condition/ability projection and portrait path. The booking action rail becomes static when all actions are disabled and clears the dock while active. The guide sends an unscheduled manager to Planner and keeps programmes optional. Advance Week and other consequential controls use keyboard-accessible confirmations.
+- Ratings War uses whole hundredths under the existing traction threshold, 0.30 pairing maximum and 20% individual caps. Each pair transfers the same viewer count in both directions. The report separates pre-transfer ratings, the difference and net transfer. Sealed staff and commercial awards use the existing World-seeded arbitration pattern for true ties. Reversed submissions and retry tests passed; signed terms are untouched.
+- Local typecheck and approved-media build passed. The local unit gate passed 1,369 domain and four toolkit cases with 244 gated skips. A focused 29-case Chromium pass and 25 focused editorial/replay cases passed. The two PostgreSQL market cases passed. Widened gate, signed captures and matched long-run evidence are in progress. No production action or schema change.
+
+## 2026-12-02 — PC0E acceptance evidence and final hosted gate
+
+- Application parent cab2761b030c7186dbb75a7eab84410c4e00c602. Typecheck, media, 1,369 domain, four toolkit and 250 PostgreSQL cases passed locally. The 52-week stock replay kept the 20-second ceiling. Both matched 156-week fixture pairs certified all weeks. The exact application Genesis workflow and eight stock signed runs plus the local first-show and authentic partnership checks passed.
+- The initial integrated app run stopped at Chromium. A locally reproduced picker assertion expected no portraits. The updated regression verifies compact photos or initials and authorised condition values. The locked-capacity signed replay passed after correcting its expectation for a resumed World Lock. Older baseline browser paths retain their native confirmation handling. These adjustments cover the same game flows against the published rules.
+- Signed captures cover four widths. The retained evidence includes Backstage contrast and wrapped actions, the Ratings War tab, the picker, the dock and the authentic joint card. In matched 2/8/13-promotion workload pairs, request and SQL statement counts were equal and publication returned 20 more encoded SQL bytes for the arbitration seed. Full calibration, timings and measurements are in the phase checklist.
+- No migration. The candidate uses the M16 schema and rollback application. The final exact hosted outcome and draft handover are tracked on PR #159. Physical iPhone Safari and installed PWA remain unverified after the WebKit archive returned HTTP 403. Owner release authorisation remains separate.
+
+## 2026-12-02 — PC0E confirm booking recovery in Chromium
+
+- Parent 248ffbc1af99880cbb46cdce4e7b7d286a24f44e. Exact branch-head Genesis passed. The wider Chromium replay reproduced a booking-recovery assertion racing ahead of the asynchronous extension receipt. The test now waits for that visible receipt, then checks the reopened booking control and the exact extension count. Five focused repetitions passed. This checkpoint changes the test and handover only. The application remains cab2761b030c7186dbb75a7eab84410c4e00c602.
+- A deprecation trace of the signed first-show replay isolated an older queued-client read in Legends Vault. The season pipeline is clear of that warning. The final exact hosted rerun is tracked on draft PR #159.
+
+## 2026-12-02 — PC0E stabilise Ratings War navigation across Chromium hosts
+
+- Parent 124c34345f3aacc01134c5fcad1a344adadcefb3. Exact Genesis passed, and hosted run 46993905894 cleared the broad Chromium suite. Earlier hosted Chromium had also caught a Ratings War navigation wrap. Each tab now allocates at least its single-line text width. The test checks all four labels for wrapping and clipping at 320, 390, 430 and 1280 px.
+- Typecheck, approved-media build and 11 focused Chromium tests passed. The static entry graph measured 205,111 compressed JavaScript and CSS bytes. This checkpoint changes navigation CSS and its test. Exact integration and Genesis are tracked on draft PR #159.
+
+## 2026-12-03 — PC0 independent acceptance and authorised release prep
+- Reviewed exact `4d017ac8c075cb41793ff7aeb7005ff110c91d12` hosted integrated and Genesis logs and all five captures. 459 Chromium, 1,369 domain, 4 toolkit, 250 PostgreSQL plus signed journeys and 52-week passed. Three-year hosted job skipped; local matched runs documented. Owner authorised release. Residual deterministic angle language corrected with regression assertions preserving factual outcomes. New exact-head checks required. Production read-only check OPEN Y1W38D1 revision 1251, five COMPLETE runs, no schema changes or cron. No production mutation yet.

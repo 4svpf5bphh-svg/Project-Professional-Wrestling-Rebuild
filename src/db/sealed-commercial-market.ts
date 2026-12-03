@@ -1,3 +1,4 @@
+import {compareCommercialTie} from "../domain/commercial-ai-market.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import type {CommercialKind} from "../domain/commercial-offers.js";
 import type {SqlRows} from "./world-operations.js";
@@ -15,9 +16,9 @@ export async function settleSealedCommercialOffers(
  const index=(year-1)*52+week-1;
  const pending=await tx.query<{offer_id:string;promotion_id:string;kind:CommercialKind;
   offer_code:string;weekly_income:string;reach_increase:number;term_weeks:number;
-  airing_day:number|null;airing_hour:number|null;mandate_target:number|null;audience_fit:number;eligible:boolean}>(`
+  airing_day:number|null;airing_hour:number|null;mandate_target:number|null;audience_fit:number;eligible:boolean;world_seed:string}>(`
   SELECT b.offer_id,b.promotion_id,b.kind,b.offer_code,b.agreed_income AS weekly_income,
-   b.reach_increase,b.term_weeks,b.airing_day,b.airing_hour,b.audience_fit,b.mandate_target,
+   b.reach_increase,b.term_weeks,b.airing_day,b.airing_hour,b.audience_fit,b.mandate_target,w.seed::text AS world_seed,
    (b.week_index=$2 AND p.lifecycle='ACTIVE'
    AND EXISTS(SELECT FROM ppw_promotion_controls c
     JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'
@@ -31,16 +32,21 @@ export async function settleSealedCommercialOffers(
      AND d.show_day<>b.airing_day
      AND ${weekDateRangeSql("d","$2+1","$2+b.term_weeks")}))) AS eligible
   FROM ppw_sealed_commercial_offers b
+  JOIN ppw_worlds w ON w.world_id=b.world_id
   LEFT JOIN ppw_promotions p ON p.world_id=b.world_id AND p.promotion_id=b.promotion_id
   WHERE b.world_id=$1 AND b.status='PENDING' AND b.week_index<=$2
-  ORDER BY b.offer_code,b.audience_fit DESC,b.promotion_id COLLATE "C" LIMIT 129`,[worldId,index]);
+  ORDER BY b.offer_code,b.audience_fit DESC LIMIT 129`,[worldId,index]);
  if(!pending.length)return;
  if(pending.length>128)throw new Error("Commercial bid batch exceeded");
- const awards=pending.filter(offer=>{
-  if(!offer.eligible||taken.has(offer.offer_code))return false;
+ const context={worldId,worldSeed:pending[0]!.world_seed,year,week};
+ const ranked=pending.filter(offer=>offer.eligible).sort((a,b)=>
+  a.offer_code.localeCompare(b.offer_code)||b.audience_fit-a.audience_fit||
+  compareCommercialTie(context,a.offer_code,a.promotion_id,b.promotion_id));
+ const awards=ranked.filter(offer=>{
+  if(taken.has(offer.offer_code))return false;
   const rival=aiBids.get(offer.offer_code);
   if(rival&&(rival.score>offer.audience_fit||
-   (rival.score===offer.audience_fit&&rival.promotionId<offer.promotion_id)))return false;
+   (rival.score===offer.audience_fit&&compareCommercialTie(context,offer.offer_code,rival.promotionId,offer.promotion_id)<0)))return false;
   taken.add(offer.offer_code);
   return true;
  });

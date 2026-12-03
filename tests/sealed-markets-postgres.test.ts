@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {randomUUID} from "node:crypto";
+import {createHash,randomUUID} from "node:crypto";
 import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
@@ -8,6 +8,7 @@ import {hireWorldStaff} from "../src/db/staff-employment.js";
 import {worldStaff} from "../src/domain/world-staff.js";
 import {signCommercialDeal} from "../src/db/commercial-deals.js";
 import {settleCommercialWorldWeek} from "../src/db/weekly-commercial-settlement.js";
+import {settleSealedCommercialOffers} from "../src/db/sealed-commercial-market.js";
 import {settleSealedStaffOffers} from "../src/db/sealed-staff-market.js";
 import {readPlayerWorldOverview} from "../src/db/player-world-overview.js";
 import {dismissResolvedOfferAttention} from "../src/db/player-attention-dismissals.js";
@@ -141,5 +142,63 @@ test("exclusive staff, broadcaster and sponsor awards are sealed, private, repla
     });
    }
   }
+ }finally{await db.close();}
+});
+
+test("exact sealed terms use seeded promotion priority in either submission order",{
+ skip:!url?"No disposable PostgreSQL":false
+},async()=>{
+ const db=postgresPool(url!,1),worldId="sealed-exact-tie",seed=8213,week=4;
+ const staff=worldStaff(seed).find(member=>member.role==="ROAD_AGENT")!;
+ const offer="SPONSOR_LOCAL";
+ const rank=(kind:string,item:string,promotionId:string)=>createHash("sha256").update(JSON.stringify([
+  "ppw-sealed-market-v1",worldId,String(seed),1,week,kind,item,promotionId,
+ ])).digest("hex");
+ // Find two promotion IDs where the same seeded contender beats lexical order for both items.
+ const alphabetical="a";
+ const later=Array.from({length:64},(_,i)=>"z-"+i).find(id=>
+  rank("STAFF",staff.staffId,id)<rank("STAFF",staff.staffId,alphabetical)&&
+  rank("COMMERCIAL",offer,id)<rank("COMMERCIAL",offer,alphabetical));
+ assert.ok(later);
+ const competitors=[alphabetical,later];
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:worldId,name:"Exact market tie",seed,rulesetVersion:"test"});
+   for(const id of competitors){
+    const playerId=worldId+id;
+    await addPromotion(tx,worldId,{id,name:id,tier:"LOCAL"});
+    await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[playerId]);
+    await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,playerId]);
+    await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id) VALUES($1,$2,$3)",[worldId,playerId,id]);
+   }
+   await tx.query("UPDATE ppw_promotions SET cash=1000000,weekly_sponsor_income=1000 WHERE world_id=$1",[worldId]);
+   for(const order of [competitors,[...competitors].reverse()]){
+    await tx.query("SAVEPOINT exact_tie",[]);
+    for(const id of order){
+     await tx.query(`
+      INSERT INTO ppw_sealed_staff_offers(world_id,offer_id,promotion_id,player_id,
+       staff_id,staff_name,role,weekly_salary,term_weeks,week_index,morale)
+      VALUES($1,$2,$2,$3,$4,$6,'ROAD_AGENT',$5,52,3,50)`,
+      [worldId,id,worldId+id,staff.staffId,staff.weeklySalary,staff.name]);
+     await tx.query(`
+      INSERT INTO ppw_sealed_commercial_offers(world_id,offer_id,promotion_id,player_id,
+       kind,offer_code,agreed_income,reach_increase,term_weeks,audience_fit,week_index)
+      VALUES($1,$2,$2,$3,'SPONSOR',$4,1500,0,13,50,3)`,[worldId,id,worldId+id,offer]);
+    }
+    await settleSealedStaffOffers(tx,worldId,1,week);
+    // Tie against the best AI score uses the same item/promotion key.
+    await settleSealedCommercialOffers(tx,worldId,1,week,new Set(),new Map([[offer,{score:50,promotionId:"a"}]]));
+    for(const table of ["ppw_staff_employments","ppw_commercial_deals"]){
+     assert.deepEqual(await tx.query("SELECT promotion_id FROM "+table+" WHERE world_id=$1",[worldId]),[{promotion_id:later}]);
+    }
+    await tx.query("ROLLBACK TO SAVEPOINT exact_tie",[]);
+    await tx.query("RELEASE SAVEPOINT exact_tie",[]);
+   }
+   await tx.query("DELETE FROM ppw_promotion_controls WHERE world_id=$1",[worldId]);
+   await tx.query("DELETE FROM ppw_memberships WHERE world_id=$1",[worldId]);
+   await tx.query("DELETE FROM ppw_promotions WHERE world_id=$1",[worldId]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id=ANY($1::text[])",[competitors.map(id=>worldId+id)]);
+   await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[worldId]);
+  });
  }finally{await db.close();}
 });

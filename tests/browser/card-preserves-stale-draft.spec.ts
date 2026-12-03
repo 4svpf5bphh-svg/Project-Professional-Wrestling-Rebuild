@@ -102,3 +102,76 @@ for(const conflicting of [false,true]){
    .locator(".ppw-winner-choice").nth(1)).toHaveAttribute("aria-pressed","true");
  });
 }
+
+test("Book opens a sole current card and confirmation retry retains the saved show",async({page})=>{
+ let revision=4,saved={...baseMatch},ready=false;
+ const calls:string[]=[];
+ const confirmationIds:string[]=[];
+ const saveIds:string[]=[];
+ await page.route("**/api/session",route=>route.fulfill({json:session}));
+ await page.route("**/api/card",async route=>{
+  const input=route.request().postDataJSON();
+  calls.push(input.method);
+  if(input.method==="overview")return route.fulfill({json:overview});
+  if(input.method==="planner")return route.fulfill({json:planner});
+  if(input.method==="load")return route.fulfill({json:{
+   showId:"weekly",year:1,week:5,worldRevision:revision,canEdit:true,ready,day:5,
+   venueId:"arena",showName:"Weekly show",promotionName:"Independent",
+   championships:[],programmes:[],programmeLinks:[],bookingClass:"REGULAR",
+   selectedPeople:[{personId:"alice",name:"Alice",division:"MEN"},{personId:"bob",name:"Bob",division:"MEN"}],
+   slots:[{slotId:"main",kind:"MATCH",position:0,payload:saved}],
+  }});
+  if(input.method==="save"){
+   saveIds.push(input.requestId);
+   saved=input.matches[0].payload;
+   return route.fulfill({json:{status:"APPLIED",revision:++revision,result:{showId:"weekly"}}});
+  }
+  if(input.method==="ready"){
+   expect(input.expectedRevision).toBe(5);
+   confirmationIds.push(input.requestId);
+   if(confirmationIds.length===1)return route.abort("connectionreset");
+   ready=true;
+   return route.fulfill({json:{status:"REPLAYED",revision:++revision,result:{showId:"weekly"}}});
+  }
+  throw new Error("Unexpected request "+input.method);
+ });
+ await page.goto("/#/home");
+ await page.getByRole("link",{name:"Book",exact:true}).click();
+ await expect(page).toHaveURL(/#\/card$/);
+ await expect(page.getByRole("heading",{name:"The Card"})).toBeVisible();
+ await page.locator(".ppw-card-bar .ppw-expand").first().click();
+ const editor=page.getByRole("dialog",{name:"Edit match"});
+ await editor.locator(".ppw-winner-choice").nth(1).click();
+ await editor.getByRole("button",{name:"Close card editor"}).click();
+ await page.getByRole("button",{name:"Save & confirm show"}).click();
+ await expect(page.locator(".ppw-save-error")).toContainText("Draft saved.");
+ expect(saved.scriptedWinnerSide).toEqual("B");
+ await page.getByRole("button",{name:"Confirm show",exact:true}).click();
+ await expect(page.getByRole("button",{name:"Confirmed",exact:true})).toBeDisabled();
+ await expect(page.getByRole("button",{name:"Save card",exact:true})).toBeDisabled();
+ expect(saveIds).toHaveLength(1);
+ expect(confirmationIds).toEqual([confirmationIds[0],confirmationIds[0]]);
+ expect(calls.slice(-5)).toEqual(["save","load","ready","ready","load"]);
+ await page.getByRole("button",{name:"← Back"}).click();
+ await expect(page).toHaveURL(/#\/home$/);
+});
+
+test("Book offers both current events and preserves explicit future planning",async({page})=>{
+ const current=planner.weeks[0]!;
+ await page.route("**/api/session",route=>route.fulfill({json:session}));
+ await page.route("**/api/card",async route=>{
+  const {method}=route.request().postDataJSON();
+  if(method==="overview")return route.fulfill({json:overview});
+  expect(method).toEqual("planner");
+  return route.fulfill({json:{...planner,weeks:[{...current,shows:[
+   ...current.shows,{...current.shows[0],draftId:"ppv",showName:"The Long Championship Spectacular",
+    bookingClass:"PREMIUM",eventType:"MAJOR"},
+  ]},{...current,offset:1,week:6,shows:[]}]}});
+ });
+ await page.goto("/#/home");
+ await page.getByRole("link",{name:"Book",exact:true}).click();
+ await expect(page).toHaveURL(/#\/book$/);
+ await expect(page.getByRole("heading",{name:"Choose this week’s event"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Edit card"})).toHaveCount(2);
+ await expect(page.getByRole("heading",{name:"Year 1 · Week 6"})).toBeVisible();
+});

@@ -1,3 +1,4 @@
+import {seededPromotionRank} from "../domain/resource-arbitration.js";
 import type {StaffRole} from "../domain/world-staff.js";
 import type {SqlRows} from "./world-operations.js";
 
@@ -18,9 +19,9 @@ export async function settleSealedStaffOffers(tx:SqlRows,worldId:string,year:num
  // Run once in the certified rollover after payroll and staff expiry.
  // Terms and offer results are only loaded for this World's pending bid batch.
  const pending=await tx.query<{offer_id:string;promotion_id:string;staff_id:string;
-  role:StaffRole;weekly_salary:number;term_weeks:number;morale:number;eligible:boolean}>(`
+  role:StaffRole;weekly_salary:number;term_weeks:number;morale:number;eligible:boolean;world_seed:string}>(`
   SELECT b.offer_id,b.promotion_id,b.staff_id,b.role,b.weekly_salary::integer,
-   b.term_weeks,b.morale,(b.week_index=$2 AND p.lifecycle='ACTIVE'
+   b.term_weeks,b.morale,w.seed::text AS world_seed,(b.week_index=$2 AND p.lifecycle='ACTIVE'
    AND EXISTS(SELECT FROM ppw_promotion_controls c
     JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'
     WHERE c.world_id=b.world_id AND c.promotion_id=b.promotion_id AND c.player_id=b.player_id AND c.active)
@@ -31,15 +32,21 @@ export async function settleSealedStaffOffers(tx:SqlRows,worldId:string,year:num
     WHERE other.world_id=b.world_id AND other.promotion_id=b.promotion_id
      AND other.week_index=b.week_index AND other.status='PENDING')) AS eligible
   FROM ppw_sealed_staff_offers b
+  JOIN ppw_worlds w ON w.world_id=b.world_id
   LEFT JOIN ppw_promotions p ON p.world_id=b.world_id AND p.promotion_id=b.promotion_id
   WHERE b.world_id=$1 AND b.status='PENDING' AND b.week_index<=$2
-  ORDER BY b.staff_id,b.weekly_salary DESC,b.term_weeks DESC,b.promotion_id
+  ORDER BY b.staff_id,b.weekly_salary DESC,b.term_weeks DESC
   LIMIT 129`,[worldId,index]);
  if(!pending.length)return;
  if(pending.length>128)throw new Error("Staff bid batch exceeded");
+ const context={worldId,worldSeed:pending[0]!.world_seed,year,week};
+ const ranked=pending.filter(offer=>offer.eligible).map(offer=>({
+  ...offer,rank:seededPromotionRank("ppw-sealed-market-v1",context,"STAFF",offer.staff_id,offer.promotion_id)
+ })).sort((a,b)=>a.staff_id.localeCompare(b.staff_id)||b.weekly_salary-a.weekly_salary||
+  b.term_weeks-a.term_weeks||a.rank.localeCompare(b.rank));
  const winners=new Set<string>();
- const awards=pending.filter(offer=>{
-  if(!offer.eligible||winners.has(offer.staff_id))return false;
+ const awards=ranked.filter(offer=>{
+  if(winners.has(offer.staff_id))return false;
   winners.add(offer.staff_id);
   return true;
  });

@@ -39,7 +39,8 @@ function recapCards(recap:WeeklyRecap,options:RecapOptions):RecapCard[]{
   const viewers=s.viewers===null?"":" · "+count.format(s.viewers)+" viewers";
   const clash=(s.opponents??0)>0?" · "+s.opponents+" head-to-head "+
    (s.opponents===1?"rival":"rivals")+(s.ratingChange===null?"":
-    " · "+(s.ratingChange>=0?"+":"")+s.ratingChange.toFixed(2)+" rating points"):"";
+    s.ratingChange===0?" · No net audience transfer":
+    " · "+(s.ratingChange>0?"+":"")+s.ratingChange.toFixed(2)+" rating points transferred"):"";
   return s.name+rating+viewers+clash;
  }),...(television&&options.ratings?{action:{label:"Review ratings",open:options.ratings}}:{})});
  else if(shows.length>1)cards.push({title:"The crowd comparison",lines:[...shows]

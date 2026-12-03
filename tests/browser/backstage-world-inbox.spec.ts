@@ -96,6 +96,9 @@ for(const width of [320,390]){
   await expect(thread).toBeVisible();
   await expect(thread).toHaveCSS("background-color","rgb(16, 35, 52)");
   await expect(thread.locator(".ppw-backstage-phone-header")).toHaveCSS("background-color","rgb(16, 35, 52)");
+  await expect(thread.locator(".ppw-backstage-world-body > strong")).toHaveCSS("color","rgb(237, 246, 255)");
+  const leave=page.getByRole("button",{name:/Leave Backstage/});
+  await expect(leave).toHaveCSS("background-color","rgb(29, 57, 78)");
   await page.getByRole("button",{name:"Back to messages"}).click();
   await openDisclosure(page,".ppw-backstage-secondary");
   await page.getByRole("button",{name:"Free agents",exact:true}).click();

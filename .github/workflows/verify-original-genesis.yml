@@ -7,6 +7,10 @@ on:
       - "src/domain/original-main-fresh-export.ts"
       - "src/domain/original-genesis-projection.ts"
       - "src/db/import-original-genesis.ts"
+      - "src/db/human-promotion-partners.ts"
+      - "src/db/talent-sharing.ts"
+      - "src/db/shared-supershow.ts"
+      - "src/db/strategic-media.ts"
       - "db/migrations/0080_original_roster_affiliations.sql"
       - "src/db/medical-availability.ts"
       - "src/db/legacy-match-scoring.ts"
@@ -34,6 +38,7 @@ on:
       - "tests/original-genesis-postgres.test.ts"
       - "scripts/playtest-genesis.ts"
       - "tests/real-genesis-two-player-smoke.test.ts"
+      - "tests/browser/milestone17-genesis-partnership.spec.ts"
       - "scripts/playtest-resolve-original-ci.ts"
       - "src/db/playtest-preview-readiness.ts"
       - "src/db/reconcile-original-main-genesis.ts"
@@ -78,7 +83,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
       - name: Install original's published dependencies, no build or database
         working-directory: original
         run: npm install --no-audit --no-fund
@@ -139,6 +144,7 @@ jobs:
             psql -h localhost -U ppw_test -d ppw_test \
               -v ON_ERROR_STOP=1 -f "$migration" > /dev/null
           done
+          PGPASSWORD=ppw_test createdb -h localhost -U ppw_test -T ppw_test ppw_m8_genesis
       - name: Import authentic source into disposable World and certify playtest population
         working-directory: rebuild
         env:
@@ -231,3 +237,21 @@ jobs:
           PPW_PLAYTEST_DB_URL: postgresql://ppw_test:ppw_test@localhost:5432/ppw_test
           SOURCE_FILE: ${{ runner.temp }}/fresh-original-main-genesis.json
         run: npx tsx scripts/playtest-resolve-original-ci.ts
+      - name: Play and certify authentic Genesis partnerships with two signed managers
+        working-directory: rebuild
+        env:
+          PPW_M8_DATABASE_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_genesis
+          PPW_PC0_GENESIS: ${{ runner.temp }}/fresh-original-main-genesis.json
+          PPW_M8_EVIDENCE: ${{ runner.temp }}/ppw-genesis-partnership
+          PPW_M8_REDUCED_MOTION: '1'
+        run: |
+          npm run web:build
+          npx playwright install chromium
+          node scripts/ppw.mjs playtest milestone17-genesis-partnership.spec.ts
+      - name: Retain signed Genesis partnership captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ppw-genesis-partnership
+          path: ${{ runner.temp }}/ppw-genesis-partnership/*.png
+          if-no-files-found: ignore

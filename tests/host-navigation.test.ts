@@ -26,7 +26,7 @@ test("Admin is a private route protected by the host",()=>{
 test("direct tabs and More reach every desk, including back- and forward-compatible routes",async()=>{
  const {HOST_PRIMARY_NAV,HOST_MORE_GROUPS,navTabForSection}=await import("../src/web/host-navigation.js");
  assert.deepEqual(HOST_PRIMARY_NAV.map(tab=>[tab.label,tab.landing]),[
-  ["Home","home"],["Book","planner"],["Roster","roster"],["World","industry"],
+  ["Home","home"],["Book","book"],["Roster","roster"],["World","industry"],
  ]);
  const destinations=HOST_MORE_GROUPS.flatMap(group=>group.destinations.map(([section])=>section));
  assert.equal(destinations.length,new Set(destinations).size);

@@ -1,3 +1,4 @@
+import {confirmAction} from "./confirm-action.js";
 /** Pre-show Gorilla clipboard. It never opens a second live booking deadline. */
 import type {readGorillaWorkspace} from "../db/gorilla-workspace.js";
 import {MAX_GORILLA_AUDIBLES,type GorillaAudible,
@@ -50,8 +51,10 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
  };
  const isDirty=(id:string)=>edits.has(id)&&snapshot(edits.get(id)!)!==baselines.get(id);
  const anyDirty=()=>[...edits.keys()].some(isDirty);
- const goBack=()=>{
-  if(anyDirty()&&!window.confirm("Leave Gorilla Position? Your unsaved show instructions will be lost."))return;
+ const goBack=async()=>{
+  if(anyDirty()&&!await confirmAction("Leaving Gorilla Position will discard your unsaved show instructions.",
+   {title:"Leave Gorilla Position?",confirm:"Leave Gorilla Position",destructive:true}))return;
+  if(!root.isConnected)return;
   port.back();
  };
  async function reload(selected="",preserveOther=false):Promise<boolean>{
@@ -135,8 +138,10 @@ export function mountGorillaDesk(root:HTMLElement,port:GorillaDeskPort){
   if(!port.showId)root.append(strip);
   if(anyDirty())root.append(el("p","ppw-gorilla-unsaved",
    "Unsaved production notes. Changes take effect only after you save them before World Lock."));
-  const refresh=btn("Refresh clipboard",()=>{
-   if(anyDirty()&&!window.confirm("Discard unsaved Gorilla changes and reload the World clipboard?"))return;
+  const refresh=btn("Refresh clipboard",async()=>{
+   if(anyDirty()&&!await confirmAction("Reloading the World clipboard will discard your unsaved instructions.",
+    {title:"Refresh the clipboard?",confirm:"Refresh clipboard",destructive:true}))return;
+   if(!root.isConnected)return;
    pendingSaves.clear();void reload(showId);
   },busy);
   refresh.classList.add("ppw-gorilla-refresh");

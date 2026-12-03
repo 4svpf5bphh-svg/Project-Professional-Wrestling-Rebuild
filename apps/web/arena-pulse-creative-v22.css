@@ -319,7 +319,8 @@ body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-v22-editor-primary:disabled{
 .ppw-v22-edit-validation{font-size:11px;color:#f3cd86;line-height:1.4;padding:5px 0}
 
 /* Sticky, in-flow action rail leaves enough scroll range for every financial detail and ticket. */
-#game .ppw-card-booking .ppw-save{position:sticky!important;left:auto!important;right:auto!important;bottom:calc(87px + env(safe-area-inset-bottom))!important;transform:none!important;width:100%!important;box-sizing:border-box}
+#game .ppw-card-booking .ppw-save{position:sticky!important;left:auto!important;right:auto!important;bottom:calc(86px + env(safe-area-inset-bottom))!important;transform:none!important;width:100%!important;box-sizing:border-box}
+#game .ppw-card-booking .ppw-save:not(:has(button:enabled)){position:static!important}
 #game .ppw-card-booking{padding-bottom:14px!important;scroll-padding-bottom:175px}
 #game .ppw-card-booking :is(.ppw-card,.ppw-card-appearance-cost,.ppw-card-box-office){scroll-margin-bottom:170px;scroll-margin-top:15px}
 body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-check input[type=checkbox]{min-height:18px!important;width:18px!important;height:18px!important;flex:0 0 18px}

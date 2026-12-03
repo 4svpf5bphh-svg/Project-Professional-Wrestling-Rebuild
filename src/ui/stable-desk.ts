@@ -1,3 +1,4 @@
+import {confirmAction} from "./confirm-action.js";
 import {talentWorkspaceFrame} from "./talent-workspace-frame.js";
 /** Mobile faction desk from original PPW, not a tag-team editor.
  * Certified authored membership decisions settle automatically at World resolution.
@@ -146,10 +147,10 @@ export function mountStableDesk(root:HTMLElement,port:StableDeskPort,onBack?:()=
      "Joined W"+(member.joinedWeekIndex%52+1)+" · "+departure));
    }
    card.append(history);
-   card.append(btn("Disband faction",()=>{
+   card.append(btn("Disband faction",async()=>{
     // Confirmation belongs to the human author; never allow accidental disband.
-    if(typeof window!=="undefined"&&!window.confirm(
-      "Disband "+stable.name+"? This ends every active membership."))return;
+    if(!await confirmAction("Disband "+stable.name+" and end every active membership?",
+     {title:"Disband faction?",confirm:"Disband faction",destructive:true})||!card.isConnected)return;
     void run(()=>port.disband({...request(),stableId:stable.stableId}),
      "Faction disbanded");
    },working||!view.canEdit));

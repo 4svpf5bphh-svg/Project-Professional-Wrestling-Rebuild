@@ -112,7 +112,11 @@ test("320px: a match moves through format, both sides, outcome and named crew br
  await expect(filters.locator(".ppw-talent-chip-row")).toBeHidden();
  await expect(picker.locator(".ppw-wrestler-stats")).toHaveCount(0);
  await expect(picker.locator(".ppw-wrestler-finisher")).toHaveCount(0);
- await expect(picker.locator(".ppw-wrestler-media")).toHaveCount(0);
+ const portraits=picker.locator(".ppw-wrestler-media");
+ await expect(portraits).toHaveCount(2);
+ expect(await portraits.evaluateAll(items=>Math.max(...items.map(item=>item.getBoundingClientRect().width))))
+  .toBeLessThanOrEqual(48);
+ await expect(picker.locator(".ppw-wrestler-booking-stats").filter({hasText:"Fatigue 78"})).toContainText("In-ring 75");
  const candidate=await picker.locator(".ppw-wrestler-card").first().boundingBox();
  expect(candidate?.height).toBeGreaterThanOrEqual(44);
  await openDisclosure(picker,".ppw-booking-picker-filters");

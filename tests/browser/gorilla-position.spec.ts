@@ -114,8 +114,8 @@ test("Gorilla retains edits across show tabs and replays a lost save receipt wit
  await page.getByRole("group",{name:"Exceptional crowd response"}).locator("[data-directive=LET_CROWD_BREATHE]").click();
  await page.getByRole("button",{name:/Bravo/}).click();
  await page.getByRole("group",{name:"Exceptional crowd response"}).locator("[data-directive=RESET_COMMENTARY]").click();
- page.once("dialog",d=>void d.dismiss());
  await page.getByRole("button",{name:"← Staff Office"}).click();
+ await page.getByRole("dialog",{name:"Leave Gorilla Position?"}).getByRole("button",{name:"Cancel"}).click();
  await expect(page.getByRole("heading",{name:"At the curtain"})).toBeVisible();
  await expect(page.getByRole("button",{name:/Alpha/})).toContainText("UNSAVED");
  await page.getByRole("button",{name:/Alpha/}).click();

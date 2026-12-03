@@ -1,5 +1,6 @@
 import type {SportingGoalKind} from "../db/promotion-sporting-goals.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
+import {confirmAction} from "./confirm-action.js";
 import {promotionBrand} from "./broadcast-identity.js";
 import {createPromotionLogo,fictionalPromotionLogoSources} from "./promotion-logo.js";
 import type {readBusinessWorkspace} from "../db/business-workspace.js";
@@ -30,6 +31,7 @@ export interface BusinessPort{
  openResults?(showId:string):void;
  returnToResults?():void;
  openRoster?():void;openContracts?():void;openStaff?():void;
+ openPane?(pane:BusinessRoutePane):void;
  back?():void;
 }
 const el=(tag:string,cls="",content="")=>{
@@ -41,8 +43,9 @@ const button=(label:string,fn:()=>void,disabled=false)=>{
 };
 import {formatDollars as money} from "./money-format.js";
 const tone=(n:number)=>n>=0?"ppw-positive":"ppw-negative";
-const businessRoutes={FINANCES:"finances",COMMERCIAL:"commercials",STANDING:"business-standing",
+export const businessRoutes={OVERVIEW:"business",FINANCES:"finances",COMMERCIAL:"commercials",STANDING:"business-standing",
  EVENTS:"business-events",ACTIVITY:"business-activity",TERRITORIES:"business-territories"} as const;
+type BusinessRoutePane=keyof typeof businessRoutes;
 /** Read-only company balance-sheet and verified event P&L, no invented revenues. */
 export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
  initialPane:"OVERVIEW"|"FINANCES"|"RATINGS"|"COMMERCIAL"|"STANDING"|
@@ -87,9 +90,12 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    " Your weekly TV shows will be fixed to "+weekday+" at "+slotHour+
    ". Move conflicting existing bookings before the agreement starts.":"";
   const mandate=view.commercialOffers.find(o=>o.code===offerCode)?.mandateTarget;
-  if(!window.confirm("Submit this commercial offer?"+schedule+
+  if(!await confirmAction((schedule||
+   "The offer will use the terms shown for this partner.")+
    (mandate?" The 13-week mandate can reduce the guaranteed uplift or end the deal after notice.":"")+
-   (renewal?" The next term starts after the current one ends.":"")))return;
+   (renewal?" The next term starts after the current one ends.":""),{
+    title:"Submit commercial offer?",confirm:"Submit offer",
+   }))return;
   commercialBusy=true;error="";commercialNotice="";draw();
   try{
    const result=await port.signCommercial({offerCode,requestId:crypto.randomUUID(),
@@ -110,8 +116,10 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   const current=view.commercialAgreements.find(x=>x.dealId===dealId);
   if(!current||current.kind!=="BROADCAST"||current.airingDay===chosenBroadcastDay)return;
   const dayName=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][chosenBroadcastDay-1];
-  if(!window.confirm("Request "+dayName+" from your network? The network permits one approved day change per contract."+
-   " Any unsubmitted TV cards will move with the slot and need to be marked ready again."))return;
+  if(!await confirmAction("The network permits one approved day change per contract."+
+   " Any unsubmitted TV cards will move with the slot and need to be marked ready again.",{
+    title:"Request "+dayName+" from your network?",confirm:"Request change",
+   }))return;
   commercialBusy=true;error="";commercialNotice="";draw();
   try{
    const response=await port.requestBroadcastDay({dealId,requestedDay:chosenBroadcastDay,
@@ -140,10 +148,11 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
  async function approveRescue(){
   if(rescueBusy||!rescue||!rescueReceipt||!port.restructure)return;
   const names=rescue.releases.map(p=>p.name).join(", ");
-  if(!window.confirm("Confirm voluntary restructuring for "+view?.name+
-   "? This changes weekly overhead and event cadence, withdraws pending offers"+
+  if(!await confirmAction("This changes weekly overhead and event cadence, withdraws pending offers"+
    (names?", and terminates contracts for "+names:"")+
-   ". Contract settlements are paid immediately. This cannot be undone."))return;
+   ". Contract settlements are paid immediately and the resulting changes are permanent.",{
+    title:"Restructure "+view?.name+"?",confirm:"Confirm restructuring",destructive:true,
+   }))return;
   rescueBusy=true;error="";draw();
   try{
    const outcome=await port.restructure({requestId:rescueReceipt,
@@ -195,6 +204,12 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   if(additional)card.append(el("small","",additional));
   return card;
  }
+ function openPane(next:BusinessRoutePane){
+  if(pane===next)return;
+  if(port.openPane){port.openPane(next);return;}
+  pane=next;
+  draw();
+ }
  function draw(){
   activateWorkspaceRoot(root,"ppw-business");root.replaceChildren();
   const ratingsFocused=pane==="RATINGS";
@@ -220,14 +235,23 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    returnNav.setAttribute("aria-label","Ratings War navigation");
    if(port.returnToResults)
     returnNav.append(button("← Ringside Results",()=>port.returnToResults?.()));
-   returnNav.append(button("← Business",()=>{
-    pane="OVERVIEW";
-    if(["#/business/ratings","#/ratings-war"].includes(window.location.hash))
-     window.history.replaceState(null,"","#/business");
-    draw();
-   }));
+   returnNav.append(button("← Business",()=>openPane("OVERVIEW")));
    root.append(returnNav);
-  }else {root.append(head);const nav=el("nav","ppw-v22-business-tabs");nav.setAttribute("aria-label","Business workspaces");for(const [id,label] of [["FINANCES","Finances"],["EVENTS","Events"],["COMMERCIAL","Deals"]] as const){const control=button(label,()=>{pane=id;window.history.replaceState(null,"","#/"+businessRoutes[id]);draw();});control.setAttribute("aria-current",pane===id?"page":"false");nav.append(control);if(id==="EVENTS"){const box=el("a","ppw-business-action","Box office") as HTMLAnchorElement;box.href="#/planner";nav.append(box);}}root.append(nav);}
+  }else{
+   root.append(head);
+   const nav=el("nav","ppw-v22-business-tabs");
+   nav.setAttribute("aria-label","Business workspaces");
+   for(const [id,label] of [["FINANCES","Finances"],["EVENTS","Events"],["COMMERCIAL","Deals"]] as const){
+    const control=button(label,()=>openPane(id));
+    control.setAttribute("aria-current",pane===id?"page":"false");
+    nav.append(control);
+    if(id==="EVENTS"){
+     const box=el("a","ppw-business-action","Box office") as HTMLAnchorElement;
+     box.href="#/planner";nav.append(box);
+    }
+   }
+   root.append(nav);
+  }
   if(!ratingsFocused&&renaming&&view&&port.renamePromotion){
    const panel=el("section","ppw-business-panel");
    panel.append(el("h2","","Promotion identity"),
@@ -298,11 +322,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     link.onclick=event=>{
      if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
      event.preventDefault();
-     pane=destination;
-     window.history.replaceState(null,"",link.getAttribute("href")!);
-     draw();
-     const heading=root.querySelector("h1");
-     if(heading){heading.tabIndex=-1;heading.focus();}
+     openPane(destination);
     };
     desks.append(link);
    }
@@ -311,11 +331,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   if(pane!=="RATINGS"){
    const nav=el("nav","ppw-business-back-nav");
    nav.setAttribute("aria-label","Business navigation");
-   nav.append(button("← Business",()=>{
-    pane="OVERVIEW";
-    window.history.replaceState(null,"","#/business");
-    draw();
-   }));
+   nav.append(button("← Business",()=>openPane("OVERVIEW")));
    root.append(nav);
   }
   if(pane==="FINANCES"){
@@ -985,7 +1001,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    const compare=el("section","ppw-ratings-war-faceoff");
    compare.setAttribute("aria-label","Certified TV ratings comparison");
    const cards=el("div","ppw-ratings-war-faceoff-scores");
-   const scoreCard=(name:string,rating:number|null,kind:"OWNER"|"RIVAL",showName?:string)=>{
+   const scoreCard=(name:string,rating:number|null,kind:"OWNER"|"RIVAL",showName?:string,transfer?:number|null)=>{
     const tile=el("div","ppw-ratings-war-score");tile.dataset.side=kind;
     const brand=promotionBrand(name);const mark=el("span","ppw-v22-ratings-crest",brand.key==="custom"&&/^[A-Z]{2,5}$/.test(name)?name:brand.mark);mark.setAttribute("aria-hidden","true");
     if(fictionalPromotionLogoSources[brand.key]){const logo=createPromotionLogo(brand.key,90);if(logo){logo.loading="eager";logo.onload=()=>mark.replaceChildren(logo);mark.append(logo);}}tile.append(mark);
@@ -993,12 +1009,14 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      el("strong","ppw-ratings-war-promotion",name),
      el("b","ppw-ratings-war-rating",rating===null?"—":formatTvRating(rating)),
      el("small","",rating===null?"No recent certified TV result":showName??"Household rating"));
+    if(rating!==null&&typeof transfer==="number")
+     tile.append(el("small","ppw-ratings-war-raw","Before transfer · "+formatTvRating(rating-transfer)));
     return tile;
    };
-   cards.append(scoreCard(own?.name??view.name,own?.householdRating??null,"OWNER",own?.showName),
+   cards.append(scoreCard(own?.name??view.name,own?.householdRating??null,"OWNER",own?.showName,own?.ratingsWarChange),
     el("span","ppw-ratings-war-versus","VS"),
     scoreCard(opponent?.name??circuit?.name??"No matched challenger",
-     opponent?.householdRating??null,"RIVAL",opponent?.showName));
+     opponent?.householdRating??null,"RIVAL",opponent?.showName,opponent?.ratingsWarChange));
    if(opponent?.humanManaged)
     cards.lastElementChild?.prepend(el("small","ppw-ratings-war-human-label",
      "HUMAN MANAGER"));
@@ -1006,7 +1024,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    if(own&&opponent){
     const total=own.householdRating+opponent.householdRating;
     if(total>0){const split=el("div","ppw-v22-ratings-split");split.setAttribute("aria-hidden","true");const mine=el("i"),theirs=el("i");mine.style.flex=String(own.householdRating/total);theirs.style.flex=String(opponent.householdRating/total);split.append(mine,theirs);compare.append(split);}
-    const difference=own.householdRating-opponent.householdRating;
+    const difference=Math.round((own.householdRating-opponent.householdRating)*100)/100;
     const score=Math.abs(difference).toFixed(2).replace(/0$/,"");
     compare.append(el("p","ppw-ratings-war-result",difference===0?
      "Latest broadcasts are level on household rating.":
@@ -1033,7 +1051,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      compare.append(el("p","ppw-ratings-war-impact",
       change>0?"YOU GAINED "+formatTvRating(change)+" RATING POINTS IN YOUR AIRTIME BATTLE":
       change<0?"YOU LOST "+formatTvRating(Math.abs(change))+" RATING POINTS IN YOUR AIRTIME BATTLE":
-      "YOUR LATEST AIRTIME BATTLE ENDED EVEN"));
+      "NO NET AUDIENCE TRANSFER FOR YOUR LATEST BROADCAST"));
     }
    }else compare.append(el("p","ppw-ratings-war-result",
     circuit&&!opponent?

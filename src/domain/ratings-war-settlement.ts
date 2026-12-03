@@ -16,7 +16,6 @@ export interface RatingsWarResult{
  opponents:number;change:number;
 }
 const units=(rating:number)=>Math.round(rating*100);
-const centsPerTransfer=10;
 const safe=(x:number)=>Number.isFinite(x);
 const byId=(a:{promotionId:string;showId:string},b:{promotionId:string;showId:string})=>
  a.promotionId.localeCompare(b.promotionId)||a.showId.localeCompare(b.showId);
@@ -26,8 +25,8 @@ const byId=(a:{promotionId:string;showId:string},b:{promotionId:string;showId:st
  * The winner of each on-air pairing may gain up to 0.3 household rating
  * points from the loser, never more than 20% of either side's baseline
  * audience over the entire week. Equal traction means no redistribution.
- * Every tenth transferred is removed from one promotion and awarded to
- * another, keeping World-wide same-slot viewing totals honest.
+ * Transfer whole hundredths of a rating point and the same viewer count
+ * between both broadcasts.
  */
 export function projectRatingsWarWeek(episodes:readonly RatingsWarEpisode[]):RatingsWarResult[]{
  if(episodes.length>128)throw new Error("Ratings War exceeds bounded World promotion population");
@@ -47,7 +46,7 @@ export function projectRatingsWarWeek(episodes:readonly RatingsWarEpisode[]):Rat
  const ordered=[...episodes].sort(byId);
  const map=new Map(ordered.map(e=>[e.promotionId,{
   episode:e,raw:units(e.householdRating),delta:0,
-  losses:0,gains:0,opponents:0
+  losses:0,gains:0,viewers:e.estimatedViewers,opponents:0
  }]));
  const slots=new Map<string,typeof ordered>();
  for(const e of ordered){
@@ -73,25 +72,21 @@ export function projectRatingsWarWeek(episodes:readonly RatingsWarEpisode[]):Rat
    if(Math.abs(pair.diff)<4)continue;
    const winning=map.get((pair.diff>0?pair.first:pair.second).promotionId)!;
    const losing=map.get((pair.diff>0?pair.second:pair.first).promotionId)!;
-   const loseBudget=Math.max(0,Math.floor(losing.raw*.2/centsPerTransfer))-losing.losses;
-   const gainBudget=Math.max(0,Math.floor(winning.raw*.2/centsPerTransfer))-winning.gains;
-   const transfer=Math.min(3,Math.max(1,Math.ceil(Math.abs(pair.diff)/16)),
-    loseBudget,gainBudget);
+   const loseBudget=Math.max(0,Math.floor(losing.raw/5))-losing.losses;
+   const gainBudget=Math.max(0,Math.floor(winning.raw/5))-winning.gains;
+   const transfer=Math.min(30,10*Math.ceil(Math.abs(pair.diff)/16),loseBudget,gainBudget);
    if(transfer<=0)continue;
    losing.delta-=transfer;losing.losses+=transfer;
    winning.delta+=transfer;winning.gains+=transfer;
+   const viewers=Math.min(losing.viewers,estimateViewersForRating(transfer/100));
+   losing.viewers-=viewers;winning.viewers+=viewers;
   }
  }
  return ordered.map(e=>{
   const result=map.get(e.promotionId)!;
-  const adjusted=result.raw+result.delta*centsPerTransfer;
-  // Preserve the baseline show's existing TV-household-to-viewer model,
-  // rather than inventing new viewers from the rounded displayed rating.
-  const transferViewers=estimateViewersForRating(Math.abs(result.delta)/10)*Math.sign(result.delta);
-  const viewers=Math.max(0,e.estimatedViewers+transferViewers);
   return {showId:e.showId,promotionId:e.promotionId,
-   householdRating:adjusted/100,estimatedViewers:viewers,
+   householdRating:(result.raw+result.delta)/100,estimatedViewers:result.viewers,
    baseRating:e.householdRating,baseViewers:e.estimatedViewers,
-   opponents:result.opponents,change:result.delta/10};
+   opponents:result.opponents,change:result.delta/100};
  });
 }

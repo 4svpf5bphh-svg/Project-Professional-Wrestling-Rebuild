@@ -33,3 +33,7 @@ Skills are short routers, not duplicates of long contracts. Load only relevant s
 
 ## M12–17 cross-workspace continuity
 Follow MASTERPLAN.md, DECISIONS.md, DEVELOPMENT-LOG.md and the active milestone brief. One writer on the active branch; fetch/inspect remote before starting. Update CURRENT and append concise factual checkpoint entries with work and push coherent slices throughout, not only at session end. Use remote HEAD and git log to resolve checkpoint SHA; no self-referential commit hash. See CODEX-START.md. If abruptly interrupted, only remote pushed work is guaranteed available to another account. Never store private audit, raw signed logs, player data or secrets in public repository. Antigravity review deferred until completion of all six milestones; owner/ChatGPT acceptance and standard technical gates at each milestone.
+
+
+## Promoter's Cut continuity (active)
+The successor queue is PROMOTERS-CUT.md and CURRENT.md, with phase-specific checklists. CODEX-START.md now contains the mandatory one-writer, fetch/fast-forward, tested checkpoint and handoff procedure for both workspaces. Historical M12–17 workflow remains valid for tooling and gates; its old queue and independent-review timing are superseded by the new phase sequence. Use exact candidate CI and preserve previous verified evidence, record unresolved steps. No production authority implied.

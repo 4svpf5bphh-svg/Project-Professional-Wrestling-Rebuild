@@ -23,7 +23,10 @@ for(const width of [320,390,430]){
   });
   await page.goto("/#/home");
   await expect(page.locator(".ppw-home-phase-tag")).toBeVisible();
-  await expect(page.getByRole("button",{name:"Notifications · 1 unread item"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Notifications · 3 unread items"})).toBeVisible();
+  const badge=page.locator(".ppw-shell-unread");
+  await expect(badge).toHaveText("3");
+  await expect(badge).toHaveCSS("font-size","10px");
   const before=reads;
   await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
   const profile=page.getByRole("dialog",{name:"Promoter profile"});

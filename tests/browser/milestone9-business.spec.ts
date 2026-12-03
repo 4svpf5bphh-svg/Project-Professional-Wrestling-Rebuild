@@ -127,8 +127,9 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
    };
    const advance=async(week:number)=>{
     await visit("admin");
-    page.once("dialog",dialog=>dialog.accept());
+    if(baseline)page.once("dialog",dialog=>dialog.accept());
     await button(page,"Advance Week").tap();
+    if(!baseline)await page.getByRole("dialog",{name:"Advance the shared World?"}).getByRole("button",{name:"Advance Week",exact:true}).click();
     await expect(page.getByText(/next playable week is ready|Week advanced/i).first()).toBeVisible({timeout:60_000});
     expect(await read("SELECT week FROM ppw_worlds WHERE world_id=$1",[worldId])).toEqual([{week:week+1}]);
    };
@@ -199,8 +200,9 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
     await page.reload();
     await expect(page.getByText("YOUR PAY-PER-VIEW AUDIENCE",{exact:true})).toBeVisible();
     await button(page,"Sponsors").tap();
-    page.once("dialog",dialog=>dialog.accept());
     await button(page,"Sign Jack's Crematorium").tap();
+    await page.getByRole("dialog",{name:"Submit commercial offer?"})
+     .getByRole("button",{name:"Submit offer",exact:true}).tap();
     await expect(page.getByText(/Commercial agreement signed/)).toBeVisible();
     expect(await read(`SELECT offer_code FROM ppw_commercial_deals
      WHERE world_id=$1 AND promotion_id=$2 AND kind='SPONSOR' AND status='ACTIVE'`))

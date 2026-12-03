@@ -78,8 +78,9 @@ for(const width of [320,390]){
   dialog=page.getByRole("dialog",{name:"Edit match"});
   await expect(dialog.getByLabel("Weapon used")).toHaveValue("SCREWDRIVER");
   await expect(dialog.getByLabel("Referee spot")).toHaveValue("REF_BUMP");
-  page.once("dialog",d=>d.accept());
   await dialog.getByRole("button",{name:"Count-out",exact:true}).click();
+  await page.getByRole("dialog",{name:"Change the finish?"})
+   .getByRole("button",{name:"Change finish",exact:true}).click();
   await expect(dialog.getByLabel("Weapon used")).toHaveCount(0);
   await expect(dialog.getByLabel("Referee spot")).toHaveCount(0);
   await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();

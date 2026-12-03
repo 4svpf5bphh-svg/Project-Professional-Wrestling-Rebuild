@@ -1,18 +1,14 @@
+import {clearLegendRevealPortal} from "../ui/legend-reveal-portal.js";
 import {mountPlanner,type PlannerPort} from "../ui/show-planner.js";
-import {mountWorldHome,type WorldHomePort} from "../ui/world-home.js";
-import "../ui/world-home.css";
-import {mountWorldCalendar,type CalendarPort} from "../ui/world-calendar.js";
-import "../ui/world-calendar.css";
-import "../ui/show-planner.css";
+import type {CalendarPort} from "../ui/world-calendar.js";
 import type {CardEditorPort} from "../ui/card-editor.js";
-// Keep the original stylesheet cascade in the shell while deferring the
-// large authoring engine until a manager opens an actual booked show.
-import "../ui/choice-dialog.css";
-import "../ui/booking-room.css";
 import {createCardClient,type CardSessionScope} from "./card-client.js";
-import type {PlayerWorldOverview} from "../db/player-world-overview.js";
-import {plannerCardHash,hostSectionHash,type HostSection,type ContractFocus,
- type HomeAttentionFocus,legendsVaultHash} from "./host-navigation.js";
+import {plannerCardHash,hostSectionHash,type HostSection,type ContractFocus} from "./host-navigation.js";
+import {consumeBackstageRecruitmentFocus,consumeContractFocus,consumeProgrammeBookingFocus,
+ openFocusedContracts,queueBackstageRecruitmentFocus,queueBackstageRivalryFocus,
+ queueBackstageStoryFocus,queueBookingFocus,queueProgrammeBookingFocus,
+ queueTitleChallengeFocus,setProgrammeFocus,type FocusedBookingWrestler,type TitleChallengeFocus}
+ from "./workspace-focus.js";
 import type {ResultsNavigation} from "../ui/show-results.js";
 import type {PremiumPressView} from "../ui/premium-press-screen.js";
 import type {CompletedShowView} from "../db/show-results-view.js";
@@ -24,181 +20,57 @@ import {mountTournamentDesk,type TournamentPort} from "../ui/tournament-desk.js"
 import {mountTagTeamDesk,type TagTeamPort} from "../ui/tag-team-desk.js";
 import {mountContractDesk,type ContractDeskPort} from "../ui/contract-desk.js";
 import {mountRosterMarket,type RosterMarketPort} from "../ui/roster-market.js";
-import {mountCareerDesk} from "../ui/career-desk.js";
-import {mountBusinessDesk,type BusinessPort} from "../ui/business-desk.js";
-import {mountKayfabeDesk} from "../ui/kayfabe-desk.js";
-import {mountAchievementDesk,type TrophyRoomView} from "../ui/achievements-desk.js";
+import {businessRoutes,mountBusinessDesk,type BusinessPort} from "../ui/business-desk.js";
+import type {TrophyRoomView} from "../ui/achievements-desk.js";
 import {mountStaffDesk,type StaffPort} from "../ui/staff-desk.js";
 import {mountIndustryWorldHub,type IndustryHubPort} from "../ui/industry-world-hub.js";
-import "../ui/industry-world-hub.css";
-import "../ui/legends-vault.css";
-import "../ui/legend-reveal-ceremony.css";
-import {drawLegendAlbum,clearLegendRevealPortal,type LegendsVaultView,type LegendAlbumState} from "../ui/legends-vault.js";
-import "../ui/staff-desk.css";
-import "../ui/gorilla-desk.css";
-import "../ui/business-desk.css";
+import {drawLegendAlbum,type LegendsVaultView,type LegendAlbumState} from "../ui/legends-vault.js";
 import type {DirectoryFilter,DirectoryView} from "../db/wrestler-directory.js";
-import "../ui/roster-market.css";
-import "../ui/wrestler-card.css";
 import {mountWrestlerProfile,type WrestlerProfilePort} from "../ui/wrestler-profile.js";
-import "../ui/wrestler-profile.css";
 import {mountWorkingConnections,type WorkingConnectionsPort} from "../ui/working-connections.js";
-import {mountPersonaDesk,type PersonaDeskPort} from "../ui/persona-desk.js";
-import "../ui/persona-desk.css";
-import "../ui/working-connections.css";
-import "../ui/stable-desk.css";
-import "../ui/championship-desk.css";
-import "../ui/tag-team-desk.css";
-import "../ui/contract-desk.css";
-import "../ui/programme-desk.css";
-import "../ui/results-archive.css";
-import "../ui/card-editor.css";
-import "../ui/talent-filter-controls.css";
+import type {PersonaDeskPort} from "../ui/persona-desk.js";
 import {activateWorkspaceRoot} from "../ui/workspace-root.js";
 import {cinematicScope} from "../ui/cinematic-player.js";
 type Scope=CardSessionScope;
-async function mountCardEditor(root:HTMLElement,port:CardEditorPort){
- const loading=document.createElement("p");
- loading.className="ppw-access-loading";loading.setAttribute("role","status");
- loading.textContent="Opening your show card…";root.replaceChildren(loading);
- try{
-  const {mountCardEditor:mount}=await import("../ui/card-editor.js");
-  if(loading.isConnected&&loading.parentElement===root)return mount(root,port);
- }catch{
-  if(loading.isConnected&&loading.parentElement===root){
-   loading.textContent="The booking editor could not open. Reload the page to retry.";
-   loading.setAttribute("role","alert");
+function deferredWorkspace<Args extends unknown[],Result>(
+ label:string,load:()=>Promise<(root:HTMLElement,...args:Args)=>Result>,
+){
+ return async (root:HTMLElement,...args:Args)=>{
+  const loading=document.createElement("p");
+  loading.className="ppw-access-loading";loading.setAttribute("role","status");
+  loading.textContent="Opening "+label+"…";root.replaceChildren(loading);
+  try{
+   const mount=await load();
+   if(loading.isConnected&&loading.parentElement===root)return mount(root,...args);
+  }catch{
+   if(loading.isConnected&&loading.parentElement===root){
+    loading.textContent="Could not open "+label+". Check the connection and try again.";
+    loading.setAttribute("role","alert");
+    const retry=document.createElement("button");
+    retry.type="button";retry.className="ppw-access-button";retry.textContent="Reload PPW";
+    retry.onclick=()=>location.reload();root.append(retry);
+   }
   }
- }
+ };
 }
+const mountCardEditor=deferredWorkspace("the show card",
+ async()=>(await import("../ui/card-editor.js")).mountCardEditor);
+const mountPersonaDesk=deferredWorkspace("Backstage",
+ async()=>(await import("../ui/persona-desk.js")).mountPersonaDesk);
+const mountKayfabeDesk=deferredWorkspace("your presentation collection",
+ async()=>(await import("../ui/kayfabe-desk.js")).mountKayfabeDesk);
+const mountAchievementDesk=deferredWorkspace("the Trophy Room",
+ async()=>(await import("../ui/achievements-desk.js")).mountAchievementDesk);
+const mountCareerDesk=deferredWorkspace("Career Development",
+ async()=>(await import("../ui/career-desk.js")).mountCareerDesk);
+const mountWorldCalendar=deferredWorkspace("the Show Calendar",
+ async()=>(await import("../ui/world-calendar.js")).mountWorldCalendar);
 // The Results → Ratings War handoff is a one-use local navigation context.
 // No completed-show ID or private user detail is placed into the URL.
 type ResultsRatingsOrigin={worldId:string;promotionId:string;showId:string;
  onBack?:()=>void;historyRoute?:boolean};
 let pendingResultsRatingsOrigin:ResultsRatingsOrigin|null=null;
-// Ephemeral next-route focus; never expose player or wrestler IDs in a URL.
-let pendingProgrammeFocusPersonId:string|null=null;
-// Keep a booker-approved two-person idea private to this browser session,
-// and consume it exactly once for the same World and promotion.
-type BackstageRivalryFocus={worldId:string;promotionId:string;
- personId:string;opponentId:string};
-let pendingBackstageRivalryFocus:BackstageRivalryFocus|null=null;
-/** An earned story reply opens exactly the Programme that produced it.
- * One-use and promotion-scoped; no public hash identity and no new query.
- */
-type ProgrammeDeskFocus={worldId:string;promotionId:string;programmeId:string;lane?:"PLAN"};
-let pendingBackstageStoryFocus:ProgrammeDeskFocus|null=null;
 let pendingChampionshipLineage:{worldId:string;promotionId:string;championshipId:string}|null=null;
-export function queueBackstageStoryFocus(focus:ProgrammeDeskFocus){
- if(![focus.worldId,focus.promotionId,focus.programmeId].every(x=>
-  typeof x==="string"&&x.length>0&&x.length<=200))return;
- pendingBackstageStoryFocus=focus;
-}
-export function consumeBackstageStoryFocus(worldId:string,promotionId:string){
- const focus=pendingBackstageStoryFocus;
- pendingBackstageStoryFocus=null;
- return focus&&focus.worldId===worldId&&focus.promotionId===promotionId?focus:null;
-}
-let pendingContractFocus:{worldId:string;promotionId:string;personId:string}|null=null;
-function openFocusedContracts(scope:Scope,personId?:string){
- pendingContractFocus=personId?{worldId:scope.worldId,promotionId:scope.promotionId,personId}:null;
- window.location.hash=hostSectionHash("contracts");
-}
-/** A single private route handoff to the *existing* recruitment editor.
- * No wrestler ID in a public hash or localStorage; consume only for the
- * exact World and promotion. Server verifies person and offer eligibility.
- */
-type BackstageRecruitmentFocus={worldId:string;promotionId:string;
- personId:string;name:string};
-let pendingBackstageRecruitmentFocus:BackstageRecruitmentFocus|null=null;
-export function queueBackstageRecruitmentFocus(focus:BackstageRecruitmentFocus){
- if(![focus.worldId,focus.promotionId,focus.personId,focus.name].every(
-  x=>typeof x==="string"&&!!x&&x.length<=200))return;
- pendingBackstageRecruitmentFocus=focus;
-}
-export function consumeBackstageRecruitmentFocus(worldId:string,promotionId:string){
- const focus=pendingBackstageRecruitmentFocus;
- pendingBackstageRecruitmentFocus=null;
- return focus&&focus.worldId===worldId&&focus.promotionId===promotionId?focus:null;
-}
-export function queueBackstageRivalryFocus(focus:BackstageRivalryFocus){
- if(!focus.worldId||!focus.promotionId||!focus.personId||!focus.opponentId||
-  focus.personId===focus.opponentId) return;
- pendingProgrammeFocusPersonId=null;
- pendingBackstageRivalryFocus=focus;
-}
-export function consumeBackstageRivalryFocus(worldId:string,promotionId:string){
- const focus=pendingBackstageRivalryFocus;
- pendingBackstageRivalryFocus=null;
- return focus&&focus.worldId===worldId&&focus.promotionId===promotionId?focus:null;
-}
-/** A Programme → Planner click is a real host navigation, not a silent
- * view swap that leaves the browser on #/programmes. Keep the optional
- * story focus private and one-use, scoped to exactly one manager's company.
- * Planner still discovers a real editable show; no draft is fabricated.
- */
-export type ProgrammeBookingFocus={worldId:string;promotionId:string;
- programmeId:string;ideaKind?:string;
- blueprintBeat?:{blueprintId:string;beatId:string};
- bookedDraft?:{draftId:string;year:number;week:number}};
-let pendingProgrammeBookingFocus:ProgrammeBookingFocus|null=null;
-export function queueProgrammeBookingFocus(focus:ProgrammeBookingFocus){
- if(![focus.worldId,focus.promotionId,focus.programmeId]
-  .every(x=>typeof x==="string"&&x.trim().length>0&&x.length<=200))return;
- if(focus.blueprintBeat&&![focus.blueprintBeat.blueprintId,focus.blueprintBeat.beatId]
-  .every(x=>typeof x==="string"&&x.trim().length>0&&x.length<=80))return;
- if(focus.bookedDraft&&(
-  typeof focus.bookedDraft.draftId!=="string"||
-  !focus.bookedDraft.draftId.trim()||focus.bookedDraft.draftId.length>200||
-  !Number.isSafeInteger(focus.bookedDraft.year)||focus.bookedDraft.year<1||
-  !Number.isSafeInteger(focus.bookedDraft.week)||focus.bookedDraft.week<1||
-  focus.bookedDraft.week>52))return;
- pendingProgrammeBookingFocus=focus;
-}
-export function consumeProgrammeBookingFocus(worldId:string,promotionId:string){
- const pending=pendingProgrammeBookingFocus;
- pendingProgrammeBookingFocus=null;
- return pending&&pending.worldId===worldId&&pending.promotionId===promotionId?
-  pending:null;
-}
-/** One-use, private contender-to-booking route. The selected show must still
- * verify the actual contracted champion, challenger and legal title match.
- */
-export type TitleChallengeFocus={worldId:string;promotionId:string;
- championshipId:string;holderId:string;holderName:string;
- challengerId:string;challengerName:string;source?:"PROMISE"};
-let pendingTitleChallenge:TitleChallengeFocus|null=null;
-export function clearTitleChallengeFocus(){pendingTitleChallenge=null;}
-export function queueTitleChallengeFocus(focus:TitleChallengeFocus){
- if(Object.values(focus).some(x=>typeof x!=="string"||
-  !x.trim()||x.length>200)||focus.holderId===focus.challengerId)return;
- pendingTitleChallenge=focus;
-}
-export function consumeTitleChallengeFocus(worldId:string,promotionId:string):
- Omit<TitleChallengeFocus,"worldId"|"promotionId">|null{
- const focus=pendingTitleChallenge;pendingTitleChallenge=null;
- return focus&&focus.worldId===worldId&&focus.promotionId===promotionId?{
-  championshipId:focus.championshipId,holderId:focus.holderId,
-  holderName:focus.holderName,challengerId:focus.challengerId,
-  challengerName:focus.challengerName,source:focus.source
- }:null;
-}
-// Private, one-use route from a wrestler dossier to a genuine unfinished card.
-// No show ID is guessed and no booking permission is assumed from the dossier.
-export type FocusedBookingWrestler={personId:string;name:string;promiseSlot?:"MATCH"|"ANGLE"};
-let pendingBookingFocus:({worldId:string;promotionId:string}&FocusedBookingWrestler)|null=null;
-export function clearBookingFocus(){pendingBookingFocus=null;}
-export function consumeBookingFocus(worldId:string,promotionId:string):FocusedBookingWrestler|null{
- const focus=pendingBookingFocus;
- pendingBookingFocus=null;
- return focus&&focus.worldId===worldId&&focus.promotionId===promotionId?
-  {personId:focus.personId,name:focus.name,promiseSlot:focus.promiseSlot}:null;
-}
-export function consumeProgrammeFocus():string|null{
- const focus=pendingProgrammeFocusPersonId;
- pendingProgrammeFocusPersonId=null;
- return focus;
-}
 /** HOT TAG's booker-directed next step uses the existing programme desk.
  * Only a one-use local focus changes. Roster authority and any subsequent
  * start/change booking remain on the server's ordinary workflows. */
@@ -206,112 +78,12 @@ function openFocusedProgrammes(root:HTMLElement,scope:Scope,personId:string){
  if(typeof personId!=="string"||!personId.trim()||personId.length>200)return;
  const destination=hostSectionHash("programmes");
  if(window.location.hash===destination){
-  pendingProgrammeFocusPersonId=null;
+  setProgrammeFocus(null);
   mountProgrammePage(root,scope,personId);
  }else{
-  pendingProgrammeFocusPersonId=personId;
+  setProgrammeFocus(personId);
   window.location.hash=destination;
  }
-}
-/** One permanent iPhone-first entrance to every completed workspace.
- * Navigating does not advance simulation or create a new World.
- */
-export function mountWorldHomePage(root:HTMLElement,scope:Scope,
- onNavigate?:(section:HostSection,focus?:HomeAttentionFocus,personId?:string,conversationId?:string)=>void,
- onOverview?:(overview:PlayerWorldOverview|null)=>void,
- manualAdvance?:WorldHomePort["manualAdvance"],
- extendBooking?:WorldHomePort["extendBooking"],
- onWeekPublished?:WorldHomePort["onWeekPublished"],
- openCompletedShow?:(showId:string)=>void,
- openUpcomingShow?:(showId:string)=>void,
- initialOverview?:PlayerWorldOverview,
- openShowtime?:()=>void){
- const call=createCardClient(scope);
- const go=(section:HostSection,fallback:()=>void)=>onNavigate?
-  ()=>onNavigate(section):fallback;
- const port:WorldHomePort={
-  manualAdvance,extendBooking,onWeekPublished,openShowtime,
-  setSharedDarkWeek:fields=>call("setSharedDarkWeek",fields),
-  claimWeeklyKP:()=>call("kpClaimWeek") as Promise<{awarded:number;reason?:string}>,
-  openKayfabe:()=>onNavigate?.("wallet"),
-  openAchievements:()=>onNavigate?.("achievements"),
-  openLegends:()=>{if(typeof window!=="undefined")window.location.hash=legendsVaultHash;},
-  load:async()=>{
-   const latest=await call("overview") as PlayerWorldOverview|null;
-   onOverview?.(latest);
-   return latest;
-  },
-  dismissAttention:attentionId=>call("dismissAttention",{attentionId}),
-  dismissAttentionBatch:attentionIds=>call("dismissAttentionBatch",{attentionIds}),
-  openWrestler:personId=>openWrestlerDossier(root,scope,call,personId),
-  planner:go("planner",()=>mountPlannerPage(root,scope,()=>mountWorldHomePage(root,scope))),
-  programmes:go("programmes",()=>mountProgrammePage(root,scope)),
-  openUpcomingShow,
-  openProgramme:(programmeId,lane)=>{
-   if(onNavigate){
-    queueBackstageStoryFocus({worldId:scope.worldId,promotionId:scope.promotionId,programmeId,lane});
-    onNavigate("programmes");
-   }else mountProgrammePage(root,scope,undefined,undefined,programmeId,undefined,lane);
-  },
-  openContract:personId=>{
-   if(onNavigate)openFocusedContracts(scope,personId);
-   else mountContractDesk(root,contractPort(call,root,scope),
-    ()=>mountWorldHomePage(root,scope),"ATTENTION",personId);
-  },
-  openPromisedBooking:openUpcomingShow?(showId,promise)=>{
-   if(promise.decision==="PROMISE_TITLE_MATCH"){
-    const title=promise.title;
-    if(!title?.holderId||!title.holderName)return;
-    queueTitleChallengeFocus({worldId:scope.worldId,promotionId:scope.promotionId,
-     championshipId:title.id,holderId:title.holderId,holderName:title.holderName,
-     challengerId:promise.personId,challengerName:promise.name,source:"PROMISE"});
-   }else{
-    pendingBookingFocus={worldId:scope.worldId,promotionId:scope.promotionId,
-     personId:promise.personId,name:promise.name,
-     promiseSlot:promise.decision==="PROMISE_SEGMENT"?"ANGLE":"MATCH"};
-   }
-   openUpcomingShow(showId);
-  }:undefined,
-  openUnfinishedCard:onNavigate?()=>onNavigate("planner","CARD"):
-   ()=>mountPlannerPage(root,scope,()=>mountWorldHomePage(root,scope),true),
-  roster:go("roster",()=>mountRosterMarket(root,rosterMarketPort(root,scope,call),"ROSTER")),
-  market:go("market",()=>mountRosterMarket(root,rosterMarketPort(root,scope,call),"MARKET")),
-  contracts:go("contracts",()=>mountContractDesk(root,contractPort(call,root,scope),
-   ()=>mountWorldHomePage(root,scope))),
-  contractsExpiring:onNavigate?()=>onNavigate("contracts","EXPIRING"):
-   ()=>mountContractDesk(root,contractPort(call,root,scope),
-    ()=>mountWorldHomePage(root,scope),"EXPIRING"),
-  contractsPending:onNavigate?()=>onNavigate("contracts","PENDING"):
-   ()=>mountContractDesk(root,contractPort(call,root,scope),
-    ()=>mountWorldHomePage(root,scope),"PENDING"),
-  backstage:go("backstage",()=>mountPersonaDesk(root,personaPort(call,root,scope),
-   ()=>mountWorldHomePage(root,scope),
-   ()=>mountProgrammePage(root,scope))),
-  openUnreadBackstage:onNavigate?()=>onNavigate("backstage","UNREAD"):
-   ()=>mountPersonaDesk(root,personaPort(call,root,scope),
-    ()=>mountWorldHomePage(root,scope),()=>mountProgrammePage(root,scope),"UNREAD"),
-  openBackstageThread:(personId,unread,conversationId)=>onNavigate?
-   onNavigate("backstage",unread?"UNREAD":undefined,personId,conversationId):
-   mountPersonaDesk(root,personaPort(call,root,scope),
-    ()=>mountWorldHomePage(root,scope),()=>mountProgrammePage(root,scope),
-    unread?"UNREAD":"ALL",personId,conversationId),
-  results:go("results",()=>{void mountResultsArchivePage(root,scope,
-    ()=>mountWorldHomePage(root,scope));}),
-   openCompletedShow:openCompletedShow??(showId=>{void mountResultsPage(root,{...scope,showId},
-    ()=>mountWorldHomePage(root,scope),"home");}),
-  business:go("business",()=>mountBusinessDesk(root,businessPort(root,scope,call))),
-  finances:go("finances",()=>mountBusinessDesk(root,businessPort(root,scope,call),"FINANCES")),
-  ratingsWar:()=>{
-   if(typeof window!=="undefined")window.location.hash="#/business/ratings";
-  },
-  staff:go("staff",()=>mountStaffDesk(root,staffPort(root,scope,call))),
-  industry:go("promotions",()=>mountIndustryWorldHub(root,industryPort(root,scope,call))),
-  news:go("news",()=>mountIndustryWorldHub(root,industryPort(root,scope,call))),
-  calendar:go("calendar",()=>mountCalendarPage(root,scope,()=>mountWorldHomePage(root,scope))),
-  championships:go("championships",()=>{void mountChampionshipsPage(root,scope,
-   ()=>mountWorldHomePage(root,scope));})
- };
- return mountWorldHome(root,port,initialOverview);
 }
 /** Browser fetch bridge. Auth is via host's secure same-origin session cookie. */
 export function mountBookingPage(root:HTMLElement,scope:Scope,
@@ -334,6 +106,7 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
  }
  const port:CardEditorPort={
   onDraftChange,
+  back:onReturnToPlanner,
   focusProgrammeId,
   focusProgrammeIdeaKind:focusProgrammeIdeaKind as CardEditorPort["focusProgrammeIdeaKind"],
   focusBlueprintBeat,
@@ -359,7 +132,7 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
    call("planProgrammeFinale",{requestId,expectedRevision,programmeId,
     targetShowId:showId,targetSlotId:slotId,payoff}),
   openPlanner:()=>{
-   if(onReturnToPlanner){onReturnToPlanner();return;}
+   if(onNavigate){onNavigate("planner");return;}
    // A reminder can enter directly at #/planner/card. Leaving that
    // one-time action must clear the focus route or a later reload would
    // unexpectedly jump back into the same card.
@@ -613,7 +386,7 @@ function staffPort(root:HTMLElement,scope:Scope,
    window.dispatchEvent(new CustomEvent("ppw:open-backstage",{detail:{personId,conversationId}}));
   },
   back:scope.showId?()=>mountBookingPage(root,scope):
-   ()=>mountWorldHomePage(root,scope)
+   ()=>{window.location.hash=hostSectionHash("home");}
  };
 }
 export async function mountGorillaPage(root:HTMLElement,scope:Scope,onBack?:()=>void){
@@ -621,9 +394,11 @@ export async function mountGorillaPage(root:HTMLElement,scope:Scope,onBack?:()=>
  if(!root.isConnected)return;
  const call=createCardClient(scope);return mountGorillaDesk(root,{load:()=>call("gorillaWorkspace"),save:input=>call("saveGorillaShow",{...input,targetShowId:input.showId}),back:onBack??(()=>{location.hash=hostSectionHash("staff");})});
 }
-export function mountStaffPage(root:HTMLElement,scope:Scope){
+export function mountStaffPage(root:HTMLElement,scope:Scope,onBack?:()=>void){
  const call=createCardClient(scope);
- return mountStaffDesk(root,staffPort(root,scope,call));
+ const port=staffPort(root,scope,call);
+ if(onBack)port.back=onBack;
+ return mountStaffDesk(root,port);
 }
 /** Header KP route: fetch the wallet only when the player opens it. */
 export function mountKayfabePage(root:HTMLElement,scope:Scope,onBack:()=>void,
@@ -678,7 +453,7 @@ function businessPort(root:HTMLElement,scope:Scope,
   openContracts:()=>mountContractDesk(root,contractPort(call,root,scope),
    ()=>mountBusinessDesk(root,businessPort(root,scope,call))),
   back:onBack??(scope.showId?()=>mountBookingPage(root,scope):
-   ()=>mountWorldHomePage(root,scope))
+   ()=>{window.location.hash=hostSectionHash("home");})
  };
 }
 export function businessPaneForHash(hash:string){
@@ -691,7 +466,7 @@ export function businessPaneForHash(hash:string){
   "#/business-events":"EVENTS","#/business-territories":"TERRITORIES"};
  return businessPanes[hash]??"OVERVIEW";
 }
-export function mountBusinessPage(root:HTMLElement,scope:Scope){
+export function mountBusinessPage(root:HTMLElement,scope:Scope,onBack?:()=>void){
  const call=createCardClient(scope);
  const isRatings=["#/business/ratings","#/ratings-war"].includes(window.location.hash);
  const startingPane=businessPaneForHash(window.location.hash);
@@ -706,7 +481,8 @@ export function mountBusinessPage(root:HTMLElement,scope:Scope){
   void mountResultsPage(root,{...scope,showId:returning.showId},
    returning.onBack??(()=>void mountResultsArchivePage(root,scope)),"results");
  }:undefined;
- const port=businessPort(root,scope,call,goBack);
+ const port=businessPort(root,scope,call,goBack??onBack);
+ port.openPane=pane=>{window.location.hash=hostSectionHash(businessRoutes[pane]);};
  if(goBack)port.returnToResults=goBack;
  return mountBusinessDesk(root,port,startingPane);
 }
@@ -740,8 +516,8 @@ function wrestlerProfilePort(call:ReturnType<typeof createCardClient>,
   ...(scope.showId?{}:{openBooking:(personId:string,name:string)=>{
    // Resolve the actual draft via Planner rather than guessing its identity.
    if(root.classList.contains("ppw-profile-overlay"))onBack();
-   pendingBookingFocus={worldId:scope.worldId,promotionId:scope.promotionId,
-    personId,name};
+   queueBookingFocus(scope,{
+    personId,name});
    window.location.hash=plannerCardHash;
   }}),
   openProgrammes:(personId,programmeId)=>{
@@ -752,7 +528,7 @@ function wrestlerProfilePort(call:ReturnType<typeof createCardClient>,
     queueBackstageStoryFocus({...scope,programmeId});
    }
    if(!programmeId&&window.location.hash!==hostSectionHash("programmes"))
-    pendingProgrammeFocusPersonId=personId;
+    setProgrammeFocus(personId);
    openWorkspace("programmes");
   },
   openTagTeams:()=>openWorkspace("teams"),
@@ -777,7 +553,7 @@ function rosterMarketPort(root:HTMLElement,scope:Scope,
   openStables:()=>mountStableDesk(root,stablePort(call,root,scope),
    ()=>open("ROSTER")),
   backToBooking:scope.showId?()=>mountBookingPage(root,scope):undefined,
-  backToHome:()=>mountWorldHomePage(root,scope),
+  backToHome:()=>{window.location.hash=hostSectionHash("home");},
   openBusiness:()=>mountBusinessDesk(root,businessPort(root,scope,call)),
   openStaff:()=>mountStaffDesk(root,staffPort(root,scope,call)),
   openIndustry:()=>mountIndustryWorldHub(root,industryPort(root,scope,call)),
@@ -807,9 +583,7 @@ export function mountTalentMarketPage(root:HTMLElement,scope:Scope){
 export function mountContractsPage(root:HTMLElement,scope:Scope,
  focus:ContractFocus="ATTENTION",onBack?:()=>void){
  const call=createCardClient(scope);
- const pending=pendingContractFocus;
- pendingContractFocus=null;
- const personId=pending?.worldId===scope.worldId&&pending.promotionId===scope.promotionId?pending.personId:undefined;
+ const personId=consumeContractFocus(scope.worldId,scope.promotionId);
  return mountContractDesk(root,contractPort(call,root,scope),onBack,focus,personId);
 }
 
@@ -856,7 +630,7 @@ async function scrumRequest(scope:Scope,fields:Record<string,unknown>){
 }
 /** Host may open the resolved-show broadcast without any write capability. */
 export async function mountResultsPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
- backLabel="programmes",navigation?:ResultsNavigation){
+ backLabel="programmes",navigation?:ResultsNavigation,onRead?:()=>void){
  let openingPress=false;
  const pressPort={
   read:()=>scrumRequest(scope,{action:"READ"}) as Promise<PremiumPressView>,
@@ -907,7 +681,11 @@ export async function mountResultsPage(root:HTMLElement,scope:Scope,onBack?:()=>
  if(!root.isConnected)return;
  await mountShowResults(root,{
   cinematicScope:cinematicScope(scope),
-  load:()=>createCardClient(scope)("results") as Promise<CompletedShowView>,
+  load:async()=>{
+   const result=await createCardClient(scope)("results") as CompletedShowView;
+   if(root.isConnected&&result.showId===scope.showId)onRead?.();
+   return result;
+  },
   openPress:source=>void openPress(source),
   openNext:(destination,focus)=>{
    if(destination==="programmes"&&focus?.programmeId)
@@ -936,7 +714,7 @@ export async function mountResultsPage(root:HTMLElement,scope:Scope,onBack?:()=>
    return res.json();
   }
  });
- if(onBack){
+ if(onBack&&!root.querySelector(".ppw-v22-ringside-back")){
   const back=document.createElement("button");
   back.type="button";back.textContent="← Back";
   back.className="ppw-programme-action";
@@ -948,7 +726,7 @@ export async function mountResultsPage(root:HTMLElement,scope:Scope,onBack?:()=>
 /** A modal dossier preserves the working card, negotiation or rivalry underneath.
  * Its two reads (profile + opt-in career) never run on list render.
  */
-function openWrestlerDossier(root:HTMLElement,scope:Scope,
+export function openWrestlerDossier(root:HTMLElement,scope:Scope,
  call:ReturnType<typeof createCardClient>,personId:string):void{
  const previouslyFocused=document.activeElement instanceof HTMLElement?
   document.activeElement:null;
@@ -1067,13 +845,18 @@ export function mountWorkingConnectionsPage(root:HTMLElement,scope:Scope){
 }
 
 function personaPort(call:ReturnType<typeof createCardClient>,
- root:HTMLElement,scope:Scope):PersonaDeskPort{
+ root:HTMLElement,scope:Scope,onRead?:()=>void):PersonaDeskPort{
+ const read=async(method:string,fields:Record<string,unknown>)=>{
+  const receipt=await call(method,fields) as {readCount:number};
+  if(receipt.readCount>0)onRead?.();
+  return receipt;
+ };
  return {
   load:personId=>call("backstage",personId?{personId}:{inboxOnly:true}),
   promises:(view,cursor)=>call("backstagePromises",{view,cursor}),
   consultStaff:()=>call("staffConsultation"),
-  markRead:personId=>call("markBackstageRead",{personId}),
-  markWorldRead:mailId=>call("markBackstageWorldRead",{mailId}),
+  markRead:personId=>read("markBackstageRead",{personId}),
+  markWorldRead:mailId=>read("markBackstageWorldRead",{mailId}),
   chooseStoryFollowUp:input=>call("chooseBackstageStoryFollowUp",input),
   openContract:personId=>openFocusedContracts(scope,personId),
   openStoryProgramme:programmeId=>{
@@ -1105,8 +888,9 @@ function personaPort(call:ReturnType<typeof createCardClient>,
 }
 /** Direct wrestler-directory route; display never edits a booked card. */
 export function mountPersonaPage(root:HTMLElement,scope:Scope,
- filter:"ALL"|"UNREAD"="ALL",initialPersonId?:string,onBack?:()=>void,conversationId?:string){
- return mountPersonaDesk(root,personaPort(createCardClient(scope),root,scope),
+ filter:"ALL"|"UNREAD"="ALL",initialPersonId?:string,onBack?:()=>void,conversationId?:string,
+ onRead?:()=>void){
+ return mountPersonaDesk(root,personaPort(createCardClient(scope),root,scope,onRead),
   onBack,(personId,opponentId)=>{
    queueBackstageRivalryFocus({worldId:scope.worldId,
     promotionId:scope.promotionId,personId,opponentId});
@@ -1119,8 +903,8 @@ export function mountPersonaPage(root:HTMLElement,scope:Scope,
  */
 export function mountPlannerPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
  openUnfinishedCard=false,initialTarget?:import("../ui/world-calendar.js").CalendarPlanningTarget,
- onOpenBooking?:(draftId:string,programmeId?:string)=>void,
- focusedProgrammeId?:string){
+ onOpenBooking?:(draftId:string,programmeId?:string,replaceEntry?:boolean)=>void,
+ focusedProgrammeId?:string,bookThisWeek=false){
  const call=createCardClient(scope);
  const port:PlannerPort={
   load:()=>call("planner"),
@@ -1135,14 +919,14 @@ export function mountPlannerPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
   // contract terms rather than returning the player to World Home.
   openDeals:target=>mountBusinessDesk(root,businessPort(root,scope,call,
    ()=>mountPlannerPage(root,scope,onBack,false,target,onOpenBooking)),"COMMERCIAL"),
-  openCard:(draftId,programmeId)=>onOpenBooking?onOpenBooking(draftId,programmeId):
+  openCard:(draftId,programmeId,replaceEntry)=>onOpenBooking?onOpenBooking(draftId,programmeId,replaceEntry):
    mountBookingPage(root,{...scope,showId:draftId},
     undefined,undefined,undefined,programmeId),
   openCalendar:()=>mountCalendarPage(root,scope,
    ()=>mountPlannerPage(root,scope,onBack,false,undefined,onOpenBooking),onOpenBooking)
  };
  return mountPlanner(root,port,onBack,openUnfinishedCard,initialTarget,
-  focusedProgrammeId);
+  focusedProgrammeId,bookThisWeek);
 }
 
 /** Show identity recurrence editor; no private rival draft plans are exposed. */

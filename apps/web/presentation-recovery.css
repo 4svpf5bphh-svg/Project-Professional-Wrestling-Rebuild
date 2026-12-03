@@ -8,7 +8,7 @@ html[data-ppw-screen="backstage"] #game{padding-bottom:calc(16px + env(safe-area
 html[data-ppw-screen="backstage"] #game .ppw-persona-header{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
 html[data-ppw-screen="backstage"] #game .ppw-persona-header h1{margin:0;flex:1;min-width:0}
 html[data-ppw-screen="backstage"] #game .ppw-backstage-exit{min-height:44px!important;
- border:1px solid #a9bad0;background:#ebf1fc!important;color:#14283c!important;
+ border-width:1px;border-style:solid;
  border-radius:12px;font-size:12px;font-weight:900;padding:8px 12px}
 html[data-ppw-screen="backstage"] #game .ppw-backstage-phone-header{z-index:7}
 /* Transparent logo surfaces: no unrelated coloured backing panel. */

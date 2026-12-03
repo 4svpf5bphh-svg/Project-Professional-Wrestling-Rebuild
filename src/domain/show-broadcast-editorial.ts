@@ -48,6 +48,7 @@ export function writeFinalBellEditorial(show:CompletedShowView):FinalBellEditori
  const paragraphs:string[]=[];
  paragraphs.push(!show.entries.length?event+" closed without a recorded match or segment.":
   show.crowdResponse>=80?event+" had a crowd that made itself heard.":
+  show.crowdResponse>=65?event+" drew a good response. The crowd stayed with the show.":
   show.crowdResponse<45?event+" had trouble getting a reaction. A card can make sense on paper and still leave the room cold.":
   event+" drew a mixed reception. Some parts of the card landed better than others.");
  if(standout){

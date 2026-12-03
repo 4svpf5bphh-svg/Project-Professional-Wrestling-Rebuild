@@ -30,11 +30,15 @@ test("only the designated operator can trigger the shared World week, after an e
  await page.goto("/#/admin");
  await expect(page.getByRole("button",{name:"Advance Week"})).toBeVisible();
  expect(requests).toHaveLength(0);
- page.once("dialog",dialog=>dialog.dismiss());
  await page.getByRole("button",{name:"Advance Week"}).click();
+ const confirmation=page.getByRole("dialog",{name:"Advance the shared World?"});
+ await expect(confirmation.getByRole("button",{name:"Cancel",exact:true})).toBeFocused();
+ await page.keyboard.press("Escape");
+ await expect(confirmation).toHaveCount(0);
+ await expect(page.getByRole("button",{name:"Advance Week",exact:true})).toBeFocused();
  expect(requests).toHaveLength(0);
- page.once("dialog",dialog=>dialog.accept());
  await page.getByRole("button",{name:"Advance Week"}).click();
+ await page.getByRole("dialog",{name:"Advance the shared World?"}).getByRole("button",{name:"Advance Week",exact:true}).click();
  await expect(page.getByRole("heading",{name:"Control Room"})).toBeVisible();
  await expect.poll(()=>requests).toEqual([{confirm:"ADVANCE_SHARED_WORLD",year:1,week:1}]);
 });
@@ -74,8 +78,8 @@ test("one press automatically finishes multiple certified batches",async({page})
   }:{status:"PUBLISHED",steps:[{action:"PUBLISH_WEEK",status:"EXECUTED"}],blockers:[]}});
  });
  await page.goto("/#/admin");
- page.once("dialog",dialog=>dialog.accept());
  await page.getByRole("button",{name:"Advance Week"}).click();
+ await page.getByRole("dialog",{name:"Advance the shared World?"}).getByRole("button",{name:"Advance Week",exact:true}).click();
  await expect(page.getByText(/next playable week is ready/)).toBeVisible();
  expect(batches).toBe(2);
 });

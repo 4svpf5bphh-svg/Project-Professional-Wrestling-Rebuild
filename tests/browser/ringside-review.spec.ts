@@ -414,7 +414,7 @@ test("premium PPV press opens on demand, saves one answer and replays without an
  await page.getByRole("button",{name:/Read ringside report/}).click();
  await expect(page.getByRole("heading",{name:"THE FULL SHOW"})).toBeVisible();
  expect(reads).toBe(0);
- await page.getByRole("button",{name:"← Back"}).click();
+ await page.getByRole("button",{name:"Back to previous screen"}).click();
  await expect(page.getByRole("heading",{name:"Meet the Press"})).toHaveCount(0);
  expect(reads).toBe(0);
  await page.goto("/#/results");

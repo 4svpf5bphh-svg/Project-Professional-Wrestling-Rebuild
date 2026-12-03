@@ -80,8 +80,8 @@ test("owner Admin lives only under Business and exposes audited Groq controls",a
  await expect(page.getByText(/Completed shows: 8\/13/)).toBeVisible();
  await expect(page.getByRole("button",{name:"Advance Week"})).toBeVisible();
  await page.getByRole("button",{name:"Playtests"}).click();
- page.once("dialog",dialog=>void dialog.accept());
  await page.getByRole("button",{name:"Credit 50,000 test KP"}).click();
+ await page.getByRole("dialog",{name:"Credit test KP?"}).getByRole("button",{name:"Credit 50,000 test KP",exact:true}).click();
  await expect(page.getByText("Your balance: 50,000 KP")).toBeVisible();
  await expect(page.getByRole("button",{name:"Test credit already claimed"})).toBeDisabled();
  expect(grants).toBe(1);

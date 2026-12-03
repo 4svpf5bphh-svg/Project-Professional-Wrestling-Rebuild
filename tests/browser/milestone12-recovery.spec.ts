@@ -90,8 +90,8 @@ test("signed managers settle sealed bids and mutually choose a dark week before 
     await manager.reload();
     await manager.getByText("Shared World readiness",{exact:true}).tap();
     for(const name of ["Crown Wrestling","Atlas Wrestling"]){
-     manager.once("dialog",dialog=>dialog.accept());
      await manager.getByRole("button",{name:"Approve dark week for "+name}).tap();
+     await manager.getByRole("dialog",{name:"Approve a dark week?"}).getByRole("button",{name:"Approve dark week",exact:true}).tap();
      await expect(manager.getByRole("button",{name:"Withdraw approval for "+name})).toBeVisible();
     }
    }
@@ -103,8 +103,8 @@ test("signed managers settle sealed bids and mutually choose a dark week before 
     await signers[1]!.screenshot({path:resolve(evidenceDir,"mutual-dark-week.png"),animations:"disabled"});
    }
    await page.goto(host.origin+"/#/admin");
-   page.once("dialog",dialog=>dialog.accept());
    await page.getByRole("button",{name:"Advance Week",exact:true}).tap();
+   await page.getByRole("dialog",{name:"Advance the shared World?"}).getByRole("button",{name:"Advance Week",exact:true}).click();
    await expect(page.getByRole("button",{name:"See certified results"})).toBeVisible({timeout:45_000});
    expect(await world()).toMatchObject({week:5,phase:"OPEN"});
    const state=()=>withWorldTransaction(db.pool,async tx=>({

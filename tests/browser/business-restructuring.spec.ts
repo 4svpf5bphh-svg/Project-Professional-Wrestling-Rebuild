@@ -69,8 +69,8 @@ test("iPhone: voluntary restructuring previews exact cuts and requires explicit 
  await expect(page.getByText("Contracts to terminate")).toHaveCount(0);
  expect(methods).toEqual(["business","previewRestructure"]);
  await page.getByRole("button",{name:"Review restructuring options"}).click();
- page.once("dialog",dialog=>void dialog.accept());
  await page.getByRole("button",{name:"Approve restructuring"}).click();
+ await page.getByRole("dialog",{name:/^Restructure /}).getByRole("button",{name:"Confirm restructuring"}).click();
  await expect(page.getByRole("heading",{name:"Financial recovery"})).toHaveCount(0);
  await expect(page.getByText("BASE WEEKLY OVERHEAD")).toBeVisible();
  const spend=page.locator(".ppw-business-metric").filter({hasText:"BASE WEEKLY OVERHEAD"});

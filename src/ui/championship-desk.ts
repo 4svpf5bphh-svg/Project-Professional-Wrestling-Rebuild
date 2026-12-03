@@ -1,3 +1,4 @@
+import {confirmAction} from "./confirm-action.js";
 import type {VacateChampionshipInput} from "../db/championship-vacancies.js";
 /** iPhone-first championship history adapted from original PPW.
  * Opening a belt loads only its first 15 reigns, not the World's history.
@@ -221,7 +222,8 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
     apply.textContent="Confirm vacancy";
     const feedback=element("p","ppw-muted");feedback.setAttribute("role","status");
     apply.onclick=async()=>{
-     if(!window.confirm("End "+title.holderName+"’s reign and leave the title vacant?"))return;
+     if(!await confirmAction("End "+title.holderName+"’s reign and leave the title vacant?",
+      {title:"Vacate the championship?",confirm:"End reign",destructive:true})||!apply.isConnected)return;
      apply.disabled=true;
      try{
       const result=await port.vacateChampionship!({requestId:crypto.randomUUID(),expectedRevision:directory.worldRevision,
