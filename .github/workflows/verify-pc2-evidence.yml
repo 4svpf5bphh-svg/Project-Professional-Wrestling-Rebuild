@@ -101,8 +101,10 @@ jobs:
               echo "SEASON $FIXTURE $version $(git rev-parse HEAD)"
               npm run test:world-three-years
             ) 2>&1 | tee "$RUNNER_TEMP/pc2-evidence/$FIXTURE-$version.log"
-            grep -q 'Balance snapshot' "$RUNNER_TEMP/pc2-evidence/$FIXTURE-$version.log"
-            grep -q 'Phase 17 three-year company survival' "$RUNNER_TEMP/pc2-evidence/$FIXTURE-$version.log"
+            # Both test variants explicitly certify all weeks. The authentic
+            # variant intentionally returns before the stock-only survival report.
+            grep -Eq 'Balance snapshot .*"weeks":156' "$RUNNER_TEMP/pc2-evidence/$FIXTURE-$version.log"
+            grep -Eq '"event":"all weeks certified".*"weeks":156' "$RUNNER_TEMP/pc2-evidence/$FIXTURE-$version.log"
           done
       - uses: actions/upload-artifact@v4
         if: always()
@@ -154,6 +156,13 @@ jobs:
             (cd "$version" && npm install --no-audit --no-fund && npm run web:build)
           done
           (cd candidate && npx playwright install chromium)
+          # Apply the same measurement-only flush delay to both disposable
+          # harnesses. Earlier 1.6-second samples underreported physical writes.
+          for version in baseline candidate; do
+            file="$version/scripts/measure-milestone8.ts"
+            test "$(grep -c 'setTimeout(resolve,1600)' "$file")" = 1
+            sed -i 's/setTimeout(resolve,1600)/setTimeout(resolve,12000)/' "$file"
+          done
       - name: Measure real signed publication, browser transfer and idle activity
         env:
           PGPASSWORD: ppw_test

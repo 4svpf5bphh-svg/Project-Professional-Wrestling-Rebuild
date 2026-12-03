@@ -85,3 +85,32 @@ Pre-use schema recovery removes faction evidence and its programme link, the fac
 - The independent local 52-week fixture certified all 52 weeks. The four 156-week runs cover weeks 13, 52 and 156 as shown above. [Authentic Genesis import and certification](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47095773015).
 
 Rerun the signed fixture with `npm run ppw -- playtest promoters-cut2-backstage.spec.ts` after a production web build against migrated loopback PostgreSQL. Use `npm run ppw -- verify three-years` with `PPW_BALANCE_WEEKS=156`, `PPW_BALANCE_OVERNESS=1` and the selected seed. Set `PPW_BALANCE_COMPANIES=8` for stock or `PPW_BALANCE_GENESIS` to the matching original export. The reporter now emits aggregate curveball cadence, terminal status and sponsor credits before disposing of the fixture. Follow the [toolkit workflow](../development/WORKFLOW.md) for signed databases and benchmarks.
+
+## Expanded PC2 matched evidence — 2026-12-03
+Application code unchanged since 5cc78444; test/evidence checkpoint 63e673e9. [Hosted evidence 47115156984](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47115156984) passed five of six jobs (stock seasons, three workloads and migration). Authentic baseline certified all 156 weeks and passed its test with zero failures/skips, but the shell evidence check required a stock-only survival log line; it exited before the candidate simulation. Corrected the completion marker to require the final week-156 snapshot and explicit all-weeks-certified event for both fixtures, without changing gameplay assertions. Physical counter observations at 8/13 companies were inconsistent with identical measured SQL changed rows; increase both disposable benchmark harness flush delays from 1.6 to 12 seconds and retain the actual results rather than infer physical savings. No application change.
+
+Migration 0197: prior PC2 signed gameplay passed, atomic DDL rollback matched schema and 159 existing-table count/digests, two committed applications retained those guards, three constraints validated and two indexes present. [Migration job](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47115156984/job/144284244278).
+
+Stock matched 156 weeks: eight companies both runs, all healthy at final checkpoint, five Global/three National. Cash $125,687,520 -> $126,127,311; final 13-week PPV buys 9,111,230 -> 9,170,920; mean recorded overness 60.505 -> 60.535 (population 665 -> 666), no obvious inflation from expanded mechanics. 152 incident receipts: 53 chants, 55 sponsor offers, 13 tag breakouts, 12 mic breakouts, 8 travel, 8 wellness, 3 availability. All met minimum six-week company cooldown. Sponsor credits 49/$36,750. See evidence report for exact totals. Unobserved contextual types still require targeted coverage; no claim that every type occurred naturally.
+2/8/13 ordinary signed workload: publication SQL 507->510, 805->808, 1093->1096; returned rows 538/2120/3542 unchanged; result bytes 96,067->98,315, 449,941->459,509, 756,764->772,432; API bytes 877/933/1045 unchanged; instrumented changed rows 197/701/1121 unchanged. Home 3 SQL and Booking 6 unchanged. Cold encoded JS/CSS 205,919->206,543 bytes; deferred Backstage 24,903->26,928; warm JS/CSS transfer zero. All twelve 65-second idle samples and provider requests zero. Local hosted synthetic measurements are not billed Neon usage.
+Next: finish exact-head integrated verification, corrected authentic comparison, physical-counter check, refreshed signed mobile inspection and independent acceptance. Do not release or start PC3.
+
+### Expanded candidate stock-season evidence
+All 156 weeks certified in both versions. Hosted fixture 8213, eight companies, no provider calls. This is a later run than the original Phase 2 report above.
+
+| Week | Released cash | Expanded cash | Released PPV buys | Expanded PPV buys | Mean overness (released → expanded) |
+|---:|---:|---:|---:|---:|---:|
+|13|31,827,716|31,840,950|1,370,770|1,386,580|55.022 → 55.028|
+|52|55,167,410|55,192,636|2,695,320|2,709,970|57.605 → 57.609|
+|156|125,687,520|126,127,311|9,111,230|9,170,920|60.505 → 60.535|
+
+| Incident | Delivered | Missed | Other |
+|---|---:|---:|---|
+| Availability |3|0|0|
+| Chant |37|15|1 committed|
+| Mic breakout |6|6|0|
+| Sponsor offer |49|6|0|
+| Tag breakout |11|2|0|
+| Travel |6|2|0|
+| Wellness |5|0|3 fines selected|
+The actual log totals 152 receipts (chant 53 including the open commitment). Minimum observed promotion interval 6 weeks. Unobserved incident archetypes were not naturally triggered in this sample. No artificial frequency increase justified by these data alone.
