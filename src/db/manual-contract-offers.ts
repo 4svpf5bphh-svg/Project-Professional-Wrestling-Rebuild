@@ -1,6 +1,7 @@
 import {philosophyRecruitingFit,type Philosophy} from "../domain/promotion-house-style.js";
 import type {SqlRows} from "./world-operations.js";
 import {wrestlerPersonality} from "../domain/wrestler-personality.js";
+import {seededPromotionRank} from "../domain/resource-arbitration.js";
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
@@ -15,10 +16,11 @@ type ProfileRow={
 };
 type ContractRow={contract_id:string;person_id:string;promotion_id:string;family:ExistingCommitment["family"];
  status:string;remaining_dates:number|null;start_week_index:number;expires_week_index:number;is_renewal:boolean;
- human_controller:boolean};
+ human_controller:boolean;home_market_id:string|null};
 type PendingRow={booking_philosophy?:Philosophy|null;delegated:boolean;offer_id:string;person_id:string;promotion_id:string;source_contract_id:string|null;
  submitted_week_index:number;terms:OfferTerms;tier:string;media_reach:number|null;
- has_history:boolean;backstage_trust:number;cash:string;active:boolean;ai_bid:boolean;ai_eligible:boolean;ai_expense_room:number;final_week_index:number|null;};
+ has_history:boolean;backstage_trust:number;cash:string;active:boolean;ai_bid:boolean;ai_eligible:boolean;ai_expense_room:number;final_week_index:number|null;
+ home_market_id:string|null;};
 function profile(row:ProfileRow):PersonEconomics{
  const p={recognition:row.recognition,popularity:row.popularity,inRingQuality:row.in_ring_quality,
  matchCraft:row.match_craft,presentation:row.presentation,stamina:row.stamina,
@@ -39,11 +41,12 @@ const peopleSql=`SELECT person_id,status,recognition,popularity,in_ring_quality,
  presentation,stamina,fatigue,weekly_service_capacity,career_stage,morale,contract_priorities
  FROM ppw_people WHERE world_id=$1 AND person_id=$2`;
 const contractsSql=`SELECT service.contract_id,service.person_id,service.promotion_id,service.family,service.status,service.remaining_dates,
- service.start_week_index,service.expires_week_index,service.is_renewal,
+ service.start_week_index,service.expires_week_index,service.is_renewal,p.home_market_id,
  EXISTS(SELECT FROM ppw_promotion_controls c JOIN ppw_memberships m
   ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'
   WHERE c.world_id=service.world_id AND c.promotion_id=service.promotion_id AND c.active) AS human_controller
  FROM ppw_signed_service_windows service
+ JOIN ppw_promotions p ON p.world_id=service.world_id AND p.promotion_id=service.promotion_id
  WHERE service.world_id=$1 AND service.person_id=$2 AND service.status='SIGNED'
  ORDER BY service.expires_week_index,service.contract_id LIMIT 100`;
 export interface ManualContractOfferInput {
@@ -176,7 +179,7 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
   const clock=await tx.query<{year:number;week:number;seed:string|number;offer_acceptance_threshold:number}>(`SELECT year,week,seed,offer_acceptance_threshold FROM ppw_worlds WHERE world_id=$1`,[worldId]);
   const current=(clock[0]!.year-1)*52+clock[0]!.week-1;
   const bids=await tx.query<PendingRow>(`SELECT o.offer_id,o.person_id,o.promotion_id,o.source_contract_id,
-   o.submitted_week_index,o.terms,o.final_week_index,p.tier,p.media_reach,p.cash::text,p.booking_philosophy,
+   o.submitted_week_index,o.terms,o.final_week_index,p.tier,p.media_reach,p.cash::text,p.booking_philosophy,p.home_market_id,
    (p.lifecycle='ACTIVE') AS active,o.ai_bid,
    CASE WHEN o.ai_bid THEN p.management_mode='AI' AND p.financial_distress='HEALTHY'
     AND NOT EXISTS(SELECT 1 FROM ppw_promotion_controls c
@@ -215,6 +218,9 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
   const p=profile(people[0]!);
   const existing=await tx.query<ContractRow>(contractsSql,[worldId,personId]);
   const signed=existing.map(commitment);
+  const activeHome=existing.find(c=>c.family==="EXCLUSIVE"&&c.start_week_index<=current&&c.expires_week_index>=current);
+  const seed=String(clock[0]!.seed);
+  const negotiation={worldId,worldSeed:seed,year:clock[0]!.year,week:clock[0]!.week};
   const rated=bids.map(b=>{
    validateOfferTerms(b.terms,b.submitted_week_index);
    if(b.media_reach===null)throw new Error("Original promotion media reach not imported");
@@ -223,13 +229,18 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
     Math.max(0,55-(p.morale+b.backstage_trust)/2)*.2*10)/10:0;
    const alignment=philosophyRecruitingFit(b.booking_philosophy??null,{stage:p.careerStage,
     prior:b.has_history,popularity:p.popularity,craft:p.matchCraft,prestigePriority:p.priorities.prestige});
+   const sameCircuit=activeHome?.home_market_id!=null&&
+    activeHome.home_market_id===b.home_market_id;
+   const priorityTotal=Object.values(p.priorities).reduce((sum,priority)=>sum+priority,0);
+   const travelFit=sameCircuit?Math.min(1.5,4*p.priorities.schedule/priorityTotal):0;
    const scoreTerms=(terms:OfferTerms)=>Math.round((offerUtility(p,terms,{tier:b.tier,mediaReach,
     hasPriorRelationship:b.has_history,trust:b.backstage_trust,
     personality:b.delegated?undefined:wrestlerPersonality(personId),
     personId:b.delegated?undefined:personId,
-    seed:String(clock[0]!.seed),offerId:b.offer_id})-penalty+alignment)*10)/10;
-   return {...b,score:scoreTerms(b.terms),scoreTerms};
-  }).sort((a,b)=>b.score-a.score||a.promotion_id.localeCompare(b.promotion_id)||a.offer_id.localeCompare(b.offer_id));
+    seed,offerId:activeHome?JSON.stringify([personId,b.promotion_id,terms.startWeekIndex]):b.offer_id})-penalty+alignment+travelFit)*10)/10;
+   const tie=seededPromotionRank("ppw-contract-market",negotiation,"CONTRACT",personId,b.promotion_id);
+   return {...b,score:scoreTerms(b.terms),scoreTerms,tie};
+  }).sort((a,b)=>b.score-a.score||a.tie.localeCompare(b.tie)||a.offer_id.localeCompare(b.offer_id));
   const threshold=clock[0]!.offer_acceptance_threshold;
   const decisions:{id:string;status:"ACCEPTED"|"REJECTED";score:number;reason:string|null;counter?:OfferTerms}[]=[];
   const contractsToSign:{id:string;promotion:string;person:string;terms:OfferTerms}[]=[];

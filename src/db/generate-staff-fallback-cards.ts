@@ -470,7 +470,8 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
        stories.set(promotionId,ongoing);
        const capacity=company.prefer_home?1:
         company.tier==="GLOBAL"&&healthy.size>=18?3:
-         (company.tier==="GLOBAL"||company.tier==="NATIONAL")&&healthy.size>=10?2:1;
+         (company.tier==="GLOBAL"||company.tier==="NATIONAL")&&healthy.size>=10?2:
+         company.tier==="RISING"&&company.financial_distress==="HEALTHY"&&healthy.size>=18?2:1;
        const history=creativeContext.history.get(promotionId)??[];
        if(ongoing.length>=capacity||existingDrafts.has(promotionId)||
         !ongoing.length&&(history.some(x=>weekIndex-x.ended<=1)||context?.programmes.get(promotionId)?.length)||

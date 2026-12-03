@@ -57,6 +57,23 @@ test("Major main event runs the original EPIC choice; booking repeat avoidance u
  assert.ok(!altered.matches.some(m=>m.participants.map(x=>x.personId).sort().join(":")===pair) ||
   altered.matches.length!==prior.matches.length);
 });
+test("recent certified singles use opens undercard places while preserving the featured championship",()=>{
+ const first=chooseAiWorldCard(base);
+ if(first.status!=="READY")throw Error("Expected a scouted card");
+ const used=new Set(first.matches.flatMap(m=>m.participants.map(p=>p.personId)));
+ const champion=first.matches.at(-1)!.participants;
+ const feature={kind:"SINGLES_TITLE" as const,aId:champion[0]!.personId,bId:champion[1]!.personId,
+  holderId:champion[0]!.personId,championshipId:"tv-title",heat:90};
+ const results=[...used].flatMap(id=>[0,1,2].map(weekIndex=>({id,weekIndex,
+  format:"SINGLES" as const,won:true,opponentStrength:60,ratingStars:3,titleMatch:false,majorEvent:false})));
+ const baseline=chooseAiWorldCard({...base,featuredPairs:[feature]});
+ const rotated=chooseAiWorldCard({...base,featuredPairs:[feature],recentResults:results});
+ if(baseline.status!=="READY"||rotated.status!=="READY")throw Error("Expected two championship cards");
+ const usedCount=(card:typeof rotated)=>card.matches.flatMap(m=>m.participants).filter(p=>used.has(p.personId)).length;
+ assert.ok(usedCount(rotated)<usedCount(baseline));
+ assert.equal(rotated.matches.at(-1)!.championshipId,"tv-title");
+ assert.deepEqual(rotated,chooseAiWorldCard({...base,featuredPairs:[feature],recentResults:[...results].reverse()}));
+});
 test("AI honors World capacity, original division eligibility, live booking and short rosters",()=>{
  const min=chooseAiWorldCard({...base,roster:roster.slice(0,2)});
  assert.equal(min.status,"UNFILLED"); // mixed divisions; do not force unsafe mixed matchup
