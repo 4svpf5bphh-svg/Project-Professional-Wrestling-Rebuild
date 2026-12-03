@@ -1,4 +1,5 @@
 import {weekDateRangeSql} from "./week-date-sql.js";
+import {recentPremiumCountSql} from "./premium-history-sql.js";
 import {afterBellMinutes} from "../domain/booking-psychology.js";
 import {bookableTournamentFixturesSql,type BookableTournamentFixture} from "./tournament-fixtures-sql.js";
 import {guestRightExistsSql,guestRightSql} from "./talent-sharing.js";
@@ -125,6 +126,8 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
      THEN jsonb_build_object('tier',p.tier,'mediaReach',p.media_reach,'marketId',d.market_id,
       'eventType',d.event_type,'ticketStrategy',d.ticket_strategy,'capacity',v.capacity,
       'premium',d.booking_class='PREMIUM',
+      'recentPremiumEvents',CASE WHEN d.booking_class='PREMIUM' THEN
+       ${recentPremiumCountSql("d.world_id","d.promotion_id","(d.year-1)*52+d.week-1")} ELSE 0 END,
       'eventPrestige',coalesce((SELECT series.earned_prestige FROM ppw_show_series series
        WHERE series.world_id=d.world_id AND series.promotion_id=d.promotion_id
         AND series.series_id=d.show_series_id AND series.active),0),

@@ -1,4 +1,4 @@
-import {weekDateRangeSql} from "./week-date-sql.js";
+import {recentPremiumCountSql} from "./premium-history-sql.js";
 import {evolvePromotionPhilosophy,type Philosophy} from "../domain/promotion-house-style.js";
 import {mediaDemandEffectSql} from "./strategic-media.js";
 /** Transactional original ticket/venue settlement, after certified card
@@ -38,12 +38,7 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   d.booking_snapshot_fingerprint,${mediaDemandEffectSql("d")} AS media_demand_effect,
   shared.promotion_b AS partner,
   p.promotion_id,p.home_market_id,p.tier,p.media_reach,p.booking_philosophy,
-  CASE WHEN d.booking_class='PREMIUM' AND ($4,$5)>(1,1) THEN (
-   SELECT count(*)::int FROM ppw_completed_shows history
-   JOIN ppw_show_economics pay ON pay.world_id=history.world_id AND pay.show_id=history.show_id
-   WHERE history.world_id=d.world_id AND history.promotion_id=d.promotion_id AND pay.audience_format='PPV'
-    AND ${weekDateRangeSql("history","greatest(0,($4::integer-1)*52+$5::integer-7)","($4::integer-1)*52+$5::integer-2")}
-  ) END AS recent_premium,
+  CASE WHEN d.booking_class='PREMIUM' THEN ${recentPremiumCountSql("d.world_id","d.promotion_id","($4::integer-1)*52+$5::integer-1")} END AS recent_premium,
   (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::text AS commercial_support,
   v.market_id AS venue_market_id,v.capacity,v.weekly_hire_cost,
   v.status AS venue_status,

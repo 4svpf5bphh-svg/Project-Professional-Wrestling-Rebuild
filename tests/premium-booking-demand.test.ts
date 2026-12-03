@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {premiumBookingMultiplier,projectShowAudience,distributorNetPpvRevenue}
+import {premiumBookingFromMatches,premiumBookingMultiplier,projectShowAudience,distributorNetPpvRevenue}
  from "../src/domain/show-audience.js";
 import {previewEventFinances} from "../src/domain/event-financial-preview.js";
 import {premiumPolicy} from "../src/domain/annual-premium-plan.js";
@@ -33,4 +33,23 @@ test("a cold premium can lose money in a mismatched venue and still reconciles",
  assert.ok(large.net<0&&small.net>large.net);
  assert.equal(large.net,large.gate+large.ppv-large.costs);
  assert.equal(small.net,small.gate+small.ppv-small.costs);
+});
+
+test("PPV preview shares certified final-two billing and recent event inputs",()=>{
+ const head={recognition:90,popularity:90},support={recognition:30,popularity:30};
+ const booking=premiumBookingFromMatches([{talent:[head],programmeHeat:100,titlePrestige:100},
+  {talent:[support],programmeHeat:45},{talent:[head],programmeHeat:80,titlePrestige:70}],2);
+ assert.equal(Math.round(booking.headliners),72);
+ assert.equal(booking.programmeHeat,80);assert.equal(booking.titlePrestige,70);assert.equal(booking.recentEvents,2);
+ const context={tier:"RISING" as const,eventType:"MAJOR" as const,premium:true,marketId:"home",
+  ticketStrategy:"STANDARD" as const,mediaReach:66,market:{audiencePotential:65,wrestlingInterest:65,spendingIndex:55},
+  local:{awareness:65,liveStrength:61,loyalty:60},capacity:20000,weeklyHireCost:10000,away:false};
+ const options={people:[{...head,presentation:70}],participants:2,appearanceFees:1000,frozenDemand:20000};
+ const forecast=previewEventFinances(context,{...options,premiumBooking:booking});
+ const expected=projectShowAudience({tier:context.tier,eventType:context.eventType,mediaReach:66,
+  awareness:65,liveStrength:61,loyalty:60,wrestlingInterest:65,expectedDemand:20000,averageMatchRating:2.5,premiumBooking:booking});
+ assert.equal(forecast.ppv,distributorNetPpvRevenue(context.tier,expected.ppvBuys));
+ assert.ok(previewEventFinances(context,{...options,premiumBooking:{...booking,recentEvents:0}}).ppv>forecast.ppv);
+ assert.ok(previewEventFinances({...context,recentPremiumEvents:0},options).ppv>
+  previewEventFinances({...context,recentPremiumEvents:3},options).ppv);
 });

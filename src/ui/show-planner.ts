@@ -609,8 +609,10 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    const finance=node("section","","ppw-planner-event-finance");
    const economics=data.eventFinance;
    if(economics&&currentVenue&&data.homeMarketId){
+    const target=(editing!.year-1)*52+editing!.week-1;
+    const recentPremiumEvents=(economics.recentPremiumWeeks??[]).filter(week=>week>=target-6&&week<target).length;
     const quote=(venue:PlannerVenue,ticketStrategy:typeof strategy)=>previewEventFinances({
-     ...economics,capacity:venue.capacity,weeklyHireCost:venue.weeklyHireCost,
+     ...economics,recentPremiumEvents,capacity:venue.capacity,weeklyHireCost:venue.weeklyHireCost,
      away:!venue.home,marketId:venue.marketId,eventType:premium?"MAJOR":"REGULAR",
      ticketStrategy,market:venue,local:venue
     },{people:[],participants:0,appearanceFees:0});
@@ -619,6 +621,8 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
      const current=quote(currentVenue,strategy);
      finance.replaceChildren(node("h3","Box office estimate"),
       node("p","Before the cast is booked. This uses local ticket demand and base costs. Cast, staff savings and rival shows can change the result."));
+     if(premium)finance.append(node("p","PPV estimate includes "+recentPremiumEvents+
+      " certified event"+(recentPremiumEvents===1?"":"s")+" in the preceding six weeks. Unknown future events and booking stakes are not assumed."));
      const figures=node("dl","","ppw-planner-finance-figures");
      for(const [label,value] of [
       ["Estimated gate",formatMoney(current.gate)],

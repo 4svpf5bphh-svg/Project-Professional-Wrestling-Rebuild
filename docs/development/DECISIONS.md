@@ -57,3 +57,7 @@ Owner requests the next development plan and durable GitHub handoff following in
 
 ## 2026-12-03 — Release and active phase
 PC0 independently accepted and owner-authorised release verified. PC1 now active on `promoters-cut/01-booking` from `95cb1876623cab17959ea3c542302b8f1c7a23bd`. Existing PC1 brief and calibration gates apply; no gameplay values accepted before measured evidence. No authority for PC2, live edits or production release.
+
+
+## PC1 refinement design
+Use a continuous weighted crowd fit for distinctive blends, retaining default balanced market response and eight-week transition. Forecast using certified recent PPVs and final-two-match stakes rather than promising results. New weighting awaits measured acceptance. No change to provider policy.

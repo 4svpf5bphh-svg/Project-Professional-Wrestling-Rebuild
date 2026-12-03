@@ -18,3 +18,7 @@ Use the draft PR's current head and [checks](https://github.com/4svpf5bphh-svg/P
 
 ## PC1 independent refinement checkpoint — 2026-12-03
 Reused the established match psychology pop-outs, added graphical house-style sliders and a continuous weighted blend (up to 65%; balanced retains legacy market). Added hybrid and signed browser assertions. Verification pending; next align PPV forecasts and complete integrated gates. No production changes.
+
+## Independent refinements — next action
+Independent refinements: existing psychology pop-outs, graphical house blend, continuous distinctive audience mix up to 65% (balanced/unconfigured retain market), shared final-two-match billing/heat/title stakes and bounded six-week PPV history for booking forecast, Planner and settlement. No new migration, SQL round trip or provider request intended. Future form and match quality remain uncertain. Exact-head tests, signed captures, matched workload and seasonal regression pending. Shared psychology deferred to PC3 mutual approval.
+Check final hosted gates and address any failure; record measured performance and new visual evidence before release. PC2 remains queued.

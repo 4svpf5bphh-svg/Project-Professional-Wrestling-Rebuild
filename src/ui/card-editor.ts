@@ -51,6 +51,7 @@ import {hasConcurrentCardChange} from "./card-draft-conflict.js";
 import {forecastCardAppearanceFees,forecastIncrementalAppearanceFees} from "../domain/card-appearance-forecast.js";
 import {bookingFinanceBrief} from "../domain/booking-financial-brief.js";
 import {previewEventFinances} from "../domain/event-financial-preview.js";
+import {premiumBookingFromMatches} from "../domain/show-audience.js";
 import {matchStaffNotes,angleStaffNotes,showWorkloadNotes,crossShowWorkloadNotes,matchPartnershipNotes,type StaffNote,type AdvisorPerson} from "../domain/staff-context-advice.js";
 import type {StaffRole} from "../domain/world-staff.js";
 import {broadcastPackageClass} from "../domain/broadcast-packages.js";
@@ -1206,6 +1207,19 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    matches.has(id)?[matches.get(id)!]:[]);
   const committedSegments=committedOrder.flatMap(id=>
    segments.has(id)?[segments.get(id)!]:[]);
+  const programmeMembers=view.programmes.flatMap(p=>(p.cast??[]).flatMap(member=>
+   member.side==="A"||member.side==="B"?[{programmeId:p.programmeId,
+    personId:member.personId,side:member.side}]:[]));
+  const automaticStoryLinks=dirty&&programmeMembers.length<=600&&committedMatches.length<=100?inferProgrammeMatchLinks(
+   committedMatches.flatMap(m=>!m.tournamentId&&m.teams.length===2&&matchCastingReadiness(m).complete?[{
+    slotId:m.slotId,sideA:m.teams[0]!.flatMap(member=>member?[member.personId]:[]),
+    sideB:m.teams[1]!.flatMap(member=>member?[member.personId]:[])
+   }]:[]),programmeMembers):[];
+  const savedStories=new Map<string,string[]>();
+  for(const link of (dirty?automaticStoryLinks:view.matchProgrammeLinks??automaticStoryLinks)){
+   const stories=savedStories.get(link.slotId)??[];
+   stories.push(link.programmeId);savedStories.set(link.slotId,stories);
+  }
   const concerns=view.creativeConcerns??[];
   const approvals=concerns.filter(c=>c.requiresConsent&&c.decision!=="APPROVED");
   const participation=[...committedMatches.flatMap(match=>[
@@ -1454,7 +1468,17 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const bookedTitles=new Set(committedMatches.map(match=>match.championshipId));
     const titlePrestige=Math.max(0,...view.championships
      .filter(title=>bookedTitles.has(title.championshipId)).map(title=>title.prestige??0));
+    const premiumBooking=(eventContext.premium??eventContext.eventType==="MAJOR")&&committedMatches.length?premiumBookingFromMatches(
+     committedMatches.slice(-2).map(match=>{
+      const stories=new Set([...(savedStories.get(match.slotId)??[]),...(match.programmeId?[match.programmeId]:[])]);
+      return {talent:assignedIds(match).flatMap(id=>{
+       const person=roster.get(id);
+       return person?.recognition!=null&&person.popularity!=null?[{recognition:person.recognition,popularity:person.popularity}]:[];
+      }),programmeHeat:Math.max(0,...view!.programmes.filter(story=>stories.has(story.programmeId)).map(story=>story.heat??50)),
+       titlePrestige:view!.championships.find(title=>title.championshipId===match.championshipId)?.prestige??0};
+     }),eventContext.recentPremiumEvents??0):undefined;
     const quote=previewEventFinances({...eventContext,titlePrestige},{people:people.length<=100?people:[],participants:feeEstimate.performers,
+     premiumBooking,
      appearanceFees:feeEstimate.amount,producer:eventContext.producer,
      frozenDemand:frozen?eventContext.frozenDemand:null,
      frozenTicketYield:frozen?eventContext.frozenTicketYield:null});
@@ -1486,6 +1510,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(complete){
      add(frozen?"Confirmed ticket demand":"Ticket demand before competition",count(quote.demand));
      add("Venue capacity",count(eventContext.capacity));
+     if(premiumBooking){
+      add("Final-two-match billing",Math.round(premiumBooking.headliners)+" / 100");
+      add("Linked programme heat",Math.round(premiumBooking.programmeHeat)+" / 100");
+      add("Title stakes",Math.round(premiumBooking.titlePrestige)+" / 100");
+      add("Certified PPVs in prior six weeks",String(premiumBooking.recentEvents));
+      panel.append(el("p","","PPV estimate uses the current card and 2.5-star match quality. Future bookings, changing form and competition may alter the final receipt."));
+     }
     }else panel.append(el("p","","Some drawing or fee information is missing. Save the card to refresh booked talent details."));
     add("Venue hire",dollars(eventContext.weeklyHireCost));
     add("Production",dollars(quote.production));
@@ -1614,19 +1645,6 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   runSheet.append(runTitle,el("span","",committedOrder.length+
    (committedOrder.length===1?" slot":" slots")+" · "+(view.ready?"Prepared":dirty?"Unsaved":"Draft")));
   if(!committedOrder.length)list.append(el("p","ppw-booking-empty","Your show has no matches or angles yet."));
-  const programmeMembers=view.programmes.flatMap(p=>(p.cast??[]).flatMap(member=>
-   member.side==="A"||member.side==="B"?[{programmeId:p.programmeId,
-    personId:member.personId,side:member.side}]:[]));
-  const automaticStoryLinks=dirty&&programmeMembers.length<=600&&committedMatches.length<=100?inferProgrammeMatchLinks(
-   committedMatches.flatMap(m=>!m.tournamentId&&m.teams.length===2&&matchCastingReadiness(m).complete?[{
-    slotId:m.slotId,sideA:m.teams[0]!.flatMap(member=>member?[member.personId]:[]),
-    sideB:m.teams[1]!.flatMap(member=>member?[member.personId]:[])
-   }]:[]),programmeMembers):[];
-  const savedStories=new Map<string,string[]>();
-  for(const link of (dirty?automaticStoryLinks:view.matchProgrammeLinks??automaticStoryLinks)){
-   const stories=savedStories.get(link.slotId)??[];
-   stories.push(link.programmeId);savedStories.set(link.slotId,stories);
-  }
   const linked=[...segments.values()].map(s=>({slotId:s.slotId,
    kind:s.kind,sourceMatchSlotId:s.sourceMatchSlotId}));
   let editShade:HTMLElement|null=null;

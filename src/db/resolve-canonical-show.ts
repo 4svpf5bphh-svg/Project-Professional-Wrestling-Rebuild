@@ -1,4 +1,5 @@
 import {afterBellMinutes} from "../domain/booking-psychology.js";
+import {premiumBookingFromMatches} from "../domain/show-audience.js";
 import {resolveMatchBeats} from "../simulation/resolve-match-beats.js";
 /** A single locked transaction for match scoring, authored segments,
  * receipt validation and durable result/evidence insertion.
@@ -216,18 +217,15 @@ export async function resolveCanonicalShow(
    await applyVerifiedMedicalLoadInTransaction(tx,input.worldId,certifiedInjuries,careerApplied);
   }
   if(recorded==="RECORDED"&&world[0]!.show_economics_enabled){
-   const lastTwo=projection.audienceMatches.slice(-2);
-   const attractions=lastTwo.map(bout=>{
-    const top=Math.max(20,...bout.talent.map(person=>person.recognition*.53+person.popularity*.47));
-    return top;
-   });
-   const headliners=attractions.length===2?attractions[1]!*.7+attractions[0]!*.3:attractions[0]??40;
+   const billing=premiumBookingFromMatches(projection.audienceMatches.slice(-2).map(bout=>({
+    talent:bout.talent,programmeHeat:bout.memory?.heat,titlePrestige:bout.titlePrestige,
+   })),0);
    await settleCompletedShowEconomics(tx,{
      ...input,certifiedBooking:{
       people:[...new Set(facts.flatMap(f=>f.personIds??[]))],
       titleShare:(projection.titleBookings.length+projection.tagTitleBookings.length)/facts.length,
-      headliners,programmeHeat:Math.max(0,...lastTwo.map(bout=>bout.memory?.heat??0)),
-      titlePrestige:Math.max(0,...lastTwo.map(bout=>bout.titlePrestige??0)),
+      headliners:billing.headliners,programmeHeat:billing.programmeHeat,
+      titlePrestige:billing.titlePrestige,
      },
      averageMatchRating:Math.round(facts.reduce((sum,m)=>sum+m.ratingStars,0)/facts.length*100)/100,
    });

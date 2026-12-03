@@ -13,6 +13,17 @@ export interface ShowAudienceInput{
 export interface PremiumBookingDemand{
  headliners:number;programmeHeat:number;titlePrestige:number;recentEvents:number;
 }
+/** Shared final-two-match billing for authorised forecasts and settlement. */
+export function premiumBookingFromMatches(matches:readonly {
+ talent:readonly {recognition:number;popularity:number}[];
+ programmeHeat?:number;titlePrestige?:number;
+}[],recentEvents:number):PremiumBookingDemand{
+ const lastTwo=matches.slice(-2);
+ const attractions=lastTwo.map(bout=>Math.max(20,...bout.talent.map(person=>person.recognition*.53+person.popularity*.47)));
+ return {headliners:attractions.length===2?attractions[1]!*.7+attractions[0]!*.3:attractions[0]??40,
+  programmeHeat:Math.max(0,...lastTwo.map(bout=>bout.programmeHeat??0)),
+  titlePrestige:Math.max(0,...lastTwo.map(bout=>bout.titlePrestige??0)),recentEvents};
+}
 export function premiumBookingMultiplier(event:PremiumBookingDemand):number{
  if([event.headliners,event.programmeHeat,event.titlePrestige].some(v=>!Number.isFinite(v)||v<0||v>100)||
   !Number.isSafeInteger(event.recentEvents)||event.recentEvents<0)
