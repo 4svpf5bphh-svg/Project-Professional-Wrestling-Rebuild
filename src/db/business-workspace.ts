@@ -1,3 +1,5 @@
+import {effectiveHouseStyle,HOUSE_STYLE_WEEKS,type HouseStyleTransition,type Philosophy}
+ from "../domain/promotion-house-style.js";
 import {sharedShowShareSql,sharedShowAmountsSql} from "./shared-show-finance.js";
 import type {SportingGoalKind} from "./promotion-sporting-goals.js";
 import {sharedManagerMarketSql} from "./sealed-staff-market.js";
@@ -52,6 +54,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     lastSlotChange:number|null;baselineReach:number|null;mandateTarget?:number|null;mandateProgress?:BroadcasterMandate|null;
     regularSchedule:{cadenceWeeks:number;anchorWeek:number}[]|null}[];
    commercial_bids:CommercialMarketReceipt[];mandate_cancellation:string|null;
+   house_style?:HouseStyleTransition|null;booking_philosophy?:Philosophy|null;
    sporting_goal:{kind:SportingGoalKind;startWeekIndex:number;targetWeeks:number;completedWeeks:number}|null;
    world_partner_claims:{offerCode:string;promotionId:string;promotionName:string;
     endWeekIndex:number;kind:"BROADCAST"|"SPONSOR"}[];
@@ -59,7 +62,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    SELECT w.year,w.week,w.revision,w.phase,${sharedManagerMarketSql} AS shared,p.name,p.tier,p.cash::text,p.debt::text,
     (SELECT k.style FROM ppw_kp_promotion_styles k WHERE k.world_id=p.world_id
      AND k.promotion_id=p.promotion_id AND k.player_id=$2) AS kp_style,
-     p.media_reach,
+     p.media_reach,p.house_style,p.booking_philosophy,
      (SELECT market.name FROM ppw_markets market
       WHERE market.world_id=p.world_id
        AND market.market_id=p.home_market_id) AS home_market_name,
@@ -448,6 +451,9 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    name:w.name,tier:w.tier,year:w.year,week:w.week,phase:w.phase,
    competition:w.cp??null,
    kpBrandStyle:w.kp_style,creativeIdentity,
+   ...(w.house_style?{houseStyle:{current:effectiveHouseStyle(w.house_style,now),target:w.house_style.target,
+    weeksRemaining:Math.max(0,w.house_style.week+HOUSE_STYLE_WEEKS-now)}}:{}),
+   ...(w.booking_philosophy?{philosophy:w.booking_philosophy}:{}),
    worldRevision:Number(w.revision),
    homeMarketName:w.home_market_name,mediaReach:w.media_reach,
    standing:w.standing_prestige===null||w.standing_fan===null

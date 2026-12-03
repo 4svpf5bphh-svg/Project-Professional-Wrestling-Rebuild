@@ -22,6 +22,7 @@ export interface ScoringInput {
   stipulation?:MatchStipulation;
   people:readonly [ScoredWrestler,ScoredWrestler];
   presentationAdjustment?:{execution:number;crowd:number};
+  distinctAttraction?:boolean;
 }
 export interface PreliminaryMatchScore {
   stage:"PRE_INJURY_PRE_INTERFERENCE_PRE_SHOW_FLOW";
@@ -163,7 +164,9 @@ export function scoreArchivedFieldBeforeInjuriesWithRng(
   const averageStamina=sideAverage(p=>p.skills.stamina);
   const averageSafety=sideAverage(p=>p.skills.safety);
   const averageFatigue=sideAverage(p=>p.fatigue);
-  const averageStar=sideAverage(p=>(p.popularity+p.recognition+p.momentum)/3);
+  const averageStar=input.distinctAttraction?
+   sideAverage(p=>p.popularity*.49+p.recognition*.35+p.momentum*.16):
+   sideAverage(p=>(p.popularity+p.recognition+p.momentum)/3);
   const chemistry=input.chemistryModifier;
   const stipulationFit=stipulationExecutionFit(input.stipulation??"STANDARD",{
    inRing:averageRing,craft:averageCraft,presentation:averagePresentation,

@@ -283,3 +283,8 @@ Append concise factual checkpoints in chronological order, with milestone/slice,
 
 - Parent `98d5877875bd1b56366aa52d615d25df28489cdf`. The advanced match editor now offers tempo, compatible directions and timed post-match beats. The normal saved match and its consent retain authority. Ringside reads the certified beat, while medical and guest rules apply to the same match. Recent certified stipulations change crowd novelty and physical load through bounded checks.
 - Passed typecheck, web build, 34 focused regressions and the signed seven-week TV/PPV journey. The premium bout retained its clean pin and certified exactly one minute of sportsmanship. PC1B needs no schema change. [Phase checklist](promoters-cut/01-booking.md)
+
+## 2026-12-03 — PC1C promotion identity and certified payoffs
+
+- Parent `63574e88b2170d2fe23f46aaa1fa7d4ae1986ecd`. The Business desk now accepts a four-way house-style blend with an eight-week transition. Certified cards establish promotion philosophy and a bounded recruiting fit. Programme heat bands, distinct Blueprint-stage receipts and breakout finales build on existing history and its single reward path.
+- Typecheck and 19 focused cases passed, including real PostgreSQL finale, contract and economic settlement. Reapplied 0192 on the released sequence with 0191. The final integrated build will compare seasonal results against the completed stock and original 643/13 baseline replays. [Phase checklist](promoters-cut/01-booking.md)

@@ -1,3 +1,4 @@
+import {philosophyRecruitingFit,type Philosophy} from "../domain/promotion-house-style.js";
 import type {SqlRows} from "./world-operations.js";
 import {wrestlerPersonality} from "../domain/wrestler-personality.js";
 import type {TransactionPool} from "./transaction.js";
@@ -14,7 +15,7 @@ type ProfileRow={
 };
 type ContractRow={contract_id:string;person_id:string;promotion_id:string;family:ExistingCommitment["family"];
  status:string;remaining_dates:number|null;start_week_index:number;expires_week_index:number;is_renewal:boolean};
-type PendingRow={delegated:boolean;offer_id:string;person_id:string;promotion_id:string;source_contract_id:string|null;
+type PendingRow={booking_philosophy?:Philosophy|null;delegated:boolean;offer_id:string;person_id:string;promotion_id:string;source_contract_id:string|null;
  submitted_week_index:number;terms:OfferTerms;tier:string;media_reach:number|null;
  has_history:boolean;backstage_trust:number;cash:string;active:boolean;ai_bid:boolean;ai_eligible:boolean;ai_expense_room:number;final_week_index:number|null;};
 function profile(row:ProfileRow):PersonEconomics{
@@ -164,7 +165,7 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
   const clock=await tx.query<{year:number;week:number;seed:string|number;offer_acceptance_threshold:number}>(`SELECT year,week,seed,offer_acceptance_threshold FROM ppw_worlds WHERE world_id=$1`,[worldId]);
   const current=(clock[0]!.year-1)*52+clock[0]!.week-1;
   const bids=await tx.query<PendingRow>(`SELECT o.offer_id,o.person_id,o.promotion_id,o.source_contract_id,
-   o.submitted_week_index,o.terms,o.final_week_index,p.tier,p.media_reach,p.cash::text,
+   o.submitted_week_index,o.terms,o.final_week_index,p.tier,p.media_reach,p.cash::text,p.booking_philosophy,
    (p.lifecycle='ACTIVE') AS active,o.ai_bid,
    CASE WHEN o.ai_bid THEN p.management_mode='AI' AND p.financial_distress='HEALTHY'
     AND NOT EXISTS(SELECT 1 FROM ppw_promotion_controls c
@@ -209,10 +210,12 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
    const mediaReach=b.media_reach;
    const penalty=b.source_contract_id?Math.round(
     Math.max(0,55-(p.morale+b.backstage_trust)/2)*.2*10)/10:0;
+   const alignment=philosophyRecruitingFit(b.booking_philosophy??null,{stage:p.careerStage,
+    prior:b.has_history,popularity:p.popularity,craft:p.matchCraft,prestigePriority:p.priorities.prestige});
    const scoreTerms=(terms:OfferTerms)=>Math.round((offerUtility(p,terms,{tier:b.tier,mediaReach,
     hasPriorRelationship:b.has_history,trust:b.backstage_trust,
     personality:b.delegated?undefined:wrestlerPersonality(personId),
-    seed:String(clock[0]!.seed),offerId:b.offer_id})-penalty)*10)/10;
+    seed:String(clock[0]!.seed),offerId:b.offer_id})-penalty+alignment)*10)/10;
    return {...b,score:scoreTerms(b.terms),scoreTerms};
   }).sort((a,b)=>b.score-a.score||a.promotion_id.localeCompare(b.promotion_id)||a.offer_id.localeCompare(b.offer_id));
   const threshold=clock[0]!.offer_acceptance_threshold;

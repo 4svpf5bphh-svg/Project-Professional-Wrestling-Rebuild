@@ -52,3 +52,8 @@ export function evaluateProgrammeSignals(
  return {heat:round2(heat),repetition:round2(repetition),
   recentActivityCount:recent.length,latestActivityAgeWeeks:latest};
 }
+
+
+export function programmeHeatBand(heat:number|null):"Unproven"|"Cold"|"Building"|"Hot"|"Must-see"{
+ return heat===null?"Unproven":heat<40?"Cold":heat<58?"Building":heat<72?"Hot":"Must-see";
+}

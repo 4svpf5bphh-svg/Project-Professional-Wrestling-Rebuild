@@ -1,3 +1,4 @@
+import {evolvePromotionPhilosophy,type Philosophy} from "../domain/promotion-house-style.js";
 import {mediaDemandEffectSql} from "./strategic-media.js";
 /** Transactional original ticket/venue settlement, after certified card
  * scoring and CONTRACT_APPEARANCE_FEES, before publishing completed results.
@@ -14,7 +15,7 @@ import {originalCompetitionFactor,originalShowSettlement,
  type ShowTier,type EventType,type TicketStrategy}
  from "../domain/legacy-show-economics.js";
 export interface SettleShowInput{worldId:string;promotionId:string;showId:string;year:number;week:number;
- averageMatchRating:number}
+ averageMatchRating:number;certifiedBooking?:{titleShare:number;people:readonly string[]}}
 
 export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowInput){
  const rows=await tx.query<{
@@ -28,13 +29,13 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   media_reach:number|null;audience_potential:number|null;
   wrestling_interest:number|null;spending_index:number|null;
   awareness:number|null;live_strength:number|null;loyalty:number|null;
-  commercial_support:string;resource_charged:boolean;show_completed:boolean;production_staff_id:string|null;
+  booking_philosophy?:Philosophy|null;commercial_support:string;resource_charged:boolean;show_completed:boolean;production_staff_id:string|null;
  }>(`
  SELECT w.seed,d.market_id,d.show_day,d.event_type,d.ticket_strategy,d.booking_class,
   d.booking_expected_demand,d.booking_ticket_yield::text,
   d.booking_snapshot_fingerprint,${mediaDemandEffectSql("d")} AS media_demand_effect,
   shared.promotion_b AS partner,
-  p.promotion_id,p.home_market_id,p.tier,p.media_reach,
+  p.promotion_id,p.home_market_id,p.tier,p.media_reach,p.booking_philosophy,
   (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::text AS commercial_support,
   v.market_id AS venue_market_id,v.capacity,v.weekly_hire_cost,
   v.status AS venue_status,
@@ -92,6 +93,27 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
  const everyone=new Set<string>();
  for(const p of appearancesFromSlots(slots.map(s=>s.payload)))everyone.add(p.personId);
  if(everyone.size<2||everyone.size>100)throw new Error("No valid event talent roster");
+ const thisWeek=(input.year-1)*52+input.week-1;
+ const philosophy=input.certifiedBooking&&!x.partner?await (async()=>{
+  const [cast]=await tx.query<{homegrown:number;loyalty:number;stars:number}>(`
+   SELECT count(*) FILTER(WHERE tenure.start_week_index<=$3-8 AND
+     (p.career_stage='PROSPECT' OR p.recognition<45))::integer AS homegrown,
+    count(*) FILTER(WHERE tenure.start_week_index<=$3-26)::integer AS loyalty,
+    count(*) FILTER(WHERE tenure.start_week_index>$3-8 AND p.popularity>=75)::integer AS stars
+   FROM ppw_people p
+   LEFT JOIN (
+    SELECT c.person_id,min(c.start_week_index) AS start_week_index FROM ppw_contracts c
+    WHERE c.world_id=$1 AND c.person_id=ANY($4::text[]) AND c.promotion_id=$2
+      AND c.start_week_index<=$3 GROUP BY c.person_id
+   ) tenure ON tenure.person_id=p.person_id
+   WHERE p.world_id=$1 AND p.person_id=ANY($4::text[])
+  `,[input.worldId,input.promotionId,thisWeek,input.certifiedBooking!.people]);
+  const share=(count:number)=>Math.min(100,100*count/Math.max(1,input.certifiedBooking!.people.length));
+  return evolvePromotionPhilosophy(x.booking_philosophy??null,{
+   homegrown:share(cast?.homegrown??0),loyalty:share(cast?.loyalty??0),stars:share(cast?.stars??0),
+   prestige:input.certifiedBooking!.titleShare*100,quality:input.averageMatchRating*20,
+  });
+ })():null;
  const local:LocalAudience={awareness:x.awareness,liveStrength:x.live_strength,loyalty:x.loyalty};
  // Rival capacity is shared across the World, not promotion-private. This
  // single week-scoped query gathers ONLY the competition projection.
@@ -194,14 +216,15 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
    UPDATE ppw_shared_supershows SET status='CERTIFIED' WHERE world_id=$1 AND show_id=$5 AND status='SUBMITTED'
   ),
   paid AS (
-   UPDATE ppw_promotions p SET cash=cash+(items.payload->>'incrementalCash')::bigint
+   UPDATE ppw_promotions p SET cash=cash+(items.payload->>'incrementalCash')::bigint,
+    booking_philosophy=COALESCE($6::jsonb,p.booking_philosophy)
    FROM items WHERE p.world_id=$1 AND p.promotion_id=items.payload->>'promotionId' AND p.lifecycle='ACTIVE'
    RETURNING p.promotion_id,items.payload
   )
   INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
   SELECT $1,$2,$3,'SHOW_EVENT_ECONOMICS',payload FROM paid
   RETURNING payload->>'promotionId' AS promotion_id`,
-  [input.worldId,input.year,input.week,JSON.stringify(items),input.showId]);
+  [input.worldId,input.year,input.week,JSON.stringify(items),input.showId,philosophy?JSON.stringify(philosophy):null]);
  if(paid.length!==participants.length)throw new Error("Show income promotion is not active");
  return quote;
 }

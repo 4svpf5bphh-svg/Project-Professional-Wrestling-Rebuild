@@ -1,3 +1,5 @@
+import {STORY_BLUEPRINTS} from "../domain/story-blueprints.js";
+import {weekDateRangeSql} from "./week-date-sql.js";
 /** Factual completed programme activities and original rolling signal formula.
  * Resolves with the show's transaction. No per-programme queries; only IDs
  * linked to the settled card and a bounded ten-week history are transferred.
@@ -26,8 +28,8 @@ export async function settleCompletedProgrammeHistory(
   input.eventImportance<0||input.eventImportance>100)
   throw new Error("Programme history show scope mismatch");
  const entries=await tx.query<{programme_id:string;slot_id:string;kind:string;
-  finale_payoff:ProgrammePayoff|null;finale_planned_week_index:number|null}>([
-  "SELECT a.programme_id,a.slot_id,a.kind,",
+  blueprint_id?:string|null;finale_payoff:ProgrammePayoff|null;finale_planned_week_index:number|null}>([
+  "SELECT a.programme_id,a.slot_id,a.kind,p.creative_intent->>'blueprintId' AS blueprint_id,",
   "f.payoff AS finale_payoff,f.planned_week_index AS finale_planned_week_index",
   "FROM ppw_programme_match_activities a",
   "LEFT JOIN ppw_programme_finales f ON f.world_id=a.world_id",
@@ -102,6 +104,40 @@ export async function settleCompletedProgrammeHistory(
    week_index:index,kind:link.kind,signature,winner_side,
    crowd_response:result.crowd,impact:Math.round(impact*100)/100};
  });
+ const stageCandidates=included.flatMap(link=>{
+  if(link.kind!=="SEGMENT"||!link.blueprint_id)return [];
+  const scene=bySlot.get(link.slot_id) as {kind?:string;scene?:{purpose?:string}}|undefined;
+  const blueprint=STORY_BLUEPRINTS.find(item=>item.id===link.blueprint_id);
+  const stage=blueprint?.beats.findIndex(beat=>beat.kind===scene?.kind&&beat.purpose===scene?.scene?.purpose)??-1;
+  const result=results.get(link.slot_id)!;
+  return blueprint&&stage>=0&&result.crowd>=60?[{
+   programme_id:link.programme_id,slot_id:link.slot_id,blueprint_id:blueprint.id,
+   beat_id:blueprint.beats[stage]!.id,kind:scene?.kind,purpose:scene?.scene?.purpose,impact:3+Math.min(2,stage),position:result.position,
+  }]:[];
+ }).sort((a,b)=>a.position-b.position);
+ if(stageCandidates.length){
+  const awarded=await tx.query<{programme_id:string;slot_id:string}>(`
+   INSERT INTO ppw_programme_blueprint_rewards
+    (world_id,promotion_id,programme_id,blueprint_id,beat_id,show_id,slot_id,week_index)
+   SELECT DISTINCT ON (stage.programme_id,stage.blueprint_id,stage.beat_id)
+    $1,$2,stage.programme_id,stage.blueprint_id,stage.beat_id,$3,stage.slot_id,$4
+   FROM jsonb_to_recordset($5::jsonb) AS stage(programme_id text,blueprint_id text,beat_id text,slot_id text,position integer,kind text,purpose text)
+   WHERE NOT EXISTS(
+    SELECT 1 FROM ppw_programme_resolved_activities prior
+    JOIN ppw_card_slots scene ON scene.world_id=prior.world_id AND scene.draft_id=prior.show_id AND scene.slot_id=prior.slot_id
+    WHERE prior.world_id=$1 AND prior.promotion_id=$2 AND prior.programme_id=stage.programme_id
+     AND prior.kind='SEGMENT' AND scene.payload->>'kind'=stage.kind
+     AND scene.payload->'scene'->>'purpose'=stage.purpose
+   )
+   ORDER BY stage.programme_id,stage.blueprint_id,stage.beat_id,stage.position
+   ON CONFLICT DO NOTHING RETURNING programme_id,slot_id
+  `,[input.worldId,input.promotionId,input.showId,index,JSON.stringify(stageCandidates)]);
+  for(const stage of awarded){
+   const record=records.find(row=>row.programme_id===stage.programme_id&&row.slot_id===stage.slot_id)!;
+   const bonus=stageCandidates.find(row=>row.programme_id===stage.programme_id&&row.slot_id===stage.slot_id)!.impact;
+   record.impact=Math.min(100,Math.round((record.impact+bonus)*100)/100);
+  }
+ }
  const inserted=await tx.query<{slot_id:string}>([
   "INSERT INTO ppw_programme_resolved_activities",
   "(world_id,promotion_id,programme_id,show_id,slot_id,week_index,",
@@ -176,7 +212,9 @@ export async function settleCompletedProgrammeHistory(
    featured??[]):[];
   return [{programme_id:link.programme_id,show_id:input.showId,
    slot_id:link.slot_id,payoff:link.finale_payoff,week_index:index,
-   crowd_response:record.crowd_response,winner_side:record.winner_side,rewarded}];
+   crowd_response:record.crowd_response,winner_side:record.winner_side,rewarded,
+   breakout:earned&&link.kind==="MATCH"&&record.impact>=82&&record.crowd_response>=80&&
+    !["PROTECTED_FINISH","FOREIGN_OBJECT","COUNT_OUT"].includes(resolvedMatches.get(link.slot_id)?.actualFinish??"")?rewarded:[]}];
  });
  if(delivered.length){
   const settled=await tx.query<{programme_id:string}>([
@@ -201,12 +239,18 @@ export async function settleCompletedProgrammeHistory(
   if(completed.length!==delivered.length)
    throw new Error("Unable to close all certified rivalry finales");
   const rewarded=[...new Set(delivered.flatMap(x=>x.rewarded))];
+  const breakout=[...new Set(delivered.flatMap(x=>x.breakout))];
   if(rewarded.length)await tx.query(`
-   UPDATE ppw_people person SET momentum=least(100,person.momentum+1.2)
+   UPDATE ppw_people person SET momentum=least(100,person.momentum+
+    CASE WHEN person.person_id=ANY($5::text[]) AND NOT EXISTS (
+     SELECT 1 FROM ppw_ledger_events e WHERE e.world_id=$1
+      AND ${weekDateRangeSql("e","greatest(0,$6::integer-4)","$6::integer")}
+      AND e.event_type='PROGRAMME_FINALE_DELIVERED' AND e.payload->'breakout' ? person.person_id
+    ) THEN 2.4 ELSE 1.2 END)
    WHERE person.world_id=$1 AND person.person_id=ANY($2::text[]) AND person.momentum IS NOT NULL
     AND NOT EXISTS(SELECT FROM ppw_ledger_events e WHERE e.world_id=$1 AND e.year=$3 AND e.week=$4
      AND e.event_type='PROGRAMME_FINALE_DELIVERED' AND e.payload->'rewarded' ? person.person_id)
-  `,[input.worldId,rewarded,input.year,input.week]);
+  `,[input.worldId,rewarded,input.year,input.week,breakout,index]);
   // A completed feud is an immutable historical snapshot: later bookings
   // may change these wrestlers, but never retroactively change its grade.
   await tx.query(`
@@ -225,10 +269,10 @@ export async function settleCompletedProgrammeHistory(
    "jsonb_build_object('promotionId',$4::text,",
    "'programmeId',x.programme_id,'showId',x.show_id,",
    "'slotId',x.slot_id,'payoff',x.payoff,",
-   "'winnerSide',x.winner_side,'crowdResponse',x.crowd_response,'rewarded',x.rewarded)",
+   "'winnerSide',x.winner_side,'crowdResponse',x.crowd_response,'rewarded',x.rewarded,'breakout',x.breakout)",
    "FROM jsonb_to_recordset($5::jsonb) AS x(",
    "programme_id text,show_id text,slot_id text,payoff text,",
-   "week_index integer,crowd_response double precision,winner_side text,rewarded jsonb)",
+   "week_index integer,crowd_response double precision,winner_side text,rewarded jsonb,breakout jsonb)",
    "RETURNING (payload->>'programmeId') AS programme_id"
   ].join(" "),[input.worldId,input.year,input.week,
    input.promotionId,JSON.stringify(delivered)]);

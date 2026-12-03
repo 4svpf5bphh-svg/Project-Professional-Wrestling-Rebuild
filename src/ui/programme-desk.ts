@@ -1,3 +1,4 @@
+import {programmeHeatBand} from "../domain/programme-signals.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 /** Mobile PPW feud desk. Uses server-validated original programme sides.
@@ -328,7 +329,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
    const pulse=element("div","ppw-programme-heat");
    pulse.append(element("span","",storyKind(p)==="RIVALRY"?
     "RIVALRY HEAT":"STORY HEAT"),
-    element("strong","",heat===null?"—":Math.round(heat)+"/100"));
+    element("strong","",programmeHeatBand(heat)+(heat===null?"":" · "+Math.round(heat)+"/100")));
    const track=element("span","ppw-programme-signal-track");
    const fill=element("span","ppw-programme-signal-fill");
    fill.style.width=(heat??0)+"%";track.append(fill);pulse.append(track);

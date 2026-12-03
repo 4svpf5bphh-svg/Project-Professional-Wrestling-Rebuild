@@ -217,7 +217,9 @@ export async function resolveCanonicalShow(
   }
   if(recorded==="RECORDED"&&world[0]!.show_economics_enabled)
    await settleCompletedShowEconomics(tx,{
-     ...input,averageMatchRating:Math.round(
+     ...input,certifiedBooking:{people:[...new Set(facts.flatMap(f=>f.personIds??[]))],
+      titleShare:(projection.titleBookings.length+projection.tagTitleBookings.length)/facts.length},
+     averageMatchRating:Math.round(
        facts.reduce((sum,m)=>sum+m.ratingStars,0)/
        projection.projections.length*100)/100,
     });

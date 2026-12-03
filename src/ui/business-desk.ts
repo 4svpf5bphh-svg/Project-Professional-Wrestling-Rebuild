@@ -1,3 +1,5 @@
+import {BALANCED_HOUSE_STYLE,HOUSE_STYLE_LABELS,PROMOTION_PHILOSOPHIES,type HouseStyle}
+ from "../domain/promotion-house-style.js";
 import type {SportingGoalKind} from "../db/promotion-sporting-goals.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 import {confirmAction} from "./confirm-action.js";
@@ -22,6 +24,7 @@ export interface BusinessPort{
  renamePromotion?(name:string):Promise<{name:string;changed:boolean}>;
  signCommercial?(input:{requestId:string;expectedRevision:number;offerCode:string}):Promise<unknown>;
  requestBroadcastDay?(input:{requestId:string;expectedRevision:number;dealId:string;requestedDay:number}):Promise<unknown>;
+ setHouseStyle?(input:{style:HouseStyle;requestId:string;expectedRevision:number}):Promise<unknown>;
  setSportingGoal?(input:{goal:SportingGoalKind|null;targetWeeks:number;requestId:string;expectedRevision:number}):Promise<unknown>;
  setSpendingPlan?(input:PromotionSpendingPlan&{requestId:string;expectedRevision:number}):Promise<unknown>;
  previewRestructure?():Promise<RescueView|null>;
@@ -61,11 +64,27 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   spendingExpanded=false;
  let spendingDraft:PromotionSpendingPlan|null=null,spendingBusy=false,spendingNotice="";
  let selectedBudget:BudgetRisk|null=null;
+ let styleBusy=false,styleOpen=false;
+ let styleReceipt:{requestId:string;fingerprint:string}|undefined;
  async function refresh(){
   loading=true;draw();
   try{view=await port.load();error="";}
   catch(e){error=e instanceof Error?e.message:"Cannot load your finances";}
   finally{loading=false;draw();}
+ }
+ async function saveHouseStyle(style:HouseStyle){
+  if(!view||!port.setHouseStyle||styleBusy)return;
+  const expectedRevision=view.worldRevision;
+  const fingerprint=JSON.stringify([expectedRevision,style]);
+  if(styleReceipt?.fingerprint!==fingerprint)styleReceipt={fingerprint,requestId:crypto.randomUUID()};
+  styleBusy=true;error="";
+  try{
+   const result=await port.setHouseStyle({style,requestId:styleReceipt.requestId,expectedRevision}) as {status:string};
+   if(result.status==="STALE"){styleReceipt=undefined;throw Error("The World changed. Refresh before setting the house style.");}
+   if(result.status!=="APPLIED"&&result.status!=="REPLAYED")throw Error("House style could not be confirmed. Retry to recover the receipt.");
+   await refresh();
+  }catch(err){error=err instanceof Error?err.message:"House style could not be saved.";}
+  finally{styleBusy=false;draw();}
  }
  async function saveSportingGoal(goal:SportingGoalKind|null,targetWeeks:number){
   if(!view||!port.setSportingGoal||goalBusy)return;
@@ -729,7 +748,50 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
       " matches across "+view.creativeIdentity.completedShows+" completed shows."));
     section.append(identity);
    }else section.append(el("p","ppw-business-muted",
-    "Your in-ring identity emerges from completed matches. Book your shows your way; there's no style selection or penalty."));
+    "Your in-ring identity emerges from completed matches."));
+   if(port.setHouseStyle){
+    const style=view.houseStyle;
+    const panel=document.createElement("details");panel.className="ppw-business-standing-card";
+    panel.open=styleOpen;panel.ontoggle=()=>{styleOpen=panel.open;};
+    panel.append(el("summary","","House style"));
+    const current=style?.current??BALANCED_HOUSE_STYLE;
+    const labels=Object.entries(HOUSE_STYLE_LABELS) as [keyof HouseStyle,string][];
+    panel.append(el("p","ppw-business-muted",labels.map(([key,label])=>label+" "+current[key]+"%").join(" · ")));
+    const draft={...style?.target??current};
+    if(style?.weeksRemaining)panel.append(el("p","ppw-business-muted",
+     "Target: "+labels.map(([key,label])=>label+" "+draft[key]+"%").join(" · ")+
+     ". Takes hold in "+style.weeksRemaining+" weeks."));
+    else{
+     panel.append(el("p","ppw-business-muted","Choose shares totaling 100%. Your audience shifts over eight weeks."));
+     const total=el("p","ppw-business-muted","Total 100%");
+     total.setAttribute("aria-live","polite");
+     const save=button("Set house style",()=>void saveHouseStyle(draft),styleBusy||view.phase!=="OPEN");
+     const baseline=JSON.stringify(current);save.disabled=true;
+     for(const [key,label] of labels){
+      const field=document.createElement("label");field.append(label+" (%)");
+      const input=document.createElement("input");input.type="number";input.min="0";input.max="100";
+      input.step="1";input.value=String(draft[key]);
+      input.oninput=()=>{
+       draft[key]=input.valueAsNumber;
+       const sum=Object.values(draft).reduce((a,b)=>a+b,0);
+       total.textContent=Number.isNaN(sum)?"Enter all four shares.":"Total "+sum+"%";
+       save.disabled=styleBusy||view?.phase!=="OPEN"||sum!==100||JSON.stringify(draft)===baseline||
+        Object.values(draft).some(n=>!Number.isInteger(n)||n<0||n>100);
+      };
+      field.append(input);panel.append(field);
+     }
+     panel.append(total,save);
+    }
+    section.append(panel);
+   }
+   if(view.philosophy){
+    const profile=view.philosophy;
+    const card=el("article","ppw-business-standing-card");
+    card.append(el("h3","","Promotion philosophy"));
+    for(const [key,label] of Object.entries(PROMOTION_PHILOSOPHIES))
+     card.append(el("p","ppw-business-muted",label+" · "+Math.round(profile[key as keyof typeof profile])+" / 100"));
+    section.append(card);
+   }
    if(!view.standing){
     section.append(el("p","ppw-business-muted",
      "No verified company standing is recorded for this world."));

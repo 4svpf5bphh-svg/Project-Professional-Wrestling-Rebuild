@@ -1,3 +1,4 @@
+import type {HouseStyle,Philosophy} from "./promotion-house-style.js";
 import type {ShowFlowReasonCode} from "../simulation/legacy/show-pacing.js";
 /** A small, deterministic adjustment to the existing crowd score. The inputs
  * are the locked card, current market and bounded certified programme form. */
@@ -12,7 +13,7 @@ export interface AudienceResponse{
 }
 export interface AudienceProfile{
  interest:number;loyalty:number;home:boolean;
- risk:number;workrate:number;stars:number;
+ risk:number;workrate:number;stars:number;style?:HouseStyle;philosophy?:Philosophy|null;
 }
 export interface AudienceTalent{
  id:string;popularity:number;recognition:number;stage:string|null;alignment:string|null;
@@ -39,6 +40,13 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
   STORIES:(profile.loyalty-50)*.55+(profile.home?6:0),
   STARS:(profile.stars-50)*.8+(profile.home?0:3),
  };
+ const blend=profile.style;
+ if(blend){
+  tastes.TECHNIQUE+=(blend.workrate-25)*.35;
+  tastes.SPECTACLE+=(blend.alternative-25)*.35;
+  tastes.STORIES+=(blend.traditional-25)*.35;
+  tastes.STARS+=(blend.entertainment-25)*.35;
+ }
  const taste=AUDIENCE_TASTES.reduce((best,item)=>tastes[item]>tastes[best]?item:best);
  const ordered=[...beats].sort((a,b)=>a.position-b.position);
  let intensity=0,previous:CrowdBeat|null=null;
@@ -52,7 +60,9 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
   const stakes=(beat.title?(beat.titlePrestige===undefined?2.5:.5+.035*beat.titlePrestige):0)+(localProspect?1.5:0)+(beat.tag&&taste==="TECHNIQUE"?1:0)+
    (beat.women&&taste==="SPECTACLE"&&beat.spectacle>=62?1:0)+
    (talents.some(p=>p.stage==="SPECIAL_ATTRACTION")&&taste==="STARS"?1.8:0);
-  const memory=clamp(((beat.heat??50)-50)*.12,-3,4.5);
+  const heatLevel=beat.heat??50;
+  const memory=heatLevel>=72?clamp((heatLevel-55)*.15,2.5,5.5):
+   heatLevel>=58?(heatLevel-50)*.13:heatLevel>=40?(heatLevel-50)*.07:clamp((heatLevel-50)*.12,-4,-1.2);
   const repetition=clamp((beat.repetition??0)*.09,0,6);
   const progression=beat.progressed?Math.min(repetition,3)+1.5:0;
   const winners=talents.filter(p=>beat.winnerIds?.includes(p.id));
@@ -76,8 +86,13 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
   const connection=talents.length?talents.reduce((sum,p)=>sum+
    (p.currentOverness==null?0:clamp((p.currentOverness-p.popularity)*.045,-2,2))+
    (p.gimmickReception==null?0:clamp((p.gimmickReception-50)*.025,-1.25,1.25)*beat.story/100),0)/talents.length:0;
-  const investment=round(clamp(beat.crowd*.51+beat.story*.32+memory+stakes+progression+heat+underdog-repetition+connection+(beat.payoff??0),0,100));
-  const crowd=round(clamp(beat.crowd+clamp(fit+stakes+memory+progression-repetition+connection+(beat.payoff??0)+
+  const philosophy=profile.philosophy;
+  const identity=philosophy?clamp(
+   (localProspect?philosophy.homegrown*.015:0)+(profile.home?philosophy.loyalty*.006:0)+
+   (featured>=75?philosophy.stars*.008:0)+(beat.title?philosophy.prestige*.012:0)+
+   (beat.technical>=65?philosophy.quality*.008:0),0,1.5):0;
+  const investment=round(clamp(beat.crowd*.51+beat.story*.32+memory+stakes+progression+heat+underdog-repetition+connection+identity+(beat.payoff??0),0,100));
+  const crowd=round(clamp(beat.crowd+clamp(fit+stakes+memory+progression-repetition+connection+identity+(beat.payoff??0)+
    (heat+underdog)*.55+pacing-lengthHold-expectation*.36,-10,12),0,100));
   const reason:AudienceReason=beat.payoff?"PROGRAMME_PAYOFF":heat||beat.dirty&&(beat.finishModifier??0)>0?"HEEL_HEAT":underdog?"UNDERDOG":
    fatigue>=3||beat.pacingReason==="HIGH_INTENSITY_STREAK"||lengthHold>=1.5?"TIRED_CROWD":
