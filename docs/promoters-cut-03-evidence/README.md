@@ -1,5 +1,7 @@
 # The Wrestling Wars — Phase 3 acceptance evidence
 
+[Owner-approved refinements and latest evidence](REFINEMENT.md).
+
 Application `41e695ef481bbd495e07829cd33f0e85ba476704`. Released comparison `e5aeb191395ff16830b7eceff20a33c586c2f108`. The later evidence checkpoint changes the signed Genesis test and documentation. [Draft PR #162](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/162) · [Phase checklist](../development/promoters-cut/03-industry.md) · [Handover](../development/CURRENT.md).
 
 ## Signed gameplay

@@ -1,3 +1,4 @@
+import {arenaPulseIcon as v22Icon} from "./arena-pulse-icons.js";
 import {confirmAction} from "./confirm-action.js";
 import {careerApproaches} from "../domain/career-project.js";
 /** PPW's iPhone-first landing surface. Uses an existing small overview read,
@@ -24,7 +25,7 @@ export interface WorldHomePort{
  planner():void;roster():void;market():void;contracts():void;
  openShowtime?():void;programmes?():void;
  openProgramme?(programmeId:string,lane?:"PLAN"):void;
- openContract?(personId:string):void;
+ openContract?(personId:string,contractId?:string):void;
  openPromisedBooking?(showId:string,promise:OfficePromise):void;
  openUnfinishedCard?():void;openUpcomingShow?(showId:string):void;openUnreadBackstage?():void;
  openBackstageThread?(personId:string,unread:boolean,conversationId?:string):void;
@@ -53,26 +54,6 @@ const actionButton=(cls:string,label:string,action:()=>void)=>{
 };
 
 
-/** Owner-approved V22 line icons. Only these fixed SVG fragments are parsed;
- * all authenticated values enter the DOM as text, never as HTML. */
-const v22Icons:Record<string,string>={
- crown:'<path d="m3 7 5 5 4-8 4 8 5-5-2 13H5z"/>',
- calendar:'<rect height="16" rx="2" width="18" x="3" y="5"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h4m3 0h3"/>',
- pin:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>',
- chev:'<path d="m9 5 7 7-7 7"/>',
- globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
- sliders:'<path d="M3 5h18M3 12h18M3 19h18"/><circle cx="8" cy="5" fill="#102638" r="2"/><circle cx="15" cy="12" fill="#102638" r="2"/><circle cx="9" cy="19" fill="#102638" r="2"/>',
- chat:'<path d="M3 4h18v13h-9l-5 4v-4H3zM7 9h10m-10 4h6"/>',
- tv:'<rect height="13" rx="2" width="18" x="3" y="6"/><path d="m8 2 4 4 4-4m-7 20h6"/>',
- coin:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v5c0 4 16 4 16 0V6M4 11v5c0 4 16 4 16 0v-5"/>',
- briefcase:'<rect height="15" rx="2" width="18" x="3" y="6"/><path d="M8 6V3h8v3M3 12h18m-12 0v3h6v-3"/>'
-};
-function v22Icon(name:string){
- const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
- svg.setAttribute("class","ico");svg.setAttribute("viewBox","0 0 24 24");
- svg.setAttribute("aria-hidden","true");svg.innerHTML=v22Icons[name]??v22Icons.chev!;
- return svg;
-}
 function v22Label(label:string,arrow=false){
  const heading=el("div","label",label);
  if(arrow)heading.append(v22Icon("chev"));
@@ -125,7 +106,15 @@ function officeDecisions(promotion:NonNullable<PlayerWorldOverview["promotion"]>
     ...(direct?{alternative:thread}:{})});
   }
  }
- const contract=(attention.contractAlerts??[]).find(item=>!item.waiting);
+ const approach=attention.contractAlerts?.find(item=>item.kind==="OUTSIDE_APPROACH"&&!item.waiting);
+ if(approach&&approach.responseWeek!==undefined){
+  choices.unshift({category:"Contract approach",headline:approach.name+" has an outside approach",
+   detail:"Reply by World Lock · "+weekLabel(approach.responseWeek)+
+    ". Current deal ends "+weekLabel(weekIndex+approach.weeksRemaining-1)+".",
+   action:{label:"Respond to "+approach.name,open:()=>port.openContract?
+    port.openContract(approach.personId,approach.contractId):port.contracts()}});
+ }
+ const contract=(attention.contractAlerts??[]).find(item=>item.kind!=="OUTSIDE_APPROACH"&&!item.waiting);
  const programme=attention.programme;
  const nextDraft=bookingOpen?upcoming.find(show=>show.status==="DRAFT"&&
   !show.ready&&show.hasVenue&&(show.year-1)*52+show.week-1===weekIndex):undefined;
@@ -508,6 +497,10 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    if(ariaLabel)button.setAttribute("aria-label",ariaLabel);
    list.append(button);return button;
   };
+  for(const choice of officeActions.filter(choice=>choice.category==="Contract approach")){
+   const urgent=row(choice.headline,choice.detail,"briefcase",choice.action.open,choice.action.label);
+   urgent.classList.add("ppw-home-contract-approach");
+  }
   const unread=attention?.backstageUnreadCount??0;
   const backstageDecision=attention?.pendingBackstage===true;
   const soleRequest=attention?.backstageRequests?.length===1?attention.backstageRequests[0]:null;
@@ -538,7 +531,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   // Preserve the actual decision context and both action paths, rather than
   // synthesising a simplified contract/promise from the approved example.
   if(officeActions.length){
-   for(const choice of officeActions){
+   for(const choice of officeActions.filter(choice=>choice.category!=="Contract approach")){
     row(choice.headline,choice.detail||choice.category,"clipboard",choice.action.open,choice.action.label);
     if(choice.alternative)row(choice.alternative.label,choice.category,"clipboard",choice.alternative.open);
    }
@@ -615,11 +608,20 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   // Avoid duplicates in the general Notifications list.
   const contractAlerts=(attention?.contractAlerts??[]).slice(0,5);
   const featuredContract=officeActions.some(choice=>choice.category==="Contract")?
-   contractAlerts.find(item=>!item.waiting):undefined;
+   contractAlerts.find(item=>item.kind!=="OUTSIDE_APPROACH"&&!item.waiting):undefined;
   for(const item of contractAlerts){
    // The owner already placed this proposal. Only an outcome, not
    // an outgoing offer, can create a fresh decision for the owner.
    if(item.waiting||item===featuredContract)continue;
+   if(item.kind==="OUTSIDE_APPROACH"&&item.responseWeek!==undefined){
+    if(officeActions.some(choice=>choice.headline===item.name+" has an outside approach"))continue;
+    items.push({title:item.name+" has an outside approach",
+     detail:"Reply by World Lock · "+weekLabel(item.responseWeek)+
+      ". Current deal ends "+weekLabel(((world.year-1)*52+world.week-1)+item.weeksRemaining-1)+".",
+     action:()=>port.openContract?port.openContract(item.personId,item.contractId):port.contracts(),
+     icon:"◈",level:"priority"});
+    continue;
+   }
    const noDates=item.kind==="DATES_EXHAUSTED";
    const when=item.weeksRemaining<=1?"this week":
     "after "+item.weeksRemaining+" weeks, including this week";

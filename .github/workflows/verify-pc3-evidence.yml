@@ -43,7 +43,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: e5aeb191395ff16830b7eceff20a33c586c2f108
+          ref: 4dbf70f7f94d14ece39249cb94776d0434d4cc01
           path: baseline
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -61,7 +61,7 @@ jobs:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           test "$(git -C candidate rev-parse HEAD)" = "$EXPECTED_SHA"
-          test "$(git -C baseline rev-parse HEAD)" = e5aeb191395ff16830b7eceff20a33c586c2f108
+          test "$(git -C baseline rev-parse HEAD)" = 4dbf70f7f94d14ece39249cb94776d0434d4cc01
           (cd candidate && npm install --no-audit --no-fund)
           (cd baseline && npm install --no-audit --no-fund)
       - name: Export matched authentic Genesis
@@ -144,7 +144,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: e5aeb191395ff16830b7eceff20a33c586c2f108
+          ref: 4dbf70f7f94d14ece39249cb94776d0434d4cc01
           path: baseline
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -155,7 +155,7 @@ jobs:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           test "$(git -C candidate rev-parse HEAD)" = "$EXPECTED_SHA"
-          test "$(git -C baseline rev-parse HEAD)" = e5aeb191395ff16830b7eceff20a33c586c2f108
+          test "$(git -C baseline rev-parse HEAD)" = 4dbf70f7f94d14ece39249cb94776d0434d4cc01
           for version in baseline candidate; do
             (cd "$version" && npm install --no-audit --no-fund && npm run web:build)
           done
@@ -259,8 +259,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/pc3-migration"
           evidence="$RUNNER_TEMP/pc3-migration"
           sql=(psql -X -h 127.0.0.1 -U ppw_test -d ppw_m8_rehearsal -v ON_ERROR_STOP=1)
-          migrations=("$GITHUB_WORKSPACE"/candidate/db/migrations/019[89]_*.sql "$GITHUB_WORKSPACE"/candidate/db/migrations/0200_*.sql)
-          test "${#migrations[@]}" = 3
+          migrations=("$GITHUB_WORKSPACE"/candidate/db/migrations/019[89]_*.sql "$GITHUB_WORKSPACE"/candidate/db/migrations/020[01]_*.sql)
+          test "${#migrations[@]}" = 4
           # A populated fixture is mandatory; don't pass an empty schema.
           test "$("${sql[@]}" -Atc 'SELECT count(*) FROM ppw_contract_offers')" -gt 0
           test "$("${sql[@]}" -Atc 'SELECT count(*) FROM ppw_completed_shows')" -gt 0
@@ -275,7 +275,8 @@ jobs:
             SELECT table_name,table_schema,
               CASE table_name
               WHEN 'ppw_contract_offers' THEN '(to_jsonb(r) - ''response_contract_id'')'
-              WHEN 'ppw_media_plays' THEN '(to_jsonb(r) - ARRAY[''target_show_id'',''target_day'',''production_cost'']::text[])'
+              WHEN 'ppw_media_plays' THEN '(to_jsonb(r) - ARRAY[''target_show_id'',''target_day'',''target_hour'',''production_cost'']::text[])'
+              WHEN 'ppw_show_economics' THEN '(to_jsonb(r) - ARRAY[''tv_campaign_delivered'',''tv_campaign_rating_change'']::text[])'
               WHEN 'ppw_talent_pacts' THEN '(to_jsonb(r) - ''programme'')'
               WHEN 'ppw_talent_pact_terms' THEN '(to_jsonb(r) - ''invited_show_id'')'
               ELSE 'to_jsonb(r)' END expr
@@ -301,8 +302,8 @@ jobs:
             cat "${migrations[@]}" | "${sql[@]}" --single-transaction -f -
             guards > "$evidence/$pass.txt"
             diff -u "$evidence/before.txt" "$evidence/$pass.txt"
-            "${sql[@]}" -Atc "SELECT conname,convalidated FROM pg_constraint WHERE conname IN ('ppw_contract_response_contract_fk','ppw_media_plays_kind_check','ppw_media_plays_tv_commitment','ppw_talent_pacts_programme_check') ORDER BY conname" > "$evidence/$pass-constraints.txt"
-            test "$("${sql[@]}" -Atc "SELECT count(*) FROM pg_constraint WHERE conname IN ('ppw_contract_response_contract_fk','ppw_media_plays_kind_check','ppw_media_plays_tv_commitment','ppw_talent_pacts_programme_check') AND convalidated")" = 4
+            "${sql[@]}" -Atc "SELECT conname,convalidated FROM pg_constraint WHERE conname IN ('ppw_contract_response_contract_fk','ppw_media_plays_kind_check','ppw_media_plays_tv_commitment','ppw_talent_pacts_programme_check','ppw_media_plays_target_hour_check','ppw_show_economics_tv_campaign_rating_change_check') ORDER BY conname" > "$evidence/$pass-constraints.txt"
+            test "$("${sql[@]}" -Atc "SELECT count(*) FROM pg_constraint WHERE conname IN ('ppw_contract_response_contract_fk','ppw_media_plays_kind_check','ppw_media_plays_tv_commitment','ppw_talent_pacts_programme_check','ppw_media_plays_target_hour_check','ppw_show_economics_tv_campaign_rating_change_check') AND convalidated")" = 6
             test "$("${sql[@]}" -Atc "SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND indexname='ppw_contract_open_responses'")" = 1
             test "$("${sql[@]}" -Atc "SELECT count(*) FROM ppw_talent_pacts WHERE programme<>'EXCHANGE'")" = 0
           done
@@ -311,6 +312,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pc3-migration-0198-0200
+          name: pc3-migration-0198-0201
           path: ${{ runner.temp }}/pc3-migration/
           if-no-files-found: ignore

@@ -198,14 +198,25 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
    const panel=await relations(page);
    await panel.getByRole("button",{name:"Annual supershow",exact:true}).click();
    await expect(panel.getByText("Main event", {exact:true})).toBeVisible();
-   await expect(panel.getByText(/Time-limit draw · No winner/)).toBeVisible();
-   await expect(panel.getByText(/AJ Styles & Kurt Angle vs Wrestler 1-3 & Wrestler 1-4/)).toBeVisible();
-   await expect(panel.getByText(/Submission.*Slow-Burn pace.*Technical showcase.*Respect \/ handshake/).last()).toBeVisible();
+   const titleBout=panel.getByRole("article").filter({hasText:"Time-limit draw"});
+   await expect(titleBout.getByText("No winner",{exact:true})).toBeVisible();
+   await expect(titleBout.getByText("Wrestler 1-5",{exact:true})).toBeVisible();
+   await expect(titleBout.getByText("Wrestler 1-6",{exact:true})).toBeVisible();
+   const tagBout=panel.getByRole("article").filter({hasText:"AJ Styles & Kurt Angle"});
+   await expect(tagBout.locator(".ppw-shared-cast").getByText("AJ Styles & Kurt Angle",{exact:true})).toBeVisible();
+   await expect(tagBout.locator(".ppw-shared-cast").getByText("Wrestler 1-3 & Wrestler 1-4",{exact:true})).toBeVisible();
+   const negotiated=panel.getByRole("article").filter({hasText:"Technical showcase"});
+   await expect(negotiated.getByText("Submission",{exact:true})).toBeVisible();
+   await expect(negotiated.getByText("Slow-Burn",{exact:true})).toBeVisible();
+   await expect(negotiated.getByText(/Respect \/ handshake/)).toBeVisible();
+   await expect(negotiated.getByText("Wrestler rights",{exact:true})).toBeVisible();
    if(evidence){
     const original=page.viewportSize()!;
     for(const width of [320,390,430,1280]){
      await page.setViewportSize({width,height:844});
-     await panel.getByText("Running order",{exact:true}).scrollIntoViewIfNeeded();
+     await negotiated.getByText("Cleared",{exact:true}).scrollIntoViewIfNeeded();
+     expect(await panel.evaluate(dialog=>dialog.scrollWidth)).toBeLessThanOrEqual(width);
+     await expect(panel.getByRole("button",{name:"Close",exact:true})).toBeInViewport();
      await capture(page,"supershow-card");
     }
     await page.setViewportSize(original);

@@ -46,3 +46,20 @@
  .ppw-commercial-brand-mark{flex-basis:34px;height:34px;border-radius:8px}
  .ppw-commercial-brand-mark svg{width:24px;height:24px}
 }
+.ppw-network-open {
+ color:#a2eaff;font-size:.72rem;font-weight:750;letter-spacing:.025em;
+}
+.ppw-network-facts {
+ display:grid;gap:.4rem;min-inline-size:0;padding:.55rem;
+ border:1px solid #395772;border-radius:.55rem;background:#112237;color:#ecf6ff;
+}
+.ppw-network-timing { display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;font-size:.82rem }
+.ppw-network-timing .ico { width:1.05rem;height:1.05rem;stroke:#a2eaff;fill:none;stroke-width:1.8 }
+.ppw-network-timing span { color:#ffdb88;font-size:.72rem }
+.ppw-network-facts dl { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:0 }
+.ppw-network-facts dt { color:#b7cade;font-size:.72rem }
+.ppw-network-facts dd { margin:0;color:#ecf6ff;font-size:.88rem;font-weight:760 }
+.ppw-network-facts .ppw-network-occupancy {
+ margin:0;overflow-wrap:anywhere;color:#b9d7e7;font-size:.76rem;line-height:1.32;
+}
+.ppw-network-facts .ppw-network-occupancy[data-occupied="true"] { color:#ffdc91 }

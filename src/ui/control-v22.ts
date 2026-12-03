@@ -35,6 +35,11 @@ function notificationAlerts(overview:PlayerWorldOverview):Alert[]{
    "backstage",{unread:backstageUnread,focus:backstageUnread>0?"UNREAD":undefined});
  for(const contract of a.contractAlerts??[]){
   if(contract.waiting)continue;
+  if(contract.kind==="OUTSIDE_APPROACH"&&contract.responseWeek!==undefined){
+   add("contract:"+contract.contractId,"Action",contract.name+" has an outside approach",
+    "Reply by World Lock · Y"+(Math.floor(contract.responseWeek/52)+1)+" W"+(contract.responseWeek%52+1),"contracts");
+   continue;
+  }
   const noDates=contract.kind==="DATES_EXHAUSTED";
   const detail=noDates?contract.nextTermStart==null?"Contract dates exhausted":
    "Current dates exhausted. The agreed term starts in Year "+(Math.floor(contract.nextTermStart/52)+1)+

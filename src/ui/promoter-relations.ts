@@ -3,6 +3,7 @@ import type {readStrategicMedia} from "../db/strategic-media.js";
 import type {readTalentSharing} from "../db/talent-sharing.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {isTelevisionGambit,televisionGambits,televisionGambitCost} from "../domain/television-gambits.js";
+import {arenaPulseIcon} from "./arena-pulse-icons.js";
 import "./promoter-relations.css";
 
 type Relations=Awaited<ReturnType<typeof readTalentSharing>>;
@@ -33,7 +34,9 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
  const header=element("header");
  const close=element("button","Close");
  close.type="button";close.onclick=()=>panel.close();
- header.append(element("h2","Promoter Relations"),close);
+ const title=element("h2","Promoter Relations");
+ title.prepend(arenaPulseIcon("briefcase"));
+ header.append(title,close);
  const body=element("section");
  const feedback=element("p");feedback.setAttribute("role","status");feedback.hidden=true;
  panel.append(header,feedback,body);
@@ -104,6 +107,7 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
    }catch(e){matches.replaceChildren(element("p",e instanceof Error?e.message:"Search failed"));}
    finally{find.disabled=false;}
   }
+  search.placeholder="Search wrestlers";
   search.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();void runSearch();}};
   const line=element("div");line.className="ppw-relation-search";
   line.append(search,find);
@@ -141,17 +145,25 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
   body.append(element("h3","Media plays"));
   if(!media){body.append(busy?element("p","Opening the press desk…"):button("Retry",()=>void showMedia()));return;}
   const labels:{[kind:string]:string}={SURPRISE:"Plant buzz about a surprise win",CHALLENGE:"Issue a match challenge",
-   MISDIRECTION:"Plant a title-match rumour",PUBLIC_RECORD:"Cite a rival’s certified PPV",
+   MISDIRECTION:"Plant a title-match rumour",PUBLIC_RECORD:"Cite a rival’s PPV results",
    TV_TITLE:televisionGambits.TV_TITLE.label,TV_SHOWCASE:televisionGambits.TV_SHOWCASE.label,
    MYSTERY_DEBUT:televisionGambits.MYSTERY_DEBUT.label};
+  const timeline=element("div");timeline.className="ppw-tv-timeline";
   for(const play of media.recent){
-   const row=element("article");
-   row.append(element("strong",labels[play.kind]??play.kind),element("p",
-    play.outcome?(play.outcome[0]+play.outcome.slice(1).toLowerCase()+
-     (play.demandEffect===null?"":" · next regular show demand "+
-      (play.demandEffect>0?"+":"")+play.demandEffect+"%")):"Due at the end of "+date(play.dueWeek)));
-   body.append(row);
+   const row=element("article");row.className="ppw-tv-history";
+   const name=element("strong",labels[play.kind]??play.kind);
+   const state=element("small",play.outcome?play.outcome[0]+play.outcome.slice(1).toLowerCase():"Scheduled");
+   state.dataset.tone=play.outcome==="DELIVERED"?"good":play.outcome==="MISSED"||!play.outcome?"pending":"neutral";
+   const detail=play.outcome?
+    play.ratingChange!=null?"TV audience "+(play.ratingChange>0?"+":"")+play.ratingChange.toFixed(2)+" rating points":
+    play.demandEffect?"next regular show demand "+(play.demandEffect>0?"+":"")+play.demandEffect+"%":
+    isTelevisionGambit(play.kind)?"No change to the advertised slot":"Result recorded":
+    "Due at the end of "+date(play.dueWeek);
+   row.append(arenaPulseIcon(isTelevisionGambit(play.kind)?"tv":"chat"),name,
+    element("p",play.outcome&&!isTelevisionGambit(play.kind)?state.textContent+" · "+detail:detail),state);
+   timeline.append(row);
   }
+  if(media.recent.length)body.append(timeline);
   if(!media.open||media.recent.some(p=>p.playedWeek===media!.weekIndex))return;
   const tvReady=!!media.upcomingTv?.length&&!media.recent.some(p=>isTelevisionGambit(p.kind)&&
    p.playedWeek>media!.weekIndex-4);
@@ -163,15 +175,22 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
   if(tvPlay){
    if(!tvReady)return;
    const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
-   body.append(createChoiceDialog("Advertised broadcast",televisionTarget,media.upcomingTv
-    .map(show=>({value:show.id,label:show.name+" · "+days[show.day-1]})),id=>{televisionTarget=id;render();},busy),
+   const plan=element("article");plan.className="ppw-tv-plan";
+   const heading=element("h4","Broadcast commitment");heading.prepend(arenaPulseIcon("tv"));
+   const ledger=element("dl");
+   const fact=(label:string,value:string)=>{const item=element("div");item.append(element("dt",label),element("dd",value));return item;};
+   ledger.append(fact("Production",currency(televisionGambitCost(tvPlay,media.weeklyOverhead))),
+    fact("Delivery","Up to +0.16 rating"),fact("Miss","Up to −0.10 rating"));
+   plan.append(heading,createChoiceDialog("Advertised broadcast",televisionTarget,media.upcomingTv
+    .map(show=>({value:show.id,label:show.name+" · "+days[show.day-1]+" "+String(show.hour).padStart(2,"0")+":00"})),
+    id=>{televisionTarget=id;render();},busy),ledger,
     element("p",televisionGambits[tvPlay].delivery),
-    element("p",currency(televisionGambitCost(tvPlay,media.weeklyOverhead))+
-     " added to production when the show runs. Delivery adds 2% demand to your next regular show. Missing the promise costs 2%."));
+    element("small","Production is charged when the show airs. The rating effect applies at the advertised airtime."));
+   body.append(plan);
   }
   if(mediaKind==="SURPRISE"||mediaKind==="CHALLENGE"||mediaKind==="MYSTERY_DEBUT"){
    if(mediaKind!=="MYSTERY_DEBUT")body.append(element("p",mediaKind==="SURPRISE"?
-    "Deliver a certified win by the end of next week. Delivery boosts demand by 3%. A missed promise costs 3%.":
+    "Deliver a win by the end of next week. Delivery boosts demand by 3%. A missed promise costs 3%.":
     "Book the two wrestlers against each other by the end of next week. Delivery boosts demand by 3%. A missed promise costs 3%."));
    const subjects=mediaKind==="CHALLENGE"?[1,2]:[1];
    for(const position of subjects){
@@ -185,10 +204,10 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
     body.append(group);
    }
   }else if(mediaKind==="MISDIRECTION")body.append(element("p",
-   "Dirt Sheets treats this as kayfabe speculation. A title match or a four-star diversion earns 1% demand. An exposed tease costs 1%."));
+   "A title match or a four-star diversion earns 1% demand. An exposed tease costs 1%."));
   else if(mediaKind==="PUBLIC_RECORD"){
    body.append(element("p","Use a recent public PPV below 3 stars. A substantiated claim earns 1% demand."));
-   if(media.sources.length)body.append(createChoiceDialog("Certified PPV",evidenceShow,
+   if(media.sources.length)body.append(createChoiceDialog("Public PPV result",evidenceShow,
     media.sources.map(s=>({value:s.showId,label:s.label})),id=>{evidenceShow=id;render();},busy));
    else body.append(element("p","No eligible public results this week."));
   }
@@ -197,7 +216,7 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
    (!!tvPlay&&!media.upcomingTv.some(show=>show.id===televisionTarget))||
    (mediaKind==="CHALLENGE"&&(!subjectA||!subjectB||subjectA.personId===subjectB.personId))||
    (mediaKind==="PUBLIC_RECORD"&&!evidenceShow);
-  body.append(publish);
+  publish.dataset.action="primary";body.append(publish);
  }
  function render(){
   body.replaceChildren();updateFeedback();
@@ -205,13 +224,15 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
    body.append(busy?element("p","Opening promoter relations…"):button("Retry",()=>void refresh()));
    return;
   }
-  const tabs=element("nav");
+  const tabs=element("nav");tabs.setAttribute("aria-label","Promoter Relations desks");
   const talentTab=button("Talent sharing",()=>{tab="TALENT";error="";render();});
   const mediaTab=button("Media plays",()=>void showMedia());
   talentTab.setAttribute("aria-pressed",String(tab==="TALENT"));
   mediaTab.setAttribute("aria-pressed",String(tab==="MEDIA"));
   const sharedTab=button("Annual supershow",()=>{tab="SHARED";error="";sharedMounted=false;render();});
   sharedTab.setAttribute("aria-pressed",String(tab==="SHARED"));
+  for(const [control,icon] of [[talentTab,"briefcase"],[sharedTab,"crown"],[mediaTab,"tv"]] as const)
+   control.prepend(arenaPulseIcon(icon));
   tabs.append(talentTab,sharedTab,mediaTab);body.append(tabs);
   if(tab==="SHARED"){
    body.append(sharedBody);
@@ -225,7 +246,9 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
   body.append(element("h3","Talent sharing"));
   const {own,partner,pact,open}=view;
   if(!partner){body.append(element("p","Talent sharing requires two active human managers."));return;}
-  body.append(element("p",own.name+" & "+partner.name));
+  const partners=element("div");partners.className="ppw-relation-partners";
+  partners.append(arenaPulseIcon("briefcase"),element("strong",own.name),element("span","&"),element("strong",partner.name));
+  body.append(partners);
   if(editing&&open){
    body.append(createChoiceDialog("Talent programme",programme,Object.entries(programmes)
     .map(([value,label])=>({value,label})).filter(option=>option.value!=="INVASION"||!!view?.invasionShows?.length||pact?.programme==="INVASION"),
@@ -233,7 +256,7 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
      programme=value as keyof typeof programmes;terms=[];weeks=programme==="INVASION"?2:8;render();
     },busy));
    body.append(element("p",programme==="EXCURSION"?
-    "Agree at least two guest dates. Certified three-star matches develop craft. Two qualifying shows also build momentum for the return.":
+    "Agree at least two guest dates. Three-star matches develop craft. Two qualifying shows also build momentum for the return.":
     programme==="INVASION"?
      "Invite one named wrestler for one paid appearance on an agreed television card. Both managers must approve the show and the fee.":
      "Trade guest dates or agree a paid loan. The borrowing promotion covers the appearance charge and the loan fee."));
@@ -281,7 +304,7 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
    element("p",date(pact.startsWeek)+" to "+date(pact.endsWeek)));
   if(pact.status==="PROPOSED")body.append(element("p","Respond by World Lock · "+date(pact.decisionWeek)));
   for(const term of pact.terms){
-   const row=element("article");row.append(element("strong",term.name),
+   const row=element("article");row.className="ppw-relation-term";row.append(element("strong",term.name),
     element("p",(term.lender===own.id?own.name:partner.name)+" lends · "+(term.dates-term.used)+" of "+term.dates+" dates left"),
     element("p",currency(term.appearanceFee)+" appearance charge · "+currency(term.fee)+" loan fee"),
     ...(term.invitedShowName?[element("p","Invited broadcast · "+term.invitedShowName)]:[]),

@@ -1,3 +1,4 @@
+import {arenaPulseIcon} from "./arena-pulse-icons.js";
 import {type RenewalDelegation,type RenewalStrategy} from "../domain/delegated-renewal.js";
 /** Mobile contract workspace adapted from original PPW's expiring/offers desk.
  * All balances are server receipts, never optimistic booking rights.
@@ -68,7 +69,7 @@ const btn=(value:string,click:()=>void,disabled=false)=>{
  x.type="button";x.disabled=disabled;x.onclick=click;return x;};
 export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?:()=>void,
  initialFocus:"ATTENTION"|"EXPIRING"|"PENDING"="ATTENTION",
- focusedPersonId?:string){
+ focusedPersonId?:string,focusedContractId?:string){
  let view:ContractDeskView|null=null,working=false,error="",notice="";
  let filter:"ALL"|"ATTENTION"|"NO_DATES"|"EXPIRING"=
   initialFocus==="EXPIRING"?"EXPIRING":"ATTENTION";
@@ -127,6 +128,29 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(notice)root.append(el("p","ppw-alert ppw-success",notice));
   if(!view){root.append(btn(working?"Loading…":"Retry",()=>void load(),working));return;}
+  for(const entry of view.roster.filter(c=>c.rightToRespond)){
+   const callout=el("section","ppw-contract-approach");
+   callout.setAttribute("aria-label","Sealed contract approach");
+   const heading=el("h2","",entry.name);heading.prepend(arenaPulseIcon("briefcase"));
+   const current=view.currentWeekIndex;
+   const week=(index:number)=>"Y"+(Math.floor(index/52)+1)+" W"+(index%52+1);
+   const dates=el("dl");
+   for(const [label,value] of [["Reply by World Lock",week(current)],["Current deal ends",week(entry.expiresWeekIndex)]]){
+    const fact=el("div");fact.append(el("dt","",label),el("dd","",value));dates.append(fact);
+   }
+   const sent=entry.pendingRenewalOffer||entry.pendingRenewal||entry.delegatedRenewalQueued;
+   const action=btn(sent?"Review your response":"Review renewal terms",()=>{
+    deskTab="ROSTER";filter="ALL";search=entry.name;openContracts.add(entry.contractId);render();
+    const target=Array.from(root.querySelectorAll<HTMLElement>("[data-contract-id]"))
+     .find(card=>card.dataset.contractId===entry.contractId);
+    target?.querySelector("summary")?.focus();
+    target?.scrollIntoView({block:"start"});
+   });
+   action.dataset.ppwAction="primary";
+   callout.append(el("span","ppw-eyebrow","Sealed outside approach"),heading,dates,
+    el("p","",sent?"Your response is queued.":"Your wrestler’s agent is considering another offer."),action);
+   root.append(callout);
+  }
   const sums=el("div","ppw-contract-summary");
   for(const [metric,value] of [
    ["SIGNED",view.summary.signed],
@@ -408,6 +432,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
    for(const c of visible){
     const card=document.createElement("details");
     card.className="ppw-contract-card"+(c.needsAttention?" ppw-contract-urgent":"");
+    card.dataset.contractId=c.contractId;
     card.open=openContracts.has(c.contractId);
     card.addEventListener("toggle",()=>{
      if(!card.isConnected)return;
@@ -527,8 +552,6 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
     }
     const negotiatedPending=c.renewalArranged||view!.offers.some(o=>o.source_contract_id===c.contractId)||
      view!.renewals.some(r=>r.contract_id===c.contractId);
-    if(c.rightToRespond)body.append(el("p","ppw-contract-renew-hint",
-     "The agent is reviewing an outside offer. You have until this World Lock to put forward a renewal."));
     if(c.renewalArranged)body.append(el("p","ppw-contract-renew-hint",
      "The next term has been agreed."+(c.nextTermStart===null?"":
       " It begins in Year "+(Math.floor(c.nextTermStart/52)+1)+" Week "+(c.nextTermStart%52+1)+".")+
@@ -879,7 +902,8 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
   try{
    view=await port.load();error="";
    if(!focusApplied&&focusedPersonId){
-    const person=view.roster.find(x=>x.personId===focusedPersonId);
+    const person=view.roster.find(x=>x.personId===focusedPersonId&&
+     (!focusedContractId||x.contractId===focusedContractId));
     if(person){deskTab="ROSTER";filter="ALL";search=person.name;
      openContracts.add(person.contractId);}
    }

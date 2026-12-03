@@ -74,7 +74,7 @@ export interface PlayerWorldOverview {
     winnerName:string;holderType:"PERSON"|"TEAM";personId:string|null;
     year:number;week:number}[];
    contractAlerts?:{contractId:string;personId:string;name:string;
-    kind:"DATES_EXHAUSTED"|"EXPIRING";weeksRemaining:number;waiting:boolean;nextTermStart?:number|null}[];
+    kind:"DATES_EXHAUSTED"|"EXPIRING"|"OUTSIDE_APPROACH";weeksRemaining:number;waiting:boolean;nextTermStart?:number|null;responseWeek?:number}[];
    kpClaimAvailable?:boolean;unseenLegends?:number;
    worldStories?:{eventId:string;kind:string;year:number;week:number;
     personId:string|null;personName:string|null;
@@ -756,14 +756,17 @@ export async function readPlayerWorldOverview(
       'contractId',relevant.contract_id,'personId',relevant.person_id,
       'name',relevant.name,'kind',relevant.kind,
       'weeksRemaining',relevant.weeks_remaining,'waiting',relevant.waiting,'nextTermStart',relevant.next_term_start)
+      || CASE WHEN relevant.response_week IS NULL THEN '{}'::jsonb
+       ELSE jsonb_build_object('responseWeek',relevant.response_week) END
       ORDER BY relevant.priority,relevant.weeks_remaining,relevant.contract_id),
       '[]'::jsonb)
       FROM (
        SELECT c.contract_id,c.person_id,person.name,
-        CASE WHEN c.family='LIMITED_NON_EXCLUSIVE' AND c.remaining_dates=0
+        CASE WHEN response.reply_week IS NOT NULL THEN 'OUTSIDE_APPROACH'
+         WHEN c.family='LIMITED_NON_EXCLUSIVE' AND c.remaining_dates=0
          THEN 'DATES_EXHAUSTED' ELSE 'EXPIRING' END AS kind,
         c.expires_week_index-((w.year-1)*52+w.week-1)+1 AS weeks_remaining,
-        replacement.start_week_index AS next_term_start,
+        replacement.start_week_index AS next_term_start,response.reply_week AS response_week,
         CASE WHEN (NOT (c.family='LIMITED_NON_EXCLUSIVE' AND c.remaining_dates=0) AND (EXISTS(SELECT 1 FROM ppw_contract_offers offer
           WHERE offer.world_id=c.world_id AND offer.promotion_id=c.promotion_id
            AND offer.person_id=c.person_id AND offer.status='PENDING')
@@ -777,16 +780,24 @@ export async function readPlayerWorldOverview(
           SELECT 1 FROM ppw_delegated_contract_renewals task WHERE task.world_id=c.world_id
            AND task.contract_id=c.contract_id AND task.owner_player_id=$2 AND task.status='QUEUED'))
         THEN true ELSE false END AS waiting,
-        CASE WHEN c.family='LIMITED_NON_EXCLUSIVE' AND c.remaining_dates=0
-         THEN 0 ELSE 1 END AS priority
+        CASE WHEN response.reply_week IS NOT NULL THEN -1
+         WHEN c.family='LIMITED_NON_EXCLUSIVE' AND c.remaining_dates=0 THEN 0 ELSE 1 END AS priority
        FROM ppw_contracts c JOIN ppw_people person
         ON person.world_id=c.world_id AND person.person_id=c.person_id
        LEFT JOIN LATERAL (${agreedNextTermSql("c")}) replacement ON true
+       LEFT JOIN LATERAL (
+        SELECT offer.final_week_index AS reply_week FROM ppw_contract_offers offer
+        WHERE c.family='EXCLUSIVE' AND offer.world_id=c.world_id
+         AND offer.response_contract_id=c.contract_id AND offer.promotion_id<>c.promotion_id
+         AND offer.status='PENDING' AND offer.final_week_index=(w.year-1)*52+w.week-1
+        LIMIT 1
+       ) response ON true
        WHERE c.world_id=w.world_id AND c.promotion_id=owned.promotion_id
-        AND c.status='SIGNED' AND person.status='ACTIVE'
+        AND c.status='SIGNED' AND (person.status='ACTIVE' OR
+         (person.status='INJURED' AND response.reply_week IS NOT NULL))
         AND c.start_week_index<=((w.year-1)*52+w.week-1)
         AND c.expires_week_index>=((w.year-1)*52+w.week-1)
-        AND ((c.family='LIMITED_NON_EXCLUSIVE' AND c.remaining_dates=0 AND
+        AND (response.reply_week IS NOT NULL OR (c.family='LIMITED_NON_EXCLUSIVE' AND c.remaining_dates=0 AND
           (replacement.start_week_index IS NULL OR replacement.start_week_index>(w.year-1)*52+w.week-1))
          OR (c.expires_week_index<=((w.year-1)*52+w.week+2)
           AND replacement.start_week_index IS NULL))
@@ -1178,11 +1189,12 @@ export async function readPlayerWorldOverview(
      contractAlerts:Array.isArray(x.contract_alerts)?
       x.contract_alerts.filter((alert):alert is {
        contractId:string;personId:string;name:string;
-       kind:"DATES_EXHAUSTED"|"EXPIRING";weeksRemaining:number;waiting:boolean;nextTermStart?:number|null
+       kind:"DATES_EXHAUSTED"|"EXPIRING"|"OUTSIDE_APPROACH";weeksRemaining:number;waiting:boolean;nextTermStart?:number|null;responseWeek?:number
       }=>alert!==null&&typeof alert==="object"&&
        typeof alert.contractId==="string"&&typeof alert.personId==="string"&&
        typeof alert.name==="string"&&
-       (alert.kind==="DATES_EXHAUSTED"||alert.kind==="EXPIRING")&&
+       (alert.kind==="DATES_EXHAUSTED"||alert.kind==="EXPIRING"||
+        (alert.kind==="OUTSIDE_APPROACH"&&Number.isInteger(alert.responseWeek)))&&
        Number.isInteger(alert.weeksRemaining)&&alert.weeksRemaining>=0&&
        typeof alert.waiting==="boolean"):[],
      worldStories:Array.isArray(x.world_stories)?

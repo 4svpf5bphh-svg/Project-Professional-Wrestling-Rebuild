@@ -71,9 +71,12 @@ test("signed Wednesday and Friday broadcasts settle TV offers and a promoted sho
    await market.locator(":scope > summary").click();
    const prime=market.locator("article").filter({hasText:"CircuitOne"});
    const sunday=market.locator("article").filter({hasText:"PulseStream"});
-   await expect(prime).toContainText("Prime time · Wednesday at 20:00");
+   await expect(prime.getByText("Wednesday · 20:00",{exact:true})).toBeVisible();
+   await expect(prime.getByText("Prime time",{exact:true})).toBeVisible();
+   await expect(prime.getByText("Open to bids",{exact:true})).toBeVisible();
    await expect(prime).toContainText(/Atlas Wrestling.*Territory Wrestling 2.*already signed for this slot|Territory Wrestling 2.*Atlas Wrestling.*already signed for this slot/);
-   await expect(sunday).toContainText("Off peak · Sunday at 17:00");
+   await expect(sunday.getByText("Sunday · 17:00",{exact:true})).toBeVisible();
+   await expect(sunday.getByText("Off peak",{exact:true})).toBeVisible();
    const evidence=process.env.PPW_M8_EVIDENCE;
    for(const width of [320,390,430,1280]){
     await page.setViewportSize({width,height:844});
@@ -106,8 +109,9 @@ test("signed Wednesday and Friday broadcasts settle TV offers and a promoted sho
    await relations.getByRole("button",{name:/^Media play/}).last().click();
    await page.getByRole("button",{name:"Announce a tag-team showcase",exact:true}).click();
    await relations.getByRole("button",{name:/Advertised broadcast/}).click();
-   await page.getByRole("button",{name:"Ascension · Wednesday",exact:true}).click();
-   await expect(relations.getByText(/\$450 added to production/)).toBeVisible();
+   await page.getByRole("button",{name:/^Ascension · Wednesday 20:00$/}).click();
+   await expect(relations.getByText("$450",{exact:true})).toBeVisible();
+   await expect(relations.getByText("Up to +0.16 rating",{exact:true})).toBeVisible();
    for(const width of [320,390,430,1280]){
     await page.setViewportSize({width,height:844});
     await relations.getByRole("button",{name:"Make media play",exact:true}).scrollIntoViewIfNeeded();
@@ -116,6 +120,7 @@ test("signed Wednesday and Friday broadcasts settle TV offers and a promoted sho
    }
    await relations.getByRole("button",{name:"Make media play",exact:true}).click();
    await expect(relations.getByText("Due at the end of Y1 W8")).toBeVisible();
+   await relations.getByRole("button",{name:"Close",exact:true}).click();
    const announcements=await query(`SELECT promotion_id,target_show_id,production_cost
     FROM ppw_media_plays WHERE world_id=$1`);
    expect(announcements).toEqual([{promotion_id:promotionId,target_show_id:"tv-2",production_cost:450}]);
@@ -200,6 +205,8 @@ test("signed Wednesday and Friday broadcasts settle TV offers and a promoted sho
      30000,70000,70000,'TV',.38,641000 FROM generate_series(4,6) w`,[worldId,rivalPromotionId]);
    expect(await mutate(atlas,"signCommercial",{offerCode:"BROADCAST_GROWTH"})).toMatchObject({
     pending:true,airingDay:5,airingHour:20});
+   const responseName="Wrestler 1-6, The International Wrestling Standard";
+   await query("UPDATE ppw_people SET name=$2 WHERE world_id=$1 AND person_id='talent-1-6'",[worldId,responseName]);
    const offer={family:"EXCLUSIVE",weeklyGuarantee:16231,appearanceFee:0,signingBonus:0,startWeekIndex:10,
     termWeeks:26,dateEntitlement:26,roleExpectation:"MAIN_EVENT",creativeControl:"PROTECTED_FINISHES"};
    await mutate(crown,"submitContractOffer",{personId:"talent-1-6",terms:offer});
@@ -207,6 +214,16 @@ test("signed Wednesday and Friday broadcasts settle TV offers and a promoted sho
    const invasion=await mutate(crown,"talentPact",{action:{kind:"PROPOSE",programme:"INVASION",weeks:1,
     terms:[{lender:rivalPromotionId,personId:"talent-1-2",dates:1,fee:750,invitedShowId:"tv-3"}]}});
    await mutate(atlas,"talentPact",{action:{kind:"APPROVE",pactId:invasion.id,version:invasion.version}});
+   await page.goto(host.origin+"/#/industry");
+   await page.getByRole("button",{name:"Promoter Relations",exact:true}).click();
+   await expect(relations.getByText(/Invited invasion · Agreed/)).toBeVisible();
+   for(const width of [320,390,430,1280]){
+    await page.setViewportSize({width,height:844});
+    expect(await relations.evaluate(dialog=>dialog.scrollWidth)).toBeLessThanOrEqual(width);
+    if(evidence)await page.screenshot({path:resolve(evidence,"relations-"+width+".png"),animations:"disabled"});
+   }
+   await relations.getByRole("button",{name:"Close",exact:true}).click();
+
    await certify(8);
    expect((await slots(8)).find(slot=>slot.show_day===3)).toEqual({
     show_day:3,companies:3,opponents:2,rating_change:0,viewer_change:0});
@@ -229,6 +246,36 @@ test("signed Wednesday and Friday broadcasts settle TV offers and a promoted sho
    expect(desk.roster.find((entry:{contractId:string})=>entry.contractId==="deal-talent-1-6")).toMatchObject({
     rightToRespond:true});
    expect(JSON.stringify(desk.offers)).not.toContain("16231");
+   await rival.goto(host.origin+"/#/home");
+   const reply=rival.getByRole("button",{name:"Respond to "+responseName,exact:true});
+   await expect(reply).toBeVisible();
+   await expect(rival.getByText(/Reply by World Lock · Y1 W9/)).toBeVisible();
+   await page.goto(host.origin+"/#/home");
+   await expect(page.getByRole("button",{name:"Respond to "+responseName,exact:true})).toHaveCount(0);
+   for(const width of [320,390,430,1280]){
+    await rival.setViewportSize({width,height:844});
+    await reply.scrollIntoViewIfNeeded();
+    expect(await rival.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    if(evidence)await rival.screenshot({path:resolve(evidence,"contract-alert-"+width+".png"),animations:"disabled"});
+   }
+   await reply.focus();
+   await expect(reply).toBeFocused();
+   await reply.press("Enter");
+   const sealed=rival.getByRole("region",{name:"Sealed contract approach"});
+   await expect(sealed.getByRole("heading",{name:responseName})).toBeVisible();
+   await expect(sealed).toContainText("Y1 W9");
+   await expect(sealed).toContainText("Y1 W10");
+   await expect(rival.locator("details[data-contract-id='deal-talent-1-6']")).toHaveAttribute("open","");
+   for(const width of [320,390,430,1280]){
+    await rival.setViewportSize({width,height:844});
+    await sealed.getByRole("button",{name:"Review renewal terms"}).scrollIntoViewIfNeeded();
+    expect(await rival.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const button=await sealed.getByRole("button",{name:"Review renewal terms"}).boundingBox();
+    const dock=await rival.locator(".ppw-bottom-navigation").boundingBox();
+    if(button&&dock)expect(button.y+button.height).toBeLessThanOrEqual(dock.y);
+    if(evidence)await rival.screenshot({path:resolve(evidence,"contract-response-"+width+".png"),animations:"disabled"});
+   }
+
    await mutate(atlas,"submitContractOffer",{personId:"talent-1-6",sourceContractId:"deal-talent-1-6",
     terms:{...offer,weeklyGuarantee:8200}});
    expect(JSON.stringify((await call(crown,"contracts",{})).offers)).not.toContain("8200");

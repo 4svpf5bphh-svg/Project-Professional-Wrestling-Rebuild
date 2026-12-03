@@ -44,7 +44,7 @@ export const COMMERCIAL_COMPANIES:Readonly<Record<string,{
   preference:"Major events and international visibility",mark:"T★",voice:"We expect tentpole television that defines the week.",style:"PRESTIGE",preferredDay:6,airtime:"20:00",ratingPressure:1.45},
  BROADCAST_CIRCUIT_ONE:{name:"CircuitOne",tagline:"Own Wednesday night.",
   preference:"Regional and national shows ready to compete head to head",mark:"C1",
-  voice:"Wednesday is open. Bring a show that can hold the audience.",style:"SPORT",
+  voice:"Bring a Wednesday show that can hold the audience.",style:"SPORT",
   preferredDay:3,airtime:"20:00",ratingPressure:1.1,window:"PRIME"},
  BROADCAST_PULSE_STREAM:{name:"PulseStream",tagline:"Wrestling before the weekend is out.",
   preference:"Dependable early evening shows that keep subscribers coming back",mark:"PS",

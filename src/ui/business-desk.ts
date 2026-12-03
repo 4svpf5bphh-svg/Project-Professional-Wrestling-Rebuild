@@ -1,3 +1,4 @@
+import {arenaPulseIcon} from "./arena-pulse-icons.js";
 import {BALANCED_HOUSE_STYLE,HOUSE_STYLE_LABELS,PROMOTION_PHILOSOPHIES,type HouseStyle}
  from "../domain/promotion-house-style.js";
 import type {SportingGoalKind} from "../db/promotion-sporting-goals.js";
@@ -1479,16 +1480,21 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
        agreement.kind==="BROADCAST"&&agreement.offerCode!==renewal?.offerCode&&
        agreement.startWeekIndex<=offerWeek&&agreement.endWeekIndex>=offerWeek&&
        agreement.airingDay===offeredDay&&agreement.airingHour===Number(offeredHour.slice(0,2)));
-      item.append(el("span","ppw-commercial-slot",
-       (identity.window==="PRIME"?"Prime time":identity.window==="OFF_PEAK"?"Off peak":"Contracted TV slot")+
-       " · "+(day[offeredDay-1]??"weekly")+
-       " at "+offeredHour+" · Rating target "+
-       broadcasterRatingTarget(code,view.tier,offeredReach).toFixed(2)));
-      if(identity.window||signedRivals.length)item.append(el("small","",
-       signedRivals.length?signedRivals.map(rival=>rival.promotionName).join(", ")+" already signed for this slot":
-        "No rival network agreements in this slot"));
-      item.append(el("span","ppw-commercial-slot",
-       "+"+Math.round(offer.reachIncrease)+" distribution reach"));
+      const facts=el("div","ppw-network-facts");
+      const timing=el("div","ppw-network-timing");
+      timing.append(arenaPulseIcon("tv"),el("strong","",(day[offeredDay-1]??"Weekly")+" · "+offeredHour),
+       el("span","",identity.window==="PRIME"?"Prime time":identity.window==="OFF_PEAK"?"Off peak":"Fixed slot"));
+      const measures=el("dl","");
+      for(const [label,value] of [["Rating target",broadcasterRatingTarget(code,view.tier,offeredReach).toFixed(2)],
+       ["Distribution reach","+"+Math.round(offer.reachIncrease)]]){
+       const result=el("div","");result.append(el("dt","",label),el("dd","",value));measures.append(result);
+      }
+      const slot=el("p","ppw-network-occupancy",signedRivals.length?
+       signedRivals.map(rival=>rival.promotionName).join(", ")+" already signed for this slot":
+       "No rival network agreements in this slot");
+      slot.dataset.occupied=String(!!signedRivals.length);
+      facts.append(timing,measures,slot);
+      item.append(el("span","ppw-network-open",view.commercialMarketShared?"Open to bids":"Open offer"),facts);
       if(offer.renewalConfidence)item.append(el("small","",offer.renewalConfidence==="STRONG"?
        "Consistent delivery improved your renewal offer.":
        "Recent mandate warnings reduced your renewal offer."));
@@ -1500,7 +1506,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
        item.append(mandate);
       }
      }else item.append(el("small","ppw-commercial-slot",identity.preference));
-     item.append(el("small","",offer.obligation));
+     if(offer.kind!=="BROADCAST")item.append(el("small","",offer.obligation));
      if(port.signCommercial){
       const sign=button(commercialBusy?"Negotiating…":ending?"Bid for next term":"Sign "+identity.name,
        ()=>void acceptCommercial(code));
