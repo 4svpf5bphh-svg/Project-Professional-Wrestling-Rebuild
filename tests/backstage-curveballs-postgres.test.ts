@@ -6,7 +6,8 @@ import {withWorldTransaction} from "../src/db/transaction.js";
 import {addPromotion,createWorld} from "../src/db/world-operations.js";
 import {publishBackstageCurveballs,settleBackstageCurveballs} from "../src/db/backstage-curveballs.js";
 import {readWorldMail} from "../src/db/backstage-world-mail.js";
-import {assertIncidentAvailability,assertWorldIncidentCards} from "../src/db/backstage-incident-availability.js";
+import {assertIncidentAvailability,assertWorldIncidentCards,incidentLiveAppearanceSql} from "../src/db/backstage-incident-availability.js";
+import {appearancesFromSlots} from "../src/domain/card-participants.js";
 import {settleRecurringWorldFinances} from "../src/db/weekly-recurring-finances.js";
 import {dispatchCardRpc} from "../src/web/card-rpc.js";
 
@@ -174,7 +175,29 @@ test("Private wellness decisions and travel holds affect live bookings and exact
    // Pre-recorded content has no live appearance.
    await assertIncidentAvailability(tx,worldId,1,[{...slot("travel"),kind:"VIDEO_PACKAGE"}]);
    for(const p of promotions)await assertIncidentAvailability(tx,worldId,2,[slot(p)]);
-   await tx.query("DELETE FROM ppw_card_slots WHERE world_id=$1 AND draft_id IN ('suspend-next','travel-next')",[worldId]);
+   // The publication readiness predicate and lock preflight must agree with
+   // the canonical live-appearance helper, not simply search every cast ID.
+   const subject="travel-wrestler",travel=slot("travel");
+   const cases=[
+    travel,
+    {...travel,kind:"VIDEO_PACKAGE"},
+    {...travel,kind:"PROMO",targetIds:[subject]},
+    {...travel,kind:"INTERVIEW",targetIds:[subject],targetPresence:"OFF_SCREEN"},
+    {...travel,kind:"CHALLENGE",targetIds:[subject],targetPresence:"ON_SCREEN"},
+    {participants:[],interference:{personId:subject,contractId:"travel-deal",aidedSide:"A",plannedOutcome:"SUCCESS"}},
+    {participants:[],interference:{personId:subject,aidedSide:"A",plannedOutcome:"SUCCESS"}},
+    {participants:[]},
+   ];
+   for(const payload of cases){
+    const [row]=await tx.query<{live:boolean}>(`SELECT ${incidentLiveAppearanceSql("$1::jsonb","$2::text")} AS live`,[JSON.stringify(payload),subject]);
+    assert.equal(row?.live,appearancesFromSlots([payload]).some(p=>p.personId===subject),JSON.stringify(payload));
+   }
+   await tx.query("UPDATE ppw_card_slots SET payload=$2::jsonb WHERE world_id=$1 AND draft_id='travel-next'",[worldId,JSON.stringify({...travel,kind:"VIDEO_PACKAGE"})]);
+   await tx.query("UPDATE ppw_card_slots SET payload=$2::jsonb WHERE world_id=$1 AND draft_id='suspend-next'",[worldId,JSON.stringify({...slot("suspend"),kind:"PROMO",targetIds:["suspend-wrestler"]})]);
+   await assertWorldIncidentCards(tx,worldId,1,2);
+   await tx.query("UPDATE ppw_card_slots SET payload=$2::jsonb WHERE world_id=$1 AND draft_id='suspend-next'",[worldId,JSON.stringify({...slot("suspend"),kind:"PROMO",targetIds:["suspend-wrestler"],targetPresence:"ON_SCREEN"})]);
+   await assert.rejects(assertWorldIncidentCards(tx,worldId,1,2),/revised lineup/);
+   await tx.query("DELETE FROM ppw_card_slots WHERE world_id=$1 AND draft_id='suspend-next'",[worldId]);
    await assertWorldIncidentCards(tx,worldId,1,2);
    await settleRecurringWorldFinances(tx,worldId,1,2);
    await settleBackstageCurveballs(tx,worldId,1,2);

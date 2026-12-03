@@ -1,6 +1,7 @@
 import {applyWorldCommand} from "./world-commands.js";
 import type {SqlRows} from "./world-operations.js";
 import type {TransactionPool} from "./transaction.js";
+import {incidentLiveAppearanceSql} from "./backstage-incident-availability.js";
 
 export interface CurveballReplyInput{
  worldId:string;promotionId:string;playerId:string;mailId:string;
@@ -222,8 +223,7 @@ export async function publishBackstageCurveballs(tx:SqlRows,worldId:string,year:
   AND EXISTS(SELECT 1 FROM inserted incident JOIN ppw_card_slots slot
    ON slot.world_id=d.world_id AND slot.draft_id=d.draft_id
    WHERE (incident.kind='TRAVEL' OR (incident.kind='WELLNESS' AND incident.status<>'DECLINED'))
-    AND (slot.payload->'participants' @> jsonb_build_array(jsonb_build_object('personId',incident.person_id))
-     OR slot.payload->'interference'->>'personId'=incident.person_id))`,[worldId,year,week,index,opened,seed]);
+    AND ${incidentLiveAppearanceSql("slot.payload","incident.person_id")})`,[worldId,year,week,index,opened,seed]);
 }
 
 /** An optional response uses actual bookings and the ordinary sponsor cash

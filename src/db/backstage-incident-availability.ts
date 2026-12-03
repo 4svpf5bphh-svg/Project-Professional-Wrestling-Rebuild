@@ -14,6 +14,22 @@ export function worldIncidentExistsSql(world:string,week:string){
   WHERE incident.world_id=${world} AND incident.opened_week_index=(${week})
    AND (incident.kind='TRAVEL' OR (incident.kind='WELLNESS' AND incident.status<>'DECLINED')))`;
 }
+/** SQL counterpart to appearancesFromSlots for validated saved cards.
+ * Prerecorded material and off-screen subjects do not consume live dates.
+ * Contracted run-ins do, even when the interferer is not a competitor. */
+export function incidentLiveAppearanceSql(payload:string,person:string){
+ const slot=`(${payload})`,actor=`(${person})`;
+ return `coalesce(
+  coalesce(${slot}->>'kind','')<>'VIDEO_PACKAGE' AND (
+   ((${slot}->'participants' @> jsonb_build_array(jsonb_build_object('personId',${actor})))
+    AND NOT (coalesce(${slot}->>'kind','') IN ('PROMO','INTERVIEW','CHALLENGE')
+     AND coalesce(${slot}->>'targetPresence','')<>'ON_SCREEN'
+     AND coalesce(jsonb_typeof(${slot}->'targetIds')='array' AND (${slot}->'targetIds' ? ${actor}),false)))
+   OR (${slot}->'interference'->>'personId'=${actor}
+    AND jsonb_typeof(${slot}->'interference'->'contractId')='string'
+    AND nullif(${slot}->'interference'->>'contractId','') IS NOT NULL)
+  ),false)`;
+}
 export async function assertIncidentAvailability(tx:SqlRows,worldId:string,weekIndex:number,payloads:readonly unknown[]){
  const people=[...new Set(appearancesFromSlots(payloads).map(p=>p.personId))];
  if(!people.length)return;
@@ -32,8 +48,7 @@ export async function assertWorldIncidentCards(tx:SqlRows,worldId:string,year:nu
  AND EXISTS(SELECT 1 FROM ppw_backstage_curveballs i
   WHERE i.world_id=d.world_id AND i.opened_week_index=(($2::integer-1)*52+$3::integer-1)
    AND (i.kind='TRAVEL' OR (i.kind='WELLNESS' AND i.status<>'DECLINED'))
-   AND (slot.payload->'participants' @> jsonb_build_array(jsonb_build_object('personId',i.person_id))
-    OR slot.payload->'interference'->>'personId'=i.person_id))
+   AND ${incidentLiveAppearanceSql("slot.payload","i.person_id")})
  AND NOT EXISTS(SELECT 1 FROM ppw_playtest_dark_weeks dark
   WHERE dark.world_id=d.world_id AND dark.promotion_id=d.promotion_id AND dark.year=d.year AND dark.week=d.week)
  ORDER BY d.draft_id,slot.position LIMIT 20001`,[worldId,year,week]);
