@@ -136,12 +136,12 @@ export async function requestMatchCreativeConsent(pool:TransactionPool,input:{
       "AND med.person_id=c.person_id AND med.status='ACTIVE'",
       "AND med.injured_week_index<$5 AND med.cleared_week_index>$5) AS injured",
       "FROM ppw_contracts c JOIN ppw_people p ON p.world_id=c.world_id",
-      `AND p.person_id=c.person_id WHERE c.world_id=$1 AND (c.promotion_id=$2 OR ${guestRightExistsSql("c","$2","$5")})`,
+      `AND p.person_id=c.person_id WHERE c.world_id=$1 AND (c.promotion_id=$2 OR ${guestRightExistsSql("c","$2","$5","$6")})`,
       "AND c.status='SIGNED' AND c.contract_id=ANY($3::text[])",
       `AND NOT ${incidentRestrictedSql("c.world_id","c.person_id","$5")}`,
       "AND c.person_id=ANY($4::text[]) LIMIT 101"
      ].join(" "),[input.worldId,input.promotionId,people.map(p=>p.contractId),
-      people.map(p=>p.personId),showWeek]);
+      people.map(p=>p.personId),showWeek,input.showId]);
      if(rights.length>100)throw new Error("Too many wrestler agreements");
      const divisions=new Set<string>();
      for(const p of people){
@@ -183,8 +183,8 @@ export async function requestMatchCreativeConsent(pool:TransactionPool,input:{
     "FROM ppw_contracts c JOIN ppw_people p",
     "ON p.world_id=c.world_id AND p.person_id=c.person_id",
     "WHERE c.world_id=$1 AND c.contract_id=$2 AND c.person_id=$3",
-    `AND (c.promotion_id=$4 OR ${guestRightExistsSql("c","$4","$5")}) AND c.status='SIGNED'`
-   ].join(" "),[input.worldId,issue.contractId,input.personId,input.promotionId,showWeek]);
+    `AND (c.promotion_id=$4 OR ${guestRightExistsSql("c","$4","$5","$6")}) AND c.status='SIGNED'`
+   ].join(" "),[input.worldId,issue.contractId,input.personId,input.promotionId,showWeek,input.showId]);
    if(rows.length!==1)throw new Error("Creative contract expired");
    const c=rows[0]!;
    const exactMatch=normalizeBookableMatch(slots[0]!.payload);

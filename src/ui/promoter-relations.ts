@@ -7,7 +7,8 @@ import "./promoter-relations.css";
 
 type Relations=Awaited<ReturnType<typeof readTalentSharing>>;
 type TalentChoice={personId:string;name:string};
-type TalentOffer=TalentChoice&{lender:string;dates:number;fee:number};
+type TalentOffer=TalentChoice&{lender:string;dates:number;fee:number;invitedShowId?:string|null};
+const programmes={EXCHANGE:"Talent exchange",EXCURSION:"Development excursion",INVASION:"Invited invasion"} as const;
 export interface PromoterRelationsPort extends SharedSupershowPort{
  load():Promise<Relations>;
  loadMedia():Promise<Awaited<ReturnType<typeof readStrategicMedia>>>;
@@ -44,6 +45,7 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
  let editing=false;
  let busy=false;
  let weeks=8;
+ let programme:keyof typeof programmes="EXCHANGE";
  let terms:TalentOffer[]=[];
  let error="";
  const button=(text:string,click:()=>void)=>{
@@ -93,7 +95,8 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
       if(onPick){onPick(selected);return;}
       const old=terms.find(t=>t.lender===lender);
       terms=[...terms.filter(t=>t.lender!==lender),
-       {...selected,lender,dates:old?.dates??4,fee:old?.fee??0}];
+       {...selected,lender,dates:programme==="INVASION"?1:old?.dates??4,
+        fee:old?.fee??(programme==="INVASION"?750:0),invitedShowId:old?.invitedShowId}];
       render();
      });
     matches.replaceChildren(choices.length?pick:element("p","No eligible wrestlers found."));
@@ -224,25 +227,45 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
   if(!partner){body.append(element("p","Talent sharing requires two active human managers."));return;}
   body.append(element("p",own.name+" & "+partner.name));
   if(editing&&open){
-   body.append(element("p","Trade guest dates or agree a paid loan. The borrowing promotion covers the appearance charge and any loan fee, capped at the greater of $5,000 or three times the appearance charge."));
-   for(const promotion of [own,partner]){
+   body.append(createChoiceDialog("Talent programme",programme,Object.entries(programmes)
+    .map(([value,label])=>({value,label})).filter(option=>option.value!=="INVASION"||!!view?.invasionShows?.length||pact?.programme==="INVASION"),
+    value=>{
+     programme=value as keyof typeof programmes;terms=[];weeks=programme==="INVASION"?2:8;render();
+    },busy));
+   body.append(element("p",programme==="EXCURSION"?
+    "Agree at least two guest dates. Certified three-star matches develop craft. Two qualifying shows also build momentum for the return.":
+    programme==="INVASION"?
+     "Invite one named wrestler for one paid appearance on an agreed television card. Both managers must approve the show and the fee.":
+     "Trade guest dates or agree a paid loan. The borrowing promotion covers the appearance charge and the loan fee."));
+   for(const promotion of programme==="INVASION"?[pact?.terms[0]?.lender===own.id?own:partner]:[own,partner]){
     const side=element("fieldset");
     side.append(element("legend",promotion.name+" lends"));
     const term=terms.find(t=>t.lender===promotion.id);
     if(term){
-     side.append(element("strong",term.name),field("Guest dates",term.dates,1,4,n=>term.dates=n),
+     side.append(element("strong",term.name),...(programme==="INVASION"?[]:
+      [field("Guest dates",term.dates,programme==="EXCURSION"?2:1,4,n=>term.dates=n)]),
       field("Loan fee per appearance",term.fee,0,1000000,n=>term.fee=n),
       button("Remove "+term.name,()=>{terms=terms.filter(t=>t!==term);render();}));
     }
+    if(programme==="INVASION"&&term){
+     const existing=pact?.terms.find(t=>t.lender===promotion.id)?.invitedShowId;
+     const shows=promotion.id===own.id&&existing?[{id:existing,name:pact?.terms[0]?.invitedShowName??"Agreed television card"}]:
+      (view.invasionShows??[]).map(show=>({id:show.id,name:show.name+" · "+date(show.week)}));
+     side.append(createChoiceDialog("Invited broadcast",term.invitedShowId??"",
+      shows.map(show=>({value:show.id,label:show.name})),id=>{term.invitedShowId=id;render();},busy));
+    }
     side.append(...chooseWrestler(promotion.id,promotion.name));body.append(side);
    }
-   body.append(field("Agreement length in weeks",weeks,1,8,n=>weeks=n),
-    button(pact?"Send counteroffer":"Send proposal",()=>void act(pact?"COUNTER":"PROPOSE",{terms,weeks})),
+   const send=button(pact?"Send counteroffer":"Send proposal",()=>void act(pact?"COUNTER":"PROPOSE",{terms,weeks,programme}));
+   if(programme==="INVASION"&&(!terms[0]?.invitedShowId||terms[0].fee<=0))send.disabled=true;
+   body.append(...(programme==="INVASION"?[]:[field("Agreement length in weeks",weeks,programme==="EXCURSION"?2:1,8,n=>weeks=n)]),
+    send,
     button("Back to agreement",()=>{editing=false;render();}));
    return;
   }
   function edit(){
    terms=pact?.terms.map(t=>({...t}))??[];
+   programme=pact?.programme??"EXCHANGE";
    weeks=pact?pact.endsWeek-pact.startsWeek+1:8;
    editing=true;render();
   }
@@ -253,13 +276,15 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
   }
   const title=pact.status==="PROPOSED"?"Awaiting approval":
    pact.status==="AGREED"?"Agreed · activates at World Lock":"Active";
-  body.append(element("h4",title),
+  body.append(element("h4",programme==="EXCHANGE"&&pact.programme==="EXCHANGE"?title:
+   (programmes[pact.programme]??programmes.EXCHANGE)+" · "+title),
    element("p",date(pact.startsWeek)+" to "+date(pact.endsWeek)));
   if(pact.status==="PROPOSED")body.append(element("p","Respond by World Lock · "+date(pact.decisionWeek)));
   for(const term of pact.terms){
    const row=element("article");row.append(element("strong",term.name),
     element("p",(term.lender===own.id?own.name:partner.name)+" lends · "+(term.dates-term.used)+" of "+term.dates+" dates left"),
     element("p",currency(term.appearanceFee)+" appearance charge · "+currency(term.fee)+" loan fee"),
+    ...(term.invitedShowName?[element("p","Invited broadcast · "+term.invitedShowName)]:[]),
     ...(pact.status==="ACTIVE"&&!term.available?[element("p","Unavailable this week")]:[]));
    body.append(row);
   }

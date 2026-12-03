@@ -606,7 +606,7 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
     // Prefer an eligible agreement. Keep the best unavailable signed one so a
     // manager can see why a wrestler is missing for this particular event.
     "FROM (SELECT DISTINCT ON(c.person_id) c.*,renewal.terms AS renewal_terms,(guest.pact_id IS NOT NULL) AS guest,guest.loan_fee FROM ppw_contracts c",
-    `LEFT JOIN LATERAL (${guestRightSql("c","$2","$5")}) guest ON c.promotion_id<>$2 AND $9`,
+    `LEFT JOIN LATERAL (${guestRightSql("c","$2","$5","$10")}) guest ON c.promotion_id<>$2 AND $9`,
     "LEFT JOIN LATERAL (SELECT r.proposed_terms AS terms FROM ppw_contract_renewal_proposals r",
     "WHERE r.world_id=c.world_id AND r.contract_id=c.contract_id AND r.status='ACCEPTED'",
     "AND $5 BETWEEN c.expires_week_index+1 AND c.expires_week_index+(r.proposed_terms->>'termWeeks')::integer",
@@ -635,7 +635,7 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
     "($4::text,$6::text,$7::text))",
     "ORDER BY p.name,p.person_id,c.contract_id LIMIT $8"
    ].join(" "),[id.worldId,id.promotionId,search,after?.name??null,week,
-    after?.personId??null,after?.contractId??null,limit+1,show.is_current_week]);
+    after?.personId??null,after?.contractId??null,limit+1,show.is_current_week,id.showId]);
   const page=rows.slice(0,limit);
   const talent=page.map(c=>{
    const rights=contractAvailability({family:c.family as
@@ -903,17 +903,17 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
     "FROM unnest($3::text[],$4::text[]) AS booked(person_id,contract_id)",
     "LEFT JOIN ppw_contracts c ON c.world_id=$1",
     "AND c.person_id=booked.person_id AND c.contract_id=booked.contract_id",
-    `AND (c.promotion_id=$2 OR ($6 AND ${guestRightExistsSql("c","$2","$5")}) OR EXISTS (`,
+    `AND (c.promotion_id=$2 OR ($6 AND ${guestRightExistsSql("c","$2","$5","$7")}) OR EXISTS (`,
     "SELECT 1 FROM ppw_wrestler_promotion_affiliations a",
     "JOIN ppw_promotions target ON target.world_id=a.world_id",
     "AND target.promotion_id=a.promotion_id",
     "WHERE a.world_id=c.world_id AND a.person_id=c.person_id",
     "AND a.promotion_id=$2 AND a.basis='PARENT_COMPANY'",
     "AND target.parent_promotion_id=c.promotion_id))",
-    `LEFT JOIN LATERAL (SELECT c.promotion_id<>$2 AND $6 AND ${guestRightExistsSql("c","$2","$5")} AS allowed) guest ON true`,
+    `LEFT JOIN LATERAL (SELECT c.promotion_id<>$2 AND $6 AND ${guestRightExistsSql("c","$2","$5","$7")} AS allowed) guest ON true`,
     "LEFT JOIN LATERAL (SELECT r.proposed_terms AS terms FROM ppw_contract_renewal_proposals r WHERE r.world_id=c.world_id AND r.contract_id=c.contract_id AND r.status='ACCEPTED' AND $5 BETWEEN c.expires_week_index+1 AND c.expires_week_index+(r.proposed_terms->>'termWeeks')::integer ORDER BY r.proposal_id LIMIT 1) renewal ON TRUE",
     "LEFT JOIN ppw_people p ON p.world_id=$1 AND p.person_id=booked.person_id",
-   ].join(" "),[input.worldId,input.promotionId,ids,contracts,week,show.is_current_week]):[];
+   ].join(" "),[input.worldId,input.promotionId,ids,contracts,week,show.is_current_week,input.showId]):[];
    if(rows.length!==appearances.length)
     throw new Error("Incomplete contract lookup for booked show");
    const byContract=new Map(rows.map(r=>[r.person_id+"\0"+r.contract_id,r]));

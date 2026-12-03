@@ -40,7 +40,7 @@ test("Forbidden Door optional event yields to injury, expiry, cash, conflicts an
    participants:[{personId:a},{personId:b}],scriptedWinnerSide:"B",plannedFinish:"CLEAN_PIN",
   });
   await assert.rejects(change(crown,{...keys,kind:"SCRIPT",cardVersion:1,allocation:1,share:true,
-   match:{...match("alex-shelley","talent-1-2"),afterBell:"BEATDOWN"}}),/Match psychology/);
+   match:{...match("alex-shelley","talent-1-2"),directive:"HEAT_SEEKING"}}),/compatible scripted finish/);
   await change(crown,{...keys,kind:"SCRIPT",cardVersion:1,allocation:1,share:true,
    match:match("alex-shelley","talent-1-2")});
   await withWorldTransaction(db.pool,async tx=>{
@@ -243,5 +243,81 @@ test("Television promotions protect the mystery, reconcile the selected show and
   await assert.rejects(play(a,"TV_SHOWCASE","tv-3"),/Allow four weeks/);
   assert.equal((await readStrategicMedia(db.pool,a)).recent[0]?.demandEffect,2);
   assert.equal((await readStrategicMedia(db.pool,b)).recent[0]?.demandEffect,-2);
+ }finally{await db.close();}
+});
+
+test("An invited invasion grants only the two managers' exact television appearance",{skip:!url},async()=>{
+ const db=postgresPool(url!,4),worldId="pc3-invasion-"+randomUUID();
+ const crown={worldId,promotionId,playerId:managerId};
+ const atlas={worldId,promotionId:rivalPromotionId,playerId:rivalManagerId};
+ const {advanceTalentPactAtLock,guestRightExistsSql}=await import("../src/db/talent-sharing.js");
+ try{
+  await seedMilestone8World(db.pool,worldId,{companies:3,secondManager:true,commercial:true});
+  const act=async(owner:typeof crown,action:Record<string,unknown>)=>changeTalentPact(db.pool,{
+   ...owner,action,requestId:randomUUID(),expectedRevision:(await readTalentSharing(db.pool,owner)).revision});
+  const terms=[{lender:rivalPromotionId,personId:"talent-1-2",dates:1,fee:750,invitedShowId:"tv-2"}];
+  await assert.rejects(act(atlas,{kind:"PROPOSE",programme:"INVASION",terms,weeks:2}),/eligible dates/);
+  const proposed=await act(crown,{kind:"PROPOSE",programme:"INVASION",terms,weeks:2});
+  assert.equal(proposed.status,"APPLIED");
+  if(proposed.status!=="APPLIED")throw Error("Expected an invasion proposal");
+  const {id:pactId,version}=proposed.result;
+  const right=async(showId:string,week:number,borrower=promotionId)=>withWorldTransaction(db.pool,async tx=>{
+   const [row]=await tx.query<{allowed:boolean}>(`SELECT ${guestRightExistsSql("c","$2","$3","$4")} AS allowed
+    FROM ppw_contracts c WHERE c.world_id=$1 AND c.contract_id='deal-talent-1-2'`,[worldId,borrower,week,showId]);
+   return row!.allowed;
+  });
+  assert.equal(await right("tv-2",1),false);
+  await assert.rejects(act(crown,{kind:"APPROVE",pactId,version}),/other manager/);
+  assert.equal((await readTalentSharing(db.pool,atlas)).pact?.terms[0]?.invitedShowName,"Ascension");
+  assert.equal((await act(atlas,{kind:"APPROVE",pactId,version})).status,"APPLIED");
+  await withWorldTransaction(db.pool,tx=>advanceTalentPactAtLock(tx,worldId,0));
+  assert.equal(await right("tv-2",1),true);
+  assert.equal(await right("tv-3",2),false);
+  assert.equal(await right("tv-2",1,"rival-2"),false);
+  await withWorldTransaction(db.pool,tx=>advanceTalentPactAtLock(tx,worldId,3));
+  assert.equal(await right("tv-2",1),false);
+ }finally{await db.close();}
+});
+
+test("An excursion credits certified development and return momentum exactly once",{skip:!url},async()=>{
+ const db=postgresPool(url!,4),worldId="pc3-excursion-"+randomUUID();
+ const crown={worldId,promotionId,playerId:managerId};
+ const atlas={worldId,promotionId:rivalPromotionId,playerId:rivalManagerId};
+ const {advanceTalentPactAtLock,closeTalentPactAfterWeek,settleGuestAppearance}=await import("../src/db/talent-sharing.js");
+ try{
+  await seedMilestone8World(db.pool,worldId,{companies:2,secondManager:true,commercial:true});
+  const propose=await changeTalentPact(db.pool,{...crown,requestId:randomUUID(),
+   expectedRevision:(await readTalentSharing(db.pool,crown)).revision,
+   action:{kind:"PROPOSE",programme:"EXCURSION",weeks:2,terms:[{lender:rivalPromotionId,personId:"talent-1-2",dates:2,fee:750}]}});
+  assert.equal(propose.status,"APPLIED");
+  if(propose.status!=="APPLIED")throw Error("Expected an excursion proposal");
+  const {id:pactId,version}=propose.result;
+  await changeTalentPact(db.pool,{...atlas,requestId:randomUUID(),expectedRevision:propose.revision,
+   action:{kind:"APPROVE",pactId,version}});
+  await withWorldTransaction(db.pool,async tx=>{
+   await advanceTalentPactAtLock(tx,worldId,0);
+   for(const week of [2,3]){
+    const showId="tv-"+week;
+    await settleGuestAppearance(tx,{worldId,promotionId,showId,year:1,week},
+     {pact_id:pactId,version,lender:rivalPromotionId,loan_fee:750});
+    await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,
+     resolution_id,crowd_response,receipt_json,receipt_digest)
+     VALUES($1,$2,$3,1,$4::integer,'excursion-cert-'||$4::integer,78,'{}',repeat('f',63)||$4::integer)`,[worldId,promotionId,showId,week]);
+    await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+     VALUES($1,$2,'bout',0,'MATCH','{"participants":[{"personId":"talent-1-2"}]}')`,[worldId,showId]);
+    await tx.query(`INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side)
+     VALUES($1,$2,'bout',0,78,'CLEAN_PIN','A')`,[worldId,showId]);
+    await tx.query(`INSERT INTO ppw_completed_match_report_facts(world_id,show_id,match_id,rating_stars,execution_quality,chemistry_modifier,actual_minutes)
+     VALUES($1,$2,'bout',3.5,78,0,14)`,[worldId,showId]);
+   }
+   await closeTalentPactAfterWeek(tx,worldId,2);
+   await closeTalentPactAfterWeek(tx,worldId,2);
+   assert.deepEqual(await tx.query(`SELECT match_craft,momentum FROM ppw_people WHERE world_id=$1 AND person_id='talent-1-2'`,[worldId]),
+    [{match_craft:85.8,momentum:67}]);
+   assert.deepEqual(await tx.query(`SELECT cash::int FROM ppw_promotions WHERE world_id=$1 ORDER BY cash`,[worldId]),
+    [{cash:2398500},{cash:2401500}]);
+   assert.deepEqual(await tx.query(`SELECT payload->>'certifiedDates' AS dates FROM ppw_ledger_events
+    WHERE world_id=$1 AND event_type='TALENT_EXCURSION_RETURN'`,[worldId]),[{dates:"2"}]);
+  });
  }finally{await db.close();}
 });
