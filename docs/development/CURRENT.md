@@ -1,6 +1,6 @@
 # Current PPW development state — The Promoter's Cut
 
-Updated 2026-12-03. Active assignment is PC3, The Wrestling Wars, on `promoters-cut/03-industry`. [Phase brief and checklist](promoters-cut/03-industry.md) · [Masterplan](PROMOTERS-CUT.md).
+Updated 2026-12-03. Active assignment is PC3, The Wrestling Wars, on `promoters-cut/03-industry`. [Draft PR #162](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/162). [Phase brief and checklist](promoters-cut/03-industry.md) · [Masterplan](PROMOTERS-CUT.md).
 
 ## Released baseline
 
@@ -20,6 +20,8 @@ Typecheck and the approved-media build passed. Thirteen settlement and fixed-day
 
 3E expands the established AI scouting round by using tier-specific targets, real budget exposure from signed starts, injury-inclusive payroll and more competitive outside offers. Recent certified bookings rotate the undercard while preserving title and programme authority. A solvent Rising promotion can sustain a second programme if the roster is deep enough. Contract utility now includes the value of familiar travel territory, and identical competing terms use a stable seeded decision. Forty-four focused integration and domain cases passed, followed by a rotation-specific regression. No change to scouting cadence or provider arrangements.
 
+The final signed three-week fixture certified three Wednesday broadcasters and a Friday pair with exact ratings and viewer conservation. Its TV showcase earned the advertised demand and recorded the $450 production charge once. An actual signed incumbent responded to a sealed outside offer. The new contract started after the original exclusive and both of the original term's dates remained binding. The approved one-show guest invasion delivered its scripted run-in and posted the paired $750 fee. Ordinary guest bookings retain their existing restrictions. This fixture represents four promotions with two human managers. The latest authentic Genesis and exact hosted gates are linked from the [draft PR](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/162/checks).
+
 ## Exact next action
 
-Read the latest exact-head GitHub integrated and matched evidence runs. Compare six stock/authentic season pairs and 2/8/13-company publication, browser and physical-write metrics. Inspect populated rollback and repeat output. Expand the two signed manager journey where the new Wednesday/Friday agreements and invited guest settlement are still exercised separately. Human–AI partnership eligibility requires separate review. No release is authorised.
+Inspect the exact application SHA's integrated and matched evidence. Record six stock/authentic season comparisons, 2/8/13-company publication and browser measurements, and populated rollback and repeat evidence in the PC3 report. The approved human-only scope remains in effect. Independent eligibility review is required before enabling human–AI partnerships, and production release requires separate authority.

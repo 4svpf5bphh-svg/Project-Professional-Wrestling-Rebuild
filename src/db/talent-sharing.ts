@@ -246,7 +246,8 @@ export async function closeTalentPactAfterWeek(tx:SqlRows,worldId:string,week:nu
 /** The admitted right belongs to one current-week event and one named,
  * signed contract. Resolved events retain their original right on replay. */
 export function guestRightSql(contract:string,borrower:string,week:string,show?:string){
- return `SELECT t.pact_id,t.version,t.lender,t.loan_fee,t.appearance_limit-t.used AS remaining
+ return `SELECT t.pact_id,t.version,t.lender,t.loan_fee,t.appearance_limit-t.used AS remaining,
+   pact.programme='INVASION' AS invasion
   FROM ppw_talent_pacts pact JOIN ppw_talent_pact_terms t USING(world_id,pact_id,version)
   WHERE pact.world_id=${contract}.world_id AND pact.status='ACTIVE'
    AND ${week} BETWEEN pact.starts_week AND pact.ends_week AND t.borrower=${borrower}

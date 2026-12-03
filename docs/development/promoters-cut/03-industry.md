@@ -28,3 +28,7 @@ Both managers now review the same finish, runtime, pace, directive and post-matc
 ### 3E competition checkpoint — 2026-12-03
 
 AI chooses plausible targets by promotion tier and roster gaps. Its forecast includes injured wrestlers and imminent signed wages. An outside exclusive can offer up to 88% of market value within the existing payroll and cash ceilings. AI card rotation weighs three weeks of certified use without replacing title and programme plans. Healthy Rising promotions with enough roster depth may develop a second programme. Shared contract decisions also consider familiar territory and stable seeded ties. Focused checks passed. The matched evidence workflow pins the released Phase 2 baseline and runs independent stock/authentic seasons, measured workloads and migration rehearsal against the same candidate SHA.
+
+### Combined signed season checkpoint — 2026-12-03
+
+Two signed managers and two AI rivals certified Weeks 7–9 through the real World Lock. Three broadcasters contested Wednesday for two weeks and two competed Friday after an agreed renewal to the new slot. Exact household ratings and viewer totals were conserved. The television showcase delivered two tag bouts and certified its disclosed production charge. Outside offers stayed sealed through the incumbent response. A mutually authorised guest run-in certified only on its named card and posted a single paid guest date. [Draft PR #162](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/162/checks) tracks the full exact-head verification.

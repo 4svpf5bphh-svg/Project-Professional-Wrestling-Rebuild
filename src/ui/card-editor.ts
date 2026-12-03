@@ -3962,7 +3962,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       "Injured · "+candidate.medicalWeeksRemaining+
        (candidate.medicalWeeksRemaining===1?" week":" weeks")+" to clearance":
      candidate.available?
-      contextReason??(candidate.guest?"Guest appearance · talent pact":candidate.remainingDates===null?"Unlimited dates":
+      contextReason??(candidate.invitedRunIn?"Invited appearance · run-in agreed":
+       candidate.guest?"Guest appearance · talent pact":candidate.remainingDates===null?"Unlimited dates":
        candidate.remainingDates===undefined?"Signed agreement":candidate.remainingDates+" dates remaining"):
       unavailableLabels[candidate.reason]??nice(candidate.reason);
     const entry=el("div","ppw-picker-wrestler");

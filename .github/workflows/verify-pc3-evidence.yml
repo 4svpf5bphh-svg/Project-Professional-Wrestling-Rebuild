@@ -85,6 +85,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/pc3-evidence"
+          printf 'Baseline %s\nCandidate %s\nFixture %s\nWeeks %s\n' \
+            "$(git -C baseline rev-parse HEAD)" "$(git -C candidate rev-parse HEAD)" "$FIXTURE" "$PPW_BALANCE_WEEKS" \
+            > "$RUNNER_TEMP/pc3-evidence/season-revisions.txt"
           if [ "$FIXTURE" = authentic ]; then
             export PPW_BALANCE_SEED=20261019 PPW_BALANCE_GENESIS="$RUNNER_TEMP/genesis.json"
           else
