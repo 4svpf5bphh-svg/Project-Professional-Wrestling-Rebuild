@@ -56,6 +56,25 @@ test("claimed Genesis promotions can loan, book and certify together",async({pag
    }
    const borrower=await claim(page,managerId);
    const lender=await claim(await context.newPage(),rivalManagerId);
+   // Give two unclaimed flagship promotions fixed fixture nights. Their
+   // guarantees and reach use the authentic imported values.
+   const broadcasters=await withSqlClient(db.pool,tx=>tx.query<{promotion_id:string;airing_day:number}>(`
+    WITH weekly AS (
+     SELECT p.*,row_number() OVER(ORDER BY p.cash DESC,p.promotion_id) AS position
+     FROM ppw_promotions p WHERE p.world_id=$1 AND p.lifecycle='ACTIVE'
+      AND p.promotion_id NOT IN ($2,$3) AND p.event_cadence_weeks=1
+      AND p.weekly_media_income>0 AND p.media_reach IS NOT NULL
+     ORDER BY p.cash DESC,p.promotion_id LIMIT 2
+    )
+    INSERT INTO ppw_commercial_deals(world_id,deal_id,promotion_id,kind,offer_code,status,
+     baseline_income,agreed_income,baseline_reach,agreed_reach,start_week_index,end_week_index,
+     source,airing_day,airing_hour)
+    SELECT world_id,'phase3-genesis-tv-'||position,promotion_id,'BROADCAST',
+     CASE WHEN position=1 THEN 'BROADCAST_APEX_STREAM' ELSE 'BROADCAST_METRO_CABLE' END,'ACTIVE',
+     weekly_media_income,weekly_media_income,media_reach,media_reach,0,12,'AI',
+     CASE WHEN position=1 THEN 3 ELSE 5 END,20 FROM weekly
+    RETURNING promotion_id,airing_day`,[worldId,borrower.promotionId,lender.promotionId]));
+   expect(broadcasters.map(row=>row.airing_day).sort()).toEqual([3,5]);
    async function card(owner:Owner,method:string,extra:Record<string,unknown>={}){
     const response=await owner.page.request.post(host.origin+"/api/card",{
      headers:owner.headers,data:{worldId,promotionId:owner.promotionId,method,...extra}
@@ -112,8 +131,23 @@ test("claimed Genesis promotions can loan, book and certify together",async({pag
     expect(published).toBe(true);
     expect((await session(page)).overview.world.week).toBe(week+1);
    }
+   async function expectClash(week:number,day:number){
+    const clash=await withSqlClient(db.pool,tx=>tx.query<{promotion_id:string;opponents:number;rating:string;viewers:string}>(`
+     SELECT e.promotion_id,e.ratings_war_opponents AS opponents,
+      (e.tv_household_rating-e.ratings_war_base_rating)::text AS rating,
+      (e.estimated_viewers-e.ratings_war_base_viewers)::text AS viewers
+     FROM ppw_show_economics e JOIN ppw_booking_drafts d ON d.world_id=e.world_id AND d.draft_id=e.show_id
+     WHERE e.world_id=$1 AND e.year=1 AND e.week=$2 AND d.show_day=$3
+      AND e.audience_format='TV' AND e.ratings_war_opponents>0`,[worldId,week,day]));
+    expect(clash.map(row=>row.promotion_id)).toEqual(expect.arrayContaining([
+     borrower.promotionId,lender.promotionId,broadcasters.find(row=>row.airing_day===day)!.promotion_id
+    ]));
+    expect(clash.every(row=>row.opponents>=2)).toBe(true);
+    expect(clash.reduce((sum,row)=>sum+Math.round(Number(row.rating)*100),0)).toBe(0);
+    expect(clash.reduce((sum,row)=>sum+Number(row.viewers),0)).toBe(0);
+   }
 
-   const a1=await plan(borrower,1,3),b1=await plan(lender,1,5);
+   const a1=await plan(borrower,1,3),b1=await plan(lender,1,3);
    const guest=pair(b1.own)[0];
    const offered=await change(borrower,"talentPact",{action:{kind:"PROPOSE",weeks:3,
     terms:[{lender:lender.promotionId,personId:guest.personId,dates:2,fee:750}]}});
@@ -125,13 +159,14 @@ test("claimed Genesis promotions can loan, book and certify together",async({pag
    await book(borrower,a1.draftId,...aPair);
    await book(lender,b1.draftId,...pair(b1.own));
    await advance(1);
+   await expectClash(1,3);
    expect((await card(borrower,"strategicMedia")).recent[0]).toMatchObject({outcome:"DELIVERED",demandEffect:3});
 
    // The inherited schedule runs these two independents in alternate weeks.
    for(const signer of [borrower,lender])for(const target of [borrower,lender])
     await change(signer,"setSharedDarkWeek",{targetPromotionId:target.promotionId,approve:true});
    await advance(2);
-   const a2=await plan(borrower,3,3),b2=await plan(lender,3,5);
+   const a2=await plan(borrower,3,5),b2=await plan(lender,3,5);
    const pick=(await card(borrower,"talent",{showId:a2.draftId,search:guest.name})).talent[0] as Talent;
    expect(pick).toMatchObject({personId:guest.personId,guest:true,available:true});
    const ownA=pair(a2.own),ownB=pair(b2.own.filter(p=>p.personId!==guest.personId));
@@ -182,6 +217,7 @@ test("claimed Genesis promotions can loan, book and certify together",async({pag
    await page.goForward();
    await expect(page).toHaveURL(/#\/home$/);
    await advance(3);
+   await expectClash(3,5);
    for(const owner of [borrower,lender]){
     expect((await card(owner,"sharedSupershow")).event).toMatchObject({id:event.showId,status:"CERTIFIED"});
     expect(await card(owner,"results",{showId:event.showId})).toMatchObject({matchCount:2,bookingClass:"PREMIUM"});
