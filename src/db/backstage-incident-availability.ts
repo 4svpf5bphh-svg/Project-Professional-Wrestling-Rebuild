@@ -29,6 +29,11 @@ export async function assertWorldIncidentCards(tx:SqlRows,worldId:string,year:nu
  JOIN ppw_card_slots slot ON slot.world_id=d.world_id AND slot.draft_id=d.draft_id
  JOIN ppw_promotions p ON p.world_id=d.world_id AND p.promotion_id=d.promotion_id AND p.lifecycle='ACTIVE'
  WHERE d.world_id=$1 AND (d.year,d.week)=($2,$3) AND d.status IN ('DRAFT','SUBMITTED')
+ AND EXISTS(SELECT 1 FROM ppw_backstage_curveballs i
+  WHERE i.world_id=d.world_id AND i.opened_week_index=(($2::integer-1)*52+$3::integer-1)
+   AND (i.kind='TRAVEL' OR (i.kind='WELLNESS' AND i.status<>'DECLINED'))
+   AND (slot.payload->'participants' @> jsonb_build_array(jsonb_build_object('personId',i.person_id))
+    OR slot.payload->'interference'->>'personId'=i.person_id))
  AND NOT EXISTS(SELECT 1 FROM ppw_playtest_dark_weeks dark
   WHERE dark.world_id=d.world_id AND dark.promotion_id=d.promotion_id AND dark.year=d.year AND dark.week=d.week)
  ORDER BY d.draft_id,slot.position LIMIT 20001`,[worldId,year,week]);

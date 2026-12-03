@@ -138,6 +138,7 @@ export async function publishBackstageCurveballs(tx:SqlRows,worldId:string,year:
     JOIN ppw_people mentor ON mentor.world_id=$1 AND mentor.person_id=second_person.person_id
      AND mentor.status='ACTIVE' AND mentor.career_stage IN ('VETERAN','SPECIAL_ATTRACTION')
     WHERE mentor.person_id<>trainee.person_id AND mentor.match_craft>=trainee.match_craft+8
+     AND mentor.booking_division=trainee.booking_division
      AND a.crowd_response>=65
      AND NOT EXISTS(SELECT 1 FROM ppw_career_projects project WHERE project.world_id=$1
       AND project.promotion_id=a.promotion_id AND project.person_id=trainee.person_id AND NOT project.paused)
