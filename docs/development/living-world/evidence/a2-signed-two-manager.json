@@ -1,0 +1,172 @@
+{
+  "applicationSha": "dbabc158d912067076166be7c4462e4f62cefcc4",
+  "fixture": "released signed two-manager comparison with candidate economics",
+  "viewportCss": {
+    "width": 390,
+    "height": 844
+  },
+  "companies": [
+    {
+      "id": "promotion-009",
+      "tier": "NATIONAL",
+      "cash": 1200000,
+      "media": 80000,
+      "sponsor": 10000,
+      "overhead": 22000,
+      "reach": 60,
+      "venue": "arena-0",
+      "capacity": 3400,
+      "venueCost": 12000,
+      "guarantee": 1900,
+      "appearance": 1900
+    },
+    {
+      "id": "promotion-010",
+      "tier": "INDEPENDENT",
+      "cash": 145000,
+      "media": 2500,
+      "sponsor": 950,
+      "overhead": 2700,
+      "reach": 14,
+      "venue": "arena-1",
+      "capacity": 350,
+      "venueCost": 900,
+      "guarantee": 320,
+      "appearance": 320
+    }
+  ],
+  "journeys": [
+    {
+      "company": "NATIONAL",
+      "week": 1,
+      "show": "Ascension",
+      "taps": 10,
+      "selectChanges": 1,
+      "milliseconds": 3071
+    },
+    {
+      "company": "INDEPENDENT",
+      "week": 1,
+      "show": "Atlas Live",
+      "taps": 10,
+      "selectChanges": 1,
+      "milliseconds": 3849
+    },
+    {
+      "company": "NATIONAL",
+      "week": 2,
+      "show": "Ascension",
+      "taps": 10,
+      "selectChanges": 1,
+      "milliseconds": 3443
+    },
+    {
+      "company": "INDEPENDENT",
+      "week": 2,
+      "show": "Atlas Live",
+      "taps": 10,
+      "selectChanges": 1,
+      "milliseconds": 3562
+    },
+    {
+      "company": "NATIONAL",
+      "week": 2,
+      "show": "The Lottery",
+      "taps": 10,
+      "selectChanges": 1,
+      "milliseconds": 3820
+    }
+  ],
+  "results": [
+    {
+      "promotion_id": "promotion-009",
+      "week": 1,
+      "ticket_strategy": "STANDARD",
+      "audience_format": "TV",
+      "expected_demand": 5330,
+      "attendance": 3400,
+      "gate_revenue": "182784",
+      "ppv_revenue": null,
+      "total_cost": "145308",
+      "net_result": "45733",
+      "merchandise_gross": "8257",
+      "merchandise_cost": "4508",
+      "reconciled": true
+    },
+    {
+      "promotion_id": "promotion-009",
+      "week": 2,
+      "ticket_strategy": "PREMIUM",
+      "audience_format": "PPV",
+      "expected_demand": 7106,
+      "attendance": 3400,
+      "gate_revenue": "274176",
+      "ppv_revenue": "97992",
+      "total_cost": "239075",
+      "net_result": "141381",
+      "merchandise_gross": "8288",
+      "merchandise_cost": "4525",
+      "reconciled": true
+    },
+    {
+      "promotion_id": "promotion-009",
+      "week": 2,
+      "ticket_strategy": "STANDARD",
+      "audience_format": "TV",
+      "expected_demand": 5373,
+      "attendance": 3400,
+      "gate_revenue": "182784",
+      "ppv_revenue": null,
+      "total_cost": "145038",
+      "net_result": "45503",
+      "merchandise_gross": "7757",
+      "merchandise_cost": "4238",
+      "reconciled": true
+    },
+    {
+      "promotion_id": "promotion-010",
+      "week": 1,
+      "ticket_strategy": "ACCESSIBLE",
+      "audience_format": "TV",
+      "expected_demand": 4977,
+      "attendance": 350,
+      "gate_revenue": "12544",
+      "ppv_revenue": null,
+      "total_cost": "26943",
+      "net_result": "-13683",
+      "merchandise_gross": "716",
+      "merchandise_cost": "403",
+      "reconciled": true
+    },
+    {
+      "promotion_id": "promotion-010",
+      "week": 2,
+      "ticket_strategy": "ACCESSIBLE",
+      "audience_format": "TV",
+      "expected_demand": 4983,
+      "attendance": 350,
+      "gate_revenue": "12544",
+      "ppv_revenue": null,
+      "total_cost": "26919",
+      "net_result": "-13702",
+      "merchandise_gross": "673",
+      "merchandise_cost": "379",
+      "reconciled": true
+    }
+  ],
+  "balances": [
+    {
+      "promotion_id": "promotion-009",
+      "tier": "NATIONAL",
+      "cash": "1528815",
+      "debt": "0"
+    },
+    {
+      "promotion_id": "promotion-010",
+      "tier": "INDEPENDENT",
+      "cash": "111654",
+      "debt": "0"
+    }
+  ],
+  "providerRequests": 0
+}

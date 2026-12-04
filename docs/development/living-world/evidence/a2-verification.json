@@ -1,0 +1,541 @@
+{
+  "applicationSha": "dbabc158d912067076166be7c4462e4f62cefcc4",
+  "workload": [
+    [
+      {
+        "companies": 2,
+        "replicate": "a2handoff",
+        "home": {
+          "path": "/api/session",
+          "status": 200,
+          "bytes": 1710,
+          "sqlStatements": 2,
+          "sqlResultRows": 2,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 1740,
+          "milliseconds": 554.2
+        },
+        "business": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 1852,
+          "sqlStatements": 4,
+          "sqlResultRows": 1,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 1847,
+          "milliseconds": 73.81
+        },
+        "forecastWeeks": 0,
+        "planner": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 2726,
+          "sqlStatements": 4,
+          "sqlResultRows": 3,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 1137,
+          "milliseconds": 28.73
+        },
+        "booking": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 698,
+          "sqlStatements": 6,
+          "sqlResultRows": 1,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 628,
+          "milliseconds": 57.19
+        },
+        "preparation": [
+          {
+            "path": "/api/card",
+            "status": 200,
+            "bytes": 145,
+            "sqlStatements": 14,
+            "sqlResultRows": 6,
+            "sqlChangedRows": 3,
+            "sqlResultBytes": 1232,
+            "milliseconds": 48.02
+          },
+          {
+            "path": "/api/card",
+            "status": 200,
+            "bytes": 194,
+            "sqlStatements": 11,
+            "sqlResultRows": 5,
+            "sqlChangedRows": 3,
+            "sqlResultBytes": 921,
+            "milliseconds": 57.25
+          }
+        ],
+        "settledBusiness": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 2781,
+          "sqlStatements": 4,
+          "sqlResultRows": 1,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 2527,
+          "milliseconds": 28.92
+        },
+        "weekly": {
+          "requests": 4,
+          "bytes": 877,
+          "sqlStatements": 510,
+          "sqlResultRows": 544,
+          "sqlChangedRows": 195,
+          "sqlResultBytes": 100569,
+          "milliseconds": 1545.51
+        },
+        "facts": {
+          "certified": 2,
+          "week": 2,
+          "shows": 2
+        },
+        "publishedHome": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 2430,
+          "sqlStatements": 1,
+          "sqlResultRows": 1,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 2638,
+          "milliseconds": 338.82
+        },
+        "publishedResults": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 2663,
+          "sqlStatements": 5,
+          "sqlResultRows": 5,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 3595,
+          "milliseconds": 24.13
+        },
+        "dossier": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 2332,
+          "sqlStatements": 7,
+          "sqlResultRows": 3,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 1578,
+          "milliseconds": 51.67
+        },
+        "storage": {
+          "matches": 5,
+          "evidenceBytes": 2207
+        },
+        "recapShows": 1,
+        "resultSlots": 1,
+        "providerRequests": 0
+      },
+      {
+        "companies": 2,
+        "replicate": "a2handoff",
+        "physical": {
+          "inserted": 105,
+          "updated": 105,
+          "deleted": 0
+        }
+      }
+    ],
+    [
+      {
+        "companies": 8,
+        "replicate": "a2handoff",
+        "home": {
+          "path": "/api/session",
+          "status": 200,
+          "bytes": 1711,
+          "sqlStatements": 2,
+          "sqlResultRows": 2,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 1740,
+          "milliseconds": 537.67
+        },
+        "business": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 2950,
+          "sqlStatements": 4,
+          "sqlResultRows": 1,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 2945,
+          "milliseconds": 50.56
+        },
+        "forecastWeeks": 0,
+        "planner": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 2726,
+          "sqlStatements": 4,
+          "sqlResultRows": 3,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 1137,
+          "milliseconds": 27.42
+        },
+        "booking": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 698,
+          "sqlStatements": 6,
+          "sqlResultRows": 1,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 628,
+          "milliseconds": 56.91
+        },
+        "preparation": [
+          {
+            "path": "/api/card",
+            "status": 200,
+            "bytes": 145,
+            "sqlStatements": 14,
+            "sqlResultRows": 6,
+            "sqlChangedRows": 3,
+            "sqlResultBytes": 1232,
+            "milliseconds": 40.31
+          },
+          {
+            "path": "/api/card",
+            "status": 200,
+            "bytes": 194,
+            "sqlStatements": 11,
+            "sqlResultRows": 5,
+            "sqlChangedRows": 3,
+            "sqlResultBytes": 921,
+            "milliseconds": 20.69
+          }
+        ],
+        "settledBusiness": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 3881,
+          "sqlStatements": 4,
+          "sqlResultRows": 1,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 3627,
+          "milliseconds": 58.55
+        },
+        "weekly": {
+          "requests": 4,
+          "bytes": 933,
+          "sqlStatements": 808,
+          "sqlResultRows": 2126,
+          "sqlChangedRows": 693,
+          "sqlResultBytes": 472063,
+          "milliseconds": 2990.14
+        },
+        "facts": {
+          "certified": 8,
+          "week": 2,
+          "shows": 8
+        },
+        "publishedHome": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 2432,
+          "sqlStatements": 1,
+          "sqlResultRows": 1,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 2640,
+          "milliseconds": 297
+        },
+        "publishedResults": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 2663,
+          "sqlStatements": 5,
+          "sqlResultRows": 5,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 3595,
+          "milliseconds": 23.95
+        },
+        "dossier": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 2332,
+          "sqlStatements": 7,
+          "sqlResultRows": 3,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 1578,
+          "milliseconds": 20.49
+        },
+        "storage": {
+          "matches": 29,
+          "evidenceBytes": 11838
+        },
+        "recapShows": 1,
+        "resultSlots": 1,
+        "providerRequests": 0
+      },
+      {
+        "companies": 8,
+        "replicate": "a2handoff",
+        "physical": {
+          "inserted": 327,
+          "updated": 423,
+          "deleted": 0
+        }
+      }
+    ],
+    [
+      {
+        "companies": 13,
+        "replicate": "a2handoff",
+        "home": {
+          "path": "/api/session",
+          "status": 200,
+          "bytes": 1714,
+          "sqlStatements": 2,
+          "sqlResultRows": 2,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 1742,
+          "milliseconds": 404.14
+        },
+        "business": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 3871,
+          "sqlStatements": 4,
+          "sqlResultRows": 1,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 3866,
+          "milliseconds": 52.79
+        },
+        "forecastWeeks": 0,
+        "planner": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 2726,
+          "sqlStatements": 4,
+          "sqlResultRows": 3,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 1137,
+          "milliseconds": 29.48
+        },
+        "booking": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 698,
+          "sqlStatements": 6,
+          "sqlResultRows": 1,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 628,
+          "milliseconds": 44.82
+        },
+        "preparation": [
+          {
+            "path": "/api/card",
+            "status": 200,
+            "bytes": 145,
+            "sqlStatements": 14,
+            "sqlResultRows": 6,
+            "sqlChangedRows": 3,
+            "sqlResultBytes": 1232,
+            "milliseconds": 357.19
+          },
+          {
+            "path": "/api/card",
+            "status": 200,
+            "bytes": 194,
+            "sqlStatements": 11,
+            "sqlResultRows": 5,
+            "sqlChangedRows": 3,
+            "sqlResultBytes": 921,
+            "milliseconds": 40.04
+          }
+        ],
+        "settledBusiness": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 4802,
+          "sqlStatements": 4,
+          "sqlResultRows": 1,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 4548,
+          "milliseconds": 62.44
+        },
+        "weekly": {
+          "requests": 4,
+          "bytes": 1045,
+          "sqlStatements": 1096,
+          "sqlResultRows": 3542,
+          "sqlChangedRows": 1108,
+          "sqlResultBytes": 793560,
+          "milliseconds": 4162.7
+        },
+        "facts": {
+          "certified": 13,
+          "week": 2,
+          "shows": 13
+        },
+        "publishedHome": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 2433,
+          "sqlStatements": 1,
+          "sqlResultRows": 1,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 2642,
+          "milliseconds": 415.13
+        },
+        "publishedResults": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 2663,
+          "sqlStatements": 5,
+          "sqlResultRows": 5,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 3597,
+          "milliseconds": 39.59
+        },
+        "dossier": {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 2332,
+          "sqlStatements": 7,
+          "sqlResultRows": 3,
+          "sqlChangedRows": 0,
+          "sqlResultBytes": 1578,
+          "milliseconds": 37.23
+        },
+        "storage": {
+          "matches": 49,
+          "evidenceBytes": 20266
+        },
+        "recapShows": 1,
+        "resultSlots": 1,
+        "providerRequests": 0
+      },
+      {
+        "companies": 13,
+        "replicate": "a2handoff",
+        "physical": {
+          "inserted": 512,
+          "updated": 688,
+          "deleted": 0
+        }
+      }
+    ]
+  ],
+  "migrationRehearsal": {
+    "empty": {
+      "before": [
+        "events|0|d41d8cd98f00b204e9800998ecf8427e",
+        "shows|0|d41d8cd98f00b204e9800998ecf8427e",
+        "ratings|0|d41d8cd98f00b204e9800998ecf8427e",
+        "cash|0|d41d8cd98f00b204e9800998ecf8427e",
+        "age|0|d41d8cd98f00b204e9800998ecf8427e",
+        "ledger|0|d41d8cd98f00b204e9800998ecf8427e",
+        "curveballs|0|d41d8cd98f00b204e9800998ecf8427e"
+      ],
+      "applied": [
+        "events|0|d41d8cd98f00b204e9800998ecf8427e",
+        "shows|0|d41d8cd98f00b204e9800998ecf8427e",
+        "ratings|0|d41d8cd98f00b204e9800998ecf8427e",
+        "cash|0|d41d8cd98f00b204e9800998ecf8427e",
+        "age|0|d41d8cd98f00b204e9800998ecf8427e",
+        "ledger|0|d41d8cd98f00b204e9800998ecf8427e",
+        "curveballs|0|d41d8cd98f00b204e9800998ecf8427e"
+      ],
+      "repeated": [
+        "events|0|d41d8cd98f00b204e9800998ecf8427e",
+        "shows|0|d41d8cd98f00b204e9800998ecf8427e",
+        "ratings|0|d41d8cd98f00b204e9800998ecf8427e",
+        "cash|0|d41d8cd98f00b204e9800998ecf8427e",
+        "age|0|d41d8cd98f00b204e9800998ecf8427e",
+        "ledger|0|d41d8cd98f00b204e9800998ecf8427e",
+        "curveballs|0|d41d8cd98f00b204e9800998ecf8427e"
+      ]
+    },
+    "populated": {
+      "before": [
+        "events|5|51aee7821274458943aba1b1c291a4bf",
+        "shows|5|55c8757a351a33df3bebaf31f47456de",
+        "ratings|5|81506168e363bcc826f54685353e33f8",
+        "cash|4|41064e1c73fada03491f999755705ba1",
+        "age|48|d8e724d925905c7eacfd1efa76b3d26a",
+        "ledger|38|c554e7954116171a0e837d888f8786ed",
+        "curveballs|0|d41d8cd98f00b204e9800998ecf8427e"
+      ],
+      "applied": [
+        "events|5|51aee7821274458943aba1b1c291a4bf",
+        "shows|5|55c8757a351a33df3bebaf31f47456de",
+        "ratings|5|81506168e363bcc826f54685353e33f8",
+        "cash|4|41064e1c73fada03491f999755705ba1",
+        "age|48|d8e724d925905c7eacfd1efa76b3d26a",
+        "ledger|38|c554e7954116171a0e837d888f8786ed",
+        "curveballs|0|d41d8cd98f00b204e9800998ecf8427e"
+      ],
+      "repeated": [
+        "events|5|51aee7821274458943aba1b1c291a4bf",
+        "shows|5|55c8757a351a33df3bebaf31f47456de",
+        "ratings|5|81506168e363bcc826f54685353e33f8",
+        "cash|4|41064e1c73fada03491f999755705ba1",
+        "age|48|d8e724d925905c7eacfd1efa76b3d26a",
+        "ledger|38|c554e7954116171a0e837d888f8786ed",
+        "curveballs|0|d41d8cd98f00b204e9800998ecf8427e"
+      ]
+    },
+    "legacy_curveball": {
+      "before": [
+        "events|11|df15db5574f5045696c9db81c72ed35c",
+        "shows|16|ef3a394dde8c1ed0bf50a5de836be604",
+        "ratings|13|fa84519e769b16c886d5a2f719ea42be",
+        "cash|21|b5bf5a397fc6aba315223e93e4880ef1",
+        "age|15828|168b782935808731eb6cb3414072b90c",
+        "ledger|99|7515b63ebdeca9f37993699dae3111c1",
+        "curveballs|1|3fccf80eacfffb4a22124caf83349078"
+      ],
+      "applied": [
+        "events|11|df15db5574f5045696c9db81c72ed35c",
+        "shows|16|ef3a394dde8c1ed0bf50a5de836be604",
+        "ratings|13|fa84519e769b16c886d5a2f719ea42be",
+        "cash|21|b5bf5a397fc6aba315223e93e4880ef1",
+        "age|15828|168b782935808731eb6cb3414072b90c",
+        "ledger|99|7515b63ebdeca9f37993699dae3111c1",
+        "curveballs|1|3fccf80eacfffb4a22124caf83349078"
+      ],
+      "repeated": [
+        "events|11|df15db5574f5045696c9db81c72ed35c",
+        "shows|16|ef3a394dde8c1ed0bf50a5de836be604",
+        "ratings|13|fa84519e769b16c886d5a2f719ea42be",
+        "cash|21|b5bf5a397fc6aba315223e93e4880ef1",
+        "age|15828|168b782935808731eb6cb3414072b90c",
+        "ledger|99|7515b63ebdeca9f37993699dae3111c1",
+        "curveballs|1|3fccf80eacfffb4a22124caf83349078"
+      ]
+    }
+  },
+  "fatigueWearAndSkillSupplementQuery": [
+    "WITH physical AS (",
+    " SELECT world_id,show_id,match_id,person_id,before_stats,injury_severity",
+    " FROM ppw_individual_field_career_effects",
+    " UNION ALL",
+    " SELECT world_id,show_id,match_id,person_id,before_stats,injury_severity",
+    " FROM ppw_tag_match_career_effects",
+    "), samples AS (",
+    " SELECT s.promotion_id,f.rating_stars,f.execution_quality,",
+    "  CASE WHEN (p.before_stats->>'fatigue')::numeric>=55 THEN '55+' WHEN (p.before_stats->>'fatigue')::numeric>=30 THEN '30-54' ELSE '0-29' END AS fatigue,",
+    "  CASE WHEN (p.before_stats->>'wear')::numeric>=50 THEN '50+' ELSE '0-49' END AS wear,",
+    "  CASE WHEN wrestler.in_ring_quality>=82 THEN '82+' WHEN wrestler.in_ring_quality>=70 THEN '70-81' ELSE 'under 70' END AS skill_at_extraction,",
+    "  coalesce(slot.payload->>'stipulation','STANDARD') AS stipulation,",
+    "  p.injury_severity",
+    " FROM physical p",
+    " JOIN ppw_completed_shows s ON (s.world_id,s.show_id)=(p.world_id,p.show_id)",
+    " JOIN ppw_week_resolution_seals seal ON (seal.world_id,seal.year,seal.week)=(s.world_id,s.year,s.week)",
+    " JOIN ppw_completed_match_report_facts f ON (f.world_id,f.show_id,f.match_id)=(p.world_id,p.show_id,p.match_id)",
+    " JOIN ppw_people wrestler ON (wrestler.world_id,wrestler.person_id)=(p.world_id,p.person_id)",
+    " JOIN ppw_card_slots slot ON (slot.world_id,slot.draft_id,slot.slot_id)=(p.world_id,p.show_id,p.match_id)",
+    " WHERE s.year=1 AND s.week<=36 AND p.before_stats ? 'fatigue'",
+    "), aggregate AS (",
+    " SELECT fatigue,wear,skill_at_extraction,stipulation,count(*)::int AS appearances,",
+    "  count(*) FILTER(WHERE injury_severity IS NOT NULL)::int AS injuries,",
+    "  round(avg(execution_quality),1) AS mean_execution,round(avg(rating_stars),2) AS mean_stars,",
+    "  count(*) FILTER(WHERE rating_stars>=4.5)::int AS appearances_in_4_5_plus_bouts",
+    " FROM samples GROUP BY 1,2,3,4 ORDER BY 1,2,3,4",
+    ")",
+    "SELECT coalesce(jsonb_agg(to_jsonb(aggregate)),'[]'::jsonb) FROM aggregate;"
+  ]
+}
