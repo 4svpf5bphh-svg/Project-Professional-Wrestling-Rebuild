@@ -62,6 +62,7 @@ export interface ShowResultEntry{
  segmentContext?:CompletedAngleContext;
  segmentEditorial?:true;
  audienceReaction?:AudienceResponse;
+ managerSupport?:import("../domain/completed-show-receipt.js").CompletedSegmentReceipt["managerSupport"];
  performerIdentities?:BroadcastIdentity[];
  /** Programme history as it stood when this broadcast occurred. */
  programmeChapters?:VerifiedProgrammeBroadcast[];
@@ -522,6 +523,7 @@ export async function readCompletedShowView(
     ...(editorial?{segmentEditorial:true as const}:{}),
     crowdResponse:segment.crowdResponse,outcome:segment.outcome,
     ...(segment.audienceReaction?{audienceReaction:segment.audienceReaction}:{}),
+    ...(segment.managerSupport?{managerSupport:segment.managerSupport}:{}),
     ...(segment.ratingStars!==undefined?
      {segmentRatingStars:segment.ratingStars}:{}),
     actorIds:[...actorIds],targetIds:[...targetIds],

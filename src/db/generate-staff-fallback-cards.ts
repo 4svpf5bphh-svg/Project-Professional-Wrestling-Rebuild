@@ -12,6 +12,8 @@ import {suggestedAnnualPremiumEvents} from "../domain/annual-premium-plan.js";
 import type {StandingTier} from "../domain/annual-promotion-standing.js";
 import {readWorldAiBookingContext} from "./ai-booking-context.js";
 import {crowdFollowingSql} from "./crowd-following.js";
+import {characterManagerScene} from "../domain/character-managers.js";
+import {characterManagerRights,maxManagerClients} from "./character-managers.js";
 import {chooseAiTelevisionCard,chooseAiWorldCard,chooseAiTitleChallenger,type AiRosterCandidate,type AiCardMatch,type AiCardInput} from "../domain/ai-world-card.js";
 import {aiPromotionStrategy} from "../domain/ai-promotion-strategy.js";
 import {aiTagPairKey,planAiProgrammeBeat,startAiProgramme,type AiProgramme,type AiProgrammeAngle} from "../domain/ai-programmes.js";
@@ -850,14 +852,40 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             scriptedBy:"DELEGATED_STAFF",staffFallback:true,
             matchType:"SINGLES",bookingDivision:show.bookingDivision,
             consequencesPolicy:"EMERGENCY_LIMITED_PENDING_SIMULATION"}}]);
+        const managers=new Map<string,{promotion_id:string;manager_id:string;client_id:string}>();
+        for(const show of generated){
+         const scene=show.angle?.payload;
+         if(show.origin!=="AI"||!scene||scene.outcome!=="HAPPENS"||!characterManagerScene(scene.kind)||
+          managers.has(show.promotionId))continue;
+         const cast=(aiRoster.get(show.promotionId)??[]).filter(person=>scene.actorIds.includes(person.personId));
+         const guide=cast.find(person=>person.presentation>=78&&person.recognition>=52);
+         const client=cast.find(person=>person.presentation<=56&&person.momentum>=48);
+         if(guide&&client)managers.set(show.promotionId,{promotion_id:show.promotionId,
+          manager_id:guide.personId,client_id:client.personId});
+        }
         const slots=await tx.query<{slot_id:string}>(`
+          WITH ai_managers AS (
+           INSERT INTO ppw_character_managers(world_id,promotion_id,client_id,manager_id,assigned_week_index)
+           SELECT $1,x.promotion_id,x.client_id,x.manager_id,$4
+           FROM jsonb_to_recordset($3::jsonb) x(promotion_id text,client_id text,manager_id text)
+           JOIN ppw_people guide ON (guide.world_id,guide.person_id)=($1,x.manager_id)
+           JOIN ppw_people client ON (client.world_id,client.person_id)=($1,x.client_id)
+           WHERE ${characterManagerRights("guide","x.promotion_id","$4",true)}
+            AND ${characterManagerRights("client","x.promotion_id","$4",true)}
+            AND (SELECT count(*) FROM ppw_character_managers pair
+             WHERE pair.world_id=$1 AND pair.promotion_id=x.promotion_id AND pair.manager_id=x.manager_id)<$5
+            AND NOT EXISTS(SELECT 1 FROM ppw_character_managers pair WHERE (pair.world_id,pair.promotion_id,pair.client_id,pair.manager_id)
+             =($1,x.promotion_id,x.manager_id,x.client_id))
+           ON CONFLICT(world_id,promotion_id,client_id) DO NOTHING
+          )
           INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
           SELECT $1,v.show_id,v.slot_id,v.position,v.kind,v.payload
           FROM jsonb_to_recordset($2::jsonb) AS v(
            show_id text,slot_id text,position integer,kind text,payload jsonb)
           RETURNING slot_id`,
           [input.worldId,JSON.stringify(slotRows.map(x=>({
-            show_id:x.showId,slot_id:x.slotId,position:x.position,kind:x.kind,payload:x.payload})))]);
+            show_id:x.showId,slot_id:x.slotId,position:x.position,kind:x.kind,payload:x.payload}))),
+            JSON.stringify([...managers.values()]),weekIndex,maxManagerClients]);
         if(slots.length!==slotRows.length)throw new Error("Generated match card insert mismatch");
         const byShow=new Map(generated.map(x=>[x.showId,x.promotionId]));
         const linked=slotRows.flatMap(row=>row.programmeId?[{...row,programmeId:row.programmeId,

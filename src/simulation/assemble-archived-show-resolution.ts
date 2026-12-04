@@ -117,7 +117,8 @@ export function assembleArchivedShowResolution(
   matches:matches.map(m=>withReaction(m.receipt)),
   segments:scoredSegments.map(s=>withReaction({slotId:s.slotId,position:s.position,
    kind:kinds.get(s.slotId)!,outcome:s.outcome,
-   crowdResponse:s.crowdResponse,ratingStars:s.ratingStars})),
+   crowdResponse:s.crowdResponse,ratingStars:s.ratingStars,
+   ...(s.managerSupport?{managerSupport:s.managerSupport}:{})})),
  });
  const ratings=new Map(projection.projections.flatMap((match,index)=>{
   if(!match.score)return [];

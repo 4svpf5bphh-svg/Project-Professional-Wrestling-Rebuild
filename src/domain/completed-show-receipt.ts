@@ -15,6 +15,7 @@ export interface CompletedSegmentReceipt {
  /** Optional to preserve every historical, already-certified World receipt. */
  ratingStars?:number;
  audienceReaction?:AudienceResponse;
+ managerSupport?:{managerId:string;clientId:string;impact:number};
 }
 export interface CompletedShowReceipt {
  worldId:string;promotionId:string;showId:string;
@@ -56,6 +57,9 @@ export function validateCompletedShowReceipt(r:CompletedShowReceipt):CompletedSh
    (s.ratingStars!==undefined&&(!Number.isFinite(s.ratingStars)||
     s.ratingStars<0||s.ratingStars>5||
     !Number.isInteger(s.ratingStars*4)))||
+   (s.managerSupport!==undefined&&(!s.managerSupport||!id(s.managerSupport.managerId)||!id(s.managerSupport.clientId)||
+    s.managerSupport.managerId===s.managerSupport.clientId||!Number.isFinite(s.managerSupport.impact)||
+    s.managerSupport.impact< -4||s.managerSupport.impact>5||s.outcome!=="HAPPENS"))||
    !validReaction(s.audienceReaction)||!id(s.kind)||!["HAPPENS","REFUSED","INTERRUPTED"].includes(s.outcome))
    throw new Error("Invalid completed segment receipt");
   slots.add(s.slotId);positions.add(s.position);

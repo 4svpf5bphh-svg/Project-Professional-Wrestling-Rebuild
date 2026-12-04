@@ -580,6 +580,14 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    AFTER_BELL[afterBell.beat].text+" · "+afterBell.minutes+" min"));
   const payoff=entry.programmeChapters?.map(certifiedPayoffLine).find(Boolean);
   if(payoff)append(body,node("p","ppw-ringside-audience-note",payoff));
+  if(entry.managerSupport&&Math.abs(entry.managerSupport.impact)>=.5){
+   const support=entry.managerSupport;
+   const names=entry.performerIdentities??[];
+   const guide=names.find(p=>p.personId===support.managerId),client=names.find(p=>p.personId===support.clientId);
+   if(guide&&client)append(body,node("p","ppw-ringside-audience-note",support.impact>0?
+    guide.ringName+" helped "+client.ringName+" connect with the crowd.":
+    guide.ringName+" and "+client.ringName+" struggled to find a rhythm together."));
+  }
   if(entry.audienceReaction){
    const response=entry.audienceReaction;
    append(body,node("p","ppw-ringside-audience-note",audienceResponseNote(response)),

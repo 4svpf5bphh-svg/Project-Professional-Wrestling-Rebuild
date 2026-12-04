@@ -1,5 +1,7 @@
 import {bookersNotebookSql} from "./bookers-notebook-sql.js";
 import {crowdFollowingSql} from "./crowd-following.js";
+import {characterManagerRights} from "./character-managers.js";
+import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {bookingObservation,type NotebookEvidence} from "../domain/bookers-notebook.js";
 import {merchandiseAskingPremium,recordedMarketWeeklyValue} from "../domain/contract-economics.js";
 /** One wrestler, on demand. Never called by directory or booking lists.
@@ -54,6 +56,7 @@ type RecentAchievement={showName:string;year:number;week:number;stars:number|nul
 type ProfilePerson=Person&CareerProjectProfile&{
  match_following:number;segment_following:number;
  merchandise_leverage:number|null;merchandise_sales:string|null;
+ character_manager:{personId:string;name:string;available:boolean}|null;
  notebook:NotebookEvidence[]|null;
  active_programmes:ProgrammeContext[];
  booking_promise:BookingPromiseContext|null;
@@ -103,6 +106,9 @@ const personSql=(includeDossier=false)=>String.raw`
  ${includeDossier?`,${crowdFollowingSql("match_fans","$4")} AS match_following,
   ${crowdFollowingSql("segment_fans","$4")} AS segment_following,
   p.merchandise_leverage,retail.sales AS merchandise_sales,
+  CASE WHEN guide.person_id IS NOT NULL THEN jsonb_build_object('personId',guide.person_id,'name',guide.name,
+   'available',guide.status='ACTIVE' AND ${characterManagerRights("guide","$2","$4",true)}
+    AND NOT ${incidentRestrictedSql("guide.world_id","guide.person_id","$4")}) END AS character_manager,
   programmes.active_programmes, promise.booking_promise,
   achievement.recent_achievement,booker.notebook,${careerProjectProfileFields}`:``}
  FROM ppw_people p
@@ -167,6 +173,9 @@ const personSql=(includeDossier=false)=>String.raw`
  * and company/date indices bound these reads inside the profile statement.
  * The repertoire mutation uses the shorter identity projection. */
 const dossierContextSql=String.raw`
+ LEFT JOIN ppw_character_managers character_pair ON (character_pair.world_id,character_pair.promotion_id,character_pair.client_id)
+  =(p.world_id,$2,p.person_id) AND ${characterManagerRights("p","$2","$4",false)}
+ LEFT JOIN ppw_people guide ON (guide.world_id,guide.person_id)=(character_pair.world_id,character_pair.manager_id)
  LEFT JOIN ppw_crowd_following match_fans
   ON (match_fans.world_id,match_fans.promotion_id,match_fans.person_id,match_fans.context)
    =(p.world_id,$2,p.person_id,'MATCH')
@@ -362,6 +371,7 @@ export async function readWrestlerProfile(pool:TransactionPool,s:ProfileScope){
     inRingQuality:p.in_ring_quality,matchCraft:p.match_craft,presentation:p.presentation,careerStage:p.career_stage}),
    merchandiseSales:Number(p.merchandise_sales??0),
    merchandiseAskingPremium:merchandiseAskingPremium(p.merchandise_leverage),
+   characterManager:p.character_manager,
    popularity:p.popularity,recognition:p.recognition,momentum:p.momentum,
    overness:p.overness,gimmickReception:p.gimmick_reception,
    crowdFollowing:{matches:p.match_following,segments:p.segment_following},

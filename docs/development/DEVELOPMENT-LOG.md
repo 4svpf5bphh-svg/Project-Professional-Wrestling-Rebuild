@@ -637,3 +637,7 @@ Parent `12a78c7daca041386b5b252f37956aeb05bbf1ab`. Remote orders use the last fo
 ## 2026-12-04 — LW2.2 signed joint-event verification
 
 Application `302daf8ba3f085685d130b2b6a6801f7379d20b1`. The signed Forbidden Door run passed its loan dates, creative consent, draw, history and share assertions, including summed merchandise gross, fulfilment and event net across both promotions against one canonical PPV receipt. Provider requests remained zero. LW2.2 is complete. Next LW2.3.
+
+## 2026-12-04 — LW2.3 on-screen pairings
+
+Parent `920edebb5e69b1f6fa2d0191a03fe9c9be447884`. A promotion can persist one manager or valet per contracted client in the Dossier. Assignment and expiry use existing World, roster and contract authority. Actual promo, interview or celebration casts gain or lose a bounded amount of reception and delivery from the manager's presentation and working relationship. The role leaves card authorship, appearance charging and match finishes with the original system. AI can pair suitable people already scheduled together. Migration 0215 is additive. Typecheck, Vite build, 20 focused unit cases, scoped PostgreSQL and the signed assignment/end journey passed. Next LW2.4.

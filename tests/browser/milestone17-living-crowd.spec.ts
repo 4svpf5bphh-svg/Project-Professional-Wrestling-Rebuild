@@ -55,6 +55,17 @@ test("signed audience feedback reaches the right office and dossier",async({page
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
     if(art)await page.screenshot({path:join(art,"crowd-dossier-"+width+".png"),animations:"disabled"});
    }
+   await page.setViewportSize({width:390,height:844});
+   await dossier.getByRole("button",{name:"Character",exact:true}).click();
+   await dossier.getByRole("button",{name:"Choose manager",exact:true}).click();
+   const chooser=page.getByRole("dialog",{name:"On-screen manager",exact:true});
+   await chooser.getByRole("button",{name:"Samoa Joe",exact:true}).click();
+   await expect(dossier.getByText("On-screen manager assigned.", {exact:true})).toBeVisible();
+   await expect(dossier.getByText("Samoa Joe",{exact:true}).first()).toBeVisible();
+   if(art)await page.screenshot({path:join(art,"character-manager-dossier.png"),animations:"disabled"});
+   await dossier.getByRole("button",{name:"Change manager",exact:true}).click();
+   await chooser.getByRole("button",{name:"No manager",exact:true}).click();
+   await expect(dossier.getByText("On-screen pairing ended.",{exact:true})).toBeVisible();
    const inboxText="The crowd wants more from Alex Shelley";
    await page.goto(host.origin+"/#/backstage");
    await expect(page.getByText(inboxText,{exact:true})).toBeVisible();

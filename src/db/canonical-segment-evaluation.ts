@@ -16,6 +16,9 @@ import type {SegmentCrowdContext}
  from "../simulation/legacy/segment-crowd.js";
 import {certifiedFinaleDelivered,type ProgrammePayoff} from "../domain/programme-finales.js";
 import {crowdFollowingSql} from "./crowd-following.js";
+import {characterManagerRights} from "./character-managers.js";
+import type {CharacterManagerContext} from "../domain/character-managers.js";
+import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 export interface CanonicalSegmentScope {
  worldId:string;promotionId:string;showId:string;year:number;week:number;
 }
@@ -127,24 +130,43 @@ export async function readCanonicalSegmentContextsInTransaction(
   }
   const people=await tx.query<{person_id:string;name:string;popularity:number|null;
    presentation:number|null;momentum:number|null;recognition:number|null;alignment:string|null;
-   overness:number|null;gimmick_reception:number|null;local_following:number}>(`
+   overness:number|null;gimmick_reception:number|null;local_following:number;
+   character_manager:CharacterManagerContext|null}>(`
    SELECT p.person_id,p.name,p.popularity,p.presentation,p.momentum,p.recognition,
     coalesce(a.alignment,p.default_alignment) AS alignment,
     coalesce(p.overness,coalesce(p.popularity,50)*0.55+
     coalesce(p.momentum,50)*0.45) AS overness,p.gimmick_reception,
-    ${crowdFollowingSql("fan","$4")} AS local_following
+    ${crowdFollowingSql("fan","$4")} AS local_following,
+    CASE WHEN guide.person_id IS NOT NULL THEN jsonb_build_object('clientId',p.person_id,
+     'managerId',guide.person_id,'presentation',guide.presentation,'recognition',coalesce(guide.recognition,50),
+     'timing',guide.match_craft,'trust',coalesce(working.professional_trust,55),
+     'affinity',coalesce(working.affinity,0)) END AS character_manager
    FROM ppw_people p LEFT JOIN ppw_promotion_wrestler_alignments a
     ON (a.world_id,a.promotion_id,a.person_id)=(p.world_id,$3,p.person_id)
     AND a.wrestler_approved AND a.approval_receipt_id IS NOT NULL
     AND $4 BETWEEN a.starts_week_index AND a.expires_week_index
    LEFT JOIN ppw_crowd_following fan ON (fan.world_id,fan.promotion_id,fan.person_id,fan.context)
     =(p.world_id,$3,p.person_id,'SEGMENT')
+   LEFT JOIN ppw_character_managers pair ON (pair.world_id,pair.promotion_id,pair.client_id)
+    =(p.world_id,$3,p.person_id) AND pair.assigned_week_index<=$4
+    AND ${characterManagerRights("p","$3","$4",false)}
+   LEFT JOIN ppw_people guide ON (guide.world_id,guide.person_id)=(pair.world_id,pair.manager_id)
+    AND guide.person_id=ANY($2::text[]) AND guide.status='ACTIVE'
+    AND guide.presentation IS NOT NULL AND guide.match_craft IS NOT NULL
+    AND NOT ${incidentRestrictedSql("guide.world_id","guide.person_id","$4")}
+    AND ${characterManagerRights("guide","$3","$4",false)}
+   LEFT JOIN ppw_wrestler_relationships working ON (working.world_id,working.person_a_id,working.person_b_id)
+    =(p.world_id,least(p.person_id,guide.person_id),greatest(p.person_id,guide.person_id))
    WHERE p.world_id=$1 AND p.person_id=ANY($2::text[])`,
    [scope.worldId,[...allIds],scope.promotionId,(scope.year-1)*52+scope.week-1]);
   if(people.length!==allIds.size)throw new Error("Missing canonical segment performer");
   const byId=new Map(people.map(p=>[p.person_id,p]));
   return segments.map(segment=>({
    segment,
+   characterManagers:[...segment.actorIds,...segment.targetIds].flatMap(id=>{
+    const guide=byId.get(id)!.character_manager;
+    return guide?[guide]:[];
+   }),
    performers:[...new Set([...segment.actorIds,...segment.targetIds])].map(id=>{
     const p=byId.get(id)!;
     if(p.popularity===null||p.presentation===null||p.momentum===null)

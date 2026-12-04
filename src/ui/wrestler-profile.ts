@@ -13,12 +13,15 @@ import {WRESTLING_STYLES} from "../domain/portable-identity-types.js";
 import {wrestlerManagementStatus} from "./wrestler-management-status.js";
 import {remainingRosterExposure} from "../domain/remaining-contract-exposure.js";
 import {compactFanEstimate,estimateWrestlerFans} from "../domain/fan-following.js";
+import {createChoiceDialog} from "./choice-dialog.js";
 type View=Awaited<ReturnType<typeof readWrestlerProfile>>;
 type Save=Awaited<ReturnType<typeof editWrestlerRepertoire>>;
 export interface WrestlerProfilePort{
  load(personId:string):Promise<View>;
  career(personId:string):Promise<CareerView>;
  saveProject?(input:ProjectDecision&{personId:string;requestId:string;expectedRevision:number}):Promise<{status:string}>;
+ managerOptions?(personId:string):Promise<{personId:string;name:string}[]>;
+ assignManager?(input:{personId:string;managerId:string|null;requestId:string;expectedRevision:number}):Promise<{status:string}>;
  save(input:{personId:string;requestId:string;expectedRevision:number;
   primaryStyle:string|null;secondaryStyle:string|null;
   signatureMoves:string[];finishingMoves:string[]}):Promise<Save>;
@@ -121,6 +124,29 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    catch(e){error=e instanceof Error?e.message:"Unable to refresh career development";}
    saving=false;render();
    root.querySelector<HTMLElement>("#wrestler-career-development")?.focus();
+  }
+ }
+ let managerChoices:{personId:string;name:string}[]|null=null;
+ async function chooseManager(){
+  if(!port.managerOptions||saving)return;
+  saving=true;error="";success="";
+  try{managerChoices=await port.managerOptions(personId);}
+  catch(e){error=e instanceof Error?e.message:"Unable to load contracted managers";}
+  finally{saving=false;render();}
+  if(managerChoices)root.querySelector<HTMLButtonElement>("[data-choice-label='On-screen manager'] button")?.click();
+ }
+ async function assignManager(managerId:string|null){
+  if(!view||!port.assignManager||saving)return;
+  saving=true;error="";success="";
+  try{
+   const result=await port.assignManager({personId,managerId,requestId:crypto.randomUUID(),expectedRevision:view.worldRevision});
+   if(result.status==="STALE")throw new Error("The World changed. Review the roster before assigning a manager.");
+   success=managerId?"On-screen manager assigned.":"On-screen pairing ended.";
+  }catch(e){error=e instanceof Error?e.message:"Unable to change the on-screen manager";}
+  finally{
+   try{view=await port.load(personId);}
+   catch(e){error=e instanceof Error?e.message:"Unable to refresh the dossier";}
+   managerChoices=null;saving=false;render();
   }
  }
  function section(title:string,description?:string){
@@ -376,6 +402,21 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   sections("OVERVIEW",manage);
   const character=section("Character & repertoire",
    "Their character follows them between promotions. Any change needs the wrestler's approval.");
+  if(view.onYourRoster&&port.assignManager){
+   const management=el("div","ppw-profile-info");
+   const current=view.characterManager;
+   management.append(el("h3","","On-screen manager"),el("p","",current?
+    current.name+(current.available?"":" · Unavailable for new appearances"):"No pairing assigned"));
+   if(managerChoices){
+    const choices=[{value:"",label:"No manager"},...managerChoices.map(person=>({value:person.personId,label:person.name}))];
+    if(current&&!managerChoices.some(person=>person.personId===current.personId))
+     choices.push({value:current.personId,label:current.name+" · Unavailable"});
+    management.append(createChoiceDialog("On-screen manager",current?.personId??"",choices,
+     value=>void assignManager(value||null),saving||!view.canEditCareerProject));
+   }else management.append(button(current?"Change manager":"Choose manager",()=>void chooseManager(),saving||!view.canEditCareerProject));
+   management.append(el("p","","Book the manager into a character segment to use the pairing on screen."));
+   character.append(management);
+  }
   if(typeof view.gimmickReception==="number")
    character.append(el("p","ppw-profile-info",
    "Gimmick reception · "+Math.round(view.gimmickReception)+"/100 "+
