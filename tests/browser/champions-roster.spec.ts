@@ -41,6 +41,7 @@ for(const width of [320,390,1280]){
   await expect(page.getByRole("heading",{name:"My Champions"})).toBeVisible();
   await expect(page.locator(".ppw-belt-card:visible")).toHaveCount(1);
   await expect(page.locator(".ppw-belt-card:visible")).toContainText("Home Heavyweight");
+  await expect(page.locator(".ppw-title-summary")).toHaveText("1 of 1 championship · 1 active");
   const art=page.locator(".ppw-belt-card:visible .ppw-v22-belt-art");
   await expect(art).toHaveAttribute("src","/branding/arena-pulse/belts/world.webp");
   await expect(art).toHaveJSProperty("naturalWidth",720);
@@ -54,6 +55,44 @@ for(const width of [320,390,1280]){
    .toBeLessThanOrEqual(1);
  });
 }
+
+test("Title totals respect promotion, filters and both championship holders",async({page})=>{
+ await page.setViewportSize({width:320,height:844});
+ const held={...title("home","Home World Championship"),holderId:"lineal",holderName:"Lineal Champion",
+  holderType:"PERSON",currentReignId:"world-reign",
+  interim:{holderName:"Interim Champion",defenses:1,unifyByWeekIndex:8}};
+ const dormant={...title("home","Home Television Title"),division:"TAG",titleRole:"SECONDARY",status:"INACTIVE"};
+ await page.route("**/api/session",route=>route.fulfill({json:session}));
+ await page.route("**/api/card",route=>route.fulfill({json:{
+  worldName:"Genesis",year:1,week:5,viewerPromotionId:"home",
+  titles:[held,dormant,title("rival","Rival World")]
+ }}));
+ await page.goto("/#/championships");
+ const summary=page.locator(".ppw-title-summary");
+ const search=page.getByRole("searchbox",{name:"Search championships"});
+ await expect(summary).toHaveText("2 of 2 championships · 1 active");
+ await page.locator(".ppw-belt-card").first().locator("summary").first().click();
+ const belt=page.locator(".ppw-belt-card").first();
+ await expect(belt.getByText("Lineal Champion",{exact:true}).first()).toBeVisible();
+ await expect(belt.getByText("Interim Champion",{exact:true})).toBeVisible();
+ await expect(belt.getByText(/1 certified defence ·/)).toBeVisible();
+ await search.fill("Interim Champion");
+ await expect(summary).toHaveText("1 of 2 championships · 1 active");
+ await search.fill("Rival World");
+ await expect(summary).toHaveText("0 of 2 championships · 0 active");
+ await expect(page.getByText("No championships match this view.")).toBeVisible();
+ await page.getByRole("button",{name:"World Championships",exact:true}).click();
+ await expect(summary).toHaveText("1 of 3 championships · 1 active");
+ await search.clear();
+ await page.getByText("Filters & scope totals", {exact:true}).click();
+ await page.getByLabel("Filter championship level").selectOption("SECONDARY");
+ await expect(summary).toHaveText("1 of 3 championships · 0 active");
+ await page.getByLabel("Filter championship status").selectOption("ACTIVE");
+ await expect(summary).toHaveText("0 of 3 championships · 0 active");
+ await page.getByLabel("Filter championship status").selectOption("ALL");
+ await page.getByLabel("Filter singles or tag championships").selectOption("SINGLES");
+ await expect(summary).toHaveText("0 of 3 championships · 0 active");
+});
 
 for(const width of [320,390]){
  test(`Earned champions' contenders are readable and private at ${width}px`,async({page})=>{

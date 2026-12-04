@@ -159,9 +159,8 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   if(identityParts.length)identity.append(el("p","ppw-profile-identity-meta",identityParts.join(" · ")));
   if(view.persona.gimmickId)
    identity.append(el("p","ppw-profile-identity-meta",wrestlerLabel(view.persona.gimmickId)));
-  const role=ownAgreement?.role??view.careerStage;
-  if(role||view.status==="RETIRED")identity.append(el("strong","ppw-profile-role",
-   view.status==="RETIRED"?"Retired":wrestlerLabel(role)));
+  if(view.careerStage||view.status==="RETIRED")identity.append(el("strong","ppw-profile-role",
+   view.status==="RETIRED"?"Retired":wrestlerLabel(view.careerStage)));
   const following=compactFanEstimate(estimateWrestlerFans(view.popularity,view.recognition,view.momentum));
   if(following){
    const estimate=el("span","ppw-wrestler-fans ppw-profile-following",following);
@@ -204,7 +203,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    const weeksLeft=ownAgreement.expiresWeekIndex-view.currentWeekIndex+1;
    const fee=ownAgreement.appearanceFee;
    const terms=[ownAgreement.remainingDates===null?"Unlimited dates":
-    ownAgreement.remainingDates+" appearance dates",
+    ownAgreement.remainingDates+" appearance date"+(ownAgreement.remainingDates===1?"":"s"),
     weeksLeft>0?"Through "+worldWeek(ownAgreement.expiresWeekIndex):"Contract term ended"];
    if(typeof fee==="number"&&fee>0)terms.push("$"+fee.toLocaleString("en-GB")+" per appearance");
    manage.append(el("p","ppw-profile-manage-contract",terms.join(" · ")));
@@ -427,12 +426,14 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   }
   if(ownContract){
    const c=ownContract;
+   const weeksLeft=c.expiresWeekIndex-view.currentWeekIndex+1;
+   const startsIn=c.startWeekIndex-view.currentWeekIndex;
    contract.append(el("p","ppw-profile-info",
-    wrestlerLabel(c.family)+"  ·  "+wrestlerLabel(c.role)+
-    "  ·  "+(c.remainingDates===null?"Unlimited dates":c.remainingDates+" dates left")+
-    "  ·  "+(c.expiresWeekIndex-view.currentWeekIndex+1)+" weeks remaining"+
-    (c.startWeekIndex>view.currentWeekIndex?
-     " · starts in "+(c.startWeekIndex-view.currentWeekIndex)+" weeks":"")));
+    wrestlerLabel(c.family)+
+    (c.role?" · Contract role expectation: "+wrestlerLabel(c.role):"")+
+    " · "+(c.remainingDates===null?"Unlimited dates":c.remainingDates+" date"+(c.remainingDates===1?"":"s")+" left")+
+    " · "+weeksLeft+" week"+(weeksLeft===1?"":"s")+" remaining"+
+    (startsIn>0?" · starts in "+startsIn+" week"+(startsIn===1?"":"s"):"")));
    contract.append(el("p","ppw-profile-muted",
     "Creative control · "+wrestlerLabel(c.creativeControl)+
     " · Weekly guarantee $"+Number(c.weeklyGuarantee??0).toLocaleString("en-GB")));
@@ -799,7 +800,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
      "Opponents not verified in older match records."));
     if(match.injury!==null)
      row.append(el("p","ppw-profile-career-injury",
-      match.injury+" injury"+(match.weeksOut===null?"":" · "+match.weeksOut+" weeks out")));
+      match.injury+" injury"+(match.weeksOut===null?"":" · "+match.weeksOut+" week"+(match.weeksOut===1?"":"s")+" out")));
     recents.append(row);
    }
    careerBody.append(recents);

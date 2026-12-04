@@ -281,7 +281,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    else draft.dates=Math.min(draft.dates,2*draft.weeks);
    pendingKey="";openAdvancedTerms.add(personId);render();
   }));
-  advanced.append(selection("Card role",[
+  advanced.append(selection("Contract role expectation",[
    ["DEVELOPMENTAL","Developing"],["REGULAR","Regular"],
    ["FEATURED","Featured"],["UPPER_CARD","Upper card"],
    ["MAIN_EVENT","Main event"],["SPECIAL_ATTRACTION","Special attraction"]
@@ -546,7 +546,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    addChip("Stables",port.openStables);
   }
   const sortOptions=filter.view==="ROSTER"?[
-   ["ROLE","By card role"],["NAME","Name"],["POPULARITY","Popularity"],
+   ["ROLE","By contracted role"],["NAME","Name"],["POPULARITY","Popularity"],
    ["RECOGNITION","Recognition"],["MOMENTUM","Momentum"],["OVERNESS","Overness"],
    ["DATES_LOW","Dates remaining: lowest"],["DATES_HIGH","Dates remaining: highest"],
    ["EXPIRY","Expires soonest"],["PAY_LOW","Wage: lowest"],
@@ -600,7 +600,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   refinements.append(refineSummary);
   const fields=el("div","ppw-directory-refine-fields");
   if(filter.view==="ROSTER"){
-   fields.append(selection("Role",[
+   fields.append(selection("Contracted role",[
     ["ALL","All roles"],["MAIN_EVENT","Main event"],
     ["UPPER_CARD","Upper card"],["FEATURED","Featured"],
     ["REGULAR","Regular"],["DEVELOPMENTAL","Developmental"],
@@ -707,7 +707,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     p.availability==="SIGNED_FUTURE_YOURS"?
       "STARTS IN "+p.startsInWeeks+" WEEKS":
     p.availability==="YOUR_ROSTER"?(p.remainingDates===null?"UNLIMITED DATES":
-      p.remainingDates+" DATES LEFT"):
+      p.remainingDates+" DATE"+(p.remainingDates===1?"":"S")+" LEFT"):
     p.availability==="FUTURE_EXCLUSIVE_ELSEWHERE"?"EXCLUSIVE STARTS SOON":
     p.availability==="CONTRACTED_SOON"?"CONTRACTED SOON":
     p.availability==="FREE_AGENT"?"FREE AGENT":"NON-EXCLUSIVE";
@@ -718,7 +718,9 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     const role=p.roleExpectation??"UNASSIGNED";
     card.classList.add("ppw-v22-roster-card");
     if(comparing)card.setAttribute("aria-pressed",String(compared.has(p.personId)));
-    const meta=el("span","ppw-v22-roster-role",(p.division==="WOMEN"?"Women":p.division==="MEN"?"Men":"Roster")+" · "+role.replaceAll("_"," ").toLowerCase());
+    const division=p.division==="WOMEN"?"Women":p.division==="MEN"?"Men":"Roster";
+    const contractRole=p.roleExpectation?" · Contract: "+role.replaceAll("_"," ").toLowerCase():"";
+    const meta=el("span","ppw-v22-roster-role",division+contractRole);
     card.querySelector(".ppw-wrestler-name")?.after(meta);
     const top=card.querySelector(".ppw-v22-wrestler-main");
     const state=el("span","ppw-v22-roster-status",comparing?(compared.has(p.personId)?"✓ Selected":"Select"):ready(p)?"● Ready":p.medicalWeeksRemaining!=null?"Injured":p.startsInWeeks?"Starts soon":"No dates");
@@ -752,7 +754,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
       group.className="ppw-directory-role-group";group.dataset.role=role;
       group.open=true;
       group.append(el("summary","ppw-directory-role-heading",
-       role==="UNASSIGNED"?"Other wrestlers":role.replaceAll("_"," ").toLowerCase()));
+       role==="UNASSIGNED"?"Other wrestlers":"Contract: "+role.replaceAll("_"," ").toLowerCase()));
       listing.append(group);
      }
      group.append(card);

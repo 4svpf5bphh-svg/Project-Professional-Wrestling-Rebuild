@@ -563,7 +563,7 @@ test("Roster dossiers preserve filters and expanded cards without reloading the 
    availability:"YOUR_ROSTER",family:"EXCLUSIVE",remainingDates:null,
    startsInWeeks:0,weeksRemaining:15,weeklyGuarantee:1000,appearanceFee:0,
    popularity:70,recognition:72,momentum:80,inRingQuality:89,matchCraft:83,
-   presentation:88,morale:75,pendingOffer:false,roleExpectation:"MAIN_EVENT"}]};
+   presentation:88,morale:75,pendingOffer:false,roleExpectation:"MIDCARD",championships:["World Championship"]}]};
  const dossier={personId:"alice",name:"Alice",division:"WOMEN",status:"ACTIVE",
   careerStage:"REGULAR",popularity:70,recognition:72,momentum:80,morale:75,
   inRingQuality:89,matchCraft:83,presentation:88,stamina:70,safety:85,
@@ -571,7 +571,11 @@ test("Roster dossiers preserve filters and expanded cards without reloading the 
   sharedHuman:false,currentWeekIndex:4,worldRevision:4,
   persona:{personaName:"Alice",gimmickId:"AUTHENTIC",primaryStyle:"TECHNICAL",
    secondaryStyle:null,signatureMoves:[],finishingMoves:[]},
-  contracts:[],teams:[],stables:[],connections:[],history:[]};
+  championships:["World Championship"],
+  contracts:[{promotionId:current.overview.promotion.id,promotion:current.overview.promotion.name,
+   isYours:true,family:"LIMITED_NON_EXCLUSIVE",role:"MIDCARD",remainingDates:1,
+   startWeekIndex:4,expiresWeekIndex:4,weeklyGuarantee:1000,appearanceFee:100,creativeControl:"NONE"}],
+  teams:[],stables:[],connections:[],history:[]};
  await page.route("**/api/session",async route=>route.fulfill({json:current}));
  await page.route("**/api/card",async route=>{
   const method=String(route.request().postDataJSON().method);
@@ -590,10 +594,16 @@ test("Roster dossiers preserve filters and expanded cards without reloading the 
  releaseFilteredLoad();
  const alice=page.locator(".ppw-directory-list .ppw-wrestler-card.ppw-wrestler-roster").first();
  await expect(alice).toBeVisible();
+ await expect(alice.locator(".ppw-v22-roster-role")).toHaveText("Women · Contract: midcard");
+ await expect(alice.locator(".ppw-wrestler-championship-titles")).toHaveText("World Championship");
  const reads=methods.filter(x=>x==="wrestlerDirectory").length;
  await alice.click();
  const dialog=page.getByRole("dialog",{name:"Wrestler dossier"});
  await expect(dialog).toBeVisible();
+ await expect(dialog.getByRole("list",{name:"Current championships"})).toContainText("World Championship");
+ await expect(dialog.locator(".ppw-profile-role")).toHaveText("Regular");
+ await dialog.getByRole("button",{name:"Contract",exact:true}).click();
+ await expect(dialog.getByText(/Contract role expectation: Midcard · 1 date left · 1 week remaining/)).toBeVisible();
  await dialog.getByRole("button",{name:"‹ Back"}).click();
  await expect(dialog).toHaveCount(0);
  await expect(search).toHaveValue("Alice");

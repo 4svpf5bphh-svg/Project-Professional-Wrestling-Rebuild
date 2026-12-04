@@ -308,6 +308,7 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
    if(!slot)continue;
    const row=el("article");
    row.className="ppw-shared-order";
+   const matchLabel="match "+(i+1);
    const heading=el("h5",i===sharedOrder.length-1?"Main event":"Match "+(i+1));
    heading.prepend(arenaPulseIcon(i===sharedOrder.length-1?"crown":"sliders"));
    row.append(heading);
@@ -326,7 +327,7 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
     if(slot.side===e.side)row.append(act("Accept proposed finish","ACCEPT_FINISH_COUNTER",{slotId:id}),
      act("Decline proposed finish","DECLINE_FINISH_COUNTER",{slotId:id}));
    }else if(slot.side!==e.side&&!slot.partner_approved)
-    row.append(act("Approve "+id+" exact match script","APPROVE_SLOT",{slotId:id}));
+    row.append(act("Approve script for "+matchLabel,"APPROVE_SLOT",{slotId:id}));
 
    if(slot.side!==e.side){
     if(finishCounter?.slotId===id){
@@ -346,10 +347,10 @@ export function mountSharedSupershow(root:HTMLElement,port:SharedSupershowPort){
      render();
     }));
    }
-   if(i>0)row.append(button("Move "+id+" earlier",()=>{
+   if(i>0)row.append(button("Move "+matchLabel+" earlier",()=>{
     order=[...sharedOrder];[order[i-1],order[i]]=[order[i]!,order[i-1]!];render();
    }));
-   if(i<sharedOrder.length-1)row.append(button("Make "+id+" main event",()=>{
+   if(i<sharedOrder.length-1)row.append(button("Make "+matchLabel+" the main event",()=>{
     order=[...sharedOrder.filter(s=>s!==id),id];render();
    }));
    root.append(row);

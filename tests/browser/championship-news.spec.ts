@@ -32,6 +32,7 @@ test("iPhone publishes only verified championship history and links to the title
  await expect(page).toHaveURL(/#\/championships$/);
  await expect(page.getByText("Championships").first()).toBeVisible();
  await expect.poll(()=>methods.filter(x=>x==="championships").length).toBe(1);
+ await expect(page.locator(".ppw-title-summary")).toHaveText("0 of 0 championships · 0 active");
 });
 test("iPhone clears confirmed title and business news but never the unprepared show",async({page})=>{
  await page.setViewportSize({width:390,height:844});

@@ -444,8 +444,8 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
     const chips=el("div","ppw-contract-heading");
     chips.append(el("strong","",c.name),
      el("span","",title(c.family)+" · "+
-      (c.remainingDates===null?"Unlimited":c.remainingDates+" dates")+" · "+
-      c.weeksRemaining+" weeks left"));
+      (c.remainingDates===null?"Unlimited":c.remainingDates+" date"+(c.remainingDates===1?"":"s"))+" · "+
+      c.weeksRemaining+" week"+(c.weeksRemaining===1?"":"s")+" left"));
     if(c.renewalArranged)
      chips.append(el("small","ppw-contract-pending-label","NEXT TERM AGREED"));
     else if(c.delegatedRenewalQueued)
@@ -494,7 +494,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
       "Signed deal · "+money(originalTotal)+" full-term potential"),
      el("p","ppw-muted","Weekly "+money(c.weeklyGuarantee)+
      " · Appearance "+money(c.appearanceFee)),
-     el("p","ppw-muted","Role: "+title(c.roleExpectation)+
+     el("p","ppw-muted","Contract role expectation: "+title(c.roleExpectation)+
      " · Creative control: "+title(c.creativeControl)));
     if(c.recognition!=null&&c.popularity!=null){
      const share=view!.talentBudget?.currentGuarantees??0;
@@ -842,7 +842,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
       select.value=initial;select.onchange=()=>set(select.value as T);
       label.append(select);panel.append(label);
      };
-     dropdown("Roster role",["DEVELOPMENTAL","REGULAR","FEATURED","UPPER_CARD",
+     dropdown("Contract role expectation",["DEVELOPMENTAL","REGULAR","FEATURED","UPPER_CARD",
       "MAIN_EVENT","SPECIAL_ATTRACTION"] as const,draft.roleExpectation,
       value=>{draft.roleExpectation=value;});
      if(family!=="ONE_OFF")dropdown("Creative control",
