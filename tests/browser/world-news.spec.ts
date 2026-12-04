@@ -1,4 +1,4 @@
-import {test,expect} from "@playwright/test";
+import {test,expect,type Page} from "@playwright/test";
 const overview={world:{revision:4,name:"PPW",year:2,week:7,phase:"OPEN",
  nextLockEpoch:Date.now()/1000+6000,serverEpoch:Date.now()/1000},
  membership:"ACTIVE",promotion:{id:"human",name:"Human Pro",tier:"LOCAL",
@@ -6,15 +6,22 @@ const overview={world:{revision:4,name:"PPW",year:2,week:7,phase:"OPEN",
 function assertUnique(texts:string[]){const keys=texts.map(t=>t.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim());expect(new Set(keys).size).toBe(keys.length);}
 const session={worldId:"world",playerId:"owner",csrfToken:"opaque",overview,
  availablePromotions:[]};
+const revisionPath="**/api/session?view=revision";
+const signedRevision={worldId:session.worldId,playerId:session.playerId,
+ promotionId:overview.promotion.id,year:2,week:7,revision:4};
+async function mockNewsSession(page:Page){
+ await page.route("**/api/session",route=>route.fulfill({json:session}));
+ await page.route(revisionPath,route=>route.fulfill({json:signedRevision}));
+}
 test("iPhone World News awards, official and dirt sheets render on demand and never spill plans",async({page},testInfo)=>{
  await page.setViewportSize({width:390,height:844});
  const calls:string[]=[];
- await page.route("**/api/session",route=>route.fulfill({json:session}));
+ await mockNewsSession(page);
  await page.route("**/api/card",route=>{
   const method=String(route.request().postDataJSON().method);
   calls.push(method);
   if(method==="industry")return route.fulfill({json:{
-   worldName:"PPW",year:2,week:7,phase:"OPEN",nextLockEpoch:Date.now()/1000+6000,
+   worldName:"PPW",year:2,week:7,worldRevision:4,phase:"OPEN",nextLockEpoch:Date.now()/1000+6000,
    ownPromotionId:"human",ownPromotionName:"Human Pro",
    promotions:[],headlines:[
     {id:"stage-1",kind:"CAREER_STAGE_CHANGED",year:2,week:6,
@@ -198,6 +205,75 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
  expect(calls).toEqual(["industry","industryNews","programmes"]);
 });
 
+test("World News reuses one edition until the signed revision changes or access fails",async({page})=>{
+ const calls:string[]=[];
+ let revision=4,week=7,probeStatus=200;
+ await page.clock.install();
+ await page.route("**/api/session",route=>{
+  calls.push("session");
+  return probeStatus===403?route.fulfill({status:401,json:{error:"Sign in required"}}):
+   route.fulfill({json:session});
+ });
+ await page.route(revisionPath,route=>{
+  calls.push("revision");
+  return route.fulfill({status:probeStatus,json:probeStatus===200?
+   {...signedRevision,revision,week}:{error:"World data unavailable"}});
+ });
+ await page.route("**/api/card",route=>{
+  const method=String(route.request().postDataJSON().method);calls.push(method);
+  return route.fulfill({json:method==="industry"?{
+   worldName:"PPW",year:2,week,worldRevision:revision,phase:"OPEN",ownPromotionId:"human",
+   ownPromotionName:"Human Pro",promotions:[],broadcasts:[],headlines:[]
+  }:{
+   latestEdition:{year:2,week:week-1},awards:[],annualAwards:[],voices:[],
+   stories:[{year:2,week:week-1,id:"edition-"+week,desk:"OFFICIAL",certainty:"CONFIRMED",
+    promotionId:"human",promotionName:"Human Pro",showId:"s1",
+    title:"Certified edition "+(week-1),summary:"Verified results.",sourceKind:"EVENT"}]
+  }});
+ });
+ const edition=(n:number)=>page.locator(".ppw-news-story-title").filter({hasText:"Certified edition "+n});
+ const official=page.getByRole("button",{name:"Official News"});
+ const dirt=page.getByRole("button",{name:"Dirt Sheets"});
+ await page.goto("/#/news");
+ await official.click();
+ await expect(edition(6)).toBeVisible();
+ expect(calls.splice(0)).toEqual(["session","industry","industryNews"]);
+
+ await page.clock.fastForward(1501);
+ await dirt.click();
+ await expect(page.locator(".ppw-news-dirt")).toBeVisible();
+ expect(calls.splice(0)).toEqual(["revision"]);
+ await official.click();
+ await expect(edition(6)).toBeVisible();
+ expect(calls.splice(0)).toEqual([]);
+
+ revision++;week++;
+ // Concurrent foreground signals share the same in-flight check.
+ const foreground=()=>page.evaluate(()=>{
+  document.dispatchEvent(new Event("visibilitychange"));
+  document.dispatchEvent(new Event("visibilitychange"));
+ });
+ await foreground();
+ await expect(edition(7)).toBeVisible();
+ await expect(edition(6)).toHaveCount(0);
+ await expect(page.locator(".ppw-shell-brand small")).toContainText("Y2 W8");
+ expect(calls.splice(0)).toEqual(["revision","industry","industryNews"]);
+
+ revision++;week++;probeStatus=503;
+ await foreground();
+ await expect(edition(8)).toBeVisible();
+ await expect(edition(7)).toHaveCount(0);
+ expect(calls.splice(0)).toEqual(["revision","industry","industryNews"]);
+
+ probeStatus=403;
+ await page.clock.fastForward(1501);
+ await dirt.click();
+ await expect(page.getByRole("button",{name:"Sign in",exact:true})).toBeVisible();
+ await expect(edition(8)).toHaveCount(0);
+ await expect(page.locator(".ppw-industry")).toHaveCount(0);
+ expect(calls).toEqual(["revision","session"]);
+});
+
 test("Final Bell uses the recorded MAJOR retirement flag and exact event id, never ordinary retirements",async({page})=>{
  const headlines=[
   {id:"retire-major",kind:"WRESTLER_RETIRED",year:2,week:6,personId:"star",personName:"Major Star",significance:"MAJOR"},
@@ -205,11 +281,11 @@ test("Final Bell uses the recorded MAJOR retirement flag and exact event id, nev
   {id:"retire-legacy",kind:"WRESTLER_RETIRED",year:2,week:6,personId:"legacy",personName:"Historic Veteran"}
  ];
  const calls:string[]=[];
- await page.route("**/api/session",r=>r.fulfill({json:session}));
+ await mockNewsSession(page);
  await page.route("**/api/card",r=>{
   const method=String(r.request().postDataJSON().method);calls.push(method);
   return r.fulfill({json:method==="industry"?{
-   worldName:"PPW",year:2,week:7,phase:"OPEN",ownPromotionId:"human",ownPromotionName:"Human Pro",
+   worldName:"PPW",year:2,week:7,worldRevision:4,phase:"OPEN",ownPromotionId:"human",ownPromotionName:"Human Pro",
    promotions:[],broadcasts:[],headlines
   }:method==="industryNews"?{latestEdition:{year:2,week:6},awards:[],annualAwards:[],stories:[],voices:[]}:{}});
  });

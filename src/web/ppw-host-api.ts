@@ -627,6 +627,7 @@ export async function handlePpwHostApi(req:Request):Promise<Response>{
       AND p.lifecycle='ACTIVE'
      WHERE w.world_id=$1`,[cfg.worldId,user.playerId]));
     if(!position)return json(503,{error:"Configured World is unavailable"});
+    if(!position.promotion_id)return json(403,{error:"Active promotion required"});
     return json(200,{worldId:cfg.worldId,playerId:user.playerId,promotionId:position.promotion_id,
      year:position.year,week:position.week,revision:Number(position.revision)});
    }

@@ -97,3 +97,9 @@ The following comparisons use the actual signed screenshots. Readiness is on the
 - [320 px](evidence/mobile-320px.webp)
 - [390 px](evidence/mobile-390px.webp)
 - [430 px](evidence/mobile-430px.webp)
+
+## World News verification follow-up
+
+[Run 47298523694](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47298523694) stopped at 471 browser passes, 22 skips and one failure. The local trace showed the unmatched revision URL returning 200 with the Vite HTML shell. Parsing failed and invalidated the desk, so switching desks reread both projections. The mock now returns the signed revision and records the same revision in Industry.
+
+All seven focused News cases passed. At the same revision, the desk change uses one revision probe when due, zero additional Industry and News reads, and zero requests on the immediate return. Two foreground signals share one probe. A newer revision refreshes each projection once. On a transient revision failure, the workspace requests its own signed projections once. A rejected scope clears the workspace and starts a new session read, with zero reads of the old desk. The real signed two-manager test passed with a 65-second zero-request idle window and zero provider requests. The active revision read keeps one indexed statement, and an inactive membership, retired control or dormant promotion returns no revision payload. No schema change.

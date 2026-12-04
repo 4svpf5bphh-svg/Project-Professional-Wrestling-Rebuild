@@ -179,7 +179,7 @@ function checkWorldRevision(current:SessionView,foreground=false){
    const response=await fetch("/api/session?view=revision",{credentials:"same-origin",cache:"no-store",
     signal:AbortSignal.timeout(2500)});
    if(!active())return false;
-   if(response.status===401){void loadSession();return false;}
+   if(response.status===401||response.status===403){void loadSession();return false;}
    if(!response.ok)throw new Error("World freshness is unavailable");
    const position=await response.json() as WorldPosition&{
     worldId:string;playerId:string;promotionId:string|null
@@ -189,12 +189,17 @@ function checkWorldRevision(current:SessionView,foreground=false){
     position.promotionId!==current.overview.promotion?.id){
     void loadSession();return false;
    }
+   if(!Number.isSafeInteger(position.revision)||position.revision<0||
+    !Number.isSafeInteger(position.year)||position.year<1||
+    !Number.isSafeInteger(position.week)||position.week<1||position.week>52)
+    throw new Error("Invalid World position");
    const changed=!worldPosition||position.revision>worldPosition.revision;
    observeWorld(position);
    return changed;
   }catch{
-   if(active())invalidateWorkspaceCaches();
-   return false;
+   if(!active())return false;
+   invalidateWorkspaceCaches();
+   return true;
   }
  })();
  revisionProbe=request;

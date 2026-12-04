@@ -14,4 +14,6 @@ Status: in progress. Work from the released PC5 parent on living-world/developme
 Player 2 showed W1 $145k after W3 $201,492 with zero requests; pg@9 deprecation; raw card-browser 1.12MB / 266KB gzip including ~542KB editorial audits; Home ~210KB gzip; empty readiness panel, 1px reorder control, stacked chrome; title count 2 of 2 · 3 active; contract role displayed Midcard for champion; offline narrative announced winner before kick-out. Report local screenshots not supplied as actual files; produce new signed captures. Report tested Chromium, not physical iPhone/Safari.
 
 ## Completion
+World News follow-up to LW1.1 passed locally. The regression retains the single same-revision projection pair and checks publication refresh, a failed revision read and loss of access. The signed World fixture verifies revision membership and promotion scope. Final integrated verification is pending.
+
 Run targeted repros, quick/unit, relevant signed scenarios and normal integrated candidate CI, no redundant independent review or long-run matrix. Record exact test results, before/after measured costs, evidence of two-client W3 correctness and mobile fixes. Update CURRENT, this checklist, DEVELOPMENT-LOG and CALIBRATION. Push coherent checkpoints throughout; at A1 complete stop for ChatGPT/owner review with next proposed action A2 (not automatically start A2). No deployment.

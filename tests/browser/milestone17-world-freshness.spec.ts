@@ -36,6 +36,13 @@ test("a signed rival sees World publication through warm routes and history",asy
    }
    const crown=await signIn(page,managerId,"Crown Wrestling","admin");
    const atlas=await signIn(rival,rivalManagerId,"Atlas Wrestling","roster");
+   const revisionPath=host.origin+"/api/session?view=revision";
+   const atlasRevision=await rival.request.get(revisionPath+"&promotionId="+promotionId);
+   expect(atlasRevision.headers()["cache-control"]).toBe("no-store");
+   expect(await atlasRevision.json()).toEqual({
+    worldId,playerId:rivalManagerId,promotionId:rivalPromotionId,year:1,week:1,
+    revision:expect.any(Number)
+   });
    const card=(target:Page,token:string,promotion:string,method:string,showId:string,
     fields:Record<string,unknown>={})=>target.request.post(host.origin+"/api/card",{
      headers:{origin:host.origin,"x-ppw-csrf":token},
@@ -174,10 +181,33 @@ test("a signed rival sees World publication through warm routes and history",asy
    await expect(discard).toBeVisible();
    await discard.getByRole("button",{name:"Sign out",exact:true}).click();
    await expect(rival.getByRole("button",{name:"Sign in",exact:true})).toBeVisible();
-   expect((await rival.request.get(host.origin+"/api/session?view=revision")).status()).toBe(401);
+   expect((await rival.request.get(revisionPath)).status()).toBe(401);
    await signIn(rival,managerId,"Crown Wrestling","finances");
    await expect(bank).toContainText("Crown Wrestling");
    await expect(bank).not.toContainText("Atlas Wrestling");
+
+   // A valid cookie alone cannot read the revision of an inaccessible office.
+   await withSqlClient(db.pool,async tx=>{
+    await tx.query("UPDATE ppw_memberships SET status='INACTIVE' WHERE world_id=$1 AND player_id=$2",
+     [worldId,managerId]);
+   });
+   const inactive=await rival.request.get(revisionPath);
+   expect(inactive.status()).toBe(403);
+   expect(await inactive.json()).toEqual({error:"Active promotion required"});
+   await withSqlClient(db.pool,async tx=>{
+    await tx.query("UPDATE ppw_memberships SET status='ACTIVE' WHERE world_id=$1 AND player_id=$2",
+     [worldId,managerId]);
+    await tx.query("UPDATE ppw_promotion_controls SET active=false WHERE world_id=$1 AND player_id=$2",
+     [worldId,managerId]);
+   });
+   expect((await rival.request.get(revisionPath)).status()).toBe(403);
+   await withSqlClient(db.pool,async tx=>{
+    await tx.query("UPDATE ppw_promotion_controls SET active=true WHERE world_id=$1 AND player_id=$2",
+     [worldId,managerId]);
+    await tx.query("UPDATE ppw_promotions SET lifecycle='DORMANT' WHERE world_id=$1 AND promotion_id=$2",
+     [worldId,promotionId]);
+   });
+   expect((await rival.request.get(revisionPath)).status()).toBe(403);
    expect(host.providerRequests).toBe(0);
   }finally{
    await context.close();
