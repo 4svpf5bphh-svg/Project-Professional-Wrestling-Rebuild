@@ -655,3 +655,8 @@ Parent `2eedf2e9d78c14826f89b43e010acd66edaeed2f`. Sponsor offers now use certif
 ## 2026-12-04 — LW3 match, crowd and career tuning
 
 Parent `38fc453c72dd90c5ee9518b562d7534392eeb1a3`. Ratings keep quarter stars and the execution curve, giving actual match length and room engagement bounded weight across singles, teams and fields. Show flow includes a small opening carryover. Era fit blends with local taste during the announced transition. Medical strain combines physical reserve and match context with the existing base rate, and veteran ageing advances from saved age at the provisional 0.5-season rate. Typecheck, 53 focused unit/PostgreSQL cases and 12 targeted medical/career cases passed, with seven overlapping injury regressions. No migration. Next venue, demand and AI labour market before the combined seasonal pass.
+
+
+## 2026-12-04 — LW3 attendance, venue, labour market and tier candidate
+
+Parent `c7dd0d9308069165b9006c5608a196277126275e`. Demand discounts repeated paid appearances in the same market across a four-week window. Planner and Booking Room forecasts use the same market evidence. AI venue choice compares contribution under typical and soft demand on the booked date. A solvent office may recruit after a single loss if verified runway and forecast room cover the new obligation. Promotion up requires sustained second-half draw. The Global ballroom, independent venue trade, sealed competition, scoped calendar and budget checks passed. No migration. Compare both matched seasons before completing the LW3 checklist.

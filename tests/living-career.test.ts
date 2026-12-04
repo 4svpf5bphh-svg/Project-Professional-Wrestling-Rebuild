@@ -93,3 +93,12 @@ test("annual expansion earns its territorial breadth from certified markets",()=
  assert.equal(sustainableAnnualTier("NATIONAL",estimate(4),"HEALTHY",estimate(4),
   {...tour,repeatLiveMarkets:2}),"NATIONAL");
 });
+
+test("a first-half sensation needs continued paid or televised draw to expand",()=>{
+ const stalled={liveWeeks:12,tvWeeks:12,repeatLiveMarkets:1,lateLiveWeeks:0,lateTvWeeks:1};
+ const evaluate=(evidence:typeof stalled)=>sustainableAnnualTier("INDEPENDENT",62,"HEALTHY",58,evidence);
+ assert.equal(evaluate(stalled),"INDEPENDENT");
+ assert.equal(evaluate({...stalled,lateLiveWeeks:4}),"RISING");
+ assert.equal(evaluate({...stalled,lateTvWeeks:4}),"RISING");
+ assert.equal(sustainableAnnualTier("NATIONAL",29,"WATCH",20,stalled),"RISING");
+});

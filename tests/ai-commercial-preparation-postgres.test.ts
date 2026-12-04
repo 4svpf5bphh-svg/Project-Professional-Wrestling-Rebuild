@@ -145,9 +145,16 @@ test("Eight AI promotions generate roster-backed original-market shows and froze
   const originalVenue=generated.result.generated.find(x=>x.promotionId==="promotion-0")!.venueId;
   await withWorldTransaction(db.pool,tx=>tx.query(`
    INSERT INTO ppw_venues(world_id,venue_id,name,status,market_id,capacity,weekly_hire_cost)
-   SELECT world_id,'equivalent-economy','Economy venue','ACTIVE',market_id,capacity,1
-   FROM ppw_venues WHERE world_id=$1 AND venue_id=$2`,[world,originalVenue]));
+   SELECT market.world_id,'equivalent-economy','Economy venue','ACTIVE',market.market_id,max(candidate.capacity),1
+   FROM ppw_venues market JOIN ppw_venues candidate USING(world_id,market_id)
+   WHERE market.world_id=$1 AND market.venue_id=$2 AND candidate.status='ACTIVE'
+   GROUP BY market.world_id,market.market_id`,[world,originalVenue]));
   await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_venues(world_id,venue_id,name,status,market_id,capacity,weekly_hire_cost)
+    SELECT world_id,'ballroom','Ballroom','ACTIVE',market_id,1800,0
+    FROM ppw_venues WHERE world_id=$1 AND venue_id=$2`,[world,originalVenue]);
+   await tx.query(`UPDATE ppw_booking_drafts SET venue_id='ballroom'
+    WHERE world_id=$1 AND promotion_id='promotion-0'`,[world]);
    const smaller=generated.result.generated.find(x=>x.promotionId==="promotion-7")!;
    await tx.query(`INSERT INTO ppw_venues(world_id,venue_id,name,status,market_id,capacity,weekly_hire_cost)
     SELECT v.world_id,choice.id,choice.id,'ACTIVE',v.market_id,choice.capacity,choice.cost
@@ -185,8 +192,10 @@ test("Eight AI promotions generate roster-backed original-market shows and froze
     JOIN ppw_promotions p ON p.world_id=d.world_id AND p.promotion_id=d.promotion_id
     WHERE d.world_id=$1 ORDER BY d.promotion_id`,[world]));
   assert.equal(rows.length,8);
-  assert.ok(rows.some(row=>row.venue_id==="equivalent-economy"),
-   "A free equivalent arena lowers hire cost before clearance");
+  const global=rows.find(row=>row.draft_id==="ai-week-1-1-promotion-0")!;
+  assert.equal(global.venue_id,"equivalent-economy",
+   "The Global company can move out of a cheap ballroom when the expected gate earns the larger venue");
+  assert.ok(global.capacity>1800);
   const smallCompany=rows.find(row=>row.draft_id==="ai-week-1-1-promotion-7")!;
   const sellable=Math.min(10000,Math.round(smallCompany.booking_expected_demand*1.08));
   assert.ok(smallCompany.capacity<sellable,"The AI accepted an actual capacity trade-off");

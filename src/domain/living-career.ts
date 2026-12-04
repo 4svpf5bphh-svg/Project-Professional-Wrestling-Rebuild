@@ -129,15 +129,19 @@ export function sustainableAnnualTier(
  tier:PromotionTier,score:number,
  distress:"HEALTHY"|"WATCH"|"DISTRESSED"|"CRISIS",
  expansionScore:number,
- audience:{liveWeeks:number;tvWeeks:number;repeatLiveMarkets:number},
+ audience:{liveWeeks:number;tvWeeks:number;repeatLiveMarkets:number;lateLiveWeeks?:number;lateTvWeeks?:number},
 ):PromotionTier{
  if(!Object.values(audience).every(n=>Number.isSafeInteger(n)&&n>=0)||
-  audience.liveWeeks>52||audience.tvWeeks>52||audience.repeatLiveMarkets>128)
+  audience.liveWeeks>52||audience.tvWeeks>52||audience.repeatLiveMarkets>128||
+  (audience.lateLiveWeeks??0)>Math.min(26,audience.liveWeeks)||
+  (audience.lateTvWeeks??0)>Math.min(26,audience.tvWeeks))
   throw new Error("Invalid annual certified audience counts");
  const proposed=originalAnnualTier(tier,score);
  const target=annualExpansionTargets[tier];
- const earned=target&&(audience.tvWeeks>=target.weeks||
-  audience.liveWeeks>=target.weeks&&audience.repeatLiveMarkets>=target.liveMarkets);
+ const sustained=target?Math.ceil(target.weeks/3):0;
+ const earned=target&&(audience.tvWeeks>=target.weeks&&(audience.lateTvWeeks??audience.tvWeeks)>=sustained||
+  audience.liveWeeks>=target.weeks&&(audience.lateLiveWeeks??audience.liveWeeks)>=sustained&&
+  audience.repeatLiveMarkets>=target.liveMarkets);
  return ORDER.indexOf(proposed)>ORDER.indexOf(tier)&&
   (distress!=="HEALTHY"||!earned||
    originalAnnualTier(tier,expansionScore)!==proposed)?tier:proposed;

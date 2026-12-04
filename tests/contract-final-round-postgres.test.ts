@@ -193,7 +193,9 @@ for(const scenario of ["ai-wins","delegation-retains","manual-retains","delegati
      await addPromotion(tx,world,{id,name:id,tier:"NATIONAL"});
     }
     await tx.query(`UPDATE ppw_promotions SET cash=3500000,media_reach=80,management_mode='AI',
-     last_weekly_net=20000,ai_risk_tolerance=55,ai_match_quality_preference=55,ai_star_preference=85,
+     last_weekly_net=CASE WHEN promotion_id='recruiter' THEN -20000 ELSE 20000 END,
+     runway_weeks=CASE WHEN promotion_id='overextended' THEN 19 ELSE NULL END,
+     ai_risk_tolerance=55,ai_match_quality_preference=55,ai_star_preference=85,
      financial_distress='HEALTHY',weekly_fixed_overhead=160000,weekly_sponsor_income=30000,
      weekly_media_income=CASE WHEN promotion_id='overextended' THEN 142000 ELSE 325000 END
      WHERE world_id=$1`,[world]);

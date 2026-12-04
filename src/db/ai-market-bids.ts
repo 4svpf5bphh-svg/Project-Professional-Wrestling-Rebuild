@@ -6,10 +6,12 @@ import {aiPromotionIdentity} from "../domain/ai-promotion-strategy.js";
 import {ORIGINAL_ROSTER_TARGET,type PromotionTier} from "../domain/living-career.js";
 import {strategicRosterNeed,strategicTalentFit} from "./living-world-promotions.js";
 import type {SqlRows} from "./world-operations.js";
+import {weekDateRangeSql} from "./week-date-sql.js";
 
 interface Club extends Record<string,unknown> {
  promotion_id:string;tier:PromotionTier;reach:number;cash:number;weekly_room:number;
  size:number;women:number;top:number;risk:number;craft:number;stars:number;
+ pending:number;reserved:number;reserved_bonus:number;
 }
 interface Candidate extends Record<string,unknown> {
  person_id:string;booking_division:"MEN"|"WOMEN";profile:PersonEconomics;
@@ -22,10 +24,11 @@ const poachPopularity:Readonly<Record<PromotionTier,number>>={
 const meanWeeklyCost=(offer:OfferTerms)=>offer.weeklyGuarantee+
  offer.appearanceFee*offer.dateEntitlement/offer.termWeeks;
 
-function affordable(club:Club,terms:OfferTerms){
+function affordable(club:Club,terms:OfferTerms,replacing?:OfferTerms){
  const extra=meanWeeklyCost(terms);
- return extra<=club.weekly_room*.22&&
-  terms.signingBonus+4*extra<=club.cash*.15;
+ const committed=club.reserved-(replacing?meanWeeklyCost(replacing):0)+extra;
+ const bonus=club.reserved_bonus-(replacing?.signingBonus??0)+terms.signingBonus;
+ return committed<=club.weekly_room*.24&&bonus+4*committed<=club.cash*.12;
 }
 
 /** Open the next week's offers from roster and certified accounts alone.
@@ -39,24 +42,45 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
     GROUP BY promotion_id
   ), rosters AS (
    SELECT c.promotion_id,
-    sum(c.weekly_guarantee+c.appearance_fee::numeric*coalesce(c.remaining_dates,0)/
-     greatest(1,c.expires_week_index-$2+1)) AS cost,
-    count(DISTINCT c.person_id) FILTER(WHERE c.expires_week_index>=$2+4)::integer AS size,
-    count(DISTINCT c.person_id) FILTER(WHERE c.expires_week_index>=$2+4 AND p.booking_division='WOMEN')::integer AS women,
-    max(p.popularity) FILTER(WHERE c.expires_week_index>=$2+4) AS top
+    greatest(sum(c.weekly_guarantee+c.appearance_fee::numeric*coalesce(c.remaining_dates,0)/
+     greatest(1,c.expires_week_index-$2+1)) FILTER(WHERE $2 BETWEEN c.start_week_index AND c.expires_week_index),
+     sum(c.weekly_guarantee+c.appearance_fee::numeric*coalesce(c.remaining_dates,0)/
+      greatest(1,c.expires_week_index-$2+1)) FILTER(WHERE $2+4 BETWEEN c.start_week_index AND c.expires_week_index)) AS cost,
+    count(DISTINCT c.person_id) FILTER(WHERE c.expires_week_index>=$2+4 AND
+     (c.family='EXCLUSIVE' OR c.remaining_dates>0))::integer AS size,
+    count(DISTINCT c.person_id) FILTER(WHERE c.expires_week_index>=$2+4 AND p.booking_division='WOMEN' AND
+     (c.family='EXCLUSIVE' OR c.remaining_dates>0))::integer AS women,
+    max(p.popularity) FILTER(WHERE c.expires_week_index>=$2+4 AND
+     (c.family='EXCLUSIVE' OR c.remaining_dates>0)) AS top
    FROM ppw_contracts c JOIN ppw_people p USING(world_id,person_id)
    WHERE c.world_id=$1 AND c.status='SIGNED' AND p.status IN ('ACTIVE','INJURED')
     AND c.start_week_index<=$2+4 AND c.expires_week_index>=$2
    GROUP BY c.promotion_id
+  ), venues AS (
+   SELECT e.promotion_id,sum(e.incremental_cash)/4.0 AS contribution
+   FROM ppw_show_economics e WHERE e.world_id=$1 AND ${weekDateRangeSql("e","$2-4","$2-1")}
+   GROUP BY e.promotion_id
+  ), pending AS (
+   SELECT promotion_id,count(*)::integer AS total,
+    sum((terms->>'weeklyGuarantee')::numeric+(terms->>'appearanceFee')::numeric*
+     (terms->>'dateEntitlement')::numeric/greatest(1,(terms->>'termWeeks')::integer)) AS reserved,
+    sum((terms->>'signingBonus')::numeric) AS bonus
+   FROM ppw_contract_offers WHERE world_id=$1 AND status='PENDING' AND ai_bid
+   GROUP BY promotion_id
   )
   SELECT p.promotion_id,p.tier,p.media_reach AS reach,p.cash::float8 AS cash,
    (p.weekly_media_income+p.weekly_sponsor_income-p.weekly_fixed_overhead-
-    coalesce(s.cost,0)-coalesce(r.cost,0))::float8 AS weekly_room,
+    coalesce(s.cost,0)-coalesce(r.cost,0)+coalesce(venues.contribution*
+     CASE WHEN venues.contribution>0 THEN .55 ELSE .8 END,0))::float8 AS weekly_room,
    coalesce(r.size,0) AS size,coalesce(r.women,0) AS women,coalesce(r.top,0) AS top,
+   coalesce(pending.total,0) AS pending,coalesce(pending.reserved,0)::float8 AS reserved,
+   coalesce(pending.bonus,0)::float8 AS reserved_bonus,
    p.ai_risk_tolerance AS risk,p.ai_match_quality_preference AS craft,p.ai_star_preference AS stars
   FROM ppw_promotions p LEFT JOIN rosters r USING(promotion_id) LEFT JOIN staffing s USING(promotion_id)
+  LEFT JOIN venues USING(promotion_id) LEFT JOIN pending USING(promotion_id)
   WHERE p.world_id=$1 AND p.management_mode='AI' AND p.lifecycle='ACTIVE'
-   AND p.financial_distress='HEALTHY' AND p.last_weekly_net>=0
+   AND p.financial_distress='HEALTHY' AND p.last_weekly_net IS NOT NULL
+   AND (p.runway_weeks IS NULL OR p.runway_weeks>=28)
    AND p.cash>12*p.weekly_fixed_overhead AND p.media_reach IS NOT NULL
    AND p.ai_risk_tolerance IS NOT NULL AND p.ai_match_quality_preference IS NOT NULL
    AND p.ai_star_preference IS NOT NULL
@@ -77,14 +101,15 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
   const club=eligible.find(candidate=>candidate.promotion_id===offer.promotion_id)!;
   const key=offer.terms.family==="EXCLUSIVE"?"weeklyGuarantee":"appearanceFee";
   const terms={...offer.terms,[key]:Math.round(offer.terms[key]*1.08)};
-  return affordable(club,terms)?[{offer_id:offer.offer_id,terms}]:[];
+  return affordable(club,terms,offer.terms)?[{offer_id:offer.offer_id,terms}]:[];
  });
  if(revisions.length)await tx.query(`
   UPDATE ppw_contract_offers o SET terms=r.terms,final_terms_revised=true
   FROM jsonb_to_recordset($2::jsonb) r(offer_id text,terms jsonb)
   WHERE o.world_id=$1 AND o.offer_id=r.offer_id
  `,[worldId,JSON.stringify(revisions)]);
- if(week%newBidInterval!==0)return 0;
+ const ready=eligible.filter(p=>p.pending===0);
+ if(week%newBidInterval!==0||!ready.length)return 0;
  const candidates=await tx.query<Candidate>(`
   WITH shortlist AS (
    SELECT p.*
@@ -100,9 +125,10 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
      WHERE legend.world_id=p.world_id AND p.person_id=ANY(legend.person_ids)
       AND legend.ai_eligible_from_week_index>$2)
     AND NOT EXISTS(SELECT 1 FROM ppw_signed_service_windows c
-     WHERE c.world_id=p.world_id AND c.person_id=p.person_id AND c.status='SIGNED'
+     WHERE c.world_id=p.world_id AND c.person_id=p.person_id AND c.status='SIGNED' AND c.family='EXCLUSIVE'
       AND c.expires_week_index>=$2+$3)
-   ORDER BY .3*p.popularity+.25*p.recognition+.25*p.match_craft+.2*p.presentation DESC,p.person_id
+   ORDER BY .3*p.popularity+.22*p.recognition+.25*p.match_craft+.23*p.presentation+
+    coalesce(p.momentum,50)*.065 DESC,p.person_id
    LIMIT 192
   )
   SELECT p.person_id,p.booking_division,legend.person_ids AS legend_members,
@@ -128,7 +154,7 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
  `,[worldId,week,OUTSIDE_APPROACH_WEEKS]);
  const bids:{offer_id:string;person_id:string;promotion_id:string;source_contract_id:string|null;terms:OfferTerms;ai_bundle_id:string|null}[]=[];
  const byId=new Map(candidates.map(p=>[p.person_id,p]));
- for(const club of eligible){
+ for(const club of ready){
   const target=ORIGINAL_ROSTER_TARGET[club.tier];
   const roster={size:club.size,target,women:club.women,topPopularity:club.top};
   const identity=aiPromotionIdentity({riskTolerance:club.risk,matchQualityPreference:club.craft,starPreference:club.stars});
@@ -141,7 +167,8 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
    const incumbent=candidate.commitments.find(c=>c.promotionId===club.promotion_id&&c.family!=="ONE_OFF");
    const need=strategicRosterNeed(legacy,roster);
    if(need<0&&!incumbent)return [];
-   if(candidate.commitments.length&&p.popularity<poachPopularity[club.tier]&&!incumbent)return [];
+   if(candidate.commitments.some(term=>term.family==="EXCLUSIVE")&&
+    p.popularity<poachPopularity[club.tier]&&!incumbent)return [];
    return [{candidate,score:strategicTalentFit(legacy,identity)+Math.max(0,need)+(incumbent?18:0)+
     (p.merchandiseLeverage??0)*5,incumbent}];
   }).sort((a,b)=>b.score-a.score||a.candidate.person_id.localeCompare(b.candidate.person_id));
@@ -154,12 +181,15 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
      p.careerStage==="PROSPECT"?"DEVELOPMENTAL":"FEATURED";
     const external=candidate.commitments.length>0&&!incumbent;
     const exclusive:OfferTerms={family:"EXCLUSIVE",roleExpectation:role,
-     creativeControl:"NONE",startWeekIndex:start,termWeeks:26,dateEntitlement:26,
-     weeklyGuarantee:Math.max(minimumExclusiveWeeklyGuarantee(price),Math.round(price*(external ? .88 : .78))),
+     creativeControl:external&&p.priorities.role>=24&&p.popularity>=78?"CONSULTATION":"NONE",
+     startWeekIndex:start,termWeeks:26,dateEntitlement:26,
+     weeklyGuarantee:Math.max(minimumExclusiveWeeklyGuarantee(price),Math.round(price*(external ? .91 : .81))),
      appearanceFee:0,signingBonus:0};
-    const dates=Math.min(12,maxPurchasedDates(p,start,26,candidate.commitments,week));
-    const limited:OfferTerms={...exclusive,family:"LIMITED_NON_EXCLUSIVE",dateEntitlement:dates,
-     weeklyGuarantee:Math.round(price*.28),appearanceFee:Math.round(price*.92)};
+    const limitedStart=incumbent?start:candidate.commitments.filter(c=>c.family==="EXCLUSIVE")
+     .reduce((available,c)=>Math.max(available,c.expiresWeekIndex+1),week+1);
+    const dates=Math.min(12,maxPurchasedDates(p,limitedStart,26,candidate.commitments,week));
+    const limited:OfferTerms={...exclusive,family:"LIMITED_NON_EXCLUSIVE",startWeekIndex:limitedStart,dateEntitlement:dates,
+     weeklyGuarantee:Math.round(price*.28),appearanceFee:Math.round(price*.94)};
     const id="ai-market:"+createHash("sha256").update(JSON.stringify(
      [club.promotion_id,candidate.person_id,week])).digest("hex").slice(0,32);
     const packages=(!bundleId&&club.tier!=="LOCAL"&&
@@ -186,7 +216,7 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
    if(packages.some(p=>!p))continue;
    const offers=packages.filter(p=>p!==null);
    const total=offers.reduce((sum,bid)=>sum+meanWeeklyCost(bid.terms),0);
-   if(total>club.weekly_room*.22||total*4>club.cash*.15)continue;
+   if(total>club.weekly_room*.24||total*4>club.cash*.12)continue;
    bids.push(...offers);
    break;
   }

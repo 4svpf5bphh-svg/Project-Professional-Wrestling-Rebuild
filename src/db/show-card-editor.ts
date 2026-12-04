@@ -40,6 +40,7 @@ import {effectiveWrestlerAlignment} from "../domain/original-alignment.js";
 import {creativeReviewsInTransaction} from "./match-creative-consent.js";
 import {staffAlumnusSql,worldStaffWithAlumni} from "../domain/alumni-staff-catalog.js";
 import type {EventFinanceContext} from "../domain/event-financial-preview.js";
+import {localShowPressureSql} from "./local-show-history-sql.js";
 export interface CardEditorIdentity{
  worldId:string;playerId:string;promotionId:string;showId:string;
 }
@@ -132,6 +133,7 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
      AND local.awareness IS NOT NULL AND local.live_strength IS NOT NULL AND local.loyalty IS NOT NULL
      THEN jsonb_build_object('tier',p.tier,'mediaReach',p.media_reach,'marketId',d.market_id,
       'eventType',d.event_type,'ticketStrategy',d.ticket_strategy,'capacity',v.capacity,
+      'localShowPressure',${localShowPressureSql("d.world_id","d.promotion_id","(d.year-1)*52+d.week-1","d.market_id")},
       'premium',d.booking_class='PREMIUM',
       'recentPremiumEvents',CASE WHEN d.booking_class='PREMIUM' THEN
        ${recentPremiumCountSql("d.world_id","d.promotion_id","(d.year-1)*52+d.week-1")} ELSE 0 END,

@@ -1,6 +1,7 @@
 import {administrationVenueOverBudgetSql} from "./financial-administration.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import {recentPremiumHistorySql} from "./premium-history-sql.js";
+import {localShowHistorySql} from "./local-show-history-sql.js";
 /** Six-week show planning, retaining PPW's authored schedule and provisional
  * venue claims. One indexed controlled-promotion snapshot, never World hydration.
  * Calendar dates are PPW weeks, not real local dates or scheduler activations.
@@ -14,7 +15,7 @@ import {withSqlClient} from "./postgres.js";
 import {applyWorldCommand} from "./world-commands.js";
 import type {SqlRows} from "./world-operations.js";
 import type {TransactionPool} from "./transaction.js";
-import type {ShowTier,TicketStrategy} from "../domain/legacy-show-economics.js";
+import type {LocalShowVisit,ShowTier,TicketStrategy} from "../domain/legacy-show-economics.js";
 import {commercialCompanyName} from "../domain/commercial-offers.js";
 import {programmeLabelSql} from "./programme-label-sql.js";
 import {exactHumanPartnershipSql} from "./human-promotion-partners.js";
@@ -67,7 +68,8 @@ export interface PlannerView {
  venues:PlannerVenue[];weeks:PlannerWeek[];venuePressure:PlannerVenuePressure[];
  broadcastSlot:BroadcastPlannerSlot|null;
  sharedEvent?:{name:string;status:"NEGOTIATING"|"SUBMITTED"};
- eventFinance?:{tier:ShowTier;mediaReach:number;commercialSupport?:number;recentPremiumWeeks?:number[]};
+ eventFinance?:{tier:ShowTier;mediaReach:number;commercialSupport?:number;recentPremiumWeeks?:number[];
+  recentLocalShows?:LocalShowVisit[]};
 }
 const id=(s:unknown):s is string=>typeof s==="string"&&s.trim().length>0&&s.length<=200;
 function checkScope(s:PlannerScope){
@@ -81,6 +83,7 @@ type Owner={world_name:string;promotion_name:string;year:number;week:number;
  premium_plan_start_year:number;annual_plans:unknown;
  major_interval:number|null;home_market_id:string|null;event_poster:string|null;
  economics_tier:ShowTier|null;economics_reach:number|null;economics_support:string|null;recent_premium_weeks?:number[];
+ recent_local_shows?:LocalShowVisit[];
  broadcast_package:string|null;creative_outline:unknown;active_programmes:unknown;
  shared_event?:PlannerView["sharedEvent"]|null;
  broadcast_slot:{offerCode:string;day:number|null;hour:number|null;
@@ -99,7 +102,12 @@ async function owner(tx:SqlRows,s:PlannerScope,includeSharedEvent=false):Promise
    (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::text END AS economics_support,
   ${includeSharedEvent?`CASE WHEN w.show_economics_enabled AND (w.year-1)*52+w.week-1>0 THEN
    ARRAY(${recentPremiumHistorySql("w.world_id","p.promotion_id","(w.year-1)*52+w.week-1")})
-   ELSE ARRAY[]::integer[] END AS recent_premium_weeks,`:""}
+   ELSE ARRAY[]::integer[] END AS recent_premium_weeks,
+   CASE WHEN w.show_economics_enabled THEN
+    (SELECT coalesce(jsonb_agg(jsonb_build_object('marketId',recent.market_id,'weekIndex',recent.week_index,
+     'premium',recent.premium) ORDER BY recent.week_index,recent.market_id),'[]'::jsonb)
+     FROM (${localShowHistorySql("w.world_id","p.promotion_id","(w.year-1)*52+w.week-1")}) recent)
+   END AS recent_local_shows,`:""}
   -- Include active storylines even when no future chapter exists yet. This
   -- bounded lateral projection reuses the owner read, not a fifth RPC/query.
   (SELECT coalesce(jsonb_agg(jsonb_build_object(
@@ -329,7 +337,8 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
   worldName:owned.world_name,promotionName:owned.promotion_name,
   ...(owned.economics_tier&&owned.economics_reach!==null?{
    eventFinance:{tier:owned.economics_tier,mediaReach:owned.economics_reach,
-    commercialSupport:Number(owned.economics_support??0),recentPremiumWeeks:owned.recent_premium_weeks??[]}
+    commercialSupport:Number(owned.economics_support??0),recentPremiumWeeks:owned.recent_premium_weeks??[],
+    recentLocalShows:owned.recent_local_shows??[]}
   }:{}),
   year:owned.year,week:owned.week,worldRevision:Number(owned.revision),
   creativeOutline,
