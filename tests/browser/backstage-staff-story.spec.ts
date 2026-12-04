@@ -68,7 +68,7 @@ test("Staff Meeting discusses a named verified feud with distinct department voi
  });
  await page.goto("/#/staff");
  await expect(page.locator(".ppw-staff-agenda-item")).toHaveCount(0);
- await page.locator("summary").filter({hasText:"Full staff meeting"}).click();
+ await page.getByText("Other departments",{exact:true}).click();
  const briefs=page.locator(".ppw-staff-meeting-brief");
  await briefs.nth(0).locator("summary").click();
  await expect(briefs.nth(0)).toContainText("previous recorded match went to Matt Riddle");

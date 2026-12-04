@@ -272,6 +272,15 @@ html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-w
  background:#234356;border-color:#5d91a8;color:#ccf6ff;
 }
 #game :is(.ppw-v22-business-tabs,.ppw-contract-tabs,.ppw-staff-nav,.ppw-backstage-tabs)>button:disabled{color:#aebdcd;cursor:not-allowed}
+#game .ppw-v22-staff-brand .ppw-v22-office-wordmark{margin:0}
+#game .ppw-staff-workspaces{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr))}
+#game .ppw-staff-workspaces button{grid-column:span 2}
+#game .ppw-staff-workspaces :is([data-staff-pane="GORILLA"],[data-staff-pane="DELEGATION"]){grid-column:span 3}
+@media(min-width:600px){
+ #game .ppw-staff-workspaces{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #game .ppw-staff-workspaces button,
+ #game .ppw-staff-workspaces :is([data-staff-pane="GORILLA"],[data-staff-pane="DELEGATION"]){grid-column:span 1}
+}
 .ppw-v22-team-monogram img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
 @media(max-width:599px){
  #game .ppw-v22-talent-workspaces>*{grid-column:span 2}

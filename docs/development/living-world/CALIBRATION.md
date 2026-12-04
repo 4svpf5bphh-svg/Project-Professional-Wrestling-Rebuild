@@ -341,3 +341,8 @@ The 25 signed invocations passed locally. World Freshness observed a one-stateme
 The local full PostgreSQL sweep exposed an unrelated A2 venue-reserve fixture dependency on the generated schedule. The test now starts in a fixed home market with one 1,100-seat venue and introduces the original $46,000 arena after scheduling. Its existing strict venue-selection assertion passed across 15 fresh World IDs. This preserves the economic scenario used to test downside limits and leaves calibration and gameplay code unchanged.
 
 The full disposable PostgreSQL regression passed 275 cases plus four Groq budget assertions. The mixed human/AI Programme check and the 52-week AI World test each passed locally. Hosted 47378836033 passed 0217 and the first eight signed journeys. Its Mobile Foundations artifact stopped after the 430 px readiness screen. The capture now measures Contract Back only after signed payroll is visible. The local mobile regression passed with its existing target sizes, hit tests, keyboard reorder, dock clearance and provider counts.
+
+
+## D1 Staff Meeting
+
+The weekly agenda reads the existing bounded Staff Office projection. Its PostgreSQL regression retained the two-query limit. Opening the signed meeting used one `staff` request. Expanding cases and departments and switching between settings panes added no requests. The optional action used one existing `staffConsultation` request with providers disabled. The normal read adds at most one short subject label to a specialist brief. No new queries, polling, provider allowance, simulation or migration. Existing Living World workload evidence applies. [Signed browser evidence](iphone-refinement/d1/EVIDENCE.md)

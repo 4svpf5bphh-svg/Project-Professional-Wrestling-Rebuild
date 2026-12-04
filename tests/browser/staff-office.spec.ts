@@ -63,8 +63,8 @@ test("iPhone Staff Office hires a unique Road Agent, exposes dossier and confirm
  await expect(page.getByText(/Employee released. The buyout was charged once/)).toBeVisible();
  expect(methods.filter(x=>x.method==="hireStaff")).toHaveLength(1);
  expect(methods.filter(x=>x.method==="releaseStaff")).toHaveLength(1);
- await page.getByRole("button",{name:"Meetings",exact:true}).click();
- await expect(page.getByRole("heading",{name:"Around the table"})).toBeVisible();
+ await page.getByRole("button",{name:"Staff Meeting",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Staff Meeting"})).toBeVisible();
 });
 
 test("320px iPhone Staff Market keeps nine readable department options",async({page})=>{
@@ -131,6 +131,11 @@ test("Gorilla policy is saved with actor-scoped World revision on a 320px iPhone
    employmentHistory:[],notices:[]}}); 
  });
  await page.goto("/#/staff");
+ await expect(page.getByRole("heading",{name:"Showtime instructions"})).toHaveCount(0);
+ const controls=page.getByRole("navigation",{name:"Staff Office sections"});
+ const gorilla=controls.getByRole("button",{name:"Gorilla Position"});
+ await gorilla.click();
+ await expect(gorilla).toHaveAttribute("aria-current","page");
  await expect(page.getByRole("heading",{name:"Showtime instructions"})).toBeVisible();
  const follow=page.getByRole("button",{name:"Follow the crowd"});
  await follow.click();
@@ -180,8 +185,8 @@ test("Talent Scout presents bounded named prospects and opens the existing Talen
   return route.fulfill({json:overview});
  });
  await page.goto("/#/staff");
- await expect(page.getByRole("heading",{name:"Around the table"})).toBeVisible();
- await page.getByText("Full staff meeting · 9 departments").click();
+ await expect(page.getByRole("heading",{name:"Staff Meeting"})).toBeVisible();
+ await page.locator(".ppw-staff-full-meeting summary").first().click();
  const meeting=page.locator(".ppw-staff-meeting-brief").filter({hasText:"Talent Scout"});
  await expect(meeting).toBeVisible();
  await meeting.locator("summary").click();

@@ -3,10 +3,10 @@ import type {SqlRows} from "../../src/db/world-operations.js";
 import {createHash,randomUUID} from "node:crypto";
 import {mkdir} from "node:fs/promises";
 import {join,resolve} from "node:path";
-import {expect,test,type Locator} from "@playwright/test";
+import {expect,test,type Locator,type Page} from "@playwright/test";
 import {postgresPool,withSqlClient} from "../../src/db/postgres.js";
 import {startMilestone8Host} from "../fixtures/milestone8-local-host.js";
-import {accessCode,disposableDatabaseUrl,managerId,promotionId,seedMilestone8World}
+import {accessCode,disposableDatabaseUrl,managerId,promotionId,rivalManagerId,rivalPromotionId,seedMilestone8World}
  from "../fixtures/milestone8-local-world.js";
 
 // Populate one published fixture week directly. The visual journey exercises
@@ -318,4 +318,87 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
    expect(state).toEqual({week:2,phase:"OPEN"});
   }finally{await host.close();}
  }finally{await db.close();}
+});
+
+test("signed Staff Meeting groups private advice and keeps settings and consultation optional",async({page,browser})=>{
+ const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
+ const world="d1-staff-"+randomUUID();
+ const db=postgresPool(database);
+ try{
+  await seedMilestone8World(db.pool,world,{secondManager:true,commercial:true});
+  await withSqlClient(db.pool,tx=>tx.query(`INSERT INTO ppw_backstage_requests(
+   world_id,request_id,promotion_id,person_id,kind,created_week_index,source_contract_id,management_context)
+   VALUES($1,'joe-contract',$2,'samoa-joe','CONTRACT',0,'deal-samoa-joe',
+    '{"contractExpires":51,"remainingDates":36,"strongMatches":0}'::jsonb)`,[world,promotionId]));
+  const host=await startMilestone8Host(resolve(process.env.PPW_M8_APP_ROOT??"."),database,world);
+  const rival=await browser.newContext({ignoreHTTPSErrors:true});
+  try{
+   async function login(view:Page,player:string){
+    await view.goto(host.origin+"/#/home");
+    await view.getByRole("textbox",{name:"Player ID"}).fill(player);
+    await view.getByRole("textbox",{name:"Private access code"}).fill(accessCode);
+    await view.getByRole("button",{name:"Sign in",exact:true}).click();
+    await expect(view.locator(".ppw-shell-brand strong")).toContainText("Wrestling");
+    const session=await (await view.request.get(host.origin+"/api/session")).json();
+    return {origin:host.origin,"x-ppw-csrf":session.csrfToken as string};
+   }
+   await login(page,managerId);
+   const methods:string[]=[];
+   page.on("request",request=>{
+    if(request.method()==="POST"&&new URL(request.url()).pathname==="/api/card")
+     methods.push(request.postDataJSON().method);
+   });
+   await page.goto(host.origin+"/#/staff");
+   const navigation=page.getByRole("navigation",{name:"Staff Office sections"});
+   await expect(navigation.getByRole("button",{name:"Staff Meeting"})).toHaveAttribute("aria-current","page");
+   const concern=page.locator("details[data-meeting-row='case:joe-contract']");
+   await expect(concern).toHaveCount(1);
+   await concern.locator("summary").click();
+   await expect(concern.getByRole("button",{name:"Review contract"})).toBeVisible();
+   await expect(concern.getByRole("button",{name:"Open conversation"})).toBeVisible();
+   await expect(page.getByText(/Financial adviser · Spending room/)).toBeVisible();
+   await page.getByText("Other departments",{exact:true}).click();
+   await expect(page.getByText("Vacant · no specialist employed").first()).toBeVisible();
+   await page.getByText("Other departments",{exact:true}).click();
+   expect(methods).toEqual(["staff"]);
+   const evidence=process.env.PPW_M8_EVIDENCE;
+   if(evidence)await mkdir(evidence,{recursive:true});
+   const cdp=await page.context().newCDPSession(page);
+   for(const width of [320,390,430,1280]){
+    const mobile=width<600,height=mobile?844:900;
+    await page.setViewportSize({width,height});
+    await cdp.send("Emulation.setDeviceMetricsOverride",{mobile,width,height,deviceScaleFactor:1});
+    await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:mobile?{top:47,bottom:34}:{top:0,bottom:0}});
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    const sizes=await navigation.getByRole("button").evaluateAll(buttons=>buttons.map(button=>{
+     const bounds=button.getBoundingClientRect();
+     return {label:button.textContent,height:bounds.height,overflow:button.scrollWidth-button.clientWidth};
+    }));
+    if(evidence)await page.screenshot({path:join(evidence,"d1-staff-meeting-"+width+".png"),animations:"disabled"});
+    expect(sizes).toHaveLength(5);
+    expect(sizes.filter(size=>size.height<44||size.overflow>1),`Staff navigation at ${width}px`).toEqual([]);
+   }
+   await page.getByRole("button",{name:"Ask for staff views"}).click();
+   await expect(page.getByText(/Staff views are unavailable/)).toBeVisible();
+   expect(methods).toEqual(["staff","staffConsultation"]);
+   await navigation.getByRole("button",{name:"Delegation"}).click();
+   await expect(page.getByRole("heading",{name:"Show cover and delegation"})).toBeVisible();
+   await navigation.getByRole("button",{name:"Gorilla Position"}).click();
+   await expect(page.getByRole("heading",{name:"Showtime instructions"})).toBeVisible();
+   expect(methods).toEqual(["staff","staffConsultation"]);
+   const other=await rival.newPage();
+   const headers=await login(other,rivalManagerId);
+   const post=(company:string,method:string)=>other.request.post(host.origin+"/api/card",{
+    headers,data:{worldId:world,promotionId:company,method,showId:"atlas-1"}
+   });
+   const rivalOffice=await post(rivalPromotionId,"staff");
+   expect(rivalOffice.ok()).toBe(true);
+   expect((await rivalOffice.json()).managementCases).toEqual([]);
+   expect((await post(promotionId,"staff")).ok()).toBe(false);
+   expect((await post(promotionId,"staffConsultation")).ok()).toBe(false);
+  }finally{await rival.close();await host.close();}
+ }finally{
+  await db.close();
+ }
 });

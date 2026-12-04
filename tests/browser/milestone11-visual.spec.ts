@@ -38,7 +38,6 @@ test("the signed career journey is readable in Office, Talent Market, Ringside a
     staffId:scout.staffId,weeklySalary:scout.weeklySalary,termWeeks:52})).toMatchObject({status:"APPLIED"});
   }
   await go("staff");
-  await page.getByText("Full staff meeting · 9 departments",{exact:true}).click();
   const brief=page.locator(".ppw-staff-meeting-brief").filter({hasText:scout.name});
   await brief.locator("summary").click();
   await expect(brief.getByText("Mara Vale",{exact:true})).toBeVisible();
