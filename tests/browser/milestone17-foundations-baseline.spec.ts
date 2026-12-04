@@ -100,7 +100,7 @@ test("two signed tiers book contrasting shows and reconcile their first two week
    const results=await withSqlClient(db.pool,tx=>tx.query(`
     SELECT e.promotion_id,e.week,d.ticket_strategy,e.audience_format,e.expected_demand,e.attendance,
      e.gate_revenue,e.ppv_revenue,e.total_cost,e.net_result,
-     (e.net_result=e.gate_revenue+coalesce(e.ppv_revenue,0)-e.total_cost) AS reconciled
+     (e.net_result=e.gate_revenue+coalesce(e.ppv_revenue,0)+coalesce((to_jsonb(e)->>'merchandise_gross')::bigint,0)-e.total_cost) AS reconciled
     FROM ppw_show_economics e JOIN ppw_booking_drafts d ON (d.world_id,d.draft_id)=(e.world_id,e.show_id)
     WHERE e.world_id=$1 ORDER BY e.promotion_id,e.week,e.audience_format`,[world]));
    expect(results).toHaveLength(5);

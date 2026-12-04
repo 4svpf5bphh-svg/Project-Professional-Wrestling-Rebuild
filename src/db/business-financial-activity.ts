@@ -22,6 +22,8 @@ export const recentFinanceSql=[
  "FROM events e CROSS JOIN LATERAL (VALUES",
  "('TALENT_SHARING',CASE WHEN e.event_type='TALENT_SHARING_FEE' THEN (e.payload->>'amount')::bigint END),",
  "('PPV_REVENUE',CASE WHEN e.event_type='SHOW_EVENT_ECONOMICS' THEN (e.payload->>'ppvRevenue')::bigint END),",
+ "('MERCHANDISE_SALES',CASE WHEN e.event_type IN ('SHOW_EVENT_ECONOMICS','PROMOTION_RECURRING_FINANCES') THEN (e.payload->>'merchandiseGross')::bigint END),",
+ "('MERCHANDISE_COST',CASE WHEN e.event_type IN ('SHOW_EVENT_ECONOMICS','PROMOTION_RECURRING_FINANCES') THEN -(e.payload->>'merchandiseCost')::bigint END),",
  "('DISCIPLINARY_FINE',CASE WHEN e.event_type='DISCIPLINARY_FINE' THEN (e.payload->>'amount')::bigint END),",
  "('DOJO_STIPEND',CASE WHEN e.event_type='DOJO_STIPEND_PAID' THEN -(e.payload->>'amount')::bigint END),",
  "('PERFORMANCE_BONUS',CASE WHEN e.event_type='COMMERCIAL_PERFORMANCE_BONUS'",

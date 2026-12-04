@@ -943,6 +943,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     CONTRACT_SIGNING_BONUS:"Signing bonuses",
     EXTRA_DATES:"Additional contract dates",APPEARANCE_FEE:"Appearance fees",
     GATE_REVENUE:"Ticket sales",VENUE_COST:"Venue hire",
+    MERCHANDISE_SALES:"Merchandise sales",MERCHANDISE_COST:"Merchandise production & fulfilment",
     PRODUCTION_COST:"Production",TRAVEL_COST:"Travel"
    };
    const name=(c:string)=>labels[c]??c.replaceAll("_"," ").toLowerCase();
@@ -1048,6 +1049,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     for(const [label,n] of [
      ["Gate revenue",show.gateRevenue],
      ...(show.ppvRevenue===undefined?[]:[["Net PPV distribution",show.ppvRevenue] as const]),
+     ...(show.merchandiseGross===undefined?[]:[["Merchandise sales",show.merchandiseGross] as const,
+      ["Merchandise fulfilment",-show.merchandiseCost!] as const]),
      ["Venue",-show.venueCost],
      ["Production",-show.productionCost],["Travel",-show.travelCost],
      ["Appearance fees",-show.appearanceFees],

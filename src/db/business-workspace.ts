@@ -260,6 +260,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    show_name:string|null;booking_class:string;
    attendance:number;expected_demand:number;
    gate_revenue:string;ppv_revenue?:string|null;venue_cost:string;production_cost:string;
+   merchandise_gross?:string;merchandise_cost?:string;
    travel_cost:string;appearance_fees:string;total_cost:string;
    net_result:string;incremental_cash:string;crowd_response:string|number;
    audience_format:string|null;tv_household_rating:string|null;
@@ -552,6 +553,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     bookingClass:s.booking_class,attendance:s.attendance,expectedDemand:s.expected_demand,
     gateRevenue:Number(s.gate_revenue),venueCost:Number(s.venue_cost),
     ...(s.ppv_revenue==null?{}:{ppvRevenue:Number(s.ppv_revenue)}),
+    ...(Number(s.merchandise_gross)>0?{merchandiseGross:Number(s.merchandise_gross),
+     merchandiseCost:Number(s.merchandise_cost)}:{}),
     productionCost:Number(s.production_cost),travelCost:Number(s.travel_cost),
     appearanceFees:Number(s.appearance_fees),totalCost:Number(s.total_cost),
     netResult:Number(s.net_result),incrementalCash:Number(s.incremental_cash),

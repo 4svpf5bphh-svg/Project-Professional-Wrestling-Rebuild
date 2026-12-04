@@ -33,8 +33,13 @@ export async function captureFoundationsSeason(pool:TransactionPool,world:string
      sum(gate_revenue) AS gate,sum(ppv_revenue) AS ppv,sum(venue_cost) AS venues,
      sum(production_cost) AS production,sum(travel_cost) AS travel,
      sum(appearance_fees) AS event_appearance,sum(net_result) AS event_net,
-     count(*) FILTER(WHERE net_result<>gate_revenue+coalesce(ppv_revenue,0)-total_cost)::integer AS unreconciled_events
-    FROM ppw_show_economics WHERE world_id=$1 AND year=1 GROUP BY promotion_id
+     sum(coalesce((to_jsonb(e)->>'merchandise_gross')::bigint,0)) AS event_merchandise_gross,
+     sum(coalesce((to_jsonb(e)->>'merchandise_cost')::bigint,0)) AS event_merchandise_cost,
+     count(*) FILTER(WHERE net_result<>gate_revenue+coalesce(ppv_revenue,0)
+      +coalesce((to_jsonb(e)->>'merchandise_gross')::bigint,0)-total_cost
+      OR total_cost<>venue_cost+production_cost+travel_cost+appearance_fees
+       +coalesce((to_jsonb(e)->>'merchandise_cost')::bigint,0))::integer AS unreconciled_events
+    FROM ppw_show_economics e WHERE world_id=$1 AND year=1 GROUP BY promotion_id
    ), cash_ledger AS (
     SELECT payload->>'promotionId' AS promotion_id,
      sum((payload->>'mediaIncome')::bigint) AS media,
@@ -55,6 +60,7 @@ export async function captureFoundationsSeason(pool:TransactionPool,world:string
    )
    SELECT p.promotion_id,p.tier,p.lifecycle,p.financial_distress,p.cash,p.debt,
     e.shows,e.gate,e.ppv,e.venues,e.production,e.travel,e.event_appearance,e.event_net,
+    e.event_merchandise_gross,e.event_merchandise_cost,
     coalesce(e.unreconciled_events,0) AS unreconciled_events,
     l.media,l.sponsor,l.overhead,l.staff,l.guarantees,l.appearance,l.bonus,l.discipline_income,l.one_off_cost,
     coalesce(e.event_net,0)+coalesce(e.event_appearance,0)+coalesce(

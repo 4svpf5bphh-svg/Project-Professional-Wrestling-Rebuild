@@ -40,6 +40,7 @@ import {settleCertifiedTalentOvernessInTransaction}
 import {settleCertifiedTournamentBouts} from "./tournament-booking.js";
 import {calculateGorillaShow,recordGorillaShow} from "./gorilla-position.js";
 import {settleCrowdFollowing} from "./crowd-following.js";
+import {onScreenSegmentPeople} from "../simulation/legacy/segment-crowd.js";
 export interface ResolveCanonicalShowInput {
  worldId:string;promotionId:string;showId:string;
  year:number;week:number;resolutionId:string;
@@ -227,11 +228,28 @@ export async function resolveCanonicalShow(
    await applyVerifiedMedicalLoadInTransaction(tx,input.worldId,certifiedInjuries,careerApplied);
   }
   if(recorded==="RECORDED"&&world[0]!.show_economics_enabled){
+   const merchandiseAppearances=new Map<string,number>();
+   for(const fact of facts){
+    const match=receipt.matches.find(m=>m.matchId===fact.matchId);
+    for(const id of fact.personIds??[]){
+     const backed=match?.audienceReaction?.performers?.some(p=>p.personId===id&&p.kind==="RALLY");
+     const spotlight=fact.ratingStars>=4.5&&(match?.crowdResponse??0)>=75?.8:backed?.55:0;
+     merchandiseAppearances.set(id,Math.max(spotlight,merchandiseAppearances.get(id)??0));
+    }
+   }
+   for(const {segment} of segments){
+    const certified=receipt.segments.find(s=>s.slotId===segment.slotId);
+    if(!certified||certified.outcome==="REFUSED"||segment.kind==="VIDEO_PACKAGE")continue;
+    for(const id of onScreenSegmentPeople(segment)){
+     const spotlight=segment.specialMoment&&certified.outcome==="HAPPENS"&&certified.crowdResponse>=74?.7:0;
+     merchandiseAppearances.set(id,Math.max(spotlight,merchandiseAppearances.get(id)??0));
+    }
+   }
    const billing=premiumBookingFromMatches(projection.audienceMatches.slice(-2).map(bout=>({
     talent:bout.talent,programmeHeat:bout.memory?.heat,titlePrestige:bout.titlePrestige,
    })),0);
    await settleCompletedShowEconomics(tx,{
-     ...input,eraMatches:projection.audienceMatches,certifiedBooking:{
+     ...input,merchandiseAppearances,eraMatches:projection.audienceMatches,certifiedBooking:{
       people:[...new Set(facts.flatMap(f=>f.personIds??[]))],
       titleShare:(projection.titleBookings.length+projection.tagTitleBookings.length)/facts.length,
       headliners:billing.headliners,programmeHeat:billing.programmeHeat,
