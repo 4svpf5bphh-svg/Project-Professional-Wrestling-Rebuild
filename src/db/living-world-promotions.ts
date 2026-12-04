@@ -245,6 +245,43 @@ type AnnualRow={promotion_id:string;tier:PromotionTier;financial_distress:Distre
  live_weeks:number;tv_weeks:number;late_live_weeks:number;late_tv_weeks:number;repeat_live_markets:number};
 const expansionEvidence=JSON.stringify(Object.entries(annualExpansionTargets)
  .map(([tier,{attendance,tvRating}])=>({tier,attendance,tv_rating:tvRating})));
+const scaleEventFieldsSql=`completed.week,booked.market_id,
+ eco.attendance>=rules.attendance AS paid_draw,
+ eco.audience_format='TV' AND eco.tv_household_rating>=rules.tv_rating AS tv_draw`;
+const scaleCertifiedEventsSql=`JOIN ppw_show_economics eco ON eco.world_id=completed.world_id
+ AND eco.show_id=completed.show_id`;
+const scaleBookedEventSql=`LEFT JOIN ppw_booking_drafts booked ON booked.world_id=completed.world_id
+ AND booked.promotion_id=completed.promotion_id AND booked.draft_id=completed.show_id
+ AND booked.status='SUBMITTED'`;
+const scaleAudienceCountsSql=`count(DISTINCT week) FILTER(WHERE paid_draw)::integer AS live_weeks,
+ count(DISTINCT week) FILTER(WHERE tv_draw)::integer AS tv_weeks,
+ count(DISTINCT week) FILTER(WHERE paid_draw AND week>26)::integer AS late_live_weeks,
+ count(DISTINCT week) FILTER(WHERE tv_draw AND week>26)::integer AS late_tv_weeks`;
+const scaleRepeatMarketsSql=(byPromotion:boolean)=>`SELECT ${byPromotion?"promotion_id,":""}market_id
+ FROM season WHERE market_id IS NOT NULL AND paid_draw
+ GROUP BY ${byPromotion?"promotion_id,":""}market_id HAVING count(DISTINCT week)>=2`;
+
+export type SeasonAudienceProgress={liveWeeks:number;tvWeeks:number;lateLiveWeeks:number;
+ lateTvWeeks:number;repeatLiveMarkets:number};
+/** Owner projection of the same certified audience tests used at annual settlement. */
+export const seasonAudienceProgressSql=`CASE WHEN p.tier<>'GLOBAL' THEN (
+ WITH season AS (
+  SELECT ${scaleEventFieldsSql}
+  FROM ppw_completed_shows completed
+  ${scaleCertifiedEventsSql}
+  JOIN jsonb_to_recordset('${expansionEvidence}'::jsonb) rules(tier text,attendance integer,tv_rating numeric)
+   ON rules.tier=p.tier
+  ${scaleBookedEventSql}
+  WHERE completed.world_id=p.world_id AND completed.promotion_id=p.promotion_id
+   AND completed.year=w.year AND completed.week<w.week
+ ), audience AS (
+  SELECT ${scaleAudienceCountsSql} FROM season
+ )
+ SELECT jsonb_build_object('liveWeeks',live_weeks,'tvWeeks',tv_weeks,'lateLiveWeeks',late_live_weeks,
+  'lateTvWeeks',late_tv_weeks,'repeatLiveMarkets',(SELECT count(*) FROM (${scaleRepeatMarketsSql(false)}) markets))
+ FROM audience
+) END`;
+
 export async function settleAnnualPromotionScale(
  tx:SqlRows,worldId:string,year:number,week:number){
  if(week!==52)return {evaluated:0,changed:0};
@@ -256,36 +293,27 @@ export async function settleAnnualPromotionScale(
   FROM ppw_promotion_market_states s WHERE s.world_id=$1
   GROUP BY s.promotion_id
  ), season AS (
-  SELECT completed.promotion_id,completed.week,booked.market_id,
-   eco.attendance>=rules.attendance AS paid_draw,
-   eco.audience_format='TV' AND eco.tv_household_rating>=rules.tv_rating AS tv_draw,
+  SELECT completed.promotion_id,${scaleEventFieldsSql},
    completed.crowd_response*.55+
     least(100,greatest(0,eco.attendance::double precision/
      greatest(1,eco.expected_demand)*75))*.45 AS performance
   FROM ppw_completed_shows completed
   JOIN ppw_promotions promotion ON (promotion.world_id,promotion.promotion_id)=
    (completed.world_id,completed.promotion_id)
-  JOIN ppw_show_economics eco ON eco.world_id=completed.world_id
-   AND eco.show_id=completed.show_id
+  ${scaleCertifiedEventsSql}
   LEFT JOIN jsonb_to_recordset($3::jsonb) rules(tier text,attendance integer,tv_rating numeric)
    ON rules.tier=promotion.tier
-  LEFT JOIN ppw_booking_drafts booked ON booked.world_id=completed.world_id
-   AND booked.promotion_id=completed.promotion_id AND booked.draft_id=completed.show_id
-   AND booked.status='SUBMITTED'
+  ${scaleBookedEventSql}
   WHERE completed.world_id=$1 AND (completed.year,completed.week)
    BETWEEN ($2::integer,1) AND ($2::integer,52)
  ), events AS (
   SELECT promotion_id,count(*)::integer AS completed,avg(performance) AS show_performance,
    array_agg(DISTINCT market_id) FILTER(WHERE market_id IS NOT NULL) AS certified_markets,
-   count(DISTINCT week) FILTER(WHERE paid_draw)::integer AS live_weeks,
-   count(DISTINCT week) FILTER(WHERE tv_draw)::integer AS tv_weeks,
-   count(DISTINCT week) FILTER(WHERE paid_draw AND week>26)::integer AS late_live_weeks,
-   count(DISTINCT week) FILTER(WHERE tv_draw AND week>26)::integer AS late_tv_weeks
+   ${scaleAudienceCountsSql}
   FROM season GROUP BY promotion_id
  ), touring AS (
   SELECT promotion_id,count(*)::integer AS markets FROM (
-   SELECT promotion_id,market_id FROM season WHERE market_id IS NOT NULL AND paid_draw
-   GROUP BY promotion_id,market_id HAVING count(DISTINCT week)>=2
+   ${scaleRepeatMarketsSql(true)}
   ) repeat_draws GROUP BY promotion_id
  )
  SELECT p.promotion_id,p.tier,p.financial_distress,p.media_reach,

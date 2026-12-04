@@ -21,6 +21,7 @@ import {recommendPromotionBudgets,type BudgetRisk} from "../domain/financial-adv
 import {broadcasterReaction,broadcastScheduleLabel}
  from "../domain/broadcast-network-review.js";
 import {annualExpansionTargets,originalAnnualTier,type PromotionTier} from "../domain/living-career.js";
+import {dateAt} from "../domain/show-calendar.js";
 export type BusinessView=Awaited<ReturnType<typeof readBusinessWorkspace>>;
 export type RescueView=NonNullable<Awaited<ReturnType<typeof previewHumanPromotionRestructure>>>;
 export interface BusinessPort{
@@ -718,16 +719,31 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    };
    fact("Next tier",nextTier===view.tier?"Highest tier":tierName(nextTier));
    fact("Annual review","Year "+view.year+" · Week 52");
-   const rules=el("details","ppw-business-tier-rules");
+   const rules=el("details","ppw-business-tier-rules") as HTMLDetailsElement;
+   rules.open=true;
    rules.append(el("summary","","Review requirements"),
     el("p","ppw-business-muted",nextTier===view.tier?
      "Defend your standing at the annual review.":
      "The annual review weighs certified show performance, live audiences, media reach and financial health."));
    if(target){
-    rules.append(el("p","","TV route · "+target.weeks+" certified weeks at "+target.tvRating+" household rating or higher."),
-     el("p","","Live route · "+target.weeks+" certified weeks with "+target.attendance.toLocaleString("en-US")+
-      " paid, including two qualifying weeks in each of at least "+target.liveMarkets+
-      (target.liveMarkets===1?" market.":" markets.")));
+    const late=Math.ceil(target.weeks/3);
+    const evidence=view.seasonAudience;
+    const routes=el("div","ppw-business-expansion-routes");
+    const route=(label:string,total:number|undefined,later:number|undefined,threshold:string,markets?:string)=>{
+     const card=el("article","ppw-business-standing-card");
+     card.append(el("h4","",label),el("p","",threshold));
+     if(total!==undefined)card.append(el("strong","",total+" / "+target.weeks+" qualifying weeks"));
+     card.append(el("small","ppw-business-muted",(later===undefined?
+      "Needs "+late:later+" / "+late)+" qualifying weeks in Weeks 27–52."));
+     if(markets)card.append(el("small","ppw-business-muted",markets));
+     return card;
+    };
+    routes.append(route("Television",evidence?.tvWeeks,evidence?.lateTvWeeks,
+     target.tvRating+" household rating or higher"),route("Live events",evidence?.liveWeeks,
+     evidence?.lateLiveWeeks,target.attendance.toLocaleString("en-GB")+" in paid attendance or higher",
+     (evidence?evidence.repeatLiveMarkets+" / ":"Needs ")+target.liveMarkets+
+      " markets with qualifying gates in two different weeks."));
+    rules.append(routes);
    }
    const home=view.territories.find(territory=>territory.isHome);
    const strongestAway=view.territories.find(territory=>!territory.isHome);
@@ -744,7 +760,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     "Run profitable shows where your following is strongest. A new market adds breadth to a promotion bid when it has hosted a certified show and built a local following."));
    section.append(growth);
    const board=el("section","ppw-business-standing-card ppw-board-mandate");
-   board.append(el("h3","","Board confidence"));
+   board.append(el("h3","","Board mandate"));
    const mandate=view.board;
    if(mandate){
     const status={ACTIVE:"In progress",TURNAROUND:"Turnaround",ACHIEVED:"Achieved",MISSED:"Missed",
@@ -754,16 +770,39 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     const score=el("div","ppw-board-score");
     score.append(el("strong","",mandate.confidence+"/100"),
      el("span","","Year "+mandate.year+" · "+status));
-    board.append(score,el("p","ppw-business-muted",label));
+    const current=mandate.year===view.year;
+    const remaining=current?53-view.week:0;
+    const need=Math.max(0,mandate.targetWeeks-mandate.qualifiedWeeks);
+    board.append(score,el("p","ppw-business-muted",label),
+     el("p","ppw-business-muted","Started Week "+mandate.startedWeek+" · Review Week 52"));
+    if(current&&(mandate.status==="ACTIVE"||mandate.status==="TURNAROUND"))
+     board.append(el("p","ppw-business-muted",need>remaining?
+      "The current target is out of reach in the remaining "+remaining+" weeks.":
+      need===0?"The qualifying target is met. The board reviews it in Week 52.":
+      need+" qualifying weeks needed with "+remaining+" weeks to go."));
     const progress=document.createElement("progress");
     progress.max=mandate.targetWeeks;progress.value=mandate.qualifiedWeeks;
     progress.setAttribute("aria-label","Qualified weeks toward the board target");
     board.append(progress,el("p","",mandate.qualifiedWeeks+" of "+mandate.targetWeeks+" qualifying weeks"));
+    if(current&&(mandate.status==="ACTIVE"||mandate.status==="TURNAROUND"))
+     board.append(el("p","ppw-business-muted","Board confidence moves by 2 points per eligible week. The Week 39 review can reset a struggling target."));
    }
    if(port.setBoardMandate&&view.phase==="OPEN"&&mandate?.year!==view.year&&view.week<=39){
-    board.append(el("p","ppw-business-muted","Choose a season mandate for the Week 52 review."),
-     button("Accept audience mandate",()=>void saveBoardMandate("AUDIENCE"),boardBusy),
+    const terms=view.boardTerms;
+    board.append(el("p","ppw-business-muted","Choose one optional objective for the Week 52 review. Meeting it adds up to 1.5 points of business reputation."));
+    if(terms)board.append(el("p","","Target "+terms.targetWeeks+" qualifying weeks."));
+    const choices=el("div","ppw-business-expansion-routes");
+    const audience=el("article","ppw-business-standing-card");
+    audience.append(el("h4","","Audience"),
+     el("p","ppw-business-muted",terms?
+      "At least one certified show reaching "+terms.audienceFloor+"/100 crowd response that week.":
+      "At least one certified show reaching the crowd response target based on recent form."),
+     button("Accept audience mandate",()=>void saveBoardMandate("AUDIENCE"),boardBusy));
+    const operations=el("article","ppw-business-standing-card");
+    operations.append(el("h4","","Operating result"),
+     el("p","ppw-business-muted","A certified show, positive company cash and a non-negative weekly operating result."),
      button("Accept operating mandate",()=>void saveBoardMandate("OPERATING_SURPLUS"),boardBusy));
+    choices.append(audience,operations);board.append(choices);
    }else if(port.setBoardMandate&&view.phase==="OPEN"&&mandate?.year===view.year&&
     (mandate.status==="ACTIVE"||mandate.status==="TURNAROUND")){
     board.append(button("Withdraw mandate",()=>void saveBoardMandate(null),boardBusy));
@@ -777,14 +816,19 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     const now=(view.year-1)*52+view.week-1;
     const panel=document.createElement("details");
     panel.className="ppw-business-panel ppw-business-sporting-goal";panel.open=!!goal;
-    panel.append(el("summary","","Your 13-week sporting goal"));
-    const text={TV:"TV crowd response of 70 or higher",GATE:"Positive certified event margin"};
+    panel.append(el("summary","","Sporting goal"),
+     el("p","ppw-business-muted","Set an optional 13-week challenge. Progress counts once per certified week."));
+    const text={TV:"A regular TV show with crowd response of 70 or higher",GATE:"A certified event with a positive margin"};
+    const date=(index:number)=>{const {year,week}=dateAt(index);return "Year "+year+", Week "+week;};
     if(goal){
      const stillOpen=now<=goal.startWeekIndex+12;
-     panel.append(el("p","",""+goal.completedWeeks+" of "+goal.targetWeeks+" qualifying weeks · "+text[goal.kind]),
+     const progress=document.createElement("progress");progress.max=goal.targetWeeks;progress.value=goal.completedWeeks;
+     progress.setAttribute("aria-label","Qualified weeks toward the sporting goal");
+     panel.append(el("p","",date(goal.startWeekIndex)+" to "+date(goal.startWeekIndex+12)),
+      el("p","",text[goal.kind]),progress,el("p","",goal.completedWeeks+" of "+goal.targetWeeks+" qualifying weeks"),
       el("p","ppw-business-muted",goal.completedWeeks>=goal.targetWeeks?"Goal achieved.":
        stillOpen?(goal.startWeekIndex+13-now)+" weeks left.":"Goal ended."),
-      button("Clear goal",()=>void saveSportingGoal(null,0),goalBusy));
+      button("Clear goal",()=>void saveSportingGoal(null,0),goalBusy||view.phase!=="OPEN"));
     }else{
      const kind=document.createElement("select");
      kind.setAttribute("aria-label","Sporting goal");
@@ -797,7 +841,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      const controls=el("div","ppw-sporting-goal-controls");
      controls.append(kind,field,button("Set sporting goal",()=>{
       if(target.reportValidity())void saveSportingGoal(kind.value as SportingGoalKind,target.valueAsNumber);
-     },goalBusy));panel.append(controls);
+     },goalBusy||view.phase!=="OPEN"));panel.append(controls);
     }
     section.append(panel);
    }
@@ -826,6 +870,14 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     panel.open=styleOpen;panel.ontoggle=()=>{styleOpen=panel.open;};
     panel.append(el("summary","","House style"));
     const current=style?.current??BALANCED_HOUSE_STYLE;
+    const styleDescriptions={workrate:"Technical execution",entertainment:"Recognisable stars",
+     traditional:"Established stories",alternative:"Spectacle and risk"};
+    panel.append(el("p","ppw-business-muted","Your blend changes crowd response when the card suits its tastes. Local markets and industry trends also shape audience reaction."));
+    const guide=el("dl","ppw-business-tier-facts");
+    for(const [key,label] of Object.entries(HOUSE_STYLE_LABELS) as [keyof HouseStyle,string][]){
+     const item=el("div","");item.append(el("dt","",label),el("dd","",styleDescriptions[key]));guide.append(item);
+    }
+    panel.append(guide,el("span","ppw-business-muted","Current blend"));
     const labels=Object.entries(HOUSE_STYLE_LABELS) as [keyof HouseStyle,string][];
     panel.append(el("p","ppw-business-muted",labels.map(([key,label])=>label+" "+current[key]+"%").join(" · ")));
     const draft={...style?.target??current};

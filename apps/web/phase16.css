@@ -397,3 +397,7 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-thread
  flex:none!important;width:auto!important;min-width:0!important;
  font-size:12px!important;padding:7px 4px!important
 }
+
+.ppw-business-expansion-routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin:8px 0}
+.ppw-business-expansion-routes h4,.ppw-business-expansion-routes p{margin:0}
+.ppw-business-expansion-routes .ppw-business-standing-card{display:grid;align-content:start;gap:6px}

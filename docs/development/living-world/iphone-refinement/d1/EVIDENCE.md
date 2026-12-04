@@ -55,3 +55,10 @@ The previous hosted run stopped at the grouped signed visual step. Separate sign
 - Signed `milestone17-iphone-refinement.spec.ts --grep 'signed tag team'` passed with both managers. Cancel restores focus without a change. Confirmation retires the team, and selecting the same partners re-forms one active identity.
 - Eight focused PostgreSQL tag, title and trio cases passed, including blocked title, outstanding tournament and submitted card, replay and preserved roster contracts. The older chemistry counter can be supplemented by distinct certified matches. Historical title lineage with no verified World match remains visible as lineage. The focused three-way championship rerun confirms the old identity is reused when the pair wins a vacant title.
 - The feature uses the existing signed command and active state. No migration or additional history read. Next migration 0219.
+
+
+## D08 Company Standing and goals
+
+- Standing at [320 px](d1-standing-320.webp), [390 px](d1-standing-390.webp), [430 px](d1-standing-430.webp), [1280 px](d1-standing-1280.webp). Goals at [320 px](d1-objectives-320.webp), [390 px](d1-objectives-390.webp), [430 px](d1-objectives-430.webp), [1280 px](d1-objectives-1280.webp). Inspected the rendered cards and long criteria at all four widths.
+- Signed `milestone17-iphone-refinement.spec.ts --grep 'signed company objectives'` passed. Two results in the same week give one qualifying live week. Only one is regular television. The sporting period crosses Year 1 Week 50 through Year 2 Week 10. A projected 82 crowd target becomes the signed Board mandate without changing standing. The House Style save rejects totals other than 100% and an accepted blend begins its eight-week transition.
+- Fifteen focused domain and PostgreSQL cases passed. Company Standing claims counts from the authoritative annual-scale predicates. Business still uses four SQL queries within its existing byte ceiling and no provider calls. No migration. Next migration 0219.

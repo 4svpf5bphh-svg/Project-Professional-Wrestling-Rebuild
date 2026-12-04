@@ -366,3 +366,8 @@ The signed Week 38 fixture attached a poster to the confirmed Week 46 edition wi
 ## D1 tag identities
 
 The active tag read reuses its existing owner roster and history statements. Certified tag appearances and title decision records can supply a verified match count for older teams without changing their chemistry. Disband and re-form use the single World command transaction. The existing three-way tag title test verifies identity reuse, with zero provider calls. See the [D1 evidence](iphone-refinement/d1/EVIDENCE.md).
+
+
+## D1 Standing and objectives
+
+Company Standing shares rating, attendance, certified date and repeat-market filters with annual settlement. It folds a single season of owner evidence into the existing Business projection. The Genesis benchmark remains four SQL statements within the existing 14,000 result-byte ceiling. The signed scenario verifies unchanged official standing upon read and mandate acceptance, and the original rules tests confirm no change to progression. See the [D1 evidence](iphone-refinement/d1/EVIDENCE.md).

@@ -1101,6 +1101,7 @@ jobs:
           signed_preview milestone17-iphone-refinement.spec.ts "signed Legends Vault"
           signed_preview milestone17-iphone-refinement.spec.ts "signed show results"
           signed_preview milestone17-iphone-refinement.spec.ts "signed tag team"
+          signed_preview milestone17-iphone-refinement.spec.ts "signed company objectives"
           signed_preview milestone12-mobile.spec.ts "signed People directory"
           signed_preview milestone12-mobile.spec.ts "signed solo Promoter Relations"
       - name: Retain signed iPhone refinement captures

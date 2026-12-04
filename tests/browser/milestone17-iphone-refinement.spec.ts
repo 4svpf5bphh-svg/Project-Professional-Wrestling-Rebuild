@@ -630,3 +630,75 @@ test("signed tag team can be disbanded after confirmation and re-formed",async({
   expect(host.providerRequests).toBe(0);
  }finally{await rival.close();await host.close();await db.close();}
 });
+
+test("signed company objectives show certified standing and cross-year goals",async({page,context})=>{
+ const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
+ const db=postgresPool(database);
+ const world="d1-objectives-"+randomUUID();
+ const evidence=process.env.PPW_M8_EVIDENCE;
+ try{
+  await seedMilestone8World(db.pool,world,{commercial:true});
+  await withWorldTransaction(db.pool,async tx=>{
+   await seedPublishedWeek(tx,world);
+   await tx.query("UPDATE ppw_worlds SET year=2,week=2 WHERE world_id=$1",[world]);
+   await tx.query("UPDATE ppw_booking_drafts SET market_id='home',year=2 WHERE world_id=$1 AND draft_id IN ('v1-tv','v1-ppv')",[world]);
+   await tx.query("UPDATE ppw_completed_shows SET year=2 WHERE world_id=$1 AND show_id IN ('v1-tv','v1-ppv')",[world]);
+   await tx.query("UPDATE ppw_show_economics SET year=2 WHERE world_id=$1 AND show_id IN ('v1-tv','v1-ppv')",[world]);
+   await tx.query(`INSERT INTO ppw_promotion_sporting_goals(world_id,promotion_id,goal,start_week_index,target_weeks)
+    VALUES($1,$2,'TV',49,6)`,[world,promotionId]);
+   await tx.query(`INSERT INTO ppw_promotion_standings(world_id,promotion_id,prestige,fan_reputation,business_reputation,talent_reputation,last_evaluated_year)
+    VALUES($1,$2,60,60,60,60,0) ON CONFLICT DO NOTHING`,[world,promotionId]);
+  });
+  const standing=()=>withSqlClient(db.pool,tx=>tx.query(
+   "SELECT * FROM ppw_promotion_standings WHERE world_id=$1 AND promotion_id=$2",[world,promotionId]));
+  const original=await standing();
+  const host=await startMilestone8Host(resolve(process.env.PPW_M8_APP_ROOT??"."),database,world);
+  try{
+   await page.goto(host.origin+"/#/home");
+   await page.getByRole("textbox",{name:"Player ID"}).fill(managerId);
+   await page.getByRole("textbox",{name:"Private access code"}).fill(accessCode);
+   await page.getByRole("button",{name:"Sign in",exact:true}).click();
+   await expect(page.locator(".ppw-shell-brand strong")).toHaveText("Crown Wrestling");
+   await page.goto(host.origin+"/#/business-standing");
+   const routes=page.locator(".ppw-business-expansion-routes").first();
+   await expect(routes.getByText("1 / 6 qualifying weeks")).toHaveCount(2);
+   await expect(routes.getByText("0 / 1 markets with qualifying gates in two different weeks.")).toBeVisible();
+   await expect(page.getByText("Year 2 · Week 52",{exact:true})).toBeVisible();
+   const goal=page.locator(".ppw-business-sporting-goal");
+   await expect(goal.getByText("Year 1, Week 50 to Year 2, Week 10",{exact:true})).toBeVisible();
+   await expect(goal.getByText("1 of 6 qualifying weeks",{exact:true})).toBeVisible();
+   const board=page.locator(".ppw-board-mandate");
+   await expect(board.getByText(/82\/100 crowd response/)).toBeVisible();
+   expect(await standing()).toEqual(original);
+   await board.getByRole("button",{name:"Accept audience mandate",exact:true}).click();
+   const dialog=page.getByRole("dialog",{name:"Accept mandate?"});
+   await expect(dialog.getByRole("button",{name:"Cancel",exact:true})).toBeFocused();
+   await dialog.getByRole("button",{name:"Accept mandate",exact:true}).click();
+   await expect(board.getByText(/0 of 32 qualifying weeks/)).toBeVisible();
+   expect(await standing()).toEqual(original);
+   await page.getByText("House style",{exact:true}).click();
+   await expect(page.getByText("Technical execution",{exact:true})).toBeVisible();
+   await expect(page.getByRole("button",{name:"Set house style",exact:true})).toBeDisabled();
+   await page.getByRole("spinbutton",{name:"Workrate (%)",exact:true}).fill("40");
+   await expect(page.getByText("Total 115% · Adjust to 100%")).toBeVisible();
+   await page.getByRole("spinbutton",{name:"Entertainment (%)",exact:true}).fill("10");
+   await expect(page.getByRole("button",{name:"Set house style",exact:true})).toBeEnabled();
+   await page.getByRole("button",{name:"Set house style",exact:true}).click();
+   await expect(page.getByText(/Takes hold in 8 weeks/)).toBeVisible();
+   const cdp=await context.newCDPSession(page);
+   if(evidence)await mkdir(evidence,{recursive:true});
+   for(const width of [320,390,430,1280]){
+    const mobile=width<600,height=mobile?844:900;
+    await page.setViewportSize({width,height});
+    await cdp.send("Emulation.setDeviceMetricsOverride",{mobile,width,height,deviceScaleFactor:1});
+    await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:mobile?{top:47,bottom:34}:{top:0,bottom:0}});
+    await routes.scrollIntoViewIfNeeded();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    if(evidence)await page.screenshot({path:join(evidence,"d1-standing-"+width+".png"),animations:"disabled"});
+    await goal.scrollIntoViewIfNeeded();
+    if(evidence)await page.screenshot({path:join(evidence,"d1-objectives-"+width+".png"),animations:"disabled"});
+   }
+   expect(host.providerRequests).toBe(0);
+  }finally{await host.close();}
+ }finally{await db.close();}
+});
