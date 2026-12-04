@@ -212,7 +212,7 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
      WHERE world_id=$1 AND promotion_id=$2 AND kind='SPONSOR' AND status='ACTIVE'`))
      .toEqual([{offer_code:"SPONSOR_LOCAL"}]);
     await visit("business-standing");
-    await expect(page.locator(".ppw-business-tier-facts")).toContainText("Independent");
+    await expect(page.locator(".ppw-business-growth .ppw-business-tier-facts")).toContainText("Independent");
     const requirements=page.locator(".ppw-business-tier-rules");
     const tvRoute=requirements.locator("article").filter({has:page.getByRole("heading",{name:"Television",exact:true})});
     const liveRoute=requirements.locator("article").filter({has:page.getByRole("heading",{name:"Live events",exact:true})});

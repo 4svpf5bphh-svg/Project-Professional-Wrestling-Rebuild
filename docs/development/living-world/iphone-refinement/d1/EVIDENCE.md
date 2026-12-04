@@ -73,4 +73,4 @@ The previous hosted run stopped at the grouped signed visual step. Separate sign
 
 ## D11 approved artwork inventory
 
-The PWA install assets are built by `scripts/build-brand-assets.mjs`. The 192 px and 512 px icons are in the manifest, and the 180 px iOS icon is linked in `apps/web/index.html`. The service worker covers these paths. Industry Media renders the two highlight treatments in `src/ui/industry-world-hub.ts`. Integration awaits the approved PWA icon and individual Match and Angle of the Week backgrounds. Retain the existing app URL and save scope.
+The PWA install assets are built by `scripts/build-brand-assets.mjs`. The 192 px and 512 px icons are in the manifest, and the 180 px iOS icon is linked in `apps/web/index.html`. The service worker covers these paths. Industry Media renders the two highlight treatments in `src/ui/industry-world-hub.ts`. Approved previews were supplied for the square PWA icon, blue Match banner and magenta Angle banner. The original files are required for the packaging and exact asset checks.
