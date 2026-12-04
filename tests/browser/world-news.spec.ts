@@ -77,10 +77,17 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
  await expect(officialMark).toBeVisible();
  await expect(officialMark).toHaveAttribute("src","/branding/arena-pulse/wire.webp");
  await expect.poll(()=>officialMark.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThanOrEqual(760);
- await expect(page.locator('.ppw-news-poster[data-kind="match"]')).toHaveCSS(
-  "background-image",/award-match\.webp/);
- await expect(page.locator('.ppw-news-poster[data-kind="angle"]')).toHaveCSS(
-  "background-image",/award-angle\.webp/);
+ for(const [kind,source] of [["match","home-arena"],["angle","backstage"]]){
+  const poster=page.locator('.ppw-news-poster[data-kind="'+kind+'"]');
+  const art=poster.locator("img.ppw-legacy-artwork");
+  await expect(art).toHaveCount(1);
+  await expect(art).toHaveAttribute("src","/branding/arena-pulse/"+source+".webp");
+  await art.scrollIntoViewIfNeeded();
+  await expect(art).toBeVisible();
+  await expect.poll(()=>art.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(art).toHaveCSS("object-fit","cover");
+  await expect(poster).not.toHaveCSS("background-image",/award-(match|angle)\.webp/);
+ }
  await expect(page.getByText("MATCH OF THE WEEK")).toBeVisible();
  await expect(page.getByText("ANGLE OF THE WEEK")).toBeVisible();
  await expect(page.getByText("4.75 ★")).toBeVisible();
@@ -316,8 +323,11 @@ for(const width of [320,390,430,1280]){
      next:{name:"Rivalry Cycle",trend:"STORIES",start:104,end:259,climate:-15},history:[]}}});
   });
   await page.goto("/#/industry");
-  await page.getByText("Industry era · Technical Renaissance",{exact:true}).click();
-  await expect(page.getByText("Next era · Rivalry Cycle · Year 3 · Week 1")).toBeVisible();
+  const era=page.locator(".ppw-industry-era");
+  await expect(era.getByRole("heading",{name:"Technical Renaissance",exact:true})).toBeVisible();
+  await expect(era.getByText("Current audiences lean toward technical wrestling.",{exact:true})).toBeVisible();
+  await expect(era.getByText("Through Year 2 · Week 52 · Expanding event demand",{exact:true})).toBeVisible();
+  await expect(era.getByText("Next era · Rivalry Cycle · Year 3 · Week 1",{exact:true})).toBeVisible();
   expect(requests).toEqual(["industry"]);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({path:info.outputPath("industry-era-"+width+".png"),fullPage:true});

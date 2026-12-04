@@ -52,7 +52,10 @@ for(const width of [320,390,430,1280]){
   await expect(war.getByRole("heading",{name:"Ratings War"})).toBeVisible();
   await expect(war.locator(".ppw-v22-ratings-split")).toBeVisible();
   const worldTabs=war.getByRole("navigation",{name:"World workspaces"});
-  await expect(worldTabs.getByRole("link")).toHaveCount(4);
+  await expect(worldTabs.getByRole("link")).toHaveText(["Industry","Ratings War","Media","Broadcasts","Almanac"]);
+   for(const [label,href] of [["Industry","#/industry"],["Ratings War","#/ratings-war"],["Media","#/news"],["Broadcasts","#/broadcasts"],["Almanac","#/records"]])
+    await expect(worldTabs.getByRole("link",{name:label,exact:true})).toHaveAttribute("href",href);
+   await expect(worldTabs.getByRole("link",{name:"Ratings War",exact:true})).toHaveAttribute("aria-current","page");
   await page.evaluate(async()=>{await document.fonts.ready;});
   const clippedTabs=await worldTabs.getByRole("link").evaluateAll(links=>links.filter(link=>{
    const range=document.createRange();range.selectNodeContents(link);
