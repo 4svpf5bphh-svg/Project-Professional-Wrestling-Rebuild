@@ -246,10 +246,14 @@ test("Scaled venue reserve allowance blocks oversized downside gambles without b
  const world="ai-venue-reserve-"+randomUUID(),db=postgresPool(url!,4);
  try{
   const source=originalGenesisFixture(world,60);
-  source.promotions=source.promotions.slice(0,2);
-  source.contracts=source.contracts.filter(c=>c.promotionId==="promotion-0"||c.promotionId==="promotion-1");
-  source.promotionStandings=source.promotionStandings?.filter(s=>s.promotionId==="promotion-0"||s.promotionId==="promotion-1");
-  source.promotionMarketStates=source.promotionMarketStates.filter(m=>m.promotionId==="promotion-0"||m.promotionId==="promotion-1");
+  // Start with one modest home arena in a known market. Random venue
+  // selection must not turn a downside gamble into a rational upgrade.
+  const promotionId="promotion-1",venueId="venue-1";
+  source.venues=source.venues.filter(v=>v.id===venueId).map(v=>({...v,capacity:1100,weeklyHireCost:3500}));
+  source.promotions=source.promotions.filter(p=>p.id===promotionId);
+  source.contracts=source.contracts.filter(c=>c.promotionId===promotionId);
+  source.promotionStandings=source.promotionStandings?.filter(s=>s.promotionId===promotionId);
+  source.promotionMarketStates=source.promotionMarketStates.filter(m=>m.promotionId===promotionId);
   await importOriginalGenesis(db.pool,source);
   await withWorldTransaction(db.pool,async tx=>{
    await tx.query(`UPDATE ppw_promotions SET tier='INDEPENDENT',cash=2000000,media_reach=18,
@@ -266,11 +270,11 @@ test("Scaled venue reserve allowance blocks oversized downside gambles without b
   const gen=await generateWeekStaffFallbackCards(db.pool,{worldId:world,requestId:"gen",expectedRevision:4});
   assert.equal(gen.status,"APPLIED");
   if(gen.status!=="APPLIED")throw Error("Missing generation");
-  const indy=gen.result.generated.find(g=>g.promotionId==="promotion-1")!;
+  assert.equal(gen.result.generated.length,1);
+  const indy=gen.result.generated[0]!;
+  assert.equal(indy.promotionId,promotionId);
+  assert.equal(indy.venueId,venueId);
   await withWorldTransaction(db.pool,async tx=>{
-   await tx.query(`DELETE FROM ppw_venues WHERE world_id=$1 AND market_id=(
-    SELECT market_id FROM ppw_venues WHERE world_id=$1 AND venue_id=$2) AND venue_id<>$2`,[world,indy.venueId]);
-   await tx.query(`UPDATE ppw_venues SET capacity=1100,weekly_hire_cost=3500 WHERE world_id=$1 AND venue_id=$2`,[world,indy.venueId]);
    await tx.query(`INSERT INTO ppw_venues(world_id,venue_id,name,status,market_id,capacity,weekly_hire_cost)
     SELECT world_id,'oversized-arena','Oversized Arena','ACTIVE',market_id,11000,46000
     FROM ppw_venues WHERE world_id=$1 AND venue_id=$2`,[world,indy.venueId]);

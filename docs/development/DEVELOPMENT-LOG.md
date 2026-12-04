@@ -736,3 +736,7 @@ The signed World Freshness route still looked for the old Finances button on Bus
 ## 2026-12-04 — A3 hosted migration step correction
 
 Exact rebuild run 47376165526 passed 482 browser cases with 26 scoped skips and passed the unit suite. The new 0217 step then halted with `fe_sendauth: no password supplied`. Add the existing disposable `PGPASSWORD` setting at the step boundary and retain both migration executions. Both TCP applications succeeded locally using the same test credential arrangement. The signed, PostgreSQL and 52-week gates require the new exact hosted rerun. No application or schema change in this checkpoint.
+
+## 2026-12-04 — A3 deterministic venue-reserve fixture
+
+A local full PostgreSQL sweep passed 274 cases and failed the venue-reserve regression when the fixture deleted another generated show’s booked venue. Removing the peer alone showed a second sensitivity, where a randomly chosen market could make the larger arena a rational upgrade. The regression now gives the same cash-rich Independent a single original 1,100-seat home venue, then adds the same 11,000-seat, $46,000 arena after scheduling. The published downside policy and strict original venue assertion remain intact. Fifteen independent focused runs passed. No application or settlement change. Retain the earlier 156-week and matched workload evidence.
