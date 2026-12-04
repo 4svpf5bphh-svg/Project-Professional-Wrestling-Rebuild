@@ -19,7 +19,7 @@ The signed Business timeout was reproduced on After the Bell in the spoiler-free
 
 ## Final integrated gate
 
-Local signed journeys, both 156-week replays, matched workload, media, fresh/repeat/populated migrations and focused PostgreSQL checks passed. The draft PR records the exact-head hosted CI and its signed artifacts. Keep owner and ChatGPT acceptance open until independent review. [Draft PR #166](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/166)
+Local signed journeys, both 156-week replays, matched workload, media, fresh/repeat/populated migrations and focused PostgreSQL checks passed. The draft PR records the exact-head hosted CI and its signed artifacts. Run 47376165526 passed browser and unit checks and identified a missing disposable PostgreSQL credential on the 0217 workflow step. The corrected gate applies and replays the same migration. Keep owner and ChatGPT acceptance open until independent review. [Draft PR #166](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/166)
 
 - [x] Local test and calibration evidence covers both signed humans, AI and completed events, 156-week replays, old histories and entitlements, and fresh/repeat/populated migration rehearsal. Verified booking interactions, Neon proxies, bundles, zero provider requests in signed journeys, and signed responsive layouts. Physical iPhone/Safari, live AI quality and billed usage remain for separate verification.
 - [x] Checklists, CURRENT, DEVELOPMENT-LOG, CALIBRATION and the draft PR record the candidate, evidence, migration state and storage decision. The PR carries the exact head and authoritative hosted check.

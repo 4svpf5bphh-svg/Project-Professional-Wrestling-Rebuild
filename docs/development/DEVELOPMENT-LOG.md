@@ -732,3 +732,7 @@ The four-width certified PPV inspection at `a219e4d6` exposed a faint custom tit
 ## 2026-12-04 — A3 complete local signed sweep
 
 The signed World Freshness route still looked for the old Finances button on Business overview. It now opens the Finances & Accounts link and still proves the same-document transition, one revision probe and one business read, warm-cache reuse, protected unsaved edits, cross-owner denial and zero idle requests. Behind the Curtain now waits for the travel decision’s committed response before the other manager challenges an unrelated availability restriction. The test still requires its original rejected booking response and the certified fine and faction consequences. All 25 signed invocations passed locally across disposable migrated PostgreSQL fixtures. This checkpoint changes the two tests and documentation. Rebuild and Genesis checks must confirm the same final head.
+
+## 2026-12-04 — A3 hosted migration step correction
+
+Exact rebuild run 47376165526 passed 482 browser cases with 26 scoped skips and passed the unit suite. The new 0217 step then halted with `fe_sendauth: no password supplied`. Add the existing disposable `PGPASSWORD` setting at the step boundary and retain both migration executions. Both TCP applications succeeded locally using the same test credential arrangement. The signed, PostgreSQL and 52-week gates require the new exact hosted rerun. No application or schema change in this checkpoint.
