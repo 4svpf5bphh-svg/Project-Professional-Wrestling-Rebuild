@@ -1,4 +1,4 @@
-import {AUDIENCE_REASONS,AUDIENCE_TASTES,type AudienceResponse} from "./audience-reaction.js";
+import {AUDIENCE_REASONS,AUDIENCE_TASTES,PERFORMER_REACTIONS,type AudienceResponse} from "./audience-reaction.js";
 
 /** Immutable, server-authored show resolution receipt contract.
  * Pure validation only. Persistence and World Lock checks belong to a later
@@ -28,7 +28,10 @@ const id=(s:string)=>typeof s==="string"&&s.trim().length>0&&s.length<=200;
 function validReaction(r:AudienceResponse|undefined):boolean{
  return r===undefined||!!r&&AUDIENCE_TASTES.includes(r.taste)&&AUDIENCE_REASONS.includes(r.reason)&&
   score(r.investment)&&(r.supportedUnderdogIds===undefined||
-   Array.isArray(r.supportedUnderdogIds)&&r.supportedUnderdogIds.length<=30&&r.supportedUnderdogIds.every(id));
+   Array.isArray(r.supportedUnderdogIds)&&r.supportedUnderdogIds.length<=30&&r.supportedUnderdogIds.every(id))&&
+  (r.performers===undefined||Array.isArray(r.performers)&&r.performers.length<=40&&
+   r.performers.every(p=>p&&id(p.personId)&&PERFORMER_REACTIONS.includes(p.kind))&&
+   new Set(r.performers.map(p=>p.personId)).size===r.performers.length);
 }
 export function validateCompletedShowReceipt(r:CompletedShowReceipt):CompletedShowReceipt{
  if(!id(r.worldId)||!id(r.promotionId)||!id(r.showId)||!id(r.resolutionId)||

@@ -8,6 +8,9 @@ export interface SegmentPerformerContext {
  /** Live crowd connection; legacy input without it uses popularity. */
  overness?:number;
  gimmickReception?:number;
+ recognition?:number;
+ alignment?:string|null;
+ localFollowing?:number|null;
 }
 export interface SegmentCrowdContext {
  segment:AuthoredSegment;performers:readonly SegmentPerformerContext[];
@@ -15,6 +18,11 @@ export interface SegmentCrowdContext {
 }
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 const round1=(n:number)=>Math.round(n*10)/10;
+export function onScreenSegmentPeople(segment:AuthoredSegment):string[]{
+ const absentTarget=segment.targetPresence==="MENTIONED"||
+  (segment.targetPresence===undefined&&["PROMO","INTERVIEW","CHALLENGE"].includes(segment.kind));
+ return [...segment.actorIds,...(absentTarget?[]:segment.targetIds)];
+}
 const baseByKind:Record<AuthoredSegment["kind"],number>={
  PROMO:2,INTERVIEW:2,CONFRONTATION:4,CHALLENGE:3,CELEBRATION:2,
  ATTACK:3,INTERRUPTION:3,RESCUE:4,POST_MATCH_ASSAULT:4,TURN:4,CONTRACT_SIGNING:2,INTERFERENCE:2,
@@ -45,11 +53,7 @@ export function evaluateAuthoredSegmentCrowd(
    throw new Error("Invalid segment crowd context");
   // A named target in a solo PROMO may be mentioned, not present on camera.
   // Never count their star power or presentation as part of the segment.
-  const absentTarget=segment.targetPresence==="MENTIONED"||
-   (segment.targetPresence===undefined&&
-    ["PROMO","INTERVIEW","CHALLENGE"].includes(segment.kind));
-  const ids=[...segment.actorIds,
-   ...(absentTarget?[]:segment.targetIds)];
+  const ids=onScreenSegmentPeople(segment);
   if(ids.length===0||ids.some(id=>!performers.some(p=>p.personId===id)))
    throw new Error("Missing segment participant");
   const featured=performers.filter(p=>ids.includes(p.personId));

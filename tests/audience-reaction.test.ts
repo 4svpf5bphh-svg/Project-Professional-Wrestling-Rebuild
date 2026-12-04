@@ -44,6 +44,25 @@ test("a heel's cheat can create heat and give the losing underdog overness",()=>
  assert.deepEqual(match.winnerIds,["heel"]);
 });
 
+test("the same booked win can earn cheers or lose the crowd without changing alignment or finish",()=>{
+ const heel={id:"heel",popularity:62,recognition:65,stage:"PRIME",alignment:"HEEL",gimmickReception:69};
+ const face={id:"face",popularity:43,recognition:44,stage:"PROSPECT",alignment:"FACE"};
+ const match={...dramatic,mainEvent:true,winnerIds:[heel.id],talent:[heel,face]};
+ const strong=reactToShowCard(territory,[{...match,crowd:83,execution:82}])[0]!;
+ const flat=reactToShowCard(territory,[{...match,crowd:39,execution:55}])[0]!;
+ assert.deepEqual(strong.response.performers,[{personId:"heel",kind:"HEEL_CHEERS"},{personId:"face",kind:"RALLY"}]);
+ assert.deepEqual(flat.response.performers,[{personId:"heel",kind:"PUSHBACK"}]);
+ const gains=(result:typeof strong)=>deriveCertifiedOvernessChanges([{
+  slotId:"main",personIds:[heel.id,face.id],winnerIds:match.winnerIds,
+  crowdResponse:result.crowd,ratingStars:3,audienceReaction:result.response,
+  supportedUnderdogIds:result.response.supportedUnderdogIds,
+ }],[]);
+ assert.ok(gains(strong)[0]!.overnessDelta>gains(strong)[1]!.overnessDelta);
+ assert.ok(gains(flat)[1]!.overnessDelta<gains(flat)[0]!.overnessDelta);
+ assert.equal(heel.alignment,"HEEL");
+ assert.deepEqual(match.winnerIds,["heel"]);
+});
+
 test("an older direction is reported as indirect speech and action cues are unquoted",()=>{
  const names=new Map([["deadman","The Undertaker"],["rival","William Regal"]]);
  const promo=reportAngleSequenceStep({action:"SPEAK",by:"deadman",

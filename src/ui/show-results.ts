@@ -2,7 +2,7 @@ import {AFTER_BELL} from "../domain/booking-psychology.js";
 import {GORILLA_AUDIBLE_LABELS} from "../domain/gorilla-position.js";
 import {formatTvRating} from "../domain/commercial-offers.js";
 import {tvAudienceContext} from "../domain/show-audience.js";
-import {audienceResponseNote,audienceTasteLabel} from "../domain/audience-reaction.js";
+import {audienceResponseNote,audienceTasteLabel,performerCrowdNote} from "../domain/audience-reaction.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 import {cinematicOffer,type CinematicScope} from "./cinematic-player.js";
 import {arenaPulseArt} from "./arena-pulse-media.js";
@@ -585,6 +585,11 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    append(body,node("p","ppw-ringside-audience-note",audienceResponseNote(response)),
     node("small","ppw-ringside-investment",(response.investment>=70?"Strong":
      response.investment>=52?"Steady":"Low")+" crowd investment"));
+   for(const reaction of (response.performers??[]).slice(0,2)){
+    const person=entry.performerIdentities?.find(p=>p.personId===reaction.personId);
+    if(person)append(body,node("p","ppw-ringside-audience-note",
+     person.ringName+" · "+performerCrowdNote(reaction.kind)));
+   }
   }
   // The narrative already tells the authenticated, ordered angle script.
   // Do not show a second, mechanical on-screen moments panel.

@@ -148,3 +148,11 @@ The released signed two-manager test uses `PPW_M8_APP_ROOT` pointing to the rele
 The National office ended Week 2 at $1,515,935. Each TV show earned $41,984 and the PPV earned $136,056 net. The Independent office ended at $111,028 after $13,996 in event losses per show. Both signed finance views displayed their certified cash. All five show receipts reconciled. The case passed with zero skips and zero provider requests. [Signed fixture data](evidence/released-signed-two-manager.json)
 
 The same signed test also passed on the A1 application with the same 10 taps and one selection per show, five reconciled receipts, equal Independent cash and a $2,996 higher National ending balance from the PPV. The five candidate task times ranged from 3.25 to 4.02 seconds in this single run. The test records achieved values and verifies reconciliation without pinning stochastic output.
+
+## LW2.1 certified performer reactions
+
+The same authored winner and heel alignment produced cheers for a strong clean performance and pushback for a flat main-event push. The supported face earned more overness in defeat than the winning heel. Existing same-show best/worst bounds apply, and named off-screen targets do not earn appearance credit. Initial reaction thresholds include 69 crowd response, 54 investment and 68 execution for a strong connection, with pushback reserved for featured clean wins with raw crowd below 55 and investment below 53. These are provisional inputs for combined LW3 calibration.
+
+The PostgreSQL tests for certified overness, legacy scoring, completed results and the World resolution journey passed seven cases without skips on a fresh local schema through 0211. Scoring adds fields to an existing segment lookup and evidence to the already-certified receipt. It adds zero statements, result rows or writes on the affected paths. The 38 focused audience, overness, show assembly, segment and road-agent cases passed. No season baseline was repeated.
+
+Ten focused 390 px Chromium Results cases passed with a synthetic signed-route fixture across TV, PPV and five skins. They exercise the individual reaction note, contrast, exact finish and existing request count. The remainder of the Results spec was still running at the checkpoint. Signed server-backed mobile evidence remains due for the complete LW2.1 feature.

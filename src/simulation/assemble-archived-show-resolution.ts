@@ -6,7 +6,7 @@ import type {previewArchivedShowMatchScores}
  from "../db/legacy-match-scoring.js";
 import {deriveArchivedMatchEvidence}
  from "./derive-archived-match-evidence.js";
-import {evaluateAuthoredSegmentCrowd,type SegmentCrowdContext}
+import {evaluateAuthoredSegmentCrowd,onScreenSegmentPeople,type SegmentCrowdContext}
  from "./legacy/segment-crowd.js";
 import {validateCompletedShowReceipt,type CompletedShowReceipt}
  from "../domain/completed-show-receipt.js";
@@ -65,17 +65,26 @@ export function assembleArchivedShowResolution(
     progressed:x.memory?.progressed,
     pacingReason:pacing.get(m.matchId)?.pacingReason??null,
     duration:projection.projections[index]!.score.actualLengthMinutes,
+    execution:projection.projections[index]!.score.executionQuality,
+    intent:(x.payload as {intent?:string}).intent,
     certifiedPacing:pacing.has(m.matchId),certifiedFinish:finishes.has(m.matchId),
     finishModifier:finishes.get(m.matchId)?.modifier,
     dirty:m.actualFinish==="FOREIGN_OBJECT"||m.actualFinish==="PROTECTED_FINISH",
     winnerIds:x.sides.find(s=>s.id===m.actualWinnerSide)?.people,talent:x.talent};
   }),
   ...scoredSegments.map((result,index):CrowdBeat=>{
-   const {segment,storylineHeat,earnedFinale}=segments[index]!;
+   const {segment,performers,storylineHeat,earnedFinale,repetitionCount}=segments[index]!;
    const payoff=earnedFinale&&result.crowdResponse>=67&&result.ratingStars>=3?2.5:0;
+   const onScreen=new Set(onScreenSegmentPeople(segment));
+   const talent=result.outcome==="HAPPENS"?performers.filter(p=>onScreen.has(p.personId)).map(p=>({
+    id:p.personId,popularity:p.popularity,recognition:p.recognition??p.popularity,
+    stage:null,alignment:p.alignment??null,gimmickReception:p.gimmickReception,
+    localFollowing:p.localFollowing,
+   })):[];
    return {crowd:result.crowdResponse,payoff,position:result.position,kind:"SEGMENT",technical:20,
     spectacle:["ATTACK","POST_MATCH_ASSAULT","INTERFERENCE"].includes(segment.kind)?72:32,
     story:result.outcome==="HAPPENS"?75:35,strength:50,heat:storylineHeat,
+    execution:result.ratingStars*20,repetition:repetitionCount*9,talent,
     progressed:segment.kind==="TURN"&&result.outcome==="HAPPENS"};
   }),
  ]).map(r=>[r.position,r]):[]);

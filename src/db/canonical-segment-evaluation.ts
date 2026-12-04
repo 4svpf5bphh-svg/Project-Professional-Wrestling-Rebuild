@@ -125,12 +125,18 @@ export async function readCanonicalSegmentContextsInTransaction(
    group.push(link);linked.set(link.slot_id,group);
   }
   const people=await tx.query<{person_id:string;name:string;popularity:number|null;
-   presentation:number|null;momentum:number|null;overness:number|null;gimmick_reception:number|null}>(
-   "SELECT person_id,name,popularity,presentation,momentum,"+
-    "COALESCE(overness,COALESCE(popularity,50)*0.55+"+
-    "COALESCE(momentum,50)*0.45) AS overness,gimmick_reception FROM ppw_people "+
-    "WHERE world_id=$1 AND person_id=ANY($2::text[])",
-   [scope.worldId,[...allIds]]);
+   presentation:number|null;momentum:number|null;recognition:number|null;alignment:string|null;
+   overness:number|null;gimmick_reception:number|null}>(`
+   SELECT p.person_id,p.name,p.popularity,p.presentation,p.momentum,p.recognition,
+    coalesce(a.alignment,p.default_alignment) AS alignment,
+    coalesce(p.overness,coalesce(p.popularity,50)*0.55+
+    coalesce(p.momentum,50)*0.45) AS overness,p.gimmick_reception
+   FROM ppw_people p LEFT JOIN ppw_promotion_wrestler_alignments a
+    ON (a.world_id,a.promotion_id,a.person_id)=(p.world_id,$3,p.person_id)
+    AND a.wrestler_approved AND a.approval_receipt_id IS NOT NULL
+    AND $4 BETWEEN a.starts_week_index AND a.expires_week_index
+   WHERE p.world_id=$1 AND p.person_id=ANY($2::text[])`,
+   [scope.worldId,[...allIds],scope.promotionId,(scope.year-1)*52+scope.week-1]);
   if(people.length!==allIds.size)throw new Error("Missing canonical segment performer");
   const byId=new Map(people.map(p=>[p.person_id,p]));
   return segments.map(segment=>({
@@ -141,7 +147,7 @@ export async function readCanonicalSegmentContextsInTransaction(
      throw new Error("Missing segment performer scoring context");
     return {personId:id,name:p.name,popularity:p.popularity,
      presentation:p.presentation,momentum:p.momentum,overness:p.overness??50,
-     gimmickReception:p.gimmick_reception??50};
+     gimmickReception:p.gimmick_reception??50,recognition:p.recognition??p.popularity,alignment:p.alignment};
    }),
    // Unknown historical heat remains neutral; known active heat and
    // repetition are not silently discarded.

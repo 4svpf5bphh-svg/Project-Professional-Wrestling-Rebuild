@@ -5,7 +5,7 @@
  * Multiple spots cannot stack overness credit. Gimmick reception keeps its
  * existing, separate show-level calculation.
  */
-import type {AudienceResponse} from "./audience-reaction.js";
+import type {AudienceResponse,PerformerReaction} from "./audience-reaction.js";
 
 export interface CertifiedOvernessMatch{
  slotId:string;personIds:readonly string[];
@@ -29,6 +29,9 @@ const validScore=(v:number,high:number)=>Number.isFinite(v)&&v>=0&&v<=high;
 const validIds=(ids:readonly string[],limit:number)=>Array.isArray(ids)&&
  ids.length>0&&ids.length<=limit&&ids.every(s=>typeof s==="string"&&!!s.trim()&&s.length<=200)&&
  new Set(ids).size===ids.length;
+const connectionChange:Record<PerformerReaction,number>={
+ RALLY:.8,HEEL_CHEERS:.55,PUSHBACK:-1.35,COOLING:-.65,CONNECTION:.4,
+};
 export function deriveCertifiedOvernessChanges(
  matches:readonly CertifiedOvernessMatch[],
  angles:readonly CertifiedOvernessAngle[],
@@ -41,12 +44,14 @@ export function deriveCertifiedOvernessChanges(
  const earn=(id:string,overness:number,gimmick:number,
   beat:CertifiedOvernessMatch|CertifiedOvernessAngle,exposure=1)=>{
   const s=totals.get(id)??{best:0,worst:0,standout:0,stale:0,bestCharacter:0,worstCharacter:0};
-  s.best=Math.max(s.best,overness);
-  s.worst=Math.min(s.worst,overness);
-  s.bestCharacter=Math.max(s.bestCharacter,gimmick);
-  s.worstCharacter=Math.min(s.worstCharacter,gimmick);
   const audience=beat.audienceReaction;
-  if(audience?.reason==="FAMILIAR"){
+  const signal=audience?.performers?.find(p=>p.personId===id)?.kind;
+  const adjustment=signal?connectionChange[signal]*exposure:0;
+  s.best=Math.max(s.best,overness+adjustment);
+  s.worst=Math.min(s.worst,overness+adjustment);
+  s.bestCharacter=Math.max(s.bestCharacter,gimmick+adjustment*.45);
+  s.worstCharacter=Math.min(s.worstCharacter,gimmick+adjustment*.45);
+  if(audience&&(audience.reason==="FAMILIAR"||signal==="COOLING")){
    // A familiar pairing that still holds the audience's interest keeps its connection.
    const cooling=clamp(Math.max((83-beat.crowdResponse)/30,(63-audience.investment)/30),0,1);
    s.stale=Math.max(s.stale,cooling*exposure);
@@ -76,7 +81,7 @@ export function deriveCertifiedOvernessChanges(
    (m.ratingStars-2.5)*0.25,-2,2.8);
   for(const id of m.personIds)
    earn(id,contribution+(m.winnerIds?.includes(id)?0.18:0)+
-    (m.supportedUnderdogIds?.includes(id)?0.8:0),
+    (m.supportedUnderdogIds?.includes(id)&&!m.audienceReaction?.performers?.some(p=>p.personId===id)?0.8:0),
     contribution*0.48,m);
  }
  for(const a of angles){
@@ -103,7 +108,7 @@ export function deriveCertifiedOvernessChanges(
  if(totals.size>400)throw new Error("Too many earned overness identities");
  return [...totals].sort(([a],[b])=>a.localeCompare(b)).map(([personId,s])=>{
   return {personId,
-   overnessDelta:round2(s.best+s.worst),
+   overnessDelta:round2(clamp(s.best+s.worst,-3.5,3.5)),
    gimmickDelta:round2(clamp(s.bestCharacter+s.worstCharacter,-3,3.5)),
    standout:round2(s.standout),staleCooling:round2(s.stale)};
  });

@@ -186,7 +186,7 @@ export async function resolveCanonicalShow(
       supportedUnderdogIds:m.audienceReaction?.supportedUnderdogIds,
       ...(winners.length?{winnerIds:winners}:{})};
     }),
-    receipt.segments.map(s=>{
+    receipt.segments.filter(s=>s.outcome!=="REFUSED").map(s=>{
      const booked=segments.find(x=>x.segment.slotId===s.slotId)?.segment;
      if(!booked)throw new Error("Certified overness segment missing booking");
      return {slotId:s.slotId,actorIds:booked.actorIds,

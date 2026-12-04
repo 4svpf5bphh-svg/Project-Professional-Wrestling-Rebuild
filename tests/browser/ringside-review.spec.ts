@@ -21,6 +21,8 @@ const show={showId:"omega-night",showName:"Dynamite",bookingClass:"REGULAR",
      [{personId:"joe",name:"Samoa Joe"}]],winnerNames:["Kenny Omega"],
     championshipContested:false,isMainEvent:true},
    fallout:{ratingStars:4.5,actualMinutes:18,injuries:[],eliminations:[]},
+   audienceReaction:{taste:"TECHNIQUE",reason:"STYLE_FIT",investment:77,
+    performers:[{personId:"omega",kind:"HEEL_CHEERS"}]},
    performerIdentities:[{personId:"omega",ringName:"Kenny Omega",character:"The Cleaner",
     style:"ALL_ROUNDER",signatureMoves:["V-Trigger","Snap Dragon Suplex"],
     finishingMoves:["One Winged Angel"],source:"WORLD_RECORD"}]},
@@ -102,6 +104,9 @@ for(const skin of [null,"TERRITORY_TV","FIGHT_NIGHT","UNDERGROUND_ZINE","RETRO_B
      await expect(story).toBeVisible();
      await expect(story).not.toHaveText("");
      await expect(angle).toBeVisible();
+     const cheers=report.getByText("Kenny Omega · The crowd cheered the villain's performance.",{exact:true});
+     await expect(cheers).toBeVisible();
+     expect.soft(await textContrast(cheers),"individual crowd reaction").toBeGreaterThanOrEqual(4.5);
      expect.soft(await textContrast(story),"fallback match narrative").toBeGreaterThanOrEqual(4.5);
      expect.soft(await textContrast(angle),"fallback segment narrative").toBeGreaterThanOrEqual(4.5);
      expect.soft(await textContrast(editorialStatus),"article loading label").toBeGreaterThanOrEqual(4.5);
