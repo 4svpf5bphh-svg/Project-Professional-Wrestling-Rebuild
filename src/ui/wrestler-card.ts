@@ -6,7 +6,7 @@ import {estimateWrestlerFans,compactFanEstimate,wrestlerSpotlightTrait}
  */
 export interface WrestlerCardModel{
  personId:string;name:string;ringName?:string|null;
- division?:string|null;promotion?:string|null;status?:string|null;
+ managerOnly?:boolean;division?:string|null;promotion?:string|null;status?:string|null;
  alignment?:string|null;gimmickId?:string|null;primaryStyle?:string|null;
  signatureMove?:string|null;finisherMove?:string|null;
  popularity?:number|null;recognition?:number|null;momentum?:number|null;
@@ -56,7 +56,7 @@ export function createWrestlerCard(p:WrestlerCardModel,options:{
   typeof p.fatigue==="number"?"Fatigue "+Math.round(p.fatigue):null,
  ].filter(Boolean).join(" · "):"";
  root.setAttribute("aria-label",(p.ringName||p.name)+
-  (p.division?" · "+wrestlerLabel(p.division):"")+
+  (p.managerOnly?" · Wrestling manager":p.division?" · "+wrestlerLabel(p.division):"")+
   (p.alignment?" · "+wrestlerLabel(p.alignment):"")+
   (p.championships?.length?" · Current champion: "+p.championships.join(", "):"")+
   (options.label?" · "+options.label:"")+(condition?" · "+condition:""));
@@ -78,7 +78,7 @@ export function createWrestlerCard(p:WrestlerCardModel,options:{
  }
  const copy=document.createElement("span");copy.className="ppw-wrestler-copy";
  const badges=span("ppw-wrestler-badges","");
- const divisionBadge=span("ppw-wrestler-division",p.division==="WOMEN"?
+ const divisionBadge=span("ppw-wrestler-division",p.managerOnly?"MANAGER":p.division==="WOMEN"?
   "WOMEN":p.division==="MEN"?"MEN":"ROSTER");
  divisionBadge.dataset.division=p.division??"UNKNOWN";badges.append(divisionBadge);
  if(p.alignment){

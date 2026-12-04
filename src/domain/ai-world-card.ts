@@ -72,21 +72,24 @@ const isStat=(x:number)=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=100;
 const best=(a:AiRosterCandidate,b:AiRosterCandidate)=>
  rank(b)-rank(a)||a.personId.localeCompare(b.personId,"en");
 
+export type AiScreenGuide=Pick<AiRosterCandidate,"personId"|"contractId"|"presentation"|"matchCraft"|
+ "recognition"|"managedClients"|"screenManagerId"|"ownContract"> & {managerOnly?:true};
 export function chooseAiManagedPromo(input:{seed:string;promotionId:string;weekIndex:number;
- matches:readonly AiCardMatch[];roster:readonly AiRosterCandidate[]}){
+ matches:readonly AiCardMatch[];roster:readonly AiRosterCandidate[];dedicated?:readonly AiScreenGuide[]}){
  // Group by promotion and week so a biweekly calendar gets opportunities too.
  const draw=deterministicSeedFromText(`${input.seed}:${input.promotionId}:${input.weekIndex}:managed-promo`);
  if(draw%4!==0)return null;
  const matchByPerson=new Map(input.matches.flatMap((match,index)=>match.participants.map(person=>
   [person.personId,{index,contractId:person.contractId}] as const)));
  const cast=input.roster.filter(person=>person.ownContract&&matchByPerson.get(person.personId)?.contractId===person.contractId);
- const guides=cast.filter(guide=>guide.presentation>=78&&guide.recognition>=48)
+ const guides=[...cast,...input.dedicated??[]].filter(guide=>guide.ownContract&&guide.presentation>=78&&guide.recognition>=48)
   .sort((a,b)=>(b.presentation+b.matchCraft*.3)-(a.presentation+a.matchCraft*.3)||a.personId.localeCompare(b.personId,"en"));
  const clients=cast.filter(person=>person.presentation<=78&&person.momentum>=43)
   .sort((a,b)=>Number(Boolean(b.screenManagerId))-Number(Boolean(a.screenManagerId))||
    b.momentum-a.momentum||a.personId.localeCompare(b.personId,"en"));
  for(const client of clients){
-  const guide=guides.find(person=>matchByPerson.get(person.personId)!.index!==matchByPerson.get(client.personId)!.index&&
+  const guide=guides.find(person=>person.personId!==client.personId&&
+   matchByPerson.get(person.personId)?.index!==matchByPerson.get(client.personId)!.index&&
    person.presentation-client.presentation>=10&&(client.screenManagerId?client.screenManagerId===person.personId:
     person.screenManagerId!==client.personId&&(person.managedClients??0)<3));
   if(!guide)continue;

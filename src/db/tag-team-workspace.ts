@@ -40,7 +40,7 @@ export async function readTagTeamWorkspace(pool:TransactionPool,who:Scope){
     "p.momentum,p.in_ring_quality,p.match_craft,p.presentation,",
     "p.default_alignment,p.portable_gimmick_id FROM ppw_people p",
    "JOIN ppw_contracts c ON c.world_id=p.world_id AND c.person_id=p.person_id",
-   "WHERE p.world_id=$1 AND c.promotion_id=$2 AND p.status='ACTIVE'",
+   "WHERE p.world_id=$1 AND c.promotion_id=$2 AND p.status='ACTIVE' AND NOT p.manager_only",
    "AND c.status='SIGNED' AND c.start_week_index<=$3",
    "AND c.expires_week_index>=$3",
    "ORDER BY p.name,p.person_id,p.booking_division LIMIT 501"

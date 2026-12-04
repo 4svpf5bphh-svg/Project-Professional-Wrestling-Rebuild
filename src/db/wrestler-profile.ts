@@ -54,6 +54,7 @@ type BookingPromiseContext={id:string;decision:string;status:string;title:string
 type RecentAchievement={showName:string;year:number;week:number;stars:number|null;
  title:string|null;titleChanged:boolean};
 type ProfilePerson=Person&CareerProjectProfile&{
+ manager_only:boolean;wrestling_manager_skill:number|null;
  match_following:number;segment_following:number;
  merchandise_leverage:number|null;merchandise_sales:string|null;
  character_manager:{personId:string;name:string;available:boolean}|null;
@@ -79,7 +80,7 @@ const authorised=async(tx:SqlRows,s:ProfileScope)=>{
  return {...row[0]!,currentWeekIndex:week(row[0]!.year,row[0]!.week)};
 };
 const personSql=(includeDossier=false)=>String.raw`
- SELECT p.person_id,p.name,p.status,p.booking_division,p.career_stage,
+ SELECT p.person_id,p.name,p.status,p.booking_division,p.manager_only,p.wrestling_manager_skill,p.career_stage,
   p.biological_age,p.career_experience,p.development_aptitude,p.generated_talent,p.debut_week_index,
   p.popularity,p.recognition,p.momentum,
   COALESCE(p.overness,COALESCE(p.popularity,50)*0.55+
@@ -356,6 +357,7 @@ export async function readWrestlerProfile(pool:TransactionPool,s:ProfileScope){
    WHERE world_id=$1 AND person_id=$2 ORDER BY revision DESC LIMIT 11`,
    [s.worldId,s.personId]);
   return {personId:p.person_id,name:p.name,division:p.booking_division,
+   ...(p.wrestling_manager_skill!==null?{managerOnly:p.manager_only,managerSkill:p.wrestling_manager_skill}:{}),
    championships:normaliseCurrentTitles(p.championship_titles),
    status:p.status,careerStage:p.career_stage,
    biologicalAge:p.biological_age,careerExperience:p.career_experience,

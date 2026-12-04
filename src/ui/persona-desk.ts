@@ -115,7 +115,7 @@ export function mountPersonaDesk(root:HTMLElement,
  let inboxFiltersOpen=initialInboxFilter==="UNREAD";
  let inboxSearch="",peopleSearch="";
  let peopleLimit=24;
- let peopleKind:"ALL"|"WRESTLERS"|"STAFF"="ALL";
+ let peopleKind:"ALL"|"ROSTER"|"STAFF"="ALL";
  let peopleFocus:string|undefined;
  let threadFromPeople=false;
  let directoryStaffId:string|undefined;
@@ -172,7 +172,7 @@ export function mountPersonaDesk(root:HTMLElement,
   const coaches=new Map((office.worldMessages??[]).filter(mail=>mail.senderStaffId&&
    (mail.kind==="SCOUT"||mail.kind==="STAFF")).map(mail=>[mail.senderStaffId!,mail.id] as const).reverse());
   const wrestlers=office.roster.filter(contact=>contact.isCurrent!==false).map(contact=>({
-   id:contact.personId,name:contact.name,kind:"WRESTLERS",role:"Wrestler",
+   id:contact.personId,name:contact.name,kind:"ROSTER",role:contact.managerOnly?"Wrestling manager":"Wrestler",
    detail:contact.latestIncoming?.archived?"Archived conversation":
     contact.latestIncoming||contact.lastMessage?"Conversation":"No messages yet",
    open:()=>{
@@ -212,7 +212,7 @@ export function mountPersonaDesk(root:HTMLElement,
     people.length?"No people match your search.":"No contracted wrestlers or employed staff yet.";
    more.hidden=results.length<=peopleLimit;
   }
-  for(const [kind,label] of [["ALL","All"],["WRESTLERS","Wrestlers"],["STAFF","Staff"]] as const){
+  for(const [kind,label] of [["ALL","All"],["ROSTER","Roster"],["STAFF","Staff"]] as const){
    const filter=button(label,()=>{
     peopleKind=kind;peopleLimit=24;
     for(const control of filters.querySelectorAll("button"))

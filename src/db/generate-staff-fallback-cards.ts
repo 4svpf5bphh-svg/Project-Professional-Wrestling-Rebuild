@@ -14,7 +14,7 @@ import {readWorldAiBookingContext} from "./ai-booking-context.js";
 import {crowdFollowingSql} from "./crowd-following.js";
 import {characterManagerScene} from "../domain/character-managers.js";
 import {characterManagerRights,maxManagerClients} from "./character-managers.js";
-import {chooseAiManagedPromo,chooseAiTelevisionCard,chooseAiWorldCard,chooseAiTitleChallenger,type AiRosterCandidate,type AiCardMatch,type AiCardInput} from "../domain/ai-world-card.js";
+import {chooseAiManagedPromo,chooseAiTelevisionCard,chooseAiWorldCard,chooseAiTitleChallenger,type AiRosterCandidate,type AiScreenGuide,type AiCardMatch,type AiCardInput} from "../domain/ai-world-card.js";
 import {aiPromotionStrategy} from "../domain/ai-promotion-strategy.js";
 import {aiTagPairKey,planAiProgrammeBeat,startAiProgramme,type AiProgramme,type AiProgrammeAngle} from "../domain/ai-programmes.js";
 import type {ProgrammePayoff} from "../domain/programme-finales.js";
@@ -39,7 +39,7 @@ type Delegated={
 };
 type SignedCandidate={
   promotion_id:string;person_id:string;contract_id:string;
-  booking_division:"MEN"|"WOMEN";weekly_service_capacity:number|null;
+  booking_division:"MEN"|"WOMEN"|null;manager_only:boolean;weekly_service_capacity:number|null;
   momentum:number|null;recognition:number|null;popularity:number|null;
   presentation:number|null;match_craft:number|null;
   remaining_dates:number|null;expires_week_index:number;appearance_fee:number;
@@ -222,7 +222,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       const candidates=await tx.query<SignedCandidate>(
         `SELECT booking.promotion_id,c.person_id,c.contract_id,p.booking_division,
                 p.weekly_service_capacity,p.momentum,p.recognition,p.popularity,
-                p.presentation,p.match_craft,c.remaining_dates,c.expires_week_index,
+                p.presentation,COALESCE(p.wrestling_manager_skill,p.match_craft) AS match_craft,p.manager_only,c.remaining_dates,c.expires_week_index,
                 p.status AS person_status,p.career_stage,c.appearance_fee::float8,
                 ${crowdFollowingSql("fan","$3")} AS local_following,c.promotion_id=booking.promotion_id AS own_contract,
                 pair.manager_id AS screen_manager_id,managers.clients AS managed_clients
@@ -246,7 +246,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             AND c.status='SIGNED' AND c.expires_week_index >= $3
             AND c.start_week_index <= $3
             AND (c.remaining_dates>0 OR (c.family='EXCLUSIVE' AND c.remaining_dates IS NULL))
-            AND p.status IN ('ACTIVE','INJURED') AND p.booking_division IS NOT NULL
+            AND p.status IN ('ACTIVE','INJURED') AND (p.booking_division IS NOT NULL OR p.manager_only)
             AND NOT ${incidentRestrictedSql("p.world_id","p.person_id","$3")}
             AND NOT EXISTS (SELECT 1 FROM ppw_contracts x
                  WHERE x.world_id=c.world_id AND x.person_id=c.person_id
@@ -259,8 +259,17 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       if(candidates.length>10000)throw new Error("Staff roster eligibility batch too large");
       const byPromotion=new Map<string,StaffWrestlerCandidate[]>();
       const aiRoster=new Map<string,AiRosterCandidate[]>();
+      const dedicatedManagers=new Map<string,SignedCandidate[]>();
       const injuredByPromotion=new Map<string,Set<string>>();
       for(const c of candidates){
+        if(c.manager_only){
+          if(c.person_status==="ACTIVE"&&c.own_contract&&c.presentation!==null&&c.recognition!==null&&c.match_craft!==null){
+            const managers=dedicatedManagers.get(c.promotion_id)??[];
+            managers.push(c);dedicatedManagers.set(c.promotion_id,managers);
+          }
+          continue;
+        }
+        if(!c.booking_division)continue;
         if(c.person_status==="INJURED"){
           const injured=injuredByPromotion.get(c.promotion_id)??new Set<string>();
           injured.add(c.person_id);
@@ -357,7 +366,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       const unavailableAi=new Set<string>();
       const contractBalances=new Map(candidates.map(c=>[c.contract_id,c.remaining_dates]));
       const reservedDates=before.reservedContractDates;
-      const hasDate=(p:StaffWrestlerCandidate)=>{
+      const hasDate=(p:{contractId:string})=>{
         const balance=contractBalances.get(p.contractId);
         return balance===null||(balance!==undefined&&balance>(reservedDates.get(p.contractId)??0));
       };
@@ -677,8 +686,21 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             continue;
           }
           const main=card.matches[card.matches.length-1]!;
+          const managerRoster=dedicatedManagers.get(promotionId)??[];
+          const matchFees=managerRoster.length&&d.appearance_room!==null?
+           [...new Set(card.matches.flatMap(m=>m.participants.map(p=>p.contractId)))]
+            .reduce((sum,id)=>sum+(eligible.find(p=>p.contractId===id)?.appearanceFee??0),0):0;
+          const dedicated:AiScreenGuide[]=managerRoster.flatMap(guide=>{
+           const bookedShows=booked.filter(show=>show.personIds.includes(guide.person_id));
+           if(!hasDate({contractId:guide.contract_id})||bookedShows.some(show=>show.day===card.schedule.day)||
+            bookedShows.length>=(guide.weekly_service_capacity??1)||
+            (d.appearance_room!==null&&guide.appearance_fee>Math.max(0,d.appearance_room-matchFees)))return [];
+           return [{personId:guide.person_id,contractId:guide.contract_id,presentation:guide.presentation!,
+            matchCraft:guide.match_craft!,recognition:guide.recognition!,managedClients:guide.managed_clients??0,
+            ownContract:true,managerOnly:true}];
+          });
           const managedPromo=(!card.angle&&!card.incidentPromo)?chooseAiManagedPromo({
-           seed:String(worlds[0]!.seed),promotionId,weekIndex,matches:card.matches,roster:eligible,
+           seed:String(worlds[0]!.seed),promotionId,weekIndex,matches:card.matches,roster:eligible,dedicated,
           })??undefined:undefined;
           generated.push({promotionId,showId,day:card.schedule.day,
             venueId:card.schedule.venueId,participants:main.participants,
@@ -687,6 +709,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             managedPromo,bookingClass:"REGULAR",
             eventType,importance,seriesId:tv?.seriesId??null,showName:tv?.name??null});
           const performers=registerCreative(promotionId,card);
+          performers.push(...managedPromo?.scene.participants??[]);
           reserveDates(performers);
           booked.push({showId,day:card.schedule.day,venueId:card.schedule.venueId,
             personIds:performers.map(p=>p.personId)});

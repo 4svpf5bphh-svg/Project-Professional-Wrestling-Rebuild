@@ -16,6 +16,7 @@ export interface PrimeLegend {
  alignment:"FACE"|"HEEL"|"TWEENER";signature:string;finisher:string;
  recognition:number;popularity:number;ring:number;craft:number;presentation:number;
  stamina:number;safety:number;
+ managerOnly?:true;managerSkill?:number;
 }
 export interface LegendDefinition {
  id:string;name:string;tier:LegendTier;division:LegendDivision;

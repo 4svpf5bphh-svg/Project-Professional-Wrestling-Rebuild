@@ -67,9 +67,9 @@ function moves(p:PrimeLegend){
   p.style==="LUCHA"?"AERIAL":p.style==="TECHNICAL"?"GRAPPLE":
   p.style==="SUBMISSION"?"SUBMISSION":p.style==="STRIKER"?"STRIKE":"OTHER";
  return validatePortablePersona({
-  personaName:p.name,gimmickId:p.gimmickId,primaryStyle:p.style,
-  secondaryStyle:null,signatureMoves:[{name:p.signature,category,source:"VERIFIED"}],
-  finishingMoves:[{name:p.finisher,category,source:"VERIFIED"}],source:"CURATED"
+  personaName:p.name,gimmickId:p.gimmickId,primaryStyle:p.managerOnly?null:p.style,
+  secondaryStyle:null,signatureMoves:p.managerOnly?[]:[{name:p.signature,category,source:"VERIFIED"}],
+  finishingMoves:p.managerOnly?[]:[{name:p.finisher,category,source:"VERIFIED"}],source:"CURATED"
  },p.name);
 }
 const priorities={money:65,role:75,prestige:70,schedule:50,loyalty:55,exposure:60};
@@ -212,7 +212,8 @@ export async function settleCertifiedWorldLegends(
    id:"legend:"+legend.id+":"+i,
    name:p.name,age:p.age,ring:p.ring,craft:p.craft,
    recognition:p.recognition,popularity:p.popularity,presentation:p.presentation,
-   stamina:p.stamina,safety:p.safety,division:p.division,alignment:p.alignment,
+   stamina:p.stamina,safety:p.safety,division:p.managerOnly?null:p.division,alignment:p.alignment,
+   manager_only:p.managerOnly===true,manager_skill:p.managerSkill??null,
    gimmick:p.gimmickId,persona:moves(p),priorities
   }));
   const existing=await tx.query<{person_id:string}>(`
@@ -224,14 +225,14 @@ export async function settleCertifiedWorldLegends(
     biological_age,career_experience,development_aptitude,generated_talent,
     debut_week_index,recognition,popularity,momentum,fatigue,wear,morale,
     in_ring_quality,match_craft,presentation,stamina,safety,
-    contract_priorities,booking_division,default_alignment,portable_gimmick_id)
+    contract_priorities,booking_division,default_alignment,portable_gimmick_id,manager_only,wrestling_manager_skill)
    SELECT $1,x.id,x.name,'ACTIVE','PRIME',x.age,14,70,false,$3,
     x.recognition,x.popularity,70,0,0,82,x.ring,x.craft,x.presentation,
-    x.stamina,x.safety,x.priorities,x.division,x.alignment,x.gimmick
+    x.stamina,x.safety,x.priorities,x.division,x.alignment,x.gimmick,x.manager_only,x.manager_skill
    FROM jsonb_to_recordset($2::jsonb) x(
     id text,name text,age double precision,recognition smallint,popularity smallint,
     ring smallint,craft smallint,presentation smallint,stamina smallint,safety smallint,
-    priorities jsonb,division text,alignment text,gimmick text)
+    priorities jsonb,division text,alignment text,gimmick text,manager_only boolean,manager_skill smallint)
    RETURNING person_id
   `,[worldId,JSON.stringify(people),currentIndex+1]);
   if(added.length!==people.length)throw new Error("Partial Legend arrival prevented");
@@ -240,7 +241,7 @@ export async function settleCertifiedWorldLegends(
    SELECT $1,x.id,1,x.persona,'CURATED',$3
    FROM jsonb_to_recordset($2::jsonb) x(id text,persona jsonb)
   `,[worldId,JSON.stringify(people),currentIndex+1]);
-  if(legend.roster.length>1){
+  if(legend.roster.length>1&&legend.roster.every(member=>!member.managerOnly)){
    const teamId="legend-team:"+legend.id;
    await tx.query(`
     INSERT INTO ppw_tag_teams(world_id,team_id,name,status) VALUES($1,$2,$3,'ACTIVE')

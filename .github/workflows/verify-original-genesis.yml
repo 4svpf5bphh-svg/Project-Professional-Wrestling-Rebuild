@@ -46,6 +46,7 @@ on:
       - "scripts/playtest-recover-careers.ts"
       - "src/db/recover-original-career-baselines.ts"
       - "db/migrations/0085_living_world_foundations.sql"
+      - "db/migrations/0219_wrestling_manager_talent.sql"
       - "src/db/living-world-career-settlement.ts"
   workflow_dispatch:
 permissions:
@@ -160,6 +161,23 @@ jobs:
             --world "$WORLD" --source "$SOURCE_FILE" \
             --confirm-world "$WORLD" --confirm-host localhost
           npm run playtest:preflight -- --world "$WORLD"
+      - name: Verify the two on-screen managers keep the original wrestling population intact
+        working-directory: rebuild
+        env:
+          SOURCE_FILE: ${{ runner.temp }}/fresh-original-main-genesis.json
+          PGPASSWORD: ppw_test
+        run: |
+          WORLD="$(node --input-type=module -e '
+            import {readFileSync} from "node:fs";
+            console.log(JSON.parse(readFileSync(process.env.SOURCE_FILE,"utf8")).world.id);
+          ')"
+          COUNTS="$(psql -h localhost -U ppw_test -d ppw_test -At -v world_id="$WORLD" <<'SQL'
+          SELECT count(*) FILTER (WHERE NOT manager_only),count(*) FILTER (WHERE manager_only),
+           count(*) FILTER (WHERE manager_only AND name IN ('Paul Heyman','Prince Nana'))
+          FROM ppw_people WHERE world_id=:'world_id';
+          SQL
+          )"
+          test "$COUNTS" = "643|2|2"
       - name: Validate in-place original-main identity recovery in disposable CI
         working-directory: rebuild
         env:

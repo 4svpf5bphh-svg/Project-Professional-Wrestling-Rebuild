@@ -64,10 +64,11 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
   const roster=await tx.query<{person_id:string;name:string;
    portable_gimmick_id:string|null;morale:number|null;
    momentum:number|null;career_stage:string|null;status:string;
-   fatigue:number|null;recognition:number|null;is_current:boolean}>([
+   fatigue:number|null;recognition:number|null;contact_type:"ROSTER"|"MANAGER"|"FORMER"}>([
    "WITH current_roster AS (",
    "SELECT DISTINCT p.person_id,p.name,p.portable_gimmick_id,p.morale,",
-   "p.momentum,p.career_stage,p.status,p.fatigue,p.recognition,true AS is_current",
+   "p.momentum,p.career_stage,p.status,p.fatigue,p.recognition,",
+   "CASE WHEN p.manager_only THEN 'MANAGER' ELSE 'ROSTER' END AS contact_type,true AS is_current",
    "FROM ppw_people p JOIN ppw_contracts c",
    "ON c.world_id=p.world_id AND c.person_id=p.person_id",
    // An injured signed wrestler is still on the manager's roster and must
@@ -85,11 +86,11 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    "GROUP BY r.person_id ORDER BY last_contact DESC,r.person_id LIMIT 51",
    "), former_roster AS (",
    "SELECT p.person_id,p.name,p.portable_gimmick_id,p.morale,p.momentum,",
-   "p.career_stage,p.status,p.fatigue,p.recognition,false AS is_current FROM former_ids old JOIN ppw_people p",
+   "p.career_stage,p.status,p.fatigue,p.recognition,'FORMER' AS contact_type,false AS is_current FROM former_ids old JOIN ppw_people p",
    "ON p.world_id=$1 AND p.person_id=old.person_id",
    "), combined AS (SELECT * FROM current_roster UNION ALL",
    "SELECT * FROM former_roster)",
-   "SELECT person_id,name,portable_gimmick_id,morale,momentum,career_stage,status,fatigue,recognition,is_current",
+   "SELECT person_id,name,portable_gimmick_id,morale,momentum,career_stage,status,fatigue,recognition,contact_type",
    "FROM combined ORDER BY is_current DESC,name,person_id LIMIT 552"
   ].join(" "),[s.worldId,s.promotionId,now]);
   if(roster.length>550)throw new Error("Too many Backstage contacts");
@@ -138,7 +139,8 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
     archived:incomingById.get(x.person_id)!.last_activity_week_index<=
      incomingById.get(x.person_id)!.archived_through_week_index,
    }:null,
-   isCurrent:x.is_current,morale:x.morale,momentum:x.momentum,
+   isCurrent:x.contact_type!=="FORMER",morale:x.morale,momentum:x.momentum,
+   ...(x.contact_type==="MANAGER"?{managerOnly:true}:{}),
    careerStage:x.career_stage,status:x.status,fatigue:x.fatigue,
    lastMessage:latestByPerson.get(x.person_id)??null}));
   if(!selected)return {roster:listed,...mailPayload,personId:null,

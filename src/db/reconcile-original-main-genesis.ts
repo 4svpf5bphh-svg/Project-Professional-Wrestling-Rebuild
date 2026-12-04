@@ -41,7 +41,7 @@ export async function reconcileOriginalMainGenesis(
    missing_people:number;missing_promotions:number;gimmicks:number;parents:number;
   }>(`
    SELECT
-    (SELECT count(*)::integer FROM ppw_people WHERE world_id=$1) AS people,
+    (SELECT count(*)::integer FROM ppw_people WHERE world_id=$1 AND NOT manager_only) AS people,
     (SELECT count(*)::integer FROM ppw_promotions WHERE world_id=$1) AS promotions,
     (SELECT count(*)::integer FROM ppw_portable_personas WHERE world_id=$1) AS persona,
     (SELECT count(*)::integer FROM ppw_tag_teams WHERE world_id=$1) AS teams,

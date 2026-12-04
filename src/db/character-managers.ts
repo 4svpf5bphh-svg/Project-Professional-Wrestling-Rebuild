@@ -4,6 +4,8 @@ import {withSqlClient} from "./postgres.js";
 import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 
 export const maxManagerClients=3;
+export const managerCapabilitySql=(person:string)=>`(${person}.wrestling_manager_skill IS NOT NULL OR
+ (${person}.presentation IS NOT NULL AND ${person}.match_craft IS NOT NULL))`;
 
 export function characterManagerRights(person:string,promotion:string,week:string,needsDate:boolean){
  return `EXISTS(SELECT 1 FROM ppw_contracts manager_contract
@@ -18,17 +20,17 @@ export async function readCharacterManagerOptions(pool:TransactionPool,scope:{
 }){
  return withSqlClient(pool,async tx=>{
   const week="((w.year-1)*52+w.week-1)";
-  const rows=await tx.query<{person_id:string;name:string}>(`
-   SELECT guide.person_id,guide.name FROM ppw_promotion_controls control
+  const rows=await tx.query<{person_id:string;name:string;manager_only:boolean}>(`
+   SELECT guide.person_id,guide.name,guide.manager_only FROM ppw_promotion_controls control
    JOIN ppw_worlds w ON w.world_id=control.world_id
    JOIN ppw_memberships member ON (member.world_id,member.player_id)=(control.world_id,control.player_id)
     AND member.status='ACTIVE'
    JOIN ppw_promotions company ON (company.world_id,company.promotion_id)=(control.world_id,control.promotion_id)
     AND company.lifecycle='ACTIVE'
    JOIN ppw_people client ON client.world_id=w.world_id AND client.person_id=$4
-    AND ${characterManagerRights("client","$2",week,false)}
+    AND NOT client.manager_only AND ${characterManagerRights("client","$2",week,false)}
    JOIN ppw_people guide ON guide.world_id=w.world_id AND guide.person_id<>client.person_id
-    AND guide.status='ACTIVE' AND guide.presentation IS NOT NULL AND guide.match_craft IS NOT NULL
+    AND guide.status='ACTIVE' AND ${managerCapabilitySql("guide")}
     AND ${characterManagerRights("guide","$2",week,true)}
     AND NOT ${incidentRestrictedSql("guide.world_id","guide.person_id",week)}
    WHERE (control.world_id,control.promotion_id,control.player_id)=($1,$2,$3) AND control.active
@@ -36,10 +38,10 @@ export async function readCharacterManagerOptions(pool:TransactionPool,scope:{
      AND pair.manager_id=guide.person_id AND pair.client_id<>client.person_id)<$5
     AND NOT EXISTS(SELECT 1 FROM ppw_character_managers pair WHERE pair.world_id=$1 AND pair.promotion_id=$2
      AND pair.manager_id=client.person_id AND pair.client_id=guide.person_id)
-   ORDER BY guide.name,guide.person_id LIMIT 257`,
+   ORDER BY guide.manager_only DESC,guide.name,guide.person_id LIMIT 257`,
    [scope.worldId,scope.promotionId,scope.playerId,scope.personId,maxManagerClients]);
   if(rows.length>256)throw new Error("Manager choices exceed roster bounds");
-  return rows.map(row=>({personId:row.person_id,name:row.name}));
+  return rows.map(row=>({personId:row.person_id,name:row.name,...(row.manager_only?{managerOnly:true}:{})}));
  });
 }
 
@@ -56,8 +58,8 @@ export async function assignCharacterManager(pool:TransactionPool,input:{
   expectedRevision:input.expectedRevision,commandType:"ASSIGN_CHARACTER_MANAGER",requiresOpenWeek:true,
   execute:async tx=>{
    const weekIndex="((w.year-1)*52+w.week-1)";
-   const eligible=await tx.query<{person_id:string;manager_eligible:boolean;clients:number;reciprocal:boolean;week_index:number}>(`
-    SELECT p.person_id,${weekIndex} AS week_index,p.status='ACTIVE' AND p.presentation IS NOT NULL AND p.match_craft IS NOT NULL
+   const eligible=await tx.query<{person_id:string;manager_eligible:boolean;manager_only:boolean;clients:number;reciprocal:boolean;week_index:number}>(`
+    SELECT p.person_id,p.manager_only,${weekIndex} AS week_index,p.status='ACTIVE' AND ${managerCapabilitySql("p")}
      AND ${characterManagerRights("p","$2",weekIndex,true)}
      AND NOT ${incidentRestrictedSql("p.world_id","p.person_id",weekIndex)} AS manager_eligible,
      (SELECT count(*)::integer FROM ppw_character_managers pair
@@ -75,7 +77,7 @@ export async function assignCharacterManager(pool:TransactionPool,input:{
     WHERE (control.world_id,control.promotion_id,control.player_id)=($1,$2,$3) AND control.active
      AND ${characterManagerRights("p","$2",weekIndex,false)}`,
     [input.worldId,input.promotionId,input.playerId,input.personId,input.managerId]);
-   if(!eligible.some(p=>p.person_id===input.personId))throw new Error("Character management requires an active owned roster contract");
+   if(!eligible.some(p=>p.person_id===input.personId&&!p.manager_only))throw new Error("Character management requires an active owned roster contract");
    if(input.managerId===null){
     await tx.query("DELETE FROM ppw_character_managers WHERE (world_id,promotion_id,client_id)=($1,$2,$3)",
      [input.worldId,input.promotionId,input.personId]);

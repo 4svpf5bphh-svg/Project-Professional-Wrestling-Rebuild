@@ -3985,7 +3985,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const contextualReasons=new Map(current.items.map(candidate=>[candidate.personId,
     matchForPicker&&!current.role?wrongBookingDivision(candidate,matchForPicker,current.side,current.member):null]));
    const sorted=current.items
-    .filter(p=>(!focusedStory||current.showOther||
+    .filter(p=>(!p.managerOnly||anglePicker)&&(!focusedStory||current.showOther||
      focusedStory.cast?.some(member=>member.personId===p.personId))&&
      (!filterBookmarks||bookmarks.has(p.personId))&&
      (currentDivision==="ALL"||p.division===currentDivision)&&

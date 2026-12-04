@@ -72,7 +72,7 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
   p.popularity,p.in_ring_quality,p.match_craft,p.safety,p.stamina,
   p.presentation,coalesce(m.matches,0) AS matches,m.stars
  FROM ppw_people p LEFT JOIN matches m ON m.person_id=p.person_id
- WHERE p.world_id=$1 AND p.status<>'RETIRED'
+ WHERE p.world_id=$1 AND p.status<>'RETIRED' AND NOT p.manager_only
  ORDER BY p.person_id LIMIT 2501`,[worldId,year,week]);
  if(people.length>2500)throw new Error("Active career population exceeded original World bound");
  const saved:{

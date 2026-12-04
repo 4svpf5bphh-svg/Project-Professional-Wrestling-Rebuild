@@ -41,8 +41,10 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
   try{
    const result=await action();
    if(result&&typeof result==="object"&&"status" in result&&
-    (result as {status:unknown}).status==="STALE")
+    (result as {status:unknown}).status==="STALE"){
+    view=await port.load();
     throw new Error("Plans have changed. Review the latest team details before trying again.");
+   }
    view=await port.load();success=message;
    disbandRequest=null;
    name="";one="";two="";renaming="";renameValue="";

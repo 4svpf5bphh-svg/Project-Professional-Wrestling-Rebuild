@@ -371,3 +371,8 @@ The active tag read reuses its existing owner roster and history statements. Cer
 ## D1 Standing and objectives
 
 Company Standing shares rating, attendance, certified date and repeat-market filters with annual settlement. It folds a single season of owner evidence into the existing Business projection. The Genesis benchmark remains four SQL statements within the existing 14,000 result-byte ceiling. The signed scenario verifies unchanged official standing upon read and mandate acceptance, and the original rules tests confirm no change to progression. See the [D1 evidence](iphone-refinement/d1/EVIDENCE.md).
+
+
+## D1 manager recruitment and appearance accounting
+
+Migration 0219 keeps 643 original wrestlers and their 478 starting contracts. Two dedicated in-game managers enter as unsigned talent. The signed World verified ordinary salary and the exact 5,000 appearance fee with one date for two scenes on one show, on the existing fee ledger. The focused market keeps two SQL statements within its 18,080-byte ceiling. AI scouting uses the existing recruitment window, affordability and protected unsigned talent pool. See the [D1 evidence](iphone-refinement/d1/EVIDENCE.md). The matched original-Genesis 52-week run and exact candidate workload are pending at this checkpoint.

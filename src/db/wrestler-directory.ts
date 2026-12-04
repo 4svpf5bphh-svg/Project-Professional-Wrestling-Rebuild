@@ -13,7 +13,7 @@ import {worldStaff} from "../domain/world-staff.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 export type DirectoryView="ROSTER"|"MARKET";
 export type DirectorySort="ROLE"|"NAME"|"POPULARITY"|"RECOGNITION"|"MOMENTUM"|"OVERNESS"|"VALUE"|"PAY_LOW"|"PAY_HIGH"|"FEE_LOW"|"FEE_HIGH"|"DATES_LOW"|"DATES_HIGH"|"EXPIRY"|"INTEREST";
-export type DirectoryDivision="ALL"|"MEN"|"WOMEN";
+export type DirectoryDivision="ALL"|"MEN"|"WOMEN"|"MANAGERS";
 export type MarketAvailability="ALL"|"APPROACHABLE"|"FREE_AGENT"|"NON_EXCLUSIVE";
 export type DirectoryRole="ALL"|"MAIN_EVENT"|"UPPER_CARD"|"FEATURED"|"REGULAR"|"DEVELOPMENTAL"|"SPECIAL_ATTRACTION";
 export type DirectoryContract="ALL"|"EXCLUSIVE"|"LIMITED_NON_EXCLUSIVE";
@@ -26,7 +26,7 @@ export interface DirectoryFilter{
  offset?:number;limit?:number;
 }
 type PersonRow={
- person_id:string;name:string;booking_division:string|null;
+ person_id:string;name:string;booking_division:string|null;manager:{only:boolean;skill:number}|null;
  in_ring_quality:number|null;gid:string|null;
  default_alignment:string|null;active_alignment:string|null;
  popularity:number|null;recognition:number|null;momentum:number|null;overness:number|null;
@@ -48,7 +48,7 @@ type PersonRow={
 };
 export function validateDirectoryFilter(f:DirectoryFilter){
  if(!f||!["ROSTER","MARKET"].includes(f.view)||
-  !["ALL","MEN","WOMEN"].includes(f.division??"ALL")||
+  !["ALL","MEN","WOMEN","MANAGERS"].includes(f.division??"ALL")||
   !["ALL","APPROACHABLE","FREE_AGENT","NON_EXCLUSIVE"].includes(f.availability??"ALL")||
   !["ALL","MAIN_EVENT","UPPER_CARD","FEATURED","REGULAR","DEVELOPMENTAL","SPECIAL_ATTRACTION"].includes(f.role??"ALL")||
   !["ALL","EXCLUSIVE","LIMITED_NON_EXCLUSIVE"].includes(f.contract??"ALL")||
@@ -184,7 +184,10 @@ export async function readWrestlerDirectory(
   // DISTINCT person identity: a second offer/contract must never create a
   // duplicate market tile. Correlated lookups are world+person indexed.
   const rows=await tx.query<PersonRow>(`
-   SELECT p.person_id,p.name,p.booking_division,p.popularity,p.recognition,
+   SELECT p.person_id,p.name,p.booking_division,
+    CASE WHEN p.wrestling_manager_skill IS NOT NULL THEN
+     jsonb_build_object('only',p.manager_only,'skill',p.wrestling_manager_skill) END AS manager,
+    p.popularity,p.recognition,
     p.momentum,COALESCE(p.overness,COALESCE(p.popularity,50)*0.55+
      COALESCE(p.momentum,50)*0.45) AS overness,
     p.match_craft,p.presentation,p.morale,p.career_stage,
@@ -271,7 +274,7 @@ export async function readWrestlerDirectory(
     )))::integer AS score
    ) interest
    WHERE p.world_id=$1 AND p.status IN ('ACTIVE','INJURED')
-    AND ($4::text='ALL' OR p.booking_division=$4)
+    AND ($4::text='ALL' OR p.booking_division=$4 OR ($4='MANAGERS' AND p.wrestling_manager_skill IS NOT NULL))
     AND ($5::text='' OR p.name ILIKE '%' || $5 || '%')
     AND ($6::integer IS NULL OR p.popularity >= $6)
     AND ($7::integer IS NULL OR p.recognition >= $7)
@@ -328,6 +331,7 @@ export async function readWrestlerDirectory(
     const project=auth[0]!.projects?.[p.person_id];
     return {
     personId:p.person_id,name:p.name,division:p.booking_division,
+    ...(p.manager?{managerOnly:p.manager.only,managerSkill:p.manager.skill}:{}),
      medicalWeeksRemaining:p.med==null?null:
       p.med-now,
     ...(p.ct?.length?{championships:normaliseCurrentTitles(p.ct)}:{}),
