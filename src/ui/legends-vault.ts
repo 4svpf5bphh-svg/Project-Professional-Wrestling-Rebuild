@@ -397,10 +397,11 @@ export function drawLegendsVault(
    const grid=el("div","ppw-legend-grid");
    for(const item of candidates){
     const n=el("article","ppw-legend-tile");
-    n.dataset.tier=tier;n.dataset.legendId=item.id;
+    n.dataset.tier=tier;
+    if(item.unlocked||item.collected)n.dataset.legendId=item.id;
     n.dataset.unlocked=String(item.unlocked);
     n.append(el("span","ppw-legend-status",item.unlocked?"DISCOVERED":
-     item.visibility==="KNOWN"?"KNOWN CHALLENGE":
+     item.visibility==="KNOWN"?"LOCKED":
      item.visibility==="CLUED"?"LOCKED / MYSTERY":"UNKNOWN"));
     const visual=el("div","ppw-legend-visual");
     const art=cardGraphic(item);
@@ -416,8 +417,6 @@ export function drawLegendsVault(
     n.append(visual,el("h3","",item.name??"Identity shrouded"));
     n.append(el("p","ppw-legend-clue",item.unlocked?
      (item.achievement??"An extraordinary World accomplishment"):item.clue));
-    if(item.nextHint&&!item.unlocked)n.append(el("p","ppw-legend-next-hint",
-     "NEW CLUE · "+item.nextHint));
     if(item.unlocked){
      n.append(el("p","ppw-legend-provenance",
       "Uncovered · Year "+item.year+" / Week "+item.week));
@@ -440,14 +439,6 @@ export function drawLegendsVault(
      }
      if(item.personIds.length&&actions.openWrestler)
       n.append(button("View wrestler dossier",()=>actions.openWrestler?.(item.personIds[0]!)));
-    }else if(!item.challengeReady&&item.progress<100){
-     const track=el("div","ppw-legend-track");
-     const fill=el("span","ppw-legend-fill");
-     fill.style.width=item.progress+"%";track.append(fill);
-     n.append(track,el("small","ppw-legend-progress",
-      item.exactProgress!==null&&item.target!==null?
-       item.exactProgress+" / "+item.target+" · "+item.progress+"%":
-       item.progress+"% of the hidden milestone"));
     }
     grid.append(n);
    }

@@ -5,6 +5,9 @@ import {mkdir} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {expect,test,type Locator,type Page} from "@playwright/test";
 import {postgresPool,withSqlClient} from "../../src/db/postgres.js";
+import {withWorldTransaction} from "../../src/db/transaction.js";
+import {settleCertifiedWorldLegends} from "../../src/db/legends-settlement.js";
+import {findLegend} from "../../src/domain/legends-catalogue.js";
 import {startMilestone8Host} from "../fixtures/milestone8-local-host.js";
 import {accessCode,disposableDatabaseUrl,managerId,promotionId,rivalManagerId,rivalPromotionId,seedMilestone8World}
  from "../fixtures/milestone8-local-world.js";
@@ -401,4 +404,76 @@ test("signed Staff Meeting groups private advice and keeps settings and consulta
  }finally{
   await db.close();
  }
+});
+
+test("signed Legends Vault stays identical across a hidden threshold until certified debut",async({page})=>{
+ const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
+ const world="d1-legends-"+randomUUID();
+ const raven=findLegend("raven")!;
+ const db=postgresPool(database);
+ try{
+  await seedMilestone8World(db.pool,world,{commercial:true});
+  const host=await startMilestone8Host(resolve(process.env.PPW_M8_APP_ROOT??"."),database,world);
+  try{
+   await page.goto(host.origin+"/#/home");
+   await page.getByRole("textbox",{name:"Player ID"}).fill(managerId);
+   await page.getByRole("textbox",{name:"Private access code"}).fill(accessCode);
+   await page.getByRole("button",{name:"Sign in",exact:true}).click();
+   await expect(page.locator(".ppw-shell-brand strong")).toHaveText("Crown Wrestling");
+   const session=await (await page.request.get(host.origin+"/api/session")).json();
+   const headers={origin:host.origin,"x-ppw-csrf":session.csrfToken as string};
+   type Vault=Awaited<ReturnType<typeof import("../../src/db/legends-vault.js").readLegendsVault>>;
+   async function vault():Promise<Vault>{
+    const response=await page.request.post(host.origin+"/api/card",{
+     headers,data:{worldId:world,promotionId,method:"legendsVault",showId:"tv-1"}
+    });
+    expect(response.ok()).toBe(true);
+    return response.json();
+   }
+   const before=await vault();
+   await withSqlClient(db.pool,tx=>tx.query(`INSERT INTO ppw_legend_metrics(world_id,metric,value)
+    VALUES($1,$2,$3)`,[world,raven.metric,raven.target]));
+   expect(await vault()).toEqual(before);
+   expect(before.entries.find(item=>item.clue===raven.clue)).toMatchObject({
+    unlocked:false,personIds:[],year:null,week:null,name:null,achievement:null,cardAsset:null
+   });
+   expect(before.entries.some(item=>item.id===raven.id)).toBe(false);
+   await page.goto(host.origin+"/#/legends");
+   await expect(page.getByRole("heading",{name:"Legends Vault",level:1})).toBeVisible();
+   await expect(page.locator("[data-legend-id='raven']")).toHaveCount(0);
+   await expect(page.locator(".ppw-legend-progress,.ppw-legend-next-hint")).toHaveCount(0);
+   const evidence=process.env.PPW_M8_EVIDENCE;
+   const search=page.getByRole("searchbox",{name:"Search Legends"});
+   await search.fill(raven.clue);
+   const locked=page.locator(".ppw-legend-tile").filter({hasText:raven.clue});
+   await expect(locked).toBeVisible();
+   const cdp=await page.context().newCDPSession(page);
+   if(evidence)await mkdir(evidence,{recursive:true});
+   for(const width of [320,390,430,1280]){
+    const mobile=width<600,height=mobile?844:900;
+    await page.setViewportSize({width,height});
+    await cdp.send("Emulation.setDeviceMetricsOverride",{mobile,width,height,deviceScaleFactor:1});
+    await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:mobile?{top:47,bottom:34}:{top:0,bottom:0}});
+    await locked.evaluate(tile=>tile.scrollIntoView({block:"center"}));
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    if(evidence)await page.screenshot({path:join(evidence,"d1-legends-locked-"+width+".png"),animations:"disabled"});
+   }
+   const debut=await withWorldTransaction(db.pool,async tx=>{
+    await tx.query(`INSERT INTO ppw_week_resolution_seals(world_id,year,week,certified_promotions)
+     VALUES($1,1,1,2)`,[world]);
+    await tx.query(`INSERT INTO ppw_world_news_weeks(world_id,year,week) VALUES($1,1,1)`,[world]);
+    return settleCertifiedWorldLegends(tx,world,1,1);
+   });
+   expect(debut.unlocked).toEqual(["raven"]);
+   expect((await vault()).entries.find(item=>item.id===raven.id)).toMatchObject({
+    name:"Raven",unlocked:true,revealSeen:false,year:1,week:1,personIds:["legend:raven:0"]
+   });
+   await page.reload();
+   await expect(page.getByRole("dialog",{name:"Legend unlocked: Raven"})).toBeVisible();
+   await page.getByRole("button",{name:"Skip reveal"}).click();
+   await expect(page.getByRole("dialog")).toHaveCount(0);
+   expect((await vault()).entries.find(item=>item.id===raven.id)?.revealSeen).toBe(true);
+   expect(host.providerRequests).toBe(0);
+  }finally{await host.close();}
+ }finally{await db.close();}
 });

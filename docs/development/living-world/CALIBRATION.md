@@ -346,3 +346,8 @@ The full disposable PostgreSQL regression passed 275 cases plus four Groq budget
 ## D1 Staff Meeting
 
 The weekly agenda reads the existing bounded Staff Office projection. Its PostgreSQL regression retained the two-query limit. Opening the signed meeting used one `staff` request. Expanding cases and departments and switching between settings panes added no requests. The optional action used one existing `staffConsultation` request with providers disabled. The normal read adds at most one short subject label to a specialist brief. No new queries, polling, provider allowance, simulation or migration. Existing Living World workload evidence applies. [Signed browser evidence](iphone-refinement/d1/EVIDENCE.md)
+
+
+## D1 Legend privacy
+
+The signed Vault's response is byte-for-byte equivalent as JSON across a fixture milestone threshold before its certified debut. Removing the `ppw_legend_metrics` read reduces the opened Vault read from five SQL statements to four and removes the derived threshold fields. No other request or settlement changes. [Signed evidence](iphone-refinement/d1/EVIDENCE.md)
