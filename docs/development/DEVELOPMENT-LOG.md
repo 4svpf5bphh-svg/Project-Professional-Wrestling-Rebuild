@@ -740,3 +740,7 @@ Exact rebuild run 47376165526 passed 482 browser cases with 26 scoped skips and 
 ## 2026-12-04 — A3 deterministic venue-reserve fixture
 
 A local full PostgreSQL sweep passed 274 cases and failed the venue-reserve regression when the fixture deleted another generated show’s booked venue. Removing the peer alone showed a second sensitivity, where a randomly chosen market could make the larger arena a rational upgrade. The regression now gives the same cash-rich Independent a single original 1,100-seat home venue, then adds the same 11,000-seat, $46,000 arena after scheduling. The published downside policy and strict original venue assertion remain intact. Fifteen independent focused runs passed. No application or settlement change. Retain the earlier 156-week and matched workload evidence.
+
+## 2026-12-04 — A3 hosted mobile capture timing
+
+Run 47378836033 passed both 0217 executions and the first eight signed invocations. At 430 px, the Mobile Foundations artifact contains the readiness capture and ends before Contract Back. The test had waited for the loading header, which is rebuilt when signed payroll arrives. Wait for the payroll content before measuring the live Back control. The local signed capture passed with every existing reachability, safe-area, reorder and provider assertion. The fresh full local PostgreSQL run also passed 275 cases and four Groq budget checks, with a separate passing mixed Programme and 52-week AI check. This checkpoint changes the mobile test and handover only.

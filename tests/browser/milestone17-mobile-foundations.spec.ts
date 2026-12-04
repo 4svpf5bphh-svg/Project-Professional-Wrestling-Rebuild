@@ -82,6 +82,7 @@ test("signed mobile TV and PPV keep booking controls reachable beside the dock",
 
     await go("contracts");
     await expect(page.getByRole("heading",{name:"Contract Desk",exact:true})).toBeVisible();
+    await expect(page.getByText("WEEKLY GUARANTEED PAYROLL",{exact:true})).toBeVisible();
     const back=page.getByRole("button",{name:"← Back",exact:true}).first();
     const backMeasure=await measure(back);
     await capture("contract-back-"+width);
