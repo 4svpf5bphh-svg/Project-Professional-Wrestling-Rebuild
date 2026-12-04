@@ -10,7 +10,7 @@ export const HOST_SECTIONS=[
  {id:"book",label:"Book this week",glyph:"P"},
  {id:"card",label:"The Card",glyph:"▤"},
  {id:"roster",label:"Talent",glyph:"T",primary:true},
- {id:"career",label:"Career Development",glyph:"✦"},
+ {id:"career",label:"Talent Development",glyph:"✦"},
  {id:"backstage",label:"Backstage",glyph:"☷"},
  {id:"market",label:"Talent Market",glyph:"◇"},
  {id:"contracts",label:"Contracts",glyph:"▤"},
@@ -90,17 +90,15 @@ export const HOST_MORE_GROUPS:readonly HostMenuGroup[]=[
   ["planner","Planner"],["gorilla","Gorilla Position"],["backstage","Backstage"],["results","Show Results"],["calendar","Calendar"],
   ["programmes","Programmes"],["staff","Staff Office"]]},
  {label:"Business",icon:"$",destinations:[
-  ["business","Company"],["finances","Finances"],["commercials","Broadcasters & Sponsors"],
-  ["ratings-war","Ratings War"],["business-standing","Standing"],["business-activity","Activity"],
-  ["business-events","Event Accounts"],["business-territories","Territories"]]},
+  ["business","Business overview"],["finances","Finances & Accounts"],["commercials","Deals & Markets"],
+  ["business-standing","Standing & Board"]]},
  {label:"Talent & titles",icon:"◇",destinations:[
-  ["career","Career Development"],["contracts","Contract Desk"],["market","Talent Market"],["championships","My Champions"],
+  ["career","Talent Development"],["contracts","Contract Desk"],["market","Talent Market"],["championships","My Champions"],
   ["teams","Tag Teams"],["stables","Stables"],["connections","Connections"],
   ["tournaments","Tournaments"]]},
  {label:"World & history",icon:"◎",destinations:[
-  ["news","PPW Wire & Dirt Sheets"],["promotions","Promotions"],["broadcasts","Recent Broadcasts"],
-  ["records","Record Book"],["hall-of-fame","Hall of Fame"],["annual-awards","Annual Awards"],
-  ["world-moments","World Moments"]]},
+  ["promotions","Promotion landscape"],["ratings-war","Ratings War"],["news","PPW Wire & Dirt Sheets"],["broadcasts","Recent Broadcasts"],
+  ["records","Almanac"]]},
  {label:"Collection & rewards",icon:"★",destinations:[
   ["wallet","KP Wallet"],["kayfabe","Presentation Studio"],["notifications","Notifications"],["legends","Legends Vault"],
   ["collection","My Collection"],["achievements","Trophy Room"],["admin","Admin"]]}
@@ -174,12 +172,13 @@ export function readBookingProgrammeFocus(state:unknown,worldId:string,
 }
 
 /** Results keep the exact show identity in private, scope-checked history. */
-export function resultsHistoryState(worldId:string,promotionId:string,showId:string,fullResults=false){
- return {ppwResults:{...bookingHistoryState(worldId,promotionId,showId).ppwBooking,fullResults}};
+export function resultsHistoryState(worldId:string,promotionId:string,showId:string,fullResultsFor?:string){
+ return {ppwResults:{...bookingHistoryState(worldId,promotionId,showId).ppwBooking,
+  ...(fullResultsFor?{fullResultsFor}:{})}};
 }
-export function readFullResultsHistory(state:unknown,worldId:string,promotionId:string):boolean{
+export function readFullResultsHistory(state:unknown,worldId:string,promotionId:string,playerId:string):boolean{
  return readResultsHistory(state,worldId,promotionId)!==null&&
-  (state as {ppwResults:{fullResults?:unknown}}).ppwResults.fullResults===true;
+  (state as {ppwResults:{fullResultsFor?:unknown}}).ppwResults.fullResultsFor===playerId;
 }
 export function readResultsHistory(state:unknown,worldId:string,promotionId:string):string|null{
  if(!state||typeof state!=="object"||Array.isArray(state))return null;

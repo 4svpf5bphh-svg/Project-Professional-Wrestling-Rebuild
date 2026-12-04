@@ -436,18 +436,6 @@ function businessPort(root:HTMLElement,scope:Scope,
  call:ReturnType<typeof createCardClient>,onBack?:()=>void):BusinessPort{
  return {
   load:()=>call("business"),
-  renamePromotion:async name=>{
-   const response=await fetch("/api/promotion-identity",{
-    method:"POST",credentials:"same-origin",
-    headers:{"content-type":"application/json","x-ppw-csrf":scope.csrfToken},
-    body:JSON.stringify({action:"RENAME",promotionId:scope.promotionId,name})
-   });
-   const body=await response.json().catch(()=>({error:"Promotion identity unavailable"})) as
-    {name?:string;changed?:boolean;error?:string};
-   if(!response.ok)throw new Error(body.error??"Could not rename promotion");
-   if(typeof body.name!=="string")throw new Error("Invalid promotion rename response");
-   return {name:body.name,changed:body.changed===true};
-  },
   signCommercial:input=>call("signCommercial",input),
   requestBroadcastDay:input=>call("requestBroadcastDay",input),
   setSpendingPlan:input=>call("setSpendingPlan",{...input}),
@@ -463,7 +451,7 @@ function businessPort(root:HTMLElement,scope:Scope,
    back:()=>mountBusinessDesk(root,businessPort(root,scope,call))
   }),
   openResults:showId=>{void mountResultsPage(root,{...scope,showId},
-    ()=>mountBusinessDesk(root,businessPort(root,scope,call),"EVENTS"),"business");},
+    ()=>mountBusinessDesk(root,businessPort(root,scope,call),"EVENTS"),"business",{fullResults:true});},
   openRoster:()=>mountRosterMarket(root,rosterMarketPort(root,scope,call),"ROSTER"),
   openStaff:()=>{window.location.hash=hostSectionHash("staff");},
   openContracts:()=>mountContractDesk(root,contractPort(call,root,scope),
@@ -587,9 +575,9 @@ export function mountRosterPage(root:HTMLElement,scope:Scope){
  const call=createCardClient(scope);
  return mountRosterMarket(root,rosterMarketPort(root,scope,call),"ROSTER");
 }
-export function mountCareerPage(root:HTMLElement,scope:Scope){
+export function mountCareerPage(root:HTMLElement,scope:Scope,back?:()=>void){
  const call=createCardClient(scope);
- return mountCareerDesk(root,{dojo:()=>call("dojo"),changeDojo:input=>call("changeDojo",input),
+ return mountCareerDesk(root,{back,dojo:()=>call("dojo"),changeDojo:input=>call("changeDojo",input),
   directory:filter=>call("wrestlerDirectory",{filter}),profile:personId=>call("wrestlerProfile",{personId}),save:input=>call("saveCareerProject",input),dossier:personId=>openWrestlerDossier(root,scope,call,personId)});
 }
 export function mountTalentMarketPage(root:HTMLElement,scope:Scope){

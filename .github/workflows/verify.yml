@@ -1051,6 +1051,7 @@ jobs:
           PPW_M8_EXISTING_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-cosmetics" node scripts/ppw.mjs playtest milestone8-visual.spec.ts
           node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
           node scripts/ppw.mjs playtest milestone17-world-freshness.spec.ts
+          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience" node scripts/ppw.mjs playtest milestone17-player-booking.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-lw1-mobile" node scripts/ppw.mjs playtest milestone17-mobile-foundations.spec.ts
           node scripts/ppw.mjs playtest milestone17-living-crowd.spec.ts
           PPW_M8_NO_WINNER_FINISHES=1 node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
@@ -1114,6 +1115,13 @@ jobs:
         with:
           name: ppw-living-world-mobile
           path: ${{ runner.temp }}/ppw-signed-lw1-mobile/
+          if-no-files-found: ignore
+      - name: Retain signed Assignment 3 player experience evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ppw-player-experience
+          path: ${{ runner.temp }}/ppw-signed-player-experience/
           if-no-files-found: ignore
       - name: Verify real concurrent claims and transaction rollback
         env:

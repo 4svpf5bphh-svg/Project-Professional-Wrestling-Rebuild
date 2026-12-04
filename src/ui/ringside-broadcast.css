@@ -286,3 +286,9 @@ html[data-ppw-screen=results] #game{max-width:510px;width:100%;margin:auto;paddi
 #game .ppw-results .ppw-results-page[hidden]{display:none!important}
 
 #game .ppw-results .ppw-ringside-opening[hidden]{display:none!important}
+#game .ppw-ringside-experience-actions .ppw-results-next{
+ background:#ecc477!important;color:#17232e!important;border:1px solid #ffe1a6!important;font-weight:800
+}
+#game .ppw-ringside-experience-actions .ppw-ringside-text-button{
+ color:#b8edf4!important;background:#173346!important;border-color:#52778c!important
+}

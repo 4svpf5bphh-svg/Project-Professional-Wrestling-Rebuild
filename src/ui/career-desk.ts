@@ -10,18 +10,36 @@ interface Port extends Partial<DojoPort> {
  profile:WrestlerProfilePort["load"];
  save:NonNullable<WrestlerProfilePort["saveProject"]>;
  dossier(id:string):void;
+ back?():void;
 }
 const el=(tag:string,cls="",copy="")=>{const x=document.createElement(tag);x.className=cls;x.textContent=copy;return x;};
 const button=(copy:string,action:()=>void)=>{const x=el("button","ppw-v22-career-button",copy) as HTMLButtonElement;x.type="button";x.onclick=action;return x;};
 export async function mountCareerDesk(root:HTMLElement,port:Port){
  root.replaceChildren();root.classList.add("ppw-v22-career-desk");
- const hero=el("header","ppw-v22-career-hero");hero.append(el("span","","TALENT / PRIVATE DEVELOPMENT"),el("h1","","Making Stars"),el("p","","A meaningful opportunity can change a career."),el("strong","","THREE PRIVATE PROJECT SLOTS"),el("i","","✦"));
+ const hero=el("header","ppw-v22-career-hero");
+ hero.append(el("span","","ROSTER"),el("h1","","Talent Development"));
  const metrics=el("div","ppw-v22-career-metrics"),portfolio=el("section","ppw-v22-career-portfolio"),picker=el("section","ppw-v22-career-picker"),panel=el("section","ppw-v22-career-panel"),message=el("p","ppw-v22-career-message");
- const top=el("div","ppw-v22-career-top");const back=el("a","ppw-v22-career-button","‹ Back to roster") as HTMLAnchorElement;back.href="#/roster";top.append(back,el("span","","PRIVATE DEVELOPMENT"));
- message.setAttribute("role","status");root.append(top,hero,metrics,portfolio,picker,message,panel);
- if(port.dojo&&port.changeDojo)root.insertBefore(developmentalDojo({
-  dojo:port.dojo,changeDojo:port.changeDojo,
- }),portfolio);
+ const top=el("div","ppw-v22-career-top");
+ top.append(button("‹ Back",()=>{if(port.back)port.back();else location.hash="#/roster";}));
+ const makingStars=el("section","ppw-v22-development-projects");
+ makingStars.append(el("h2","","Making Stars"),metrics,portfolio,picker,message,panel);
+ const dojo=port.dojo&&port.changeDojo?developmentalDojo({dojo:port.dojo,changeDojo:port.changeDojo}):null;
+ message.setAttribute("role","status");root.append(top,hero);
+ let selectWorkspace=(training:boolean)=>{};
+ if(dojo){
+  const nav=el("nav","ppw-v22-development-tabs");
+  nav.setAttribute("aria-label","Talent development workspaces");
+  const projects=button("Making Stars",()=>selectWorkspace(false));
+  const training=button("Developmental Dojo",()=>selectWorkspace(true));
+  selectWorkspace=(showDojo:boolean)=>{
+   makingStars.hidden=showDojo;dojo.hidden=!showDojo;dojo.open=showDojo;
+   projects.setAttribute("aria-pressed",String(!showDojo));
+   training.setAttribute("aria-pressed",String(showDojo));
+  };
+  nav.append(projects,training);root.append(nav,dojo);
+  selectWorkspace(false);
+ }
+ root.append(makingStars);
  let selected:string|null=null,revision=0,offset=0,query="",picking=false,saving=false;
  let directory:WrestlerDirectoryData|null=null;let generation=0;
  const select=async(id:string)=>{

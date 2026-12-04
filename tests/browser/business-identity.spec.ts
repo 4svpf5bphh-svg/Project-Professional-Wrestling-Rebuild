@@ -8,7 +8,10 @@ const session={worldId:"world",playerId:"owner",csrfToken:"opaque",overview,
 test("iPhone Business retains authentic home market, broadcast reach and no-fetch report tabs",async({page})=>{
  await page.setViewportSize({width:390,height:844});
  const methods:string[]=[];
- await page.route("**/api/session",route=>route.fulfill({json:session}));
+ await page.route("**/api/session*",route=>route.fulfill({json:
+  new URL(route.request().url()).searchParams.get("view")==="revision"?
+   {worldId:"world",playerId:"owner",promotionId:"local",year:1,week:5,revision:4}:session
+ }));
  await page.route("**/api/card",route=>{
   const req=route.request().postDataJSON() as {method:string};
   methods.push(req.method);

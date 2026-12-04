@@ -106,6 +106,7 @@ html[data-ppw-screen=backstage] #game{padding-top:env(safe-area-inset-top)}
 #game .ppw-home .ppw-home-brief{background:#14283a!important;border-color:#426078!important;box-shadow:none!important;color:#edf6ff!important}
 
 html:has(.ppw-bottom-navigation) {
+ scroll-padding-top:calc(88px + env(safe-area-inset-top));
  scroll-padding-bottom:calc(94px + env(safe-area-inset-bottom));
 }
 html[data-ppw-screen="backstage"] {

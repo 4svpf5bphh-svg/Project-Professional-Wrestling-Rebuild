@@ -64,7 +64,7 @@ function button(label:string,run:()=>void){
 export function createWeeklyRecap(recap:WeeklyRecap,options:RecapOptions){
  const container=node("section","","panel ppw-weekly-recap");
  container.setAttribute("aria-label","Weekly recap");
- const title=node("strong","Week "+recap.week+" recap · includes results","label");
+ const title=node("strong","Week "+recap.week+" recap","label");
  const header=node("header");
  const body=node("div","","ppw-recap-body");
  const cards=recapCards(recap,options);
@@ -76,6 +76,7 @@ export function createWeeklyRecap(recap:WeeklyRecap,options:RecapOptions){
   draw();
   next.focus();
  });
+ start.setAttribute("aria-description","Includes certified show results");
  const previous=button("Previous",()=>step(-1));
  const next=button("Next",()=>step(1));
  const progress=node("span");

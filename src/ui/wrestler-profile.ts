@@ -428,20 +428,15 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    "Style · "+wrestlerLabel(view.persona.primaryStyle)+
    (view.persona.secondaryStyle?" / "+wrestlerLabel(view.persona.secondaryStyle):"")));
   const styleInputs=el("div","ppw-profile-style-inputs");
-  const makeStyle=(title:string,current:string|null)=>{
-   const box=el("label","ppw-profile-style");
-   box.append(el("span","",title));
-   const select=document.createElement("select");
-   select.setAttribute("aria-label",title);select.disabled=!view!.canEdit||saving;
-   const choices=[["","Not documented"],...WRESTLING_STYLES.map(x=>[x,wrestlerLabel(x)])];
-   for(const [key,label] of choices){
-    const opt=document.createElement("option");opt.value=key;opt.textContent=label;
-    select.append(opt);
-   }
-   select.value=current??"";box.append(select);styleInputs.append(box);return select;
-  };
-  const primaryStyle=makeStyle("Primary style",view.persona.primaryStyle);
-  const secondaryStyle=makeStyle("Secondary style",view.persona.secondaryStyle);
+  const styles=[...new Set([
+   ...WRESTLING_STYLES,view.persona.primaryStyle,view.persona.secondaryStyle
+  ].filter((style):style is string=>typeof style==="string"&&Boolean(style)))];
+  const choices=[{value:"",label:"Not documented"},...styles.map(value=>({value,label:wrestlerLabel(value)}))];
+  let primaryStyle=view.persona.primaryStyle,secondaryStyle=view.persona.secondaryStyle;
+  styleInputs.append(createChoiceDialog("Primary style",primaryStyle??"",choices,
+   value=>{primaryStyle=value||null;},!view.canEdit||saving,true),
+   createChoiceDialog("Secondary style",secondaryStyle??"",choices,
+    value=>{secondaryStyle=value||null;},!view.canEdit||saving,true));
   character.append(styleInputs);
   const editor=el("div","ppw-profile-moves");
   const moveInputs:{signature?:HTMLTextAreaElement;finisher?:HTMLTextAreaElement}={};
@@ -461,7 +456,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   character.append(editor);
   if(view.canEdit)character.append(button(saving?"Saving…":"Save move names",
    ()=>void save(moveInputs.signature!.value,moveInputs.finisher!.value,
-    primaryStyle.value||null,secondaryStyle.value||null),saving));
+    primaryStyle,secondaryStyle),saving));
   else character.append(el("p","ppw-profile-locked",
    !view.onYourRoster?"Available to inspect · editing requires a signed roster wrestler.":
     view.sharedHuman?"Editing requires agreement from all human employers.":

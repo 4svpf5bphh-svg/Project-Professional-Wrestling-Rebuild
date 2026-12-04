@@ -195,7 +195,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  const selectedFinalePayoffs=new Map<string,ProgrammePayoff>();
  const finaleRequests=new Map<string,{fingerprint:string;requestId:string}>();
  let picker:{slotId:string;side:number;member:number;role?:"actors"|"targets"|"RUN_IN";
-  query:string;searchDraft?:string;cursor:TalentPage["cursor"];items:TalentPage["talent"];
+  query:string;searchDraft?:string;searching?:boolean;cursor:TalentPage["cursor"];items:TalentPage["talent"];
   sort:"POPULARITY"|"MOMENTUM"|"IN_RING"|"PRESENTATION"|"DATES"|"NAME";
   division:"ALL"|"MEN"|"WOMEN";showOther?:boolean;
   source?:"ALL"|"FEUDS"|"TEAMS"|"TRIOS"|"FACTIONS";
@@ -658,6 +658,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   const sequence=++talentRequestSequence;
   const cursor=append?request.cursor:null;
   if(!append)request.searchDraft=query;
+  request.searching=true;error="";render();
   try{
    const page=await (!query&&!append?initialTalentPage():port.talent(query,cursor));
    if(picker!==request||sequence!==talentRequestSequence)return;
@@ -668,9 +669,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(pairingNotes.size>=320)pairingNotes.delete(pairingNotes.keys().next().value!);
     pairingNotes.set(pairingKey(pair.person_id,pair.other_id),pair);
    }
-   error="";render();
   }catch(e){
-   if(picker===request&&sequence===talentRequestSequence){error=errorText(e);render();}
+   if(picker===request&&sequence===talentRequestSequence)error=errorText(e);
+  }finally{
+   if(picker===request&&sequence===talentRequestSequence){request.searching=false;render();}
   }
  }
  function pickFor(slotId:string,side:number,member:number){
@@ -820,6 +822,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(used.includes(p.personId)&&current?.personId!==p.personId){
    error="A wrestler can only compete in one match per show";render();return;
   }
+  let resetSearch=false;
   try{
    const updated=assignPerformer(target,picker.side,picker.member,{
     personId:p.personId,contractId:p.contractId});
@@ -828,7 +831,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     // sides; switching tabs never reloads the same bounded roster page.
     const next=updated.teams.flatMap((team,side)=>team.map((member,index)=>
      member?null:{side,index})).find(x=>x!==null);
-    if(next){picker.side=next.side;picker.member=next.index;}
+    if(next){
+     picker.side=next.side;picker.member=next.index;
+     resetSearch=Boolean(picker.query||picker.searchDraft||picker.searching);
+     if(resetSearch){picker.query="";picker.searchDraft="";picker.cursor=null;picker.items=[];}
+    }
     else{
      if(quickSlots.has(target.slotId)){
       slotBookingSteps.set(target.slotId,"OUTCOME");resetGuideScroll=true;
@@ -837,7 +844,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     }
    }else picker=null;
    if(current?.personId!==p.personId)explicitlyScripted.delete(target.slotId);
-   matches.set(target.slotId,updated);markDirty();render();
+   matches.set(target.slotId,updated);markDirty();
+   if(resetSearch)void findTalent("");else render();
   }catch(e){error=errorText(e);render();}
  }
  function chooseRunInTalent(slotId:string){
@@ -1135,6 +1143,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   const previousPickerFocus=activeElement&&previousPicker?.contains(activeElement)?activeElement:null;
   const previousEditorFocus=activeElement&&priorModal?.contains(activeElement)?activeElement:null;
   const previousPickerRole=previousPicker?.dataset.castingPosition;
+  const previousPickerScroll=previousPicker?.scrollTop??0;
+  const searchWasFocused=previousPickerFocus instanceof HTMLInputElement&&previousPickerFocus.type==="search";
+  const selection=searchWasFocused?[previousPickerFocus.selectionStart,previousPickerFocus.selectionEnd] as const:null;
   const restoreFocus=(container:HTMLElement,previous:HTMLElement|null,fallback:HTMLElement|null)=>{
    const label=previous?.getAttribute("aria-label")??previous?.textContent;
    const replacement=label?[...container.querySelectorAll<HTMLElement>(
@@ -1263,6 +1274,11 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   if(dirty||missing)state.append(el("span","",dirty&&missing?
    " · "+missing+" slot"+(missing===1?" needs":"s need")+" attention":
    dirty?" · Save before confirming":" · Finish casting to continue"));
+  if(committedOrder.length>=5&&mutable())state.append(button("Review save and confirm",()=>{
+   const actions=root.querySelector<HTMLElement>('.ppw-save');
+   actions?.scrollIntoView({block:"end",behavior:"instant"});
+   actions?.focus({preventScroll:true});
+  },false,"ppw-card-review-actions"));
   root.append(state);
   // Signed renewals can become effective after a future show was drafted.
   // The manager must explicitly update local picks and save again; no hidden
@@ -1780,16 +1796,20 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const down=moveLinkedRunningOrder(order,slotId,1,linked);
    const move=(next:string[]|null)=>{
     if(!next||!mutable())return;
-    const restoreReorderFocus=arrows.contains(document.activeElement);
+    const active=arrows.contains(document.activeElement)?document.activeElement as HTMLElement:null;
     order=next;markDirty();render();
-    if(restoreReorderFocus)root.querySelector<HTMLElement>(
-     '[data-booking-slot-id="'+CSS.escape(slotId)+'"] .ppw-card-grip')?.focus();
+    if(active){
+     const moved=root.querySelector<HTMLElement>('[data-booking-slot-id="'+CSS.escape(slotId)+'"]');
+     const same=moved?.querySelector<HTMLElement>('[data-move="'+active.dataset.move+'"]:not(:disabled)');
+     (same??moved?.querySelector<HTMLElement>(".ppw-card-grip"))?.focus();
+    }
    };
    const earlier=button("↑",()=>move(up),!mutable()||!up,"ppw-reorder-accessible");
    const later=button("↓",()=>move(down),!mutable()||!down,"ppw-reorder-accessible");
    earlier.setAttribute("aria-label","Move "+(m?"match":"angle")+" in slot "+(i+1)+" earlier");
    later.setAttribute("aria-label","Move "+(m?"match":"angle")+" in slot "+(i+1)+" later");
-   earlier.title="Move earlier";later.title="Move later";
+   earlier.title="Move earlier";earlier.dataset.move="earlier";
+   later.title="Move later";later.dataset.move="later";
    // Touch/Pen/Mouse drag handle, while labelled arrows remain the accessible
    // keyboard alternative. No item moves or saves until pointer release.
    const grip=el("span","ppw-card-grip","");
@@ -3630,6 +3650,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   const foot=el("div","ppw-save");
   foot.setAttribute("role","group");
   foot.setAttribute("aria-label","Save and confirm show");
+  foot.tabIndex=-1;
   const needsMatch=committedMatches.length===0;
   const wizardOpen=inProgressWizards.size>0;
   foot.append(button(saving?"Saving…":dirty?"Save changes":"Save card",()=>{void save();},
@@ -3647,8 +3668,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    const notice=el("small","ppw-save-status ppw-save-error",error);
    notice.setAttribute("role","alert");
    foot.append(notice);
-  }else foot.append(el("small","ppw-save-status",dirty?"Edits not saved":
-   view.ready?"Show confirmed for Week "+view.week:"Save first, then confirm"));
+  }else foot.append(el("small","ppw-save-status",dirty?"Save changes to keep a draft. Confirm when you’re ready.":
+   view.ready?"Show confirmed for Week "+view.week:
+   needsMatch?"Complete a match to save this card.":"Saved draft · confirm to mark your show ready"));
   root.append(foot);
   if(editShade){
    activeEditShade=editShade;
@@ -3869,6 +3891,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    search.setAttribute("aria-label","Search wrestlers");
    search.oninput=()=>{current.searchDraft=search.value;};
    form.append(search);
+   if(search.value){
+    const clear=button("Clear",()=>void findTalent(""),false,"ppw-picker-clear-search");
+    clear.setAttribute("aria-label","Clear wrestler search");form.append(clear);
+   }
    const submit=document.createElement("button");submit.type="submit";
    submit.textContent="Search";form.append(submit);
    form.onsubmit=e=>{e.preventDefault();void findTalent(search.value.trim());};
@@ -3985,9 +4011,12 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       (a.name??"").localeCompare(b.name??""):
       measure(b)-measure(a)||(a.name??"").localeCompare(b.name??"");
     });
-   sheet.append(el("p","ppw-picker-note",
-    sorted.length+" shown · Search your full roster"));
-   if(!sorted.length)rows.append(el("p","ppw-muted",current.cursor?
+   const searchStatus=el("p","ppw-picker-note",current.searching?"Searching your roster…":
+    error||sorted.length+" shown · Search your full roster");
+   searchStatus.setAttribute("role",error?"alert":"status");
+   sheet.append(searchStatus);
+   rows.setAttribute("aria-busy",String(Boolean(current.searching)));
+   if(!sorted.length&&!current.searching)rows.append(el("p","ppw-muted",current.cursor?
     "No match yet. Load more to search additional wrestlers.":
     "No wrestlers match the current selection."));
    const unavailableLabels:Record<string,string>={
@@ -4078,11 +4107,15 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
 
    }
    sheet.append(rows);
-   if(current.cursor)sheet.append(button("Load more",()=>{void findTalent(current.query,true);}));
+   if(current.cursor)sheet.append(button("Load more",()=>{void findTalent(current.query,true);},Boolean(current.searching)));
    shade.append(sheet);
    activePickerShade=shade;
    (root.isConnected?document.body:root).append(shade);
-   restoreFocus(sheet,previousPickerRole===sheet.dataset.castingPosition?previousPickerFocus:null,title);
+   const samePosition=previousPickerRole===sheet.dataset.castingPosition;
+   if(samePosition)sheet.scrollTop=previousPickerScroll;
+   restoreFocus(sheet,samePosition?previousPickerFocus:null,title);
+   if(samePosition&&selection&&selection[0]!==null&&selection[1]!==null&&document.activeElement===search)
+    search.setSelectionRange(selection[0],selection[1]);
   }
  }
  function cardIdentity(pick:PersonPick):HTMLElement{

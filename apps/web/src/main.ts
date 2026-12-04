@@ -371,6 +371,7 @@ function openAccountProfile(){
  const promotion=session.overview.promotion;
  const current=session,sequence=sessionReadSequence;
  const dialog=document.createElement("dialog");
+ let promotionRenamed=false;
  dialog.id="ppw-account-profile";dialog.classList.add("ppw-v22-account");dialog.setAttribute("aria-labelledby","ppw-account-profile-title");
  const top=el("header","ppw-pulse-profile-head");
  const close=button("‹ Back",()=>dialog.close());close.setAttribute("aria-label","Close");
@@ -409,6 +410,44 @@ function openAccountProfile(){
   }catch(error){if(dialog.isConnected)showError(profile,error instanceof Error?error.message:"Name could not be saved");}
   finally{save.disabled=false;name.disabled=false;}
  };
+ const settings=el("section","ppw-pulse-panel");
+ settings.append(el("h2","","Promotion settings"));
+ const rename=document.createElement("form");
+ rename.className="ppw-access-form";
+ const renameLabel=el("label","","Promotion name") as HTMLLabelElement;
+ renameLabel.htmlFor="ppw-profile-promotion-name";
+ const promotionName=document.createElement("input");
+ promotionName.id=renameLabel.htmlFor;promotionName.type="text";promotionName.required=true;
+ promotionName.minLength=3;promotionName.maxLength=56;promotionName.value=promotion.name;
+ const savePromotion=document.createElement("button");
+ savePromotion.type="submit";savePromotion.className="ppw-access-button";
+ savePromotion.textContent="Save promotion name";
+ const renameStatus=el("p","ppw-pulse-notice");renameStatus.setAttribute("role","status");
+ rename.append(renameLabel,promotionName,savePromotion,renameStatus);
+ settings.append(rename);
+ rename.onsubmit=async event=>{
+  event.preventDefault();
+  if(savePromotion.disabled||session!==current||sequence!==sessionReadSequence)return;
+  savePromotion.disabled=true;promotionName.disabled=true;
+  renameStatus.textContent="";
+  settings.querySelector(":scope > .ppw-access-error")?.remove();
+  try{
+   const result=await command("/api/promotion-identity",{
+    action:"RENAME",promotionId:promotion.id,name:promotionName.value.trim()
+   },current.csrfToken) as {name?:unknown;changed?:boolean};
+   if(session!==current||sequence!==sessionReadSequence)return;
+   if(typeof result.name!=="string")throw new Error("Promotion name could not be confirmed.");
+   promotionName.value=result.name;
+   renameStatus.textContent=result.changed?"Promotion name saved.":"Promotion name unchanged.";
+   if(result.changed){
+    promotionRenamed=true;
+    promotion.name=result.name;
+    const brand=account.querySelector(".ppw-shell-brand strong");
+    if(brand)brand.textContent=result.name;
+   }
+  }catch(error){if(dialog.isConnected)showError(settings,error instanceof Error?error.message:"Unable to rename promotion");}
+  finally{savePromotion.disabled=false;promotionName.disabled=false;}
+ };
  const links=el("section","ppw-pulse-panel");
  links.append(el("h2","","Your account"));
  const wallet=button("KP Wallet",()=>{dialog.close();openSection("wallet");});
@@ -419,8 +458,11 @@ function openAccountProfile(){
  signout.className="ppw-shell-signout ppw-pulse-secondary";
  links.append(wallet,cosmetics,achievements,signout);
  if(current.canManualAdvance||current.canAiBenchmark)links.append(button("Control Room",()=>{dialog.close();openSection("admin");}));
- const presentation=cinematicPreferences({worldId:current.worldId,playerId:current.playerId});presentation.append(opening);dialog.append(top,hero,profile,presentation,links);
- dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+ const presentation=cinematicPreferences({worldId:current.worldId,playerId:current.playerId});presentation.append(opening);dialog.append(top,hero,profile,settings,presentation,links);
+ dialog.addEventListener("close",()=>{
+  dialog.remove();
+  if(promotionRenamed&&session===current)void loadSession();
+ },{once:true});
  document.body.append(dialog);dialog.showModal();close.focus();
 }
 function sectionLink(label:string,section:HostSection,cls:string){
@@ -542,8 +584,8 @@ function renderNavigation(section:HostSection){
    if(id==="showtime"&&!session?.canManualAdvance)continue;
    const link=sectionLink(label,id,"ppw-nav-drawer-entry");
    if(id===section)link.setAttribute("aria-current","page");
-   const aliases:Partial<Record<HostSection,string>>={results:"Tape Library Ringside archive previous shows",planner:"Book production board schedule",gorilla:"pre-show contingencies crew",news:"Media Dirt Sheets Official News PPW Wire Hot Tag",records:"Rivalry Ledger Rankings Find a Career",
-    "world-moments":"Classic Match Vault certified history"};
+   const aliases:Partial<Record<HostSection,string>>={results:"Tape Library Ringside archive previous shows",planner:"Book production board schedule",gorilla:"pre-show contingencies crew",news:"Media Dirt Sheets Official News PPW Wire Hot Tag",records:"Record Book Hall of Fame Annual Awards World Moments Classic Match Vault certified history Rivalry Ledger Rankings Find a Career",
+    finances:"Financial activity event accounts",commercials:"Broadcasters sponsors territories",career:"Making Stars Developmental Dojo"};
    link.dataset.search=(label+" "+group.label+" "+group.description+" "+(aliases[id]??"")).toLowerCase();entries.append(link);
   }
   if(!entries.childElementCount)continue;
@@ -703,7 +745,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  const openResults=(showId:string,fullResults=false)=>{
   if(location.hash===hostSectionHash("results")&&
    readResultsHistory(history.state,scope.worldId,scope.promotionId)===showId)return;
-  history.pushState(resultsHistoryState(scope.worldId,scope.promotionId,showId,fullResults),"",hostSectionHash("results"));
+  history.pushState(resultsHistoryState(scope.worldId,scope.promotionId,showId,fullResults?currentSession.playerId:undefined),"",hostSectionHash("results"));
   renderSection(true);
  };
  const guideKey=guideKeyFor(session,scope.promotionId);
@@ -863,7 +905,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
     if(section==="roster")mountRosterPage(view,scope);else mountTalentMarketPage(view,scope);
     break;
    }
-   case "career":void mountCareerPage(view,scope);break;
+   case "career":void mountCareerPage(view,scope,back);break;
    case "backstage":{
     const visit=hostVisit?.id;
     void mountPersonaPage(view,scope,
@@ -899,14 +941,14 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    case "annual-awards":
    case "world-moments":
     {
-     const mounted=mountIndustryPage(view,scope,pendingLegends??undefined,openResults,back,showWorldPeriod);
+     const mounted=mountIndustryPage(view,scope,pendingLegends??undefined,showId=>openResults(showId,true),back,showWorldPeriod);
      if(adjacentWorldRoutes.has(section))worldWorkspace={root:view,session:currentSession,mounted,enteredAt:Date.now()};
      pendingLegends=null;break;
     }
     case "collection":mountCollectionPage(view,scope);break;
     case "achievements":mountAchievementsPage(view,scope,back,()=>openSection("wallet"));break;
     case "news":{
-     const mounted=mountIndustryPage(view,scope,undefined,openResults,back,showWorldPeriod);
+     const mounted=mountIndustryPage(view,scope,undefined,showId=>openResults(showId,true),back,showWorldPeriod);
     worldWorkspace={root:view,session:currentSession,mounted,enteredAt:Date.now()};break;
     }
    case "wallet":case "kayfabe":mountKayfabePage(view,scope,back,()=>openSection("achievements"),section==="wallet"?"wallet":"cosmetics");break;
@@ -914,7 +956,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    case "results":{
      const showId=readResultsHistory(history.state,scope.worldId,scope.promotionId);
      if(showId)void mountResultsPage(view,{...scope,showId},back,"previous screen",{
-      fullResults:readFullResultsHistory(history.state,scope.worldId,scope.promotionId),
+      fullResults:readFullResultsHistory(history.state,scope.worldId,scope.promotionId,session.playerId),
       onReplay:()=>history.replaceState({...history.state,...resultsHistoryState(scope.worldId,scope.promotionId,showId)},""),
       weekShows:promotion.latestShows,openShow:openResults,openArchive:()=>openSection("results"),
     },()=>{
@@ -1311,7 +1353,6 @@ async function signOut(){
   if(control?.isConnected)control.disabled=false;
  }
 }
-window.addEventListener("ppw:promotion-renamed",()=>void loadSession());
 void loadSession();
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{void navigator.serviceWorker.register("/sw.js")

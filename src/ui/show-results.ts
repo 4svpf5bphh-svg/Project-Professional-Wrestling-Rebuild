@@ -434,7 +434,7 @@ function renderRingsideExperience(root:HTMLElement,show:CompletedShowView,naviga
  const {opening,stopOpening}=showOpening(show,poster,false);
  if(opening)intro.append(opening);
  const panel=node("section","ppw-ringside-experience");
- const heading=node("h2","","Experience Ringside");
+ const heading=node("h2","","From the opening bell");
  heading.tabIndex=-1;panel.append(heading);
  const guidance=node("p","ppw-muted","Follow the certified card from the opening bell. Reveal each result when you’re ready.");
  panel.append(guidance);
@@ -475,7 +475,7 @@ function renderRingsideExperience(root:HTMLElement,show:CompletedShowView,naviga
  });
  function updateControls(){
   if(!show.entries.length){status.textContent="This show has no recorded card items.";advance.hidden=true;return;}
-  status.textContent=rendered+" of "+show.entries.length+" card items revealed";
+  status.textContent=rendered+" of "+show.entries.length+" card "+(show.entries.length===1?"item":"items")+" revealed";
   advance.textContent=rendered===show.entries.length?"Read the full report":
    rendered<revealed?"Resume Ringside":rendered===0?"Reveal opening segment":"Reveal next segment";
   full.hidden=rendered===show.entries.length;

@@ -67,7 +67,7 @@ for(const width of [320,390]){
 }
 
 for(const width of [320,390]){
- test("Home previews real certified rival shows and Ratings War never defaults to WWE at "+width+"px",async({page})=>{
+ test("Home identifies rival shows before revealing ratings and Ratings War never defaults to WWE at "+width+"px",async({page})=>{
   await page.setViewportSize({width,height:width===320?720:844});
   const provisional={promotionId:"revolution",name:"Revolution Pro",
    tier:"INDEPENDENT",humanManaged:false,provisional:true,
@@ -111,8 +111,8 @@ for(const width of [320,390]){
   await expect(card).toContainText("Revolution Pro");
   await expect(card).toContainText("Ascension");
   await expect(card).toContainText("Uprising");
-  await expect(card).toContainText("0.10 TV rating");
-  await expect(card).toContainText("TV rating pending");
+  await expect(card).not.toContainText("0.10 TV rating");
+  await expect(card).toContainText("Open Ratings War to see broadcast results");
    await expect(card.locator(".ppw-home-ratings-score")).toHaveCount(0);
   await expect(card).toContainText("Provisional peer");
   await card.getByRole("button",{name:"Open Ratings War"}).click();

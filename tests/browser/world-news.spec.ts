@@ -323,3 +323,62 @@ for(const width of [320,390,430,1280]){
   await page.screenshot({path:info.outputPath("industry-era-"+width+".png"),fullPage:true});
  });
 }
+
+test("all approved news thumbnail labels fit their source aspect ratio in each desk",async({page})=>{
+ test.setTimeout(60_000);
+ const widths=[320,390,430,1280];
+ const categories=[
+  ["belt","TITLE","title-news"],["press:event","EVENT","press-room"],
+  ["signing:one","EVENT","signing"],["injury:one","EVENT","injury-update"],
+  ["return:one","EVENT","return"],["departure:one","EVENT","departure"],
+  ["programme:official:one","ANGLE","programme-update"],
+  ["broadcast:clash:one","EVENT","ratings-war"],["industry:one","EVENT","industry-news"],
+  ["standard:one","EVENT","wire"]
+ ] as const;
+ const overview={world:{id:"world",name:"PPW",year:1,week:5,phase:"OPEN",revision:5},
+  membership:"ACTIVE",promotion:{id:"owner-promotion",name:"Crown Wrestling",tier:"LOCAL",cash:10000}};
+ const stories=categories.map(([id,sourceKind,category])=>({
+  id,sourceKind,year:1,week:4,desk:"OFFICIAL",certainty:"CONFIRMED",
+  promotionId:"owner-promotion",promotionName:"Crown Wrestling",showName:"Ascension",showId:"tv-4",
+  title:"Published "+category,summary:"The certified World record carries this update.",
+  editorial:{fans:["The crowd has something to say this week."]}
+ }));
+ await page.route("**/api/session",r=>r.fulfill({json:{
+  overview,worldId:"world",playerId:"owner",csrfToken:"fixture",availablePromotions:[]
+ }}));
+ await page.route("**/api/card",r=>{
+  const {method}=r.request().postDataJSON();
+  return r.fulfill({json:method==="industryNews"?{
+   latestEdition:{year:1,week:4},awards:[],stories:[...stories,{
+    ...stories[0],id:"dirt:story",desk:"DIRT",certainty:"SPECULATION",title:"A change being discussed",
+   }]
+  }:{worldName:"PPW",year:1,week:5,phase:"OPEN",ownPromotionId:"owner-promotion",
+   ownPromotionName:"Crown Wrestling",promotions:[],headlines:[],broadcasts:[]}});
+ });
+ for(const route of ["/#/news","/#/news/dirt"]){
+  await page.goto(route);
+  const names=route.endsWith("/dirt")?["dirt-sheets"]:[...categories.map(row=>row[2]),"hot-tag"];
+  for(const name of names){
+   const image=page.locator('img[src$="/news-'+name+'.webp"]').first();
+   await image.evaluate(el=>{
+    for(let ancestor=el.parentElement;ancestor;ancestor=ancestor.parentElement)
+     if(ancestor instanceof HTMLDetailsElement)ancestor.open=true;
+   });
+   await image.scrollIntoViewIfNeeded();
+   await expect.poll(()=>image.evaluate((el:HTMLImageElement)=>el.naturalWidth)).toBeGreaterThan(0);
+   for(const width of widths){
+    await page.setViewportSize({width,height:844});
+    const media=await image.evaluate((el:HTMLImageElement)=>{
+     const bounds=el.getBoundingClientRect();
+     return {difference:Math.abs(bounds.width/bounds.height-el.naturalWidth/el.naturalHeight),
+      width:bounds.width,left:bounds.left,right:bounds.right,fit:getComputedStyle(el).objectFit};
+    });
+    expect(media.width).toBeGreaterThan(80);
+    expect(media.left).toBeGreaterThanOrEqual(0);
+    expect(media.right).toBeLessThanOrEqual(width);
+    expect(media.fit).toBe("contain");
+    expect(media.difference).toBeLessThan(0.03);
+   }
+  }
+ }
+});

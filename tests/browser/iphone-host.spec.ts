@@ -943,10 +943,10 @@ test("small iPhones have four direct links and More at the bottom",async({page})
  await expect(nav).toBeVisible();
  await expect(nav.locator(".ppw-tab")).toHaveCount(0);
  await expect(page.locator(".ppw-bottom-navigation .ppw-bottom-tab span:last-child")).toHaveText(["Home","Book","Roster","World","More"]);
- for(const label of ["Finances","Broadcasters & Sponsors","Ratings War","Staff Office"]){
+ for(const label of ["Finances","Deals & Markets","Ratings War","Staff Office"]){
   await expect(nav.getByRole("link",{name:new RegExp(label)})).toBeVisible();
  }
- await nav.getByRole("link",{name:"Broadcasters & Sponsors"}).click();
+ await nav.getByRole("link",{name:"Deals & Markets"}).click();
  await expect(page).toHaveURL(/#\/commercials$/);
  await expect(page.getByRole("heading",{name:"Commercials",level:1})).toBeVisible();
  await page.getByRole("button",{name:"More",exact:true}).click();

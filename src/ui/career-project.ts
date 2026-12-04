@@ -1,3 +1,4 @@
+import {createChoiceDialog} from "./choice-dialog.js";
 import {careerApproaches,careerDevelopmentLabel,careerProjectReview,developmentRead,type CareerApproach} from "../domain/career-project.js";
 import type {CareerProjectEdit} from "../db/career-projects.js";
 import type {readWrestlerProfile} from "../db/wrestler-profile.js";
@@ -103,13 +104,13 @@ export function careerDevelopmentPanel(view:Profile,save:((decision:ProjectDecis
  if(!project)editor.append(el("p",count+" of 3 project slots in use"));
  const controls=el("fieldset",undefined,"ppw-development-approaches");
  controls.append(el("legend","Choose an approach"));
- const mentorList=el("fieldset",undefined,"ppw-development-approaches") as HTMLFieldSetElement;
- mentorList.append(el("legend","Choose a veteran"));
+ const mentorList=el("div",undefined,"ppw-development-mentor-picker");
  let approach:CareerApproach|undefined=project?.approach;
  let mentorId=project?.mentorId??undefined;
  const confirm=button(project?"Save approach":"Start project",()=>save({
   action:"SET",approach,mentorId:approach==="MENTORSHIP"?mentorId:undefined
  })) as HTMLButtonElement;
+ confirm.classList.add("ppw-development-primary");
  const refresh=()=>{
   mentorList.hidden=approach!=="MENTORSHIP";
   confirm.disabled=!approach||(approach==="MENTORSHIP"&&!mentorId);
@@ -127,16 +128,15 @@ export function careerDevelopmentPanel(view:Profile,save:((decision:ProjectDecis
   view.careerStage==="PROSPECT"||view.careerStage==="PRIME"?
    "A signed veteran with remaining dates in this division is needed.":
    "The match-craft programme is designed for prospects and prime wrestlers. Choose another approach."));
- for(const mentor of options){
-  const label=el("label");
-  const input=document.createElement("input");
-  input.type="radio";input.name="career-mentor-"+view.personId;input.checked=mentorId===mentor.id;
-  input.onchange=()=>{mentorId=mentor.id;refresh();};
-  label.append(input,el("span",mentor.name+
-   (mentor.accepted?" · Asked to mentor":mentor.available?"":" · Currently unavailable")));
-  mentorList.append(label);
- }
  if(mentorId&&!options.some(m=>m.id===mentorId))mentorId=undefined;
+ if(options.length){
+  const mentors=[{value:"",label:"Select a veteran"},...options.map(mentor=>({
+   value:mentor.id,label:mentor.name+
+    (mentor.accepted?" · Asked to mentor":mentor.available?"":" · Currently unavailable")
+  }))];
+  mentorList.append(createChoiceDialog("Choose a veteran",mentorId??"",mentors,
+   value=>{mentorId=value||undefined;refresh();},false,true));
+ }
  editor.append(controls,mentorList,confirm);panel.append(editor);
  refresh();
  return panel;

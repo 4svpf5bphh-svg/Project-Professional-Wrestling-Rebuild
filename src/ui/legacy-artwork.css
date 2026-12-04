@@ -43,8 +43,8 @@
 #game .ppw-board-mandate.ppw-legacy-art-surface .ppw-legacy-artwork { object-position:right center; }
 #game .ppw-industry-era .ppw-legacy-artwork { width:100%; max-width:440px; aspect-ratio:2; object-fit:contain; border-radius:10px; }
 #game .ppw-news .ppw-legacy-thumb {
- float:right; width:clamp(56px,19%,88px); height:auto; aspect-ratio:1.45;
- object-fit:contain; border-radius:6px; margin:0 0 5px 10px; background:#122333;
+ display:block;float:right;width:clamp(94px,32%,152px);height:auto;max-width:100%;
+ object-fit:contain;object-position:center;border-radius:7px;margin:0 0 7px 10px;background:#122333;
 }
 #game .ppw-news-brief::after,#game .ppw-news-story::after { content:""; display:block; clear:both; }
 #game .ppw-news .ppw-special-issue {

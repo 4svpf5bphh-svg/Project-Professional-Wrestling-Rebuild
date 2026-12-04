@@ -143,3 +143,42 @@ for(const width of [320,390]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
  });
 }
+
+for(const width of [320,390,430]){
+ test("a long card keeps draft and confirmation actions reachable at "+width+"px",async({page})=>{
+  await page.setViewportSize({width,height:844});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.route("**/api/session",route=>route.fulfill({json:session}));
+  const people=[{...x,name:"First wrestler"},{...y,name:"Second wrestler"}];
+  const slots=[
+   {slotId:"opener",position:0,kind:"MATCH",payload:opening},
+   ...Array.from({length:5},(_,index)=>({slotId:"angle-"+index,position:index+1,kind:"SEGMENT",
+    payload:{kind:"PROMO",actorIds:["x"],targetIds:[],participants:[x],outcome:"HAPPENS",durationMinutes:3}}))
+  ];
+  const writes:string[]=[];
+  await page.route("**/api/card",route=>{
+   const {method}=route.request().postDataJSON();
+   if(method==="planner")return route.fulfill({json:planner});
+   if(method==="load")return route.fulfill({json:{showId:"weekly",year:1,week:5,canEdit:true,ready:false,
+    bookingClass:"REGULAR",worldRevision:4,day:5,venueId:"arena",showName:"Friday Fights",promotionName:"Crown",
+    venueName:"Arena",marketName:"Home",championships:[],programmes:[],programmeLinks:[],selectedPeople:people,slots}});
+   if(method==="save"||method==="ready")writes.push(method);
+   return route.fulfill({json:{}});
+  });
+  await page.goto("/#/planner");
+  await page.getByRole("button",{name:"Edit card",exact:true}).click();
+  const rows=page.locator(".ppw-booking-run-sheet .ppw-card");
+  await expect(rows).toHaveCount(6);
+  const reorder=page.getByRole("button",{name:"Reorder angle in slot 3 with Up and Down arrow keys"});
+  await reorder.focus();
+  await reorder.press("ArrowDown");
+  await expect(rows.nth(3)).toHaveAttribute("data-booking-slot-id","angle-1");
+  await expect(page.getByRole("button",{name:"Reorder angle in slot 4 with Up and Down arrow keys"})).toBeFocused();
+  await page.getByRole("button",{name:"Review save and confirm"}).click();
+  await expect(page.getByRole("group",{name:"Save and confirm show"})).toBeFocused();
+  await expect(page.getByRole("button",{name:"Save changes",exact:true})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Save & confirm show"})).toBeVisible();
+  expect(writes).toEqual([]);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+ });
+}

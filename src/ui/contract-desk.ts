@@ -116,7 +116,11 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
  function render(){
   root.replaceChildren();root.classList.add("ppw-editor","ppw-contract-desk");
   const header=el("header","ppw-contract-header");
-  if(onBack)header.append(btn("← Back",onBack,working));
+  if(onBack){
+   const back=btn("← Back",onBack,working);
+   back.classList.add("ppw-contract-back");
+   header.append(back);
+  }
   const hero=el("div","ppw-v22-management-hero ppw-legacy-art-surface");hero.append(legacyArtwork("contract-desk"),el("span","ppw-eyebrow","PPW / TALENT RELATIONS"),el("h1","","Contract Desk"),el("p","ppw-muted","Know your commitments. Keep your locker room secure."));header.append(hero);
   const links=el("nav","ppw-v22-management-links");for(const [href,label] of [["#/market","Talent Market"],["#/roster","My roster"]]){const link=el("a","",label) as HTMLAnchorElement;link.href=href!;links.append(link);}header.append(links);
   root.append(header);

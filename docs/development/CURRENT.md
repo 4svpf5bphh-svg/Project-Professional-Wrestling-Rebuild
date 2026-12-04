@@ -5,8 +5,10 @@
 - A1 accepted `b97db2d4d1882857f28ae72247cb01df78b4f1cb`, run 47310363127. A1/A2 are not deployed.
 - Released PC5 main `3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a`, PR #164; production READY at last release, Y1 W38 D1 OPEN rev1251 zero unfinished. Do not inspect or mutate production for development.
 - Schema through 0216 on disposable A2; next migration 0217. Production schema through 0211. Rehearse all cumulative pending migrations on disposable databases before eventual authorised release.
-## Exact next action
-LW4.1 is implemented and passed its focused Chromium suite. Continue **LW4.2 Booking ergonomics** in `src/ui/card-editor.ts`. Compare signed ordinary and TV+PPV flows, including a named search followed by casting the opponent. Continue LW4.4–LW4.5 and the integrated gate. LW4.3 awaits confirmation of private storage. [Options and capacity](living-world/PPV-POSTER-STORAGE.md)
+## Candidate integration
+LW4.1, LW4.2, LW4.4 and LW4.5 are implemented. The candidate is in integrated verification on the development branch. Check the exact draft PR head and run status before dispatching additional tests. Continue the signed booking and mobile evidence, the original-main 13-company 156-week run and the exact hosted gate. The stock 156-week run, matched 2/8/13 publications, typecheck and 28 focused PostgreSQL tests passed. There is no new migration.
+
+LW4.3 awaits authorisation or confirmation of a private store. [Options and capacity](living-world/PPV-POSTER-STORAGE.md)
 
 ## Carry-forward evidence and limits
 - A2 final matched fixtures 8213/7241: each 471 shows, all 942 event receipts and 16 balances reconciled, zero provider requests. Realistic recruitment 29 bids/19 awards/12 outside signings, stock 2 outside signings. Venue economics improvements justified by realized contribution comparison; realistic combined cash $51.66m. Keep accepted mechanics; no speculative retuning. Retain prospective 0.5 biological years/season with corrected regular-talent floor. Sponsor $600–$7,500 and two meaningful AI media responses retained.

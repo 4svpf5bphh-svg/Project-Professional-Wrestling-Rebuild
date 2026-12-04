@@ -300,3 +300,10 @@ body>.ppw-sheet-shade .ppw-quick-talent-sheet { padding-bottom:max(16px,env(safe
 .ppw-psychology-choice .ppw-choice-dialog{background:#122536;border-color:#49677e}
 .ppw-psychology-choice .ppw-choice-dialog button{background:#1b344a;border-color:#49677e;color:#eef8ff}
 .ppw-psychology-choice .ppw-choice-dialog button[aria-pressed=true]{background:#253e4d;border-color:#e8bd69;color:#fff2cd}
+
+#game .ppw-card-review-actions{display:block;min-height:44px;margin-top:4px;padding:6px 10px}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-search{flex-wrap:wrap}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-search input{flex:1 1 130px;min-width:0}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-search button{min-height:44px}
+body>.ppw-card-edit-shade .ppw-guide-extra>summary,
+body>.ppw-sheet-shade .ppw-booking-picker-filters>summary{min-height:44px}

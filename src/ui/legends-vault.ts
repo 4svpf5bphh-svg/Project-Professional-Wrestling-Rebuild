@@ -1,3 +1,4 @@
+import {historyTabs} from "./history-v22.js";
 import {clearLegendRevealPortal} from "./legend-reveal-portal.js";
 /** Industry Legends Vault: no extra navigation bar or asset fakery.
  * One reviewed image asset is used for reveal and private album at every size.
@@ -41,7 +42,7 @@ function cardGraphic(item:LegendsVaultEntry){
  const art=document.createElement("img");
  art.className="ppw-legend-card-art";art.src=item.cardAsset;
  art.alt="Definitive collectible card of "+(item.name??"the legend");
- art.loading="lazy";return art;
+ art.loading="lazy";art.decoding="async";return art;
 }
 // Source photography and permissions stay recorded in the code manifest.
 // The playable reveal and card viewer do not display attribution URLs.
@@ -119,18 +120,9 @@ export function drawLegendAlbum(
  const fan=el("div","ppw-v22-collection-fan");fan.setAttribute("aria-hidden","true");
  for(const item of view.entries.filter(x=>x.collected&&x.unlocked&&x.cardAsset).slice(0,3)){const art=cardGraphic(item);if(art)fan.append(art);}
  hero.append(fan);mast.append(hero);
- const back=document.createElement("a");
- back.className="ppw-legend-button ppw-collection-back";
- back.href="#/industry/legends";back.textContent="Legends Vault";
- back.setAttribute("aria-label","Explore Legends Vault");
- const history=document.createElement("a");
- history.className="ppw-legend-button ppw-collection-back";
- history.href="#/records";history.textContent="World Records";
- history.setAttribute("aria-label","World Record Book");
- const links=el("nav","ppw-v22-collection-links");links.setAttribute("aria-label","Legacy and rewards");
- const current=el("span","ppw-v22-collection-current","My Collection");current.setAttribute("aria-current","page");
- const cosmetics=document.createElement("a");cosmetics.className="ppw-legend-button ppw-collection-back";cosmetics.href="#/kayfabe";cosmetics.textContent="Cosmetics & KP";
- links.append(back,current,cosmetics,history);mast.append(links);target.append(mast);
+ const links=historyTabs("collection",true);
+ links.querySelector('a[href="#/industry/legends"]')?.setAttribute("aria-label","Explore Legends Vault");
+ mast.append(links);target.append(mast);
  const owned=view.entries.filter(x=>x.collected);
  const cabinet=el("section","ppw-legend-collection ppw-album");
  // The page title above is the heading; don't duplicate it in the cabinet.
@@ -298,9 +290,12 @@ export function drawLegendAlbum(
  showLegendCardViewer(view,actions,expandedCard);
 }
 
+export interface LegendsVaultPreferences {filter:string;query:string;page:number}
+
 export function drawLegendsVault(
  target:HTMLElement,view:LegendsVaultView,actions:LegendsVaultActions,revealing:string|null,
  expandedCard:string|null=null,cinematicScope?:CinematicScope,
+ preferences:LegendsVaultPreferences={filter:"ALL",query:"",page:0},
 ){
  clearLegendRevealPortal();
  target.replaceChildren();
@@ -317,9 +312,6 @@ export function drawLegendsVault(
    "Legends are earned by the achievements of this World alone. Discoveries arrive gradually; existing unlocks remain yours."));
  const hero=el("section","ppw-v22-collection-hero");const vaultTitle=el("h1","","Legends");vaultTitle.setAttribute("aria-label","Legends Vault");vaultTitle.append(document.createElement("br"),document.createTextNode("Vault"));hero.append(el("span","ppw-legend-kicker","THE PPW LEGACY SERIES"),vaultTitle,el("p","","History is earned in the ring."),el("small","","◆ FOUR TIERS"));
  const fan=el("div","ppw-v22-collection-fan");fan.setAttribute("aria-hidden","true");for(const item of view.entries.filter(x=>x.unlocked&&x.cardAsset).slice(0,3)){const image=cardGraphic(item);if(image)fan.append(image);}while(fan.children.length<3){const back=el("span","hi-card-back","PPW");back.setAttribute("aria-hidden","true");fan.prepend(back);}hero.append(fan);mast.append(hero,legacyCopy);
- const collectionLink=document.createElement("a");
- collectionLink.className="ppw-legend-button ppw-collection-back";
- collectionLink.href="#/collection";collectionLink.textContent="Open My Collection →";
  const progress=el("section","ppw-pulse-vault-progress");
  progress.setAttribute("aria-label","Legend discovery progress");
  for(const [label,count] of [["World discoveries",view.entries.filter(x=>x.unlocked).length],["Your collected cards",view.entries.filter(x=>x.collected).length]] as const){
@@ -336,121 +328,134 @@ export function drawLegendsVault(
   const bar=document.createElement("progress");bar.max=entries.length;bar.value=count;
   bar.setAttribute("aria-label",(title[tier]??tier)+" discoveries");tile.append(bar);tiers.append(tile);
  }
- progress.append(tiers);const tabs=el("nav","ppw-v22-collection-links");tabs.setAttribute("aria-label","Legacy and rewards");const active=el("span","ppw-v22-collection-current","Legends Vault");active.setAttribute("aria-current","page");collectionLink.textContent="My Collection";collectionLink.setAttribute("aria-label","Open My Collection");tabs.append(active,collectionLink);for(const label of ["Cosmetics","KP Wallet"]){const link=el("a","ppw-legend-button ppw-collection-back",label) as HTMLAnchorElement;link.href=label==="KP Wallet"?"#/wallet":"#/kayfabe";tabs.append(link);}mast.append(tabs);target.append(mast,progress);
+ progress.append(tiers);
+ const tabs=historyTabs("legends",true);
+ tabs.querySelector('a[href="#/collection"]')?.setAttribute("aria-label","Open My Collection");
+ mast.append(tabs);target.append(mast,progress);
  const latest=[...view.entries].filter(x=>x.unlocked).sort((a,b)=>(b.year??0)-(a.year??0)||(b.week??0)-(a.week??0))[0];if(latest){const feature=el("article","ppw-legend-feature");const image=cardGraphic(latest);if(image)feature.append(image);const info=el("div","");info.append(el("small","ppw-legend-kicker","LATEST WORLD DISCOVERY"),el("h2","",latest.name??"Discovered Legend"),el("p","ppw-industry-muted","Uncovered · Year "+latest.year+" · Week "+latest.week),button("Replay discovery",()=>actions.showReveal(latest.id)));feature.append(info);target.append(feature);}target.append(el("h2","ppw-legend-section-title","Explore the Vault"));
- // Large rosters must be scannable on iPhone without losing mystery or tier context.
- // Filter state survives a redraw, but remains local to this Vault, not in Neon.
  const controls=el("nav","ppw-legend-filters");
  controls.setAttribute("aria-label","Filter Legends by tier or discovery");
- let filter=target.dataset.legendFilter??"ALL";
  const filters=[["ALL","All ("+view.entries.length+")"],
   ["LOCKED","Locked ("+view.entries.filter(x=>!x.unlocked).length+")"],
   ["DISCOVERED","Discovered ("+view.entries.filter(x=>x.unlocked).length+")"],
   ...order.map(t=>[t,title[t]??t])] as const;
+ const search=document.createElement("input");
+ search.type="search";search.maxLength=80;
+ search.className="ppw-legend-search";search.placeholder="Search Legends";
+ search.setAttribute("aria-label","Search Legends");search.value=preferences.query;
+ const count=el("p","ppw-legend-page-count");
+ count.setAttribute("role","status");
+ const catalogue=el("div","ppw-legend-catalogue");
+ const paging=el("nav","ppw-legend-paging");
+ paging.setAttribute("aria-label","Legends Vault pages");
+ function switchPage(step:number){
+  preferences.page+=step;renderPage();
+  count.tabIndex=-1;count.focus({preventScroll:true});
+  count.scrollIntoView({block:"start",behavior:"instant"});
+ }
+ const previous=button("Previous page",()=>switchPage(-1));
+ const next=button("Next page",()=>switchPage(1));
+ paging.append(previous,next);
  const buttons=new Map<string,HTMLButtonElement>();
- const applyFilter=()=>{
-  let visibleCount=0;
-  target.querySelectorAll<HTMLElement>(".ppw-legend-tier").forEach(section=>{
-   let sectionVisible=0;
-   section.querySelectorAll<HTMLElement>(".ppw-legend-tile").forEach(tile=>{
-    const shown=(filter==="ALL"||filter===section.dataset.tier||
-     filter==="DISCOVERED"&&tile.dataset.unlocked==="true"||
-     filter==="LOCKED"&&tile.dataset.unlocked==="false");
-    tile.hidden=!shown;
-    if(shown)sectionVisible++;
-   });
-   section.hidden=sectionVisible===0;
-   visibleCount+=sectionVisible;
-  });
-  for(const [key,b] of buttons)b.setAttribute("aria-pressed",String(filter===key));
-  const noMatches=target.querySelector<HTMLElement>(".ppw-legend-filter-empty");
-  if(noMatches)noMatches.hidden=visibleCount!==0;
- };
  for(const [key,label] of filters){
-  const b=button(label,()=>{
-   filter=key;target.dataset.legendFilter=key;applyFilter();
-  });
-  b.classList.add("ppw-legend-filter-button");
-  controls.append(b);buttons.set(key,b);
+  const b=button(label,()=>{preferences.filter=key;preferences.page=0;renderPage();});
+  b.classList.add("ppw-legend-filter-button");controls.append(b);buttons.set(key,b);
  }
- target.append(controls);
- for(const tier of order){
-  const section=el("section","ppw-legend-tier");
-  section.dataset.tier=tier;
-  const candidates=view.entries.filter(x=>x.tier===tier);
-  section.append(el("div","ppw-legend-tier-title",title[tier]??tier),
-   el("p","ppw-legend-tier-caption",
-    tier==="IMMORTAL"?"The rarest milestones in wrestling history.":
-    tier==="ICON"?"Era-defining wrestlers and teams.":
-    tier==="LEGEND"?"The figures who shaped the business.":
-    "Cult favourites, pioneers and fiercely remembered personalities."));
-  const grid=el("div","ppw-legend-grid");
-  for(const item of candidates){
-   const n=el("article","ppw-legend-tile");
-   n.dataset.tier=tier;n.dataset.legendId=item.id;
-   n.dataset.unlocked=String(item.unlocked);
-   n.append(el("span","ppw-legend-status",item.unlocked?"DISCOVERED":
-    item.visibility==="KNOWN"?"KNOWN CHALLENGE":
-    item.visibility==="CLUED"?"LOCKED / MYSTERY":"UNKNOWN"));
-   const visual=el("div","ppw-legend-visual");
-   const art=cardGraphic(item);
-   if(art)visual.append(art);
-   else if(!item.unlocked){
-    visual.append(el("span","ppw-legend-silhouette","?"));
-   }else{
-    // Deliberately not a fake collectible card: nothing here is for sale
-    // until its selected authentic wrestler photograph is rendered and reviewed.
-    visual.append(el("span","ppw-legend-vault-mark","★"),
-     el("small","","COLLECTIBLE ART PENDING"));
-   }
-   n.append(visual,el("h3","",item.name??"Identity shrouded"));
-   n.append(el("p","ppw-legend-clue",item.unlocked?
-    (item.achievement??"An extraordinary World accomplishment"):item.clue));
-   if(item.nextHint&&!item.unlocked)n.append(el("p","ppw-legend-next-hint",
-    "NEW CLUE · "+item.nextHint));
-   if(item.unlocked){
-    n.append(el("p","ppw-legend-provenance",
-     "Uncovered · Year "+item.year+" / Week "+item.week));
-    n.append(button("Replay the reveal",()=>actions.showReveal(item.id)));
-    if(item.collected)n.append(el("span","ppw-legend-owned","IN YOUR COLLECTION"));
-    else{
-     const balance=view.balance??0;
-     if(item.collectibleReady){
-      n.append(el("p","ppw-legend-price",
-       "Your balance: "+balance.toLocaleString("en-GB")+" KP · Card: "+
-        item.price.toLocaleString("en-GB")+" KP"));
-      n.append(button("Preview collectible",()=>actions.showCard(item.id)));
-      if(balance<item.price)n.append(el("p","ppw-legend-shortfall",
-       "Earn "+(item.price-balance).toLocaleString("en-GB")+" more KP to collect this card."));
-     }
-     n.append(button(item.collectibleReady?
-      "Collect card · "+item.price.toLocaleString("en-GB")+" KP":
-      "Card artwork not yet available",
-      ()=>actions.collect(item.id),!item.collectibleReady||balance<item.price));
+ search.oninput=()=>{preferences.query=search.value;preferences.page=0;renderPage();};
+ function renderPage(){
+  const query=preferences.query.trim().toLocaleLowerCase();
+  const filter=preferences.filter;
+  const found=order.flatMap(tier=>view.entries.filter(item=>item.tier===tier&&
+   (filter==="ALL"||filter===tier||filter==="DISCOVERED"&&item.unlocked||filter==="LOCKED"&&!item.unlocked)&&
+   (!query||[item.name,item.clue,title[tier]].some(term=>term?.toLocaleLowerCase().includes(query)))));
+  const pageCount=Math.max(1,Math.ceil(found.length/ALBUM_PAGE_SIZE));
+  preferences.page=Math.max(0,Math.min(pageCount-1,preferences.page));
+  const start=preferences.page*ALBUM_PAGE_SIZE;
+  const visible=found.slice(start,start+ALBUM_PAGE_SIZE);
+  catalogue.replaceChildren();
+  for(const [key,b] of buttons)b.setAttribute("aria-pressed",String(filter===key));
+  count.textContent=found.length?
+   (start+1)+"–"+(start+visible.length)+" of "+found.length+" Legends":
+   "No Legends match this search.";
+  paging.hidden=pageCount===1;
+  previous.disabled=preferences.page===0;
+  next.disabled=preferences.page===pageCount-1;
+  for(const tier of order){
+   const section=el("section","ppw-legend-tier");
+   section.dataset.tier=tier;
+   const candidates=visible.filter(item=>item.tier===tier);
+   if(!candidates.length)continue;
+   section.append(el("div","ppw-legend-tier-title",title[tier]??tier),
+    el("p","ppw-legend-tier-caption",
+     tier==="IMMORTAL"?"The rarest milestones in wrestling history.":
+     tier==="ICON"?"Era-defining wrestlers and teams.":
+     tier==="LEGEND"?"The figures who shaped the business.":
+     "Cult favourites, pioneers and fiercely remembered personalities."));
+   const grid=el("div","ppw-legend-grid");
+   for(const item of candidates){
+    const n=el("article","ppw-legend-tile");
+    n.dataset.tier=tier;n.dataset.legendId=item.id;
+    n.dataset.unlocked=String(item.unlocked);
+    n.append(el("span","ppw-legend-status",item.unlocked?"DISCOVERED":
+     item.visibility==="KNOWN"?"KNOWN CHALLENGE":
+     item.visibility==="CLUED"?"LOCKED / MYSTERY":"UNKNOWN"));
+    const visual=el("div","ppw-legend-visual");
+    const art=cardGraphic(item);
+    if(art)visual.append(art);
+    else if(!item.unlocked){
+     visual.append(el("span","ppw-legend-silhouette","?"));
+    }else{
+     // Deliberately not a fake collectible card: nothing here is for sale
+     // until its selected authentic wrestler photograph is rendered and reviewed.
+     visual.append(el("span","ppw-legend-vault-mark","★"),
+      el("small","","COLLECTIBLE ART PENDING"));
     }
-    if(item.personIds.length&&actions.openWrestler)
-     n.append(button("View wrestler dossier",()=>actions.openWrestler?.(item.personIds[0]!)));
-   }else{
-    n.append(el("div","ppw-legend-track"));
-    const bar=n.lastElementChild as HTMLElement;
-    const fill=el("span","ppw-legend-fill");
-    fill.style.width=item.progress+"%";bar.append(fill);
-    n.append(el("small","ppw-legend-progress",
-     item.exactProgress!==null&&item.target!==null?
-      item.exactProgress+" / "+item.target+" · "+item.progress+"%":
-      item.progress+"% of the hidden milestone"));
-    if(item.challengeReady)n.append(el("p","ppw-legend-pending",
-     "Achievement earned. Waiting for a future World debut — not yet unlocked or available to sign."));
+    n.append(visual,el("h3","",item.name??"Identity shrouded"));
+    n.append(el("p","ppw-legend-clue",item.unlocked?
+     (item.achievement??"An extraordinary World accomplishment"):item.clue));
+    if(item.nextHint&&!item.unlocked)n.append(el("p","ppw-legend-next-hint",
+     "NEW CLUE · "+item.nextHint));
+    if(item.unlocked){
+     n.append(el("p","ppw-legend-provenance",
+      "Uncovered · Year "+item.year+" / Week "+item.week));
+     n.append(button("Replay the reveal",()=>actions.showReveal(item.id)));
+     if(item.collected)n.append(el("span","ppw-legend-owned","IN YOUR COLLECTION"));
+     else{
+      const balance=view.balance??0;
+      if(item.collectibleReady){
+       n.append(el("p","ppw-legend-price",
+        "Your balance: "+balance.toLocaleString("en-GB")+" KP · Card: "+
+         item.price.toLocaleString("en-GB")+" KP"));
+       n.append(button("Preview collectible",()=>actions.showCard(item.id)));
+       if(balance<item.price)n.append(el("p","ppw-legend-shortfall",
+        "Earn "+(item.price-balance).toLocaleString("en-GB")+" more KP to collect this card."));
+      }
+      n.append(button(item.collectibleReady?
+       "Collect card · "+item.price.toLocaleString("en-GB")+" KP":
+       "Card artwork not yet available",
+       ()=>actions.collect(item.id),!item.collectibleReady||balance<item.price));
+     }
+     if(item.personIds.length&&actions.openWrestler)
+      n.append(button("View wrestler dossier",()=>actions.openWrestler?.(item.personIds[0]!)));
+    }else{
+     n.append(el("div","ppw-legend-track"));
+     const bar=n.lastElementChild as HTMLElement;
+     const fill=el("span","ppw-legend-fill");
+     fill.style.width=item.progress+"%";bar.append(fill);
+     n.append(el("small","ppw-legend-progress",
+      item.exactProgress!==null&&item.target!==null?
+       item.exactProgress+" / "+item.target+" · "+item.progress+"%":
+       item.progress+"% of the hidden milestone"));
+     if(item.challengeReady)n.append(el("p","ppw-legend-pending",
+      "Achievement earned. Waiting for a future World debut — not yet unlocked or available to sign."));
+    }
+    grid.append(n);
    }
-   grid.append(n);
+   section.append(grid);catalogue.append(section);
   }
-  section.append(grid);target.append(section);
  }
- const noMatches=el("p","ppw-legend-filter-empty",
-  "No legends in this group yet. Choose another filter to explore the Vault.");
- noMatches.hidden=true;target.append(noMatches);
- if(!buttons.has(filter))filter="ALL";
- applyFilter();
+ target.append(controls,search,count,catalogue,paging);
+ renderPage();
 
  const selected=view.entries.find(x=>x.id===revealing&&x.unlocked);
  if(selected){

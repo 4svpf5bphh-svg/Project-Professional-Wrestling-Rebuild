@@ -9,12 +9,14 @@ export function readRingsideProgress(scope:RingsideScope|undefined,showId:string
  const initial={revealed:0,full:false};
  if(!scope)return initial;
  const key=keyFor(scope,showId);
+ const inTab=fallback.get(key);
+ if(inTab)return inTab;
  try{
   const saved=JSON.parse(localStorage.getItem(key)??"null") as Partial<RingsideProgress>|null;
   if(saved&&typeof saved.revealed==="number"&&Number.isSafeInteger(saved.revealed)&&saved.revealed>=0)
    return {revealed:saved.revealed,full:saved.full===true};
  }catch{/* Restricted browsers can still resume within this tab. */}
- return fallback.get(key)??initial;
+ return initial;
 }
 
 export function writeRingsideProgress(scope:RingsideScope|undefined,showId:string,progress:RingsideProgress){

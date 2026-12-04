@@ -384,3 +384,40 @@ body:has(.ppw-profile-overlay){overflow:hidden}
 .ppw-development-rail [data-response="CONNECTED"] { background:var(--ppw-accent, #e7ad60); }
 .ppw-development-rail [data-response="COOL"] { background:#d9827f; }
 .ppw-development-rail [data-response="NONE"] { opacity:.5; }
+
+.ppw-wrestler-profile .ppw-profile-section,
+.ppw-wrestler-profile .ppw-profile-manage{
+ padding:12px!important;border:1px solid #3b586f!important;border-radius:13px;background:#132638!important
+}
+.ppw-wrestler-profile .ppw-profile-manage .ppw-profile-manage-actions,
+.ppw-development-actions{gap:8px}
+.ppw-wrestler-profile .ppw-profile-action,.ppw-development .ppw-profile-action{
+ background:#183347!important;border:1px solid #4b6d86!important;color:#d7f5fb!important;border-radius:9px
+}
+.ppw-wrestler-profile .ppw-profile-action:disabled,.ppw-development .ppw-profile-action:disabled{
+ background:#1a2835!important;border-color:#455464!important;color:#a9bac7!important;opacity:1
+}
+.ppw-wrestler-profile .ppw-profile-actions,.ppw-wrestler-profile .ppw-profile-moves{margin-bottom:9px}
+.ppw-wrestler-profile .ppw-profile-move-group textarea{
+ padding:9px 10px;border:1px solid #4b6d86!important;border-radius:9px;
+ background:#102234!important;color:#edf7fb!important;box-sizing:border-box;width:100%;
+ font:inherit;font-size:16px
+}
+.ppw-wrestler-profile .ppw-profile-style-inputs{grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:8px}
+.ppw-wrestler-profile .ppw-profile-section .ppw-profile-action+.ppw-profile-action{margin-block-start:8px}
+.ppw-development .ppw-development-approaches{
+ grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;border:0;padding:0;min-inline-size:0
+}
+.ppw-development .ppw-development-approaches legend{margin-bottom:6px}
+.ppw-development .ppw-development-approaches label{
+ padding:6px 8px;border:1px solid #49677e;border-radius:8px;background:#172e40;line-height:1.25
+}
+.ppw-development .ppw-development-approaches label:has(:checked){
+ border-color:#73cedc;background:#204851;color:#e3fbff
+}
+.ppw-development .ppw-development-mentor-picker{margin-bottom:8px}
+.ppw-development .ppw-development-primary:not(:disabled){
+ background:#edc575!important;border-color:#ffe0a3!important;color:#141e28!important;font-weight:800
+}
+.ppw-development :is(summary,.ppw-profile-action){min-height:44px}
+.ppw-development summary{align-content:center}

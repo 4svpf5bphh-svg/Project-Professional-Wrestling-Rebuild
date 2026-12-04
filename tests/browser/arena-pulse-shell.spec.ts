@@ -10,16 +10,22 @@ for(const width of [320,390,430]){
    upcomingShows:[],latestShows:[],attention:{unpreparedShow:false,pendingBackstage:true,
     expiringTalent:false,backstageUnreadCount:3,pendingContractOffers:false,plannedShows:0}};
   const overview={world,membership:"ACTIVE",promotion};
-  let sessions=0,reads=0,saves=0;
+  let sessions=0,reads=0,saves=0,renames=0,ownerName="Original owner";
   await page.route("**/api/session",route=>{
-   sessions++;return route.fulfill({json:{worldId:"genesis",playerId:"owner",ownerName:"Original owner",
+   sessions++;return route.fulfill({json:{worldId:"genesis",playerId:"owner",ownerName,
     csrfToken:"csrf",overview,availablePromotions:[]}});
   });
   await page.route("**/api/card",route=>{reads++;return route.fulfill({json:overview});});
   await page.route("**/api/profile",route=>{
-   saves++;expect(route.request().headers()["x-ppw-csrf"]).toBe("csrf");
+   saves++;ownerName="New owner";expect(route.request().headers()["x-ppw-csrf"]).toBe("csrf");
    expect(route.request().postDataJSON()).toEqual({action:"SET_NAME",name:"New owner"});
    return route.fulfill({json:{displayName:"New owner"}});
+  });
+  await page.route("**/api/promotion-identity",route=>{
+   renames++;promotion.name="New Alliance";
+   expect(route.request().headers()["x-ppw-csrf"]).toBe("csrf");
+   expect(route.request().postDataJSON()).toEqual({action:"RENAME",promotionId:"cwa",name:"New Alliance"});
+   return route.fulfill({json:{name:"New Alliance",changed:true}});
   });
   await page.goto("/#/home");
   await expect(page.locator(".ppw-home-phase-tag")).toBeVisible();
@@ -34,11 +40,15 @@ for(const width of [320,390,430]){
   await expect(profile.getByRole("textbox",{name:"Display name"})).toHaveValue("Original owner");
   await profile.getByRole("textbox",{name:"Display name"}).fill("New owner");
   await profile.getByRole("button",{name:"Save display name"}).click();
-  await expect(profile.locator("form").getByRole("status")).toHaveText("Display name saved.");
+  await expect(profile.getByText("Display name saved.",{exact:true})).toBeVisible();
+  await profile.getByRole("textbox",{name:"Promotion name"}).fill("New Alliance");
+  await profile.getByRole("button",{name:"Save promotion name"}).click();
+  await expect(profile.getByText("Promotion name saved.",{exact:true})).toBeVisible();
+  await expect(page.locator(".ppw-shell-brand strong")).toHaveText("New Alliance");
   await profile.getByRole("button",{name:"Close",exact:true}).click();
   await expect(profile).toHaveCount(0);
   await expect(page.locator(".ppw-shell-brand small")).toContainText("New owner");
-  expect(sessions).toBe(1);expect(reads).toBe(before);expect(saves).toBe(1);
+  await expect.poll(()=>sessions).toBe(2);expect(reads).toBe(before);expect(saves).toBe(1);expect(renames).toBe(1);
   await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
   await expect(profile.getByRole("textbox",{name:"Display name"})).toHaveValue("New owner");
   await page.keyboard.press("Escape");
@@ -60,9 +70,9 @@ for(const width of [320,390,430]){
   const hub=page.getByRole("dialog",{name:"More"});await expect(hub).toBeVisible();await expect(hub.locator(".ppw-v22-hub-tiles button")).toHaveCount(6);await expect(hub.getByRole("button",{name:/Administration,/})).toHaveCount(0);
   await page.screenshot({path:"test-results/v22-management-hub-"+width+".png",animations:"disabled"});
   for(const [query,label] of [["Planner","Planner"],["Gorilla","Gorilla Position"],["Tape Library","Show Results"]]){await hub.getByRole("searchbox",{name:"Search management destinations"}).fill(query);await expect(hub.getByRole("link",{name:label,exact:true})).toBeVisible();}
-  await hub.getByRole("searchbox",{name:"Search management destinations"}).fill("contract desk");await expect(hub.getByRole("link",{name:"Contract Desk",exact:true})).toBeVisible();await expect(hub.getByRole("link",{name:"Finances",exact:true})).toBeHidden();
+  await hub.getByRole("searchbox",{name:"Search management destinations"}).fill("contract desk");await expect(hub.getByRole("link",{name:"Contract Desk",exact:true})).toBeVisible();await expect(hub.getByRole("link",{name:"Finances & Accounts",exact:true})).toBeHidden();
   await hub.getByRole("button",{name:"‹ Departments"}).click();await expect(hub.locator(".ppw-v22-hub-tiles")).toBeVisible();
-  await hub.getByRole("button",{name:/Business, [0-9]+ destinations/}).click();await expect(hub.getByRole("link",{name:"Finances",exact:true})).toBeVisible();await expect(hub.getByRole("link",{name:"Contract Desk",exact:true})).toBeHidden();
+  await hub.getByRole("button",{name:/Business, [0-9]+ destinations/}).click();await expect(hub.getByRole("link",{name:"Finances & Accounts",exact:true})).toBeVisible();await expect(hub.getByRole("link",{name:"Contract Desk",exact:true})).toBeHidden();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog",{name:"More"})).toBeHidden();
   // Fresh launch (not a deep link): hold the actual video in place so controls are inspectable.

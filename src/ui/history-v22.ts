@@ -28,11 +28,11 @@ export function historyBar(back:()=>void,balance?:number,legacy=false){
  return bar;
 }
 export function historyTabs(current:string,rewards=false,openWallet?:()=>void){
- const nav=el("nav","hi-tabs hi-destination-tabs");nav.setAttribute("aria-label",rewards?"History and rewards":"World history");
+ const nav=el("nav","hi-tabs hi-destination-tabs");nav.setAttribute("aria-label",rewards?"Legacy and rewards":"World history");
  const items=rewards?[["wallet","KP Wallet"],["achievements","Trophy Room"],["kayfabe","Presentation Studio"],["legends","Legends Vault"],["collection","My Collection"]]:[["records","Record Book"],["hall-of-fame","Hall of Fame"],["annual-awards","Annual Awards"],["world-moments","World Moments"]];
  for(const [i,[route,label]] of items.entries()){
   if(rewards&&i===0&&openWallet){const b=el("button","hi-chip",label) as HTMLButtonElement;b.type="button";b.setAttribute("aria-label","★ KP Wallet");b.onclick=openWallet;nav.append(b);continue;}
-  const a=el("a","hi-chip",label) as HTMLAnchorElement;a.href="#/"+route;if(route===current)a.setAttribute("aria-current","page");nav.append(a);
+  const a=el("a","hi-chip",label) as HTMLAnchorElement;a.href=route==="legends"?"#/industry/legends":"#/"+route;if(route===current)a.setAttribute("aria-current","page");nav.append(a);
  }return nav;
 }
 export function historySection(title:string,note:string){const section=el("div","hi-section");section.append(el("h2","",title),el("small","",note));return section;}
