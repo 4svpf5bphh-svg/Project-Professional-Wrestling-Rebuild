@@ -296,6 +296,9 @@ test("Legends Vault mounts at most one page and searches across every tier witho
  const count=page.locator(".ppw-legend-page-count");
  await expect(items).toHaveCount(12);
  await expect(count).toHaveText("1–12 of 129 Legends");
+ const filters=page.getByRole("navigation",{name:"Filter Legends by tier or discovery"});
+ await expect(filters.getByRole("button")).toHaveCount(7);
+ expect(await filters.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
  await page.getByRole("button",{name:"Next page"}).click();
  await expect(items).toHaveCount(12);
  await expect(count).toHaveText("13–24 of 129 Legends");

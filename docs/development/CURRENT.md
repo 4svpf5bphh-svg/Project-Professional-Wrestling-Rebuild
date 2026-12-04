@@ -6,7 +6,9 @@
 - Released PC5 main `3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a`, PR #164; production READY at last release, Y1 W38 D1 OPEN rev1251 zero unfinished. Do not inspect or mutate production for development.
 - Schema through 0216 on disposable A2; next migration 0217. Production schema through 0211. Rehearse all cumulative pending migrations on disposable databases before eventual authorised release.
 ## Candidate integration
-LW4.1, LW4.2, LW4.4 and LW4.5 are implemented. The candidate is in integrated verification on the development branch. Check the exact draft PR head and run status before dispatching additional tests. Continue the signed booking and mobile evidence, the original-main 13-company 156-week run and the exact hosted gate. The stock 156-week run, matched 2/8/13 publications, typecheck and 28 focused PostgreSQL tests passed. There is no new migration.
+LW4.1, LW4.2, LW4.4 and LW4.5 are implemented and signed-tested. Both 156-week disposable replays passed, including seed 8213 stock and seed 20261019 from the original-main 13-company factory. The signed two-manager TV and TV+PPV journey, signed Making Stars journey, matched 2/8/13 publications, typecheck, release-media build and 28 focused PostgreSQL tests passed. Migrations through 0216 were rehearsed on disposable databases and the populated A2 delta reapplication preserved existing records and entitlements. No A3 migration is required.
+
+Use the exact head and integrated hosted check shown on draft PR #166 for the ChatGPT and owner handover. The assignment checklist, calibration data and signed mobile captures are linked below. Owner review and any release require explicit approval. [Draft PR #166](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/166) · [Assignment checklist](living-world/03-player-experience.md) · [Verification data](living-world/evidence/a3-verification.json)
 
 LW4.3 awaits authorisation or confirmation of a private store. [Options and capacity](living-world/PPV-POSTER-STORAGE.md)
 

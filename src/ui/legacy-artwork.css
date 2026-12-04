@@ -42,7 +42,7 @@
 #game .ppw-board-score strong { font-size:1.4rem; color:#ffdb88; }
 #game .ppw-board-mandate.ppw-legacy-art-surface .ppw-legacy-artwork { object-position:right center; }
 #game .ppw-industry-era .ppw-legacy-artwork { width:100%; max-width:440px; aspect-ratio:2; object-fit:contain; border-radius:10px; }
-#game .ppw-news .ppw-legacy-thumb {
+#game .ppw-news :is(.ppw-legacy-thumb,.ppw-hot-tag-thread-art) {
  display:block;float:right;width:clamp(94px,32%,152px);height:auto;max-width:100%;
  object-fit:contain;object-position:center;border-radius:7px;margin:0 0 7px 10px;background:#122333;
 }

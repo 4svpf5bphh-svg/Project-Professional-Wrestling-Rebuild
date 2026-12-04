@@ -1122,7 +1122,9 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     thread.append(el("summary","ppw-hot-tag-summary",
      "🔥 "+HOT_TAG_NAME+" · Read the reactions"));
     const content=el("div","ppw-hot-tag-thread-body");
-    content.append(legacyArtwork("news-hot-tag","HOT TAG illustration",true),el("div","ppw-hot-tag-brand",
+    const threadArt=legacyArtwork("news-hot-tag","HOT TAG illustration",true);
+    threadArt.className="ppw-hot-tag-thread-art";
+    content.append(threadArt,el("div","ppw-hot-tag-brand",
      HOT_TAG_NAME+"  /  "+HOT_TAG_TAGLINE));
     const verified=wrestler&&story.editorial?.wrestler?.personId===wrestler.personId?
      {...wrestler,text:story.editorial.wrestler.text}:wrestler;
@@ -1179,7 +1181,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       if(hot){
        const feature=el("article","ppw-v22-hot-story");feature.dataset.newsYear=String(story.year);feature.dataset.newsWeek=String(story.week);
        const intro=el("div","ppw-v22-fan-feature");const image=legacyArtwork("news-hot-tag");image.classList.add("ppw-v22-fan-art");const copy=el("div");copy.append(el("span","ppw-news-eyebrow","FAN REACTION · WEEK "+story.week),el("h2","",story.editorial?.headline??weeklyDisplayHeadline(story)));intro.append(image,copy);feature.append(intro);
-       content.querySelectorAll(".ppw-legacy-thumb,.ppw-hot-tag-brand").forEach(n=>n.remove());feature.append(content);section.append(feature);
+       content.querySelectorAll(".ppw-hot-tag-thread-art,.ppw-hot-tag-brand").forEach(n=>n.remove());feature.append(content);section.append(feature);
       }else{thread.append(content);item.append(thread);}
      }
     if(isFeature&&official&&story.id.startsWith("press:")&&
