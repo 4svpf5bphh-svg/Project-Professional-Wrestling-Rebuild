@@ -9,8 +9,8 @@ Independent post-release assessment: 6.5/10 commercial judgement (earlier 5.9 an
 | Assignment | Scope | Brief | Status |
 | --- | --- | --- | --- |
 | A1 Foundations | LW1.1–LW1.8 | [01-foundations](living-world/01-foundations.md) | Accepted by ChatGPT; owner authorised A2. Verified b97db2d4 / run 47310363127. Not deployed. |
-| A2 Living Simulation | LW2.1–LW2.5 then LW3.1–LW3.12, one combined calibration | [02-living-simulation](living-world/02-living-simulation.md) | Active; owner authorised 2026-12-04 |
-| A3 Complete Player Experience | LW4.1–LW4.5 plus final integration | [03-player-experience](living-world/03-player-experience.md) | Planned; begin after owner direction |
+| A2 Living Simulation | LW2.1–LW2.5 then LW3.1–LW3.12, one combined calibration | [02-living-simulation](living-world/02-living-simulation.md) | Accepted by ChatGPT; owner authorised A3. Exact 76c4c989 / run 47341231563. Not deployed. |
+| A3 Complete Player Experience | LW4.1–LW4.5 plus final integration | [03-player-experience](living-world/03-player-experience.md) | Active; owner authorised 2026-12-04; start LW4.1 |
 Keep one active branch `living-world/development` and one draft PR across the cumulative assignments by default. Do not merge or deploy between assignments unless owner separately authorises a release; in that event record accepted/released SHA, migrate safely, rebase the queue only by explicit documented transition, never discard unmerged work. Complete current assignment across sessions, do not stop at routine failures, wait for owner/ChatGPT acceptance at assignment boundary. Work can switch between accounts at any coherent checkpoint. No duplicate writers. Checkpoint protocol in CODEX-START.md is binding.
 
 ## Non-negotiable rules

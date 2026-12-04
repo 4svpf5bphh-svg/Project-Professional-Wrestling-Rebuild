@@ -108,3 +108,8 @@ PC5 released 3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a, PR #164, exact integrated
 
 ## 2026-12-04 — A1 accepted; A2 authorised
 Owner approved proceeding with Assignment 2 after ChatGPT's final A1 review of `b97db2d4d1882857f28ae72247cb01df78b4f1cb`. A1 technical gate 47310363127 succeeded. Same branch/PR, cumulative work, no intermediate release. LW-D01–LW-D10 remain binding. Begin LW2.1 and deliver all LW2 features before LW3 coordinated calibration; reuse the committed released baselines. Calibration review guidance in A2 brief supersedes any simplistic interpretation of the independent report, not agreed scope. No A3, production, cron, provider or storage spending authority.
+
+
+## 2026-12-04 — Living World A2 accepted, A3 authorised
+
+Owner approves progression following ChatGPT technical review of 76c4c989 and exact run 47341231563. Retain A2 tuning for A3, including prospective 0.5 biological years/season and regular-talent floor excluding Legends; no retroactive ageing. A3 is LW4.1–LW4.5 and final integration only. Spoiler-free default results with explicit full-result access; booking improvements without extra mandatory fields; user-supplied PPV poster upload subject to verified authorised storage and separate spending/provisioning approval; consolidation without deleting existing mechanics; approved Arena Pulse assets only. No merge, deployment, production access, cron, ready-triggered World advance or provider changes. Final owner release authority separate.
