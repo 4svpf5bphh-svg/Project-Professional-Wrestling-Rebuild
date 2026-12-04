@@ -4,6 +4,7 @@ import {resolve} from "node:path";
 import {expect,test,type Page} from "@playwright/test";
 import sharp from "sharp";
 import {MAX_POSTER_BYTES,MAX_POSTER_INPUT_BYTES,ppvPosterUrl} from "../../src/domain/custom-ppv-poster.js";
+import {applyKayfabeAction} from "../../src/db/kayfabe-points.js";
 import {postgresPool,withSqlClient} from "../../src/db/postgres.js";
 import type {PpvPosterStorage} from "../../src/web/ppv-poster-storage.js";
 import {startMilestone8Host} from "../fixtures/milestone8-local-host.js";
@@ -41,6 +42,18 @@ test("signed PPV posters stay scoped and optional through booking, cleanup and c
  };
  try{
   await seedMilestone8World(db.pool,worldId,{secondManager:true,commercial:true});
+  await withSqlClient(db.pool,tx=>tx.query(`INSERT INTO ppw_kp_wallets(player_id,balance,lifetime_earned)
+   VALUES($1,4000,4000) ON CONFLICT(player_id) DO UPDATE SET balance=GREATEST(4000,ppw_kp_wallets.balance)`,[managerId]));
+  const scope={worldId,promotionId,playerId:managerId};
+  for(const sku of ["RESULTS_RETRO_BOOKER_02","POSTER_INFERNO"] as const){
+   const owns=await withSqlClient(db.pool,tx=>tx.query<{sku:string}>(
+    "SELECT sku FROM ppw_kp_entitlements WHERE player_id=$1 AND sku=$2",[managerId,sku]));
+   if(!owns.length)await applyKayfabeAction(db.pool,scope,{kind:"BUY",sku,requestId:randomUUID()});
+  }
+  await applyKayfabeAction(db.pool,scope,
+   {kind:"APPLY_RESULTS_SKIN",sku:"RESULTS_RETRO_BOOKER_02",requestId:randomUUID()});
+  await applyKayfabeAction(db.pool,scope,
+   {kind:"SET_SERIES_EVENT_POSTER",seriesId:"lottery-series",sku:"POSTER_INFERNO",requestId:randomUUID()});
   const host=await startMilestone8Host(resolve(process.env.PPW_M8_APP_ROOT??"."),database,worldId,managerId,storage);
   const visitor=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844}});
   try{
@@ -186,7 +199,8 @@ test("signed PPV posters stay scoped and optional through booking, cleanup and c
    await button(page,/^Read The Lottery/).click();
    await readStoreError;
    const results=page.locator(".ppw-results");
-   await expect(results.getByRole("heading",{name:"The Lottery",exact:true})).toBeVisible();
+   const purchased=results.locator(".ppw-results-event-poster [data-poster='inferno']");
+   await expect(purchased).toBeVisible();
    await expect(results.locator(".ppw-custom-poster-stage")).toBeHidden();
    await button(page,"View full results").click();
    await expect(results.locator(".ppw-result-verdict")).toContainText("Will Ospreay");
@@ -195,13 +209,25 @@ test("signed PPV posters stay scoped and optional through booking, cleanup and c
    const rendered=results.getByRole("img",{name:"The Lottery poster",exact:true});
    await expect(rendered).toBeVisible();
    await expect.poll(()=>rendered.evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
+   await expect(results).toHaveAttribute("data-results-skin","retro-booker-02");
+   const opening=results.locator(".ppw-results-poster-opening");
+   await expect(purchased).toBeHidden();
+   await expect(opening.locator(".ppw-custom-poster-stage h1")).toHaveCSS("color","rgb(240, 246, 253)");
+   if(evidence){
+    for(const width of [320,390,430,1280]){
+     await page.setViewportSize({width,height:844});
+     await rendered.scrollIntoViewIfNeeded();
+     await expect.poll(()=>page.locator("body").evaluate(el=>el.scrollWidth)).toBeLessThanOrEqual(width+1);
+     await page.screenshot({path:resolve(evidence,"poster-certified-"+width+".png"),animations:"disabled"});
+    }
+    await page.setViewportSize({width:390,height:844});
+   }
    const beforeReplay=reads;
    await button(page,"Replay Ringside").click();
    await expect(rendered).toBeVisible();
    await button(page,"Experience Ringside").click();
    expect(reads).toBe(beforeReplay);
    await expect(results.locator(".ppw-result-verdict")).toContainText("Will Ospreay");
-   if(evidence)await page.screenshot({path:resolve(evidence,"poster-certified-390.png"),animations:"disabled"});
    expect((await poster("remove",await change())).status()).toBe(409);
    expect((await page.request.get(imageUrl(finalId))).status()).toBe(200);
    expect((await rival.request.get(imageUrl(finalId,rivalPromotionId))).status()).toBe(404);

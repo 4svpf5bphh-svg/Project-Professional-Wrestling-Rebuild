@@ -25,11 +25,13 @@
  aspect-ratio:2/3;object-fit:contain;background:#09131d;border-radius:8px;
 }
 .ppw-custom-poster[data-fit=crop]{object-fit:cover}
-.ppw-results-poster-opening > [hidden],.ppw-custom-poster-stage[hidden],.ppw-poster-editor button[hidden]{display:none}
+.ppw-custom-poster[data-fit=fit]{aspect-ratio:auto;height:auto;max-height:min(34dvh,270px)}
+#game .ppw-results .ppw-results-poster-opening > [hidden],.ppw-poster-editor button[hidden]{display:none}
 .ppw-custom-poster-stage{
  display:grid;justify-items:center;gap:8px;background:#09131d;
  border-radius:12px;margin:0 0 12px;padding:8px;text-align:center;
 }
 .ppw-custom-poster-stage .ppw-custom-poster{height:min(48dvh,390px)}
-.ppw-custom-poster-stage h1{margin:0;font-size:clamp(1.1rem,4vw,1.65rem)}
+.ppw-custom-poster-stage .ppw-custom-poster[data-fit=fit]{height:auto;max-height:min(48dvh,390px)}
+#game .ppw-results .ppw-custom-poster-stage h1{margin:0;color:#f0f6fd;font-size:clamp(1.1rem,4vw,1.65rem)}
 .ppw-poster-feedback:empty{display:none}
