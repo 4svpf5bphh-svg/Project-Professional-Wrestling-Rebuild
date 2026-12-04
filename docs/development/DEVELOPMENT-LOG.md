@@ -766,3 +766,10 @@ TypeScript, approved Arena Pulse and Legends asset verification, the matched sig
 ## 2026-12-04 — ChatGPT V1 browser verification repair
 
 Personal candidate 7f7d335356dda3197a4ac260f78409f1a4b3d511; CI 47427243767 failed 10 browser tests. Updated three focused test files for deliberately changed five-link navigation, permanent era panel, actual approved award image and renamed Contract Desk dialog; preserved existing assertions of privacy, request count, exact contract focus and Back behaviour. Added decoded art, active route and masthead bounds assertions. Independently viewed seven committed comparison images. No gameplay or production changes. Exact new-head CI required; do not mark V1 accepted until it passes. Artwork and physical iPhone review pending, D1 not started.
+
+
+## 2026-12-04 — V1 technical acceptance / D1 handoff
+
+V1 technical acceptance: owner authorised progression to D1 on 2026-12-04. Accepted exact checkpoint ba053b30747c77a19c53ddcfc5afa7287b07f83e, [Verify rebuild 47432917721](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47432917721) completed successfully: 236 successful steps, 482 browser passes, zero failures, 27 browser skips; signed gameplay and database verification passed. Optional three-year real AI World Lock run skipped. ChatGPT independently inspected 15 before/after comparisons. V01–V15 accepted within visual-only scope, not as completion of D1 functionality or privacy. V16 final artwork, physical iPhone/Safari checks and real signed production poster upload remain outstanding. No release authorised for this refinement.
+
+Owner approved progression. Updated active assignment to D1 with all eleven requirements in IPHONE-REFINEMENT.md. Documentation-only transition; no change to accepted application, database, assets or production. Continue D01–D10 while D11 art awaits approval. Preserve all release boundaries and existing expense ceilings. No repeat V1 or unnecessary simulation matrices.
