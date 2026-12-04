@@ -73,3 +73,8 @@ For the signed Chromium route check, run `PPW_M17_BENCHMARK_COMPANIES=8 PPW_M17_
 ## LW1.5 title and contract semantics
 
 On the previous build, the 390 px example displayed “1 of 1 championships · 2 active” with one owned title and one rival title. The candidate displays “1 of 1 championship · 1 active”. The denominator and the expanded title totals describe the selected promotion scope. The visible and active numbers apply current level, status, division and search filters. Lineal and interim holders remain on a single belt and both are searchable. Fourteen focused Chromium cases and five disposable PostgreSQL cases passed. The owner-scoped 600-person Contract Desk stayed at five statements and 75,520 SQL result bytes. The seven-statement dossier budget held.
+
+
+## LW1.6 offline certified chronology
+
+Reproduction: the News writer said “Alice won the match. Bob got two. Alice kicked out.” from the sealed near-fall in the source row. The candidate orders the recorded action before the finish. The certification regression reads a stored v1 replay through the actual PostgreSQL News publisher. Local Ringside shares certified title consequences across old and current receipt shapes. A tag or elimination victory uses the actual winning side. A draw or medical interruption with no winner leaves the title with its recorded holder or vacant. Only witnessed match events and exact authorised dialogue enter the fallback. Existing digest and provider dispatch policy were preserved.

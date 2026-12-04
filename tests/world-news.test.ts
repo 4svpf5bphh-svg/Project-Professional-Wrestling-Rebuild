@@ -276,3 +276,16 @@ test("angle and breakout arcs follow verified identities across headlines and ri
  const later=composeWorldNews([{...b1,show_id:"s2"}],[],[],[],new Map(names).set("a","The Ace"),[],stages);
  assert.equal(publicRumourDevelopment(origin,later),later[0]);
 });
+
+test("offline News reports recorded action before the decision and keeps a draw unresolved",()=>{
+ const clean={...b1,actual_finish:"CLEAN_PIN",actual_winner_side:"A",
+  replay_moment:{kind:"NEAR_FALL",cover:"b",escape:"a"} as const};
+ const draw={...b2,actual_finish:"TIME_LIMIT_DRAW",actual_winner_side:null,
+  replay_moment:{kind:"NEAR_FALL",cover:"d",escape:"c"} as const};
+ const stories=composeWorldNews([clean,draw],[],[],[],names);
+ const result=stories.find(story=>story.key==="match:s1:m1")!.summary;
+ const stalemate=stories.find(story=>story.key==="match:s2:m2")!.summary;
+ assert.match(result,/Bob got two\. Alice kicked out\. Alice won the match\./);
+ assert.match(stalemate,/Drew got two\. Cara kicked out\. The time limit expired without a deciding fall\./);
+ assert.doesNotMatch(stalemate,/\b(?:won|victory)\b|[“”]/);
+});

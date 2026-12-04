@@ -1,4 +1,5 @@
 import {industryEraAt} from "../domain/industry-era.js";
+import {describeNoWinnerFinish} from "../domain/show-match-story.js";
 import {narrateCertifiedMatchBeats,type MatchBeat} from "../domain/certified-match-beats.js";
 import {resolveStrategicMedia} from "./strategic-media.js";
 import {recordPublicCareerAnnouncements} from "./public-career-commitment.js";
@@ -274,7 +275,7 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
   const sides=matchNewsSides(s,names);
   if(sides.length<2)continue;
   const opposition=sides.map(side=>side.names.join(" & ")).join(" vs ");
-  const champion=sides.find(side=>side.key===s.actual_winner_side)?.names.join(" & ");
+  const winner=sides.find(side=>side.key===s.actual_winner_side)?.names.join(" & ");
   const prop=s.actual_finish==="FOREIGN_OBJECT",dq=s.actual_finish==="DISQUALIFICATION";
   const emerging=Number(s.rating_stars)>=4.5?
    participants(s.payload).find(id=>careerStages.get(id)==="PROSPECT"&&names.has(id)):undefined;
@@ -282,25 +283,27 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
   const matchTitle=prop?"A foreign object decides "+opposition:
    dq?opposition+" ends in disqualification":
    prospect?prospect+" in the spotlight at "+s.show_name:
-   champion&&s.rating_stars!==null?champion+" wins a "+Number(s.rating_stars).toFixed(2)+"-star bout at "+s.show_name:
+   winner&&s.rating_stars!==null?winner+" wins a "+Number(s.rating_stars).toFixed(2)+"-star bout at "+s.show_name:
    opposition+" delivers at "+s.show_name;
-  const matchResult=prop?
-   (champion?champion+" took the decision with a foreign object at "+s.show_name:
-    "A foreign object decided "+opposition+" at "+s.show_name)+". The result stood.":
-   dq?(champion?champion+" took the decision by disqualification":"The bout ended in disqualification")+
-    " at "+s.show_name+".":
-   opposition+(s.rating_stars===null?" met":" delivered a "+Number(s.rating_stars).toFixed(2)+"-star match")+" at "+s.show_name+
-    (prospect?", with prospect "+prospect+" sharing the spotlight.":".")+
-    (!prop&&!dq&&champion?" "+champion+" won the match.":"");
-  const response=s.audience_reason==="HEEL_HEAT"?
-   " The finish drew heat for the winner." :s.audience_reason==="UNDERDOG"?
-   " The underdog earned audience support in defeat.":s.audience_reason==="ESCALATION"?
-   " The new stakes paid off with the crowd.":"";
   const replay=s.replay_moment;
   const replayLine=replay?narrateCertifiedMatchBeats({v:1,beats:[replay]},
    id=>names.get(id)??"A wrestler")[0]?.line:null;
+  const lead=prop||dq?(replayLine?opposition+" met at "+s.show_name+".":""):
+   opposition+(s.rating_stars===null?" met":" delivered a "+Number(s.rating_stars).toFixed(2)+"-star match")+" at "+s.show_name+
+    (prospect?", with prospect "+prospect+" sharing the spotlight.":".");
+  const decision=prop?
+   (winner?winner+" took the decision with a foreign object at "+s.show_name:
+    "A foreign object decided "+opposition+" at "+s.show_name)+". The result stood.":
+   dq?(winner?winner+" took the decision by disqualification":"The bout ended in disqualification")+
+    " at "+s.show_name+".":
+   winner?winner+" won the match.":describeNoWinnerFinish(s.actual_finish??"",
+    (s.payload as {stipulation?:unknown}|null)?.stipulation==="IRON_MAN");
+  const response=s.audience_reason==="HEEL_HEAT"&&winner?
+   "The finish drew heat for the winner.":s.audience_reason==="UNDERDOG"&&winner?
+   "The underdog earned audience support in defeat.":s.audience_reason==="ESCALATION"?
+   "The new stakes paid off with the crowd.":"";
   add("OFFICIAL",s,"match:"+s.show_id+":"+s.slot_id,matchTitle,
-   matchResult+(replayLine?" "+replayLine:"")+response,"MATCH",
+   [lead,replayLine,decision,response].filter(Boolean).join(" "),"MATCH",
    {kind:"MATCH",personIds:participants(s.payload)});
  }
  for(const s of shows.filter(s=>s.booking_class==="PREMIUM")

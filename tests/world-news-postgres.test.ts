@@ -66,6 +66,10 @@ test("certified human and AI shows publish public awards, kept replay-safe and i
     world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side)
     VALUES($1,'hshow','hmatch',1,83,'CLEAN_PIN','A'),
      ($1,'aishow','aimatch',1,96,'CLEAN_PIN','A')`,[world]);
+   await tx.query(`INSERT INTO ppw_completed_match_evidence(world_id,show_id,match_id,evidence_json)
+    VALUES($1,'hshow','hmatch',$2::jsonb)`,[world,JSON.stringify({
+     narration:{v:1,beats:[{kind:"TECHNICAL_EXCHANGE"},{kind:"NEAR_FALL",cover:b,escape:a}]}
+    })]);
    await tx.query(`INSERT INTO ppw_completed_match_report_facts(
     world_id,show_id,match_id,rating_stars,execution_quality,
     chemistry_modifier,actual_minutes)
@@ -136,6 +140,9 @@ test("certified human and AI shows publish public awards, kept replay-safe and i
   assert.equal(result.awards[0]!.rating,4.75);
   assert.ok(result.awards.some(x=>x.kind==="ANGLE"&&x.rating===92));
   assert.ok(result.stories.some(x=>x.desk==="DIRT"&&x.certainty==="SPECULATION"));
+  const matchStory=result.stories.find(story=>story.id==="match:hshow:hmatch");
+  assert.ok(matchStory?.summary.includes(roster[1]!.name+" got two. "+
+   roster[0]!.name+" kicked out. "+roster[0]!.name+" won the match."));
   const signed=result.stories.filter(x=>x.id.startsWith("signing:"));
   assert.equal(signed.length,2);
   assert.ok(signed.some(x=>x.title===roster[0]!.name+" signs with Promotion 0"));
@@ -282,7 +289,7 @@ test("certified human and AI shows publish public awards, kept replay-safe and i
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_world_moments",
     "ppw_world_news_items","ppw_world_news_awards",
-    "ppw_world_news_weeks","ppw_completed_match_report_facts",
+    "ppw_world_news_weeks","ppw_completed_match_report_facts","ppw_completed_match_evidence",
     "ppw_tournament_bouts","ppw_tournaments",
     "ppw_completed_show_segments","ppw_championship_contests",
     "ppw_championship_reigns","ppw_completed_show_matches",

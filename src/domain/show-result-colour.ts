@@ -2,11 +2,21 @@ import {describeNoWinnerFinish} from "./show-match-story.js";
 import {finishPropLabel} from "./bookable-match.js";
 /** Succinct, result-compatible match colour when a Groq report is unavailable. */
 import type {ShowResultEntry} from "../db/show-results-view.js";
+import type {BroadcastTitle} from "./verified-broadcast-fallout.js";
 const choice=(items:readonly string[],seed:string,salt:number)=>{
  let hash=(2166136261^salt)>>>0;
  for(const c of seed){hash^=c.charCodeAt(0);hash=Math.imul(hash,16777619)}
  return items[(hash>>>0)%items.length]!;
 };
+function titleConsequence(title:BroadcastTitle|undefined){
+ if(!title)return "";
+ if(title.changed)return title.winnerName+" won the "+title.name+
+  (title.priorHolderName?", ending "+title.priorHolderName+"’s reign.":".");
+ if(!title.priorHolderName)return "The "+title.name+" remains vacant.";
+ if(title.winnerName===null||title.priorHolderName===title.winnerName)
+  return title.priorHolderName+" retained the "+title.name+".";
+ return title.priorHolderName+" kept the "+title.name+" despite the result.";
+}
 export function shortResultColour(entry:ShowResultEntry,showId:string):string{
  const key=showId+":"+entry.slotId;
  if(entry.type==="SEGMENT"){
@@ -41,24 +51,12 @@ export function shortResultColour(entry:ShowResultEntry,showId:string):string{
   case "OVER_THE_TOP_ROPE":story=winner+" survived the final elimination.";break;
   default:story=entry.summary;
  }
- const consequences:string[]=[];
- const title=entry.fallout?.title;
- if(title){
-  if(title.changed)consequences.push(title.winnerName+
-   " won the "+title.name+".");
-  else if(!title.priorHolderName)consequences.push("The "+title.name+" remains vacant.");
-  else if(title.winnerName===null||title.priorHolderName===title.winnerName)
-   consequences.push(title.priorHolderName+" retained the "+title.name+".");
-  else consequences.push(title.priorHolderName+" kept the "+title.name+
-   " despite the result. No championship changed hands.");
- }
  const runIn=entry.fallout?.interference;
- if(runIn?.outcome==="SUCCESS")consequences.push(
-  (runIn.personName??"A ringside participant")+
-  " made a decisive intervention at ringside.");
- else if(runIn?.outcome==="THWARTED")consequences.push(
-  "An attempted ringside intervention was stopped before it could decide the finish.");
- return [story,...consequences,mood].join(" ");
+ const intervention=runIn?.outcome==="SUCCESS"?
+  (runIn.personName??"A ringside participant")+" made a decisive intervention at ringside.":
+  runIn?.outcome==="THWARTED"?
+   "An attempted ringside intervention was stopped before it could decide the finish.":"";
+ return [intervention,story,titleConsequence(entry.fallout?.title),mood].filter(Boolean).join(" ");
 }
 
 export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
@@ -82,7 +80,8 @@ export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
   title.name+" stays vacant"):null;
  const none=finish==="TIME_LIMIT_DRAW"&&bout?bout+" goes to the time limit":
   finish==="DOUBLE_DISQUALIFICATION"?"The referee throws it out":
-  finish==="DOUBLE_COUNT_OUT"?"Neither side beats the count":entry.headline;
+  finish==="DOUBLE_COUNT_OUT"?"Neither side beats the count":
+  finish==="INJURY_STOPPAGE"?"A medical stoppage ends the match":entry.headline||"No decision in the ring";
  const headline=titleLine??(!winner?none:
   flash?say("steals the fall","steal the fall"):finish==="SUBMISSION"?say("finds the submission","find the submission"):
   finish==="DISQUALIFICATION"?say("takes a contentious decision","take a contentious decision"):
@@ -103,6 +102,7 @@ export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
   finish==="PROTECTED_FINISH"?winner+" got the decision.":
   finish==="DISQUALIFICATION"?"The referee disqualified the other side and awarded it to "+winner+".":
   finish==="COUNT_OUT"?winner+" won when the referee’s count ran out.":
+  finish==="OVER_THE_TOP_ROPE"?winner+" survived the final elimination.":
   finish==="INJURY_STOPPAGE"?"The referee called for the bell after the injury. "+winner+" took the result.":
   entry.summary;
  const runIn=fallout?.interference;
@@ -119,10 +119,9 @@ export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
   fallout?.actualMinutes&&fallout.actualMinutes<=6?
    bout?bout+" was decided in "+fallout.actualMinutes+" minutes.":"This one was short work.":
   fallout?.actualMinutes&&fallout.actualMinutes>=22?"They had "+fallout.actualMinutes+" minutes to make it count.":"";
- const aftermath=title?.changed&&title.priorHolderName?"That ends "+title.priorHolderName+"’s reign.":
-  title&&title.priorHolderName&&title.winnerName!==null&&title.priorHolderName!==title.winnerName?
-   "The title remains with "+title.priorHolderName+".":"";
+ const injured=fallout?.injuries.find(injury=>!injury.stoppage);
+ const medical=injured?injured.personName+" was injured during the match.":"";
  return {headline:headline.slice(0,140),recap:[
-  lead,...action,intervention,finishLine,aftermath,judgement
+  lead,...action,intervention,finishLine,titleConsequence(title),medical,judgement
  ].filter(Boolean).join(" ")};
 }
