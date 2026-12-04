@@ -229,12 +229,33 @@ export async function publishBackstageCurveballs(tx:SqlRows,worldId:string,year:
    ELSE 'DECLINED' END,
   CASE WHEN NOT human THEN $5 END,
   fine.contract_id,fine.amount,
-  CASE WHEN sponsor.deal_id IS NOT NULL THEN least(7500,greatest(175,
-   round(coalesce(sponsor.agreed_income,0)*.045+coalesce(box.gate_revenue,0)*.006)))::integer END,
-  CASE WHEN NOT human AND selected.kind='MEDIA_APPEARANCE' THEN 'NEGOTIATE'
+  CASE WHEN sponsor.deal_id IS NOT NULL THEN least(7500,greatest(600,
+   round(coalesce(sponsor.agreed_income,0)*.16+coalesce(box.gate_revenue,0)*.02)))::integer END,
+  CASE WHEN NOT human AND selected.kind='MEDIA_APPEARANCE' THEN
+    CASE WHEN coalesce(media_person.recognition,100)<82
+      AND ($5+1)%coalesce(world_cfg.major_event_interval_weeks,13)<>0
+      AND NOT EXISTS(SELECT 1 FROM ppw_championship_reigns reign
+       WHERE reign.world_id=$1 AND reign.promotion_id=selected.promotion_id
+        AND reign.status='ACTIVE' AND reign.person_id=selected.person_id)
+      AND (SELECT count(DISTINCT deal.person_id) FROM ppw_contracts deal
+       JOIN ppw_people talent ON talent.world_id=deal.world_id AND talent.person_id=deal.person_id
+       WHERE deal.world_id=$1 AND deal.promotion_id=selected.promotion_id
+        AND deal.status='SIGNED' AND talent.status='ACTIVE'
+        AND $5 BETWEEN deal.start_week_index AND deal.expires_week_index
+        AND (deal.family='EXCLUSIVE' OR deal.remaining_dates>0))>=10
+     THEN 'COMMIT' ELSE 'NEGOTIATE' END
    WHEN NOT human AND selected.kind IN ('SPONSOR_OFFER','SPONSOR_CONFLICT') THEN
-    CASE WHEN coalesce(box.net_result,0)<0 THEN 'COMMIT' ELSE 'NEGOTIATE' END END
- FROM selected LEFT JOIN LATERAL (
+    CASE WHEN coalesce(box.net_result,0)<0
+      OR (coalesce(home_market.loyalty,0)>=65 AND selected.crowd_response>=74)
+     THEN 'COMMIT' ELSE 'NEGOTIATE' END END
+ FROM selected
+ JOIN ppw_worlds world_cfg ON world_cfg.world_id=$1
+ JOIN ppw_promotions company ON company.world_id=$1 AND company.promotion_id=selected.promotion_id
+ LEFT JOIN ppw_promotion_market_states home_market ON home_market.world_id=$1
+  AND home_market.promotion_id=selected.promotion_id AND home_market.market_id=company.home_market_id
+ LEFT JOIN ppw_people media_person ON selected.kind='MEDIA_APPEARANCE'
+  AND media_person.world_id=$1 AND media_person.person_id=selected.person_id
+ LEFT JOIN LATERAL (
   SELECT deal.contract_id,least(250,floor(deal.weekly_guarantee/10))::integer AS amount
   FROM ppw_contracts deal WHERE selected.kind='WELLNESS' AND deal.world_id=$1
    AND deal.person_id=selected.person_id AND deal.promotion_id=selected.promotion_id

@@ -123,6 +123,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            (SELECT jsonb_build_object('kind',i.kind,'personId',i.person_id,'partnerId',i.partner_id)
             FROM ppw_backstage_curveballs i WHERE a.status='AI_MANAGED'
              AND i.world_id=p.world_id AND i.promotion_id=p.promotion_id AND i.status='COMMITTED'
+             AND NOT (i.kind='MEDIA_APPEARANCE' AND i.response='COMMIT')
              AND i.opened_week_index BETWEEN greatest(0,($2-1)*52+$3-2) AND ($2-1)*52+$3-1
              AND i.due_week_index>=($2-1)*52+$3-1
              ORDER BY i.opened_week_index DESC,i.curveball_id LIMIT 1) AS incident,

@@ -76,7 +76,7 @@
 .ppw-business-event-stat{display:grid;gap:5px;padding:13px;border:1px solid rgba(117,205,235,.22);
  border-radius:13px;background:linear-gradient(130deg,#1a344b,#0e2032);min-width:0}
 .ppw-business-event-stat>span{font-size:10px;letter-spacing:.09em;color:#8fd9f1;font-weight:800}
-.ppw-business-event-stat>strong{font-size:clamp(17px,4.5vw,24px);overflow-wrap:anywhere;
+.ppw-business-event-stat>strong{font-size:clamp(14px,4.2vw,18px);overflow-wrap:anywhere;
  font-variant-numeric:tabular-nums}
 .ppw-business-event-stat>small{font-size:11px;color:#b7cbda;line-height:1.35}
 .ppw-business-trend{margin:15px 0 23px;border:1px solid rgba(119,211,240,.24);
@@ -97,7 +97,7 @@
 .ppw-business-trend-gain{bottom:50%;background:linear-gradient(0deg,#187966,#5dffcd)}
 .ppw-business-trend-loss{top:50%;background:linear-gradient(180deg,#e38470,#ba4e62);
  border-radius:0 0 4px 4px}
-@media(min-width:630px){.ppw-business-event-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:630px){.ppw-business-event-stats{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}}
 @media(prefers-reduced-motion:no-preference){
  .ppw-business-trend-pick{transition:border-color .15s,transform .15s}
  .ppw-business-trend-pick:hover{border-color:#86dfff;transform:translateY(-2px)}

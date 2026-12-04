@@ -321,3 +321,84 @@ test("Private wellness decisions and travel holds affect live bookings and exact
   await db.close();
  }
 });
+
+test("AI chooses both offsite shoots and in-house interviews rationally and scales sponsor offers by tier",{
+ skip:!url?"Disposable PostgreSQL required":false,
+},async()=>{
+ const db=postgresPool(url!,4),worldId="lw3-ai-curveballs-"+randomUUID();
+ const run=<T>(work:Parameters<typeof withWorldTransaction<T>>[1])=>withWorldTransaction(db.pool,work);
+ try{
+  await run(async tx=>{
+   await createWorld(tx,{id:worldId,name:"AI curveball rationality",seed:99,rulesetVersion:"test"});
+   await tx.query("INSERT INTO ppw_markets(world_id,market_id,name,audience_potential,wrestling_interest,spending_index) VALUES($1,'m0','M0',70,75,100)",[worldId]);
+   for(const id of ["deep-nonchamp","champ-keep","sponsor-big","sponsor-small"]){
+    await addPromotion(tx,worldId,{id,name:id,tier:id==="sponsor-big"?"GLOBAL":"INDEPENDENT"});
+    await tx.query(`UPDATE ppw_promotions SET management_mode='AI',cash=500000,home_market_id='m0' WHERE world_id=$1 AND promotion_id=$2`,[worldId,id]);
+    await tx.query(`INSERT INTO ppw_promotion_market_states(world_id,promotion_id,market_id,awareness,live_strength,loyalty)
+     VALUES($1,$2,'m0',65,65,$3)`,[worldId,id,id==="sponsor-big"?72:40]);
+   }
+   // Populate 10 active signed wrestlers in deep-nonchamp and champ-keep so depth >= 10
+   for(const pid of ["deep-nonchamp","champ-keep"]){
+    for(let i=0;i<10;i++){
+     const personId=`${pid}-w${i}`;
+     await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,status,recognition,presentation,morale)
+      VALUES($1,$2,$2,'ACTIVE',70,$3,70)`,[worldId,personId,i===0?92:50]);
+     await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,promotion_id,person_id,family,status,start_week_index,expires_week_index)
+      VALUES($1,$2,$3,$4,'EXCLUSIVE','SIGNED',0,20)`,[worldId,`deal-${personId}`,pid,personId]);
+    }
+    const showId=`${pid}-s1`;
+    await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week) VALUES($1,$2,$3,1,1)`,[worldId,showId,pid]);
+    await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+     VALUES($1,$2,$3,1,1,$3,78,'{}'::jsonb,repeat('a',64))`,[worldId,pid,showId]);
+    await tx.query(`INSERT INTO ppw_show_resolutions(world_id,promotion_id,show_id,resolved_week_index,command_request_id,performers_count,dates_charged,appearance_person_ids)
+     VALUES($1,$2,$3,0,$3,1,0,jsonb_build_array($4::text))`,[worldId,pid,showId,`${pid}-w0`]);
+   }
+   // Make champ-keep-w0 a reigning champion -> AI should keep them on TV (NEGOTIATE) instead of releasing offsite!
+   await tx.query(`INSERT INTO ppw_championships(world_id,promotion_id,championship_id,name,division,status,prestige,current_reign_id)
+    VALUES($1,'champ-keep','t1','World Title','SINGLES','ACTIVE',80,'r1')`,[worldId]);
+   await tx.query(`INSERT INTO ppw_championship_reigns(world_id,promotion_id,championship_id,reign_id,holder_type,person_id,status,start_week_index)
+    VALUES($1,'champ-keep','t1','r1','PERSON','champ-keep-w0','ACTIVE',0)`,[worldId]);
+   // Sponsor scaling fixtures: Global high-gate profitable with high loyalty vs Independent modest gate profitable with low loyalty
+   for(const [pid,dealIncome,gate,net] of [["sponsor-big",25000,400000,50000],["sponsor-small",1000,25000,5000]] as const){
+    const showId=`${pid}-s1`;
+    await tx.query(`INSERT INTO ppw_commercial_deals(world_id,promotion_id,deal_id,kind,offer_code,start_week_index,end_week_index,status,baseline_income,agreed_income,source)
+     VALUES($1,$2,$3,'SPONSOR','f',0,20,'ACTIVE',$4,$4,'AI')`,[worldId,pid,`${pid}-deal`,dealIncome]);
+    await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week) VALUES($1,$2,$3,1,1)`,[worldId,showId,pid]);
+    await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+     VALUES($1,$2,$3,1,1,$3,78,'{}'::jsonb,repeat('b',64))`,[worldId,pid,showId]);
+    await tx.query(`INSERT INTO ppw_show_resolutions(world_id,promotion_id,show_id,resolved_week_index,command_request_id,performers_count,dates_charged,appearance_person_ids)
+     VALUES($1,$2,$3,0,$3,0,0,'[]'::jsonb)`,[worldId,pid,showId]);
+    await tx.query(`INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,attendance,expected_demand,
+     gate_revenue,venue_cost,production_cost,travel_cost,appearance_fees,total_cost,net_result,incremental_cash,audience_format)
+     VALUES($1,$2,$3,1,1,1000,1000,$4,1000,2000,0,0,3000,$5,$5,'TV')`,[worldId,showId,pid,gate,net]);
+   }
+   const [seedRow]=await tx.query<{seed:string}>(`
+    SELECT n::text AS seed FROM generate_series(1,50000) n
+    WHERE left(md5(jsonb_build_array(n::text,'deep-nonchamp',1,'MEDIA_APPEARANCE','deep-nonchamp-s1','deep-nonchamp-w0',NULL)::text),2)<='24'
+      AND left(md5(jsonb_build_array(n::text,'champ-keep',1,'MEDIA_APPEARANCE','champ-keep-s1','champ-keep-w0',NULL)::text),2)<='24'
+      AND left(md5(jsonb_build_array(n::text,'sponsor-big',1,'SPONSOR_OFFER','sponsor-big-s1',NULL,NULL)::text),2)<='45'
+      AND left(md5(jsonb_build_array(n::text,'sponsor-small',1,'SPONSOR_OFFER','sponsor-small-s1',NULL,NULL)::text),2)<='45'
+    ORDER BY n LIMIT 1`,[]);
+   assert.ok(seedRow,"Expected deterministic seed passing curveball gates");
+   await publishBackstageCurveballs(tx,worldId,1,1,seedRow.seed);
+   const rows=await tx.query<{promotion_id:string;kind:string;response:string|null;offered_amount:number|null}>(`
+    SELECT promotion_id,kind,response,offered_amount FROM ppw_backstage_curveballs WHERE world_id=$1 ORDER BY promotion_id`,[worldId]);
+   const by=(id:string)=>rows.find(r=>r.promotion_id===id);
+   assert.deepEqual(by("deep-nonchamp"),{promotion_id:"deep-nonchamp",kind:"MEDIA_APPEARANCE",response:"COMMIT",offered_amount:null});
+   assert.deepEqual(by("champ-keep"),{promotion_id:"champ-keep",kind:"MEDIA_APPEARANCE",response:"NEGOTIATE",offered_amount:null});
+   assert.deepEqual(by("sponsor-big"),{promotion_id:"sponsor-big",kind:"SPONSOR_OFFER",response:"COMMIT",offered_amount:7500});
+   assert.deepEqual(by("sponsor-small"),{promotion_id:"sponsor-small",kind:"SPONSOR_OFFER",response:"NEGOTIATE",offered_amount:660});
+   // Confirm offsite AI commit enforces real availability restriction while negotiated champ remains bookable.
+   await assert.rejects(assertIncidentAvailability(tx,worldId,1,[{participants:[{personId:"deep-nonchamp-w0",contractId:"deal-deep-nonchamp-w0"}]}]),/temporarily unavailable/);
+   await assertIncidentAvailability(tx,worldId,1,[{participants:[{personId:"champ-keep-w0",contractId:"deal-champ-keep-w0"}]}]);
+  });
+ }finally{
+  await run(async tx=>{
+   for(const table of ["ppw_ledger_events","ppw_backstage_curveballs","ppw_show_economics","ppw_show_resolutions",
+    "ppw_completed_shows","ppw_booking_drafts","ppw_commercial_deals","ppw_championship_reigns","ppw_championships",
+    "ppw_contracts","ppw_people","ppw_promotion_market_states","ppw_promotions","ppw_markets","ppw_worlds"])
+    await tx.query(`DELETE FROM ${table} WHERE world_id=$1`,[worldId]);
+  });
+  await db.close();
+ }
+});

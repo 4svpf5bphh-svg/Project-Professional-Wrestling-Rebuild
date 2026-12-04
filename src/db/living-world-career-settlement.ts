@@ -242,14 +242,14 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
  // has the exact original target on its World row.
  if(target!==null){
   const alive=people.length-retired.length;
+  const activeLegends=people.filter(p=>p.person_id.startsWith("legend:")).length-
+   retired.filter(personId=>personId.startsWith("legend:")).length;
+  const regularTalent=alive-activeLegends;
   const floor=Math.ceil(target*.96);
-  if(alive<floor)generated=Math.min(2,target-alive);
-  // The seasonal reserve belongs to the regular talent pool. Legends
-  // enter through their existing, separately bounded unlock schedule.
+  // The population floor and seasonal reserve both belong to the regular
+  // talent pool; Legends enter through their separate unlock schedule.
+  if(regularTalent<floor)generated=Math.min(2,target-regularTalent);
   else if(week===52){
-   const activeLegends=people.filter(p=>p.person_id.startsWith("legend:")).length-
-    retired.filter(personId=>personId.startsWith("legend:")).length;
-   const regularTalent=alive-activeLegends;
    generated=Math.max(0,Math.min(2,target+8-regularTalent));
    annualIntake=generated>0;
   }

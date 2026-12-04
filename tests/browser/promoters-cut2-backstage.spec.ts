@@ -188,8 +188,8 @@ test("signed Behind the Curtain managers follow a promise, launch a persona and 
    const curveball=await call(crown,"backstage",{inboxOnly:true});
    const sponsor=curveball.worldMessages.find((message:{curveball?:{kind:string}})=>message.curveball?.kind.startsWith("SPONSOR"));
    expect(sponsor?.curveball.status).toBe("PENDING");
-   const [offer]=await read<{amount:number}>(`SELECT least(7500,greatest(175,
-    round(deal.agreed_income*.045+e.gate_revenue*.006)))::integer AS amount
+   const [offer]=await read<{amount:number}>(`SELECT least(7500,greatest(600,
+    round(deal.agreed_income*.16+e.gate_revenue*.02)))::integer AS amount
     FROM ppw_show_economics e JOIN ppw_commercial_deals deal USING(world_id,promotion_id)
     WHERE e.world_id=$1 AND e.show_id=$2 AND deal.deal_id='local-sponsor'`,[worldId,sponsorSource!.id]);
    expect(sponsor.curveball.offeredAmount).toBe(offer?.amount);

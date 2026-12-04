@@ -7,6 +7,7 @@ import {applyWorldCommand} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
 import {canAcceptTerms,expiringExclusiveStart,offerUtility,requireEconomics,validateOfferTerms,
  type OfferTerms,type PersonEconomics,type ExistingCommitment} from "../domain/contract-economics.js";
+import {weekDateRangeSql} from "./week-date-sql.js";
 
 type ProfileRow={
  person_id:string;status:string;recognition:number|null;popularity:number|null;
@@ -194,7 +195,11 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
       AND c.status='SIGNED' AND $3+1 BETWEEN c.start_week_index AND c.expires_week_index),0)-
     coalesce((SELECT sum(e.weekly_salary) FROM ppw_staff_employments e
      WHERE e.world_id=o.world_id AND e.promotion_id=o.promotion_id
-      AND e.status='ACTIVE' AND $3+1 BETWEEN e.start_week_index AND e.expires_week_index),0))::float8
+      AND e.status='ACTIVE' AND $3+1 BETWEEN e.start_week_index AND e.expires_week_index),0)+
+    coalesce((SELECT CASE WHEN sum(ev.incremental_cash)>0 THEN sum(ev.incremental_cash)/4.0*.55
+      ELSE sum(ev.incremental_cash)/4.0*.8 END
+     FROM ppw_show_economics ev WHERE ev.world_id=o.world_id AND ev.promotion_id=o.promotion_id
+      AND ${weekDateRangeSql("ev","$3-3","$3")}),0))::float8
     ELSE 0 END AS ai_expense_room,
    q.request_id IS NOT NULL AS delegated,
    CASE WHEN annual.trust IS NULL THEN coalesce(backstage.trust,50)
@@ -252,7 +257,7 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
    const t=b.terms,start=Math.max(t.startWeekIndex,decisionWeek+1);
    if(!b.active||!b.ai_eligible)return "promotion unavailable";
    const weeklyCost=t.weeklyGuarantee+t.appearanceFee*t.dateEntitlement/t.termWeeks;
-   if(b.ai_bid&&(weeklyCost>b.ai_expense_room*.22||4*weeklyCost+t.signingBonus>Number(b.cash)*.15))
+   if(b.ai_bid&&(weeklyCost>b.ai_expense_room*.24||4*weeklyCost+t.signingBonus>Number(b.cash)*.15))
     return "AI recruitment exceeds its budget";
    if(t.signingBonus>Math.max(0,Number(b.cash)))return "signing bonus exceeds current cash";
    if(b.score<threshold)return "offer utility below acceptance threshold";

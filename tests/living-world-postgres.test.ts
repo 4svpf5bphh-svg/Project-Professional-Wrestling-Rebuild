@@ -278,3 +278,31 @@ test("prospects continue at the original identity limit and through a century-ol
   assert.deepEqual(await read(historySql),retiredIdentity);
  }finally{await db.close();}
 });
+
+test("active Legends do not mask regular-talent depletion below the 96% population floor",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const world="career-legend-floor-"+randomUUID(),db=postgresPool(url!,2);
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:world,name:"Legend floor check",seed:312,rulesetVersion:"test"});
+   await tx.query("UPDATE ppw_worlds SET talent_population_target=100 WHERE world_id=$1",[world]);
+   await tx.query("INSERT INTO ppw_markets(world_id,market_id,name,audience_potential,wrestling_interest,spending_index) VALUES($1,'m0','Territory',65,70,100)",[world]);
+   // 94 regular active wrestlers (< 96 floor) + 10 active Legends = 104 total alive.
+   // Floor replenishment MUST still trigger because regular pool is 94 < 96.
+   await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,status,career_stage,biological_age,
+     career_experience,development_aptitude,wear,popularity,recognition,in_ring_quality,match_craft,safety,stamina,presentation)
+    SELECT $1,'reg-'||i,'Regular '||i,'ACTIVE','PRIME',28,8,60,10,50,50,70,70,80,80,70 FROM generate_series(1,94) i`,[world]);
+   await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,status,career_stage,biological_age,
+     career_experience,development_aptitude,wear,popularity,recognition,in_ring_quality,match_craft,safety,stamina,presentation)
+    SELECT $1,'legend:l-'||i,'Legend '||i,'ACTIVE','SPECIAL_ATTRACTION',46,24,40,20,85,90,78,84,82,70,88 FROM generate_series(1,10) i`,[world]);
+  });
+  const res=await withWorldTransaction(db.pool,tx=>settleLivingWrestlerCareers(tx,world,1,10));
+  assert.equal(res.generated,2,"Regular pool below 96% target must replenish even when Legends push total alive above target");
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const table of ["ppw_ledger_events","ppw_portable_personas","ppw_people","ppw_markets","ppw_worlds"])
+    await tx.query(`DELETE FROM ${table} WHERE world_id=$1`,[world]);
+  }).finally(()=>db.close());
+ }
+});

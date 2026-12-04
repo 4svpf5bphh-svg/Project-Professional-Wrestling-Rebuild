@@ -9,6 +9,8 @@ import {preparedDraftFingerprint} from "../domain/prepared-show.js";
 import {originalAiTicketStrategy,type EventType,type TicketStrategy,type ShowTier}
  from "../domain/legacy-show-economics.js";
 import {eventProductionBudget} from "../domain/event-financial-preview.js";
+import {worldStaff} from "../domain/world-staff.js";
+import {staffedProductionCost} from "../domain/staff-production.js";
 
 export interface PrepareGeneratedShowCommerceInput{
  worldId:string;requestId:string;expectedRevision:number;
@@ -24,6 +26,7 @@ type Candidate={
  event_importance:number|null;home_market_id:string|null;
  controller_player_id:string|null;authorised_staff:boolean;
  show_day:number|null;commercial_support:number;cash:number;
+ production_staff_id:string|null;
 };
 
 export async function prepareGeneratedWorldShowCommerce(
@@ -34,14 +37,14 @@ export async function prepareGeneratedWorldShowCommerce(
   expectedRevision:input.expectedRevision,
   commandType:"PREPARE_GENERATED_WORLD_SHOW_COMMERCE",
   execute:async tx=>{
-   const worlds=await tx.query<{year:number;week:number;phase:string;
+   const worlds=await tx.query<{seed:string|number;year:number;week:number;phase:string;
      show_economics_enabled:boolean;major_event_interval_weeks:number|null}>(`
-    SELECT year,week,phase,show_economics_enabled,major_event_interval_weeks
+    SELECT seed,year,week,phase,show_economics_enabled,major_event_interval_weeks
     FROM ppw_worlds WHERE world_id=$1`,[input.worldId]);
    if(worlds.length!==1||worlds[0]!.phase!=="RESOLVING"||
     !worlds[0]!.show_economics_enabled)
     throw new Error("Original commercial preparation requires a resolving enabled World");
-   const {year,week,major_event_interval_weeks:majorInterval}=worlds[0]!;
+   const {seed,year,week,major_event_interval_weeks:majorInterval}=worlds[0]!;
    if(majorInterval===null)throw new Error("Missing original major-event calendar cadence");
    const gates=await tx.query<{cleared:boolean;resolved:boolean;certified:boolean}>(`
     SELECT EXISTS(SELECT 1 FROM ppw_week_resource_clearances
@@ -60,6 +63,12 @@ export async function prepareGeneratedWorldShowCommerce(
       w.major_event_interval_weeks,v.market_id AS venue_market_id,
       v.status AS venue_status,d.event_importance,p.home_market_id,p.cash::float8 AS cash,
       (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::float8 AS commercial_support,
+      (SELECT employee.staff_id FROM ppw_staff_employments employee
+        WHERE employee.world_id=d.world_id AND employee.promotion_id=d.promotion_id
+         AND employee.role='PRODUCTION' AND employee.status='ACTIVE'
+         AND employee.start_week_index <= (d.year-1)*52+d.week-1
+         AND employee.expires_week_index >= (d.year-1)*52+d.week-1
+        LIMIT 1) AS production_staff_id,
       c.player_id AS controller_player_id,
       EXISTS(SELECT 1 FROM ppw_week_continuity_assessments a
         JOIN ppw_staff_continuity_settings s ON s.world_id=a.world_id
@@ -90,6 +99,7 @@ export async function prepareGeneratedWorldShowCommerce(
     ORDER BY weekly_hire_cost,venue_id LIMIT 257`,[input.worldId]):[];
    if(venues.length>256)throw new Error("Venue catalogue limit exceeded");
    const venuesById=new Map(venues.map(v=>[v.venue_id,v]));
+   const staffPool=needAiVenue&&submitted.some(d=>d.production_staff_id!==null)?worldStaff(seed):[];
    const occupied=new Map<string,number>();
    for(const draft of submitted){
     const key=draft.show_day+":"+draft.venue_id;
@@ -139,20 +149,26 @@ export async function prepareGeneratedWorldShowCommerce(
     const booked=d.venue_id===null?undefined:venuesById.get(d.venue_id);
     let alternative:typeof booked;
     if(ai&&booked){
+     const employee=d.production_staff_id===null?null:
+      staffPool.find(s=>s.staffId===d.production_staff_id)??null;
      const caution=.2+d.ai_financial_caution/200;
      const contribution=(venue:NonNullable<typeof booked>)=>{
       const gate=(demand:number)=>Math.round(Math.min(venue.capacity,demand)*snapshot.ticketYield);
-      const production=eventProductionBudget(d.tier,eventType,venue.cost,gate(snapshot.expectedDemand),d.commercial_support);
+      const productionBudget=eventProductionBudget(d.tier,eventType,venue.cost,gate(snapshot.expectedDemand),d.commercial_support);
+      const production=staffedProductionCost(productionBudget,employee).cost;
+      const typicalGate=gate(snapshot.expectedDemand*.94);
       const downside=gate(snapshot.expectedDemand*.76)-venue.cost-production;
-      const typical=gate(snapshot.expectedDemand*.94)-venue.cost-production;
-      return {downside,value:typical*(1-caution)+downside*caution};
+      const typical=typicalGate-venue.cost-production;
+      return {downside,typicalGate,value:typical*(1-caution)+downside*caution};
      };
      const current=contribution(booked);
+     const reserveAllowance=Math.min(Math.max(0,d.cash)*.025,
+      Math.max(2500,current.typicalGate*.12,booked.cost*.5));
      let best=current.value+Math.max(500,booked.cost*.04);
      for(const venue of venues){
       if(venue.market_id!==booked.market_id||(occupied.get(d.show_day+":"+venue.venue_id)??0)>0)continue;
       const offer=contribution(venue);
-      if(offer.value<=best||offer.downside<current.downside-Math.max(0,d.cash)*.025)continue;
+      if(offer.value<=best||offer.downside<current.downside-reserveAllowance)continue;
       best=offer.value;
       alternative=venue;
      }

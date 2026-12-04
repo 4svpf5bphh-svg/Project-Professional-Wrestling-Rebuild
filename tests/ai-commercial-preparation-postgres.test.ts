@@ -239,3 +239,61 @@ test("Eight AI promotions generate roster-backed original-market shows and froze
   }).finally(()=>db.close());
  }
 });
+
+test("Scaled venue reserve allowance blocks oversized downside gambles without breaking rational upgrades",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const world="ai-venue-reserve-"+randomUUID(),db=postgresPool(url!,4);
+ try{
+  const source=originalGenesisFixture(world,60);
+  source.promotions=source.promotions.slice(0,2);
+  source.contracts=source.contracts.filter(c=>c.promotionId==="promotion-0"||c.promotionId==="promotion-1");
+  source.promotionStandings=source.promotionStandings?.filter(s=>s.promotionId==="promotion-0"||s.promotionId==="promotion-1");
+  source.promotionMarketStates=source.promotionMarketStates.filter(m=>m.promotionId==="promotion-0"||m.promotionId==="promotion-1");
+  await importOriginalGenesis(db.pool,source);
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`UPDATE ppw_promotions SET tier='INDEPENDENT',cash=2000000,media_reach=18,
+    weekly_media_income=3000,weekly_sponsor_income=1000,ai_financial_caution=20
+    WHERE world_id=$1 AND promotion_id='promotion-1'`,[world]);
+   await tx.query(`UPDATE ppw_promotion_market_states SET awareness=30,live_strength=26,loyalty=24
+    WHERE world_id=$1 AND promotion_id='promotion-1'`,[world]);
+   await tx.query("UPDATE ppw_worlds SET next_lock_at=clock_timestamp()-interval '1 second' WHERE world_id=$1",[world]);
+  });
+  assert.equal((await lockWorldWeek(db.pool,{worldId:world,requestId:"lock",expectedRevision:0})).status,"APPLIED");
+  assert.equal((await recordWeekContinuity(db.pool,{worldId:world,requestId:"cont",expectedRevision:1})).status,"APPLIED");
+  assert.equal((await finalizePreparedWorldShows(db.pool,{worldId:world,requestId:"fin",expectedRevision:2})).status,"APPLIED");
+  assert.equal((await beginWorldResolution(db.pool,{worldId:world,requestId:"beg",expectedRevision:3})).status,"APPLIED");
+  const gen=await generateWeekStaffFallbackCards(db.pool,{worldId:world,requestId:"gen",expectedRevision:4});
+  assert.equal(gen.status,"APPLIED");
+  if(gen.status!=="APPLIED")throw Error("Missing generation");
+  const indy=gen.result.generated.find(g=>g.promotionId==="promotion-1")!;
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`DELETE FROM ppw_venues WHERE world_id=$1 AND market_id=(
+    SELECT market_id FROM ppw_venues WHERE world_id=$1 AND venue_id=$2) AND venue_id<>$2`,[world,indy.venueId]);
+   await tx.query(`UPDATE ppw_venues SET capacity=1100,weekly_hire_cost=3500 WHERE world_id=$1 AND venue_id=$2`,[world,indy.venueId]);
+   await tx.query(`INSERT INTO ppw_venues(world_id,venue_id,name,status,market_id,capacity,weekly_hire_cost)
+    SELECT world_id,'oversized-arena','Oversized Arena','ACTIVE',market_id,11000,46000
+    FROM ppw_venues WHERE world_id=$1 AND venue_id=$2`,[world,indy.venueId]);
+  });
+  const prep=await prepareGeneratedWorldShowCommerce(db.pool,{worldId:world,requestId:"prep",expectedRevision:5});
+  assert.equal(prep.status,"APPLIED");
+  const [chosen]=await withWorldTransaction(db.pool,tx=>tx.query<{venue_id:string;capacity:number;booking_expected_demand:number}>(`
+   SELECT d.venue_id,v.capacity,d.booking_expected_demand FROM ppw_booking_drafts d
+   JOIN ppw_venues v USING(world_id,venue_id)
+   WHERE d.world_id=$1 AND d.draft_id=$2`,[world,indy.showId]));
+  assert.equal(chosen?.venue_id,indy.venueId,
+   "Scaled reserve allowance must stop a cash-rich Independent from gambling $46k hire on an oversized arena (demand="+chosen?.booking_expected_demand+")");
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const name of ["ppw_championship_contests","ppw_programme_match_activities",
+    "ppw_programme_talent_baselines","ppw_programme_finales","ppw_programme_side_refs",
+    "ppw_programme_participants","ppw_programmes","ppw_championship_reigns","ppw_championships",
+    "ppw_tag_team_members","ppw_tag_teams","ppw_ledger_events","ppw_week_staff_fallback_runs",
+    "ppw_week_prepared_finalizations","ppw_week_continuity_assessments","ppw_command_receipts",
+    "ppw_card_slots","ppw_booking_drafts","ppw_contracts","ppw_people","ppw_venues",
+    "ppw_promotion_market_states","ppw_promotion_standings","ppw_promotions","ppw_markets"])
+    await tx.query(`DELETE FROM ${name} WHERE world_id=$1`,[world]);
+   await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[world]);
+  }).finally(()=>db.close());
+ }
+});

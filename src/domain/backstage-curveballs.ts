@@ -29,3 +29,7 @@ export const backstageCurveballChoices={
 export type BackstageCurveballKind=keyof typeof backstageCurveballChoices;
 export type BackstageCurveballStatus="PENDING"|"COMMITTED"|"DECLINED"|"DELIVERED"|"MISSED"|"EXPIRED";
 export type BackstageCurveballResponse="COMMIT"|"PASS"|"NEGOTIATE";
+
+export function sponsorCurveballAmount(agreedIncome:number,gateRevenue:number):number{
+ return Math.min(7500,Math.max(600,Math.round(Math.max(0,agreedIncome)*.16+Math.max(0,gateRevenue)*.02)));
+}
