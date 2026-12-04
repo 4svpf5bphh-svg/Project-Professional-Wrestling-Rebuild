@@ -1,4 +1,5 @@
 import {test,expect} from "@playwright/test";
+import {mockSignedSession} from "../fixtures/browser-session.js";
 const overview={world:{revision:5,name:"Genesis",year:3,week:1,phase:"OPEN",
  nextLockEpoch:Date.now()/1000+5000,serverEpoch:Date.now()/1000},
  membership:"ACTIVE",promotion:{id:"home",name:"CWA",tier:"INDEPENDENT",
@@ -31,15 +32,15 @@ for(const width of [320,390]){
  async({page},info)=>{
   await page.setViewportSize({width,height:width===320?568:844});
   const calls:string[]=[];
-  await page.route("**/api/session",r=>r.fulfill({json:{
+  await mockSignedSession(page,{
    worldId:"world",playerId:"manager",csrfToken:"opaque",
    overview,availablePromotions:[],unseenLegendReveal:false
-  }}));
+  });
   await page.route("**/api/card",r=>{
    const method=r.request().postDataJSON().method as string;
    calls.push(method);
    if(method==="industry")return r.fulfill({json:{
-    worldName:"Genesis",year:3,week:1,ownPromotionId:"home",
+    worldName:"Genesis",year:3,week:1,worldRevision:5,ownPromotionId:"home",
     ownPromotionName:"CWA",promotions:[],headlines:[],broadcasts:[]
    }});
    if(method==="industryNews")return r.fulfill({json:{

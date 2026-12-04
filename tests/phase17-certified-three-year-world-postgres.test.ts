@@ -12,6 +12,8 @@ import {driveWorldResolution} from "../src/db/world-resolution-pipeline.js";
 import {MeasuredQuerySession} from "../src/db/query-meter.js";
 import {captureBalanceSnapshot} from "./fixtures/world-balance-snapshot.js";
 import {createCertifiedOvernessRecorder} from "./fixtures/certified-overness-snapshot.js";
+import {applyLivingWorldTierFixture} from "./fixtures/living-world-tier-genesis.js";
+import {captureFoundationsInputs,captureFoundationsSeason} from "./fixtures/living-world-season-evidence.js";
 const url=process.env.PPW_NEON_TEST_URL;
 const normalSeed=process.env.PPW_BALANCE_SEED;
 
@@ -32,6 +34,10 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
  const stockCompanies=Number(process.env.PPW_BALANCE_COMPANIES??8);
  assert.ok(stockCompanies===2||stockCompanies===8);
  const originalPath=process.env.PPW_BALANCE_GENESIS;
+ const foundations=process.env.PPW_BALANCE_FOUNDATIONS;
+ assert.ok(foundations===undefined||
+  (["stock","tiers"].includes(foundations)&&seed!==null&&weeks===52&&stockCompanies===8&&!originalPath),
+  "Foundations evidence requires a named 52-week synthetic eight-company run");
  const original=originalPath?JSON.parse(await readFile(originalPath,"utf8")) as OriginalGenesisSource:null;
  if(original){
   assert.equal(original.world.seed,seed,"Match the original-main export seed");
@@ -84,6 +90,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
     person.developmentAptitude=30+index%61;
    });
   }
+  if(foundations==="tiers")applyLivingWorldTierFixture(fixture);
   await importOriginalGenesis(db.pool,fixture);
   ownsWorld=true;
   diagnostic("genesis seeded");
@@ -94,7 +101,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
      "WHERE c.world_id=p.world_id AND c.person_id=p.person_id",
      "AND c.status='SIGNED'))::integer AS free_agents",
      "FROM ppw_people p WHERE p.world_id=$1"].join(" "),[world]));
-  if(!original)assert.deepEqual(population,[{talent:643,free_agents:643-stockCompanies*50}],
+  if(!original)assert.deepEqual(population,[{talent:643,free_agents:643-fixture.contracts.length}],
    "Real Genesis depth matters; an all-contracted synthetic market cannot recruit");
   // Use the real company identities; the named premium calendar
   // belongs to WWE and AEW, not to anonymous Genesis fixture labels.
@@ -108,6 +115,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   });
   if(seed!==null)console.log("Balance snapshot",JSON.stringify(
    await captureBalanceSnapshot(db.pool,world,0)));
+  if(foundations)console.log("Foundations inputs",JSON.stringify(captureFoundationsInputs(fixture)));
   await recordOverness?.(0);
   for(let week=1;week<=weeks;week++){
    const calendarYear=Math.floor((week-1)/52)+1;
@@ -203,8 +211,8 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
      assert.ok(trace.includes(step),"Week "+week+" skipped "+step);
    }
    assert.equal(f.weekly_ledger,1,"World should publish only once per week");
-   if(original)assert.ok(f.payroll>0&&f.payroll<=f.certified,
-    "The archived World has affiliate promotions without direct payroll");
+   if(original||foundations==="tiers")assert.ok(f.payroll>0&&f.payroll<=f.certified,
+    "A varied fixture may include promotions without direct payroll");
    else assert.equal(f.payroll,stockCompanies,"Every company pays its actual weekly contracts");
    if(week===1||week%8===0)diagnostic("week certified",{
     week,matches:f.matches,completed:f.completed,certified:f.certified
@@ -249,6 +257,13 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    FROM ppw_ledger_events WHERE world_id=$1 AND event_type='COMMERCIAL_PERFORMANCE_BONUS'
     AND payload ? 'curveballId'`,[world]));
   console.log("Phase 2 curveballs",JSON.stringify({curveballs,credits}));
+  if(foundations){
+   const season=await captureFoundationsSeason(db.pool,world,fixture);
+   console.log("Foundations season",JSON.stringify(season));
+   assert.ok(season.finance.every(row=>row.unreconciled_events===0&&row.cash_residual===0),
+    "Certified event costs and recorded cash movements must reconcile");
+   console.log("Foundations provider requests",blockedFetch.mock.callCount());
+  }
   assert.equal(snapshots.length,weeks);
   assert.notEqual(snapshots[weeks-1]!.cash,snapshots[0]!.cash);
   if(weeks>=52){
@@ -280,7 +295,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    }
    console.log("Milestone 11 career distribution",JSON.stringify(await captureBalanceSnapshot(db.pool,world,weeks)));
   }
-  if(original||weeks<52)return;
+  if(original||foundations==="tiers"||weeks<52)return;
   const ppvs=await withWorldTransaction(db.pool,tx=>tx.query<{
    promotion_id:string;name:string|null
   }>(["SELECT promotion_id,show_name AS name FROM ppw_booking_drafts",

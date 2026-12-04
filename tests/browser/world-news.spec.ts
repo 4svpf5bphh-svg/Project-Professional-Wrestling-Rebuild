@@ -1,4 +1,5 @@
-import {test,expect,type Page} from "@playwright/test";
+import {test,expect} from "@playwright/test";
+import {mockSignedSession,revisionPath} from "../fixtures/browser-session.js";
 const overview={world:{revision:4,name:"PPW",year:2,week:7,phase:"OPEN",
  nextLockEpoch:Date.now()/1000+6000,serverEpoch:Date.now()/1000},
  membership:"ACTIVE",promotion:{id:"human",name:"Human Pro",tier:"LOCAL",
@@ -6,17 +7,12 @@ const overview={world:{revision:4,name:"PPW",year:2,week:7,phase:"OPEN",
 function assertUnique(texts:string[]){const keys=texts.map(t=>t.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim());expect(new Set(keys).size).toBe(keys.length);}
 const session={worldId:"world",playerId:"owner",csrfToken:"opaque",overview,
  availablePromotions:[]};
-const revisionPath="**/api/session?view=revision";
 const signedRevision={worldId:session.worldId,playerId:session.playerId,
  promotionId:overview.promotion.id,year:2,week:7,revision:4};
-async function mockNewsSession(page:Page){
- await page.route("**/api/session",route=>route.fulfill({json:session}));
- await page.route(revisionPath,route=>route.fulfill({json:signedRevision}));
-}
 test("iPhone World News awards, official and dirt sheets render on demand and never spill plans",async({page},testInfo)=>{
  await page.setViewportSize({width:390,height:844});
  const calls:string[]=[];
- await mockNewsSession(page);
+ await mockSignedSession(page,session);
  await page.route("**/api/card",route=>{
   const method=String(route.request().postDataJSON().method);
   calls.push(method);
@@ -281,7 +277,7 @@ test("Final Bell uses the recorded MAJOR retirement flag and exact event id, nev
   {id:"retire-legacy",kind:"WRESTLER_RETIRED",year:2,week:6,personId:"legacy",personName:"Historic Veteran"}
  ];
  const calls:string[]=[];
- await mockNewsSession(page);
+ await mockSignedSession(page,session);
  await page.route("**/api/card",r=>{
   const method=String(r.request().postDataJSON().method);calls.push(method);
   return r.fulfill({json:method==="industry"?{

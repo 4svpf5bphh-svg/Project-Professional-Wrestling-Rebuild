@@ -1,18 +1,21 @@
 import {test,expect} from "@playwright/test";
+import {mockSignedSession} from "../fixtures/browser-session.js";
 const overview={world:{revision:4,name:"PPW",year:2,week:1,phase:"OPEN",
  nextLockEpoch:Date.now()/1000+6000,serverEpoch:Date.now()/1000},
  membership:"ACTIVE",promotion:{id:"human",name:"Human Pro",tier:"LOCAL",
  cash:1000000,debt:0,lastWeeklyNet:10,financialDistress:"HEALTHY"}};
 test("World History is an on-demand accessible iPhone archive for annual honours, Hall and Moments",async({page},info)=>{
  await page.setViewportSize({width:390,height:844});
+ await page.clock.install();
  const called:string[]=[];
- await page.route("**/api/session",route=>route.fulfill({json:{
-  worldId:"world",playerId:"owner",csrfToken:"opaque",overview,availablePromotions:[]}}));
+ await mockSignedSession(page,{
+  worldId:"world",playerId:"owner",csrfToken:"opaque",overview,availablePromotions:[]
+ });
  await page.route("**/api/card",route=>{
   const method=String(route.request().postDataJSON().method);
   called.push(method);
   if(method==="industry")return route.fulfill({json:{
-   worldName:"PPW",year:2,week:1,phase:"OPEN",nextLockEpoch:Date.now()/1000+6000,
+   worldName:"PPW",year:2,week:1,worldRevision:4,phase:"OPEN",nextLockEpoch:Date.now()/1000+6000,
    ownPromotionId:"human",ownPromotionName:"Human Pro",kpBalance:6200,
    promotions:[],headlines:[],broadcasts:[]}});
   if(method==="worldHeritage")return route.fulfill({json:{
@@ -68,7 +71,10 @@ test("World History is an on-demand accessible iPhone archive for annual honours
  expect(called.filter(x=>x==="worldHeritage")).toHaveLength(1);
  expect(called.filter(x=>x==="worldMomentsOlder")).toHaveLength(1);
  // A browser-history revisit keeps the same bounded archive and cursor.
+ await page.clock.fastForward(1501);
+ const probe=page.waitForResponse(response=>new URL(response.url()).search==="?view=revision");
  await page.goBack();
+ expect((await probe).ok()).toBe(true);
  await expect(page.getByRole("heading",{name:"The Hall of Fame"})).toBeVisible();
  expect(called.filter(x=>x==="worldHeritage")).toHaveLength(1);
  // A new app launch invalidates the visit and reauthorises the projection.

@@ -1,5 +1,5 @@
 # Living World — reusable calibration evidence
-Status: **not yet measured for this cycle**. A1 owns the reusable baseline; A2 fills candidate/combined tuning; A3 selected long-run and final integration. Do not invent numbers or treat reported independent results as our matched run.
+Status: **released A1 baseline captured**. A2 owns the matched candidate and combined tuning. A3 owns selected long-run verification.
 
 ## Reference evidence (reported, not fresh matched)
 Released 3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a; prior exact integrated 47210319994. PC5 matched workload 510/808/1096 statements at 2/8/13, candidate report measured 582/1000/1394; compare counting scopes, not an assumed regression. Report Home 210.2 KB gzip, deferred chunk 266 KB gzip (~1.12 MB raw), 0 idle requests in 6s. Prior independent 52-week stock seed 8213 all 8 started ~$5M, final-quarter 100% occupancy, 2 reported bids, roster 50->24, 8 injuries; Global #1 cash 5M->2.58M, starting Indies 5.01M->8.17–10.37M and Rising tier. Separate two-week custom National/Independent playthrough: Independent 145k->201492, Global 1800 seat ballroom -99656. Treat as reproduction targets, not a fixed expected baseline. No authentic private 13-company export in report, no live provider, no actual bill or physical iPhone testing.
@@ -7,8 +7,8 @@ Released 3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a; prior exact integrated 472103
 ## Fill one row per reusable run (not per minor change)
 | Run / purpose | Application SHA | Fixture/seed/companies/weeks & actual inputs | Exact command/flags (no credentials) | Outcome/artifact link | Comparable baseline? |
 |---|---|---|---|---|---|
-| A1 baseline stock | pending | seed 8213, 8, 52 | pending | pending | pending |
-| A1 realistic tier fixture | pending | select second seed, realistic budgets/rosters | pending | pending | pending |
+| A1 stock | `3e2f4b83` | Seed 8213, eight AI companies, 52 weeks, legacy stock budgets and rosters | `PPW_BALANCE_FOUNDATIONS=stock PPW_BALANCE_SEED=8213 PPW_BALANCE_COMPANIES=8 PPW_BALANCE_WEEKS=52 node scripts/ppw.mjs verify three-years` | 52 certified, one test passed, zero skipped, zero provider requests. [Stock data](evidence/released-stock-8213.json) | Reuse exact stock fixture |
+| A1 tier-realistic | `3e2f4b83` | Seed 7241, eight AI companies, 52 weeks, tier-specific salaries, markets, rosters and venues | `PPW_BALANCE_FOUNDATIONS=tiers PPW_BALANCE_SEED=7241 PPW_BALANCE_COMPANIES=8 PPW_BALANCE_WEEKS=52 node scripts/ppw.mjs verify three-years` | 52 certified, one test passed, zero skipped, zero provider requests. [Tier-realistic data](evidence/released-tier-7241.json) | Reuse exact synthetic fixture |
 | A2 matched candidate | pending | same configs as A1 | pending | pending | pending |
 | A3 selected final long-run | pending | stock + authentic if available; explicit limitations | pending | pending | pending |
 
@@ -102,4 +102,49 @@ The following comparisons use the actual signed screenshots. Readiness is on the
 
 [Run 47298523694](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47298523694) stopped at 471 browser passes, 22 skips and one failure. The local trace showed the unmatched revision URL returning 200 with the Vite HTML shell. Parsing failed and invalidated the desk, so switching desks reread both projections. The mock now returns the signed revision and records the same revision in Industry.
 
-All seven focused News cases passed. At the same revision, the desk change uses one revision probe when due, zero additional Industry and News reads, and zero requests on the immediate return. Two foreground signals share one probe. A newer revision refreshes each projection once. On a transient revision failure, the workspace requests its own signed projections once. A rejected scope clears the workspace and starts a new session read, with zero reads of the old desk. The real signed two-manager test passed with a 65-second zero-request idle window and zero provider requests. The active revision read keeps one indexed statement, and an inactive membership, retired control or dormant promotion returns no revision payload. No schema change.
+All seven focused News cases passed. At the same revision, the desk change uses one revision probe when due, zero additional Industry and News reads, and zero requests on the immediate return. Two foreground signals share one probe. A newer revision refreshes each projection once. On a transient revision failure, the workspace requests its own signed projections once. A rejected scope clears the workspace and starts a new session read, with zero reads of the old desk. The real signed two-manager test passed with a 65-second zero-request idle window and zero provider requests. The active revision read keeps one indexed statement, and an inactive membership, inactive control or dormant promotion returns no revision payload. No schema change.
+
+The next hosted run passed World News and exposed the same missing mock in World History. Its browser-history revisit now exercises a due probe explicitly and still requires one heritage read through the full visit, with a fresh read after reload. The edition and keyboard route fixtures use the same signed mock. [Checkpoint run 47308639822](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47308639822)
+
+## LW1.4 focused publication timing follow-up
+
+The original 13-company pair showed 2.08 seconds released and 6.73 seconds candidate. Two more matched sequential pairs used `PPW_M17_MEASURE_WRITES=1 node scripts/ppw.mjs benchmark world <app-root> 13 <a1pair1|a1pair2>` on the released parent and application checkpoint `f4c0b5f294ee0fdc03099773e86652c90138d908`, reversing version order between pairs. Both used the same thirteen-company fixture and published one week per sample.
+
+| Pair | Released publication | A1 publication | Encoded SQL result bytes for both versions |
+| --- | ---: | ---: | ---: |
+| `a1pair1` | 3.42 s | 2.51 s | 774,743 |
+| `a1pair2` | 2.90 s | 3.43 s | 774,745 |
+
+Each sample used four requests, 1,096 statements, 3,542 result rows and 1,121 reported changed rows, with 1,045 HTTP response bytes and zero provider requests. After the statistics flushed, each two-run database showed 1,764 inserts, 1,415 updates and zero deletes including fixture setup. The direction reversed between pairs, so these runs do not establish a sustained timing regression or WAN performance.
+
+## LW1.8 released year-one baseline
+
+Application `3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a`. Each run used the unmodified released application and its schema through 0211. Copy the current `scripts/ppw.mjs`, `tests/phase17-certified-three-year-world-postgres.test.ts`, `tests/fixtures/living-world-season-evidence.ts` and `tests/fixtures/living-world-tier-genesis.ts` into a detached release worktree to reproduce the report. Run the commands above with a fresh, migrated loopback `PPW_NEON_TEST_URL` for each fixture. The reporter reuses the existing simulator and reads certified tables after settlement. The fixture overlay runs at Genesis only. Keep the source and week of each measure identical when comparing an A2 candidate.
+
+| Year-one measure | Stock 8213 | Tier-realistic 7241 |
+| --- | ---: | ---: |
+| Opening combined cash | $40,028,000 | $9,138,000 |
+| Ending combined cash | $62,709,704 | $15,686,340 |
+| Ending minimum / median cash | $2,583,548 / $8,434,632 | $351,335 / $734,824 |
+| Ending tiers, Global / National / Rising / Independent | 3 / 2 / 3 / 0 | 2 / 2 / 1 / 3 |
+| Ending watch / dormant or closed | 0 / 0 | 1 / 0 |
+| Final-quarter mean occupancy across individual companies | 100% each | 75.5–88.9% |
+| Certified shows / bouts | 471 / 2,042 | 471 / 1,865 |
+| 4.5+ stars / exact five stars | 83 / 4 | 91 / 6 |
+| Verified wrestler-match appearances / injuries / summed weeks out | 4,223 / 8 / 27 | 3,876 / 13 / 51 |
+| Injuries per 1,000 verified appearances | 1.89 | 3.35 |
+| Opening / ending roster range | 50 each / 23–24 | 15–40 / 14–40 |
+| AI retained terms / new contract IDs / expiries | 381 / 2 / 206 | 293 / 0 / 0 |
+| AI bids / awards / rejections / revisions | 2 / 2 / 0 / 0 | 2 / 1 / 1 / 0 |
+| Retirements / generated prospects | 8 / 2 | 13 / 2 |
+| Curveballs / delivered / associated commercial credits | 43 / 33 / $10,500 | 42 / 36 / $8,250 |
+
+The JSON files hold the opening assumptions, income and expense categories, venue/price-strategy/demand breakdown, quarterly financial and career snapshots, ratings by match context, injury severity and absence length, contract outcomes, audience indicators and curveball statuses. Gate per attendee is realized yield. Booking intent and certified programme signals are proxies for risk and heat. All bouts had verified appearance evidence. There were zero active medical absences, open interim cycles or title eligibilities at year end in both samples. This observation does not characterize interim eligibility across the full season. Released merchandise and on-screen manager mechanics have no settlement measures in these fixtures.
+
+All 942 event receipts reconcile, as do year-end cash totals for all 16 promotion runs. The weekly verifier checks one publication receipt and rejects a second publication. The first measurement omitted $500 and $250 in disciplinary fines and classified retained contracts by their new start date. The same two fixtures were repeated after correcting those counters. No additional seed or 156-week matrix was run. The uncontrolled runtime variation visible between repeats is a limit on exact deterministic comparisons. The tier fixture is synthetic and exercises a distinct opening cash, reach, venue and roster mix. The stock fixture gives all tiers similar $5M budgets. The National promotion starting with $1.2M finished at $678,867 and WATCH in the tier fixture. Its $2.42M event loss outweighed its recurring and commercial support. No company entered dormancy. Compare each future candidate against its matching inputs and workload.
+
+The released signed two-manager test uses `PPW_M8_APP_ROOT` pointing to the release build and a fresh migrated `PPW_M8_DATABASE_URL`. Run `node scripts/ppw.mjs playtest milestone17-foundations-baseline.spec.ts` with `PPW_M8_EVIDENCE` for the data file. The National manager had $1.2M cash, $80,000 weekly media and a 3,400-seat venue. The Independent manager had $145,000 cash, $2,500 weekly media and a 350-seat venue. In 390 × 844 Chromium, the two independently signed managers booked and confirmed both regular shows in each week and a National PPV in Week 2. Each single-match card took 10 taps plus one ticket strategy selection, with 2.69–3.69 seconds from changing the venue/date to confirmation. This is browser automation time, excluding login, navigation to Planner and time spent making decisions.
+
+The National office ended Week 2 at $1,515,935. Each TV show earned $41,984 and the PPV earned $136,056 net. The Independent office ended at $111,028 after $13,996 in event losses per show. Both signed finance views displayed their certified cash. All five show receipts reconciled. The case passed with zero skips and zero provider requests. [Signed fixture data](evidence/released-signed-two-manager.json)
+
+The same signed test also passed on the A1 application with the same 10 taps and one selection per show, five reconciled receipts, equal Independent cash and a $2,996 higher National ending balance from the PPV. The five candidate task times ranged from 3.25 to 4.02 seconds in this single run. The test records achieved values and verifies reconciliation without pinning stochastic output.

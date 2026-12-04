@@ -1,4 +1,5 @@
 import {openDisclosure} from "../fixtures/browser-details.js";
+import {mockSignedSession} from "../fixtures/browser-session.js";
 import {test,expect} from "@playwright/test";
 const overview={
  world:{revision:4,name:"Genesis",year:1,week:5,phase:"OPEN",
@@ -2280,14 +2281,14 @@ test("320/390 Home gives certified broadcast and unanswered Backstage decisions 
 for(const width of [320,390]){
  test(`keyboard navigation moves focus into the selected workspace at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:844});
-  await page.route("**/api/session",route=>route.fulfill({json:current}));
+  await mockSignedSession(page,current);
   let releaseNews!:()=>void;
   const newsReady=new Promise<void>(resolve=>{releaseNews=resolve;});
   await page.route("**/api/card",async route=>{
    const method=route.request().postDataJSON().method;
    if(method==="industryNews")await newsReady;
    return route.fulfill({json:method==="overview"?overview:method==="industry"?{
-    worldName:"Genesis",year:1,week:5,ownPromotionId:"aew",ownPromotionName:"AEW",
+    worldName:"Genesis",year:1,week:5,worldRevision:4,ownPromotionId:"aew",ownPromotionName:"AEW",
     promotions:[],headlines:[],broadcasts:[]
    }:method==="industryNews"?{stories:[],voices:[],awards:[],annualAwards:[]}:{}});
   });
