@@ -1,6 +1,6 @@
 # PPW: From booking simulator to promotion management game
 
-**Successor queue:** [The Promoter's Cut](PROMOTERS-CUT.md) is the owner-directed next development cycle. PC0 completes M17 review corrections before subsequent phases. This document preserves accepted baseline rules and gates; see CURRENT.md for the active assignment.
+**Historical baseline:** M12–17 and The Promoter's Cut are released. **Active successor roadmap: [The Living World](LIVING-WORLD.md)**; see CURRENT.md and CODEX-START.md on the active development branch. This document preserves accepted mechanics and prior evidence, not the active queue; Living World testing policy supersedes repeated balance-matrix requirements.
 Owner-directed development cycle, 1 December 2026. Authoritative prospective specification for Milestones 12–17. Historical roadmaps remain reference material, not parallel backlogs.
 
 ## Baseline and intent

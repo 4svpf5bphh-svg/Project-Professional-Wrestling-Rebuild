@@ -560,3 +560,9 @@ Owner approved review corrections at 8e69f9c6. Corrected interim career current-
 
 ## 2026-12-03 — PC5 verification follow-up
 First refined head 1ad3e794 passed the build/typecheck but npm test failed because Industry's Node-only filter test imported the chooser stylesheet. Moved the same stylesheet import to the browser entry (existing pattern). No change to test assertions or gameplay. Exact verification pending.
+
+
+## 2026-12-04 — Living World roadmap initialised (ChatGPT)
+- Released PC5 parent 3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a, exact integrated run 47210319994 passed 231 executed steps, verified production READY and same tree, no migration; last release World Y1 W38 D1 OPEN rev1251 zero unfinished.
+- Owner approved Living World after independent report and own feedback: foundations, living audience/wrestlers, meaningful merch/on-screen managers, bigger curveballs, integrated math calibration, faster prospective ageing, spoiler-safe Ringside, custom posters, UX consistency. Both-ready auto-advance explicitly prohibited; manual testing only, scheduled cron remains disabled. No public launch/extra humans/AI budget changes.
+- Active development branch living-world/development; A1 ready, A2/A3 planned. Specific briefs/checklists and reusable calibration ledger; AGENTS, CURRENT, CODEX-START, DECISIONS, historical queue pointers and WORKFLOW reconciled. Roadmap-only commit; no application/migration change or new verification run claimed. Next LW1.1 two-client stale state repro; A1 baseline capture. Owner/ChatGPT reviews assignment boundaries. Issue #165 tracked for A3. Remote HEAD identifies this checkpoint.

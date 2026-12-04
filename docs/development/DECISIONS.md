@@ -88,3 +88,19 @@ Owner explicitly deferred all artwork integration until this final phase. The co
 
 ## Outstanding acceptance and final polish
 Carry forward PC4 review: distinguish interim and lineal champion visually, separate Dojo lesson and match progress, compact Board confidence/target, unification deadline, era identity. Verify signed voluntary career move (explicit consent, target authority and refreshed session, old office denial), tournament opportunity defence/cash-in and adverse tag/interim expiry paths. Investigate shell date mismatch after test-only API advances; prove real player advancement refreshes correctly without polling, fix actual defect if found. Review all PC0–PC4 screens for Arena Pulse consistency, icons, actual mobile typography, nested pickers/dock/back/focus, approved skins and intro. No speculative redesign, don't repeat accepted work. Physical iPhone/Safari, Neon bills and provider live output must be honestly distinguished from disposable evidence. No paid AI budget changes, human–AI partnership expansion or automatic World Lock.
+
+
+## 2026-12-04 — Living World owner decisions (binding)
+PC5 released 3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a, PR #164, exact integrated run 47210319994 successful. LIVING-WORLD.md is active successor. Approved response to independent 6.5/10 commercial assessment; no raw private report committed. New rules supersede only stated historical instructions.
+| ID | Decision | Status |
+|---|---|---|
+| LW-D01 | Three substantial assignments: Foundations; Living Simulation (LW2 features then LW3 combined calibration); Player Experience/final gate. One active writer, cumulative branch unless separately authorised release. No independent review per assignment. | Owner approved |
+| LW-D02 | Both managers ready never triggers advancement. Manual advance operator/testing only; normal intended scheduled World Lock, cron remains disabled pending separate authorisation. | Explicit owner decision, protected |
+| LW-D03 | Merchandising meaningful revenue/costs/attribution with no stock/inventory admin; include in combined economic calibration, no retroactive income. | Owner approved scope |
+| LW-D04 | On-screen wrestling managers/valets meaningful persistent relationships and presentation/creative effects, distinct from Staff Office; preserve consent/appearance and finish. | Owner approved scope |
+| LW-D05 | Organic crowd-led popularity and alive wrestlers, evolving ambitions/relationships; larger consequential curveballs with genuine trade-offs, no mandatory extra booking fields or auto-turns/outcome changes. | Owner approved scope |
+| LW-D06 | Wrestlers can age faster prospectively; 0.5 bio-years/season is proposed starting hypothesis, not irrevocable constant. Calibrate jointly, preserve existing age and history; owner review final values. | Scope approved; tuning provisional |
+| LW-D07 | Spoiler-controlled optional certified Ringside reveal and full results skip; no live decisions after lock; custom PPV poster upload via existing presentation, no paid storage without permission. | Owner approved scope |
+| LW-D08 | Fix reproduced technical defects, consolidate navigation and polish Arena Pulse incl #165, retain mechanics/consent/purchases, no speculative redesign. | Owner approved scope |
+| LW-D09 | One reusable matched baseline, introduce merch and related systems then combined calibration. Focused tests per slice, selected long-run final, normal required CI intact. Overrides old repeated per-phase long-run matrix, not integrity/coverage. Exact evidence and meaningful variance, not million repeated tests. | Explicit owner decision |
+| LW-D10 | Cross-account checkpoint at every coherent tested slice: update CURRENT, checklist, DEVELOPMENT-LOG and relevant CALIBRATION, push and verify remote. No main merge/deploy/live mutation/cron/provider expansion/new paid infrastructure without explicit owner authority. | Owner approved process, protected |
