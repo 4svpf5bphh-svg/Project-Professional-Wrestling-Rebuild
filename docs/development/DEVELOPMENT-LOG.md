@@ -744,3 +744,8 @@ A local full PostgreSQL sweep passed 274 cases and failed the venue-reserve regr
 ## 2026-12-04 — A3 hosted mobile capture timing
 
 Run 47378836033 passed both 0217 executions and the first eight signed invocations. At 430 px, the Mobile Foundations artifact contains the readiness capture and ends before Contract Back. The test had waited for the loading header, which is rebuilt when signed payroll arrives. Wait for the payroll content before measuring the live Back control. The local signed capture passed with every existing reachability, safe-area, reorder and provider assertion. The fresh full local PostgreSQL run also passed 275 cases and four Groq budget checks, with a separate passing mixed Programme and 52-week AI check. This checkpoint changes the mobile test and handover only.
+
+
+## 2026-12-04 — Living World release / iPhone refinement handoff
+
+Released PR #166 at 4af84b30de353664f93f7794c8e54b082286c848; production READY and postflight intact, migrations through 0217. Owner real-device review identified cross-workspace visual regressions and player-experience gaps. ChatGPT source-traced Calendar poster gating (booked draft and 0–6 weeks), split fallback/editorial results path, staff meeting duplication, roster-performer-only manager eligibility, absent team disband and visible queued legend message. New proposed V1/D1 checklist in IPHONE-REFINEMENT.md. Documentation-only checkpoint on new branch; no changes to application, DB, production or assets. V1 starts on owner kickoff; D1 separately authorised after visual review. Live signed poster upload remains unverified.
