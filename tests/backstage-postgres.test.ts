@@ -9,7 +9,81 @@ import {readBackstagePromiseBook} from "../src/db/backstage-promise-book.js";
 import {publishBackstageRequests,settleBackstagePromises}
  from "../src/db/backstage-conversations.js";
 import {dispatchCardRpc} from "../src/web/card-rpc.js";
+import {backstageMessage} from "../src/domain/backstage-conversations.js";
+import {plannedPromiseBookingSql} from "../src/db/backstage-promise-sql.js";
+import type {BackstageManagementContext} from "../src/domain/backstage-management-context.js";
+import {recordCompletedShowInTransaction} from "../src/db/completed-show-results.js";
 const url=process.env.PPW_NEON_TEST_URL;
+test("certified merchandise starts an early contract conversation and manager promises require the same scene",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const worldId="ambitions-"+randomUUID(),playerId=worldId+"-owner",promotionId="home";
+ const db=postgresPool(url!,3);
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:worldId,name:"Living ambitions",seed:43,rulesetVersion:"test"});
+   await addPromotion(tx,worldId,{id:promotionId,name:"Crown",tier:"LOCAL"});
+   await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[playerId]);
+   await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,playerId]);
+   await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id) VALUES($1,$2,$3)",[worldId,playerId,promotionId]);
+   await tx.query("UPDATE ppw_worlds SET week=13 WHERE world_id=$1",[worldId]);
+   await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,career_stage,contract_priorities,recognition,momentum,morale)
+    VALUES($1,'seller','Seller','PRIME','{"money":90,"prestige":30}',50,60,60),
+     ($1,'partner','Partner','VETERAN','{"money":30,"prestige":70}',55,60,61)`,[worldId]);
+   await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,family,status,expires_week_index,weekly_guarantee)
+    VALUES($1,'seller-contract','seller',$2,'EXCLUSIVE','SIGNED',20,2000),
+     ($1,'partner-contract','partner',$2,'EXCLUSIVE','SIGNED',32,2000)`,[worldId,promotionId]);
+   await tx.query(`INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
+    SELECT $1,1,played,'SHOW_EVENT_ECONOMICS',jsonb_build_object('promotionId',$2::text,'merchandiseSellers',
+     jsonb_build_array(jsonb_build_object('personId','seller','amount',1100))) FROM generate_series(10,11) played`,[worldId,promotionId]);
+  });
+  const published=await withWorldTransaction(db.pool,tx=>publishBackstageRequests(tx,worldId,12));
+  assert.equal(published.newMessages,1);
+  const [subject]=await withWorldTransaction(db.pool,tx=>tx.query<{
+   request_id:string;kind:string;management_context:BackstageManagementContext|null;
+  }>("SELECT request_id,kind,management_context FROM ppw_backstage_requests WHERE world_id=$1",[worldId]));
+  assert.equal(subject?.kind,"CONTRACT");
+  assert.equal(subject?.management_context?.merchandiseGross,2200);
+  assert.match(backstageMessage("CONTRACT",{managementContext:subject!.management_context}),/\$2,200/);
+  await dispatchCardRpc({pool:db.pool,actor:{playerId}},"backstageDecision",{worldId,promotionId,
+   conversationId:subject!.request_id,decision:"DECLINE",requestId:"decline-sale-talk",expectedRevision:0});
+  assert.equal((await withWorldTransaction(db.pool,tx=>publishBackstageRequests(tx,worldId,13))).newMessages,0);
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("SAVEPOINT paired_promise",[]);
+   await tx.query(`INSERT INTO ppw_backstage_requests(world_id,promotion_id,request_id,person_id,kind,status,
+    created_week_index,responded_week_index,decision,due_week_index,management_context)
+    VALUES($1,$2,'on-screen-promise','seller','CREATIVE','PROMISED',12,12,'PROMISE_SEGMENT',14,'{"managerId":"partner"}')`,[worldId,promotionId]);
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,promotion_id,draft_id,year,week,status)
+    VALUES($1,$2,'current-show',1,13,'DRAFT')`,[worldId,promotionId]);
+   await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+    VALUES($1,'current-show','p',0,'SEGMENT','{"kind":"PROMO","actorIds":["seller"],"targetIds":["partner"],"targetPresence":"MENTIONED","participants":[{"personId":"seller"},{"personId":"partner"}]}')`,[worldId]);
+   const read=()=>tx.query<{booked:string|null}>(`SELECT booked.draft_id AS booked FROM ppw_backstage_requests r
+    LEFT JOIN LATERAL (${plannedPromiseBookingSql("r","12")}) booked ON true
+    WHERE r.world_id=$1 AND r.request_id='on-screen-promise'`,[worldId]);
+   assert.equal((await read())[0]!.booked,null);
+   await tx.query(`UPDATE ppw_card_slots SET payload=jsonb_set(
+    jsonb_set(payload,'{actorIds}','["seller","partner"]'),'{targetIds}','[]')
+    WHERE world_id=$1 AND draft_id='current-show'`,[worldId]);
+   assert.equal((await read())[0]!.booked,"current-show");
+   await tx.query("UPDATE ppw_worlds SET phase='RESOLVING' WHERE world_id=$1",[worldId]);
+   await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND draft_id='current-show'",[worldId]);
+   await recordCompletedShowInTransaction(tx,{worldId,promotionId,showId:"current-show",year:1,week:13,
+    resolutionId:"paired-promo",crowdResponse:68,matches:[],segments:[{
+     slotId:"p",position:0,kind:"PROMO",outcome:"HAPPENS",crowdResponse:68,
+    }]});
+   assert.deepEqual(await settleBackstagePromises(tx,worldId,12),{settled:1,broken:0});
+   assert.deepEqual(await settleBackstagePromises(tx,worldId,12),{settled:0,broken:0});
+   await tx.query("ROLLBACK TO SAVEPOINT paired_promise",[]);
+  });
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const table of ["ppw_card_slots","ppw_booking_drafts","ppw_backstage_requests","ppw_ledger_events",
+    "ppw_command_receipts","ppw_contracts","ppw_people","ppw_promotion_controls","ppw_memberships","ppw_promotions","ppw_worlds"])
+    await tx.query(`DELETE FROM ${table} WHERE world_id=$1`,[worldId]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id=$1",[playerId]);
+  }).finally(()=>db.close());
+ }
+});
 test("Backstage: incoming privacy, reply, booker-authored promise and verified match settlement",
  {skip:!url?"No disposable PostgreSQL":false},async()=>{
  const db=postgresPool(url!,4),id=randomUUID();

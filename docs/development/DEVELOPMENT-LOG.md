@@ -641,3 +641,7 @@ Application `302daf8ba3f085685d130b2b6a6801f7379d20b1`. The signed Forbidden Doo
 ## 2026-12-04 — LW2.3 on-screen pairings
 
 Parent `920edebb5e69b1f6fa2d0191a03fe9c9be447884`. A promotion can persist one manager or valet per contracted client in the Dossier. Assignment and expiry use existing World, roster and contract authority. Actual promo, interview or celebration casts gain or lose a bounded amount of reception and delivery from the manager's presentation and working relationship. The role leaves card authorship, appearance charging and match finishes with the original system. AI can pair suitable people already scheduled together. Migration 0215 is additive. Typecheck, Vite build, 20 focused unit cases, scoped PostgreSQL and the signed assignment/end journey passed. Next LW2.4.
+
+## 2026-12-04 — LW2.4 evidence-led wrestler ambitions
+
+Parent `9deb9dc7bdd1752ea8de7773fa546ee3b97380bf`. Private requests now include strong local support for a prospect, sustained cooling for stale character work, a promotion's certified sales for early contract talks and a named manager for character work. The promise preview and certified assessment require the actual pair in the same authored scene. Existing decisions, signed terms, cutoffs and trust rules are used. Nine focused PostgreSQL cases passed, including previous private promises and mentorship. Three affected cases passed after adding authentic scene certification and replay. Typecheck passed. No migration. Next LW2.5.

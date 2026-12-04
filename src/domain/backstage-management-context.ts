@@ -5,6 +5,9 @@ export interface BackstageManagementContext {
  programmeId: string | null;
  championshipId: string | null;
  lastChapterWeek: number | null;
+ merchandiseGross?:number|null;
+ organicSupport?:boolean;
+ managerId?:string|null;
 }
 
 export function managementWeek(weekIndex: number): string {

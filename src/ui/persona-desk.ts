@@ -1449,17 +1449,20 @@ export function mountPersonaDesk(root:HTMLElement,
     for(const decision of BACKSTAGE_CHOICES[item.kind]){
      const promise=decision==="PROMISE_APPEARANCE"||decision==="PROMISE_SEGMENT"||
       decision==="PROMISE_FEATURED"||decision==="PROMISE_TITLE_MATCH";
+     const pairing=decision==="PROMISE_SEGMENT"&&Boolean(item.managementContext?.managerId);
      if(decision==="PROMISE_TITLE_MATCH"&&!item.titlePromiseAvailable)continue;
      if(promise&&item.promiseAvailableThrough===null)continue;
+     if(pairing&&!item.partnerAvailable)continue;
      if((decision==="EXPLORE_MENTORSHIP"||decision==="EXPLORE_TEAM"||
       decision==="EXPLORE_RIVALRY")&&item.partnerAvailable===false)continue;
      const now=(view.worldYear-1)*52+view.worldWeek-1;
      const deadline=promise&&item.promiseAvailableThrough!=null?
       Math.min(item.promiseAvailableThrough,now+(decision==="PROMISE_FEATURED"||decision==="PROMISE_TITLE_MATCH"?4:2)):null;
-     const dialogue=backstageManagerReply(decision,item.kind,deadline);
+     const dialogue=pairing?"I'll book you together in a character segment within two weeks.":
+      backstageManagerReply(decision,item.kind,deadline);
      const reply=button("",()=>void decide(item.conversationId,decision),loading);
      reply.classList.add("ppw-backstage-reply-choice");
-     reply.append(el("small","ppw-backstage-reply-intent",BACKSTAGE_LABELS[decision]),
+     reply.append(el("small","ppw-backstage-reply-intent",pairing?"Promise a segment together":BACKSTAGE_LABELS[decision]),
       el("span","ppw-backstage-reply-statement",dialogue));
      reply.setAttribute("aria-label",dialogue);
      actions.append(reply);

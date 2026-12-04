@@ -1,5 +1,13 @@
 import {weekDateRangeSql} from "./week-date-sql.js";
 
+export function promisedManagerSceneSql(request:string,slot:string){
+ return `(${request}.management_context->>'managerId' IS NULL OR (
+  ${slot}.payload->>'kind' IN ('PROMO','INTERVIEW','CELEBRATION')
+  AND ${slot}.payload->'actorIds' ? (${request}.management_context->>'managerId')
+  AND ((${slot}.payload->'actorIds' ? ${request}.person_id)
+   OR (${slot}.payload->>'targetPresence'='ON_SCREEN' AND ${slot}.payload->'targetIds' ? ${request}.person_id))))`;
+}
+
 export function titlePromiseTargetSql(request:string){
  return `SELECT title.championship_id FROM ppw_championships title
   JOIN ppw_people person ON person.world_id=title.world_id AND person.person_id=${request}.person_id
@@ -23,6 +31,7 @@ export function plannedPromiseBookingSql(request:string,week:string){
     ELSE jsonb_build_object('personId',${request}.person_id) END)
    AND CASE ${request}.decision
     WHEN 'PROMISE_SEGMENT' THEN s.kind='SEGMENT' AND coalesce(s.payload->>'outcome','HAPPENS')='HAPPENS'
+     AND ${promisedManagerSceneSql(request,"s")}
     WHEN 'PROMISE_TITLE_MATCH' THEN s.kind='MATCH' AND s.payload->>'championshipId'=${request}.promised_championship_id
     WHEN 'PROMISE_FEATURED' THEN s.kind='MATCH' AND (SELECT count(*) FROM ppw_card_slots later
      WHERE later.world_id=s.world_id AND later.draft_id=s.draft_id AND later.kind='MATCH' AND later.position>s.position)
