@@ -19,6 +19,7 @@ export interface AiRosterCandidate extends StaffWrestlerCandidate{
  momentum:number;popularity:number;recognition:number;presentation:number;matchCraft:number;
  localFollowing?:number;
  careerStage?:string|null;contractExpires?:number;remainingDates?:number|null;appearanceFee?:number;
+ ownContract?:boolean;screenManagerId?:string|null;managedClients?:number;
 }
 export interface AiCardInput{
  worldId:string;worldSeed:string;year:number;week:number;promotionId:string;showId:string;
@@ -70,6 +71,33 @@ const hash=(parts:unknown[])=>createHash("sha256").update(JSON.stringify(parts))
 const isStat=(x:number)=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=100;
 const best=(a:AiRosterCandidate,b:AiRosterCandidate)=>
  rank(b)-rank(a)||a.personId.localeCompare(b.personId,"en");
+
+export function chooseAiManagedPromo(input:{seed:string;promotionId:string;weekIndex:number;
+ matches:readonly AiCardMatch[];roster:readonly AiRosterCandidate[]}){
+ // Group by promotion and week so a biweekly calendar gets opportunities too.
+ const draw=deterministicSeedFromText(`${input.seed}:${input.promotionId}:${input.weekIndex}:managed-promo`);
+ if(draw%4!==0)return null;
+ const matchByPerson=new Map(input.matches.flatMap((match,index)=>match.participants.map(person=>
+  [person.personId,{index,contractId:person.contractId}] as const)));
+ const cast=input.roster.filter(person=>person.ownContract&&matchByPerson.get(person.personId)?.contractId===person.contractId);
+ const guides=cast.filter(guide=>guide.presentation>=71&&guide.recognition>=48)
+  .sort((a,b)=>(b.presentation+b.matchCraft*.3)-(a.presentation+a.matchCraft*.3)||a.personId.localeCompare(b.personId,"en"));
+ const clients=cast.filter(person=>person.presentation<=63&&person.momentum>=43)
+  .sort((a,b)=>Number(Boolean(b.screenManagerId))-Number(Boolean(a.screenManagerId))||
+   b.momentum-a.momentum||a.personId.localeCompare(b.personId,"en"));
+ for(const client of clients){
+  const guide=guides.find(person=>matchByPerson.get(person.personId)!.index!==matchByPerson.get(client.personId)!.index&&
+   person.presentation-client.presentation>=12&&(client.screenManagerId?client.screenManagerId===person.personId:
+    person.screenManagerId!==client.personId&&(person.managedClients??0)<3));
+  if(!guide)continue;
+  const scene=buildBookedSegmentPayload({slotId:"ai-managed-promo",position:Math.max(0,input.matches.length-1),
+   kind:"PROMO",actorIds:[guide.personId,client.personId],targetIds:[],outcome:"HAPPENS",durationMinutes:3},
+  [guide,client].map(({personId,contractId})=>({personId,contractId})));
+  return {scene,managerId:guide.personId,clientId:client.personId};
+ }
+ return null;
+}
+
 function plannedLength(intent:AiCardMatch["intent"],main:boolean){
  const base={EPIC:28,TECHNICAL:20,HIGH_RISK:17,SHOWCASE:11,
   PROTECTIVE:12,STORY:14,COMPETITIVE:15}[intent];

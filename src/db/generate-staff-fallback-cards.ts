@@ -14,7 +14,7 @@ import {readWorldAiBookingContext} from "./ai-booking-context.js";
 import {crowdFollowingSql} from "./crowd-following.js";
 import {characterManagerScene} from "../domain/character-managers.js";
 import {characterManagerRights,maxManagerClients} from "./character-managers.js";
-import {chooseAiTelevisionCard,chooseAiWorldCard,chooseAiTitleChallenger,type AiRosterCandidate,type AiCardMatch,type AiCardInput} from "../domain/ai-world-card.js";
+import {chooseAiManagedPromo,chooseAiTelevisionCard,chooseAiWorldCard,chooseAiTitleChallenger,type AiRosterCandidate,type AiCardMatch,type AiCardInput} from "../domain/ai-world-card.js";
 import {aiPromotionStrategy} from "../domain/ai-promotion-strategy.js";
 import {aiTagPairKey,planAiProgrammeBeat,startAiProgramme,type AiProgramme,type AiProgrammeAngle} from "../domain/ai-programmes.js";
 import type {ProgrammePayoff} from "../domain/programme-finales.js";
@@ -45,11 +45,13 @@ type SignedCandidate={
   remaining_dates:number|null;expires_week_index:number;appearance_fee:number;
   person_status:string;career_stage:string|null;
   local_following:number;
+  own_contract:boolean;screen_manager_id:string|null;managed_clients:number|null;
 };
 type Generated={promotionId:string;showId:string;day:number;venueId:string;
   participants:{personId:string;contractId:string}[];
   scriptedWinner:string;bookingDivision:"MEN"|"WOMEN";origin:"STAFF_FALLBACK"|"AI";
-  matches?:AiCardMatch[];angle?:AiProgrammeAngle;incidentPromo?:BookedSegmentPayload;bookingClass:"REGULAR"|"PREMIUM";
+  matches?:AiCardMatch[];angle?:AiProgrammeAngle;supportPromo?:BookedSegmentPayload;bookingClass:"REGULAR"|"PREMIUM";
+  managedPromo?:NonNullable<ReturnType<typeof chooseAiManagedPromo>>;
   eventType:"REGULAR"|"MAJOR";importance:number;
   seriesId:string|null;showName:string|null};
 type Unfilled={promotionId:string;reason:string};
@@ -221,7 +223,8 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
                 p.weekly_service_capacity,p.momentum,p.recognition,p.popularity,
                 p.presentation,p.match_craft,c.remaining_dates,c.expires_week_index,
                 p.status AS person_status,p.career_stage,c.appearance_fee::float8,
-                ${crowdFollowingSql("fan","$3")} AS local_following
+                ${crowdFollowingSql("fan","$3")} AS local_following,c.promotion_id=booking.promotion_id AS own_contract,
+                pair.manager_id AS screen_manager_id,managers.clients AS managed_clients
            FROM ppw_promotions booking
            JOIN ppw_contracts c ON c.world_id=booking.world_id
             AND (c.promotion_id=booking.promotion_id OR
@@ -234,6 +237,10 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            JOIN ppw_people p ON p.world_id=c.world_id AND p.person_id=c.person_id
            LEFT JOIN ppw_crowd_following fan ON (fan.world_id,fan.promotion_id,fan.person_id,fan.context)
             =(p.world_id,booking.promotion_id,p.person_id,'MATCH')
+           LEFT JOIN ppw_character_managers pair ON (pair.world_id,pair.promotion_id,pair.client_id)
+            =(p.world_id,booking.promotion_id,p.person_id)
+           LEFT JOIN (SELECT promotion_id,manager_id,count(*)::integer AS clients FROM ppw_character_managers
+            WHERE world_id=$1 GROUP BY 1,2) managers ON (managers.promotion_id,managers.manager_id)=(booking.promotion_id,p.person_id)
           WHERE booking.world_id=$1 AND booking.promotion_id=ANY($2::text[])
             AND c.status='SIGNED' AND c.expires_week_index >= $3
             AND c.start_week_index <= $3
@@ -271,7 +278,8 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            bookingDivision:c.booking_division,weeklyCapacity:c.weekly_service_capacity??7,
            momentum:c.momentum!,recognition:c.recognition!,popularity:c.popularity!,
            presentation:c.presentation!,matchCraft:c.match_craft!,careerStage:c.career_stage,localFollowing:c.local_following,
-           contractExpires:c.expires_week_index,remainingDates:c.remaining_dates,appearanceFee:c.appearance_fee});
+           contractExpires:c.expires_week_index,remainingDates:c.remaining_dates,appearanceFee:c.appearance_fee,
+           ownContract:c.own_contract,screenManagerId:c.screen_manager_id,managedClients:c.managed_clients??0});
           aiRoster.set(c.promotion_id,ranked);
         }
       }
@@ -668,10 +676,14 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             continue;
           }
           const main=card.matches[card.matches.length-1]!;
+          const managedPromo=(!card.angle&&!card.incidentPromo)?chooseAiManagedPromo({
+           seed:String(worlds[0]!.seed),promotionId,weekIndex,matches:card.matches,roster:eligible,
+          })??undefined:undefined;
           generated.push({promotionId,showId,day:card.schedule.day,
             venueId:card.schedule.venueId,participants:main.participants,
             scriptedWinner:main.scriptedWinner,bookingDivision:main.bookingDivision,
-            origin:"AI",matches:card.matches,angle:card.angle,incidentPromo:card.incidentPromo,bookingClass:"REGULAR",
+            origin:"AI",matches:card.matches,angle:card.angle,supportPromo:card.incidentPromo??managedPromo?.scene,
+            managedPromo,bookingClass:"REGULAR",
             eventType,importance,seriesId:tv?.seriesId??null,showName:tv?.name??null});
           const performers=registerCreative(promotionId,card);
           reserveDates(performers);
@@ -825,7 +837,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             showId:show.showId,slotId:"ai-"+(match.matchType==="TAG"?"tag":"singles")+"-"+
               String(index+1).padStart(2,"0"),
             kind:"MATCH" as const,programmeId:match.programmeId,payoff:match.creativePayoff,
-            position:index+((show.angle||show.incidentPromo)&&index>=(show.angle?.payload.position??show.incidentPromo!.position)?1:0),payload:{
+            position:index+((show.angle||show.supportPromo)&&index>=(show.angle?.payload.position??show.supportPromo!.position)?1:0),payload:{
               participants:match.participants,scriptedWinner:match.scriptedWinner,
               scriptedBy:"AI_WORLD_BOOKER",matchType:match.matchType??"SINGLES",
               ...(match.sides?{family:match.family??"TEAMS",sides:match.sides,
@@ -843,9 +855,9 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           });}),...(show.angle?[{showId:show.showId,slotId:show.angle.payload.slotId,
             position:show.angle.payload.position,kind:"SEGMENT" as const,programmeId:show.angle.programmeId,
             payoff:show.angle.payoff,payload:{...show.angle.payload,scriptedBy:"AI_WORLD_BOOKER"}}]:[]),
-            ...(show.incidentPromo?[{showId:show.showId,slotId:show.incidentPromo.slotId,
-             position:show.incidentPromo.position,kind:"SEGMENT" as const,
-             payload:{...show.incidentPromo,scriptedBy:"AI_WORLD_BOOKER"}}]:[])]:
+            ...(show.supportPromo?[{showId:show.showId,slotId:show.supportPromo.slotId,
+             position:show.supportPromo.position,kind:"SEGMENT" as const,
+             payload:{...show.supportPromo,scriptedBy:"AI_WORLD_BOOKER"}}]:[])]:
           [{showId:show.showId,slotId:"emergency-singles",position:0,kind:"MATCH",
            payload:{participants:show.participants,
             scriptedWinner:show.scriptedWinner,
@@ -854,6 +866,11 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             consequencesPolicy:"EMERGENCY_LIMITED_PENDING_SIMULATION"}}]);
         const managers=new Map<string,{promotion_id:string;manager_id:string;client_id:string}>();
         for(const show of generated){
+         if(show.managedPromo){
+          managers.set(show.promotionId,{promotion_id:show.promotionId,
+           manager_id:show.managedPromo.managerId,client_id:show.managedPromo.clientId});
+          continue;
+         }
          const scene=show.angle?.payload;
          if(show.origin!=="AI"||!scene||scene.outcome!=="HAPPENS"||!characterManagerScene(scene.kind)||
           managers.has(show.promotionId))continue;

@@ -262,6 +262,8 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    console.log("Foundations season",JSON.stringify(season));
    assert.ok(season.finance.every(row=>row.unreconciled_events===0&&row.cash_residual===0),
     "Certified event costs and recorded cash movements must reconcile");
+   assert.deepEqual(season.receipts,{event_merchandise_errors:0,remote_receipt_errors:0,curveball_receipt_errors:0},
+    "Commercial choices, live shares and remote sales must reconcile once");
    console.log("Foundations provider requests",blockedFetch.mock.callCount());
   }
   assert.equal(snapshots.length,weeks);

@@ -660,3 +660,8 @@ Parent `38fc453c72dd90c5ee9518b562d7534392eeb1a3`. Ratings keep quarter stars an
 ## 2026-12-04 — LW3 attendance, venue, labour market and tier candidate
 
 Parent `c7dd0d9308069165b9006c5608a196277126275e`. Demand discounts repeated paid appearances in the same market across a four-week window. Planner and Booking Room forecasts use the same market evidence. AI venue choice compares contribution under typical and soft demand on the booked date. A solvent office may recruit after a single loss if verified runway and forecast room cover the new obligation. Promotion up requires sustained second-half draw. The Global ballroom, independent venue trade, sealed competition, scoped calendar and budget checks passed. No migration. Compare both matched seasons before completing the LW3 checklist.
+
+
+## 2026-12-04 — Combined reporter and AI manager follow-up
+
+Parent `9d793fd1ce3846dc71644525863f0932a8d01499`. Both matched seasons and the signed cash reconciliation passed. The expanded read-only reporter found no managed AI scenes although signed human pairings worked. The AI now creates occasional managed promos from two eligible performers already contracted and booked that night. It gives priority to programme and incident scenes, reuses an eligible existing pairing and retains the three-client limit. Typecheck and 42 focused cases were run, including the same-cast test and canonical segment support. Recheck the two affected season fixtures. No additional migration.
