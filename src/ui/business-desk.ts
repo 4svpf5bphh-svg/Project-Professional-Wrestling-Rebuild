@@ -500,6 +500,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      period.append(summary);
      for(const [label,value] of [
       ["Recurring income",week.income],["Wrestler wages",week.wrestlerWages],
+      ...(week.merchandise?[["Includes projected remote merchandise",week.merchandise] as const]:[]),
       ["Staff wages",week.staffWages],["Fixed overheads",view.weeklyFixedOverhead??0],
       ["Cash after recurring activity",week.balance],["Venue hire this week if shows run",week.plannedVenueHire],
       ["Base production and travel if shows run",week.plannedBaseShowCosts??0]
@@ -933,6 +934,23 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     figures.append(tile);
    }
    section.append(figures);
+   if(view.merchandise){
+    const retail=el("div","ppw-business-panel-inset");
+    retail.append(el("h3","","Merchandise"));
+    for(const [label,value] of [["Gross sales",view.merchandise.gross],["Fulfilment",-view.merchandise.cost],
+     ["Net merchandise income",view.merchandise.net]] as const){
+     const line=el("div","ppw-business-line");
+     line.append(el("span","",label),el("strong",tone(value),money(value)));retail.append(line);
+    }
+    if(view.merchandise.sellers.length){
+     retail.append(el("h4","","Top sellers"));
+     for(const seller of view.merchandise.sellers){
+      const line=el("div","ppw-business-line");
+      line.append(el("span","",seller.name),el("strong","",money(seller.amount)));retail.append(line);
+     }
+    }
+    section.append(retail);
+   }
    const labels:Record<string,string>={
     MEDIA_INCOME:"Broadcast income",SPONSOR_INCOME:"Sponsorship",
     DOJO_STIPEND:"Developmental stipends",DISCIPLINARY_FINE:"Talent disciplinary fine",PERFORMANCE_BONUS:"Certified-show commercial reward", TALENT_SHARING:"Talent sharing fees", PPV_REVENUE:"Net PPV revenue",

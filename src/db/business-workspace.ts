@@ -49,6 +49,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    ratings_editorial:{year:number;week:number;story:unknown;copy:unknown}|null;
    finance_event_count:number;finance_categories:FinanceLine[];
    finance_recent:FinanceEntry[];
+   last_remote_merchandise:string|null;merchandise_sellers:{personId:string;name:string;amount:number}[];
    commercial_deals:{dealId:string;kind:"BROADCAST"|"SPONSOR";offerCode:string;
     weeklyIncome:number;baselineIncome:number;reachIncrease:number;agreedReach:number|null;
     startWeekIndex:number;endWeekIndex:number;source:"HUMAN"|"AI";
@@ -113,6 +114,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
        AND (b.year,b.week)<(w.year,w.week)
       ORDER BY b.year DESC,b.week DESC LIMIT 1) AS ratings_editorial,
      financial.finance_event_count,financial.finance_categories,financial.finance_recent,
+     financial.last_remote_merchandise,financial.merchandise_sellers,
      (SELECT jsonb_build_object('kind',goal.goal,'startWeekIndex',goal.start_week_index,
       'targetWeeks',goal.target_weeks,'completedWeeks',(
        SELECT count(DISTINCT (e.year,e.week)) FROM ppw_show_economics e
@@ -253,6 +255,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
   // A bounded SQL candidate set must never masquerade as a full activity total.
   if(w.finance_event_count>500)throw new Error("Four-week activity exceeds reporting bounds");
   const activity=w.finance_categories;
+  const merchandiseGross=activity.find(line=>line.category==="MERCHANDISE_SALES")?.amount??0;
+  const merchandiseCost=-(activity.find(line=>line.category==="MERCHANDISE_COST")?.amount??0);
   const earned=activity.reduce((sum,line)=>sum+Math.max(0,line.amount),0);
   const spent=activity.reduce((sum,line)=>sum+Math.max(0,-line.amount),0);
   const shows=await tx.query<{
@@ -486,6 +490,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     weeklyMedia+weeklySponsor-weeklyOverhead-guarantees-staffPayroll,
    ...(w.finance_horizon&&weeklyMedia!==null&&weeklySponsor!==null&&weeklyOverhead!==null?{
     outlook:businessOutlook({cash:Number(w.cash),media:weeklyMedia,sponsor:weeklySponsor,
+     lastRemoteMerchandise:Number(w.last_remote_merchandise??0),
      overhead:weeklyOverhead,deals:w.commercial_deals,
      weeks:w.finance_horizon.map(({regular,major,away,...week})=>{
       const cost=regular*originalProductionCost(w.tier,"REGULAR")+major*originalProductionCost(w.tier,"MAJOR")+
@@ -546,6 +551,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    })),
    rollingFourWeeks:{income:earned,spending:spent,net:earned-spent,
     byCategory:activity},
+   merchandise:merchandiseGross?{gross:merchandiseGross,cost:merchandiseCost,
+    net:merchandiseGross-merchandiseCost,sellers:w.merchandise_sellers}:null,
    recentTransactions:w.finance_recent,
    shows:shows.slice(0,12).map(s=>({
     showId:s.show_id,year:s.year,week:s.week,showDay:s.show_day,

@@ -100,6 +100,8 @@ test("two signed tiers book contrasting shows and reconcile their first two week
    const results=await withSqlClient(db.pool,tx=>tx.query(`
     SELECT e.promotion_id,e.week,d.ticket_strategy,e.audience_format,e.expected_demand,e.attendance,
      e.gate_revenue,e.ppv_revenue,e.total_cost,e.net_result,
+     coalesce((to_jsonb(e)->>'merchandise_gross')::bigint,0) AS merchandise_gross,
+     coalesce((to_jsonb(e)->>'merchandise_cost')::bigint,0) AS merchandise_cost,
      (e.net_result=e.gate_revenue+coalesce(e.ppv_revenue,0)+coalesce((to_jsonb(e)->>'merchandise_gross')::bigint,0)-e.total_cost) AS reconciled
     FROM ppw_show_economics e JOIN ppw_booking_drafts d ON (d.world_id,d.draft_id)=(e.world_id,e.show_id)
     WHERE e.world_id=$1 ORDER BY e.promotion_id,e.week,e.audience_format`,[world]));
@@ -112,6 +114,32 @@ test("two signed tiers book contrasting shows and reconcile their first two week
    for(const [index,target] of [page,atlas].entries()){
     const cash="$"+Number(balances[index]!.cash).toLocaleString("en-US");
     await expect(target.locator(".ppw-finance-bank strong").first()).toHaveText(cash);
+   }
+   const merchandise=results.some(row=>Number(row.merchandise_gross)>0);
+   if(merchandise){
+    const remote=await withSqlClient(db.pool,tx=>tx.query<{reconciled:boolean}>(`
+     SELECT count(*)=2 AND bool_and((payload->>'net')::bigint=
+      (payload->>'mediaIncome')::bigint+(payload->>'sponsorIncome')::bigint-
+      (payload->>'fixedOverhead')::bigint-(payload->>'staffCost')::bigint+
+      (payload->>'merchandiseGross')::bigint-(payload->>'merchandiseCost')::bigint) AS reconciled
+     FROM ppw_ledger_events WHERE world_id=$1 AND year=1 AND week=2
+      AND event_type='PROMOTION_RECURRING_FINANCES' AND payload ? 'merchandiseGross'`,[world]));
+    expect(remote[0]?.reconciled).toBe(true);
+    for(const target of [page,atlas]){
+     await goto(target,"business-activity");
+     await expect(target.getByRole("heading",{name:"Merchandise",exact:true})).toBeVisible();
+     await expect(target.getByText("Net merchandise income",{exact:true})).toBeVisible();
+    }
+    const evidence=process.env.PPW_M8_EVIDENCE;
+    if(evidence){
+     await mkdir(evidence,{recursive:true});
+     for(const width of [320,390,430,1280]){
+      await page.setViewportSize({width,height:width>=1000?900:844});
+      await page.getByRole("heading",{name:"Merchandise",exact:true}).scrollIntoViewIfNeeded();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({path:join(evidence,"merchandise-finances-"+width+".png"),animations:"disabled"});
+     }
+    }
    }
    expect(host.providerRequests).toBe(0);
    if(process.env.PPW_M8_EVIDENCE){

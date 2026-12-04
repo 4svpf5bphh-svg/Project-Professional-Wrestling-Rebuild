@@ -121,6 +121,13 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
     SELECT fan.person_id,greatest(0,max(${crowdMomentumSql("fan")}))+
      least(0,min(${crowdMomentumSql("fan")})) AS momentum
     FROM ppw_crowd_following fan WHERE fan.world_id=$1 AND fan.week_index=$3 GROUP BY fan.person_id
+   ), commercial_form AS (
+    SELECT item.seller->>'personId' AS person_id,
+     least(1,sqrt(sum((item.seller->>'amount')::bigint)::float8)/150) AS leverage
+    FROM ppw_ledger_events e CROSS JOIN LATERAL jsonb_array_elements(e.payload->'merchandiseSellers') item(seller)
+    WHERE e.world_id=$1 AND e.year=$4 AND e.week=$5
+     AND e.event_type IN ('SHOW_EVENT_ECONOMICS','PROMOTION_RECURRING_FINANCES')
+    GROUP BY item.seller->>'personId'
    ), changed AS (
    UPDATE ppw_people p SET biological_age=x.age,
     career_experience=x.experience,career_stage=x.career_stage,
@@ -130,6 +137,8 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
      ELSE least(100,p.recognition+x.recognition_boost) END,
     momentum=CASE WHEN m.momentum IS NULL OR p.momentum IS NULL THEN p.momentum
      ELSE greatest(0,least(100,p.momentum+m.momentum)) END,
+    merchandise_leverage=CASE WHEN p.merchandise_leverage IS NULL AND sold.leverage IS NULL THEN NULL
+     ELSE least(1,coalesce(p.merchandise_leverage,0)*.72+coalesce(sold.leverage,0)*.28) END,
     status=CASE WHEN x.retire THEN 'RETIRED' ELSE p.status END,
     fatigue=CASE WHEN x.retire THEN 0 ELSE p.fatigue END
    FROM jsonb_to_recordset($2::jsonb) x(
@@ -138,11 +147,12 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
     craft double precision,safety double precision,stamina double precision,
     presentation double precision,recognition_boost double precision,retire boolean)
    LEFT JOIN movement m ON m.person_id=x.person_id
+   LEFT JOIN commercial_form sold ON sold.person_id=x.person_id
    WHERE p.world_id=$1 AND p.person_id=x.person_id
     AND p.status<>'RETIRED' AND p.biological_age=x.before_age
    RETURNING 1)
    SELECT count(*)::integer AS count FROM changed`,
-   [worldId,JSON.stringify(saved.map(({from_stage,...change})=>change)),weekIndex]);
+   [worldId,JSON.stringify(saved.map(({from_stage,...change})=>change)),weekIndex,year,week]);
   if(updated[0]?.count!==saved.length)throw new Error("Career baseline changed during World settlement");
   const stage=saved.filter(x=>x.from_stage!==x.career_stage);
   if(stage.length)await tx.query(`

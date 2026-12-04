@@ -170,3 +170,16 @@ The complete Chromium Results spec passed 48 cases on the initial slice. On the 
 Live conversion starts at 2.6% of paid attendance and rises with the capped commercial appeal of up to five eligible performers. A $26 representative basket is scaled by reach. Fulfilment starts at 54% of gross with a small attendance-dependent handling cost. Certified special moments can lift appeal by at most eight points. Provisional values are due for combined calibration. The nearest receipt balances gross sales, fulfilment, cash and event profit. A limited portion of gross is attributed to individual performers. Appearance permission alone does not confer merchandising attribution on guest talent. The existing 50/50 shared-event receipts split one live sale, with ordinary rounding to the host.
 
 Migration 0213 adds two zero-default receipt fields without recalculating old results. The scoped PostgreSQL tests covered atomic posting and duplicate refusal, separate TV and PPV economics, private Business read, Forbidden Door and annual economy compatibility paths. The focused TV/PPV fixture used nine statements, nine result rows, and 1,647–1,652 encoded bytes. It reconciled the gross and cost, verified guest exclusion and read the values back in Business. Canonical shows reuse the existing talent economics batch. The reusable season reporter now keeps original finance fields and includes live merchandise and exact event reconciliation. No baseline rerun.
+
+### Remote sales and matched two-manager candidate
+
+Remote exposure uses 18% of the strongest decayed attendance input plus 7% of the prior four-event-week mean. Prior exposure decays by 32% per week and expires after four weeks. Remote fulfilment starts at 62% of sales with attendance-dependent handling. The expiry test earned remote sales in a dark week without issuing a show receipt and found zero after the lookback. Human and AI offers use the same decaying leverage in the utility calculation, up to a 6% asking premium. The original hard contract minimum and already signed terms are preserved. Candidate season reporting keeps all released finance fields and carries both merchandise channels.
+
+| Signed tier | Live gross | Live costs | Remote gross | Remote costs |
+| --- | ---: | ---: | ---: | ---: |
+| National | $24,289 | $13,265 | $821 | $534 |
+| Independent | $1,389 | $782 | $71 | $52 |
+
+The candidate uses the committed National and Independent starting terms and schedule. All five event receipts and both remote weekly receipts reconciled. Ending cash was $1,530,242 and $111,654, with zero provider requests. Chromium captured 320, 390, 430 and desktop widths, with no horizontal overflow. Financial Activity is the route for the seller summary. This matched participation check does not isolate all effects on game balances. The signed shared-event run must also reconcile both shares against its single canonical receipt.
+
+The 643-person six-view session remained at 15 statements and 86 rows, with 44,449 result bytes. The weekly career update retained five statements and 399,799 result bytes. Fresh migration 0214 passed on both local test schemas. No released baseline run was repeated.

@@ -193,6 +193,8 @@ for(const eventType of ["REGULAR","MAJOR"] as const)test(
   assert.equal(desk.shows[0]!.ppvRevenue,eventType==="MAJOR"?ppv:undefined);
   assert.equal(desk.shows[0]!.merchandiseGross,sale.gross);
   assert.equal(desk.shows[0]!.merchandiseCost,sale.cost);
+  assert.deepEqual(desk.merchandise,{gross:sale.gross,cost:sale.cost,net:sale.gross-sale.cost,
+   sellers:sale.sellers.map(s=>({...s,name:"A"}))});
   assert.equal(desk.shows[0]!.netResult,result.netResult);
   assert.equal(desk.shows[0]!.incrementalCash,result.incrementalCash);
   assert.equal(desk.lastWeeklyNet,result.incrementalCash-2000);
@@ -202,6 +204,26 @@ for(const eventType of ["REGULAR","MAJOR"] as const)test(
   await assert.rejects(withWorldTransaction(db.pool,tx=>settleCompletedShowEconomics(tx,{
    worldId:world,promotionId:promoter,showId:show,year:1,week:1,
    averageMatchRating:3.5})),/requires a submitted show/);
+  const [beforeRemote]=await read<{cash:string}>("SELECT cash FROM ppw_promotions WHERE world_id=$1 AND promotion_id=$2",[world,promoter]);
+  await withWorldTransaction(db.pool,tx=>settleRecurringWorldFinances(tx,world,1,2));
+  const [remote]=await read<{cash:string;gross:number;cost:number;net:number;sales:{personId:string;amount:number}[];shows:number}>(`
+   SELECT p.cash,(entry.payload->>'merchandiseGross')::int AS gross,(entry.payload->>'merchandiseCost')::int AS cost,
+    (entry.payload->>'net')::int AS net,entry.payload->'merchandiseSellers' AS sales,
+    (SELECT count(*)::int FROM ppw_show_economics WHERE world_id=$1) AS shows
+   FROM ppw_promotions p JOIN ppw_ledger_events entry ON entry.world_id=p.world_id
+    AND entry.payload->>'promotionId'=p.promotion_id
+   WHERE p.world_id=$1 AND p.promotion_id=$2 AND entry.year=1 AND entry.week=2
+    AND entry.event_type='PROMOTION_RECURRING_FINANCES'`,[world,promoter]);
+  assert.equal(remote!.shows,1,"The dark week keeps its remote receipts without a fictitious event");
+  assert.ok(remote!.gross>remote!.cost&&remote!.gross<sale.gross);
+  assert.equal(remote!.net,remote!.gross-remote!.cost);
+  assert.equal(Number(remote!.cash)-Number(beforeRemote!.cash),remote!.net);
+  assert.deepEqual(remote!.sales.map(s=>s.personId),["a"]);
+  await withWorldTransaction(db.pool,tx=>settleRecurringWorldFinances(tx,world,1,6));
+  const [decayed]=await read<{gross:string|null}>(`
+   SELECT payload->>'merchandiseGross' AS gross FROM ppw_ledger_events WHERE world_id=$1 AND year=1
+    AND week=6 AND event_type='PROMOTION_RECURRING_FINANCES' AND payload->>'promotionId'=$2`,[world,promoter]);
+  assert.equal(decayed!.gross,null,"An old live show cannot support ongoing remote sales indefinitely");
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_command_receipts","ppw_promotion_controls","ppw_memberships","ppw_ledger_events","ppw_show_economics","ppw_completed_show_matches",

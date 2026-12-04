@@ -13,6 +13,7 @@ type ProfileRow={
  in_ring_quality:number|null;match_craft:number|null;presentation:number|null;
  stamina:number|null;fatigue:number|null;weekly_service_capacity:number|null;career_stage:PersonEconomics["careerStage"]|null;
  morale:number|null;contract_priorities:PersonEconomics["priorities"]|null;
+ merchandise_leverage:number|null;
 };
 type ContractRow={contract_id:string;person_id:string;promotion_id:string;family:ExistingCommitment["family"];
  status:string;remaining_dates:number|null;start_week_index:number;expires_week_index:number;is_renewal:boolean;
@@ -24,7 +25,8 @@ type PendingRow={booking_philosophy?:Philosophy|null;delegated:boolean;offer_id:
 function profile(row:ProfileRow):PersonEconomics{
  const p={recognition:row.recognition,popularity:row.popularity,inRingQuality:row.in_ring_quality,
  matchCraft:row.match_craft,presentation:row.presentation,stamina:row.stamina,
- fatigue:row.fatigue,weeklyServiceCapacity:row.weekly_service_capacity,careerStage:row.career_stage,morale:row.morale,priorities:row.contract_priorities};
+ fatigue:row.fatigue,weeklyServiceCapacity:row.weekly_service_capacity,careerStage:row.career_stage,morale:row.morale,
+ merchandiseLeverage:row.merchandise_leverage,priorities:row.contract_priorities};
  requireEconomics(p as PersonEconomics);
  return p as PersonEconomics;
 }
@@ -38,7 +40,7 @@ const controllerSql=`SELECT c.promotion_id,p.administration_since_week FROM ppw_
  WHERE c.world_id=$1 AND c.player_id=$2 AND c.promotion_id=$3 AND c.active
  AND m.status='ACTIVE' AND p.lifecycle='ACTIVE'`;
 const peopleSql=`SELECT person_id,status,recognition,popularity,in_ring_quality,match_craft,
- presentation,stamina,fatigue,weekly_service_capacity,career_stage,morale,contract_priorities
+ presentation,stamina,fatigue,weekly_service_capacity,career_stage,morale,contract_priorities,merchandise_leverage
  FROM ppw_people WHERE world_id=$1 AND person_id=$2`;
 const contractsSql=`SELECT service.contract_id,service.person_id,service.promotion_id,service.family,service.status,service.remaining_dates,
  service.start_week_index,service.expires_week_index,service.is_renewal,p.home_market_id,

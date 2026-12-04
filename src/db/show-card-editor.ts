@@ -6,6 +6,7 @@ import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import {recentPremiumCountSql} from "./premium-history-sql.js";
 import {crowdFollowingSql} from "./crowd-following.js";
+import type {MerchandisePerformer} from "../domain/merchandise.js";
 import {afterBellMinutes} from "../domain/booking-psychology.js";
 import {bookableTournamentFixturesSql,type BookableTournamentFixture} from "./tournament-fixtures-sql.js";
 import {guestRightExistsSql,guestRightSql} from "./talent-sharing.js";
@@ -402,20 +403,24 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
   if(links.length>100)throw new Error("Too many linked matches or angles");
   const selectedPeople=personIds.length?await tx.query<{
    person_id:string;name:string;booking_division:string|null;
-   popularity:number|null;recognition:number|null;local_following:number;
+   popularity:number|null;recognition:number|null;local_following:number;merchandise:MerchandisePerformer|null;
    in_ring_quality:number|null;match_craft:number|null;presentation:number|null;
    stamina:number|null;safety:number|null;fatigue:number|null;wear:number|null;alignment:string|null;appearance_fee:string|null;contract_id:string|null;creative_control:string|null;
    working_connections:WorkingPairSnapshot[]|null}>(
     "SELECT p.person_id,p.name,p.booking_division,p.in_ring_quality,p.match_craft,"+
     "p.presentation,p.stamina,p.safety,p.fatigue,p.wear,"+
-    (show.event_finance?`p.popularity,p.recognition,${crowdFollowingSql("fan","$4")} AS local_following,`:"")+
+    (show.event_finance?`p.popularity,p.recognition,${crowdFollowingSql("fan","$4")} AS local_following,
+     CASE WHEN rights.promotion_id=$3 THEN jsonb_build_object('personId',p.person_id,
+      'overness',coalesce(p.overness,coalesce(p.popularity,50)*.55+coalesce(p.momentum,50)*.45),
+      'recognition',coalesce(p.recognition,50),'gimmickReception',coalesce(p.gimmick_reception,50),
+      'momentum',coalesce(p.momentum,50),'recentFollowing',${crowdFollowingSql("fan","$4")}) END AS merchandise,`:"")+
     "COALESCE(a.alignment,p.default_alignment) AS alignment,rights.appearance_fee,rights.contract_id,rights.creative_control,"+
     workingPairsSql("p")+" AS working_connections FROM ppw_people p"+
     " LEFT JOIN ppw_promotion_wrestler_alignments a ON a.world_id=p.world_id"+
     " AND a.person_id=p.person_id AND a.promotion_id=$3"+
     (show.event_finance?" LEFT JOIN ppw_crowd_following fan ON (fan.world_id,fan.promotion_id,fan.person_id,fan.context)"+
      "=(p.world_id,$3,p.person_id,'MATCH')":"")+
-    " LEFT JOIN LATERAL (SELECT COALESCE(renewal.terms->>'appearanceFee',(c.appearance_fee+COALESCE(guest.loan_fee,0))::text) AS appearance_fee,c.contract_id,"+
+    " LEFT JOIN LATERAL (SELECT COALESCE(renewal.terms->>'appearanceFee',(c.appearance_fee+COALESCE(guest.loan_fee,0))::text) AS appearance_fee,c.contract_id,c.promotion_id,"+
     " COALESCE(renewal.terms->>'creativeControl',c.creative_control) AS creative_control"+
     " FROM ppw_contracts c"+
     ` LEFT JOIN LATERAL (${guestRightSql("c","$3","$4","$6")}) guest ON c.promotion_id<>$3 AND $5`+
@@ -530,7 +535,8 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    selectedPeople:selectedPeople.map(p=>({
    personId:p.person_id,name:p.name,division:p.booking_division,
    alignment:effectiveWrestlerAlignment(show.seed,p.person_id,p.alignment,null),
-   ...(show.event_finance?{popularity:p.popularity,recognition:p.recognition,localFollowing:p.local_following}:{}),
+   ...(show.event_finance?{popularity:p.popularity,recognition:p.recognition,localFollowing:p.local_following,
+    ...(p.merchandise?{merchandise:p.merchandise}:{})}:{}),
    inRingQuality:p.in_ring_quality,matchCraft:p.match_craft,presentation:p.presentation,
     stamina:p.stamina,safety:p.safety,fatigue:p.fatigue,wear:p.wear,
     appearanceFee:p.appearance_fee===null?null:Number(p.appearance_fee),contractId:p.contract_id,

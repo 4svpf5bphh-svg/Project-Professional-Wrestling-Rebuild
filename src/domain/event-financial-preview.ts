@@ -3,6 +3,7 @@ import {originalExpectedDemand,originalProductionCost,originalTicketYield,origin
 import {distributorNetPpvRevenue,projectShowAudience,type PremiumBookingDemand} from "./show-audience.js";
 import {staffedProductionCost} from "./staff-production.js";
 import type {WorldStaffMember} from "./world-staff.js";
+import {merchandiseSale,type MerchandisePerformer} from "./merchandise.js";
 
 export interface EventFinanceContext extends Omit<TicketContext,"people"|"day"|"promotionId"> {
  tier:ShowTier;
@@ -36,6 +37,7 @@ export function previewEventFinances(context:EventFinanceContext,options:{
  frozenDemand?:number|null;
  frozenTicketYield?:number|null;
  premiumBooking?:PremiumBookingDemand;
+ merchandisePerformers?:readonly MerchandisePerformer[];
 }){
  const {eventType,ticketStrategy,tier,capacity,weeklyHireCost,away,market}=context;
  const demand=options.frozenDemand??originalExpectedDemand({...context,day:1,promotionId:"",
@@ -56,7 +58,13 @@ export function previewEventFinances(context:EventFinanceContext,options:{
    programmeHeat:0,titlePrestige:context.titlePrestige??0,recentEvents:context.recentPremiumEvents??0}
  }).ppvBuys:null;
  const ppv=distributorNetPpvRevenue(tier,buys);
- const breakEven=Math.max(0,Math.ceil((costs-ppv-.5)/ticketYield));
- return {demand,attendance,gate,production,travel,costs,breakEven,net:gate+ppv-costs,
-  selloutNet:Math.round(capacity*ticketYield)+ppv-costs,ticketYield,ppv};
+ const merchandise=options.merchandisePerformers===undefined?null:
+  merchandiseSale(attendance,context.mediaReach,options.merchandisePerformers,"LIVE");
+ const netMerchandise=merchandise?merchandise.gross-merchandise.cost:0;
+ const selling=merchandise?merchandiseSale(capacity,context.mediaReach,options.merchandisePerformers!,"LIVE"):null;
+ const yieldPerAttendee=ticketYield+netMerchandise/Math.max(1,attendance);
+ const breakEven=Math.max(0,Math.ceil((costs-ppv-.5)/yieldPerAttendee));
+ return {demand,attendance,gate,production,travel,costs:costs+(merchandise?.cost??0),breakEven,
+  net:gate+ppv-costs+netMerchandise,selloutNet:Math.round(capacity*ticketYield)+ppv-costs+
+   (selling?selling.gross-selling.cost:0),ticketYield,ppv,...(merchandise?{merchandise}:{})};
 }

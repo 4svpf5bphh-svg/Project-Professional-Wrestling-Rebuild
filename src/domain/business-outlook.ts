@@ -11,17 +11,19 @@ export interface WeeklyBusinessCommitments {
 export function businessOutlook(input:{
  cash:number;media:number;sponsor:number;overhead:number;
  weeks:readonly WeeklyBusinessCommitments[];
+ lastRemoteMerchandise?:number;
  deals:readonly {kind:"BROADCAST"|"SPONSOR";endWeekIndex:number;baselineIncome:number}[];
 }){
  let balance=input.cash,afterPlannedShows=input.cash;
- return input.weeks.map(week=>{
+ return input.weeks.map((week,index)=>{
   const expired=input.deals.filter(deal=>deal.endWeekIndex<week.weekIndex);
   const media=expired.find(deal=>deal.kind==="BROADCAST")?.baselineIncome??input.media;
   const sponsor=expired.find(deal=>deal.kind==="SPONSOR")?.baselineIncome??input.sponsor;
-  const income=media+sponsor;
+  const merchandise=index<4?Math.round((input.lastRemoteMerchandise??0)*.68**(index+1)):0;
+  const income=media+sponsor+merchandise;
   const outgoings=input.overhead+week.wrestlerWages+week.staffWages;
   balance+=income-outgoings;
   afterPlannedShows+=income-outgoings-week.plannedVenueHire-(week.plannedBaseShowCosts??0);
-  return {...week,income,outgoings,balance,afterPlannedShows};
+  return {...week,income,outgoings,balance,afterPlannedShows,...(merchandise?{merchandise}:{})};
  });
 }

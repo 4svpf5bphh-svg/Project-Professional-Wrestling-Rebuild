@@ -46,6 +46,9 @@ export async function captureFoundationsSeason(pool:TransactionPool,world:string
      sum((payload->>'sponsorIncome')::bigint) AS sponsor,
      sum((payload->>'fixedOverhead')::bigint) AS overhead,sum((payload->>'staffCost')::bigint) AS staff,
      coalesce(sum((payload->>'net')::bigint) FILTER(WHERE event_type='PROMOTION_RECURRING_FINANCES'),0) AS recurring_net,
+     sum((payload->>'incrementalCash')::bigint) FILTER(WHERE event_type='SHOW_EVENT_ECONOMICS') AS event_cash,
+     sum((payload->>'merchandiseGross')::bigint) FILTER(WHERE event_type='PROMOTION_RECURRING_FINANCES') AS remote_merchandise_gross,
+     sum((payload->>'merchandiseCost')::bigint) FILTER(WHERE event_type='PROMOTION_RECURRING_FINANCES') AS remote_merchandise_cost,
      coalesce(sum((payload->>'amount')::bigint) FILTER(WHERE event_type='CONTRACT_GUARANTEE_PAID'),0) AS guarantees,
      coalesce(sum((payload->>'amount')::bigint) FILTER(WHERE event_type='CONTRACT_APPEARANCE_FEES'),0) AS appearance,
      coalesce(sum((payload->>'amount')::bigint) FILTER(WHERE event_type='COMMERCIAL_PERFORMANCE_BONUS'),0) AS bonus,
@@ -63,7 +66,8 @@ export async function captureFoundationsSeason(pool:TransactionPool,world:string
     e.event_merchandise_gross,e.event_merchandise_cost,
     coalesce(e.unreconciled_events,0) AS unreconciled_events,
     l.media,l.sponsor,l.overhead,l.staff,l.guarantees,l.appearance,l.bonus,l.discipline_income,l.one_off_cost,
-    coalesce(e.event_net,0)+coalesce(e.event_appearance,0)+coalesce(
+    l.remote_merchandise_gross,l.remote_merchandise_cost,
+    coalesce(l.event_cash,0)+coalesce(
      l.recurring_net-l.guarantees-l.appearance+l.bonus+l.discipline_income-l.one_off_cost,0) AS ledger_net
    FROM ppw_promotions p LEFT JOIN events e USING(promotion_id)
    LEFT JOIN cash_ledger l USING(promotion_id)

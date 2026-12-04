@@ -363,6 +363,10 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    if(Math.abs(segments)>=1.45)audience.append(el("p","ppw-profile-info",segments>0?
     "Your crowd is responding to their character work.":
     "Their character work is losing your crowd. Change the presentation or give the act a break."));
+   if(view.merchandiseSales>0)audience.append(el("p","ppw-profile-info",
+    "Attributed merchandise sales · $"+view.merchandiseSales.toLocaleString("en-GB")+" over four completed weeks"));
+   if(view.merchandiseAskingPremium>=.01)audience.append(el("p","ppw-profile-info",
+    "Recent merchandise sales are strengthening their hand in contract talks."));
    if(view.momentum!=null)audience.append(el("p","ppw-profile-info",view.momentum>=70?
     "Recent form is giving this run some momentum.":view.momentum<45?
     "Recent form has cooled. Give the next appearance a clear purpose.":"Recent form is steady."));

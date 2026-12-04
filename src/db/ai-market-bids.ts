@@ -109,7 +109,8 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
    jsonb_build_object('recognition',p.recognition,'popularity',p.popularity,
     'inRingQuality',p.in_ring_quality,'matchCraft',p.match_craft,'presentation',p.presentation,
     'stamina',p.stamina,'fatigue',p.fatigue,'weeklyServiceCapacity',p.weekly_service_capacity,
-    'careerStage',p.career_stage,'morale',p.morale,'priorities',p.contract_priorities) AS profile,
+    'careerStage',p.career_stage,'morale',p.morale,'priorities',p.contract_priorities,
+    'merchandiseLeverage',p.merchandise_leverage) AS profile,
    coalesce(service.windows,'[]') AS commitments
   FROM shortlist p
   LEFT JOIN LATERAL (
@@ -141,7 +142,8 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
    const need=strategicRosterNeed(legacy,roster);
    if(need<0&&!incumbent)return [];
    if(candidate.commitments.length&&p.popularity<poachPopularity[club.tier]&&!incumbent)return [];
-   return [{candidate,score:strategicTalentFit(legacy,identity)+Math.max(0,need)+(incumbent?18:0),incumbent}];
+   return [{candidate,score:strategicTalentFit(legacy,identity)+Math.max(0,need)+(incumbent?18:0)+
+    (p.merchandiseLeverage??0)*5,incumbent}];
   }).sort((a,b)=>b.score-a.score||a.candidate.person_id.localeCompare(b.candidate.person_id));
   function packageFor(candidate:Candidate,incumbent:Candidate["commitments"][number]|undefined,bundleId:string|null){
    try{

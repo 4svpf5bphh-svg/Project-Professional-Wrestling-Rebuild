@@ -53,6 +53,7 @@ import {forecastCardAppearanceFees,forecastIncrementalAppearanceFees} from "../d
 import {bookingFinanceBrief} from "../domain/booking-financial-brief.js";
 import {previewEventFinances} from "../domain/event-financial-preview.js";
 import {premiumBookingFromMatches} from "../domain/show-audience.js";
+import type {MerchandisePerformer} from "../domain/merchandise.js";
 import {matchStaffNotes,angleStaffNotes,showWorkloadNotes,crossShowWorkloadNotes,matchPartnershipNotes,type StaffNote,type AdvisorPerson} from "../domain/staff-context-advice.js";
 import type {StaffRole} from "../domain/world-staff.js";
 import {broadcastPackageClass} from "../domain/broadcast-packages.js";
@@ -188,7 +189,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  let order:string[]=[];
  let roster=new Map<string,{personId:string;contractId:string;name:string|null;
   division:string|null;alignment?:string|null;available:boolean;reason:string;appearanceFee?:number|null;creativeControl?:string|null;
-  popularity?:number|null;recognition?:number|null;localFollowing?:number;
+  popularity?:number|null;recognition?:number|null;localFollowing?:number;merchandise?:MerchandisePerformer;
   workingConnections?:AdvisorPerson["workingConnections"]}&Partial<ConditionSnapshot>>();
  let expanded:string|null=null;
  const selectedFinalePayoffs=new Map<string,ProgrammePayoff>();
@@ -613,6 +614,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      inRingQuality:p.inRingQuality,matchCraft:p.matchCraft,presentation:p.presentation,
      popularity:p.popularity??prior?.popularity,recognition:p.recognition??prior?.recognition,
      localFollowing:p.localFollowing??prior?.localFollowing,
+     merchandise:p.merchandise,
      stamina:p.stamina,safety:p.safety,fatigue:p.fatigue,wear:p.wear,
      workingConnections:p.workingConnections??prior?.workingConnections});
    }
@@ -1002,6 +1004,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      inRingQuality:person.inRingQuality,matchCraft:person.matchCraft,
      popularity:person.popularity??existing?.popularity,recognition:person.recognition??existing?.recognition,
      localFollowing:person.localFollowing??existing?.localFollowing,
+     merchandise:person.merchandise,
      presentation:person.presentation,stamina:person.stamina,
      safety:person.safety,fatigue:person.fatigue,wear:person.wear});
    }
@@ -1465,6 +1468,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const count=(value:number)=>value.toLocaleString("en-GB");
     const drawIds=new Set([...committedMatches.flatMap(assignedIds),
      ...committedSegments.flatMap(segment=>[...segment.actors,...segment.targets].map(p=>p.personId))]);
+    const merchandiseIds=new Set([...committedMatches.flatMap(assignedIds),
+     ...committedSegments.filter(segment=>segment.outcome!=="REFUSED").flatMap(liveSegmentPersonIds)]);
     const people=[...drawIds].flatMap(id=>{
      const person=roster.get(id);
      return person?.recognition!=null&&person.popularity!=null&&person.presentation!=null?
@@ -1486,6 +1491,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      }),eventContext.recentPremiumEvents??0):undefined;
     const quote=previewEventFinances({...eventContext,titlePrestige},{people:people.length<=100?people:[],participants:feeEstimate.performers,
      premiumBooking,
+     ...(merchandiseIds.size&&merchandiseIds.size<=100?{merchandisePerformers:[...merchandiseIds].flatMap(id=>{
+      const merchandise=roster.get(id)?.merchandise;
+      return merchandise?[merchandise]:[];
+     })}:{}),
      appearanceFees:feeEstimate.amount,producer:eventContext.producer,
      frozenDemand:frozen?eventContext.frozenDemand:null,
      frozenTicketYield:frozen?eventContext.frozenTicketYield:null});
@@ -1503,6 +1512,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       ["Venue occupancy",occupancy+"%"],["Tickets to break even",count(quote.breakEven)],
       ["Ticket revenue",dollars(quote.gate)],
       ...((eventContext.premium??eventContext.eventType==="MAJOR")?[["Estimated PPV distribution",dollars(quote.ppv)]]:[]),
+      ...(quote.merchandise?[["Estimated merchandise sales",dollars(quote.merchandise.gross)]]:[]),
       ["Event costs",dollars(quote.costs)]]){
       const tile=el("div","");tile.append(el("dt","",label),el("dd","",value));figures.append(tile);
      }
@@ -1529,6 +1539,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     add("Production",dollars(quote.production));
     add("Travel",dollars(quote.travel));
     add("Appearance fees",dollars(feeEstimate.amount)+(feeEstimate.complete?"":" + unknown"));
+    if(quote.merchandise)add("Merchandise fulfilment",dollars(quote.merchandise.cost));
     if(quote.breakEven>eventContext.capacity||complete&&quote.net<0)
      panel.append(el("p","ppw-card-financial-warning",quote.breakEven>eventContext.capacity?
       "A sellout would still leave an event loss.":"Estimated event income falls short of event costs."));
