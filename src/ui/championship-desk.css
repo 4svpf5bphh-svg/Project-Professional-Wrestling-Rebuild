@@ -163,11 +163,11 @@
  background:linear-gradient(110deg,#55422a,#14233c 75%)}
 .ppw-tournament-winner{font-size:17px;color:#ffdb83;font-weight:950}
 .ppw-tournament-create{display:grid;gap:10px}
-.ppw-tournament-create input,.ppw-tournament-create select{box-sizing:border-box;
+.ppw-tournament-create :is(input,select):not(:where(.ppw-choice-dialog input)){box-sizing:border-box;
  width:100%;max-width:100%;min-width:0;min-height:46px;padding:10px;
  color:#f2f4ff;background:#0e1e34;border:1px solid #53688c;
  border-radius:11px;font-size:16px}
-.ppw-tournament-create button{min-height:48px;color:#0e1428;
+.ppw-tournament-create button:not(:where(.ppw-choice-dialog button)){min-height:48px;color:#0e1428;
  background:linear-gradient(110deg,#f5ca71,#ef9b87);font-weight:850}
 .ppw-tournament-create .ppw-alert:empty{display:none}
 @media(max-width:390px){.ppw-tournament-card,.ppw-tournament-create{padding:12px}}
@@ -291,7 +291,6 @@
 .ppw-tournament-standings th,.ppw-tournament-standings td { padding:7px 4px;
  border-bottom:1px solid #466177; text-align:left; overflow-wrap:anywhere; }
 .ppw-tournament-standings :is(th,td):last-child { text-align:right; }
-.ppw-tournament-create .ppw-choice-field button { color:#f3f9ff; min-height:44px; }
 .ppw-tournament-create .ppw-choice-field { min-width:0; }
 .ppw-tournament-seeds > p { grid-column:1/-1; }
 .ppw-tournament-replacement { margin-top:10px; border-top:1px solid #466177; padding-top:8px; }

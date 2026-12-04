@@ -377,10 +377,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
         lane.programmeId);
       },busy):node("span",label);
      cell.classList.add("ppw-planner-story-beat");
-     if(draft||missing){
-      cell.classList.add("ppw-planner-story-action");
-      cell.setAttribute("aria-label",(chapter?label+" · Edit":"Plan")+" week "+week.week+", year "+week.year+" · "+lane.name);
-     }
+     if(draft||missing)cell.classList.add("ppw-planner-story-action");
      cell.dataset.submitted=String(chapter?.submitted??false);
      cell.dataset.hasChapter=String(Boolean(chapter));
      cell.dataset.finale=String(Boolean(chapter?.finalePayoff));
@@ -388,8 +385,8 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
       (chapter.finalePayoff?" · Planned on-screen payoff":"")+
       (chapter.submitted?" · Submitted":" · Draft"):" · No chapter booked");
      if(draft||missing)cell.setAttribute("aria-label",
-      (chapter?"Edit booked storyline chapter":"Book a storyline chapter")+
-      " · "+lane.name+" · Year "+week.year+" Week "+week.week);
+      chapter?"Edit booked storyline chapter · "+lane.name+" · Year "+week.year+" Week "+week.week:
+      "Plan week "+week.week+", year "+week.year+" · "+lane.name);
      weeks.append(cell);
     }
     row.append(weeks);stories.append(row);

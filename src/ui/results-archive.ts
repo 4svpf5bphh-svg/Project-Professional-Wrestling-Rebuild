@@ -1,5 +1,6 @@
+import type {CinematicScope} from "./cinematic-player.js";
 import {createAnimatedEventPoster} from "./animated-event-poster.js";
-import {posterImage} from "./custom-ppv-poster.js";
+import {certifiedPosterThumbnail} from "./custom-ppv-poster.js";
 import {ppvPosterUrl} from "../domain/custom-ppv-poster.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 /** Paginated, promotion-private Ringside back catalogue.
@@ -11,6 +12,7 @@ export interface ArchivePort{
  load(cursor:ShowArchiveCursor|null):Promise<ShowArchivePage>;
  open(showId:string):void;
  back?():void;
+ posterScope?:CinematicScope;
 }
 const el=(tag:string,cls:string,text="")=>{
  const node=document.createElement(tag);node.className=cls;node.textContent=text;return node;};
@@ -44,26 +46,20 @@ export async function mountResultsArchive(root:HTMLElement,port:ArchivePort){
     if(premium)card.dataset.premium="true";
     const art=el("span","ppw-archive-cover");
     art.setAttribute("aria-hidden","true");
-    const source=eventArtworkSource(title,show.promotionName??"",premium);
-    const fallback=document.createElement("img");
-    fallback.className="ppw-archive-art";fallback.alt="";
-    fallback.src=/\/custom-(weekly|premium)\.svg$/.test(source)?
-     "/branding/arena-pulse/home-arena.webp":source;
-    fallback.loading="lazy";fallback.decoding="async";
-    const purchased=createAnimatedEventPoster({style:show.eventPosterStyle,eventName:title,
+    const poster=show.customPoster;
+    const cached=poster?certifiedPosterThumbnail(port.posterScope,
+     ppvPosterUrl(poster.promotionId,show.showId,poster.id),poster.fit):null;
+    const cover=cached??createAnimatedEventPoster({style:show.eventPosterStyle,eventName:title,
      promotionName:show.promotionName??"",compact:true,completed:true});
-    art.append(purchased??fallback);
-    if(show.customPoster){
-     const poster=show.customPoster;
-     const image=posterImage(ppvPosterUrl(poster.promotionId,show.showId,poster.id),poster.fit,"");
-     image.classList.add("ppw-archive-art","ppw-archive-poster-pending");
-     image.loading="lazy";
-     image.onload=()=>{
-      image.classList.remove("ppw-archive-poster-pending");
-      art.replaceChildren(image);
-     };
-     image.onerror=()=>image.remove();
-     art.append(image);
+    if(cover)art.append(cover);
+    else{
+     const source=eventArtworkSource(title,show.promotionName??"",premium);
+     const fallback=document.createElement("img");
+     fallback.className="ppw-archive-art";fallback.alt="";
+     fallback.loading="lazy";fallback.decoding="async";
+     fallback.src=/\/custom-(weekly|premium)\.svg$/.test(source)?
+      "/branding/arena-pulse/home-arena.webp":source;
+     art.append(fallback);
     }
     const info=el("span","ppw-archive-info");
     const caption=el("span","ppw-archive-week","Y"+show.year+" W"+show.week+

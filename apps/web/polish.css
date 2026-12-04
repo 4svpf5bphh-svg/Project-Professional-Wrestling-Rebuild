@@ -464,7 +464,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));
 }
 
 /* Legacy form/button finishing across all departments, not just Home. */
-#game :is(select,input:not([type="checkbox"]),textarea){
+#game :is(select,input:not([type="checkbox"]):not([type="range"]),textarea):not(:where(.ppw-choice-dialog input)){
  accent-color:#db64d4;transition:border-color .14s,box-shadow .14s;
  border:1.5px solid #7671b0;border-radius:12px;
  background:linear-gradient(120deg,#222745,#1a2942);color:#fff4e6;

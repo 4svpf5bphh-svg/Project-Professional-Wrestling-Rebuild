@@ -228,8 +228,13 @@
 
 .ppw-staff-case-status{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:baseline}
 .ppw-staff-role-info .ppw-staff-attribute-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}
-.ppw-staff-role-info .ppw-staff-attribute{display:grid;gap:3px;min-width:0}
-.ppw-staff-role-info meter{width:100%;height:8px}
+.ppw-staff-role-info .ppw-staff-attribute{grid-template-columns:minmax(0,1fr);gap:3px;min-width:0}
+.ppw-staff-role-info meter{width:100%;height:8px;appearance:none}
+.ppw-staff-role-info meter::-webkit-meter-bar{background:#2a4b60;border:0;border-radius:6px}
+.ppw-staff-role-info meter::-webkit-meter-optimum-value{background:#86e5ef;border-radius:6px}
+.ppw-staff-role-info meter::-moz-meter-bar{background:#86e5ef;border-radius:6px}
+.ppw-staff-role-row .ppw-staff-manager-avatar{width:42px;height:42px;align-self:flex-start}
+.ppw-staff-role-row .ppw-staff-role-info{min-width:0}
 .ppw-staff-role-info .ppw-staff-attribute span{font-size:11px;color:#d5e6f3}
 .ppw-staff-actions{display:flex;flex-wrap:wrap;gap:8px}
 .ppw-gorilla-policy .ppw-staff-actions{margin-top:10px}

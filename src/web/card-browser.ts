@@ -633,7 +633,7 @@ export async function mountResultsArchivePage(root:HTMLElement,scope:Scope,onBac
   load:(cursor)=>call("resultsArchive",cursor?{cursor}:{}),
   open:openShow??(showId=>{void mountResultsPage(root,{...scope,showId},
    ()=>{void mountResultsArchivePage(root,scope,onBack);},"results archive",{fullResults:true});}),
-  back:onBack,
+  back:onBack,posterScope:cinematicScope(scope),
  });
 }
 

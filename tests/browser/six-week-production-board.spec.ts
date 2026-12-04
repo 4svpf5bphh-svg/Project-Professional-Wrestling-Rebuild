@@ -170,7 +170,7 @@ for(const width of [320,390]){
   })).toHaveCount(0);
   // A missing chapter does not create a simulated angle: it opens genuine planning.
   await board.getByRole("button",{
-   name:"Book a storyline chapter · Joe vs Místico · Year 1 Week 4"
+   name:"Plan week 4, year 1 · Joe vs Místico"
   }).click();
   await expect(page.getByRole("button",{name:"Save show"})).toBeVisible();
   await page.getByRole("button",{name:"Cancel"}).click();
@@ -219,7 +219,7 @@ test("unbooked active feud survives seven-week overview and enters new card with
  await expect(lanes.locator(".ppw-planner-story-beat[data-has-chapter='true']"))
   .toHaveCount(0);
  await lanes.getByRole("button",{
-  name:"Book a storyline chapter · Joe vs Místico · Year 1 Week 4"
+  name:"Plan week 4, year 1 · Joe vs Místico"
  }).click();
  await expect(page.getByRole("button",{name:"Save show"})).toBeVisible();
  await page.getByRole("button",{name:"Save show"}).click();

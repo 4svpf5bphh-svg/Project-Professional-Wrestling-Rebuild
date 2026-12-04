@@ -1,3 +1,4 @@
+import type {CinematicScope} from "./cinematic-player.js";
 import {MAX_POSTER_INPUT_BYTES,PPV_POSTER_TYPES,ppvPosterUrl,
  type CustomPpvPoster,type PpvPosterFit} from "../domain/custom-ppv-poster.js";
 import "./custom-ppv-poster.css";
@@ -20,6 +21,34 @@ export function posterImage(source:string,fit:PpvPosterFit,label:string){
  image.alt=label;
  image.src=source;
  return image;
+}
+
+// Reuse only the last certified image already delivered to this signed
+// viewer. Browsing an archive page must not trigger storage reads.
+let lastCertifiedPoster:{scope:CinematicScope;image:HTMLImageElement}|undefined;
+export function rememberCertifiedPoster(scope:CinematicScope|undefined,image:HTMLImageElement){
+ if(!scope)return;
+ const remember=()=>{
+  if(image.isConnected&&image.naturalWidth>0)lastCertifiedPoster={scope,image};
+ };
+ if(image.complete)remember();
+ else image.addEventListener("load",remember,{once:true});
+}
+
+export function certifiedPosterThumbnail(scope:CinematicScope|undefined,source:string,fit:PpvPosterFit){
+ const cached=lastCertifiedPoster;
+ if(!scope||!cached||cached.scope.playerId!==scope.playerId||cached.scope.worldId!==scope.worldId||
+  cached.image.getAttribute("src")!==source)return null;
+ const thumbnail=document.createElement("canvas");
+ thumbnail.className="ppw-archive-art ppw-certified-poster-thumbnail";
+ thumbnail.width=160;thumbnail.height=120;
+ const context=thumbnail.getContext("2d");
+ if(!context)return null;
+ const {image}=cached;
+ const scale=Math[fit==="fit"?"min":"max"](thumbnail.width/image.naturalWidth,thumbnail.height/image.naturalHeight);
+ const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
+ context.drawImage(image,(thumbnail.width-width)/2,(thumbnail.height-height)/2,width,height);
+ return thumbnail;
 }
 
 export function openPpvPosterEditor(options:{

@@ -1080,9 +1080,12 @@ jobs:
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-pc3" node scripts/ppw.mjs playtest promoters-cut3-industry.spec.ts
       - name: Verify signed iPhone refinement and capture evidence
         env:
-          PPW_M8_DATABASE_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_ci
+          PGPASSWORD: ppw_test
+          PPW_M8_DATABASE_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_iphone
           PPW_M8_REDUCED_MOTION: '1'
-        run: PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-iphone-refinement" node scripts/ppw.mjs playtest milestone17-iphone-refinement.spec.ts
+        run: |
+          createdb -h localhost -U ppw_test -T ppw_test ppw_m8_iphone
+          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-iphone-refinement" node scripts/ppw.mjs playtest milestone17-iphone-refinement.spec.ts
       - name: Retain signed iPhone refinement captures
         if: always()
         uses: actions/upload-artifact@v4

@@ -161,27 +161,26 @@ border-radius:6px 16px 6px 6px;border-color:#77709c}
 #game .ppw-title-hero{background:linear-gradient(145deg,#493a3f,#202440)!important;
 border:2px solid #c5a45d}
 #game .ppw-title-hero h1{color:#ffd15e}
-/* The private phone: a separate light-message experience, not a wrestling dashboard. */
-html[data-ppw-screen=backstage] body{background:#101c2c}
+/* Private messaging shares the Arena Pulse colours across inbox, people and threads. */
 html[data-ppw-screen=backstage] #game .ppw-messenger{
-color:#162438;--ppw-ink:#18283d;--ppw-muted:#596d83;
-background:#f0f3f6;max-width:780px;min-height:70dvh;
-border-radius:20px 20px 0 0;padding:17px 14px 120px}
+color:#edf6ff;--ppw-ink:#edf6ff;--ppw-muted:#b3c9da;
+background:#0b1724;max-width:780px;min-height:70dvh;
+border-radius:20px;padding:17px 14px}
 html[data-ppw-screen=backstage] #game .ppw-messenger :is(h1,h2,h3,strong){
-color:#15283e;text-shadow:none}
+color:var(--ppw-ink);text-shadow:none}
 html[data-ppw-screen=backstage] #game .ppw-backstage-contact{
-border:0;border-bottom:1px solid #dee4eb;border-radius:0;
-background:#fff;box-shadow:none;color:#17273c}
+border:0;border-bottom:1px solid #39566b;border-radius:0;
+background:#162d3c;box-shadow:none;color:#eaf5ff}
 html[data-ppw-screen=backstage] #game .ppw-backstage-inbox{
-background:white;border-radius:14px;overflow:hidden;gap:0}
+background:#14283a;border-radius:14px;overflow:hidden;gap:0}
 html[data-ppw-screen=backstage] #game .ppw-persona-chat{
-background:#f7f8fa;border:0;border-radius:16px;box-shadow:none}
+background:#102334;border:0;border-radius:16px;box-shadow:none}
 html[data-ppw-screen=backstage] #game .ppw-persona-bubble{
-color:#26384d;background:#e4e8ee;box-shadow:none}
+color:#edf6ff;background:#1b3448;box-shadow:none}
 html[data-ppw-screen=backstage] #game .ppw-persona-out{
-color:#122937;background:#a7e9dc}
-html[data-ppw-screen=backstage] #game .ppw-persona-button{
-background:#e6ebf2;color:#173450;border:1px solid #cbd7e5}
+color:#effcff;background:#245465}
+#game :where(.ppw-messenger) .ppw-persona-button{
+background:#183043;color:#edf6ff;border:1px solid #426078}
 @media(prefers-reduced-motion:no-preference){
 .ppw-nav-drawer{animation:ppw-drawer-arrive .22s cubic-bezier(.2,.8,.2,1) both}
 @keyframes ppw-drawer-arrive{from{opacity:.72;transform:translateY(18px) scale(.98)}
@@ -243,20 +242,20 @@ html[data-ppw-screen=backstage] #game .ppw-messenger.ppw-messenger-profile{
  background:#0b1724!important;color:#eaf5ff!important;border:1px solid #35526a}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-header h1,
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-backstage-phone-identity strong{
- color:#16283b!important;text-shadow:none}
+ color:var(--ppw-ink)!important;text-shadow:none}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-chat{
- background:#fff!important;border:1px solid #d0d9e6!important;box-shadow:none}
+ background:#102334!important;border:1px solid #35526a!important;box-shadow:none}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-backstage-phone-header{
- background:#fbfdff!important;border-bottom:1px solid #d4deec!important}
+ background:#102334!important;border-bottom:1px solid #35526a!important}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-backstage-phone-identity small,
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-backstage-date{
- color:#566c82!important}
+ color:var(--ppw-muted)!important}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-chat .ppw-persona-in{
- background:#e8edf3!important;color:#1b2b3e!important}
+ background:#1b3448!important;color:#edf6ff!important}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-chat .ppw-persona-out{
- background:#b8f0e1!important;color:#133e36!important}
+ background:#245465!important;color:#effcff!important}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-backstage-composer{
- background:#e8eef6!important;border:1px solid #bcc8d9!important}
+ background:#102334!important;border:1px solid #35526a!important}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-backstage-composer-caption{
  color:#a9bfce!important}
 html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-chat
@@ -309,10 +308,6 @@ html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-backstage-curveball .p
 #game .ppw-calendar-event[data-event-role=special]{border-left:6px solid #ff3679}
 #game .ppw-calendar-week-head{border-bottom:2px solid #806aa0}
 #game .ppw-calendar-current{box-shadow:inset 4px 0 #39dbf5}
-#game .ppw-calendar-form{background:linear-gradient(145deg,#292446,#1b2340);
- border:1px solid #9a83d0;border-radius:8px;padding:16px}
-#game .ppw-calendar-forecast{border-color:#3bd6eb}
-#game .ppw-calendar-forecast-kicker{color:#ffd15e}
 /* ACTIVE RIVALRIES: opposing corners and a physical versus sign. */
 #game .ppw-programme-list>h2{font-size:clamp(21px,6vw,30px);
  font-weight:950;font-style:italic;text-transform:uppercase;color:#fff0d2}

@@ -1,5 +1,5 @@
 import {ppvPosterUrl} from "../domain/custom-ppv-poster.js";
-import {posterImage} from "./custom-ppv-poster.js";
+import {posterImage,rememberCertifiedPoster} from "./custom-ppv-poster.js";
 import {AFTER_BELL} from "../domain/booking-psychology.js";
 import {GORILLA_AUDIBLE_LABELS} from "../domain/gorilla-position.js";
 import {formatTvRating} from "../domain/commercial-offers.js";
@@ -576,6 +576,7 @@ export async function mountShowResults(root:HTMLElement,port:{
   }
   if(port.navigation?.fullResults||progress.full)fullResults();
   else experience();
+  if(customArt)rememberCertifiedPoster(port.cinematicScope,customArt);
  }catch(e){
   showError(root,e);
   const retry=node("button","ppw-results-next","Retry results") as HTMLButtonElement;

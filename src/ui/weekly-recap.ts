@@ -97,6 +97,7 @@ export function createWeeklyRecap(recap:WeeklyRecap,options:RecapOptions){
  function renderCard(card:RecapCard,position:number){
   const panel=node("article","","ppw-recap-card");
   panel.dataset.recapIcon=card.icon;
+  panel.tabIndex=0;
   const heading=node("h3",card.title);
   heading.prepend(arenaPulseIcon(card.icon));
   panel.append(heading,...card.lines.map(line=>node("p",line)));
@@ -135,7 +136,7 @@ export function createWeeklyRecap(recap:WeeklyRecap,options:RecapOptions){
    element.inert=position!==index;
    element.setAttribute("aria-hidden",String(element.inert));
   }
-  status.textContent=cards[index]!.title;
+  status.textContent="Recap card "+(index+1)+" of "+cards.length;
   previous.disabled=index===0;
   next.textContent=index===cards.length-1?"Done":"Next";
   next.onclick=index===cards.length-1?options.dismiss:()=>step(1);

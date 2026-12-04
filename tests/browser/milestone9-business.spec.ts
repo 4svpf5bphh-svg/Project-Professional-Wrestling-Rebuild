@@ -212,8 +212,10 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
      WHERE world_id=$1 AND promotion_id=$2 AND kind='SPONSOR' AND status='ACTIVE'`))
      .toEqual([{offer_code:"SPONSOR_LOCAL"}]);
     await visit("business-standing");
-    await expect(page.getByText(/Next level · Independent/)).toBeVisible();
-    await expect(page.getByText(/The TV route needs 6 certified weeks/)).toContainText("at least 250 paid");
+    await expect(page.locator(".ppw-business-tier-facts")).toContainText("Independent");
+    await page.getByText("Review requirements",{exact:true}).click();
+    await expect(page.getByText(/TV route · 6 certified weeks/)).toBeVisible();
+    await expect(page.getByText(/Live route · 6 certified weeks with 250 paid/)).toBeVisible();
     await expect(page.getByText(/requires healthy finances/)).toBeVisible();
    }
    expect(host.providerRequests).toBe(0);

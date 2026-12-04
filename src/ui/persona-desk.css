@@ -677,12 +677,6 @@ html[data-ppw-screen="backstage"] #game .ppw-backstage-exit {
 }
 
 #game .ppw-messenger .ppw-backstage-archive{max-width:100%;white-space:normal;overflow-wrap:anywhere}
-@media(max-width:370px){
- #game .ppw-messenger-thread .ppw-backstage-phone-header{
-  grid-template-columns:auto minmax(0,1fr) auto!important;
- }
-}
-
 /* Arena Pulse private profile: preserve the Messenger identity on the Gimmick Lab. */
 html[data-ppw-screen=backstage] #game .ppw-messenger-profile{background:#0b1724!important;color:#eaf5ff!important}
 html[data-ppw-screen=backstage] #game .ppw-messenger-profile :is(.ppw-persona-active,.ppw-persona-history,.ppw-persona-alternates,.ppw-gimmick-drawer){background:#142838!important;color:#eaf5ff!important;border-color:#36536b!important;box-shadow:none!important}
@@ -707,8 +701,6 @@ html[data-ppw-screen=backstage] #game .ppw-messenger-profile .ppw-gimmick-choice
 #game .ppw-backstage-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px}
 #game .ppw-backstage-search-row .ppw-v22-inbox-search{min-width:0;margin:0}
 #game .ppw-backstage-search-row>button{min-height:44px;min-width:44px}
-html[data-ppw-screen=backstage] #game .ppw-messenger-profile .ppw-persona-header h1{color:#edf6ff!important}
-
 html[data-ppw-screen=backstage] #game .ppw-gimmick-pitch-controls>strong{color:#edf6ff}
 html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread) .ppw-backstage-phone-header{top:env(safe-area-inset-top)}
 html[data-ppw-screen=backstage] #game :is(.ppw-persona-chat,.ppw-backstage-world-thread){background-clip:padding-box}

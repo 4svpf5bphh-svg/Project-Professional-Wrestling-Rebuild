@@ -220,7 +220,7 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   expect(era.era.current.name).toBeTruthy();
   await go("industry");
   await expect(page.locator(".ppw-v22-period")).toHaveText("Season 1 · Week 9");
-  await page.getByText("Industry era · "+era.era.current.name,{exact:true}).click();
+  await expect(page.locator(".ppw-industry-era").getByRole("heading",{name:era.era.current.name,exact:true})).toBeVisible();
   await capture(page,"dynasty-industry");
   await go("tournaments");
   await expect(page.getByRole("heading",{name:"The Road to the Final"})).toBeVisible();

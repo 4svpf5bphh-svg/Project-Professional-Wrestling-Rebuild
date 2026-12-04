@@ -70,8 +70,7 @@ html[data-ppw-screen="backstage"]:has(.ppw-messenger-thread) #game{padding-botto
  padding:12px 8px!important;border:0!important;box-shadow:none!important}
 #game .ppw-messenger-thread .ppw-gimmick-choice :is(strong,small,span){
  max-width:100%;white-space:normal!important;overflow-wrap:anywhere}
-@media(max-width:370px){#game .ppw-messenger-thread .ppw-backstage-phone-avatar{display:none}
- #game .ppw-messenger-thread .ppw-backstage-phone-header{padding:9px 7px}}
+@media(max-width:370px){#game .ppw-messenger-thread .ppw-backstage-phone-header{padding:9px 7px}}
 
 /* Expand-on-demand, broadcast-grade match composition; booking controls untouched. */
 .ppw-broadcast-preview{margin:0 10px 11px;border-top:1px solid #f0c87348}

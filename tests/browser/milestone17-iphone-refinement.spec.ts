@@ -1,3 +1,4 @@
+import type {CompletedMatchEvidence} from "../../src/domain/completed-match-evidence.js";
 import type {SqlRows} from "../../src/db/world-operations.js";
 import {createHash,randomUUID} from "node:crypto";
 import {mkdir} from "node:fs/promises";
@@ -11,12 +12,18 @@ import {accessCode,disposableDatabaseUrl,managerId,promotionId,seedMilestone8Wor
 // Populate one published fixture week directly. The visual journey exercises
 // signed reads and never invokes World Lock or external storage/providers.
 async function seedPublishedWeek(tx:SqlRows,world:string){
- const ids=["samoa-joe","will-ospreay","aj-styles","kurt-angle"];
+ const ids=["samoa-joe","will-ospreay","aj-styles","legend:bret-hart:0"];
  const participants=ids.map(personId=>({personId,contractId:"deal-"+personId}));
  const match={matchType:"SINGLES",family:"INDIVIDUAL",participants,
   sides:participants.map((person,index)=>({sideId:"ABCD"[index],participants:[person]})),
-  intent:"TECHNICAL",plannedFinish:"CLEAN_PIN",plannedLengthMinutes:24};
+  intent:"TECHNICAL",plannedFinish:"CLEAN_PIN",plannedLengthMinutes:24,scriptedWinnerSide:"A",scriptedWinner:ids[0]};
  const angle={kind:"PROMO",participants:[participants[0]],actorIds:[ids[0]],targetIds:[]};
+ for(const [personId,name] of [["legend:bret-hart:0","Bret Hart"],["legend:road-warriors:0","Road Warrior Hawk"],
+  ["legend:road-warriors:1","Road Warrior Animal"]] as const){
+  await tx.query("INSERT INTO ppw_people(world_id,person_id,name,booking_division) VALUES($1,$2,$3,'MEN')",[world,personId,name]);
+  await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,family,status,remaining_dates,expires_week_index)
+   VALUES($1,$2,$3,$4,'LIMITED_NON_EXCLUSIVE','SIGNED',36,51)`,[world,"deal-"+personId,personId,promotionId]);
+ }
  await tx.query("UPDATE ppw_worlds SET week=2 WHERE world_id=$1",[world]);
  await tx.query("UPDATE ppw_booking_drafts SET week=week+1 WHERE world_id=$1 AND draft_id<>'the-lottery'",[world]);
  await tx.query("DELETE FROM ppw_booking_drafts WHERE world_id=$1 AND draft_id='the-lottery'",[world]);
@@ -28,6 +35,9 @@ async function seedPublishedWeek(tx:SqlRows,world:string){
    crowdResponse:82,matches:[{matchId:"main",position:0,crowdResponse:88,actualFinish:"CLEAN_PIN",actualWinnerSide:"A"}],
    segments:[{slotId:"promo",position:1,kind:"PROMO",outcome:"HAPPENS",crowdResponse:76,ratingStars:3.75}]};
   const json=JSON.stringify(receipt);
+  const evidence:CompletedMatchEvidence={matchId:"main",
+   booking:{family:"INDIVIDUAL",participants:ids,scriptedWinnerSide:"A",plannedFinish:"CLEAN_PIN"},
+   resolution:{actualWinnerSide:"A",actualFinish:"CLEAN_PIN"}};
   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,
    booking_class,event_type,show_name,show_series_id) VALUES($1,$2,$3,1,1,'SUBMITTED',$4,$5,$6,$7,$8)`,
    [world,id,promotionId,premium?7:3,kind,premium?"MAJOR":"REGULAR",name,series]);
@@ -40,7 +50,7 @@ async function seedPublishedWeek(tx:SqlRows,world:string){
   await tx.query(`INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side)
    VALUES($1,$2,'main',0,88,'CLEAN_PIN','A')`,[world,id]);
   await tx.query(`INSERT INTO ppw_completed_match_evidence(world_id,show_id,match_id,evidence_json)
-   VALUES($1,$2,'main',$3::jsonb)`,[world,id,JSON.stringify({booking:{participants:ids}})]);
+   VALUES($1,$2,'main',$3::jsonb)`,[world,id,JSON.stringify(evidence)]);
   await tx.query(`INSERT INTO ppw_completed_match_report_facts(world_id,show_id,match_id,rating_stars,execution_quality,
    chemistry_modifier,actual_minutes) VALUES($1,$2,'main',4.25,87,0,24)`,[world,id]);
   await tx.query(`INSERT INTO ppw_completed_show_segments(world_id,show_id,slot_id,position,kind,authored_outcome,crowd_response)
@@ -60,7 +70,7 @@ async function seedPublishedWeek(tx:SqlRows,world:string){
  await tx.query(`INSERT INTO ppw_world_news_awards(world_id,year,week,kind,promotion_id,promotion_name,show_id,
   show_name,slot_id,title,people_names,rating,rating_unit)
   VALUES($1,1,1,'MATCH',$2,'Crown Wrestling','v1-tv','Ascension','main',
-   'Four contenders fight for the spotlight',ARRAY['Samoa Joe','Will Ospreay','AJ Styles','Kurt Angle'],4.25,'STARS'),
+   'Four contenders fight for the spotlight',ARRAY['Samoa Joe','Will Ospreay','AJ Styles','Bret Hart'],4.25,'STARS'),
   ($1,1,1,'ANGLE',$2,'Crown Wrestling','v1-tv','Ascension','promo',
    'The champion draws a line',ARRAY['Samoa Joe'],76,'CROWD')`,[world,promotionId]);
  await tx.query(`INSERT INTO ppw_annual_premium_plans(world_id,promotion_id,year,events,tier_at_commit,confirmed_week_index)
@@ -81,17 +91,25 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
   await seedMilestone8World(db.pool,world,{commercial:true});
   await withSqlClient(db.pool,async tx=>{
    await seedPublishedWeek(tx,world);
+   await tx.query(`INSERT INTO ppw_kp_results_skins(player_id,style) VALUES($1,'RETRO_BOOKER_02')
+    ON CONFLICT(player_id) DO UPDATE SET style=excluded.style`,[managerId]);
+   await tx.query(`INSERT INTO ppw_kp_series_posters(world_id,promotion_id,series_id,player_id,style)
+    VALUES($1,$2,'lottery-series',$3,'INFERNO')`,[world,promotionId,managerId]);
    await tx.query("UPDATE ppw_show_series SET cadence_weeks=2 WHERE world_id=$1 AND series_id=$2",
     [world,promotionId+"-flagship"]);
    await tx.query("UPDATE ppw_show_series SET anchor_week=45 WHERE world_id=$1 AND series_id='lottery-series'",[world]);
    await tx.query("UPDATE ppw_people SET name='AJ Styles International Wrestling Champion' WHERE world_id=$1 AND person_id='aj-styles'",[world]);
-   await tx.query("INSERT INTO ppw_tag_teams(world_id,team_id,name,status) VALUES($1,'machine-guns','Motor City Machine Guns','ACTIVE')",[world]);
+   await tx.query(`INSERT INTO ppw_programmes(world_id,promotion_id,programme_id,status,heat,repetition,started_week_index)
+    VALUES($1,$2,'spotlight-rivalry','ACTIVE',60,0,0)`,[world,promotionId]);
+   await tx.query(`INSERT INTO ppw_programme_side_refs(world_id,promotion_id,programme_id,side,position,ref_kind,ref_id)
+    VALUES($1,$2,'spotlight-rivalry','A',0,'PERSON','samoa-joe'),($1,$2,'spotlight-rivalry','B',0,'PERSON','will-ospreay')`,[world,promotionId]);
+   await tx.query("INSERT INTO ppw_tag_teams(world_id,team_id,name,status) VALUES($1,'road-warriors','The Road Warriors','ACTIVE')",[world]);
    await tx.query(`INSERT INTO ppw_tag_team_members(world_id,team_id,person_id)
-    VALUES($1,'machine-guns','alex-shelley'),($1,'machine-guns','chris-sabin')`,[world]);
+    VALUES($1,'road-warriors','legend:road-warriors:0'),($1,'road-warriors','legend:road-warriors:1')`,[world]);
    await tx.query(`INSERT INTO ppw_championships(world_id,promotion_id,championship_id,name,division,status,prestige,current_reign_id)
     VALUES($1,$2,'crown-tag','Crown Tag Championship','TAG','ACTIVE',72,'fixture-tag-reign')`,[world,promotionId]);
    await tx.query(`INSERT INTO ppw_championship_reigns(world_id,promotion_id,championship_id,reign_id,holder_type,team_id,status,start_week_index)
-    VALUES($1,$2,'crown-tag','fixture-tag-reign','TEAM','machine-guns','ACTIVE',0)`,[world,promotionId]);
+    VALUES($1,$2,'crown-tag','fixture-tag-reign','TEAM','road-warriors','ACTIVE',0)`,[world,promotionId]);
    await tx.query(`INSERT INTO ppw_trios(world_id,trio_id,name,status,naming_promotion_id,formed_week_index)
     VALUES($1,'main-event-trio','Main Event Alliance','ACTIVE',$2,0)`,[world,promotionId]);
    await tx.query(`INSERT INTO ppw_trio_members(world_id,trio_id,person_id)
@@ -116,12 +134,15 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
      else await page.evaluate(()=>window.scrollTo(0,0));
      const sizes=await page.evaluate(()=>{
       const dock=document.querySelector(".ppw-bottom-navigation")?.getBoundingClientRect();
+      const phoneHeader=document.querySelector(".ppw-messenger > .ppw-persona-header, .ppw-messenger .ppw-backstage-phone-header");
       return {overflow:document.documentElement.scrollWidth-innerWidth,
-       dockBottom:dock?.height?innerHeight-dock.bottom:null};
+       dockBottom:dock?.height?innerHeight-dock.bottom:null,
+       phoneTop:phoneHeader?.getBoundingClientRect().top??null};
      });
      if(!baseline){
       expect.soft(sizes.overflow,name+" at "+width+" px").toBeLessThanOrEqual(1);
       if(cdp&&mobile&&sizes.dockBottom!==null)expect.soft(sizes.dockBottom).toBeGreaterThanOrEqual(34);
+      if(cdp&&mobile&&sizes.phoneTop!==null)expect.soft(sizes.phoneTop).toBeGreaterThanOrEqual(47);
      }
      if(evidence)await page.screenshot({path:join(evidence,name+"-"+width+".png"),animations:"disabled"});
     }
@@ -135,6 +156,25 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
    await page.getByRole("textbox",{name:"Private access code"}).fill(accessCode);
    await page.getByRole("button",{name:"Sign in",exact:true}).click();
    await expect(page.locator(".ppw-shell-brand strong")).toHaveText("Crown Wrestling");
+
+   await go("results");
+   const tape=page.getByRole("button",{name:/Ascension.*Read ringside report/i});
+   await capture("tape-library",tape);
+   if(!baseline)await expect(page.getByRole("button",{name:/The Lottery.*Read ringside report/i})
+    .locator("[data-poster='inferno']")).toBeVisible();
+   await tape.click();
+   await capture("results-header",page.locator(".ppw-ringside-masthead").first());
+   const contenders=page.getByLabel("Match competitors").first();
+   if(!baseline){
+    await contenders.scrollIntoViewIfNeeded();
+    await expect.poll(()=>contenders.locator("img").evaluateAll(images=>images.some(image=>
+     image instanceof HTMLImageElement&&image.naturalWidth>0))).toBe(true);
+   }
+   await capture("results-four-way",contenders);
+   if(!baseline){
+    await expect(contenders.locator(".ppw-result-photo")).toHaveCount(4);
+    await expect(contenders.getByText("WINNER",{exact:true})).toBeVisible();
+   }
 
    await go("contracts");
    const payroll=page.getByText("WEEKLY GUARANTEED PAYROLL",{exact:true});
@@ -177,10 +217,22 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
    await capture("recurring-events",page.getByRole("combobox",{name:"Repeat frequency"}));
    await go("planner");
    await capture("planner",page.getByRole("button",{name:"Edit card",exact:true}).first());
+   const story=page.locator(".ppw-planner-story-lane").filter({hasText:/Samoa Joe.*Will Ospreay/}).first();
+   await capture("storyline-grid",story);
+   if(!baseline){
+    await expect(story.locator(".ppw-planner-story-beat")).toHaveCount(7);
+    await expect(story.getByRole("button",{name:/^Plan week \d+, year 1 · /}).first()).toHaveText("+");
+   }
 
    await go("staff");
    await page.getByRole("button",{name:"My Staff",exact:true}).click();
-   await capture("staff",page.locator(".ppw-staff-role-row").filter({hasText:/ROAD AGENT/i}).first());
+   const agent=page.locator(".ppw-staff-role-row").filter({hasText:/ROAD AGENT/i}).first();
+   await capture("staff",agent);
+   if(!baseline){
+    const stats=agent.locator(".ppw-staff-role-info > .ppw-staff-attribute-list meter");
+    await expect(stats).toHaveCount(4);
+    expect(await stats.evaluateAll(meters=>meters.every(meter=>meter.getBoundingClientRect().width>=24))).toBe(true);
+   }
    await go("gorilla");
    await capture("gorilla",page.getByRole("heading",{name:"At the curtain",exact:true}));
    await go("career");
@@ -197,7 +249,11 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
    await capture("championships",page.locator(".ppw-belt-crowned.ppw-belt-singles").first());
    const tag=page.locator(".ppw-belt-crowned.ppw-belt-tag").first();
    await capture("tag-championships",tag);
-   if(!baseline)await expect(tag.locator(".ppw-belt-champion-portrait")).toHaveCount(2);
+   if(!baseline){
+    const portraits=tag.locator(".ppw-belt-champion-portrait");
+    await expect(portraits).toHaveCount(2);
+    await expect.poll(()=>portraits.evaluateAll(images=>images.every(image=>(image as HTMLImageElement).naturalWidth>0))).toBe(true);
+   }
    await go("teams");
    await expect(page.getByRole("navigation",{name:"Talent workspaces"})).toBeVisible();
    await capture("teams",page.locator(".ppw-pair-list .ppw-pair-card").first());
@@ -215,6 +271,10 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
    await capture("business-standing",page.locator(".ppw-business-growth"));
    await page.getByText("House style",{exact:true}).click();
    await capture("house-style",page.locator(".ppw-house-style-controls"));
+   if(!baseline){
+    const colours=await page.getByRole("slider").evaluateAll(sliders=>sliders.map(slider=>getComputedStyle(slider).accentColor));
+    expect(new Set(colours)).toEqual(new Set(["rgb(94, 212, 232)","rgb(232, 189, 105)","rgb(155, 183, 229)","rgb(197, 160, 232)"]));
+   }
    await go("business");
    await capture("business");
    await go("finances");
@@ -229,11 +289,21 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
    await expect(shelley).toBeVisible();
    await capture("backstage-inbox");
    await page.getByRole("button",{name:"People",exact:true}).click();
-   await capture("backstage-people",page.getByRole("heading",{name:"People",exact:true}));
+   const people=page.getByRole("heading",{name:"People",exact:true});
+   await capture("backstage-people",people);
+   if(!baseline){
+    await expect(people).toHaveCSS("color","rgb(237, 246, 255)");
+    await expect(page.getByRole("button",{name:"People",exact:true})).toHaveCSS("background-color","rgb(35, 67, 86)");
+   }
    await page.getByRole("button",{name:"Inbox",exact:true}).click();
    await shelley.click();
    await expect(page.getByLabel("Conversation with Alex Shelley")).toBeVisible();
    await capture("backstage-thread");
+   if(!baseline){
+    await page.setViewportSize({width:320,height:844});
+    await expect(page.locator(".ppw-backstage-phone-avatar")).toHaveText("AS");
+    await expect(page.locator(".ppw-backstage-phone-avatar")).toBeVisible();
+   }
 
    await go("home");
    const recap=page.getByRole("region",{name:"Weekly recap"});
@@ -242,18 +312,6 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
     await capture("recap-"+name,recap.locator("article:visible").first());
     if(name!=="next-move")await recap.getByRole("button",{name:"Next",exact:true}).click();
    }
-   await go("results");
-   const tape=page.getByRole("button",{name:/Ascension.*Read ringside report/i});
-   await capture("tape-library",tape);
-   await tape.click();
-   await capture("results-header",page.locator(".ppw-ringside-masthead").first());
-   const contenders=page.getByLabel("Match competitors").first();
-   await capture("results-four-way",contenders);
-   if(!baseline){
-    await expect(contenders.locator(".ppw-result-photo")).toHaveCount(4);
-    await expect(contenders.getByText("WINNER",{exact:true})).toBeVisible();
-   }
-
    expect(host.providerRequests).toBe(0);
    const [state]=await withSqlClient(db.pool,tx=>tx.query<{week:number;phase:string}>(
     "SELECT week,phase FROM ppw_worlds WHERE world_id=$1",[world]));
