@@ -375,4 +375,16 @@ Company Standing shares rating, attendance, certified date and repeat-market fil
 
 ## D1 manager recruitment and appearance accounting
 
-Migration 0219 keeps 643 original wrestlers and their 478 starting contracts. Two dedicated in-game managers enter as unsigned talent. The signed World verified ordinary salary and the exact 5,000 appearance fee with one date for two scenes on one show, on the existing fee ledger. The focused market keeps two SQL statements within its 18,080-byte ceiling. AI scouting uses the existing recruitment window, affordability and protected unsigned talent pool. See the [D1 evidence](iphone-refinement/d1/EVIDENCE.md). The matched original-Genesis 52-week run and exact candidate workload are pending at this checkpoint.
+Migration 0219 keeps 643 original wrestlers and their 478 starting contracts. Two dedicated in-game managers enter as unsigned talent. The signed World verified ordinary salary and the exact 5,000 appearance fee with one date for two scenes on one show, on the existing fee ledger. The focused market keeps two SQL statements within its 18,080-byte ceiling. AI scouting uses the existing recruitment window, affordability and protected unsigned talent pool. See the [D1 evidence](iphone-refinement/d1/EVIDENCE.md). The matched original-Genesis 52-week run is in progress.
+
+### D1 one-publication workload
+
+The D1 implementation at `02a4cf93` used the same signed fixture and four-request window as the accepted baseline. Each size reached publication with zero provider requests. The SQL statement, storage and physical-change counts are independent of overlapping local jobs. Timings ran under shared load. SQL result bytes were up 0.64%, 0.46% and 0.50% from A3 at 2, 8 and 13 companies.
+
+| Companies | Requests | SQL statements | SQL result bytes | Physical inserts / updates / deletes |
+|---|---:|---:|---:|---:|
+| 2 | 4 | 510 | 100,879 | 105 / 110 / 0 |
+| 8 | 4 | 808 | 473,839 | 327 / 428 / 0 |
+| 13 | 4 | 1,096 | 797,024 | 512 / 693 / 0 |
+
+`PPW_M17_MEASURE_WRITES=1 tsx scripts/measure-milestone8.ts . <2|8|13> d1candidate` used a separate migrated loopback database. Home, Business, Planner, Booking, Results and Dossier stayed at 2/4/4/6/5/7 statements. D1 adds bounded metadata to existing reads.

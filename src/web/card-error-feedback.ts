@@ -102,7 +102,7 @@ export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
   if(/published rival|certified result/i.test(message))return "MEDIA_PLAY_EVIDENCE";
  }
  if((method==="createTournament"||method==="replaceTournamentEntrant")&&
-  message==="Each wrestler can represent only one team in a tournament draw")return "TOURNAMENT_SHARED_ENTRANT"|"TAG_TEAM_TITLE"|"TAG_TEAM_TOURNAMENT"|"TAG_TEAM_SUBMITTED"|"TAG_TEAM_CONTROL";
+  message==="Each wrestler can represent only one team in a tournament draw")return "TOURNAMENT_SHARED_ENTRANT";
  if(method==="saveCareerProject"&&/career approach|career project slots|project is no longer open/i.test(message))return "CAREER_PROJECT";
  if(method==="chooseBackstageStoryFollowUp"&&/story chapter can no longer|already received a reply|storyline has already/i.test(message))return "STORY_CHANGED";
  if(domain!=="kayfabe"&&domain!=="legends")return null;

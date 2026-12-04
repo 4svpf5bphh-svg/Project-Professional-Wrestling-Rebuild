@@ -149,6 +149,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    worldWeek:owns[0]!.week,worldRevision:Number(owns[0]!.revision),
    canEdit:false,nextPitchWeek:0};
   const wrestler=roster.find(x=>x.person_id===selected)!;
+  const currentContact=wrestler.contact_type!=="FORMER";
   const [current]=await tx.query<{persona:unknown;revision:number|null;
    introduced_week_index:number|null;negotiated:boolean|null;reception:number|null;
    presented_weeks:number;average_crowd:number|null;
@@ -208,7 +209,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
     ) weekly
    ) exposure
    WHERE person.world_id=$1 AND person.person_id=$3`,
-  [s.worldId,s.promotionId,selected,now,roster.filter(person=>person.is_current).map(person=>person.person_id),wrestler.is_current]);
+  [s.worldId,s.promotionId,selected,now,roster.filter(person=>person.contact_type!=="FORMER").map(person=>person.person_id),currentContact]);
   if(!current)throw new Error("Missing wrestler identity projection");
   const persona=current.revision!==null?
    validatePortablePersona(current.persona,wrestler.name):
@@ -356,13 +357,13 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    stage:wrestler.career_stage,recognition:wrestler.recognition,fatigue:wrestler.fatigue,
   });
   return {roster:listed,...mailPayload,personId:selected,personName:wrestler.name,
-   gimmickLab:wrestler.is_current?{
+   gimmickLab:currentContact?{
     freshness:gimmickFreshness({currentWeek:now,introducedWeek:current.negotiated?current.introduced_week_index:null,
      presentations:current.presented_weeks,averageCrowd:current.average_crowd}),
     reception:current.reception,presentedWeeks:current.presented_weeks,
     averageCrowd:current.average_crowd,lastLaunch:current.last_launch,
    }:undefined,
-   backstageProfile:wrestler.is_current?{
+   backstageProfile:currentContact?{
     traits:traits.map(trait=>wrestlerTraitLabels[trait]),
     ambition:ambition?careerAmbitionNotes[ambition]:null,
     circle:current.circle.map(person=>({personId:person.person_id,
@@ -416,7 +417,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    })),recentRequests,archetypes:reference.archetypes,
    documentedAlternates:reference.documentedAlternates,
    worldYear:owns[0]!.year,worldWeek:owns[0]!.week,worldRevision:Number(owns[0]!.revision),
-   canEdit:owns[0]!.booking_open&&wrestler.is_current,
+   canEdit:owns[0]!.booking_open&&currentContact,
    nextPitchWeek:recentRequests.length?recentRequests[0]!.submitted_week_index+12:0};
  });
 }
