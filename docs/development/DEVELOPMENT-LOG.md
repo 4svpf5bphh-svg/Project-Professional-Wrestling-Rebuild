@@ -633,3 +633,7 @@ Parent `7e3aefd8bf281cba458721faf6f2f737cba8d114`. Live merchandise now uses pai
 ## 2026-12-04 — LW2.2 remote sales and commercial appeal
 
 Parent `12a78c7daca041386b5b252f37956aeb05bbf1ab`. Remote orders use the last four completed event weeks and current roster rights. They settle in the existing recurring finance line, including dark weeks. Business shows net and scoped sellers, while Dossier exposes local attributable sales and a portable bargaining signal. Forecasts use the same live merchandise model and an explicitly discounted remote scenario. Migration 0214 adds a nullable portable leverage field. Fifteen unit cases, focused cash/roster/budget regressions and the signed two-tier profile passed. The revised 643-person career read remains five statements and 399,799 result bytes. Signed joint-show reconciliation is the remaining LW2.2 check.
+
+## 2026-12-04 — LW2.2 signed joint-event verification
+
+Application `302daf8ba3f085685d130b2b6a6801f7379d20b1`. The signed Forbidden Door run passed its loan dates, creative consent, draw, history and share assertions, including summed merchandise gross, fulfilment and event net across both promotions against one canonical PPV receipt. Provider requests remained zero. LW2.2 is complete. Next LW2.3.
