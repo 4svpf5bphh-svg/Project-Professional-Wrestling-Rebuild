@@ -52,6 +52,7 @@ for (const width of [320, 390]) {
    expect(resultRequests).toBe(0);
    await page.getByRole("button", { name: "Read Results", exact: true }).click();
    await expect(page.getByRole("heading", { name: "Final Clash" })).toBeVisible();
+   await page.getByRole("button",{name:"View full show",exact:true}).click();
    await expect(page.getByText("Road to the Championship · Finale")).toBeVisible();
    await expect(page.getByText("WINNER · Cara")).toBeVisible();
    await expect(page.getByText("Cara makes her final challenge")).toBeVisible();

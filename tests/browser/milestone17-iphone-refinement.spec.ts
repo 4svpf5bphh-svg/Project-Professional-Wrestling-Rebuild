@@ -166,6 +166,7 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
    if(!baseline)await expect(page.getByRole("button",{name:/The Lottery.*Read ringside report/i})
     .locator("[data-poster='inferno']")).toBeVisible();
    await tape.click();
+   if(!baseline)await page.getByRole("button",{name:"View full show"}).click();
    await capture("results-header",page.locator(".ppw-ringside-masthead").first());
    const contenders=page.getByLabel("Match competitors").first();
    if(!baseline){
@@ -474,6 +475,91 @@ test("signed Legends Vault stays identical across a hidden threshold until certi
    await expect(page.getByRole("dialog")).toHaveCount(0);
    expect((await vault()).entries.find(item=>item.id===raven.id)?.revealSeen).toBe(true);
    expect(host.providerRequests).toBe(0);
+  }finally{await host.close();}
+ }finally{await db.close();}
+});
+
+test("signed show results reveal one timeline and gate the recap, archive and Media",async({page,context})=>{
+ const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
+ const world="d1-results-"+randomUUID();
+ const db=postgresPool(database);
+ try{
+  await seedMilestone8World(db.pool,world,{commercial:true});
+  await withSqlClient(db.pool,tx=>seedPublishedWeek(tx,world));
+  const host=await startMilestone8Host(resolve(process.env.PPW_M8_APP_ROOT??"."),database,world);
+  try{
+   const go=(route:string)=>page.goto(host.origin+"/#/"+route);
+   await go("home");
+   await page.getByRole("textbox",{name:"Player ID"}).fill(managerId);
+   await page.getByRole("textbox",{name:"Private access code"}).fill(accessCode);
+   await page.getByRole("button",{name:"Sign in",exact:true}).click();
+   await expect(page.locator(".ppw-shell-brand strong")).toHaveText("Crown Wrestling");
+   const recap=page.getByRole("region",{name:"Weekly recap"});
+   await recap.getByRole("button",{name:"Read recap",exact:true}).click();
+   await expect(recap.getByText("Completed shows")).toBeVisible();
+   await expect(recap.getByText(/\$120,000|4\.25|A stronger main event|Samoa Joe/)).toHaveCount(0);
+   await expect(recap.getByRole("button",{name:"Open show Ascension"})).toBeVisible();
+   await go("news");
+   await expect(page.locator(".ppw-news-unopened").filter({hasText:"Ascension"})).toBeVisible();
+   await expect(page.getByText("Four contenders fight for the spotlight")).toHaveCount(0);
+   await go("results");
+   const ascension=page.getByRole("button",{name:/Ascension.*Read ringside report/i});
+   await expect(ascension.locator(".ppw-archive-score")).toHaveCount(0);
+   await ascension.click();
+   const report=page.locator(".ppw-results");
+   const next=report.getByRole("button",{name:"Reveal next segment"});
+   const review=()=>host.samples.filter(sample=>sample.path.includes("results-commentary"));
+   const after=report.getByRole("button",{name:"After the Bell"});
+   await expect(next).toBeVisible();
+   await expect(report.locator(".ppw-result-entry")).toHaveCount(0);
+   await expect(after).toHaveCount(0);
+   expect(review()).toHaveLength(0);
+   const evidence=process.env.PPW_M8_EVIDENCE;
+   if(evidence)await mkdir(evidence,{recursive:true});
+   const cdp=await context.newCDPSession(page);
+   async function capture(name:string,target:Locator){
+    for(const width of [320,390,430,1280]){
+     const mobile=width<600,height=mobile?844:900;
+     await page.setViewportSize({width,height});
+     await cdp.send("Emulation.setDeviceMetricsOverride",{mobile,width,height,deviceScaleFactor:1});
+     await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:mobile?{top:47,bottom:34}:{top:0,bottom:0}});
+     await target.evaluate(node=>node.scrollIntoView({block:"center"}));
+     expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+     if(evidence)await page.screenshot({path:join(evidence,`d1-results-${name}-${width}.png`),animations:"disabled"});
+    }
+   }
+   await capture("unopened",next);
+   await next.click();
+   const winners=report.getByLabel("Match competitors").getByText("WINNER",{exact:true});
+   await expect(winners).toHaveCount(1);
+   await expect(report.getByLabel("Match competitors").locator(".ppw-result-photo")).toHaveCount(4);
+   await expect(report.locator(".ppw-result-angle")).toHaveCount(0);
+   await expect(after).toHaveCount(0);
+   await capture("four-way",winners);
+   await expect.poll(()=>review().length).toBe(1);
+   await page.reload();
+   await expect(winners).toBeVisible();
+   await expect(after).toHaveCount(0);
+   await next.click();
+   await expect(report.locator(".ppw-result-angle")).toBeVisible();
+   await expect(after).toBeVisible();
+   await expect.poll(()=>review().length).toBe(2);
+   await after.click();
+   await expect(report.getByText("$120,000",{exact:true})).toBeVisible();
+   await expect(report.getByText("$88,000",{exact:true})).toBeVisible();
+   await capture("after-bell",report.getByText("$88,000",{exact:true}));
+   expect(review().every(sample=>sample.sqlStatements===1&&sample.sqlChangedRows===0)).toBe(true);
+   expect(host.providerRequests).toBe(0);
+   await report.getByRole("button",{name:"Tape Library →"}).click();
+   await expect(ascension.locator(".ppw-archive-score")).toHaveText("82/100");
+   const lottery=page.getByRole("button",{name:/The Lottery.*Read ringside report/i});
+   await expect(lottery.locator(".ppw-archive-score")).toHaveCount(0);
+   await go("home");
+   await recap.getByRole("button",{name:"Read recap",exact:true}).click();
+   await expect(recap.getByText("$120,000",{exact:true})).toHaveCount(1);
+   await expect(recap.getByRole("button",{name:"Open show The Lottery"})).toBeVisible();
+   await go("news");
+   await expect(page.getByText("Four contenders fight for the spotlight")).toBeVisible();
   }finally{await host.close();}
  }finally{await db.close();}
 });

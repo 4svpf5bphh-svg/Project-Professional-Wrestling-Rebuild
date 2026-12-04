@@ -206,15 +206,11 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    await page.goto(host.origin+"/#/home");await page.reload();
    const deck=page.getByRole("region",{name:"Weekly recap",exact:true});
    await deck.getByRole("button",{name:"Read recap"}).click();
-   await expect(deck.getByText("At the gate")).toBeVisible();
-   await deck.locator(".ppw-recap-body").evaluate(body=>{
-    const pointer=(x:number)=>new Touch({identifier:1,target:body,clientX:x,clientY:80});
-    body.dispatchEvent(new TouchEvent("touchstart",{touches:[pointer(240)],bubbles:true}));
-    body.dispatchEvent(new TouchEvent("touchend",{changedTouches:[pointer(65)],bubbles:true}));
-   });
-   await expect(deck.getByText("Match of the week")).toBeVisible();
-   await deck.getByRole("button",{name:"Read Ringside"}).click();
-   await page.getByRole("button",{name:"View full results",exact:true}).click();
+   await expect(deck.getByText("Completed shows")).toBeVisible();
+   await expect(deck.getByText("At the gate")).toHaveCount(0);
+   await expect(deck.getByText("Match of the week")).toHaveCount(0);
+   await deck.getByRole("button",{name:"Open show Ascension"}).click();
+   await page.getByRole("button",{name:"View full show",exact:true}).click();
    const editorial=page.locator(".ppw-ringside-dispatch");
    await expect(editorial).toHaveAttribute("data-ai-status","fallback");
    const bout=page.locator(".ppw-result-match").first();
@@ -224,6 +220,16 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    await bout.locator(".ppw-ringside-slot").scrollIntoViewIfNeeded();
    await capture("certified-match");
    await capture("ringside-offline");
+   await page.getByRole("button",{name:"Back to previous screen"}).click();
+   await deck.getByRole("button",{name:"Read recap"}).click();
+   await expect(deck.getByText("At the gate")).toBeVisible();
+   await deck.locator(".ppw-recap-body").evaluate(body=>{
+    const pointer=(x:number)=>new Touch({identifier:1,target:body,clientX:x,clientY:80});
+    body.dispatchEvent(new TouchEvent("touchstart",{touches:[pointer(240)],bubbles:true}));
+    body.dispatchEvent(new TouchEvent("touchend",{changedTouches:[pointer(65)],bubbles:true}));
+   });
+   await expect(deck.getByText("Match of the week")).toBeVisible();
+
    const finals=await getFixtures("tv-2");
    expect(finals).toHaveLength(1);
    await save(crown,"tv-2",finals.map(b=>fixture(b)));
@@ -277,7 +283,7 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    await deck.getByRole("button",{name:"Read recap"}).click();
    const lotteryRecap=deck.locator(".ppw-recap-show").filter({hasText:"The Lottery"});
    await expect(lotteryRecap.getByText(/^PPV/)).toBeVisible();
-   await expect(lotteryRecap.getByRole("button",{name:"View results for The Lottery"})).toBeVisible();
+   await expect(lotteryRecap.getByRole("button",{name:"Open show The Lottery"})).toBeVisible();
    await capture("weekly-recap",".ppw-weekly-recap");
    await deck.getByRole("button",{name:"Dismiss recap"}).click();
    await page.reload();

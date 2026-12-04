@@ -18,3 +18,24 @@ The signed two-manager fixture uses an active contract discussion, employed spec
 - Signed Chromium before/after the hidden threshold passed with identical API payload, then certified debut and acknowledged reveal. The fixture captured four widths without horizontal overflow and sent zero provider requests.
 - All 129 unlocked catalogue paths and eight recorded tier cases passed. The first video run lacked Playwright's expected ffmpeg executable. The recorded rerun used the system ffmpeg. The catalogue search preserves pagination, one read, the correct clue and no locked DOM identifier. Nine other Vault, login or Achievements cases passed during the subsequent focus run.
 - No migration. Next migration 0218. One fewer SQL read per Vault open. No change to spending, disclosure cadence or entitlement rules. Exact integrated CI awaits the final D1 candidate.
+
+## D02 Results and D10 recap disclosure
+
+One timeline reveals the certified segments individually or in full. Saved progress persists per World, player and show. Own Home, recap, Tape Library and Media previews stay neutral until revealed. Other companies' published news remains available. The public opponent path uses the same timeline with the existing public data boundary. Recap takes its date from the published update and the actual show.
+
+- Unopened at [320 px](d1-results-unopened-320.webp), [390 px](d1-results-unopened-390.webp), [430 px](d1-results-unopened-430.webp), [1280 px](d1-results-unopened-1280.webp). Four-way reveal at [320 px](d1-results-four-way-320.webp), [390 px](d1-results-four-way-390.webp), [430 px](d1-results-four-way-430.webp), [1280 px](d1-results-four-way-1280.webp). After the Bell at [320 px](d1-results-after-bell-320.webp), [390 px](d1-results-after-bell-390.webp), [430 px](d1-results-after-bell-430.webp), [1280 px](d1-results-after-bell-1280.webp). Inspected signed captures for poster containment, portrait alignment, text legibility and scroll access with mobile insets.
+- Signed `milestone17-iphone-refinement.spec.ts --grep 'signed show results'` passed with deliberate release of the 4.25 match rating, winner, financial totals and crowd response, partial recovery and one available cached editorial read. The eligible request used one SQL read and no writes or provider calls. The report stays usable even if editorial is pending or inaccessible.
+- Ten focused PostgreSQL cache, certified report, public opponent and cross-promotion assertions passed. The 91-case focused Chromium pass finished with 90 passes, then the one remaining spectator case passed by itself after the fixture supplied the signed revision response. The spectator still checks that filtering and re-entry avoid unnecessary Industry reads. W46 reconciliation remains with D03.
+
+## D07 Promoter Relations
+
+- Solo Relations at [320 px](d1-relations-320.webp), [390 px](d1-relations-390.webp), [430 px](d1-relations-430.webp) and [1280 px](d1-relations-1280.webp). Inspected the dialog within all viewports, including visible wrapped tab labels at 320 px.
+- Signed `milestone15-forbidden-door.spec.ts` passed with two managers using their actual cross-promotion terms. Signed `milestone12-mobile.spec.ts --grep 'signed solo Promoter Relations'` passed with Media accessible, no empty counterpart picker and no new supershow read. The first isolation attempt used the wrong Media locator. The updated test uses the existing button. No added requests or changes to settlement.
+
+## D09 Backstage People
+
+- Signed directory at [320 px](d1-people-320.webp), [390 px](d1-people-390.webp), [430 px](d1-people-430.webp) and [1280 px](d1-people-1280.webp). The first visual inspection exposed white row backgrounds with pale labels. The verified captures show the corrected high-contrast rows, legible names, wrapped detail and filter selection.
+- Signed `milestone12-mobile.spec.ts --grep 'signed People directory'` passed. Verified roster and staff names, existing and empty conversations, return focus and the signed search boundary. Local search and filters send no requests. The two wrestler conversations use the existing reads. Staff without history opens locally. Zero provider calls.
+- Four focused PostgreSQL checks passed. The 600-person inbox stays at five SQL statements, 101 rows and 19,688 SQL result bytes. Staff data reuses the scoped inbox read. No schema change in this batch. Next migration 0218.
+
+The previous hosted run stopped at the grouped signed visual step. Separate signed invocations now isolate each World's host configuration. Exact integrated D1 verification remains due.

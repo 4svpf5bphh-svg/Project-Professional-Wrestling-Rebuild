@@ -7,7 +7,7 @@ import {consumeProgrammeFocus,consumeBackstageRivalryFocus,consumeBackstageStory
 import {HOST_SECTIONS,HOST_PRIMARY_NAV,HOST_MORE_GROUPS,navTabForSection,readHostSection,hostSectionHash,
  type HostSection,type HostNavTab,contractAttentionHash,readContractFocus,
  plannerCardHash,backstageUnreadHash,businessRatingsHash,bookingHistoryState,readBookingHistory,
- type HomeAttentionFocus,legendsVaultHash,readBookingProgrammeFocus,resultsHistoryState,readResultsHistory,readFullResultsHistory}
+ type HomeAttentionFocus,legendsVaultHash,readBookingProgrammeFocus,resultsHistoryState,readResultsHistory}
  from "../../../src/web/host-navigation.js";
 import {createCardClient,type CardSessionScope,type WorldPosition} from "../../../src/web/card-client.js";
 import {clearLegendRevealPortal} from "../../../src/ui/legend-reveal-portal.js";
@@ -742,10 +742,10 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  if(!reduced&&section!=="card")view.classList.add("ppw-route-arrive");
  const back=()=>returnToPreviousScreen();
  const openShowtime=session.canManualAdvance?()=>openSection("admin"):undefined;
- const openResults=(showId:string,fullResults=false)=>{
+ const openResults=(showId:string)=>{
   if(location.hash===hostSectionHash("results")&&
    readResultsHistory(history.state,scope.worldId,scope.promotionId)===showId)return;
-  history.pushState(resultsHistoryState(scope.worldId,scope.promotionId,showId,fullResults?currentSession.playerId:undefined),"",hostSectionHash("results"));
+  history.pushState(resultsHistoryState(scope.worldId,scope.promotionId,showId),"",hostSectionHash("results"));
   renderSection(true);
  };
  const guideKey=guideKeyFor(session,scope.promotionId);
@@ -941,14 +941,14 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    case "annual-awards":
    case "world-moments":
     {
-     const mounted=mountIndustryPage(view,scope,pendingLegends??undefined,showId=>openResults(showId,true),back,showWorldPeriod);
+     const mounted=mountIndustryPage(view,scope,pendingLegends??undefined,openResults,back,showWorldPeriod);
      if(adjacentWorldRoutes.has(section))worldWorkspace={root:view,session:currentSession,mounted,enteredAt:Date.now()};
      pendingLegends=null;break;
     }
     case "collection":mountCollectionPage(view,scope);break;
     case "achievements":mountAchievementsPage(view,scope,back,()=>openSection("wallet"));break;
     case "news":{
-     const mounted=mountIndustryPage(view,scope,undefined,showId=>openResults(showId,true),back,showWorldPeriod);
+     const mounted=mountIndustryPage(view,scope,undefined,openResults,back,showWorldPeriod);
     worldWorkspace={root:view,session:currentSession,mounted,enteredAt:Date.now()};break;
     }
    case "wallet":case "kayfabe":mountKayfabePage(view,scope,back,()=>openSection("achievements"),section==="wallet"?"wallet":"cosmetics");break;
@@ -956,15 +956,13 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    case "results":{
      const showId=readResultsHistory(history.state,scope.worldId,scope.promotionId);
      if(showId)void mountResultsPage(view,{...scope,showId},back,"previous screen",{
-      fullResults:readFullResultsHistory(history.state,scope.worldId,scope.promotionId,session.playerId),
-      onReplay:()=>history.replaceState({...history.state,...resultsHistoryState(scope.worldId,scope.promotionId,showId)},""),
       weekShows:promotion.latestShows,openShow:openResults,openArchive:()=>openSection("results"),
     },()=>{
      const progress=readGuide(guideKey);
      if(progress&&guideStep(currentSession.overview,progress)?.showId===showId)
       storeGuide(guideKey,{...progress,done:true});
      });
-     else void mountResultsArchivePage(view,scope,back,showId=>openResults(showId,true));
+     else void mountResultsArchivePage(view,scope,back,openResults);
      break;
     }
    case "programmes":{

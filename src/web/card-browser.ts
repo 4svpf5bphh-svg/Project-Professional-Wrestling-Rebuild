@@ -67,11 +67,6 @@ const mountCareerDesk=deferredWorkspace("Career Development",
  async()=>(await import("../ui/career-desk.js")).mountCareerDesk);
 const mountWorldCalendar=deferredWorkspace("the Show Calendar",
  async()=>(await import("../ui/world-calendar.js")).mountWorldCalendar);
-// The Results → Ratings War handoff is a one-use local navigation context.
-// No completed-show ID or private user detail is placed into the URL.
-type ResultsRatingsOrigin={worldId:string;promotionId:string;showId:string;
- onBack?:()=>void;historyRoute?:boolean};
-let pendingResultsRatingsOrigin:ResultsRatingsOrigin|null=null;
 let pendingChampionshipLineage:{worldId:string;promotionId:string;championshipId:string}|null=null;
 /** HOT TAG's booker-directed next step uses the existing programme desk.
  * Only a one-use local focus changes. Roster authority and any subsequent
@@ -452,7 +447,7 @@ function businessPort(root:HTMLElement,scope:Scope,
    back:()=>mountBusinessDesk(root,businessPort(root,scope,call))
   }),
   openResults:showId=>{void mountResultsPage(root,{...scope,showId},
-    ()=>mountBusinessDesk(root,businessPort(root,scope,call),"EVENTS"),"business",{fullResults:true});},
+    ()=>mountBusinessDesk(root,businessPort(root,scope,call),"EVENTS"),"business");},
   openRoster:()=>mountRosterMarket(root,rosterMarketPort(root,scope,call),"ROSTER"),
   openStaff:()=>{window.location.hash=hostSectionHash("staff");},
   openContracts:()=>mountContractDesk(root,contractPort(call,root,scope),
@@ -473,22 +468,9 @@ export function businessPaneForHash(hash:string){
 }
 export function mountBusinessPage(root:HTMLElement,scope:Scope,onBack?:()=>void){
  const call=createCardClient(scope);
- const isRatings=["#/business/ratings","#/ratings-war"].includes(window.location.hash);
  const startingPane=businessPaneForHash(window.location.hash);
- const origin=pendingResultsRatingsOrigin;
- pendingResultsRatingsOrigin=null;
- const returning=isRatings&&origin?.worldId===scope.worldId&&
-  origin.promotionId===scope.promotionId?origin:null;
- const goBack=returning?()=>{
-  if(returning.historyRoute){window.history.back();return;}
-  // Embedders can open a report inside an existing workspace.
-  window.history.replaceState(null,"","#/results");
-  void mountResultsPage(root,{...scope,showId:returning.showId},
-   returning.onBack??(()=>void mountResultsArchivePage(root,scope)),"results");
- }:undefined;
- const port=businessPort(root,scope,call,goBack??onBack);
+ const port=businessPort(root,scope,call,onBack);
  port.openPane=pane=>{window.location.hash=hostSectionHash(businessRoutes[pane]);};
- if(goBack)port.returnToResults=goBack;
  return mountBusinessDesk(root,port,startingPane);
 }
 function wrestlerProfilePort(call:ReturnType<typeof createCardClient>,
@@ -632,7 +614,7 @@ export async function mountResultsArchivePage(root:HTMLElement,scope:Scope,onBac
  return mountResultsArchive(root,{
   load:(cursor)=>call("resultsArchive",cursor?{cursor}:{}),
   open:openShow??(showId=>{void mountResultsPage(root,{...scope,showId},
-   ()=>{void mountResultsArchivePage(root,scope,onBack);},"results archive",{fullResults:true});}),
+   ()=>{void mountResultsArchivePage(root,scope,onBack);},"results archive");}),
   back:onBack,posterScope:cinematicScope(scope),
  });
 }
@@ -692,22 +674,19 @@ export async function mountResultsPage(root:HTMLElement,scope:Scope,onBack?:()=>
   }
  }
  const loading=document.createElement("p");
- loading.className="ppw-access-loading";loading.textContent="Opening Ringside…";
+ loading.className="ppw-access-loading";loading.textContent="Opening show results…";
  root.replaceChildren(loading);
  let mountShowResults:typeof import("../ui/show-results.js").mountShowResults;
  try{({mountShowResults}=await import("../ui/show-results.js"));}
  catch{
-  if(root.isConnected)loading.textContent="Ringside could not open. Reload the page to retry.";
+  if(root.isConnected)loading.textContent="Results could not open. Reload the page to retry.";
   return;
  }
  if(!root.isConnected)return;
  await mountShowResults(root,{
   cinematicScope:cinematicScope(scope),
-  load:async()=>{
-   const result=await createCardClient(scope)("results") as CompletedShowView;
-   if(root.isConnected&&result.showId===scope.showId)onRead?.();
-   return result;
-  },
+  load:()=>createCardClient(scope)("results") as Promise<CompletedShowView>,
+  onRead,
   openPress:source=>void openPress(source),
   openNext:(destination,focus)=>{
    if(destination==="programmes"&&focus?.programmeId)
@@ -715,12 +694,6 @@ export async function mountResultsPage(root:HTMLElement,scope:Scope,onBack?:()=>
    if(destination==="championships"&&focus?.championshipId)
     pendingChampionshipLineage={...scope,championshipId:focus.championshipId};
    window.location.hash=hostSectionHash(destination);
-  },
-  openRatings:()=>{
-   if(scope.showId)pendingResultsRatingsOrigin={
-    worldId:scope.worldId,promotionId:scope.promotionId,
-    showId:scope.showId,onBack,historyRoute:!!navigation?.openShow};
-   window.location.hash="#/business/ratings";
   },
   openWrestler:personId=>openWrestlerDossier(root,scope,createCardClient(scope),personId),
   openProgrammes:personId=>openFocusedProgrammes(root,scope,personId),

@@ -246,7 +246,7 @@ test("signed manager books, advances and reads actual certified weeks",async({pa
     await enterHome(page,host.origin);
     await tap(control(page,/Read The Lottery/).first());
     await expect(game(page).getByText("The Lottery",{exact:true}).first()).toBeVisible();
-    if(!baseline)await tap(control(page,"View full results"));
+    if(!baseline)await tap(control(page,"View full show"));
     const afterBell=control(page,"After the Bell");
     await screenshot(page,"certified-premium-result");
     if(!baseline||await afterBell.count()){

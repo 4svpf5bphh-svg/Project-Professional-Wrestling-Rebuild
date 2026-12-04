@@ -78,10 +78,11 @@ export function mountPersonaDesk(root:HTMLElement,
  // Keep the company inbox in memory while the manager opens a wrestler thread.
  let inboxWorldMessages:WorldMail[]|null=null;
  let inboxWorldRevision:number|null=null;
+ let inboxStaff:NonNullable<View["staffContacts"]>=[];
  let companyInboxPreviouslyLoaded=false;
  let view:View|null=null,loading=false,error="",chosen:string|null=null,
  search="",answer:string|null=null,personId:string|undefined;
- let pane:"INBOX"|"THREAD"|"PROFILE"|"WORLD_THREAD"|"PROMISES"=initialPersonId?"THREAD":"INBOX";
+ let pane:"INBOX"|"THREAD"|"PROFILE"|"PEOPLE"|"STAFF_CONTACT"|"WORLD_THREAD"|"PROMISES"=initialPersonId?"THREAD":"INBOX";
  let promiseView:PromiseBookView="OUTSTANDING";
  let promiseBook:Awaited<ReturnType<typeof readBackstagePromiseBook>>|null=null;
  let promiseBusy=false,promiseError="";
@@ -112,7 +113,12 @@ export function mountPersonaDesk(root:HTMLElement,
  let inboxFilter:"ALL"|"UNREAD"|"ACTIVE"|"HISTORY"|"ARCHIVED"|
   "STAFF"|"NETWORK"|"SCOUT"|"FREE_AGENT"|"WRESTLERS"|"DISAGREEMENTS"|"LOCKER_ROOM"|"STORIES"|"WORLD"=initialInboxFilter;
  let inboxFiltersOpen=initialInboxFilter==="UNREAD";
- let inboxSearch="";
+ let inboxSearch="",peopleSearch="";
+ let peopleLimit=24;
+ let peopleKind:"ALL"|"WRESTLERS"|"STAFF"="ALL";
+ let peopleFocus:string|undefined;
+ let threadFromPeople=false;
+ let directoryStaffId:string|undefined;
  let lastInboxScroll=0;
  let scrollToLatest=false;
  let conversationToFocus=initialConversationId;
@@ -129,7 +135,7 @@ export function mountPersonaDesk(root:HTMLElement,
    {...w,latestIncoming:transform(w.latestIncoming)}:w)};
  }
  const returnToMessages=()=>{
-  pane="INBOX";
+  threadFromPeople=false;pane="INBOX";
   // A world-changing answer to a wrestler can create a new certified
   // company message (such as their partner speaking up). Reload only when
   // the existing revision cache has been invalidated, never on routine reads.
@@ -140,15 +146,95 @@ export function mountPersonaDesk(root:HTMLElement,
    if(inbox)inbox.scrollTop=lastInboxScroll;
   });
  };
+ function openPeople(restore=false){
+  threadFromPeople=false;pane="PEOPLE";
+  if(inboxWorldMessages===null&&companyInboxPreviouslyLoaded){void load();return;}
+  render();
+  if(restore&&peopleFocus){
+   const target=[...root.querySelectorAll<HTMLButtonElement>("[data-directory-person]")]
+    .find(node=>node.dataset.directoryPerson===peopleFocus);
+   target?.focus();
+  }else root.querySelector<HTMLElement>(".ppw-people-search")?.focus({preventScroll:true});
+ }
+ const backFromConversation=()=>threadFromPeople?openPeople(true):returnToMessages();
+ function renderPeople(office:View){
+  const directory=el("section","ppw-backstage-people");
+  directory.setAttribute("aria-label","People directory");
+  const search=document.createElement("input");
+  search.type="search";search.value=peopleSearch;search.placeholder="Search people";
+  search.className="ppw-people-search";
+  search.setAttribute("aria-label","Search Backstage people");
+  const searchRow=el("div","ppw-v22-inbox-search");searchRow.append(search);
+  const filters=el("div","ppw-backstage-tabs");
+  filters.setAttribute("aria-label","Filter directory by role");
+  const list=el("div","ppw-backstage-contacts ppw-people-list");
+  const status=el("p","ppw-muted");status.setAttribute("role","status");
+  const coaches=new Map((office.worldMessages??[]).filter(mail=>mail.senderStaffId&&
+   (mail.kind==="SCOUT"||mail.kind==="STAFF")).map(mail=>[mail.senderStaffId!,mail.id] as const).reverse());
+  const wrestlers=office.roster.filter(contact=>contact.isCurrent!==false).map(contact=>({
+   id:contact.personId,name:contact.name,kind:"WRESTLERS",role:"Wrestler",
+   detail:contact.latestIncoming?.archived?"Archived conversation":
+    contact.latestIncoming||contact.lastMessage?"Conversation":"No messages yet",
+   open:()=>{
+    peopleFocus=contact.personId;threadFromPeople=true;pane="THREAD";void load(contact.personId);
+   }
+  }));
+  const staff=inboxStaff.map(contact=>({
+   id:contact.staffId,name:contact.name,kind:"STAFF",
+   role:contact.role==="SCOUT"?"Talent Scout":contact.role.toLowerCase().replaceAll("_"," ").replace(/(^|\s)\S/g,letter=>letter.toUpperCase()),
+   detail:coaches.has(contact.staffId)?"Staff messages":"No messages yet",
+   open:()=>{
+    peopleFocus=contact.staffId;threadFromPeople=true;
+    const mail=coaches.get(contact.staffId);
+    if(mail){void openWorldMail(mail);return;}
+    directoryStaffId=contact.staffId;pane="STAFF_CONTACT";render();
+   }
+  }));
+  const people=[...wrestlers,...staff].sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
+  const more=button("Show more people",()=>{peopleLimit+=24;draw();});
+  function draw(){
+   const query=peopleSearch.trim().toLocaleLowerCase();
+   const results=people.filter(contact=>(peopleKind==="ALL"||contact.kind===peopleKind)&&
+    (contact.name+" "+contact.role).toLocaleLowerCase().includes(query));
+   list.replaceChildren(...results.slice(0,peopleLimit).map(contact=>{
+    const row=button("",contact.open);
+    row.dataset.directoryPerson=contact.id;
+    row.classList.add("ppw-directory-person");
+    const initials=el("span","ppw-backstage-avatar",wrestlerInitials(contact.name));
+    initials.setAttribute("aria-hidden","true");
+    const copy=el("span","ppw-backstage-contact-copy");
+    copy.append(el("strong","",contact.name),el("small","ppw-muted",contact.role+" · "+contact.detail));
+    row.append(initials,copy);
+    return row;
+   }));
+   status.textContent=results.length?
+    Math.min(peopleLimit,results.length)+" of "+results.length+" people":
+    people.length?"No people match your search.":"No contracted wrestlers or employed staff yet.";
+   more.hidden=results.length<=peopleLimit;
+  }
+  for(const [kind,label] of [["ALL","All"],["WRESTLERS","Wrestlers"],["STAFF","Staff"]] as const){
+   const filter=button(label,()=>{
+    peopleKind=kind;peopleLimit=24;
+    for(const control of filters.querySelectorAll("button"))
+     control.setAttribute("aria-pressed",String(control===filter));
+    draw();
+   });
+   filter.setAttribute("aria-pressed",String(peopleKind===kind));
+   filters.append(filter);
+  }
+  search.oninput=()=>{peopleSearch=search.value;peopleLimit=24;draw();};
+  draw();directory.append(searchRow,filters,status,list,more);root.append(directory);
+ }
  function withInboxWorldMessages(next:View,id?:string):View{
   if(!id){
    companyInboxPreviouslyLoaded=true;
    inboxWorldMessages=next.worldMessages??[];
+   inboxStaff=next.staffContacts??[];
    inboxWorldRevision=next.worldRevision;
    return next;
   }
   if(inboxWorldRevision!==next.worldRevision){
-   inboxWorldMessages=null;inboxWorldRevision=null;return next;
+   inboxWorldMessages=null;inboxStaff=[];inboxWorldRevision=null;return next;
   }
   return inboxWorldMessages!==null?
    {...next,worldMessages:inboxWorldMessages}:next;
@@ -472,22 +558,26 @@ export function mountPersonaDesk(root:HTMLElement,
    preservedThreadPerson=previous.dataset.personId??null;}
   root.classList.add("ppw-editor","ppw-persona-desk","ppw-messenger");
   root.classList.remove("ppw-messenger-inbox","ppw-messenger-thread",
-   "ppw-messenger-profile","ppw-messenger-world_thread","ppw-messenger-promises");
+   "ppw-messenger-profile","ppw-messenger-world_thread","ppw-messenger-promises",
+   "ppw-messenger-people","ppw-messenger-staff_contact");
   root.classList.add("ppw-messenger-"+pane.toLowerCase());
   root.replaceChildren();
   const head=el("header","ppw-persona-header");
-  const exit=pane==="PROFILE"?returnToMessages:onBack;
+  const atDirectory=pane==="PROFILE"||pane==="PEOPLE";
+  const exit=atDirectory?returnToMessages:onBack;
    if(exit){
-    const control=button(pane==="PROFILE"?"‹ Chats":"‹ Back",exit);
+    const control=button(atDirectory?"‹ Chats":"‹ Back",exit);
     control.classList.add("ppw-backstage-exit");
-    control.setAttribute("aria-label",pane==="PROFILE"?"Back to messages":"Leave Backstage");
+    control.setAttribute("aria-label",atDirectory?"Back to messages":"Leave Backstage");
     head.append(control);
    }
   if(pane==="INBOX"||pane==="PROMISES"){
    const identity=el("div","ppw-v22-office-brand ppw-v22-backstage-brand");
    identity.append(el("span","ppw-eyebrow","PPW / PRIVATE PROMOTION NETWORK"));const wordmark=el("div","ppw-v22-office-wordmark");const mark=el("span","ppw-v22-office-emblem","≋");mark.setAttribute("aria-hidden","true");const title=el("h1","","Backstage");title.setAttribute("aria-label",pane==="PROMISES"?"Promises":"Messages");wordmark.append(mark,title);identity.append(wordmark,el("p","ppw-muted","The conversations behind the curtain."));head.append(identity);
   }
-  else if(pane==="PROFILE")head.append(el("h1","","People"));
+  else if(pane==="PEOPLE")head.append(el("h1","","People"));
+  else if(pane==="PROFILE")head.append(el("h1","","Character profile"));
+  else if(pane==="STAFF_CONTACT")head.append(el("h1","","Staff conversation"));
   else head.append(el("h1","","Conversation"));
   if(pane!=="THREAD"&&pane!=="WORLD_THREAD")root.append(head);
   else if(onBack){
@@ -500,13 +590,13 @@ export function mountPersonaDesk(root:HTMLElement,
   }
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(!view){root.append(button(loading?"Loading…":"Retry",()=>void load(personId),loading));return;}
-  if(pane==="PROFILE"||pane==="PROMISES"){
+  if(pane==="PEOPLE"||pane==="PROFILE"||pane==="PROMISES"){
    const tabs=el("nav","ppw-backstage-tabs");
    tabs.setAttribute("aria-label","Backstage messages and contacts");
    tabs.append(button("Inbox",returnToMessages));
-   const people=button("People",()=>{pane="PROFILE";render();});
-   people.setAttribute("aria-pressed",String(pane==="PROFILE"));
-   if(pane==="PROFILE")people.classList.add("ppw-persona-selected");
+   const people=button("People",()=>openPeople());
+   people.setAttribute("aria-pressed",String(pane==="PEOPLE"));
+   if(pane==="PEOPLE")people.classList.add("ppw-persona-selected");
    tabs.append(people);
    if(port.promises){
     const promises=button("Promises",()=>{pane="PROMISES";void loadPromises(promiseView);},promiseBusy);
@@ -515,6 +605,23 @@ export function mountPersonaDesk(root:HTMLElement,
     tabs.append(promises);
    }
    root.append(tabs);
+  }
+  if(pane==="PEOPLE"){renderPeople(view);return;}
+  if(pane==="STAFF_CONTACT"){
+   const staff=inboxStaff.find(contact=>contact.staffId===directoryStaffId);
+   if(!staff){openPeople();return;}
+   const chat=el("section","ppw-persona-chat ppw-people-staff-thread");
+   chat.setAttribute("aria-label","Conversation with "+staff.name);
+   const toolbar=el("header","ppw-backstage-phone-header");
+   const back=button("Back to People",()=>openPeople(true));
+   const avatar=el("span","ppw-backstage-phone-avatar",wrestlerInitials(staff.name));
+   avatar.setAttribute("aria-hidden","true");
+   toolbar.append(back,avatar,el("strong","",staff.name));
+   chat.append(toolbar,el("p","ppw-muted","No messages from "+staff.name+" yet."));
+   if(port.openDepartment)chat.append(button("Open Staff Office",()=>port.openDepartment?.("STAFF")));
+   root.append(chat);
+   back.focus({preventScroll:true});
+   return;
   }
   if(pane==="PROMISES"){
    const section=el("section","ppw-promise-book");
@@ -565,7 +672,7 @@ export function mountPersonaDesk(root:HTMLElement,
    const chat=el("section","ppw-persona-chat ppw-backstage-world-thread");
    chat.setAttribute("aria-label","Message from "+mail.sender);
    const header=el("header","ppw-backstage-phone-header");
-   const back=button("← Messages",returnToMessages);
+   const back=button(threadFromPeople?"← People":"← Messages",backFromConversation);
    back.classList.add("ppw-backstage-phone-back");
    const avatar=el("span","ppw-backstage-phone-avatar",
     wrestlerInitials(mail.sender));
@@ -845,7 +952,7 @@ export function mountPersonaDesk(root:HTMLElement,
       ()=>port.openStoryProgramme!(mail.storyProgrammeId!),loading));
     else if(!mail.curveball)actions.append(button(actionNames[mail.action],()=>port.openDepartment?.(mail.action),
     loading||!port.openDepartment));
-   actions.append(button("Back to messages",returnToMessages));
+   actions.append(button(threadFromPeople?"Back to People":"Back to messages",backFromConversation));
    chat.append(actions);root.append(chat);return;
   }
   if(pane==="INBOX"){
@@ -914,7 +1021,7 @@ export function mountPersonaDesk(root:HTMLElement,
    const searchWrap=el("div","ppw-v22-inbox-search");
    searchWrap.append(el("span","ppw-v22-search-icon"),searchInput);
    const searchRow=el("div","ppw-backstage-search-row");
-   searchRow.append(searchWrap,button("People",()=>{pane="PROFILE";render();}));
+   searchRow.append(searchWrap,button("People",()=>openPeople()));
    inbox.insertBefore(searchRow,filterRail);
    let count=0;
    for(const mail of [...(view.worldMessages??[])].filter(item=>
@@ -1024,7 +1131,7 @@ export function mountPersonaDesk(root:HTMLElement,
     Number(b.classList.contains("ppw-backstage-unread"))-Number(a.classList.contains("ppw-backstage-unread")));
    entries.append(...prioritised);
    const empty=el("p","ppw-muted",count?
-    "No matching conversations.":"No messages yet. Use Wrestler profile to inspect your roster.");
+    "No matching conversations.":"No messages yet. Find wrestlers and staff in People.");
    const updateSearch=()=>{
     const phrase=inboxSearch.trim().toLowerCase();
     let visible=0;
@@ -1249,9 +1356,9 @@ export function mountPersonaDesk(root:HTMLElement,
   chat.dataset.personId=view.personId;
   chat.setAttribute("aria-label","Conversation with "+view.personName);
   const chatHead=el("header","ppw-backstage-phone-header");
-  const returnToInbox=button("← Chats",returnToMessages);
+  const returnToInbox=button(threadFromPeople?"← People":"← Chats",backFromConversation);
   returnToInbox.classList.add("ppw-backstage-phone-back");
-  returnToInbox.setAttribute("aria-label","Back to messages");
+  returnToInbox.setAttribute("aria-label",threadFromPeople?"Back to People":"Back to messages");
   const monogram=el("span","ppw-backstage-phone-avatar",
    wrestlerInitials(view.personName));
   monogram.setAttribute("aria-hidden","true");
@@ -1343,6 +1450,8 @@ export function mountPersonaDesk(root:HTMLElement,
   // Only durable incoming correspondence appears as a wrestler bubble.
   // Store conversations as immutable World facts; UI renders only the last
   // 30 selected messages and never generates messages on opening a thread.
+  if(!view.conversations.length&&!view.history?.length&&!view.recentRequests?.length)
+   chat.append(el("p","ppw-muted ppw-people-thread-empty","No messages from "+view.personName+" yet."));
   let focusedMessage:HTMLElement|undefined;
   for(const item of view.conversations){
    const stamp="Y"+(Math.floor(item.createdWeekIndex/52)+1)+

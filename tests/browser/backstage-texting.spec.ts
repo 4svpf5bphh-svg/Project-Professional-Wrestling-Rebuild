@@ -200,6 +200,10 @@ for(const width of [320,390]){
    .toBeLessThanOrEqual(1);
   await back.click();
   await page.getByRole("button",{name:"People",exact:true}).click();
+  await page.getByRole("searchbox",{name:"Search Backstage people"}).fill("Masha");
+  await page.getByRole("region",{name:"People directory"}).getByRole("button",{name:/Masha Slamovich/}).click();
+  await page.getByText("Conversation options",{exact:true}).click();
+  await page.getByRole("button",{name:"Character & gimmick →",exact:true}).click();
   const drawer=page.locator(".ppw-gimmick-drawer");
   await expect(drawer).toBeVisible();
   await expect(drawer).not.toHaveAttribute("open");

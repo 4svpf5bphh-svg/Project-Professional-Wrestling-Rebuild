@@ -168,7 +168,7 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
    await button(page,/Read Ascension/).first().tap();
    if(!baseline){
     await expect(button(page,"After the Bell")).toHaveCount(0);
-    await button(page,"View full results").tap();
+    await button(page,"View full show").tap();
    }
    await button(page,"After the Bell").tap();
    await capture(page,"after-the-bell");

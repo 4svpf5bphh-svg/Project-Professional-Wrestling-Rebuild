@@ -346,6 +346,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    };
    const deck=createWeeklyRecap(recap,{next,advice:priority?.headline,
     results:port.openCompletedShow??port.results,ratings:port.ratingsWar,
+    isRevealed:showId=>readRingsideProgress(port.ringsideScope,showId).full,
     dismiss:()=>{dismissWeeklyRecap(recapScope,recap);deck.remove();primary.focus();}
    });
    masthead.after(deck);
@@ -440,7 +441,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
      preview.append(el("span","","Attendance: "+Math.round(comparison.ownAvgAttendance).toLocaleString("en-US")+
       " vs "+Math.round(comparison.rivalAvgAttendance).toLocaleString("en-US")));
    }
-   preview.append(el("span","",ownBroadcast?"Open Ratings War to see broadcast results":"Awaiting broadcast"));
+   preview.append(el("span","",ownBroadcast?"Your show results are ready to reveal":"Awaiting broadcast"));
    war.append(preview);
   }else{
    const value=(rating:number|null|undefined)=>typeof rating==="number"&&Number.isFinite(rating)?rating.toFixed(2):"—";
@@ -543,7 +544,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const completed=promotion.latestShows??[];
   for(const show of completed){
    const report=row((show.bookingClass==="PREMIUM"?"Last PPV":"Last show")+" · "+show.showName,
-    show.bookingClass==="PREMIUM"?"Open the separate certified premium report":"Open the certified Ringside report","tv",port.openCompletedShow?()=>port.openCompletedShow!(show.showId):port.results,
+    `Year ${show.year} · Week ${show.week}`,"tv",port.openCompletedShow?()=>port.openCompletedShow!(show.showId):port.results,
     "Read "+show.showName+" · "+homeEventFormat(show));
    report.classList.add("ppw-home-recent-show");report.dataset.bookingClass=show.bookingClass.toLowerCase();
   }

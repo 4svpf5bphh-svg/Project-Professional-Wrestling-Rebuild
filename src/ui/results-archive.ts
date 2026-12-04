@@ -7,6 +7,7 @@ import {activateWorkspaceRoot} from "./workspace-root.js";
  * Show rows are small metadata projections; only opening a show loads its receipt.
  */
 import type {ShowArchiveCursor,ShowArchivePage} from "../db/completed-show-archive.js";
+import {readRingsideProgress} from "./ringside-progress.js";
 import {eventArtworkSource} from "./event-artwork.js";
 export interface ArchivePort{
  load(cursor:ShowArchiveCursor|null):Promise<ShowArchivePage>;
@@ -64,12 +65,14 @@ export async function mountResultsArchive(root:HTMLElement,port:ArchivePort){
     const info=el("span","ppw-archive-info");
     const caption=el("span","ppw-archive-week","Y"+show.year+" W"+show.week+
      (premium?" · PPV":""));
-    const score=el("span","ppw-archive-score",String(Math.round(show.crowdResponse))+"/100");
+    const read=readRingsideProgress(port.posterScope,show.showId).full;
+    const score=read?el("span","ppw-archive-score",String(Math.round(show.crowdResponse))+"/100"):null;
     const meta=el("span","ppw-archive-meta",
      show.matchCount+" matches  ·  "+show.angleCount+" angles");
     info.append(caption,el("strong","ppw-archive-show-name",title),meta,
      el("span","ppw-archive-open","Read ringside report ↗"));
-    card.append(art,info,score);
+    card.append(art,info);
+    if(score)card.append(score);
     card.onclick=()=>port.open(show.showId);
     list.append(card);
    }

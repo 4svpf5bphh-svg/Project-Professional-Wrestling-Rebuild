@@ -292,3 +292,12 @@ html[data-ppw-screen=results] #game{max-width:510px;width:100%;margin:auto;paddi
 #game .ppw-ringside-experience-actions .ppw-ringside-text-button{
  color:#b8edf4!important;background:#173346!important;border-color:#52778c!important
 }
+
+
+#game .ppw-result-entry>summary,
+#game .ppw-result-timeline>h2,
+#game .ppw-results-sections{scroll-margin-top:calc(112px + env(safe-area-inset-top))}
+#game .ppw-result-rating{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px}
+#game .ppw-result-rating .ppw-pulse-stars{gap:2px}
+#game .ppw-result-rating .ppw-pulse-star{width:10px;height:10px}
+#game .ppw-results-sections:empty{display:none}

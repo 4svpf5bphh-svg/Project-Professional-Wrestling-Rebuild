@@ -1068,7 +1068,7 @@ jobs:
           node scripts/ppw.mjs playtest milestone12-recovery.spec.ts
           PPW_M12_REVERSE_OFFERS=1 node scripts/ppw.mjs playtest milestone12-recovery.spec.ts
           node scripts/ppw.mjs playtest milestone12-capacity.spec.ts
-          node scripts/ppw.mjs playtest milestone12-mobile.spec.ts
+          npm exec -- playwright test --config playwright.milestone8.config.ts milestone12-mobile.spec.ts --grep "signed mobile player"
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-industry" node scripts/ppw.mjs playtest milestone14-industry.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-forbidden-door" node scripts/ppw.mjs playtest milestone15-forbidden-door.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-wrestling-experience" node scripts/ppw.mjs playtest milestone16-experience.spec.ts
@@ -1085,7 +1085,16 @@ jobs:
           PPW_M8_REDUCED_MOTION: '1'
         run: |
           createdb -h localhost -U ppw_test -T ppw_test ppw_m8_iphone
-          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-iphone-refinement" node scripts/ppw.mjs playtest milestone17-iphone-refinement.spec.ts
+          signed_preview() {
+            PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-iphone-refinement" npm exec -- playwright test \
+              --config playwright.milestone8.config.ts "$1" --grep "$2"
+          }
+          signed_preview milestone17-iphone-refinement.spec.ts "signed iPhone refinement"
+          signed_preview milestone17-iphone-refinement.spec.ts "signed Staff Meeting"
+          signed_preview milestone17-iphone-refinement.spec.ts "signed Legends Vault"
+          signed_preview milestone17-iphone-refinement.spec.ts "signed show results"
+          signed_preview milestone12-mobile.spec.ts "signed People directory"
+          signed_preview milestone12-mobile.spec.ts "signed solo Promoter Relations"
       - name: Retain signed iPhone refinement captures
         if: always()
         uses: actions/upload-artifact@v4

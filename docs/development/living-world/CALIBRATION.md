@@ -351,3 +351,8 @@ The weekly agenda reads the existing bounded Staff Office projection. Its Postgr
 ## D1 Legend privacy
 
 The signed Vault's response is byte-for-byte equivalent as JSON across a fixture milestone threshold before its certified debut. Removing the `ppw_legend_metrics` read reduces the opened Vault read from five SQL statements to four and removes the derived threshold fields. No other request or settlement changes. [Signed evidence](iphone-refinement/d1/EVIDENCE.md)
+
+
+## D1 Results and Backstage People
+
+The signed owned Results projection uses the existing certified show read. Unopened reports request no paid commentary. The first deliberate reveal or an already revealed report requests the existing commentary cache once per mount (one SQL statement and zero writes). The public rival path has no editorial request or financial payload. The signed four-way fixture had zero provider calls. D07 tab selection does not reread a loaded view, and solo Relations avoids an unavailable supershow read. The Backstage 600-person fixture stayed at five SQL statements, 101 rows and 19,688 B on inbox open, with no directory search or role-filter request. The local journeys and responsive evidence are recorded in the [D1 evidence](iphone-refinement/d1/EVIDENCE.md). Rules and engine are unchanged.

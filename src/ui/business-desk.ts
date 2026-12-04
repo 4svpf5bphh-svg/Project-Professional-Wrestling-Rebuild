@@ -37,7 +37,6 @@ export interface BusinessPort{
  restructure?(input:{requestId:string;expectedRevision:number}):
   Promise<{status:"APPLIED"|"REPLAYED"|"STALE";revision:number}>;
  openResults?(showId:string):void;
- returnToResults?():void;
  openRoster?():void;openContracts?():void;openStaff?():void;
  openPane?(pane:BusinessRoutePane):void;
  back?():void;
@@ -289,8 +288,6 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   if(ratingsFocused){
    const returnNav=el("nav","ppw-ratings-war-return");
    returnNav.setAttribute("aria-label","Ratings War navigation");
-   if(port.returnToResults)
-    returnNav.append(button("← Ringside Results",()=>port.returnToResults?.()));
    returnNav.append(button("← Business",()=>openPane("OVERVIEW")));
    root.append(returnNav);
   }else{

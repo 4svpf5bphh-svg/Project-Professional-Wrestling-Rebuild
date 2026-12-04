@@ -12,6 +12,10 @@ const signedRevision={worldId:session.worldId,playerId:session.playerId,
 test("iPhone World News awards, official and dirt sheets render on demand and never spill plans",async({page},testInfo)=>{
  await page.setViewportSize({width:390,height:844});
  const calls:string[]=[];
+ await page.addInitScript(({worldId,playerId})=>{
+  localStorage.setItem("ppw-ringside:v1:"+JSON.stringify([worldId,playerId,"s1"]),
+   JSON.stringify({revealed:2,full:true}));
+ },session);
  await mockSignedSession(page,session);
  await page.route("**/api/card",route=>{
   const method=String(route.request().postDataJSON().method);
@@ -230,7 +234,7 @@ test("World News reuses one edition until the signed revision changes or access 
   }:{
    latestEdition:{year:2,week:week-1},awards:[],annualAwards:[],voices:[],
    stories:[{year:2,week:week-1,id:"edition-"+week,desk:"OFFICIAL",certainty:"CONFIRMED",
-    promotionId:"human",promotionName:"Human Pro",showId:"s1",
+    promotionId:"rival",promotionName:"Rival Pro",showId:"s1",
     title:"Certified edition "+(week-1),summary:"Verified results.",sourceKind:"EVENT"}]
   }});
  });
@@ -353,6 +357,9 @@ test("all approved news thumbnail labels fit their source aspect ratio in each d
   title:"Published "+category,summary:"The certified World record carries this update.",
   editorial:{fans:["The crowd has something to say this week."]}
  }));
+ await page.addInitScript(()=>{
+  localStorage.setItem('ppw-ringside:v1:["world","owner","tv-4"]',JSON.stringify({revealed:2,full:true}));
+ });
  await page.route("**/api/session",r=>r.fulfill({json:{
   overview,worldId:"world",playerId:"owner",csrfToken:"fixture",availablePromotions:[]
  }}));

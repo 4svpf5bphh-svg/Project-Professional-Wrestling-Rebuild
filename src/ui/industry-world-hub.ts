@@ -1,3 +1,4 @@
+import {readRingsideProgress} from "./ringside-progress.js";
 import {worldWorkspaceTabs} from "./world-workspace-tabs.js";
 import type {readRivalryLedger} from "../db/rivalry-ledger.js";
 import {rivalryLedgerPanel} from "./rivalry-ledger.js";
@@ -220,11 +221,18 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
  let view:IndustryHubView|null=null,loading=false,error="",
   active=routeView(route),search="",tier="ALL",sort:IndustryOrder="REACH";
  let watched:PublicCompletedShow|null=null,watching=false,watchError="";
+ let publicResultsRenderer:typeof import("./show-results.js").renderPublicResults|undefined;
+ const ownUnopened=(promotionId:string,showId:string)=>promotionId===view?.ownPromotionId&&
+  Boolean(showId)&&!readRingsideProgress(port.cinematicScope,showId).full;
  async function readRivalResult(targetPromotionId:string,showId:string){
   if(!port.publicResults||watching)return;
   watching=true;watchError="";watched=null;render();
-  try{watched=await port.publicResults(targetPromotionId,showId);}
-  catch(e){watchError=e instanceof Error?e.message:"Completed results unavailable";}
+  try{
+   const [result,{renderPublicResults}]=await Promise.all([
+    port.publicResults(targetPromotionId,showId),import("./show-results.js")
+   ]);
+   watched=result;publicResultsRenderer=renderPublicResults;
+  }catch(e){watchError=e instanceof Error?e.message:"Completed results unavailable";}
   finally{watching=false;render();}
  }
  function programmeResultButton(story: {promotionId:string;showId:string},compact=false) {
@@ -240,39 +248,19 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   return link;
  }
  function renderPublicShow(){
-  activateWorkspaceRoot(root,"ppw-industry");
-  root.replaceChildren();
-  const section=el("section","ppw-public-results");
-  section.append(btn(active==="BROADCASTS"?"← Back to Broadcasts":(active==="OFFICIAL"||active==="DIRT"||active==="HOT")?"← Back to News":"← Back to Promotions",()=>{
+  const back=()=>{
    watched=null;watchError="";watching=false;render();
-  }));
+  };
+  if(watched&&publicResultsRenderer){
+   const destination=active==="BROADCASTS"?"Broadcasts":active==="OFFICIAL"||active==="DIRT"||active==="HOT"?"News":"Promotions";
+   publicResultsRenderer(root,watched,back,"← Back to "+destination);return;
+  }
+  activateWorkspaceRoot(root,"ppw-industry");
+  const section=el("section","ppw-public-results");
+  section.append(btn("← Back",back));
   if(watching)section.append(el("p","ppw-industry-muted","Opening completed results…"));
   if(watchError)section.append(el("p","ppw-alert ppw-error",watchError));
-  if(watched){
-   section.append(el("span","ppw-news-eyebrow","PUBLISHED WORLD RESULTS"),
-    el("h2","",watched.showName),
-    el("p","ppw-industry-muted",watched.promotionName+" · Year "+watched.year+
-     " / Week "+watched.week+" · Crowd "+Math.round(watched.crowdResponse)+"/100"),
-    el("p","ppw-industry-privacy",
-     "Completed outcomes only. Personal show reports and future creative remain private."));
-   for(const entry of watched.entries){
-    const card=el("article","ppw-public-result");
-    card.append(el("span","ppw-news-desk",
-     "CARD "+(entry.position+1)+" · "+(entry.type==="MATCH"?"MATCH":"ANGLE")),
-     el("strong","",entry.headline));
-    if(entry.programme)card.append(el("small","ppw-industry-muted",entry.programme));
-    if(entry.type==="MATCH"){
-     if(entry.winner)card.append(el("p","","WINNER · "+entry.winner));
-     card.append(el("small","ppw-industry-muted",
-      entry.outcome.replaceAll("_"," ").toLowerCase()+
-      (entry.ratingStars===null?"":" · ★ "+entry.ratingStars.toFixed(2)+" / 5")));
-    }else card.append(el("small","ppw-industry-muted",
-     entry.outcome==="HAPPENS"?"Aired as planned":
-     entry.outcome==="REFUSED"?"Did not take place":"Interrupted"));
-    section.append(card);
-   }
-  }
-  root.append(section);
+  root.replaceChildren(section);
  }
  let records:PromotionRecordView|null=null,recordsBusy=false,recordsError="";
  let recordsTab:"MY"|"WORLD"|"SEARCH"|"RIVALRY"="MY",division:"MEN"|"WOMEN"="MEN";
@@ -679,7 +667,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
        const row=el("div","ppw-industry-company-show");
        row.append(el("strong","",show.showName),el("small","",
         "Y"+show.year+" W"+show.week+
-        " · Crowd "+Math.round(show.crowdResponse)+"/100"));
+        (ownUnopened(show.promotionId,show.showId)?" · Results available":" · Crowd "+Math.round(show.crowdResponse)+"/100")));
        if(show.isYours&&port.openOwnResults)row.append(btn("Open Results",
         ()=>port.openOwnResults?.(show.showId)));
        else if((show.humanManaged||show.publicResults)&&port.publicResults)row.append(btn("Read Results",
@@ -961,9 +949,31 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    if(port.promoterRelations)section.append(relationsAction("Make a media play",true));
    if(newsError)section.append(el("p","ppw-alert ppw-error",newsError),
     btn("Retry",()=>void loadNews()));
-   if(official&&news?.awards.length){
-    const latest=news.awards[0]!;
-    const lead=news.awards.filter(a=>a.year===latest.year&&a.week===latest.week);
+   const upcomingResults=new Map<string,{name:string;year:number;week:number}>();
+   function conceal(promotionId:string,showId:string,name:string|null,year:number,week:number){
+    if(!ownUnopened(promotionId,showId))return false;
+    upcomingResults.set(showId,{name:name??"Your completed show",year,week});
+    return true;
+   }
+   const edition=news?{
+    ...news,
+    awards:news.awards.filter(award=>!conceal(award.promotionId,award.showId,award.showName,award.year,award.week)),
+    stories:news.stories.filter(story=>!conceal(story.promotionId,story.showId,story.showName,story.year,story.week)&&
+     !(story.sourceKind==="RATINGS"&&view?.broadcasts.some(show=>show.year===story.year&&show.week===story.week&&
+      ownUnopened(show.promotionId,show.showId)))),
+    voices:news.voices?.filter(voice=>!conceal(view!.ownPromotionId,voice.showId,voice.showName,voice.year,voice.week))??[]
+   }:null;
+   for(const [showId,show] of upcomingResults){
+    const preview=el("article","ppw-news-story ppw-news-unopened");
+    preview.dataset.newsYear=String(show.year);preview.dataset.newsWeek=String(show.week);
+    preview.append(el("h3","ppw-news-story-title",show.name),
+     el("p","ppw-industry-muted","Results available · Year "+show.year+" · Week "+show.week));
+    if(port.openOwnResults)preview.append(btn("Open show",()=>port.openOwnResults?.(showId)));
+    section.append(preview);
+   }
+   if(official&&edition?.awards.length){
+    const latest=edition.awards[0]!;
+    const lead=edition.awards.filter(a=>a.year===latest.year&&a.week===latest.week);
     const features=el("div","ppw-news-features");
     features.dataset.newsYear=String(latest.year);
     features.dataset.newsWeek=String(latest.week);
@@ -996,7 +1006,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     }
     section.append(features);
     // Internal award ordering stays in the resolver, not the reader's newsroom.
-    const history=news.awards.filter(a=>a.year!==latest.year||a.week!==latest.week);
+    const history=edition.awards.filter(a=>a.year!==latest.year||a.week!==latest.week);
     if(history.length){
      const archive=document.createElement("details");
      archive.className="ppw-news-history";
@@ -1014,10 +1024,10 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      section.append(archive);
     }
    }
-   if(official&&news?.voices?.length){
+   if(official&&edition?.voices?.length){
     const dispatch=el("section","ppw-news-voices");
     dispatch.append(el("span","ppw-news-eyebrow","THE PROMOTION / POST-SHOW DISPATCHES"));
-    for(const voice of news.voices??[]){
+    for(const voice of edition.voices??[]){
      const article=el("article","ppw-news-story ppw-news-voice");
      article.dataset.newsYear=String(voice.year);
      article.dataset.newsWeek=String(voice.week);
@@ -1034,14 +1044,14 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    }
    // A duplicated editorial source must not print the same certified article twice.
    const seenStories=new Set<string>();
-   const published=(news?.stories??[]).filter(s=>hot||s.desk===(official?"OFFICIAL":"DIRT"))
+   const published=(edition?.stories??[]).filter(s=>hot||s.desk===(official?"OFFICIAL":"DIRT"))
     .filter(story=>{
      const signature=[story.year,story.week,story.promotionId??story.promotionName,
       story.showId??"",story.title,story.summary].join("\\u001f");
      if(seenStories.has(signature))return false;
      seenStories.add(signature);return true;
     });
-   if(!hot&&!newsBusy&&!newsError&&!published.length&&(!official||!view.headlines.length))
+   if(!hot&&!newsBusy&&!newsError&&!upcomingResults.size&&!published.length&&(!official||!view.headlines.length))
     section.append(el("p","ppw-industry-empty",official?
      "No major certified headlines yet. The next completed World week will publish its highlights.":
      "No new rumours from the locker room this week. The next World Lock may give the wrestling press something to argue about."));
@@ -1051,7 +1061,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    for(const stories of [...editions.values()].reverse()){
     const fallbackThisEdition:string[]=[];
     const usedFanText=new Set<string>();
-    const features=weeklyEditorialAnchors(stories,news?.awards??[]);
+    const features=weeklyEditorialAnchors(stories,edition?.awards??[]);
     const featureIds=new Set(features.map(a=>a.story.id));
     const isFeatured=(s:typeof stories[number])=>hot||!official||featureIds.has(s.id);
     const first=features[0]?.story.id;
@@ -1059,7 +1069,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     const lead=ordered[0]?.id;let digest:HTMLElement|null=null;
     for(const story of ordered){
      const isFeature=isFeatured(story);
-     const wrestler=projectHotTagNewsWrestlerPost(story,news?.awards??[]);
+     const wrestler=projectHotTagNewsWrestlerPost(story,edition?.awards??[]);
      const broadcaster=projectHotTagBroadcasterPost(story);
      const item=isFeature?el("article","ppw-news-story"):document.createElement("details");
      const commentary=story.editorial?.commentary;
@@ -1230,8 +1240,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      section.append(item);
     }
    }
-   if(hot&&news&&!section.querySelector(".ppw-v22-hot-story"))section.append(el("p","ppw-industry-empty","No published fan reactions in this edition."));
-    arrangeNewsEditions(section,news,view,official);
+   if(hot&&edition&&!section.querySelector(".ppw-v22-hot-story"))section.append(el("p","ppw-industry-empty","No published fan reactions in this edition."));
+    arrangeNewsEditions(section,edition,view,official);
    root.append(section);
   }else{
    const section=el("section","ppw-industry-list");
@@ -1249,7 +1259,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      const brand=promotionBrand(show.promotionName);const crest=el("span","ppw-industry-company-crest",brand.mark);crest.setAttribute("aria-hidden","true");
      if(fictionalPromotionLogoSources[brand.key]){const logo=createPromotionLogo(brand.key,90);if(logo){logo.loading="eager";logo.onload=()=>{crest.replaceChildren(logo);crest.classList.add("ppw-industry-company-crest-img");};crest.append(logo);}}
      const identity=el("div","ppw-v22-broadcast-identity");
-     identity.append(el("strong","",show.showName),el("small","ppw-industry-muted",brand.mark+" · "+(show.bookingClass==="PREMIUM"?"PPV · no TV rating":show.audienceFormat==="TV"&&typeof show.householdRating==="number"?"TV · "+formatTvRating(show.householdRating)+" rating":"Regular · Crowd "+Math.round(show.crowdResponse)+"/100")));
+     const unopened=ownUnopened(show.promotionId,show.showId);
+     identity.append(el("strong","",show.showName),el("small","ppw-industry-muted",brand.mark+" · "+(unopened?"Results available":show.bookingClass==="PREMIUM"?"PPV · no TV rating":show.audienceFormat==="TV"&&typeof show.householdRating==="number"?"TV · "+formatTvRating(show.householdRating)+" rating":"Regular · Crowd "+Math.round(show.crowdResponse)+"/100")));
      card.append(crest,identity);
     if(show.isYours&&port.openOwnResults){const report=btn("Report",()=>port.openOwnResults?.(show.showId));report.setAttribute("aria-label","Open Results · "+show.showName);card.append(report);}
     else if((show.humanManaged||show.publicResults)&&port.publicResults){const report=btn("Report",()=>void readRivalResult(show.promotionId,show.showId));report.setAttribute("aria-label","Read Results · "+show.showName);card.append(report);}

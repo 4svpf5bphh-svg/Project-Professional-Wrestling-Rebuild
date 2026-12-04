@@ -704,3 +704,16 @@ html[data-ppw-screen=backstage] #game .ppw-messenger-profile .ppw-gimmick-choice
 html[data-ppw-screen=backstage] #game .ppw-gimmick-pitch-controls>strong{color:#edf6ff}
 html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread) .ppw-backstage-phone-header{top:env(safe-area-inset-top)}
 html[data-ppw-screen=backstage] #game :is(.ppw-persona-chat,.ppw-backstage-world-thread){background-clip:padding-box}
+
+#game .ppw-backstage-people{min-width:0;padding:0 2px 14px}
+#game .ppw-people-list{max-height:none;overflow:visible}
+#game .ppw-people-list .ppw-directory-person{display:flex;align-items:center;gap:10px;
+ min-height:52px!important;width:100%;text-align:left;
+ background:#142839!important;color:#f2f8ff!important;border:1px solid #375268!important}
+#game .ppw-people-list .ppw-directory-person:active{background:#21465a!important}
+#game .ppw-people-list .ppw-directory-person strong{color:#f2f8ff!important}
+#game .ppw-people-list .ppw-backstage-contact-copy{min-width:0;overflow-wrap:anywhere}
+#game .ppw-people-list small{line-height:1.4;color:#baccdc!important}
+#game .ppw-backstage-people input{font-size:16px}
+#game .ppw-people-staff-thread .ppw-backstage-phone-header{align-items:center;gap:8px}
+#game .ppw-people-thread-empty{padding:10px}

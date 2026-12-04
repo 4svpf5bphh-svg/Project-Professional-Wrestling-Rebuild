@@ -202,8 +202,8 @@ test("signed PPV posters stay scoped and optional through booking, cleanup and c
    const purchased=results.locator(".ppw-results-event-poster [data-poster='inferno']");
    await expect(purchased).toBeVisible();
    await expect(results.locator(".ppw-custom-poster-stage")).toBeHidden();
-   await button(page,"View full results").click();
-   await expect(results.locator(".ppw-result-verdict")).toContainText("Will Ospreay");
+   await button(page,"View full show").click();
+   await expect(results.locator(".ppw-result-competitor[data-winner]")).toContainText("Will Ospreay");
    failRead=false;
    await page.reload();
    const rendered=results.getByRole("img",{name:"The Lottery poster",exact:true});
@@ -222,12 +222,12 @@ test("signed PPV posters stay scoped and optional through booking, cleanup and c
     }
     await page.setViewportSize({width:390,height:844});
    }
-   const beforeReplay=reads;
-   await button(page,"Replay Ringside").click();
+   const beforeDetails=reads;
+   await button(page,"After the Bell").click();
+   await button(page,"Full show").click();
    await expect(rendered).toBeVisible();
-   await button(page,"Experience Ringside").click();
-   expect(reads).toBe(beforeReplay);
-   await expect(results.locator(".ppw-result-verdict")).toContainText("Will Ospreay");
+   expect(reads).toBe(beforeDetails);
+   await expect(results.locator(".ppw-result-competitor[data-winner]")).toContainText("Will Ospreay");
    expect((await poster("remove",await change())).status()).toBe(409);
    expect((await page.request.get(imageUrl(finalId))).status()).toBe(200);
    expect((await rival.request.get(imageUrl(finalId,rivalPromotionId))).status()).toBe(404);

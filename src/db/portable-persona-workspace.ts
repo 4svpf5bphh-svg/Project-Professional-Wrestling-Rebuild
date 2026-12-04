@@ -1,3 +1,5 @@
+import {worldStaff,type StaffRole} from "../domain/world-staff.js";
+import {staffAlumnusSql} from "../domain/alumni-staff-catalog.js";
 import {careerAmbitionNotes,wrestlerCareerAmbition,wrestlerPersonality,wrestlerTraits,
  wrestlerTraitLabels} from "../domain/wrestler-personality.js";
 import {plannedPromiseBookingSql,promisedTitleFocusSql,titlePromiseTargetSql} from "./backstage-promise-sql.js";
@@ -10,7 +12,7 @@ import {weekDateRangeSql} from "./week-date-sql.js";
  * wrestler's negotiated PPW career history.
  */
 import {withSqlClient} from "./postgres.js";
-import {readWorldMail} from "./backstage-world-mail.js";
+import {readWorldMail,type WorldMail} from "./backstage-world-mail.js";
 import type {TransactionPool} from "./transaction.js";
 import type {BackstageDecision,BackstageKind} from "../domain/backstage-conversations.js";
 import type {BackstageManagementContext} from "../domain/backstage-management-context.js";
@@ -23,21 +25,40 @@ export interface PersonaScope{
 export async function readPortablePersonaWorkspace(pool:TransactionPool,s:PersonaScope){
  return withSqlClient(pool,async tx=>{
   const owns=await tx.query<{year:number;week:number;revision:string|number;
-   booking_open:boolean}>([
+   booking_open:boolean;seed:string;
+   staff_contacts:{staffId:string;role:StaffRole;name:string|null;legacy:boolean}[]}>([
    "SELECT w.year,w.week,w.revision,(w.phase='OPEN' AND",
-   "w.next_lock_at>clock_timestamp()) AS booking_open",
+   "w.next_lock_at>clock_timestamp()) AS booking_open,w.seed::text AS seed,",
+   `CASE WHEN $4::boolean THEN COALESCE((SELECT jsonb_agg(jsonb_build_object(
+    'staffId',e.staff_id,'role',e.role,'name',coalesce(alias.alias,
+     ${staffAlumnusSql("e")}->>'name'),'legacy',legacy.staff_id IS NOT NULL) ORDER BY e.role)
+    FROM ppw_staff_employments e
+    LEFT JOIN ppw_staff_legacy_identities legacy ON legacy.world_id=e.world_id AND legacy.staff_id=e.staff_id
+    LEFT JOIN ppw_kp_staff_aliases alias ON alias.world_id=e.world_id AND alias.promotion_id=e.promotion_id
+     AND alias.staff_id=e.staff_id AND alias.player_id=$3
+    WHERE e.world_id=w.world_id AND e.promotion_id=$2 AND e.status='ACTIVE'
+     AND (w.year-1)*52+w.week-1 BETWEEN e.start_week_index AND e.expires_week_index
+   ),'[]'::jsonb) ELSE '[]'::jsonb END AS staff_contacts`,
    "FROM ppw_worlds w JOIN ppw_promotion_controls c ON c.world_id=w.world_id",
    "JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id",
    "JOIN ppw_promotions p ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id",
    "WHERE w.world_id=$1 AND c.promotion_id=$2 AND c.player_id=$3",
    "AND c.active AND m.status='ACTIVE' AND p.lifecycle='ACTIVE'"
-  ].join(" "),[s.worldId,s.promotionId,s.playerId]);
+  ].join(" "),[s.worldId,s.promotionId,s.playerId,s.inboxOnly===true]);
   if(owns.length!==1)throw new Error("Portable identity access denied");
   const now=(owns[0]!.year-1)*52+owns[0]!.week-1;
   // Company mail is a bounded inbox-only read. Opening a specific wrestler
   // should not repeat it or inflate the existing private-thread SQL budget.
   const worldMessages=s.inboxOnly?await readWorldMail(tx,s):[];
-  const mailPayload=worldMessages.length?{worldMessages}:{};
+  const staff=owns[0]!.staff_contacts;
+  const staffNames=staff.length?new Map(worldStaff(owns[0]!.seed,
+   staff.filter(entry=>entry.legacy).map(entry=>entry.staffId)).map(entry=>[entry.staffId,entry.name])):null;
+  const staffContacts=staff.flatMap(entry=>{
+   const name=entry.name??staffNames?.get(entry.staffId);
+   return name?[{staffId:entry.staffId,role:entry.role,name}]:[];
+  });
+  const mailPayload:{worldMessages?:WorldMail[];staffContacts?:typeof staffContacts}=
+   s.inboxOnly?{worldMessages,staffContacts}:{};
   // One bounded roster read: currently signed wrestlers and a private,
   // read-only history for the latest 50 departed conversation contacts.
   const roster=await tx.query<{person_id:string;name:string;

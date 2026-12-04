@@ -23,6 +23,7 @@ export type WorldMailKind="NETWORK"|"STAFF"|"SCOUT"|"FREE_AGENT"|"LOCKER_ROOM"|"
 export type WorldMailAction="COMMERCIALS"|"CONTRACTS"|"PROGRAMMES"|"STAFF"|"MARKET";
 export interface WorldMail{
  id:string;kind:WorldMailKind;sender:string;subject:string;body:string;
+ senderStaffId?:string;
  action:WorldMailAction;createdWeekIndex:number;read:boolean;
  canRespond?:boolean;contentConcern?:boolean;storyChapter?:boolean;adviceProgrammeId?:string;
  storyProgrammeId?:string;storySource?:{
@@ -886,6 +887,7 @@ function decode(rows:readonly MailRow[]):WorldMail[]{
    sender:r.kind==="CURVEBALL"?r.sender_name??"Front Office":
     r.kind==="FREE_AGENT"||r.kind==="LOCKER_ROOM"?r.sender_name!:
     network??catalogue.get(r.sender_key)??(r.kind==="NETWORK"?"Your broadcaster":"Staff Office"),
+   ...(r.kind==="STAFF"||r.kind==="SCOUT"?{senderStaffId:r.sender_key}:{}),
    subject:r.subject,body:r.kind==="STAFF"&&staffProfiles.has(r.sender_key)?
     staffAlertVoice(staffProfiles.get(r.sender_key)!,r.subject,r.body):r.body,
    action:r.action,
