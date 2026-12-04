@@ -116,13 +116,16 @@ export function drawLegendAlbum(
  const mast=el("header","ppw-legend-mast ppw-collection-mast");
  const hero=el("section","ppw-v22-collection-hero");
  const collectionTitle=el("h1","","My");collectionTitle.append(document.createElement("br"),document.createTextNode("Collection"));
- hero.append(el("span","ppw-legend-kicker","THE PPW LEGACY SERIES"),collectionTitle,el("p","","Wrestling history, one card at a time."),el("small","","◆ FOUR TIERS"));
+ hero.append(el("span","ppw-legend-kicker","THE PPW LEGACY SERIES"),collectionTitle,el("p","","Wrestling history, one card at a time."));
  const fan=el("div","ppw-v22-collection-fan");fan.setAttribute("aria-hidden","true");
  for(const item of view.entries.filter(x=>x.collected&&x.unlocked&&x.cardAsset).slice(0,3)){const art=cardGraphic(item);if(art)fan.append(art);}
  hero.append(fan);mast.append(hero);
  const links=historyTabs("collection",true);
  links.querySelector('a[href="#/industry/legends"]')?.setAttribute("aria-label","Explore Legends Vault");
- mast.append(links);target.append(mast);
+ const history=el("a","hi-chip","World Records") as HTMLAnchorElement;
+ history.href="#/records";history.setAttribute("aria-label","World Record Book");
+ links.append(history);
+ target.append(mast);
  const owned=view.entries.filter(x=>x.collected);
  const cabinet=el("section","ppw-legend-collection ppw-album");
  // The page title above is the heading; don't duplicate it in the cabinet.
@@ -285,7 +288,7 @@ export function drawLegendAlbum(
     button("Next page",()=>{sheet++;save();renderPage();},sheet===pageCount-1));
   }
  }
- cabinet.append(highlights,metrics,tierStrip,pageTabs,tools,counts,grid,paging);
+ cabinet.append(highlights,links,metrics,tierStrip,pageTabs,tools,counts,grid,paging);
  renderPage();target.append(cabinet);
  showLegendCardViewer(view,actions,expandedCard);
 }

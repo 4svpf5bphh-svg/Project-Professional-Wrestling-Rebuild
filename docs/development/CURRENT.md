@@ -10,6 +10,8 @@ LW4.1, LW4.2, LW4.4 and LW4.5 are implemented and signed-tested. Both 156-week d
 
 Use the exact head and integrated hosted check shown on draft PR #166 for the ChatGPT and owner handover. The assignment checklist, calibration data and signed mobile captures are linked below. Owner review and any release require explicit approval. [Draft PR #166](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/166) · [Assignment checklist](living-world/03-player-experience.md) · [Verification data](living-world/evidence/a3-verification.json)
 
+Hosted run 47353734919 failed authenticated browser smoke (478 passed, 25 scoped skips, four failures); later hosted gates did not execute. ChatGPT source-level correction places owned highlights before rewards navigation, restores direct World Records link, compacts the Collection hero, and aligns the Quick Book assertion with the existing explicit UNSAVED state and copy while retaining its no-write assertion. Corrective checkpoint awaits exact hosted verification; do not claim it passed until confirmed. If CI still fails, reproduce affected specs and fix root causes with existing assertions intact. Reuse accepted local long-run evidence unless settlement changes.
+
 LW4.3 awaits authorisation or confirmation of a private store. [Options and capacity](living-world/PPV-POSTER-STORAGE.md)
 
 ## Carry-forward evidence and limits

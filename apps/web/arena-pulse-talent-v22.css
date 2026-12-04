@@ -276,3 +276,18 @@ body>.ppw-profile-overlay.ppw-wrestler-profile{background:radial-gradient(ellips
 }
 #game .ppw-v22-collection-hero .ppw-v22-collection-fan{width:39%;right:7px}
 #game .ppw-v22-collection-hero .ppw-v22-collection-fan img{max-width:75%}
+
+/* Collection: put owned art before the complete rewards navigation, without
+   removing destinations or shrinking the accessible target sizes. */
+#game .ppw-collection-mast{padding-bottom:0;gap:0}
+#game .ppw-collection-mast .ppw-v22-collection-hero{
+ min-height:150px;box-sizing:border-box;padding-block:10px;justify-content:center;gap:5px
+}
+#game .ppw-collection-mast .ppw-v22-collection-hero h1{margin:4px 0!important}
+#game .ppw-collection-mast .ppw-v22-collection-fan{top:12px;height:112px}
+#game .ppw-collection .ppw-album{padding-top:6px!important}
+@media(max-width:360px){
+ #game .ppw-collection-mast .ppw-v22-collection-hero{min-height:128px;padding-block:8px}
+ #game .ppw-collection-mast .ppw-v22-collection-fan{top:7px;height:100px}
+ #game .ppw-collection-mast .ppw-v22-collection-fan img{max-height:105px}
+}

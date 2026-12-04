@@ -370,6 +370,6 @@ test("an explicit programme creative choice opens an unsaved, editable matching 
  await expect(dialog.locator(".ppw-angle-type-tiles")
   .getByRole("button",{name:"Attack",exact:true})).toHaveAttribute("aria-pressed","true");
  await dialog.getByRole("button",{name:"Continue · Select wrestlers"}).click();
- await expect(page.getByText("Edits not saved")).toBeVisible();
+ await expect(page.locator('.ppw-card-status-line[data-state="UNSAVED"]')).toContainText("Unsaved changes");
  expect(methods).toEqual(["programmes","planner","load"]); // no write before save
 });
