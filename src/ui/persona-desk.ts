@@ -14,7 +14,7 @@ import {BACKSTAGE_CHOICES,BACKSTAGE_LABELS,backstageManagerReply,backstageMessag
 import type {WorldMail,WorldMailAction} from "../db/backstage-world-mail.js";
 import type {StaffConsultation} from "../domain/staff-consultation.js";
 import type {PromiseBookingFocus} from "../domain/backstage-booking-commitment.js";
-import {backstageCurveballChoices} from "../domain/backstage-curveballs.js";
+import {backstageCurveballChoices,type BackstageCurveballResponse} from "../domain/backstage-curveballs.js";
 import {staffDebateReaction} from "../domain/backstage-staff-dialogue.js";
 import {STORY_FOLLOW_UPS,type StoryFollowUpChoice}
  from "../domain/programme-story-follow-up.js";
@@ -24,7 +24,7 @@ export interface PersonaDeskPort{
  consultStaff?():Promise<StaffConsultation>;
  markRead(personId:string):Promise<{readCount:number}>;
  markWorldRead?(mailId:string):Promise<{readCount:number}>;
- respondCurveball?(input:{mailId:string;decision:"COMMIT"|"PASS";requestId:string;expectedRevision:number}):
+ respondCurveball?(input:{mailId:string;decision:BackstageCurveballResponse;requestId:string;expectedRevision:number}):
   Promise<{status:string;revision:number;result?:{mailId:string;status:"COMMITTED"|"DECLINED";dueWeekIndex:number}}>;
  respondNetwork?(input:{mailId:string;decision:"COMMIT_RECOVERY"|"COMMIT_STANDARDS"|"STAND_FIRM";
   requestId:string;expectedRevision:number}):Promise<{status:string;revision:number;
@@ -261,7 +261,7 @@ export function mountPersonaDesk(root:HTMLElement,
     if(pane==="WORLD_THREAD"&&selectedWorldMailId===mailId)render();}
   }catch(e){error=e instanceof Error?e.message:"Could not mark message read";render();}
  }
- async function answerCurveball(mailId:string,decision:"COMMIT"|"PASS"){
+ async function answerCurveball(mailId:string,decision:BackstageCurveballResponse){
   if(!view||loading||!port.respondCurveball||view.worldRevision===null)return;
   const same=pendingCurveball?.mailId===mailId&&pendingCurveball.decision===decision;
   const reply=same?pendingCurveball!:{mailId,decision,requestId:crypto.randomUUID(),
@@ -274,7 +274,7 @@ export function mountPersonaDesk(root:HTMLElement,
     throw new Error("The World changed. Reopen Backstage to check the decision.");
    const update=(messages:WorldMail[]|undefined)=>(messages??[]).map(mail=>
     mail.id===mailId&&mail.curveball?{...mail,curveball:{...mail.curveball,
-     status:receipt.status,canRespond:false}}:mail);
+     status:receipt.status,response:decision,canRespond:false}}:mail);
    view={...view,worldRevision:applied.revision,worldMessages:update(view.worldMessages)};
    if(inboxWorldMessages!==null)inboxWorldMessages=update(inboxWorldMessages);
    inboxWorldRevision=applied.revision;
@@ -586,6 +586,9 @@ export function mountPersonaDesk(root:HTMLElement,
    if(mail.curveball){
     const detail=mail.curveball,choice=backstageCurveballChoices[detail.kind];
     const prompt=el("section","ppw-backstage-chapter ppw-backstage-curveball");
+    const filming=detail.kind==="MEDIA_APPEARANCE";
+    const sponsor=detail.offeredAmount!=null;
+    const tension=detail.kind==="TENSION";
     const status={PENDING:"Reply by ",COMMITTED:"Deliver by ",DECLINED:"Passed",
      DELIVERED:"Delivered on a certified show",MISSED:"Delivery window closed",
      EXPIRED:"Reply window closed"}[detail.status];
@@ -595,11 +598,18 @@ export function mountPersonaDesk(root:HTMLElement,
      incident&&detail.status==="COMMITTED"?"Current-week absence confirmed":
      incident&&detail.status==="DELIVERED"?"Absence covered":
      incident&&["MISSED","EXPIRED"].includes(detail.status)?"Incident window closed":
+     filming&&detail.status==="DELIVERED"?"Media appearance delivered":
+     filming&&detail.status==="COMMITTED"&&detail.response==="COMMIT"?"Outside shoot confirmed · unavailable this week":
      status+(detail.status==="PENDING"||detail.status==="COMMITTED"?managementWeek(detail.dueWeekIndex):"");
     prompt.append(el("strong","",receipt));
-    if(detail.status==="PENDING"||detail.status==="COMMITTED")prompt.append(el("p","",choice.terms));
+    if(detail.status==="PENDING"||detail.status==="COMMITTED")prompt.append(el("p","",sponsor?
+     "A qualifying branded TV spot earns $"+detail.offeredAmount!.toLocaleString("en-GB")+
+     " at 68 crowd response and costs 0.8 home-market loyalty. A lighter integration pays half at 58 crowd response and preserves loyalty.":
+     choice.terms+(tension?" Or give both an appearance on the same show without putting them in a match together.":"")));
     if(detail.canRespond&&port.respondCurveball){
      prompt.append(button(choice.label,()=>void answerCurveball(mail.id,"COMMIT"),loading));
+     if(filming||sponsor||tension)prompt.append(button(filming?"Offer an in-house interview":tension?"Give them separate outings":"Negotiate lighter integration",
+      ()=>void answerCurveball(mail.id,"NEGOTIATE"),loading));
      if(detail.kind!=="TRAVEL")prompt.append(button(detail.kind==="WELLNESS"?
       "Fine $"+(detail.fineAmount??0)+" instead":"Pass",()=>void answerCurveball(mail.id,"PASS"),loading));
     }

@@ -495,7 +495,7 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
   chosen.push(p,opponent);
   return true;
  };
- if(ia&&(incident?.kind==="CHANT"||incident?.kind==="MIC_BREAKOUT"||incident?.kind==="HEEL_BUZZ"))
+ if(ia&&(incident?.kind==="CHANT"||incident?.kind==="MIC_BREAKOUT"||incident?.kind==="HEEL_BUZZ"||incident?.kind==="MEDIA_APPEARANCE"))
   reservePair(ia);
  if(room!==Infinity&&!chosen.length&&!rotationOrder.some(p=>reservePair(p))){
   // Honor the scheduled show with the lowest-cost legal pair when even
@@ -727,14 +727,14 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
   }
  }
  const booked=matches.flatMap(m=>m.participants);
- const mic=incident?.kind==="CHANT"||incident?.kind==="MIC_BREAKOUT"||incident?.kind==="HEEL_BUZZ";
+ const mic=incident?.kind==="CHANT"||incident?.kind==="MIC_BREAKOUT"||incident?.kind==="HEEL_BUZZ"||incident?.kind==="MEDIA_APPEARANCE";
  const sponsor=incident?.kind==="SPONSOR_OFFER"||incident?.kind==="SPONSOR_CONFLICT";
  // Follow-up only uses existing cast; a canonical story angle takes priority.
  const actor=!angle?(mic?booked.find(p=>p.personId===incident?.personId):
   sponsor?[...booked].sort((a,b)=>byId.get(b.personId)!.presentation-byId.get(a.personId)!.presentation||
    a.personId.localeCompare(b.personId,"en"))[0]:undefined):undefined;
  const incidentPromo=actor?buildBookedSegmentPayload({
-  slotId:"ai-curveball-promo",position:Math.max(0,matches.length-1),kind:"PROMO",
+  slotId:"ai-curveball-promo",position:Math.max(0,matches.length-1),kind:incident?.kind==="MEDIA_APPEARANCE"?"INTERVIEW":"PROMO",
   actorIds:[actor.personId],targetIds:[],outcome:"HAPPENS",durationMinutes:3},[actor]):undefined;
  return {status:"READY",schedule,matches,...(angle?{angle}:{}),...(incidentPromo?{incidentPromo}:{})};
 }

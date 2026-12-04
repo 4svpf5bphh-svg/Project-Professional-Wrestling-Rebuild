@@ -171,7 +171,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="markBackstageWorldRead")return markBackstageWorldMailReadAsActor(context,
   worldId,promotionId,id("mailId"));
  if(method==="respondBackstageCurveball"){
-  if(p.decision!=="COMMIT"&&p.decision!=="PASS")throw new Error("Invalid curveball reply");
+  if(p.decision!=="COMMIT"&&p.decision!=="PASS"&&p.decision!=="NEGOTIATE")throw new Error("Invalid curveball reply");
   if(!Number.isSafeInteger(p.expectedRevision)||Number(p.expectedRevision)<0)
    throw new Error("Invalid World revision");
   return replyToBackstageCurveballAsActor(context,{worldId,promotionId,mailId:id("mailId"),

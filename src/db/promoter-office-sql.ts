@@ -101,7 +101,7 @@ export const promoterOfficeSql=`
      'status',booking.status,'kind',booking.kind) END)
    FROM (
     SELECT r.world_id,r.promotion_id,r.request_id,r.person_id,r.decision,r.status,
-     r.responded_week_index,r.due_week_index,r.promised_championship_id,r.source_contract_id,r.promised_role
+     r.responded_week_index,r.due_week_index,r.promised_championship_id,r.source_contract_id,r.promised_role,r.management_context
     FROM ppw_backstage_requests r
     WHERE r.world_id=w.world_id AND r.promotion_id=owned.promotion_id AND r.status='PROMISED'
      AND r.due_week_index BETWEEN ${now} AND ${now}+5

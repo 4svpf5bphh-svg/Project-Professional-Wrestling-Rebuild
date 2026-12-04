@@ -188,12 +188,18 @@ test("signed Behind the Curtain managers follow a promise, launch a persona and 
    const curveball=await call(crown,"backstage",{inboxOnly:true});
    const sponsor=curveball.worldMessages.find((message:{curveball?:{kind:string}})=>message.curveball?.kind.startsWith("SPONSOR"));
    expect(sponsor?.curveball.status).toBe("PENDING");
+   const [offer]=await read<{amount:number}>(`SELECT least(7500,greatest(175,
+    round(deal.agreed_income*.045+e.gate_revenue*.006)))::integer AS amount
+    FROM ppw_show_economics e JOIN ppw_commercial_deals deal USING(world_id,promotion_id)
+    WHERE e.world_id=$1 AND e.show_id=$2 AND deal.deal_id='local-sponsor'`,[worldId,sponsorSource!.id]);
+   expect(sponsor.curveball.offeredAmount).toBe(offer?.amount);
    await open("backstage");await page.reload();
    await Promise.all([
     page.waitForResponse(response=>response.url().endsWith("/api/card")&&
      response.request().postDataJSON()?.method==="markBackstageWorldRead"),
     page.getByRole("button",{name:new RegExp(sponsor.subject)}).click(),
    ]);
+   await expect(page.getByRole("button",{name:"Negotiate lighter integration",exact:true})).toBeVisible();
    await capture("curveball",".ppw-backstage-world-thread");
    await page.getByRole("button",{name:/Commit a TV promo|Offer a stronger TV spot/}).press("Enter");
    await expect(page.getByText(/Deliver by/)).toBeVisible();
@@ -210,10 +216,10 @@ test("signed Behind the Curtain managers follow a promise, launch a persona and 
    ]);
    await book(crown,"the-lottery",[bout("premium-women",[["iyo-sky"],["asuka"]])]);
    await advance(2);
-   const credit=await read(`SELECT payload->>'amount' AS amount,payload->>'showId' AS show_id
+   const credit=await read(`SELECT payload->>'amount' AS amount,payload->>'showId' AS show_id,payload->>'loyaltyCost' AS loyalty_cost
     FROM ppw_ledger_events WHERE world_id=$1 AND event_type='COMMERCIAL_PERFORMANCE_BONUS'
     AND payload->>'promotionId'=$2 AND payload ? 'curveballId'`,[worldId,promotionId]);
-   expect(credit).toEqual([{amount:"750",show_id:"tv-2"}]);
+   expect(credit).toEqual([{amount:String(offer!.amount),show_id:"tv-2",loyalty_cost:"0.8"}]);
    const state=await call(crown,"stables");
    expect(state.stables.find((stable:{stableId:string})=>stable.stableId===ids[0])).toMatchObject({tensionWeeks:2,canStartCivilWar:true});
    const civilWar=(await mutate(crown,"startProgramme",startWar)).programmeId;
