@@ -21,6 +21,7 @@ import {isBookableMatchFinish,isNoWinnerMatchFinish,type MatchFinish} from "../s
 import {normalizeMatchStyle,defaultMatchStyleForIntent} from "../simulation/legacy/match-style.js";
 import type {ProgrammePayoff} from "../domain/programme-finales.js";
 import type {AudienceProfile,AudienceTalent} from "../domain/audience-reaction.js";
+import {industryEraAudience} from "../domain/industry-era.js";
 import {crowdFollowingSql} from "./crowd-following.js";
 import {readMatchStipulation,permittedStipulationFinishes,stipulationScoringFinish,
  stipulationInjuryRisk,stipulationMinimumMinutes,type MatchStipulation} from "../domain/match-stipulations.js";
@@ -804,7 +805,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
       return payload.titleOpportunityDefence===true&&typeof payload.titleOpportunityId==="string"?
        [{id:payload.titleOpportunityId,slotId:slot.slot_id,people:layouts[index]!.participants.map(p=>p.personId)}]:[];
     });
-    const audienceProfile=show.audience_profile?{...show.audience_profile,
+    const audienceProfile=show.audience_profile?{...show.audience_profile,eraTaste:industryEraAudience(worldSeed,thisWeek),
      ...(show.house_style?{style:effectiveHouseStyle(show.house_style,thisWeek)}:{}),
      ...(show.booking_philosophy?{philosophy:show.booking_philosophy}:{})}:null;
     const audienceMatches=audienceProfile?pacingCard.map((match,i)=>{

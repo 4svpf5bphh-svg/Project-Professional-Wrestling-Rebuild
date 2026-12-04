@@ -49,6 +49,22 @@ test("serious injury to scripted winner forces legitimate referee stoppage and o
   assert.equal(stopped.plannedFinish,"CLEAN_PIN");
   assert.ok(stopped.injuries.every(i=>i.weeksOut>=1&&i.weeksOut<=18));
 });
+
+test("rested standard bookings have fewer injuries and prolonged absences than overloaded matches",()=>{
+ const run=(setup:Partial<InjuryResolutionInput>)=>{
+  const results=Array.from({length:4096},(_,i)=>previewArchivedInjuryStoppage({
+   ...base,...setup,matchId:"exposure:"+i,injuryRateMultiplier:1,
+  }).injuries).flat();
+  return {incidents:results.length,long:results.filter(injury=>injury.weeksOut>=4).length,
+   longest:Math.max(0,...results.map(injury=>injury.weeksOut))};
+ };
+ const rested=run({people:[safe,safe],intent:"COMPETITIVE",plannedLengthMinutes:10});
+ const overloaded=run({people:[injured,injured]});
+ assert.ok(rested.incidents>0);
+ assert.ok(overloaded.incidents>rested.incidents*3);
+ assert.ok(overloaded.long>rested.long);
+ assert.ok(overloaded.longest>=10&&overloaded.longest<=24);
+});
 test("injury to loser, or manageable minor/moderate injury, preserves scripted finish",()=>{
   const loserInjury=findOutcome(r=>r.injuries.some(i=>i.personId==="opponent") &&
     !r.injuryStoppage);

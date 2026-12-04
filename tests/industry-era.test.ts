@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {industryEraAt,industryEraDemand,upcomingIndustryEra,type EraMatch} from "../src/domain/industry-era.js";
+import {industryEraAt,industryEraAudience,industryEraDemand,upcomingIndustryEra,type EraMatch} from "../src/domain/industry-era.js";
+import {reactToShowCard} from "../src/domain/audience-reaction.js";
 
 test("Industry eras announce a full quarter ahead, recur deterministically and cover all four tastes",()=>{
  for(const seed of [8213,20261019,4129,"independent"]){
@@ -13,6 +14,19 @@ test("Industry eras announce a full quarter ahead, recur deterministically and c
   assert.deepEqual(industryEraAt(seed,104),eras[1]);
   assert.deepEqual(industryEraAt(seed,155_999_999),industryEraAt(seed,155_999_999));
  }
+});
+
+test("era taste blends in over a quarter and modestly changes the same local card",()=>{
+ const seed=8213,current=industryEraAt(seed,104),prior=industryEraAt(seed,103);
+ assert.equal(industryEraAudience(seed,104)[prior.trend],.18);
+ assert.equal(industryEraAudience(seed,117)[current.trend],.18);
+ const middle=industryEraAudience(seed,110);
+ assert.ok(middle[prior.trend]!>middle[current.trend]!);
+ const profile={interest:78,loyalty:55,home:true,risk:25,workrate:70,stars:30};
+ const beats=[{kind:"MATCH" as const,crowd:68,position:0,technical:95,spectacle:15,story:65,strength:34}];
+ const baseline=reactToShowCard(profile,beats)[0]!.crowd;
+ const season=reactToShowCard({...profile,eraTaste:industryEraAudience(seed,117)},beats)[0]!.crowd;
+ assert.ok(Math.abs(season-baseline)>0&&Math.abs(season-baseline)<2);
 });
 
 test("A good stylistic fit moves demand a little, blends smoothly and has no permanent penalty",()=>{

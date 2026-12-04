@@ -9,7 +9,7 @@ import {scoreArchivedFieldBeforeInjuriesWithRng,type ScoredWrestler,
 import type {MatchIntent,MatchStyleProfile} from "./legacy/types.js";
 import {isNoWinnerMatchFinish,type MatchFinish} from "./legacy/match-finishes.js";
 import type {MatchStipulation} from "../domain/match-stipulations.js";
-import {findStoppageInjury,injuryStoppageScore,type InjuryResolutionPreview,type InjuryRecordPreview}
+import {findStoppageInjury,injuryStoppageScore,injurySeverity,injuryStrain,type InjuryResolutionPreview,type InjuryRecordPreview}
  from "./legacy/match-injuries.js";
 import {drawnMatchMomentumDelta,loserMomentumDelta,winnerMomentumDelta,winnerPopularityGain}
  from "./legacy/match-consequences.js";
@@ -81,19 +81,15 @@ export function simulateBookedTagMatch(input:TagSimulationInput){
   const p=people[index]!,personId=ids[index]!;
   const intentRisk=input.intent==="HIGH_RISK"?.006:
    input.intent==="EPIC"?.0024:input.intent==="TECHNICAL"?.0012:.0007;
+  const strain=injuryStrain(p,preliminary.actualLengthMinutes,input.style?.risk??
+   (input.intent==="HIGH_RISK"?82:input.intent==="EPIC"?61:35),(avgSafety+p.skills.safety)/2);
   const probability=input.injuryRateMultiplier===0?0:clamp((.0007+intentRisk+p.fatigue/18000+
    p.wear/22000+Math.max(0,70-avgSafety)/9000+
    Math.max(0,input.plannedLengthMinutes-15)/12000+
    (teamSize-2)*.00025)*
-   input.injuryRateMultiplier,.0002,.035);
+   input.injuryRateMultiplier*(1+strain*.65),.0002,.035);
   if(!rng.chance(probability))continue;
-  const roll=rng.next();
-  const severity=roll<.56?"MINOR":roll<.86?"MODERATE":
-   roll<.97?"MAJOR":"SEVERE";
-  const weeksOut=severity==="MINOR"?rng.int(1,2):
-   severity==="MODERATE"?rng.int(2,5):
-   severity==="MAJOR"?rng.int(5,10):rng.int(10,18);
-  injuries.push({personId,severity,weeksOut,probability});
+  injuries.push({personId,...injurySeverity(rng,strain),probability});
  }
  const plannedSide=layout.scriptedWinnerSide;
  const opponentSide=layout.sides.filter(x=>x.sideId!==plannedSide)

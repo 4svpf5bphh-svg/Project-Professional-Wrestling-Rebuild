@@ -650,3 +650,8 @@ Parent `9deb9dc7bdd1752ea8de7773fa546ee3b97380bf`. Private requests now include 
 ## 2026-12-04 — LW2.5 consequential Backstage opportunities
 
 Parent `2eedf2e9d78c14826f89b43e010acd66edaeed2f`. Sponsor offers now use certified gate and current terms. The full integration trades local loyalty for cash, and a lighter integration earns half. Optional outside media exchanges an eligible day of the wrestler’s availability for recognition, or uses a qualifying TV interview. Tag tension can be addressed by a certified night apart. Migration 0216 preserves prior amounts and deliveries. Fixed the LW2.4 Home promise projection to supply the named-pair context. Six focused PostgreSQL tests, typecheck, Vite build and one signed Backstage and Results journey passed. The signed show paid $860 with a 0.8 local loyalty cost. Next combined LW3 calibration.
+
+
+## 2026-12-04 — LW3 match, crowd and career tuning
+
+Parent `38fc453c72dd90c5ee9518b562d7534392eeb1a3`. Ratings keep quarter stars and the execution curve, giving actual match length and room engagement bounded weight across singles, teams and fields. Show flow includes a small opening carryover. Era fit blends with local taste during the announced transition. Medical strain combines physical reserve and match context with the existing base rate, and veteran ageing advances from saved age at the provisional 0.5-season rate. Typecheck, 53 focused unit/PostgreSQL cases and 12 targeted medical/career cases passed, with seven overlapping injury regressions. No migration. Next venue, demand and AI labour market before the combined seasonal pass.

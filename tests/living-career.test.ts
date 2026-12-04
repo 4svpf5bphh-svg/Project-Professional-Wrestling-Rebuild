@@ -72,6 +72,7 @@ test("small weekly age effects accumulate over five years for an established vet
   careerStage:"VETERAN" as const};
  let career:Parameters<typeof originalCareerWeek>[0]=veteran;
  for(let week=0;week<260;week++)career=originalCareerWeek(career,0,0).next;
+ assert.ok(Math.abs(career.biologicalAge-veteran.biologicalAge-2.5)<.001);
  assert.ok(career.skills.inRingQuality<veteran.skills.inRingQuality);
  assert.ok(career.skills.stamina<veteran.skills.stamina);
  assert.ok(career.skills.matchCraft>veteran.skills.matchCraft);

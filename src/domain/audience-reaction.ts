@@ -18,6 +18,7 @@ export interface AudienceResponse{
 export interface AudienceProfile{
  interest:number;loyalty:number;home:boolean;
  risk:number;workrate:number;stars:number;style?:HouseStyle;philosophy?:Philosophy|null;
+ eraTaste?:Partial<Record<AudienceTaste,number>>;
 }
 export interface AudienceTalent{
  id:string;popularity:number;recognition:number;stage:string|null;alignment:string|null;
@@ -55,10 +56,12 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
   STORIES:style.traditional/100,STARS:style.entertainment/100,
  }:{TECHNIQUE:.25,SPECTACLE:.25,STORIES:.25,STARS:.25};
  const influence=style?Math.min(.65,AUDIENCE_TASTES.reduce((n,key)=>n+Math.abs(shares[key]-.25),0)*.65):0;
+ const eraShare=Object.values(profile.eraTaste??{}).reduce((sum,share)=>sum+share,0);
  const weights=Object.fromEntries(AUDIENCE_TASTES.map(key=>[key,
-  (key===marketTaste?1-influence:0)+shares[key]*influence])) as Record<AudienceTaste,number>;
+  ((key===marketTaste?1-influence:0)+shares[key]*influence)*(1-eraShare)+(profile.eraTaste?.[key]??0)])) as Record<AudienceTaste,number>;
  const taste=AUDIENCE_TASTES.reduce((best,key)=>weights[key]>weights[best]?key:best,marketTaste);
  const ordered=[...beats].sort((a,b)=>a.position-b.position);
+ const opener=ordered[0]?.crowd??50;
  let intensity=0,previous:CrowdBeat|null=null;
  return ordered.map((beat,index)=>{
   const performersOnScreen=beat.talent??[];
@@ -91,7 +94,9 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
   const fatigue=!beat.certifiedPacing&&intensity>=2&&beat.spectacle>=67?Math.min(4,(intensity-1)*1.5):0;
   const lengthHold=beat.kind==="MATCH"&&(beat.duration??0)>25&&beat.crowd<60?
    Math.min(2,(beat.duration!-25)*.12):0;
-  const pacing=contrast-fatigue+(!beat.certifiedPacing&&index===0&&beat.crowd>=62?1:0);
+  const opening=index===0?clamp((opener-62)*.065,-.8,1.8):
+   index===1?clamp((opener-64)*.04,-.5,1):0;
+  const pacing=contrast-fatigue+opening;
   intensity=beat.spectacle>=67?intensity+1:0;
   previous=beat;
   const flatMainEvent=beat.mainEvent&&beat.crowd<54;

@@ -26,7 +26,7 @@ const stageFactor:Record<CareerStage,number>={
 const develop=(value:number,growth:number)=>
  roundSkill(clamp(value+growth*Math.max(.05,(100-value)/100),1,99));
 const WEEKS_PER_YEAR=52;
-const CAREER_TIME_FACTOR=.18;
+const CAREER_TIME_FACTOR=.5;
 const RETIREMENT_AGE=42;
 /** One application for an already-certified World week, preserving the original ordering:
  * skill improvement -> age/wear decline -> stage transition -> retirement chance.
