@@ -12,7 +12,9 @@ import {describeBookingCommitment} from "../domain/backstage-booking-commitment.
 import type {HomeCompletedShow,HomeUpcomingShow,PlayerWorldOverview} from "../db/player-world-overview.js";
 import type {OfficePromise} from "../db/promoter-office-sql.js";
 import {removeReadAttention} from "./attention-read-state.js";
+import {readRingsideProgress,type RingsideScope} from "./ringside-progress.js";
 export interface WorldHomePort{
+ ringsideScope?:RingsideScope;
  load():Promise<PlayerWorldOverview|null>;
  setSharedDarkWeek?(input:{targetPromotionId:string;approve:boolean;requestId:string;expectedRevision:number}):Promise<unknown>;
  /** Only enabled for the selected private preview operator. Never on a timer. */
@@ -334,7 +336,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   }
 
   const recap=promotion.weeklyRecap;
-  const recapScope=JSON.stringify([world.id,promotion.id]);
+  const recapScope=JSON.stringify([world.id,port.ringsideScope?.playerId??promotion.id,promotion.id]);
   if(recap&&!weeklyRecapDismissed(recapScope,recap)){
    const priority=officeActions[0];
    const next=priority?.action??{
@@ -421,6 +423,13 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   war.setAttribute("aria-label","Open Ratings War");
   war.append(v22Label("Ratings war",true));
   const comparison=promotion.competition;
+  const ownBroadcast=comparison?.ownLatestShow;
+  const latestTv=ownBroadcast&&promotion.latestShows?.find(show=>show.bookingClass!=="PREMIUM"&&
+   show.year===ownBroadcast.year&&show.week===ownBroadcast.week&&show.showName===ownBroadcast.showName);
+  const ratingsRevealed=latestTv&&readRingsideProgress(port.ringsideScope,latestTv.showId).full;
+  if(!ratingsRevealed){
+   war.append(el("div","sub",ownBroadcast?"Open Ratings War to see broadcast results":"Awaiting broadcast"));
+  }else{
   const value=(rating:number|null|undefined)=>typeof rating==="number"&&Number.isFinite(rating)?rating.toFixed(2):"—";
   const own=value(comparison?.ownLatestShow?.tvRating),other=value(comparison?.rivalLatestShow?.tvRating);
   const rival=el("div","rival");
@@ -459,6 +468,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    if(comparison.ownAvgAttendance!=null&&comparison.rivalAvgAttendance!=null)
     context.append(el("span","","Attendance: "+Math.round(comparison.ownAvgAttendance).toLocaleString("en-US")+" vs "+Math.round(comparison.rivalAvgAttendance).toLocaleString("en-US")));
    war.append(context);
+  }
   }
   ratings.append(war);pair.append(ratings);root.append(pair);
 
@@ -798,6 +808,8 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    inboxBody.append(wire);
   }
   const titleNews=attention?.titleNews??[];
+  const showUpdates=el("details","ppw-home-show-updates") as HTMLDetailsElement;
+  showUpdates.append(el("summary","","Reveal post-show updates"));
   if(titleNews.length){
    const wire=el("section","ppw-home-wire");
    wire.append(el("span","ppw-home-brand","THE TITLE PICTURE"),
@@ -825,7 +837,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     }
     entry.append(actions);wire.append(entry);
    }
-   inboxBody.append(wire);
+   showUpdates.append(wire);
   }
   const injuryNews=attention?.injuryNews??[];
   if(injuryNews.length){
@@ -858,7 +870,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     }
     entry.append(actions);wire.append(entry);
    }
-   inboxBody.append(wire);
+   showUpdates.append(wire);
   }
   const clearanceNotices=attention?.medicalClearances??[];
   if(clearanceNotices.length){
@@ -884,8 +896,9 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     }
     entry.append(actions);wire.append(entry);
    }
-   inboxBody.append(wire);
+   showUpdates.append(wire);
   }
+  if(showUpdates.childElementCount>1)inboxBody.append(showUpdates);
   const resolvedCount=(attention?.offerResults??[]).length+dateDecisions.length+
    businessUpdates.length+titleNews.length+injuryNews.length+clearanceNotices.length;
   if(inboxBody.childElementCount){

@@ -248,6 +248,10 @@ html[data-ppw-screen=backstage] body{background:#0b1724!important}
 .ppw-weekly-recap .ppw-recap-show button { padding-inline:0; }
 .ppw-weekly-recap .ppw-recap-action { margin-top:8px; padding:0 12px; }
 .ppw-weekly-recap footer { justify-content:space-between; text-align:center; font-size:12px; }
+.ppw-home-show-updates>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;color:#a9e2ed;cursor:pointer;font-weight:700}
+.ppw-home-show-updates>summary::before{content:"+";color:#ebca87}
+.ppw-home-show-updates[open]>summary::before{content:"−"}
+.ppw-home-show-updates>summary:focus-visible{outline:2px solid #ebca87;outline-offset:-2px;border-radius:6px}
 
 #game .ppw-home[data-office].v22-home .list .ppw-home-contract-approach {
  background:linear-gradient(135deg,#283140,#102435);border-inline-start:3px solid #f1c879;

@@ -53,6 +53,9 @@ for(const width of [320,390,1280]){
    if(input.method==="overview")return r.fulfill({json:overview});
    return r.fulfill({json:{}});
   });
+  await page.addInitScript(()=>{
+   localStorage.setItem('ppw-ringside:v1:["world","owner","ascension-week25"]','{"revealed":4,"full":true}');
+  });
   await page.goto("/#/home");
   await expect(page.getByRole("button",{name:/BOOKING OPEN/})).toBeVisible();
   await expect(page.locator(".ppw-home-phase-tag")).toHaveText("WORLD OPEN");
@@ -223,6 +226,6 @@ test("Home uses neutral regular-event labels without a television schedule or re
  await expect(spotlight.locator(".ppw-home-standard-opening small")).toHaveText("PPW / LIVE EVENTS");
  await expect(page.locator(".ppw-home-standard-opening strong")).toHaveText("Ascension");
  await expect(page.locator(".ppw-home-show-spotlight .ppw-tv-frame")).toHaveCount(0);
- await expect(page.locator(".ppw-home-ratings-pending")).toHaveCount(2);
+ await expect(page.getByRole("button",{name:"Open Ratings War"})).toContainText("Awaiting broadcast");
  expect(reads).toBe(0);
 });

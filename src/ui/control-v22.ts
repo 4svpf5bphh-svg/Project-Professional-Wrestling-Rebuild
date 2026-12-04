@@ -10,7 +10,7 @@ export function controlBar(back:()=>void,tag="ACCESS & CONTROL"){const bar=el("d
 export function controlHero(kicker:string,title:string,description:string,accessibleTitle=title.replaceAll("\n"," ")){const hero=el("section","ct-hero");const h=el("h1");const lines=title.split("\n");lines.forEach((line,i)=>{if(i)h.append(document.createElement("br"));h.append(document.createTextNode(line));});h.setAttribute("aria-label",accessibleTitle);hero.append(el("span","ct-kicker",kicker),h,el("p","",description));return hero;}
 type Alert={
  key:string;id?:string;unread:number;kind:"Action"|"Moment"|"Results";
- title:string;copy:string;route:HostSection;focus?:HomeAttentionFocus;
+ title:string;copy:string;route:HostSection;focus?:HomeAttentionFocus;spoiler?:boolean;
 };
 type NotificationsPort={
  initial:PlayerWorldOverview;load():Promise<unknown>;dismiss(ids:string[]):Promise<unknown>;
@@ -22,9 +22,9 @@ function notificationAlerts(overview:PlayerWorldOverview):Alert[]{
  if(!p||!a)return [];
  const list:Alert[]=[];
  const add=(key:string,kind:Alert["kind"],title:string,copy:string,route:HostSection,
-  options:{id?:string;unread?:number;focus?:HomeAttentionFocus}={})=>{
-  const {id,unread=id?1:0,focus}=options;
-  list.push({key,id,unread,kind,title,copy,route,focus});
+  options:{id?:string;unread?:number;focus?:HomeAttentionFocus;spoiler?:boolean}={})=>{
+  const {id,unread=id?1:0,focus,spoiler}=options;
+  list.push({key,id,unread,kind,title,copy,route,focus,spoiler});
  };
  if(a.unpreparedShow&&overview.world.phase==="OPEN")
   add("card","Action","Card needs attention","Prepare and confirm your scheduled show.","book");
@@ -67,11 +67,11 @@ function notificationAlerts(overview:PlayerWorldOverview):Alert[]{
  for(const x of a.dateDecisions??[])
   add(x.id,"Results",x.name+" · Dates",x.status==="ACCEPTED"?"Extra dates accepted":"Extra dates declined","contracts",{id:x.id});
  for(const x of a.injuryNews??[])
-  add(x.id,"Moment",x.name+" · Injury",x.severity.toLowerCase()+" · "+x.originalWeeksOut+" weeks estimated","roster",{id:x.id});
+  add(x.id,"Moment",x.name+" · Injury",x.severity.toLowerCase()+" · "+x.originalWeeksOut+" weeks estimated","roster",{id:x.id,spoiler:true});
  for(const x of a.medicalClearances??[])
-  add(x.id,"Moment",x.name+" · Cleared","Medical clearance recorded","roster",{id:x.id});
+  add(x.id,"Moment",x.name+" · Cleared","Medical clearance recorded","roster",{id:x.id,spoiler:true});
  for(const x of a.titleNews??[])
-  add(x.id,"Moment",x.titleName,x.winnerName+" · Championship result","championships",{id:x.id});
+  add(x.id,"Moment",x.titleName,x.winnerName+" · Championship result","championships",{id:x.id,spoiler:true});
  for(const x of a.backstageResults??[])
   add(x.id,"Results",x.name+" · Promise",x.status.toLowerCase(),"backstage",{id:x.id});
  for(const x of a.businessUpdates??[]){
@@ -81,7 +81,7 @@ function notificationAlerts(overview:PlayerWorldOverview):Alert[]{
  }
  for(const x of a.worldStories??[])
   add("world:"+x.eventId,"Moment",x.personName??x.promotionName??"World update",
-   x.kind.replaceAll("_"," ").toLowerCase(),"news");
+   x.kind.replaceAll("_"," ").toLowerCase(),"news",{spoiler:true});
  if(p.latestShows?.length){
   const latest=p.latestShows[0]!;
   add("results:"+latest.year+":"+latest.week,"Results","Certified show results",
@@ -94,6 +94,7 @@ export function unreadNotificationCount(overview:PlayerWorldOverview){
 }
 export function mountNotifications(root:HTMLElement,port:NotificationsPort){
  let overview=port.initial,filter="All",busy=false,error="";
+ let revealPostShow=false;
  let refreshSequence=0;
  async function mark(ids:string[]){
   if(busy||!ids.length)return;
@@ -130,8 +131,14 @@ export function mountNotifications(root:HTMLElement,port:NotificationsPort){
   panel.append(markAll);
   if(error)panel.append(el("p","ct-alert",error));
   const shown=all.filter(x=>filter==="All"||filter==="Unread"&&x.unread>0||x.kind===filter);
+  if(!revealPostShow&&shown.some(x=>x.spoiler))panel.append(button("Reveal post-show updates",()=>{
+   revealPostShow=true;draw();
+   root.querySelector<HTMLElement>(".ct-post-show-update button")?.focus();
+  }));
   for(const x of shown){
+   if(x.spoiler&&!revealPostShow)continue;
    const row=el("article","ct-row"),copy=el("div");
+   if(x.spoiler)row.classList.add("ct-post-show-update");
    row.dataset.notice=x.key;
    copy.append(el("strong","",x.title),el("small","",(x.unread?"Unread":x.kind)+" · "+x.copy));
    row.append(copy,button("Open",()=>port.open(x.route,x.focus)));

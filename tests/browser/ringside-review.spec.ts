@@ -1083,3 +1083,86 @@ test("Arena Pulse offers only certified five-star and career moments, with no ea
  await expect(page.locator(".ppw-result-entry")).toHaveCount(3);
  await expect(star).toHaveCount(0);
 });
+
+for(const width of [320,390,430,1280]){
+ test(`Ringside reveal stays with the active player and show at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:844});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  const tv={showId:show.showId,showName:show.showName,year:1,week:4,bookingClass:"REGULAR",broadcastFormat:"TV"};
+  const ppv={...tv,showId:"lottery",showName:"The Lottery",bookingClass:"PREMIUM",broadcastFormat:"PPV"};
+  let playerId="booker";
+  let resultsReads=0,commentaryReads=0;
+  const home={...overview,promotion:{...overview.promotion,latestShows:[tv,ppv],
+   competition:{ownLatestShow:{year:1,week:4,showName:tv.showName,tvRating:9.73}},
+   attention:{titleNews:[{id:"title",titleName:"World title",winnerName:"Kenny Omega",year:1,week:4}],
+    injuryNews:[{id:"injury",name:"Samoa Joe",severity:"MAJOR",originalWeeksOut:6,year:1,week:4}]}}};
+  await page.route("**/api/session",r=>r.fulfill({json:{...session,playerId,overview:home}}));
+  await page.route("**/api/card",r=>{
+   const {method,showId}=r.request().postDataJSON();
+   if(method==="overview")return r.fulfill({json:home});
+   if(method==="resultsArchive")return r.fulfill({json:{items:[{...show}],nextCursor:null}});
+   if(method!=="results")return r.fulfill({json:{}});
+   resultsReads++;
+   if(showId===ppv.showId)return r.fulfill({json:{...show,...ppv,weekShows:[tv,ppv],
+    resultsSkin:"FIGHT_NIGHT",eventPosterStyle:"INFERNO"}});
+   return r.fulfill({json:{...show,weekShows:[tv,ppv],
+    audience:{format:"TV",householdRating:9.73,estimatedViewers:50000,ppvBuys:null}}});
+  });
+  await page.route("**/api/results-commentary",r=>{
+   commentaryReads++;
+   return r.fulfill({json:{status:"unavailable"}});
+  });
+  await page.goto("/#/home");
+  await expect(page.getByText("Kenny Omega won World title")).toBeHidden();
+  await expect(page.getByText("Samoa Joe suffered an injury")).toBeHidden();
+  await expect(page.getByText("9.73",{exact:true})).toHaveCount(0);
+  const openTv=page.getByRole("button",{name:"Read Dynamite · TV"});
+  await openTv.click();
+  const report=page.locator(".ppw-results");
+  const story=report.locator(".ppw-result-entry");
+  const experience=report.getByRole("button",{name:"Experience Ringside",exact:true});
+  await expect(experience).toBeVisible();
+  await expect(story).toHaveCount(0);
+  await expect(report.locator(".ppw-pulse-night-ribbon,.ppw-ringside-dispatch,.ppw-manager-snapshot")).toHaveCount(0);
+  await expect(report.getByText(/Kenny Omega wins|A strong main event/)).toHaveCount(0);
+  const requestCount=resultsReads;
+  await experience.focus();
+  await page.keyboard.press("Enter");
+  await expect(story).toHaveCount(1);
+  await expect(story.first().locator("summary").first()).toBeFocused();
+  const opening=await story.first().textContent();
+  expect(opening).toContain("Kenny Omega wins");
+  expect(opening).toContain("4.50");
+  await expect(report.getByText("Ringside confrontation")).toHaveCount(0);
+  expect(resultsReads).toBe(requestCount);
+  expect(commentaryReads).toBe(0);
+  await page.reload();
+  await expect(story).toHaveCount(0);
+  await report.getByRole("button",{name:"Resume Ringside"}).click();
+  await expect(story).toHaveCount(1);
+  expect(await story.first().textContent()).toBe(opening);
+  await report.getByRole("button",{name:"Reveal next segment"}).click();
+  await expect(story).toHaveCount(2);
+  await expect(report.locator(".ppw-pulse-night-ribbon")).toHaveCount(0);
+  await report.getByRole("button",{name:"Read the full report"}).click();
+  await expect(report.locator(".ppw-pulse-night-ribbon")).toBeVisible();
+  expect(await story.first().textContent()).toBe(opening);
+  await report.getByRole("button",{name:/PPV The Lottery/}).click();
+  await expect(report.locator(".ppw-event-poster")).toHaveAttribute("data-poster","inferno");
+  await expect(experience).toBeVisible();
+  await expect(story).toHaveCount(0);
+  await report.getByRole("button",{name:"View full results"}).click();
+  await expect(report.getByRole("navigation",{name:"Show report sections"})).toBeVisible();
+  await report.getByRole("button",{name:"Replay Ringside"}).click();
+  await expect(experience).toBeVisible();
+  await expect(story).toHaveCount(0);
+  await report.getByRole("button",{name:"Back to previous screen"}).click();
+  await expect(report.locator(".ppw-pulse-night-ribbon")).toBeVisible();
+  // A different account on this browser does not inherit any TV progress.
+  playerId="other-player";
+  await page.reload();
+  await expect(experience).toBeVisible();
+  await expect(story).toHaveCount(0);
+  expect(await report.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+ });
+}

@@ -64,7 +64,7 @@ function button(label:string,run:()=>void){
 export function createWeeklyRecap(recap:WeeklyRecap,options:RecapOptions){
  const container=node("section","","panel ppw-weekly-recap");
  container.setAttribute("aria-label","Weekly recap");
- const title=node("strong","Week "+recap.week+" recap","label");
+ const title=node("strong","Week "+recap.week+" recap · includes results","label");
  const header=node("header");
  const body=node("div","","ppw-recap-body");
  const cards=recapCards(recap,options);

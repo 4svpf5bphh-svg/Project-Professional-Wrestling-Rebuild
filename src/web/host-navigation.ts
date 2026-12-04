@@ -174,8 +174,12 @@ export function readBookingProgrammeFocus(state:unknown,worldId:string,
 }
 
 /** Results keep the exact show identity in private, scope-checked history. */
-export function resultsHistoryState(worldId:string,promotionId:string,showId:string){
- return {ppwResults:bookingHistoryState(worldId,promotionId,showId).ppwBooking};
+export function resultsHistoryState(worldId:string,promotionId:string,showId:string,fullResults=false){
+ return {ppwResults:{...bookingHistoryState(worldId,promotionId,showId).ppwBooking,fullResults}};
+}
+export function readFullResultsHistory(state:unknown,worldId:string,promotionId:string):boolean{
+ return readResultsHistory(state,worldId,promotionId)!==null&&
+  (state as {ppwResults:{fullResults?:unknown}}).ppwResults.fullResults===true;
 }
 export function readResultsHistory(state:unknown,worldId:string,promotionId:string):string|null{
  if(!state||typeof state!=="object"||Array.isArray(state))return null;
