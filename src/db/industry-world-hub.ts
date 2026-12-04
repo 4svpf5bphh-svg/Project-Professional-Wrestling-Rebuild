@@ -9,6 +9,7 @@ import {fictionalPromotionOwner} from "./owner-identities.js";
 import type {TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
 import {effectiveWrestlerAlignment} from "../domain/original-alignment.js";
+import {originalPersonaBaseline} from "../domain/portable-persona.js";
 import {aiPromotionIdentity,AI_IDENTITY_LABELS} from "../domain/ai-promotion-strategy.js";
 export async function readIndustryWorldHub(pool:TransactionPool,input:{
  worldId:string;promotionId:string;playerId:string
@@ -216,12 +217,14 @@ export async function readIndustryFeaturedTalent(pool:TransactionPool,input:{
   ].join(" "),[worldId,targetPromotionId,authority[0]!.week_index]);
   return {promotionId:targetPromotionId,promotionName:authority[0]!.target_name,
    moreThanEight:rows.length>8,
-   people:rows.slice(0,8).map(p=>({
-    personId:p.person_id,name:p.name,division:p.booking_division,
-    popularity:p.popularity,recognition:p.recognition,momentum:p.momentum,
-    inRingQuality:p.in_ring_quality,matchCraft:p.match_craft,
-    presentation:p.presentation,alignment:effectiveWrestlerAlignment(authority[0]!.seed,p.person_id,p.default_alignment,null),
-    gimmickId:p.portable_gimmick_id
-   }))};
+   people:rows.slice(0,8).map(p=>{
+    const {gimmickId,primaryStyle}=originalPersonaBaseline(p.name,p.portable_gimmick_id);
+    return {personId:p.person_id,name:p.name,division:p.booking_division,
+     popularity:p.popularity,recognition:p.recognition,momentum:p.momentum,
+     inRingQuality:p.in_ring_quality,matchCraft:p.match_craft,
+     presentation:p.presentation,
+     alignment:effectiveWrestlerAlignment(authority[0]!.seed,p.person_id,p.default_alignment,null),
+     gimmickId,primaryStyle};
+   })};
  });
 }

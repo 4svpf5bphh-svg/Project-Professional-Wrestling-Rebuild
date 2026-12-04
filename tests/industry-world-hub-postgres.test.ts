@@ -37,6 +37,20 @@ test("Industry publishes real rival broadcasts but not private unsubmitted cards
      ($1,'promotion-1','rival',1,1,'rival-resolution',84,'{}'::jsonb,repeat('b',64))
    `,[world]);
    await tx.query(`
+    WITH featured AS (
+     SELECT DISTINCT c.person_id FROM ppw_contracts c
+     WHERE c.world_id=$1 AND c.promotion_id='promotion-1' AND c.status='SIGNED'
+     ORDER BY c.person_id LIMIT 2
+    ), ordered AS (
+     SELECT person_id,row_number() OVER(ORDER BY person_id) AS rank FROM featured
+    )
+    UPDATE ppw_people p SET
+     name=CASE ordered.rank WHEN 1 THEN 'CM Punk' ELSE 'Finn Bálor' END,
+     popularity=101-ordered.rank,
+     portable_gimmick_id=CASE ordered.rank WHEN 1 THEN NULL ELSE 'SPORTING' END
+    FROM ordered WHERE p.world_id=$1 AND p.person_id=ordered.person_id
+   `,[world]);
+   await tx.query(`
     INSERT INTO ppw_show_economics
     (world_id,show_id,promotion_id,year,week,attendance,expected_demand,gate_revenue,
      venue_cost,production_cost,travel_cost,appearance_fees,total_cost,net_result,incremental_cash,
@@ -107,6 +121,10 @@ test("Industry publishes real rival broadcasts but not private unsubmitted cards
   assert.equal(featuredMeter.assertBudget({maxQueries:2,maxResultBytes:8500}).queryCount,2);
   assert.equal(featured.promotionId,"promotion-1");
   assert.ok(featured.people.length<=8);
+  const punk=featured.people.find(p=>p.name==="CM Punk");
+  const balor=featured.people.find(p=>p.name==="Finn Bálor");
+  assert.deepEqual([punk?.gimmickId,punk?.primaryStyle],["REBEL","STRIKER"]);
+  assert.deepEqual([balor?.gimmickId,balor?.primaryStyle],["SPORTING","HIGH_FLYER"]);
   assert.ok(featured.people.every((p,i,all)=>i===0||
    (all[i-1]!.popularity??0)>=(p.popularity??0)));
   assert.ok(!JSON.stringify(featured).includes("weeklyGuarantee"));

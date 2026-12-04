@@ -1277,7 +1277,7 @@ test("Industry featured wrestlers load only on expansion, cache through local fi
   ],broadcasts:[]
  };
  const featured={promotionId:"wwe",promotionName:"WWE",moreThanEight:false,
-  people:[{personId:"cody",name:"Cody Rhodes",division:"MEN",gimmickId:"HERO",
+  people:[{personId:"cody",name:"Cody Rhodes",division:"MEN",gimmickId:"HERO",primaryStyle:"TECHNICAL",
    alignment:"FACE",popularity:95,recognition:97,momentum:88,
    inRingQuality:86,matchCraft:87,presentation:92}]};
  await page.route("**/api/session",async route=>route.fulfill({json:current}));
@@ -1302,6 +1302,7 @@ test("Industry featured wrestlers load only on expansion, cache through local fi
  await restored.locator("summary").click();
  await expect(restored.getByText("Cody Rhodes",{exact:true})).toBeVisible();
  await expect(restored.locator(".ppw-wrestler-badges")).toContainText("WWE");
+ await expect(restored.locator(".ppw-wrestler-identity")).toHaveText("Hero · Technical");
  await expect(restored.locator(".ppw-wrestler-alignment")).toHaveText("FACE");
  await expect(restored.locator(".ppw-wrestler-stats")).toHaveCount(0);
  await expect(restored.locator(".ppw-wrestler-fans")).toBeVisible();

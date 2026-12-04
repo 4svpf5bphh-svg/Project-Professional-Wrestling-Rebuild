@@ -6,11 +6,8 @@ import {fullRealRosterIdentityFor} from "../content/full-real-roster-identity-gu
 import {alternatePersonaReferencesFor} from "../content/verified-alternate-personas.js";
 import {GIMMICK_CATALOG,gimmickDefinition,gimmickUsableBy}
  from "../content/gimmick-catalog.js";
-import type {PortablePersona,PortableIdentityMove} from "./portable-identity-types.js";
-export const WRESTLING_STYLES=[
- "ALL_ROUNDER","TECHNICAL","BRAWLER","HIGH_FLYER","POWERHOUSE",
- "STRIKER","SUBMISSION","LUCHA","STRONG_STYLE",
-] as const;
+import {WRESTLING_STYLES,type PortablePersona,type PortableIdentityMove} from "./portable-identity-types.js";
+export {WRESTLING_STYLES};
 export function originalPersonaBaseline(
  name:string,existingGimmickId:string|null,
 ):PortablePersona{

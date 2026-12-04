@@ -9,7 +9,7 @@ import type {CareerView} from "../db/wrestler-career.js";
 import {careerDevelopmentPanel,type ProjectDecision} from "./career-project.js";
 import {verifiedCareerForm} from "../domain/verified-career-form.js";
 import {recordedCareerHighlights} from "../domain/recorded-career-highlights.js";
-import {WRESTLING_STYLES} from "../domain/portable-persona.js";
+import {WRESTLING_STYLES} from "../domain/portable-identity-types.js";
 import {wrestlerManagementStatus} from "./wrestler-management-status.js";
 import {remainingRosterExposure} from "../domain/remaining-contract-exposure.js";
 import {compactFanEstimate,estimateWrestlerFans} from "../domain/fan-following.js";

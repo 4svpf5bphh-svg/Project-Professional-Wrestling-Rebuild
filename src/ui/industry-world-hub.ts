@@ -22,7 +22,6 @@ import {weeklyHotTagThread,weeklyEditorialAnchors,weeklyStoryPriority,weeklyDisp
 import {projectHotTagNewsWrestlerPost} from "../domain/hot-tag-wrestler-voice.js";
 import {drawLegendsVault,type LegendsVaultView} from "./legends-vault.js";
 import {createWrestlerCard} from "./wrestler-card.js";
-import {originalPersonaBaseline} from "../domain/portable-persona.js";
 import {promotionBrand} from "./broadcast-identity.js";
 import {createPromotionLogo,fictionalPromotionLogoSources} from "./promotion-logo.js";
 export type IndustryHubView=Awaited<ReturnType<typeof readIndustryWorldHub>>;
@@ -418,12 +417,11 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    if(!available.people.length)container.append(el("p","ppw-industry-muted",
     "No signed wrestlers are currently listed for this promotion."));
    for(const person of available.people){
-    const baseline=originalPersonaBaseline(person.name,person.gimmickId);
     container.append(createWrestlerCard({
      personId:person.personId,name:person.name,promotion:available.promotionName,
-     ringName:baseline.personaName,
-     division:person.division,gimmickId:baseline.gimmickId,
-     primaryStyle:baseline.primaryStyle,alignment:person.alignment,
+     ringName:person.name,
+     division:person.division,gimmickId:person.gimmickId,
+     primaryStyle:person.primaryStyle,alignment:person.alignment,
      popularity:person.popularity,recognition:person.recognition,
      momentum:person.momentum,inRingQuality:person.inRingQuality,
      matchCraft:person.matchCraft,presentation:person.presentation

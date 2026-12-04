@@ -36,3 +36,18 @@ The signed Premium journey on `f96e914b7a46ac404a0f6b2de33ca8a2d504b228` emitted
 The focused disposable PostgreSQL tests passed 13 cases with zero skips. The signed News projection stayed at five statements, with 50 SQL result rows, 17,841 encoded SQL result bytes and a 16,479-byte response in that fixture. The 643-wrestler six-view budget stayed at 15 statements, 86 result rows and 44,393 encoded bytes. The weekly editorial test used an in-process synthetic transport. The signed host instrument records same-client overlap independently of pg's warning deduplication.
 
 Signed Premium and Dynasty each passed with no pg shared-client warning and zero overlaps. Four transaction lifecycle tests passed, including rollback and one-connection commit.
+
+
+## LW1.3 browser identity dependency
+
+Vite production outputs measured with Node gzip. The bundled original identity guide was reachable through the Industry featured-card fallback. The same existing two-statement public projection now returns the displayed archetype and primary style. The wrestler dossier imports the shared style constants without the guide. The build checks every emitted browser chunk for the full guide and all audit waves.
+
+| Asset | Released raw / gzip bytes | LW1.3 raw / gzip bytes |
+| --- | ---: | ---: |
+| Card Browser JS | 1,124,515 / 265,690 | 700,650 / 224,460 |
+| Card Browser CSS | 21,537 / 3,843 | 21,537 / 3,843 |
+| Card Editor JS | 185,074 / 60,617 | 185,074 / 60,615 |
+| Home entry JS | 143,689 / 49,514 | 146,344 / 50,426 |
+| Home entry CSS | 855,245 / 160,133 | 855,245 / 160,133 |
+
+Card Browser fell by 423,865 raw and 41,230 gzip bytes. The Home entry comparison includes LW1.1 revision freshness. These are bundle sizes. Browser transfer and navigation measurements belong to LW1.4.
