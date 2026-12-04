@@ -1,3 +1,4 @@
+import type {CustomPpvPoster} from "../domain/custom-ppv-poster.js";
 import {weekDateRangeSql,weekDateSql} from "./week-date-sql.js";
 /** Authenticated, compact calendar identity editing and 26-week projection.
  * Recurrence is calculated from a handful of series rows; no World hydration,
@@ -36,6 +37,7 @@ export interface CalendarBooking {
 export interface PremiumCalendarEdition{
  draftId:string;year:number;week:number;showSeriesId:string|null;
  showName:string;status:"DRAFT"|"SUBMITTED";ready:boolean;certified:boolean;
+ customPoster?:CustomPpvPoster;
 }
 type Owner={name:string;tier:StandingTier;year:number;week:number;
  premium_plan_start_year:number;revision:string|number;
@@ -188,9 +190,11 @@ export async function readPromotionCalendar(pool:TransactionPool,scope:CalendarS
    "'draftId',d.draft_id,'year',d.year,'week',d.week,",
    "'showSeriesId',d.show_series_id,'showName',coalesce(d.show_name,'Premium event'),",
    "'status',d.status,'ready',d.lock_ready_fingerprint IS NOT NULL,",
-   "'certified',done.show_id IS NOT NULL) ORDER BY d.year,d.week,d.draft_id),'[]'::jsonb)",
+   "'certified',done.show_id IS NOT NULL,",
+   "'customPoster',CASE WHEN art.asset_id IS NOT NULL",
+   "THEN jsonb_build_object('id',art.asset_id,'fit',art.fit) END) ORDER BY d.year,d.week,d.draft_id),'[]'::jsonb)",
    "FROM (SELECT draft_id,world_id,year,week,show_series_id,show_name,",
-   "status,lock_ready_fingerprint FROM ppw_booking_drafts",
+   "status,lock_ready_fingerprint,custom_poster_id FROM ppw_booking_drafts",
    "WHERE world_id=$1 AND promotion_id=$2 AND booking_class='PREMIUM'",
    "AND year BETWEEN w.year AND w.year+1 AND",
    "(status IN ('DRAFT','SUBMITTED') OR EXISTS(",
@@ -199,7 +203,10 @@ export async function readPromotionCalendar(pool:TransactionPool,scope:CalendarS
    "AND completed.show_id=ppw_booking_drafts.draft_id))",
    "ORDER BY year,week,draft_id LIMIT 53) d",
    "LEFT JOIN ppw_completed_shows done ON done.world_id=d.world_id",
-   "AND done.show_id=d.draft_id)",
+   "AND done.show_id=d.draft_id",
+   "LEFT JOIN ppw_ppv_poster_assets art ON art.world_id=d.world_id AND art.show_id=d.draft_id",
+   "AND art.asset_id=CASE WHEN done.show_id IS NULL THEN d.custom_poster_id ELSE done.custom_poster_id END",
+   "AND art.state='ATTACHED')",
    "END AS premium_editions",
    "FROM ppw_promotions p JOIN ppw_worlds w ON w.world_id=p.world_id",
    "LEFT JOIN ppw_show_series s ON s.world_id=p.world_id",

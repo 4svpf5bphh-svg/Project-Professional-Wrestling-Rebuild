@@ -82,8 +82,8 @@ export async function recordCompletedShowInTransaction(
     throw new Error("Conflicting completed match evidence");
    return "IDENTICAL_RETRY";
   }
-  const show=await tx.query<{draft_id:string}>(
-   `SELECT draft_id FROM ppw_booking_drafts
+  const show=await tx.query<{draft_id:string;custom_poster_id:string|null}>(
+   `SELECT draft_id,custom_poster_id FROM ppw_booking_drafts
      WHERE world_id=$1 AND promotion_id=$2 AND draft_id=$3
        AND year=$4 AND week=$5 AND status='SUBMITTED' FOR UPDATE`,
    [receipt.worldId,receipt.promotionId,receipt.showId,receipt.year,receipt.week]);
@@ -224,10 +224,10 @@ export async function recordCompletedShowInTransaction(
   await tx.query(
    `INSERT INTO ppw_completed_shows
      (world_id,promotion_id,show_id,year,week,resolution_id,
-      crowd_response,receipt_json,receipt_digest)
-     VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9)`,
+      crowd_response,receipt_json,receipt_digest,custom_poster_id)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,$10)`,
    [receipt.worldId,receipt.promotionId,receipt.showId,receipt.year,receipt.week,
-    receipt.resolutionId,receipt.crowdResponse,canonical,digest]);
+    receipt.resolutionId,receipt.crowdResponse,canonical,digest,show[0]!.custom_poster_id??null]);
   // One PostgreSQL statement per result family regardless of card length.
   // Large shows no longer consume two database round-trips per match.
   if(receipt.matches.length){

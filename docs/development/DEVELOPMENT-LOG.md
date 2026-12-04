@@ -717,3 +717,10 @@ Parent `e7c0f921b6808dfe922efe49fe2f3e89a991106d`. Exact hosted run 47353734919 
 ## 2026-12-04 — A3 signed Ringside navigation recovery
 
 Parent `2ef3ba9a8a254a8b402c40cf4c1e4d13a4d3ce26`. Hosted 47364357036 passed 482 browser cases with 25 scoped skips, then stopped in Business. Disposable signed reproduction printed the exact timeout at line 169 waiting for After the Bell from Home. The test now proves the tab is absent until the manager opens View full results. Updated Milestone 8 authenticated and cosmetic evidence plus Milestones 10, 16 and 17 where the expected full report followed a standard Ringside entry. Six targeted signed Chromium journeys passed locally with existing gameplay assertions. No application, settlement or migration change in this checkpoint. Next is complete LW4.3 and verify the exact integrated head.
+
+
+## 2026-12-04 — A3 custom PPV posters and final integration
+
+The Show Calendar’s booked PPV edition opens a fit/crop editor. The signed card route optimises vetted JPEG, PNG and WebP inputs into a still WebP at or below 300 KiB, then saves an event-scoped reference. Migration 0217 adds the reservation and cleanup ledger and stores the immutable reference in the certified event. Normal booking, existing skins, fallback artwork and public result permissions continue through a store outage. Owner-initiated cleanup processes bounded batches. The existing 11 serverless entrypoints handle the new actions without changes to World advance or provider budgets. The documented Vercel Hobby setup requires the owner to confirm current usage and connect a private store. Tests use a disposable storage adapter, with external providers disabled. [Storage and operating estimates](living-world/PPV-POSTER-STORAGE.md)
+
+The final gate reuses both passed 156-week replays and matched 2/8/13 publication evidence. The poster change attaches a presentation reference in the existing certification statement and introduces no simulation changes. The draft PR tracks the exact-head checks and signed artifacts. The cumulative disposable schema is 0217 and the next migration is 0218.

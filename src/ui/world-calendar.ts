@@ -1,4 +1,5 @@
 import "./world-calendar.css";
+import {openPpvPosterEditor,type PosterEditReply,type PosterMutation} from "./custom-ppv-poster.js";
 import {confirmAction} from "./confirm-action.js";
 import {eventDesign} from "./broadcast-identity.js";
 import {createPromotionLogo} from "./promotion-logo.js";
@@ -22,7 +23,7 @@ export interface CalendarPort{
  openPlanner?(target:CalendarPlanningTarget):void;
  openCard?(draftId:string):void;
  load():Promise<{promotionId?:string;promotionName:string;year:number;week:number;worldRevision:number;
- canEdit:boolean;eventPosterStyle?:string|null;broadcastPackage?:string|null;series:ShowSeries[];
+ customPosterUploads?:boolean;canEdit:boolean;eventPosterStyle?:string|null;broadcastPackage?:string|null;series:ShowSeries[];
  broadcastSlot?:{offerCode:string;networkName:string;day:number;hour:number;
   startWeekIndex:number;endWeekIndex:number}|null;
  bookings?:CalendarBooking[];premiumEditions?:PremiumCalendarEdition[];
@@ -33,6 +34,8 @@ export interface CalendarPort{
  worldWeeks?:{year:number;week:number;offset:number;events:{
  promotionId:string;promotionName:string;seriesId:string;name:string;
  role:ShowRole;eventType:string;importance:number}[]}[]}>;
+ savePoster?(input:PosterMutation):Promise<PosterEditReply>;
+ cleanupPosters?():Promise<{removed:number;retry:number;more:boolean}>;
  save(input:{requestId:string;expectedRevision:number;series:ShowSeries}):Promise<unknown>;
  archive(input:{requestId:string;expectedRevision:number;seriesId:string}):Promise<unknown>;
  saveAnnual?(input:{requestId:string;expectedRevision:number;
@@ -50,6 +53,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
  let editing:ShowSeries|null=null,busy=false,error="";
  let mode:"mine"|"world"="mine",ppvOnly=false,manageExpanded=false;
  let calendarSection="agenda";
+ let posterCleanup="";
  let pendingChange:{fingerprint:string;requestId:string}|null=null;
  let yearChosen:number|null=null,yearActiveWeek:number|null=null;
  const yearlyDrafts=new Map<number,AnnualPremiumEvent[]>();
@@ -433,6 +437,11 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
       String(tv.hour).padStart(2,"0")+":00 · Contracted slot",
       "ppw-calendar-week-focus-airtime"));
     }
+    const edition=(data.premiumEditions??[]).find(show=>show.draftId===item.draftId);
+    if(edition){
+     const poster=posterButton(edition,inBookingWindow&&data.canEdit&&item.status==="DRAFT");
+     if(poster)line.append(poster);
+    }
     if(item.venueName)line.append(node("small",item.venueName,
      "ppw-calendar-week-focus-location"));
     if(inBookingWindow&&data.canEdit&&item.status==="DRAFT"&&item.draftId){
@@ -591,6 +600,28 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   card.append(identity);
   return card;
  }
+ function posterButton(edition:PremiumCalendarEdition,editable:boolean){
+  const save=port.savePoster,promotionId=data?.promotionId;
+  if(!save||!promotionId||(!edition.customPoster&&(!editable||!data?.customPosterUploads)))return null;
+  const trigger=button("PPV poster",()=>openPpvPosterEditor({
+   trigger,mount:root,showId:edition.draftId,showName:edition.showName,
+   promotionId,poster:edition.customPoster,editable:editable&&!!data?.customPosterUploads,
+   revision:data!.worldRevision,save,
+   update:reply=>{
+    data!.worldRevision=reply.revision;
+    const current=data!.premiumEditions?.find(show=>show.draftId===edition.draftId);
+    if(current)current.customPoster=reply.result?.poster??undefined;
+   },
+   refresh:async()=>{
+    data=await port.load();
+    const current=data.premiumEditions?.find(show=>show.draftId===edition.draftId);
+    return {revision:data.worldRevision,editable:!!data.customPosterUploads&&data.canEdit&&
+     current?.status==="DRAFT"&&!current.certified};
+   }
+  }));
+  return trigger;
+ }
+
  function ownTile(s:ShowSeries,year:number,week:number,
   due:readonly ShowSeries[],owner?:string){
   const booking=calendarBookingForSeries(s,year,week,due,data?.bookings??[]);
@@ -644,6 +675,10 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
     card.append(button("Plan this show",()=>port.openPlanner?.({
      year,week,seriesId:s.seriesId
     })));
+  }
+  if(savedPremium){
+   const poster=posterButton(savedPremium,near&&!!data?.canEdit&&savedPremium.status==="DRAFT"&&!savedPremium.certified);
+   if(poster)card.append(poster);
   }
   return card;
  }
@@ -705,6 +740,21 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
    manage.append(line);
   }
   if(editing)manage.append(form());
+  const cleanup=port.cleanupPosters;
+  if(cleanup&&data.customPosterUploads){
+   const status=node("p",posterCleanup);status.setAttribute("role","status");
+   const clean=button("Clean up unused PPV posters",async()=>{
+    clean.disabled=true;status.textContent="Checking unused artwork…";
+    try{
+     const result=await cleanup();
+     posterCleanup=result.removed+" unused "+(result.removed===1?"poster removed.":"posters removed.")+
+      (result.retry?" Some artwork could not be removed. Try again in a few minutes.":"")+
+      (result.more?" Run cleanup again to check the next batch.":"");
+    }catch{posterCleanup="Poster cleanup is unavailable. Try again.";}
+    status.textContent=posterCleanup;clean.disabled=false;
+   });
+   manage.append(clean,status);
+  }
   const management=document.createElement("details");
   management.className="ppw-calendar-management";
   management.open=manageExpanded||!!editing||!data.series.length;

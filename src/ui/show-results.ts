@@ -1,3 +1,5 @@
+import {ppvPosterUrl} from "../domain/custom-ppv-poster.js";
+import {posterImage} from "./custom-ppv-poster.js";
 import {AFTER_BELL} from "../domain/booking-psychology.js";
 import {GORILLA_AUDIBLE_LABELS} from "../domain/gorilla-position.js";
 import {formatTvRating} from "../domain/commercial-offers.js";
@@ -364,7 +366,7 @@ function resultsMasthead(show:CompletedShowView,full=false){
  return masthead;
 }
 
-function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPosterByStyle>,includeCard:boolean){
+function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPosterByStyle>,includeCard:boolean,customArt?:HTMLImageElement){
  let premiumOpening:HTMLElement|null=null;
  let televisionOpening:HTMLElement|null=null;
  // A permanent television identity, before the actual Results Skin report.
@@ -409,7 +411,22 @@ function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPoster
   // Standard broadcasts use their real event artwork, not a fictitious video or purchased package.
   televisionOpening=identity;identity.classList.add("ppw-v22-standard-opening");
  }
- const opening=premiumOpening??televisionOpening;
+ let opening=premiumOpening??televisionOpening;
+ if(opening&&customArt){
+  const fallback=opening;
+  const stage=node("section","ppw-custom-poster-stage");
+  const heading=node("h1","",show.showName??"Premium event");
+  stage.append(heading,customArt);
+  function updateArt(){
+   const loaded=customArt?.complete===true&&customArt.naturalWidth>0;
+   stage.hidden=!loaded;
+   fallback.hidden=loaded;
+  }
+  updateArt();
+  if(!customArt.complete)customArt.addEventListener("load",updateArt,{once:true});
+  opening=node("div","ppw-results-poster-opening");
+  opening.append(stage,fallback);
+ }
  let stopOpening=()=>{};
  if(opening){
   opening.classList.add("ppw-ringside-opening");
@@ -425,13 +442,13 @@ function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPoster
 }
 
 function renderRingsideExperience(root:HTMLElement,show:CompletedShowView,navigation:ResultsNavigation|undefined,
- scope:CinematicScope|undefined,saved:number,onReveal:(number:number)=>void,onFull:()=>void,replay:boolean){
+ scope:CinematicScope|undefined,saved:number,onReveal:(number:number)=>void,onFull:()=>void,replay:boolean,customArt?:HTMLImageElement){
  const poster=applyResultsPresentation(root,show);
  const top=resultsHeader(navigation);
  const shows=weekNavigation(show,navigation);
  const intro=node("div","ppw-v22-ringside-intro");
  intro.append(resultsMasthead(show));
- const {opening,stopOpening}=showOpening(show,poster,false);
+ const {opening,stopOpening}=showOpening(show,poster,false,customArt);
  if(opening)intro.append(opening);
  const panel=node("section","ppw-ringside-experience");
  const heading=node("h2","","From the opening bell");
@@ -508,6 +525,9 @@ export async function mountShowResults(root:HTMLElement,port:{
  try{
   const show=await port.load();
   if(!root.isConnected)return;
+  const art=show.customPoster;
+  const customArt=art?posterImage(ppvPosterUrl(art.promotionId,show.showId,art.id),art.fit,
+   (show.showName??"PPV")+" poster"):undefined;
   let progress=readRingsideProgress(port.cinematicScope,show.showId);
   let commentary:ReturnType<NonNullable<typeof port.commentary>>|undefined;
   let activeReport:Element|null=null;
@@ -519,12 +539,12 @@ export async function mountShowResults(root:HTMLElement,port:{
    activeReport=null;
    if(replay){remember(0,false);port.navigation?.onReplay?.();}
    renderRingsideExperience(root,show,port.navigation,port.cinematicScope,progress.revealed,
-    revealed=>remember(revealed,false),()=>fullResults(true),replay);
+    revealed=>remember(revealed,false),()=>fullResults(true),replay,customArt);
   }
   function fullResults(moveFocus=false){
    remember(show.entries.length,true);
    renderBroadcast(root,show,port.openNext,port.openPress,port.openWrestler,
-    port.openRatings,port.openProgrammes,port.navigation,port.cinematicScope,()=>experience(true));
+    port.openRatings,port.openProgrammes,port.navigation,port.cinematicScope,()=>experience(true),customArt);
    const dispatch=root.querySelector(".ppw-ringside-dispatch");
    activeReport=dispatch;
    if(moveFocus){
@@ -564,7 +584,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
  openPress?:(button:HTMLButtonElement)=>void,
  openWrestler?:(personId:string)=>void,openRatings?:()=>void,
  openProgrammes?:(personId:string)=>void,navigation?:ResultsNavigation,cinematicScope?:CinematicScope,
- replay?:()=>void):void{
+ replay?:()=>void,customArt?:HTMLImageElement):void{
  const poster=applyResultsPresentation(root,show);
  const effectiveSkin=show.resultsSkin;
  const pulse=broadcastShowPulse(show.entries);
@@ -1060,7 +1080,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
  const reportHead=node("div","ppw-v22-ringside-intro");
  const top=resultsHeader(navigation);
  reportHead.append(resultsMasthead(show,true));
- const {opening,stopOpening}=showOpening(show,poster,true);
+ const {opening,stopOpening}=showOpening(show,poster,true,customArt);
  if(opening)reportHead.append(opening);
  const ribbon=node("section","ppw-pulse-night-ribbon");
  ribbon.setAttribute("aria-label","Certified event highlights");

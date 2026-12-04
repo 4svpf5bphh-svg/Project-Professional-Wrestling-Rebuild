@@ -8,6 +8,7 @@ export interface VerifiedCardSession {
 }
 export interface CardHttpDependencies {
  expectedWorldId?:string;
+ customPosterUploads?:boolean;
  authenticate(request:Request):Promise<VerifiedCardSession|null>;
  allowRequest(session:VerifiedCardSession):Promise<boolean>;
 }
@@ -45,7 +46,9 @@ export async function handleCardHttp(request:Request,deps:CardHttpDependencies):
   action=data.method;
   if(deps.expectedWorldId&&data.worldId!==deps.expectedWorldId)
    return json(403,{error:"World not available"});
-  return json(200,await dispatchCardRpc(session.context,data.method,parsed));
+  const result=await dispatchCardRpc(session.context,data.method,parsed);
+  if(action==="calendar"&&deps.customPosterUploads)return json(200,{...result,customPosterUploads:true});
+  return json(200,result);
  }catch(error){
   const message=error instanceof Error?error.message:"";
   if(/revision|stale|conflict/i.test(message))return json(409,{error:"Card changed. Reload to continue"});

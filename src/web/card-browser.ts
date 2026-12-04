@@ -1,3 +1,4 @@
+import type {PosterEditReply} from "../ui/custom-ppv-poster.js";
 import {clearLegendRevealPortal} from "../ui/legend-reveal-portal.js";
 import {mountPlanner,type PlannerPort} from "../ui/show-planner.js";
 import type {CalendarPort} from "../ui/world-calendar.js";
@@ -962,8 +963,28 @@ export function mountPlannerPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
 export function mountCalendarPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
  onOpenBooking?:(draftId:string)=>void){
  const call=createCardClient(scope);
+ async function posterRequest<T>(parameters:Record<string,string>,file?:File):Promise<T>{
+  const token=scope.readCsrfToken?scope.readCsrfToken():scope.csrfToken;
+  if(!token)throw new Error("Sign in again to manage your PPV artwork.");
+  const query=new URLSearchParams({...parameters,promotionId:scope.promotionId});
+  const response=await fetch("/api/card?"+query,{
+   method:"POST",credentials:"same-origin",
+   headers:{"x-ppw-csrf":token,...(file?{"content-type":file.type||"application/octet-stream"}:{})},
+   body:file
+  });
+  if(response.status===401)window.dispatchEvent(new Event("ppw:session-lost"));
+  const result=await response.json().catch(()=>null);
+  if(!response.ok||!result)
+   throw new Error(response.status===413?"Choose an image up to 4 MiB.":
+    typeof result?.error==="string"?result.error:"Poster change unavailable.");
+  return result as T;
+ }
  const port:CalendarPort={
   load:()=>call("calendar"),
+  savePoster:({file,showId,requestId,expectedRevision,fit})=>posterRequest<PosterEditReply>({
+   poster:file?"upload":"remove",showId,requestId,expectedRevision:String(expectedRevision),fit
+  },file),
+  cleanupPosters:()=>posterRequest({poster:"cleanup"}),
   save:input=>call("saveCalendar",input),
   archive:input=>call("archiveCalendar",input),
   saveAnnual:input=>call("saveAnnualPremium",input),

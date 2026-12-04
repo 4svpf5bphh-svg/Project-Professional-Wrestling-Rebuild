@@ -1,3 +1,4 @@
+import type {PpvPosterStorage} from "../../src/web/ppv-poster-storage.js";
 import {AsyncLocalStorage} from "node:async_hooks";
 import {execFileSync} from "node:child_process";
 import {randomBytes} from "node:crypto";
@@ -29,9 +30,10 @@ const mime:Record<string,string>={
  ".woff2":"font/woff2",".mp4":"video/mp4"
 };
 
-export async function startMilestone8Host(root:string,rawUrl:string,worldId:string,operatorId=managerId){
+export async function startMilestone8Host(root:string,rawUrl:string,worldId:string,operatorId=managerId,posterStorage?:PpvPosterStorage){
  const postgres=disposableDatabaseUrl(rawUrl);
  const environment:Record<string,string|undefined>={
+  PPW_POSTER_BLOB_STORE_ID:undefined,VERCEL_OIDC_TOKEN:undefined,
   DATABASE_URL:postgres.href,PPW_WORLD_ID:worldId,PPW_SESSION_SECRET:randomBytes(40).toString("hex"),
   PPW_PLAYER_ACCESS_HASHES:JSON.stringify({[operatorId]:inviteHash,[rivalManagerId]:inviteHash}),
   VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"main",PPW_MANUAL_ADVANCE_ENABLED:"YES",
@@ -109,7 +111,7 @@ export async function startMilestone8Host(root:string,rawUrl:string,worldId:stri
     samples.push(stats);
     return Reflect.apply(end,this,args);
    } as typeof end;
-   void active.run(stats,()=>handleVercelNodeRequest(req,res));
+   void active.run(stats,()=>handleVercelNodeRequest(req,res,posterStorage));
    return;
   }
   const file=resolve(assets,"."+decodeURIComponent(path==="/"?"/index.html":path));

@@ -40,6 +40,7 @@ import {getOwnerDisplayName,saveOwnerDisplayName,renameOwnedPromotion}
 import {readPremiumScrum,answerPremiumScrum,dismissPremiumScrum} from "../db/premium-media-scrum.js";
 import {availablePromotionsAsActor,claimPromotionAsActor,joinWorldAsActor,
  overviewAsActor} from "../api/world-service.js";
+import type {PpvPosterStorage} from "./ppv-poster-storage.js";
 import {handleCardHttp} from "./card-http.js";
 import {authenticateInvite,clearSessionCookie,readSessionCookie,
  requireInviteConfig,sessionCookie,signPlayerSession,verifyPlayerSession,
@@ -100,7 +101,7 @@ async function limitedBody(req:Request){
    body as Record<string,unknown>:null;
  }catch{return null;}
 }
-export async function handlePpwHostApi(req:Request):Promise<Response>{
+export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStorage):Promise<Response>{
  let cfg:InviteConfig,pool:TransactionPool;
  try{({cfg,pool}=runtime());}
  catch{return json(503,{error:"Game host not configured"});}
@@ -608,7 +609,19 @@ export async function handlePpwHostApi(req:Request):Promise<Response>{
   }catch{return json(404,{error:"No completed show available"});}
  }
  if(path==="/api/card"){
-  return handleCardHttp(req,{expectedWorldId:cfg.worldId,authenticate:async()=>({
+  const storeId=process.env.PPW_POSTER_BLOB_STORE_ID?.trim();
+  const posterAction=routeUrl.searchParams.get("poster");
+  if(posterAction!==null){
+   if(post&&!csrf(req,user))return json(403,{error:"Invalid session"});
+   if(!allow("poster:"+user.playerId,40,60_000))return json(429,{error:"Too many poster requests."});
+   try{
+    const {handlePpvPoster}=await import("./ppv-poster-http.js");
+    const storage=posterStorage??(storeId?
+     await (await import("./ppv-poster-storage.js")).vercelPpvPosterStorage(storeId):undefined);
+    return await handlePpvPoster(req,pool,{worldId:cfg.worldId,playerId:user.playerId},routeUrl.searchParams,storage);
+   }catch{return json(503,{error:"Poster storage is unavailable. Try again."});}
+  }
+  return handleCardHttp(req,{customPosterUploads:!!(storeId||posterStorage),expectedWorldId:cfg.worldId,authenticate:async()=>({
    context:actor,csrfToken:user.csrfToken
   }),allowRequest:async()=>allow("card:"+user.playerId,180,60_000)});
  }
