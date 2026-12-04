@@ -214,6 +214,7 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    });
    await expect(deck.getByText("Match of the week")).toBeVisible();
    await deck.getByRole("button",{name:"Read Ringside"}).click();
+   await page.getByRole("button",{name:"View full results",exact:true}).click();
    const editorial=page.locator(".ppw-ringside-dispatch");
    await expect(editorial).toHaveAttribute("data-ai-status","fallback");
    const bout=page.locator(".ppw-result-match").first();

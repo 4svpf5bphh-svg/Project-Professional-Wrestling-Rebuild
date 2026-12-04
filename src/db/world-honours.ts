@@ -251,26 +251,24 @@ export async function readWorldHeritage(pool:TransactionPool,
     AND p.promotion_id=$3 AND p.lifecycle='ACTIVE'
    WHERE w.world_id=$1`,[scope.worldId,scope.playerId,scope.promotionId]);
   if(allowed.length!==1)throw new Error("World history access denied");
-  const [honours,hall,moments]=await Promise.all([
-   tx.query<{year:number;category:string;subject_id:string;subject_name:string;
+  const honours=await tx.query<{year:number;category:string;subject_id:string;subject_name:string;
     promotion_name:string|null;citation:string;source_week:number|null}>(`
     SELECT year,category,subject_id,subject_name,promotion_name,
      citation,source_week FROM ppw_world_year_honours
-    WHERE world_id=$1 ORDER BY year DESC,category LIMIT 40`,[scope.worldId]),
-   tx.query<{person_id:string;wrestler_name:string;division:string;
+    WHERE world_id=$1 ORDER BY year DESC,category LIMIT 40`,[scope.worldId]);
+  const hall=await tx.query<{person_id:string;wrestler_name:string;division:string;
     inducted_year:number;career_matches:number;career_wins:number;
     best_stars:string}>(`
     SELECT person_id,wrestler_name,division,inducted_year,
      career_matches,career_wins,best_stars::text
     FROM ppw_world_hall_of_fame WHERE world_id=$1
     ORDER BY inducted_year DESC,career_matches DESC,wrestler_name,person_id
-    LIMIT 48`,[scope.worldId]),
-   tx.query<{year:number;week:number;moment_key:string;kind:WorldMoment["kind"];
+    LIMIT 48`,[scope.worldId]);
+  const moments=await tx.query<{year:number;week:number;moment_key:string;kind:WorldMoment["kind"];
     headline:string;description:string;promotion_name:string;show_id:string}>(`
     SELECT year,week,moment_key,kind,headline,description,promotion_name,show_id
     FROM ppw_world_moments WHERE world_id=$1
-    ORDER BY year DESC,week DESC,moment_key DESC LIMIT 41`,[scope.worldId])
-  ]);
+    ORDER BY year DESC,week DESC,moment_key DESC LIMIT 41`,[scope.worldId]);
   return {
    honours:honours.map(h=>({year:h.year,category:h.category,
     subjectId:h.subject_id,name:h.subject_name,promotionName:h.promotion_name,

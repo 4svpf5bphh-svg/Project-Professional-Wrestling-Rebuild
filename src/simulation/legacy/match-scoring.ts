@@ -98,6 +98,10 @@ function styledFinishExecutionModifier(match: ScoringMatch, finish: MatchFinish)
   return -4;
 }
 
+export function executionStars(execution:number){
+  return 0.5+execution/25.5+Math.max(0,execution-82)/36;
+}
+
 function styledFinishCrowdModifier(match: ScoringMatch, finish: MatchFinish): number {
   const style = match.style!;
   if (finish === "COUNT_OUT" || finish === "DISQUALIFICATION") return clamp((style.story - 50) * 0.024 - 2.2, -4, 0.9);
@@ -218,7 +222,7 @@ export function scoreArchivedFieldBeforeInjuriesWithRng(
       100,
     );
   match.executionQuality = Math.round(execution * 10) / 10;
-  const rawStars = 0.5 + execution / 25.5 + Math.max(0, execution - 82) / 36;
+  const rawStars = executionStars(execution);
   match.criticalRatingStars = Math.round(clamp(rawStars, 0.5, 5) * 4) / 4;
   const styledCrowdDelivery = styleEvaluation === null
     ? 0

@@ -23,6 +23,13 @@ export const backstageCurveballChoices={
   terms:"Book both in the same match. Execution of 68 or better earns the prospect 1 morale."},
  TENSION:{label:"Try another tag match",
   terms:"Book them as teammates. Execution of 68 or better earns 1 morale for each wrestler."},
+ MEDIA_APPEARANCE:{label:"Accept the outside shoot",
+  terms:"Give them the week for the shoot to earn up to 1.25 Recognition. They will be unavailable for live bookings. A short interview on your own show keeps them available and can earn up to 0.45 Recognition."},
 } as const;
 export type BackstageCurveballKind=keyof typeof backstageCurveballChoices;
 export type BackstageCurveballStatus="PENDING"|"COMMITTED"|"DECLINED"|"DELIVERED"|"MISSED"|"EXPIRED";
+export type BackstageCurveballResponse="COMMIT"|"PASS"|"NEGOTIATE";
+
+export function sponsorCurveballAmount(agreedIncome:number,gateRevenue:number):number{
+ return Math.min(7500,Math.max(600,Math.round(Math.max(0,agreedIncome)*.16+Math.max(0,gateRevenue)*.02)));
+}

@@ -4,6 +4,8 @@ import {evolvePromotionPhilosophy,type Philosophy} from "../domain/promotion-hou
 import {mediaDemandEffectSql,televisionGambitForDraftSql,televisionGambitDeliveredSql} from "./strategic-media.js";
 import {broadcastHourSql} from "./broadcast-slot-sql.js";
 import {televisionCampaignRating} from "../domain/television-gambits.js";
+import {merchandiseSale,type MerchandisePerformer} from "../domain/merchandise.js";
+import {crowdFollowingSql} from "./crowd-following.js";
 /** Transactional original ticket/venue settlement, after certified card
  * scoring and CONTRACT_APPEARANCE_FEES, before publishing completed results.
  * Only a trusted World-locked resolver can call this. No player API.
@@ -20,7 +22,9 @@ import {originalCompetitionFactor,originalShowSettlement,
  from "../domain/legacy-show-economics.js";
 export interface SettleShowInput{worldId:string;promotionId:string;showId:string;year:number;week:number;
  averageMatchRating:number;eraMatches?:readonly EraMatch[];certifiedBooking?:{titleShare:number;people:readonly string[];
-  headliners:number;programmeHeat:number;titlePrestige:number}}
+  headliners:number;programmeHeat:number;titlePrestige:number};
+ merchandiseAppearances?:ReadonlyMap<string,number>;
+}
 
 export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowInput){
  const rows=await tx.query<{
@@ -110,23 +114,35 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
  const everyone=new Set<string>();
  for(const p of appearancesFromSlots(slots.map(s=>s.payload)))everyone.add(p.personId);
  if(everyone.size<2||everyone.size>100)throw new Error("No valid event talent roster");
- const philosophy=input.certifiedBooking&&!x.partner?await (async()=>{
-  const [cast]=await tx.query<{homegrown:number;loyalty:number;stars:number}>(`
-   SELECT count(*) FILTER(WHERE tenure.start_week_index<=$3-8 AND
-     (p.career_stage='PROSPECT' OR p.recognition<45))::integer AS homegrown,
-    count(*) FILTER(WHERE tenure.start_week_index<=$3-26)::integer AS loyalty,
-    count(*) FILTER(WHERE tenure.start_week_index>$3-8 AND p.popularity>=75)::integer AS stars
-   FROM ppw_people p
-   LEFT JOIN (
-    SELECT c.person_id,min(c.start_week_index) AS start_week_index FROM ppw_contracts c
-    WHERE c.world_id=$1 AND c.person_id=ANY($4::text[]) AND c.promotion_id=$2
-      AND c.start_week_index<=$3 GROUP BY c.person_id
-   ) tenure ON tenure.person_id=p.person_id
-   WHERE p.world_id=$1 AND p.person_id=ANY($4::text[])
-  `,[input.worldId,input.promotionId,thisWeek,input.certifiedBooking!.people]);
-  const share=(count:number)=>Math.min(100,100*count/Math.max(1,input.certifiedBooking!.people.length));
+ const booking=input.certifiedBooking;
+ const ids=[...new Set([...(booking?.people??[]),...(input.merchandiseAppearances?.keys()??[])])];
+ if(ids.length>100)throw new Error("Certified show commercial cast exceeded bounds");
+ const cast=ids.length?await tx.query<{
+  person_id:string;tenure:number|null;homegrown:boolean;star:boolean;merchandise:MerchandisePerformer|null;
+ }>(`
+ SELECT p.person_id,terms.tenure,(p.career_stage='PROSPECT' OR p.recognition<45) AS homegrown,
+  p.popularity>=75 AS star,
+  CASE WHEN terms.eligible THEN jsonb_build_object('personId',p.person_id,
+   'overness',coalesce(p.overness,coalesce(p.popularity,50)*.55+coalesce(p.momentum,50)*.45),
+   'recognition',coalesce(p.recognition,50),'gimmickReception',coalesce(p.gimmick_reception,50),
+   'momentum',coalesce(p.momentum,50),'recentFollowing',${crowdFollowingSql("fan","$3")}) END AS merchandise
+ FROM ppw_people p
+ LEFT JOIN LATERAL (
+  SELECT min(c.start_week_index) FILTER(WHERE c.promotion_id=$2) AS tenure,
+   bool_or(c.status='SIGNED' AND c.expires_week_index>=$3) AS eligible
+  FROM ppw_contracts c WHERE c.world_id=p.world_id AND c.person_id=p.person_id
+   AND (c.promotion_id=$2 OR c.promotion_id=$5) AND c.start_week_index<=$3
+ ) terms ON true
+ LEFT JOIN ppw_crowd_following fan ON (fan.world_id,fan.promotion_id,fan.person_id,fan.context)
+  =(p.world_id,$2,p.person_id,'MATCH')
+ WHERE p.world_id=$1 AND p.person_id=ANY($4::text[]) ORDER BY p.person_id`,
+ [input.worldId,input.promotionId,thisWeek,ids,x.partner]):[];
+ const philosophy=booking&&!x.partner?(()=>{
+  const booked=cast.filter(p=>booking.people.includes(p.person_id)&&p.tenure!==null);
+  const share=(filter:(p:typeof booked[number])=>boolean)=>100*booked.filter(filter).length/Math.max(1,booking.people.length);
   return evolvePromotionPhilosophy(x.booking_philosophy??null,{
-   homegrown:share(cast?.homegrown??0),loyalty:share(cast?.loyalty??0),stars:share(cast?.stars??0),
+   homegrown:share(p=>p.tenure!<=thisWeek-8&&p.homegrown),loyalty:share(p=>p.tenure!<=thisWeek-26),
+   stars:share(p=>p.tenure!>thisWeek-8&&p.star),
    prestige:input.certifiedBooking!.titleShare*100,quality:input.averageMatchRating*20,
   });
  })():null;
@@ -197,19 +213,23 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   Math.round(Math.min(x.capacity,expectedDemand)*Number(x.booking_ticket_yield)),
   Number(x.commercial_support));
  const production=staffedProductionCost(productionBudget,employee).cost+x.tv_promotion_cost;
+ const sale=merchandiseSale(input.merchandiseAppearances?.size?original.attendance:0,x.media_reach,
+  cast.flatMap(p=>p.merchandise&&input.merchandiseAppearances?.has(p.person_id)?
+   [{...p.merchandise,spotlight:input.merchandiseAppearances.get(p.person_id)}]:[]),"LIVE");
  const savedProduction=original.productionCost-production;
  const quote={...original,expectedDemand,productionCost:production,
   ...(audience.ppvBuys===null?{}:{ppvRevenue}),
-  totalCost:original.totalCost-savedProduction,
-  netResult:original.netResult+savedProduction+ppvRevenue,
-  incrementalCash:original.incrementalCash+savedProduction+ppvRevenue};
+  ...(sale.gross>0?{merchandiseGross:sale.gross,merchandiseCost:sale.cost}:{}),
+  totalCost:original.totalCost-savedProduction+sale.cost,
+  netResult:original.netResult+savedProduction+ppvRevenue+sale.gross-sale.cost,
+  incrementalCash:original.incrementalCash+savedProduction+ppvRevenue+sale.gross-sale.cost};
  const inserted=await tx.query<{show_id:string}>(`
  INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,
   attendance,expected_demand,gate_revenue,venue_cost,production_cost,travel_cost,
   appearance_fees,total_cost,net_result,incremental_cash,average_match_rating,
   audience_format,tv_household_rating,estimated_viewers,ppv_buys,ppv_revenue,
-  tv_campaign_delivered,tv_campaign_rating_change,era_demand_basis_points)
- VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24)
+  tv_campaign_delivered,tv_campaign_rating_change,era_demand_basis_points,merchandise_gross,merchandise_cost)
+ VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26)
  RETURNING show_id`,
  [input.worldId,input.showId,input.promotionId,input.year,input.week,
   quote.attendance,quote.expectedDemand,quote.gateRevenue,quote.venueCost,
@@ -218,7 +238,7 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   audience.format,campaignAudience?.rating??audience.householdRating,
   campaignAudience?estimateViewersForRating(campaignAudience.rating):audience.estimatedViewers,
   audience.ppvBuys,audience.ppvBuys===null?null:ppvRevenue,
-  x.tv_campaign_delivered,campaignAudience?.change??null,eraBasisPoints]);
+  x.tv_campaign_delivered,campaignAudience?.change??null,eraBasisPoints,sale.gross,sale.cost]);
  if(inserted.length!==1)throw new Error("Event economics result not recorded");
  // Store one total receipt and issue itemized cash postings for the two
  // promotions. The canonical promotion receives each odd dollar.
@@ -228,11 +248,14 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   const gateRevenue=split(quote.gateRevenue),venueCost=split(quote.venueCost);
   const productionCost=split(quote.productionCost),travelCost=split(quote.travelCost);
   const ppv=split(ppvRevenue);
+  const merchandiseGross=split(sale.gross),merchandiseCost=split(sale.cost);
   const appearanceFees=Number(appearance.find(r=>r.promotion_id===promotionId)?.amount??0);
-  const incrementalCash=gateRevenue+ppv-venueCost-productionCost-travelCost;
+  const incrementalCash=gateRevenue+ppv-venueCost-productionCost-travelCost+merchandiseGross-merchandiseCost;
   return {promotionId,showId:input.showId,gateRevenue,venueCost,productionCost,travelCost,appearanceFees,
    incrementalCash,eventNet:incrementalCash-appearanceFees,attendance:quote.attendance,
    venueCapacity:x.capacity,competitiveDemand:Math.round(deliveredDemand*factor),
+   ...(merchandiseGross?{merchandiseGross,merchandiseCost,merchandiseExposure:split(quote.attendance),
+    merchandiseSellers:sale.sellers.map(seller=>({...seller,amount:split(seller.amount)})).filter(s=>s.amount>0)}:{}),
    ...(audience.ppvBuys===null?{}:{ppvRevenue:ppv}),
    ...(x.partner?{sharedEvent:true}:{})};
  });

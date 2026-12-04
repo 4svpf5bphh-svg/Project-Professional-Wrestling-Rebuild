@@ -12,10 +12,11 @@ export function sharedShowShareSql(show:string,joint:string,promotion:string){
 export function sharedShowAmountsSql(e:string){
  const items=[
   ["gateRevenue","gate_revenue"],["venueCost","venue_cost"],["ppvRevenue","ppv_revenue"],
+  ["merchandiseGross","merchandise_gross"],["merchandiseCost","merchandise_cost"],
   ["productionCost","production_cost"],["travelCost","travel_cost"],["appearanceFees","appearance_fees"],
   ["eventNet","net_result"],["incrementalCash","incremental_cash"]
  ];
  return [...items.map(([key,column])=>`coalesce(share.payload->>'${key}',${e}.${column}::text) AS ${column}`),
-  `coalesce(((share.payload->>'appearanceFees')::bigint+(share.payload->>'venueCost')::bigint+
+  `coalesce((coalesce((share.payload->>'merchandiseCost')::bigint,0)+(share.payload->>'appearanceFees')::bigint+(share.payload->>'venueCost')::bigint+
    (share.payload->>'travelCost')::bigint+(share.payload->>'productionCost')::bigint)::text,${e}.total_cost::text) AS total_cost`].join(", ");
 }

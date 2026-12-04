@@ -789,13 +789,13 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
     minutes!=null&&minutes>=22?"After "+minutes+" minutes, the match needed a finish worth the wait. ":"";
    const interference=entry.fallout?.interference;
    const intervention=interference?.personName&&interference.outcome==="SUCCESS"?
-    " "+interference.personName+"'s interference affected the finish.":
+    interference.personName+"'s interference affected the finish. ":
     interference?.personName&&interference.outcome==="THWARTED"?
-     " "+interference.personName+" tried to interfere, but the attempt was stopped.":"";
+     interference.personName+" tried to interfere, but the attempt was stopped. ":"";
    return {slotId:entry.slotId,
-    headline:(entry.headline||winner+(opponents?" defeats "+opponents:" wins")).slice(0,140),
+    headline:(entry.headline||(names.length?winner+(opponents?" defeats "+opponents:" wins"):result)).slice(0,140),
     recap:("In the "+(["opening","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth"][entry.position]??"later")+" bout, "+
-     matchup+" met in "+billing+". "+timing+result+"."+weapon+intervention+titleNote+" "+reaction).slice(0,1750)};
+     matchup+" met in "+billing+". "+timing+intervention+result+"."+weapon+titleNote+" "+reaction).slice(0,1750)};
   })
  };
 }

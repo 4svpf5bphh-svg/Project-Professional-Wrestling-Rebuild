@@ -6,7 +6,7 @@ interface Choice {
 }
 
 export function createChoiceDialog(label:string,value:string,choices:readonly Choice[],
- onSelect:(value:string)=>void,disabled=false):HTMLElement{
+ onSelect:(value:string)=>void,disabled=false,rememberSelection=false):HTMLElement{
  const field=document.createElement("div");
  field.className="ppw-choice-field";
  field.dataset.choiceLabel=label;
@@ -15,8 +15,11 @@ export function createChoiceDialog(label:string,value:string,choices:readonly Ch
  const trigger=document.createElement("button");
  trigger.type="button";
  trigger.className="ppw-choice-trigger";
- trigger.textContent=choices.find(choice=>choice.value===value)?.label??"Choose";
- trigger.setAttribute("aria-label",label+" · "+trigger.textContent);
+ const setLabel=()=>{
+  trigger.textContent=choices.find(choice=>choice.value===value)?.label??"Choose";
+  trigger.setAttribute("aria-label",label+" · "+trigger.textContent);
+ };
+ setLabel();
  trigger.setAttribute("aria-haspopup","dialog");
  trigger.disabled=disabled;
  field.append(caption,trigger);
@@ -43,7 +46,10 @@ export function createChoiceDialog(label:string,value:string,choices:readonly Ch
    if(choice.value===value)activeChoice=option;
    option.onclick=()=>{
     dialog.close();
-    if(choice.value!==value)onSelect(choice.value);
+    if(choice.value!==value){
+     if(rememberSelection){value=choice.value;setLabel();}
+     onSelect(choice.value);
+    }
    };
    list.append(option);
   }
@@ -72,8 +78,9 @@ export function createChoiceDialog(label:string,value:string,choices:readonly Ch
   };
   field.append(dialog);
   dialog.showModal();
-  (activeChoice??close).focus({preventScroll:true});
-  activeChoice?.scrollIntoView({block:"nearest"});
+  if(activeChoice){
+   activeChoice.focus({preventScroll:true});activeChoice.scrollIntoView({block:"nearest"});
+  }else close.focus({preventScroll:true});
  };
  return field;
 }

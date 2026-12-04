@@ -7,17 +7,23 @@ export const AUDIENCE_REASONS=["STYLE_FIT","STAKE","FAMILIAR","ESCALATION","UNDE
  "HEEL_HEAT","PROGRAMME_PAYOFF","PACED_CARD","TIRED_CROWD","FLAT_MAIN_EVENT"] as const;
 export type AudienceTaste=typeof AUDIENCE_TASTES[number];
 export type AudienceReason=typeof AUDIENCE_REASONS[number];
+export const PERFORMER_REACTIONS=["RALLY","HEEL_CHEERS","PUSHBACK","COOLING","CONNECTION"] as const;
+export type PerformerReaction=typeof PERFORMER_REACTIONS[number];
+export interface PerformerCrowdResponse{personId:string;kind:PerformerReaction}
 export interface AudienceResponse{
  taste:AudienceTaste;reason:AudienceReason;investment:number;
  supportedUnderdogIds?:string[];
+ performers?:PerformerCrowdResponse[];
 }
 export interface AudienceProfile{
  interest:number;loyalty:number;home:boolean;
  risk:number;workrate:number;stars:number;style?:HouseStyle;philosophy?:Philosophy|null;
+ eraTaste?:Partial<Record<AudienceTaste,number>>;
 }
 export interface AudienceTalent{
  id:string;popularity:number;recognition:number;stage:string|null;alignment:string|null;
  currentOverness?:number|null;gimmickReception?:number|null;
+ localFollowing?:number|null;
 }
 export interface CrowdBeat{
  crowd:number;position:number;kind:"MATCH"|"SEGMENT";
@@ -27,6 +33,7 @@ export interface CrowdBeat{
  dirty?:boolean;winnerIds?:readonly string[];talent?:readonly AudienceTalent[];
  certifiedPacing?:boolean;certifiedFinish?:boolean;
  finishModifier?:number;
+ intent?:string;execution?:number;
  pacingReason?:ShowFlowReasonCode|null;duration?:number;
 }
 const clamp=(n:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,n));
@@ -49,13 +56,16 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
   STORIES:style.traditional/100,STARS:style.entertainment/100,
  }:{TECHNIQUE:.25,SPECTACLE:.25,STORIES:.25,STARS:.25};
  const influence=style?Math.min(.65,AUDIENCE_TASTES.reduce((n,key)=>n+Math.abs(shares[key]-.25),0)*.65):0;
+ const eraShare=Object.values(profile.eraTaste??{}).reduce((sum,share)=>sum+share,0);
  const weights=Object.fromEntries(AUDIENCE_TASTES.map(key=>[key,
-  (key===marketTaste?1-influence:0)+shares[key]*influence])) as Record<AudienceTaste,number>;
+  ((key===marketTaste?1-influence:0)+shares[key]*influence)*(1-eraShare)+(profile.eraTaste?.[key]??0)])) as Record<AudienceTaste,number>;
  const taste=AUDIENCE_TASTES.reduce((best,key)=>weights[key]>weights[best]?key:best,marketTaste);
  const ordered=[...beats].sort((a,b)=>a.position-b.position);
+ const opener=ordered[0]?.crowd??50;
  let intensity=0,previous:CrowdBeat|null=null;
  return ordered.map((beat,index)=>{
-  const talents=beat.talent??[];
+  const performersOnScreen=beat.talent??[];
+  const talents=beat.kind==="MATCH"?performersOnScreen:[];
   const featured=talents.reduce((max,p)=>Math.max(max,(p.popularity+p.recognition)/2),beat.strength);
   const localProspect=profile.home&&profile.loyalty>=60&&talents.some(p=>p.stage==="PROSPECT");
   const affinity:Record<AudienceTaste,number>={TECHNIQUE:beat.technical,
@@ -68,7 +78,8 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
   const heatLevel=beat.heat??50;
   const memory=heatLevel>=72?clamp((heatLevel-55)*.15,2.5,5.5):
    heatLevel>=58?(heatLevel-50)*.13:heatLevel>=40?(heatLevel-50)*.07:clamp((heatLevel-50)*.12,-4,-1.2);
-  const repetition=clamp((beat.repetition??0)*.09,0,6);
+  const familiarity=clamp((beat.repetition??0)*.09,0,6);
+  const repetition=beat.kind==="MATCH"?familiarity:0;
   const progression=beat.progressed?Math.min(repetition,3)+1.5:0;
   const winners=talents.filter(p=>beat.winnerIds?.includes(p.id));
   const strongestWinner=winners.reduce((max,p)=>Math.max(max,p.popularity),0);
@@ -83,7 +94,9 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
   const fatigue=!beat.certifiedPacing&&intensity>=2&&beat.spectacle>=67?Math.min(4,(intensity-1)*1.5):0;
   const lengthHold=beat.kind==="MATCH"&&(beat.duration??0)>25&&beat.crowd<60?
    Math.min(2,(beat.duration!-25)*.12):0;
-  const pacing=contrast-fatigue+(!beat.certifiedPacing&&index===0&&beat.crowd>=62?1:0);
+  const opening=index===0?clamp((opener-62)*.065,-.8,1.8):
+   index===1?clamp((opener-64)*.04,-.5,1):0;
+  const pacing=contrast-fatigue+opening;
   intensity=beat.spectacle>=67?intensity+1:0;
   previous=beat;
   const flatMainEvent=beat.mainEvent&&beat.crowd<54;
@@ -91,13 +104,15 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
   const connection=talents.length?talents.reduce((sum,p)=>sum+
    (p.currentOverness==null?0:clamp((p.currentOverness-p.popularity)*.045,-2,2))+
    (p.gimmickReception==null?0:clamp((p.gimmickReception-50)*.025,-1.25,1.25)*beat.story/100),0)/talents.length:0;
+  const following=performersOnScreen.length?performersOnScreen.reduce((sum,p)=>sum+
+   clamp((p.localFollowing??0)*.3,-1,1),0)/performersOnScreen.length:0;
   const philosophy=profile.philosophy;
   const identity=philosophy?clamp(
    (localProspect?philosophy.homegrown*.015:0)+(profile.home?philosophy.loyalty*.006:0)+
    (featured>=75?philosophy.stars*.008:0)+(beat.title?philosophy.prestige*.012:0)+
    (beat.technical>=65?philosophy.quality*.008:0),0,1.5):0;
-  const investment=round(clamp(beat.crowd*.51+beat.story*.32+memory+stakes+progression+heat+underdog-repetition+connection+identity+(beat.payoff??0),0,100));
-  const crowd=round(clamp(beat.crowd+clamp(fit+stakes+memory+progression-repetition+connection+identity+(beat.payoff??0)+
+  const investment=round(clamp(beat.crowd*.51+beat.story*.32+memory+stakes+progression+heat+underdog-repetition+connection+following+identity+(beat.payoff??0),0,100));
+  const crowd=round(clamp(beat.crowd+clamp(fit+stakes+memory+progression-repetition+connection+following+identity+(beat.payoff??0)+
    (heat+underdog)*.55+pacing-lengthHold-expectation*.36,-10,12),0,100));
   const reason:AudienceReason=beat.payoff?"PROGRAMME_PAYOFF":heat||beat.dirty&&(beat.finishModifier??0)>0?"HEEL_HEAT":underdog?"UNDERDOG":
    fatigue>=3||beat.pacingReason==="HIGH_INTENSITY_STREAK"||lengthHold>=1.5?"TIRED_CROWD":
@@ -105,9 +120,35 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
    progression&&beat.repetition?"ESCALATION":repetition>2.5?"FAMILIAR":
    beat.title?"STAKE":contrast||beat.pacingReason==="BREATHER"||beat.pacingReason==="PACE_CONTRAST"?
     "PACED_CARD":"STYLE_FIT";
+  const performers=performersOnScreen.flatMap((person):PerformerCrowdResponse[]=>{
+   const fresh=familiarity<=2.5||beat.progressed;
+   const gotBehind=fresh&&supported.includes(person);
+   const landed=crowd>=69&&investment>=54&&(beat.execution??0)>=68;
+   const pushed=winners.includes(person)&&(beat.mainEvent||beat.title||beat.intent==="SHOWCASE");
+   const established=(person.currentOverness??person.popularity)>=69;
+   const kind=gotBehind?"RALLY":
+    pushed&&beat.crowd<55&&investment<53&&!beat.dirty&&
+     (person.localFollowing??0)<1?"PUSHBACK":
+    !fresh&&established&&crowd<68&&investment<56?"COOLING":
+    fresh&&landed&&person.alignment==="HEEL"&&!beat.dirty&&
+     (person.gimmickReception??50)>=58?"HEEL_CHEERS":
+    fresh&&landed&&crowd-person.popularity>=9?"CONNECTION":null;
+   return kind?[{personId:person.id,kind}]:[];
+  });
   return {position:beat.position,crowd,response:{taste,reason,investment,
-   ...(supported.length?{supportedUnderdogIds:supported.map(p=>p.id)}:{})} satisfies AudienceResponse};
+   ...(supported.length?{supportedUnderdogIds:supported.map(p=>p.id)}:{}),
+   ...(performers.length?{performers}:{})} satisfies AudienceResponse};
  });
+}
+
+export function performerCrowdNote(kind:PerformerReaction,performer?:string):string{
+ switch(kind){
+  case "RALLY":return "The crowd rallied behind "+(performer??"them")+" in defeat.";
+  case "HEEL_CHEERS":return "The crowd cheered "+(performer??"the villain")+"'s performance.";
+  case "PUSHBACK":return "The crowd pushed back against the spotlight"+(performer?" on "+performer:"")+".";
+  case "COOLING":return (performer??"The familiar act")+" is losing the crowd.";
+  case "CONNECTION":return (performer?performer+"'s":"Their")+" performance won over more of the room.";
+ }
 }
 
 export function audienceResponseNote(reaction:AudienceResponse):string{

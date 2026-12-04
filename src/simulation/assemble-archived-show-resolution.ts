@@ -6,7 +6,7 @@ import type {previewArchivedShowMatchScores}
  from "../db/legacy-match-scoring.js";
 import {deriveArchivedMatchEvidence}
  from "./derive-archived-match-evidence.js";
-import {evaluateAuthoredSegmentCrowd,type SegmentCrowdContext}
+import {evaluateAuthoredSegmentCrowd,onScreenSegmentPeople,type SegmentCrowdContext}
  from "./legacy/segment-crowd.js";
 import {validateCompletedShowReceipt,type CompletedShowReceipt}
  from "../domain/completed-show-receipt.js";
@@ -15,7 +15,27 @@ import type {CompletedMatchEvidence}
  from "../domain/completed-match-evidence.js";
 import {certifiedFinaleDelivered} from "../domain/programme-finales.js";
 import {reactToShowCard,type CrowdBeat} from "../domain/audience-reaction.js";
+import type {MatchIntent} from "./legacy/types.js";
+import {stipulationMinimumMinutes} from "../domain/match-stipulations.js";
+import {executionStars} from "./legacy/match-scoring.js";
 type Projection=Awaited<ReturnType<typeof previewArchivedShowMatchScores>>;
+const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
+const lengthFit:Record<MatchIntent,readonly [number,number]>={
+ SHOWCASE:[4,13],DOMINANT:[3,12],PROTECTIVE:[5,17],STORY:[7,22],
+ COMPETITIVE:[8,23],TECHNICAL:[9,25],HIGH_RISK:[6,19],EPIC:[14,34],
+};
+
+function certifiedRating(input:{execution:number;minutes:number;intent:MatchIntent;
+ crowd:number;originalCrowd:number;stopped:boolean;minimumMinutes:number;field:boolean}){
+ const {execution,minutes,intent,crowd,originalCrowd,stopped,minimumMinutes,field}=input;
+ const [short,long]=lengthFit[intent];
+ const maximum=Math.max(long,minimumMinutes+5)+(field?4:0)+Math.max(0,execution-78)*.35;
+ const overrun=Math.max(0,minutes-maximum);
+ const abridged=stopped?0:Math.max(0,short-minutes);
+ const attention=clamp((crowd-originalCrowd)*.012+(crowd-65)*.004,-.18,.18);
+ const pacing=clamp(.06-overrun*(crowd<60?.022:.011)-abridged*.022,-.38,.06);
+ return Math.round(clamp(executionStars(execution)+attention+pacing-(stopped?.18:0),.5,5)*4)/4;
+}
 export interface ArchivedShowResolution {
  receipt:CompletedShowReceipt;
  evidence:readonly CompletedMatchEvidence[];
@@ -65,17 +85,26 @@ export function assembleArchivedShowResolution(
     progressed:x.memory?.progressed,
     pacingReason:pacing.get(m.matchId)?.pacingReason??null,
     duration:projection.projections[index]!.score.actualLengthMinutes,
+    execution:projection.projections[index]!.score.executionQuality,
+    intent:(x.payload as {intent?:string}).intent,
     certifiedPacing:pacing.has(m.matchId),certifiedFinish:finishes.has(m.matchId),
     finishModifier:finishes.get(m.matchId)?.modifier,
     dirty:m.actualFinish==="FOREIGN_OBJECT"||m.actualFinish==="PROTECTED_FINISH",
     winnerIds:x.sides.find(s=>s.id===m.actualWinnerSide)?.people,talent:x.talent};
   }),
   ...scoredSegments.map((result,index):CrowdBeat=>{
-   const {segment,storylineHeat,earnedFinale}=segments[index]!;
+   const {segment,performers,storylineHeat,earnedFinale,repetitionCount}=segments[index]!;
    const payoff=earnedFinale&&result.crowdResponse>=67&&result.ratingStars>=3?2.5:0;
+   const onScreen=new Set(onScreenSegmentPeople(segment));
+   const talent=result.outcome==="HAPPENS"?performers.filter(p=>onScreen.has(p.personId)).map(p=>({
+    id:p.personId,popularity:p.popularity,recognition:p.recognition??p.popularity,
+    stage:null,alignment:p.alignment??null,gimmickReception:p.gimmickReception,
+    localFollowing:p.localFollowing,
+   })):[];
    return {crowd:result.crowdResponse,payoff,position:result.position,kind:"SEGMENT",technical:20,
     spectacle:["ATTACK","POST_MATCH_ASSAULT","INTERFERENCE"].includes(segment.kind)?72:32,
     story:result.outcome==="HAPPENS"?75:35,strength:50,heat:storylineHeat,
+    execution:result.ratingStars*20,repetition:repetitionCount*9,talent,
     progressed:segment.kind==="TURN"&&result.outcome==="HAPPENS"};
   }),
  ]).map(r=>[r.position,r]):[]);
@@ -108,13 +137,20 @@ export function assembleArchivedShowResolution(
   matches:matches.map(m=>withReaction(m.receipt)),
   segments:scoredSegments.map(s=>withReaction({slotId:s.slotId,position:s.position,
    kind:kinds.get(s.slotId)!,outcome:s.outcome,
-   crowdResponse:s.crowdResponse,ratingStars:s.ratingStars})),
+   crowdResponse:s.crowdResponse,ratingStars:s.ratingStars,
+   ...(s.managerSupport?{managerSupport:s.managerSupport}:{})})),
  });
  const ratings=new Map(projection.projections.flatMap((match,index)=>{
   if(!match.score)return [];
-  const lift=receipt.matches[index]!.crowdResponse-matches[index]!.baseCrowd;
-  const correction=lift>=5?.25:lift<=-5?-.25:0;
-  return [[match.slotId,Math.min(5,Math.max(.5,match.score.criticalRatingStars+correction))] as const];
+  const final=receipt.matches[index]!;
+  const intent=(projection.audienceMatches?.[index]?.payload as {intent?:MatchIntent}|undefined)?.intent;
+  return [[match.slotId,certifiedRating({
+   execution:match.score.executionQuality,minutes:match.score.actualLengthMinutes,
+   intent:intent&&intent in lengthFit?intent:"COMPETITIVE",crowd:final.crowdResponse,
+   originalCrowd:matches[index]!.baseCrowd,stopped:final.actualFinish==="INJURY_STOPPAGE",
+   minimumMinutes:match.stipulation?stipulationMinimumMinutes(match.stipulation):3,
+   field:Boolean(match.multi||match.tag),
+  })] as const];
  }));
  return {receipt,ratings,evidence:matches.map(m=>m.evidence)};
 }

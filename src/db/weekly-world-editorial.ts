@@ -51,8 +51,8 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
   const index=(year-1)*52+week-1;
   const cutoff=Math.max(0,index-3);
   const earliest={year:Math.floor(cutoff/52)+1,week:cutoff%52+1};
-  const [rows,awards,ratings,history]=await withSqlClient(pool,async db=>Promise.all([
-   db.query<StoryRow>(`
+  const {rows,awards,ratings,history}=await withSqlClient(pool,async db=>{
+   const rows=await db.query<StoryRow>(`
    WITH ranked AS (
     SELECT i.story_key,i.desk,i.certainty,i.promotion_id,i.promotion_name,i.title,i.summary,i.source_kind,i.show_id,d.show_name,
      (${weeklyNewsPrioritySql}) AS priority
@@ -65,11 +65,11 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
     ORDER BY priority DESC,story_key COLLATE "C" LIMIT 40)
    UNION ALL
    (SELECT * FROM ranked WHERE desk='DIRT' AND certainty='SPECULATION'
-    ORDER BY priority DESC,story_key COLLATE "C" LIMIT 8)`,params),
-   db.query<{kind:"MATCH"|"ANGLE";promotion_id:string;show_id:string;slot_id:string;person_ids:string[];people_names:string[]}>(`
+    ORDER BY priority DESC,story_key COLLATE "C" LIMIT 8)`,params);
+   const awards=await db.query<{kind:"MATCH"|"ANGLE";promotion_id:string;show_id:string;slot_id:string;person_ids:string[];people_names:string[]}>(`
     SELECT kind,promotion_id,show_id,slot_id,person_ids,people_names
-    FROM ppw_world_news_awards WHERE world_id=$1 AND year=$2 AND week=$3 ORDER BY kind LIMIT 2`,params),
-   db.query<{promotion_id:string;promotion_name:string;rating:number;human_managed:boolean}>(`
+    FROM ppw_world_news_awards WHERE world_id=$1 AND year=$2 AND week=$3 ORDER BY kind LIMIT 2`,params);
+   const ratings=await db.query<{promotion_id:string;promotion_name:string;rating:number;human_managed:boolean}>(`
     SELECT latest.*,EXISTS(SELECT 1 FROM ppw_promotion_controls p
      WHERE p.world_id=$1 AND p.promotion_id=latest.promotion_id AND p.active) AS human_managed
     FROM (SELECT DISTINCT ON(e.promotion_id) e.promotion_id,p.name AS promotion_name,
@@ -82,16 +82,17 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
      JOIN ppw_promotions p ON p.world_id=e.world_id AND p.promotion_id=e.promotion_id
      WHERE e.world_id=$1 AND e.year=$2 AND e.week=$3 AND e.audience_format='TV' AND e.tv_household_rating IS NOT NULL
      ORDER BY e.promotion_id,e.tv_household_rating DESC,e.show_id LIMIT 40) latest
-    ORDER BY human_managed DESC,rating DESC,promotion_id LIMIT 3`,params),
-   index===0?Promise.resolve([]):db.query<{year:number;week:number;promotion_id:string;title:string;fans:unknown;desk:string}>(`
+    ORDER BY human_managed DESC,rating DESC,promotion_id LIMIT 3`,params);
+   const history=index===0?[]:await db.query<{year:number;week:number;promotion_id:string;title:string;fans:unknown;desk:string}>(`
     SELECT n.year,n.week,n.promotion_id,n.title,n.desk,b.copy_json->n.story_key->'fans' AS fans
     FROM ppw_world_news_items n LEFT JOIN ppw_weekly_world_editorial b
      ON b.world_id=n.world_id AND b.year=n.year AND b.week=n.week AND b.state='READY'
     WHERE n.world_id=$1 AND (n.year,n.week)>=($2::integer,$3::integer)
      AND (n.year,n.week)<($4::integer,$5::integer)
     ORDER BY (b.copy_json->n.story_key->'fans' IS NOT NULL) DESC,n.year DESC,n.week DESC,n.desk,n.story_key
-    LIMIT 18`,[worldId,earliest.year,earliest.week,year,week])
-  ]));
+    LIMIT 18`,[worldId,earliest.year,earliest.week,year,week]);
+   return {rows,awards,ratings,history};
+  });
   const stories:WeeklyStory[]=rows.map(s=>({id:s.story_key,year,week,desk:s.desk,certainty:s.certainty,
    promotionId:s.promotion_id,promotionName:s.promotion_name,title:s.title,summary:s.summary,sourceKind:s.source_kind,priority:s.priority,showId:s.show_id??undefined,showName:s.show_name}));
   const publicAwards:VerifiedHotTagAward[]=awards.map(a=>({year,week,kind:a.kind,promotionId:a.promotion_id,

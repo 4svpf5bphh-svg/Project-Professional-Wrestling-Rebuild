@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {chooseAiWorldCard,chooseAiTitleChallenger,type AiRosterCandidate} from "../src/domain/ai-world-card.js";
+import {chooseAiManagedPromo,chooseAiWorldCard,chooseAiTitleChallenger,type AiRosterCandidate} from "../src/domain/ai-world-card.js";
 const roster=Array.from({length:22},(_,i):AiRosterCandidate=>({
  personId:"talent-"+String(i).padStart(2,"0"),contractId:"deal-"+i,
  bookingDivision:i%3===0?"WOMEN":"MEN",weeklyCapacity:7,
@@ -56,6 +56,24 @@ test("Major main event runs the original EPIC choice; booking repeat avoidance u
  if(altered.status!=="READY")return;
  assert.ok(!altered.matches.some(m=>m.participants.map(x=>x.personId).sort().join(":")===pair) ||
   altered.matches.length!==prior.matches.length);
+});
+
+test("AI gives a developing talker an occasional managed scene using exactly the booked contracts",()=>{
+ const card=chooseAiWorldCard(base);
+ if(card.status!=="READY")throw Error("Expected a scouted card");
+ const client=card.matches[0]!.participants[0]!,guide=card.matches[1]!.participants[0]!;
+ const available=roster.map(p=>p.personId===client.personId?{...p,ownContract:true,presentation:73,momentum:75}:
+  p.personId===guide.personId?{...p,ownContract:true,presentation:86,recognition:79}:p);
+ const plan=(weekIndex:number,eligible=available)=>chooseAiManagedPromo({seed:"51",promotionId:"p",weekIndex,
+  matches:card.matches,roster:eligible});
+ const weeks=Array.from({length:32},(_,i)=>i);
+ const selected=weeks.find(i=>plan(i)!==null)!;
+ const candidate=plan(selected);
+ assert.ok(candidate&&weeks.some(i=>plan(i)===null));
+ assert.deepEqual(candidate.scene.participants,[guide,client]);
+ assert.equal(candidate.scene.kind,"PROMO");
+ assert.equal(plan(selected,available.map(p=>({...p,ownContract:false}))),null);
+ assert.equal(plan(selected,available.map(p=>p.personId===guide.personId?{...p,managedClients:3}:p)),null);
 });
 test("recent certified singles use opens undercard places while preserving the featured championship",()=>{
  const first=chooseAiWorldCard(base);

@@ -272,7 +272,7 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
    expect(a.entries.map((entry:{slotId:string;outcome:string})=>[entry.slotId,entry.outcome]))
     .toEqual(c.entries.map((entry:{slotId:string;outcome:string})=>[entry.slotId,entry.outcome]));
    const summary=await withWorldTransaction(db.pool,async tx=>(await tx.query<{
-    completions:number;receipts:number;shares:number;gate:boolean;ppv:boolean;fees:boolean;
+    completions:number;receipts:number;shares:number;gate:boolean;ppv:boolean;fees:boolean;merchandise:boolean;
     null_winners:number;loan_dates:number;
    }>(`SELECT
     (SELECT count(*)::int FROM ppw_completed_shows WHERE world_id=$1 AND show_id=$2) AS completions,
@@ -283,11 +283,14 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
     count(*)::int AS shares,
     sum((l.payload->>'gateRevenue')::bigint)=e.gate_revenue AS gate,
     sum((l.payload->>'ppvRevenue')::bigint)=e.ppv_revenue AS ppv,
-    sum((l.payload->>'appearanceFees')::bigint)=e.appearance_fees AS fees
+    sum((l.payload->>'appearanceFees')::bigint)=e.appearance_fees AS fees,
+    e.merchandise_gross>0 AND sum((l.payload->>'merchandiseGross')::bigint)=e.merchandise_gross
+     AND sum((l.payload->>'merchandiseCost')::bigint)=e.merchandise_cost
+     AND sum((l.payload->>'eventNet')::bigint)=e.net_result AS merchandise
     FROM ppw_ledger_events l JOIN ppw_show_economics e USING(world_id)
     WHERE l.world_id=$1 AND e.show_id=$2 AND l.payload->>'showId'=$2 AND l.event_type='SHOW_EVENT_ECONOMICS'
-    GROUP BY e.gate_revenue,e.ppv_revenue,e.appearance_fees`,[worldId,showId]))[0]!);
-   expect(summary).toEqual({completions:1,receipts:1,shares:2,gate:true,ppv:true,fees:true,null_winners:1,loan_dates:1});
+    GROUP BY e.gate_revenue,e.ppv_revenue,e.appearance_fees,e.merchandise_gross,e.merchandise_cost,e.net_result`,[worldId,showId]))[0]!);
+   expect(summary).toEqual({completions:1,receipts:1,shares:2,gate:true,ppv:true,fees:true,merchandise:true,null_winners:1,loan_dates:1});
    await withWorldTransaction(db.pool,async tx=>{
     const tag=await tx.query(`SELECT winner_team_id,title_changed FROM ppw_championship_contests
      WHERE world_id=$1 AND show_id=$2 AND promotion_id=$3 AND championship_id='atlas-tag'`,[worldId,showId,rivalPromotionId]);

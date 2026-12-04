@@ -14,6 +14,7 @@ import type {CompletedShowReceipt} from "../src/domain/completed-show-receipt.js
 import {settleCompletedShowEconomics} from "../src/db/show-economics.js";
 import {settleWeeklyPromotionHealth} from "../src/db/weekly-finance-health.js";
 import {settleRecurringWorldFinances} from "../src/db/weekly-recurring-finances.js";
+import {merchandiseSale} from "../src/domain/merchandise.js";
 import {settleWeekLocalMarkets} from "../src/db/market-response.js";
 import {balancedMarketAfterEvent} from "../src/domain/legacy-market-drift.js";
 import {originalShowSettlement,originalExpectedDemand,originalCompetitionFactor,
@@ -57,6 +58,8 @@ for(const eventType of ["REGULAR","MAJOR"] as const)test(
     [world,show,promoter,rival,opponent,eventType,eventType==="MAJOR"?"PREMIUM":"REGULAR"]);
    await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,recognition,popularity,
      presentation) VALUES($1,'a','A',70,80,85),($1,'b','B',60,75,80)`,[world]);
+   await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,family,status,expires_week_index)
+    VALUES($1,'c-a','a',$2,'EXCLUSIVE','SIGNED',10),($1,'c-b','b',$3,'EXCLUSIVE','SIGNED',10)`,[world,promoter,opponent]);
    await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
     VALUES($1,$2,'match',0,'MATCH',$3::jsonb)`,
     [world,show,JSON.stringify({matchType:"SINGLES",participants:[
@@ -96,9 +99,9 @@ for(const eventType of ["REGULAR","MAJOR"] as const)test(
   }};
   const result=await withWorldTransaction(measured,tx=>settleCompletedShowEconomics(tx,{
    worldId:world,promotionId:promoter,showId:show,year:1,week:1,
-   averageMatchRating:3.5}));
+   averageMatchRating:3.5,merchandiseAppearances:new Map([["a",.7],["b",1]])}));
   const sample=meter.assertBudget({maxQueries:9,maxResultBytes:12000});
-  assert.equal(sample.queryCount,8);
+  assert.equal(sample.queryCount,9);
   console.log("PPW original show economy PostgreSQL budget:",JSON.stringify(sample));
   const local={awareness:70,liveStrength:60,loyalty:55};
   const market={audiencePotential:85,wrestlingInterest:70,spendingIndex:100};
@@ -117,10 +120,15 @@ for(const eventType of ["REGULAR","MAJOR"] as const)test(
   const modeled=projectShowAudience({tier:"LOCAL",eventType,mediaReach:65,
    ...local,wrestlingInterest:70,expectedDemand:expected,averageMatchRating:3.5});
   const ppv=distributorNetPpvRevenue("LOCAL",modeled.ppvBuys);
-  assert.deepEqual(result,{...pure,netResult:pure.netResult+ppv,incrementalCash:pure.incrementalCash+ppv,
+  const sale=merchandiseSale(pure.attendance,65,[{personId:"a",overness:66.5,recognition:70,
+   gimmickReception:50,momentum:50,recentFollowing:0,spotlight:.7}],"LIVE");
+  assert.ok(sale.gross>sale.cost&&sale.cost>0);
+  assert.deepEqual(result,{...pure,netResult:pure.netResult+ppv+sale.gross-sale.cost,
+   incrementalCash:pure.incrementalCash+ppv+sale.gross-sale.cost,totalCost:pure.totalCost+sale.cost,
+   merchandiseGross:sale.gross,merchandiseCost:sale.cost,
    ...(eventType==="MAJOR"?{ppvRevenue:ppv}:{})});
   if(eventType==="MAJOR")assert.ok(ppv>0);
-  assert.equal(result.totalCost,eventType==="MAJOR"?33000:24000);
+  assert.equal(result.totalCost-sale.cost,eventType==="MAJOR"?33000:24000);
   assert.equal(result.incrementalCash,result.netResult+2000);
   const after=await read<{cash:string;receipt_count:number;ledger_count:number;
    recorded_net:string;recorded_attendance:number}>(`
@@ -137,6 +145,11 @@ for(const eventType of ["REGULAR","MAJOR"] as const)test(
   assert.equal(Number(after[0]!.cash),8000+result.incrementalCash);
   assert.equal(Number(after[0]!.recorded_net),result.netResult);
   assert.equal(after[0]!.recorded_attendance,result.attendance);
+  const [posted]=await read<{payload:{merchandiseSellers:typeof sale.sellers;merchandiseGross:number;merchandiseCost:number}}>(`
+   SELECT payload FROM ppw_ledger_events WHERE world_id=$1 AND event_type='SHOW_EVENT_ECONOMICS'`,[world]);
+  assert.deepEqual(posted!.payload.merchandiseSellers,sale.sellers,"Guest rights do not imply merchandise attribution");
+  assert.equal(posted!.payload.merchandiseGross,sale.gross);
+  assert.equal(posted!.payload.merchandiseCost,sale.cost);
   await assert.rejects(
    withWorldTransaction(db.pool,tx=>settleCompletedShowEconomics(tx,{
     worldId:world,promotionId:promoter,showId:show,year:1,week:1,
@@ -178,6 +191,10 @@ for(const eventType of ["REGULAR","MAJOR"] as const)test(
   assert.equal(desk.shows[0]!.showId,show);
   assert.equal(desk.shows[0]!.gateRevenue,result.gateRevenue);
   assert.equal(desk.shows[0]!.ppvRevenue,eventType==="MAJOR"?ppv:undefined);
+  assert.equal(desk.shows[0]!.merchandiseGross,sale.gross);
+  assert.equal(desk.shows[0]!.merchandiseCost,sale.cost);
+  assert.deepEqual(desk.merchandise,{gross:sale.gross,cost:sale.cost,net:sale.gross-sale.cost,
+   sellers:sale.sellers.map(s=>({...s,name:"A"}))});
   assert.equal(desk.shows[0]!.netResult,result.netResult);
   assert.equal(desk.shows[0]!.incrementalCash,result.incrementalCash);
   assert.equal(desk.lastWeeklyNet,result.incrementalCash-2000);
@@ -187,11 +204,31 @@ for(const eventType of ["REGULAR","MAJOR"] as const)test(
   await assert.rejects(withWorldTransaction(db.pool,tx=>settleCompletedShowEconomics(tx,{
    worldId:world,promotionId:promoter,showId:show,year:1,week:1,
    averageMatchRating:3.5})),/requires a submitted show/);
+  const [beforeRemote]=await read<{cash:string}>("SELECT cash FROM ppw_promotions WHERE world_id=$1 AND promotion_id=$2",[world,promoter]);
+  await withWorldTransaction(db.pool,tx=>settleRecurringWorldFinances(tx,world,1,2));
+  const [remote]=await read<{cash:string;gross:number;cost:number;net:number;sales:{personId:string;amount:number}[];shows:number}>(`
+   SELECT p.cash,(entry.payload->>'merchandiseGross')::int AS gross,(entry.payload->>'merchandiseCost')::int AS cost,
+    (entry.payload->>'net')::int AS net,entry.payload->'merchandiseSellers' AS sales,
+    (SELECT count(*)::int FROM ppw_show_economics WHERE world_id=$1) AS shows
+   FROM ppw_promotions p JOIN ppw_ledger_events entry ON entry.world_id=p.world_id
+    AND entry.payload->>'promotionId'=p.promotion_id
+   WHERE p.world_id=$1 AND p.promotion_id=$2 AND entry.year=1 AND entry.week=2
+    AND entry.event_type='PROMOTION_RECURRING_FINANCES'`,[world,promoter]);
+  assert.equal(remote!.shows,1,"The dark week keeps its remote receipts without a fictitious event");
+  assert.ok(remote!.gross>remote!.cost&&remote!.gross<sale.gross);
+  assert.equal(remote!.net,remote!.gross-remote!.cost);
+  assert.equal(Number(remote!.cash)-Number(beforeRemote!.cash),remote!.net);
+  assert.deepEqual(remote!.sales.map(s=>s.personId),["a"]);
+  await withWorldTransaction(db.pool,tx=>settleRecurringWorldFinances(tx,world,1,6));
+  const [decayed]=await read<{gross:string|null}>(`
+   SELECT payload->>'merchandiseGross' AS gross FROM ppw_ledger_events WHERE world_id=$1 AND year=1
+    AND week=6 AND event_type='PROMOTION_RECURRING_FINANCES' AND payload->>'promotionId'=$2`,[world,promoter]);
+  assert.equal(decayed!.gross,null,"An old live show cannot support ongoing remote sales indefinitely");
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_command_receipts","ppw_promotion_controls","ppw_memberships","ppw_ledger_events","ppw_show_economics","ppw_completed_show_matches",
     "ppw_completed_shows","ppw_show_resolutions","ppw_card_slots","ppw_booking_drafts",
-    "ppw_people","ppw_venues","ppw_promotion_market_states","ppw_promotions","ppw_markets"])
+    "ppw_contracts","ppw_people","ppw_venues","ppw_promotion_market_states","ppw_promotions","ppw_markets"])
     await tx.query(`DELETE FROM ${table} WHERE world_id=$1`,[world]);
    await tx.query("DELETE FROM ppw_players WHERE player_id=$1",["finance-owner-"+id]);
    await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[world]);

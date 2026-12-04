@@ -1,5 +1,7 @@
 import type {SqlRows} from "./world-operations.js";
 import {appearancesFromSlots} from "../domain/card-participants.js";
+const holds=(alias:string)=>`(${alias}.kind='TRAVEL' OR (${alias}.kind='WELLNESS' AND ${alias}.status<>'DECLINED')
+ OR (${alias}.kind='MEDIA_APPEARANCE' AND ${alias}.response='COMMIT' AND ${alias}.status='COMMITTED'))`;
 /** Trusted SQL expressions only. Travel and suspension last exactly the opened
  * World week; a recorded fine election releases the disciplinary hold.
  * The reason is private. Other employers see generic unavailability. */
@@ -7,12 +9,12 @@ export function incidentRestrictedSql(world:string,person:string,week:string){
  return `EXISTS(SELECT 1 FROM ppw_backstage_curveballs incident
   WHERE incident.world_id=${world} AND incident.person_id=${person}
    AND incident.opened_week_index=(${week})
-   AND (incident.kind='TRAVEL' OR (incident.kind='WELLNESS' AND incident.status<>'DECLINED')))`;
+   AND ${holds("incident")})`;
 }
 export function worldIncidentExistsSql(world:string,week:string){
  return `EXISTS(SELECT 1 FROM ppw_backstage_curveballs incident
   WHERE incident.world_id=${world} AND incident.opened_week_index=(${week})
-   AND (incident.kind='TRAVEL' OR (incident.kind='WELLNESS' AND incident.status<>'DECLINED')))`;
+   AND ${holds("incident")})`;
 }
 /** SQL counterpart to appearancesFromSlots for validated saved cards.
  * Prerecorded material and off-screen subjects do not consume live dates.
@@ -47,16 +49,15 @@ export async function assertWorldIncidentCards(tx:SqlRows,worldId:string,year:nu
  WHERE d.world_id=$1 AND (d.year,d.week)=($2,$3) AND d.status IN ('DRAFT','SUBMITTED')
  AND EXISTS(SELECT 1 FROM ppw_backstage_curveballs i
   WHERE i.world_id=d.world_id AND i.opened_week_index=(($2::integer-1)*52+$3::integer-1)
-   AND (i.kind='TRAVEL' OR (i.kind='WELLNESS' AND i.status<>'DECLINED'))
+   AND ${holds("i")}
    AND ${incidentLiveAppearanceSql("slot.payload","i.person_id")})
  AND NOT EXISTS(SELECT 1 FROM ppw_playtest_dark_weeks dark
   WHERE dark.world_id=d.world_id AND dark.promotion_id=d.promotion_id AND dark.year=d.year AND dark.week=d.week)
  ORDER BY d.draft_id,slot.position LIMIT 20001`,[worldId,year,week]);
  if(rows.length>20000)throw Error("Incident card preflight exceeds bound");
  const people=await tx.query<{person_id:string}>(`
- SELECT DISTINCT person_id FROM ppw_backstage_curveballs
- WHERE world_id=$1 AND opened_week_index=$2
- AND (kind='TRAVEL' OR (kind='WELLNESS' AND status<>'DECLINED'))`,[worldId,(year-1)*52+week-1]);
+ SELECT DISTINCT person_id FROM ppw_backstage_curveballs i
+ WHERE world_id=$1 AND opened_week_index=$2 AND ${holds("i")}`,[worldId,(year-1)*52+week-1]);
  const blocked=new Set(people.map(row=>row.person_id));
  for(const row of rows)if(appearancesFromSlots([row.payload]).some(p=>blocked.has(p.personId)))
   throw Error("An affected show needs a revised lineup before advancing the World. Review Backstage and the current card.");

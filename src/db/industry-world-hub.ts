@@ -9,6 +9,7 @@ import {fictionalPromotionOwner} from "./owner-identities.js";
 import type {TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
 import {effectiveWrestlerAlignment} from "../domain/original-alignment.js";
+import {originalPersonaBaseline} from "../domain/portable-persona.js";
 import {aiPromotionIdentity,AI_IDENTITY_LABELS} from "../domain/ai-promotion-strategy.js";
 export async function readIndustryWorldHub(pool:TransactionPool,input:{
  worldId:string;promotionId:string;playerId:string
@@ -17,10 +18,10 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
  if(![worldId,promotionId,playerId].every(s=>typeof s==="string"&&
   s.length>0&&s.length<=200))throw new Error("Invalid Industry viewer");
  return withSqlClient(pool,async tx=>{
-  const clocks=await tx.query<{year:number;week:number;phase:string;
+  const clocks=await tx.query<{year:number;week:number;phase:string;revision:string|number;
    next_lock_epoch:string;world_name:string;own_name:string;kp_balance:string|null;seed:string|number;
    era_history:{start:number;end:number;trend:AudienceTaste;climate:number}[]}>(`
-   SELECT w.year,w.week,w.phase,w.seed,
+   SELECT w.year,w.week,w.phase,w.seed,w.revision,
      coalesce((SELECT jsonb_agg(to_jsonb(previous)) FROM (
       SELECT started_week_index AS start,ends_week_index AS "end",trend,climate_basis_points AS climate
       FROM ppw_industry_eras WHERE world_id=w.world_id AND ends_week_index<(w.year-1)*52+w.week-1
@@ -128,7 +129,7 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
     AND (e.event_type<>'CAREER_STAGE_CHANGED' OR
      e.payload->>'significance'='NOTABLE')
    ORDER BY e.year DESC,e.week DESC,e.event_id DESC LIMIT 12`,window);
-  return {worldName:clock.world_name,year:clock.year,week:clock.week,
+  return {worldName:clock.world_name,year:clock.year,week:clock.week,worldRevision:Number(clock.revision),
    era:{current:industryEraAt(clock.seed,now),next:upcomingIndustryEra(clock.seed,now),
     history:clock.era_history.map(era=>({...era,name:industryEraNames[era.trend]}))},
    phase:clock.phase,nextLockEpoch:Number(clock.next_lock_epoch),kpBalance:Number(clock.kp_balance??0),
@@ -216,12 +217,14 @@ export async function readIndustryFeaturedTalent(pool:TransactionPool,input:{
   ].join(" "),[worldId,targetPromotionId,authority[0]!.week_index]);
   return {promotionId:targetPromotionId,promotionName:authority[0]!.target_name,
    moreThanEight:rows.length>8,
-   people:rows.slice(0,8).map(p=>({
-    personId:p.person_id,name:p.name,division:p.booking_division,
-    popularity:p.popularity,recognition:p.recognition,momentum:p.momentum,
-    inRingQuality:p.in_ring_quality,matchCraft:p.match_craft,
-    presentation:p.presentation,alignment:effectiveWrestlerAlignment(authority[0]!.seed,p.person_id,p.default_alignment,null),
-    gimmickId:p.portable_gimmick_id
-   }))};
+   people:rows.slice(0,8).map(p=>{
+    const {gimmickId,primaryStyle}=originalPersonaBaseline(p.name,p.portable_gimmick_id);
+    return {personId:p.person_id,name:p.name,division:p.booking_division,
+     popularity:p.popularity,recognition:p.recognition,momentum:p.momentum,
+     inRingQuality:p.in_ring_quality,matchCraft:p.match_craft,
+     presentation:p.presentation,
+     alignment:effectiveWrestlerAlignment(authority[0]!.seed,p.person_id,p.default_alignment,null),
+     gimmickId,primaryStyle};
+   })};
  });
 }

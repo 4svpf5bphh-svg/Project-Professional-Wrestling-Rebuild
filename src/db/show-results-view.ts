@@ -1,3 +1,4 @@
+import type {CustomPpvPoster} from "../domain/custom-ppv-poster.js";
 import {sharedShowShareSql,sharedShowAmountsSql} from "./shared-show-finance.js";
 import {publishedShowSql} from "./published-show-sql.js";
 /** Controller-scoped results, composed from persisted World-authoritative receipts.
@@ -62,6 +63,7 @@ export interface ShowResultEntry{
  segmentContext?:CompletedAngleContext;
  segmentEditorial?:true;
  audienceReaction?:AudienceResponse;
+ managerSupport?:import("../domain/completed-show-receipt.js").CompletedSegmentReceipt["managerSupport"];
  performerIdentities?:BroadcastIdentity[];
  /** Programme history as it stood when this broadcast occurred. */
  programmeChapters?:VerifiedProgrammeBroadcast[];
@@ -78,6 +80,7 @@ export interface CompletedShowView {
  promotionName?:string;broadcastPackage?:string|null;
  /** Owned named PPV branding takes precedence over account-wide Results Skin. */
  eventPosterStyle?:string|null;
+ customPoster?:CustomPpvPoster&{promotionId:string};
  careerBreakthroughs?:ShowCareerBreakthrough[];
  matchCount:number;angleCount:number;entries:ShowResultEntry[];staffReport?:RoadAgentReport|null;
  weekShows?:CompletedWeekShow[];
@@ -108,7 +111,7 @@ export async function readCompletedShowView(
  return withSqlClient(pool,async tx=>{
   const rows=await tx.query<{receipt_json:unknown;show_name:string|null;
     booking_class:"REGULAR"|"PREMIUM";results_skin:string|null;broadcast_package:string|null;
-    event_poster_style:string|null;
+    event_poster_style:string|null;custom_poster:CustomPpvPoster|null;
     audience_format:string|null;tv_household_rating:string|null;
     estimated_viewers:string|null;ppv_buys:string|null;
     ratings_war_base_rating:string|null;ratings_war_opponents:number|null;
@@ -125,6 +128,8 @@ export async function readCompletedShowView(
     weekly_threads:{story:WeeklyStory;copy:unknown}[]|null}>(`
    SELECT c.receipt_json,d.show_name,d.booking_class,skin.style AS results_skin,
     series_art.style AS event_poster_style,
+    CASE WHEN custom_art.asset_id IS NOT NULL
+     THEN jsonb_build_object('id',custom_art.asset_id,'fit',custom_art.fit) END AS custom_poster,
     bpack.style AS broadcast_package,
     CASE WHEN shared.show_id IS NULL THEN identity.name ELSE anchor.name||' & '||partner.name END AS promotion_name,
     economics.audience_format,economics.tv_household_rating::text,
@@ -198,6 +203,8 @@ export async function readCompletedShowView(
    LEFT JOIN ppw_gorilla_show_logs gorilla
     ON gorilla.world_id=c.world_id AND gorilla.show_id=c.show_id
    JOIN ppw_booking_drafts d ON d.world_id=c.world_id AND d.draft_id=c.show_id
+   LEFT JOIN ppw_ppv_poster_assets custom_art ON custom_art.world_id=c.world_id
+    AND custom_art.show_id=c.show_id AND custom_art.asset_id=c.custom_poster_id AND custom_art.state='ATTACHED'
    LEFT JOIN ppw_show_economics economics ON economics.world_id=c.world_id
     AND economics.show_id=c.show_id AND economics.promotion_id=c.promotion_id
    LEFT JOIN ppw_kp_series_posters series_art ON
@@ -522,6 +529,7 @@ export async function readCompletedShowView(
     ...(editorial?{segmentEditorial:true as const}:{}),
     crowdResponse:segment.crowdResponse,outcome:segment.outcome,
     ...(segment.audienceReaction?{audienceReaction:segment.audienceReaction}:{}),
+    ...(segment.managerSupport?{managerSupport:segment.managerSupport}:{}),
     ...(segment.ratingStars!==undefined?
      {segmentRatingStars:segment.ratingStars}:{}),
     actorIds:[...actorIds],targetIds:[...targetIds],
@@ -535,6 +543,7 @@ export async function readCompletedShowView(
   const show:CompletedShowView={showId:input.showId,year:receipt.year,week:receipt.week,
    promotionName:rows[0]!.promotion_name,broadcastPackage:rows[0]!.broadcast_package,
    eventPosterStyle:rows[0]!.booking_class==="PREMIUM"?rows[0]!.event_poster_style:null,
+   ...(rows[0]!.custom_poster?{customPoster:{...rows[0]!.custom_poster,promotionId:input.promotionId}}:{}),
    showName:rows[0]!.show_name??(rows[0]!.booking_class==="PREMIUM"?
     "Premium event":"Weekly show"),bookingClass:rows[0]!.booking_class,
    crowdResponse:receipt.crowdResponse,

@@ -76,6 +76,7 @@ export function createWeeklyRecap(recap:WeeklyRecap,options:RecapOptions){
   draw();
   next.focus();
  });
+ start.setAttribute("aria-description","Includes certified show results");
  const previous=button("Previous",()=>step(-1));
  const next=button("Next",()=>step(1));
  const progress=node("span");

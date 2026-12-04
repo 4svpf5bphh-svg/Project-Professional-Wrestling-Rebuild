@@ -146,6 +146,11 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
   for(const [v,t] of [["ALL","All divisions"],["SINGLES","Singles"],["TAG","Tag teams"]]){
    const o=document.createElement("option");o.value=v;o.textContent=t;division.append(o);
   }
+  const tier=document.createElement("select");tier.className="ppw-title-status";
+  tier.setAttribute("aria-label","Filter championship level");
+  for(const [value,text] of [["ALL","All title levels"],["PRIMARY","Primary titles"],["SECONDARY","Secondary titles"]]){
+   const option=document.createElement("option");option.value=value;option.textContent=text;tier.append(option);
+  }
   const facts=element("section","ppw-title-overview");
   let scope=initialScope;
   const scopeTabs=element("nav","ppw-title-scope-tabs");
@@ -158,13 +163,11 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
   world.onclick=()=>{scope="WORLD";heading.setAttribute("aria-label","World Championships");update();};
   scopeTabs.append(mine,world);
   // The headline totals always match the selected promotion scope.
-  const updateFacts=()=>{
-   const own=scope==="MINE"?directory.titles.filter(t=>
-    t.promotionId===directory.viewerPromotionId):directory.titles;
-   const live=own.filter(t=>t.status==="ACTIVE");
+  const updateFacts=(titles:ChampionshipCard[])=>{
+   const live=titles.filter(t=>t.status==="ACTIVE");
    facts.replaceChildren();
    for(const [name,value] of [
-    [scope==="MINE"?"MY TITLES":"WORLD TITLES",own.length],
+    [scope==="MINE"?"MY TITLES":"WORLD TITLES",titles.length],
     ["ACTIVE BELTS",live.length],
     ["REIGNING CHAMPIONS",live.filter(t=>t.holderId!==null).length],
    ] as const){
@@ -173,12 +176,12 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
     facts.append(box);
    }
   };
-  updateFacts();
   const tabs=element("div","ppw-title-filters");
-  const refine=document.createElement("details");refine.className="ppw-v22-title-refine";refine.append(element("summary","","Filters & title totals"),status,division,facts);tabs.append(search,refine);
+  const refine=document.createElement("details");refine.className="ppw-v22-title-refine";refine.append(element("summary","","Filters & scope totals"),status,division,tier,facts);tabs.append(search,refine);
   const summary=element("p","ppw-title-summary");
   const list=element("section","ppw-title-list");
-  const noTitles=element("p","ppw-title-scope-empty","No championships in this view yet.");
+  const noTitles=element("p","ppw-title-scope-empty",directory.titles.length?
+   "No championships match this view.":"No championships have been created in this World.");
   const listHead=element("div","ppw-v22-title-listhead");listHead.append(element("h2","","Championship directory"),summary);
   root.replaceChildren(titleTop,header,scopeTabs,tabs,listHead,list,noTitles);
   const buckets=new Map<string,{card:HTMLElement;title:ChampionshipCard}>();
@@ -283,7 +286,7 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
      interimPanel.prepend(legacyArtwork("championship-unification"));
     }
     interimPanel.append(element("p","ppw-muted",
-     (title.interim.holderName?title.interim.defenses+" certified defences · ":"")+
+     (title.interim.holderName?title.interim.defenses+" certified defence"+(title.interim.defenses===1?"":"s")+" · ":"")+
      (deadline===null?"Awaiting medical clearance":"Unification window through "+week(deadline))));
    }
    if(port.changeInterimTitle&&directory.canEdit&&title.promotionId===directory.viewerPromotionId&&
@@ -460,24 +463,32 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
   }
   const update=()=>{
    const query=search.value.trim().toLocaleLowerCase();
-   let shown=0;
+   const scoped=scope==="MINE"?directory.titles.filter(title=>
+    title.promotionId===directory.viewerPromotionId):directory.titles;
+   let shown=0,active=0;
    for(const {card,title} of buckets.values()){
     const match=(scope==="WORLD"||title.promotionId===directory.viewerPromotionId)&&
      (status.value==="ALL"||status.value===title.status)&&
      (division.value==="ALL"||division.value===title.division)&&
-     (!query||[title.name,title.promotionName,title.holderName??""]
+     (tier.value==="ALL"||tier.value===(title.titleRole??"PRIMARY"))&&
+     (!query||[title.name,title.promotionName,title.holderName??"",title.interim?.holderName??""]
       .some(s=>s.toLocaleLowerCase().includes(query)));
-    card.hidden=!match;if(match)shown++;
+    card.hidden=!match;
+    if(match){
+     shown++;
+     if(title.status==="ACTIVE")active++;
+    }
    }
    mine.setAttribute("aria-pressed",String(scope==="MINE"));
    world.setAttribute("aria-pressed",String(scope==="WORLD"));
-   updateFacts();noTitles.hidden=shown!==0;
-   summary.textContent=shown+" of "+(scope==="MINE"?directory.titles.filter(t=>t.promotionId===directory.viewerPromotionId).length:directory.titles.length)+" championships"+
-    " · "+directory.titles.filter(t=>t.status==="ACTIVE").length+" active";
+   updateFacts(scoped);noTitles.hidden=shown!==0;
+   summary.textContent=shown+" of "+scoped.length+" championship"+(scoped.length===1?"":"s")+
+    " · "+active+" active";
   };
   search.addEventListener("input",update);
   status.addEventListener("change",update);
   division.addEventListener("change",update);
+  tier.addEventListener("change",update);
   update();
   const focused=focusChampionshipId&&buckets.get(directory.viewerPromotionId+":"+focusChampionshipId)?.card;
   if(focused instanceof HTMLDetailsElement){
@@ -485,8 +496,6 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
    focused.querySelector("summary")?.focus({preventScroll:true});
    focused.scrollIntoView({block:"start",behavior:"instant"});
   }
-  if(!directory.titles.length)list.append(element("p","ppw-muted",
-   "No championships have been created in this World."));
  }catch(e){
   const error=element("p","ppw-alert ppw-error",
    e instanceof Error?e.message:"Championship history unavailable");

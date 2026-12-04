@@ -10,6 +10,9 @@ import {joinWorld} from "../src/db/membership-operations.js";
 import {submitPromotionClaim} from "../src/db/promotion-commands.js";
 import {readWrestlerProfile} from "../src/db/wrestler-profile.js";
 import {dispatchCardRpc} from "../src/web/card-rpc.js";
+import {readCharacterManagerOptions} from "../src/db/character-managers.js";
+import {readCanonicalSegmentContextsInTransaction} from "../src/db/canonical-segment-evaluation.js";
+import {evaluateAuthoredSegmentCrowd} from "../src/simulation/legacy/segment-crowd.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
 /** The comprehensive wrestler file must never become N+1 directory hydration.
@@ -110,6 +113,9 @@ test("one wrestler dossier uses seven bounded SQL reads, preserves rival privacy
   assert.equal(retry.status,"REPLAYED");
   assert.equal((await readWrestlerProfile(db.pool,scope)).worldRevision,3);
   await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_crowd_following(world_id,promotion_id,person_id,context,week_index,carry,support,resistance)
+    VALUES($1,'promotion-0','person-0','MATCH',0,1.8,1.2,0),
+     ($1,'promotion-1','person-0','SEGMENT',0,-2.1,0,-1.2)`,[world]);
    await tx.query(String.raw`
     INSERT INTO ppw_programmes(world_id,promotion_id,programme_id,status,heat,repetition,started_week_index)
     VALUES($1,'promotion-0','local-story','ACTIVE',48,0,0),
@@ -129,10 +135,50 @@ test("one wrestler dossier uses seven bounded SQL reads, preserves rival privacy
           ($1,'other-promise','promotion-1','person-0','CREATIVE',0,'PROMISED','PROMISE_APPEARANCE',0,1)`,[world]);
   });
   const dossier=await readWrestlerProfile(db.pool,scope);
+  assert.deepEqual(dossier.crowdFollowing,{matches:1.8,segments:0},"A rival crowd trend cannot leak into this dossier");
   assert.deepEqual(dossier.activeProgrammes,[{id:"local-story",format:"RIVALRY",opposition:["Wrestler 8"],title:null}]);
   assert.equal(dossier.commitment?.headline,"Promo/angle still to book");
   assert.match(dossier.commitment!.detail,/Y1 W3/);
   assert.equal(dossier.recentAchievement,null);
+  const pairing={worldId:world,promotionId,personId:"person-0",managerId:"person-8",
+   requestId:"assign-character-manager",expectedRevision:3};
+  await assert.rejects(dispatchCardRpc(context,"assignCharacterManager",{...pairing,
+   managerId:"person-1"}),/available contracted manager/);
+  const options=await readCharacterManagerOptions(db.pool,scope);
+  assert.ok(options.some(p=>p.personId==="person-8"));
+  assert.ok(!options.some(p=>p.personId==="person-1"));
+  assert.equal((await dispatchCardRpc(context,"assignCharacterManager",pairing) as {status:string}).status,"APPLIED");
+  assert.equal((await dispatchCardRpc(context,"assignCharacterManager",pairing) as {status:string}).status,"REPLAYED");
+  assert.deepEqual((await readWrestlerProfile(db.pool,scope)).characterManager,
+   {personId:"person-8",name:"Wrestler 8",available:true});
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("SAVEPOINT character_scene",[]);
+   await tx.query("UPDATE ppw_worlds SET phase='RESOLVING' WHERE world_id=$1",[world]);
+   await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status)
+    VALUES($1,'paired-promo',$2,1,1,'SUBMITTED')`,[world,promotionId]);
+   await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+    VALUES($1,'paired-promo','promo',0,'SEGMENT',$2::jsonb)`,[world,JSON.stringify({
+     kind:"PROMO",outcome:"HAPPENS",actorIds:["person-0","person-8"],targetIds:[],
+     participants:[{personId:"person-0",contractId:"actor-right"},{personId:"person-8",contractId:"guide-right"}],
+    })]);
+   await tx.query(`UPDATE ppw_people SET presentation=CASE WHEN person_id='person-0' THEN 38 ELSE 95 END,
+    match_craft=90 WHERE world_id=$1 AND person_id IN ('person-0','person-8')`,[world]);
+   const scene={worldId:world,promotionId,showId:"paired-promo",year:1,week:1};
+   const [helped]=evaluateAuthoredSegmentCrowd(await readCanonicalSegmentContextsInTransaction(tx,scene));
+   assert.equal(helped?.managerSupport?.managerId,"person-8");
+   assert.ok(helped!.managerSupport!.impact>0);
+   await tx.query("UPDATE ppw_contracts SET status='EXPIRED' WHERE world_id=$1 AND person_id='person-8'",[world]);
+   const [fallback]=evaluateAuthoredSegmentCrowd(await readCanonicalSegmentContextsInTransaction(tx,scene));
+   assert.equal(fallback?.managerSupport,undefined);
+   assert.equal(fallback?.outcome,"HAPPENS");
+   assert.ok(fallback!.crowdResponse<helped!.crowdResponse);
+   await tx.query("ROLLBACK TO SAVEPOINT character_scene",[]);
+  });
+  await assert.rejects(dispatchCardRpc({pool:db.pool,actor:{playerId:"stranger"}},"assignCharacterManager",{
+   ...pairing,requestId:"rival-manager-attempt",expectedRevision:4}),/owned roster contract/);
+  await dispatchCardRpc(context,"assignCharacterManager",{...pairing,managerId:null,
+   requestId:"end-character-manager",expectedRevision:4});
+  assert.equal((await readWrestlerProfile(db.pool,scope)).characterManager,null);
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of [

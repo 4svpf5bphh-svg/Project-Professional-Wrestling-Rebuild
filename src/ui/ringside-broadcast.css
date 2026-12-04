@@ -266,6 +266,16 @@ html[data-ppw-screen=results] #game{max-width:510px;width:100%;margin:auto;paddi
 #game .ppw-results .ppw-v22-standard-opening[data-playing=true] .ppw-ringside-event-art{animation:ppw-standard-opening 5s ease-in-out infinite alternate}
 @keyframes ppw-standard-opening{from{transform:scale(1);filter:brightness(.7)}to{transform:scale(1.12);filter:brightness(1.2)}}
 #game .ppw-v22-ringside-intro{min-width:0}
+#game .ppw-ringside-experience{margin:12px 0;padding:clamp(12px,4vw,20px);border:1px solid #35536c;border-radius:12px;background:#0e1d2a;color:#eaf3fa;min-width:0}
+#game .ppw-ringside-experience h2{margin:0 0 6px;font:800 clamp(20px,5vw,26px)/1.2 system-ui;color:#f3f7fb}
+#game .ppw-ringside-experience .ppw-muted,#game .ppw-ringside-reveal-status{margin:0 0 8px;color:#bdd3e5;font:600 13px/1.4 system-ui}
+#game .ppw-ringside-experience-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#game .ppw-ringside-experience-actions button,#game .ppw-ringside-replay,#game .ppw-ringside-experience summary{min-height:44px}
+#game .ppw-ringside-experience-actions .ppw-results-next{margin:0}
+#game .ppw-ringside-experience [hidden]{display:none!important}
+#game .ppw-ringside-experience .ppw-result-entry{margin:0 0 10px}
+#game .ppw-ringside-experience .ppw-result-entry>summary{scroll-margin-top:16px}
+#game .ppw-ringside-experience button:focus-visible,#game .ppw-ringside-replay:focus-visible{outline:2px solid #8de1f0;outline-offset:2px}
 #game .ppw-results-archive .ppw-archive-show{border-radius:13px;min-height:76px;background:#14293a!important;color:#edf6ff!important;border:1px solid #35546b!important;box-shadow:none}
 #game .ppw-results-archive .ppw-archive-show :is(.ppw-archive-week,.ppw-archive-meta,.ppw-archive-open){color:#b5cbd9!important;font-size:11px}
 #game .ppw-results-archive .ppw-archive-show-name{color:#edf6ff!important;font:750 15px/1.25 system-ui;overflow-wrap:break-word}
@@ -276,3 +286,9 @@ html[data-ppw-screen=results] #game{max-width:510px;width:100%;margin:auto;paddi
 #game .ppw-results .ppw-results-page[hidden]{display:none!important}
 
 #game .ppw-results .ppw-ringside-opening[hidden]{display:none!important}
+#game .ppw-ringside-experience-actions .ppw-results-next{
+ background:#ecc477!important;color:#17232e!important;border:1px solid #ffe1a6!important;font-weight:800
+}
+#game .ppw-ringside-experience-actions .ppw-ringside-text-button{
+ color:#b8edf4!important;background:#173346!important;border-color:#52778c!important
+}

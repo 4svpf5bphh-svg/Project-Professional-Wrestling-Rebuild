@@ -1,0 +1,343 @@
+# Living World — reusable calibration evidence
+Status: **released A1 baseline captured**. A2 owns the matched candidate and combined tuning. A3 owns selected long-run verification.
+
+## Reference evidence (reported, not fresh matched)
+Released 3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a; prior exact integrated 47210319994. PC5 matched workload 510/808/1096 statements at 2/8/13, candidate report measured 582/1000/1394; compare counting scopes, not an assumed regression. Report Home 210.2 KB gzip, deferred chunk 266 KB gzip (~1.12 MB raw), 0 idle requests in 6s. Prior independent 52-week stock seed 8213 all 8 started ~$5M, final-quarter 100% occupancy, 2 reported bids, roster 50->24, 8 injuries; Global #1 cash 5M->2.58M, starting Indies 5.01M->8.17–10.37M and Rising tier. Separate two-week custom National/Independent playthrough: Independent 145k->201492, Global 1800 seat ballroom -99656. Treat as reproduction targets, not a fixed expected baseline. No authentic private 13-company export in report, no live provider, no actual bill or physical iPhone testing.
+
+## Fill one row per reusable run (not per minor change)
+| Run / purpose | Application SHA | Fixture/seed/companies/weeks & actual inputs | Exact command/flags (no credentials) | Outcome/artifact link | Comparable baseline? |
+|---|---|---|---|---|---|
+| A1 stock | `3e2f4b83` | Seed 8213, eight AI companies, 52 weeks, legacy stock budgets and rosters | `PPW_BALANCE_FOUNDATIONS=stock PPW_BALANCE_SEED=8213 PPW_BALANCE_COMPANIES=8 PPW_BALANCE_WEEKS=52 node scripts/ppw.mjs verify three-years` | 52 certified, one test passed, zero skipped, zero provider requests. [Stock data](evidence/released-stock-8213.json) | Reuse exact stock fixture |
+| A1 tier-realistic | `3e2f4b83` | Seed 7241, eight AI companies, 52 weeks, tier-specific salaries, markets, rosters and venues | `PPW_BALANCE_FOUNDATIONS=tiers PPW_BALANCE_SEED=7241 PPW_BALANCE_COMPANIES=8 PPW_BALANCE_WEEKS=52 node scripts/ppw.mjs verify three-years` | 52 certified, one test passed, zero skipped, zero provider requests. [Tier-realistic data](evidence/released-tier-7241.json) | Reuse exact synthetic fixture |
+| A2 matched candidate | pending | same configs as A1 | pending | pending | pending |
+| A3 selected long runs | Same settlement code as `f58d085b` | Stock seed 8213 with eight companies and fresh original-main seed 20261019 with 13 companies | Commands in the A3 candidate notes below | Both passed all 156 weeks with zero skips. [A3 verification](evidence/a3-verification.json) | Existing A2 tests cover merchandise and ledger reconciliation |
+| A2 stock | `a97a0cd0` | Same seed 8213, eight stock AI companies, 52 weeks | Same named stock verifier as A1 | 52 certified, zero skips, zero provider requests. [Stock data](evidence/a2-stock-8213.json) | Includes certified manager scenes, recruitment/career/curveball acceptance fixes and exact reconciliation |
+| A2 tier-realistic | `a97a0cd0` | Same seed 7241, eight AI companies, 52 weeks | Same named tier-realistic verifier as A1 | 52 certified, zero skips, zero provider requests. [Tier data](evidence/a2-tier-7241.json) | Synthetic tier-specific economics and rosters; 12 outside signings, 6 prospects, both AI media options |
+| A2 signed offices | `a97a0cd0` | National and Independent owners, two regular cards each and one National PPV | `node scripts/ppw.mjs playtest milestone17-foundations-baseline.spec.ts` | All five receipts and both balances reconciled ($1,531,744 / $111,676). [Signed data](evidence/a2-signed-two-manager.json) | Reused the released signed setup |
+
+## Evidence per run
+Capture initial/ending cash, full income/expense (gate/media/PPV/sponsor/merch costs/staff/talent/venue/production/fixed), worst/median distributions and financial distress; venue choices, price, occupancy/demand and tier moves; matches by tier/type/length/heat/risk/event, rating histogram/4.5+/5, crowd effects; eligible appearance exposure, injury severity/weeks/absences/interim eligibility, age/decline/retire/regens; AI bids/revisions/renewals/awards/expiry/failed offers and roster depth; fan trend and manager effects; curveball incidence/choice/consequence; merchandise income/cost/net/attribution. Reconcile ledger and once-only events. Capture 2/8/13 workload requests/statements/rows/bytes/physical writes/duration, cold/warm/deferred asset transfer, idle zero requests, ordinary screen budgets, providerRequests=0. Include scenario limitations, exact test results/skips and rationale for selected reruns. No raw private logs.
+## Tuning decision record
+| Rule/constant | Old | Candidate | Why / evidence | Trade-off / owner decision |
+|---|---|---|---|---|
+| Biological ageing | 0.18 | 0.5 starting hypothesis | pending combined evidence | owner review before release |
+
+
+## LW1.1 signed revision freshness
+
+Released app `3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a` reproduced a cached Finances view displaying Week 1 and $145,000 after the operator had published Week 3. The synthetic loopback journey used two independent signed Chromium contexts and the actual Control Room confirmation flow. Both promotions confirmed television in Weeks 1 and 2, with a Crown PPV in Week 2. Atlas started with $145,000 and a contract expiring at the end of Week 2. Its fixture balance at Week 3 was $108,000.
+
+The candidate refreshed in the same document using one signed revision check and one Business projection. The revision check used one statement, one result row, 68 encoded SQL result bytes and 150 response bytes, with zero writes. Business used four statements, one result row, 2,621–2,625 encoded SQL result bytes and 2,912–2,916 response bytes, with zero writes. A rapid same-week Business pane change reused the warm view with zero requests. Browser history restored the current roster, including the Week 2 contract expiry. The probe is driven by cached navigation or foreground return. Cached navigation uses a 1.5-second freshness window, the in-flight request is shared and the request deadline is 2.5 seconds.
+
+Run via `node scripts/ppw.mjs playtest milestone17-world-freshness.spec.ts` with a migrated loopback `ppw_m8_*` database, Chromium and `PPW_M17_IDLE_SECONDS=65`. The candidate passed the 65-second idle check with zero requests and recorded zero provider requests. The same run verified stale command rejection, rejection of a rival private-card read, discarded-account cache isolation, an out-of-order read, and unsaved card order after navigation and foreground detection. Scope is a signed two-company repro. The stock season and matched 2/8/13 workloads remain separate.
+
+
+## LW1.2 shared PostgreSQL client
+
+The signed Premium journey on `f96e914b7a46ac404a0f6b2de33ca8a2d504b228` emitted the pg warning about calling `client.query()` while that client was already executing. The five affected paths in the Press Scrum, weekly editorial, News, world honours and Legends now await each statement before submitting the next on the same lease. The AI Lab already leases independent clients. The provider batching loop also makes independent calls, and preserves its existing bounded pacing.
+
+The focused disposable PostgreSQL tests passed 13 cases with zero skips. The signed News projection stayed at five statements, with 50 SQL result rows, 17,841 encoded SQL result bytes and a 16,479-byte response in that fixture. The 643-wrestler six-view budget stayed at 15 statements, 86 result rows and 44,393 encoded bytes. The weekly editorial test used an in-process synthetic transport. The signed host instrument records same-client overlap independently of pg's warning deduplication.
+
+Signed Premium and Dynasty each passed with no pg shared-client warning and zero overlaps. Four transaction lifecycle tests passed, including rollback and one-connection commit.
+
+
+## LW1.3 browser identity dependency
+
+Vite production outputs measured with Node gzip. The bundled original identity guide was reachable through the Industry featured-card fallback. The same existing two-statement public projection now returns the displayed archetype and primary style. The wrestler dossier imports the shared style constants without the guide. The build checks every emitted browser chunk for the full guide and all audit waves.
+
+| Asset | Released raw / gzip bytes | LW1.3 raw / gzip bytes |
+| --- | ---: | ---: |
+| Card Browser JS | 1,124,515 / 265,690 | 700,650 / 224,460 |
+| Card Browser CSS | 21,537 / 3,843 | 21,537 / 3,843 |
+| Card Editor JS | 185,074 / 60,617 | 185,074 / 60,615 |
+| Home entry JS | 143,689 / 49,514 | 146,344 / 50,426 |
+| Home entry CSS | 855,245 / 160,133 | 855,245 / 160,133 |
+
+Card Browser fell by 423,865 raw and 41,230 gzip bytes. The Home entry comparison includes LW1.1 revision freshness. These are bundle sizes. Browser transfer and navigation measurements belong to LW1.4.
+
+
+## LW1.4 matched signed workload
+
+Exact released backend `3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a` and LW1.4 checkpoint. Fresh loopback database per version and size. `PPW_M17_MEASURE_WRITES=1 node scripts/ppw.mjs benchmark world . <2|8|13> <replicate>`, stock synthetic benchmarks, seed 8213, one owner and the remaining AI companies, one published week. Figures in each paired cell are released / LW1.4.
+
+| Companies | Publication requests | Statements | SQL result rows | Encoded SQL result bytes | SQL changed rows | Local publication seconds |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 4 / 4 | 510 / 510 | 544 / 538 | 98,868 / 98,616 | 197 / 197 | 2.02 / 2.83 |
+| 8 | 4 / 4 | 808 / 808 | 2,126 / 2,120 | 461,066 / 460,816 | 701 / 701 | 1.67 / 3.83 |
+| 13 | 4 / 4 | 1,096 / 1,096 | 3,542 / 3,542 | 774,659 / 774,689 | 1,121 / 1,121 | 2.08 / 6.73 |
+
+After statistics fully flushed, physical insert/update/delete totals including identical fixture setup were 168/113/0, 558/437/0 and 883/707/0 on both versions. The early 1.6-second stats sample undercounted five updated rows in two released runs. Signed session opening used two statements instead of three by reusing its owner-scoped unseen Legend count. Business and planner used four each, booking load six, post-publication Home one, Results five and dossier seven. Both runs certified every promotion and recorded providerRequests=0.
+
+The weekly counts match the PC5 evidence's publication-only scope. The independent report's 582/1,000/1,394 statement figures lack the same captured request boundaries, so their difference cannot be attributed to code or to individual queries. Small result-row and byte differences remain in the matched runs. Local times varied under shared runner load and cannot establish WAN performance or Neon bills.
+
+For the signed Chromium route check, run `PPW_M17_BENCHMARK_COMPANIES=8 PPW_M17_BROWSER_REPETITIONS=1 PPW_M17_IDLE_SECONDS=65 node scripts/ppw.mjs benchmark browser . <replicate>` on each build. One matched browser sample per version, 390 × 844. Encoded JS/CSS bytes on cold Home were 49,514/160,133 versus 50,425/156,801. Browser transferred bytes including response overhead were 49,814/160,433 versus 50,725/157,101. Warm Home transferred zero JS/CSS bytes. The first deferred championship route transferred 265,990/4,143 versus 224,765/7,904 JS/CSS bytes and used one request and five statements on either build. Cold and warm Home used one session request each. Roster, Backstage, history return to Roster, Business, Career and Cosmetics used 1/1/0/1/1/1 requests and 2/5/0/4/2/9 statements respectively on both builds. Both 65-second idle runs made zero requests and recorded zero provider requests. The LW1.1 repro separately measures the bounded stale-cache refresh.
+
+
+## LW1.5 title and contract semantics
+
+On the previous build, the 390 px example displayed “1 of 1 championships · 2 active” with one owned title and one rival title. The candidate displays “1 of 1 championship · 1 active”. The denominator and the expanded title totals describe the selected promotion scope. The visible and active numbers apply current level, status, division and search filters. Lineal and interim holders remain on a single belt and both are searchable. Fourteen focused Chromium cases and five disposable PostgreSQL cases passed. The owner-scoped 600-person Contract Desk stayed at five statements and 75,520 SQL result bytes. The seven-statement dossier budget held.
+
+
+## LW1.6 offline certified chronology
+
+Reproduction: the News writer said “Alice won the match. Bob got two. Alice kicked out.” from the sealed near-fall in the source row. The candidate orders the recorded action before the finish. The certification regression reads a stored v1 replay through the actual PostgreSQL News publisher. Local Ringside shares certified title consequences across old and current receipt shapes. A tag or elimination victory uses the actual winning side. A draw or medical interruption with no winner leaves the title with its recorded holder or vacant. Only witnessed match events and exact authorised dialogue enter the fallback. Existing digest and provider dispatch policy were preserved.
+
+
+## LW1.7 signed mobile controls
+
+Two-manager stock loopback fixture, matching Ascension TV and The Lottery PPV in Week 1 with six saved matches in each. The before UI build is LW1.5 (`1b7cb1a5db7d72f022a6de09b046303d3cf7374d`). Both runs use signed Chromium pages and the same card authoring commands. Run `node scripts/ppw.mjs playtest milestone17-mobile-foundations.spec.ts` with `PPW_M8_EVIDENCE` for the original captures and geometry.
+
+| CSS width | Before readiness height | After readiness height | Before reorder earlier width | After reorder earlier width |
+| ---: | ---: | ---: | ---: | ---: |
+| 320 px | 66 px | 56 px | 36 px, clipped | 44 px, reachable |
+| 390 px | 72 px | 56 px | 1 px, clipped | 44 px, reachable |
+| 430 px | 72 px | 56 px | 1 px, clipped | 44 px, reachable |
+
+Before, the grip intercepted the reorder arrows at all widths and the rail intercepted the PPV Add controls at 390 and 430 px. Afterwards, all Add and reorder targets passed the hit test at all widths. Pointer and keyboard moves preserved the local draft. A reduced viewport checked focus, scroll range and the independent Save and Confirm group above the dock. The Contract Desk Back control was reachable before and after. Chromium results do not establish physical iPhone or Safari behavior.
+
+The following comparisons use the actual signed screenshots. Readiness is on the left, TV reorder on the right, before above after. The exact-head Actions artifact `ppw-living-world-mobile` retains the candidate TV, PPV and keyboard captures.
+
+- [320 px](evidence/mobile-320px.webp)
+- [390 px](evidence/mobile-390px.webp)
+- [430 px](evidence/mobile-430px.webp)
+
+## World News verification follow-up
+
+[Run 47298523694](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47298523694) stopped at 471 browser passes, 22 skips and one failure. The local trace showed the unmatched revision URL returning 200 with the Vite HTML shell. Parsing failed and invalidated the desk, so switching desks reread both projections. The mock now returns the signed revision and records the same revision in Industry.
+
+All seven focused News cases passed. At the same revision, the desk change uses one revision probe when due, zero additional Industry and News reads, and zero requests on the immediate return. Two foreground signals share one probe. A newer revision refreshes each projection once. On a transient revision failure, the workspace requests its own signed projections once. A rejected scope clears the workspace and starts a new session read, with zero reads of the old desk. The real signed two-manager test passed with a 65-second zero-request idle window and zero provider requests. The active revision read keeps one indexed statement, and an inactive membership, inactive control or dormant promotion returns no revision payload. No schema change.
+
+The next hosted run passed World News and exposed the same missing mock in World History. Its browser-history revisit now exercises a due probe explicitly and still requires one heritage read through the full visit, with a fresh read after reload. The edition and keyboard route fixtures use the same signed mock. [Checkpoint run 47308639822](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47308639822)
+
+## LW1.4 focused publication timing follow-up
+
+The original 13-company pair showed 2.08 seconds released and 6.73 seconds candidate. Two more matched sequential pairs used `PPW_M17_MEASURE_WRITES=1 node scripts/ppw.mjs benchmark world <app-root> 13 <a1pair1|a1pair2>` on the released parent and application checkpoint `f4c0b5f294ee0fdc03099773e86652c90138d908`, reversing version order between pairs. Both used the same thirteen-company fixture and published one week per sample.
+
+| Pair | Released publication | A1 publication | Encoded SQL result bytes for both versions |
+| --- | ---: | ---: | ---: |
+| `a1pair1` | 3.42 s | 2.51 s | 774,743 |
+| `a1pair2` | 2.90 s | 3.43 s | 774,745 |
+
+Each sample used four requests, 1,096 statements, 3,542 result rows and 1,121 reported changed rows, with 1,045 HTTP response bytes and zero provider requests. After the statistics flushed, each two-run database showed 1,764 inserts, 1,415 updates and zero deletes including fixture setup. The direction reversed between pairs, so these runs do not establish a sustained timing regression or WAN performance.
+
+## LW1.8 released year-one baseline
+
+Application `3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a`. Each run used the unmodified released application and its schema through 0211. Use the A1 reporter and fixture files from handover `e5a33f55c23693792696534df612879962a5632b` in a detached release worktree to reproduce the report. The expanded A2 reporter reads the later schema. Run the commands above with a fresh, migrated loopback `PPW_NEON_TEST_URL` for each fixture. The reporter reuses the existing simulator and reads certified tables after settlement. The fixture overlay runs at Genesis only. Keep the source and week of each measure identical when comparing an A2 candidate.
+
+| Year-one measure | Stock 8213 | Tier-realistic 7241 |
+| --- | ---: | ---: |
+| Opening combined cash | $40,028,000 | $9,138,000 |
+| Ending combined cash | $62,709,704 | $15,686,340 |
+| Ending minimum / median cash | $2,583,548 / $8,434,632 | $351,335 / $734,824 |
+| Ending tiers, Global / National / Rising / Independent | 3 / 2 / 3 / 0 | 2 / 2 / 1 / 3 |
+| Ending watch / dormant or closed | 0 / 0 | 1 / 0 |
+| Final-quarter mean occupancy across individual companies | 100% each | 75.5–88.9% |
+| Certified shows / bouts | 471 / 2,042 | 471 / 1,865 |
+| 4.5+ stars / exact five stars | 83 / 4 | 91 / 6 |
+| Verified wrestler-match appearances / injuries / summed weeks out | 4,223 / 8 / 27 | 3,876 / 13 / 51 |
+| Injuries per 1,000 verified appearances | 1.89 | 3.35 |
+| Opening / ending roster range | 50 each / 23–24 | 15–40 / 14–40 |
+| AI retained terms / new contract IDs / expiries | 381 / 2 / 206 | 293 / 0 / 0 |
+| AI bids / awards / rejections / revisions | 2 / 2 / 0 / 0 | 2 / 1 / 1 / 0 |
+| Retirements / generated prospects | 8 / 2 | 13 / 2 |
+| Curveballs / delivered / associated commercial credits | 43 / 33 / $10,500 | 42 / 36 / $8,250 |
+
+The JSON files hold the opening assumptions, income and expense categories, venue/price-strategy/demand breakdown, quarterly financial and career snapshots, ratings by match context, injury severity and absence length, contract outcomes, audience indicators and curveball statuses. Gate per attendee is realized yield. Booking intent and certified programme signals are proxies for risk and heat. All bouts had verified appearance evidence. There were zero active medical absences, open interim cycles or title eligibilities at year end in both samples. This observation does not characterize interim eligibility across the full season. Released merchandise and on-screen manager mechanics have no settlement measures in these fixtures.
+
+All 942 event receipts reconcile, as do year-end cash totals for all 16 promotion runs. The weekly verifier checks one publication receipt and rejects a second publication. The first measurement omitted $500 and $250 in disciplinary fines and classified retained contracts by their new start date. The same two fixtures were repeated after correcting those counters. No additional seed or 156-week matrix was run. The uncontrolled runtime variation visible between repeats is a limit on exact deterministic comparisons. The tier fixture is synthetic and exercises a distinct opening cash, reach, venue and roster mix. The stock fixture gives all tiers similar $5M budgets. The National promotion starting with $1.2M finished at $678,867 and WATCH in the tier fixture. Its $2.42M event loss outweighed its recurring and commercial support. No company entered dormancy. Compare each future candidate against its matching inputs and workload.
+
+The released signed two-manager test uses `PPW_M8_APP_ROOT` pointing to the release build and a fresh migrated `PPW_M8_DATABASE_URL`. Run `node scripts/ppw.mjs playtest milestone17-foundations-baseline.spec.ts` with `PPW_M8_EVIDENCE` for the data file. The National manager had $1.2M cash, $80,000 weekly media and a 3,400-seat venue. The Independent manager had $145,000 cash, $2,500 weekly media and a 350-seat venue. In 390 × 844 Chromium, the two independently signed managers booked and confirmed both regular shows in each week and a National PPV in Week 2. Each single-match card took 10 taps plus one ticket strategy selection, with 2.69–3.69 seconds from changing the venue/date to confirmation. This is browser automation time, excluding login, navigation to Planner and time spent making decisions.
+
+The National office ended Week 2 at $1,515,935. Each TV show earned $41,984 and the PPV earned $136,056 net. The Independent office ended at $111,028 after $13,996 in event losses per show. Both signed finance views displayed their certified cash. All five show receipts reconciled. The case passed with zero skips and zero provider requests. [Signed fixture data](evidence/released-signed-two-manager.json)
+
+The same signed test also passed on the A1 application with the same 10 taps and one selection per show, five reconciled receipts, equal Independent cash and a $2,996 higher National ending balance from the PPV. The five candidate task times ranged from 3.25 to 4.02 seconds in this single run. The test records achieved values and verifies reconciliation without pinning stochastic output.
+
+## LW2.1 certified performer reactions
+
+The same authored winner and heel alignment produced cheers for a strong clean performance and pushback for a flat main-event push. The supported face earned more overness in defeat than the winning heel. Existing same-show best/worst bounds apply, and named off-screen targets do not earn appearance credit. Initial reaction thresholds include 69 crowd response, 54 investment and 68 execution for a strong connection, with pushback reserved for featured clean wins with raw crowd below 55 and investment below 53. These are provisional inputs for combined LW3 calibration.
+
+The PostgreSQL tests for certified overness, legacy scoring, completed results and the World resolution journey passed seven cases without skips on a fresh local schema through 0211. Scoring adds fields to an existing segment lookup and evidence to the already-certified receipt. It adds zero statements, result rows or writes on the affected paths. The 38 focused audience, overness, show assembly, segment and road-agent cases passed. No season baseline was repeated.
+
+Ten focused 390 px Chromium Results cases passed with a synthetic signed-route fixture across TV, PPV and five skins. They exercise the individual reaction note, contrast, exact finish and existing request count. The remainder of the Results spec was still running at the checkpoint. Signed server-backed mobile evidence remains due for the complete LW2.1 feature.
+
+## LW2.1 sustained following
+
+Migration 0212 creates compact match and segment evidence keyed by World, promotion and wrestler. Weekly extremes make repeated appearances in the same context non-stacking. Local evidence decays to 78% of its value each week, is bounded to magnitude 3, and appears to the booker at magnitude 1.45. Positive match support can cross the threshold after two strong weeks. Eight quiet weeks reduced the two-week sample below 0.3. Only sustained threshold crossings affect portable momentum, capped at +1 or −0.75 per week. Local evidence stays with the promotion. PPV billing and the editor share a cap of 4.2 points per headliner from match following. AI shortlist weight is capped at nine points. All values are provisional.
+
+A signed loopback fixture used two certified-evidence inputs to seed prior reactions. Signed Crown displayed the new Dossier and Backstage evidence, while signed Atlas did not receive Crown's inbox report. Chromium captured 320, 390, 430 and desktop widths with no horizontal overflow. The 320 px Dossier was visually inspected and the signed host recorded zero provider requests. This fixture exercises real authenticated reads with controlled past evidence. Canonical settlement and promotion-local keys are covered separately by PostgreSQL. Reapplying 0212 on the populated signed fixture preserved counts of 24 people, two promotions and one trend row. No historical data is backfilled.
+
+The complete Chromium Results spec passed 48 cases on the initial slice. On the second slice, 41 focused unit cases passed, and 19 distinct PostgreSQL cases passed across the targeted runs. The first 643-person career check found 413,945 result bytes against the existing 400,000 limit. Moving the calculation into its update restored 399,799 bytes and five statements. The signed Dossier remains at seven statements. The following table adds one batch write for shows with qualifying reactions, with no new reads or polling for the player. Matched weekly 2/8/13-company workload and season counts remain due in combined calibration.
+
+## LW2.2 certified live sales
+
+Live conversion starts at 2.6% of paid attendance and rises with the capped commercial appeal of up to five eligible performers. A $26 representative basket is scaled by reach. Fulfilment starts at 54% of gross with a small attendance-dependent handling cost. Certified special moments can lift appeal by at most eight points. Provisional values are due for combined calibration. The nearest receipt balances gross sales, fulfilment, cash and event profit. A limited portion of gross is attributed to individual performers. Appearance permission alone does not confer merchandising attribution on guest talent. The existing 50/50 shared-event receipts split one live sale, with ordinary rounding to the host.
+
+Migration 0213 adds two zero-default receipt fields without recalculating old results. The scoped PostgreSQL tests covered atomic posting and duplicate refusal, separate TV and PPV economics, private Business read, Forbidden Door and annual economy compatibility paths. The focused TV/PPV fixture used nine statements, nine result rows, and 1,647–1,652 encoded bytes. It reconciled the gross and cost, verified guest exclusion and read the values back in Business. Canonical shows reuse the existing talent economics batch. The reusable season reporter now keeps original finance fields and includes live merchandise and exact event reconciliation. No baseline rerun.
+
+### Remote sales and matched two-manager candidate
+
+Remote exposure uses 18% of the strongest decayed attendance input plus 7% of the prior four-event-week mean. Prior exposure decays by 32% per week and expires after four weeks. Remote fulfilment starts at 62% of sales with attendance-dependent handling. The expiry test earned remote sales in a dark week without issuing a show receipt and found zero after the lookback. Human and AI offers use the same decaying leverage in the utility calculation, up to a 6% asking premium. The original hard contract minimum and already signed terms are preserved. Candidate season reporting keeps all released finance fields and carries both merchandise channels.
+
+| Signed tier | Live gross | Live costs | Remote gross | Remote costs |
+| --- | ---: | ---: | ---: | ---: |
+| National | $24,289 | $13,265 | $821 | $534 |
+| Independent | $1,389 | $782 | $71 | $52 |
+
+The candidate uses the committed National and Independent starting terms and schedule. All five event receipts and both remote weekly receipts reconciled. Ending cash was $1,530,242 and $111,654, with zero provider requests. Chromium captured 320, 390, 430 and desktop widths, with no horizontal overflow. Financial Activity is the route for the seller summary. This matched participation check does not isolate all effects on game balances. The signed shared-event run must also reconcile both shares against its single canonical receipt.
+
+The 643-person six-view session remained at 15 statements and 86 rows, with 44,449 result bytes. The weekly career update retained five statements and 399,799 result bytes. Fresh migration 0214 passed on both local test schemas. No released baseline run was repeated.
+
+The signed Forbidden Door journey passed on application `302daf8ba3f085685d130b2b6a6801f7379d20b1`. Both joint PPV ledger shares summed to the event's merchandise gross, fulfilment cost and net profit. There was one canonical event and appearance receipt. The booked draw, cooperative tag result, consent and loan accounting remained verifiable. The signed host recorded zero provider requests.
+
+## LW2.3 on-screen managers and valets
+
+Migration 0215 stores one promotion-local pairing per client. A manager can work with up to three clients. Canonical character scenes cap the strongest combination at −4 to +5 crowd points and grade delivery separately. The score uses actual presentation, timing, recognition, working trust and affinity. A strong manager helped a weaker speaker and poor chemistry hurt the same cast. Off-screen mentions, unavailable or expired managers and refused scenes did not produce support. Two copies of a pairing produced the same result as one. The existing show charges and checks the performers already on the card. No new performer identities or fees are created by the pairing.
+
+The signed disposable journey assigned Samoa Joe to Alex Shelley from Crown's Character panel and ended the pairing there. The first browser attempt found both actions missing from the card client allowlist. After wiring the normal entry point, the journey passed with zero provider requests and the 390 px capture was inspected. Scoped PostgreSQL covered the seven-read Dossier, rival and unrelated roster denial, request replay, and a canonical promo where the same authored outcome remained after a manager expired. The four targeted database cases and 20 unit cases passed. AI only selects a pairing among performers already eligible and cast. Combined calibration still needs to count AI pairings and realized support across the season.
+
+## LW2.4 ambitions and follow-through
+
+Two separate weeks of eligible attributed sales brought an existing contract discussion forward in the disposable fixture. The message used the $2,200 scoped total. Turning it down recorded the choice without rewriting terms or repeating the contact in the next week. Local following enables prospects to ask about a larger role after verified appearances, and sustained cooling can inform an existing gimmick proposal. Contract request voice uses the wrestler's money and loyalty profile. Existing mentorship, positive teamwork and friction still enter through certified facts.
+
+A manager promise required the wrestler and their named manager together in a character segment. Merely mentioning the manager did not count as planning. The later certified segment fulfilled the promise and an identical settlement credited nothing again. Trust and morale use existing promise settlement limits. Replies remain promotion-private. No provider calls or schema change. The targeted nine-case PostgreSQL set passed, followed by three affected cases including exact segment certification and replay. The 600-person Backstage inbox stayed within five statements, 101 rows and 19,655 encoded result bytes.
+
+
+## LW2.5 consequential choices
+
+The full sponsor offer uses 4.5% of the existing deal value plus 0.6% of certified gate, bounded at $175–$7,500. Full integration requires crowd response of 68 and spends 0.8 local loyalty. The negotiated version requires 58, pays half rounded and costs no loyalty. The signed Crown TV fixture paid $860 and stamped the chosen 0.8 loyalty cost on the same receipt once. Existing saved offers without a scaled amount retain the original amount.
+
+The media fixture verified exclusive-contract eligibility, a pre-existing show conflict, opt-in absence during a certified dark week, an alternative broadcast interview, pass and expiry, and idempotent replay. Verified offsite presence gives 1.25 recognition and the negotiated interview gives 0.45. Tag separation requires both performers to appear without working the same match. The signed journey also passed existing faction, travel and wellness cases. Six focused PostgreSQL cases and the signed browser case passed. Images were captured at 320, 390, 430 and 1280 px. Combined calibration measures incidence and AI choices against both released baselines.
+
+
+## LW3 match, crowd and career candidate
+
+The same skilled pairing finished at least 4.75 stars in eight minutes and scored lower after a cold 51-minute overrun. Execution remains the largest rating component, with at most ±0.18 stars from room response and pacing allowed to subtract up to 0.38. Actual length fit varies by intent, stipulated minimum and field size. Medical interruption applies a bounded 0.18 deduction to delivery. The opener can add up to 1.8 crowd points, with up to one point carrying into the next segment. The industry blend contributes up to 18% of the room’s taste, transitioning over the existing 13 weeks. Local and house-style preferences retain the rest.
+
+The seeded focused medical comparison used standard rested matches and high-risk long matches with poor physical reserves. Singles, team and field medical rolls preserve the same deterministic stream and authorised stoppage rule. Strain adds up to 65% to the contextual base before its cap, changes severity by up to seven roll points and extends only severe recovery to a maximum of 24 weeks. Interim titles and career replay passed. Prospective 0.5 ageing added 2.5 years over a five-season pure career fixture without changing popularity or recognition. Season totals and linked business effects are still open.
+
+
+## LW3 market and recruitment candidate
+
+A paid regular event counts one and a premium event 1.4 in its own market. The first repeat is free of the regular-event discount, which depends on loyalty and is capped at 14%. The lock saves the demand estimate used by settlement. Past results and frozen player quotes are preserved. One SQL subquery on the existing promotion calendar index supplies the relevant four weeks. No added read statement.
+
+The AI evaluates venue-dependent contribution at 94% typical and 76% soft demand with the existing production model. Occupied dates stay protected. A change must improve the weighted estimate by at least $500 or 4% of the existing hire. A cash reserve check limits exposure to downside. The Global fixture left a $0 ballroom and took a more profitable arena, while the smaller company gave up genuinely sellable seats to save hire. Booking used no cash or dates.
+
+Formal bids retain their four-week opportunity and sealed rights. A company needs healthy certified finances and at least 28 weeks of runway during sustained losses. Projected payroll uses the higher of two periods. Own unresolved commitments reserve budget. The club projects 55% of positive recent event contribution and 80% of losses, and caps affordable new wages and four-week cash exposure. Candidate selection considers current form and legal remaining dates. The human reversal and expiry regressions passed. Promotion up also requires at least one third of the relevant draw threshold in the second half. Final season measures remain open.
+
+
+## First combined pass and manager usage adjustment
+
+Both matched 52-week candidate runs and the signed two-office journey reconciled. The read-only reporter retains the released measures and adds live/remote sales, actual injury exposure cohorts, season-ending local following, matched-pair scene impacts, curveball choices/cash and era context. Both initial seasons recorded zero AI manager pairings or realized scenes. Programme-led scenes rarely included both an eligible guide and a client. The revised AI can use an occasional spare segment for an eligible existing pair or a clearly stronger talker in a different match on the same card. It preserves the booked service assignments and defers to existing creative or incident scenes. The final comparison repeats the two affected candidate fixtures only.
+
+The next sample established that actual eligible casts in both synthetic seasons had presentation at or above 68. The early 63 ceiling therefore prevented the qualifying AI pair. The final threshold uses a relative ten-point advantage with a minimum guide presentation of 78, keeping the existing clearance, booking and capacity checks. The named season reporter now requires at least one positive certified scene in each matched run. Two full-suite assertions were updated specifically for the intended changes. The tag case independently checks preliminary and certified stars, and the Global growth case distinguishes a sustained schedule from an equally strong early-only broadcast.
+
+
+## A2 review candidate
+
+Application `dbabc158d912067076166be7c4462e4f62cefcc4`. Both final 52-week candidates used the exact opening inputs of their corresponding release fixture, including seeds, salaries, venues, cadence and roster. Both passed once-only certification and the expanded reconciliation with zero provider requests. The paired results include the effects of all five gameplay slices and the calibration. Separate fixture seeds and run variation limit attribution to individual changes.
+
+| Measure | Stock 8213 released → A2 | Tier-realistic 7241 released → A2 |
+| --- | ---: | ---: |
+| Certified shows / bouts | 471 / 2,042 → 471 / 2,135 | 471 / 1,865 → 471 / 1,938 |
+| Exact 4.50 / 4.75 / 5.00 stars | 63 / 16 / 4 → 98 / 34 / 1 | 69 / 16 / 6 → 100 / 27 / 8 |
+| Injuries / verified match appearances | 8 / 4,223 → 11 / 4,414 | 13 / 3,876 → 15 / 4,007 |
+| Injury weeks out / injuries per 1,000 appearances | 27 / 1.89 → 36 / 2.49 | 51 / 3.35 → 60 / 3.74 |
+| Ending cash / lowest promotion cash | $62.71m / $2.58m → $74.42m / $4.86m | $15.69m / $351k → $52.48m / $1.62m |
+| Final-quarter company occupancy ranges | 100% → 100% | 75.5–88.9% → 61.5–85.9% |
+| Ending roster range | 23–24 → 21–24 | 14–40 → 13–40 |
+| Formal bids / awards / rejected | 2 / 2 / 0 → 4 / 1 / 3 | 2 / 1 / 1 → 39 / 3 / 36 |
+| Retained AI terms / expired contract IDs | 381 / 206 → 378 / 202 | 293 / 0 → 289 / 0 |
+| Retirements / generated prospects | 8 / 2 → 24 / 2 | 13 / 2 → 31 / 2 |
+| Curveballs / delivered | 43 / 33 → 42 / 35 | 42 / 36 → 40 / 28 |
+
+### Show quality, crowd and backstage
+
+Execution, contextual heat, duration, chemistry, TV and PPV classification, intent and match type are captured in the season JSON. Exact five-star rates were 0.05% and 0.41% in the candidate. The rating distribution shifted towards 4.50–4.75 stars alongside improved match fit. The tag integration fixture proves 4.5 preliminary and 4.75 certified on the same authored finish. Focused show-order, draw, dirty finish and medical cases preserve the existing outcome rules.
+
+The final year archived 248 stock and 192 realistic promotion/person/context following records. Two and seven sustained rising responses remained at the next-week threshold. Neither sample ended at that threshold for cooling. Separate sustained cold, heel cheers, supported defeat and repeated-exposure regressions demonstrate the protected behaviours. The AI certified 37 managed scenes in stock and 32 in realistic, with 28 and 18 assignments still on record. Company mean support ranged from 2.54 to 3.20 points. All observed AI scenes helped their client. Poor chemistry, unavailable managers and expiry can still withdraw that support, as covered by the focused tests.
+
+The medical samples consisted of standard stipulations. The first 36 certified weeks yielded 3,611 stock and 3,126 realistic appearance records with pre-match workload, including only two appearances at or above 30 fatigue. The cross-section also groups by wear and ring skill at extraction. Match length and intent are measured for all 52 weeks. High-strain, stipulated and longer severe outcomes use the focused tests because the matched samples cannot estimate their frequency. Neither candidate had an active absence or interim title cycle at year end. Certified injury recovery, interim defences and unification passed separately. The 0.5 ageing candidate advances saved biological age prospectively. The extra retirements merit owner review alongside the stable tested roster ranges and the two generated prospects per fixture.
+
+Observed career ages and wear are included by stage. Both seeds spent their first year in the Star Era. Its demand adjustment in these fixtures ran from −57 to 0 basis points. The deterministic era and mixed-house-style tests cover transitions, the existing full notice period and the gradual crowd preference blend. Other eras and their longer-run business effects fall outside these year-one samples.
+
+The six-week promotion cooldown held. The aggregate had 374 stock and 376 realistic promotion-week slots without an offer out of 416 per fixture. Commercial curveball credits totalled $24,668 and $6,941, plus $500 and $250 in separate fines. Three media visits were delivered through the AI's negotiated broadcast route. The signed sponsor case proves the scaled $860 full integration and 0.8 loyalty cost. The media regression covers offsite recognition, an alternative interview, availability conflict, pass, expiry and replay.
+
+### Economics, recruitment and growth
+
+All 942 event receipts and all 16 ending balances reconcile. Sponsor, live and remote merchandise, gate, media, PPV, wages, appearances, production, travel and fixed costs are itemised in the evidence. Stock live/remote net merchandise was $1.54m/$97.7k and realistic $1.65m/$106.1k. Combined merchandise represented 4.8% and 4.1% of the net cash increase respectively. The archived seller lists distinguish live spikes from recurring sales. Remote receipts use the bounded four-week decay window, including eligible dark weeks.
+
+Earnings rose especially in the realistic fixture. Typical gate capacity drove the change. The leading Global company increased gate from $11.27m to $26.99m after moving 31 regular cards to its 11,000-seat choice. It averaged about 5,426 attendees at that venue. Higher production and hire offset part of the gain. The same stock Global company still lost roughly $166k overall and $7.26m on events. Venue flexibility is the largest economic change for review. The synthetic catalogue and budget repricing effects limit estimates of live profitability. The focused strategy cases retained cash losses from wage overspend and poor venue choices, and the signed Independent's cash fell from $145,000 to $111,654. The National office rose from $1.2m to $1,528,815. Every signed card kept ten taps and one price selection. [Two-office receipts](evidence/a2-signed-two-manager.json)
+
+Stock promotions still frequently filled the available capacity. The tier-realistic fixture has wider occupancy and repeatedly rational smaller choices. Its three Independents stayed Independent and its consistent Rising tour earned National. The previous National-to-Global move fell short of the added second-half threshold. The database fixture preserves both paid-tour and televised expansion, a first-half-only stall, an existing champion-scale office and a decline case.
+
+More competitive bids did not materially increase the number of wrestlers moving. Four offers were awarded in the candidate. There were zero new contract IDs on record at year end in these two samples. Awards, accepted renewals and new terms starting are separate events. Revised offers, awards, rejected offers, continuity, legal access, renewals, contract expiry and roster usage remain distinct. The sealed reversal regressions protect equal rights for AI, human and delegated decisions. A club with inadequate runway still cannot submit a formal bid.
+
+### Local workload and migration rehearsal
+
+Matching the released one-publication boundary, at 2/8/13 companies the candidate made four requests and used exactly 510/808/1,096 SQL statements. Encoded SQL bytes were 100,569/472,063/793,560 versus the released 98,868/461,066/774,659, increases of 1.7%/2.4%/2.4%. Reported changed rows were 195/693/1,108 versus 197/701/1,121. Planner, Business, card load, Results and Dossier used 4/4/6/5/7 statements. Runtime measurements came from loopback under shared load. The 643-person settlement remained at five statements and 399,799 repeatable encoded result bytes. All workload probes used zero provider requests. [Measured workload and supplemental query](evidence/a2-verification.json)
+
+Additive migrations 0212–0216 applied, then reapplied on a clean pre-A2 schema and two populated disposable copies. The rehearsal preserved historical event and match facts, ledger entries, cash and ages. The larger copy preserved 16 completed shows, 13 ratings, 21 promotion balances, 15,828 wrestler ages, 99 ledger entries and one pre-existing curveball. Exact content fingerprints before, after and after repeat are included in the verification record. [Migration evidence](evidence/a2-verification.json)
+
+Signed owner-private following and manager assignment/end passed at mobile sizes, including the rival privacy check. Running two signed host journeys in one worker exposed its cached database relay between fixtures. Each journey passed with its own host process and disposable database. The captures show the signed manager assignment, sponsor terms and Business sales. [Dossier at 390 px](evidence/a2-manager-390.png) · [Backstage at 390 px](evidence/a2-sponsor-390.png) · [Business at 390 px](evidence/a2-merchandise-390.png)
+
+## A2 acceptance resolution (`a97a0cd0`)
+
+Follow-up addressing all six items in the 2026-12-04 PR #166 interim review. Prior exact hosted CI [run 47329622021](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47329622021) on `181850e6` passed all steps (473 browser passes/24 DB-gated skips, 4 toolkit, 1,416 unit passes/268 skips, 23 signed journeys, 271 PostgreSQL + 4 provider-budget passes, 13-week mixed Programme playtest and 52-week AI World check).
+
+1. **Venue economics (`prepare-generated-show-commerce.ts`):** Tracing all 31 Global regular 11,000-seat shows in the prior `tier-7241` candidate showed **31 of 31 beat the 3,400-seat venue** in realized contribution (`gate - venue - production`), averaging `+$117,053` vs `-$6,668` (worst delta `+$21,486`, total delta `+$3,835,352`; mean attendance `5,426` vs `6,300` forecast = `86.3%`, right inside the 76%–94% band; mean realized gate `$423,053` vs `$461,683` at 94% forecast; production `$260,000` at both venues). The cash jump vs released (`$9.03m → $22.77m`) came from escaping irrational 350/1,100-seat bookings in the released build, whereas stock-8213 venues cap at 3,000 seats. Two genuine discrepancies were fixed: (a) production evaluation now applies `staffedProductionCost` using active `PRODUCTION` staff (0 added SQL statements), matching `show-economics.ts` cost semantics; (b) downside reserve allowance is now bounded by `min(max(0, cash) * 0.025, max(2500, typicalGate * 0.12, bookedCost * 0.5))`, eliminating unbounded hoard exposure and stopping `promotion-6` (Independent) and `promotion-3` (National) from gambling `$46,000` hire on 17%–18% occupancy 11,000-seat regular cards.
+2. **AI recruitment (`manual-contract-offers.ts`, `ai-market-bids.ts`):** Tracing all 39 offers in the prior `tier-7241` run proved **36 of 36 rejected offers (100%)** failed solely on `"AI recruitment exceeds its budget"` despite 51–76 utility, because `manual-contract-offers.ts` computed `ai_expense_room` without recent 4-week certified event contribution and used `0.22` instead of `0.24`. In addition, 28 of 40 bids targeted non-expiring incumbents 15–27 weeks early due to `+18` incumbent weighting, and the top-192 star-only shortlist excluded 297 affordable unsigned free agents and prospects. Unified settlement `ai_expense_room` with `ai-market-bids.ts` (0 added statements), gated incumbent bids to the final 8 weeks without existing renewals, added bounded unsigned free-agent (`56`) and unsigned women (`32`) pools inside the single shortlist query, fixed external exclusive start timing to prefer immediate limited deals over 25-week-delayed exclusives, aligned utility to `offer_acceptance_threshold`, and added a strictly-affordable competitive package tier. Result in `tier-realistic-7241`: `29` submitted / `19` awarded / `10` rejected / `2` final-round revisions / **`12` new outside contracts** across all four tiers (Global `2`, National `6`, Rising `1`, Independent `3`) plus `7` activated renewals and `289` retained terms; rosters `15–41`. Result in `stock-8213`: `2` submitted / `2` awarded / **`2` new outside contracts** (`promotion-3` recovered `21 → 23`). Focused PostgreSQL tests prove outside signing and immediate availability, skipping far-off incumbents, unsuccessful poach/incumbent response, and submission-order independence.
+3. **Careers (`living-world-career-settlement.ts`):** A 10-season pure-domain career projection (`643` Genesis talent, `0.5` bio-years/season, `13` unlocked Legends) proved that counting active Legends in `alive` suppressed the 96% floor (`618`), letting `regularTalent` sag to `607` in Years 2–3 while `women` held steady (`33.6%–34.8%`) and mean age stabilized at `31.8` (healthy `175/241/149/55` pyramid); active generated prospects working 26 matches/yr reached `60.7` ring / `58.5` craft by age `25.6` entering Prime. Excluding `legend:%` from the 96% floor keeps `regularTalent` at `618–620` across all 10 seasons (`tier-7241` Year 1: `6` generated prospects — 4 women, 2 men — holding `regularTalent = 632 - 14 = 618`; `stock-8213` Year 1: `2` generated because `621 >= 618`). Ageing stays `0.5` bio-years/season for owner review.
+4. **Curveballs (`backstage-curveballs.ts`, `generate-staff-fallback-cards.ts`, `domain/backstage-curveballs.ts`):** Scaled sponsor curveball payouts within the existing `0216` constraint (`$600–$7,500`, `16%` weekly sponsor deal + `2%` certified gate; no new migration), raising offers 3×–4.3× (`$1,097–$7,500` in `tier-7241`, `$6,220–$7,500` in `stock-8213`; `$2,880` vs `$860` in signed Crown TV; total credits `$32,791` / `$80,246`, zero receipt errors). AI `MEDIA_APPEARANCE` now rationally chooses **both** `COMMIT` (offsite shoot, real 1-week unavailability, `+1.25` recognition, excluded from in-house incident promos) when non-champion with `recognition < 82`, non-major week and roster depth `>= 10`, and `NEGOTIATE` (in-house TV interview, `+0.45` recognition) otherwise. Both options occurred and delivered cleanly in matched seasons (`tier-7241`: 2 offsite `COMMIT` + 1 in-house `NEGOTIATE` delivered; `stock-8213`: 2 offsite `COMMIT` + 1 `NEGOTIATE`). AI sponsor offers weigh both recent loss and loyalty cushion (`>= 65` loyalty with `>= 74` crowd).
+5. **Matched 52-week candidate summary (`a97a0cd0`):**
+   - `tier-realistic-7241`: 471 shows / 1,926 bouts (`94/34/9` at `4.50/4.75/5.00★`), `14` injuries / `3,988` exposures (`3.511/1,000`), combined cash `$51.66m` (`$1.41m–$22.25m`), rosters `15–41`, `29` bids / `19` awarded / `10` rejected / `2` revised / `12` new contracts / `289` retained, `31` retired / `6` generated (`regularTalent = 618`), `32` AI managed scenes (`32` helped), live/remote merch net `$1.68m / $107.6k`, all receipts & balances reconciled, `0` provider requests. [Tier data](evidence/a2-tier-7241.json)
+   - `stock-8213`: 471 shows / 2,134 bouts (`100/31/2` at `4.50/4.75/5.00★`), `11` injuries / `4,412` exposures (`2.493/1,000`), combined cash `$74.44m` (`$4.87m–$12.63m`), rosters `22–24`, `2` bids / `2` awarded / `2` new contracts / `379` retained, `24` retired / `2` generated (`regularTalent = 621`), `38` AI managed scenes (`38` helped), live/remote merch net `$1.54m / $97.7k`, all receipts & balances reconciled, `0` provider requests. [Stock data](evidence/a2-stock-8213.json)
+6. **Signed UI captures, SQL workload & verification:** Visually inspected signed captures at `320/390/430/1280 px` across Dossier/Living Crowd, Character Manager, Business Financial Activity/Merchandise, and Backstage Sponsor Curveball. Inspection caught mid-number currency wrapping in Business four-week activity KPI tiles at `320 px` and `1280 px` (`$955,27` / `0`); fixed in `src/ui/business-desk.css` (`clamp(14px,4.2vw,18px)` and `repeat(auto-fit,minmax(128px,1fr))`) and visually re-verified single-line rendering with zero overflow at all widths. Local 8-company matched publication benchmark stayed at **4 requests, 808 SQL statements, 471,775 encoded bytes** (288 bytes lower than prior A2, `providerRequests = 0`, Home/Business/Planner/Booking/Results/Dossier `2/4/4/6/5/7`). 643-person career settlement stayed at `5` statements / `399,799` bytes. Migrations remain `0212–0216` (no new migration). Remaining uncertainty: synthetic fixtures vs authentic private 13-company export, physical iPhone/Safari testing, billed Neon transfer, live AI provider quality, and owner sign-off on `0.5` biological ageing.
+
+
+## A2 independent acceptance — 2026-12-04
+
+A2 accepted at `76c4c989ecead2c5072ed92c3d3a92bb8813472a` (application `a97a0cd08d1530d618555b1dd5934876cffe8f12`), exact hosted [47341231563](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47341231563): 232 successful steps, one optional skip, 473 browser passes/24 scoped skips, 1,416 unit passes/272 gated skips, signed journeys and PostgreSQL/provider-budget/year gates passed. ChatGPT reviewed the acceptance source changes and matched evidence; owner authorised progression on 2026-12-04. No deployment or production mutation. Source-level review covered recruitment, commercial preparation, career floor, sponsor/media responses and CSS. No further gameplay correction required for A3. Final candidate eight-company workload retained 808 statements; earlier two/thirteen-company A2 measurements are not exact-refined measurements. Synthetic fixture, focused ten-season career projection, actual device/billing/provider and independent pixel inspection limitations remain. Reuse all saved evidence for A3; no redundant baseline repeats. Final selected long-run and matched 2/8/13 scope remains in LIVING-WORLD.md.
+
+## A3 LW4.1 Ringside
+
+The staged replay uses the existing certified results read. In Chromium at 320, 390, 430 and 1280 px, the opening view contained no result entries or summary. Keyboard reveal exposed only the opening entry, preserved focus, and issued no additional results or editorial request. Reload resumed the same certified entry and its exact text matched the full report. Switching shows and switching the fixture account returned to a spoiler-free lobby, with independent PPV progress. The four-file Chromium pass returned 59 passes initially. The neutral ratings placeholder and four new parity assertions passed on rerun after correcting the test expectations. Typecheck and the release/media build passed. Signed privacy, publication and integrated metrics are still part of the final gate.
+
+## A3 integrated candidate
+
+Stock seed 8213 published 156 weeks with 1,248 promotion certifications and results for all 1,389 submitted shows. Fresh original-main seed 20261019 also published 156 weeks. The offline export from `039a76481412df289704a5710d1622dc20f74fec` seeded 643 wrestlers and 13 promotions. Every week certified all active companies, produced real results for each submitted card and resisted repeat publication. All 13 promotions finished active. The long runs use the accepted A2 settlement code. The original factory report covers certification and continuity. Its older finance snapshot omits merchandise revenue, so the accepted A2 merchandise-aware reconciliation remains the financial reference. A private save was outside the development scope. [A3 verification](evidence/a3-verification.json)
+
+- Stock: `PPW_BALANCE_SEED=8213 PPW_BALANCE_COMPANIES=8 PPW_BALANCE_WEEKS=156 node scripts/ppw.mjs verify three-years`
+- Original: `npm run playtest:export-original -- --original-root <original-main> --seed 20261019 --out <genesis.json>`, followed by `PPW_BALANCE_SEED=20261019 PPW_BALANCE_GENESIS=<genesis.json> PPW_BALANCE_WEEKS=156 node scripts/ppw.mjs verify three-years`
+- Signed: `node scripts/ppw.mjs playtest milestone17-player-booking.spec.ts` and `node scripts/ppw.mjs playtest milestone11-making-stars.spec.ts`. For the matched baseline, point `PPW_M8_STATIC_ROOT` to the transition build and set `PPW_M8_BASELINE=1`. Use `PPW_M8_EVIDENCE` to save the synthetic captures and counters.
+
+The matched weekly 2/8/13-company workload made four requests per publication and kept 510/808/1,096 statements. The encoded SQL results were 100,234/471,664/793,056 bytes. Physical changes were 105/327/512 inserts and 110/428/693 updates, with zero deletes. Provider requests were zero. The browser comparison used two local replicates per build at 390 px. Home transferred 50,605 → 51,583 encoded JavaScript bytes and 156,823 → 157,884 encoded CSS bytes. Both warm loads transferred zero JS/CSS bytes from the origin. The deferred Career chunk changed 2,944 → 2,986 bytes with one two-statement projection. The idle watch saw zero API and network requests. Wall-clock timings were collected under shared load and vary between replicates.
+
+Two signed managers completed an ordinary TV week and a TV+PPV week. Each player's card remained private and both ready statuses left Week OPEN until the operator explicitly advanced. Save kept the card unready. Confirm preserved the authored winners. The staged and full reports shared the same certified verdicts and the staged reveal sent no request. Each of the three measured bookings went from 10 taps and two search entries to nine taps and one entry, with two talent reads in each build. Elapsed time varied in the matched run and final signed capture. The recorded timings do not establish a speedup. Both signed journeys recorded zero provider requests.
+
+Signed Chromium captures were taken at 320, 390, 430 and 1280 px. Representative views are [Home at 320](evidence/a3-signed-home-320.webp), [Ringside at 390](evidence/a3-signed-ringside-390.webp), [Contracts at 430](evidence/a3-signed-contracts-430.webp), [Career at 390](evidence/a3-signed-career-390.webp), [Vault at 320](evidence/a3-signed-vault-320.webp) and [Vault at 1280](evidence/a3-signed-vault-1280.webp). The browser checked all 12 approved news thumbnails at the same widths. The release build verified 36 approved media files and all 95 approved original Legend assets. Physical iPhone/Safari, live AI quality and actual usage billing remain unverified. The release verifier continues to flag original Legend source-photo rights for wider publication.
+
+A clean disposable schema applied every migration through 0216. Reapplying 0212–0216 on the schema and on a signed populated copy retained the existing show, match, title, ledger, contract, promotion-balance and entitlement fingerprints. Migration 0217 remains available. A3 changes neither schema nor simulation. The canonical exact head, hosted result and signed workflow artifacts are recorded on [draft PR #166](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/166).
+
+
+## A3 signed Ringside recovery — 2026-12-04
+
+[Hosted 47364357036](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47364357036) verified the four smoke corrections at `2ef3ba9a` and ran 482 passing browser cases with 25 DB-gated skips. Later signed Business failed. On local migrated PostgreSQL 16 and signed Chromium, the unchanged test failed on the `After the Bell` locator immediately after Home opened the lobby. Business, authenticated and cosmetics (same disposable completed World), Fans Decide, Wrestling Experience and Premium each passed with the deliberate full report navigation. Used the existing playtest wrapper with separate workers, commercial and reduced-motion flags, and retained all outcome checks. Business, fan response and cosmetic captures were regenerated. The change affects test navigation only and reuses the prior matched simulation and workload evidence.
+
+
+## A3 custom poster verification — 2026-12-04
+
+The disposable signed poster journey uses the actual game bundle, card function adapter and PostgreSQL 16.16 with an in-memory store. It checks real import and fit/crop, HTTP limits, private reads, reserved writes and retries, keyed cleanup, store failure and immutable certification. Poster-only delivery is one indexed metadata and rights query. Results reuse the same loaded image through a reveal, full report and replay within one mount. The calendar projection and certified reference use their existing queries. No ordinary screen adds a statement, and no additional provider requests or background work are scheduled. The Functions slot count remains 11. [Capacity and owner setup](PPV-POSTER-STORAGE.md)
+
+Retained A3 workload evidence is four requests and 510/808/1,096 statements at 2/8/13 companies, with zero idle requests and zero provider calls. The stock and original-main factory 156-week replays remain valid for settlement, which has no gameplay changes. The exact-head rebuild still runs the normal hosted 52-week gate. The final PR records the exact-hosted result and artifacts. Account usage, live Vercel storage and physical Safari remain unverified.
+
+Local typecheck, release build and all 36 approved media and 95 Legends asset checks passed. The default unit run passed 1,418 app cases with 272 database-gated skips, plus four toolkit tests. The focused disposable PostgreSQL run passed 15 cases, including financial, calendar, results and Groq budget checks. A clean database applied the complete schema through 0217. On a populated copy, a repeat of 0217 preserved exact fingerprints for 11 Worlds, 24 poster records, 94 drafts, 60 certified shows, 126 matches, 421 command receipts and the cosmetic wallet. The signed poster editor was inspected at 320, 390, 430 and 1280 px. The selected preview retained its aspect ratio and the native dialog kept the available controls in view with scrolling at constrained sizes.
+
+The four-width signed Ringside inspection found a dark custom poster title and a visible fallback behind it with Retro Booker ’02. The final visual regression checks title colour, no visible duplicate artwork after load, and the purchased Inferno fallback while the store is unavailable. The fit layout keeps the landscape source readable without the empty portrait frame, and the certified outcome stays available.
+
+The 25 signed invocations passed locally. World Freshness observed a one-statement revision probe and the four-statement Business read on the first warm navigation after a publication. The following Events pane switch and idle observation sent zero requests. The Behind the Curtain race was between its expected rejection and an earlier travel mutation advancing the revision. Waiting for the travel command receipt preserves the original adverse-case expectations. No app or settlement changes were introduced by these corrections.
+
+[Hosted 47376165526](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47376165526) passed browser and unit checks before the new migration step failed to authenticate to its disposable PostgreSQL container. The step now receives the existing test password. Local TCP application and repeat succeeded. The two 156-week results and matched 2/8/13 evidence remain applicable.
+
+The local full PostgreSQL sweep exposed an unrelated A2 venue-reserve fixture dependency on the generated schedule. The test now starts in a fixed home market with one 1,100-seat venue and introduces the original $46,000 arena after scheduling. Its existing strict venue-selection assertion passed across 15 fresh World IDs. This preserves the economic scenario used to test downside limits and leaves calibration and gameplay code unchanged.
+
+The full disposable PostgreSQL regression passed 275 cases plus four Groq budget assertions. The mixed human/AI Programme check and the 52-week AI World test each passed locally. Hosted 47378836033 passed 0217 and the first eight signed journeys. Its Mobile Foundations artifact stopped after the 430 px readiness screen. The capture now measures Contract Back only after signed payroll is visible. The local mobile regression passed with its existing target sizes, hit tests, keyboard reorder, dock clearance and provider counts.

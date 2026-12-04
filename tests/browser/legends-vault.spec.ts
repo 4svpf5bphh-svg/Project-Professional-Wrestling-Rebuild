@@ -271,3 +271,42 @@ test("historically unlocked Trish, Taz and Jerry Lynn show the original collecti
  await expect(viewer.locator("img.ppw-legend-card-art")).toHaveJSProperty("naturalHeight",1440);
  await viewer.getByRole("button",{name:"Close card"}).click();
 });
+
+test("Legends Vault mounts at most one page and searches across every tier without more reads",async({page})=>{
+ await page.setViewportSize({width:320,height:844});
+ await page.route("**/api/session",route=>route.fulfill({json:{
+  worldId:"world",playerId:"owner",csrfToken:"opaque",overview,availablePromotions:[]
+ }}));
+ const tier=["CULT","LEGEND","ICON","IMMORTAL"];
+ const entries=Array.from({length:129},(_,index)=>({
+  id:"catalogue-"+index,name:index===128?"Last catalogue entry":null,
+  tier:tier[Math.floor(index/33)],visibility:"SECRET",unlocked:false,collected:false,
+  clue:"A hidden achievement",progress:10,exactProgress:null,target:null
+ }));
+ let reads=0;
+ await page.route("**/api/card",route=>{
+  if(route.request().postDataJSON().method==="legendsVault"){
+   reads++;
+   return route.fulfill({json:{worldYear:2,worldWeek:1,balance:0,curated:entries.length,entries}});
+  }
+  return route.fulfill({json:{}});
+ });
+ await page.goto("/#/industry/legends");
+ const items=page.locator(".ppw-legend-tile");
+ const count=page.locator(".ppw-legend-page-count");
+ await expect(items).toHaveCount(12);
+ await expect(count).toHaveText("1–12 of 129 Legends");
+ const filters=page.getByRole("navigation",{name:"Filter Legends by tier or discovery"});
+ await expect(filters.getByRole("button")).toHaveCount(7);
+ expect(await filters.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+ await page.getByRole("button",{name:"Next page"}).click();
+ await expect(items).toHaveCount(12);
+ await expect(count).toHaveText("13–24 of 129 Legends");
+ await expect(count).toBeFocused();
+ await page.getByRole("searchbox",{name:"Search Legends"}).fill("Last catalogue entry");
+ await expect(items).toHaveCount(1);
+ await expect(items.first()).toHaveAttribute("data-legend-id","catalogue-128");
+ await page.getByRole("button",{name:"Discovered (0)"}).click();
+ await expect(count).toHaveText("No Legends match this search.");
+ expect(reads).toBe(1);
+});

@@ -24,7 +24,6 @@ export type BusinessView=Awaited<ReturnType<typeof readBusinessWorkspace>>;
 export type RescueView=NonNullable<Awaited<ReturnType<typeof previewHumanPromotionRestructure>>>;
 export interface BusinessPort{
  load():Promise<BusinessView>;
- renamePromotion?(name:string):Promise<{name:string;changed:boolean}>;
  signCommercial?(input:{requestId:string;expectedRevision:number;offerCode:string}):Promise<unknown>;
  requestBroadcastDay?(input:{requestId:string;expectedRevision:number;dealId:string;requestedDay:number}):Promise<unknown>;
  setHouseStyle?(input:{style:HouseStyle;requestId:string;expectedRevision:number}):Promise<unknown>;
@@ -64,7 +63,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   pane:"OVERVIEW"|"FINANCES"|"STANDING"|"ACTIVITY"|"EVENTS"|"TERRITORIES"|"COMMERCIAL"|"RATINGS"=initialPane,
   selectedRatingsRivalId:string|null=null,
   goalBusy=false,commercialBusy=false,commercialNotice="",requestingDayFor:string|null=null,
-  chosenBroadcastDay=5,renaming=false,renameBusy=false,
+  chosenBroadcastDay=5,
   commercialKind:"BROADCAST"|"SPONSOR"="BROADCAST",
   spendingExpanded=false;
  let boardBusy=false;
@@ -286,9 +285,6 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      "Your latest accounts, show takings and strength in each territory."));
   if(port.back)head.prepend(button("← Back",()=>port.back?.()));
 
-  if(pane==="OVERVIEW"&&port.renamePromotion&&view){
-   head.append(button("Rename promotion",()=>{renaming=!renaming;draw();}));
-  }
   if(ratingsFocused){
    const returnNav=el("nav","ppw-ratings-war-return");
    returnNav.setAttribute("aria-label","Ratings War navigation");
@@ -298,49 +294,38 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    root.append(returnNav);
   }else{
    root.append(head);
-   const nav=el("nav","ppw-v22-business-tabs");
-   nav.setAttribute("aria-label","Business workspaces");
-   for(const [id,label] of [["FINANCES","Finances"],["EVENTS","Events"],["COMMERCIAL","Deals"]] as const){
-    const control=button(label,()=>openPane(id));
-    control.setAttribute("aria-current",pane===id?"page":"false");
-    nav.append(control);
-    if(id==="EVENTS"){
-     const box=el("a","ppw-business-action","Box office") as HTMLAnchorElement;
-     box.href="#/planner";nav.append(box);
+   if(pane!=="OVERVIEW"){
+    const nav=el("nav","ppw-business-workspaces");
+    nav.setAttribute("aria-label","Business workspaces");
+    const groups=el("div","ppw-v22-business-tabs");
+    const finance=["FINANCES","EVENTS","ACTIVITY"].includes(pane);
+    const markets=["COMMERCIAL","TERRITORIES"].includes(pane);
+    for(const [id,label,current] of [
+     ["FINANCES","Finances & Accounts",finance],["COMMERCIAL","Deals & Markets",markets],["STANDING","Standing & Board",pane==="STANDING"]
+    ] as const){
+     const control=button(label,()=>openPane(id));
+     if(current)control.setAttribute("aria-current","true");
+     groups.append(control);
     }
+    nav.append(groups);
+    if(finance||markets){
+     const tools=el("div","ppw-v22-business-tabs ppw-business-section-tabs");
+     const peers=finance?[
+      ["FINANCES","Finances"],["ACTIVITY","Activity"],["EVENTS","Events"]
+     ] as const:[["COMMERCIAL","Deals"],["TERRITORIES","Territories"]] as const;
+     for(const [id,label] of peers){
+      const control=button(label,()=>openPane(id));
+      if(pane===id)control.setAttribute("aria-current","page");
+      tools.append(control);
+     }
+     if(finance){
+      const box=el("a","ppw-business-action","Box office") as HTMLAnchorElement;
+      box.href="#/planner";tools.append(box);
+     }
+     nav.append(tools);
+    }
+    root.append(nav);
    }
-   root.append(nav);
-  }
-  if(!ratingsFocused&&renaming&&view&&port.renamePromotion){
-   const panel=el("section","ppw-business-panel");
-   panel.append(el("h2","","Promotion identity"),
-    el("p","ppw-business-muted",
-     "Choose a new name. Titles, contracts, booked events and certified history remain attached to the same promotion."));
-   const form=document.createElement("form");
-   form.className="ppw-business-rename";
-   const input=document.createElement("input");input.type="text";input.value=view.name;
-   input.maxLength=56;input.minLength=3;input.required=true;
-   input.setAttribute("aria-label","New promotion name");
-   const save=document.createElement("button");save.type="submit";
-   save.className="ppw-business-action";save.textContent="Save new name";
-   const cancel=button("Cancel",()=>{renaming=false;draw();});
-   form.append(input,save,cancel);
-   form.onsubmit=async event=>{
-    event.preventDefault();
-    if(renameBusy||!port.renamePromotion)return;
-    renameBusy=true;save.disabled=true;
-    try{
-     const changed=await port.renamePromotion(input.value);
-     renaming=false;
-     await refresh();
-     commercialNotice=changed.changed?
-      "Promotion renamed. Existing title and show history are preserved.":
-      "Promotion name unchanged.";
-     window.dispatchEvent(new Event("ppw:promotion-renamed"));
-    }catch(e){error=e instanceof Error?e.message:"Could not rename promotion";draw();}
-    finally{renameBusy=false;save.disabled=false;}
-   };
-   panel.append(form);root.append(panel);
   }
   if(error){const notice=el("p","ppw-alert ppw-error",error);notice.setAttribute("role","alert");root.append(notice);}
   if(commercialNotice){const notice=el("p","ppw-alert ppw-success",commercialNotice);notice.setAttribute("role","status");root.append(notice);}
@@ -368,12 +353,9 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    const desks=el("nav","ppw-business-desk-links");
    desks.setAttribute("aria-label","Business desks");
    for(const [destination,label,description] of [
-    ["FINANCES","Finances","Six-week outlook and spending limits"],
-    ["COMMERCIAL","Commercials","Networks, sponsors and current terms"],
-    ["EVENTS","Event accounts","Certified gates and show costs"],
-    ["STANDING","Company standing","Annual review and promotion growth"],
-    ["ACTIVITY","Financial activity","Recorded money in and out"],
-    ["TERRITORIES","Territories","Local audiences and competition"]
+    ["FINANCES","Finances & Accounts","Cash, commitments, activity and certified event accounts"],
+    ["COMMERCIAL","Deals & Markets","Networks, sponsors and local audiences"],
+    ["STANDING","Standing & Board","Annual review, board mandates and sporting goals"]
    ] as const){
     const link=el("a","ppw-business-desk-link") as HTMLAnchorElement;
     link.href="#/"+businessRoutes[destination];
@@ -500,6 +482,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      period.append(summary);
      for(const [label,value] of [
       ["Recurring income",week.income],["Wrestler wages",week.wrestlerWages],
+      ...(week.merchandise?[["Includes projected remote merchandise",week.merchandise] as const]:[]),
       ["Staff wages",week.staffWages],["Fixed overheads",view.weeklyFixedOverhead??0],
       ["Cash after recurring activity",week.balance],["Venue hire this week if shows run",week.plannedVenueHire],
       ["Base production and travel if shows run",week.plannedBaseShowCosts??0]
@@ -631,34 +614,6 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      "Current cash-runway estimate: "+view.runwayWeeks.toFixed(1)+
       " weeks at the recently observed rate. This is not a deadline or a Game Over."));
    root.append(overview);
-   if(port.setSportingGoal){
-    const goal=view.sportingGoal;
-    const now=(view.year-1)*52+view.week-1;
-    const panel=document.createElement("details");
-    panel.className="ppw-business-panel";panel.open=!!goal;
-    panel.append(el("summary","","Your 13-week sporting goal"));
-    const text={TV:"TV crowd response of 70 or higher",GATE:"Positive certified event margin"};
-    if(goal){
-     const stillOpen=now<=goal.startWeekIndex+12;
-     panel.append(el("p","",""+goal.completedWeeks+" of "+goal.targetWeeks+" qualifying weeks · "+text[goal.kind]),
-      el("p","ppw-business-muted",goal.completedWeeks>=goal.targetWeeks?"Goal achieved.":
-       stillOpen?(goal.startWeekIndex+13-now)+" weeks left.":"Goal ended."),
-      button("Clear goal",()=>void saveSportingGoal(null,0),goalBusy));
-    }else{
-     const kind=document.createElement("select");
-     kind.setAttribute("aria-label","Sporting goal");
-     for(const [value,label] of Object.entries(text)){
-      const option=el("option","",label) as HTMLOptionElement;option.value=value;kind.add(option);
-     }
-     const target=document.createElement("input");
-     target.type="number";target.min="1";target.max="13";target.step="1";target.value="6";target.required=true;
-     const field=el("label","","Qualifying weeks");field.append(target);
-     panel.append(kind,field,button("Set sporting goal",()=>{
-      if(target.reportValidity())void saveSportingGoal(kind.value as SportingGoalKind,target.valueAsNumber);
-     },goalBusy));
-    }
-    root.append(panel);
-   }
    if(view.administration){
     const plan=el("section","ppw-business-panel");
     const active=view.administration.sinceWeek!==null;
@@ -808,6 +763,34 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     board.classList.add("ppw-legacy-art-surface");
     board.prepend(legacyArtwork("boardroom"));section.append(board);
    }
+   if(port.setSportingGoal){
+    const goal=view.sportingGoal;
+    const now=(view.year-1)*52+view.week-1;
+    const panel=document.createElement("details");
+    panel.className="ppw-business-panel";panel.open=!!goal;
+    panel.append(el("summary","","Your 13-week sporting goal"));
+    const text={TV:"TV crowd response of 70 or higher",GATE:"Positive certified event margin"};
+    if(goal){
+     const stillOpen=now<=goal.startWeekIndex+12;
+     panel.append(el("p","",""+goal.completedWeeks+" of "+goal.targetWeeks+" qualifying weeks · "+text[goal.kind]),
+      el("p","ppw-business-muted",goal.completedWeeks>=goal.targetWeeks?"Goal achieved.":
+       stillOpen?(goal.startWeekIndex+13-now)+" weeks left.":"Goal ended."),
+      button("Clear goal",()=>void saveSportingGoal(null,0),goalBusy));
+    }else{
+     const kind=document.createElement("select");
+     kind.setAttribute("aria-label","Sporting goal");
+     for(const [value,label] of Object.entries(text)){
+      const option=el("option","",label) as HTMLOptionElement;option.value=value;kind.add(option);
+     }
+     const target=document.createElement("input");
+     target.type="number";target.min="1";target.max="13";target.step="1";target.value="6";target.required=true;
+     const field=el("label","","Qualifying weeks");field.append(target);
+     panel.append(kind,field,button("Set sporting goal",()=>{
+      if(target.reportValidity())void saveSportingGoal(kind.value as SportingGoalKind,target.valueAsNumber);
+     },goalBusy));
+    }
+    section.append(panel);
+   }
    if(view.careerOffer){
     const offer=el("section","ppw-business-standing-card ppw-board-mandate");
     offer.append(el("h3","","Career offer · "+view.careerOffer.name),
@@ -933,6 +916,23 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     figures.append(tile);
    }
    section.append(figures);
+   if(view.merchandise){
+    const retail=el("div","ppw-business-panel-inset");
+    retail.append(el("h3","","Merchandise"));
+    for(const [label,value] of [["Gross sales",view.merchandise.gross],["Fulfilment",-view.merchandise.cost],
+     ["Net merchandise income",view.merchandise.net]] as const){
+     const line=el("div","ppw-business-line");
+     line.append(el("span","",label),el("strong",tone(value),money(value)));retail.append(line);
+    }
+    if(view.merchandise.sellers.length){
+     retail.append(el("h4","","Top sellers"));
+     for(const seller of view.merchandise.sellers){
+      const line=el("div","ppw-business-line");
+      line.append(el("span","",seller.name),el("strong","",money(seller.amount)));retail.append(line);
+     }
+    }
+    section.append(retail);
+   }
    const labels:Record<string,string>={
     MEDIA_INCOME:"Broadcast income",SPONSOR_INCOME:"Sponsorship",
     DOJO_STIPEND:"Developmental stipends",DISCIPLINARY_FINE:"Talent disciplinary fine",PERFORMANCE_BONUS:"Certified-show commercial reward", TALENT_SHARING:"Talent sharing fees", PPV_REVENUE:"Net PPV revenue",
@@ -943,6 +943,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     CONTRACT_SIGNING_BONUS:"Signing bonuses",
     EXTRA_DATES:"Additional contract dates",APPEARANCE_FEE:"Appearance fees",
     GATE_REVENUE:"Ticket sales",VENUE_COST:"Venue hire",
+    MERCHANDISE_SALES:"Merchandise sales",MERCHANDISE_COST:"Merchandise production & fulfilment",
     PRODUCTION_COST:"Production",TRAVEL_COST:"Travel"
    };
    const name=(c:string)=>labels[c]??c.replaceAll("_"," ").toLowerCase();
@@ -1048,6 +1049,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     for(const [label,n] of [
      ["Gate revenue",show.gateRevenue],
      ...(show.ppvRevenue===undefined?[]:[["Net PPV distribution",show.ppvRevenue] as const]),
+     ...(show.merchandiseGross===undefined?[]:[["Merchandise sales",show.merchandiseGross] as const,
+      ["Merchandise fulfilment",-show.merchandiseCost!] as const]),
      ["Venue",-show.venueCost],
      ["Production",-show.productionCost],["Travel",-show.travelCost],
      ["Appearance fees",-show.appearanceFees],
@@ -1649,6 +1652,6 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
  }
  void refresh();
  return {refresh,navigate:(next:typeof pane)=>{
-  pane=next;renaming=false;selectedBudget=null;draw();
- },canNavigate:()=>!!view&&!loading&&!error&&!commercialBusy&&!renameBusy&&!rescueBusy&&!spendingBusy&&!renaming&&!spendingDraft&&!rescueReviewed&&!requestingDayFor};
+  pane=next;selectedBudget=null;draw();
+ },canNavigate:()=>!!view&&!loading&&!error&&!commercialBusy&&!rescueBusy&&!spendingBusy&&!spendingDraft&&!rescueReviewed&&!requestingDayFor};
 }

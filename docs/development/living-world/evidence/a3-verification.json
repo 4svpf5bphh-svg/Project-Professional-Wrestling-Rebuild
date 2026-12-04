@@ -1,0 +1,1719 @@
+{
+  "transition": "f58d085be5abc01eeed677bb31d7688c78effa69",
+  "worldPublication": [
+    {
+      "companies": 2,
+      "replicate": "a3",
+      "home": {
+        "path": "/api/session",
+        "status": 200,
+        "bytes": 1697,
+        "sqlStatements": 2,
+        "sqlResultRows": 2,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 1733,
+        "milliseconds": 2987.39
+      },
+      "business": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 1852,
+        "sqlStatements": 4,
+        "sqlResultRows": 1,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 1847,
+        "milliseconds": 911.75
+      },
+      "forecastWeeks": 0,
+      "planner": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 2726,
+        "sqlStatements": 4,
+        "sqlResultRows": 3,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 1137,
+        "milliseconds": 151.31
+      },
+      "booking": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 698,
+        "sqlStatements": 6,
+        "sqlResultRows": 1,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 628,
+        "milliseconds": 595.18
+      },
+      "preparation": [
+        {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 145,
+          "sqlStatements": 14,
+          "sqlResultRows": 6,
+          "sqlChangedRows": 3,
+          "sqlResultBytes": 1232,
+          "milliseconds": 686.58
+        },
+        {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 194,
+          "sqlStatements": 11,
+          "sqlResultRows": 5,
+          "sqlChangedRows": 3,
+          "sqlResultBytes": 921,
+          "milliseconds": 216.44
+        }
+      ],
+      "settledBusiness": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 2775,
+        "sqlStatements": 4,
+        "sqlResultRows": 1,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 2521,
+        "milliseconds": 418.63
+      },
+      "weekly": {
+        "requests": 4,
+        "bytes": 877,
+        "sqlStatements": 510,
+        "sqlResultRows": 538,
+        "sqlChangedRows": 195,
+        "sqlResultBytes": 100234,
+        "milliseconds": 11187.05
+      },
+      "facts": {
+        "certified": 2,
+        "week": 2,
+        "shows": 2
+      },
+      "publishedHome": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 2425,
+        "sqlStatements": 1,
+        "sqlResultRows": 1,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 2633,
+        "milliseconds": 2483.21
+      },
+      "publishedResults": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 2663,
+        "sqlStatements": 5,
+        "sqlResultRows": 5,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 3581,
+        "milliseconds": 303.62
+      },
+      "dossier": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 2332,
+        "sqlStatements": 7,
+        "sqlResultRows": 3,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 1578,
+        "milliseconds": 182.39
+      },
+      "storage": {
+        "matches": 5,
+        "evidenceBytes": 2207
+      },
+      "recapShows": 1,
+      "resultSlots": 1,
+      "providerRequests": 0,
+      "physicalWrites": {
+        "inserted": 105,
+        "updated": 110,
+        "deleted": 0
+      }
+    },
+    {
+      "companies": 8,
+      "replicate": "a3",
+      "home": {
+        "path": "/api/session",
+        "status": 200,
+        "bytes": 1697,
+        "sqlStatements": 2,
+        "sqlResultRows": 2,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 1733,
+        "milliseconds": 2791.18
+      },
+      "business": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 2950,
+        "sqlStatements": 4,
+        "sqlResultRows": 1,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 2945,
+        "milliseconds": 265
+      },
+      "forecastWeeks": 0,
+      "planner": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 2726,
+        "sqlStatements": 4,
+        "sqlResultRows": 3,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 1137,
+        "milliseconds": 82.73
+      },
+      "booking": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 698,
+        "sqlStatements": 6,
+        "sqlResultRows": 1,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 628,
+        "milliseconds": 237.53
+      },
+      "preparation": [
+        {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 145,
+          "sqlStatements": 14,
+          "sqlResultRows": 6,
+          "sqlChangedRows": 3,
+          "sqlResultBytes": 1232,
+          "milliseconds": 294.26
+        },
+        {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 194,
+          "sqlStatements": 11,
+          "sqlResultRows": 5,
+          "sqlChangedRows": 3,
+          "sqlResultBytes": 921,
+          "milliseconds": 369.54
+        }
+      ],
+      "settledBusiness": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 3875,
+        "sqlStatements": 4,
+        "sqlResultRows": 1,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 3621,
+        "milliseconds": 628.43
+      },
+      "weekly": {
+        "requests": 4,
+        "bytes": 933,
+        "sqlStatements": 808,
+        "sqlResultRows": 2120,
+        "sqlChangedRows": 693,
+        "sqlResultBytes": 471664,
+        "milliseconds": 15015.31
+      },
+      "facts": {
+        "certified": 8,
+        "week": 2,
+        "shows": 8
+      },
+      "publishedHome": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 2425,
+        "sqlStatements": 1,
+        "sqlResultRows": 1,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 2633,
+        "milliseconds": 3295.85
+      },
+      "publishedResults": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 2663,
+        "sqlStatements": 5,
+        "sqlResultRows": 5,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 3581,
+        "milliseconds": 826.58
+      },
+      "dossier": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 2332,
+        "sqlStatements": 7,
+        "sqlResultRows": 3,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 1578,
+        "milliseconds": 489.23
+      },
+      "storage": {
+        "matches": 29,
+        "evidenceBytes": 11838
+      },
+      "recapShows": 1,
+      "resultSlots": 1,
+      "providerRequests": 0,
+      "physicalWrites": {
+        "inserted": 327,
+        "updated": 428,
+        "deleted": 0
+      }
+    },
+    {
+      "companies": 13,
+      "replicate": "a3",
+      "home": {
+        "path": "/api/session",
+        "status": 200,
+        "bytes": 1700,
+        "sqlStatements": 2,
+        "sqlResultRows": 2,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 1735,
+        "milliseconds": 1905.54
+      },
+      "business": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 3871,
+        "sqlStatements": 4,
+        "sqlResultRows": 1,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 3866,
+        "milliseconds": 211.36
+      },
+      "forecastWeeks": 0,
+      "planner": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 2726,
+        "sqlStatements": 4,
+        "sqlResultRows": 3,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 1137,
+        "milliseconds": 144.77
+      },
+      "booking": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 698,
+        "sqlStatements": 6,
+        "sqlResultRows": 1,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 628,
+        "milliseconds": 189.8
+      },
+      "preparation": [
+        {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 145,
+          "sqlStatements": 14,
+          "sqlResultRows": 6,
+          "sqlChangedRows": 3,
+          "sqlResultBytes": 1232,
+          "milliseconds": 377.97
+        },
+        {
+          "path": "/api/card",
+          "status": 200,
+          "bytes": 194,
+          "sqlStatements": 11,
+          "sqlResultRows": 5,
+          "sqlChangedRows": 3,
+          "sqlResultBytes": 921,
+          "milliseconds": 186.97
+        }
+      ],
+      "settledBusiness": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 4796,
+        "sqlStatements": 4,
+        "sqlResultRows": 1,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 4542,
+        "milliseconds": 4119.19
+      },
+      "weekly": {
+        "requests": 4,
+        "bytes": 1045,
+        "sqlStatements": 1096,
+        "sqlResultRows": 3542,
+        "sqlChangedRows": 1108,
+        "sqlResultBytes": 793056,
+        "milliseconds": 14626.89
+      },
+      "facts": {
+        "certified": 13,
+        "week": 2,
+        "shows": 13
+      },
+      "publishedHome": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 2427,
+        "sqlStatements": 1,
+        "sqlResultRows": 1,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 2635,
+        "milliseconds": 1259.64
+      },
+      "publishedResults": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 2663,
+        "sqlStatements": 5,
+        "sqlResultRows": 5,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 3583,
+        "milliseconds": 97.84
+      },
+      "dossier": {
+        "path": "/api/card",
+        "status": 200,
+        "bytes": 2332,
+        "sqlStatements": 7,
+        "sqlResultRows": 3,
+        "sqlChangedRows": 0,
+        "sqlResultBytes": 1578,
+        "milliseconds": 88.82
+      },
+      "storage": {
+        "matches": 49,
+        "evidenceBytes": 20270
+      },
+      "recapShows": 1,
+      "resultSlots": 1,
+      "providerRequests": 0,
+      "physicalWrites": {
+        "inserted": 512,
+        "updated": 693,
+        "deleted": 0
+      }
+    }
+  ],
+  "browserTransfer": {
+    "before": {
+      "companies": 2,
+      "samples": [
+        {
+          "repetition": 1,
+          "cold": {
+            "milliseconds": 9181,
+            "firstPaintMs": 2284,
+            "jsEncodedBytes": 50605,
+            "cssEncodedBytes": 156823,
+            "jsTransferredBytes": 50905,
+            "cssTransferredBytes": 157123
+          },
+          "warm": {
+            "milliseconds": 3833,
+            "firstPaintMs": 632,
+            "jsEncodedBytes": 50605,
+            "cssEncodedBytes": 156823,
+            "jsTransferredBytes": 0,
+            "cssTransferredBytes": 0
+          },
+          "requests": [
+            {
+              "path": "/api/session",
+              "status": 200,
+              "bytes": 2085,
+              "sqlStatements": 2,
+              "sqlResultRows": 2,
+              "sqlChangedRows": 0,
+              "sqlResultBytes": 2247,
+              "milliseconds": 5205.23
+            },
+            {
+              "path": "/api/session",
+              "status": 200,
+              "bytes": 2085,
+              "sqlStatements": 2,
+              "sqlResultRows": 2,
+              "sqlChangedRows": 0,
+              "sqlResultBytes": 2247,
+              "milliseconds": 2781.87
+            }
+          ],
+          "idleSeconds": 4,
+          "idleRequests": [],
+          "idleNetwork": [],
+          "championshipRequests": [
+            {
+              "path": "/api/card",
+              "status": 200,
+              "bytes": 572,
+              "sqlStatements": 5,
+              "sqlResultRows": 14,
+              "sqlChangedRows": 0,
+              "sqlResultBytes": 2127,
+              "milliseconds": 380.63
+            }
+          ],
+          "titleRoute": {
+            "milliseconds": 2315,
+            "assets": [
+              {
+                "name": "/assets/card-browser-tYB0951b.js",
+                "bytes": 226188,
+                "transferredBytes": 226488
+              },
+              {
+                "name": "/assets/card-browser-CZE4zigW.css",
+                "bytes": 7604,
+                "transferredBytes": 7904
+              }
+            ],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 572,
+                "sqlStatements": 5,
+                "sqlResultRows": 14,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 2127,
+                "milliseconds": 380.63
+              }
+            ]
+          },
+          "routes": {
+            "roster": {
+              "milliseconds": 1169,
+              "assets": [],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 10840,
+                  "sqlStatements": 2,
+                  "sqlResultRows": 13,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 8690,
+                  "milliseconds": 430.55
+                }
+              ]
+            },
+            "backstage": {
+              "milliseconds": 2524,
+              "assets": [
+                {
+                  "name": "/assets/persona-desk-Bja6uAaw.js",
+                  "bytes": 27648,
+                  "transferredBytes": 27948
+                }
+              ],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 3195,
+                  "sqlStatements": 5,
+                  "sqlResultRows": 15,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 3964,
+                  "milliseconds": 1594.37
+                }
+              ]
+            },
+            "rosterBack": {
+              "milliseconds": 555,
+              "assets": [],
+              "requests": []
+            },
+            "business": {
+              "milliseconds": 1392,
+              "assets": [],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 1855,
+                  "sqlStatements": 4,
+                  "sqlResultRows": 1,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 1850,
+                  "milliseconds": 814.99
+                }
+              ]
+            },
+            "career": {
+              "milliseconds": 718,
+              "assets": [
+                {
+                  "name": "/assets/career-desk-Kuy9Ju_s.js",
+                  "bytes": 2944,
+                  "transferredBytes": 3244
+                }
+              ],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 10840,
+                  "sqlStatements": 2,
+                  "sqlResultRows": 13,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 8690,
+                  "milliseconds": 169.87
+                }
+              ]
+            },
+            "cosmetics": {
+              "milliseconds": 1303,
+              "assets": [
+                {
+                  "name": "/assets/kayfabe-desk-Dp36c0Z2.js",
+                  "bytes": 8476,
+                  "transferredBytes": 8776
+                },
+                {
+                  "name": "/assets/kayfabe-desk-BVfjJ-RE.css",
+                  "bytes": 2891,
+                  "transferredBytes": 3191
+                }
+              ],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 21716,
+                  "sqlStatements": 9,
+                  "sqlResultRows": 5,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 588,
+                  "milliseconds": 281.02
+                }
+              ]
+            }
+          }
+        },
+        {
+          "repetition": 2,
+          "cold": {
+            "milliseconds": 3990,
+            "firstPaintMs": 1592,
+            "jsEncodedBytes": 50605,
+            "cssEncodedBytes": 156823,
+            "jsTransferredBytes": 50905,
+            "cssTransferredBytes": 157123
+          },
+          "warm": {
+            "milliseconds": 1833,
+            "firstPaintMs": 852,
+            "jsEncodedBytes": 50605,
+            "cssEncodedBytes": 156823,
+            "jsTransferredBytes": 0,
+            "cssTransferredBytes": 0
+          },
+          "requests": [
+            {
+              "path": "/api/session",
+              "status": 200,
+              "bytes": 2085,
+              "sqlStatements": 2,
+              "sqlResultRows": 2,
+              "sqlChangedRows": 0,
+              "sqlResultBytes": 2247,
+              "milliseconds": 1749.73
+            },
+            {
+              "path": "/api/session",
+              "status": 200,
+              "bytes": 2085,
+              "sqlStatements": 2,
+              "sqlResultRows": 2,
+              "sqlChangedRows": 0,
+              "sqlResultBytes": 2247,
+              "milliseconds": 920.39
+            }
+          ],
+          "idleSeconds": 4,
+          "idleRequests": [],
+          "idleNetwork": [],
+          "championshipRequests": [
+            {
+              "path": "/api/card",
+              "status": 200,
+              "bytes": 572,
+              "sqlStatements": 5,
+              "sqlResultRows": 14,
+              "sqlChangedRows": 0,
+              "sqlResultBytes": 2127,
+              "milliseconds": 208.53
+            }
+          ],
+          "titleRoute": {
+            "milliseconds": 1592,
+            "assets": [
+              {
+                "name": "/assets/card-browser-tYB0951b.js",
+                "bytes": 226188,
+                "transferredBytes": 226488
+              },
+              {
+                "name": "/assets/card-browser-CZE4zigW.css",
+                "bytes": 7604,
+                "transferredBytes": 7904
+              }
+            ],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 572,
+                "sqlStatements": 5,
+                "sqlResultRows": 14,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 2127,
+                "milliseconds": 208.53
+              }
+            ]
+          },
+          "routes": {
+            "roster": {
+              "milliseconds": 781,
+              "assets": [],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 10840,
+                  "sqlStatements": 2,
+                  "sqlResultRows": 13,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 8690,
+                  "milliseconds": 112.14
+                }
+              ]
+            },
+            "backstage": {
+              "milliseconds": 1990,
+              "assets": [
+                {
+                  "name": "/assets/persona-desk-Bja6uAaw.js",
+                  "bytes": 27648,
+                  "transferredBytes": 27948
+                }
+              ],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 3195,
+                  "sqlStatements": 5,
+                  "sqlResultRows": 15,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 3964,
+                  "milliseconds": 1036.73
+                }
+              ]
+            },
+            "rosterBack": {
+              "milliseconds": 401,
+              "assets": [],
+              "requests": []
+            },
+            "business": {
+              "milliseconds": 1077,
+              "assets": [],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 1855,
+                  "sqlStatements": 4,
+                  "sqlResultRows": 1,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 1850,
+                  "milliseconds": 279.25
+                }
+              ]
+            },
+            "career": {
+              "milliseconds": 549,
+              "assets": [
+                {
+                  "name": "/assets/career-desk-Kuy9Ju_s.js",
+                  "bytes": 2944,
+                  "transferredBytes": 3244
+                }
+              ],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 10840,
+                  "sqlStatements": 2,
+                  "sqlResultRows": 13,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 8690,
+                  "milliseconds": 167.26
+                }
+              ]
+            },
+            "cosmetics": {
+              "milliseconds": 1422,
+              "assets": [
+                {
+                  "name": "/assets/kayfabe-desk-Dp36c0Z2.js",
+                  "bytes": 8476,
+                  "transferredBytes": 8776
+                },
+                {
+                  "name": "/assets/kayfabe-desk-BVfjJ-RE.css",
+                  "bytes": 2891,
+                  "transferredBytes": 3191
+                }
+              ],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 21716,
+                  "sqlStatements": 9,
+                  "sqlResultRows": 5,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 588,
+                  "milliseconds": 100.87
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "providerRequests": 0
+    },
+    "after": {
+      "companies": 2,
+      "samples": [
+        {
+          "repetition": 1,
+          "cold": {
+            "milliseconds": 7495,
+            "firstPaintMs": 2120,
+            "jsEncodedBytes": 51583,
+            "cssEncodedBytes": 157884,
+            "jsTransferredBytes": 51883,
+            "cssTransferredBytes": 158184
+          },
+          "warm": {
+            "milliseconds": 2478,
+            "firstPaintMs": 380,
+            "jsEncodedBytes": 51583,
+            "cssEncodedBytes": 157884,
+            "jsTransferredBytes": 0,
+            "cssTransferredBytes": 0
+          },
+          "requests": [
+            {
+              "path": "/api/session",
+              "status": 200,
+              "bytes": 2082,
+              "sqlStatements": 2,
+              "sqlResultRows": 2,
+              "sqlChangedRows": 0,
+              "sqlResultBytes": 2246,
+              "milliseconds": 4758.59
+            },
+            {
+              "path": "/api/session",
+              "status": 200,
+              "bytes": 2082,
+              "sqlStatements": 2,
+              "sqlResultRows": 2,
+              "sqlChangedRows": 0,
+              "sqlResultBytes": 2246,
+              "milliseconds": 2000.72
+            }
+          ],
+          "idleSeconds": 4,
+          "idleRequests": [],
+          "idleNetwork": [],
+          "championshipRequests": [
+            {
+              "path": "/api/card",
+              "status": 200,
+              "bytes": 572,
+              "sqlStatements": 5,
+              "sqlResultRows": 14,
+              "sqlChangedRows": 0,
+              "sqlResultBytes": 2127,
+              "milliseconds": 334.69
+            }
+          ],
+          "titleRoute": {
+            "milliseconds": 1455,
+            "assets": [
+              {
+                "name": "/assets/card-browser-D5SI9yUr.js",
+                "bytes": 225734,
+                "transferredBytes": 226034
+              },
+              {
+                "name": "/assets/card-browser-D-AvxAeR.css",
+                "bytes": 7726,
+                "transferredBytes": 8026
+              }
+            ],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 572,
+                "sqlStatements": 5,
+                "sqlResultRows": 14,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 2127,
+                "milliseconds": 334.69
+              }
+            ]
+          },
+          "routes": {
+            "roster": {
+              "milliseconds": 600,
+              "assets": [],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 10840,
+                  "sqlStatements": 2,
+                  "sqlResultRows": 13,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 8690,
+                  "milliseconds": 147.66
+                }
+              ]
+            },
+            "backstage": {
+              "milliseconds": 802,
+              "assets": [
+                {
+                  "name": "/assets/persona-desk-B4OsI9pD.js",
+                  "bytes": 27647,
+                  "transferredBytes": 27947
+                }
+              ],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 3195,
+                  "sqlStatements": 5,
+                  "sqlResultRows": 15,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 3964,
+                  "milliseconds": 392.19
+                }
+              ]
+            },
+            "rosterBack": {
+              "milliseconds": 421,
+              "assets": [],
+              "requests": []
+            },
+            "business": {
+              "milliseconds": 801,
+              "assets": [],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 1855,
+                  "sqlStatements": 4,
+                  "sqlResultRows": 1,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 1850,
+                  "milliseconds": 265.6
+                }
+              ]
+            },
+            "career": {
+              "milliseconds": 429,
+              "assets": [
+                {
+                  "name": "/assets/career-desk-CxCNn9yc.js",
+                  "bytes": 2986,
+                  "transferredBytes": 3286
+                }
+              ],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 10840,
+                  "sqlStatements": 2,
+                  "sqlResultRows": 13,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 8690,
+                  "milliseconds": 124.34
+                }
+              ]
+            },
+            "cosmetics": {
+              "milliseconds": 1307,
+              "assets": [
+                {
+                  "name": "/assets/kayfabe-desk-Bx2y3SQl.js",
+                  "bytes": 8474,
+                  "transferredBytes": 8774
+                },
+                {
+                  "name": "/assets/kayfabe-desk-BVfjJ-RE.css",
+                  "bytes": 2891,
+                  "transferredBytes": 3191
+                }
+              ],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 21716,
+                  "sqlStatements": 9,
+                  "sqlResultRows": 5,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 588,
+                  "milliseconds": 163.84
+                }
+              ]
+            }
+          }
+        },
+        {
+          "repetition": 2,
+          "cold": {
+            "milliseconds": 3494,
+            "firstPaintMs": 1312,
+            "jsEncodedBytes": 51583,
+            "cssEncodedBytes": 157884,
+            "jsTransferredBytes": 51883,
+            "cssTransferredBytes": 158184
+          },
+          "warm": {
+            "milliseconds": 2261,
+            "firstPaintMs": 648,
+            "jsEncodedBytes": 51583,
+            "cssEncodedBytes": 157884,
+            "jsTransferredBytes": 0,
+            "cssTransferredBytes": 0
+          },
+          "requests": [
+            {
+              "path": "/api/session",
+              "status": 200,
+              "bytes": 2083,
+              "sqlStatements": 2,
+              "sqlResultRows": 2,
+              "sqlChangedRows": 0,
+              "sqlResultBytes": 2246,
+              "milliseconds": 1646.99
+            },
+            {
+              "path": "/api/session",
+              "status": 200,
+              "bytes": 2083,
+              "sqlStatements": 2,
+              "sqlResultRows": 2,
+              "sqlChangedRows": 0,
+              "sqlResultBytes": 2246,
+              "milliseconds": 1419.7
+            }
+          ],
+          "idleSeconds": 4,
+          "idleRequests": [],
+          "idleNetwork": [],
+          "championshipRequests": [
+            {
+              "path": "/api/card",
+              "status": 200,
+              "bytes": 572,
+              "sqlStatements": 5,
+              "sqlResultRows": 14,
+              "sqlChangedRows": 0,
+              "sqlResultBytes": 2127,
+              "milliseconds": 391.45
+            }
+          ],
+          "titleRoute": {
+            "milliseconds": 1529,
+            "assets": [
+              {
+                "name": "/assets/card-browser-D5SI9yUr.js",
+                "bytes": 225734,
+                "transferredBytes": 226034
+              },
+              {
+                "name": "/assets/card-browser-D-AvxAeR.css",
+                "bytes": 7726,
+                "transferredBytes": 8026
+              }
+            ],
+            "requests": [
+              {
+                "path": "/api/card",
+                "status": 200,
+                "bytes": 572,
+                "sqlStatements": 5,
+                "sqlResultRows": 14,
+                "sqlChangedRows": 0,
+                "sqlResultBytes": 2127,
+                "milliseconds": 391.45
+              }
+            ]
+          },
+          "routes": {
+            "roster": {
+              "milliseconds": 804,
+              "assets": [],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 10840,
+                  "sqlStatements": 2,
+                  "sqlResultRows": 13,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 8690,
+                  "milliseconds": 197.86
+                }
+              ]
+            },
+            "backstage": {
+              "milliseconds": 1330,
+              "assets": [
+                {
+                  "name": "/assets/persona-desk-B4OsI9pD.js",
+                  "bytes": 27647,
+                  "transferredBytes": 27947
+                }
+              ],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 3195,
+                  "sqlStatements": 5,
+                  "sqlResultRows": 15,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 3964,
+                  "milliseconds": 379.7
+                }
+              ]
+            },
+            "rosterBack": {
+              "milliseconds": 245,
+              "assets": [],
+              "requests": []
+            },
+            "business": {
+              "milliseconds": 661,
+              "assets": [],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 1855,
+                  "sqlStatements": 4,
+                  "sqlResultRows": 1,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 1850,
+                  "milliseconds": 229.19
+                }
+              ]
+            },
+            "career": {
+              "milliseconds": 417,
+              "assets": [
+                {
+                  "name": "/assets/career-desk-CxCNn9yc.js",
+                  "bytes": 2986,
+                  "transferredBytes": 3286
+                }
+              ],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 10840,
+                  "sqlStatements": 2,
+                  "sqlResultRows": 13,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 8690,
+                  "milliseconds": 56.1
+                }
+              ]
+            },
+            "cosmetics": {
+              "milliseconds": 556,
+              "assets": [
+                {
+                  "name": "/assets/kayfabe-desk-Bx2y3SQl.js",
+                  "bytes": 8474,
+                  "transferredBytes": 8774
+                },
+                {
+                  "name": "/assets/kayfabe-desk-BVfjJ-RE.css",
+                  "bytes": 2891,
+                  "transferredBytes": 3191
+                }
+              ],
+              "requests": [
+                {
+                  "path": "/api/card",
+                  "status": 200,
+                  "bytes": 21716,
+                  "sqlStatements": 9,
+                  "sqlResultRows": 5,
+                  "sqlChangedRows": 0,
+                  "sqlResultBytes": 588,
+                  "milliseconds": 109.99
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "providerRequests": 0
+    }
+  },
+  "longRuns": [
+    {
+      "fixture": "Eight-company stock Genesis",
+      "seed": 8213,
+      "weeks": 156,
+      "eligibleShows": 1389,
+      "completedShows": 1389,
+      "certifications": 1248,
+      "matches": 6446,
+      "endingCash": "186995482",
+      "lastWeekSql": {
+        "seed": 8213,
+        "week": 156,
+        "operation": "certified-week",
+        "queryCount": 1013,
+        "resultRows": 6110,
+        "encodedResultBytes": 1452757,
+        "elapsedMs": 1883.81,
+        "writeStatements": 305
+      },
+      "finalCensus": {
+        "target": 643,
+        "active": 664,
+        "active_legends": 45,
+        "retired": 84,
+        "generated": 60,
+        "generated_women": 27,
+        "generated_men": 33,
+        "intake_seasons": 3,
+        "mean_craft": 74.84,
+        "breakthroughs": 31
+      },
+      "promotions": [
+        {
+          "promotion_id": "promotion-0",
+          "name": "WWE",
+          "tier": "GLOBAL",
+          "lifecycle": "ACTIVE",
+          "cash": "23958417",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "active_contracts": 24,
+          "total_contracts": 51,
+          "completed_shows": 189
+        },
+        {
+          "promotion_id": "promotion-1",
+          "name": "AEW",
+          "tier": "GLOBAL",
+          "lifecycle": "ACTIVE",
+          "cash": "20168640",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "active_contracts": 24,
+          "total_contracts": 50,
+          "completed_shows": 186
+        },
+        {
+          "promotion_id": "promotion-2",
+          "name": "Promotion 2",
+          "tier": "GLOBAL",
+          "lifecycle": "ACTIVE",
+          "cash": "23496973",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "active_contracts": 25,
+          "total_contracts": 52,
+          "completed_shows": 188
+        },
+        {
+          "promotion_id": "promotion-3",
+          "name": "Promotion 3",
+          "tier": "GLOBAL",
+          "lifecycle": "ACTIVE",
+          "cash": "27978754",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "active_contracts": 16,
+          "total_contracts": 53,
+          "completed_shows": 183
+        },
+        {
+          "promotion_id": "promotion-4",
+          "name": "Promotion 4",
+          "tier": "GLOBAL",
+          "lifecycle": "ACTIVE",
+          "cash": "20610795",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "active_contracts": 24,
+          "total_contracts": 50,
+          "completed_shows": 183
+        },
+        {
+          "promotion_id": "promotion-5",
+          "name": "Promotion 5",
+          "tier": "NATIONAL",
+          "lifecycle": "ACTIVE",
+          "cash": "25182087",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "active_contracts": 24,
+          "total_contracts": 50,
+          "completed_shows": 153
+        },
+        {
+          "promotion_id": "promotion-6",
+          "name": "Promotion 6",
+          "tier": "NATIONAL",
+          "lifecycle": "ACTIVE",
+          "cash": "22922391",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "active_contracts": 23,
+          "total_contracts": 50,
+          "completed_shows": 154
+        },
+        {
+          "promotion_id": "promotion-7",
+          "name": "Promotion 7",
+          "tier": "NATIONAL",
+          "lifecycle": "ACTIVE",
+          "cash": "22677425",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "active_contracts": 20,
+          "total_contracts": 56,
+          "completed_shows": 153
+        }
+      ]
+    },
+    {
+      "fixture": "Fresh original-main 13-company factory at 039a76481412df289704a5710d1622dc20f74fec",
+      "seed": 20261019,
+      "weeks": 156,
+      "publishedWeeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156
+      ],
+      "lastWeekSql": {
+        "seed": 20261019,
+        "week": 156,
+        "operation": "certified-week",
+        "queryCount": 657,
+        "resultRows": 5260,
+        "encodedResultBytes": 1266170,
+        "elapsedMs": 1147.51,
+        "writeStatements": 186
+      },
+      "finalWeek": {
+        "week": 156,
+        "of": 156,
+        "elapsedSeconds": 897,
+        "lastWeekSeconds": 1,
+        "bookedShows": 3,
+        "certifiedPromotions": 13,
+        "matches": 14
+      },
+      "finalCensus": {
+        "target": 643,
+        "active": 679,
+        "active_legends": 48,
+        "retired": 18,
+        "generated": 6,
+        "generated_women": 3,
+        "generated_men": 3,
+        "intake_seasons": 3,
+        "mean_craft": 68.97,
+        "breakthroughs": 3
+      },
+      "promotions": [
+        {
+          "promotion_id": "promotion-001",
+          "tier": "GLOBAL",
+          "lifecycle": "ACTIVE",
+          "cash": "344050454",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "roster": "35"
+        },
+        {
+          "promotion_id": "promotion-002",
+          "tier": "GLOBAL",
+          "lifecycle": "ACTIVE",
+          "cash": "46379344",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "roster": "31"
+        },
+        {
+          "promotion_id": "promotion-003",
+          "tier": "NATIONAL",
+          "lifecycle": "ACTIVE",
+          "cash": "77787987",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "roster": "30"
+        },
+        {
+          "promotion_id": "promotion-004",
+          "tier": "RISING",
+          "lifecycle": "ACTIVE",
+          "cash": "22421983",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "roster": "4"
+        },
+        {
+          "promotion_id": "promotion-005",
+          "tier": "RISING",
+          "lifecycle": "ACTIVE",
+          "cash": "262017",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "roster": "37"
+        },
+        {
+          "promotion_id": "promotion-006",
+          "tier": "INDEPENDENT",
+          "lifecycle": "ACTIVE",
+          "cash": "642134",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "roster": "19"
+        },
+        {
+          "promotion_id": "promotion-007",
+          "tier": "INDEPENDENT",
+          "lifecycle": "ACTIVE",
+          "cash": "11016316",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "roster": "7"
+        },
+        {
+          "promotion_id": "promotion-008",
+          "tier": "RISING",
+          "lifecycle": "ACTIVE",
+          "cash": "9595290",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "roster": "15"
+        },
+        {
+          "promotion_id": "promotion-009",
+          "tier": "INDEPENDENT",
+          "lifecycle": "ACTIVE",
+          "cash": "-592385",
+          "debt": "0",
+          "financial_distress": "CRISIS",
+          "roster": "18"
+        },
+        {
+          "promotion_id": "promotion-010",
+          "tier": "RISING",
+          "lifecycle": "ACTIVE",
+          "cash": "7506438",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "roster": "17"
+        },
+        {
+          "promotion_id": "promotion-011",
+          "tier": "INDEPENDENT",
+          "lifecycle": "ACTIVE",
+          "cash": "5243240",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "roster": "17"
+        },
+        {
+          "promotion_id": "promotion-012",
+          "tier": "RISING",
+          "lifecycle": "ACTIVE",
+          "cash": "3339142",
+          "debt": "0",
+          "financial_distress": "HEALTHY",
+          "roster": "18"
+        },
+        {
+          "promotion_id": "promotion-013",
+          "tier": "INDEPENDENT",
+          "lifecycle": "ACTIVE",
+          "cash": "-1305555",
+          "debt": "0",
+          "financial_distress": "CRISIS",
+          "roster": "18"
+        }
+      ],
+      "scope": "The replay asserts certification, completed results and one publication per week. The older balance diagnostic omits merchandise revenue and is not used for financial reconciliation."
+    }
+  ],
+  "booking": {
+    "baseline": {
+      "baseline": true,
+      "providerRequests": 0,
+      "cards": [
+        {
+          "showId": "tv-1",
+          "taps": 10,
+          "textEntries": 2,
+          "ms": 13981,
+          "talentReads": 2
+        },
+        {
+          "showId": "tv-2",
+          "taps": 10,
+          "textEntries": 2,
+          "ms": 17723,
+          "talentReads": 2
+        },
+        {
+          "showId": "the-lottery",
+          "taps": 10,
+          "textEntries": 2,
+          "ms": 11973,
+          "talentReads": 2
+        }
+      ]
+    },
+    "candidate": {
+      "baseline": false,
+      "providerRequests": 0,
+      "cards": [
+        {
+          "showId": "tv-1",
+          "taps": 9,
+          "textEntries": 1,
+          "ms": 13709,
+          "talentReads": 2
+        },
+        {
+          "showId": "tv-2",
+          "taps": 9,
+          "textEntries": 1,
+          "ms": 13211,
+          "talentReads": 2
+        },
+        {
+          "showId": "the-lottery",
+          "taps": 9,
+          "textEntries": 1,
+          "ms": 16328,
+          "talentReads": 2
+        }
+      ]
+    },
+    "candidateFinalCapture": {
+      "baseline": false,
+      "providerRequests": 0,
+      "cards": [
+        {
+          "showId": "tv-1",
+          "taps": 9,
+          "textEntries": 1,
+          "ms": 4062,
+          "talentReads": 2
+        },
+        {
+          "showId": "tv-2",
+          "taps": 9,
+          "textEntries": 1,
+          "ms": 2659,
+          "talentReads": 2
+        },
+        {
+          "showId": "the-lottery",
+          "taps": 9,
+          "textEntries": 1,
+          "ms": 1942,
+          "talentReads": 2
+        }
+      ]
+    }
+  }
+}

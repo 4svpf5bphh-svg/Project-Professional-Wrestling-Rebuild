@@ -1,4 +1,5 @@
 import {test,expect} from "@playwright/test";
+import {mockSignedSession,revisionPath} from "../fixtures/browser-session.js";
 const overview={world:{revision:4,name:"PPW",year:2,week:7,phase:"OPEN",
  nextLockEpoch:Date.now()/1000+6000,serverEpoch:Date.now()/1000},
  membership:"ACTIVE",promotion:{id:"human",name:"Human Pro",tier:"LOCAL",
@@ -6,15 +7,17 @@ const overview={world:{revision:4,name:"PPW",year:2,week:7,phase:"OPEN",
 function assertUnique(texts:string[]){const keys=texts.map(t=>t.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim());expect(new Set(keys).size).toBe(keys.length);}
 const session={worldId:"world",playerId:"owner",csrfToken:"opaque",overview,
  availablePromotions:[]};
+const signedRevision={worldId:session.worldId,playerId:session.playerId,
+ promotionId:overview.promotion.id,year:2,week:7,revision:4};
 test("iPhone World News awards, official and dirt sheets render on demand and never spill plans",async({page},testInfo)=>{
  await page.setViewportSize({width:390,height:844});
  const calls:string[]=[];
- await page.route("**/api/session",route=>route.fulfill({json:session}));
+ await mockSignedSession(page,session);
  await page.route("**/api/card",route=>{
   const method=String(route.request().postDataJSON().method);
   calls.push(method);
   if(method==="industry")return route.fulfill({json:{
-   worldName:"PPW",year:2,week:7,phase:"OPEN",nextLockEpoch:Date.now()/1000+6000,
+   worldName:"PPW",year:2,week:7,worldRevision:4,phase:"OPEN",nextLockEpoch:Date.now()/1000+6000,
    ownPromotionId:"human",ownPromotionName:"Human Pro",
    promotions:[],headlines:[
     {id:"stage-1",kind:"CAREER_STAGE_CHANGED",year:2,week:6,
@@ -198,6 +201,75 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
  expect(calls).toEqual(["industry","industryNews","programmes"]);
 });
 
+test("World News reuses one edition until the signed revision changes or access fails",async({page})=>{
+ const calls:string[]=[];
+ let revision=4,week=7,probeStatus=200;
+ await page.clock.install();
+ await page.route("**/api/session",route=>{
+  calls.push("session");
+  return probeStatus===403?route.fulfill({status:401,json:{error:"Sign in required"}}):
+   route.fulfill({json:session});
+ });
+ await page.route(revisionPath,route=>{
+  calls.push("revision");
+  return route.fulfill({status:probeStatus,json:probeStatus===200?
+   {...signedRevision,revision,week}:{error:"World data unavailable"}});
+ });
+ await page.route("**/api/card",route=>{
+  const method=String(route.request().postDataJSON().method);calls.push(method);
+  return route.fulfill({json:method==="industry"?{
+   worldName:"PPW",year:2,week,worldRevision:revision,phase:"OPEN",ownPromotionId:"human",
+   ownPromotionName:"Human Pro",promotions:[],broadcasts:[],headlines:[]
+  }:{
+   latestEdition:{year:2,week:week-1},awards:[],annualAwards:[],voices:[],
+   stories:[{year:2,week:week-1,id:"edition-"+week,desk:"OFFICIAL",certainty:"CONFIRMED",
+    promotionId:"human",promotionName:"Human Pro",showId:"s1",
+    title:"Certified edition "+(week-1),summary:"Verified results.",sourceKind:"EVENT"}]
+  }});
+ });
+ const edition=(n:number)=>page.locator(".ppw-news-story-title").filter({hasText:"Certified edition "+n});
+ const official=page.getByRole("button",{name:"Official News"});
+ const dirt=page.getByRole("button",{name:"Dirt Sheets"});
+ await page.goto("/#/news");
+ await official.click();
+ await expect(edition(6)).toBeVisible();
+ expect(calls.splice(0)).toEqual(["session","industry","industryNews"]);
+
+ await page.clock.fastForward(1501);
+ await dirt.click();
+ await expect(page.locator(".ppw-news-dirt")).toBeVisible();
+ expect(calls.splice(0)).toEqual(["revision"]);
+ await official.click();
+ await expect(edition(6)).toBeVisible();
+ expect(calls.splice(0)).toEqual([]);
+
+ revision++;week++;
+ // Concurrent foreground signals share the same in-flight check.
+ const foreground=()=>page.evaluate(()=>{
+  document.dispatchEvent(new Event("visibilitychange"));
+  document.dispatchEvent(new Event("visibilitychange"));
+ });
+ await foreground();
+ await expect(edition(7)).toBeVisible();
+ await expect(edition(6)).toHaveCount(0);
+ await expect(page.locator(".ppw-shell-brand small")).toContainText("Y2 W8");
+ expect(calls.splice(0)).toEqual(["revision","industry","industryNews"]);
+
+ revision++;week++;probeStatus=503;
+ await foreground();
+ await expect(edition(8)).toBeVisible();
+ await expect(edition(7)).toHaveCount(0);
+ expect(calls.splice(0)).toEqual(["revision","industry","industryNews"]);
+
+ probeStatus=403;
+ await page.clock.fastForward(1501);
+ await dirt.click();
+ await expect(page.getByRole("button",{name:"Sign in",exact:true})).toBeVisible();
+ await expect(edition(8)).toHaveCount(0);
+ await expect(page.locator(".ppw-industry")).toHaveCount(0);
+ expect(calls).toEqual(["revision","session"]);
+});
+
 test("Final Bell uses the recorded MAJOR retirement flag and exact event id, never ordinary retirements",async({page})=>{
  const headlines=[
   {id:"retire-major",kind:"WRESTLER_RETIRED",year:2,week:6,personId:"star",personName:"Major Star",significance:"MAJOR"},
@@ -205,11 +277,11 @@ test("Final Bell uses the recorded MAJOR retirement flag and exact event id, nev
   {id:"retire-legacy",kind:"WRESTLER_RETIRED",year:2,week:6,personId:"legacy",personName:"Historic Veteran"}
  ];
  const calls:string[]=[];
- await page.route("**/api/session",r=>r.fulfill({json:session}));
+ await mockSignedSession(page,session);
  await page.route("**/api/card",r=>{
   const method=String(r.request().postDataJSON().method);calls.push(method);
   return r.fulfill({json:method==="industry"?{
-   worldName:"PPW",year:2,week:7,phase:"OPEN",ownPromotionId:"human",ownPromotionName:"Human Pro",
+   worldName:"PPW",year:2,week:7,worldRevision:4,phase:"OPEN",ownPromotionId:"human",ownPromotionName:"Human Pro",
    promotions:[],broadcasts:[],headlines
   }:method==="industryNews"?{latestEdition:{year:2,week:6},awards:[],annualAwards:[],stories:[],voices:[]}:{}});
  });
@@ -251,3 +323,62 @@ for(const width of [320,390,430,1280]){
   await page.screenshot({path:info.outputPath("industry-era-"+width+".png"),fullPage:true});
  });
 }
+
+test("all approved news thumbnail labels fit their source aspect ratio in each desk",async({page})=>{
+ test.setTimeout(60_000);
+ const widths=[320,390,430,1280];
+ const categories=[
+  ["belt","TITLE","title-news"],["press:event","EVENT","press-room"],
+  ["signing:one","EVENT","signing"],["injury:one","EVENT","injury-update"],
+  ["return:one","EVENT","return"],["departure:one","EVENT","departure"],
+  ["programme:official:one","ANGLE","programme-update"],
+  ["broadcast:clash:one","EVENT","ratings-war"],["industry:one","EVENT","industry-news"],
+  ["standard:one","EVENT","wire"]
+ ] as const;
+ const overview={world:{id:"world",name:"PPW",year:1,week:5,phase:"OPEN",revision:5},
+  membership:"ACTIVE",promotion:{id:"owner-promotion",name:"Crown Wrestling",tier:"LOCAL",cash:10000}};
+ const stories=categories.map(([id,sourceKind,category])=>({
+  id,sourceKind,year:1,week:4,desk:"OFFICIAL",certainty:"CONFIRMED",
+  promotionId:"owner-promotion",promotionName:"Crown Wrestling",showName:"Ascension",showId:"tv-4",
+  title:"Published "+category,summary:"The certified World record carries this update.",
+  editorial:{fans:["The crowd has something to say this week."]}
+ }));
+ await page.route("**/api/session",r=>r.fulfill({json:{
+  overview,worldId:"world",playerId:"owner",csrfToken:"fixture",availablePromotions:[]
+ }}));
+ await page.route("**/api/card",r=>{
+  const {method}=r.request().postDataJSON();
+  return r.fulfill({json:method==="industryNews"?{
+   latestEdition:{year:1,week:4},awards:[],stories:[...stories,{
+    ...stories[0],id:"dirt:story",desk:"DIRT",certainty:"SPECULATION",title:"A change being discussed",
+   }]
+  }:{worldName:"PPW",year:1,week:5,phase:"OPEN",ownPromotionId:"owner-promotion",
+   ownPromotionName:"Crown Wrestling",promotions:[],headlines:[],broadcasts:[]}});
+ });
+ for(const route of ["/#/news","/#/news/dirt"]){
+  await page.goto(route);
+  const names=route.endsWith("/dirt")?["dirt-sheets"]:[...categories.map(row=>row[2]),"hot-tag"];
+  for(const name of names){
+   const image=page.locator('img[src$="/news-'+name+'.webp"]').first();
+   await image.evaluate(el=>{
+    for(let ancestor=el.parentElement;ancestor;ancestor=ancestor.parentElement)
+     if(ancestor instanceof HTMLDetailsElement)ancestor.open=true;
+   });
+   await image.scrollIntoViewIfNeeded();
+   await expect.poll(()=>image.evaluate((el:HTMLImageElement)=>el.naturalWidth)).toBeGreaterThan(0);
+   for(const width of widths){
+    await page.setViewportSize({width,height:844});
+    const media=await image.evaluate((el:HTMLImageElement)=>{
+     const bounds=el.getBoundingClientRect();
+     return {difference:Math.abs(bounds.width/bounds.height-el.naturalWidth/el.naturalHeight),
+      width:bounds.width,left:bounds.left,right:bounds.right,fit:getComputedStyle(el).objectFit};
+    });
+    expect(media.width).toBeGreaterThan(80);
+    expect(media.left).toBeGreaterThanOrEqual(0);
+    expect(media.right).toBeLessThanOrEqual(width);
+    expect(media.fit).toBe("contain");
+    expect(media.difference).toBeLessThan(0.03);
+   }
+  }
+ }
+});

@@ -80,16 +80,16 @@ export async function resolveRenewal(pool:TransactionPool,input:RenewalDecision,
      const pRows=await tx.query<{career_stage:PersonEconomics["careerStage"];
       recognition:number;popularity:number;in_ring_quality:number;match_craft:number;
       presentation:number;stamina:number;fatigue:number;weekly_service_capacity:number|null;morale:number;
-      contract_priorities:PersonEconomics["priorities"]}>(`
+      contract_priorities:PersonEconomics["priorities"];merchandise_leverage:number|null}>(`
       SELECT career_stage,recognition,popularity,in_ring_quality,match_craft,
-       presentation,stamina,fatigue,weekly_service_capacity,morale,contract_priorities FROM ppw_people
+       presentation,stamina,fatigue,weekly_service_capacity,morale,contract_priorities,merchandise_leverage FROM ppw_people
        WHERE world_id=$1 AND person_id=$2`,[input.worldId,proposal.person_id]);
      if(pRows.length!==1)throw new Error("Wrestler missing");
      const r=pRows[0]!;
      const person:PersonEconomics={careerStage:r.career_stage,recognition:r.recognition,
       popularity:r.popularity,inRingQuality:r.in_ring_quality,matchCraft:r.match_craft,
       presentation:r.presentation,stamina:r.stamina,fatigue:r.fatigue,weeklyServiceCapacity:r.weekly_service_capacity,morale:r.morale,
-      priorities:r.contract_priorities};
+      priorities:r.contract_priorities,merchandiseLeverage:r.merchandise_leverage};
      requireEconomics(person);
      const signed=await tx.query<{contract_id:string;family:ExistingCommitment["family"];
       status:string;remaining_dates:number|null;start_week_index:number;expires_week_index:number}>(`

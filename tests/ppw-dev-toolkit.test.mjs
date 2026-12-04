@@ -15,6 +15,9 @@ test('children receive only explicitly authorised test credentials',()=>{
   assert.equal(clean.PATH,'/bin');
   for(const key of Object.keys(source).filter(k=>k!=='PATH'))assert.equal(clean[key],undefined);
   assert.equal(childEnv(source,'postgres').PPW_NEON_TEST_URL,source.PPW_NEON_TEST_URL);
+  const report={...source,PPW_BALANCE_FOUNDATIONS:'tiers'};
+  assert.equal(childEnv(report,'postgres').PPW_BALANCE_FOUNDATIONS,'tiers');
+  assert.equal(childEnv(report,'signed').PPW_BALANCE_FOUNDATIONS,undefined);
   const signed=childEnv(source,'signed');
   assert.equal(signed.PPW_M8_DATABASE_URL,source.PPW_M8_DATABASE_URL);
   assert.equal(signed.PPW_M8_FULL_JOURNEY,'1');

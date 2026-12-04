@@ -49,6 +49,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    ratings_editorial:{year:number;week:number;story:unknown;copy:unknown}|null;
    finance_event_count:number;finance_categories:FinanceLine[];
    finance_recent:FinanceEntry[];
+   last_remote_merchandise:string|null;merchandise_sellers:{personId:string;name:string;amount:number}[];
    commercial_deals:{dealId:string;kind:"BROADCAST"|"SPONSOR";offerCode:string;
     weeklyIncome:number;baselineIncome:number;reachIncrease:number;agreedReach:number|null;
     startWeekIndex:number;endWeekIndex:number;source:"HUMAN"|"AI";
@@ -113,6 +114,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
        AND (b.year,b.week)<(w.year,w.week)
       ORDER BY b.year DESC,b.week DESC LIMIT 1) AS ratings_editorial,
      financial.finance_event_count,financial.finance_categories,financial.finance_recent,
+     financial.last_remote_merchandise,financial.merchandise_sellers,
      (SELECT jsonb_build_object('kind',goal.goal,'startWeekIndex',goal.start_week_index,
       'targetWeeks',goal.target_weeks,'completedWeeks',(
        SELECT count(DISTINCT (e.year,e.week)) FROM ppw_show_economics e
@@ -253,6 +255,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
   // A bounded SQL candidate set must never masquerade as a full activity total.
   if(w.finance_event_count>500)throw new Error("Four-week activity exceeds reporting bounds");
   const activity=w.finance_categories;
+  const merchandiseGross=activity.find(line=>line.category==="MERCHANDISE_SALES")?.amount??0;
+  const merchandiseCost=-(activity.find(line=>line.category==="MERCHANDISE_COST")?.amount??0);
   const earned=activity.reduce((sum,line)=>sum+Math.max(0,line.amount),0);
   const spent=activity.reduce((sum,line)=>sum+Math.max(0,-line.amount),0);
   const shows=await tx.query<{
@@ -260,6 +264,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    show_name:string|null;booking_class:string;
    attendance:number;expected_demand:number;
    gate_revenue:string;ppv_revenue?:string|null;venue_cost:string;production_cost:string;
+   merchandise_gross?:string;merchandise_cost?:string;
    travel_cost:string;appearance_fees:string;total_cost:string;
    net_result:string;incremental_cash:string;crowd_response:string|number;
    audience_format:string|null;tv_household_rating:string|null;
@@ -485,6 +490,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     weeklyMedia+weeklySponsor-weeklyOverhead-guarantees-staffPayroll,
    ...(w.finance_horizon&&weeklyMedia!==null&&weeklySponsor!==null&&weeklyOverhead!==null?{
     outlook:businessOutlook({cash:Number(w.cash),media:weeklyMedia,sponsor:weeklySponsor,
+     lastRemoteMerchandise:Number(w.last_remote_merchandise??0),
      overhead:weeklyOverhead,deals:w.commercial_deals,
      weeks:w.finance_horizon.map(({regular,major,away,...week})=>{
       const cost=regular*originalProductionCost(w.tier,"REGULAR")+major*originalProductionCost(w.tier,"MAJOR")+
@@ -545,6 +551,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    })),
    rollingFourWeeks:{income:earned,spending:spent,net:earned-spent,
     byCategory:activity},
+   merchandise:merchandiseGross?{gross:merchandiseGross,cost:merchandiseCost,
+    net:merchandiseGross-merchandiseCost,sellers:w.merchandise_sellers}:null,
    recentTransactions:w.finance_recent,
    shows:shows.slice(0,12).map(s=>({
     showId:s.show_id,year:s.year,week:s.week,showDay:s.show_day,
@@ -552,6 +560,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     bookingClass:s.booking_class,attendance:s.attendance,expectedDemand:s.expected_demand,
     gateRevenue:Number(s.gate_revenue),venueCost:Number(s.venue_cost),
     ...(s.ppv_revenue==null?{}:{ppvRevenue:Number(s.ppv_revenue)}),
+    ...(Number(s.merchandise_gross)>0?{merchandiseGross:Number(s.merchandise_gross),
+     merchandiseCost:Number(s.merchandise_cost)}:{}),
     productionCost:Number(s.production_cost),travelCost:Number(s.travel_cost),
     appearanceFees:Number(s.appearance_fees),totalCost:Number(s.total_cost),
     netResult:Number(s.net_result),incrementalCash:Number(s.incremental_cash),

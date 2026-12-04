@@ -8,6 +8,7 @@ import {venuePressureCount,freeVenueDays} from "./planner-venue-pressure.js";
 import {buildSixWeekProduction,type SixWeekBuild} from "../domain/six-week-production-board.js";
 import {formatDollars as formatMoney} from "./money-format.js";
 import {previewEventFinances} from "../domain/event-financial-preview.js";
+import {localShowPressure} from "../domain/legacy-show-economics.js";
 const ticketStrategies=["ACCESSIBLE","STANDARD","PREMIUM","PRESTIGE"] as const;
 const tickets=(n:number)=>n.toLocaleString("en-GB");
 export interface PlannerPort {
@@ -614,7 +615,8 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     const quote=(venue:PlannerVenue,ticketStrategy:typeof strategy)=>previewEventFinances({
      ...economics,recentPremiumEvents,capacity:venue.capacity,weeklyHireCost:venue.weeklyHireCost,
      away:!venue.home,marketId:venue.marketId,eventType:premium?"MAJOR":"REGULAR",
-     ticketStrategy,market:venue,local:venue
+     ticketStrategy,market:venue,local:venue,
+     localShowPressure:localShowPressure(economics.recentLocalShows??[],venue.marketId,target),
     },{people:[],participants:0,appearanceFees:0});
     const showComparison=()=>{
      const open=[...finance.querySelectorAll<HTMLDetailsElement>("details")].map(detail=>detail.open);

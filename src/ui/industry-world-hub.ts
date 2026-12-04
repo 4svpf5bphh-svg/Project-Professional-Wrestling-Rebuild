@@ -20,9 +20,8 @@ import {certifiedCareerMoment} from "../domain/certified-career-moments.js";
 import {HOT_TAG_NAME,HOT_TAG_TAGLINE,projectHotTagBroadcasterPost,dirtSheetByline} from "../domain/hot-tag-news.js";
 import {weeklyHotTagThread,weeklyEditorialAnchors,weeklyStoryPriority,weeklyDisplayHeadline} from "../domain/weekly-world-editorial.js";
 import {projectHotTagNewsWrestlerPost} from "../domain/hot-tag-wrestler-voice.js";
-import {drawLegendsVault,type LegendsVaultView} from "./legends-vault.js";
+import {drawLegendsVault,type LegendsVaultView,type LegendsVaultPreferences} from "./legends-vault.js";
 import {createWrestlerCard} from "./wrestler-card.js";
-import {originalPersonaBaseline} from "../domain/portable-persona.js";
 import {promotionBrand} from "./broadcast-identity.js";
 import {createPromotionLogo,fictionalPromotionLogoSources} from "./promotion-logo.js";
 export type IndustryHubView=Awaited<ReturnType<typeof readIndustryWorldHub>>;
@@ -338,6 +337,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
   catch(e){heritageError=e instanceof Error?e.message:"World history unavailable";}
   finally{heritageBusy=false;render();}
  }
+ const vaultPreferences:LegendsVaultPreferences={filter:"ALL",query:"",page:0};
  let legends:LegendsVaultView|null=initialLegends??null,legendsBusy=false,legendsError="";
  let revealingLegend:string|null=null,inspectingCard:string|null=null,legendNotice="";
  let revealBusy=false,revealReturnScroll=0;
@@ -418,12 +418,11 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    if(!available.people.length)container.append(el("p","ppw-industry-muted",
     "No signed wrestlers are currently listed for this promotion."));
    for(const person of available.people){
-    const baseline=originalPersonaBaseline(person.name,person.gimmickId);
     container.append(createWrestlerCard({
      personId:person.personId,name:person.name,promotion:available.promotionName,
-     ringName:baseline.personaName,
-     division:person.division,gimmickId:baseline.gimmickId,
-     primaryStyle:baseline.primaryStyle,alignment:person.alignment,
+     ringName:person.name,
+     division:person.division,gimmickId:person.gimmickId,
+     primaryStyle:person.primaryStyle,alignment:person.alignment,
      popularity:person.popularity,recognition:person.recognition,
      momentum:person.momentum,inRingQuality:person.inRingQuality,
      matchCraft:person.matchCraft,presentation:person.presentation
@@ -532,7 +531,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      openWrestler:port.openWrestler,
      goToMarket:id=>{void finishReveal(id,true);},
      goToDossier:(id,personId)=>{void finishReveal(id,false,personId);}
-    },revealingLegend,inspectingCard,port.cinematicScope);
+    },revealingLegend,inspectingCard,port.cinematicScope,vaultPreferences);
    }
    if(legendsBusy)section.append(el("p","ppw-industry-muted","Reading the World Legends…"));
    if(legendsError)section.append(el("p","ppw-alert ppw-error",legendsError),
@@ -542,12 +541,11 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    return;
   }
   if(!view){if(!loading)root.append(btn("Retry",()=>void load()));return;}
-  if(active==="STANDINGS"&&view.era)root.append(industryEraPanel(view.era));
   // World destinations have distinct URLs and no duplicated Industry
   // menu/booking clock. News alone uses two editorial desk tabs.
   if(newsLayout||active==="STANDINGS"||active==="BROADCASTS"){
     const workspace=el("nav","ppw-v22-world-tabs");workspace.setAttribute("aria-label","World workspaces");
-    for(const [href,label,current] of [["#/industry","Industry",active==="STANDINGS"],["#/ratings-war","Ratings War",false],["#/news","Media",newsLayout],["#/broadcasts","Broadcasts",active==="BROADCASTS"]] as const){
+    for(const [href,label,current] of [["#/industry","Industry",active==="STANDINGS"],["#/ratings-war","Ratings War",false],["#/news","Media",newsLayout],["#/broadcasts","Broadcasts",active==="BROADCASTS"],["#/records","Almanac",false]] as const){
      const link=el("a","ppw-industry-button",label) as HTMLAnchorElement;link.href=href;
      if(newsLayout)link.dataset.newsFocus=href;
      if(current)link.setAttribute("aria-current","page");workspace.append(link);
@@ -573,13 +571,12 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    const intro=el("section","ppw-v22-world-intro");
     intro.append(el("span","ppw-industry-kicker","THE WRESTLING INDUSTRY"),el("p","ppw-industry-muted","Follow the companies, broadcasts and stories shaping your wrestling World."));
     intro.insertBefore(el("p","ppw-v22-world-clock",(view.phase==="OPEN"?"● World open":"World "+String(view.phase??"").toLowerCase())+" · Year "+view.year+", Week "+view.week),intro.children[1]??null);
+    if(view.era)intro.append(industryEraPanel(view.era));
     if(port.promoterRelations){
      const relations=btn("Promoter Relations",()=>{void import("./promoter-relations.js").then(m=>m.openPromoterRelations(port.promoterRelations!,relations));});
-     intro.append(relations);
+     relations.classList.add("ppw-industry-relations-link");intro.append(relations);
     }
     root.append(intro);
-    const history=el("nav","ppw-v22-history-tabs");history.setAttribute("aria-label","World history");
-    for(const [href,label] of [["#/records","Record Book"],["#/hall-of-fame","Hall of Fame"],["#/annual-awards","Annual Awards"],["#/world-moments","World Moments"]]){const a=el("a","ppw-industry-button",label) as HTMLAnchorElement;a.href=href;history.append(a);}root.append(history);
     const section=el("section","ppw-industry-list");
    const landscape=el("div","ppw-v22-world-section");landscape.append(el("h2","","Promotion landscape"),el("small","","Reach & 12-week form"));section.append(landscape);
    const filters=el("div","ppw-industry-filters");
@@ -961,7 +958,6 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     const plays=btn("Make a media play",()=>{void import("./promoter-relations.js").then(m=>m.openPromoterRelations(port.promoterRelations!,plays,"MEDIA"));});
     section.append(plays);
    }
-   if(official&&view.era)section.append(industryEraPanel(view.era));
    if(newsError)section.append(el("p","ppw-alert ppw-error",newsError),
     btn("Retry",()=>void loadNews()));
    if(official&&news?.awards.length){
@@ -1126,7 +1122,9 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     thread.append(el("summary","ppw-hot-tag-summary",
      "🔥 "+HOT_TAG_NAME+" · Read the reactions"));
     const content=el("div","ppw-hot-tag-thread-body");
-    content.append(arenaPulseArt("hot","ppw-pulse-hot-tag-art"),el("div","ppw-hot-tag-brand",
+    const threadArt=legacyArtwork("news-hot-tag","HOT TAG illustration",true);
+    threadArt.className="ppw-hot-tag-thread-art";
+    content.append(threadArt,el("div","ppw-hot-tag-brand",
      HOT_TAG_NAME+"  /  "+HOT_TAG_TAGLINE));
     const verified=wrestler&&story.editorial?.wrestler?.personId===wrestler.personId?
      {...wrestler,text:story.editorial.wrestler.text}:wrestler;
@@ -1183,7 +1181,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       if(hot){
        const feature=el("article","ppw-v22-hot-story");feature.dataset.newsYear=String(story.year);feature.dataset.newsWeek=String(story.week);
        const intro=el("div","ppw-v22-fan-feature");const image=legacyArtwork("news-hot-tag");image.classList.add("ppw-v22-fan-art");const copy=el("div");copy.append(el("span","ppw-news-eyebrow","FAN REACTION · WEEK "+story.week),el("h2","",story.editorial?.headline??weeklyDisplayHeadline(story)));intro.append(image,copy);feature.append(intro);
-       content.querySelectorAll(".ppw-pulse-hot-tag-art,.ppw-hot-tag-brand").forEach(n=>n.remove());feature.append(content);section.append(feature);
+       content.querySelectorAll(".ppw-hot-tag-thread-art,.ppw-hot-tag-brand").forEach(n=>n.remove());feature.append(content);section.append(feature);
       }else{thread.append(content);item.append(thread);}
      }
     if(isFeature&&official&&story.id.startsWith("press:")&&

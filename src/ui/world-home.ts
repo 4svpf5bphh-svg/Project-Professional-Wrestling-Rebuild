@@ -12,7 +12,9 @@ import {describeBookingCommitment} from "../domain/backstage-booking-commitment.
 import type {HomeCompletedShow,HomeUpcomingShow,PlayerWorldOverview} from "../db/player-world-overview.js";
 import type {OfficePromise} from "../db/promoter-office-sql.js";
 import {removeReadAttention} from "./attention-read-state.js";
+import {readRingsideProgress,type RingsideScope} from "./ringside-progress.js";
 export interface WorldHomePort{
+ ringsideScope?:RingsideScope;
  load():Promise<PlayerWorldOverview|null>;
  setSharedDarkWeek?(input:{targetPromotionId:string;approve:boolean;requestId:string;expectedRevision:number}):Promise<unknown>;
  /** Only enabled for the selected private preview operator. Never on a timer. */
@@ -166,6 +168,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
  let progressedFrom:{year:number;week:number}|null=null;
  let expiredOnScreen:string|null=null;
  let claimingKP=false;
+ let revealedUpdatesAt:string|null=null;
  const dismissing=new Set<string>();
  let clearing=false;
  let clockTimer:ReturnType<typeof setInterval>|null=null;
@@ -334,7 +337,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   }
 
   const recap=promotion.weeklyRecap;
-  const recapScope=JSON.stringify([world.id,promotion.id]);
+  const recapScope=JSON.stringify([world.id,port.ringsideScope?.playerId??promotion.id,promotion.id]);
   if(recap&&!weeklyRecapDismissed(recapScope,recap)){
    const priority=officeActions[0];
    const next=priority?.action??{
@@ -350,7 +353,12 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
 
   if(overview.sharedWeekReadiness?.length&&port.setSharedDarkWeek){
    const panel=el("details","panel ppw-home-recovery") as HTMLDetailsElement;
-   panel.append(el("summary","label","Shared World readiness"));
+   const readyCount=overview.sharedWeekReadiness.filter(manager=>
+    manager.ready||manager.submitted||manager.approvals===2).length;
+   const summary=el("summary","ppw-home-recovery-summary");
+   summary.append(el("strong","","Shared World readiness"),
+    el("small","",readyCount+" of "+overview.sharedWeekReadiness.length+" promotions ready"));
+   panel.append(summary);
    const feedback=el("p","ppw-home-small");feedback.setAttribute("role","status");
    for(const manager of overview.sharedWeekReadiness){
     const row=el("div","ppw-home-recovery-row");
@@ -416,44 +424,64 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   war.setAttribute("aria-label","Open Ratings War");
   war.append(v22Label("Ratings war",true));
   const comparison=promotion.competition;
-  const value=(rating:number|null|undefined)=>typeof rating==="number"&&Number.isFinite(rating)?rating.toFixed(2):"—";
-  const own=value(comparison?.ownLatestShow?.tvRating),other=value(comparison?.rivalLatestShow?.tvRating);
-  const rival=el("div","rival");
-  const ownRating=el("strong","rating"+(own==="—"?" ppw-home-ratings-pending":" ppw-home-ratings-tv"),own);
-  ownRating.title=promotion.name+" · Last TV rating";
-  ownRating.setAttribute("aria-label",promotion.name+" · "+(own==="—"?"No certified TV rating":own+" TV rating"));
-  const spark=document.createElementNS("http://www.w3.org/2000/svg","svg");
-  spark.setAttribute("class","spark");spark.setAttribute("viewBox","0 0 56 29");
-  spark.setAttribute("aria-hidden","true");
-  // A comparison icon, not an invented historical trend: the two bars
-  // use the actual certified ratings already in the Home projection.
-  const ownNumber=comparison?.ownLatestShow?.tvRating;
-  const rivalNumber=comparison?.rivalLatestShow?.tvRating;
-  if(typeof ownNumber==="number"&&typeof rivalNumber==="number"&&Number.isFinite(ownNumber)&&Number.isFinite(rivalNumber)){
-   const max=Math.max(ownNumber,rivalNumber,0.01);
-   const bar=(x:number,n:number,colour:string)=>{const height=Math.max(2,Math.min(23,23*n/max));return '<rect x="'+x+'" y="'+(26-height)+'" width="12" height="'+height+'" rx="2" fill="'+colour+'"/>';};
-   spark.innerHTML=bar(13,ownNumber,"#79d8e7")+bar(31,rivalNumber,"#e9c785");
-  }else spark.innerHTML='<path d="M7 4V25H50" stroke="#718ca0" stroke-width="2" fill="none"/>';
-  rival.append(ownRating,spark);war.append(rival);
-  const sub=el("div","sub");
-  if(comparison){
-   sub.append(el("span","ppw-home-ratings-promotion",comparison.name+" "),
-    el("span",other==="—"?"ppw-home-ratings-pending":"ppw-home-ratings-tv",other),document.createTextNode(" · Last TV"));
+  const ownBroadcast=comparison?.ownLatestShow;
+  const latestTv=ownBroadcast&&promotion.latestShows?.find(show=>show.bookingClass!=="PREMIUM"&&
+   show.year===ownBroadcast.year&&show.week===ownBroadcast.week&&show.showName===ownBroadcast.showName);
+  const ratingsRevealed=latestTv&&readRingsideProgress(port.ringsideScope,latestTv.showId).full;
+  if(!ratingsRevealed){
+   const preview=el("div","v22-rating-context");
+   if(comparison){
+    preview.append(el("strong","ppw-home-ratings-promotion",comparison.name));
+    if(comparison.humanManaged)preview.append(el("span","","HUMAN MANAGER"));
+    if(comparison.provisional)preview.append(el("span","","Provisional peer"));
+    if(ownBroadcast)preview.append(el("span","",ownBroadcast.showName));
+    if(comparison.rivalLatestShow)preview.append(el("span","",comparison.rivalLatestShow.showName));
+    if(!ownBroadcast&&!comparison.rivalLatestShow&&comparison.ownAvgAttendance!=null&&comparison.rivalAvgAttendance!=null)
+     preview.append(el("span","","Attendance: "+Math.round(comparison.ownAvgAttendance).toLocaleString("en-US")+
+      " vs "+Math.round(comparison.rivalAvgAttendance).toLocaleString("en-US")));
+   }
+   preview.append(el("span","",ownBroadcast?"Open Ratings War to see broadcast results":"Awaiting broadcast"));
+   war.append(preview);
   }else{
-   sub.append(el("span","ppw-home-ratings-pending","Awaiting broadcast"));
-  }
-  war.append(sub);
-  // Preserve certified context when a direct TV comparison is unavailable.
-  // Do not pretend that a provisional peer or a missing rating is a result.
-  if(comparison&&(comparison.humanManaged||comparison.provisional||own==="—"||other==="—")){
-   const context=el("div","v22-rating-context");
-   if(comparison.humanManaged)context.append(el("span","", "HUMAN MANAGER"));
-   if(comparison.provisional)context.append(el("span","","Provisional peer"));
-   if(comparison.ownLatestShow)context.append(el("span","",comparison.ownLatestShow.showName+" · "+(own==="—"?"TV rating pending":own+" TV rating")));
-   if(comparison.rivalLatestShow)context.append(el("span","",comparison.rivalLatestShow.showName+" · "+(other==="—"?"TV rating pending":other+" TV rating")));
-   if(comparison.ownAvgAttendance!=null&&comparison.rivalAvgAttendance!=null)
-    context.append(el("span","","Attendance: "+Math.round(comparison.ownAvgAttendance).toLocaleString("en-US")+" vs "+Math.round(comparison.rivalAvgAttendance).toLocaleString("en-US")));
-   war.append(context);
+   const value=(rating:number|null|undefined)=>typeof rating==="number"&&Number.isFinite(rating)?rating.toFixed(2):"—";
+   const own=value(comparison?.ownLatestShow?.tvRating),other=value(comparison?.rivalLatestShow?.tvRating);
+   const rival=el("div","rival");
+   const ownRating=el("strong","rating"+(own==="—"?" ppw-home-ratings-pending":" ppw-home-ratings-tv"),own);
+   ownRating.title=promotion.name+" · Last TV rating";
+   ownRating.setAttribute("aria-label",promotion.name+" · "+(own==="—"?"No certified TV rating":own+" TV rating"));
+   const spark=document.createElementNS("http://www.w3.org/2000/svg","svg");
+   spark.setAttribute("class","spark");spark.setAttribute("viewBox","0 0 56 29");
+   spark.setAttribute("aria-hidden","true");
+   // A comparison icon, not an invented historical trend: the two bars
+   // use the actual certified ratings already in the Home projection.
+   const ownNumber=comparison?.ownLatestShow?.tvRating;
+   const rivalNumber=comparison?.rivalLatestShow?.tvRating;
+   if(typeof ownNumber==="number"&&typeof rivalNumber==="number"&&Number.isFinite(ownNumber)&&Number.isFinite(rivalNumber)){
+    const max=Math.max(ownNumber,rivalNumber,0.01);
+    const bar=(x:number,n:number,colour:string)=>{const height=Math.max(2,Math.min(23,23*n/max));return '<rect x="'+x+'" y="'+(26-height)+'" width="12" height="'+height+'" rx="2" fill="'+colour+'"/>';};
+    spark.innerHTML=bar(13,ownNumber,"#79d8e7")+bar(31,rivalNumber,"#e9c785");
+   }else spark.innerHTML='<path d="M7 4V25H50" stroke="#718ca0" stroke-width="2" fill="none"/>';
+   rival.append(ownRating,spark);war.append(rival);
+   const sub=el("div","sub");
+   if(comparison){
+    sub.append(el("span","ppw-home-ratings-promotion",comparison.name+" "),
+     el("span",other==="—"?"ppw-home-ratings-pending":"ppw-home-ratings-tv",other),document.createTextNode(" · Last TV"));
+   }else{
+    sub.append(el("span","ppw-home-ratings-pending","Awaiting broadcast"));
+   }
+   war.append(sub);
+   // Preserve certified context when a direct TV comparison is unavailable.
+   // Do not pretend that a provisional peer or a missing rating is a result.
+   if(comparison&&(comparison.humanManaged||comparison.provisional||own==="—"||other==="—")){
+    const context=el("div","v22-rating-context");
+    if(comparison.humanManaged)context.append(el("span","", "HUMAN MANAGER"));
+    if(comparison.provisional)context.append(el("span","","Provisional peer"));
+    if(comparison.ownLatestShow)context.append(el("span","",comparison.ownLatestShow.showName+" · "+(own==="—"?"TV rating pending":own+" TV rating")));
+    if(comparison.rivalLatestShow)context.append(el("span","",comparison.rivalLatestShow.showName+" · "+(other==="—"?"TV rating pending":other+" TV rating")));
+    if(comparison.ownAvgAttendance!=null&&comparison.rivalAvgAttendance!=null)
+     context.append(el("span","","Attendance: "+Math.round(comparison.ownAvgAttendance).toLocaleString("en-US")+" vs "+Math.round(comparison.rivalAvgAttendance).toLocaleString("en-US")));
+    war.append(context);
+   }
   }
   ratings.append(war);pair.append(ratings);root.append(pair);
 
@@ -793,6 +821,13 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    inboxBody.append(wire);
   }
   const titleNews=attention?.titleNews??[];
+  const showUpdates=el("details","ppw-home-show-updates") as HTMLDetailsElement;
+  const updatesWeek=world.year+":"+world.week;
+  showUpdates.open=revealedUpdatesAt===updatesWeek;
+  showUpdates.ontoggle=()=>{
+   if(showUpdates.isConnected)revealedUpdatesAt=showUpdates.open?updatesWeek:null;
+  };
+  showUpdates.append(el("summary","","Reveal post-show updates"));
   if(titleNews.length){
    const wire=el("section","ppw-home-wire");
    wire.append(el("span","ppw-home-brand","THE TITLE PICTURE"),
@@ -820,7 +855,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     }
     entry.append(actions);wire.append(entry);
    }
-   inboxBody.append(wire);
+   showUpdates.append(wire);
   }
   const injuryNews=attention?.injuryNews??[];
   if(injuryNews.length){
@@ -853,7 +888,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     }
     entry.append(actions);wire.append(entry);
    }
-   inboxBody.append(wire);
+   showUpdates.append(wire);
   }
   const clearanceNotices=attention?.medicalClearances??[];
   if(clearanceNotices.length){
@@ -879,8 +914,9 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
     }
     entry.append(actions);wire.append(entry);
    }
-   inboxBody.append(wire);
+   showUpdates.append(wire);
   }
+  if(showUpdates.childElementCount>1)inboxBody.append(showUpdates);
   const resolvedCount=(attention?.offerResults??[]).length+dateDecisions.length+
    businessUpdates.length+titleNews.length+injuryNews.length+clearanceNotices.length;
   if(inboxBody.childElementCount){

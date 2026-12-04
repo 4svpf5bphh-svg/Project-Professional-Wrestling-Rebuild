@@ -43,6 +43,15 @@ export function upcomingIndustryEra(seed:string|number,weekIndex:number){
 export type EraMatch={technical:number;spectacle:number;story:number;
  talent:readonly {popularity:number;recognition:number}[]};
 
+/** Share of the live preference carried by this period's taste. */
+export function industryEraAudience(seed:string|number,weekIndex:number){
+ const current=industryEraAt(seed,weekIndex);
+ const progress=Math.min(1,(weekIndex-current.start)/noticeWeeks);
+ const prior=current.start===0?null:industryEraAt(seed,current.start-1);
+ return {[current.trend]:.18*progress,
+  ...(prior?{[prior.trend]:.18*(1-progress)}:{})} as Partial<Record<AudienceTaste,number>>;
+}
+
 function styleScores(match:EraMatch):Record<AudienceTaste,number>{
  return {TECHNIQUE:match.technical,SPECTACLE:match.spectacle,STORIES:match.story,
   STARS:match.talent.reduce((best,p)=>Math.max(best,(p.popularity+p.recognition)/2),50)};

@@ -72,6 +72,7 @@ test("small weekly age effects accumulate over five years for an established vet
   careerStage:"VETERAN" as const};
  let career:Parameters<typeof originalCareerWeek>[0]=veteran;
  for(let week=0;week<260;week++)career=originalCareerWeek(career,0,0).next;
+ assert.ok(Math.abs(career.biologicalAge-veteran.biologicalAge-2.5)<.001);
  assert.ok(career.skills.inRingQuality<veteran.skills.inRingQuality);
  assert.ok(career.skills.stamina<veteran.skills.stamina);
  assert.ok(career.skills.matchCraft>veteran.skills.matchCraft);
@@ -91,4 +92,13 @@ test("annual expansion earns its territorial breadth from certified markets",()=
  assert.equal(sustainableAnnualTier("NATIONAL",estimate(4),"HEALTHY",estimate(4),tour),"GLOBAL");
  assert.equal(sustainableAnnualTier("NATIONAL",estimate(4),"HEALTHY",estimate(4),
   {...tour,repeatLiveMarkets:2}),"NATIONAL");
+});
+
+test("a first-half sensation needs continued paid or televised draw to expand",()=>{
+ const stalled={liveWeeks:12,tvWeeks:12,repeatLiveMarkets:1,lateLiveWeeks:0,lateTvWeeks:1};
+ const evaluate=(evidence:typeof stalled)=>sustainableAnnualTier("INDEPENDENT",62,"HEALTHY",58,evidence);
+ assert.equal(evaluate(stalled),"INDEPENDENT");
+ assert.equal(evaluate({...stalled,lateLiveWeeks:4}),"RISING");
+ assert.equal(evaluate({...stalled,lateTvWeeks:4}),"RISING");
+ assert.equal(sustainableAnnualTier("NATIONAL",29,"WATCH",20,stalled),"RISING");
 });

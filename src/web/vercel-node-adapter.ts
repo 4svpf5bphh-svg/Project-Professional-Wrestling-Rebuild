@@ -1,8 +1,10 @@
 /** Vercel Node functions pass IncomingMessage/ServerResponse, not web Request. */
 import type {IncomingMessage,ServerResponse} from "node:http";
+import {MAX_POSTER_INPUT_BYTES} from "../domain/custom-ppv-poster.js";
+import type {PpvPosterStorage} from "./ppv-poster-storage.js";
 import {handlePpwHostApi} from "./ppw-host-api.js";
 
-export async function handleVercelNodeRequest(req:IncomingMessage,res:ServerResponse):Promise<void>{
+export async function handleVercelNodeRequest(req:IncomingMessage,res:ServerResponse,posterStorage?:PpvPosterStorage):Promise<void>{
  try{
   const host=req.headers.host;
   if(!host||!/^[-a-zA-Z0-9.:]+$/.test(host)){
@@ -17,10 +19,15 @@ export async function handleVercelNodeRequest(req:IncomingMessage,res:ServerResp
   const method=req.method??"GET";
   let body:Buffer|undefined;
   if(method!=="GET"&&method!=="HEAD"){
+   const limit=url.pathname==="/api/card"&&url.searchParams.get("poster")==="upload"?
+    MAX_POSTER_INPUT_BYTES:131072;
+   if(Number(headers.get("content-length"))>limit){
+    res.writeHead(413,{"content-type":"application/json"}).end('{"error":"Request too large"}');return;
+   }
    const chunks:Buffer[]=[];let size=0;
    for await(const chunk of req){
     const part=Buffer.isBuffer(chunk)?chunk:Buffer.from(chunk as Uint8Array);
-    size+=part.length;if(size>131072){
+    size+=part.length;if(size>limit){
      res.writeHead(413,{"content-type":"application/json"}).end('{"error":"Request too large"}');return;
     }
     chunks.push(part);
@@ -29,7 +36,7 @@ export async function handleVercelNodeRequest(req:IncomingMessage,res:ServerResp
   }
   const response=await handlePpwHostApi(new Request(url,{
    method,headers,...(body?{body:Uint8Array.from(body)}:{})
-  }));
+  }),posterStorage);
   res.statusCode=response.status;
   for(const [key,value] of response.headers){
    if(key!=="set-cookie")res.setHeader(key,value);

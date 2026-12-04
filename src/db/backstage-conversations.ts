@@ -1,6 +1,8 @@
 import {publishCareerAnnouncementOutcomes} from "./public-career-commitment.js";
-import {titlePromiseTargetSql} from "./backstage-promise-sql.js";
+import {promisedManagerSceneSql,titlePromiseTargetSql} from "./backstage-promise-sql.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
+import {characterManagerRights} from "./character-managers.js";
+import {crowdFollowingSql,sustainedFollowing} from "./crowd-following.js";
 /** Private wrestler correspondence, generated only at World publication. */
 import type {SqlRows} from "./world-operations.js";
 import type {TransactionPool} from "./transaction.js";
@@ -22,9 +24,9 @@ export async function decideBackstageRequest(pool:TransactionPool,i:BackstageDec
   execute:async tx=>{
    const found=await tx.query<{person_id:string;related_person_id:string|null;
     kind:BackstageKind;year:number;week:number;morale:number|null;
-    source_contract_id:string|null;expires_week_index:number|null;promised_title:string|null}>([
+    source_contract_id:string|null;expires_week_index:number|null;promised_title:string|null;requested_manager:string|null}>([
     "SELECT r.person_id,r.related_person_id,r.kind,w.year,w.week,p.morale,",
-    "r.source_contract_id,cdeal.expires_week_index,",
+    "r.source_contract_id,cdeal.expires_week_index,r.management_context->>'managerId' AS requested_manager,",
     `CASE WHEN $5='PROMISE_TITLE_MATCH' THEN (${titlePromiseTargetSql("r")}) END AS promised_title`,
     "FROM ppw_backstage_requests r JOIN ppw_worlds w ON w.world_id=r.world_id",
     "JOIN ppw_people p ON p.world_id=r.world_id AND p.person_id=r.person_id",
@@ -74,6 +76,15 @@ export async function decideBackstageRequest(pool:TransactionPool,i:BackstageDec
     deadline=Math.min(weekIndex+(i.decision==="PROMISE_FEATURED"||i.decision==="PROMISE_TITLE_MATCH"?4:2),
      eligible[0]!.expires_week_index);
     promiseContract=eligible[0]!.contract_id;
+    if(i.decision==="PROMISE_SEGMENT"&&r.requested_manager){
+     const [manager]=await tx.query<{end:number}>(`
+      SELECT max(c.expires_week_index) AS end FROM ppw_contracts c JOIN ppw_people p USING(world_id,person_id)
+      WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.person_id=$3 AND p.status='ACTIVE'
+       AND c.status='SIGNED' AND c.start_week_index<=$4 AND c.expires_week_index>$4
+       AND (c.family='EXCLUSIVE' OR c.remaining_dates>0)`,[i.worldId,i.promotionId,r.requested_manager,weekIndex]);
+     if(!manager?.end)throw new Error("The requested manager has no remaining contracted dates for that promise");
+     deadline=Math.min(deadline,manager.end);
+    }
    }
    if(i.decision==="EXPLORE_MENTORSHIP"&&!r.related_person_id)
     throw new Error("Mentorship requires a named prospect");
@@ -149,6 +160,7 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
   "AND CASE WHEN r.decision='PROMISE_SEGMENT' THEN",
   "s.kind='SEGMENT' AND segment.slot_id IS NOT NULL",
   "AND segment.authored_outcome='HAPPENS'",
+  `AND ${promisedManagerSceneSql("r","s")}`,
   "WHEN r.decision='PROMISE_FEATURED' THEN",
   "s.kind='MATCH' AND match.match_id IS NOT NULL AND",
   "(SELECT count(*) FROM ppw_completed_show_matches other",
@@ -203,7 +215,15 @@ export async function settleBackstagePromises(tx:SqlRows,worldId:string,weekInde
   "WHERE used.world_id=sh.world_id AND used.promotion_id=sh.promotion_id",
   `AND ${weekDateRangeSql("used","(sh.year-1)*52+sh.week-1","least($2,r.due_week_index)")}`,
   "AND slot.payload->'participants' @> jsonb_build_array(",
-  "jsonb_build_object('personId',r.person_id,'contractId',c.contract_id))))) AS has_deal,",
+  "jsonb_build_object('personId',r.person_id,'contractId',c.contract_id)))))",
+  "AND (r.management_context->>'managerId' IS NULL OR EXISTS(SELECT 1 FROM ppw_contracts guide_deal",
+  "WHERE guide_deal.world_id=r.world_id AND guide_deal.promotion_id=r.promotion_id",
+  "AND guide_deal.person_id=r.management_context->>'managerId' AND guide_deal.status IN ('SIGNED','EXPIRED')",
+  "AND (sh.year-1)*52+sh.week-1 BETWEEN guide_deal.start_week_index AND guide_deal.expires_week_index",
+  "AND (guide_deal.family='EXCLUSIVE' OR guide_deal.remaining_dates>0)",
+  "AND NOT EXISTS(SELECT 1 FROM ppw_medical_absences injury WHERE injury.world_id=r.world_id",
+  "AND injury.person_id=guide_deal.person_id AND injury.injured_week_index<(sh.year-1)*52+sh.week-1",
+  "AND injury.cleared_week_index>(sh.year-1)*52+sh.week-1))) AS has_deal,",
   "r.decision IN ('PROMISE_APPEARANCE','PROMISE_FEATURED','PROMISE_TITLE_MATCH')",
   "AND EXISTS(SELECT 1 FROM ppw_medical_absences injury",
   "WHERE injury.world_id=r.world_id AND injury.person_id=r.person_id",
@@ -410,12 +430,25 @@ export async function publishBackstageRequests(tx:SqlRows,worldId:string,weekInd
   "AND ($5::integer,$6::integer)",
   "GROUP BY sh.promotion_id",
   "),",
-  " eligible AS (",
+  " merchandise_evidence AS (",
+  "SELECT e.payload->>'promotionId' AS promotion_id,item.seller->>'personId' AS person_id,",
+  "sum((item.seller->>'amount')::bigint) AS gross,count(DISTINCT (e.year,e.week)) AS sales_weeks",
+  "FROM ppw_ledger_events e CROSS JOIN LATERAL jsonb_array_elements(e.payload->'merchandiseSellers') item(seller)",
+  "WHERE e.world_id=$1 AND e.event_type IN ('SHOW_EVENT_ECONOMICS','PROMOTION_RECURRING_FINANCES')",
+  "AND (e.year,e.week) BETWEEN ($3::integer,$4::integer) AND ($5::integer,$6::integer)",
+  "GROUP BY e.payload->>'promotionId',item.seller->>'personId'",
+  "), eligible AS (",
   "SELECT DISTINCT ON (c.promotion_id,c.person_id)",
   "c.promotion_id,c.person_id,c.contract_id,c.role_expectation,",
   "c.start_week_index,c.remaining_dates,c.family,",
   "p.morale,p.momentum,p.recognition,p.career_stage AS career_stage_at_request,",
   "p.status AS person_status,c.expires_week_index,",
+  "CASE WHEN merchandise.sales_weeks>=2 AND merchandise.gross>=greatest(700,c.weekly_guarantee*.12)",
+  "AND coalesce((p.contract_priorities->>'money')::float8,0)>=coalesce((p.contract_priorities->>'prestige')::float8,0)",
+  "THEN merchandise.gross END AS merchandise_gross,",
+  `${crowdFollowingSql("fans","$2+1")}>=${sustainedFollowing} AS organic_support,`,
+  `${crowdFollowingSql("characters","$2+1")}<=-${sustainedFollowing} AS cooling_character,`,
+  "guide.person_id AS manager_id,",
   "coalesce(ev.match_shows,0) AS observed_match_shows,",
   "coalesce(ev.strong_matches,0) AS strong_matches,",
   "coalesce(ev.recent_strong_match,false) AS recent_strong_match,",
@@ -461,6 +494,14 @@ export async function publishBackstageRequests(tx:SqlRows,worldId:string,weekInd
   "LEFT JOIN loss_evidence losses ON losses.promotion_id=c.promotion_id",
   "AND losses.person_id=c.person_id",
   "LEFT JOIN recent_shows shows ON shows.promotion_id=c.promotion_id",
+  "LEFT JOIN merchandise_evidence merchandise ON (merchandise.promotion_id,merchandise.person_id)=(c.promotion_id,c.person_id)",
+  "LEFT JOIN ppw_crowd_following fans ON (fans.world_id,fans.promotion_id,fans.person_id,fans.context)=",
+  "(c.world_id,c.promotion_id,c.person_id,'MATCH')",
+  "LEFT JOIN ppw_crowd_following characters ON (characters.world_id,characters.promotion_id,characters.person_id,characters.context)=",
+  "(c.world_id,c.promotion_id,c.person_id,'SEGMENT')",
+  "LEFT JOIN ppw_character_managers pair ON (pair.world_id,pair.promotion_id,pair.client_id)=(c.world_id,c.promotion_id,c.person_id)",
+  "LEFT JOIN ppw_people guide ON (guide.world_id,guide.person_id)=(pair.world_id,pair.manager_id)",
+  `AND guide.status='ACTIVE' AND ${characterManagerRights("guide","c.promotion_id","$2+1",true)}`,
   "LEFT JOIN LATERAL (",
   "SELECT title.name AS title_name FROM ppw_backstage_memories memory",
   "JOIN ppw_championships title ON title.world_id=memory.world_id",
@@ -492,6 +533,7 @@ export async function publishBackstageRequests(tx:SqlRows,worldId:string,weekInd
   "AND prior.source_contract_id=e.contract_id AND prior.kind='ROLE_USAGE')",
   "THEN 98 ELSE 0 END),",
   "('CONTRACT',CASE WHEN e.family<>'ONE_OFF' AND (e.expires_week_index<=$2+3",
+  "OR (e.merchandise_gross IS NOT NULL AND e.expires_week_index<=$2+12)",
   "OR (e.remaining_dates<=1 AND e.strong_matches>=2))",
   "AND NOT EXISTS(SELECT 1 FROM ppw_signed_service_windows successor",
   "WHERE successor.world_id=$1 AND successor.promotion_id=e.promotion_id",
@@ -503,8 +545,8 @@ export async function publishBackstageRequests(tx:SqlRows,worldId:string,weekInd
   "THEN 96 ELSE 0 END),",
   "('MEDICAL_SUPPORT',CASE WHEN e.medically_unavailable THEN 92 ELSE 0 END),",
   "('TRUST_CHECK_IN',CASE WHEN e.remembered_broken_promise THEN 88 ELSE 0 END),",
-  "('MOMENTUM_OPPORTUNITY',CASE WHEN e.strong_matches>=2",
-  "AND e.recent_strong_match AND e.momentum>=60",
+  "('MOMENTUM_OPPORTUNITY',CASE WHEN ((e.strong_matches>=2 AND e.recent_strong_match AND e.momentum>=60)",
+  "OR (e.organic_support AND e.observed_match_shows>=2 AND e.career_stage_at_request='PROSPECT'))",
   "AND (e.family='EXCLUSIVE' OR e.remaining_dates>0)",
   "THEN 84 ELSE 0 END),",
   "('TITLE_AMBITION',CASE WHEN e.relevant_title IS NOT NULL AND",
@@ -532,6 +574,7 @@ export async function publishBackstageRequests(tx:SqlRows,worldId:string,weekInd
   "('MORALE',CASE WHEN e.morale<35 THEN 70 ELSE 0 END),",
   "('MOMENTUM',CASE WHEN e.momentum<25 THEN 65 ELSE 0 END),",
   "('GIMMICK_PITCH',CASE WHEN ((e.presented_weeks>=3 AND e.presented_crowd<=54)",
+  "OR (e.cooling_character AND e.presented_weeks>=2)",
   "OR (e.presented_weeks=0 AND e.observed_match_shows>=4 AND e.average_response<=55))",
   "AND e.start_week_index<=$2-6",
   "AND NOT EXISTS(SELECT 1 FROM ppw_persona_change_requests change",
@@ -540,8 +583,9 @@ export async function publishBackstageRequests(tx:SqlRows,worldId:string,weekInd
   "AND NOT EXISTS(SELECT 1 FROM ppw_gimmick_presentations launch",
   "WHERE launch.world_id=$1 AND launch.person_id=e.person_id AND launch.week_index>=$2-12)",
   "THEN 76 ELSE 0 END),",
-  "('CREATIVE',CASE WHEN e.recognition>=55 AND e.momentum<55",
-  "THEN 56 ELSE 0 END),",
+  "('CREATIVE',CASE WHEN e.manager_id IS NOT NULL AND e.presented_weeks<2",
+  "AND e.observed_match_shows>=2 AND e.person_status='ACTIVE' THEN 73",
+  "WHEN e.recognition>=55 AND e.momentum<55 THEN 56 ELSE 0 END),",
   "('PARTNERSHIP',CASE WHEN e.related_person_id IS NOT NULL",
   "THEN 54 ELSE 0 END)",
   ") AS k(kind,priority) WHERE k.priority>0",
@@ -571,7 +615,7 @@ export async function publishBackstageRequests(tx:SqlRows,worldId:string,weekInd
   "SELECT $1,CASE WHEN kind='ROLE_USAGE' THEN",
   "'backstage:role:'||contract_id ELSE",
   "'backstage:'||$2::text||':'||promotion_id||':'||person_id END,",
-  "promotion_id,person_id,related_person_id,kind,$2,contract_id,",
+  "promotion_id,person_id,CASE WHEN kind='CREATIVE' THEN manager_id ELSE related_person_id END,kind,$2,contract_id,",
   "CASE WHEN kind='ROLE_USAGE' THEN role_expectation ELSE NULL END,",
   "CASE WHEN kind='GIMMICK_PITCH' AND presented_weeks>=3 THEN presented_weeks",
   "WHEN kind IN ('ROLE_USAGE','GIMMICK_PITCH') THEN observed_match_shows ELSE NULL END,",
@@ -583,8 +627,11 @@ export async function publishBackstageRequests(tx:SqlRows,worldId:string,weekInd
   "CASE WHEN kind='LOSS_STREAK' THEN recent_losses ELSE NULL END,",
   "CASE WHEN kind='TITLE_AMBITION' THEN relevant_title ELSE NULL END,",
   "career_stage_at_request,",
-  "CASE WHEN kind IN ('CONTRACT','MOMENTUM_OPPORTUNITY') THEN jsonb_build_object(",
+  "CASE WHEN kind IN ('CONTRACT','MOMENTUM_OPPORTUNITY') OR (kind='CREATIVE' AND r.manager_id IS NOT NULL)",
+  "THEN jsonb_build_object(",
   "'contractExpires',r.expires_week_index,'remainingDates',r.remaining_dates,",
+  "'merchandiseGross',r.merchandise_gross,'organicSupport',r.organic_support,",
+  "'managerId',CASE WHEN r.kind='CREATIVE' THEN r.manager_id END,",
   "'strongMatches',r.strong_matches,'programmeId',story.programme_id,",
   "'championshipId',story.championship_id,'lastChapterWeek',story.week_index) END",
   "FROM (SELECT * FROM ranked WHERE rank=1) r",

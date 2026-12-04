@@ -560,3 +560,187 @@ Owner approved review corrections at 8e69f9c6. Corrected interim career current-
 
 ## 2026-12-03 — PC5 verification follow-up
 First refined head 1ad3e794 passed the build/typecheck but npm test failed because Industry's Node-only filter test imported the chooser stylesheet. Moved the same stylesheet import to the browser entry (existing pattern). No change to test assertions or gameplay. Exact verification pending.
+
+
+## 2026-12-04 — Living World roadmap initialised (ChatGPT)
+- Released PC5 parent 3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a, exact integrated run 47210319994 passed 231 executed steps, verified production READY and same tree, no migration; last release World Y1 W38 D1 OPEN rev1251 zero unfinished.
+- Owner approved Living World after independent report and own feedback: foundations, living audience/wrestlers, meaningful merch/on-screen managers, bigger curveballs, integrated math calibration, faster prospective ageing, spoiler-safe Ringside, custom posters, UX consistency. Both-ready auto-advance explicitly prohibited; manual testing only, scheduled cron remains disabled. No public launch/extra humans/AI budget changes.
+- Active development branch living-world/development; A1 ready, A2/A3 planned. Specific briefs/checklists and reusable calibration ledger; AGENTS, CURRENT, CODEX-START, DECISIONS, historical queue pointers and WORKFLOW reconciled. Roadmap-only commit; no application/migration change or new verification run claimed. Next LW1.1 two-client stale state repro; A1 baseline capture. Owner/ChatGPT reviews assignment boundaries. Issue #165 tracked for A3. Remote HEAD identifies this checkpoint.
+
+## 2026-12-04 — LW1.1 multiplayer freshness
+
+Parent `dca59dd15c552a6051b0dc12dac12d52031e19b8`, released application `3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a`. The two-manager signed reproduction published Week 3 through the operator controls while Atlas Finances retained Week 1 and $145,000. The session revision view now resolves the signed player's current active promotion in one indexed statement. The shell validates reusable workspaces against that revision on navigation and foreground return. Existing Home, Business, Industry, Roster and Backstage responses also report their current position. A response older than a known snapshot cannot reset the shell or replace a newer read. The browser keeps dirty cards under their existing actor/World/promotion/show keys.
+
+Typecheck, Vite build, 26 scoped navigation and transport cases, three signed host/Industry/mobile budget PostgreSQL cases, and the signed Dynasty and Premium journeys passed. Premium reproduced the pg shared-client deprecation warning for LW1.2. Dynasty includes the voluntary career move and rejection of requests to the former office. The LW1.1 signed fixture passed with 65 idle seconds and records the measured Week 3 result and request delta in CALIBRATION. The mobile reorder arrow hit target reproduced during setup of the dirty-card test. The test uses the keyboard reorder handle and LW1.7 remains responsible for the pointer fix. No migration or provider action. Routine exact-head Verify rebuild runs on push. Next LW1.2 shared-client warning reproduction and audit.
+
+
+## 2026-12-04 — LW1.2 PostgreSQL client execution
+
+Parent `f96e914b7a46ac404a0f6b2de33ca8a2d504b228`. Reproduced the pg shared-client warning in signed Premium. Sequenced the five shared-lease reads in the Scrum, weekly editorial, News, honours and Legends. The remaining AI Lab and post-show parallel paths use separate connections. Preserved the existing SQL, query counts, transaction and locking helpers, and provider policy. No migrations. The 13 focused PostgreSQL cases passed, covering publication replay and concurrent editorial recovery, owner privacy, and ordinary query budgets. Signed Premium and Dynasty each passed with zero same-client overlaps and no pg warning. The four transaction lifecycle tests and typecheck passed. Next LW1.3 browser dependency trace.
+
+
+## 2026-12-04 — LW1.3 browser identity dependency
+
+Parent `99de6ff21fbd3a0612b0b56602eccdc7e4a47c49`. Industry's featured wrestlers now get their display archetype and primary style from the existing server projection. The wrestler dossier imports the same style constants from the lightweight identity module. The full guide and six audit waves stay available for server and offline use and are excluded by the build guard. The deferred Card Browser drops 423,865 raw and 41,230 gzip bytes. The featured shortlist stays within two statements. The focused 28 unit and 10 PostgreSQL cases passed, including public display archetype precedence, portrait credits, seven-read dossier, Legends and full-card query budgets. Five focused Chromium cases and the signed Premium journey passed on the finished build. Typecheck, production build and Legend asset integrity passed. No migration or added endpoint. Next LW1.4 matched workload and initial transfer.
+
+
+## 2026-12-04 — LW1.4 transfer and request budgets
+
+Parent `67779bfaadb11c6013f53c5dc9a46e87b8fec165`. The signed session reuses the unseen Legend count already read by Home, removing one statement while preserving each manager's independent reveal. The history stylesheet moves to the existing deferred Card Browser CSS, after the main cascade. Exact released and candidate 2/8/13-company runs and an eight-company signed Chromium transfer pair are recorded in CALIBRATION. Weekly publication used the same four HTTP requests at all three scales, and final physical write totals matched after the counters flushed. Both warm Home loads transferred zero JS/CSS. Both 65-second idle samples made zero requests. Four targeted PostgreSQL cases, typecheck and release media checks passed. The signed Dynasty and purchased skin/poster journeys passed. No migration, network provider call or release. Next LW1.5 facts and labels.
+
+
+## 2026-12-04 — LW1.5 title counts and contract facts
+
+Parent `e17446ca322205d2e802f85c371b5c604e221ff7`. Reproduced the one-title summary counting the rival's active belt. The title directory now distinguishes promotion totals from the current level, status, division and search subset. Search includes an interim holder alongside the lineal holder. Roster and Contract Desk label the contracted expectation, and the dossier shows career stage and held belts separately from signed terms. Fixed singular dates, weeks and defences in the affected views. Shared supershow controls display the running-order position while submitting the existing slot ID. Typecheck, build, 14 focused Chromium cases and five PostgreSQL cases passed. The 320 px title screen was visually inspected. No new read, mutation or migration. Next LW1.6 certified fallback chronology.
+
+
+## 2026-12-04 — LW1.6 offline editorial chronology
+
+Parent `1b7cb1a5db7d72f022a6de09b046303d3cf7374d`. A red News regression reproduced a winner sentence before the certified kick-out. News keeps its bounded replay selection and now prints the beat before the decision. Recaps keep the recorded order, put run-in facts before the decision and describe certified title and injury consequences afterwards. Verified singles, tag and elimination, draw, disqualification, vacant interim title and interrupted medical finish coverage. The in-process editorial tests use synthetic transport. Typecheck, 121 focused unit cases and nine targeted PostgreSQL cases passed, including concurrent cache claims, publication replay and the stored News beat. No new read, migration, cache reset or provider dispatch. Next LW1.7 Booking Room and readiness.
+
+
+## 2026-12-04 — LW1.7 mobile Booking Room and readiness
+
+Parent `9e91266da722fe214cff18b5ee661d04c4a0f6db`. Signed mobile TV and PPV confirmed the old save rail intercepted booking controls and the clipped arrows sat under the drag grip. Placed the single Save/Confirm group in the card flow, gave arrows and grip separate 44 px targets, and restored keyboard focus on the moved slot. The readiness disclosure shows the promotion count in its collapsed state and retains the existing dark-week decisions in the expanded body. Contract Desk Back was reachable at all test widths. Signed mobile TV and PPV and signed Premium passed. The Chromium drag and failed-save retry cases passed, as did typecheck and the release media build. Before/after screenshots and measurements cover 320, 390 and 430 px. No migration or provider request. Next LW1.8 reusable released baseline.
+
+## 2026-12-04 — A1 World News verification recovery
+
+Parent `fcebb64193aedde8677e95200bcd1735358d338b`. Reproduced [run 47298523694](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47298523694) with a browser trace. The fixture missed the signed revision URL, which returned HTML and caused an extra projection pair. The corrected fixture checks one bounded probe, reuse at the same revision, real revision movement and loss of access. The host denies the revision view without active promotion authority. The browser invalidates stale cache entries after a failed probe and clears the old scope when access is denied. All seven focused Chromium cases and the real signed multiplayer freshness case passed, including 65 seconds of idle without requests. No added query, migration or provider call. Next capture stock seed 8213 and tier-realistic seed 7241 with the released season reporter.
+
+## 2026-12-04 — LW1.8 released simulation baseline and A1 candidate
+
+Application checkpoint `f4c0b5f294ee0fdc03099773e86652c90138d908`. Hosted [run 47308639822](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47308639822) passed World News and reported one World History failure, 472 browser passes and 22 skips. The History browser fixture missed the same signed revision route. Its regression now crosses the freshness window before going back and retains the single heritage-read budget. The adjacent News edition and keyboard navigation fixtures also use the signed mock. All 12 focused Chromium cases, four toolkit cases and typecheck passed.
+
+The released application at `3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a` certified all 52 weeks for stock seed 8213 and synthetic tier-realistic seed 7241. Year-end cash and all 942 event receipts reconcile. Each season and each signed National/Independent comparison passed with zero skips and zero provider requests. The two follow-up 13-company publication pairs had matching SQL and physical write totals. The faster version varied by pair. The local comparison used the actual signed mobile controls, and the committed 320/390/430 px before/after captures were inspected. See [CALIBRATION](living-world/CALIBRATION.md) for inputs, outcomes and reproducible commands. No migration. The exact integrated result belongs in draft PR #166, then A1 goes to ChatGPT and the owner for review.
+
+
+## 2026-12-04 — A2 start authorised (ChatGPT)
+- A1 accepted at `b97db2d4d1882857f28ae72247cb01df78b4f1cb`, exact Verify rebuild 47310363127 passed 232 steps, prior news cache failure resolved, no migration. Owner authorised A2 on same branch/draft #166. Released PC5 main unchanged.
+- Updated CURRENT, roadmap, A1/A2 briefs, cross-account start and decision ledger. A2 all 17 objectives open; begin LW2.1 organic audience response, then merchandise/managers/wrestler ambitions/curveballs before combined calibration. Reuse existing two 52-week released fixtures and signed case; no unnecessary repeats. Review guidance recorded in A2 brief. Documentation-only transition, no new application checks claimed; continue mandatory checkpoints. No A3 or production authority.
+
+## 2026-12-04 — LW2.1 certified performer reactions
+
+Parent `e5a33f55c23693792696534df612879962a5632b`. Certified cards capture support in defeat, clean heel cheers, resistance to a featured push, loss of interest in an established act and a strong performance reaching beyond existing popularity. Named Results notes and road-agent advice use this evidence. Only booked on-screen performers contribute. The existing capped overness and gimmick settlement consumes the signal once, and a loser does not receive a second underdog award. Typecheck, Vite build, 38 focused unit cases and seven disposable PostgreSQL cases passed. No migration or extra statement. Local trend persistence, other desk feedback and AI response are next. The LW2.1 checklist remains open.
+
+## 2026-12-04 — LW2.1 sustained local following
+
+Parent `ff4c1cd9d5d214ae28b4361335f60e0f8e681b70`. Migration 0212 stores one promotion/person/context summary. At most one positive and one negative extreme per week affect the trend. Prior-week evidence drives match/promo reaction, AI shortlist weight and shared PPV draw logic. Sustained movement adjusts portable momentum once in weekly settlement. Signed Backstage and Dossier isolate promotion-local trends. Official News uses only certified bout facts within its story cap. Scope includes 41 focused unit cases, 19 PostgreSQL cases across the final targeted runs, one signed browser journey and 48 Chromium Results cases from the first slice. Typecheck and build passed. The repaired 643-person career query retained five statements and 399,799 bytes. Fresh and repeat migration plus populated signed reapply passed. No provider requests in the signed fixture. Next LW2.2.
+
+## 2026-12-04 — LW2.2 certified event sales
+
+Parent `7e3aefd8bf281cba458721faf6f2f737cba8d114`. Live merchandise now uses paid attendance, commercial reach and eligible performers from actual matches and on-screen segments. The event receipt includes gross and fulfilment costs, posted through the existing cash ledger. Joint shows use their existing revenue split. Loan-only performers have no attributed sales and no signed contract terms are changed. The Finances event breakdown and four-week cash activity show the new lines. Migration 0213 applied on disposable PostgreSQL. Typecheck and 13 scoped PostgreSQL cases passed, plus the two affected TV/PPV cases after wiring their Business fields. Remote sales, top sellers, signed presentation and forecast/leverage remain open.
+
+## 2026-12-04 — LW2.2 remote sales and commercial appeal
+
+Parent `12a78c7daca041386b5b252f37956aeb05bbf1ab`. Remote orders use the last four completed event weeks and current roster rights. They settle in the existing recurring finance line, including dark weeks. Business shows net and scoped sellers, while Dossier exposes local attributable sales and a portable bargaining signal. Forecasts use the same live merchandise model and an explicitly discounted remote scenario. Migration 0214 adds a nullable portable leverage field. Fifteen unit cases, focused cash/roster/budget regressions and the signed two-tier profile passed. The revised 643-person career read remains five statements and 399,799 result bytes. Signed joint-show reconciliation is the remaining LW2.2 check.
+
+## 2026-12-04 — LW2.2 signed joint-event verification
+
+Application `302daf8ba3f085685d130b2b6a6801f7379d20b1`. The signed Forbidden Door run passed its loan dates, creative consent, draw, history and share assertions, including summed merchandise gross, fulfilment and event net across both promotions against one canonical PPV receipt. Provider requests remained zero. LW2.2 is complete. Next LW2.3.
+
+## 2026-12-04 — LW2.3 on-screen pairings
+
+Parent `920edebb5e69b1f6fa2d0191a03fe9c9be447884`. A promotion can persist one manager or valet per contracted client in the Dossier. Assignment and expiry use existing World, roster and contract authority. Actual promo, interview or celebration casts gain or lose a bounded amount of reception and delivery from the manager's presentation and working relationship. The role leaves card authorship, appearance charging and match finishes with the original system. AI can pair suitable people already scheduled together. Migration 0215 is additive. Typecheck, Vite build, 20 focused unit cases, scoped PostgreSQL and the signed assignment/end journey passed. Next LW2.4.
+
+## 2026-12-04 — LW2.4 evidence-led wrestler ambitions
+
+Parent `9deb9dc7bdd1752ea8de7773fa546ee3b97380bf`. Private requests now include strong local support for a prospect, sustained cooling for stale character work, a promotion's certified sales for early contract talks and a named manager for character work. The promise preview and certified assessment require the actual pair in the same authored scene. Existing decisions, signed terms, cutoffs and trust rules are used. Nine focused PostgreSQL cases passed, including previous private promises and mentorship. Three affected cases passed after adding authentic scene certification and replay. Typecheck passed. No migration. Next LW2.5.
+
+
+## 2026-12-04 — LW2.5 consequential Backstage opportunities
+
+Parent `2eedf2e9d78c14826f89b43e010acd66edaeed2f`. Sponsor offers now use certified gate and current terms. The full integration trades local loyalty for cash, and a lighter integration earns half. Optional outside media exchanges an eligible day of the wrestler’s availability for recognition, or uses a qualifying TV interview. Tag tension can be addressed by a certified night apart. Migration 0216 preserves prior amounts and deliveries. Fixed the LW2.4 Home promise projection to supply the named-pair context. Six focused PostgreSQL tests, typecheck, Vite build and one signed Backstage and Results journey passed. The signed show paid $860 with a 0.8 local loyalty cost. Next combined LW3 calibration.
+
+
+## 2026-12-04 — LW3 match, crowd and career tuning
+
+Parent `38fc453c72dd90c5ee9518b562d7534392eeb1a3`. Ratings keep quarter stars and the execution curve, giving actual match length and room engagement bounded weight across singles, teams and fields. Show flow includes a small opening carryover. Era fit blends with local taste during the announced transition. Medical strain combines physical reserve and match context with the existing base rate, and veteran ageing advances from saved age at the provisional 0.5-season rate. Typecheck, 53 focused unit/PostgreSQL cases and 12 targeted medical/career cases passed, with seven overlapping injury regressions. No migration. Next venue, demand and AI labour market before the combined seasonal pass.
+
+
+## 2026-12-04 — LW3 attendance, venue, labour market and tier candidate
+
+Parent `c7dd0d9308069165b9006c5608a196277126275e`. Demand discounts repeated paid appearances in the same market across a four-week window. Planner and Booking Room forecasts use the same market evidence. AI venue choice compares contribution under typical and soft demand on the booked date. A solvent office may recruit after a single loss if verified runway and forecast room cover the new obligation. Promotion up requires sustained second-half draw. The Global ballroom, independent venue trade, sealed competition, scoped calendar and budget checks passed. No migration. Compare both matched seasons before completing the LW3 checklist.
+
+
+## 2026-12-04 — Combined reporter and AI manager follow-up
+
+Parent `9d793fd1ce3846dc71644525863f0932a8d01499`. Both matched seasons and the signed cash reconciliation passed. The expanded read-only reporter found no managed AI scenes although signed human pairings worked. The AI now creates occasional managed promos from two eligible performers already contracted and booked that night. It gives priority to programme and incident scenes, reuses an eligible existing pairing and retains the three-client limit. Typecheck and 42 focused cases were run, including the same-cast test and canonical segment support. Recheck the two affected season fixtures. No additional migration.
+
+
+## 2026-12-04 — Integrated verification corrections
+
+Parent `507429e61aeeacf7948069a68e14db91fe65fab9`. The observed synthetic casts had presentation of at least 68, so the first AI client threshold was too restrictive. An available guide now needs presentation of 78 and a ten-point advantage over the booked client. The reporter requires positive certified manager impact in each named candidate fixture. The complete local PostgreSQL pass found two stale assumptions. The tag fixture now independently verifies 4.5 preliminary and 4.75 certified stars and still checks title, injuries and identical retry. The annual fixture spreads genuine broadcast and touring evidence across the season and retains an otherwise strong first-half-only promotion at National. The two affected files passed all six PostgreSQL cases. The adjusted AI set passed all 33 focused cases.
+
+
+## 2026-12-04 — Assignment 2 review candidate
+
+Application `dbabc158d912067076166be7c4462e4f62cefcc4`. Both matched final fixtures each passed 52 certified weeks and reconciled 471 event receipts plus ending cash. The revised AI booked 37 stock and 32 realistic managed scenes with positive certified impacts. The signed National and Independent balances and all five receipts reconciled. The signed following and character journey passed in a fresh host after the shared worker exposed a cached relay. The earlier integrated unit suite passed 1,416 tests with 268 gated cases skipped. Exact application typecheck and all 271 PostgreSQL plus four provider-budget cases passed. Migrations 0212–0216 applied twice on disposable fixtures with unchanged historical fingerprints. Measurements, cross-fixture uncertainty, changed economics and ageing are in CALIBRATION. Assignment 2 returns to ChatGPT and the owner in draft #166. No A3 transition, production action or provider allowance change.
+
+## 2026-12-04 — Assignment 2 acceptance resolution
+
+Parent `181850e61e26e26998df4d2c88e3fc070d3453f7` (exact hosted CI run `47329622021` passed all steps after ChatGPT's migration workflow repair). Final application `a97a0cd08d1530d618555b1dd5934876cffe8f12` resolves all six PR #166 review items without adding routine SQL statements or new migrations (still `0212–0216`, next `0217`):
+- **Venues (`src/db/prepare-generated-show-commerce.ts`):** Verified all 31 Global 11k regular shows beat 3,400 cap (`+$3.84m` net contribution delta). Aligned staffed production cost with `show-economics.ts` and capped downside reserve by show scale (`min(2.5% cash, max(2500, 12% typicalGate, 50% bookedHire))`), eliminating oversized low-yield Independent/National arena gambles.
+- **Recruitment (`src/db/manual-contract-offers.ts`, `src/db/ai-market-bids.ts`):** Fixed the budget-formula mismatch that rejected 36/36 AI bids (`ai_expense_room` now includes weighted 4-week certified event contribution and `0.24` cap), gated incumbent bids to `<= 8` weeks before expiry without arranged renewals, added bounded unsigned free-agent (`56`) and women (`32`) pools inside the single shortlist query, fixed external exclusive start timing, and added strictly-affordable competitive packages (`tier-7241`: `12` outside signings, `19` awarded, `10` rejected, `2` revised; `stock-8213`: `2` outside signings).
+- **Careers (`src/db/living-world-career-settlement.ts`):** Excluded `legend:%` from the 96% regular-talent floor after 10-season projection proved Legends masked regular depletion (`607` vs `618`); `regularTalent` now holds `618–620` across 10 seasons (`tier-7241` Year 1 generated `6` prospects).
+- **Curveballs (`src/db/backstage-curveballs.ts`, `src/db/generate-staff-fallback-cards.ts`, `src/domain/backstage-curveballs.ts`):** Scaled sponsor payouts within `0216` bounds (`$600–$7,500`, `16%` deal + `2%` gate) and enabled rational AI selection of both offsite `COMMIT` (excluded from in-house promos, real 1-week unavailability, `+1.25` recognition) and in-house `NEGOTIATE` (`+0.45`) on `MEDIA_APPEARANCE`.
+- **UI & verification (`src/ui/business-desk.css`, 4 new PostgreSQL regressions):** Visual inspection of signed `320/390/430/1280 px` captures caught mid-number currency wrapping in Business four-week KPI tiles at `320/1280 px`; fixed and visually re-verified. Typecheck, `web:release`, `1,416` unit tests (`272` DB-gated skips), full PostgreSQL suite (`260` + `52` tail including `4` new regressions and `4` provider-budget tests, `0` skips), both matched 52-week seasons, 5 signed browser journeys and 8-company SQL benchmark (`4` requests, `808` statements, `471,775` bytes, `0` provider requests) all passed. Next: exact-head CI on pushed handover checkpoint and owner/ChatGPT acceptance on draft PR #166.
+
+
+## 2026-12-04 — A2 accepted; A3 authorised
+
+A2 accepted at `76c4c989ecead2c5072ed92c3d3a92bb8813472a` (application `a97a0cd08d1530d618555b1dd5934876cffe8f12`), exact hosted [47341231563](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47341231563): 232 successful steps, one optional skip, 473 browser passes/24 scoped skips, 1,416 unit passes/272 gated skips, signed journeys and PostgreSQL/provider-budget/year gates passed. ChatGPT reviewed the acceptance source changes and matched evidence; owner authorised progression on 2026-12-04. No deployment or production mutation. Accepted prospective 0.5 ageing candidate for continued development, corrected regular-talent replenishment, evidence-based venue choices, recruitment budget repair and consequential sponsor/media choices. Matched year-end receipts/cash reconciled; eight-company final benchmark 4 requests / 808 statements / 471,775 bytes. A3 begins LW4.1 Ringside no spoilers on cumulative draft #166. This is documentation-only; no application, migration, provider, production or deployment change. Final A3 gate retains selected long runs and matched workload; actual billing/device/private export limitations remain. Poster storage decision gate preserved. Next migration 0217 if necessary.
+
+## 2026-12-04 — LW4.1 Ringside
+
+Parent `f58d085be5abc01eeed677bb31d7688c78effa69`. The recent-show route offers a staged reveal or one-tap full results. It uses the same certified entry renderer as the original report and defers the existing saved-editorial request until full results. Player, World and show scope the device progress. Home and Notifications gate outcome details, while Tape Library still opens the full report and offers replay. Typecheck, release/media build and 64 focused Chromium scenarios passed across the original run and corrected assertion rerun. Signed integration remains pending. No migration. LW4.3 remains open pending the owner’s private storage decision. Next LW4.2.
+
+## 2026-12-04 — A3 player experience integrated checkpoint
+
+Parent `5d36033752859ef1f8f330b8700c461bc77e31d1`. Booking returns to the roster when casting the opponent after a name search, preserves picker focus and gives long cards a direct path to Save and Confirm. Business groups accounts, markets and standing while keeping the authorised routes. Promotion rename now lives in Promoter profile. Talent Development combines Making Stars and Dojo entry points with their original commands. Industry has a compact era disclosure, Relations and an Almanac entry. The Vault draws 12 catalogue cards at a time. The A3 candidate applies the Arena Pulse treatment to dossier choices, the mentor picker, tournament fields and the contract header. The signed sweep identified a 320 px Vault tab overflow and the shared tabs now wrap in a bounded grid.
+
+Typecheck, Vite build, 28 focused PostgreSQL tests, the stock 156-week run and the matched 2/8/13 publication probes passed. The first hosted Ringside checkpoint found four Home rival-context assertions. The integrated code restores the promotion and event identities while keeping unrevealed rating figures behind a player action. The updated four Chromium comparisons passed. The original-main 13-company season and final signed and hosted runs are pending. LW4.3 is open for private storage approval. No schema change.
+
+## 2026-12-04 — A3 integrated candidate and review evidence
+
+The original-main 13-company fixture and the stock eight-company fixture each completed 156 certified weeks. The signed ordinary TV and TV+PPV tests passed with two managers. They verified draft and confirm, authored results, spoiler-free entry, matching certified verdicts in both views, player-specific progress, private cards and explicit operator publication. The signed Making Stars journey certified the mentorship. The matched runs retained 510/808/1,096 statements and four requests per publication. Each booking took one fewer tap and one fewer search entry at the same two talent reads.
+
+Signed iPhone-width Chromium captures found a clipped Vault filter row at 320 px. Filtering now wraps and the 129-entry catalogue test verifies all seven filters fit. HOT TAG's approved art now uses its own thumbnail class within the reaction thread. All 12 approved news thumbnails pass the four-width aspect and crop checks. The unit pass identified a legacy flat-menu expectation after the navigation consolidation. The replacement assertion accounts for all routes and requires contextual routes to stay out of the duplicate menu. Chromium exercises the nested Business and World History paths. The nine navigation unit tests, seven Business/World history scenarios, eight media/news scenarios, five Vault scenarios, typecheck and release build passed after these changes.
+
+The signed captures, calibration data, migration verification and exact hosted result are linked from draft PR #166 and the assignment checklist. Custom PPV upload remains open under the private-storage decision. The A3 schema stays at 0216. The owner and ChatGPT review the draft before any release authorisation. [Calibration](living-world/CALIBRATION.md#a3-integrated-candidate) · [Storage decision](living-world/PPV-POSTER-STORAGE.md)
+
+
+## 2026-12-04 — ChatGPT interim A3 regression correction
+
+Parent `e7c0f921b6808dfe922efe49fe2f3e89a991106d`. Exact hosted run 47353734919 failed four authenticated smoke cases: Collection first collectible y 572/591/596 against 420/590/590 at 320/390/1280; Quick Book expected legacy `Edits not saved` while status now reads `Unsaved changes`. Source-level fix moves owned highlight shelf above full rewards navigation, restores direct World Records link, compacts only Collection hero, retains pagination/entitlement/focus and existing position assertions. Quick Book now asserts `data-state=UNSAVED` and current visible copy, retaining exact no-write-before-save assertion. No simulation/schema change. Local browser execution unavailable in this review; exact hosted verification required. LW4.3 remains awaiting owner storage decision; no provisioning or production changes.
+
+
+## 2026-12-04 — A3 signed Ringside navigation recovery
+
+Parent `2ef3ba9a8a254a8b402c40cf4c1e4d13a4d3ce26`. Hosted 47364357036 passed 482 browser cases with 25 scoped skips, then stopped in Business. Disposable signed reproduction printed the exact timeout at line 169 waiting for After the Bell from Home. The test now proves the tab is absent until the manager opens View full results. Updated Milestone 8 authenticated and cosmetic evidence plus Milestones 10, 16 and 17 where the expected full report followed a standard Ringside entry. Six targeted signed Chromium journeys passed locally with existing gameplay assertions. No application, settlement or migration change in this checkpoint. Next is complete LW4.3 and verify the exact integrated head.
+
+
+## 2026-12-04 — A3 custom PPV posters and final integration
+
+The Show Calendar’s booked PPV edition opens a fit/crop editor. The signed card route optimises vetted JPEG, PNG and WebP inputs into a still WebP at or below 300 KiB, then saves an event-scoped reference. Migration 0217 adds the reservation and cleanup ledger and stores the immutable reference in the certified event. Normal booking, existing skins, fallback artwork and public result permissions continue through a store outage. Owner-initiated cleanup processes bounded batches. The existing 11 serverless entrypoints handle the new actions without changes to World advance or provider budgets. The documented Vercel Hobby setup requires the owner to confirm current usage and connect a private store. Tests use a disposable storage adapter, with external providers disabled. [Storage and operating estimates](living-world/PPV-POSTER-STORAGE.md)
+
+The final gate reuses both passed 156-week replays and matched 2/8/13 publication evidence. The poster change attaches a presentation reference in the existing certification statement and introduces no simulation changes. The draft PR tracks the exact-head checks and signed artifacts. The cumulative disposable schema is 0217 and the next migration is 0218.
+
+## 2026-12-04 — A3 signed poster presentation correction
+
+The four-width certified PPV inspection at `a219e4d6` exposed a faint custom title under the Retro Booker ’02 skin and a fallback hero still taking up space after the custom image loaded. Ringside now gives the custom title explicit contrast, hides the fallback while the image is available and lets whole-image fit use its natural aspect ratio. The signed poster journey captures the displayed image at 320, 390, 430 and 1280 px and verifies that the purchased Inferno poster appears during a store outage. No schema or settlement change. Verify hosted CI on the resulting head.
+
+## 2026-12-04 — A3 complete local signed sweep
+
+The signed World Freshness route still looked for the old Finances button on Business overview. It now opens the Finances & Accounts link and still proves the same-document transition, one revision probe and one business read, warm-cache reuse, protected unsaved edits, cross-owner denial and zero idle requests. Behind the Curtain now waits for the travel decision’s committed response before the other manager challenges an unrelated availability restriction. The test still requires its original rejected booking response and the certified fine and faction consequences. All 25 signed invocations passed locally across disposable migrated PostgreSQL fixtures. This checkpoint changes the two tests and documentation. Rebuild and Genesis checks must confirm the same final head.
+
+## 2026-12-04 — A3 hosted migration step correction
+
+Exact rebuild run 47376165526 passed 482 browser cases with 26 scoped skips and passed the unit suite. The new 0217 step then halted with `fe_sendauth: no password supplied`. Add the existing disposable `PGPASSWORD` setting at the step boundary and retain both migration executions. Both TCP applications succeeded locally using the same test credential arrangement. The signed, PostgreSQL and 52-week gates require the new exact hosted rerun. No application or schema change in this checkpoint.
+
+## 2026-12-04 — A3 deterministic venue-reserve fixture
+
+A local full PostgreSQL sweep passed 274 cases and failed the venue-reserve regression when the fixture deleted another generated show’s booked venue. Removing the peer alone showed a second sensitivity, where a randomly chosen market could make the larger arena a rational upgrade. The regression now gives the same cash-rich Independent a single original 1,100-seat home venue, then adds the same 11,000-seat, $46,000 arena after scheduling. The published downside policy and strict original venue assertion remain intact. Fifteen independent focused runs passed. No application or settlement change. Retain the earlier 156-week and matched workload evidence.
+
+## 2026-12-04 — A3 hosted mobile capture timing
+
+Run 47378836033 passed both 0217 executions and the first eight signed invocations. At 430 px, the Mobile Foundations artifact contains the readiness capture and ends before Contract Back. The test had waited for the loading header, which is rebuilt when signed payroll arrives. Wait for the payroll content before measuring the live Back control. The local signed capture passed with every existing reachability, safe-area, reorder and provider assertion. The fresh full local PostgreSQL run also passed 275 cases and four Groq budget checks, with a separate passing mixed Programme and 52-week AI check. This checkpoint changes the mobile test and handover only.

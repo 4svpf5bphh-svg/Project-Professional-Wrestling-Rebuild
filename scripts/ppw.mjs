@@ -26,7 +26,7 @@ export function childEnv(source,kind){
   env.NPM_CONFIG_USERCONFIG=process.platform==='win32'?'NUL':'/dev/null';
   if(kind==='postgres'){
     env.PPW_NEON_TEST_URL=disposableUrl(source.PPW_NEON_TEST_URL,kind);
-    for(const key of ['PPW_BALANCE_SEED','PPW_BALANCE_WEEKS','PPW_BALANCE_COMPANIES','PPW_BALANCE_GENESIS','PPW_BALANCE_OVERNESS'])
+    for(const key of ['PPW_BALANCE_SEED','PPW_BALANCE_WEEKS','PPW_BALANCE_COMPANIES','PPW_BALANCE_GENESIS','PPW_BALANCE_OVERNESS','PPW_BALANCE_FOUNDATIONS'])
       if(source[key]!==undefined)env[key]=source[key];
   }
   if(kind==='signed'){

@@ -23,14 +23,20 @@ test("Admin is a private route protected by the host",()=>{
  assert.equal(readHostSection("#/admin?token=secret"),"home");
 });
 
-test("direct tabs and More reach every desk, including back- and forward-compatible routes",async()=>{
+test("direct tabs, More and workspace routes account for every desk",async()=>{
  const {HOST_PRIMARY_NAV,HOST_MORE_GROUPS,navTabForSection}=await import("../src/web/host-navigation.js");
  assert.deepEqual(HOST_PRIMARY_NAV.map(tab=>[tab.label,tab.landing]),[
   ["Home","home"],["Book","book"],["Roster","roster"],["World","industry"],
  ]);
  const destinations=HOST_MORE_GROUPS.flatMap(group=>group.destinations.map(([section])=>section));
  assert.equal(destinations.length,new Set(destinations).size);
- assert.deepEqual(new Set([...destinations,...HOST_PRIMARY_NAV.map(tab=>tab.landing),"card"]),
+ const workspaceRoutes=["business-activity","business-events","business-territories",
+  "hall-of-fame","annual-awards","world-moments"] as const;
+ for(const route of workspaceRoutes){
+  assert.ok(!destinations.includes(route));
+  assert.equal(readHostSection(hostSectionHash(route)),route);
+ }
+ assert.deepEqual(new Set([...destinations,...HOST_PRIMARY_NAV.map(tab=>tab.landing),"card",...workspaceRoutes]),
   new Set(HOST_SECTIONS.map(section=>section.id).filter(id=>id!=="showtime")));
  // Showtime remains addressable solely for authorised legacy bookmarks.
  assert.equal(readHostSection("#/showtime"),"showtime");

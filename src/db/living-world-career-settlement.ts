@@ -9,6 +9,7 @@ import {authoredPersonaForPerson} from "../domain/generated-prospect-identity.js
 import {originalGeneratedProspect,prospectRingNameChoices} from "../domain/generated-prospect.js";
 import {publishRetiredStaffCandidates} from "./retired-staff-succession.js";
 import {DeterministicRng,deterministicSeedFromText} from "../simulation/legacy/rng.js";
+import {crowdMomentumSql} from "./crowd-following.js";
 type Row={person_id:string;name:string;status:CareerStatus;career_stage:CareerStage|null;
  biological_age:number|null;career_experience:number|null;
  development_aptitude:number|null;wear:number|null;
@@ -77,7 +78,8 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
  const saved:{
   person_id:string;before_age:number;age:number;experience:number;
   career_stage:CareerStage;ring:number;craft:number;safety:number;
-  stamina:number;presentation:number;recognition_boost?:number;retire:boolean;from_stage:CareerStage
+  stamina:number;presentation:number;recognition_boost?:number;
+  retire:boolean;from_stage:CareerStage
  }[]=[];
  let missingOriginal=0;
  for(const p of people){
@@ -115,13 +117,28 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
  }
  if(saved.length){
   const updated=await tx.query<{count:number}>(`
-   WITH changed AS (
+   WITH movement AS (
+    SELECT fan.person_id,greatest(0,max(${crowdMomentumSql("fan")}))+
+     least(0,min(${crowdMomentumSql("fan")})) AS momentum
+    FROM ppw_crowd_following fan WHERE fan.world_id=$1 AND fan.week_index=$3 GROUP BY fan.person_id
+   ), commercial_form AS (
+    SELECT item.seller->>'personId' AS person_id,
+     least(1,sqrt(sum((item.seller->>'amount')::bigint)::float8)/150) AS leverage
+    FROM ppw_ledger_events e CROSS JOIN LATERAL jsonb_array_elements(e.payload->'merchandiseSellers') item(seller)
+    WHERE e.world_id=$1 AND e.year=$4 AND e.week=$5
+     AND e.event_type IN ('SHOW_EVENT_ECONOMICS','PROMOTION_RECURRING_FINANCES')
+    GROUP BY item.seller->>'personId'
+   ), changed AS (
    UPDATE ppw_people p SET biological_age=x.age,
     career_experience=x.experience,career_stage=x.career_stage,
     in_ring_quality=x.ring,match_craft=x.craft,safety=x.safety,
     stamina=x.stamina,presentation=x.presentation,
     recognition=CASE WHEN x.recognition_boost IS NULL THEN p.recognition
      ELSE least(100,p.recognition+x.recognition_boost) END,
+    momentum=CASE WHEN m.momentum IS NULL OR p.momentum IS NULL THEN p.momentum
+     ELSE greatest(0,least(100,p.momentum+m.momentum)) END,
+    merchandise_leverage=CASE WHEN p.merchandise_leverage IS NULL AND sold.leverage IS NULL THEN NULL
+     ELSE least(1,coalesce(p.merchandise_leverage,0)*.72+coalesce(sold.leverage,0)*.28) END,
     status=CASE WHEN x.retire THEN 'RETIRED' ELSE p.status END,
     fatigue=CASE WHEN x.retire THEN 0 ELSE p.fatigue END
    FROM jsonb_to_recordset($2::jsonb) x(
@@ -129,11 +146,13 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
     experience double precision,career_stage text,ring double precision,
     craft double precision,safety double precision,stamina double precision,
     presentation double precision,recognition_boost double precision,retire boolean)
+   LEFT JOIN movement m ON m.person_id=x.person_id
+   LEFT JOIN commercial_form sold ON sold.person_id=x.person_id
    WHERE p.world_id=$1 AND p.person_id=x.person_id
     AND p.status<>'RETIRED' AND p.biological_age=x.before_age
    RETURNING 1)
    SELECT count(*)::integer AS count FROM changed`,
-   [worldId,JSON.stringify(saved.map(({from_stage,...change})=>change))]);
+   [worldId,JSON.stringify(saved.map(({from_stage,...change})=>change)),weekIndex,year,week]);
   if(updated[0]?.count!==saved.length)throw new Error("Career baseline changed during World settlement");
   const stage=saved.filter(x=>x.from_stage!==x.career_stage);
   if(stage.length)await tx.query(`
@@ -223,14 +242,14 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
  // has the exact original target on its World row.
  if(target!==null){
   const alive=people.length-retired.length;
+  const activeLegends=people.filter(p=>p.person_id.startsWith("legend:")).length-
+   retired.filter(personId=>personId.startsWith("legend:")).length;
+  const regularTalent=alive-activeLegends;
   const floor=Math.ceil(target*.96);
-  if(alive<floor)generated=Math.min(2,target-alive);
-  // The seasonal reserve belongs to the regular talent pool. Legends
-  // enter through their existing, separately bounded unlock schedule.
+  // The population floor and seasonal reserve both belong to the regular
+  // talent pool; Legends enter through their separate unlock schedule.
+  if(regularTalent<floor)generated=Math.min(2,target-regularTalent);
   else if(week===52){
-   const activeLegends=people.filter(p=>p.person_id.startsWith("legend:")).length-
-    retired.filter(personId=>personId.startsWith("legend:")).length;
-   const regularTalent=alive-activeLegends;
    generated=Math.max(0,Math.min(2,target+8-regularTalent));
    annualIntake=generated>0;
   }

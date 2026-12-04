@@ -265,7 +265,7 @@ export async function mountTournamentDesk(root:HTMLElement,
  const form=el("section","ppw-tournament-create");
  form.append(el("h2","","Create a tournament"));
  const name=document.createElement("input");
- name.type="text";name.maxLength=64;name.placeholder="Tournament name";
+ name.type="text";name.maxLength=64;name.placeholder="Tournament name";name.className="ppw-tournament-name";
  name.setAttribute("aria-label","Tournament name");
  const fields=el("div","ppw-tournament-seeds");
  const error=el("p","ppw-alert");

@@ -211,13 +211,21 @@ html[data-ppw-screen] body .ppw-bottom-navigation.ppw-dock-compact:not(:focus-wi
 html[data-ppw-screen] body .ppw-bottom-navigation.ppw-dock-compact:focus-within{height:67px}
 html[data-ppw-screen=backstage] body{background:#0b1724!important}
 
-.v22-home .ppw-home-recovery {
- padding: 1rem;
+#game .ppw-home[data-office].v22-home .ppw-home-recovery { padding:0 12px; }
+.v22-home .ppw-home-recovery > summary {
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;column-gap:12px;
+ min-height:54px;padding:6px 2px;box-sizing:border-box;cursor:pointer;list-style:none;
+ color:#edf6ff;font-size:14px;line-height:1.35;
 }
-.v22-home .ppw-home-recovery summary {
- cursor: pointer;
- min-height: 2.75rem;
+.v22-home .ppw-home-recovery > summary::-webkit-details-marker { display:none; }
+.v22-home .ppw-home-recovery > summary::after {
+ content:"";grid-column:2;grid-row:1/3;align-self:center;
+ width:8px;height:8px;border:solid #a6ddeb;border-width:0 2px 2px 0;
+ transform:rotate(45deg);margin-inline-end:4px;margin-block-end:4px;
 }
+.v22-home .ppw-home-recovery[open] > summary::after { transform:rotate(225deg);margin-block-end:0; }
+.v22-home .ppw-home-recovery > summary > small { color:#adc9dc;font-size:12px; }
+.v22-home .ppw-home-recovery > summary:focus-visible { outline:2px solid #90d6ff;outline-offset:1px; }
 .v22-home .ppw-home-recovery-row {
  display: grid;
  grid-template-columns: minmax(0, 1fr);
@@ -240,9 +248,19 @@ html[data-ppw-screen=backstage] body{background:#0b1724!important}
 .ppw-weekly-recap .ppw-recap-show button { padding-inline:0; }
 .ppw-weekly-recap .ppw-recap-action { margin-top:8px; padding:0 12px; }
 .ppw-weekly-recap footer { justify-content:space-between; text-align:center; font-size:12px; }
+.ppw-home-show-updates>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;color:#a9e2ed;cursor:pointer;font-weight:700}
+.ppw-home-show-updates>summary::before{content:"+";color:#ebca87}
+.ppw-home-show-updates[open]>summary::before{content:"−"}
+.ppw-home-show-updates>summary:focus-visible{outline:2px solid #ebca87;outline-offset:-2px;border-radius:6px}
 
 #game .ppw-home[data-office].v22-home .list .ppw-home-contract-approach {
  background:linear-gradient(135deg,#283140,#102435);border-inline-start:3px solid #f1c879;
 }
 #game .ppw-home[data-office].v22-home .list .ppw-home-contract-approach .ico { color:#ffda8a }
 #game .ppw-home[data-office].v22-home .list .ppw-home-contract-approach .copy { min-inline-size:0;overflow-wrap:anywhere }
+
+@media(max-width:430px){
+ #game .ppw-home[data-office].v22-home .hero:after{
+  background:linear-gradient(90deg,#0a182671 34%,#0a182633 66%,transparent 92%)
+ }
+}

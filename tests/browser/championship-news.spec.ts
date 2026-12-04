@@ -24,6 +24,7 @@ test("iPhone publishes only verified championship history and links to the title
  });
  await page.goto("/#/home");
  await expect(page.locator(".ppw-home-updates")).toBeVisible();
+ await page.getByText("Reveal post-show updates",{exact:true}).click();
  await expect(page.getByRole("heading",{name:"New champions"})).toBeVisible();
  await expect(page.getByText("Alice won World Championship")).toBeVisible();
  await expect(page.getByRole("button",{name:/Next Show/})).toBeVisible();
@@ -32,6 +33,7 @@ test("iPhone publishes only verified championship history and links to the title
  await expect(page).toHaveURL(/#\/championships$/);
  await expect(page.getByText("Championships").first()).toBeVisible();
  await expect.poll(()=>methods.filter(x=>x==="championships").length).toBe(1);
+ await expect(page.locator(".ppw-title-summary")).toHaveText("0 of 0 championships · 0 active");
 });
 test("iPhone clears confirmed title and business news but never the unprepared show",async({page})=>{
  await page.setViewportSize({width:390,height:844});
@@ -53,6 +55,7 @@ test("iPhone clears confirmed title and business news but never the unprepared s
  });
  await page.goto("/#/home");
  await expect(page.locator(".ppw-home-updates")).toBeVisible();
+ await page.getByText("Reveal post-show updates",{exact:true}).click();
  await expect(page.getByText("Alice won World Championship")).toBeVisible();
  await expect(page.getByRole("button",{name:/Finish your booking card/})).toBeVisible();
  await page.getByRole("button",{name:"Clear all resolved updates"}).click();

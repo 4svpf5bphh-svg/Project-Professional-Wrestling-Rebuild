@@ -17,6 +17,7 @@ export interface OfferTerms {
 export interface PersonEconomics {
  recognition:number;popularity:number;inRingQuality:number;matchCraft:number;
  presentation:number;stamina:number;fatigue:number;careerStage:Stage;weeklyServiceCapacity?:number|null;
+ merchandiseLeverage?:number|null;
  morale:number; priorities:Record<"money"|"role"|"prestige"|"schedule"|"loyalty"|"exposure",number>;
 }
 export interface ExistingCommitment {
@@ -78,6 +79,9 @@ function priceRecordedMarketEvidence(p:MarketValueEvidence):number{
 export function marketWeeklyValue(p:PersonEconomics):number {
  requireEconomics(p);
  return priceRecordedMarketEvidence(p);
+}
+export function merchandiseAskingPremium(leverage:number|null|undefined):number{
+ return Math.min(1,Math.max(0,leverage??0))*.06;
 }
 /** The exclusive contract floor is a hard validation rule, not a prediction
  * of whether the wrestler will like or accept an offer. Public market values
@@ -181,7 +185,7 @@ export function offerUtility(p:PersonEconomics,t:OfferTerms,context:{
  personality?:WrestlerPersonality;personId?:string;
 }):number{
  requireEconomics(p);
- const market=Math.max(1,marketWeeklyValue(p));
+ const market=Math.max(1,marketWeeklyValue(p)*(1+merchandiseAskingPremium(p.merchandiseLeverage)));
  const equivalent=t.weeklyGuarantee+t.signingBonus/t.termWeeks
  +(t.family==="EXCLUSIVE"?0:t.appearanceFee*t.dateEntitlement/t.termWeeks);
  const money=Math.max(0,Math.min(100,50+((equivalent-market*.7)/market)*65));

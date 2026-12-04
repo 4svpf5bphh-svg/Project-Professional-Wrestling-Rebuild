@@ -242,7 +242,7 @@ export async function settleLivingPromotionSurvival(
 type AnnualRow={promotion_id:string;tier:PromotionTier;financial_distress:Distress;
  media_reach:number;markets:unknown;show_performance:string|number|null;
  completed:number;certified_markets:string[]|null;
- live_weeks:number;tv_weeks:number;repeat_live_markets:number};
+ live_weeks:number;tv_weeks:number;late_live_weeks:number;late_tv_weeks:number;repeat_live_markets:number};
 const expansionEvidence=JSON.stringify(Object.entries(annualExpansionTargets)
  .map(([tier,{attendance,tvRating}])=>({tier,attendance,tv_rating:tvRating})));
 export async function settleAnnualPromotionScale(
@@ -278,7 +278,9 @@ export async function settleAnnualPromotionScale(
   SELECT promotion_id,count(*)::integer AS completed,avg(performance) AS show_performance,
    array_agg(DISTINCT market_id) FILTER(WHERE market_id IS NOT NULL) AS certified_markets,
    count(DISTINCT week) FILTER(WHERE paid_draw)::integer AS live_weeks,
-   count(DISTINCT week) FILTER(WHERE tv_draw)::integer AS tv_weeks
+   count(DISTINCT week) FILTER(WHERE tv_draw)::integer AS tv_weeks,
+   count(DISTINCT week) FILTER(WHERE paid_draw AND week>26)::integer AS late_live_weeks,
+   count(DISTINCT week) FILTER(WHERE tv_draw AND week>26)::integer AS late_tv_weeks
   FROM season GROUP BY promotion_id
  ), touring AS (
   SELECT promotion_id,count(*)::integer AS markets FROM (
@@ -289,6 +291,7 @@ export async function settleAnnualPromotionScale(
  SELECT p.promotion_id,p.tier,p.financial_distress,p.media_reach,
   locals.markets,events.show_performance,events.certified_markets,coalesce(events.completed,0) AS completed,
   coalesce(events.live_weeks,0) AS live_weeks,coalesce(events.tv_weeks,0) AS tv_weeks,
+  coalesce(events.late_live_weeks,0) AS late_live_weeks,coalesce(events.late_tv_weeks,0) AS late_tv_weeks,
   coalesce(touring.markets,0) AS repeat_live_markets
  FROM ppw_promotions p LEFT JOIN locals ON locals.promotion_id=p.promotion_id
  LEFT JOIN events ON events.promotion_id=p.promotion_id
@@ -312,7 +315,8 @@ export async function settleAnnualPromotionScale(
   const markets=new Set(x.certified_markets??[]);
   const expansionScore=originalPromotionScaleScore({...evidence,
    localMarkets:local.map(m=>({...m,certifiedShow:markets.has(m.marketId)}))});
-  const audience={liveWeeks:x.live_weeks,tvWeeks:x.tv_weeks,repeatLiveMarkets:x.repeat_live_markets};
+  const audience={liveWeeks:x.live_weeks,tvWeeks:x.tv_weeks,repeatLiveMarkets:x.repeat_live_markets,
+   lateLiveWeeks:x.late_live_weeks,lateTvWeeks:x.late_tv_weeks};
   const next=sustainableAnnualTier(x.tier,score,x.financial_distress,expansionScore,audience);
   return [{promotion_id:x.promotion_id,from_tier:x.tier,to_tier:next,
    score,expansionScore,audience,cadence:{GLOBAL:1,NATIONAL:1,RISING:2,INDEPENDENT:2,LOCAL:3}[next]}];

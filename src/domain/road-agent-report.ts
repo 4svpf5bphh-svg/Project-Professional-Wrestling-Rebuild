@@ -164,8 +164,10 @@ export function deriveRoadAgentReport(receipt:CompletedShowReceipt,
   bestCrowd>=75?"A show to build on":"A few notes before next week";
  const audience=matches.find(({m})=>m.audienceReaction&&
   ["FAMILIAR","ESCALATION","UNDERDOG","HEEL_HEAT","TIRED_CROWD","FLAT_MAIN_EVENT"].includes(m.audienceReaction.reason));
- const next=audience&&!injuries&&!ranLong&&!poorExecution?
-  boutName(audience.m.position)+". "+audienceResponseNote(audience.m.audienceReaction!):recommendation;
+ const pushback=matches.find(({m})=>m.audienceReaction?.performers?.some(p=>p.kind==="PUSHBACK"));
+ const next=injuries||ranLong||poorExecution?recommendation:
+  pushback?boutName(pushback.m.position)+". The crowd resisted the push. Try a smaller spotlight or give the audience a clearer reason to get behind the act.":
+  audience?boutName(audience.m.position)+". "+audienceResponseNote(audience.m.audienceReaction!):recommendation;
  return {reporter,staffId:agent?.staffId??null,
   headline,praise,concern,recommendation:next+parting,
   strongestMatchId:best?.m.matchId??null,reviewedMatches:matches.length};

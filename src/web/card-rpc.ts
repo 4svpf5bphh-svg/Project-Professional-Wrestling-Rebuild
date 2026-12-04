@@ -1,4 +1,5 @@
 import {readRivalryLedger} from "../db/rivalry-ledger.js";
+import {assignCharacterManager,readCharacterManagerOptions} from "../db/character-managers.js";
 import {TOURNAMENT_FORMATS,type TournamentFormat} from "../domain/tournament-bracket.js";
 import {readSharedSupershow,changeSharedSupershow,sharedVenueChoices,sharedTitleChoices} from "../db/shared-supershow.js";
 import {readStrategicMedia,submitMediaPlay} from "../db/strategic-media.js";
@@ -146,6 +147,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  }
  if(method==="wrestlerProfile")return wrestlerProfileAsActor(context,
   worldId,promotionId,id("personId"));
+ if(method==="characterManagerOptions")return readCharacterManagerOptions(context.pool,{...partnerScope,personId:id("personId")});
  if(method==="wrestlerCareer")return wrestlerCareerAsActor(context,
   worldId,promotionId,id("personId"));
  if(method==="programmes")return programmeWorkspaceAsActor(context,worldId,promotionId);
@@ -169,7 +171,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="markBackstageWorldRead")return markBackstageWorldMailReadAsActor(context,
   worldId,promotionId,id("mailId"));
  if(method==="respondBackstageCurveball"){
-  if(p.decision!=="COMMIT"&&p.decision!=="PASS")throw new Error("Invalid curveball reply");
+  if(p.decision!=="COMMIT"&&p.decision!=="PASS"&&p.decision!=="NEGOTIATE")throw new Error("Invalid curveball reply");
   if(!Number.isSafeInteger(p.expectedRevision)||Number(p.expectedRevision)<0)
    throw new Error("Invalid World revision");
   return replyToBackstageCurveballAsActor(context,{worldId,promotionId,mailId:id("mailId"),
@@ -324,6 +326,8 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
    personId:id("personId"),action,approach:isCareerApproach(p.approach)?p.approach:undefined,
    mentorId:p.mentorId===undefined?undefined:id("mentorId")});
  }
+ if(method==="assignCharacterManager")return assignCharacterManager(context.pool,{...partnerScope,
+  personId:id("personId"),managerId:p.managerId===null?null:id("managerId"),requestId,expectedRevision});
  if(method==="saveWrestlerRepertoire"){
   if(!Array.isArray(p.signatureMoves)||!Array.isArray(p.finishingMoves))
    throw new Error("Invalid wrestler move lists");

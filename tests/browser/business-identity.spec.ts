@@ -8,7 +8,10 @@ const session={worldId:"world",playerId:"owner",csrfToken:"opaque",overview,
 test("iPhone Business retains authentic home market, broadcast reach and no-fetch report tabs",async({page})=>{
  await page.setViewportSize({width:390,height:844});
  const methods:string[]=[];
- await page.route("**/api/session",route=>route.fulfill({json:session}));
+ await page.route("**/api/session*",route=>route.fulfill({json:
+  new URL(route.request().url()).searchParams.get("view")==="revision"?
+   {worldId:"world",playerId:"owner",promotionId:"local",year:1,week:5,revision:4}:session
+ }));
  await page.route("**/api/card",route=>{
   const req=route.request().postDataJSON() as {method:string};
   methods.push(req.method);
@@ -78,14 +81,19 @@ test("iPhone Business retains authentic home market, broadcast reach and no-fetc
  await expect(page.getByText("78 / 100")).toBeVisible();
  await expect(page.getByText("74 / 100")).toBeVisible();
  await expect(page.getByText(/first annual review has not taken place/)).toBeVisible();
- await page.getByRole("button",{name:"← Business"}).click();
- await page.goto("/#/business-activity");
+ const workspaces=page.getByRole("navigation",{name:"Business workspaces"});
+ await workspaces.getByRole("button",{name:"Finances & Accounts",exact:true}).click();
+ await workspaces.getByRole("button",{name:"Activity",exact:true}).click();
+ await expect(page).toHaveURL(/#\/business-activity$/);
  await expect(page.getByRole("heading",{name:"Four-week activity"})).toBeVisible();
  await expect(page.getByText("Ticket sales")).toHaveCount(2);
  await expect(page.getByText("Venue hire")).toBeVisible();
  await expect(page.getByText("Ticket sales · Y1 W5",{exact:true})).toBeVisible();
- await page.getByRole("button",{name:"← Business"}).click();
- await page.goto("/#/business-territories");
+ await workspaces.getByRole("button",{name:"Events",exact:true}).click();
+ await expect(page).toHaveURL(/#\/business-events$/);
+ await workspaces.getByRole("button",{name:"Deals & Markets",exact:true}).click();
+ await workspaces.getByRole("button",{name:"Territories",exact:true}).click();
+ await expect(page).toHaveURL(/#\/business-territories$/);
  await expect(page.getByRole("heading",{name:"Your markets"})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Territory 0 · Home market"})).toBeVisible();
  await page.getByRole("button",{name:"← Business"}).click();

@@ -193,7 +193,9 @@ for(const scenario of ["ai-wins","delegation-retains","manual-retains","delegati
      await addPromotion(tx,world,{id,name:id,tier:"NATIONAL"});
     }
     await tx.query(`UPDATE ppw_promotions SET cash=3500000,media_reach=80,management_mode='AI',
-     last_weekly_net=20000,ai_risk_tolerance=55,ai_match_quality_preference=55,ai_star_preference=85,
+     last_weekly_net=CASE WHEN promotion_id='recruiter' THEN -20000 ELSE 20000 END,
+     runway_weeks=CASE WHEN promotion_id='overextended' THEN 19 ELSE NULL END,
+     ai_risk_tolerance=55,ai_match_quality_preference=55,ai_star_preference=85,
      financial_distress='HEALTHY',weekly_fixed_overhead=160000,weekly_sponsor_income=30000,
      weekly_media_income=CASE WHEN promotion_id='overextended' THEN 142000 ELSE 325000 END
      WHERE world_id=$1`,[world]);
@@ -294,3 +296,120 @@ for(const scenario of ["ai-wins","delegation-retains","manual-retains","delegati
   }
  });
 }
+
+test("AI signs outside free agents on event-supported budgets, skips far-off incumbents, renews expiring talent and stays order-independent",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const {queueAiMarketBids}=await import("../src/db/ai-market-bids.js");
+ const world="lw3-recruit-proof-"+randomUUID(),db=postgresPool(url!,4);
+ const query=<T extends Record<string,unknown>>(sql:string,params:unknown[]=[world])=>
+  withWorldTransaction(db.pool,tx=>tx.query<T>(sql,params));
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:world,name:"AI recruitment proof",seed:7241,rulesetVersion:"test"});
+   await tx.query("UPDATE ppw_worlds SET year=1,week=9,phase='OPEN' WHERE world_id=$1",[world]);
+   await tx.query(`INSERT INTO ppw_markets(world_id,market_id,name,audience_potential,wrestling_interest,spending_index)
+    VALUES($1,'m0','Market 0',70,75,100)`,[world]);
+   for(const [id,tier,reach] of [["indy","INDEPENDENT",25],["rival","RISING",45],["home","NATIONAL",75]] as const){
+    await addPromotion(tx,world,{id,name:id,tier});
+    await tx.query(`UPDATE ppw_promotions SET management_mode='AI',financial_distress='HEALTHY',
+     cash=600000,media_reach=$3,home_market_id='m0',last_weekly_net=12000,
+     weekly_fixed_overhead=12000,weekly_media_income=4000,weekly_sponsor_income=2000,
+     ai_risk_tolerance=50,ai_match_quality_preference=80,ai_star_preference=60
+     WHERE world_id=$1 AND promotion_id=$2`,[world,id,reach]);
+   }
+   for(const pid of ["indy","rival","home"]){
+    for(let w=5;w<=9;w++){
+     const showId=`${pid}-w${w}`;
+     await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status)
+      VALUES($1,$2,$3,1,$4,'SUBMITTED')`,[world,showId,pid,w]);
+     await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+      VALUES($1,$2,$3,1,$4,$3,72,'{}'::jsonb,repeat('a',64))`,[world,pid,showId,w]);
+     await tx.query(`INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,attendance,expected_demand,
+      gate_revenue,venue_cost,production_cost,travel_cost,appearance_fees,total_cost,net_result,incremental_cash)
+      VALUES($1,$2,$3,1,$4,1500,1500,70000,3500,25000,0,2000,30500,39500,41500)`,[world,showId,pid,w]);
+    }
+   }
+   const prio='{"money":40,"role":25,"prestige":10,"schedule":15,"loyalty":5,"exposure":5}';
+   await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,status,career_stage,booking_division,
+    recognition,popularity,in_ring_quality,match_craft,presentation,stamina,fatigue,morale,contract_priorities)
+    VALUES
+     ($1,'free-prospect','Alex Prospect','ACTIVE','PROSPECT','WOMEN',28,32,76,78,70,85,0,80,$2::jsonb),
+     ($1,'far-incumbent','Steady Veteran','ACTIVE','PRIME','MEN',75,78,80,82,80,85,0,80,$2::jsonb),
+     ($1,'expiring-star','Expiring Star','ACTIVE','PRIME','MEN',78,80,84,84,82,85,0,80,$2::jsonb),
+     ($1,'poach-target','Locked Star','ACTIVE','PRIME','MEN',85,88,88,88,88,85,0,80,'{"money":35,"role":20,"prestige":25,"schedule":10,"loyalty":5,"exposure":5}'::jsonb)`,
+    [world,prio]);
+   await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,promotion_id,person_id,family,status,
+    start_week_index,expires_week_index,date_entitlement,remaining_dates,weekly_guarantee,appearance_fee,role_expectation,creative_control)
+    VALUES
+     ($1,'c-far','indy','far-incumbent','LIMITED_NON_EXCLUSIVE','SIGNED',0,34,12,10,500,500,'FEATURED','NONE'),
+     ($1,'c-exp','home','expiring-star','EXCLUSIVE','SIGNED',0,12,13,NULL,4000,0,'MAIN_EVENT','NONE'),
+     ($1,'c-poach','home','poach-target','EXCLUSIVE','SIGNED',0,11,12,NULL,7000,0,'MAIN_EVENT','CONSULTATION')`,[world]);
+  });
+  const queued=await withWorldTransaction(db.pool,tx=>queueAiMarketBids(tx,world,7,"7241"));
+  assert.ok(queued>=2,"Event-funded AI clubs must queue offers");
+  const offers=await query<{promotion_id:string;person_id:string;source_contract_id:string|null}>(`
+   SELECT promotion_id,person_id,source_contract_id FROM ppw_contract_offers WHERE world_id=$1 ORDER BY promotion_id,person_id`);
+  assert.ok(!offers.some(o=>o.promotion_id==="indy"&&o.person_id==="far-incumbent"),
+   "AI must not burn a market bid on an incumbent with 25 weeks remaining");
+  assert.ok(offers.some(o=>o.promotion_id==="indy"&&o.person_id==="free-prospect"&&o.source_contract_id===null),
+   "Independent AI must target the affordable outside free agent");
+  await query("UPDATE ppw_worlds SET phase='RESOLVING' WHERE world_id=$1");
+  let settled=await settlePendingWorldContracts(db.pool,{worldId:world,year:1,week:9,resolutionId:"r-1"});
+  if(settled.accepted===0){
+   await query("UPDATE ppw_worlds SET week=10,phase='RESOLVING' WHERE world_id=$1");
+   settled=await settlePendingWorldContracts(db.pool,{worldId:world,year:1,week:10,resolutionId:"r-2"});
+  }
+  const offerStates=await query<{promotion_id:string;person_id:string;status:string;rejection_reason:string|null;resolved_utility:number|null}>(`
+   SELECT promotion_id,person_id,status,rejection_reason,resolved_utility FROM ppw_contract_offers WHERE world_id=$1 ORDER BY promotion_id,person_id`);
+  assert.ok(settled.accepted>=1,"Event-funded AI bid must be accepted at settlement: "+JSON.stringify(offerStates));
+  const signedOutside=await query<{promotion_id:string;person_id:string;start_week_index:number}>(`
+   SELECT promotion_id,person_id,start_week_index FROM ppw_contracts
+   WHERE world_id=$1 AND person_id='free-prospect' AND status='SIGNED' ORDER BY promotion_id`);
+  assert.ok(signedOutside.some(c=>c.promotion_id==="indy"&&c.start_week_index<=10),
+   "Independent AI must sign the outside free agent for immediate availability: "+JSON.stringify(signedOutside));
+  const runOrder=async(first:"indy"|"rival")=>{
+   const w2="lw3-order-"+first+"-"+randomUUID();
+   try{
+    await withWorldTransaction(db.pool,async tx=>{
+     await createWorld(tx,{id:w2,name:"Order test",seed:515,rulesetVersion:"test"});
+     await tx.query("UPDATE ppw_worlds SET year=1,week=4,phase='RESOLVING' WHERE world_id=$1",[w2]);
+     for(const id of ["indy","rival"]){
+      await addPromotion(tx,w2,{id,name:id,tier:"RISING"});
+      await tx.query(`UPDATE ppw_promotions SET cash=500000,media_reach=50,management_mode='AI',
+       financial_distress='HEALTHY',weekly_media_income=60000,weekly_sponsor_income=5000,weekly_fixed_overhead=10000
+       WHERE world_id=$1 AND promotion_id=$2`,[w2,id]);
+     }
+     await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,status,career_stage,booking_division,
+      recognition,popularity,in_ring_quality,match_craft,presentation,stamina,fatigue,morale,contract_priorities)
+      VALUES($1,'contested','Contested Star','ACTIVE','PRIME','MEN',60,65,75,75,75,85,0,80,
+       '{"money":40,"role":20,"prestige":15,"schedule":10,"loyalty":5,"exposure":10}'::jsonb)`,[w2]);
+     const terms={family:"EXCLUSIVE",roleExpectation:"MAIN_EVENT",creativeControl:"NONE",
+      startWeekIndex:4,termWeeks:26,dateEntitlement:26,weeklyGuarantee:6000,appearanceFee:0,signingBonus:0};
+     const order=first==="indy"?["indy","rival"]:["rival","indy"];
+     for(const pid of order){
+      await tx.query(`INSERT INTO ppw_contract_offers(world_id,offer_id,person_id,promotion_id,submitted_week_index,terms,ai_bid,final_week_index)
+       VALUES($1,$2,'contested',$3,3,$4::jsonb,true,3)`,[w2,"bid-"+pid,pid,JSON.stringify(terms)]);
+     }
+    });
+    await settlePendingWorldContracts(db.pool,{worldId:w2,year:1,week:4,resolutionId:"ord"});
+    const [winner]=await withWorldTransaction(db.pool,tx=>tx.query<{promotion_id:string}>(
+     "SELECT promotion_id FROM ppw_contracts WHERE world_id=$1 AND person_id='contested' AND status='SIGNED'",[w2]));
+    return winner?.promotion_id??null;
+   }finally{
+    await withWorldTransaction(db.pool,async tx=>{
+     for(const t of ["ppw_ledger_events","ppw_command_receipts","ppw_contract_offers","ppw_contracts","ppw_people","ppw_promotions","ppw_worlds"])
+      await tx.query(`DELETE FROM ${t} WHERE world_id=$1`,[w2]);
+    });
+   }
+  };
+  const wA=await runOrder("indy"),wB=await runOrder("rival");
+  assert.ok(wA!==null&&wA===wB,"Competing AI bids must resolve identically regardless of submission order");
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const t of ["ppw_ledger_events","ppw_command_receipts","ppw_contract_renewal_proposals","ppw_contract_offers",
+    "ppw_show_economics","ppw_completed_shows","ppw_booking_drafts","ppw_contracts","ppw_people","ppw_promotions","ppw_markets","ppw_worlds"])
+    await tx.query(`DELETE FROM ${t} WHERE world_id=$1`,[world]);
+  }).finally(()=>db.close());
+ }
+});

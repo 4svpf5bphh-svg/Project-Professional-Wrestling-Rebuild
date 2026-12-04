@@ -7,12 +7,14 @@ import {applyWorldCommand} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
 import {canAcceptTerms,expiringExclusiveStart,offerUtility,requireEconomics,validateOfferTerms,
  type OfferTerms,type PersonEconomics,type ExistingCommitment} from "../domain/contract-economics.js";
+import {weekDateRangeSql} from "./week-date-sql.js";
 
 type ProfileRow={
  person_id:string;status:string;recognition:number|null;popularity:number|null;
  in_ring_quality:number|null;match_craft:number|null;presentation:number|null;
  stamina:number|null;fatigue:number|null;weekly_service_capacity:number|null;career_stage:PersonEconomics["careerStage"]|null;
  morale:number|null;contract_priorities:PersonEconomics["priorities"]|null;
+ merchandise_leverage:number|null;
 };
 type ContractRow={contract_id:string;person_id:string;promotion_id:string;family:ExistingCommitment["family"];
  status:string;remaining_dates:number|null;start_week_index:number;expires_week_index:number;is_renewal:boolean;
@@ -24,7 +26,8 @@ type PendingRow={booking_philosophy?:Philosophy|null;delegated:boolean;offer_id:
 function profile(row:ProfileRow):PersonEconomics{
  const p={recognition:row.recognition,popularity:row.popularity,inRingQuality:row.in_ring_quality,
  matchCraft:row.match_craft,presentation:row.presentation,stamina:row.stamina,
- fatigue:row.fatigue,weeklyServiceCapacity:row.weekly_service_capacity,careerStage:row.career_stage,morale:row.morale,priorities:row.contract_priorities};
+ fatigue:row.fatigue,weeklyServiceCapacity:row.weekly_service_capacity,careerStage:row.career_stage,morale:row.morale,
+ merchandiseLeverage:row.merchandise_leverage,priorities:row.contract_priorities};
  requireEconomics(p as PersonEconomics);
  return p as PersonEconomics;
 }
@@ -38,7 +41,7 @@ const controllerSql=`SELECT c.promotion_id,p.administration_since_week FROM ppw_
  WHERE c.world_id=$1 AND c.player_id=$2 AND c.promotion_id=$3 AND c.active
  AND m.status='ACTIVE' AND p.lifecycle='ACTIVE'`;
 const peopleSql=`SELECT person_id,status,recognition,popularity,in_ring_quality,match_craft,
- presentation,stamina,fatigue,weekly_service_capacity,career_stage,morale,contract_priorities
+ presentation,stamina,fatigue,weekly_service_capacity,career_stage,morale,contract_priorities,merchandise_leverage
  FROM ppw_people WHERE world_id=$1 AND person_id=$2`;
 const contractsSql=`SELECT service.contract_id,service.person_id,service.promotion_id,service.family,service.status,service.remaining_dates,
  service.start_week_index,service.expires_week_index,service.is_renewal,p.home_market_id,
@@ -192,7 +195,11 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
       AND c.status='SIGNED' AND $3+1 BETWEEN c.start_week_index AND c.expires_week_index),0)-
     coalesce((SELECT sum(e.weekly_salary) FROM ppw_staff_employments e
      WHERE e.world_id=o.world_id AND e.promotion_id=o.promotion_id
-      AND e.status='ACTIVE' AND $3+1 BETWEEN e.start_week_index AND e.expires_week_index),0))::float8
+      AND e.status='ACTIVE' AND $3+1 BETWEEN e.start_week_index AND e.expires_week_index),0)+
+    coalesce((SELECT CASE WHEN sum(ev.incremental_cash)>0 THEN sum(ev.incremental_cash)/4.0*.55
+      ELSE sum(ev.incremental_cash)/4.0*.8 END
+     FROM ppw_show_economics ev WHERE ev.world_id=o.world_id AND ev.promotion_id=o.promotion_id
+      AND ${weekDateRangeSql("ev","$3-3","$3")}),0))::float8
     ELSE 0 END AS ai_expense_room,
    q.request_id IS NOT NULL AS delegated,
    CASE WHEN annual.trust IS NULL THEN coalesce(backstage.trust,50)
@@ -250,7 +257,7 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
    const t=b.terms,start=Math.max(t.startWeekIndex,decisionWeek+1);
    if(!b.active||!b.ai_eligible)return "promotion unavailable";
    const weeklyCost=t.weeklyGuarantee+t.appearanceFee*t.dateEntitlement/t.termWeeks;
-   if(b.ai_bid&&(weeklyCost>b.ai_expense_room*.22||4*weeklyCost+t.signingBonus>Number(b.cash)*.15))
+   if(b.ai_bid&&(weeklyCost>b.ai_expense_room*.24||4*weeklyCost+t.signingBonus>Number(b.cash)*.15))
     return "AI recruitment exceeds its budget";
    if(t.signingBonus>Math.max(0,Number(b.cash)))return "signing bonus exceeds current cash";
    if(b.score<threshold)return "offer utility below acceptance threshold";

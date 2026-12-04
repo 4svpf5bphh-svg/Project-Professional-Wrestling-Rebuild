@@ -6,6 +6,7 @@ import type {SqlRows} from "./world-operations.js";
 import {readCardParticipants} from "../domain/card-participants.js";
 import {originalExpectedDemand,originalTicketYield,
  type EventType,type TicketStrategy} from "../domain/legacy-show-economics.js";
+import {localShowPressureSql} from "./local-show-history-sql.js";
 export interface CommercialSnapshot{
  marketId:string;ticketStrategy:TicketStrategy;eventType:EventType;
  expectedDemand:number;ticketYield:number;
@@ -25,7 +26,7 @@ export async function snapshotPreparedShowDemand(
   media_reach:number|null;venue_market_id:string|null;venue_status:string|null;
   capacity:number|null;audience_potential:number|null;wrestling_interest:number|null;
   spending_index:number|null;awareness:number|null;live_strength:number|null;
-  loyalty:number|null;title_prestige:number;event_prestige:number;
+  loyalty:number|null;title_prestige:number;event_prestige:number;local_show_pressure:number;
  }>(`
  SELECT d.market_id,d.event_type,d.ticket_strategy,p.media_reach,
    v.market_id AS venue_market_id,v.status AS venue_status,v.capacity,
@@ -33,7 +34,8 @@ export async function snapshotPreparedShowDemand(
    ps.awareness,ps.live_strength,ps.loyalty,
    coalesce((SELECT max(c.prestige) FROM ppw_championships c WHERE c.world_id=d.world_id
     AND c.promotion_id=d.promotion_id AND c.championship_id=ANY($5::text[]) AND c.status='ACTIVE'),0) AS title_prestige,
-   coalesce(series.earned_prestige,0) AS event_prestige
+   coalesce(series.earned_prestige,0) AS event_prestige,
+   ${localShowPressureSql("d.world_id","d.promotion_id","(d.year-1)*52+d.week-1","d.market_id")} AS local_show_pressure
  FROM ppw_booking_drafts d
  JOIN ppw_worlds w ON w.world_id=d.world_id AND w.show_economics_enabled
  JOIN ppw_promotions p ON p.world_id=d.world_id AND p.promotion_id=d.promotion_id
@@ -69,7 +71,7 @@ export async function snapshotPreparedShowDemand(
   expectedDemand:originalExpectedDemand({
    promotionId,marketId:x.market_id,day:1,eventType:x.event_type,
    ticketStrategy:x.ticket_strategy,mediaReach:x.media_reach,
-   titlePrestige:x.title_prestige,eventPrestige:x.event_prestige,
+   titlePrestige:x.title_prestige,eventPrestige:x.event_prestige,localShowPressure:x.local_show_pressure,
    market:{audiencePotential:x.audience_potential,
     wrestlingInterest:x.wrestling_interest,spendingIndex:x.spending_index},
    local:{awareness:x.awareness,liveStrength:x.live_strength,loyalty:x.loyalty},

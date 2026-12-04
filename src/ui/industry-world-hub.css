@@ -777,3 +777,12 @@ html[data-ppw-screen=broadcasts] body #game>.ppw-workspace.ppw-industry{padding:
 #game .ppw-rivalry-companies h4 { margin:0 0 8px; line-height:1.3; }
 #game .ppw-rivalry-companies p { margin:6px 0; line-height:1.4; }
 @media(max-width:360px){#game .ppw-rivalry-companies { grid-template-columns:1fr; }}
+
+#game .ppw-legend-search{width:100%;max-width:36rem;min-height:44px;padding:8px 12px;border:1px solid #48657c;border-radius:9px;background:#142739;color:#edf7fb;font:inherit}
+#game .ppw-legend-page-count{color:#bed1de;scroll-margin-top:12px}
+#game .ppw-legend-paging{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+#game .ppw-legend-paging[hidden]{display:none}
+#game .ppw-legend-paging button,#game .ppw-legend-filter-button{min-height:44px}
+#game .ppw-industry-relations-link{min-height:44px;width:max-content;max-width:100%;padding-inline:10px}
+#game .ppw-v22-world-intro .ppw-industry-era{margin:4px 0;padding:0 10px}
+#game .ppw-v22-world-intro .ppw-industry-era>summary{display:flex;align-items:center;min-height:44px}

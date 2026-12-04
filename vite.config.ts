@@ -5,6 +5,12 @@ export default defineConfig({
  plugins:[{name:"ppw-entry-transfer-budget",generateBundle(_options,bundle){
   // Measure the complete static entry graph (including CSS), not just the
   // largest JavaScript chunk. Dynamic workspaces are counted separately.
+  for(const file of Object.values(bundle)){
+   if(file.type!=="chunk")continue;
+   const audit=Object.keys(file.modules).find(id=>
+    /\/(?:full-real-roster-identity-guide|real-roster-editorial-audit-wave\d+)\.ts$/.test(id));
+   if(audit)this.error("Roster editorial source belongs on the server: "+audit);
+  }
   const initial=new Set<string>();
   const visit=(name:string)=>{
    if(initial.has(name))return;

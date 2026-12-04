@@ -1,4 +1,5 @@
 import {industryEraAt} from "../domain/industry-era.js";
+import {describeNoWinnerFinish} from "../domain/show-match-story.js";
 import {narrateCertifiedMatchBeats,type MatchBeat} from "../domain/certified-match-beats.js";
 import {resolveStrategicMedia} from "./strategic-media.js";
 import {recordPublicCareerAnnouncements} from "./public-career-commitment.js";
@@ -18,6 +19,7 @@ import type {RumourSubject} from "../domain/wrestling-rumour-cases.js";
 import {continueWorldRumours} from "./world-rumour-continuity.js";
 import {composePostPressFollowthrough}
  from "../domain/post-press-followthrough.js";
+import {performerCrowdNote,type PerformerCrowdResponse} from "../domain/audience-reaction.js";
 
 type Broadcast = {
  show_id:string;promotion_id:string;promotion_name:string;show_name:string;
@@ -27,6 +29,7 @@ interface Bout extends Broadcast{
  slot_id:string;position:number;rating_stars:string|number|null;
  match_crowd:string|number;payload:unknown;actual_finish?:string;actual_winner_side?:string|null;
  audience_reason?:string|null;
+ audience_performer?:PerformerCrowdResponse|null;
  replay_moment?:MatchBeat|null;
 }
 interface Angle extends Broadcast{
@@ -267,14 +270,14 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
  }
  for(const s of [...bouts].filter(x=>x.actual_finish==="FOREIGN_OBJECT"||
   x.actual_finish==="DISQUALIFICATION"||x.rating_stars!==null&&Number(x.rating_stars)>=4||
-  Number(x.match_crowd)>=72&&x.audience_reason==="UNDERDOG")
+  Number(x.match_crowd)>=72&&(x.audience_reason==="UNDERDOG"||!!x.audience_performer))
   .sort((a,b)=>Number(["FOREIGN_OBJECT","DISQUALIFICATION"].includes(b.actual_finish??""))-
    Number(["FOREIGN_OBJECT","DISQUALIFICATION"].includes(a.actual_finish??""))||
    Number(b.rating_stars)-Number(a.rating_stars)||byId(a,b)).slice(0,4)){
   const sides=matchNewsSides(s,names);
   if(sides.length<2)continue;
   const opposition=sides.map(side=>side.names.join(" & ")).join(" vs ");
-  const champion=sides.find(side=>side.key===s.actual_winner_side)?.names.join(" & ");
+  const winner=sides.find(side=>side.key===s.actual_winner_side)?.names.join(" & ");
   const prop=s.actual_finish==="FOREIGN_OBJECT",dq=s.actual_finish==="DISQUALIFICATION";
   const emerging=Number(s.rating_stars)>=4.5?
    participants(s.payload).find(id=>careerStages.get(id)==="PROSPECT"&&names.has(id)):undefined;
@@ -282,25 +285,30 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
   const matchTitle=prop?"A foreign object decides "+opposition:
    dq?opposition+" ends in disqualification":
    prospect?prospect+" in the spotlight at "+s.show_name:
-   champion&&s.rating_stars!==null?champion+" wins a "+Number(s.rating_stars).toFixed(2)+"-star bout at "+s.show_name:
+   winner&&s.rating_stars!==null?winner+" wins a "+Number(s.rating_stars).toFixed(2)+"-star bout at "+s.show_name:
    opposition+" delivers at "+s.show_name;
-  const matchResult=prop?
-   (champion?champion+" took the decision with a foreign object at "+s.show_name:
-    "A foreign object decided "+opposition+" at "+s.show_name)+". The result stood.":
-   dq?(champion?champion+" took the decision by disqualification":"The bout ended in disqualification")+
-    " at "+s.show_name+".":
-   opposition+(s.rating_stars===null?" met":" delivered a "+Number(s.rating_stars).toFixed(2)+"-star match")+" at "+s.show_name+
-    (prospect?", with prospect "+prospect+" sharing the spotlight.":".")+
-    (!prop&&!dq&&champion?" "+champion+" won the match.":"");
-  const response=s.audience_reason==="HEEL_HEAT"?
-   " The finish drew heat for the winner." :s.audience_reason==="UNDERDOG"?
-   " The underdog earned audience support in defeat.":s.audience_reason==="ESCALATION"?
-   " The new stakes paid off with the crowd.":"";
   const replay=s.replay_moment;
   const replayLine=replay?narrateCertifiedMatchBeats({v:1,beats:[replay]},
    id=>names.get(id)??"A wrestler")[0]?.line:null;
+  const lead=prop||dq?(replayLine?opposition+" met at "+s.show_name+".":""):
+   opposition+(s.rating_stars===null?" met":" delivered a "+Number(s.rating_stars).toFixed(2)+"-star match")+" at "+s.show_name+
+    (prospect?", with prospect "+prospect+" sharing the spotlight.":".");
+  const decision=prop?
+   (winner?winner+" took the decision with a foreign object at "+s.show_name:
+    "A foreign object decided "+opposition+" at "+s.show_name)+". The result stood.":
+   dq?(winner?winner+" took the decision by disqualification":"The bout ended in disqualification")+
+    " at "+s.show_name+".":
+   winner?winner+" won the match.":describeNoWinnerFinish(s.actual_finish??"",
+    (s.payload as {stipulation?:unknown}|null)?.stipulation==="IRON_MAN");
+  const performer=s.audience_performer;
+  const observed=performer&&participants(s.payload).includes(performer.personId)?names.get(performer.personId):null;
+  const response=observed&&performer?performerCrowdNote(performer.kind,observed):
+   s.audience_reason==="HEEL_HEAT"&&winner?
+   "The finish drew heat for the winner.":s.audience_reason==="UNDERDOG"&&winner?
+   "The underdog earned audience support in defeat.":s.audience_reason==="ESCALATION"?
+   "The new stakes paid off with the crowd.":"";
   add("OFFICIAL",s,"match:"+s.show_id+":"+s.slot_id,matchTitle,
-   matchResult+(replayLine?" "+replayLine:"")+response,"MATCH",
+   [lead,replayLine,decision,response].filter(Boolean).join(" "),"MATCH",
    {kind:"MATCH",personIds:participants(s.payload)});
  }
  for(const s of shows.filter(s=>s.booking_class==="PREMIUM")
@@ -476,15 +484,17 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
  const sources=new Map(shows.map(s=>[s.show_id,s]));
  const matches=await tx.query<{show_id:string;slot_id:string;position:number;
    rating_stars:string|number|null;match_crowd:string|number;payload:unknown;actual_finish:string;actual_winner_side:string|null;
-   audience_reason:string|null;replay_moment:MatchBeat|null}>(`
+   audience_reason:string|null;audience_performer:PerformerCrowdResponse|null;replay_moment:MatchBeat|null}>(`
    SELECT m.show_id,m.match_id AS slot_id,m.position,
     f.rating_stars,m.crowd_response AS match_crowd,slot.payload,m.actual_finish,m.actual_winner_side,
     jsonb_path_query_first(e.evidence_json,'$.narration ? (@.v == 1).beats[*] ? (
      @.kind == "NEAR_FALL" || @.kind == "HOT_TAG" || @.kind == "FINISHER")') AS replay_moment,
-    jsonb_path_query_first(c.receipt_json,'$.matches[*] ? (@.matchId == $slot).audienceReaction',
-     jsonb_build_object('slot',m.match_id))->>'reason' AS audience_reason
+    reaction.fact->>'reason' AS audience_reason,
+    jsonb_path_query_first(reaction.fact,'$.performers[*] ? (@.kind == "RALLY" || @.kind == "HEEL_CHEERS" || @.kind == "PUSHBACK")') AS audience_performer
    FROM ppw_completed_shows c
    JOIN ppw_completed_show_matches m ON m.world_id=c.world_id AND m.show_id=c.show_id
+   CROSS JOIN LATERAL (SELECT jsonb_path_query_first(c.receipt_json,
+    '$.matches[*] ? (@.matchId == $slot).audienceReaction',jsonb_build_object('slot',m.match_id)) AS fact) reaction
    JOIN ppw_card_slots slot ON slot.world_id=m.world_id
     AND slot.draft_id=m.show_id AND slot.slot_id=m.match_id
    LEFT JOIN ppw_completed_match_evidence e ON e.world_id=m.world_id AND e.show_id=m.show_id AND e.match_id=m.match_id

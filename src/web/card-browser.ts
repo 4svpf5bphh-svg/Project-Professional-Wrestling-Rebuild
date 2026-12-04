@@ -1,3 +1,4 @@
+import type {PosterEditReply} from "../ui/custom-ppv-poster.js";
 import {clearLegendRevealPortal} from "../ui/legend-reveal-portal.js";
 import {mountPlanner,type PlannerPort} from "../ui/show-planner.js";
 import type {CalendarPort} from "../ui/world-calendar.js";
@@ -31,6 +32,7 @@ import {mountWorkingConnections,type WorkingConnectionsPort} from "../ui/working
 import type {PersonaDeskPort} from "../ui/persona-desk.js";
 import {activateWorkspaceRoot} from "../ui/workspace-root.js";
 import {cinematicScope} from "../ui/cinematic-player.js";
+import "../ui/history-v22.css";
 type Scope=CardSessionScope;
 function deferredWorkspace<Args extends unknown[],Result>(
  label:string,load:()=>Promise<(root:HTMLElement,...args:Args)=>Result>,
@@ -435,18 +437,6 @@ function businessPort(root:HTMLElement,scope:Scope,
  call:ReturnType<typeof createCardClient>,onBack?:()=>void):BusinessPort{
  return {
   load:()=>call("business"),
-  renamePromotion:async name=>{
-   const response=await fetch("/api/promotion-identity",{
-    method:"POST",credentials:"same-origin",
-    headers:{"content-type":"application/json","x-ppw-csrf":scope.csrfToken},
-    body:JSON.stringify({action:"RENAME",promotionId:scope.promotionId,name})
-   });
-   const body=await response.json().catch(()=>({error:"Promotion identity unavailable"})) as
-    {name?:string;changed?:boolean;error?:string};
-   if(!response.ok)throw new Error(body.error??"Could not rename promotion");
-   if(typeof body.name!=="string")throw new Error("Invalid promotion rename response");
-   return {name:body.name,changed:body.changed===true};
-  },
   signCommercial:input=>call("signCommercial",input),
   requestBroadcastDay:input=>call("requestBroadcastDay",input),
   setSpendingPlan:input=>call("setSpendingPlan",{...input}),
@@ -462,7 +452,7 @@ function businessPort(root:HTMLElement,scope:Scope,
    back:()=>mountBusinessDesk(root,businessPort(root,scope,call))
   }),
   openResults:showId=>{void mountResultsPage(root,{...scope,showId},
-    ()=>mountBusinessDesk(root,businessPort(root,scope,call),"EVENTS"),"business");},
+    ()=>mountBusinessDesk(root,businessPort(root,scope,call),"EVENTS"),"business",{fullResults:true});},
   openRoster:()=>mountRosterMarket(root,rosterMarketPort(root,scope,call),"ROSTER"),
   openStaff:()=>{window.location.hash=hostSectionHash("staff");},
   openContracts:()=>mountContractDesk(root,contractPort(call,root,scope),
@@ -513,6 +503,8 @@ function wrestlerProfilePort(call:ReturnType<typeof createCardClient>,
   load:personId=>call("wrestlerProfile",{personId}),
   career:personId=>call("wrestlerCareer",{personId}),
   saveProject:input=>call("saveCareerProject",input),
+  managerOptions:personId=>call("characterManagerOptions",{personId}),
+  assignManager:input=>call("assignCharacterManager",input),
   save:({personId,requestId,expectedRevision,primaryStyle,secondaryStyle,
    signatureMoves,finishingMoves})=>call("saveWrestlerRepertoire",{
     personId,requestId,expectedRevision,primaryStyle,secondaryStyle,
@@ -584,9 +576,9 @@ export function mountRosterPage(root:HTMLElement,scope:Scope){
  const call=createCardClient(scope);
  return mountRosterMarket(root,rosterMarketPort(root,scope,call),"ROSTER");
 }
-export function mountCareerPage(root:HTMLElement,scope:Scope){
+export function mountCareerPage(root:HTMLElement,scope:Scope,back?:()=>void){
  const call=createCardClient(scope);
- return mountCareerDesk(root,{dojo:()=>call("dojo"),changeDojo:input=>call("changeDojo",input),
+ return mountCareerDesk(root,{back,dojo:()=>call("dojo"),changeDojo:input=>call("changeDojo",input),
   directory:filter=>call("wrestlerDirectory",{filter}),profile:personId=>call("wrestlerProfile",{personId}),save:input=>call("saveCareerProject",input),dossier:personId=>openWrestlerDossier(root,scope,call,personId)});
 }
 export function mountTalentMarketPage(root:HTMLElement,scope:Scope){
@@ -626,7 +618,7 @@ export async function mountResultsArchivePage(root:HTMLElement,scope:Scope,onBac
  return mountResultsArchive(root,{
   load:(cursor)=>call("resultsArchive",cursor?{cursor}:{}),
   open:openShow??(showId=>{void mountResultsPage(root,{...scope,showId},
-   ()=>{void mountResultsArchivePage(root,scope,onBack);},"results archive");}),
+   ()=>{void mountResultsArchivePage(root,scope,onBack);},"results archive",{fullResults:true});}),
   back:onBack,
  });
 }
@@ -971,8 +963,28 @@ export function mountPlannerPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
 export function mountCalendarPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
  onOpenBooking?:(draftId:string)=>void){
  const call=createCardClient(scope);
+ async function posterRequest<T>(parameters:Record<string,string>,file?:File):Promise<T>{
+  const token=scope.readCsrfToken?scope.readCsrfToken():scope.csrfToken;
+  if(!token)throw new Error("Sign in again to manage your PPV artwork.");
+  const query=new URLSearchParams({...parameters,promotionId:scope.promotionId});
+  const response=await fetch("/api/card?"+query,{
+   method:"POST",credentials:"same-origin",
+   headers:{"x-ppw-csrf":token,...(file?{"content-type":file.type||"application/octet-stream"}:{})},
+   body:file
+  });
+  if(response.status===401)window.dispatchEvent(new Event("ppw:session-lost"));
+  const result=await response.json().catch(()=>null);
+  if(!response.ok||!result)
+   throw new Error(response.status===413?"Choose an image up to 4 MiB.":
+    typeof result?.error==="string"?result.error:"Poster change unavailable.");
+  return result as T;
+ }
  const port:CalendarPort={
   load:()=>call("calendar"),
+  savePoster:({file,showId,requestId,expectedRevision,fit})=>posterRequest<PosterEditReply>({
+   poster:file?"upload":"remove",showId,requestId,expectedRevision:String(expectedRevision),fit
+  },file),
+  cleanupPosters:()=>posterRequest({poster:"cleanup"}),
   save:input=>call("saveCalendar",input),
   archive:input=>call("archiveCalendar",input),
   saveAnnual:input=>call("saveAnnualPremium",input),

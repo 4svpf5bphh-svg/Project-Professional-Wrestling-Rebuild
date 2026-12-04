@@ -1,4 +1,4 @@
-import {AUDIENCE_REASONS,AUDIENCE_TASTES,type AudienceResponse} from "./audience-reaction.js";
+import {AUDIENCE_REASONS,AUDIENCE_TASTES,PERFORMER_REACTIONS,type AudienceResponse} from "./audience-reaction.js";
 
 /** Immutable, server-authored show resolution receipt contract.
  * Pure validation only. Persistence and World Lock checks belong to a later
@@ -15,6 +15,7 @@ export interface CompletedSegmentReceipt {
  /** Optional to preserve every historical, already-certified World receipt. */
  ratingStars?:number;
  audienceReaction?:AudienceResponse;
+ managerSupport?:{managerId:string;clientId:string;impact:number};
 }
 export interface CompletedShowReceipt {
  worldId:string;promotionId:string;showId:string;
@@ -28,7 +29,10 @@ const id=(s:string)=>typeof s==="string"&&s.trim().length>0&&s.length<=200;
 function validReaction(r:AudienceResponse|undefined):boolean{
  return r===undefined||!!r&&AUDIENCE_TASTES.includes(r.taste)&&AUDIENCE_REASONS.includes(r.reason)&&
   score(r.investment)&&(r.supportedUnderdogIds===undefined||
-   Array.isArray(r.supportedUnderdogIds)&&r.supportedUnderdogIds.length<=30&&r.supportedUnderdogIds.every(id));
+   Array.isArray(r.supportedUnderdogIds)&&r.supportedUnderdogIds.length<=30&&r.supportedUnderdogIds.every(id))&&
+  (r.performers===undefined||Array.isArray(r.performers)&&r.performers.length<=40&&
+   r.performers.every(p=>p&&id(p.personId)&&PERFORMER_REACTIONS.includes(p.kind))&&
+   new Set(r.performers.map(p=>p.personId)).size===r.performers.length);
 }
 export function validateCompletedShowReceipt(r:CompletedShowReceipt):CompletedShowReceipt{
  if(!id(r.worldId)||!id(r.promotionId)||!id(r.showId)||!id(r.resolutionId)||
@@ -53,6 +57,9 @@ export function validateCompletedShowReceipt(r:CompletedShowReceipt):CompletedSh
    (s.ratingStars!==undefined&&(!Number.isFinite(s.ratingStars)||
     s.ratingStars<0||s.ratingStars>5||
     !Number.isInteger(s.ratingStars*4)))||
+   (s.managerSupport!==undefined&&(!s.managerSupport||!id(s.managerSupport.managerId)||!id(s.managerSupport.clientId)||
+    s.managerSupport.managerId===s.managerSupport.clientId||!Number.isFinite(s.managerSupport.impact)||
+    s.managerSupport.impact< -4||s.managerSupport.impact>5||s.outcome!=="HAPPENS"))||
    !validReaction(s.audienceReaction)||!id(s.kind)||!["HAPPENS","REFUSED","INTERRUPTED"].includes(s.outcome))
    throw new Error("Invalid completed segment receipt");
   slots.add(s.slotId);positions.add(s.position);

@@ -1,0 +1,37 @@
+.ppw-poster-editor.ppw-choice-dialog{
+ max-height:calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+ overflow:auto;overscroll-behavior:contain;
+}
+.ppw-poster-editor>label{display:grid;gap:5px;font-weight:700}
+#game .ppw-poster-editor input[type=file]{background:#102639;border-color:#567690;color:#f1f6ff}
+.ppw-poster-editor input::file-selector-button{
+ padding:4px 8px;margin-inline-end:8px;border:1px solid #5c7b92;border-radius:5px;
+ background:#1b3448;color:#eaf6fc;font:inherit;
+}
+.ppw-poster-editor fieldset{
+ display:flex;flex-wrap:wrap;gap:4px 12px;min-width:0;margin:0;
+ border:1px solid #567690;border-radius:9px;padding:0 8px;
+}
+.ppw-poster-editor fieldset label{display:flex;gap:6px;align-items:center;min-height:44px}
+#game .ppw-poster-editor fieldset input{width:auto;min-height:auto;accent-color:#e7bd70}
+.ppw-poster-editor button:disabled{opacity:.6;cursor:not-allowed}
+.ppw-poster-editor .ppw-poster-save:not(:disabled){border-color:#f1c66d;background:#4a3822;color:#fff2cd}
+.ppw-poster-preview{
+ display:grid;place-items:center;min-height:58px;text-align:center;
+ padding:8px;border-radius:10px;background:#09131d;color:#c2d8e7;
+}
+.ppw-custom-poster{
+ display:block;width:auto;max-width:100%;height:min(34dvh,270px);
+ aspect-ratio:2/3;object-fit:contain;background:#09131d;border-radius:8px;
+}
+.ppw-custom-poster[data-fit=crop]{object-fit:cover}
+.ppw-custom-poster[data-fit=fit]{aspect-ratio:auto;height:auto;max-height:min(34dvh,270px)}
+#game .ppw-results .ppw-results-poster-opening > [hidden],.ppw-poster-editor button[hidden]{display:none}
+.ppw-custom-poster-stage{
+ display:grid;justify-items:center;gap:8px;background:#09131d;
+ border-radius:12px;margin:0 0 12px;padding:8px;text-align:center;
+}
+.ppw-custom-poster-stage .ppw-custom-poster{height:min(48dvh,390px)}
+.ppw-custom-poster-stage .ppw-custom-poster[data-fit=fit]{height:auto;max-height:min(48dvh,390px)}
+#game .ppw-results .ppw-custom-poster-stage h1{margin:0;color:#f0f6fd;font-size:clamp(1.1rem,4vw,1.65rem)}
+.ppw-poster-feedback:empty{display:none}

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {eventProductionBudget,previewEventFinances,type EventFinanceContext} from "../src/domain/event-financial-preview.js";
 import {businessOutlook} from "../src/domain/business-outlook.js";
+import {localShowPressure} from "../src/domain/legacy-show-economics.js";
 
 test("a larger building can lose money despite a bigger gate",()=>{
  const context:EventFinanceContext={tier:"LOCAL",eventType:"REGULAR",ticketStrategy:"STANDARD",
@@ -21,6 +22,26 @@ test("a larger building can lose money despite a bigger gate",()=>{
  assert.ok(Math.round((modest.breakEven-1)*modest.ticketYield)<modest.costs);
  const locked=previewEventFinances(context,{...options,frozenDemand:600,frozenTicketYield:32});
  assert.equal(locked.gate,19200);
+});
+
+test("certified same-town repeats reduce demand, while price and local interest still affect it",()=>{
+ const context:EventFinanceContext={tier:"INDEPENDENT",eventType:"REGULAR",ticketStrategy:"STANDARD",
+  mediaReach:44,away:false,marketId:"home",capacity:1500,weeklyHireCost:8500,
+  market:{audiencePotential:42,wrestlingInterest:62,spendingIndex:80},
+  local:{awareness:54,liveStrength:45,loyalty:59}};
+ const visits=[{marketId:"home",weekIndex:14,premium:false},{marketId:"home",weekIndex:15,premium:true},
+  {marketId:"home",weekIndex:17,premium:false},{marketId:"away",weekIndex:17,premium:true},
+  {marketId:"home",weekIndex:18,premium:true}];
+ const pressure=localShowPressure(visits,"home",18);
+ assert.equal(pressure,3.4);
+ const options={people:[],participants:2,appearanceFees:0};
+ const base=previewEventFinances(context,options);
+ const repeated=previewEventFinances({...context,localShowPressure:pressure},options);
+ const accessible=previewEventFinances({...context,localShowPressure:pressure,ticketStrategy:"ACCESSIBLE"},options);
+ assert.ok(base.demand>repeated.demand&&repeated.demand>=base.demand*.86);
+ assert.ok(accessible.demand>repeated.demand&&accessible.ticketYield<repeated.ticketYield);
+ assert.equal(localShowPressure(visits,"home",23),0);
+ assert.equal(localShowPressure(visits,"away",18),1.4);
 });
 
 test("signed wages and deal expiry affect different weeks, and planned hire is conditional",()=>{

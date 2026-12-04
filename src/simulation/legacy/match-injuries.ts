@@ -42,6 +42,14 @@ export function injuryStoppageScore(score:PreliminaryMatchScore,finish:MatchFini
 
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 
+/** High risk matters more when an individual has little physical reserve.
+ * The threshold leaves routine, well-paced appearances on their base rate. */
+export function injuryStrain(person:ScoredWrestler,minutes:number,risk:number,safety:number){
+  const reserve=Math.max(0,person.fatigue-35)*.45+Math.max(0,person.wear-45)*.24+
+    Math.max(0,65-safety)*.25+Math.max(0,minutes-20)*1.1;
+  return clamp(reserve*(.55+risk/100)/65,0,1);
+}
+
 function injuryProbability(input:InjuryResolutionInput,person:ScoredWrestler,
   allPeople:readonly ScoredWrestler[]):number {
   if(input.injuryRateMultiplier===0)return 0;
@@ -71,12 +79,12 @@ function styledInjuryProbability(input:InjuryResolutionInput,person:ScoredWrestl
   return clamp((styleRisk+fatigueRisk+wearRisk+safetyRisk+lengthRisk)*
     input.injuryRateMultiplier,0.0002,0.035);
 }
-function injurySeverity(rng:DeterministicRng):{severity:InjurySeverity;weeksOut:number}{
-  const roll=rng.next();
+export function injurySeverity(rng:DeterministicRng,strain:number):{severity:InjurySeverity;weeksOut:number}{
+  const roll=rng.next()+strain*.07;
   if(roll<0.56)return {severity:"MINOR",weeksOut:rng.int(1,2)};
   if(roll<0.86)return {severity:"MODERATE",weeksOut:rng.int(2,5)};
   if(roll<0.97)return {severity:"MAJOR",weeksOut:rng.int(5,10)};
-  return {severity:"SEVERE",weeksOut:rng.int(10,18)};
+  return {severity:"SEVERE",weeksOut:rng.int(10,18+Math.round(strain*6))};
 }
 /** Consume original RNG draws in original order, including severity and
  * weeks-out draws. This is preview-only until World-authoritative recording.
@@ -93,11 +101,14 @@ export function previewArchivedInjuryStoppage(input:InjuryResolutionInput):Injur
   const injuries:InjuryRecordPreview[]=[];
   for(let i=0;i<input.people.length;i++){
     const person=input.people[i]!,personId=input.personIds[i]!;
-    const probability=styleEvaluation===null?
+    const strain=injuryStrain(person,score.actualLengthMinutes,input.style?.risk??
+      (input.intent==="HIGH_RISK"?82:input.intent==="EPIC"?61:35),person.skills.safety);
+    const base=styleEvaluation===null?
       injuryProbability(input,person,input.people):
       styledInjuryProbability(input,person,input.people,styleEvaluation);
+    const probability=Math.min(.035,base*(1+strain*.65));
     if(!rng.chance(probability))continue;
-    injuries.push({personId,...injurySeverity(rng),probability});
+    injuries.push({personId,...injurySeverity(rng,strain),probability});
   }
   const stoppage=Boolean(findStoppageInjury(injuries,
     input.bookedWinnerId===null?null:[input.bookedWinnerId]));

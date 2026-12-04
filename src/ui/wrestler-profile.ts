@@ -9,16 +9,19 @@ import type {CareerView} from "../db/wrestler-career.js";
 import {careerDevelopmentPanel,type ProjectDecision} from "./career-project.js";
 import {verifiedCareerForm} from "../domain/verified-career-form.js";
 import {recordedCareerHighlights} from "../domain/recorded-career-highlights.js";
-import {WRESTLING_STYLES} from "../domain/portable-persona.js";
+import {WRESTLING_STYLES} from "../domain/portable-identity-types.js";
 import {wrestlerManagementStatus} from "./wrestler-management-status.js";
 import {remainingRosterExposure} from "../domain/remaining-contract-exposure.js";
 import {compactFanEstimate,estimateWrestlerFans} from "../domain/fan-following.js";
+import {createChoiceDialog} from "./choice-dialog.js";
 type View=Awaited<ReturnType<typeof readWrestlerProfile>>;
 type Save=Awaited<ReturnType<typeof editWrestlerRepertoire>>;
 export interface WrestlerProfilePort{
  load(personId:string):Promise<View>;
  career(personId:string):Promise<CareerView>;
  saveProject?(input:ProjectDecision&{personId:string;requestId:string;expectedRevision:number}):Promise<{status:string}>;
+ managerOptions?(personId:string):Promise<{personId:string;name:string}[]>;
+ assignManager?(input:{personId:string;managerId:string|null;requestId:string;expectedRevision:number}):Promise<{status:string}>;
  save(input:{personId:string;requestId:string;expectedRevision:number;
   primaryStyle:string|null;secondaryStyle:string|null;
   signatureMoves:string[];finishingMoves:string[]}):Promise<Save>;
@@ -123,6 +126,29 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    root.querySelector<HTMLElement>("#wrestler-career-development")?.focus();
   }
  }
+ let managerChoices:{personId:string;name:string}[]|null=null;
+ async function chooseManager(){
+  if(!port.managerOptions||saving)return;
+  saving=true;error="";success="";
+  try{managerChoices=await port.managerOptions(personId);}
+  catch(e){error=e instanceof Error?e.message:"Unable to load contracted managers";}
+  finally{saving=false;render();}
+  if(managerChoices)root.querySelector<HTMLButtonElement>("[data-choice-label='On-screen manager'] button")?.click();
+ }
+ async function assignManager(managerId:string|null){
+  if(!view||!port.assignManager||saving)return;
+  saving=true;error="";success="";
+  try{
+   const result=await port.assignManager({personId,managerId,requestId:crypto.randomUUID(),expectedRevision:view.worldRevision});
+   if(result.status==="STALE")throw new Error("The World changed. Review the roster before assigning a manager.");
+   success=managerId?"On-screen manager assigned.":"On-screen pairing ended.";
+  }catch(e){error=e instanceof Error?e.message:"Unable to change the on-screen manager";}
+  finally{
+   try{view=await port.load(personId);}
+   catch(e){error=e instanceof Error?e.message:"Unable to refresh the dossier";}
+   managerChoices=null;saving=false;render();
+  }
+ }
  function section(title:string,description?:string){
   const x=el("section","ppw-profile-section");
   x.append(el("h2","",title));
@@ -159,9 +185,8 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   if(identityParts.length)identity.append(el("p","ppw-profile-identity-meta",identityParts.join(" · ")));
   if(view.persona.gimmickId)
    identity.append(el("p","ppw-profile-identity-meta",wrestlerLabel(view.persona.gimmickId)));
-  const role=ownAgreement?.role??view.careerStage;
-  if(role||view.status==="RETIRED")identity.append(el("strong","ppw-profile-role",
-   view.status==="RETIRED"?"Retired":wrestlerLabel(role)));
+  if(view.careerStage||view.status==="RETIRED")identity.append(el("strong","ppw-profile-role",
+   view.status==="RETIRED"?"Retired":wrestlerLabel(view.careerStage)));
   const following=compactFanEstimate(estimateWrestlerFans(view.popularity,view.recognition,view.momentum));
   if(following){
    const estimate=el("span","ppw-wrestler-fans ppw-profile-following",following);
@@ -204,7 +229,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    const weeksLeft=ownAgreement.expiresWeekIndex-view.currentWeekIndex+1;
    const fee=ownAgreement.appearanceFee;
    const terms=[ownAgreement.remainingDates===null?"Unlimited dates":
-    ownAgreement.remainingDates+" appearance dates",
+    ownAgreement.remainingDates+" appearance date"+(ownAgreement.remainingDates===1?"":"s"),
     weeksLeft>0?"Through "+worldWeek(ownAgreement.expiresWeekIndex):"Contract term ended"];
    if(typeof fee==="number"&&fee>0)terms.push("$"+fee.toLocaleString("en-GB")+" per appearance");
    manage.append(el("p","ppw-profile-manage-contract",terms.join(" · ")));
@@ -357,6 +382,17 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    for(const [label,value] of [["Popularity",view.popularity],["Recognition",view.recognition],["Momentum",view.momentum]] as const){const line=el("div","ppw-v22-dossier-stat");line.append(el("span","",label),el("strong","",fmt(value)+(label!=="Momentum"&&value!=null?"/100":"")));if(label!=="Momentum"&&value!=null){const track=el("span","ppw-v22-dossier-meter");const fill=el("i");fill.style.width=Math.max(0,Math.min(100,value))+"%";track.append(fill);line.append(track);}detail.append(line);}
    detail.append(el("small","",report));
    panel.append(gauge,detail);audience.append(panel);
+   const {matches=0,segments=0}=view.crowdFollowing??{};
+   if(Math.abs(matches)>=1.45)audience.append(el("p","ppw-profile-info",matches>0?
+    "Your crowd wants to see more of them in the ring.":
+    "Your crowd is cooling on their matches. Try fresh opposition or a different spot."));
+   if(Math.abs(segments)>=1.45)audience.append(el("p","ppw-profile-info",segments>0?
+    "Your crowd is responding to their character work.":
+    "Their character work is losing your crowd. Change the presentation or give the act a break."));
+   if(view.merchandiseSales>0)audience.append(el("p","ppw-profile-info",
+    "Attributed merchandise sales · $"+view.merchandiseSales.toLocaleString("en-GB")+" over four completed weeks"));
+   if(view.merchandiseAskingPremium>=.01)audience.append(el("p","ppw-profile-info",
+    "Recent merchandise sales are strengthening their hand in contract talks."));
    if(view.momentum!=null)audience.append(el("p","ppw-profile-info",view.momentum>=70?
     "Recent form is giving this run some momentum.":view.momentum<45?
     "Recent form has cooled. Give the next appearance a clear purpose.":"Recent form is steady."));
@@ -366,6 +402,21 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   sections("OVERVIEW",manage);
   const character=section("Character & repertoire",
    "Their character follows them between promotions. Any change needs the wrestler's approval.");
+  if(view.onYourRoster&&port.assignManager){
+   const management=el("div","ppw-profile-info");
+   const current=view.characterManager;
+   management.append(el("h3","","On-screen manager"),el("p","",current?
+    current.name+(current.available?"":" · Unavailable for new appearances"):"No pairing assigned"));
+   if(managerChoices){
+    const choices=[{value:"",label:"No manager"},...managerChoices.map(person=>({value:person.personId,label:person.name}))];
+    if(current&&!managerChoices.some(person=>person.personId===current.personId))
+     choices.push({value:current.personId,label:current.name+" · Unavailable"});
+    management.append(createChoiceDialog("On-screen manager",current?.personId??"",choices,
+     value=>void assignManager(value||null),saving||!view.canEditCareerProject));
+   }else management.append(button(current?"Change manager":"Choose manager",()=>void chooseManager(),saving||!view.canEditCareerProject));
+   management.append(el("p","","Book the manager into a character segment to use the pairing on screen."));
+   character.append(management);
+  }
   if(typeof view.gimmickReception==="number")
    character.append(el("p","ppw-profile-info",
    "Gimmick reception · "+Math.round(view.gimmickReception)+"/100 "+
@@ -377,20 +428,15 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    "Style · "+wrestlerLabel(view.persona.primaryStyle)+
    (view.persona.secondaryStyle?" / "+wrestlerLabel(view.persona.secondaryStyle):"")));
   const styleInputs=el("div","ppw-profile-style-inputs");
-  const makeStyle=(title:string,current:string|null)=>{
-   const box=el("label","ppw-profile-style");
-   box.append(el("span","",title));
-   const select=document.createElement("select");
-   select.setAttribute("aria-label",title);select.disabled=!view!.canEdit||saving;
-   const choices=[["","Not documented"],...WRESTLING_STYLES.map(x=>[x,wrestlerLabel(x)])];
-   for(const [key,label] of choices){
-    const opt=document.createElement("option");opt.value=key;opt.textContent=label;
-    select.append(opt);
-   }
-   select.value=current??"";box.append(select);styleInputs.append(box);return select;
-  };
-  const primaryStyle=makeStyle("Primary style",view.persona.primaryStyle);
-  const secondaryStyle=makeStyle("Secondary style",view.persona.secondaryStyle);
+  const styles=[...new Set([
+   ...WRESTLING_STYLES,view.persona.primaryStyle,view.persona.secondaryStyle
+  ].filter((style):style is string=>typeof style==="string"&&Boolean(style)))];
+  const choices=[{value:"",label:"Not documented"},...styles.map(value=>({value,label:wrestlerLabel(value)}))];
+  let primaryStyle=view.persona.primaryStyle,secondaryStyle=view.persona.secondaryStyle;
+  styleInputs.append(createChoiceDialog("Primary style",primaryStyle??"",choices,
+   value=>{primaryStyle=value||null;},!view.canEdit||saving,true),
+   createChoiceDialog("Secondary style",secondaryStyle??"",choices,
+    value=>{secondaryStyle=value||null;},!view.canEdit||saving,true));
   character.append(styleInputs);
   const editor=el("div","ppw-profile-moves");
   const moveInputs:{signature?:HTMLTextAreaElement;finisher?:HTMLTextAreaElement}={};
@@ -410,7 +456,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   character.append(editor);
   if(view.canEdit)character.append(button(saving?"Saving…":"Save move names",
    ()=>void save(moveInputs.signature!.value,moveInputs.finisher!.value,
-    primaryStyle.value||null,secondaryStyle.value||null),saving));
+    primaryStyle,secondaryStyle),saving));
   else character.append(el("p","ppw-profile-locked",
    !view.onYourRoster?"Available to inspect · editing requires a signed roster wrestler.":
     view.sharedHuman?"Editing requires agreement from all human employers.":
@@ -427,12 +473,14 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   }
   if(ownContract){
    const c=ownContract;
+   const weeksLeft=c.expiresWeekIndex-view.currentWeekIndex+1;
+   const startsIn=c.startWeekIndex-view.currentWeekIndex;
    contract.append(el("p","ppw-profile-info",
-    wrestlerLabel(c.family)+"  ·  "+wrestlerLabel(c.role)+
-    "  ·  "+(c.remainingDates===null?"Unlimited dates":c.remainingDates+" dates left")+
-    "  ·  "+(c.expiresWeekIndex-view.currentWeekIndex+1)+" weeks remaining"+
-    (c.startWeekIndex>view.currentWeekIndex?
-     " · starts in "+(c.startWeekIndex-view.currentWeekIndex)+" weeks":"")));
+    wrestlerLabel(c.family)+
+    (c.role?" · Contract role expectation: "+wrestlerLabel(c.role):"")+
+    " · "+(c.remainingDates===null?"Unlimited dates":c.remainingDates+" date"+(c.remainingDates===1?"":"s")+" left")+
+    " · "+weeksLeft+" week"+(weeksLeft===1?"":"s")+" remaining"+
+    (startsIn>0?" · starts in "+startsIn+" week"+(startsIn===1?"":"s"):"")));
    contract.append(el("p","ppw-profile-muted",
     "Creative control · "+wrestlerLabel(c.creativeControl)+
     " · Weekly guarantee $"+Number(c.weeklyGuarantee??0).toLocaleString("en-GB")));
@@ -799,7 +847,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
      "Opponents not verified in older match records."));
     if(match.injury!==null)
      row.append(el("p","ppw-profile-career-injury",
-      match.injury+" injury"+(match.weeksOut===null?"":" · "+match.weeksOut+" weeks out")));
+      match.injury+" injury"+(match.weeksOut===null?"":" · "+match.weeksOut+" week"+(match.weeksOut===1?"":"s")+" out")));
     recents.append(row);
    }
    careerBody.append(recents);

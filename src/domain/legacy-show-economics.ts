@@ -22,7 +22,13 @@ export interface TicketContext {
  promotionId:string;marketId:string;day:number;eventType:EventType;
  ticketStrategy:TicketStrategy;mediaReach:number;market:ShowMarket;
  local:LocalAudience;people:readonly StarPull[];
- titlePrestige?:number;eventPrestige?:number;
+ titlePrestige?:number;eventPrestige?:number;localShowPressure?:number;
+}
+export interface LocalShowVisit {marketId:string;weekIndex:number;premium:boolean}
+export const LOCAL_SHOW_PRESSURE_WEEKS=4;
+export function localShowPressure(visits:readonly LocalShowVisit[],marketId:string,index:number){
+ return visits.reduce((sum,visit)=>sum+(visit.marketId===marketId&&visit.weekIndex<index&&
+  visit.weekIndex>=index-LOCAL_SHOW_PRESSURE_WEEKS?(visit.premium?1.4:1):0),0);
 }
 const clamp=(v:number,low:number,high:number)=>Math.max(low,Math.min(high,v));
 const finite=(v:number)=>typeof v==="number"&&Number.isFinite(v);
@@ -55,11 +61,13 @@ export function originalExpectedDemand(c:TicketContext):number {
  const avg=top.length?top.reduce((s,p)=>
   s+(p.recognition+p.popularity+p.presentation)/3,0)/top.length:20;
  const ticketFactor={ACCESSIBLE:1.14,STANDARD:1,PREMIUM:.86,PRESTIGE:.68}[c.ticketStrategy];
+ const saturation=clamp(1-Math.max(0,(c.localShowPressure??0)-1)*(.057-.00027*c.local.loyalty)*
+  (c.eventType==="MAJOR"?.8:1),.86,1);
  return Math.max(100,Math.round(
   c.market.audiencePotential*115*localFactor*
   (.68+c.market.wrestlingInterest/190)*
   (.78+c.mediaReach/245)*(c.eventType==="MAJOR"?1.32:.86)*
-  (.74+avg/210)*ticketFactor*(1+clamp(c.titlePrestige??0,0,100)/1500+clamp(c.eventPrestige??0,0,100)/2500)));
+  (.74+avg/210)*ticketFactor*saturation*(1+clamp(c.titlePrestige??0,0,100)/1500+clamp(c.eventPrestige??0,0,100)/2500)));
 }
 function audiencePower(local:LocalAudience,mediaReach:number){
  stats([...strengths(local),mediaReach],"competition context");

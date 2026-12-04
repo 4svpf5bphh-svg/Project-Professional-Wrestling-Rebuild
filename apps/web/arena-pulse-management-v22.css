@@ -255,3 +255,15 @@ html[data-ppw-screen=backstage] #game .ppw-messenger-world_thread .ppw-backstage
 html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread) :is(.ppw-backstage-world-actions,.ppw-backstage-replies,.ppw-backstage-composer) .ppw-persona-button{background:#183043!important;border-color:#426078!important;color:#edf6ff!important}
 
 #game .ppw-business .ppw-ratings-war-trend + .ppw-ratings-war-trend{margin-top:14px!important}
+
+#game .ppw-business-workspaces .ppw-v22-business-tabs>[aria-current=true]{background:#234356!important;border-color:#4d7b91!important;color:#9ce7f3!important}
+#game .ppw-business-workspaces .ppw-business-section-tabs{margin-top:-8px;border-color:transparent!important}
+
+#game .ppw-contract-header .ppw-contract-back{position:static!important;display:inline-flex;min-height:44px;margin:0 0 8px!important;align-items:center}
+#game .ppw-tournament-create .ppw-tournament-name{
+ min-height:44px;background:#102334!important;border:1px solid #4b6d86!important;color:#f3f7fb!important;box-shadow:none
+}
+#game .ppw-tournament-create button:not(.ppw-choice-trigger):not(.ppw-choice-dialog button){
+ min-height:44px;border:1px solid #ffe0a3;background:#edc575;color:#172430
+}
+#game .ppw-tournament-create button:disabled{background:#1b2a36;color:#a6bac8;border-color:#425868}

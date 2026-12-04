@@ -4,10 +4,11 @@ import {randomUUID} from "node:crypto";
 import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
+import {readPlayerWorldOverview} from "../src/db/player-world-overview.js";
 import {settleCertifiedWorldLegends} from "../src/db/legends-settlement.js";
 import {findLegend} from "../src/domain/legends-catalogue.js";
 import {readLegendPilot,armLegendPilot,cancelLegendPilot} from "../src/db/legend-reveal-pilot.js";
-import {readLegendsVault,markLegendRevealSeen,hasUnseenLegendReveal} from "../src/db/legends-vault.js";
+import {readLegendsVault,markLegendRevealSeen} from "../src/db/legends-vault.js";
 import {applyKayfabeAction} from "../src/db/kayfabe-points.js";
 import {readWrestlerDirectory} from "../src/db/wrestler-directory.js";
 import {recruitDistressedAiRosters} from "../src/db/living-world-promotions.js";
@@ -83,9 +84,11 @@ test("certified classics introduce Legends as competing free agents once; accoun
   const replay=await withWorldTransaction(db.pool,tx=>
    settleCertifiedWorldLegends(tx,world,1,1));
   assert.deepEqual(replay,{processed:false,unlocked:[]});
-  assert.equal(await hasUnseenLegendReveal(db.pool,a),true,
+  const unseen=async (playerId:string)=>(await readPlayerWorldOverview(db.pool,world,playerId))
+   ?.promotion?.attention.unseenLegends??0;
+  assert.equal(await unseen(a.playerId),1,
    "A real World Legend unlock must trigger a future signed-in ceremony");
-  assert.equal(await hasUnseenLegendReveal(db.pool,b),true,
+  assert.equal(await unseen(b.playerId),1,
    "Each human manager has an independent one-time reveal");
   const readA=await readLegendsVault(db.pool,a);
   const readB=await readLegendsVault(db.pool,b);
@@ -109,9 +112,9 @@ test("certified classics introduce Legends as competing free agents once; accoun
   assert.ok(marketplace.people.some(p=>p.name==="Jerry Lynn"));
   await markLegendRevealSeen(db.pool,a,"jerry-lynn");
   await markLegendRevealSeen(db.pool,a,"jerry-lynn");
-  assert.equal(await hasUnseenLegendReveal(db.pool,a),false,
+  assert.equal(await unseen(a.playerId),0,
    "Returning to PPW cannot replay an already acknowledged ceremony");
-  assert.equal(await hasUnseenLegendReveal(db.pool,b),true,
+  assert.equal(await unseen(b.playerId),1,
    "Another manager must not lose a reveal because the first saw it");
   const after=await readLegendsVault(db.pool,a);
   assert.equal(after.entries.find(x=>x.id==="jerry-lynn")?.revealSeen,true);
@@ -149,8 +152,8 @@ test("certified classics introduce Legends as competing free agents once; accoun
    SELECT contract_id FROM ppw_contracts
    WHERE world_id=$1 AND person_id=ANY($2::text[])`,[world,personIds]))).length,0);
   await assert.rejects(readLegendsVault(db.pool,{...a,playerId:other}),/access denied/);
-  await assert.rejects(hasUnseenLegendReveal(db.pool,{...a,playerId:other}),
-   /access denied/,"A session cannot query another manager's Legend status");
+  assert.equal(await unseen(other),1,"Another promotion sees only its own reveal state");
+  assert.equal(await unseen("unclaimed-"+randomUUID()),0,"An unclaimed session has no owner notification");
   // Later certified World weeks continue to honour the queued cumulative
   // achievement; nothing arrives just because a client opened the Vault.
   await withWorldTransaction(db.pool,async tx=>{

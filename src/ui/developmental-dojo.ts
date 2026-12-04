@@ -24,7 +24,7 @@ export function developmentalDojo(port:DojoPort){
  const dojo=document.createElement("details");
  dojo.className="ppw-v22-career-panel ppw-dojo-panel";
  const body=el("section");
- const summary=el("summary","Developmental Dojo");
+ const summary=el("summary","Training places");
  summary.className="ppw-legacy-art-surface";
  summary.append(legacyArtwork("developmental-dojo"));
  dojo.append(summary,body);

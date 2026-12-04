@@ -3,18 +3,28 @@
  * Tunable first-pass parameters are explicit, not claimed as archived formulas.
  */
 import {validateAuthoredSegments,type AuthoredSegment} from "./show-segments.js";
+import {characterManagerEffect,characterManagerScene,type CharacterManagerContext} from "../../domain/character-managers.js";
 export interface SegmentPerformerContext {
  personId:string;name?:string;popularity:number;presentation:number;momentum:number;
  /** Live crowd connection; legacy input without it uses popularity. */
  overness?:number;
  gimmickReception?:number;
+ recognition?:number;
+ alignment?:string|null;
+ localFollowing?:number|null;
 }
 export interface SegmentCrowdContext {
  segment:AuthoredSegment;performers:readonly SegmentPerformerContext[];
  storylineHeat:number;repetitionCount:number;earnedFinale?:boolean;
+ characterManagers?:readonly CharacterManagerContext[];
 }
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 const round1=(n:number)=>Math.round(n*10)/10;
+export function onScreenSegmentPeople(segment:AuthoredSegment):string[]{
+ const absentTarget=segment.targetPresence==="MENTIONED"||
+  (segment.targetPresence===undefined&&["PROMO","INTERVIEW","CHALLENGE"].includes(segment.kind));
+ return [...segment.actorIds,...(absentTarget?[]:segment.targetIds)];
+}
 const baseByKind:Record<AuthoredSegment["kind"],number>={
  PROMO:2,INTERVIEW:2,CONFRONTATION:4,CHALLENGE:3,CELEBRATION:2,
  ATTACK:3,INTERRUPTION:3,RESCUE:4,POST_MATCH_ASSAULT:4,TURN:4,CONTRACT_SIGNING:2,INTERFERENCE:2,
@@ -28,13 +38,14 @@ export function evaluateAuthoredSegmentCrowd(
 ):readonly {slotId:string;position:number;crowdResponse:number;
  /** A separate certified promo/angle execution rating; not audience size. */
  ratingStars:number;
+ managerSupport?:NonNullable<ReturnType<typeof characterManagerEffect>>;
  outcome:AuthoredSegment["outcome"];components:{
   performer:number;storyline:number;kind:number;repetition:number;
  }}[]{
  if(contexts.length===0)return [];
  const people=new Set(contexts.flatMap(x=>x.performers.map(p=>p.personId)));
  validateAuthoredSegments(contexts.map(x=>x.segment),people);
- return contexts.map(({segment,performers,storylineHeat,repetitionCount})=>{
+ return contexts.map(({segment,performers,storylineHeat,repetitionCount,characterManagers})=>{
   if(!Number.isFinite(storylineHeat)||storylineHeat<0||storylineHeat>100||
    !Number.isSafeInteger(repetitionCount)||repetitionCount<0||
    performers.length===0||performers.length>40||
@@ -45,14 +56,13 @@ export function evaluateAuthoredSegmentCrowd(
    throw new Error("Invalid segment crowd context");
   // A named target in a solo PROMO may be mentioned, not present on camera.
   // Never count their star power or presentation as part of the segment.
-  const absentTarget=segment.targetPresence==="MENTIONED"||
-   (segment.targetPresence===undefined&&
-    ["PROMO","INTERVIEW","CHALLENGE"].includes(segment.kind));
-  const ids=[...segment.actorIds,
-   ...(absentTarget?[]:segment.targetIds)];
+  const ids=onScreenSegmentPeople(segment);
   if(ids.length===0||ids.some(id=>!performers.some(p=>p.personId===id)))
    throw new Error("Missing segment participant");
   const featured=performers.filter(p=>ids.includes(p.personId));
+  const manager=segment.outcome==="HAPPENS"&&characterManagers?.length&&
+   characterManagerScene(segment.kind)?characterManagerEffect(
+    characterManagers,segment.actorIds,ids,new Map(featured.map(p=>[p.personId,p.presentation]))):null;
   const delivery=featured.reduce((sum,p)=>
    sum+p.presentation*0.72+p.momentum*0.28,0)/featured.length;
   const performer=featured.reduce((n,p)=>n+
@@ -81,16 +91,16 @@ export function evaluateAuthoredSegmentCrowd(
   const kind=baseByKind[segment.kind]+arrivalFit+sceneFit+
    (segment.videoPurpose?videoByPurpose[segment.videoPurpose]:0);
   const repetition=-Math.min(14,repetitionCount*2);
-  const crowdResponse=round1(clamp(performer+storyline+kind+repetition,0,100));
+  const crowdResponse=round1(clamp(performer+storyline+kind+repetition+(manager?.impact??0),0,100));
   // An angle can be expertly performed without being over with this crowd.
   // Grade execution/presentation, coherent story stakes and originality
   // separately from the popularity-led crowd metric. Star grades are
   // quarter-step, World-certified and never supplied by generative AI.
   const craft=delivery*0.67+storylineHeat*0.20+7+
-   Math.max(0,kind)*0.9-Math.min(18,repetitionCount*1.75);
+   Math.max(0,kind)*0.9-Math.min(18,repetitionCount*1.75)+(manager?.impact??0)*.8;
   const ratingStars=Math.round(clamp(craft/20,0,5)*4)/4;
   return {slotId:segment.slotId,position:segment.position,crowdResponse,
-   ratingStars,
+   ratingStars,...(manager?{managerSupport:{...manager,impact:round1(manager.impact)}}:{}),
    outcome:segment.outcome,components:{performer:round1(performer),
     storyline:round1(storyline),kind,repetition}};
  });

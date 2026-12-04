@@ -145,9 +145,16 @@ test("Eight AI promotions generate roster-backed original-market shows and froze
   const originalVenue=generated.result.generated.find(x=>x.promotionId==="promotion-0")!.venueId;
   await withWorldTransaction(db.pool,tx=>tx.query(`
    INSERT INTO ppw_venues(world_id,venue_id,name,status,market_id,capacity,weekly_hire_cost)
-   SELECT world_id,'equivalent-economy','Economy venue','ACTIVE',market_id,capacity,1
-   FROM ppw_venues WHERE world_id=$1 AND venue_id=$2`,[world,originalVenue]));
+   SELECT market.world_id,'equivalent-economy','Economy venue','ACTIVE',market.market_id,max(candidate.capacity),1
+   FROM ppw_venues market JOIN ppw_venues candidate USING(world_id,market_id)
+   WHERE market.world_id=$1 AND market.venue_id=$2 AND candidate.status='ACTIVE'
+   GROUP BY market.world_id,market.market_id`,[world,originalVenue]));
   await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_venues(world_id,venue_id,name,status,market_id,capacity,weekly_hire_cost)
+    SELECT world_id,'ballroom','Ballroom','ACTIVE',market_id,1800,0
+    FROM ppw_venues WHERE world_id=$1 AND venue_id=$2`,[world,originalVenue]);
+   await tx.query(`UPDATE ppw_booking_drafts SET venue_id='ballroom'
+    WHERE world_id=$1 AND promotion_id='promotion-0'`,[world]);
    const smaller=generated.result.generated.find(x=>x.promotionId==="promotion-7")!;
    await tx.query(`INSERT INTO ppw_venues(world_id,venue_id,name,status,market_id,capacity,weekly_hire_cost)
     SELECT v.world_id,choice.id,choice.id,'ACTIVE',v.market_id,choice.capacity,choice.cost
@@ -185,8 +192,10 @@ test("Eight AI promotions generate roster-backed original-market shows and froze
     JOIN ppw_promotions p ON p.world_id=d.world_id AND p.promotion_id=d.promotion_id
     WHERE d.world_id=$1 ORDER BY d.promotion_id`,[world]));
   assert.equal(rows.length,8);
-  assert.ok(rows.some(row=>row.venue_id==="equivalent-economy"),
-   "A free equivalent arena lowers hire cost before clearance");
+  const global=rows.find(row=>row.draft_id==="ai-week-1-1-promotion-0")!;
+  assert.equal(global.venue_id,"equivalent-economy",
+   "The Global company can move out of a cheap ballroom when the expected gate earns the larger venue");
+  assert.ok(global.capacity>1800);
   const smallCompany=rows.find(row=>row.draft_id==="ai-week-1-1-promotion-7")!;
   const sellable=Math.min(10000,Math.round(smallCompany.booking_expected_demand*1.08));
   assert.ok(smallCompany.capacity<sellable,"The AI accepted an actual capacity trade-off");
@@ -225,6 +234,68 @@ test("Eight AI promotions generate roster-backed original-market shows and froze
     "ppw_command_receipts","ppw_card_slots","ppw_booking_drafts",
     "ppw_contracts","ppw_people","ppw_venues",
     "ppw_promotion_market_states","ppw_promotions","ppw_markets"])
+    await tx.query(`DELETE FROM ${name} WHERE world_id=$1`,[world]);
+   await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[world]);
+  }).finally(()=>db.close());
+ }
+});
+
+test("Scaled venue reserve allowance blocks oversized downside gambles without breaking rational upgrades",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const world="ai-venue-reserve-"+randomUUID(),db=postgresPool(url!,4);
+ try{
+  const source=originalGenesisFixture(world,60);
+  // Start with one modest home arena in a known market. Random venue
+  // selection must not turn a downside gamble into a rational upgrade.
+  const promotionId="promotion-1",venueId="venue-1";
+  source.venues=source.venues.filter(v=>v.id===venueId).map(v=>({...v,capacity:1100,weeklyHireCost:3500}));
+  source.promotions=source.promotions.filter(p=>p.id===promotionId);
+  source.contracts=source.contracts.filter(c=>c.promotionId===promotionId);
+  source.promotionStandings=source.promotionStandings?.filter(s=>s.promotionId===promotionId);
+  source.promotionMarketStates=source.promotionMarketStates.filter(m=>m.promotionId===promotionId);
+  await importOriginalGenesis(db.pool,source);
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`UPDATE ppw_promotions SET tier='INDEPENDENT',cash=2000000,media_reach=18,
+    weekly_media_income=3000,weekly_sponsor_income=1000,ai_financial_caution=20
+    WHERE world_id=$1 AND promotion_id='promotion-1'`,[world]);
+   await tx.query(`UPDATE ppw_promotion_market_states SET awareness=30,live_strength=26,loyalty=24
+    WHERE world_id=$1 AND promotion_id='promotion-1'`,[world]);
+   await tx.query("UPDATE ppw_worlds SET next_lock_at=clock_timestamp()-interval '1 second' WHERE world_id=$1",[world]);
+  });
+  assert.equal((await lockWorldWeek(db.pool,{worldId:world,requestId:"lock",expectedRevision:0})).status,"APPLIED");
+  assert.equal((await recordWeekContinuity(db.pool,{worldId:world,requestId:"cont",expectedRevision:1})).status,"APPLIED");
+  assert.equal((await finalizePreparedWorldShows(db.pool,{worldId:world,requestId:"fin",expectedRevision:2})).status,"APPLIED");
+  assert.equal((await beginWorldResolution(db.pool,{worldId:world,requestId:"beg",expectedRevision:3})).status,"APPLIED");
+  const gen=await generateWeekStaffFallbackCards(db.pool,{worldId:world,requestId:"gen",expectedRevision:4});
+  assert.equal(gen.status,"APPLIED");
+  if(gen.status!=="APPLIED")throw Error("Missing generation");
+  assert.equal(gen.result.generated.length,1);
+  const indy=gen.result.generated[0]!;
+  assert.equal(indy.promotionId,promotionId);
+  assert.equal(indy.venueId,venueId);
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_venues(world_id,venue_id,name,status,market_id,capacity,weekly_hire_cost)
+    SELECT world_id,'oversized-arena','Oversized Arena','ACTIVE',market_id,11000,46000
+    FROM ppw_venues WHERE world_id=$1 AND venue_id=$2`,[world,indy.venueId]);
+  });
+  const prep=await prepareGeneratedWorldShowCommerce(db.pool,{worldId:world,requestId:"prep",expectedRevision:5});
+  assert.equal(prep.status,"APPLIED");
+  const [chosen]=await withWorldTransaction(db.pool,tx=>tx.query<{venue_id:string;capacity:number;booking_expected_demand:number}>(`
+   SELECT d.venue_id,v.capacity,d.booking_expected_demand FROM ppw_booking_drafts d
+   JOIN ppw_venues v USING(world_id,venue_id)
+   WHERE d.world_id=$1 AND d.draft_id=$2`,[world,indy.showId]));
+  assert.equal(chosen?.venue_id,indy.venueId,
+   "Scaled reserve allowance must stop a cash-rich Independent from gambling $46k hire on an oversized arena (demand="+chosen?.booking_expected_demand+")");
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const name of ["ppw_championship_contests","ppw_programme_match_activities",
+    "ppw_programme_talent_baselines","ppw_programme_finales","ppw_programme_side_refs",
+    "ppw_programme_participants","ppw_programmes","ppw_championship_reigns","ppw_championships",
+    "ppw_tag_team_members","ppw_tag_teams","ppw_ledger_events","ppw_week_staff_fallback_runs",
+    "ppw_week_prepared_finalizations","ppw_week_continuity_assessments","ppw_command_receipts",
+    "ppw_card_slots","ppw_booking_drafts","ppw_contracts","ppw_people","ppw_venues",
+    "ppw_promotion_market_states","ppw_promotion_standings","ppw_promotions","ppw_markets"])
     await tx.query(`DELETE FROM ${name} WHERE world_id=$1`,[world]);
    await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[world]);
   }).finally(()=>db.close());

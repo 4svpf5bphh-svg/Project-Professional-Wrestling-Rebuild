@@ -17,7 +17,9 @@ import {buildBookedSegmentPayload,type BookedSegmentPayload} from "./segment-boo
 import type {ProgrammePayoff} from "./programme-finales.js";
 export interface AiRosterCandidate extends StaffWrestlerCandidate{
  momentum:number;popularity:number;recognition:number;presentation:number;matchCraft:number;
+ localFollowing?:number;
  careerStage?:string|null;contractExpires?:number;remainingDates?:number|null;appearanceFee?:number;
+ ownContract?:boolean;screenManagerId?:string|null;managedClients?:number;
 }
 export interface AiCardInput{
  worldId:string;worldSeed:string;year:number;week:number;promotionId:string;showId:string;
@@ -62,12 +64,40 @@ export type AiCardResult=
  |{status:"UNFILLED";reason:"NO_ELIGIBLE_PAIR"|"NO_VENUE_OR_DAY"};
 const push=(p:AiRosterCandidate)=>p.momentum*.4+p.popularity*.3+
  p.recognition*.2+p.presentation*.1;
-const rank=(p:AiRosterCandidate)=>p.recognition+p.popularity+p.momentum+p.matchCraft;
+const rank=(p:AiRosterCandidate)=>p.recognition+p.popularity+p.momentum+p.matchCraft+
+ Math.min(9,Math.max(-9,(p.localFollowing??0)*3));
 const key=(a:string,b:string)=>a<b?a+":"+b:b+":"+a;
 const hash=(parts:unknown[])=>createHash("sha256").update(JSON.stringify(parts)).digest("hex");
 const isStat=(x:number)=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=100;
 const best=(a:AiRosterCandidate,b:AiRosterCandidate)=>
  rank(b)-rank(a)||a.personId.localeCompare(b.personId,"en");
+
+export function chooseAiManagedPromo(input:{seed:string;promotionId:string;weekIndex:number;
+ matches:readonly AiCardMatch[];roster:readonly AiRosterCandidate[]}){
+ // Group by promotion and week so a biweekly calendar gets opportunities too.
+ const draw=deterministicSeedFromText(`${input.seed}:${input.promotionId}:${input.weekIndex}:managed-promo`);
+ if(draw%4!==0)return null;
+ const matchByPerson=new Map(input.matches.flatMap((match,index)=>match.participants.map(person=>
+  [person.personId,{index,contractId:person.contractId}] as const)));
+ const cast=input.roster.filter(person=>person.ownContract&&matchByPerson.get(person.personId)?.contractId===person.contractId);
+ const guides=cast.filter(guide=>guide.presentation>=78&&guide.recognition>=48)
+  .sort((a,b)=>(b.presentation+b.matchCraft*.3)-(a.presentation+a.matchCraft*.3)||a.personId.localeCompare(b.personId,"en"));
+ const clients=cast.filter(person=>person.presentation<=78&&person.momentum>=43)
+  .sort((a,b)=>Number(Boolean(b.screenManagerId))-Number(Boolean(a.screenManagerId))||
+   b.momentum-a.momentum||a.personId.localeCompare(b.personId,"en"));
+ for(const client of clients){
+  const guide=guides.find(person=>matchByPerson.get(person.personId)!.index!==matchByPerson.get(client.personId)!.index&&
+   person.presentation-client.presentation>=10&&(client.screenManagerId?client.screenManagerId===person.personId:
+    person.screenManagerId!==client.personId&&(person.managedClients??0)<3));
+  if(!guide)continue;
+  const scene=buildBookedSegmentPayload({slotId:"ai-managed-promo",position:Math.max(0,input.matches.length-1),
+   kind:"PROMO",actorIds:[guide.personId,client.personId],targetIds:[],outcome:"HAPPENS",durationMinutes:3},
+  [guide,client].map(({personId,contractId})=>({personId,contractId})));
+  return {scene,managerId:guide.personId,clientId:client.personId};
+ }
+ return null;
+}
+
 function plannedLength(intent:AiCardMatch["intent"],main:boolean){
  const base={EPIC:28,TECHNICAL:20,HIGH_RISK:17,SHOWCASE:11,
   PROTECTIVE:12,STORY:14,COMPETITIVE:15}[intent];
@@ -493,7 +523,7 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
   chosen.push(p,opponent);
   return true;
  };
- if(ia&&(incident?.kind==="CHANT"||incident?.kind==="MIC_BREAKOUT"||incident?.kind==="HEEL_BUZZ"))
+ if(ia&&(incident?.kind==="CHANT"||incident?.kind==="MIC_BREAKOUT"||incident?.kind==="HEEL_BUZZ"||incident?.kind==="MEDIA_APPEARANCE"))
   reservePair(ia);
  if(room!==Infinity&&!chosen.length&&!rotationOrder.some(p=>reservePair(p))){
   // Honor the scheduled show with the lowest-cost legal pair when even
@@ -725,14 +755,14 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
   }
  }
  const booked=matches.flatMap(m=>m.participants);
- const mic=incident?.kind==="CHANT"||incident?.kind==="MIC_BREAKOUT"||incident?.kind==="HEEL_BUZZ";
+ const mic=incident?.kind==="CHANT"||incident?.kind==="MIC_BREAKOUT"||incident?.kind==="HEEL_BUZZ"||incident?.kind==="MEDIA_APPEARANCE";
  const sponsor=incident?.kind==="SPONSOR_OFFER"||incident?.kind==="SPONSOR_CONFLICT";
  // Follow-up only uses existing cast; a canonical story angle takes priority.
  const actor=!angle?(mic?booked.find(p=>p.personId===incident?.personId):
   sponsor?[...booked].sort((a,b)=>byId.get(b.personId)!.presentation-byId.get(a.personId)!.presentation||
    a.personId.localeCompare(b.personId,"en"))[0]:undefined):undefined;
  const incidentPromo=actor?buildBookedSegmentPayload({
-  slotId:"ai-curveball-promo",position:Math.max(0,matches.length-1),kind:"PROMO",
+  slotId:"ai-curveball-promo",position:Math.max(0,matches.length-1),kind:incident?.kind==="MEDIA_APPEARANCE"?"INTERVIEW":"PROMO",
   actorIds:[actor.personId],targetIds:[],outcome:"HAPPENS",durationMinutes:3},[actor]):undefined;
  return {status:"READY",schedule,matches,...(angle?{angle}:{}),...(incidentPromo?{incidentPromo}:{})};
 }

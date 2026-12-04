@@ -189,6 +189,7 @@ test("a signed new manager compares promotions, books, confirms and reads certif
     const recap=page.getByRole("region",{name:"Weekly recap"});
     if(await recap.count())await capture("weekly-recap",recap);
     await guide.getByRole("button",{name:"Open show results"}).click();
+    await page.getByRole("button",{name:"View full results",exact:true}).click();
    }else await page.getByRole("button",{name:/Read Ascension/}).first().click();
    await expect(page.locator(".ppw-results")).toBeVisible();
    await expect(page.locator(".ppw-results")).toContainText("Chris Sabin");
@@ -209,6 +210,7 @@ test("a signed new manager compares promotions, books, confirms and reads certif
    ));
    expect(facts).toEqual([{week:2,published:1}]);
    expect(host.providerRequests).toBe(0);
+   expect(host.overlappingSqlQueries).toBe(0);
    if(art)await writeFile(join(art,"journey.json"),JSON.stringify({
     bookingEntryInteractions:baseline?2:1,confirmInteractions:baseline?2:1,
     bookingEntryMilliseconds,confirmMilliseconds,entrySamples,saveSamples,

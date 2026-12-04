@@ -19,6 +19,7 @@ export function mountWorldHomePage(root:HTMLElement,scope:CardSessionScope,
  const call=createCardClient(scope);
  const go=(section:HostSection,focus?:HomeAttentionFocus)=>()=>onNavigate(section,focus);
  const port:WorldHomePort={
+  ringsideScope:scope.playerId?{worldId:scope.worldId,playerId:scope.playerId}:undefined,
   manualAdvance,extendBooking,onWeekPublished,openShowtime,
   setSharedDarkWeek:fields=>call("setSharedDarkWeek",fields),
   claimWeeklyKP:()=>call("kpClaimWeek"),

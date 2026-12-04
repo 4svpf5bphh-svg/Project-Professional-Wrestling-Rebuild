@@ -203,8 +203,6 @@ body>.ppw-card-edit-shade :is(.ppw-guide-actions,.ppw-guide-booking[data-quick=t
 #game .ppw-card-booking .ppw-card-airtime-heading .ppw-eyebrow{font-size:11px!important;font-weight:500;letter-spacing:0;text-transform:none;color:#a7bacb!important}
 #game .ppw-card-booking .ppw-card-airtime{margin-block:10px 12px!important}
 #game .ppw-card-booking .ppw-card-airtime-track{margin:9px 0 6px}
-#game .ppw-card-booking .ppw-save{position:fixed!important;left:50%!important;right:auto!important;bottom:calc(87px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:min(calc(100% - 28px),482px)!important;z-index:9;grid-template-columns:1fr 1.4fr;border-radius:16px!important;padding:8px!important}
-#game .ppw-card-booking{padding-bottom:82px!important}
 #game .ppw-card-booking .ppw-save .ppw-save-status{font-size:10px}
 body>.ppw-card-edit-shade:has(>.ppw-v22-full-editor){display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0!important;background:#040a12bd!important;backdrop-filter:blur(4px)}
 body>.ppw-card-edit-shade>.ppw-v22-full-editor{
@@ -318,11 +316,11 @@ body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-v22-editor-primary:disabled{
 
 .ppw-v22-edit-validation{font-size:11px;color:#f3cd86;line-height:1.4;padding:5px 0}
 
-/* Sticky, in-flow action rail leaves enough scroll range for every financial detail and ticket. */
-#game .ppw-card-booking .ppw-save{position:sticky!important;left:auto!important;right:auto!important;bottom:calc(86px + env(safe-area-inset-bottom))!important;transform:none!important;width:100%!important;box-sizing:border-box}
-#game .ppw-card-booking .ppw-save:not(:has(button:enabled)){position:static!important}
-#game .ppw-card-booking{padding-bottom:14px!important;scroll-padding-bottom:175px}
-#game .ppw-card-booking :is(.ppw-card,.ppw-card-appearance-cost,.ppw-card-box-office){scroll-margin-bottom:170px;scroll-margin-top:15px}
+/* Keep show actions in the scrollable card, above the shared navigation dock. */
+#game .ppw-card-booking .ppw-save{position:static!important;box-sizing:border-box;grid-template-columns:1fr 1.4fr}
+#game .ppw-card-booking .ppw-card-bar .ppw-actions :is(.ppw-reorder-accessible,.ppw-card-grip){
+ width:44px;min-width:44px;min-height:44px;box-sizing:border-box;
+}
 body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-check input[type=checkbox]{min-height:18px!important;width:18px!important;height:18px!important;flex:0 0 18px}
 body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-check{display:flex!important;align-items:center;gap:8px;padding:0!important}
 

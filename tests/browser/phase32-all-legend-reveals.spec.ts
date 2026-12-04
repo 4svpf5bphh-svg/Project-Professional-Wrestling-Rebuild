@@ -70,11 +70,12 @@ for(const tier of tiers){
     otherWrites++;return route.fulfill({json:{}});
    });
    await page.goto("/#/industry/legends");
-   await expect(page.locator(".ppw-legend-tile")).toHaveCount(entries.length);
+   await expect(page.locator(".ppw-legend-tile")).toHaveCount(Math.min(entries.length,12));
    await expect(page.getByRole("dialog")).toHaveCount(0);
 
    const names=new Set<string>();
    for(const item of entries){
+    await page.getByRole("searchbox",{name:"Search Legends"}).fill(item.name);
     const tile=page.locator('.ppw-legend-tile[data-legend-id="'+item.id+'"]');
     await tile.getByRole("button",{name:"Replay the reveal"}).click();
     const reveal=page.getByRole("dialog",{name:"Legend unlocked: "+item.name});

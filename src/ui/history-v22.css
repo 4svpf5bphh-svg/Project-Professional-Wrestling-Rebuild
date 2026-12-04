@@ -145,3 +145,13 @@ html:is([data-ppw-screen=records],[data-ppw-screen=hall-of-fame],[data-ppw-scree
 #game .hi-moments>div{max-width:65%}
 #game .hi-moments svg{right:0;top:18%;width:39%;opacity:.82}
 #game .ppw-v22-history :is(input[type=search],input[type=text],select){background:#102334!important;color:#edf6ff!important;border-color:#426078!important;box-shadow:none!important}
+
+#game .hi-tabs.hi-destination-tabs{
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(92px,100%),1fr));
+ gap:5px!important;overflow:visible!important;margin-inline:0;padding:2px 0 8px!important
+}
+#game .hi-tabs.hi-destination-tabs :is(button,a){
+ white-space:normal!important;min-height:44px!important;min-width:0;padding:6px 7px;text-align:center
+}
+#game .hi-tabs.hi-destination-tabs :is(button,a):focus-visible{outline:2px solid #8ee5f1;outline-offset:1px}
+#game .hi-tabs.hi-destination-tabs [aria-current=page]{background:#244457;color:#ccf5fb;border-color:#5e8da0}

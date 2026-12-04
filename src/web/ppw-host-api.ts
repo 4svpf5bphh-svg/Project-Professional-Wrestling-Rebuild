@@ -34,13 +34,13 @@ import {advancePlaytestWeek,extendPlaytestBooking} from "../db/manual-playtest-w
 import {postShowVoiceEnabled} from "../db/postshow-voice-batches.js";
 import {readWeeklyWorldEditorialRuns} from "../db/weekly-world-editorial.js";
 import {readLegendPilot,armLegendPilot,cancelLegendPilot} from "../db/legend-reveal-pilot.js";
-import {hasUnseenLegendReveal} from "../db/legends-vault.js";
 import {readPlaytestKp,grantPlaytestKp} from "../db/admin-kp-playtest.js";
 import {getOwnerDisplayName,saveOwnerDisplayName,renameOwnedPromotion}
  from "../db/owner-identities.js";
 import {readPremiumScrum,answerPremiumScrum,dismissPremiumScrum} from "../db/premium-media-scrum.js";
 import {availablePromotionsAsActor,claimPromotionAsActor,joinWorldAsActor,
  overviewAsActor} from "../api/world-service.js";
+import type {PpvPosterStorage} from "./ppv-poster-storage.js";
 import {handleCardHttp} from "./card-http.js";
 import {authenticateInvite,clearSessionCookie,readSessionCookie,
  requireInviteConfig,sessionCookie,signPlayerSession,verifyPlayerSession,
@@ -101,7 +101,7 @@ async function limitedBody(req:Request){
    body as Record<string,unknown>:null;
  }catch{return null;}
 }
-export async function handlePpwHostApi(req:Request):Promise<Response>{
+export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStorage):Promise<Response>{
  let cfg:InviteConfig,pool:TransactionPool;
  try{({cfg,pool}=runtime());}
  catch{return json(503,{error:"Game host not configured"});}
@@ -609,7 +609,19 @@ export async function handlePpwHostApi(req:Request):Promise<Response>{
   }catch{return json(404,{error:"No completed show available"});}
  }
  if(path==="/api/card"){
-  return handleCardHttp(req,{expectedWorldId:cfg.worldId,authenticate:async()=>({
+  const storeId=process.env.PPW_POSTER_BLOB_STORE_ID?.trim();
+  const posterAction=routeUrl.searchParams.get("poster");
+  if(posterAction!==null){
+   if(post&&!csrf(req,user))return json(403,{error:"Invalid session"});
+   if(!allow("poster:"+user.playerId,40,60_000))return json(429,{error:"Too many poster requests."});
+   try{
+    const {handlePpvPoster}=await import("./ppv-poster-http.js");
+    const storage=posterStorage??(storeId?
+     await (await import("./ppv-poster-storage.js")).vercelPpvPosterStorage(storeId):undefined);
+    return await handlePpvPoster(req,pool,{worldId:cfg.worldId,playerId:user.playerId},routeUrl.searchParams,storage);
+   }catch{return json(503,{error:"Poster storage is unavailable. Try again."});}
+  }
+  return handleCardHttp(req,{customPosterUploads:!!(storeId||posterStorage),expectedWorldId:cfg.worldId,authenticate:async()=>({
    context:actor,csrfToken:user.csrfToken
   }),allowRequest:async()=>allow("card:"+user.playerId,180,60_000)});
  }
@@ -617,6 +629,21 @@ export async function handlePpwHostApi(req:Request):Promise<Response>{
   if(!allow("session:"+user.playerId,45,60_000))
    return json(429,{error:"Too many requests"});
   try{
+   if(routeUrl.searchParams.get("view")==="revision"){
+    const [position]=await withSqlClient(pool,tx=>tx.query<{
+     year:number;week:number;revision:string|number;promotion_id:string|null
+    }>(`SELECT w.year,w.week,w.revision,p.promotion_id
+     FROM ppw_worlds w
+     LEFT JOIN ppw_memberships m ON m.world_id=w.world_id AND m.player_id=$2 AND m.status='ACTIVE'
+     LEFT JOIN ppw_promotion_controls c ON c.world_id=m.world_id AND c.player_id=m.player_id AND c.active
+     LEFT JOIN ppw_promotions p ON p.world_id=w.world_id AND p.promotion_id=c.promotion_id
+      AND p.lifecycle='ACTIVE'
+     WHERE w.world_id=$1`,[cfg.worldId,user.playerId]));
+    if(!position)return json(503,{error:"Configured World is unavailable"});
+    if(!position.promotion_id)return json(403,{error:"Active promotion required"});
+    return json(200,{worldId:cfg.worldId,playerId:user.playerId,promotionId:position.promotion_id,
+     year:position.year,week:position.week,revision:Number(position.revision)});
+   }
    const [overview,ownerName]=await Promise.all([
     overviewAsActor(actor,cfg.worldId),
     getOwnerDisplayName(pool,user.playerId)
@@ -624,11 +651,8 @@ export async function handlePpwHostApi(req:Request):Promise<Response>{
    if(!overview)return json(503,{error:"Configured World is unavailable"});
    const options=overview.membership==="ACTIVE"&&!overview.promotion?
     await availablePromotionsAsActor(actor,cfg.worldId,null,40):[];
-   // One indexed read at sign-in, never each screen or through a polling
-   // loop. The approved, existing Vault ceremony is the only reveal UI.
-   const unseenLegendReveal=overview.membership==="ACTIVE"&&overview.promotion?
-    await hasUnseenLegendReveal(pool,{worldId:cfg.worldId,
-     playerId:user.playerId,promotionId:overview.promotion.id}):false;
+   // The signed Home projection already contains this manager's unseen reveals.
+   const unseenLegendReveal=(overview.promotion?.attention.unseenLegends??0)>0;
    return json(200,{worldId:cfg.worldId,playerId:user.playerId,
     ownerName,csrfToken:user.csrfToken,overview,availablePromotions:options,
     unseenLegendReveal,

@@ -126,3 +126,31 @@ test("offline title fallout distinguishes winning the match from retaining the c
    priorHolderName:"Bob",changed:true}};
  assert.match(shortResultColour(transfer,"title-win"),/Alice won the CWA Women's Title/);
 });
+
+
+test("certified tag, elimination and medical fallback share the real finish and title consequence",async()=>{
+ const {shortResultColour}=await import("../src/domain/show-result-colour.js");
+ const tag=match("CLEAN_PIN");
+ tag.matchContext={...tag.matchContext!,format:"2v2",sides:[["Alice","Cara"],["Bob","Drew"]],
+  winnerNames:["Alice","Cara"],championshipContested:true};
+ tag.fallout={injuries:[],eliminations:[],narration:[
+  {kind:"HOT_TAG",line:"Alice made the tag and Cara came in fresh."}
+ ],title:{name:"Interim Tag Championship",winnerName:"Alice & Cara",priorHolderName:null,changed:true}};
+ assert.match(shortResultColour(tag,"tag"),/Cara came in fresh\. Alice & Cara earned the three-count\. Alice & Cara won the Interim Tag Championship/);
+
+ const multi=match("OVER_THE_TOP_ROPE");
+ multi.matchContext={...multi.matchContext!,format:"Fatal Four-Way",sides:[["Alice"],["Cara"],["Bob"],["Drew"]]};
+ multi.fallout={injuries:[],eliminations:["Bob","Drew","Cara"],narration:[]};
+ assert.match(shortResultColour(multi,"multi"),/Alice survived the final elimination/);
+ assert.doesNotMatch(shortResultColour(multi,"multi"),/pinfall|tap|[“”]/);
+
+ const interrupted=match("INJURY_STOPPAGE");
+ interrupted.matchContext={...interrupted.matchContext!,winnerNames:[]};
+ interrupted.fallout={injuries:[{personName:"Bob",severity:"SEVERE",weeksOut:null,stoppage:true}],
+  eliminations:[],interference:{personName:"Manager",outcome:"ABORTED"},
+  narration:[{kind:"TECHNICAL_EXCHANGE",line:"The early exchanges belonged to the mat wrestlers."}],
+  title:{name:"Interim Crown",winnerName:null,priorHolderName:null,changed:false}};
+ const report=shortResultColour(interrupted,"medical");
+ assert.match(report,/early exchanges.*injury.*no decision.*Interim Crown remains vacant/);
+ assert.doesNotMatch(report,/Manager|pinfall|won|[“”]/);
+});

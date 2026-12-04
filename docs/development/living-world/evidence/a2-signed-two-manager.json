@@ -1,0 +1,166 @@
+{
+  "companies": [
+    {
+      "id": "promotion-009",
+      "tier": "NATIONAL",
+      "cash": 1200000,
+      "media": 80000,
+      "sponsor": 10000,
+      "overhead": 22000,
+      "reach": 60,
+      "venue": "arena-0",
+      "capacity": 3400,
+      "venueCost": 12000,
+      "guarantee": 1900,
+      "appearance": 1900
+    },
+    {
+      "id": "promotion-010",
+      "tier": "INDEPENDENT",
+      "cash": 145000,
+      "media": 2500,
+      "sponsor": 950,
+      "overhead": 2700,
+      "reach": 14,
+      "venue": "arena-1",
+      "capacity": 350,
+      "venueCost": 900,
+      "guarantee": 320,
+      "appearance": 320
+    }
+  ],
+  "journeys": [
+    {
+      "company": "NATIONAL",
+      "week": 1,
+      "show": "Ascension",
+      "taps": 10,
+      "selectChanges": 1,
+      "milliseconds": 2560
+    },
+    {
+      "company": "INDEPENDENT",
+      "week": 1,
+      "show": "Atlas Live",
+      "taps": 10,
+      "selectChanges": 1,
+      "milliseconds": 2195
+    },
+    {
+      "company": "NATIONAL",
+      "week": 2,
+      "show": "Ascension",
+      "taps": 10,
+      "selectChanges": 1,
+      "milliseconds": 1689
+    },
+    {
+      "company": "INDEPENDENT",
+      "week": 2,
+      "show": "Atlas Live",
+      "taps": 10,
+      "selectChanges": 1,
+      "milliseconds": 1658
+    },
+    {
+      "company": "NATIONAL",
+      "week": 2,
+      "show": "The Lottery",
+      "taps": 10,
+      "selectChanges": 1,
+      "milliseconds": 1742
+    }
+  ],
+  "results": [
+    {
+      "promotion_id": "promotion-009",
+      "week": 1,
+      "ticket_strategy": "STANDARD",
+      "audience_format": "TV",
+      "expected_demand": 5330,
+      "attendance": 3400,
+      "gate_revenue": "182784",
+      "ppv_revenue": null,
+      "total_cost": "145012",
+      "net_result": "45481",
+      "merchandise_gross": "7709",
+      "merchandise_cost": "4212",
+      "reconciled": true
+    },
+    {
+      "promotion_id": "promotion-009",
+      "week": 2,
+      "ticket_strategy": "PREMIUM",
+      "audience_format": "PPV",
+      "expected_demand": 7093,
+      "attendance": 3400,
+      "gate_revenue": "274176",
+      "ppv_revenue": "100911",
+      "total_cost": "239088",
+      "net_result": "144310",
+      "merchandise_gross": "8311",
+      "merchandise_cost": "4538",
+      "reconciled": true
+    },
+    {
+      "promotion_id": "promotion-009",
+      "week": 2,
+      "ticket_strategy": "STANDARD",
+      "audience_format": "TV",
+      "expected_demand": 5361,
+      "attendance": 3400,
+      "gate_revenue": "182784",
+      "ppv_revenue": null,
+      "total_cost": "145334",
+      "net_result": "45754",
+      "merchandise_gross": "8304",
+      "merchandise_cost": "4534",
+      "reconciled": true
+    },
+    {
+      "promotion_id": "promotion-010",
+      "week": 1,
+      "ticket_strategy": "ACCESSIBLE",
+      "audience_format": "TV",
+      "expected_demand": 4977,
+      "attendance": 350,
+      "gate_revenue": "12544",
+      "ppv_revenue": null,
+      "total_cost": "26943",
+      "net_result": "-13683",
+      "merchandise_gross": "716",
+      "merchandise_cost": "403",
+      "reconciled": true
+    },
+    {
+      "promotion_id": "promotion-010",
+      "week": 2,
+      "ticket_strategy": "ACCESSIBLE",
+      "audience_format": "TV",
+      "expected_demand": 4983,
+      "attendance": 350,
+      "gate_revenue": "12544",
+      "ppv_revenue": null,
+      "total_cost": "26945",
+      "net_result": "-13680",
+      "merchandise_gross": "721",
+      "merchandise_cost": "405",
+      "reconciled": true
+    }
+  ],
+  "balances": [
+    {
+      "promotion_id": "promotion-009",
+      "tier": "NATIONAL",
+      "cash": "1531744",
+      "debt": "0"
+    },
+    {
+      "promotion_id": "promotion-010",
+      "tier": "INDEPENDENT",
+      "cash": "111676",
+      "debt": "0"
+    }
+  ],
+  "providerRequests": 0
+}

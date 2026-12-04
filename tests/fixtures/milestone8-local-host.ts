@@ -1,3 +1,4 @@
+import type {PpvPosterStorage} from "../../src/web/ppv-poster-storage.js";
 import {AsyncLocalStorage} from "node:async_hooks";
 import {execFileSync} from "node:child_process";
 import {randomBytes} from "node:crypto";
@@ -29,9 +30,10 @@ const mime:Record<string,string>={
  ".woff2":"font/woff2",".mp4":"video/mp4"
 };
 
-export async function startMilestone8Host(root:string,rawUrl:string,worldId:string,operatorId=managerId){
+export async function startMilestone8Host(root:string,rawUrl:string,worldId:string,operatorId=managerId,posterStorage?:PpvPosterStorage){
  const postgres=disposableDatabaseUrl(rawUrl);
  const environment:Record<string,string|undefined>={
+  PPW_POSTER_BLOB_STORE_ID:undefined,VERCEL_OIDC_TOKEN:undefined,
   DATABASE_URL:postgres.href,PPW_WORLD_ID:worldId,PPW_SESSION_SECRET:randomBytes(40).toString("hex"),
   PPW_PLAYER_ACCESS_HASHES:JSON.stringify({[operatorId]:inviteHash,[rivalManagerId]:inviteHash}),
   VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"main",PPW_MANUAL_ADVANCE_ENABLED:"YES",
@@ -68,6 +70,8 @@ export async function startMilestone8Host(root:string,rawUrl:string,worldId:stri
  };
  const samples:ApiSample[]=[];
  const active=new AsyncLocalStorage<ApiSample>();
+ let overlappingSqlQueries=0;
+ const pendingQueries=new WeakMap<pg.Client,number>();
  const originalQuery=pg.Client.prototype.query;
  pg.Client.prototype.query=function(this:pg.Client,...args:unknown[]){
   const stats=active.getStore();
@@ -75,12 +79,15 @@ export async function startMilestone8Host(root:string,rawUrl:string,worldId:stri
   if(!stats)return result;
   stats.sqlStatements++;
   if(!(result instanceof Promise))return result;
+  const pending=pendingQueries.get(this)??0;
+  if(pending)overlappingSqlQueries++;
+  pendingQueries.set(this,pending+1);
   return result.then((data:pg.QueryResult)=>{
    stats.sqlResultRows+=data.rows.length;
    stats.sqlResultBytes+=Buffer.byteLength(JSON.stringify(data.rows));
    if(["INSERT","UPDATE","DELETE","MERGE"].includes(data.command))stats.sqlChangedRows+=data.rowCount??0;
    return data;
-  });
+  }).finally(()=>pendingQueries.set(this,(pendingQueries.get(this)??1)-1));
  } as typeof originalQuery;
  const tls=await mkdtemp(join(tmpdir(),"ppw-m8-tls-"));
  execFileSync("openssl",["req","-x509","-newkey","rsa:2048","-nodes","-days","1",
@@ -104,7 +111,7 @@ export async function startMilestone8Host(root:string,rawUrl:string,worldId:stri
     samples.push(stats);
     return Reflect.apply(end,this,args);
    } as typeof end;
-   void active.run(stats,()=>handleVercelNodeRequest(req,res));
+   void active.run(stats,()=>handleVercelNodeRequest(req,res,posterStorage));
    return;
   }
   const file=resolve(assets,"."+decodeURIComponent(path==="/"?"/index.html":path));
@@ -124,6 +131,7 @@ export async function startMilestone8Host(root:string,rawUrl:string,worldId:stri
  return {
   origin:"https://127.0.0.1:"+(server.address() as AddressInfo).port,samples,
   get providerRequests(){return providerRequests;},
+  get overlappingSqlQueries(){return overlappingSqlQueries;},
   async close(){
    server.closeAllConnections();
    await new Promise<void>(ready=>server.close(()=>ready()));

@@ -50,7 +50,9 @@ jobs:
             const enabled=config.git?.deploymentEnabled;
             if(enabled?.["**"]!==false || enabled?.main!==true)
               throw new Error("Only reviewed main-branch production deployment is allowed");
-            console.log("Manual World advance only; non-main automatic deployment disabled");
+            const functions=fs.readdirSync("api",{recursive:true}).filter(path=>path.endsWith(".ts"));
+            if(functions.length>11) throw new Error("The candidate exceeded PPW’s 11 existing serverless slots");
+            console.log("Manual World advance only; non-main automatic deployment disabled; "+functions.length+" functions");
           '
       - name: Build iPhone-first PWA without publishing it
         run: npm run web:build
@@ -1024,6 +1026,22 @@ jobs:
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0210_tournament_opportunity_variants.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0211_championship_heritage_rules.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0211_championship_heritage_rules.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0212_living_crowd_following.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0212_living_crowd_following.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0213_event_merchandise.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0213_event_merchandise.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0214_merchandise_leverage.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0214_merchandise_leverage.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0215_character_managers.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0215_character_managers.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0216_consequential_curveballs.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0216_consequential_curveballs.sql
+      - name: Apply and replay the custom PPV poster reference migration
+        env:
+          PGPASSWORD: ppw_test
+        run: |
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0217_custom_ppv_posters.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0217_custom_ppv_posters.sql
       - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
         env:
           PGPASSWORD: ppw_test
@@ -1040,6 +1058,11 @@ jobs:
           PPW_M8_BROWSER_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-decisions" node scripts/ppw.mjs playtest milestone8-authenticated.spec.ts
           PPW_M8_EXISTING_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-cosmetics" node scripts/ppw.mjs playtest milestone8-visual.spec.ts
           node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
+          node scripts/ppw.mjs playtest milestone17-world-freshness.spec.ts
+          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience" node scripts/ppw.mjs playtest milestone17-player-booking.spec.ts
+          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience" node scripts/ppw.mjs playtest milestone17-ppv-posters.spec.ts
+          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-lw1-mobile" node scripts/ppw.mjs playtest milestone17-mobile-foundations.spec.ts
+          node scripts/ppw.mjs playtest milestone17-living-crowd.spec.ts
           PPW_M8_NO_WINNER_FINISHES=1 node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
           PPW_M8_NO_WINNER_FINISHES=singles node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
           node scripts/ppw.mjs playtest milestone12-recovery.spec.ts
@@ -1094,6 +1117,20 @@ jobs:
         with:
           name: ppw-premium-edition
           path: ${{ runner.temp }}/ppw-signed-premium/
+          if-no-files-found: ignore
+      - name: Retain signed Living World mobile controls evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ppw-living-world-mobile
+          path: ${{ runner.temp }}/ppw-signed-lw1-mobile/
+          if-no-files-found: ignore
+      - name: Retain signed Assignment 3 player experience evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ppw-player-experience
+          path: ${{ runner.temp }}/ppw-signed-player-experience/
           if-no-files-found: ignore
       - name: Verify real concurrent claims and transaction rollback
         env:

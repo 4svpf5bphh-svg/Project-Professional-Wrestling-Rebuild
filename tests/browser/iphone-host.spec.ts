@@ -1,4 +1,5 @@
 import {openDisclosure} from "../fixtures/browser-details.js";
+import {mockSignedSession} from "../fixtures/browser-session.js";
 import {test,expect} from "@playwright/test";
 const overview={
  world:{revision:4,name:"Genesis",year:1,week:5,phase:"OPEN",
@@ -563,7 +564,7 @@ test("Roster dossiers preserve filters and expanded cards without reloading the 
    availability:"YOUR_ROSTER",family:"EXCLUSIVE",remainingDates:null,
    startsInWeeks:0,weeksRemaining:15,weeklyGuarantee:1000,appearanceFee:0,
    popularity:70,recognition:72,momentum:80,inRingQuality:89,matchCraft:83,
-   presentation:88,morale:75,pendingOffer:false,roleExpectation:"MAIN_EVENT"}]};
+   presentation:88,morale:75,pendingOffer:false,roleExpectation:"MIDCARD",championships:["World Championship"]}]};
  const dossier={personId:"alice",name:"Alice",division:"WOMEN",status:"ACTIVE",
   careerStage:"REGULAR",popularity:70,recognition:72,momentum:80,morale:75,
   inRingQuality:89,matchCraft:83,presentation:88,stamina:70,safety:85,
@@ -571,7 +572,11 @@ test("Roster dossiers preserve filters and expanded cards without reloading the 
   sharedHuman:false,currentWeekIndex:4,worldRevision:4,
   persona:{personaName:"Alice",gimmickId:"AUTHENTIC",primaryStyle:"TECHNICAL",
    secondaryStyle:null,signatureMoves:[],finishingMoves:[]},
-  contracts:[],teams:[],stables:[],connections:[],history:[]};
+  championships:["World Championship"],
+  contracts:[{promotionId:current.overview.promotion.id,promotion:current.overview.promotion.name,
+   isYours:true,family:"LIMITED_NON_EXCLUSIVE",role:"MIDCARD",remainingDates:1,
+   startWeekIndex:4,expiresWeekIndex:4,weeklyGuarantee:1000,appearanceFee:100,creativeControl:"NONE"}],
+  teams:[],stables:[],connections:[],history:[]};
  await page.route("**/api/session",async route=>route.fulfill({json:current}));
  await page.route("**/api/card",async route=>{
   const method=String(route.request().postDataJSON().method);
@@ -590,10 +595,16 @@ test("Roster dossiers preserve filters and expanded cards without reloading the 
  releaseFilteredLoad();
  const alice=page.locator(".ppw-directory-list .ppw-wrestler-card.ppw-wrestler-roster").first();
  await expect(alice).toBeVisible();
+ await expect(alice.locator(".ppw-v22-roster-role")).toHaveText("Women · Contract: midcard");
+ await expect(alice.locator(".ppw-wrestler-championship-titles")).toHaveText("World Championship");
  const reads=methods.filter(x=>x==="wrestlerDirectory").length;
  await alice.click();
  const dialog=page.getByRole("dialog",{name:"Wrestler dossier"});
  await expect(dialog).toBeVisible();
+ await expect(dialog.getByRole("list",{name:"Current championships"})).toContainText("World Championship");
+ await expect(dialog.locator(".ppw-profile-role")).toHaveText("Regular");
+ await dialog.getByRole("button",{name:"Contract",exact:true}).click();
+ await expect(dialog.getByText(/Contract role expectation: Midcard · 1 date left · 1 week remaining/)).toBeVisible();
  await dialog.getByRole("button",{name:"‹ Back"}).click();
  await expect(dialog).toHaveCount(0);
  await expect(search).toHaveValue("Alice");
@@ -932,10 +943,10 @@ test("small iPhones have four direct links and More at the bottom",async({page})
  await expect(nav).toBeVisible();
  await expect(nav.locator(".ppw-tab")).toHaveCount(0);
  await expect(page.locator(".ppw-bottom-navigation .ppw-bottom-tab span:last-child")).toHaveText(["Home","Book","Roster","World","More"]);
- for(const label of ["Finances","Broadcasters & Sponsors","Ratings War","Staff Office"]){
+ for(const label of ["Finances","Deals & Markets","Ratings War","Staff Office"]){
   await expect(nav.getByRole("link",{name:new RegExp(label)})).toBeVisible();
  }
- await nav.getByRole("link",{name:"Broadcasters & Sponsors"}).click();
+ await nav.getByRole("link",{name:"Deals & Markets"}).click();
  await expect(page).toHaveURL(/#\/commercials$/);
  await expect(page.getByRole("heading",{name:"Commercials",level:1})).toBeVisible();
  await page.getByRole("button",{name:"More",exact:true}).click();
@@ -1277,7 +1288,7 @@ test("Industry featured wrestlers load only on expansion, cache through local fi
   ],broadcasts:[]
  };
  const featured={promotionId:"wwe",promotionName:"WWE",moreThanEight:false,
-  people:[{personId:"cody",name:"Cody Rhodes",division:"MEN",gimmickId:"HERO",
+  people:[{personId:"cody",name:"Cody Rhodes",division:"MEN",gimmickId:"HERO",primaryStyle:"TECHNICAL",
    alignment:"FACE",popularity:95,recognition:97,momentum:88,
    inRingQuality:86,matchCraft:87,presentation:92}]};
  await page.route("**/api/session",async route=>route.fulfill({json:current}));
@@ -1302,6 +1313,7 @@ test("Industry featured wrestlers load only on expansion, cache through local fi
  await restored.locator("summary").click();
  await expect(restored.getByText("Cody Rhodes",{exact:true})).toBeVisible();
  await expect(restored.locator(".ppw-wrestler-badges")).toContainText("WWE");
+ await expect(restored.locator(".ppw-wrestler-identity")).toHaveText("Hero · Technical");
  await expect(restored.locator(".ppw-wrestler-alignment")).toHaveText("FACE");
  await expect(restored.locator(".ppw-wrestler-stats")).toHaveCount(0);
  await expect(restored.locator(".ppw-wrestler-fans")).toBeVisible();
@@ -2269,14 +2281,14 @@ test("320/390 Home gives certified broadcast and unanswered Backstage decisions 
 for(const width of [320,390]){
  test(`keyboard navigation moves focus into the selected workspace at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:844});
-  await page.route("**/api/session",route=>route.fulfill({json:current}));
+  await mockSignedSession(page,current);
   let releaseNews!:()=>void;
   const newsReady=new Promise<void>(resolve=>{releaseNews=resolve;});
   await page.route("**/api/card",async route=>{
    const method=route.request().postDataJSON().method;
    if(method==="industryNews")await newsReady;
    return route.fulfill({json:method==="overview"?overview:method==="industry"?{
-    worldName:"Genesis",year:1,week:5,ownPromotionId:"aew",ownPromotionName:"AEW",
+    worldName:"Genesis",year:1,week:5,worldRevision:4,ownPromotionId:"aew",ownPromotionName:"AEW",
     promotions:[],headlines:[],broadcasts:[]
    }:method==="industryNews"?{stories:[],voices:[],awards:[],annualAwards:[]}:{}});
   });

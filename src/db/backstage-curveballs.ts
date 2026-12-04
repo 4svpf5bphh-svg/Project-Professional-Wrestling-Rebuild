@@ -2,22 +2,23 @@ import {applyWorldCommand} from "./world-commands.js";
 import type {SqlRows} from "./world-operations.js";
 import type {TransactionPool} from "./transaction.js";
 import {incidentLiveAppearanceSql} from "./backstage-incident-availability.js";
+import type {BackstageCurveballResponse} from "../domain/backstage-curveballs.js";
 
 export interface CurveballReplyInput{
  worldId:string;promotionId:string;playerId:string;mailId:string;
- requestId:string;expectedRevision:number;decision:"COMMIT"|"PASS";
+ requestId:string;expectedRevision:number;decision:BackstageCurveballResponse;
 }
 
 export function replyToBackstageCurveball(pool:TransactionPool,input:CurveballReplyInput){
  if(!/^backstage-world:[a-f0-9]{32}$/.test(input.mailId)||
-  !["COMMIT","PASS"].includes(input.decision))throw new Error("Invalid curveball reply");
+  !["COMMIT","PASS","NEGOTIATE"].includes(input.decision))throw new Error("Invalid curveball reply");
  return applyWorldCommand(pool,{
   worldId:input.worldId,playerId:input.playerId,requestId:input.requestId,
   expectedRevision:input.expectedRevision,requiresOpenWeek:true,commandType:"BACKSTAGE_CURVEBALL_REPLY",
   execute:async tx=>{
-   const status=input.decision==="COMMIT"?"COMMITTED":"DECLINED";
+   const status=input.decision==="PASS"?"DECLINED":"COMMITTED";
    const [receipt]=await tx.query<{due_week_index:number}>(`
-    UPDATE ppw_backstage_curveballs c SET status=$5,
+    UPDATE ppw_backstage_curveballs c SET status=$5,response=$6,
      responded_week_index=(w.year-1)*52+w.week-1
     FROM ppw_worlds w JOIN ppw_promotion_controls owner ON owner.world_id=w.world_id
      AND owner.promotion_id=$2 AND owner.player_id=$3 AND owner.active
@@ -26,17 +27,27 @@ export function replyToBackstageCurveball(pool:TransactionPool,input:CurveballRe
     WHERE w.world_id=$1 AND c.world_id=w.world_id AND c.promotion_id=$2
      AND c.curveball_id=$4 AND c.status='PENDING' AND w.next_lock_at>clock_timestamp()
      AND (w.year-1)*52+w.week-1 BETWEEN c.opened_week_index AND
-      CASE WHEN c.kind IN ('TRAVEL','WELLNESS') THEN c.opened_week_index ELSE c.due_week_index END
+      CASE WHEN c.kind IN ('TRAVEL','WELLNESS','MEDIA_APPEARANCE') THEN c.opened_week_index ELSE c.due_week_index END
+     AND ($6<>'NEGOTIATE' OR c.kind IN ('SPONSOR_OFFER','SPONSOR_CONFLICT','MEDIA_APPEARANCE','TENSION'))
+     AND (c.kind<>'MEDIA_APPEARANCE' OR $6='PASS' OR EXISTS(
+      SELECT 1 FROM ppw_contracts deal JOIN ppw_people person USING(world_id,person_id)
+      WHERE deal.world_id=c.world_id AND deal.promotion_id=c.promotion_id AND deal.person_id=c.person_id
+       AND deal.status='SIGNED' AND deal.family='EXCLUSIVE' AND person.status='ACTIVE'
+       AND c.opened_week_index BETWEEN deal.start_week_index AND deal.expires_week_index))
+     AND (c.kind<>'MEDIA_APPEARANCE' OR $6<>'COMMIT' OR NOT EXISTS(
+      SELECT 1 FROM ppw_booking_drafts draft JOIN ppw_card_slots slot ON (slot.world_id,slot.draft_id)=(draft.world_id,draft.draft_id)
+      WHERE draft.world_id=c.world_id AND (draft.year,draft.week)=(w.year,w.week)
+       AND draft.status IN ('DRAFT','SUBMITTED') AND ${incidentLiveAppearanceSql("slot.payload","c.person_id")}))
      AND (c.kind<>'TRAVEL' OR $5='COMMITTED')
      AND (c.kind<>'WELLNESS' OR $5='COMMITTED' OR EXISTS(
       SELECT 1 FROM ppw_contracts deal WHERE deal.world_id=c.world_id AND deal.contract_id=c.fine_contract_id
        AND deal.person_id=c.person_id AND deal.promotion_id=c.promotion_id AND deal.status='SIGNED'
        AND c.opened_week_index BETWEEN deal.start_week_index AND deal.expires_week_index
        AND deal.weekly_guarantee>=c.fine_amount))
-    RETURNING CASE WHEN c.kind IN ('TRAVEL','WELLNESS') THEN c.opened_week_index ELSE c.due_week_index END AS due_week_index`,
-   [input.worldId,input.promotionId,input.playerId,input.mailId,status]);
+    RETURNING CASE WHEN c.kind IN ('TRAVEL','WELLNESS','MEDIA_APPEARANCE') THEN c.opened_week_index ELSE c.due_week_index END AS due_week_index`,
+   [input.worldId,input.promotionId,input.playerId,input.mailId,status,input.decision]);
    if(!receipt)throw new Error("This Backstage decision is no longer available");
-   return {mailId:input.mailId,status,dueWeekIndex:receipt.due_week_index};
+   return {mailId:input.mailId,status,dueWeekIndex:receipt.due_week_index,response:input.decision};
   },
  });
 }
@@ -104,6 +115,15 @@ export async function publishBackstageCurveballs(tx:SqlRows,worldId:string,year:
     WHERE broadcast.world_id=$1 AND broadcast.show_id=a.show_id AND broadcast.audience_format='TV'
      AND (a.crowd_response>=70 OR a.crowd_response<55)
     ORDER BY deal.deal_id LIMIT 1)
+   UNION ALL
+   (SELECT 'MEDIA_APPEARANCE',person.person_id,NULL,NULL
+    FROM jsonb_array_elements_text(coalesce(a.appearance_person_ids,'[]')) appeared(person_id)
+    JOIN ppw_people person ON person.world_id=$1 AND person.person_id=appeared.person_id
+    WHERE person.status='ACTIVE' AND person.recognition BETWEEN 60 AND 95
+     AND person.presentation>=65 AND a.crowd_response>=72
+     AND NOT EXISTS(SELECT 1 FROM ppw_backstage_curveballs recent WHERE recent.world_id=$1
+      AND recent.person_id=person.person_id AND recent.kind='MEDIA_APPEARANCE' AND recent.opened_week_index>=$5-26)
+    ORDER BY person.presentation DESC,person.person_id LIMIT 1)
    UNION ALL
    (SELECT 'AVAILABILITY',medical.person_id,NULL,NULL
     FROM jsonb_array_elements_text(coalesce(a.appearance_person_ids,'[]')) appeared(person_id)
@@ -179,6 +199,7 @@ export async function publishBackstageCurveballs(tx:SqlRows,worldId:string,year:
    SELECT 1 FROM ppw_contracts own WHERE own.world_id=$1 AND own.promotion_id=a.promotion_id
     AND own.person_id=source.person_id AND own.status='SIGNED'
     AND $5 BETWEEN own.start_week_index AND own.expires_week_index
+    AND (source.kind<>'MEDIA_APPEARANCE' OR own.family='EXCLUSIVE')
     AND (source.kind='AVAILABILITY' OR own.family='EXCLUSIVE' OR own.remaining_dates>0)))
   AND (source.partner_id IS NULL OR EXISTS(
    SELECT 1 FROM ppw_contracts own WHERE own.world_id=$1 AND own.promotion_id=a.promotion_id
@@ -187,7 +208,8 @@ export async function publishBackstageCurveballs(tx:SqlRows,worldId:string,year:
     AND (own.family='EXCLUSIVE' OR own.remaining_dates>0)))
  ), selected AS (
   SELECT DISTINCT ON (promotion_id) * FROM evidence
-  WHERE left(draw,2)<=CASE kind WHEN 'WELLNESS' THEN '02' WHEN 'TRAVEL' THEN '08' ELSE '45' END
+  WHERE left(draw,2)<=CASE kind WHEN 'WELLNESS' THEN '02' WHEN 'TRAVEL' THEN '08'
+   WHEN 'MEDIA_APPEARANCE' THEN '24' ELSE '45' END
   ORDER BY promotion_id,CASE WHEN kind IN ('WELLNESS','TRAVEL') THEN 0 ELSE 1 END,
    (SELECT count(*) FROM ppw_backstage_curveballs prior
     WHERE prior.world_id=$1 AND prior.promotion_id=evidence.promotion_id AND prior.kind=evidence.kind
@@ -196,24 +218,52 @@ export async function publishBackstageCurveballs(tx:SqlRows,worldId:string,year:
  ), inserted AS (
  INSERT INTO ppw_backstage_curveballs(world_id,promotion_id,curveball_id,kind,
   opened_week_index,due_week_index,source_show_id,person_id,partner_id,commercial_deal_id,
-  status,responded_week_index,fine_contract_id,fine_amount)
- SELECT $1,promotion_id,'backstage-world:'||md5('curveball:'||draw),kind,
-  $5,$5+1,show_id,person_id,partner_id,deal_id,
+  status,responded_week_index,fine_contract_id,fine_amount,offered_amount,response)
+ SELECT $1,selected.promotion_id,'backstage-world:'||md5('curveball:'||draw),selected.kind,
+  $5,$5+1,selected.show_id,selected.person_id,selected.partner_id,selected.deal_id,
   CASE WHEN human THEN 'PENDING'
-   WHEN kind='WELLNESS' AND right(draw,1)<'8' THEN 'DECLINED'
-   WHEN kind IN ('AVAILABILITY','SPONSOR_OFFER','SPONSOR_CONFLICT','MENTOR','TENSION',
-    'TRAVEL','WELLNESS','TAG_BREAKOUT','MIC_BREAKOUT','HEEL_BUZZ','VETERAN_OFFER') THEN 'COMMITTED'
-   WHEN kind='CHANT' THEN 'COMMITTED'
+   WHEN selected.kind='WELLNESS' AND right(draw,1)<'8' THEN 'DECLINED'
+   WHEN selected.kind IN ('AVAILABILITY','SPONSOR_OFFER','SPONSOR_CONFLICT','MENTOR','TENSION',
+    'TRAVEL','WELLNESS','TAG_BREAKOUT','MIC_BREAKOUT','HEEL_BUZZ','VETERAN_OFFER','MEDIA_APPEARANCE') THEN 'COMMITTED'
+   WHEN selected.kind='CHANT' THEN 'COMMITTED'
    ELSE 'DECLINED' END,
   CASE WHEN NOT human THEN $5 END,
-  fine.contract_id,fine.amount
- FROM selected LEFT JOIN LATERAL (
+  fine.contract_id,fine.amount,
+  CASE WHEN sponsor.deal_id IS NOT NULL THEN least(7500,greatest(600,
+   round(coalesce(sponsor.agreed_income,0)*.16+coalesce(box.gate_revenue,0)*.02)))::integer END,
+  CASE WHEN NOT human AND selected.kind='MEDIA_APPEARANCE' THEN
+    CASE WHEN coalesce(media_person.recognition,100)<82
+      AND ($5+1)%coalesce(world_cfg.major_event_interval_weeks,13)<>0
+      AND NOT EXISTS(SELECT 1 FROM ppw_championship_reigns reign
+       WHERE reign.world_id=$1 AND reign.promotion_id=selected.promotion_id
+        AND reign.status='ACTIVE' AND reign.person_id=selected.person_id)
+      AND (SELECT count(DISTINCT deal.person_id) FROM ppw_contracts deal
+       JOIN ppw_people talent ON talent.world_id=deal.world_id AND talent.person_id=deal.person_id
+       WHERE deal.world_id=$1 AND deal.promotion_id=selected.promotion_id
+        AND deal.status='SIGNED' AND talent.status='ACTIVE'
+        AND $5 BETWEEN deal.start_week_index AND deal.expires_week_index
+        AND (deal.family='EXCLUSIVE' OR deal.remaining_dates>0))>=10
+     THEN 'COMMIT' ELSE 'NEGOTIATE' END
+   WHEN NOT human AND selected.kind IN ('SPONSOR_OFFER','SPONSOR_CONFLICT') THEN
+    CASE WHEN coalesce(box.net_result,0)<0
+      OR (coalesce(home_market.loyalty,0)>=65 AND selected.crowd_response>=74)
+     THEN 'COMMIT' ELSE 'NEGOTIATE' END END
+ FROM selected
+ JOIN ppw_worlds world_cfg ON world_cfg.world_id=$1
+ JOIN ppw_promotions company ON company.world_id=$1 AND company.promotion_id=selected.promotion_id
+ LEFT JOIN ppw_promotion_market_states home_market ON home_market.world_id=$1
+  AND home_market.promotion_id=selected.promotion_id AND home_market.market_id=company.home_market_id
+ LEFT JOIN ppw_people media_person ON selected.kind='MEDIA_APPEARANCE'
+  AND media_person.world_id=$1 AND media_person.person_id=selected.person_id
+ LEFT JOIN LATERAL (
   SELECT deal.contract_id,least(250,floor(deal.weekly_guarantee/10))::integer AS amount
   FROM ppw_contracts deal WHERE selected.kind='WELLNESS' AND deal.world_id=$1
    AND deal.person_id=selected.person_id AND deal.promotion_id=selected.promotion_id
    AND deal.status='SIGNED' AND deal.family='EXCLUSIVE' AND $5 BETWEEN deal.start_week_index AND deal.expires_week_index
    AND deal.weekly_guarantee>=10 ORDER BY deal.contract_id LIMIT 1
  ) fine ON true
+ LEFT JOIN ppw_commercial_deals sponsor ON sponsor.world_id=$1 AND sponsor.deal_id=selected.deal_id
+ LEFT JOIN ppw_show_economics box ON box.world_id=$1 AND box.show_id=selected.show_id
  ON CONFLICT DO NOTHING RETURNING person_id,kind,status
  )
  UPDATE ppw_booking_drafts d SET lock_ready_fingerprint=NULL,lock_ready_by_player_id=NULL,
@@ -236,10 +286,16 @@ export async function settleBackstageCurveballs(tx:SqlRows,worldId:string,year:n
   SELECT * FROM ppw_backstage_curveballs
   WHERE world_id=$1 AND status IN ('PENDING','COMMITTED')
    AND due_week_index BETWEEN $4 AND $4+1 AND opened_week_index<=$4
-   AND (kind NOT IN ('WELLNESS','TRAVEL') OR opened_week_index=$4)
+   AND (kind NOT IN ('WELLNESS','TRAVEL','MEDIA_APPEARANCE') OR opened_week_index=$4)
+ ), offsite AS MATERIALIZED (
+  SELECT c.curveball_id FROM due c WHERE c.kind='MEDIA_APPEARANCE' AND c.response='COMMIT'
+   AND c.status='COMMITTED' AND NOT EXISTS(SELECT 1 FROM finished sh WHERE sh.appearance_person_ids ? c.person_id)
+   AND EXISTS(SELECT 1 FROM ppw_contracts deal WHERE deal.world_id=$1 AND deal.promotion_id=c.promotion_id
+    AND deal.person_id=c.person_id AND deal.family='EXCLUSIVE' AND deal.status='SIGNED'
+    AND $4 BETWEEN deal.start_week_index AND deal.expires_week_index)
  ), delivery AS (
   SELECT c.promotion_id,c.curveball_id,c.kind,c.person_id,c.partner_id,c.commercial_deal_id,c.status,
-   proof.show_id
+   proof.show_id,offsite.curveball_id IS NOT NULL AS filmed_offsite
   FROM due c LEFT JOIN LATERAL (
    SELECT finished.show_id FROM finished WHERE finished.promotion_id=c.promotion_id
     AND c.status='COMMITTED' AND CASE c.kind
@@ -252,6 +308,13 @@ export async function settleBackstageCurveballs(tx:SqlRows,worldId:string,year:n
      WHEN 'AVAILABILITY' THEN NOT EXISTS(
       SELECT 1 FROM finished other WHERE other.promotion_id=c.promotion_id
        AND other.appearance_person_ids ? c.person_id)
+     WHEN 'MEDIA_APPEARANCE' THEN c.response='NEGOTIATE' AND EXISTS(
+      SELECT 1 FROM ppw_completed_show_segments segment JOIN ppw_card_slots slot
+       ON (slot.world_id,slot.draft_id,slot.slot_id)=(segment.world_id,segment.show_id,segment.slot_id)
+      JOIN ppw_show_economics broadcast ON (broadcast.world_id,broadcast.show_id)=(segment.world_id,segment.show_id)
+      WHERE segment.world_id=$1 AND segment.show_id=finished.show_id AND broadcast.audience_format='TV'
+       AND segment.kind='INTERVIEW' AND segment.authored_outcome='HAPPENS'
+       AND segment.crowd_response>=62 AND slot.payload->'actorIds' ? c.person_id)
      WHEN 'TAG_BREAKOUT' THEN EXISTS(
       SELECT 1 FROM ppw_tag_working_pair_appearances tag WHERE tag.world_id=$1
        AND tag.show_id=finished.show_id AND tag.person_a_id=least(c.person_id,c.partner_id)
@@ -263,9 +326,15 @@ export async function settleBackstageCurveballs(tx:SqlRows,worldId:string,year:n
        AND slot.payload->'participants' @> jsonb_build_array(
         jsonb_build_object('personId',c.person_id),jsonb_build_object('personId',c.partner_id)))
      WHEN 'TENSION' THEN EXISTS(
-      SELECT 1 FROM ppw_tag_working_pair_appearances tag WHERE tag.world_id=$1
+      SELECT 1 FROM ppw_tag_working_pair_appearances tag WHERE c.response IS DISTINCT FROM 'NEGOTIATE' AND tag.world_id=$1
        AND tag.show_id=finished.show_id AND tag.person_a_id=least(c.person_id,c.partner_id)
        AND tag.person_b_id=greatest(c.person_id,c.partner_id) AND tag.execution_quality>=68)
+      OR (c.response='NEGOTIATE' AND finished.appearance_person_ids ? c.person_id
+       AND finished.appearance_person_ids ? c.partner_id AND NOT EXISTS(
+        SELECT 1 FROM ppw_completed_match_report_facts bout JOIN ppw_card_slots slot
+         ON (slot.world_id,slot.draft_id,slot.slot_id)=(bout.world_id,bout.show_id,bout.match_id)
+        WHERE bout.world_id=$1 AND bout.show_id=finished.show_id AND slot.payload->'participants' @>
+         jsonb_build_array(jsonb_build_object('personId',c.person_id),jsonb_build_object('personId',c.partner_id))))
      WHEN 'MENTOR' THEN EXISTS(
       SELECT 1 FROM ppw_completed_match_report_facts match JOIN ppw_card_slots slot
        ON slot.world_id=match.world_id AND slot.draft_id=match.show_id AND slot.slot_id=match.match_id
@@ -279,8 +348,9 @@ export async function settleBackstageCurveballs(tx:SqlRows,worldId:string,year:n
       WHERE segment.world_id=$1 AND segment.show_id=finished.show_id
        AND segment.authored_outcome='HAPPENS' AND (segment.kind IN ('PROMO','INTERVIEW')
         OR (c.kind='MIC_BREAKOUT' AND segment.kind='VIDEO_PACKAGE'))
-       AND segment.crowd_response>=CASE c.kind WHEN 'CHANT' THEN 62 WHEN 'MIC_BREAKOUT' THEN 62
-        WHEN 'HEEL_BUZZ' THEN 65 WHEN 'SPONSOR_CONFLICT' THEN 68 ELSE 55 END
+       AND segment.crowd_response>=CASE WHEN c.response='NEGOTIATE' THEN 58
+        WHEN c.offered_amount IS NOT NULL THEN 68 ELSE CASE c.kind WHEN 'CHANT' THEN 62 WHEN 'MIC_BREAKOUT' THEN 62
+        WHEN 'HEEL_BUZZ' THEN 65 WHEN 'SPONSOR_CONFLICT' THEN 68 ELSE 55 END END
        AND CASE WHEN c.kind IN ('CHANT','MIC_BREAKOUT','HEEL_BUZZ') THEN slot.payload->'actorIds' ? c.person_id
         ELSE EXISTS(SELECT 1 FROM ppw_show_economics broadcast JOIN ppw_commercial_deals deal
          ON deal.world_id=broadcast.world_id AND deal.promotion_id=broadcast.promotion_id
@@ -289,28 +359,42 @@ export async function settleBackstageCurveballs(tx:SqlRows,worldId:string,year:n
          WHERE broadcast.world_id=$1 AND broadcast.show_id=segment.show_id AND broadcast.audience_format='TV') END
      ) END
    ORDER BY finished.show_id LIMIT 1
-  ) proof ON true
-  WHERE proof.show_id IS NOT NULL OR c.due_week_index=$4 OR c.kind IN ('TRAVEL','WELLNESS')
+  ) proof ON true LEFT JOIN offsite ON offsite.curveball_id=c.curveball_id
+  WHERE proof.show_id IS NOT NULL OR c.due_week_index=$4 OR c.kind IN ('TRAVEL','WELLNESS','MEDIA_APPEARANCE')
  ), settled AS (
   UPDATE ppw_backstage_curveballs c
-  SET status=CASE WHEN delivery.show_id IS NOT NULL THEN 'DELIVERED'
+  SET status=CASE WHEN delivery.show_id IS NOT NULL OR delivery.filmed_offsite THEN 'DELIVERED'
    WHEN delivery.status='PENDING' THEN 'EXPIRED' ELSE 'MISSED' END,
    delivery_show_id=delivery.show_id
   FROM delivery WHERE c.world_id=$1 AND c.promotion_id=delivery.promotion_id
    AND c.curveball_id=delivery.curveball_id AND c.status=delivery.status
   RETURNING c.*
  ), reward_targets AS (
-  SELECT person_id FROM settled WHERE status='DELIVERED' AND person_id IS NOT NULL AND kind NOT IN ('WELLNESS','TRAVEL')
-  UNION SELECT partner_id FROM settled WHERE status='DELIVERED' AND kind IN ('TENSION','TAG_BREAKOUT')
+  SELECT person_id,kind<>'MEDIA_APPEARANCE' AS morale,
+   CASE WHEN kind='MEDIA_APPEARANCE' THEN CASE response WHEN 'COMMIT' THEN 1.25 ELSE .45 END ELSE 0 END AS recognition
+  FROM settled WHERE status='DELIVERED' AND person_id IS NOT NULL AND kind NOT IN ('WELLNESS','TRAVEL')
+  UNION ALL SELECT partner_id,true,0 FROM settled WHERE status='DELIVERED' AND kind IN ('TENSION','TAG_BREAKOUT')
+ ), benefits AS (
+  SELECT person_id,bool_or(morale) AS morale,max(recognition) AS recognition FROM reward_targets GROUP BY person_id
  ), rewarded AS (
-  UPDATE ppw_people person SET morale=least(95,person.morale+1)
-  FROM reward_targets reward
-  WHERE person.world_id=$1 AND person.status<>'RETIRED' AND person.morale<95
+  UPDATE ppw_people person SET morale=CASE WHEN reward.morale AND person.morale<95 THEN least(95,person.morale+1) ELSE person.morale END,
+   recognition=CASE WHEN reward.recognition>0 AND person.recognition IS NOT NULL
+    THEN least(100,person.recognition+reward.recognition) ELSE person.recognition END
+  FROM benefits reward
+  WHERE person.world_id=$1 AND person.status<>'RETIRED'
+   AND ((reward.morale AND person.morale<95) OR (reward.recognition>0 AND person.recognition<100))
    AND person.person_id=reward.person_id
  ), credit AS MATERIALIZED (
   SELECT promotion_id,commercial_deal_id,delivery_show_id,curveball_id,
-   CASE kind WHEN 'SPONSOR_OFFER' THEN 750 ELSE 250 END AS amount
+   CASE WHEN response='NEGOTIATE' THEN round(coalesce(offered_amount,250)*.5)::integer
+    ELSE coalesce(offered_amount,CASE kind WHEN 'SPONSOR_OFFER' THEN 750 ELSE 250 END) END AS amount,
+   CASE WHEN response='COMMIT' AND offered_amount IS NOT NULL THEN .8 ELSE 0 END AS loyalty_cost
   FROM settled WHERE status='DELIVERED' AND commercial_deal_id IS NOT NULL
+ ), branded AS (
+  UPDATE ppw_promotion_market_states market SET loyalty=greatest(0,market.loyalty-credit.loyalty_cost)
+  FROM credit JOIN ppw_promotions company ON company.world_id=$1 AND company.promotion_id=credit.promotion_id
+  WHERE market.world_id=$1 AND market.promotion_id=credit.promotion_id AND market.market_id=company.home_market_id
+   AND credit.loyalty_cost>0
  ), fines AS (
   UPDATE ppw_backstage_curveballs c SET fine_settled_amount=coalesce((
    SELECT least(c.fine_amount,deal.weekly_guarantee)::integer FROM ppw_contracts deal
@@ -326,7 +410,8 @@ export async function settleBackstageCurveballs(tx:SqlRows,worldId:string,year:n
  ), movements AS (
   SELECT promotion_id,curveball_id,amount,'COMMERCIAL_PERFORMANCE_BONUS'::text AS event_type,
    jsonb_build_object('promotionId',promotion_id,'dealId',commercial_deal_id,'showId',delivery_show_id,
-    'curveballId',curveball_id,'amount',amount) AS payload FROM credit
+    'curveballId',curveball_id,'amount',amount)||CASE WHEN loyalty_cost>0
+     THEN jsonb_build_object('loyaltyCost',loyalty_cost) ELSE '{}'::jsonb END AS payload FROM credit
   UNION ALL SELECT promotion_id,curveball_id,amount,'DISCIPLINARY_FINE',
    jsonb_build_object('promotionId',promotion_id,'curveballId',curveball_id,'amount',amount) FROM fines WHERE amount>0
  ), totals AS (

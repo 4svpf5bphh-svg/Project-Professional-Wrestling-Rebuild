@@ -110,7 +110,10 @@ test("a signed thirteen-week season develops a prospect through certified opport
     await expect(dossier.locator("#wrestler-career-development")).toBeVisible();
     await dossier.getByText("Start a career project",{exact:true}).click();
     await dossier.getByLabel("Learn from a veteran").check();
-    await dossier.getByLabel("Samoa Joe").check();
+    await expect(dossier.getByRole("button",{name:"Start project"})).toBeDisabled();
+    await dossier.getByRole("button",{name:/Choose a veteran/}).click();
+    await page.getByRole("dialog",{name:"Choose a veteran"}).getByRole("button",{name:/^Samoa Joe/}).click();
+    await expect(dossier.getByRole("button",{name:/Choose a veteran · Samoa Joe/})).toBeFocused();
     await dossier.getByRole("button",{name:"Start project"}).click();
     await expect(dossier.getByText("Awaiting the first opportunity")).toBeVisible();
     expect((await profile()).careerProject?.observations).toEqual([]);

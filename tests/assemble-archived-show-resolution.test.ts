@@ -65,3 +65,17 @@ test("certification uses known alignment and dirty-finish modifiers exactly once
  assert.equal(run(0).matches[0]!.crowdResponse,81);
  assert.equal(run(2).crowdResponse,83);
 });
+
+test("certified stars reward a brisk excellent match and penalise a cold overrun without changing the finish",()=>{
+ const base=projection.projections[0]!;
+ const rate=(executionQuality:number,actualLengthMinutes:number,crowdResponse:number)=>{
+  const bout={...base,score:{executionQuality,actualLengthMinutes},
+   interferencePreview:{...base.interferencePreview,crowdResponse}};
+  return assembleArchivedShowResolution({...projection,projections:[bout]} as never,[],"ratings");
+ };
+ const sprint=rate(96,8,80),overrun=rate(96,51,48),lessSkilled=rate(79,8,80);
+ assert.ok(sprint.ratings.get("m")!>=4.75);
+ assert.ok(sprint.ratings.get("m")!>overrun.ratings.get("m")!);
+ assert.ok(overrun.ratings.get("m")!>lessSkilled.ratings.get("m")!);
+ assert.equal(sprint.receipt.matches[0]!.actualFinish,overrun.receipt.matches[0]!.actualFinish);
+});

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {reactToShowCard,type AudienceProfile,type CrowdBeat} from "../src/domain/audience-reaction.js";
 import {deriveCertifiedOvernessChanges} from "../src/domain/certified-overness.js";
 import {reportAngleSequenceStep} from "../src/domain/angle-sequence.js";
-import {tvAudienceContext} from "../src/domain/show-audience.js";
+import {premiumBookingFromMatches,tvAudienceContext} from "../src/domain/show-audience.js";
 import {certifiedPayoffLine} from "../src/domain/verified-programme-broadcast.js";
 
 const territory:AudienceProfile={interest:65,loyalty:74,home:true,risk:48,workrate:47,stars:43};
@@ -42,6 +42,38 @@ test("a heel's cheat can create heat and give the losing underdog overness",()=>
   supportedUnderdogIds:result.response.supportedUnderdogIds}],[]);
  assert.ok(changes.find(x=>x.personId==="face")!.overnessDelta>changes.find(x=>x.personId==="heel")!.overnessDelta);
  assert.deepEqual(match.winnerIds,["heel"]);
+});
+
+test("the same booked win can earn cheers or lose the crowd without changing alignment or finish",()=>{
+ const heel={id:"heel",popularity:62,recognition:65,stage:"PRIME",alignment:"HEEL",gimmickReception:69};
+ const face={id:"face",popularity:43,recognition:44,stage:"PROSPECT",alignment:"FACE"};
+ const match={...dramatic,mainEvent:true,winnerIds:[heel.id],talent:[heel,face]};
+ const strong=reactToShowCard(territory,[{...match,crowd:83,execution:82}])[0]!;
+ const flat=reactToShowCard(territory,[{...match,crowd:39,execution:55}])[0]!;
+ assert.deepEqual(strong.response.performers,[{personId:"heel",kind:"HEEL_CHEERS"},{personId:"face",kind:"RALLY"}]);
+ assert.deepEqual(flat.response.performers,[{personId:"heel",kind:"PUSHBACK"}]);
+ const gains=(result:typeof strong)=>deriveCertifiedOvernessChanges([{
+  slotId:"main",personIds:[heel.id,face.id],winnerIds:match.winnerIds,
+  crowdResponse:result.crowd,ratingStars:3,audienceReaction:result.response,
+  supportedUnderdogIds:result.response.supportedUnderdogIds,
+ }],[]);
+ assert.ok(gains(strong)[0]!.overnessDelta>gains(strong)[1]!.overnessDelta);
+ assert.ok(gains(flat)[1]!.overnessDelta<gains(flat)[0]!.overnessDelta);
+ assert.equal(heel.alignment,"HEEL");
+ assert.deepEqual(match.winnerIds,["heel"]);
+});
+
+test("a tired act cools while a familiar performance can still hold its audience",()=>{
+ const talent=[{id:"star",popularity:81,recognition:84,stage:"PRIME",alignment:"FACE",currentOverness:82}];
+ const rematch={...dramatic,talent,repetition:68,crowd:57,execution:77};
+ const [fading]=reactToShowCard(territory,[rematch]);
+ const [popular]=reactToShowCard(territory,[{...rematch,crowd:85}]);
+ assert.deepEqual(fading!.response.performers,[{personId:"star",kind:"COOLING"}]);
+ assert.equal(popular!.response.performers,undefined);
+ const demand=(localFollowing:number)=>premiumBookingFromMatches([{talent:[{...talent[0]!,localFollowing}]}],3);
+ assert.ok(demand(2).headliners>demand(0).headliners);
+ assert.ok(demand(-2).headliners<demand(0).headliners);
+ assert.deepEqual(demand(8),demand(3));
 });
 
 test("an older direction is reported as indirect speech and action cues are unquoted",()=>{

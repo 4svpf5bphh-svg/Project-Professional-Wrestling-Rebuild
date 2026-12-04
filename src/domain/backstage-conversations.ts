@@ -67,6 +67,16 @@ export function backstageMessage(kind:BackstageKind,evidence?:{
  const voice=requestId?Math.abs(hash%3):0;
  const partner=evidence?.partnerName??"that wrestler";
  const management=evidence?.managementContext;
+ if(kind==="CONTRACT"&&(management?.merchandiseGross??0)>0){
+  const amount="$"+management!.merchandiseGross!.toLocaleString("en-GB");
+  return evidence?.personality==="LOYALIST"?
+   "I want to stay. The merch tied to my appearances took "+amount+" recently. Could we talk about what that means for the next deal?":
+   "The sales tied to my appearances brought in "+amount+" recently. I'd like that run to count when we discuss the next deal.";
+ }
+ if(kind==="CREATIVE"&&management?.managerId&&evidence?.partnerName)
+  return evidence?.personality==="CRAFT_PURIST"?
+   "I'd like "+partner+" to handle the talking next time. Give me the ring and let the two jobs complement each other.":
+   "I'd like "+partner+" beside me for the next character segment. We can give the crowd a better reason to get behind this act.";
  if(kind==="BOOKING_OMISSION"&&evidence?.personality==="LEADER"&&evidence.observedAbsentWeeks)
   return "I've missed "+evidence.observedAbsentWeeks+
    " weeks. If there's room on the card, put me with someone who could use an experienced hand.";
@@ -87,6 +97,9 @@ export function backstageMessage(kind:BackstageKind,evidence?:{
    (management.programmeId?" I'd like to know what that means for my story.":"");
  }
  if(kind==="MOMENTUM_OPPORTUNITY"){
+  if(management?.organicSupport&&evidence?.careerStage==="PROSPECT")return evidence?.personality==="VOLATILE"?
+   "They were behind me even when I lost. Put me in there again while they still want to see more.":
+   "I'm hearing the crowd come with me, even in defeat. Could I earn a bigger spot on the next card?";
   if(evidence?.careerStage==="PROSPECT")return "Thanks for the run you've given me. The last few shows felt like a step forward. Could I show you what I can do with a bigger part?";
   if(evidence?.careerStage==="VETERAN")return "That crowd still likes a good night's wrestling. We've given them a couple lately. Give me something with stakes and I'll make it count.";
   if(evidence?.careerStage==="SPECIAL_ATTRACTION")return "Those appearances got people talking. Let's make the next one feel like an occasion.";

@@ -22,46 +22,14 @@ async function assertVaultMember(tx:SqlRows,s:LegendVaultScope){
  if(rows.length!==1)throw new Error("Legends Vault access denied");
  return rows[0]!;
 }
-/** One indexed existence check on authenticated session OPEN, never per-page
- * or per-World-step polling. A World discovery remains unseen independently
- * for each human booker until they explicitly finish its real reveal.
- */
-export async function hasUnseenLegendReveal(
- pool:TransactionPool,scope:LegendVaultScope,
-):Promise<boolean>{
- if(!Object.values(scope).every(valid))throw new Error("Invalid Vault identity");
- return withSqlClient(pool,async tx=>{
-  const rows=await tx.query<{unseen:boolean}>(`
-   SELECT EXISTS(
-    SELECT 1 FROM ppw_world_legend_unlocks u
-    WHERE u.world_id=c.world_id
-      AND NOT EXISTS(
-       SELECT 1 FROM ppw_legend_reveals_seen s
-       WHERE s.world_id=u.world_id AND s.legend_id=u.legend_id
-         AND s.player_id=$2
-      )
-   ) AS unseen
-   FROM ppw_promotion_controls c
-   JOIN ppw_memberships m ON m.world_id=c.world_id
-     AND m.player_id=c.player_id AND m.status='ACTIVE'
-   JOIN ppw_promotions p ON p.world_id=c.world_id
-     AND p.promotion_id=c.promotion_id AND p.lifecycle='ACTIVE'
-   WHERE c.world_id=$1 AND c.player_id=$2
-     AND c.promotion_id=$3 AND c.active
-   LIMIT 1`,[scope.worldId,scope.playerId,scope.promotionId]);
-  if(rows.length!==1)throw new Error("Legend reveal check access denied");
-  return rows[0]!.unseen;
- });
-}
 export async function readLegendsVault(pool:TransactionPool,scope:LegendVaultScope){
  if(!Object.values(scope).every(valid))throw new Error("Invalid Vault identity");
  return withSqlClient(pool,async tx=>{
   const world=await assertVaultMember(tx,scope);
-  const [metrics,arrived,cards,wallet]=await Promise.all([
-   tx.query<{metric:string;value:number}>(`
+  const metrics=await tx.query<{metric:string;value:number}>(`
     SELECT metric,value FROM ppw_legend_metrics WHERE world_id=$1
-   `,[scope.worldId]),
-   tx.query<{legend_id:string;year:number;week:number;person_ids:string[];
+   `,[scope.worldId]);
+  const arrived=await tx.query<{legend_id:string;year:number;week:number;person_ids:string[];
     evidence_value:number;metric:string;seen:boolean}>(`
     SELECT u.legend_id,u.year,u.week,u.person_ids,u.evidence_value,u.metric,
      (s.legend_id IS NOT NULL) AS seen
@@ -69,14 +37,13 @@ export async function readLegendsVault(pool:TransactionPool,scope:LegendVaultSco
     LEFT JOIN ppw_legend_reveals_seen s ON s.world_id=u.world_id
      AND s.legend_id=u.legend_id AND s.player_id=$2
     WHERE u.world_id=$1 ORDER BY u.year DESC,u.week DESC,u.legend_id LIMIT 256
-   `,[scope.worldId,scope.playerId]),
-   tx.query<{legend_id:string}>(`
+   `,[scope.worldId,scope.playerId]);
+  const cards=await tx.query<{legend_id:string}>(`
     SELECT legend_id FROM ppw_kp_legend_cards WHERE player_id=$1
-   `,[scope.playerId]),
-   tx.query<{balance:string}>(`
+   `,[scope.playerId]);
+  const wallet=await tx.query<{balance:string}>(`
     SELECT balance::text FROM ppw_kp_wallets WHERE player_id=$1
-   `,[scope.playerId])
-  ]);
+   `,[scope.playerId]);
   const progress=new Map(metrics.map(m=>[m.metric,Number(m.value)]));
   const unlocked=new Map(arrived.map(x=>[x.legend_id,x]));
   const collected=new Set(cards.map(x=>x.legend_id));

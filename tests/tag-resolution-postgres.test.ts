@@ -89,6 +89,7 @@ test("PostgreSQL canonical 2v2: four contracted athletes, team chemistry, result
   assert.ok(Math.abs(projection.projections[0]!.chemistryModifier-
     (10*.55+40*.04+6*.55+20*.04))<0.000001);
   assert.equal(projection.projections[0]!.score.stage,"PRE_INJURY_PRE_INTERFERENCE_PRE_SHOW_FLOW");
+  assert.equal(projection.projections[0]!.score.criticalRatingStars,4.5);
   assert.equal(projection.projections[0]!.interferencePreview?.plannedWinnerId,"charlie");
   assert.equal(projection.showAlignmentPreview,null);
   const scored=deriveArchivedMatchEvidence(projection);
@@ -98,6 +99,7 @@ test("PostgreSQL canonical 2v2: four contracted athletes, team chemistry, result
   const result=assembleArchivedShowResolution(projection,[],"world-tag-resolve");
   assert.equal(result.evidence.length,1);
   assert.equal(result.receipt.matches[0]!.actualWinnerSide,"B");
+  assert.equal(result.ratings.get("tag-main"),4.75);
   const first=await resolveCanonicalShow(db.pool,{...input,year:1,week:1,
     resolutionId:"world-tag-resolve"});
   assert.equal(first,"RECORDED");
@@ -114,8 +116,7 @@ test("PostgreSQL canonical 2v2: four contracted athletes, team chemistry, result
    WHERE world_id=$1 AND show_id=$2`,[worldId,showId]));
   assert.equal(reports.length,1,"Retry must not duplicate match report facts");
   assert.equal(reports[0]!.match_id,"tag-main");
-  assert.equal(Number(reports[0]!.rating_stars),
-   projection.projections[0]!.score.criticalRatingStars);
+  assert.equal(Number(reports[0]!.rating_stars),result.ratings.get("tag-main"));
   assert.equal(Number(reports[0]!.execution_quality),
    projection.projections[0]!.score.executionQuality);
   assert.equal(reports[0]!.actual_minutes,

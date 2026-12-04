@@ -14,6 +14,25 @@ test("scripted refusal is not automatically penalized or overwritten",()=>{
  assert.equal(happened.crowdResponse,refused.crowdResponse);
  assert.equal(refused.outcome,"REFUSED");
 });
+
+test("a booked manager helps a weaker talker with good chemistry and never stacks the scene",()=>{
+ const scene:SegmentCrowdContext={...c,segment:{...c.segment,kind:"PROMO",
+  actorIds:["a","b"],targetIds:[]},performers:[
+  {...c.performers[0]!,presentation:42},{...c.performers[1]!,presentation:94}]};
+ const pairing={clientId:"a",managerId:"b",presentation:94,recognition:79,timing:84,trust:80,affinity:38};
+ const evaluate=(context:SegmentCrowdContext)=>evaluateAuthoredSegmentCrowd([context])[0]!;
+ const control=evaluate(scene);
+ const helped=evaluate({...scene,characterManagers:[pairing]});
+ const tension=evaluate({...scene,characterManagers:[{...pairing,trust:15,affinity:-85}]});
+ assert.ok(helped.crowdResponse>control.crowdResponse);
+ assert.ok(tension.crowdResponse<control.crowdResponse);
+ assert.deepEqual(evaluate({...scene,characterManagers:[pairing,pairing]}),helped);
+ const mentioned={...scene,segment:{...scene.segment,actorIds:["a"],targetIds:["b"],targetPresence:"MENTIONED" as const}};
+ assert.deepEqual(evaluate({...mentioned,characterManagers:[pairing]}),evaluate(mentioned));
+ const refused=evaluate({...scene,characterManagers:[pairing],segment:{...scene.segment,outcome:"REFUSED"}});
+ assert.equal(refused.outcome,"REFUSED");
+ assert.equal(refused.managerSupport,undefined);
+});
 test("storyline heat helps and repetition eventually hurts",()=>{
  const hot=evaluateAuthoredSegmentCrowd([c])[0]!;
  const stale=evaluateAuthoredSegmentCrowd([{...c,repetitionCount:8}])[0]!;
