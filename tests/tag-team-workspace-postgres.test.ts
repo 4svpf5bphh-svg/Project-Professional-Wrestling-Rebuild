@@ -4,7 +4,8 @@ import {randomUUID} from "node:crypto";
 import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
-import {readTagTeamWorkspace,createTagTeam} from "../src/db/tag-team-workspace.js";
+import {readTagTeamWorkspace,createTagTeam,disbandTagTeam} from "../src/db/tag-team-workspace.js";
+import {managerId,promotionId as crownId,rivalManagerId,rivalPromotionId,seedMilestone8World} from "./fixtures/milestone8-local-world.js";
 import {dispatchCardRpc} from "../src/web/card-rpc.js";
 const url=process.env.PPW_NEON_TEST_URL;
 test("World-portable tag pairs form once, require signed talent and survive idempotent retry",{
@@ -99,4 +100,72 @@ test("World-portable tag pairs form once, require signed talent and survive idem
    await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[worldId]);
   }).finally(()=>db.close());
  }
+});
+
+test("disband protects titles, submitted cards and other owners and re-forms the certified identity",{
+ skip:!url?"No disposable PostgreSQL":false
+},async()=>{
+ const db=postgresPool(url!,3);
+ const worldId="d1-tag-disband-"+randomUUID(),promotionId=crownId,playerId=managerId;
+ const ids=["will-ospreay","samoa-joe"].sort();
+ const actor={worldId,promotionId,playerId};
+ const sql=(query:string,extra:unknown[]=[])=>withWorldTransaction(db.pool,tx=>tx.query(query,[worldId,...extra]));
+ try{
+  await seedMilestone8World(db.pool,worldId,{secondManager:true});
+  const owner=await readTagTeamWorkspace(db.pool,actor);
+  const created=await createTagTeam(db.pool,{...actor,requestId:"form",expectedRevision:owner.worldRevision,
+   name:"Prime Time",personIds:ids});
+  if(created.status!=="APPLIED")throw new Error("Fixture did not create a tag team");
+  const {teamId}=created.result;
+  const command={...actor,requestId:"retire",expectedRevision:created.revision,teamId};
+  await assert.rejects(disbandTagTeam(db.pool,{...command,promotionId:rivalPromotionId,playerId:rivalManagerId}),/controlling promotion/);
+  await assert.rejects(disbandTagTeam(db.pool,{...command,playerId:rivalManagerId}),/access denied/);
+  await sql(`INSERT INTO ppw_championships
+   (world_id,promotion_id,championship_id,name,division,status,prestige,current_reign_id)
+   VALUES($1,$2,'d1-tag-belt','Premier Tag Team','TAG','ACTIVE',54,'tag-reign')`,[promotionId]);
+  await sql(`INSERT INTO ppw_championship_reigns
+   (world_id,promotion_id,championship_id,reign_id,holder_type,team_id,status,start_week_index)
+   VALUES($1,$2,'d1-tag-belt','tag-reign','TEAM',$3,'ACTIVE',0)`,[promotionId,teamId]);
+  await assert.rejects(disbandTagTeam(db.pool,command),/Vacate/);
+  await sql("UPDATE ppw_championship_reigns SET status='ENDED',ended_week_index=0 WHERE world_id=$1 AND reign_id='tag-reign'");
+  await sql("UPDATE ppw_championships SET current_reign_id=NULL WHERE world_id=$1 AND championship_id='d1-tag-belt'");
+  await sql(`INSERT INTO ppw_tournaments(world_id,promotion_id,tournament_id,name,division,status,entrants_count,created_week_index,format)
+   VALUES($1,$2,'tag-cup','Tag Cup','MEN','ACTIVE',4,0,'TAG_ELIMINATION')`,[promotionId]);
+  await sql(`INSERT INTO ppw_tournament_bouts(world_id,promotion_id,tournament_id,bout_no,team_a)
+   VALUES($1,$2,'tag-cup',1,$3)`,[promotionId,teamId]);
+  await assert.rejects(disbandTagTeam(db.pool,command),/active tournament/);
+  await sql("UPDATE ppw_tournaments SET status='CANCELLED' WHERE world_id=$1 AND tournament_id='tag-cup'");
+  await sql("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND draft_id='tv-2'");
+  await sql(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+   VALUES($1,'tv-2','contest',0,'MATCH',$2)`,[JSON.stringify({sides:[{participants:ids.map(personId=>({personId}))}]})]);
+  await assert.rejects(disbandTagTeam(db.pool,command),/submitted card/);
+  await sql("UPDATE ppw_booking_drafts SET status='DRAFT' WHERE world_id=$1 AND draft_id='tv-2'");
+  await sql(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+   VALUES($1,$2,'tv-1',1,1,'d1-tag-receipt',76,'{}',repeat('a',64))`,[promotionId]);
+  await sql(`INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side)
+   VALUES($1,'tv-1','archive-tag',0,76,'PIN','A')`);
+  for(const personId of ids)await sql(`INSERT INTO ppw_tag_match_career_effects
+   (world_id,show_id,match_id,person_id,actual_winner_side,performer_side,won,before_stats,after_stats)
+   VALUES($1,'tv-1','archive-tag',$2,'A','A',true,'{}','{}')`,[personId]);
+  const withHistory=await readTagTeamWorkspace(db.pool,actor);
+  assert.equal(withHistory.teams.find(team=>team.teamId===teamId)?.matchesTogether,1);
+  const disband=await dispatchCardRpc({pool:db.pool,actor:{playerId}},"disbandTagTeam",{
+   worldId,promotionId,teamId,expectedRevision:command.expectedRevision,requestId:command.requestId});
+  assert.equal((disband as {status:string}).status,"APPLIED");
+  assert.equal((await disbandTagTeam(db.pool,command)).status,"REPLAYED");
+  assert.equal((await readTagTeamWorkspace(db.pool,actor)).teams.some(team=>team.teamId===teamId),false);
+  assert.deepEqual(await sql(`SELECT count(*)::integer AS signed FROM ppw_contracts
+   WHERE world_id=$1 AND promotion_id=$2 AND person_id=ANY($3::text[]) AND status='SIGNED'`,[promotionId,ids]),[{signed:2}]);
+  const restored=await createTagTeam(db.pool,{...actor,requestId:"re-form",expectedRevision:created.revision+1,
+   name:"Prime Time Returns",personIds:ids});
+  assert.equal(restored.status,"APPLIED");
+  if(restored.status!=="APPLIED")throw new Error("Fixture did not re-form a tag team");
+  assert.equal(restored.result.teamId,teamId);
+  const [team]= (await readTagTeamWorkspace(db.pool,actor)).teams.filter(entry=>entry.teamId===teamId);
+  assert.equal(team?.matchesTogether,1);
+  assert.equal(team?.totalTitleReigns,1);
+  assert.equal(team?.currentTitles.length,0);
+  assert.equal(team?.name,"Prime Time Returns");
+  assert.deepEqual(await sql("SELECT count(*)::integer AS events FROM ppw_ledger_events WHERE world_id=$1 AND event_type='TAG_TEAM_DISBANDED'"),[{events:1}]);
+ }finally{await db.close();}
 });

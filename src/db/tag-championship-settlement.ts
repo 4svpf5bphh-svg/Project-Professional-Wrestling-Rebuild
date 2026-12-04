@@ -5,6 +5,7 @@
 import {validateInterimContest,type InterimContestKind} from "../domain/interim-championship.js";
 import {activeInterimJoin,closeInterimTitleCycle,reignPeopleSql} from "./interim-championships.js";
 import {isNoWinnerMatchFinish} from "../simulation/legacy/match-finishes.js";
+import {findTagPair,restoreTagPair} from "./tag-team-workspace.js";
 import type {SqlRows} from "./world-operations.js";
 import {isDecisiveChampionshipFinish} from "../domain/championship-finish.js";
 import type {CompletedShowReceipt} from "../domain/completed-show-receipt.js";
@@ -105,25 +106,32 @@ export async function settleCanonicalTagTitleContests(
    // on capturing the title. Never create teams for losers, DQs or protected
    // outcomes. Serialised in the same World transaction.
    const people=booking.sides[winningSide]!.personIds;
-   const profiles=await tx.query<{person_id:string;name:string}>(`
-    SELECT person_id,name FROM ppw_people WHERE world_id=$1
-      AND person_id=ANY($2::text[]) ORDER BY person_id`,
-    [receipt.worldId,people]);
-   if(profiles.length!==2||profiles.some(p=>!p.name))
-    throw new Error("Tag champions require two verified World wrestlers");
-   const teamId=(receipt.showId+":"+booking.slotId+":title-pair").slice(0,195);
-   const teamName=profiles.map(p=>p.name).join(" & ").slice(0,70);
-   await tx.query(`
-    INSERT INTO ppw_tag_teams(world_id,team_id,name,status,
-      naming_promotion_id,formed_week_index)
-    VALUES($1,$2,$3,'ACTIVE',$4,$5)`,
-    [receipt.worldId,teamId,teamName,receipt.promotionId,
-     (receipt.year-1)*52+receipt.week-1]);
-   await tx.query(`
-    INSERT INTO ppw_tag_team_members(world_id,team_id,person_id)
-    SELECT $1,$2,x FROM unnest($3::text[]) x`,
-    [receipt.worldId,teamId,people]);
-   winner=teamId;
+   const previous=await findTagPair(tx,receipt.worldId,people);
+   if(previous){
+    if(previous.status!=="DISBANDED")throw new Error("Tag title pair identity did not match the booked side");
+    await restoreTagPair(tx,receipt.worldId,previous.team_id,previous.name,receipt.promotionId);
+    winner=previous.team_id;
+   }else{
+    const profiles=await tx.query<{person_id:string;name:string}>(`
+     SELECT person_id,name FROM ppw_people WHERE world_id=$1
+       AND person_id=ANY($2::text[]) ORDER BY person_id`,
+     [receipt.worldId,people]);
+    if(profiles.length!==2||profiles.some(p=>!p.name))
+     throw new Error("Tag champions require two verified World wrestlers");
+    const teamId=(receipt.showId+":"+booking.slotId+":title-pair").slice(0,195);
+    const teamName=profiles.map(p=>p.name).join(" & ").slice(0,70);
+    await tx.query(`
+     INSERT INTO ppw_tag_teams(world_id,team_id,name,status,
+       naming_promotion_id,formed_week_index)
+     VALUES($1,$2,$3,'ACTIVE',$4,$5)`,
+     [receipt.worldId,teamId,teamName,receipt.promotionId,
+      (receipt.year-1)*52+receipt.week-1]);
+    await tx.query(`
+     INSERT INTO ppw_tag_team_members(world_id,team_id,person_id)
+     SELECT $1,$2,x FROM unnest($3::text[]) x`,
+     [receipt.worldId,teamId,people]);
+    winner=teamId;
+   }
   }
   // A non-title-changing result can give the match to a two-person
   // challenger pair that has not formed a portable World tag team.

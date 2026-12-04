@@ -3,12 +3,14 @@ import {talentWorkspaceFrame} from "./talent-workspace-frame.js";
  * original PPW's earned familiarity and championship history.
  */
 import type {readTagTeamWorkspace} from "../db/tag-team-workspace.js";
+import {confirmAction} from "./confirm-action.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {createWrestlerCard} from "./wrestler-card.js";
 export type TagTeamView=Awaited<ReturnType<typeof readTagTeamWorkspace>>;
 export interface TagTeamPort {
  load():Promise<TagTeamView>;
  create(input:{requestId:string;expectedRevision:number;name:string;personIds:string[]}):Promise<unknown>;
+ disband?(input:{requestId:string;expectedRevision:number;teamId:string}):Promise<unknown>;
  rename?(input:{requestId:string;expectedRevision:number;teamId:string;name:string}):Promise<unknown>;
  createTrio?(input:{requestId:string;expectedRevision:number;name:string;personIds:string[]}):Promise<unknown>;
  openWrestler?(personId:string):void;
@@ -27,6 +29,7 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
  let trioSearch="",trioDivision:"ALL"|"MEN"|"WOMEN"="ALL";
  let partnerDivision:"ALL"|"MEN"|"WOMEN"="ALL";
  let renaming="",renameValue="",createRequest:string|null=null,renameRequest:string|null=null;
+ let disbandRequest:{teamId:string;requestId:string}|null=null,openTeam="";
  const label=(s:string)=>s.replaceAll("_"," ").toLowerCase()
   .replace(/(^|\s)\S/g,x=>x.toUpperCase());
  const editable=()=>view?.canEdit===true&&!working;
@@ -41,6 +44,7 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
     (result as {status:unknown}).status==="STALE")
     throw new Error("Plans have changed. Review the latest team details before trying again.");
    view=await port.load();success=message;
+   disbandRequest=null;
    name="";one="";two="";renaming="";renameValue="";
    createRequest=null;renameRequest=null;
   }catch(e){error=e instanceof Error?e.message:"Tag team update failed";}
@@ -65,6 +69,16 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
   const input={requestId:renameRequest??(renameRequest=crypto.randomUUID()),
    expectedRevision:view.worldRevision,teamId,name:renameValue};
   await apply(()=>port.rename!(input),"Team renamed.");
+ }
+ async function disband(team:TagTeamView["teams"][number]){
+  if(!view||!editable()||!port.disband)return;
+  if(!await confirmAction("Both wrestlers stay under contract. Their matches, title history and familiarity remain in the World.",
+   {title:"Disband "+team.name+"?",confirm:"Disband team",destructive:true}))return;
+  if(disbandRequest?.teamId!==team.teamId)
+   disbandRequest={teamId:team.teamId,requestId:crypto.randomUUID()};
+  const input={...disbandRequest,expectedRevision:view.worldRevision};
+  await apply(()=>port.disband!(input),team.name+" disbanded. You can re-form the pair later.");
+  if(success)root.querySelector<HTMLElement>("#ppw-tag-history-status")?.focus({preventScroll:true});
  }
  async function formTrio(){
   if(!view||!editable()||!port.createTrio)return;
@@ -104,7 +118,10 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
     "Build partnerships, earn chemistry and chase championship gold."));
   root.append(head);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
-  if(success)root.append(el("p","ppw-alert ppw-success",success));
+  if(success){
+   const status=el("p","ppw-alert ppw-success",success);status.id="ppw-tag-history-status";
+   status.setAttribute("role","status");status.tabIndex=-1;root.append(status);
+  }
   if(!view){root.append(btn(working?"Loading…":"Retry",()=>void load(),working));return;}
   const workspaceTabs=(["TEAMS","TRIOS"] as const).map(kind=>{
    const tab=btn(kind==="TEAMS"?"Tag Teams":"Trios",()=>{workspace=kind;render();});
@@ -213,7 +230,8 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
    for(const team of rows){
     const article=document.createElement("details");
     article.className="ppw-pair-card";
-    article.open=renaming===team.teamId;
+    article.open=renaming===team.teamId||openTeam===team.teamId;
+    article.ontoggle=()=>{if(article.open)openTeam=team.teamId;else if(openTeam===team.teamId)openTeam="";};
     const heading=document.createElement("summary");
     heading.append(el("strong","",team.name),
      el("span","ppw-pair-members",team.members.map(p=>p.name).join(" & ")),
@@ -252,6 +270,13 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
      }else body.append(btn("Rename team",()=>{
       renaming=team.teamId;renameValue=team.name;renameRequest=null;render();
      },working));
+    }
+    if(team.matchesTogether===0&&team.totalTitleReigns>0)
+     body.append(el("p","ppw-muted","Title lineage is recorded. No certified World match is available for this pairing."));
+    if(port.disband&&team.canDisband&&view!.canEdit){
+     if(team.currentTitles.length)body.append(el("p","ppw-muted",
+      "Vacate the team’s current title in Championships before disbanding."));
+     else body.append(btn("Disband team",()=>void disband(team),working));
     }
     article.append(body);list.append(article);
    }

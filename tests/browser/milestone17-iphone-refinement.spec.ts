@@ -563,3 +563,70 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
   }finally{await host.close();}
  }finally{await db.close();}
 });
+
+test("signed tag team can be disbanded after confirmation and re-formed",async({page,browser})=>{
+ const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
+ const db=postgresPool(database);
+ const world="d1-team-"+randomUUID();
+ const evidence=process.env.PPW_M8_EVIDENCE;
+ await seedMilestone8World(db.pool,world,{secondManager:true});
+ const host=await startMilestone8Host(resolve(process.env.PPW_M8_APP_ROOT??"."),database,world);
+ const rival=await browser.newContext({ignoreHTTPSErrors:true});
+ try{
+  async function login(view:Page,player:string){
+   await view.goto(host.origin+"/#/home");
+   await view.getByRole("textbox",{name:"Player ID"}).fill(player);
+   await view.getByRole("textbox",{name:"Private access code"}).fill(accessCode);
+   await view.getByRole("button",{name:"Sign in",exact:true}).click();
+   await expect(view.locator(".ppw-shell-brand strong")).toContainText("Wrestling");
+  }
+  await login(page,managerId);
+  await page.goto(host.origin+"/#/teams");
+  const name=page.getByRole("textbox",{name:"New tag team name"});
+  const nameOfTeam="Technical Alliance";
+  async function form(){
+   await name.fill(nameOfTeam);
+   const search=page.getByRole("searchbox",{name:"Filter wrestler picker"});
+   await search.fill("Will Ospreay");
+   await page.getByRole("button",{name:/Will Ospreay.*SELECT PARTNER/i}).click();
+   await search.fill("Samoa Joe");
+   await page.getByRole("button",{name:/Samoa Joe.*SELECT PARTNER/i}).click();
+   await page.getByRole("button",{name:/Form this team/i}).click();
+   await expect(page.locator("summary").filter({hasText:nameOfTeam})).toBeVisible();
+  }
+  await form();
+  const summary=page.locator("summary").filter({hasText:nameOfTeam});
+  await summary.click();
+  const disband=page.getByRole("button",{name:"Disband team",exact:true});
+  await disband.click();
+  const dialog=page.getByRole("dialog",{name:"Disband "+nameOfTeam+"?"});
+  await expect(dialog.getByRole("button",{name:"Cancel",exact:true})).toBeFocused();
+  const cdp=await page.context().newCDPSession(page);
+  if(evidence)await mkdir(evidence,{recursive:true});
+  for(const width of [320,390,430,1280]){
+   const mobile=width<600,height=mobile?844:900;
+   await page.setViewportSize({width,height});
+   await cdp.send("Emulation.setDeviceMetricsOverride",{mobile,width,height,deviceScaleFactor:1});
+   await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:mobile?{top:47,bottom:34}:{top:0,bottom:0}});
+   expect(await dialog.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+   if(evidence)await page.screenshot({path:join(evidence,"d1-disband-"+width+".png"),animations:"disabled"});
+  }
+  await dialog.getByRole("button",{name:"Cancel",exact:true}).click();
+  await expect(disband).toBeFocused();
+  await expect(summary).toBeVisible();
+  const intruder=await rival.newPage();
+  await login(intruder,rivalManagerId);
+  await intruder.goto(host.origin+"/#/teams");
+  await expect(intruder.getByRole("heading",{name:"Tag Teams",exact:true})).toBeVisible();
+  await expect(intruder.locator("summary").filter({hasText:nameOfTeam})).toHaveCount(0);
+  await disband.click();
+  await dialog.getByRole("button",{name:"Disband team",exact:true}).click();
+  await expect(summary).toHaveCount(0);
+  await expect(page.getByRole("status").filter({hasText:"Technical Alliance disbanded"})).toBeFocused();
+  await form();
+  const state=await withSqlClient(db.pool,tx=>tx.query(`SELECT count(*)::int AS total
+   FROM ppw_tag_teams WHERE world_id=$1 AND name=$2 AND status='ACTIVE'`,[world,nameOfTeam]));
+  expect(state).toEqual([{total:1}]);
+  expect(host.providerRequests).toBe(0);
+ }finally{await rival.close();await host.close();await db.close();}
+});

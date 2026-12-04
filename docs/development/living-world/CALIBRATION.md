@@ -361,3 +361,8 @@ The signed owned Results projection uses the existing certified show read. Unope
 ## D1 confirmed PPV artwork
 
 The signed Week 38 fixture attached a poster to the confirmed Week 46 edition with no cash change or card creation. The same object became available through the booked event identity and the early URL was denied. An unrelated same-week television draft stayed separate. Calendar and Planner fold at most two years of owner attachment metadata into existing reads. Delivery stays one indexed SQL read, no binary storage in PostgreSQL and zero provider calls. Migration 0218 was rehearsed twice on disposable data. See the [D1 evidence](iphone-refinement/d1/EVIDENCE.md).
+
+
+## D1 tag identities
+
+The active tag read reuses its existing owner roster and history statements. Certified tag appearances and title decision records can supply a verified match count for older teams without changing their chemistry. Disband and re-form use the single World command transaction. The existing three-way tag title test verifies identity reuse, with zero provider calls. See the [D1 evidence](iphone-refinement/d1/EVIDENCE.md).

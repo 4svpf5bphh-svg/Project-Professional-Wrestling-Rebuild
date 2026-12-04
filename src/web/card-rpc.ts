@@ -26,7 +26,7 @@ import {calendarAsActor,upsertCalendarAsActor,archiveCalendarAsActor,
  submitContractOfferAsActor,requestAdditionalDatesAsActor,cancelDateRequestAsActor,
  proposeRenewalAsActor,withdrawRenewalAsActor,withdrawContractOfferAsActor,
  backstagePromisesAsActor,portablePersonaAsActor,requestPersonaAsActor,backstageDecisionAsActor,markBackstageReadAsActor,markBackstageWorldMailReadAsActor,chooseBackstageStoryFollowUpAsActor,replyToBroadcasterAsActor,respondBackstageStaffAsActor,respondStaffDisagreementAsActor,respondBackstageFreeAgentAsActor,respondPartnerMediationAsActor,backstageArchiveAsActor,
- tagTeamWorkspaceAsActor,createTagTeamAsActor,nameTagTeamAsActor,createTrioAsActor,
+ tagTeamWorkspaceAsActor,createTagTeamAsActor,disbandTagTeamAsActor,nameTagTeamAsActor,createTrioAsActor,
  workingConnectionsAsActor,stableChoicesAsActor,stableWorkspaceAsActor,createStableAsActor,addStableMemberAsActor,
  removeStableMemberAsActor,disbandStableAsActor,
  programmeWorkspaceAsActor,startProgrammeAsActor,endProgrammeAsActor,programmeFinaleAsActor,programmeDirectionAsActor,programmeCreativeIntentAsActor,standingCreativeAgreementAsActor,
@@ -536,6 +536,8 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="requestPersona")return requestPersonaAsActor(context,{
   worldId,promotionId,requestId,expectedRevision,
   personId:id("personId"),gimmickId:id("gimmickId")});
+ if(method==="disbandTagTeam")return disbandTagTeamAsActor(context,{
+  worldId,promotionId,requestId,expectedRevision,teamId:id("teamId")});
  if(method==="renameTagTeam"){
   if(typeof p.name!=="string")throw new Error("Invalid tag team name");
   return nameTagTeamAsActor(context,{worldId,promotionId,requestId,

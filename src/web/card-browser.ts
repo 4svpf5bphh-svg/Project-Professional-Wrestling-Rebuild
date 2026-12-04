@@ -597,6 +597,7 @@ function tagTeamPort(call:ReturnType<typeof createCardClient>,
    call("createTagTeam",{requestId,expectedRevision,name,personIds}),
   createTrio:({requestId,expectedRevision,name,personIds})=>
    call("createTrio",{requestId,expectedRevision,name,personIds}),
+  disband:input=>call("disbandTagTeam",input),
   rename:({requestId,expectedRevision,name,teamId})=>
    call("renameTagTeam",{requestId,expectedRevision,name,teamId}),
   openWrestler:personId=>openWrestlerDossier(root,scope,call,personId)};
