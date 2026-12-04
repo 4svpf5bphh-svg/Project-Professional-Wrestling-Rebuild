@@ -1,4 +1,3 @@
-import {legacyArtwork} from "./legacy-artwork.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {confirmAction} from "./confirm-action.js";
 import type {changeDojoPlace,readDevelopmentalDojo} from "../db/developmental-dojo.js";
@@ -25,8 +24,6 @@ export function developmentalDojo(port:DojoPort){
  dojo.className="ppw-v22-career-panel ppw-dojo-panel";
  const body=el("section");
  const summary=el("summary","Training places");
- summary.className="ppw-legacy-art-surface";
- summary.append(legacyArtwork("developmental-dojo"));
  dojo.append(summary,body);
  let view:Awaited<ReturnType<typeof readDevelopmentalDojo>>|null=null,busy=false;
  let feedback="";

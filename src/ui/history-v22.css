@@ -155,3 +155,11 @@ html:is([data-ppw-screen=records],[data-ppw-screen=hall-of-fame],[data-ppw-scree
 }
 #game .hi-tabs.hi-destination-tabs :is(button,a):focus-visible{outline:2px solid #8ee5f1;outline-offset:1px}
 #game .hi-tabs.hi-destination-tabs [aria-current=page]{background:#244457;color:#ccf5fb;border-color:#5e8da0}
+
+#game .hi-tabs:is(.ppw-trophy-filter-list,.ppw-trophy-categories){
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#game .hi-tabs:is(.ppw-trophy-filter-list,.ppw-trophy-categories) button{min-height:44px!important}
+@media(min-width:425px){
+ #game .hi-tabs.ppw-trophy-filter-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+}

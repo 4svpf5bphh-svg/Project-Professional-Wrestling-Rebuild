@@ -56,13 +56,14 @@ export function recommendPromotionBudgets(basis:BudgetBasis):{
  ];
  const incomeState=basis.weeklyMediaIncome===null||basis.weeklySponsorIncome===null?
   " Some commercial income is unconfirmed.":"";
- const summary="Network and sponsor income "+Math.round(income).toLocaleString("en-GB")+
-  "/week; wages, staff and overhead "+Math.round(weeklyCosts).toLocaleString("en-GB")+
-  "/week. Operating room "+(room<0?"-":"")+Math.round(Math.abs(room)).toLocaleString("en-GB")+
+ const dollars=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+ const summary="Network and sponsor income "+dollars.format(income)+
+  "/week; wages, staff and overhead "+dollars.format(weeklyCosts)+
+  "/week. Operating room "+dollars.format(room)+
   "/week before event costs. "+
-  (recentCost>0?"Last show cost "+Math.round(recentCost).toLocaleString("en-GB")+
+  (recentCost>0?"Last show cost "+dollars.format(recentCost)+
    " (including talent, production and venue); gate "+
-   Math.round(recentGate).toLocaleString("en-GB")+". ":"")+
+   dollars.format(recentGate)+". ":"")+
   "Recent event income is not guaranteed."+incomeState;
  return {scenarios,summary,weeklyIncome:income,weeklyCosts,operatingRoom:room};
 }

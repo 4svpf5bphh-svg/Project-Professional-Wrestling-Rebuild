@@ -440,17 +440,14 @@ export function drawLegendsVault(
      }
      if(item.personIds.length&&actions.openWrestler)
       n.append(button("View wrestler dossier",()=>actions.openWrestler?.(item.personIds[0]!)));
-    }else{
-     n.append(el("div","ppw-legend-track"));
-     const bar=n.lastElementChild as HTMLElement;
+    }else if(!item.challengeReady&&item.progress<100){
+     const track=el("div","ppw-legend-track");
      const fill=el("span","ppw-legend-fill");
-     fill.style.width=item.progress+"%";bar.append(fill);
-     n.append(el("small","ppw-legend-progress",
+     fill.style.width=item.progress+"%";track.append(fill);
+     n.append(track,el("small","ppw-legend-progress",
       item.exactProgress!==null&&item.target!==null?
        item.exactProgress+" / "+item.target+" · "+item.progress+"%":
        item.progress+"% of the hidden milestone"));
-     if(item.challengeReady)n.append(el("p","ppw-legend-pending",
-      "Achievement earned. Waiting for a future World debut — not yet unlocked or available to sign."));
     }
     grid.append(n);
    }

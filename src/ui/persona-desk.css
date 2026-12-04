@@ -213,7 +213,7 @@
 .ppw-messenger .ppw-persona-chat .ppw-persona-out{background:#176ce2!important}
 .ppw-messenger .ppw-backstage-composer{border:1px solid #344356!important;
  background:#1a2537!important;
- margin-bottom:max(12px,env(safe-area-inset-bottom))!important}
+ margin-bottom:12px!important}
 .ppw-messenger .ppw-persona-chat .ppw-backstage-date{
  background:#222a36;border-radius:999px;padding:5px 9px;color:#c6d0dc}
 .ppw-messenger .ppw-backstage-phone-details{margin-left:auto;
@@ -299,40 +299,9 @@
 .ppw-messenger .ppw-gimmick-choice small{color:#a4b8f8;font-size:11px}
 .ppw-messenger .ppw-gimmick-choice span{color:#bed2e3;font-size:12px}
 
-.ppw-messenger .ppw-backstage-tabs{border:0!important;box-shadow:none!important;
- padding:3px!important;background:#dbe6f5!important;border-radius:15px!important}
-.ppw-messenger .ppw-backstage-tabs button{color:#33435b!important;
- border-radius:12px!important;background:transparent!important}
-.ppw-messenger .ppw-backstage-tabs button.ppw-persona-selected{
- background:white!important;color:#1554a2!important;
- box-shadow:0 2px 7px #19294e28!important}
-
-/* Backstage segmented controls must look native, not like a black game card. */
-.ppw-messenger .ppw-backstage-tabs{max-width:100%;width:100%;display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));margin-top:9px!important;
- padding:4px!important;border:0!important;border-radius:14px!important;
- background:#dce6f6!important;box-shadow:none!important;gap:3px!important}
-.ppw-messenger .ppw-backstage-tabs button{min-height:39px!important;
- border:0!important;box-shadow:none!important;font-size:14px!important;
- border-radius:11px!important;padding:8px 12px!important}
 .ppw-messenger-inbox .ppw-backstage-filters{
  margin:4px 0 8px!important;background:transparent!important;
  box-shadow:none!important;outline:none!important;border:0!important}
-
-/* Backstage's two primary tabs are one native-feeling segmented control:
-   no legacy black outline, double border or ornamental game container. */
-#game .ppw-messenger .ppw-backstage-tabs{
- border:0!important;outline:0!important;box-shadow:none!important;
- background:#dbe5f3!important;padding:4px!important;
-}
-#game .ppw-messenger .ppw-backstage-tabs .ppw-persona-button{
- border:0!important;outline:0!important;box-shadow:none!important;
- background:transparent!important;color:#37506d!important;
-}
-#game .ppw-messenger .ppw-backstage-tabs .ppw-persona-selected{
- color:#0c4c9b!important;background:#fff!important;
- box-shadow:0 1px 5px #1b3b5b1c!important;
-}
 
 /* Gimmick proposal is a separate composer, visible before the long list. */
 .ppw-messenger .ppw-gimmick-pitch-controls{display:grid;gap:7px;align-items:center;
@@ -586,7 +555,7 @@ html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-backstage-curveball>st
    The three controls wrap cleanly inside the single mobile phone thread. */
 .ppw-messenger .ppw-backstage-story-options{display:grid;gap:8px;
  flex:1 1 100%;min-width:0;width:100%;margin:8px 0 12px}
-.ppw-backstage-story-options>strong{font-size:13px;font-weight:850;color:inherit}
+#game .ppw-backstage-story-options>strong{font-size:14px;font-weight:850;color:#edf6ff}
 .ppw-backstage-story-options>p{margin:0 0 3px;font-size:12px;line-height:1.4}
 .ppw-messenger .ppw-backstage-story-options .ppw-backstage-story-choice{
  display:flex;flex-direction:column;align-items:flex-start;gap:3px;
@@ -734,3 +703,12 @@ html[data-ppw-screen=backstage] #game .ppw-messenger-profile .ppw-gimmick-choice
 .ppw-gimmick-status meter::-webkit-meter-optimum-value{background:#66cda0;border-radius:8px}
 .ppw-gimmick-status meter::-webkit-meter-suboptimum-value{background:#70c6d6;border-radius:8px}
 .ppw-gimmick-status meter::-webkit-meter-even-less-good-value{background:#dbad6a;border-radius:8px}
+
+#game .ppw-backstage-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px}
+#game .ppw-backstage-search-row .ppw-v22-inbox-search{min-width:0;margin:0}
+#game .ppw-backstage-search-row>button{min-height:44px;min-width:44px}
+html[data-ppw-screen=backstage] #game .ppw-messenger-profile .ppw-persona-header h1{color:#edf6ff!important}
+
+html[data-ppw-screen=backstage] #game .ppw-gimmick-pitch-controls>strong{color:#edf6ff}
+html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread) .ppw-backstage-phone-header{top:env(safe-area-inset-top)}
+html[data-ppw-screen=backstage] #game :is(.ppw-persona-chat,.ppw-backstage-world-thread){background-clip:padding-box}

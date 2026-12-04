@@ -100,11 +100,11 @@
 /* A separate private career workspace, same bounded directory and project editor. */
 .ppw-v22-career-desk{max-width:760px;margin:auto;display:grid;gap:12px;color:#f3f7fb}
 .ppw-v22-career-hero{position:relative;isolation:isolate;overflow:hidden;min-height:190px;padding:18px 15px;border:1px solid #806d49;border-radius:20px;background:radial-gradient(ellipse at 80% 30%,#635033,transparent 65%),linear-gradient(140deg,#1b2e40,#0d1928)}
-.ppw-v22-career-hero>span,.ppw-v22-career-hero>strong{font-size:10px;font-weight:850;color:#f5cd70;letter-spacing:.11em}.ppw-v22-career-hero h1{font-size:clamp(31px,10vw,48px);line-height:.95;letter-spacing:-1.5px;font-weight:900;text-transform:uppercase;max-width:60%;margin:12px 0}.ppw-v22-career-hero p{color:#c5d6e3;font-size:12px;max-width:65%}.ppw-v22-career-hero i{position:absolute;right:8%;top:15%;font-size:120px;color:#f5cd7066;font-style:normal;z-index:-1}
+.ppw-v22-career-hero>span,.ppw-v22-career-hero>strong{font-size:10px;font-weight:850;color:#f5cd70;letter-spacing:.11em}.ppw-v22-career-hero h1{font-size:clamp(31px,10vw,48px);line-height:.95;letter-spacing:-1.5px;font-weight:900;text-transform:uppercase;max-width:100%;overflow-wrap:normal;word-break:normal;margin:12px 0}.ppw-v22-career-hero p{color:#c5d6e3;font-size:12px;max-width:65%}.ppw-v22-career-hero i{position:absolute;right:8%;top:15%;font-size:120px;color:#f5cd7066;font-style:normal;z-index:-1}
 .ppw-v22-career-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.ppw-v22-career-metrics>div{background:#132638;border:1px solid #35526a;border-radius:12px;padding:10px;text-align:center}.ppw-v22-career-metrics strong{display:block;font-size:22px;color:#f5cd70}.ppw-v22-career-metrics small{color:#a7bacb;font-size:10px}
 .ppw-v22-career-portfolio,.ppw-v22-career-picker,.ppw-v22-career-panel{display:grid;gap:8px;min-width:0}.ppw-v22-career-portfolio h2,.ppw-v22-career-panel h2{font-size:18px;margin:0}.ppw-v22-career-portfolio p,.ppw-v22-career-message{font-size:12px;color:#a7bacb;margin:0}
 .ppw-v22-career-button{display:block;width:100%;min-height:44px;text-align:left;padding:10px 12px;border:1px solid #426077;border-radius:12px;background:#20374c;color:#f3f7fb;font-size:13px;font-weight:750}.ppw-v22-career-button small{display:block;color:#a7bacb;font-size:11px;margin-top:4px}
-.ppw-v22-career-picker form,.ppw-v22-career-paging{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}.ppw-v22-career-picker input{min-width:0;background:#0c1d2e;color:#f3f7fb;border:1px solid #35536a;border-radius:11px;padding:9px}
+.ppw-v22-career-search,.ppw-v22-career-paging{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}.ppw-v22-career-picker input{min-width:0;background:#0c1d2e;color:#f3f7fb;border:1px solid #35536a;border-radius:11px;padding:9px}
 .ppw-v22-career-panel .ppw-development{background:#132437;border:1px solid #35526a;border-radius:16px;padding:12px}
 .ppw-v22-career-desk [hidden]{display:none!important}
 
@@ -194,16 +194,16 @@ body>.ppw-profile-overlay.ppw-wrestler-profile{background:radial-gradient(ellips
 .ppw-v22-career-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ppw-v22-career-top .ppw-v22-career-button{width:auto;min-height:38px;text-decoration:none;font-size:11px;padding:9px}
 .ppw-v22-career-top>span{font-size:10px;color:#f5cd70;letter-spacing:.1em;font-weight:800}
-#game .ppw-v22-career-hero{min-height:194px;padding:18px 16px;background:linear-gradient(110deg,#101f30 4%,#173348 61%,#74603a)!important;border-color:#426076!important}
+#game .ppw-v22-career-hero{min-height:128px;padding:16px;background:linear-gradient(110deg,#101f30 4%,#173348 61%,#74603a)!important;border-color:#426076!important}
 #game .ppw-v22-career-hero>span{color:#8fe3ef!important}
-#game .ppw-v22-career-hero h1{font-size:clamp(29px,8.7vw,43px);line-height:.92;margin:8px 0}
+#game .ppw-v22-career-hero h1{font-size:clamp(24px,7vw,37px);line-height:1.05;margin:8px 0}
 #game .ppw-v22-career-hero i{font-size:180px;right:-5px;top:0;color:#dfc58eaa}
 #game .ppw-v22-career-metrics>div{text-align:left;background:#132638;padding:10px}
 #game .ppw-v22-career-metrics strong{color:#e9f2fb;font-size:21px}
 .ppw-v22-career-sectionhead{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:9px 0 4px}
 #game .ppw-v22-career-sectionhead p{font-size:10px}
 #game .ppw-v22-career-button{background:#12263a!important;border-color:#3a5265!important;color:#dbe7f2!important;box-shadow:none!important}
-#game .ppw-v22-career-button[aria-pressed=true]{border-color:#75d5ed!important;background:#213d50!important}
+#game .ppw-v22-career-button[aria-pressed=true]{border-color:#75d5ed!important;background:#213d50!important;color:#ccf6ff!important}
 #game .ppw-v22-career-panel .ppw-development{background:#132437!important;border-color:#35526a!important}
 @media(max-width:360px){#game .ppw-roster-v22 .ppw-talent-sort-row button{width:38px}#game .ppw-roster-v22 .ppw-directory-quick-chip{font-size:10px!important}#game .ppw-v22-collection-links .ppw-collection-back{font-size:10px;padding:4px!important}.ppw-v22-collection-current{font-size:10px;padding:4px}}
 
@@ -264,7 +264,7 @@ body>.ppw-profile-overlay.ppw-wrestler-profile{background:radial-gradient(ellips
 }
 
 #game .ppw-v22-development-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px;border:1px solid #3c5971;border-radius:13px;background:#112232}
-#game .ppw-v22-development-tabs button{min-height:44px;margin:0}
+#game .ppw-v22-development-tabs button{min-height:44px;margin:0;text-align:center;padding-inline:5px;overflow-wrap:normal}
 #game .ppw-v22-development-tabs [aria-pressed=true]{background:#24485b;color:#d0f6fb;border-color:#69b7c8}
 #game .ppw-v22-development-projects{display:grid;gap:10px}
 #game .ppw-v22-development-projects h2{margin:0}

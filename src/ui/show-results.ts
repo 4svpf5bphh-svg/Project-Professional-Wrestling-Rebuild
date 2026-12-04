@@ -91,8 +91,12 @@ function matchPortraits(entry:ShowResultEntry):HTMLElement|null{
  if(entry.type!=="MATCH"||!sides?.length)return null;
  const strip=node("div","ppw-result-lineup");
  strip.setAttribute("aria-label","Match competitors");
+ if(sides.length>=3&&sides.every(side=>side.length===1))strip.dataset.individualField="true";
  for(const [index,side] of sides.slice(0,4).entries()){
-  if(index)strip.append(node("span","ppw-result-vs","VS"));
+  if(index&&strip.dataset.individualField!=="true"){
+   const versus=node("span","ppw-result-vs","VS");
+   versus.setAttribute("aria-hidden","true");strip.append(versus);
+  }
   const group=node("div","ppw-result-team");
   for(const person of side.slice(0,3)){
    const competitor=node("div","ppw-result-competitor");
@@ -361,7 +365,7 @@ function resultsMasthead(show:CompletedShowView,full=false){
  const masthead=node("section","ppw-ringside-masthead");
  const showType=show.bookingClass==="PREMIUM"?"PPV":show.audience?.format==="TV"?"TV":"Live event";
  masthead.append(node("span","ppw-ringside-certification","Certified · "+showType),
-  node("span","","Year "+show.year+" · Week "+show.week));
+  node("span","","Y"+show.year+" · W"+show.week));
  if(full)masthead.append(node("strong","ppw-ringside-crowd",Math.round(show.crowdResponse)+"/100 crowd"));
  return masthead;
 }

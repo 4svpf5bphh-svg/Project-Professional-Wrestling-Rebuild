@@ -1078,6 +1078,18 @@ jobs:
           node scripts/ppw.mjs playtest milestone11-career-commitment.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-pc2" node scripts/ppw.mjs playtest promoters-cut2-backstage.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-pc3" node scripts/ppw.mjs playtest promoters-cut3-industry.spec.ts
+      - name: Verify signed iPhone refinement and capture evidence
+        env:
+          PPW_M8_DATABASE_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_ci
+          PPW_M8_REDUCED_MOTION: '1'
+        run: PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-iphone-refinement" node scripts/ppw.mjs playtest milestone17-iphone-refinement.spec.ts
+      - name: Retain signed iPhone refinement captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ppw-iphone-refinement
+          path: ${{ runner.temp }}/ppw-iphone-refinement/*.png
+          if-no-files-found: ignore
       - name: Retain signed Wrestling Wars captures
         if: always()
         uses: actions/upload-artifact@v4

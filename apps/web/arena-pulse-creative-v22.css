@@ -1,6 +1,6 @@
 /* V22 Booking & Creative — explicit mobile type sizes; retain full touch targets and existing World commands. */
 #game :is(.ppw-card-booking,.ppw-planner,.ppw-programme-desk,.ppw-world-calendar,.ppw-gorilla-desk){color:#eaf5ff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;-webkit-font-smoothing:antialiased}
-#game :is(.ppw-planner,.ppw-programme-desk,.ppw-world-calendar,.ppw-gorilla-desk) :is(button.ppw-planner-button,button.ppw-programme-action,button.ppw-calendar-button,button.ppw-staff-button){font-family:inherit;font-size:12px!important;font-weight:700!important;min-height:44px;padding:8px 11px;line-height:1.3;color:#eaf5ff;background:#1b354a!important;border:1px solid #466982!important;border-radius:11px!important;box-shadow:none!important;text-transform:none;text-shadow:none;letter-spacing:0}
+#game :is(.ppw-planner,.ppw-programme-desk,.ppw-world-calendar,.ppw-gorilla-desk) :is(button.ppw-planner-button,button.ppw-programme-action,button.ppw-calendar-button,button.ppw-staff-button):not([data-ppw-action]){font-family:inherit;font-size:12px!important;font-weight:700!important;min-height:44px;padding:8px 11px;line-height:1.3;color:#eaf5ff;background:#1b354a!important;border:1px solid #466982!important;border-radius:11px!important;box-shadow:none!important;text-transform:none;text-shadow:none;letter-spacing:0}
 #game :is(.ppw-planner,.ppw-programme-desk,.ppw-world-calendar,.ppw-gorilla-desk) p{font-size:12px;line-height:1.5}
 #game .ppw-v22-production-tabs{display:flex;gap:6px;overflow:auto;scrollbar-width:thin;margin:12px 0}
 #game .ppw-v22-production-tabs button{flex:1 0 auto;min-height:40px!important;padding:8px 10px!important;background:#102235!important;border-color:#33495d!important;border-radius:12px!important;font-size:11px!important;color:#b8cbdc!important}
@@ -336,3 +336,9 @@ body>.ppw-card-edit-shade .ppw-v22-full-editor .ppw-check{display:flex!important
 #game .ppw-programme-desk .ppw-programme-portrait{background:linear-gradient(140deg,#254b61,#102334)!important;border-color:#426078!important}
 #game .ppw-programme-desk .ppw-programme-switch{background:#172c3e!important;border-color:#426078!important}
 #game .ppw-programme-desk .ppw-programme-switch[aria-pressed=true]{border-color:#e9c785!important;background:#254052!important}
+
+#game :is(.ppw-world-calendar,.ppw-planner,.ppw-tag-desk,.ppw-stable-desk,.ppw-working-connections,.ppw-gorilla-desk) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){
+ color-scheme:dark;box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;
+ background:#102334;color:#edf6ff;border:1px solid #4c6a82;border-radius:9px;font-size:16px;
+}
+#game :is(.ppw-world-calendar,.ppw-planner,.ppw-tag-desk,.ppw-stable-desk,.ppw-working-connections) input::placeholder{color:#adbfce;opacity:1}

@@ -29,7 +29,7 @@ test("Legends Vault lazy-loads, honours mystery hints and replays offline unlock
     revealSeen:acknowledged,collected:false,collectibleReady:false,cardAsset:null,price:1400},
    {id:"undertaker",name:null,tier:"IMMORTAL",division:"MEN",
     tradition:null,visibility:"SECRET",clue:"Under the brightest lights",
-    achievement:null,progress:10,exactProgress:null,target:null,
+    achievement:null,progress:100,challengeReady:true,exactProgress:null,target:null,
     unlocked:false,year:null,week:null,personIds:[],revealSeen:false,collected:false,
     collectibleReady:false,cardAsset:null,price:4000}]}});
   if(method==="legendSeen"){
@@ -48,6 +48,10 @@ test("Legends Vault lazy-loads, honours mystery hints and replays offline unlock
  await expect.poll(()=>acknowledged).toBe(true);
  await expect(page.getByRole("heading",{name:"Identity shrouded"})).toBeVisible();await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:info.outputPath("legends-actual.png"),animations:"disabled"});
  await expect(page.getByText("2 / 8 · 25%")).toBeVisible();
+ const locked=page.locator('.ppw-legend-tile[data-legend-id="undertaker"]');
+ await expect(locked).toContainText("Identity shrouded");
+ await expect(locked.locator(".ppw-legend-progress")).toHaveCount(0);
+ await expect(locked).not.toContainText(/100%|future World debut|achievement earned/i);
  const discovery=page.locator(".ppw-pulse-vault-progress");
  await expect(discovery).toContainText("1 / 3");
  await expect(discovery.getByRole("progressbar",{name:"Legend discoveries",exact:true})).toHaveAttribute("value","1");

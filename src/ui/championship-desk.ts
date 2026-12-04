@@ -33,6 +33,21 @@ const element=(tag:string,cls="",text="")=>{
 const label=(s:string)=>s.replaceAll("_"," ").toLowerCase()
  .replace(/(^|\s)\S/g,c=>c.toUpperCase());
 const week=(index:number)=>"YEAR "+(Math.floor(index/52)+1)+" / WEEK "+(index%52+1);
+function championPortraits(holders:readonly {name:string;personId?:string}[]){
+ const portraits=element("span","ppw-belt-champion-portraits");
+ portraits.setAttribute("aria-hidden","true");
+ for(const holder of holders){
+  const well=element("span","ppw-belt-champion-well");
+  well.append(element("span","ppw-belt-champion-initials",wrestlerInitials(holder.name)));
+  const portrait=createWrestlerPortrait(holder.name,180,holder.personId);
+  if(portrait){
+   portrait.alt="";portrait.loading="lazy";portrait.classList.add("ppw-belt-champion-portrait");
+   portrait.onerror=()=>portrait.remove();well.append(portrait);
+  }
+  portraits.append(well);
+ }
+ return portraits;
+}
 export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPort,
  onBack?:()=>void,initialScope:"WORLD"|"MINE"="MINE",focusChampionshipId?:string){
  root.classList.add("ppw-editor","ppw-championship-desk");
@@ -244,19 +259,10 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
     };
     change.append(reason,apply,feedback);vacancy=change;
    }
-   if(title.holderType==="PERSON"&&title.holderName){
-    // Preserve the same premium monogram when a genuine Commons image
-    // is absent or the remote file cannot load.
-    const well=element("span","ppw-belt-champion-well");
-    well.setAttribute("aria-hidden","true");
-    well.append(element("span","ppw-belt-champion-initials",wrestlerInitials(title.holderName)));
-    const portrait=createWrestlerPortrait(title.holderName,180);
-    if(portrait){
-     portrait.classList.add("ppw-belt-champion-portrait");
-     portrait.onerror=()=>portrait.remove();
-     well.append(portrait);
-    }
-    throne.append(well);
+   if(title.holderName){
+    throne.append(championPortraits(title.holderMembers??[{
+     personId:title.holderType==="PERSON"?title.holderId??undefined:undefined,name:title.holderName
+    }]));
    }
    const reign=element("span","ppw-belt-champion-copy");
    reign.append(element("small","ppw-belt-reign-title",title.holderId?title.interim?"LINEAL CHAMPION":"REIGNING CHAMPION":"TITLE VACANT"),
@@ -265,16 +271,8 @@ export async function mountChampionshipDesk(root:HTMLElement,port:ChampionshipPo
    const interimPanel=element("section","ppw-belt-contender-board ppw-interim-title-panel");
    if(title.interim){
     const champion=element("div","ppw-legacy-champion");
-    if(title.interim.holderName){
-     const well=element("span","ppw-belt-champion-well");
-     well.setAttribute("aria-hidden","true");
-     well.append(element("span","ppw-belt-champion-initials",wrestlerInitials(title.interim.holderName)));
-     if(title.division==="SINGLES"){
-      const portrait=createWrestlerPortrait(title.interim.holderName,180);
-      if(portrait){portrait.classList.add("ppw-belt-champion-portrait");portrait.onerror=()=>portrait.remove();well.append(portrait);}
-     }
-     champion.append(well);
-    }
+    if(title.interim.holderName)champion.append(championPortraits(
+     title.interim.holderMembers??[{name:title.interim.holderName}]));
     const copy=element("span","ppw-belt-champion-copy");
     copy.append(element("span","ppw-eyebrow","Interim champion"),
      element("strong","",title.interim.holderName??"Interim championship vacant"));

@@ -515,8 +515,21 @@ function wrestlerProfilePort(call:ReturnType<typeof createCardClient>,
    if(root.classList.contains("ppw-profile-overlay"))onBack();
    window.dispatchEvent(new CustomEvent("ppw:open-backstage",{detail:{personId,conversationId}}));
   },
-  openContracts:personId=>mountContractDesk(root,contractPort(call,root,scope),
-   onBack,"ATTENTION",personId),
+  openContracts:personId=>{
+   if(!root.classList.contains("ppw-profile-overlay")){
+    mountContractDesk(root,contractPort(call,root,scope),onBack,"ATTENTION",personId);
+    return;
+   }
+   // Keep the saved or unsaved workspace underneath the full-screen dossier.
+   const desk=document.createElement("section");
+   root.classList.remove("ppw-wrestler-profile");
+   root.classList.add("ppw-contract-overlay");
+   root.setAttribute("aria-label","Contract Desk");
+   root.replaceChildren(desk);
+   root.scrollTop=0;
+   root.focus({preventScroll:true});
+   mountContractDesk(desk,contractPort(call,desk,scope),onBack,"ATTENTION",personId);
+  },
   openPlanner:()=>openWorkspace("planner"),
   // The editor's own dossier is already on a card. Do not render a button
   // which would appear actionable but merely return without navigating.
@@ -608,7 +621,8 @@ function tagTeamPort(call:ReturnType<typeof createCardClient>,
 }
 /** Independent tag-team roster route, without a current booking draft. */
 export function mountTagTeamsPage(root:HTMLElement,scope:Scope){
- return mountTagTeamDesk(root,tagTeamPort(createCardClient(scope),root,scope));
+ return mountTagTeamDesk(root,tagTeamPort(createCardClient(scope),root,scope),undefined,
+  location.hash==="#/teams/trios"?"TRIOS":"TEAMS");
 }
 
 /** A history route independent of particular rivalries or show cards. */

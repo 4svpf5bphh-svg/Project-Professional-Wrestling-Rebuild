@@ -110,5 +110,7 @@ html:has(.ppw-bottom-navigation) {
  scroll-padding-bottom:calc(94px + env(safe-area-inset-bottom));
 }
 html[data-ppw-screen="backstage"] {
- scroll-padding-bottom:env(safe-area-inset-bottom);
+ overscroll-behavior-y:none;
+ scroll-padding-top:calc(64px + env(safe-area-inset-top));
+ scroll-padding-bottom:calc(12px + env(safe-area-inset-bottom));
 }

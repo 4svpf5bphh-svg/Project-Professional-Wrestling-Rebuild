@@ -24,6 +24,11 @@ One substantial implementation, not a sequence of cosmetic micro-commits. Read a
 - [ ] V15 Results (IMG_1006–1010): repair art overflow at top rounded corners; use readable shared buttons/segmented tabs, consistent show header, compact single-line certification meta. Equal portrait wells, names and winner label must fit four-person at 320/390, prefer two-by-two on narrow rather than squeezing. No concatenated 'THREE-COUNTClose report'. Safe scroll under sticky header/dock; focused controls visible. D1 removes redundant screens, badges/buttons/finish box, so avoid polishing soon-to-be-deleted wrappers. Fix generic underlying shared CSS now.
 - [ ] V16 Asset readiness: identify manifest and apple-touch-icon paths and approved poster backgrounds. ChatGPT/owner approve final PWA icon + two new highlight backgrounds; no replacing assets without approval. V1 may finish with asset integration explicitly pending if artwork not supplied; integrate approved optimised files in D1 or final packaging. Preserve asset verification and existing skin identities.
 
+### V1 implementation checkpoint
+The application pass covers V01–V15. The checkbox state tracks verification, including signed screenshot inspection and the exact candidate workflow. The read projections reuse the existing Tape Library page query and championship directory queries. The custom poster uses its existing authorised image endpoint. The annual review has no existing authoritative qualifying-week counts in this workspace projection. The cards show the verified tier, next review, market facts and published thresholds.
+
+V16 asset inventory: `apps/web/public/manifest.webmanifest` references `/icon-192.png`, `/icon-512.png` and `/icon.svg`. The 180 × 180 `/apple-touch-icon.png` link is in `apps/web/index.html`. `scripts/build-brand-assets.mjs` builds the PNGs, and `apps/web/public/sw.js` includes them in the static shell. V1 uses approved `branding/arena-pulse/home-arena.webp` and `backstage.webp` until replacement highlight backgrounds are approved. New icon artwork and manifest packaging await owner approval.
+
 ## D1 — gameplay and player experience (proposed direction; start only after V1 acceptance)
 Deliver complete end-to-end behavior with signed regressions, not UI stubs.
 

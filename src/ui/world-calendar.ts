@@ -550,14 +550,16 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
     (activeQuarter??rootSection).append(detail);
    }
   }
-  if(canEdit){
-   rootSection.append(button("Use recommended dates",()=>{
+  if(port.saveAnnual){
+   const actions=node("div","","ppw-calendar-year-actions");
+   actions.append(button("Use recommended dates",()=>{
     yearlyDrafts.set(chosen.year,[...chosen.suggested]);yearActiveWeek=null;
     pendingYear=null;error="";render();
-   },busy));
+   },!canEdit));
    const commit=button(chosen.confirmed?"Save revised year":"Confirm Year "+chosen.year,
-    ()=>void confirmAnnual(),busy);
-   commit.classList.add("ppw-calendar-year-confirm");rootSection.append(commit);
+    ()=>void confirmAnnual(),!canEdit);
+   commit.dataset.ppwAction="primary";
+   actions.append(commit);rootSection.append(actions);
   }
   rootSection.append(node("small",
    "TV follows its actual recurrence. PPV dates and names are saved per World year.",

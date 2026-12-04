@@ -369,7 +369,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
        (event.eventType==="MAJOR"?"PREMIUM":"REGULAR"))):undefined;
      const label=chapter?(chapter.finalePayoff?"Finale":
       chapter.matches&&chapter.segments?"Match + angle":
-      chapter.matches?"Match":"Angle"):(draft||missing?"Plan":"—");
+      chapter.matches?"Match":"Angle"):(draft||missing?"+":"—");
      const cell=draft||missing?
       button(label,()=>{
        if(draft)port.openCard(draft.draftId,lane.programmeId);
@@ -377,7 +377,10 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
         lane.programmeId);
       },busy):node("span",label);
      cell.classList.add("ppw-planner-story-beat");
-     if(draft||missing)cell.classList.add("ppw-planner-story-action");
+     if(draft||missing){
+      cell.classList.add("ppw-planner-story-action");
+      cell.setAttribute("aria-label",(chapter?label+" · Edit":"Plan")+" week "+week.week+", year "+week.year+" · "+lane.name);
+     }
      cell.dataset.submitted=String(chapter?.submitted??false);
      cell.dataset.hasChapter=String(Boolean(chapter));
      cell.dataset.finale=String(Boolean(chapter?.finalePayoff));

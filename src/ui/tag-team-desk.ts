@@ -81,6 +81,18 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
   await apply(()=>port.createTrio!(input),"Your three-person team is official.");
   if(!error){trioName="";trioMembers=["","",""];trioRequest=null;render();}
  }
+ function memberPortraits(members:readonly {name:string;personId:string}[]){
+  const pairing=el("div","ppw-v22-team-pairing");
+  for(const member of members){
+   const block=el("span","");
+   const face=el("span","ppw-v22-team-monogram",member.name.split(/\s+/).slice(0,2).map(word=>word[0]).join(""));
+   face.setAttribute("aria-hidden","true");
+   const photo=createWrestlerPortrait(member.name,128,member.personId);
+   if(photo){photo.alt="";photo.loading="lazy";photo.onerror=()=>photo.remove();face.append(photo);}
+   block.append(face,el("span","",member.name));pairing.append(block);
+  }
+  return pairing;
+ }
  function render(){
   root.classList.add("ppw-editor","ppw-tag-desk");root.replaceChildren();
   const head=el("header","ppw-pair-hero");
@@ -94,14 +106,12 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(success)root.append(el("p","ppw-alert ppw-success",success));
   if(!view){root.append(btn(working?"Loading…":"Retry",()=>void load(),working));return;}
-  const workspaceTabs=el("nav","ppw-team-workspace-tabs");
-  workspaceTabs.setAttribute("aria-label","Team workspaces");
-  for(const [kind,title] of [["TEAMS","Tag Teams"],["TRIOS","Trios"]] as const){
-   const tab=btn(title,()=>{workspace=kind;render();});
+  const workspaceTabs=(["TEAMS","TRIOS"] as const).map(kind=>{
+   const tab=btn(kind==="TEAMS"?"Tag Teams":"Trios",()=>{workspace=kind;render();});
    tab.setAttribute("aria-pressed",String(workspace===kind));
-   workspaceTabs.append(tab);
-  }
-  root.append(talentWorkspaceFrame("teams",head,workspaceTabs));
+   return tab;
+  });
+  root.append(talentWorkspaceFrame(workspace==="TRIOS"?"trios":"teams",head,workspaceTabs));
   const overview=el("div","ppw-pair-overview");
   const titles=view.teams.reduce((total,t)=>total+t.currentTitles.length,0);
   const stats=workspace==="TRIOS"?
@@ -214,7 +224,7 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
     if(team.currentTitles.length)
      heading.append(el("span","ppw-pair-belt",
       team.currentTitles.map(t=>t.name).join(" · ")));
-    const pairing=el("div","ppw-v22-team-pairing");for(const member of team.members){const block=el("span","");const face=el("span","ppw-v22-team-monogram",member.name.split(" ").map(x=>x[0]).slice(0,2).join(""));const photo=createWrestlerPortrait(member.name,100,member.personId);if(photo){photo.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:inherit";face.replaceChildren(photo);}block.append(face,el("small","",member.name));pairing.append(block);}heading.append(pairing);article.append(heading);
+    heading.append(memberPortraits(team.members));article.append(heading);
     const body=el("div","ppw-pair-details");
     if(port.openWrestler){
      const partnerLinks=el("div","ppw-pair-partner-links");
@@ -344,8 +354,7 @@ export function mountTagTeamDesk(root:HTMLElement,port:TagTeamPort,onBack?:()=>v
   const listOfTrios=el("div","ppw-trio-list");
   for(const t of three){
    const card=el("article","ppw-pair-card ppw-trio-card");
-   card.append(el("strong","",t.name),
-    el("span","ppw-pair-members",t.members.map(m=>m.name).join(" · ")));
+   card.append(el("strong","",t.name),memberPortraits(t.members));
    if(port.openWrestler){
     const links=el("div","ppw-pair-partner-links");
     for(const member of t.members)links.append(btn(member.name+" · Dossier ↗",

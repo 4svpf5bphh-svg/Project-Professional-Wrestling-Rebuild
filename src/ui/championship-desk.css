@@ -305,3 +305,11 @@
 #game .ppw-interim-title-panel>p{margin:0}
 #game .ppw-interim-title-panel>.ppw-title-back{justify-self:start}
 #game .ppw-interim-title-panel>[role="status"]:empty{display:none}
+
+.ppw-belt-champion-portraits{display:flex;gap:4px;flex:none}
+.ppw-belt-champion-portraits:has(.ppw-belt-champion-well:nth-child(2)) .ppw-belt-champion-well{
+ width:clamp(26px,9vw,46px);height:auto;aspect-ratio:4/5;
+}
+.ppw-belt-crowned .ppw-belt-current-display{
+ background:linear-gradient(110deg,#c6a46b20,#c6a46b03);
+}

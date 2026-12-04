@@ -158,6 +158,11 @@ test("signed PPV posters stay scoped and optional through booking, cleanup and c
    await ageQueue();
    expect(await (await poster("cleanup",{})).json()).toMatchObject({removed:3,retry:0});
    expect([...files.keys()]).toEqual([finalId]);
+   await page.goto(host.origin+"/#/results");
+   const archived=page.getByRole("button",{name:/The Lottery.*Read ringside report/});
+   const archivedPoster=archived.locator(".ppw-archive-cover img");
+   await expect.poll(()=>archivedPoster.evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
+   expect(await archivedPoster.evaluate((img:HTMLImageElement)=>img.src)).toBe(imageUrl(finalId));
    for(let attempt=0;attempt<3;attempt++)
     expect((await poster("upload",await change(),Buffer.from("invalid"))).status()).toBe(422);
    expect((await poster("upload",await change(),image)).status()).toBe(429);
@@ -233,6 +238,11 @@ test("signed PPV posters stay scoped and optional through booking, cleanup and c
    expect((await rival.request.get(imageUrl(finalId,rivalPromotionId))).status()).toBe(404);
    expect(await (await poster("cleanup",{})).json()).toMatchObject({removed:0,retry:0});
    expect([...files.keys()]).toEqual([finalId]);
+   await page.goto(host.origin+"/#/results");
+   const archived=page.getByRole("button",{name:/The Lottery.*Read ringside report/});
+   const archivedPoster=archived.locator(".ppw-archive-cover img");
+   await expect.poll(()=>archivedPoster.evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
+   expect(await archivedPoster.evaluate((img:HTMLImageElement)=>img.src)).toBe(imageUrl(finalId));
    await expect(withSqlClient(db.pool,tx=>tx.query(`UPDATE ppw_completed_shows SET custom_poster_id=NULL
     WHERE world_id=$1 AND show_id=$2`,[worldId,showId]))).rejects.toThrow("Certified PPV poster is immutable");
    expect(await withSqlClient(db.pool,tx=>tx.query(`SELECT custom_poster_id FROM ppw_completed_shows

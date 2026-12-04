@@ -1,3 +1,4 @@
+import {wrestlerInitials} from "./wrestler-card.js";
 import type {readBackstagePromiseBook,PromiseBookView,PromiseBookCursor} from "../db/backstage-promise-book.js";
 /** The wrestler owns their character. Edits are proposals, not overrides.
  * Compact phone-like conversation shows the actual wrestler's response.
@@ -567,8 +568,8 @@ export function mountPersonaDesk(root:HTMLElement,
    const back=button("← Messages",returnToMessages);
    back.classList.add("ppw-backstage-phone-back");
    const avatar=el("span","ppw-backstage-phone-avatar",
-    mail.kind==="NETWORK"?"TV":mail.kind==="SCOUT"?"SC":
-    mail.kind==="FREE_AGENT"?"FA":mail.storyChapter?"SR":mail.kind==="LOCKER_ROOM"?"LR":"ST");
+    wrestlerInitials(mail.sender));
+   avatar.setAttribute("aria-hidden","true");
    const identity=el("span","ppw-backstage-phone-identity");
    identity.append(el("strong","",mail.sender),
     el("small","",mail.kind==="NETWORK"?"Broadcast partner":
@@ -896,7 +897,7 @@ export function mountPersonaDesk(root:HTMLElement,
     filters.append(filterButton(filter,label));
    secondary.append(filters);
    const contacts=el("div","ppw-backstage-secondary-row");
-   contacts.append(secondary,button("People",()=>{pane="PROFILE";render();}));
+   contacts.append(secondary);
    filterRail.append(contacts);
    inbox.append(filterRail);
    if(inboxWorldMessages===null)inbox.append(button("Load company messages",()=>void load()));
@@ -910,7 +911,11 @@ export function mountPersonaDesk(root:HTMLElement,
    entries.setAttribute("role","group");
    entries.setAttribute("aria-label","Private conversations");
    entries.onscroll=()=>{lastInboxScroll=entries.scrollTop;};
-   const searchWrap=el("div","ppw-v22-inbox-search");searchWrap.append(el("span","ppw-v22-search-icon"),searchInput);inbox.insertBefore(searchWrap,filterRail);
+   const searchWrap=el("div","ppw-v22-inbox-search");
+   searchWrap.append(el("span","ppw-v22-search-icon"),searchInput);
+   const searchRow=el("div","ppw-backstage-search-row");
+   searchRow.append(searchWrap,button("People",()=>{pane="PROFILE";render();}));
+   inbox.insertBefore(searchRow,filterRail);
    let count=0;
    for(const mail of [...(view.worldMessages??[])].filter(item=>
     inboxFilter==="ALL"||inboxFilter==="WORLD"||inboxFilter===item.kind||
@@ -931,8 +936,8 @@ export function mountPersonaDesk(root:HTMLElement,
     if(worldNeedsReply(mail))item.dataset.needsDecision="true";
      if(mail.storyChapter)item.dataset.storyChapter="true";
     const avatar=el("span","ppw-backstage-avatar",
-     mail.kind==="NETWORK"?"TV":mail.kind==="SCOUT"?"SC":
-     mail.kind==="FREE_AGENT"?"FA":mail.storyChapter?"SR":mail.kind==="LOCKER_ROOM"?"LR":"ST");
+     wrestlerInitials(mail.sender));
+    avatar.setAttribute("aria-hidden","true");
     const copy=el("span","ppw-backstage-contact-copy");
     const top=el("span","ppw-backstage-contact-top");
     top.append(el("strong","",mail.sender),el("small","ppw-backstage-contact-stamp",
@@ -994,7 +999,7 @@ export function mountPersonaDesk(root:HTMLElement,
     item.classList.add("ppw-backstage-contact");
     if(unread)item.classList.add("ppw-backstage-unread");
     const avatar=el("span","ppw-backstage-avatar",
-     wrestler.name.trim().split(/\s+/).slice(0,2).map(part=>part[0]??"").join("").toUpperCase());
+     wrestlerInitials(wrestler.name));
     avatar.setAttribute("aria-hidden","true");
     avatar.style.setProperty("--messenger-hue",String([...wrestler.personId].reduce(
      (n,ch)=>(n*31+ch.charCodeAt(0))%360,0)));
@@ -1248,7 +1253,7 @@ export function mountPersonaDesk(root:HTMLElement,
   returnToInbox.classList.add("ppw-backstage-phone-back");
   returnToInbox.setAttribute("aria-label","Back to messages");
   const monogram=el("span","ppw-backstage-phone-avatar",
-   view.personName.trim().split(/\s+/).slice(0,2).map(part=>part[0]??"").join("").toUpperCase());
+   wrestlerInitials(view.personName));
   monogram.setAttribute("aria-hidden","true");
   monogram.style.setProperty("--messenger-hue",String([...view.personId].reduce(
    (n,ch)=>(n*31+ch.charCodeAt(0))%360,0)));

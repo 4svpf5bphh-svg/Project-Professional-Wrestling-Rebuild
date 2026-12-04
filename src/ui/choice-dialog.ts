@@ -5,6 +5,28 @@ interface Choice {
  disabled?:boolean;
 }
 
+export function openChoiceDialog(label:string,trigger:HTMLElement,content:HTMLElement,initialFocus?:HTMLElement){
+ const dialog=document.createElement("dialog");
+ dialog.className="ppw-choice-dialog";
+ dialog.setAttribute("aria-label",label);
+ dialog.onkeydown=event=>event.stopPropagation();
+ const head=document.createElement("header");
+ const heading=document.createElement("h2");
+ heading.textContent=label;
+ const close=document.createElement("button");
+ close.type="button";close.textContent="Close";
+ close.onclick=()=>dialog.close();
+ head.append(heading,close);dialog.append(head,content);
+ dialog.onclose=()=>{
+  dialog.remove();
+  if(trigger.isConnected)trigger.focus({preventScroll:true});
+ };
+ trigger.parentElement?.append(dialog);
+ dialog.showModal();
+ (initialFocus??close).focus({preventScroll:true});
+ return dialog;
+}
+
 export function createChoiceDialog(label:string,value:string,choices:readonly Choice[],
  onSelect:(value:string)=>void,disabled=false,rememberSelection=false):HTMLElement{
  const field=document.createElement("div");
@@ -24,17 +46,8 @@ export function createChoiceDialog(label:string,value:string,choices:readonly Ch
  trigger.disabled=disabled;
  field.append(caption,trigger);
  trigger.onclick=()=>{
-  const dialog=document.createElement("dialog");
-  dialog.className="ppw-choice-dialog";
-  dialog.setAttribute("aria-label",label);
-  dialog.onkeydown=event=>event.stopPropagation();
-  const head=document.createElement("header");
-  const heading=document.createElement("h2");
-  heading.textContent=label;
-  const close=document.createElement("button");
-  close.type="button";close.textContent="Close";
-  close.onclick=()=>dialog.close();
-  head.append(heading,close);dialog.append(head);
+  const content=document.createElement("div");
+  content.className="ppw-choice-content";
   const list=document.createElement("div");
   list.className="ppw-choice-options";
   let activeChoice:HTMLButtonElement|undefined;
@@ -69,18 +82,11 @@ export function createChoiceDialog(label:string,value:string,choices:readonly Ch
     empty.hidden=matches>0;
    };
    list.append(empty);
-   dialog.append(search);
+   content.append(search);
   }
-  dialog.append(list);
-  dialog.onclose=()=>{
-   dialog.remove();
-   if(trigger.isConnected)trigger.focus({preventScroll:true});
-  };
-  field.append(dialog);
-  dialog.showModal();
-  if(activeChoice){
-   activeChoice.focus({preventScroll:true});activeChoice.scrollIntoView({block:"nearest"});
-  }else close.focus({preventScroll:true});
+  content.append(list);
+  const dialog=openChoiceDialog(label,trigger,content,activeChoice);
+  activeChoice?.scrollIntoView({block:"nearest"});
  };
  return field;
 }

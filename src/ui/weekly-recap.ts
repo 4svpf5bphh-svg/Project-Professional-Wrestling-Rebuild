@@ -1,7 +1,8 @@
+import {arenaPulseIcon} from "./arena-pulse-icons.js";
 import type {WeeklyRecap} from "../db/weekly-recap.js";
 
 interface RecapAction {label:string;open:()=>void}
-interface RecapCard {title:string;lines:string[];action?:RecapAction;shows?:WeeklyRecap["shows"]}
+interface RecapCard {icon:string;title:string;lines:string[];action?:RecapAction;shows?:WeeklyRecap["shows"]}
 interface RecapOptions {
  results:(showId:string)=>void;
  ratings?:()=>void;
@@ -22,13 +23,13 @@ function recapCards(recap:WeeklyRecap,options:RecapOptions):RecapCard[]{
  const television=audience.some(s=>s.format==="TV");
  const tvBattle=audience.some(s=>s.format==="TV"&&(s.opponents??0)>0);
  const agent=shows.find(s=>s.agent?.insight)?.agent;
- const cards:RecapCard[]=[{title:"At the gate",shows,lines:shows.length?[]:
+ const cards:RecapCard[]=[{icon:"coin",title:"At the gate",shows,lines:shows.length?[]:
   ["Your promotion went dark this week."]}];
- if(best?.match)cards.push({title:"Match of the week",lines:[
+ if(best?.match)cards.push({icon:"crown",title:"Match of the week",lines:[
   best.match.names?.length?best.match.names.join(" · "):"Standout bout",
   best.name+" · "+best.match.stars.toFixed(2)+" / 5 stars · "+Math.round(best.match.crowd)+" / 100 crowd"
  ],action:{label:"Read Ringside",open:()=>options.results(best.showId)}});
- if(audience.length)cards.push({title:tvBattle?"Ratings battle":"The broadcast",lines:audience.map(s=>{
+ if(audience.length)cards.push({icon:"tv",title:tvBattle?"Ratings battle":"The broadcast",lines:audience.map(s=>{
   if(s.format==="PPV")return s.name+(s.buys===null?" · PPV":" · "+count.format(s.buys)+" buys");
   const rating=s.rating===null?"":" · "+s.rating.toFixed(2)+" household rating";
   const viewers=s.viewers===null?"":" · "+count.format(s.viewers)+" viewers";
@@ -38,10 +39,10 @@ function recapCards(recap:WeeklyRecap,options:RecapOptions):RecapCard[]{
     " · "+(s.ratingChange>0?"+":"")+s.ratingChange.toFixed(2)+" rating points transferred"):"";
   return s.name+rating+viewers+clash;
  }),...(television&&options.ratings?{action:{label:"Review ratings",open:options.ratings}}:{})});
- else if(shows.length>1)cards.push({title:"The crowd comparison",lines:[...shows]
+ else if(shows.length>1)cards.push({icon:"globe",title:"The crowd comparison",lines:[...shows]
   .sort((a,b)=>b.crowd-a.crowd).map(s=>s.name+" · "+grade(s.crowd))});
- if(agent)cards.push({title:"From the road agent",lines:[agent.name,agent.insight]});
- cards.push({title:"Your next move",lines:options.advice?[options.advice]:
+ if(agent)cards.push({icon:"chat",title:"From the road agent",lines:[agent.name,agent.insight]});
+ cards.push({icon:"calendar",title:"Your next move",lines:options.advice?[options.advice]:
   [shows.length?"Use this week’s results to set the next card.":"Check the calendar for your next available date."],
   action:options.next});
  return cards;
@@ -76,44 +77,65 @@ export function createWeeklyRecap(recap:WeeklyRecap,options:RecapOptions){
   draw();
   next.focus();
  });
+ start.dataset.ppwAction="primary";
  start.setAttribute("aria-description","Includes certified show results");
  const previous=button("Previous",()=>step(-1));
  const next=button("Next",()=>step(1));
  const progress=node("span");
  const footer=node("footer");
- const content=node("article");
- content.setAttribute("aria-live","polite");
+ const content=node("div","","ppw-recap-cards");
+ const status=node("span","","ppw-visually-hidden");
+ status.setAttribute("aria-live","polite");
  footer.append(previous,progress,next);
- body.append(content,footer);
+ body.append(content,footer,status);
  function step(distance:number){
   const target=index+distance;
   if(target<0||target>=cards.length)return;
   index=target;
   drawCard();
  }
- function drawCard(){
-  const card=cards[index]!;
-  content.replaceChildren(node("h3",card.title),...card.lines.map(line=>node("p",line)));
+ function renderCard(card:RecapCard,position:number){
+  const panel=node("article","","ppw-recap-card");
+  panel.dataset.recapIcon=card.icon;
+  const heading=node("h3",card.title);
+  heading.prepend(arenaPulseIcon(card.icon));
+  panel.append(heading,...card.lines.map(line=>node("p",line)));
   for(const show of card.shows??[]){
    const details=node("div","","ppw-recap-show");
    details.append(node("h4",show.name),node("p",(show.joint?"Joint PPV":show.format??
     (show.premium?"Premium event":"Live event"))+" · "+grade(show.crowd)+
     (show.attendance===null?"":" · "+count.format(show.attendance)+" in attendance")));
-   if(show.gate!==null&&show.net!==null)details.append(node("p",
-    (show.joint?"Your share · ":"")+usd.format(show.gate)+" gate · "+usd.format(show.net)+" net"));
+   if(show.gate!==null&&show.net!==null){
+    const amounts=node("dl","","ppw-recap-amounts");
+    for(const [label,value] of [[show.joint?"Your share of gate":"Gate",show.gate],["Net",show.net]] as const){
+     const fact=node("div");fact.append(node("dt",label),node("dd",usd.format(value)));amounts.append(fact);
+    }
+    details.append(amounts);
+   }
    const report=button("View results",()=>options.results(show.showId));
+   report.dataset.ppwAction="primary";
    report.setAttribute("aria-label","View results for "+show.name);
-   details.append(report);content.append(details);
+   details.append(report);panel.append(details);
   }
   if(card.action){
    const action=card.action;
    const open=button(action.label,()=>{
-    if(index===cards.length-1)options.dismiss();
+    if(position===cards.length-1)options.dismiss();
     action.open();
    });
-   open.className="primary ppw-recap-action";
-   content.append(open);
+   open.dataset.ppwAction="primary";
+   open.className="ppw-recap-action";
+   panel.append(open);
   }
+  return panel;
+ }
+ function drawCard(){
+  for(const [position,panel] of Array.from(content.children).entries()){
+   const element=panel as HTMLElement;
+   element.inert=position!==index;
+   element.setAttribute("aria-hidden",String(element.inert));
+  }
+  status.textContent=cards[index]!.title;
   previous.disabled=index===0;
   next.textContent=index===cards.length-1?"Done":"Next";
   next.onclick=index===cards.length-1?options.dismiss:()=>step(1);
@@ -125,6 +147,7 @@ export function createWeeklyRecap(recap:WeeklyRecap,options:RecapOptions){
   if(!expanded)header.append(dismiss);
   container.replaceChildren(header);
   if(expanded){
+   content.replaceChildren(...cards.map(renderCard));
    drawCard();
    container.append(body);
   }

@@ -106,7 +106,7 @@
 .ppw-news h2{font-size:clamp(24px,5vw,31px);letter-spacing:-.025em;margin:8px 0 2px}
 .ppw-news-features{display:grid;gap:12px;margin:17px 0}
 .ppw-news-poster{isolation:isolate;display:flex;position:relative;overflow:hidden;
- flex-direction:column;gap:9px;min-height:260px;padding:21px 18px;
+ flex-direction:column;gap:9px;min-height:185px;padding:15px;
  border-radius:18px;border:1px solid #a4ccf966;
  background:radial-gradient(ellipse at 100% 5%,#285f94 0%,transparent 57%),
  linear-gradient(140deg,#152843,#071222 90%);box-shadow:0 14px 28px #0004}
@@ -125,12 +125,6 @@
 .ppw-news-poster-event{font-size:12px;color:#b4d1e6;z-index:1}
 .ppw-news-poster-rating{font-size:23px;font-weight:950;letter-spacing:.04em;
  color:#fbd78d;z-index:1}
-.ppw-news-faces{position:absolute;right:-18px;top:31px;display:flex;
- align-items:center;justify-content:flex-end;z-index:0;opacity:.27;
- height:215px;width:66%;overflow:hidden;mask-image:linear-gradient(to right,transparent,#000 40%)}
-.ppw-news-face{height:100%;width:42%;flex:none;overflow:hidden}
-.ppw-news-face img{height:100%;width:100%;object-fit:cover;object-position:top center;
- filter:saturate(.7)}
 .ppw-news-story{display:flex;flex-direction:column;gap:8px;margin:10px 0;
  padding:16px;border-radius:13px;border:1px solid #37516a;
  background:linear-gradient(110deg,#16273b,#111d30)}
@@ -147,9 +141,9 @@
 .ppw-news-history-row strong{font-size:13px}
 .ppw-news-history-row span{font-size:11px;color:#aac6d8}
 @media(min-width:690px){.ppw-news-features{grid-template-columns:repeat(2,minmax(0,1fr))}
- .ppw-news-poster{min-height:320px;padding:24px}}
+ .ppw-news-poster{min-height:210px;padding:17px}}
 @media(max-width:360px){.ppw-news-poster-title{font-size:21px}
- .ppw-news-poster{min-height:235px}}
+ .ppw-news-poster{min-height:185px}}
 
 /* Phase 7 World records: compact ranked dossiers and keyboard-safe search. */
 .ppw-industry-world-rank,.ppw-industry-career-row{gap:10px;min-height:71px}
@@ -346,24 +340,6 @@
  position:static;display:block;width:auto;height:auto;margin:9px 0;
  overflow:visible;clip:auto;white-space:normal}
 .ppw-news .ppw-news-masthead-failed{display:none}
-.ppw-news-poster{background-image:
- linear-gradient(90deg,rgba(4,16,35,.95),rgba(4,16,35,.73) 63%,rgba(6,19,38,.20)),
- url("/branding/award-match.webp");
- background-position:center,right center;background-size:cover}
-.ppw-news-poster[data-kind=angle]{background-image:
- linear-gradient(90deg,rgba(22,8,28,.94),rgba(22,8,28,.70) 65%,rgba(22,8,28,.18)),
- url("/branding/award-angle.webp");
- background-position:center,right center;background-size:cover}
-.ppw-news-poster-title{max-width:82%;text-shadow:0 2px 8px #040b19,0 0 15px #040b19}
-.ppw-news-poster-promotion,.ppw-news-poster-event,.ppw-news-poster-rating,
-.ppw-news-poster-mast,.ppw-news-poster-week{text-shadow:0 1px 6px #020914}
-@media(max-width:390px){
- .ppw-news-poster{padding:18px 15px}
- .ppw-news-poster-title{max-width:81%;font-size:clamp(19px,6vw,23px)}
- .ppw-news-poster-rating{font-size:22px}
- .ppw-news-masthead{border-radius:10px}
-}
-
 /* Phase 45R: a compact editorial header — the two news desks are the title. */
 .ppw-news-layout{padding-top:10px}
 .ppw-news-layout .ppw-industry-head{padding:0;margin:0 0 10px;min-height:0}
@@ -436,13 +412,6 @@
  font-style:italic!important}
 .ppw-news-dirt .ppw-news-press{border-left-color:#dfa9b0!important}
 
-/* Phase 52: approved award art stays proportionate, never cover-zoomed. */
-.ppw-news-poster,.ppw-news-poster[data-kind=angle]{background-color:#081d30;
- background-repeat:no-repeat;background-position:center,right center;
- background-size:cover,auto 88%}
-@media(max-width:390px){
- .ppw-news-poster,.ppw-news-poster[data-kind=angle]{background-size:cover,auto 73%}
-}
 .ppw-hot-tag-reply-to{display:block;font-size:11px!important;color:#f7bda8!important;
  font-weight:800;line-height:1.4;margin-top:2px;overflow-wrap:anywhere}
 
@@ -504,8 +473,8 @@ html:is([data-ppw-screen=industry],[data-ppw-screen=promotions],[data-ppw-screen
 #game .ppw-industry-head:not([data-world-view=legends]){padding:0 0 8px!important;background:none!important;border:0!important;box-shadow:none!important}
 #game .ppw-industry-head h1{font-size:29px;line-height:1.1;margin:5px 0 7px;font-weight:850;letter-spacing:-.04em}
 #game .ppw-pulse-world-art{display:block;width:100%;max-height:none!important;height:auto;margin:0 0 12px;object-fit:contain}
-#game :is(.ppw-v22-world-tabs,.ppw-v22-media-tabs,.ppw-v22-history-tabs){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;background:#142636;border:1px solid #30485c;border-radius:14px;margin:0 0 12px}
-#game .ppw-v22-media-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#game :is(.ppw-v22-world-tabs,.ppw-v22-media-tabs,.ppw-v22-history-tabs){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:5px;background:#142636;border:1px solid #30485c;border-radius:14px;margin:0 0 12px}
+#game .ppw-v22-media-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 #game .ppw-v22-history-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 #game :is(.ppw-v22-world-tabs,.ppw-v22-media-tabs,.ppw-v22-history-tabs) .ppw-industry-button{min-width:0;min-height:44px;display:grid;place-items:center;padding:5px 3px;border:0;background:transparent;color:#c0d0de;text-align:center;text-decoration:none;font-size:12px;font-weight:750;line-height:1.2;white-space:normal;box-shadow:none}
 #game :is(.ppw-v22-world-tabs,.ppw-v22-media-tabs) .ppw-industry-button[aria-current=page]{background:#f3cf7d;color:#111e28}
@@ -560,8 +529,8 @@ html:is([data-ppw-screen=industry],[data-ppw-screen=promotions],[data-ppw-screen
 #game .ppw-industry-head[data-world-view=standings] :is(h1,.ppw-industry-kicker,.ppw-industry-muted){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #game .ppw-industry-head[data-world-view=standings] .ppw-pulse-world-art{margin:0}
 #game .ppw-industry-head[data-world-view=standings]{padding:0!important;margin-bottom:12px}
-#game .ppw-industry-head :is(button){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#game .ppw-industry-head :is(button):focus-visible{position:static;width:auto;height:auto;clip-path:none}
+#game .ppw-industry-head .ppw-industry-header-back{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#game .ppw-industry-head .ppw-industry-header-back:focus-visible{position:static;width:auto;height:auto;clip-path:none}
 #game .ppw-v22-world-clock{color:#a6e7c9;font-size:11px;font-weight:750;margin:5px 0 7px}
 #game .ppw-v22-history-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:none;border:0;padding:0}
 #game .ppw-v22-history-tabs .ppw-industry-button{background:#172b3c;border:1px solid #36536a;border-radius:11px;min-height:38px}
@@ -596,10 +565,10 @@ html:is([data-ppw-screen=industry],[data-ppw-screen=promotions],[data-ppw-screen
 #game .ppw-industry-head[data-world-view=broadcasts] h1{font:750 27px/1.12 system-ui!important;letter-spacing:-.8px!important;text-transform:none!important;color:#eff6ff!important;margin:7px 0 0!important}
 #game .ppw-industry-head[data-world-view=broadcasts] .ppw-industry-muted{display:none}
 #game :is(.ppw-v22-world-tabs,.ppw-v22-media-tabs){margin:0 0 16px!important;gap:4px;padding:5px}
-#game :is(.ppw-v22-world-tabs,.ppw-v22-media-tabs,.ppw-v22-history-tabs) .ppw-industry-button{font:750 12px/1.2 system-ui!important;letter-spacing:0!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;padding:4px 2px!important;min-height:44px}
+#game :is(.ppw-v22-world-tabs,.ppw-v22-media-tabs,.ppw-v22-history-tabs) .ppw-industry-button{font:750 12px/1.2 system-ui!important;letter-spacing:0!important;white-space:normal;overflow-wrap:normal;word-break:normal!important;padding:4px 2px!important;min-height:44px}
 #game .ppw-v22-history-tabs{margin-bottom:0!important}
 #game .ppw-v22-history-tabs .ppw-industry-button{min-height:36px!important}
-#game .ppw-v22-world-intro{position:relative;isolation:isolate;overflow:hidden;padding:17px!important;margin:0 0 10px!important;border-radius:20px;min-height:142px}
+#game .ppw-v22-world-intro{position:relative;isolation:isolate;overflow:hidden;padding:17px!important;margin:0 0 10px!important;border-radius:20px;min-height:0}
 #game .ppw-v22-world-intro:after{content:"";position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(135deg,transparent 0 24px,#8de8ff09 25px 26px)}
 #game .ppw-v22-world-intro .ppw-industry-kicker{font:850 10px/1.2 system-ui!important;letter-spacing:1.5px!important;color:#64d9ed!important}
 #game .ppw-v22-world-intro .ppw-industry-muted{font:400 13px/1.4 system-ui!important;margin:7px 0 13px!important;color:#b8cad8!important}
@@ -778,11 +747,27 @@ html[data-ppw-screen=broadcasts] body #game>.ppw-workspace.ppw-industry{padding:
 #game .ppw-rivalry-companies p { margin:6px 0; line-height:1.4; }
 @media(max-width:360px){#game .ppw-rivalry-companies { grid-template-columns:1fr; }}
 
-#game .ppw-legend-search{width:100%;max-width:36rem;min-height:44px;padding:8px 12px;border:1px solid #48657c;border-radius:9px;background:#142739;color:#edf7fb;font:inherit}
+#game .ppw-legend-search{width:100%;max-width:36rem;min-height:44px;padding:8px 12px;border:1px solid #48657c;border-radius:9px;background:#142739;color:#edf7fb;font:inherit;font-size:16px}
 #game .ppw-legend-page-count{color:#bed1de;scroll-margin-top:12px}
 #game .ppw-legend-paging{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 #game .ppw-legend-paging[hidden]{display:none}
 #game .ppw-legend-paging button,#game .ppw-legend-filter-button{min-height:44px}
 #game .ppw-industry-relations-link{min-height:44px;width:max-content;max-width:100%;padding-inline:10px}
-#game .ppw-v22-world-intro .ppw-industry-era{margin:4px 0;padding:0 10px}
-#game .ppw-v22-world-intro .ppw-industry-era>summary{display:flex;align-items:center;min-height:44px}
+#game .ppw-v22-world-intro .ppw-industry-era{
+ display:grid;grid-template-columns:clamp(64px,21vw,116px) minmax(0,1fr);align-items:center;
+ gap:9px;margin:4px 0 0;padding:9px;
+}
+.ppw-industry-era .ppw-legacy-artwork{width:100%;aspect-ratio:2;object-fit:contain;border-radius:8px}
+#game .ppw-industry-era-copy h2{font-size:17px!important;line-height:1.15!important;margin:4px 0!important;letter-spacing:normal!important}
+#game .ppw-industry-era-copy p{margin:3px 0!important;font-size:12px!important;line-height:1.35!important}
+.ppw-industry-era-history{grid-column:1/-1}
+.ppw-industry-era-history summary{min-height:44px;padding:9px;box-sizing:border-box}
+#game .ppw-industry-head[data-world-view=standings] .ppw-industry-relations-link{display:block;margin:8px 0 0 auto}
+#game .ppw-news-poster .ppw-legacy-artwork{object-position:center 38%}
+#game .ppw-news-poster[data-kind=angle] .ppw-legacy-artwork{object-position:center 25%}
+#game .ppw-news-poster::after{background:linear-gradient(90deg,#071827f7,#071827d9 55%,#07182750),linear-gradient(0deg,#071827ec,transparent)}
+@media(max-width:460px){
+ #game .ppw-v22-world-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #game .ppw-v22-world-tabs>a{grid-column:span 2}
+ #game .ppw-v22-world-tabs>a:nth-child(n+4){grid-column:span 3}
+}

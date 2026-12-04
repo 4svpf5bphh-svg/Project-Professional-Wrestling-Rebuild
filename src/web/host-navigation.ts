@@ -64,6 +64,7 @@ export function readHostSection(hash:string):HostSection{
  if(hash===legendsVaultHash)return "legends";
  if(hash===backstageUnreadHash)return "backstage";
  if(hash===businessRatingsHash)return "business";
+ if(hash==="#/teams/trios")return "teams";
  if(hash==="#/news/hot"||hash==="#/news/dirt")return "news";
  if(hash==="#/contracts/expiring"||hash==="#/contracts/pending")return "contracts";
  const match=/^#\/([a-z-]+)$/.exec(hash);

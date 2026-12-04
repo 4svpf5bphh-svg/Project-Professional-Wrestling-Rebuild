@@ -1,3 +1,6 @@
+import {createAnimatedEventPoster} from "./animated-event-poster.js";
+import {posterImage} from "./custom-ppv-poster.js";
+import {ppvPosterUrl} from "../domain/custom-ppv-poster.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 /** Paginated, promotion-private Ringside back catalogue.
  * Show rows are small metadata projections; only opening a show loads its receipt.
@@ -39,12 +42,29 @@ export async function mountResultsArchive(root:HTMLElement,port:ArchivePort){
     const title=show.showName??"Weekly show";
     const premium=show.bookingClass==="PREMIUM";
     if(premium)card.dataset.premium="true";
-    const art=document.createElement("img");
-    art.className="ppw-archive-art";art.alt="";
-    art.src=eventArtworkSource(title,"",premium);art.loading="lazy";art.decoding="async";
-    // Named events keep their established identity; generic custom events use
-    // the approved ring/crowd art rather than an unreadable tiny emblem.
-    if(/\/custom-(weekly|premium)\.svg$/.test(art.src))art.src="/branding/arena-pulse/"+(premium?"championship":"crowd")+".webp";
+    const art=el("span","ppw-archive-cover");
+    art.setAttribute("aria-hidden","true");
+    const source=eventArtworkSource(title,show.promotionName??"",premium);
+    const fallback=document.createElement("img");
+    fallback.className="ppw-archive-art";fallback.alt="";
+    fallback.src=/\/custom-(weekly|premium)\.svg$/.test(source)?
+     "/branding/arena-pulse/home-arena.webp":source;
+    fallback.loading="lazy";fallback.decoding="async";
+    const purchased=createAnimatedEventPoster({style:show.eventPosterStyle,eventName:title,
+     promotionName:show.promotionName??"",compact:true,completed:true});
+    art.append(purchased??fallback);
+    if(show.customPoster){
+     const poster=show.customPoster;
+     const image=posterImage(ppvPosterUrl(poster.promotionId,show.showId,poster.id),poster.fit,"");
+     image.classList.add("ppw-archive-art","ppw-archive-poster-pending");
+     image.loading="lazy";
+     image.onload=()=>{
+      image.classList.remove("ppw-archive-poster-pending");
+      art.replaceChildren(image);
+     };
+     image.onerror=()=>image.remove();
+     art.append(image);
+    }
     const info=el("span","ppw-archive-info");
     const caption=el("span","ppw-archive-week","Y"+show.year+" W"+show.week+
      (premium?" · PPV":""));

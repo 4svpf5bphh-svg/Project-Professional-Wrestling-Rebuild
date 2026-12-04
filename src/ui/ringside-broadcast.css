@@ -46,10 +46,10 @@
 }
 .ppw-ringside-masthead {
  display: flex;
- flex-wrap: wrap;
- gap: 5px 12px;
+ gap: 5px clamp(5px,2vw,12px);
  align-items: center;
- padding: 8px 11px;
+ padding: 7px 9px;
+ white-space:nowrap;
  margin-bottom: 8px;
  font-size: .75rem;
  font-variant-numeric: tabular-nums;

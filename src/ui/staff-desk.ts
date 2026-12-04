@@ -212,8 +212,10 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
     brief.staffName&&brief.conversationId===shared.conversationId);
    const needsReply=shared.requestStatus==="PENDING"&&!shared.renewalArranged&&!shared.renewalPending;
    const needsAttention=needsReply||briefs.some(brief=>brief.urgency==="ACTION");
-   followUp.append(el("strong","",shared.personName),
-    el("small","ppw-staff-muted",needsAttention?"Needs attention":"Still open"),
+   const status=el("div","ppw-staff-case-status");
+   status.append(el("strong","",shared.personName),
+    el("small","ppw-staff-muted",needsAttention?"Needs attention":"Still open"));
+   followUp.append(status,
     el("p","",shared.renewalArranged?(shared.nextShowCovered?
      "Signed terms cover the next planned event.":"Follow-on terms signed."):
      shared.renewalPending?"Renewal offer awaiting a decision.":managementContractHorizon(shared.context)));
@@ -335,10 +337,11 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
     control.setAttribute("aria-pressed",String(gorillaPolicy===policy));
     choices.append(control);
    }
-   gorilla.append(choices,button("Save Gorilla instructions",
-    ()=>void saveGorilla(),!view.canEdit||saving));
-   if(port.openGorilla)gorilla.append(button("Prepare individual match contingencies →",
+   const actions=el("div","ppw-staff-actions");
+   actions.append(button("Save Gorilla instructions",()=>void saveGorilla(),!view.canEdit||saving,"primary"));
+   if(port.openGorilla)actions.append(button("Prepare individual match contingencies →",
     ()=>port.openGorilla?.(),saving));
+   gorilla.append(choices,actions);
    if(!view.employees.some(e=>e.role==="ROAD_AGENT"))
     gorilla.append(el("p","ppw-staff-muted",
      "Basic house cover protects the script. Hire a Road Agent to delegate competent on-air adaptations."));
@@ -358,17 +361,14 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
    const detail=el("div","ppw-staff-role-info");
    detail.append(el("small","",roles(role).toUpperCase()),
     el("strong","",member?.name??"Position vacant"),
-    el("span","",member?
-     member.personality+" · "+member.specialism+" · "+money(member.weeklySalary)+"/wk":
+    el("span","",member?member.personality+" · "+member.specialism:
      "Basic cover · no weekly staff wage"));
-   if(member)detail.append(el("span","",
-    "CRAFT "+member.craft+"  ·  PEOPLE "+member.people+
-    "  ·  RELIABILITY "+member.reliability+
-    "  ·  MORALE "+member.morale+"/100  ·  "+member.weeksRemaining+" weeks left"));
-   if(member)detail.append(el("span","",
-    member.weeksRemaining+" weeks remaining · "+
-    money(member.weeklySalary)+" per week · "+
-    money(member.buyoutCost)+" buyout"));
+   if(member)detail.append(
+    staffAttributes([["Craft",member.craft],["People",member.people],
+     ["Reliability",member.reliability],["Morale",member.morale]]),
+    el("span","","Expires Y"+(Math.floor(member.expiresWeekIndex/52)+1)+" · W"+(member.expiresWeekIndex%52+1)+
+     " ("+member.weeksRemaining+" weeks left)"),
+    el("span","",money(member.weeklySalary)+" per week · "+money(member.buyoutCost)+" buyout"));
    item.append(detail);
    if(member){
     const actions=el("div","ppw-staff-actions");
@@ -486,6 +486,18 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
    !view.canEdit||saving||loading));
   if(pane==="MEETINGS")root.append(continuity);
  }
+ function staffAttributes(values:readonly (readonly [string,number])[]){
+  const attributes=el("div","ppw-staff-attribute-list");
+  for(const [name,score] of values){
+   const row=el("div","ppw-staff-attribute");
+   const meter=el("meter","") as HTMLMeterElement;
+   meter.min=0;meter.max=100;meter.value=score;
+   meter.setAttribute("aria-label",name+" "+score+"/100");
+   row.append(el("span","",name+" · "+score),meter);
+   attributes.append(row);
+  }
+  return attributes;
+ }
  function staffDossier(member:StaffView["market"][number]){
   const details=el("details","ppw-staff-dossier");
   details.append(el("summary","","View "+member.name+"'s dossier"));
@@ -501,17 +513,8 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
    "Former wrestler · "+(member.careerNote??"Verified career history")));
   profile.append(el("p","",temperament[member.personality]),
    el("p","",roles(member.role)+" specialist · "+member.specialism));
-  const attributes=el("div","ppw-staff-attribute-list");
-  for(const [name,score] of [["Craft",member.craft],
-    ["People",member.people],["Reliability",member.reliability]] as const){
-   const row=el("div","ppw-staff-attribute");
-   const meter=el("meter","") as HTMLMeterElement;
-   meter.min=0;meter.max=100;meter.value=score;
-   meter.setAttribute("aria-label",name+" "+score+"/100");
-   row.append(el("span","",name+" · "+score),meter);
-   attributes.append(row);
-  }
-  profile.append(attributes);
+  profile.append(staffAttributes([["Craft",member.craft],["People",member.people],
+   ["Reliability",member.reliability]]));
   const history=view?.employmentHistory.filter(e=>e.staffId===member.staffId)??[];
   if(history.length){
    const career=el("div","ppw-staff-career");

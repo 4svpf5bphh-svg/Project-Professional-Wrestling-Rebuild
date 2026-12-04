@@ -588,7 +588,6 @@ html[data-ppw-screen=ratings-war] body #game,html[data-ppw-screen=business]:has(
 #game .ppw-v22-ratings-legend i{width:12px;height:4px;border-radius:3px}
 @media(max-width:345px){#game .ppw-ratings-war-rating{font-size:29px}#game .ppw-v22-ratings-crest{width:48px;height:48px}}
 
-#game .ppw-v22-world-tabs.ppw-v22-rating-tabs{grid-template-columns:repeat(4,minmax(min-content,1fr))}
 #game .ppw-v22-rating-tabs a{display:grid;place-items:center;text-align:center;text-decoration:none;min-height:44px;padding:4px 2px;border:0;background:none;color:#c0d0de}
 #game .ppw-v22-rating-tabs a[aria-current=page]{background:#f3cf7d;color:#111e28;border-radius:10px}
 #game .ppw-ratings-war-return{margin-bottom:4px}
@@ -664,3 +663,14 @@ html[data-ppw-screen=ratings-war] #game .ppw-ratings-war-return{display:none}
 #game .ppw-board-mandate{display:grid;gap:10px;margin-block:12px}
 #game .ppw-board-mandate h3,#game .ppw-board-mandate p{margin:0}
 #game .ppw-board-mandate progress{width:100%;accent-color:#e7bc69}
+
+.ppw-business-tier-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.ppw-business-tier-facts>div{display:grid;align-content:start;gap:4px;padding:8px;background:#102437;border:1px solid #35526a;border-radius:8px}
+.ppw-business-tier-facts dt{font-size:11px;color:#b9d0e0}
+.ppw-business-tier-facts dd{margin:0;font-size:13px;font-weight:800;color:#f1f7ff}
+.ppw-business-tier-rules summary,.ppw-business-sporting-goal>summary{min-height:44px;align-content:center;cursor:pointer}
+.ppw-sporting-goal-controls{display:grid;gap:8px}
+.ppw-sporting-goal-controls label{display:grid;gap:5px;font-size:13px}
+.ppw-sporting-goal-controls :is(input,select){width:100%;min-height:44px}
+.ppw-house-style-total{padding:8px 0;margin:4px 0;color:#ffe1a1;font-weight:800;font-variant-numeric:tabular-nums}
+.ppw-house-style-row input[type=range]{background:transparent;border:0;min-height:44px;color:inherit}
