@@ -617,6 +617,20 @@ export async function handlePpwHostApi(req:Request):Promise<Response>{
   if(!allow("session:"+user.playerId,45,60_000))
    return json(429,{error:"Too many requests"});
   try{
+   if(routeUrl.searchParams.get("view")==="revision"){
+    const [position]=await withSqlClient(pool,tx=>tx.query<{
+     year:number;week:number;revision:string|number;promotion_id:string|null
+    }>(`SELECT w.year,w.week,w.revision,p.promotion_id
+     FROM ppw_worlds w
+     LEFT JOIN ppw_memberships m ON m.world_id=w.world_id AND m.player_id=$2 AND m.status='ACTIVE'
+     LEFT JOIN ppw_promotion_controls c ON c.world_id=m.world_id AND c.player_id=m.player_id AND c.active
+     LEFT JOIN ppw_promotions p ON p.world_id=w.world_id AND p.promotion_id=c.promotion_id
+      AND p.lifecycle='ACTIVE'
+     WHERE w.world_id=$1`,[cfg.worldId,user.playerId]));
+    if(!position)return json(503,{error:"Configured World is unavailable"});
+    return json(200,{worldId:cfg.worldId,playerId:user.playerId,promotionId:position.promotion_id,
+     year:position.year,week:position.week,revision:Number(position.revision)});
+   }
    const [overview,ownerName]=await Promise.all([
     overviewAsActor(actor,cfg.worldId),
     getOwnerDisplayName(pool,user.playerId)

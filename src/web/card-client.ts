@@ -3,13 +3,30 @@ import {bookingErrorMessage,deskErrorMessage,cardActionDomain,actionStatusMessag
  * The hosting app supplies a CSRF token from the verified session.
  * Neither the actor identity nor World state comes from browser payloads.
  */
+export type WorldPosition={revision:number;year:number;week:number};
 export interface CardSessionScope {
  worldId:string;promotionId:string;showId:string;csrfToken:string;
  /** Browser-only preference scope. Never sent in the card request. */
  playerId?:string;
  /** Allows a suspended editor to resume after the same manager signs in again. */
  readCsrfToken?:()=>string|undefined;
+ /** Cache-backed projections report their authoritative World snapshot. */
+ observeWorld?:(position:WorldPosition)=>boolean;
 }
+function worldPosition(method:string,response:Record<string,unknown>):WorldPosition|undefined{
+ const value=method==="overview"?response.world as Record<string,unknown>|undefined:response;
+ if(!value)return;
+ const revision=method==="overview"?value.revision:value.worldRevision;
+ const index=value.currentWeekIndex;
+ const year=method==="wrestlerDirectory"&&typeof index==="number"?Math.floor(index/52)+1:
+  method==="backstage"?value.worldYear:value.year;
+ const week=method==="wrestlerDirectory"&&typeof index==="number"?index%52+1:
+  method==="backstage"?value.worldWeek:value.week;
+ if(typeof revision==="number"&&Number.isSafeInteger(revision)&&
+  typeof year==="number"&&typeof week==="number")return {revision,year,week};
+}
+const worldReads=new Set(["overview","business","wrestlerDirectory","backstage","industry"]);
+
 export function createCardClient(scope:CardSessionScope,
  transport:typeof fetch=fetch){
  if(!scope||!["worldId","promotionId","csrfToken"].every(k=>{
@@ -20,6 +37,19 @@ export function createCardClient(scope:CardSessionScope,
  if(typeof showId!=="string"||showId.length>200)
   throw new Error("Invalid optional booking draft");
  return async function call(method:string,extra:Record<string,unknown>={}){
+  const result=await request(method,extra);
+  if(!scope.observeWorld||!worldReads.has(method))return result;
+  const position=worldPosition(method,result);
+  if(!position||scope.observeWorld(position))return result;
+  // A publication can overtake a workspace read already on the wire.
+  // Refresh that read once. Mutations are never retried here.
+  const latest=await request(method,extra);
+  const refreshed=worldPosition(method,latest);
+  if(refreshed&&!scope.observeWorld(refreshed))
+   throw new Error("The World changed while this workspace was loading. Open it again.");
+  return latest;
+ };
+ async function request(method:string,extra:Record<string,unknown>){
   if(!["overview","setSharedDarkWeek","dismissAttention","dismissAttentionBatch","load","talent","save","ready","creativeConsent","results","programmes","startProgramme","endProgramme","saveProgrammeCreativeIntent","planProgrammeFinale","chooseProgrammeDirection","standingProgrammeConsent","stables","createStable",
    "addStableMember","removeStableMember","disbandStable","setStableRole","stableChoices",
    "workingConnections","persona","requestPersona","backstage","markBackstageRead",
@@ -59,5 +89,5 @@ export function createCardClient(scope:CardSessionScope,
    throw new Error((correction??actionStatusMessage(method,response.status))+reference);
   }
   return response.json();
- };
+ }
 }

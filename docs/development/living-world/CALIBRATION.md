@@ -18,3 +18,12 @@ Capture initial/ending cash, full income/expense (gate/media/PPV/sponsor/merch c
 | Rule/constant | Old | Candidate | Why / evidence | Trade-off / owner decision |
 |---|---|---|---|---|
 | Biological ageing | 0.18 | 0.5 starting hypothesis | pending combined evidence | owner review before release |
+
+
+## LW1.1 signed revision freshness
+
+Released app `3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a` reproduced a cached Finances view displaying Week 1 and $145,000 after the operator had published Week 3. The synthetic loopback journey used two independent signed Chromium contexts and the actual Control Room confirmation flow. Both promotions confirmed television in Weeks 1 and 2, with a Crown PPV in Week 2. Atlas started with $145,000 and a contract expiring at the end of Week 2. Its fixture balance at Week 3 was $108,000.
+
+The candidate refreshed in the same document using one signed revision check and one Business projection. The revision check used one statement, one result row, 68 encoded SQL result bytes and 150 response bytes, with zero writes. Business used four statements, one result row, 2,621–2,625 encoded SQL result bytes and 2,912–2,916 response bytes, with zero writes. A rapid same-week Business pane change reused the warm view with zero requests. Browser history restored the current roster, including the Week 2 contract expiry. The probe is driven by cached navigation or foreground return. Cached navigation uses a 1.5-second freshness window, the in-flight request is shared and the request deadline is 2.5 seconds.
+
+Run via `node scripts/ppw.mjs playtest milestone17-world-freshness.spec.ts` with a migrated loopback `ppw_m8_*` database, Chromium and `PPW_M17_IDLE_SECONDS=65`. The candidate passed the 65-second idle check with zero requests and recorded zero provider requests. The same run verified stale command rejection, rejection of a rival private-card read, discarded-account cache isolation, an out-of-order read, and unsaved card order after navigation and foreground detection. Scope is a signed two-company repro. The stock season and matched 2/8/13 workloads remain separate.

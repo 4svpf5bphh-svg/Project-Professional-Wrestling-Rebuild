@@ -1040,6 +1040,7 @@ jobs:
           PPW_M8_BROWSER_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-decisions" node scripts/ppw.mjs playtest milestone8-authenticated.spec.ts
           PPW_M8_EXISTING_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-cosmetics" node scripts/ppw.mjs playtest milestone8-visual.spec.ts
           node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
+          node scripts/ppw.mjs playtest milestone17-world-freshness.spec.ts
           PPW_M8_NO_WINNER_FINISHES=1 node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
           PPW_M8_NO_WINNER_FINISHES=singles node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
           node scripts/ppw.mjs playtest milestone12-recovery.spec.ts

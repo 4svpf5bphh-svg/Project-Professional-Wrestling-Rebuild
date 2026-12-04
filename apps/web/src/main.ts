@@ -9,7 +9,7 @@ import {HOST_SECTIONS,HOST_PRIMARY_NAV,HOST_MORE_GROUPS,navTabForSection,readHos
  plannerCardHash,backstageUnreadHash,businessRatingsHash,bookingHistoryState,readBookingHistory,
  type HomeAttentionFocus,legendsVaultHash,readBookingProgrammeFocus,resultsHistoryState,readResultsHistory}
  from "../../../src/web/host-navigation.js";
-import {createCardClient,type CardSessionScope} from "../../../src/web/card-client.js";
+import {createCardClient,type CardSessionScope,type WorldPosition} from "../../../src/web/card-client.js";
 import {clearLegendRevealPortal} from "../../../src/ui/legend-reveal-portal.js";
 import type {LegendsVaultView} from "../../../src/ui/legends-vault.js";
 import {requireSuccessfulPromotionClaim} from "../../../src/web/promotion-claim-feedback.js";
@@ -65,6 +65,13 @@ let pendingLegends:LegendsVaultView|null=null;
 let confirmedOwnerName:{playerId:string;displayName:string}|null=null;
 // Latest session wins when overlapping requests complete out of order.
 let sessionReadSequence=0;
+let worldPosition:WorldPosition|null=null;
+let shellWeekIndex=0;
+let lastRevisionCheck=-Infinity;
+let revisionProbe:Promise<boolean>|null=null;
+let routeSequence=0;
+// Rapid adjacent taps share a recent check. Idle time schedules no work.
+const revisionCheckInterval=1500;
 let drawerExpanded=false;
 
 // Private one-shot navigation target; no wrestler IDs in URLs or storage.
@@ -147,6 +154,70 @@ const adjacentWorldRoutes=new Set<HostSection>(["industry","promotions","broadca
 let worldWorkspace:{root:HTMLElement;session:SessionView;mounted:ReturnType<DeskModule["mountIndustryPage"]>;enteredAt:number}|null=null;
 const adjacentBusinessRoutes=new Set<HostSection>(["business","finances","commercials","business-standing","business-activity","business-events","business-territories"]);
 let businessWorkspace:{root:HTMLElement;session:SessionView;mounted:ReturnType<DeskModule["mountBusinessPage"]>;enteredAt:number}|null=null;
+function invalidateWorkspaceCaches(freshRoot?:HTMLElement){
+ if(worldWorkspace?.root!==freshRoot)worldWorkspace=null;
+ if(businessWorkspace?.root!==freshRoot)businessWorkspace=null;
+ for(const [id,visit] of retainedVisits)
+  if(visit.root!==freshRoot)retainedVisits.delete(id);
+}
+function observeWorld(position:WorldPosition,freshRoot?:HTMLElement){
+ if(worldPosition&&position.revision<worldPosition.revision)return false;
+ if(worldPosition&&position.revision>worldPosition.revision)
+  invalidateWorkspaceCaches(freshRoot);
+ worldPosition=position;
+ lastRevisionCheck=performance.now();
+ updateShellPeriod(position.year,position.week);
+ return true;
+}
+function checkWorldRevision(current:SessionView,foreground=false){
+ if(revisionProbe)return revisionProbe;
+ if(!foreground&&performance.now()-lastRevisionCheck<revisionCheckInterval)
+  return Promise.resolve(false);
+ const sequence=sessionReadSequence;
+ const request=(async()=>{
+  const active=()=>session===current&&sequence===sessionReadSequence&&!signingOut;
+  try{
+   const response=await fetch("/api/session?view=revision",{credentials:"same-origin",cache:"no-store",
+    signal:AbortSignal.timeout(2500)});
+   if(!active())return false;
+   if(response.status===401){void loadSession();return false;}
+   if(!response.ok)throw new Error("World freshness is unavailable");
+   const position=await response.json() as WorldPosition&{
+    worldId:string;playerId:string;promotionId:string|null
+   };
+   if(!active())return false;
+   if(position.worldId!==current.worldId||position.playerId!==current.playerId||
+    position.promotionId!==current.overview.promotion?.id){
+    void loadSession();return false;
+   }
+   const changed=!worldPosition||position.revision>worldPosition.revision;
+   observeWorld(position);
+   return changed;
+  }catch{
+   if(active())invalidateWorkspaceCaches();
+   return false;
+  }
+ })();
+ revisionProbe=request;
+ void request.finally(()=>{if(revisionProbe===request)revisionProbe=null;});
+ return request;
+}
+function canReuseIndustry(section:HostSection,maxAge=60_000){
+ return !!worldWorkspace&&adjacentWorldRoutes.has(section)&&worldWorkspace.session===session&&
+  worldWorkspace.root.isConnected&&worldWorkspace.root.classList.contains("ppw-industry")&&
+  Date.now()-worldWorkspace.enteredAt<maxAge&&worldWorkspace.mounted.canNavigate();
+}
+function canReuseBusiness(section:HostSection,maxAge=30_000){
+ return !!businessWorkspace&&adjacentBusinessRoutes.has(section)&&location.hash!==businessRatingsHash&&
+  businessWorkspace.session===session&&businessWorkspace.root.isConnected&&
+  businessWorkspace.root.classList.contains("ppw-business")&&
+  Date.now()-businessWorkspace.enteredAt<maxAge&&businessWorkspace.mounted.canNavigate();
+}
+function canReuseWorkspace(section:HostSection,maxAge?:number){
+ const visit=retainedVisits.get(history.state?.ppwHostVisit?.id);
+ return canReuseIndustry(section,maxAge)||canReuseBusiness(section,maxAge)||
+  visit?.section===section&&visit.scope===hostVisit?.scope;
+}
 const el=(tag:string,cls="",value="")=>{
  const x=document.createElement(tag);x.className=cls;x.textContent=value;return x;
 };
@@ -265,6 +336,9 @@ function accountGlyph(kind:"profile"|"bell"){
  return svg;
 }
 function updateShellPeriod(year:number,week:number){
+ const index=(year-1)*52+week;
+ if(index<shellWeekIndex)return;
+ shellWeekIndex=index;
  const line=account.querySelector<HTMLElement>(".ppw-shell-brand small");
  if(line&&session)line.textContent=(session.ownerName?session.ownerName+" · ":"")+
   "Y"+year+" W"+week+" · "+session.overview.world.name;
@@ -578,26 +652,22 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  document.querySelectorAll(".ppw-profile-overlay").forEach(overlay=>overlay.remove());
  const scope:CardSessionScope={worldId:session.worldId,playerId:session.playerId,
   promotionId:session.overview.promotion.id,showId:"",
-  csrfToken:session.csrfToken};
+  csrfToken:session.csrfToken,
+  observeWorld:position=>session!==currentSession||!view.isConnected||observeWorld(position,view)};
  document.documentElement.dataset.ppwScreen=section;
  account.querySelector(".ppw-shell-brand strong")?.classList.toggle("ppw-home-promotion-name",section==="home");
  renderBottomNavigation(section);
  renderNavigation(section);
  // Reuse only an uninterrupted read-only World visit (not Vault, account,
  // another promotion, another department or a long-lived snapshot).
- if(worldWorkspace&&adjacentWorldRoutes.has(section)&&worldWorkspace.session===session&&
-    worldWorkspace.root.isConnected&&worldWorkspace.root.classList.contains("ppw-industry")&&
-    Date.now()-worldWorkspace.enteredAt<60_000&&worldWorkspace.mounted.canNavigate()){
+ if(worldWorkspace&&canReuseIndustry(section)){
   const view=worldWorkspace.root;
   view.setAttribute("aria-label",HOST_SECTIONS.find(entry=>entry.id===section)!.label);
   worldWorkspace.mounted.navigate(location.hash);
   restoreHostScroll(view,priorScroll);if(moveFocus)view.focus({preventScroll:true});return;
  }
  worldWorkspace=null;
- if(businessWorkspace&&desks&&adjacentBusinessRoutes.has(section)&&location.hash!==businessRatingsHash&&
-    businessWorkspace.session===session&&businessWorkspace.root.isConnected&&
-    businessWorkspace.root.classList.contains("ppw-business")&&
-    Date.now()-businessWorkspace.enteredAt<30_000&&businessWorkspace.mounted.canNavigate()){
+ if(businessWorkspace&&desks&&canReuseBusiness(section)){
   const view=businessWorkspace.root;
   view.setAttribute("aria-label",HOST_SECTIONS.find(entry=>entry.id===section)!.label);
   businessWorkspace.mounted.navigate(desks.businessPaneForHash(location.hash));
@@ -665,8 +735,8 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    if(initialOverview)updateGuide(initialOverview);
    mountWorldHomePage(view,scope,openSection,updated=>{
    // An explicit World status check can update the shell without another read.
-   if(!updated||!view.isConnected||!session?.overview.promotion||
-    session.worldId!==scope.worldId||session.overview.promotion.id!==scope.promotionId)return;
+   if(!updated||!view.isConnected||session!==currentSession||
+    updated.promotion?.id!==scope.promotionId||!observeWorld(updated.world,view))return;
    const changed=updated.world.year!==session.overview.world.year||
     updated.world.week!==session.overview.world.week;
    session.overview=updated;
@@ -675,7 +745,6 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    // No repeated World polling. One Vault check if a shared week's
    // change was already observed by the current Home request.
    if(changed)void offerUnseenLegendReveals(scope,view);
-   updateShellPeriod(updated.world.year,updated.world.week);
   },
    session.canManualAdvance?async(year,week)=>{
     for(let batch=0;batch<24;batch++){
@@ -703,7 +772,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
     onWorldPeriod:(year:number,week:number)=>{
      if(!view.isConnected||session!==currentSession)return;
      const world=currentSession.overview.world;
-     if(year!==world.year||week!==world.week)worldWorkspace=null;
+     if(year!==world.year||week!==world.week)invalidateWorkspaceCaches();
      updateShellPeriod(year,week);
     },
     benchmarkOnly:!session.canManualAdvance&&!!session.canAiBenchmark,
@@ -724,7 +793,8 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
     dismiss:ids=>ids.length===1?call("dismissAttention",{attentionId:ids[0]}):
      call("dismissAttentionBatch",{attentionIds:ids}),
     open:openSection,back,onOverview:updated=>{
-     if(session!==currentSession||updated.promotion?.id!==scope.promotionId)return;
+     if(!view.isConnected||session!==currentSession||updated.promotion?.id!==scope.promotionId||
+      !observeWorld(updated.world,view))return;
      currentSession.overview=updated;
      updateShellUnread(updated);
     },
@@ -880,10 +950,26 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  });
 }
 
-function restoreHistoryRoute(){
- drawerExpanded=false;renderSection(true);
+async function restoreHistoryRoute(){
+ const route=++routeSequence,current=session,hash=location.hash;
+ drawerExpanded=false;
+ if(current?.overview.promotion&&canReuseWorkspace(readHostSection(hash)))
+  await checkWorldRevision(current);
+ if(route===routeSequence&&session===current&&hash===location.hash)renderSection(true);
 }
-window.addEventListener("hashchange",restoreHistoryRoute);
+window.addEventListener("hashchange",()=>void restoreHistoryRoute());
+async function checkForeground(){
+ const current=session;
+ if(document.visibilityState!=="visible"||!current?.overview.promotion||signingOut)return;
+ const route=routeSequence,view=game.firstElementChild;
+ const cached=renderedHash===location.hash&&canReuseWorkspace(readHostSection(location.hash),Infinity);
+ // Revalidate the scope on return. Keep editors, open dialogs and drafts
+ // intact, even when publication invalidates their cached neighbours.
+ if(await checkWorldRevision(current,true)&&cached&&session===current&&route===routeSequence&&
+  game.firstElementChild===view&&!document.querySelector("dialog[open]")&&!drawerExpanded)renderSection();
+}
+document.addEventListener("visibilitychange",()=>void checkForeground());
+window.addEventListener("pageshow",event=>{if(event.persisted)void checkForeground();});
 // History entries with different cards or Results may share a public URL.
 // Other workspaces have no history state to restore.
 // For a different URL the hashchange listener already handles restoration.
@@ -903,6 +989,7 @@ window.addEventListener("ppw:open-backstage",event=>{
 
 async function loadSession(){
  const sequence=++sessionReadSequence;
+ session=null;worldPosition=null;revisionProbe=null;shellWeekIndex=0;
  closeCinematic();closeAccountProfile();
  document.querySelector(".ppw-launch-splash")?.remove();
  pendingBackstageThread=null;pendingLegends=null;
@@ -933,6 +1020,9 @@ async function loadSession(){
   session=incoming;
   if(!session||!session.csrfToken||!session.worldId||!session.overview)
    throw new Error("Incomplete game session");
+  worldPosition=session.overview.world;
+  shellWeekIndex=(worldPosition.year-1)*52+worldPosition.week;
+  lastRevisionCheck=performance.now();
   const banner=el("div","ppw-account-banner");
   const identity=el("div","ppw-shell-identity");
   const logo=ppwLogo("ppw-shell-logo","header");
