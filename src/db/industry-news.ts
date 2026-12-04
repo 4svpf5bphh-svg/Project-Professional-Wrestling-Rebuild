@@ -35,8 +35,7 @@ export async function readIndustryWorldNews(pool:TransactionPool,input:{
   const cutoff=Math.max(0,index-12);
   const params=[worldId,Math.floor(cutoff/52)+1,cutoff%52+1,
    auth[0]!.year,auth[0]!.week];
-  const [awards,items,annual,voices]=await Promise.all([
-   tx.query<{year:number;week:number;kind:"MATCH"|"ANGLE";
+  const awards=await tx.query<{year:number;week:number;kind:"MATCH"|"ANGLE";
     promotion_id:string;promotion_name:string;show_id:string;
     show_name:string;slot_id:string;title:string;
     people_names:string[];person_ids:string[];rating:string|number;
@@ -46,8 +45,8 @@ export async function readIndustryWorldNews(pool:TransactionPool,input:{
     FROM ppw_world_news_awards
     WHERE world_id=$1 AND (year,week)>=($2::integer,$3::integer)
      AND (year,week)<=($4::integer,$5::integer)
-    ORDER BY year DESC,week DESC,kind DESC LIMIT 26`,params),
-   tx.query<{year:number;week:number;story_key:string;desk:"OFFICIAL"|"DIRT";
+    ORDER BY year DESC,week DESC,kind DESC LIMIT 26`,params);
+  const items=await tx.query<{year:number;week:number;story_key:string;desk:"OFFICIAL"|"DIRT";
     certainty:"CONFIRMED"|"SPECULATION";promotion_id:string;
     promotion_name:string;show_id:string;show_name:string|null;title:string;summary:string;
     source_kind:string;editorial:unknown;priority:number}>(`
@@ -69,11 +68,11 @@ export async function readIndustryWorldNews(pool:TransactionPool,input:{
      b.copy_json->(b.rating_story->>'id'),10
     FROM ppw_weekly_world_editorial b WHERE b.world_id=$1 AND b.rating_story IS NOT NULL
      AND (b.year,b.week)>=($2::integer,$3::integer) AND (b.year,b.week)<=($4::integer,$5::integer)
-    ) issue ORDER BY year DESC,week DESC,priority DESC,story_key COLLATE "C" LIMIT 130`,params),
-   // Annual best-of can be certified only after every one of the 52 World
-   // weeks has a durable publication checkpoint. Existing midyear saves
-   // must not award a title using incomplete history.
-   tx.query<{year:number;week:number;kind:"MATCH"|"ANGLE";
+    ) issue ORDER BY year DESC,week DESC,priority DESC,story_key COLLATE "C" LIMIT 130`,params);
+  // Annual best-of can be certified only after every one of the 52 World
+  // weeks has a durable publication checkpoint. Existing midyear saves
+  // must not award a title using incomplete history.
+  const annual=await tx.query<{year:number;week:number;kind:"MATCH"|"ANGLE";
     promotion_id:string;promotion_name:string;show_id:string;
     show_name:string;slot_id:string;title:string;rating:string|number;
     rating_unit:"STARS"|"CROWD"}>(`
@@ -92,10 +91,10 @@ export async function readIndustryWorldNews(pool:TransactionPool,input:{
     )
     SELECT year,week,kind,promotion_id,promotion_name,show_id,show_name,
      slot_id,title,rating,rating_unit FROM candidates WHERE place=1
-    ORDER BY year DESC,kind DESC LIMIT 8`,[worldId,auth[0]!.year]),
-   // Owner-only accepted shortform news: no provider call, draft-card access
-   // or per-story follow-up. One bounded indexed read for the News menu.
-   tx.query<{year:number;week:number;show_id:string;show_name:string;
+    ORDER BY year DESC,kind DESC LIMIT 8`,[worldId,auth[0]!.year]);
+  // Owner-only accepted shortform news: no provider call, draft-card access
+  // or per-story follow-up. One bounded indexed read for the News menu.
+  const voices=await tx.query<{year:number;week:number;show_id:string;show_name:string;
     headline:string;summary:string;promotion_name:string}>(`
     SELECT c.year,c.week,c.show_id,d.show_name,
      v.copy_json#>>'{news,headline}' AS headline,
@@ -113,8 +112,7 @@ export async function readIndustryWorldNews(pool:TransactionPool,input:{
      AND (c.year,c.week)>=($2::integer,$3::integer)
      AND (c.year,c.week)<=($4::integer,$5::integer)
     ORDER BY c.year DESC,c.week DESC,c.show_id LIMIT 26`,
-    [...params,playerId,promotionId])
-  ]);
+    [...params,playerId,promotionId]);
   return {latestEdition:auth[0]!.published_year!==null&&
     auth[0]!.published_week!==null?{
       year:auth[0]!.published_year!,week:auth[0]!.published_week!

@@ -209,6 +209,7 @@ test("a signed new manager compares promotions, books, confirms and reads certif
    ));
    expect(facts).toEqual([{week:2,published:1}]);
    expect(host.providerRequests).toBe(0);
+   expect(host.overlappingSqlQueries).toBe(0);
    if(art)await writeFile(join(art,"journey.json"),JSON.stringify({
     bookingEntryInteractions:baseline?2:1,confirmInteractions:baseline?2:1,
     bookingEntryMilliseconds,confirmMilliseconds,entrySamples,saveSamples,

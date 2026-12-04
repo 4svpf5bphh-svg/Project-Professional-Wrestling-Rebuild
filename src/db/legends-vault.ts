@@ -57,11 +57,10 @@ export async function readLegendsVault(pool:TransactionPool,scope:LegendVaultSco
  if(!Object.values(scope).every(valid))throw new Error("Invalid Vault identity");
  return withSqlClient(pool,async tx=>{
   const world=await assertVaultMember(tx,scope);
-  const [metrics,arrived,cards,wallet]=await Promise.all([
-   tx.query<{metric:string;value:number}>(`
+  const metrics=await tx.query<{metric:string;value:number}>(`
     SELECT metric,value FROM ppw_legend_metrics WHERE world_id=$1
-   `,[scope.worldId]),
-   tx.query<{legend_id:string;year:number;week:number;person_ids:string[];
+   `,[scope.worldId]);
+  const arrived=await tx.query<{legend_id:string;year:number;week:number;person_ids:string[];
     evidence_value:number;metric:string;seen:boolean}>(`
     SELECT u.legend_id,u.year,u.week,u.person_ids,u.evidence_value,u.metric,
      (s.legend_id IS NOT NULL) AS seen
@@ -69,14 +68,13 @@ export async function readLegendsVault(pool:TransactionPool,scope:LegendVaultSco
     LEFT JOIN ppw_legend_reveals_seen s ON s.world_id=u.world_id
      AND s.legend_id=u.legend_id AND s.player_id=$2
     WHERE u.world_id=$1 ORDER BY u.year DESC,u.week DESC,u.legend_id LIMIT 256
-   `,[scope.worldId,scope.playerId]),
-   tx.query<{legend_id:string}>(`
+   `,[scope.worldId,scope.playerId]);
+  const cards=await tx.query<{legend_id:string}>(`
     SELECT legend_id FROM ppw_kp_legend_cards WHERE player_id=$1
-   `,[scope.playerId]),
-   tx.query<{balance:string}>(`
+   `,[scope.playerId]);
+  const wallet=await tx.query<{balance:string}>(`
     SELECT balance::text FROM ppw_kp_wallets WHERE player_id=$1
-   `,[scope.playerId])
-  ]);
+   `,[scope.playerId]);
   const progress=new Map(metrics.map(m=>[m.metric,Number(m.value)]));
   const unlocked=new Map(arrived.map(x=>[x.legend_id,x]));
   const collected=new Set(cards.map(x=>x.legend_id));

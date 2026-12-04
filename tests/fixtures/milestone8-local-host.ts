@@ -68,6 +68,8 @@ export async function startMilestone8Host(root:string,rawUrl:string,worldId:stri
  };
  const samples:ApiSample[]=[];
  const active=new AsyncLocalStorage<ApiSample>();
+ let overlappingSqlQueries=0;
+ const pendingQueries=new WeakMap<pg.Client,number>();
  const originalQuery=pg.Client.prototype.query;
  pg.Client.prototype.query=function(this:pg.Client,...args:unknown[]){
   const stats=active.getStore();
@@ -75,12 +77,15 @@ export async function startMilestone8Host(root:string,rawUrl:string,worldId:stri
   if(!stats)return result;
   stats.sqlStatements++;
   if(!(result instanceof Promise))return result;
+  const pending=pendingQueries.get(this)??0;
+  if(pending)overlappingSqlQueries++;
+  pendingQueries.set(this,pending+1);
   return result.then((data:pg.QueryResult)=>{
    stats.sqlResultRows+=data.rows.length;
    stats.sqlResultBytes+=Buffer.byteLength(JSON.stringify(data.rows));
    if(["INSERT","UPDATE","DELETE","MERGE"].includes(data.command))stats.sqlChangedRows+=data.rowCount??0;
    return data;
-  });
+  }).finally(()=>pendingQueries.set(this,(pendingQueries.get(this)??1)-1));
  } as typeof originalQuery;
  const tls=await mkdtemp(join(tmpdir(),"ppw-m8-tls-"));
  execFileSync("openssl",["req","-x509","-newkey","rsa:2048","-nodes","-days","1",
@@ -124,6 +129,7 @@ export async function startMilestone8Host(root:string,rawUrl:string,worldId:stri
  return {
   origin:"https://127.0.0.1:"+(server.address() as AddressInfo).port,samples,
   get providerRequests(){return providerRequests;},
+  get overlappingSqlQueries(){return overlappingSqlQueries;},
   async close(){
    server.closeAllConnections();
    await new Promise<void>(ready=>server.close(()=>ready()));

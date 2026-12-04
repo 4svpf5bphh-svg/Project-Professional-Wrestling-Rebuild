@@ -27,3 +27,12 @@ Released app `3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a` reproduced a cached Fina
 The candidate refreshed in the same document using one signed revision check and one Business projection. The revision check used one statement, one result row, 68 encoded SQL result bytes and 150 response bytes, with zero writes. Business used four statements, one result row, 2,621–2,625 encoded SQL result bytes and 2,912–2,916 response bytes, with zero writes. A rapid same-week Business pane change reused the warm view with zero requests. Browser history restored the current roster, including the Week 2 contract expiry. The probe is driven by cached navigation or foreground return. Cached navigation uses a 1.5-second freshness window, the in-flight request is shared and the request deadline is 2.5 seconds.
 
 Run via `node scripts/ppw.mjs playtest milestone17-world-freshness.spec.ts` with a migrated loopback `ppw_m8_*` database, Chromium and `PPW_M17_IDLE_SECONDS=65`. The candidate passed the 65-second idle check with zero requests and recorded zero provider requests. The same run verified stale command rejection, rejection of a rival private-card read, discarded-account cache isolation, an out-of-order read, and unsaved card order after navigation and foreground detection. Scope is a signed two-company repro. The stock season and matched 2/8/13 workloads remain separate.
+
+
+## LW1.2 shared PostgreSQL client
+
+The signed Premium journey on `f96e914b7a46ac404a0f6b2de33ca8a2d504b228` emitted the pg warning about calling `client.query()` while that client was already executing. The five affected paths in the Press Scrum, weekly editorial, News, world honours and Legends now await each statement before submitting the next on the same lease. The AI Lab already leases independent clients. The provider batching loop also makes independent calls, and preserves its existing bounded pacing.
+
+The focused disposable PostgreSQL tests passed 13 cases with zero skips. The signed News projection stayed at five statements, with 50 SQL result rows, 17,841 encoded SQL result bytes and a 16,479-byte response in that fixture. The 643-wrestler six-view budget stayed at 15 statements, 86 result rows and 44,393 encoded bytes. The weekly editorial test used an in-process synthetic transport. The signed host instrument records same-client overlap independently of pg's warning deduplication.
+
+Signed Premium and Dynasty each passed with no pg shared-client warning and zero overlaps. Four transaction lifecycle tests passed, including rollback and one-connection commit.

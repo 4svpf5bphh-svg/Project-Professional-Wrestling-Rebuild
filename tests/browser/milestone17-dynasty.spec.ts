@@ -277,6 +277,7 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   expect(target.ok()).toBe(true);
   const old=await owner.post("/api/card",{worldId,promotionId,method:"business"});
   expect(old.ok()).toBe(false);
+  expect(host.overlappingSqlQueries).toBe(0);
  }finally{
   Date.now=realNow;
   await partner.close();
