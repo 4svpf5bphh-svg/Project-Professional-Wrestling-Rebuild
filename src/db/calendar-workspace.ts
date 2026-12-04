@@ -1,4 +1,5 @@
-import type {CustomPpvPoster} from "../domain/custom-ppv-poster.js";
+import {annualPosterAttachmentsSql} from "./custom-ppv-posters.js";
+import type {AnnualPosterAttachment,CustomPpvPoster} from "../domain/custom-ppv-poster.js";
 import {weekDateRangeSql,weekDateSql} from "./week-date-sql.js";
 /** Authenticated, compact calendar identity editing and 26-week projection.
  * Recurrence is calculated from a handful of series rows; no World hydration,
@@ -41,7 +42,7 @@ export interface PremiumCalendarEdition{
 }
 type Owner={name:string;tier:StandingTier;year:number;week:number;
  premium_plan_start_year:number;revision:string|number;
- booking_open:boolean;cadence:number;major_interval:number|null;annual_plans:unknown;event_poster:string|null;broadcast_package:string|null;
+ booking_open:boolean;cadence:number;major_interval:number|null;annual_plans:unknown;annual_posters:AnnualPosterAttachment[];event_poster:string|null;broadcast_package:string|null;
  broadcast_slot:{offerCode:string;day:number|null;hour:number|null;startWeekIndex:number;endWeekIndex:number}|null};
 type Row={series_id:string;name:string;role:ShowSeries["role"];
  event_type:ShowSeries["eventType"];cadence_weeks:number;anchor_week:number;
@@ -70,7 +71,8 @@ async function owner(tx:SqlRows,scope:CalendarScope):Promise<Owner>{
   "'confirmedWeekIndex',plan.confirmed_week_index) ORDER BY plan.year),'[]'::jsonb)",
   "FROM ppw_annual_premium_plans plan WHERE plan.world_id=w.world_id",
   "AND plan.promotion_id=p.promotion_id AND plan.year BETWEEN w.year AND w.year+1)",
-  "AS annual_plans",
+  "AS annual_plans,",
+  annualPosterAttachmentsSql("w.year")+" AS annual_posters",
  "FROM ppw_worlds w JOIN ppw_promotions p ON p.world_id=w.world_id",
  "AND p.promotion_id=$2 JOIN ppw_promotion_controls c ON c.world_id=w.world_id",
  "AND c.promotion_id=p.promotion_id AND c.player_id=$3 AND c.active",
@@ -257,7 +259,8 @@ export async function readPromotionCalendar(pool:TransactionPool,scope:CalendarS
    return {draftId:b.draftId as string,year:b.year as number,week:b.week as number,
     showSeriesId:b.showSeriesId as string|null,showName:b.showName as string,
     status:b.status as "DRAFT"|"SUBMITTED",ready:b.ready as boolean,
-    certified:b.certified as boolean};
+    certified:b.certified as boolean,
+    ...(b.customPoster?{customPoster:b.customPoster as CustomPpvPoster}:{})};
   });
   // Fold both years of *public* annual identities into the existing
   // per-promotion World read. Zero additional SQL network round-trips.
@@ -348,7 +351,7 @@ export async function readPromotionCalendar(pool:TransactionPool,scope:CalendarS
   }));
   return {annual:{tier:owned.tier,policyStartYear:owned.premium_plan_start_year,
    policy:premiumPolicy(owned.tier),
-    years:annualYears},worldWeeks,bookings,premiumEditions,
+    years:annualYears},worldWeeks,bookings,premiumEditions,annualPosters:owned.annual_posters,
      eventPosterStyle:owned.event_poster,
     broadcastPackage:owned.broadcast_package,broadcastSlot,
     promotionId:scope.promotionId,promotionName:owned.name,year:owned.year,week:owned.week,

@@ -39,3 +39,11 @@ One timeline reveals the certified segments individually or in full. Saved progr
 - Four focused PostgreSQL checks passed. The 600-person inbox stays at five SQL statements, 101 rows and 19,688 SQL result bytes. Staff data reuses the scoped inbox read. No schema change in this batch. Next migration 0218.
 
 The previous hosted run stopped at the grouped signed visual step. Separate signed invocations now isolate each World's host configuration. Exact integrated D1 verification remains due.
+
+
+## D03 and D10 confirmed annual edition poster
+
+- The signed Week 38 annual Calendar displays The Lottery at Week 46 under its recurring Showdown series. That edition accepts optional artwork before the booking window, and a regular television slot stays distinct. Existing annual and archive read paths keep actual booked and certified dates and names. No production data was accessed.
+- Signed attachment editor at [320 px](d1-annual-poster-320.webp), [390 px](d1-annual-poster-390.webp), [430 px](d1-annual-poster-430.webp) and [1280 px](d1-annual-poster-1280.webp). Inspected rendered modal fit, preview framing, readable field labels and the native file input. The fixture uses geometric test pixels for the upload.
+- Both signed cases in `milestone17-ppv-posters.spec.ts` ran in separate processes. The early path verifies exact year/week/series, signed scope, idempotent replay, no card or cash change at Week 38, rename retention, reschedule cleanup, explicit removal and cancellation. Inside six weeks it books TV and PPV separately and reopens the same asset under the real booking. The existing case verifies format validation, failed upload cleanup, retry, purchased artwork, fallback, signed outcome and certified poster immutability.
+- Twenty-one focused schedule and PostgreSQL cases passed, including alternate-week anchors, across-year recurrence, and precedence of booked edition names. Migration `0218_confirmed_ppv_posters.sql` was applied twice to both populated disposable databases. The next migration is 0219. Attachment metadata stays in existing private Calendar and Planner reads, artwork stays in the existing object store and delivery stays at one SQL statement. Provider requests were zero.

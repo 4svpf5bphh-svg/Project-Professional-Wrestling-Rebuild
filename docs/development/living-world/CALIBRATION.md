@@ -356,3 +356,8 @@ The signed Vault's response is byte-for-byte equivalent as JSON across a fixture
 ## D1 Results and Backstage People
 
 The signed owned Results projection uses the existing certified show read. Unopened reports request no paid commentary. The first deliberate reveal or an already revealed report requests the existing commentary cache once per mount (one SQL statement and zero writes). The public rival path has no editorial request or financial payload. The signed four-way fixture had zero provider calls. D07 tab selection does not reread a loaded view, and solo Relations avoids an unavailable supershow read. The Backstage 600-person fixture stayed at five SQL statements, 101 rows and 19,688 B on inbox open, with no directory search or role-filter request. The local journeys and responsive evidence are recorded in the [D1 evidence](iphone-refinement/d1/EVIDENCE.md). Rules and engine are unchanged.
+
+
+## D1 confirmed PPV artwork
+
+The signed Week 38 fixture attached a poster to the confirmed Week 46 edition with no cash change or card creation. The same object became available through the booked event identity and the early URL was denied. An unrelated same-week television draft stayed separate. Calendar and Planner fold at most two years of owner attachment metadata into existing reads. Delivery stays one indexed SQL read, no binary storage in PostgreSQL and zero provider calls. Migration 0218 was rehearsed twice on disposable data. See the [D1 evidence](iphone-refinement/d1/EVIDENCE.md).

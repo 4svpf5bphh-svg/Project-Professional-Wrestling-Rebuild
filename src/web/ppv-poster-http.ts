@@ -1,5 +1,5 @@
 import {MAX_POSTER_INPUT_BYTES,type PpvPosterFit} from "../domain/custom-ppv-poster.js";
-import {abandonPpvPoster,authorisedPpvPoster,claimPpvPosterCleanup,completePpvPosterCleanup,
+import {annualPosterShowId,abandonPpvPoster,authorisedPpvPoster,claimPpvPosterCleanup,completePpvPosterCleanup,
  PosterRejection,reservePpvPoster,savePpvPoster,type PosterScope} from "../db/custom-ppv-posters.js";
 import type {TransactionPool} from "../db/transaction.js";
 import {InvalidPpvPoster,optimisePpvPoster} from "./ppv-poster-image.js";
@@ -28,9 +28,16 @@ export async function handlePpvPoster(req:Request,pool:TransactionPool,session:{
    await completePpvPosterCleanup(pool,scope,deleted);
    return json(200,{removed:deleted.length,retry:assets.length-deleted.length,more:assets.length===4});
   }
-  const showId=params.get("showId");
+  const rawYear=params.get("editionYear"),rawWeek=params.get("editionWeek"),seriesId=params.get("editionSeries");
+  const planning=req.method==="POST"&&(rawYear!==null||rawWeek!==null||seriesId!==null);
+  const year=Number(rawYear),week=Number(rawWeek);
+  if(planning&&(!validId(seriesId)||!Number.isSafeInteger(year)||year<1||year>10000||
+   !Number.isSafeInteger(week)||week<1||week>52))
+   return json(400,{error:"Invalid confirmed PPV edition."});
+  const edition=planning?{year,week,seriesId:seriesId!}:undefined;
+  const showId=edition?annualPosterShowId(promotionId,edition):params.get("showId");
   if(!validId(showId))return json(400,{error:"Invalid premium event."});
-  const event={...scope,showId};
+  const event={...scope,showId,edition};
   if(action==="image"&&req.method==="GET"){
    const id=params.get("id")??"";
    if(!uuid.test(id))return json(404,{error:"Poster unavailable."});

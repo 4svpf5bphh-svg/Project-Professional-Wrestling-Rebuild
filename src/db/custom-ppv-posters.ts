@@ -1,5 +1,5 @@
-import {randomUUID} from "node:crypto";
-import type {CustomPpvPoster,PpvPosterFit} from "../domain/custom-ppv-poster.js";
+import {createHash,randomUUID} from "node:crypto";
+import type {AnnualPosterEdition,CustomPpvPoster,PpvPosterFit} from "../domain/custom-ppv-poster.js";
 import {withSqlClient} from "./postgres.js";
 import {publishedShowSql} from "./published-show-sql.js";
 import {withWorldTransaction,type TransactionPool} from "./transaction.js";
@@ -7,7 +7,20 @@ import {applyWorldCommand,type CommandResult} from "./world-commands.js";
 import type {SqlRows} from "./world-operations.js";
 
 export interface PosterScope {worldId:string;promotionId:string;playerId:string}
-export interface PosterEvent extends PosterScope {showId:string}
+export interface PosterEvent extends PosterScope {showId:string;edition?:AnnualPosterEdition}
+export function annualPosterShowId(promotionId:string,edition:AnnualPosterEdition){
+ return "annual-poster-"+createHash("sha256").update(JSON.stringify([
+  promotionId,edition.year,edition.week,edition.seriesId
+ ])).digest("hex");
+}
+export const annualPosterAttachmentsSql=(year:string)=>`(
+ SELECT coalesce(jsonb_agg(jsonb_build_object('year',e.year,'week',e.week,'seriesId',e.series_id,
+  'showId',e.show_id,'poster',jsonb_build_object('id',a.asset_id,'fit',a.fit))
+  ORDER BY e.year,e.week,e.series_id),'[]'::jsonb)
+ FROM ppw_annual_ppv_posters e JOIN ppw_ppv_poster_assets a USING(world_id,show_id,asset_id)
+ WHERE e.world_id=w.world_id AND e.promotion_id=p.promotion_id AND e.year BETWEEN ${year} AND ${year}+1
+  AND a.state='ATTACHED'
+)`;
 export interface PosterEdit extends PosterEvent {requestId:string;expectedRevision:number}
 type Receipt={showId:string;poster:CustomPpvPoster|null};
 type PendingPoster={id:string;fit:PpvPosterFit};
@@ -24,6 +37,29 @@ const controllerSql=`JOIN ppw_promotion_controls control ON control.world_id=w.w
  JOIN ppw_memberships m ON m.world_id=control.world_id AND m.player_id=control.player_id AND m.status='ACTIVE'`;
 
 async function posterEvent(tx:SqlRows,s:PosterEvent){
+ if(s.edition){
+  const {year,week,seriesId}=s.edition;
+  const [event]=await tx.query<{id:string|null;revision:string;open:boolean;editable:boolean}>(`
+   SELECT art.asset_id AS id,w.revision,
+    w.phase='OPEN' AND w.next_lock_at>clock_timestamp() AS open,
+    ($5,$6)>=(w.year,w.week) AND NOT EXISTS (
+     SELECT 1 FROM ppw_booking_drafts d WHERE d.world_id=w.world_id AND d.promotion_id=$2
+      AND (d.year,d.week)=($5,$6) AND d.booking_class='PREMIUM'
+      AND (d.status IN ('DRAFT','SUBMITTED') OR EXISTS (
+       SELECT 1 FROM ppw_completed_shows c WHERE c.world_id=d.world_id AND c.show_id=d.draft_id))
+    ) AS editable
+   FROM ppw_worlds w ${controllerSql}
+   JOIN ppw_promotions p ON p.world_id=w.world_id AND p.promotion_id=$2 AND p.lifecycle='ACTIVE'
+   JOIN ppw_annual_premium_plans plan ON plan.world_id=w.world_id AND plan.promotion_id=$2 AND plan.year=$5
+    AND plan.events @> jsonb_build_array(jsonb_build_object('week',$6::integer,'seriesId',$7::text))
+   JOIN ppw_show_series series ON series.world_id=w.world_id AND series.promotion_id=$2
+    AND series.series_id=$7 AND series.active AND series.event_type='MAJOR'
+   LEFT JOIN ppw_annual_ppv_posters art ON art.world_id=w.world_id AND art.promotion_id=$2
+    AND art.show_id=$4 AND (art.year,art.week,art.series_id)=($5,$6,$7)
+   WHERE w.world_id=$1 AND plan.year BETWEEN w.year AND w.year+1`,[...args(s),year,week,seriesId]);
+  if(!event)throw new PosterRejection(404,"Confirm this PPV edition in the annual plan first.");
+  return event;
+ }
  const [event]=await tx.query<{
   id:string|null;revision:string;open:boolean;editable:boolean;
  }>(`SELECT d.custom_poster_id AS id,w.revision,
@@ -99,12 +135,19 @@ export async function savePpvPoster(pool:TransactionPool,s:PosterEdit,pending?:P
     [...args(s),id,pending.bytes,pending.width,pending.height]);
     if(!attached.length)throw new PosterRejection(409,"This upload expired. Choose the poster again.");
    }
-   await tx.query(`WITH saved AS (
-    UPDATE ppw_booking_drafts SET custom_poster_id=$3 WHERE world_id=$1 AND draft_id=$2
-    RETURNING world_id,draft_id)
-    UPDATE ppw_ppv_poster_assets a SET state='QUEUED',cleanup_after=clock_timestamp()
-    FROM saved WHERE a.world_id=saved.world_id AND a.show_id=saved.draft_id AND a.asset_id=$4`,
-   [s.worldId,s.showId,id,event.id]);
+   const replaced=s.edition?(id?
+    `INSERT INTO ppw_annual_ppv_posters(world_id,promotion_id,year,week,series_id,show_id,asset_id)
+     VALUES($1,$2,$6,$7,$8,$3,$4)
+     ON CONFLICT(world_id,promotion_id,year,week,series_id) DO UPDATE SET asset_id=EXCLUDED.asset_id`:
+    `DELETE FROM ppw_annual_ppv_posters WHERE world_id=$1 AND promotion_id=$2 AND show_id=$3
+     AND (year,week,series_id)=($6,$7,$8) AND $4::uuid IS NULL`):
+    `UPDATE ppw_booking_drafts SET custom_poster_id=$4
+     WHERE world_id=$1 AND promotion_id=$2 AND draft_id=$3`;
+   const edition=s.edition?[s.edition.year,s.edition.week,s.edition.seriesId]:[];
+   await tx.query(`WITH changed AS (${replaced})
+    UPDATE ppw_ppv_poster_assets SET state='QUEUED',cleanup_after=clock_timestamp()
+    WHERE world_id=$1 AND show_id=$3 AND asset_id=$5`,
+   [s.worldId,s.promotionId,s.showId,id,event.id,...edition]);
    return {showId:s.showId,poster:pending?{id:pending.id,fit:pending.fit}:null};
   }
  });
@@ -127,8 +170,10 @@ export async function authorisedPpvPoster(pool:TransactionPool,s:PosterEvent,id:
   const [asset]=await tx.query<{bytes:number}>(`SELECT a.bytes FROM ppw_worlds w
    ${controllerSql}
    JOIN ppw_ppv_poster_assets a ON a.world_id=w.world_id AND a.show_id=$4 AND a.asset_id=$5 AND a.state='ATTACHED'
-   JOIN ppw_booking_drafts d ON d.world_id=a.world_id AND d.draft_id=a.show_id
+   LEFT JOIN ppw_booking_drafts d ON d.world_id=a.world_id AND d.draft_id=a.show_id
     AND d.booking_class='PREMIUM'
+   LEFT JOIN ppw_annual_ppv_posters early ON early.world_id=a.world_id AND early.promotion_id=$2
+    AND early.show_id=a.show_id AND early.asset_id=a.asset_id
    LEFT JOIN ppw_completed_shows c ON c.world_id=a.world_id AND c.show_id=a.show_id
    LEFT JOIN ppw_shared_supershows shared ON shared.world_id=c.world_id AND shared.show_id=c.show_id
     AND shared.status='CERTIFIED'
@@ -137,6 +182,9 @@ export async function authorisedPpvPoster(pool:TransactionPool,s:PosterEvent,id:
      AND d.status IN ('DRAFT','SUBMITTED') AND EXISTS (
       SELECT 1 FROM ppw_promotions p WHERE p.world_id=w.world_id AND p.promotion_id=$2 AND p.lifecycle='ACTIVE'
      ))
+    OR (early.asset_id IS NOT NULL AND EXISTS (
+     SELECT 1 FROM ppw_promotions p WHERE p.world_id=w.world_id AND p.promotion_id=$2 AND p.lifecycle='ACTIVE'
+    ))
     OR (c.custom_poster_id=a.asset_id AND (c.promotion_id=$2 OR shared.promotion_b=$2)
      AND ${publishedShowSql("c","w")})
    )`,[...args(s),id]);
@@ -162,6 +210,8 @@ export async function claimPpvPosterCleanup(pool:TransactionPool,s:PosterScope){
      AND d.draft_id=a.show_id AND d.custom_poster_id=a.asset_id)
     AND NOT EXISTS (SELECT 1 FROM ppw_completed_shows c WHERE c.world_id=a.world_id
      AND c.show_id=a.show_id AND c.custom_poster_id=a.asset_id)
+    AND NOT EXISTS (SELECT 1 FROM ppw_annual_ppv_posters e WHERE e.world_id=a.world_id
+     AND e.show_id=a.show_id AND e.asset_id=a.asset_id)
    ORDER BY a.cleanup_after,a.asset_id LIMIT 4 FOR UPDATE OF a SKIP LOCKED
   ), claimed AS (
    UPDATE ppw_ppv_poster_assets a SET state='QUEUED',cleanup_after=clock_timestamp()+interval '5 minutes'

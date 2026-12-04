@@ -1,4 +1,4 @@
-import type {PosterEditReply} from "../ui/custom-ppv-poster.js";
+import type {PosterEditReply,PosterMutation} from "../ui/custom-ppv-poster.js";
 import {clearLegendRevealPortal} from "../ui/legend-reveal-portal.js";
 import {mountPlanner,type PlannerPort} from "../ui/show-planner.js";
 import type {CalendarPort} from "../ui/world-calendar.js";
@@ -924,6 +924,7 @@ export function mountPlannerPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
  focusedProgrammeId?:string,bookThisWeek=false){
  const call=createCardClient(scope);
  const port:PlannerPort={
+  savePoster:input=>saveEventPoster(scope,input),
   load:()=>call("planner"),
   openSupershow:trigger=>{
    const relations=industryPort(root,scope,call).promoterRelations;
@@ -946,11 +947,7 @@ export function mountPlannerPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
   focusedProgrammeId,bookThisWeek);
 }
 
-/** Show identity recurrence editor; no private rival draft plans are exposed. */
-export function mountCalendarPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
- onOpenBooking?:(draftId:string)=>void){
- const call=createCardClient(scope);
- async function posterRequest<T>(parameters:Record<string,string>,file?:File):Promise<T>{
+async function posterRequest<T>(scope:Scope,parameters:Record<string,string>,file?:File):Promise<T>{
   const token=scope.readCsrfToken?scope.readCsrfToken():scope.csrfToken;
   if(!token)throw new Error("Sign in again to manage your PPV artwork.");
   const query=new URLSearchParams({...parameters,promotionId:scope.promotionId});
@@ -966,12 +963,21 @@ export function mountCalendarPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
     typeof result?.error==="string"?result.error:"Poster change unavailable.");
   return result as T;
  }
+function saveEventPoster(scope:Scope,{file,showId,edition,requestId,expectedRevision,fit}:PosterMutation){
+ return posterRequest<PosterEditReply>(scope,{
+  poster:file?"upload":"remove",showId,requestId,expectedRevision:String(expectedRevision),fit,
+  ...(edition?{editionYear:String(edition.year),editionWeek:String(edition.week),editionSeries:edition.seriesId}:{})
+ },file);
+}
+
+/** Show identity recurrence editor; no private rival draft plans are exposed. */
+export function mountCalendarPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
+ onOpenBooking?:(draftId:string)=>void){
+ const call=createCardClient(scope);
  const port:CalendarPort={
   load:()=>call("calendar"),
-  savePoster:({file,showId,requestId,expectedRevision,fit})=>posterRequest<PosterEditReply>({
-   poster:file?"upload":"remove",showId,requestId,expectedRevision:String(expectedRevision),fit
-  },file),
-  cleanupPosters:()=>posterRequest({poster:"cleanup"}),
+  savePoster:input=>saveEventPoster(scope,input),
+  cleanupPosters:()=>posterRequest(scope,{poster:"cleanup"}),
   save:input=>call("saveCalendar",input),
   archive:input=>call("archiveCalendar",input),
   saveAnnual:input=>call("saveAnnualPremium",input),
