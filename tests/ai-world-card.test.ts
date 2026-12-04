@@ -62,8 +62,8 @@ test("AI gives a developing talker an occasional managed scene using exactly the
  const card=chooseAiWorldCard(base);
  if(card.status!=="READY")throw Error("Expected a scouted card");
  const client=card.matches[0]!.participants[0]!,guide=card.matches[1]!.participants[0]!;
- const available=roster.map(p=>p.personId===client.personId?{...p,ownContract:true,presentation:53,momentum:75}:
-  p.personId===guide.personId?{...p,ownContract:true,presentation:83,recognition:79}:p);
+ const available=roster.map(p=>p.personId===client.personId?{...p,ownContract:true,presentation:73,momentum:75}:
+  p.personId===guide.personId?{...p,ownContract:true,presentation:86,recognition:79}:p);
  const plan=(weekIndex:number,eligible=available)=>chooseAiManagedPromo({seed:"51",promotionId:"p",weekIndex,
   matches:card.matches,roster:eligible});
  const weeks=Array.from({length:32},(_,i)=>i);

@@ -355,6 +355,7 @@ test("Global expansion requires a sustained paying audience or a proven televisi
   {id:"small-sellouts",tier:"NATIONAL",weeks:32,attendance:2200,tv:.95,markets:3},
   {id:"one-large-week",tier:"NATIONAL",weeks:1,attendance:8500,tv:2.4,markets:1},
   {id:"large-home-gate",tier:"NATIONAL",weeks:24,attendance:6500,tv:.95,markets:1},
+  {id:"early-broadcast",tier:"NATIONAL",weeks:24,attendance:2200,tv:2.1,markets:1},
   {id:"proven-broadcast",tier:"NATIONAL",weeks:24,attendance:2200,tv:2.1,markets:1},
   {id:"proven-tour",tier:"NATIONAL",weeks:24,attendance:6500,tv:.95,markets:3},
   {id:"existing-global",tier:"GLOBAL",weeks:24,attendance:2200,tv:.95,markets:1},
@@ -371,7 +372,8 @@ test("Global expansion requires a sustained paying audience or a proven televisi
    await tx.query(`UPDATE ppw_promotions SET financial_distress='HEALTHY',media_reach=95,
     home_market_id='market-0',cash=2000000 WHERE world_id=$1`,[world]);
    const rows=companies.flatMap(p=>Array.from({length:p.weeks},(_,i)=>({
-    ...p,week:i+1,show:p.id+"-"+(i+1),market:"market-"+i%p.markets
+    ...p,week:p.id==="proven-broadcast"||p.id==="proven-tour"?i*2+1:i+1,
+    show:p.id+"-"+(i+1),market:"market-"+i%p.markets
    })));
    const payload=[world,JSON.stringify(rows)];
    const booked=`jsonb_to_recordset($2::jsonb) AS x(id text,show text,week integer,market text,attendance integer,tv numeric)`;
@@ -386,14 +388,14 @@ test("Global expansion requires a sustained paying audience or a proven televisi
      x.attendance*40,10000,10000,0,0,20000,x.attendance*40-20000,x.attendance*40-20000,
      4.0,'TV',x.tv,round(x.tv*1687500) FROM ${booked}`,payload);
    const result=await settleAnnualPromotionScale(tx,world,1,52);
-   assert.deepEqual(result,{evaluated:6,changed:2});
+   assert.deepEqual(result,{evaluated:7,changed:2});
    const updated=await tx.query<{promotion_id:string;tier:string}>(`
     SELECT promotion_id,tier FROM ppw_promotions WHERE world_id=$1 ORDER BY promotion_id`,[world]);
    assert.deepEqual(Object.fromEntries(updated.map(x=>[x.promotion_id,x.tier])),{
     "small-sellouts":"NATIONAL","one-large-week":"NATIONAL","large-home-gate":"NATIONAL",
-    "proven-broadcast":"GLOBAL","proven-tour":"GLOBAL","existing-global":"GLOBAL"
+    "early-broadcast":"NATIONAL","proven-broadcast":"GLOBAL","proven-tour":"GLOBAL","existing-global":"GLOBAL"
    });
-   assert.deepEqual(await settleAnnualPromotionScale(tx,world,1,52),{evaluated:6,changed:0});
+   assert.deepEqual(await settleAnnualPromotionScale(tx,world,1,52),{evaluated:7,changed:0});
    assert.deepEqual(await tx.query(`SELECT count(*)::integer AS changes FROM ppw_ledger_events
     WHERE world_id=$1 AND event_type='PROMOTION_TIER_CHANGED'`,[world]),[{changes:2}]);
   });

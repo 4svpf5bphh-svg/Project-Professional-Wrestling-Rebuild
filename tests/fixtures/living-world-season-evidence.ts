@@ -211,7 +211,8 @@ export async function captureFoundationsSeason(pool:TransactionPool,world:string
     beat->'audienceReaction'->>'taste' AS taste,count(*)::integer AS beats,
     sum(jsonb_array_length(coalesce(beat->'audienceReaction'->'performers','[]'::jsonb)))::integer AS performer_reactions
    FROM live GROUP BY 1,2,3,4 ORDER BY 1,2,3,4`,[world]);
-  const managers=await tx.query(`
+  const managers=await tx.query<{promotion_id:string;active_pairs:number;managed_scenes:number;
+   helped:number;hurt:number;typical_impact:string|null}>(`
    WITH pairs AS (SELECT promotion_id,count(*)::integer AS active_pairs
     FROM ppw_character_managers WHERE world_id=$1 GROUP BY 1),
    scenes AS (

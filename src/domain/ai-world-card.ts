@@ -80,14 +80,14 @@ export function chooseAiManagedPromo(input:{seed:string;promotionId:string;weekI
  const matchByPerson=new Map(input.matches.flatMap((match,index)=>match.participants.map(person=>
   [person.personId,{index,contractId:person.contractId}] as const)));
  const cast=input.roster.filter(person=>person.ownContract&&matchByPerson.get(person.personId)?.contractId===person.contractId);
- const guides=cast.filter(guide=>guide.presentation>=71&&guide.recognition>=48)
+ const guides=cast.filter(guide=>guide.presentation>=78&&guide.recognition>=48)
   .sort((a,b)=>(b.presentation+b.matchCraft*.3)-(a.presentation+a.matchCraft*.3)||a.personId.localeCompare(b.personId,"en"));
- const clients=cast.filter(person=>person.presentation<=63&&person.momentum>=43)
+ const clients=cast.filter(person=>person.presentation<=78&&person.momentum>=43)
   .sort((a,b)=>Number(Boolean(b.screenManagerId))-Number(Boolean(a.screenManagerId))||
    b.momentum-a.momentum||a.personId.localeCompare(b.personId,"en"));
  for(const client of clients){
   const guide=guides.find(person=>matchByPerson.get(person.personId)!.index!==matchByPerson.get(client.personId)!.index&&
-   person.presentation-client.presentation>=12&&(client.screenManagerId?client.screenManagerId===person.personId:
+   person.presentation-client.presentation>=10&&(client.screenManagerId?client.screenManagerId===person.personId:
     person.screenManagerId!==client.personId&&(person.managedClients??0)<3));
   if(!guide)continue;
   const scene=buildBookedSegmentPayload({slotId:"ai-managed-promo",position:Math.max(0,input.matches.length-1),

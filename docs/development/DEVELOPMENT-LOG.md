@@ -665,3 +665,8 @@ Parent `c7dd0d9308069165b9006c5608a196277126275e`. Demand discounts repeated pai
 ## 2026-12-04 — Combined reporter and AI manager follow-up
 
 Parent `9d793fd1ce3846dc71644525863f0932a8d01499`. Both matched seasons and the signed cash reconciliation passed. The expanded read-only reporter found no managed AI scenes although signed human pairings worked. The AI now creates occasional managed promos from two eligible performers already contracted and booked that night. It gives priority to programme and incident scenes, reuses an eligible existing pairing and retains the three-client limit. Typecheck and 42 focused cases were run, including the same-cast test and canonical segment support. Recheck the two affected season fixtures. No additional migration.
+
+
+## 2026-12-04 — Integrated verification corrections
+
+Parent `507429e61aeeacf7948069a68e14db91fe65fab9`. The observed synthetic casts had presentation of at least 68, so the first AI client threshold was too restrictive. An available guide now needs presentation of 78 and a ten-point advantage over the booked client. The reporter requires positive certified manager impact in each named candidate fixture. The complete local PostgreSQL pass found two stale assumptions. The tag fixture now independently verifies 4.5 preliminary and 4.75 certified stars and still checks title, injuries and identical retry. The annual fixture spreads genuine broadcast and touring evidence across the season and retains an otherwise strong first-half-only promotion at National. The two affected files passed all six PostgreSQL cases. The adjusted AI set passed all 33 focused cases.
