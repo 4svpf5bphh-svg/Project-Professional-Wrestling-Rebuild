@@ -51,3 +51,20 @@ Vite production outputs measured with Node gzip. The bundled original identity g
 | Home entry CSS | 855,245 / 160,133 | 855,245 / 160,133 |
 
 Card Browser fell by 423,865 raw and 41,230 gzip bytes. The Home entry comparison includes LW1.1 revision freshness. These are bundle sizes. Browser transfer and navigation measurements belong to LW1.4.
+
+
+## LW1.4 matched signed workload
+
+Exact released backend `3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a` and LW1.4 checkpoint. Fresh loopback database per version and size. `PPW_M17_MEASURE_WRITES=1 node scripts/ppw.mjs benchmark world . <2|8|13> <replicate>`, stock synthetic benchmarks, seed 8213, one owner and the remaining AI companies, one published week. Figures in each paired cell are released / LW1.4.
+
+| Companies | Publication requests | Statements | SQL result rows | Encoded SQL result bytes | SQL changed rows | Local publication seconds |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 4 / 4 | 510 / 510 | 544 / 538 | 98,868 / 98,616 | 197 / 197 | 2.02 / 2.83 |
+| 8 | 4 / 4 | 808 / 808 | 2,126 / 2,120 | 461,066 / 460,816 | 701 / 701 | 1.67 / 3.83 |
+| 13 | 4 / 4 | 1,096 / 1,096 | 3,542 / 3,542 | 774,659 / 774,689 | 1,121 / 1,121 | 2.08 / 6.73 |
+
+After statistics fully flushed, physical insert/update/delete totals including identical fixture setup were 168/113/0, 558/437/0 and 883/707/0 on both versions. The early 1.6-second stats sample undercounted five updated rows in two released runs. Signed session opening used two statements instead of three by reusing its owner-scoped unseen Legend count. Business and planner used four each, booking load six, post-publication Home one, Results five and dossier seven. Both runs certified every promotion and recorded providerRequests=0.
+
+The weekly counts match the PC5 evidence's publication-only scope. The independent report's 582/1,000/1,394 statement figures lack the same captured request boundaries, so their difference cannot be attributed to code or to individual queries. Small result-row and byte differences remain in the matched runs. Local times varied under shared runner load and cannot establish WAN performance or Neon bills.
+
+For the signed Chromium route check, run `PPW_M17_BENCHMARK_COMPANIES=8 PPW_M17_BROWSER_REPETITIONS=1 PPW_M17_IDLE_SECONDS=65 node scripts/ppw.mjs benchmark browser . <replicate>` on each build. One matched browser sample per version, 390 × 844. Encoded JS/CSS bytes on cold Home were 49,514/160,133 versus 50,425/156,801. Browser transferred bytes including response overhead were 49,814/160,433 versus 50,725/157,101. Warm Home transferred zero JS/CSS bytes. The first deferred championship route transferred 265,990/4,143 versus 224,765/7,904 JS/CSS bytes and used one request and five statements on either build. Cold and warm Home used one session request each. Roster, Backstage, history return to Roster, Business, Career and Cosmetics used 1/1/0/1/1/1 requests and 2/5/0/4/2/9 statements respectively on both builds. Both 65-second idle runs made zero requests and recorded zero provider requests. The LW1.1 repro separately measures the bounded stale-cache refresh.

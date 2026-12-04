@@ -39,7 +39,6 @@ import "../arena-pulse-creative-v22.css";
 import "../arena-pulse-management-v22.css";
 import "../../../src/ui/choice-dialog.css";
 import "../../../src/ui/legacy-artwork.css";
-import "../../../src/ui/history-v22.css";
 import {managementArtwork} from "../../../src/ui/v22-management-art.js";
 import {closeCinematic,cinematicPreferences,cinematicsEnabled,playCinematic} from "../../../src/ui/cinematic-player.js";
 import {guideStep,renderFirstShowGuide,type FirstShowProgress,type FirstShowStep} from "./first-show-guide.js";

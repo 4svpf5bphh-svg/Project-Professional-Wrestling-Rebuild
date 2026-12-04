@@ -31,6 +31,7 @@ import {mountWorkingConnections,type WorkingConnectionsPort} from "../ui/working
 import type {PersonaDeskPort} from "../ui/persona-desk.js";
 import {activateWorkspaceRoot} from "../ui/workspace-root.js";
 import {cinematicScope} from "../ui/cinematic-player.js";
+import "../ui/history-v22.css";
 type Scope=CardSessionScope;
 function deferredWorkspace<Args extends unknown[],Result>(
  label:string,load:()=>Promise<(root:HTMLElement,...args:Args)=>Result>,
