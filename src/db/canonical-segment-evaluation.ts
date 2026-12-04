@@ -15,6 +15,7 @@ import {validatePostMatchLinks} from "../domain/post-match-links.js";
 import type {SegmentCrowdContext}
  from "../simulation/legacy/segment-crowd.js";
 import {certifiedFinaleDelivered,type ProgrammePayoff} from "../domain/programme-finales.js";
+import {crowdFollowingSql} from "./crowd-following.js";
 export interface CanonicalSegmentScope {
  worldId:string;promotionId:string;showId:string;year:number;week:number;
 }
@@ -126,15 +127,18 @@ export async function readCanonicalSegmentContextsInTransaction(
   }
   const people=await tx.query<{person_id:string;name:string;popularity:number|null;
    presentation:number|null;momentum:number|null;recognition:number|null;alignment:string|null;
-   overness:number|null;gimmick_reception:number|null}>(`
+   overness:number|null;gimmick_reception:number|null;local_following:number}>(`
    SELECT p.person_id,p.name,p.popularity,p.presentation,p.momentum,p.recognition,
     coalesce(a.alignment,p.default_alignment) AS alignment,
     coalesce(p.overness,coalesce(p.popularity,50)*0.55+
-    coalesce(p.momentum,50)*0.45) AS overness,p.gimmick_reception
+    coalesce(p.momentum,50)*0.45) AS overness,p.gimmick_reception,
+    ${crowdFollowingSql("fan","$4")} AS local_following
    FROM ppw_people p LEFT JOIN ppw_promotion_wrestler_alignments a
     ON (a.world_id,a.promotion_id,a.person_id)=(p.world_id,$3,p.person_id)
     AND a.wrestler_approved AND a.approval_receipt_id IS NOT NULL
     AND $4 BETWEEN a.starts_week_index AND a.expires_week_index
+   LEFT JOIN ppw_crowd_following fan ON (fan.world_id,fan.promotion_id,fan.person_id,fan.context)
+    =(p.world_id,$3,p.person_id,'SEGMENT')
    WHERE p.world_id=$1 AND p.person_id=ANY($2::text[])`,
    [scope.worldId,[...allIds],scope.promotionId,(scope.year-1)*52+scope.week-1]);
   if(people.length!==allIds.size)throw new Error("Missing canonical segment performer");
@@ -147,7 +151,8 @@ export async function readCanonicalSegmentContextsInTransaction(
      throw new Error("Missing segment performer scoring context");
     return {personId:id,name:p.name,popularity:p.popularity,
      presentation:p.presentation,momentum:p.momentum,overness:p.overness??50,
-     gimmickReception:p.gimmick_reception??50,recognition:p.recognition??p.popularity,alignment:p.alignment};
+     gimmickReception:p.gimmick_reception??50,recognition:p.recognition??p.popularity,
+     alignment:p.alignment,localFollowing:p.local_following};
    }),
    // Unknown historical heat remains neutral; known active heat and
    // repetition are not silently discarded.

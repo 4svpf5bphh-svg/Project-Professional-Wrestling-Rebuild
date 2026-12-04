@@ -98,15 +98,16 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
   const expectation=flatMainEvent?clamp(memory+stakes+4,2,10):0;
   const connection=talents.length?talents.reduce((sum,p)=>sum+
    (p.currentOverness==null?0:clamp((p.currentOverness-p.popularity)*.045,-2,2))+
-   (p.gimmickReception==null?0:clamp((p.gimmickReception-50)*.025,-1.25,1.25)*beat.story/100)+
-   clamp((p.localFollowing??0)*.3,-1.2,1.2),0)/talents.length:0;
+   (p.gimmickReception==null?0:clamp((p.gimmickReception-50)*.025,-1.25,1.25)*beat.story/100),0)/talents.length:0;
+  const following=performersOnScreen.length?performersOnScreen.reduce((sum,p)=>sum+
+   clamp((p.localFollowing??0)*.3,-1,1),0)/performersOnScreen.length:0;
   const philosophy=profile.philosophy;
   const identity=philosophy?clamp(
    (localProspect?philosophy.homegrown*.015:0)+(profile.home?philosophy.loyalty*.006:0)+
    (featured>=75?philosophy.stars*.008:0)+(beat.title?philosophy.prestige*.012:0)+
    (beat.technical>=65?philosophy.quality*.008:0),0,1.5):0;
-  const investment=round(clamp(beat.crowd*.51+beat.story*.32+memory+stakes+progression+heat+underdog-repetition+connection+identity+(beat.payoff??0),0,100));
-  const crowd=round(clamp(beat.crowd+clamp(fit+stakes+memory+progression-repetition+connection+identity+(beat.payoff??0)+
+  const investment=round(clamp(beat.crowd*.51+beat.story*.32+memory+stakes+progression+heat+underdog-repetition+connection+following+identity+(beat.payoff??0),0,100));
+  const crowd=round(clamp(beat.crowd+clamp(fit+stakes+memory+progression-repetition+connection+following+identity+(beat.payoff??0)+
    (heat+underdog)*.55+pacing-lengthHold-expectation*.36,-10,12),0,100));
   const reason:AudienceReason=beat.payoff?"PROGRAMME_PAYOFF":heat||beat.dirty&&(beat.finishModifier??0)>0?"HEEL_HEAT":underdog?"UNDERDOG":
    fatigue>=3||beat.pacingReason==="HIGH_INTENSITY_STREAK"||lengthHold>=1.5?"TIRED_CROWD":
@@ -115,8 +116,8 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
    beat.title?"STAKE":contrast||beat.pacingReason==="BREATHER"||beat.pacingReason==="PACE_CONTRAST"?
     "PACED_CARD":"STYLE_FIT";
   const performers=performersOnScreen.flatMap((person):PerformerCrowdResponse[]=>{
-   const gotBehind=supported.includes(person);
    const fresh=familiarity<=2.5||beat.progressed;
+   const gotBehind=fresh&&supported.includes(person);
    const landed=crowd>=69&&investment>=54&&(beat.execution??0)>=68;
    const pushed=winners.includes(person)&&(beat.mainEvent||beat.title||beat.intent==="SHOWCASE");
    const established=(person.currentOverness??person.popularity)>=69;
@@ -135,13 +136,13 @@ export function reactToShowCard(profile:AudienceProfile,beats:readonly CrowdBeat
  });
 }
 
-export function performerCrowdNote(kind:PerformerReaction):string{
+export function performerCrowdNote(kind:PerformerReaction,performer?:string):string{
  switch(kind){
-  case "RALLY":return "The crowd rallied behind them in defeat.";
-  case "HEEL_CHEERS":return "The crowd cheered the villain's performance.";
-  case "PUSHBACK":return "The crowd pushed back against the spotlight.";
-  case "COOLING":return "The familiar act is losing the crowd.";
-  case "CONNECTION":return "Their performance won over more of the room.";
+  case "RALLY":return "The crowd rallied behind "+(performer??"them")+" in defeat.";
+  case "HEEL_CHEERS":return "The crowd cheered "+(performer??"the villain")+"'s performance.";
+  case "PUSHBACK":return "The crowd pushed back against the spotlight"+(performer?" on "+performer:"")+".";
+  case "COOLING":return (performer??"The familiar act")+" is losing the crowd.";
+  case "CONNECTION":return (performer?performer+"'s":"Their")+" performance won over more of the room.";
  }
 }
 

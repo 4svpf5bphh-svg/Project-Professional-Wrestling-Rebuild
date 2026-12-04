@@ -17,6 +17,7 @@ import {buildBookedSegmentPayload,type BookedSegmentPayload} from "./segment-boo
 import type {ProgrammePayoff} from "./programme-finales.js";
 export interface AiRosterCandidate extends StaffWrestlerCandidate{
  momentum:number;popularity:number;recognition:number;presentation:number;matchCraft:number;
+ localFollowing?:number;
  careerStage?:string|null;contractExpires?:number;remainingDates?:number|null;appearanceFee?:number;
 }
 export interface AiCardInput{
@@ -62,7 +63,8 @@ export type AiCardResult=
  |{status:"UNFILLED";reason:"NO_ELIGIBLE_PAIR"|"NO_VENUE_OR_DAY"};
 const push=(p:AiRosterCandidate)=>p.momentum*.4+p.popularity*.3+
  p.recognition*.2+p.presentation*.1;
-const rank=(p:AiRosterCandidate)=>p.recognition+p.popularity+p.momentum+p.matchCraft;
+const rank=(p:AiRosterCandidate)=>p.recognition+p.popularity+p.momentum+p.matchCraft+
+ Math.min(9,Math.max(-9,(p.localFollowing??0)*3));
 const key=(a:string,b:string)=>a<b?a+":"+b:b+":"+a;
 const hash=(parts:unknown[])=>createHash("sha256").update(JSON.stringify(parts)).digest("hex");
 const isStat=(x:number)=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=100;

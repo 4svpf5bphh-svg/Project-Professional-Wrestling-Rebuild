@@ -1042,6 +1042,7 @@ jobs:
           node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
           node scripts/ppw.mjs playtest milestone17-world-freshness.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-lw1-mobile" node scripts/ppw.mjs playtest milestone17-mobile-foundations.spec.ts
+          node scripts/ppw.mjs playtest milestone17-living-crowd.spec.ts
           PPW_M8_NO_WINNER_FINISHES=1 node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
           PPW_M8_NO_WINNER_FINISHES=singles node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
           node scripts/ppw.mjs playtest milestone12-recovery.spec.ts

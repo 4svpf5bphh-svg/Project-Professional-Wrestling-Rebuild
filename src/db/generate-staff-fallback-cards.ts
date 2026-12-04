@@ -11,6 +11,7 @@ import {defaults,seriesDue,regularRole} from "../domain/show-calendar.js";
 import {suggestedAnnualPremiumEvents} from "../domain/annual-premium-plan.js";
 import type {StandingTier} from "../domain/annual-promotion-standing.js";
 import {readWorldAiBookingContext} from "./ai-booking-context.js";
+import {crowdFollowingSql} from "./crowd-following.js";
 import {chooseAiTelevisionCard,chooseAiWorldCard,chooseAiTitleChallenger,type AiRosterCandidate,type AiCardMatch,type AiCardInput} from "../domain/ai-world-card.js";
 import {aiPromotionStrategy} from "../domain/ai-promotion-strategy.js";
 import {aiTagPairKey,planAiProgrammeBeat,startAiProgramme,type AiProgramme,type AiProgrammeAngle} from "../domain/ai-programmes.js";
@@ -41,6 +42,7 @@ type SignedCandidate={
   presentation:number|null;match_craft:number|null;
   remaining_dates:number|null;expires_week_index:number;appearance_fee:number;
   person_status:string;career_stage:string|null;
+  local_following:number;
 };
 type Generated={promotionId:string;showId:string;day:number;venueId:string;
   participants:{personId:string;contractId:string}[];
@@ -216,7 +218,8 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
         `SELECT booking.promotion_id,c.person_id,c.contract_id,p.booking_division,
                 p.weekly_service_capacity,p.momentum,p.recognition,p.popularity,
                 p.presentation,p.match_craft,c.remaining_dates,c.expires_week_index,
-                p.status AS person_status,p.career_stage,c.appearance_fee::float8
+                p.status AS person_status,p.career_stage,c.appearance_fee::float8,
+                ${crowdFollowingSql("fan","$3")} AS local_following
            FROM ppw_promotions booking
            JOIN ppw_contracts c ON c.world_id=booking.world_id
             AND (c.promotion_id=booking.promotion_id OR
@@ -227,6 +230,8 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
                 AND affiliation.promotion_id=booking.promotion_id
                 AND affiliation.basis='PARENT_COMPANY')))
            JOIN ppw_people p ON p.world_id=c.world_id AND p.person_id=c.person_id
+           LEFT JOIN ppw_crowd_following fan ON (fan.world_id,fan.promotion_id,fan.person_id,fan.context)
+            =(p.world_id,booking.promotion_id,p.person_id,'MATCH')
           WHERE booking.world_id=$1 AND booking.promotion_id=ANY($2::text[])
             AND c.status='SIGNED' AND c.expires_week_index >= $3
             AND c.start_week_index <= $3
@@ -263,7 +268,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           ranked.push({personId:c.person_id,contractId:c.contract_id,
            bookingDivision:c.booking_division,weeklyCapacity:c.weekly_service_capacity??7,
            momentum:c.momentum!,recognition:c.recognition!,popularity:c.popularity!,
-           presentation:c.presentation!,matchCraft:c.match_craft!,careerStage:c.career_stage,
+           presentation:c.presentation!,matchCraft:c.match_craft!,careerStage:c.career_stage,localFollowing:c.local_following,
            contractExpires:c.expires_week_index,remainingDates:c.remaining_dates,appearanceFee:c.appearance_fee});
           aiRoster.set(c.promotion_id,ranked);
         }

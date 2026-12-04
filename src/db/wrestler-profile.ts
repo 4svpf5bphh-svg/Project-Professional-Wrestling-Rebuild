@@ -1,4 +1,5 @@
 import {bookersNotebookSql} from "./bookers-notebook-sql.js";
+import {crowdFollowingSql} from "./crowd-following.js";
 import {bookingObservation,type NotebookEvidence} from "../domain/bookers-notebook.js";
 import {recordedMarketWeeklyValue} from "../domain/contract-economics.js";
 /** One wrestler, on demand. Never called by directory or booking lists.
@@ -51,6 +52,7 @@ type BookingPromiseContext={id:string;decision:string;status:string;title:string
 type RecentAchievement={showName:string;year:number;week:number;stars:number|null;
  title:string|null;titleChanged:boolean};
 type ProfilePerson=Person&CareerProjectProfile&{
+ match_following:number;segment_following:number;
  notebook:NotebookEvidence[]|null;
  active_programmes:ProgrammeContext[];
  booking_promise:BookingPromiseContext|null;
@@ -97,7 +99,9 @@ const personSql=(includeDossier=false)=>String.raw`
     AND shared.start_week_index<=$4 AND shared.expires_week_index>=$4
    LIMIT 1
   ) AS shared_human
- ${includeDossier?`,programmes.active_programmes, promise.booking_promise,
+ ${includeDossier?`,${crowdFollowingSql("match_fans","$4")} AS match_following,
+  ${crowdFollowingSql("segment_fans","$4")} AS segment_following,
+  programmes.active_programmes, promise.booking_promise,
   achievement.recent_achievement,booker.notebook,${careerProjectProfileFields}`:``}
  FROM ppw_people p
  ${currentWrestlerTitlesJoin}
@@ -161,6 +165,12 @@ const personSql=(includeDossier=false)=>String.raw`
  * and company/date indices bound these reads inside the profile statement.
  * The repertoire mutation uses the shorter identity projection. */
 const dossierContextSql=String.raw`
+ LEFT JOIN ppw_crowd_following match_fans
+  ON (match_fans.world_id,match_fans.promotion_id,match_fans.person_id,match_fans.context)
+   =(p.world_id,$2,p.person_id,'MATCH')
+ LEFT JOIN ppw_crowd_following segment_fans
+  ON (segment_fans.world_id,segment_fans.promotion_id,segment_fans.person_id,segment_fans.context)
+   =(p.world_id,$2,p.person_id,'SEGMENT')
  LEFT JOIN LATERAL (
   SELECT coalesce(jsonb_agg(jsonb_build_object('id',active.programme_id,
    'format',active.programme_format,'title',title.name,'opposition',ARRAY(
@@ -342,6 +352,7 @@ export async function readWrestlerProfile(pool:TransactionPool,s:ProfileScope){
     inRingQuality:p.in_ring_quality,matchCraft:p.match_craft,presentation:p.presentation,careerStage:p.career_stage}),
    popularity:p.popularity,recognition:p.recognition,momentum:p.momentum,
    overness:p.overness,gimmickReception:p.gimmick_reception,
+   crowdFollowing:{matches:p.match_following,segments:p.segment_following},
    morale:p.morale,inRingQuality:p.in_ring_quality,matchCraft:p.match_craft,
    presentation:p.presentation,stamina:p.stamina,safety:p.safety,
    fatigue:p.fatigue,wear:p.wear,alignment:effectiveWrestlerAlignment(auth.seed,p.person_id,p.default_alignment,p.alignment),

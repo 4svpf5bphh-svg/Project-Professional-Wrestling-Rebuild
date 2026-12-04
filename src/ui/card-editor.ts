@@ -188,7 +188,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  let order:string[]=[];
  let roster=new Map<string,{personId:string;contractId:string;name:string|null;
   division:string|null;alignment?:string|null;available:boolean;reason:string;appearanceFee?:number|null;creativeControl?:string|null;
-  popularity?:number|null;recognition?:number|null;
+  popularity?:number|null;recognition?:number|null;localFollowing?:number;
   workingConnections?:AdvisorPerson["workingConnections"]}&Partial<ConditionSnapshot>>();
  let expanded:string|null=null;
  const selectedFinalePayoffs=new Map<string,ProgrammePayoff>();
@@ -612,6 +612,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      available:prior?.available??false,reason:prior?.reason??"BOOKED",
      inRingQuality:p.inRingQuality,matchCraft:p.matchCraft,presentation:p.presentation,
      popularity:p.popularity??prior?.popularity,recognition:p.recognition??prior?.recognition,
+     localFollowing:p.localFollowing??prior?.localFollowing,
      stamina:p.stamina,safety:p.safety,fatigue:p.fatigue,wear:p.wear,
      workingConnections:p.workingConnections??prior?.workingConnections});
    }
@@ -1000,6 +1001,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      reason:existing?.reason??"BOOKED",
      inRingQuality:person.inRingQuality,matchCraft:person.matchCraft,
      popularity:person.popularity??existing?.popularity,recognition:person.recognition??existing?.recognition,
+     localFollowing:person.localFollowing??existing?.localFollowing,
      presentation:person.presentation,stamina:person.stamina,
      safety:person.safety,fatigue:person.fatigue,wear:person.wear});
    }
@@ -1477,7 +1479,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       const stories=new Set([...(savedStories.get(match.slotId)??[]),...(match.programmeId?[match.programmeId]:[])]);
       return {talent:assignedIds(match).flatMap(id=>{
        const person=roster.get(id);
-       return person?.recognition!=null&&person.popularity!=null?[{recognition:person.recognition,popularity:person.popularity}]:[];
+       return person?.recognition!=null&&person.popularity!=null?[{recognition:person.recognition,
+        popularity:person.popularity,localFollowing:person.localFollowing}]:[];
       }),programmeHeat:Math.max(0,...view!.programmes.filter(story=>stories.has(story.programmeId)).map(story=>story.heat??50)),
        titlePrestige:view!.championships.find(title=>title.championshipId===match.championshipId)?.prestige??0};
      }),eventContext.recentPremiumEvents??0):undefined;

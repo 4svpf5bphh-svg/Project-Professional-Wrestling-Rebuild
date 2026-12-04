@@ -1,6 +1,7 @@
 import {creativeAdviceEvidenceSql,creativeAdviceSourcesSql} from "./creative-staff-advice.js";
 import {staffPressureSql,staffPressureEvidenceSql} from "./staff-pressure-sql.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
+import {crowdFollowingSql} from "./crowd-following.js";
 /** Private PPW communications from certified World events and employed staff.
  * Only real World evidence may appear; no random text per page view, Groq call, or
  * materialised weekly message row. One bounded SQL read for the full inbox.
@@ -652,6 +653,22 @@ WITH owner AS MATERIALIZED (
  FROM curveball_window c
  LEFT JOIN ppw_people person ON person.world_id=c.world_id AND person.person_id=c.person_id
  LEFT JOIN ppw_people partner ON partner.world_id=c.world_id AND partner.person_id=c.partner_id
+), crowd_movement AS (
+ SELECT 'STAFF'::text AS kind,
+  'crowd:'||fan.person_id||':'||fan.context||':'||sign(trend.score)||':'||(fan.week_index/6) AS evidence,
+  'arena'::text AS sender_key,
+  CASE WHEN trend.score<0 THEN 'The crowd is losing interest in ' ELSE 'The crowd wants more from ' END||p.name AS subject,
+  CASE WHEN fan.context='MATCH' AND trend.score>0 THEN 'Their recent matches are catching on with this audience. Give them an opponent that can build on it.'
+   WHEN fan.context='MATCH' THEN 'The recent matches are losing the room. Try fresh opposition or move the act away from the main-event spotlight for a week.'
+   WHEN trend.score>0 THEN 'The audience has warmed to their on-screen character. Give their next appearance a clear point to make.'
+   ELSE 'The audience has cooled on their recent segments. Try a different beat or give the act some breathing room.' END AS body,
+  'PROGRAMMES'::text AS action,fan.week_index+1 AS created_week_index,fan.person_id AS target_person_id,
+  'Arena report'::text AS sender_name
+ FROM owner o JOIN ppw_crowd_following fan ON fan.world_id=$1 AND fan.promotion_id=$2
+ JOIN ppw_people p ON (p.world_id,p.person_id)=(fan.world_id,fan.person_id) AND p.status='ACTIVE'
+ CROSS JOIN LATERAL (SELECT ${crowdFollowingSql("fan","o.now")} AS score) trend
+ WHERE fan.week_index BETWEEN greatest(0,o.now-5) AND o.now-1 AND abs(trend.score)>=1.45
+ ORDER BY abs(trend.score) DESC,fan.person_id,fan.context LIMIT 2
 ), ${STORY_REACTION_CTES}, message AS (
  SELECT * FROM network UNION ALL SELECT * FROM content_notice
  UNION ALL SELECT * FROM network_followup UNION ALL SELECT * FROM staff
@@ -667,6 +684,7 @@ WITH owner AS MATERIALIZED (
  UNION ALL SELECT * FROM recruitment_result
  UNION ALL SELECT * FROM story_wrestler UNION ALL SELECT * FROM story_creative
  UNION ALL SELECT * FROM curveball_mail
+ UNION ALL SELECT * FROM crowd_movement
 ), candidate AS (
  SELECT CASE WHEN message.kind='CURVEBALL' THEN substr(message.evidence,11)
   ELSE 'backstage-world:'||md5(message.evidence) END AS id,

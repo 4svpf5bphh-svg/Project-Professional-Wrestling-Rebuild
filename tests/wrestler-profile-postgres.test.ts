@@ -110,6 +110,9 @@ test("one wrestler dossier uses seven bounded SQL reads, preserves rival privacy
   assert.equal(retry.status,"REPLAYED");
   assert.equal((await readWrestlerProfile(db.pool,scope)).worldRevision,3);
   await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_crowd_following(world_id,promotion_id,person_id,context,week_index,carry,support,resistance)
+    VALUES($1,'promotion-0','person-0','MATCH',0,1.8,1.2,0),
+     ($1,'promotion-1','person-0','SEGMENT',0,-2.1,0,-1.2)`,[world]);
    await tx.query(String.raw`
     INSERT INTO ppw_programmes(world_id,promotion_id,programme_id,status,heat,repetition,started_week_index)
     VALUES($1,'promotion-0','local-story','ACTIVE',48,0,0),
@@ -129,6 +132,7 @@ test("one wrestler dossier uses seven bounded SQL reads, preserves rival privacy
           ($1,'other-promise','promotion-1','person-0','CREATIVE',0,'PROMISED','PROMISE_APPEARANCE',0,1)`,[world]);
   });
   const dossier=await readWrestlerProfile(db.pool,scope);
+  assert.deepEqual(dossier.crowdFollowing,{matches:1.8,segments:0},"A rival crowd trend cannot leak into this dossier");
   assert.deepEqual(dossier.activeProgrammes,[{id:"local-story",format:"RIVALRY",opposition:["Wrestler 8"],title:null}]);
   assert.equal(dossier.commitment?.headline,"Promo/angle still to book");
   assert.match(dossier.commitment!.detail,/Y1 W3/);

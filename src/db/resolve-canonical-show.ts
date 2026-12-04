@@ -39,6 +39,7 @@ import {settleCertifiedTalentOvernessInTransaction}
  from "./certified-overness-settlement.js";
 import {settleCertifiedTournamentBouts} from "./tournament-booking.js";
 import {calculateGorillaShow,recordGorillaShow} from "./gorilla-position.js";
+import {settleCrowdFollowing} from "./crowd-following.js";
 export interface ResolveCanonicalShowInput {
  worldId:string;promotionId:string;showId:string;
  year:number;week:number;resolutionId:string;
@@ -203,6 +204,7 @@ export async function resolveCanonicalShow(
     if(launch)change.gimmickDelta=Math.max(-3,Math.min(3.5,change.gimmickDelta+launch));
    }
    await settleCertifiedTalentOvernessInTransaction(tx,input.worldId,changeSet);
+   await settleCrowdFollowing(tx,input,changeSet);
    await settleWorkingPartnerships(tx,{
     ...input,opponents:projection.projections.flatMap(p=>p.tag||p.multi?[]:[{
      matchId:p.slotId,executionQuality:p.score.executionQuality,personIds:p.personIds,

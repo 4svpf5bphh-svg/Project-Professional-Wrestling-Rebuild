@@ -21,6 +21,7 @@ import {isBookableMatchFinish,isNoWinnerMatchFinish,type MatchFinish} from "../s
 import {normalizeMatchStyle,defaultMatchStyleForIntent} from "../simulation/legacy/match-style.js";
 import type {ProgrammePayoff} from "../domain/programme-finales.js";
 import type {AudienceProfile,AudienceTalent} from "../domain/audience-reaction.js";
+import {crowdFollowingSql} from "./crowd-following.js";
 import {readMatchStipulation,permittedStipulationFinishes,stipulationScoringFinish,
  stipulationInjuryRisk,stipulationMinimumMinutes,type MatchStipulation} from "../domain/match-stipulations.js";
 import type {MatchIntent,MatchStyleProfile} from "../simulation/legacy/types.js";
@@ -53,6 +54,7 @@ type PersonRow={
   stamina:number|null;safety:number|null;fatigue:number|null;wear:number|null;
   popularity:number|null;recognition:number|null;momentum:number|null;career_stage:string|null;
   default_alignment:WrestlerAlignment|null;overness:number|null;gimmick_reception:number|null;
+  audience_alignment:WrestlerAlignment|null;local_following:number;
 };
 type ChemistryRow={person_a_id:string;person_b_id:string;
   compatibility:string|number;familiarity:string|number;matches_together:number};
@@ -208,13 +210,20 @@ export async function previewArchivedShowMatchScoresInTransaction(
         THEN 'ACTIVE' ELSE p.status END AS status,
         p.booking_division,p.in_ring_quality,p.match_craft,
         p.presentation,p.stamina,p.safety,p.fatigue,p.wear,
-        p.popularity,p.recognition,p.momentum,p.default_alignment,p.career_stage,p.overness,p.gimmick_reception
+        p.popularity,p.recognition,p.momentum,p.default_alignment,p.career_stage,p.overness,p.gimmick_reception,
+        coalesce(a.alignment,p.default_alignment) AS audience_alignment,
+        ${crowdFollowingSql("fan","$3")} AS local_following
         ${includeMatchBeats?",p.name,p.portable_gimmick_id,identity.persona":""}
         FROM ppw_people p
+        LEFT JOIN ppw_crowd_following fan ON (fan.world_id,fan.promotion_id,fan.person_id,fan.context)
+         =(p.world_id,$4,p.person_id,'MATCH')
+        LEFT JOIN ppw_promotion_wrestler_alignments a ON (a.world_id,a.promotion_id,a.person_id)
+         =(p.world_id,$4,p.person_id) AND a.wrestler_approved AND a.approval_receipt_id IS NOT NULL
+         AND $3 BETWEEN a.starts_week_index AND a.expires_week_index
         ${includeMatchBeats?`LEFT JOIN ppw_portable_personas identity
           ON identity.world_id=p.world_id AND identity.person_id=p.person_id`:""}
         WHERE p.world_id=$1 AND p.person_id=ANY($2::text[])`,
-      [input.worldId,allPeople,(show.year-1)*52+show.week-1],
+      [input.worldId,allPeople,(show.year-1)*52+show.week-1,input.promotionId],
     );
     if(persons.filter(p=>appearances.has(p.person_id)).length!==appearances.size)
       throw new Error("Scoring wrestler not found in World");
@@ -804,8 +813,8 @@ export async function previewArchivedShowMatchScoresInTransaction(
      const talent:AudienceTalent[]=layout.participants.map(({personId:id})=>{
       const p=interfererProfiles.get(id)!;
       return {id,popularity:p.popularity!,recognition:p.recognition!,
-       stage:p.career_stage,alignment:baseAlignments.get(id)??null,
-       currentOverness:p.overness,gimmickReception:p.gimmick_reception};
+       stage:p.career_stage,alignment:p.audience_alignment,
+       currentOverness:p.overness,gimmickReception:p.gimmick_reception,localFollowing:p.local_following};
      });
      const stipulation=projections[i]!.stipulation;
      return {slotId:match.matchId,technical:style.technical,

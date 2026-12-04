@@ -7,6 +7,7 @@ import {withWorldTransaction} from "../src/db/transaction.js";
 import {deriveCertifiedOvernessChanges,type CertifiedOvernessMatch} from "../src/domain/certified-overness.js";
 import {settleCertifiedTalentOvernessInTransaction}
  from "../src/db/certified-overness-settlement.js";
+import {crowdFollowingSql,settleCrowdFollowing} from "../src/db/crowd-following.js";
 const url=process.env.PPW_NEON_TEST_URL;
 test("certified match+promo changes two present wrestlers in one atomic SQL write, not an off-screen target",{
  skip:!url?"Disposable PostgreSQL required":false},async()=>{
@@ -55,6 +56,48 @@ test("certified match+promo changes two present wrestlers in one atomic SQL writ
    SELECT person_id,overness,gimmick_reception FROM ppw_people
    WHERE world_id=$1 ORDER BY person_id`,[world]));
   assert.deepEqual(check,after,"Missing wrestler must roll back every partial overness award");
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("DELETE FROM ppw_people WHERE world_id=$1",[world]);
+   await tx.query("DELETE FROM ppw_promotions WHERE world_id=$1",[world]);
+   await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[world]);
+  }).finally(()=>db.close());
+ }
+});
+
+test("certified crowd following accumulates across weeks, stays with the audience and decays on quiet weeks",{
+ skip:!url?"Disposable PostgreSQL required":false},async()=>{
+ const world="crowd-following-"+randomUUID(),db=postgresPool(url!,3);
+ const scope={worldId:world,promotionId:"home",year:1,week:1};
+ const match:CertifiedOvernessMatch={slotId:"main",personIds:["face","heel"],winnerIds:["heel"],
+  crowdResponse:76,ratingStars:3.75,audienceReaction:{taste:"STORIES",reason:"UNDERDOG",investment:67,
+   performers:[{personId:"face",kind:"RALLY"}]}};
+ const evidence=deriveCertifiedOvernessChanges([match],[]);
+ const settle=(week:number)=>withWorldTransaction(db.pool,tx=>settleCrowdFollowing(tx,{...scope,week},evidence));
+ const read=async (weekIndex:number)=>withWorldTransaction(db.pool,tx=>tx.query<{
+  promotion_id:string;score:number;support:number;resistance:number;
+ }>(`SELECT f.promotion_id,${crowdFollowingSql("f","$2::integer")} AS score,f.support,f.resistance
+   FROM ppw_crowd_following f WHERE f.world_id=$1 AND f.person_id='face'`,[world,weekIndex]));
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:world,name:"Crowd following",seed:15,rulesetVersion:"test"});
+   await addPromotion(tx,world,{id:"home",name:"Home",tier:"LOCAL"});
+   await addPromotion(tx,world,{id:"rival",name:"Rival",tier:"LOCAL"});
+   await tx.query("INSERT INTO ppw_people(world_id,person_id,name) VALUES($1,'face','Face'),($1,'heel','Heel')",[world]);
+  });
+  await settle(1);
+  const [first]=await read(1);
+  await settle(1);
+  assert.deepEqual(await read(1),[first],"Another show in the same week gives no repeated boost");
+  assert.equal((await read(0))[0]!.score,0,"Current-week results cannot affect another show in that week");
+  await settle(2);
+  assert.deepEqual(await read(1),[first],"The TV result leaves prior-week demand intact for PPV");
+  const after=await read(2);
+  assert.ok(after[0]!.score>=1.45);
+  assert.deepEqual(after.map(x=>x.promotion_id),["home"]);
+  assert.ok((await read(10))[0]!.score<.3,"Quiet weeks cool demand without writing state");
+  await assert.rejects(settle(1),/newer certified week/);
+  assert.deepEqual(await read(2),after);
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    await tx.query("DELETE FROM ppw_people WHERE world_id=$1",[world]);

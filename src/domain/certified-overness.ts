@@ -22,6 +22,7 @@ export interface CertifiedOvernessAngle{
 export interface EarnedOvernessChange{
  personId:string;overnessDelta:number;gimmickDelta:number;
  standout:number;staleCooling:number;
+ following?:Partial<Record<"MATCH"|"SEGMENT",{support:number;resistance:number}>>;
 }
 const clamp=(v:number,low:number,high:number)=>Math.max(low,Math.min(high,v));
 const round2=(v:number)=>Math.round(v*100)/100;
@@ -32,6 +33,9 @@ const validIds=(ids:readonly string[],limit:number)=>Array.isArray(ids)&&
 const connectionChange:Record<PerformerReaction,number>={
  RALLY:.8,HEEL_CHEERS:.55,PUSHBACK:-1.35,COOLING:-.65,CONNECTION:.4,
 };
+const followingChange:Record<PerformerReaction,number>={
+ RALLY:1.2,HEEL_CHEERS:1.05,PUSHBACK:-1.2,COOLING:-1,CONNECTION:.85,
+};
 export function deriveCertifiedOvernessChanges(
  matches:readonly CertifiedOvernessMatch[],
  angles:readonly CertifiedOvernessAngle[],
@@ -40,6 +44,7 @@ export function deriveCertifiedOvernessChanges(
  const seen=new Set<string>();
  const totals=new Map<string,{
   best:number;worst:number;standout:number;stale:number;bestCharacter:number;worstCharacter:number;
+  following?:EarnedOvernessChange["following"];
  }>();
  const earn=(id:string,overness:number,gimmick:number,
   beat:CertifiedOvernessMatch|CertifiedOvernessAngle,exposure=1)=>{
@@ -47,6 +52,14 @@ export function deriveCertifiedOvernessChanges(
   const audience=beat.audienceReaction;
   const signal=audience?.performers?.find(p=>p.personId===id)?.kind;
   const adjustment=signal?connectionChange[signal]*exposure:0;
+  if(signal){
+   const context="personIds" in beat?"MATCH":"SEGMENT";
+   const following=s.following??={};
+   const band=following[context]??={support:0,resistance:0};
+   const strength=followingChange[signal]*exposure;
+   band.support=Math.max(band.support,strength);
+   band.resistance=Math.min(band.resistance,strength);
+  }
   s.best=Math.max(s.best,overness+adjustment);
   s.worst=Math.min(s.worst,overness+adjustment);
   s.bestCharacter=Math.max(s.bestCharacter,gimmick+adjustment*.45);
@@ -110,6 +123,7 @@ export function deriveCertifiedOvernessChanges(
   return {personId,
    overnessDelta:round2(clamp(s.best+s.worst,-3.5,3.5)),
    gimmickDelta:round2(clamp(s.bestCharacter+s.worstCharacter,-3,3.5)),
-   standout:round2(s.standout),staleCooling:round2(s.stale)};
+   standout:round2(s.standout),staleCooling:round2(s.stale),
+   ...(s.following?{following:s.following}:{})};
  });
 }

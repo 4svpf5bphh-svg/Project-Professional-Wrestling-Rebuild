@@ -356,6 +356,13 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    for(const [label,value] of [["Popularity",view.popularity],["Recognition",view.recognition],["Momentum",view.momentum]] as const){const line=el("div","ppw-v22-dossier-stat");line.append(el("span","",label),el("strong","",fmt(value)+(label!=="Momentum"&&value!=null?"/100":"")));if(label!=="Momentum"&&value!=null){const track=el("span","ppw-v22-dossier-meter");const fill=el("i");fill.style.width=Math.max(0,Math.min(100,value))+"%";track.append(fill);line.append(track);}detail.append(line);}
    detail.append(el("small","",report));
    panel.append(gauge,detail);audience.append(panel);
+   const {matches=0,segments=0}=view.crowdFollowing??{};
+   if(Math.abs(matches)>=1.45)audience.append(el("p","ppw-profile-info",matches>0?
+    "Your crowd wants to see more of them in the ring.":
+    "Your crowd is cooling on their matches. Try fresh opposition or a different spot."));
+   if(Math.abs(segments)>=1.45)audience.append(el("p","ppw-profile-info",segments>0?
+    "Your crowd is responding to their character work.":
+    "Their character work is losing your crowd. Change the presentation or give the act a break."));
    if(view.momentum!=null)audience.append(el("p","ppw-profile-info",view.momentum>=70?
     "Recent form is giving this run some momentum.":view.momentum<45?
     "Recent form has cooled. Give the next appearance a clear purpose.":"Recent form is steady."));

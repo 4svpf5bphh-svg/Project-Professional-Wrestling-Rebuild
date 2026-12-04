@@ -9,6 +9,7 @@ import {authoredPersonaForPerson} from "../domain/generated-prospect-identity.js
 import {originalGeneratedProspect,prospectRingNameChoices} from "../domain/generated-prospect.js";
 import {publishRetiredStaffCandidates} from "./retired-staff-succession.js";
 import {DeterministicRng,deterministicSeedFromText} from "../simulation/legacy/rng.js";
+import {crowdMomentumSql} from "./crowd-following.js";
 type Row={person_id:string;name:string;status:CareerStatus;career_stage:CareerStage|null;
  biological_age:number|null;career_experience:number|null;
  development_aptitude:number|null;wear:number|null;
@@ -77,7 +78,8 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
  const saved:{
   person_id:string;before_age:number;age:number;experience:number;
   career_stage:CareerStage;ring:number;craft:number;safety:number;
-  stamina:number;presentation:number;recognition_boost?:number;retire:boolean;from_stage:CareerStage
+  stamina:number;presentation:number;recognition_boost?:number;
+  retire:boolean;from_stage:CareerStage
  }[]=[];
  let missingOriginal=0;
  for(const p of people){
@@ -115,13 +117,19 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
  }
  if(saved.length){
   const updated=await tx.query<{count:number}>(`
-   WITH changed AS (
+   WITH movement AS (
+    SELECT fan.person_id,greatest(0,max(${crowdMomentumSql("fan")}))+
+     least(0,min(${crowdMomentumSql("fan")})) AS momentum
+    FROM ppw_crowd_following fan WHERE fan.world_id=$1 AND fan.week_index=$3 GROUP BY fan.person_id
+   ), changed AS (
    UPDATE ppw_people p SET biological_age=x.age,
     career_experience=x.experience,career_stage=x.career_stage,
     in_ring_quality=x.ring,match_craft=x.craft,safety=x.safety,
     stamina=x.stamina,presentation=x.presentation,
     recognition=CASE WHEN x.recognition_boost IS NULL THEN p.recognition
      ELSE least(100,p.recognition+x.recognition_boost) END,
+    momentum=CASE WHEN m.momentum IS NULL OR p.momentum IS NULL THEN p.momentum
+     ELSE greatest(0,least(100,p.momentum+m.momentum)) END,
     status=CASE WHEN x.retire THEN 'RETIRED' ELSE p.status END,
     fatigue=CASE WHEN x.retire THEN 0 ELSE p.fatigue END
    FROM jsonb_to_recordset($2::jsonb) x(
@@ -129,11 +137,12 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
     experience double precision,career_stage text,ring double precision,
     craft double precision,safety double precision,stamina double precision,
     presentation double precision,recognition_boost double precision,retire boolean)
+   LEFT JOIN movement m ON m.person_id=x.person_id
    WHERE p.world_id=$1 AND p.person_id=x.person_id
     AND p.status<>'RETIRED' AND p.biological_age=x.before_age
    RETURNING 1)
    SELECT count(*)::integer AS count FROM changed`,
-   [worldId,JSON.stringify(saved.map(({from_stage,...change})=>change))]);
+   [worldId,JSON.stringify(saved.map(({from_stage,...change})=>change)),weekIndex]);
   if(updated[0]?.count!==saved.length)throw new Error("Career baseline changed during World settlement");
   const stage=saved.filter(x=>x.from_stage!==x.career_stage);
   if(stage.length)await tx.query(`
