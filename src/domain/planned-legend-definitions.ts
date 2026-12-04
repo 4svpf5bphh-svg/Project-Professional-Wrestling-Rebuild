@@ -9,6 +9,20 @@ import {approvedPrimeLegend} from "./approved-legend-prime-profiles.js";
 import type {LegendDefinition,LegendMetric,LegendVisibility}
  from "./legends-catalogue.js";
 
+// Separate from the reviewed release. The card and portrait require owner approval before activation.
+export const PLANNED_BOBBY_HEENAN={
+ id:"bobby-heenan",name:"Bobby Heenan",tier:"IMMORTAL",division:"MEN",
+ tradition:"American wrestling management",era:"1980s–1990s",visibility:"SECRET",
+ clue:"The loudest reaction in the building belongs to someone who never had to take the fall.",
+ achievement:"175 completed angles with at least 88 crowd response",
+ hints:["Look outside the ring for someone who could make the whole arena react.",
+  "Completed angles with at least 88 crowd response build toward this debut."],
+ metric:"HOT_ANGLES",target:175,cardAsset:null,status:"PLANNED",
+ roster:[{name:"Bobby Heenan",division:null,managerOnly:true,managerSkill:98,
+  age:40,gimmickId:"OPPORTUNIST",alignment:"HEEL",recognition:96,popularity:91,
+  ring:0,craft:0,presentation:98,stamina:75,safety:85}]
+} as const satisfies LegendDefinition;
+
 const prose:readonly (readonly [string,string,string,string])[]=[
  ["Shane Douglas","ECW franchise wrestling","1990s","A franchise turns a shortcut into a revolution."],
  ["Tommy Dreamer","ECW hardcore wrestling","1990s–2000s","No wound is deep enough to keep the heart of extreme from returning."],

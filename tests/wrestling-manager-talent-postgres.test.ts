@@ -3,11 +3,49 @@ import test from "node:test";
 import {randomUUID} from "node:crypto";
 import {originalEmergencyAcceptance,recruitStrategicAiRosters} from "../src/db/living-world-promotions.js";
 import {postgresPool,withSqlClient} from "../src/db/postgres.js";
+import {settleCertifiedWorldLegends} from "../src/db/legends-settlement.js";
+import {withWorldTransaction} from "../src/db/transaction.js";
 import {seedMilestone8World,promotionId,rivalPromotionId} from "./fixtures/milestone8-local-world.js";
 import {chooseAiManagedPromo,type AiRosterCandidate} from "../src/domain/ai-world-card.js";
+import {paceLegendForOneWorld} from "../src/domain/legend-progression.js";
+import {PLANNED_BOBBY_HEENAN} from "../src/domain/planned-legend-definitions.js";
 import {deterministicSeedFromText} from "../src/simulation/legacy/rng.js";
 
 const database=process.env.PPW_NEON_TEST_URL;
+test("the planned Immortal manager stays absent until a released definition reaches certified evidence",{
+ skip:!database?"Requires disposable PostgreSQL":false
+},async()=>{
+ const db=postgresPool(database!,3),world="manager-legend-"+randomUUID();
+ const planned=paceLegendForOneWorld(PLANNED_BOBBY_HEENAN);
+ const released={...planned,status:"ACTIVE" as const};
+ try{
+  await seedMilestone8World(db.pool,world);
+  await withSqlClient(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_week_resolution_seals(world_id,year,week,certified_promotions)
+    VALUES($1,3,1,1),($1,3,2,1),($1,3,5,1)`,[world]);
+   await tx.query(`INSERT INTO ppw_world_news_weeks(world_id,year,week)
+    VALUES($1,3,1),($1,3,2),($1,3,5)`,[world]);
+   await tx.query("INSERT INTO ppw_legend_metrics(world_id,metric,value) VALUES($1,'HOT_ANGLES',$2)",
+    [world,planned.target!-1]);
+  });
+  const settle=(week:number)=>withWorldTransaction(db.pool,tx=>
+   settleCertifiedWorldLegends(tx,world,3,week,[released]));
+  assert.deepEqual((await settle(1)).unlocked,[]);
+  await withSqlClient(db.pool,tx=>tx.query(
+   "UPDATE ppw_legend_metrics SET value=$2 WHERE world_id=$1 AND metric='HOT_ANGLES'",[world,planned.target]));
+  assert.ok(!(await withWorldTransaction(db.pool,tx=>settleCertifiedWorldLegends(tx,world,3,2)))
+   .unlocked.includes(planned.id));
+  const arrivals=()=>withSqlClient(db.pool,tx=>tx.query(`SELECT p.booking_division,p.manager_only,
+   p.wrestling_manager_skill,persona.persona->'signatureMoves' AS moves
+   FROM ppw_people p JOIN ppw_portable_personas persona USING(world_id,person_id)
+   WHERE p.world_id=$1 AND p.person_id='legend:bobby-heenan:0'`,[world]));
+  assert.deepEqual(await arrivals(),[]);
+  assert.deepEqual((await settle(5)).unlocked,[planned.id]);
+  assert.deepEqual(await arrivals(),[{booking_division:null,manager_only:true,wrestling_manager_skill:98,moves:[]}]);
+  assert.deepEqual(await settle(5),{processed:false,unlocked:[]});
+ }finally{await db.close();}
+});
+
 test("a seeded manager preserves original identities and only fills a funded AI screen need",{
  skip:!database?"Requires disposable PostgreSQL":false
 },async()=>{

@@ -63,13 +63,15 @@ export function computeCertifiedLegendMatchMetrics(
  return metric;
 }
 function moves(p:PrimeLegend){
+ if(p.managerOnly)return validatePortablePersona({personaName:p.name,gimmickId:p.gimmickId,
+  primaryStyle:null,secondaryStyle:null,signatureMoves:[],finishingMoves:[],source:"CURATED"},p.name);
  const category=p.style==="POWERHOUSE"?"POWER":
   p.style==="LUCHA"?"AERIAL":p.style==="TECHNICAL"?"GRAPPLE":
   p.style==="SUBMISSION"?"SUBMISSION":p.style==="STRIKER"?"STRIKE":"OTHER";
  return validatePortablePersona({
-  personaName:p.name,gimmickId:p.gimmickId,primaryStyle:p.managerOnly?null:p.style,
-  secondaryStyle:null,signatureMoves:p.managerOnly?[]:[{name:p.signature,category,source:"VERIFIED"}],
-  finishingMoves:p.managerOnly?[]:[{name:p.finisher,category,source:"VERIFIED"}],source:"CURATED"
+  personaName:p.name,gimmickId:p.gimmickId,primaryStyle:p.style,
+  secondaryStyle:null,signatureMoves:[{name:p.signature,category,source:"VERIFIED"}],
+  finishingMoves:[{name:p.finisher,category,source:"VERIFIED"}],source:"CURATED"
  },p.name);
 }
 const priorities={money:65,role:75,prestige:70,schedule:50,loyalty:55,exposure:60};
@@ -212,7 +214,7 @@ export async function settleCertifiedWorldLegends(
    id:"legend:"+legend.id+":"+i,
    name:p.name,age:p.age,ring:p.ring,craft:p.craft,
    recognition:p.recognition,popularity:p.popularity,presentation:p.presentation,
-   stamina:p.stamina,safety:p.safety,division:p.managerOnly?null:p.division,alignment:p.alignment,
+   stamina:p.stamina,safety:p.safety,division:p.division,alignment:p.alignment,
    manager_only:p.managerOnly===true,manager_skill:p.managerSkill??null,
    gimmick:p.gimmickId,persona:moves(p),priorities
   }));

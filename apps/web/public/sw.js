@@ -1,14 +1,15 @@
 /* Static install shell only: never cache authenticated requests or World data. */
 // Asset names are stable across Legends artwork upgrades; rotate the shell
 // cache with each curated art replacement so old portraits are never served.
-const CACHE="ppw-static-shell-v10";
-const CORE=["/offline.html","/icon.svg","/icon-192.png","/icon-512.png",
+const CACHE="ppw-static-shell-v11";
+const CORE=["/offline.html","/icon.svg","/icon-192.png","/icon-512.png","/icon-maskable.png",
  "/apple-touch-icon.png","/manifest.webmanifest","/branding/ppw-intro-stage.webp",
  "/branding/news-official-crisp.webp","/branding/news-dirt-crisp.webp",
  "/branding/ppw-showcase-hero.webp","/branding/ppw-showcase-header.webp",
  "/branding/ppw-showcase-badge.webp",
  "/branding/news-official.webp","/branding/news-dirt.webp",
- "/branding/award-match.webp","/branding/award-angle.webp"];
+ "/branding/award-match.webp","/branding/award-angle.webp",
+ "/branding/arena-pulse/weekly-match.webp","/branding/arena-pulse/weekly-angle.webp"];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)));
  self.skipWaiting();

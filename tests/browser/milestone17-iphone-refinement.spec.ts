@@ -502,6 +502,7 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await go("news");
    await expect(page.locator(".ppw-news-unopened").filter({hasText:"Ascension"})).toBeVisible();
    await expect(page.getByText("Four contenders fight for the spotlight")).toHaveCount(0);
+   await expect(page.locator(".ppw-news-poster")).toHaveCount(0);
    await go("results");
    const ascension=page.getByRole("button",{name:/Ascension.*Read ringside report/i});
    await expect(ascension.locator(".ppw-archive-score")).toHaveCount(0);
@@ -560,6 +561,15 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await expect(recap.getByRole("button",{name:"Open show The Lottery"})).toBeVisible();
    await go("news");
    await expect(page.getByText("Four contenders fight for the spotlight")).toBeVisible();
+   for(const [kind,label] of [["match","Match of the Week"],["angle","Angle of the Week"]] as const){
+    const award=page.locator(`.ppw-news-poster[data-kind=${kind}]`);
+    await expect(award).toContainText(new RegExp(label,"i"));
+    const image=award.locator(`img[src="/branding/arena-pulse/weekly-${kind}.webp"]`);
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(()=>image.evaluate(node=>(node as HTMLImageElement).naturalWidth)).toBe(1440);
+    await expect(award.getByRole("button",{name:"Read completed show"})).toBeVisible();
+    await capture(`weekly-${kind}`,award);
+   }
   }finally{await host.close();}
  }finally{await db.close();}
 });

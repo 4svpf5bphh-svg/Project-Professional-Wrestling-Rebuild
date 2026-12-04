@@ -375,7 +375,24 @@ Company Standing shares rating, attendance, certified date and repeat-market fil
 
 ## D1 manager recruitment and appearance accounting
 
-Migration 0219 keeps 643 original wrestlers and their 478 starting contracts. Two dedicated in-game managers enter as unsigned talent. The signed World verified ordinary salary and the exact 5,000 appearance fee with one date for two scenes on one show, on the existing fee ledger. The focused market keeps two SQL statements within its 18,080-byte ceiling. AI scouting uses the existing recruitment window, affordability and protected unsigned talent pool. See the [D1 evidence](iphone-refinement/d1/EVIDENCE.md). The matched original-Genesis 52-week run is in progress.
+Migration 0219 keeps 643 original wrestlers and their 478 starting contracts. Two dedicated in-game managers enter as unsigned talent. The signed World verified ordinary salary and the exact 5,000 appearance fee with one date for two scenes on one show, on the existing fee ledger. The focused market keeps two SQL statements within its 18,080-byte ceiling. AI scouting uses the existing recruitment window, affordability and protected unsigned talent pool. See the [D1 evidence](iphone-refinement/d1/EVIDENCE.md).
+
+### D1 matched authentic season
+
+Used the same original-main `world-20261019` Genesis export and seed `20261019` on separate populated disposable databases. Baseline `2a99b9c48df8ee9f73209547981a011d0e0eecfd` and manager candidate `02a4cf93a687c169e2dd4cc9c16a9c3b491490d2` both passed `PPW_BALANCE_SEED=20261019 PPW_BALANCE_WEEKS=52 PPW_BALANCE_GENESIS=<original export> tsx --test tests/phase17-certified-three-year-world-postgres.test.ts`. The historically named test ran one season, certifying all 52 weeks. Both recorded zero provider requests.
+
+| Year-end measure | Baseline | Candidate |
+|---|---:|---:|
+| Healthy promotions | 13 | 13 |
+| Certified shows (TV / PPV) | 121 (99 / 22) | 121 (99 / 22) |
+| Cash / debt | $280,905,211 / $0 | $280,322,566 / $0 |
+| Show costs | $23,234,229 | $23,242,718 |
+| Appearance fees reconciled | $4,620,650 | $4,629,121 |
+| PPV buys | 2,010,480 | 2,003,360 |
+| Active people / total contracts | 653 / 488 | 655 / 488 |
+| Generated prospects / retirements / debuted Legends | 2 / 5 / 13 | 2 / 5 / 13 |
+
+Sampled weeks 1, 13 and 52 kept the same 1,570 / 1,516 / 650 SQL statements. Candidate SQL result bytes grew by 0.71%, 0.63% and 0.89% respectively. Dedicated manager recruitment itself is covered by the focused AI scenario, and the signed appearance scenario verifies the charge against the certified show ledger.
 
 ### D1 one-publication workload
 

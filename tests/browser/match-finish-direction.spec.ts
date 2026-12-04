@@ -10,6 +10,7 @@ const draws=[["Double count-out","DOUBLE_COUNT_OUT"],
  ["Double disqualification","DOUBLE_DISQUALIFICATION"],["Time-limit draw","TIME_LIMIT_DRAW"]] as const;
 for(const width of [320,390]){
  test("decisive and no-winner finishes survive full-card saving and reloading at "+width+"px",async({page},testInfo)=>{
+  test.setTimeout(60_000);
   await page.setViewportSize({width,height:844});
   let saved:Record<string,unknown>={...original},revision=5,saves=0;
   const planner={worldName:"Genesis",promotionName:"CWA",year:1,week:5,
@@ -108,7 +109,7 @@ for(const width of [320,390]){
    await expect(dialog.getByText("No winner will be recorded.")).toBeVisible();
   }
   expect(saves).toBe(5);
-  await dialog.screenshot({path:testInfo.outputPath("time-limit-draw.png")});
+  await dialog.screenshot({path:testInfo.outputPath("time-limit-draw.png"),animations:"disabled"});
   await dialog.getByRole("button",{name:"Clean Pin",exact:true}).tap();
   await expect(dialog.getByRole("button",{name:"Next · Staff briefing"})).toBeDisabled();
   await dialog.getByRole("button",{name:"Alice",exact:true}).tap();

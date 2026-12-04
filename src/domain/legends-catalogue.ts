@@ -11,13 +11,19 @@ export type LegendMetric="CLASSICS"|"HOT_ANGLES"|"DIRTY_FINISHES"|"MASTERPIECES"
  "MAIN_EVENT_CLASSICS"|"FIVE_STARS"|"STIPULATED_CLASSICS";
 export type LegendDivision="MEN"|"WOMEN";
 export type LegendVisibility="KNOWN"|"CLUED"|"SECRET";
-export interface PrimeLegend {
- name:string;division:LegendDivision;age:number;style:string;gimmickId:string;
- alignment:"FACE"|"HEEL"|"TWEENER";signature:string;finisher:string;
+interface PrimeLegendProfile {
+ name:string;age:number;gimmickId:string;alignment:"FACE"|"HEEL"|"TWEENER";
  recognition:number;popularity:number;ring:number;craft:number;presentation:number;
  stamina:number;safety:number;
- managerOnly?:true;managerSkill?:number;
 }
+export interface PrimeWrestlerLegend extends PrimeLegendProfile {
+ division:LegendDivision;style:string;signature:string;finisher:string;
+ managerOnly?:false;managerSkill?:number;
+}
+interface PrimeManagerLegend extends PrimeLegendProfile {
+ division:null;managerOnly:true;managerSkill:number;
+}
+export type PrimeLegend=PrimeWrestlerLegend|PrimeManagerLegend;
 export interface LegendDefinition {
  id:string;name:string;tier:LegendTier;division:LegendDivision;
  tradition:string;era:string;visibility:LegendVisibility;

@@ -763,9 +763,8 @@ html[data-ppw-screen=broadcasts] body #game>.ppw-workspace.ppw-industry{padding:
 .ppw-industry-era-history{grid-column:1/-1}
 .ppw-industry-era-history summary{min-height:44px;padding:9px;box-sizing:border-box}
 #game .ppw-industry-head[data-world-view=standings] .ppw-industry-relations-link{display:block;margin:8px 0 0 auto}
-#game .ppw-news-poster .ppw-legacy-artwork{object-position:center 38%}
-#game .ppw-news-poster[data-kind=angle] .ppw-legacy-artwork{object-position:center 25%}
-#game .ppw-news-poster::after{background:linear-gradient(90deg,#071827f7,#071827d9 55%,#07182750),linear-gradient(0deg,#071827ec,transparent)}
+#game .ppw-news-poster.ppw-legacy-art-surface .ppw-legacy-artwork{object-position:80% center}
+#game .ppw-news-poster.ppw-legacy-art-surface::after{background:linear-gradient(90deg,#071827f7,#071827d9 51%,#07182718),linear-gradient(0deg,#071827e6,transparent 70%)}
 @media(max-width:460px){
  #game .ppw-v22-world-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
  #game .ppw-v22-world-tabs>a{grid-column:span 2}

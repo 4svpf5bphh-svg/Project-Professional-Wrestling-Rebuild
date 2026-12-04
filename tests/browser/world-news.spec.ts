@@ -81,14 +81,14 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
  await expect(officialMark).toBeVisible();
  await expect(officialMark).toHaveAttribute("src","/branding/arena-pulse/wire.webp");
  await expect.poll(()=>officialMark.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThanOrEqual(760);
- for(const [kind,source] of [["match","home-arena"],["angle","backstage"]]){
+ for(const kind of ["match","angle"]){
   const poster=page.locator('.ppw-news-poster[data-kind="'+kind+'"]');
   const art=poster.locator("img.ppw-legacy-artwork");
   await expect(art).toHaveCount(1);
-  await expect(art).toHaveAttribute("src","/branding/arena-pulse/"+source+".webp");
+  await expect(art).toHaveAttribute("src","/branding/arena-pulse/weekly-"+kind+".webp");
   await art.scrollIntoViewIfNeeded();
   await expect(art).toBeVisible();
-  await expect.poll(()=>art.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(()=>art.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBe(1440);
   await expect(art).toHaveCSS("object-fit","cover");
   await expect(poster).not.toHaveCSS("background-image",/award-(match|angle)\.webp/);
  }

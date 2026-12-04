@@ -77,13 +77,28 @@ assert.equal(taz.portraits[0].sha256,
 assert.ok(existsSync("dist/web/assets/legends/undertaker-immortal-card.webp"),
  "The original Undertaker pilot must remain intact");
 const sw=readFileSync("dist/web/sw.js","utf8");
-assert.match(sw,/ppw-static-shell-v10/);
-for(const file of ["apple-touch-icon.png","icon-192.png","icon-512.png"]){
+assert.match(sw,/ppw-static-shell-v11/);
+const install=JSON.parse(readFileSync("dist/web/manifest.webmanifest","utf8"));
+assert.equal(install.start_url,"/");
+assert.equal(install.scope,"/");
+assert.equal(install.display,"standalone");
+let iconBytes=0;
+for(const [file,size,purpose] of [["apple-touch-icon.png",180,null],
+ ["icon-192.png",192,"any"],["icon-512.png",512,"any"],["icon-maskable.png",512,"maskable"]]){
  const bytes=readFileSync("dist/web/"+file);
  assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a",
   "The iPhone install must use a real PNG, not a generic P/icon fallback");
+ assert.equal(bytes.readUInt32BE(16),size,file+" width");
+ assert.equal(bytes.readUInt32BE(20),size,file+" height");
  assert.ok(bytes.length>2000,"PPW install icon is an empty placeholder: "+file);
+ iconBytes+=bytes.length;
+ assert.ok(sw.includes('"/'+file+'"'),"New PWA cache misses "+file);
+ if(purpose)assert.deepEqual(install.icons.find(icon=>icon.src==="/"+file),
+  {src:"/"+file,sizes:size+"x"+size,type:"image/png",purpose});
 }
+assert.ok(iconBytes<280_000,"PPW install icons exceed the combined local transfer budget");
+for(const kind of ["match","angle"])
+ assert.ok(sw.includes('"/branding/arena-pulse/weekly-'+kind+'.webp"'));
 for(const file of ["ppw-intro-stage.webp","news-official-crisp.webp","news-dirt-crisp.webp"]){
  const bytes=readFileSync("dist/web/branding/"+file);
  assert.equal(bytes.toString("ascii",0,4),"RIFF",file+" has invalid WebP header");

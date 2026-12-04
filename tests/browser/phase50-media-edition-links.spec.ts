@@ -31,6 +31,9 @@ for(const width of [320,390]){
  test(`Media issue and award links open only real completed results on iPhone ${width}px`,
  async({page})=>{
   await page.setViewportSize({width,height:width===320?568:844});
+  await page.addInitScript(()=>localStorage.setItem(
+   "ppw-ringside:v1:"+JSON.stringify(["world","booker","ppv"]),
+   JSON.stringify({revealed:0,full:true})));
   const requests:{method:string;showId?:string;targetPromotionId?:string}[]=[];
   await page.route("**/api/session",r=>r.fulfill({json:{
    worldId:"world",playerId:"booker",csrfToken:"opaque",overview,

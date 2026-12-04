@@ -68,7 +68,7 @@ jobs:
       - name: Install Chromium for iPhone host testing
         run: npx playwright install chromium
       - name: Run authenticated browser host smoke tests
-        run: npm run test:browser
+        run: npm run test:browser -- --reporter=line,github
       - name: Save mobile presentation evidence
         if: always()
         uses: actions/upload-artifact@v4

@@ -980,7 +980,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     for(const award of lead){
      const poster=el("article","ppw-news-poster ppw-legacy-art-surface");
      poster.dataset.kind=award.kind.toLowerCase();
-     const art=arenaPulseArt(award.kind==="MATCH"?"home-arena":"backstage","ppw-legacy-artwork");
+     const art=arenaPulseArt(award.kind==="MATCH"?"weekly-match":"weekly-angle","ppw-legacy-artwork");
      art.alt="";
      poster.append(art,el("span","ppw-news-poster-mast",
       award.kind==="MATCH"?"★ MATCH OF THE WEEK":"◆ ANGLE OF THE WEEK"),

@@ -5,6 +5,8 @@ import {LEGENDS_CATALOGUE,LIVE_LEGENDS,LEGEND_TIER_PRICES,findLegend,legendUnloc
 import {validateKpAction} from "../src/db/kayfabe-points.js";
 import {LEGEND_CARD_PHOTO_CREDITS} from "../src/content/legend-card-photo-credits.js";
 import {computeCertifiedLegendMatchMetrics} from "../src/db/legends-settlement.js";
+import {PLANNED_BOBBY_HEENAN} from "../src/domain/planned-legend-definitions.js";
+import {paceLegendForOneWorld} from "../src/domain/legend-progression.js";
 
 const match=(match_id:string,stars:number|null,cast:string[],overrides:{
  booking_class?:string;last_position?:number;position?:number;family?:string;
@@ -57,6 +59,18 @@ test("four curated tiers, real team and women's legends, authentic named cards n
  }
  assert.ok(LEGEND_TIER_PRICES.IMMORTAL>LEGEND_TIER_PRICES.ICON);
  assert.ok(LEGEND_TIER_PRICES.CULT>500);
+});
+test("the planned Immortal manager stays outside discovery until the artwork release",()=>{
+ const planned=paceLegendForOneWorld(PLANNED_BOBBY_HEENAN);
+ assert.equal(planned.tier,"IMMORTAL");
+ assert.equal(planned.visibility,"SECRET");
+ assert.equal(planned.cardAsset,null);
+ assert.equal(planned.roster[0]?.managerOnly,true);
+ assert.equal(planned.roster[0]?.division,null);
+ assert.equal(findLegend(planned.id),null);
+ assert.equal(legendUnlockEligible(planned,{HOT_ANGLES:99_999}),false);
+ assert.ok(!LIVE_LEGENDS.some(legend=>legend.metric===planned.metric&&legend.target===planned.target));
+ assert.throws(()=>validateKpAction({kind:"COLLECT_LEGEND",legendId:planned.id,requestId:"early"}),/Unknown/);
 });
 test("real achievement evidence, never speculative or tier-based match advantage",()=>{
  const eddie=findLegend("eddie-guerrero")!;
