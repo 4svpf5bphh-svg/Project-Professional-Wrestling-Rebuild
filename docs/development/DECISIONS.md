@@ -104,3 +104,7 @@ PC5 released 3e2f4b83eec35fe4b98fdbe7e0741727999e4a0a, PR #164, exact integrated
 | LW-D08 | Fix reproduced technical defects, consolidate navigation and polish Arena Pulse incl #165, retain mechanics/consent/purchases, no speculative redesign. | Owner approved scope |
 | LW-D09 | One reusable matched baseline, introduce merch and related systems then combined calibration. Focused tests per slice, selected long-run final, normal required CI intact. Overrides old repeated per-phase long-run matrix, not integrity/coverage. Exact evidence and meaningful variance, not million repeated tests. | Explicit owner decision |
 | LW-D10 | Cross-account checkpoint at every coherent tested slice: update CURRENT, checklist, DEVELOPMENT-LOG and relevant CALIBRATION, push and verify remote. No main merge/deploy/live mutation/cron/provider expansion/new paid infrastructure without explicit owner authority. | Owner approved process, protected |
+
+
+## 2026-12-04 — A1 accepted; A2 authorised
+Owner approved proceeding with Assignment 2 after ChatGPT's final A1 review of `b97db2d4d1882857f28ae72247cb01df78b4f1cb`. A1 technical gate 47310363127 succeeded. Same branch/PR, cumulative work, no intermediate release. LW-D01–LW-D10 remain binding. Begin LW2.1 and deliver all LW2 features before LW3 coordinated calibration; reuse the committed released baselines. Calibration review guidance in A2 brief supersedes any simplistic interpretation of the independent report, not agreed scope. No A3, production, cron, provider or storage spending authority.
