@@ -264,7 +264,12 @@ test("signed Behind the Curtain managers follow a promise, launch a persona and 
    await open("backstage");await page.reload();
    await page.getByRole("button",{name:new RegExp(travelMail.subject)}).click();
    await capture("travel-incident",".ppw-backstage-world-thread");
-   await page.getByRole("button",{name:"Rework the card",exact:true}).click();
+   const [travelDecision]=await Promise.all([
+    page.waitForResponse(response=>response.url().endsWith("/api/card")&&
+     response.request().postDataJSON()?.method==="respondBackstageCurveball"),
+    page.getByRole("button",{name:"Rework the card",exact:true}).click(),
+   ]);
+   expect(await travelDecision.json()).toMatchObject({status:"APPLIED"});
    await expect(page.getByText(/Current.week|Rebook|Acknowledged|Unavailable|Deliver by/i).first()).toBeVisible();
    await book(atlas,"atlas-4",[bout("wellness-blocked",[["talent-1-0"],["talent-1-1"]])],[],400);
    const fineMail=(await call(atlas,"backstage",{inboxOnly:true})).worldMessages.find((m:{id:string})=>m.id===fineId);

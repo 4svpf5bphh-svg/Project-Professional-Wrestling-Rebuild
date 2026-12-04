@@ -728,3 +728,7 @@ The final gate reuses both passed 156-week replays and matched 2/8/13 publicatio
 ## 2026-12-04 — A3 signed poster presentation correction
 
 The four-width certified PPV inspection at `a219e4d6` exposed a faint custom title under the Retro Booker ’02 skin and a fallback hero still taking up space after the custom image loaded. Ringside now gives the custom title explicit contrast, hides the fallback while the image is available and lets whole-image fit use its natural aspect ratio. The signed poster journey captures the displayed image at 320, 390, 430 and 1280 px and verifies that the purchased Inferno poster appears during a store outage. No schema or settlement change. Verify hosted CI on the resulting head.
+
+## 2026-12-04 — A3 complete local signed sweep
+
+The signed World Freshness route still looked for the old Finances button on Business overview. It now opens the Finances & Accounts link and still proves the same-document transition, one revision probe and one business read, warm-cache reuse, protected unsaved edits, cross-owner denial and zero idle requests. Behind the Curtain now waits for the travel decision’s committed response before the other manager challenges an unrelated availability restriction. The test still requires its original rejected booking response and the certified fine and faction consequences. All 25 signed invocations passed locally across disposable migrated PostgreSQL fixtures. This checkpoint changes the two tests and documentation. Rebuild and Genesis checks must confirm the same final head.

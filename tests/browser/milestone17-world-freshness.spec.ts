@@ -102,8 +102,8 @@ test("a signed rival sees World publication through warm routes and history",asy
    });
    // Each navigation below runs in the same document, with no page reload.
    const documentOrigin=await rival.evaluate(()=>performance.timeOrigin);
-   await rival.getByRole("navigation",{name:"Business workspaces"})
-    .getByRole("button",{name:"Finances",exact:true}).click();
+   await rival.getByRole("navigation",{name:"Business desks"})
+    .getByRole("link",{name:/^Finances & Accounts/}).click();
    await expect(rival.getByRole("heading",{name:"Finances",exact:true})).toBeVisible();
    const bank=rival.locator(".ppw-finance-bank");
    await expect.poll(async()=>({
