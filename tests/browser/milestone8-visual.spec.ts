@@ -69,6 +69,7 @@ test("certified PPV reopens with the purchased skin and its animated event poste
     await expect(week).toContainText("PPV");
     await week.getByRole("button",{name:/TV.*Ascension/i}).tap();
     await expect(week.locator("[aria-current='page']")).toContainText("Ascension");
+    await page.getByRole("button",{name:"View full results",exact:true}).tap();
     await page.screenshot({path:join(evidence!,"certified-tv.png"),animations:"disabled"});
     await week.getByRole("button",{name:/PPV.*The Lottery/i}).tap();
     await expect(week.locator("[aria-current='page']")).toContainText("The Lottery");

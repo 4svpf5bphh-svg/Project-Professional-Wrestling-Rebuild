@@ -712,3 +712,8 @@ The signed captures, calibration data, migration verification and exact hosted r
 ## 2026-12-04 — ChatGPT interim A3 regression correction
 
 Parent `e7c0f921b6808dfe922efe49fe2f3e89a991106d`. Exact hosted run 47353734919 failed four authenticated smoke cases: Collection first collectible y 572/591/596 against 420/590/590 at 320/390/1280; Quick Book expected legacy `Edits not saved` while status now reads `Unsaved changes`. Source-level fix moves owned highlight shelf above full rewards navigation, restores direct World Records link, compacts only Collection hero, retains pagination/entitlement/focus and existing position assertions. Quick Book now asserts `data-state=UNSAVED` and current visible copy, retaining exact no-write-before-save assertion. No simulation/schema change. Local browser execution unavailable in this review; exact hosted verification required. LW4.3 remains awaiting owner storage decision; no provisioning or production changes.
+
+
+## 2026-12-04 — A3 signed Ringside navigation recovery
+
+Parent `2ef3ba9a8a254a8b402c40cf4c1e4d13a4d3ce26`. Hosted 47364357036 passed 482 browser cases with 25 scoped skips, then stopped in Business. Disposable signed reproduction printed the exact timeout at line 169 waiting for After the Bell from Home. The test now proves the tab is absent until the manager opens View full results. Updated Milestone 8 authenticated and cosmetic evidence plus Milestones 10, 16 and 17 where the expected full report followed a standard Ringside entry. Six targeted signed Chromium journeys passed locally with existing gameplay assertions. No application, settlement or migration change in this checkpoint. Next is complete LW4.3 and verify the exact integrated head.

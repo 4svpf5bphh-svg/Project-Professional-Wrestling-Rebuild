@@ -15,7 +15,7 @@ Status: candidate on draft PR #166. Owner authorised A3 on 2026-12-04 at `f58d08
 
 The signed two-manager journey booked equivalent TV and TV+PPV cards, verified explicit publication and staged/full result parity, and checked cross-owner access. The signed Making Stars journey followed an active mentor project through certification. The World News sweep checked all 12 approved thumbnails at 320, 390, 430 and 1280 px. Backstage keeps its immersive presentation and existing exit and actions. Legacy Business and historical links still resolve. [Issue #165](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/issues/165) · [Calibration and signed captures](CALIBRATION.md#a3-integrated-candidate)
 
-The LW4.3 storage decision and proposed limits are recorded in [PPV poster storage](PPV-POSTER-STORAGE.md). The upload remains open.
+The signed Business timeout was reproduced on After the Bell in the spoiler-free lobby. Six affected journeys now deliberately open full results when their existing checks need them. The original assertions passed locally. The LW4.3 storage decision and proposed limits are recorded in [PPV poster storage](PPV-POSTER-STORAGE.md). The upload remains open.
 
 ## Final integrated gate
 
