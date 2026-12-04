@@ -350,7 +350,12 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
 
   if(overview.sharedWeekReadiness?.length&&port.setSharedDarkWeek){
    const panel=el("details","panel ppw-home-recovery") as HTMLDetailsElement;
-   panel.append(el("summary","label","Shared World readiness"));
+   const readyCount=overview.sharedWeekReadiness.filter(manager=>
+    manager.ready||manager.submitted||manager.approvals===2).length;
+   const summary=el("summary","ppw-home-recovery-summary");
+   summary.append(el("strong","","Shared World readiness"),
+    el("small","",readyCount+" of "+overview.sharedWeekReadiness.length+" promotions ready"));
+   panel.append(summary);
    const feedback=el("p","ppw-home-small");feedback.setAttribute("role","status");
    for(const manager of overview.sharedWeekReadiness){
     const row=el("div","ppw-home-recovery-row");

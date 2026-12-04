@@ -1764,12 +1764,15 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    arrows.setAttribute("aria-label","Reorder "+(m?"match":"angle")+" in slot "+(i+1));
    const up=moveLinkedRunningOrder(order,slotId,-1,linked);
    const down=moveLinkedRunningOrder(order,slotId,1,linked);
-   const move=(next:string[]|null)=>()=>{
+   const move=(next:string[]|null)=>{
     if(!next||!mutable())return;
+    const restoreReorderFocus=arrows.contains(document.activeElement);
     order=next;markDirty();render();
+    if(restoreReorderFocus)root.querySelector<HTMLElement>(
+     '[data-booking-slot-id="'+CSS.escape(slotId)+'"] .ppw-card-grip')?.focus();
    };
-   const earlier=button("↑",move(up),!mutable()||!up,"ppw-reorder-accessible");
-   const later=button("↓",move(down),!mutable()||!down,"ppw-reorder-accessible");
+   const earlier=button("↑",()=>move(up),!mutable()||!up,"ppw-reorder-accessible");
+   const later=button("↓",()=>move(down),!mutable()||!down,"ppw-reorder-accessible");
    earlier.setAttribute("aria-label","Move "+(m?"match":"angle")+" in slot "+(i+1)+" earlier");
    later.setAttribute("aria-label","Move "+(m?"match":"angle")+" in slot "+(i+1)+" later");
    earlier.title="Move earlier";later.title="Move later";
@@ -1783,8 +1786,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     " with Up and Down arrow keys");
    grip.onkeydown=event=>{
     if(!mutable())return;
-    if(event.key==="ArrowUp"&&up){event.preventDefault();move(up)();}
-    if(event.key==="ArrowDown"&&down){event.preventDefault();move(down)();}
+    if(event.key==="ArrowUp"&&up){event.preventDefault();move(up);}
+    if(event.key==="ArrowDown"&&down){event.preventDefault();move(down);}
    };
    let dragPointer:number|null=null,dragStartY=0,dragging=false,dropId=slotId;
    let pointerX=0,pointerY=0,edgeSpeed=0,edgeFrame=0;
@@ -1853,9 +1856,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     const target=dropId,wasDragging=dragging;
     clearDrag();
     if(!wasDragging||target===slotId||!mutable())return;
-    const next=dropLinkedRunningOrder(order,slotId,target,linked);
-    if(!next)return;
-    order=next;markDirty();render();
+    move(dropLinkedRunningOrder(order,slotId,target,linked));
    };
    grip.onpointermove=dragMove;
    grip.onpointerup=dragFinish;

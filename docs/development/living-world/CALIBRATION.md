@@ -78,3 +78,22 @@ On the previous build, the 390 px example displayed “1 of 1 championships · 2
 ## LW1.6 offline certified chronology
 
 Reproduction: the News writer said “Alice won the match. Bob got two. Alice kicked out.” from the sealed near-fall in the source row. The candidate orders the recorded action before the finish. The certification regression reads a stored v1 replay through the actual PostgreSQL News publisher. Local Ringside shares certified title consequences across old and current receipt shapes. A tag or elimination victory uses the actual winning side. A draw or medical interruption with no winner leaves the title with its recorded holder or vacant. Only witnessed match events and exact authorised dialogue enter the fallback. Existing digest and provider dispatch policy were preserved.
+
+
+## LW1.7 signed mobile controls
+
+Two-manager stock loopback fixture, matching Ascension TV and The Lottery PPV in Week 1 with six saved matches in each. The before UI build is LW1.5 (`1b7cb1a5db7d72f022a6de09b046303d3cf7374d`). Both runs use signed Chromium pages and the same card authoring commands. Run `node scripts/ppw.mjs playtest milestone17-mobile-foundations.spec.ts` with `PPW_M8_EVIDENCE` for the original captures and geometry.
+
+| CSS width | Before readiness height | After readiness height | Before reorder earlier width | After reorder earlier width |
+| ---: | ---: | ---: | ---: | ---: |
+| 320 px | 66 px | 56 px | 36 px, clipped | 44 px, reachable |
+| 390 px | 72 px | 56 px | 1 px, clipped | 44 px, reachable |
+| 430 px | 72 px | 56 px | 1 px, clipped | 44 px, reachable |
+
+Before, the grip intercepted the reorder arrows at all widths and the rail intercepted the PPV Add controls at 390 and 430 px. Afterwards, all Add and reorder targets passed the hit test at all widths. Pointer and keyboard moves preserved the local draft. A reduced viewport checked focus, scroll range and the independent Save and Confirm group above the dock. The Contract Desk Back control was reachable before and after. Chromium results do not establish physical iPhone or Safari behavior.
+
+The following comparisons use the actual signed screenshots. Readiness is on the left, TV reorder on the right, before above after. The exact-head Actions artifact `ppw-living-world-mobile` retains the candidate TV, PPV and keyboard captures.
+
+- [320 px](evidence/mobile-320px.webp)
+- [390 px](evidence/mobile-390px.webp)
+- [430 px](evidence/mobile-430px.webp)
