@@ -1,4 +1,9 @@
-import {test,expect} from "@playwright/test";
+import {test,expect,type Page} from "@playwright/test";
+async function choose(page:Page,filter:string,option:string){
+ await page.getByRole("button",{name:new RegExp("^"+filter+" ·")}).click();
+ await page.getByRole("dialog",{name:filter,exact:true}).getByRole("button",{name:option,exact:true}).click();
+ await expect(page.getByRole("button",{name:filter+" · "+option,exact:true})).toBeFocused();
+}
 const overview={world:{revision:4,name:"PPW",year:2,week:6,phase:"OPEN",
  nextLockEpoch:Date.now()/1000+6000,serverEpoch:Date.now()/1000},
  membership:"ACTIVE",promotion:{id:"promotion-0",name:"Human Pro",tier:"LOCAL",
@@ -31,13 +36,13 @@ test("World record book shows earned men/women rankings and searchable wrestler 
  await page.goto("/#/records");
  await expect(page.getByRole("heading",{name:"Record Book",level:1})).toBeVisible();
  await expect(page.getByRole("heading",{name:"The Record Books"})).toBeVisible();
- await page.getByRole("button",{name:"World Rankings"}).click();
+ await choose(page,"Record scope","World Rankings");
  await expect(page.getByText("Bob",{exact:true})).toBeVisible();
  await expect(page.getByText("5–2")).toBeVisible();
- await page.getByRole("button",{name:"Women"}).click();
+ await choose(page,"Division","Women");
  await expect(page.getByText(/Alice/)).toBeVisible();
  await expect(page.getByText("Bob",{exact:true})).toHaveCount(0);
- await page.getByRole("button",{name:"Find a Career"}).click();
+ await choose(page,"Record scope","Find a Career");
  const input=page.getByPlaceholder("Search the wrestling World");
  await input.fill("Ali");
  expect(calls.filter(x=>x==="worldCareerSearch")).toHaveLength(0);
@@ -71,11 +76,11 @@ test("promotion record ordering is client-only and respects the bounded top-eigh
  await page.goto("/#/records");
  const names=page.locator(".ppw-promotion-record-row .ppw-record-identity>strong");
  await expect(names).toHaveText(["Alice","Bob","Cara"]);await page.screenshot({path:info.outputPath("records-actual.png"),animations:"disabled"});await page.setViewportSize({width:320,height:720});
- await page.getByRole("button",{name:"Top average rating"}).click();
+ await choose(page,"Sort records","Top average rating");
  await expect(names).toHaveText(["Bob","Alice","Cara"]);
- await page.getByRole("button",{name:"Most matches"}).click();
+ await choose(page,"Sort records","Most matches");
  await expect(names).toHaveText(["Bob","Alice","Cara"]);
- await page.getByRole("button",{name:"Most wins"}).click();
+ await choose(page,"Sort records","Most wins");
  await expect(names).toHaveText(["Alice","Bob","Cara"]);
  expect(calls.filter(x=>x==="promotionRecordBook")).toHaveLength(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))

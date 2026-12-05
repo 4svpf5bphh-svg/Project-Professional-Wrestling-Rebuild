@@ -1,0 +1,7 @@
+# December presentation evidence
+
+## Almanac
+
+The 390 px Chromium comparisons use the same test session and three bounded promotion records. The D1 page puts its records beneath the dock at the default scroll position. The refined view shows three records below its single archive navigation row and shared filter group. Both have the same signed-shell layout and visible historical records. These screenshots use browser response fixtures. Signed PostgreSQL navigation is checked separately in the integrated journey. [D1 capture](almanac-390-d1.png) · [R2.1 capture](almanac-390-r21.png)
+
+The two Record Book browser tests and the World History test passed. Coverage includes the retained eight-person source, client-side ordering, division selection, keyboard focus return, search on submit, date-scoped award results, Hall of Fame, older World Moments and revision-aware browser history. The new Rivalry Ledger hash selects the existing signed Record Book workspace. No application data or receipt changes.

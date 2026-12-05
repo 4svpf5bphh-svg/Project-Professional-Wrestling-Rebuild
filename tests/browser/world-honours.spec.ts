@@ -62,7 +62,13 @@ test("World History is an on-demand accessible iPhone archive for annual honours
  expect(bounds).not.toBeNull();
  expect(bounds!.x).toBeGreaterThanOrEqual(0);
  expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(391);
- await page.getByRole("button",{name:"Title changes"}).click();await expect(page.getByText("A world classic for the ages")).toHaveCount(0);await page.getByRole("button",{name:"All",exact:true}).click();await page.getByRole("button",{name:"Load older World Moments"}).click();
+ const momentType=page.getByRole("button",{name:/^Moment type ·/});
+ await momentType.click();
+ await page.getByRole("dialog",{name:"Moment type",exact:true}).getByRole("button",{name:"Title changes"}).click();
+ await expect(page.getByText("A world classic for the ages")).toHaveCount(0);
+ await momentType.click();
+ await page.getByRole("dialog",{name:"Moment type",exact:true}).getByRole("button",{name:"All",exact:true}).click();
+ await page.getByRole("button",{name:"Load older World Moments"}).click();
  await expect(page.getByText("A historic championship change")).toBeVisible();
  await expect(page.getByRole("button",{name:"Load older World Moments"})).toHaveCount(0);
  expect(called.filter(x=>x==="industry")).toHaveLength(1);

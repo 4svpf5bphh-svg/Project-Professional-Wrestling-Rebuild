@@ -238,7 +238,9 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   await expect(page.getByRole("heading",{name:"The Road to the Final"})).toBeVisible();
   await capture(page,"pc5-tournaments",page.locator(".ppw-title-hero"));
   await go("records");
-  await page.getByRole("button",{name:"Rivalry Ledger",exact:true}).click();
+  await page.getByRole("button",{name:/^Record scope ·/}).click();
+  await page.getByRole("dialog",{name:"Record scope",exact:true}).getByRole("button",{name:"Rivalry Ledger",exact:true}).click();
+  await expect(page).toHaveURL(/#\/records\/rivalry$/);
   await page.getByRole("button",{name:/^Rival promotion ·/}).click();
   const rivalDialog=page.getByRole("dialog",{name:"Rival promotion",exact:true});
   await rivalDialog.getByRole("button",{name:"Atlas Wrestling",exact:true}).click();

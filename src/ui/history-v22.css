@@ -156,6 +156,33 @@ html:is([data-ppw-screen=records],[data-ppw-screen=hall-of-fame],[data-ppw-scree
 #game .hi-tabs.hi-destination-tabs :is(button,a):focus-visible{outline:2px solid #8ee5f1;outline-offset:1px}
 #game .hi-tabs.hi-destination-tabs [aria-current=page]{background:#244457;color:#ccf5fb;border-color:#5e8da0}
 
+#game .ppw-v22-history .hi-archive-hero{
+ min-height:108px;padding:12px 16px;margin:6px 0 8px
+}
+#game .ppw-v22-history .hi-archive-hero h1{
+ font-size:clamp(26px,7.3vw,36px)!important;line-height:1.08!important;margin:4px 0 0!important
+}
+#game .ppw-v22-history .hi-archive-hero svg{
+ width:96px;max-width:33%;right:14px;top:50%;transform:translateY(-50%);opacity:.85
+}
+#game .ppw-v22-history .hi-destination-tabs{
+ grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 5px!important;padding:0!important
+}
+#game .ppw-v22-history .hi-archive-controls{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+ padding:7px 8px;margin:6px 0 8px;background:#132533;border:1px solid #324d65;border-radius:12px
+}
+#game .ppw-v22-history .hi-archive-controls .ppw-choice-field{
+ min-width:0;margin:0
+}
+#game .ppw-v22-history .hi-archive-controls .ppw-choice-field:only-child{grid-column:1/-1}
+#game .ppw-v22-history .hi-archive-controls .ppw-choice-trigger{
+ width:100%;min-height:44px;line-height:1.2;text-align:left
+}
+#game .ppw-v22-history .hi-ceremony .hi-archive-controls{
+ padding:0;margin:0;background:none;border:0
+}
+
 #game .hi-tabs:is(.ppw-trophy-filter-list,.ppw-trophy-categories){
  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
 }
