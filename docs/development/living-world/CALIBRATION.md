@@ -583,3 +583,7 @@ Event net rose 0.229% and year-end cash rose 0.100%. Match injuries went through
 ### Exact hosted verification
 
 The exact verification checkpoint `c8c910148ceb8e7ff289581ebb6ba1f0d38d942d` passed 239 integrated steps. The optional three-year AI World step was skipped. Authentic original-main Genesis passed all 23 steps on the same commit, including the 643-person export from original main `039a76481412df289704a5710d1622dc20f74fec`, disposable one-week publication and signed partnership journey. This documentation-only handoff follows that verified checkpoint. The normal application and signed test inputs match the verified commit. [Integrated rebuild](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47524123121) · [Authentic Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47524124645)
+
+## 2026-12-05 — Broadcast Volume 1 results read check
+
+The matched signed owner results request against released main `880a8bdb68096966eaa00f931ce8c2068e2047e5` and the Volume 1 candidate returned nine SQL rows in five statements, with 3,883 SQL result bytes, 3,488 HTTP body bytes and zero changed rows on both revisions. The existing post-reveal commentary read stayed at one statement. The broadcast playback uses local preferences and static media. The [signed fixture and HTTP media measurements](../broadcast-volume-1/EVIDENCE.md) cover the presentation change. [Draft PR #170](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/170)

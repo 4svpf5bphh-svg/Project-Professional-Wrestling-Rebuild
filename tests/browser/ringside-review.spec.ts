@@ -1170,3 +1170,81 @@ for(const width of [320,390,430,1280]){
   expect(await report.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
  });
 }
+
+const broadcastFilms=[
+ {id:"arena-pulse",width:320},
+ {id:"prime-time-combat",width:390,tv:"PRIME_TIME_COMBAT"},
+ {id:"saturday-night-territory",width:430,tv:"SATURDAY_NIGHT_TERRITORY"},
+ {id:"midnight-frequency",width:320,tv:"MIDNIGHT_FREQUENCY"},
+ {id:"prizefight",width:390,tv:"PRIZEFIGHT"},
+ {id:"renegade-tv",width:430,tv:"RENEGADE_TV"},
+ {id:"the-grand-stage",width:320,tv:"THE_GRAND_STAGE"},
+ {id:"bookervision-2002",width:390,tv:"BOOKERVISION_2002"},
+ {id:"strong-style-network",width:430,tv:"STRONG_STYLE_NETWORK"},
+ {id:"lucha-fiesta",width:320,tv:"LUCHA_FIESTA"},
+ {id:"premium-live",width:390,poster:"INFERNO"},
+ {id:"vegas-lights",width:430,poster:"VEGAS_LIGHTS"},
+];
+
+for(const film of broadcastFilms){
+ test(`Approved ${film.id} plays and brands Ringside at ${film.width}px`,async({page,context},info)=>{
+  const height=844;
+  await page.setViewportSize({width:film.width,height});
+  const cdp=await context.newCDPSession(page);
+  await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{top:47,bottom:34}});
+  const showName=film.id==="vegas-lights"?"The Lottery":
+   film.width===320?"Saturday Night Wrestling\nInternational Championship Showcase":"Ascension";
+  const promotionName=film.width===320?"International Professional Wrestling Alliance":"Crown Wrestling";
+  const result={...show,showName,promotionName,bookingClass:film.poster?"PREMIUM":"REGULAR",
+   eventPosterStyle:film.poster,broadcastPackage:film.tv,resultsSkin:"RETRO_BOOKER_02"};
+  const media=new Set<string>();
+  let views=0;
+  page.on("request",request=>{
+   const path=new URL(request.url()).pathname;
+   if(path.startsWith("/cinematics/broadcast-v1/"))media.add(path);
+  });
+  await page.route("**/api/session",route=>route.fulfill({json:session}));
+  await page.route("**/api/card",route=>{
+   const method=route.request().postDataJSON().method;
+   if(method==="results")views++;
+   return route.fulfill({json:method==="resultsArchive"?{items:[result],nextCursor:null}:result});
+  });
+  await page.route("**/api/results-commentary",route=>route.fulfill({json:{status:"unavailable"}}));
+  await page.goto("/#/results");
+  await page.getByRole("button",{name:/Read ringside report/}).click();
+  const reveal=page.getByRole("button",{name:"Reveal next segment"});
+  const entries=page.locator(".ppw-result-entry");
+  await expect(reveal).toBeVisible();
+  expect(media.size).toBe(0);
+  await expect(entries).toHaveCount(0);
+  await reveal.click();
+  const intro=page.getByRole("dialog",{name:"Broadcast introduction"});
+  const video=intro.locator("video");
+  const names=intro.locator(".ppw-broadcast-intro-names");
+  await expect(intro).toHaveAttribute("data-broadcast-intro",film.id);
+  await expect(names).toBeHidden();
+  await expect.poll(()=>video.evaluate((node:HTMLVideoElement)=>
+   node.currentTime>0&&node.readyState>=2&&node.videoWidth===540&&node.videoHeight===960&&node.muted&&node.playsInline
+  )).toBe(true);
+  expect([...media]).toEqual([`/cinematics/broadcast-v1/intro-${film.id}.mp4`]);
+  await video.evaluate((node:HTMLVideoElement)=>{node.currentTime=node.duration-2.7;});
+  await expect(names).toBeVisible();
+  await expect(names.locator(".ppw-broadcast-intro-promotion")).toHaveText(promotionName);
+  expect(await names.locator(".ppw-broadcast-intro-show").textContent()).toBe(showName);
+  const fits=await intro.evaluate(dialog=>{
+   const frame=dialog.querySelector(".ppw-broadcast-intro-frame")!.getBoundingClientRect();
+   const names=dialog.querySelector(".ppw-broadcast-intro-names")!;
+   const box=names.getBoundingClientRect();
+   const controls=dialog.querySelector(".ppw-cinematic-controls")!.getBoundingClientRect();
+   return box.top>=frame.top&&box.bottom<=frame.bottom&&box.left>=frame.left&&box.right<=frame.right&&
+    names.scrollWidth<=names.clientWidth&&controls.top>=frame.bottom&&controls.bottom<=innerHeight-34;
+  });
+  expect(fits).toBe(true);
+  await expect(entries).toHaveCount(0);
+  await page.screenshot({path:info.outputPath(`intro-${film.id}-${film.width}.png`)});
+  if(film.id!=="premium-live")await intro.getByRole("button",{name:"Skip intro"}).click();
+  await expect(intro).toHaveCount(0);
+  await expect(entries).toHaveCount(1);
+  expect(views).toBe(1);
+ });
+}

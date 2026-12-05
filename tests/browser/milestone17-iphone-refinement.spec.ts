@@ -94,6 +94,8 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
   await seedMilestone8World(db.pool,world,{commercial:true});
   await withSqlClient(db.pool,async tx=>{
    await seedPublishedWeek(tx,world);
+   // Show the same Rivalry Cycle era and artwork as the owner reference.
+   await tx.query("UPDATE ppw_worlds SET seed='3' WHERE world_id=$1",[world]);
    await tx.query(`INSERT INTO ppw_kp_results_skins(player_id,style) VALUES($1,'RETRO_BOOKER_02')
     ON CONFLICT(player_id) DO UPDATE SET style=excluded.style`,[managerId]);
    await tx.query(`INSERT INTO ppw_kp_series_posters(world_id,promotion_id,series_id,player_id,style)
@@ -212,6 +214,8 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
    await capture("industry-era",era);
    if(!baseline){
     const art=era.locator(".ppw-legacy-artwork");
+    await expect(era.getByRole("heading",{name:"Rivalry Cycle"})).toBeVisible();
+    await expect(art).toHaveAttribute("src","/branding/arena-pulse/legacy/era-stories.webp");
     await expect.poll(()=>art.evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
     for(const width of [320,390,430]){
      await page.setViewportSize({width,height:844});
@@ -551,10 +555,12 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
   const rival=await browser.newContext({ignoreHTTPSErrors:true,isMobile:true,hasTouch:true,
    viewport:{width:390,height:844}});
   const mediaRequests:string[]=[];
+  let playVegas=false;
   let releaseMedia=()=>{};
   const heldMedia=new Promise<void>(resolve=>{releaseMedia=resolve;});
   await context.route("**/cinematics/broadcast-v1/*.mp4",async route=>{
    mediaRequests.push(new URL(route.request().url()).pathname);
+   if(playVegas&&mediaRequests.at(-1)?.endsWith("/intro-vegas-lights.mp4"))return route.continue();
    if(mediaRequests.length===1)await heldMedia;
    await route.abort().catch(()=>{});
   });
@@ -676,13 +682,25 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await lottery.click();
    await expect(report.getByText("The Lottery",{exact:true}).first()).toBeVisible();
    await expect(report.getByText("Showdown",{exact:true})).toHaveCount(0);
+   playVegas=true;
    await next.click();
-   await expect.poll(()=>mediaRequests.at(-1)).toBe("/cinematics/broadcast-v1/intro-vegas-lights.mp4");
+   await expect(intro).toHaveAttribute("data-broadcast-intro","vegas-lights");
+   const video=intro.locator("video");
+   await expect.poll(()=>video.evaluate((node:HTMLVideoElement)=>node.currentTime>0&&node.videoWidth===540)).toBe(true);
+   const introTitle=intro.locator(".ppw-broadcast-intro-show");
+   await expect(introTitle).toBeVisible();
+   await video.evaluate((node:HTMLVideoElement)=>node.pause());
+   await expect(introTitle).toHaveText("The Lottery");
+   await expect(report.locator(".ppw-result-entry")).toHaveCount(0);
+   await capture("vegas-lights",intro);
+   await intro.getByRole("button",{name:"Skip intro"}).click();
+   playVegas=false;
    await expect(report.locator(".ppw-result-entry")).toHaveCount(1);
    await expect(intro).toHaveCount(0);
    await report.getByRole("button",{name:"View full show",exact:true}).click();
    await expect(report.locator(".ppw-result-entry")).toHaveCount(2);
-   expect(mediaRequests).toHaveLength(2);
+   expect(new Set(mediaRequests)).toEqual(new Set(["/cinematics/broadcast-v1/intro-arena-pulse.mp4",
+    "/cinematics/broadcast-v1/intro-vegas-lights.mp4"]));
    await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
    const profile=page.getByRole("dialog",{name:"Promoter profile"});
    await profile.getByRole("checkbox",{name:"Play PPV introductions"}).uncheck();

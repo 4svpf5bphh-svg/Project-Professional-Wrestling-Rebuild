@@ -60,6 +60,10 @@ jobs:
         run: |
           node scripts/verify-arena-pulse-media.mjs
           node scripts/verify-arena-pulse-media.mjs --dist
+      - name: Verify exact approved Broadcast Volume 1 source and built media
+        run: |
+          node scripts/verify-broadcast-intros.mjs
+          node scripts/verify-broadcast-intros.mjs --dist
       - name: Verify deployable Legends artwork, including the approved Taz and Heenan images
         run: node scripts/verify-legend-release-bundle.mjs
       # Hosted runners already supply Chromium's system libraries. Avoid
