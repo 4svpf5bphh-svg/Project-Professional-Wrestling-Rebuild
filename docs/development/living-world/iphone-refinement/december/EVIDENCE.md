@@ -32,4 +32,6 @@ The signed Dynasty scenario passed with actual injury, interim tournament, unifi
 
 The hosted comparison caught a 2 px clip in the 320 px All messages control. The corrected filter gives the longer labels more width and wraps at spaces when necessary. The test keeps the clipping and hit-area assertions, and the December hosted artifact uses a separate directory for its matching capture names. [Initial hosted capture run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47512863031) · [Corrected 320 px Inbox](signed/backstage-inbox-320.webp)
 
+The corrected hosted signed capture group passed on the exact verified application `3eedfb237380a2d7a6a131d9c83bb977fbe40482`. Its artifact retains the four-width December renders and the D1 captures. [Passing rebuild](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47514504144) · [Hosted capture archive](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47514504144/artifacts/15930881124)
+
 These are emulated mobile renders. Physical iPhone Safari and standalone review, and the real signed production poster upload, are owner release checks. The accepted D1 reports, Staff Office, future poster, secrecy and artwork cases also remain in the hosted test suite. [D1 evidence](../d1/EVIDENCE.md)
