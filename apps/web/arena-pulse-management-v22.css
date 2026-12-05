@@ -80,8 +80,8 @@ html:is([data-ppw-screen=business],[data-ppw-screen=finances],[data-ppw-screen=c
 #game .ppw-staff-overview-metric strong{font-size:clamp(13px,4vw,18px)!important;letter-spacing:-.3px;white-space:nowrap;overflow:visible;text-overflow:clip}
 #game .ppw-staff-overview-metric small{font-size:9px!important}
 #game .ppw-messenger-inbox .ppw-backstage-inbox{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
-#game .ppw-v22-inbox-search{display:flex;align-items:center;gap:10px;padding:0 11px;background:#132638;border:1px solid #426078;border-radius:14px;margin:9px 0}
-#game .ppw-v22-inbox-search input{border:0!important;background:none!important;flex:1;width:100%;padding:12px 0!important}
+#game :is(.ppw-v22-inbox-search,.ppw-pulse-search){display:flex;align-items:center;gap:10px;padding:0 11px;background:#132638;border:1px solid #426078;border-radius:14px;margin:9px 0}
+#game :is(.ppw-v22-inbox-search,.ppw-pulse-search) input{border:0!important;background:none!important;flex:1;width:100%;padding:12px 0!important}
 #game .ppw-v22-inbox-filter-rail{overflow:auto;scrollbar-width:thin;margin:0 0 10px}
 #game .ppw-messenger-inbox .ppw-v22-inbox-filter-rail .ppw-backstage-filters{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px;padding:0!important}
 #game .ppw-v22-inbox-filter-rail button{flex:none;min-height:40px!important;font-size:11px!important;padding:7px 12px!important;background:#132638!important;border:1px solid #35526a!important;border-radius:11px!important;color:#b6c6d4!important}
@@ -210,8 +210,8 @@ html[data-ppw-screen=backstage] #game{background:#0b1724!important}
 #game .ppw-business-event-stat>strong:not(.ppw-positive):not(.ppw-negative){color:#f5d798!important}
 #game .ppw-business-event-stat>strong.ppw-positive{color:#82e5bc!important}
 #game .ppw-business-event-stat>strong.ppw-negative{color:#ffb7b7!important}
-#game .ppw-v22-inbox-search{min-width:0;box-sizing:border-box;width:100%}
-#game .ppw-v22-inbox-search input{min-width:0!important;box-shadow:none!important;color:#eef6ff!important}
+#game :is(.ppw-v22-inbox-search,.ppw-pulse-search){min-width:0;box-sizing:border-box;width:100%}
+#game :is(.ppw-v22-inbox-search,.ppw-pulse-search) input{min-width:0!important;box-shadow:none!important;color:#eef6ff!important}
 #game .ppw-v22-backstage-brand{width:100%;box-sizing:border-box}
 #game :is(.ppw-v22-market,.ppw-contract-desk,.ppw-staff-desk,.ppw-gorilla-desk,.ppw-kp-desk,.ppw-programme-desk,.ppw-stable-desk,.ppw-tag-team-desk) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#102334!important;color:#edf6ff!important;border-color:#426078!important;box-shadow:none!important;max-width:100%;min-width:0}
 #game .ppw-v22-market .ppw-talent-sort-row select{font-size:12px!important;text-overflow:ellipsis;min-width:0}
@@ -294,4 +294,15 @@ html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-w
 }
 @media(min-width:600px){
  #game .ppw-v22-talent-workspaces{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+
+#game .ppw-pulse-search{margin:0;gap:7px;padding-inline:9px}
+#game .ppw-pulse-search input{font-size:16px;min-height:var(--ppw-action-height)}
+#game .ppw-pulse-search input::placeholder{color:#a8becd;opacity:1}
+#game .ppw-pulse-search:focus-within{outline:2px solid var(--ppw-focus);outline-offset:2px}
+#game .ppw-pulse-search input:focus-visible{outline:0}
+#game .ppw-industry-field select.ppw-pulse-select{
+ min-height:var(--ppw-action-height);padding:0 8px;font-size:16px;color:var(--ppw-action-ink);
+ background:var(--ppw-action-fill);border:1px solid var(--ppw-action-line);
+ border-radius:var(--ppw-action-radius);box-shadow:none;color-scheme:dark;
 }

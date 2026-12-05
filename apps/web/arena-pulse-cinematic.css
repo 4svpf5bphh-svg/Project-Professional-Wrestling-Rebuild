@@ -65,3 +65,85 @@
 @media(prefers-reduced-motion:reduce){.ppw-launch-loading-track:after{animation:none}}
 
 .ppw-launch-subline{font:400 13px/1.4 system-ui;color:#adc6d7;margin:0 0 12px}
+
+.ppw-cinematic-dialog[data-broadcast-intro][open] {
+ position:fixed;inset:0;width:100%;height:100dvh;max-height:none;box-sizing:border-box;
+ border:0;border-radius:0;background:#05080c;
+ display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;align-items:center;
+ padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+  max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+}
+[data-broadcast-intro] .ppw-cinematic-title {
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+}
+.ppw-broadcast-intro-frame {
+ position:relative;container-type:size;aspect-ratio:9 / 16;
+ width:min(100%,calc((100dvh - 154px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 9 / 16),450px);
+}
+[data-broadcast-intro] .ppw-broadcast-intro-frame video {
+ width:100%;height:100%;object-fit:contain;
+}
+.ppw-broadcast-intro-names {
+ position:absolute;inset:auto 5% 9%;padding:5cqi 4cqi;
+ color:var(--ppw-intro-ink,#fff6dc);background:var(--ppw-intro-fill,#0a2033ed);
+ border-block:2px solid var(--ppw-intro-edge,#70d1ed);
+ text-align:center;pointer-events:none;
+ font-family:var(--ppw-intro-font,system-ui,sans-serif);
+}
+.ppw-broadcast-intro-names p {
+ margin:0;line-height:1.08;white-space:pre-line;overflow-wrap:anywhere;text-wrap:balance;
+}
+.ppw-broadcast-intro-promotion {
+ color:var(--ppw-intro-promotion,#a8edff);
+ font:800 clamp(11px,4.8cqi,22px)/1.15 system-ui,sans-serif;
+ letter-spacing:.06em;
+}
+.ppw-broadcast-intro-names .ppw-broadcast-intro-show {
+ margin-top:2cqi;font-size:clamp(15px,var(--ppw-intro-title-size,12cqi),56px);
+ font-weight:var(--ppw-intro-weight,900);font-style:var(--ppw-intro-style,normal);
+ letter-spacing:var(--ppw-intro-tracking,-.035em);
+}
+[data-broadcast-intro="prime-time-combat"] {
+ --ppw-intro-fill:#132a6bf2;--ppw-intro-edge:#f14e54;--ppw-intro-promotion:#d5e8ff;
+ --ppw-intro-ink:#fff;--ppw-intro-style:italic;
+}
+[data-broadcast-intro="saturday-night-territory"] {
+ --ppw-intro-fill:#f7e8c8f5;--ppw-intro-edge:#a14f33;--ppw-intro-promotion:#743423;
+ --ppw-intro-ink:#2f1b15;--ppw-intro-font:Georgia,serif;--ppw-intro-tracking:0;
+}
+[data-broadcast-intro="midnight-frequency"] {
+ --ppw-intro-fill:#170f34f2;--ppw-intro-edge:#f262ce;--ppw-intro-promotion:#fdb3ef;
+ --ppw-intro-ink:#9ff7ff;--ppw-intro-font:ui-monospace,monospace;
+}
+[data-broadcast-intro="prizefight"] {
+ --ppw-intro-fill:#151618f5;--ppw-intro-edge:#ec464f;--ppw-intro-promotion:#ffa9a9;
+ --ppw-intro-ink:#fff;--ppw-intro-font:"Arial Narrow",Arial,sans-serif;
+}
+[data-broadcast-intro="renegade-tv"] {
+ --ppw-intro-fill:#261d22f5;--ppw-intro-edge:#fdd54d;--ppw-intro-promotion:#ffe984;
+ --ppw-intro-ink:#fdf3e7;--ppw-intro-font:"Courier New",monospace;--ppw-intro-style:italic;
+}
+[data-broadcast-intro="the-grand-stage"] {
+ --ppw-intro-fill:#2c1a10f5;--ppw-intro-edge:#c89b53;--ppw-intro-promotion:#f5cb8c;
+ --ppw-intro-ink:#fff2ce;--ppw-intro-font:Georgia,serif;--ppw-intro-weight:700;
+}
+[data-broadcast-intro="bookervision-2002"] {
+ --ppw-intro-fill:#101e2af5;--ppw-intro-edge:#92c0ed;--ppw-intro-promotion:#b5d7ff;
+ --ppw-intro-ink:#e5faed;--ppw-intro-font:"Courier New",monospace;--ppw-intro-tracking:0;
+}
+[data-broadcast-intro="strong-style-network"] {
+ --ppw-intro-fill:#f6f2eef5;--ppw-intro-edge:#ab203b;--ppw-intro-promotion:#8f1632;
+ --ppw-intro-ink:#171619;--ppw-intro-font:Arial,sans-serif;
+}
+[data-broadcast-intro="lucha-fiesta"] {
+ --ppw-intro-fill:#0a3936f5;--ppw-intro-edge:#ff6494;--ppw-intro-promotion:#9affdb;
+ --ppw-intro-ink:#ffec92;--ppw-intro-style:italic;--ppw-intro-tracking:0;
+}
+[data-broadcast-intro="premium-live"] {
+ --ppw-intro-fill:#231d14f5;--ppw-intro-edge:#ebbf64;--ppw-intro-promotion:#f5d382;
+ --ppw-intro-ink:#fff4de;--ppw-intro-font:Georgia,serif;
+}
+[data-broadcast-intro="vegas-lights"] {
+ --ppw-intro-fill:#341331f5;--ppw-intro-edge:#ffbd67;--ppw-intro-promotion:#ffd38d;
+ --ppw-intro-ink:#fff2ce;--ppw-intro-style:italic;--ppw-intro-tracking:.01em;
+}

@@ -197,7 +197,7 @@
  background:radial-gradient(circle at 70% 24%,hsla(var(--messenger-hue),70%,70%,.7),transparent 68%),
  linear-gradient(135deg,#3c5776,#1b253c 75%);
  box-shadow:inset 0 -7px 15px #0005}
-.ppw-messenger-awaiting{font-size:9px;letter-spacing:.08em;font-weight:900;
+.ppw-messenger-awaiting{display:grid;place-items:center;min-height:24px;line-height:1;text-align:center;font-size:9px;letter-spacing:.08em;font-weight:900;
  color:#99ceff;background:#1e4777;border:1px solid #456f9e;
  padding:4px 6px;border-radius:6px}
 .ppw-messenger .ppw-backstage-contact-stamp{font-size:10px}
@@ -605,7 +605,8 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-persona-header
  color:#f5f8ff!important;font-size:clamp(27px,6.2vw,35px);
 }
 html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-persona-header .ppw-backstage-exit {
- color:#f5f8ff!important;border-color:#a8b9e780!important;background:#18233de8!important;
+ color:var(--ppw-action-ink)!important;border-color:var(--ppw-action-line)!important;
+ background:var(--ppw-action-fill)!important;box-shadow:none;
 }
 
 /* Replace the historical white phone surface for private AND World threads. */
@@ -671,9 +672,9 @@ html[data-ppw-screen=backstage] #game .ppw-messenger :is(.ppw-gimmick-drawer>sum
  overflow-wrap:anywhere;
 }
 html[data-ppw-screen="backstage"] #game .ppw-backstage-exit {
- background:#1d394e!important;
- color:#f2f7ff!important;
- border-color:#627b93;
+ background:var(--ppw-action-fill)!important;
+ color:var(--ppw-action-ink)!important;
+ border:1px solid var(--ppw-action-line);box-shadow:none;
 }
 
 #game .ppw-messenger .ppw-backstage-archive{max-width:100%;white-space:normal;overflow-wrap:anywhere}

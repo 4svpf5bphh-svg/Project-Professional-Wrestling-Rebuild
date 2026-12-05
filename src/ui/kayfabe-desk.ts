@@ -10,6 +10,8 @@ import {createAnimatedEventPoster} from "./animated-event-poster.js";
 import {EVENT_POSTER_SKINS,type EventPosterSku} from "../domain/event-poster-skins.js";
 import {type StaffOfficeThemeSku} from "../domain/staff-office-themes.js";
 import {createStaffOfficeThemePreview} from "./staff-office-theme-preview.js";
+import {premiumIntro,televisionIntro,type BroadcastIntroId} from "../domain/broadcast-intros.js";
+import {playBroadcastIntro} from "./cinematic-player.js";
 import {type BroadcastPackageSku} from "../domain/broadcast-packages.js";
 import {SPECIAL_MOMENTS} from "../domain/special-moments.js";
 import {createBroadcastPackageFrame} from "./broadcast-package-frame.js";
@@ -31,6 +33,18 @@ const btn=(label:string,fn:()=>void,disabled=false)=>{
  b.type="button";b.onclick=fn;b.disabled=disabled;return b;
 };
 const format=(n:number)=>n.toLocaleString("en-GB")+" KP";
+function introPreview(id:BroadcastIntroId,promotion:string,show:string,description:string){
+ const preview=el("div","ppw-kp-item-copy");
+ const status=el("small","ppw-kp-muted");status.setAttribute("role","status");
+ preview.append(el("small","",description),btn("Preview video intro",()=>{
+  status.textContent="";
+  if(!playBroadcastIntro({id,promotion,show},failed=>{
+   if(failed)status.textContent="The intro could not play.";
+  })&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+   status.textContent="Video previews are paused by your reduced-motion setting.";
+ }),status);
+ return preview;
+}
 export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
  const mode=port.mode??"legacy";let family="results";
  let view:KayfabeView|null=null,busy=false,error="",notice="";
@@ -268,6 +282,10 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
    posterShop.append(el("small","ppw-kp-muted",
     "Current design: "+(chosen.style??"Standard artwork")+
     ". Each PPV may use a different owned poster."));
+   const intro=premiumIntro(selected.style);
+   posterShop.append(introPreview(intro,view.promotionName,selected.label,intro==="vegas-lights"?
+    "Dedicated Vegas Lights intro for PPV series assigned this poster.":
+    "Uses the standard Premium Live intro."));
    const owned=view.entitlements.includes(selected.sku);
    const active=chosen.style===selected.style;
    const detail=el("div","ppw-kp-poster-details");
@@ -336,13 +354,12 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
     ()=>void run({kind:"CLEAR_STAFF_OFFICE_THEME",requestId:crypto.randomUUID()}),busy));
   }
   themeShop.id="ppw-wallet-offices";root.append(themeShop);
-  // Single real, on-demand television preview. No extra World read, video or
-  // animation loop for a nine-item catalogue.
+  // The catalogue renders only the selected graphic and loads video on request.
   const broadcastShop=el("section","ppw-kp-section ppw-kp-broadcast-shop");
   broadcastShop.append(el("span","ppw-kp-kicker","TELEVISION IDENTITY"),
    el("h2","","Broadcast packages"),
    el("p","ppw-kp-muted",
-    "Nine real CSS television identities for show openings and compact match/angle graphics. Results Skins and event posters remain separate."));
+    "Choose a TV identity for the video introduction, opening titles and match and angle graphics."));
   const tvPackages=view.catalogue.filter(p=>p.kind==="BROADCAST_PACKAGE");
   if(tvPackages.length){
    broadcastIndex=Math.min(Math.max(0,broadcastIndex),tvPackages.length-1);
@@ -374,6 +391,8 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
    if(preview){preview.classList.add("ppw-kp-broadcast-showcase");broadcastShop.append(preview);}
    broadcastShop.append(el("small","ppw-kp-muted",
     "Sample show and wrestler names are illustrative. Your real promotion, events and card data appear in-game."));
+   broadcastShop.append(introPreview(televisionIntro(selected.style),view.promotionName,"Ascension",
+    "Dedicated "+selected.label+" intro."));
    const owned=view.entitlements.includes(selected.sku);
    const applied=view.activeBroadcastPackage===selected.style;
    const row=el("div","ppw-kp-poster-details");

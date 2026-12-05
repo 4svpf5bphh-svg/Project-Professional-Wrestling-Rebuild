@@ -1,3 +1,4 @@
+import {pulseSearchField} from "./control-v22.js";
 import {readRingsideProgress} from "./ringside-progress.js";
 import {worldWorkspaceTabs} from "./world-workspace-tabs.js";
 import type {readRivalryLedger} from "../db/rivalry-ledger.js";
@@ -592,13 +593,14 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    const filters=el("div","ppw-industry-filters");
    const queryLabel=el("label","ppw-industry-field","Search promotions");
    const query=document.createElement("input");query.type="search";
-   query.value=search;query.placeholder="Search promotions";
+   query.value=search;query.placeholder="Find promotions";
    query.setAttribute("aria-label","Search promotions");
-   queryLabel.append(query);
+   queryLabel.append(pulseSearchField(query));
    const dropdown=(label:string,values:readonly string[],current:string)=>{
     const field=el("label","ppw-industry-field ppw-industry-sort-field");
     field.append(el("span","",label));
     const select=document.createElement("select");
+    select.className="ppw-pulse-select";
     select.setAttribute("aria-label",label);
     for(const value of values){
      const option=document.createElement("option");option.value=value;
@@ -917,7 +919,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     const input=document.createElement("input");input.type="search";
     input.value=careerSearch;input.placeholder="Search the wrestling World";
     input.autocomplete="off";
-    label.append(input);
+    label.append(pulseSearchField(input));
     const submit=btn("Search careers",()=>{careerSearch=input.value;void findCareers();});
     form.append(label,submit);
     form.onsubmit=e=>{e.preventDefault();careerSearch=input.value;void findCareers();};

@@ -1,5 +1,7 @@
 /** Local-only playback of approved static films. No World writes, reads,
  * provider requests, achievement grants, or inferred match outcomes. */
+import type {BroadcastIntroId,BroadcastIntroKind} from "../domain/broadcast-intros.js";
+
 export type CinematicKind="opening"|"legend"|"five-star"|"hall"|"retirement"|"breakthrough";
 export interface CinematicScope { worldId:string;playerId:string }
 const titles:Record<CinematicKind,string>={
@@ -9,7 +11,10 @@ const titles:Record<CinematicKind,string>={
 const kinds=Object.keys(titles) as CinematicKind[];
 const memory=new Set<string>();
 const localPreferences=new Map<string,boolean>();
+const broadcastPreferences=new Map<string,boolean>();
 const scopeKey=(scope:CinematicScope)=>JSON.stringify([scope.worldId,scope.playerId]);
+const broadcastPreferenceKey=(scope:CinematicScope,kind:BroadcastIntroKind)=>
+ "ppw-broadcast-intro-preference:"+JSON.stringify([scope.worldId,scope.playerId,kind]);
 const seenKey=(scope:CinematicScope,kind:CinematicKind,event:readonly(string|number)[])=>
  "ppw-cinematic:v1:"+JSON.stringify([scope.worldId,scope.playerId,kind,...event]);
 export function cinematicScope(scope:{worldId:string;playerId?:string}):CinematicScope|undefined{
@@ -23,6 +28,16 @@ export function cinematicsEnabled(scope:CinematicScope){
 export function setCinematicsEnabled(scope:CinematicScope,enabled:boolean){
  const key=scopeKey(scope);localPreferences.set(key,enabled);
  try{localStorage.setItem("ppw-cinematic-preference:"+key,enabled?"on":"off");}catch{}
+}
+export function broadcastIntrosEnabled(scope:CinematicScope,kind:BroadcastIntroKind){
+ const key=broadcastPreferenceKey(scope,kind);
+ try{const saved=localStorage.getItem(key);if(saved!==null)return saved==="on";}catch{}
+ return broadcastPreferences.get(key)??true;
+}
+function setBroadcastIntrosEnabled(scope:CinematicScope,kind:BroadcastIntroKind,enabled:boolean){
+ const key=broadcastPreferenceKey(scope,kind);
+ broadcastPreferences.set(key,enabled);
+ try{localStorage.setItem(key,enabled?"on":"off");}catch{}
 }
 function seen(key:string){
  if(memory.has(key))return true;
@@ -41,56 +56,95 @@ const el=(tag:string,css:string,label="")=>{
 const button=(label:string,action:()=>void)=>{
  const n=document.createElement("button");n.type="button";n.textContent=label;n.onclick=action;return n;
 };
-/** Milestone playback is selected by the player; the initial opening film
- * is the one muted autoplay exception. The report/card or splash remains
- * the fallback in every case. */
+type BroadcastBranding={id:BroadcastIntroId;promotion:string;show:string};
+
 export function playCinematic(kind:CinematicKind,onFinish?:(fallback:boolean)=>void){
- if(active)return;
+ return playFilm(titles[kind],"/cinematics/"+kind+".mp4",onFinish,kind);
+}
+
+export function playBroadcastIntro(branding:BroadcastBranding,onFinish?:(fallback:boolean)=>void){
+ if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return false;
+ return playFilm("Broadcast introduction","/cinematics/broadcast-v1/intro-"+branding.id+".mp4",
+  onFinish,undefined,branding);
+}
+
+function playFilm(title:string,source:string,onFinish?:((fallback:boolean)=>void),
+ kind?:CinematicKind,branding?:BroadcastBranding){
+ if(active)return false;
  const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;
  const dialog=document.createElement("dialog");dialog.className="ppw-cinematic-dialog";
- dialog.dataset.cinematicKind=kind;
- dialog.setAttribute("aria-label",titles[kind]+" cinematic");
+ if(kind)dialog.dataset.cinematicKind=kind;
+ if(branding)dialog.dataset.broadcastIntro=branding.id;
+ dialog.setAttribute("aria-label",title+(kind?" cinematic":""));
+ if(branding)dialog.setAttribute("aria-description",branding.promotion+" · "+branding.show);
  const video=document.createElement("video");
- video.playsInline=true;video.muted=true;video.preload="none";
- video.setAttribute("aria-label",titles[kind]);
+ video.playsInline=true;video.defaultMuted=true;video.muted=true;video.preload="none";
+ video.setAttribute("aria-label",title);
  const status=el("p","ppw-cinematic-status","Preparing the film…");status.setAttribute("role","status");
  let settled=false,timer:ReturnType<typeof setTimeout>|undefined;
  const finish=(fallback:boolean,notify=true)=>{
   if(settled)return;settled=true;
-  if(timer!==undefined)clearTimeout(timer);
+  clearTimeout(timer);
   active=null;video.pause();video.removeAttribute("src");video.load();
   if(dialog.open)dialog.close();
   dialog.remove();
   if(previous?.isConnected)previous.focus({preventScroll:true});
   if(notify)onFinish?.(fallback);
  };
- const skip=button(kind==="opening"?"Skip intro ›":"Skip cinematic",()=>finish(false));skip.className="ppw-cinematic-skip";
+ const skip=button(kind==="opening"?"Skip intro ›":branding?"Skip intro":"Skip cinematic",()=>finish(false));
+ skip.className="ppw-cinematic-skip";
  const sound=button("Sound off",()=>{
   video.muted=!video.muted;sound.textContent=video.muted?"Sound off":"Sound on";
   sound.setAttribute("aria-pressed",String(!video.muted));
  });
  sound.setAttribute("aria-pressed","false");sound.className="ppw-cinematic-sound";
  const play=button(kind==="opening"?"Play opening":"Play video",()=>{
-  void video.play().catch(()=>{if(!settled){status.textContent="Playback unavailable. Skip to the reveal.";play.hidden=false;}});
+  void video.play().catch(()=>{if(!settled){status.textContent="Playback unavailable. You can skip.";play.hidden=false;}});
  });
  play.hidden=true;play.className="ppw-cinematic-play";
  const controls=el("div","ppw-cinematic-controls");
  controls.append(sound,play,skip);
- dialog.append(el("h2","ppw-cinematic-title",titles[kind]),video,status,controls);
+ const heading=el("h2","ppw-cinematic-title",title);
+ if(branding){
+  const frame=el("div","ppw-broadcast-intro-frame");
+  const names=el("div","ppw-broadcast-intro-names");
+  const showName=el("p","ppw-broadcast-intro-show",branding.show);
+  showName.style.setProperty("--ppw-intro-title-size",Math.max(6,13-Math.max(0,branding.show.length-20)/13)+"cqi");
+  names.append(el("p","ppw-broadcast-intro-promotion",branding.promotion),showName);
+  names.hidden=true;
+  frame.append(video,names);dialog.append(heading,frame,status,controls);
+  const updateNames=()=>{
+   names.hidden=!Number.isFinite(video.duration)||video.currentTime<Math.max(0,video.duration-3);
+  };
+  video.addEventListener("loadedmetadata",updateNames);
+  video.addEventListener("timeupdate",updateNames);
+ }else dialog.append(heading,video,status,controls);
  if(kind==="opening"){const track=el("div","ppw-cinematic-progress");track.setAttribute("aria-hidden","true");const fill=el("span","");track.append(fill);dialog.append(track);video.addEventListener("timeupdate",()=>{if(Number.isFinite(video.duration)&&video.duration>0)fill.style.width=(100*video.currentTime/video.duration)+"%";});}
+ const timeOut=(ms:number)=>{clearTimeout(timer);timer=setTimeout(()=>finish(true),ms);};
  active={cancel:()=>finish(false,false)};
  dialog.addEventListener("cancel",e=>{e.preventDefault();finish(false);});
  dialog.addEventListener("close",()=>finish(false));
- video.addEventListener("playing",()=>{if(!settled){status.textContent="";play.hidden=true;}});
+ video.addEventListener("playing",()=>{
+  if(settled)return;
+  status.textContent="";play.hidden=true;
+  if(branding)clearTimeout(timer);
+ });
+ if(branding)video.addEventListener("waiting",()=>{if(!settled)timeOut(5000);});
  video.addEventListener("ended",()=>finish(false));
  video.addEventListener("error",()=>finish(true));
  document.body.append(dialog);
- try{dialog.showModal();}catch{finish(true);return;}
+ try{dialog.showModal();}catch{finish(true);return true;}
  skip.focus();
- // Files are standalone static MP4s outside the service-worker /assets cache.
- video.src="/cinematics/"+kind+".mp4";
- timer=setTimeout(()=>finish(true),25000);
- void video.play().catch(()=>{if(!settled){status.textContent="Tap Play video or skip to the reveal.";play.hidden=false;}});
+ // Standalone MP4s are outside the PWA shell and /assets caches.
+ timeOut(branding?5000:25000);
+ video.src=source;
+ void video.play().catch(error=>{
+  if(settled)return;
+  if(branding&&error instanceof DOMException&&error.name==="NotSupportedError"){finish(true);return;}
+  status.textContent=branding?"Tap Play video or skip the intro.":"Tap Play video or skip to the reveal.";
+  play.hidden=false;
+ });
+ return true;
 }
 /** Scoped once-only offer. No repeat playback when reopening the same
  * certified moment; explicit profile previews are deliberately separate. */
@@ -134,5 +188,12 @@ export function cinematicPreferences(scope:CinematicScope){
   previews.append(preview);
  }
  const notice=el("p","ppw-cinematic-note");notice.setAttribute("role","status");
+ for(const [kind,caption] of [["TV","Play weekly TV introductions"],["PPV","Play PPV introductions"]] as const){
+  const label=el("label","ppw-cinematic-preference");
+  const check=document.createElement("input");check.type="checkbox";
+  check.checked=broadcastIntrosEnabled(scope,kind);
+  check.onchange=()=>setBroadcastIntrosEnabled(scope,kind,check.checked);
+  label.append(check,document.createTextNode(caption));panel.append(label);
+ }
  panel.append(previews,notice);return panel;
 }
