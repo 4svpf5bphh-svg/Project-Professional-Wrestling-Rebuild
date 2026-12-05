@@ -17,7 +17,7 @@ Approved 2026-12-05. [Issue #171](https://github.com/4svpf5bphh-svg/Project-Prof
 
 ## Local verification and technical gate
 
-The paired season, mature replay, operating workload, migration rehearsal, signed three-company journey and local regression suite passed. The final review commit starts the exact hosted rebuild and authentic Genesis gates. See the two jobs and their exact SHA in draft PR #172. Remaining owner decisions cover the runtime defaults and observed effects on small-company cards and revenue.
+The paired season, mature replay, operating workload, migration rehearsal, signed three-company journey, local regression suite and the 13-week mixed human/AI Programme replay passed. The follow-up addresses a slow Backstage query found by the mixed fixture. The final review commit starts the exact hosted rebuild and authentic Genesis gates. See the two jobs and their exact SHA in draft PR #172. Remaining owner decisions cover the runtime defaults and observed effects on small-company cards and revenue.
 
 ## Review handoff
 
