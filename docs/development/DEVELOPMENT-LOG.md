@@ -850,3 +850,8 @@ Next, finish D02/D10 on the same branch with the canonical Results timeline, exi
 ## 2026-12-05 — ChatGPT D1 signed verification continuation
 
 Run 47447903870 on 2529b2fed869d3e789e1c2dd1ea9b30e0e6e1387: 482 browser passes, signed Business passed, Dynasty failed visibility (231 successful steps overall). Source-level audit found own unification news assertion precedes deliberate show reveal; align signed Week 7 journey with spoiler contract and keep all original championship and career checks. Emit bounded browser failure source locations through scripts/ppw.mjs without forwarding credentials or raw private logs. Exact CI pending. No application or migration change, no deployment. Heenan remains staged until approved real artwork.
+
+
+## 2026-12-05 — Signed PPV cosmetics verification
+
+Run 47493569312 on 5d65a3f377fe12d970a1bcfd0e39ec2354f631c7: 482 browser passes; Dynasty now passed. Signed cosmetics failure precisely located at milestone8-visual.spec.ts:79:16. Assert PPV remains unopened after TV disclosure, deliberately reveal PPV before After the Bell, retain original skin/poster/wallet assertions. Exact-head rerun required. Heenan draft art ready for owner review, not activated. No production changes.

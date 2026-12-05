@@ -74,8 +74,12 @@ test("certified PPV reopens with the purchased skin and its animated event poste
     await week.getByRole("button",{name:/PPV.*The Lottery/i}).tap();
     await expect(week.locator("[aria-current='page']")).toContainText("The Lottery");
    }
-   await page.screenshot({path:join(evidence!,"certified-ppv.png"),animations:"disabled"});
+   // Reading the TV show must not reveal the distinct PPV.
    const after=page.getByRole("button",{name:"After the Bell",exact:true});
+   await expect(after).toHaveCount(0);
+   await page.getByRole("button",{name:"View full show",exact:true}).tap();
+   await expect(after).toBeVisible();
+   await page.screenshot({path:join(evidence!,"certified-ppv.png"),animations:"disabled"});
    await after.tap();
    await page.screenshot({path:join(evidence!,"after-the-bell.png"),animations:"disabled"});
    await page.getByRole("button",{name:"Promoter profile"}).tap();
