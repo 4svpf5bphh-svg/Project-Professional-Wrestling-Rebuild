@@ -1,4 +1,4 @@
-import {pulseSearchField} from "./control-v22.js";
+import {pulseSearchField} from "./pulse-search-field.js";
 import {readRingsideProgress} from "./ringside-progress.js";
 import {worldWorkspaceTabs} from "./world-workspace-tabs.js";
 import type {readRivalryLedger} from "../db/rivalry-ledger.js";

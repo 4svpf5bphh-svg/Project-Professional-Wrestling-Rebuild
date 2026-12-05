@@ -12,7 +12,7 @@ The verified implementation checkpoint was `712ccd5c447b6293552d942fef2092458c94
 
 The matched results budget remains one request, five statements, nine result rows, 3,883 SQL result bytes, 3,488 API body bytes and zero changed rows on both revisions. The encoded collection is 28,242,847 bytes, down 63.0% from the source. The evidence includes per-film SSIM and measured cold and warm playback bytes. [Draft PR #170 and exact candidate gates](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/170)
 
-The first hosted run exposed two prior Backstage assertions that still expected the old fill at 320 and 390 px. The follow-up checks the shared fill and 44 px minimum on the same buttons. The production application and asset bytes match the preceding tested candidate. See draft PR #170 for the exact-head verification.
+The first hosted run exposed two prior Backstage assertions that still expected the old fill at 320 and 390 px. The follow-up checks the shared fill and 44 px minimum on the same buttons. The next hosted run reached 494 browser passes and found a CSS import when Node loaded the Industry filter. The search wrapper now lives in a DOM-only module. Typecheck, approved-media build and the full local unit suite passed. See draft PR #170 for exact-head verification.
 
 
 ## Release history

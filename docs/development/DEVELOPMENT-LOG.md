@@ -981,3 +981,8 @@ The signed, balanced candidate is ready for review in draft PR #168. The paired 
 
 - Verified remote candidate `b736cfff6f70ce7ccdfbd693dea07f1355faacd4`. The authentic Genesis workflow passed all 23 steps. The integrated browser gate passed the 12 real-film cases and reported two outdated Backstage Back color assertions at 320 and 390 px. Both expected the former fill even though the owner assignment changes it to the standard Arena Pulse control. The duplicate push run was canceled before test steps. [First integrated run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47542003030)
 - Updated the two viewport assertions to verify the approved shared fill and 44 px minimum. The change is confined to the test expectation and handover. Final exact-head results are recorded in [draft PR #170](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/170).
+
+### Industry unit import correction
+
+- Verified remote candidate `495ce98716f2834d9b5497434894fefca4bac076` and its 23 successful authentic Genesis steps. The integrated gate passed 494 browser cases with 38 scoped skips. The Node test runner then found a CSS import through the shared search wrapper. [Integrated run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47543292242)
+- Moved the shared search wrapper into a DOM-only module. The Industry filter's three checks, full local unit suite with 1,430 passes and 278 disposable-database skips, typecheck and approved-media release build passed. The final hosted gates are tracked on the review head in [draft PR #170](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/170).

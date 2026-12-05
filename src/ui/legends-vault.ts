@@ -1,4 +1,4 @@
-import {pulseSearchField} from "./control-v22.js";
+import {pulseSearchField} from "./pulse-search-field.js";
 import {historyTabs} from "./history-v22.js";
 import {clearLegendRevealPortal} from "./legend-reveal-portal.js";
 /** Industry Legends Vault: no extra navigation bar or asset fakery.

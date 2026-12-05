@@ -8,13 +8,6 @@ const el=(tag:string,cls="",label="")=>{const n=document.createElement(tag);n.cl
 const button=(label:string,fn:()=>void,cls="ct-btn")=>{const n=el("button",cls,label) as HTMLButtonElement;n.type="button";n.onclick=fn;return n;};
 export function controlBar(back:()=>void,tag="ACCESS & CONTROL"){const bar=el("div","ct-head");bar.append(button("‹ Back",back),el("span","","PPW / "+tag));return bar;}
 export function controlHero(kicker:string,title:string,description:string,accessibleTitle=title.replaceAll("\n"," ")){const hero=el("section","ct-hero");const h=el("h1");const lines=title.split("\n");lines.forEach((line,i)=>{if(i)h.append(document.createElement("br"));h.append(document.createTextNode(line));});h.setAttribute("aria-label",accessibleTitle);hero.append(el("span","ct-kicker",kicker),h,el("p","",description));return hero;}
-export function pulseSearchField(input:HTMLInputElement){
- const field=el("span","ppw-pulse-search");
- const icon=el("span","ppw-v22-search-icon");
- icon.setAttribute("aria-hidden","true");
- field.append(icon,input);
- return field;
-}
 type Alert={
  key:string;id?:string;unread:number;kind:"Action"|"Moment"|"Results";
  title:string;copy:string;route:HostSection;focus?:HomeAttentionFocus;spoiler?:boolean;
