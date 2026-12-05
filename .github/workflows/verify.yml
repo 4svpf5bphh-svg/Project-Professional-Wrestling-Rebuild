@@ -1105,8 +1105,8 @@ jobs:
         run: |
           createdb -h localhost -U ppw_test -T ppw_test ppw_m8_iphone
           signed_preview() {
-            PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-iphone-refinement" npm exec -- playwright test \
-              --config playwright.milestone8.config.ts "$1" --grep "$2"
+            PPW_M8_EVIDENCE="${3:-$RUNNER_TEMP/ppw-iphone-refinement}" npm exec -- playwright test \
+              --config playwright.milestone8.config.ts "$1" --grep "$2" --reporter=line,github
           }
           signed_preview milestone17-iphone-refinement.spec.ts "signed iPhone refinement"
           signed_preview milestone17-iphone-refinement.spec.ts "signed Staff Meeting"
@@ -1114,7 +1114,7 @@ jobs:
           signed_preview milestone17-iphone-refinement.spec.ts "signed show results"
           signed_preview milestone17-iphone-refinement.spec.ts "signed tag team"
           signed_preview milestone17-iphone-refinement.spec.ts "signed company objectives"
-          signed_preview milestone17-december-refinement.spec.ts "signed December workspaces"
+          signed_preview milestone17-december-refinement.spec.ts "signed December workspaces" "$RUNNER_TEMP/ppw-iphone-refinement/december"
           signed_preview milestone17-wrestling-managers.spec.ts "signed wrestling managers"
           createdb -h localhost -U ppw_test -T ppw_test ppw_m8_heenan
           PPW_M8_DATABASE_URL=postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_heenan \
@@ -1126,7 +1126,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ppw-iphone-refinement
-          path: ${{ runner.temp }}/ppw-iphone-refinement/*.png
+          path: ${{ runner.temp }}/ppw-iphone-refinement/**/*.png
           if-no-files-found: ignore
       - name: Retain signed Wrestling Wars captures
         if: always()
