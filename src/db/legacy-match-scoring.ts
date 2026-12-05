@@ -627,6 +627,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
     }
     let showProgrammePreview:ReturnType<typeof evaluateArchivedProgrammeReactions>|null=null;
     const audienceMemory=new Map<string,{heat:number;repetition:number;progressed:boolean;finale?:ProgrammePayoff}>();
+    const earnedBuildHeat=new Map<string,number>();
     // A genuinely booked rivalry has its own canonical history even when
     // historical Genesis imports are incomplete. Unlinked shows remain neutral.
     if(showPacingPreview!==null&&
@@ -682,6 +683,9 @@ export async function previewArchivedShowMatchScoresInTransaction(
        const booking=lockedById.get(slotId)!;
        const finale=links.find(link=>link.slot_id===slotId&&link.payoff&&stories.some(story=>
         story.programme_id===link.programme_id&&story.earned_build&&(story.heat??0)>=53));
+       const builtStories=stories.filter(story=>story.earned_build);
+       if(builtStories.length)earnedBuildHeat.set(slotId,Math.max(...builtStories.map(story=>
+        story.heat??0)));
        if(stories.length)audienceMemory.set(slotId,{
         ...(finale?.payoff?{finale:finale.payoff}:{}),
         heat:Math.max(...stories.map(p=>p.heat??50)),repetition:Math.max(...stories.map(p=>p.repetition)),
@@ -853,6 +857,10 @@ export async function previewArchivedShowMatchScoresInTransaction(
       layout.participants.some(({personId})=>["VETERAN","SPECIAL_ATTRACTION"]
        .includes(interfererProfiles.get(personId)?.career_stage??""))?[matches[i]!.slot_id]:[]):[]),
      audienceProfile,audienceMatches,
+     ratingContext:pacingCard.map((match,i)=>({
+      intent:match.intent,prestige:matches[i]!.title_prestige??0,
+      earnedBuildHeat:earnedBuildHeat.get(match.matchId)??0,
+     })),
      worldId:input.worldId,promotionId:input.promotionId,showId:input.showId,
       year:show.year,week:show.week,bookingClass:show.booking_class,stage:"PRE_INJURY_PRE_INTERFERENCE_PRE_SHOW_FLOW" as const,
       projections,showPacingPreview,showAlignmentPreview,showProgrammePreview,showFinishPreview,showMatchContextPreview,

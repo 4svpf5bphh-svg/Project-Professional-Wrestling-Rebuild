@@ -405,3 +405,18 @@ The D1 implementation at `02a4cf93` used the same signed fixture and four-reques
 | 13 | 4 | 1,096 | 797,024 | 512 / 693 / 0 |
 
 `PPW_M17_MEASURE_WRITES=1 tsx scripts/measure-milestone8.ts . <2|8|13> d1candidate` used a separate migrated loopback database. Home, Business, Planner, Booking, Results and Dossier stayed at 2/4/4/6/5/7 statements. D1 adds bounded metadata to existing reads.
+
+## R1.1 certified match ratings
+
+Compared the unchanged D1 application `20c44751e10fab66b18e01494d4717ba05aebd81` with the R1.1 assembler using the same execution, crowd and timing inputs. The original review card and its raw crowd values were unavailable. Reconstructing the reported scores at plausible crowds gives Shelley vs Sabin, 98.8 execution over 11 minutes and 80 crowd, 5.00 → 4.50. Joe vs Ospreay, 100 over 18 minutes and 82 crowd, gives 5.00 → 4.75. The same main with earned heat and title prestige of 82 remains 5.00. A seven-minute showcase at 98.8 execution and 95 crowd also remains 5.00.
+
+The focused sample uses seed 8213 and 16 draw sets each for four rested singles pairings. Pairing skill/attraction values were 53/44, 72/66, 95/79 and 98/96, with 10, 16, 11 and 19 booked minutes. Each cast was exposed at both 65 (TV) and 90 (PPV) existing event importance. These are hand-authored fixture bouts deliberately weighted towards high execution. Ordinary AI card selection and its season frequency are covered in the coordinated R3 comparison.
+
+| Fixture | Bouts / wrestler exposures | ≤3 | >3 to <4 | 4–4.5 | 4.75 | 5.00 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| TV | 64 / 128 | 16 → 16 | 12 → 12 | 4 → 6 | 3 → 16 | 29 → 14 |
+| PPV | 64 / 128 | 16 → 16 | 11 → 11 | 5 → 5 | 2 → 12 | 30 → 20 |
+
+The elite TV pairing with attraction 79 accounted for 15 → 2 perfect ratings across its 16 trials. The higher-attraction TV pairing produced 14 → 12. Changes blend in above 92 execution. Programme heat comes from the existing earned-build check across distinct certified weeks and signatures, and repetition is already reflected in programme heat. The crowd path uses the lower of initial and final reaction, and the alternative programme path requires the final crowd to respond. Existing active-title prestige is modest on its own. Match-family pacing, official injury stoppage, quarter-star rounding and certified duration remain part of the calculation. No separate event-class boost, RNG draw, schema change or additional query.
+
+Focused verification includes the authenticated result privacy projection, certified singles, tag and individual fields, 3v3 through 5v5, large fields, historical receipts, replay, honours and Legend settlement. The cold 2v2 title fixture remains an excellent 4.50 after certification with its original tag result and preliminary execution intact. The Legend catalogue and accomplishment thresholds are preserved. Rates for 4.75-star Masterpieces, women's and tag classics and 4.50-star main events, plus the TV/financial effects, remain due in R3. No visual changes in this slice.
