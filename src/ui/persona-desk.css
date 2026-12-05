@@ -760,6 +760,6 @@ html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-w
  top:0
 }
 @media(max-width:350px){
- #game .ppw-messenger-thread .ppw-backstage-phone-header{grid-template-columns:auto minmax(0,1fr) auto!important}
- #game .ppw-messenger-thread .ppw-backstage-phone-avatar{display:none}
+ #game .ppw-messenger-thread .ppw-backstage-phone-header{grid-template-columns:auto 26px minmax(0,1fr) auto!important;gap:3px!important}
+ #game .ppw-messenger-thread .ppw-backstage-phone-avatar{width:26px;height:26px}
 }

@@ -260,10 +260,13 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   await expect(specialIssue.locator("..").locator(".ppw-legacy-thumb")).toHaveAttribute("src",/news-title-news\.webp$/);
   await capture(page,"pc5-editorial",specialIssue);
   await go("world-moments");
-  await page.getByRole("button",{name:"Classic Match Vault",exact:true}).click();
-  await expect(page.getByRole("button",{name:"Classic Match Vault",exact:true})).toHaveAttribute("aria-pressed","true");
+  await page.getByRole("button",{name:/^Moment type ·/}).click();
+  await page.getByRole("dialog",{name:"Moment type",exact:true}).getByRole("button",{name:"Classic Match Vault",exact:true}).click();
+  const classics=page.getByRole("button",{name:"Moment type · Classic Match Vault",exact:true});
+  await expect(classics).toBeFocused();
   await expect(page.getByText("Opening the Classic Match Vault…")).toHaveCount(0);
-  await capture(page,"pc5-classic-vault",page.getByRole("button",{name:"Classic Match Vault",exact:true}));
+  await expect(page.getByRole("button",{name:"Retry the vault",exact:true})).toHaveCount(0);
+  await capture(page,"pc5-classic-vault",classics);
 
   // Replay an earned year-end offer with the same signed manager and session.
   await withWorldTransaction(db.pool,async tx=>{
