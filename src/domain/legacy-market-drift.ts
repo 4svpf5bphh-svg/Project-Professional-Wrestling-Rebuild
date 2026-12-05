@@ -6,6 +6,7 @@ const round=(x:number)=>Math.round(clamp(x)*10)/10;
 export interface OriginalMarketResult {
  eventType:EventType;isHomeMarket:boolean;expectedDemand:number;
  attendance:number;capacity:number;averageMatchRating:number;crowdResponse:number;
+ programmeDemandLoss?:number;
 }
 export function originalMarketAfterEvent(
  before:LocalAudience,r:OriginalMarketResult,
@@ -54,5 +55,5 @@ export function balancedMarketAfterEvent(
  const earnedCredit=attendanceCredit>0?attendanceCredit*reception:attendanceCredit;
  const established=Math.max(0,Math.min(1,(before.liveStrength-75)/25));
  const upkeep=1.15*established*established;
- return {...legacy,liveStrength:round(before.liveStrength+earnedCredit+qualityEffect-upkeep)};
+ return {...legacy,liveStrength:round(before.liveStrength+earnedCredit+qualityEffect-upkeep-(r.programmeDemandLoss??0))};
 }

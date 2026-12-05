@@ -20,12 +20,13 @@ export async function settleWeekLocalMarkets(
   home_market_id:string|null;event_type:EventType|null;
   show_day:number|null;expected_demand:number;attendance:number;
   capacity:number|null;average_match_rating:string|null;crowd_response:string;
-  awareness:number|null;live_strength:number|null;loyalty:number|null;
+  awareness:number|null;live_strength:number|null;loyalty:number|null;demand_loss:number;
  }>(`
  SELECT e.show_id,credit.promotion_id,d.market_id,p.home_market_id,
   d.event_type,d.show_day,e.expected_demand,e.attendance,
   v.capacity,e.average_match_rating::text,cs.crowd_response::text,
-  s.awareness,s.live_strength,s.loyalty
+  s.awareness,s.live_strength,s.loyalty,
+  coalesce((e.programme_delivery->>'demandLoss')::float8,0) AS demand_loss
  FROM ppw_show_economics e
  JOIN ppw_booking_drafts d ON d.world_id=e.world_id AND d.draft_id=e.show_id
   AND d.status='SUBMITTED'
@@ -56,7 +57,7 @@ export async function settleWeekLocalMarkets(
    eventType:show.event_type,isHomeMarket:show.market_id===show.home_market_id,
    expectedDemand:show.expected_demand,attendance:show.attendance,
    capacity:show.capacity,averageMatchRating:Number(show.average_match_rating),
-   crowdResponse:Number(show.crowd_response)});
+   crowdResponse:Number(show.crowd_response),programmeDemandLoss:show.demand_loss});
   map.set(key,{promotion:show.promotion_id,market:show.market_id,local:after});
  }
  if(!map.size)return {affected:0};

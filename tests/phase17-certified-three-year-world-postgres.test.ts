@@ -15,6 +15,7 @@ import {createCertifiedOvernessRecorder} from "./fixtures/certified-overness-sna
 import {applyLivingWorldTierFixture} from "./fixtures/living-world-tier-genesis.js";
 import {captureFoundationsInputs,captureFoundationsSeason} from "./fixtures/living-world-season-evidence.js";
 import {captureRatingsInjurySeason} from "./fixtures/ratings-injury-season-evidence.js";
+import {captureMpr1Season} from "./fixtures/mpr1-season-evidence.js";
 const url=process.env.PPW_NEON_TEST_URL;
 const normalSeed=process.env.PPW_BALANCE_SEED;
 
@@ -36,6 +37,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
  assert.ok(stockCompanies===2||stockCompanies===8);
  const originalPath=process.env.PPW_BALANCE_GENESIS;
  const foundations=process.env.PPW_BALANCE_FOUNDATIONS;
+ const mpr1Mature=process.env.PPW_BALANCE_MPR1_MATURE==="1";
  const ratingsInjury=process.env.PPW_BALANCE_RATINGS_INJURY==="1";
  assert.ok(!ratingsInjury||foundations==="tiers","Rating and injury evidence uses the matched tier fixture");
  assert.ok(foundations===undefined||
@@ -47,6 +49,9 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   assert.ok(original.ruleset.injuryRateMultiplier>0);
   assert.ok(original.promotions.every(p=>p.lifecycle==="ACTIVE"&&p.controllerType==="AI"));
  }
+ assert.ok(!mpr1Mature||original&&weeks===13,
+  "The MPR1 mature probe uses thirteen weeks of authentic original Genesis identities");
+ const calendarOffset=mpr1Mature?35:0;
  // Some match and booking tie-breaks incorporate World identity.
  const world=original?.world.id??
   (seed===null?"phase17-three-year-"+randomUUID():"milestone5-balance-"+seed);
@@ -96,6 +101,24 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   if(foundations==="tiers")applyLivingWorldTierFixture(fixture);
   await importOriginalGenesis(db.pool,fixture);
   ownsWorld=true;
+  if(mpr1Mature)await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_worlds SET week=$2+1 WHERE world_id=$1",[world,calendarOffset]);
+   await tx.query(`UPDATE ppw_contracts SET expires_week_index=expires_week_index+$2
+    WHERE world_id=$1 AND status='SIGNED'`,[world,calendarOffset]);
+   await tx.query(`
+    WITH stars AS (
+     SELECT c.person_id,row_number() OVER (PARTITION BY c.promotion_id
+      ORDER BY p.match_craft+p.in_ring_quality DESC,p.person_id) AS rank
+     FROM ppw_contracts c JOIN ppw_people p USING(world_id,person_id)
+     WHERE c.world_id=$1 AND c.status='SIGNED' AND NOT p.manager_only
+    )
+    UPDATE ppw_people p
+    SET popularity=greatest(popularity,96),recognition=greatest(recognition,96),
+     momentum=greatest(momentum,96),overness=greatest(coalesce(overness,0),96),
+     in_ring_quality=greatest(in_ring_quality,94),match_craft=greatest(match_craft,94)
+    FROM stars WHERE p.world_id=$1 AND p.person_id=stars.person_id AND stars.rank<=4
+   `,[world]);
+  });
   diagnostic("genesis seeded");
   const population=await withWorldTransaction(db.pool,tx=>tx.query<{
    talent:number;free_agents:number
@@ -121,8 +144,8 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   if(foundations)console.log("Foundations inputs",JSON.stringify(captureFoundationsInputs(fixture)));
   await recordOverness?.(0);
   for(let week=1;week<=weeks;week++){
-   const calendarYear=Math.floor((week-1)/52)+1;
-   const calendarWeek=(week-1)%52+1;
+   const calendarYear=Math.floor((week-1+calendarOffset)/52)+1;
+   const calendarWeek=(week-1+calendarOffset)%52+1;
    const weekStart=Date.now();
    if(week===1||week%8===0)diagnostic("week started",{week});
    const state=await withWorldTransaction(db.pool,tx=>tx.query<{
@@ -238,7 +261,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
     year:number;week:number;phase:string
    }>("SELECT year,week,phase FROM ppw_worlds WHERE world_id=$1",[world]));
    assert.deepEqual(clock,[{
-    year:Math.floor(week/52)+1,week:week%52+1,phase:"OPEN"
+    year:Math.floor((week+calendarOffset)/52)+1,week:(week+calendarOffset)%52+1,phase:"OPEN"
    }]);
   }
   diagnostic("all weeks certified",{weeks});
@@ -271,6 +294,11 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
     "At least one AI promotion uses a suitable managed scene in this named fixture");
    console.log("Foundations provider requests",blockedFetch.mock.callCount());
    if(ratingsInjury)console.log("Ratings and injury season",JSON.stringify(
+    await captureRatingsInjurySeason(db.pool,world)));
+  }
+  if(process.env.PPW_BALANCE_MPR1==="1"){
+   console.log("MPR1 season",JSON.stringify(await captureMpr1Season(db.pool,world)));
+   if(original)console.log("Ratings and injury season",JSON.stringify(
     await captureRatingsInjurySeason(db.pool,world)));
   }
   assert.equal(snapshots.length,weeks);

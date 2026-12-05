@@ -157,7 +157,11 @@ test("a signed new manager compares promotions, books, confirms and reads certif
    const rail=page.getByRole("group",{name:"Save and confirm show"});
    if(!baseline){
     await capture("booking-actions-and-dock",rail);
-    const railBox=await rail.boundingBox(),dockBox=await nav.boundingBox();
+    // The capture restores the phone viewport after a desktop screenshot.
+    // Scroll the static action group into reach in that viewport before
+    // checking it against the fixed navigation dock.
+    await rail.evaluate(node=>node.scrollIntoView({block:"center",behavior:"instant"}));
+    const [railBox,dockBox]=await Promise.all([rail.boundingBox(),nav.boundingBox()]);
     expect(railBox!.y+railBox!.height).toBeLessThanOrEqual(dockBox!.y);
    }
    const saveStart=host.samples.length;

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {chooseAiManagedPromo,chooseAiWorldCard,chooseAiTitleChallenger,type AiRosterCandidate} from "../src/domain/ai-world-card.js";
+import {chooseAiManagedPromo,chooseAiWorldCard,chooseAiTitleChallenger,programmeAiCard,type AiRosterCandidate} from "../src/domain/ai-world-card.js";
+import {showProgramme} from "../src/domain/show-delivery.js";
 const roster=Array.from({length:22},(_,i):AiRosterCandidate=>({
  personId:"talent-"+String(i).padStart(2,"0"),contractId:"deal-"+i,
  bookingDivision:i%3===0?"WOMEN":"MEN",weeklyCapacity:7,
@@ -528,4 +529,73 @@ test("An AI unification booking keeps the exact eligible champions and uses a de
   roster:roster.filter(p=>p.personId!=="talent-02")});
  assert.equal(injured.status,"READY");
  if(injured.status==="READY")assert.ok(injured.matches.every(x=>x.championshipId!=="territory"));
+});
+
+
+test("AI depth adapts to the signed slot, with same-cast angles and a legal disrupted fallback",()=>{
+ const grid=(offerCode:string,available=roster,appearanceRoom?:number)=>{
+  const programme=showProgramme({bookingClass:"REGULAR",tier:"GLOBAL",offerCode});
+  const card=chooseAiWorldCard({...base,roster:available,tier:"GLOBAL",
+   programme,appearanceRoom,contractedDay:3});
+  if(card.status!=="READY")throw Error("Expected an eligible card");
+  return {programme,card,angles:programmeAiCard({programme,matches:card.matches,roster:available})};
+ };
+ const long=grid("BROADCAST_GLOBAL");
+ const short=grid("BROADCAST_INDIE");
+ assert.equal(long.card.schedule.day,3);
+ assert.ok(long.card.matches.length>short.card.matches.length);
+ assert.ok(long.card.matches.length<=8&&short.card.matches.length<=4);
+ assert.ok(long.angles.length>0);
+ const box=new Set(long.card.matches.flatMap(match=>match.participants.map(p=>p.personId)));
+ assert.ok(long.angles.every(angle=>angle.participants.every(p=>box.has(p.personId))));
+ assert.equal(box.size,long.card.matches.flatMap(match=>match.participants).length);
+ const disrupted=grid("BROADCAST_GLOBAL",roster.filter(p=>p.bookingDivision==="MEN").slice(0,2)
+  .map(p=>({...p,appearanceFee:1000})),0);
+ assert.equal(disrupted.card.matches.length,1);
+ assert.ok(disrupted.angles.length<=1);
+ assert.ok(disrupted.angles.every(angle=>angle.participants.every(p=>
+  disrupted.card.matches[0]!.participants.some(person=>person.personId===p.personId))));
+});
+
+
+test("a thin televised roster spends scarce dates on more programme when no tag attraction is owed",()=>{
+ const programme=showProgramme({bookingClass:"REGULAR",tier:"INDEPENDENT",offerCode:"BROADCAST_INDIE"});
+ const available=roster.filter(person=>person.bookingDivision==="MEN").slice(0,8)
+  .map(person=>({...person,remainingDates:2,contractExpires:6}));
+ const establishedTeams=[{teamId:"one",aId:available[0]!.personId,bId:available[1]!.personId},
+  {teamId:"two",aId:available[2]!.personId,bId:available[3]!.personId}];
+ const card=chooseAiWorldCard({...base,programme,tier:"INDEPENDENT",roster:available,establishedTeams});
+ if(card.status!=="READY")throw Error("The four affordable dates can stage a programme");
+ assert.equal(card.matches.length,2);
+ assert.ok(card.matches.every(match=>match.participants.length===2));
+});
+
+test("the AI exchanges a costly discretionary attraction for two affordable legal bouts",()=>{
+ const programme=showProgramme({bookingClass:"REGULAR",tier:"INDEPENDENT",offerCode:"BROADCAST_INDIE"});
+ const available=roster.filter(person=>person.bookingDivision==="MEN").slice(0,6)
+  .map((person,index)=>({...person,appearanceFee:index<2?500:100,
+   recognition:index<2?99:55,popularity:index<2?99:55,momentum:index<2?99:55}));
+ const card=chooseAiWorldCard({...base,programme,tier:"INDEPENDENT",roster:available,appearanceRoom:650});
+ assert.equal(card.status,"READY");
+ if(card.status!=="READY")return;
+ assert.equal(card.matches.length,2);
+ const participants=card.matches.flatMap(match=>match.participants);
+ assert.equal(new Set(participants.map(p=>p.personId)).size,4);
+ assert.ok(participants.every(p=>available.find(x=>x.personId===p.personId)?.appearanceFee===100));
+});
+
+test("limited dates can cover a second match on a thin card without double-booking anyone",()=>{
+ const programme=showProgramme({bookingClass:"REGULAR",tier:"INDEPENDENT",offerCode:"BROADCAST_INDIE"});
+ const available=roster.filter(person=>person.bookingDivision==="MEN").slice(0,8)
+  .map(person=>({...person,remainingDates:2,contractExpires:6}));
+ const input={...base,week:4,programme,tier:"INDEPENDENT" as const,contractedDay:3,
+  bookedShows:[{showId:"other-show",day:3,venueId:"b",personIds:[available[0]!.personId]}]};
+ const card=chooseAiWorldCard({...input,roster:available});
+ assert.equal(card.status,"READY");
+ if(card.status!=="READY")return;
+ assert.equal(card.matches.length,2);
+ assert.ok(card.matches.every(m=>m.participants.every(p=>p.personId!==available[0]!.personId)));
+ const disrupted=chooseAiWorldCard({...input,roster:available.slice(0,4)});
+ assert.equal(disrupted.status,"READY");
+ if(disrupted.status==="READY")assert.equal(disrupted.matches.length,1);
 });

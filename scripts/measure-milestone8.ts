@@ -39,8 +39,11 @@ try{
   UPDATE ppw_people SET in_ring_quality=94,match_craft=94,presentation=96,popularity=97,
    recognition=92,momentum=91
   WHERE world_id=$1 AND person_id IN('samoa-joe','will-ospreay')`,[worldId]));
- if(measurePhysicalWrites)
+ if(measurePhysicalWrites){
   await withSqlClient(db.pool,tx=>tx.query("SELECT pg_stat_force_next_flush()",[]));
+  // Let every seeding backend close before taking the initial counters.
+  await new Promise(resolve=>setTimeout(resolve,5500));
+ }
  const beforeWrites=measurePhysicalWrites?await physicalWrites():undefined;
  const host=await startMilestone8Host(resolve(root),url,worldId);
  const browser=await request.newContext({baseURL:host.origin,ignoreHTTPSErrors:true,
@@ -125,8 +128,10 @@ try{
   const publishedResults=host.samples.at(-1);
   await body(await card("wrestlerProfile",{personId:"will-ospreay"}));
   const dossier=host.samples.at(-1);
-  const [storage]=await withWorldTransaction(db.pool,tx=>tx.query<{matches:number;evidenceBytes:number}>(`
-   SELECT count(*)::int AS matches,coalesce(sum(pg_column_size(evidence_json)),0)::int AS "evidenceBytes"
+  const [storage]=await withWorldTransaction(db.pool,tx=>tx.query<{matches:number;angles:number;evidenceBytes:number}>(`
+   SELECT count(*)::int AS matches,
+    (SELECT count(*)::int FROM ppw_completed_show_segments WHERE world_id=$1) AS angles,
+    coalesce(sum(pg_column_size(evidence_json)),0)::int AS "evidenceBytes"
    FROM ppw_completed_match_evidence WHERE world_id=$1`,[worldId]));
   const measuredDecision=tactics?{
    policy:tactics,audible:resultResponse.gorillaLog?.audibles?.[0]??null,
@@ -151,7 +156,7 @@ try{
  if(beforeWrites){
   // Sample after the isolated host's PostgreSQL clients have idled and
   // flushed their cumulative counters, outside the measured requests.
-  await new Promise(resolve=>setTimeout(resolve,1600));
+  await new Promise(resolve=>setTimeout(resolve,5500));
   const after=await physicalWrites();
   const physical={
    inserted:after.inserted-beforeWrites.inserted,

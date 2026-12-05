@@ -986,3 +986,53 @@ The signed, balanced candidate is ready for review in draft PR #168. The paired 
 
 - Verified remote candidate `495ce98716f2834d9b5497434894fefca4bac076` and its 23 successful authentic Genesis steps. The integrated gate passed 494 browser cases with 38 scoped skips. The Node test runner then found a CSS import through the shared search wrapper. [Integrated run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47543292242)
 - Moved the shared search wrapper into a DOM-only module. The Industry filter's three checks, full local unit suite with 1,430 passes and 278 disposable-database skips, typecheck and approved-media release build passed. The final hosted gates are tracked on the review head in [draft PR #170](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/170).
+
+
+## 2026-12-05 — Road to Multiplayer, MPR1 active
+PR #170 released as 0b9e10cefd042510e86d8e49e61a69cf8e57c95f; Vercel dpl_AvZtnZH4mSaKJyuMPoxED8fw784F READY and production alias assigned. Pre-release backup br-young-mode-zae3l3fy ready without compute; previous Vercel dpl_6xPfwNpHkiLr4YE8doSPn34BVdri and Git branch backup/pre-broadcast-volume-1-20261205 retained. PC1/PC2 backup branches removed with owner authorisation. No schema/cron change. Owner iPhone feedback Y1 W39–40 prompted approved Road to Multiplayer programme; all symptoms recorded in roadmap. Active branch multiplayer-readiness/mpr1-simulation, issue #171. MPR1 A–D all OPEN; planning-only checkpoint. Next action: trace and reproduce real AI underfilled cards and exceptional ratings in disposable worlds; implement coherent obligations, satisfaction and rating calibration, then coordinated verification. No code/tests executed for MPR1 yet. Prior release tests are historical. No production access or reset authorised. Future MPR2–6 await owner direction; approved skin redesign separately.
+
+
+### MPR1 implementation and local verification
+
+- Resumed the draft PR branch from verified `ac80aeaf93ef38f35afa45b54eeecd7188bf3a5d` over release `0b9e10cefd042510e86d8e49e61a69cf8e57c95f`. Original-main capacity and the rebuild's casting, duration, certified settlement and public projections were compared before simulation changes.
+- Added tier- and contract-aware AI card depth, real same-cast angles, authored airtime guidance and a shared prospective delivery receipt. Existing local-market drift, standing evidence and broadcaster contract paths consume the new facts. Rare ratings use existing certified repetition evidence and retain the original execution, medical and earned-build paths.
+- The release build and approved media checks passed. The full PostgreSQL suite passed 282 database and four Groq-budget cases. The unit suite passed 1,435 tests and the separate four-test toolkit suite. The signed tests covered voluntary confirmation of a short card, private receipts and identical replay. Migration 0221 was applied twice on a populated disposable database and preserved all previous data. The current runtime has no new serverless function or paid provider route.
+- The matched season, mature sample and measured 2/8/13-promotion workloads are recorded in [calibration](living-world/CALIBRATION.md#mpr1-world-and-simulation-integrity). Resolve the pushed SHA from the MPR1 remote branch. [Draft PR #172](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/172) tracks the hosted integrated and authentic Genesis gates and remaining owner review. The next migration number is 0222.
+
+
+### MPR1 mixed-World query recovery
+
+- Verified the integrated checkpoint at remote SHA `4f17caf15281bd0da7e9e4b5d9f0df9bc89272cb`. The 23-step authentic Genesis run passed there. The disposable 13-week mixed human/AI test exposed a Backstage rollover statement still active after 517 seconds in Week 8 on PostgreSQL populated by the full regression suite.
+- The follow-up reuses the indexed, owner-scoped 12-week set of completed shows and materializes the aired segments once, ahead of participant expansion and candidate comparison. The same fixtures passed all eight targeted Backstage tests. The 13-week mixed replay completed with a 20-second PostgreSQL statement limit. This change preserves the gameplay calibration inputs and creates no extra queries or persistence.
+- Fetch the same MPR1 branch, verify the new remote SHA and inspect the two workflows on exact head in [draft PR #172](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/172). The owner review decisions and release boundaries are recorded in [CURRENT](CURRENT.md).
+
+
+### MPR1 exact-head SQL guard correction
+
+- Remote `045762f24016073e6845541ceaec7fcbef19cfd1` passed all 23 authentic Genesis steps and 494 integrated browser cases, with 39 scoped browser skips. The integrated unit suite stopped at the Backstage inbox SQL shape assertion, which still expected six separate ownership joins. [Integrated run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47561505465) · [Authentic Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47561500930)
+- Reproduced the assertion locally and updated it to verify one indexed owner-scoped show read, six consumers of the shared window, two consumers of the shared aired-segment evidence and explicit owner scope for merchandise. Existing date bounds, publication receipt and one-round-trip checks remain in the test. All eight focused query-shape checks passed. This checkpoint changes the verification and handoff inputs only.
+
+### MPR1 owner review correction
+
+- Resumed the existing draft at `5ff0387c4dfdce7a3d93f76fb2483fb1dea65e59`. Confirmed integrated run 47562461002 with 240 successful steps and the optional long replay skipped, and authentic Genesis run 47562455728 with 23 successful steps.
+- Traced the early one-match cases to a single prior regular event exhausting the AI's projected appearance allowance. The AI now uses a bounded sample of comparable regular shows, cash and actual contract dates, and can exchange an unaffordable discretionary headliner for two affordable legal bouts. Title bouts and earned payoffs retain their priority.
+- The naturally advanced original-main year produced 29 five-star matches in 1,821 bouts before the correction. The organic curve now requires a reaction near the top of both crowd readings to contribute the last quarter-star. The common-draw elite and earned cases retain five-star results.
+- Typecheck, the approved-media build and 40 focused cases passed. The coordinated fresh, natural and stress comparison is in progress. The next checkpoint adds the final measurements, signed and operating checks, and the refreshed draft PR.
+
+### MPR1 coordinated owner-review comparison
+
+- The tested application is `12b99b732c6e3742265e413cfd2265c88cde2947`. Seed 7241 certified 471 synthetic tier events, 493 naturally progressed authentic events and 118 boosted stress events. The paired tier season reduced one-match events 51 → 1 and raised delivered minutes 28,781 → 30,014 against 29,840 at release. Natural five-star frequency fell 29/1,821 → 5/1,899 and stress 21/441 → 11/461.
+- Local signed and targeted PostgreSQL verification passed. The 2/8/13 request, SQL, rows, bytes and physical write counts matched the prior first-week signed workload. The comparison records higher data volume in sampled season weeks, the remaining thin natural cards, the long-slot misses, and the results for solvency and injury exposure. See [coordinated comparison](living-world/CALIBRATION.md#coordinated-owner-review-comparison).
+- The next action is to verify both hosted workflows on the published candidate and record their results on draft PR #172. No migration follows 0221 in this correction. The draft remains the owner-review handoff.
+
+### MPR1 certification fixture correction
+
+- Integrated run 47568240078 reached 494 browser passes, then found two unit examples whose five-star expectations used the previous organic crowd curve. Authentic Genesis run 47568239290 passed all 23 steps on `95333ef5ef250350d300ea0f3a38b3873023aeba`.
+- The specific cases now assert 4.75 at the prior crowd inputs and five at sustained near-peak inputs. They retain the checks for earned build, length, execution and weaker reaction after both upward and downward crowd movement. The 13 assembly and calibration cases passed locally.
+- This checkpoint changes verification fixtures and handoff only. The calibrated application is still `12b99b732c6e3742265e413cfd2265c88cde2947`. Reuse the paired comparison and watch the exact-head workflows on the draft.
+
+### MPR1 signed Premium fixture recovery
+
+- Integrated run 47569297847 passed the unit gate and reached the signed Premium journey. After the desktop-width capture resized back to 390px, the static booking action rail bottom measured 781.64px with the fixed navigation beginning at 780px. The same capture sequence reproduced locally.
+- The fixture explicitly scrolls the action group into reach at phone width before measuring. It retains the exact zero-overlap assertion and clicks the confirmation control through the signed journey. Local Chromium completed the full scenario with all four capture widths.
+- The application, migration and coordinated calibration trees are unchanged. The local unit suite on the preceding checkpoint passed 1,438 unit cases and four toolkit checks. Authentic Genesis run 47569295721 passed all 23 steps. Verify both hosted gates on the new draft head.

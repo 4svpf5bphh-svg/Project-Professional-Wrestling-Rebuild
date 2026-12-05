@@ -1,3 +1,6 @@
+import {showProgramme} from "../domain/show-delivery.js";
+import type {ShowTier} from "../domain/legacy-show-economics.js";
+import {broadcastAgreementSql} from "./show-programme-sql.js";
 import {championshipRuleError,type HeritageRule} from "../domain/championship-heritage-rule.js";
 import {readInterimContestKind} from "../domain/interim-championship.js";
 import {incidentRestrictedSql} from "./backstage-incident-availability.js";
@@ -94,11 +97,14 @@ export async function previewArchivedShowMatchScoresInTransaction(
 ){
     const shows=await tx.query<{year:number;week:number;seed:string|number;booking_class:"REGULAR"|"PREMIUM";
       event_importance:number|null;injury_rate_multiplier:string|number|null;
+      tier:ShowTier;offer_code:string|null;legacy_tv:boolean;programme_name:string|null;
       media_reach:number|null;alignment_history_loaded:boolean;programme_history_loaded:boolean;
       dirty_finish_history_loaded:boolean;linked_programme_matches:boolean;
       audience_profile:AudienceProfile|null;house_style?:HouseStyleTransition|null; booking_philosophy?:Philosophy|null;
       show_staff:{staffId:string;alumnus:unknown}[]}>(
       `SELECT d.year,d.week,w.seed,d.booking_class,d.event_importance,w.injury_rate_multiplier,
+          network.offer_code,coalesce(p.weekly_media_income,0)>0 AS legacy_tv,
+          coalesce(series.name,d.show_name) AS programme_name,p.tier,
           w.alignment_history_loaded,w.programme_history_loaded,
           w.dirty_finish_history_loaded,p.media_reach,
           p.house_style,p.booking_philosophy,
@@ -126,6 +132,10 @@ export async function previewArchivedShowMatchScoresInTransaction(
           AND w.year=d.year AND w.week=d.week AND w.phase='RESOLVING'
         JOIN ppw_promotions p ON p.world_id=d.world_id
           AND p.promotion_id=d.promotion_id AND p.lifecycle='ACTIVE'
+        LEFT JOIN LATERAL (${broadcastAgreementSql("d.world_id","d.promotion_id","(d.year-1)*52+d.week-1")}) network
+         ON d.booking_class='REGULAR'
+        LEFT JOIN ppw_show_series series ON (series.world_id,series.promotion_id,series.series_id)=
+         (d.world_id,d.promotion_id,d.show_series_id)
         JOIN ppw_week_resource_clearances c ON c.world_id=d.world_id
           AND c.year=d.year AND c.week=d.week
         LEFT JOIN ppw_markets market ON market.world_id=d.world_id
@@ -853,7 +863,9 @@ export async function previewArchivedShowMatchScoresInTransaction(
       validatePortablePersona(p.persona,p.name):originalPersonaBaseline(p.name,p.portable_gimmick_id));}
      catch{/* Omit unusable repertoire. */}
     }
-    return {titleBookings,tagTitleBookings,titleOpportunityDefences,eventImportance:show.event_importance,
+    const programme=showProgramme({bookingClass:show.booking_class,tier:show.tier,
+     seriesName:show.programme_name,offerCode:show.offer_code,hasLegacyTv:show.legacy_tv});
+    return {titleBookings,tagTitleBookings,titleOpportunityDefences,eventImportance:show.event_importance,programme,
      matchBeatContexts,repertoires,psychologyByMatch,physicalByMatch,
      veteranMatches:new Set(includeMatchBeats?layouts.flatMap((layout,i)=>
       layout.participants.some(({personId})=>["VETERAN","SPECIAL_ATTRACTION"]

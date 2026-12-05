@@ -1058,12 +1058,14 @@ jobs:
         run: |
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0219_wrestling_manager_talent.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0219_wrestling_manager_talent.sql
-      - name: Rehearse backstage decision terms migration twice
+      - name: Rehearse backstage decision terms and certified show delivery migrations twice
         env:
           PGPASSWORD: ppw_test
         run: |
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0220_backstage_decision_terms.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0220_backstage_decision_terms.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0221_certified_show_delivery.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0221_certified_show_delivery.sql
       - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
         env:
           PGPASSWORD: ppw_test
@@ -1080,6 +1082,7 @@ jobs:
           PPW_M8_BROWSER_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-decisions" node scripts/ppw.mjs playtest milestone8-authenticated.spec.ts
           PPW_M8_EXISTING_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-cosmetics" node scripts/ppw.mjs playtest milestone8-visual.spec.ts
           node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
+          node scripts/ppw.mjs playtest milestone17-mpr1-delivery.spec.ts
           node scripts/ppw.mjs playtest milestone17-world-freshness.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience" node scripts/ppw.mjs playtest milestone17-player-booking.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience" npm exec -- playwright test --config playwright.milestone8.config.ts milestone17-ppv-posters.spec.ts --grep "signed PPV posters stay scoped"

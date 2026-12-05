@@ -1,3 +1,6 @@
+import {angleDuration,showProgramme} from "../domain/show-delivery.js";
+import type {ShowTier} from "../domain/legacy-show-economics.js";
+import {broadcastAgreementSql} from "./show-programme-sql.js";
 import {championshipRuleError,type HeritageRule} from "../domain/championship-heritage-rule.js";
 import {assertTitleOpportunities,titleOpportunityDefenders} from "./tournament-title-opportunity.js";
 import {validateInterimContest} from "../domain/interim-championship.js";
@@ -87,6 +90,7 @@ type ShowRow={year:number;week:number;status:string;revision:string|number;seed:
  show_day:number|null;venue_id:string|null;lock_ready_fingerprint:string|null;
  show_name:string|null;promotion_name:string;venue_name:string|null;market_name:string|null;
  booking_class:"REGULAR"|"PREMIUM";ticket_strategy:string|null;
+ tier:ShowTier;offer_code:string|null;legacy_tv:boolean;programme_name:string|null;
  booking_open:boolean;within_window:boolean;is_current_week:boolean;broadcast_package:string|null;
  event_finance?:EventFinanceContext&{frozenDemand:number|null;frozenTicketYield:number|null;productionStaffId:string|null};
  booking_financials?:{
@@ -96,6 +100,10 @@ type ShowRow={year:number;week:number;status:string;revision:string|number;seed:
  };
  advisers?:{role:string;staffId:string;alumnus?:unknown;legacy?:boolean}[];
  tournament_bouts?:BookableTournamentFixture[]};
+function programmeFor(show:ShowRow){
+ return showProgramme({bookingClass:show.booking_class,tier:show.tier,
+  seriesName:show.programme_name,offerCode:show.offer_code,hasLegacyTv:show.legacy_tv});
+}
 type SlotRow={slot_id:string;position:number;kind:string;payload:unknown};
 type CombinedCardRow={slot_id:string|null;position:number|null;kind:string;
  payload:unknown;show_id:string|null;show_name:string|null};
@@ -118,7 +126,9 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
   throw new Error("Invalid card editor identity");
  const rows=await tx.query<ShowRow>([
   "SELECT d.year,d.week,w.revision,w.seed,d.status,d.show_day,d.venue_id,",
-  "d.lock_ready_fingerprint,d.show_name,d.booking_class,d.ticket_strategy,",
+  "d.lock_ready_fingerprint,d.show_name,d.booking_class,d.ticket_strategy,p.tier,",
+  "network.offer_code,coalesce(p.weekly_media_income,0)>0 AS legacy_tv,",
+  "coalesce(series.name,d.show_name) AS programme_name,",
   "p.name AS promotion_name,v.name AS venue_name,mkt.name AS market_name,",
   "(SELECT style FROM ppw_kp_broadcast_packages WHERE player_id=$2) AS broadcast_package,",
   "(w.phase IN ('OPEN','UPDATING') AND w.next_lock_at>clock_timestamp()) AS booking_open,",
@@ -185,6 +195,9 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
   "FROM ppw_worlds w JOIN ppw_booking_drafts d",
   "ON d.world_id=w.world_id",
   "JOIN ppw_promotions p ON p.world_id=d.world_id AND p.promotion_id=d.promotion_id",
+  `LEFT JOIN LATERAL (${broadcastAgreementSql("d.world_id","d.promotion_id","(d.year-1)*52+d.week-1")}) network ON d.booking_class='REGULAR'`,
+  "LEFT JOIN ppw_show_series series ON (series.world_id,series.promotion_id,series.series_id)=",
+  "(d.world_id,d.promotion_id,d.show_series_id)",
   "LEFT JOIN ppw_venues v ON v.world_id=d.world_id AND v.venue_id=d.venue_id",
   "LEFT JOIN ppw_markets mkt ON mkt.world_id=d.world_id AND mkt.market_id=d.market_id",
   ...(includeTournament?["LEFT JOIN ppw_promotion_market_states local ON local.world_id=d.world_id",
@@ -584,7 +597,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    ready:show.lock_ready_fingerprint!==null,
    day:show.show_day,venueId:show.venue_id,showName:show.show_name,
    promotionName:show.promotion_name,venueName:show.venue_name,
-   marketName:show.market_name,bookingClass:show.booking_class,
+   marketName:show.market_name,bookingClass:show.booking_class,programme:programmeFor(show),
    broadcastPackage:show.broadcast_package,
    ticketStrategy:show.ticket_strategy,
    slots:slots.map(s=>({slotId:s.slot_id,position:s.position,
@@ -812,15 +825,11 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
     slotId:s.slot_id,payload:s.payload
    }));
    const usedMinutes=matches.reduce((n,m)=>n+m.payload.plannedLengthMinutes+afterBellMinutes(m.payload.afterBell),0)+
-    segments.reduce((n,a)=>{
-     const raw=a.payload;
-     const minutes=raw&&typeof raw==="object"&&!Array.isArray(raw)?
-      (raw as {durationMinutes?:unknown}).durationMinutes:null;
-     return n+(typeof minutes==="number"&&Number.isSafeInteger(minutes)&&
-      minutes>=1&&minutes<=30?minutes:5);
-    },0);
-   if(show.booking_class==="REGULAR"&&usedMinutes>120)
-    throw new Error("Show exceeds the 120-minute TV slot");
+    segments.reduce((n,a)=>n+angleDuration(a.payload),0);
+   const programme=programmeFor(show);
+   if(programme.limitMinutes!==null&&usedMinutes>programme.limitMinutes)
+    throw new Error("Show exceeds the "+programme.limitMinutes+"-minute "+
+     (programme.format==="TV"?"TV slot":"running-time limit"));
    if(matches.length+segments.length>100||
     input.runningOrder.length!==matches.length+segments.length)
     throw new Error("Show card slot capacity exceeded");

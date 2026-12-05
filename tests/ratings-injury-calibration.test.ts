@@ -133,6 +133,31 @@ test("representative certified bookings retain distinct execution, response and 
  if(process.env.PPW_Q_FOCUSED_EVIDENCE==="1")console.log("Q rating sweep",JSON.stringify(results));
 });
 
+test("mature headline cohorts distinguish elite work, repeat bookings and earned finishes",()=>{
+ const mature=[
+  {name:"Mature popular roster",skill:82,attraction:97,minutes:16,heat:0,prestige:0,repetition:0,intent:"TECHNICAL"},
+  {name:"Mature new elite pairing",skill:95,attraction:96,minutes:18,heat:0,prestige:0,repetition:0,intent:"TECHNICAL"},
+  {name:"Mature repetitive title pairing",skill:95,attraction:96,minutes:18,heat:54,prestige:88,repetition:85,intent:"TECHNICAL"},
+  {name:"Mature earned title payoff",skill:95,attraction:96,minutes:18,heat:85,prestige:88,repetition:13,intent:"TECHNICAL"},
+ ] satisfies typeof specimens;
+ const results=[];
+ for(const fixture of mature){
+  const runs=families.flatMap(family=>[65,90].flatMap(event=>
+   Array.from({length:64},(_,draw)=>bookedBout(family,event,fixture,draw))));
+  const exceptional=runs.filter(run=>run.stars>=4.75).length;
+  const five=runs.filter(run=>run.stars===5).length;
+  const mean=(key:"execution"|"initialCrowd"|"finalCrowd")=>
+   Math.round(runs.reduce((sum,run)=>sum+run[key],0)*10/runs.length)/10;
+  results.push({name:fixture.name,runs:runs.length,exceptional,five,
+   execution:mean("execution"),initialCrowd:mean("initialCrowd"),finalCrowd:mean("finalCrowd")});
+ }
+ if(process.env.PPW_BALANCE_MPR1==="1")console.log("MPR1 mature ratings",JSON.stringify(results));
+ assert.ok(results[0]!.exceptional<results[1]!.exceptional);
+ assert.ok(results[2]!.five<results[1]!.five);
+ assert.ok(results[1]!.five>0&&results[1]!.five<results[3]!.five);
+ assert.ok(results[1]!.exceptional>results[1]!.five*2);
+});
+
 class AppearanceDraw extends DeterministicRng{
  private index=0;
  constructor(private readonly draws:readonly number[]){super(1);}

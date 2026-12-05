@@ -1,3 +1,4 @@
+import type {ShowDelivery} from "../domain/show-delivery.js";
 import type {CustomPpvPoster} from "../domain/custom-ppv-poster.js";
 import {sharedShowShareSql,sharedShowAmountsSql} from "./shared-show-finance.js";
 import {publishedShowSql} from "./published-show-sql.js";
@@ -96,6 +97,7 @@ export interface CompletedShowView {
  economics?:{attendance:number;gateRevenue:string;ppvRevenue?:string;venueCost:string;
   bookedDemand?:number;
   attendanceBasis?:{venueCapacity:number;competitiveDemand:number};
+  programmeDelivery?:ShowDelivery;
   productionCost:string;travelCost:string;appearanceFees:string;
   totalCost:string;netResult:string;incrementalCash:string}|null;
 }
@@ -118,7 +120,7 @@ export async function readCompletedShowView(
     promotion_name:string;staff_report:RoadAgentReport|null;
     gorilla_log:GorillaShowLog|null;
     attendance:number|null;booked_demand:number|null;gate_revenue:string|null;ppv_revenue?:string|null;venue_cost:string|null;
-    attendance_basis:{venueCapacity:number;competitiveDemand:number}|null;
+    attendance_basis:{venueCapacity:number;competitiveDemand:number}|null;programme_delivery:ShowDelivery|null;
     production_cost:string|null;travel_cost:string|null;
     appearance_fees:string|null;total_cost:string|null;
     net_result:string|null;incremental_cash:string|null;
@@ -135,7 +137,7 @@ export async function readCompletedShowView(
     economics.audience_format,economics.tv_household_rating::text,
     economics.estimated_viewers::text,economics.ppv_buys::text,
     economics.ratings_war_base_rating::text,economics.ratings_war_opponents,
-    economics.attendance,
+    economics.attendance,economics.programme_delivery,
     ${sharedShowAmountsSql("economics")},
     CASE WHEN d.lock_ready_by_player_id IS NOT NULL AND d.booking_expected_demand=economics.expected_demand
      THEN economics.expected_demand END AS booked_demand,
@@ -560,6 +562,7 @@ export async function readCompletedShowView(
      ppvBuys:rows[0]!.ppv_buys===null?null:Number(rows[0]!.ppv_buys)}:null,
    economics:rows[0]!.attendance===null?null:{
     attendance:rows[0]!.attendance!,
+    ...(rows[0]!.programme_delivery?{programmeDelivery:rows[0]!.programme_delivery}:{}),
     ...(typeof rows[0]!.booked_demand==="number"?{bookedDemand:rows[0]!.booked_demand}:{}),
     ...(rows[0]!.attendance_basis?{attendanceBasis:rows[0]!.attendance_basis}:{}),
     gateRevenue:rows[0]!.gate_revenue!,

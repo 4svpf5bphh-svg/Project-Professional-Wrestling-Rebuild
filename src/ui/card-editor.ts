@@ -919,8 +919,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    if(!payloads.length)throw new Error("Book at least one match");
    const usedMinutes=payloads.reduce((n,m)=>n+m.payload.plannedLengthMinutes+afterBellMinutes(m.payload.afterBell),0)+
     segmentPayloads.reduce((n,a)=>n+(a.payload.durationMinutes??5),0);
-   if(view.bookingClass==="REGULAR"&&usedMinutes>120)
-    throw new Error("Your card needs "+usedMinutes+" minutes but only has 120. Reduce match or angle durations.");
+   const limit=view.programme?view.programme.limitMinutes:view.bookingClass==="REGULAR"?120:null;
+   if(limit!==null&&usedMinutes>limit)
+    throw new Error("Your card needs "+usedMinutes+" minutes but only has "+limit+". Reduce match or angle durations.");
    const all=payloads.flatMap(m=>m.payload.participants.map(p=>p.personId));
    if(new Set(all).size!==all.length)
     throw new Error("One wrestler cannot be in two matches");
@@ -1250,7 +1251,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    bookedPeople.has(person.personId)&&person.contractId===null&&
    !roster.get(person.personId)?.available).map(person=>person.personId));
   const airtimeEstimate=forecastBookingAirtime(null,null,
-   committedMatches,committedSegments,view.bookingClass);
+   committedMatches,committedSegments,view.bookingClass,view.programme);
   const castReady=committedMatches.filter(x=>matchCastingReadiness(x).complete).length+
    committedSegments.filter(x=>angleCastingReadiness(x).complete).length;
   // The run-down already shows match/angle minutes. Repeating six pill counters
@@ -1430,6 +1431,12 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   }
   airtime.append(el("small","",matchMinutes+" min matches · "+angleMinutes+" min angles"+
    (limit===null?"":" · "+airtimeEstimate.remaining+" min unallocated")));
+  if(view.programme){
+   const programme=view.programme;
+   airtime.append(el("small","",(programme.slotMinutes===null?
+    "Programme expectation":programme.slotMinutes+" min TV slot · programme expectation")+
+    " "+programme.targetMinutes+" min"));
+  }
   if(limit!==null&&airtimeEstimate.remaining!<=10)
    airtime.append(el("small","ppw-card-time-warning",airtimeEstimate.overBy?
     "Shorten this card by "+airtimeEstimate.overBy+" min before saving.":
@@ -3193,7 +3200,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         if(quick){
          const notes=slotNotes(slotId);
          const warning=notes.find(note=>note.level==="WATCH");
-         const forecast=forecastBookingAirtime(slotId,m,committedMatches,committedSegments,view.bookingClass);
+         const forecast=forecastBookingAirtime(slotId,m,committedMatches,committedSegments,view.bookingClass,view.programme);
          const fees=forecastIncrementalAppearanceFees(
           [...assignedIds(m),...(m.interference?[m.interference.personId]:[])],
           [...committedMatches.filter(match=>match.slotId!==slotId).flatMap(match=>[
@@ -3378,7 +3385,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         if(sequenceReview)brief.append(sequenceReview);
        }
        const projected=forecastBookingAirtime(slotId,(m??segment)!,
-        committedMatches,committedSegments,view.bookingClass);
+        committedMatches,committedSegments,view.bookingClass,view.programme);
        const airtime=el("p","ppw-guide-airtime-note",
         "Show airtime with this booking · "+projected.total+
         (projected.limit===null?" min": " / "+projected.limit+" min")+
@@ -3659,6 +3666,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    dirty?"Save & confirm show":view.ready?"Confirmed":"Confirm show",
    ()=>{if(dirty)void save(true);else void confirm();},
    !mutable()||needsRevisionRefresh||(!dirty&&view.ready)||needsMatch||wizardOpen,"ppw-confirm"));
+  if(view.programme&&!view.ready&&!needsMatch&&usedMinutes<view.programme.targetMinutes){
+   const short=view.programme.targetMinutes-usedMinutes;
+   foot.append(el("small","ppw-card-time-warning",short+" min below the programme expectation. "+
+    (short>view.programme.targetMinutes*.18?
+     "A short show can reduce repeat demand"+(view.programme.format==="TV"?" and affect your broadcaster review.":"."):
+     "A small shortfall may draw a delivery warning.")+" You can still confirm."));
+  }
   if(needsMatch&&committedSegments.length){
    const guidance=el("small","ppw-card-save-hint",
     "Add and complete a match to enable saving. An angle-only show cannot be submitted.");
