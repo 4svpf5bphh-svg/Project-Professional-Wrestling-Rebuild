@@ -537,3 +537,45 @@ The medical change allocates 0.20 unexpected injuries per 1,000 appearances at m
 | Injury multiplier zero | 0 | 0 | 0 |
 
 Every row uses 262,144 appearances with the same exposure, severity and duration draws across conditions. For the safest cohort, 53 accidents give 0.202 per 1,000 with a binomial Wilson interval of roughly 0.155–0.265. Five were major and one severe in that cohort. Small severity counts limit inference at the rare tail. The common-appearance sampler isolates the hazard. Canonical seeded bouts separately proved a rare medical stoppage for singles, teams, triple threats and singles/tag time-limit draws, replay equality, fixed execution, the legitimate alternate winner or no winner, and earlier termination of interrupted draws. The existing medical, interim, unification, competition, signed multiplayer, archive, appearance-fee, honours and Legend checks passed. The mixed booker six-week scenario certified the owner's programme through a premium finale alongside AI World play. [Focused data by event, family and cohort](evidence/q-focused-ratings-medical.json)
+
+## Q3 coordinated match and medical calibration
+
+The paired released and combined candidate runs used the same eight-company tier fixture, seed 7241, World ID, starting 643 people and default multiplier 1. The candidate application at `c5dcb91ad3a8e8ca5031cfac519e36f648699533` passed all 52 weeks using the same manual disposable test path. Both runs reconciled every submitted show and ledger, with zero provider requests. [Released data](evidence/q-released-tier-7241.json) · [Candidate data](evidence/q-candidate-tier-7241.json)
+
+| Year-one measure | Released | Combined candidate |
+| --- | ---: | ---: |
+| Certified shows / matches / wrestler appearances | 471 / 1,926 / 3,988 | 471 / 1,929 / 3,988 |
+| Rating bins ≤3 / >3–<4 / 4–4.5 / 4.75 / 5 | 13 / 1,169 / 732 / 12 / 0 | 14 / 1,150 / 751 / 14 / 0 |
+| Matches at 4.50+ | 140 | 139 |
+| 4.75 regular / premium | 6 / 6 | 9 / 5 |
+| 4.75 singles / teams / multi-individual | 12 / 0 / 0 | 14 / 0 / 0 |
+| 4.75 women's / men's | 3 / 9 | 5 / 9 |
+| Match injuries per 1,000 appearances | 4.01 | 4.26 |
+| Minor / moderate / major / severe | 7 / 6 / 3 / 0 | 7 / 7 / 3 / 0 |
+| Wrestlers injured / stoppages | 14 / 1 | 15 / 2 |
+| Prescribed weeks out / in-season unavailability after clearance convention | 60 / 44 | 62 / 45 |
+| Injuries overlapping a title reign / certified title changes | 1 / 20 | 2 / 19 |
+| End-of-year active absences / interim cycles / interim-eligible champions | 0 / 0 / 0 | 0 / 0 / 0 |
+| World women’s classics / tag classics / main-event classics | 273 / 14 / 31 | 278 / 13 / 30 |
+| Projected Trophy Room awards across the AI offices | 259 | 258 |
+| Actual Legend debuts | 14 | 14 |
+
+The regular/premium mix was 1,688/238 bouts in the release and 1,691/238 in the candidate. The candidate had more regular singles and fewer regular teams. Of the candidate's 14 Masterpieces, eight were final-slot matches, six undercard and zero openers. Five coincided with a certified programme finale. Counts by opening tier were Global 2 → 3, National 3 → 4, Rising 2 → 2 and Independent 5 → 5. The broader 4.50+ band held at about 7.2% of matches. No five occurred in either season. The controlled sweep demonstrates that an intensely sustained crowd can earn five with the same ordinary scoring inputs, and that the cold regular opener still stays below five. The 1,344 probes deliberately overrepresent elite casts. One AI season cannot measure the five-star or severe-injury tails precisely. The candidate is based on the contextual gradient and attainable outcomes rather than selection for a particular seed outcome.
+
+The extra moderate injury added two prescribed weeks and one unavailable calendar week. Every submitted show certified and the year ended with the same 15–41 active roster range, 632 active wrestlers, 31 retirements and six generated prospects. There were zero emergency signings and the same promotion advanced from Rising to National. An available counterfactual booking is unobserved, so the comparison counts contractual availability and certified shows. Title-reign overlap is descriptive and includes injuries in the week that a reign began or ended. The signed regular journey certified both owners' authored pins at 4.25, 14 minutes apiece. The signed drawn-card variant certified 4.00 for all three distinct authored draws, including the 14-minute time-limit draw at 87.7 crowd. Each checked ownership, hidden results during publication, unchanged receipt replay and zero provider requests.
+
+The official Legend metrics registered 12 → 14 Masterpieces, 3 → 5 women's Masterpieces, zero tag Masterpieces and zero five-star matches. All 14 Legend identities debuted in the same Week 13–52 arrival windows. X-Pac and the Iron Sheik exchanged the Week 37 and Week 40 slots. The established Trophy Room thresholds, Legend requirements and arrival intervals are exercised by the same code and focused regression checks.
+
+| Combined financial measure | Released | Combined candidate |
+| --- | ---: | ---: |
+| Year-end cash / debt | $51,681,790 / $0 | $51,733,317 / $0 |
+| Net event proceeds | $28,687,283 | $28,752,867 |
+| Gate / PPV revenue | $88,523,806 / $6,967,471 | $88,573,783 / $6,977,763 |
+| Weekly media settlements | $32,145,911 | $32,144,151 |
+| TV viewers / PPV buys | 782,731,000 / 8,489,160 | 783,080,000 / 8,507,100 |
+| Live merchandise net | $1,678,240 | $1,677,204 |
+| Remote merchandise net | $107,544 | $107,506 |
+| Guarantee payroll / event date charges | $16,857,625 / $5,317,757 | $16,860,415 / $5,340,868 |
+| Loss-making events / accounting discrepancies | 151 / 0 | 151 / 0 |
+
+Event net rose 0.229% and year-end cash rose 0.100%. Match injuries went through certified absences and the existing date charges and payroll. Each company's cash reconciled against the ledger and the event appearance charges matched the contract ledger. TV, merchandise, sponsor, staffing and reserve amounts are in the structured report. There is no application data-path or deployment change. Representative publication weeks 1, 13 and 52 used 1,115 / 1,152 / 1,018 statements on the release and 1,115 / 1,151 / 1,013 on the candidate. Returned rows were 4,674 / 5,175 / 5,171 → 4,674 / 5,172 / 5,141 and write statements were 360 / 322 / 301 → 360 / 321 / 294. This includes the whole disposable weekly pipeline and reflects the booked cards and outcomes. The earlier fixed 2/8/13 workload evidence is reused for the unchanged request path (four requests and 510/808/1,096 SQL statements), as is the Home/roster 20,500-byte, three-read budget and 11 of 12 functions. [Fixed workload record](#r3-workload-and-migration)

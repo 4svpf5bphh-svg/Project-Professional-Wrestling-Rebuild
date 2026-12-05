@@ -1,0 +1,1889 @@
+{
+  "application": "c5dcb91ad3a8e8ca5031cfac519e36f648699533",
+  "checkpoint": "c5dcb91ad3a8e8ca5031cfac519e36f648699533",
+  "opening": [
+    {
+      "id": "promotion-0",
+      "tier": "GLOBAL",
+      "cash": 5000000,
+      "debt": 0,
+      "homeMarket": "market-0",
+      "reach": 90,
+      "cadence": 1,
+      "weeklyMedia": 300000,
+      "weeklySponsor": 25000,
+      "fixedOverhead": 60000,
+      "roster": 40,
+      "exclusive": 8,
+      "weeklyGuarantees": 169600,
+      "expiryWeeks": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ]
+    },
+    {
+      "id": "promotion-1",
+      "tier": "NATIONAL",
+      "cash": 1650000,
+      "debt": 0,
+      "homeMarket": "market-1",
+      "reach": 68,
+      "cadence": 1,
+      "weeklyMedia": 110000,
+      "weeklySponsor": 12000,
+      "fixedOverhead": 27000,
+      "roster": 32,
+      "exclusive": 6,
+      "weeklyGuarantees": 58432,
+      "expiryWeeks": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ]
+    },
+    {
+      "id": "promotion-2",
+      "tier": "NATIONAL",
+      "cash": 1200000,
+      "debt": 0,
+      "homeMarket": "market-2",
+      "reach": 60,
+      "cadence": 1,
+      "weeklyMedia": 80000,
+      "weeklySponsor": 10000,
+      "fixedOverhead": 22000,
+      "roster": 28,
+      "exclusive": 6,
+      "weeklyGuarantees": 44992,
+      "expiryWeeks": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ]
+    },
+    {
+      "id": "promotion-3",
+      "tier": "RISING",
+      "cash": 525000,
+      "debt": 0,
+      "homeMarket": "market-3",
+      "reach": 38,
+      "cadence": 1,
+      "weeklyMedia": 23000,
+      "weeklySponsor": 4500,
+      "fixedOverhead": 9500,
+      "roster": 22,
+      "exclusive": 0,
+      "weeklyGuarantees": 8624,
+      "expiryWeeks": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ]
+    },
+    {
+      "id": "promotion-4",
+      "tier": "RISING",
+      "cash": 350000,
+      "debt": 0,
+      "homeMarket": "market-0",
+      "reach": 30,
+      "cadence": 1,
+      "weeklyMedia": 14000,
+      "weeklySponsor": 3100,
+      "fixedOverhead": 7200,
+      "roster": 20,
+      "exclusive": 0,
+      "weeklyGuarantees": 5600,
+      "expiryWeeks": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ]
+    },
+    {
+      "id": "promotion-5",
+      "tier": "INDEPENDENT",
+      "cash": 170000,
+      "debt": 0,
+      "homeMarket": "market-1",
+      "reach": 18,
+      "cadence": 1,
+      "weeklyMedia": 4500,
+      "weeklySponsor": 1300,
+      "fixedOverhead": 3600,
+      "roster": 17,
+      "exclusive": 0,
+      "weeklyGuarantees": 2142,
+      "expiryWeeks": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34
+      ]
+    },
+    {
+      "id": "promotion-6",
+      "tier": "INDEPENDENT",
+      "cash": 145000,
+      "debt": 0,
+      "homeMarket": "market-2",
+      "reach": 14,
+      "cadence": 1,
+      "weeklyMedia": 2500,
+      "weeklySponsor": 950,
+      "fixedOverhead": 2700,
+      "roster": 16,
+      "exclusive": 0,
+      "weeklyGuarantees": 1440,
+      "expiryWeeks": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33
+      ]
+    },
+    {
+      "id": "promotion-7",
+      "tier": "INDEPENDENT",
+      "cash": 98000,
+      "debt": 0,
+      "homeMarket": "market-3",
+      "reach": 10,
+      "cadence": 1,
+      "weeklyMedia": 1200,
+      "weeklySponsor": 650,
+      "fixedOverhead": 2000,
+      "roster": 15,
+      "exclusive": 0,
+      "weeklyGuarantees": 960,
+      "expiryWeeks": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ]
+    }
+  ],
+  "fixture": {
+    "seed": 7241,
+    "weeks": 52,
+    "companies": 8,
+    "mode": "tiers",
+    "injuryRateMultiplier": 1
+  },
+  "certifiedWeeks": 52,
+  "providerRequests": 0,
+  "metrics": {
+    "shows": 471,
+    "cash": 51733317,
+    "debt": 0,
+    "event_net": 28752867,
+    "gate": 88573783,
+    "ppv": 6977763,
+    "media": 32144151,
+    "sponsor": 3402246,
+    "overhead": 6968000,
+    "staff": 0,
+    "guarantees": 16860415,
+    "appearance": 5340868,
+    "event_appearance": 5340868,
+    "event_merchandise_gross": 3693565,
+    "event_merchandise_cost": 2016361,
+    "remote_merchandise_gross": 306854,
+    "remote_merchandise_cost": 199348,
+    "loss_making_events": 151
+  },
+  "ratingBins": [
+    "≤3",
+    ">3–<4",
+    "4–4.5",
+    "4.75",
+    "5.00"
+  ],
+  "hist": {
+    "3.00": 14,
+    "3.25": 144,
+    "3.50": 459,
+    "3.75": 547,
+    "4.00": 357,
+    "4.25": 269,
+    "4.50": 125,
+    "4.75": 14
+  },
+  "exposures": 3988,
+  "injuries": {
+    "MINOR": {
+      "incidents": 7,
+      "weeksOut": 11
+    },
+    "MODERATE": {
+      "incidents": 7,
+      "weeksOut": 29
+    },
+    "MAJOR": {
+      "incidents": 3,
+      "weeksOut": 22
+    },
+    "SEVERE": {
+      "incidents": 0,
+      "weeksOut": 0
+    }
+  },
+  "medicine": {
+    "active_absences": 0,
+    "interim_cycles": 0,
+    "interim_eligible_at_year_end": 0
+  },
+  "availability": {
+    "injured_wrestlers": 15,
+    "settled_injuries": 17,
+    "stoppages": 2,
+    "scheduled_unavailable_weeks_in_year": 45,
+    "injuries_overlapping_title_reign": 2
+  },
+  "ratings": {
+    "all": {
+      "All": [
+        14,
+        1150,
+        751,
+        14,
+        0
+      ]
+    },
+    "event/family": {
+      "PREMIUM/Multi-individual": [
+        0,
+        9,
+        3,
+        0,
+        0
+      ],
+      "PREMIUM/Singles": [
+        2,
+        107,
+        91,
+        5,
+        0
+      ],
+      "PREMIUM/Teams": [
+        0,
+        12,
+        9,
+        0,
+        0
+      ],
+      "REGULAR/Singles": [
+        12,
+        998,
+        634,
+        9,
+        0
+      ],
+      "REGULAR/Teams": [
+        0,
+        24,
+        14,
+        0,
+        0
+      ]
+    },
+    "division": {
+      "Men": [
+        10,
+        720,
+        478,
+        9,
+        0
+      ],
+      "Women": [
+        4,
+        430,
+        273,
+        5,
+        0
+      ]
+    },
+    "role": {
+      "Opener": [
+        3,
+        255,
+        168,
+        0,
+        0
+      ],
+      "Main": [
+        8,
+        272,
+        183,
+        8,
+        0
+      ],
+      "Undercard": [
+        3,
+        623,
+        400,
+        6,
+        0
+      ]
+    },
+    "execution": {
+      "<85": [
+        14,
+        1150,
+        251,
+        0,
+        0
+      ],
+      "85–<96": [
+        0,
+        0,
+        490,
+        11,
+        0
+      ],
+      "96+": [
+        0,
+        0,
+        10,
+        3,
+        0
+      ]
+    },
+    "crowd": {
+      "76–<88": [
+        2,
+        309,
+        333,
+        1,
+        0
+      ],
+      "<76": [
+        12,
+        822,
+        363,
+        0,
+        0
+      ],
+      "88+": [
+        0,
+        19,
+        55,
+        13,
+        0
+      ]
+    },
+    "programme": {
+      "Unlinked": [
+        13,
+        1106,
+        702,
+        8,
+        0
+      ],
+      "Certified finale": [
+        1,
+        23,
+        38,
+        5,
+        0
+      ],
+      "Linked programme": [
+        0,
+        21,
+        11,
+        1,
+        0
+      ]
+    },
+    "promotion": {
+      "promotion-0": [
+        4,
+        167,
+        131,
+        3,
+        0
+      ],
+      "promotion-1": [
+        2,
+        180,
+        124,
+        2,
+        0
+      ],
+      "promotion-2": [
+        2,
+        209,
+        87,
+        2,
+        0
+      ],
+      "promotion-3": [
+        1,
+        164,
+        92,
+        1,
+        0
+      ],
+      "promotion-4": [
+        1,
+        160,
+        77,
+        1,
+        0
+      ],
+      "promotion-5": [
+        3,
+        100,
+        81,
+        0,
+        0
+      ],
+      "promotion-6": [
+        0,
+        80,
+        84,
+        3,
+        0
+      ],
+      "promotion-7": [
+        1,
+        90,
+        75,
+        2,
+        0
+      ]
+    }
+  },
+  "achievements": [
+    {
+      "promotionId": "promotion-0",
+      "stats": {
+        "shows": 63,
+        "hotShows": 22,
+        "premiumShows": 11,
+        "profitablePremiumShows": 11,
+        "profitableShows": 39,
+        "totalAttendance": 303570,
+        "greatMatches": 134,
+        "excellentMatches": 22,
+        "fiveStarMatches": 0,
+        "liveSegments": 40,
+        "hotSegments": 15,
+        "rivalriesStarted": 18,
+        "rivalriesConcluded": 16,
+        "titleDefences": 9,
+        "completedTitleReigns": 1
+      },
+      "earned": 36,
+      "matchAwards": [
+        "FIRST_CLASSIC",
+        "FIVE_CLASSICS",
+        "TWENTY_FIVE_CLASSICS",
+        "FIFTY_CLASSICS",
+        "FIRST_EXCELLENT",
+        "FIVE_EXCELLENT",
+        "TWENTY_EXCELLENT"
+      ]
+    },
+    {
+      "promotionId": "promotion-1",
+      "stats": {
+        "shows": 62,
+        "hotShows": 5,
+        "premiumShows": 10,
+        "profitablePremiumShows": 10,
+        "profitableShows": 30,
+        "totalAttendance": 261561,
+        "greatMatches": 126,
+        "excellentMatches": 27,
+        "fiveStarMatches": 0,
+        "liveSegments": 40,
+        "hotSegments": 17,
+        "rivalriesStarted": 15,
+        "rivalriesConcluded": 14,
+        "titleDefences": 6,
+        "completedTitleReigns": 0
+      },
+      "earned": 34,
+      "matchAwards": [
+        "FIRST_CLASSIC",
+        "FIVE_CLASSICS",
+        "TWENTY_FIVE_CLASSICS",
+        "FIFTY_CLASSICS",
+        "FIRST_EXCELLENT",
+        "FIVE_EXCELLENT",
+        "TWENTY_EXCELLENT"
+      ]
+    },
+    {
+      "promotionId": "promotion-2",
+      "stats": {
+        "shows": 62,
+        "hotShows": 4,
+        "premiumShows": 10,
+        "profitablePremiumShows": 9,
+        "profitableShows": 51,
+        "totalAttendance": 341273,
+        "greatMatches": 89,
+        "excellentMatches": 11,
+        "fiveStarMatches": 0,
+        "liveSegments": 38,
+        "hotSegments": 15,
+        "rivalriesStarted": 16,
+        "rivalriesConcluded": 15,
+        "titleDefences": 7,
+        "completedTitleReigns": 1
+      },
+      "earned": 33,
+      "matchAwards": [
+        "FIRST_CLASSIC",
+        "FIVE_CLASSICS",
+        "TWENTY_FIVE_CLASSICS",
+        "FIFTY_CLASSICS",
+        "FIRST_EXCELLENT",
+        "FIVE_EXCELLENT"
+      ]
+    },
+    {
+      "promotionId": "promotion-3",
+      "stats": {
+        "shows": 58,
+        "hotShows": 3,
+        "premiumShows": 6,
+        "profitablePremiumShows": 2,
+        "profitableShows": 26,
+        "totalAttendance": 127015,
+        "greatMatches": 93,
+        "excellentMatches": 15,
+        "fiveStarMatches": 0,
+        "liveSegments": 30,
+        "hotSegments": 9,
+        "rivalriesStarted": 12,
+        "rivalriesConcluded": 12,
+        "titleDefences": 6,
+        "completedTitleReigns": 0
+      },
+      "earned": 31,
+      "matchAwards": [
+        "FIRST_CLASSIC",
+        "FIVE_CLASSICS",
+        "TWENTY_FIVE_CLASSICS",
+        "FIFTY_CLASSICS",
+        "FIRST_EXCELLENT",
+        "FIVE_EXCELLENT"
+      ]
+    },
+    {
+      "promotionId": "promotion-4",
+      "stats": {
+        "shows": 58,
+        "hotShows": 4,
+        "premiumShows": 6,
+        "profitablePremiumShows": 5,
+        "profitableShows": 50,
+        "totalAttendance": 126363,
+        "greatMatches": 78,
+        "excellentMatches": 9,
+        "fiveStarMatches": 0,
+        "liveSegments": 36,
+        "hotSegments": 16,
+        "rivalriesStarted": 14,
+        "rivalriesConcluded": 13,
+        "titleDefences": 5,
+        "completedTitleReigns": 0
+      },
+      "earned": 32,
+      "matchAwards": [
+        "FIRST_CLASSIC",
+        "FIVE_CLASSICS",
+        "TWENTY_FIVE_CLASSICS",
+        "FIFTY_CLASSICS",
+        "FIRST_EXCELLENT",
+        "FIVE_EXCELLENT"
+      ]
+    },
+    {
+      "promotionId": "promotion-5",
+      "stats": {
+        "shows": 56,
+        "hotShows": 1,
+        "premiumShows": 4,
+        "profitablePremiumShows": 3,
+        "profitableShows": 42,
+        "totalAttendance": 118203,
+        "greatMatches": 81,
+        "excellentMatches": 14,
+        "fiveStarMatches": 0,
+        "liveSegments": 27,
+        "hotSegments": 8,
+        "rivalriesStarted": 10,
+        "rivalriesConcluded": 9,
+        "titleDefences": 2,
+        "completedTitleReigns": 0
+      },
+      "earned": 29,
+      "matchAwards": [
+        "FIRST_CLASSIC",
+        "FIVE_CLASSICS",
+        "TWENTY_FIVE_CLASSICS",
+        "FIFTY_CLASSICS",
+        "FIRST_EXCELLENT",
+        "FIVE_EXCELLENT"
+      ]
+    },
+    {
+      "promotionId": "promotion-6",
+      "stats": {
+        "shows": 56,
+        "hotShows": 8,
+        "premiumShows": 4,
+        "profitablePremiumShows": 3,
+        "profitableShows": 40,
+        "totalAttendance": 106560,
+        "greatMatches": 87,
+        "excellentMatches": 20,
+        "fiveStarMatches": 0,
+        "liveSegments": 32,
+        "hotSegments": 13,
+        "rivalriesStarted": 10,
+        "rivalriesConcluded": 10,
+        "titleDefences": 1,
+        "completedTitleReigns": 1
+      },
+      "earned": 32,
+      "matchAwards": [
+        "FIRST_CLASSIC",
+        "FIVE_CLASSICS",
+        "TWENTY_FIVE_CLASSICS",
+        "FIFTY_CLASSICS",
+        "FIRST_EXCELLENT",
+        "FIVE_EXCELLENT",
+        "TWENTY_EXCELLENT"
+      ]
+    },
+    {
+      "promotionId": "promotion-7",
+      "stats": {
+        "shows": 56,
+        "hotShows": 5,
+        "premiumShows": 4,
+        "profitablePremiumShows": 4,
+        "profitableShows": 42,
+        "totalAttendance": 123819,
+        "greatMatches": 77,
+        "excellentMatches": 21,
+        "fiveStarMatches": 0,
+        "liveSegments": 27,
+        "hotSegments": 11,
+        "rivalriesStarted": 10,
+        "rivalriesConcluded": 9,
+        "titleDefences": 4,
+        "completedTitleReigns": 0
+      },
+      "earned": 31,
+      "matchAwards": [
+        "FIRST_CLASSIC",
+        "FIVE_CLASSICS",
+        "TWENTY_FIVE_CLASSICS",
+        "FIFTY_CLASSICS",
+        "FIRST_EXCELLENT",
+        "FIVE_EXCELLENT",
+        "TWENTY_EXCELLENT"
+      ]
+    }
+  ],
+  "legends": {
+    "metrics": {
+      "BIG_REACTIONS": 54,
+      "CLASSICS": 408,
+      "DIRTY_FINISHES": 0,
+      "FIVE_STARS": 0,
+      "HARDCORE_CLASSICS": 0,
+      "HARDCORE_MATCHES": 0,
+      "HOT_ANGLES": 31,
+      "LONGEST_REIGN": 51,
+      "MAIN_EVENT_CLASSICS": 30,
+      "MASTERPIECES": 14,
+      "PREMIUM_CLASSICS": 58,
+      "PREMIUM_MAIN_EVENTS": 20,
+      "STIPULATED_CLASSICS": 0,
+      "SUBMISSIONS": 377,
+      "TAG_CLASSICS": 13,
+      "TAG_MASTERPIECES": 0,
+      "TITLE_CHANGES": 19,
+      "WEEKLY_CLASSICS": 657,
+      "WOMENS_CLASSICS": 278,
+      "WOMENS_MASTERPIECES": 5
+    },
+    "unlocks": [
+      {
+        "legend_id": "taz",
+        "year": 1,
+        "week": 13,
+        "metric": "SUBMISSIONS",
+        "evidence_value": 97
+      },
+      {
+        "legend_id": "d-lo-brown",
+        "year": 1,
+        "week": 16,
+        "metric": "WEEKLY_CLASSICS",
+        "evidence_value": 176
+      },
+      {
+        "legend_id": "lance-storm",
+        "year": 1,
+        "week": 19,
+        "metric": "SUBMISSIONS",
+        "evidence_value": 135
+      },
+      {
+        "legend_id": "jerry-lynn",
+        "year": 1,
+        "week": 22,
+        "metric": "CLASSICS",
+        "evidence_value": 152
+      },
+      {
+        "legend_id": "super-crazy",
+        "year": 1,
+        "week": 25,
+        "metric": "CLASSICS",
+        "evidence_value": 171
+      },
+      {
+        "legend_id": "william-regal",
+        "year": 1,
+        "week": 28,
+        "metric": "SUBMISSIONS",
+        "evidence_value": 208
+      },
+      {
+        "legend_id": "trish-stratus",
+        "year": 1,
+        "week": 31,
+        "metric": "WOMENS_CLASSICS",
+        "evidence_value": 145
+      },
+      {
+        "legend_id": "barry-windham",
+        "year": 1,
+        "week": 34,
+        "metric": "WEEKLY_CLASSICS",
+        "evidence_value": 407
+      },
+      {
+        "legend_id": "x-pac",
+        "year": 1,
+        "week": 37,
+        "metric": "WEEKLY_CLASSICS",
+        "evidence_value": 452
+      },
+      {
+        "legend_id": "the-iron-sheik",
+        "year": 1,
+        "week": 40,
+        "metric": "SUBMISSIONS",
+        "evidence_value": 299
+      },
+      {
+        "legend_id": "lita",
+        "year": 1,
+        "week": 43,
+        "metric": "WOMENS_CLASSICS",
+        "evidence_value": 219
+      },
+      {
+        "legend_id": "pac",
+        "year": 1,
+        "week": 46,
+        "metric": "CLASSICS",
+        "evidence_value": 354
+      },
+      {
+        "legend_id": "ken-shamrock",
+        "year": 1,
+        "week": 49,
+        "metric": "SUBMISSIONS",
+        "evidence_value": 356
+      },
+      {
+        "legend_id": "aja-kong",
+        "year": 1,
+        "week": 52,
+        "metric": "WOMENS_CLASSICS",
+        "evidence_value": 278
+      }
+    ],
+    "eligibleAtYearEnd": []
+  },
+  "finance": [
+    {
+      "promotion_id": "promotion-0",
+      "tier": "GLOBAL",
+      "lifecycle": "ACTIVE",
+      "financial_distress": "HEALTHY",
+      "cash": "22249417",
+      "debt": "0",
+      "shows": 63,
+      "gate": "26592103",
+      "ppv": "4892422",
+      "venues": "2116000",
+      "production": "18525000",
+      "travel": "1123000",
+      "event_appearance": "2061000",
+      "event_net": "8057361",
+      "event_merchandise_gross": "872866",
+      "event_merchandise_cost": "475030",
+      "loss_making_events": 24,
+      "unreconciled_events": 0,
+      "media": "18801547",
+      "sponsor": "1485209",
+      "overhead": "3120000",
+      "staff": "0",
+      "guarantees": "9336498",
+      "appearance": "2061000",
+      "bonus": "1336788",
+      "discipline_income": "0",
+      "one_off_cost": "0",
+      "remote_merchandise_gross": "69610",
+      "remote_merchandise_cost": "44600",
+      "ledger_net": "17249417",
+      "cash_residual": 0
+    },
+    {
+      "promotion_id": "promotion-1",
+      "tier": "NATIONAL",
+      "lifecycle": "ACTIVE",
+      "financial_distress": "HEALTHY",
+      "cash": "7984223",
+      "debt": "0",
+      "shows": 62,
+      "gate": "15390663",
+      "ppv": "962587",
+      "venues": "1696000",
+      "production": "8687500",
+      "travel": "1732500",
+      "event_appearance": "1137280",
+      "event_net": "3414653",
+      "event_merchandise_gross": "691416",
+      "event_merchandise_cost": "376733",
+      "loss_making_events": 32,
+      "unreconciled_events": 0,
+      "media": "6311246",
+      "sponsor": "712895",
+      "overhead": "1404000",
+      "staff": "0",
+      "guarantees": "3066550",
+      "appearance": "1137280",
+      "bonus": "345881",
+      "discipline_income": "0",
+      "one_off_cost": "0",
+      "remote_merchandise_gross": "56454",
+      "remote_merchandise_cost": "36356",
+      "ledger_net": "6334223",
+      "cash_residual": 0
+    },
+    {
+      "promotion_id": "promotion-2",
+      "tier": "NATIONAL",
+      "lifecycle": "ACTIVE",
+      "financial_distress": "HEALTHY",
+      "cash": "11612827",
+      "debt": "0",
+      "shows": 62,
+      "gate": "20241384",
+      "ppv": "933208",
+      "venues": "2503500",
+      "production": "8632950",
+      "travel": "586500",
+      "event_appearance": "712500",
+      "event_net": "9145961",
+      "event_merchandise_gross": "892742",
+      "event_merchandise_cost": "485923",
+      "loss_making_events": 11,
+      "unreconciled_events": 0,
+      "media": "4567943",
+      "sponsor": "624342",
+      "overhead": "1144000",
+      "staff": "0",
+      "guarantees": "3129240",
+      "appearance": "712500",
+      "bonus": "322134",
+      "discipline_income": "0",
+      "one_off_cost": "0",
+      "remote_merchandise_gross": "71617",
+      "remote_merchandise_cost": "45930",
+      "ledger_net": "10412827",
+      "cash_residual": 0
+    },
+    {
+      "promotion_id": "promotion-3",
+      "tier": "NATIONAL",
+      "lifecycle": "ACTIVE",
+      "financial_distress": "HEALTHY",
+      "cash": "1889283",
+      "debt": "0",
+      "shows": 58,
+      "gate": "6754378",
+      "ppv": "87813",
+      "venues": "696000",
+      "production": "3750000",
+      "travel": "1278000",
+      "event_appearance": "506350",
+      "event_net": "738781",
+      "event_merchandise_gross": "280926",
+      "event_merchandise_cost": "153986",
+      "loss_making_events": 32,
+      "unreconciled_events": 0,
+      "media": "1275202",
+      "sponsor": "261965",
+      "overhead": "494000",
+      "staff": "0",
+      "guarantees": "433552",
+      "appearance": "506350",
+      "bonus": "7664",
+      "discipline_income": "0",
+      "one_off_cost": "0",
+      "remote_merchandise_gross": "24180",
+      "remote_merchandise_cost": "15957",
+      "ledger_net": "1364283",
+      "cash_residual": 0
+    },
+    {
+      "promotion_id": "promotion-4",
+      "tier": "RISING",
+      "lifecycle": "ACTIVE",
+      "financial_distress": "HEALTHY",
+      "cash": "2257873",
+      "debt": "0",
+      "shows": 58,
+      "gate": "6554784",
+      "ppv": "83250",
+      "venues": "934000",
+      "production": "3642265",
+      "travel": "51000",
+      "event_appearance": "446353",
+      "event_net": "1688727",
+      "event_merchandise_gross": "275187",
+      "event_merchandise_cost": "150876",
+      "loss_making_events": 8,
+      "unreconciled_events": 0,
+      "media": "762335",
+      "sponsor": "163384",
+      "overhead": "374400",
+      "staff": "0",
+      "guarantees": "340907",
+      "appearance": "446353",
+      "bonus": "832",
+      "discipline_income": "0",
+      "one_off_cost": "0",
+      "remote_merchandise_gross": "23318",
+      "remote_merchandise_cost": "15416",
+      "ledger_net": "1907873",
+      "cash_residual": 0
+    },
+    {
+      "promotion_id": "promotion-5",
+      "tier": "INDEPENDENT",
+      "lifecycle": "ACTIVE",
+      "financial_distress": "HEALTHY",
+      "cash": "2065785",
+      "debt": "0",
+      "shows": 56,
+      "gate": "4339482",
+      "ppv": "6373",
+      "venues": "612500",
+      "production": "1475000",
+      "travel": "328000",
+      "event_appearance": "155200",
+      "event_net": "1880145",
+      "event_merchandise_gross": "232900",
+      "event_merchandise_cost": "127910",
+      "loss_making_events": 14,
+      "unreconciled_events": 0,
+      "media": "233712",
+      "sponsor": "69786",
+      "overhead": "187200",
+      "staff": "0",
+      "guarantees": "111384",
+      "appearance": "155200",
+      "bonus": "3663",
+      "discipline_income": "0",
+      "one_off_cost": "0",
+      "remote_merchandise_gross": "21093",
+      "remote_merchandise_cost": "14030",
+      "ledger_net": "1895785",
+      "cash_residual": 0
+    },
+    {
+      "promotion_id": "promotion-6",
+      "tier": "INDEPENDENT",
+      "lifecycle": "ACTIVE",
+      "financial_distress": "HEALTHY",
+      "cash": "1409610",
+      "debt": "0",
+      "shows": 56,
+      "gate": "3978913",
+      "ppv": "6239",
+      "venues": "575900",
+      "production": "1475000",
+      "travel": "391000",
+      "event_appearance": "103360",
+      "event_net": "1535779",
+      "event_merchandise_gross": "212911",
+      "event_merchandise_cost": "117024",
+      "loss_making_events": 16,
+      "unreconciled_events": 0,
+      "media": "129766",
+      "sponsor": "50388",
+      "overhead": "140400",
+      "staff": "0",
+      "guarantees": "317271",
+      "appearance": "103360",
+      "bonus": "0",
+      "discipline_income": "0",
+      "one_off_cost": "0",
+      "remote_merchandise_gross": "19109",
+      "remote_merchandise_cost": "12761",
+      "ledger_net": "1264610",
+      "cash_residual": 0
+    },
+    {
+      "promotion_id": "promotion-7",
+      "tier": "INDEPENDENT",
+      "lifecycle": "ACTIVE",
+      "financial_distress": "HEALTHY",
+      "cash": "2264299",
+      "debt": "0",
+      "shows": 56,
+      "gate": "4722076",
+      "ppv": "5871",
+      "venues": "584400",
+      "production": "1475000",
+      "travel": "264000",
+      "event_appearance": "218825",
+      "event_net": "2291460",
+      "event_merchandise_gross": "234617",
+      "event_merchandise_cost": "128879",
+      "loss_making_events": 14,
+      "unreconciled_events": 0,
+      "media": "62400",
+      "sponsor": "34277",
+      "overhead": "104000",
+      "staff": "0",
+      "guarantees": "125013",
+      "appearance": "218825",
+      "bonus": "0",
+      "discipline_income": "0",
+      "one_off_cost": "0",
+      "remote_merchandise_gross": "21473",
+      "remote_merchandise_cost": "14298",
+      "ledger_net": "2166299",
+      "cash_residual": 0
+    }
+  ],
+  "careers": [
+    {
+      "career_stage": "PRIME",
+      "status": "ACTIVE",
+      "generated_talent": false,
+      "people": 218,
+      "mean_age": "30.29",
+      "mean_wear": "33.85",
+      "mean_ring": "75.23"
+    },
+    {
+      "career_stage": "PROSPECT",
+      "status": "ACTIVE",
+      "generated_talent": false,
+      "people": 115,
+      "mean_age": "22.50",
+      "mean_wear": "33.24",
+      "mean_ring": "74.47"
+    },
+    {
+      "career_stage": "PROSPECT",
+      "status": "ACTIVE",
+      "generated_talent": true,
+      "people": 6,
+      "mean_age": "19.34",
+      "mean_wear": "2.00",
+      "mean_ring": "50.67"
+    },
+    {
+      "career_stage": "SPECIAL_ATTRACTION",
+      "status": "ACTIVE",
+      "generated_talent": false,
+      "people": 156,
+      "mean_age": "47.62",
+      "mean_wear": "35.81",
+      "mean_ring": "74.18"
+    },
+    {
+      "career_stage": "SPECIAL_ATTRACTION",
+      "status": "RETIRED",
+      "generated_talent": false,
+      "people": 31,
+      "mean_age": "48.26",
+      "mean_wear": "33.29",
+      "mean_ring": "75.76"
+    },
+    {
+      "career_stage": "VETERAN",
+      "status": "ACTIVE",
+      "generated_talent": false,
+      "people": 137,
+      "mean_age": "40.99",
+      "mean_wear": "32.40",
+      "mean_ring": "73.94"
+    }
+  ],
+  "contracts": [
+    {
+      "contracts": {
+        "active": 41,
+        "expired": 0,
+        "terminated": 1,
+        "promotion_id": "promotion-0",
+        "new_contracts": 2,
+        "emergency_signings": 0,
+        "strategic_signings": 0
+      },
+      "ai_bids": {
+        "awarded": 6,
+        "expired": 0,
+        "pending": 0,
+        "revised": 0,
+        "rejected": 0,
+        "submitted": 6,
+        "withdrawn": 0
+      },
+      "ai_retained_terms": 56,
+      "renewals": {
+        "ACTIVATED": 4
+      }
+    },
+    {
+      "contracts": {
+        "active": 33,
+        "expired": 0,
+        "terminated": 0,
+        "promotion_id": "promotion-1",
+        "new_contracts": 1,
+        "emergency_signings": 0,
+        "strategic_signings": 0
+      },
+      "ai_bids": {
+        "awarded": 1,
+        "expired": 0,
+        "pending": 0,
+        "revised": 1,
+        "rejected": 3,
+        "submitted": 4,
+        "withdrawn": 0
+      },
+      "ai_retained_terms": 51,
+      "renewals": null
+    },
+    {
+      "contracts": {
+        "active": 31,
+        "expired": 1,
+        "terminated": 1,
+        "promotion_id": "promotion-2",
+        "new_contracts": 5,
+        "emergency_signings": 0,
+        "strategic_signings": 0
+      },
+      "ai_bids": {
+        "awarded": 7,
+        "expired": 0,
+        "pending": 0,
+        "revised": 1,
+        "rejected": 2,
+        "submitted": 9,
+        "withdrawn": 0
+      },
+      "ai_retained_terms": 45,
+      "renewals": {
+        "ACTIVATED": 2
+      }
+    },
+    {
+      "contracts": {
+        "active": 21,
+        "expired": 0,
+        "terminated": 1,
+        "promotion_id": "promotion-3",
+        "new_contracts": 0,
+        "emergency_signings": 0,
+        "strategic_signings": 0
+      },
+      "ai_bids": {
+        "awarded": 0,
+        "expired": 0,
+        "pending": 0,
+        "revised": 0,
+        "rejected": 1,
+        "submitted": 1,
+        "withdrawn": 0
+      },
+      "ai_retained_terms": 32,
+      "renewals": null
+    },
+    {
+      "contracts": {
+        "active": 21,
+        "expired": 0,
+        "terminated": 0,
+        "promotion_id": "promotion-4",
+        "new_contracts": 1,
+        "emergency_signings": 0,
+        "strategic_signings": 0
+      },
+      "ai_bids": {
+        "awarded": 1,
+        "expired": 0,
+        "pending": 0,
+        "revised": 0,
+        "rejected": 1,
+        "submitted": 2,
+        "withdrawn": 0
+      },
+      "ai_retained_terms": 31,
+      "renewals": null
+    },
+    {
+      "contracts": {
+        "active": 17,
+        "expired": 0,
+        "terminated": 0,
+        "promotion_id": "promotion-5",
+        "new_contracts": 0,
+        "emergency_signings": 0,
+        "strategic_signings": 0
+      },
+      "ai_bids": {
+        "awarded": 0,
+        "expired": 0,
+        "pending": 0,
+        "revised": 0,
+        "rejected": 1,
+        "submitted": 1,
+        "withdrawn": 0
+      },
+      "ai_retained_terms": 26,
+      "renewals": null
+    },
+    {
+      "contracts": {
+        "active": 17,
+        "expired": 0,
+        "terminated": 0,
+        "promotion_id": "promotion-6",
+        "new_contracts": 1,
+        "emergency_signings": 0,
+        "strategic_signings": 0
+      },
+      "ai_bids": {
+        "awarded": 1,
+        "expired": 0,
+        "pending": 0,
+        "revised": 0,
+        "rejected": 0,
+        "submitted": 1,
+        "withdrawn": 0
+      },
+      "ai_retained_terms": 26,
+      "renewals": null
+    },
+    {
+      "contracts": {
+        "active": 15,
+        "expired": 0,
+        "terminated": 2,
+        "promotion_id": "promotion-7",
+        "new_contracts": 2,
+        "emergency_signings": 0,
+        "strategic_signings": 0
+      },
+      "ai_bids": {
+        "awarded": 3,
+        "expired": 0,
+        "pending": 0,
+        "revised": 0,
+        "rejected": 2,
+        "submitted": 5,
+        "withdrawn": 0
+      },
+      "ai_retained_terms": 22,
+      "renewals": {
+        "ACTIVATED": 1
+      }
+    }
+  ],
+  "talentRenewal": {
+    "target": 643,
+    "active": 632,
+    "active_legends": 14,
+    "retired": 31,
+    "generated": 6,
+    "generated_women": 4,
+    "generated_men": 2,
+    "intake_seasons": 1,
+    "mean_craft": 76.89,
+    "breakthroughs": 24
+  },
+  "receipts": {
+    "event_merchandise_errors": 0,
+    "remote_receipt_errors": 0,
+    "curveball_receipt_errors": 0
+  },
+  "publicationSql": [
+    {
+      "seed": 7241,
+      "week": 1,
+      "operation": "certified-week",
+      "queryCount": 1115,
+      "resultRows": 4674,
+      "encodedResultBytes": 1079298,
+      "elapsedMs": 1585.97,
+      "writeStatements": 360
+    },
+    {
+      "seed": 7241,
+      "week": 13,
+      "operation": "certified-week",
+      "queryCount": 1151,
+      "resultRows": 5172,
+      "encodedResultBytes": 1195314,
+      "elapsedMs": 816.95,
+      "writeStatements": 321
+    },
+    {
+      "seed": 7241,
+      "week": 52,
+      "operation": "certified-week",
+      "queryCount": 1013,
+      "resultRows": 5141,
+      "encodedResultBytes": 1285603,
+      "elapsedMs": 707.81,
+      "writeStatements": 294
+    }
+  ],
+  "television": {
+    "viewers": 783080000,
+    "ppvBuys": 8507100,
+    "tvRatingWeightedByVenueGroupShows": 1.1190865384615387
+  },
+  "venueMeasures": [
+    {
+      "promotion_id": "promotion-0",
+      "booking_class": "PREMIUM",
+      "capacity": 3400,
+      "shows": 1,
+      "mean_occupancy": "1.000",
+      "mean_tv_rating": null,
+      "tv_viewers": null,
+      "ppv_buys": "705010"
+    },
+    {
+      "promotion_id": "promotion-0",
+      "booking_class": "PREMIUM",
+      "capacity": 11000,
+      "shows": 10,
+      "mean_occupancy": "0.582",
+      "mean_tv_rating": null,
+      "tv_viewers": null,
+      "ppv_buys": "5478150"
+    },
+    {
+      "promotion_id": "promotion-0",
+      "booking_class": "REGULAR",
+      "capacity": 3400,
+      "shows": 22,
+      "mean_occupancy": "0.974",
+      "mean_tv_rating": "4.81",
+      "tv_viewers": "178027000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-0",
+      "booking_class": "REGULAR",
+      "capacity": 11000,
+      "shows": 30,
+      "mean_occupancy": "0.495",
+      "mean_tv_rating": "5.54",
+      "tv_viewers": "278798000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-1",
+      "booking_class": "PREMIUM",
+      "capacity": 3400,
+      "shows": 2,
+      "mean_occupancy": "0.983",
+      "mean_tv_rating": null,
+      "tv_viewers": null,
+      "ppv_buys": "191440"
+    },
+    {
+      "promotion_id": "promotion-1",
+      "booking_class": "PREMIUM",
+      "capacity": 11000,
+      "shows": 8,
+      "mean_occupancy": "0.567",
+      "mean_tv_rating": null,
+      "tv_viewers": null,
+      "ppv_buys": "900780"
+    },
+    {
+      "promotion_id": "promotion-1",
+      "booking_class": "REGULAR",
+      "capacity": 3400,
+      "shows": 32,
+      "mean_occupancy": "0.884",
+      "mean_tv_rating": "1.51",
+      "tv_viewers": "81163000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-1",
+      "booking_class": "REGULAR",
+      "capacity": 11000,
+      "shows": 20,
+      "mean_occupancy": "0.495",
+      "mean_tv_rating": "1.80",
+      "tv_viewers": "60399000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-2",
+      "booking_class": "PREMIUM",
+      "capacity": 3400,
+      "shows": 1,
+      "mean_occupancy": "0.754",
+      "mean_tv_rating": null,
+      "tv_viewers": null,
+      "ppv_buys": "84410"
+    },
+    {
+      "promotion_id": "promotion-2",
+      "booking_class": "PREMIUM",
+      "capacity": 11000,
+      "shows": 9,
+      "mean_occupancy": "0.689",
+      "mean_tv_rating": null,
+      "tv_viewers": null,
+      "ppv_buys": "958040"
+    },
+    {
+      "promotion_id": "promotion-2",
+      "booking_class": "REGULAR",
+      "capacity": 1100,
+      "shows": 1,
+      "mean_occupancy": "1.000",
+      "mean_tv_rating": "0.83",
+      "tv_viewers": "1399000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-2",
+      "booking_class": "REGULAR",
+      "capacity": 3400,
+      "shows": 8,
+      "mean_occupancy": "0.773",
+      "mean_tv_rating": "1.13",
+      "tv_viewers": "15248000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-2",
+      "booking_class": "REGULAR",
+      "capacity": 11000,
+      "shows": 43,
+      "mean_occupancy": "0.525",
+      "mean_tv_rating": "1.53",
+      "tv_viewers": "111155000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-3",
+      "booking_class": "PREMIUM",
+      "capacity": 3400,
+      "shows": 6,
+      "mean_occupancy": "0.769",
+      "mean_tv_rating": null,
+      "tv_viewers": null,
+      "ppv_buys": "88460"
+    },
+    {
+      "promotion_id": "promotion-3",
+      "booking_class": "REGULAR",
+      "capacity": 3400,
+      "shows": 52,
+      "mean_occupancy": "0.630",
+      "mean_tv_rating": "0.26",
+      "tv_viewers": "23216000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-4",
+      "booking_class": "PREMIUM",
+      "capacity": 1100,
+      "shows": 1,
+      "mean_occupancy": "1.000",
+      "mean_tv_rating": null,
+      "tv_viewers": null,
+      "ppv_buys": "16800"
+    },
+    {
+      "promotion_id": "promotion-4",
+      "booking_class": "PREMIUM",
+      "capacity": 3400,
+      "shows": 4,
+      "mean_occupancy": "0.895",
+      "mean_tv_rating": null,
+      "tv_viewers": null,
+      "ppv_buys": "50480"
+    },
+    {
+      "promotion_id": "promotion-4",
+      "booking_class": "PREMIUM",
+      "capacity": 11000,
+      "shows": 1,
+      "mean_occupancy": "0.283",
+      "mean_tv_rating": null,
+      "tv_viewers": null,
+      "ppv_buys": "15510"
+    },
+    {
+      "promotion_id": "promotion-4",
+      "booking_class": "REGULAR",
+      "capacity": 1100,
+      "shows": 7,
+      "mean_occupancy": "1.000",
+      "mean_tv_rating": "0.21",
+      "tv_viewers": "2475000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-4",
+      "booking_class": "REGULAR",
+      "capacity": 3400,
+      "shows": 37,
+      "mean_occupancy": "0.676",
+      "mean_tv_rating": "0.22",
+      "tv_viewers": "13478000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-4",
+      "booking_class": "REGULAR",
+      "capacity": 11000,
+      "shows": 8,
+      "mean_occupancy": "0.196",
+      "mean_tv_rating": "0.21",
+      "tv_viewers": "2868000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-5",
+      "booking_class": "PREMIUM",
+      "capacity": 3400,
+      "shows": 4,
+      "mean_occupancy": "0.735",
+      "mean_tv_rating": null,
+      "tv_viewers": null,
+      "ppv_buys": "6250"
+    },
+    {
+      "promotion_id": "promotion-5",
+      "booking_class": "REGULAR",
+      "capacity": 1100,
+      "shows": 7,
+      "mean_occupancy": "0.988",
+      "mean_tv_rating": "0.06",
+      "tv_viewers": "714000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-5",
+      "booking_class": "REGULAR",
+      "capacity": 3400,
+      "shows": 45,
+      "mean_occupancy": "0.658",
+      "mean_tv_rating": "0.06",
+      "tv_viewers": "4863000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-6",
+      "booking_class": "PREMIUM",
+      "capacity": 1100,
+      "shows": 1,
+      "mean_occupancy": "1.000",
+      "mean_tv_rating": null,
+      "tv_viewers": null,
+      "ppv_buys": "1200"
+    },
+    {
+      "promotion_id": "promotion-6",
+      "booking_class": "PREMIUM",
+      "capacity": 3400,
+      "shows": 3,
+      "mean_occupancy": "0.817",
+      "mean_tv_rating": null,
+      "tv_viewers": null,
+      "ppv_buys": "4900"
+    },
+    {
+      "promotion_id": "promotion-6",
+      "booking_class": "REGULAR",
+      "capacity": 350,
+      "shows": 1,
+      "mean_occupancy": "1.000",
+      "mean_tv_rating": "0.05",
+      "tv_viewers": "76000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-6",
+      "booking_class": "REGULAR",
+      "capacity": 1100,
+      "shows": 9,
+      "mean_occupancy": "0.973",
+      "mean_tv_rating": "0.06",
+      "tv_viewers": "870000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-6",
+      "booking_class": "REGULAR",
+      "capacity": 3400,
+      "shows": 42,
+      "mean_occupancy": "0.610",
+      "mean_tv_rating": "0.06",
+      "tv_viewers": "4100000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-7",
+      "booking_class": "PREMIUM",
+      "capacity": 3400,
+      "shows": 4,
+      "mean_occupancy": "0.892",
+      "mean_tv_rating": null,
+      "tv_viewers": null,
+      "ppv_buys": "5670"
+    },
+    {
+      "promotion_id": "promotion-7",
+      "booking_class": "REGULAR",
+      "capacity": 350,
+      "shows": 1,
+      "mean_occupancy": "1.000",
+      "mean_tv_rating": "0.04",
+      "tv_viewers": "68000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-7",
+      "booking_class": "REGULAR",
+      "capacity": 1100,
+      "shows": 9,
+      "mean_occupancy": "0.943",
+      "mean_tv_rating": "0.04",
+      "tv_viewers": "676000",
+      "ppv_buys": null
+    },
+    {
+      "promotion_id": "promotion-7",
+      "booking_class": "REGULAR",
+      "capacity": 3400,
+      "shows": 42,
+      "mean_occupancy": "0.714",
+      "mean_tv_rating": "0.05",
+      "tv_viewers": "3487000",
+      "ppv_buys": null
+    }
+  ],
+  "progression": [
+    {
+      "promotion_id": "promotion-0",
+      "tier": "GLOBAL",
+      "lifecycle": "ACTIVE",
+      "financial_distress": "HEALTHY",
+      "roster": 41
+    },
+    {
+      "promotion_id": "promotion-1",
+      "tier": "NATIONAL",
+      "lifecycle": "ACTIVE",
+      "financial_distress": "HEALTHY",
+      "roster": 33
+    },
+    {
+      "promotion_id": "promotion-2",
+      "tier": "NATIONAL",
+      "lifecycle": "ACTIVE",
+      "financial_distress": "HEALTHY",
+      "roster": 31
+    },
+    {
+      "promotion_id": "promotion-3",
+      "tier": "NATIONAL",
+      "lifecycle": "ACTIVE",
+      "financial_distress": "HEALTHY",
+      "roster": 21
+    },
+    {
+      "promotion_id": "promotion-4",
+      "tier": "RISING",
+      "lifecycle": "ACTIVE",
+      "financial_distress": "HEALTHY",
+      "roster": 21
+    },
+    {
+      "promotion_id": "promotion-5",
+      "tier": "INDEPENDENT",
+      "lifecycle": "ACTIVE",
+      "financial_distress": "HEALTHY",
+      "roster": 17
+    },
+    {
+      "promotion_id": "promotion-6",
+      "tier": "INDEPENDENT",
+      "lifecycle": "ACTIVE",
+      "financial_distress": "HEALTHY",
+      "roster": 17
+    },
+    {
+      "promotion_id": "promotion-7",
+      "tier": "INDEPENDENT",
+      "lifecycle": "ACTIVE",
+      "financial_distress": "HEALTHY",
+      "roster": 15
+    }
+  ]
+}
