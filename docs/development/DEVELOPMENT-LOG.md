@@ -1030,3 +1030,9 @@ PR #170 released as 0b9e10cefd042510e86d8e49e61a69cf8e57c95f; Vercel dpl_AvZtnZH
 - Integrated run 47568240078 reached 494 browser passes, then found two unit examples whose five-star expectations used the previous organic crowd curve. Authentic Genesis run 47568239290 passed all 23 steps on `95333ef5ef250350d300ea0f3a38b3873023aeba`.
 - The specific cases now assert 4.75 at the prior crowd inputs and five at sustained near-peak inputs. They retain the checks for earned build, length, execution and weaker reaction after both upward and downward crowd movement. The 13 assembly and calibration cases passed locally.
 - This checkpoint changes verification fixtures and handoff only. The calibrated application is still `12b99b732c6e3742265e413cfd2265c88cde2947`. Reuse the paired comparison and watch the exact-head workflows on the draft.
+
+### MPR1 signed Premium fixture recovery
+
+- Integrated run 47569297847 passed the unit gate and reached the signed Premium journey. After the desktop-width capture resized back to 390px, the static booking action rail bottom measured 781.64px with the fixed navigation beginning at 780px. The same capture sequence reproduced locally.
+- The fixture explicitly scrolls the action group into reach at phone width before measuring. It retains the exact zero-overlap assertion and clicks the confirmation control through the signed journey. Local Chromium completed the full scenario with all four capture widths.
+- The application, migration and coordinated calibration trees are unchanged. The local unit suite on the preceding checkpoint passed 1,438 unit cases and four toolkit checks. Authentic Genesis run 47569295721 passed all 23 steps. Verify both hosted gates on the new draft head.
