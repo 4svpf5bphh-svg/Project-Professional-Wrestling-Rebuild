@@ -53,7 +53,11 @@ test("643-wrestler iPhone session: Home, roster, market, Business, Staff and Ind
   assert.ok(roster.people.length>0);
   // The Home message badge is one additional integer in the SAME SQL row:
    // +25 measured bytes across the 643-person session, with zero extra queries.
-   assert.equal(meter.assertBudget({maxQueries:3,maxResultBytes:20048}).queryCount,3);
+   // D1 adds manager capability/skill metadata to the existing roster read.
+   // Exact hosted run 47495342463 measured 20,420 bytes (+372 versus
+   // the prior 20,048 ceiling); the owner accepted a 20,500-byte limit.
+   // Keep the three-query cap and all subsequent session ceilings unchanged.
+   assert.equal(meter.assertBudget({maxQueries:3,maxResultBytes:20500}).queryCount,3);
   const talent=await readWrestlerDirectory(measured,scope,{view:"MARKET",
    sort:"POPULARITY",limit:25,minRecognition:55});
   assert.ok(talent.people.length>0);

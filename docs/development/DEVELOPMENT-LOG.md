@@ -855,3 +855,8 @@ Run 47447903870 on 2529b2fed869d3e789e1c2dd1ea9b30e0e6e1387: 482 browser passes,
 ## 2026-12-05 — Signed PPV cosmetics verification
 
 Run 47493569312 on 5d65a3f377fe12d970a1bcfd0e39ec2354f631c7: 482 browser passes; Dynasty now passed. Signed cosmetics failure precisely located at milestone8-visual.spec.ts:79:16. Assert PPV remains unopened after TV disclosure, deliberately reveal PPV before After the Bell, retain original skin/poster/wallet assertions. Exact-head rerun required. Heenan draft art ready for owner review, not activated. No production changes.
+
+
+## 2026-12-05 — Owner-approved roster payload allowance and final review plan
+
+Exact hosted run 47495342463 passed all signed gameplay journeys and failed the Home+roster SQL-result byte ceiling: 20,420 vs 20,048 (three-query cap). Owner approved a narrow increase to 20,500, retaining all query counts and other ceilings. No application/schema changes. Mandatory exact-head rerun required; remaining season gates and Heenan exact asset import/normal unlock integration pending. Heenan artwork owner approval recorded in PR comment 7434477214. After complete verified candidate, Antigravity assesses play readiness against previous 14-area 5.9/10 review, categorises blockers/high-value/future, and does not develop or deploy. No production access.
