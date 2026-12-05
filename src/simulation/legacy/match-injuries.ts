@@ -13,6 +13,7 @@ import {isNoWinnerMatchFinish,type MatchFinish} from "./match-finishes.js";
 export type InjurySeverity="MINOR"|"MODERATE"|"MAJOR"|"SEVERE";
 export interface InjuryRecordPreview {
   personId:string;severity:InjurySeverity;weeksOut:number;probability:number;
+  unexpected?:true;
 }
 export interface InjuryResolutionInput extends ScoringInput {
   personIds:readonly [string,string];
@@ -42,6 +43,7 @@ export function injuryStoppageScore(score:PreliminaryMatchScore,finish:MatchFini
 }
 
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
+const unexpectedInjuryRate=.0002;
 
 interface MatchInjuryExposure {
   people:readonly ScoredWrestler[];personIds:readonly string[];
@@ -74,10 +76,19 @@ export function rollMatchInjuries(rng:DeterministicRng,input:MatchInjuryExposure
     const strain=clamp(lostReserve*(.55+risk/100)/65,0,1);
     const exposure=boutRisk+fieldRisk+person.fatigue/18000+person.wear/22000+
       Math.max(0,70-safety)/9000+Math.max(0,minutes-15)/12000;
-    const probability=injuryRateMultiplier===0?0:clamp(
-      exposure*injuryRateMultiplier*(1+strain*.78+ageLoad*.004),.0002,probabilityLimit);
-    if(rng.chance(probability))injuries.push({
-      personId:personIds[index]!,...injurySeverity(rng,strain),probability,
+    // Allocate the accident band at the top of the same chance draw. At
+    // saturation it still fits inside the existing match-family cap.
+    const unexpectedProbability=unexpectedInjuryRate*injuryRateMultiplier;
+    const ordinaryProbability=injuryRateMultiplier===0?0:clamp(
+      exposure*injuryRateMultiplier*(1+strain*.86+ageLoad*.004),
+      .0002,probabilityLimit-unexpectedProbability);
+    const probability=Math.min(probabilityLimit,ordinaryProbability+unexpectedProbability);
+    const draw=rng.next();
+    if(draw>=probability)continue;
+    const unexpected=draw>=ordinaryProbability;
+    injuries.push({
+      personId:personIds[index]!,...injurySeverity(rng,unexpected?0:strain),probability,
+      ...(unexpected?{unexpected:true}:{}),
     });
   }
   return injuries;

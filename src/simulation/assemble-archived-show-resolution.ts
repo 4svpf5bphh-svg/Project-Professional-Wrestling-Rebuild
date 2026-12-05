@@ -40,7 +40,9 @@ function certifiedRating(input:{execution:number;minutes:number;intent:MatchInte
  // or an earned occasion that the match actually delivered. The raw crowd
  // and the programme path are alternatives so heat does not earn credit twice.
  const excellence=clamp((execution-92)/8,0,1);
- const organicReaction=clamp((Math.min(originalCrowd,crowd)-76)/17,0,1)*.48;
+ const sustainedCrowd=Math.min(originalCrowd,crowd);
+ const standoutReaction=Math.max(0,sustainedCrowd-80)*.3;
+ const organicReaction=clamp((sustainedCrowd-76+standoutReaction)/17,0,1)*.48;
  const build=clamp((earnedBuildHeat-60)/23,0,1)*.51;
  const stakes=clamp((prestige-45)/45,0,1)*.13;
  const occasion=Math.min(.50,build+stakes)*clamp((crowd-65)/17,0,1);

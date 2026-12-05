@@ -67,14 +67,15 @@ test("certification uses known alignment and dirty-finish modifiers exactly once
 });
 
 function rateSingles({executionQuality,actualLengthMinutes,crowdResponse,
- intent="COMPETITIVE",earnedBuildHeat=0,prestige=0}:{
+ intent="COMPETITIVE",earnedBuildHeat=0,prestige=0,finalCrowdDelta=0}:{
  executionQuality:number;actualLengthMinutes:number;crowdResponse:number;
- intent?:string;earnedBuildHeat?:number;prestige?:number;
+ intent?:string;earnedBuildHeat?:number;prestige?:number;finalCrowdDelta?:number;
 }){
  const base=projection.projections[0]!;
  const bout={...base,score:{executionQuality,actualLengthMinutes},
   interferencePreview:{...base.interferencePreview,crowdResponse}};
  return assembleArchivedShowResolution({...projection,projections:[bout],
+  showAlignmentPreview:{matches:[{matchId:"m",modifier:finalCrowdDelta}]},
   ratingContext:[{intent,earnedBuildHeat,prestige}]} as never,[],"ratings");
 }
 
@@ -105,4 +106,12 @@ test("reported elite execution can stand without five stars, and authentic TV cl
  const atLimit=rateSingles({...main,actualLengthMinutes:30,earnedBuildHeat:82,prestige:82});
  assert.ok(atLimit.rateMatch(0,48)<atLimit.ratings.get("m")!);
  assert.equal(rateSingles(main).receipt.matches[0]!.crowdResponse,main.crowdResponse);
+});
+
+test("sustained standout reaction can earn five without a title or programme",()=>{
+ const strong={executionQuality:100,actualLengthMinutes:16,crowdResponse:87};
+ assert.equal(rateSingles(strong).ratings.get("m"),5);
+ assert.equal(rateSingles({...strong,finalCrowdDelta:-5}).ratings.get("m"),4.75);
+ assert.equal(rateSingles({...strong,crowdResponse:82,finalCrowdDelta:5}).ratings.get("m"),4.75);
+ assert.ok(rateSingles({...strong,executionQuality:95}).ratings.get("m")!<5);
 });

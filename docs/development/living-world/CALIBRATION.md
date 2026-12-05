@@ -513,3 +513,27 @@ node_modules/.bin/tsx --test tests/phase17-certified-three-year-world-postgres.t
 ```
 
 Keep the `Foundations inputs`, `Foundations season`, `Ratings and injury season` and `Balance SQL` records. The season's crowd groups use certified final response, while both crowd inputs and controlled earned heat are measured independently in focused fixtures. Match accomplishments for AI companies use the canonical Trophy Room counters as a comparable progression measure. Legend metrics and debuts are actual World settlements.
+
+The released comparison ran on `fec9f519170e259b6f6c4fe1d6c585ff2603450c` with released runtime and migrations. All 52 weeks and 471 shows certified, with zero provider requests. The five bins in checklist order were 13 / 1,169 / 732 / 12 / 0. There were 140 at 4.50+, three more than the archived December sample. Both samples had 12 Masterpieces, 16 injuries, 60 prescribed weeks out and identical ordinary injury severity counts. This rerun also recorded modest differences from the historical financial receipts, including $8,083 higher event net (0.028%). The enriched replay is the matched comparison base. Of the 12 Masterpieces, six were regular and six premium, all singles, three women's and nine men's. Nine closed their card, six were delivered programme finales and five were unlinked. Certified Legend counters include 273 women's classics, 14 tag classics, three women's Masterpieces, zero tag Masterpieces and 31 classics in the final match slot. Fourteen Legends debuted in three-week intervals from Week 13 to Week 52. Certified injuries produced one stoppage and 44 calendar weeks of in-season unavailability after applying the real clearance convention. One injury overlapped a title reign. [Released season evidence](evidence/q-released-tier-7241.json)
+
+## Q2 focused rating and injury comparisons
+
+The critic-star adjustment adds 30% of the crowd points above 80 to the existing organic reaction numerator, using the lower of the base and final crowd. It leaves the organic ceiling, programme path, execution curve and floor, existing rounding and pacing intact. At perfect execution and normal pacing, the sustained crowd needed to reach a rounded five without stakes or build falls from about 88.52 to 86.55. A 98.8-execution, 80-crowd TV opener still earns 4.5. The existing timing, cold-title, weak-crowd and long-match regressions passed.
+
+The fixed human-bookable comparison uses 32 common draws apiece for seven scenarios in singles, tags and triple threats at regular and premium importance. The 1,344 match probes produced 192 / 121 / 481 / 285 / 265 before and 192 / 121 / 475 / 253 / 303 after. These are deliberately elite-weighted probes. The cold elite regular opener produced 25 → 27 ratings at 4.75 and zero fives in 96 bouts. Six premium probes with the same elite opener cast now earned five off stronger reactions. Across 192 bouts in each scenario, the same contender cast had 42 → 55 fives unlinked, 41 → 54 with a repeatedly booked title pairing and 80 → 80 with the earned title payoff. Short elite showcases had 102 → 108. Developmental and established samples below the exceptional execution band held their distributions. The matchmakers, title rules and audiences still determine which contexts occur in play.
+
+The medical change allocates 0.20 unexpected injuries per 1,000 appearances at multiplier 1 at the top of the existing chance draw. With multiplier zero there are no injuries. At saturation the accident band fits inside the same 3.5% / 4.5% family caps. Ordinary strain weighting rises from 0.78 to 0.86. Unexpected injuries use the existing neutral-strain severity distribution, including 14% major or severe conditional on an accident and a severe range of 10–18 weeks. Ordinary severe injury can still reach 24 weeks. The preview marker is used for measurement and discarded when forming certified facts. Existing match, ledger and recovery records carry the medical consequence.
+
+| Common draw cohort | Released / 1,000 | Candidate / 1,000 | Unexpected candidate events |
+| --- | ---: | ---: | ---: |
+| Healthy, rested, high safety | 1.71 | 1.91 | 53 |
+| Rested prime | 2.26 | 2.43 | 46 |
+| Rested older | 2.49 | 2.67 | 47 |
+| Same-week repeat workload | 3.23 | 3.39 | 42 |
+| Rested, low-risk style | 1.59 | 1.80 | 55 |
+| Rested, dangerous style | 7.23 | 7.48 | 67 |
+| Worn prime, 31-minute high risk | 24.64 | 25.81 | 50 |
+| Worn older, 31-minute high risk | 27.21 | 28.44 | 51 |
+| Injury multiplier zero | 0 | 0 | 0 |
+
+Every row uses 262,144 appearances with the same exposure, severity and duration draws across conditions. For the safest cohort, 53 accidents give 0.202 per 1,000 with a binomial Wilson interval of roughly 0.155–0.265. Five were major and one severe in that cohort. Small severity counts limit inference at the rare tail. The common-appearance sampler isolates the hazard. Canonical seeded bouts separately proved a rare medical stoppage for singles, teams, triple threats and singles/tag time-limit draws, replay equality, fixed execution, the legitimate alternate winner or no winner, and earlier termination of interrupted draws. The existing medical, interim, unification, competition, signed multiplayer, archive, appearance-fee, honours and Legend checks passed. The mixed booker six-week scenario certified the owner's programme through a premium finale alongside AI World play. [Focused data by event, family and cohort](evidence/q-focused-ratings-medical.json)
