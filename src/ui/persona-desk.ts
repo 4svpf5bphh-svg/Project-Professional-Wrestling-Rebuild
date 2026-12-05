@@ -209,7 +209,7 @@ export function mountPersonaDesk(root:HTMLElement,
     return row;
    }));
    status.textContent=results.length?
-    Math.min(peopleLimit,results.length)+" of "+results.length+" people":
+    Math.min(peopleLimit,results.length)+" of "+results.length+(results.length===1?" person":" people"):
     people.length?"No people match your search.":"No contracted wrestlers or employed staff yet.";
    more.hidden=results.length<=peopleLimit;
   }

@@ -98,6 +98,7 @@ test("signed December workspaces retain records, private contacts, business rout
     await search.fill("Alex Shelley");
     if(!baseline){
      await expect(search).toHaveCSS("border-top-width","0px");
+     await expect(page.getByText("1 of 1 person",{exact:true})).toBeVisible();
      await expect(page.getByRole("navigation",{name:"Promotion navigation"})).toBeHidden();
     }
     await search.blur();
@@ -107,6 +108,15 @@ test("signed December workspaces retain records, private contacts, business rout
     if(!baseline){
      await expect(page.locator(".ppw-backstage-date").first()).toHaveText("Y1 W1");
      await expect(page.getByText(/1 week remaining/)).toBeVisible();
+     if(width<=350){
+      const name=page.locator(".ppw-backstage-phone-identity");
+      const back=page.getByRole("button",{name:"Back to People",exact:true});
+      const details=page.getByRole("button",{name:/View Alex Shelley.*wrestler dossier/});
+      const [identity,backBox,detailsBox]=await Promise.all([name.boundingBox(),back.boundingBox(),details.boundingBox()]);
+      expect(identity!.y).toBeGreaterThanOrEqual(backBox!.y+backBox!.height-1);
+      expect(identity!.y).toBeGreaterThanOrEqual(detailsBox!.y+detailsBox!.height-1);
+      expect(identity!.width).toBeGreaterThan(150);
+     }
     }
     await expect(page.getByRole("navigation",{name:"Promotion navigation"})).toBeHidden();
     await capture("backstage-conversation");
@@ -129,6 +139,10 @@ test("signed December workspaces retain records, private contacts, business rout
     await page.getByRole("button",{name:"Developmental Dojo",exact:true}).click();
     await expect(page.getByRole("progressbar",{name:"Lessons for Kurt Angle"})).toBeVisible();
     await expect(page.getByRole("progressbar",{name:"Match weeks for Kurt Angle"})).toHaveAttribute("value","1");
+    if(!baseline){
+     await expect(page.getByText("Awaiting Trainer",{exact:true})).toBeVisible();
+     await expect(page.getByText(/Lessons are paused until a Trainer is hired/)).toBeVisible();
+    }
     await capture("dojo");
    }
    await page.goto(host.origin+"/#/results");

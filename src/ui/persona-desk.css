@@ -760,6 +760,21 @@ html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-w
  top:0
 }
 @media(max-width:350px){
- #game .ppw-messenger-thread .ppw-backstage-phone-header{grid-template-columns:auto 26px minmax(0,1fr) auto!important;gap:3px!important}
- #game .ppw-messenger-thread .ppw-backstage-phone-avatar{width:26px;height:26px}
+ /* Keep the full contact name readable without squeezing it between two
+    navigation buttons. The actions stay in DOM/tab order and use two rows. */
+ #game .ppw-messenger-thread .ppw-backstage-phone-header{
+  grid-template-columns:32px minmax(0,1fr) auto!important;gap:4px 8px!important
+ }
+ #game .ppw-messenger-thread .ppw-backstage-phone-back{
+  grid-column:1/3;grid-row:1;justify-self:start
+ }
+ #game .ppw-messenger-thread .ppw-backstage-phone-avatar{
+  grid-column:1;grid-row:2;width:32px;height:32px
+ }
+ #game .ppw-messenger-thread .ppw-backstage-phone-identity{
+  grid-column:2/4;grid-row:2
+ }
+ #game .ppw-messenger-thread .ppw-backstage-phone-details{
+  grid-column:3;grid-row:1;min-height:44px;min-width:44px
+ }
 }

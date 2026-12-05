@@ -31,7 +31,9 @@ export function developmentalDojo(port:DojoPort,openProjects:()=>void){
   const active=view.places.filter(p=>p.status==="TRAINING"||p.status==="READY");
   body.replaceChildren(el("p",active.length+" of "+view.capacity+" places · $"+
    view.stipend+" per completed training week"));
-  if(!view.trainer)body.append(el("p","Hire a Trainer in the Staff Office to run sessions."));
+  if(!view.trainer)body.append(el("p",active.some(p=>p.status==="TRAINING")?
+   "No Trainer employed. Lessons are paused until a Trainer is hired in the Staff Office. Existing placements are retained.":
+   "Hire a Trainer in the Staff Office to run sessions."));
   else if(!active.length&&!view.prospects.length)body.append(el("p","Sign an eligible prospect to offer a place."));
   if(view.canEdit&&view.trainer&&active.length<view.capacity&&view.prospects.length){
    body.append(createChoiceDialog("Enrol a prospect","",[
@@ -46,7 +48,7 @@ export function developmentalDojo(port:DojoPort,openProjects:()=>void){
    const card=el("article");card.className="ppw-dojo-place";
    const state={TRAINING:"Training",READY:"Ready to graduate",GRADUATED:"Graduated",ENDED:"Placement ended"}[place.status];
    const heading=el("div");heading.className="ppw-dojo-place-title";
-   heading.append(el("h3",place.name),el("small",state));
+   heading.append(el("h3",place.name),el("small",place.status==="TRAINING"&&!view.trainer?"Awaiting Trainer":state));
    const progress=el("div");progress.className="ppw-dojo-progress";
    for(const {name,value,target} of [
     {name:"Lessons",value:place.lessons,target:view.lessonsNeeded},
