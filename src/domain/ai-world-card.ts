@@ -442,15 +442,26 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  const dateCoverage=(p:AiRosterCandidate)=>p.remainingDates==null||p.contractExpires===undefined?1:
   Math.min(1,p.remainingDates/Math.max(1,Math.ceil((p.contractExpires-weekIndex+1)/(input.cadence??1))));
  const coverage=available.reduce((sum,p)=>sum+dateCoverage(p),0);
- const appearanceBudget=Math.max(2,Math.floor(coverage/2)*2);
+ // On a thin card, a forecast of three sustainable dates can support two
+ // bouts this week. Later rounds see the reduced balances. Larger cards
+ // keep the existing conservative depth bound.
+ const appearanceBudget=input.programme&&coverage>=3&&coverage<4?4:
+  Math.max(2,Math.floor(coverage/2)*2);
+ const storyAngle=input.creative?.kind==="ANGLE"?bookAiProgrammeAngle(input.creative,byId,0):null;
+ const sceneCast=new Set(storyAngle?.payload.participants.map(p=>p.personId));
+ const fee=(p:AiRosterCandidate)=>sceneCast.has(p.personId)?0:p.appearanceFee??0;
+ const sceneFees=[...sceneCast].reduce((sum,id)=>sum+(byId.get(id)?.appearanceFee??0),0);
+ const room=(input.appearanceRoom??Infinity)-sceneFees;
+ const protectedPair=input.protectedProgrammePair;
+ const canMeet=(a:AiRosterCandidate,b:AiRosterCandidate)=>a.bookingDivision===b.bookingDivision&&
+  !(protectedPair?.includes(a.personId)&&protectedPair.includes(b.personId));
  // Certified opportunities may inform discretionary bouts, never replace a title
  // defence or an authored programme payoff. No extra contracted dates.
  const incident=input.incident;
  const ia=incident?.personId?byId.get(incident.personId):undefined;
  const ib=incident?.partnerId?byId.get(incident.partnerId):undefined;
- const incidentFee=(p:AiRosterCandidate)=>p.appearanceFee??0;
- const reserveCost=reserve?incidentFee(byId.get(reserve.aId)!)+incidentFee(byId.get(reserve.bId)!):0;
- const remainingRoom=(input.appearanceRoom??Infinity)-reserveCost;
+ const reserveCost=reserve?fee(byId.get(reserve.aId)!)+fee(byId.get(reserve.bId)!):0;
+ const remainingRoom=room-reserveCost;
  const incidentPairEligible=!!(ia&&ib&&ia!==ib&&ia.bookingDivision===ib.bookingDivision&&
   ![reserve?.aId,reserve?.bId].some(id=>id===ia.personId||id===ib.personId));
  const otherIncidentTeam=incidentPairEligible&&ia&&ib&&
@@ -461,17 +472,25 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
     ![ia.personId,ib.personId,reserve?.aId,reserve?.bId].includes(p.personId)):[];
  const incidentOpponents=otherIncidentTeam.flatMap((a,i)=>otherIncidentTeam.slice(i+1)
   .filter(b=>canTeam(a.personId,b.personId)&&
-    incidentFee(a)+incidentFee(b)+incidentFee(ia!)+incidentFee(ib!)<=remainingRoom)
+    fee(a)+fee(b)+fee(ia!)+fee(ib!)<=remainingRoom)
   .map(b=>[a,b] as const))[0];
  const incidentTag=ia&&ib&&incidentOpponents?{
   first:{aId:ia.personId,bId:ib.personId},
   second:{aId:incidentOpponents[0].personId,bId:incidentOpponents[1].personId},
   titleId:null,inaugural:false,championshipContest:undefined}:null;
- // A discretionary four-person tag can consume every sustainable date
- // on a thin programme. Keep the marquee tag and programme exceptions.
- const onlyDiscretionaryTag=input.programme&&ordinaryTag&&!ordinaryTag.titleId&&!reserve&&
-  input.programme.targetMinutes>=34&&appearanceBudget===4;
- const tagChoice=creativeTag??incidentTag??(onlyDiscretionaryTag?null:ordinaryTag);
+ // A discretionary tag needs room for the show around it. Title bouts and
+ // planned payoffs keep their existing priority when a card is disrupted.
+ const tag=creativeTag??incidentTag??ordinaryTag;
+ const discretionaryCast=tag?[tag.first.aId,tag.first.bId,tag.second.aId,tag.second.bId]:[];
+ const tagFee=discretionaryCast.reduce((sum,id)=>sum+fee(byId.get(id)!),0);
+ const undercardRoom=remainingRoom-tagFee;
+ const tagSupport=tag&&(reserve||appearanceBudget>=6&&[men,women].some(division=>{
+  const affordable=division.filter(p=>!discretionaryCast.includes(p.personId))
+   .sort((a,b)=>fee(a)-fee(b)).slice(0,3);
+  return affordable.some((a,i)=>affordable.slice(i+1).some(b=>canMeet(a,b)&&fee(a)+fee(b)<=undercardRoom));
+ }));
+ const tagChoice=tag&&(!input.programme||tag.titleId||creativeTag&&beat?.payoff||
+  (tagFee<=remainingRoom&&tagSupport))?tag:null;
  const tagIds=new Set(tagChoice?[tagChoice.first.aId,tagChoice.first.bId,
   tagChoice.second.aId,tagChoice.second.bId]:[]);
  // Keep recognisable headliners, but rotate credible undercard opportunities.
@@ -510,8 +529,6 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  const chosen:AiRosterCandidate[]=[];
  if(reserve)chosen.push(byId.get(reserve.aId)!,byId.get(reserve.bId)!);
  if(tagChoice)for(const id of tagIds)chosen.push(byId.get(id)!);
- const fee=(p:AiRosterCandidate)=>p.appearanceFee??0;
- const room=input.appearanceRoom??Infinity;
  let castCost=chosen.reduce((sum,p)=>sum+fee(p),0);
  const mentoringPair=ia&&ib&&incidentPairEligible&&
   (incident?.kind==="MENTOR"||incident?.kind==="VETERAN_OFFER")&&
@@ -528,11 +545,11 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
  // A developmental appearance needs a legal opponent. Fill remaining
  // undercard slots in division-matched pairs, not odd single inclusions.
  const rotationOrder=[...available].sort((a,b)=>
-  rotationScore(b)-rotationScore(a)||best(a,b));
+  rotationScore(b)-rotationScore(a)+(dateCoverage(b)-dateCoverage(a))*45||best(a,b));
  const reservePair=(p:AiRosterCandidate)=>{
   if(chosen.length>maxCast-2||chosen.some(x=>x.personId===p.personId))return false;
   const opponent=rotationOrder.find(x=>x.personId!==p.personId&&
-   x.bookingDivision===p.bookingDivision&&
+   canMeet(p,x)&&
    !chosen.some(c=>c.personId===x.personId)&&castCost+fee(p)+fee(x)<=room);
   if(!opponent)return false;
   castCost+=fee(p)+fee(opponent);
@@ -574,9 +591,6 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
   return key(x.aId,x.bId);
  }));
  const cards:Array<[AiRosterCandidate,AiRosterCandidate]>=[];
- const protectedPair=input.protectedProgrammePair;
- const canMeet=(a:AiRosterCandidate,b:AiRosterCandidate)=>a.bookingDivision===b.bookingDivision&&
-  !(protectedPair?.includes(a.personId)&&protectedPair.includes(b.personId));
  const singlesLimit=Math.floor((maxCast-tagIds.size)/2);
  if(tagChoice)for(const id of tagIds){
   const idx=pool.findIndex(p=>p.personId===id);
@@ -631,6 +645,23 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
      committed.add(other.personId);
     }
    }
+  }
+ }
+ if(input.programme&&room!==Infinity&&cards.length===1&&!reserve&&!tagChoice&&!mentoringPair&&singlesLimit>=2){
+  // A ranked headliner can absorb the whole fee budget. Test the least
+  // expensive casts of two legal bouts before accepting a one-match show.
+  // Four candidates per division cover both pairs, including when the two
+  // protected rivals must wrestle separate opponents.
+  const cheapest=(division:AiRosterCandidate[])=>[...division]
+   .sort((a,b)=>fee(a)-fee(b)||best(a,b)).slice(0,4);
+  const affordable=[...cheapest(men),...cheapest(women)];
+  const pairs=affordable.flatMap((a,i)=>affordable.slice(i+1).filter(b=>canMeet(a,b))
+   .map(b=>({a,b,fee:fee(a)+fee(b)}))).sort((a,b)=>a.fee-b.fee);
+  for(const first of pairs){
+   const second=pairs.find(pair=>pair.a!==first.a&&pair.a!==first.b&&pair.b!==first.a&&pair.b!==first.b);
+   if(!second||first.fee+second.fee>room)continue;
+   cards.splice(0,1,[first.a,first.b],[second.a,second.b]);
+   break;
   }
  }
  if(!cards.length&&!tagChoice)return {status:"UNFILLED",reason:"NO_ELIGIBLE_PAIR"};
@@ -758,8 +789,9 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
      {championshipId:reserve.championshipId,championshipContest:reserve.championshipContest}:{}),
   };
  });
- const angle=input.creative?.kind==="ANGLE"?
-  bookAiProgrammeAngle(input.creative,byId,Math.max(1,matches.length-1)):null;
+ const angle=storyAngle?{...storyAngle,payload:{
+  ...storyAngle.payload,position:Math.max(1,matches.length-1),
+ }}:null;
  if(input.allowMultiWay&&!input.strategy?.cautious&&input.week%3===0&&matches.length>=3){
   const opener=matches[0]!;
   if(opener.participants.length===2&&!opener.championshipId&&!opener.programmeId&&!opener.supportingProgrammeId){
@@ -807,17 +839,19 @@ export function programmeAiCard(input:{
   ...(supporting?[{match:supporting,kind:"PROMO" as const,position:matches.indexOf(supporting),minutes:5}]:[]),
   ...(third?[{match:third,kind:"CHALLENGE" as const,position:matches.indexOf(third),minutes:4}]:[]),
  ];
- const topicsUsed=new Set(primary?.actorIds??[]);
+ const topicsUsed=new Set(primary?.participants.map(p=>p.personId));
  const scenes:BookedSegmentPayload[]=[];
  for(const [index,topic] of topics.entries()){
-  if(minutes>=programme.targetMinutes||index===2&&programme.targetMinutes<85)break;
+  const needsContext=programme.format==="TV"&&programme.targetMinutes>=85&&!primary&&!scenes.length;
+  if(minutes>=programme.targetMinutes&&!needsContext||index===2&&programme.targetMinutes<85)break;
   // The interview is anchored to the main event and the other voice to
   // the selected undercard attraction. Do not repeat the same speaker.
   const actors=topic.match.participants.filter(person=>!topicsUsed.has(person.personId))
    .sort((a,b)=>(cast.get(b.personId)?.presentation??0)-(cast.get(a.personId)?.presentation??0));
   const actor=actors[0];
   const target=topic.match.participants.find(person=>person.personId!==actor?.personId);
-  if(!actor||!target||minutes+topic.minutes>(programme.limitMinutes??Infinity))continue;
+  const contentLimit=programme.slotMinutes===null?programme.limitMinutes??Infinity:programme.slotMinutes-4;
+  if(!actor||!target||minutes+topic.minutes>contentLimit)continue;
   if((cast.get(actor.personId)?.presentation??0)<48)continue;
   scenes.push(buildBookedSegmentPayload({
    slotId:"ai-card-context-"+index,position:topic.position,kind:topic.kind,

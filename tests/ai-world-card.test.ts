@@ -569,3 +569,33 @@ test("a thin televised roster spends scarce dates on more programme when no tag 
  assert.equal(card.matches.length,2);
  assert.ok(card.matches.every(match=>match.participants.length===2));
 });
+
+test("the AI exchanges a costly discretionary attraction for two affordable legal bouts",()=>{
+ const programme=showProgramme({bookingClass:"REGULAR",tier:"INDEPENDENT",offerCode:"BROADCAST_INDIE"});
+ const available=roster.filter(person=>person.bookingDivision==="MEN").slice(0,6)
+  .map((person,index)=>({...person,appearanceFee:index<2?500:100,
+   recognition:index<2?99:55,popularity:index<2?99:55,momentum:index<2?99:55}));
+ const card=chooseAiWorldCard({...base,programme,tier:"INDEPENDENT",roster:available,appearanceRoom:650});
+ assert.equal(card.status,"READY");
+ if(card.status!=="READY")return;
+ assert.equal(card.matches.length,2);
+ const participants=card.matches.flatMap(match=>match.participants);
+ assert.equal(new Set(participants.map(p=>p.personId)).size,4);
+ assert.ok(participants.every(p=>available.find(x=>x.personId===p.personId)?.appearanceFee===100));
+});
+
+test("limited dates can cover a second match on a thin card without double-booking anyone",()=>{
+ const programme=showProgramme({bookingClass:"REGULAR",tier:"INDEPENDENT",offerCode:"BROADCAST_INDIE"});
+ const available=roster.filter(person=>person.bookingDivision==="MEN").slice(0,8)
+  .map(person=>({...person,remainingDates:2,contractExpires:6}));
+ const input={...base,week:4,programme,tier:"INDEPENDENT" as const,contractedDay:3,
+  bookedShows:[{showId:"other-show",day:3,venueId:"b",personIds:[available[0]!.personId]}]};
+ const card=chooseAiWorldCard({...input,roster:available});
+ assert.equal(card.status,"READY");
+ if(card.status!=="READY")return;
+ assert.equal(card.matches.length,2);
+ assert.ok(card.matches.every(m=>m.participants.every(p=>p.personId!==available[0]!.personId)));
+ const disrupted=chooseAiWorldCard({...input,roster:available.slice(0,4)});
+ assert.equal(disrupted.status,"READY");
+ if(disrupted.status==="READY")assert.equal(disrupted.matches.length,1);
+});

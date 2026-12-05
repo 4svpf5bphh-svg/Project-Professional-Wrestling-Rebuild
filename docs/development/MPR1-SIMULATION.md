@@ -15,10 +15,10 @@ Approved 2026-12-05. [Issue #171](https://github.com/4svpf5bphh-svg/Project-Prof
 - [x] Maintain CURRENT, this checklist, DEVELOPMENT-LOG and calibration evidence at each coherent commit/push, include commands/seeds, exact verified remote SHA and next action. Draft PR with complete evidence and remaining owner decisions. No MPR2+ implementation until owner direction; next creative designs separately approved.
 
 
-## Local verification and technical gate
+## Owner review follow-up
 
-The paired season, mature replay, operating workload, migration rehearsal, signed three-company journey, local regression suite and the 13-week mixed human/AI Programme replay passed. The follow-up addresses a slow Backstage query found by the mixed fixture. The query-shape assertions cover the same owner and date restrictions through the shared window. The final review commit starts the exact hosted rebuild and authentic Genesis gates. See the two jobs and their exact SHA in draft PR #172. Remaining owner decisions cover the runtime defaults and observed effects on small-company cards and revenue.
+- [x] Reproduce the casting constraint and audit slot and programme definitions against the actual original and current network presets. Verify the ordinary ratings tail by progressing the authentic Genesis World through 52 certified weeks.
+- [x] Correct the AI's use of realized event margins, add feasible low-cost casting and limited-date rotation, and preserve canonical programme and title priorities. Apply a near-peak reaction ramp to the organic tier with an independently earned path for a strong programme payoff.
+- [ ] Record the coordinated fresh, natural and stress comparisons and the matched 2/8/13 workloads. Verify the exact owner-review candidate and keep draft PR #172 as the handoff.
 
-## Review handoff
-
-The final tables, replay commands, old-save rehearsal and operating-cost samples are in [MPR1 calibration](living-world/CALIBRATION.md#mpr1-world-and-simulation-integrity). Use `git ls-remote --heads origin multiplayer-readiness/mpr1-simulation` to verify the review SHA and match it to the two hosted workflow results in [draft PR #172](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/172). Review the legacy slot defaults and the effect of certified delivery on small-company finances. Historical receipts retain their original facts. The draft is the handoff boundary for owner acceptance.
+The earlier checkpoint `5ff0387c4dfdce7a3d93f76fb2483fb1dea65e59` passed all 240 mandatory integrated steps and all 23 authentic Genesis steps. The optional 156-week repeat was skipped. The unchanged migration 0221 rehearsal, mixed World and signed checks are recorded in the [calibration evidence](living-world/CALIBRATION.md#mpr1-world-and-simulation-integrity). Follow the [owner-review reproduction and comparison](living-world/CALIBRATION.md#mpr1-owner-review-correction) for the corrected candidate.

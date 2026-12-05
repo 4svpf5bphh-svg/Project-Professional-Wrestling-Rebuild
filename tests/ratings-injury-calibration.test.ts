@@ -153,8 +153,9 @@ test("mature headline cohorts distinguish elite work, repeat bookings and earned
  }
  if(process.env.PPW_BALANCE_MPR1==="1")console.log("MPR1 mature ratings",JSON.stringify(results));
  assert.ok(results[0]!.exceptional<results[1]!.exceptional);
- assert.ok(results[3]!.five>results[2]!.five);
- assert.ok(results[3]!.five>0);
+ assert.ok(results[2]!.five<results[1]!.five);
+ assert.ok(results[1]!.five>0&&results[1]!.five<results[3]!.five);
+ assert.ok(results[1]!.exceptional>results[1]!.five*2);
 });
 
 class AppearanceDraw extends DeterministicRng{

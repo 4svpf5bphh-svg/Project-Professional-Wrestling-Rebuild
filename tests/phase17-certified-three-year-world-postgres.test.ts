@@ -298,7 +298,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   }
   if(process.env.PPW_BALANCE_MPR1==="1"){
    console.log("MPR1 season",JSON.stringify(await captureMpr1Season(db.pool,world)));
-   if(mpr1Mature)console.log("Ratings and injury season",JSON.stringify(
+   if(original)console.log("Ratings and injury season",JSON.stringify(
     await captureRatingsInjurySeason(db.pool,world)));
   }
   assert.equal(snapshots.length,weeks);

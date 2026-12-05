@@ -141,9 +141,10 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
               greatest(0,(($2-1)*52+$3-5))/52+1,
               mod(greatest(0,(($2-1)*52+$3-5)),52)+1)
            ) AS home_under_pressure,
-           CASE WHEN recent.net_result IS NOT NULL
-           THEN greatest(0,recent.gate_revenue-recent.venue_cost-
-            recent.production_cost-recent.travel_cost)::float8
+           CASE WHEN recent.net_result IS NOT NULL THEN least(greatest(0,p.cash),greatest(0,
+            CASE WHEN p.financial_distress IN ('DISTRESSED','CRISIS') THEN recent.latest_margin
+             ELSE coalesce(recent.home_margin,recent.average_margin) END))::float8
+           WHEN p.financial_distress IN ('DISTRESSED','CRISIS') THEN 0::float8
            END AS appearance_room,
            (p.financial_distress IN ('DISTRESSED','CRISIS') OR recent.net_result<0) AS prefer_home,
            broadcaster.airing_day AS contracted_day,broadcaster.airing_hour AS contracted_hour,
@@ -170,18 +171,30 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
          LEFT JOIN ppw_staff_continuity_settings s ON s.world_id=a.world_id
             AND s.promotion_id=a.promotion_id
          LEFT JOIN LATERAL (
-          SELECT e.gate_revenue,e.venue_cost,e.production_cost,e.travel_cost,e.net_result
-          FROM ppw_show_economics e
-          JOIN ppw_booking_drafts d ON d.world_id=e.world_id AND d.draft_id=e.show_id
-           AND d.booking_class='REGULAR'
-          WHERE a.status='AI_MANAGED' AND (p.tier IN ('LOCAL','INDEPENDENT') OR
-             p.financial_distress IN ('DISTRESSED','CRISIS'))
-           AND e.world_id=p.world_id AND e.promotion_id=p.promotion_id
-           AND (e.year,e.week)<($2,$3)
-           AND (e.year,e.week)>=(
-            greatest(0,(($2-1)*52+$3-14))/52+1,
-            mod(greatest(0,(($2-1)*52+$3-14)),52)+1)
-          ORDER BY e.year DESC,e.week DESC,e.show_id DESC LIMIT 1
+          -- A road loss or a poor gate last week should not set the entire
+          -- next card's fee budget. Use a bounded run of actual regular shows,
+          -- preferring home economics. Keep the latest result for venue policy
+          -- and use the latest margin when the company is in financial trouble.
+          SELECT (array_agg(event.gate_revenue ORDER BY event.year DESC,event.week DESC,event.show_id DESC))[1] AS gate_revenue,
+           (array_agg(event.net_result ORDER BY event.year DESC,event.week DESC,event.show_id DESC))[1] AS net_result,
+           (array_agg(event.margin ORDER BY event.year DESC,event.week DESC,event.show_id DESC))[1] AS latest_margin,
+           avg(event.margin) FILTER(WHERE event.market_id=p.home_market_id) AS home_margin,
+           avg(event.margin) AS average_margin
+          FROM (
+           SELECT e.year,e.week,e.show_id,d.market_id,e.gate_revenue,e.net_result,
+            e.gate_revenue-e.venue_cost-e.production_cost-e.travel_cost AS margin
+           FROM ppw_show_economics e
+           JOIN ppw_booking_drafts d ON d.world_id=e.world_id AND d.draft_id=e.show_id
+            AND d.booking_class='REGULAR'
+           WHERE a.status='AI_MANAGED' AND (p.tier IN ('LOCAL','INDEPENDENT') OR
+              p.financial_distress IN ('DISTRESSED','CRISIS'))
+            AND e.world_id=p.world_id AND e.promotion_id=p.promotion_id
+            AND (e.year,e.week)<($2,$3)
+            AND (e.year,e.week)>=(
+             greatest(0,(($2-1)*52+$3-14))/52+1,
+             mod(greatest(0,(($2-1)*52+$3-14)),52)+1)
+           ORDER BY e.year DESC,e.week DESC,e.show_id DESC LIMIT 4
+          ) event
          ) recent ON true
          WHERE a.world_id=$1 AND a.year=$2 AND a.week=$3
           AND NOT EXISTS(SELECT FROM ppw_playtest_dark_weeks off

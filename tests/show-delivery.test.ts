@@ -10,8 +10,16 @@ const evidence={programme:tv,bookedMinutes:130,matchMinutes:110,angleMinutes:22,
 
 test("the signed TV slot and legacy show series set airtime, with independent live and premium expectations",()=>{
  assert.equal(tv.slotMinutes,180);
- for(const [offerCode,slot] of [["BROADCAST_INDIE",60],["BROADCAST_GROWTH",90],["BROADCAST_TV",120]] as const)
-  assert.equal(showProgramme({bookingClass:"REGULAR",tier:"GLOBAL",seriesName:"Monday Night Raw",offerCode}).slotMinutes,slot);
+ for(const [slot,target,offers] of [
+  [60,44,["INDIE","ARCHIVE","PULSE_STREAM"]],
+  [90,67,["STABLE","GROWTH"]],
+  [120,89,["TV","CIRCUIT_ONE","METRO_CABLE","APEX_STREAM"]],
+  [180,133,["GLOBAL"]],
+ ] as const)for(const offer of offers){
+  assert.deepEqual(showProgramme({bookingClass:"REGULAR",tier:"GLOBAL",
+   seriesName:"Monday Night Raw",offerCode:"BROADCAST_"+offer}),
+  {format:"TV",slotMinutes:slot,targetMinutes:target,limitMinutes:slot});
+ }
  assert.equal(showProgramme({bookingClass:"REGULAR",tier:"GLOBAL",seriesName:"Monday Night Raw",hasLegacyTv:true}).slotMinutes,180);
  assert.equal(showProgramme({bookingClass:"REGULAR",tier:"GLOBAL",seriesName:"Friday Night SmackDown",hasLegacyTv:true}).slotMinutes,120);
  assert.deepEqual(showProgramme({bookingClass:"REGULAR",tier:"LOCAL"}),

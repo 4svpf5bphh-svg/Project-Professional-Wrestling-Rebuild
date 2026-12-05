@@ -46,7 +46,11 @@ function certifiedRating(input:{execution:number;minutes:number;intent:MatchInte
  const familiarity=clamp((repetition-32)*.18,0,12);
  const sustainedCrowd=Math.min(originalCrowd,crowd)-familiarity;
  const standoutReaction=Math.max(0,sustainedCrowd-80)*.3;
- const organicReaction=clamp((sustainedCrowd-76+standoutReaction)/17,0,1)*.48;
+ // The crowd model already credits attraction and execution. Its ordinary
+ // upper range can lift a strong bout, but only sustained near-peak
+ // reactions should supply the organic lift needed for five stars.
+ const organicReaction=Math.min(clamp((sustainedCrowd-76+standoutReaction)/17,0,1)*.48,
+  .24+Math.max(0,sustainedCrowd-92)*.030);
  const build=clamp((earnedBuildHeat-60)/23,0,1)*.51;
  const stakes=clamp((prestige-45)/45,0,1)*.13;
  const occasion=Math.min(.50,build+stakes)*clamp((crowd-65)/17,0,1);

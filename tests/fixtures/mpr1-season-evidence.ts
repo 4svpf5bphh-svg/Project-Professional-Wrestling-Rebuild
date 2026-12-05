@@ -8,10 +8,11 @@ export async function captureMpr1Season(pool:TransactionPool,world:string){
    promotion:string;week:number;name:string|null;format:string;cadence:number;outcome:string;
    deal:string|null;matches:number;angles:number;booked:number;delivered:number;
    shortest:number|null;stars475:number;stars5:number;attendance:number|null;net:string|null;
-   tier:string;status:string|null;slot:number|null;target:number|null;
+   tier:string;programme:string|null;status:string|null;slot:number|null;target:number|null;
   }>(`
    SELECT d.promotion_id AS promotion,d.week,d.show_name AS name,d.booking_class AS format,
     p.tier,p.event_cadence_weeks AS cadence,
+    to_jsonb(e)->'programme_delivery'->>'format' AS programme,
     to_jsonb(e)->'programme_delivery'->>'status' AS status,
     (to_jsonb(e)->'programme_delivery'->>'slotMinutes')::int AS slot,
     (to_jsonb(e)->'programme_delivery'->>'targetMinutes')::int AS target,CASE WHEN s.show_id IS NOT NULL THEN 'CERTIFIED' ELSE d.status END AS outcome,
@@ -67,6 +68,27 @@ export async function captureMpr1Season(pool:TransactionPool,world:string){
     oneMatch:cert.filter(x=>x.matches===1).length,matches:total("matches"),angles:total("angles"),
     booked:total("booked"),delivered:total("delivered"),stars475:total("stars475"),stars5:total("stars5")}];
   }));
+  const slotMix:Record<string,{
+   shows:number;matches:number;angles:number;booked:number;delivered:number;target:number;oneMatch:number;
+   fulfilled:number;marginal:number;short:number;overrun:number;
+  }>={};
+  for(const show of shows){
+   if(!show.programme||show.outcome!=="CERTIFIED")continue;
+   const key=show.slot===null?show.programme:show.programme+"/"+show.slot;
+   const totals=slotMix[key]??={shows:0,matches:0,angles:0,booked:0,delivered:0,target:0,
+    oneMatch:0,fulfilled:0,marginal:0,short:0,overrun:0};
+   totals.shows++;
+   totals.matches+=show.matches;
+   totals.angles+=show.angles;
+   totals.booked+=show.booked;
+   totals.delivered+=show.delivered;
+   totals.target+=show.target??0;
+   if(show.matches===1)totals.oneMatch++;
+   if(show.status==="FULFILLED")totals.fulfilled++;
+   if(show.status==="MARGINAL")totals.marginal++;
+   if(show.status==="SHORT")totals.short++;
+   if(show.status==="OVERRUN")totals.overrun++;
+  }
   const continuity=await tx.query(`
    SELECT status,count(*)::int AS weeks FROM ppw_week_continuity_assessments
    WHERE world_id=$1 GROUP BY status ORDER BY status`,[world]);
@@ -75,7 +97,7 @@ export async function captureMpr1Season(pool:TransactionPool,world:string){
    FROM ppw_world_news_items n WHERE n.world_id=$1 AND n.desk='OFFICIAL'
     AND n.story_key LIKE 'match:%' AND n.week BETWEEN 37 AND 42
    GROUP BY n.week ORDER BY n.week`,[world]);
-  return {groups,continuity,news,lateSeason:shows.filter(x=>x.week>=37&&x.week<=42),
+  return {groups,slotMix,continuity,news,lateSeason:shows.filter(x=>x.week>=37&&x.week<=42),
    shortest:shows.filter(x=>x.outcome==="CERTIFIED"&&x.matches===1).slice(0,20)};
  });
 }

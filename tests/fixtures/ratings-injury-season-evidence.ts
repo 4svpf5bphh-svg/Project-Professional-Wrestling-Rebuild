@@ -7,7 +7,7 @@ import {LIVE_LEGENDS,legendUnlockEligible} from "../../src/domain/legends-catalo
 
 interface CertifiedBout extends Record<string,unknown>{
  promotion_id:string;booking_class:string;family:string;division:string;role:string;
- execution_band:string;crowd_band:string;programme:string;rating:number;
+ quarter:string;execution_band:string;crowd_band:string;programme:string;rating:number;
 }
 
 export async function captureRatingsInjurySeason(pool:TransactionPool,world:string){
@@ -15,7 +15,7 @@ export async function captureRatingsInjurySeason(pool:TransactionPool,world:stri
   await tx.query("SET TRANSACTION READ ONLY",[]);
   const bouts=await tx.query<CertifiedBout>(`
    WITH bouts AS (
-    SELECT s.promotion_id,d.booking_class,m.position,
+    SELECT s.promotion_id,d.booking_class,m.position,((s.week-1)/13+1)::text AS quarter,
      row_number() OVER (PARTITION BY s.show_id ORDER BY m.position) AS bout_number,
      count(*) OVER (PARTITION BY s.show_id) AS card_matches,
      CASE WHEN b.evidence_json->'booking'->>'family'='TEAMS' THEN 'Teams'
@@ -48,7 +48,7 @@ export async function captureRatingsInjurySeason(pool:TransactionPool,world:stri
     ) field ON true
     WHERE s.world_id=$1 AND s.year=1
    )
-   SELECT promotion_id,booking_class,family,division,execution_band,crowd_band,programme,rating,
+   SELECT promotion_id,quarter,booking_class,family,division,execution_band,crowd_band,programme,rating,
     CASE WHEN bout_number=card_matches THEN 'Main' WHEN bout_number=1 THEN 'Opener'
      ELSE 'Undercard' END AS role
    FROM bouts ORDER BY promotion_id,booking_class,family,division,role,execution_band,crowd_band,programme,rating
@@ -57,7 +57,7 @@ export async function captureRatingsInjurySeason(pool:TransactionPool,world:stri
   for(const bout of bouts){
    const bin=bout.rating===5?4:bout.rating===4.75?3:bout.rating>=4?2:bout.rating>3?1:0;
    for(const [dimension,group] of [
-    ["all","All"],["event/family",bout.booking_class+"/"+bout.family],["division",bout.division],
+    ["all","All"],["quarter",bout.quarter],["event/family",bout.booking_class+"/"+bout.family],["division",bout.division],
     ["role",bout.role],["execution",bout.execution_band],["crowd",bout.crowd_band],
     ["programme",bout.programme],["promotion",bout.promotion_id],
    ] as const){
