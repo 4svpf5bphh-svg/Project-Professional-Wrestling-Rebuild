@@ -68,7 +68,8 @@ export async function mountResultsArchive(root:HTMLElement,port:ArchivePort){
     const read=readRingsideProgress(port.posterScope,show.showId).full;
     const score=read?el("span","ppw-archive-score",String(Math.round(show.crowdResponse))+"/100"):null;
     const meta=el("span","ppw-archive-meta",
-     show.matchCount+" matches  ·  "+show.angleCount+" angles");
+     show.matchCount+(show.matchCount===1?" match":" matches")+" · "+
+     show.angleCount+(show.angleCount===1?" angle":" angles"));
     info.append(caption,el("strong","ppw-archive-show-name",title),meta,
      el("span","ppw-archive-open","Read ringside report ↗"));
     card.append(art,info);

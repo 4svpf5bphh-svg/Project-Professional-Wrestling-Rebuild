@@ -16,13 +16,6 @@
  font-size:clamp(24px,7.7vw,32px)!important;
 }
 :is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-legacy-art-surface p { max-width:27ch; margin-bottom:0; }
-#game .ppw-dojo-panel { padding:0; overflow:clip; }
-#game .ppw-dojo-panel > summary {
- box-sizing:border-box; min-height:44px; padding:12px 13px;
- background:#152b3d; border-radius:13px;
-}
-#game .ppw-dojo-panel[open] > summary { border-radius:13px 13px 0 0; border-bottom:1px solid #35526a; }
-#game .ppw-dojo-panel[open] > section { padding:0 13px 13px; }
 #game .ppw-dojo-place-title,#game .ppw-dojo-progress label {
  display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:4px 8px;
 }

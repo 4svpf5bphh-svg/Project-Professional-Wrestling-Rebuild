@@ -495,8 +495,6 @@
  border:1px solid #507a90;white-space:normal}
 .ppw-business-hub-choice small{font:500 12px/1.35 system-ui;color:#c4daea}
 .ppw-business-hub-choice:focus-visible{outline:3px solid #8ee9f3;outline-offset:2px}
-.ppw-business-back-nav{margin:0 0 16px}
-.ppw-business-back-nav button{min-height:44px;background:#253e54}
 @media(min-width:700px){.ppw-business-hub-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:350px){.ppw-business .ppw-business-hub-choice{font-size:14px;padding:12px;min-height:108px}}
 
@@ -646,6 +644,10 @@ html[data-ppw-screen=ratings-war] #game .ppw-ratings-war-return{display:none}
 #game .ppw-ratings-war-faceoff .ppw-ratings-war-score .ppw-v22-ratings-crest{letter-spacing:0!important}
 
 .ppw-house-blend{display:flex;height:13px;overflow:hidden;border:1px solid #49677e;border-radius:999px;margin:6px 0 12px;background:#152536;gap:0}
+#game .ppw-house-style>summary{
+ min-height:44px;align-content:center;cursor:pointer
+}
+#game .ppw-house-style>summary:focus-visible{outline:2px solid #8ad1f2;outline-offset:3px}
 .ppw-house-blend>span{flex-basis:0;min-width:0}
 .ppw-house-blend>[data-style]{background:var(--ppw-house-colour)}
 :is(.ppw-house-blend,.ppw-house-style-controls)>[data-style="workrate"]{--ppw-house-colour:#5ed4e8}

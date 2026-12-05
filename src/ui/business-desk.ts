@@ -284,7 +284,10 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
       "Based in "+view.homeMarketName+" · ":"")+
       "Year "+view.year+" / Week "+view.week:
      "Your latest accounts, show takings and strength in each territory."));
-  if(port.back)head.prepend(button("← Back",()=>port.back?.()));
+  if(!ratingsFocused){
+   if(pane!=="OVERVIEW")head.prepend(button("← Business",()=>openPane("OVERVIEW")));
+   else if(port.back)head.prepend(button("← Back",()=>port.back?.()));
+  }
 
   if(ratingsFocused){
    const returnNav=el("nav","ppw-ratings-war-return");
@@ -367,12 +370,6 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     desks.append(link);
    }
    root.append(company,desks);return;
-  }
-  if(pane!=="RATINGS"){
-   const nav=el("nav","ppw-business-back-nav");
-   nav.setAttribute("aria-label","Business navigation");
-   nav.append(button("← Business",()=>openPane("OVERVIEW")));
-   root.append(nav);
   }
   if(pane==="FINANCES"){
    const weeklyIncome=view.weeklyMediaIncome!=null&&view.weeklySponsorIncome!=null?
@@ -866,7 +863,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     "Your in-ring identity emerges from completed matches."));
    if(port.setHouseStyle){
     const style=view.houseStyle;
-    const panel=document.createElement("details");panel.className="ppw-business-standing-card";
+    const panel=document.createElement("details");panel.className="ppw-business-standing-card ppw-house-style";
     panel.open=styleOpen;panel.ontoggle=()=>{styleOpen=panel.open;};
     panel.append(el("summary","","House style"));
     const current=style?.current??BALANCED_HOUSE_STYLE;
@@ -895,7 +892,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     const targetBlend=blendBar(draft,"Target house style");panel.append(el("span","ppw-business-muted","Target blend"),targetBlend.bar);
     if(style?.weeksRemaining)panel.append(el("p","ppw-business-muted",
      "Target: "+labels.map(([key,label])=>label+" "+draft[key]+"%").join(" · ")+
-     ". Takes hold in "+style.weeksRemaining+" weeks."));
+     ". Takes hold in "+style.weeksRemaining+(style.weeksRemaining===1?" week.":" weeks.")));
     else{
      panel.append(el("p","ppw-business-muted","Choose shares totaling 100%. Your audience shifts over eight weeks."));
      const total=el("p","ppw-house-style-total","Total 100%");

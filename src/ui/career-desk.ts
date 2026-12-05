@@ -21,17 +21,21 @@ export async function mountCareerDesk(root:HTMLElement,port:Port){
  root.replaceChildren();root.classList.add("ppw-v22-career-desk");
  const hero=el("header","ppw-v22-career-hero ppw-legacy-art-surface");
  const heading=el("h1","","Talent Development");
- const title=el("span","","ROSTER");
  const art=arenaPulseArt("backstage","ppw-legacy-artwork");
  art.alt="";
  const dojoArt=legacyArtwork("developmental-dojo");
- hero.append(art,title,heading);
- const metrics=el("div","ppw-v22-career-metrics"),portfolio=el("section","ppw-v22-career-portfolio"),panel=el("section","ppw-v22-career-panel"),message=el("p","ppw-v22-career-message");
+ hero.append(art,heading);
+ const portfolio=el("section","ppw-v22-career-portfolio"),panel=el("section","ppw-v22-career-panel"),message=el("p","ppw-v22-career-message");
  const top=el("div","ppw-v22-career-top");
  top.append(button("‹ Back",()=>{if(port.back)port.back();else location.hash="#/roster";}));
  const makingStars=el("section","ppw-v22-development-projects");
- makingStars.append(el("h2","","Making Stars"),metrics,portfolio,message,panel);
- const dojo=port.dojo&&port.changeDojo?developmentalDojo({dojo:port.dojo,changeDojo:port.changeDojo}):null;
+ makingStars.append(el("h2","","Making Stars"),
+  el("p","ppw-v22-career-message","Plan a career push for a signed wrestler. Choose a focus, then review their certified matches and audience response."),portfolio,message,panel);
+ const openProjects=()=>{
+  selectWorkspace(false);
+  portfolio.querySelector<HTMLButtonElement>("[aria-haspopup=dialog]")?.focus();
+ };
+ const dojo=port.dojo&&port.changeDojo?developmentalDojo({dojo:port.dojo,changeDojo:port.changeDojo},openProjects):null;
  message.setAttribute("role","status");root.append(top,hero);
  let selectWorkspace=(training:boolean)=>{};
  if(dojo){
@@ -40,13 +44,13 @@ export async function mountCareerDesk(root:HTMLElement,port:Port){
   const projects=button("Making Stars",()=>selectWorkspace(false));
   const training=button("Developmental Dojo",()=>selectWorkspace(true));
   selectWorkspace=(showDojo:boolean)=>{
-   makingStars.hidden=showDojo;dojo.hidden=!showDojo;dojo.open=showDojo;
-   hero.replaceChildren(showDojo?dojoArt:art,title,heading);
-   title.textContent=showDojo?"Developmental Dojo":"ROSTER";
+   makingStars.hidden=showDojo;dojo.panel.hidden=!showDojo;
+   hero.replaceChildren(showDojo?dojoArt:art,heading);
    projects.setAttribute("aria-pressed",String(!showDojo));
    training.setAttribute("aria-pressed",String(showDojo));
+   if(showDojo)dojo.open();
   };
-  nav.append(projects,training);root.append(nav,dojo);
+  nav.append(projects,training);root.append(nav,dojo.panel);
   selectWorkspace(false);
  }
  root.append(makingStars);
@@ -66,13 +70,16 @@ export async function mountCareerDesk(root:HTMLElement,port:Port){
  };
  const paint=()=>{
   if(!directory)return;const projects=directory.careerPortfolio??[];
-  metrics.replaceChildren();for(const [n,label] of [[projects.length+"/3","Slots used"],["8","Review weeks"],["4","Approaches"]]){const box=el("div");box.append(el("strong","",n),el("small","",label));metrics.append(box);}
-  const sectionHead=el("header","ppw-v22-career-sectionhead");sectionHead.append(el("h2","","Project portfolio"),el("p","","Private to your promotion"));portfolio.replaceChildren(sectionHead);
-  for(const p of projects){const choice=button(p.name,()=>void select(p.id));choice.setAttribute("aria-pressed",String(selected===p.id));choice.append(el("small","",isCareerApproach(p.approach)?careerApproaches[p.approach].title+(p.paused?" · Paused":""):p.paused?"Paused":"Active"));portfolio.append(choice);}
-  if(!projects.length)portfolio.append(el("p","","No private projects yet."));
+  const sectionHead=el("header","ppw-v22-career-sectionhead");
+  sectionHead.append(el("h2","","Project portfolio"),el("p","",projects.length+" of 3 career project slots used"));
   const choose=button("Choose roster wrestler",()=>openPicker(choose));
   choose.setAttribute("aria-haspopup","dialog");
-  portfolio.append(choose);
+  portfolio.replaceChildren(sectionHead,choose);
+  for(const p of projects){const choice=button(p.name,()=>void select(p.id));choice.setAttribute("aria-pressed",String(selected===p.id));choice.append(el("small","",isCareerApproach(p.approach)?careerApproaches[p.approach].title+(p.paused?" · Paused":""):p.paused?"Paused":"Active"));portfolio.append(choice);}
+  if(!projects.length&&dojo)portfolio.append(button("Open structured prospect training",()=>{
+   selectWorkspace(true);
+   root.querySelector<HTMLButtonElement>(".ppw-v22-development-tabs [aria-pressed=true]")?.focus();
+  }));
  };
  const roster=(search="",offset=0)=>port.directory({view:"ROSTER",search,offset,limit:25,sort:"NAME"});
  function openPicker(trigger:HTMLButtonElement){

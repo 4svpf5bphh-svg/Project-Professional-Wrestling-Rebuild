@@ -717,3 +717,45 @@ html[data-ppw-screen=backstage] #game :is(.ppw-persona-chat,.ppw-backstage-world
 #game .ppw-backstage-people input{font-size:16px}
 #game .ppw-people-staff-thread .ppw-backstage-phone-header{align-items:center;gap:8px}
 #game .ppw-people-thread-empty{padding:10px}
+
+#game .ppw-backstage-workspaces{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+ padding:5px;margin:6px 0 10px;background:#111f2c;border:1px solid #375268;border-radius:12px
+}
+#game .ppw-backstage-workspaces>.ppw-persona-button{
+ min-height:44px;min-width:0;margin:0
+}
+#game .ppw-backstage-workspaces>.ppw-persona-selected{
+ background:#234356!important;color:#e9f9ff!important;border-color:#7396ab!important
+}
+html[data-ppw-screen=backstage] #game :is(.ppw-messenger-inbox,.ppw-messenger-people,.ppw-messenger-promises)>.ppw-persona-header{
+ display:flex!important;align-items:center;justify-content:flex-start;gap:12px;
+ min-height:70px;padding:10px 12px!important;margin:0 0 5px!important
+}
+html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-persona-header .ppw-v22-backstage-brand{
+ min-width:0;min-height:0;margin:0!important;padding:0!important;
+ background:none!important;border:0!important;box-shadow:none!important
+}
+html[data-ppw-screen=backstage] #game :is(.ppw-messenger-inbox,.ppw-messenger-people,.ppw-messenger-promises)>.ppw-persona-header h1{
+ font:800 clamp(24px,6.6vw,32px)/1.1 system-ui!important;overflow-wrap:normal;margin:0!important
+}
+html[data-ppw-screen=backstage] #game .ppw-backstage-exit{min-height:44px;min-width:44px}
+#game .ppw-backstage-search-row{grid-template-columns:minmax(0,1fr)}
+#game .ppw-backstage-people .ppw-v22-inbox-search{
+ min-height:44px;background:#122637;border:1px solid #49677e;border-radius:10px
+}
+#game .ppw-backstage-people .ppw-v22-inbox-search:focus-within{
+ outline:2px solid #8ad1f2;outline-offset:2px
+}
+html[data-ppw-screen=backstage] #game .ppw-backstage-people input.ppw-people-search{
+ width:100%;min-width:0;min-height:44px;padding:8px 10px;border:0!important;
+ background:transparent!important;color:#edf6ff!important;outline:none!important;box-shadow:none!important
+}
+html[data-ppw-screen=backstage] body{overscroll-behavior-y:contain}
+html[data-ppw-screen=backstage] #game :is(.ppw-messenger-inbox,.ppw-messenger-people,.ppw-messenger-promises){
+ padding-inline-start:max(10px,env(safe-area-inset-left))!important;
+ padding-inline-end:max(10px,env(safe-area-inset-right))!important
+}
+html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread) .ppw-backstage-phone-header{
+ top:0
+}

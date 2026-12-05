@@ -1114,6 +1114,7 @@ jobs:
           signed_preview milestone17-iphone-refinement.spec.ts "signed show results"
           signed_preview milestone17-iphone-refinement.spec.ts "signed tag team"
           signed_preview milestone17-iphone-refinement.spec.ts "signed company objectives"
+          signed_preview milestone17-december-refinement.spec.ts "signed December workspaces"
           signed_preview milestone17-wrestling-managers.spec.ts "signed wrestling managers"
           createdb -h localhost -U ppw_test -T ppw_test ppw_m8_heenan
           PPW_M8_DATABASE_URL=postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_heenan \

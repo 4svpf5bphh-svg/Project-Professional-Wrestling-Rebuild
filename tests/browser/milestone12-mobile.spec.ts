@@ -55,7 +55,10 @@ test("signed mobile player can filter Backstage and navigate World tabs at 320, 
     }
     expect(bounds.text+5).toBeLessThanOrEqual(bounds.button);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    expect(count).toBe(4);
+    expect(count).toBe(3);
+    await expect(page.getByRole("navigation",{name:"Backstage messages and contacts"}).getByRole("button"))
+     .toHaveText(["Inbox","People","Promises"]);
+    await expect(page.getByRole("navigation",{name:"Promotion navigation"})).toBeVisible();
     expect(borders.inner).toBe("0px");
     const promiseLabel=await page.getByRole("button",{name:"Promises",exact:true}).evaluate(async button=>{
      await document.fonts.ready;
@@ -71,6 +74,12 @@ test("signed mobile player can filter Backstage and navigate World tabs at 320, 
     await expect(page.getByRole("button",{name:"World Mail",exact:true})).toHaveAttribute("aria-pressed","true");
     await page.getByRole("button",{name:"People",exact:true}).tap();
     await expect(page.getByRole("heading",{name:"People",exact:true})).toBeVisible();
+    const peopleSearch=page.getByRole("searchbox",{name:"Search Backstage people"});
+    await expect(peopleSearch).toHaveCSS("border-top-width","0px");
+    await peopleSearch.focus();
+    await expect(page.getByRole("navigation",{name:"Promotion navigation"})).toBeHidden();
+    await peopleSearch.blur();
+    await expect(page.getByRole("navigation",{name:"Promotion navigation"})).toBeVisible();
     await page.goto(host.origin+"/#/industry");
     const worldTabs=page.getByRole("navigation",{name:"World workspaces"});
     await expect(worldTabs.getByRole("link",{name:"Ratings War"})).toBeVisible();

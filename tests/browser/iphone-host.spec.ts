@@ -1080,7 +1080,7 @@ test("Backstage phone inbox stays visible without seeded personas; local filters
  await expect(page.getByRole("heading",{name:"Messages"})).toBeVisible();
  await expect(page.locator(".ppw-messenger.ppw-messenger-inbox")).toHaveCount(1);
  await expect(page.locator("#account")).toBeHidden();
- await expect(page.locator(".ppw-bottom-navigation")).toBeHidden();
+ await expect(page.locator(".ppw-bottom-navigation")).toBeVisible();
  await expect(page.getByRole("button",{name:"Leave Backstage"})).toBeVisible();
  await expect(page.getByRole("navigation",{name:"Backstage inbox views"})).toBeVisible();
  await expect(page.getByRole("button",{name:"People",exact:true})).toBeVisible();
@@ -1150,7 +1150,7 @@ test("Backstage messages read and archive in place without fetching the entire i
  await expect(page.getByLabel("Conversation with Ada Stone")).toBeVisible();
  expect(methods.filter(m=>m==="backstage").length).toBe(initial+1);
  await expect.poll(()=>methods.filter(m=>m==="markBackstageRead").length).toBe(1);
- await expect(page.locator(".ppw-persona-chat .ppw-backstage-date")).toContainText(["Y1 · W5"]);
+ await expect(page.locator(".ppw-persona-chat .ppw-backstage-date")).toContainText(["Y1 W5"]);
  await page.getByRole("button",{name:"Back to messages"}).click();
  await expect(page.locator(".ppw-pulse-inbox-status")).toContainText("1 conversation");
  await expect(page.locator(".ppw-backstage-unread-dot")).toHaveCount(0);

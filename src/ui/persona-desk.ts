@@ -574,7 +574,9 @@ export function mountPersonaDesk(root:HTMLElement,
    }
   if(pane==="INBOX"||pane==="PROMISES"){
    const identity=el("div","ppw-v22-office-brand ppw-v22-backstage-brand");
-   identity.append(el("span","ppw-eyebrow","PPW / PRIVATE PROMOTION NETWORK"));const wordmark=el("div","ppw-v22-office-wordmark");const mark=el("span","ppw-v22-office-emblem","≋");mark.setAttribute("aria-hidden","true");const title=el("h1","","Backstage");title.setAttribute("aria-label",pane==="PROMISES"?"Promises":"Messages");wordmark.append(mark,title);identity.append(wordmark,el("p","ppw-muted","The conversations behind the curtain."));head.append(identity);
+   const title=el("h1","",pane==="PROMISES"?"Promises":"Backstage");
+   if(pane==="INBOX")title.setAttribute("aria-label","Messages");
+   identity.append(title);head.append(identity);
   }
   else if(pane==="PEOPLE")head.append(el("h1","","People"));
   else if(pane==="PROFILE")head.append(el("h1","","Character profile"));
@@ -591,19 +593,24 @@ export function mountPersonaDesk(root:HTMLElement,
   }
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(!view){root.append(button(loading?"Loading…":"Retry",()=>void load(personId),loading));return;}
-  if(pane==="PEOPLE"||pane==="PROFILE"||pane==="PROMISES"){
-   const tabs=el("nav","ppw-backstage-tabs");
+  if(pane==="INBOX"||pane==="PEOPLE"||pane==="PROFILE"||pane==="PROMISES"){
+   const tabs=el("nav","ppw-backstage-tabs ppw-backstage-workspaces");
    tabs.setAttribute("aria-label","Backstage messages and contacts");
-   tabs.append(button("Inbox",returnToMessages));
-   const people=button("People",()=>openPeople());
-   people.setAttribute("aria-pressed",String(pane==="PEOPLE"));
-   if(pane==="PEOPLE")people.classList.add("ppw-persona-selected");
-   tabs.append(people);
+   const navigate=(label:string,active:boolean,change:()=>void)=>{
+    const tab=button(label,()=>{
+     change();
+     const matching=Array.from(root.querySelectorAll<HTMLButtonElement>(".ppw-backstage-workspaces button"))
+      .find(item=>item.textContent===label);
+     if(label!=="People")matching?.focus({preventScroll:true});
+    });
+    tab.setAttribute("aria-pressed",String(active));
+    if(active)tab.classList.add("ppw-persona-selected");
+    tabs.append(tab);
+   };
+   navigate("Inbox",pane==="INBOX",returnToMessages);
+   navigate("People",pane==="PEOPLE",()=>openPeople());
    if(port.promises){
-    const promises=button("Promises",()=>{pane="PROMISES";void loadPromises(promiseView);},promiseBusy);
-    if(pane==="PROMISES")promises.classList.add("ppw-persona-selected");
-    promises.setAttribute("aria-pressed",String(pane==="PROMISES"));
-    tabs.append(promises);
+    navigate("Promises",pane==="PROMISES",()=>{pane="PROMISES";void loadPromises(promiseView);});
    }
    root.append(tabs);
   }
@@ -686,9 +693,7 @@ export function mountPersonaDesk(root:HTMLElement,
      mail.kind==="CURVEBALL"?(mail.action==="COMMERCIALS"?"Sponsor":"Backstage decision"):
      mail.kind==="LOCKER_ROOM"?"Locker room":"Staff Office"));
    header.append(back,avatar,identity);chat.append(header);
-   chat.append(el("small","ppw-backstage-date","YEAR "+
-    (Math.floor(mail.createdWeekIndex/52)+1)+" · WEEK "+
-    (mail.createdWeekIndex%52+1)));
+   chat.append(el("small","ppw-backstage-date",managementWeek(mail.createdWeekIndex)));
    const message=el("article","ppw-persona-bubble ppw-persona-in ppw-backstage-world-body");
    message.append(el("strong","",mail.subject),el("p","",mail.body));
    chat.append(message);
@@ -1003,12 +1008,7 @@ export function mountPersonaDesk(root:HTMLElement,
     if(selected)b.classList.add("ppw-persona-selected");
     return b;
    };
-   primary.append(filterButton("ALL","Inbox"),filterButton("ACTIVE","Action Needed"));
-   if(port.promises){
-    const promises=button("Promises",()=>{pane="PROMISES";void loadPromises(promiseView);},promiseBusy);
-    promises.classList.add("ppw-backstage-promises");
-    primary.append(promises);
-   }
+   primary.append(filterButton("ALL","All messages"),filterButton("ACTIVE","Action Needed"));
    primary.append(filterButton("ARCHIVED","Archive"));
    const filterRail=el("div","ppw-v22-inbox-filter-rail");
    filterRail.append(primary);
@@ -1043,7 +1043,7 @@ export function mountPersonaDesk(root:HTMLElement,
    const searchWrap=el("div","ppw-v22-inbox-search");
    searchWrap.append(el("span","ppw-v22-search-icon"),searchInput);
    const searchRow=el("div","ppw-backstage-search-row");
-   searchRow.append(searchWrap,button("People",()=>openPeople()));
+   searchRow.append(searchWrap);
    inbox.insertBefore(searchRow,filterRail);
    let count=0;
    for(const mail of [...(view.worldMessages??[])].filter(item=>
@@ -1070,7 +1070,7 @@ export function mountPersonaDesk(root:HTMLElement,
     const copy=el("span","ppw-backstage-contact-copy");
     const top=el("span","ppw-backstage-contact-top");
     top.append(el("strong","",mail.sender),el("small","ppw-backstage-contact-stamp",
-     "W"+(mail.createdWeekIndex%52+1)));
+     managementWeek(mail.createdWeekIndex)));
     copy.append(top,el("span","ppw-backstage-contact-preview",mail.subject));
     item.append(avatar,copy);
     if(worldNeedsReply(mail))item.append(el("span","ppw-messenger-awaiting","REPLY"));
@@ -1118,8 +1118,7 @@ export function mountPersonaDesk(root:HTMLElement,
      last?" · "+(last.status==="ACCEPTED"?"Agreed":"Declined")+
      ": "+last.requested_gimmick_id.replaceAll("_"," ").toLowerCase():concern);
     const unread=wrestler.isCurrent&&incoming?.read_week_index===null;
-     const stamp=incoming?" · Y"+(Math.floor(incoming.created_week_index/52)+1)+
-      " W"+(incoming.created_week_index%52+1):"";
+    const stamp=incoming?" · "+managementWeek(incoming.created_week_index):"";
      const item=button("",()=>{
       lastInboxScroll=entries.scrollTop;
       pane="THREAD";if(active&&unread)void load(wrestler.personId);
@@ -1476,8 +1475,7 @@ export function mountPersonaDesk(root:HTMLElement,
    chat.append(el("p","ppw-muted ppw-people-thread-empty","No messages from "+view.personName+" yet."));
   let focusedMessage:HTMLElement|undefined;
   for(const item of view.conversations){
-   const stamp="Y"+(Math.floor(item.createdWeekIndex/52)+1)+
-    " · W"+(item.createdWeekIndex%52+1);
+   const stamp=managementWeek(item.createdWeekIndex);
    chat.append(el("small","ppw-backstage-date",stamp),
     el("div","ppw-persona-bubble ppw-persona-in",backstageMessage(item.kind,{observedMatchShows:item.observedMatchShows,
      averageCrowd:item.averageCrowd,

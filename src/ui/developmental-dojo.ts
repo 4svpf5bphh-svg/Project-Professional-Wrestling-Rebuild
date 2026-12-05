@@ -19,13 +19,12 @@ const button=(label:string,action:()=>void)=>{
  return node;
 };
 
-export function developmentalDojo(port:DojoPort){
- const dojo=document.createElement("details");
+export function developmentalDojo(port:DojoPort,openProjects:()=>void){
+ const dojo=el("section");
  dojo.className="ppw-v22-career-panel ppw-dojo-panel";
  const body=el("section");
- const summary=el("summary","Training places");
- dojo.append(summary,body);
- let view:Awaited<ReturnType<typeof readDevelopmentalDojo>>|null=null,busy=false;
+ dojo.append(el("h2","Training places"),el("p","Structured prospect training with a contracted Trainer. Complete lessons and certified match weeks to graduate."),body);
+ let view:Awaited<ReturnType<typeof readDevelopmentalDojo>>|null=null,busy=false,loading=false;
  let feedback="";
  function paint(){
   if(!view)return;
@@ -33,6 +32,16 @@ export function developmentalDojo(port:DojoPort){
   body.replaceChildren(el("p",active.length+" of "+view.capacity+" places · $"+
    view.stipend+" per completed training week"));
   if(!view.trainer)body.append(el("p","Hire a Trainer in the Staff Office to run sessions."));
+  else if(!active.length&&!view.prospects.length)body.append(el("p","Sign an eligible prospect to offer a place."));
+  if(view.canEdit&&view.trainer&&active.length<view.capacity&&view.prospects.length){
+   body.append(createChoiceDialog("Enrol a prospect","",[
+    {value:"",label:"Choose a signed prospect"},
+    ...view.prospects.map(person=>({value:person.personId,label:person.name}))
+   ],id=>{
+    const prospect=view?.prospects.find(person=>person.personId===id);
+    if(prospect)void act("ENROL",id,prospect.name);
+   },busy));
+  }
   for(const place of view.places){
    const card=el("article");card.className="ppw-dojo-place";
    const state={TRAINING:"Training",READY:"Ready to graduate",GRADUATED:"Graduated",ENDED:"Placement ended"}[place.status];
@@ -57,24 +66,20 @@ export function developmentalDojo(port:DojoPort){
     card.append(button("Close placement",()=>void act("RELEASE",place.personId,place.name)));
    body.append(card);
   }
-  if(view.canEdit&&view.trainer&&active.length<view.capacity&&view.prospects.length){
-   body.append(createChoiceDialog("Enrol a prospect","",[
-    {value:"",label:"Choose a signed prospect"},
-    ...view.prospects.map(person=>({value:person.personId,label:person.name}))
-   ],id=>{
-    const prospect=view?.prospects.find(person=>person.personId===id);
-    if(prospect)void act("ENROL",id,prospect.name);
-   },busy));
-  }
+  if(view.places.some(place=>place.status==="GRADUATED"))
+   body.append(button("Plan a graduate’s career push",openProjects));
   if(feedback){
    const status=el("p",feedback);status.setAttribute("role","status");body.append(status);
   }
  }
  async function load(){
+  if(loading)return;
+  loading=true;
   body.replaceChildren(el("p","Opening the Dojo…"));
   try{view=await port.dojo();paint();}
   catch(error){body.replaceChildren(el("p",error instanceof Error?error.message:"The Dojo could not be opened"),
    button("Retry",()=>void load()));}
+  finally{loading=false;}
  }
  async function act(action:"ENROL"|"GRADUATE"|"RELEASE",personId:string,name:string){
   if(!view||busy)return;
@@ -92,6 +97,5 @@ export function developmentalDojo(port:DojoPort){
   }catch(error){feedback=error instanceof Error?error.message:"The placement could not be updated.";}
   finally{busy=false;paint();}
  }
- dojo.ontoggle=()=>{if(dojo.open&&!view)void load();};
- return dojo;
+ return {panel:dojo,open(){if(!view)void load();}};
 }

@@ -483,8 +483,6 @@ function decorateTab(tab:HTMLElement,key:HostNavTab,label:string){
 }
 function renderBottomNavigation(section:HostSection){
  document.querySelector(".ppw-bottom-navigation")?.remove();
- // Backstage is a private, full-height messenger with its own exit.
- if(section==="backstage")return;
  if(!session?.overview.promotion||session.overview.membership!=="ACTIVE")return;
  const bar=el("nav","ppw-bottom-navigation");
  bar.setAttribute("aria-label","Promotion navigation");

@@ -162,8 +162,6 @@ body.ppw-drawer-active:has(#navigation .ppw-v22-hub-heading) .ppw-bottom-navigat
 #game .ppw-v22-trust-track::-webkit-progress-value{background:#79d8e7}
 
 /* Preserve the full-height messenger contract; no bottom bar may intercept replies. */
-html[data-ppw-screen=backstage] body{padding-bottom:0!important}
-html[data-ppw-screen=backstage] .ppw-bottom-navigation{display:none!important}
 html[data-ppw-screen=backstage] #game .ppw-promise-card{background:#172c3e!important;color:#eff6ff!important}
 html[data-ppw-screen=backstage] #game .ppw-promise-card :is(h2,strong,p,small){color:#e6edf6!important}
 html[data-ppw-screen=backstage] #game .ppw-promise-card .ppw-promise-status{color:#f4d18c!important}
