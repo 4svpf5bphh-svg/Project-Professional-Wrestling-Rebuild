@@ -42,3 +42,6 @@ Use LIVING-WORLD.md and its active assignment checklist instead of previous queu
 
 ## December realism refinement continuity (active, supersedes older queues)
 Use REALISM-REFINEMENT.md and CODEX-START.md. Same branch living-world/iphone-refinement, PR #167; exact D1 recovery 20c44751e10fab66b18e01494d4717ba05aebd81. Single writer, fetch/fast-forward, push coherent tested code plus CURRENT/checklist/log/evidence before long checks or account changes. R1–R3 one cumulative owner-authorised assignment, one coordinated calibration after gameplay work, focused tests in each slice, required exact final integrated and Genesis. No repeated long-run matrix, no production authority. Existing Annual Awards preserved; no Whiteboard or parallel awards system.
+
+## Q1–Q3 active continuity
+December released 0808ee50f31f47382edbce3dc946ceb492551de1. New branch calibration/ratings-injury-refinement; follow RATINGS-INJURY-REFINEMENT.md and CODEX-START.md. One writer, no repeat of R or prior work. Small complete rating and medical tuning, one paired season after both changes, targeted rare-tail samples, mandatory exact final CI/Genesis. Push code plus handover at each coherent tested checkpoint. No production or new expenditure authority.
