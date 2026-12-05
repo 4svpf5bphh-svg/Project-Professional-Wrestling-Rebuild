@@ -759,3 +759,7 @@ html[data-ppw-screen=backstage] #game :is(.ppw-messenger-inbox,.ppw-messenger-pe
 html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-world_thread) .ppw-backstage-phone-header{
  top:0
 }
+@media(max-width:350px){
+ #game .ppw-messenger-thread .ppw-backstage-phone-header{grid-template-columns:auto minmax(0,1fr) auto!important}
+ #game .ppw-messenger-thread .ppw-backstage-phone-avatar{display:none}
+}

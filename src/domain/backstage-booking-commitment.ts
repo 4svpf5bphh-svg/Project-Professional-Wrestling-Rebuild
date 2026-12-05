@@ -33,9 +33,9 @@ export function describeBookingCommitment(input:PromiseEvidence,
  const due=input.dueWeekIndex!==null&&Number.isSafeInteger(input.dueWeekIndex)&&
   input.dueWeekIndex>=0?" · due "+when(input.dueWeekIndex):"";
  const kind=input.decision==="PROMISE_TITLE_MATCH"?input.relevantTitle??"Title match":name(input.decision);
- const countdown=input.dueWeekIndex!==null&&Number.isSafeInteger(currentWeekIndex)&&
-  currentWeekIndex>=0?" · "+Math.max(0,input.dueWeekIndex-currentWeekIndex)+
-  " weeks remaining":"";
+ const remainingWeeks=input.dueWeekIndex!==null&&Number.isSafeInteger(currentWeekIndex)&&
+  currentWeekIndex>=0?Math.max(0,input.dueWeekIndex-currentWeekIndex):null;
+ const countdown=remainingWeeks===null?"":` · ${remainingWeeks} ${remainingWeeks===1?"week":"weeks"} remaining`;
  if(input.status==="FULFILLED")return {
   stage:"FULFILLED",headline:kind+" delivered",
   detail:"A completed, certified show fulfilled this booking commitment."+

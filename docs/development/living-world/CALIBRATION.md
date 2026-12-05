@@ -452,3 +452,45 @@ The focused fixture measured a $720 first fine on $7,200, a capped $5,000 repeat
 The matched microphone follow-up used the same certified response with different existing profiles. The neutral profile gained 1.0 morale and 0.5 recognition. The prospect with exposure priority 85 gained 1.4 morale. The established veteran with recognition 80 gained 0.25 recognition. Loyalty priority 80 and promotion trust 68 raised morale gain to 1.45. Trust 44 and a recent verified broken promise reduced the gain to 0.5. An open matching promo promise leaves the morale credit to its existing settlement. An accepted mentoring pitch increased the veteran's gain to 1.75 from 1.25. Rest at 48 fatigue reduced it by three points. The settled conversation carries the applicable reason only to the controlling promotion.
 
 The same fixtures exercised evidence, delivery, replay, prior-promoter privacy and neutral fallback. TypeScript, 50 unit and 13 PostgreSQL tests passed. The private settled-mail lookup and denial were verified in a focused rerun. The 600-person inbox remains at five SQL statements and 20,288 result bytes. The reason is included in the existing receipt rather than a second notification. No new provider or scheduled work.
+
+## R3 coordinated December calibration
+
+The paired experiment used the existing disposable `milestone5-balance-7241` tier fixture, seed 7241, 643 original wrestlers, eight AI-booked companies across four starting tiers, stock multiplier 1, 52 weeks and the same event cadence. Exact D1 `20c44751e10fab66b18e01494d4717ba05aebd81` and R1 `98c040852b23049e35373e107fa9d899d59c7dd0` each certified every week, 471 shows and 1,926 bouts with zero provider calls. The latter is the gameplay point used for this comparison. R2 adds presentation changes. The earlier 13-company authentic D1 experiment above supplies the authentic population cross-check. [D1 tier source](evidence/december-d1-tier-7241.json) · [December tier source](evidence/december-r1-tier-7241.json)
+
+| AI event class | Bouts / appearances | 4.5 stars or higher | 5 stars | Injuries |
+| --- | ---: | ---: | ---: | ---: |
+| Regular (TV and standard events) | 1,688 / 3,460 | 114 → 117 | 6 → 0 | 13 → 15 |
+| Premium (PPV) | 238 / 528 | 23 → 20 | 2 → 0 | 1 → 1 |
+| All | 1,926 / 3,988 | 137 → 137 | 8 → 0 | 14 → 16 |
+
+Overall bins ≤3, >3 to <4, 4 to 4.5 inclusive, 4.75 and 5.00 were 15/1,153/715/35/8 → 13/1,172/729/12/0. The collector stores the complete histogram by company and the upper rates by event class and match family. 4.5+ singles stayed 131 of 1,864, and 4.5+ tags stayed 6 of 62. The matched human TV and PPV fixture above supplies all five bins by event type. Those intentionally strong casts still produce five-star bouts and verify that the class and length alone cannot earn a perfect score. The season shows that 4.75+ Masterpiece evidence fell from 43 to 12 in this AI booking sample. It does not subdivide that result by women's division, tag or final slot. The existing Legend threshold, catalogue, settlement and launch tests cover those categories and 4.5-star main events directly. The tighter gate can make some Legends slower to earn. The registered thresholds and debut cadence stay in place. The historic authentic run observed 13 debuted Legends at both endpoints. The tier snapshot's count of non-generated people grew by 14 at both endpoints, consistent with the existing tier debut evidence, but the December collector did not save individual debut dates or achievement tallies.
+
+Minor/moderate/major/severe counts were 5/6/3/0 → 7/6/3/0. Overall risk was 3.51 → 4.01 per 1,000 appearances. Scheduled absence weeks were 58 → 60, including the same 22 major-injury weeks. Neither season lost a certified show or ended with an active medical absence, open interim cycle or interim-eligible champion. The deterministic severe cases and the canonical injury lifecycle tests cover the tails and title availability. Year end saw 31 retirements, six generated prospects and 632 active people on both sides. Rosters ended with 197 → 196 contracts, with 13 → 12 new contracts, seven activated renewals on each side and zero emergency signings. One National company's active roster moved from 32 to 31. AI ended with five → six active programmes and four → three mandate awards. The same Rising company advanced to National at the same score and date. The focused signed development journey covers player-facing training, career and certified achievement evidence separately from this AI fixture.
+
+| Combined financial measure | D1 | December |
+| --- | ---: | ---: |
+| Year-end cash / debt | $51,696,031 / $0 | $51,667,778 / $0 |
+| Net event proceeds | $28,706,957 | $28,679,200 |
+| Loss-making events | 151 | 151 |
+| PPV buys | 3,062,290 | 3,039,850 |
+| Media / sponsor income | $32,143,614 / $3,401,783 | $32,141,357 / $3,401,545 |
+| In-venue merchandise gross / cost | $3,699,515 / $2,019,562 | $3,695,692 / $2,017,507 |
+| Remote merchandise gross / cost | $307,190 / $199,553 | $306,963 / $199,409 |
+| Guarantees / date fees | $16,863,071 / $5,323,457 | $16,857,625 / $5,322,257 |
+| Wellness fine income | $500 | $0 |
+
+Net event proceeds fell 0.097% and PPV buys fell 0.73%. The company-level cash reconciliations and official event, merchandise and curveball receipt checks all reported zero discrepancies. Paid dates reconciled to the recorded appearance fees. The AI chose three paid suspensions where D1 had one suspension and two small fines. All eight companies were healthy at each quarterly observation, including the smallest independent, and both runs recorded two ordinary broadcaster expiries and zero lost mandates. National regular TV ratings moved from 1.662 to 1.646 at the most affected company. Summed year-end cash fell 0.055%. The focused PostgreSQL scenarios cover sustained human distress, an owner-only actionable recovery plan, actual payroll and severity consequences, paid-fee reconciliation, signed annual standing and private finance notices. A sustained crisis was not observed in the paired season. The 15 focused standing, crisis, board and Legend checks passed with no skips. The season results do not warrant changing the tuning or rerunning the balance matrix.
+
+### R3 workload and migration
+
+The same four-request signed one-publication fixture passed for 2, 8 and 13 companies. The D1 baseline and candidate ran on disposable PostgreSQL. The candidate measurements at `c5eb8b32ba80e94a218f88a0d5322fb9b101b62a` preceded the final typography and promise countdown copy correction. [Structured workload results](evidence/december-node-workloads.json)
+
+| Companies | Requests | SQL statements | D1 → candidate SQL bytes | Physical inserts / updates / deletes in both |
+| --- | ---: | ---: | ---: | ---: |
+| 2 | 4 | 510 | 100,879 → 101,082 | 105 / 110 / 0 |
+| 8 | 4 | 808 | 473,839 → 475,053 | 327 / 428 / 0 |
+| 13 | 4 | 1,096 | 797,024 → 798,967 | 512 / 693 / 0 |
+
+The larger bytes for the published batch are all under 0.3%. The season's weeks 1, 13 and 52 counted 1,115/1,152/1,007 → 1,115/1,152/1,018 statements and 360/322/294 → 360/322/301 write statements. Result bytes rose 0.13%, 0.17% and 1.09%. This observed Week 52 is a changed gameplay workload with an extra active programme, rather than the fixed one-publication benchmark. No new per-person SQL was introduced. Home, Business, Planner, Booking, Results and Dossier used 2/4/4/6/5/7 statements. The 14 focused read-budget regressions passed with no skips. Home+roster met 20,500 bytes and three queries, the representative six screens used 15 queries and 45,270 result bytes, Backstage used five and 20,288, and Contract Desk used five and 75,520. The signed browser benchmark saw no network or API requests over a six-second idle window after reload and no provider calls. The aggregate workload exercised no providers. Eleven serverless entrypoints remain in the existing 11/12 footprint, Vercel schedules no cron and automatic non-main deployments remain disabled. The existing free Groq and paid Terra controls were retained.
+
+Migration 0220 was applied twice to a separately populated 0219 disposable World. The snapshot covered 24 tables and 94 seeded rows including the two managers, a certified event, paid guarantees and a legacy fine. Excluding the three new fields, the pre-migration, first apply and repeat snapshots all hashed to `2b4bb7ac8f8ca41ed55eb4c128d51771df5fd188c45b0622b67f957fe1bd6067`. Both delivery and discipline constraints were validated by PostgreSQL. The additive migration carries decision version, prior discipline count and private reaction reason. This rehearsal used loopback PostgreSQL.

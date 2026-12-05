@@ -81,6 +81,16 @@ test("signed December workspaces retain records, private contacts, business rout
     await capture("almanac");
     await page.goto(host.origin+"/#/backstage");
     await expect(page.getByRole("searchbox",{name:"Search Backstage conversations"})).toBeVisible();
+    if(!baseline){
+     const filters=page.getByRole("navigation",{name:"Backstage inbox views"});
+     for(const filter of await filters.getByRole("button").all()){
+      const hitArea=(await filter.boundingBox())!;
+      expect(hitArea.width).toBeGreaterThanOrEqual(44);
+      expect(hitArea.height).toBeGreaterThanOrEqual(44);
+      expect(await filter.evaluate(button=>button.scrollWidth-button.clientWidth),
+       `${await filter.textContent()} clips at ${width}px`).toBeLessThanOrEqual(1);
+     }
+    }
     await capture("backstage-inbox");
     await page.getByRole("button",{name:"People",exact:true}).click();
     const search=page.getByRole("searchbox",{name:"Search Backstage people"});
@@ -93,7 +103,10 @@ test("signed December workspaces retain records, private contacts, business rout
     await capture("backstage-people");
     await page.getByRole("button",{name:/Alex Shelley.*Conversation/}).click();
     await expect(page.getByLabel(/Conversation with Alex Shelley/)).toBeVisible();
-    if(!baseline)await expect(page.locator(".ppw-backstage-date").first()).toHaveText("Y1 W1");
+    if(!baseline){
+     await expect(page.locator(".ppw-backstage-date").first()).toHaveText("Y1 W1");
+     await expect(page.getByText(/1 week remaining/)).toBeVisible();
+    }
     await expect(page.getByRole("navigation",{name:"Promotion navigation"})).toBeHidden();
     await capture("backstage-conversation");
     await page.getByRole("button",{name:"Back to People",exact:true}).click();

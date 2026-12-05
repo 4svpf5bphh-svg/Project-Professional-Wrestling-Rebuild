@@ -270,7 +270,8 @@ test("The signed TV night has an accessible route to request a broadcaster chang
  await expect(page.getByRole("heading",{name:"Commercials",level:1})).toBeVisible();
  await expect(page.getByText(/Your contracted TV night.*Thursday at 20:00/)).toBeVisible();
  await expect(page.getByRole("button",{name:"Request a different broadcast day"})).toBeVisible();
- await page.getByRole("button",{name:"← Back"}).click();
+ await expect(page.getByRole("button",{name:"← Business",exact:true})).toHaveCount(0);
+ await page.getByRole("button",{name:"← Show Planner",exact:true}).click();
  await expect(page.getByRole("heading",{name:"Show Planner"})).toBeVisible();
  await expect(page.getByText("Thursday · 20:00")).toBeVisible();
  await expect(page.getByRole("button",{name:"Save show"})).toBeVisible();

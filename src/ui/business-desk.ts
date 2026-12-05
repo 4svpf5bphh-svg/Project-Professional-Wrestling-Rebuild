@@ -41,6 +41,7 @@ export interface BusinessPort{
  openRoster?():void;openContracts?():void;openStaff?():void;
  openPane?(pane:BusinessRoutePane):void;
  back?():void;
+ backLabel?:string;
 }
 const el=(tag:string,cls="",content="")=>{
  const x=document.createElement(tag);x.className=cls;x.textContent=content;return x;
@@ -285,8 +286,9 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
       "Year "+view.year+" / Week "+view.week:
      "Your latest accounts, show takings and strength in each territory."));
   if(!ratingsFocused){
-   if(pane!=="OVERVIEW")head.prepend(button("← Business",()=>openPane("OVERVIEW")));
-   else if(port.back)head.prepend(button("← Back",()=>port.back?.()));
+   if(port.back&&(port.backLabel||pane==="OVERVIEW"))
+    head.prepend(button(port.backLabel??"← Back",()=>port.back?.()));
+   else if(pane!=="OVERVIEW")head.prepend(button("← Business",()=>openPane("OVERVIEW")));
   }
 
   if(ratingsFocused){

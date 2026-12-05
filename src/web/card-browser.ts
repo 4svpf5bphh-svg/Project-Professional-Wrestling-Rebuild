@@ -936,8 +936,10 @@ export function mountPlannerPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
   saveCreativeOutline:input=>call("saveCreativeOutline",input),
   // Resume the same booked date after a broadcaster detour, with fresh
   // contract terms rather than returning the player to World Home.
-  openDeals:target=>mountBusinessDesk(root,businessPort(root,scope,call,
-   ()=>mountPlannerPage(root,scope,onBack,false,target,onOpenBooking)),"COMMERCIAL"),
+  openDeals:target=>mountBusinessDesk(root,{
+   ...businessPort(root,scope,call,()=>mountPlannerPage(root,scope,onBack,false,target,onOpenBooking)),
+   backLabel:"← Show Planner"
+  },"COMMERCIAL"),
   openCard:(draftId,programmeId,replaceEntry)=>onOpenBooking?onOpenBooking(draftId,programmeId,replaceEntry):
    mountBookingPage(root,{...scope,showId:draftId},
     undefined,undefined,undefined,programmeId),
