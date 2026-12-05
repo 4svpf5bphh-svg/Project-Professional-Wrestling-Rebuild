@@ -793,8 +793,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      const detail=el("div","ppw-heritage-inductee-detail");
      detail.append(el("span","ppw-news-desk","CLASS OF "+member.year+" · "+member.division),
       el("strong","",member.name),
-      el("small","ppw-industry-muted",member.wins+" career wins · "+
-       member.matches+" certified matches · "+member.bestStars.toFixed(2)+"★ best"));
+      el("small","ppw-industry-muted",`${member.wins} career ${member.wins===1?"win":"wins"} · `+
+       `${member.matches} certified ${member.matches===1?"match":"matches"} · ${member.bestStars.toFixed(2)}★ best`));
      if(port.openWrestler)detail.append(btn("Career dossier →",
       ()=>port.openWrestler?.(member.personId)));
      card.append(detail);section.append(card);
@@ -871,7 +871,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      if(i===0)item.classList.add("ppw-record-leader");
      const identity=el("div","ppw-record-identity");
      identity.append(el("strong","",w.name),
-      el("small","",w.wins+" wins / "+w.matches+" matches"+
+      el("small","",`${w.wins} ${w.wins===1?"win":"wins"} / ${w.matches} ${w.matches===1?"match":"matches"}`+
        (w.averageStars===null?"":" · "+w.averageStars.toFixed(2)+"★ avg")));
      item.append(el("strong","ppw-record-position",String(i+1).padStart(2,"0")),recordPortrait(w.name,w.personId),identity);
      if(port.openWrestler)item.append(btn("Dossier →",()=>port.openWrestler?.(w.personId)));

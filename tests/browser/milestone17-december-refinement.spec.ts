@@ -72,6 +72,7 @@ test("signed December workspaces retain records, private contacts, business rout
     await expect(first).toBeVisible();
     if(!baseline){
      expect((await first.boundingBox())!.y).toBeLessThan(535);
+     await expect(first.getByText(/^1 win \/ 1 match ·/)).toBeVisible();
      const scope=page.getByRole("button",{name:"Record scope · My Promotion"});
      await scope.press("Enter");
      await expect(page.getByRole("dialog",{name:"Record scope",exact:true})).toBeVisible();
