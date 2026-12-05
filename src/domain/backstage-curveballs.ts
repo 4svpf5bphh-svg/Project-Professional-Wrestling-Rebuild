@@ -18,7 +18,7 @@ export const backstageCurveballChoices={
   terms:"A suspension takes the wrestler off live cards for this week with their guaranteed pay intact."},
  TAG_BREAKOUT:{label:"Give the team another outing",
   terms:"Use two appearances on another outing as teammates. Certified tag execution of 68 or better can lift both wrestlers’ morale and momentum.",
-  outcome:"The certified tag outing built momentum for both wrestlers. Team registration remains a separate decision."},
+  outcome:"The certified tag outing gave both wrestlers a momentum boost."},
  MIC_BREAKOUT:{label:"Build on the character moment",
   terms:"Use a video package, interview or promo to follow up. A response of 62 or better can improve character reception and recognition.",
   outcome:"The audience responded to the follow-up. The wrestler gained character reception and recognition within their usual limits."},
@@ -37,6 +37,17 @@ export const backstageCurveballChoices={
 export type BackstageCurveballKind=keyof typeof backstageCurveballChoices;
 export type BackstageCurveballStatus="PENDING"|"COMMITTED"|"DECLINED"|"DELIVERED"|"MISSED"|"EXPIRED";
 export type BackstageCurveballResponse="COMMIT"|"PASS"|"NEGOTIATE";
+
+export const backstageCurveballReactions={
+ BOOKING_PROMISE:"This appearance also answers an existing booking promise. That promise carries the morale credit.",
+ PROMISE_STRAIN:"An earlier broken promise tempered their response to this follow-up.",
+ EMERGING_PROFILE:"This extra attention mattered to a prospect who values exposure.",
+ ESTABLISHED_PROFILE:"The follow-up reinforced an established profile, with less room to gain recognition.",
+ MENTORSHIP:"The veteran had asked to mentor this prospect. Working together mattered to them.",
+ LOYALTY:"The follow-through mattered to a wrestler who values loyalty and already trusts this promotion.",
+ RECOVERY:"The week off helped more because they were carrying higher fatigue.",
+} as const;
+export type BackstageCurveballReaction=keyof typeof backstageCurveballReactions;
 
 export const originalCurveballTerms:Partial<Record<BackstageCurveballKind,string>>={
  CHANT:"Book a promo or interview featuring this wrestler. A response of 62 or better earns 1 morale.",

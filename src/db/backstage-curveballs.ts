@@ -397,24 +397,70 @@ export async function settleBackstageCurveballs(tx:SqlRows,worldId:string,year:n
    ORDER BY finished.show_id LIMIT 1
   ) proof ON true LEFT JOIN offsite ON offsite.curveball_id=c.curveball_id
   WHERE proof.show_id IS NOT NULL OR c.due_week_index=$4 OR c.kind IN ('TRAVEL','WELLNESS','MEDIA_APPEARANCE')
+ ), reactions AS (
+  SELECT delivery.*,CASE
+   WHEN c.terms_version<>2 OR delivery.show_id IS NULL OR c.kind IN ('WELLNESS','TRAVEL','MEDIA_APPEARANCE','TENSION')
+    THEN NULL
+   WHEN c.kind IN ('CHANT','MIC_BREAKOUT','HEEL_BUZZ') AND EXISTS(
+    SELECT 1 FROM ppw_backstage_requests promise WHERE promise.world_id=$1
+     AND promise.promotion_id=c.promotion_id AND promise.person_id=c.person_id
+     AND promise.status='PROMISED' AND promise.decision='PROMISE_SEGMENT'
+     AND promise.management_context->>'managerId' IS NULL
+     AND promise.responded_week_index<=$4 AND promise.due_week_index>=$4
+     AND EXISTS(SELECT 1 FROM ppw_completed_show_segments seg JOIN ppw_card_slots slot
+      ON (slot.world_id,slot.draft_id,slot.slot_id)=(seg.world_id,seg.show_id,seg.slot_id)
+      WHERE seg.world_id=$1 AND seg.show_id=delivery.show_id AND seg.authored_outcome='HAPPENS'
+       AND slot.payload->'participants' @> jsonb_build_array(jsonb_build_object('personId',c.person_id))))
+    THEN 'BOOKING_PROMISE'
+   WHEN assurance.status='BROKEN' AND coalesce(trust.trust,50)<50 THEN 'PROMISE_STRAIN'
+   WHEN c.kind IN ('CHANT','MIC_BREAKOUT','HEEL_BUZZ') AND subject.career_stage='PROSPECT'
+    AND coalesce(subject.recognition,100)<65
+    AND CASE WHEN jsonb_typeof(subject.contract_priorities->'exposure')='number'
+     THEN (subject.contract_priorities->>'exposure')::numeric>=60 ELSE false END THEN 'EMERGING_PROFILE'
+   WHEN c.kind IN ('CHANT','MIC_BREAKOUT','HEEL_BUZZ') AND subject.career_stage IN ('VETERAN','SPECIAL_ATTRACTION')
+    AND subject.recognition>=75 THEN 'ESTABLISHED_PROFILE'
+   WHEN c.kind IN ('MENTOR','VETERAN_OFFER') AND EXISTS(
+    SELECT 1 FROM ppw_backstage_requests pitch WHERE pitch.world_id=$1 AND pitch.promotion_id=c.promotion_id
+     AND pitch.person_id=c.partner_id AND pitch.related_person_id=c.person_id AND pitch.kind='MENTORSHIP_PITCH'
+     AND pitch.decision='EXPLORE_MENTORSHIP' AND pitch.status='ANSWERED'
+     AND pitch.responded_week_index BETWEEN $4-8 AND $4) THEN 'MENTORSHIP'
+   WHEN c.kind='AVAILABILITY' AND subject.fatigue>=45 THEN 'RECOVERY'
+   WHEN coalesce(trust.trust,0)>=62
+    AND CASE WHEN jsonb_typeof(subject.contract_priorities->'loyalty')='number'
+     THEN (subject.contract_priorities->>'loyalty')::numeric>=65 ELSE false END THEN 'LOYALTY'
+   END AS reason
+  FROM delivery JOIN due c USING(promotion_id,curveball_id)
+  LEFT JOIN ppw_people subject ON subject.world_id=$1 AND subject.person_id=c.person_id
+  LEFT JOIN ppw_backstage_promotion_trust trust ON trust.world_id=$1 AND trust.promotion_id=c.promotion_id
+   AND trust.person_id=c.person_id
+  LEFT JOIN LATERAL (
+   SELECT promise.status FROM ppw_backstage_requests promise
+   WHERE c.terms_version=2 AND delivery.show_id IS NOT NULL AND promise.world_id=$1
+    AND promise.promotion_id=c.promotion_id AND promise.person_id=c.person_id
+    AND promise.status IN ('FULFILLED','BROKEN') AND promise.settled_week_index BETWEEN $4-6 AND $4-1
+   ORDER BY promise.settled_week_index DESC,promise.request_id DESC LIMIT 1
+  ) assurance ON true
  ), settled AS (
   UPDATE ppw_backstage_curveballs c
   SET status=CASE WHEN delivery.show_id IS NOT NULL OR delivery.filmed_offsite THEN 'DELIVERED'
    WHEN delivery.status='PENDING' THEN 'EXPIRED' ELSE 'MISSED' END,
-   delivery_show_id=delivery.show_id
-  FROM delivery WHERE c.world_id=$1 AND c.promotion_id=delivery.promotion_id
+   delivery_show_id=delivery.show_id,reaction_reason=delivery.reason
+  FROM reactions delivery WHERE c.world_id=$1 AND c.promotion_id=delivery.promotion_id
    AND c.curveball_id=delivery.curveball_id AND c.status=delivery.status
   RETURNING c.*
  ), reward_targets AS (
   SELECT c.person_id,
-   CASE WHEN c.kind='MEDIA_APPEARANCE' THEN 0 WHEN c.terms_version=1 THEN 1
+   CASE WHEN c.kind='MEDIA_APPEARANCE' OR c.reaction_reason='BOOKING_PROMISE' THEN 0 WHEN c.terms_version=1 THEN 1
     WHEN c.kind='TENSION' THEN CASE WHEN c.response='NEGOTIATE' THEN 1.75 ELSE .75 END
-    ELSE effect.morale END AS morale,
+    ELSE greatest(0,effect.morale+CASE c.reaction_reason WHEN 'PROMISE_STRAIN' THEN -.50
+     WHEN 'EMERGING_PROFILE' THEN .40 WHEN 'LOYALTY' THEN .45 ELSE 0 END) END AS morale,
    CASE WHEN c.kind='MEDIA_APPEARANCE' THEN CASE c.response WHEN 'COMMIT' THEN 1.25 ELSE .45 END
-    WHEN c.terms_version=2 THEN effect.recognition ELSE 0 END AS recognition,
+    WHEN c.terms_version=2 THEN effect.recognition*CASE WHEN c.reaction_reason='ESTABLISHED_PROFILE' THEN .5 ELSE 1 END
+    ELSE 0 END AS recognition,
    CASE WHEN c.terms_version=2 THEN effect.momentum ELSE 0 END AS momentum,
    CASE WHEN c.terms_version=2 THEN effect.reception ELSE 0 END AS reception,
-   CASE WHEN c.terms_version=2 AND c.kind='AVAILABILITY' THEN 3 ELSE 0 END AS rest,
+   CASE WHEN c.terms_version=2 AND c.kind='AVAILABILITY'
+    THEN CASE WHEN c.reaction_reason='RECOVERY' THEN 3 ELSE 2 END ELSE 0 END AS rest,
    CASE WHEN c.terms_version=2 AND c.kind='VETERAN_OFFER'
     AND NOT EXISTS(SELECT 1 FROM ppw_career_projects project WHERE project.world_id=$1
      AND project.person_id=c.person_id AND NOT project.paused AND project.started_week_index<=$4)
@@ -430,7 +476,8 @@ export async function settleBackstageCurveballs(tx:SqlRows,worldId:string,year:n
   WHERE c.status='DELIVERED' AND c.person_id IS NOT NULL
   UNION ALL SELECT partner_id,
    CASE WHEN terms_version=1 THEN 1 WHEN kind='TENSION' AND response='NEGOTIATE' THEN 1.75
-    WHEN kind='TENSION' THEN .75 WHEN kind='TAG_BREAKOUT' THEN 1.5 ELSE 1.25 END,
+    WHEN kind='TENSION' THEN .75 WHEN kind='TAG_BREAKOUT' THEN 1.5
+    WHEN reaction_reason='MENTORSHIP' THEN 1.75 ELSE 1.25 END,
    0,CASE WHEN terms_version=2 AND kind='TAG_BREAKOUT' THEN .70 ELSE 0 END,0,0,0
   FROM settled WHERE status='DELIVERED' AND (kind IN ('TENSION','TAG_BREAKOUT')
    OR terms_version=2 AND kind IN ('MENTOR','VETERAN_OFFER'))

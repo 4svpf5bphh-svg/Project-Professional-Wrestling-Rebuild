@@ -1,7 +1,9 @@
 -- Existing offers retain their original terms. Publish new terms prospectively.
 ALTER TABLE ppw_backstage_curveballs
  ADD COLUMN IF NOT EXISTS terms_version smallint NOT NULL DEFAULT 1 CHECK (terms_version IN (1,2)),
- ADD COLUMN IF NOT EXISTS discipline_repeats smallint NOT NULL DEFAULT 0 CHECK (discipline_repeats BETWEEN 0 AND 2);
+ ADD COLUMN IF NOT EXISTS discipline_repeats smallint NOT NULL DEFAULT 0 CHECK (discipline_repeats BETWEEN 0 AND 2),
+ ADD COLUMN IF NOT EXISTS reaction_reason text CHECK (reaction_reason IN (
+  'BOOKING_PROMISE','PROMISE_STRAIN','EMERGING_PROFILE','ESTABLISHED_PROFILE','MENTORSHIP','LOYALTY','RECOVERY'));
 
 ALTER TABLE ppw_backstage_curveballs DROP CONSTRAINT IF EXISTS ppw_curveball_fine_check;
 ALTER TABLE ppw_backstage_curveballs ADD CONSTRAINT ppw_curveball_fine_check CHECK (

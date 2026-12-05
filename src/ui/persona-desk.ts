@@ -15,7 +15,8 @@ import {BACKSTAGE_CHOICES,BACKSTAGE_LABELS,backstageManagerReply,backstageMessag
 import type {WorldMail,WorldMailAction} from "../db/backstage-world-mail.js";
 import type {StaffConsultation} from "../domain/staff-consultation.js";
 import type {PromiseBookingFocus} from "../domain/backstage-booking-commitment.js";
-import {backstageCurveballChoices,originalCurveballTerms,type BackstageCurveballResponse} from "../domain/backstage-curveballs.js";
+import {backstageCurveballChoices,backstageCurveballReactions,originalCurveballTerms,
+ type BackstageCurveballResponse} from "../domain/backstage-curveballs.js";
 import {staffDebateReaction} from "../domain/backstage-staff-dialogue.js";
 import {STORY_FOLLOW_UPS,type StoryFollowUpChoice}
  from "../domain/programme-story-follow-up.js";
@@ -728,6 +729,7 @@ export function mountPersonaDesk(root:HTMLElement,
      prompt.append(el("p","",tension&&detail.response==="NEGOTIATE"?
       "Both wrestlers worked separate outings. The break supported morale and gave their working relationship room to recover.":
       choice.outcome));
+    if(detail.reaction)prompt.append(el("p","",backstageCurveballReactions[detail.reaction]));
     if(detail.canRespond&&port.respondCurveball){
      prompt.append(button(choice.label,()=>void answerCurveball(mail.id,"COMMIT"),loading));
      if(filming||sponsor||tension||warning)prompt.append(button(filming?"Offer an in-house interview":tension?"Give them separate outings":warning?"Record a formal warning":"Negotiate lighter integration",
