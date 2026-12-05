@@ -1,6 +1,6 @@
 # PPW: From booking simulator to promotion management game
 
-**Historical baseline:** M12–17 and The Promoter's Cut are released. **Active successor roadmap: [December realism refinement](REALISM-REFINEMENT.md)** (Living World and iPhone refinement are accepted technical baselines); see CURRENT.md and CODEX-START.md on the active development branch. This document preserves accepted mechanics and prior evidence, not the active queue; Living World testing policy supersedes repeated balance-matrix requirements.
+**Historical baseline:** M12–17 and The Promoter's Cut are released. **Active successor roadmap: [Match quality and medical calibration](RATINGS-INJURY-REFINEMENT.md)** (December R1–R3, Living World and iPhone refinement are released baselines); see CURRENT.md and CODEX-START.md on the active development branch. This document preserves accepted mechanics and prior evidence, not the active queue; Living World testing policy supersedes repeated balance-matrix requirements.
 Owner-directed development cycle, 1 December 2026. Authoritative prospective specification for Milestones 12–17. Historical roadmaps remain reference material, not parallel backlogs.
 
 ## Baseline and intent

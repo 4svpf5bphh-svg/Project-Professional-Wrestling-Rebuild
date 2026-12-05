@@ -1,0 +1,1985 @@
+{
+  "releasedApplication": "0808ee50f31f47382edbce3dc946ceb492551de1",
+  "ratingBins": [
+    "≤3",
+    ">3–<4",
+    "4–4.5",
+    "4.75",
+    "5.00"
+  ],
+  "ratingMeans": [
+    "execution",
+    "preliminary stars",
+    "base crowd",
+    "certified crowd",
+    "minutes"
+  ],
+  "released": {
+    "ratings": [
+      {
+        "family": "Singles",
+        "event": 65,
+        "name": "Developmental",
+        "bins": [
+          32,
+          0,
+          0,
+          0,
+          0
+        ],
+        "means": [
+          57.8,
+          2.8,
+          53.2,
+          52.3,
+          9.8
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 65,
+        "name": "Established",
+        "bins": [
+          0,
+          21,
+          11,
+          0,
+          0
+        ],
+        "means": [
+          78.4,
+          3.6,
+          73.4,
+          77.9,
+          15.6
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 65,
+        "name": "Cold elite opener",
+        "bins": [
+          0,
+          0,
+          24,
+          8,
+          0
+        ],
+        "means": [
+          94.2,
+          4.5,
+          78.5,
+          80.1,
+          10.7
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 65,
+        "name": "Elite contenders",
+        "bins": [
+          0,
+          0,
+          13,
+          13,
+          6
+        ],
+        "means": [
+          94.6,
+          4.6,
+          86.4,
+          91.7,
+          16.6
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 65,
+        "name": "Repeated title pairing",
+        "bins": [
+          0,
+          0,
+          14,
+          12,
+          6
+        ],
+        "means": [
+          94.6,
+          4.6,
+          86.4,
+          89.4,
+          16.6
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 65,
+        "name": "Earned title payoff",
+        "bins": [
+          0,
+          0,
+          11,
+          8,
+          13
+        ],
+        "means": [
+          94.6,
+          4.6,
+          86.4,
+          97.3,
+          16.6
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 65,
+        "name": "Short exceptional showcase",
+        "bins": [
+          0,
+          0,
+          11,
+          6,
+          15
+        ],
+        "means": [
+          96.3,
+          4.7,
+          93.1,
+          94.3,
+          7.8
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 90,
+        "name": "Developmental",
+        "bins": [
+          32,
+          0,
+          0,
+          0,
+          0
+        ],
+        "means": [
+          57.8,
+          2.8,
+          56.5,
+          56.1,
+          9.8
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 90,
+        "name": "Established",
+        "bins": [
+          0,
+          21,
+          11,
+          0,
+          0
+        ],
+        "means": [
+          78.4,
+          3.6,
+          76.6,
+          81.4,
+          15.6
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 90,
+        "name": "Cold elite opener",
+        "bins": [
+          0,
+          0,
+          21,
+          11,
+          0
+        ],
+        "means": [
+          94.2,
+          4.5,
+          81.8,
+          83.5,
+          10.7
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 90,
+        "name": "Elite contenders",
+        "bins": [
+          0,
+          0,
+          12,
+          13,
+          7
+        ],
+        "means": [
+          94.6,
+          4.6,
+          89.6,
+          94.9,
+          16.6
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 90,
+        "name": "Repeated title pairing",
+        "bins": [
+          0,
+          0,
+          14,
+          11,
+          7
+        ],
+        "means": [
+          94.6,
+          4.6,
+          89.6,
+          92.8,
+          16.6
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 90,
+        "name": "Earned title payoff",
+        "bins": [
+          0,
+          0,
+          11,
+          8,
+          13
+        ],
+        "means": [
+          94.6,
+          4.6,
+          89.6,
+          99.1,
+          16.6
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 90,
+        "name": "Short exceptional showcase",
+        "bins": [
+          0,
+          0,
+          9,
+          5,
+          18
+        ],
+        "means": [
+          96.3,
+          4.7,
+          95.9,
+          96.9,
+          7.8
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 65,
+        "name": "Developmental",
+        "bins": [
+          32,
+          0,
+          0,
+          0,
+          0
+        ],
+        "means": [
+          57.8,
+          2.8,
+          53.2,
+          53.1,
+          9.8
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 65,
+        "name": "Established",
+        "bins": [
+          0,
+          21,
+          11,
+          0,
+          0
+        ],
+        "means": [
+          78.4,
+          3.6,
+          73.4,
+          78.9,
+          15.6
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 65,
+        "name": "Cold elite opener",
+        "bins": [
+          0,
+          0,
+          24,
+          8,
+          0
+        ],
+        "means": [
+          94.2,
+          4.5,
+          78.5,
+          81.1,
+          10.7
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 65,
+        "name": "Elite contenders",
+        "bins": [
+          0,
+          0,
+          12,
+          14,
+          6
+        ],
+        "means": [
+          94.6,
+          4.6,
+          86.4,
+          92.7,
+          16.6
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 65,
+        "name": "Repeated title pairing",
+        "bins": [
+          0,
+          0,
+          14,
+          12,
+          6
+        ],
+        "means": [
+          94.6,
+          4.6,
+          86.4,
+          90.4,
+          16.6
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 65,
+        "name": "Earned title payoff",
+        "bins": [
+          0,
+          0,
+          11,
+          8,
+          13
+        ],
+        "means": [
+          94.6,
+          4.6,
+          86.4,
+          97.3,
+          16.6
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 65,
+        "name": "Short exceptional showcase",
+        "bins": [
+          0,
+          0,
+          10,
+          6,
+          16
+        ],
+        "means": [
+          96.3,
+          4.7,
+          93.1,
+          95.2,
+          7.8
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 90,
+        "name": "Developmental",
+        "bins": [
+          32,
+          0,
+          0,
+          0,
+          0
+        ],
+        "means": [
+          57.8,
+          2.8,
+          56.5,
+          57,
+          9.8
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 90,
+        "name": "Established",
+        "bins": [
+          0,
+          19,
+          13,
+          0,
+          0
+        ],
+        "means": [
+          78.4,
+          3.6,
+          76.6,
+          82.4,
+          15.6
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 90,
+        "name": "Cold elite opener",
+        "bins": [
+          0,
+          0,
+          20,
+          12,
+          0
+        ],
+        "means": [
+          94.2,
+          4.5,
+          81.8,
+          84.5,
+          10.7
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 90,
+        "name": "Elite contenders",
+        "bins": [
+          0,
+          0,
+          11,
+          14,
+          7
+        ],
+        "means": [
+          94.6,
+          4.6,
+          89.6,
+          95.7,
+          16.6
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 90,
+        "name": "Repeated title pairing",
+        "bins": [
+          0,
+          0,
+          13,
+          12,
+          7
+        ],
+        "means": [
+          94.6,
+          4.6,
+          89.6,
+          93.8,
+          16.6
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 90,
+        "name": "Earned title payoff",
+        "bins": [
+          0,
+          0,
+          11,
+          8,
+          13
+        ],
+        "means": [
+          94.6,
+          4.6,
+          89.6,
+          99.1,
+          16.6
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 90,
+        "name": "Short exceptional showcase",
+        "bins": [
+          0,
+          0,
+          9,
+          5,
+          18
+        ],
+        "means": [
+          96.3,
+          4.7,
+          95.9,
+          97.5,
+          7.8
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 65,
+        "name": "Developmental",
+        "bins": [
+          32,
+          0,
+          0,
+          0,
+          0
+        ],
+        "means": [
+          58.1,
+          2.8,
+          53.6,
+          52.7,
+          9.8
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 65,
+        "name": "Established",
+        "bins": [
+          0,
+          20,
+          12,
+          0,
+          0
+        ],
+        "means": [
+          78.7,
+          3.6,
+          73.8,
+          78.3,
+          15.6
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 65,
+        "name": "Cold elite opener",
+        "bins": [
+          0,
+          0,
+          23,
+          9,
+          0
+        ],
+        "means": [
+          94.5,
+          4.6,
+          78.9,
+          80.4,
+          10.7
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 65,
+        "name": "Elite contenders",
+        "bins": [
+          0,
+          0,
+          13,
+          12,
+          7
+        ],
+        "means": [
+          94.9,
+          4.6,
+          86.7,
+          92.1,
+          16.6
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 65,
+        "name": "Repeated title pairing",
+        "bins": [
+          0,
+          0,
+          14,
+          11,
+          7
+        ],
+        "means": [
+          94.9,
+          4.6,
+          86.7,
+          89.8,
+          16.6
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 65,
+        "name": "Earned title payoff",
+        "bins": [
+          0,
+          0,
+          11,
+          7,
+          14
+        ],
+        "means": [
+          94.9,
+          4.6,
+          86.7,
+          97.6,
+          16.6
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 65,
+        "name": "Short exceptional showcase",
+        "bins": [
+          0,
+          0,
+          10,
+          5,
+          17
+        ],
+        "means": [
+          96.5,
+          4.7,
+          93.4,
+          94.6,
+          7.8
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 90,
+        "name": "Developmental",
+        "bins": [
+          32,
+          0,
+          0,
+          0,
+          0
+        ],
+        "means": [
+          58.1,
+          2.8,
+          56.8,
+          56.5,
+          9.8
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 90,
+        "name": "Established",
+        "bins": [
+          0,
+          19,
+          13,
+          0,
+          0
+        ],
+        "means": [
+          78.7,
+          3.6,
+          77,
+          81.8,
+          15.6
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 90,
+        "name": "Cold elite opener",
+        "bins": [
+          0,
+          0,
+          19,
+          13,
+          0
+        ],
+        "means": [
+          94.5,
+          4.6,
+          82.1,
+          83.9,
+          10.7
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 90,
+        "name": "Elite contenders",
+        "bins": [
+          0,
+          0,
+          12,
+          11,
+          9
+        ],
+        "means": [
+          94.9,
+          4.6,
+          90,
+          95.2,
+          16.6
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 90,
+        "name": "Repeated title pairing",
+        "bins": [
+          0,
+          0,
+          13,
+          11,
+          8
+        ],
+        "means": [
+          94.9,
+          4.6,
+          90,
+          93.1,
+          16.6
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 90,
+        "name": "Earned title payoff",
+        "bins": [
+          0,
+          0,
+          11,
+          7,
+          14
+        ],
+        "means": [
+          94.9,
+          4.6,
+          90,
+          99.2,
+          16.6
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 90,
+        "name": "Short exceptional showcase",
+        "bins": [
+          0,
+          0,
+          9,
+          5,
+          18
+        ],
+        "means": [
+          96.5,
+          4.7,
+          96.2,
+          97.1,
+          7.8
+        ]
+      }
+    ],
+    "medical": [
+      {
+        "name": "Healthy safe",
+        "exposures": 262144,
+        "total": 447,
+        "weeks": 1361,
+        "counts": {
+          "MINOR": 260,
+          "MODERATE": 124,
+          "MAJOR": 51,
+          "SEVERE": 12
+        },
+        "unexpected": {
+          "MINOR": 0,
+          "MODERATE": 0,
+          "MAJOR": 0,
+          "SEVERE": 0
+        }
+      },
+      {
+        "name": "Rested prime",
+        "exposures": 262144,
+        "total": 592,
+        "weeks": 1802,
+        "counts": {
+          "MINOR": 348,
+          "MODERATE": 163,
+          "MAJOR": 65,
+          "SEVERE": 16
+        },
+        "unexpected": {
+          "MINOR": 0,
+          "MODERATE": 0,
+          "MAJOR": 0,
+          "SEVERE": 0
+        }
+      },
+      {
+        "name": "Rested older",
+        "exposures": 262144,
+        "total": 652,
+        "weeks": 2024,
+        "counts": {
+          "MINOR": 384,
+          "MODERATE": 176,
+          "MAJOR": 71,
+          "SEVERE": 21
+        },
+        "unexpected": {
+          "MINOR": 0,
+          "MODERATE": 0,
+          "MAJOR": 0,
+          "SEVERE": 0
+        }
+      },
+      {
+        "name": "Same-week repeat",
+        "exposures": 262144,
+        "total": 847,
+        "weeks": 2626,
+        "counts": {
+          "MINOR": 495,
+          "MODERATE": 228,
+          "MAJOR": 99,
+          "SEVERE": 25
+        },
+        "unexpected": {
+          "MINOR": 0,
+          "MODERATE": 0,
+          "MAJOR": 0,
+          "SEVERE": 0
+        }
+      },
+      {
+        "name": "Rested dangerous",
+        "exposures": 262144,
+        "total": 1983,
+        "weeks": 6321,
+        "counts": {
+          "MINOR": 1103,
+          "MODERATE": 581,
+          "MAJOR": 236,
+          "SEVERE": 63
+        },
+        "unexpected": {
+          "MINOR": 0,
+          "MODERATE": 0,
+          "MAJOR": 0,
+          "SEVERE": 0
+        }
+      },
+      {
+        "name": "Rested safe style",
+        "exposures": 262144,
+        "total": 416,
+        "weeks": 1268,
+        "counts": {
+          "MINOR": 245,
+          "MODERATE": 111,
+          "MAJOR": 48,
+          "SEVERE": 12
+        },
+        "unexpected": {
+          "MINOR": 0,
+          "MODERATE": 0,
+          "MAJOR": 0,
+          "SEVERE": 0
+        }
+      },
+      {
+        "name": "Rested dangerous style",
+        "exposures": 262144,
+        "total": 1895,
+        "weeks": 6020,
+        "counts": {
+          "MINOR": 1061,
+          "MODERATE": 549,
+          "MAJOR": 224,
+          "SEVERE": 61
+        },
+        "unexpected": {
+          "MINOR": 0,
+          "MODERATE": 0,
+          "MAJOR": 0,
+          "SEVERE": 0
+        }
+      },
+      {
+        "name": "Worn prime",
+        "exposures": 262144,
+        "total": 6458,
+        "weeks": 25375,
+        "counts": {
+          "MINOR": 3273,
+          "MODERATE": 1942,
+          "MAJOR": 726,
+          "SEVERE": 517
+        },
+        "unexpected": {
+          "MINOR": 0,
+          "MODERATE": 0,
+          "MAJOR": 0,
+          "SEVERE": 0
+        }
+      },
+      {
+        "name": "Worn older",
+        "exposures": 262144,
+        "total": 7134,
+        "weeks": 29168,
+        "counts": {
+          "MINOR": 3558,
+          "MODERATE": 2135,
+          "MAJOR": 822,
+          "SEVERE": 619
+        },
+        "unexpected": {
+          "MINOR": 0,
+          "MODERATE": 0,
+          "MAJOR": 0,
+          "SEVERE": 0
+        }
+      },
+      {
+        "name": "Disabled",
+        "exposures": 262144,
+        "total": 0,
+        "weeks": 0,
+        "counts": {
+          "MINOR": 0,
+          "MODERATE": 0,
+          "MAJOR": 0,
+          "SEVERE": 0
+        },
+        "unexpected": {
+          "MINOR": 0,
+          "MODERATE": 0,
+          "MAJOR": 0,
+          "SEVERE": 0
+        }
+      }
+    ]
+  },
+  "candidate": {
+    "ratings": [
+      {
+        "family": "Singles",
+        "event": 65,
+        "name": "Developmental",
+        "bins": [
+          32,
+          0,
+          0,
+          0,
+          0
+        ],
+        "means": [
+          57.8,
+          2.8,
+          53.2,
+          52.3,
+          9.8
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 65,
+        "name": "Established",
+        "bins": [
+          0,
+          21,
+          11,
+          0,
+          0
+        ],
+        "means": [
+          78.4,
+          3.6,
+          73.4,
+          77.9,
+          15.6
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 65,
+        "name": "Cold elite opener",
+        "bins": [
+          0,
+          0,
+          23,
+          9,
+          0
+        ],
+        "means": [
+          94.2,
+          4.5,
+          78.5,
+          80.1,
+          10.7
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 65,
+        "name": "Elite contenders",
+        "bins": [
+          0,
+          0,
+          13,
+          12,
+          7
+        ],
+        "means": [
+          94.6,
+          4.6,
+          86.4,
+          91.7,
+          16.6
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 65,
+        "name": "Repeated title pairing",
+        "bins": [
+          0,
+          0,
+          14,
+          11,
+          7
+        ],
+        "means": [
+          94.6,
+          4.6,
+          86.4,
+          89.4,
+          16.6
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 65,
+        "name": "Earned title payoff",
+        "bins": [
+          0,
+          0,
+          11,
+          8,
+          13
+        ],
+        "means": [
+          94.6,
+          4.6,
+          86.4,
+          97.3,
+          16.6
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 65,
+        "name": "Short exceptional showcase",
+        "bins": [
+          0,
+          0,
+          10,
+          4,
+          18
+        ],
+        "means": [
+          96.3,
+          4.7,
+          93.1,
+          94.3,
+          7.8
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 90,
+        "name": "Developmental",
+        "bins": [
+          32,
+          0,
+          0,
+          0,
+          0
+        ],
+        "means": [
+          57.8,
+          2.8,
+          56.5,
+          56.1,
+          9.8
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 90,
+        "name": "Established",
+        "bins": [
+          0,
+          21,
+          11,
+          0,
+          0
+        ],
+        "means": [
+          78.4,
+          3.6,
+          76.6,
+          81.4,
+          15.6
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 90,
+        "name": "Cold elite opener",
+        "bins": [
+          0,
+          0,
+          20,
+          10,
+          2
+        ],
+        "means": [
+          94.2,
+          4.5,
+          81.8,
+          83.5,
+          10.7
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 90,
+        "name": "Elite contenders",
+        "bins": [
+          0,
+          0,
+          12,
+          9,
+          11
+        ],
+        "means": [
+          94.6,
+          4.6,
+          89.6,
+          94.9,
+          16.6
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 90,
+        "name": "Repeated title pairing",
+        "bins": [
+          0,
+          0,
+          14,
+          7,
+          11
+        ],
+        "means": [
+          94.6,
+          4.6,
+          89.6,
+          92.8,
+          16.6
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 90,
+        "name": "Earned title payoff",
+        "bins": [
+          0,
+          0,
+          11,
+          8,
+          13
+        ],
+        "means": [
+          94.6,
+          4.6,
+          89.6,
+          99.1,
+          16.6
+        ]
+      },
+      {
+        "family": "Singles",
+        "event": 90,
+        "name": "Short exceptional showcase",
+        "bins": [
+          0,
+          0,
+          9,
+          5,
+          18
+        ],
+        "means": [
+          96.3,
+          4.7,
+          95.9,
+          96.9,
+          7.8
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 65,
+        "name": "Developmental",
+        "bins": [
+          32,
+          0,
+          0,
+          0,
+          0
+        ],
+        "means": [
+          57.8,
+          2.8,
+          53.2,
+          53.1,
+          9.8
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 65,
+        "name": "Established",
+        "bins": [
+          0,
+          21,
+          11,
+          0,
+          0
+        ],
+        "means": [
+          78.4,
+          3.6,
+          73.4,
+          78.9,
+          15.6
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 65,
+        "name": "Cold elite opener",
+        "bins": [
+          0,
+          0,
+          23,
+          9,
+          0
+        ],
+        "means": [
+          94.2,
+          4.5,
+          78.5,
+          81.1,
+          10.7
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 65,
+        "name": "Elite contenders",
+        "bins": [
+          0,
+          0,
+          12,
+          13,
+          7
+        ],
+        "means": [
+          94.6,
+          4.6,
+          86.4,
+          92.7,
+          16.6
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 65,
+        "name": "Repeated title pairing",
+        "bins": [
+          0,
+          0,
+          14,
+          11,
+          7
+        ],
+        "means": [
+          94.6,
+          4.6,
+          86.4,
+          90.4,
+          16.6
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 65,
+        "name": "Earned title payoff",
+        "bins": [
+          0,
+          0,
+          11,
+          8,
+          13
+        ],
+        "means": [
+          94.6,
+          4.6,
+          86.4,
+          97.3,
+          16.6
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 65,
+        "name": "Short exceptional showcase",
+        "bins": [
+          0,
+          0,
+          9,
+          5,
+          18
+        ],
+        "means": [
+          96.3,
+          4.7,
+          93.1,
+          95.2,
+          7.8
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 90,
+        "name": "Developmental",
+        "bins": [
+          32,
+          0,
+          0,
+          0,
+          0
+        ],
+        "means": [
+          57.8,
+          2.8,
+          56.5,
+          57,
+          9.8
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 90,
+        "name": "Established",
+        "bins": [
+          0,
+          19,
+          13,
+          0,
+          0
+        ],
+        "means": [
+          78.4,
+          3.6,
+          76.6,
+          82.4,
+          15.6
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 90,
+        "name": "Cold elite opener",
+        "bins": [
+          0,
+          0,
+          20,
+          10,
+          2
+        ],
+        "means": [
+          94.2,
+          4.5,
+          81.8,
+          84.5,
+          10.7
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 90,
+        "name": "Elite contenders",
+        "bins": [
+          0,
+          0,
+          11,
+          10,
+          11
+        ],
+        "means": [
+          94.6,
+          4.6,
+          89.6,
+          95.7,
+          16.6
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 90,
+        "name": "Repeated title pairing",
+        "bins": [
+          0,
+          0,
+          13,
+          8,
+          11
+        ],
+        "means": [
+          94.6,
+          4.6,
+          89.6,
+          93.8,
+          16.6
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 90,
+        "name": "Earned title payoff",
+        "bins": [
+          0,
+          0,
+          11,
+          8,
+          13
+        ],
+        "means": [
+          94.6,
+          4.6,
+          89.6,
+          99.1,
+          16.6
+        ]
+      },
+      {
+        "family": "Teams",
+        "event": 90,
+        "name": "Short exceptional showcase",
+        "bins": [
+          0,
+          0,
+          9,
+          5,
+          18
+        ],
+        "means": [
+          96.3,
+          4.7,
+          95.9,
+          97.5,
+          7.8
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 65,
+        "name": "Developmental",
+        "bins": [
+          32,
+          0,
+          0,
+          0,
+          0
+        ],
+        "means": [
+          58.1,
+          2.8,
+          53.6,
+          52.7,
+          9.8
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 65,
+        "name": "Established",
+        "bins": [
+          0,
+          20,
+          12,
+          0,
+          0
+        ],
+        "means": [
+          78.7,
+          3.6,
+          73.8,
+          78.3,
+          15.6
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 65,
+        "name": "Cold elite opener",
+        "bins": [
+          0,
+          0,
+          23,
+          9,
+          0
+        ],
+        "means": [
+          94.5,
+          4.6,
+          78.9,
+          80.4,
+          10.7
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 65,
+        "name": "Elite contenders",
+        "bins": [
+          0,
+          0,
+          13,
+          12,
+          7
+        ],
+        "means": [
+          94.9,
+          4.6,
+          86.7,
+          92.1,
+          16.6
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 65,
+        "name": "Repeated title pairing",
+        "bins": [
+          0,
+          0,
+          14,
+          11,
+          7
+        ],
+        "means": [
+          94.9,
+          4.6,
+          86.7,
+          89.8,
+          16.6
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 65,
+        "name": "Earned title payoff",
+        "bins": [
+          0,
+          0,
+          11,
+          7,
+          14
+        ],
+        "means": [
+          94.9,
+          4.6,
+          86.7,
+          97.6,
+          16.6
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 65,
+        "name": "Short exceptional showcase",
+        "bins": [
+          0,
+          0,
+          9,
+          5,
+          18
+        ],
+        "means": [
+          96.5,
+          4.7,
+          93.4,
+          94.6,
+          7.8
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 90,
+        "name": "Developmental",
+        "bins": [
+          32,
+          0,
+          0,
+          0,
+          0
+        ],
+        "means": [
+          58.1,
+          2.8,
+          56.8,
+          56.5,
+          9.8
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 90,
+        "name": "Established",
+        "bins": [
+          0,
+          19,
+          13,
+          0,
+          0
+        ],
+        "means": [
+          78.7,
+          3.6,
+          77,
+          81.8,
+          15.6
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 90,
+        "name": "Cold elite opener",
+        "bins": [
+          0,
+          0,
+          19,
+          11,
+          2
+        ],
+        "means": [
+          94.5,
+          4.6,
+          82.1,
+          83.9,
+          10.7
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 90,
+        "name": "Elite contenders",
+        "bins": [
+          0,
+          0,
+          12,
+          8,
+          12
+        ],
+        "means": [
+          94.9,
+          4.6,
+          90,
+          95.2,
+          16.6
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 90,
+        "name": "Repeated title pairing",
+        "bins": [
+          0,
+          0,
+          13,
+          8,
+          11
+        ],
+        "means": [
+          94.9,
+          4.6,
+          90,
+          93.1,
+          16.6
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 90,
+        "name": "Earned title payoff",
+        "bins": [
+          0,
+          0,
+          11,
+          7,
+          14
+        ],
+        "means": [
+          94.9,
+          4.6,
+          90,
+          99.2,
+          16.6
+        ]
+      },
+      {
+        "family": "Multi-individual",
+        "event": 90,
+        "name": "Short exceptional showcase",
+        "bins": [
+          0,
+          0,
+          9,
+          5,
+          18
+        ],
+        "means": [
+          96.5,
+          4.7,
+          96.2,
+          97.1,
+          7.8
+        ]
+      }
+    ],
+    "medical": [
+      {
+        "name": "Healthy safe",
+        "exposures": 262144,
+        "total": 500,
+        "weeks": 1516,
+        "counts": {
+          "MINOR": 294,
+          "MODERATE": 137,
+          "MAJOR": 56,
+          "SEVERE": 13
+        },
+        "unexpected": {
+          "MINOR": 34,
+          "MODERATE": 13,
+          "MAJOR": 5,
+          "SEVERE": 1
+        }
+      },
+      {
+        "name": "Rested prime",
+        "exposures": 262144,
+        "total": 638,
+        "weeks": 1933,
+        "counts": {
+          "MINOR": 375,
+          "MODERATE": 177,
+          "MAJOR": 69,
+          "SEVERE": 17
+        },
+        "unexpected": {
+          "MINOR": 27,
+          "MODERATE": 14,
+          "MAJOR": 4,
+          "SEVERE": 1
+        }
+      },
+      {
+        "name": "Rested older",
+        "exposures": 262144,
+        "total": 699,
+        "weeks": 2184,
+        "counts": {
+          "MINOR": 414,
+          "MODERATE": 185,
+          "MAJOR": 76,
+          "SEVERE": 24
+        },
+        "unexpected": {
+          "MINOR": 30,
+          "MODERATE": 9,
+          "MAJOR": 5,
+          "SEVERE": 3
+        }
+      },
+      {
+        "name": "Same-week repeat",
+        "exposures": 262144,
+        "total": 889,
+        "weeks": 2750,
+        "counts": {
+          "MINOR": 523,
+          "MODERATE": 238,
+          "MAJOR": 102,
+          "SEVERE": 26
+        },
+        "unexpected": {
+          "MINOR": 28,
+          "MODERATE": 10,
+          "MAJOR": 3,
+          "SEVERE": 1
+        }
+      },
+      {
+        "name": "Rested dangerous",
+        "exposures": 262144,
+        "total": 2045,
+        "weeks": 6519,
+        "counts": {
+          "MINOR": 1139,
+          "MODERATE": 599,
+          "MAJOR": 241,
+          "SEVERE": 66
+        },
+        "unexpected": {
+          "MINOR": 36,
+          "MODERATE": 18,
+          "MAJOR": 5,
+          "SEVERE": 3
+        }
+      },
+      {
+        "name": "Rested safe style",
+        "exposures": 262144,
+        "total": 471,
+        "weeks": 1430,
+        "counts": {
+          "MINOR": 275,
+          "MODERATE": 130,
+          "MAJOR": 54,
+          "SEVERE": 12
+        },
+        "unexpected": {
+          "MINOR": 30,
+          "MODERATE": 19,
+          "MAJOR": 6,
+          "SEVERE": 0
+        }
+      },
+      {
+        "name": "Rested dangerous style",
+        "exposures": 262144,
+        "total": 1962,
+        "weeks": 6257,
+        "counts": {
+          "MINOR": 1089,
+          "MODERATE": 576,
+          "MAJOR": 235,
+          "SEVERE": 62
+        },
+        "unexpected": {
+          "MINOR": 28,
+          "MODERATE": 27,
+          "MAJOR": 11,
+          "SEVERE": 1
+        }
+      },
+      {
+        "name": "Worn prime",
+        "exposures": 262144,
+        "total": 6766,
+        "weeks": 26535,
+        "counts": {
+          "MINOR": 3439,
+          "MODERATE": 2025,
+          "MAJOR": 764,
+          "SEVERE": 538
+        },
+        "unexpected": {
+          "MINOR": 29,
+          "MODERATE": 15,
+          "MAJOR": 6,
+          "SEVERE": 0
+        }
+      },
+      {
+        "name": "Worn older",
+        "exposures": 262144,
+        "total": 7455,
+        "weeks": 30562,
+        "counts": {
+          "MINOR": 3718,
+          "MODERATE": 2221,
+          "MAJOR": 868,
+          "SEVERE": 648
+        },
+        "unexpected": {
+          "MINOR": 28,
+          "MODERATE": 12,
+          "MAJOR": 11,
+          "SEVERE": 0
+        }
+      },
+      {
+        "name": "Disabled",
+        "exposures": 262144,
+        "total": 0,
+        "weeks": 0,
+        "counts": {
+          "MINOR": 0,
+          "MODERATE": 0,
+          "MAJOR": 0,
+          "SEVERE": 0
+        },
+        "unexpected": {
+          "MINOR": 0,
+          "MODERATE": 0,
+          "MAJOR": 0,
+          "SEVERE": 0
+        }
+      }
+    ]
+  }
+}

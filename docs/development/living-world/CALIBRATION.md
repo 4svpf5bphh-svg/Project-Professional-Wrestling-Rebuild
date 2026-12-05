@@ -497,3 +497,89 @@ Migration 0220 was applied twice to a separately populated 0219 disposable World
 
 
 The final exact hosted rebuild at `3eedfb237380a2d7a6a131d9c83bb977fbe40482` passed the real concurrent claims and rollback gate, mixed human and AI programme acceptance, and its required 52-week disposable AI World run. Authentic original-main Genesis passed 23 steps. The three-year repeat was optional and skipped. [Hosted rebuild](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47514504144) · [Authentic Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47514507679)
+
+## Q1 released match and medical baseline
+
+Released application `0808ee50f31f47382edbce3dc946ceb492551de1` is identical to the planning checkpoint across runtime code and migrations. Comparing the saved December season's application `98c04085` with the final same-tree release candidate shows no changes to simulation, database code, migrations or the season fixture. The historical 1,926 bouts included 137 at 4.50+, 12 at 4.75 and zero at 5.00. There were 16 match injuries across 3,988 appearances. The saved season lacks certified division, card role, actual unlocks and settled availability by calendar week, so the matched tier fixture will run once on released gameplay with the read-only extension. The historical event and finance measures remain an equivalence check.
+
+Execution produces the preliminary quarter-star score and wrestler consequences. The canonical assembler certifies critic stars from execution, elapsed pacing, both the base (post-finish) and final crowd, active title prestige, earned programme build and medical stoppage. Build uses two distinct qualifying weeks and signatures, with heat and repetition carried through the existing programme path. Gorilla time extensions recalculate from the certified duration. Canonical singles, teams and multi-individual fields share the same per-appearance medical function and use 3.5% / 4.5% family caps. Match receipts feed the established absence and clearance settlement. Imported and off-ring career events are outside this exposure count.
+
+The assessment extends the existing season reporter and runs only when explicitly requested. Set `PPW_NEON_TEST_URL` to a fresh, migrated loopback `ppw_test` database and run:
+
+```sh
+PPW_BALANCE_SEED=7241 PPW_BALANCE_COMPANIES=8 PPW_BALANCE_WEEKS=52 \
+PPW_BALANCE_FOUNDATIONS=tiers PPW_BALANCE_RATINGS_INJURY=1 \
+node_modules/.bin/tsx --test tests/phase17-certified-three-year-world-postgres.test.ts
+```
+
+Keep the `Foundations inputs`, `Foundations season`, `Ratings and injury season` and `Balance SQL` records. The season's crowd groups use certified final response, while both crowd inputs and controlled earned heat are measured independently in focused fixtures. Match accomplishments for AI companies use the canonical Trophy Room counters as a comparable progression measure. Legend metrics and debuts are actual World settlements.
+
+The released comparison ran on `fec9f519170e259b6f6c4fe1d6c585ff2603450c` with released runtime and migrations. All 52 weeks and 471 shows certified, with zero provider requests. The five bins in checklist order were 13 / 1,169 / 732 / 12 / 0. There were 140 at 4.50+, three more than the archived December sample. Both samples had 12 Masterpieces, 16 injuries, 60 prescribed weeks out and identical ordinary injury severity counts. This rerun also recorded modest differences from the historical financial receipts, including $8,083 higher event net (0.028%). The enriched replay is the matched comparison base. Of the 12 Masterpieces, six were regular and six premium, all singles, three women's and nine men's. Nine closed their card, six were delivered programme finales and five were unlinked. Certified Legend counters include 273 women's classics, 14 tag classics, three women's Masterpieces, zero tag Masterpieces and 31 classics in the final match slot. Fourteen Legends debuted in three-week intervals from Week 13 to Week 52. Certified injuries produced one stoppage and 44 calendar weeks of in-season unavailability after applying the real clearance convention. One injury overlapped a title reign. [Released season evidence](evidence/q-released-tier-7241.json)
+
+## Q2 focused rating and injury comparisons
+
+The critic-star adjustment adds 30% of the crowd points above 80 to the existing organic reaction numerator, using the lower of the base and final crowd. It leaves the organic ceiling, programme path, execution curve and floor, existing rounding and pacing intact. At perfect execution and normal pacing, the sustained crowd needed to reach a rounded five without stakes or build falls from about 88.52 to 86.55. A 98.8-execution, 80-crowd TV opener still earns 4.5. The existing timing, cold-title, weak-crowd and long-match regressions passed.
+
+The fixed human-bookable comparison uses 32 common draws apiece for seven scenarios in singles, tags and triple threats at regular and premium importance. The 1,344 match probes produced 192 / 121 / 481 / 285 / 265 before and 192 / 121 / 475 / 253 / 303 after. These are deliberately elite-weighted probes. The cold elite regular opener produced 25 → 27 ratings at 4.75 and zero fives in 96 bouts. Six premium probes with the same elite opener cast now earned five off stronger reactions. Across 192 bouts in each scenario, the same contender cast had 42 → 55 fives unlinked, 41 → 54 with a repeatedly booked title pairing and 80 → 80 with the earned title payoff. Short elite showcases had 102 → 108. Developmental and established samples below the exceptional execution band held their distributions. The matchmakers, title rules and audiences still determine which contexts occur in play.
+
+The medical change allocates 0.20 unexpected injuries per 1,000 appearances at multiplier 1 at the top of the existing chance draw. With multiplier zero there are no injuries. At saturation the accident band fits inside the same 3.5% / 4.5% family caps. Ordinary strain weighting rises from 0.78 to 0.86. Unexpected injuries use the existing neutral-strain severity distribution, including 14% major or severe conditional on an accident and a severe range of 10–18 weeks. Ordinary severe injury can still reach 24 weeks. The preview marker is used for measurement and discarded when forming certified facts. Existing match, ledger and recovery records carry the medical consequence.
+
+| Common draw cohort | Released / 1,000 | Candidate / 1,000 | Unexpected candidate events |
+| --- | ---: | ---: | ---: |
+| Healthy, rested, high safety | 1.71 | 1.91 | 53 |
+| Rested prime | 2.26 | 2.43 | 46 |
+| Rested older | 2.49 | 2.67 | 47 |
+| Same-week repeat workload | 3.23 | 3.39 | 42 |
+| Rested, low-risk style | 1.59 | 1.80 | 55 |
+| Rested, dangerous style | 7.23 | 7.48 | 67 |
+| Worn prime, 31-minute high risk | 24.64 | 25.81 | 50 |
+| Worn older, 31-minute high risk | 27.21 | 28.44 | 51 |
+| Injury multiplier zero | 0 | 0 | 0 |
+
+Every row uses 262,144 appearances with the same exposure, severity and duration draws across conditions. For the safest cohort, 53 accidents give 0.202 per 1,000 with a binomial Wilson interval of roughly 0.155–0.265. Five were major and one severe in that cohort. Small severity counts limit inference at the rare tail. The common-appearance sampler isolates the hazard. Canonical seeded bouts separately proved a rare medical stoppage for singles, teams, triple threats and singles/tag time-limit draws, replay equality, fixed execution, the legitimate alternate winner or no winner, and earlier termination of interrupted draws. The existing medical, interim, unification, competition, signed multiplayer, archive, appearance-fee, honours and Legend checks passed. The mixed booker six-week scenario certified the owner's programme through a premium finale alongside AI World play. [Focused data by event, family and cohort](evidence/q-focused-ratings-medical.json)
+
+## Q3 coordinated match and medical calibration
+
+The paired released and combined candidate runs used the same eight-company tier fixture, seed 7241, World ID, starting 643 people and default multiplier 1. The candidate application at `c5dcb91ad3a8e8ca5031cfac519e36f648699533` passed all 52 weeks using the same manual disposable test path. Both runs reconciled every submitted show and ledger, with zero provider requests. [Released data](evidence/q-released-tier-7241.json) · [Candidate data](evidence/q-candidate-tier-7241.json)
+
+| Year-one measure | Released | Combined candidate |
+| --- | ---: | ---: |
+| Certified shows / matches / wrestler appearances | 471 / 1,926 / 3,988 | 471 / 1,929 / 3,988 |
+| Rating bins ≤3 / >3–<4 / 4–4.5 / 4.75 / 5 | 13 / 1,169 / 732 / 12 / 0 | 14 / 1,150 / 751 / 14 / 0 |
+| Matches at 4.50+ | 140 | 139 |
+| 4.75 regular / premium | 6 / 6 | 9 / 5 |
+| 4.75 singles / teams / multi-individual | 12 / 0 / 0 | 14 / 0 / 0 |
+| 4.75 women's / men's | 3 / 9 | 5 / 9 |
+| Match injuries per 1,000 appearances | 4.01 | 4.26 |
+| Minor / moderate / major / severe | 7 / 6 / 3 / 0 | 7 / 7 / 3 / 0 |
+| Wrestlers injured / stoppages | 14 / 1 | 15 / 2 |
+| Prescribed weeks out / in-season unavailability after clearance convention | 60 / 44 | 62 / 45 |
+| Injuries overlapping a title reign / certified title changes | 1 / 20 | 2 / 19 |
+| End-of-year active absences / interim cycles / interim-eligible champions | 0 / 0 / 0 | 0 / 0 / 0 |
+| World women’s classics / tag classics / main-event classics | 273 / 14 / 31 | 278 / 13 / 30 |
+| Projected Trophy Room awards across the AI offices | 259 | 258 |
+| Actual Legend debuts | 14 | 14 |
+
+The regular/premium mix was 1,688/238 bouts in the release and 1,691/238 in the candidate. The candidate had more regular singles and fewer regular teams. Of the candidate's 14 Masterpieces, eight were final-slot matches, six undercard and zero openers. Five coincided with a certified programme finale. Counts by opening tier were Global 2 → 3, National 3 → 4, Rising 2 → 2 and Independent 5 → 5. The broader 4.50+ band held at about 7.2% of matches. No five occurred in either season. The controlled sweep demonstrates that an intensely sustained crowd can earn five with the same ordinary scoring inputs, and that the cold regular opener still stays below five. The 1,344 probes deliberately overrepresent elite casts. One AI season cannot measure the five-star or severe-injury tails precisely. The candidate is based on the contextual gradient and attainable outcomes rather than selection for a particular seed outcome.
+
+The extra moderate injury added two prescribed weeks and one unavailable calendar week. Every submitted show certified and the year ended with the same 15–41 active roster range, 632 active wrestlers, 31 retirements and six generated prospects. There were zero emergency signings and the same promotion advanced from Rising to National. An available counterfactual booking is unobserved, so the comparison counts contractual availability and certified shows. Title-reign overlap is descriptive and includes injuries in the week that a reign began or ended. The signed regular journey certified both owners' authored pins at 4.25, 14 minutes apiece. The signed drawn-card variant certified 4.00 for all three distinct authored draws, including the 14-minute time-limit draw at 87.7 crowd. Each checked ownership, hidden results during publication, unchanged receipt replay and zero provider requests.
+
+The official Legend metrics registered 12 → 14 Masterpieces, 3 → 5 women's Masterpieces, zero tag Masterpieces and zero five-star matches. All 14 Legend identities debuted in the same Week 13–52 arrival windows. X-Pac and the Iron Sheik exchanged the Week 37 and Week 40 slots. The established Trophy Room thresholds, Legend requirements and arrival intervals are exercised by the same code and focused regression checks.
+
+| Combined financial measure | Released | Combined candidate |
+| --- | ---: | ---: |
+| Year-end cash / debt | $51,681,790 / $0 | $51,733,317 / $0 |
+| Net event proceeds | $28,687,283 | $28,752,867 |
+| Gate / PPV revenue | $88,523,806 / $6,967,471 | $88,573,783 / $6,977,763 |
+| Weekly media settlements | $32,145,911 | $32,144,151 |
+| TV viewers / PPV buys | 782,731,000 / 8,489,160 | 783,080,000 / 8,507,100 |
+| Live merchandise net | $1,678,240 | $1,677,204 |
+| Remote merchandise net | $107,544 | $107,506 |
+| Guarantee payroll / event date charges | $16,857,625 / $5,317,757 | $16,860,415 / $5,340,868 |
+| Loss-making events / accounting discrepancies | 151 / 0 | 151 / 0 |
+
+Event net rose 0.229% and year-end cash rose 0.100%. Match injuries went through certified absences and the existing date charges and payroll. Each company's cash reconciled against the ledger and the event appearance charges matched the contract ledger. TV, merchandise, sponsor, staffing and reserve amounts are in the structured report. There is no application data-path or deployment change. Representative publication weeks 1, 13 and 52 used 1,115 / 1,152 / 1,018 statements on the release and 1,115 / 1,151 / 1,013 on the candidate. Returned rows were 4,674 / 5,175 / 5,171 → 4,674 / 5,172 / 5,141 and write statements were 360 / 322 / 301 → 360 / 321 / 294. This includes the whole disposable weekly pipeline and reflects the booked cards and outcomes. The earlier fixed 2/8/13 workload evidence is reused for the unchanged request path (four requests and 510/808/1,096 SQL statements), as is the Home/roster 20,500-byte, three-read budget and 11 of 12 functions. [Fixed workload record](#r3-workload-and-migration)
+
+### Exact hosted verification
+
+The exact verification checkpoint `c8c910148ceb8e7ff289581ebb6ba1f0d38d942d` passed 239 integrated steps. The optional three-year AI World step was skipped. Authentic original-main Genesis passed all 23 steps on the same commit, including the 643-person export from original main `039a76481412df289704a5710d1622dc20f74fec`, disposable one-week publication and signed partnership journey. This documentation-only handoff follows that verified checkpoint. The normal application and signed test inputs match the verified commit. [Integrated rebuild](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47524123121) · [Authentic Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47524124645)

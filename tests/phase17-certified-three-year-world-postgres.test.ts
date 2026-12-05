@@ -14,6 +14,7 @@ import {captureBalanceSnapshot} from "./fixtures/world-balance-snapshot.js";
 import {createCertifiedOvernessRecorder} from "./fixtures/certified-overness-snapshot.js";
 import {applyLivingWorldTierFixture} from "./fixtures/living-world-tier-genesis.js";
 import {captureFoundationsInputs,captureFoundationsSeason} from "./fixtures/living-world-season-evidence.js";
+import {captureRatingsInjurySeason} from "./fixtures/ratings-injury-season-evidence.js";
 const url=process.env.PPW_NEON_TEST_URL;
 const normalSeed=process.env.PPW_BALANCE_SEED;
 
@@ -35,6 +36,8 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
  assert.ok(stockCompanies===2||stockCompanies===8);
  const originalPath=process.env.PPW_BALANCE_GENESIS;
  const foundations=process.env.PPW_BALANCE_FOUNDATIONS;
+ const ratingsInjury=process.env.PPW_BALANCE_RATINGS_INJURY==="1";
+ assert.ok(!ratingsInjury||foundations==="tiers","Rating and injury evidence uses the matched tier fixture");
  assert.ok(foundations===undefined||
   (["stock","tiers"].includes(foundations)&&seed!==null&&weeks===52&&stockCompanies===8&&!originalPath),
   "Foundations evidence requires a named 52-week synthetic eight-company run");
@@ -267,6 +270,8 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    assert.ok(season.managers.some(row=>row.helped>0),
     "At least one AI promotion uses a suitable managed scene in this named fixture");
    console.log("Foundations provider requests",blockedFetch.mock.callCount());
+   if(ratingsInjury)console.log("Ratings and injury season",JSON.stringify(
+    await captureRatingsInjurySeason(db.pool,world)));
   }
   assert.equal(snapshots.length,weeks);
   assert.notEqual(snapshots[weeks-1]!.cash,snapshots[0]!.cash);
