@@ -43,7 +43,9 @@ test("iPhone Business retains authentic home market, broadcast reach and no-fetc
  await page.getByRole("navigation",{name:"Business desks"}).getByRole("link",{name:/Finances/}).click();
  await expect(page).toHaveURL(/#\/finances$/);
  await expect(page.getByRole("heading",{name:"Finances",exact:true})).toBeVisible();
- await page.getByRole("button",{name:"← Back",exact:true}).click();
+ await expect(page.getByRole("button",{name:"← Business",exact:true})).toHaveCount(1);
+ await expect(page.getByRole("button",{name:"← Back",exact:true})).toHaveCount(0);
+ await page.goBack();
  await expect(page.getByRole("heading",{name:"Operating position"})).toBeVisible();
  await page.goForward();
  await expect(page).toHaveURL(/#\/finances$/);
@@ -200,10 +202,12 @@ for(const width of [320,390,430,1280]){
     cash:5000000,debt:0,mediaReach:70,financialDistress:"HEALTHY",standing:null,shows:[],
     rollingFourWeeks:{income:0,spending:0,net:0,byCategory:[]},recentTransactions:[],territories:[],
     commercialOffers:[],commercialAgreements:[],
+    boardTerms:enrolled?null:{targetWeeks:25,audienceFloor:66},
     board:enrolled?{year:1,objective:"AUDIENCE",status:"ACTIVE",startedWeek:5,targetWeeks:25,qualifiedWeeks:0,
      confidence:60,audienceFloor:66}:null}});
   });
   await page.goto("/#/business-standing");
+  await expect(page.locator(".ppw-board-mandate").getByText("Target 25 qualifying weeks.")).toBeVisible();
   await page.getByRole("button",{name:"Accept audience mandate"}).click();
   await page.getByRole("dialog").getByRole("button",{name:"Accept mandate",exact:true}).click();
   const board=page.locator(".ppw-board-mandate");
@@ -211,7 +215,7 @@ for(const width of [320,390,430,1280]){
   await expect(board.getByText("Year 1 · In progress",{exact:true})).toBeVisible();
   await expect(page.getByRole("progressbar",{name:"Qualified weeks toward the board target"})).toBeVisible();
   await expect(page.getByRole("button",{name:"Withdraw mandate",exact:true})).toBeEnabled();
-  await page.getByRole("heading",{name:"Board confidence",exact:true}).scrollIntoViewIfNeeded();
+  await page.getByRole("heading",{name:"Board mandate",exact:true}).scrollIntoViewIfNeeded();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({path:info.outputPath("board-mandate-"+width+".png"),fullPage:true});
  });

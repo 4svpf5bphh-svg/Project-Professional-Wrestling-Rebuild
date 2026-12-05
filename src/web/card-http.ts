@@ -47,7 +47,7 @@ export async function handleCardHttp(request:Request,deps:CardHttpDependencies):
   if(deps.expectedWorldId&&data.worldId!==deps.expectedWorldId)
    return json(403,{error:"World not available"});
   const result=await dispatchCardRpc(session.context,data.method,parsed);
-  if(action==="calendar"&&deps.customPosterUploads)return json(200,{...result,customPosterUploads:true});
+  if((action==="calendar"||action==="planner")&&deps.customPosterUploads)return json(200,{...result,customPosterUploads:true});
   return json(200,result);
  }catch(error){
   const message=error instanceof Error?error.message:"";

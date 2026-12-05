@@ -50,7 +50,11 @@
 }
 
 body:has(.ppw-bottom-navigation) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-html[data-ppw-screen="backstage"] .ppw-bottom-navigation { display: none; }
+html[data-ppw-screen="backstage"]:not(:has(:is(.ppw-messenger-inbox,.ppw-messenger-people,.ppw-messenger-promises))) .ppw-bottom-navigation,
+html[data-ppw-screen="backstage"]:has(#game :is(input,textarea):focus) .ppw-bottom-navigation { display: none !important; }
+html[data-ppw-screen="backstage"]:not(:has(:is(.ppw-messenger-inbox,.ppw-messenger-people,.ppw-messenger-promises))) body {
+  padding-bottom: env(safe-area-inset-bottom);
+}
 
 #navigation.ppw-navigation-open {
   z-index: 202;

@@ -1,15 +1,16 @@
+import type {CinematicScope} from "./cinematic-player.js";
 import {MAX_POSTER_INPUT_BYTES,PPV_POSTER_TYPES,ppvPosterUrl,
- type CustomPpvPoster,type PpvPosterFit} from "../domain/custom-ppv-poster.js";
+ type AnnualPosterEdition,type CustomPpvPoster,type PpvPosterFit} from "../domain/custom-ppv-poster.js";
 import "./custom-ppv-poster.css";
 
 export interface PosterEditReply {
  status:"APPLIED"|"REPLAYED"|"STALE";
  revision:number;
- result?:{poster:CustomPpvPoster|null};
+ result?:{showId:string;poster:CustomPpvPoster|null};
 }
 
 export type PosterMutation={
- requestId:string;expectedRevision:number;showId:string;file?:File;fit:PpvPosterFit;
+ requestId:string;expectedRevision:number;showId:string;edition?:AnnualPosterEdition;file?:File;fit:PpvPosterFit;
 };
 
 export function posterImage(source:string,fit:PpvPosterFit,label:string){
@@ -22,9 +23,37 @@ export function posterImage(source:string,fit:PpvPosterFit,label:string){
  return image;
 }
 
+// Reuse only the last certified image already delivered to this signed
+// viewer. Browsing an archive page must not trigger storage reads.
+let lastCertifiedPoster:{scope:CinematicScope;image:HTMLImageElement}|undefined;
+export function rememberCertifiedPoster(scope:CinematicScope|undefined,image:HTMLImageElement){
+ if(!scope)return;
+ const remember=()=>{
+  if(image.isConnected&&image.naturalWidth>0)lastCertifiedPoster={scope,image};
+ };
+ if(image.complete)remember();
+ else image.addEventListener("load",remember,{once:true});
+}
+
+export function certifiedPosterThumbnail(scope:CinematicScope|undefined,source:string,fit:PpvPosterFit){
+ const cached=lastCertifiedPoster;
+ if(!scope||!cached||cached.scope.playerId!==scope.playerId||cached.scope.worldId!==scope.worldId||
+  cached.image.getAttribute("src")!==source)return null;
+ const thumbnail=document.createElement("canvas");
+ thumbnail.className="ppw-archive-art ppw-certified-poster-thumbnail";
+ thumbnail.width=160;thumbnail.height=120;
+ const context=thumbnail.getContext("2d");
+ if(!context)return null;
+ const {image}=cached;
+ const scale=Math[fit==="fit"?"min":"max"](thumbnail.width/image.naturalWidth,thumbnail.height/image.naturalHeight);
+ const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
+ context.drawImage(image,(thumbnail.width-width)/2,(thumbnail.height-height)/2,width,height);
+ return thumbnail;
+}
+
 export function openPpvPosterEditor(options:{
  trigger:HTMLElement;mount:HTMLElement;promotionId:string;showId:string;showName:string;
- poster?:CustomPpvPoster;editable:boolean;revision:number;
+ poster?:CustomPpvPoster;edition?:AnnualPosterEdition;editable:boolean;revision:number;
  save(input:PosterMutation):Promise<PosterEditReply>;
  update(reply:PosterEditReply):void;
  refresh():Promise<{revision:number;editable:boolean}>;
@@ -82,7 +111,8 @@ export function openPpvPosterEditor(options:{
  const label=document.createElement("label");
  label.append("Choose image",input);
  const help=document.createElement("p");
- help.textContent="JPEG, PNG or WebP, up to 4 MiB.";
+ help.textContent="JPEG, PNG or WebP, up to 4 MiB."+ (options.edition?
+  " This poster stays with this date. Moving or removing the edition clears its artwork.":"");
  const framing=document.createElement("fieldset");
  const legend=document.createElement("legend");legend.textContent="Poster framing";framing.append(legend);
  const radios=(["fit","crop"] as const).map(value=>{
@@ -127,7 +157,7 @@ export function openPpvPosterEditor(options:{
   if(action&&action!==next)requestId=crypto.randomUUID();
   action=next;busy=true;sync();feedback.textContent=next==="upload"?"Saving artwork…":"Removing artwork…";
   try{
-   const reply=await options.save({showId:options.showId,expectedRevision:revision,requestId,
+   const reply=await options.save({showId:options.showId,edition:options.edition,expectedRevision:revision,requestId,
     file:next==="upload"?file:undefined,fit});
    if(reply.status==="STALE"){
     const current=await options.refresh();

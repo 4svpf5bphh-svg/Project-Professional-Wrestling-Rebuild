@@ -216,3 +216,8 @@ border-radius:10px;background:#10202d;color:#fff;border:1px solid #688995;paddin
 .ppw-planner-finance-comparison summary{display:list-item;min-height:44px;padding:13px 0;cursor:pointer;font-weight:700}
 .ppw-planner-finance-venue{padding:9px 0;border-top:1px solid #314b5f}
 .ppw-planner-finance-venue p{margin:4px 0 8px}
+
+#game .ppw-planner-story-weeks .ppw-planner-story-action{
+ min-width:0;min-height:44px;padding:2px;font-size:11px;white-space:normal;overflow-wrap:normal;
+}
+#game .ppw-planner-story-weeks .ppw-planner-story-action[data-has-chapter=false]{font-size:17px}

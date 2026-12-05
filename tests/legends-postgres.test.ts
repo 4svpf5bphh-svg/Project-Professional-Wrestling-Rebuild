@@ -94,8 +94,10 @@ test("certified classics introduce Legends as competing free agents once; accoun
   const readB=await readLegendsVault(db.pool,b);
   assert.deepEqual(readA.entries.map(x=>[x.id,x.unlocked]),
    readB.entries.map(x=>[x.id,x.unlocked]));
-  assert.equal(readA.entries.find(x=>x.id==="jerry-lynn")?.progress,100);
-  assert.equal(readA.entries.find(x=>x.id==="bruno-sammartino")?.name,null);
+  assert.equal(readA.entries.find(x=>x.id==="jerry-lynn")?.unlocked,true);
+  const brunoClue=findLegend("bruno-sammartino")!.clue;
+  assert.equal(readA.entries.some(x=>x.id==="bruno-sammartino"),false);
+  assert.equal(readA.entries.find(x=>x.clue===brunoClue)?.name,null);
   const arrivals=await withWorldTransaction(db.pool,tx=>tx.query<{
    legend_id:string;person_ids:string[];ai_eligible_from_week_index:number}>(`
    SELECT legend_id,person_ids,ai_eligible_from_week_index
@@ -154,6 +156,27 @@ test("certified classics introduce Legends as competing free agents once; accoun
   await assert.rejects(readLegendsVault(db.pool,{...a,playerId:other}),/access denied/);
   assert.equal(await unseen(other),1,"Another promotion sees only its own reveal state");
   assert.equal(await unseen("unclaimed-"+randomUUID()),0,"An unclaimed session has no owner notification");
+  const ravenClue=findLegend("raven")!.clue;
+  const beforeThreshold=(await readLegendsVault(db.pool,a)).entries.find(x=>x.clue===ravenClue);
+  assert.ok(beforeThreshold&&!beforeThreshold.unlocked);
+  assert.deepEqual(beforeThreshold.personIds,[]);
+  assert.equal(beforeThreshold.year,null);
+  assert.equal(beforeThreshold.week,null);
+  assert.equal(beforeThreshold.achievement,null);
+  assert.equal(beforeThreshold.cardAsset,null);
+  assert.equal(beforeThreshold.collectibleReady,false);
+  assert.doesNotMatch(JSON.stringify(beforeThreshold),/progress|challengeReady|nextHint|target|raven":/i);
+  await withWorldTransaction(db.pool,tx=>tx.query(`
+   UPDATE ppw_legend_metrics SET value=$2 WHERE world_id=$1 AND metric='HOT_ANGLES'
+   `,[world,findLegend("raven")!.target!*2]));
+  for(const scope of [a,b]){
+   const vault=await readLegendsVault(db.pool,scope);
+   assert.deepEqual(vault.entries.find(x=>x.clue===ravenClue),beforeThreshold);
+   assert.equal(vault.entries.some(x=>x.id==="raven"),false);
+  }
+  const marketBefore=await readWrestlerDirectory(db.pool,b,{
+   view:"MARKET",availability:"FREE_AGENT",division:"MEN",search:"Raven"});
+  assert.ok(!marketBefore.people.some(p=>p.name==="Raven"));
   // Later certified World weeks continue to honour the queued cumulative
   // achievement; nothing arrives just because a client opened the Vault.
   await withWorldTransaction(db.pool,async tx=>{
@@ -163,15 +186,18 @@ test("certified classics introduce Legends as competing free agents once; accoun
     VALUES($1,1,13,3)`,[world]);
    await tx.query(`
     INSERT INTO ppw_world_news_weeks(world_id,year,week) VALUES($1,1,13)`,[world]);
-   // A new, independently measured angle milestone earns a different
-   // Legend without needing to create a second World or reset the save.
-   await tx.query(`UPDATE ppw_legend_metrics SET value=$2
-    WHERE world_id=$1 AND metric='HOT_ANGLES'`,
-    [world,findLegend("raven")!.target!*2]);
+
   });
   const later=await withWorldTransaction(db.pool,tx=>
    settleCertifiedWorldLegends(tx,world,1,13));
   assert.deepEqual(later.unlocked,["raven"]);
+  for(const scope of [a,b]){
+   const entry=(await readLegendsVault(db.pool,scope)).entries.find(x=>x.id==="raven");
+   assert.equal(entry?.unlocked,true);
+   assert.equal(entry?.name,"Raven");
+   assert.equal(entry?.week,13);
+   assert.deepEqual(entry?.personIds,["legend:raven:0"]);
+  }
   const laterRecord=await withWorldTransaction(db.pool,tx=>tx.query<{
    legend_id:string;year:number;week:number}>(`
    SELECT legend_id,year,week FROM ppw_world_legend_unlocks

@@ -26,20 +26,34 @@ const lengthFit:Record<MatchIntent,readonly [number,number]>={
 };
 
 function certifiedRating(input:{execution:number;minutes:number;intent:MatchIntent;
- crowd:number;originalCrowd:number;stopped:boolean;minimumMinutes:number;field:boolean}){
- const {execution,minutes,intent,crowd,originalCrowd,stopped,minimumMinutes,field}=input;
+ crowd:number;originalCrowd:number;stopped:boolean;minimumMinutes:number;field:boolean;
+ earnedBuildHeat:number;prestige:number}){
+ const {execution,minutes,intent,crowd,originalCrowd,stopped,minimumMinutes,field,
+  earnedBuildHeat,prestige}=input;
  const [short,long]=lengthFit[intent];
  const maximum=Math.max(long,minimumMinutes+5)+(field?4:0)+Math.max(0,execution-78)*.35;
  const overrun=Math.max(0,minutes-maximum);
  const abridged=stopped?0:Math.max(0,short-minutes);
  const attention=clamp((crowd-originalCrowd)*.012+(crowd-65)*.004,-.18,.18);
  const pacing=clamp(.06-overrun*(crowd<60?.022:.011)-abridged*.022,-.38,.06);
- return Math.round(clamp(executionStars(execution)+attention+pacing-(stopped?.18:0),.5,5)*4)/4;
+ // Reserve the last half-star for elite execution with a standout reaction
+ // or an earned occasion that the match actually delivered. The raw crowd
+ // and the programme path are alternatives so heat does not earn credit twice.
+ const excellence=clamp((execution-92)/8,0,1);
+ const organicReaction=clamp((Math.min(originalCrowd,crowd)-76)/17,0,1)*.48;
+ const build=clamp((earnedBuildHeat-60)/23,0,1)*.51;
+ const stakes=clamp((prestige-45)/45,0,1)*.13;
+ const occasion=Math.min(.50,build+stakes)*clamp((crowd-65)/17,0,1);
+ const exceptional=Math.max(organicReaction,occasion);
+ const stars=executionStars(execution)+pacing+attention*(1-excellence)
+  +(exceptional-.46)*excellence-(stopped?.18:0);
+ return Math.round(clamp(stars,.5,5)*4)/4;
 }
 export interface ArchivedShowResolution {
  receipt:CompletedShowReceipt;
  evidence:readonly CompletedMatchEvidence[];
  ratings:ReadonlyMap<string,number>;
+ rateMatch:(index:number,actualMinutes:number)=>number;
 }
 export function assembleArchivedShowResolution(
  projection:Projection,segments:readonly SegmentCrowdContext[],
@@ -140,17 +154,21 @@ export function assembleArchivedShowResolution(
    crowdResponse:s.crowdResponse,ratingStars:s.ratingStars,
    ...(s.managerSupport?{managerSupport:s.managerSupport}:{})})),
  });
- const ratings=new Map(projection.projections.flatMap((match,index)=>{
-  if(!match.score)return [];
+ const rateMatch=(index:number,actualMinutes:number)=>{
+  const match=projection.projections[index]!;
   const final=receipt.matches[index]!;
-  const intent=(projection.audienceMatches?.[index]?.payload as {intent?:MatchIntent}|undefined)?.intent;
-  return [[match.slotId,certifiedRating({
-   execution:match.score.executionQuality,minutes:match.score.actualLengthMinutes,
+  const context=projection.ratingContext?.[index];
+  const intent=context?.intent;
+  return certifiedRating({
+   execution:match.score.executionQuality,minutes:actualMinutes,
    intent:intent&&intent in lengthFit?intent:"COMPETITIVE",crowd:final.crowdResponse,
    originalCrowd:matches[index]!.baseCrowd,stopped:final.actualFinish==="INJURY_STOPPAGE",
    minimumMinutes:match.stipulation?stipulationMinimumMinutes(match.stipulation):3,
-   field:Boolean(match.multi||match.tag),
-  })] as const];
- }));
- return {receipt,ratings,evidence:matches.map(m=>m.evidence)};
+   field:Boolean(match.multi||match.tag),earnedBuildHeat:context?.earnedBuildHeat??0,
+   prestige:context?.prestige??0,
+  });
+ };
+ const ratings=new Map(projection.projections.flatMap((match,index)=>match.score?
+  [[match.slotId,rateMatch(index,match.score.actualLengthMinutes)] as const]:[]));
+ return {receipt,ratings,rateMatch,evidence:matches.map(m=>m.evidence)};
 }

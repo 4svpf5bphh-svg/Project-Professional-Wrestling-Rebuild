@@ -189,45 +189,41 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
    ...c,startsInWeeks:Math.max(0,(c.startWeekIndex??view!.currentWeekIndex)-
     view!.currentWeekIndex)
   })));
-  const budget=document.createElement("details");
-  budget.className="ppw-contract-budget ppw-contract-exposure";
-  budget.append(el("summary","","Future contract costs · "+
-   money(exposure.potentialTotal)),
-   el("span","ppw-contract-exposure-eyebrow","REMAINING SIGNED ROSTER EXPOSURE"),
+  const budget=el("section","ppw-contract-budget ppw-contract-exposure");
+  budget.setAttribute("aria-label","Future contract costs");
+  const contractTotal=el("div","ppw-contract-exposure-heading");
+  contractTotal.append(el("h2","ppw-contract-exposure-eyebrow","Maximum remaining contract costs"),
    el("strong","ppw-contract-exposure-total",money(exposure.potentialTotal)));
-  const split=el("div","ppw-contract-exposure-parts");
-  const budgetLine=(name:string,value:number)=>{
+  budget.append(contractTotal);
+  const split=el("dl","ppw-contract-exposure-parts");
+  const budgetLine=(name:string,value:string)=>{
    const row=el("div","ppw-contract-exposure-part");
-   row.append(el("span","",name),el("strong","",money(value)));split.append(row);
+   row.append(el("dt","",name),el("dd","",value));split.append(row);return row;
   };
-  budgetLine("Guaranteed wages to expiry",exposure.guaranteedWages);
-  budgetLine("Optional dates if all used",exposure.optionalAppearanceFees);
-  budget.append(split);
+  budgetLine("Guaranteed wages to expiry",money(exposure.guaranteedWages));
+  budgetLine("Optional appearance fees · all dates used",money(exposure.optionalAppearanceFees));
   const plan=view.spendingPlan;
   const actual=view.talentBudget?.currentGuarantees??view.summary.weeklyGuarantees;
   const cash=view.talentBudget?.cash;
-  const cashSuffix=typeof cash==="number"?" · Current cash: "+money(cash):"";
   if(typeof cash==="number"&&Number.isFinite(cash)){
    const cashOnly=cash-exposure.potentialTotal;
-   const balance=el("div","ppw-contract-cash-comparison");
-   balance.dataset.coverage=cashOnly>=0?"covered":"gap";
-   balance.append(el("span","","Cash-only cover · all remaining dates used"),
-    el("strong","",cashOnly>=0?money(cashOnly)+" left":
-     money(-cashOnly)+" short"));
-   budget.append(balance);
+   budgetLine("Current cash",money(cash));
+   const comparison=budgetLine("Cash after maximum costs",cashOnly>=0?money(cashOnly)+" left":money(-cashOnly)+" short");
+   comparison.classList.add("ppw-contract-cash-comparison");
+   comparison.dataset.coverage=cashOnly>=0?"covered":"gap";
   }
-  const note=plan?
-   "Weekly guarantees: "+money(actual)+" of "+money(plan.weeklyWageLimit)+
-    " spending limit"+cashSuffix:
-   "Weekly guarantees: "+money(actual)+"/week"+cashSuffix;
-  budget.append(el("p","ppw-contract-exposure-context",note),
-   el("small","ppw-contract-exposure-disclaimer",
-    "Signed current terms only. Includes remaining guaranteed wages and up to "+
+  budgetLine("Weekly guaranteed payroll",plan?
+   money(actual)+" of "+money(plan.weeklyWageLimit)+" limit":money(actual)+"/week");
+  budget.append(split);
+  const accounting=document.createElement("details");
+  accounting.append(el("summary","","How contract costs are calculated"),
+   el("p","ppw-contract-exposure-disclaimer",
+    "Signed current terms include wages to expiry and up to "+
     exposure.remainingUsableDates+" unused appearance dates. "+
-    "Cash-only cover is a planning comparison, not a debt or cash reservation. "+
-    "Costs are paid over time; already-paid bonuses, pending offers, future income "+
-    "and other expenses are excluded."));
-  payroll.append(budget);root.append(tabs);
+    "The cash-only scenario does not create debt or reserve cash. "+
+    "Costs are paid over time. Already-paid bonuses, pending offers, future income and other expenses are excluded."));
+  budget.append(accounting);
+   payroll.append(budget);root.append(tabs);
   // Offer-response timing belongs inside individual pending decisions, not an
   // always-visible paragraph above every contract.
 

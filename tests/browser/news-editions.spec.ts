@@ -32,6 +32,10 @@ for(const width of [320,390]){
  async({page},info)=>{
   await page.setViewportSize({width,height:width===320?568:844});
   const calls:string[]=[];
+  await page.addInitScript(showIds=>{
+   for(const id of showIds)localStorage.setItem("ppw-ringside:v1:"+JSON.stringify(["world","manager",id]),
+    JSON.stringify({revealed:2,full:true}));
+  },["s52","s51"]);
   await mockSignedSession(page,{
    worldId:"world",playerId:"manager",csrfToken:"opaque",
    overview,availablePromotions:[],unseenLegendReveal:false

@@ -1,5 +1,6 @@
 import {careerOfferSql,type CareerOffer} from "./voluntary-career-moves.js";
-import type {BoardSeason} from "./board-seasons.js";
+import {boardCrowdFormSql,boardMandateTerms,type BoardSeason} from "./board-seasons.js";
+import {seasonAudienceProgressSql,type SeasonAudienceProgress} from "./living-world-promotions.js";
 import {effectiveHouseStyle,HOUSE_STYLE_WEEKS,type HouseStyleTransition,type Philosophy}
  from "../domain/promotion-house-style.js";
 import {sharedShowShareSql,sharedShowAmountsSql} from "./shared-show-finance.js";
@@ -45,6 +46,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    standing_prestige:number|null;standing_fan:number|null;
    standing_business:number|null;standing_talent:number|null;
    standing_year:number|null;board:BoardSeason|null;career_offer:CareerOffer|null;
+   board_form:number|null;season_audience:SeasonAudienceProgress|null;
    cp:PromotionCompetitionCard|null;
    ratings_editorial:{year:number;week:number;story:unknown;copy:unknown}|null;
    finance_event_count:number;finance_categories:FinanceLine[];
@@ -101,6 +103,10 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
      standing.business_reputation AS standing_business,
      standing.talent_reputation AS standing_talent,
      standing.last_evaluated_year AS standing_year,
+     ${seasonAudienceProgressSql} AS season_audience,
+     CASE WHEN w.week<=39 AND standing.world_id IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM ppw_board_seasons b WHERE (b.world_id,b.promotion_id,b.year)=(p.world_id,p.promotion_id,w.year)
+     ) THEN (${boardCrowdFormSql}) END AS board_form,
      (${careerOfferSql}) AS career_offer,
      (SELECT jsonb_build_object('year',b.year,'objective',b.objective,'status',b.status,
       'startedWeek',b.started_week,'targetWeeks',b.target_weeks,'qualifiedWeeks',b.qualified_weeks,
@@ -504,6 +510,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     sinceWeek:w.administration_since_week,lossWeeks:w.administration_loss_weeks,
     recoveryWeeks:w.administration_recovery_weeks}:null,
    spendingPlan:w.spending_plan,mandateCancellation:w.mandate_cancellation,sportingGoal:w.sporting_goal,board:w.board,careerOffer:w.career_offer,
+   seasonAudience:w.season_audience,boardTerms:w.week<=39&&w.board?.year!==w.year?
+    boardMandateTerms(w.week,w.tier,w.financial_distress,w.board_form):null,
    commercialAgreements:w.commercial_deals.map(deal=>{
     // The same twelve certified results already loaded for this dashboard
     // are sufficient to assess the latest five contracted weeks.

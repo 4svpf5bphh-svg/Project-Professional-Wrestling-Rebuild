@@ -3,13 +3,14 @@
  * contract values, private promotions, SQL diagnostics or server internals.
  */
 export type BookingErrorCode=
- "DEADLINE"|"SCHEDULE"|"VENUE"|"TALENT"|"MATCH"|"ANGLE"|"PROGRAMME"|"DIVISION"|"ORDER"|"TITLE"|"BUDGET"|"CONFIRMED"|"CAREER_ANNOUNCEMENT";
+ "DEADLINE"|"SCHEDULE"|"VENUE"|"TALENT"|"MATCH"|"ANGLE"|"PROGRAMME"|"DIVISION"|"ORDER"|"TITLE"|"BUDGET"|"CONFIRMED"|"CAREER_ANNOUNCEMENT"|"MANAGER_MATCH";
 const messages:Readonly<Record<BookingErrorCode,string>>={
  DEADLINE:"The booking deadline has passed. Your show is now read-only.",
  SCHEDULE:"This show conflicts with its calendar or an existing booking. Refresh Planner and review the week.",
  VENUE:"That venue or market is unavailable for this show. Choose another location or day.",
  TALENT:"One of your selected wrestlers is unavailable, out of dates or not eligible. Review the roster and booking card.",
  MATCH:"Review the match participants, format, finish and scripted winner before saving.",
+ MANAGER_MATCH:"Wrestling managers can appear in angles. Select wrestlers for this match.",
  ANGLE:"Review this segment's performers, targets and required storyline choices.",
  PROGRAMME:"The linked rivalry or creative agreement is not eligible for this booking. Check Programme participants and permissions.",
  DIVISION:"This bout mixes men’s and women’s booking divisions. Choose opponents from the same division.",
@@ -32,6 +33,7 @@ export function bookingErrorCode(message:string):BookingErrorCode|null{
   return "VENUE";
  if(/wrestler.*unavailable|contract.*(?:dates|active|valid|expiry|expired|eligible|rights|lookup)|not enough.*(?:contract|dates)|exclusive elsewhere|appearance.*(?:rights|dates)|person.*inactive|lacks current contract rights|multiple contracts.*booked|incomplete contract lookup/i.test(message))
   return "TALENT";
+ if(/^Wrestling managers can appear in angles\./i.test(message))return "MANAGER_MATCH";
  if(/mixed or missing booking division|same booking division/i.test(message))return "DIVISION";
  if(/running order|duplicate card slot|card slot capacity|incomplete segment running order|incomplete match card write|incomplete segment write|incomplete automatic rivalry match links|duplicate match slot/i.test(message))return "ORDER";
  if(/one wrestler in a completed promo|open Backstage title promise/i.test(message))return "CAREER_ANNOUNCEMENT";
@@ -67,7 +69,7 @@ export type DeskErrorCode="KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOC
  "OFFER_PENDING"|"OFFER_OVERLAP"|"OFFER_MINIMUM"|"OFFER_START"|
  "OFFER_CAPACITY"|"OFFER_TERMS"|"RENEWAL_SOURCE"|"CAREER_PROJECT"|
  "SHARED_COST"|"SHARED_CARD"|"TALENT_PACT_TERMS"|"MEDIA_PLAY_LIMIT"|"MEDIA_PLAY_EVIDENCE"|
- "TOURNAMENT_SHARED_ENTRANT";
+ "TOURNAMENT_SHARED_ENTRANT"|"TAG_TEAM_TITLE"|"TAG_TEAM_TOURNAMENT"|"TAG_TEAM_SUBMITTED"|"TAG_TEAM_CONTROL";
 export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
  const domain=cardActionDomain(method);
  if(domain==="contracts"){
@@ -82,6 +84,12 @@ export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
   if(/invalid contract terms|exclusive employment has unlimited|purchased appearances cannot exceed|one-off agreements|renewal must be an exclusive|changing contract family|invalid contract offer/i.test(message))return "OFFER_TERMS";
   if(/renewal source is no longer available|contract not found|invalid renewal source/i.test(message))return "RENEWAL_SOURCE";
   return null;
+ }
+ if(method==="disbandTagTeam"){
+  if(/^Vacate the team/.test(message))return "TAG_TEAM_TITLE";
+  if(/^This team has an active tournament commitment/.test(message))return "TAG_TEAM_TOURNAMENT";
+  if(/^This team is booked on a submitted card/.test(message))return "TAG_TEAM_SUBMITTED";
+  if(/^Only the controlling promotion/.test(message))return "TAG_TEAM_CONTROL";
  }
  if(method==="sharedSupershowAction"){
   if(/budget|funds|combined cost/i.test(message))return "SHARED_COST";
@@ -126,6 +134,10 @@ export function deskErrorMessage(code:unknown):string|null{
   TALENT_PACT_TERMS:"Check the wrestler’s signed availability and the duration. A one-way loan needs a fee.",
   MEDIA_PLAY_LIMIT:"Review your current media play or wait for the open promise to settle.",
   MEDIA_PLAY_EVIDENCE:"Choose a recent, certified public PPV result from the press desk.",
+  TAG_TEAM_TITLE:"Vacate the team’s current title in Championships before disbanding.",
+  TAG_TEAM_TOURNAMENT:"This team has an active tournament commitment. Resolve it before disbanding.",
+  TAG_TEAM_SUBMITTED:"This team is booked on a submitted card. Resolve that booking before disbanding.",
+  TAG_TEAM_CONTROL:"Disbanding requires team control and both partners on your active roster.",
   TOURNAMENT_SHARED_ENTRANT:"Each wrestler can represent only one team in a tournament draw. Choose a team with different members.",
   STORY_CHANGED:"That chapter is no longer awaiting a decision. Reopen Backstage to review the latest story."
  };

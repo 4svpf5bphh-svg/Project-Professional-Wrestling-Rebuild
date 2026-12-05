@@ -52,6 +52,7 @@ export const plannerCardHash="#/planner/card";
 export const legendsVaultHash="#/industry/legends";
 export const backstageUnreadHash="#/backstage/unread";
 export const businessRatingsHash="#/business/ratings";
+export const rivalryLedgerHash="#/records/rivalry";
 export const contractAttentionHash=(focus:"EXPIRING"|"PENDING")=>
  "#/contracts/"+focus.toLowerCase();
 /** Only two named contract routes are supported; IDs and player data never enter the URL. */
@@ -64,6 +65,8 @@ export function readHostSection(hash:string):HostSection{
  if(hash===legendsVaultHash)return "legends";
  if(hash===backstageUnreadHash)return "backstage";
  if(hash===businessRatingsHash)return "business";
+ if(hash===rivalryLedgerHash)return "records";
+ if(hash==="#/teams/trios")return "teams";
  if(hash==="#/news/hot"||hash==="#/news/dirt")return "news";
  if(hash==="#/contracts/expiring"||hash==="#/contracts/pending")return "contracts";
  const match=/^#\/([a-z-]+)$/.exec(hash);
@@ -172,13 +175,8 @@ export function readBookingProgrammeFocus(state:unknown,worldId:string,
 }
 
 /** Results keep the exact show identity in private, scope-checked history. */
-export function resultsHistoryState(worldId:string,promotionId:string,showId:string,fullResultsFor?:string){
- return {ppwResults:{...bookingHistoryState(worldId,promotionId,showId).ppwBooking,
-  ...(fullResultsFor?{fullResultsFor}:{})}};
-}
-export function readFullResultsHistory(state:unknown,worldId:string,promotionId:string,playerId:string):boolean{
- return readResultsHistory(state,worldId,promotionId)!==null&&
-  (state as {ppwResults:{fullResultsFor?:unknown}}).ppwResults.fullResultsFor===playerId;
+export function resultsHistoryState(worldId:string,promotionId:string,showId:string){
+ return {ppwResults:bookingHistoryState(worldId,promotionId,showId).ppwBooking};
 }
 export function readResultsHistory(state:unknown,worldId:string,promotionId:string):string|null{
  if(!state||typeof state!=="object"||Array.isArray(state))return null;

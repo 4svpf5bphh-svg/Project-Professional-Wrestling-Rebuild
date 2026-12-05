@@ -180,12 +180,21 @@ test("iPhone dossier loads accurate in-person debut/return history only on deman
  await card.click();
  await expect(dialog.getByRole("heading",{name:"Your next move"})).toBeVisible();
  await dialog.getByRole("button",{name:"Manage contract"}).first().click();
- await expect(dialog.getByRole("heading",{name:"Contract Desk"})).toBeVisible();
- await expect(dialog.getByLabel("Search roster contracts")).toHaveValue("Alice");
- await expect(dialog.locator(".ppw-contract-card")).toHaveCount(1);
- await expect(dialog.locator(".ppw-contract-card")).toHaveAttribute("open","");
+ // The existing full-screen portal is relabelled for its current workspace.
+ const contractDialog=page.getByRole("dialog",{name:"Contract Desk",exact:true});
+ await expect(dialog).toHaveCount(0);
+ await expect(contractDialog.getByRole("heading",{name:"Contract Desk",exact:true})).toBeVisible();
+ const masthead=contractDialog.locator(".ppw-contract-header .ppw-legacy-art-surface");
+ await expect(masthead).toBeVisible();
+ const bounds=await masthead.boundingBox();
+ expect(bounds).not.toBeNull();
+ expect(bounds!.height).toBeLessThan(300);
+ await expect(contractDialog.getByLabel("Search roster contracts")).toHaveValue("Alice");
+ await expect(contractDialog.locator(".ppw-contract-card")).toHaveCount(1);
+ await expect(contractDialog.locator(".ppw-contract-card")).toHaveAttribute("open","");
  expect(calls.filter(x=>x==="contracts")).toHaveLength(1);
- await dialog.getByRole("button",{name:"← Back",exact:true}).click();
+ await contractDialog.getByRole("button",{name:"← Back",exact:true}).click();
+ await expect(contractDialog).toHaveCount(0);
  await expect(dialog).toHaveCount(0);
  expect(calls.filter(x=>x==="wrestlerDirectory")).toHaveLength(before);
  // Planned show route closes the old iOS fixed overlay.

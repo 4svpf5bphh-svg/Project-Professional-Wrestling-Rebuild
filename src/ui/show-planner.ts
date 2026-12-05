@@ -1,5 +1,7 @@
+import {openPpvPosterEditor,type PosterEditReply,type PosterMutation} from "./custom-ppv-poster.js";
+import type {AnnualPosterEdition} from "../domain/custom-ppv-poster.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
-import type {PlannerVenue,PlannerView,PlannerWeek,PlanWeekInput} from "../db/planner-workspace.js";
+import type {PlannedShow,PlannerVenue,PlannerView,PlannerWeek,PlanWeekInput} from "../db/planner-workspace.js";
 import type {CreativeWeekOutline} from "../domain/creative-outline.js";
 
 
@@ -13,6 +15,7 @@ const ticketStrategies=["ACCESSIBLE","STANDARD","PREMIUM","PRESTIGE"] as const;
 const tickets=(n:number)=>n.toLocaleString("en-GB");
 export interface PlannerPort {
  load():Promise<PlannerView>;
+ savePoster?(input:PosterMutation):Promise<PosterEditReply>;
  save(input:Omit<PlanWeekInput,"worldId"|"promotionId"|"playerId">):Promise<unknown>;
  saveCreativeOutline?(input:{requestId:string;expectedRevision:number;
   notes:CreativeWeekOutline[]}):Promise<unknown>;
@@ -195,6 +198,41 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   day=fixed?slot.day:draft?.day??(premium?(saturdayTv?7:6):5);
   strategy=draft?.ticketStrategy??"STANDARD";draw();
  }
+ function posterAction(showName:string,target:AnnualPosterEdition,show?:PlannedShow){
+  const save=port.savePoster,promotionId=data?.promotionId;
+  if(!save||!promotionId||!data)return null;
+  const exact=(entry:AnnualPosterEdition)=>entry.year===target.year&&entry.week===target.week&&entry.seriesId===target.seriesId;
+  const fromPlan=()=>data?.confirmedPremium?.some(exact)===true;
+  const attachment=()=>data?.annualPosters?.find(exact);
+  const saved=()=>show?show.customPoster:attachment()?.poster;
+  const editable=()=>!!data?.canEdit&&(show?show.status==="DRAFT":fromPlan());
+  if(!show&&!fromPlan())return null;
+  if(!data.customPosterUploads)return node("p","Poster storage is unavailable. The event uses its usual artwork.","ppw-muted");
+  const label=()=>saved()?(editable()?"Change poster":"View poster"):"Upload PPV poster";
+  if(!saved()&&!editable())return null;
+  const action=button(label(),()=>openPpvPosterEditor({
+   trigger:action,mount:root,promotionId,showName,showId:show?.draftId??attachment()?.showId??"",
+   edition:show?undefined:target,poster:saved(),editable:editable(),revision:data!.worldRevision,save,
+   update:reply=>{
+    data!.worldRevision=reply.revision;
+    const result=reply.result;
+    if(show)show.customPoster=result?.poster??undefined;
+    else{
+     const other=(data!.annualPosters??[]).filter(item=>!exact(item));
+     data!.annualPosters=result?.poster?[...other,{...target,showId:result.showId,poster:result.poster}]:other;
+    }
+    action.textContent=label();
+   },
+   refresh:async()=>{
+    data=await port.load();
+    const week=data.weeks.find(w=>w.year===target.year&&w.week===target.week);
+    const canEdit=show?week?.shows.find(draft=>draft.draftId===show.draftId)?.status==="DRAFT":
+     fromPlan()&&!week?.shows.some(draft=>draft.bookingClass==="PREMIUM"&&draft.status!=="CANCELLED");
+    return {revision:data.worldRevision,editable:!!data.customPosterUploads&&data.canEdit&&canEdit};
+   }
+  }),busy);
+  return action;
+ }
  const outlineKey=(year:number,week:number)=>year+"-"+week;
  function outlineNotes():CreativeWeekOutline[]{
   if(!data)return [];
@@ -369,7 +407,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
        (event.eventType==="MAJOR"?"PREMIUM":"REGULAR"))):undefined;
      const label=chapter?(chapter.finalePayoff?"Finale":
       chapter.matches&&chapter.segments?"Match + angle":
-      chapter.matches?"Match":"Angle"):(draft||missing?"Plan":"—");
+      chapter.matches?"Match":"Angle"):(draft||missing?"+":"—");
      const cell=draft||missing?
       button(label,()=>{
        if(draft)port.openCard(draft.draftId,lane.programmeId);
@@ -385,8 +423,8 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
       (chapter.finalePayoff?" · Planned on-screen payoff":"")+
       (chapter.submitted?" · Submitted":" · Draft"):" · No chapter booked");
      if(draft||missing)cell.setAttribute("aria-label",
-      (chapter?"Edit booked storyline chapter":"Book a storyline chapter")+
-      " · "+lane.name+" · Year "+week.year+" Week "+week.week);
+      chapter?"Edit booked storyline chapter · "+lane.name+" · Year "+week.year+" Week "+week.week:
+      "Plan week "+week.week+", year "+week.year+" · "+lane.name);
      weeks.append(cell);
     }
     row.append(weeks);stories.append(row);
@@ -543,8 +581,13 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     form.append(context);
    }
    const selected=editing.scheduled.find(x=>x.seriesId===selectedSeriesId);
-   const premium=selected?.eventType==="MAJOR"||
-    editing.shows.find(x=>x.draftId===selectedDraft)?.bookingClass==="PREMIUM";
+   const planned=editing.shows.find(x=>x.draftId===selectedDraft);
+   const premium=selected?.eventType==="MAJOR"||planned?.bookingClass==="PREMIUM";
+   if(premium){
+    const poster=posterAction(planned?.showName??selected?.name??"Premium event",
+     {year:editing.year,week:editing.week,seriesId:selectedSeriesId},planned);
+    if(poster)form.append(poster);
+   }
    const contract=data.broadcastSlot,idx=(editing.year-1)*52+editing.week-1;
    const fixed=!premium&&contract&&idx>=contract.startWeekIndex&&idx<=contract.endWeekIndex;
    if(fixed)day=contract.day;
@@ -747,6 +790,10 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     }
     if(week.canEdit&&show.status==="DRAFT")
      event.append(button("Change venue / date",()=>edit(week,show),busy));
+    if(show.bookingClass==="PREMIUM"){
+     const poster=posterAction(show.showName,{year:week.year,week:week.week,seriesId:show.showSeriesId??""},show);
+     if(poster)event.append(poster);
+    }
     card.append(event);
    }
    if(shared&&port.openSupershow){
@@ -763,6 +810,10 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
       card.append(button(s.eventType==="MAJOR"?
        "Book PPV · "+s.name:"Plan "+s.name,
        ()=>edit(week,undefined,s.seriesId),busy||!data.venues.length));
+      if(s.eventType==="MAJOR"){
+       const poster=posterAction(s.name,{year:week.year,week:week.week,seriesId:s.seriesId});
+       if(poster)card.append(poster);
+      }
     }
 
    }

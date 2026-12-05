@@ -40,7 +40,7 @@ export async function readTagTeamWorkspace(pool:TransactionPool,who:Scope){
     "p.momentum,p.in_ring_quality,p.match_craft,p.presentation,",
     "p.default_alignment,p.portable_gimmick_id FROM ppw_people p",
    "JOIN ppw_contracts c ON c.world_id=p.world_id AND c.person_id=p.person_id",
-   "WHERE p.world_id=$1 AND c.promotion_id=$2 AND p.status='ACTIVE'",
+   "WHERE p.world_id=$1 AND c.promotion_id=$2 AND p.status='ACTIVE' AND NOT p.manager_only",
    "AND c.status='SIGNED' AND c.start_week_index<=$3",
    "AND c.expires_week_index>=$3",
    "ORDER BY p.name,p.person_id,p.booking_division LIMIT 501"
@@ -80,21 +80,33 @@ export async function readTagTeamWorkspace(pool:TransactionPool,who:Scope){
   const trios=units.filter(t=>t.kind==="TRIO").map(t=>({...t,trio_id:t.unit_id}));
   if(teams.length>200||trios.length>100)
    throw new Error("Too many active roster teams or trios");
-  // History is restricted to named teams on this promotion's CURRENT roster.
+  // Retained certified tag appearances and title decisions can predate
+  // the chemistry counter. Count only unique matches proved by either ledger.
   const chemistry=teams.length?await tx.query<{
-   person_a_id:string;person_b_id:string;matches_together:number;familiarity:number
-  }>([
-   "SELECT person_a_id,person_b_id,matches_together,familiarity",
-   "FROM ppw_working_chemistry WHERE world_id=$1 AND context='TAG'",
-   "AND (person_a_id,person_b_id) IN (",
-   "SELECT LEAST(a.person_id,b.person_id),GREATEST(a.person_id,b.person_id)",
-   "FROM ppw_tag_team_members a JOIN ppw_tag_team_members b",
-   "ON b.world_id=a.world_id AND b.team_id=a.team_id AND b.active",
-   "AND b.person_id<>a.person_id",
-   "WHERE a.world_id=$1 AND a.active AND a.team_id=ANY($2::text[]))",
-   "LIMIT 201"
-  ].join(" "),[who.worldId,teams.map(x=>x.team_id)]):[];
-  if(chemistry.length>200)throw new Error("Team chemistry limit reached");
+   team_id:string;matches_together:number;familiarity:number;
+  }>(`
+   WITH pairs AS (
+    SELECT t.team_id,min(m.person_id) AS person_a,max(m.person_id) AS person_b
+    FROM ppw_tag_teams t JOIN ppw_tag_team_members m USING(world_id,team_id)
+    WHERE t.world_id=$1 AND t.team_id=ANY($2::text[]) AND m.active GROUP BY t.team_id
+   )
+   SELECT pair.team_id,COALESCE(chemistry.familiarity,0) AS familiarity,
+    GREATEST(COALESCE(chemistry.matches_together,0),history.total)::integer AS matches_together
+   FROM pairs pair LEFT JOIN ppw_working_chemistry chemistry ON chemistry.world_id=$1
+    AND chemistry.context='TAG' AND chemistry.person_a_id=pair.person_a AND chemistry.person_b_id=pair.person_b
+   CROSS JOIN LATERAL (
+    SELECT count(*) AS total FROM (
+     SELECT a.show_id,a.match_id
+     FROM ppw_tag_match_career_effects a JOIN ppw_tag_match_career_effects b
+      ON (a.world_id,a.show_id,a.match_id,a.performer_side)=(b.world_id,b.show_id,b.match_id,b.performer_side)
+     WHERE a.world_id=$1 AND a.person_id=pair.person_a AND b.person_id=pair.person_b
+     UNION
+     SELECT contest.show_id,contest.slot_id FROM ppw_championship_contests contest
+     JOIN ppw_completed_show_matches actual
+      ON (actual.world_id,actual.show_id,actual.match_id)=(contest.world_id,contest.show_id,contest.slot_id)
+     WHERE contest.world_id=$1 AND contest.winner_team_id=pair.team_id
+    ) certified
+   ) history`,[who.worldId,teams.map(x=>x.team_id)]):[];
   const reigns=teams.length?await tx.query<{
    team_id:string;championship_id:string;championship_name:string;
    promotion_name:string;defenses:number;is_current:boolean
@@ -111,7 +123,7 @@ export async function readTagTeamWorkspace(pool:TransactionPool,who:Scope){
   ].join(" "),[who.worldId,teams.map(x=>x.team_id)]):[];
   if(reigns.length>200)throw new Error("Team title history limit reached");
   const byName=new Map(roster.map(x=>[x.person_id,x]));
-  const byPair=new Map(chemistry.map(x=>[x.person_a_id+"|"+x.person_b_id,x]));
+  const byTeam=new Map(chemistry.map(x=>[x.team_id,x]));
   const band=(n:number)=>n===0?"UNTESTED":n<3?"NEW":n<8?"DEVELOPING":
    n<16?"ESTABLISHED":"VETERAN";
   return {year:auth.year,week:auth.week,worldRevision:Number(auth.revision),
@@ -133,10 +145,11 @@ export async function readTagTeamWorkspace(pool:TransactionPool,who:Scope){
      division:byName.get(personId)?.booking_division??"UNKNOWN"}))
    })),
    teams:teams.map(x=>{
-    const pair=byPair.get(x.members[0]+"|"+x.members[1]);
+    const pair=byTeam.get(x.team_id);
     const matchesTogether=pair?.matches_together??0;
     const titles=reigns.filter(r=>r.team_id===x.team_id);
     return {teamId:x.team_id,name:x.name,formedWeekIndex:x.formed_week_index,
+     canDisband:x.naming_promotion_id===who.promotionId,
      canRename:x.naming_promotion_id===null||
       x.naming_promotion_id===who.promotionId,
      members:x.members.map(personId=>({personId,
@@ -154,6 +167,29 @@ export async function readTagTeamWorkspace(pool:TransactionPool,who:Scope){
    })};
  });
 }
+export async function findTagPair(tx:SqlRows,worldId:string,ids:readonly string[]){
+ const [pair]=await tx.query<{team_id:string;status:string;name:string;naming_promotion_id:string|null}>(`
+  SELECT t.team_id,t.status,t.name,t.naming_promotion_id
+  FROM ppw_tag_teams t JOIN ppw_tag_team_members m USING(world_id,team_id)
+  WHERE t.world_id=$1 AND m.person_id=ANY($2::text[])
+   AND (t.status='DISBANDED' OR m.active)
+  GROUP BY t.team_id,t.status,t.name,t.naming_promotion_id,t.formed_week_index
+  HAVING count(*)=2 AND (SELECT count(*) FROM ppw_tag_team_members allm
+   WHERE allm.world_id=$1 AND allm.team_id=t.team_id AND (t.status='DISBANDED' OR allm.active))=2
+  ORDER BY (t.status='ACTIVE') DESC,t.formed_week_index DESC NULLS LAST,t.team_id LIMIT 1`,
+  [worldId,ids]);
+ return pair;
+}
+
+export async function restoreTagPair(tx:SqlRows,worldId:string,teamId:string,name:string,promotionId:string){
+ await tx.query(`WITH reformed AS (
+  UPDATE ppw_tag_teams SET status='ACTIVE',name=$3,naming_promotion_id=COALESCE(naming_promotion_id,$4)
+  WHERE world_id=$1 AND team_id=$2 AND status='DISBANDED' RETURNING world_id,team_id
+ )
+ UPDATE ppw_tag_team_members m SET active=true FROM reformed r
+ WHERE m.world_id=r.world_id AND m.team_id=r.team_id`,[worldId,teamId,name,promotionId]);
+}
+
 export async function createTagTeam(pool:TransactionPool,input:CreateTagTeam){
  const name=input.name?.trim();
  if(typeof name!=="string"||name.length<2||name.length>70)
@@ -181,34 +217,74 @@ export async function createTagTeam(pool:TransactionPool,input:CreateTagTeam){
     throw new Error("Tag partners must belong to the same division");
    // A pair must have only one active World identity, or the verified tag
    // championship settlement could not select a unique team.
-   const existing=await tx.query<{team_id:string}>([
-    "SELECT t.team_id FROM ppw_tag_teams t JOIN ppw_tag_team_members m",
-    "ON m.world_id=t.world_id AND m.team_id=t.team_id AND m.active",
-    "WHERE t.world_id=$1 AND t.status='ACTIVE'",
-    "AND m.person_id=ANY($2::text[]) GROUP BY t.team_id",
-    "HAVING count(*)=2 AND",
-    "(SELECT count(*) FROM ppw_tag_team_members allm WHERE",
-    "allm.world_id=$1 AND allm.team_id=t.team_id AND allm.active)=2",
-    "LIMIT 1"
-   ].join(" "),[input.worldId,ids]);
-   if(existing.length)throw new Error("This pairing already has an active World tag team");
-   const teamId="tag-"+randomUUID();
-   await tx.query(`INSERT INTO ppw_tag_teams(world_id,team_id,name,status,
-    naming_promotion_id,formed_week_index)
-    VALUES($1,$2,$3,'ACTIVE',$4,$5)`,
-    [input.worldId,teamId,name,input.promotionId,auth.weekIndex]);
-   const inserted=await tx.query<{person_id:string}>(`
-    INSERT INTO ppw_tag_team_members(world_id,team_id,person_id)
-    SELECT $1,$2,unnest($3::text[]) RETURNING person_id`,
-    [input.worldId,teamId,ids]);
-   if(inserted.length!==2)throw new Error("Tag partners not recorded");
+   const existing=await findTagPair(tx,input.worldId,ids);
+   if(existing?.status==="ACTIVE")throw new Error("This pairing already has an active World tag team");
+   const teamId=existing?.team_id??"tag-"+randomUUID();
+   const canName=!existing?.naming_promotion_id||existing.naming_promotion_id===input.promotionId;
+   const teamName=existing&&!canName?existing.name:name;
+   if(existing){
+    await restoreTagPair(tx,input.worldId,teamId,teamName,input.promotionId);
+   }else{
+    await tx.query(`INSERT INTO ppw_tag_teams(world_id,team_id,name,status,naming_promotion_id,formed_week_index)
+     VALUES($1,$2,$3,'ACTIVE',$4,$5)`,[input.worldId,teamId,teamName,input.promotionId,auth.weekIndex]);
+    await tx.query(`INSERT INTO ppw_tag_team_members(world_id,team_id,person_id)
+     SELECT $1,$2,unnest($3::text[])`,[input.worldId,teamId,ids]);
+   }
    await tx.query(`
     INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
-    VALUES($1,$2,$3,'TAG_TEAM_CREATED',
+    VALUES($1,$2,$3,$7,
       jsonb_build_object('teamId',$4::text,'promotionId',$5::text,
        'memberIds',$6::text[]))`,
-    [input.worldId,auth.year,auth.week,teamId,input.promotionId,ids]);
-   return {teamId,name,personIds:ids};
+    [input.worldId,auth.year,auth.week,teamId,input.promotionId,ids,
+     existing?"TAG_TEAM_REFORMED":"TAG_TEAM_CREATED"]);
+   return {teamId,name:teamName,personIds:ids};
+  }
+ });
+}
+
+export type DisbandTagTeam=Scope&{requestId:string;expectedRevision:number;teamId:string};
+export async function disbandTagTeam(pool:TransactionPool,input:DisbandTagTeam){
+ if(!id(input.teamId))throw new Error("Invalid tag team");
+ return applyWorldCommand(pool,{
+  ...input,commandType:"DISBAND_TAG_TEAM",requiresOpenWeek:true,
+  async execute(tx){
+   const auth=await scope(tx,input);
+   const [team]=await tx.query<{members:string[]}>(`
+    SELECT array_agg(m.person_id ORDER BY m.person_id) AS members
+    FROM ppw_tag_teams t JOIN ppw_tag_team_members m USING(world_id,team_id)
+    WHERE t.world_id=$1 AND t.team_id=$2 AND t.status='ACTIVE' AND t.naming_promotion_id=$3
+     AND m.active AND EXISTS (
+      SELECT 1 FROM ppw_contracts c JOIN ppw_people p USING(world_id,person_id)
+      WHERE c.world_id=m.world_id AND c.person_id=m.person_id AND c.promotion_id=$3
+       AND c.status='SIGNED' AND c.start_week_index<=$4 AND c.expires_week_index>=$4 AND p.status='ACTIVE'
+     )
+    HAVING count(*)=2`,[input.worldId,input.teamId,input.promotionId,auth.weekIndex]);
+   if(!team)throw new Error("Only the controlling promotion can disband a team with both partners on its active roster.");
+   const [protectedTeam]=await tx.query<{champion:boolean;tournament:boolean;submitted:boolean}>(`
+    SELECT EXISTS (
+     SELECT 1 FROM ppw_championship_reigns r JOIN ppw_championships c USING(world_id,promotion_id,championship_id)
+     WHERE r.world_id=$1 AND r.team_id=$2 AND r.status='ACTIVE' AND c.status='ACTIVE'
+    ) AS champion, EXISTS (
+     SELECT 1 FROM ppw_tournaments t JOIN ppw_tournament_bouts b USING(world_id,promotion_id,tournament_id)
+     WHERE t.world_id=$1 AND t.status='ACTIVE' AND b.resolved_week_index IS NULL AND $2 IN (b.team_a,b.team_b)
+    ) AS tournament, EXISTS (
+     SELECT 1 FROM ppw_booking_drafts d JOIN ppw_card_slots c ON c.world_id=d.world_id AND c.draft_id=d.draft_id
+     WHERE d.world_id=$1 AND (d.year,d.week)>=($3,$4) AND d.status='SUBMITTED' AND c.kind='MATCH'
+      AND NOT EXISTS (SELECT 1 FROM ppw_completed_shows done WHERE done.world_id=d.world_id AND done.show_id=d.draft_id)
+      AND (c.payload->'sides' @> $5 OR c.payload->'teams' @> $5)
+    ) AS submitted`,[input.worldId,input.teamId,auth.year,auth.week,
+     JSON.stringify([{participants:team.members.map(personId=>({personId}))}])]);
+   if(protectedTeam?.champion)throw new Error("Vacate the team's championship in Championships before disbanding.");
+   if(protectedTeam?.tournament)throw new Error("This team has an active tournament commitment. Resolve it before disbanding.");
+   if(protectedTeam?.submitted)throw new Error("This team is booked on a submitted card. Resolve the booking before disbanding.");
+   await tx.query(`WITH retired AS (
+    UPDATE ppw_tag_teams SET status='DISBANDED' WHERE world_id=$1 AND team_id=$2
+   )
+   UPDATE ppw_tag_team_members SET active=false WHERE world_id=$1 AND team_id=$2`,[input.worldId,input.teamId]);
+   await tx.query(`INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
+    VALUES($1,$2,$3,'TAG_TEAM_DISBANDED',jsonb_build_object('teamId',$4::text,'promotionId',$5::text))`,
+    [input.worldId,auth.year,auth.week,input.teamId,input.promotionId]);
+   return {teamId:input.teamId};
   }
  });
 }

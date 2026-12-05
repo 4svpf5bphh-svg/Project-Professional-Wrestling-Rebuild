@@ -73,7 +73,7 @@ test("draft-only three-person Freebirds Legend arrives once as a free-agent team
    [world,result[0]!.person_ids]));
   assert.equal(contracts[0]?.count,0,
    "A Legend must enter the common free-agent market, never auto-sign");
-  assert.equal(LIVE_LEGENDS.length,129,
+  assert.equal(LIVE_LEGENDS.length,130,
    "The expansion is enabled without auto-granting any contracts");
  }finally{await db.close();}
 });

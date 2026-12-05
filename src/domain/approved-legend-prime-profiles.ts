@@ -5,12 +5,12 @@
  * Obscure moves were checked against documented career references: WWE
  * profiles for Mildred Burke and Wendi Richter; Cagematch for Devil Masami.
  */
-import type {PrimeLegend} from "./legends-catalogue.js";
+import type {PrimeWrestlerLegend} from "./legends-catalogue.js";
 import type {LegendDivision} from "./legends-catalogue.js";
 
 type IdentityRow=readonly [
- string,number,PrimeLegend["style"],PrimeLegend["gimmickId"],
- PrimeLegend["alignment"],string,string,
+ string,number,PrimeWrestlerLegend["style"],PrimeWrestlerLegend["gimmickId"],
+ PrimeWrestlerLegend["alignment"],string,string,
  number,number,number,number,number
 ];
 const DATA:readonly IdentityRow[]=[
@@ -108,7 +108,7 @@ const DATA:readonly IdentityRow[]=[
  ["Earthquake",34,"POWERHOUSE","BULLY","HEEL","Avalanche","Earthquake Splash",87,91,77,84,94],
  ["Typhoon",35,"POWERHOUSE","BULLY","HEEL","Tidal Wave","Avalanche",82,87,72,80,90],
 ];
-const byName=new Map<string,Omit<PrimeLegend,"division">>(
+const byName=new Map<string,Omit<PrimeWrestlerLegend,"division">>(
  DATA.map(row=>[row[0],{
  name:row[0],age:row[1],style:row[2],gimmickId:row[3],
  alignment:row[4],signature:row[5],finisher:row[6],
@@ -117,8 +117,8 @@ const byName=new Map<string,Omit<PrimeLegend,"division">>(
  stamina:row[2]==="POWERHOUSE"?78:row[2]==="HIGH_FLYER"?92:85,
  safety:row[2]==="BRAWLER"?75:row[2]==="HIGH_FLYER"?82:88
  }]));
-export const APPROVED_LEGEND_PRIME_PROFILES:ReadonlyMap<string,Omit<PrimeLegend,"division">>=byName;
-export function approvedPrimeLegend(name:string,division:LegendDivision):PrimeLegend {
+export const APPROVED_LEGEND_PRIME_PROFILES:ReadonlyMap<string,Omit<PrimeWrestlerLegend,"division">>=byName;
+export function approvedPrimeLegend(name:string,division:LegendDivision):PrimeWrestlerLegend {
  const p=byName.get(name);
  if(!p)throw new Error("No reviewed prime-era profile for "+name);
  return {...p,division};

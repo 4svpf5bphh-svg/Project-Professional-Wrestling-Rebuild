@@ -107,7 +107,11 @@ export async function resolveCanonicalShow(
    const fatigue=(physical?.fatigue??0)+(audible?.extraFatigue??0)+
     (beat&&!beat.held?(beat.beat==="BEATDOWN"?.6:.2):0);
    const wear=physical?.wear??0;
-   facts[index]!.actualMinutes+=audible?.extraMinutes??0;
+   const fact=facts[index]!;
+   if(audible?.extraMinutes){
+    fact.actualMinutes+=audible.extraMinutes;
+    fact.ratingStars=completed.rateMatch(index,fact.actualMinutes);
+   }
    if(!fatigue&&!wear)continue;
    for(const wrestler of bout.multi?.result.members??bout.tag?.result.members??bout.consequencesPreview?.performers??[]){
     wrestler.after.fatigue=Math.max(0,Math.min(100,Math.round((wrestler.after.fatigue+fatigue)*10)/10));
@@ -169,7 +173,6 @@ export async function resolveCanonicalShow(
    // A genuine recorded audience reaction changes performer overness in the
    // same transaction, AFTER the original career simulation. No fame/momentum
    // rules are replaced, and an absent promo target never receives credit.
-   const matchStars=completed.ratings;
    const matchLayout=new Map(projection.projections.map(x=>[
     x.slotId,x.multi?.layout??x.tag?.layout??null] as const));
    const changeSet=deriveCertifiedOvernessChanges(
@@ -183,7 +186,7 @@ export async function resolveCanonicalShow(
         [projectionMatch.personIds[0]!]:
        m.actualWinnerSide==="B"?[projectionMatch.personIds[1]!]:[]);
      return {slotId:m.matchId,personIds:people,
-      crowdResponse:m.crowdResponse,ratingStars:matchStars.get(m.matchId)??0,
+      crowdResponse:m.crowdResponse,ratingStars:factsByMatch.get(m.matchId)!.ratingStars,
       audienceReaction:m.audienceReaction,
       supportedUnderdogIds:m.audienceReaction?.supportedUnderdogIds,
       ...(winners.length?{winnerIds:winners}:{})};

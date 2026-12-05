@@ -2,11 +2,11 @@
  * No extra bottom navigation. Only the controlling player can sign staff.
  */
 import type {readStaffWorkspace} from "../db/staff-workspace.js";
-import type {StaffConsultation} from "../domain/staff-consultation.js";
+import type {ConsultationItem,StaffConsultation} from "../domain/staff-consultation.js";
 import {STAFF_ROLES,type StaffRole} from "../domain/world-staff.js";
 import {GORILLA_POLICIES,type GorillaPolicy} from "../domain/gorilla-position.js";
 import {staffMeetingDialogue,staffRecommendationVoice} from "./staff-meeting-voice.js";
-import {STAFF_PURPOSE} from "../domain/staff-meeting-brief.js";
+import {STAFF_PURPOSE,type StaffMeetingTarget} from "../domain/staff-meeting-brief.js";
 import {staffOfficeThemeClass} from "../domain/staff-office-themes.js";
 import {managementContractHorizon} from "../domain/backstage-management-context.js";
 import "./staff-office-themes.css";
@@ -41,16 +41,25 @@ const roles=(role:StaffRole)=>role==="SCOUT"?"Talent Scout":
  role.replaceAll("_"," ").toLowerCase()
  .replace(/(^|\s)\S/g,c=>c.toUpperCase());
 const weekdays=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
-export function mountStaffDesk(root:HTMLElement,port:StaffPort){
+type StaffPane="MEETINGS"|"TEAM"|"MARKET"|"GORILLA"|"DELEGATION";
+const urgencyRank={ACTION:0,WATCH:1,CLEAR:2};
+const agendaLabels={ACTION:"Needs attention",WATCH:"Worth a look",CLEAR:"Routine"};
+export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:StaffPane="MEETINGS"){
  let view:StaffView|null=null,loading=false,saving=false,error="",notice="";
  let fallback=false,logistics=false,autoRenew=false;
  let gorillaPolicy:GorillaPolicy="STICK_TO_CARD";
  let days=new Set<number>(),venues=new Set<string>(),requestId="";
  let department:StaffRole="ROAD_AGENT",termWeeks:52|104=52;
  let confirming="",renewing="";
- let pane:"MEETINGS"|"TEAM"|"MARKET"="MEETINGS";
+ let pane=initialPane;
+ let meetingElement:HTMLElement|undefined;
+ let consultation:StaffConsultation|undefined,consulting=false,consultError="";
+ const openedMeetingRows=new Set<string>();
  const offers=new Map<string,number>();
  const hydrate=(v:StaffView)=>{
+  if(view&&(view.year!==v.year||view.week!==v.week||view.worldRevision!==v.worldRevision)){
+   consultation=undefined;consultError="";
+  }
   view=v;fallback=v.allowUnfinishedFallback;logistics=v.allowLogisticsFallback;
   gorillaPolicy=v.gorillaPolicy??"STICK_TO_CARD";
   autoRenew=v.autoRenewSameTerms;days=new Set(v.permittedDays);
@@ -128,13 +137,23 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
  function render(){
   root.classList.add("ppw-editor","ppw-staff");
   root.dataset.staffOfficeTheme=staffOfficeThemeClass(view?.staffOfficeTheme);
+  rememberMeetingRows();
   root.replaceChildren();
+  meetingElement=undefined;
   const header=el("header","ppw-staff-head");
   if(port.back)header.append(button("← Back",()=>port.back?.()));
-  const brand=el("div","ppw-v22-office-brand ppw-v22-staff-brand");brand.append(el("span","ppw-staff-kicker","PPW / MANAGEMENT DEPARTMENT"));const wordmark=el("div","ppw-v22-office-wordmark");const emblem=el("span","ppw-v22-office-emblem","▤");emblem.setAttribute("aria-hidden","true");wordmark.append(emblem,el("h1","","Staff Office"));brand.append(wordmark,el("p","ppw-staff-muted","Your team. Their expertise. Your final call."));header.append(brand);
+  const brand=el("div","ppw-v22-office-brand ppw-v22-staff-brand");
+  const wordmark=el("div","ppw-v22-office-wordmark");
+  const emblem=el("span","ppw-v22-office-emblem","▤");
+  emblem.setAttribute("aria-hidden","true");
+  wordmark.append(emblem,el("h1","","Staff Office"));
+  brand.append(wordmark);header.append(brand);
   root.append(header);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
-  if(notice)root.append(el("p","ppw-alert ppw-success",notice));
+  if(notice){
+   const feedback=el("p","ppw-alert ppw-success",notice);
+   feedback.setAttribute("role","status");root.append(feedback);
+  }
   if(!view){if(!loading)root.append(button("Retry",()=>void refresh()));return;}
   if(!view.canEdit)root.append(el("p","ppw-staff-lock",
    "The booking deadline has passed. Staff contracts can be reviewed but not changed until the next week."));
@@ -151,173 +170,26 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
   overview.append(cards);
 
   root.append(overview);
-  const nav=el("nav","ppw-staff-nav");
+  const nav=el("nav","ppw-staff-nav ppw-staff-workspaces");
   nav.setAttribute("aria-label","Staff Office sections");
-  for(const [key,label] of [
-   ["MEETINGS","Meetings"],["TEAM","My Staff"],["MARKET","Staff Market"]
-  ] as const){
-   const tab=button(label,()=>{pane=key;render();});
-   tab.setAttribute("aria-current",pane===key?"page":"false");
+  const sections:readonly (readonly [StaffPane,string])[]=[
+   ["MEETINGS","Staff Meeting"],["TEAM","My Staff"],["MARKET","Staff Market"],
+   ["GORILLA","Gorilla Position"],["DELEGATION","Delegation"]
+  ];
+  for(const [key,label] of sections){
+   if(key==="GORILLA"&&!port.saveGorilla&&!port.openGorilla)continue;
+   const tab=button(label,()=>selectPane(key));
+   tab.dataset.staffPane=key;
+   if(pane===key)tab.setAttribute("aria-current","page");
    nav.append(tab);
   }
   root.append(nav);
-  if(port.openGorilla){const link=button("Gorilla Position",()=>port.openGorilla?.());link.classList.add("ppw-v22-office-link");link.append(el("small","","Pre-show match contingencies"));root.append(link);}
-  const meeting=el("section","ppw-staff-panel ppw-staff-meetings");
-  meeting.append(el("span","ppw-staff-kicker","STAFF MEETING"),
-   el("h2","","Around the table"),
-   el("p","ppw-staff-muted",
-    "What your hired specialists know, what they actually change and where you make the final call."));
-  if(port.consult&&view.canEdit&&view.meetings?.some(m=>m.staffName)){
-   const panel=el("section","ppw-staff-panel ppw-staff-consultation"),content=el("div","");
-   panel.append(el("strong","","Consult the team"),
-    el("p","ppw-staff-muted","One optional consultation each game week, within the shared AI allowance. Existing reports and decisions remain authoritative."));
-   const control=button("Ask staff for their views",()=>{
-    if(control.disabled)return;
-    control.disabled=true;content.replaceChildren(el("p","ppw-staff-muted","Consulting your staff…"));
-    void port.consult!().then(response=>{
-     if(!content.isConnected)return;
-     content.replaceChildren();
-     if(response.revision!==view?.worldRevision){
-      content.append(el("p","ppw-staff-muted","The office has changed. Use the current reports."));return;
-     }
-     const items=response.items.filter(i=>!i.mailId);
-     for(const item of items){
-      const note=el("article","ppw-staff-consultation-note");
-      note.append(el("strong","",item.staffName+" · "+roles(item.role)),
-       el("p","ppw-staff-meeting-recommendation",item.suggestion),
-       el("small","ppw-staff-consultation-reason",item.opinion));
-      const action=item.target==="contracts"?port.openContracts:
-       item.target==="roster"?port.openRoster:item.target==="programmes"?port.openProgrammes:
-       item.target==="gorilla"?port.openGorilla:item.target==="market"?port.openMarket:undefined;
-      const labels={contracts:"Review contracts",roster:"Review roster",programmes:"Review programmes",
-       gorilla:"Open Gorilla Position",market:"Browse Talent Market",staff:"Review staff"};
-      if(action&&item.target)note.append(button(labels[item.target],()=>action()));
-      content.append(note);
-     }
-     if(!items.length)content.append(el("p","ppw-staff-muted",response.status==="PENDING"?
-      "The weekly consultation is already claimed. Your ordinary reports remain available.":
-      "No additional verified advice is available. Use the existing reports below."));
-     if(response.items.some(i=>i.mailId))content.append(el("p","ppw-staff-muted",
-      "Your unresolved staff disagreement also has consultation views in Backstage."));
-    }).catch(()=>{if(content.isConnected)content.replaceChildren(el("p","ppw-staff-muted",
-     "Consultation unavailable. Your ordinary staff advice remains below."));})
-     .finally(()=>{if(control.isConnected)control.disabled=false;});
-   });
-   panel.append(control,content);meeting.append(panel);
+  if(pane==="MEETINGS"){
+   meetingElement=renderMeeting(view);
+   root.append(meetingElement);
+   return;
   }
-  const attendees=el("div","ppw-staff-meeting-grid");
-  for(const shared of view.managementCases??(view.managementCase?[view.managementCase]:[])){
-   const followUp=el("article","ppw-staff-meeting-brief");
-   const briefs=(view.managementBriefs??view.meetings).filter(brief=>
-    brief.staffName&&brief.conversationId===shared.conversationId);
-   const needsReply=shared.requestStatus==="PENDING"&&!shared.renewalArranged&&!shared.renewalPending;
-   const needsAttention=needsReply||briefs.some(brief=>brief.urgency==="ACTION");
-   followUp.append(el("strong","",shared.personName),
-    el("small","ppw-staff-muted",needsAttention?"Needs attention":"Still open"),
-    el("p","",shared.renewalArranged?(shared.nextShowCovered?
-     "Signed terms cover the next planned event.":"Follow-on terms signed."):
-     shared.renewalPending?"Renewal offer awaiting a decision.":managementContractHorizon(shared.context)));
-   for(const brief of briefs){
-    followUp.append(el("p","ppw-staff-dialogue",brief.staffName+" · "+brief.message),
-     el("p","ppw-staff-meeting-recommendation",brief.nextStep));
-   }
-   if(port.openBackstage)followUp.append(button("Open conversation",
-    ()=>port.openBackstage?.(shared.personId,shared.conversationId)));
-   if(shared.kind==="CONTRACT"&&port.openContracts)followUp.append(button("Review contract",
-    ()=>port.openContracts?.(shared.personId)));
-   if(port.openProgrammes&&shared.context.programmeId)followUp.append(button("Review programme",
-    ()=>port.openProgrammes?.(shared.context.programmeId!)));
-   meeting.append(followUp);
-  }
-  if(view.financialAdvice){
-   const finance=el("details","ppw-staff-meeting-brief");
-   finance.append(el("summary","","Financial adviser"),
-    el("p","",view.financialAdvice.summary),
-    el("p","",view.financialAdvice.operatingRoom<0?
-     "Before adding a weekly guarantee, compare an existing roster booking or reserve a smaller package for the dates you actually need.":
-     "Set aside the next venue and production costs before agreeing a signing bonus. Compare a short deal with a full renewal."));
-   if(port.openBusiness)finance.append(button("Review spending policy",()=>port.openBusiness?.()));
-   meeting.append(finance);
-  }
-  // Put genuinely urgent staffed decisions first; vacancies stay last.
-  // Pure sorting, no extra World query or editor state change.
-  const urgencyRank={ACTION:0,WATCH:1,CLEAR:2} as const;
-  const orderedBriefs=[...(view.meetings??[])].sort((a,b)=>
-   (a.staffName?urgencyRank[a.urgency]:3)-
-   (b.staffName?urgencyRank[b.urgency]:3));
-  for(const brief of orderedBriefs){
-   const slot=el("details","ppw-staff-meeting-brief");
-   const lead=el("summary","");
-   const caption=el("div","");
-   const remit=STAFF_PURPOSE[brief.role];
-   caption.append(el("span","ppw-staff-kicker",roles(brief.role)),
-    el("strong","",brief.staffName??"Vacant · no specialist employed"));
-   lead.append(caption);slot.append(lead);
-   slot.append(el("p","ppw-staff-meeting-context",remit.responsibility+" — "+remit.effect));
-   if(brief.staffName&&brief.conversationId){
-    slot.append(el("p","ppw-staff-muted","See the connected conversation above."));
-   }else if(brief.staffName){
-    slot.append(el("p","ppw-staff-dialogue",
-     staffMeetingDialogue({role:brief.role,staffName:brief.staffName,
-      personality:brief.personality,message:brief.message})));
-    if(brief.nextStep)slot.append(el("p","ppw-staff-meeting-recommendation",
-     staffRecommendationVoice({role:brief.role,personality:brief.personality,
-      urgency:brief.urgency,nextStep:brief.nextStep,
-      specialism:brief.specialism})));
-    if(brief.specialism)slot.append(el("small","ppw-staff-meeting-specialism",
-     "Specialism: "+brief.specialism));
-   }else{
-    // The house office knows basic facts but is not a substitute for a
-    // hired specialist. Don't invent a staff voice or suggest they acted.
-    slot.append(el("p","ppw-staff-dialogue",
-     "No specialist has been hired for this department."));
-   }
-   slot.append(el("small","ppw-staff-meeting-boundary",remit.boundary));
-   // Keep standing permissions visible without repeating the report.
-   if(brief.role==="TALENT_MANAGER"&&brief.staffName)
-    slot.append(el("small","ppw-staff-meeting-policy",
-     "Same-terms renewal delegation: "+(view.autoRenewSameTerms?"enabled":"disabled")));
-   if(brief.role==="ROAD_AGENT"&&brief.staffName)
-    slot.append(el("small","ppw-staff-meeting-policy",
-     "Standing Gorilla policy: "+gorillaPolicy.replaceAll("_"," ").toLowerCase()));
-   if(brief.role==="SCOUT"&&brief.staffName&&view.scoutReport?.length){
-    for(const prospect of view.scoutReport){
-     const item=el("div","ppw-staff-scout-pick");
-     item.append(el("strong","",prospect.name),
-      el("small","",prospect.observation));
-     if(prospect.bookingNote)item.append(el("small","",prospect.bookingNote));
-     if(port.openProspect){
-      const open=button("View profile",()=>port.openProspect?.(prospect.personId));
-      open.setAttribute("aria-label","View "+prospect.name+"'s profile");
-      item.append(open);
-     }
-     slot.append(item);
-    }
-    if(port.openMarket)slot.append(button("Browse Talent Market",()=>port.openMarket?.()));
-   }
-   if(brief.staffName)slot.append(el("small","ppw-staff-voice",
-    "— "+brief.staffName+" · "+roles(brief.role)));
-   if(!brief.staffName)slot.append(button("Browse staff for this role",()=>{
-    department=brief.role;pane="MARKET";render();
-   }));
-   if(brief.staffName&&brief.target==="contracts"&&port.openContracts)
-    slot.append(button("Review contracts",()=>port.openContracts?.()));
-   if(brief.staffName&&brief.target==="roster"&&port.openRoster)
-    slot.append(button("Review roster",()=>port.openRoster?.()));
-   if(brief.staffName&&brief.target==="programmes"&&port.openProgrammes)
-    slot.append(button("Review programmes",()=>port.openProgrammes?.()));
-   if(brief.staffName&&brief.target==="gorilla"&&port.openGorilla)
-    slot.append(button("Open Gorilla Position",()=>port.openGorilla?.()));
-   attendees.append(slot);
-  }
-  const allDepartments=document.createElement("details");
-  allDepartments.className="ppw-staff-full-meeting";
-  const fullSummary=document.createElement("summary");
-  fullSummary.textContent="Full staff meeting · "+STAFF_ROLES.length+" departments";
-  allDepartments.append(fullSummary,attendees);
-  meeting.append(allDepartments);
-  if(pane==="MEETINGS")root.append(meeting);
-  if(port.saveGorilla){
+  if(pane==="GORILLA"){
    const gorilla=el("section","ppw-staff-panel ppw-gorilla-policy");
    gorilla.append(el("span","ppw-staff-kicker","GORILLA POSITION"),
     el("h2","","Showtime instructions"),
@@ -331,18 +203,20 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
     FOLLOW_THE_CROWD:"Follow the crowd",PROTECT_KEY_PLANS:"Protect key plans"};
    for(const policy of GORILLA_POLICIES){
     const control=button(names[policy],()=>{gorillaPolicy=policy;render();},
-     !view.canEdit||saving);
+     !view.canEdit||saving||!port.saveGorilla);
     control.setAttribute("aria-pressed",String(gorillaPolicy===policy));
     choices.append(control);
    }
-   gorilla.append(choices,button("Save Gorilla instructions",
-    ()=>void saveGorilla(),!view.canEdit||saving));
-   if(port.openGorilla)gorilla.append(button("Prepare individual match contingencies →",
+   const actions=el("div","ppw-staff-actions");
+   if(port.saveGorilla)actions.append(button("Save Gorilla instructions",()=>void saveGorilla(),!view.canEdit||saving,"primary"));
+   if(port.openGorilla)actions.append(button("Prepare individual match contingencies →",
     ()=>port.openGorilla?.(),saving));
+   gorilla.append(choices,actions);
    if(!view.employees.some(e=>e.role==="ROAD_AGENT"))
     gorilla.append(el("p","ppw-staff-muted",
      "Basic house cover protects the script. Hire a Road Agent to delegate competent on-air adaptations."));
-   if(pane==="MEETINGS")root.append(gorilla);
+   root.append(gorilla);
+   return;
   }
   const team=el("section","ppw-staff-panel ppw-staff-team");
   team.append(el("span","ppw-staff-kicker","YOUR BACKSTAGE CREW"),
@@ -358,17 +232,14 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
    const detail=el("div","ppw-staff-role-info");
    detail.append(el("small","",roles(role).toUpperCase()),
     el("strong","",member?.name??"Position vacant"),
-    el("span","",member?
-     member.personality+" · "+member.specialism+" · "+money(member.weeklySalary)+"/wk":
+    el("span","",member?member.personality+" · "+member.specialism:
      "Basic cover · no weekly staff wage"));
-   if(member)detail.append(el("span","",
-    "CRAFT "+member.craft+"  ·  PEOPLE "+member.people+
-    "  ·  RELIABILITY "+member.reliability+
-    "  ·  MORALE "+member.morale+"/100  ·  "+member.weeksRemaining+" weeks left"));
-   if(member)detail.append(el("span","",
-    member.weeksRemaining+" weeks remaining · "+
-    money(member.weeklySalary)+" per week · "+
-    money(member.buyoutCost)+" buyout"));
+   if(member)detail.append(
+    staffAttributes([["Craft",member.craft],["People",member.people],
+     ["Reliability",member.reliability],["Morale",member.morale]]),
+    el("span","","Expires Y"+(Math.floor(member.expiresWeekIndex/52)+1)+" · W"+(member.expiresWeekIndex%52+1)+
+     " ("+member.weeksRemaining+" weeks left)"),
+    el("span","",money(member.weeklySalary)+" per week · "+money(member.buyoutCost)+" buyout"));
    item.append(detail);
    if(member){
     const actions=el("div","ppw-staff-actions");
@@ -398,7 +269,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
    teamRows.append(item);
   }
   team.append(teamRows);
-  if(pane==="TEAM")root.append(team);
+  if(pane==="TEAM"){root.append(team);return;}
   const market=el("section","ppw-staff-panel ppw-staff-market");
   market.id="ppw-staff-market";
   market.append(el("span","ppw-staff-kicker","SHARED WORLD TALENT"),
@@ -455,7 +326,8 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
      (view.staffOffers??[]).some(b=>b.role===department&&b.status==="PENDING"),"primary"));
    card.append(identity,staffDossier(candidate),controls);candidates.append(card);
   }
-  market.append(candidates);if(pane==="MARKET")root.append(market);
+  market.append(candidates);
+  if(pane==="MARKET"){root.append(market);return;}
   const continuity=el("section","ppw-staff-panel");
   continuity.append(el("h2","","Show cover and delegation"),
    toggle("Emergency cover for an unfinished show",
@@ -484,7 +356,269 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
    "This week's scheduling instructions are already frozen."));
   continuity.append(button(saving?"Saving…":"Save staff instructions",()=>void save(),
    !view.canEdit||saving||loading));
-  if(pane==="MEETINGS")root.append(continuity);
+  root.append(continuity);
+ }
+ function selectPane(next:StaffPane){
+  pane=next;render();
+  root.querySelector<HTMLElement>(`[data-staff-pane="${next}"]`)?.focus({preventScroll:true});
+ }
+ function rememberMeetingRows(){
+  if(!meetingElement?.isConnected)return;
+  openedMeetingRows.clear();
+  for(const row of meetingElement.querySelectorAll<HTMLDetailsElement>("[data-meeting-row][open]"))
+   openedMeetingRows.add(row.dataset.meetingRow!);
+ }
+ function updateMeeting(){
+  if(!view||!meetingElement?.isConnected)return;
+  const active=document.activeElement;
+  const focused=active instanceof HTMLElement&&active.matches("[data-consult-control]");
+  rememberMeetingRows();
+  const next=renderMeeting(view);
+  meetingElement.replaceWith(next);meetingElement=next;
+  if(focused)next.querySelector<HTMLElement>("[data-consult-control]")?.focus({preventScroll:true});
+  else if(active instanceof HTMLElement){
+   const key=active.closest<HTMLDetailsElement>("[data-meeting-row]")?.dataset.meetingRow;
+   if(key)[...next.querySelectorAll<HTMLDetailsElement>("[data-meeting-row]")]
+    .find(row=>row.dataset.meetingRow===key)?.querySelector("summary")?.focus({preventScroll:true});
+  }
+ }
+ async function askStaff(){
+  if(!port.consult||!view?.canEdit||consulting)return;
+  consulting=true;consultError="";
+  try{
+   const response=await port.consult();
+   if(response.revision===view.worldRevision&&response.year===view.year&&response.week===view.week)
+    consultation=response;
+   else consultError="The office has changed. Reopen Staff Office for the latest advice.";
+  }catch{consultError="Consultation unavailable. Your meeting notes are still available.";}
+  finally{consulting=false;updateMeeting();}
+ }
+ function appendMeetingAction(row:HTMLElement,target:StaffMeetingTarget){
+  const actions={
+   contracts:["Review contracts",port.openContracts],
+   roster:["Review roster",port.openRoster],
+   programmes:["Review programmes",port.openProgrammes],
+   gorilla:["Open Gorilla Position",port.openGorilla],
+   market:["Browse Talent Market",port.openMarket],
+   staff:["Review staff",()=>selectPane("TEAM")]
+  } as const;
+  const [label,action]=actions[target];
+  if(action)row.append(button(label,()=>action()));
+ }
+ function appendConsultation(row:HTMLElement,item:ConsultationItem|undefined,nextStep:string){
+  if(!item)return;
+  const opinion=el("div","ppw-staff-consultation-note");
+  opinion.append(el("strong","","View from "+item.staffName));
+  if(item.suggestion!==nextStep)opinion.append(el("p","ppw-staff-meeting-recommendation",item.suggestion));
+  opinion.append(el("p","ppw-staff-consultation-reason",item.opinion));
+  row.append(opinion);
+ }
+ function renderMeeting(office:StaffView){
+  const meeting=el("section","ppw-staff-panel ppw-staff-meetings");
+  meeting.append(el("h2","","Staff Meeting"),
+   el("p","ppw-staff-muted",`Year ${office.year} · Week ${office.week}`));
+  const agenda=el("div","ppw-staff-meeting-agenda");
+  const departments=el("div","ppw-staff-meeting-grid");
+  const cases=office.managementCases??(office.managementCase?[office.managementCase]:[]);
+  const groupedBriefs=office.managementBriefs??office.meetings??[];
+  const briefs=office.meetings??[];
+  const views=new Map((consultation?.items??[]).filter(item=>!item.mailId).map(item=>[item.role,item]));
+  const caseRows=new Map<string,HTMLDetailsElement>();
+  const rowFor=(key:string)=>{
+   const row=document.createElement("details");
+   row.className="ppw-staff-meeting-brief";
+   row.dataset.meetingRow=key;
+   row.open=openedMeetingRows.has(key);
+   return row;
+  };
+  const agendaItems:{row:HTMLElement;priority:number}[]=[];
+  const subjects={FEATURED_PROGRAMME:"Featured programme",FATIGUE:"Roster fatigue"};
+  type AgendaSubject=keyof typeof subjects;
+  const subjectRows=new Map<AgendaSubject,{row:HTMLElement;priority:number}[]>();
+  let urgent=false;
+  for(const shared of cases){
+   const followUp=rowFor("case:"+shared.conversationId);
+   followUp.classList.add("ppw-staff-agenda-item");
+   caseRows.set(shared.conversationId,followUp);
+   const contributing=groupedBriefs.filter(brief=>brief.staffName&&brief.conversationId===shared.conversationId);
+   const needsReply=shared.requestStatus==="PENDING"&&!shared.renewalArranged&&!shared.renewalPending;
+   const needsAttention=needsReply||contributing.some(brief=>brief.urgency==="ACTION");
+   urgent ||= needsAttention;
+   const summary=el("summary","ppw-staff-case-status");
+   const caption=el("div","");
+   caption.append(el("strong","",shared.personName),
+    el("small","ppw-staff-muted",needsAttention?"Needs attention":"Still open"));
+   if(contributing.length)caption.append(el("small","ppw-staff-meeting-byline",
+    contributing.map(brief=>brief.staffName).join(" · ")));
+   summary.append(caption);followUp.append(summary,
+    el("p","",shared.renewalArranged?(shared.nextShowCovered?
+     "Signed terms cover the next planned event.":"Follow-on terms signed."):
+     shared.renewalPending?"Renewal offer awaiting a decision.":managementContractHorizon(shared.context)));
+   for(const brief of contributing){
+    const evidence=el("div","ppw-staff-case-evidence");
+    evidence.append(el("strong","",brief.staffName??""),
+     el("p","ppw-staff-dialogue",brief.message),
+     el("p","ppw-staff-meeting-recommendation",brief.nextStep));
+    const primary=briefs.find(item=>item.staffName===brief.staffName&&item.conversationId===shared.conversationId);
+    if(primary)appendConsultation(evidence,views.get(primary.role),brief.nextStep);
+    followUp.append(evidence);
+   }
+   const actions=el("div","ppw-staff-actions");
+   if(port.openBackstage)actions.append(button("Open conversation",
+    ()=>port.openBackstage?.(shared.personId,shared.conversationId)));
+   if(shared.kind==="CONTRACT"&&port.openContracts)actions.append(button("Review contract",
+    ()=>port.openContracts?.(shared.personId)));
+   const programmeId=shared.context.programmeId;
+   if(port.openProgrammes&&programmeId)actions.append(button("Review programme",
+    ()=>port.openProgrammes?.(programmeId)));
+   if(contributing.some(brief=>brief.target==="gorilla"))appendMeetingAction(actions,"gorilla");
+   followUp.append(actions);
+   agendaItems.push({row:followUp,priority:needsAttention?0:1});
+  }
+  if(office.financialAdvice){
+   const finance=rowFor("finances");
+   const shortfall=office.financialAdvice.operatingRoom<0;
+   finance.append(el("summary","","Financial adviser · Spending room"),
+    el("p","",office.financialAdvice.summary),
+    el("p","",shortfall?
+     "Before adding a weekly guarantee, compare an existing roster booking or reserve a smaller package for the dates you actually need.":
+     "Set aside the next venue and production costs before agreeing a signing bonus. Compare a short deal with a full renewal."),
+    el("small","ppw-staff-meeting-boundary","Office budget guidance"));
+   if(port.openBusiness)finance.append(button("Review spending policy",()=>port.openBusiness?.()));
+   urgent ||= shortfall;
+   agendaItems.push({row:finance,priority:shortfall?0:2});
+  }
+  for(const brief of briefs){
+   const slot=rowFor("department:"+brief.role);
+   const heading=el("summary","");
+   const caption=el("div","");
+   const remit=STAFF_PURPOSE[brief.role];
+   const shared=brief.conversationId?caseRows.get(brief.conversationId):undefined;
+   const priority=brief.staffName&&!shared?urgencyRank[brief.urgency]:undefined;
+   const onAgenda=priority!==undefined&&priority<2;
+   caption.append(el("span","ppw-staff-kicker",roles(brief.role)),
+    el("strong","",brief.staffName??"Vacant · no specialist employed"));
+   const dialogue=brief.staffName?staffMeetingDialogue({role:brief.role,staffName:brief.staffName,
+    personality:brief.personality,message:brief.message}):"";
+   if(onAgenda)caption.append(el("small","ppw-staff-meeting-byline",agendaLabels[brief.urgency]),
+    el("span","ppw-staff-agenda-headline",dialogue));
+   heading.append(caption);slot.append(heading,
+    el("p","ppw-staff-meeting-context",remit.responsibility+" — "+remit.effect));
+   if(brief.staffName&&shared){
+    slot.append(button("Open shared agenda item",()=>{
+     shared.open=true;shared.querySelector("summary")?.focus();
+    }));
+   }else if(brief.staffName){
+    if(!onAgenda)slot.append(el("p","ppw-staff-dialogue",dialogue));
+    if(brief.nextStep)slot.append(el("p","ppw-staff-meeting-recommendation",
+     staffRecommendationVoice({role:brief.role,personality:brief.personality,
+      urgency:brief.urgency,nextStep:brief.nextStep,specialism:brief.specialism})));
+    appendConsultation(slot,views.get(brief.role),brief.nextStep);
+   }else{
+    slot.append(el("p","ppw-staff-dialogue","No specialist has been hired for this department."));
+   }
+   if(brief.specialism)slot.append(el("small","ppw-staff-meeting-specialism","Specialism: "+brief.specialism));
+   slot.append(el("small","ppw-staff-meeting-boundary",remit.boundary));
+   if(brief.role==="TALENT_MANAGER"&&brief.staffName)
+    slot.append(el("small","ppw-staff-meeting-policy",
+     "Same-terms renewal delegation: "+(office.autoRenewSameTerms?"enabled":"disabled")));
+   if(brief.role==="ROAD_AGENT"&&brief.staffName)
+    slot.append(el("small","ppw-staff-meeting-policy",
+     "Standing Gorilla policy: "+gorillaPolicy.replaceAll("_"," ").toLowerCase()));
+   if(brief.role==="SCOUT"&&brief.staffName&&office.scoutReport?.length){
+    for(const prospect of office.scoutReport){
+     const item=el("div","ppw-staff-scout-pick");
+     item.append(el("strong","",prospect.name),el("small","",prospect.observation));
+     if(prospect.bookingNote)item.append(el("small","",prospect.bookingNote));
+     if(port.openProspect){
+      const open=button("View profile",()=>port.openProspect?.(prospect.personId));
+      open.setAttribute("aria-label","View "+prospect.name+"'s profile");item.append(open);
+     }
+     slot.append(item);
+    }
+    if(port.openMarket&&brief.target!=="market")appendMeetingAction(slot,"market");
+   }
+   if(brief.staffName){
+    slot.append(el("small","ppw-staff-voice","— "+brief.staffName+" · "+roles(brief.role)));
+    if(!shared)appendMeetingAction(slot,brief.target);
+   }else slot.append(button("Browse staff for this role",()=>{
+    department=brief.role;selectPane("MARKET");
+   }));
+   if(onAgenda){
+    urgent ||= priority===0;
+    if(brief.agendaSubject){
+     const siblings=subjectRows.get(brief.agendaSubject)??[];
+     siblings.push({row:slot,priority});subjectRows.set(brief.agendaSubject,siblings);
+    }else agendaItems.push({row:slot,priority});
+   }else departments.append(slot);
+  }
+  for(const [subject,siblings] of subjectRows){
+   if(siblings.length===1){agendaItems.push(siblings[0]!);continue;}
+   siblings.sort((a,b)=>a.priority-b.priority);
+   const group=rowFor("subject:"+subject);
+   const caption=el("div","");
+   caption.append(el("strong","",subjects[subject]),el("small","ppw-staff-meeting-byline",
+    siblings.map(item=>item.row.querySelector("summary strong")?.textContent).join(" · ")));
+   const summary=el("summary","");summary.append(caption);
+   group.append(summary);
+   const departments=el("div","ppw-staff-meeting-agenda");
+   departments.append(...siblings.map(item=>item.row));group.append(departments);
+   agendaItems.push({row:group,priority:siblings[0]!.priority});
+  }
+  agenda.append(el("h3","","Weekly agenda"));
+  if(!urgent)agenda.append(el("p","ppw-staff-muted","No urgent decisions this week."));
+  for(const item of agendaItems.sort((a,b)=>a.priority-b.priority))agenda.append(item.row);
+  meeting.append(agenda);
+  if(port.consult&&office.canEdit&&briefs.some(brief=>brief.staffName)){
+   const discussion=el("div","ppw-staff-consultation");
+   const status=el("p","ppw-staff-muted");
+   status.setAttribute("role","status");
+   if(consulting)status.textContent="Consulting your staff…";
+   else if(consultError)status.textContent=consultError;
+   else if(consultation?.status==="PENDING")status.textContent="The weekly consultation is in progress.";
+   else if(consultation?.status==="UNAVAILABLE")status.textContent="Staff views are unavailable. Your meeting notes are still available.";
+   else if(consultation?.items.some(item=>item.mailId))
+    status.textContent="The staff disagreement in Backstage also has consultation views.";
+   else if(views.size)status.textContent="Staff views added to the relevant agenda items.";
+   else if(consultation)status.textContent="There is no additional advice for this week's meeting.";
+   else status.textContent="Optional, once per game week.";
+   const resolved=consultation?.status==="READY"||consultation?.status==="FALLBACK";
+   if(!resolved){
+    const control=button(consultation?.status==="PENDING"?"Check staff views":"Ask for staff views",()=>{
+     control.setAttribute("aria-disabled","true");
+     control.textContent="Asking staff…";
+     status.textContent="Consulting your staff…";
+     void askStaff();
+    });
+    control.dataset.consultControl="";
+    if(consulting){
+     control.setAttribute("aria-disabled","true");control.textContent="Asking staff…";
+    }
+    discussion.append(control);
+   }
+   status.dataset.consultControl="";
+   status.tabIndex=-1;discussion.append(status);
+   meeting.append(discussion);
+  }
+  if(departments.childElementCount){
+   const allDepartments=rowFor("departments");
+   allDepartments.className="ppw-staff-full-meeting";
+   allDepartments.append(el("summary","","Other departments"),departments);
+   meeting.append(allDepartments);
+  }
+  return meeting;
+ }
+ function staffAttributes(values:readonly (readonly [string,number])[]){
+  const attributes=el("div","ppw-staff-attribute-list");
+  for(const [name,score] of values){
+   const row=el("div","ppw-staff-attribute");
+   const meter=el("meter","") as HTMLMeterElement;
+   meter.min=0;meter.max=100;meter.value=score;
+   meter.setAttribute("aria-label",name+" "+score+"/100");
+   row.append(el("span","",name+" · "+score),meter);
+   attributes.append(row);
+  }
+  return attributes;
  }
  function staffDossier(member:StaffView["market"][number]){
   const details=el("details","ppw-staff-dossier");
@@ -501,17 +635,8 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort){
    "Former wrestler · "+(member.careerNote??"Verified career history")));
   profile.append(el("p","",temperament[member.personality]),
    el("p","",roles(member.role)+" specialist · "+member.specialism));
-  const attributes=el("div","ppw-staff-attribute-list");
-  for(const [name,score] of [["Craft",member.craft],
-    ["People",member.people],["Reliability",member.reliability]] as const){
-   const row=el("div","ppw-staff-attribute");
-   const meter=el("meter","") as HTMLMeterElement;
-   meter.min=0;meter.max=100;meter.value=score;
-   meter.setAttribute("aria-label",name+" "+score+"/100");
-   row.append(el("span","",name+" · "+score),meter);
-   attributes.append(row);
-  }
-  profile.append(attributes);
+  profile.append(staffAttributes([["Craft",member.craft],["People",member.people],
+   ["Reliability",member.reliability]]));
   const history=view?.employmentHistory.filter(e=>e.staffId===member.staffId)??[];
   if(history.length){
    const career=el("div","ppw-staff-career");

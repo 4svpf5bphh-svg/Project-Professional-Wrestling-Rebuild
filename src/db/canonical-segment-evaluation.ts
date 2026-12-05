@@ -16,7 +16,7 @@ import type {SegmentCrowdContext}
  from "../simulation/legacy/segment-crowd.js";
 import {certifiedFinaleDelivered,type ProgrammePayoff} from "../domain/programme-finales.js";
 import {crowdFollowingSql} from "./crowd-following.js";
-import {characterManagerRights} from "./character-managers.js";
+import {characterManagerRights,managerCapabilitySql} from "./character-managers.js";
 import type {CharacterManagerContext} from "../domain/character-managers.js";
 import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 export interface CanonicalSegmentScope {
@@ -139,7 +139,7 @@ export async function readCanonicalSegmentContextsInTransaction(
     ${crowdFollowingSql("fan","$4")} AS local_following,
     CASE WHEN guide.person_id IS NOT NULL THEN jsonb_build_object('clientId',p.person_id,
      'managerId',guide.person_id,'presentation',guide.presentation,'recognition',coalesce(guide.recognition,50),
-     'timing',guide.match_craft,'trust',coalesce(working.professional_trust,55),
+     'timing',coalesce(guide.wrestling_manager_skill,guide.match_craft),'trust',coalesce(working.professional_trust,55),
      'affinity',coalesce(working.affinity,0)) END AS character_manager
    FROM ppw_people p LEFT JOIN ppw_promotion_wrestler_alignments a
     ON (a.world_id,a.promotion_id,a.person_id)=(p.world_id,$3,p.person_id)
@@ -152,7 +152,7 @@ export async function readCanonicalSegmentContextsInTransaction(
     AND ${characterManagerRights("p","$3","$4",false)}
    LEFT JOIN ppw_people guide ON (guide.world_id,guide.person_id)=(pair.world_id,pair.manager_id)
     AND guide.person_id=ANY($2::text[]) AND guide.status='ACTIVE'
-    AND guide.presentation IS NOT NULL AND guide.match_craft IS NOT NULL
+    AND ${managerCapabilitySql("guide")}
     AND NOT ${incidentRestrictedSql("guide.world_id","guide.person_id","$4")}
     AND ${characterManagerRights("guide","$3","$4",false)}
    LEFT JOIN ppw_wrestler_relationships working ON (working.world_id,working.person_a_id,working.person_b_id)

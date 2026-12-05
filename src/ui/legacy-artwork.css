@@ -1,28 +1,21 @@
-#game .ppw-legacy-art-surface {
+:is(#game,.ppw-contract-overlay) .ppw-legacy-art-surface {
  position:relative; isolation:isolate; overflow:hidden;
 }
-#game .ppw-legacy-art-surface > .ppw-legacy-artwork {
+:is(#game,.ppw-contract-overlay) .ppw-legacy-art-surface > .ppw-legacy-artwork {
  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
  object-position:center; z-index:-2; pointer-events:none;
 }
-#game .ppw-legacy-art-surface::after {
+:is(#game,.ppw-contract-overlay) .ppw-legacy-art-surface::after {
  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
  background:linear-gradient(90deg,#102435f2 0%,#102435cc 49%,#10243548),linear-gradient(0deg,#102435ba,transparent);
 }
-#game .ppw-contract-desk .ppw-legacy-art-surface {
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-legacy-art-surface {
  min-height:134px; padding:16px; box-sizing:border-box;
 }
-#game .ppw-contract-desk .ppw-legacy-art-surface h1 {
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-legacy-art-surface h1 {
  font-size:clamp(24px,7.7vw,32px)!important;
 }
-#game .ppw-contract-desk .ppw-legacy-art-surface p { max-width:27ch; margin-bottom:0; }
-#game .ppw-dojo-panel { padding:0; overflow:clip; }
-#game .ppw-dojo-panel > summary {
- box-sizing:border-box; min-height:86px; padding:29px 13px;
- background:#152b3d; border-radius:13px;
-}
-#game .ppw-dojo-panel[open] > summary { border-radius:13px 13px 0 0; border-bottom:1px solid #35526a; }
-#game .ppw-dojo-panel[open] > section { padding:0 13px 13px; }
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-legacy-art-surface p { max-width:27ch; margin-bottom:0; }
 #game .ppw-dojo-place-title,#game .ppw-dojo-progress label {
  display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:4px 8px;
 }
@@ -41,7 +34,6 @@
 #game .ppw-board-score { display:flex; flex-wrap:wrap; gap:6px 18px; align-items:baseline; }
 #game .ppw-board-score strong { font-size:1.4rem; color:#ffdb88; }
 #game .ppw-board-mandate.ppw-legacy-art-surface .ppw-legacy-artwork { object-position:right center; }
-#game .ppw-industry-era .ppw-legacy-artwork { width:100%; max-width:440px; aspect-ratio:2; object-fit:contain; border-radius:10px; }
 #game .ppw-news :is(.ppw-legacy-thumb,.ppw-hot-tag-thread-art) {
  display:block;float:right;width:clamp(94px,32%,152px);height:auto;max-width:100%;
  object-fit:contain;object-position:center;border-radius:7px;margin:0 0 7px 10px;background:#122333;
@@ -53,13 +45,11 @@
 }
 
 /* Keep approved hero art visible without sacrificing text contrast. */
-#game .ppw-legacy-art-surface::after {
+:is(#game,.ppw-contract-overlay) .ppw-legacy-art-surface::after {
  background:linear-gradient(90deg,#102435f5 0%,#102435d9 37%,#10243566 68%,#10243512 100%),linear-gradient(0deg,#10243588,transparent 55%);
 }
-#game .ppw-contract-desk .ppw-legacy-art-surface .ppw-legacy-artwork { object-position:70% 56%; }
-#game .ppw-legacy-art-surface :is(h1,h3,.ppw-eyebrow,.ppw-muted) { text-shadow:0 1px 4px #07131e,0 0 9px #07131e; }
-#game .ppw-dojo-panel > summary.ppw-legacy-art-surface { text-shadow:0 1px 5px #07131e,0 0 10px #07131e; }
-#game .ppw-dojo-panel > summary .ppw-legacy-artwork { object-position:68% 36%; }
+:is(#game,.ppw-contract-overlay) .ppw-contract-desk .ppw-legacy-art-surface .ppw-legacy-artwork { object-position:70% 56%; }
+:is(#game,.ppw-contract-overlay) .ppw-legacy-art-surface :is(h1,h3,.ppw-eyebrow,.ppw-muted) { text-shadow:0 1px 4px #07131e,0 0 9px #07131e; }
 #game .ppw-legacy-champion { display:flex; align-items:center; gap:10px; min-width:0; background:#102435d9; }
 #game .ppw-legacy-champion .ppw-belt-champion-well { flex:none; width:52px; height:60px; }
 #game .ppw-legacy-champion .ppw-belt-champion-copy { min-width:0; overflow-wrap:anywhere; }

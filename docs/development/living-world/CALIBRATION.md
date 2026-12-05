@@ -341,3 +341,159 @@ The 25 signed invocations passed locally. World Freshness observed a one-stateme
 The local full PostgreSQL sweep exposed an unrelated A2 venue-reserve fixture dependency on the generated schedule. The test now starts in a fixed home market with one 1,100-seat venue and introduces the original $46,000 arena after scheduling. Its existing strict venue-selection assertion passed across 15 fresh World IDs. This preserves the economic scenario used to test downside limits and leaves calibration and gameplay code unchanged.
 
 The full disposable PostgreSQL regression passed 275 cases plus four Groq budget assertions. The mixed human/AI Programme check and the 52-week AI World test each passed locally. Hosted 47378836033 passed 0217 and the first eight signed journeys. Its Mobile Foundations artifact stopped after the 430 px readiness screen. The capture now measures Contract Back only after signed payroll is visible. The local mobile regression passed with its existing target sizes, hit tests, keyboard reorder, dock clearance and provider counts.
+
+
+## D1 Staff Meeting
+
+The weekly agenda reads the existing bounded Staff Office projection. Its PostgreSQL regression retained the two-query limit. Opening the signed meeting used one `staff` request. Expanding cases and departments and switching between settings panes added no requests. The optional action used one existing `staffConsultation` request with providers disabled. The normal read adds at most one short subject label to a specialist brief. No new queries, polling, provider allowance, simulation or migration. Existing Living World workload evidence applies. [Signed browser evidence](iphone-refinement/d1/EVIDENCE.md)
+
+
+## D1 Legend privacy
+
+The signed Vault's response is byte-for-byte equivalent as JSON across a fixture milestone threshold before its certified debut. Removing the `ppw_legend_metrics` read reduces the opened Vault read from five SQL statements to four and removes the derived threshold fields. No other request or settlement changes. [Signed evidence](iphone-refinement/d1/EVIDENCE.md)
+
+
+## D1 Results and Backstage People
+
+The signed owned Results projection uses the existing certified show read. Unopened reports request no paid commentary. The first deliberate reveal or an already revealed report requests the existing commentary cache once per mount (one SQL statement and zero writes). The public rival path has no editorial request or financial payload. The signed four-way fixture had zero provider calls. D07 tab selection does not reread a loaded view, and solo Relations avoids an unavailable supershow read. The Backstage 600-person fixture stayed at five SQL statements, 101 rows and 19,688 B on inbox open, with no directory search or role-filter request. The local journeys and responsive evidence are recorded in the [D1 evidence](iphone-refinement/d1/EVIDENCE.md). Rules and engine are unchanged.
+
+
+## D1 confirmed PPV artwork
+
+The signed Week 38 fixture attached a poster to the confirmed Week 46 edition with no cash change or card creation. The same object became available through the booked event identity and the early URL was denied. An unrelated same-week television draft stayed separate. Calendar and Planner fold at most two years of owner attachment metadata into existing reads. Delivery stays one indexed SQL read, no binary storage in PostgreSQL and zero provider calls. Migration 0218 was rehearsed twice on disposable data. See the [D1 evidence](iphone-refinement/d1/EVIDENCE.md).
+
+
+## D1 tag identities
+
+The active tag read reuses its existing owner roster and history statements. Certified tag appearances and title decision records can supply a verified match count for older teams without changing their chemistry. Disband and re-form use the single World command transaction. The existing three-way tag title test verifies identity reuse, with zero provider calls. See the [D1 evidence](iphone-refinement/d1/EVIDENCE.md).
+
+
+## D1 Standing and objectives
+
+Company Standing shares rating, attendance, certified date and repeat-market filters with annual settlement. It folds a single season of owner evidence into the existing Business projection. The Genesis benchmark remains four SQL statements within the existing 14,000 result-byte ceiling. The signed scenario verifies unchanged official standing upon read and mandate acceptance, and the original rules tests confirm no change to progression. See the [D1 evidence](iphone-refinement/d1/EVIDENCE.md).
+
+
+## D1 manager recruitment and appearance accounting
+
+Migration 0219 keeps 643 original wrestlers and their 478 starting contracts. Two dedicated in-game managers enter as unsigned talent. The signed World verified ordinary salary and the exact 5,000 appearance fee with one date for two scenes on one show, on the existing fee ledger. The focused market keeps two SQL statements within its 18,080-byte ceiling. AI scouting uses the existing recruitment window, affordability and protected unsigned talent pool. See the [D1 evidence](iphone-refinement/d1/EVIDENCE.md).
+
+### D1 matched authentic season
+
+Used the same original-main `world-20261019` Genesis export and seed `20261019` on separate populated disposable databases. Baseline `2a99b9c48df8ee9f73209547981a011d0e0eecfd` and manager candidate `02a4cf93a687c169e2dd4cc9c16a9c3b491490d2` both passed `PPW_BALANCE_SEED=20261019 PPW_BALANCE_WEEKS=52 PPW_BALANCE_GENESIS=<original export> tsx --test tests/phase17-certified-three-year-world-postgres.test.ts`. The historically named test ran one season, certifying all 52 weeks. Both recorded zero provider requests.
+
+| Year-end measure | Baseline | Candidate |
+|---|---:|---:|
+| Healthy promotions | 13 | 13 |
+| Certified shows (TV / PPV) | 121 (99 / 22) | 121 (99 / 22) |
+| Cash / debt | $280,905,211 / $0 | $280,322,566 / $0 |
+| Show costs | $23,234,229 | $23,242,718 |
+| Appearance fees reconciled | $4,620,650 | $4,629,121 |
+| PPV buys | 2,010,480 | 2,003,360 |
+| Active people / total contracts | 653 / 488 | 655 / 488 |
+| Generated prospects / retirements / debuted Legends | 2 / 5 / 13 | 2 / 5 / 13 |
+
+Sampled weeks 1, 13 and 52 kept the same 1,570 / 1,516 / 650 SQL statements. Candidate SQL result bytes grew by 0.71%, 0.63% and 0.89% respectively. Dedicated manager recruitment itself is covered by the focused AI scenario, and the signed appearance scenario verifies the charge against the certified show ledger.
+
+### D1 one-publication workload
+
+The D1 implementation at `02a4cf93` used the same signed fixture and four-request window as the accepted baseline. Each size reached publication with zero provider requests. The SQL statement, storage and physical-change counts are independent of overlapping local jobs. Timings ran under shared load. SQL result bytes were up 0.64%, 0.46% and 0.50% from A3 at 2, 8 and 13 companies.
+
+| Companies | Requests | SQL statements | SQL result bytes | Physical inserts / updates / deletes |
+|---|---:|---:|---:|---:|
+| 2 | 4 | 510 | 100,879 | 105 / 110 / 0 |
+| 8 | 4 | 808 | 473,839 | 327 / 428 / 0 |
+| 13 | 4 | 1,096 | 797,024 | 512 / 693 / 0 |
+
+`PPW_M17_MEASURE_WRITES=1 tsx scripts/measure-milestone8.ts . <2|8|13> d1candidate` used a separate migrated loopback database. Home, Business, Planner, Booking, Results and Dossier stayed at 2/4/4/6/5/7 statements. D1 adds bounded metadata to existing reads.
+
+## R1.1 certified match ratings
+
+Compared the unchanged D1 application `20c44751e10fab66b18e01494d4717ba05aebd81` with the R1.1 assembler using the same execution, crowd and timing inputs. The original review card and its raw crowd values were unavailable. Reconstructing the reported scores at plausible crowds gives Shelley vs Sabin, 98.8 execution over 11 minutes and 80 crowd, 5.00 → 4.50. Joe vs Ospreay, 100 over 18 minutes and 82 crowd, gives 5.00 → 4.75. The same main with earned heat and title prestige of 82 remains 5.00. A seven-minute showcase at 98.8 execution and 95 crowd also remains 5.00.
+
+The focused sample uses seed 8213 and 16 draw sets each for four rested singles pairings. Pairing skill/attraction values were 53/44, 72/66, 95/79 and 98/96, with 10, 16, 11 and 19 booked minutes. Each cast was exposed at both 65 (TV) and 90 (PPV) existing event importance. These are hand-authored fixture bouts deliberately weighted towards high execution. Ordinary AI card selection and its season frequency are covered in the coordinated R3 comparison.
+
+| Fixture | Bouts / wrestler exposures | ≤3 | >3 to <4 | 4–4.5 | 4.75 | 5.00 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| TV | 64 / 128 | 16 → 16 | 12 → 12 | 4 → 6 | 3 → 16 | 29 → 14 |
+| PPV | 64 / 128 | 16 → 16 | 11 → 11 | 5 → 5 | 2 → 12 | 30 → 20 |
+
+The elite TV pairing with attraction 79 accounted for 15 → 2 perfect ratings across its 16 trials. The higher-attraction TV pairing produced 14 → 12. Changes blend in above 92 execution. Programme heat comes from the existing earned-build check across distinct certified weeks and signatures, and repetition is already reflected in programme heat. The crowd path uses the lower of initial and final reaction, and the alternative programme path requires the final crowd to respond. Existing active-title prestige is modest on its own. Match-family pacing, official injury stoppage, quarter-star rounding and certified duration remain part of the calculation. No separate event-class boost, RNG draw, schema change or additional query.
+
+Focused verification includes the authenticated result privacy projection, certified singles, tag and individual fields, 3v3 through 5v5, large fields, historical receipts, replay, honours and Legend settlement. The cold 2v2 title fixture remains an excellent 4.50 after certification with its original tag result and preliminary execution intact. The Legend catalogue and accomplishment thresholds are preserved. Rates for 4.75-star Masterpieces, women's and tag classics and 4.50-star main events, plus the TV/financial effects, remain due in R3. No visual changes in this slice.
+
+## R1.2 organic match injuries
+
+The exact D1, eight-company tier-7241 baseline certified 52 weeks in 98 seconds. AI booked all 1,926 bouts. Regular shows produced 6 five-star bouts in 1,688 (3,460 wrestler exposures) and premium shows produced 2 in 238 (528 exposures). There were 14 injuries, or 3.51 per 1,000 exposures, with 5 minor, 6 moderate, 3 major and no severe. The 14 injuries carried 58 scheduled wrestler-weeks of absence. Year-end active medical absences, open interim cycles and interim eligibility were all zero. The financial receipt checks found zero discrepancies, and the provider guard recorded zero calls. The same fixture and seed will be used once with all gameplay changes in place. [Structured D1 season evidence](evidence/december-d1-tier-7241.json)
+
+The prospective injury roll now weights a performer's own safety twice as heavily as the field average and uses elapsed match minutes. Strain starts with fatigue above 30, wear above 40, safety below 68 and time above 18 minutes. Imported biological age above 36 adds a bounded physical reserve cost. Missing ages use neutral reserve. The shared calculation preserves configured zero, the existing 3.5% and 4.5% per-appearance caps, and the same chance, severity and duration draws. The existing rare severe boundary and maximum 24-week duration remain. Titles and bookings consult the existing medical availability and title rules.
+
+Matched deterministic singles draws use seed 8213 with 16,384 wrestler exposures per cohort. Rested competitors worked 10-minute competitive bouts with safety 80, fatigue 6 and wear 5. The strained comparison uses 31-minute high-risk bouts with safety 50, fatigue 54 and wear 54. Ages are 28 and 54. These stress samples measure exposure sensitivity. Season roster availability and missed booking effects are due in R3.
+
+| Cohort | Injuries per 1,000 | Minor | Moderate | Major | Severe | Scheduled absence weeks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rested prime | 1.95 → 2.20 | 13 → 15 | 13 → 15 | 5 → 5 | 1 → 1 | 137 → 149 |
+| Rested older | 1.95 → 2.56 | 13 → 18 | 13 → 17 | 5 → 6 | 1 → 1 | 137 → 167 |
+| Worn prime | 19.96 → 23.25 | 168 → 189 | 97 → 114 | 44 → 55 | 18 → 23 | 1,243 → 1,503 |
+| Worn older | 19.96 → 25.02 | 168 → 201 | 97 → 125 | 44 → 59 | 18 → 25 | 1,243 → 1,637 |
+| Disabled | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+
+Scoped PostgreSQL tests include a severe injury produced through the canonical resolver and the resulting medical stoppage, actual expiry, idempotent retry and unchanged show-scoring date charges. They also cover booking conflicts, archived injury reconciliation, interim/tag unification rules and tournament settlement. No new statements or schema. The existing batched wrestler projection carries one additional age field.
+
+## R1.3 consequential Backstage decisions
+
+Prospective, versioned terms leave prior agreements recoverable. The decision receipts use certified participant, match, segment and off-card evidence. Crowd follow-ups affect recognition, momentum or character reception. Rest can reduce fatigue by up to three points while preserving the recorded clearance date. Mentor and tag outings recognize both wrestlers. A standalone veteran session can improve match craft by 0.6 when no career project or Dojo credit overlaps. A successful tag trial uses the existing working relationship settlement. Successful separate outings provide morale and up to 1.25 professional trust. An existing eligible mediation conversation is directly reachable. Awards, title authority and normal appearance contracts remain on the canonical paths.
+
+Wellness uses 10%, 20% or 25% of an eligible one-week guarantee, depending on recorded responses in the prior 156 weeks, with a $5,000 absolute maximum. Fines require an active contract in the decision week and verified payroll at settlement. A first case with no eligible fine can close with a formal warning. A one-week suspension retains guaranteed payroll and can finish in a dark week. Existing submitted appearances prevent a new disciplinary hold. The AI prioritizes retaining eligible reigning champions in first incidents, takes repeat discipline seriously, and avoids discretionary spotlight for heavily fatigued talent and another tag outing for badly strained partnerships. The prior frequency and cooldown gates remain.
+
+The focused fixture measured a $720 first fine on $7,200, a capped $5,000 repeat fine on $30,000, $8,000 guaranteed pay through a dark-week suspension, and zero collections for a warning or an expired contract. It rejected a second simultaneous disciplinary choice and accepted identical replay once. The sponsor, travel, media, confidentiality, mediation and financial reconciliations passed. The 600-person inbox retained five reads and 20,288 result bytes. Migration 0220 applied twice on the disposable schema. Signed captures and a populated before/after migration comparison are due. The candidate season will measure realized effects, AI choices and pay reconciliation.
+
+## R1.4 evidence-led wrestler reactions
+
+The matched microphone follow-up used the same certified response with different existing profiles. The neutral profile gained 1.0 morale and 0.5 recognition. The prospect with exposure priority 85 gained 1.4 morale. The established veteran with recognition 80 gained 0.25 recognition. Loyalty priority 80 and promotion trust 68 raised morale gain to 1.45. Trust 44 and a recent verified broken promise reduced the gain to 0.5. An open matching promo promise leaves the morale credit to its existing settlement. An accepted mentoring pitch increased the veteran's gain to 1.75 from 1.25. Rest at 48 fatigue reduced it by three points. The settled conversation carries the applicable reason only to the controlling promotion.
+
+The same fixtures exercised evidence, delivery, replay, prior-promoter privacy and neutral fallback. TypeScript, 50 unit and 13 PostgreSQL tests passed. The private settled-mail lookup and denial were verified in a focused rerun. The 600-person inbox remains at five SQL statements and 20,288 result bytes. The reason is included in the existing receipt rather than a second notification. No new provider or scheduled work.
+
+## R3 coordinated December calibration
+
+The paired experiment used the existing disposable `milestone5-balance-7241` tier fixture, seed 7241, 643 original wrestlers, eight AI-booked companies across four starting tiers, stock multiplier 1, 52 weeks and the same event cadence. Exact D1 `20c44751e10fab66b18e01494d4717ba05aebd81` and R1 `98c040852b23049e35373e107fa9d899d59c7dd0` each certified every week, 471 shows and 1,926 bouts with zero provider calls. The latter is the gameplay point used for this comparison. R2 adds presentation changes. The earlier 13-company authentic D1 experiment above supplies the authentic population cross-check. [D1 tier source](evidence/december-d1-tier-7241.json) · [December tier source](evidence/december-r1-tier-7241.json)
+
+| AI event class | Bouts / appearances | 4.5 stars or higher | 5 stars | Injuries |
+| --- | ---: | ---: | ---: | ---: |
+| Regular (TV and standard events) | 1,688 / 3,460 | 114 → 117 | 6 → 0 | 13 → 15 |
+| Premium (PPV) | 238 / 528 | 23 → 20 | 2 → 0 | 1 → 1 |
+| All | 1,926 / 3,988 | 137 → 137 | 8 → 0 | 14 → 16 |
+
+Overall bins ≤3, >3 to <4, 4 to 4.5 inclusive, 4.75 and 5.00 were 15/1,153/715/35/8 → 13/1,172/729/12/0. The collector stores the complete histogram by company and the upper rates by event class and match family. 4.5+ singles stayed 131 of 1,864, and 4.5+ tags stayed 6 of 62. The matched human TV and PPV fixture above supplies all five bins by event type. Those intentionally strong casts still produce five-star bouts and verify that the class and length alone cannot earn a perfect score. The season shows that 4.75+ Masterpiece evidence fell from 43 to 12 in this AI booking sample. The published season histogram aggregates women's, tag and final-slot results. The existing Legend threshold, catalogue, settlement and launch tests cover those categories and 4.5-star main events directly. The tighter gate can make some Legends slower to earn. The registered thresholds and debut cadence stay in place. The historic authentic run observed 13 debuted Legends at both endpoints. The tier snapshot's count of non-generated people grew by 14 at both endpoints, consistent with the existing tier debut evidence, with the available December statistics limited to aggregate population.
+
+Minor/moderate/major/severe counts were 5/6/3/0 → 7/6/3/0. Overall risk was 3.51 → 4.01 per 1,000 appearances. Scheduled absence weeks were 58 → 60, including the same 22 major-injury weeks. Neither season lost a certified show or ended with an active medical absence, open interim cycle or interim-eligible champion. The deterministic severe cases and the canonical injury lifecycle tests cover the tails and title availability. Year end saw 31 retirements, six generated prospects and 632 active people on both sides. Rosters ended with 197 → 196 contracts, with 13 → 12 new contracts, seven activated renewals on each side and zero emergency signings. One National company's active roster moved from 32 to 31. AI ended with five → six active programmes and four → three mandate awards. The same Rising company advanced to National at the same score and date. The focused signed development journey covers player-facing training, career and certified achievement evidence separately from this AI fixture.
+
+| Combined financial measure | D1 | December |
+| --- | ---: | ---: |
+| Year-end cash / debt | $51,696,031 / $0 | $51,667,778 / $0 |
+| Net event proceeds | $28,706,957 | $28,679,200 |
+| Loss-making events | 151 | 151 |
+| PPV buys | 3,062,290 | 3,039,850 |
+| Media / sponsor income | $32,143,614 / $3,401,783 | $32,141,357 / $3,401,545 |
+| In-venue merchandise gross / cost | $3,699,515 / $2,019,562 | $3,695,692 / $2,017,507 |
+| Remote merchandise gross / cost | $307,190 / $199,553 | $306,963 / $199,409 |
+| Guarantees / date fees | $16,863,071 / $5,323,457 | $16,857,625 / $5,322,257 |
+| Wellness fine income | $500 | $0 |
+
+Net event proceeds fell 0.097% and PPV buys fell 0.73%. The company-level cash reconciliations and official event, merchandise and curveball receipt checks all reported zero discrepancies. Paid dates reconciled to the recorded appearance fees. The AI chose three paid suspensions where D1 had one suspension and two small fines. All eight companies were healthy at each quarterly observation, including the smallest independent, and both runs recorded two ordinary broadcaster expiries and zero lost mandates. National regular TV ratings moved from 1.662 to 1.646 at the most affected company. Summed year-end cash fell 0.055%. The focused PostgreSQL scenarios cover sustained human distress, an owner-only actionable recovery plan, actual payroll and severity consequences, paid-fee reconciliation, signed annual standing and private finance notices. The 15 focused standing, crisis, board and Legend checks passed with no skips. The season results do not warrant changing the tuning or rerunning the balance matrix.
+
+### R3 workload and migration
+
+The same four-request signed one-publication fixture passed for 2, 8 and 13 companies. The D1 baseline and candidate ran on disposable PostgreSQL. The candidate measurements at `c5eb8b32ba80e94a218f88a0d5322fb9b101b62a` preceded the final typography and promise countdown copy correction. [Structured workload results](evidence/december-node-workloads.json)
+
+| Companies | Requests | SQL statements | D1 → candidate SQL bytes | Physical inserts / updates / deletes in both |
+| --- | ---: | ---: | ---: | ---: |
+| 2 | 4 | 510 | 100,879 → 101,082 | 105 / 110 / 0 |
+| 8 | 4 | 808 | 473,839 → 475,053 | 327 / 428 / 0 |
+| 13 | 4 | 1,096 | 797,024 → 798,967 | 512 / 693 / 0 |
+
+The larger bytes for the published batch are all under 0.3%. The season's weeks 1, 13 and 52 counted 1,115/1,152/1,007 → 1,115/1,152/1,018 statements and 360/322/294 → 360/322/301 write statements. Result bytes rose 0.13%, 0.17% and 1.09%. The fixed one-publication benchmark controls the completed workload. The observed Week 52 includes an extra active programme and changed gameplay activity. No new per-person SQL was introduced. Home, Business, Planner, Booking, Results and Dossier used 2/4/4/6/5/7 statements. The 14 focused read-budget regressions passed with no skips. Home+roster met 20,500 bytes and three queries, the representative six screens used 15 queries and 45,270 result bytes, Backstage used five and 20,288, and Contract Desk used five and 75,520. The signed browser benchmark saw no network or API requests over a six-second idle window after reload and no provider calls. The aggregate workload exercised no providers. Eleven serverless entrypoints remain in the existing 11/12 footprint, Vercel schedules no cron and automatic non-main deployments remain disabled. The existing free Groq and paid Terra controls were retained.
+
+Migration 0220 was applied twice to a separately populated 0219 disposable World. The snapshot covered 24 tables and 94 seeded rows including the two managers, a certified event, paid guarantees and a legacy fine. Excluding the three new fields, the pre-migration, first apply and repeat snapshots all hashed to `2b4bb7ac8f8ca41ed55eb4c128d51771df5fd188c45b0622b67f957fe1bd6067`. Both delivery and discipline constraints were validated by PostgreSQL. The additive migration carries decision version, prior discipline count and private reaction reason. This rehearsal used loopback PostgreSQL.
+
+
+The final exact hosted rebuild at `3eedfb237380a2d7a6a131d9c83bb977fbe40482` passed the real concurrent claims and rollback gate, mixed human and AI programme acceptance, and its required 52-week disposable AI World run. Authentic original-main Genesis passed 23 steps. The three-year repeat was optional and skipped. [Hosted rebuild](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47514504144) · [Authentic Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47514507679)

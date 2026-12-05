@@ -53,6 +53,7 @@ type PersonRow={
   name:string;portable_gimmick_id:string|null;persona:unknown;
   in_ring_quality:number|null;match_craft:number|null;presentation:number|null;
   stamina:number|null;safety:number|null;fatigue:number|null;wear:number|null;
+  biological_age:number|null;
   popularity:number|null;recognition:number|null;momentum:number|null;career_stage:string|null;
   default_alignment:WrestlerAlignment|null;overness:number|null;gimmick_reception:number|null;
   audience_alignment:WrestlerAlignment|null;local_following:number;
@@ -73,7 +74,8 @@ const readPerson=(r:PersonRow):ScoredWrestler=>{
     inRingQuality:r.in_ring_quality!,matchCraft:r.match_craft!,
     presentation:r.presentation!,stamina:r.stamina!,safety:r.safety!,
   },fatigue:r.fatigue!,popularity:r.popularity!,
-    recognition:r.recognition!,momentum:r.momentum!,wear:r.wear!};
+    recognition:r.recognition!,momentum:r.momentum!,wear:r.wear!,
+    biologicalAge:r.biological_age??undefined};
 };
 
 /** Reuses the original match and show rating equations with a bounded
@@ -210,7 +212,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
           AND medical.status='ACTIVE' AND medical.injured_week_index=$3)
         THEN 'ACTIVE' ELSE p.status END AS status,
         p.booking_division,p.in_ring_quality,p.match_craft,
-        p.presentation,p.stamina,p.safety,p.fatigue,p.wear,
+        p.presentation,p.stamina,p.safety,p.fatigue,p.wear,p.biological_age,
         p.popularity,p.recognition,p.momentum,p.default_alignment,p.career_stage,p.overness,p.gimmick_reception,
         coalesce(a.alignment,p.default_alignment) AS audience_alignment,
         ${crowdFollowingSql("fan","$3")} AS local_following
@@ -627,6 +629,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
     }
     let showProgrammePreview:ReturnType<typeof evaluateArchivedProgrammeReactions>|null=null;
     const audienceMemory=new Map<string,{heat:number;repetition:number;progressed:boolean;finale?:ProgrammePayoff}>();
+    const earnedBuildHeat=new Map<string,number>();
     // A genuinely booked rivalry has its own canonical history even when
     // historical Genesis imports are incomplete. Unlinked shows remain neutral.
     if(showPacingPreview!==null&&
@@ -682,6 +685,9 @@ export async function previewArchivedShowMatchScoresInTransaction(
        const booking=lockedById.get(slotId)!;
        const finale=links.find(link=>link.slot_id===slotId&&link.payoff&&stories.some(story=>
         story.programme_id===link.programme_id&&story.earned_build&&(story.heat??0)>=53));
+       const builtStories=stories.filter(story=>story.earned_build);
+       if(builtStories.length)earnedBuildHeat.set(slotId,Math.max(...builtStories.map(story=>
+        story.heat??0)));
        if(stories.length)audienceMemory.set(slotId,{
         ...(finale?.payoff?{finale:finale.payoff}:{}),
         heat:Math.max(...stories.map(p=>p.heat??50)),repetition:Math.max(...stories.map(p=>p.repetition)),
@@ -853,6 +859,10 @@ export async function previewArchivedShowMatchScoresInTransaction(
       layout.participants.some(({personId})=>["VETERAN","SPECIAL_ATTRACTION"]
        .includes(interfererProfiles.get(personId)?.career_stage??""))?[matches[i]!.slot_id]:[]):[]),
      audienceProfile,audienceMatches,
+     ratingContext:pacingCard.map((match,i)=>({
+      intent:match.intent,prestige:matches[i]!.title_prestige??0,
+      earnedBuildHeat:earnedBuildHeat.get(match.matchId)??0,
+     })),
      worldId:input.worldId,promotionId:input.promotionId,showId:input.showId,
       year:show.year,week:show.week,bookingClass:show.booking_class,stage:"PRE_INJURY_PRE_INTERFERENCE_PRE_SHOW_FLOW" as const,
       projections,showPacingPreview,showAlignmentPreview,showProgrammePreview,showFinishPreview,showMatchContextPreview,

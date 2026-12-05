@@ -96,6 +96,7 @@ for(const skin of [null,"TERRITORY_TV","FIGHT_NIGHT","UNDERGROUND_ZINE","RETRO_B
     });
     await page.goto("/#/results");
     await page.getByRole("button",{name:/Read ringside report/}).click();
+    await page.getByRole("button",{name:"View full show",exact:true}).click();
     const report=page.locator(".ppw-results");
     const editorialStatus=report.locator(".ppw-ringside-ai-status");
     const story=report.locator(".ppw-result-match .ppw-ringside-slot").first();
@@ -130,9 +131,9 @@ for(const skin of [null,"TERRITORY_TV","FIGHT_NIGHT","UNDERGROUND_ZINE","RETRO_B
      expect.soft(await textContrast(counts.locator("strong")),"post-show count").toBeGreaterThanOrEqual(4.5);
      expect.soft(await textContrast(counts.locator("span")),"post-show count label").toBeGreaterThanOrEqual(4.5);
      await full.click();
-     const ribbon=report.locator(".ppw-pulse-night-metric").first();
-     expect.soft(await textContrast(ribbon.locator("strong")),"event summary count").toBeGreaterThanOrEqual(4.5);
-     expect.soft(await textContrast(ribbon.locator("span")),"event summary label").toBeGreaterThanOrEqual(4.5);
+     const certifiedScore=report.locator(".ppw-result-meter").first();
+     expect.soft(await textContrast(certifiedScore),"certified entry crowd score").toBeGreaterThanOrEqual(4.5);
+     await expect(report.locator(".ppw-pulse-night-ribbon")).toHaveCount(0);
      if(premium){
       const poster=report.locator(".ppw-results-event-poster .ppw-event-poster");
       await expect(poster).toHaveAttribute("data-poster","inferno");
@@ -189,45 +190,32 @@ for(const width of [320,390]){
   });
   await page.goto("/#/results");
   await page.getByRole("button",{name:/Read ringside report/}).click();
+  await page.getByRole("button",{name:"View full show",exact:true}).click();
   await expect(page.getByRole("heading",{name:"Omega gives Dynamite its spark"})).toBeVisible();
-  await expect(page.getByRole("heading",{name:"THE FULL SHOW"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Full show",exact:true})).toBeVisible();
   await expect(page.locator(".ppw-results-steps")).toHaveCount(0);
   // Editorial follows three chapters via the bottom Next actions.
   await expect(page.getByRole("heading",{name:"HOT TAG"})).toBeHidden();
-  await page.getByRole("button",{name:"Read Post-show Brief"}).click();
+  await page.getByRole("button",{name:"After the Bell"}).click();
   await expect(page.getByRole("heading",{name:"HOT TAG"})).toBeVisible();
-  await page.getByRole("button",{name:"Back to Full Show"}).click();
-  await expect(page.locator(".ppw-breakdown-portraits")).toHaveCount(0);
-  await page.getByRole("button",{name:"Show Breakdown",exact:true}).click();
-  await expect(page.locator(".ppw-show-breakdown")).toBeVisible();
-  await expect(page.locator(".ppw-breakdown-portraits")).toHaveCount(1);
-  await expect(page.locator(".ppw-result-entry").first()).toBeHidden();
-  await page.getByRole("button",{name:"Broadcast play-by-play"}).click();
-  await expect(page.getByRole("heading",{name:"THE FULL SHOW"})).toBeVisible();
-  await expect(page.locator(".ppw-show-transition")).toHaveCount(0);
+  await page.getByRole("button",{name:"Full show",exact:true}).click();
+  await expect(page.locator(".ppw-show-breakdown,.ppw-show-transition")).toHaveCount(0);
+  await expect(page.locator(".ppw-result-entry")).toHaveCount(2);
   await expect(page.locator(".ppw-results")).toHaveClass(/ppw-editorial-ready/);
    await expect(page.locator(".ppw-results")).not.toHaveAttribute("data-results-skin");
-  await expect(page.locator(".ppw-result-meter").first()).toHaveCSS("display","none");
+  await expect(page.locator(".ppw-result-meter").first()).toContainText(Math.round(show.entries[0]!.crowdResponse)+" / 100");
   await expect(page.locator(".ppw-ringside-slot").first()).toContainText("One Winged Angel");
   await expect(page.getByRole("heading",{name:"Omega takes the win"})).toBeVisible();
   await expect(page.locator(".ppw-ringside-conclusion")).toContainText("The main event delivered");
-  await expect(page.locator(".ppw-verified-finish-details")).not.toHaveAttribute("open");
-  await page.locator(".ppw-verified-finish-details").first().locator("summary").click();
-  await expect(page.locator(".ppw-verified-finish-details").first()).toHaveAttribute("open");
+  await expect(page.locator(".ppw-verified-finish-details")).toHaveCount(0);
+  await expect(page.locator(".ppw-result-trail").first()).toContainText("Pinfall");
   await expect(page.locator(".ppw-final-bell")).not.toContainText("The main event delivered");
-  await expect(page.locator(".ppw-result-verdict").first()).toContainText("Kenny Omega");
-  await expect(page.locator(".ppw-verified-finish-details")).toBeVisible();
+  await expect(page.locator(".ppw-result-verdict, .ppw-result-competitor[data-winner]").first()).toContainText("Kenny Omega");
+  await expect(page.locator(".ppw-result-trail").first()).toContainText("Pinfall");
   await expect(page.locator(".ppw-result-lineup .ppw-result-competitor")).toHaveCount(2);
   await expect(page.locator(".ppw-result-competitor-name")).toHaveText(["Kenny Omega","Samoa Joe"]);
-  await page.getByRole("button",{name:"Show Breakdown",exact:true}).click();
-  await expect(page.locator(".ppw-breakdown-card")).toHaveCount(2);
-  await expect(page.locator(".ppw-breakdown-card").first()).toContainText("★ 4.50/5");
-  await expect(page.locator(".ppw-breakdown-card").first()).toContainText("WINNER · Kenny Omega");
-  await expect(page.locator(".ppw-breakdown-portraits .ppw-result-competitor")).toHaveCount(2);
-  await page.getByRole("button",{name:"Read full chapter for slot 1"}).click();
-  await expect(page.locator(".ppw-show-breakdown")).toBeHidden();
-  await expect(page.locator(".ppw-result-competitor-name")).toHaveText(["Kenny Omega","Samoa Joe"]);
-  await page.getByRole("button",{name:"Read Post-show Brief"}).click();
+  await expect(page.locator(".ppw-result-rating").first()).toHaveText("★ 4.50 / 5");
+  await page.getByRole("button",{name:"After the Bell"}).click();
   await expect(page.getByRole("heading",{name:"HOT TAG"})).toBeVisible();
   await expect(page.locator(".ppw-pop-wrestler-post")).toHaveCount(1);
   await expect(page.locator(".ppw-pop-wrestler-post")).toContainText("Kenny Omega");
@@ -271,14 +259,15 @@ test("Ringside unavailable: canonical facts are readable with no manual generati
  await page.route("**/api/results-commentary",r=>r.fulfill({json:{status:"unavailable"}}));
  await page.goto("/#/results");
  await page.getByRole("button",{name:/Read ringside report/}).click();
+ await page.getByRole("button",{name:"View full show",exact:true}).click();
  await expect(page.locator(".ppw-ringside-slot").first()).toContainText("Kenny Omega");
- await expect(page.locator(".ppw-show-transition")).toHaveCount(2);
+ await expect(page.locator(".ppw-result-entry")).toHaveCount(2);
  await expect(page.locator(".ppw-results")).not.toHaveClass(/ppw-editorial-ready/);
  await expect(page.locator(".ppw-result-meter").first()).not.toHaveCSS("display","none");
- await expect(page.locator(".ppw-verified-finish-details")).toHaveAttribute("open","");
+ await expect(page.locator(".ppw-result-trail").first()).toContainText("Pinfall");
  await expect(page.locator(".ppw-ringside-conclusion")).toHaveCount(0);
  await expect(page.locator(".ppw-booker-breakdown")).toHaveCount(0);
- await expect(page.locator(".ppw-verified-finish-details")).toBeVisible();
+ await expect(page.locator(".ppw-result-trail").first()).toContainText("Pinfall");
  await expect(page.getByText("Generate AI Review")).toHaveCount(0);
 });
 
@@ -303,12 +292,13 @@ test("Fictional fan disagreement links to the certified finish on a 320px iPhone
  });
  await page.goto("/#/results");
  await page.getByRole("button",{name:/Read ringside report/}).click();
-  await page.getByRole("button",{name:"Read Post-show Brief"}).click();
+ await page.getByRole("button",{name:"View full show",exact:true}).click();
+  await page.getByRole("button",{name:"After the Bell"}).click();
  const post=page.locator(".ppw-crowd-noise-card:not(.ppw-pop-wrestler-post)").first();
  await expect(post.locator(".ppw-crowd-noise-reply")).toContainText("The ref can be right");
  await post.click();
  await expect(page.locator(".ppw-result-match")).toHaveAttribute("open","");
- await expect(page.locator(".ppw-verified-finish-details")).toBeVisible();
+ await expect(page.locator(".ppw-result-trail").first()).toContainText("Disqualification");
  expect(resultsReads).toBe(1);expect(providerReads).toBe(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
   .toBeLessThanOrEqual(1);
@@ -339,7 +329,8 @@ for(const width of [320,390]){
   await page.route("**/api/results-commentary",r=>r.fulfill({json:{status:"unavailable"}}));
   await page.goto("/#/results");
   await page.getByRole("button",{name:/Read ringside report/}).click();
-  await page.getByRole("button",{name:"Read Post-show Brief"}).click();
+  await page.getByRole("button",{name:"View full show",exact:true}).click();
+  await page.getByRole("button",{name:"After the Bell"}).click();
   await expect(page.getByRole("heading",{name:"POST-SHOW MANAGEMENT BRIEF"})).toBeVisible();
   await expect(page.locator(".ppw-next-show-choice")).toHaveCount(3);
   await expect(page.getByRole("button",{name:"Check roster"})).toBeVisible();
@@ -369,7 +360,8 @@ for(const width of [320,390]){
   await page.route("**/api/results-commentary",r=>r.fulfill({json:{status:"unavailable"}}));
   await page.goto("/#/results");
   await page.getByRole("button",{name:/Read ringside report/}).click();
-  await page.getByRole("button",{name:"Read Post-show Brief"}).click();
+  await page.getByRole("button",{name:"View full show",exact:true}).click();
+  await page.getByRole("button",{name:"After the Bell"}).click();
   await expect(page.locator(".ppw-manager-snapshot-fact").first())
    .toContainText("4.50★");
   await expect(page.getByText(/4.50 verified stars/)).toHaveCount(0);
@@ -417,25 +409,27 @@ test("premium PPV press opens on demand, saves one answer and replays without an
  });
  await page.goto("/#/results");
  await page.getByRole("button",{name:/Read ringside report/}).click();
- await expect(page.getByRole("heading",{name:"THE FULL SHOW"})).toBeVisible();
+ await page.getByRole("button",{name:"View full show",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Full show",exact:true})).toBeVisible();
  expect(reads).toBe(0);
  await page.getByRole("button",{name:"Back to previous screen"}).click();
  await expect(page.getByRole("heading",{name:"Meet the Press"})).toHaveCount(0);
  expect(reads).toBe(0);
  await page.goto("/#/results");
  await page.getByRole("button",{name:/Read ringside report/}).click();
- await page.getByRole("button",{name:"Read Post-show Brief"}).click();
+ await expect(page.getByRole("button",{name:"View full show",exact:true})).toHaveCount(0);
+ await page.getByRole("button",{name:"After the Bell"}).click();
  await page.getByRole("button",{name:"Revisit press conference"}).click();
  await expect(page.getByRole("heading",{name:"Meet the Press"})).toBeVisible();
  await expect(page.getByText("What did you make of the main event?")).toBeVisible();
  await page.getByRole("button",{name:"There will be conversations backstage."}).click();
- await expect(page.getByRole("heading",{name:"AFTER THE BELL"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"AFTER THE BELL",exact:true})).toBeVisible();
  expect(reads).toBe(1);expect(answers).toBe(1);expect(dismissals).toBe(1);
  await page.getByRole("button",{name:"Revisit press conference"}).click();
  await expect(page.locator(".ppw-press-quote")).toContainText(
   "There will be conversations backstage.");
  await page.getByRole("button",{name:"Finish"}).click();
- await expect(page.getByRole("heading",{name:"AFTER THE BELL"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"AFTER THE BELL",exact:true})).toBeVisible();
  expect(reads).toBe(2);expect(answers).toBe(1);expect(dismissals).toBe(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
   .toBeLessThanOrEqual(1);
@@ -459,10 +453,11 @@ test("Ringside: partial cached article falls back to canonical results",async({p
  });
  await page.goto("/#/results");
  await page.getByRole("button",{name:/Read ringside report/}).click();
+ await page.getByRole("button",{name:"View full show",exact:true}).click();
  await expect(page.locator(".ppw-ringside-dispatch")).toHaveAttribute("data-ai-status","fallback");
- await expect(page.locator(".ppw-show-transition")).toHaveCount(2);
+ await expect(page.locator(".ppw-result-entry")).toHaveCount(2);
  await expect(page.locator(".ppw-ringside-slot").first()).toContainText("Kenny Omega");
- await expect(page.locator(".ppw-verified-finish-details")).toHaveAttribute("open","");
+ await expect(page.locator(".ppw-result-trail").first()).toContainText("Pinfall");
  await expect(page.locator(".ppw-results")).not.toHaveClass(/ppw-editorial-ready/);
  expect(reads).toBe(1);expect(commentary).toBe(1);
 });
@@ -485,6 +480,7 @@ for(const width of [320,390]){
   });
   await page.goto("/#/results");
   await page.getByRole("button",{name:/Read ringside report/}).click();
+  await page.getByRole("button",{name:"View full show",exact:true}).click();
   const themed=page.locator(".ppw-results[data-results-skin='territory-tv']");
   await expect(themed).toBeVisible();
   await expect(themed.locator(".ppw-territory-chapter-head").first()).toContainText("TERRITORY TELEVISION");
@@ -495,8 +491,8 @@ for(const width of [320,390]){
   await expect(page.locator(".ppw-result-match > summary")).toHaveCSS(
    "background-color","rgb(240, 228, 197)");
   await expect(page.locator(".ppw-ringside-slot").first()).toContainText("One Winged Angel");
-  await expect(page.locator(".ppw-result-verdict")).toContainText("Kenny Omega");
-  await page.getByRole("button",{name:"Read Post-show Brief"}).click();
+  await expect(page.locator(".ppw-result-verdict, .ppw-result-competitor[data-winner]")).toContainText("Kenny Omega");
+  await page.getByRole("button",{name:"After the Bell"}).click();
   await expect(page.getByRole("heading",{name:"THE AFTERMATH"})).toBeVisible();
   await expect(page.locator(".ppw-pop-social .ppw-pop-post").first()).toHaveCSS(
    "background-color","rgb(37, 51, 74)");
@@ -528,6 +524,7 @@ for(const width of [320,390]){
   });
   await page.goto("/#/results");
   await page.getByRole("button",{name:/Read ringside report/}).click();
+  await page.getByRole("button",{name:"View full show",exact:true}).click();
   const report=page.locator(".ppw-results[data-results-skin='fight-night']");
   await expect(report).toBeVisible();
   await expect(report.locator(".ppw-fight-chapter-head").first()).toContainText("FIGHT NIGHT");
@@ -542,9 +539,9 @@ for(const width of [320,390]){
   await expect(report.locator(".ppw-result-vs")).toHaveCSS(
    "color","rgb(167, 30, 48)");
   await expect(report.locator(".ppw-ringside-slot").first()).toContainText("One Winged Angel");
-  await expect(report.locator(".ppw-result-verdict")).toContainText("Kenny Omega");
-  await expect(report.locator(".ppw-verified-finish-details")).toHaveCount(1);
-  await page.getByRole("button",{name:"Read Post-show Brief"}).click();
+  await expect(report.locator(".ppw-result-verdict, .ppw-result-competitor[data-winner]")).toContainText("Kenny Omega");
+  await expect(report.locator(".ppw-result-trail").first()).toBeVisible();
+  await page.getByRole("button",{name:"After the Bell"}).click();
   await expect(report.locator(".ppw-fight-chapter-head").last()).toContainText("AFTER THE BELL");
   await expect(report.locator(".ppw-pop-post").first()).toHaveCSS(
    "background-color","rgb(41, 50, 71)");
@@ -578,6 +575,7 @@ for(const width of [320,390]){
   });
   await page.goto("/#/results");
   await page.getByRole("button",{name:/Read ringside report/}).click();
+  await page.getByRole("button",{name:"View full show",exact:true}).click();
   const report=page.locator(".ppw-results[data-results-skin='underground-zine']");
   await expect(report).toBeVisible();
   await expect(report.locator(".ppw-zine-chapter-head").first()).toContainText("UNDERGROUND REPORT");
@@ -590,8 +588,8 @@ for(const width of [320,390]){
    "background-color","rgb(243, 238, 223)");
   await expect(report.locator(".ppw-result-vs")).toHaveCSS("color","rgb(181, 71, 34)");
   await expect(report.locator(".ppw-ringside-slot").first()).toContainText("One Winged Angel");
-  await expect(report.locator(".ppw-result-verdict").first()).toContainText("Kenny Omega");
-  await page.getByRole("button",{name:"Read Post-show Brief"}).click();
+  await expect(report.locator(".ppw-result-verdict, .ppw-result-competitor[data-winner]").first()).toContainText("Kenny Omega");
+  await page.getByRole("button",{name:"After the Bell"}).click();
   await expect(report.locator(".ppw-zine-chapter-head").last()).toContainText("AFTER THE BELL!");
   await expect(report.locator(".ppw-pop-post").first()).toHaveCSS(
    "background-color","rgb(41, 49, 70)");
@@ -632,6 +630,7 @@ for(const skin of [
     route.fulfill({json:{status:"ready",review}}));
    await page.goto("/#/results");
    await page.getByRole("button",{name:/Read ringside report/}).click();
+   await page.getByRole("button",{name:"View full show",exact:true}).click();
    const root=page.locator(`.ppw-results[data-results-skin="${skin.attribute}"]`);
    const names=root.locator(".ppw-result-lineup .ppw-result-competitor-name");
    const portraitNameColour=skin.value==="TERRITORY_TV"?"rgb(247, 242, 236)":
@@ -646,8 +645,8 @@ for(const skin of [
    const accent=skin.value==="TERRITORY_TV"?"rgb(161, 72, 41)":
     skin.value==="FIGHT_NIGHT"?"rgb(169, 35, 60)":"rgb(226, 255, 89)";
    await expect(root.locator(".ppw-rivalry-at-ringside")).toHaveCount(0);
-   await expect(root.locator(".ppw-result-verdict").first()).toBeVisible();
-   await page.getByRole("button",{name:"Read Post-show Brief"}).click();
+   await expect(root.locator(".ppw-result-verdict, .ppw-result-competitor[data-winner]").first()).toBeVisible();
+   await page.getByRole("button",{name:"After the Bell"}).click();
    const agent=root.locator(".ppw-post-show-road-agent");
    await expect(agent).toContainText("The main event delivered");
    await expect(agent.locator(".ppw-road-agent-voice").first()).toHaveCSS(
@@ -685,6 +684,7 @@ for(const width of [320,390]){
   });
   await page.goto("/#/results");
   await page.getByRole("button",{name:/Read ringside report/}).click();
+  await page.getByRole("button",{name:"View full show",exact:true}).click();
   const report=page.locator('.ppw-results[data-results-skin="retro-booker-02"]');
   await expect(report).toBeVisible();
   await expect(report.locator(".ppw-retro-chapter-head").first()).toContainText("FILE 02");
@@ -696,11 +696,11 @@ for(const width of [320,390]){
    .toHaveCSS("color","rgb(244, 247, 255)");
   await expect(report.locator(".ppw-result-lineup .ppw-result-vs"))
    .toHaveCSS("color","rgb(255, 200, 169)");
-  await expect(report.locator(".ppw-result-verdict").first()).toContainText("Kenny Omega");
+  await expect(report.locator(".ppw-result-verdict, .ppw-result-competitor[data-winner]").first()).toContainText("Kenny Omega");
   await expect(report.locator(".ppw-ringside-slot").first()).toContainText("One Winged Angel");
   await expect(report.locator(".ppw-rivalry-at-ringside")).toHaveCount(0);
-  await expect(report.locator(".ppw-result-verdict").first()).toBeVisible();
-  await page.getByRole("button",{name:"Read Post-show Brief"}).click();
+  await expect(report.locator(".ppw-result-verdict, .ppw-result-competitor[data-winner]").first()).toBeVisible();
+  await page.getByRole("button",{name:"After the Bell"}).click();
   await expect(report.locator(".ppw-retro-chapter-head").last()).toContainText("AFTER THE SHOW");
   await expect(report.locator(".ppw-pop-post").first()).toHaveCSS(
    "background-color","rgb(23, 47, 103)");
@@ -734,13 +734,14 @@ for(const width of [320,390]){
   await page.route("**/api/results-commentary",r=>r.fulfill({json:{status:"unavailable"}}));
   await page.goto("/#/results");
   await page.getByRole("button",{name:/Read ringside report/}).click();
+  await page.getByRole("button",{name:"View full show",exact:true}).click();
   // The purchased programme's true identity opens the full broadcast rather
   // than being hidden on an optional Headlines page.
   const opening=page.locator(".ppw-tv-opening-wrap");
   await expect(opening).toBeVisible();
-  await page.getByRole("button",{name:"Read Post-show Brief"}).click();
-  await expect(opening).toBeHidden();
-  await page.getByRole("button",{name:"Back to Full Show"}).click();
+  await page.getByRole("button",{name:"After the Bell"}).click();
+  await expect(opening).toBeVisible();
+  await page.getByRole("button",{name:"Full show",exact:true}).click();
   await expect(opening).toBeVisible();
   await expect(opening.locator(".ppw-tv-frame")).toHaveAttribute("data-broadcast-package","prizefight");
   await expect(opening.locator(".ppw-tv-title")).toHaveText("Dynamite");
@@ -749,7 +750,7 @@ for(const width of [320,390]){
   await expect(opening.getByRole("button",{name:"Skip opening"})).toHaveCount(0);
 
   await expect(page.locator(".ppw-results")).toHaveAttribute("data-results-skin","retro-booker-02");
-  await expect(page.getByRole("heading",{name:"THE FULL SHOW"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Full show",exact:true})).toBeVisible();
   await expect(page.locator(".ppw-result-entry").first()).toContainText("Kenny Omega");
   expect(reads).toBe(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
@@ -774,6 +775,7 @@ test("renamed PPV preserves its poster choice and the equipped Results skin",asy
  await page.route("**/api/results-commentary",r=>r.fulfill({json:{status:"unavailable"}}));
  await page.goto("/#/results");
  await page.getByRole("button",{name:/Read ringside report/}).click();
+ await page.getByRole("button",{name:"View full show",exact:true}).click();
  await expect(page.locator(".ppw-results")).toHaveAttribute("data-results-skin","retro-booker-02");
  const artwork=page.locator(".ppw-results-event-poster .ppw-event-poster");
  await expect(artwork).toHaveAttribute("data-poster","inferno");
@@ -808,23 +810,20 @@ test("430px Ringside makes event motion optional and keeps the title result and 
  await page.route("**/api/results-commentary",r=>r.fulfill({json:{status:"unavailable"}}));
  await page.goto("/#/results");
  await page.getByRole("button",{name:/Read ringside report/}).tap();
+ await page.getByRole("button",{name:"View full show",exact:true}).click();
  const opening=page.locator(".ppw-ringside-opening");
- await expect(page.getByRole("heading",{name:"Ringside",exact:true})).toBeVisible();await expect(page.getByRole("button",{name:/Tape Library/})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Show Results",exact:true})).toBeVisible();await expect(page.getByRole("button",{name:/Tape Library/})).toBeVisible();
  const title=page.locator(".ppw-ringside-title-change");
  await expect(title).toContainText("Kenny Omega captures World Title from Samoa Joe");
  await expect(title.locator("img")).toHaveAttribute("src","/belts/aew-world.svg");
- await expect(page.getByRole("heading",{name:"THE FULL SHOW"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Full show",exact:true})).toBeVisible();
  await expect(opening).not.toHaveAttribute("data-playing");
- const play=opening.getByRole("button",{name:"Play show opening"});
- await play.focus();await page.keyboard.press("Enter");
- await expect(opening).toHaveAttribute("data-playing","true");
- await page.keyboard.press("Enter");
- await expect(opening).not.toHaveAttribute("data-playing");
+ await expect(opening.getByRole("button",{name:"Play show opening"})).toHaveCount(0);
  await page.emulateMedia({reducedMotion:"reduce"});
- await expect(play).toBeHidden();
- await expect(page.getByRole("heading",{name:"THE FULL SHOW"})).toBeVisible();
+ await expect(opening.locator(".ppw-event-poster")).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Full show",exact:true})).toBeVisible();
  await page.getByRole("button",{name:"After the Bell",exact:true}).tap();
- await expect(page.getByRole("heading",{name:"AFTER THE BELL"})).toBeFocused();
+ await expect(page.getByRole("heading",{name:"AFTER THE BELL",exact:true})).toBeFocused();
  await expect(page.getByRole("button",{name:"View championships"})).toBeVisible();
  expect(calls).toEqual(["resultsArchive","results"]);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
@@ -852,13 +851,14 @@ test("post-show evidence links reopen the certified match, without a second resu
  await page.route("**/api/results-commentary",r=>r.fulfill({json:{status:"unavailable"}}));
  await page.goto("/#/results");
  await page.getByRole("button",{name:/Read ringside report/}).click();
- await page.getByRole("button",{name:"Read Post-show Brief"}).click();
+ await page.getByRole("button",{name:"View full show",exact:true}).click();
+ await page.getByRole("button",{name:"After the Bell"}).click();
  await expect(page.locator(".ppw-road-agent-observation")).toHaveCount(3);
  await expect(page.locator(".ppw-road-agent-observation").first()).toContainText("Medical comes first");
  await expect(page.locator(".ppw-road-agent-observation").nth(1)).toContainText("9 minutes");
  await page.locator(".ppw-next-show-choice").first()
   .getByRole("button",{name:"See the recorded moment"}).click();
- await expect(page.getByRole("heading",{name:"THE FULL SHOW"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Full show",exact:true})).toBeVisible();
  await expect(page.locator(".ppw-result-match")).toHaveAttribute("open","");
  expect(reads).toBe(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
@@ -886,7 +886,8 @@ test("post-show direct wrestler dossier keeps the completed broadcast cached",as
  await page.route("**/api/results-commentary",r=>r.fulfill({json:{status:"unavailable"}}));
  await page.goto("/#/results");
  await page.getByRole("button",{name:/Read ringside report/}).click();
- await page.getByRole("button",{name:"Read Post-show Brief"}).click();
+ await page.getByRole("button",{name:"View full show",exact:true}).click();
+ await page.getByRole("button",{name:"After the Bell"}).click();
  await page.locator(".ppw-next-show-choice").first()
   .getByRole("button",{name:"Open wrestler dossier"}).click();
  await expect(page.getByRole("dialog",{name:"Wrestler dossier"})).toBeVisible();
@@ -915,7 +916,8 @@ test("A certified HOT TAG wrestler post opens focused Programmes without booking
   r.fulfill({json:{status:"unavailable"}}));
  await page.goto("/#/results");
  await page.getByRole("button",{name:/Read ringside report/}).click();
- await page.getByRole("button",{name:"Read Post-show Brief"}).click();
+ await page.getByRole("button",{name:"View full show",exact:true}).click();
+ await page.getByRole("button",{name:"After the Bell"}).click();
  const wrestler=page.locator(".ppw-pop-wrestler-post");
  await expect(wrestler).toContainText("Kenny Omega");
  await wrestler.getByRole("button",{name:"Develop programme"}).click();
@@ -946,14 +948,15 @@ for(const width of [320,390]){
    r.fulfill({json:{status:"unavailable"}}));
   await page.goto("/#/results");
   await page.getByRole("button",{name:/Read ringside report/}).click();
+  await page.getByRole("button",{name:"View full show",exact:true}).click();
   // Play-by-play must open with the real certified broadcaster's package.
   // Headlines may then focus on editorial stories without duplicating it.
   const opening=page.locator(".ppw-tv-opening-wrap .ppw-tv-frame");
   await expect(opening).toBeVisible();
   await expect(opening).toContainText("Ascension");
-  await page.getByRole("button",{name:"Read Post-show Brief"}).click();
-  await expect(opening).toBeHidden();
-  await page.getByRole("button",{name:"Back to Full Show"}).click();
+  await page.getByRole("button",{name:"After the Bell"}).click();
+  await expect(opening).toBeVisible();
+  await page.getByRole("button",{name:"Full show",exact:true}).click();
   await expect(opening).toBeVisible();
   await expect(page.locator(".ppw-result-hero")).toHaveCount(0);
   await expect(page.locator(".ppw-headlines-show-name")).toHaveCount(0);
@@ -963,7 +966,7 @@ for(const width of [320,390]){
   // Do not require a redundant h1 alongside its verified OPEN frame.
   await expect(opening.locator(".ppw-tv-title")).toHaveText("Ascension");
   await expect(page.locator(".ppw-headlines-show-name")).toHaveCount(0);
-  await expect(page.getByRole("heading",{name:"THE FULL SHOW"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Full show",exact:true})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
    .toBeLessThanOrEqual(1);
  });
@@ -986,11 +989,10 @@ for(const width of [320,390]){
   await page.route("**/api/results-commentary",r=>r.fulfill({json:{status:"unavailable"}}));
   await page.goto("/#/results");
   await page.getByRole("button",{name:/Read ringside report/}).click();
+  await page.getByRole("button",{name:"View full show",exact:true}).click();
   const angle=page.locator(".ppw-result-angle");
-  await expect(angle.locator(".ppw-result-angle-grade"))
-   .toHaveText("ANGLE · HOT");
-  await expect(angle.locator(".ppw-result-angle-grade"))
-   .toHaveAttribute("title","Certified segment execution · 3.75 / 5");
+  await expect(angle.locator(".ppw-pulse-temperature-copy strong")).toHaveText("Hot");
+  await expect(angle.locator(".ppw-result-angle-grade")).toHaveCount(0);
   await expect(angle.locator(".ppw-segment-score-detail"))
    .toContainText("3.75 / 5");
   await expect(angle.locator(".ppw-pulse-thermometer")).toHaveAttribute("data-temperature","hot");
@@ -999,7 +1001,7 @@ for(const width of [320,390]){
   await expect(rating).toHaveCount(5);
   await expect(rating.nth(4)).toHaveAttribute("style","--fill: 50%;");
   await expect(page.locator(".ppw-result-match .ppw-pulse-winner")).toHaveCount(1);
-  await expect(angle.getByRole("meter",{name:"Certified crowd response"})).toHaveAttribute("aria-valuenow","74");
+  await expect(angle.locator(".ppw-result-meter")).toHaveText("74 / 100 crowd");
   await expect(page.locator(".ppw-result-match .ppw-result-rating"))
    .toHaveText("★ 4.50 / 5");
   await expect(angle).toContainText("74 / 100");
@@ -1021,7 +1023,8 @@ test("A concurrent Terra report shows certified facts without another API reques
  });
  await page.goto("/#/results");
  await page.getByRole("button",{name:/Read ringside report/}).click();
- await expect(page.locator(".ppw-ringside-ai-status")).toHaveText("RINGSIDE ARTICLE · PREPARING");
+ await page.getByRole("button",{name:"View full show",exact:true}).click();
+ await expect(page.locator(".ppw-ringside-ai-status")).toHaveText("Ringside article · Preparing");
  await expect(page.locator(".ppw-ringside-slot").first()).toBeVisible();
  await expect(page.locator(".ppw-ringside-slot").first()).toContainText("Kenny Omega");
  expect(requests).toBe(1);
@@ -1041,6 +1044,7 @@ test("Slow Terra delivery leaves the verified match readable before replacing it
  await page.goto("/#/results");
  try{
   await page.getByRole("button",{name:/Read ringside report/}).click();
+  await page.getByRole("button",{name:"View full show",exact:true}).click();
   await expect(page.locator(".ppw-ringside-slot").first()).toBeVisible();
   await expect(page.locator(".ppw-ringside-slot").first()).toContainText("Kenny Omega");
   await expect(page.locator(".ppw-ringside-await")).toBeVisible();
@@ -1068,6 +1072,7 @@ test("Arena Pulse offers only certified five-star and career moments, with no ea
  await page.route("**/cinematics/*.mp4",r=>{mediaReads++;return r.abort();});
  await page.goto("/#/results");
  await page.getByRole("button",{name:/Read ringside report/}).click();
+ await page.getByRole("button",{name:"View full show",exact:true}).click();
  const five=page.getByRole("button",{name:"Watch the Five-Star Club cinematic"});
  const star=page.getByRole("button",{name:"Watch A Star Is Born · Kenny Omega"});
  await expect(five).toHaveCount(1);await expect(star).toHaveCount(1);
@@ -1120,48 +1125,47 @@ for(const width of [320,390,430,1280]){
   await openTv.click();
   const report=page.locator(".ppw-results");
   const story=report.locator(".ppw-result-entry");
-  const experience=report.getByRole("button",{name:"Experience Ringside",exact:true});
-  await expect(experience).toBeVisible();
+  const next=report.getByRole("button",{name:"Reveal next segment",exact:true});
+  const after=report.getByRole("button",{name:"After the Bell",exact:true});
+  await expect(next).toBeVisible();
   await expect(story).toHaveCount(0);
-  await expect(report.locator(".ppw-pulse-night-ribbon,.ppw-ringside-dispatch,.ppw-manager-snapshot")).toHaveCount(0);
+  await expect(report.locator(".ppw-ringside-dispatch,.ppw-manager-snapshot")).toHaveCount(0);
   await expect(report.getByText(/Kenny Omega wins|A strong main event/)).toHaveCount(0);
   const requestCount=resultsReads;
-  await experience.focus();
+  await next.focus();
   await page.keyboard.press("Enter");
   await expect(story).toHaveCount(1);
   await expect(story.first().locator("summary").first()).toBeFocused();
   const opening=await story.first().textContent();
-  expect(opening).toContain("Kenny Omega wins");
+  expect(opening).toContain("Kenny Omega");
   expect(opening).toContain("4.50");
   await expect(report.getByText("Ringside confrontation")).toHaveCount(0);
+  await expect(after).toHaveCount(0);
   expect(resultsReads).toBe(requestCount);
-  expect(commentaryReads).toBe(0);
+  await expect.poll(()=>commentaryReads).toBe(1);
   await page.reload();
-  await expect(story).toHaveCount(0);
-  await report.getByRole("button",{name:"Resume Ringside"}).click();
   await expect(story).toHaveCount(1);
   expect(await story.first().textContent()).toBe(opening);
-  await report.getByRole("button",{name:"Reveal next segment"}).click();
+  await next.click();
   await expect(story).toHaveCount(2);
-  await expect(report.locator(".ppw-pulse-night-ribbon")).toHaveCount(0);
-  await report.getByRole("button",{name:"Read the full report"}).click();
-  await expect(report.locator(".ppw-pulse-night-ribbon")).toBeVisible();
+  await expect(after).toBeVisible();
   expect(await story.first().textContent()).toBe(opening);
+  await expect(report.locator(".ppw-manager-snapshot")).toBeHidden();
+  await after.click();
+  await expect(report.locator(".ppw-manager-snapshot")).toBeVisible();
   await report.getByRole("button",{name:/PPV The Lottery/}).click();
   await expect(report.locator(".ppw-event-poster")).toHaveAttribute("data-poster","inferno");
-  await expect(experience).toBeVisible();
+  await expect(next).toBeVisible();
   await expect(story).toHaveCount(0);
-  await report.getByRole("button",{name:"View full results"}).click();
-  await expect(report.getByRole("navigation",{name:"Show report sections"})).toBeVisible();
-  await report.getByRole("button",{name:"Replay Ringside"}).click();
-  await expect(experience).toBeVisible();
-  await expect(story).toHaveCount(0);
+  await report.getByRole("button",{name:"View full show"}).click();
+  await expect(after).toBeVisible();
   await report.getByRole("button",{name:"Back to previous screen"}).click();
-  await expect(report.locator(".ppw-pulse-night-ribbon")).toBeVisible();
+  await expect(story).toHaveCount(2);
+  await expect(after).toBeVisible();
   // A different account on this browser does not inherit any TV progress.
   playerId="other-player";
   await page.reload();
-  await expect(experience).toBeVisible();
+  await expect(next).toBeVisible();
   await expect(story).toHaveCount(0);
   expect(await report.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
  });

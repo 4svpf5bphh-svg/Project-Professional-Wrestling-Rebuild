@@ -1,9 +1,8 @@
 import {ppvPosterUrl} from "../domain/custom-ppv-poster.js";
-import {posterImage} from "./custom-ppv-poster.js";
+import {posterImage,rememberCertifiedPoster} from "./custom-ppv-poster.js";
 import {AFTER_BELL} from "../domain/booking-psychology.js";
 import {GORILLA_AUDIBLE_LABELS} from "../domain/gorilla-position.js";
 import {formatTvRating} from "../domain/commercial-offers.js";
-import {tvAudienceContext} from "../domain/show-audience.js";
 import {audienceResponseNote,audienceTasteLabel,performerCrowdNote} from "../domain/audience-reaction.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 import {cinematicOffer,type CinematicScope} from "./cinematic-player.js";
@@ -13,8 +12,8 @@ import {arenaPulseArt} from "./arena-pulse-media.js";
  * Player-authored finishes remain sovereign; editorial copy is derived from
  * verified scores, written stories and the original locked card.
  */
+import type {PublicCompletedShow,PublicShowEntry} from "../db/public-completed-show.js";
 import type {CompletedShowView,CompletedWeekShow,ShowResultEntry} from "../db/show-results-view.js";
-import {projectShowBreakdown} from "./show-breakdown.js";
 import {segmentTemperature} from "../domain/segment-temperature.js";
 import {programmeManagementNote,certifiedPayoffLine}
  from "../domain/verified-programme-broadcast.js";
@@ -43,14 +42,13 @@ import {eventPosterByStyle} from "../domain/event-poster-skins.js";
 import {eventArtworkSource} from "./event-artwork.js";
 import {matchOfTheNight,showCrowdFlow} from "../domain/show-crowd-flow.js";
 import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
-import {replayVerifiedMatchFinish} from "../domain/show-finish-replay.js";
 import {certifiedMatchFeature,shortResultColour} from "../domain/show-result-colour.js";
 import {broadcastShowPulse,reviewCompletedEntry}
  from "../domain/show-broadcast-review.js";
 
 const label=(s:string)=>s.replaceAll("_"," ").toLowerCase()
  .replace(/(^|\s)\S/g,x=>x.toUpperCase());
-function finishLabel(entry:ShowResultEntry):string{
+function finishLabel(entry:Pick<ShowResultEntry,"outcome"|"type">):string{
  if(entry.type==="SEGMENT")return entry.outcome==="HAPPENS"?"On air":
   entry.outcome==="REFUSED"?"Declined":"Cut short";
  const labels:Record<string,string>={
@@ -74,7 +72,7 @@ function control(label:string,css:string,action:()=>void){
  button.type="button";button.className=css;button.textContent=label;
  button.onclick=action;return button;
 }
-export type ResultsNavigation={fullResults?:boolean;onReplay?:()=>void;weekShows?:readonly CompletedWeekShow[];openShow?:(showId:string)=>void;openArchive?:()=>void;back?:()=>void};
+export type ResultsNavigation={weekShows?:readonly CompletedWeekShow[];openShow?:(showId:string)=>void;openArchive?:()=>void;back?:()=>void;backLabel?:string};
 function showError(root:HTMLElement,e:unknown){
  root.replaceChildren(node("p","ppw-alert ppw-error",
   e instanceof Error?e.message:"Unable to load show results"));
@@ -91,8 +89,12 @@ function matchPortraits(entry:ShowResultEntry):HTMLElement|null{
  if(entry.type!=="MATCH"||!sides?.length)return null;
  const strip=node("div","ppw-result-lineup");
  strip.setAttribute("aria-label","Match competitors");
+ if(sides.length>=3&&sides.every(side=>side.length===1))strip.dataset.individualField="true";
  for(const [index,side] of sides.slice(0,4).entries()){
-  if(index)strip.append(node("span","ppw-result-vs","VS"));
+  if(index&&strip.dataset.individualField!=="true"){
+   const versus=node("span","ppw-result-vs","VS");
+   versus.setAttribute("aria-hidden","true");strip.append(versus);
+  }
   const group=node("div","ppw-result-team");
   for(const person of side.slice(0,3)){
    const competitor=node("div","ppw-result-competitor");
@@ -131,16 +133,6 @@ function fractionalStars(rating:number){
  }
  return row;
 }
-function crowdMeter(value:number){
- const row=node("div","ppw-pulse-crowd-meter");
- row.setAttribute("role","meter");row.setAttribute("aria-label","Certified crowd response");
- row.setAttribute("aria-valuemin","0");row.setAttribute("aria-valuemax","100");row.setAttribute("aria-valuenow",String(value));
- const track=node("span","ppw-pulse-crowd-track");
- const fill=node("span","ppw-pulse-crowd-fill");
- fill.style.width=Math.max(0,Math.min(100,value))+"%";track.append(fill);
- row.append(node("span","","Crowd"),track,node("strong","",Math.round(value)+"/100"));
- return row;
-}
 function angleThermometer(score:number){
  const warmth=segmentTemperature(score);
  if(!warmth)return null;
@@ -153,27 +145,6 @@ function angleThermometer(score:number){
   node("span","ppw-segment-score-detail","Certified angle execution · "+score.toFixed(2)+" / 5 · "+warmth.description));
  wrap.append(tube,words);return wrap;
 }
-/** Grounded bridges make the card read like one event when Groq is unavailable.
- * These use only completed card facts, never invent a wrestler's actions. */
-function transitionFor(entries:ShowResultEntry[],index:number,showName:string):string{
- const current=entries[index]!,previous=index?entries[index-1]:null;
- const competitors=current.matchContext?.sides.flat().join(", ")??"the competitors";
- if(!previous)return current.type==="MATCH"?
-  showName+" opened with a contest featuring "+competitors+".":
-  showName+" opened with "+current.headline.toLowerCase()+".";
- if(current.type==="MATCH"){
-  const openers=previous.type==="SEGMENT"?
-   ["The talking was done; now it was time for "+competitors+".",
-    "That set the scene. Next came a contest featuring "+competitors+"."]:
-   ["There was more wrestling to come, with "+competitors+" up next.",
-    "The bell rang again, and "+competitors+" stepped into the spotlight."];
-  return openers[index%openers.length]!;
- }
- return previous.type==="MATCH"?
-  ["There was barely time to digest that finish before the next chapter unfolded.",
-   "Wrestling gave way to the next twist in the evening's story."][index%2]!:
-  ["And the drama didn't stop there.","The stories kept moving between the bells."][index%2]!;
-}
 function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinematicScope?:CinematicScope){
  const review=reviewCompletedEntry(entry,show.showId);
  const details=document.createElement("details");
@@ -185,21 +156,13 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
  const meta=node("span","ppw-result-meta");
  append(meta,node("span","ppw-result-category",
   entryIcon(entry)+"  "+review.tag.toUpperCase()),
-  node("span","ppw-result-meter",String(Math.round(entry.crowdResponse))+" / 100"));
+  node("span","ppw-result-meter",String(Math.round(entry.crowdResponse))+" / 100 crowd"));
  if(entry.matchContext?.isMainEvent)
   append(meta,node("span","ppw-result-main-event","MAIN EVENT"));
- if(entry.fallout?.ratingStars!==undefined)
-  append(meta,node("span","ppw-result-rating",
-   "★ "+entry.fallout.ratingStars.toFixed(2)+" / 5"));
- if(entry.type==="SEGMENT"&&typeof entry.segmentRatingStars==="number"){
-  const warmth=segmentTemperature(entry.segmentRatingStars);
-  if(warmth){
-   const tag=node("span","ppw-result-angle-grade ppw-segment-temperature",
-    "ANGLE · "+warmth.label.toUpperCase());
-   tag.dataset.temperature=warmth.tone;
-   tag.title="Certified segment execution · "+entry.segmentRatingStars.toFixed(2)+" / 5";
-   append(meta,tag);
-  }
+ if(entry.fallout?.ratingStars!==undefined){
+  const score=entry.fallout.ratingStars;
+  const rating=node("span","ppw-result-rating","★ "+score.toFixed(2)+" / 5");
+  rating.append(fractionalStars(score));meta.append(rating);
  }
  if(entry.fallout?.actualMinutes!==undefined)
   append(meta,node("span","ppw-result-minutes",
@@ -222,19 +185,13 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
  summary.append(trail);
  append(details,summary);
  const body=node("div","ppw-result-story");
- if(entry.type==="MATCH"&&typeof entry.fallout?.ratingStars==="number"){
-  const verdict=node("section","ppw-pulse-official-result");
-  const copy=node("div","ppw-pulse-verdict-copy");
-  copy.append(node("small","","OFFICIAL RESULT"));
+ if(entry.type==="MATCH"){
   const winners=entry.matchContext?.winnerNames??[];
-  if(winners.length)copy.append(node("strong","ppw-result-verdict",winners.join(" & ")+(winners.length===1?" wins":" win")));
-  else if(isNoWinnerMatchFinish(entry.outcome)||
-   entry.outcome==="INJURY_STOPPAGE"&&entry.matchContext)
-   copy.append(node("strong","ppw-result-verdict","No winner"));
-  copy.append(node("span","",finishLabel(entry)));
-  const rating=node("div","ppw-pulse-rating");
-  rating.append(fractionalStars(entry.fallout.ratingStars),node("span","",entry.fallout.ratingStars.toFixed(2)+" / 5"));
-  verdict.append(copy,rating);body.append(verdict);
+  if(winners.length&&!portraits)body.append(node("p","ppw-result-verdict",
+   winners.join(" & ")+(winners.length===1?" wins":" win")));
+  else if(!winners.length&&(isNoWinnerMatchFinish(entry.outcome)||
+   entry.outcome==="INJURY_STOPPAGE"&&entry.matchContext))
+   body.append(node("p","ppw-result-verdict","No winner"));
  }
  if(entry.type==="SEGMENT"&&typeof entry.segmentRatingStars==="number"){
   const thermometer=angleThermometer(entry.segmentRatingStars);
@@ -272,18 +229,6 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
     person.ringName+" · "+performerCrowdNote(reaction.kind)));
   }
  }
- // The narrative already tells the authenticated, ordered angle script.
- // Do not show a second, mechanical on-screen moments panel.
- // Official finish remains verifiable without repeating the result in a huge box.
- const finish=replayVerifiedMatchFinish(entry);
- if(finish){
-  const finishNotes=document.createElement("details");
-  finishNotes.className="ppw-verified-finish-details ppw-finish-"+finish.tone.toLowerCase();
-  finishNotes.open=true; // Offline fallback if the editorial isn't ready.
-  finishNotes.append(node("summary","","Official finish · "+finish.title),
-   node("p","ppw-finish-description",finish.description));
-  body.append(finishNotes);
- }
  if(review.bulletins.length){
   append(body,node("h3","ppw-result-fallout-title","CONFIRMED FALLOUT"));
   const bullets=document.createElement("ul");bullets.className="ppw-result-fallout";
@@ -291,10 +236,6 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
    append(bullets,node("li","",bulletin));
   append(body,bullets);
  }
- body.append(crowdMeter(entry.crowdResponse));
- if(entry.type==="MATCH"&&entry.matchContext?.winnerNames.length&&typeof entry.fallout?.ratingStars!=="number")
-  append(body,node("p","ppw-result-verdict",
-   "WINNER  ·  "+entry.matchContext.winnerNames.join(" & ")));
  if(entry.type==="MATCH"&&entry.fallout?.ratingStars===5){
   const offer=cinematicOffer(cinematicScope,"five-star",[show.showId,entry.slotId],
    "Watch the Five-Star Club cinematic");
@@ -315,12 +256,12 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
 function resultsHeader(navigation?:ResultsNavigation){
  const top=node("header","ppw-v22-ringside-top");
  const copy=node("div","");
- copy.append(node("span","ppw-eyebrow","PPW / BROADCAST CENTRE"),node("h1","","Ringside"));
+ copy.append(node("span","ppw-eyebrow","PPW / BROADCAST CENTRE"),node("h1","","Show Results"));
  if(navigation?.openArchive)copy.append(control("Tape Library →","ppw-v22-ringside-archive",navigation.openArchive));
  top.append(copy);
  if(navigation?.back){
   const back=control("‹","ppw-v22-ringside-back",navigation.back);
-  back.setAttribute("aria-label","Back to previous screen");
+  back.setAttribute("aria-label",navigation.backLabel??"Back to previous screen");
   top.append(back);
  }
  return top;
@@ -357,32 +298,23 @@ function applyResultsPresentation(root:HTMLElement,show:CompletedShowView){
  return poster;
 }
 
-function resultsMasthead(show:CompletedShowView,full=false){
+function resultsMasthead(show:CompletedShowView,published=false){
  const masthead=node("section","ppw-ringside-masthead");
  const showType=show.bookingClass==="PREMIUM"?"PPV":show.audience?.format==="TV"?"TV":"Live event";
- masthead.append(node("span","ppw-ringside-certification","Certified · "+showType),
-  node("span","","Year "+show.year+" · Week "+show.week));
- if(full)masthead.append(node("strong","ppw-ringside-crowd",Math.round(show.crowdResponse)+"/100 crowd"));
+ masthead.append(node("span","ppw-ringside-certification",published?"Published World results":"Certified · "+showType),
+  node("span","","Y"+show.year+" · W"+show.week));
  return masthead;
 }
 
-function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPosterByStyle>,includeCard:boolean,customArt?:HTMLImageElement){
+function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPosterByStyle>,customArt?:HTMLImageElement){
  let premiumOpening:HTMLElement|null=null;
  let televisionOpening:HTMLElement|null=null;
  // A permanent television identity, before the actual Results Skin report.
  // The certified narrative, manager analysis and results are untouched.
  if(poster){
-  // A settled PPV cannot still be advertising an unannounced card.
-  // Name participants only when the locked show certified a main event.
-  const main=includeCard?show.entries.find(entry=>
-   entry.type==="MATCH"&&entry.matchContext?.isMainEvent):undefined;
-  const sides=main?.matchContext?.sides.filter(side=>side.length>0)
-   .map(side=>side.join(" & "));
-  const mainEvent=sides&&sides.length>=2?sides.join(" vs "):null;
   const opening=createAnimatedEventPoster({
    style:poster.style,eventName:show.showName??"Premium event",
-   promotionName:show.promotionName??"PPW",compact:true,
-   mainEvent,completed:true
+   promotionName:show.promotionName??"PPW",compact:true,completed:true
   });
   if(opening){
    const wrap=node("section","ppw-results-event-poster");
@@ -411,8 +343,8 @@ function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPoster
   // Standard broadcasts use their real event artwork, not a fictitious video or purchased package.
   televisionOpening=identity;identity.classList.add("ppw-v22-standard-opening");
  }
- let opening=premiumOpening??televisionOpening;
- if(opening&&customArt){
+ let opening=(premiumOpening??televisionOpening)!;
+ if(customArt){
   const fallback=opening;
   const stage=node("section","ppw-custom-poster-stage");
   const heading=node("h1","",show.showName??"Premium event");
@@ -427,174 +359,202 @@ function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPoster
   opening=node("div","ppw-results-poster-opening");
   opening.append(stage,fallback);
  }
- let stopOpening=()=>{};
- if(opening){
-  opening.classList.add("ppw-ringside-opening");
-  const play=control("Play show opening","ppw-ringside-text-button ppw-ringside-play",()=>{
-   if(opening.dataset.playing){stopOpening();return;}
-   opening.dataset.playing="true";
-   play.textContent="Stop show opening";
-  });
-  stopOpening=()=>{delete opening.dataset.playing;play.textContent="Play show opening";};
-  opening.append(play);
- }
- return {opening,stopOpening};
-}
-
-function renderRingsideExperience(root:HTMLElement,show:CompletedShowView,navigation:ResultsNavigation|undefined,
- scope:CinematicScope|undefined,saved:number,onReveal:(number:number)=>void,onFull:()=>void,replay:boolean,customArt?:HTMLImageElement){
- const poster=applyResultsPresentation(root,show);
- const top=resultsHeader(navigation);
- const shows=weekNavigation(show,navigation);
- const intro=node("div","ppw-v22-ringside-intro");
- intro.append(resultsMasthead(show));
- const {opening,stopOpening}=showOpening(show,poster,false,customArt);
- if(opening)intro.append(opening);
- const panel=node("section","ppw-ringside-experience");
- const heading=node("h2","","From the opening bell");
- heading.tabIndex=-1;panel.append(heading);
- const guidance=node("p","ppw-muted","Follow the certified card from the opening bell. Reveal each result when you’re ready.");
- panel.append(guidance);
- const card=node("div","ppw-result-timeline");
- const status=node("p","ppw-ringside-reveal-status");
- status.setAttribute("role","status");
- const actions=node("div","ppw-ringside-experience-actions");
- const full=control("View full results","ppw-ringside-text-button",onFull);
- let revealed=Math.min(saved,show.entries.length);
- let rendered=0;
- function appendEntry(){
-  const entry=show.entries[rendered]!;
-  card.append(node("p","ppw-show-transition",transitionFor(show.entries,rendered,show.showName??"The show")));
-  const details=renderCertifiedEntry(entry,show,scope);
-  details.dataset.slotId=entry.slotId;
-  card.append(details);
-  rendered++;
-  return details;
- }
- const advance=control("","ppw-results-next",()=>{
-  if(rendered===show.entries.length){onFull();return;}
-  let result:HTMLElement|undefined;
-  if(rendered<revealed){
-   while(rendered<revealed)result=appendEntry();
-  }else{
-   result=appendEntry();
-   revealed=rendered;
-   onReveal(revealed);
-  }
-  stopOpening();
-  guidance.remove();
-  updateControls();
-  if(result){
-   const summary=result.querySelector("summary");
-   summary?.focus({preventScroll:true});
-   summary?.scrollIntoView({block:"start",behavior:"instant"});
-  }
- });
- function updateControls(){
-  if(!show.entries.length){status.textContent="This show has no recorded card items.";advance.hidden=true;return;}
-  status.textContent=rendered+" of "+show.entries.length+" card "+(show.entries.length===1?"item":"items")+" revealed";
-  advance.textContent=rendered===show.entries.length?"Read the full report":
-   rendered<revealed?"Resume Ringside":rendered===0?"Reveal opening segment":"Reveal next segment";
-  full.hidden=rendered===show.entries.length;
- }
- updateControls();
- if(show.entries.length)advance.textContent=revealed?"Resume Ringside":"Experience Ringside";
- actions.append(advance,full);
- panel.append(card,status,actions);
- root.replaceChildren(top,...(shows.childElementCount?[shows]:[]),intro,panel);
- if(replay){
-  heading.focus({preventScroll:true});
-  window.scrollTo({top:0,behavior:"instant"});
- }
+ opening.classList.add("ppw-ringside-opening");
+ return opening;
 }
 
 /** One async bounded read. Filtering, opening reviews and highlights never refetch. */
-export async function mountShowResults(root:HTMLElement,port:{
+type ResultsPort={
  load():Promise<CompletedShowView>;
  commentary?():Promise<{status:"ready"|"pending"|"unavailable";review?:RingsideCopy}>;
  openPress?:(button:HTMLButtonElement)=>void;
  openNext?:(section:NextStepDestination,focus?:PostShowNextStep)=>void;
- openRatings?():void;
  openWrestler?:(personId:string)=>void;
  openProgrammes?:(personId:string)=>void;
  navigation?:ResultsNavigation;
  cinematicScope?:CinematicScope;
-}){
+ onRead?():void;
+};
+export async function mountShowResults(root:HTMLElement,port:ResultsPort){
  activateWorkspaceRoot(root,"ppw-results");
- root.replaceChildren(node("p","ppw-muted","Preparing the ringside report…"));
+ const loading=node("p","ppw-muted","Opening show results…");
+ root.replaceChildren(loading);
  try{
   const show=await port.load();
-  if(!root.isConnected)return;
+  if(!loading.isConnected)return;
   const art=show.customPoster;
   const customArt=art?posterImage(ppvPosterUrl(art.promotionId,show.showId,art.id),art.fit,
    (show.showName??"PPV")+" poster"):undefined;
-  let progress=readRingsideProgress(port.cinematicScope,show.showId);
-  let commentary:ReturnType<NonNullable<typeof port.commentary>>|undefined;
-  let activeReport:Element|null=null;
-  function remember(revealed:number,full:boolean){
-   progress={revealed,full};
-   writeRingsideProgress(port.cinematicScope,show.showId,progress);
-  }
-  function experience(replay=false){
-   activeReport=null;
-   if(replay){remember(0,false);port.navigation?.onReplay?.();}
-   renderRingsideExperience(root,show,port.navigation,port.cinematicScope,progress.revealed,
-    revealed=>remember(revealed,false),()=>fullResults(true),replay,customArt);
-  }
-  function fullResults(moveFocus=false){
-   remember(show.entries.length,true);
-   renderBroadcast(root,show,port.openNext,port.openPress,port.openWrestler,
-    port.openRatings,port.openProgrammes,port.navigation,port.cinematicScope,()=>experience(true),customArt);
-   const dispatch=root.querySelector(".ppw-ringside-dispatch");
-   activeReport=dispatch;
-   if(moveFocus){
-    const heading=root.querySelector<HTMLElement>(".ppw-v22-ringside-top h1");
-    if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
-   }
-   if(!port.commentary){markRingsideFallback(root,show);return;}
-   commentary??=port.commentary();
-   void commentary.then(result=>{
-    if(activeReport!==dispatch||!dispatch?.isConnected)return;
-    if(result.status==="ready"&&result.review&&
-     Array.isArray(result.review.slots)&&
-     result.review.slots.length===show.entries.length&&
-     result.review.slots.every((slot,i)=>slot.slotId===show.entries[i]?.slotId))
-     insertRingsideEditorial(root,show,result.review);
-    else if(result.status==="pending"){
-     const status=dispatch.querySelector(".ppw-ringside-ai-status");
-     if(status)status.textContent="RINGSIDE ARTICLE · PREPARING";
-     const waiting=dispatch.querySelector(".ppw-ringside-await");
-     if(waiting)waiting.textContent="The certified results are available below. Reopen this report later to read the finished article.";
-    }else markRingsideFallback(root,show);
-   }).catch(()=>{
-    if(activeReport===dispatch&&dispatch?.isConnected)markRingsideFallback(root,show);
-   });
-  }
-  if(port.navigation?.fullResults||progress.full)fullResults();
-  else experience();
+  renderResultsReport(root,show,port,customArt);
+  if(customArt)rememberCertifiedPoster(port.cinematicScope,customArt);
  }catch(e){
+  if(!loading.isConnected)return;
   showError(root,e);
   const retry=node("button","ppw-results-next","Retry results") as HTMLButtonElement;
   retry.type="button";retry.onclick=()=>void mountShowResults(root,port);
   root.append(retry);
  }
 }
-export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
- openNext?:(section:NextStepDestination,focus?:PostShowNextStep)=>void,
- openPress?:(button:HTMLButtonElement)=>void,
- openWrestler?:(personId:string)=>void,openRatings?:()=>void,
- openProgrammes?:(personId:string)=>void,navigation?:ResultsNavigation,cinematicScope?:CinematicScope,
- replay?:()=>void,customArt?:HTMLImageElement):void{
+/** Rival reports use the same timeline with the certified public projection. */
+export function renderPublicResults(root:HTMLElement,show:PublicCompletedShow,back:()=>void,backLabel:string){
+ activateWorkspaceRoot(root,"ppw-results");
+ root.classList.add("ppw-industry");
+ const entries=show.entries.map(entry=>({
+  ...entry,summary:"",actorIds:[],targetIds:[]
+ }));
+ const result={...show,entries,matchCount:entries.filter(entry=>entry.type==="MATCH").length,
+  angleCount:entries.filter(entry=>entry.type==="SEGMENT").length};
+ renderResultsReport(root,result,{load:async()=>result,navigation:{back,backLabel}},undefined,show.entries);
+}
+function renderPublicEntry(entry:PublicShowEntry){
+ const card=node("article","ppw-result-entry ppw-public-result");
+ const rating=entry.ratingStars===null?"":" · ★ "+entry.ratingStars.toFixed(2)+" / 5";
+ card.append(node("small","ppw-result-meta","Card "+(entry.position+1)+" · "+
+  (entry.type==="MATCH"?"Match":"Angle")+" · "+Math.round(entry.crowdResponse)+" / 100 crowd"+rating),
+  node("h3","ppw-result-headline",entry.headline),
+  node("p","",finishLabel(entry)));
+ if(entry.winner)card.append(node("p","ppw-result-verdict","WINNER · "+entry.winner));
+ if(entry.programme)card.append(node("small","ppw-muted",entry.programme));
+ card.tabIndex=-1;
+ return card;
+}
+
+function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:ResultsPort,
+ customArt?:HTMLImageElement,publicEntries?:readonly PublicShowEntry[]){
+ const {navigation,cinematicScope}=port;
  const poster=applyResultsPresentation(root,show);
+ const opening=showOpening(show,poster,customArt);
+ const intro=node("div","ppw-v22-ringside-intro");
+ intro.append(resultsMasthead(show,Boolean(publicEntries)),opening);
+ if(publicEntries)intro.append(node("p","ppw-industry-privacy",
+  "Published results include certified outcomes. Private reports and future creative remain private."));
+ const top=resultsHeader(navigation),related=weekNavigation(show,navigation);
+ const sections=node("nav","ppw-results-sections");
+ sections.setAttribute("aria-label","Show report sections");
+ const full=node("section","ppw-results-page"+(publicEntries?" ppw-public-results":""));full.dataset.page="full";
+ const timeline=node("section","ppw-result-timeline");
+ timeline.append(node("h2","ppw-broadcast-section-title","Full show"));
+ const entries=new Map<string,HTMLElement>();
+ const commentary={status:"loading" as "loading"|"ready"|"pending"|"unavailable",copy:undefined as RingsideCopy|undefined};
+ let started=false,fullyRevealed=false;
+ const progress=readRingsideProgress(cinematicScope,show.showId);
+ const liveStatus=node("p","ppw-ringside-reveal-status");
+ liveStatus.setAttribute("role","status");
+ const revealActions=node("div","ppw-ringside-experience-actions");
+ const next=control("Reveal next segment","ppw-results-next",()=>reveal(false));
+ const all=control("View full show","ppw-ringside-text-button",()=>reveal(true));
+ revealActions.append(next,all);
+ full.append(timeline,liveStatus,revealActions);
+ root.replaceChildren(top,...(related.childElementCount?[related]:[]),intro,sections,full);
+ function updateEditorial(){
+  if(!full.isConnected)return;
+  const review=commentary.copy;
+  if(review){
+   for(const slot of review.slots){
+    const entry=entries.get(slot.slotId);
+    if(entry)renderSlotEditorial(entry,slot);
+   }
+   if(fullyRevealed)insertRingsideEditorial(root,show,review);
+  }else if(fullyRevealed){
+   if(commentary.status==="pending"){
+    const status=root.querySelector(".ppw-ringside-ai-status");
+    if(status)status.textContent="Ringside article · Preparing";
+    const waiting=root.querySelector(".ppw-ringside-await");
+    if(waiting)waiting.textContent="The certified results are ready. Reopen this report later for the editorial.";
+   }else if(commentary.status==="unavailable")markRingsideFallback(root,show);
+  }
+ }
+ async function readEditorial(){
+  if(started)return;
+  started=true;
+  try{
+   const result=await port.commentary?.();
+   const copy=result?.review;
+   if(result?.status==="ready"&&Array.isArray(copy?.slots)&&copy.slots.length===show.entries.length&&
+    copy.slots.every((slot,index)=>slot.slotId===show.entries[index]?.slotId)){
+    commentary.status="ready";commentary.copy=copy;
+   }else commentary.status=result?.status==="pending"?"pending":"unavailable";
+  }catch{commentary.status="unavailable";}
+  updateEditorial();
+ }
+ let count=0;
+ function appendNext(){
+  const entry=show.entries[count]!;
+  const publicEntry=publicEntries?.[count];
+  const details=publicEntry?renderPublicEntry(publicEntry):renderCertifiedEntry(entry,show,cinematicScope);
+  details.dataset.slotId=entry.slotId;
+  const copy=commentary.copy?.slots[count];
+  if(copy)renderSlotEditorial(details,copy);
+  entries.set(entry.slotId,details);
+  timeline.append(details);count++;
+  return details;
+ }
+ function complete(){
+  fullyRevealed=true;
+  timeline.hidden=false;
+  const main=show.entries.find(entry=>entry.type==="MATCH"&&entry.matchContext?.isMainEvent);
+  const sides=main?.matchContext?.sides.filter(side=>side.length).map(side=>side.join(" & "));
+  const posterCard=opening.querySelector(".ppw-event-poster");
+  if(posterCard&&sides&&sides.length>=2){
+   const caption=posterCard.querySelector(".ppw-ep-main-label");
+   const match=posterCard.querySelector(".ppw-ep-main");
+   if(caption)caption.textContent="MAIN EVENT";
+   if(match)match.textContent=sides.join(" vs ");
+  }
+  revealActions.remove();liveStatus.remove();
+  if(publicEntries){
+   full.prepend(node("p","ppw-muted","Show crowd · "+Math.round(show.crowdResponse)+"/100"));
+   return;
+  }
+  mountCompletedContent(root,show,port,full,timeline,sections,entries);
+  updateEditorial();
+  void readEditorial();
+ }
+ function showProgress(){
+  timeline.hidden=count===0;
+  liveStatus.textContent=count+" of "+show.entries.length+" segments revealed";
+ }
+ function reveal(skip:boolean){
+  let focus:HTMLElement|undefined;
+  if(skip)while(count<show.entries.length)appendNext();
+  else if(count<show.entries.length){
+   const details=appendNext();
+   focus=details.querySelector("summary")??details;
+  }
+  const completeShow=count===show.entries.length;
+  writeRingsideProgress(cinematicScope,show.showId,{revealed:count,full:completeShow});
+  if(completeShow){
+   complete();port.onRead?.();
+   if(skip)focus=timeline.querySelector("h2")??undefined;
+  }else{showProgress();if(!publicEntries)void readEditorial();}
+  if(focus){
+   if(focus.tagName==="H2")focus.tabIndex=-1;
+   focus.focus({preventScroll:true});
+   focus.scrollIntoView({block:"start",behavior:"instant"});
+  }
+ }
+ const saved=progress.full?show.entries.length:Math.min(progress.revealed,show.entries.length);
+ while(count<saved)appendNext();
+ if(progress.full||(count>0&&count===show.entries.length)){
+  writeRingsideProgress(cinematicScope,show.showId,{revealed:count,full:true});
+  complete();port.onRead?.();
+ }else{
+  showProgress();
+  next.hidden=show.entries.length===0;
+  if(count>0&&!publicEntries)void readEditorial();
+ }
+}
+
+function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:ResultsPort,full:HTMLElement,
+ timeline:HTMLElement,sections:HTMLElement,storyLinks:ReadonlyMap<string,HTMLElement>){
+ const {openNext,openPress,openWrestler,openProgrammes}=port;
  const effectiveSkin=show.resultsSkin;
  const pulse=broadcastShowPulse(show.entries);
  let changePage:(page:1|2)=>void=()=>{};
- let revealNarrative:()=>void=()=>{};
  const scoreWrap=node("div","ppw-result-score-wrap");
  append(scoreWrap,node("span","ppw-result-score",String(Math.round(show.crowdResponse))),
   node("span","ppw-result-score-label","CROWD / 100"));
  let audiencePanel:HTMLElement|null=null;
- let audienceExplanation:HTMLElement|null=null;
  if(show.audience){
   const report=show.audience,block=node("section","ppw-result-broadcast-audience");
   block.setAttribute("aria-label","Broadcast performance");
@@ -624,18 +584,6 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    metrics.append(metric("EST. PPV BUYS",report.ppvBuys.toLocaleString("en-GB")));
   if(metrics.childElementCount){
    block.append(title,metrics);
-   if(report.format==="TV"&&report.householdRating!==null&&report.estimatedViewers!==null){
-    audienceExplanation=node("details","ppw-audience-context");
-    audienceExplanation.append(node("summary","","How TV audiences are estimated"),
-     node("p","",tvAudienceContext(report.householdRating,report.estimatedViewers)));
-   }
-   if(report.format==="TV"&&openRatings){
-    const compare=document.createElement("button");
-    compare.type="button";compare.className="ppw-audience-ratings-link";
-    compare.textContent="Ratings War";compare.onclick=openRatings;
-    compare.setAttribute("aria-label","Compare TV ratings in Ratings War");
-    block.append(compare);
-   }
    audiencePanel=block;
   }
  }
@@ -794,9 +742,8 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
  const highlights=node("section","ppw-ringside-moments");
  const featured=showBroadcastHighlights(show.entries,2);
  const entriesById=new Map(show.entries.map(entry=>[entry.slotId,entry]));
- const storyLinks=new Map<string,HTMLElement>();
  function openMoment(slotId:string){
-  changePage(1);revealNarrative();
+  changePage(1);
   const target=storyLinks.get(slotId);
   if(target instanceof HTMLDetailsElement)target.open=true;
   target?.querySelector("summary")?.focus({preventScroll:true});
@@ -856,21 +803,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    article.append(copy);highlights.append(article);
   }
  }
- const timeline=node("section","ppw-result-timeline");
- append(timeline,node("h2","ppw-broadcast-section-title","THE FULL SHOW"));
- const entries:({element:HTMLElement;lead:HTMLElement;type:ShowResultEntry["type"]})[]=[];
- // Single chronological narrative: highlights always reveal their verified card slot.
-
- if(!show.entries.length)append(timeline,node("p","ppw-muted","There are no recorded card items."));
- for(const [index,entry] of show.entries.entries()){
-  const details=renderCertifiedEntry(entry,show,cinematicScope);
-  storyLinks.set(entry.slotId,details);
-  const lead=node("p","ppw-show-transition",
-   transitionFor(show.entries,index,show.showName??"The show"));
-  entries.push({element:details,lead,type:entry.type});
-  append(timeline,lead,details);
- }
- // Re-rendering the report is fully client-side; caller controls the show scope.
+ if(!show.entries.length)timeline.append(node("p","ppw-muted","There are no recorded card items."));
  const report=show.staffReport;
  const management=node("section","ppw-post-show-brief");
  management.append(node("span","ppw-eyebrow","PPW / MANAGEMENT"),
@@ -907,15 +840,6 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   Math.round(snapshot.crowdPeak.value)+"/100",snapshot.crowdPeak.headline);
  if(snapshot.crowdLow)fact("QUIETEST MOMENT",
   Math.round(snapshot.crowdLow.value)+"/100",snapshot.crowdLow.headline);
- if(show.audience?.format==="TV"&&show.audience.estimatedViewers!==null)
-  fact("TELEVISION AUDIENCE",
-   show.audience.estimatedViewers.toLocaleString("en-GB")+" viewers",
-   show.audience.householdRating===null?"Certified broadcast estimate":
-    formatTvRating(show.audience.householdRating)+" household rating");
- if(show.audience?.format==="PPV"&&show.audience.ppvBuys!==null)
-  fact("PAY-PER-VIEW BUYS",
-   show.audience.ppvBuys.toLocaleString("en-GB"),
-   "Certified event purchase estimate");
  if(snapshot.medical.length)fact("RECORDED INJURIES",
   String(snapshot.medical.length),
   snapshot.medical.map(x=>x.name+" · "+(x.weeksOut===null?
@@ -1076,130 +1000,36 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   if(gorilla.crowdAdjustment>0)position.append(node("p","",
    "Production recovered its rhythm, and the building responded."));
  }
- const full=node("section","ppw-results-page");full.dataset.page="full";
- const reportHead=node("div","ppw-v22-ringside-intro");
- const top=resultsHeader(navigation);
- reportHead.append(resultsMasthead(show,true));
- const {opening,stopOpening}=showOpening(show,poster,true,customArt);
- if(opening)reportHead.append(opening);
- const ribbon=node("section","ppw-pulse-night-ribbon");
- ribbon.setAttribute("aria-label","Certified event highlights");
- const best=show.entries.filter(e=>e.type==="MATCH"&&typeof e.fallout?.ratingStars==="number")
-  .reduce<number|null>((best,e)=>Math.max(best??0,e.fallout!.ratingStars!),null);
- const signals:[string,string][]=[["Crowd",Math.round(show.crowdResponse)+"/100"]];
- if(best!==null)signals.push(["Best match",best.toFixed(2)+" ★"]);
- if(show.audience?.format==="TV"&&show.audience.householdRating!==null)
-  signals.push(["TV rating",formatTvRating(show.audience.householdRating)]);
- else if(show.audience?.format==="PPV"&&show.audience.ppvBuys!==null)
-  signals.push(["PPV buys",show.audience.ppvBuys.toLocaleString("en-GB")]);
- for(const [label,value] of signals){
-  const tile=node("div","ppw-pulse-night-metric");tile.append(node("strong","",value),node("span","",label));ribbon.append(tile);
- }
- reportHead.append(ribbon);
- if(replay)reportHead.append(control("Replay Ringside","ppw-ringside-text-button ppw-ringside-replay",replay));
- if(audiencePanel)full.append(audiencePanel);
- if(audienceExplanation)full.append(audienceExplanation);
- if(featured.length)full.append(highlights);
- full.append(feature);
+ if(highlights.childElementCount)full.insertBefore(highlights,timeline);
+ full.insertBefore(feature,timeline);
  if(effectiveSkin==="TERRITORY_TV"){
   const station=node("header","ppw-territory-chapter-head");
   station.append(node("span","ppw-territory-eyebrow","★ PPW TERRITORY TELEVISION · FULL CARD"),
    node("h2","","THE COMPLETE NIGHT"),
    node("p","","OFFICIAL MATCHES, RESULTS & ON-AIR MOMENTS"));
-  full.append(station);
+  full.insertBefore(station,timeline);
  }
  if(effectiveSkin==="FIGHT_NIGHT"){
   const station=node("header","ppw-fight-chapter-head");
   station.append(node("span","ppw-fight-eyebrow","PPW / FIGHT NIGHT · OFFICIAL RECORD"),
    node("h2","","MATCH REPORT"),
    node("p","","COMPLETE CARD · IN EVENT ORDER"));
-  full.append(station);
+  full.insertBefore(station,timeline);
  }
  if(effectiveSkin==="UNDERGROUND_ZINE"){
   const station=node("header","ppw-zine-chapter-head");
   station.append(node("span","ppw-zine-eyebrow","THE UNDERGROUND REPORT · COMPLETE CARD"),
    node("h2","","EVERY BELL. EVERY BRAWL."),
    node("p","","THE COMPLETE SHOW · AS IT HAPPENED"));
-  full.append(station);
+  full.insertBefore(station,timeline);
  }
  if(effectiveSkin==="RETRO_BOOKER_02"){
   const station=node("header","ppw-retro-chapter-head");
   station.append(node("span","ppw-retro-eyebrow","FILE 02 / COMPLETE CARD"),
    node("h2","","MATCH RESULTS"),
    node("p","","WRESTLERS · FINISHES · SEGMENTS"));
-  full.append(station);
+  full.insertBefore(station,timeline);
  }
- // A second reading mode for the same completed show: compact certified
- // rundown vs existing immersive narrative. No extra API or World query.
- const breakdown=node("section","ppw-show-breakdown");
- breakdown.append(node("h2","ppw-broadcast-section-title","SHOW BREAKDOWN"),
-  node("p","ppw-muted","Every match and angle, in running order. Tap any chapter to read its full broadcast."));
- const breakdownRows=projectShowBreakdown(show.entries);
- const portraitJobs:{card:HTMLElement;entry:ShowResultEntry}[]=[];
- const breakdownSwitch=node("div","ppw-show-breakdown-switch");
- breakdownSwitch.setAttribute("role","group");
- breakdownSwitch.setAttribute("aria-label","Full show display");
- const narrativeButton=node("button","ppw-show-breakdown-toggle","Broadcast play-by-play") as HTMLButtonElement;
- const rundownButton=node("button","ppw-show-breakdown-toggle","Show Breakdown") as HTMLButtonElement;
- narrativeButton.type="button";rundownButton.type="button";
- let compactFullShow=true;
- const setBreakdown=(compact:boolean)=>{
-  compactFullShow=compact;
-  breakdown.hidden=!compact;timeline.hidden=compact;
-  // Portraits are created only while browsing the breakdown. Keeping a
-  // hidden second copy would duplicate wrestler content for screen readers,
-  // needlessly allocate images and break the original broadcast view.
-  for(const job of portraitJobs){
-   const existing=job.card.querySelector(".ppw-breakdown-portraits");
-   if(compact&&!existing&&full.isConnected&&!full.hidden){
-    const strip=matchPortraits(job.entry);
-    if(strip){strip.classList.add("ppw-breakdown-portraits");job.card.append(strip);}
-   }else if(!compact)existing?.remove();
-  }
-  narrativeButton.setAttribute("aria-pressed",String(!compact));
-  rundownButton.setAttribute("aria-pressed",String(compact));
- };
- narrativeButton.onclick=()=>setBreakdown(false);
- rundownButton.onclick=()=>setBreakdown(true);
- breakdownSwitch.append(narrativeButton,rundownButton);
- for(const entry of breakdownRows){
-   const real=entriesById.get(entry.slotId)!;
-  const card=node("article","ppw-breakdown-card");
-  card.dataset.kind=entry.kind;card.dataset.slotId=entry.slotId;
-  const meta=node("div","ppw-breakdown-meta");
-  meta.append(node("strong","","#"+(entry.position+1)+" · "+entry.kind),
-   node("span","","CROWD "+Math.round(entry.crowd)+"/100"));
-  if(entry.kind==="MATCH"&&entry.stars!==null)
-   meta.append(node("span","ppw-breakdown-stars","★ "+entry.stars.toFixed(2)+"/5"));
-  if(entry.kind==="ANGLE"&&entry.segmentStars!==null){
-   const warmth=segmentTemperature(entry.segmentStars);
-   if(warmth){
-    const tag=node("span","ppw-segment-temperature",
-     "ANGLE · "+warmth.label.toUpperCase());
-    tag.dataset.temperature=warmth.tone;
-    tag.title="Certified segment execution · "+entry.segmentStars.toFixed(2)+"/5";
-    meta.append(tag);
-   }
-  }
-  if(entry.minutes!==null)meta.append(node("span","",entry.minutes+" MIN"));
-  card.append(meta,node("h3","",entry.headline),
-   node("p","ppw-breakdown-cast",entry.participants));
-  if(real.matchContext?.sideParticipants?.length)portraitJobs.push({card,entry:real});
-  const facts=node("div","ppw-breakdown-facts");
-  if(entry.winner)facts.append(node("strong","","WINNER · "+entry.winner));
-  facts.append(node("span","","RESULT · "+finishLabel(real)));
-  for(const moment of entry.keyMoments)facts.append(node("small","",moment));
-  card.append(facts);
-  const open=node("button","ppw-breakdown-open","Read the full chapter") as HTMLButtonElement;
-  open.type="button";
-  open.setAttribute("aria-label","Read full chapter for slot "+(entry.position+1));
-  open.onclick=()=>openMoment(entry.slotId);
-  card.append(open);breakdown.append(card);
- }
- // Enter the chronological broadcast; the compact rundown remains one tap away.
- revealNarrative=()=>setBreakdown(false);
- setBreakdown(false);
- full.append(breakdownSwitch,breakdown,timeline);
  const after=node("section","ppw-results-page");after.dataset.page="after";
  if(effectiveSkin==="TERRITORY_TV"){
   const station=node("header","ppw-territory-chapter-head");
@@ -1236,7 +1066,7 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
    node("p","",show.shortform.news.summary));
  const handoffHeading=node("h2","ppw-ringside-handoff-heading","AFTER THE BELL");
  handoffHeading.tabIndex=-1;
- after.append(handoffHeading,management,overview,
+ after.append(handoffHeading,...(audiencePanel?[audiencePanel]:[]),management,overview,
   ...(flowScores.length?[crowdFlow]:[]),
   ...(officialDispatch?[officialDispatch]:[]),
   ...(reactions.length||wrestlerPosts.length?[noise]:[]),
@@ -1249,32 +1079,26 @@ export function renderBroadcast(root:HTMLElement,show:CompletedShowView,
   action.type="button";action.onclick=()=>openPress(action);
   press.append(action);after.append(press);
  }
- const sections=node("nav","ppw-results-sections");
- sections.setAttribute("aria-label","Show report sections");
  const goButton=(label:string,dest:1|2,className="ppw-results-next")=>
   control(label,className,()=>{
    changePage(dest);
    if(dest===2)handoffHeading.focus({preventScroll:true});
    else fullShowTab.focus({preventScroll:true});
   });
- full.append(goButton("Read Post-show Brief",2));
- after.append(goButton("Back to Full Show",1));
  const fullShowTab=goButton("Full show",1,"ppw-results-section-tab");
  const postShowTab=goButton("After the Bell",2,"ppw-results-section-tab");
  sections.append(fullShowTab,postShowTab);
- const shows=weekNavigation(show,navigation);
- root.replaceChildren(top,...(shows.childElementCount?[shows]:[]),reportHead,sections,full,after);
+ root.append(after);
  changePage=(index:1|2)=>{
   full.hidden=index!==1;
   after.hidden=index!==2;
-  if(opening)opening.hidden=index!==1;
   fullShowTab.setAttribute("aria-pressed",String(index===1));
   postShowTab.setAttribute("aria-pressed",String(index===2));
-  if(index===1)setBreakdown(compactFullShow);
-  else stopOpening();
-  window.scrollTo({top:0,behavior:"instant"});
+  sections.scrollIntoView({block:"start",behavior:"instant"});
  };
- changePage(1);
+ fullShowTab.setAttribute("aria-pressed","true");
+ postShowTab.setAttribute("aria-pressed","false");
+ after.hidden=true;
 }
 function metric(value:string,caption:string){
  return append(node("div","ppw-result-pulse-stat"),
@@ -1289,11 +1113,6 @@ function insertRingsideEditorial(root:HTMLElement,show:CompletedShowView,copy:Ri
   !copy.slots.every((slot,i)=>slot.slotId===show.entries[i]?.slotId))return;
  region.querySelector(".ppw-ringside-await")?.remove();
  region.dataset.aiStatus="ready";
- // Verified editorial joins these scenes; mechanical interstitials belong
- // only to the offline fallback, which has no authored transitions.
- for(const bridge of root.querySelectorAll(".ppw-show-transition"))bridge.remove();
- for(const finish of root.querySelectorAll<HTMLDetailsElement>(".ppw-verified-finish-details"))
-  finish.open=false; // The columnist tells the story; the source decision remains one tap away.
  root.classList.add("ppw-editorial-ready");
  const status=region.querySelector(".ppw-ringside-ai-status");
  if(status)status.textContent="RINGSIDE ARTICLE · VERIFIED RECORD";
@@ -1305,7 +1124,7 @@ function insertRingsideEditorial(root:HTMLElement,show:CompletedShowView,copy:Ri
   const conclusion=node("section","ppw-ringside-conclusion");
   conclusion.append(node("span","ppw-eyebrow","FINAL WORD"),
    node("p","",copy.closing));
-  full.insertBefore(conclusion,full.querySelector(".ppw-results-next"));
+  full.append(conclusion);
  }
  for(const slot of copy.slots){
   const moment=Array.from(root.querySelectorAll<HTMLElement>(".ppw-ringside-moment"))
@@ -1319,17 +1138,15 @@ function insertRingsideEditorial(root:HTMLElement,show:CompletedShowView,copy:Ri
     if(lead&&lead.length<=460){heading.textContent=slot.headline;detail.textContent=lead;}
    }
   }
-  const report=Array.from(root.querySelectorAll<HTMLElement>(".ppw-ringside-slot"))
-   .find(el=>el.dataset.slotId===slot.slotId);
-  if(report){
-   // The Groq passage is a part of one chronological article. Keep its own
-   // heading and paragraphs, while the immutable match receipt stays separate.
-   const paragraphs=slot.recap.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
-   report.replaceChildren(node("h3","ppw-ringside-slot-headline",slot.headline),
-    ...paragraphs.map(p=>node("p","ppw-ringside-slot-paragraph",p)));
-   report.hidden=false;
-  }
  }
+}
+function renderSlotEditorial(entry:HTMLElement,slot:RingsideCopy["slots"][number]){
+ const report=entry.querySelector(".ppw-ringside-slot");
+ if(!report||report.getAttribute("data-editorial")==="ready")return;
+ report.setAttribute("data-editorial","ready");
+ const paragraphs=slot.recap.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
+ report.replaceChildren(node("h3","ppw-ringside-slot-headline",slot.headline),
+  ...paragraphs.map(paragraph=>node("p","ppw-ringside-slot-paragraph",paragraph)));
 }
 function markRingsideFallback(root:HTMLElement,show:CompletedShowView){
  const region=root.querySelector<HTMLElement>(".ppw-ringside-dispatch");
@@ -1342,9 +1159,4 @@ function markRingsideFallback(root:HTMLElement,show:CompletedShowView){
  const header=region.querySelector(".ppw-final-bell-headline");
  if(header)header.textContent=editorial.headline;
  region.append(...editorial.paragraphs.map(paragraph=>node("p","ppw-final-bell-paragraph",paragraph)));
- for(const e of show.entries){
-  const report=Array.from(root.querySelectorAll<HTMLElement>(".ppw-ringside-slot"))
-   .find(x=>x.dataset.slotId===e.slotId);
-  if(report){report.textContent=shortResultColour(e,show.showId);report.hidden=false;}
- }
 }

@@ -7,6 +7,7 @@ import {DeterministicRng} from "./rng.js";
 import {scoreArchivedSinglesBeforeInjuriesWithRng,type ScoringInput,
   type ScoredWrestler,type PreliminaryMatchScore} from "./match-scoring.js";
 import type {MatchStyleExecutionEvaluation} from "./match-style.js";
+import type {MatchIntent,MatchStyleProfile} from "./types.js";
 import {isNoWinnerMatchFinish,type MatchFinish} from "./match-finishes.js";
 
 export type InjurySeverity="MINOR"|"MODERATE"|"MAJOR"|"SEVERE";
@@ -42,42 +43,44 @@ export function injuryStoppageScore(score:PreliminaryMatchScore,finish:MatchFini
 
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 
-/** High risk matters more when an individual has little physical reserve.
- * The threshold leaves routine, well-paced appearances on their base rate. */
-export function injuryStrain(person:ScoredWrestler,minutes:number,risk:number,safety:number){
-  const reserve=Math.max(0,person.fatigue-35)*.45+Math.max(0,person.wear-45)*.24+
-    Math.max(0,65-safety)*.25+Math.max(0,minutes-20)*1.1;
-  return clamp(reserve*(.55+risk/100)/65,0,1);
+interface MatchInjuryExposure {
+  people:readonly ScoredWrestler[];personIds:readonly string[];
+  intent:MatchIntent;style?:MatchStyleProfile|null;
+  styleEvaluation:MatchStyleExecutionEvaluation|null;
+  minutes:number;injuryRateMultiplier:number;
+  fieldRisk?:number;probabilityLimit?:number;
 }
 
-function injuryProbability(input:InjuryResolutionInput,person:ScoredWrestler,
-  allPeople:readonly ScoredWrestler[]):number {
-  if(input.injuryRateMultiplier===0)return 0;
-  const avgSafety=allPeople.reduce((sum,p)=>sum+p.skills.safety,0)/allPeople.length;
-  const intentRisk=input.intent==="HIGH_RISK"?0.006:input.intent==="EPIC"?0.0024:
-    input.intent==="TECHNICAL"?0.0012:0.0007;
-  const fatigueRisk=person.fatigue/18000;
-  const wearRisk=person.wear/22000;
-  const safetyRisk=Math.max(0,70-avgSafety)/9000;
-  const lengthRisk=Math.max(0,input.plannedLengthMinutes-15)/12000;
-  return clamp((0.0007+intentRisk+fatigueRisk+wearRisk+safetyRisk+lengthRisk)*
-    input.injuryRateMultiplier,0.0002,0.035);
-}
-function styledInjuryProbability(input:InjuryResolutionInput,person:ScoredWrestler,
-  allPeople:readonly ScoredWrestler[],styleEvaluation:MatchStyleExecutionEvaluation):number {
-  const style=input.style!;
-  if(input.injuryRateMultiplier===0)return 0;
-  const avgSafety=allPeople.reduce((sum,p)=>sum+p.skills.safety,0)/allPeople.length;
-  const styleRisk=0.0005
-    +Math.pow(style.risk/100,2)*0.005
-    +Math.pow(style.intensity/100,2)*0.0014
-    +Math.max(0,styleEvaluation.load.physical-70)/12000;
-  const fatigueRisk=person.fatigue/18000;
-  const wearRisk=person.wear/22000;
-  const safetyRisk=Math.max(0,70-avgSafety)/9000;
-  const lengthRisk=Math.max(0,input.plannedLengthMinutes-15)/12000;
-  return clamp((styleRisk+fatigueRisk+wearRisk+safetyRisk+lengthRisk)*
-    input.injuryRateMultiplier,0.0002,0.035);
+/** One chance draw per appearance, followed by severity and duration only
+ * if it lands. Working safely and arriving rested protects each performer,
+ * even when other members of a field bring more risk into the match. */
+export function rollMatchInjuries(rng:DeterministicRng,input:MatchInjuryExposure):InjuryRecordPreview[]{
+  const {people,personIds,intent,style,styleEvaluation,minutes,injuryRateMultiplier,
+    fieldRisk=0,probabilityLimit=.035}=input;
+  const fieldSafety=people.reduce((sum,p)=>sum+p.skills.safety,0)/people.length;
+  const risk=style?.risk??(intent==="HIGH_RISK"?82:intent==="EPIC"?61:35);
+  const intentRisk=intent==="HIGH_RISK"?.006:intent==="EPIC"?.0024:
+    intent==="TECHNICAL"?.0012:.0007;
+  const boutRisk=style&&styleEvaluation?
+    .0008+(risk/100)**2*.005+(style.intensity/100)**2*.0014+
+      Math.max(0,styleEvaluation.load.physical-70)/12000:
+    .00095+intentRisk;
+  const injuries:InjuryRecordPreview[]=[];
+  for(const [index,person] of people.entries()){
+    const safety=(2*person.skills.safety+fieldSafety)/3;
+    const ageLoad=clamp((person.biologicalAge??36)-36,0,18);
+    const lostReserve=Math.max(0,person.fatigue-30)*.45+Math.max(0,person.wear-40)*.24+
+      Math.max(0,68-safety)*.25+Math.max(0,minutes-18)*1.1+ageLoad*.28;
+    const strain=clamp(lostReserve*(.55+risk/100)/65,0,1);
+    const exposure=boutRisk+fieldRisk+person.fatigue/18000+person.wear/22000+
+      Math.max(0,70-safety)/9000+Math.max(0,minutes-15)/12000;
+    const probability=injuryRateMultiplier===0?0:clamp(
+      exposure*injuryRateMultiplier*(1+strain*.78+ageLoad*.004),.0002,probabilityLimit);
+    if(rng.chance(probability))injuries.push({
+      personId:personIds[index]!,...injurySeverity(rng,strain),probability,
+    });
+  }
+  return injuries;
 }
 export function injurySeverity(rng:DeterministicRng,strain:number):{severity:InjurySeverity;weeksOut:number}{
   const roll=rng.next()+strain*.07;
@@ -98,18 +101,7 @@ export function previewArchivedInjuryStoppage(input:InjuryResolutionInput):Injur
     input.injuryRateMultiplier>10)
     throw new Error("Invalid booked winner, wrestler identity or injury rate");
   const {score,rng,styleEvaluation}=scoreArchivedSinglesBeforeInjuriesWithRng(input);
-  const injuries:InjuryRecordPreview[]=[];
-  for(let i=0;i<input.people.length;i++){
-    const person=input.people[i]!,personId=input.personIds[i]!;
-    const strain=injuryStrain(person,score.actualLengthMinutes,input.style?.risk??
-      (input.intent==="HIGH_RISK"?82:input.intent==="EPIC"?61:35),person.skills.safety);
-    const base=styleEvaluation===null?
-      injuryProbability(input,person,input.people):
-      styledInjuryProbability(input,person,input.people,styleEvaluation);
-    const probability=Math.min(.035,base*(1+strain*.65));
-    if(!rng.chance(probability))continue;
-    injuries.push({personId,...injurySeverity(rng,strain),probability});
-  }
+  const injuries=rollMatchInjuries(rng,{...input,minutes:score.actualLengthMinutes,styleEvaluation});
   const stoppage=Boolean(findStoppageInjury(injuries,
     input.bookedWinnerId===null?null:[input.bookedWinnerId]));
   const actualWinnerId=stoppage&&input.bookedWinnerId!==null?

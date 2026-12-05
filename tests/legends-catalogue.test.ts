@@ -5,6 +5,8 @@ import {LEGENDS_CATALOGUE,LIVE_LEGENDS,LEGEND_TIER_PRICES,findLegend,legendUnloc
 import {validateKpAction} from "../src/db/kayfabe-points.js";
 import {LEGEND_CARD_PHOTO_CREDITS} from "../src/content/legend-card-photo-credits.js";
 import {computeCertifiedLegendMatchMetrics} from "../src/db/legends-settlement.js";
+import {PLANNED_BOBBY_HEENAN} from "../src/domain/planned-legend-definitions.js";
+import {paceLegendForOneWorld} from "../src/domain/legend-progression.js";
 
 const match=(match_id:string,stars:number|null,cast:string[],overrides:{
  booking_class?:string;last_position?:number;position?:number;family?:string;
@@ -20,13 +22,13 @@ const match=(match_id:string,stars:number|null,cast:string[],overrides:{
 });
 test("four curated tiers, real team and women's legends, authentic named cards not fabricated",()=>{
  const original=LEGENDS_CATALOGUE.slice(0,48);
- assert.equal(LEGENDS_CATALOGUE.length,129);
- assert.deepEqual(new Set(LEGENDS_CATALOGUE.map(x=>x.id)).size,129);
- assert.deepEqual(new Set(LEGENDS_CATALOGUE.map(x=>x.name.toLowerCase())).size,129);
+ assert.equal(LEGENDS_CATALOGUE.length,130);
+ assert.deepEqual(new Set(LEGENDS_CATALOGUE.map(x=>x.id)).size,130);
+ assert.deepEqual(new Set(LEGENDS_CATALOGUE.map(x=>x.name.toLowerCase())).size,130);
  assert.deepEqual([...new Set(LEGENDS_CATALOGUE.map(x=>x.tier))].sort(),
   ["CULT","ICON","IMMORTAL","LEGEND"]);
  assert.ok(LEGENDS_CATALOGUE.filter(x=>x.division==="WOMEN").length>=5);
- assert.equal(LIVE_LEGENDS.length,129);
+ assert.equal(LIVE_LEGENDS.length,130);
  assert.equal(LIVE_LEGENDS.every(x=>x.hints?.length===2),true);
  assert.equal(findLegend("road-warriors")?.roster.length,2);
  assert.equal(findLegend("road-warriors")?.roster[0]?.name,"Road Warrior Hawk");
@@ -44,7 +46,7 @@ test("four curated tiers, real team and women's legends, authentic named cards n
  assert.ok(new Set(LIVE_LEGENDS.map(x=>x.metric)).size>=18);
  assert.equal(LEGENDS_CATALOGUE.filter(x=>x.status==="PLANNED").length,0);
  assert.equal(Object.keys(LEGEND_CARD_PHOTO_CREDITS).length,48);
- assert.equal(LEGENDS_CATALOGUE.filter(x=>x.cardAsset!==null).length,129);
+ assert.equal(LEGENDS_CATALOGUE.filter(x=>x.cardAsset!==null).length,130);
  assert.ok(original.every(x=>LEGEND_CARD_PHOTO_CREDITS[x.id]?.sourcePage.startsWith("https://")),
   "Original cards retain photographer and licensing-status metadata");
  assert.ok(Object.values(LEGEND_CARD_PHOTO_CREDITS).every(x=>
@@ -57,6 +59,21 @@ test("four curated tiers, real team and women's legends, authentic named cards n
  }
  assert.ok(LEGEND_TIER_PRICES.IMMORTAL>LEGEND_TIER_PRICES.ICON);
  assert.ok(LEGEND_TIER_PRICES.CULT>500);
+});
+test("the released Immortal manager keeps the authored identity and paced achievement",()=>{
+ const planned=paceLegendForOneWorld(PLANNED_BOBBY_HEENAN);
+ const heenan=findLegend(planned.id);
+ assert.ok(heenan);
+ assert.deepEqual(heenan,{...planned,status:"ACTIVE",cardAsset:"/assets/legends/bobby-heenan-immortal-card.webp"});
+ assert.equal(heenan.tier,"IMMORTAL");
+ assert.equal(heenan.visibility,"SECRET");
+ assert.equal(heenan.roster[0]?.managerOnly,true);
+ assert.equal(heenan.roster[0]?.managerSkill,98);
+ assert.equal(heenan.roster[0]?.division,null);
+ assert.equal(PLANNED_BOBBY_HEENAN.target,175);
+ assert.equal(heenan.target,1050);
+ assert.equal(legendUnlockEligible(heenan,{HOT_ANGLES:1049}),false);
+ assert.equal(legendUnlockEligible(heenan,{HOT_ANGLES:1050}),true);
 });
 test("real achievement evidence, never speculative or tier-based match advantage",()=>{
  const eddie=findLegend("eddie-guerrero")!;

@@ -99,7 +99,8 @@ test("PostgreSQL canonical 2v2: four contracted athletes, team chemistry, result
   const result=assembleArchivedShowResolution(projection,[],"world-tag-resolve");
   assert.equal(result.evidence.length,1);
   assert.equal(result.receipt.matches[0]!.actualWinnerSide,"B");
-  assert.equal(result.ratings.get("tag-main"),4.75);
+  assert.equal(result.ratings.get("tag-main"),4.5);
+  assert.deepEqual(projection.ratingContext,[{intent:"COMPETITIVE",prestige:85,earnedBuildHeat:0}]);
   const first=await resolveCanonicalShow(db.pool,{...input,year:1,week:1,
     resolutionId:"world-tag-resolve"});
   assert.equal(first,"RECORDED");

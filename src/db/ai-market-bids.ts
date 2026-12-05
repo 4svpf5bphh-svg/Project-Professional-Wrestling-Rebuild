@@ -48,11 +48,11 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
      greatest(1,c.expires_week_index-$2+1)) FILTER(WHERE $2 BETWEEN c.start_week_index AND c.expires_week_index),
      sum(c.weekly_guarantee+c.appearance_fee::numeric*coalesce(c.remaining_dates,0)/
       greatest(1,c.expires_week_index-$2+1)) FILTER(WHERE $2+4 BETWEEN c.start_week_index AND c.expires_week_index)) AS cost,
-    count(DISTINCT c.person_id) FILTER(WHERE c.expires_week_index>=$2+4 AND
+    count(DISTINCT c.person_id) FILTER(WHERE c.expires_week_index>=$2+4 AND NOT p.manager_only AND
      (c.family='EXCLUSIVE' OR c.remaining_dates>0))::integer AS size,
     count(DISTINCT c.person_id) FILTER(WHERE c.expires_week_index>=$2+4 AND p.booking_division='WOMEN' AND
      (c.family='EXCLUSIVE' OR c.remaining_dates>0))::integer AS women,
-    max(p.popularity) FILTER(WHERE c.expires_week_index>=$2+4 AND
+    max(p.popularity) FILTER(WHERE c.expires_week_index>=$2+4 AND NOT p.manager_only AND
      (c.family='EXCLUSIVE' OR c.remaining_dates>0)) AS top
    FROM ppw_contracts c JOIN ppw_people p USING(world_id,person_id)
    WHERE c.world_id=$1 AND c.status='SIGNED' AND p.status IN ('ACTIVE','INJURED')

@@ -185,7 +185,6 @@ html[data-ppw-screen=backstage] #game :is(.ppw-persona-button,
 #game .ppw-editorial-ready .ppw-result-entry summary{padding:18px 4px 13px;gap:10px}
 #game .ppw-editorial-ready .ppw-result-story{border-top:0;padding:4px 5px 21px;
  background:transparent;gap:13px}
-#game .ppw-editorial-ready .ppw-result-meter{display:none}
 #game .ppw-editorial-ready .ppw-result-headline{font-size:clamp(17px,4.2vw,22px)}
 #game .ppw-ringside-slot-headline{font-size:clamp(17px,4.6vw,22px);
  color:#ffe0a8;line-height:1.2;margin:4px 0 10px}
@@ -231,7 +230,6 @@ html[data-ppw-screen=backstage] #game :is(.ppw-persona-button,
    dashboard: a visible in-screen back button returns to regular navigation. */
 html[data-ppw-screen=backstage],html[data-ppw-screen=backstage] body{background:#eef2f7!important}
 html[data-ppw-screen=backstage] #account{display:none!important}
-html[data-ppw-screen=backstage] body{padding-bottom:env(safe-area-inset-bottom)!important}
 html[data-ppw-screen=backstage] #game{padding-top:max(0px,env(safe-area-inset-top))}
 html[data-ppw-screen=backstage] #game .ppw-messenger{
  border-radius:0!important;border:0!important;min-height:100dvh}
@@ -348,15 +346,16 @@ html[data-ppw-screen=backstage] #game .ppw-backstage-phone-header{top:max(0px,en
 html[data-ppw-screen="backstage"] #account{display:none!important}
 html[data-ppw-screen="backstage"] body{
  height:auto!important;overflow-y:auto!important;
- overscroll-behavior-y:auto!important;
+ overscroll-behavior-y:none;
 }
 html[data-ppw-screen="backstage"] #game{
- padding-top:0!important;min-height:100dvh!important;
+ box-sizing:border-box;min-height:100dvh!important;
+ padding-top:calc(6px + env(safe-area-inset-top))!important;
+ padding-bottom:calc(12px + env(safe-area-inset-bottom))!important;
 }
 html[data-ppw-screen="backstage"] #game .ppw-messenger-thread{
- min-height:100dvh!important;
- padding:calc(6px + env(safe-area-inset-top)) 8px
- calc(30px + env(safe-area-inset-bottom))!important;
+ min-height:0!important;
+ padding:0 8px 12px!important;
  overflow:visible!important;
 }
 html[data-ppw-screen="backstage"] #game .ppw-messenger-thread .ppw-persona-chat{
@@ -365,8 +364,8 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-thread .ppw-persona-chat{
  overscroll-behavior-y:auto!important;-webkit-overflow-scrolling:auto;
  margin:6px auto 0!important;
 }
-html[data-ppw-screen="backstage"] #game .ppw-messenger-thread .ppw-backstage-thread-exit{
- top:0;z-index:12;margin:0;padding:4px 5px 7px;
+html[data-ppw-screen="backstage"] #game .ppw-messenger .ppw-backstage-thread-exit{
+ position:static;margin:0;padding:4px 5px 7px;
  background:#f2f5fbf5;
 }
 html[data-ppw-screen="backstage"] #game .ppw-messenger-thread .ppw-backstage-phone-header{
@@ -397,3 +396,7 @@ html[data-ppw-screen="backstage"] #game .ppw-messenger-thread
  flex:none!important;width:auto!important;min-width:0!important;
  font-size:12px!important;padding:7px 4px!important
 }
+
+.ppw-business-expansion-routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin:8px 0}
+.ppw-business-expansion-routes h4,.ppw-business-expansion-routes p{margin:0}
+.ppw-business-expansion-routes .ppw-business-standing-card{display:grid;align-content:start;gap:6px}

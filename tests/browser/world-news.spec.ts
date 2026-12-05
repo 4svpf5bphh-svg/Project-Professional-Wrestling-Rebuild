@@ -12,6 +12,10 @@ const signedRevision={worldId:session.worldId,playerId:session.playerId,
 test("iPhone World News awards, official and dirt sheets render on demand and never spill plans",async({page},testInfo)=>{
  await page.setViewportSize({width:390,height:844});
  const calls:string[]=[];
+ await page.addInitScript(({worldId,playerId})=>{
+  localStorage.setItem("ppw-ringside:v1:"+JSON.stringify([worldId,playerId,"s1"]),
+   JSON.stringify({revealed:2,full:true}));
+ },session);
  await mockSignedSession(page,session);
  await page.route("**/api/card",route=>{
   const method=String(route.request().postDataJSON().method);
@@ -77,10 +81,17 @@ test("iPhone World News awards, official and dirt sheets render on demand and ne
  await expect(officialMark).toBeVisible();
  await expect(officialMark).toHaveAttribute("src","/branding/arena-pulse/wire.webp");
  await expect.poll(()=>officialMark.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThanOrEqual(760);
- await expect(page.locator('.ppw-news-poster[data-kind="match"]')).toHaveCSS(
-  "background-image",/award-match\.webp/);
- await expect(page.locator('.ppw-news-poster[data-kind="angle"]')).toHaveCSS(
-  "background-image",/award-angle\.webp/);
+ for(const kind of ["match","angle"]){
+  const poster=page.locator('.ppw-news-poster[data-kind="'+kind+'"]');
+  const art=poster.locator("img.ppw-legacy-artwork");
+  await expect(art).toHaveCount(1);
+  await expect(art).toHaveAttribute("src","/branding/arena-pulse/weekly-"+kind+".webp");
+  await art.scrollIntoViewIfNeeded();
+  await expect(art).toBeVisible();
+  await expect.poll(()=>art.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBe(1440);
+  await expect(art).toHaveCSS("object-fit","cover");
+  await expect(poster).not.toHaveCSS("background-image",/award-(match|angle)\.webp/);
+ }
  await expect(page.getByText("MATCH OF THE WEEK")).toBeVisible();
  await expect(page.getByText("ANGLE OF THE WEEK")).toBeVisible();
  await expect(page.getByText("4.75 ★")).toBeVisible();
@@ -223,7 +234,7 @@ test("World News reuses one edition until the signed revision changes or access 
   }:{
    latestEdition:{year:2,week:week-1},awards:[],annualAwards:[],voices:[],
    stories:[{year:2,week:week-1,id:"edition-"+week,desk:"OFFICIAL",certainty:"CONFIRMED",
-    promotionId:"human",promotionName:"Human Pro",showId:"s1",
+    promotionId:"rival",promotionName:"Rival Pro",showId:"s1",
     title:"Certified edition "+(week-1),summary:"Verified results.",sourceKind:"EVENT"}]
   }});
  });
@@ -316,8 +327,11 @@ for(const width of [320,390,430,1280]){
      next:{name:"Rivalry Cycle",trend:"STORIES",start:104,end:259,climate:-15},history:[]}}});
   });
   await page.goto("/#/industry");
-  await page.getByText("Industry era · Technical Renaissance",{exact:true}).click();
-  await expect(page.getByText("Next era · Rivalry Cycle · Year 3 · Week 1")).toBeVisible();
+  const era=page.locator(".ppw-industry-era");
+  await expect(era.getByRole("heading",{name:"Technical Renaissance",exact:true})).toBeVisible();
+  await expect(era.getByText("Current audiences lean toward technical wrestling.",{exact:true})).toBeVisible();
+  await expect(era.getByText("Through Year 2 · Week 52 · Expanding event demand",{exact:true})).toBeVisible();
+  await expect(era.getByText("Next era · Rivalry Cycle · Year 3 · Week 1",{exact:true})).toBeVisible();
   expect(requests).toEqual(["industry"]);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({path:info.outputPath("industry-era-"+width+".png"),fullPage:true});
@@ -343,6 +357,9 @@ test("all approved news thumbnail labels fit their source aspect ratio in each d
   title:"Published "+category,summary:"The certified World record carries this update.",
   editorial:{fans:["The crowd has something to say this week."]}
  }));
+ await page.addInitScript(()=>{
+  localStorage.setItem('ppw-ringside:v1:["world","owner","tv-4"]',JSON.stringify({revealed:2,full:true}));
+ });
  await page.route("**/api/session",r=>r.fulfill({json:{
   overview,worldId:"world",playerId:"owner",csrfToken:"fixture",availablePromotions:[]
  }}));

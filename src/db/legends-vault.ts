@@ -26,12 +26,9 @@ export async function readLegendsVault(pool:TransactionPool,scope:LegendVaultSco
  if(!Object.values(scope).every(valid))throw new Error("Invalid Vault identity");
  return withSqlClient(pool,async tx=>{
   const world=await assertVaultMember(tx,scope);
-  const metrics=await tx.query<{metric:string;value:number}>(`
-    SELECT metric,value FROM ppw_legend_metrics WHERE world_id=$1
-   `,[scope.worldId]);
   const arrived=await tx.query<{legend_id:string;year:number;week:number;person_ids:string[];
-    evidence_value:number;metric:string;seen:boolean}>(`
-    SELECT u.legend_id,u.year,u.week,u.person_ids,u.evidence_value,u.metric,
+    metric:string;seen:boolean}>(`
+    SELECT u.legend_id,u.year,u.week,u.person_ids,u.metric,
      (s.legend_id IS NOT NULL) AS seen
     FROM ppw_world_legend_unlocks u
     LEFT JOIN ppw_legend_reveals_seen s ON s.world_id=u.world_id
@@ -44,38 +41,35 @@ export async function readLegendsVault(pool:TransactionPool,scope:LegendVaultSco
   const wallet=await tx.query<{balance:string}>(`
     SELECT balance::text FROM ppw_kp_wallets WHERE player_id=$1
    `,[scope.playerId]);
-  const progress=new Map(metrics.map(m=>[m.metric,Number(m.value)]));
   const unlocked=new Map(arrived.map(x=>[x.legend_id,x]));
   const collected=new Set(cards.map(x=>x.legend_id));
   return {worldYear:world.year,worldWeek:world.week,
    balance:Number(wallet[0]?.balance??0),
    curated:LEGENDS_CATALOGUE.length,
-   entries:LEGENDS_CATALOGUE.filter(d=>d.status==="ACTIVE").map(d=>{
+   entries:LEGENDS_CATALOGUE.filter(d=>d.status==="ACTIVE").map((d,index)=>{
     const record=unlocked.get(d.id),isUnlocked=Boolean(record);
     const isSpecialTrial=record?.metric==="PILOT_WEEKLY_SHOW";
-    const inCollection=collected.has(d.id);
-    const name=isUnlocked||inCollection||d.visibility==="KNOWN"?d.name:null;
-    const actual=d.metric?Number(progress.get(d.metric)??0):0;
-    const target=d.target??0;
-    const nextHint=!isUnlocked&&target&&d.hints?
-     actual>=target*.7?d.hints[1]:actual>=target*.35?d.hints[0]:null:null;
+    const managerOnly=d.roster.every(person=>person.managerOnly===true);
+    // An account may own a card from another World. Keep a secret manager's
+    // local identity shrouded until this World certifies the debut.
+    const inCollection=collected.has(d.id)&&(isUnlocked||!managerOnly||d.visibility!=="SECRET");
+    const identified=isUnlocked||inCollection||d.visibility==="KNOWN";
+    // Settlement owns milestone eligibility. A locked catalogue entry remains
+    // identical when its hidden metric crosses the debut threshold.
     return {
-     id:d.id,tier:d.tier,division:d.division,
-     name,tradition:isUnlocked?d.tradition:null,
-     visibility:d.visibility,clue:d.clue,nextHint,
+     id:identified?d.id:"mystery-"+(index+1),tier:d.tier,division:d.division,
+     name:identified?d.name:null,tradition:isUnlocked?d.tradition:null,
+     visibility:d.visibility,clue:d.clue,
      achievement:isSpecialTrial?
       "The lights went out after your latest weekly show. The Deadman has entered the World.":
-      isUnlocked||d.visibility==="KNOWN"?d.achievement:null,
-     progress:isUnlocked?100:target?Math.round(Math.min(100,actual/target*100)):0,
-     challengeReady:!isUnlocked&&d.metric!==null&&d.target!==null&&actual>=target,
-     exactProgress:d.visibility==="KNOWN"||isUnlocked?Math.min(actual,target):null,
-     target:d.visibility==="KNOWN"||isUnlocked?target:null,
+      isUnlocked?d.achievement:null,
      unlocked:isUnlocked,year:record?.year??null,week:record?.week??null,
      personIds:record?.person_ids??[],
      revealSeen:record?.seen??false,
      collected:inCollection,
-     collectibleReady:Boolean(d.cardAsset),
+     collectibleReady:(isUnlocked||inCollection)&&Boolean(d.cardAsset),
      cardAsset:isUnlocked||inCollection?d.cardAsset:null,
+     ...(isUnlocked&&managerOnly?{managerOnly:true as const}:{}),
      price:LEGEND_TIER_PRICES[d.tier],
     };
    })}

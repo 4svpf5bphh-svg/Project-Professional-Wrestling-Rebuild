@@ -8,7 +8,7 @@ import {APPROVED_LEGEND_MILESTONES}
 const key=(v:string)=>v.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"");
 test("approved expansion has 81 genuinely new unlocks, the agreed tiers and no duplicate personalities",()=>{
  const original=LEGENDS_CATALOGUE.slice(0,48);
- assert.equal(LEGENDS_CATALOGUE.length,129);
+ assert.equal(LEGENDS_CATALOGUE.length,130);
  assert.equal(APPROVED_LEGEND_EXPANSION.length,81);
  const tierCounts=Object.fromEntries(["CULT","LEGEND","ICON","IMMORTAL"].map(t=>
   [t,original.filter(x=>x.tier===t).length+
@@ -78,7 +78,7 @@ test("all 81 new Legends have a single planning-only certified achievement with 
    "Women's Legends require relevant wrestling or creative evidence");
  }
  // The reviewed additions are present once in the active catalogue.
- assert.equal(LEGENDS_CATALOGUE.length,129);
+ assert.equal(LEGENDS_CATALOGUE.length,130);
  assert.ok(APPROVED_LEGEND_EXPANSION.every(x=>LEGENDS_CATALOGUE.slice(48).some(
   y=>key(x.name)===key(y.name))));
 });

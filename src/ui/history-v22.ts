@@ -9,12 +9,18 @@ const art={
  achievements:'<path d="M50 18H130V55Q130 83 100 95V111H122V128H58V111H80V95Q50 83 50 55Z" fill="url(#hiGold)" stroke="#f7df9e" stroke-width="2"/><path d="M50 27H25V49Q25 72 57 73M130 27H155V49Q155 72 123 73" fill="none" stroke="#dbb56d" stroke-width="8"/><path d="M90 37L95 48 108 49 98 57 101 70 90 64 79 70 82 57 72 49 85 48Z" fill="#382c20"/>'
 };
 const info={wallet:["KAYFABE POINTS / ACCOUNT","Your Wallet","Creativity, not competitive advantage."],records:["THE OFFICIAL RECORD","Record Book","Every match leaves a mark."],hall:["THE IMMORTAL HONOUR","Hall of Fame","For careers that outlast the final bell."],awards:["PPW / YEAR-END HONOURS","Annual Awards","The year in wrestling, recognised."],moments:["THE WORLD / HISTORIC HIGHLIGHTS","World Moments","The nights that changed everything."],achievements:["THE PROMOTER LEGACY","TROPHY ROOM","Earned in the ring. Never bought."]};
-export function historyHero(kind:keyof typeof art){
+export function historyHero(kind:keyof typeof art,compact=false){
  const hero=el("section","hi-hero hi-"+kind);
  const graphic=document.createElementNS("http://www.w3.org/2000/svg","svg");
  graphic.setAttribute("viewBox","0 0 180 150");graphic.setAttribute("aria-hidden","true");
  graphic.innerHTML='<defs><linearGradient id="hiGold" x2="1" y2="1"><stop stop-color="#fff1bc"/><stop offset=".44" stop-color="#ba8844"/><stop offset="1" stop-color="#f0cc7e"/></linearGradient></defs>'+art[kind];
  const copy=el("div");const [eyebrow,title,desc]=info[kind]!;
+ if(compact){
+  hero.classList.add("hi-archive-hero");
+  copy.append(el("small","","Almanac"),el("h1","",title));
+  hero.append(graphic,copy);
+  return hero;
+ }
  const h=el("h1");const words=title.split(" ");const split=kind==="hall"?2:1;h.append(document.createTextNode(words.slice(0,split).join(" ")),document.createElement("br"),document.createTextNode(words.slice(split).join(" ")));h.setAttribute("aria-label",title);h.style.textTransform="uppercase";
  copy.append(el("small","",eyebrow),h,el("p","",desc));
  hero.append(graphic,copy,el("span","hi-fixture",kind==="wallet"?"ACCOUNT-OWNED REWARDS":"CERTIFIED WORLD ARCHIVE"));return hero;

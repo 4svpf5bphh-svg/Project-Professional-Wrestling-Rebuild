@@ -25,7 +25,13 @@ test("V22 World running app captures six actual authenticated screens",async({pa
   if(name==="industry"||name==="broadcasts")await expect(page.locator(".ppw-industry-company-crest-img img").first()).toBeVisible();
   if(name==="ratings-war")await expect(page.locator(".ppw-v22-ratings-crest img")).toBeVisible();
   if(name==="broadcasts"){
-   await expect(page.locator(".ppw-v22-broadcast-identity").first()).toContainText("TV · 0.10 rating");
+   const firstBroadcast=page.locator(".ppw-v22-broadcast-identity").first();
+   await expect(firstBroadcast).toContainText("Results available");
+   await expect(firstBroadcast).not.toContainText("0.10 rating");
+   await page.evaluate(()=>localStorage.setItem("ppw-ringside:v1:"+JSON.stringify(["world","owner","show0"]),
+    JSON.stringify({revealed:1,full:true})));
+   await page.reload();
+   await expect(firstBroadcast).toContainText("TV · 0.10 rating");
    const title=await page.getByRole("heading",{name:"Broadcasts",exact:true}).boundingBox();const measured=await page.evaluate(()=>["#account","#game","#game>.ppw-workspace",".ppw-v22-broadcast-head",".ppw-v22-broadcast-head h1"].map(s=>{const n=document.querySelector(s)!;const c=getComputedStyle(n);const r=n.getBoundingClientRect();return {s,y:r.y,height:r.height,padding:c.padding,margin:c.margin,display:c.display,position:c.position,transform:c.transform,justifyContent:c.justifyContent,gap:c.gap};}));console.log("V22 broadcast layout",JSON.stringify(measured));await info.attach("broadcast-layout.json",{body:JSON.stringify(measured,null,2),contentType:"application/json"});await page.screenshot({path:info.outputPath("broadcasts-actual.png"),animations:"disabled"});expect(title?.y).toBeLessThan(130);
   }
   await page.screenshot({path:info.outputPath(name+"-actual.png"),animations:"disabled"});

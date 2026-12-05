@@ -60,7 +60,7 @@ jobs:
         run: |
           node scripts/verify-arena-pulse-media.mjs
           node scripts/verify-arena-pulse-media.mjs --dist
-      - name: Verify deployable original Legends artwork and correct Taz photo
+      - name: Verify deployable Legends artwork, including the approved Taz and Heenan images
         run: node scripts/verify-legend-release-bundle.mjs
       # Hosted runners already supply Chromium's system libraries. Avoid
       # re-running apt against Ubuntu mirrors: temporary DNS outages there
@@ -68,7 +68,7 @@ jobs:
       - name: Install Chromium for iPhone host testing
         run: npx playwright install chromium
       - name: Run authenticated browser host smoke tests
-        run: npm run test:browser
+        run: npm run test:browser -- --reporter=line,github
       - name: Save mobile presentation evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -1042,6 +1042,24 @@ jobs:
         run: |
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0217_custom_ppv_posters.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0217_custom_ppv_posters.sql
+      - name: Rehearse confirmed annual PPV poster migration twice
+        env:
+          PGPASSWORD: ppw_test
+        run: |
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0218_confirmed_ppv_posters.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0218_confirmed_ppv_posters.sql
+      - name: Rehearse on-screen wrestling manager migration twice
+        env:
+          PGPASSWORD: ppw_test
+        run: |
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0219_wrestling_manager_talent.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0219_wrestling_manager_talent.sql
+      - name: Rehearse backstage decision terms migration twice
+        env:
+          PGPASSWORD: ppw_test
+        run: |
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0220_backstage_decision_terms.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0220_backstage_decision_terms.sql
       - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
         env:
           PGPASSWORD: ppw_test
@@ -1060,7 +1078,8 @@ jobs:
           node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
           node scripts/ppw.mjs playtest milestone17-world-freshness.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience" node scripts/ppw.mjs playtest milestone17-player-booking.spec.ts
-          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience" node scripts/ppw.mjs playtest milestone17-ppv-posters.spec.ts
+          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience" npm exec -- playwright test --config playwright.milestone8.config.ts milestone17-ppv-posters.spec.ts --grep "signed PPV posters stay scoped"
+          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience" npm exec -- playwright test --config playwright.milestone8.config.ts milestone17-ppv-posters.spec.ts --grep "signed confirmed PPV poster"
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-lw1-mobile" node scripts/ppw.mjs playtest milestone17-mobile-foundations.spec.ts
           node scripts/ppw.mjs playtest milestone17-living-crowd.spec.ts
           PPW_M8_NO_WINNER_FINISHES=1 node scripts/ppw.mjs playtest milestone8-multiplayer.spec.ts
@@ -1068,7 +1087,7 @@ jobs:
           node scripts/ppw.mjs playtest milestone12-recovery.spec.ts
           PPW_M12_REVERSE_OFFERS=1 node scripts/ppw.mjs playtest milestone12-recovery.spec.ts
           node scripts/ppw.mjs playtest milestone12-capacity.spec.ts
-          node scripts/ppw.mjs playtest milestone12-mobile.spec.ts
+          npm exec -- playwright test --config playwright.milestone8.config.ts milestone12-mobile.spec.ts --grep "signed mobile player"
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-industry" node scripts/ppw.mjs playtest milestone14-industry.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-forbidden-door" node scripts/ppw.mjs playtest milestone15-forbidden-door.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-wrestling-experience" node scripts/ppw.mjs playtest milestone16-experience.spec.ts
@@ -1078,6 +1097,37 @@ jobs:
           node scripts/ppw.mjs playtest milestone11-career-commitment.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-pc2" node scripts/ppw.mjs playtest promoters-cut2-backstage.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-pc3" node scripts/ppw.mjs playtest promoters-cut3-industry.spec.ts
+      - name: Verify signed iPhone refinement and capture evidence
+        env:
+          PGPASSWORD: ppw_test
+          PPW_M8_DATABASE_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_iphone
+          PPW_M8_REDUCED_MOTION: '1'
+        run: |
+          createdb -h localhost -U ppw_test -T ppw_test ppw_m8_iphone
+          signed_preview() {
+            PPW_M8_EVIDENCE="${3:-$RUNNER_TEMP/ppw-iphone-refinement}" npm exec -- playwright test \
+              --config playwright.milestone8.config.ts "$1" --grep "$2" --reporter=line,github
+          }
+          signed_preview milestone17-iphone-refinement.spec.ts "signed iPhone refinement"
+          signed_preview milestone17-iphone-refinement.spec.ts "signed Staff Meeting"
+          signed_preview milestone17-iphone-refinement.spec.ts "signed Legends Vault"
+          signed_preview milestone17-iphone-refinement.spec.ts "signed show results"
+          signed_preview milestone17-iphone-refinement.spec.ts "signed tag team"
+          signed_preview milestone17-iphone-refinement.spec.ts "signed company objectives"
+          signed_preview milestone17-december-refinement.spec.ts "signed December workspaces" "$RUNNER_TEMP/ppw-iphone-refinement/december"
+          signed_preview milestone17-wrestling-managers.spec.ts "signed wrestling managers"
+          createdb -h localhost -U ppw_test -T ppw_test ppw_m8_heenan
+          PPW_M8_DATABASE_URL=postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_heenan \
+            signed_preview milestone17-wrestling-managers.spec.ts "signed Bobby Heenan"
+          signed_preview milestone12-mobile.spec.ts "signed People directory"
+          signed_preview milestone12-mobile.spec.ts "signed solo Promoter Relations"
+      - name: Retain signed iPhone refinement captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ppw-iphone-refinement
+          path: ${{ runner.temp }}/ppw-iphone-refinement/**/*.png
+          if-no-files-found: ignore
       - name: Retain signed Wrestling Wars captures
         if: always()
         uses: actions/upload-artifact@v4

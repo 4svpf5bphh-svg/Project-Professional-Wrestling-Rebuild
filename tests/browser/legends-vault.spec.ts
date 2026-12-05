@@ -3,7 +3,7 @@ const overview={world:{revision:4,name:"PPW",year:2,week:1,phase:"OPEN",
  nextLockEpoch:Date.now()/1000+6000,serverEpoch:Date.now()/1000},
  membership:"ACTIVE",promotion:{id:"human",name:"Human Pro",tier:"LOCAL",
  cash:1000000,debt:0,lastWeeklyNet:10,financialDistress:"HEALTHY"}};
-test("Legends Vault lazy-loads, honours mystery hints and replays offline unlock without a second nav",async({page},info)=>{
+test("Legends Vault lazy-loads, shows static mystery clues and replays offline unlock without a second nav",async({page},info)=>{
  await page.setViewportSize({width:390,height:844});
  const called:string[]=[];
  let acknowledged=false;
@@ -29,7 +29,7 @@ test("Legends Vault lazy-loads, honours mystery hints and replays offline unlock
     revealSeen:acknowledged,collected:false,collectibleReady:false,cardAsset:null,price:1400},
    {id:"undertaker",name:null,tier:"IMMORTAL",division:"MEN",
     tradition:null,visibility:"SECRET",clue:"Under the brightest lights",
-    achievement:null,progress:10,exactProgress:null,target:null,
+    achievement:null,progress:100,challengeReady:true,exactProgress:null,target:null,
     unlocked:false,year:null,week:null,personIds:[],revealSeen:false,collected:false,
     collectibleReady:false,cardAsset:null,price:4000}]}});
   if(method==="legendSeen"){
@@ -47,7 +47,13 @@ test("Legends Vault lazy-loads, honours mystery hints and replays offline unlock
  await expect(page.getByRole("dialog")).toHaveCount(0);
  await expect.poll(()=>acknowledged).toBe(true);
  await expect(page.getByRole("heading",{name:"Identity shrouded"})).toBeVisible();await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:info.outputPath("legends-actual.png"),animations:"disabled"});
- await expect(page.getByText("2 / 8 · 25%")).toBeVisible();
+ await expect(page.getByText("The worker of a lifetime")).toBeVisible();
+ await expect(page.getByText("2 / 8 · 25%")).toHaveCount(0);
+ const locked=page.locator('.ppw-legend-tile[data-unlocked="false"]').filter({hasText:"Under the brightest lights"});
+ await expect(page.locator('[data-legend-id="undertaker"]')).toHaveCount(0);
+ await expect(locked).toContainText("Identity shrouded");
+ await expect(locked.locator(".ppw-legend-progress")).toHaveCount(0);
+ await expect(locked).not.toContainText(/100%|future World debut|achievement earned/i);
  const discovery=page.locator(".ppw-pulse-vault-progress");
  await expect(discovery).toContainText("1 / 3");
  await expect(discovery.getByRole("progressbar",{name:"Legend discoveries",exact:true})).toHaveAttribute("value","1");
@@ -305,7 +311,8 @@ test("Legends Vault mounts at most one page and searches across every tier witho
  await expect(count).toBeFocused();
  await page.getByRole("searchbox",{name:"Search Legends"}).fill("Last catalogue entry");
  await expect(items).toHaveCount(1);
- await expect(items.first()).toHaveAttribute("data-legend-id","catalogue-128");
+ await expect(items.first()).toContainText("Last catalogue entry");
+ await expect(items.first()).not.toHaveAttribute("data-legend-id");
  await page.getByRole("button",{name:"Discovered (0)"}).click();
  await expect(count).toHaveText("No Legends match this search.");
  expect(reads).toBe(1);

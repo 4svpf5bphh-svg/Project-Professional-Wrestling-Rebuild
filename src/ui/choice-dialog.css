@@ -22,10 +22,10 @@
  box-sizing:border-box;min-height:44px;padding:8px 11px;
  border:1px solid #5c7b92;border-radius:8px;
  color:#f1f6ff;background:#1b3448;font:inherit}
-.ppw-choice-dialog input{min-width:0;width:100%;font-size:16px}
+.ppw-choice-dialog input,#game .ppw-choice-dialog input{min-width:0;width:100%;font-size:16px;background:#0e2030;border-color:#59748e;color:#edf6ff}
 .ppw-choice-dialog input::placeholder{color:#bec9e1}
-.ppw-choice-options{display:grid;gap:5px;min-height:0;overflow:auto;overscroll-behavior:contain}
-.ppw-choice-options button{text-align:left;overflow-wrap:anywhere}
+.ppw-choice-options{display:grid;grid-auto-rows:max-content;gap:5px;min-height:0;overflow:auto;overscroll-behavior:contain}
+.ppw-choice-options button{height:auto;min-height:44px;text-align:left;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
 .ppw-choice-options button[aria-pressed=true]{
  border-color:#f1c66d;background:#4a3822;color:#fff2cd}
 .ppw-choice-options button:disabled{opacity:.62}
@@ -34,3 +34,7 @@
 .ppw-confirm-action p{margin:0;line-height:1.45;overflow-wrap:anywhere}
 .ppw-confirm-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 .ppw-confirm-actions .ppw-confirm-destructive{border-color:#d88387;background:#502936;color:#fff1f1}
+
+.ppw-choice-content{display:grid;gap:8px;min-height:0}
+.ppw-choice-content:has(.ppw-v22-career-search){grid-template-rows:auto minmax(0,1fr) auto}
+.ppw-choice-dialog .ppw-choice-trigger:disabled,.ppw-choice-dialog button:disabled{color:#aebdcd;cursor:not-allowed}

@@ -19,6 +19,18 @@
     "bytes": 21334,
     "sha256": "1ad267b6e43abde3469799e1793c62a0b6a717ea29f6318ad95036696ccbc804"
   },
+  "apps/web/public/branding/arena-pulse/install-art.webp": {
+    "bytes": 248104,
+    "sha256": "117b07ce8d19dc6a4a0257b100fd96f4133413e998fb20c77bb1668916b193ab"
+  },
+  "apps/web/public/branding/arena-pulse/weekly-angle.webp": {
+    "bytes": 66694,
+    "sha256": "1977b1ea2cfedec5ce04faa2c98ffc4b57f1c438866f901b1eb704121673883b"
+  },
+  "apps/web/public/branding/arena-pulse/weekly-match.webp": {
+    "bytes": 61010,
+    "sha256": "36c7dc808c546fbd0fd7e60a82a024cb37b9c154283dfc36d1186ea708dbdedc"
+  },
   "apps/web/public/branding/arena-pulse/wire.webp": {
     "bytes": 20932,
     "sha256": "013bde975725f963193086cb8e7dc94204c9c4b38edf3241a539e7a4313b53d6"

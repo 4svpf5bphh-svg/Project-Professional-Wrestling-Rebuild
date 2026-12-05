@@ -39,7 +39,7 @@ const prospectRightsSql=`
  FROM ppw_people p JOIN ppw_contracts c ON (p.world_id,p.person_id)=(c.world_id,c.person_id)
  WHERE (c.world_id,c.promotion_id)=($1,$2) AND c.status='SIGNED' AND c.family='EXCLUSIVE'
   AND $3::integer BETWEEN c.start_week_index AND c.expires_week_index
-  AND p.status='ACTIVE' AND p.career_stage='PROSPECT' AND p.career_experience IS NOT NULL
+  AND p.status='ACTIVE' AND NOT p.manager_only AND p.career_stage='PROSPECT' AND p.career_experience IS NOT NULL
   AND NOT EXISTS(SELECT FROM ppw_dojo_enrolments d WHERE (d.world_id,d.person_id)=(p.world_id,p.person_id)
    AND (d.status IN ('TRAINING','READY','GRADUATED') OR d.closed_week_index>$3::integer-13))
 `;
@@ -83,7 +83,7 @@ export function changeDojoPlace(pool:TransactionPool,input:Scope&{
         SELECT FROM ppw_contracts c JOIN ppw_people p USING(world_id,person_id)
         WHERE (c.world_id,c.promotion_id,c.person_id)=(d.world_id,d.promotion_id,d.person_id)
          AND c.status='SIGNED' AND c.family='EXCLUSIVE'
-         AND $3::integer BETWEEN c.start_week_index AND c.expires_week_index AND p.status='ACTIVE')))
+         AND $3::integer BETWEEN c.start_week_index AND c.expires_week_index AND p.status='ACTIVE' AND NOT p.manager_only)))
       RETURNING d.person_id
      ), credited AS (
       UPDATE ppw_people p SET career_experience=least(100,p.career_experience+2)

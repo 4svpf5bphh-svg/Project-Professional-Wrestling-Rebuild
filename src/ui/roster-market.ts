@@ -508,14 +508,14 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    const button=btn(name,cb);
    button.className+=" ppw-directory-quick-chip";
    button.setAttribute("aria-pressed",String(selected));
-   if(!["All","Men","Women","Free agents","Can approach"].includes(name)){button.classList.add("ppw-v22-extra-chip");button.hidden=!quickFiltersOpen;}
+   if(!["All","Men","Women","Managers","Free agents","Can approach"].includes(name)){button.classList.add("ppw-v22-extra-chip");button.hidden=!quickFiltersOpen;}
    chips.append(button);
   };
   addChip("All",()=>{
    quickChips.clear();pick({division:"ALL",availability:"ALL"});
   },filter.division==="ALL"&&!quickChips.size&&
    (filter.view==="ROSTER"||(filter.availability??"ALL")==="ALL"));
-  for(const [division,name] of [["MEN","Men"],["WOMEN","Women"]] as const)
+  for(const [division,name] of [["MEN","Men"],["WOMEN","Women"],["MANAGERS","Managers"]] as const)
    addChip(name,()=>pick({division:filter.division===division?"ALL":division}),
     filter.division===division);
   if(filter.view==="MARKET"){
@@ -718,7 +718,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
     const role=p.roleExpectation??"UNASSIGNED";
     card.classList.add("ppw-v22-roster-card");
     if(comparing)card.setAttribute("aria-pressed",String(compared.has(p.personId)));
-    const division=p.division==="WOMEN"?"Women":p.division==="MEN"?"Men":"Roster";
+    const division=p.managerOnly?"Wrestling manager":p.managerSkill!=null?"Wrestler and manager":p.division==="WOMEN"?"Women":p.division==="MEN"?"Men":"Roster";
     const contractRole=p.roleExpectation?" · Contract: "+role.replaceAll("_"," ").toLowerCase():"";
     const meta=el("span","ppw-v22-roster-role",division+contractRole);
     card.querySelector(".ppw-wrestler-name")?.after(meta);
@@ -740,7 +740,9 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
      value("Overness",p.overness,undefined,true);value("Popularity",p.popularity,undefined,true);value("Momentum",p.momentum,p.momentum==null?undefined:(p.momentum>=70?"▲ ":p.momentum<45?"▼ ":"")+Math.round(p.momentum),true);
      value("Dates left",p.remainingDates,p.remainingDates===null?"Unlimited":undefined);
     }else if(cardLens==="ABILITY"){
-     value("In-ring",p.inRingQuality,undefined,true);value("Match craft",p.matchCraft,undefined,true);value("Presentation",p.presentation,undefined,true);
+     if(p.managerOnly)value("Managing",p.managerSkill,undefined,true);
+     else{value("In-ring",p.inRingQuality,undefined,true);value("Match craft",p.matchCraft,undefined,true);}
+     value("Presentation",p.presentation,undefined,true);
     }else{
      value("Weeks left",p.weeksRemaining);value("Dates left",p.remainingDates,p.remainingDates===null?"Unlimited":undefined);
      value("Wage / wk",p.weeklyGuarantee,p.weeklyGuarantee==null?"—":money(p.weeklyGuarantee));
@@ -798,7 +800,9 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
      }
      detail.append(assessment);
     }
-    detail.append(btn("Full wrestler profile →",
+    if(p.managerSkill!=null)detail.append(el("p","ppw-directory-muted",
+     (p.managerOnly?"Wrestling manager":"Wrestler and manager")+" · Managing "+p.managerSkill+"/100"));
+    detail.append(btn(p.managerOnly?"Manager dossier →":"Full wrestler profile →",
      ()=>port.openWrestler(p.personId,filter.view)));
     if(p.pendingOffer)detail.append(el("p","ppw-directory-muted",
      "Your offer is awaiting a response."));
@@ -819,7 +823,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   if(!people.length)listing.append(el("p","ppw-directory-empty",
    view.people.length&&quickChips.size?
     "No wrestlers on this page match. Clear a quick filter or turn the page.":
-    "No wrestlers match. Clear the filters or change division."));
+    "No talent matches. Try a different search or filter."));
   const pager=el("div","ppw-directory-pager");
   pager.append(btn("← Previous",()=>{filter.offset=Math.max(0,(filter.offset??0)-
    (filter.limit??25));void load();},loading||(filter.offset??0)===0),

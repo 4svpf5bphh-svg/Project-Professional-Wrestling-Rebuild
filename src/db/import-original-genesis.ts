@@ -233,6 +233,8 @@ export async function importOriginalGenesis(pool:TransactionPool,source:Original
      'contracts',$5::integer,'ruleset',$6::text))`,
    [g.world.id,g.promotions.length,g.people.length,g.venues.length,
     g.contracts.length,g.world.rulesetVersion]);
+  if(g.people.length===643&&g.promotions.length===13)
+   await tx.query("SELECT ppw_seed_wrestling_managers($1)",[g.world.id]);
   return {worldId:g.world.id,promotions:g.promotions.length,people:g.people.length,
    venues:g.venues.length,contracts:g.contracts.length,
    markets:g.markets.length,promotionMarketStates:g.promotionMarketStates.length,

@@ -182,13 +182,20 @@
 .ppw-staff-scout-pick strong{font-size:13px;color:#e4f6ff}
 .ppw-staff-scout-pick small{font-size:12px;line-height:1.45;color:#b2cadb}
 
-/* Optional staff agenda: three actionable priorities at most, no new panels per role. */
-.ppw-staff-agenda{background:linear-gradient(125deg,#17384a,#13283b)}
-.ppw-staff-agenda-item{padding:10px 0;border-top:1px solid #315269}
-.ppw-staff-agenda-item strong{display:block;font-size:12px;color:#cceafa}
-.ppw-staff-agenda-item p{margin:5px 0 0;font-size:13px;color:#ebf7ff;line-height:1.5}
-.ppw-staff-agenda-item .ppw-staff-button{margin-top:7px;font-size:12px;
- min-height:40px;padding:9px 13px}
+.ppw-staff-meeting-agenda{display:grid;gap:8px}
+.ppw-staff-meeting-agenda h3{margin:8px 0 0}
+.ppw-staff-meeting-byline{color:#b6d6e8;font-size:12px;font-weight:650}
+.ppw-staff-agenda-headline{font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.ppw-staff-meetings summary{position:relative;padding-inline-end:24px}
+.ppw-staff-meetings summary::-webkit-details-marker{display:none}
+.ppw-staff-meetings summary::after{content:"+";position:absolute;inset-inline-end:4px;color:#b6d6e8}
+.ppw-staff-meetings details[open]>summary::after{content:"−"}
+.ppw-staff-meetings summary:focus-visible{outline:2px solid #ffe49b;outline-offset:3px;border-radius:4px}
+.ppw-staff-case-evidence{border-top:1px solid #415b76;padding:10px 0 4px}
+.ppw-staff-meetings .ppw-staff-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ppw-staff-meetings .ppw-staff-button{min-height:44px}
+.ppw-staff-consultation{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:12px}
+.ppw-staff-consultation [aria-disabled=true]{cursor:wait;opacity:.75}
 .ppw-staff-full-meeting>summary{min-height:44px;cursor:pointer;
  display:flex;align-items:center;color:#c4eafb;font-size:13px;font-weight:750}
 .ppw-staff-full-meeting .ppw-staff-meeting-grid{padding-top:9px}
@@ -220,8 +227,20 @@
  line-height:1.5;overflow-wrap:anywhere}
 .ppw-staff-meeting-boundary{color:#aebfd2}
 
-#game .ppw-staff-consultation-note{display:grid;gap:7px;padding:12px;margin:10px 0;border:1px solid #426078;border-radius:12px;background:#112537;color:#eef6ff}
-#game .ppw-staff-consultation-note>strong{color:#a8e4f2;font-size:14px}
-#game .ppw-staff-consultation-note .ppw-staff-meeting-recommendation{margin:0;line-height:1.45;color:#edf6ff}
-#game .ppw-staff-consultation-reason{color:#a9c2d3;font-size:12px;line-height:1.4}
-#game .ppw-staff-consultation-note button{justify-self:start;min-height:40px}
+#game .ppw-staff-consultation-note{border-inline-start:2px solid #77a8bc;padding:6px 10px;margin:9px 0}
+#game .ppw-staff-consultation-note>strong{color:#a8e4f2;font-size:13px}
+#game .ppw-staff-consultation-note .ppw-staff-meeting-recommendation{margin:6px 0;line-height:1.45}
+#game .ppw-staff-consultation-note .ppw-staff-consultation-reason{margin:5px 0 0;color:#c7dce8;font-size:13px;line-height:1.45}
+
+.ppw-staff-case-status{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:baseline}
+.ppw-staff-role-info .ppw-staff-attribute-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}
+.ppw-staff-role-info .ppw-staff-attribute{grid-template-columns:minmax(0,1fr);gap:3px;min-width:0}
+.ppw-staff-role-info meter{width:100%;height:8px;appearance:none}
+.ppw-staff-role-info meter::-webkit-meter-bar{background:#2a4b60;border:0;border-radius:6px}
+.ppw-staff-role-info meter::-webkit-meter-optimum-value{background:#86e5ef;border-radius:6px}
+.ppw-staff-role-info meter::-moz-meter-bar{background:#86e5ef;border-radius:6px}
+.ppw-staff-role-row .ppw-staff-manager-avatar{width:42px;height:42px;align-self:flex-start}
+.ppw-staff-role-row .ppw-staff-role-info{min-width:0}
+.ppw-staff-role-info .ppw-staff-attribute span{font-size:11px;color:#d5e6f3}
+.ppw-staff-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ppw-gorilla-policy .ppw-staff-actions{margin-top:10px}

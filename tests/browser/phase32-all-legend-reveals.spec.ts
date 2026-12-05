@@ -20,8 +20,8 @@ const overview={world:{revision:4,name:"PPW",year:2,week:1,phase:"OPEN",
  cash:1000000,debt:0,lastWeeklyNet:10,financialDistress:"HEALTHY"}};
 const all=LEGENDS_CATALOGUE.filter(x=>x.status==="ACTIVE");
 test("All original and expanded Legends have unique identities and valid tier artwork paths",()=>{
- expect(all).toHaveLength(129);
- expect(new Set(all.map(x=>x.id)).size).toBe(129);
+ expect(all).toHaveLength(130);
+ expect(new Set(all.map(x=>x.id)).size).toBe(130);
  expect(all.filter(x=>x.roster.length>1).length).toBeGreaterThan(0);
  for(const item of all){
   expect(item.cardAsset,item.name).toMatch(
@@ -48,6 +48,7 @@ for(const tier of tiers){
     exactProgress:item.target??0,target:item.target??0,
     unlocked:true,year:2,week:1,
     personIds:item.roster.map((_,i)=>"legend:"+item.id+":"+i),
+    managerOnly:item.roster.every(person=>person.managerOnly===true),
     revealSeen:true,collected:false,collectibleReady:true,
     cardAsset:item.cardAsset,price:LEGEND_TIER_PRICES[tier]
    }));
@@ -90,7 +91,8 @@ for(const tier of tiers){
     await expect(reveal.locator(".ppw-ceremony-identity"))
      .toHaveAttribute("aria-label",taglines[tier]);
     await expect(reveal.locator(".ppw-ceremony-card-mist")).toHaveCount(1);
-    await expect(reveal.getByRole("button",{name:"View wrestler dossier"})).toBeVisible();
+    const dossierName=item.roster.every(person=>person.managerOnly===true)?"View manager dossier":"View wrestler dossier";
+    await expect(reveal.getByRole("button",{name:dossierName})).toBeVisible();
     await expect(reveal.getByRole("button",{name:"Talent Market"})).toBeVisible();
     // A generic 2:3 card and its glow come from the actual same image box.
     const bounds=await reveal.evaluate(node=>{

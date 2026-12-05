@@ -9,6 +9,22 @@ export type BoardSeason={
  startedWeek:number;targetWeeks:number;qualifiedWeeks:number;audienceFloor:number;confidence:number;
 };
 
+export const boardCrowdFormSql=`SELECT avg(sample.crowd_response)::double precision FROM (
+ SELECT done.crowd_response FROM ppw_booking_drafts d JOIN ppw_completed_shows done
+  ON (done.world_id,done.show_id)=(d.world_id,d.draft_id)
+ WHERE (d.world_id,d.promotion_id)=(p.world_id,p.promotion_id)
+  AND (d.year,d.week) BETWEEN
+   (greatest(0,(w.year-1)*52+w.week-14)/52+1,greatest(0,(w.year-1)*52+w.week-14)%52+1)
+   AND (w.year,w.week) AND (d.year,d.week)<(w.year,w.week)
+ ORDER BY d.year DESC,d.week DESC,d.draft_id LIMIT 13
+) sample`;
+export function boardMandateTerms(week:number,tier:string,distress:string|null,audience:number|null){
+ const remaining=53-week;
+ const stretch=distress==="HEALTHY"?(tier==="GLOBAL"?.72:tier==="NATIONAL"?.67:.61):.5;
+ return {targetWeeks:Math.ceil(remaining*stretch),
+  audienceFloor:Math.round(Math.min(86,Math.max(54,audience??65))*10)/10};
+}
+
 export function setBoardMandate(pool:TransactionPool,input:{
  worldId:string;promotionId:string;playerId:string;requestId:string;expectedRevision:number;
  objective:BoardObjective|null;
@@ -27,17 +43,7 @@ export function setBoardMandate(pool:TransactionPool,input:{
     JOIN ppw_promotions p ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id AND p.lifecycle='ACTIVE'
     LEFT JOIN ppw_board_seasons prior
      ON (prior.world_id,prior.promotion_id,prior.year)=(p.world_id,p.promotion_id,w.year-1)
-    CROSS JOIN LATERAL (
-     SELECT avg(sample.crowd_response)::double precision AS audience FROM (
-      SELECT done.crowd_response FROM ppw_booking_drafts d JOIN ppw_completed_shows done
-       ON (done.world_id,done.show_id)=(d.world_id,d.draft_id)
-      WHERE (d.world_id,d.promotion_id)=(p.world_id,p.promotion_id)
-       AND (d.year,d.week) BETWEEN
-        (greatest(0,(w.year-1)*52+w.week-14)/52+1,greatest(0,(w.year-1)*52+w.week-14)%52+1)
-        AND (w.year,w.week) AND (d.year,d.week)<(w.year,w.week)
-      ORDER BY d.year DESC,d.week DESC,d.draft_id LIMIT 13
-     ) sample
-    ) form
+    CROSS JOIN LATERAL (SELECT (${boardCrowdFormSql}) AS audience) form
     WHERE w.world_id=$1`,[input.worldId,input.promotionId,input.playerId]);
    if(!owner)throw new Error("Only your promotion can choose its board mandate");
    if(input.objective===null){
@@ -48,10 +54,7 @@ export function setBoardMandate(pool:TransactionPool,input:{
     return {year:owner.year,status:"WITHDRAWN"};
    }
    if(owner.week>39)throw new Error("Board mandates require at least 14 weeks left in the season");
-   const remaining=53-owner.week;
-   const stretch=owner.distress==="HEALTHY"?(owner.tier==="GLOBAL"?.72:owner.tier==="NATIONAL"?.67:.61):.5;
-   const targetWeeks=Math.ceil(remaining*stretch);
-   const floor=Math.round(Math.min(86,Math.max(54,owner.audience??65))*10)/10;
+   const {targetWeeks,audienceFloor:floor}=boardMandateTerms(owner.week,owner.tier,owner.distress,owner.audience);
    const confidence=owner.prior_confidence==null?60:Math.round((owner.prior_confidence+60)/2);
    const result=await tx.query(`INSERT INTO ppw_board_seasons(world_id,promotion_id,year,objective,
     status,started_week,target_weeks,audience_floor,confidence) VALUES($1,$2,$3,$4,'ACTIVE',$5,$6,$7,$8)

@@ -169,7 +169,7 @@ test("a rare breakout is private and a certified choice can land, pass or miss",
   for(const promotionId of humanPromotions){
    const mail=await run(tx=>readWorldMail(tx,{worldId,promotionId,playerId:player(promotionId)}));
    const opportunity=mail.find(message=>message.curveball);
-   assert.deepEqual(opportunity?.curveball,{kind:"CHANT",status:"PENDING",dueWeekIndex:2,canRespond:true});
+   assert.deepEqual(opportunity?.curveball,{kind:"CHANT",status:"PENDING",dueWeekIndex:2,canRespond:true,termsVersion:2});
    assert.equal(opportunity.targetPersonId,person(promotionId));
    ids.set(promotionId,opportunity.id);
   }
@@ -212,8 +212,9 @@ test("a rare breakout is private and a certified choice can land, pass or miss",
     {promotion_id:"inland",status:"DECLINED",delivery_show_id:null},
     {promotion_id:"island",status:"MISSED",delivery_show_id:null},
    ]);
-   const morale=await tx.query<{morale:number}>("SELECT morale FROM ppw_people WHERE world_id=$1 ORDER BY person_id",[worldId]);
-   assert.deepEqual(morale.map(row=>row.morale),[61,60,60,60]);
+   const outcomes=await tx.query<{morale:number;recognition:number}>(
+    "SELECT morale,recognition FROM ppw_people WHERE world_id=$1 ORDER BY person_id",[worldId]);
+   assert.deepEqual(outcomes,[{morale:61.5,recognition:40.8},...Array(3).fill({morale:60,recognition:40})]);
   });
  }finally{
   await run(async tx=>{
@@ -400,5 +401,241 @@ test("AI chooses both offsite shoots and in-house interviews rationally and scal
     await tx.query(`DELETE FROM ${table} WHERE world_id=$1`,[worldId]);
   });
   await db.close();
+ }
+});
+
+test("certified follow-ups settle distinct benefits for both wrestlers without replay or double training",{
+ skip:!url?"Disposable PostgreSQL required":false,
+},async()=>{
+ const db=postgresPool(url!,4),worldId="december-opportunities-"+randomUUID();
+ const owner=worldId+"-manager";
+ const run=<T>(work:Parameters<typeof withWorldTransaction<T>>[1])=>withWorldTransaction(db.pool,work);
+ const cases=[
+  {id:"mentor",kind:"MENTOR",match:true,pair:true},
+  {id:"rest",kind:"AVAILABILITY"},
+  {id:"tag",kind:"TAG_BREAKOUT",match:true,pair:true,tag:true},
+  {id:"mic",kind:"MIC_BREAKOUT",segment:true},
+  {id:"emerging",kind:"MIC_BREAKOUT",segment:true},
+  {id:"established",kind:"MIC_BREAKOUT",segment:true},
+  {id:"loyal",kind:"MIC_BREAKOUT",segment:true},
+  {id:"frustrated",kind:"MIC_BREAKOUT",segment:true},
+  {id:"promise",kind:"MIC_BREAKOUT",segment:true},
+  {id:"heel",kind:"HEEL_BUZZ",segment:true},
+  {id:"veteran",kind:"VETERAN_OFFER",match:true,pair:true},
+  {id:"dojo",kind:"VETERAN_OFFER",match:true,pair:true},
+  {id:"trial",kind:"TENSION",match:true,pair:true,tag:true},
+  {id:"separate",kind:"TENSION",pair:true,negotiate:true},
+ ] as const;
+ try{
+  await run(async tx=>{
+   await createWorld(tx,{id:worldId,name:"Certified Follow-ups",seed:181,rulesetVersion:"test"});
+   for(const item of cases){
+    const {id,kind}=item,partner="pair" in item?id+"-partner":null;
+    const source=id+"-source",show=id+"-delivery",slot="follow-up";
+    await addPromotion(tx,worldId,{id,name:id,tier:"LOCAL"});
+    for(const personId of [id,...(partner?[partner]:[])])await tx.query(`
+     INSERT INTO ppw_people(world_id,person_id,name,morale,recognition,momentum,gimmick_reception,fatigue,match_craft)
+     VALUES($1,$2,$2,60,50,50,50,25,65)`,[worldId,personId]);
+    if(id==="dojo")await tx.query(`INSERT INTO ppw_dojo_enrolments(world_id,promotion_id,person_id,opened_week_index,status)
+     VALUES($1,$2,$2,0,'TRAINING')`,[worldId,id]);
+    if(partner)await tx.query(`INSERT INTO ppw_wrestler_relationships(world_id,person_a_id,person_b_id,professional_trust)
+     VALUES($1,$2,$3,41)`,[worldId,id,partner]);
+    for(const [showId,week] of [[source,1],[show,2]] as const){
+     await tx.query("INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week) VALUES($1,$2,$3,1,$4)",[worldId,showId,id,week]);
+     await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+      VALUES($1,$3,$2,1,$4,$2,80,'{}'::jsonb,repeat('a',64))`,[worldId,showId,id,week]);
+    }
+    const appeared=id==="rest"?[]:[id,...(partner?[partner]:[])];
+    await tx.query(`INSERT INTO ppw_show_resolutions(world_id,show_id,promotion_id,resolved_week_index,
+     command_request_id,performers_count,dates_charged,appearance_person_ids)
+     VALUES($1,$2,$3,1,$2,$4,0,$5::jsonb)`,[worldId,show,id,appeared.length,JSON.stringify(appeared)]);
+    if("match" in item){
+     await tx.query("INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload) VALUES($1,$2,$3,0,'MATCH',$4::jsonb)",
+      [worldId,show,slot,JSON.stringify({participants:appeared.map(personId=>({personId}))})]);
+     await tx.query(`INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side)
+      VALUES($1,$2,$3,0,76,'CLEAN_PIN','A')`,[worldId,show,slot]);
+     await tx.query(`INSERT INTO ppw_completed_match_report_facts(world_id,show_id,match_id,rating_stars,execution_quality,actual_minutes,chemistry_modifier,injuries_json)
+      VALUES($1,$2,$3,4,79,16,0,'[]')`,[worldId,show,slot]);
+     if("tag" in item)await tx.query(`INSERT INTO ppw_tag_working_pair_appearances(world_id,show_id,match_id,person_a_id,person_b_id,week_index,execution_quality)
+      VALUES($1,$2,$3,$4,$5,1,79)`,[worldId,show,slot,id,partner]);
+    }
+    if("segment" in item){
+     await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+      VALUES($1,$2,$3,0,'SEGMENT',jsonb_build_object('actorIds',jsonb_build_array($4::text),
+       'participants',jsonb_build_array(jsonb_build_object('personId',$4::text))))`,[worldId,show,slot,id]);
+     await tx.query(`INSERT INTO ppw_completed_show_segments(world_id,show_id,slot_id,position,kind,authored_outcome,crowd_response)
+      VALUES($1,$2,$3,0,'PROMO','HAPPENS',74)`,[worldId,show,slot]);
+    }
+    await tx.query(`INSERT INTO ppw_backstage_curveballs(world_id,promotion_id,curveball_id,kind,source_show_id,
+     opened_week_index,due_week_index,responded_week_index,status,person_id,partner_id,response,terms_version)
+     VALUES($1,$2,'backstage-world:'||md5($2::text),$3,$4,1,2,1,'COMMITTED',$2,$5,$6,2)`,[worldId,id,kind,source,partner,"negotiate" in item?"NEGOTIATE":"COMMIT"]);
+   }
+   await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[owner]);
+   await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,owner]);
+   await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id) VALUES($1,$2,'emerging')",[worldId,owner]);
+   await tx.query(`UPDATE ppw_people SET career_stage='PROSPECT',contract_priorities='{"exposure":85}'
+    WHERE world_id=$1 AND person_id='emerging'`,[worldId]);
+   await tx.query(`UPDATE ppw_people SET career_stage='VETERAN',recognition=80
+    WHERE world_id=$1 AND person_id='established'`,[worldId]);
+   await tx.query(`UPDATE ppw_people SET contract_priorities='{"loyalty":80}'
+    WHERE world_id=$1 AND person_id='loyal'`,[worldId]);
+   await tx.query("UPDATE ppw_people SET fatigue=48 WHERE world_id=$1 AND person_id='rest'",[worldId]);
+   await tx.query(`INSERT INTO ppw_backstage_promotion_trust(world_id,promotion_id,person_id,trust)
+    VALUES($1,'loyal','loyal',68),($1,'frustrated','frustrated',44)`,[worldId]);
+   await tx.query(`INSERT INTO ppw_backstage_requests(world_id,request_id,promotion_id,person_id,kind,
+    status,created_week_index,responded_week_index,due_week_index,settled_week_index,decision)
+    VALUES($1,'earlier-promise','frustrated','frustrated','CREATIVE','BROKEN',0,0,0,0,'PROMISE_SEGMENT'),
+          ($1,'active-promise','promise','promise','CREATIVE','PROMISED',0,0,1,NULL,'PROMISE_SEGMENT')`,[worldId]);
+   await tx.query(`INSERT INTO ppw_backstage_requests(world_id,request_id,promotion_id,person_id,related_person_id,kind,
+    status,created_week_index,responded_week_index,decision)
+    VALUES($1,'mentor-pitch','mentor','mentor-partner','mentor','MENTORSHIP_PITCH','ANSWERED',0,0,'EXPLORE_MENTORSHIP')`,[worldId]);
+   await settleBackstageCurveballs(tx,worldId,1,2);
+   await settleBackstageCurveballs(tx,worldId,1,2);
+   const outcomes=await tx.query<{person_id:string;morale:number;recognition:number;momentum:number;
+    gimmick_reception:number;fatigue:number;match_craft:number}>(`
+    SELECT person_id,morale,recognition,momentum,gimmick_reception,fatigue,match_craft
+    FROM ppw_people WHERE world_id=$1 ORDER BY person_id`,[worldId]);
+   const person=(id:string)=>outcomes.find(x=>x.person_id===id)!;
+   assert.equal(person("mentor").morale,62);
+   assert.equal(person("mentor-partner").morale,61.75);
+   assert.equal(person("rest").fatigue,45);
+   assert.equal(person("tag").momentum,50.7);
+   assert.equal(person("tag-partner").momentum,50.7);
+   assert.equal(person("mic").gimmick_reception,51.25);
+   assert.equal(person("mic").recognition,50.5);
+   assert.equal(person("emerging").morale,61.4);
+   assert.equal(person("established").recognition,80.25);
+   assert.equal(person("loyal").morale,61.45);
+   assert.equal(person("frustrated").morale,60.5);
+   assert.equal(person("promise").morale,60);
+   assert.equal(person("heel").gimmick_reception,51.75);
+   assert.equal(person("heel").momentum,50.5);
+   assert.equal(person("veteran").match_craft,65.6);
+   assert.equal(person("dojo").match_craft,65);
+   assert.equal(person("separate-partner").morale,61.75);
+   assert.equal(person("trial-partner").morale,60.75);
+   assert.deepEqual(await tx.query(`SELECT person_a_id,professional_trust FROM ppw_wrestler_relationships
+    WHERE world_id=$1 AND person_a_id IN ('separate','trial') ORDER BY person_a_id`,[worldId]),[
+    {person_a_id:"separate",professional_trust:42.25},{person_a_id:"trial",professional_trust:41},
+   ]);
+   assert.deepEqual(await tx.query("SELECT status,count(*)::int AS count FROM ppw_backstage_curveballs WHERE world_id=$1 GROUP BY status",[worldId]),
+    [{status:"DELIVERED",count:cases.length}]);
+   assert.deepEqual(await tx.query(`SELECT promotion_id,reaction_reason FROM ppw_backstage_curveballs
+    WHERE world_id=$1 AND reaction_reason IS NOT NULL ORDER BY promotion_id`,[worldId]),[
+    {promotion_id:"emerging",reaction_reason:"EMERGING_PROFILE"},
+    {promotion_id:"established",reaction_reason:"ESTABLISHED_PROFILE"},
+    {promotion_id:"frustrated",reaction_reason:"PROMISE_STRAIN"},
+    {promotion_id:"loyal",reaction_reason:"LOYALTY"},
+    {promotion_id:"mentor",reaction_reason:"MENTORSHIP"},
+    {promotion_id:"promise",reaction_reason:"BOOKING_PROMISE"},
+    {promotion_id:"rest",reaction_reason:"RECOVERY"},
+   ]);
+   await tx.query("UPDATE ppw_worlds SET week=3 WHERE world_id=$1",[worldId]);
+   const mail=await readWorldMail(tx,{worldId,promotionId:"emerging",playerId:owner});
+   assert.equal(mail.find(m=>m.curveball)?.curveball?.reaction,"EMERGING_PROFILE");
+   assert.deepEqual(await readWorldMail(tx,{worldId,promotionId:"frustrated",playerId:owner}),[]);
+  });
+ }finally{
+  await run(async tx=>{
+   for(const table of ["ppw_backstage_curveballs","ppw_backstage_requests","ppw_backstage_promotion_trust",
+    "ppw_dojo_enrolments","ppw_tag_working_pair_appearances",
+    "ppw_wrestler_relationships","ppw_completed_show_segments","ppw_completed_match_report_facts","ppw_completed_show_matches",
+    "ppw_show_resolutions","ppw_completed_shows","ppw_card_slots","ppw_booking_drafts","ppw_people",
+    "ppw_promotion_controls","ppw_memberships","ppw_promotions","ppw_worlds"])
+    await tx.query(`DELETE FROM ${table} WHERE world_id=$1`,[worldId]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id=$1",[owner]);
+  }).finally(()=>db.close());
+ }
+});
+
+test("new wellness terms use eligible weekly pay, repeat history and one settled action",{
+ skip:!url?"Disposable PostgreSQL required":false,
+},async()=>{
+ const db=postgresPool(url!,4),worldId="december-discipline-"+randomUUID();
+ const run=<T>(work:Parameters<typeof withWorldTransaction<T>>[1])=>withWorldTransaction(db.pool,work);
+ const firms={salary:7200,repeat:30000,warning:0,protected:5000,waive:5000,suspend:8000};
+ const player=(id:string)=>worldId+"-"+id;
+ try{
+  await run(async tx=>{
+   await createWorld(tx,{id:worldId,name:"Discipline terms",seed:5,rulesetVersion:"test"});
+   for(const [id,guarantee] of Object.entries(firms)){
+    await addPromotion(tx,worldId,{id,name:id,tier:"LOCAL"});
+    await tx.query("UPDATE ppw_promotions SET cash=100000 WHERE world_id=$1 AND promotion_id=$2",[worldId,id]);
+    await tx.query("INSERT INTO ppw_people(world_id,person_id,name) VALUES($1,$2,$2)",[worldId,id]);
+    await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,promotion_id,person_id,family,status,expires_week_index,weekly_guarantee)
+     VALUES($1,$2,$2,$2,'EXCLUSIVE','SIGNED',130,$3)`,[worldId,id,guarantee]);
+    await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[player(id)]);
+    await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,player(id)]);
+    await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id) VALUES($1,$2,$3)",[worldId,player(id),id]);
+    for(const [show,year,week] of [[id+"-earlier",1,27],[id+"-source",3,1]] as const){
+     await tx.query("INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week) VALUES($1,$2,$3,$4,$5)",[worldId,show,id,year,week]);
+     await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+      VALUES($1,$3,$2,$4,$5,$2,60,'{}'::jsonb,repeat('a',64))`,[worldId,show,id,year,week]);
+    }
+    await tx.query(`INSERT INTO ppw_show_resolutions(world_id,show_id,promotion_id,resolved_week_index,
+     command_request_id,performers_count,dates_charged,appearance_person_ids)
+     VALUES($1,$2||'-source',$2,104,$2,1,0,jsonb_build_array($2::text))`,[worldId,id]);
+    if(id==="repeat"||id==="suspend")await tx.query(`INSERT INTO ppw_backstage_curveballs
+     (world_id,promotion_id,curveball_id,kind,opened_week_index,due_week_index,source_show_id,person_id,
+      status,responded_week_index,fine_contract_id,fine_amount,fine_settled_amount)
+     VALUES($1,$2,$2||'-earlier','WELLNESS',27,28,$2||'-earlier',$2,'DECLINED',27,$2,250,250)`,[worldId,id]);
+   }
+   await tx.query("INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status) VALUES($1,'confirmed','protected',3,2,'SUBMITTED')",[worldId]);
+   await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+    VALUES($1,'confirmed','slot',0,'MATCH','{"participants":[{"personId":"protected","contractId":"protected"}]}')`,[worldId]);
+   // Match the independent seeded gate for each promotion without needing a
+   // season or altering the opportunity cooldown or selection rule.
+   for(const id of Object.keys(firms)){
+    const [seed]=await tx.query<{seed:string}>(`SELECT n::text AS seed FROM generate_series(1,10000) n
+     WHERE left(md5(jsonb_build_array(n::text,$1::text,105,'WELLNESS',$1::text||'-source',$1::text,NULL)::text),2)<='02'
+     ORDER BY n LIMIT 1`,[id]);
+    assert.ok(seed);
+    await publishBackstageCurveballs(tx,worldId,3,1,seed.seed);
+   }
+   await tx.query("UPDATE ppw_worlds SET year=3,week=2 WHERE world_id=$1",[worldId]);
+  });
+  const incidents=await run(tx=>tx.query<{promotion_id:string;curveball_id:string;fine_amount:number|null;discipline_repeats:number}>(`
+   SELECT promotion_id,curveball_id,fine_amount,discipline_repeats FROM ppw_backstage_curveballs
+   WHERE world_id=$1 AND opened_week_index=105 ORDER BY promotion_id`,[worldId]));
+  assert.deepEqual(incidents.map(x=>[x.promotion_id,x.fine_amount,x.discipline_repeats]),[
+   ["repeat",5000,1],["salary",720,0],["suspend",1600,1],["waive",500,0],["warning",null,0],
+  ]);
+  const reply=(id:string,decision:BackstageCurveballResponse,expectedRevision:number)=>replyToBackstageCurveball(db.pool,{
+   worldId,promotionId:id,playerId:player(id),mailId:incidents.find(x=>x.promotion_id===id)!.curveball_id,
+   requestId:"discipline-"+id+"-"+decision,expectedRevision,decision,
+  });
+  await assert.rejects(reply("warning","PASS",0),/no longer available/);
+  await reply("warning","NEGOTIATE",0);
+  await reply("repeat","PASS",1);
+  assert.equal((await reply("repeat","PASS",1)).status,"REPLAYED");
+  await assert.rejects(reply("repeat","COMMIT",2),/no longer available/);
+  await reply("suspend","COMMIT",2);
+  await reply("waive","PASS",3);
+  await run(async tx=>{
+   await tx.query("UPDATE ppw_contracts SET expires_week_index=104 WHERE world_id=$1 AND contract_id='waive'",[worldId]);
+   await settleRecurringWorldFinances(tx,worldId,3,2);
+   await settleBackstageCurveballs(tx,worldId,3,2);
+   await settleBackstageCurveballs(tx,worldId,3,2);
+   assert.deepEqual(await tx.query(`SELECT payload->>'promotionId' AS promotion,payload->>'amount' AS amount
+    FROM ppw_ledger_events WHERE world_id=$1 AND event_type='DISCIPLINARY_FINE'`,[worldId]),[{promotion:"repeat",amount:"5000"}]);
+   assert.deepEqual(await tx.query("SELECT promotion_id,cash::text FROM ppw_promotions WHERE world_id=$1 AND promotion_id IN ('repeat','suspend','waive','warning') ORDER BY promotion_id",[worldId]),[
+    {promotion_id:"repeat",cash:"75000"},{promotion_id:"suspend",cash:"92000"},
+    {promotion_id:"waive",cash:"100000"},{promotion_id:"warning",cash:"100000"},
+   ]);
+   assert.deepEqual(await tx.query(`SELECT promotion_id,status,fine_settled_amount FROM ppw_backstage_curveballs
+    WHERE world_id=$1 AND opened_week_index=105 AND promotion_id IN ('suspend','waive','warning') ORDER BY promotion_id`,[worldId]),[
+    {promotion_id:"suspend",status:"DELIVERED",fine_settled_amount:null},
+    {promotion_id:"waive",status:"DECLINED",fine_settled_amount:0},
+    {promotion_id:"warning",status:"DECLINED",fine_settled_amount:null},
+   ]);
+  });
+ }finally{
+  await run(async tx=>{
+   for(const table of ["ppw_command_receipts","ppw_ledger_events","ppw_backstage_curveballs","ppw_show_resolutions",
+    "ppw_completed_shows","ppw_card_slots","ppw_booking_drafts","ppw_contracts","ppw_people","ppw_promotion_controls",
+    "ppw_memberships","ppw_promotions","ppw_worlds"])
+    await tx.query(`DELETE FROM ${table} WHERE world_id=$1`,[worldId]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id=ANY($1::text[])",[Object.keys(firms).map(player)]);
+  }).finally(()=>db.close());
  }
 });

@@ -157,7 +157,7 @@ test("a signed thirteen-week season develops a prospect through certified opport
     expect(otherDirectory.careerPortfolio).toEqual([{id:prospect,name:"Will Ospreay",paused:false,approach:"CHARACTER"}]);
     await go("career");
     await expect(page.getByRole("heading",{name:"Making Stars"})).toBeVisible();
-    await expect(page.locator(".ppw-v22-career-metrics")).toContainText("1/3");
+    await expect(page.getByText("1 of 3 career project slots used",{exact:true})).toBeVisible();
     await expect(page.getByRole("button",{name:"Pause project"})).toBeVisible();
     await capture(page,"career-workspace");
     await page.getByRole("button",{name:"Pause project"}).click();

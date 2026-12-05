@@ -1,3 +1,5 @@
+import {annualPosterAttachmentsSql} from "./custom-ppv-posters.js";
+import type {AnnualPosterAttachment,AnnualPosterEdition,CustomPpvPoster} from "../domain/custom-ppv-poster.js";
 import {administrationVenueOverBudgetSql} from "./financial-administration.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import {recentPremiumHistorySql} from "./premium-history-sql.js";
@@ -50,7 +52,7 @@ export interface PlannedShow {
  draftId:string;year:number;week:number;status:string;eventType:PlannedEventType;
  day:number|null;marketId:string|null;venueId:string|null;
  marketName:string|null;venueName:string|null;ticketStrategy:TicketStrategy|null;
- ready:boolean;slots:number;posterStyle?:string|null;bookingClass:"REGULAR"|"PREMIUM";showSeriesId:string|null;showName:string;
+ customPoster?:CustomPpvPoster;ready:boolean;slots:number;posterStyle?:string|null;bookingClass:"REGULAR"|"PREMIUM";showSeriesId:string|null;showName:string;
 }
 export interface PlannerWeek {
  year:number;week:number;offset:number;required:boolean;major:boolean;
@@ -62,6 +64,7 @@ export interface PlannerVenuePressure {
 }
 export interface ActiveProgrammeOutline {programmeId:string;name:string}
 export interface PlannerView {
+ promotionId?:string;customPosterUploads?:boolean;annualPosters?:AnnualPosterAttachment[];confirmedPremium?:AnnualPosterEdition[];
  worldName:string;promotionName:string;year:number;week:number;
  worldRevision:number;canEdit:boolean;creativeOutline:CreativeWeekOutline[];
  activeProgrammes:ActiveProgrammeOutline[];homeMarketId:string|null;eventPosterStyle?:string|null;broadcastPackage?:string|null;
@@ -80,7 +83,7 @@ const weekIndex=(year:number,week:number)=>(year-1)*52+week-1;
 function dateAt(index:number){return {year:Math.floor(index/52)+1,week:index%52+1};}
 type Owner={world_name:string;promotion_name:string;year:number;week:number;
  revision:string|number;booking_open:boolean;cadence:number;
- premium_plan_start_year:number;annual_plans:unknown;
+ premium_plan_start_year:number;annual_plans:unknown;annual_posters?:AnnualPosterAttachment[];
  major_interval:number|null;home_market_id:string|null;event_poster:string|null;
  economics_tier:ShowTier|null;economics_reach:number|null;economics_support:string|null;recent_premium_weeks?:number[];
  recent_local_shows?:LocalShowVisit[];
@@ -100,7 +103,8 @@ async function owner(tx:SqlRows,s:PlannerScope,includeSharedEvent=false):Promise
   CASE WHEN w.show_economics_enabled THEN p.media_reach END AS economics_reach,
   CASE WHEN w.show_economics_enabled THEN
    (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::text END AS economics_support,
-  ${includeSharedEvent?`CASE WHEN w.show_economics_enabled AND (w.year-1)*52+w.week-1>0 THEN
+  ${includeSharedEvent?`${annualPosterAttachmentsSql("w.year")} AS annual_posters,
+   CASE WHEN w.show_economics_enabled AND (w.year-1)*52+w.week-1>0 THEN
    ARRAY(${recentPremiumHistorySql("w.world_id","p.promotion_id","(w.year-1)*52+w.week-1")})
    ELSE ARRAY[]::integer[] END AS recent_premium_weeks,
    CASE WHEN w.show_economics_enabled THEN
@@ -174,11 +178,12 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
    event_type:PlannedEventType|null;show_day:number|null;market_id:string|null;
    venue_id:string|null;ticket_strategy:TicketStrategy|null;
    market_name:string|null;venue_name:string|null;
-   lock_ready_fingerprint:string|null;slots:number;programme_chapters:unknown;
+   lock_ready_fingerprint:string|null;slots:number;programme_chapters:unknown;custom_poster:CustomPpvPoster|null;
   }>(`
  SELECT d.draft_id,d.year,d.week,d.status,d.booking_class,d.show_series_id,d.show_name,d.event_type,d.show_day,
    d.market_id,d.venue_id,d.ticket_strategy,
    m.name AS market_name,v.name AS venue_name,d.lock_ready_fingerprint,
+   CASE WHEN art.asset_id IS NOT NULL THEN jsonb_build_object('id',art.asset_id,'fit',art.fit) END AS custom_poster,
    -- Real pre-booked Programme activities in this exact future show, not notes or predictions.
    -- Reuse the existing indexed draft query: no fifth Planner SQL roundtrip.
    (SELECT coalesce(jsonb_agg(jsonb_build_object(
@@ -229,6 +234,8 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
    (SELECT count(*)::integer FROM ppw_card_slots c
     WHERE c.world_id=d.world_id AND c.draft_id=d.draft_id) AS slots
  FROM ppw_booking_drafts d
+ LEFT JOIN ppw_ppv_poster_assets art ON art.world_id=d.world_id AND art.show_id=d.draft_id
+  AND art.asset_id=d.custom_poster_id AND art.state='ATTACHED'
  LEFT JOIN ppw_markets m ON m.world_id=d.world_id AND m.market_id=d.market_id
  LEFT JOIN ppw_venues v ON v.world_id=d.world_id AND v.venue_id=d.venue_id
  WHERE d.world_id=$1 AND d.promotion_id=$2
@@ -328,13 +335,17 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
   cadenceWeeks:x.cadence_weeks,anchorWeek:x.anchor_week,
   importance:x.importance,active:x.active,posterStyle:x.poster_style
  })):defaults(owned.promotion_name,owned.cadence,owned.major_interval??4);
- const yearly=new Map(plansMap(
-  decodeAnnualPremiumSnapshot(owned.annual_plans)));
+ const confirmed=decodeAnnualPremiumSnapshot(owned.annual_plans);
+ const yearly=new Map(plansMap(confirmed));
  for(const year of [owned.year,dateAt(start+6).year])
   if(year>=owned.premium_plan_start_year&&!yearly.has(year))
    yearly.set(year,[]);
  return {
-  worldName:owned.world_name,promotionName:owned.promotion_name,
+  worldName:owned.world_name,promotionName:owned.promotion_name,promotionId:s.promotionId,
+  annualPosters:owned.annual_posters??[],
+  confirmedPremium:confirmed.flatMap(plan=>plan.events.map(event=>({
+   year:plan.year,week:event.week,seriesId:event.seriesId
+  }))).filter(edition=>weekIndex(edition.year,edition.week)>=start&&weekIndex(edition.year,edition.week)<=start+6),
   ...(owned.economics_tier&&owned.economics_reach!==null?{
    eventFinance:{tier:owned.economics_tier,mediaReach:owned.economics_reach,
     commercialSupport:Number(owned.economics_support??0),recentPremiumWeeks:owned.recent_premium_weeks??[],
@@ -381,7 +392,7 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
     major:due.some(x=>x.eventType==="MAJOR"),canEdit:owned.booking_open,
     scheduled:due,
     shows:drafts.filter(d=>d.year===when.year&&d.week===when.week).map(d=>({
-     bookingClass:d.booking_class,showSeriesId:d.show_series_id,
+     bookingClass:d.booking_class,showSeriesId:d.show_series_id,customPoster:d.custom_poster??undefined,
      programmeChapters:Array.isArray(d.programme_chapters)?d.programme_chapters.filter(
       (chapter):chapter is {programmeId:string;name:string;matches:number;
        segments:number;finalePayoff:string|null}=>

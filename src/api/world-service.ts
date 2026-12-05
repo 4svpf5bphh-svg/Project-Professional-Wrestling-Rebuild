@@ -17,8 +17,8 @@ import {saveAnnualPremiumPlan,renameBookedPremiumEdition,
 import {readSixWeekPlanner,planShowWeek,saveCreativeOutline,
  type PlanWeekInput,type CreativeOutlineInput}
  from "../db/planner-workspace.js";
-import {readTagTeamWorkspace,createTagTeam,nameTagTeam,createTrio,
- type CreateTagTeam,type NameTagTeam,type CreateTrio}
+import {readTagTeamWorkspace,createTagTeam,disbandTagTeam,nameTagTeam,createTrio,
+ type CreateTagTeam,type DisbandTagTeam,type NameTagTeam,type CreateTrio}
  from "../db/tag-team-workspace.js";
 import {readChampionshipDirectory,readChampionshipHistory,type ReignCursor}
  from "../db/championship-history.js";
@@ -794,6 +794,12 @@ export async function createTrioAsActor(context:WorldApiContext,
  validate(context.actor.playerId,"actor");validateMutation(input);
  validate(input.promotionId,"promotion");
  return createTrio(context.pool,{...input,playerId:context.actor.playerId});
+}
+export async function disbandTagTeamAsActor(context:WorldApiContext,
+ input:Omit<DisbandTagTeam,"playerId">){
+ validate(context.actor.playerId,"actor");validateMutation(input);
+ validate(input.promotionId,"promotion");
+ return disbandTagTeam(context.pool,{...input,playerId:context.actor.playerId});
 }
 export async function nameTagTeamAsActor(context:WorldApiContext,
  input:Omit<NameTagTeam,"playerId">){

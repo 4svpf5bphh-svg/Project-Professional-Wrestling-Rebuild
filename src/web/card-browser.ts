@@ -1,4 +1,4 @@
-import type {PosterEditReply} from "../ui/custom-ppv-poster.js";
+import type {PosterEditReply,PosterMutation} from "../ui/custom-ppv-poster.js";
 import {clearLegendRevealPortal} from "../ui/legend-reveal-portal.js";
 import {mountPlanner,type PlannerPort} from "../ui/show-planner.js";
 import type {CalendarPort} from "../ui/world-calendar.js";
@@ -67,11 +67,6 @@ const mountCareerDesk=deferredWorkspace("Career Development",
  async()=>(await import("../ui/career-desk.js")).mountCareerDesk);
 const mountWorldCalendar=deferredWorkspace("the Show Calendar",
  async()=>(await import("../ui/world-calendar.js")).mountWorldCalendar);
-// The Results → Ratings War handoff is a one-use local navigation context.
-// No completed-show ID or private user detail is placed into the URL.
-type ResultsRatingsOrigin={worldId:string;promotionId:string;showId:string;
- onBack?:()=>void;historyRoute?:boolean};
-let pendingResultsRatingsOrigin:ResultsRatingsOrigin|null=null;
 let pendingChampionshipLineage:{worldId:string;promotionId:string;championshipId:string}|null=null;
 /** HOT TAG's booker-directed next step uses the existing programme desk.
  * Only a one-use local focus changes. Roster authority and any subsequent
@@ -386,7 +381,7 @@ function staffPort(root:HTMLElement,scope:Scope,
   hire:input=>call("hireStaff",input),
   release:input=>call("releaseStaff",input),
   renew:input=>call("renewStaff",input),
-  openGorilla:()=>void mountGorillaPage(root,scope,()=>mountStaffDesk(root,staffPort(root,scope,call))),
+  openGorilla:()=>void mountGorillaPage(root,scope,()=>mountStaffDesk(root,staffPort(root,scope,call),"GORILLA")),
   openContracts:personId=>openFocusedContracts(scope,personId),
   openRoster:()=>{window.location.hash=hostSectionHash("roster");},
   openProspect:personId=>openWrestlerDossier(root,scope,call,personId),
@@ -452,7 +447,7 @@ function businessPort(root:HTMLElement,scope:Scope,
    back:()=>mountBusinessDesk(root,businessPort(root,scope,call))
   }),
   openResults:showId=>{void mountResultsPage(root,{...scope,showId},
-    ()=>mountBusinessDesk(root,businessPort(root,scope,call),"EVENTS"),"business",{fullResults:true});},
+    ()=>mountBusinessDesk(root,businessPort(root,scope,call),"EVENTS"),"business");},
   openRoster:()=>mountRosterMarket(root,rosterMarketPort(root,scope,call),"ROSTER"),
   openStaff:()=>{window.location.hash=hostSectionHash("staff");},
   openContracts:()=>mountContractDesk(root,contractPort(call,root,scope),
@@ -473,22 +468,9 @@ export function businessPaneForHash(hash:string){
 }
 export function mountBusinessPage(root:HTMLElement,scope:Scope,onBack?:()=>void){
  const call=createCardClient(scope);
- const isRatings=["#/business/ratings","#/ratings-war"].includes(window.location.hash);
  const startingPane=businessPaneForHash(window.location.hash);
- const origin=pendingResultsRatingsOrigin;
- pendingResultsRatingsOrigin=null;
- const returning=isRatings&&origin?.worldId===scope.worldId&&
-  origin.promotionId===scope.promotionId?origin:null;
- const goBack=returning?()=>{
-  if(returning.historyRoute){window.history.back();return;}
-  // Embedders can open a report inside an existing workspace.
-  window.history.replaceState(null,"","#/results");
-  void mountResultsPage(root,{...scope,showId:returning.showId},
-   returning.onBack??(()=>void mountResultsArchivePage(root,scope)),"results");
- }:undefined;
- const port=businessPort(root,scope,call,goBack??onBack);
+ const port=businessPort(root,scope,call,onBack);
  port.openPane=pane=>{window.location.hash=hostSectionHash(businessRoutes[pane]);};
- if(goBack)port.returnToResults=goBack;
  return mountBusinessDesk(root,port,startingPane);
 }
 function wrestlerProfilePort(call:ReturnType<typeof createCardClient>,
@@ -515,8 +497,21 @@ function wrestlerProfilePort(call:ReturnType<typeof createCardClient>,
    if(root.classList.contains("ppw-profile-overlay"))onBack();
    window.dispatchEvent(new CustomEvent("ppw:open-backstage",{detail:{personId,conversationId}}));
   },
-  openContracts:personId=>mountContractDesk(root,contractPort(call,root,scope),
-   onBack,"ATTENTION",personId),
+  openContracts:personId=>{
+   if(!root.classList.contains("ppw-profile-overlay")){
+    mountContractDesk(root,contractPort(call,root,scope),onBack,"ATTENTION",personId);
+    return;
+   }
+   // Keep the saved or unsaved workspace underneath the full-screen dossier.
+   const desk=document.createElement("section");
+   root.classList.remove("ppw-wrestler-profile");
+   root.classList.add("ppw-contract-overlay");
+   root.setAttribute("aria-label","Contract Desk");
+   root.replaceChildren(desk);
+   root.scrollTop=0;
+   root.focus({preventScroll:true});
+   mountContractDesk(desk,contractPort(call,desk,scope),onBack,"ATTENTION",personId);
+  },
   openPlanner:()=>openWorkspace("planner"),
   // The editor's own dossier is already on a card. Do not render a button
   // which would appear actionable but merely return without navigating.
@@ -602,13 +597,15 @@ function tagTeamPort(call:ReturnType<typeof createCardClient>,
    call("createTagTeam",{requestId,expectedRevision,name,personIds}),
   createTrio:({requestId,expectedRevision,name,personIds})=>
    call("createTrio",{requestId,expectedRevision,name,personIds}),
+  disband:input=>call("disbandTagTeam",input),
   rename:({requestId,expectedRevision,name,teamId})=>
    call("renameTagTeam",{requestId,expectedRevision,name,teamId}),
   openWrestler:personId=>openWrestlerDossier(root,scope,call,personId)};
 }
 /** Independent tag-team roster route, without a current booking draft. */
 export function mountTagTeamsPage(root:HTMLElement,scope:Scope){
- return mountTagTeamDesk(root,tagTeamPort(createCardClient(scope),root,scope));
+ return mountTagTeamDesk(root,tagTeamPort(createCardClient(scope),root,scope),undefined,
+  location.hash==="#/teams/trios"?"TRIOS":"TEAMS");
 }
 
 /** A history route independent of particular rivalries or show cards. */
@@ -618,8 +615,8 @@ export async function mountResultsArchivePage(root:HTMLElement,scope:Scope,onBac
  return mountResultsArchive(root,{
   load:(cursor)=>call("resultsArchive",cursor?{cursor}:{}),
   open:openShow??(showId=>{void mountResultsPage(root,{...scope,showId},
-   ()=>{void mountResultsArchivePage(root,scope,onBack);},"results archive",{fullResults:true});}),
-  back:onBack,
+   ()=>{void mountResultsArchivePage(root,scope,onBack);},"results archive");}),
+  back:onBack,posterScope:cinematicScope(scope),
  });
 }
 
@@ -678,22 +675,19 @@ export async function mountResultsPage(root:HTMLElement,scope:Scope,onBack?:()=>
   }
  }
  const loading=document.createElement("p");
- loading.className="ppw-access-loading";loading.textContent="Opening Ringside…";
+ loading.className="ppw-access-loading";loading.textContent="Opening show results…";
  root.replaceChildren(loading);
  let mountShowResults:typeof import("../ui/show-results.js").mountShowResults;
  try{({mountShowResults}=await import("../ui/show-results.js"));}
  catch{
-  if(root.isConnected)loading.textContent="Ringside could not open. Reload the page to retry.";
+  if(root.isConnected)loading.textContent="Results could not open. Reload the page to retry.";
   return;
  }
  if(!root.isConnected)return;
  await mountShowResults(root,{
   cinematicScope:cinematicScope(scope),
-  load:async()=>{
-   const result=await createCardClient(scope)("results") as CompletedShowView;
-   if(root.isConnected&&result.showId===scope.showId)onRead?.();
-   return result;
-  },
+  load:()=>createCardClient(scope)("results") as Promise<CompletedShowView>,
+  onRead,
   openPress:source=>void openPress(source),
   openNext:(destination,focus)=>{
    if(destination==="programmes"&&focus?.programmeId)
@@ -701,12 +695,6 @@ export async function mountResultsPage(root:HTMLElement,scope:Scope,onBack?:()=>
    if(destination==="championships"&&focus?.championshipId)
     pendingChampionshipLineage={...scope,championshipId:focus.championshipId};
    window.location.hash=hostSectionHash(destination);
-  },
-  openRatings:()=>{
-   if(scope.showId)pendingResultsRatingsOrigin={
-    worldId:scope.worldId,promotionId:scope.promotionId,
-    showId:scope.showId,onBack,historyRoute:!!navigation?.openShow};
-   window.location.hash="#/business/ratings";
   },
   openWrestler:personId=>openWrestlerDossier(root,scope,createCardClient(scope),personId),
   openProgrammes:personId=>openFocusedProgrammes(root,scope,personId),
@@ -937,6 +925,7 @@ export function mountPlannerPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
  focusedProgrammeId?:string,bookThisWeek=false){
  const call=createCardClient(scope);
  const port:PlannerPort={
+  savePoster:input=>saveEventPoster(scope,input),
   load:()=>call("planner"),
   openSupershow:trigger=>{
    const relations=industryPort(root,scope,call).promoterRelations;
@@ -947,8 +936,10 @@ export function mountPlannerPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
   saveCreativeOutline:input=>call("saveCreativeOutline",input),
   // Resume the same booked date after a broadcaster detour, with fresh
   // contract terms rather than returning the player to World Home.
-  openDeals:target=>mountBusinessDesk(root,businessPort(root,scope,call,
-   ()=>mountPlannerPage(root,scope,onBack,false,target,onOpenBooking)),"COMMERCIAL"),
+  openDeals:target=>mountBusinessDesk(root,{
+   ...businessPort(root,scope,call,()=>mountPlannerPage(root,scope,onBack,false,target,onOpenBooking)),
+   backLabel:"← Show Planner"
+  },"COMMERCIAL"),
   openCard:(draftId,programmeId,replaceEntry)=>onOpenBooking?onOpenBooking(draftId,programmeId,replaceEntry):
    mountBookingPage(root,{...scope,showId:draftId},
     undefined,undefined,undefined,programmeId),
@@ -959,11 +950,7 @@ export function mountPlannerPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
   focusedProgrammeId,bookThisWeek);
 }
 
-/** Show identity recurrence editor; no private rival draft plans are exposed. */
-export function mountCalendarPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
- onOpenBooking?:(draftId:string)=>void){
- const call=createCardClient(scope);
- async function posterRequest<T>(parameters:Record<string,string>,file?:File):Promise<T>{
+async function posterRequest<T>(scope:Scope,parameters:Record<string,string>,file?:File):Promise<T>{
   const token=scope.readCsrfToken?scope.readCsrfToken():scope.csrfToken;
   if(!token)throw new Error("Sign in again to manage your PPV artwork.");
   const query=new URLSearchParams({...parameters,promotionId:scope.promotionId});
@@ -979,12 +966,21 @@ export function mountCalendarPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
     typeof result?.error==="string"?result.error:"Poster change unavailable.");
   return result as T;
  }
+function saveEventPoster(scope:Scope,{file,showId,edition,requestId,expectedRevision,fit}:PosterMutation){
+ return posterRequest<PosterEditReply>(scope,{
+  poster:file?"upload":"remove",showId,requestId,expectedRevision:String(expectedRevision),fit,
+  ...(edition?{editionYear:String(edition.year),editionWeek:String(edition.week),editionSeries:edition.seriesId}:{})
+ },file);
+}
+
+/** Show identity recurrence editor; no private rival draft plans are exposed. */
+export function mountCalendarPage(root:HTMLElement,scope:Scope,onBack?:()=>void,
+ onOpenBooking?:(draftId:string)=>void){
+ const call=createCardClient(scope);
  const port:CalendarPort={
   load:()=>call("calendar"),
-  savePoster:({file,showId,requestId,expectedRevision,fit})=>posterRequest<PosterEditReply>({
-   poster:file?"upload":"remove",showId,requestId,expectedRevision:String(expectedRevision),fit
-  },file),
-  cleanupPosters:()=>posterRequest({poster:"cleanup"}),
+  savePoster:input=>saveEventPoster(scope,input),
+  cleanupPosters:()=>posterRequest(scope,{poster:"cleanup"}),
   save:input=>call("saveCalendar",input),
   archive:input=>call("archiveCalendar",input),
   saveAnnual:input=>call("saveAnnualPremium",input),

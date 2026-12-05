@@ -66,7 +66,7 @@ test("vacant tag title crowns booked winner even when neither pair existed as a 
  }
 });
 
-test("three competing 2-person teams can contest an inaugural tag championship",{
+test("three-way tag title winners re-form their disbanded World identity",{
  skip:!url?"No disposable PostgreSQL":false
 },async()=>{
  const db=postgresPool(url!,3),worldId="three-tag-"+randomUUID();
@@ -86,6 +86,9 @@ test("three competing 2-person teams can contest an inaugural tag championship",
     "world_id,promotion_id,championship_id,name,division,status,prestige)"+
     " VALUES($1,$2,$3,'Chaotic Tags','TAG','ACTIVE',60)",
     [worldId,promotionId,championshipId]);
+   await tx.query("INSERT INTO ppw_tag_teams(world_id,team_id,name,status,naming_promotion_id) VALUES($1,'past-team','Old Friends','DISBANDED',$2)",
+    [worldId,promotionId]);
+   await tx.query("INSERT INTO ppw_tag_team_members(world_id,team_id,person_id,active) VALUES($1,'past-team','p5',false),($1,'past-team','p6',false)",[worldId]);
    await seedCompletedMatch(tx,receipt);
   });
   const bookings=[{slotId,championshipId,sides:[
@@ -95,14 +98,14 @@ test("three competing 2-person teams can contest an inaugural tag championship",
   ]}];
   assert.deepEqual(await withWorldTransaction(db.pool,tx=>
    settleCanonicalTagTitleContests(tx,receipt,bookings)),{contests:1,transfers:1});
-  const winners=await withWorldTransaction(db.pool,tx=>tx.query<{members:string[]}>([
-   "SELECT array_agg(m.person_id ORDER BY m.person_id) AS members",
+  const winners=await withWorldTransaction(db.pool,tx=>tx.query<{team_id:string;members:string[]}>([
+   "SELECT r.team_id,array_agg(m.person_id ORDER BY m.person_id) FILTER(WHERE m.active) AS members",
    "FROM ppw_tag_team_members m JOIN ppw_championship_reigns r",
    "ON r.world_id=m.world_id AND r.team_id=m.team_id",
    "WHERE r.world_id=$1 AND r.championship_id=$2 AND r.status='ACTIVE'",
-   "GROUP BY r.reign_id"
+   "GROUP BY r.team_id"
   ].join(" "),[worldId,championshipId]));
-  assert.deepEqual(winners,[{members:["p5","p6"]}]);
+  assert.deepEqual(winners,[{team_id:"past-team",members:["p5","p6"]}]);
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_championship_contests","ppw_championship_reigns",

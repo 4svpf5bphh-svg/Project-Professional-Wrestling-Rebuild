@@ -104,7 +104,7 @@ type ContractRow={guest:boolean;invasion?:boolean|null;loan_fee:string|null;pers
  in_ring_quality:number|null;match_craft:number|null;presentation:number|null;
  stamina:number|null;safety:number|null;fatigue:number|null;wear:number|null;
  default_alignment:string|null;active_alignment:string|null;
- booking_division:string|null;person_status:string|null;family:string|null;
+ booking_division:string|null;manager_only?:boolean;person_status:string|null;family:string|null;
  portable_gimmick_id:string|null;
  identity_exists:boolean;identity_name:string|null;identity_gimmick:string|null;
  identity_style:string|null;identity_signature:string|null;identity_finisher:string|null;
@@ -603,7 +603,7 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
   const week=(show.year-1)*52+show.week-1;
   const rows=await tx.query<ContractRow>([
     "SELECT c.person_id,c.contract_id,COALESCE(c.renewal_terms->>'appearanceFee',c.appearance_fee::text) AS appearance_fee,",
-    "COALESCE(c.renewal_terms->>'creativeControl',c.creative_control) AS creative_control,p.name,p.booking_division, c.guest, c.loan_fee,c.invasion,",
+    "COALESCE(c.renewal_terms->>'creativeControl',c.creative_control) AS creative_control,p.name,p.booking_division,p.manager_only, c.guest, c.loan_fee,c.invasion,",
     "p.popularity,p.recognition,p.momentum,COALESCE(p.overness,COALESCE(p.popularity,50)*0.55+COALESCE(p.momentum,50)*0.45) AS overness,p.in_ring_quality,p.match_craft,",
     "p.presentation,p.stamina,p.safety,p.fatigue,p.wear,"+
     workingPairsSql("p")+" AS working_connections,",
@@ -683,7 +683,7 @@ export async function readBookableCardTalent(pool:TransactionPool,id:CardEditorI
     popularity:c.popularity,recognition:c.recognition,momentum:c.momentum,overness:c.overness??null,
     inRingQuality:c.in_ring_quality,matchCraft:c.match_craft,presentation:c.presentation,
     stamina:c.stamina,safety:c.safety,fatigue:c.fatigue,wear:c.wear,
-    division:c.booking_division,available:rights.available&&
+    division:c.booking_division,...(c.manager_only?{managerOnly:true}:{}),available:rights.available&&
      c.person_status==="ACTIVE"&&c.med===null&&!c.incident_blocked&&!c.exclusive_elsewhere,
     reason:c.incident_blocked?"TEMPORARILY_UNAVAILABLE":c.med!==null?"INJURED":
        c.person_status!=="ACTIVE"?"INACTIVE":
@@ -924,7 +924,7 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
      tx,input.worldId,input.promotionId,scene.actorIds[0]!,week);
    }
    const rows=appearances.length?await tx.query<ContractRow>([
-    "SELECT booked.person_id,booked.contract_id,p.name,p.booking_division,guest.pact_id IS NOT NULL AS guest,guest.invasion,",
+    "SELECT booked.person_id,booked.contract_id,p.name,p.booking_division,p.manager_only,guest.pact_id IS NOT NULL AS guest,guest.invasion,",
     "(SELECT a.cleared_week_index FROM ppw_medical_absences a WHERE a.world_id=$1 AND a.person_id=booked.person_id AND a.status='ACTIVE' AND a.injured_week_index<$5 AND a.cleared_week_index>$5 LIMIT 1) AS med,",
     `${incidentRestrictedSql("$1","booked.person_id","$5")} AS incident_blocked,`,
     "p.status AS person_status,COALESCE(renewal.terms->>'family',c.family) AS family,c.status,",
@@ -981,6 +981,9 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
     matches.some(m=>(m.payload.championshipId||m.payload.titleOpportunityId||m.payload.tournamentId||m.payload.afterBell==="BEATDOWN")&&
      m.payload.participants.some(p=>guests.has(p.personId)))))
     throw Error("Guest dates support non-title matches and promotional angles. After-bell attacks, turns, run-ins and tournament bouts require other rights.");
+   if([...matches.flatMap(match=>match.payload.participants),...runIns]
+    .some(person=>byContract.get(person.personId+"\0"+person.contractId)?.manager_only))
+    throw new Error("Wrestling managers can appear in angles. Select wrestlers for the match.");
    for(const m of matches){
     const divisions=new Set(m.payload.participants.map(x=>
      byContract.get(x.personId+"\0"+x.contractId)?.booking_division));

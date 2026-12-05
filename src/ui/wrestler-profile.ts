@@ -20,7 +20,7 @@ export interface WrestlerProfilePort{
  load(personId:string):Promise<View>;
  career(personId:string):Promise<CareerView>;
  saveProject?(input:ProjectDecision&{personId:string;requestId:string;expectedRevision:number}):Promise<{status:string}>;
- managerOptions?(personId:string):Promise<{personId:string;name:string}[]>;
+ managerOptions?(personId:string):Promise<{personId:string;name:string;managerOnly?:true}[]>;
  assignManager?(input:{personId:string;managerId:string|null;requestId:string;expectedRevision:number}):Promise<{status:string}>;
  save(input:{personId:string;requestId:string;expectedRevision:number;
   primaryStyle:string|null;secondaryStyle:string|null;
@@ -126,7 +126,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    root.querySelector<HTMLElement>("#wrestler-career-development")?.focus();
   }
  }
- let managerChoices:{personId:string;name:string}[]|null=null;
+ let managerChoices:{personId:string;name:string;managerOnly?:true}[]|null=null;
  async function chooseManager(){
   if(!port.managerOptions||saving)return;
   saving=true;error="";success="";
@@ -160,7 +160,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   root.replaceChildren();root.classList.add("ppw-wrestler-profile");
   const heading=el("header","ppw-profile-header");
   if(close)heading.append(button("‹ Back",close));
-  heading.append(el("span","ppw-profile-kicker","Wrestler dossier"));
+  heading.append(el("span","ppw-profile-kicker",view?.managerOnly?"Manager dossier":"Wrestler dossier"));
   root.append(heading);
   if(restoreFocus)root.focus({preventScroll:true});
   if(error)root.append(el("p","ppw-profile-message ppw-profile-error",error));
@@ -178,11 +178,13 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    (ringName!==view.name?createWrestlerPortrait(view.name,320,view.personId):null);
   if(photo){photo.loading="eager";photo.onerror=()=>photo.remove();portrait.append(photo);}
   const identity=el("div","ppw-profile-identity");
-  const identityParts=[view.alignment,view.division,view.persona.primaryStyle]
+  const identityParts=[view.alignment,view.division,view.managerOnly?null:view.persona.primaryStyle]
    .filter(Boolean).map(wrestlerLabel);
   identity.append(el("span","ppw-v22-dossier-affiliation",ownAgreement?.promotion??"Talent dossier"),el("h1","",ringName));
   if(ringName!==view.name)identity.append(el("span","ppw-profile-ring-name",view.name));
   if(identityParts.length)identity.append(el("p","ppw-profile-identity-meta",identityParts.join(" · ")));
+  if(view.managerSkill!=null)identity.append(el("p","ppw-profile-identity-meta",
+   (view.managerOnly?"Wrestling manager":"Wrestler and manager")+" · Managing "+view.managerSkill+"/100"));
   if(view.persona.gimmickId)
    identity.append(el("p","ppw-profile-identity-meta",wrestlerLabel(view.persona.gimmickId)));
   if(view.careerStage||view.status==="RETIRED")identity.append(el("strong","ppw-profile-role",
@@ -224,7 +226,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   // Signed talent needs the buttons, not an explanation of the booking rules.
   if(status.kind!=="SIGNED")manage.append(
    el("strong","ppw-profile-manage-status",status.headline),
-   el("p","ppw-profile-manage-note",status.detail));
+   el("p","ppw-profile-manage-note",view.managerOnly?status.detail.replace("the wrestler","the manager"):status.detail));
   if(ownAgreement){
    const weeksLeft=ownAgreement.expiresWeekIndex-view.currentWeekIndex+1;
    const fee=ownAgreement.appearanceFee;
@@ -240,7 +242,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    control.classList.add("ppw-profile-manage-button");
    actions.append(control);
   };
-  if(view.onYourRoster&&(view.canBookThisWeek??view.canEdit)&&status.kind==="SIGNED"&&port.openBooking)
+  if(!view.managerOnly&&view.onYourRoster&&(view.canBookThisWeek??view.canEdit)&&status.kind==="SIGNED"&&port.openBooking)
    action("Book on this week's show",()=>port.openBooking?.(personId,view!.name));
   if(view.onYourRoster&&port.openPlanner)
    action("Open show planner",()=>port.openPlanner?.());
@@ -248,7 +250,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    action("Talk in Backstage",()=>port.openBackstage?.(personId));
   if(ownAgreement&&port.openContracts)
    action("Manage contract",()=>port.openContracts?.(personId));
-  if(view.onYourRoster||view.careerProject)
+  if(!view.managerOnly&&(view.onYourRoster||view.careerProject))
    action("Review development",()=>{
     root.querySelector<HTMLButtonElement>('[data-career-tab]')?.click();
     root.querySelector<HTMLElement>("#wrestler-career-development")?.focus();
@@ -279,7 +281,8 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   // The opening identity card is always visible. Full details are tabs,
   // not a ten-screen-long list beneath duplicated attributes.
   const nav=el("nav","ppw-profile-tabs");
-  nav.setAttribute("aria-label","Wrestler dossier sections");
+  nav.setAttribute("aria-label",view.managerOnly?"Manager dossier sections":"Wrestler dossier sections");
+  if(view.managerOnly)nav.style.gridTemplateColumns="repeat(3,minmax(0,1fr))";
   const switches:{key:typeof activeTab;button:HTMLButtonElement}[]=[];
   const sections=(key:typeof activeTab,node:HTMLElement)=>{
    node.dataset.profileTab=key;node.hidden=key!==activeTab;root.append(node);
@@ -288,6 +291,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    ["OVERVIEW","Overview"],["CAREER","Career"],
    ["CHARACTER","Character"],["CONTRACT","Contract"]
   ] as const){
+   if(view.managerOnly&&key==="CAREER")continue;
    const pick=button(label,()=>{
     activeTab=key;
     for(const section of root.querySelectorAll<HTMLElement>("[data-profile-tab]"))
@@ -398,17 +402,17 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     "Recent form has cooled. Give the next appearance a clear purpose.":"Recent form is steady."));
    sections("OVERVIEW",audience);
   }
-  sections("OVERVIEW",attrs);
+  if(!view.managerOnly)sections("OVERVIEW",attrs);
   sections("OVERVIEW",manage);
-  const character=section("Character & repertoire",
-   "Their character follows them between promotions. Any change needs the wrestler's approval.");
-  if(view.onYourRoster&&port.assignManager){
+  const character=section(view.managerOnly?"On-screen work":"Character & repertoire",
+   view.managerOnly?"Book this manager in angles with their clients to use the pairing on screen.":"Their character follows them between promotions. Any change needs the wrestler's approval.");
+  if(view.onYourRoster&&port.assignManager&&!view.managerOnly){
    const management=el("div","ppw-profile-info");
    const current=view.characterManager;
    management.append(el("h3","","On-screen manager"),el("p","",current?
     current.name+(current.available?"":" · Unavailable for new appearances"):"No pairing assigned"));
    if(managerChoices){
-    const choices=[{value:"",label:"No manager"},...managerChoices.map(person=>({value:person.personId,label:person.name}))];
+    const choices=[{value:"",label:"No manager"},...managerChoices.map(person=>({value:person.personId,label:person.name+(person.managerOnly?" · Wrestling manager":"")}))];
     if(current&&!managerChoices.some(person=>person.personId===current.personId))
      choices.push({value:current.personId,label:current.name+" · Unavailable"});
     management.append(createChoiceDialog("On-screen manager",current?.personId??"",choices,
@@ -427,49 +431,51 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    "Character · "+wrestlerLabel(view.persona.gimmickId)+"  /  "+
    "Style · "+wrestlerLabel(view.persona.primaryStyle)+
    (view.persona.secondaryStyle?" / "+wrestlerLabel(view.persona.secondaryStyle):"")));
-  const styleInputs=el("div","ppw-profile-style-inputs");
-  const styles=[...new Set([
-   ...WRESTLING_STYLES,view.persona.primaryStyle,view.persona.secondaryStyle
-  ].filter((style):style is string=>typeof style==="string"&&Boolean(style)))];
-  const choices=[{value:"",label:"Not documented"},...styles.map(value=>({value,label:wrestlerLabel(value)}))];
-  let primaryStyle=view.persona.primaryStyle,secondaryStyle=view.persona.secondaryStyle;
-  styleInputs.append(createChoiceDialog("Primary style",primaryStyle??"",choices,
-   value=>{primaryStyle=value||null;},!view.canEdit||saving,true),
-   createChoiceDialog("Secondary style",secondaryStyle??"",choices,
-    value=>{secondaryStyle=value||null;},!view.canEdit||saving,true));
-  character.append(styleInputs);
-  const editor=el("div","ppw-profile-moves");
-  const moveInputs:{signature?:HTMLTextAreaElement;finisher?:HTMLTextAreaElement}={};
-  for(const [key,title,moves] of [
-   ["signature","Signature moves",view.persona.signatureMoves],
-   ["finisher","Finishers",view.persona.finishingMoves]
-  ] as const){
-   const group=el("label","ppw-profile-move-group");
-   group.append(el("strong","",title));
-   const input=document.createElement("textarea");
-   input.rows=Math.max(2,Math.min(5,moves.length+1));
-   input.value=names(moves);input.disabled=!view.canEdit||saving;
-   input.placeholder="Not documented";input.maxLength=1000;
-   input.setAttribute("aria-label",title+" (one move per line)");
-   moveInputs[key]=input;group.append(input);editor.append(group);
+  if(!view.managerOnly){
+   const styleInputs=el("div","ppw-profile-style-inputs");
+   const styles=[...new Set([
+    ...WRESTLING_STYLES,view.persona.primaryStyle,view.persona.secondaryStyle
+   ].filter((style):style is string=>typeof style==="string"&&Boolean(style)))];
+   const choices=[{value:"",label:"Not documented"},...styles.map(value=>({value,label:wrestlerLabel(value)}))];
+   let primaryStyle=view.persona.primaryStyle,secondaryStyle=view.persona.secondaryStyle;
+   styleInputs.append(createChoiceDialog("Primary style",primaryStyle??"",choices,
+    value=>{primaryStyle=value||null;},!view.canEdit||saving,true),
+    createChoiceDialog("Secondary style",secondaryStyle??"",choices,
+     value=>{secondaryStyle=value||null;},!view.canEdit||saving,true));
+   character.append(styleInputs);
+   const editor=el("div","ppw-profile-moves");
+   const moveInputs:{signature?:HTMLTextAreaElement;finisher?:HTMLTextAreaElement}={};
+   for(const [key,title,moves] of [
+    ["signature","Signature moves",view.persona.signatureMoves],
+    ["finisher","Finishers",view.persona.finishingMoves]
+   ] as const){
+    const group=el("label","ppw-profile-move-group");
+    group.append(el("strong","",title));
+    const input=document.createElement("textarea");
+    input.rows=Math.max(2,Math.min(5,moves.length+1));
+    input.value=names(moves);input.disabled=!view.canEdit||saving;
+    input.placeholder="Not documented";input.maxLength=1000;
+    input.setAttribute("aria-label",title+" (one move per line)");
+    moveInputs[key]=input;group.append(input);editor.append(group);
+   }
+   character.append(editor);
+   if(view.canEdit)character.append(button(saving?"Saving…":"Save move names",
+    ()=>void save(moveInputs.signature!.value,moveInputs.finisher!.value,
+     primaryStyle,secondaryStyle),saving));
+   else character.append(el("p","ppw-profile-locked",
+    !view.onYourRoster?"Available to inspect · editing requires a signed roster wrestler.":
+     view.sharedHuman?"Editing requires agreement from all human employers.":
+      "Editing is closed until next week."));
+   if(view.onYourRoster&&port.openBackstage)character.append(button(
+    "Discuss a gimmick change in Backstage",()=>port.openBackstage?.(personId)));
   }
-  character.append(editor);
-  if(view.canEdit)character.append(button(saving?"Saving…":"Save move names",
-   ()=>void save(moveInputs.signature!.value,moveInputs.finisher!.value,
-    primaryStyle,secondaryStyle),saving));
-  else character.append(el("p","ppw-profile-locked",
-   !view.onYourRoster?"Available to inspect · editing requires a signed roster wrestler.":
-    view.sharedHuman?"Editing requires agreement from all human employers.":
-     "Editing is closed until next week."));
-  if(view.onYourRoster&&port.openBackstage)character.append(button(
-   "Discuss a gimmick change in Backstage",()=>port.openBackstage?.(personId)));
   sections("CHARACTER",character);
   const contract=section("Contract & availability");
   const ownContract=view.contracts.find(c=>c.isYours);
   if(typeof view.marketWeeklyValue==="number"&&view.status!=="RETIRED"){
    contract.append(el("strong","ppw-profile-info",
     "$"+view.marketWeeklyValue.toLocaleString("en-GB")+" indicative weekly market value"),
-    el("p","ppw-profile-muted","Recognition, popularity, wrestling skill and career stage inform this estimate. Use the signed terms below to budget the current deal."));
+    el("p","ppw-profile-muted",view.managerOnly?"Recognition, popularity, managing and presentation inform this estimate. Use the signed terms below to budget the current deal.":"Recognition, popularity, wrestling skill and career stage inform this estimate. Use the signed terms below to budget the current deal."));
   }
   if(ownContract){
    const c=ownContract;
@@ -545,7 +551,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   if(view.connections.length)
    connections.append(list("Working relationships",view.connections.map(r=>
     r.name+" · Trust "+fmt(r.professionalTrust)+" · Familiarity "+fmt(r.familiarity))));
-  sections("OVERVIEW",connections);
+  if(!view.managerOnly||view.connections.length||view.stables.length)sections("OVERVIEW",connections);
   const notebook=section("Booker’s Notebook");
   const observations=view.notebook??[];
   if(!observations.length)notebook.append(el("p","ppw-profile-muted",
@@ -557,7 +563,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    if(note.marketNote)observation.append(el("p","ppw-profile-muted",note.marketNote));
    notebook.append(observation);
   }
-  sections("OVERVIEW",notebook);
+  if(!view.managerOnly)sections("OVERVIEW",notebook);
   const history=section("Career & character timeline");
   history.append(el("p","ppw-profile-info","Career stage · "+
    wrestlerLabel(view.careerStage)+" · "+

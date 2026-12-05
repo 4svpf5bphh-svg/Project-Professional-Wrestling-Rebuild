@@ -33,6 +33,7 @@ export interface StaffMeetingBrief{
  message:string;nextStep:string;target:StaffMeetingTarget;
  urgency:"ACTION"|"WATCH"|"CLEAR";
  conversationId?:string;
+ agendaSubject?:"FEATURED_PROGRAMME"|"FATIGUE";
 }
 /** These are actual working mechanics, not promises about future results. */
 export const STAFF_PURPOSE:Record<StaffRole,{
@@ -128,7 +129,7 @@ export function staffMeetingBrief(role:StaffRole,f:StaffMeetingFacts,
      "Test whether the audience follows them into a match with different stakes. Keep the length close to what has worked.") :
      "Give their next available appearance a clear purpose and see how the room responds."};
   }
-  return story.roadAgent?{target:"gorilla",urgency:"WATCH",
+  return story.roadAgent?{target:"gorilla",urgency:"WATCH",agendaSubject:"FEATURED_PROGRAMME",
    message:story.roadAgent,
    nextStep:"If these wrestlers meet again, I'll review pacing and the planned finish at Gorilla. "+
     "A new slot or a different opponent is your decision, not mine."}:
@@ -148,7 +149,7 @@ export function staffMeetingBrief(role:StaffRole,f:StaffMeetingFacts,
     " medically unavailable"+(f.medicalExample?", including "+f.medicalExample:"")+".",
    nextStep:"Check the recorded clearance dates before booking any physical work. "+
     "We can't make the injury disappear by writing a different angle."}:
-   tired?{target:"roster",urgency:"WATCH",
+   tired?{target:"roster",urgency:"WATCH",agendaSubject:"FATIGUE",
     message:tired+" contracted wrestler"+(tired===1?" is":"s are")+
      " above the high-fatigue watch threshold. They are not necessarily injured.",
     nextStep:"Review their coming physical appearances; a shorter match or a lighter week "+
@@ -173,7 +174,7 @@ export function staffMeetingBrief(role:StaffRole,f:StaffMeetingFacts,
      " has an active Programme."+chapter:" has been getting a response in certified matches and has no active Programme."),
     nextStep:nextNeedsCover?"Finish the next beat within the dates already signed, or write it around another available participant.":direction};
   }
-  return story.creative?{target:"programmes",urgency:repeated?"ACTION":"WATCH",
+  return story.creative?{target:"programmes",urgency:repeated?"ACTION":"WATCH",agendaSubject:"FEATURED_PROGRAMME",
    message:story.creative,
    nextStep:repeated?
     "We've also repeated "+repeated+" active programme"+(repeated===1?"":"s")+
@@ -192,7 +193,7 @@ export function staffMeetingBrief(role:StaffRole,f:StaffMeetingFacts,
      "Follow up one actual aired chapter; don't promise a result before it's booked.":
      "A character interview, relationship or faction story can start without forcing a rivalry."};
  case "COMMENTATOR":
-  return story.commentary?{target:"programmes",urgency:"WATCH",
+  return story.commentary?{target:"programmes",urgency:"WATCH",agendaSubject:"FEATURED_PROGRAMME",
    message:story.commentary,
    nextStep:"Give the next broadcast one honest callback to the actual scene; "+
     "let the new action earn its own reaction, instead of explaining an imaginary history."}:
@@ -226,10 +227,10 @@ export function staffMeetingBrief(role:StaffRole,f:StaffMeetingFacts,
     "My production efficiencies save costs; they don't reserve a venue for you."};
  case "TRAINER":
   if(work&&work.clearanceWeek===null&&work.fatigue>=65)
-   return {target:"roster",urgency:"WATCH",
+   return {target:"roster",urgency:"WATCH",agendaSubject:"FATIGUE",
     message:work.name+" is carrying high fatigue"+(work.wear!=null&&work.wear>=72?" and accumulated wear.":"."),
     nextStep:"Give them a lighter schedule and reassess before increasing their workload. Use eligible prospects for supervised ring time."};
-  return tired?{target:"roster",urgency:"WATCH",
+  return tired?{target:"roster",urgency:"WATCH",agendaSubject:"FATIGUE",
    message:tired+" roster member"+(tired===1?" is":"s are")+
     " above the high-fatigue watch threshold.",
    nextStep:"My recovery work helps a little between weeks. A lighter physical schedule "+

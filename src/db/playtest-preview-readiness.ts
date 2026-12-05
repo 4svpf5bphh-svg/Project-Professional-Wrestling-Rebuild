@@ -78,7 +78,7 @@ export async function inspectPlaytestPopulation(
     AS promotions,
    (SELECT count(*)::integer FROM ppw_promotions p
     WHERE p.world_id=w.world_id AND p.lifecycle='ACTIVE') AS active_promotions,
-   (SELECT count(*)::integer FROM ppw_people p WHERE p.world_id=w.world_id)
+   (SELECT count(*)::integer FROM ppw_people p WHERE p.world_id=w.world_id AND NOT p.manager_only)
     AS wrestlers,
    (SELECT count(*)::integer FROM ppw_contracts c
     WHERE c.world_id=w.world_id AND c.status='SIGNED') AS signed_contracts,

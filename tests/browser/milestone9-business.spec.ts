@@ -168,7 +168,7 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
    await button(page,/Read Ascension/).first().tap();
    if(!baseline){
     await expect(button(page,"After the Bell")).toHaveCount(0);
-    await button(page,"View full results").tap();
+    await button(page,"View full show").tap();
    }
    await button(page,"After the Bell").tap();
    await capture(page,"after-the-bell");
@@ -212,8 +212,14 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
      WHERE world_id=$1 AND promotion_id=$2 AND kind='SPONSOR' AND status='ACTIVE'`))
      .toEqual([{offer_code:"SPONSOR_LOCAL"}]);
     await visit("business-standing");
-    await expect(page.getByText(/Next level · Independent/)).toBeVisible();
-    await expect(page.getByText(/The TV route needs 6 certified weeks/)).toContainText("at least 250 paid");
+    await expect(page.locator(".ppw-business-growth .ppw-business-tier-facts")).toContainText("Independent");
+    const requirements=page.locator(".ppw-business-tier-rules");
+    const tvRoute=requirements.locator("article").filter({has:page.getByRole("heading",{name:"Television",exact:true})});
+    const liveRoute=requirements.locator("article").filter({has:page.getByRole("heading",{name:"Live events",exact:true})});
+    await expect(tvRoute).toContainText("0.06 household rating or higher");
+    await expect(tvRoute).toContainText(/\d+ \/ 6 qualifying weeks/);
+    await expect(liveRoute).toContainText("250 in paid attendance or higher");
+    await expect(liveRoute).toContainText(/\d+ \/ 6 qualifying weeks/);
     await expect(page.getByText(/requires healthy finances/)).toBeVisible();
    }
    expect(host.providerRequests).toBe(0);

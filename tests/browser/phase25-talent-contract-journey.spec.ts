@@ -156,7 +156,7 @@ test("Contract Desk compares ten genuine annual signings with cash, without anot
  await expect(exposure).toContainText("$2,400,000");
  await expect(exposure).toContainText("400 unused appearance dates");
  await expect(exposure.locator(".ppw-contract-cash-comparison")).toContainText("$0 left");
- await expect(exposure.getByText(/planning comparison, not a debt or cash reservation/)).toBeVisible();
+ await expect(exposure.getByText(/cash-only scenario does not create debt or reserve cash/)).toBeVisible();
  expect(contractReads).toBe(1);
  cash=4_000_000;
  await page.reload();

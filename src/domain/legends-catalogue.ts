@@ -1,5 +1,6 @@
 import {reviewedLegendExpansion} from "./reviewed-legend-expansion.js";
 import {paceWorldLegendCatalogue} from "./legend-progression.js";
+import {PLANNED_BOBBY_HEENAN} from "./planned-legend-definitions.js";
 /** Historic Legends: certified World unlocks and hand-curated prime-era identities.
  * Artwork rights remain unverified in this hobby build; missing/review-pending card files are never purchasable.
  */
@@ -11,12 +12,19 @@ export type LegendMetric="CLASSICS"|"HOT_ANGLES"|"DIRTY_FINISHES"|"MASTERPIECES"
  "MAIN_EVENT_CLASSICS"|"FIVE_STARS"|"STIPULATED_CLASSICS";
 export type LegendDivision="MEN"|"WOMEN";
 export type LegendVisibility="KNOWN"|"CLUED"|"SECRET";
-export interface PrimeLegend {
- name:string;division:LegendDivision;age:number;style:string;gimmickId:string;
- alignment:"FACE"|"HEEL"|"TWEENER";signature:string;finisher:string;
+interface PrimeLegendProfile {
+ name:string;age:number;gimmickId:string;alignment:"FACE"|"HEEL"|"TWEENER";
  recognition:number;popularity:number;ring:number;craft:number;presentation:number;
  stamina:number;safety:number;
 }
+export interface PrimeWrestlerLegend extends PrimeLegendProfile {
+ division:LegendDivision;style:string;signature:string;finisher:string;
+ managerOnly?:false;managerSkill?:number;
+}
+interface PrimeManagerLegend extends PrimeLegendProfile {
+ division:null;managerOnly:true;managerSkill:number;
+}
+export type PrimeLegend=PrimeWrestlerLegend|PrimeManagerLegend;
 export interface LegendDefinition {
  id:string;name:string;tier:LegendTier;division:LegendDivision;
  tradition:string;era:string;visibility:LegendVisibility;
@@ -264,7 +272,7 @@ const curated:LegendDefinition[]=[
  * team portrait is present, visually reviewed and approved for this build.
  * No dynamic environment switch: accidental deployment cannot activate it.
  * With this switch ON, the existing Vault, shared World Lock, KP collectibles
- * and free-agent market receive all 129 definitions without a new code path.
+ * and free-agent market receive the reviewed expansion without a new code path.
  */
 export const LEGENDS_EXPANSION_RELEASED:boolean=true;
 // The original 48 cards were already bundled before the expanded 81.
@@ -276,7 +284,8 @@ const originalLegendsWithCards:readonly LegendDefinition[]=[...active,...curated
 }));
 export const LEGENDS_CATALOGUE:readonly LegendDefinition[]=Object.freeze(
  paceWorldLegendCatalogue([
-  ...originalLegendsWithCards,...(LEGENDS_EXPANSION_RELEASED?reviewedLegendExpansion():[])
+  ...originalLegendsWithCards,...(LEGENDS_EXPANSION_RELEASED?reviewedLegendExpansion():[]),
+  {...PLANNED_BOBBY_HEENAN,status:"ACTIVE",cardAsset:"/assets/legends/bobby-heenan-immortal-card.webp"}
  ]));
 export const LIVE_LEGENDS=LEGENDS_CATALOGUE.filter(x=>x.status==="ACTIVE");
 export const LEGEND_TIER_PRICES:Readonly<Record<LegendTier,number>>={

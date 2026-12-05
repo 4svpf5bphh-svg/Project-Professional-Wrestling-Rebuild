@@ -8,13 +8,13 @@ test("Staff Office sounds like distinct named colleagues, and opening advice nev
  const session={worldId:"genesis",playerId:"owner",csrfToken:"opaque",
   overview,availablePromotions:[]};
  const roles=[
-  {role:"CREATIVE",staffName:"Emilia Fox",personality:"ECCENTRIC",
+  {role:"CREATIVE",staffName:"Emilia Fox",personality:"ECCENTRIC",urgency:"ACTION",nextStep:"Write a fresh scene with a clear motive.",
    message:"One active story has repeated its recent beats. We need a fresh chapter.",
    target:"programmes"},
-  {role:"MEDICAL",staffName:"Dr Hart",personality:"PATIENT",
+  {role:"MEDICAL",staffName:"Dr Hart",personality:"PATIENT",urgency:"CLEAR",
    message:"No contracted wrestlers currently have an active medical restriction on record.",
    target:"roster"},
-  {role:"ROAD_AGENT",staffName:null,personality:null,
+  {role:"ROAD_AGENT",staffName:null,personality:null,urgency:"CLEAR",
    message:"We have no recent completed match to assess.",target:"gorilla"}
  ];
  const staff={year:1,week:5,worldRevision:4,canEdit:true,
@@ -30,6 +30,8 @@ test("Staff Office sounds like distinct named colleagues, and opening advice nev
   const method=r.request().postDataJSON().method;
   if(method==="staffConsultation"){
    consultations++;
+   if(consultations===1)return r.fulfill({json:{status:"PENDING",year:1,week:5,revision:4,items:[]}});
+   if(consultations===2)return r.fulfill({json:{status:"UNAVAILABLE",year:1,week:5,revision:4,items:[]}});
    return r.fulfill({json:{status:"READY",year:1,week:5,revision:4,items:[
     {key:"staff-CREATIVE",role:"CREATIVE",staffName:"Emilia Fox",target:"programmes",
      opinion:"I'd rather give the crowd a fresh question than another familiar answer.",
@@ -39,12 +41,12 @@ test("Staff Office sounds like distinct named colleagues, and opening advice nev
   return r.fulfill({json:staff});
  });
  await page.goto("/#/staff");
- await page.locator("summary").filter({hasText:"Full staff meeting"}).click();
+ await page.getByText("Other departments",{exact:true}).click();
  const notes=page.locator(".ppw-staff-meeting-brief");
  await notes.first().locator("summary").click();
- await expect(notes.first().locator(".ppw-staff-dialogue")).toContainText(
+ await expect(notes.first().locator(".ppw-staff-agenda-headline")).toContainText(
   "Here's the part that caught my eye.");
- await expect(notes.first().locator(".ppw-staff-dialogue")).toContainText(
+ await expect(notes.first().locator(".ppw-staff-agenda-headline")).toContainText(
   "One active story has repeated");
  await expect(notes.first().locator(".ppw-staff-voice")).toContainText("Emilia Fox");
  await notes.nth(1).locator("summary").click();
@@ -56,11 +58,23 @@ test("Staff Office sounds like distinct named colleagues, and opening advice nev
  await expect(notes.first().locator(".ppw-staff-meeting-boundary")).toBeVisible();
  await expect(notes.nth(2)).toContainText(/never changes/i);
  expect(consultations).toBe(0);
- await page.getByRole("button",{name:"Ask staff for their views"}).click();
- await expect(page.locator(".ppw-staff-consultation")).toContainText("fresh question");
- await expect(page.locator(".ppw-staff-consultation")).toContainText("Emilia Fox");
- await expect(page.locator(".ppw-staff-consultation").getByRole("button",{name:"Review programmes"})).toBeVisible();
+ await page.getByRole("button",{name:"Ask for staff views"}).click();
+ await expect(page.getByText("The weekly consultation is in progress.")).toBeVisible();
  expect(consultations).toBe(1);
+ await page.getByRole("button",{name:"Check staff views"}).click();
+ await expect(page.getByText(/Staff views are unavailable/)).toBeVisible();
+ await expect(notes.first().getByRole("button",{name:"Review programmes"})).toBeVisible();
+ await page.getByRole("button",{name:"Ask for staff views"}).click();
+ await expect(notes.first().locator(".ppw-staff-consultation-note")).toContainText("fresh question");
+ await expect(notes.first().locator(".ppw-staff-consultation-note")).toContainText("Emilia Fox");
+ await expect(notes.first().locator(".ppw-staff-meeting-recommendation")).toHaveCount(1);
+ await expect(notes.first().getByRole("button",{name:"Review programmes"})).toHaveCount(1);
+ const nav=page.getByRole("navigation",{name:"Staff Office sections"});
+ await nav.getByRole("button",{name:"My Staff"}).click();
+ await nav.getByRole("button",{name:"Staff Meeting"}).click();
+ await expect(notes.first().locator(".ppw-staff-consultation-note")).toContainText("fresh question");
+ await expect(page.getByRole("button",{name:"Ask for staff views"})).toHaveCount(0);
+ expect(consultations).toBe(3);
  await notes.nth(2).getByRole("button",{name:"Browse staff for this role"}).click();
  await expect(page.getByRole("button",{name:"Staff Market"}))
   .toHaveAttribute("aria-current","page");

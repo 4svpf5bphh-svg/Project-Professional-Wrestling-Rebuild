@@ -209,6 +209,7 @@ test("two signed managers retain private cards through World readiness and venue
    await expect(rival.getByRole("button",{name:/Ascension.*Read ringside report/})).toHaveCount(0);
    if(draws){
     await page.getByRole("button",{name:/Ascension.*Read ringside report/}).tap();
+    await page.getByRole("button",{name:"View full show"}).click();
     await expect(page.getByText("Time-limit draw",{exact:false}).first()).toBeVisible();
     await expect(page.locator(".ppw-pulse-winner")).toHaveCount(0);
     const evidenceDir=process.env.PPW_M8_EVIDENCE;

@@ -38,7 +38,6 @@ test("the signed career journey is readable in Office, Talent Market, Ringside a
     staffId:scout.staffId,weeklySalary:scout.weeklySalary,termWeeks:52})).toMatchObject({status:"APPLIED"});
   }
   await go("staff");
-  await page.getByText("Full staff meeting · 9 departments",{exact:true}).click();
   const brief=page.locator(".ppw-staff-meeting-brief").filter({hasText:scout.name});
   await brief.locator("summary").click();
   await expect(brief.getByText("Mara Vale",{exact:true})).toBeVisible();
@@ -56,6 +55,7 @@ test("the signed career journey is readable in Office, Talent Market, Ringside a
   await go("results");
   const event=page.getByRole("button",{name:new RegExp("^Y1 W"+week+" Ascension")});
   await event.click();
+  if(!baseline)await page.getByRole("button",{name:"View full show"}).click();
   await expect(page.getByRole("heading",{name:"The moments that mattered"})).toBeVisible();
   if(!baseline)await expect(page.getByRole("heading",{name:"Will Ospreay breaks through"})).toBeVisible();
   await capture(page,"ringside",page.locator(".ppw-ringside-moments"));

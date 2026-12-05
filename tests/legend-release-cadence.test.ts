@@ -53,9 +53,9 @@ test("operator-only Undertaker pilot consumes its week but can bypass ordinary r
  assert.equal(planCertifiedLegendReleases([early],previous,1,4,total)
   .selected[0]?.id,"jerry-lynn");
 });
-test("129 approved collectible unlocks never cause a mass reveal in a certified week",()=>{
+test("130 approved collectible unlocks never cause a mass reveal in a certified week",()=>{
  const all=LEGENDS_CATALOGUE;
- assert.equal(all.length,129);
+ assert.equal(all.length,130);
  const totals:Partial<Record<LegendMetric,number>>=Object.fromEntries(
   LEGENDS_CATALOGUE.filter(d=>d.metric!==null).map(d=>[d.metric!,100000])) as
   Partial<Record<LegendMetric,number>>;
@@ -70,6 +70,6 @@ test("129 approved collectible unlocks never cause a mass reveal in a certified 
   if(w.week===52)yearly.push(released.length);
  }
  assert.deepEqual(yearly.slice(0,3),[18,35,52]);
- assert.equal(released.length,129,"Even with every challenge artificially ready, the queue stays bounded");
- assert.equal(new Set(released.map(x=>x.id)).size,129);
+ assert.equal(released.length,130,"Even with every challenge artificially ready, the queue stays bounded");
+ assert.equal(new Set(released.map(x=>x.id)).size,130);
 });

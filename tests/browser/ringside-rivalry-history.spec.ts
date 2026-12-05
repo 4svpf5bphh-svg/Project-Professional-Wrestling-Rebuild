@@ -39,12 +39,13 @@ for(const width of [320,390]){
   await page.route("**/api/results-commentary",route=>route.fulfill({json:{status:"unavailable"}}));
   await page.goto("/#/results");
   await page.getByRole("button",{name:/Read ringside report/}).click();
+  await page.getByRole("button",{name:"View full show",exact:true}).click();
   // Story context still anchors the Ringside author, but the public result
   // is not interrupted by two repeated, mechanical feud recap boxes.
   await expect(page.locator(".ppw-rivalry-at-ringside")).toHaveCount(0);
   await expect(page.getByText("THE RIVALRY SO FAR")).toHaveCount(0);
   await expect(page.locator(".ppw-result-headline").first()).toContainText("Samoa Joe defeats Matt Riddle");
-  await page.getByRole("button",{name:"Read Post-show Brief"}).click();
+  await page.getByRole("button",{name:"After the Bell"}).click();
   await expect(page.locator(".ppw-post-show-road-agent")).toContainText("The match was strong.");
   await expect(page.locator(".ppw-road-agent-observation")).toHaveCount(0);
   expect(resultsCalls).toBe(1);

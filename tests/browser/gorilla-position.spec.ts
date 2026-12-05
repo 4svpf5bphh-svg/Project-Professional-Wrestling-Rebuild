@@ -41,6 +41,8 @@ test("320px Gorilla clipboard protects an exact match, saves conditional choices
   return route.fulfill({json:{}});
  });
  await page.goto("/#/staff");
+ await page.getByRole("navigation",{name:"Staff Office sections"})
+  .getByRole("button",{name:"Gorilla Position"}).click();
  await page.getByRole("button",{name:/Prepare individual match contingencies/}).click();
  await expect(page.getByRole("heading",{name:"At the curtain"})).toBeVisible();
  await expect(page.getByText("Wrestler A vs Wrestler B")).toBeVisible();
@@ -109,6 +111,8 @@ test("Gorilla retains edits across show tabs and replays a lost save receipt wit
   return route.fulfill({json:{}});
  });
  await page.goto("/#/staff");
+ await page.getByRole("navigation",{name:"Staff Office sections"})
+  .getByRole("button",{name:"Gorilla Position"}).click();
  await page.getByRole("button",{name:/Prepare individual match contingencies/}).click();
  await expect(page.getByRole("heading",{name:"At the curtain"})).toBeVisible();
  await page.getByRole("group",{name:"Exceptional crowd response"}).locator("[data-directive=LET_CROWD_BREATHE]").click();

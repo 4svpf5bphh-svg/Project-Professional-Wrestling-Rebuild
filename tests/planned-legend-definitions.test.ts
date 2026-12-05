@@ -18,8 +18,8 @@ const category=(style:string)=>
  style==="STRIKER"?"STRIKE":"OTHER";
 
 test("81 new Legends have genuinely distinct prime-era roster definitions, no auto-activation",()=>{
- assert.equal(LEGENDS_CATALOGUE.length,129);
- assert.equal(LIVE_LEGENDS.length,129);
+ assert.equal(LEGENDS_CATALOGUE.length,130);
+ assert.equal(LIVE_LEGENDS.length,130);
  assert.equal(PLANNED_LEGEND_DEFINITIONS.length,81);
  assert.equal(APPROVED_LEGEND_PRIME_PROFILES.size,93);
  assert.deepEqual(PLANNED_LEGEND_DEFINITIONS.map(x=>x.name),
@@ -50,6 +50,7 @@ test("81 new Legends have genuinely distinct prime-era roster definitions, no au
    assert.equal(new Set(def.roster.map(x=>x.alignment)).size,1,
     "Prime-era members of a classic team must share their face/heel alignment: "+def.name);
   for(const profile of def.roster){
+   assert.ok(!profile.managerOnly,"The approved wrestling collection retains its in-ring personas");
    assert.ok(!people.has(profile.name),"Duplicated prime-era wrestler "+profile.name);
    people.add(profile.name);
    assert.ok(profile.age>=20&&profile.age<=45);

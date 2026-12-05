@@ -87,7 +87,7 @@ for(const width of [320,390]){
   expect(requests).toEqual(["calendar"]);
  });
 }
-test("Backstage owns the entire phone, preserves inbox state, and leaves for the previous desk",async({page},testInfo)=>{
+test("Backstage keeps the directory dock and hides it in conversation, with a direct exit to the previous desk",async({page},testInfo)=>{
  await page.setViewportSize({width:390,height:844});
  const roster={view:"ROSTER",year:1,week:5,worldRevision:4,canEdit:true,
   hasMore:false,currentWeekIndex:4,people:[]};
@@ -116,15 +116,21 @@ test("Backstage owns the entire phone, preserves inbox state, and leaves for the
  await page.getByRole("dialog",{name:"More"}).getByRole("link",{name:"Backstage",exact:true}).click();
  await expect(page).toHaveURL(/#\/backstage$/);
  const menu=page.getByRole("button",{name:"More",exact:true});
- await expect(menu).toBeHidden();
+ await expect(menu).toBeVisible();
  await expect(page.getByRole("button",{name:"Leave Backstage"})).toBeVisible();
  await openDisclosure(page,".ppw-backstage-secondary");
  await page.getByRole("button",{name:"Unread",exact:true}).click();
  await page.getByRole("button",{name:"People",exact:true}).click();
+ const search=page.getByRole("searchbox",{name:"Search Backstage people"});
+ await expect(search).toBeFocused();
  await expect(menu).toBeHidden();
+ await search.blur();
+ await expect(menu).toBeVisible();
  await page.getByRole("button",{name:"Back to messages"}).click();
  const views=page.getByRole("navigation",{name:"Backstage inbox views"});
- await expect(views.getByRole("button")).toHaveText(["Inbox","Action Needed","Promises","Archive"]);
+ await expect(views.getByRole("button")).toHaveText(["All messages","Action Needed","Archive"]);
+ await expect(page.getByRole("navigation",{name:"Backstage messages and contacts"}).getByRole("button"))
+  .toHaveText(["Inbox","People","Promises"]);
  await openDisclosure(page,".ppw-backstage-secondary");
  const channels=page.locator(".ppw-backstage-secondary");
  await expect(channels.getByRole("button",{name:"Storylines"})).toBeVisible();
@@ -134,7 +140,7 @@ test("Backstage owns the entire phone, preserves inbox state, and leaves for the
   .toBeLessThanOrEqual(1);
  await page.getByRole("button",{name:"Unread",exact:true}).click();
  await expect(page.getByRole("button",{name:"Unread",exact:true})).toHaveClass(/ppw-persona-selected/);
- await views.getByRole("button",{name:"Inbox",exact:true}).click();
+ await views.getByRole("button",{name:"All messages",exact:true}).click();
  const replyStatus=page.locator(".ppw-messenger-inbox .ppw-messenger-awaiting").first();
  await expect(replyStatus).toBeVisible();
  await expect(replyStatus).toHaveCSS("color","rgb(233, 255, 245)");

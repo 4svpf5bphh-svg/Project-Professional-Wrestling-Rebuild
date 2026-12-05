@@ -1,3 +1,6 @@
+import {openChoiceDialog} from "./choice-dialog.js";
+import {legacyArtwork} from "./legacy-artwork.js";
+import {arenaPulseArt} from "./arena-pulse-media.js";
 import {developmentalDojo,type DojoPort} from "./developmental-dojo.js";
 import type {DirectoryFilter} from "../db/wrestler-directory.js";
 import type {WrestlerDirectoryData} from "./roster-market.js";
@@ -16,14 +19,23 @@ const el=(tag:string,cls="",copy="")=>{const x=document.createElement(tag);x.cla
 const button=(copy:string,action:()=>void)=>{const x=el("button","ppw-v22-career-button",copy) as HTMLButtonElement;x.type="button";x.onclick=action;return x;};
 export async function mountCareerDesk(root:HTMLElement,port:Port){
  root.replaceChildren();root.classList.add("ppw-v22-career-desk");
- const hero=el("header","ppw-v22-career-hero");
- hero.append(el("span","","ROSTER"),el("h1","","Talent Development"));
- const metrics=el("div","ppw-v22-career-metrics"),portfolio=el("section","ppw-v22-career-portfolio"),picker=el("section","ppw-v22-career-picker"),panel=el("section","ppw-v22-career-panel"),message=el("p","ppw-v22-career-message");
+ const hero=el("header","ppw-v22-career-hero ppw-legacy-art-surface");
+ const heading=el("h1","","Talent Development");
+ const art=arenaPulseArt("backstage","ppw-legacy-artwork");
+ art.alt="";
+ const dojoArt=legacyArtwork("developmental-dojo");
+ hero.append(art,heading);
+ const portfolio=el("section","ppw-v22-career-portfolio"),panel=el("section","ppw-v22-career-panel"),message=el("p","ppw-v22-career-message");
  const top=el("div","ppw-v22-career-top");
  top.append(button("‹ Back",()=>{if(port.back)port.back();else location.hash="#/roster";}));
  const makingStars=el("section","ppw-v22-development-projects");
- makingStars.append(el("h2","","Making Stars"),metrics,portfolio,picker,message,panel);
- const dojo=port.dojo&&port.changeDojo?developmentalDojo({dojo:port.dojo,changeDojo:port.changeDojo}):null;
+ makingStars.append(el("h2","","Making Stars"),
+  el("p","ppw-v22-career-message","Plan a career push for a signed wrestler. Choose a focus, then review their certified matches and audience response."),portfolio,message,panel);
+ const openProjects=()=>{
+  selectWorkspace(false);
+  portfolio.querySelector<HTMLButtonElement>("[aria-haspopup=dialog]")?.focus();
+ };
+ const dojo=port.dojo&&port.changeDojo?developmentalDojo({dojo:port.dojo,changeDojo:port.changeDojo},openProjects):null;
  message.setAttribute("role","status");root.append(top,hero);
  let selectWorkspace=(training:boolean)=>{};
  if(dojo){
@@ -32,15 +44,17 @@ export async function mountCareerDesk(root:HTMLElement,port:Port){
   const projects=button("Making Stars",()=>selectWorkspace(false));
   const training=button("Developmental Dojo",()=>selectWorkspace(true));
   selectWorkspace=(showDojo:boolean)=>{
-   makingStars.hidden=showDojo;dojo.hidden=!showDojo;dojo.open=showDojo;
+   makingStars.hidden=showDojo;dojo.panel.hidden=!showDojo;
+   hero.replaceChildren(showDojo?dojoArt:art,heading);
    projects.setAttribute("aria-pressed",String(!showDojo));
    training.setAttribute("aria-pressed",String(showDojo));
+   if(showDojo)dojo.open();
   };
-  nav.append(projects,training);root.append(nav,dojo);
+  nav.append(projects,training);root.append(nav,dojo.panel);
   selectWorkspace(false);
  }
  root.append(makingStars);
- let selected:string|null=null,revision=0,offset=0,query="",picking=false,saving=false;
+ let selected:string|null=null,revision=0,saving=false;
  let directory:WrestlerDirectoryData|null=null;let generation=0;
  const select=async(id:string)=>{
   selected=id;paint();const ticket=++generation;panel.replaceChildren(el("p","","Opening development project…"));message.textContent="";
@@ -56,18 +70,62 @@ export async function mountCareerDesk(root:HTMLElement,port:Port){
  };
  const paint=()=>{
   if(!directory)return;const projects=directory.careerPortfolio??[];
-  metrics.replaceChildren();for(const [n,label] of [[projects.length+"/3","Slots used"],["8","Review weeks"],["4","Approaches"]]){const box=el("div");box.append(el("strong","",n),el("small","",label));metrics.append(box);}
-  const sectionHead=el("header","ppw-v22-career-sectionhead");sectionHead.append(el("h2","","Project portfolio"),el("p","","Private to your promotion"));portfolio.replaceChildren(sectionHead);
+  const sectionHead=el("header","ppw-v22-career-sectionhead");
+  sectionHead.append(el("h2","","Project portfolio"),el("p","",projects.length+" of 3 career project slots used"));
+  const choose=button("Choose roster wrestler",()=>openPicker(choose));
+  choose.setAttribute("aria-haspopup","dialog");
+  portfolio.replaceChildren(sectionHead,choose);
   for(const p of projects){const choice=button(p.name,()=>void select(p.id));choice.setAttribute("aria-pressed",String(selected===p.id));choice.append(el("small","",isCareerApproach(p.approach)?careerApproaches[p.approach].title+(p.paused?" · Paused":""):p.paused?"Paused":"Active"));portfolio.append(choice);}
-  if(!projects.length)portfolio.append(el("p","","No private projects yet."));
-  portfolio.append(button(picking?"Close roster picker":"Choose roster wrestler",()=>{picking=!picking;paint();}));
-  picker.replaceChildren();picker.hidden=!picking;if(!picking)return;
-  const form=document.createElement("form"),search=document.createElement("input");search.type="search";search.value=query;search.placeholder="Find a wrestler";search.setAttribute("aria-label","Search roster for career development");
-  const submit=button("Search",()=>{});submit.type="submit";form.onsubmit=e=>{e.preventDefault();query=search.value;offset=0;void load();};form.append(search,submit);picker.append(form);
-  for(const p of directory.people)picker.append(button(p.ringName||p.name,()=>{picking=false;paint();void select(p.personId);}));
-  if(!directory.people.length)picker.append(el("p","","No matching wrestlers."));
-  const paging=el("div","ppw-v22-career-paging");const prev=button("Previous",()=>{offset=Math.max(0,offset-25);void load();});prev.disabled=offset===0;const next=button("Next",()=>{offset+=25;void load();});next.disabled=!directory.hasMore;paging.append(prev,next);picker.append(paging);
+  if(!projects.length&&dojo)portfolio.append(button("Open structured prospect training",()=>{
+   selectWorkspace(true);
+   root.querySelector<HTMLButtonElement>(".ppw-v22-development-tabs [aria-pressed=true]")?.focus();
+  }));
  };
- let loading=0;const load=async()=>{const ticket=++loading;try{const result=await port.directory({view:"ROSTER",search:query,offset,limit:25,sort:"NAME"});if(ticket!==loading||!root.isConnected)return;directory=result;paint();}catch(e){if(ticket===loading)message.textContent=e instanceof Error?e.message:"Unable to load career portfolio";}};
+ const roster=(search="",offset=0)=>port.directory({view:"ROSTER",search,offset,limit:25,sort:"NAME"});
+ function openPicker(trigger:HTMLButtonElement){
+  const content=el("div","ppw-choice-content");
+  const form=document.createElement("form");
+  form.className="ppw-v22-career-search";
+  const search=document.createElement("input");
+  search.type="search";search.placeholder="Search roster";
+  search.setAttribute("aria-label","Search roster for career development");
+  const submit=button("Search",()=>{});submit.type="submit";
+  const options=el("div","ppw-choice-options");
+  const paging=el("div","ppw-v22-career-paging");
+  const previous=button("Previous",()=>void find(query,offset-25));
+  const next=button("Next",()=>void find(query,offset+25));
+  form.append(search,submit);paging.append(previous,next);content.append(form,options,paging);
+  const dialog=openChoiceDialog("Choose roster wrestler",trigger,content,search);
+  let query="",offset=0,request=0;
+  function show(result:WrestlerDirectoryData){
+   options.replaceChildren(...result.people.map(person=>button(person.ringName||person.name,()=>{
+    dialog.close();void select(person.personId).then(()=>{
+     portfolio.querySelector<HTMLElement>('[aria-haspopup="dialog"]')?.focus({preventScroll:true});
+    });
+   })));
+   if(!result.people.length)options.append(el("p","","No matching wrestlers."));
+   previous.disabled=offset===0;next.disabled=!result.hasMore;
+   options.scrollTop=0;
+  }
+  async function find(text:string,page:number){
+   const ticket=++request;
+   previous.disabled=true;next.disabled=true;
+   options.replaceChildren(el("p","","Searching roster…"));
+   try{
+    const result=await roster(text,page);
+    if(!dialog.open||ticket!==request)return;
+    query=text;offset=page;show(result);
+   }catch(error){
+    if(dialog.open&&ticket===request)options.replaceChildren(el("p","",
+     error instanceof Error?error.message:"Unable to search the roster"));
+   }
+  }
+  form.onsubmit=event=>{event.preventDefault();void find(search.value,0);};
+  if(directory)show(directory);
+ }
+ const load=async()=>{
+  try{const result=await roster();if(!root.isConnected)return;directory=result;paint();}
+  catch(e){message.textContent=e instanceof Error?e.message:"Unable to load career portfolio";}
+ };
  await load();if(directory&&!selected){const first=(directory as WrestlerDirectoryData).careerPortfolio?.[0];if(first)await select(first.id);}
 }

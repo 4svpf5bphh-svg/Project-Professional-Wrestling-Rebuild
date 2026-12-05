@@ -52,7 +52,10 @@ for(const width of [320,390,430,1280]){
   await expect(war.getByRole("heading",{name:"Ratings War"})).toBeVisible();
   await expect(war.locator(".ppw-v22-ratings-split")).toBeVisible();
   const worldTabs=war.getByRole("navigation",{name:"World workspaces"});
-  await expect(worldTabs.getByRole("link")).toHaveCount(4);
+  await expect(worldTabs.getByRole("link")).toHaveText(["Industry","Ratings War","Media","Broadcasts","Almanac"]);
+   for(const [label,href] of [["Industry","#/industry"],["Ratings War","#/ratings-war"],["Media","#/news"],["Broadcasts","#/broadcasts"],["Almanac","#/records"]])
+    await expect(worldTabs.getByRole("link",{name:label,exact:true})).toHaveAttribute("href",href);
+   await expect(worldTabs.getByRole("link",{name:"Ratings War",exact:true})).toHaveAttribute("aria-current","page");
   await page.evaluate(async()=>{await document.fonts.ready;});
   const clippedTabs=await worldTabs.getByRole("link").evaluateAll(links=>links.filter(link=>{
    const range=document.createRange();range.selectNodeContents(link);
@@ -155,7 +158,9 @@ for(const width of [320,390]){
    r.fulfill({json:{status:"unavailable"}}));
   await page.goto("/#/results");
   await page.getByRole("button",{name:/Read ringside report/}).click();
-  const audience=page.getByRole("region",{name:"Broadcast performance"});
+  await page.getByRole("button",{name:"View full show",exact:true}).click();
+  await page.getByRole("button",{name:"After the Bell"}).click();
+ const audience=page.getByRole("region",{name:"Broadcast performance"});
   await expect(audience).toContainText("BROADCAST PERFORMANCE");
   await expect(audience).toContainText("TV WAR +0.2");
   const wrestler=page.locator(".ppw-pop-wrestler-post");
@@ -173,17 +178,11 @@ for(const width of [320,390]){
   expect(panelBounds).not.toBeNull();
   expect(panelBounds!.height).toBeLessThan(130);
   await page.screenshot({path:info.outputPath("phase33-tv-results-"+width+".png")});
-  await audience.getByRole("button",{name:"Compare TV ratings in Ratings War"}).click();
-  await expect(page).toHaveURL(/#\/business\/ratings$/);
-  await expect(page.getByRole("heading",{name:"Ratings War"})).toBeVisible();
-  await expect(page.locator(".ppw-results")).toHaveCount(0);
-  await expect(page.locator(".ppw-ratings-war-score[data-side='OWNER']")).toContainText("2.4");
-  await page.getByRole("button",{name:"← Ringside Results"}).click();
-  await expect(page).toHaveURL(/#\/results$/);
+  await expect(audience.getByRole("button",{name:"Compare TV ratings in Ratings War"})).toHaveCount(0);
+  await page.getByRole("button",{name:"Full show",exact:true}).click();
   await expect(page.getByRole("heading",{name:"Ascension",level:1,exact:true})).toBeVisible();
-  await expect(page.locator(".ppw-business")).toHaveCount(0);
-  await expect(page.getByRole("heading",{name:"THE FULL SHOW"})).toBeVisible();
-  expect(methods).toEqual(["resultsArchive","results","business","results"]);
+  await expect(page.getByRole("heading",{name:"Full show",exact:true})).toBeVisible();
+  expect(methods).toEqual(["resultsArchive","results"]);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
    .toBeLessThanOrEqual(1);
  });
@@ -204,6 +203,8 @@ test("PPV results preserve buys and do not show misleading household ratings",as
  await page.route("**/api/results-commentary",r=>r.fulfill({json:{status:"unavailable"}}));
  await page.goto("/#/results");
  await page.getByRole("button",{name:/Read ringside report/}).click();
+ await page.getByRole("button",{name:"View full show",exact:true}).click();
+ await page.getByRole("button",{name:"After the Bell"}).click();
  const audience=page.getByRole("region",{name:"Broadcast performance"});
  await expect(audience).toContainText("EST. PPV BUYS");
  await expect(audience).toContainText("825,000");

@@ -392,6 +392,9 @@
 #game .ppw-results[data-results-skin="retro-booker-02"] .ppw-result-competitor-name{
  font-weight:900;font-size:12px;overflow-wrap:anywhere;
 }
+#game .ppw-results[data-results-skin="retro-booker-02"] .ppw-result-lineup[data-individual-field=true] .ppw-result-competitor-name{
+ font-size:11px;
+}
 #game .ppw-results[data-results-skin="retro-booker-02"] .ppw-result-story .ppw-result-verdict{
  background:#173b89;color:#fff;border-left:6px solid #c52537;
  border-top:0;border-bottom:0;padding:10px 12px;border-radius:0;

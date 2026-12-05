@@ -397,10 +397,11 @@ export function drawLegendsVault(
    const grid=el("div","ppw-legend-grid");
    for(const item of candidates){
     const n=el("article","ppw-legend-tile");
-    n.dataset.tier=tier;n.dataset.legendId=item.id;
+    n.dataset.tier=tier;
+    if(item.unlocked||item.collected)n.dataset.legendId=item.id;
     n.dataset.unlocked=String(item.unlocked);
     n.append(el("span","ppw-legend-status",item.unlocked?"DISCOVERED":
-     item.visibility==="KNOWN"?"KNOWN CHALLENGE":
+     item.visibility==="KNOWN"?"LOCKED":
      item.visibility==="CLUED"?"LOCKED / MYSTERY":"UNKNOWN"));
     const visual=el("div","ppw-legend-visual");
     const art=cardGraphic(item);
@@ -416,8 +417,6 @@ export function drawLegendsVault(
     n.append(visual,el("h3","",item.name??"Identity shrouded"));
     n.append(el("p","ppw-legend-clue",item.unlocked?
      (item.achievement??"An extraordinary World accomplishment"):item.clue));
-    if(item.nextHint&&!item.unlocked)n.append(el("p","ppw-legend-next-hint",
-     "NEW CLUE · "+item.nextHint));
     if(item.unlocked){
      n.append(el("p","ppw-legend-provenance",
       "Uncovered · Year "+item.year+" / Week "+item.week));
@@ -439,18 +438,8 @@ export function drawLegendsVault(
        ()=>actions.collect(item.id),!item.collectibleReady||balance<item.price));
      }
      if(item.personIds.length&&actions.openWrestler)
-      n.append(button("View wrestler dossier",()=>actions.openWrestler?.(item.personIds[0]!)));
-    }else{
-     n.append(el("div","ppw-legend-track"));
-     const bar=n.lastElementChild as HTMLElement;
-     const fill=el("span","ppw-legend-fill");
-     fill.style.width=item.progress+"%";bar.append(fill);
-     n.append(el("small","ppw-legend-progress",
-      item.exactProgress!==null&&item.target!==null?
-       item.exactProgress+" / "+item.target+" · "+item.progress+"%":
-       item.progress+"% of the hidden milestone"));
-     if(item.challengeReady)n.append(el("p","ppw-legend-pending",
-      "Achievement earned. Waiting for a future World debut — not yet unlocked or available to sign."));
+      n.append(button(item.managerOnly?"View manager dossier":"View wrestler dossier",
+       ()=>actions.openWrestler?.(item.personIds[0]!)));
     }
     grid.append(n);
    }
@@ -522,9 +511,9 @@ export function drawLegendsVault(
   // before leaving the scene; the actual dossier opens from the host.
   if(selected.personIds.length&&actions.goToDossier){
    actionsRow.dataset.hasDossier="true";
-   const dossier=button("Wrestler Dossier",
+   const dossier=button(selected.managerOnly?"Manager Dossier":"Wrestler Dossier",
     ()=>actions.goToDossier?.(selected.id,selected.personIds[0]!));
-   dossier.setAttribute("aria-label","View wrestler dossier");
+   dossier.setAttribute("aria-label",selected.managerOnly?"View manager dossier":"View wrestler dossier");
    actionsRow.append(dossier);
   }
   if(actions.goToMarket)

@@ -53,7 +53,7 @@ test("World achievements are feasible within one uninterrupted five-season save"
  assert.equal(checkpoints.length,5);
  assert.ok(checkpoints[0]!<12,"First season should not exhaust the initial roster");
  assert.ok(checkpoints[4]!>checkpoints[0]!,"Later seasons remain rewarding");
- assert.ok(checkpoints[4]!<95,"Five years cannot release all 129 Legends");
+ assert.ok(checkpoints[4]!<95,"Five years cannot release all 130 Legends");
  assert.ok(released.some(r=>r.id==="taz"),"Taz's submission goal remains achievable in one World");
  assert.equal(new Set(released.map(r=>r.id)).size,released.length);
 });

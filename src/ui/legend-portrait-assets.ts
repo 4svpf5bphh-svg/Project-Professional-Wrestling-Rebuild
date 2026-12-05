@@ -8,6 +8,7 @@ export const LEGEND_PORTRAIT_ASSETS: Readonly<Record<string,string>> = Object.fr
   "legend:andre-giant:0": "/assets/legends/andre-giant-0-portrait.webp",
   "legend:antonio-inoki:0": "/assets/legends/antonio-inoki-0-portrait.webp",
   "legend:arn-anderson:0": "/assets/legends/arn-anderson-0-portrait.webp",
+  "legend:bobby-heenan:0": "/assets/legends/bobby-heenan-0-portrait.webp",
   "legend:booker-t:0": "/assets/legends/booker-t-0-portrait.webp",
   "legend:bret-hart:0": "/assets/legends/bret-hart-0-portrait.webp",
   "legend:bruno-sammartino:0": "/assets/legends/bruno-sammartino-0-portrait.webp",

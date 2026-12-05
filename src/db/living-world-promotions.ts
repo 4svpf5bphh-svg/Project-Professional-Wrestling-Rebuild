@@ -40,7 +40,7 @@ export async function settleLivingPromotionSurvival(
     AND control.active) AS human_controlled,
   (SELECT count(DISTINCT c.person_id)::integer FROM ppw_contracts c
    JOIN ppw_people person ON person.world_id=c.world_id
-    AND person.person_id=c.person_id AND person.status<>'RETIRED'
+    AND person.person_id=c.person_id AND person.status<>'RETIRED' AND NOT person.manager_only
    WHERE c.world_id=p.world_id AND c.promotion_id=p.promotion_id
     AND c.status='SIGNED' AND c.start_week_index<=$2
     AND c.expires_week_index>=$2) AS roster_count,
@@ -245,6 +245,43 @@ type AnnualRow={promotion_id:string;tier:PromotionTier;financial_distress:Distre
  live_weeks:number;tv_weeks:number;late_live_weeks:number;late_tv_weeks:number;repeat_live_markets:number};
 const expansionEvidence=JSON.stringify(Object.entries(annualExpansionTargets)
  .map(([tier,{attendance,tvRating}])=>({tier,attendance,tv_rating:tvRating})));
+const scaleEventFieldsSql=`completed.week,booked.market_id,
+ eco.attendance>=rules.attendance AS paid_draw,
+ eco.audience_format='TV' AND eco.tv_household_rating>=rules.tv_rating AS tv_draw`;
+const scaleCertifiedEventsSql=`JOIN ppw_show_economics eco ON eco.world_id=completed.world_id
+ AND eco.show_id=completed.show_id`;
+const scaleBookedEventSql=`LEFT JOIN ppw_booking_drafts booked ON booked.world_id=completed.world_id
+ AND booked.promotion_id=completed.promotion_id AND booked.draft_id=completed.show_id
+ AND booked.status='SUBMITTED'`;
+const scaleAudienceCountsSql=`count(DISTINCT week) FILTER(WHERE paid_draw)::integer AS live_weeks,
+ count(DISTINCT week) FILTER(WHERE tv_draw)::integer AS tv_weeks,
+ count(DISTINCT week) FILTER(WHERE paid_draw AND week>26)::integer AS late_live_weeks,
+ count(DISTINCT week) FILTER(WHERE tv_draw AND week>26)::integer AS late_tv_weeks`;
+const scaleRepeatMarketsSql=(byPromotion:boolean)=>`SELECT ${byPromotion?"promotion_id,":""}market_id
+ FROM season WHERE market_id IS NOT NULL AND paid_draw
+ GROUP BY ${byPromotion?"promotion_id,":""}market_id HAVING count(DISTINCT week)>=2`;
+
+export type SeasonAudienceProgress={liveWeeks:number;tvWeeks:number;lateLiveWeeks:number;
+ lateTvWeeks:number;repeatLiveMarkets:number};
+/** Owner projection of the same certified audience tests used at annual settlement. */
+export const seasonAudienceProgressSql=`CASE WHEN p.tier<>'GLOBAL' THEN (
+ WITH season AS (
+  SELECT ${scaleEventFieldsSql}
+  FROM ppw_completed_shows completed
+  ${scaleCertifiedEventsSql}
+  JOIN jsonb_to_recordset('${expansionEvidence}'::jsonb) rules(tier text,attendance integer,tv_rating numeric)
+   ON rules.tier=p.tier
+  ${scaleBookedEventSql}
+  WHERE completed.world_id=p.world_id AND completed.promotion_id=p.promotion_id
+   AND completed.year=w.year AND completed.week<w.week
+ ), audience AS (
+  SELECT ${scaleAudienceCountsSql} FROM season
+ )
+ SELECT jsonb_build_object('liveWeeks',live_weeks,'tvWeeks',tv_weeks,'lateLiveWeeks',late_live_weeks,
+  'lateTvWeeks',late_tv_weeks,'repeatLiveMarkets',(SELECT count(*) FROM (${scaleRepeatMarketsSql(false)}) markets))
+ FROM audience
+) END`;
+
 export async function settleAnnualPromotionScale(
  tx:SqlRows,worldId:string,year:number,week:number){
  if(week!==52)return {evaluated:0,changed:0};
@@ -256,36 +293,27 @@ export async function settleAnnualPromotionScale(
   FROM ppw_promotion_market_states s WHERE s.world_id=$1
   GROUP BY s.promotion_id
  ), season AS (
-  SELECT completed.promotion_id,completed.week,booked.market_id,
-   eco.attendance>=rules.attendance AS paid_draw,
-   eco.audience_format='TV' AND eco.tv_household_rating>=rules.tv_rating AS tv_draw,
+  SELECT completed.promotion_id,${scaleEventFieldsSql},
    completed.crowd_response*.55+
     least(100,greatest(0,eco.attendance::double precision/
      greatest(1,eco.expected_demand)*75))*.45 AS performance
   FROM ppw_completed_shows completed
   JOIN ppw_promotions promotion ON (promotion.world_id,promotion.promotion_id)=
    (completed.world_id,completed.promotion_id)
-  JOIN ppw_show_economics eco ON eco.world_id=completed.world_id
-   AND eco.show_id=completed.show_id
+  ${scaleCertifiedEventsSql}
   LEFT JOIN jsonb_to_recordset($3::jsonb) rules(tier text,attendance integer,tv_rating numeric)
    ON rules.tier=promotion.tier
-  LEFT JOIN ppw_booking_drafts booked ON booked.world_id=completed.world_id
-   AND booked.promotion_id=completed.promotion_id AND booked.draft_id=completed.show_id
-   AND booked.status='SUBMITTED'
+  ${scaleBookedEventSql}
   WHERE completed.world_id=$1 AND (completed.year,completed.week)
    BETWEEN ($2::integer,1) AND ($2::integer,52)
  ), events AS (
   SELECT promotion_id,count(*)::integer AS completed,avg(performance) AS show_performance,
    array_agg(DISTINCT market_id) FILTER(WHERE market_id IS NOT NULL) AS certified_markets,
-   count(DISTINCT week) FILTER(WHERE paid_draw)::integer AS live_weeks,
-   count(DISTINCT week) FILTER(WHERE tv_draw)::integer AS tv_weeks,
-   count(DISTINCT week) FILTER(WHERE paid_draw AND week>26)::integer AS late_live_weeks,
-   count(DISTINCT week) FILTER(WHERE tv_draw AND week>26)::integer AS late_tv_weeks
+   ${scaleAudienceCountsSql}
   FROM season GROUP BY promotion_id
  ), touring AS (
   SELECT promotion_id,count(*)::integer AS markets FROM (
-   SELECT promotion_id,market_id FROM season WHERE market_id IS NOT NULL AND paid_draw
-   GROUP BY promotion_id,market_id HAVING count(DISTINCT week)>=2
+   ${scaleRepeatMarketsSql(true)}
   ) repeat_draws GROUP BY promotion_id
  )
  SELECT p.promotion_id,p.tier,p.financial_distress,p.media_reach,
@@ -370,6 +398,7 @@ type EmergencyCandidate={
   schedule:number;loyalty:number
  };
  booking_division?:"MEN"|"WOMEN"|null;
+ manager_only?:boolean;
  legend_id?:string|null;
  legend_members?:string[]|null;
 };
@@ -402,7 +431,7 @@ export async function recruitDistressedAiRosters(
     FROM ppw_contracts c JOIN ppw_people person
      ON person.world_id=c.world_id AND person.person_id=c.person_id
     WHERE c.world_id=p.world_id AND c.promotion_id=p.promotion_id
-     AND c.status='SIGNED' AND person.status='ACTIVE'
+     AND c.status='SIGNED' AND person.status='ACTIVE' AND NOT person.manager_only
      AND c.start_week_index<=$2 AND c.expires_week_index>=$2) AS roster_size
   FROM ppw_promotions p
   WHERE p.world_id=$1 AND p.lifecycle='ACTIVE' AND p.management_mode='AI'
@@ -421,7 +450,7 @@ export async function recruitDistressedAiRosters(
  SELECT person_id,career_stage,recognition,popularity,
   in_ring_quality,match_craft,presentation,contract_priorities
  FROM ppw_people p
- WHERE p.world_id=$1 AND p.status='ACTIVE' AND
+ WHERE p.world_id=$1 AND p.status='ACTIVE' AND NOT p.manager_only AND
   p.career_stage IS NOT NULL AND p.recognition IS NOT NULL AND
   p.popularity IS NOT NULL AND p.in_ring_quality IS NOT NULL AND
   p.match_craft IS NOT NULL AND p.presentation IS NOT NULL AND
@@ -550,6 +579,7 @@ export async function recruitStrategicAiRosters(
   weekly_media_income:string;weekly_sponsor_income:string;
   weekly_fixed_overhead:string;talent_guarantees:string;staff_payroll:string;
   roster_size:number;womens_roster:number;highest_popularity:number;
+  manager_count:number;screen_clients:number;manager_market:boolean;
   ai_risk_tolerance:number;
   ai_match_quality_preference:number;ai_star_preference:number;
  }>(`
@@ -565,13 +595,21 @@ export async function recruitStrategicAiRosters(
     AND e.status='ACTIVE' AND e.start_week_index<=$2+1
     AND e.expires_week_index>=$2+1),0)::text AS staff_payroll,
   p.ai_risk_tolerance,p.ai_match_quality_preference,p.ai_star_preference,
-  roster.roster_size,roster.womens_roster,roster.highest_popularity
+  roster.roster_size,roster.womens_roster,roster.highest_popularity,roster.manager_count,roster.screen_clients,
+  EXISTS(SELECT 1 FROM ppw_people guide WHERE guide.world_id=$1 AND guide.status='ACTIVE' AND guide.manager_only
+   AND NOT EXISTS(SELECT 1 FROM ppw_contracts agreement WHERE agreement.world_id=$1
+    AND agreement.person_id=guide.person_id AND agreement.status='SIGNED' AND agreement.expires_week_index>=$2+1)
+   AND NOT EXISTS(SELECT 1 FROM ppw_contract_offers offer WHERE offer.world_id=$1
+    AND offer.person_id=guide.person_id AND offer.status='PENDING')) AS manager_market
  FROM ppw_promotions p
  LEFT JOIN LATERAL (
-  SELECT count(DISTINCT c.person_id)::integer AS roster_size,
+  SELECT count(DISTINCT c.person_id) FILTER(WHERE NOT person.manager_only)::integer AS roster_size,
    count(DISTINCT c.person_id) FILTER (
     WHERE person.booking_division='WOMEN')::integer AS womens_roster,
-   coalesce(max(person.popularity),0)::integer AS highest_popularity
+   coalesce(max(person.popularity) FILTER(WHERE NOT person.manager_only),0)::integer AS highest_popularity,
+   count(DISTINCT c.person_id) FILTER(WHERE person.manager_only)::integer AS manager_count,
+   count(DISTINCT c.person_id) FILTER(WHERE NOT person.manager_only AND person.presentation<=68
+    AND person.momentum>=43)::integer AS screen_clients
   FROM ppw_contracts c
   JOIN ppw_people person ON person.world_id=c.world_id
    AND person.person_id=c.person_id AND person.status='ACTIVE'
@@ -592,63 +630,61 @@ export async function recruitStrategicAiRosters(
    AND c.contract_id LIKE ('strategic:'||$2::text||':'||p.promotion_id||':%'))
  ORDER BY p.promotion_id LIMIT 129`,[worldId,index]);
  if(promotions.length>128)throw new Error("AI recruitment promotion bound exceeded");
- const under=promotions.filter(p=>{
+ const targets=promotions.flatMap(p=>{
   const target=ORIGINAL_ROSTER_TARGET[p.tier];
   const surplus=Number(p.weekly_media_income)+Number(p.weekly_sponsor_income)-
    Number(p.weekly_fixed_overhead)-Number(p.talent_guarantees)-
    Number(p.staff_payroll);
-  return target!==undefined&&p.roster_size<target&&
-   (p.roster_size<Math.ceil(target*.8)||
-    p.womens_roster<Math.max(3,Math.ceil(target*.18))||
-    p.highest_popularity<76)&&
-   surplus>1000&&Number(p.cash)>Number(p.weekly_fixed_overhead)*16;
+  if(target===undefined||surplus<=1000||Number(p.cash)<=Number(p.weekly_fixed_overhead)*16)return [];
+  const recruitWrestler=p.roster_size<target&&(p.roster_size<Math.ceil(target*.8)||
+   p.womens_roster<Math.max(3,Math.ceil(target*.18))||p.highest_popularity<76);
+  const recruitManager=p.manager_market&&p.roster_size>=Math.ceil(target*.8)&&p.manager_count===0&&p.screen_clients>=2;
+  return recruitWrestler||recruitManager?[{...p,target,surplus,recruitWrestler,recruitManager}]:[];
  });
- if(!under.length)return {eligible:0,signed:0};
+ if(!targets.length)return {eligible:0,signed:0};
  const people=await tx.query<EmergencyCandidate>(`
   SELECT p.person_id,p.career_stage,p.booking_division,p.recognition,p.popularity,
-   p.in_ring_quality,p.match_craft,p.presentation,p.contract_priorities,
+   p.in_ring_quality,p.match_craft,p.presentation,p.contract_priorities,p.manager_only,
    legend.legend_id,legend.person_ids AS legend_members
   FROM ppw_people p
   LEFT JOIN ppw_world_legend_unlocks legend ON legend.world_id=p.world_id
    AND p.person_id=ANY(legend.person_ids)
    AND legend.ai_eligible_from_week_index<=$2
-  WHERE p.world_id=$1 AND p.status='ACTIVE' AND p.career_stage IS NOT NULL
+  WHERE p.world_id=$1 AND p.status='ACTIVE' AND p.career_stage IS NOT NULL AND ($3 OR NOT p.manager_only)
    AND p.recognition IS NOT NULL AND p.popularity IS NOT NULL
    AND p.in_ring_quality IS NOT NULL AND p.match_craft IS NOT NULL
    AND p.presentation IS NOT NULL AND p.contract_priorities IS NOT NULL
    AND NOT EXISTS (SELECT 1 FROM ppw_contracts c WHERE c.world_id=p.world_id
     AND c.person_id=p.person_id AND c.status='SIGNED'
     AND c.expires_week_index>=$2+1)
+   AND (NOT p.manager_only OR NOT EXISTS(SELECT 1 FROM ppw_contract_offers offer
+    WHERE offer.world_id=p.world_id AND offer.person_id=p.person_id AND offer.status='PENDING'))
    AND NOT EXISTS (SELECT 1 FROM ppw_world_legend_unlocks legend
     WHERE legend.world_id=p.world_id AND p.person_id=ANY(legend.person_ids)
     AND legend.ai_eligible_from_week_index>$2)
   -- Scout known available Legends first, not solely the least-popular prospects.
   -- This affects consideration, never forces a signing or bypasses contract fit.
-  ORDER BY CASE WHEN legend.legend_id IS NOT NULL THEN 0 ELSE 1 END,
+  ORDER BY CASE WHEN p.manager_only THEN 0 WHEN legend.legend_id IS NOT NULL THEN 1 ELSE 2 END,
    (p.in_ring_quality+p.match_craft+p.presentation+p.popularity+p.recognition)
-    DESC,p.person_id LIMIT 256`,[worldId,index]);
- if(people.length>256)throw new Error("AI free agent scouting batch exceeded bounds");
+    DESC,p.person_id LIMIT (CASE WHEN $3 THEN 264 ELSE 256 END)`,[worldId,index,targets.some(p=>p.recruitManager)]);
+ if(people.length>264)throw new Error("AI free agent scouting batch exceeded bounds");
  const used=new Set<string>(),signings:{
   id:string;promotion:string;person:string;expiry:number;
   guarantee:number;appearance:number;role:string;
  }[]=[];
- for(const promotion of under){
+ for(const promotion of targets){
   const identity=aiPromotionIdentity({
    riskTolerance:promotion.ai_risk_tolerance,
    matchQualityPreference:promotion.ai_match_quality_preference,
    starPreference:promotion.ai_star_preference});
-  const surplus=Number(promotion.weekly_media_income)+
-   Number(promotion.weekly_sponsor_income)-
-   Number(promotion.weekly_fixed_overhead)-Number(promotion.talent_guarantees)-
-   Number(promotion.staff_payroll);
-  const target=ORIGINAL_ROSTER_TARGET[promotion.tier];
+  const {target,surplus}=promotion;
   const roster={size:promotion.roster_size,target,
    women:promotion.womens_roster,topPopularity:promotion.highest_popularity};
   const score=(p:EmergencyCandidate)=>strategicTalentFit(p,identity)+
    strategicRosterNeed(p,roster);
   const candidates=people.filter(p=>!used.has(p.person_id)&&
-   strategicRosterNeed(p,roster)>=0)
-   .sort((a,b)=>score(b)-score(a)||
+   (p.manager_only?promotion.recruitManager:promotion.recruitWrestler&&strategicRosterNeed(p,roster)>=0))
+   .sort((a,b)=>Number(!!b.manager_only)-Number(!!a.manager_only)||score(b)-score(a)||
     originalMarketWeeklyValue(a)-originalMarketWeeklyValue(b)||
     a.person_id.localeCompare(b.person_id));
   for(const p of candidates){
@@ -660,7 +696,7 @@ export async function recruitStrategicAiRosters(
    const bundle=groupIds.map(id=>people.find(person=>person.person_id===id));
    if(bundle.some(member=>!member||used.has(member.person_id)))continue;
    const members=bundle as EmergencyCandidate[];
-   if(roster.size+members.length>target)continue;
+   if(!p.manager_only&&roster.size+members.length>target)continue;
    if(members.some(member=>!member.contract_priorities||
     !["money","role","prestige","schedule","loyalty","exposure"].every(k=>
      Number.isFinite(member.contract_priorities[k as keyof typeof member.contract_priorities])&&
@@ -682,14 +718,14 @@ export async function recruitStrategicAiRosters(
     signings.push({id:"strategic:"+index+":"+promotion.promotion_id+":"+member.person_id,
      promotion:promotion.promotion_id,person:member.person_id,expiry:index+26,
      guarantee:offer.guarantee,appearance:offer.appearance,
-     role:member.career_stage==="PROSPECT"?"DEVELOPMENTAL":
+     role:member.manager_only?"FEATURED":member.career_stage==="PROSPECT"?"DEVELOPMENTAL":
       member.popularity>=78?"UPPER_CARD":"REGULAR"});
     used.add(member.person_id);
    }
    break;
   }
  }
- if(!signings.length)return {eligible:under.length,signed:0};
+ if(!signings.length)return {eligible:targets.length,signed:0};
  const recorded=await tx.query<{contract_id:string}>(`
   INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,
    family,status,remaining_dates,date_entitlement,start_week_index,
@@ -714,5 +750,5 @@ export async function recruitStrategicAiRosters(
   FROM jsonb_to_recordset($2::jsonb) x(id text,promotion text,
    person text,guarantee bigint,appearance bigint)`,
   [worldId,JSON.stringify(signings),year,week]);
- return {eligible:under.length,signed:signings.length};
+ return {eligible:targets.length,signed:signings.length};
 }

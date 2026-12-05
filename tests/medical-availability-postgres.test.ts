@@ -10,9 +10,75 @@ import {recordVerifiedMedicalAbsencesInTransaction,
  applyVerifiedMedicalLoadInTransaction} from "../src/db/medical-availability.js";
 import {readBookableCardTalent} from "../src/db/show-card-editor.js";
 import {readPlayerWorldOverview} from "../src/db/player-world-overview.js";
+import {resolveCanonicalShow} from "../src/db/resolve-canonical-show.js";
 import {dismissResolvedOfferAttention,dismissResolvedAttentionBatch} from "../src/db/player-attention-dismissals.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
+test("a simulated injury certifies the medical stoppage and the wrestler's actual return week once",{
+ skip:!url?"Disposable PostgreSQL not configured":false
+},async()=>{
+ const db=postgresPool(url!,3),world="sim-medical-"+randomUUID();
+ const scope={worldId:world,promotionId:"promotion",showId:"injury-card",year:1,week:1,resolutionId:"medical"};
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:world,name:"Medical bout",seed:490,rulesetVersion:"test"});
+   await addPromotion(tx,world,{id:scope.promotionId,name:"Promotion",tier:"LOCAL"});
+   await tx.query("INSERT INTO ppw_venues(world_id,venue_id,name) VALUES($1,'venue','Hall')",[world]);
+   await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,booking_division,
+    in_ring_quality,match_craft,presentation,stamina,safety,fatigue,wear,
+    popularity,recognition,momentum,biological_age)
+    VALUES($1,'a','A','MEN',75,66,68,50,25,88,70,58,64,61,49),
+          ($1,'b','B','MEN',78,75,73,82,80,6,5,73,76,69,28)`,[world]);
+   await tx.query(`INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,
+    family,status,remaining_dates,expires_week_index)
+    VALUES($1,'deal-a','a',$2,'LIMITED_NON_EXCLUSIVE','SIGNED',4,52),
+          ($1,'deal-b','b',$2,'LIMITED_NON_EXCLUSIVE','SIGNED',4,52)`,[world,scope.promotionId]);
+   await tx.query(`INSERT INTO ppw_booking_drafts
+    (world_id,draft_id,promotion_id,year,week,status,show_day,venue_id,event_importance)
+    VALUES($1,$2,$3,1,1,'SUBMITTED',3,'venue',70)`,[world,scope.showId,scope.promotionId]);
+   await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+    VALUES($1,$2,'injury-bout',0,'MATCH',$3::jsonb)`,[world,scope.showId,JSON.stringify({
+     participants:["a","b"].map(personId=>({personId,contractId:"deal-"+personId})),
+     scriptedWinner:"a",matchType:"SINGLES",intent:"HIGH_RISK",plannedLengthMinutes:40,plannedFinish:"CLEAN_PIN",
+    })]);
+   await tx.query("UPDATE ppw_worlds SET phase='RESOLVING',injury_rate_multiplier=10 WHERE world_id=$1",[world]);
+   await tx.query(`INSERT INTO ppw_week_resource_clearances
+    (world_id,year,week,eligible_promotions,inspected_slots,command_request_id)
+    VALUES($1,1,1,1,1,'medical-test')`,[world]);
+  });
+  assert.equal(await resolveCanonicalShow(db.pool,scope),"RECORDED");
+  assert.equal(await resolveCanonicalShow(db.pool,scope),"IDENTICAL_RETRY");
+  await withWorldTransaction(db.pool,async tx=>{
+   assert.deepEqual(await tx.query(`SELECT actual_finish,actual_winner_side
+    FROM ppw_completed_show_matches WHERE world_id=$1`,[world]),
+    [{actual_finish:"INJURY_STOPPAGE",actual_winner_side:"B"}]);
+   const [absence]=await tx.query<{cleared_week_index:number}>(`SELECT cleared_week_index
+    FROM ppw_medical_absences WHERE world_id=$1 AND person_id='a' AND status='ACTIVE'`,[world]);
+   assert.ok(absence&&absence.cleared_week_index>=10&&absence.cleared_week_index<=24);
+   const clearance=absence.cleared_week_index;
+   await settleMedicalAvailabilityForNewWeek(tx,world,clearance-1,1,clearance);
+   assert.deepEqual(await tx.query("SELECT status FROM ppw_people WHERE world_id=$1 AND person_id='a'",[world]),
+    [{status:"INJURED"}]);
+   await settleMedicalAvailabilityForNewWeek(tx,world,clearance,1,clearance+1);
+   assert.deepEqual(await tx.query("SELECT status FROM ppw_people WHERE world_id=$1 AND person_id='a'",[world]),
+    [{status:"ACTIVE"}]);
+   assert.deepEqual(await tx.query(`SELECT remaining_dates FROM ppw_contracts WHERE world_id=$1
+    ORDER BY contract_id`,[world]),[{remaining_dates:4},{remaining_dates:4}]);
+  });
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const table of ["ppw_medical_absences","ppw_singles_working_pair_appearances",
+    "ppw_individual_field_career_effects","ppw_completed_match_evidence",
+    "ppw_completed_show_matches","ppw_completed_shows","ppw_ledger_events",
+    "ppw_week_resource_clearances","ppw_card_slots","ppw_booking_drafts",
+    "ppw_contracts","ppw_people","ppw_venues","ppw_promotions"]){
+    await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[world]);
+   }
+   await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[world]);
+  }).finally(()=>db.close());
+ }
+});
+
 test("verified injuries block next-week booking, recover on original schedule and notify exactly once",{
  skip:!url?"Disposable PostgreSQL not configured":false
 },async()=>{

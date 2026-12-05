@@ -11,16 +11,9 @@
   --ppw-focus: #7be0ff;
 }
 
-html[data-ppw-screen="backstage"] {
-  --ppw-action-ink: #16324b;
-  --ppw-action-fill: #f5f8fc;
-  --ppw-action-line: #8fa4b9;
-  --ppw-focus: #135c8b;
-}
-
 /* These existing controls share action roles across desks. Artwork, tab
    treatments and custom wrestling skins retain their own surfaces. */
-:is(#game,.ppw-profile-overlay,.ppw-card-edit-sheet) :is(.ppw-business-action,.ppw-planner-button,.ppw-contract-button,.ppw-staff-button,
+:is(#game,.ppw-profile-overlay,.ppw-card-edit-sheet) :is(.ppw-business-action,.ppw-planner-button,.ppw-calendar-button,.ppw-contract-button,.ppw-staff-button,
  .ppw-directory-button,.ppw-profile-action,.ppw-industry-button,.ppw-persona-button,
  .ppw-next-show-route,.ppw-next-show-evidence,.ppw-card-back,.ppw-office-secondary,
  [data-ppw-action]) {
@@ -60,7 +53,10 @@ html[data-ppw-screen="backstage"] {
 }
 
 #game :is(button[data-ppw-action],button.ppw-primary):disabled {
-  opacity: .66;
+  border-color:#536378;
+  background:#223142;
+  color:#aebdcd;
+  opacity:1;
   cursor: not-allowed;
 }
 

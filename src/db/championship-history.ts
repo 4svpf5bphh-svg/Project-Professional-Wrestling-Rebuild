@@ -9,6 +9,7 @@ import {withSqlClient} from "./postgres.js";
 import {readEarnedTitleContendersInTransaction} from "./earned-title-contenders.js";
 import type {EarnedContender} from "../domain/earned-contenders.js";
 
+type ChampionPortrait={personId:string;name:string};
 export interface ChampionshipCard {
  promotionId:string;championshipId:string;promotionName:string;name:string;
  division:"SINGLES"|"TAG";bookingDivision?:"MEN"|"WOMEN"|null;
@@ -17,8 +18,8 @@ export interface ChampionshipCard {
  titleRole?:"PRIMARY"|"SECONDARY";lastPrestigeChange?:number;
  lastContestWeekIndex?:number|null;defenceExemptWeeks?:number;
  currentReignId:string|null;holderId:string|null;holderType:"PERSON"|"TEAM"|null;
- holderName:string|null;defenses:number;
- interim?:{holderName:string|null;defenses:number;unifyByWeekIndex:number|null};
+ holderName:string|null;defenses:number;holderMembers?:ChampionPortrait[];
+ interim?:{holderName:string|null;holderMembers?:ChampionPortrait[];defenses:number;unifyByWeekIndex:number|null};
  interimEligible?:boolean;heritageRule?:HeritageRule;
 }
 export interface ChampionshipDirectory {
@@ -40,15 +41,24 @@ export interface ChampionshipHistory {
 }
 const validId=(s:string)=>typeof s==="string"&&s.length>0&&s.length<=200;
 const requireId=(s:string)=>{if(!validId(s))throw new Error("Invalid championship scope");};
+const teamPortraits=(alias:string)=>`(
+ SELECT jsonb_agg(jsonb_build_object('personId',member.person_id,'name',member.name) ORDER BY member.person_id)
+ FROM ppw_tag_team_members partner JOIN ppw_people member USING(world_id,person_id)
+ WHERE (partner.world_id,partner.team_id)=(${alias}.world_id,${alias}.team_id) AND partner.active
+)`;
 const baseSelect=(includeEligibility=false)=>`
  SELECT c.promotion_id,c.championship_id,p.name AS promotion_name,
  c.name,c.division,c.status,c.prestige,c.current_reign_id,c.heritage_rule,
  c.title_role,c.last_prestige_change,c.last_contest_week_index,c.defence_exempt_weeks,c.booking_division,
  r.holder_type,COALESCE(r.person_id,r.team_id) AS holder_id,
  COALESCE(person.name,team.name) AS holder_name,
+ CASE WHEN r.team_id IS NOT NULL THEN ${teamPortraits("r")} END AS holder_members,
  COALESCE(r.defenses,0)::integer AS defenses,
  (cycle.opened_week_index IS NOT NULL) AS cycle_open,cycle.unify_by_week_index,
  coalesce(interim_person.name,interim_team.name) AS interim_holder_name,
+ CASE WHEN interim.person_id IS NOT NULL THEN jsonb_build_array(
+  jsonb_build_object('personId',interim.person_id,'name',interim_person.name))
+  WHEN interim.team_id IS NOT NULL THEN ${teamPortraits("interim")} END AS interim_holder_members,
  coalesce(interim.defenses,0) AS interim_defenses
  ${includeEligibility?`,CASE WHEN c.promotion_id=$2 AND c.status='ACTIVE' AND cycle.opened_week_index IS NULL
   AND ($3::integer>0) THEN EXISTS(SELECT FROM (${qualifyingInjurySql("$3")}) AS injury(week_index)
@@ -76,6 +86,7 @@ type TitleRow={
  last_contest_week_index:number|null;defence_exempt_weeks:number;
  current_reign_id:string|null;holder_type:"PERSON"|"TEAM"|null;
  holder_id:string|null;holder_name:string|null;defenses:number;
+ holder_members:ChampionPortrait[]|null;interim_holder_members:ChampionPortrait[]|null;
  cycle_open:boolean;unify_by_week_index:number|null;
  heritage_rule:HeritageRule|null;interim_holder_name:string|null;interim_defenses:number;interim_eligible?:boolean;
 };
@@ -89,7 +100,9 @@ const card=(r:TitleRow):ChampionshipCard=>({
  currentReignId:r.current_reign_id,
  holderId:r.holder_id,holderType:r.holder_type,holderName:r.holder_name,
  defenses:r.defenses,
+ ...(r.holder_members?.length?{holderMembers:r.holder_members}:{}),
  ...(r.cycle_open?{interim:{holderName:r.interim_holder_name,defenses:r.interim_defenses,
+  ...(r.interim_holder_members?.length?{holderMembers:r.interim_holder_members}:{}),
   unifyByWeekIndex:r.unify_by_week_index}}:{}),
  ...(r.interim_eligible?{interimEligible:true}:{}),
  ...(r.heritage_rule?{heritageRule:r.heritage_rule}:{}),

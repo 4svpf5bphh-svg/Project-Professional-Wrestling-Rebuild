@@ -45,3 +45,9 @@
 #game .ppw-results-archive [data-premium] .ppw-archive-week {color:var(--ppw-gold,#f4cf82)}
 #game .ppw-results-archive .ppw-archive-score {font-size:clamp(13px,3.6vw,20px)}
 #game .ppw-results-archive .ppw-archive-open {padding:0;background:none;color:var(--ppw-cyan,#77dcf0)}
+
+.ppw-archive-cover{position:relative;display:grid;align-items:center;overflow:hidden;min-width:0;border-radius:7px;background:#102235}
+.ppw-archive-cover>.ppw-archive-art{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.ppw-archive-cover>.ppw-event-poster[data-size=compact]{aspect-ratio:4/3;min-height:0;width:100%;padding:0;border:0;border-radius:0;animation:none}
+.ppw-archive-cover .ppw-event-poster :is(.ppw-ep-top,.ppw-ep-middle,.ppw-ep-footer){display:none}
+.ppw-archive-cover .ppw-ep-layer{animation-play-state:paused}

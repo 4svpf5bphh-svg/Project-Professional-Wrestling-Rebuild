@@ -1,13 +1,19 @@
+import type {CinematicScope} from "./cinematic-player.js";
+import {createAnimatedEventPoster} from "./animated-event-poster.js";
+import {certifiedPosterThumbnail} from "./custom-ppv-poster.js";
+import {ppvPosterUrl} from "../domain/custom-ppv-poster.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 /** Paginated, promotion-private Ringside back catalogue.
  * Show rows are small metadata projections; only opening a show loads its receipt.
  */
 import type {ShowArchiveCursor,ShowArchivePage} from "../db/completed-show-archive.js";
+import {readRingsideProgress} from "./ringside-progress.js";
 import {eventArtworkSource} from "./event-artwork.js";
 export interface ArchivePort{
  load(cursor:ShowArchiveCursor|null):Promise<ShowArchivePage>;
  open(showId:string):void;
  back?():void;
+ posterScope?:CinematicScope;
 }
 const el=(tag:string,cls:string,text="")=>{
  const node=document.createElement(tag);node.className=cls;node.textContent=text;return node;};
@@ -39,21 +45,35 @@ export async function mountResultsArchive(root:HTMLElement,port:ArchivePort){
     const title=show.showName??"Weekly show";
     const premium=show.bookingClass==="PREMIUM";
     if(premium)card.dataset.premium="true";
-    const art=document.createElement("img");
-    art.className="ppw-archive-art";art.alt="";
-    art.src=eventArtworkSource(title,"",premium);art.loading="lazy";art.decoding="async";
-    // Named events keep their established identity; generic custom events use
-    // the approved ring/crowd art rather than an unreadable tiny emblem.
-    if(/\/custom-(weekly|premium)\.svg$/.test(art.src))art.src="/branding/arena-pulse/"+(premium?"championship":"crowd")+".webp";
+    const art=el("span","ppw-archive-cover");
+    art.setAttribute("aria-hidden","true");
+    const poster=show.customPoster;
+    const cached=poster?certifiedPosterThumbnail(port.posterScope,
+     ppvPosterUrl(poster.promotionId,show.showId,poster.id),poster.fit):null;
+    const cover=cached??createAnimatedEventPoster({style:show.eventPosterStyle,eventName:title,
+     promotionName:show.promotionName??"",compact:true,completed:true});
+    if(cover)art.append(cover);
+    else{
+     const source=eventArtworkSource(title,show.promotionName??"",premium);
+     const fallback=document.createElement("img");
+     fallback.className="ppw-archive-art";fallback.alt="";
+     fallback.loading="lazy";fallback.decoding="async";
+     fallback.src=/\/custom-(weekly|premium)\.svg$/.test(source)?
+      "/branding/arena-pulse/home-arena.webp":source;
+     art.append(fallback);
+    }
     const info=el("span","ppw-archive-info");
     const caption=el("span","ppw-archive-week","Y"+show.year+" W"+show.week+
      (premium?" · PPV":""));
-    const score=el("span","ppw-archive-score",String(Math.round(show.crowdResponse))+"/100");
+    const read=readRingsideProgress(port.posterScope,show.showId).full;
+    const score=read?el("span","ppw-archive-score",String(Math.round(show.crowdResponse))+"/100"):null;
     const meta=el("span","ppw-archive-meta",
-     show.matchCount+" matches  ·  "+show.angleCount+" angles");
+     show.matchCount+(show.matchCount===1?" match":" matches")+" · "+
+     show.angleCount+(show.angleCount===1?" angle":" angles"));
     info.append(caption,el("strong","ppw-archive-show-name",title),meta,
      el("span","ppw-archive-open","Read ringside report ↗"));
-    card.append(art,info,score);
+    card.append(art,info);
+    if(score)card.append(score);
     card.onclick=()=>port.open(show.showId);
     list.append(card);
    }

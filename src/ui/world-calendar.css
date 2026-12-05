@@ -231,9 +231,8 @@
  white-space:normal;overflow-wrap:anywhere;font-size:12px}
 .ppw-calendar-year-choices>[aria-pressed=true]{border:2px solid #ffcb83;
  background:#634528;color:#fff5e2}
-.ppw-calendar-year-plan>.ppw-calendar-button{margin:12px 6px 4px 0}
-.ppw-calendar-year-confirm{background:#e7c28a!important;color:#162d40!important;
- font-weight:900!important;border-color:#fbe5bd!important}
+ .ppw-calendar-year-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 4px}
+#game .ppw-calendar-year-actions>.ppw-calendar-button{margin:0;padding-inline:6px;white-space:normal;overflow-wrap:normal;text-wrap:balance}
 .ppw-calendar-year-footer{display:block;font-size:12px;line-height:1.6;
  color:#aecbdb;margin:12px 3px 3px}
 @media(min-width:700px){.ppw-calendar-quarters{grid-template-columns:repeat(2,minmax(0,1fr))}}

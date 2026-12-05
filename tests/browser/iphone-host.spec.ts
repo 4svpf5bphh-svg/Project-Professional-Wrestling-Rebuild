@@ -877,16 +877,18 @@ test("Home reminders open the unfinished card and unread locker room directly",a
 test("PWA manifest, service worker and explicit offline shell",async({page,request})=>{
  const manifest=await request.get("/manifest.webmanifest");
  expect(manifest.ok()).toBeTruthy();
- expect((await manifest.json()).display).toBe("standalone");
- expect((await manifest.json()).theme_color).toBe("#101225");
- expect((await manifest.json()).icons).toContainEqual({
-  src:"/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"});
- const touch=await request.get("/apple-touch-icon.png");
- expect(touch.ok()).toBeTruthy();
- expect((await touch.body()).subarray(0,8).toString("hex")).toBe("89504e470d0a1a0a");
- const mask=await request.get("/icon-512.png");
- expect(mask.ok()).toBeTruthy();
- expect((await mask.body()).subarray(0,8).toString("hex")).toBe("89504e470d0a1a0a");
+ const install=await manifest.json();
+ expect(install).toMatchObject({display:"standalone",theme_color:"#101225",start_url:"/",scope:"/"});
+ const icons=[["/apple-touch-icon.png",180,null],["/icon-192.png",192,"any"],
+  ["/icon-512.png",512,"any"],["/icon-maskable.png",512,"maskable"]] as const;
+ for(const [src,size,purpose] of icons){
+  if(purpose)expect(install.icons).toContainEqual({src,sizes:`${size}x${size}`,type:"image/png",purpose});
+  const response=await request.get(src);
+  expect(response.ok()).toBeTruthy();
+  const bytes=await response.body();
+  expect(bytes.subarray(0,8).toString("hex")).toBe("89504e470d0a1a0a");
+  expect([bytes.readUInt32BE(16),bytes.readUInt32BE(20)]).toEqual([size,size]);
+ }
  const appIcon=await request.get("/icon.svg");
  expect(appIcon.ok()).toBeTruthy();
  expect(await appIcon.text()).toContain("data:image/webp;base64,");
@@ -895,10 +897,11 @@ test("PWA manifest, service worker and explicit offline shell",async({page,reque
  expect(await worker.text()).toContain('url.pathname.startsWith("/api/")');
  // A refreshed shell must evict the old cache-first portrait entries; the
  // original 48 Legends retain their URL paths across this release.
- expect(await worker.text()).toContain('ppw-static-shell-v10');
+ expect(await worker.text()).toContain('ppw-static-shell-v11');
+ for(const [src] of icons)expect(await worker.text()).toContain('"'+src+'"');
  for(const path of ["ppw-showcase-hero.webp","ppw-showcase-header.webp",
   "ppw-showcase-badge.webp","news-official.webp","news-dirt.webp",
-  "award-match.webp","award-angle.webp",
+  "award-match.webp","award-angle.webp","arena-pulse/weekly-match.webp","arena-pulse/weekly-angle.webp",
   "ppw-intro-stage.webp","news-official-crisp.webp","news-dirt-crisp.webp"]){
   expect(await worker.text()).toContain('"/branding/'+path+'"');
   const image=await request.get("/branding/"+path);
@@ -916,6 +919,7 @@ test("PWA manifest, service worker and explicit offline shell",async({page,reque
  expect(await offline.text()).toContain("Bookings, results and contracts are not available offline");
  await page.goto("/");
  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href","/manifest.webmanifest");
+ await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href","/apple-touch-icon.png");
 });
 
 test("small iPhones have four direct links and More at the bottom",async({page})=>{
@@ -1076,7 +1080,7 @@ test("Backstage phone inbox stays visible without seeded personas; local filters
  await expect(page.getByRole("heading",{name:"Messages"})).toBeVisible();
  await expect(page.locator(".ppw-messenger.ppw-messenger-inbox")).toHaveCount(1);
  await expect(page.locator("#account")).toBeHidden();
- await expect(page.locator(".ppw-bottom-navigation")).toBeHidden();
+ await expect(page.locator(".ppw-bottom-navigation")).toBeVisible();
  await expect(page.getByRole("button",{name:"Leave Backstage"})).toBeVisible();
  await expect(page.getByRole("navigation",{name:"Backstage inbox views"})).toBeVisible();
  await expect(page.getByRole("button",{name:"People",exact:true})).toBeVisible();
@@ -1146,7 +1150,7 @@ test("Backstage messages read and archive in place without fetching the entire i
  await expect(page.getByLabel("Conversation with Ada Stone")).toBeVisible();
  expect(methods.filter(m=>m==="backstage").length).toBe(initial+1);
  await expect.poll(()=>methods.filter(m=>m==="markBackstageRead").length).toBe(1);
- await expect(page.locator(".ppw-persona-chat .ppw-backstage-date")).toContainText(["Y1 · W5"]);
+ await expect(page.locator(".ppw-persona-chat .ppw-backstage-date")).toContainText(["Y1 W5"]);
  await page.getByRole("button",{name:"Back to messages"}).click();
  await expect(page.locator(".ppw-pulse-inbox-status")).toContainText("1 conversation");
  await expect(page.locator(".ppw-backstage-unread-dot")).toHaveCount(0);

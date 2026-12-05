@@ -118,7 +118,7 @@ export function mountAchievementDesk(root:HTMLElement,port:TrophyRoomPort){
    const tab=button(item.label,()=>{filter=item.key;render();},"ppw-trophy-filter");
    tab.setAttribute("aria-pressed",String(filter===item.key));bar.append(tab);
   }
-  const categories=el("div","hi-tabs");categories.setAttribute("role","group");categories.setAttribute("aria-label","Achievement category");
+  const categories=el("div","hi-tabs ppw-trophy-categories");categories.setAttribute("role","group");categories.setAttribute("aria-label","Achievement category");
   for(const [key,label] of [["ALL","All categories"],...Object.entries(PROMOTER_ACHIEVEMENT_CATEGORIES).map(([k,v])=>[k,v.label])]){
    const b=button(label!,()=>{category=key as typeof category;render();});b.setAttribute("aria-pressed",String(key===category));categories.append(b);
   }

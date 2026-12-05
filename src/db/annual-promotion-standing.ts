@@ -85,7 +85,7 @@ export async function evaluateYearEndPromotionStandings(
   LEFT JOIN LATERAL (
    SELECT count(DISTINCT c.person_id)::integer AS roster_count
    FROM ppw_contracts c JOIN ppw_people person ON person.world_id=c.world_id
-     AND person.person_id=c.person_id AND person.status<>'RETIRED'
+     AND person.person_id=c.person_id AND person.status<>'RETIRED' AND NOT person.manager_only
    WHERE c.world_id=p.world_id AND c.promotion_id=p.promotion_id
     AND c.status='SIGNED' AND c.start_week_index<=($2-1)*52+51
     AND c.expires_week_index>=($2-1)*52+51
@@ -102,7 +102,7 @@ export async function evaluateYearEndPromotionStandings(
     AND resolution.resolved_week_index BETWEEN ($2-1)*52 AND ($2-1)*52+51
     AND EXISTS(SELECT 1 FROM ppw_contracts c
      JOIN ppw_people person ON person.world_id=c.world_id
-      AND person.person_id=c.person_id AND person.status<>'RETIRED'
+      AND person.person_id=c.person_id AND person.status<>'RETIRED' AND NOT person.manager_only
      WHERE c.world_id=p.world_id AND c.promotion_id=p.promotion_id
       AND c.person_id=use.person_id AND c.status='SIGNED'
       AND c.start_week_index<=($2-1)*52+51

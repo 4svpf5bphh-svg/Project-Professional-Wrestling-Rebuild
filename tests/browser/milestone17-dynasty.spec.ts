@@ -193,6 +193,18 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
     await expect(page.locator(".ppw-legacy-champion .ppw-belt-champion-well")).toBeVisible();
     await capture(page,"dynasty-championships",page.getByRole("heading",{name:"Interim championship",exact:true}));
    }
+   if(week===7){
+    // The unification article is intentionally withheld until its owner's
+    // certified show is deliberately revealed. Use the actual archive flow,
+    // not a localStorage shortcut or a relaxed championship assertion.
+    await go("results");
+    const show=page.getByRole("button",{name:/Ascension.*Read ringside report/i}).first();
+    await expect(show).toContainText("Y1 W7");
+    await expect(show.locator(".ppw-archive-score")).toHaveCount(0);
+    await show.click();
+    await page.getByRole("button",{name:"View full show",exact:true}).click();
+    await expect(page.getByRole("button",{name:"After the Bell",exact:true})).toBeVisible();
+   }
    if(week===6){
     expect(await championship()).toMatchObject({holderName:"Samoa Joe",interim:{defenses:1}});
     await go("championships");
@@ -220,13 +232,15 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   expect(era.era.current.name).toBeTruthy();
   await go("industry");
   await expect(page.locator(".ppw-v22-period")).toHaveText("Season 1 · Week 9");
-  await page.getByText("Industry era · "+era.era.current.name,{exact:true}).click();
+  await expect(page.locator(".ppw-industry-era").getByRole("heading",{name:era.era.current.name,exact:true})).toBeVisible();
   await capture(page,"dynasty-industry");
   await go("tournaments");
   await expect(page.getByRole("heading",{name:"The Road to the Final"})).toBeVisible();
   await capture(page,"pc5-tournaments",page.locator(".ppw-title-hero"));
   await go("records");
-  await page.getByRole("button",{name:"Rivalry Ledger",exact:true}).click();
+  await page.getByRole("button",{name:/^Record scope ·/}).click();
+  await page.getByRole("dialog",{name:"Record scope",exact:true}).getByRole("button",{name:"Rivalry Ledger",exact:true}).click();
+  await expect(page).toHaveURL(/#\/records\/rivalry$/);
   await page.getByRole("button",{name:/^Rival promotion ·/}).click();
   const rivalDialog=page.getByRole("dialog",{name:"Rival promotion",exact:true});
   await rivalDialog.getByRole("button",{name:"Atlas Wrestling",exact:true}).click();
@@ -246,10 +260,13 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   await expect(specialIssue.locator("..").locator(".ppw-legacy-thumb")).toHaveAttribute("src",/news-title-news\.webp$/);
   await capture(page,"pc5-editorial",specialIssue);
   await go("world-moments");
-  await page.getByRole("button",{name:"Classic Match Vault",exact:true}).click();
-  await expect(page.getByRole("button",{name:"Classic Match Vault",exact:true})).toHaveAttribute("aria-pressed","true");
+  await page.getByRole("button",{name:/^Moment type ·/}).click();
+  await page.getByRole("dialog",{name:"Moment type",exact:true}).getByRole("button",{name:"Classic Match Vault",exact:true}).click();
+  const classics=page.getByRole("button",{name:"Moment type · Classic Match Vault",exact:true});
+  await expect(classics).toBeFocused();
   await expect(page.getByText("Opening the Classic Match Vault…")).toHaveCount(0);
-  await capture(page,"pc5-classic-vault",page.getByRole("button",{name:"Classic Match Vault",exact:true}));
+  await expect(page.getByRole("button",{name:"Retry the vault",exact:true})).toHaveCount(0);
+  await capture(page,"pc5-classic-vault",classics);
 
   // Replay an earned year-end offer with the same signed manager and session.
   await withWorldTransaction(db.pool,async tx=>{

@@ -235,19 +235,36 @@ html[data-ppw-screen=backstage] body{background:#0b1724!important}
 }
 
 #game .ppw-home[data-office].v22-home .ppw-weekly-recap { margin:0 0 10px; padding:8px 12px; }
-.ppw-weekly-recap header,.ppw-weekly-recap footer { display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; }
-.ppw-weekly-recap header .label,.ppw-weekly-recap footer span { flex:1; }
-.ppw-weekly-recap button { min-height:44px; padding:0 7px; color:var(--cyan); font-size:13px; background:none; }
-.ppw-weekly-recap button:disabled { opacity:.55; }
-.ppw-weekly-recap button:focus-visible { outline:2px solid var(--gold); outline-offset:1px; border-radius:5px; }
-.ppw-weekly-recap .ppw-recap-body { border-top:1px solid #3c6078; touch-action:pan-y; }
-.ppw-weekly-recap article h3 { margin:10px 0 5px; font-size:17px; }
-.ppw-weekly-recap article p { margin:4px 0; color:#c9dce8; font-size:13px; overflow-wrap:anywhere; }
-.ppw-recap-show { border-bottom:1px solid #3c6078; padding:8px 0 2px; }
-.ppw-recap-show h4 { margin:0; color:#f2f8fc; font-size:15px; overflow-wrap:anywhere; }
-.ppw-weekly-recap .ppw-recap-show button { padding-inline:0; }
-.ppw-weekly-recap .ppw-recap-action { margin-top:8px; padding:0 12px; }
-.ppw-weekly-recap footer { justify-content:space-between; text-align:center; font-size:12px; }
+.ppw-weekly-recap header,.ppw-weekly-recap footer{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px}
+.ppw-weekly-recap header .label,.ppw-weekly-recap footer span{flex:1}
+#game .ppw-home[data-office].v22-home .ppw-weekly-recap button{min-height:44px;padding:6px 10px;font-size:12px;line-height:1.3}
+#game .ppw-home[data-office].v22-home .ppw-weekly-recap button:not([data-ppw-action]){background:#182e42;border:1px solid #52738b;color:#e8f6ff;border-radius:9px}
+#game .ppw-home[data-office].v22-home .ppw-weekly-recap button:disabled{color:#a8b9c7;border-color:#355069}
+#game .ppw-home[data-office].v22-home .ppw-weekly-recap button[data-ppw-action=primary]{
+ color:var(--ppw-action-primary-ink);font-weight:800;border:1px solid var(--ppw-action-primary);
+}
+.ppw-weekly-recap .ppw-recap-body{margin-block-start:7px;touch-action:pan-y}
+.ppw-recap-cards{display:grid;grid-template-columns:minmax(0,1fr);margin-block-end:7px}
+.ppw-recap-card{grid-area:1/1;display:grid;align-content:start;gap:7px;min-width:0;max-block-size:250px;overflow:auto;
+ padding:11px;border:1px solid #41617a;border-inline-start:3px solid var(--recap-accent,#8ee3f0);
+ border-radius:12px;background:#112638}
+.ppw-recap-card[aria-hidden=true]{visibility:hidden}
+.ppw-recap-card[data-recap-icon=coin]{--recap-accent:#f0d08f}
+.ppw-recap-card[data-recap-icon=crown]{--recap-accent:#f2ad8c}
+.ppw-recap-card[data-recap-icon=chat]{--recap-accent:#a3c4f3}
+.ppw-recap-card[data-recap-icon=calendar]{--recap-accent:#a1dfbc}
+.ppw-weekly-recap article h3{display:flex;align-items:center;gap:7px;margin:0;color:var(--recap-accent,#8ee3f0);font-size:16px}
+.ppw-recap-card h3 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5}
+.ppw-weekly-recap article p{margin:0;color:#d0e2ed;font-size:13px;overflow-wrap:anywhere}
+.ppw-recap-show{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 7px;padding:7px 0 1px;border-top:1px solid #3c6078}
+.ppw-recap-show>p,.ppw-recap-show>h4{grid-column:1}
+.ppw-recap-show>button{grid-area:1/2/4/3;align-self:center}
+.ppw-recap-show h4{margin:0;color:#f2f8fc;font-size:15px;overflow-wrap:anywhere}
+.ppw-recap-amounts{grid-column:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.ppw-recap-amounts dt{font-size:11px;color:#c0d4e1}
+.ppw-recap-amounts dd{margin:0;color:#ffe1a1;font-weight:800}
+.ppw-weekly-recap .ppw-recap-action,.ppw-recap-show button{justify-self:start}
+.ppw-weekly-recap footer{justify-content:space-between;text-align:center;font-size:12px}
 .ppw-home-show-updates>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;color:#a9e2ed;cursor:pointer;font-weight:700}
 .ppw-home-show-updates>summary::before{content:"+";color:#ebca87}
 .ppw-home-show-updates[open]>summary::before{content:"−"}

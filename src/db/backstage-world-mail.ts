@@ -18,11 +18,13 @@ import {PARTNER_MEDIATION_CANDIDATES_SQL} from "./backstage-partner-replies.js";
 import {COMMERCIAL_COMPANIES} from "../domain/commercial-offers.js";
 import {validStoryFollowUpChoice,type StoryFollowUpChoice}
  from "../domain/programme-story-follow-up.js";
-import type {BackstageCurveballKind,BackstageCurveballStatus,BackstageCurveballResponse} from "../domain/backstage-curveballs.js";
+import type {BackstageCurveballKind,BackstageCurveballStatus,BackstageCurveballResponse,
+ BackstageCurveballReaction} from "../domain/backstage-curveballs.js";
 export type WorldMailKind="NETWORK"|"STAFF"|"SCOUT"|"FREE_AGENT"|"LOCKER_ROOM"|"CURVEBALL";
 export type WorldMailAction="COMMERCIALS"|"CONTRACTS"|"PROGRAMMES"|"STAFF"|"MARKET";
 export interface WorldMail{
  id:string;kind:WorldMailKind;sender:string;subject:string;body:string;
+ senderStaffId?:string;
  action:WorldMailAction;createdWeekIndex:number;read:boolean;
  canRespond?:boolean;contentConcern?:boolean;storyChapter?:boolean;adviceProgrammeId?:string;
  storyProgrammeId?:string;storySource?:{
@@ -48,7 +50,8 @@ export interface WorldMail{
  targetPersonId?:string;
  curveball?:{kind:BackstageCurveballKind;status:BackstageCurveballStatus;
   dueWeekIndex:number;canRespond:boolean;fineAmount?:number;fineSettledAmount?:number|null;
-  offeredAmount?:number;response?:BackstageCurveballResponse|null};
+  offeredAmount?:number;response?:BackstageCurveballResponse|null;termsVersion?:2;disciplineRepeats?:number;
+  mediation?:{personId:string;conversationId:string};reaction?:BackstageCurveballReaction};
 }
 interface MailRow extends Record<string,unknown>{
  id:string;kind:WorldMailKind;sender_key:string;subject:string;
@@ -57,6 +60,9 @@ interface MailRow extends Record<string,unknown>{
  curveball_kind?:BackstageCurveballKind|null;curveball_status?:BackstageCurveballStatus|null;
  curveball_due?:number|null;curveball_open?:boolean|null;curveball_fine?:number|null;curveball_fine_settled?:number|null;
  curveball_offer?:number|null;curveball_response?:BackstageCurveballResponse|null;
+ curveball_terms_version?:number|null;curveball_discipline_repeats?:number|null;
+ curveball_mediation_person?:string|null;curveball_mediation_request?:string|null;
+ curveball_reaction?:BackstageCurveballReaction|null;
  story_chapter?:boolean;story_programme_id?:string|null;
  story_show_id?:string|null;story_slot_id?:string|null;
  story_week_index?:number|null;story_crowd_response?:number|null;
@@ -644,7 +650,7 @@ WITH owner AS MATERIALIZED (
    WHEN 'SPONSOR_CONFLICT' THEN 'The last TV show drew a cool response. Your sponsor will pay for a stronger follow-up spot.'
    WHEN 'AVAILABILITY' THEN person.name||' is recovering from the injury recorded on the last show.'
    WHEN 'TRAVEL' THEN 'In-game incident: '||person.name||' cannot return from the away event in time for this booking week. Plan a replacement. Expected back next week.'
-   WHEN 'WELLNESS' THEN 'A wellness policy review has concluded. '||person.name||' has failed to meet the promotion’s wellness standards. Choose a one-week suspension with pay or a fine of USD '||c.fine_amount||'.'
+   WHEN 'WELLNESS' THEN 'In-game policy incident for '||person.name||'. Review the private disciplinary options for this booking week.'
    WHEN 'MEDIA_APPEARANCE' THEN 'A local television production wants '||person.name||' for a shoot during this booking week. You can release them for the shoot, offer an interview on your own TV show, or keep the schedule as booked.'
    WHEN 'TAG_BREAKOUT' THEN person.name||' and '||partner.name||' delivered a standout certified tag performance. Give them another outing?'
    WHEN 'MIC_BREAKOUT' THEN person.name||' connected strongly in the last certified promo or interview. Build on that character moment?'
@@ -703,6 +709,9 @@ SELECT c.id,c.kind,c.sender_key,c.subject,c.body,c.action,
  CASE WHEN curveball.kind IN ('TRAVEL','WELLNESS','MEDIA_APPEARANCE') THEN curveball.opened_week_index ELSE curveball.due_week_index END AS curveball_due,
  curveball.fine_amount AS curveball_fine,curveball.fine_settled_amount AS curveball_fine_settled,
  curveball.offered_amount AS curveball_offer,curveball.response AS curveball_response,
+ curveball.terms_version AS curveball_terms_version,curveball.discipline_repeats AS curveball_discipline_repeats,
+ mediation.person_id AS curveball_mediation_person,mediation.request_id AS curveball_mediation_request,
+ curveball.reaction_reason AS curveball_reaction,
  (curveball.status='PENDING' AND curveball.now<=CASE WHEN curveball.kind IN ('TRAVEL','WELLNESS','MEDIA_APPEARANCE') THEN curveball.opened_week_index ELSE curveball.due_week_index END AND curveball.booking_open) AS curveball_open,
  advice.programme_id AS advice_programme_id,
  (receipt.attention_id IS NOT NULL) AS read,
@@ -776,6 +785,15 @@ SELECT c.id,c.kind,c.sender_key,c.subject,c.body,c.action,
  ))) AS can_reply
 FROM candidate c
 LEFT JOIN curveball_window curveball ON c.kind='CURVEBALL' AND curveball.curveball_id=c.id
+LEFT JOIN LATERAL (
+ SELECT request.person_id,request.request_id FROM ppw_backstage_requests request
+ WHERE curveball.kind='TENSION' AND curveball.status='PENDING' AND request.world_id=$1
+  AND request.promotion_id=$2 AND request.kind='PARTNERSHIP' AND request.status='PENDING'
+  AND request.person_id IN (curveball.person_id,curveball.partner_id)
+  AND request.related_person_id IN (curveball.person_id,curveball.partner_id)
+  AND request.related_person_id<>request.person_id
+ ORDER BY request.created_week_index DESC,request.request_id LIMIT 1
+) mediation ON true
 LEFT JOIN ppw_backstage_network_replies reply ON reply.world_id=$1
  AND reply.promotion_id=$2 AND reply.mail_id=c.id
 LEFT JOIN ppw_backstage_staff_replies staff_reply ON staff_reply.world_id=$1
@@ -886,13 +904,22 @@ function decode(rows:readonly MailRow[]):WorldMail[]{
    sender:r.kind==="CURVEBALL"?r.sender_name??"Front Office":
     r.kind==="FREE_AGENT"||r.kind==="LOCKER_ROOM"?r.sender_name!:
     network??catalogue.get(r.sender_key)??(r.kind==="NETWORK"?"Your broadcaster":"Staff Office"),
+   ...(r.kind==="STAFF"||r.kind==="SCOUT"?{senderStaffId:r.sender_key}:{}),
    subject:r.subject,body:r.kind==="STAFF"&&staffProfiles.has(r.sender_key)?
     staffAlertVoice(staffProfiles.get(r.sender_key)!,r.subject,r.body):r.body,
    action:r.action,
    createdWeekIndex:r.created_week_index,read:r.read===true,
    ...(r.curveball_kind&&r.curveball_status&&r.curveball_due!=null?{curveball:{
     kind:r.curveball_kind,status:r.curveball_status,dueWeekIndex:r.curveball_due,
-    canRespond:r.curveball_open===true,...(r.curveball_kind==="WELLNESS"?{fineAmount:r.curveball_fine??0,fineSettledAmount:r.curveball_fine_settled??null}:{}),
+    canRespond:r.curveball_open===true,...(r.curveball_kind==="WELLNESS"?{
+     ...(r.curveball_fine!=null?{fineAmount:r.curveball_fine}:{}),
+     fineSettledAmount:r.curveball_fine_settled??null,
+     ...(r.curveball_terms_version===2?{disciplineRepeats:r.curveball_discipline_repeats??0}:{}),
+    }:{}),
+    ...(r.curveball_terms_version===2?{termsVersion:2 as const}:{}),
+    ...(r.curveball_mediation_person&&r.curveball_mediation_request?{mediation:{
+     personId:r.curveball_mediation_person,conversationId:r.curveball_mediation_request}}:{}),
+    ...(r.curveball_reaction?{reaction:r.curveball_reaction}:{}),
     ...(r.curveball_offer!=null?{offeredAmount:r.curveball_offer}:{}),
     ...(r.curveball_response?{response:r.curveball_response}:{})}}:{}),
    ...(r.advice_programme_id?{adviceProgrammeId:r.advice_programme_id}:{}),

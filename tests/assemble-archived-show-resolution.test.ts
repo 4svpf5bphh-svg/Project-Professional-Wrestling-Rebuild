@@ -66,16 +66,43 @@ test("certification uses known alignment and dirty-finish modifiers exactly once
  assert.equal(run(2).crowdResponse,83);
 });
 
-test("certified stars reward a brisk excellent match and penalise a cold overrun without changing the finish",()=>{
+function rateSingles({executionQuality,actualLengthMinutes,crowdResponse,
+ intent="COMPETITIVE",earnedBuildHeat=0,prestige=0}:{
+ executionQuality:number;actualLengthMinutes:number;crowdResponse:number;
+ intent?:string;earnedBuildHeat?:number;prestige?:number;
+}){
  const base=projection.projections[0]!;
- const rate=(executionQuality:number,actualLengthMinutes:number,crowdResponse:number)=>{
-  const bout={...base,score:{executionQuality,actualLengthMinutes},
-   interferencePreview:{...base.interferencePreview,crowdResponse}};
-  return assembleArchivedShowResolution({...projection,projections:[bout]} as never,[],"ratings");
- };
- const sprint=rate(96,8,80),overrun=rate(96,51,48),lessSkilled=rate(79,8,80);
- assert.ok(sprint.ratings.get("m")!>=4.75);
+ const bout={...base,score:{executionQuality,actualLengthMinutes},
+  interferencePreview:{...base.interferencePreview,crowdResponse}};
+ return assembleArchivedShowResolution({...projection,projections:[bout],
+  ratingContext:[{intent,earnedBuildHeat,prestige}]} as never,[],"ratings");
+}
+
+test("certified stars reward brisk work and penalise a cold overrun without changing the finish",()=>{
+ const sprint=rateSingles({executionQuality:96,actualLengthMinutes:8,crowdResponse:80});
+ const overrun=rateSingles({executionQuality:96,actualLengthMinutes:51,crowdResponse:48});
+ const lessSkilled=rateSingles({executionQuality:79,actualLengthMinutes:8,crowdResponse:80});
+ const squash=rateSingles({executionQuality:72,actualLengthMinutes:4,crowdResponse:69,intent:"DOMINANT"});
+ assert.ok(sprint.ratings.get("m")!>=4.25);
  assert.ok(sprint.ratings.get("m")!>overrun.ratings.get("m")!);
  assert.ok(overrun.ratings.get("m")!>lessSkilled.ratings.get("m")!);
+ assert.equal(squash.ratings.get("m"),3.5);
  assert.equal(sprint.receipt.matches[0]!.actualFinish,overrun.receipt.matches[0]!.actualFinish);
+});
+
+test("reported elite execution can stand without five stars, and authentic TV classics still earn five",()=>{
+ const opener={executionQuality:98.8,actualLengthMinutes:11,crowdResponse:80};
+ const main={executionQuality:100,actualLengthMinutes:18,crowdResponse:82};
+ const stars=(input:Parameters<typeof rateSingles>[0])=>rateSingles(input).ratings.get("m");
+ assert.equal(stars(opener),4.5);
+ assert.equal(stars(main),4.75);
+ assert.equal(stars({...main,earnedBuildHeat:82,prestige:82}),5);
+ assert.equal(stars({...main,prestige:100}),4.75);
+ assert.equal(stars({...main,earnedBuildHeat:65,prestige:82}),4.75);
+ assert.equal(stars({...main,earnedBuildHeat:100,prestige:100,crowdResponse:65}),4.5);
+ assert.equal(stars({...opener,actualLengthMinutes:7,crowdResponse:95,intent:"SHOWCASE"}),5);
+ assert.ok(stars({...main,actualLengthMinutes:58,earnedBuildHeat:82,prestige:82})!<5);
+ const atLimit=rateSingles({...main,actualLengthMinutes:30,earnedBuildHeat:82,prestige:82});
+ assert.ok(atLimit.rateMatch(0,48)<atLimit.ratings.get("m")!);
+ assert.equal(rateSingles(main).receipt.matches[0]!.crowdResponse,main.crowdResponse);
 });

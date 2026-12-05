@@ -1,3 +1,5 @@
+import {worldStaff,type StaffRole} from "../domain/world-staff.js";
+import {staffAlumnusSql} from "../domain/alumni-staff-catalog.js";
 import {careerAmbitionNotes,wrestlerCareerAmbition,wrestlerPersonality,wrestlerTraits,
  wrestlerTraitLabels} from "../domain/wrestler-personality.js";
 import {plannedPromiseBookingSql,promisedTitleFocusSql,titlePromiseTargetSql} from "./backstage-promise-sql.js";
@@ -10,7 +12,7 @@ import {weekDateRangeSql} from "./week-date-sql.js";
  * wrestler's negotiated PPW career history.
  */
 import {withSqlClient} from "./postgres.js";
-import {readWorldMail} from "./backstage-world-mail.js";
+import {readWorldMail,type WorldMail} from "./backstage-world-mail.js";
 import type {TransactionPool} from "./transaction.js";
 import type {BackstageDecision,BackstageKind} from "../domain/backstage-conversations.js";
 import type {BackstageManagementContext} from "../domain/backstage-management-context.js";
@@ -23,30 +25,50 @@ export interface PersonaScope{
 export async function readPortablePersonaWorkspace(pool:TransactionPool,s:PersonaScope){
  return withSqlClient(pool,async tx=>{
   const owns=await tx.query<{year:number;week:number;revision:string|number;
-   booking_open:boolean}>([
+   booking_open:boolean;seed:string;
+   staff_contacts:{staffId:string;role:StaffRole;name:string|null;legacy:boolean}[]}>([
    "SELECT w.year,w.week,w.revision,(w.phase='OPEN' AND",
-   "w.next_lock_at>clock_timestamp()) AS booking_open",
+   "w.next_lock_at>clock_timestamp()) AS booking_open,w.seed::text AS seed,",
+   `CASE WHEN $4::boolean THEN COALESCE((SELECT jsonb_agg(jsonb_build_object(
+    'staffId',e.staff_id,'role',e.role,'name',coalesce(alias.alias,
+     ${staffAlumnusSql("e")}->>'name'),'legacy',legacy.staff_id IS NOT NULL) ORDER BY e.role)
+    FROM ppw_staff_employments e
+    LEFT JOIN ppw_staff_legacy_identities legacy ON legacy.world_id=e.world_id AND legacy.staff_id=e.staff_id
+    LEFT JOIN ppw_kp_staff_aliases alias ON alias.world_id=e.world_id AND alias.promotion_id=e.promotion_id
+     AND alias.staff_id=e.staff_id AND alias.player_id=$3
+    WHERE e.world_id=w.world_id AND e.promotion_id=$2 AND e.status='ACTIVE'
+     AND (w.year-1)*52+w.week-1 BETWEEN e.start_week_index AND e.expires_week_index
+   ),'[]'::jsonb) ELSE '[]'::jsonb END AS staff_contacts`,
    "FROM ppw_worlds w JOIN ppw_promotion_controls c ON c.world_id=w.world_id",
    "JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id",
    "JOIN ppw_promotions p ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id",
    "WHERE w.world_id=$1 AND c.promotion_id=$2 AND c.player_id=$3",
    "AND c.active AND m.status='ACTIVE' AND p.lifecycle='ACTIVE'"
-  ].join(" "),[s.worldId,s.promotionId,s.playerId]);
+  ].join(" "),[s.worldId,s.promotionId,s.playerId,s.inboxOnly===true]);
   if(owns.length!==1)throw new Error("Portable identity access denied");
   const now=(owns[0]!.year-1)*52+owns[0]!.week-1;
   // Company mail is a bounded inbox-only read. Opening a specific wrestler
   // should not repeat it or inflate the existing private-thread SQL budget.
   const worldMessages=s.inboxOnly?await readWorldMail(tx,s):[];
-  const mailPayload=worldMessages.length?{worldMessages}:{};
+  const staff=owns[0]!.staff_contacts;
+  const staffNames=staff.length?new Map(worldStaff(owns[0]!.seed,
+   staff.filter(entry=>entry.legacy).map(entry=>entry.staffId)).map(entry=>[entry.staffId,entry.name])):null;
+  const staffContacts=staff.flatMap(entry=>{
+   const name=entry.name??staffNames?.get(entry.staffId);
+   return name?[{staffId:entry.staffId,role:entry.role,name}]:[];
+  });
+  const mailPayload:{worldMessages?:WorldMail[];staffContacts?:typeof staffContacts}=
+   s.inboxOnly?{worldMessages,staffContacts}:{};
   // One bounded roster read: currently signed wrestlers and a private,
   // read-only history for the latest 50 departed conversation contacts.
   const roster=await tx.query<{person_id:string;name:string;
    portable_gimmick_id:string|null;morale:number|null;
    momentum:number|null;career_stage:string|null;status:string;
-   fatigue:number|null;recognition:number|null;is_current:boolean}>([
+   fatigue:number|null;recognition:number|null;contact_type:"ROSTER"|"MANAGER"|"FORMER"}>([
    "WITH current_roster AS (",
    "SELECT DISTINCT p.person_id,p.name,p.portable_gimmick_id,p.morale,",
-   "p.momentum,p.career_stage,p.status,p.fatigue,p.recognition,true AS is_current",
+   "p.momentum,p.career_stage,p.status,p.fatigue,p.recognition,",
+   "CASE WHEN p.manager_only THEN 'MANAGER' ELSE 'ROSTER' END AS contact_type,true AS is_current",
    "FROM ppw_people p JOIN ppw_contracts c",
    "ON c.world_id=p.world_id AND c.person_id=p.person_id",
    // An injured signed wrestler is still on the manager's roster and must
@@ -64,11 +86,11 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    "GROUP BY r.person_id ORDER BY last_contact DESC,r.person_id LIMIT 51",
    "), former_roster AS (",
    "SELECT p.person_id,p.name,p.portable_gimmick_id,p.morale,p.momentum,",
-   "p.career_stage,p.status,p.fatigue,p.recognition,false AS is_current FROM former_ids old JOIN ppw_people p",
+   "p.career_stage,p.status,p.fatigue,p.recognition,'FORMER' AS contact_type,false AS is_current FROM former_ids old JOIN ppw_people p",
    "ON p.world_id=$1 AND p.person_id=old.person_id",
    "), combined AS (SELECT * FROM current_roster UNION ALL",
    "SELECT * FROM former_roster)",
-   "SELECT person_id,name,portable_gimmick_id,morale,momentum,career_stage,status,fatigue,recognition,is_current",
+   "SELECT person_id,name,portable_gimmick_id,morale,momentum,career_stage,status,fatigue,recognition,contact_type",
    "FROM combined ORDER BY is_current DESC,name,person_id LIMIT 552"
   ].join(" "),[s.worldId,s.promotionId,now]);
   if(roster.length>550)throw new Error("Too many Backstage contacts");
@@ -117,7 +139,8 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
     archived:incomingById.get(x.person_id)!.last_activity_week_index<=
      incomingById.get(x.person_id)!.archived_through_week_index,
    }:null,
-   isCurrent:x.is_current,morale:x.morale,momentum:x.momentum,
+   isCurrent:x.contact_type!=="FORMER",morale:x.morale,momentum:x.momentum,
+   ...(x.contact_type==="MANAGER"?{managerOnly:true}:{}),
    careerStage:x.career_stage,status:x.status,fatigue:x.fatigue,
    lastMessage:latestByPerson.get(x.person_id)??null}));
   if(!selected)return {roster:listed,...mailPayload,personId:null,
@@ -126,6 +149,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    worldWeek:owns[0]!.week,worldRevision:Number(owns[0]!.revision),
    canEdit:false,nextPitchWeek:0};
   const wrestler=roster.find(x=>x.person_id===selected)!;
+  const currentContact=wrestler.contact_type!=="FORMER";
   const [current]=await tx.query<{persona:unknown;revision:number|null;
    introduced_week_index:number|null;negotiated:boolean|null;reception:number|null;
    presented_weeks:number;average_crowd:number|null;
@@ -185,7 +209,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
     ) weekly
    ) exposure
    WHERE person.world_id=$1 AND person.person_id=$3`,
-  [s.worldId,s.promotionId,selected,now,roster.filter(person=>person.is_current).map(person=>person.person_id),wrestler.is_current]);
+  [s.worldId,s.promotionId,selected,now,roster.filter(person=>person.contact_type!=="FORMER").map(person=>person.person_id),currentContact]);
   if(!current)throw new Error("Missing wrestler identity projection");
   const persona=current.revision!==null?
    validatePortablePersona(current.persona,wrestler.name):
@@ -333,13 +357,13 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    stage:wrestler.career_stage,recognition:wrestler.recognition,fatigue:wrestler.fatigue,
   });
   return {roster:listed,...mailPayload,personId:selected,personName:wrestler.name,
-   gimmickLab:wrestler.is_current?{
+   gimmickLab:currentContact?{
     freshness:gimmickFreshness({currentWeek:now,introducedWeek:current.negotiated?current.introduced_week_index:null,
      presentations:current.presented_weeks,averageCrowd:current.average_crowd}),
     reception:current.reception,presentedWeeks:current.presented_weeks,
     averageCrowd:current.average_crowd,lastLaunch:current.last_launch,
    }:undefined,
-   backstageProfile:wrestler.is_current?{
+   backstageProfile:currentContact?{
     traits:traits.map(trait=>wrestlerTraitLabels[trait]),
     ambition:ambition?careerAmbitionNotes[ambition]:null,
     circle:current.circle.map(person=>({personId:person.person_id,
@@ -393,7 +417,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    })),recentRequests,archetypes:reference.archetypes,
    documentedAlternates:reference.documentedAlternates,
    worldYear:owns[0]!.year,worldWeek:owns[0]!.week,worldRevision:Number(owns[0]!.revision),
-   canEdit:owns[0]!.booking_open&&wrestler.is_current,
+   canEdit:owns[0]!.booking_open&&currentContact,
    nextPitchWeek:recentRequests.length?recentRequests[0]!.submitted_week_index+12:0};
  });
 }

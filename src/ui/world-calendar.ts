@@ -1,4 +1,5 @@
 import "./world-calendar.css";
+import type {AnnualPosterAttachment,AnnualPosterEdition} from "../domain/custom-ppv-poster.js";
 import {openPpvPosterEditor,type PosterEditReply,type PosterMutation} from "./custom-ppv-poster.js";
 import {confirmAction} from "./confirm-action.js";
 import {eventDesign} from "./broadcast-identity.js";
@@ -26,7 +27,7 @@ export interface CalendarPort{
  customPosterUploads?:boolean;canEdit:boolean;eventPosterStyle?:string|null;broadcastPackage?:string|null;series:ShowSeries[];
  broadcastSlot?:{offerCode:string;networkName:string;day:number;hour:number;
   startWeekIndex:number;endWeekIndex:number}|null;
- bookings?:CalendarBooking[];premiumEditions?:PremiumCalendarEdition[];
+ bookings?:CalendarBooking[];premiumEditions?:PremiumCalendarEdition[];annualPosters?:AnnualPosterAttachment[];
  annual?:{tier:StandingTier;policyStartYear?:number;policy:PremiumPolicy;years:{
   year:number;confirmed:boolean;events:AnnualPremiumEvent[];
   suggested:AnnualPremiumEvent[]}[]};
@@ -429,6 +430,9 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
      item.status==="SUGGESTED"?"Suggested annual date":
      "Scheduled · not yet booked";
     line.append(node("span",description,"ppw-calendar-week-focus-status"));
+    const recurring=data.series.find(show=>show.seriesId===item.seriesId)?.name;
+    if(item.eventType==="MAJOR"&&recurring&&recurring!==item.name)
+     line.append(node("small","Recurring series · "+recurring,"ppw-calendar-week-focus-location"));
     if(item.eventType==="REGULAR"&&data.broadcastSlot&&
      idx>=data.broadcastSlot.startWeekIndex&&idx<=data.broadcastSlot.endWeekIndex){
      const tv=data.broadcastSlot;
@@ -439,7 +443,10 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
     }
     const edition=(data.premiumEditions??[]).find(show=>show.draftId===item.draftId);
     if(edition){
-     const poster=posterButton(edition,inBookingWindow&&data.canEdit&&item.status==="DRAFT");
+     const poster=posterButton(edition,offset>=0&&data.canEdit&&item.status==="DRAFT"&&!edition.certified);
+     if(poster)line.append(poster);
+    }else if(item.eventType==="MAJOR"){
+     const poster=annualPosterButton({year:chosen.year,week:focusWeek,seriesId:item.seriesId},item.name);
      if(poster)line.append(poster);
     }
     if(item.venueName)line.append(node("small",item.venueName,
@@ -468,7 +475,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
   if(yearActiveWeek!==null&&canEdit&&!selectedBooking){
    const picker=node("section","","ppw-calendar-year-picker");
    picker.append(node("strong","YEAR "+chosen.year+" · WEEK "+yearActiveWeek),
-    node("p","Pick an event for this week. Nothing is booked until you confirm."));
+    node("p","Choose a recurring series for this date, then confirm the annual plan. Booking is a separate step."));
    const choices=node("div","","ppw-calendar-year-choices");
    for(const show of series.values()){
     const selected=button(show.name,()=>{
@@ -550,14 +557,16 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
     (activeQuarter??rootSection).append(detail);
    }
   }
-  if(canEdit){
-   rootSection.append(button("Use recommended dates",()=>{
+  if(port.saveAnnual){
+   const actions=node("div","","ppw-calendar-year-actions");
+   actions.append(button("Use recommended dates",()=>{
     yearlyDrafts.set(chosen.year,[...chosen.suggested]);yearActiveWeek=null;
     pendingYear=null;error="";render();
-   },busy));
+   },!canEdit));
    const commit=button(chosen.confirmed?"Save revised year":"Confirm Year "+chosen.year,
-    ()=>void confirmAnnual(),busy);
-   commit.classList.add("ppw-calendar-year-confirm");rootSection.append(commit);
+    ()=>void confirmAnnual(),!canEdit);
+   commit.dataset.ppwAction="primary";
+   actions.append(commit);rootSection.append(actions);
   }
   rootSection.append(node("small",
    "TV follows its actual recurrence. PPV dates and names are saved per World year.",
@@ -603,7 +612,7 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
  function posterButton(edition:PremiumCalendarEdition,editable:boolean){
   const save=port.savePoster,promotionId=data?.promotionId;
   if(!save||!promotionId||(!edition.customPoster&&(!editable||!data?.customPosterUploads)))return null;
-  const trigger=button("PPV poster",()=>openPpvPosterEditor({
+  const trigger=button(edition.customPoster?(editable?"Change poster":"View poster"):"Upload PPV poster",()=>openPpvPosterEditor({
    trigger,mount:root,showId:edition.draftId,showName:edition.showName,
    promotionId,poster:edition.customPoster,editable:editable&&!!data?.customPosterUploads,
    revision:data!.worldRevision,save,
@@ -611,12 +620,46 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
     data!.worldRevision=reply.revision;
     const current=data!.premiumEditions?.find(show=>show.draftId===edition.draftId);
     if(current)current.customPoster=reply.result?.poster??undefined;
+    trigger.textContent=reply.result?.poster?"Change poster":"Upload PPV poster";
    },
    refresh:async()=>{
     data=await port.load();
     const current=data.premiumEditions?.find(show=>show.draftId===edition.draftId);
     return {revision:data.worldRevision,editable:!!data.customPosterUploads&&data.canEdit&&
      current?.status==="DRAFT"&&!current.certified};
+   }
+  }));
+  return trigger;
+ }
+
+ function annualPosterButton(target:AnnualPosterEdition,showName:string){
+  const save=port.savePoster,promotionId=data?.promotionId;
+  if(!save||!promotionId||!data||weekIndex(target.year,target.week)<weekIndex(data.year,data.week))return null;
+  function confirmed(){
+   const plan=data?.annual?.years.find(year=>year.year===target.year&&year.confirmed);
+   return !!plan?.events.some(event=>event.week===target.week&&event.seriesId===target.seriesId);
+  }
+  if(!confirmed())return node("small","Confirm this date in the annual plan to add artwork.","ppw-calendar-week-focus-location");
+  if(!data.customPosterUploads)
+   return node("small","Poster storage is unavailable. The event uses its usual artwork.","ppw-calendar-week-focus-location");
+  const match=(item:AnnualPosterAttachment)=>item.year===target.year&&item.week===target.week&&item.seriesId===target.seriesId;
+  const current=()=>data?.annualPosters?.find(match);
+  const label=()=>current()?(data?.canEdit?"Change poster":"View poster"):"Upload PPV poster";
+  if(!data.canEdit&&!current())return null;
+  const trigger=button(label(),()=>openPpvPosterEditor({
+   trigger,mount:root,showId:current()?.showId??"",showName,promotionId,
+   edition:target,poster:current()?.poster,editable:!!data?.canEdit,revision:data!.worldRevision,save,
+   update:reply=>{
+    data!.worldRevision=reply.revision;
+    const other=(data!.annualPosters??[]).filter(item=>!match(item));
+    const result=reply.result;
+    data!.annualPosters=result?.poster?[...other,{...target,showId:result.showId,poster:result.poster}]:other;
+    trigger.textContent=label();
+   },
+   refresh:async()=>{
+    data=await port.load();
+    return {revision:data.worldRevision,editable:data.canEdit&&!!data.customPosterUploads&&confirmed()&&
+     !data.premiumEditions?.some(show=>show.year===target.year&&show.week===target.week)};
    }
   }));
   return trigger;
@@ -677,7 +720,10 @@ export function mountWorldCalendar(root:HTMLElement,port:CalendarPort,back:()=>v
     })));
   }
   if(savedPremium){
-   const poster=posterButton(savedPremium,near&&!!data?.canEdit&&savedPremium.status==="DRAFT"&&!savedPremium.certified);
+   const poster=posterButton(savedPremium,offset>=0&&!!data?.canEdit&&savedPremium.status==="DRAFT"&&!savedPremium.certified);
+   if(poster)card.append(poster);
+  }else if(s.eventType==="MAJOR"){
+   const poster=annualPosterButton({year,week,seriesId:s.seriesId},actualName);
    if(poster)card.append(poster);
   }
   return card;

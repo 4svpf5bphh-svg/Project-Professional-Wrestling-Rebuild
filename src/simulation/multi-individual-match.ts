@@ -9,7 +9,7 @@ import {scoreArchivedFieldBeforeInjuriesWithRng,type ScoredWrestler}
 import type {MatchIntent,MatchStyleProfile} from "./legacy/types.js";
 import type {MatchFinish} from "./legacy/match-finishes.js";
 import type {MatchStipulation} from "../domain/match-stipulations.js";
-import {injurySeverity,injuryStrain} from "./legacy/match-injuries.js";
+import {rollMatchInjuries} from "./legacy/match-injuries.js";
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 const round1=(n:number)=>Math.round(n*10)/10;
 const round2=(n:number)=>Math.round(n*100)/100;
@@ -41,7 +41,7 @@ export function simulateMultiIndividualMatch(input:MultiIndividualInput){
   if(!p)throw new Error("Missing multi-person wrestler attributes");
   return p;
  });
- const {score,rng}=scoreArchivedFieldBeforeInjuriesWithRng({
+ const {score,rng,styleEvaluation}=scoreArchivedFieldBeforeInjuriesWithRng({
   worldSeed:input.worldSeed,matchId:input.matchId,order:input.order,
   eventImportance:input.eventImportance,intent:input.intent,
   style:input.style??null,plannedFinish:layout.sides.length>4?"CLEAN_PIN":input.plannedFinish,
@@ -49,21 +49,9 @@ export function simulateMultiIndividualMatch(input:MultiIndividualInput){
   plannedLengthMinutes:input.plannedLengthMinutes,chemistryModifier:input.chemistryModifier??0,people,
   stipulation:input.stipulation,
  });
- const injuries: {personId:string;severity:"MINOR"|"MODERATE"|"MAJOR"|"SEVERE";
-  weeksOut:number}[]=[];
- for(let i=0;i<people.length;i++){
-  const p=people[i]!;
-  const intentRisk=input.intent==="HIGH_RISK"?.006:
-   input.intent==="EPIC"?.0024:input.intent==="TECHNICAL"?.0012:.0007;
-  const strain=injuryStrain(p,score.actualLengthMinutes,input.style?.risk??
-   (input.intent==="HIGH_RISK"?82:input.intent==="EPIC"?61:35),p.skills.safety);
-  const probability=input.injuryRateMultiplier===0?0:clamp((.001+intentRisk+p.fatigue/18000+
-   p.wear/22000+Math.max(0,70-p.skills.safety)/9000+
-   Math.max(0,input.plannedLengthMinutes-15)/12000+
-   Math.min(8,people.length-2)*.0009)*input.injuryRateMultiplier*(1+strain*.65),.0002,.045);
-  if(!rng.chance(probability))continue;
-  injuries.push({personId:ids[i]!,...injurySeverity(rng,strain)});
- }
+ const injuries=rollMatchInjuries(rng,{...input,people,personIds:ids,styleEvaluation,
+  minutes:score.actualLengthMinutes,fieldRisk:Math.min(8,people.length-2)*.0009,
+  probabilityLimit:.045}).map(({personId,severity,weeksOut})=>({personId,severity,weeksOut}));
  const plannedSide=layout.scriptedWinnerSide;
  const plannedIndex=layout.sides.findIndex(x=>x.sideId===plannedSide);
  const injuredWinner=injuries.find(x=>x.personId===ids[plannedIndex]&&

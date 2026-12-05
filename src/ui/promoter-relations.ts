@@ -124,10 +124,17 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
  let subjectB:TalentChoice|undefined;
  let evidenceShow="";
  async function showMedia(){
-  tab="MEDIA";error="";busy=true;render();
+  tab="MEDIA";error="";
+  if(media||busy){render();return;}
+  busy=true;render();
   try{media=await port.loadMedia();}
   catch(e){error=e instanceof Error?e.message:"Could not open media plays";}
-  finally{busy=false;render();}
+  finally{
+   const focused=panel.contains(document.activeElement)&&
+    (document.activeElement as HTMLElement)?.dataset.relationsTab==="MEDIA";
+   busy=false;render();
+   if(focused)body.querySelector<HTMLButtonElement>('[data-relations-tab="MEDIA"]')?.focus({preventScroll:true});
+  }
  }
  async function publishMedia(){
   if(!media||busy)return;
@@ -142,7 +149,8 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
  }
  function renderMedia(){
   if(!view)return;
-  body.append(element("h3","Media plays"));
+  body.append(element("h3","Media plays"),element("p",
+   "Make a public play once per week. For example, advertise a match challenge and deliver it by the deadline to boost demand. A missed promise can cost demand. You can use this desk without a human partner."));
   if(!media){body.append(busy?element("p","Opening the press desk…"):button("Retry",()=>void showMedia()));return;}
   const labels:{[kind:string]:string}={SURPRISE:"Plant buzz about a surprise win",CHALLENGE:"Issue a match challenge",
    MISDIRECTION:"Plant a title-match rumour",PUBLIC_RECORD:"Cite a rival’s PPV results",
@@ -218,6 +226,10 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
    (mediaKind==="PUBLIC_RECORD"&&!evidenceShow);
   publish.dataset.action="primary";body.append(publish);
  }
+ function showNoPartner(){
+  const unavailable=element("p","No other human-managed promotion is available for an agreement. Media plays are open to you.");
+  unavailable.setAttribute("role","status");body.append(unavailable);
+ }
  function render(){
   body.replaceChildren();updateFeedback();
   if(!view){
@@ -225,16 +237,31 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
    return;
   }
   const tabs=element("nav");tabs.setAttribute("aria-label","Promoter Relations desks");
-  const talentTab=button("Talent sharing",()=>{tab="TALENT";error="";render();});
-  const mediaTab=button("Media plays",()=>void showMedia());
+  const select=(next:typeof tab)=>{
+   tab=next;error="";
+   if(next==="MEDIA")void showMedia();
+   else render();
+   tabsFor(next)?.focus({preventScroll:true});
+  };
+  const tabsFor=(next:typeof tab)=>body.querySelector<HTMLButtonElement>(`[data-relations-tab="${next}"]`);
+  const talentTab=button("Talent sharing",()=>select("TALENT"));
+  const mediaTab=button("Media plays",()=>select("MEDIA"));
   talentTab.setAttribute("aria-pressed",String(tab==="TALENT"));
   mediaTab.setAttribute("aria-pressed",String(tab==="MEDIA"));
-  const sharedTab=button("Annual supershow",()=>{tab="SHARED";error="";sharedMounted=false;render();});
+  const sharedTab=button("Annual supershow",()=>select("SHARED"));
   sharedTab.setAttribute("aria-pressed",String(tab==="SHARED"));
-  for(const [control,icon] of [[talentTab,"briefcase"],[sharedTab,"crown"],[mediaTab,"tv"]] as const)
+  for(const [control,desk,icon] of [
+   [talentTab,"TALENT","briefcase"],[sharedTab,"SHARED","crown"],[mediaTab,"MEDIA","tv"]
+  ] as const){
+   control.dataset.relationsTab=desk;
+   if(desk===tab)control.disabled=false;
    control.prepend(arenaPulseIcon(icon));
+  }
   tabs.append(talentTab,sharedTab,mediaTab);body.append(tabs);
   if(tab==="SHARED"){
+   body.append(element("h3","Annual supershow"),element("p",
+    "Two human promotions can co-promote one premium event per year. Agree the date, venue and budget, then both approve the card. Split the gate and shared costs. Each promotion covers its own wrestler fees."));
+   if(!view.partner){showNoPartner();return;}
    body.append(sharedBody);
    if(!sharedMounted){
     sharedMounted=true;
@@ -243,9 +270,10 @@ export function openPromoterRelations(port:PromoterRelationsPort,trigger:HTMLEle
    return;
   }
   if(tab==="MEDIA"){renderMedia();return;}
-  body.append(element("h3","Talent sharing"));
+  body.append(element("h3","Talent sharing"),element("p",
+   "Trade guest appearances or arrange a paid loan with another human manager. Both approve the terms. For example, offer up to four guest dates in an eight-week pact while the wrestler stays under their existing contract."));
   const {own,partner,pact,open}=view;
-  if(!partner){body.append(element("p","Talent sharing requires two active human managers."));return;}
+  if(!partner){showNoPartner();return;}
   const partners=element("div");partners.className="ppw-relation-partners";
   partners.append(arenaPulseIcon("briefcase"),element("strong",own.name),element("span","&"),element("strong",partner.name));
   body.append(partners);

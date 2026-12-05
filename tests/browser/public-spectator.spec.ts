@@ -1,4 +1,5 @@
 import {test,expect} from "@playwright/test";
+import {mockSignedSession} from "../fixtures/browser-session.js";
 const overview={world:{revision:4,name:"PPW",year:1,week:5,phase:"OPEN",
  nextLockEpoch:Date.now()/1000+6000,serverEpoch:Date.now()/1000},
  membership:"ACTIVE",promotion:{id:"mine",name:"My Promotion",tier:"LOCAL",
@@ -7,7 +8,7 @@ const session={worldId:"w",playerId:"owner",csrfToken:"csrf",overview,availableP
 test("iPhone can read another human's completed results without viewing any unbooked show",async({page})=>{
  await page.setViewportSize({width:390,height:844});
  const calls:string[]=[];
- await page.route("**/api/session",route=>route.fulfill({json:session}));
+ await mockSignedSession(page,session);
  await page.route("**/api/card",route=>{
   const request=route.request().postDataJSON(),method=String(request.method);
   calls.push(method);
@@ -42,6 +43,7 @@ test("iPhone can read another human's completed results without viewing any unbo
   .locator("summary").click();
  await page.getByRole("button",{name:/Read Results/}).click();
  await expect(page.getByRole("heading",{name:"Saturday Slam"})).toBeVisible();
+ await page.getByRole("button",{name:"View full show",exact:true}).click();
  await expect(page.getByText("Samoa Joe vs Matt Riddle")).toBeVisible();
  await expect(page.getByText("WINNER · Matt Riddle")).toBeVisible();
  await expect(page.getByText(/4.25 \/ 5/)).toBeVisible();
@@ -58,6 +60,7 @@ test("iPhone can read another human's completed results without viewing any unbo
  await expect(page.getByRole("heading",{name:"Broadcasts",exact:true})).toBeVisible();
  await page.locator(".ppw-industry-broadcast").getByRole("button",{name:"Read Results"}).click();
  await expect(page.getByRole("heading",{name:"Saturday Slam"})).toBeVisible();
+ await page.getByRole("button",{name:"View full show",exact:true}).click();
  await expect(page.getByText(/future creative remain private/)).toBeVisible();
  expect(calls).toEqual(["industry","industryFeatured","publicResults","publicResults"]);
 });
