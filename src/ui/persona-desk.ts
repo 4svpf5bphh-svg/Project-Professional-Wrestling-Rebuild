@@ -15,7 +15,7 @@ import {BACKSTAGE_CHOICES,BACKSTAGE_LABELS,backstageManagerReply,backstageMessag
 import type {WorldMail,WorldMailAction} from "../db/backstage-world-mail.js";
 import type {StaffConsultation} from "../domain/staff-consultation.js";
 import type {PromiseBookingFocus} from "../domain/backstage-booking-commitment.js";
-import {backstageCurveballChoices,type BackstageCurveballResponse} from "../domain/backstage-curveballs.js";
+import {backstageCurveballChoices,originalCurveballTerms,type BackstageCurveballResponse} from "../domain/backstage-curveballs.js";
 import {staffDebateReaction} from "../domain/backstage-staff-dialogue.js";
 import {STORY_FOLLOW_UPS,type StoryFollowUpChoice}
  from "../domain/programme-story-follow-up.js";
@@ -697,29 +697,49 @@ export function mountPersonaDesk(root:HTMLElement,
     const filming=detail.kind==="MEDIA_APPEARANCE";
     const sponsor=detail.offeredAmount!=null;
     const tension=detail.kind==="TENSION";
+    const wellness=detail.kind==="WELLNESS";
+    const warning=wellness&&detail.termsVersion===2&&detail.fineAmount==null&&detail.disciplineRepeats===0;
     const status={PENDING:"Reply by ",COMMITTED:"Deliver by ",DECLINED:"Passed",
      DELIVERED:"Delivered on a certified show",MISSED:"Delivery window closed",
      EXPIRED:"Reply window closed"}[detail.status];
-    const incident=detail.kind==="WELLNESS"||detail.kind==="TRAVEL";
-    const receipt=detail.kind==="WELLNESS"&&detail.status==="DECLINED"?
-     detail.fineSettledAmount==null?"Fine selected · settled with payroll":detail.fineSettledAmount?"Fine collected · $"+detail.fineSettledAmount:"Fine not collected · contract unavailable":
+    const incident=wellness||detail.kind==="TRAVEL";
+    const receipt=wellness&&detail.status==="DECLINED"?
+     detail.response==="NEGOTIATE"?"Formal warning recorded":
+      detail.fineSettledAmount==null?"Fine selected · due with payroll":detail.fineSettledAmount?"Fine collected · $"+detail.fineSettledAmount:"Fine waived · eligible pay unavailable":
      incident&&detail.status==="COMMITTED"?"Current-week absence confirmed":
-     incident&&detail.status==="DELIVERED"?"Absence covered":
+     incident&&detail.status==="DELIVERED"?(wellness?"Paid suspension served":"Absence covered"):
      incident&&["MISSED","EXPIRED"].includes(detail.status)?"Incident window closed":
      filming&&detail.status==="DELIVERED"?"Media appearance delivered":
      filming&&detail.status==="COMMITTED"&&detail.response==="COMMIT"?"Outside shoot confirmed · unavailable this week":
      status+(detail.status==="PENDING"||detail.status==="COMMITTED"?managementWeek(detail.dueWeekIndex):"");
     prompt.append(el("strong","",receipt));
-    if(detail.status==="PENDING"||detail.status==="COMMITTED")prompt.append(el("p","",sponsor?
-     "A qualifying branded TV spot earns $"+detail.offeredAmount!.toLocaleString("en-GB")+
-     " at 68 crowd response and costs 0.8 home-market loyalty. A lighter integration pays half at 58 crowd response and preserves loyalty.":
-     choice.terms+(tension?" Or give both an appearance on the same show without putting them in a match together.":"")));
+    if(detail.status==="PENDING"||detail.status==="COMMITTED"){
+     const terms=detail.termsVersion===2?choice.terms:originalCurveballTerms[detail.kind]??choice.terms;
+     const fineTerms=detail.fineAmount!=null?" The fine keeps them eligible for bookings and comes from the guaranteed pay for this week.":
+      warning?" A formal warning keeps them eligible for bookings. The contract has no eligible fine.":"";
+     const discipline=wellness&&detail.termsVersion===2?
+      (detail.disciplineRepeats?"Repeat incident. ":"First recorded incident. "):"";
+     prompt.append(el("p","",sponsor?
+      "A qualifying branded TV spot earns $"+detail.offeredAmount!.toLocaleString("en-GB")+
+      " at 68 crowd response and costs 0.8 home-market loyalty. A lighter integration pays half at 58 crowd response and preserves loyalty.":
+      discipline+terms+(wellness?fineTerms:"")));
+    }
+    if(detail.status==="DELIVERED"&&detail.termsVersion===2&&"outcome" in choice)
+     prompt.append(el("p","",tension&&detail.response==="NEGOTIATE"?
+      "Both wrestlers worked separate outings. The break supported morale and gave their working relationship room to recover.":
+      choice.outcome));
     if(detail.canRespond&&port.respondCurveball){
      prompt.append(button(choice.label,()=>void answerCurveball(mail.id,"COMMIT"),loading));
-     if(filming||sponsor||tension)prompt.append(button(filming?"Offer an in-house interview":tension?"Give them separate outings":"Negotiate lighter integration",
+     if(filming||sponsor||tension||warning)prompt.append(button(filming?"Offer an in-house interview":tension?"Give them separate outings":warning?"Record a formal warning":"Negotiate lighter integration",
       ()=>void answerCurveball(mail.id,"NEGOTIATE"),loading));
-     if(detail.kind!=="TRAVEL")prompt.append(button(detail.kind==="WELLNESS"?
-      "Fine $"+(detail.fineAmount??0)+" instead":"Pass",()=>void answerCurveball(mail.id,"PASS"),loading));
+     if(wellness&&detail.fineAmount!=null)prompt.append(button(
+      "Fine $"+detail.fineAmount.toLocaleString("en-GB")+" instead",()=>void answerCurveball(mail.id,"PASS"),loading));
+     if(!incident)prompt.append(button("Keep the current plans",()=>void answerCurveball(mail.id,"PASS"),loading));
+     const mediation=detail.mediation;
+     if(mediation)prompt.append(button("Open the mediation conversation",()=>{
+      conversationToFocus=mediation.conversationId;
+      pane="THREAD";void load(mediation.personId);
+     },loading));
     }
     if((detail.status==="COMMITTED"||incident)&&port.openPlanner)prompt.append(
      button("Open Show Planner",port.openPlanner,loading));
