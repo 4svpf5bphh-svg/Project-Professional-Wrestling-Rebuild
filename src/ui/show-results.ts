@@ -881,6 +881,15 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
     "Ticket gate and PPV proceeds less event costs");
  }
  overview.append(scoreWrap,pulseRow,facts);
+ const delivery=show.economics?.programmeDelivery;
+ if(delivery){
+  const result=delivery.status==="SHORT"?"Short programme":
+   delivery.status==="OVERRUN"?"Broadcast overrun":delivery.status==="MARGINAL"?"Timing warning":"Programme fulfilled";
+  const note=delivery.demandLoss>0?" A short programme reduced local repeat demand.":"";
+  overview.append(node("p","ppw-manager-snapshot-note",
+   result+" · "+delivery.deliveredMinutes+" of "+delivery.targetMinutes+" programme minutes · "+
+   "Audience satisfaction "+delivery.satisfaction+"/100."+note));
+ }
  if(show.economics?.attendanceBasis){
   const {attendance,bookedDemand,attendanceBasis}=show.economics;
   const context=[];

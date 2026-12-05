@@ -1,3 +1,5 @@
+import {showProgramme} from "../domain/show-delivery.js";
+import {broadcastAgreementSql} from "./show-programme-sql.js";
 import type {BookedSegmentPayload} from "../domain/segment-booking.js";
 import {incidentRestrictedSql} from "./backstage-incident-availability.js";
 import {aiRegularOffWeekSql} from "./premium-only-week.js";
@@ -14,7 +16,7 @@ import {readWorldAiBookingContext} from "./ai-booking-context.js";
 import {crowdFollowingSql} from "./crowd-following.js";
 import {characterManagerScene} from "../domain/character-managers.js";
 import {characterManagerRights,maxManagerClients} from "./character-managers.js";
-import {chooseAiManagedPromo,chooseAiTelevisionCard,chooseAiWorldCard,chooseAiTitleChallenger,type AiRosterCandidate,type AiScreenGuide,type AiCardMatch,type AiCardInput} from "../domain/ai-world-card.js";
+import {chooseAiManagedPromo,chooseAiTelevisionCard,chooseAiWorldCard,programmeAiCard,fitAiTelevisionSlot,chooseAiTitleChallenger,type AiRosterCandidate,type AiScreenGuide,type AiCardMatch,type AiCardInput} from "../domain/ai-world-card.js";
 import {aiPromotionStrategy} from "../domain/ai-promotion-strategy.js";
 import {aiTagPairKey,planAiProgrammeBeat,startAiProgramme,type AiProgramme,type AiProgrammeAngle} from "../domain/ai-programmes.js";
 import type {ProgrammePayoff} from "../domain/programme-finales.js";
@@ -29,7 +31,7 @@ type Delegated={
   owner_player_id:string|null;current_controller:string|null;
   delegated:boolean|null;status:string;management_mode:string;
   promotion_name:string;cadence:number;tier:StandingTier;
-  contracted_day:number|null;contracted_hour:number|null;premium_only_week:boolean;
+  contracted_day:number|null;contracted_hour:number|null;offer_code:string|null;legacy_tv:boolean;premium_only_week:boolean;
   financial_distress:string|null;media_reach:number|null;
   financial_caution:number|null;appearance_room:number|null;prefer_home:boolean|null;
   home_market_id:string|null;prestige:number|null;fan_reputation:number|null;
@@ -51,6 +53,7 @@ type Generated={promotionId:string;showId:string;day:number;venueId:string;
   participants:{personId:string;contractId:string}[];
   scriptedWinner:string;bookingDivision:"MEN"|"WOMEN";origin:"STAFF_FALLBACK"|"AI";
   matches?:AiCardMatch[];angle?:AiProgrammeAngle;supportPromo?:BookedSegmentPayload;bookingClass:"REGULAR"|"PREMIUM";
+  programming?:BookedSegmentPayload[];
   managedPromo?:NonNullable<ReturnType<typeof chooseAiManagedPromo>>;
   eventType:"REGULAR"|"MAJOR";importance:number;
   seriesId:string|null;showName:string|null};
@@ -144,16 +147,12 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            END AS appearance_room,
            (p.financial_distress IN ('DISTRESSED','CRISIS') OR recent.net_result<0) AS prefer_home,
            broadcaster.airing_day AS contracted_day,broadcaster.airing_hour AS contracted_hour,
+           broadcaster.offer_code,coalesce(p.weekly_media_income,0)>0 AS legacy_tv,
            (${aiRegularOffWeekSql()}) AS premium_only_week
          FROM ppw_week_continuity_assessments a
          JOIN ppw_promotions p ON p.world_id=a.world_id AND p.promotion_id=a.promotion_id
          LEFT JOIN LATERAL (
-          SELECT d.airing_day,coalesce(d.airing_hour,20) AS airing_hour
-          FROM ppw_commercial_deals d
-          WHERE d.world_id=p.world_id AND d.promotion_id=p.promotion_id
-           AND d.kind='BROADCAST' AND d.status='ACTIVE'
-           AND (($2::integer-1)*52+$3::integer-1) BETWEEN d.start_week_index AND d.end_week_index
-          ORDER BY d.end_week_index DESC,d.deal_id LIMIT 1
+          ${broadcastAgreementSql("p.world_id","p.promotion_id","(($2::integer-1)*52+$3::integer-1)")}
          ) broadcaster ON true
          LEFT JOIN ppw_promotion_standings standing
           ON standing.world_id=p.world_id AND standing.promotion_id=p.promotion_id
@@ -616,6 +615,8 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           const eventType:"REGULAR"|"MAJOR"=oldYear&&!branded&&
            majorInterval&&((weekIndex+1)%majorInterval===0)?"MAJOR":"REGULAR";
           const importance=branded?tv?.importance??70:eventType==="MAJOR"?85:58;
+          const programme=showProgramme({bookingClass:"REGULAR",tier:d.tier,
+           seriesName:tv?.name,offerCode:d.offer_code,hasLegacyTv:d.legacy_tv});
           const eligible=availableAiRoster(promotionId);
           const premiumFinale=duePremium.has(promotionId)?creativeFor(promotionId,eligible,true):null;
           const premiumCast=new Set(premiumFinale?.payoff?
@@ -662,7 +663,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             d.contracted_day!==null&&d.contracted_hour!==null&&
             d.public_tv_pressure_slots.includes(d.contracted_day*24+d.contracted_hour);
            return chooseAiWorldCard({
-              contractedDay:d.contracted_day,incident:d.incident,
+              contractedDay:d.contracted_day,incident:d.incident,programme,tier:d.tier,cadence:d.cadence,
              worldId:input.worldId,worldSeed:String(worlds[0]!.seed),year,week,
              promotionId,showId,roster,
              activeVenues:venueRows.map(x=>x.venue_id),bookedShows:booked,
@@ -679,7 +680,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
              establishedTeams:context?.teams,separatedTagPairs:separations.get(promotionId),
              tagTitles:context?.tagChampionships.get(promotionId)?.filter(t=>titleAvailable(promotionId,t.championshipId)),
            });
-          });
+          },programme);
           if(card.status==="UNFILLED"){
             unfilled.push({promotionId,reason:card.reason});
             if(card.reason==="NO_ELIGIBLE_PAIR")unavailableAi.add(promotionId);
@@ -702,10 +703,14 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           const managedPromo=(!card.angle&&!card.incidentPromo)?chooseAiManagedPromo({
            seed:String(worlds[0]!.seed),promotionId,weekIndex,matches:card.matches,roster:eligible,dedicated,
           })??undefined:undefined;
+          const supportPromo=card.incidentPromo??managedPromo?.scene;
+          const primary=card.angle?.payload??supportPromo;
+          const matches=fitAiTelevisionSlot(card.matches,programme,primary);
+          const programming=programmeAiCard({programme,matches,primary,roster:eligible});
           generated.push({promotionId,showId,day:card.schedule.day,
             venueId:card.schedule.venueId,participants:main.participants,
             scriptedWinner:main.scriptedWinner,bookingDivision:main.bookingDivision,
-            origin:"AI",matches:card.matches,angle:card.angle,supportPromo:card.incidentPromo??managedPromo?.scene,
+            origin:"AI",matches,angle:card.angle,supportPromo,programming,
             managedPromo,bookingClass:"REGULAR",
             eventType,importance,seriesId:tv?.seriesId??null,showName:tv?.name??null});
           const performers=registerCreative(promotionId,card);
@@ -784,9 +789,11 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            heat:title.heat}]:[];
          });
         const showId="ai-ppv-"+year+"-"+week+"-"+promotionId;
+        const company=delegations.get(promotionId)!;
+        const programme=showProgramme({bookingClass:"PREMIUM",tier:company.tier});
         const card=chooseAiWorldCard({
           worldId:input.worldId,worldSeed:String(worlds[0]!.seed),year,week,
-          promotionId,showId,roster,bookedShows:booked,
+          promotionId,showId,roster,bookedShows:booked,programme,tier:company.tier,cadence:company.cadence,
           excludedDays:[...new Set([
             ...before.arbitrationClaims.filter(x=>x.kind==="VENUE"&&x.promotionId===promotionId).map(x=>x.day),
             ...generated.filter(g=>g.promotionId===promotionId).map(g=>g.day)])],
@@ -819,6 +826,8 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           venueId:card.schedule.venueId,participants:main.participants,
           scriptedWinner:main.scriptedWinner,bookingDivision:main.bookingDivision,
           origin:"AI",matches:card.matches,angle:card.angle,bookingClass:"PREMIUM",
+          supportPromo:card.incidentPromo,programming:programmeAiCard({programme,matches:card.matches,
+           primary:card.angle?.payload??card.incidentPromo,roster}),
           eventType:"MAJOR",importance:ppv.importance,
           seriesId:ppv.seriesId,showName:ppv.name});
         const performers=registerCreative(promotionId,card);
@@ -853,7 +862,10 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
         const slotRows=generated.flatMap<{
           showId:string;slotId:string;position:number;kind:"MATCH"|"SEGMENT";
           payload:Record<string,unknown>;programmeId?:string;payoff?:ProgrammePayoff;
-        }>(show=>show.matches?
+        }>(show=>{
+          const angles=[...(show.angle?[show.angle.payload]:[]),...(show.supportPromo?[show.supportPromo]:[]),
+           ...show.programming??[]].sort((a,b)=>a.position-b.position);
+          return show.matches?
           [...show.matches.map((match,index)=>{
             const rule=match.championshipId?context?.titleRules.get(show.promotionId)?.get(match.championshipId):null;
             const finish=rule==="TIMED_PURE"&&match.plannedFinish==="PROTECTED_FINISH"?"CLEAN_PIN":match.plannedFinish;
@@ -861,7 +873,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             showId:show.showId,slotId:"ai-"+(match.matchType==="TAG"?"tag":"singles")+"-"+
               String(index+1).padStart(2,"0"),
             kind:"MATCH" as const,programmeId:match.programmeId,payoff:match.creativePayoff,
-            position:index+((show.angle||show.supportPromo)&&index>=(show.angle?.payload.position??show.supportPromo!.position)?1:0),payload:{
+            position:index+angles.filter(scene=>scene.position<=index).length,payload:{
               participants:match.participants,scriptedWinner:match.scriptedWinner,
               scriptedBy:"AI_WORLD_BOOKER",matchType:match.matchType??"SINGLES",
               ...(match.sides?{family:match.family??"TEAMS",sides:match.sides,
@@ -876,18 +888,19 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
               ...(match.championshipId?{championshipId:match.championshipId}:{}),
               ...(match.championshipContest?{championshipContest:match.championshipContest}:{}),
             },
-          });}),...(show.angle?[{showId:show.showId,slotId:show.angle.payload.slotId,
-            position:show.angle.payload.position,kind:"SEGMENT" as const,programmeId:show.angle.programmeId,
-            payoff:show.angle.payoff,payload:{...show.angle.payload,scriptedBy:"AI_WORLD_BOOKER"}}]:[]),
-            ...(show.supportPromo?[{showId:show.showId,slotId:show.supportPromo.slotId,
-             position:show.supportPromo.position,kind:"SEGMENT" as const,
-             payload:{...show.supportPromo,scriptedBy:"AI_WORLD_BOOKER"}}]:[])]:
+          });}),...angles.map((scene,index)=>({
+            showId:show.showId,slotId:scene.slotId,position:scene.position+index,
+            kind:"SEGMENT" as const,
+            ...(scene===show.angle?.payload?{programmeId:show.angle.programmeId,payoff:show.angle.payoff}:{}),
+            payload:{...scene,position:scene.position+index,scriptedBy:"AI_WORLD_BOOKER"},
+          }))]:
           [{showId:show.showId,slotId:"emergency-singles",position:0,kind:"MATCH",
            payload:{participants:show.participants,
             scriptedWinner:show.scriptedWinner,
             scriptedBy:"DELEGATED_STAFF",staffFallback:true,
             matchType:"SINGLES",bookingDivision:show.bookingDivision,
-            consequencesPolicy:"EMERGENCY_LIMITED_PENDING_SIMULATION"}}]);
+            consequencesPolicy:"EMERGENCY_LIMITED_PENDING_SIMULATION"}}];
+        });
         const managers=new Map<string,{promotion_id:string;manager_id:string;client_id:string}>();
         for(const show of generated){
          if(show.managedPromo){

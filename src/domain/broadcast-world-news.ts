@@ -47,6 +47,8 @@ export function composeBroadcastWorldNews(
     "requirements for "+duration+" consecutive weeks. "+
     (a.review.status==="OFF_SLOT"?
      "This week's completed show aired outside its agreed weekday. ":
+     a.review.status==="SHORT_PROGRAMME"?"This week's episode fell materially short of its programme length. ":
+     a.review.status==="SLOT_OVERRUN"?"This week's episode materially overran the agreed slot. ":
      a.review.status==="BELOW_TARGET"?
      "Its latest certified household TV rating was "+
       a.review.rating!.toFixed(1)+" against a "+
@@ -57,7 +59,7 @@ export function composeBroadcastWorldNews(
    promotionId:a.promotionId,promotionName:a.promotionName,
    showId:a.review.showId!,title,
    summary:report+network.name+' responded: "'+
-    broadcasterReaction(a.review)+'" The signed agreement continues on its original terms.'});
+    broadcasterReaction(a.review)+'" The broadcast is assessed under the signed agreement.'});
  }
  return stories;
 }

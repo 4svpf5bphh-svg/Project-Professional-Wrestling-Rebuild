@@ -11,7 +11,7 @@ export async function settleBroadcasterMandates(tx:SqlRows,worldId:string,year:n
   const updated=reviewBroadcasterMandate({
    current:progress,week:review.reviewWeekIndex,start,end,
    scheduled:review.status!=="OFF_WEEK"&&review.status!=="LEGACY",
-   delivered:review.showId!==null&&review.status!=="OFF_SLOT"&&review.status!=="OFF_WEEK"&&
+   delivered:review.showId!==null&&review.bonusEligible&&
     (review.rating??0)>=target-1e-9,
   });
   return updated?[{deal_id:audit.dealId,progress:updated,

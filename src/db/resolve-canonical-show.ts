@@ -1,3 +1,4 @@
+import {angleDuration,showTransitionMinutes} from "../domain/show-delivery.js";
 import {settleTitleOpportunityDefences} from "./tournament-title-opportunity.js";
 import {afterBellMinutes} from "../domain/booking-psychology.js";
 import {premiumBookingFromMatches} from "../domain/show-audience.js";
@@ -81,15 +82,23 @@ export async function resolveCanonicalShow(
     segment.actorIds.every(id=>participants.get(match.matchId)?.has(id));
    return follows?[[match.matchId,segment.slotId] as const]:[];
   }));
+  const bookedMatchMinutes=facts.reduce((total,fact)=>total+(fact.plannedMinutes??fact.actualMinutes),0);
+  const bookedAngleMinutes=segments.reduce((sum,item)=>sum+angleDuration(item.segment),0);
+  const bookedAfterBell=[...projection.psychologyByMatch.values()].reduce(
+   (sum,item)=>sum+afterBellMinutes(item.afterBell),0);
+  const bookedMinutes=bookedMatchMinutes+bookedAngleMinutes+bookedAfterBell;
+  const segmentOutcome=new Map(completed.receipt.segments.map(scene=>[scene.slotId,scene.outcome]));
+  const deliveredAngles=segments.filter(({segment})=>segmentOutcome.get(segment.slotId)!=="REFUSED");
+  const angleMinutes=deliveredAngles.reduce((sum,item)=>sum+angleDuration(item.segment),0);
+  const afterBell=completed.evidence.reduce((sum,item)=>sum+(item.afterBell?.minutes??0),0);
   const gorilla=await calculateGorillaShow(tx,world[0]!.seed,completed.receipt,facts,{
-   bookingClass:projection.bookingClass,seed:world[0]!.seed,
+   bookingClass:projection.bookingClass,seed:world[0]!.seed,slotMinutes:projection.programme.slotMinutes,
    veteranMatches:projection.veteranMatches,aftermathByMatch,
    afterBellCrowd:new Map(completed.evidence.flatMap(item=>{
     const match=completed.receipt.matches.find(m=>m.matchId===item.matchId);
     return item.afterBell&&!item.afterBell.held&&match?[[item.matchId,match.crowdResponse] as const]:[];
    })),
-   angleMinutes:segments.reduce((sum,item)=>sum+(item.segment.durationMinutes??5),0)+
-    [...projection.psychologyByMatch.values()].reduce((sum,item)=>sum+afterBellMinutes(item.afterBell),0),
+   angleMinutes:angleMinutes+afterBell,
    extendableMatches:new Set(projection.projections.filter(p=>
     p.stipulation==="STANDARD"&&!p.multi&&
     (!p.tag||p.tag.layout.sides.length===2&&p.tag.layout.sides.every(s=>s.participants.length===2))&&
@@ -252,7 +261,16 @@ export async function resolveCanonicalShow(
     talent:bout.talent,programmeHeat:bout.memory?.heat,titlePrestige:bout.titlePrestige,
    })),0);
    await settleCompletedShowEconomics(tx,{
-     ...input,merchandiseAppearances,eraMatches:projection.audienceMatches,certifiedBooking:{
+     ...input,merchandiseAppearances,eraMatches:projection.audienceMatches,
+     deliveredProgramme:{
+      programme:projection.programme,bookedMinutes,
+      matchMinutes:facts.reduce((sum,fact)=>sum+fact.actualMinutes,0),angleMinutes,
+      afterBellMinutes:afterBell+(gorilla?.audibles?.reduce((sum,audible)=>sum+(audible.aftermathMinutes??0),0)??0),
+      transitionMinutes:gorilla?.transitionMinutes??showTransitionMinutes(projection.programme.slotMinutes,bookedMinutes),
+      crowd:receipt.crowdResponse,
+      variety:new Set([...projection.projections.map(match=>match.tag?"TAG":match.multi?"MULTI":"SINGLES"),
+       ...deliveredAngles.map(({segment})=>segment.kind)]).size,
+     },certifiedBooking:{
       people:[...new Set(facts.flatMap(f=>f.personIds??[]))],
       titleShare:(projection.titleBookings.length+projection.tagTitleBookings.length)/facts.length,
       headliners:billing.headliners,programmeHeat:billing.programmeHeat,

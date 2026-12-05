@@ -48,7 +48,8 @@ export async function evaluateYearEndPromotionStandings(
      SELECT FROM ppw_playtest_dark_weeks off WHERE off.world_id=d.world_id
       AND off.promotion_id=d.promotion_id AND off.year=d.year AND off.week=d.week
     ))::integer AS cancelled,
-    avg(cs.crowd_response)::double precision AS mean_crowd,
+    avg(greatest(0,cs.crowd_response-coalesce((eco.programme_delivery->>'demandLoss')::numeric,0)*3))
+     FILTER (WHERE cs.show_id IS NOT NULL)::double precision AS mean_crowd,
     avg(LEAST(105.0, 100.0*eco.attendance/
       greatest(1,least(eco.expected_demand,
        coalesce(v.capacity,eco.expected_demand)))))
@@ -56,9 +57,9 @@ export async function evaluateYearEndPromotionStandings(
     count(*) FILTER (WHERE cs.show_id IS NOT NULL AND
       (d.event_type='MAJOR' OR (d.event_type IS NULL
        AND d.booking_class='PREMIUM')))::integer AS major_count,
-    avg(CASE WHEN d.event_type='MAJOR' OR
-      (d.event_type IS NULL AND d.booking_class='PREMIUM')
-      THEN cs.crowd_response*.6+
+    avg(CASE WHEN cs.show_id IS NOT NULL AND (d.event_type='MAJOR' OR
+      (d.event_type IS NULL AND d.booking_class='PREMIUM'))
+      THEN greatest(0,cs.crowd_response-coalesce((eco.programme_delivery->>'demandLoss')::numeric,0)*3)*.6+
        least(100.0,greatest(0.0,(eco.average_match_rating-1.0)/4.0*100.0))*.4
       END)::double precision AS major_score
    FROM ppw_booking_drafts d

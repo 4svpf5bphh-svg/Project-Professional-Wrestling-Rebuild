@@ -27,9 +27,9 @@ const lengthFit:Record<MatchIntent,readonly [number,number]>={
 
 function certifiedRating(input:{execution:number;minutes:number;intent:MatchIntent;
  crowd:number;originalCrowd:number;stopped:boolean;minimumMinutes:number;field:boolean;
- earnedBuildHeat:number;prestige:number}){
+ earnedBuildHeat:number;prestige:number;repetition:number}){
  const {execution,minutes,intent,crowd,originalCrowd,stopped,minimumMinutes,field,
-  earnedBuildHeat,prestige}=input;
+  earnedBuildHeat,prestige,repetition}=input;
  const [short,long]=lengthFit[intent];
  const maximum=Math.max(long,minimumMinutes+5)+(field?4:0)+Math.max(0,execution-78)*.35;
  const overrun=Math.max(0,minutes-maximum);
@@ -40,7 +40,11 @@ function certifiedRating(input:{execution:number;minutes:number;intent:MatchInte
  // or an earned occasion that the match actually delivered. The raw crowd
  // and the programme path are alternatives so heat does not earn credit twice.
  const excellence=clamp((execution-92)/8,0,1);
- const sustainedCrowd=Math.min(originalCrowd,crowd);
+ // An unchanged rivalry can have a loud audience and still feel familiar.
+ // Use the certified programme's repetition evidence at the exceptional
+ // margin. An advanced chapter uses the ordinary reaction curve.
+ const familiarity=clamp((repetition-32)*.18,0,12);
+ const sustainedCrowd=Math.min(originalCrowd,crowd)-familiarity;
  const standoutReaction=Math.max(0,sustainedCrowd-80)*.3;
  const organicReaction=clamp((sustainedCrowd-76+standoutReaction)/17,0,1)*.48;
  const build=clamp((earnedBuildHeat-60)/23,0,1)*.51;
@@ -161,13 +165,14 @@ export function assembleArchivedShowResolution(
   const final=receipt.matches[index]!;
   const context=projection.ratingContext?.[index];
   const intent=context?.intent;
+  const memory=projection.audienceMatches?.[index]?.memory;
   return certifiedRating({
    execution:match.score.executionQuality,minutes:actualMinutes,
    intent:intent&&intent in lengthFit?intent:"COMPETITIVE",crowd:final.crowdResponse,
    originalCrowd:matches[index]!.baseCrowd,stopped:final.actualFinish==="INJURY_STOPPAGE",
    minimumMinutes:match.stipulation?stipulationMinimumMinutes(match.stipulation):3,
    field:Boolean(match.multi||match.tag),earnedBuildHeat:context?.earnedBuildHeat??0,
-   prestige:context?.prestige??0,
+   prestige:context?.prestige??0,repetition:memory?.progressed?0:memory?.repetition??0,
   });
  };
  const ratings=new Map(projection.projections.flatMap((match,index)=>match.score?

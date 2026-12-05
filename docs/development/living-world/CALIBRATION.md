@@ -587,3 +587,78 @@ The exact verification checkpoint `c8c910148ceb8e7ff289581ebb6ba1f0d38d942d` pas
 ## 2026-12-05 — Broadcast Volume 1 results read check
 
 The matched signed owner results request against released main `880a8bdb68096966eaa00f931ce8c2068e2047e5` and the Volume 1 candidate returned nine SQL rows in five statements, with 3,883 SQL result bytes, 3,488 HTTP body bytes and zero changed rows on both revisions. The existing post-reveal commentary read stayed at one statement. The broadcast playback uses local preferences and static media. The [signed fixture and HTTP media measurements](../broadcast-volume-1/EVIDENCE.md) cover the presentation change. [Draft PR #170](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/170)
+
+
+## MPR1 world and simulation integrity
+
+The paired baseline is the released application at `0b9e10cefd042510e86d8e49e61a69cf8e57c95f`. The checked-out planning commit `ac80aeaf93ef38f35afa45b54eeecd7188bf3a5d` has the same application and migration trees. The original-main source was `039a76481412df289704a5710d1622dc20f74fec`. All Worlds and database operations in this comparison were disposable and local.
+
+Original `show-capacity.ts` scaled the unique wrestling cast 8/10/12/14/16 by tier and added two for major shows. Original event selection protected terms, weekly capacity, availability and day. The rebuild capped a regular cast at ten, reducing a four-person tag to one slot and imposing additional appearance-date and fee limits. Limited-date rosters could support one legal match while still earning full event and audience credit. The public spectator query reads all certified slots up to the established card bound. The released seed certified 45 one-match cards, so a projection change would have left the underlying issue intact. RAW averaged 68.6 booked and 67.4 delivered minutes across 26 episodes. W39 RAW had five matches and 88 delivered minutes on the fixture's BBS Sports contract. W42 SmackDown had four matches and 57 delivered minutes. The owner's exact W39 matchup and finish remain unverified.
+
+The previous card editor and Gorilla path assumed a universal 120-minute regular slot. Contracts stored weekday, hour and partner, with no minutes. The new defaults give signed partners a 60, 90, 120 or 180-minute slot and use the named original series or tier when the existing media guarantee is grandfathered. A named legacy RAW uses 180 minutes, SmackDown and AEW A/B TV use 120. A new signed network's slot takes precedence over the legacy default. Actual programme expectation is 74% of a TV slot. Premium and standalone live programmes have tier-scaled expectations. Smaller venues and affordable cast selection still use the existing budget, eligibility, date and arbitration rules.
+
+The delivery evidence uses actual match minutes after certified stops and authorised timing decisions. It credits the planned scene length for aired authored outcomes, including an authored interruption, and zero minutes for a refusal. Held medical after-bell beats contribute zero. Distinct match and angle time contributes once. Gorilla's bounded transition allowance occupies airtime separately from programme credit. Shot-for-shot elapsed angle timing is unavailable in the simulation. Historical completed cards keep their original receipts and have no retrospective delivery figure.
+
+An episode missing more than 18% of expected content is short. A small variance draws a timing warning, with normal qualification within 4%. A material overrun is more than 6% of the slot. Certified satisfaction incorporates quality, crowd, ticket strategy and delivered formats. Material shortages dial back local repeat demand by up to 1.35 live-strength points and affect the established annual fan evidence. Current gates, PPV proceeds and guarantees continue on their existing paths. A marginal television delivery can earn 90% of the ordinary bonus, a material delivery miss earns no broadcast bonus, and only deals with an existing mandate can progress to probation or cancellation. Existing off-week and missed-event logic stays in charge.
+
+The fresh baseline rated 13 of 1,930 matches 4.75 and zero 5. Official star headlines use stable show-and-match keys and the desk selects up to four prominent or newsworthy bouts from the certified week. That selection can concentrate rare outcomes. The deliberately elite mature probes found that the organic reaction curve saturated for repetitive pairings and could equal a fresh pairing's five-star count. The candidate takes bounded familiarity from certified programme repetition into account at the exceptional margin when the last certified chapter has not progressed. It retains the earned build path and the existing rounding, pacing, medical and injury mechanisms. Four matched cohorts each ran 384 bouts over the same seed draws, regular and premium events, and singles, teams and multi-individual matches.
+
+| Mature focused cohort | 4.75 or 5, baseline → candidate | 5, baseline → candidate |
+| --- | ---: | ---: |
+| Popular cast, ordinary execution | 0 → 0 | 0 → 0 |
+| Fresh elite pairing | 313 → 313 | 176 → 176 |
+| Repetitive title pairing | 310 → 274 | 176 → 96 |
+| Earned title payoff | 313 → 313 | 180 → 180 |
+
+### Reproduction
+
+Use a fresh migrated loopback database named `ppw_test` or `ppw_test_<suffix>`. Both comparisons used seed 7241. Copy the MPR1 reporters onto the baseline checkout without copying runtime changes. Retain the `MPR1 season`, `Ratings and injury season`, `Foundations season` and `Balance SQL` output records.
+
+```sh
+PPW_BALANCE_SEED=7241 PPW_BALANCE_COMPANIES=8 PPW_BALANCE_WEEKS=52 \
+PPW_BALANCE_FOUNDATIONS=tiers PPW_BALANCE_RATINGS_INJURY=1 PPW_BALANCE_MPR1=1 \
+node_modules/.bin/tsx --test tests/phase17-certified-three-year-world-postgres.test.ts
+
+npm run playtest:export-original -- --original-root /path/to/original \
+  --seed 7241 --out /tmp/ppw-mpr1-authentic.json
+PPW_BALANCE_SEED=7241 PPW_BALANCE_WEEKS=13 PPW_BALANCE_MPR1=1 \
+PPW_BALANCE_MPR1_MATURE=1 PPW_BALANCE_GENESIS=/tmp/ppw-mpr1-authentic.json \
+node_modules/.bin/tsx --test tests/phase17-certified-three-year-world-postgres.test.ts
+
+PPW_BALANCE_MPR1=1 node_modules/.bin/tsx --test tests/ratings-injury-calibration.test.ts
+
+PPW_M17_MEASURE_WRITES=1 PPW_M8_COMMERCIAL=1 \
+node scripts/ppw.mjs benchmark world . 2 mpr1review
+```
+
+Repeat the benchmark for 8 and 13 on both revisions with separate disposable `ppw_m8_<suffix>` databases. The fresh tier fixture starts with 643 people. The mature probe uses the original 13-company factory, jumps to W36 and raises up to four already skilled wrestlers per company to mature headline levels. Contract end dates are aligned with the fixture start. It samples W36–48 with ordinary World Lock, medical, creative and commercial settlement. The common-draw rating probes separately control sustained overness, programme heat and repetition. The mature sample is a stress fixture with an unusually concentrated elite cast.
+
+Migration 0221 was rehearsed against a populated baseline database. The initial and repeat applications preserved normalized fingerprints for 2,085 prior rows across all 169 tables, including all 23 pre-existing show economics receipts. Old rows' new field remained null. Signed Chromium verified equivalent programme rules for two managers and an AI. The short manager saw the warning, could voluntarily confirm, and kept a private short receipt. The other received a fulfilled receipt. The World stayed open when both were ready, the operator published manually, and replay changed neither receipts nor ledger count.
+
+### Matched season and mature replay
+
+| Measure | Fresh baseline → candidate (52 weeks) | Mature baseline → candidate (13 weeks) |
+| --- | ---: | ---: |
+| Certified events | 471 → 471 | 118 → 118 |
+| Matches / angles | 1,930 / 301 → 1,756 / 641 | 409 / 82 → 441 / 133 |
+| One-match events | 45 → 51 | 26 → 27 |
+| Booked programme minutes | 30,113 → 29,005 | 6,973 → 7,544 |
+| Delivered match and aired angle minutes | 29,840 → 28,781 | 6,900 → 7,444 |
+| RAW delivered minutes a show, all slots | 67.4 → 84.0 | 63.0 → 81.3 |
+| 4.75 ratings | 13 → 9 | 30 → 35 |
+| 5 ratings | 0 → 0 | 20 → 21 |
+| Candidate fulfilled / marginal / short / material overrun | 360 / 47 / 62 / 2 | 81 / 10 / 27 / 0 |
+
+RAW delivered 23 fulfilled and three marginal episodes over the fresh season under its mix of legacy and signed slots. The candidate expanded the programmes with more demanding slots, trimmed cards for smaller agreed slots, and paired discretionary dates more carefully when a sole tag match would spend all of the sustainable dates. The thinner promotions still generated occasional one-bout cards and the season counts rose. Each materially short programme now exposes and settles its shortfall. All promotions published every due event in these matched fixtures. Existing disrupted, biweekly and dark-week tests exercise those distinct outcomes. The mature replay's very high starting headline attributes produced five stars in 4.9% of baseline and 4.8% of candidate bouts. The focused comparison isolates the drop for repetitive title pairings. The mature snapshot does not estimate the tail of a naturally played save.
+
+Fresh-year net event proceeds fell from $28.74m to $26.80m (6.7%) as the slot mix, match and angle allocation and local demand changed. Gates moved from $88.54m to $86.81m, PPV proceeds from $6.98m to $6.89m, guaranteed worker pay from $16.86m to $16.80m, and paid appearances from $5.33m to $5.26m. Both ledgers reconciled and ended with zero debt. Injuries moved from 17 in 3,988 appearances to 14 in 3,652 (4.26 → 3.83 per thousand). Thirteen Legends debuted instead of 14. This difference follows the changed booked exposure, without new career, threshold or medical rules. The detailed evidence retains title, roster, attendance, PPV buys, audience samples, fatigue/availability and development measures. [Matched world data](evidence/mpr1-7241-calibration.json)
+
+### Signed operating workload
+
+| Promotions | Manual publication requests | SQL statements | Returned rows, baseline → candidate | SQL result bytes, baseline → candidate | Physical inserts + updates, baseline → candidate |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 4 | 582 | 653 → 652 | 124,023 → 124,313 | 262 → 259 |
+| 8 | 4 | 1,001 | 2,728 → 2,727 | 610,248 → 611,774 | 973 → 970 |
+| 13 | 5 | 1,396 | 4,609 → 4,608 | 1,031,776 → 1,034,334 | 1,561 → 1,558 |
+
+The samples use the same signed commercial fixture and include six, 36 and 61 certified segments respectively on both revisions. The 13-company result volume was approximately 16.9 KB per segment and 1.03 MB per published week. The 13-company increase was 2,558 returned bytes (0.25%). The one-time show receipt and computed network field ride on existing reads and the existing economics insert. The benchmark retains all request and operation timings, normalized reads/writes/bytes, signed planner and results traffic, and zero provider requests. Per-week seasonal samples capture variation from different card depth. These are local application and PostgreSQL proxy measurements. Neon billed compute and transfer remain a future authorised release check. [Matched workload data](evidence/mpr1-workload.json)

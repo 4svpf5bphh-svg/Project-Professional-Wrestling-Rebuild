@@ -1,6 +1,14 @@
-# Current PPW development state — Broadcast Experience Volume 1
+# Current PPW development state — MPR1 review candidate
 
-## Active assignment — Issue #169
+MPR1 is the active assignment on `multiplayer-readiness/mpr1-simulation`. The released application is `0b9e10cefd042510e86d8e49e61a69cf8e57c95f` and the verified planning checkpoint was `ac80aeaf93ef38f35afa45b54eeecd7188bf3a5d`. Resume the current remote branch through [CODEX-START](CODEX-START.md), the [MPR1 checklist](MPR1-SIMULATION.md) and [calibration evidence](living-world/CALIBRATION.md#mpr1-world-and-simulation-integrity). [Issue #171](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/issues/171) · [Draft PR #172](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/172)
+
+The candidate scales AI cards to the programme, contract dates and resources, and uses the same runtime assessment for the AI and both human managers. Booking shows the agreed slot and gives a shortfall warning before confirmation. Certified economics carry the actual programme, satisfaction and repeat-demand effect. The existing network review applies bonus and mandate rules. The star correction uses already-certified programme repetition at the exceptional margin. Migration 0221 is additive and the next number is 0222.
+
+At handoff resolve the exact review commit with `git ls-remote --heads origin multiplayer-readiness/mpr1-simulation`. Match it to the [PR checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/172/checks). The PR records the integrated and authentic Genesis run IDs and their exact application SHA. Owner review covers the derived runtime defaults, repeat-demand and network effects, and the calibrated frequency of exceptional outcomes. Development used disposable Worlds. Release and subsequent assignments are separate owner decisions.
+
+## Historical record — Broadcast Experience Volume 1 and earlier
+
+## Broadcast assignment — Issue #169
 
 The owner approved B1–B3 and confirmed PR #168 was merged. GitHub and the fetched `origin/main` agree on `880a8bdb68096966eaa00f931ce8c2068e2047e5`. The active development branch is `presentation/broadcast-experience-volume-1`, created from that commit. Run `git ls-remote --heads origin presentation/broadcast-experience-volume-1` to resolve the current checkpoint and compare with local HEAD.
 

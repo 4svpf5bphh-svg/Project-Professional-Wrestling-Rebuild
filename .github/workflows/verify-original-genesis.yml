@@ -48,6 +48,7 @@ on:
       - "db/migrations/0085_living_world_foundations.sql"
       - "db/migrations/0219_wrestling_manager_talent.sql"
       - "db/migrations/0220_backstage_decision_terms.sql"
+      - "db/migrations/0221_certified_show_delivery.sql"
       - "src/db/living-world-career-settlement.ts"
   workflow_dispatch:
 permissions:

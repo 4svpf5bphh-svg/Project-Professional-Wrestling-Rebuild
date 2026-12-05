@@ -1479,6 +1479,9 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
       review.missedConsecutively>=3?"AT RISK":
       review.status==="OFF_SLOT"?"OFF-SLOT BROADCAST":
       review.status==="NO_TV"?"NO CERTIFIED TV":
+      review.status==="SHORT_PROGRAMME"?"SHORT PROGRAMME":
+      review.status==="SLOT_OVERRUN"?"SLOT OVERRUN":
+      review.programmeStatus==="MARGINAL"?"TIMING WARNING":
       review.status==="BELOW_TARGET"?"AUDIENCE BELOW TARGET":
       review.status==="WATCH"?"NEAR TARGET":
       review.status==="LEGACY"?"AUDIENCE NOT REPORTED":"ON TARGET";

@@ -1,3 +1,4 @@
+import type {DeliveryStatus} from "../domain/show-delivery.js";
 import {careerOfferSql,type CareerOffer} from "./voluntary-career-moves.js";
 import {boardCrowdFormSql,boardMandateTerms,type BoardSeason} from "./board-seasons.js";
 import {seasonAudienceProgressSql,type SeasonAudienceProgress} from "./living-world-promotions.js";
@@ -275,7 +276,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    net_result:string;incremental_cash:string;crowd_response:string|number;
    audience_format:string|null;tv_household_rating:string|null;
    estimated_viewers:string|null;ppv_buys:string|null;
-   ratings_war_base_rating:string|null;ratings_war_opponents:number|null;
+   ratings_war_base_rating:string|null;ratings_war_opponents:number|null;programme_status:DeliveryStatus|null;
    creative_workrate:number;creative_spectacle:number;
    creative_stars:number;creative_stories:number;
   }>(`
@@ -291,6 +292,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     e.audience_format,e.tv_household_rating::text,
     e.estimated_viewers::text,e.ppv_buys::text,
     e.ratings_war_base_rating::text,e.ratings_war_opponents,
+    CASE WHEN e.programme_delivery->>'format'='TV'
+     THEN e.programme_delivery->>'status' END AS programme_status,
     style.workrate AS creative_workrate,style.spectacle AS creative_spectacle,
     style.stars AS creative_stars,style.stories AS creative_stories
    FROM events JOIN ppw_show_economics e ON e.world_id=$1 AND e.show_id=events.show_id
@@ -533,6 +536,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
        audienceFormat:show.audience_format==="TV"?"TV" as const:
         show.audience_format==="PPV"?"PPV" as const:null,
        rating:show.tv_household_rating===null?null:Number(show.tv_household_rating),
+       programmeStatus:show.programme_status,
        gainedAudience:(show.ratings_war_opponents??0)>0&&
         show.ratings_war_base_rating!==null&&Number(show.tv_household_rating)>Number(show.ratings_war_base_rating)
       })),lastWeek);

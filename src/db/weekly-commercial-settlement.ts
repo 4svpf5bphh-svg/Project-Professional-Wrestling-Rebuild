@@ -31,7 +31,8 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
  await settleStaffDisagreements(tx,worldId,weekIndex);
  const broadcastBonuses=networks.filter(n=>n.review.bonusEligible&&n.review.showId)
   .map(n=>({deal_id:n.dealId,show_id:n.review.showId,
-   rating:n.review.rating,target:n.review.target}));
+   rating:n.review.rating,target:n.review.target,
+   delivery_factor:n.review.programmeStatus==="MARGINAL"?.9:1}));
  // A successful broadcast carries recognition to previously visited
  // away markets, but never fabricates an international audience in an unknown
  // region. A current certified show with real crowd response is required.
@@ -97,7 +98,7 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
  ), eligible AS (
   SELECT d.world_id,d.deal_id,d.promotion_id,
    CASE WHEN d.kind='BROADCAST' THEN episode.crowd_response ELSE c.crowd END AS crowd,
-   round(d.agreed_income*least(.18,(CASE
+   round(d.agreed_income*coalesce(network.delivery_factor,1)*least(.18,(CASE
     WHEN d.offer_code='SPONSOR_LOCAL' AND c.hardcore THEN .05
     WHEN d.offer_code='BROADCAST_GROWTH' AND episode.crowd_response>=70 THEN .04
     WHEN d.offer_code='BROADCAST_INDIE' AND episode.crowd_response>=66 THEN .04
@@ -122,7 +123,7 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
   JOIN ppw_promotions p ON p.world_id=d.world_id
    AND p.promotion_id=d.promotion_id
   LEFT JOIN jsonb_to_recordset($5::jsonb) AS network(
-   deal_id text,show_id text,rating numeric,target numeric)
+   deal_id text,show_id text,rating numeric,target numeric,delivery_factor numeric)
    ON network.deal_id=d.deal_id AND d.kind='BROADCAST'
   LEFT JOIN ppw_completed_shows episode ON episode.world_id=d.world_id
    AND episode.show_id=network.show_id AND episode.promotion_id=d.promotion_id

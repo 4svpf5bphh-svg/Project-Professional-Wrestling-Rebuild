@@ -1,3 +1,4 @@
+import {showTransitionMinutes} from "./show-delivery.js";
 /** Gorilla Position: deterministic, legal production decisions on certified
  * show evidence. All managers pre-authorise a policy before the one World Lock.
  * Decisions never change the scripted winner, finishing move, medical result,
@@ -45,7 +46,7 @@ export interface GorillaAudibleDecision{
  aftermathMinutes?:number;misfired?:boolean;
 }
 export interface GorillaRunningTime {
- bookingClass:"REGULAR"|"PREMIUM";angleMinutes:number;
+ bookingClass:"REGULAR"|"PREMIUM";angleMinutes:number;slotMinutes?:number|null;
  extendableMatches:ReadonlySet<string>;
  veteranMatches?:ReadonlySet<string>;
  aftermathByMatch?:ReadonlyMap<string,string>;
@@ -56,7 +57,7 @@ export interface GorillaShowLog{
  policy:GorillaPolicy;staffId:string|null;staffName:string;
  incidents:readonly GorillaIncident[];
  audibles?:readonly GorillaAudibleDecision[];
- crowdAdjustment:number;crowdBefore:number;crowdAfter:number;
+ crowdAdjustment:number;crowdBefore:number;crowdAfter:number;transitionMinutes?:number;
  guarantees:readonly ["SCRIPTED_WINNERS_UNCHANGED","FINISHES_UNCHANGED","MEDICAL_EVIDENCE_UNCHANGED"];
 }
 export interface GorillaAgent{
@@ -92,11 +93,12 @@ export function planGorillaPosition(
  const originalMatchMinutes=facts.reduce((sum,f)=>sum+f.actualMinutes,0);
  const bookedMatchMinutes=facts.reduce((sum,f)=>sum+(f.plannedMinutes??f.actualMinutes),0);
  const angleMinutes=runningTime?.angleMinutes??0;
- const airtime=runningTime?.bookingClass==="REGULAR"?120:bookedMatchMinutes+angleMinutes;
+ const tvSlot=runningTime?.bookingClass==="REGULAR"?
+  (runningTime.slotMinutes===undefined?120:runningTime.slotMinutes):null;
+ const airtime=tvSlot??bookedMatchMinutes+angleMinutes;
  // Entrances and commercial transitions can use at most four minutes
  // of the unallocated television window. No authored slot is removed.
- let transitionMinutes=runningTime?.bookingClass==="REGULAR"?
-  Math.min(4,Math.max(0,airtime-bookedMatchMinutes-angleMinutes)):0;
+ let transitionMinutes=showTransitionMinutes(tvSlot,bookedMatchMinutes+angleMinutes);
  let remaining=airtime-originalMatchMinutes-angleMinutes-transitionMinutes;
  let addedMinutes=0;
  let elapsedDifference=0;
@@ -156,7 +158,7 @@ export function planGorillaPosition(
   const projected=bookedMatchMinutes+angleMinutes+transitionMinutes+
    elapsedDifference+extra+addedMinutes;
   const overrun=extra>=8&&extra>=Math.ceil((fact.plannedMinutes??0)*.25)||
-   (runningTime?.bookingClass==="REGULAR"&&extra>=1&&projected>120);
+   (tvSlot!==null&&extra>=1&&projected>tvSlot);
   elapsedDifference+=extra;
   if(overrun){
    const choices:readonly GorillaChoice[]=protectedMainEvent||runningTime&&transitionMinutes===0?
@@ -175,8 +177,8 @@ export function planGorillaPosition(
     ...(transitionMinutesSaved?{transitionMinutesSaved}:{}),
     kind:"TIME_PRESSURE",evidence:"Certified runtime "+fact.actualMinutes+
      " minutes against "+fact.plannedMinutes+" booked minutes"+
-     (runningTime?.bookingClass==="REGULAR"&&projected>120?
-      " · running order was heading for "+projected+" minutes in a 120-minute slot":""),
+     (tvSlot!==null&&projected>tvSlot?
+      " · running order was heading for "+projected+" minutes in a "+tvSlot+"-minute slot":""),
     legalChoices:choices,choice,
     reason:choice==="TIGHTEN_TRANSITIONS"?
      (explicit==="TIGHTEN_TRANSITIONS"?"Manager-authorised":"Road Agent-guided")+
@@ -197,6 +199,7 @@ export function planGorillaPosition(
  return {policy,staffId:agent?.staffId??null,
   staffName:agent?.name??"PPW House Gorilla",
   incidents,...(audibles.length?{audibles}:{}),
+  ...(runningTime?.slotMinutes===undefined?{}:{transitionMinutes}),
   crowdAdjustment:round(crowdAfter-receipt.crowdResponse),crowdBefore:receipt.crowdResponse,
   crowdAfter,
   guarantees:["SCRIPTED_WINNERS_UNCHANGED","FINISHES_UNCHANGED","MEDICAL_EVIDENCE_UNCHANGED"]};

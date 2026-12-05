@@ -1,3 +1,4 @@
+import {assessShowDelivery} from "../domain/show-delivery.js";
 import {industryEraDemand,type EraMatch} from "../domain/industry-era.js";
 import {recentPremiumCountSql} from "./premium-history-sql.js";
 import {evolvePromotionPhilosophy,type Philosophy} from "../domain/promotion-house-style.js";
@@ -24,6 +25,7 @@ export interface SettleShowInput{worldId:string;promotionId:string;showId:string
  averageMatchRating:number;eraMatches?:readonly EraMatch[];certifiedBooking?:{titleShare:number;people:readonly string[];
   headliners:number;programmeHeat:number;titlePrestige:number};
  merchandiseAppearances?:ReadonlyMap<string,number>;
+ deliveredProgramme?:Omit<Parameters<typeof assessShowDelivery>[0],"ticketStrategy"|"averageStars">;
 }
 
 export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowInput){
@@ -197,7 +199,9 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   worldStaff(x.seed).find(s=>s.staffId===x.production_staff_id)??null;
  if(x.production_staff_id&&!employee)
   throw new Error("Unknown assigned World production employee");
- const audience=projectShowAudience({tier:x.tier,
+ const audience=input.deliveredProgramme?.programme.format==="LIVE"?
+  {format:null,householdRating:null,estimatedViewers:null,ppvBuys:null}:
+  projectShowAudience({tier:x.tier,
   eventType:x.booking_class==="PREMIUM"?"MAJOR":"REGULAR",
   mediaReach:x.media_reach,awareness:x.awareness,liveStrength:x.live_strength,
   loyalty:x.loyalty,wrestlingInterest:x.wrestling_interest,
@@ -206,6 +210,8 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
    headliners:input.certifiedBooking.headliners,programmeHeat:input.certifiedBooking.programmeHeat,
    titlePrestige:input.certifiedBooking.titlePrestige,recentEvents:x.recent_premium??0,
   }}:{})});
+ const programmeDelivery=input.deliveredProgramme?assessShowDelivery({...input.deliveredProgramme,
+  ticketStrategy:x.ticket_strategy,averageStars:input.averageMatchRating}):null;
  const campaignAudience=audience.householdRating!==null&&x.tv_campaign_delivered!==null?
   televisionCampaignRating(audience.householdRating,x.tv_campaign_delivered):null;
  const ppvRevenue=distributorNetPpvRevenue(x.tier,audience.ppvBuys);
@@ -228,8 +234,8 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   attendance,expected_demand,gate_revenue,venue_cost,production_cost,travel_cost,
   appearance_fees,total_cost,net_result,incremental_cash,average_match_rating,
   audience_format,tv_household_rating,estimated_viewers,ppv_buys,ppv_revenue,
-  tv_campaign_delivered,tv_campaign_rating_change,era_demand_basis_points,merchandise_gross,merchandise_cost)
- VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26)
+  tv_campaign_delivered,tv_campaign_rating_change,era_demand_basis_points,merchandise_gross,merchandise_cost,programme_delivery)
+ VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27::jsonb)
  RETURNING show_id`,
  [input.worldId,input.showId,input.promotionId,input.year,input.week,
   quote.attendance,quote.expectedDemand,quote.gateRevenue,quote.venueCost,
@@ -238,7 +244,7 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   audience.format,campaignAudience?.rating??audience.householdRating,
   campaignAudience?estimateViewersForRating(campaignAudience.rating):audience.estimatedViewers,
   audience.ppvBuys,audience.ppvBuys===null?null:ppvRevenue,
-  x.tv_campaign_delivered,campaignAudience?.change??null,eraBasisPoints,sale.gross,sale.cost]);
+  x.tv_campaign_delivered,campaignAudience?.change??null,eraBasisPoints,sale.gross,sale.cost,programmeDelivery===null?null:JSON.stringify(programmeDelivery)]);
  if(inserted.length!==1)throw new Error("Event economics result not recorded");
  // Store one total receipt and issue itemized cash postings for the two
  // promotions. The canonical promotion receives each odd dollar.

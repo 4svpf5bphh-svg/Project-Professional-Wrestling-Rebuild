@@ -1,9 +1,10 @@
+import type {DeliveryStatus} from "./show-delivery.js";
 /** Partner obligations from certified episodes, not private booking plans.
  * Guaranteed weekly pay remains in force; only performance bonuses and the
  * broadcaster's published opinion respond to delivery and ratings.
  */
 import {broadcasterRatingTarget,COMMERCIAL_COMPANIES} from "./commercial-offers.js";
-export type BroadcastDelivery="ON_TARGET"|"WATCH"|"BELOW_TARGET"|"OFF_SLOT"|"NO_TV"|"LEGACY"|"OFF_WEEK";
+export type BroadcastDelivery="ON_TARGET"|"WATCH"|"BELOW_TARGET"|"OFF_SLOT"|"NO_TV"|"LEGACY"|"OFF_WEEK"|"SHORT_PROGRAMME"|"SLOT_OVERRUN";
 export type BroadcastMilestone="WARNING"|"FINAL_WARNING"|"RECOVERED"|null;
 export interface BroadcastNetworkTerms{
  dealId:string;offerCode:string;tier:string;startWeekIndex:number;endWeekIndex:number;
@@ -15,6 +16,7 @@ export interface CertifiedNetworkWeek{
  weekIndex:number;showId:string;showDay:number|null;
  audienceFormat:"TV"|"PPV"|null;rating:number|null;
  gainedAudience?:boolean;
+ programmeStatus?:DeliveryStatus|null;
 }
 export interface BroadcastNetworkReview{
  dealId:string;offerCode:string;reviewWeekIndex:number;
@@ -22,6 +24,7 @@ export interface BroadcastNetworkReview{
  missedConsecutively:number;previousMisses:number;milestone:BroadcastMilestone;
  slotWinStreak?:number;
  bonusEligible:boolean;
+ programmeStatus?:DeliveryStatus;
 }
 /** Human wording for the very same regular TV series that drive reviews. */
 export function broadcastScheduleLabel(series:BroadcastNetworkTerms["regularSchedule"]|null){
@@ -31,7 +34,7 @@ export function broadcastScheduleLabel(series:BroadcastNetworkTerms["regularSche
  return cadence===1?"Weekly TV":cadence===2?"Every other week":
   "Every "+cadence+" weeks";
 }
-const missed=(s:BroadcastDelivery)=>s==="BELOW_TARGET"||s==="OFF_SLOT"||s==="NO_TV";
+const missed=(s:BroadcastDelivery)=>s==="BELOW_TARGET"||s==="OFF_SLOT"||s==="NO_TV"||s==="SHORT_PROGRAMME"||s==="SLOT_OVERRUN";
 function scheduled(terms:BroadcastNetworkTerms,index:number){
  const series=terms.regularSchedule;
  // Legacy deals without imported show series retain original weekly rules.
@@ -44,6 +47,8 @@ function delivery(terms:BroadcastNetworkTerms,e:CertifiedNetworkWeek|undefined,
  if(!e||e.audienceFormat==="PPV")return "NO_TV";
  if(terms.airingDay!==null&&e.showDay!==terms.airingDay)return "OFF_SLOT";
  if(e.audienceFormat===null||e.rating===null)return "LEGACY";
+ if(e.programmeStatus==="SHORT")return "SHORT_PROGRAMME";
+ if(e.programmeStatus==="OVERRUN")return "SLOT_OVERRUN";
  if(e.rating<target*.8-1e-9)return "BELOW_TARGET";
  return e.rating<target-1e-9?"WATCH":"ON_TARGET";
 }
@@ -102,6 +107,7 @@ export function assessBroadcastNetwork(terms:BroadcastNetworkTerms,
  return {dealId:terms.dealId,offerCode:terms.offerCode,reviewWeekIndex,
   target,rating:["LEGACY","NO_TV","OFF_WEEK"].includes(status)?null:current?.rating??null,
   showId:current?.showId??null,status,missedConsecutively,previousMisses,slotWinStreak,
+  ...(current?.programmeStatus?{programmeStatus:current.programmeStatus}:{}),
   milestone,bonusEligible:["ON_TARGET","WATCH","LEGACY"].includes(status)};
 }
 const voices:Record<string,{strong:string;low:string;slot:string;warning:string;return:string}>={
@@ -148,6 +154,9 @@ export function broadcasterReaction(r:BroadcastNetworkReview):string{
   r.milestone==="RECOVERED"?p.return:
   r.milestone==="WARNING"||r.milestone==="FINAL_WARNING"?p.warning:
   r.status==="OFF_SLOT"?p.slot:
+  r.status==="SHORT_PROGRAMME"?"The episode finished well short of the agreed programme. We need a fuller next broadcast.":
+  r.status==="SLOT_OVERRUN"?"The episode materially overran the agreed slot. Leave room for the broadcast to finish on time.":
+  r.programmeStatus==="MARGINAL"?"The episode ran close to its timing allowance. Review the running order before the next broadcast.":
   r.status==="BELOW_TARGET"||r.status==="NO_TV"?p.low:
   r.status==="LEGACY"?"We will judge the next fully reported broadcast.":p.strong;
 }
