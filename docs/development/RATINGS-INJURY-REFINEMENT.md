@@ -19,4 +19,4 @@ Owner wants another test of five-star matches and ratings and slight tuning alon
 - [ ] Q3.3 Cross-account continuity: one active writer, push coherent code plus CURRENT, active checklist, DEVELOPMENT-LOG and relevant CALIBRATION/evidence at each tested slice and before long tests/account switch. Record actual remote HEAD, exact tests/results, outstanding CI and next action. Do not duplicate completed work; do not force-push. If usage interruption threatens, push recoverable checkpoint clearly labelled unverified if needed. Final handoff exact SHA, comparisons and residual concerns. Stop at verified review-ready candidate, not release.
 
 ## Current next action
-Q1.1 and Q1.2 together. All Q items open at planning commit; do not stop after baseline research. Select and implement Q2, verify Q3 cumulatively.
+Q1.1 and Q1.2 are underway. The released code paths and 26 focused regressions have been checked. Run the enriched tier-7241 baseline using the command in CALIBRATION.md, then complete the paired rating and exposure sweeps and proceed to Q2. Q3 remains open for the combined candidate season and exact hosted gates.

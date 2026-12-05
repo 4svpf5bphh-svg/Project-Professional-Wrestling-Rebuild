@@ -497,3 +497,19 @@ Migration 0220 was applied twice to a separately populated 0219 disposable World
 
 
 The final exact hosted rebuild at `3eedfb237380a2d7a6a131d9c83bb977fbe40482` passed the real concurrent claims and rollback gate, mixed human and AI programme acceptance, and its required 52-week disposable AI World run. Authentic original-main Genesis passed 23 steps. The three-year repeat was optional and skipped. [Hosted rebuild](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47514504144) · [Authentic Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47514507679)
+
+## Q1 released match and medical baseline
+
+Released application `0808ee50f31f47382edbce3dc946ceb492551de1` is identical to the planning checkpoint across runtime code and migrations. Comparing the saved December season's application `98c04085` with the final same-tree release candidate shows no changes to simulation, database code, migrations or the season fixture. The historical 1,926 bouts included 137 at 4.50+, 12 at 4.75 and zero at 5.00. There were 16 match injuries across 3,988 appearances. The saved season lacks certified division, card role, actual unlocks and settled availability by calendar week, so the matched tier fixture will run once on released gameplay with the read-only extension. The historical event and finance measures remain an equivalence check.
+
+Execution produces the preliminary quarter-star score and wrestler consequences. The canonical assembler certifies critic stars from execution, elapsed pacing, both the base (post-finish) and final crowd, active title prestige, earned programme build and medical stoppage. Build uses two distinct qualifying weeks and signatures, with heat and repetition carried through the existing programme path. Gorilla time extensions recalculate from the certified duration. Canonical singles, teams and multi-individual fields share the same per-appearance medical function and use 3.5% / 4.5% family caps. Match receipts feed the established absence and clearance settlement. Imported and off-ring career events are outside this exposure count.
+
+The assessment extends the existing season reporter and runs only when explicitly requested. Set `PPW_NEON_TEST_URL` to a fresh, migrated loopback `ppw_test` database and run:
+
+```sh
+PPW_BALANCE_SEED=7241 PPW_BALANCE_COMPANIES=8 PPW_BALANCE_WEEKS=52 \
+PPW_BALANCE_FOUNDATIONS=tiers PPW_BALANCE_RATINGS_INJURY=1 \
+node_modules/.bin/tsx --test tests/phase17-certified-three-year-world-postgres.test.ts
+```
+
+Keep the `Foundations inputs`, `Foundations season`, `Ratings and injury season` and `Balance SQL` records. The season's crowd groups use certified final response, while both crowd inputs and controlled earned heat are measured independently in focused fixtures. Match accomplishments for AI companies use the canonical Trophy Room counters as a comparable progression measure. Legend metrics and debuts are actual World settlements.
