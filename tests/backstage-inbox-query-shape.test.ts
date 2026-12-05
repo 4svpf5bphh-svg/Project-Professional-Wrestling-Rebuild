@@ -27,8 +27,15 @@ test("Backstage inbox scans only a manager's history, with indexed windows acros
   assert.match(sql,/SELECT DISTINCT owner\.promotion_id/);
   assert.match(sql,/member\.status='ACTIVE'/);
   assert.match(sql,/owner\.active/);
-  assert.equal((sql.match(/(?:FROM|JOIN) human_promotions human/g)??[]).length,6,
-   "Show, presentation, tag strain, two career sources and recent shows must all be human scoped");
+  assert.match(sql,/human_shows AS MATERIALIZED \( .*?FROM human_promotions human JOIN ppw_completed_shows sh ON sh\.world_id=\$1 AND sh\.promotion_id=human\.promotion_id/);
+  assert.equal((sql.match(/JOIN ppw_completed_shows/g)??[]).length,1,
+   "Only the shared owner-scoped window may read completed shows");
+  assert.equal((sql.match(/(?:FROM|JOIN) human_shows sh/g)??[]).length,6,
+   "Match, segment, tag strain, both career sources and recent shows share the owner window");
+  assert.match(sql,/aired_segments AS MATERIALIZED .*?FROM human_shows sh .*?WHERE segment\.authored_outcome='HAPPENS'/);
+  assert.equal((sql.match(/FROM aired_segments sh/g)??[]).length,2,
+   "Presentation and booking omissions use the same certified aired segments");
+  assert.match(sql,/FROM human_promotions human JOIN ppw_ledger_events e ON e\.world_id=\$1 AND human\.promotion_id=e\.payload/);
   assert.match(sql,/\(sh\.year,sh\.week\) BETWEEN \(\$3::integer,\$4::integer\)/);
   assert.match(sql,/\(\$7::integer,\$8::integer\)/);
   assert.doesNotMatch(sql,/\(sh\.year-1\)\*52/);
