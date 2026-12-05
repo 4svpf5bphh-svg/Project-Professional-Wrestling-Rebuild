@@ -1,0 +1,28 @@
+{
+  "status": "OWNER_APPROVED_PRIVATE_HOBBY_BUILD",
+  "id": "bobby-heenan",
+  "personId": "legend:bobby-heenan:0",
+  "tier": "IMMORTAL",
+  "role": "MANAGER",
+  "source": "Owner-supplied IMG_1014.jpeg",
+  "sourceRights": "Photographer and licence unverified; no commercial clearance asserted.",
+  "design": "LEGACY_48_FRAME_SEPARATE_RARITY_BADGE_V1",
+  "assets": [
+    {
+      "path": "apps/web/public/assets/legends/bobby-heenan-immortal-card.webp",
+      "width": 960,
+      "height": 1440,
+      "sha256": "fbdbc0b8e1f1b9d474b813c6727960d4cd2c0cec40014f4ce1946abf83f49377",
+      "bytes": 100410
+    },
+    {
+      "path": "apps/web/public/assets/legends/bobby-heenan-0-portrait.webp",
+      "width": 480,
+      "height": 624,
+      "sha256": "1b83b694be94e407e47df9d514dcce87d806c15d620f32f91a2b714270b8f27c",
+      "bytes": 38174
+    }
+  ],
+  "approvedOn": "2026-12-05",
+  "approvalReference": "https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/167#issuecomment-7434477214"
+}

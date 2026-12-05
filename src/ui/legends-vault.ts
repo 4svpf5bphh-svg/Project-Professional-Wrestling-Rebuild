@@ -438,7 +438,8 @@ export function drawLegendsVault(
        ()=>actions.collect(item.id),!item.collectibleReady||balance<item.price));
      }
      if(item.personIds.length&&actions.openWrestler)
-      n.append(button("View wrestler dossier",()=>actions.openWrestler?.(item.personIds[0]!)));
+      n.append(button(item.managerOnly?"View manager dossier":"View wrestler dossier",
+       ()=>actions.openWrestler?.(item.personIds[0]!)));
     }
     grid.append(n);
    }
@@ -510,9 +511,9 @@ export function drawLegendsVault(
   // before leaving the scene; the actual dossier opens from the host.
   if(selected.personIds.length&&actions.goToDossier){
    actionsRow.dataset.hasDossier="true";
-   const dossier=button("Wrestler Dossier",
+   const dossier=button(selected.managerOnly?"Manager Dossier":"Wrestler Dossier",
     ()=>actions.goToDossier?.(selected.id,selected.personIds[0]!));
-   dossier.setAttribute("aria-label","View wrestler dossier");
+   dossier.setAttribute("aria-label",selected.managerOnly?"View manager dossier":"View wrestler dossier");
    actionsRow.append(dossier);
   }
   if(actions.goToMarket)

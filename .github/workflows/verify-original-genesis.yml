@@ -70,10 +70,11 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
-      - name: Checkout rebuilt PPW main
+      - name: Checkout the rebuilt PPW candidate
         uses: actions/checkout@v4
         with:
           path: rebuild
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Checkout original PPW main (NEVER alpha-1a)
         uses: actions/checkout@v4
@@ -161,7 +162,7 @@ jobs:
             --world "$WORLD" --source "$SOURCE_FILE" \
             --confirm-world "$WORLD" --confirm-host localhost
           npm run playtest:preflight -- --world "$WORLD"
-      - name: Verify the two on-screen managers keep the original wrestling population intact
+      - name: Verify the original roster and keep the secret manager outside Genesis
         working-directory: rebuild
         env:
           SOURCE_FILE: ${{ runner.temp }}/fresh-original-main-genesis.json
@@ -173,11 +174,13 @@ jobs:
           ')"
           COUNTS="$(psql -h localhost -U ppw_test -d ppw_test -At -v world_id="$WORLD" <<'SQL'
           SELECT count(*) FILTER (WHERE NOT manager_only),count(*) FILTER (WHERE manager_only),
-           count(*) FILTER (WHERE manager_only AND name IN ('Paul Heyman','Prince Nana'))
+           count(*) FILTER (WHERE manager_only AND name IN ('Paul Heyman','Prince Nana')),
+           count(*) FILTER (WHERE person_id='legend:bobby-heenan:0' OR lower(name)='bobby heenan'),
+           (SELECT count(*) FROM ppw_world_legend_unlocks WHERE world_id=:'world_id' AND legend_id='bobby-heenan')
           FROM ppw_people WHERE world_id=:'world_id';
           SQL
           )"
-          test "$COUNTS" = "643|2|2"
+          test "$COUNTS" = "643|2|2|0|0"
       - name: Validate in-place original-main identity recovery in disposable CI
         working-directory: rebuild
         env:

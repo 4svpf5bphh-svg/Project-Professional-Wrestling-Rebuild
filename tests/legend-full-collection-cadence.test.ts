@@ -5,10 +5,10 @@ import {LEGEND_RELEASE_INTERVAL_WEEKS,LEGEND_TIER_EARLIEST_WEEK,
  planCertifiedLegendReleases,type LegendArrivalRecord}
  from "../src/domain/legend-release-cadence.js";
 
-test("129 fully earned Legends cannot flood a two-player World: 260-week release rehearsal",()=>{
+test("130 fully earned Legends cannot flood a two-player World: 260-week release rehearsal",()=>{
  const all=LEGENDS_CATALOGUE;
- assert.equal(all.length,129);
- assert.equal(new Set(all.map(x=>x.id)).size,129);
+ assert.equal(all.length,130);
+ assert.equal(new Set(all.map(x=>x.id)).size,130);
  const history:LegendArrivalRecord[]=[];
  const total=Object.fromEntries(
   all.filter(x=>x.metric!==null).map(x=>[x.metric!,100000])
@@ -34,7 +34,7 @@ test("129 fully earned Legends cannot flood a two-player World: 260-week release
    history.push({id:item.id,year,week});
   }
  }
- assert.equal(history.length,87,"Five years permit only 87 of 129 releases, never a weekly flood");
+ assert.equal(history.length,87,"Five years permit only 87 of 130 releases, never a weekly flood");
  assert.equal(firstByTier.get("CULT"),0);
  assert.ok((firstByTier.get("LEGEND")??-1)>=12);
  assert.ok((firstByTier.get("ICON")??-1)>=52);

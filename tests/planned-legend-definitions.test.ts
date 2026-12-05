@@ -18,8 +18,8 @@ const category=(style:string)=>
  style==="STRIKER"?"STRIKE":"OTHER";
 
 test("81 new Legends have genuinely distinct prime-era roster definitions, no auto-activation",()=>{
- assert.equal(LEGENDS_CATALOGUE.length,129);
- assert.equal(LIVE_LEGENDS.length,129);
+ assert.equal(LEGENDS_CATALOGUE.length,130);
+ assert.equal(LIVE_LEGENDS.length,130);
  assert.equal(PLANNED_LEGEND_DEFINITIONS.length,81);
  assert.equal(APPROVED_LEGEND_PRIME_PROFILES.size,93);
  assert.deepEqual(PLANNED_LEGEND_DEFINITIONS.map(x=>x.name),

@@ -3,18 +3,18 @@ import assert from "node:assert/strict";
 import {readFileSync,statSync} from "node:fs";
 import {join} from "node:path";
 import {LIVE_LEGENDS} from "../src/domain/legends-catalogue.js";
-import {reviewedLegendPortraits} from "../src/domain/reviewed-legend-expansion.js";
+import {LEGEND_PORTRAIT_ASSETS} from "../src/ui/legend-portrait-assets.js";
 
 /** The real deployment build serves apps/web/public. An artwork registry
- * with 129 plausible URLs is not enough: every linked WebP must be present.
+ * with plausible URLs is not enough: every linked WebP must be present.
  * This verifies packaging, NOT the rights or identity of the source photo. */
-test("all 129 Legends cards and 93 new individual portraits exist as real WebP assets",()=>{
- assert.equal(LIVE_LEGENDS.length,129);
+test("all 130 Legends cards and 143 individual portraits exist as real WebP assets",()=>{
+ assert.equal(LIVE_LEGENDS.length,130);
  const urls=[
   ...LIVE_LEGENDS.map(l=>l.cardAsset),
-  ...Object.values(reviewedLegendPortraits())
+  ...Object.values(LEGEND_PORTRAIT_ASSETS)
  ];
- assert.equal(urls.length,129+93);
+ assert.equal(urls.length,130+143);
  assert.equal(urls.every(x=>typeof x==="string"),true);
  const unique=new Set(urls);
  assert.equal(unique.size,urls.length,"Every image path must be unambiguous");

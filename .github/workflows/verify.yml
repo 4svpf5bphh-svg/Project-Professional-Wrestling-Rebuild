@@ -60,7 +60,7 @@ jobs:
         run: |
           node scripts/verify-arena-pulse-media.mjs
           node scripts/verify-arena-pulse-media.mjs --dist
-      - name: Verify deployable original Legends artwork and correct Taz photo
+      - name: Verify deployable Legends artwork, including the approved Taz and Heenan images
         run: node scripts/verify-legend-release-bundle.mjs
       # Hosted runners already supply Chromium's system libraries. Avoid
       # re-running apt against Ubuntu mirrors: temporary DNS outages there
@@ -1109,6 +1109,9 @@ jobs:
           signed_preview milestone17-iphone-refinement.spec.ts "signed tag team"
           signed_preview milestone17-iphone-refinement.spec.ts "signed company objectives"
           signed_preview milestone17-wrestling-managers.spec.ts "signed wrestling managers"
+          createdb -h localhost -U ppw_test -T ppw_test ppw_m8_heenan
+          PPW_M8_DATABASE_URL=postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_heenan \
+            signed_preview milestone17-wrestling-managers.spec.ts "signed Bobby Heenan"
           signed_preview milestone12-mobile.spec.ts "signed People directory"
           signed_preview milestone12-mobile.spec.ts "signed solo Promoter Relations"
       - name: Retain signed iPhone refinement captures

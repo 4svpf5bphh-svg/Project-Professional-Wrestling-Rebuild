@@ -10,7 +10,7 @@ import {PLANNED_LEGEND_ARTWORK} from "../src/domain/planned-legend-artwork.js";
  * 81 original-design collectible cards and 93 stable-person portraits.
  * Assets may be staged on the draft branch while release remains disabled.
  */
-test("129-Legend release requires all 174 non-placeholder owner art files",()=>{
+test("the 81-Legend expansion requires all 174 non-placeholder owner art files",()=>{
  const root=join(fileURLToPath(new URL("..",import.meta.url)),
   "apps","web","public","assets","legends");
  const all=PLANNED_LEGEND_ARTWORK.flatMap(x=>[x.cardAsset,...x.members.map(m=>m.portraitAsset)]);
@@ -29,5 +29,5 @@ test("129-Legend release requires all 174 non-placeholder owner art files",()=>{
   assert.equal(bytes.toString("ascii",8,12),"WEBP",asset+" is not a WebP");
  }
  assert.equal(LEGENDS_EXPANSION_RELEASED,true,
-  "The 174 verified assets must be present before the 129-Legend release");
+  "The 174 verified assets must be present before the expansion is available");
 });

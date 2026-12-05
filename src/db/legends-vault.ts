@@ -49,7 +49,10 @@ export async function readLegendsVault(pool:TransactionPool,scope:LegendVaultSco
    entries:LEGENDS_CATALOGUE.filter(d=>d.status==="ACTIVE").map((d,index)=>{
     const record=unlocked.get(d.id),isUnlocked=Boolean(record);
     const isSpecialTrial=record?.metric==="PILOT_WEEKLY_SHOW";
-    const inCollection=collected.has(d.id);
+    const managerOnly=d.roster.every(person=>person.managerOnly===true);
+    // An account may own a card from another World. Keep a secret manager's
+    // local identity shrouded until this World certifies the debut.
+    const inCollection=collected.has(d.id)&&(isUnlocked||!managerOnly||d.visibility!=="SECRET");
     const identified=isUnlocked||inCollection||d.visibility==="KNOWN";
     // Settlement owns milestone eligibility. A locked catalogue entry remains
     // identical when its hidden metric crosses the debut threshold.
@@ -66,6 +69,7 @@ export async function readLegendsVault(pool:TransactionPool,scope:LegendVaultSco
      collected:inCollection,
      collectibleReady:(isUnlocked||inCollection)&&Boolean(d.cardAsset),
      cardAsset:isUnlocked||inCollection?d.cardAsset:null,
+     ...(isUnlocked&&managerOnly?{managerOnly:true as const}:{}),
      price:LEGEND_TIER_PRICES[d.tier],
     };
    })}

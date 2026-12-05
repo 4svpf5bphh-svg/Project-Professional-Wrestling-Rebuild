@@ -9,6 +9,7 @@ import {join} from "node:path";
 import {inflateRawSync} from "node:zlib";
 import {createHash} from "node:crypto";
 import assert from "node:assert/strict";
+import sharp from "sharp";
 
 const zip=readFileSync("PPW_Legends_Fixed.zip");
 let end=-1;
@@ -76,6 +77,23 @@ assert.equal(taz.portraits[0].sha256,
  "Taz's approved in-ring image must never regress to the old sunglasses photo");
 assert.ok(existsSync("dist/web/assets/legends/undertaker-immortal-card.webp"),
  "The original Undertaker pilot must remain intact");
+const heenan=JSON.parse(readFileSync("data/bobby-heenan-artwork-manifest.json","utf8"));
+assert.equal(heenan.status,"OWNER_APPROVED_PRIVATE_HOBBY_BUILD");
+assert.equal(heenan.sourceRights,"Photographer and licence unverified; no commercial clearance asserted.");
+assert.deepEqual(heenan.assets.map(asset=>asset.path),[
+ "apps/web/public/assets/legends/bobby-heenan-immortal-card.webp",
+ "apps/web/public/assets/legends/bobby-heenan-0-portrait.webp"
+]);
+for(const {path,width,height,sha256,bytes} of heenan.assets){
+ for(const file of [path,path.replace(/^apps\/web\/public\//,"dist/web/")]){
+  const data=readFileSync(file);
+  assert.equal(data.length,bytes,file);
+  assert.equal(createHash("sha256").update(data).digest("hex"),sha256,file);
+  const decoded=await sharp(data).raw().toBuffer({resolveWithObject:true});
+  assert.equal(decoded.info.width,width,file);
+  assert.equal(decoded.info.height,height,file);
+ }
+}
 const sw=readFileSync("dist/web/sw.js","utf8");
 assert.match(sw,/ppw-static-shell-v11/);
 const install=JSON.parse(readFileSync("dist/web/manifest.webmanifest","utf8"));
@@ -126,4 +144,5 @@ for(const [asset,expected] of approvedBrandAssets){
 }
 assert.match(sw,/assets\/legends\//);
 console.log("READY: deployable build contains all 95 approved original Legends assets, "+
- "including the correct Taz image; Undertaker pilot retained and iPhone cache rotated.");
+ "including the correct Taz image, and both exact approved Bobby Heenan WebPs. "+
+ "Undertaker pilot retained and iPhone cache rotated.");

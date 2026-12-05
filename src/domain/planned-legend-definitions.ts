@@ -9,7 +9,7 @@ import {approvedPrimeLegend} from "./approved-legend-prime-profiles.js";
 import type {LegendDefinition,LegendMetric,LegendVisibility}
  from "./legends-catalogue.js";
 
-// Separate from the reviewed release. The card and portrait require owner approval before activation.
+// Authored base definition. The catalogue attaches the owner-approved card and applies World pacing.
 export const PLANNED_BOBBY_HEENAN={
  id:"bobby-heenan",name:"Bobby Heenan",tier:"IMMORTAL",division:"MEN",
  tradition:"American wrestling management",era:"1980s–1990s",visibility:"SECRET",
