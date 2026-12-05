@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {DeterministicRng,deterministicSeedFromText}
   from "../src/simulation/legacy/rng.js";
-import {previewArchivedInjuryStoppage,type InjuryResolutionInput}
+import {injurySeverity,previewArchivedInjuryStoppage,rollMatchInjuries,type InjuryResolutionInput}
   from "../src/simulation/legacy/match-injuries.js";
 import {scoreArchivedSinglesBeforeInjuries} from "../src/simulation/legacy/match-scoring.js";
 const injured={
@@ -47,7 +47,7 @@ test("serious injury to scripted winner forces legitimate referee stoppage and o
     Math.round(Math.max(0,stopped.preInjury.crowdResponse-4)*10)/10);
   assert.equal(stopped.plannedWinnerId,"injured");
   assert.equal(stopped.plannedFinish,"CLEAN_PIN");
-  assert.ok(stopped.injuries.every(i=>i.weeksOut>=1&&i.weeksOut<=18));
+  assert.ok(stopped.injuries.every(i=>i.weeksOut>=1&&i.weeksOut<=24));
 });
 
 test("rested standard bookings have fewer injuries and prolonged absences than overloaded matches",()=>{
@@ -77,30 +77,47 @@ test("injury to loser, or manageable minor/moderate injury, preserves scripted f
   assert.equal(manageable.actualFinish,"CLEAN_PIN");
 });
 test("injury chance and severity consume original RNG stream after exactly 3 scoring draws",()=>{
-  const matchId="stress:31";
+  const matchId="stress:26";
   const result=previewArchivedInjuryStoppage({...base,matchId});
   const rng=new DeterministicRng(deterministicSeedFromText(
     `${base.worldSeed}:${matchId}:resolve`));
   // Original scoring draws: execution noise, crowd noise, actual duration.
   rng.float(-7,7);rng.float(-6,6);rng.float(0.88,1.1);
-  const averageSafety=(injured.skills.safety+safe.skills.safety)/2;
-  const expected=[];
-  for(const [personId,person] of [["injured",injured],["opponent",safe]] as const){
-    const risk=Math.min(0.035,Math.max(0.0002,(0.0007+0.006+
-      person.fatigue/18000+person.wear/22000+
-      Math.max(0,70-averageSafety)/9000+
-      Math.max(0,base.plannedLengthMinutes-15)/12000)*base.injuryRateMultiplier));
-    if(!rng.chance(risk))continue;
-    const roll=rng.next();
-    const severity=roll<0.56?"MINOR":roll<0.86?"MODERATE":roll<0.97?"MAJOR":"SEVERE";
-    const weeksOut=severity==="MINOR"?rng.int(1,2):
-      severity==="MODERATE"?rng.int(2,5):
-      severity==="MAJOR"?rng.int(5,10):rng.int(10,18);
-    expected.push({personId,severity,weeksOut,probability:risk});
-  }
+  const expected=rollMatchInjuries(rng,{...base,minutes:result.preInjury.actualLengthMinutes,
+    styleEvaluation:null});
+  assert.ok(expected.length>0);
   assert.deepEqual(result.injuries,expected);
 });
-test("style-specific injury risk uses original risk/intensity/physical-load formula",()=>{
+
+test("personal reserve, biological age and actual elapsed time change risk within the existing cap",()=>{
+ const context={people:[safe,safe],personIds:["a","b"],intent:"COMPETITIVE" as const,
+  styleEvaluation:null,minutes:10,injuryRateMultiplier:1};
+ const chances=(changes:Partial<Parameters<typeof rollMatchInjuries>[1]>={})=>
+  rollMatchInjuries(new class extends DeterministicRng{override next(){return 0;}}(1),
+   {...context,...changes}).map(injury=>injury.probability);
+ const rested=chances()[0]!;
+ const [older,prime]=chances({people:[{...safe,biologicalAge:54},{...safe,biologicalAge:36}]});
+ assert.equal(prime,rested);
+ assert.ok(older!>rested&&older!<rested*1.15);
+ const [worn,safePartner]=chances({people:[injured,safe]});
+ assert.ok(worn!>safePartner!*3);
+ assert.ok(chances({minutes:25})[0]!>rested);
+ assert.equal(chances({people:[injured,injured],minutes:50,injuryRateMultiplier:10})[0],.035);
+ assert.deepEqual(chances({injuryRateMultiplier:0}),[]);
+});
+
+test("severe durations remain rare at low strain and extend with physical stress",()=>{
+ const outcome=(draw:number,strain:number)=>injurySeverity(
+  new class extends DeterministicRng{override next(){return draw;}}(1),strain);
+ assert.equal(outcome(.559,0).severity,"MINOR");
+ assert.equal(outcome(.56,0).severity,"MODERATE");
+ assert.equal(outcome(.86,0).severity,"MAJOR");
+ assert.deepEqual(outcome(.969,0),{severity:"MAJOR",weeksOut:10});
+ assert.equal(outcome(.97,0).severity,"SEVERE");
+ assert.deepEqual(outcome(.969,1),{severity:"SEVERE",weeksOut:24});
+});
+
+test("dimensional injury risk retains the match style and bounded exposure",()=>{
   const result=previewArchivedInjuryStoppage({...base,style:{
     competitiveness:75,technical:40,story:55,intensity:96,risk:98,epic:78,
   }});

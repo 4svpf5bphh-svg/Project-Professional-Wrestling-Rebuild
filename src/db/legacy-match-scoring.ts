@@ -53,6 +53,7 @@ type PersonRow={
   name:string;portable_gimmick_id:string|null;persona:unknown;
   in_ring_quality:number|null;match_craft:number|null;presentation:number|null;
   stamina:number|null;safety:number|null;fatigue:number|null;wear:number|null;
+  biological_age:number|null;
   popularity:number|null;recognition:number|null;momentum:number|null;career_stage:string|null;
   default_alignment:WrestlerAlignment|null;overness:number|null;gimmick_reception:number|null;
   audience_alignment:WrestlerAlignment|null;local_following:number;
@@ -73,7 +74,8 @@ const readPerson=(r:PersonRow):ScoredWrestler=>{
     inRingQuality:r.in_ring_quality!,matchCraft:r.match_craft!,
     presentation:r.presentation!,stamina:r.stamina!,safety:r.safety!,
   },fatigue:r.fatigue!,popularity:r.popularity!,
-    recognition:r.recognition!,momentum:r.momentum!,wear:r.wear!};
+    recognition:r.recognition!,momentum:r.momentum!,wear:r.wear!,
+    biologicalAge:r.biological_age??undefined};
 };
 
 /** Reuses the original match and show rating equations with a bounded
@@ -210,7 +212,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
           AND medical.status='ACTIVE' AND medical.injured_week_index=$3)
         THEN 'ACTIVE' ELSE p.status END AS status,
         p.booking_division,p.in_ring_quality,p.match_craft,
-        p.presentation,p.stamina,p.safety,p.fatigue,p.wear,
+        p.presentation,p.stamina,p.safety,p.fatigue,p.wear,p.biological_age,
         p.popularity,p.recognition,p.momentum,p.default_alignment,p.career_stage,p.overness,p.gimmick_reception,
         coalesce(a.alignment,p.default_alignment) AS audience_alignment,
         ${crowdFollowingSql("fan","$3")} AS local_following

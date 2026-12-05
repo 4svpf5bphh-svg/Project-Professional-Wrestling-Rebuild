@@ -11,6 +11,7 @@ type ScoringMatch={intent:MatchIntent;style?:MatchStyleProfile};
 export interface ScoredWrestler {
   skills:MatchStyleSkillProfile;
   popularity:number;recognition:number;momentum:number;fatigue:number;wear:number;
+  biologicalAge?:number;
 }
 export interface ScoringInput {
   worldSeed:string|number;matchId:string;order:number;eventImportance:number;

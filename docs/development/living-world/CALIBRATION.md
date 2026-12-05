@@ -420,3 +420,21 @@ The focused sample uses seed 8213 and 16 draw sets each for four rested singles 
 The elite TV pairing with attraction 79 accounted for 15 → 2 perfect ratings across its 16 trials. The higher-attraction TV pairing produced 14 → 12. Changes blend in above 92 execution. Programme heat comes from the existing earned-build check across distinct certified weeks and signatures, and repetition is already reflected in programme heat. The crowd path uses the lower of initial and final reaction, and the alternative programme path requires the final crowd to respond. Existing active-title prestige is modest on its own. Match-family pacing, official injury stoppage, quarter-star rounding and certified duration remain part of the calculation. No separate event-class boost, RNG draw, schema change or additional query.
 
 Focused verification includes the authenticated result privacy projection, certified singles, tag and individual fields, 3v3 through 5v5, large fields, historical receipts, replay, honours and Legend settlement. The cold 2v2 title fixture remains an excellent 4.50 after certification with its original tag result and preliminary execution intact. The Legend catalogue and accomplishment thresholds are preserved. Rates for 4.75-star Masterpieces, women's and tag classics and 4.50-star main events, plus the TV/financial effects, remain due in R3. No visual changes in this slice.
+
+## R1.2 organic match injuries
+
+The exact D1, eight-company tier-7241 baseline certified 52 weeks in 98 seconds. AI booked all 1,926 bouts. Regular shows produced 6 five-star bouts in 1,688 (3,460 wrestler exposures) and premium shows produced 2 in 238 (528 exposures). There were 14 injuries, or 3.51 per 1,000 exposures, with 5 minor, 6 moderate, 3 major and no severe. The 14 injuries carried 58 scheduled wrestler-weeks of absence. Year-end active medical absences, open interim cycles and interim eligibility were all zero. The financial receipt checks found zero discrepancies, and the provider guard recorded zero calls. The same fixture and seed will be used once with all gameplay changes in place. [Structured D1 season evidence](evidence/december-d1-tier-7241.json)
+
+The prospective injury roll now weights a performer's own safety twice as heavily as the field average and uses elapsed match minutes. Strain starts with fatigue above 30, wear above 40, safety below 68 and time above 18 minutes. Imported biological age above 36 adds a bounded physical reserve cost. Missing ages use neutral reserve. The shared calculation preserves configured zero, the existing 3.5% and 4.5% per-appearance caps, and the same chance, severity and duration draws. The existing rare severe boundary and maximum 24-week duration remain. Titles and bookings consult the existing medical availability and title rules.
+
+Matched deterministic singles draws use seed 8213 with 16,384 wrestler exposures per cohort. Rested competitors worked 10-minute competitive bouts with safety 80, fatigue 6 and wear 5. The strained comparison uses 31-minute high-risk bouts with safety 50, fatigue 54 and wear 54. Ages are 28 and 54. These stress samples measure exposure sensitivity. Season roster availability and missed booking effects are due in R3.
+
+| Cohort | Injuries per 1,000 | Minor | Moderate | Major | Severe | Scheduled absence weeks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rested prime | 1.95 → 2.20 | 13 → 15 | 13 → 15 | 5 → 5 | 1 → 1 | 137 → 149 |
+| Rested older | 1.95 → 2.56 | 13 → 18 | 13 → 17 | 5 → 6 | 1 → 1 | 137 → 167 |
+| Worn prime | 19.96 → 23.25 | 168 → 189 | 97 → 114 | 44 → 55 | 18 → 23 | 1,243 → 1,503 |
+| Worn older | 19.96 → 25.02 | 168 → 201 | 97 → 125 | 44 → 59 | 18 → 25 | 1,243 → 1,637 |
+| Disabled | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+
+Scoped PostgreSQL tests include a severe injury produced through the canonical resolver and the resulting medical stoppage, actual expiry, idempotent retry and unchanged show-scoring date charges. They also cover booking conflicts, archived injury reconciliation, interim/tag unification rules and tournament settlement. No new statements or schema. The existing batched wrestler projection carries one additional age field.
