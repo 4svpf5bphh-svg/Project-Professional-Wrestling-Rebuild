@@ -1024,3 +1024,9 @@ PR #170 released as 0b9e10cefd042510e86d8e49e61a69cf8e57c95f; Vercel dpl_AvZtnZH
 - The tested application is `12b99b732c6e3742265e413cfd2265c88cde2947`. Seed 7241 certified 471 synthetic tier events, 493 naturally progressed authentic events and 118 boosted stress events. The paired tier season reduced one-match events 51 → 1 and raised delivered minutes 28,781 → 30,014 against 29,840 at release. Natural five-star frequency fell 29/1,821 → 5/1,899 and stress 21/441 → 11/461.
 - Local signed and targeted PostgreSQL verification passed. The 2/8/13 request, SQL, rows, bytes and physical write counts matched the prior first-week signed workload. The comparison records higher data volume in sampled season weeks, the remaining thin natural cards, the long-slot misses, and the results for solvency and injury exposure. See [coordinated comparison](living-world/CALIBRATION.md#coordinated-owner-review-comparison).
 - The next action is to verify both hosted workflows on the published candidate and record their results on draft PR #172. No migration follows 0221 in this correction. The draft remains the owner-review handoff.
+
+### MPR1 certification fixture correction
+
+- Integrated run 47568240078 reached 494 browser passes, then found two unit examples whose five-star expectations used the previous organic crowd curve. Authentic Genesis run 47568239290 passed all 23 steps on `95333ef5ef250350d300ea0f3a38b3873023aeba`.
+- The specific cases now assert 4.75 at the prior crowd inputs and five at sustained near-peak inputs. They retain the checks for earned build, length, execution and weaker reaction after both upward and downward crowd movement. The 13 assembly and calibration cases passed locally.
+- This checkpoint changes verification fixtures and handoff only. The calibrated application is still `12b99b732c6e3742265e413cfd2265c88cde2947`. Reuse the paired comparison and watch the exact-head workflows on the draft.
