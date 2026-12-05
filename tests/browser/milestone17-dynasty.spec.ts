@@ -193,6 +193,18 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
     await expect(page.locator(".ppw-legacy-champion .ppw-belt-champion-well")).toBeVisible();
     await capture(page,"dynasty-championships",page.getByRole("heading",{name:"Interim championship",exact:true}));
    }
+   if(week===7){
+    // The unification article is intentionally withheld until its owner's
+    // certified show is deliberately revealed. Use the actual archive flow,
+    // not a localStorage shortcut or a relaxed championship assertion.
+    await go("results");
+    const show=page.getByRole("button",{name:/Ascension.*Read ringside report/i}).first();
+    await expect(show).toContainText("Y1 W7");
+    await expect(show.locator(".ppw-archive-score")).toHaveCount(0);
+    await show.click();
+    await page.getByRole("button",{name:"View full show",exact:true}).click();
+    await expect(page.getByRole("button",{name:"After the Bell",exact:true})).toBeVisible();
+   }
    if(week===6){
     expect(await championship()).toMatchObject({holderName:"Samoa Joe",interim:{defenses:1}});
     await go("championships");

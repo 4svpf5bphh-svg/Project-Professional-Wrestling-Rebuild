@@ -78,7 +78,12 @@ function run(program,args,kind){
   const lines=buffer.toString('utf8').replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'').split(/\r?\n/);
   const redact=s=>s.replace(/(?:postgres(?:ql)?|https?):\/\/[^\s"'<>]+/gi,'[URL omitted]').replace(/(?:sk-|gsk_|Bearer\s+)[A-Za-z0-9_-]+/gi,'[credential omitted]').slice(0,400);
   const summary=lines.filter(l=>/^\s*(?:[#ℹ] (?:tests|pass|fail|skipped|duration_ms)|\d+ (?:passed|failed|skipped)|not ok|error TS\d+|\d+\) tests\/browser\/|Error:|TimeoutError:|Signed journey control failed:|Expected:|Received:|FAIL\b|✓ built)/i.test(l));
-  const display=(result.status===0?summary:summary.length?summary:lines.filter(Boolean)).slice(-20);
+  // Playwright's bounded summary previously discarded source locations.
+  // Preserve only repository test-file paths + line/column, not call-log
+  // payloads, SQL values, session contents or screenshots.
+  const locations=result.status===0?[]:lines.flatMap(line=>
+    [...line.matchAll(/(?:^|[\\/\s(])(tests[\\/]browser[\\/][a-zA-Z0-9_.-]+\.spec\.ts:\d+:\d+)/g)].map(match=>"Failure location: "+match[1]));
+  const display=[...(result.status===0?summary:summary.length?summary:lines.filter(Boolean)).slice(-20),...new Set(locations)].slice(-26);
   console.log(program+' '+args.slice(0,3).join(' ')+' | exit '+(result.status??'signal/error')+' | '+Math.round((Date.now()-started)/1000)+'s | '+bytes+' log bytes');
   for(const line of display)console.log(redact(line));
   console.log('Private local log: '+log);
