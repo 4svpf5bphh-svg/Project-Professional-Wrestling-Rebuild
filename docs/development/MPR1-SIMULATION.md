@@ -19,6 +19,7 @@ Approved 2026-12-05. [Issue #171](https://github.com/4svpf5bphh-svg/Project-Prof
 
 - [x] Reproduce the casting constraint and audit slot and programme definitions against the actual original and current network presets. Verify the ordinary ratings tail by progressing the authentic Genesis World through 52 certified weeks.
 - [x] Correct the AI's use of realized event margins, add feasible low-cost casting and limited-date rotation, and preserve canonical programme and title priorities. Apply a near-peak reaction ramp to the organic tier with an independently earned path for a strong programme payoff.
-- [ ] Record the coordinated fresh, natural and stress comparisons and the matched 2/8/13 workloads. Verify the exact owner-review candidate and keep draft PR #172 as the handoff.
+- [x] Record the coordinated fresh, natural and stress comparisons and the matched 2/8/13 workloads. The data cover the revised 51 → 1 one-match result, 30,014 delivered annual minutes, 0.26% natural five-star rate, remaining thin cards and unchanged first-week signed request counts.
+- [ ] Confirm the refreshed exact-head integrated and authentic Genesis results on draft PR #172.
 
 The earlier checkpoint `5ff0387c4dfdce7a3d93f76fb2483fb1dea65e59` passed all 240 mandatory integrated steps and all 23 authentic Genesis steps. The optional 156-week repeat was skipped. The unchanged migration 0221 rehearsal, mixed World and signed checks are recorded in the [calibration evidence](living-world/CALIBRATION.md#mpr1-world-and-simulation-integrity). Follow the [owner-review reproduction and comparison](living-world/CALIBRATION.md#mpr1-owner-review-correction) for the corrected candidate.
