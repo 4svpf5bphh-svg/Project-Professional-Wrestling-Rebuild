@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "assets": {
+    "arena-pulse": {
+      "sourceSha256": "1e7842b619139d1b9d0429eea609d94aebac51babc4fe9f784d4011ce6874bd3",
+      "sha256": "6108b25b550dc7e45f1701540f8179c944a9e43331076b1f1de85c387df5de25",
+      "bytes": 1988412,
+      "width": 540,
+      "height": 960,
+      "durationSeconds": 8.042,
+      "ssim": 0.988741
+    },
+    "bookervision-2002": {
+      "sourceSha256": "b90b86d56a2a01b6fe7ec9137752b92af6a80662709472e6c1023fddf1bc1c7d",
+      "sha256": "a530533f301746e500149fab7223970009def9314a0fd255ef219e5ca5714966",
+      "bytes": 2621819,
+      "width": 540,
+      "height": 960,
+      "durationSeconds": 8.042,
+      "ssim": 0.977959
+    },
+    "lucha-fiesta": {
+      "sourceSha256": "9d943c37765a9fa9bbebc3b578e073703571181d2d42149fb2a211a830e5cf14",
+      "sha256": "230e5155f21a95d45e835abdbe5188e53e831e58218b16b9c9caa42e30e16b2e",
+      "bytes": 2863782,
+      "width": 540,
+      "height": 960,
+      "durationSeconds": 8.042,
+      "ssim": 0.980106
+    },
+    "midnight-frequency": {
+      "sourceSha256": "f3a7a3f1d86ecd15f647260a3c3fa1deceb36ac55b62a0381f601f98fd9b435a",
+      "sha256": "5a974df491cfab1ff211dcc1cfd6bdda11dccdcec2db85bcd552b24bbdf05105",
+      "bytes": 2526502,
+      "width": 540,
+      "height": 960,
+      "durationSeconds": 8.042,
+      "ssim": 0.98626
+    },
+    "premium-live": {
+      "sourceSha256": "a39a3f064ecbd356613e7110dd1d9a1b2cf6d371755f3ddc048495266eb9c3e8",
+      "sha256": "153889db29995d8b912876bc8c146fb0de37cc302ab926f029efb6675830696c",
+      "bytes": 2370564,
+      "width": 540,
+      "height": 960,
+      "durationSeconds": 8.042,
+      "ssim": 0.987775
+    },
+    "prime-time-combat": {
+      "sourceSha256": "e5408687ebfbf8c9821a2b0401e97507d966017e74166b0a6e521ae80972a0b7",
+      "sha256": "ecf9da95503f1b69742e78ffb8011793e83ac2981943cf3deee6b7dc2398a9d0",
+      "bytes": 2788719,
+      "width": 540,
+      "height": 960,
+      "durationSeconds": 8.042,
+      "ssim": 0.984788
+    },
+    "prizefight": {
+      "sourceSha256": "7789f3b9adbe12c536bdd777fea45110ac34d1a74032dcf6b3e247d1d83b592a",
+      "sha256": "92c647ab8af215e50f6c6993a5206ba4a7b276caec91445e2ab24c36ea2c8dbb",
+      "bytes": 1863353,
+      "width": 540,
+      "height": 960,
+      "durationSeconds": 8.042,
+      "ssim": 0.989779
+    },
+    "renegade-tv": {
+      "sourceSha256": "2134d9834c91282b16dd3fcb01c3237e6ded0c7f6382d07e11b2844a638b836c",
+      "sha256": "abf08d2f849f63d31f693013b6ec8e4602616b7f26770a16a44a5a7cabb35a81",
+      "bytes": 2607968,
+      "width": 540,
+      "height": 960,
+      "durationSeconds": 8.042,
+      "ssim": 0.984053
+    },
+    "saturday-night-territory": {
+      "sourceSha256": "0720599cf097a7fe64310d66f6b370283f053d4d6a431df58c2aa48ed577357f",
+      "sha256": "7cb90840b4556cfa85c6ea98e805b9909c92beb748de04c290934b381cc50f7a",
+      "bytes": 1812336,
+      "width": 540,
+      "height": 960,
+      "durationSeconds": 8.042,
+      "ssim": 0.990078
+    },
+    "strong-style-network": {
+      "sourceSha256": "4af75059b12c7d7d5248abe41ac1e7a7de8f3c56ba20f8aaa111397aa6099c92",
+      "sha256": "42a27c8b5e7c4657350fadc68b6e56f2a2ed982e51ef022c9dc0a1ee5c507624",
+      "bytes": 2344803,
+      "width": 540,
+      "height": 960,
+      "durationSeconds": 8.042,
+      "ssim": 0.987842
+    },
+    "the-grand-stage": {
+      "sourceSha256": "839a320d48e830e308c14100bb89bef80a688a7b0e683273f4a8e6324606c420",
+      "sha256": "a696dc46030539d102e4ab61443457d6c1b813d1fcbea825374e48c146d0fbdb",
+      "bytes": 1795526,
+      "width": 540,
+      "height": 960,
+      "durationSeconds": 8.042,
+      "ssim": 0.988343
+    },
+    "vegas-lights": {
+      "sourceSha256": "f5838b7904872d901e4f2631aa51ceaa25862560010cc6d09ba82a49fb4efd07",
+      "sha256": "7200063e23f7876ff70d7a27c5515719813977901b145e399c80f5d739fa6ad0",
+      "bytes": 2659063,
+      "width": 540,
+      "height": 960,
+      "durationSeconds": 8.042,
+      "ssim": 0.97918
+    }
+  }
+}

@@ -98,7 +98,9 @@ for(const width of [320,390]){
   await expect(thread.locator(".ppw-backstage-phone-header")).toHaveCSS("background-color","rgb(16, 35, 52)");
   await expect(thread.locator(".ppw-backstage-world-body > strong")).toHaveCSS("color","rgb(237, 246, 255)");
   const leave=page.getByRole("button",{name:/Leave Backstage/});
-  await expect(leave).toHaveCSS("background-color","rgb(29, 57, 78)");
+  // The Back action uses the shared Arena Pulse secondary control treatment.
+  await expect(leave).toHaveCSS("background-color","rgb(25, 44, 64)");
+  await expect(leave).toHaveCSS("min-height","44px");
   await page.getByRole("button",{name:"Back to messages"}).click();
   await openDisclosure(page,".ppw-backstage-secondary");
   await page.getByRole("button",{name:"Free agents",exact:true}).click();

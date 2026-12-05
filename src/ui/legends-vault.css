@@ -357,7 +357,7 @@ html.ppw-legend-modal-open,html.ppw-legend-modal-open body{
 .ppw-album-tier-summary strong{font-size:.85rem}
 .ppw-album-pages{margin-bottom:0;padding-bottom:.38rem}
 .ppw-album-tools{gap:.35rem;margin:0 0 .45rem}
-.ppw-album-search>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.ppw-album-search>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 .ppw-album-results{margin:.12rem 0 .45rem}
 @media(max-width:390px){
  .ppw-collection .ppw-album{padding:.6rem .55rem}

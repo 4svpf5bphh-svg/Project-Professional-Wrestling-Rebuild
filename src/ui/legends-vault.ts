@@ -1,3 +1,4 @@
+import {pulseSearchField} from "./pulse-search-field.js";
 import {historyTabs} from "./history-v22.js";
 import {clearLegendRevealPortal} from "./legend-reveal-portal.js";
 /** Industry Legends Vault: no extra navigation bar or asset fakery.
@@ -185,7 +186,7 @@ export function drawLegendAlbum(
  const search=document.createElement("input");
  search.type="search";search.placeholder="Search your album";
  search.setAttribute("aria-label","Search cards");search.autocomplete="off";
- searchLabel.append(search);
+ searchLabel.append(pulseSearchField(search));
  const sorting=el("div","ppw-album-sort");
  sorting.setAttribute("role","group");
  sorting.setAttribute("aria-label","Album sorting");
@@ -344,7 +345,7 @@ export function drawLegendsVault(
   ...order.map(t=>[t,title[t]??t])] as const;
  const search=document.createElement("input");
  search.type="search";search.maxLength=80;
- search.className="ppw-legend-search";search.placeholder="Search Legends";
+ search.placeholder="Search Legends";
  search.setAttribute("aria-label","Search Legends");search.value=preferences.query;
  const count=el("p","ppw-legend-page-count");
  count.setAttribute("role","status");
@@ -446,7 +447,7 @@ export function drawLegendsVault(
    section.append(grid);catalogue.append(section);
   }
  }
- target.append(controls,search,count,catalogue,paging);
+ target.append(controls,pulseSearchField(search),count,catalogue,paging);
  renderPage();
 
  const selected=view.entries.find(x=>x.id===revealing&&x.unlocked);

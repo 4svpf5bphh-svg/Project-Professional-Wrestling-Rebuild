@@ -94,6 +94,8 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
   await seedMilestone8World(db.pool,world,{commercial:true});
   await withSqlClient(db.pool,async tx=>{
    await seedPublishedWeek(tx,world);
+   // Show the same Rivalry Cycle era and artwork as the owner reference.
+   await tx.query("UPDATE ppw_worlds SET seed='3' WHERE world_id=$1",[world]);
    await tx.query(`INSERT INTO ppw_kp_results_skins(player_id,style) VALUES($1,'RETRO_BOOKER_02')
     ON CONFLICT(player_id) DO UPDATE SET style=excluded.style`,[managerId]);
    await tx.query(`INSERT INTO ppw_kp_series_posters(world_id,promotion_id,series_id,player_id,style)
@@ -102,6 +104,9 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
     [world,promotionId+"-flagship"]);
    await tx.query("UPDATE ppw_show_series SET anchor_week=45 WHERE world_id=$1 AND series_id='lottery-series'",[world]);
    await tx.query("UPDATE ppw_people SET name='AJ Styles International Wrestling Champion' WHERE world_id=$1 AND person_id='aj-styles'",[world]);
+   await tx.query(`INSERT INTO ppw_backstage_requests(world_id,request_id,promotion_id,person_id,
+    kind,created_week_index,source_contract_id)
+    VALUES($1,'styles-reply',$2,'aj-styles','MORALE',1,'deal-aj-styles')`,[world,promotionId]);
    await tx.query(`INSERT INTO ppw_programmes(world_id,promotion_id,programme_id,status,heat,repetition,started_week_index)
     VALUES($1,$2,'spotlight-rivalry','ACTIVE',60,0,0)`,[world,promotionId]);
    await tx.query(`INSERT INTO ppw_programme_side_refs(world_id,promotion_id,programme_id,side,position,ref_kind,ref_id)
@@ -119,6 +124,10 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
     VALUES($1,'main-event-trio','aj-styles'),($1,'main-event-trio','samoa-joe'),($1,'main-event-trio','will-ospreay')`,[world]);
   });
   const host=await startMilestone8Host(resolve(process.env.PPW_M8_APP_ROOT??"."),database,world);
+  const introRequests:string[]=[];
+  page.on("request",request=>{
+   if(new URL(request.url()).pathname.startsWith("/cinematics/broadcast-v1/"))introRequests.push(request.url());
+  });
   try{
    const go=(route:string)=>page.goto(host.origin+"/#/"+route);
    const cdp=browserName==="chromium"?await context.newCDPSession(page):null;
@@ -202,7 +211,37 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
    await expect(page.getByRole("navigation",{name:"World workspaces"})).toBeVisible();
    await capture("industry");
    const era=page.locator(".ppw-industry-era");
-   if(await era.count())await capture("industry-era",era);
+   await capture("industry-era",era);
+   if(!baseline){
+    const art=era.locator(".ppw-legacy-artwork");
+    await expect(era.getByRole("heading",{name:"Rivalry Cycle"})).toBeVisible();
+    await expect(art).toHaveAttribute("src","/branding/arena-pulse/legacy/era-stories.webp");
+    await expect.poll(()=>art.evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
+    for(const width of [320,390,430]){
+     await page.setViewportSize({width,height:844});
+     const geometry=await art.evaluate((img:HTMLImageElement)=>{
+      const art=img.getBoundingClientRect(),copy=img.nextElementSibling!.getBoundingClientRect();
+      return {widthDelta:Math.abs(art.width-copy.width),ratio:art.width/art.height,
+       naturalRatio:img.naturalWidth/img.naturalHeight,verticalGap:copy.top-art.bottom};
+     });
+     expect(geometry.widthDelta).toBeLessThanOrEqual(1);
+     expect(geometry.ratio).toBeCloseTo(geometry.naturalRatio,2);
+     expect(geometry.verticalGap).toBeGreaterThanOrEqual(0);
+    }
+    const search=page.getByRole("searchbox",{name:"Search promotions"});
+    const sort=page.getByRole("combobox",{name:"Sort by"});
+    await expect(search.locator("..")).toHaveCSS("background-color","rgb(19, 38, 56)");
+    await expect(sort).toHaveCSS("background-color","rgb(25, 44, 64)");
+    await expect(sort).toHaveValue("REACH");
+    await sort.selectOption("NAME");
+    await expect(sort).toHaveValue("NAME");
+    await search.fill("terms that match no company");
+    await expect(page.getByText(/No companies match/)).toBeVisible();
+    await search.clear();
+    await expect(page.getByText(/No companies match/)).toHaveCount(0);
+    await sort.selectOption("REACH");
+    await capture("industry-controls",search);
+   }
    await page.getByRole("button",{name:"Promoter Relations",exact:true}).click();
    const relations=page.getByRole("dialog",{name:"Promoter Relations"});
    await capture("promoter-relations",relations);
@@ -287,11 +326,29 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
    await capture("achievements",page.getByRole("heading",{name:/achievement/i}).first());
    await go("legends");
    await capture("legends",page.locator(".ppw-legend-content"));
+   if(!baseline){
+    const search=page.getByRole("searchbox",{name:"Search Legends"});
+    await expect(search.locator("..")).toHaveCSS("background-color","rgb(19, 38, 56)");
+    await expect(search.locator("..").locator(".ppw-v22-search-icon")).toBeVisible();
+    await search.fill("terms that match no legend");
+    await expect(page.getByText("No Legends match this search.")).toBeVisible();
+    await search.clear();
+    await capture("legends-search",search);
+   }
 
    await go("backstage");
    const shelley=page.getByRole("button",{name:/Alex Shelley/}).first();
    await expect(shelley).toBeVisible();
    await capture("backstage-inbox");
+   if(!baseline){
+    const back=page.getByRole("button",{name:"Leave Backstage",exact:true});
+    await expect(back).toHaveCSS("background-color","rgb(25, 44, 64)");
+    await expect(back).toHaveCSS("min-height","44px");
+    const reply=page.getByRole("button",{name:/AJ Styles International/}).getByText("REPLY",{exact:true});
+    await expect(reply).toHaveCSS("display","grid");
+    await expect(reply).toHaveCSS("align-items","center");
+    await expect(reply).toHaveCSS("justify-items","center");
+   }
    await page.getByRole("button",{name:"People",exact:true}).click();
    const people=page.getByRole("heading",{name:"People",exact:true});
    await capture("backstage-people",people);
@@ -317,6 +374,7 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
     if(name!=="next-move")await recap.getByRole("button",{name:"Next",exact:true}).click();
    }
    expect(host.providerRequests).toBe(0);
+   expect(introRequests).toEqual([]);
    const [state]=await withSqlClient(db.pool,tx=>tx.query<{week:number;phase:string}>(
     "SELECT week,phase FROM ppw_worlds WHERE world_id=$1",[world]));
    expect(state).toEqual({week:2,phase:"OPEN"});
@@ -479,15 +537,35 @@ test("signed Legends Vault stays identical across a hidden threshold until certi
  }finally{await db.close();}
 });
 
-test("signed show results reveal one timeline and gate the recap, archive and Media",async({page,context})=>{
+test("signed show results reveal one timeline and gate the recap, archive and Media",async({page,context,browser})=>{
  const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
  const world="d1-results-"+randomUUID();
  const db=postgresPool(database);
  try{
-  await seedMilestone8World(db.pool,world,{commercial:true});
-  await withSqlClient(db.pool,tx=>seedPublishedWeek(tx,world));
+  await seedMilestone8World(db.pool,world,{commercial:true,secondManager:true});
+  await withSqlClient(db.pool,async tx=>{
+   await seedPublishedWeek(tx,world);
+   await tx.query("UPDATE ppw_show_series SET name='Showdown' WHERE world_id=$1 AND series_id='lottery-series'",[world]);
+   await tx.query(`INSERT INTO ppw_kp_entitlements(player_id,sku) VALUES($1,'POSTER_VEGAS_LIGHTS')
+    ON CONFLICT DO NOTHING`,[managerId]);
+   await tx.query(`INSERT INTO ppw_kp_series_posters(world_id,promotion_id,series_id,player_id,style)
+    VALUES($1,$2,'lottery-series',$3,'VEGAS_LIGHTS')`,[world,promotionId,managerId]);
+  });
   const host=await startMilestone8Host(resolve(process.env.PPW_M8_APP_ROOT??"."),database,world);
+  const rival=await browser.newContext({ignoreHTTPSErrors:true,isMobile:true,hasTouch:true,
+   viewport:{width:390,height:844}});
+  const mediaRequests:string[]=[];
+  let playVegas=false;
+  let releaseMedia=()=>{};
+  const heldMedia=new Promise<void>(resolve=>{releaseMedia=resolve;});
+  await context.route("**/cinematics/broadcast-v1/*.mp4",async route=>{
+   mediaRequests.push(new URL(route.request().url()).pathname);
+   if(playVegas&&mediaRequests.at(-1)?.endsWith("/intro-vegas-lights.mp4"))return route.continue();
+   if(mediaRequests.length===1)await heldMedia;
+   await route.abort().catch(()=>{});
+  });
   try{
+   await page.emulateMedia({reducedMotion:"no-preference"});
    const go=(route:string)=>page.goto(host.origin+"/#/"+route);
    await go("home");
    await page.getByRole("textbox",{name:"Player ID"}).fill(managerId);
@@ -506,6 +584,7 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await go("results");
    const ascension=page.getByRole("button",{name:/Ascension.*Read ringside report/i});
    await expect(ascension.locator(".ppw-archive-score")).toHaveCount(0);
+   const requestsBeforeOpen=host.samples.length;
    await ascension.click();
    const report=page.locator(".ppw-results");
    const next=report.getByRole("button",{name:"Reveal next segment"});
@@ -515,6 +594,12 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await expect(report.locator(".ppw-result-entry")).toHaveCount(0);
    await expect(after).toHaveCount(0);
    expect(review()).toHaveLength(0);
+   expect(mediaRequests).toEqual([]);
+   const [resultRead,...extraReads]=host.samples.slice(requestsBeforeOpen).filter(sample=>sample.path==="/api/card");
+   expect(resultRead).toMatchObject({status:200,sqlChangedRows:0});
+   expect(extraReads).toHaveLength(0);
+   console.log("Broadcast signed results read "+JSON.stringify(resultRead));
+   if(process.env.PPW_M8_BASELINE==="1")return;
    const evidence=process.env.PPW_M8_EVIDENCE;
    if(evidence)await mkdir(evidence,{recursive:true});
    const cdp=await context.newCDPSession(page);
@@ -531,6 +616,28 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    }
    await capture("unopened",next);
    await next.click();
+   const intro=page.getByRole("dialog",{name:"Broadcast introduction"});
+   await expect(intro).toHaveAttribute("data-broadcast-intro","arena-pulse");
+   await expect(intro.locator("video")).toHaveJSProperty("muted",true);
+   await expect(intro.locator("video")).toHaveJSProperty("playsInline",true);
+   const names=intro.locator(".ppw-broadcast-intro-names");
+   await expect(names).toBeHidden();
+   // Drive only the media clock while the MP4 request is held by the test.
+   await intro.locator("video").evaluate(video=>{
+    Object.defineProperty(video,"duration",{value:8});
+    Object.defineProperty(video,"currentTime",{value:5.1});
+    video.dispatchEvent(new Event("timeupdate"));
+   });
+   await expect(names).toHaveText("Crown WrestlingAscension");
+   await expect(report.locator(".ppw-result-entry")).toHaveCount(0);
+   await expect.poll(()=>mediaRequests).toEqual(["/cinematics/broadcast-v1/intro-arena-pulse.mp4"]);
+   expect(review()).toHaveLength(0);
+   await expect(intro.getByRole("button",{name:"Skip intro"})).toBeFocused();
+   await intro.getByRole("button",{name:"Sound off"}).click();
+   await expect(intro.locator("video")).toHaveJSProperty("muted",false);
+   await page.keyboard.press("Escape");
+   await expect(intro).toHaveCount(0);
+   releaseMedia();
    const winners=report.getByLabel("Match competitors").getByText("WINNER",{exact:true});
    await expect(winners).toHaveCount(1);
    await expect(report.getByLabel("Match competitors").locator(".ppw-result-photo")).toHaveCount(4);
@@ -544,6 +651,7 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await next.click();
    await expect(report.locator(".ppw-result-angle")).toBeVisible();
    await expect(after).toBeVisible();
+   expect(mediaRequests).toHaveLength(1);
    await expect.poll(()=>review().length).toBe(2);
    await after.click();
    await expect(report.getByText("$120,000",{exact:true})).toBeVisible();
@@ -570,7 +678,77 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
     await expect(award.getByRole("button",{name:"Read completed show"})).toBeVisible();
     await capture(`weekly-${kind}`,award);
    }
-  }finally{await host.close();}
+   await go("results");
+   await lottery.click();
+   await expect(report.getByText("The Lottery",{exact:true}).first()).toBeVisible();
+   await expect(report.getByText("Showdown",{exact:true})).toHaveCount(0);
+   playVegas=true;
+   await next.click();
+   await expect(intro).toHaveAttribute("data-broadcast-intro","vegas-lights");
+   const video=intro.locator("video");
+   await expect.poll(()=>video.evaluate((node:HTMLVideoElement)=>node.currentTime>0&&node.videoWidth===540)).toBe(true);
+   const introTitle=intro.locator(".ppw-broadcast-intro-show");
+   await expect(introTitle).toBeVisible();
+   await video.evaluate((node:HTMLVideoElement)=>node.pause());
+   await expect(introTitle).toHaveText("The Lottery");
+   await expect(report.locator(".ppw-result-entry")).toHaveCount(0);
+   await capture("vegas-lights",intro);
+   await intro.getByRole("button",{name:"Skip intro"}).click();
+   playVegas=false;
+   await expect(report.locator(".ppw-result-entry")).toHaveCount(1);
+   await expect(intro).toHaveCount(0);
+   await report.getByRole("button",{name:"View full show",exact:true}).click();
+   await expect(report.locator(".ppw-result-entry")).toHaveCount(2);
+   expect(new Set(mediaRequests)).toEqual(new Set(["/cinematics/broadcast-v1/intro-arena-pulse.mp4",
+    "/cinematics/broadcast-v1/intro-vegas-lights.mp4"]));
+   await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
+   const profile=page.getByRole("dialog",{name:"Promoter profile"});
+   await profile.getByRole("checkbox",{name:"Play PPV introductions"}).uncheck();
+   await expect(profile.getByRole("checkbox",{name:"Play weekly TV introductions"})).toBeChecked();
+   await profile.getByRole("button",{name:"Close",exact:true}).click();
+   await page.reload();
+   await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
+   await expect(profile.getByRole("checkbox",{name:"Play PPV introductions"})).not.toBeChecked();
+   await expect(profile.getByRole("checkbox",{name:"Play weekly TV introductions"})).toBeChecked();
+   await profile.getByRole("button",{name:"Close",exact:true}).click();
+   await go("kayfabe");
+   await page.getByRole("button",{name:"Animated PPV posters"}).click();
+   const posters=page.locator(".ppw-kp-event-posters");
+   const preview=posters.getByRole("button",{name:"Preview video intro"});
+   await expect(posters.getByText("Uses the standard Premium Live intro.")).toBeVisible();
+   const beforePreview=host.samples.length;
+   await preview.click();
+   await expect.poll(()=>mediaRequests.at(-1)).toBe("/cinematics/broadcast-v1/intro-premium-live.mp4");
+   await expect(posters.getByText("The intro could not play.")).toBeVisible();
+   expect(host.samples).toHaveLength(beforePreview);
+   const picker=posters.getByRole("combobox",{name:"Choose animated poster design"});
+   const vegas=await picker.locator("option").filter({hasText:"Vegas Lights"}).getAttribute("value");
+   await picker.selectOption(vegas!);
+   await expect(posters.getByText("Dedicated Vegas Lights intro for PPV series assigned this poster.")).toBeVisible();
+   await preview.click();
+   await expect.poll(()=>mediaRequests.at(-1)).toBe("/cinematics/broadcast-v1/intro-vegas-lights.mp4");
+   await expect(posters.getByText("The intro could not play.")).toBeVisible();
+   expect(host.samples).toHaveLength(beforePreview);
+
+   const other=await rival.newPage();
+   await other.goto(host.origin+"/#/home");
+   await other.getByRole("textbox",{name:"Player ID"}).fill(rivalManagerId);
+   await other.getByRole("textbox",{name:"Private access code"}).fill(accessCode);
+   await other.getByRole("button",{name:"Sign in",exact:true}).click();
+   await expect(other.locator(".ppw-shell-brand strong")).toHaveText("Atlas Wrestling");
+   const session=await (await other.request.get(host.origin+"/api/session")).json();
+   const request=(promotion:string,method:string,fields:Record<string,unknown>)=>other.request.post(host.origin+"/api/card",{
+    headers:{origin:host.origin,"x-ppw-csrf":session.csrfToken},
+    data:{worldId:world,promotionId:promotion,method,...fields},
+   });
+   expect((await request(promotionId,"results",{showId:"v1-ppv"})).ok()).toBe(false);
+   const published=await request(rivalPromotionId,"publicResults",{targetPromotionId:promotionId,targetShowId:"v1-ppv"});
+   expect(published.ok()).toBe(true);
+   const publicShow=await published.json();
+   expect(publicShow.showName).toBe("The Lottery");
+   expect(publicShow).not.toHaveProperty("eventPosterStyle");
+   expect(publicShow).not.toHaveProperty("broadcastPackage");
+  }finally{releaseMedia();await rival.close();await host.close();}
  }finally{await db.close();}
 });
 

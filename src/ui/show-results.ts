@@ -5,7 +5,8 @@ import {GORILLA_AUDIBLE_LABELS} from "../domain/gorilla-position.js";
 import {formatTvRating} from "../domain/commercial-offers.js";
 import {audienceResponseNote,audienceTasteLabel,performerCrowdNote} from "../domain/audience-reaction.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
-import {cinematicOffer,type CinematicScope} from "./cinematic-player.js";
+import {broadcastIntrosEnabled,cinematicOffer,playBroadcastIntro,type CinematicScope} from "./cinematic-player.js";
+import {premiumIntro,televisionIntro} from "../domain/broadcast-intros.js";
 import {readRingsideProgress,writeRingsideProgress} from "./ringside-progress.js";
 import {arenaPulseArt} from "./arena-pulse-media.js";
 /** PPW Ringside: a results broadcast, not a spreadsheet of resolution receipts.
@@ -340,7 +341,7 @@ function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPoster
   name.append(node("p","",show.promotionName??"PPW"),
    node("h1","",show.showName??"The completed show"));
   identity.append(name);
-  // Standard broadcasts use their real event artwork, not a fictitious video or purchased package.
+  // The report retains the real event artwork independently of the intro.
   televisionOpening=identity;identity.classList.add("ppw-v22-standard-opening");
  }
  let opening=(premiumOpening??televisionOpening)!;
@@ -441,7 +442,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  const liveStatus=node("p","ppw-ringside-reveal-status");
  liveStatus.setAttribute("role","status");
  const revealActions=node("div","ppw-ringside-experience-actions");
- const next=control("Reveal next segment","ppw-results-next",()=>reveal(false));
+ const next=control("Reveal next segment","ppw-results-next",startProgressiveResults);
  const all=control("View full show","ppw-ringside-text-button",()=>reveal(true));
  revealActions.append(next,all);
  full.append(timeline,liveStatus,revealActions);
@@ -514,6 +515,20 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   timeline.hidden=count===0;
   liveStatus.textContent=count+" of "+show.entries.length+" segments revealed";
  }
+ function startProgressiveResults(){
+  const kind=show.bookingClass==="PREMIUM"?"PPV":"TV";
+  if(count===0&&cinematicScope&&!publicEntries&&show.bookingClass&&
+   !readRingsideProgress(cinematicScope,show.showId).introHandled&&broadcastIntrosEnabled(cinematicScope,kind)){
+   writeRingsideProgress(cinematicScope,show.showId,{revealed:0,full:false,introHandled:true});
+   const id=kind==="PPV"?premiumIntro(show.eventPosterStyle):televisionIntro(show.broadcastPackage);
+   const played=playBroadcastIntro({id,promotion:show.promotionName??"PPW",
+    show:show.showName??(kind==="PPV"?"Premium event":"Weekly show")},()=>{
+     if(full.isConnected)reveal(false);
+    });
+   if(played)return;
+  }
+  reveal(false);
+ }
  function reveal(skip:boolean){
   let focus:HTMLElement|undefined;
   if(skip)while(count<show.entries.length)appendNext();
@@ -522,7 +537,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
    focus=details.querySelector("summary")??details;
   }
   const completeShow=count===show.entries.length;
-  writeRingsideProgress(cinematicScope,show.showId,{revealed:count,full:completeShow});
+  writeRingsideProgress(cinematicScope,show.showId,{revealed:count,full:completeShow,introHandled:true});
   if(completeShow){
    complete();port.onRead?.();
    if(skip)focus=timeline.querySelector("h2")??undefined;
@@ -536,7 +551,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  const saved=progress.full?show.entries.length:Math.min(progress.revealed,show.entries.length);
  while(count<saved)appendNext();
  if(progress.full||(count>0&&count===show.entries.length)){
-  writeRingsideProgress(cinematicScope,show.showId,{revealed:count,full:true});
+  writeRingsideProgress(cinematicScope,show.showId,{revealed:count,full:true,introHandled:true});
   complete();port.onRead?.();
  }else{
   showProgress();

@@ -955,3 +955,34 @@ The sole matched combined year passed all 52 weeks and 471 shows, with 14 matche
 The exact verification checkpoint `c8c910148ceb8e7ff289581ebb6ba1f0d38d942d` passed 239 integrated steps. The optional three-year AI World step was skipped. Authentic original-main Genesis passed all 23 steps on the same commit, including the 643-person export from original main `039a76481412df289704a5710d1622dc20f74fec`, disposable one-week publication and signed partnership journey. This documentation-only handoff follows that verified checkpoint. The normal application and signed test inputs match the verified commit. [Integrated rebuild](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47524123121) · [Authentic Genesis](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47524124645)
 
 The signed, balanced candidate is ready for review in draft PR #168. The paired season had no five-star matches, while the paired focused cases demonstrated attainable fives and bounded accidents. [Calibration](living-world/CALIBRATION.md#q3-coordinated-match-and-medical-calibration)
+
+## 2026-12-05 — Broadcast Experience Volume 1 baseline
+
+- GitHub confirms PR #168 merged into main at `880a8bdb68096966eaa00f931ce8c2068e2047e5`. Fetched `origin/main` matches exactly. Started `presentation/broadcast-experience-volume-1` at that commit and confirmed a clean checkout and Node 24 with `node scripts/ppw.mjs status`.
+- Read Issue #169 and its empty comment thread, AGENTS, CODEX-START, the presentation and efficiency contracts, and the relevant checkpoint and calibration records. The [B1–B3 checklist](BROADCAST-EXPERIENCE-VOLUME-1.md) is active.
+- The supplied media archive exceeds the workspace attachment transfer limit of 32 MiB. The original assets, their manifest, integration notes and screenshots await alternate transfer. Continue implementation and verification work that does not depend on those files.
+- Resolve this checkpoint on the development branch using `git ls-remote --heads origin presentation/broadcast-experience-volume-1`. The baseline uses the already verified ratings and medical calibration. [Merged PR #168](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/168)
+
+## 2026-12-05 — Broadcast playback and Arena Pulse checkpoint
+
+- Verified the previous remote checkpoint `8b94450a5a5f1458fccace3fabffb27757b8d970` on `presentation/broadcast-experience-volume-1`. The branch baseline is the PR #168 merge. Resolve the new checkpoint from the same remote ref after push.
+- Implemented the 12 mapping rules, local dynamic branding, scoped first-view playback, TV/PPV choices, KP previews and Arena Pulse corrections. The complete [signed capture set](broadcast-volume-1/EVIDENCE.md) covers 320, 390 and 430 px. Narrow Industry search fits the full placeholder and the existing Reach sort. The approved Industry era image is displayed at its native ratio.
+- Typecheck and the development build passed. The signed visual and two-manager results journeys, 62 Chromium browser regressions and 21 focused tests passed. Matched signed results used five SQL statements, nine rows and zero changed rows in both revisions. The media verifier accepted the isolated source and build-path format fixture and rejected a mismatched hash.
+- The transfer limit still prevents opening the approved ZIP. Original source hashes, media quantities and quality, footage playback and the screenshot comparison remain pending. The full release build requires the real manifest and encodes. Run the exact integrated and Genesis checks on the complete candidate. The development checkpoint does not involve production, live advancement or cron.
+
+## 2026-12-05 — Broadcast Volume 1 review candidate
+
+- Resumed at verified remote head `712ccd5c447b6293552d942fef2092458c94a7f8` in draft PR #170. The four owner archives supplied the complete package. All 12 original SHA-256 values matched. The repository manifest records each original and encoded hash. The masters remain outside the checkout.
+- Integrated 12 fast-start H.264/AAC files in the original 9:16 framing. The collection went from 76,321,857 to 28,242,847 bytes. SSIM ranged from 0.9780 to 0.9901 after the same scaling. Compared the three owner references with signed captures at 320, 390 and 430 px, including the same existing Rivalry Cycle artwork.
+- Release build, typecheck, focused tests, all 12 real playback cases and both signed journeys passed locally. Matched results retained five statements, nine rows and zero changed rows. The [review evidence](broadcast-volume-1/EVIDENCE.md) includes cold and warm Resource Timing measurements, playback and screenshot comparisons.
+- Resolve the exact review SHA from the remote branch and the integrated and authentic Genesis runs from [draft PR #170](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/170). Physical iPhone playback remains an owner check. Work used development and disposable fixtures.
+
+### Hosted Backstage assertion correction
+
+- Verified remote candidate `b736cfff6f70ce7ccdfbd693dea07f1355faacd4`. The authentic Genesis workflow passed all 23 steps. The integrated browser gate passed the 12 real-film cases and reported two outdated Backstage Back color assertions at 320 and 390 px. Both expected the former fill even though the owner assignment changes it to the standard Arena Pulse control. The duplicate push run was canceled before test steps. [First integrated run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47542003030)
+- Updated the two viewport assertions to verify the approved shared fill and 44 px minimum. The change is confined to the test expectation and handover. Final exact-head results are recorded in [draft PR #170](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/170).
+
+### Industry unit import correction
+
+- Verified remote candidate `495ce98716f2834d9b5497434894fefca4bac076` and its 23 successful authentic Genesis steps. The integrated gate passed 494 browser cases with 38 scoped skips. The Node test runner then found a CSS import through the shared search wrapper. [Integrated run](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47543292242)
+- Moved the shared search wrapper into a DOM-only module. The Industry filter's three checks, full local unit suite with 1,430 passes and 278 disposable-database skips, typecheck and approved-media release build passed. The final hosted gates are tracked on the review head in [draft PR #170](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/170).
