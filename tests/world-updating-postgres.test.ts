@@ -94,7 +94,9 @@ test("World Updating: all human shows are queued, failure is isolated, and concu
   const fallback=await processWorldUpdate(db.pool,scope,deps);
   assert.equal(fallback?.status,"LIMIT_REACHED");
   assert.equal(fallback?.editorial?.state,"FALLBACK");
-  assert.deepEqual(await read("SELECT state FROM ppw_ringside_reports WHERE world_id=$1"),[{state:"FAILED"}]);
+  assert.deepEqual(await read("SELECT state,editorial_diagnostics FROM ppw_ringside_reports WHERE world_id=$1"),[{state:"FAILED",
+   editorial_diagnostics:[{model:"gpt-6.1-terra",outcome:"FAILED",reason:"INTERRUPTED",
+    elapsedMs:null,providerCalls:null,inputTokens:null,outputTokens:null}]}]);
   assert.equal((await processWorldUpdate(db.pool,scope,deps))?.status,"LIMIT_REACHED");
   assert.equal((await processWorldUpdate(db.pool,scope,deps))?.status,"PUBLISHED");
   assert.equal((await processWorldUpdate(db.pool,scope,deps))?.status,"PUBLISHED");

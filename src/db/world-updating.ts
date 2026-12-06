@@ -111,7 +111,11 @@ export async function processWorldUpdate(pool:TransactionPool,requested:Scope,de
    if(jobs.length&&state==="FALLBACK"){
     // Close an interrupted nested claim. A stale worker's fenced write
     // cannot replace the certified fallback after the World reopens.
-    await tx.query(`UPDATE ppw_ringside_reports SET state='FAILED',claim_until=least(claim_until,clock_timestamp()),updated_at=now()
+    await tx.query(`UPDATE ppw_ringside_reports SET state='FAILED',claim_until=least(claim_until,clock_timestamp()),updated_at=now(),
+     editorial_diagnostics=(CASE WHEN jsonb_array_length(editorial_diagnostics)>=4
+       THEN editorial_diagnostics-0 ELSE editorial_diagnostics END)||
+      jsonb_build_array(jsonb_build_object('model',model,'outcome','FAILED','reason','INTERRUPTED',
+       'elapsedMs',NULL,'providerCalls',NULL,'inputTokens',NULL,'outputTokens',NULL))
      WHERE world_id=$1 AND promotion_id=$2 AND show_id=$3 AND state='PENDING'`,
      [scope.worldId,job.promotion_id,job.show_id]);
    }

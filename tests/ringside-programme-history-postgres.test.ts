@@ -213,7 +213,21 @@ for(const useGemini of [false,true])test(useGemini?"Historic Ringside: early Ter
   [worldId,scope.showId]));
   assert.equal((await processWorldUpdate(meteredPool,updateScope,{terraKey:"fixture",transport}))?.editorial?.state,"RECOVERED");
   assert.equal((await processWorldUpdate(meteredPool,updateScope,{}))?.status,"PUBLISHED");
-  assert.deepEqual(await loadRingsideCommentary(meteredPool,scope,undefined,transport,"OPENAI"),published);
+  const cacheMeter=new MeasuredQuerySession(useGemini?"Gemini-backed cached report":"Terra-backed cached report");
+  const cachePool:TransactionPool={async connect(){
+   const c=await db.pool.connect();
+   return {release(){c.release();},async query<T extends Record<string,unknown>>(sql:string,params:readonly unknown[]){
+    assert.match(sql.trim(),/^SELECT\b/i);
+    return cacheMeter.execute(()=>c.query<T>(sql,params));
+   }};
+  }};
+  const beforeCacheCalls=providerCalls;
+  const cached=await loadRingsideCommentary(cachePool,scope,undefined,transport,"OPENAI");
+  assert.deepEqual(cached,published);
+  const cacheSample=cacheMeter.assertBudget({maxQueries:1,maxResultBytes:85_000});
+  assert.equal(cacheSample.queryCount,1);assert.equal(providerCalls,beforeCacheCalls);
+  console.log("PPW cached editorial read:",JSON.stringify({...cacheSample,
+   bodyBytes:Buffer.byteLength(JSON.stringify(cached),"utf8"),changedRows:0,providerCalls:0}));
   assert.equal(providerCalls,useGemini?2:1);assert.equal(monthlyClaims,1);assert.equal(dailyClaims,1);
   assert.equal(geminiClaims,useGemini?1:0);
   const saved=await withSqlClient(db.pool,tx=>tx.query<{model:string;editorial_diagnostics:Array<{model:string;outcome:string;reason:string|null;providerCalls:number;outputTokens:number|null}>}>(`

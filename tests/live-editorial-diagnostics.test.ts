@@ -42,3 +42,12 @@ test("operator decoder strips unknown fields and rejects malformed diagnostics",
  assert.deepEqual(readLiveEditorialDiagnostics(Array(5).fill(diagnostic)),[]);
  assert.match(liveEditorialLabel(diagnostic),/validation rejected/);
 });
+
+test("recovered interrupted claim retains uncertainty, not a fictional zero-call measurement",()=>{
+ const raw={model:"gpt-6.1-terra",outcome:"FAILED",reason:"INTERRUPTED",
+  elapsedMs:null,providerCalls:null,inputTokens:null,outputTokens:null};
+ const values=readLiveEditorialDiagnostics([raw]);
+ assert.deepEqual(values,[raw]);
+ assert.match(liveEditorialLabel(values[0]!),/dispatch and billing unknown/);
+ assert.deepEqual(readLiveEditorialDiagnostics([{...raw,reason:"TIMEOUT"}]),[]);
+});

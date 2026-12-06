@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {randomUUID} from "node:crypto";
 import {postgresPool} from "../src/db/postgres.js";
+import {MeasuredQuerySession} from "../src/db/query-meter.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {joinWorld} from "../src/db/membership-operations.js";
@@ -136,7 +137,19 @@ test("solo, relationship and faction reactions require certified linked cast, re
     " WHERE world_id=$1 AND promotion_id=$2 AND programme_id=$3",
     [worldId,promotionId,finale.programmeId]);
   });
-  const messages=(await unread()).filter(m=>m.storyChapter);
+  // Measure actual populated private story inbox; exclude transaction control.
+  const meter=new MeasuredQuerySession("certified-story-private-mail");
+  const mail=await withWorldTransaction(db.pool,tx=>readWorldMail({
+   query<T extends Record<string,unknown>>(sql:string,params:readonly unknown[]){
+    assert.match(sql.trim(),/^(WITH|SELECT)\b/i);
+    return meter.execute(()=>tx.query<T>(sql,params));
+   }},scope));
+  const sample=meter.assertBudget({maxQueries:1,maxResultBytes:85_000});
+  assert.equal(sample.queryCount,1);
+  console.log("PPW certified story mail measurement:",JSON.stringify({
+   ...sample,bodyBytes:Buffer.byteLength(JSON.stringify(mail),"utf8"),
+   changedRows:0,providerCalls:0}));
+  const messages=mail.filter(m=>m.storyChapter);
   assert.equal(messages.length,6,"Exactly three actual performers and three Creative reviews");
   const wrestlers=messages.filter(m=>m.kind==="LOCKER_ROOM");
   const staff=messages.filter(m=>m.kind==="STAFF");
@@ -273,7 +286,7 @@ test("solo, relationship and faction reactions require certified linked cast, re
     "ppw_completed_shows","ppw_programme_match_activities","ppw_card_slots",
     "ppw_booking_drafts","ppw_programme_participants","ppw_programme_side_refs",
     "ppw_programmes","ppw_staff_employments","ppw_command_receipts",
-    "ppw_contracts","ppw_people","ppw_promotion_controls","ppw_memberships",
+    "ppw_contracts","ppw_portable_persona_history","ppw_portable_personas","ppw_people","ppw_promotion_controls","ppw_memberships",
     "ppw_promotions"])
     await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
    await tx.query("DELETE FROM ppw_players WHERE player_id=$1",[playerId]);

@@ -226,7 +226,7 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
      withSqlClient(pool,tx=>tx.query<{show_id:string;show_name:string|null;year:number;week:number;editorial_diagnostics:unknown}>(`
        SELECT c.show_id,d.show_name,c.year,c.week,
         r.state AS editorial_state,r.attempts AS editorial_attempts,r.model AS editorial_model,
-        r.editorial_diagnostics,
+        r.editorial_diagnostics,j.state AS editorial_job_state,
         COALESCE((r.model=$4 AND (r.state='FAILED' OR
          (r.state='PENDING' AND r.claim_until<=now()))) OR
          (r.state='FAILED' AND r.attempts=2),false) AS editorial_retryable
@@ -235,6 +235,7 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
         AND p.promotion_id=c.promotion_id AND p.player_id=$2 AND p.active
        LEFT JOIN ppw_booking_drafts d ON d.world_id=c.world_id
         AND d.draft_id=c.show_id
+       LEFT JOIN ppw_world_update_jobs j ON j.world_id=c.world_id AND j.year=c.year AND j.week=c.week AND j.show_id=c.show_id
        LEFT JOIN LATERAL (
         SELECT r.state,r.attempts,r.model,r.claim_until,r.editorial_diagnostics FROM ppw_ringside_reports r
         WHERE r.world_id=c.world_id AND r.promotion_id=c.promotion_id

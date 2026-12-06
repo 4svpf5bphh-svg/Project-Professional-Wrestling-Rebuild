@@ -26,7 +26,7 @@ type AdminData={plan:ActionPlan;settings:RingsideSettings;pilot:LegendPilot|null
   call_count:number;failed_calls:number;uncertain_calls:number}|null}|null;
  groqConfigured:boolean;openAiPreviewEnabled?:boolean;shows:{show_id:string;show_name:string|null;year:number;week:number;
  editorial_state?:"READY"|"FAILED"|"PENDING"|null;editorial_attempts?:number|null;
- editorial_retryable?:boolean;editorial_model?:string|null;editorial_diagnostics?:LiveEditorialDiagnostic[]}[]};
+ editorial_retryable?:boolean;editorial_model?:string|null;editorial_job_state?:string|null;editorial_diagnostics?:LiveEditorialDiagnostic[]}[]};
 type LabRun={run_id:string;show_id:string;show_name:string;
  provider:"GROQ"|"OPENAI";model:string;duration_ms:number;provider_calls:number;
  input_tokens:number|null;output_tokens:number|null;
@@ -1215,16 +1215,17 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
     diagnostic.append(el("p","ppw-admin-small",entry.editorial_state==="FAILED"?
      "The AI report failed. No failure reason was retained for this older attempt.":
      entry.editorial_state==="READY"?"AI report published before detailed diagnostics were available.":
-     entry.editorial_state==="PENDING"?"Report pending; no settled attempt recorded.":"No editorial attempt recorded."));
+     entry.editorial_state==="PENDING"?"Report pending; no settled attempt recorded.":
+     entry.editorial_job_state==="FALLBACK"?"The certified fallback was published without a recorded AI attempt. The cause is unknown.":"No editorial attempt recorded."));
     return;
    }
    for(const attempt of [...attempts].reverse()){
     const cost=attempt.model==="gpt-6.1-terra"?
      estimateTerraStandardUsd(attempt.inputTokens,attempt.outputTokens):attempt.model===GEMINI_EDITORIAL_MODEL?
      estimateGeminiStandardUsd(attempt.inputTokens,attempt.outputTokens):null;
-    diagnostic.append(el("strong","",attempt.model+" · "+liveEditorialLabel(attempt)),
-     el("p","ppw-admin-small",attempt.providerCalls+" provider request(s) · "+
-      (attempt.elapsedMs/1000).toFixed(1)+"s · "+
+    diagnostic.append(el("strong","",(attempt.reason==="INTERRUPTED"?"Claimed model: ":"")+attempt.model+" · "+liveEditorialLabel(attempt)),
+     el("p","ppw-admin-small",(attempt.providerCalls===null?"Provider requests unknown":attempt.providerCalls+" provider request(s)")+" · "+
+      (attempt.elapsedMs===null?"Elapsed time unknown":(attempt.elapsedMs/1000).toFixed(1)+"s")+" · "+
       (attempt.inputTokens===null||attempt.outputTokens===null?"Usage unknown":
        (attempt.inputTokens+attempt.outputTokens).toLocaleString("en-GB")+" tokens")+
       (cost===null?"":" · estimated $"+cost.toFixed(4)+" (not invoice)")));
