@@ -8,6 +8,7 @@ import {joinWorld} from "../src/db/membership-operations.js";
 import {submitPromotionClaim} from "../src/db/promotion-commands.js";
 import {readWorldMail,markWorldMailRead} from "../src/db/backstage-world-mail.js";
 import {worldStaff} from "../src/domain/world-staff.js";
+import {storyReactionVoice} from "../src/domain/wrestler-editorial-voice.js";
 import {chooseBackstageStoryFollowUp} from "../src/db/backstage-story-follow-up.js";
 import {saveProgrammeCreativeIntent} from "../src/db/programme-workspace.js";
 
@@ -137,8 +138,14 @@ test("solo, relationship and faction reactions require certified linked cast, re
   assert.equal(wrestlers.length,3);assert.equal(staff.length,3);
   assert.deepEqual(wrestlers.map(m=>m.sender).sort(),
    ["Character 1","Character 2","Character 3"]);
-  assert.ok(wrestlers.some(m=>m.body.includes("something to work with")));
-  assert.ok(wrestlers.some(m=>m.body.includes("What is next for me?")));
+  for(const chapter of chapters){
+   const message=wrestlers.find(m=>m.storyProgrammeId===chapter.programmeId)!;
+   assert.ok(message.body.startsWith("About that interview on Our First Chapter: "));
+   assert.equal(message.body,storyReactionVoice({personId:chapter.speaker,
+    name:message.sender,showName:"Our First Chapter",segmentKind:"INTERVIEW",
+    format:chapter.format,crowd:chapter.crowd,finale:chapter.position===2,sourceId:message.id}));
+  }
+  assert.equal(new Set(wrestlers.map(m=>m.body)).size,3);
   assert.ok(staff.some(m=>m.body.includes("Character 1's interview")&&
    m.body.includes("caught the crowd")),
    "Creative should respond to the actual solo scene and reception");
