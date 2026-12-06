@@ -17,7 +17,7 @@ TV and PPV have separate player/world preferences. The initial page and unopened
 
 ## Legend discovery
 
-The signed disposable fixture certified Dean Malenko at the existing 18-masterpiece threshold after checking that his locked identity was unavailable. The previous reveal offered “Watch the Awakening” only after entry. The new account control defaults off and is available with milestone videos enabled. The opted-in manager automatically gets the existing muted inline film. A rejected attempt shows Play video and Skip cinematic. The film skips or resolves to the reveal finale, where Continue, Dossier and Market remain.
+The signed disposable fixture certified Dean Malenko at the active threshold of 54 certified matches rated at least 4¾ stars after checking that his locked identity was unavailable. The previous reveal offered “Watch the Awakening” only after entry. The new account control defaults off and is available with milestone videos enabled. The opted-in manager automatically gets the existing muted inline film. A rejected attempt shows Play video and Skip cinematic. The film skips or resolves to the reveal finale, where Continue, Dossier and Market remain.
 
 [Signed Chromium frames](legend-chromium-390.webp) show the gesture fallback, the actual film and the finale. The signed test checks the same controls at 320, 390 and 430 px. It exercises actual playback to completion, blocked media, skip, reduced motion, reload before acknowledgment, and two discoveries for both managers. The browser scope test changes Worlds on the same origin and repeats the same discovery for the same account. The other Legend and cinematic tests passed, including eight recorded tier/width cases.
 
