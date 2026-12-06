@@ -1,3 +1,30 @@
+# Current PPW development state — MPR4
+
+## 2026-12-06 — Hosted Legend fixture correction
+
+The first integrated candidate `ac4e8716f1206da707dcf323f19c33c87e8773b4` passed the hosted WebKit matrix, 509 Chromium browser cases and signed multiplayer/cosmetics. Its signed mobile gate exposed a race in the new Legend fixture. The Vault's first read could observe certification before the fixture had armed the autoplay rejection. The local trace reproduced a film attempt before the deliberate reload. The test now waits for the locked Malenko tile, arms the rejection, then certifies. It passed locally under the hosted motion configuration. Application code and assets are unchanged from the first integrated candidate.
+
+[Dated evidence and measurements](mpr4/EVIDENCE.md) · [Exact-head draft PR #179 checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/179/checks). Verify the branch ref with `git ls-remote --heads origin multiplayer-readiness/mpr4-broadcast` and match it to the PR head and workflow run. The corrected integrated candidate must finish hosted verification before review.
+
+## 2026-12-06 — Integrated MPR4 review candidate
+
+Issue #178 on `multiplayer-readiness/mpr4-broadcast`, from released MPR3 `a1a7b13cb21fbf3c85d3f4ce1c9dde530a621523`. Verified prior Legend checkpoint `99a07c0faddce593f6136e3f134d5c7c9b9b4418`. The app changes and local acceptance are complete for broadcast titles, opted-in Legend discovery, progressive owner Results, Back to top and certified feedback. Typecheck, approved-media release, local unit and PostgreSQL, focused Chromium and signed two-owner journeys passed. The matched Ascension read and selected intro transfer retained the released workload. [Measurements and rendered evidence](mpr4/EVIDENCE.md).
+
+The coordinated hosted verification, including WebKit, is tracked on [draft PR #179 checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/179/checks). On resume, verify the branch ref with `git ls-remote --heads origin multiplayer-readiness/mpr4-broadcast` and match it to the PR head and workflow run. The WebKit test artifact contains full-size rendered frames. Resolve any exact-head failure before owner review. Physical iPhone acceptance remains owner-side. [Checklist](MPR4-BROADCAST.md).
+
+## 2026-12-06 — Legend discovery checkpoint
+
+Verified remote intro checkpoint `af1d1359b8e3bf3d86f900d58b12f6fcf79537c3`. Legend discovery now attempts the existing film for explicitly opted-in managers, with a gesture fallback and the existing reveal and acknowledgment actions. The signed two-manager Malenko/Raven test passed on disposable PostgreSQL. All 17 focused Chromium cinematic and Vault cases passed. The same-origin World scope test confirms independent attempts. [Captures, persistence limits and measured released Results baseline](mpr4/EVIDENCE.md).
+
+Next, finish Section C Results navigation and certified feedback, then run Section D. The remaining Section A WebKit matrix will run on the hosted candidate because the Cloud browser CDN rejected the download. Resolve the branch head using `git ls-remote --heads origin multiplayer-readiness/mpr4-broadcast`. [Assignment checklist](MPR4-BROADCAST.md).
+
+## 2026-12-06 — Intro renderer checkpoint
+
+Issue #178 on `multiplayer-readiness/mpr4-broadcast`. Started from remote planning checkpoint `4a4687f1771caa913d6312b79078aec9c02ca58c` and released MPR3 `a1a7b13cb21fbf3c85d3f4ce1c9dde530a621523`. The 12 approved introductions retain their mappings, preferences and footage. Browser-measured titles now stay inside the portrait frame, wrap at spaces, and use the film's type treatment and entry cue. The actual-film Chromium matrix passed 13 cases and the approved-media release build passed. [Captures and verification](mpr4/EVIDENCE.md).
+
+Next, implement and verify the Legend discovery slice, then Results and integrated acceptance. Section A's WebKit matrix remains open because the Cloud environment returned 403 on the browser download. Schedule it with the final hosted verification. Use `git ls-remote --heads origin multiplayer-readiness/mpr4-broadcast` for the remote checkpoint and the [assignment checklist](MPR4-BROADCAST.md) for remaining work. Physical iPhone acceptance remains owner-side.
+
+## Prior records
 # Current PPW development state — MPR3
 
 

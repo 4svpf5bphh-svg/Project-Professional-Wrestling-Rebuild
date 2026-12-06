@@ -1,3 +1,4 @@
+import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import {randomUUID} from "node:crypto";
 import {mkdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
@@ -252,7 +253,7 @@ test("signed manager books, advances and reads actual certified weeks",async({pa
     await enterHome(page,host.origin);
     await tap(control(page,/Read The Lottery/).first());
     await expect(game(page).getByText("The Lottery",{exact:true}).first()).toBeVisible();
-    if(!baseline)await tap(control(page,"View full show"));
+    if(!baseline)await revealAllOwnedResults(page);
     const afterBell=control(page,"After the Bell");
     await screenshot(page,"certified-premium-result");
     if(!baseline||await afterBell.count()){

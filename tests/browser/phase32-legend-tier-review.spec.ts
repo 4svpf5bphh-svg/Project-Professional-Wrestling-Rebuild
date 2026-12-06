@@ -116,24 +116,17 @@ for(const id of ids){
    expect(footerBox!.y).toBeGreaterThan(taglineBox!.y+taglineBox!.height-2);
    expect(footerBox!.y+footerBox!.height).toBeLessThanOrEqual((width===320?568:844)+1);
    expect(taglineBox!.y).toBeGreaterThanOrEqual(cardBox!.y+cardBox!.height-8);
-   const skipBounds=await reveal.getByRole("button",{name:"Skip reveal"}).boundingBox();
-   const tierBounds=await reveal.locator(".ppw-ceremony-headline").boundingBox();
-   expect(skipBounds).not.toBeNull();expect(tierBounds).not.toBeNull();
-   expect(skipBounds!.width,"Compact Skip").toBeLessThanOrEqual(78);
-   expect(skipBounds!.y+skipBounds!.height,"Skip doesn't overlap tier").toBeLessThan(tierBounds!.y);
-
    const img=reveal.locator("img.ppw-legend-card-art");
    await expect(img).toHaveAttribute("src",art);
    await expect(img).toHaveJSProperty("naturalWidth",960);
    await expect(img).toHaveJSProperty("naturalHeight",1440);
-   await expect(reveal.getByRole("button",{name:"Skip reveal"})).toBeVisible();
    // Playwright records the live, actual CSS transition to a WebM artifact.
    await expect(reveal).toHaveAttribute("data-sequence","FINALE",{timeout:8000});
    await expect(reveal.getByText(/NOW AVAILABLE TO EVERY PROMOTION/)).toHaveCount(0);
    // Capture the stable, fully visible finale rather than a mid-fade frame.
    await expect.poll(()=>reveal.locator(".ppw-ceremony-finale")
     .evaluate(node=>getComputedStyle(node).opacity)).toBe("1");
-   await expect(reveal.getByRole("button",{name:"Skip reveal"})).toHaveText("Skip");
+   await expect(reveal.getByRole("button",{name:"Skip reveal"})).toHaveCount(0);
    await expect(reveal.getByRole("button",{name:"Continue to the Vault"})).toHaveText("Continue");
    const sizing=await reveal.evaluate(node=>({scroll:node.scrollWidth,client:node.clientWidth,
     cardRight:node.querySelector("img")?.getBoundingClientRect().right??0}));
@@ -147,6 +140,11 @@ for(const id of ids){
    await tile.getByRole("button",{name:"Replay the reveal"}).click();
    const again=page.getByRole("dialog",{name:"Legend unlocked: "+item.name});
    await expect(again).toBeVisible();
+   const skipBounds=await again.getByRole("button",{name:"Skip reveal"}).boundingBox();
+   const tierBounds=await again.locator(".ppw-ceremony-headline").boundingBox();
+   expect(skipBounds).not.toBeNull();expect(tierBounds).not.toBeNull();
+   expect(skipBounds!.width,"Compact Skip").toBeLessThanOrEqual(78);
+   expect(skipBounds!.y+skipBounds!.height,"Skip clears the tier").toBeLessThan(tierBounds!.y);
    await again.getByRole("button",{name:"Skip reveal"}).click();
    await expect(again).toHaveCount(0);
    expect(seenWrites,"Replay never re-acknowledges an unlock").toBe(1);
@@ -174,7 +172,8 @@ for(const id of ids){
     .evaluate(node=>getComputedStyle(node).animationName);
    expect(reducedMist).toBe("none");
    await page.screenshot({path:info.outputPath("phase32-"+item.tier.toLowerCase()+"-"+width+"-reduced.png")});
-   await reduced.getByRole("button",{name:"Skip reveal"}).click();
+   await expect(reduced.getByRole("button",{name:"Skip reveal"})).toHaveCount(0);
+   await reduced.getByRole("button",{name:"Continue to the Vault"}).click();
    await expect(reduced).toHaveCount(0);
    // Dossier action follows the same server-authoritative seen receipt and
    // must dismiss the reveal before opening the real wrestler view.

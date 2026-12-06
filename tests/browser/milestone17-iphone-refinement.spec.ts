@@ -1,3 +1,4 @@
+import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import type {CompletedMatchEvidence} from "../../src/domain/completed-match-evidence.js";
 import type {SqlRows} from "../../src/db/world-operations.js";
 import {createHash,randomUUID} from "node:crypto";
@@ -175,8 +176,8 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
    if(!baseline)await expect(page.getByRole("button",{name:/The Lottery.*Read ringside report/i})
     .locator("[data-poster='inferno']")).toBeVisible();
    await tape.click();
-   if(!baseline)await page.getByRole("button",{name:"View full show"}).click();
-   await capture("results-header",page.locator(".ppw-ringside-masthead").first());
+   if(!baseline)await revealAllOwnedResults(page);
+   await capture("results-header",page.locator(".ppw-ringside-meta").first());
    const contenders=page.getByLabel("Match competitors").first();
    if(!baseline){
     await contenders.scrollIntoViewIfNeeded();
@@ -529,7 +530,7 @@ test("signed Legends Vault stays identical across a hidden threshold until certi
    });
    await page.reload();
    await expect(page.getByRole("dialog",{name:"Legend unlocked: Raven"})).toBeVisible();
-   await page.getByRole("button",{name:"Skip reveal"}).click();
+   await page.getByRole("button",{name:"Continue to the Vault"}).click();
    await expect(page.getByRole("dialog")).toHaveCount(0);
    expect((await vault()).entries.find(item=>item.id===raven.id)?.revealSeen).toBe(true);
    expect(host.providerRequests).toBe(0);
@@ -545,6 +546,20 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
   await seedMilestone8World(db.pool,world,{commercial:true,secondManager:true});
   await withSqlClient(db.pool,async tx=>{
    await seedPublishedWeek(tx,world);
+   const rivalReceipt={worldId:world,promotionId:rivalPromotionId,showId:"atlas-1",year:1,week:1,
+    resolutionId:"certified-atlas-1",crowdResponse:75,matches:[],
+    segments:[{slotId:"atlas-interview",position:0,kind:"INTERVIEW",outcome:"HAPPENS",crowdResponse:75}]};
+   const json=JSON.stringify(rivalReceipt);
+   await tx.query("UPDATE ppw_booking_drafts SET status='SUBMITTED' WHERE world_id=$1 AND draft_id='atlas-1'",[world]);
+   await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+    VALUES($1,$2,'atlas-1',1,1,$3,75,$4::jsonb,$5)`,
+   [world,rivalPromotionId,rivalReceipt.resolutionId,json,createHash("sha256").update(json).digest("hex")]);
+   await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+    VALUES($1,'atlas-1','atlas-interview',0,'SEGMENT',$2::jsonb)`,
+   [world,JSON.stringify({kind:"INTERVIEW",actorIds:["talent-1-0"],targetIds:[],
+    participants:[{personId:"talent-1-0",contractId:"deal-talent-1-0"}]})]);
+   await tx.query(`INSERT INTO ppw_completed_show_segments(world_id,show_id,slot_id,position,kind,authored_outcome,crowd_response)
+    VALUES($1,'atlas-1','atlas-interview',0,'INTERVIEW','HAPPENS',75)`,[world]);
    await tx.query("UPDATE ppw_show_series SET name='Showdown' WHERE world_id=$1 AND series_id='lottery-series'",[world]);
    await tx.query(`INSERT INTO ppw_kp_entitlements(player_id,sku) VALUES($1,'POSTER_VEGAS_LIGHTS')
     ON CONFLICT DO NOTHING`,[managerId]);
@@ -583,6 +598,7 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await expect(page.locator(".ppw-news-poster")).toHaveCount(0);
    await go("results");
    const ascension=page.getByRole("button",{name:/Ascension.*Read ringside report/i});
+   await expect(ascension).toBeVisible();
    await expect(ascension.locator(".ppw-archive-score")).toHaveCount(0);
    const requestsBeforeOpen=host.samples.length;
    await ascension.click();
@@ -600,6 +616,10 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    expect(extraReads).toHaveLength(0);
    console.log("Broadcast signed results read "+JSON.stringify(resultRead));
    if(process.env.PPW_M8_BASELINE==="1")return;
+   await expect(report.getByRole("button",{name:"View full show",exact:true})).toHaveCount(0);
+   await expect(report.getByRole("navigation",{name:"Certified shows this week"})).toContainText("The Lottery");
+   await expect(report.locator(".ppw-ringside-meta")).toHaveText("Year 1 · Week 1 · TV");
+   await expect(report.locator(".ppw-ringside-masthead")).toHaveCount(0);
    const evidence=process.env.PPW_M8_EVIDENCE;
    if(evidence)await mkdir(evidence,{recursive:true});
    const cdp=await context.newCDPSession(page);
@@ -697,7 +717,7 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    playVegas=false;
    await expect(report.locator(".ppw-result-entry")).toHaveCount(1);
    await expect(intro).toHaveCount(0);
-   await report.getByRole("button",{name:"View full show",exact:true}).click();
+   await revealAllOwnedResults(report);
    await expect(report.locator(".ppw-result-entry")).toHaveCount(2);
    expect(new Set(mediaRequests)).toEqual(new Set(["/cinematics/broadcast-v1/intro-arena-pulse.mp4",
     "/cinematics/broadcast-v1/intro-vegas-lights.mp4"]));
@@ -748,6 +768,22 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    expect(publicShow.showName).toBe("The Lottery");
    expect(publicShow).not.toHaveProperty("eventPosterStyle");
    expect(publicShow).not.toHaveProperty("broadcastPackage");
+   const atlas=other.getByRole("button",{name:/Atlas Live.*Read ringside report/i});
+   await other.goto(host.origin+"/#/results");
+   await atlas.click();
+   const privateReport=other.locator(".ppw-results");
+   await expect(privateReport.getByRole("button",{name:"Reveal next segment"})).toBeVisible();
+   await expect(privateReport.getByRole("navigation",{name:"Certified shows this week"})).toHaveCount(0);
+   await expect(privateReport.locator(".ppw-ringside-meta")).toHaveText("Year 1 · Week 1 · Live event");
+   await expect(privateReport.locator(".ppw-result-entry")).toHaveCount(0);
+   await expect(privateReport.getByRole("button",{name:"View full show"})).toHaveCount(0);
+   await other.emulateMedia({reducedMotion:"reduce"});
+   await revealAllOwnedResults(privateReport);
+   await expect(privateReport.locator('[data-slot-id="atlas-interview"].ppw-result-entry')).toBeVisible();
+   await other.reload();
+   await expect(privateReport.getByRole("button",{name:"After the Bell"})).toBeVisible();
+   await expect(privateReport.locator(".ppw-result-entry")).toHaveCount(1);
+   expect(host.providerRequests).toBe(0);
   }finally{releaseMedia();await rival.close();await host.close();}
  }finally{await db.close();}
 });

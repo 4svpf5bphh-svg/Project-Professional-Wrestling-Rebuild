@@ -1,3 +1,4 @@
+import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import {randomUUID} from "node:crypto";
 import {mkdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
@@ -200,7 +201,7 @@ test("a signed new manager compares promotions, books, confirms and reads certif
     const recap=page.getByRole("region",{name:"Weekly recap"});
     if(await recap.count())await capture("weekly-recap",recap);
     await guide.getByRole("button",{name:"Open show results"}).click();
-    await page.getByRole("button",{name:"View full show",exact:true}).click();
+    await revealAllOwnedResults(page);
    }else await page.getByRole("button",{name:/Read Ascension/}).first().click();
    await expect(page.locator(".ppw-results")).toBeVisible();
    await expect(page.locator(".ppw-results")).toContainText("Chris Sabin");

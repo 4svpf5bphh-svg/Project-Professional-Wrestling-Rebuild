@@ -5,7 +5,7 @@ import {clearLegendRevealPortal} from "./legend-reveal-portal.js";
  * One reviewed image asset is used for reveal and private album at every size.
  */
 import type {readLegendsVault} from "../db/legends-vault.js";
-import {cinematicOffer,type CinematicScope} from "./cinematic-player.js";
+import {playLegendDiscovery,type CinematicScope} from "./cinematic-player.js";
 export type LegendsVaultView=Awaited<ReturnType<typeof readLegendsVault>>;
 export type LegendsVaultEntry=LegendsVaultView["entries"][number];
 export interface LegendsVaultActions{
@@ -534,32 +534,30 @@ export function drawLegendsVault(
   const stageClip=el("div","ppw-ceremony-stage-clip");
   stageWrap.append(set,cardStage);
   stageClip.append(stageWrap);
-  scene.append(skip,opener,identity,finale,announcement);
-  let cinematicFinished=false;
-  if(!selected.revealSeen){
-   const film=cinematicOffer(cinematicScope,"legend",[selected.id,selected.year??0,selected.week??0],
-    "Watch the Awakening",()=>{
-     if(!veil.isConnected)return;
-     cinematicFinished=true;veil.dataset.sequence="FINALE";finale.inert=false;
-     announcement.textContent=selected.name+" is now available in the World Talent Market";
-    });
-   if(film)scene.append(film);
-  }
+  if(!reduced)scene.append(skip);
+  scene.append(opener,identity,finale,announcement);
   veil.append(stageClip,scene);
   showLegendPortal(veil);
-  if(!reduced){
+  function showFinale(fallback=false){
+   if(!veil.isConnected)return;
+   const moveFocus=document.activeElement===skip||!veil.contains(document.activeElement);
+   veil.dataset.sequence="FINALE";finale.inert=false;skip.remove();
+   announcement.textContent=(fallback?"The film could not play. ":"")+
+    selected!.name+" is now available in the World Talent Market";
+   if(moveFocus)continueButton.focus({preventScroll:true});
+  }
+  const playing=!selected.revealSeen&&playLegendDiscovery(cinematicScope,
+   [selected.id,selected.year??0,selected.week??0],showFinale);
+  if(!reduced&&!playing){
    const [identifyAt,cardAt,finaleAt]=cue;
    for(const [phase,delay] of [
     ["IDENTITY",identifyAt],["CARD",cardAt],["FINALE",finaleAt]
    ] as const){
     window.setTimeout(()=>{
-     if(!veil.isConnected||cinematicFinished)return; // closing/route change or film completion cancels visual progress
+     if(!veil.isConnected)return;
      veil.dataset.sequence=phase;
      if(phase==="CARD")announcement.textContent=selected.name+" — collectible card revealed";
-     if(phase==="FINALE"){
-      finale.inert=false;
-      announcement.textContent=selected.name+" is now available in the World Talent Market";
-     }
+     if(phase==="FINALE")showFinale();
     },delay);
    }
   }

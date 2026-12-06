@@ -25,6 +25,10 @@
  font-size: .75rem;
  font-variant-numeric: tabular-nums;
 }
+.ppw-ringside-meta {
+ color:#b5c9d9;font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums;
+ margin:0 0 8px;
+}
 #game .ppw-ringside-certification {
  color: var(--ringside-accent);
  font-weight: 850;

@@ -1,9 +1,43 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {broadcastTone,reviewCompletedEntry,broadcastShowPulse}
+import {broadcastTone,reviewCompletedEntry,broadcastShowPulse,certifiedAudienceFeedback}
  from "../src/domain/show-broadcast-review.js";
 import type {ShowResultEntry} from "../src/db/show-results-view.js";
+import {reactToShowCard} from "../src/domain/audience-reaction.js";
 const basic={slotId:"one",position:0,crowdResponse:89,actorIds:[],targetIds:[]};
+
+test("certified feedback distinguishes angle purpose from the market's technical taste",()=>{
+ const profile={interest:70,loyalty:50,home:true,risk:30,workrate:95,stars:50};
+ const reactions=reactToShowCard(profile,[
+  {position:0,kind:"SEGMENT",crowd:80,technical:20,spectacle:32,story:75,strength:50},
+  {position:1,kind:"SEGMENT",crowd:44,technical:20,spectacle:32,story:75,strength:50},
+  {position:2,kind:"MATCH",crowd:99,technical:92,spectacle:40,story:30,strength:50}
+ ]);
+ for(const reaction of reactions)assert.equal(reaction.response.taste,"TECHNIQUE");
+ const promo:ShowResultEntry={...basic,type:"SEGMENT",segmentKind:"PROMO",headline:"Promo",
+  summary:"The promo aired.",outcome:"HAPPENS",crowdResponse:reactions[0]!.crowd,
+  audienceReaction:reactions[0]!.response,segmentContext:{
+   actorNames:["Speaker"],targetNames:[],videoPurpose:null,stableDecision:null,turnTargetAlignment:null,
+   scene:{location:"IN_RING",purpose:"SET_UP_MATCH",visual:"NONE"}
+  }};
+ const interview:ShowResultEntry={...promo,slotId:"two",position:1,segmentKind:"INTERVIEW",
+  crowdResponse:reactions[1]!.crowd,audienceReaction:reactions[1]!.response,segmentContext:{
+   ...promo.segmentContext!,scene:{location:"INTERVIEW_AREA",purpose:"REVEAL_MOTIVATION",visual:"NONE"}
+  }};
+ assert.match(certifiedAudienceFeedback(promo)!,/promo drew a strong live response.*set up a future match/i);
+ assert.match(certifiedAudienceFeedback(interview)!,/interview drew a muted live response.*reveal their motivation/i);
+ assert.equal(certifiedAudienceFeedback({...promo,segmentContext:undefined}),null);
+ assert.equal(certifiedAudienceFeedback({...promo,outcome:"REFUSED"}),null);
+ assert.equal(certifiedAudienceFeedback({...promo,audienceReaction:undefined}),null);
+ const match:ShowResultEntry={...basic,type:"MATCH",headline:"Match",summary:"The match ended.",outcome:"CLEAN_PIN",
+  crowdResponse:reactions[2]!.crowd,audienceReaction:reactions[2]!.response,matchContext:{
+   format:"SINGLES",intent:"TECHNICAL",plannedMinutes:18,sides:[],winnerNames:[],championshipContested:false
+  }};
+ assert.equal(match.crowdResponse,100);
+ assert.ok(match.audienceReaction!.investment>=52&&match.audienceReaction!.investment<70);
+ assert.match(certifiedAudienceFeedback(match)!,/technical wrestling/);
+ assert.equal(certifiedAudienceFeedback({...match,matchContext:undefined}),null);
+});
 test("broadcast reviews are deterministic, score-banded and format aware",()=>{
  const entry:ShowResultEntry={...basic,type:"MATCH",headline:"Winners victorious",
   summary:"A clean pinfall settled the contest.",outcome:"CLEAN_PIN",

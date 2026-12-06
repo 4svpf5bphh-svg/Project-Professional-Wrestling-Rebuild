@@ -1,3 +1,4 @@
+import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import {test,expect} from "@playwright/test";
 const session={worldId:"world",playerId:"owner",csrfToken:"fixture",
  overview:{world:{revision:4,name:"World",year:2,week:3,phase:"OPEN"},
@@ -39,7 +40,7 @@ for(const width of [320,390]){
   await page.route("**/api/results-commentary",route=>route.fulfill({json:{status:"unavailable"}}));
   await page.goto("/#/results");
   await page.getByRole("button",{name:/Read ringside report/}).click();
-  await page.getByRole("button",{name:"View full show",exact:true}).click();
+  await revealAllOwnedResults(page);
   // Story context still anchors the Ringside author, but the public result
   // is not interrupted by two repeated, mechanical feud recap boxes.
   await expect(page.locator(".ppw-rivalry-at-ringside")).toHaveCount(0);

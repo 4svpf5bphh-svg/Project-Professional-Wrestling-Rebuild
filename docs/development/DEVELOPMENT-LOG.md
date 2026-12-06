@@ -1102,3 +1102,32 @@ MPR2 PR #174 released at 9fe6b9e4ccafdec4de4152cae4e8423e2b00ade2; production dp
 - Tests & CI: added signed mobile playtest `tests/browser/milestone17-mpr3-booking.spec.ts` (320/390/430px, all 9 formats, clean/non-clean/draw finishes, title match, psychology/interference, cancel preservation, save/reload, revision conflicts, two managers, Midnight Frequency non-purple check, Cara Noir `"CN"` containment) and registered it in `.github/workflows/verify.yml`. Updated 13 existing browser specs for the 3-step match editor selectors without reducing assertions.
 - Coordinated local verification: `npm run web:release` (`initialJs: 52,900`, `initialCss: 167,668`, `total: 220,568`, `bookingEditor: 61,351` gzip bytes; 37 source / 39 built media, 12 intros, 95 Legends verified), `npm run typecheck`, `node scripts/ppw.mjs verify unit` (1,439 passed, 0 failed, 280 PG-gated skipped), `node scripts/ppw.mjs verify postgres` (284 + 4 passed, 0 failed, 0 skipped), browser suite (0 failures across all 535 specs: second half 210 passed / 2 skipped; first half 321/323 before 10m timeout + 21/21 final-spec rerun), and 7 signed PostgreSQL 16 (`ppw_m8`) playtests (`milestone8-authenticated` 16.7s, `milestone9-business` 28.5s, `milestone16-experience`, `milestone17-player-booking` 21.8s, `milestone17-premium` 21.5s, `milestone17-mpr2` 1.6m, `milestone17-mpr3-booking` 23.2s).
 - Query/write/provider impact: card read 9 SQL queries, programme desk 7 SQL queries, Results 5 statements / 0 writes — zero ceiling increases, 0 extra routine reads/writes, 0 paid AI calls, 0 schema migrations. Next: draft PR against `main` for Issue #175, exact-head hosted CI verification, and owner physical iPhone review. No merge, deployment, production mutation, World reset/advance, cron activation or MPR4–6.
+
+## 2026-12-06 — MPR4 planning and continuity checkpoint
+- Released parent a1a7b13cb21fbf3c85d3f4ce1c9dde530a621523; MPR3 PR #176, 240 mandatory checks passed on accepted candidate. Production READY and serving requests; rollback retained, physical iPhone review pending.
+- Owner authorised MPR4 only. Issue #178, branch multiplayer-readiness/mpr4-broadcast. Added A–D implementation and acceptance checklist; updated active roadmap/start/current/AGENTS; incorporated optional RTK guidance (owner-provided browser trial, no actual quota measurements; full upstream audit outstanding).
+- Documentation-only checkpoint; no application, asset, dependency, CI, migration or production changes; no new application tests claimed. No hooks, proxy or installs.
+- Next: reproduce typography issue and complete all 12 intro treatments, then B/C and integrated D. Push verified checkpoints and resume first incomplete item. No MPR5/6, deployment or cron.
+
+### MPR4 Section A — actual film title fit, 2026-12-06
+
+- Reproduced Ascension breaking in the released BookerVision 2002 and Renegade TV final frames at 320 px. Fit both names against real browser layout at the rendered frame size, following each approved film's placement and motion. Kept the manifest, footage and entitlements intact.
+- Passed typecheck, the approved-media release build and 13 actual-film Chromium browser tests. [Frame comparisons and matrix coverage](mpr4/EVIDENCE.md). WebKit installation is blocked by the Cloud CDN allowlist and remains scheduled for hosted verification. Optional RTK was unavailable. Platform allowance was unavailable.
+- Next checkpoint covers the opted-in Legend reveal and matched signed Results baseline. The integrated hosted run is reserved for the final A–D candidate.
+
+### MPR4 Section B — Legend discovery, 2026-12-06
+
+- Verified A's remote head `af1d1359b8e3bf3d86f900d58b12f6fcf79537c3`. Reproduced the existing opt-in gap on a certified Dean Malenko fixture. Added the scoped preference, automatic muted inline attempt, tap fallback and direct entry to the finale. Kept the sealed unlock policy and existing acknowledgment operation.
+- Typecheck, the web build, one signed two-manager Chromium journey and 17 focused Chromium cinematic and Vault cases passed. [Controls and persistence limits](mpr4/EVIDENCE.md). Film playback made zero writes or provider requests.
+- Measured the exact released Results baseline after isolating the archive read. Next checkpoint covers Results, feedback and navigation.
+
+### MPR4 Sections C–D — integrated review candidate, 2026-12-06
+
+- Verified remote parent `99a07c0faddce593f6136e3f134d5c7c9b9b4418`. Owner reports open progressively, preserve completed archive access and show compact event metadata. Added the in-flow Back to top control to Results and the Tape Library. Reproduced the two angle notes and the high response/steady investment case in fixtures. Feedback now uses certified evidence and the recorded creative intent.
+- Passed the approved-media release, typecheck, 1,440 unit cases, 288 disposable PostgreSQL cases, Chromium's real-media and focused Results suites, and the signed Results, Legend and MPR2 journeys. The first Results pass exposed a shadow overflow in the intro field and archive heading focus. The targeted rerun passed after correction. [Captures, comparisons and actual skips](mpr4/EVIDENCE.md).
+- The signed Results read stayed at 5 statements, 9 rows, 3,909 SQL result bytes, 3,488 response bytes and no writes. Both matched films used identical cold transfer and zero warm transfers. The signed fixture made no provider requests. The coordinated hosted run and WebKit coverage are tracked on [draft PR #179 checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/179/checks).
+
+### MPR4 — hosted fixture correction, 2026-12-06
+
+- The first exact candidate `ac4e8716f1206da707dcf323f19c33c87e8773b4` passed WebKit, 509 Chromium cases, and signed multiplayer and cosmetic verification. The signed Legend fixture failed on its intended tap fallback because it certified before confirming the Vault had painted the locked tile. Local trace captured the first attempt immediately before the fixture reloaded.
+- The test now checks the locked Malenko entry before certification and arms the rejection first. It passed locally with the hosted motion default. The application and approval assets are unchanged. [Exact-head checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/179/checks)

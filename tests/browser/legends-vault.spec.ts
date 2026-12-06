@@ -127,10 +127,10 @@ test("Undertaker pilot reuses the exact bundled real-photo card in reveal, Vault
  const visual=reveal.locator("img.ppw-undertaker-card");
  await expect(visual).toHaveAttribute("src",card);
  await expect(visual).toHaveJSProperty("naturalWidth",960);
- await expect(reveal.getByRole("button",{name:"Skip reveal"})).toBeVisible();
  await expect(reveal.locator(".ppw-ceremony-card-mist")).toHaveCount(1);
  await expect(reveal.getByRole("button",{name:"View wrestler dossier"})).toBeVisible();
  await expect(reveal.getByRole("button",{name:"Talent Market"})).toBeVisible();
+ await expect(reveal.getByRole("button",{name:"Skip reveal"})).toHaveCount(0);
  await reveal.getByRole("button",{name:"Continue to the Vault"}).click();
  await expect(reveal).toHaveCount(0);
  await expect.poll(()=>seen).toBe(true);

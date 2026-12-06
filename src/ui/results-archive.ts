@@ -9,6 +9,7 @@ import {activateWorkspaceRoot} from "./workspace-root.js";
 import type {ShowArchiveCursor,ShowArchivePage} from "../db/completed-show-archive.js";
 import {readRingsideProgress} from "./ringside-progress.js";
 import {eventArtworkSource} from "./event-artwork.js";
+import {backToTop} from "./back-to-top.js";
 export interface ArchivePort{
  load(cursor:ShowArchiveCursor|null):Promise<ShowArchivePage>;
  open(showId:string):void;
@@ -30,7 +31,9 @@ export async function mountResultsArchive(root:HTMLElement,port:ArchivePort){
  const status=el("p","ppw-muted","");
  const more=el("button","ppw-archive-more","Load older shows") as HTMLButtonElement;
  more.type="button";
- root.replaceChildren(heading,list,status,more);
+ const top=backToTop(copy.querySelector("h1")!);
+ top.hidden=true;
+ root.replaceChildren(heading,list,status,more,top);
  let cursor:ShowArchiveCursor|null=null;
  let total=0,busy=false,done=false;
  async function loadPage(){
@@ -79,6 +82,7 @@ export async function mountResultsArchive(root:HTMLElement,port:ArchivePort){
    }
    total+=page.items.length;cursor=page.nextCursor;done=!cursor;
    more.hidden=done;
+   top.hidden=total<4;
    status.textContent=total===0?"No completed shows have been published yet.":
     total+" completed "+(total===1?"show":"shows")+
     (done?" in this archive.":" loaded. Browse older shows below.");

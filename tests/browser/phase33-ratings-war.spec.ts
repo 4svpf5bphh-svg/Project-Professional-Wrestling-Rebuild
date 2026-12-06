@@ -1,3 +1,4 @@
+import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import {test,expect} from "@playwright/test";
 
 /** Public certified TV metrics are shared World facts, but the Business read
@@ -158,7 +159,7 @@ for(const width of [320,390]){
    r.fulfill({json:{status:"unavailable"}}));
   await page.goto("/#/results");
   await page.getByRole("button",{name:/Read ringside report/}).click();
-  await page.getByRole("button",{name:"View full show",exact:true}).click();
+  await revealAllOwnedResults(page);
   await page.getByRole("button",{name:"After the Bell"}).click();
  const audience=page.getByRole("region",{name:"Broadcast performance"});
   await expect(audience).toContainText("BROADCAST PERFORMANCE");
@@ -203,7 +204,7 @@ test("PPV results preserve buys and do not show misleading household ratings",as
  await page.route("**/api/results-commentary",r=>r.fulfill({json:{status:"unavailable"}}));
  await page.goto("/#/results");
  await page.getByRole("button",{name:/Read ringside report/}).click();
- await page.getByRole("button",{name:"View full show",exact:true}).click();
+ await revealAllOwnedResults(page);
  await page.getByRole("button",{name:"After the Bell"}).click();
  const audience=page.getByRole("region",{name:"Broadcast performance"});
  await expect(audience).toContainText("EST. PPV BUYS");
