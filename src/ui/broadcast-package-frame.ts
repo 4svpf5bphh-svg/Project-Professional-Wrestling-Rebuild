@@ -19,6 +19,7 @@ export interface BroadcastPackageFrameInput{
  style:string|null|undefined;kind:"OPEN"|"MATCH"|"SEGMENT";
  promotion:string;show:string;sideA?:string;sideB?:string;
  segmentPerson?:string;segmentLabel?:string;compact?:boolean;televised?:boolean;
+ period?:{year:number;week:number};
 }
 const el=(tag:string,cls:string,content="")=>{
  const x=document.createElement(tag);x.className=cls;x.textContent=content;return x;
@@ -61,7 +62,8 @@ export function createBroadcastPackageFrame(input:BroadcastPackageFrameInput):HT
  }
  const footer=el("div","ppw-tv-footer");
  footer.append(el("span","",input.kind==="OPEN"?identity.label:input.show),
-  el("span","",televised?"PPW / ON AIR":"PPW / LIVE EVENTS"));
+  el("span","",input.kind==="OPEN"&&input.period?
+   "Y"+input.period.year+" · W"+input.period.week:televised?"PPW / ON AIR":"PPW / LIVE EVENTS"));
  frame.append(motion,top,centre,footer);
  return frame;
 }

@@ -241,6 +241,7 @@
  letter-spacing:-.025em;
  text-shadow:var(--opening-title-shadow,0 3px 12px #000);
  text-wrap:balance;
+ text-transform:uppercase;
  overflow-wrap:anywhere;
 }
 #game .ppw-tv-frame[data-kind="open"] .ppw-tv-stripe {

@@ -32,7 +32,7 @@ import {projectHotTagShowWrestlerPosts} from "../domain/hot-tag-wrestler-voice.j
 import {HOT_TAG_NAME,HOT_TAG_TAGLINE} from "../domain/hot-tag-news.js";
 import "./show-results.css";
 import "./ringside-broadcast.css";
-import {createResultsEdition,resultsPresentation} from "./results-presentation.js";
+import {createReportCrowdChart,createResultsEdition,resultsPresentation} from "./results-presentation.js";
 import {createBroadcastPackageFrame} from "./broadcast-package-frame.js";
 import {createAnimatedEventPoster} from "./animated-event-poster.js";
 import {eventPosterByStyle} from "../domain/event-poster-skins.js";
@@ -42,14 +42,6 @@ import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/ma
 import {certifiedMatchFeature,shortResultColour} from "../domain/show-result-colour.js";
 import {broadcastShowPulse,reviewCompletedEntry}
  from "../domain/show-broadcast-review.js";
-
-const chartPalette = {
- default:["#86e5ef","#ffdb88"],
- "territory-tv":["#713f39","#775211"],
- "fight-night":["#f58290","#ffdf94"],
- "underground-zine":["#315d24","#513c17"],
- "retro-booker-02":["#265aa2","#a22539"],
-} as const;
 
 const label=(s:string)=>s.replaceAll("_"," ").toLowerCase()
  .replace(/(^|\s)\S/g,x=>x.toUpperCase());
@@ -325,7 +317,7 @@ function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPoster
  }else if(show.bookingClass!=="PREMIUM"&&show.broadcastPackage){
   const opening=createBroadcastPackageFrame({style:show.broadcastPackage,kind:"OPEN",
    promotion:show.promotionName??"PPW",show:show.showName??"Weekly show",
-   televised:show.audience?.format==="TV"});
+   televised:show.audience?.format==="TV",period:{year:show.year,week:show.week}});
   if(opening){
    const wrap=node("section","ppw-tv-opening-wrap");
    wrap.append(opening);televisionOpening=wrap;
@@ -426,8 +418,10 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  const {navigation,cinematicScope}=port;
  const poster=applyResultsPresentation(root,show);
  const opening=showOpening(show,poster,customArt);
+ const skin=resultsPresentation(show.resultsSkin);
  const intro=node("div","ppw-v22-ringside-intro");
  intro.append(resultsMasthead(show,Boolean(publicEntries)),opening);
+ if(skin&&!publicEntries)intro.append(createResultsEdition(skin,"card",show));
  if(publicEntries)intro.append(node("p","ppw-industry-privacy",
   "Published results include certified outcomes. Private reports and future creative remain private."));
  const top=resultsHeader(navigation),related=weekNavigation(show,navigation);
@@ -446,7 +440,13 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  const next=control("Reveal next segment","ppw-results-next",startProgressiveResults);
  const all=control("View full show","ppw-ringside-text-button",()=>reveal(true));
  revealActions.append(next,all);
- full.append(timeline,liveStatus,revealActions);
+ const revealProgress=skin?document.createElement("progress"):null;
+ if(revealProgress){
+  revealProgress.className="ppw-report-reveal-progress";
+  revealProgress.max=Math.max(1,show.entries.length);
+  revealProgress.setAttribute("aria-label","Segments revealed");
+ }
+ full.append(timeline,liveStatus,...(revealProgress?[revealProgress]:[]),revealActions);
  root.replaceChildren(top,...(related.childElementCount?[related]:[]),intro,sections,full);
  function updateEditorial(){
   if(!full.isConnected)return;
@@ -505,7 +505,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
    if(card)card.hidden=false;
    if(match)match.textContent=sides.join(" vs ");
   }
-  revealActions.remove();liveStatus.remove();
+  revealActions.remove();liveStatus.remove();revealProgress?.remove();
   if(publicEntries){
    full.prepend(node("p","ppw-muted","Show crowd · "+Math.round(show.crowdResponse)+"/100"));
    return;
@@ -517,6 +517,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  function showProgress(){
   timeline.hidden=count===0;
   liveStatus.textContent=count+" of "+show.entries.length+" segments revealed";
+  if(revealProgress)revealProgress.value=count;
  }
  function startProgressiveResults(){
   const kind=show.bookingClass==="PREMIUM"?"PPV":"TV";
@@ -617,9 +618,10 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
  if(flowScores.length){
   append(crowdFlow,node("span","ppw-eyebrow","PPW / AUDIENCE RESPONSE"),
    node("h2","ppw-crowd-flow-heading","THE CROWD FLOW"),
-   arenaPulseArt("crowd","ppw-pulse-crowd-art"),
+   ...(skin?[]:[arenaPulseArt("crowd","ppw-pulse-crowd-art")]),
    node("p","ppw-crowd-flow-detail","How the crowd responded from opening bell to closing moment."));
-  if(flowScores.length>1){
+  if(flowScores.length>1&&skin)crowdFlow.append(createReportCrowdChart(flowScores));
+  else if(flowScores.length>1){
    const chart=document.createElement("canvas");
    chart.className="ppw-crowd-curve";
    chart.setAttribute("aria-hidden","true");
@@ -630,8 +632,7 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
      x:10+940*index/(flowScores.length-1),y:148-136*point.crowdResponse/100,
     }));
     ctx.lineWidth=3;
-    const palette=chartPalette[skin??"default"];
-    ctx.strokeStyle=palette[0];
+    ctx.strokeStyle="#86e5ef";
     ctx.beginPath();
     for(const [index,{x,y}] of points.entries()){
      if(index===0)ctx.moveTo(x,y);
@@ -641,7 +642,7 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
     for(const [{x,y},point] of points.map((coordinates,index)=>[coordinates,flowScores[index]!] as const)){
      ctx.beginPath();
      ctx.arc(x,y,point.markers.length||point.standout?6:3,0,2*Math.PI);
-     ctx.fillStyle=point.markers.length||point.standout?palette[1]:palette[0];
+     ctx.fillStyle=point.markers.length||point.standout?"#ffdb88":"#86e5ef";
      ctx.fill();
     }
     crowdFlow.append(chart);
@@ -1030,18 +1031,18 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
  }
  if(highlights.childElementCount)full.insertBefore(highlights,timeline);
  full.insertBefore(feature,timeline);
- if(skin)full.insertBefore(createResultsEdition(skin),timeline);
  const after=node("section","ppw-results-page");after.dataset.page="after";
  const officialDispatch=show.shortform?.news?node("section","ppw-news-story ppw-postshow-dispatch"):null;
  if(officialDispatch&&show.shortform?.news)
   officialDispatch.append(node("span","ppw-news-desk","OFFICIAL / CERTIFIED POST-SHOW WIRE"),
    node("h3","",show.shortform.news.headline),
    node("p","",show.shortform.news.summary));
- const handoffHeading=skin?createResultsEdition(skin,"aftermath"):
+ const handoffHeading=skin?createResultsEdition(skin,"aftermath",show):
   node("h2","ppw-ringside-handoff-heading","AFTER THE BELL");
  handoffHeading.tabIndex=-1;
- after.append(handoffHeading,...(audiencePanel?[audiencePanel]:[]),management,overview,
-  ...(flowScores.length?[crowdFlow]:[]),
+ const crowdSections=flowScores.length?[crowdFlow]:[];
+ after.append(handoffHeading,...(audiencePanel?[audiencePanel]:[]),...(skin?crowdSections:[]),
+  management,overview,...(skin?[]:crowdSections),
   ...(officialDispatch?[officialDispatch]:[]),
   ...(reactions.length||wrestlerPosts.length?[noise]:[]),
   ...(position?[position]:[]));

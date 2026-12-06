@@ -35,5 +35,5 @@ Run `python3 scripts/import-mpr2-designs.py` from the branch checkout. The verif
 ## Owner review correction
 
 - [x] Compare all 18 PPV prototypes and restore the approved artwork, decorative layers and framing across the shared poster renderer.
-- [ ] Finish the nine Staff Office, four Results and nine TV fidelity comparisons and corrections.
+- [x] Compare all nine Staff Office, four Results and nine TV approved references. Correct the Office mastheads and agenda cards, Results opening, match and summary, and the TV title and edition footer.
 - [ ] Publish comparable approved and signed screenshots, and verify the integrated corrective candidate.

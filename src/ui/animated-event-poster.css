@@ -73,7 +73,6 @@
 .ppw-event-poster[data-poster=eclipse] .ppw-ep-title{font:900 normal clamp(30px,8vw,51px)/1 Georgia,serif;color:#f3e4ff;text-shadow:0 0 17px #9c79dc}
 .ppw-event-poster[data-poster=riot-signal]{--ep-accent:#eaff86;background:repeating-linear-gradient(-24deg,#151a20 0 30px,#222b30 30px 33px,#101315 34px 60px);border-color:#d5ef63}
 .ppw-event-poster[data-poster=riot-signal] .ppw-ep-layer{top:47%;left:-20%;width:140%;height:22%;background:repeating-linear-gradient(0deg,#edff5073 0 13px,#182218 13px 17px);transform:rotate(-13deg);animation:ppw-ep-jolt 7s steps(2,end) infinite}
-.ppw-event-poster[data-poster=riot-signal] .ppw-ep-middle{background:#10181bdc;border-inline:4px solid #e5fb65;padding:14px 4px;transform:rotate(1deg)}
 .ppw-event-poster[data-poster=riot-signal] .ppw-ep-title{color:#effe9d}
 .ppw-event-poster[data-poster=steelworks]{--ep-accent:#ffcb87;background:repeating-linear-gradient(155deg,#29363e 0 5px,#1a2329 8px 14px);border:3px solid #8b9aa1}
 .ppw-event-poster[data-poster=steelworks] .ppw-ep-title{color:#e8f3f7;text-shadow:3px 4px 0 #354a59}

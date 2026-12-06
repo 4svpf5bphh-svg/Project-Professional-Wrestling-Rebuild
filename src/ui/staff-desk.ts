@@ -142,7 +142,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   meetingElement=undefined;
   const header=el("header","ppw-staff-head");
   if(port.back)header.append(button("← Back",()=>port.back?.()));
-  header.append(staffOfficeBrand());
+  header.append(staffOfficeBrand(view?.staffOfficeTheme));
   root.append(header);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(notice){
@@ -406,8 +406,15 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
  }
  function renderMeeting(office:StaffView){
   const meeting=el("section","ppw-staff-panel ppw-staff-meetings");
-  meeting.append(el("h2","","Staff Meeting"),
-   el("p","ppw-staff-muted",`Year ${office.year} · Week ${office.week}`));
+  const title=el("h2","","Staff Meeting");
+  const date=el("p","ppw-staff-muted",`Year ${office.year} · Week ${office.week}`);
+  if(staffOfficeThemeClass(office.staffOfficeTheme)!=="standard") {
+   const heading=el("header","ppw-staff-meeting-heading");
+   const identity=el("div","");
+   identity.append(title,date);
+   heading.append(identity,el("span","ppw-staff-meeting-edition","Weekly brief"));
+   meeting.append(heading);
+  } else meeting.append(title,date);
   const agenda=el("div","ppw-staff-meeting-agenda");
   const departments=el("div","ppw-staff-meeting-grid");
   const cases=office.managementCases??(office.managementCase?[office.managementCase]:[]);
@@ -438,7 +445,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    const summary=el("summary","ppw-staff-case-status");
    const caption=el("div","");
    caption.append(el("strong","",shared.personName),
-    el("small","ppw-staff-muted",needsAttention?"Needs attention":"Still open"));
+    el("small","ppw-staff-muted ppw-staff-agenda-status",needsAttention?"Needs attention":"Still open"));
    if(contributing.length)caption.append(el("small","ppw-staff-meeting-byline",
     contributing.map(brief=>brief.staffName).join(" · ")));
    summary.append(caption);followUp.append(summary,
@@ -491,7 +498,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
     el("strong","",brief.staffName??"Vacant · no specialist employed"));
    const dialogue=brief.staffName?staffMeetingDialogue({role:brief.role,staffName:brief.staffName,
     personality:brief.personality,message:brief.message}):"";
-   if(onAgenda)caption.append(el("small","ppw-staff-meeting-byline",agendaLabels[brief.urgency]),
+   if(onAgenda)caption.append(el("small","ppw-staff-meeting-byline ppw-staff-agenda-status",agendaLabels[brief.urgency]),
     el("span","ppw-staff-agenda-headline",dialogue));
    heading.append(caption);slot.append(heading,
     el("p","ppw-staff-meeting-context",remit.responsibility+" — "+remit.effect));

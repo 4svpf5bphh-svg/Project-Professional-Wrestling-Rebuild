@@ -1070,3 +1070,9 @@ Use `python3 scripts/import-mpr2-designs.py /path/to/attachment-directory` with 
 - Resumed the verified remote `258526199069af2456b624107b666d385feb76e6`. All four checked-in manifests passed standalone verification.
 - Extracted the approved poster SVG from each of the 18 prototype event cards. The shared live renderer uses those files with their original embedded geometry, a themed card frame and live event information. Original animation lifecycle and certified main-event captions remain in place.
 - Five focused Chromium cases passed, including all 18 previews at 320/390px, the renamed PPV and reduced/offscreen motion. Hosted verification is reserved for the complete correction pass. Next, finish Office, Results, TV and the signed comparisons.
+
+### MPR2 owner visual correction — Office, Results and TV checkpoint
+
+- Implemented distinctive approved mastheads, typographic marks and agenda treatments for all nine Office themes in the shared live and shop renderers. EWR Office 2002 uses its blue window bar, red masthead plaque and CRT treatment.
+- The four Results reports carry their approved edition styling into match metadata, the chronological crowd chart, audience metrics and management actions. Updated TV event typography and the certified year/week footer after comparing all nine packages. The tested PPV framing now positions artwork and Riot Signal trim inside the narrow poster.
+- Typecheck, the release build and all 40 reference hashes passed. The updated signed comparison uses Ascension for TV and Results and The Lottery for PPV. Comparative evidence and one integrated run follow on this branch.

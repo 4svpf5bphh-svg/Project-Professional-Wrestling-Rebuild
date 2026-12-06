@@ -13,7 +13,7 @@ export function createStaffOfficeThemePreview(style:string):HTMLElement {
  root.dataset.staffOfficeTheme=staffOfficeThemeClass(style);
  root.setAttribute("aria-label","Staff Office theme preview");
  const header=el("header","ppw-staff-head");
- header.append(staffOfficeBrand());
+ header.append(staffOfficeBrand(style));
  const tabs=el("div","ppw-staff-nav ppw-staff-workspaces");
  for (const [key,label] of staffOfficeSections) {
   const tab=el("span","ppw-staff-button",label);

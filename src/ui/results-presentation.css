@@ -259,3 +259,277 @@
 #game .ppw-results[data-results-skin] .ppw-result-pulse-stat span {
  color:var(--report-muted);
 }
+
+/* The printed / broadcast hierarchy carries through the whole live report. */
+[data-results-skin="territory-tv"] {
+ --report-section:#48272a;
+ --report-section-ink:#f6e5c9;
+ --report-section-rule:#bd995f;
+ --report-story-font:Georgia,serif;
+ --report-bar:linear-gradient(90deg,#b48643,#733b35);
+ --report-bullet:#775211;
+}
+[data-results-skin="fight-night"] {
+ --report-section:linear-gradient(105deg,#292e36,#20242a);
+ --report-section-ink:#f5f5f7;
+ --report-section-rule:#e25b6e;
+ --report-story-font:"Segoe UI",Arial,sans-serif;
+ --report-bar:linear-gradient(90deg,#9aabbc,#e35066);
+ --report-bullet:#ff9bab;
+}
+[data-results-skin="underground-zine"] {
+ --report-section:#dce5cd;
+ --report-section-ink:#19261b;
+ --report-section-rule:#64745c;
+ --report-story-font:"Segoe UI",Arial,sans-serif;
+ --report-bar:repeating-linear-gradient(125deg,#476437 0 5px,#587642 5px 7px);
+ --report-bullet:#513c17;
+}
+[data-results-skin="retro-booker-02"] {
+ --report-section:linear-gradient(#4e6c9c,#34568d);
+ --report-section-ink:#fff;
+ --report-section-rule:#a8c2e5;
+ --report-story-paper:#f8f9fc;
+ --report-story-ink:#141b30;
+ --report-story-font:Arial,sans-serif;
+ --report-bar:#98e5ef;
+ --report-trace:#265aa2;
+ --report-bullet:#a22539;
+}
+#game .ppw-results-edition-masthead {
+ display:flex;
+ justify-content:space-between;
+ align-items:baseline;
+ flex-wrap:wrap;
+ gap:3px 8px;
+}
+#game .ppw-results-edition-footer {
+ display:flex;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:3px 8px;
+}
+#game .ppw-results-edition[data-results-skin="territory-tv"] {
+ background-image:repeating-linear-gradient(0deg,transparent 0 3px,#e4c99809 4px 5px),var(--report-banner);
+ border-color:#987d51;
+}
+#game .ppw-results-edition[data-results-skin="fight-night"] {
+ border-inline-start:4px solid #d94b5f;
+}
+#game .ppw-results-edition[data-results-skin="fight-night"] :is(h2,strong) {
+ font-style:italic;
+ text-transform:uppercase;
+}
+#game .ppw-results-edition[data-results-skin="underground-zine"] {
+ box-shadow:3px 3px #627340;
+}
+#game .ppw-results-edition[data-results-skin="underground-zine"] :is(h2,strong) {
+ width:fit-content;
+ padding:3px 6px;
+ background:#1b2716;
+ color:#f4f9e9;
+ text-transform:uppercase;
+ letter-spacing:-.04em;
+}
+#game .ppw-results-edition[data-results-skin="retro-booker-02"] {
+ padding:0 0 5px;
+ border-width:1px;
+ border-radius:5px;
+ overflow:hidden;
+}
+#game .ppw-results-edition[data-results-skin="retro-booker-02"] .ppw-results-edition-masthead {
+ padding:6px 8px;
+ background:linear-gradient(#4e6c9c,#34568d);
+}
+#game .ppw-results-edition[data-results-skin="retro-booker-02"] .ppw-results-edition-masthead span {
+ color:#fff;
+}
+#game .ppw-results-edition[data-results-skin="retro-booker-02"] :is(h2,strong) {
+ margin-inline:7px;
+ padding:5px 8px;
+ background:#a22539;
+ border:1px solid #fb95a0;
+ font-family:Arial,sans-serif;
+ text-align:center;
+}
+#game .ppw-results-edition[data-results-skin="retro-booker-02"] .ppw-results-edition-footer {
+ margin-inline:7px;
+ padding:4px 6px;
+ background:#253cb0;
+ border-color:#a8c2e5;
+}
+
+#game .ppw-results[data-results-skin] .ppw-result-meta {
+ column-gap:5px;
+ row-gap:4px;
+ padding:5px 7px;
+ min-height:27px;
+ border-block-end:1px var(--report-rule,solid) var(--report-section-rule);
+ background:var(--report-section);
+ color:var(--report-section-ink);
+ font-family:var(--report-heading);
+}
+#game .ppw-results[data-results-skin] .ppw-result-meta :is(
+ .ppw-result-category,.ppw-result-meter,.ppw-result-rating,.ppw-result-minutes,.ppw-result-programme
+) {
+ color:var(--report-section-ink);
+}
+#game .ppw-results[data-results-skin] .ppw-result-lineup {
+ border-style:solid;
+ border-width:1px;
+}
+#game .ppw-results[data-results-skin] .ppw-result-trail {
+ color:var(--report-muted);
+}
+#game .ppw-results[data-results-skin] .ppw-result-photo {
+ border-color:var(--report-line);
+}
+#game .ppw-results[data-results-skin="underground-zine"] .ppw-result-lineup {
+ background:repeating-linear-gradient(135deg,#dbe4d1 0 7px,#d1ddc6 7px 8px);
+}
+#game .ppw-results[data-results-skin="underground-zine"] .ppw-result-photo img {
+ filter:grayscale(1);
+}
+#game .ppw-results[data-results-skin] .ppw-result-story .ppw-ringside-slot {
+ padding:9px 11px;
+ font:15px/1.57 var(--report-story-font);
+ color:var(--report-story-ink,var(--report-ink));
+ background:var(--report-story-paper,transparent);
+ border-radius:4px;
+}
+#game .ppw-results[data-results-skin] .ppw-result-story .ppw-ringside-slot :is(h2,h3,h4,p,span) {
+ color:inherit;
+}
+#game .ppw-results[data-results-skin] .ppw-result-story .ppw-ringside-audience-note {
+ border-inline-start:3px solid var(--report-accent);
+ margin-block:8px;
+ padding-inline-start:9px;
+ color:var(--report-muted);
+}
+
+#game .ppw-results[data-results-skin] :is(
+ .ppw-audience-head,.ppw-post-show-brief>h2,.ppw-crowd-flow-heading
+) {
+ padding:8px 10px;
+ border-bottom:2px var(--report-rule,solid) var(--report-section-rule);
+ border-radius:6px 6px 0 0;
+ background:var(--report-section);
+ color:var(--report-section-ink);
+ font:800 13px/1.25 var(--report-heading);
+}
+#game .ppw-results[data-results-skin] :is(.ppw-post-show-brief>h2,.ppw-crowd-flow-heading) {
+ color:var(--report-section-ink);
+}
+#game .ppw-results[data-results-skin] :is(.ppw-next-show-buttons,.ppw-ringside-onwards) {
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+}
+#game .ppw-results[data-results-skin] :is(.ppw-next-show-buttons,.ppw-ringside-onwards)>button {
+ width:100%;
+ min-height:44px;
+ background:var(--report-inset);
+ border:1px solid var(--report-line);
+ color:var(--report-ink);
+ text-decoration:none;
+}
+#game .ppw-results[data-results-skin="retro-booker-02"] :is(.ppw-next-show-buttons,.ppw-ringside-onwards)>button {
+ color:#172c53;
+ border-color:#a8c2e5;
+ background:linear-gradient(#c0edf6,#8ccee4);
+}
+#game .ppw-results[data-results-skin] .ppw-audience-head :is(span,strong) {
+ color:var(--report-section-ink);
+}
+#game .ppw-results[data-results-skin] .ppw-audience-metric {
+ padding:5px 8px;
+ border-inline-start:1px solid var(--report-line);
+}
+#game .ppw-results[data-results-skin] .ppw-audience-metric strong {
+ font-family:var(--report-heading);
+ color:var(--report-accent);
+}
+#game .ppw-results[data-results-skin="retro-booker-02"] .ppw-audience-metric {
+ border:1px solid var(--report-line);
+ border-radius:3px;
+ background:#253cb0;
+}
+#game .ppw-results[data-results-skin="retro-booker-02"] .ppw-audience-metric small {
+ padding:3px 4px;
+ background:#a22539;
+ color:#fff;
+}
+#game .ppw-results[data-results-skin="retro-booker-02"] .ppw-audience-metric strong {
+ color:#fff;
+}
+#game .ppw-results[data-results-skin] .ppw-crowd-flow-bars {
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ gap:4px;
+ overflow:visible;
+}
+#game .ppw-results[data-results-skin] .ppw-crowd-flow-point {
+ display:grid;
+ grid-template-columns:22px minmax(0,1fr) 30px 45px;
+ grid-template-areas:"slot visual score kind" "markers markers markers markers";
+ min-height:44px;
+ width:100%;
+ gap:2px 8px;
+ align-items:center;
+}
+#game .ppw-results[data-results-skin] .ppw-flow-slot {grid-area:slot}
+#game .ppw-results[data-results-skin] .ppw-flow-track {grid-area:visual}
+#game .ppw-results[data-results-skin] .ppw-flow-score {grid-area:score}
+#game .ppw-results[data-results-skin] .ppw-flow-kind {grid-area:kind}
+#game .ppw-results[data-results-skin] .ppw-flow-markers {grid-area:markers}
+#game .ppw-results[data-results-skin] .ppw-flow-fill {
+ background:var(--report-bar,var(--report-accent));
+}
+#game .ppw-results[data-results-skin="retro-booker-02"] .ppw-crowd-flow-point {
+ border-radius:3px;
+ background:#253cb0;
+}
+#game .ppw-results[data-results-skin="retro-booker-02"] .ppw-flow-slot {
+ padding:2px;
+ background:#a22539;
+ border-radius:2px;
+}
+#game .ppw-results[data-results-skin] .ppw-report-chart {
+ width:100%;
+ height:auto;
+ aspect-ratio:3/1;
+}
+.ppw-report-chart-grid {
+ fill:none;
+ stroke:var(--report-line);
+ stroke-dasharray:3 4;
+}
+.ppw-report-chart-trace {
+ fill:none;
+ stroke:var(--report-trace,var(--report-accent));
+ stroke-width:2.5;
+}
+.ppw-report-chart circle {
+ fill:var(--report-bullet);
+}
+.ppw-report-chart text {
+ font:10px Arial,sans-serif;
+ fill:var(--report-chart-ink,var(--report-ink));
+}
+[data-results-skin="retro-booker-02"] .ppw-report-chart text {
+ fill:#263551;
+}
+#game .ppw-report-reveal-progress {
+ appearance:none;
+ display:block;
+ width:100%;
+ height:5px;
+ border:0;
+ border-radius:8px;
+ margin:6px 0 9px;
+ overflow:hidden;
+ background:var(--report-line);
+ accent-color:var(--report-button);
+}
+.ppw-report-reveal-progress::-webkit-progress-bar {background:var(--report-line)}
+.ppw-report-reveal-progress::-webkit-progress-value {background:var(--report-button)}
+.ppw-report-reveal-progress::-moz-progress-bar {background:var(--report-button)}

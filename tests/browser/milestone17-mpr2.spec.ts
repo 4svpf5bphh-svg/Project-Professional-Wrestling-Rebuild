@@ -17,10 +17,14 @@ import {
 test.skip(!process.env.PPW_M8_DATABASE_URL,"Use migrated disposable PostgreSQL.");
 
 const regular={id:"tv-1",week:1,name:"Ascension",promotion:promotionId,participants:["samoa-joe","will-ospreay"]};
-const premium={id:"the-lottery",week:2,name:"The Grand International Wrestling Championship Showcase",promotion:promotionId,participants:["samoa-joe","will-ospreay"]};
+const premium={id:"the-lottery",week:2,name:"The Lottery",promotion:promotionId,participants:["samoa-joe","will-ospreay"]};
 const rival={id:"atlas-1",week:1,name:"Atlas Live",promotion:rivalPromotionId,participants:["talent-1-0","talent-1-1"]};
 const shows=[regular,premium,rival];
 const styleClass=(style:string)=>style.toLowerCase().replaceAll("_","-");
+const additionalMatches=[
+ {matchId:"tag-rivals",position:3,crowdResponse:72,participants:["alex-shelley","chris-sabin"]},
+ {matchId:"final-bout",position:4,crowdResponse:100,participants:["iyo-sky","mercedes-mone"]},
+];
 
 async function signIn(page:Page,origin:string,playerId:string) {
  await page.goto(origin+"/#/home");
@@ -51,12 +55,24 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
     await tx.query(`UPDATE ppw_booking_drafts SET status='SUBMITTED',show_name=$3
      WHERE world_id=$1 AND draft_id=$2`,[worldId,show.id,show.name]);
     const [winner]=show.participants;
-    const match={matchType:"SINGLES",participants:show.participants.map(personId=>({
+    const participants=(people:readonly string[])=>people.map(personId=>({
      personId,contractId:"deal-"+personId,
-    })),scriptedWinner:winner,plannedFinish:"CLEAN_PIN",plannedLengthMinutes:18,isMainEvent:true};
+    }));
+    const match={matchType:"SINGLES",participants:participants(show.participants),
+     scriptedWinner:winner,plannedFinish:"CLEAN_PIN",plannedLengthMinutes:18,isMainEvent:show!==regular};
     await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
      VALUES($1,$2,'match',0,'MATCH',$3::jsonb),($1,$2,'angle',1,'SEGMENT',$4::jsonb)`,
     [worldId,show.id,JSON.stringify(match),JSON.stringify({kind:"PROMO",outcome:"HAPPENS",participants:match.participants.slice(0,1)})]);
+    if(show===regular) {
+     await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+      VALUES($1,$2,'second-angle',2,'SEGMENT',$3::jsonb)`,
+     [worldId,show.id,JSON.stringify({kind:"PROMO",outcome:"HAPPENS",participants:participants(["aj-styles"])})]);
+     for(const bout of additionalMatches)await tx.query(
+      `INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+       VALUES($1,$2,$3,$4,'MATCH',$5::jsonb)`,
+      [worldId,show.id,bout.matchId,bout.position,JSON.stringify({...match,
+       participants:participants(bout.participants),scriptedWinner:bout.participants[0],isMainEvent:bout.position===4})]);
+    }
    }
   });
   for(const show of shows) {
@@ -64,11 +80,22 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
     "UPDATE ppw_worlds SET phase='RESOLVING',week=$2 WHERE world_id=$1",[worldId,show.week]));
    await recordCompletedShow(db.pool,{worldId,promotionId:show.promotion,showId:show.id,year:1,
     week:show.week,resolutionId:"resolve-"+show.id,crowdResponse:77,
-    matches:[{matchId:"match",position:0,crowdResponse:83,actualFinish:"CLEAN_PIN",actualWinnerSide:"A"}],
-    segments:[{slotId:"angle",position:1,kind:"PROMO",outcome:"HAPPENS",crowdResponse:71}]});
+    matches:[{matchId:"match",position:0,crowdResponse:77,actualFinish:"CLEAN_PIN",actualWinnerSide:"A"},
+     ...(show===regular?additionalMatches.map(({matchId,position,crowdResponse})=>({
+      matchId,position,crowdResponse,actualFinish:"CLEAN_PIN" as const,actualWinnerSide:"A" as const,
+     })):[])],
+    segments:[{slotId:"angle",position:1,kind:"PROMO",outcome:"HAPPENS",crowdResponse:96},
+     ...(show===regular?[{slotId:"second-angle",position:2,kind:"PROMO" as const,outcome:"HAPPENS" as const,crowdResponse:65}]:[])]});
   }
-  await withWorldTransaction(db.pool,tx=>tx.query(
-   "UPDATE ppw_worlds SET phase='OPEN',week=3 WHERE world_id=$1",[worldId]));
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_show_economics
+    (world_id,show_id,promotion_id,year,week,attendance,expected_demand,gate_revenue,venue_cost,
+     production_cost,travel_cost,appearance_fees,total_cost,net_result,incremental_cash,
+     audience_format,tv_household_rating,estimated_viewers)
+    VALUES($1,$2,$3,1,1,1600,1750,42000,8500,12000,500,3500,24500,17500,17500,'TV',.08,134000)`,
+   [worldId,regular.id,promotionId]);
+   await tx.query("UPDATE ppw_worlds SET phase='OPEN',week=3 WHERE world_id=$1",[worldId]);
+  });
 
   const host=await startMilestone8Host(resolve(process.env.PPW_M8_APP_ROOT??"."),url,worldId,managerId,undefined,rivalManagerId);
   const other=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844}});
@@ -82,14 +109,14 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),name+" viewport "+width).toBeLessThanOrEqual(1);
      const clipped=await surface.evaluate(element=>{
       const frame=element.getBoundingClientRect();
-      return [...element.children].some(child=>{
+      return [...element.children].filter(child=>{
        if(getComputedStyle(child).position==="absolute")return false;
        const edge=child.getBoundingClientRect();
        return edge.left<frame.left-1||edge.right>frame.right+1||
         edge.top<frame.top-1||edge.bottom>frame.bottom+1||child.scrollWidth>child.clientWidth+1;
-      });
+      }).map(child=>child.className);
      });
-     expect(clipped,name+" text and controls at "+width).toBe(false);
+     expect(clipped,name+" text and controls at "+width).toEqual([]);
      if(evidence) {
       await mkdir(evidence,{recursive:true});
       await surface.screenshot({path:join(evidence,name+"-"+width+".png"),animations:"disabled"});
@@ -137,22 +164,39 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
    await territory.getByRole("button",{name:"Apply"}).click();
    await expect(territory.getByRole("button",{name:"Applied"})).toBeDisabled();
 
+   await actions({kind:"BUY",sku:"BROADCAST_MIDNIGHT_FREQUENCY"});
    const resultStyles=KP_CATALOGUE.filter(item=>item.kind==="RESULTS_SKIN");
    for(const skin of resultStyles) {
     if(skin.sku!=="RESULTS_TERRITORY_TV")await actions({kind:"BUY",sku:skin.sku});
     const key=styleClass(skin.sku.replace(/^RESULTS_/,""));
+    await page.evaluate(({worldId,managerId,showId})=>
+     localStorage.removeItem("ppw-ringside:v1:"+JSON.stringify([worldId,managerId,showId])),
+    {worldId,managerId,showId:regular.id});
     const report=await openShow(regular);
     await expect(report).toHaveAttribute("data-results-skin",key);
     const full=report.getByRole("button",{name:"View full show",exact:true});
-    if(await full.isVisible())await full.click();
-    await capture(report.locator(".ppw-results-edition").first(),"results-"+key);
+    await expect(report.getByRole("progressbar",{name:"Segments revealed"})).toHaveAttribute("value","0");
+    await capture(report.locator(".ppw-v22-ringside-intro"),"results-opening-"+key);
+    await report.getByRole("button",{name:"Reveal next segment"}).click();
+    await expect(report.getByRole("progressbar",{name:"Segments revealed"})).toHaveAttribute("value","1");
     await expect(report.locator(".ppw-result-competitor-name").first()).toHaveText("Samoa Joe");
+    await full.click();
+    await capture(report.locator(".ppw-result-match").last(),"results-match-"+key);
     await report.getByRole("button",{name:"After the Bell",exact:true}).click();
     await capture(report.locator(".ppw-crowd-flow"),"crowd-"+key);
+    await expect(report.locator(".ppw-report-chart polyline")).toHaveCount(1);
+    await expect(report.locator(".ppw-report-chart circle")).toHaveCount(5);
+    if(evidence) {
+     await page.setViewportSize({width:390,height:844});
+     for(const [section,selector] of [
+      ["audience",".ppw-result-broadcast-audience"],["brief",".ppw-post-show-brief"],
+     ])await report.locator(selector).screenshot({path:join(evidence,"results-"+section+"-"+key+"-390.png"),animations:"disabled"});
+    }
    }
 
    for(const pack of BROADCAST_PACKAGES) {
-    await actions({kind:"BUY",sku:pack.sku});
+    if(pack.style==="MIDNIGHT_FREQUENCY")await actions({kind:"APPLY_BROADCAST_PACKAGE",sku:pack.sku});
+    else await actions({kind:"BUY",sku:pack.sku});
     const report=await openShow(regular);
     const frame=report.locator(".ppw-tv-frame");
     await expect(frame).toHaveAttribute("data-broadcast-package",pack.key);
@@ -177,15 +221,28 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
     const frame=report.locator(".ppw-event-poster");
     await expect(frame).toHaveAttribute("data-poster",styleClass(poster.style));
     await expect(frame.locator(".ppw-ep-title")).toHaveText(premium.name);
-    await capture(frame,"ppv-"+styleClass(poster.style));
+    await capture(frame.locator(".ppw-ep-stage"),"ppv-"+styleClass(poster.style));
+    expect(await frame.locator(".ppw-ep-art").evaluate(async element=>{
+     const image=element as HTMLImageElement;
+     await image.decode();
+     return image.naturalWidth;
+    })).toBeGreaterThan(0);
    }
+   const longName="The Grand International Wrestling Championship Showcase";
+   await withWorldTransaction(db.pool,tx=>tx.query(
+    "UPDATE ppw_booking_drafts SET show_name=$3 WHERE world_id=$1 AND draft_id=$2",
+    [worldId,premium.id,longName]));
+   const longReport=await openShow({...premium,name:longName});
+   const longPoster=longReport.locator(".ppw-ep-stage");
+   await expect(longPoster.locator(".ppw-ep-title")).toHaveText(longName);
+   await capture(longPoster,"ppv-long-title");
    for(const theme of STAFF_OFFICE_THEMES) {
     await actions({kind:"BUY",sku:theme.sku});
     await page.goto(host.origin+"/#/staff");
     await page.reload();
     await expect(office).toHaveAttribute("data-staff-office-theme",styleClass(theme.style));
     const name="office-"+styleClass(theme.style);
-    await capture(office.locator(".ppw-v22-staff-brand"),name);
+    await capture(office.locator(".ppw-staff-themed-brand"),name);
     await expect(office.locator(".ppw-staff-overview-metric")).toHaveCount(3);
     const agenda=office.locator(".ppw-staff-meeting-agenda");
     for(const label of ["summary strong",".ppw-staff-meeting-byline"]) {
@@ -200,14 +257,18 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
        return .2126*red!+.7152*green!+.0722*blue!;
       };
       const foreground=luminance(getComputedStyle(element).color);
-      const paper=luminance(getComputedStyle(element.closest("details")!).backgroundColor);
+      const fill=getComputedStyle(element).backgroundColor;
+      const paper=luminance(fill==="rgba(0, 0, 0, 0)"?
+       getComputedStyle(element.closest("details")!).backgroundColor:fill);
       return (Math.max(foreground,paper)+.05)/(Math.min(foreground,paper)+.05);
      });
      expect(contrast,name+" "+label).toBeGreaterThanOrEqual(4.5);
     }
     if(evidence) {
      await page.setViewportSize({width:390,height:844});
-     await page.screenshot({path:join(evidence,name+"-meeting-390.png"),animations:"disabled"});
+     await page.locator(".ppw-staff-meetings").screenshot({
+      path:join(evidence,name+"-meeting-390.png"),animations:"disabled",
+     });
     }
     const mark=host.samples.length;
     for(const label of ["Staff Meeting","My Staff","Staff Market","Gorilla Position","Delegation"]) {

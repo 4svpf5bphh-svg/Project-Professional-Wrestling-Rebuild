@@ -476,7 +476,7 @@
  display:block;
  width:100%;
  height:100%;
- object-fit:cover;
+ object-fit:fill;
  pointer-events:none;
 }
 .ppw-ep-stage::after {
@@ -556,6 +556,19 @@
  padding-inline:22px;
  background:radial-gradient(ellipse,#351b2bd4,transparent 68%);
 }
+#game .ppw-event-poster[data-poster="riot-signal"] .ppw-ep-middle {
+ background:none;
+}
+.ppw-event-poster[data-poster="riot-signal"] .ppw-ep-middle::before {
+ content:"";
+ position:absolute;
+ inset:2px 5px;
+ z-index:-1;
+ border-inline:4px solid #e5fb65;
+ background:var(--poster-centre);
+ transform:rotate(1deg);
+ pointer-events:none;
+}
 #game .ppw-event-poster[data-poster] .ppw-ep-premium {
  color:var(--poster-accent,#b7e8ff);
  font:900 9px/1.3 system-ui;
@@ -569,7 +582,7 @@
  font-family:var(--poster-font,Impact,"Arial Narrow","Arial Black",Arial,sans-serif);
  font-weight:var(--poster-weight,950);
  font-style:var(--poster-font-style,normal);
- font-size:clamp(24px,11.1cqi,55px);
+ font-size:clamp(24px,12.4cqi,55px);
  line-height:1.03;
  letter-spacing:var(--poster-tracking,-.04em);
  text-shadow:var(--poster-shadow,0 3px 12px #000);
@@ -578,9 +591,6 @@
 }
 #game .ppw-event-poster[data-size="compact"] .ppw-ep-title {
  font-size:clamp(18px,8.5cqi,46px);
-}
-#game .ppw-results-event-poster .ppw-event-poster[data-poster] .ppw-ep-title {
- font-size:clamp(25px,11.1cqi,55px);
 }
 #game .ppw-event-poster[data-poster] .ppw-ep-stripe {
  display:block;

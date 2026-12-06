@@ -6,7 +6,7 @@ Resolve the checkpoint with `git ls-remote --heads origin multiplayer-readiness/
 
 ## Owner visual correction
 
-Resume the single correction pass for draft PR #174 from the verified prior review candidate `258526199069af2456b624107b666d385feb76e6`. The PPV renderer now uses the original SVG from every approved prototype, with live lettering and a separate certified match caption. Next are Office, Results and the lighter TV comparison, then signed comparisons and the exact-head integrated check.
+The owner requested one visual correction pass on draft PR #174 after candidate `258526199069af2456b624107b666d385feb76e6`. Checkpoint `36c6b3c8b476c3d219ddd2f1c4e816ed68263b97` restored the approved PPV SVG artwork. The follow-up adds the approved Staff Office mastheads and agenda styling, Results opening through management summary treatments, and fixes TV event lettering and edition metadata. The release build and reference verification passed. Finish the signed screenshot comparison and verify the final exact head. [Correction evidence](mpr2/EVIDENCE.md#owner-visual-correction)
 
 ## Prior handover records
 
