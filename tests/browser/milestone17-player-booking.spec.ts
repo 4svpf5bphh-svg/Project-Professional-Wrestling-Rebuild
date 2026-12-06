@@ -1,3 +1,4 @@
+import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import {mkdir,writeFile} from "node:fs/promises";
 import {resolve} from "node:path";
 import {randomUUID} from "node:crypto";
@@ -144,7 +145,7 @@ test("A3 signed booking, TV and PPV Ringside",async({browser})=>{
     .toBeLessThanOrEqual(1);
    await action(view,/PPV The Lottery/).click();
    await expect(action(view,"Reveal next segment")).toBeVisible();
-   await action(view,"View full show").click();
+   await revealAllOwnedResults(view);
    await expect(view.locator(".ppw-result-competitor[data-winner]")).toContainText("Will Ospreay");
    await page.reload();
    await expect(view.locator(".ppw-result-competitor[data-winner]")).toContainText("Will Ospreay");

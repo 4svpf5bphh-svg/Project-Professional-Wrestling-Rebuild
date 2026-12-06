@@ -1,3 +1,4 @@
+import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import {resolve} from "node:path";
 import {expect,test} from "@playwright/test";
 import {capture} from "../fixtures/milestone11-capture.js";
@@ -55,7 +56,7 @@ test("the signed career journey is readable in Office, Talent Market, Ringside a
   await go("results");
   const event=page.getByRole("button",{name:new RegExp("^Y1 W"+week+" Ascension")});
   await event.click();
-  if(!baseline)await page.getByRole("button",{name:"View full show"}).click();
+  if(!baseline)await revealAllOwnedResults(page);
   await expect(page.getByRole("heading",{name:"The moments that mattered"})).toBeVisible();
   if(!baseline)await expect(page.getByRole("heading",{name:"Will Ospreay breaks through"})).toBeVisible();
   await capture(page,"ringside",page.locator(".ppw-ringside-moments"));

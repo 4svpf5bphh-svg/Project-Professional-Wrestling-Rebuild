@@ -75,3 +75,49 @@ for(const width of [320,390]){
    .toBeLessThanOrEqual(1);
  });
 }
+
+test("Legend autoplay preferences and attempts are independent across Worlds in the same browser",async({page})=>{
+ let worldId="first-world",unlocked=false;
+ let filmRequests=0;
+ await page.route("**/cinematics/legend.mp4",route=>{filmRequests++;return route.abort();});
+ await page.route("**/api/session",route=>route.fulfill({json:{
+  worldId,playerId:"booker",csrfToken:"opaque",overview,
+  unseenLegendReveal:unlocked,availablePromotions:[]
+ }}));
+ await page.route("**/api/card",route=>{
+  const {method}=route.request().postDataJSON();
+  return route.fulfill({json:method==="legendsVault"?{
+   worldYear:2,worldWeek:22,curated:129,balance:750,entries:unlocked?[{
+    id:"dean-malenko",name:"Dean Malenko",year:2,week:22,tier:"CULT",division:"MEN",
+    visibility:"SECRET",clue:"A wrestling legend",unlocked:true,revealSeen:false,
+    collected:false,collectibleReady:false,personIds:["legend:dean-malenko:0"],price:750
+   }]:[]
+  }:{worldName:"Genesis",year:2,week:22,ownPromotionId:"home",promotions:[],headlines:[],broadcasts:[]}});
+ });
+ const setting=page.getByRole("checkbox",{name:"Autoplay Legend discoveries"});
+ const reveal=page.getByRole("dialog",{name:"Legend unlocked: Dean Malenko"});
+ async function preferences(){
+  await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
+  await expect(setting).not.toBeChecked();
+  await setting.check();
+  await page.getByRole("dialog",{name:"Promoter profile"}).getByRole("button",{name:"Close",exact:true}).click();
+ }
+ await page.goto("/#/industry/legends");
+ await preferences();
+ unlocked=true;
+ await page.reload();
+ await expect.poll(()=>filmRequests).toBe(1);
+ await expect(reveal.getByRole("button",{name:/Continue/})).toBeVisible();
+ await page.reload();
+ await expect(reveal.getByRole("button",{name:/Continue/})).toBeVisible();
+ expect(filmRequests).toBe(1);
+
+ worldId="second-world";unlocked=false;
+ await page.reload();
+ await expect(reveal).toHaveCount(0);
+ await preferences();
+ unlocked=true;
+ await page.reload();
+ await expect.poll(()=>filmRequests).toBe(2);
+ await expect(reveal.getByRole("button",{name:/Continue/})).toBeVisible();
+});

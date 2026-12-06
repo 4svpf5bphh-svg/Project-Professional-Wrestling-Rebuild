@@ -1121,6 +1121,7 @@ jobs:
           signed_preview milestone17-iphone-refinement.spec.ts "signed Staff Meeting"
           signed_preview milestone17-iphone-refinement.spec.ts "signed Legends Vault"
           signed_preview milestone17-iphone-refinement.spec.ts "signed show results"
+          signed_preview milestone17-mpr4-broadcast.spec.ts "signed Legend discoveries" "$RUNNER_TEMP/ppw-iphone-refinement/mpr4"
           signed_preview milestone17-iphone-refinement.spec.ts "signed tag team"
           signed_preview milestone17-iphone-refinement.spec.ts "signed company objectives"
           signed_preview milestone17-december-refinement.spec.ts "signed December workspaces" "$RUNNER_TEMP/ppw-iphone-refinement/december"
@@ -1217,3 +1218,28 @@ jobs:
         env:
           PPW_NEON_TEST_URL: postgres://ppw_test:ppw_test@localhost:5432/ppw_test
         run: npm run test:world-three-years
+  broadcast-webkit:
+    name: Approved broadcast films on WebKit
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify the exact candidate commit is checked out
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test --config playwright.mpr4-webkit.config.ts --reporter=line,github
+      - name: Retain WebKit broadcast frames
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ppw-broadcast-webkit
+          path: test-results/**/*.png
+          if-no-files-found: ignore
