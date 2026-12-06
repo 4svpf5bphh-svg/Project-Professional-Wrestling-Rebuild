@@ -527,7 +527,7 @@ for(const width of [320,390]){
   await page.getByRole("button",{name:"View full show",exact:true}).click();
   const report=page.locator(".ppw-results[data-results-skin='fight-night']");
   await expect(report).toBeVisible();
-  await expect(report.locator(".ppw-results-edition").first()).toContainText("PPW Sports");
+  await expect(report.locator(".ppw-results-edition-masthead").first()).toContainText("PPW / Fight Night");
   
   await expect(report.getByRole("heading",{name:"Omega gives Dynamite its spark"})).toBeVisible();
   await expect(report.getByRole("heading",{name:"Fight Night",exact:true})).toBeVisible();
@@ -578,7 +578,7 @@ for(const width of [320,390]){
   await page.getByRole("button",{name:"View full show",exact:true}).click();
   const report=page.locator(".ppw-results[data-results-skin='underground-zine']");
   await expect(report).toBeVisible();
-  await expect(report.locator(".ppw-results-edition").first()).toContainText("The Underground Report");
+  await expect(report.locator(".ppw-results-edition-masthead").first()).toContainText("PPW / Underground Zine");
   await expect(report.locator(".ppw-results-show-intro h1")).toContainText("Dynamite");
   await expect(report.getByRole("heading",{name:"Underground Zine",exact:true})).toBeVisible();
   const names=report.locator(".ppw-result-competitor-name");
@@ -687,7 +687,9 @@ for(const width of [320,390]){
   await page.getByRole("button",{name:"View full show",exact:true}).click();
   const report=page.locator('.ppw-results[data-results-skin="retro-booker-02"]');
   await expect(report).toBeVisible();
-  await expect(report.locator(".ppw-results-edition").first()).toContainText("File 02");
+  const edition=report.locator(".ppw-results-edition").first();
+  await expect(edition.locator(".ppw-results-edition-masthead")).toContainText("PPW / Event Report");
+  await expect(edition.locator(".ppw-results-edition-footer")).toContainText("Report 004");
   await expect(report.locator(".ppw-results-show-intro h1")).toContainText("Dynamite");
   await expect(report.getByRole("heading",{name:"Retro Booker ’02",exact:true})).toBeVisible();
   await expect(report.locator(".ppw-result-competitor-name"))

@@ -308,7 +308,7 @@ function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPoster
  if(poster){
   const opening=createAnimatedEventPoster({
    style:poster.style,eventName:show.showName??"Premium event",
-   promotionName:show.promotionName??"PPW",compact:true,completed:true
+   promotionName:show.promotionName??"PPW",completed:true
   });
   if(opening){
    const wrap=node("section","ppw-results-event-poster");

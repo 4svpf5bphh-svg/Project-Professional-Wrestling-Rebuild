@@ -6,7 +6,7 @@ Resolve the checkpoint with `git ls-remote --heads origin multiplayer-readiness/
 
 ## Owner visual correction
 
-The owner requested one visual correction pass on draft PR #174 after candidate `258526199069af2456b624107b666d385feb76e6`. Checkpoint `36c6b3c8b476c3d219ddd2f1c4e816ed68263b97` restored the approved PPV SVG artwork. The follow-up adds the approved Staff Office mastheads and agenda styling, Results opening through management summary treatments, and fixes TV event lettering and edition metadata. The release build and reference verification passed. Finish the signed screenshot comparison and verify the final exact head. [Correction evidence](mpr2/EVIDENCE.md#owner-visual-correction)
+The owner requested one visual correction pass on draft PR #174 after candidate `258526199069af2456b624107b666d385feb76e6`. Checkpoint `36c6b3c8b476c3d219ddd2f1c4e816ed68263b97` restored the approved PPV SVG artwork. Checkpoint `82e765a527f31149fdc4a52bfc1d669e34e2eec0` implemented the approved Staff Office mastheads and agenda styling, Results opening through management summary treatments, and TV event lettering and edition metadata. The final candidate includes full-size Ringside poster lettering and the signed comparison gallery. Local signed, build and reference checks passed. Use the draft PR checks for exact-head hosted verification and the Premium Edition artifact. Owner review comes before any release. [Correction evidence](mpr2/EVIDENCE.md#owner-visual-correction) · [Side-by-side gallery](mpr2/fidelity/README.md)
 
 ## Prior handover records
 

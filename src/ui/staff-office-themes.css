@@ -258,7 +258,7 @@
  letter-spacing:.08em;
  text-transform:uppercase;
 }
-#game .ppw-staff-panel .ppw-staff-agenda-status {
+#game :where(.ppw-staff[data-staff-office-theme]:not([data-staff-office-theme="standard"])) .ppw-staff-panel .ppw-staff-agenda-status {
  display:block;
  justify-self:start;
  padding:3px 6px;

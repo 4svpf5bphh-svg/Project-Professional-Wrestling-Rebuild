@@ -549,7 +549,7 @@
  background:var(--poster-centre,radial-gradient(ellipse,#07172dc2,transparent 76%));
 }
 #game .ppw-event-poster[data-poster="empire"] .ppw-ep-middle {
- padding-top:40px;
+ padding-inline:20px;
  background:radial-gradient(ellipse at 50% 64%,#23151eba,transparent 68%);
 }
 #game .ppw-event-poster[data-poster="vegas-lights"] .ppw-ep-middle {
@@ -599,6 +599,14 @@
  margin-inline:auto;
  background:var(--poster-stripe,#d9efff);
  clip-path:var(--poster-stripe-shape,none);
+}
+#game .ppw-event-poster[data-poster="empire"] .ppw-ep-stripe {
+ width:76%;
+ height:12px;
+}
+#game .ppw-event-poster[data-poster="thunder-strike"] .ppw-ep-stripe {
+ width:92%;
+ height:15px;
 }
 #game .ppw-event-poster[data-poster] .ppw-ep-tagline {
  color:var(--poster-accent,#d9efff);

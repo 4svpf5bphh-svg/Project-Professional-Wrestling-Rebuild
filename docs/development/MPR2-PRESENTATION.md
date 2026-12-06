@@ -36,4 +36,6 @@ Run `python3 scripts/import-mpr2-designs.py` from the branch checkout. The verif
 
 - [x] Compare all 18 PPV prototypes and restore the approved artwork, decorative layers and framing across the shared poster renderer.
 - [x] Compare all nine Staff Office, four Results and nine TV approved references. Correct the Office mastheads and agenda cards, Results opening, match and summary, and the TV title and edition footer.
-- [ ] Publish comparable approved and signed screenshots, and verify the integrated corrective candidate.
+- [x] Publish [side-by-side approved and signed screenshots](mpr2/fidelity/README.md) for all 40 designs.
+
+The exact-head hosted verification and final result are recorded on [draft PR #174](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/174/checks).
