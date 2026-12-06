@@ -1187,3 +1187,6 @@ MPR2 PR #174 released at 9fe6b9e4ccafdec4de4152cae4e8423e2b00ade2; production dp
 
 ### MPR5B — Private conversation and historical persona, 2026-12-06
 - Ordinary requests and promise replies share voices under persisted personality flag. Historical persona in bounded story mail; no extra SQL statement. Preserve facts, choices and authored copy. Separate mixed/finale/group voice, explicit finish winner. Tests added, exact-head verification and measured workload outstanding. No provider calls or production actions.
+
+### MPR5B — Staff fallback and compiler fix, 2026-12-06
+- Correct TS2514 in private voice lookup. Added optional once-only Gemini → Groq Staff backup, private opt-in, active World/player/claim fencing, remaining runtime check and shared validator. Unit/mock routing assertions. No new routine calls, no provider activation. Exact-head CI pending; preceding run 47699629784 superseded after 234 integrated successes and 11 WebKit successes, not accepted final gate.

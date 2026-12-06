@@ -169,7 +169,7 @@ export function privateWrestlerRequest(s:PrivateWrestlerSpeaker,kind:string,cano
  "cm punk":["I think we need to have an actual conversation about the way this is going.","I've lost momentum. Give me a match with something at stake.","The deal's almost up. Let's talk about it before it becomes a problem.","I'm here to contribute to a show, not watch from the sidelines. Can we discuss that?"]
  };
  const index=kind==="MORALE"?0:kind==="MOMENTUM"?1:kind==="CONTRACT"?2:kind==="BOOKING_OMISSION"?3:-1;
- if(index<0)return canonical;
+ if(index===-1)return canonical;
  return ((Object.hasOwn(exact,key)?exact[key]:undefined)??lines[tone])[index]!;
 }
 export function privateWrestlerReply(s:PrivateWrestlerSpeaker,decision:string,status:string,canonical:string):string{

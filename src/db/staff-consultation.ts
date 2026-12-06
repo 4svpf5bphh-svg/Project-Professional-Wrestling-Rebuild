@@ -9,7 +9,8 @@ import {postShowVoiceEnabled} from "./postshow-voice-batches.js";
 import {requestGroqEditorial} from "./groq-ai-director.js";
 import {paidPreviewEnabled,requestOpenAiEditorialPreview} from "./openai-editorial-preview.js";
 import {requestGeminiEditorial} from "./gemini-editorial.js";
-import {geminiEditorialConfig,type GeminiEditorialConfig} from "../domain/gemini-editorial-policy.js";
+import {geminiEditorialConfig,geminiStaffGroqBackupKey,type GeminiEditorialConfig} from "../domain/gemini-editorial-policy.js";
+import {EditorialClaimLost,type EditorialDispatchFence} from "./editorial-dispatch-fence.js";
 import {consultationMessages,validateConsultation,consultationCacheCopy,
  type ConsultationAnchor,type StaffConsultation} from "../domain/staff-consultation.js";
 type Scope={worldId:string;promotionId:string;playerId:string};
@@ -39,6 +40,43 @@ export function consultationAnchors(office:Office,mails:readonly WorldMail[]):Co
    ]});
  }
  return anchors;
+}
+type StaffProvider="GROQ"|"OPENAI"|"GEMINI";
+/** Exactly one primary request and, only for explicitly opted-in Gemini
+ * consultations, one bounded Groq backup. Reuse the same advisory validator. */
+export async function generateStaffConsultationItems(anchors:readonly ConsultationAnchor[],input:{
+ provider:StaffProvider;key:string;pool:TransactionPool;transport:typeof fetch;
+ gemini?:GeminiEditorialConfig;groqBackupKey?:string;fence:EditorialDispatchFence;
+ now?:()=>number
+}):Promise<StaffConsultation["items"]>{
+ const {pool,transport,fence}=input,now=input.now??Date.now,start=now();
+ const body={temperature:0.55,reasoning_effort:"low",max_completion_tokens:900,
+  response_format:{type:"json_object"},messages:consultationMessages(anchors)};
+ const groq=(key:string)=>requestGroqEditorial({task:"STAFF_ADVICE",key,pool,transport,fence,
+  signal:AbortSignal.timeout(12000),body:{...body,reasoning_format:"hidden",max_completion_tokens:650}});
+ async function accepted(response:Response){
+  if(!response.ok)return [];
+  const raw=await response.text();
+  if(raw.length>12000)return [];
+  try{
+   const message=JSON.parse(raw)?.choices?.[0];
+   if(message?.finish_reason==="length"||typeof message?.message?.content!=="string"||
+    message.message.content.length>3600)return [];
+   return validateConsultation(anchors,JSON.parse(message.message.content));
+  }catch{return [];}
+ }
+ try{
+  const response=input.provider==="GEMINI"&&input.gemini?
+   await requestGeminiEditorial({config:input.gemini,pool,transport,fence,
+    signal:AbortSignal.timeout(20000),body}):
+   input.provider==="OPENAI"?await requestOpenAiEditorialPreview({key:input.key,enabled:true,pool,transport,fence,
+    signal:AbortSignal.timeout(20000),body,feature:"STAFF_CONSULTATION"}):
+   input.provider==="GROQ"?await groq(input.key):null;
+  const items=response?await accepted(response):[];
+  if(items.length)return items; // Never repeat an accepted consultation, even partial.
+ }catch(error){if(error instanceof EditorialClaimLost)return [];}
+ if(input.provider!=="GEMINI"||!input.gemini||!input.groqBackupKey||now()-start>24000)return [];
+ try{return await accepted(await groq(input.groqBackupKey));}catch{return [];}
 }
 export async function readStaffConsultation(pool:TransactionPool,scope:Scope,
  config:{enabled?:boolean;key?:string;transport?:typeof fetch;provider?:"GROQ"|"OPENAI"|"GEMINI";gemini?:GeminiEditorialConfig}={}):Promise<StaffConsultation>{
@@ -94,31 +132,29 @@ export async function readStaffConsultation(pool:TransactionPool,scope:Scope,
    WHERE ppw_staff_consultations.week_index<EXCLUDED.week_index
   RETURNING week_index`,params));
  if(claims.length!==1)return result("PENDING");
- let items:StaffConsultation["items"]=[];
- try{
-  const body={temperature:0.55,reasoning_effort:"low",max_completion_tokens:900,
-   response_format:{type:"json_object"},messages:consultationMessages(anchors)};
-  const response=provider==="GEMINI"?await requestGeminiEditorial({config:gemini!,pool,transport:config.transport??fetch,
-   signal:AbortSignal.timeout(20000),body}):provider==="OPENAI"?await requestOpenAiEditorialPreview({key,enabled:true,pool,
-   transport:config.transport??fetch,signal:AbortSignal.timeout(20000),body,feature:"STAFF_CONSULTATION"}):
-   await requestGroqEditorial({task:"STAFF_ADVICE",key,pool,transport:config.transport??fetch,
-    signal:AbortSignal.timeout(12000),body:{...body,reasoning_format:"hidden",max_completion_tokens:650}});
-  if(response.ok){
-   const raw=await response.text();
-   if(raw.length<=12000){
-    const message=JSON.parse(raw)?.choices?.[0];
-    if(message?.finish_reason!=="length"&&typeof message?.message?.content==="string"&&
-     message.message.content.length<=3600)
-     items=validateConsultation(anchors,JSON.parse(message.message.content));
-   }
-  }
- }catch{/* Existing deterministic advice stays available. No retry. */}
+ const fence:EditorialDispatchFence=async(db,lock)=>{
+  const active=await db.query(`
+   SELECT 1 FROM ppw_staff_consultations s JOIN ppw_worlds w ON w.world_id=s.world_id
+   JOIN ppw_promotion_controls c ON c.world_id=s.world_id AND c.promotion_id=s.promotion_id
+    AND c.player_id=s.player_id AND c.active
+   JOIN ppw_memberships m ON m.world_id=s.world_id AND m.player_id=s.player_id AND m.status='ACTIVE'
+   WHERE s.world_id=$1 AND s.promotion_id=$2 AND s.player_id=$3
+    AND s.week_index=$4 AND s.digest=$5 AND s.state='PENDING'
+    AND s.claimed_at>clock_timestamp()-interval '45 seconds'
+    AND w.revision=$6 AND w.phase='OPEN' AND w.next_lock_at>clock_timestamp()
+   ${lock?"FOR UPDATE OF s":""}`,params);
+  return active.length===1;
+ };
+ const items=await generateStaffConsultationItems(anchors,{provider,key,pool,gemini,
+  transport:config.transport??fetch,fence,
+  groqBackupKey:provider==="GEMINI"?geminiStaffGroqBackupKey(process.env,scope.worldId):undefined});
  const copy=items.length?JSON.stringify(consultationCacheCopy(anchors,items)):null;
  try{
   const settled=await withSqlClient(pool,tx=>tx.query<{week_index:number}>(`
    UPDATE ppw_staff_consultations s SET state=$6,copy_json=$7::jsonb
    WHERE s.world_id=$1 AND s.promotion_id=$2 AND s.player_id=$3
     AND s.week_index=$4 AND s.digest=$5 AND s.state='PENDING'
+    AND s.claimed_at>clock_timestamp()-interval '45 seconds'
     AND EXISTS(SELECT 1 FROM ppw_worlds w JOIN ppw_promotion_controls c ON c.world_id=w.world_id
      AND c.promotion_id=s.promotion_id AND c.player_id=s.player_id AND c.active
      JOIN ppw_memberships m ON m.world_id=w.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'

@@ -59,3 +59,13 @@ test("budget refusal never dispatches; reported and ambiguous requests settle co
  await assert.rejects(requestGeminiEditorial({config,body,pool,signal:new AbortController().signal,transport:async()=>{throw Error("transport");}}));
  const last=writes.at(-1)!;assert.equal(last.params[2],last.params[1]);assert.equal(last.params[8],1);
 });
+
+test("private staff backup requires separate explicit consent in the same eligible World",async()=>{
+ const {geminiStaffGroqBackupKey}=await import("../src/domain/gemini-editorial-policy.js");
+ const staffEnv={...env,PPW_GEMINI_STAFF_CONSULTATION:"YES",GROQ_API_KEY:"backup"};
+ assert.equal(geminiStaffGroqBackupKey(staffEnv,"world"),undefined);
+ const allowed={...staffEnv,PPW_GEMINI_STAFF_GROQ_BACKUP:"YES"};
+ assert.equal(geminiStaffGroqBackupKey(allowed,"world"),"backup");
+ assert.equal(geminiStaffGroqBackupKey(allowed,"rival"),undefined);
+ assert.equal(geminiStaffGroqBackupKey({...allowed,VERCEL_ENV:"preview"},"world"),undefined);
+});

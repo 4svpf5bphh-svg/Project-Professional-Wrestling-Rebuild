@@ -74,3 +74,11 @@ export function geminiEditorialEnvelope(raw:unknown){
   c?.finishReason==="STOP"&&text&&text.length<=65000?[{finish_reason:"stop",message:{content:text}}]:[],
   ...(usage?{usage:{prompt_tokens:usage.inputTokens,completion_tokens:usage.outputTokens}}:{})};
 }
+
+/** Private consultations must separately opt into sharing their bounded
+ * staff anchors with Groq. Public media activation alone is not consent. */
+export function geminiStaffGroqBackupKey(env:Record<string,string|undefined>,worldId:string):string|undefined{
+ return geminiEditorialConfig(env,worldId,"STAFF_CONSULTATION")&&
+  env.PPW_GEMINI_STAFF_GROQ_BACKUP==="YES"&&env.GROQ_API_KEY?.trim()?
+  env.GROQ_API_KEY.trim():undefined;
+}

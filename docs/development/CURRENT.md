@@ -1,5 +1,8 @@
 # Current PPW development state — MPR5B
 
+## 2026-12-06 — Staff fallback and typecheck correction
+Run 47701681971 reported TS2514 from the tuple index in private request voice; narrow index explicitly. Added optional once-only Gemini-to-Groq private Staff consultation backup, requiring separate owner-approved flag, remaining time, same scoped pending claim, valid membership/control/open revision and same validator. No automatic paid retry or fallback after valid partial content. Added mock routing/privacy/deadline/fence tests. No provider activation; exact-head CI and measured workload still pending. Prior run 47699629784 reached 234 integrated + 11 WebKit successes with no failures before supersession; not a final gate.
+
 ## 2026-12-06 — Private conversation and historical persona integration
 Ordinary Backstage creative/morale/momentum/contract/omission requests use shared voice under persisted personality flag; canonical management facts, specific counts, choice semantics and legacy non-opted requests preserved. Promise replies vary on fulfilled/broken without changing dates or status. Inbox preview adds one existing boolean. Story correspondence uses persona as of certified scene, projecting ring name/gimmick through existing indexed history pattern. History fixture and private/group/finale tests; corrected inferred near-fall/finisher attribution. Generated opted-in copy may change once at upgrade; no owner-authored text or mechanics changed. Extra indexed history lookups bounded to story candidates; measured bytes/latency and CI outstanding.
 
