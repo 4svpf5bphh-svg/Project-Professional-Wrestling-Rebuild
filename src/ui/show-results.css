@@ -397,18 +397,6 @@
  padding:5px 8px;font:950 10px/1.35 system-ui;letter-spacing:.035em;
  border-radius:5px;background:#593b1c;color:#fff4cc;border:1px solid #efbd64;
  box-shadow:none!important;text-shadow:none!important}
-#game .ppw-results[data-results-skin="territory-tv"] .ppw-result-main-event{
- background:#673225;color:#fff9d7;border:2px double #a87f50;border-radius:2px;
- font-family:Georgia,serif}
-#game .ppw-results[data-results-skin="fight-night"] .ppw-result-main-event{
- background:#a41d35;color:#fff;border:1px solid #e98292;border-radius:2px}
-#game .ppw-results[data-results-skin="underground-zine"] .ppw-result-main-event{
- background:#d9ff47;color:#17241e;border:2px solid #17241e;border-radius:0;
- font-weight:1000;transform:rotate(-2deg)}
-#game .ppw-results[data-results-skin="retro-booker-02"] .ppw-result-main-event{
- background:#a62740;color:#fff7d7;border:2px ridge #f1c8d7;border-radius:0;
- font-family:ui-monospace,Consolas,monospace;letter-spacing:0}
-
 /* An individually chosen PPV identity outranks the evergreen Results Skin.
    The card narrative stays neutral/readable; the PPV gets its own masthead. */
 .ppw-results-event-poster{width:100%;min-width:0;margin:0 0 13px}
@@ -775,16 +763,6 @@
 @media(max-width:390px){.ppw-results .ppw-segment-temperature{
  font-size:10px;min-height:30px;padding:5px 8px}}
 
-/* Carry the equipped event palette across the entire results viewport, not only the cards. */
-html:has(.ppw-results[data-premium-poster]){--ppw-active-event-bg:#071c32}
-html:has(.ppw-results:is([data-premium-poster="thunder-strike"],[data-premium-poster="tidal-force"],[data-premium-poster="frozen-crown"])){--ppw-active-event-bg:#06172e}
-html:has(.ppw-results:is([data-premium-poster="inferno"],[data-premium-poster="blood-moon"],[data-premium-poster="riot-signal"])){--ppw-active-event-bg:#2b0d10}
-html:has(.ppw-results:is([data-premium-poster="high-noon"],[data-premium-poster="vegas-lights"],[data-premium-poster="crown-theatre"])){--ppw-active-event-bg:#261b1a}
-html:has(.ppw-results:is([data-premium-poster="neon-nights"],[data-premium-poster="laser-grid"],[data-premium-poster="circuit-breaker"])){--ppw-active-event-bg:#111429}
-html:has(.ppw-results:is([data-premium-poster="empire"],[data-premium-poster="eclipse"],[data-premium-poster="spotlight-showdown"])){--ppw-active-event-bg:#161225}
-html:has(.ppw-results:is([data-premium-poster="steelworks"],[data-premium-poster="aftershock"],[data-premium-poster="retro-broadcast"])){--ppw-active-event-bg:#202326}
-html:has(.ppw-results[data-premium-poster]),html:has(.ppw-results[data-premium-poster]) body,html:has(.ppw-results[data-premium-poster]) #game{background:var(--ppw-active-event-bg)!important;background-image:none!important}
-#game .ppw-results[data-premium-poster]{background:var(--ppw-ppv-deep)!important;background-image:none!important}
 #game .ppw-results[data-premium-poster] :is(.ppw-result-lineup,.ppw-result-script-sequence,.ppw-breakdown-card,.ppw-result-story,.ppw-results-analysis,.ppw-post-show-road-agent,.ppw-crowd-noise-card,.ppw-media-scrum,.ppw-press-question,.ppw-press-head,.ppw-show-breakdown-toggle){background:var(--ppw-ppv-surface)!important;border-color:var(--ppw-ppv-border);color:#f6faff}
 
 .ppw-results-sections{

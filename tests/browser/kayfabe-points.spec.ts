@@ -141,7 +141,7 @@ test("Territory TV skin can be purchased once and switched off/on without a seco
  await page.goto("/#/kayfabe");
  const skins=page.locator(".ppw-kp-results-skins");
  await expect(skins.getByRole("heading",{name:"My results skins"})).toBeVisible();
- await expect(skins.getByText("TERRITORY TV",{exact:true})).toBeVisible();
+ await expect(skins.locator(".ppw-results-edition[data-results-skin=territory-tv]").getByText("Territory TV",{exact:true})).toBeVisible();
  await skins.getByRole("button",{name:"Unlock"}).click();
  await expect(skins.getByText("Owned · applied to your results")).toBeVisible();
  await expect(page.locator(".ppw-kp-total")).toHaveText("1,000 KP");
@@ -191,8 +191,8 @@ test("iPhone KP shop switches two independently purchased results skins, without
  });
  await page.goto("/#/kayfabe");
  const skins=page.locator(".ppw-kp-results-skins");
- await expect(skins.locator(".ppw-kp-fight-preview")).toBeVisible();
- await expect(skins.locator(".ppw-kp-territory-preview")).toBeVisible();
+ await expect(skins.locator(".ppw-results-edition[data-results-skin=fight-night]")).toBeVisible();
+ await expect(skins.locator(".ppw-results-edition[data-results-skin=territory-tv]")).toBeVisible();
  const territory=skins.locator(".ppw-kp-results-skin-row").filter({hasText:"Territory TV"});
  const fight=skins.locator(".ppw-kp-results-skin-row").filter({hasText:"Fight Night"});
  await territory.getByRole("button",{name:"Unlock"}).click();
@@ -255,8 +255,8 @@ test("Four skins can be bought and switched independently without iPhone overflo
  });
  await page.goto("/#/kayfabe");
  const skins=page.locator(".ppw-kp-results-skins");
- for(const kind of ["territory","fight","zine","retro"]){
-  await expect(skins.locator(".ppw-kp-"+kind+"-preview")).toBeVisible();
+ for(const kind of ["territory-tv","fight-night","underground-zine","retro-booker-02"]){
+  await expect(skins.locator(".ppw-results-edition[data-results-skin="+kind+"]")).toBeVisible();
  }
  const rows=skins.locator(".ppw-kp-results-skin-row");
  for(const name of ["Territory TV","Fight Night","Underground Zine","Retro Booker"]){

@@ -29,7 +29,11 @@
 .ppw-ep-effects{position:absolute;inset:0;z-index:0;pointer-events:none}
 .ppw-ep-layer{position:absolute;display:block;pointer-events:none}
 .ppw-ep-effects svg{width:100%;height:100%;position:absolute;inset:0}
-.ppw-event-poster[data-visible=false] *, .ppw-event-poster[data-visible=false] *::before,.ppw-event-poster[data-visible=false] *::after{animation-play-state:paused!important}
+.ppw-event-poster[data-visible=false] *,
+.ppw-event-poster[data-visible=false]::before,.ppw-event-poster[data-visible=false]::after,
+.ppw-event-poster[data-visible=false] *::before,.ppw-event-poster[data-visible=false] *::after {
+ animation-play-state:paused!important;
+}
 .ppw-event-poster[data-poster=thunder-strike]{
  --ep-accent:#9cdefe;background:radial-gradient(ellipse at 55% 50%,#305896,#13224f 56%,#080f29);
  border-color:#469bd9}
@@ -47,14 +51,12 @@
 .ppw-event-poster[data-poster=spotlight-showdown] .ppw-ep-layer{top:-15%;left:10%;width:80%;height:110%;background:linear-gradient(#ffffffa8,#ffffff13,transparent);clip-path:polygon(48% 0%,54% 0%,100% 100%,0 100%);opacity:.42;transform-origin:50% 0;animation:ppw-ep-beam 9s ease-in-out infinite alternate}
 .ppw-event-poster[data-poster=spotlight-showdown] .ppw-ep-layer-1{animation-delay:-4.5s;animation-direction:alternate-reverse}
 .ppw-event-poster[data-poster=empire]{--ep-accent:#ffe0a2;background:radial-gradient(ellipse at 50% 40%,#804037,#3c222b 58%,#140f19);border-color:#d6b36a}
-.ppw-event-poster[data-poster=empire]::before{content:"";position:absolute;inset:8px;border:1px solid #e7c277ad;border-radius:55px 55px 8px 8px}
 .ppw-event-poster[data-poster=empire] .ppw-ep-title{font-family:Georgia,serif;font-style:normal;color:#ffe0a4;text-shadow:2px 3px 0 #75432a}
 .ppw-event-poster[data-poster=empire] .ppw-ep-layer{inset:-60%;background:linear-gradient(110deg,transparent 42%,#ffeeba35 50%,transparent 58%);animation:ppw-ep-sweep 9s infinite}
 .ppw-event-poster[data-poster=inferno]{--ep-accent:#ffc88e;background:radial-gradient(ellipse at 50% 95%,#b23916,#4a1d1b 54%,#180d16);border-color:#ff7846}
 .ppw-event-poster[data-poster=inferno] .ppw-ep-title{color:#ffc07e;text-shadow:0 2px 0 #b02e14,0 0 18px #e5521a}
 .ppw-event-poster[data-poster=inferno] .ppw-ep-layer{bottom:0;left:var(--ep-left);width:4px;height:4px;border-radius:50%;background:#ffe2ad;box-shadow:0 0 8px 3px #e85c1d;animation:ppw-ep-rise 6s linear infinite;animation-delay:var(--ep-rise-delay)}
 .ppw-event-poster[data-poster=retro-broadcast]{--ep-accent:#ffe1a9;background:linear-gradient(#20374c,#121d33 55%,#333348);border:7px solid #515b67;border-radius:20px}
-.ppw-event-poster[data-poster=retro-broadcast]::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#02061147 0 2px,transparent 2px 5px);z-index:3;pointer-events:none}
 .ppw-event-poster[data-poster=retro-broadcast] .ppw-ep-title{font-style:normal;color:#fff2ce;text-shadow:3px 3px 0 #d45b52,5px 5px 0 #6089ac}
 .ppw-event-poster[data-poster=retro-broadcast] .ppw-ep-layer{left:0;right:0;height:18px;top:0;background:linear-gradient(transparent,#ffffff27,transparent);animation:ppw-ep-scan 9s linear infinite}
 .ppw-event-poster[data-poster=vegas-lights]{--ep-accent:#ffdda5;background:radial-gradient(ellipse at 50% 60%,#794020,#351724 68%,#130e1b);border:4px solid #dfad5c}
@@ -71,18 +73,14 @@
 .ppw-event-poster[data-poster=eclipse] .ppw-ep-title{font:900 normal clamp(30px,8vw,51px)/1 Georgia,serif;color:#f3e4ff;text-shadow:0 0 17px #9c79dc}
 .ppw-event-poster[data-poster=riot-signal]{--ep-accent:#eaff86;background:repeating-linear-gradient(-24deg,#151a20 0 30px,#222b30 30px 33px,#101315 34px 60px);border-color:#d5ef63}
 .ppw-event-poster[data-poster=riot-signal] .ppw-ep-layer{top:47%;left:-20%;width:140%;height:22%;background:repeating-linear-gradient(0deg,#edff5073 0 13px,#182218 13px 17px);transform:rotate(-13deg);animation:ppw-ep-jolt 7s steps(2,end) infinite}
-.ppw-event-poster[data-poster=riot-signal] .ppw-ep-middle{background:#10181bdc;border-inline:4px solid #e5fb65;padding:14px 4px;transform:rotate(1deg)}
 .ppw-event-poster[data-poster=riot-signal] .ppw-ep-title{color:#effe9d}
 .ppw-event-poster[data-poster=steelworks]{--ep-accent:#ffcb87;background:repeating-linear-gradient(155deg,#29363e 0 5px,#1a2329 8px 14px);border:3px solid #8b9aa1}
-.ppw-event-poster[data-poster=steelworks]::before{content:"";position:absolute;inset:9px;border:2px solid #879ba9}
 .ppw-event-poster[data-poster=steelworks] .ppw-ep-title{color:#e8f3f7;text-shadow:3px 4px 0 #354a59}
 .ppw-event-poster[data-poster=steelworks] .ppw-ep-layer{inset:-50%;background:linear-gradient(110deg,transparent 42%,#d4efff36 50%,transparent 57%);animation:ppw-ep-sweep 9s infinite}
 .ppw-event-poster[data-poster=frozen-crown]{--ep-accent:#d9f6ff;background:radial-gradient(ellipse at 50% 27%,#6ca7d2,#244f77 56%,#0a203b);border-color:#aee6fa}
-.ppw-event-poster[data-poster=frozen-crown]::before{content:"";position:absolute;inset:18% 15%;background:#e6fbff21;clip-path:polygon(50% 0,62% 25%,83% 10%,73% 43%,100% 52%,72% 65%,78% 99%,50% 78%,19% 99%,29% 65%,0 53%,26% 41%,18% 10%,39% 25%)}
 .ppw-event-poster[data-poster=frozen-crown] .ppw-ep-title{font-family:Georgia,serif;color:#effaff;text-shadow:0 0 11px #83d9ff}
 .ppw-event-poster[data-poster=frozen-crown] .ppw-ep-layer{left:var(--ep-left);top:-5%;width:4px;height:4px;border-radius:50%;background:#e9ffff;box-shadow:0 0 5px #daffff;animation:ppw-ep-snow 8s linear infinite;animation-delay:var(--ep-snow-delay)}
 .ppw-event-poster[data-poster=laser-grid]{--ep-accent:#9afbf6;background:radial-gradient(ellipse at 50% 30%,#2a2862,#101435 62%,#070a1c);border-color:#59e8e8}
-.ppw-event-poster[data-poster=laser-grid]::before{content:"";position:absolute;inset:50% -55% -45%;background:linear-gradient(#44eff770 1px,transparent 1px),linear-gradient(90deg,#44eff770 1px,transparent 1px);background-size:32px 32px;transform:perspective(170px) rotateX(65deg)}
 .ppw-event-poster[data-poster=laser-grid] .ppw-ep-layer{top:0;left:50%;width:2px;height:100%;background:#ff608c;box-shadow:0 0 12px #ff608c;transform-origin:50% 0;animation:ppw-ep-beam 8s ease-in-out infinite alternate}
 .ppw-event-poster[data-poster=laser-grid] .ppw-ep-layer-1{background:#68eaff;box-shadow:0 0 11px #68eaff;animation-delay:-4s;animation-direction:alternate-reverse}
 .ppw-event-poster[data-poster=laser-grid] .ppw-ep-title{color:#ecffff;text-shadow:0 0 13px #45ebee,3px 3px 0 #aa3d8b}
@@ -103,7 +101,6 @@
 .ppw-event-poster[data-poster=circuit-breaker] .ppw-ep-title{font-family:ui-monospace,Consolas,monospace;color:#d9ffee;text-shadow:0 0 12px #3feeb3}
 .ppw-event-poster[data-poster=aftershock]{--ep-accent:#ffd09e;background:radial-gradient(ellipse at 50% 43%,#874328,#402529 56%,#17111b);border-color:#f6ae65}
 .ppw-event-poster[data-poster=aftershock] .ppw-ep-layer{width:50%;aspect-ratio:1;border:3px solid #ffad6d;top:37%;left:50%;border-radius:50%;opacity:0;animation:ppw-ep-shock 6s ease-out infinite;animation-delay:var(--ep-shock-delay)}
-.ppw-event-poster[data-poster=aftershock]::before{content:"";position:absolute;bottom:15%;left:-10%;width:120%;height:17px;transform:rotate(-4deg);background:repeating-linear-gradient(115deg,#ffb345 0 21px,#1e2126 21px 43px);opacity:.65}
 .ppw-event-poster[data-poster=aftershock] .ppw-ep-title{color:#ffedc9;text-shadow:4px 4px 0 #ab432a}
 @keyframes ppw-ep-flash{0%,15%,17%,19%,100%{opacity:0}15.5%,18%{opacity:.9}16%{opacity:.16}}
 @keyframes ppw-ep-skyflash{0%,15%,17%,19%,100%{opacity:0}15.5%,18%{opacity:.12}16%{opacity:.02}}
@@ -133,13 +130,13 @@
 .ppw-event-poster[data-size=compact] .ppw-ep-main{font-size:10px}
 
 /* Theatre footlights and marquee-style brightness, both CSS-only. */
-.ppw-event-poster[data-poster=crown-theatre]::after{
+.ppw-event-poster[data-poster=crown-theatre] .ppw-ep-effects::after{
  content:"";position:absolute;left:0;right:0;bottom:6%;height:19px;z-index:1;
  background:radial-gradient(circle,#ffedb8 0 3px,transparent 5px) 0 0/27px 19px;
  filter:drop-shadow(0 0 5px #ffd27e);animation:ppw-ep-bulbs 3s ease-in-out infinite;
  pointer-events:none}
 @media(prefers-reduced-motion:reduce){
- .ppw-event-poster[data-poster=crown-theatre]::after{animation:none}
+ .ppw-event-poster[data-poster=crown-theatre] .ppw-ep-effects::after{animation:none}
 }
 /* Prevent wider PPW typography rules from drowning the poster's contrast. */
 #game .ppw-event-poster{color:#fff}

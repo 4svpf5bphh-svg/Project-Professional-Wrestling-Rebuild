@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 320">
+<defs>
+<pattern id="a0grid" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+<rect width="28" height="28" fill="#171d20"/>
+<path d="M0 0V28" stroke="#2f3b35" stroke-width="4"/>
+</pattern>
+<pattern id="a0dots" width="8" height="8" patternUnits="userSpaceOnUse">
+<circle cx="2" cy="2" r="1" fill="#9bb74d" opacity=".3"/>
+</pattern>
+</defs>
+<rect width="400" height="320" fill="url(#a0grid)"/>
+<path d="M0 15L400 65V113L0 63ZM0 254L400 205V252L0 302Z" fill="#c8f34a" opacity=".85"/>
+<path d="M0 28L400 78M0 280L400 231" stroke="#10181b" stroke-width="5" stroke-dasharray="22 9"/>
+<rect width="400" height="320" fill="url(#a0dots)"/>
+<g stroke="#d9fc5e" fill="none" opacity=".7">
+<path d="M8 140H52L62 121 74 163 93 130 106 140H132M268 180H299L312 155 327 201 342 180H392" stroke-width="3"/>
+</g>
+</svg>

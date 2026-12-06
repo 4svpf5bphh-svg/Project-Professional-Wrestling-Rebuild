@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 320">
+<defs>
+<linearGradient id="sky-hn0" x1="0" x2="0" y1="0" y2="1">
+<stop stop-color="#301b22"/>
+<stop offset=".48" stop-color="#a84628"/>
+<stop offset="1" stop-color="#f1b75a"/>
+</linearGradient>
+<linearGradient id="sand-hn0" x1="0" x2="0" y1="0" y2="1">
+<stop stop-color="#a15c32"/>
+<stop offset="1" stop-color="#341d1a"/>
+</linearGradient>
+<radialGradient id="sun-hn0">
+<stop stop-color="#fff4c2"/>
+<stop offset=".7" stop-color="#f7cc74"/>
+<stop offset="1" stop-color="#d9833d"/>
+</radialGradient>
+<pattern height="16" id="grain-hn0" patternUnits="userSpaceOnUse" width="16">
+<path d="M1 2h4m5 7h3m-10 6h7" opacity=".13" stroke="#f5c680" stroke-width=".5"/>
+</pattern>
+</defs>
+<rect fill="url(#sky-hn0)" height="320" width="400"/>
+<g class="sun-rays" transform-origin="200 128">
+<path d="M200 128L168 -120H232Z M200 128L385 -50 435 -8Z M200 128L470 93 470 161Z M200 128L435 264 387 311Z M200 128L232 380 168 380Z M200 128L13 311 -35 264Z M200 128L-70 161 -70 93Z M200 128L-35 -8 15 -50Z" fill="#ffe5a2" opacity=".19"/>
+</g>
+<circle cx="200" cy="128" fill="url(#sun-hn0)" opacity=".94" r="90"/>
+<g fill="#5b302c">
+<path d="M0 175L30 163 43 133 85 133 101 166 123 174 138 198H0Z"/>
+<path d="M400 183L365 174 351 145 312 145 299 170 280 180 260 199H400Z"/>
+</g>
+<path d="M0 202Q105 185 200 201T400 193V320H0Z" fill="url(#sand-hn0)"/>
+<path d="M0 216Q100 209 200 224T400 214M0 259Q105 237 200 253T400 247M0 295Q109 278 200 290T400 280" fill="none" opacity=".25" stroke="#f4b76e" stroke-width="2"/>
+<g fill="#2d1c1b">
+<path d="M24 208V163Q24 157 28 157T32 163V182H40V171Q40 166 44 166T48 171V183Q48 190 41 190H32V208Z"/>
+<path d="M365 217V165Q365 160 369 160T373 165V180H380V171Q380 166 384 166T388 171V183Q388 189 380 189H373V217Z"/>
+</g>
+<rect fill="url(#grain-hn0)" height="320" width="400"/>
+<g fill="none" opacity=".45" stroke="#e8aa66">
+<path d="M10 34V12H54M346 12H390V34M10 286V308H54M346 308H390V286" stroke-width="2"/>
+<path d="M16 38V18H59M341 18H384V38M16 282V302H59M341 302H384V282" stroke-width=".7"/>
+</g>
+</svg>

@@ -1,3 +1,4 @@
+import {createResultsEdition,resultsPresentation} from "./results-presentation.js";
 import {confirmAction} from "./confirm-action.js";
 /** Kayfabe Points: an on-demand, account-owned collection and identity desk.
  * No polling, extra global navigation, or generic wrestler-card catalogue.
@@ -185,25 +186,11 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
     "Customise only your own completed show reports: headlines, Full Card, HOT TAG and the Post-show Brief. Booking, dashboard and match results never change."));
   const resultsSkins=view.catalogue.filter(item=>item.kind==="RESULTS_SKIN");
   for(const skin of resultsSkins){
-   const isFight=skin.sku==="RESULTS_FIGHT_NIGHT";
-   const isZine=skin.sku==="RESULTS_UNDERGROUND_ZINE";
-   const isRetro=skin.sku==="RESULTS_RETRO_BOOKER_02";
-   const style=isRetro?"RETRO_BOOKER_02":isZine?"UNDERGROUND_ZINE":isFight?"FIGHT_NIGHT":"TERRITORY_TV";
-   const kind=isRetro?"retro":isZine?"zine":isFight?"fight":"territory";
-   const preview=el("div","ppw-kp-"+kind+"-preview");
-   preview.append(el("span","ppw-kp-"+kind+"-channel",
-    isRetro?"PPW BOOKER 2002 / RESULTS.EXE":
-    isZine?"THE UNDERGROUND REPORT · ISSUE 001":
-    isFight?"PPW / FIGHT NIGHT":"★ PPW TERRITORY TELEVISION"),
-    el("strong","",isRetro?"RETRO BOOKER ’02":isZine?"UNDERGROUND ZINE":isFight?"FIGHT NIGHT":"TERRITORY TV"),
-    el("span","ppw-kp-"+kind+"-sub",isRetro?
-     "Classic PC blue & red · grey menus · pixel-style headlines":
-    isZine?
-     "Punk orange · black ink · off-white indie fanzine":
-     isFight?"Clean white · bold black · red sports reports":
-     "Vintage red · championship gold · cream reports"));
+   const style=resultsPresentation(skin.sku);
+   if(!style)continue;
+   const preview=createResultsEdition(style,"preview");
    const owned=view.entitlements.includes(skin.sku);
-   const active=view.activeResultsSkin===style;
+   const active=resultsPresentation(view.activeResultsSkin)===style;
    const row=el("div","ppw-kp-results-skin-row");
    const info=el("div","ppw-kp-item-copy");
    info.append(el("strong","",skin.label),
@@ -317,7 +304,7 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
   themeShop.append(el("span","ppw-kp-kicker","STAFF OFFICE PRESENTATION"),
    el("h2","","Staff Office themes"),
    el("p","ppw-kp-muted",
-    "Nine complete cosmetic treatments for Meetings, My Staff, Contracts and Staff Market. One-time ownership, free switching, no changes to staff abilities or wages."));
+    "One-time ownership and free switching across all five Staff Office sections."));
   const themes=view.catalogue.filter(i=>i.kind==="STAFF_OFFICE_THEME");
   if(themes.length){
    staffThemeIndex=Math.max(0,Math.min(staffThemeIndex,themes.length-1));
@@ -335,8 +322,6 @@ export function mountKayfabeDesk(root:HTMLElement,port:KayfabePort){
    picker.onchange=()=>{staffThemeIndex=Number(picker.value);draw();};
    nav.append(previous,picker,next);themeShop.append(nav);
    themeShop.append(createStaffOfficeThemePreview(selected.style));
-   themeShop.append(el("small","ppw-kp-muted",
-    "Sample staff details are illustrative; the live office uses your actual workforce and figures."));
    const owned=view.entitlements.includes(selected.sku);
    const active=view.activeStaffOfficeTheme===selected.style;
    const row=el("div","ppw-kp-poster-details");

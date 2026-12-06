@@ -1,7 +1,12 @@
-# PPW Codex start/resume — Road to Multiplayer
-Active assignment MPR1 only; branch `multiplayer-readiness/mpr1-simulation`, baseline `0b9e10cefd042510e86d8e49e61a69cf8e57c95f`, [Issue #171](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/issues/171).
-1. Read AGENTS.md. Fetch origin; inspect git status, current worktree, active branch and draft PR. If clean check out and fast-forward `multiplayer-readiness/mpr1-simulation`; do NOT branch from an earlier chat or restart from main when a remote checkpoint exists. Preserve local changes; one writer across personal/business workspaces.
-2. Read CURRENT.md, ROAD-TO-MULTIPLAYER.md (all owner feedback), MPR1-SIMULATION.md (active acceptance), latest DEVELOPMENT-LOG, relevant DECISIONS/CALIBRATION. Run `node scripts/ppw.mjs status` and check pending exact-head CI. Resolve checkpoint SHA from remote.
-3. Implement MPR1 A–D as one complete assignment. Reuse working code. Continue through routine failures, diagnose and correct, push substantial tested checkpoints, no independent reassessment or unrelated phase. Do not stop after baseline investigation unless a genuine owner decision/blocker.
-4. Before each checkpoint and any account switch update CURRENT, active checklist, DEVELOPMENT-LOG and relevant calibration evidence: completed items, actual code, seeds/commands/results/skips, measured budgets, decisions, outstanding tasks and precise next action. Commit and push; verify `git ls-remote --heads origin multiplayer-readiness/mpr1-simulation` equals `git rev-parse HEAD`. Report exact SHA, branch and PR link. New session repeats steps 1–2 and continues first incomplete item; do not rerun successful unchanged tests unnecessarily.
-5. Keep draft PR for owner review; all tests disposable. No production access/mutations, merge, deployment, paid upgrade, World reset/advance or cron; do not start MPR2–6 until owner direction. Art only via owner-approved ChatGPT working HTML and assets.
+# PPW Codex start/resume — MPR2
+Active assignment: Issue #173, branch `multiplayer-readiness/mpr2-presentation`, released baseline `ea3ba4fc96ee02d4dc94e3600e40a3e6d186d03f`.
+1. Read AGENTS.md and inspect `git status --short --branch`. Fetch the checkpoint with `git fetch origin refs/heads/multiplayer-readiness/mpr2-presentation:refs/remotes/origin/multiplayer-readiness/mpr2-presentation`. Check out the branch and fast-forward a clean checkout to that reference. One writer across accounts.
+2. Read CURRENT.md, ROAD-TO-MULTIPLAYER.md, MPR2-PRESENTATION.md, PREMIUM-UI.md and latest DEVELOPMENT-LOG. Run node scripts/ppw.mjs status; inspect exact-head checks. Run `python3 scripts/import-mpr2-designs.py` to verify the four checked-in approved manifests and files.
+3. Complete MPR2 A–C as one assignment. Reuse working code, continue through routine failures, no unrelated phases or speculative changes. All 40 designs approved; no new art. Preserve MPR1 and Arena Pulse defaults.
+4. At every coherent checkpoint update CURRENT, active checklist, DEVELOPMENT-LOG and asset evidence with commands, actual results/skips, exact remote SHA, defects, decisions and next action. Push and verify remote HEAD equals local HEAD. On account switch resume first incomplete item, do not restart or repeat unchanged passing checks.
+5. Prepare draft PR for owner review only. No production access, merge, deployment, World reset/advance, cron or paid upgrade. MPR3–6 separate.
+
+
+## Approved references
+
+The four original archives were verified and imported at `d9fb3dc20d0cacc113650bdb8b45d5dffabc8edc`. The branch contains the 40 approved skins and 124 design files under `docs/design/mpr2-approved/`, with no attachments required. Open the relevant category or individual reference while implementing. [Asset evidence](mpr2/EVIDENCE.md)

@@ -30,13 +30,9 @@ import {showReactionWire} from "../domain/show-reaction-wire.js";
 import {projectPopFeed} from "../domain/pop-social.js";
 import {projectHotTagShowWrestlerPosts} from "../domain/hot-tag-wrestler-voice.js";
 import {HOT_TAG_NAME,HOT_TAG_TAGLINE} from "../domain/hot-tag-news.js";
-import "./territory-results-skin.css";
-import "./fight-night-results-skin.css";
-import "./underground-zine-results-skin.css";
-import "./retro-booker-results-skin.css";
-import "./results-skin-contrast.css";
 import "./show-results.css";
 import "./ringside-broadcast.css";
+import {createReportCrowdChart,createResultsEdition,resultsPresentation} from "./results-presentation.js";
 import {createBroadcastPackageFrame} from "./broadcast-package-frame.js";
 import {createAnimatedEventPoster} from "./animated-event-poster.js";
 import {eventPosterByStyle} from "../domain/event-poster-skins.js";
@@ -288,13 +284,10 @@ function weekNavigation(show:CompletedShowView,navigation?:ResultsNavigation){
 function applyResultsPresentation(root:HTMLElement,show:CompletedShowView){
  root.classList.remove("ppw-editorial-ready");
  const poster=show.bookingClass==="PREMIUM"?eventPosterByStyle(show.eventPosterStyle):null;
- const effectiveSkin=show.resultsSkin;
- if(poster&&!effectiveSkin)root.dataset.premiumPoster=poster.style.toLowerCase().replaceAll("_","-");
+ const skin=resultsPresentation(show.resultsSkin);
+ if(poster&&!skin)root.dataset.premiumPoster=poster.style.toLowerCase().replaceAll("_","-");
  else delete root.dataset.premiumPoster;
- if(effectiveSkin==="TERRITORY_TV")root.dataset.resultsSkin="territory-tv";
- else if(effectiveSkin==="FIGHT_NIGHT")root.dataset.resultsSkin="fight-night";
- else if(effectiveSkin==="UNDERGROUND_ZINE")root.dataset.resultsSkin="underground-zine";
- else if(effectiveSkin==="RETRO_BOOKER_02")root.dataset.resultsSkin="retro-booker-02";
+ if(skin)root.dataset.resultsSkin=skin;
  else delete root.dataset.resultsSkin;
  return poster;
 }
@@ -315,7 +308,7 @@ function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPoster
  if(poster){
   const opening=createAnimatedEventPoster({
    style:poster.style,eventName:show.showName??"Premium event",
-   promotionName:show.promotionName??"PPW",compact:true,completed:true
+   promotionName:show.promotionName??"PPW",completed:true
   });
   if(opening){
    const wrap=node("section","ppw-results-event-poster");
@@ -324,7 +317,7 @@ function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPoster
  }else if(show.bookingClass!=="PREMIUM"&&show.broadcastPackage){
   const opening=createBroadcastPackageFrame({style:show.broadcastPackage,kind:"OPEN",
    promotion:show.promotionName??"PPW",show:show.showName??"Weekly show",
-   televised:show.audience?.format==="TV"});
+   televised:show.audience?.format==="TV",period:{year:show.year,week:show.week}});
   if(opening){
    const wrap=node("section","ppw-tv-opening-wrap");
    wrap.append(opening);televisionOpening=wrap;
@@ -425,8 +418,10 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  const {navigation,cinematicScope}=port;
  const poster=applyResultsPresentation(root,show);
  const opening=showOpening(show,poster,customArt);
+ const skin=resultsPresentation(show.resultsSkin);
  const intro=node("div","ppw-v22-ringside-intro");
  intro.append(resultsMasthead(show,Boolean(publicEntries)),opening);
+ if(skin&&!publicEntries)intro.append(createResultsEdition(skin,"card",show));
  if(publicEntries)intro.append(node("p","ppw-industry-privacy",
   "Published results include certified outcomes. Private reports and future creative remain private."));
  const top=resultsHeader(navigation),related=weekNavigation(show,navigation);
@@ -445,7 +440,13 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  const next=control("Reveal next segment","ppw-results-next",startProgressiveResults);
  const all=control("View full show","ppw-ringside-text-button",()=>reveal(true));
  revealActions.append(next,all);
- full.append(timeline,liveStatus,revealActions);
+ const revealProgress=skin?document.createElement("progress"):null;
+ if(revealProgress){
+  revealProgress.className="ppw-report-reveal-progress";
+  revealProgress.max=Math.max(1,show.entries.length);
+  revealProgress.setAttribute("aria-label","Segments revealed");
+ }
+ full.append(timeline,liveStatus,...(revealProgress?[revealProgress]:[]),revealActions);
  root.replaceChildren(top,...(related.childElementCount?[related]:[]),intro,sections,full);
  function updateEditorial(){
   if(!full.isConnected)return;
@@ -500,9 +501,11 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
    const caption=posterCard.querySelector(".ppw-ep-main-label");
    const match=posterCard.querySelector(".ppw-ep-main");
    if(caption)caption.textContent="MAIN EVENT";
+   const card=posterCard.querySelector<HTMLElement>(".ppw-ep-card");
+   if(card)card.hidden=false;
    if(match)match.textContent=sides.join(" vs ");
   }
-  revealActions.remove();liveStatus.remove();
+  revealActions.remove();liveStatus.remove();revealProgress?.remove();
   if(publicEntries){
    full.prepend(node("p","ppw-muted","Show crowd · "+Math.round(show.crowdResponse)+"/100"));
    return;
@@ -514,6 +517,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  function showProgress(){
   timeline.hidden=count===0;
   liveStatus.textContent=count+" of "+show.entries.length+" segments revealed";
+  if(revealProgress)revealProgress.value=count;
  }
  function startProgressiveResults(){
   const kind=show.bookingClass==="PREMIUM"?"PPV":"TV";
@@ -563,7 +567,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
 function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:ResultsPort,full:HTMLElement,
  timeline:HTMLElement,sections:HTMLElement,storyLinks:ReadonlyMap<string,HTMLElement>){
  const {openNext,openPress,openWrestler,openProgrammes}=port;
- const effectiveSkin=show.resultsSkin;
+ const skin=resultsPresentation(show.resultsSkin);
  const pulse=broadcastShowPulse(show.entries);
  let changePage:(page:1|2)=>void=()=>{};
  const scoreWrap=node("div","ppw-result-score-wrap");
@@ -614,9 +618,10 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
  if(flowScores.length){
   append(crowdFlow,node("span","ppw-eyebrow","PPW / AUDIENCE RESPONSE"),
    node("h2","ppw-crowd-flow-heading","THE CROWD FLOW"),
-   arenaPulseArt("crowd","ppw-pulse-crowd-art"),
+   ...(skin?[]:[arenaPulseArt("crowd","ppw-pulse-crowd-art")]),
    node("p","ppw-crowd-flow-detail","How the crowd responded from opening bell to closing moment."));
-  if(flowScores.length>1){
+  if(flowScores.length>1&&skin)crowdFlow.append(createReportCrowdChart(flowScores));
+  else if(flowScores.length>1){
    const chart=document.createElement("canvas");
    chart.className="ppw-crowd-curve";
    chart.setAttribute("aria-hidden","true");
@@ -1026,72 +1031,18 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
  }
  if(highlights.childElementCount)full.insertBefore(highlights,timeline);
  full.insertBefore(feature,timeline);
- if(effectiveSkin==="TERRITORY_TV"){
-  const station=node("header","ppw-territory-chapter-head");
-  station.append(node("span","ppw-territory-eyebrow","★ PPW TERRITORY TELEVISION · FULL CARD"),
-   node("h2","","THE COMPLETE NIGHT"),
-   node("p","","OFFICIAL MATCHES, RESULTS & ON-AIR MOMENTS"));
-  full.insertBefore(station,timeline);
- }
- if(effectiveSkin==="FIGHT_NIGHT"){
-  const station=node("header","ppw-fight-chapter-head");
-  station.append(node("span","ppw-fight-eyebrow","PPW / FIGHT NIGHT · OFFICIAL RECORD"),
-   node("h2","","MATCH REPORT"),
-   node("p","","COMPLETE CARD · IN EVENT ORDER"));
-  full.insertBefore(station,timeline);
- }
- if(effectiveSkin==="UNDERGROUND_ZINE"){
-  const station=node("header","ppw-zine-chapter-head");
-  station.append(node("span","ppw-zine-eyebrow","THE UNDERGROUND REPORT · COMPLETE CARD"),
-   node("h2","","EVERY BELL. EVERY BRAWL."),
-   node("p","","THE COMPLETE SHOW · AS IT HAPPENED"));
-  full.insertBefore(station,timeline);
- }
- if(effectiveSkin==="RETRO_BOOKER_02"){
-  const station=node("header","ppw-retro-chapter-head");
-  station.append(node("span","ppw-retro-eyebrow","FILE 02 / COMPLETE CARD"),
-   node("h2","","MATCH RESULTS"),
-   node("p","","WRESTLERS · FINISHES · SEGMENTS"));
-  full.insertBefore(station,timeline);
- }
  const after=node("section","ppw-results-page");after.dataset.page="after";
- if(effectiveSkin==="TERRITORY_TV"){
-  const station=node("header","ppw-territory-chapter-head");
-  station.append(node("span","ppw-territory-eyebrow","★ PPW TERRITORY TELEVISION · AFTER THE BELL"),
-   node("h2","","THE AFTERMATH"),
-   node("p","","FANS, RUMOURS & PRIVATE MANAGEMENT"));
-  after.append(station);
- }
- if(effectiveSkin==="FIGHT_NIGHT"){
-  const station=node("header","ppw-fight-chapter-head");
-  station.append(node("span","ppw-fight-eyebrow","PPW / FIGHT NIGHT · THE FALLOUT"),
-   node("h2","","AFTER THE BELL"),
-   node("p","","FAN REACTIONS · PRIVATE MANAGEMENT REPORT"));
-  after.append(station);
- }
- if(effectiveSkin==="UNDERGROUND_ZINE"){
-  const station=node("header","ppw-zine-chapter-head");
-  station.append(node("span","ppw-zine-eyebrow","THE UNDERGROUND REPORT · THE AFTERMATH"),
-   node("h2","","AFTER THE BELL!"),
-   node("p","","THE INTERNET REACTS · THE OFFICE ASSESSES"));
-  after.append(station);
- }
- if(effectiveSkin==="RETRO_BOOKER_02"){
-  const station=node("header","ppw-retro-chapter-head");
-  station.append(node("span","ppw-retro-eyebrow","FILE 03 / POST-SHOW DESK"),
-   node("h2","","AFTER THE SHOW"),
-   node("p","","FAN CHAT · BACKSTAGE NOTES · MANAGEMENT"));
-  after.append(station);
- }
  const officialDispatch=show.shortform?.news?node("section","ppw-news-story ppw-postshow-dispatch"):null;
  if(officialDispatch&&show.shortform?.news)
   officialDispatch.append(node("span","ppw-news-desk","OFFICIAL / CERTIFIED POST-SHOW WIRE"),
    node("h3","",show.shortform.news.headline),
    node("p","",show.shortform.news.summary));
- const handoffHeading=node("h2","ppw-ringside-handoff-heading","AFTER THE BELL");
+ const handoffHeading=skin?createResultsEdition(skin,"aftermath",show):
+  node("h2","ppw-ringside-handoff-heading","AFTER THE BELL");
  handoffHeading.tabIndex=-1;
- after.append(handoffHeading,...(audiencePanel?[audiencePanel]:[]),management,overview,
-  ...(flowScores.length?[crowdFlow]:[]),
+ const crowdSections=flowScores.length?[crowdFlow]:[];
+ after.append(handoffHeading,...(audiencePanel?[audiencePanel]:[]),...(skin?crowdSections:[]),
+  management,overview,...(skin?[]:crowdSections),
   ...(officialDispatch?[officialDispatch]:[]),
   ...(reactions.length||wrestlerPosts.length?[noise]:[]),
   ...(position?[position]:[]));

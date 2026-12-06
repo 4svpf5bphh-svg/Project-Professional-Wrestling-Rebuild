@@ -1,0 +1,213 @@
+{
+  "collection": "PPW Road to Multiplayer \u2014 MPR2",
+  "status": "Owner-approved design references; complete category; checkpoint 40. Not production implementation.",
+  "skins": [
+    {
+      "id": "GORILLA_CONTROL",
+      "category": "office",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "office/gorilla-control/PPW-Gorilla-Control-meeting.png",
+          "sha256": "f42c6567078bb4f12b0958dcfe0407627a70a641cdbc7d92f13a05dd5c45c203",
+          "bytes": 299023
+        },
+        {
+          "path": "office/gorilla-control/PPW-Gorilla-Control-staff.png",
+          "sha256": "9e6a61f6caa2a0b5212735405c88b7255242ef3c70e7adc2cfe9faf460ba3131",
+          "bytes": 295761
+        },
+        {
+          "path": "office/gorilla-control/PPW-Gorilla-Control-preview.html",
+          "sha256": "ce933bd831d807edc74721e40b485bf824ee1f5ff3f32a73da1e9c87325b3e0f",
+          "bytes": 22316
+        }
+      ]
+    },
+    {
+      "id": "TERRITORY_ROOM",
+      "category": "office",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "office/territory-booking-room/PPW-Territory-Booking-Room-meeting.png",
+          "sha256": "8082befcf9ed6763bfb168449cc0d42f6a495dc7f536232c3ea6d73bdb47a9b4",
+          "bytes": 293684
+        },
+        {
+          "path": "office/territory-booking-room/PPW-Territory-Booking-Room-staff.png",
+          "sha256": "39d564c932e0f1cfde60f7997cb34e326ded96819e87ae9290a9dc2ccf6ffc94",
+          "bytes": 285152
+        },
+        {
+          "path": "office/territory-booking-room/PPW-Territory-Booking-Room-preview.html",
+          "sha256": "104e4540c16f3977575a38471f116030b863d3a12991f00758527e9bf0b74f09",
+          "bytes": 22069
+        }
+      ]
+    },
+    {
+      "id": "EXECUTIVE_SUITE",
+      "category": "office",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "office/executive-suite/PPW-Executive-Suite-meeting.png",
+          "sha256": "09a197747bb7c639fa240595310c9d8b540613c521b44784b0a1149e3d7d87e4",
+          "bytes": 330699
+        },
+        {
+          "path": "office/executive-suite/PPW-Executive-Suite-staff.png",
+          "sha256": "5adc146ebb103aa47d12d4ebf2251bf2a0b8a6d79a19e8e7de39cecc10ee5b4d",
+          "bytes": 316714
+        },
+        {
+          "path": "office/executive-suite/PPW-Executive-Suite-preview.html",
+          "sha256": "a306e069b84369587c900cad918cf5d6e47e886aae628c42d2b06df9816db852",
+          "bytes": 22267
+        }
+      ]
+    },
+    {
+      "id": "EWR_OFFICE_2002",
+      "category": "office",
+      "version": 1,
+      "approved": "2026-12-06",
+      "files": [
+        {
+          "path": "office/ewr-office-2002/PPW-EWR-Office-2002-preview.html",
+          "sha256": "8c1071f288249f4744ead84a4c09f892dd16065bff44f41ff560701802df8a04",
+          "bytes": 22715
+        },
+        {
+          "path": "office/ewr-office-2002/PPW-EWR-Office-2002-meeting.png",
+          "sha256": "bf0d6891b4dfd80f2bf5b140cb532f9a778ce66e9c9e09d5de42d69575fd8f08",
+          "bytes": 196893
+        },
+        {
+          "path": "office/ewr-office-2002/PPW-EWR-Office-2002-staff.png",
+          "sha256": "3dfa3d8253c0ef54726ca4de0a476d85407630709230b2e53d6d361c99ee859e",
+          "bytes": 211554
+        }
+      ]
+    },
+    {
+      "id": "UNDERGROUND_OFFICE",
+      "category": "office",
+      "version": 1,
+      "approved": "2026-12-06",
+      "files": [
+        {
+          "path": "office/underground-office/PPW-Underground-Office-preview.html",
+          "sha256": "e2a217577499b2c3176297bb35bf26d620c27c93143fb17bf3254202e62f8648",
+          "bytes": 22453
+        },
+        {
+          "path": "office/underground-office/PPW-Underground-Office-meeting.png",
+          "sha256": "56c0381534036bd3120e5ec239529282b83289bc65c02785093e8b67402fdd8b",
+          "bytes": 227312
+        },
+        {
+          "path": "office/underground-office/PPW-Underground-Office-staff.png",
+          "sha256": "a941c2d46625310681fcea8fab2b8222dddeb9a7052a49c3500f867ecaa54f6f",
+          "bytes": 238107
+        }
+      ]
+    },
+    {
+      "id": "CREATIVE_STUDIO",
+      "category": "office",
+      "version": 1,
+      "approved": "2026-12-06",
+      "files": [
+        {
+          "path": "office/modern-creative-studio/PPW-Modern-Creative-Studio-preview.html",
+          "sha256": "0da95a4e5887f20d408843d0b0f0f1c6239e5c071f910682637b0ccd9c3b3757",
+          "bytes": 22297
+        },
+        {
+          "path": "office/modern-creative-studio/PPW-Modern-Creative-Studio-meeting.png",
+          "sha256": "b0753c5bddbb7a91203b64e013bb8d023c6628eb3d4637d4cbc5fc262178d116",
+          "bytes": 290915
+        },
+        {
+          "path": "office/modern-creative-studio/PPW-Modern-Creative-Studio-staff.png",
+          "sha256": "ef07e1dfe7a2edb364230f49b39e61cfefb50a69659734f2cb88e37595d63322",
+          "bytes": 300212
+        }
+      ]
+    },
+    {
+      "id": "BROADCAST_NEWSROOM",
+      "category": "office",
+      "version": 1,
+      "approved": "2026-12-06",
+      "files": [
+        {
+          "path": "office/broadcast-newsroom/PPW-Broadcast-Newsroom-preview.html",
+          "sha256": "8b9ccbad0b416827b255c8782046a9f779bbf6bb91411882bfb9c9ff2dd6b8ba",
+          "bytes": 22384
+        },
+        {
+          "path": "office/broadcast-newsroom/PPW-Broadcast-Newsroom-meeting.png",
+          "sha256": "6d18fab5a27025dd80343ede9d75f48dd649744268553df771db539c025baeb6",
+          "bytes": 301743
+        },
+        {
+          "path": "office/broadcast-newsroom/PPW-Broadcast-Newsroom-staff.png",
+          "sha256": "3e0b03f2ad9b39aabdbe11ba5c6c07b175ecaad8b73da33459528f32f0699bc6",
+          "bytes": 295386
+        }
+      ]
+    },
+    {
+      "id": "NEON_CONTROL",
+      "category": "office",
+      "version": 1,
+      "approved": "2026-12-06",
+      "files": [
+        {
+          "path": "office/neon-control-room/PPW-Neon-Control-Room-preview.html",
+          "sha256": "604568b01c1bd088eb942054a6ce2db246fe483dbdbc5fdfee8fb669abbc27f8",
+          "bytes": 22419
+        },
+        {
+          "path": "office/neon-control-room/PPW-Neon-Control-Room-meeting.png",
+          "sha256": "9c3efe3c59125f96309765b521ce9e8200d19ff952e9232043df8379cacf0017",
+          "bytes": 308309
+        },
+        {
+          "path": "office/neon-control-room/PPW-Neon-Control-Room-staff.png",
+          "sha256": "700d6ae3dea55168d234edc190f53fee2a86343c8ff28545996d05f21c19b3b8",
+          "bytes": 309457
+        }
+      ]
+    },
+    {
+      "id": "STEELWORKS_OFFICE",
+      "category": "office",
+      "version": 1,
+      "approved": "2026-12-06",
+      "files": [
+        {
+          "path": "office/steelworks-office/PPW-Steelworks-Office-preview.html",
+          "sha256": "0a4a97ce083c44e51f8b6e3079ac13e88640f982601b8bf154475417312d6583",
+          "bytes": 22385
+        },
+        {
+          "path": "office/steelworks-office/PPW-Steelworks-Office-meeting.png",
+          "sha256": "7be5cf97a2350216fd7b12b121beab52ac90a552aed0156e4269e1c6a34daa48",
+          "bytes": 216177
+        },
+        {
+          "path": "office/steelworks-office/PPW-Steelworks-Office-staff.png",
+          "sha256": "ccaa152e331cce1cfc67f833f8792e420ea55e457ea949d1ab04efd4de2faf04",
+          "bytes": 238940
+        }
+      ]
+    }
+  ]
+}

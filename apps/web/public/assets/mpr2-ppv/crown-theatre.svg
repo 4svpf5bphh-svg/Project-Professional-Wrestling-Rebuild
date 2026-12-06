@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 320">
+<defs>
+<radialGradient id="a0bg">
+<stop stop-color="#763749"/>
+<stop offset=".66" stop-color="#351728"/>
+<stop offset="1" stop-color="#150a18"/>
+</radialGradient>
+<linearGradient id="a0gold">
+<stop stop-color="#99602f"/>
+<stop offset=".5" stop-color="#ffe4a3"/>
+<stop offset="1" stop-color="#b27739"/>
+</linearGradient>
+</defs>
+<rect width="400" height="320" fill="url(#a0bg)"/>
+<g fill="none" stroke="url(#a0gold)">
+<path d="M24 301V110Q24 22 200 17Q376 22 376 110V301" stroke-width="8"/>
+<path d="M36 301V110Q36 34 200 29Q364 34 364 110V301" stroke-width="1.5"/>
+<path d="M0 302H400M0 310H400" stroke-width="3"/>
+<path d="M146 50Q200 17 254 50M166 52Q200 33 234 52" stroke-width="2"/>
+</g>
+<path d="M0 0H400V19Q350 60 300 31Q250 62 200 31Q150 62 100 31Q50 60 0 19Z" fill="#7e263f" stroke="#d7a769" stroke-width="2"/>
+<g fill="#e9c17b">
+<path d="M181 61L176 43 190 50 200 37 210 50 224 43 219 61Z"/>
+<path d="M181 65H219V69H181Z"/>
+</g>
+</svg>

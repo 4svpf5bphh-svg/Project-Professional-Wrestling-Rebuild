@@ -1,0 +1,266 @@
+/* Approved event-card backdrops and palettes. Cinematic video uses its own renderer. */
+.ppw-tv-frame[data-kind="open"][data-broadcast-package="booker"] {
+ --opening-background:#0a1016;
+ --opening-art:linear-gradient(90deg,#080d15a0,#101d2645 50%,#080d15a0),url("/assets/mpr2-tv/bookervision-2002.jpg");
+ --opening-art-position:center 49%;
+ --opening-edge:1px solid #93b1c1;
+ --opening-title:#d6f0ff;
+ --opening-font:Arial,Helvetica,sans-serif;
+ --opening-font-style:italic;
+ --opening-title-shadow:0 1px 0 #fff,0 3px 0 #436980,0 5px 0 #142e43,0 7px 12px #000,0 0 16px #44b9fc77;
+ --opening-top:linear-gradient(180deg,#38566b,#112331 55%,#213d50);
+ --opening-promo-ink:#bdeaff;
+ --opening-network:#afc6d2;
+ --opening-network-detail:linear-gradient(#e4f1f6,#829caa);
+ --opening-network-ink:#10202a;
+ --opening-status:#132d39;
+ --opening-status-ink:#b5f5cf;
+ --opening-stripe:linear-gradient(90deg,#253f4f,#b8e9ff 24%,#e9f8ff 48%,#52c8ee 51%,#b8e9ff 76%,#253f4f);
+ --opening-stripe-shape:polygon(0 30%,32% 30%,36% 0,64% 0,68% 30%,100% 30%,97% 70%,68% 70%,64% 100%,36% 100%,32% 70%,3% 70%);
+ --opening-footer:linear-gradient(180deg,#344b59,#111e28);
+ --opening-footer-ink:#b6d9e9;
+}
+.ppw-tv-frame[data-kind="open"][data-broadcast-package="luchafiesta"] {
+ --opening-background:#103b39;
+ --opening-art:linear-gradient(90deg,#122d2b95,#0a211b33 50%,#241a2199),url("/assets/mpr2-tv/lucha-fiesta.jpg");
+ --opening-art-position:center 43%;
+ --opening-edge:1px solid #d6a968;
+ --opening-title:#fff1b9;
+ --opening-font:Georgia,'Times New Roman',serif;
+ --opening-font-style:italic;
+ --opening-title-shadow:1px 2px 0 #b56e35,2px 4px 0 #123e39,0 5px 15px #000;
+ --opening-top:#073d3c;
+ --opening-promo-ink:#e2e4e8;
+ --opening-network:#ec657d;
+ --opening-network-ink:#172f2c;
+ --opening-status:#e86b7c;
+ --opening-status-ink:#172f2c;
+ --opening-stripe:repeating-linear-gradient(90deg,#e96b7c 0 12%,#f6bc60 12% 24%,#60d5c5 24% 36%);
+ --opening-stripe-shape:polygon(0 50%,10% 25%,20% 50%,30% 25%,40% 50%,50% 0,60% 50%,70% 25%,80% 50%,90% 25%,100% 50%,90% 75%,80% 50%,70% 75%,60% 50%,50% 100%,40% 50%,30% 75%,20% 50%,10% 75%);
+ --opening-footer:#073d3c;
+ --opening-footer-ink:#b6e8d7;
+}
+.ppw-tv-frame[data-kind="open"][data-broadcast-package="midnight"] {
+ --opening-art:linear-gradient(90deg,#09102177,#09102122 48%,#09102177),url("/assets/mpr2-tv/midnight-frequency.jpg");
+ --opening-art-position:center 45%;
+ --opening-background:#090e24;
+ --opening-edge:1px solid #b65ded;
+ --opening-title:#b9f8ff;
+ --opening-font:Arial,Helvetica,sans-serif;
+ --opening-font-style:italic;
+ --opening-title-shadow:2px 2px 0 #245eaa,0 0 18px #36cffe8c,0 4px 12px #030414;
+ --opening-promo-ink:#f7c6ff;
+ --opening-network:#1b1236;
+ --opening-network-ink:#b9f4ff;
+ --opening-status:#291343;
+ --opening-status-ink:#ffd8f8;
+ --opening-stripe:linear-gradient(90deg,transparent,#4de9ff 18%,#4de9ff 45%,transparent 46% 54%,#f366ec 55%,#f366ec 82%,transparent);
+ --opening-stripe-shape:polygon(0 40%,44% 40%,48% 0,52% 100%,56% 40%,100% 40%,100% 62%,0 62%);
+ --opening-footer:#150d2ad9;
+ --opening-footer-ink:#d4b7f7;
+}
+.ppw-tv-frame[data-kind="open"][data-broadcast-package="primetime"] {
+ --opening-art:linear-gradient(90deg,#071333dc,#08112770 50%,#06112bcc),url("/assets/mpr2-tv/prime-time-combat.jpg");
+ --opening-art-position:center 43%;
+ --opening-background:#0a1636;
+ --opening-edge:1px solid #637db6;
+ --opening-title:#f1f5ff;
+ --opening-font:Arial,sans-serif;
+ --opening-font-style:italic;
+ --opening-title-shadow:2px 3px #2348a0,0 0 22px #4487ff80;
+ --opening-promo-ink:#e5edff;
+ --opening-network:#142c72;
+ --opening-status:#b81f3a;
+ --opening-stripe:linear-gradient(90deg,#3276ff 0 68%,#f2f5ff 68% 71%,#ef3450 71%);
+ --opening-footer:#08142be6;
+ --opening-footer-ink:#bbcffd;
+}
+.ppw-tv-frame[data-kind="open"][data-broadcast-package="prizefight"] {
+ --opening-background:#111316;
+ --opening-art:linear-gradient(90deg,#0b0c10c9,#10121545 50%,#0b0c10c9),url("/assets/mpr2-tv/prizefight.jpg");
+ --opening-art-position:absolute;
+ --opening-edge:1px solid #858b91;
+ --opening-title:#f1f2f4;
+ --opening-font:'Arial Black',Arial,Helvetica,sans-serif;
+ --opening-font-style:normal;
+ --opening-title-shadow:0 2px 0 #777d82,0 4px 0 #292c30,0 6px 15px #000;
+ --opening-promo-ink:#e2e4e8;
+ --opening-network:#d5d9de;
+ --opening-network-ink:#17191c;
+ --opening-status:#a51c2d;
+ --opening-status-ink:#f3f4f5;
+ --opening-stripe:linear-gradient(90deg,#7e858c,#f4f6f8 41%,#af2338 41% 59%,#f4f6f8 59%,#7e858c);
+ --opening-stripe-shape:polygon(0 45%,42% 45%,46% 0,54% 0,58% 45%,100% 45%,100% 75%,58% 75%,54% 100%,46% 100%,42% 75%,0 75%);
+ --opening-footer:#131518e8;
+ --opening-footer-ink:#b8bfc5;
+}
+.ppw-tv-frame[data-kind="open"][data-broadcast-package="renegade"] {
+ --opening-background:#151512;
+ --opening-art:linear-gradient(90deg,#0c0e0d9e,#17120d46 50%,#0c0e0d9e),url("/assets/mpr2-tv/renegade-tv.jpg");
+ --opening-art-position:center 47%;
+ --opening-edge:1px solid #858b91;
+ --opening-title:#f3e9cc;
+ --opening-font:Impact,'Arial Narrow','Arial Black',sans-serif;
+ --opening-font-style:italic;
+ --opening-title-shadow:2px 2px 0 #27231a,3px 5px 0 #000,0 0 18px #ed812e70;
+ --opening-top:#151714e0;
+ --opening-promo-ink:#e6dcc2;
+ --opening-network:#ddbb4e;
+ --opening-network-ink:#141713;
+ --opening-status:#d9b94e;
+ --opening-status-ink:#171813;
+ --opening-stripe:repeating-linear-gradient(128deg,#d7b34b 0 11px,#22231e 11px 22px);
+ --opening-stripe-shape:none;
+ --opening-footer:#151714ed;
+ --opening-footer-ink:#b8b5a8;
+}
+.ppw-tv-frame[data-kind="open"][data-broadcast-package="territory"] {
+ --opening-art:linear-gradient(90deg,#21141bbb,#20141933 50%,#21141bbb),url("/assets/mpr2-tv/saturday-night-territory.jpg");
+ --opening-art-position:center 49%;
+ --opening-background:#23151a;
+ --opening-edge:1px solid #aa804b;
+ --opening-title:#fff0d0;
+ --opening-font:Georgia,'Times New Roman',serif;
+ --opening-font-style:normal;
+ --opening-title-shadow:1px 2px #573b27,0 3px 12px #000;
+ --opening-promo-ink:#f6e3bd;
+ --opening-network:#3a2024;
+ --opening-network-ink:#f9e2b7;
+ --opening-status:#592e30;
+ --opening-stripe:linear-gradient(0deg,transparent 0 2px,#c6a36a 2px 3px,transparent 3px 6px,#c6a36a 6px 7px,transparent 7px);
+ --opening-footer:#371d20df;
+ --opening-footer-ink:#e6c69a;
+}
+.ppw-tv-frame[data-kind="open"][data-broadcast-package="strongstyle"] {
+ --opening-background:#151517;
+ --opening-art:linear-gradient(90deg,#100e12a0,#15141535 50%,#100e12b0),url("/assets/mpr2-tv/strong-style-network.jpg");
+ --opening-art-position:center 51%;
+ --opening-edge:1px solid #a9a39a;
+ --opening-title:#f9f4e7;
+ --opening-font:Impact,'Arial Narrow','Arial Black',Arial,sans-serif;
+ --opening-font-style:normal;
+ --opening-title-shadow:0 2px 0 #4c3834,0 4px 12px #000,0 0 22px #0008;
+ --opening-top:#eae5d8;
+ --opening-promo-ink:#19191b;
+ --opening-network:#b52234;
+ --opening-network-ink:#fff;
+ --opening-status:#231b23;
+ --opening-status-ink:#fff3e5;
+ --opening-stripe:linear-gradient(90deg,transparent,#b72236 15% 85%,transparent);
+ --opening-stripe-shape:polygon(0 55%,18% 10%,100% 0,84% 65%,0 100%);
+ --opening-footer:#eae5d8;
+ --opening-footer-ink:#3b3433;
+}
+.ppw-tv-frame[data-kind="open"][data-broadcast-package="prestige"] {
+ --opening-background:#1b1612;
+ --opening-art:linear-gradient(90deg,#130f0bd9,#1a140e40 50%,#130f0bd9),url("/assets/mpr2-tv/the-grand-stage.jpg");
+ --opening-art-position:center 43%;
+ --opening-edge:1px solid #a88d59;
+ --opening-title:#ffe8ad;
+ --opening-font:Georgia,'Times New Roman',serif;
+ --opening-font-style:normal;
+ --opening-title-shadow:0 1px 0 #927044,0 3px 0 #684b28,0 5px 12px #000,0 0 18px #e4b96645;
+ --opening-top:linear-gradient(90deg,#16120ff2,#34291be8,#16120ff2);
+ --opening-promo-ink:#e8d5ad;
+ --opening-network:#ddc28a;
+ --opening-network-ink:#2b2116;
+ --opening-status:#231b23;
+ --opening-status-ink:#e8c98a;
+ --opening-stripe:linear-gradient(90deg,transparent,#b79a65 18%,#f6ddaa 45%,#f6ddaa 55%,#b79a65 82%,transparent);
+ --opening-stripe-shape:polygon(0 45%,45% 45%,50% 0,55% 45%,100% 45%,100% 55%,55% 55%,50% 100%,45% 55%,0 55%);
+ --opening-footer:#17130ff0;
+ --opening-footer-ink:#d0bc99;
+}
+
+#game .ppw-tv-frame[data-kind="open"] {
+ container-type:inline-size;
+ aspect-ratio:auto;
+ min-height:clamp(180px,52vw,275px);
+ display:grid;
+ grid-template-rows:auto 1fr auto;
+ padding:0;
+ gap:0;
+ background:var(--opening-background);
+ border:var(--opening-edge);
+ border-radius:14px;
+}
+#game .ppw-tv-frame[data-kind="open"]::before {
+ content:"";
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ background:var(--opening-art);
+ background-size:cover;
+ background-repeat:no-repeat;
+ background-position:var(--opening-art-position,center);
+}
+#game .ppw-tv-frame[data-kind="open"] .ppw-tv-motion {
+ background:repeating-linear-gradient(0deg,transparent 0 4px,#11162520 4px 5px);
+}
+#game .ppw-tv-frame[data-kind="open"] :is(.ppw-tv-top,.ppw-tv-footer) {
+ display:flex;
+ align-items:center;
+ padding:8px 12px;
+ gap:8px;
+ border:0;
+ text-transform:uppercase;
+ overflow-wrap:anywhere;
+}
+#game .ppw-tv-frame[data-kind="open"] .ppw-tv-top {
+ background:var(--opening-top,#081322d9);
+}
+#game .ppw-tv-frame[data-kind="open"] .ppw-tv-promotion {
+ color:var(--opening-promo-ink,#fff);
+}
+#game .ppw-tv-frame[data-kind="open"] .ppw-tv-broadcast-label {
+ background:var(--opening-network);
+ background-image:var(--opening-network-detail,none);
+ color:var(--opening-network-ink,#fff);
+}
+#game .ppw-tv-frame[data-kind="open"] .ppw-tv-centre {
+ align-items:center;
+ margin:0;
+ gap:7px;
+ padding:12px;
+ text-align:center;
+ background:radial-gradient(ellipse,#090e17a8 12%,transparent 72%);
+}
+#game .ppw-tv-frame[data-kind="open"] .ppw-tv-red-label {
+ background:var(--opening-status,#96263a);
+ color:var(--opening-status-ink,#fff);
+ clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);
+ padding-inline:13px;
+}
+#game .ppw-tv-frame[data-kind="open"] .ppw-tv-title {
+ max-width:100%;
+ color:var(--opening-title,#fff);
+ font-family:var(--opening-font,system-ui);
+ font-style:var(--opening-font-style,normal);
+ font-size:clamp(24px,9.5cqi,54px);
+ line-height:1.08;
+ letter-spacing:-.025em;
+ text-shadow:var(--opening-title-shadow,0 3px 12px #000);
+ text-wrap:balance;
+ text-transform:uppercase;
+ overflow-wrap:anywhere;
+}
+#game .ppw-tv-frame[data-kind="open"] .ppw-tv-stripe {
+ display:block;
+ width:min(68%,280px);
+ height:6px;
+ background:var(--opening-stripe,#cecfdf);
+ clip-path:var(--opening-stripe-shape,none);
+}
+#game .ppw-tv-frame[data-kind="open"] .ppw-tv-caption {
+ align-self:center;
+ color:#f3f6ff;
+ background:#111b2c;
+ padding:4px 7px;
+}
+#game .ppw-tv-frame[data-kind="open"] .ppw-tv-footer {
+ color:var(--opening-footer-ink,#f5f6ff);
+ background:var(--opening-footer,#101827);
+}
+#game .ppw-tv-frame[data-kind="open"] .ppw-tv-footer span {
+ min-width:0;
+}

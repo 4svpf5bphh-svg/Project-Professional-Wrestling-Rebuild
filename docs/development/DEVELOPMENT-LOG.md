@@ -1036,3 +1036,48 @@ PR #170 released as 0b9e10cefd042510e86d8e49e61a69cf8e57c95f; Vercel dpl_AvZtnZH
 - Integrated run 47569297847 passed the unit gate and reached the signed Premium journey. After the desktop-width capture resized back to 390px, the static booking action rail bottom measured 781.64px with the fixed navigation beginning at 780px. The same capture sequence reproduced locally.
 - The fixture explicitly scrolls the action group into reach at phone width before measuring. It retains the exact zero-overlap assertion and clicks the confirmation control through the signed journey. Local Chromium completed the full scenario with all four capture widths.
 - The application, migration and coordinated calibration trees are unchanged. The local unit suite on the preceding checkpoint passed 1,438 unit cases and four toolkit checks. Authentic Genesis run 47569295721 passed all 23 steps. Verify both hosted gates on the new draft head.
+
+
+## 2026-12-06 — MPR2 approved design handoff
+MPR1 PR #172 released at ea3ba4fc96ee02d4dc94e3600e40a3e6d186d03f; Vercel dpl_23JiJEsWSDAarA1KZWQLNyKvXkEj READY on production alias. Migration 0221 applied after populated repeat rehearsal (23,310 rows / 169 tables unchanged; 486 historical receipts retained); pre-MPR1 backup br-quiet-mouse-zakgrt59 retained. No World reset, advance, cron or paid upgrade. All 40 designs approved, four separate category ZIPs (124 verified design files), MPR2 Issue #173 and branch multiplayer-readiness/mpr2-presentation. Planning checkpoint only; A–C implementation pending. Next: import/check manifests and inventory existing cosmetic renderers; preserve approved references for cross-account handoff. MPR3–6 remain pending. No production changes authorised.
+
+## One-command asset intake
+Use `python3 scripts/import-mpr2-designs.py /path/to/attachment-directory` with the four original ZIPs on the first Codex session. The script checks pinned archive hashes, per-file hashes, counts and safe paths, then extracts atomically into `docs/design/mpr2-approved/`. Commit and push the extracted reference directory only, not duplicate ZIPs. On subsequent sessions run `python3 scripts/import-mpr2-designs.py` to verify the existing references without attachments. Do not inspect every screenshot/HTML simultaneously: load only the relevant category/skin while implementing. The importer passed actual archive import, standalone verification and repeat no-change import locally (40 skins, 124 design files). Direct binary upload was unavailable in the planning session; archive attachment is required once unless the references have already been committed. No game changes.
+
+### MPR2 attachment intake — 2026-12-06
+
+- Started on remote `a6b7ec90ca88472df8f69468bbacc0c8c7a26858`. The existing importer verified all four original ZIP hashes, safe paths, all manifests and 124 design files representing 40 approved skins. Standalone import verification passed. The extracted [asset evidence](mpr2/EVIDENCE.md) enables attachment-free continuation.
+- Skipped hosted verification for this reference-only checkpoint. The next action is catalogue and renderer inventory.
+
+
+### MPR2 integrated presentation checkpoint
+
+- The design import is durable at `d9fb3dc20d0cacc113650bdb8b45d5dffabc8edc`. The existing catalogue covers all 40 approved IDs and the original prices. Live and shop rendering now share the approved presentation on all four surfaces.
+- The 25 focused domain and disposable PostgreSQL cases passed. The release build verified the 12 approved introductions. Browser contrast checks and signed evidence remain open. [Catalogue and asset evidence](mpr2/EVIDENCE.md)
+
+
+### MPR2 signed review candidate
+
+- Continued from `6d61b4ad2caeb2ff29cb1ca0327458bafbb27ade`. Reviewed live screenshots, corrected clipped event-card footers on narrow screens, removed the PPV opening's unconditional animation pause and verified contrast inside the Results report. The capture fixture uses both signed managers on disposable PostgreSQL.
+- Typecheck, approved media build, 25 focused domain/database checks, the 40-skin signed matrix, corrected-surface browser checks and both private poster journeys passed. The [evidence](mpr2/EVIDENCE.md#signed-verification) records 153 captures, tested read counts and the WebKit limitation.
+- The current candidate and hosted integrated check are on [draft PR #174](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/174/checks). Production actions and subsequent milestones remain separately authorised.
+
+- The capture review at `8709dee07abfe7bf689992ac457fb7339fb796bd` exposed light Staff Office names and status copy on the pale palettes. Shared staff styles now use the themed text colours. The signed Chromium matrix passed again with a 4.5:1 contrast assertion for names and agenda statuses in all nine themes. Office captures were refreshed. The prior integrated run was superseded for this application change.
+
+
+### MPR2 owner visual correction — PPV checkpoint
+
+- Resumed the verified remote `258526199069af2456b624107b666d385feb76e6`. All four checked-in manifests passed standalone verification.
+- Extracted the approved poster SVG from each of the 18 prototype event cards. The shared live renderer uses those files with their original embedded geometry, a themed card frame and live event information. Original animation lifecycle and certified main-event captions remain in place.
+- Five focused Chromium cases passed, including all 18 previews at 320/390px, the renamed PPV and reduced/offscreen motion. Hosted verification is reserved for the complete correction pass. Next, finish Office, Results, TV and the signed comparisons.
+
+### MPR2 owner visual correction — Office, Results and TV checkpoint
+
+- Implemented distinctive approved mastheads, typographic marks and agenda treatments for all nine Office themes in the shared live and shop renderers. EWR Office 2002 uses its blue window bar, red masthead plaque and CRT treatment.
+- The four Results reports carry their approved edition styling into match metadata, the chronological crowd chart, audience metrics and management actions. Updated TV event typography and the certified year/week footer after comparing all nine packages. The tested PPV framing now positions artwork and Riot Signal trim inside the narrow poster.
+- Typecheck, the release build and all 40 reference hashes passed. The updated signed comparison uses Ascension for TV and Results and The Lottery for PPV. Comparative evidence and one integrated run follow on this branch.
+
+### MPR2 owner visual correction — signed comparison candidate
+
+- The [comparison gallery](mpr2/fidelity/README.md) records all 40 equipped designs side by side with the approved prototypes. It includes the opening, main event, audience, five-segment crowd chart and management brief for each Results skin, and the masthead and weekly agenda for each Office.
+- Signed comparison identified that Ringside was using its compact poster lettering. The final poster uses the full-size typography and the approved Empire and Thunder Strike title rules. Local signed coverage includes both custom-poster cases, 40 unchanged KP prices and entitlements, manager isolation, Office tab navigation and the same five-statement Results read with zero changed rows. Exact-head hosted status and the full Premium Edition artifact are on [draft PR #174](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/174/checks).

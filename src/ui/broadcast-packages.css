@@ -14,16 +14,16 @@
 #game .ppw-tv-frame .ppw-tv-motion{position:absolute;inset:0;pointer-events:none;z-index:0}
 #game .ppw-tv-frame :is(.ppw-tv-top,.ppw-tv-centre,.ppw-tv-footer){position:relative;z-index:2;min-width:0}
 #game .ppw-tv-frame .ppw-tv-top{display:flex;align-items:start;justify-content:space-between;gap:6px}
-#game .ppw-tv-frame .ppw-tv-promotion{font:900 10px/1.2 system-ui;text-transform:uppercase;color:var(--tv-ink)!important;letter-spacing:.035em;overflow-wrap:anywhere}
-#game .ppw-tv-frame .ppw-tv-broadcast-label{color:var(--tv-accent)!important;font:800 9px/1.2 system-ui;letter-spacing:.04em;text-align:right;max-width:32%}
+#game .ppw-tv-frame:not([data-kind="open"]) .ppw-tv-promotion{font:900 10px/1.2 system-ui;text-transform:uppercase;color:var(--tv-ink)!important;letter-spacing:.035em;overflow-wrap:anywhere}
+#game .ppw-tv-frame:not([data-kind="open"]) .ppw-tv-broadcast-label{color:var(--tv-accent)!important;font:800 9px/1.2 system-ui;letter-spacing:.04em;text-align:right;max-width:32%}
 #game .ppw-tv-frame .ppw-tv-centre{display:flex;flex-direction:column;justify-content:center;gap:10px;margin:auto 0;align-items:flex-start}
-#game .ppw-tv-frame .ppw-tv-red-label{background:var(--tv-red)!important;color:#fff9ed!important;
+#game .ppw-tv-frame:not([data-kind="open"]) .ppw-tv-red-label{background:var(--tv-red)!important;color:#fff9ed!important;
  font:950 10px/1.3 system-ui;letter-spacing:.1em;padding:6px 9px;text-transform:uppercase;
  text-shadow:0 1px 1px #0007;max-width:100%;overflow-wrap:anywhere}
-#game .ppw-tv-frame .ppw-tv-title{font:1000 italic clamp(25px,8vw,45px)/.96 system-ui;
+#game .ppw-tv-frame:not([data-kind="open"]) .ppw-tv-title{font:1000 italic clamp(25px,8vw,45px)/.96 system-ui;
  letter-spacing:-.055em;text-transform:uppercase;color:var(--tv-ink)!important;
  text-shadow:2px 3px 0 #0007;overflow-wrap:anywhere}
-#game .ppw-tv-frame .ppw-tv-caption{font:800 10px/1.35 system-ui;
+#game .ppw-tv-frame:not([data-kind="open"]) .ppw-tv-caption{font:800 10px/1.35 system-ui;
  letter-spacing:.12em;color:var(--tv-accent)!important;text-transform:uppercase}
 #game .ppw-tv-frame .ppw-tv-fighters{display:flex;width:100%;align-items:stretch;gap:5px;min-width:0}
 #game .ppw-tv-frame .ppw-tv-fighter{display:flex;flex:1 1 0;min-width:0;
@@ -38,56 +38,56 @@
  color:var(--tv-ink)!important;overflow-wrap:anywhere}
 #game .ppw-tv-frame .ppw-tv-lower-show{font:800 10px system-ui;text-transform:uppercase;
  color:var(--tv-accent)!important;letter-spacing:.09em}
-#game .ppw-tv-frame .ppw-tv-footer{display:flex;justify-content:space-between;gap:10px;
+#game .ppw-tv-frame:not([data-kind="open"]) .ppw-tv-footer{display:flex;justify-content:space-between;gap:10px;
  font:850 9px/1.25 system-ui;border-top:1px solid var(--tv-border);
  color:var(--tv-dim)!important;padding-top:8px;letter-spacing:.06em}
-#game .ppw-tv-frame[data-broadcast-package=primetime]{--tv-bg:linear-gradient(155deg,#143c89,#0d1643);--tv-panel:#164078;--tv-ink:#f4faff;--tv-accent:#8ce8ff;--tv-border:#6fa5ec;--tv-red:#b91c36}
-#game .ppw-tv-frame[data-broadcast-package=primetime] .ppw-tv-title{text-shadow:4px 4px 0 #d1364b}
-#game .ppw-tv-frame[data-broadcast-package=primetime] .ppw-tv-motion{background:repeating-linear-gradient(145deg,transparent 0 30px,#54b8ff14 31px 54px,transparent 54px 90px);animation:ppw-tv-drift 10s linear infinite}
-#game .ppw-tv-frame[data-broadcast-package=territory]{--tv-bg:#eaddb7;--tv-panel:#f4e4c5;--tv-ink:#3f2821;--tv-accent:#8f342d;--tv-dim:#66483c;--tv-border:#a55a48;--tv-red:#87392e;border:5px double var(--tv-border);border-radius:3px;background:repeating-linear-gradient(0deg,#f0e0bc 0 15px,#e8d6ad 16px 17px)}
-#game .ppw-tv-frame[data-broadcast-package=territory] :is(.ppw-tv-title,.ppw-tv-fighter){font-family:Georgia,serif;font-style:normal}
-#game .ppw-tv-frame[data-broadcast-package=territory] .ppw-tv-red-label{background:#923e32!important;color:#fff8e5!important}
-#game .ppw-tv-frame[data-broadcast-package=midnight]{--tv-bg:radial-gradient(ellipse at 50% 48%,#58327e,#170e34 70%);--tv-panel:#291647;--tv-ink:#f0fbff;--tv-accent:#8af8ff;--tv-dim:#e9b3ff;--tv-border:#d274eb;--tv-red:#b5235b}
-#game .ppw-tv-frame[data-broadcast-package=midnight] .ppw-tv-motion{inset:42% -70% -50%;background:linear-gradient(#f46aee66 1px,transparent 1px),linear-gradient(90deg,#5cdfff66 1px,transparent 1px);background-size:27px 27px;transform:perspective(150px) rotateX(62deg)}
-#game .ppw-tv-frame[data-broadcast-package=midnight] .ppw-tv-title{color:#95f8ff!important;text-shadow:0 0 15px #27d6f0,0 0 24px #d34db5}
-#game .ppw-tv-frame[data-broadcast-package=prizefight]{--tv-bg:linear-gradient(155deg,#fbfbf5,#dfe4e9);--tv-panel:#162235;--tv-ink:#15202c;--tv-accent:#ac2437;--tv-dim:#344253;--tv-border:#283340;--tv-red:#ae1d36;border:4px solid var(--tv-border)}
-#game .ppw-tv-frame[data-broadcast-package=prizefight] .ppw-tv-motion::after{content:"";position:absolute;inset:26% -30% auto;height:23%;background:#cb2e43;transform:rotate(-19deg);opacity:.91}
-#game .ppw-tv-frame[data-broadcast-package=prizefight] .ppw-tv-fighter{color:#fff!important;border-color:#b73548}
-#game .ppw-tv-frame[data-broadcast-package=prizefight] .ppw-tv-title{font-style:normal;text-shadow:2px 2px 0 #c9cbd1}
-#game .ppw-tv-frame[data-broadcast-package=renegade]{--tv-bg:repeating-linear-gradient(-23deg,#141d19 0 28px,#27312a 29px 32px,#131b19 33px 56px);--tv-panel:#111c18;--tv-ink:#eefeaa;--tv-accent:#e3ff5a;--tv-dim:#e5ebcb;--tv-border:#dffc68;--tv-red:#bd233e}
-#game .ppw-tv-frame[data-broadcast-package=renegade] .ppw-tv-motion::before{content:"";position:absolute;left:-20%;width:140%;height:25%;top:45%;background:#c7f744;transform:rotate(-14deg)}
-#game .ppw-tv-frame[data-broadcast-package=renegade] .ppw-tv-title{font-style:italic;transform:rotate(-2deg)}
-#game .ppw-tv-frame[data-broadcast-package=prestige]{--tv-bg:radial-gradient(ellipse at 50% 40%,#654534,#201a21 70%);--tv-panel:#352a23;--tv-ink:#ffe9b7;--tv-accent:#f4cf8d;--tv-dim:#ead9bc;--tv-border:#c7a467;--tv-red:#833735;border:3px solid var(--tv-border)}
-#game .ppw-tv-frame[data-broadcast-package=prestige]::before{content:"";position:absolute;inset:8px;border:1px solid #eed69a88;pointer-events:none;border-radius:23px 23px 5px 5px}
-#game .ppw-tv-frame[data-broadcast-package=prestige] .ppw-tv-title{font-family:Georgia,serif;font-style:normal}
-#game .ppw-tv-frame[data-broadcast-package=prestige] .ppw-tv-motion{inset:-40%;background:linear-gradient(110deg,transparent 43%,#ffe6a322 50%,transparent 57%);animation:ppw-tv-sheen 10s ease-in-out infinite}
-#game .ppw-tv-frame[data-broadcast-package=booker]{--tv-bg:linear-gradient(180deg,#213a81 0 57%,#992c41 57%);--tv-panel:#dce3ee;--tv-ink:#fff4c9;--tv-accent:#ffe8a0;--tv-dim:#e7eeff;--tv-border:#bfcde0;--tv-red:#9a203a;border:6px ridge var(--tv-border);border-radius:2px}
-#game .ppw-tv-frame[data-broadcast-package=booker]::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:repeating-linear-gradient(0deg,#0000001a 0 2px,transparent 2px 5px)}
-#game .ppw-tv-frame[data-broadcast-package=booker] :is(.ppw-tv-title,.ppw-tv-fighter,.ppw-tv-lower-name){font-family:ui-monospace,"Courier New",monospace;font-style:normal}
-#game .ppw-tv-frame[data-broadcast-package=booker] .ppw-tv-fighter{color:#203568!important}
-#game .ppw-tv-frame[data-broadcast-package=booker] .ppw-tv-lower{--tv-panel:#e5e9ef;--tv-ink:#1a2e63;--tv-accent:#a6293e}
-#game .ppw-tv-frame[data-broadcast-package=booker] .ppw-tv-motion{top:0;bottom:auto;height:12px;background:#fff9db24;animation:ppw-tv-scanner 9s linear infinite}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=primetime]{--tv-bg:linear-gradient(155deg,#143c89,#0d1643);--tv-panel:#164078;--tv-ink:#f4faff;--tv-accent:#8ce8ff;--tv-border:#6fa5ec;--tv-red:#b91c36}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=primetime] .ppw-tv-title{text-shadow:4px 4px 0 #d1364b}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=primetime] .ppw-tv-motion{background:repeating-linear-gradient(145deg,transparent 0 30px,#54b8ff14 31px 54px,transparent 54px 90px);animation:ppw-tv-drift 10s linear infinite}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=territory]{--tv-bg:#eaddb7;--tv-panel:#f4e4c5;--tv-ink:#3f2821;--tv-accent:#8f342d;--tv-dim:#66483c;--tv-border:#a55a48;--tv-red:#87392e;border:5px double var(--tv-border);border-radius:3px;background:repeating-linear-gradient(0deg,#f0e0bc 0 15px,#e8d6ad 16px 17px)}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=territory] :is(.ppw-tv-title,.ppw-tv-fighter){font-family:Georgia,serif;font-style:normal}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=territory] .ppw-tv-red-label{background:#923e32!important;color:#fff8e5!important}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=midnight]{--tv-bg:radial-gradient(ellipse at 50% 48%,#58327e,#170e34 70%);--tv-panel:#291647;--tv-ink:#f0fbff;--tv-accent:#8af8ff;--tv-dim:#e9b3ff;--tv-border:#d274eb;--tv-red:#b5235b}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=midnight] .ppw-tv-motion{inset:42% -70% -50%;background:linear-gradient(#f46aee66 1px,transparent 1px),linear-gradient(90deg,#5cdfff66 1px,transparent 1px);background-size:27px 27px;transform:perspective(150px) rotateX(62deg)}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=midnight] .ppw-tv-title{color:#95f8ff!important;text-shadow:0 0 15px #27d6f0,0 0 24px #d34db5}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=prizefight]{--tv-bg:linear-gradient(155deg,#fbfbf5,#dfe4e9);--tv-panel:#162235;--tv-ink:#15202c;--tv-accent:#ac2437;--tv-dim:#344253;--tv-border:#283340;--tv-red:#ae1d36;border:4px solid var(--tv-border)}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=prizefight] .ppw-tv-motion::after{content:"";position:absolute;inset:26% -30% auto;height:23%;background:#cb2e43;transform:rotate(-19deg);opacity:.91}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=prizefight] .ppw-tv-fighter{color:#fff!important;border-color:#b73548}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=prizefight] .ppw-tv-title{font-style:normal;text-shadow:2px 2px 0 #c9cbd1}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=renegade]{--tv-bg:repeating-linear-gradient(-23deg,#141d19 0 28px,#27312a 29px 32px,#131b19 33px 56px);--tv-panel:#111c18;--tv-ink:#eefeaa;--tv-accent:#e3ff5a;--tv-dim:#e5ebcb;--tv-border:#dffc68;--tv-red:#bd233e}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=renegade] .ppw-tv-motion::before{content:"";position:absolute;left:-20%;width:140%;height:25%;top:45%;background:#c7f744;transform:rotate(-14deg)}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=renegade] .ppw-tv-title{font-style:italic;transform:rotate(-2deg)}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=prestige]{--tv-bg:radial-gradient(ellipse at 50% 40%,#654534,#201a21 70%);--tv-panel:#352a23;--tv-ink:#ffe9b7;--tv-accent:#f4cf8d;--tv-dim:#ead9bc;--tv-border:#c7a467;--tv-red:#833735;border:3px solid var(--tv-border)}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=prestige]::before{content:"";position:absolute;inset:8px;border:1px solid #eed69a88;pointer-events:none;border-radius:23px 23px 5px 5px}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=prestige] .ppw-tv-title{font-family:Georgia,serif;font-style:normal}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=prestige] .ppw-tv-motion{inset:-40%;background:linear-gradient(110deg,transparent 43%,#ffe6a322 50%,transparent 57%);animation:ppw-tv-sheen 10s ease-in-out infinite}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=booker]{--tv-bg:linear-gradient(180deg,#213a81 0 57%,#992c41 57%);--tv-panel:#dce3ee;--tv-ink:#fff4c9;--tv-accent:#ffe8a0;--tv-dim:#e7eeff;--tv-border:#bfcde0;--tv-red:#9a203a;border:6px ridge var(--tv-border);border-radius:2px}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=booker]::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:repeating-linear-gradient(0deg,#0000001a 0 2px,transparent 2px 5px)}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=booker] :is(.ppw-tv-title,.ppw-tv-fighter,.ppw-tv-lower-name){font-family:ui-monospace,"Courier New",monospace;font-style:normal}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=booker] .ppw-tv-fighter{color:#203568!important}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=booker] .ppw-tv-lower{--tv-panel:#e5e9ef;--tv-ink:#1a2e63;--tv-accent:#a6293e}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=booker] .ppw-tv-motion{top:0;bottom:auto;height:12px;background:#fff9db24;animation:ppw-tv-scanner 9s linear infinite}
 /* Strong Style is a dark, austere arena scoreboard, not Prizefight's pale
    magazine graphic. Every banner and white fighter panel has its own ink. */
-#game .ppw-tv-frame[data-broadcast-package=strongstyle]{--tv-bg:repeating-linear-gradient(90deg,#0e1119 0 31px,#191d27 32px 34px);--tv-panel:#f5f3ed;--tv-ink:#fff8ee;--tv-accent:#ffb4b8;--tv-dim:#e3e7ed;--tv-border:#b82843;--tv-red:#a91c37;border:0;border-left:10px solid #c42b43;border-radius:0}
-#game .ppw-tv-frame[data-broadcast-package=strongstyle] .ppw-tv-motion::before{content:"";position:absolute;top:-10%;left:70%;width:9%;height:130%;transform:skewX(-17deg);background:#ce3049;opacity:.5}
-#game .ppw-tv-frame[data-broadcast-package=strongstyle] .ppw-tv-title{font-style:normal;letter-spacing:-.075em;text-shadow:none}
-#game .ppw-tv-frame[data-broadcast-package=strongstyle] .ppw-tv-fighter{color:#131b28!important;border:2px solid #d6d4d1;border-bottom:5px solid #c42b43}
-#game .ppw-tv-frame[data-broadcast-package=strongstyle] .ppw-tv-lower-name{color:#131b28!important}
-#game .ppw-tv-frame[data-broadcast-package=strongstyle] .ppw-tv-lower-show{color:#8a2033!important}
-#game .ppw-tv-frame[data-broadcast-package=luchafiesta]{--tv-bg:radial-gradient(circle at 45% 45%,#ff8a69,#d94186 53%,#4d2696);--tv-panel:#6c348b;--tv-ink:#fff9e0;--tv-accent:#fff1a1;--tv-dim:#ebffff;--tv-border:#ffe6a2;--tv-red:#94325d}
-#game .ppw-tv-frame[data-broadcast-package=luchafiesta] .ppw-tv-motion{inset:-75%;background:repeating-conic-gradient(transparent 0 12deg,#7dffff24 13deg 22deg,transparent 22deg 31deg);animation:ppw-tv-turn 45s linear infinite}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=strongstyle]{--tv-bg:repeating-linear-gradient(90deg,#0e1119 0 31px,#191d27 32px 34px);--tv-panel:#f5f3ed;--tv-ink:#fff8ee;--tv-accent:#ffb4b8;--tv-dim:#e3e7ed;--tv-border:#b82843;--tv-red:#a91c37;border:0;border-left:10px solid #c42b43;border-radius:0}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=strongstyle] .ppw-tv-motion::before{content:"";position:absolute;top:-10%;left:70%;width:9%;height:130%;transform:skewX(-17deg);background:#ce3049;opacity:.5}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=strongstyle] .ppw-tv-title{font-style:normal;letter-spacing:-.075em;text-shadow:none}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=strongstyle] .ppw-tv-fighter{color:#131b28!important;border:2px solid #d6d4d1;border-bottom:5px solid #c42b43}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=strongstyle] .ppw-tv-lower-name{color:#131b28!important}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=strongstyle] .ppw-tv-lower-show{color:#8a2033!important}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=luchafiesta]{--tv-bg:radial-gradient(circle at 45% 45%,#ff8a69,#d94186 53%,#4d2696);--tv-panel:#6c348b;--tv-ink:#fff9e0;--tv-accent:#fff1a1;--tv-dim:#ebffff;--tv-border:#ffe6a2;--tv-red:#94325d}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=luchafiesta] .ppw-tv-motion{inset:-75%;background:repeating-conic-gradient(transparent 0 12deg,#7dffff24 13deg 22deg,transparent 22deg 31deg);animation:ppw-tv-turn 45s linear infinite}
 /* Compact in-editor graphics stay small: no portraits and no ongoing animations. */
 #game .ppw-tv-frame[data-compact=true]{aspect-ratio:auto;min-height:112px;max-width:100%;padding:10px 12px;margin:0;gap:6px}
 #game .ppw-tv-frame[data-compact=true] .ppw-tv-motion{animation:none!important}
 #game .ppw-tv-frame[data-compact=true] .ppw-tv-top,
-#game .ppw-tv-frame[data-compact=true] .ppw-tv-footer{display:none}
-#game .ppw-tv-frame[data-compact=true] .ppw-tv-title{font-size:22px}
+#game .ppw-tv-frame:not([data-kind="open"])[data-compact=true] .ppw-tv-footer{display:none}
+#game .ppw-tv-frame:not([data-kind="open"])[data-compact=true] .ppw-tv-title{font-size:22px}
 #game .ppw-tv-frame[data-compact=true] .ppw-tv-centre{gap:7px}
 #game .ppw-tv-frame[data-compact=true] .ppw-tv-fighter{font-size:14px;padding:9px 5px}
 #game .ppw-tv-frame[data-compact=true] .ppw-tv-lower{padding:8px 10px}
 #game .ppw-tv-frame[data-compact=true] .ppw-tv-lower-name{font-size:20px}
-#game .ppw-tv-frame[data-compact=true] .ppw-tv-red-label{font-size:9px;padding:4px 7px}
+#game .ppw-tv-frame:not([data-kind="open"])[data-compact=true] .ppw-tv-red-label{font-size:9px;padding:4px 7px}
 /* Independent of the player's Results Skin: one opening above the report.
    The close button is always a real accessible button. */
 #game .ppw-tv-opening-wrap{position:relative;max-width:600px;margin:0 auto 14px}
@@ -138,45 +138,45 @@
 
 /* Contrast refinements: on bright/red slashes, names sit on ivory cards;
    the VS separator stays white on a dark plate instead of red-on-red. */
-#game .ppw-tv-frame[data-broadcast-package=prizefight] .ppw-tv-title,
-#game .ppw-tv-frame[data-broadcast-package=strongstyle] .ppw-tv-title{
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=prizefight] .ppw-tv-title,
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=strongstyle] .ppw-tv-title{
  background:#fffdf5eb;padding:6px 9px;color:#172132!important;
  text-shadow:none;max-width:100%}
-#game .ppw-tv-frame[data-broadcast-package=prizefight] .ppw-tv-vs,
-#game .ppw-tv-frame[data-broadcast-package=strongstyle] .ppw-tv-vs{
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=prizefight] .ppw-tv-vs,
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=strongstyle] .ppw-tv-vs{
  background:#1b2634;color:#fff!important;padding:5px 6px;border-radius:3px}
-#game .ppw-tv-frame[data-broadcast-package=renegade] .ppw-tv-title{
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=renegade] .ppw-tv-title{
  background:#101915ef;padding:6px 9px;border-left:4px solid #e3ff5a}
-#game .ppw-tv-frame[data-broadcast-package=luchafiesta] .ppw-tv-title{
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=luchafiesta] .ppw-tv-title{
  text-shadow:3px 4px 0 #8d2a7c,0 0 11px #9c387f}
 
 /* Opaque captions prevent red text disappearing into a red stripe, or
    lime yellow text disappearing into Renegade's highlighter stripe. */
-#game .ppw-tv-frame .ppw-tv-caption{align-self:flex-start;position:relative;z-index:2;
+#game .ppw-tv-frame:not([data-kind="open"]) .ppw-tv-caption{align-self:flex-start;position:relative;z-index:2;
  background:#16283ceF!important;color:#fff!important;padding:6px 9px;
  text-shadow:none!important;letter-spacing:.07em}
-#game .ppw-tv-frame[data-broadcast-package=renegade] .ppw-tv-caption{
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=renegade] .ppw-tv-caption{
  background:#111b17!important;color:#eaffaa!important}
-#game .ppw-tv-frame[data-broadcast-package=territory] .ppw-tv-caption{
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=territory] .ppw-tv-caption{
  background:#663a2e!important;color:#fff5df!important}
-#game .ppw-tv-frame[data-broadcast-package=prizefight] .ppw-tv-motion::after{
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=prizefight] .ppw-tv-motion::after{
  height:12%;top:44%;transform:rotate(-12deg);background:#ad2b40}
-#game .ppw-tv-frame[data-broadcast-package=strongstyle]{
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=strongstyle]{
  --tv-accent:#18666e;--tv-border:#286a75;border:2px solid #1b6870}
-#game .ppw-tv-frame[data-broadcast-package=strongstyle] .ppw-tv-motion::before{
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=strongstyle] .ppw-tv-motion::before{
  top:0;left:auto;right:13%;width:12%;height:100%;
  transform:skew(-14deg);background:#c22c41}
-#game .ppw-tv-frame[data-broadcast-package=strongstyle] .ppw-tv-title{
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=strongstyle] .ppw-tv-title{
  background:#fff!important;border-left:5px solid #b8263c}
-#game .ppw-tv-frame[data-broadcast-package=strongstyle] .ppw-tv-fighter{border-bottom-color:#247b84}
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=strongstyle] .ppw-tv-fighter{border-bottom-color:#247b84}
 
 /* Branding label remains readable when a red or neon stripe crosses it. */
-#game .ppw-tv-frame .ppw-tv-broadcast-label{
+#game .ppw-tv-frame:not([data-kind="open"]) .ppw-tv-broadcast-label{
  display:inline-flex;align-items:center;justify-content:center;
  position:relative;z-index:2;max-width:40%;padding:5px 7px;
  background:#162a39!important;color:#fff!important;border-radius:3px;
  text-shadow:none!important;font-size:9px;overflow-wrap:anywhere}
-#game .ppw-tv-frame[data-broadcast-package=territory] .ppw-tv-broadcast-label{
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=territory] .ppw-tv-broadcast-label{
  background:#503627!important;color:#fff8dd!important}
-#game .ppw-tv-frame[data-broadcast-package=renegade] .ppw-tv-broadcast-label{
+#game .ppw-tv-frame:not([data-kind="open"])[data-broadcast-package=renegade] .ppw-tv-broadcast-label{
  background:#101b15!important;color:#e9ffb1!important}
