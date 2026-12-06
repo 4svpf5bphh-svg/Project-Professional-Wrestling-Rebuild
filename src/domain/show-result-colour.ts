@@ -88,13 +88,12 @@ export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
   finish==="FOREIGN_OBJECT"?say("gets away with it","get away with it"):
   has("HOT_TAG")?say("makes the tag count","make the tag count"):
   finish==="INJURY_STOPPAGE"?say("wins after the stoppage","win after the stoppage"):
-  has("NEAR_FALL")?say("survives the scare","survive the scare"):
+  has("NEAR_FALL")?say("takes the deciding fall","take the deciding fall"):
   clean?say("scores the three-count","score the three-count"):entry.headline);
  const finishLine=!winner?describeNoWinnerFinish(finish,matchContext?.format.startsWith("Iron Man"))??entry.summary:
-  clean?has("FINISHER")?"The cover held for three.":
-   winner+(has("NEAR_FALL")?" came back to take the deciding fall.":" earned the three-count."):
+  clean?winner+" took the deciding three-count.":
   flash?winner+" stole it with a flash pin.":
-  finish==="SUBMISSION"?has("FINISHER")?"That forced the tap.":winner+" forced the tap.":
+  finish==="SUBMISSION"?winner+" won by submission.":
   finish==="FOREIGN_OBJECT"?
    (matchContext?.finishProp?"A "+finishPropLabel(matchContext.finishProp):"A concealed weapon")+
     " swung the result "+(fallout?.finishCheaterName?"for "+fallout.finishCheaterName:"out of the referee’s sight")+

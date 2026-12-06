@@ -1,4 +1,5 @@
 import type {WrestlerPersonality} from "./wrestler-personality.js";
+import {privateWrestlerRequest,privateWrestlerReply,type PrivateWrestlerSpeaker} from "./wrestler-editorial-voice.js";
 /** Text is presentation; request, decision and certified match evidence are gameplay. */
 import {managementContractHorizon,managementWeek,type BackstageManagementContext}
  from "./backstage-management-context.js";
@@ -49,7 +50,7 @@ export function backstageDecisionEffect(kind:BackstageKind,decision:BackstageDec
    ["PROMISE_APPEARANCE","PROMISE_SEGMENT","PROMISE_FEATURED","PROMISE_TITLE_MATCH"].includes(decision)?
     "PROMISED" as const:"ANSWERED" as const};
 }
-export function backstageMessage(kind:BackstageKind,evidence?:{
+type BackstageMessageEvidence={
  observedMatchShows?:number|null;averageCrowd?:number|null;
  partnerName?:string;verifiedTagShows?:number|null;averageExecution?:number|null;
  workingVerifiedShows?:number|null;workingTrustDelta?:number|null;
@@ -59,7 +60,8 @@ export function backstageMessage(kind:BackstageKind,evidence?:{
  managementContext?:BackstageManagementContext|null;
  careerStage?:"PROSPECT"|"PRIME"|"VETERAN"|"SPECIAL_ATTRACTION"|null;
  createdWeekIndex?:number|null;personality?:WrestlerPersonality;
-},requestId=""){
+};
+function canonicalBackstageMessage(kind:BackstageKind,evidence?:BackstageMessageEvidence,requestId=""){
  // Pure, deterministic conversational inflection; never generate a new
  // message just because a wrestler thread is reopened.
  let hash=0;
@@ -408,7 +410,7 @@ const topicWrestlerReplies:Partial<Record<BackstageKind,Partial<Record<"TALK"|"D
   TALK:"I want to believe that. I'll be watching what happens next.",
   DECLINE:"That doesn't rebuild the trust we lost."}
 };
-export function backstageReply(decision:BackstageDecision,status:string,kind?:BackstageKind){
+function canonicalBackstageReply(decision:BackstageDecision,status:string,kind?:BackstageKind){
  if(status==="FULFILLED")return decision==="PROMISE_SEGMENT"?
   "You gave me that on-screen moment. I appreciate you following through.":
   "You kept your word. That match meant a lot to me.";
@@ -433,4 +435,17 @@ export function backstageReply(decision:BackstageDecision,status:string,kind?:Ba
   case "EXPLORE_RIVALRY":return "Let's tell this story right. Start the programme when you're ready; you call the shots.";
   case "NOT_NOW":return "No worries. We'll keep doing our own thing.";
  }
+}
+
+export function backstageMessage(kind:BackstageKind,evidence?:BackstageMessageEvidence,
+ requestId="",speaker?:PrivateWrestlerSpeaker):string{
+ const canonical=canonicalBackstageMessage(kind,evidence,requestId);
+ if(!speaker)return canonical;
+ return privateWrestlerRequest(speaker,kind,canonical,!!evidence?.managementContext||
+  (kind==="BOOKING_OMISSION"&&!!evidence?.observedAbsentWeeks));
+}
+export function backstageReply(decision:BackstageDecision,status:string,kind?:BackstageKind,
+ speaker?:PrivateWrestlerSpeaker):string{
+ const canonical=canonicalBackstageReply(decision,status,kind);
+ return speaker?privateWrestlerReply(speaker,decision,status,canonical):canonical;
 }

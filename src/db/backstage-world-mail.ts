@@ -70,6 +70,7 @@ interface MailRow extends Record<string,unknown>{
  story_week_index?:number|null;story_crowd_response?:number|null;
  story_format?:"SOLO"|"RELATIONSHIP"|"FACTION"|null;
  story_show_name?:string|null;story_segment_kind?:string|null;story_finale_delivered?:boolean|null;
+ story_ring_name?:string|null;story_character?:string|null;
  advice_programme_id?:string|null;can_story_follow_up?:boolean;story_follow_up_choice?:string|null;
  can_reply:boolean;content_concern:boolean;can_staff_reply:boolean;
  staff_reply_decision:string|null;staff_reply_status:string|null;
@@ -726,6 +727,8 @@ SELECT c.id,c.kind,c.sender_key,c.subject,c.body,c.action,
  CASE WHEN c.kind='LOCKER_ROOM' THEN story.show_name END AS story_show_name,
  CASE WHEN c.kind='LOCKER_ROOM' THEN story.segment_kind END AS story_segment_kind,
  CASE WHEN c.kind='LOCKER_ROOM' THEN story.finale_delivered END AS story_finale_delivered,
+ CASE WHEN c.kind='LOCKER_ROOM' THEN story.ring_name END AS story_ring_name,
+ CASE WHEN c.kind='LOCKER_ROOM' THEN story.character END AS story_character,
  (story.status='ACTIVE' AND story.finale_delivered=false AND NOT (
   coalesce(story.follow_up->>'sourceShowId','')=story.show_id
   AND coalesce(story.follow_up->>'sourceSlotId','')=story.slot_id
@@ -825,9 +828,20 @@ LEFT JOIN LATERAL (
 LEFT JOIN LATERAL (
  SELECT s.programme_id,s.show_id,s.slot_id,s.week_index,
   s.crowd_response,p.programme_format,p.status,s.finale_delivered,s.show_name,s.segment_kind,
-  p.creative_intent->'followUp' AS follow_up
+  p.creative_intent->'followUp' AS follow_up,
+  COALESCE(historical.previous_persona->>'personaName',
+   CASE WHEN identity.introduced_week_index<=s.week_index THEN identity.persona->>'personaName' END) AS ring_name,
+  COALESCE(historical.previous_persona->>'gimmickId',
+   CASE WHEN identity.introduced_week_index<=s.week_index THEN identity.persona->>'gimmickId' END) AS character
  FROM story_scene s JOIN ppw_programmes p ON p.world_id=$1
   AND p.promotion_id=$2 AND p.programme_id=s.programme_id
+ LEFT JOIN ppw_portable_personas identity ON c.kind='LOCKER_ROOM' AND identity.world_id=$1 AND identity.person_id=s.sender_key
+ LEFT JOIN LATERAL (
+  SELECT h.previous_persona FROM ppw_portable_persona_history h
+  WHERE h.world_id=$1 AND h.person_id=s.sender_key
+   AND h.started_week_index<=s.week_index AND h.ended_week_index>s.week_index
+  ORDER BY h.revision DESC LIMIT 1
+ ) historical ON c.kind='LOCKER_ROOM'
  WHERE c.evidence='story-scene:'||s.programme_id||':'||
    s.show_id||':'||s.slot_id||':'||s.sender_key
   OR c.evidence='story-staff:'||s.programme_id||':'||
@@ -913,10 +927,10 @@ function decode(rows:readonly MailRow[]):WorldMail[]{
    ...(r.kind==="STAFF"||r.kind==="SCOUT"?{senderStaffId:r.sender_key}:{}),
    subject:r.subject,body:r.kind==="LOCKER_ROOM"&&r.story_chapter===true&&
      r.story_show_name&&r.story_segment_kind&&typeof r.story_finale_delivered==="boolean"?
-     storyReactionVoice({personId:r.sender_key,name:r.sender_name!,showName:r.story_show_name,
+     storyReactionVoice({personId:r.sender_key,name:r.story_ring_name??r.sender_name!,showName:r.story_show_name,
       segmentKind:r.story_segment_kind,format:r.story_format!,crowd:r.story_crowd_response!,
       finale:r.story_finale_delivered,sourceId:r.id,
-       character:fullRealRosterIdentityFor(r.sender_name!)?.gimmickArchetype}):
+       character:r.story_character??fullRealRosterIdentityFor(r.sender_name!)?.gimmickArchetype}):
      r.kind==="STAFF"&&staffProfiles.has(r.sender_key)?
     staffAlertVoice(staffProfiles.get(r.sender_key)!,r.subject,r.body):r.body,
    action:r.action,

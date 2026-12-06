@@ -1184,3 +1184,6 @@ MPR2 PR #174 released at 9fe6b9e4ccafdec4de4152cae4e8423e2b00ade2; production dp
 
 ### MPR5B — Expanded character/public voice and exceptional match writing, 2026-12-06
 - 30 additional named fictional profiles, shared guide-based story voice and existing certified persona public Hot Tag and AI prompt, no change to game mechanics, eligibility or query count. Improved 4.75–5-star certified fallback judgments, actual replay and duration, Final Bell title priority. Targeted unit assertions; verification pending. No production changes or paid calls.
+
+### MPR5B — Private conversation and historical persona, 2026-12-06
+- Ordinary requests and promise replies share voices under persisted personality flag. Historical persona in bounded story mail; no extra SQL statement. Preserve facts, choices and authored copy. Separate mixed/finale/group voice, explicit finish winner. Tests added, exact-head verification and measured workload outstanding. No provider calls or production actions.

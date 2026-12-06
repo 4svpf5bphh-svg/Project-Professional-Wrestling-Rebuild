@@ -78,6 +78,11 @@ test("solo, relationship and faction reactions require certified linked cast, re
    }
    // A named-only target is not a performer and must not be given a voice.
    const unrelated="unrelated-"+suffix;
+   // Historical character must win over a later repackage for this scene.
+   const oldPersona={personaName:"The Veteran",gimmickId:"TECHNICAL_WIZARD",primaryStyle:"TECHNICAL",secondaryStyle:null,signatureMoves:[],finishingMoves:[],source:"GAME_AUTHORED"};
+   const newPersona={...oldPersona,personaName:"The Monster",gimmickId:"MONSTER"};
+   await tx.query("INSERT INTO ppw_portable_personas(world_id,person_id,revision,persona,provenance,introduced_week_index) VALUES($1,$2,2,$3::jsonb,'GAME_AUTHORED',1)",[worldId,ids[0],JSON.stringify(newPersona)]);
+   await tx.query("INSERT INTO ppw_portable_persona_history(world_id,person_id,revision,previous_persona,started_week_index,ended_week_index) VALUES($1,$2,1,$3::jsonb,0,1)",[worldId,ids[0],JSON.stringify(oldPersona)]);
    await tx.query("INSERT INTO ppw_programmes"+
     "(world_id,promotion_id,programme_id,status,programme_format,repetition,heat)"+
     " VALUES($1,$2,$3,'ACTIVE','SOLO',0,50)",
@@ -142,7 +147,8 @@ test("solo, relationship and faction reactions require certified linked cast, re
    const message=wrestlers.find(m=>m.storyProgrammeId===chapter.programmeId)!;
    assert.ok(message.body.startsWith("About that interview on Our First Chapter: "));
    assert.equal(message.body,storyReactionVoice({personId:chapter.speaker,
-    name:message.sender,showName:"Our First Chapter",segmentKind:"INTERVIEW",
+    name:chapter.position===0?"The Veteran":message.sender,
+    ...(chapter.position===0?{character:"TECHNICAL_WIZARD"}:{}),showName:"Our First Chapter",segmentKind:"INTERVIEW",
     format:chapter.format,crowd:chapter.crowd,finale:chapter.position===2,sourceId:message.id}));
   }
   assert.equal(new Set(wrestlers.map(m=>m.body)).size,3);

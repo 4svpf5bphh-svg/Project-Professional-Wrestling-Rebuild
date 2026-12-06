@@ -58,3 +58,13 @@ test("public voice preserves verified copy, never exports private story requests
  assert.equal(publicWrestlerVoice("same","MJF",null,text,"WIN",true),text);
  assert.equal(publicWrestlerVoice("same","MJF",null,"x".repeat(230),"WIN"),"x".repeat(230));
 });
+
+test("named story voices preserve group and finale semantics even with mixed reception",()=>{
+ for(const name of ["CM Punk","Toni Storm","Gunther","Rhea Ripley"]){
+  const mixed={...scene,name,crowd:55};
+  const solo=storyReactionVoice(mixed),faction=storyReactionVoice({...mixed,format:"FACTION"});
+  assert.notEqual(solo,faction);
+  const finale=storyReactionVoice({...mixed,finale:true});
+  assert.notEqual(finale,solo);assert.doesNotMatch(finale,/give me|give us|next scene/i);
+ }
+});

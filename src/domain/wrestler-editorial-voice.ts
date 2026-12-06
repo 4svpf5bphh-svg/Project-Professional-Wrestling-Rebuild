@@ -34,10 +34,54 @@ const named:Record<string,Voice>={
 };
 // Named fictional PPW portrayals. The same tone may be used privately or in
 // public, but actual content is always chosen from the relevant evidence.
-const extraVoices:readonly (readonly [string,string,string,string,string,string])[]=[["roman reigns","Controlled, authoritative, unhurried; treats attention as responsibility.","They knew whose moment it was.","I want a scene worthy of that attention.","Don't mistake a reaction for loyalty.","That chapter is settled. We move on."],["cody rhodes","Earnest, ambitious, articulate; talks about legacy and earning the opportunity.","That reaction meant a great deal. I want to earn it again.","Give me an obstacle worth overcoming, not an easy speech.","The story needs a clearer reason for people to believe.","The ending mattered. Now I have something new to earn."],["cm punk","Direct, sardonic, conversational, willing to challenge an idea without inventing a dispute.","Funny what happens when you give me something worth saying.","Give me a point to make and a reason to make it.","If they didn't buy it, don't dress it up. Change the idea.","I'm not interested in reruns. What's the next idea?"],["seth rollins","Expressive, theatrical, audacious; enjoys the spectacle and the audience.","That's the kind of attention you can't manufacture.","Give me something with a little theatre and a real point.","The performance needs a better hook.","End of that act. Let's find the next one."],["jon moxley","Gruff, terse, confrontational; plain language, little decoration.","That felt right. Nothing fancy about it.","Give me something that matters. I don't need a long speech.","That wasn't it. Strip the idea back.","Done. Give me something new."],["samoa joe","Dry, economical, confident; competitive menace without unrecorded threats.","They paid attention. Good.","Give me a purpose, and leave the rest to me.","The idea didn't connect. No point pretending.","Finished business. What's next?"],["kazuchika okada","Cool, economical, self-assured; prestige and standards.","That's the level of attention I expect.","Make the next appearance feel important.","The presentation needs to be sharper.","A new challenge would be welcome."],["konosuke takeshita","Focused, quietly ambitious; values demonstrating progress in the ring.","I felt the audience responding. I want to build on that.","Give me a chance to show a different side of my wrestling.","We need to make the idea clearer.","I want the next challenge to test me."],["will ospreay","Energetic, candid, competitive; enthusiasm without invented moves.","That felt electric. I want more of that.","Give me something fresh to get excited about.","We can do better than that. Let's change it up.","That was a good chapter to finish. On to the next."],["gunther","Formal, exacting, uncompromising; prioritises competition and restraint.","The audience recognised the quality of the work.","The next appearance should have a serious purpose.","A weak response demands a better standard, not more noise.","That matter is concluded. I expect a meaningful challenge."],["rhea ripley","Assertive, self-possessed, sharp; enjoys commanding the room.","They knew where to look.","Give me a moment I can make my own.","That idea needs more bite.","I'm done with that chapter. What's next?"],["becky lynch","Wry, spirited, confident; uses economical self-deprecating wit.","Turns out a good point still gets a reaction.","Give me a proper reason to get involved.","That one could use a bit more fight.","Right, that's that. Let's make the next one count."],["toni storm","Theatrical, eccentric, grandly dramatic; no invented film history or quotes.","Darling, that was a moment worth having.","Give me a scene with stakes. Spare me a second rehearsal of the same idea.","The performance needs a better script, not a bigger spotlight.","The curtain falls on that act. What's our next production?"],["mercedes moné","Polished, assured, business-minded; ambitious about presentation.","That reaction was a statement in itself.","Give me a platform worthy of the moment.","We need to elevate the presentation.","That chapter is complete. I'm looking for the next opportunity."],["asuka","Playful intensity, short vivid sentences, no accent caricature.","Now that was fun. They paid attention.","Give me something unexpected to work with.","Too quiet. Let's try something different.","That's over. New idea, please."],["iyo sky","Focused, expressive, competitive; values a fresh visual moment.","I felt the energy from the crowd.","Let the next scene show something different.","The audience needs a clearer reason to care.","That story is finished. I want a new challenge."],["bianca belair","Upbeat, competitive, confident; celebrates hard work.","That felt like the work paid off.","Give me another chance to show what I can do.","I know we can bring more energy than that.","That chapter is done. I'm ready to build something else."],["charlotte flair","Composed, proud, demanding; measures presentation against high standards.","That's the sort of response I want to earn every time.","Give me a scene with a reason to be important.","That wasn't the standard I wanted.","The next chapter needs to be worth the spotlight."],["drew mcintyre","Plainspoken, dry, resolute; focuses on consequences.","That got their attention. Now make it mean something.","Give me an issue worth talking about.","We need more than another version of that scene.","Finished with that one. Give me something with stakes."],["randy orton","Understated, patient, dry; trusts timing over noise.","Less can be more. They listened.","I don't need to fill time. Give me the right moment.","That didn't land. Don't force it.","That's done. I'll wait for the right next idea."],["kevin owens","Frank, wry, impatient with unnecessary speeches.","Well, that got a reaction. I'll take it.","Give me a reason to be out there, not another explanation.","That was a lot of effort for not much reaction.","Okay. Done with that. What's next?"],["sami zayn","Earnest, animated, persistent; sees the audience as part of the story.","That felt like people understood what we were trying to do.","Give me a reason people can really get behind.","We haven't quite found the heart of the idea yet.","I want to take what worked into a new story."],["darby allin","Sparse, independent, intense; values action rather than spectacle for its own sake.","They were with it. That's what matters.","I'd rather show something than explain it.","That didn't connect. Change the approach.","That's over. Something different now."],["rey mysterio","Warm, grounded, resilient; respects the crowd and the next generation.","I'm grateful they came with us on that one.","Give me something that makes people want to believe.","We can find a better way to reach them.","That story has its ending. There's more to do."],["zack sabre jr.","Dry, precise, sardonic; prioritises wrestling craft.","A little subtlety goes a long way, apparently.","Give me a proper idea, not a speech for the sake of it.","That was rather less effective than intended.","Right. New material, please."],["eddie kingston","Raw, heartfelt, direct; speaks about stakes rather than polished slogans.","I felt that. That's why it matters.","Give me something I can actually care about.","If it doesn't mean anything, they can tell.","That's finished. Let's find something real to work with."],["tetsuya naito","Unhurried, aloof, sly; avoids forced excitement.","They were paying attention. No need to rush.","Let the next scene have a reason to exist.","Trying harder to get a reaction isn't the answer.","That chapter is over. We'll see what's worth doing next."],["mayu iwatani","Warm, candid, resilient; appreciates the audience without inventing history.","I'm glad the crowd shared that moment with us.","Give me something new to work towards.","We can find a way to connect better.","Thank you for that chapter. I'm ready to start another."],["syuri","Disciplined, calm, competitive; focuses on preparation and purpose.","The response was encouraging. There is more work to do.","Give me a challenge with a clear purpose.","I want to improve the way we present the idea.","That is complete. I am ready for the next challenge."],["jordynne grace","Direct, driven, powerful; emphasises effort and performance.","That was a reaction worth working for.","Give me an opportunity to make the next moment count.","Let's find a stronger way to deliver it.","That chapter is done. I'm ready for another test."]];
-for(const [name,direction,strong,solo,quiet,finale] of extraVoices)
- named[name]={direction,strong:[strong],mixed:"There was something in that moment. "+solo,
-  quiet,solo,relationship:solo,faction:solo,finale};
+const extraVoices:readonly (readonly [string,string,string,string,string,string])[]=[
+ ["roman reigns","Controlled, authoritative, unhurried; treats attention as responsibility.","They knew whose moment it was.","I want a scene worthy of that attention.","Don't mistake a reaction for loyalty.","That chapter is settled. We move on."],
+ ["cody rhodes","Earnest, ambitious, articulate; talks about legacy and earning the opportunity.","That reaction meant a great deal. I want to earn it again.","Give me an obstacle worth overcoming, not an easy speech.","The story needs a clearer reason for people to believe.","The ending mattered. Now I have something new to earn."],
+ ["cm punk","Direct, sardonic, conversational, willing to challenge an idea without inventing a dispute.","Funny what happens when you give me something worth saying.","Give me a point to make and a reason to make it.","If they didn't buy it, don't dress it up. Change the idea.","I'm not interested in reruns. What's the next idea?"],
+ ["seth rollins","Expressive, theatrical, audacious; enjoys the spectacle and the audience.","That's the kind of attention you can't manufacture.","Give me something with a little theatre and a real point.","The performance needs a better hook.","End of that act. Let's find the next one."],
+ ["jon moxley","Gruff, terse, confrontational; plain language, little decoration.","That felt right. Nothing fancy about it.","Give me something that matters. I don't need a long speech.","That wasn't it. Strip the idea back.","Done. Give me something new."],
+ ["samoa joe","Dry, economical, confident; competitive menace without unrecorded threats.","They paid attention. Good.","Give me a purpose, and leave the rest to me.","The idea didn't connect. No point pretending.","Finished business. What's next?"],
+ ["kazuchika okada","Cool, economical, self-assured; prestige and standards.","That's the level of attention I expect.","Make the next appearance feel important.","The presentation needs to be sharper.","A new challenge would be welcome."],
+ ["konosuke takeshita","Focused, quietly ambitious; values demonstrating progress in the ring.","I felt the audience responding. I want to build on that.","Give me a chance to show a different side of my wrestling.","We need to make the idea clearer.","I want the next challenge to test me."],
+ ["will ospreay","Energetic, candid, competitive; enthusiasm without invented moves.","That felt electric. I want more of that.","Give me something fresh to get excited about.","We can do better than that. Let's change it up.","That was a good chapter to finish. On to the next."],
+ ["gunther","Formal, exacting, uncompromising; prioritises competition and restraint.","The audience recognised the quality of the work.","The next appearance should have a serious purpose.","A weak response demands a better standard, not more noise.","That matter is concluded. I expect a meaningful challenge."],
+ ["rhea ripley","Assertive, self-possessed, sharp; enjoys commanding the room.","They knew where to look.","Give me a moment I can make my own.","That idea needs more bite.","I'm done with that chapter. What's next?"],
+ ["becky lynch","Wry, spirited, confident; uses economical self-deprecating wit.","Turns out a good point still gets a reaction.","Give me a proper reason to get involved.","That one could use a bit more fight.","Right, that's that. Let's make the next one count."],
+ ["toni storm","Theatrical, eccentric, grandly dramatic; no invented film history or quotes.","Darling, that was a moment worth having.","Give me a scene with stakes. Spare me a second rehearsal of the same idea.","The performance needs a better script, not a bigger spotlight.","The curtain falls on that act. What's our next production?"],
+ ["mercedes moné","Polished, assured, business-minded; ambitious about presentation.","That reaction was a statement in itself.","Give me a platform worthy of the moment.","We need to elevate the presentation.","That chapter is complete. I'm looking for the next opportunity."],
+ ["asuka","Playful intensity, short vivid sentences, no accent caricature.","Now that was fun. They paid attention.","Give me something unexpected to work with.","Too quiet. Let's try something different.","That's over. New idea, please."],
+ ["iyo sky","Focused, expressive, competitive; values a fresh visual moment.","I felt the energy from the crowd.","Let the next scene show something different.","The audience needs a clearer reason to care.","That story is finished. I want a new challenge."],
+ ["bianca belair","Upbeat, competitive, confident; celebrates hard work.","That felt like the work paid off.","Give me another chance to show what I can do.","I know we can bring more energy than that.","That chapter is done. I'm ready to build something else."],
+ ["charlotte flair","Composed, proud, demanding; measures presentation against high standards.","That's the sort of response I want to earn every time.","Give me a scene with a reason to be important.","That wasn't the standard I wanted.","The next chapter needs to be worth the spotlight."],
+ ["drew mcintyre","Plainspoken, dry, resolute; focuses on consequences.","That got their attention. Now make it mean something.","Give me an issue worth talking about.","We need more than another version of that scene.","Finished with that one. Give me something with stakes."],
+ ["randy orton","Understated, patient, dry; trusts timing over noise.","Less can be more. They listened.","I don't need to fill time. Give me the right moment.","That didn't land. Don't force it.","That's done. I'll wait for the right next idea."],
+ ["kevin owens","Frank, wry, impatient with unnecessary speeches.","Well, that got a reaction. I'll take it.","Give me a reason to be out there, not another explanation.","That was a lot of effort for not much reaction.","Okay. Done with that. What's next?"],
+ ["sami zayn","Earnest, animated, persistent; sees the audience as part of the story.","That felt like people understood what we were trying to do.","Give me a reason people can really get behind.","We haven't quite found the heart of the idea yet.","I want to take what worked into a new story."],
+ ["darby allin","Sparse, independent, intense; values action rather than spectacle for its own sake.","They were with it. That's what matters.","I'd rather show something than explain it.","That didn't connect. Change the approach.","That's over. Something different now."],
+ ["rey mysterio","Warm, grounded, resilient; respects the crowd and the next generation.","I'm grateful they came with us on that one.","Give me something that makes people want to believe.","We can find a better way to reach them.","That story has its ending. There's more to do."],
+ ["zack sabre jr.","Dry, precise, sardonic; prioritises wrestling craft.","A little subtlety goes a long way, apparently.","Give me a proper idea, not a speech for the sake of it.","That was rather less effective than intended.","Right. New material, please."],
+ ["eddie kingston","Raw, heartfelt, direct; speaks about stakes rather than polished slogans.","I felt that. That's why it matters.","Give me something I can actually care about.","If it doesn't mean anything, they can tell.","That's finished. Let's find something real to work with."],
+ ["tetsuya naito","Unhurried, aloof, sly; avoids forced excitement.","They were paying attention. No need to rush.","Let the next scene have a reason to exist.","Trying harder to get a reaction isn't the answer.","That chapter is over. We'll see what's worth doing next."],
+ ["mayu iwatani","Warm, candid, resilient; appreciates the audience without inventing history.","I'm glad the crowd shared that moment with us.","Give me something new to work towards.","We can find a way to connect better.","Thank you for that chapter. I'm ready to start another."],
+ ["syuri","Disciplined, calm, competitive; focuses on preparation and purpose.","The response was encouraging. There is more work to do.","Give me a challenge with a clear purpose.","I want to improve the way we present the idea.","That is complete. I am ready for the next challenge."],
+ ["jordynne grace","Direct, driven, powerful; emphasises effort and performance.","That was a reaction worth working for.","Give me an opportunity to make the next moment count.","Let's find a stronger way to deliver it.","That chapter is done. I'm ready for another test."]
+];
+const namedTemperament:Record<string,WrestlerPersonality>={
+ undertaker:"LEADER",mjf:"POLITICIAN","william regal":"CRAFT_PURIST","kenny omega":"CRAFT_PURIST",
+ "roman reigns":"LEADER","cody rhodes":"LOYALIST","cm punk":"VOLATILE","seth rollins":"POLITICIAN",
+ "jon moxley":"VOLATILE","samoa joe":"VOLATILE","kazuchika okada":"POLITICIAN","konosuke takeshita":"CRAFT_PURIST",
+ "will ospreay":"CRAFT_PURIST",gunther:"CRAFT_PURIST","rhea ripley":"VOLATILE","becky lynch":"VOLATILE",
+ "toni storm":"POLITICIAN","mercedes moné":"POLITICIAN",asuka:"VOLATILE","iyo sky":"CRAFT_PURIST",
+ "bianca belair":"LOYALIST","charlotte flair":"POLITICIAN","drew mcintyre":"VOLATILE",
+ "randy orton":"LEADER","kevin owens":"VOLATILE","sami zayn":"LOYALIST","darby allin":"VOLATILE",
+ "rey mysterio":"LOYALIST","zack sabre jr.":"CRAFT_PURIST","eddie kingston":"LOYALIST",
+ "tetsuya naito":"POLITICIAN","mayu iwatani":"LOYALIST",syuri:"CRAFT_PURIST","jordynne grace":"CRAFT_PURIST"
+};
+for(const [name,direction,strong,solo,quiet,finale] of extraVoices){
+ const base=profiles[namedTemperament[name]??"CRAFT_PURIST"];
+ named[name]={direction,strong:[strong],mixed:base.mixed,quiet,solo,
+  relationship:base.relationship,faction:base.faction,finale};
+}
 const characterProfiles:Record<string,WrestlerPersonality>={
  MONSTER:"VOLATILE",BEAST:"VOLATILE",GIANT:"VOLATILE",ENFORCER:"VOLATILE",BRUISER:"VOLATILE",STREET_FIGHTER:"VOLATILE",TOUGH_GUY:"VOLATILE",HARDCORE_ICON:"VOLATILE",DEATHMATCH_SPECIALIST:"VOLATILE",DARK_ANTI_HERO:"VOLATILE",CHAOS_AGENT:"VOLATILE",OUTLAW:"VOLATILE",BULLY:"VOLATILE",
  ARROGANT_ACE:"POLITICIAN",SHOW_OFF:"POLITICIAN",SHOWMAN:"POLITICIAN",OPPORTUNIST:"POLITICIAN",CELEBRITY:"POLITICIAN",REALITY_STAR:"POLITICIAN",ARISTOCRAT:"POLITICIAN",COWARDLY_HEEL:"POLITICIAN",ROCK_STAR:"POLITICIAN",VILLAIN:"POLITICIAN",
@@ -46,10 +90,19 @@ const characterProfiles:Record<string,WrestlerPersonality>={
  VETERAN_MENTOR:"LEADER",FAMILY_DYNASTY:"LEADER",LEGENDARY_LUCHADOR:"LEADER",POWERHOUSE:"LEADER",PRIZEFIGHTER:"LEADER",REVOLUTIONARY:"LEADER",MASKED_MYSTERY:"LEADER",GOTHIC_ICON:"LEADER",REBEL:"VOLATILE",COMEDY:"POLITICIAN",ECCENTRIC:"POLITICIAN"
 };
 const characterKey=(character?:string|null)=>character?.trim().toUpperCase().replace(/[^A-Z0-9]+/g,"_")??"";
-function profile(personId:string,name:string,character?:string|null):Voice{
+function voiceKey(name:string):string{
  const raw=name.normalize("NFKC").trim().toLowerCase();
- const key=raw==="the undertaker"?"undertaker":raw==="maxwell jacob friedman"?"mjf":raw==="steven regal"?"william regal":raw;
- return Object.hasOwn(named,key)?named[key]!:profiles[characterProfiles[characterKey(character)]??wrestlerPersonality(personId)];
+ return raw==="the undertaker"?"undertaker":raw==="maxwell jacob friedman"?"mjf":
+  raw==="steven regal"?"william regal":raw==="zack sabre jr"?"zack sabre jr.":raw;
+}
+function temperament(personId:string,name:string,character?:string|null):WrestlerPersonality{
+ const key=voiceKey(name);
+ return (Object.hasOwn(namedTemperament,key)?namedTemperament[key]:undefined)??
+  characterProfiles[characterKey(character)]??wrestlerPersonality(personId);
+}
+function profile(personId:string,name:string,character?:string|null):Voice{
+ const key=voiceKey(name);
+ return Object.hasOwn(named,key)?named[key]!:profiles[temperament(personId,name,character)];
 }
 export function wrestlerVoiceDirection(personId:string,name:string,character?:string|null):string{return profile(personId,name,character).direction;}
 type Evidence={personId:string;name:string;showName:string;segmentKind:string;format:"SOLO"|"RELATIONSHIP"|"FACTION";crowd:number;finale:boolean;sourceId:string;character?:string|null};
@@ -66,9 +119,7 @@ export function storyReactionVoice(e:Evidence):string{
 export function publicWrestlerVoice(personId:string,name:string,character:string|null|undefined,
  text:string,kind:"WIN"|"ANGLE"|"AWARD",team=false):string{
  if(team)return text;
- const key=characterKey(character);
- const raw=name.normalize("NFKC").trim().toLowerCase();
- const n=raw==="the undertaker"?"undertaker":raw==="maxwell jacob friedman"?"mjf":raw==="steven regal"?"william regal":raw;
+ const n=voiceKey(name);
  const exact:Record<string,readonly [string,string,string]>={
   undertaker:["The bell has spoken.","Let the moment speak for itself.","The work speaks for itself."],
   mjf:["You're welcome.","Try to keep up.","I'm sure you're all shocked."],
@@ -90,8 +141,52 @@ export function publicWrestlerVoice(personId:string,name:string,character:string
   VOLATILE:["That's enough talk.","Make of it what you want.","Let the work do the talking."],
   CRAFT_PURIST:["Still room to improve.","The detail matters.","Good work is worth recognising."]
  };
- const lines=exact[n]??fallback[characterProfiles[key]??wrestlerPersonality(personId)];
+ const lines=(Object.hasOwn(exact,n)?exact[n]:undefined)??fallback[temperament(personId,name,character)];
  // Only a bounded suffix; keep the entire existing factual sentence.
  const line=lines[kind==="WIN"?0:kind==="ANGLE"?1:2]!;
  return text.length+line.length+1<=230?text+" "+line:text;
+}
+
+/** Private fictional voice only. Keep any canonical management evidence. */
+export type PrivateWrestlerSpeaker={personId:string;name:string};
+export function privateWrestlerRequest(s:PrivateWrestlerSpeaker,kind:string,canonical:string,preserve:boolean):string{
+ if(preserve)return canonical;
+ const key=voiceKey(s.name),tone=temperament(s.personId,s.name);
+ if(kind==="CREATIVE")return profile(s.personId,s.name).solo+" Can we discuss a promo or angle?";
+ const lines:Record<WrestlerPersonality,readonly [string,string,string,string]>={
+ LEADER:["I want to know where I stand with you. Can we talk?","I still have something to offer in the ring. Let's give the crowd a reason to care again.","We need to talk about what happens when my deal runs out.","If there's a purpose for me on the card, I'd like to hear it."],
+ POLITICIAN:["I don't think the opportunities reflect what I bring to this place. Let's talk.","I'm losing the spotlight. Give me a match that puts me back in the conversation.","Before this deal expires, let's discuss what my next one is worth.","It's hard to make a case for me when I'm not on the show. Can we fix that?"],
+ LOYALIST:["I'd like to make this work. Right now I'm struggling to see where I fit.","I want to win the crowd back. Give me a chance to do it in the ring.","I'd like to stay, but I need to know the plan before my deal expires.","I miss being part of the show. Can we find something for me to do?"],
+ VOLATILE:["We need a proper conversation. I don't like the way this is going.","I'm losing ground. Put me in a match and let's change that.","My deal is running out. I need a straight answer.","I'm tired of watching the cards go by without my name. What's the plan?"],
+ CRAFT_PURIST:["Something in this arrangement isn't working. I'd like to talk it through.","Give me a match with a clear purpose. I want to build that momentum back.","My deal is nearly up. I'd like to discuss the next agreement.","I'd rather be doing worthwhile work than waiting for a booking. Can we talk?"]
+ };
+ const exact:Record<string,readonly [string,string,string,string]>={
+ undertaker:["I don't ask for much. But I need to know there is a purpose for me here.","The moment has gone quiet. Give me a reason to step into that ring again.","My time under this agreement is almost up. Tell me what you have in mind.","I don't need to appear every week. But when I do, it must mean something. What's your plan?"],
+ mjf:["I know what I bring to the table. I'm beginning to wonder whether you do. Let's talk.","Apparently the spotlight has wandered off. Put me in a match worth watching.","My contract is coming up. I suspect you'll want to discuss that before I do.","It's difficult to steal a show I haven't been booked on. Care to remedy that?"],
+ "william regal":["I'd rather we discussed the matter properly than let it fester.","A worthwhile match would be an excellent start to rebuilding the momentum.","My agreement is nearing its end. May we discuss terms?","I don't require constant attention, but I would appreciate a worthwhile role on the card."],
+ "jon moxley":["Something isn't working here. Let's talk.","I've lost ground. Give me a fight with a point to it.","The deal's nearly done. What's next?","If I'm here to wrestle, put me on a card."],
+ "toni storm":["Darling, the performance isn't what I imagined. We ought to talk.","The spotlight's gone rather dim. Give me a match with a reason to shine.","The contract is nearing its final act. Shall we discuss the next one?","Being left off the bill is hardly a starring role. What's our next production?"],
+ "cm punk":["I think we need to have an actual conversation about the way this is going.","I've lost momentum. Give me a match with something at stake.","The deal's almost up. Let's talk about it before it becomes a problem.","I'm here to contribute to a show, not watch from the sidelines. Can we discuss that?"]
+ };
+ const index=kind==="MORALE"?0:kind==="MOMENTUM"?1:kind==="CONTRACT"?2:kind==="BOOKING_OMISSION"?3:-1;
+ if(index<0)return canonical;
+ return ((Object.hasOwn(exact,key)?exact[key]:undefined)??lines[tone])[index]!;
+}
+export function privateWrestlerReply(s:PrivateWrestlerSpeaker,decision:string,status:string,canonical:string):string{
+ const key=voiceKey(s.name),tone=temperament(s.personId,s.name);
+ if(status==="FULFILLED"){
+  const moment=decision==="PROMISE_SEGMENT"?"that on-screen moment":"that match";
+  if(key==="undertaker")return "You kept your word. "+(decision==="PROMISE_SEGMENT"?"That moment":"That match")+" mattered.";
+  if(key==="mjf")return "You delivered "+moment+". Good. Credit where it's due.";
+  if(key==="william regal")return "You followed through on "+moment+". Much appreciated.";
+  if(tone==="VOLATILE")return "You said you'd give me "+moment+", and you did. I respect that.";
+  if(tone==="CRAFT_PURIST")return "Thank you for delivering "+moment+". That's something we can build on.";
+ }
+ if(status==="BROKEN"){
+  if(key==="undertaker")return "You gave me your word. You didn't deliver. That matters.";
+  if(key==="mjf")return "You made a booking promise and didn't deliver. Don't expect me to overlook that.";
+  if(tone==="CRAFT_PURIST")return "We agreed on a booking. It didn't happen. I'd like a clearer plan before another promise.";
+  if(tone==="VOLATILE")return "You said you'd book me. You didn't deliver. We need a better answer than that.";
+ }
+ return canonical;
 }

@@ -118,10 +118,10 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
   const incoming=roster.length?await tx.query<{
    person_id:string;request_id:string;kind:string;status:string;
    read_week_index:number|null;created_week_index:number;
-   career_stage_at_request:string|null;archived_through_week_index:number;
+   career_stage_at_request:string|null;personality_voice:boolean;archived_through_week_index:number;
    last_activity_week_index:number}>([
    "SELECT DISTINCT ON (r.person_id) r.person_id,r.request_id,r.kind,r.status,",
-   "r.read_week_index,r.created_week_index,r.career_stage_at_request,",
+   "r.read_week_index,r.created_week_index,r.career_stage_at_request,r.personality_voice,",
    "greatest(r.created_week_index,r.settled_week_index) AS last_activity_week_index,",
    "coalesce(a.archived_through_week_index,-1) AS archived_through_week_index",
    "FROM ppw_backstage_requests r LEFT JOIN ppw_backstage_thread_archives a",

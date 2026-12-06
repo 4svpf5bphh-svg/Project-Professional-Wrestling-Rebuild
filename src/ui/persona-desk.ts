@@ -1112,7 +1112,7 @@ export function mountPersonaDesk(root:HTMLElement,
        {careerStage:incoming.career_stage_at_request as
          "PROSPECT"|"PRIME"|"VETERAN"|"SPECIAL_ATTRACTION"|null,
         createdWeekIndex:incoming.created_week_index},
-       incoming.request_id):null;
+       incoming.request_id,incoming.personality_voice?{personId:wrestler.personId,name:wrestler.name}:undefined):null;
     const summary=preview??(incoming?" · "+(incoming.status==="PENDING"?"New message":
      incoming.status==="PROMISED"?"Awaiting your booking":
      incoming.status==="FULFILLED"?"Promise kept":
@@ -1481,6 +1481,7 @@ export function mountPersonaDesk(root:HTMLElement,
    chat.append(el("p","ppw-muted ppw-people-thread-empty","No messages from "+view.personName+" yet."));
   let focusedMessage:HTMLElement|undefined;
   for(const item of view.conversations){
+   const speaker=item.personality&&selectedPersonId?{personId:selectedPersonId,name:view.personName!}:undefined;
    const stamp=managementWeek(item.createdWeekIndex);
    chat.append(el("small","ppw-backstage-date",stamp),
     el("div","ppw-persona-bubble ppw-persona-in",backstageMessage(item.kind,{observedMatchShows:item.observedMatchShows,
@@ -1498,7 +1499,7 @@ export function mountPersonaDesk(root:HTMLElement,
      managementContext:item.managementContext,
      careerStage:item.careerStageAtRequest as
       "PROSPECT"|"PRIME"|"VETERAN"|"SPECIAL_ATTRACTION"|null,
-     createdWeekIndex:item.createdWeekIndex,personality:item.personality},item.conversationId)));
+     createdWeekIndex:item.createdWeekIndex,personality:item.personality},item.conversationId,speaker)));
    if(item.conversationId===conversationToFocus){
     focusedMessage=chat.lastElementChild as HTMLElement;
     focusedMessage.tabIndex=-1;
@@ -1530,12 +1531,12 @@ export function mountPersonaDesk(root:HTMLElement,
      item.dueWeekIndex!==null;
     chat.append(el("div","ppw-persona-bubble ppw-persona-in",settled||
      item.status==="PROMISED"?"I'll look for it on the card by "+
-     managementWeek(item.dueWeekIndex!)+".":backstageReply(item.decision,item.status,item.kind)));
+     managementWeek(item.dueWeekIndex!)+".":backstageReply(item.decision,item.status,item.kind,speaker)));
     if(settled){
      if(item.settledWeekIndex!=null)chat.append(el("small","ppw-backstage-sent-stamp",
       "Follow-up · "+managementWeek(item.settledWeekIndex)));
      chat.append(el("div","ppw-persona-bubble ppw-persona-in",
-      backstageReply(item.decision,item.status,item.kind)));
+      backstageReply(item.decision,item.status,item.kind,speaker)));
     }
     if(item.kind==="PARTNERSHIP"&&item.decision==="MEDIATE"&&
      item.followThroughWeekIndex===null)
