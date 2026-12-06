@@ -727,3 +727,5 @@ The next hosted integrated run passed the unit gate and reached a pre-existing P
 ## MPR4 — Broadcast presentation
 
 The released MPR1 calibration above remains applicable. The first MPR4 slice fits text against real film geometry and changes title entry styling. The source and built assets matched all 12 approved hashes. The [intro evidence](../mpr4/EVIDENCE.md) records the Chromium matrix and the outstanding WebKit check. Matched signed Results and media transfer measurements follow in integrated acceptance.
+
+The Legend test certified Malenko and Raven on disposable PostgreSQL. It observed 4 changed rows from the 4 existing explicit acknowledgments and zero changed rows from opening, completing or skipping films. It observed zero provider requests. The released signed Ascension read used 5 statements, 9 result rows, 3,909 serialized SQL result bytes and 3,488 HTTP body bytes. [MPR4 evidence](../mpr4/EVIDENCE.md)

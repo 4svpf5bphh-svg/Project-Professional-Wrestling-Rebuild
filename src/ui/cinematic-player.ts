@@ -11,6 +11,7 @@ const titles:Record<CinematicKind,string>={
 const kinds=Object.keys(titles) as CinematicKind[];
 const memory=new Set<string>();
 const localPreferences=new Map<string,boolean>();
+const legendPreferences=new Map<string,boolean>();
 const broadcastPreferences=new Map<string,boolean>();
 const scopeKey=(scope:CinematicScope)=>JSON.stringify([scope.worldId,scope.playerId]);
 const broadcastPreferenceKey=(scope:CinematicScope,kind:BroadcastIntroKind)=>
@@ -28,6 +29,19 @@ export function cinematicsEnabled(scope:CinematicScope){
 export function setCinematicsEnabled(scope:CinematicScope,enabled:boolean){
  const key=scopeKey(scope);localPreferences.set(key,enabled);
  try{localStorage.setItem("ppw-cinematic-preference:"+key,enabled?"on":"off");}catch{}
+}
+function legendAutoplayEnabled(scope:CinematicScope){
+ const key=scopeKey(scope);
+ try{
+  const saved=localStorage.getItem("ppw-legend-autoplay:"+key);
+  if(saved!==null)return saved==="on";
+ }catch{}
+ return legendPreferences.get(key)??false;
+}
+function setLegendAutoplay(scope:CinematicScope,enabled:boolean){
+ const key=scopeKey(scope);
+ legendPreferences.set(key,enabled);
+ try{localStorage.setItem("ppw-legend-autoplay:"+key,enabled?"on":"off");}catch{}
 }
 export function broadcastIntrosEnabled(scope:CinematicScope,kind:BroadcastIntroKind){
  const key=broadcastPreferenceKey(scope,kind);
@@ -115,6 +129,18 @@ export function playCinematic(kind:CinematicKind,onFinish?:(fallback:boolean)=>v
  return playFilm(titles[kind],"/cinematics/"+kind+".mp4",onFinish,kind);
 }
 
+export function playLegendDiscovery(scope:CinematicScope|undefined,
+ discovery:readonly [string,number,number],onFinish:(fallback:boolean)=>void){
+ if(active||!scope||!cinematicsEnabled(scope)||!legendAutoplayEnabled(scope)||
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches)return false;
+ const key=seenKey(scope,"legend",discovery);
+ if(seen(key))return false;
+ // Consume this attempt before attaching the film, including when navigation
+ // interrupts it. Vault acknowledgement remains the existing explicit action.
+ remember(key);
+ return playFilm(titles.legend,"/cinematics/legend.mp4",onFinish,"legend",undefined,true);
+}
+
 export function playBroadcastIntro(branding:BroadcastBranding,onFinish?:(fallback:boolean)=>void){
  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return false;
  return playFilm("Broadcast introduction","/cinematics/broadcast-v1/intro-"+branding.id+".mp4",
@@ -122,7 +148,7 @@ export function playBroadcastIntro(branding:BroadcastBranding,onFinish?:(fallbac
 }
 
 function playFilm(title:string,source:string,onFinish?:((fallback:boolean)=>void),
- kind?:CinematicKind,branding?:BroadcastBranding){
+ kind?:CinematicKind,branding?:BroadcastBranding,legendDiscovery=false){
  if(active)return false;
  const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;
  const dialog=document.createElement("dialog");dialog.className="ppw-cinematic-dialog";
@@ -153,7 +179,12 @@ function playFilm(title:string,source:string,onFinish?:((fallback:boolean)=>void
  });
  sound.setAttribute("aria-pressed","false");sound.className="ppw-cinematic-sound";
  const play=button(kind==="opening"?"Play opening":"Play video",()=>{
-  void video.play().catch(()=>{if(!settled){status.textContent="Playback unavailable. You can skip.";play.hidden=false;}});
+  if(legendDiscovery){play.hidden=true;timeOut(5000);}
+  void video.play().catch(()=>{
+   if(settled)return;
+   if(legendDiscovery){finish(true);return;}
+   status.textContent="Playback unavailable. You can skip.";play.hidden=false;
+  });
  });
  play.hidden=true;play.className="ppw-cinematic-play";
  const controls=el("div","ppw-cinematic-controls");
@@ -182,20 +213,23 @@ function playFilm(title:string,source:string,onFinish?:((fallback:boolean)=>void
  video.addEventListener("playing",()=>{
   if(settled)return;
   status.textContent="";play.hidden=true;
-  if(branding)clearTimeout(timer);
+  if(branding||legendDiscovery)clearTimeout(timer);
  });
- if(branding)video.addEventListener("waiting",()=>{if(!settled)timeOut(5000);});
+ if(branding||legendDiscovery)video.addEventListener("waiting",()=>{
+  if(!settled&&play.hidden)timeOut(5000);
+ });
  video.addEventListener("ended",()=>finish(false));
  video.addEventListener("error",()=>finish(true));
  document.body.append(dialog);
  try{dialog.showModal();}catch{finish(true);return true;}
  skip.focus();
  // Standalone MP4s are outside the PWA shell and /assets caches.
- timeOut(branding?5000:25000);
+ timeOut(branding||legendDiscovery?5000:25000);
  video.src=source;
  void video.play().catch(error=>{
   if(settled)return;
-  if(branding&&error instanceof DOMException&&error.name==="NotSupportedError"){finish(true);return;}
+  if((branding||legendDiscovery)&&error instanceof DOMException&&error.name==="NotSupportedError"){finish(true);return;}
+  if(legendDiscovery)clearTimeout(timer);
   status.textContent=branding?"Tap Play video or skip the intro.":"Tap Play video or skip to the reveal.";
   play.hidden=false;
  });
@@ -231,7 +265,14 @@ export function cinematicPreferences(scope:CinematicScope){
  const check=document.createElement("input");check.type="checkbox";check.checked=cinematicsEnabled(scope);
  check.onchange=()=>setCinematicsEnabled(scope,check.checked);
  label.append(check,document.createTextNode("Offer milestone videos"));
- panel.append(label,el("p","","Plays only when selected. Your device's reduced-motion setting also suppresses event video offers."));
+ panel.append(label,el("p","","Your device’s reduced-motion setting suppresses milestone offers and discovery autoplay."));
+ const legendLabel=el("label","ppw-cinematic-preference");
+ const legend=document.createElement("input");legend.type="checkbox";
+ legend.checked=legendAutoplayEnabled(scope);legend.disabled=!check.checked;
+ legend.onchange=()=>setLegendAutoplay(scope,legend.checked);
+ check.addEventListener("change",()=>{legend.disabled=!check.checked;});
+ legendLabel.append(legend,document.createTextNode("Autoplay Legend discoveries"));
+ panel.append(legendLabel);
  const previews=el("div","ppw-cinematic-previews");
  for(const kind of kinds){
   const preview=button("Preview · "+titles[kind],()=>{

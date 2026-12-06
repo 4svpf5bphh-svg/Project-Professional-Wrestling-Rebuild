@@ -1114,3 +1114,9 @@ MPR2 PR #174 released at 9fe6b9e4ccafdec4de4152cae4e8423e2b00ade2; production dp
 - Reproduced Ascension breaking in the released BookerVision 2002 and Renegade TV final frames at 320 px. Fit both names against real browser layout at the rendered frame size, following each approved film's placement and motion. Kept the manifest, footage and entitlements intact.
 - Passed typecheck, the approved-media release build and 13 actual-film Chromium browser tests. [Frame comparisons and matrix coverage](mpr4/EVIDENCE.md). WebKit installation is blocked by the Cloud CDN allowlist and remains scheduled for hosted verification. Optional RTK was unavailable. Platform allowance was unavailable.
 - Next checkpoint covers the opted-in Legend reveal and matched signed Results baseline. The integrated hosted run is reserved for the final A–D candidate.
+
+### MPR4 Section B — Legend discovery, 2026-12-06
+
+- Verified A's remote head `af1d1359b8e3bf3d86f900d58b12f6fcf79537c3`. Reproduced the existing opt-in gap on a certified Dean Malenko fixture. Added the scoped preference, automatic muted inline attempt, tap fallback and direct entry to the finale. Kept the sealed unlock policy and existing acknowledgment operation.
+- Typecheck, the web build, one signed two-manager Chromium journey and 17 focused Chromium cinematic and Vault cases passed. [Controls and persistence limits](mpr4/EVIDENCE.md). Film playback made zero writes or provider requests.
+- Measured the exact released Results baseline after isolating the archive read. Next checkpoint covers Results, feedback and navigation.

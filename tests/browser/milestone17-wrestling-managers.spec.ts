@@ -143,9 +143,10 @@ for(const isLegend of [false,true])test(isLegend?
     await expect(revealCard).toHaveJSProperty("naturalWidth",960);
     await expect(revealCard).toHaveJSProperty("naturalHeight",1440);
     await capture("d1-heenan-reveal",reveal,async()=>{
-     const film=await reveal.getByRole("button",{name:"Watch the Awakening"}).boundingBox();
-     const headline=await reveal.locator(".ppw-ceremony-headline").boundingBox();
-     expect(film!.y+film!.height).toBeLessThanOrEqual(headline!.y+1);
+     await expect(reveal.getByRole("button",{name:"Skip reveal"})).toHaveCount(0);
+     const actions=await reveal.locator(".ppw-ceremony-actions").boundingBox();
+     const legendCard=await reveal.locator(".ppw-ceremony-card-stage").boundingBox();
+     expect(actions!.y).toBeGreaterThan(legendCard!.y+legendCard!.height-2);
     });
     await reveal.getByRole("button",{name:"View manager dossier"}).click();
     const dossier=page.getByRole("dialog");

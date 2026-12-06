@@ -14,3 +14,15 @@ The shared renderer used system fonts and each skin's Georgia, Arial or monospac
 | WebKit | Pending. The Cloud environment rejected the Playwright WebKit CDN download with HTTP 403. Run the same matrix on hosted WebKit. |
 
 TV and PPV have separate player/world preferences. The initial page and unopened report request no introduction. Playback still starts on demand with muted inline video, a tap fallback, skip, and media failure handling. The regression checked that each fixture requested only its selected film path. Matched cold/warm transfer and signed Results measurements are pending in the integrated slice.
+
+## Legend discovery
+
+The signed disposable fixture certified Dean Malenko at the existing 18-masterpiece threshold after checking that his locked identity was unavailable. The previous reveal offered “Watch the Awakening” only after entry. The new account control defaults off and is available with milestone videos enabled. The opted-in manager automatically gets the existing muted inline film. A rejected attempt shows Play video and Skip cinematic. The film skips or resolves to the reveal finale, where Continue, Dossier and Market remain.
+
+[Signed Chromium frames](legend-chromium-390.webp) show the gesture fallback, the actual film and the finale. The signed test checks the same controls at 320, 390 and 430 px. It exercises actual playback to completion, blocked media, skip, reduced motion, reload before acknowledgment, and two discoveries for both managers. The browser scope test changes Worlds on the same origin and repeats the same discovery for the same account. The other Legend and cinematic tests passed, including eight recorded tier/width cases.
+
+The film attempt uses existing local persistence keyed by World, player, Legend and certified year/week. It creates zero SQL writes and zero provider requests. The signed fixture recorded only the four existing acknowledgment writes after explicit Continue actions. A browser with storage disabled retains the attempt for that tab. Until the existing server acknowledgment, an independently stored browser or device can offer the film again.
+
+## Results baseline
+
+The released `a1a7b13cb21fbf3c85d3f4ce1c9dde530a621523` app served the signed Ascension report from the matched disposable fixture with 5 SQL statements, 9 result rows, 3,909 serialized SQL result bytes, 3,488 HTTP body bytes and 0 changed rows. The test waits for the archive card before sampling to exclude the separate archive response. The candidate comparison follows with Results acceptance.

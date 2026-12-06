@@ -529,7 +529,7 @@ test("signed Legends Vault stays identical across a hidden threshold until certi
    });
    await page.reload();
    await expect(page.getByRole("dialog",{name:"Legend unlocked: Raven"})).toBeVisible();
-   await page.getByRole("button",{name:"Skip reveal"}).click();
+   await page.getByRole("button",{name:"Continue to the Vault"}).click();
    await expect(page.getByRole("dialog")).toHaveCount(0);
    expect((await vault()).entries.find(item=>item.id===raven.id)?.revealSeen).toBe(true);
    expect(host.providerRequests).toBe(0);
@@ -583,6 +583,7 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await expect(page.locator(".ppw-news-poster")).toHaveCount(0);
    await go("results");
    const ascension=page.getByRole("button",{name:/Ascension.*Read ringside report/i});
+   await expect(ascension).toBeVisible();
    await expect(ascension.locator(".ppw-archive-score")).toHaveCount(0);
    const requestsBeforeOpen=host.samples.length;
    await ascension.click();

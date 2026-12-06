@@ -1,5 +1,11 @@
 # Current PPW development state — MPR4
 
+## 2026-12-06 — Legend discovery checkpoint
+
+Verified remote intro checkpoint `af1d1359b8e3bf3d86f900d58b12f6fcf79537c3`. Legend discovery now attempts the existing film for explicitly opted-in managers, with a gesture fallback and the existing reveal and acknowledgment actions. The signed two-manager Malenko/Raven test passed on disposable PostgreSQL. All 17 focused Chromium cinematic and Vault cases passed. The same-origin World scope test confirms independent attempts. [Captures, persistence limits and measured released Results baseline](mpr4/EVIDENCE.md).
+
+Next, finish Section C Results navigation and certified feedback, then run Section D. The remaining Section A WebKit matrix will run on the hosted candidate because the Cloud browser CDN rejected the download. Resolve the branch head using `git ls-remote --heads origin multiplayer-readiness/mpr4-broadcast`. [Assignment checklist](MPR4-BROADCAST.md).
+
 ## 2026-12-06 — Intro renderer checkpoint
 
 Issue #178 on `multiplayer-readiness/mpr4-broadcast`. Started from remote planning checkpoint `4a4687f1771caa913d6312b79078aec9c02ca58c` and released MPR3 `a1a7b13cb21fbf3c85d3f4ce1c9dde530a621523`. The 12 approved introductions retain their mappings, preferences and footage. Browser-measured titles now stay inside the portrait frame, wrap at spaces, and use the film's type treatment and entry cue. The actual-film Chromium matrix passed 13 cases and the approved-media release build passed. [Captures and verification](mpr4/EVIDENCE.md).

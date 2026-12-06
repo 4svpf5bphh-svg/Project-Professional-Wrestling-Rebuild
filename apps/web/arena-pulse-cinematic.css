@@ -18,10 +18,6 @@
 .ppw-cinematic-previews { display:grid; gap:6px; }
 .ppw-cinematic-preference { display:flex; align-items:center; gap:8px; min-height:44px; }
 #ppw-account-profile .ppw-cinematic-preference input { width:20px; height:20px; min-height:20px; accent-color:#e9c785; }
-.ppw-ceremony-scene>.ppw-cinematic-offer {
- position:fixed; top:calc(8px + env(safe-area-inset-top));
- left:calc(11px + env(safe-area-inset-left)); z-index:12;
-}
 .ppw-cinematic-controls button:focus-visible,.ppw-cinematic-watch:focus-visible { outline:2px solid #a5e6fa; outline-offset:2px; }
 @media(prefers-reduced-motion:reduce){.ppw-cinematic-dialog *{animation:none!important;transition:none!important;}}
 
