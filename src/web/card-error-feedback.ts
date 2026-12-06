@@ -3,7 +3,7 @@
  * contract values, private promotions, SQL diagnostics or server internals.
  */
 export type BookingErrorCode=
- "DEADLINE"|"SCHEDULE"|"VENUE"|"TALENT"|"MATCH"|"ANGLE"|"PROGRAMME"|"DIVISION"|"ORDER"|"TITLE"|"BUDGET"|"CONFIRMED"|"CAREER_ANNOUNCEMENT"|"MANAGER_MATCH";
+ "DEADLINE"|"SCHEDULE"|"VENUE"|"TALENT"|"MATCH"|"ANGLE"|"PROGRAMME"|"CONSENT"|"DIVISION"|"ORDER"|"TITLE"|"BUDGET"|"CONFIRMED"|"CAREER_ANNOUNCEMENT"|"MANAGER_MATCH";
 const messages:Readonly<Record<BookingErrorCode,string>>={
  DEADLINE:"The booking deadline has passed. Your show is now read-only.",
  SCHEDULE:"This show conflicts with its calendar or an existing booking. Refresh Planner and review the week.",
@@ -13,6 +13,7 @@ const messages:Readonly<Record<BookingErrorCode,string>>={
  MANAGER_MATCH:"Wrestling managers can appear in angles. Select wrestlers for this match.",
  ANGLE:"Review this segment's performers, targets and required storyline choices.",
  PROGRAMME:"The linked rivalry or creative agreement is not eligible for this booking. Check Programme participants and permissions.",
+ CONSENT:"A wrestler's contractual creative agreement is required or could not be recorded for this match. Review the match details and ask the wrestler before confirming.",
  DIVISION:"This bout mixes men’s and women’s booking divisions. Choose opponents from the same division.",
  ORDER:"Your running order is incomplete or has conflicting slots. Check the order of matches and angles.",
  TITLE:"A championship match must use the correct division, include its reigning champion and book the title once.",
@@ -34,12 +35,13 @@ export function bookingErrorCode(message:string):BookingErrorCode|null{
  if(/wrestler.*unavailable|contract.*(?:dates|active|valid|expiry|expired|eligible|rights|lookup)|not enough.*(?:contract|dates)|exclusive elsewhere|appearance.*(?:rights|dates)|person.*inactive|lacks current contract rights|multiple contracts.*booked|incomplete contract lookup/i.test(message))
   return "TALENT";
  if(/^Wrestling managers can appear in angles\./i.test(message))return "MANAGER_MATCH";
- if(/mixed or missing booking division|same booking division/i.test(message))return "DIVISION";
+ if(/mixed or missing booking division|same booking division|Proposed match divisions do not match/i.test(message))return "DIVISION";
  if(/running order|duplicate card slot|card slot capacity|incomplete segment running order|incomplete match card write|incomplete segment write|incomplete automatic rivalry match links|duplicate match slot/i.test(message))return "ORDER";
  if(/one wrestler in a completed promo|open Backstage title promise/i.test(message))return "CAREER_ANNOUNCEMENT";
- if(/title.*(?:requires|champion|contested|division)|championship.*(?:requires|champion|division)/i.test(message))return "TITLE";
+ if(/title.*(?:requires|champion|contested|division)|championship.*(?:requires|champion|division)|title stakes have changed|title opportunity has expired/i.test(message))return "TITLE";
  if(/120.minutes|airtime|running.time|show.*duration|TV slot/i.test(message))return "BUDGET";
- if(/not an editable current.week draft|show is not editable|already confirmed/i.test(message))return "CONFIRMED";
+ if(/not an editable (?:current.week )?draft|not open for wrestler agreements|show is not editable|already confirmed/i.test(message))return "CONFIRMED";
+ if(/A wrestler's creative agreement is required|Save the complete match first|No contractual approval is needed|Use the currently signed creative-control contract|Wrestler is not part of the proposed match|Creative agreement already recorded|Wrestler creative rights require a complete personnel record/i.test(message))return "CONSENT";
  if(/match.*(?:participants|format|winner|finish|sides|booked|invalid)|invalid match|scripted winner|book at least one match|match card|one wrestler cannot be in two matches|wrestler may appear in only one match|unsupported scoring layout|missing match family|individual bout|invalid canonical.*layout/i.test(message))
   return "MATCH";
  if(/programme.*(?:rivalry|participants|link|active)|linked rivalry|creative consent|creative agreement|rivalry.*(?:participants|consent)/i.test(message))
@@ -69,7 +71,8 @@ export type DeskErrorCode="KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOC
  "OFFER_PENDING"|"OFFER_OVERLAP"|"OFFER_MINIMUM"|"OFFER_START"|
  "OFFER_CAPACITY"|"OFFER_TERMS"|"RENEWAL_SOURCE"|"CAREER_PROJECT"|
  "SHARED_COST"|"SHARED_CARD"|"TALENT_PACT_TERMS"|"MEDIA_PLAY_LIMIT"|"MEDIA_PLAY_EVIDENCE"|
- "TOURNAMENT_SHARED_ENTRANT"|"TAG_TEAM_TITLE"|"TAG_TEAM_TOURNAMENT"|"TAG_TEAM_SUBMITTED"|"TAG_TEAM_CONTROL";
+ "TOURNAMENT_SHARED_ENTRANT"|"TAG_TEAM_TITLE"|"TAG_TEAM_TOURNAMENT"|"TAG_TEAM_SUBMITTED"|"TAG_TEAM_CONTROL"|
+ "PROGRAMME_ACTION"|"PROGRAMME_CLOSED"|"PROGRAMME_ACCESS";
 export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
  const domain=cardActionDomain(method);
  if(domain==="contracts"){
@@ -84,6 +87,13 @@ export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
   if(/invalid contract terms|exclusive employment has unlimited|purchased appearances cannot exceed|one-off agreements|renewal must be an exclusive|changing contract family|invalid contract offer/i.test(message))return "OFFER_TERMS";
   if(/renewal source is no longer available|contract not found|invalid renewal source/i.test(message))return "RENEWAL_SOURCE";
   return null;
+ }
+ if(["programmes","startProgramme","endProgramme","saveProgrammeCreativeIntent",
+  "planProgrammeFinale","chooseProgrammeDirection","standingProgrammeConsent"].includes(method)){
+  if(/not accessible|rivalry is not available/i.test(message))return "PROGRAMME_ACCESS";
+  if(/window closed|booking closed|reopen after the deadline|World booking deadline passed/i.test(message))return "PROGRAMME_CLOSED";
+  if(/Invalid (?:rivalry|programme|finale|creative|standing|Programme)|Select a valid booked finale|Only active rivalries|Only an active promotion rivalry|Book this match or angle|next six weeks|doesn't support this payoff|finale has already been delivered|Only a current rivalry participant|no standing match-approval right|already considered different terms|active story already exists|current roster|same active|valid story blueprint|active Programme owned|latest completed rivalry match|rivalry is no longer active/i.test(message))
+   return "PROGRAMME_ACTION";
  }
  if(method==="disbandTagTeam"){
   if(/^Vacate the team/.test(message))return "TAG_TEAM_TITLE";
@@ -139,7 +149,10 @@ export function deskErrorMessage(code:unknown):string|null{
   TAG_TEAM_SUBMITTED:"This team is booked on a submitted card. Resolve that booking before disbanding.",
   TAG_TEAM_CONTROL:"Disbanding requires team control and both partners on your active roster.",
   TOURNAMENT_SHARED_ENTRANT:"Each wrestler can represent only one team in a tournament draw. Choose a team with different members.",
-  STORY_CHANGED:"That chapter is no longer awaiting a decision. Reopen Backstage to review the latest story."
+  STORY_CHANGED:"That chapter is no longer awaiting a decision. Reopen Backstage to review the latest story.",
+  PROGRAMME_ACTION:"This storyline action isn't valid for the selected programme or chapter. Refresh Programmes and review your selection.",
+  PROGRAMME_CLOSED:"Programme changes reopen with the next booking window.",
+  PROGRAMME_ACCESS:"This programme is not accessible to your active promotion."
  };
  return typeof code==="string"&&Object.prototype.hasOwnProperty.call(map,code)?
   map[code as DeskErrorCode]:null;

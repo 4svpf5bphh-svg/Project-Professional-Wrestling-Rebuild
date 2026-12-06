@@ -51,7 +51,7 @@ test("390px iPhone gets contextual Road Agent, referee and medical warnings with
  await page.locator(".ppw-card-bar .ppw-expand").first().click();
  const dialog=page.getByRole("dialog",{name:"Edit match"});
  await expect(dialog.locator(".ppw-card-advisor-notes")).toHaveCount(0);
- await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+ await dialog.getByRole("button",{name:/3\s*Psychology/}).click();
  const notes=dialog.locator(".ppw-guide-staff-review");
  await expect(notes).toContainText("Physical commitments on another show this week");
  await expect(notes).toContainText("Sunday Premium");

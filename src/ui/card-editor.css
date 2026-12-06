@@ -1588,22 +1588,40 @@ body>.ppw-card-edit-shade .ppw-angle-sequence-note textarea{min-height:52px;line
 .ppw-card-box-office-grid dd{margin:2px 0 0;font-weight:800;font-variant-numeric:tabular-nums}
 
 /* V22 cast selector: preserve all live filters and availability checks. */
-body>.ppw-sheet-shade .ppw-v22-cast-picker{box-sizing:border-box;width:min(510px,100%);max-height:calc(94dvh - env(safe-area-inset-top));background:#0d1d2b!important;border:1px solid #46657d!important;border-radius:20px 20px 0 0;color:#edf6ff!important;padding:12px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -12px 48px #050a12a0;scrollbar-color:#52748a transparent}
-body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-sheet-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin-bottom:12px}
-body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-sheet-head h2{font:800 20px/1.2 system-ui;color:#edf6ff;margin:0;text-shadow:none}
+body>.ppw-sheet-shade .ppw-v22-cast-picker{box-sizing:border-box;width:min(510px,100%);max-height:calc(94dvh - env(safe-area-inset-top));background:#0d1d2b!important;border:1px solid #46657d!important;border-radius:20px 20px 0 0;color:#edf6ff!important;padding:10px 12px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -12px 48px #050a12a0;scrollbar-color:#52748a transparent}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-sheet-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;margin-bottom:6px}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-sheet-head h2{font:800 18px/1.2 system-ui;color:#edf6ff;margin:0;text-shadow:none}
 body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-v22-picker-close{font:700 12px/1.25 system-ui;min-height:44px;min-width:64px;padding:8px 10px;border-radius:10px;color:#dceef9!important;border:1px solid #49677c!important;background:#1a3143!important;box-shadow:none}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-picker-side-tabs{margin:6px 0;gap:6px}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-search{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;margin:6px 0;gap:6px}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-search.ppw-search-has-clear,
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-search:has(.ppw-picker-clear-search){grid-template-columns:minmax(0,1fr) auto auto!important}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-search.ppw-search-has-clear button{padding:8px 10px!important}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-booking-picker-filters{margin:4px 0}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-booking-picker-filters>summary{min-height:40px;padding:6px 10px;display:flex;align-items:center}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-picker-note{margin:4px 0 6px}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-talent-rows{gap:6px;margin:6px 0}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-picker-wrestler{padding:5px;border-radius:13px;background:#0f2133;border:1px solid #2b455b;display:grid;gap:4px}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-picker-wrestler-actions{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;padding:0 2px}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-picker-wrestler-actions>button{min-height:40px;min-width:0;padding:6px 10px;border-radius:9px;border:1px solid #35546c;background:#14283b;color:#a9dcf5;font:650 11px/1.25 system-ui;text-align:center;white-space:normal;overflow-wrap:anywhere;box-shadow:none;text-shadow:none}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-picker-wrestler-actions>button:only-child{grid-column:1/-1;text-align:left}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-picker-wrestler-actions .ppw-picker-bookmark[aria-pressed=true]{background:#254c5a;border-color:#74c9d7;color:#e8fcff}
 body>.ppw-sheet-shade .ppw-v22-cast-picker :is(.ppw-picker-side-tab,.ppw-picker-source-tab,.ppw-picker-filter-chip,.ppw-picker-unit){background:#172e40!important;color:#c8d9e7!important;border:1px solid #456479!important;border-radius:10px!important;min-height:44px;font:650 12px/1.2 system-ui!important;text-shadow:none;box-shadow:none}
 body>.ppw-sheet-shade .ppw-v22-cast-picker :is(.ppw-picker-side-tab,.ppw-picker-source-tab,.ppw-picker-filter-chip,.ppw-picker-unit)[aria-pressed=true]{background:#254c5a!important;border-color:#74c9d7!important;color:#e8fcff!important}
 body>.ppw-sheet-shade .ppw-v22-cast-picker :is(.ppw-picker-source-tabs,.ppw-picker-chips){flex-wrap:wrap!important;overflow:visible!important;gap:5px}
-body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-booking{min-height:72px!important;display:grid;grid-template-columns:44px minmax(0,1fr)!important;gap:9px;align-items:center;padding:10px 12px!important;background:#152a3d!important;color:#eef7ff!important;border:1px solid #456078!important;border-radius:12px;box-shadow:none;text-align:left}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-booking{min-height:60px!important;display:grid;grid-template-columns:44px minmax(0,1fr)!important;gap:8px;align-items:center;padding:8px 10px!important;background:#152a3d!important;color:#eef7ff!important;border:1px solid #456078!important;border-radius:10px;box-shadow:none;text-align:left}
 body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-booking:before{display:none}
-body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-booking .ppw-wrestler-copy{grid-column:2;display:flex;gap:4px;min-width:0}
-body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-media{width:44px;height:52px;min-width:0;min-height:0;border-radius:8px}
-body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-booking-stats{font-size:12px;color:#bfe0ed}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-booking .ppw-wrestler-copy{grid-column:2;display:flex;gap:3px;min-width:0}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-media{width:44px;height:52px;min-width:44px;min-height:0;border-radius:8px}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-media-mark{font-size:12px;line-height:1;letter-spacing:0;font-style:normal}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-card[data-portrait="unavailable"] .ppw-wrestler-media-mark{width:34px;height:34px;max-width:34px;font-size:12px;line-height:1;letter-spacing:0;font-style:normal;box-shadow:0 0 0 2px #11182762;padding:0;overflow:hidden}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-booking-stats{font-size:11px;line-height:1.3;color:#bfe0ed}
 body>.ppw-sheet-shade .ppw-v22-cast-picker :is(.ppw-wrestler-fans,.ppw-wrestler-trait){display:none}
-body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-name{font:750 15px/1.25 system-ui!important;color:#f0f7fb!important;overflow-wrap:break-word}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-name{font:750 15px/1.2 system-ui!important;color:#f0f7fb!important;overflow-wrap:break-word}
 body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-overness{font:700 11px/1.2 system-ui;color:#f3d18a}
 body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-status{font:650 10px/1.25 system-ui;color:#cfebe8;background:#1b484b;border-color:#497d80}
 body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-status-blocked{color:#ffd8d2;background:#422c36;border-color:#89616a}
-body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-identity{font-size:11px;line-height:1.3}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-identity{font-size:11px;line-height:1.28}
 body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-wrestler-unavailable{opacity:.75}
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-picker-pairing,
+body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-picker-other-show{padding:2px 6px;font-size:11px;line-height:1.3}

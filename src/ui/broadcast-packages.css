@@ -96,28 +96,10 @@
  border:1px solid #9eafc2;background:#1b2e4a;color:#fff;font:800 11px/1.3 system-ui;
  border-radius:8px;min-height:34px}
 #game .ppw-tv-skip:focus-visible{outline:3px solid #80e7ff;outline-offset:2px}
-/* Booking's moveable labels stay text-only while inheriting the TV identity. */
-#game .ppw-card-booking[data-broadcast-package]:not([data-broadcast-package=standard]) .ppw-card-bar{
- --tv-ribbon:#b32d42;background:var(--tv-booking-surface,#182546);
- border-left:4px solid var(--tv-ribbon);border-bottom:1px solid var(--tv-border,#607ba6);
- color:var(--tv-booking-ink,#fff)!important}
-#game .ppw-card-booking[data-broadcast-package]:not([data-broadcast-package=standard]) .ppw-card-bar strong,
-#game .ppw-card-booking[data-broadcast-package]:not([data-broadcast-package=standard]) .ppw-card-bar small{
- color:var(--tv-booking-ink,#fff)!important}
+/* Running-order match cards keep Arena Pulse legibility regardless of TV package.
+   Broadcast package identities render in TV graphics, broadcast studio and Ringside. */
 #game .ppw-card-booking[data-broadcast-package]:not([data-broadcast-package=standard]) .ppw-main-event-flag{
  color:#fff9ef!important;background:#a4253c!important;border-color:#e58694!important}
-#game .ppw-card-booking[data-broadcast-package=territory],
-#game .ppw-card-booking[data-broadcast-package=prizefight],
-#game .ppw-card-booking[data-broadcast-package=strongstyle]{
- --tv-booking-surface:#f0e4ce;--tv-booking-ink:#202536;--tv-border:#b06a57}
-#game .ppw-card-booking[data-broadcast-package=prizefight],
-#game .ppw-card-booking[data-broadcast-package=strongstyle]{
- --tv-booking-surface:#f1f4f6;--tv-booking-ink:#1a2531;--tv-border:#9ba9bc}
-#game .ppw-card-booking[data-broadcast-package=midnight]{--tv-booking-surface:#2b184f;--tv-booking-ink:#f9e7ff;--tv-ribbon:#be429e}
-#game .ppw-card-booking[data-broadcast-package=renegade]{--tv-booking-surface:#212b23;--tv-booking-ink:#ecffb0;--tv-ribbon:#d6f750}
-#game .ppw-card-booking[data-broadcast-package=prestige]{--tv-booking-surface:#332823;--tv-booking-ink:#ffe9c4;--tv-ribbon:#c59a56}
-#game .ppw-card-booking[data-broadcast-package=booker]{--tv-booking-surface:#203979;--tv-booking-ink:#fff7d7;--tv-ribbon:#c72e47}
-#game .ppw-card-booking[data-broadcast-package=luchafiesta]{--tv-booking-surface:#803c8a;--tv-booking-ink:#fffbd8;--tv-ribbon:#ffe396}
 @keyframes ppw-tv-drift{to{transform:translateX(10%)}}
 @keyframes ppw-tv-sheen{0%,20%{transform:translateX(-100%)}55%,100%{transform:translateX(100%)}}
 @keyframes ppw-tv-scanner{to{top:100%}}

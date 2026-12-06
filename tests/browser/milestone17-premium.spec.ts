@@ -129,7 +129,7 @@ test("a signed new manager compares promotions, books, confirms and reads certif
    await capture("match-editor");
    const picker=page.getByRole("dialog",{name:"Choose wrestler"});
    for(const [index,name] of ["Alex Shelley","Chris Sabin"].entries()){
-    await editor.locator(".ppw-side .ppw-picker-button").nth(index).click();
+    if(!await picker.isVisible())await editor.locator(".ppw-side .ppw-picker-button").nth(index).click();
     const choice=picker.locator(".ppw-wrestler-card").filter({hasText:name}).first();
     await expect(choice).toBeVisible();
     if(index===0){
@@ -141,10 +141,17 @@ test("a signed new manager compares promotions, books, confirms and reads certif
     }
     await choice.click();
    }
-   await editor.getByRole("button",{name:/^Scripted winner ·/}).click();
-   await page.getByRole("dialog",{name:"Scripted winner",exact:true})
-    .getByRole("button",{name:"Chris Sabin",exact:true}).click();
-   await editor.getByRole("button",{name:"Add to card",exact:true}).click();
+   const creative=editor.getByRole("button",{name:"Next · Creative",exact:true});
+   if(await creative.isVisible()){
+    await creative.click();
+    await editor.getByRole("group",{name:"Choose winner"}).getByRole("button",{name:"Chris Sabin",exact:true}).click();
+    await editor.getByRole("button",{name:"Next · Psychology",exact:true}).click();
+   }else{
+    await editor.getByRole("button",{name:/^Scripted winner ·/}).click();
+    await page.getByRole("dialog",{name:"Scripted winner",exact:true})
+     .getByRole("button",{name:"Chris Sabin",exact:true}).click();
+    await editor.getByRole("button",{name:"Add to card",exact:true}).click();
+   }
    await editor.getByRole("button",{name:"Complete match",exact:true}).click();
    await page.getByRole("button",{name:"+ Add angle",exact:true}).click();
    const angle=page.getByRole("dialog",{name:"Edit angle"});

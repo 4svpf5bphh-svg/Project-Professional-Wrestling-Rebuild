@@ -78,23 +78,29 @@ async function bookMatch(page:Page,options:{
   if(!await picker.isVisible())await act(emptySlot());
   await act(picker.locator(".ppw-wrestler-card").filter({hasText:name}).first());
  }
- const outcome=control(dialog,"Next · Script outcome");
- if(await outcome.isVisible())await act(outcome);
- if(options.title){
-  await act(control(dialog,/Championship/).first());
-  await act(control(page,/Crown World Championship/).last());
- }
- const winner=dialog.locator(".ppw-winner-choice").nth(options.winner);
- if(await dialog.locator(".ppw-v22-editor-scroll").count()){
-  await act(control(dialog,/^Scripted winner ·/));
-  await act(control(page.getByRole("dialog",{name:"Scripted winner",exact:true}),options.winner===0?options.first:options.second));
- }else if(await winner.count()&&await winner.getAttribute("aria-pressed")!=="true")await act(winner);
- const briefing=control(dialog,"Next · Staff briefing");
- if(await briefing.isVisible())await act(briefing);
- if(options.ordinary)await screenshot(page,"quick-booking");
- const review=control(dialog,"Add to card");if(await review.isVisible())await act(review);
- await act(control(dialog,/^Complete match$|^Add match to (?:card|run sheet)$/i));
- return interactions;
+  if(options.title&&await control(dialog,/Championship/).first().isVisible()){
+   await act(control(dialog,/Championship/).first());
+   await act(control(page,/Crown World Championship/).last());
+  }
+  const outcome=control(dialog,/^Next · (?:Creative|Script outcome)$/);
+  if(await outcome.isVisible())await act(outcome);
+  if(options.title&&await control(dialog,/Championship/).first().isVisible()){
+   await act(control(dialog,/Championship/).first());
+   await act(control(page,/Crown World Championship/).last());
+  }
+  const winner=dialog.locator(".ppw-winner-choice").nth(options.winner);
+  if(await winner.count()){
+   if(await winner.getAttribute("aria-pressed")!=="true")await act(winner);
+  }else if(await dialog.locator(".ppw-v22-editor-scroll").count()){
+   await act(control(dialog,/^Scripted winner ·/));
+   await act(control(page.getByRole("dialog",{name:"Scripted winner",exact:true}),options.winner===0?options.first:options.second));
+  }
+  const briefing=control(dialog,/^Next · (?:Psychology|Staff briefing)$/);
+  if(await briefing.isVisible())await act(briefing);
+  if(options.ordinary)await screenshot(page,"quick-booking");
+  const review=control(dialog,"Add to card");if(await review.isVisible())await act(review);
+  await act(control(dialog,/^Complete match$|^Add match to (?:card|run sheet)$/i));
+  return interactions;
 }
 
 async function saveAndConfirm(page:Page){

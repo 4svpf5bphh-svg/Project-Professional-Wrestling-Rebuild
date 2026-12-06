@@ -11,6 +11,7 @@ import {titleVacancyReasons} from "../db/championship-vacancies.js";
 import {setSharedDarkWeekConsent} from "../db/shared-dark-week.js";
 import {isCareerApproach} from "../domain/career-project.js";
 import {readRenewalDelegation} from "../domain/delegated-renewal.js";
+import {PROGRAMME_PAYOFFS} from "../domain/programme-finales.js";
 import type {WorldApiContext} from "../api/world-service.js";
 import {readStaffConsultation} from "../db/staff-consultation.js";
 import {BACKSTAGE_LABELS,type BackstageDecision}
@@ -628,8 +629,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  }
  if(method==="planProgrammeFinale"){
   const payoff=p.payoff;
-  if(payoff!==null&&![ "DECISIVE_MATCH","TITLE_SHOWDOWN","STIPULATION_SHOWDOWN",
-   "BETRAYAL","RECONCILIATION","FINAL_CONFRONTATION"].includes(String(payoff)))
+  if(payoff!==null&&(typeof payoff!=="string"||!Object.hasOwn(PROGRAMME_PAYOFFS,payoff)))
    throw new Error("Invalid rivalry payoff");
   if((p.targetShowId!==null&&typeof p.targetShowId!=="string")||
      (p.targetSlotId!==null&&typeof p.targetSlotId!=="string")||

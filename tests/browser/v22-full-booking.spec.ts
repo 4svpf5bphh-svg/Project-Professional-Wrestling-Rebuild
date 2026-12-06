@@ -88,8 +88,9 @@ for(const width of [320,390]){
   await page.getByRole("button",{name:"+ Add match"}).click();
   let editor=page.getByRole("dialog",{name:"Edit match"});
   await expect(editor.locator(".ppw-v22-editor-scroll")).toBeVisible();
-  for(const name of ["Match setup","Participants","Finish","Match presentation"])await expect(editor.getByRole("heading",{name,exact:true})).toBeVisible();
-  await expect(editor.getByRole("button",{name:"Add to card",exact:true})).toBeDisabled();
+  await expect(editor.getByText("STEP 1 OF 3 · PARTICIPANTS")).toBeVisible();
+  for(const name of ["Match setup","Participants"])await expect(editor.getByRole("heading",{name,exact:true})).toBeVisible();
+  await expect(editor.getByRole("button",{name:"Next · Creative",exact:true})).toBeDisabled();
   await page.screenshot({path:"test-results/v22-match-editor-"+width+".png",animations:"disabled"});
   const firstSlot=editor.locator(".ppw-side .ppw-picker-button").first();await firstSlot.click();
   const picker=page.getByRole("dialog",{name:"Choose wrestler"});
@@ -99,13 +100,15 @@ for(const width of [320,390]){
   await page.keyboard.press("Escape");await expect(page.getByRole("button",{name:"+ Add match"})).toBeFocused();
   await page.getByRole("button",{name:"+ Add match"}).click();await editor.locator(".ppw-side .ppw-picker-button").first().click();
   await picker.getByRole("button",{name:/^Alice · Women/}).click();
-  await editor.locator(".ppw-side .ppw-picker-button").nth(1).click();
   await picker.getByRole("button",{name:/^Bea · Women/}).click();
+  await editor.getByRole("button",{name:"Next · Creative",exact:true}).click();
+  await expect(editor.getByText("STEP 2 OF 3 · CREATIVE")).toBeVisible();
   await editor.getByRole("button",{name:/^Finish ·/}).click();
   await page.getByRole("dialog",{name:"Finish",exact:true}).getByRole("button",{name:"Submission",exact:true}).click();
-  await editor.getByRole("button",{name:/^Scripted winner ·/}).click();
-  await page.getByRole("dialog",{name:"Scripted winner",exact:true}).getByRole("button",{name:"Bea",exact:true}).click();
-  await editor.getByRole("button",{name:"Add to card",exact:true}).click();
+  await editor.getByRole("button",{name:"Bea",exact:true}).click();
+  await editor.getByRole("button",{name:"Next · Psychology",exact:true}).click();
+  await expect(editor.getByText("STEP 3 OF 3 · PSYCHOLOGY")).toBeVisible();
+  await expect(editor.getByRole("button",{name:/^Pacing ·/})).toBeVisible();
   await editor.getByRole("button",{name:"Complete match",exact:true}).click();
   await expect(page.locator(".ppw-card-booked-facts").last()).toContainText("Planned winner · Bea");
   await page.getByRole("button",{name:"+ Add angle"}).click();
@@ -117,7 +120,7 @@ for(const width of [320,390]){
   await picker.getByRole("button",{name:/^Alice · Women/}).click();
   await editor.getByRole("button",{name:"Add to card",exact:true}).click();
   await editor.getByRole("button",{name:"Complete angle",exact:true}).click();
-  // Four picker entrances (including the cancelled one), one bounded RPC.
+  // Three picker entrances (including the cancelled one), one bounded RPC.
   expect(methods.filter(x=>x==="talent")).toHaveLength(1);
   await page.getByRole("button",{name:"Save changes",exact:true}).click();
   await expect(page.getByText("Show card saved")).toBeVisible();
@@ -133,7 +136,8 @@ for(const width of [320,390]){
   await expect(page.locator(".ppw-booking-run-sheet .ppw-card")).toHaveCount(3);
   await page.locator(".ppw-booking-run-sheet .ppw-match-card .ppw-expand").nth(1).click();
   editor=page.getByRole("dialog",{name:"Edit match"});
-  await expect(editor.getByRole("button",{name:"Scripted winner · Bea"})).toBeVisible();
+  await editor.getByRole("button",{name:"Next · Creative",exact:true}).click();
+  await expect(editor.getByRole("button",{name:"Bea",exact:true})).toHaveAttribute("aria-pressed","true");
   await editor.getByLabel("Duration (minutes)").fill("24");
   await editor.getByLabel("Duration (minutes)").press("Tab");
   await editor.getByRole("button",{name:"Cancel",exact:true}).click();

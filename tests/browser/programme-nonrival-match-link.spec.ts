@@ -75,11 +75,14 @@ for(const width of [320,390]){
   await page.locator(".ppw-card-bar .ppw-expand").first().click();
   let dialog=page.getByRole("dialog",{name:"Edit match"});
   await expect(dialog).toBeVisible();
-  const picker=dialog.getByLabel("Storyline (optional)");
+  await dialog.getByRole("button",{name:"Next · Creative"}).click();
+  const picker=dialog.getByRole("button",{name:/^Storyline \(optional\) ·/});
   await expect(picker).toBeVisible();
-  await expect(picker.locator("option")).toHaveCount(2);
-  await picker.selectOption("solo-joe");
-  await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+  await picker.click();
+  const storyDialog=page.getByRole("dialog",{name:"Storyline (optional)",exact:true});
+  await expect(storyDialog.locator(".ppw-choice-options button")).toHaveCount(2);
+  await storyDialog.getByRole("button",{name:"Samoa Joe · Solo journey"}).click();
+  await dialog.getByRole("button",{name:"Next · Psychology"}).click();
   await dialog.getByRole("button",{name:"Complete match"}).click();
   await page.getByRole("button",{name:/Save card|Save changes/}).click();
   await expect(page.getByText("Show card saved")).toBeVisible();
@@ -87,7 +90,8 @@ for(const width of [320,390]){
   await page.reload();
   await page.locator(".ppw-card-bar .ppw-expand").first().click();
   dialog=page.getByRole("dialog",{name:"Edit match"});
-  await expect(dialog.getByLabel("Storyline (optional)")).toHaveValue("solo-joe");
+  await dialog.getByRole("button",{name:"Next · Creative"}).click();
+  await expect(dialog.getByRole("button",{name:"Storyline (optional) · Samoa Joe · Solo journey"})).toBeVisible();
   expect(calls.filter(m=>m==="save")).toHaveLength(1);
   expect(calls).not.toContain("startProgramme");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
@@ -154,8 +158,9 @@ test("an automatically linked original rivalry match can be reopened and resaved
  await page.locator(".ppw-card-bar .ppw-expand").first().click();
  const dialog=page.getByRole("dialog",{name:"Edit match"});
  await expect(dialog).toBeVisible();
+ await dialog.getByRole("button",{name:"Next · Creative"}).click();
  await dialog.getByRole("button",{name:"Epic",exact:true}).click();
- await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+ await dialog.getByRole("button",{name:"Next · Psychology"}).click();
  await dialog.getByRole("button",{name:"Complete match"}).click();
  await page.getByRole("button",{name:/Save card|Save changes/}).click();
  await expect(page.getByText("Show card saved")).toBeVisible();

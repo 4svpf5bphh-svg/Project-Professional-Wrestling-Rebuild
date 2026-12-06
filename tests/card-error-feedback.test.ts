@@ -71,3 +71,30 @@ test("renewal and capacity errors resolve to specific safe actions",()=>{
   assert.ok(deskErrorMessage(code)?.length);
  }
 });
+
+test("MPR3 consent and programme errors map to safe stable codes without leaking internals",()=>{
+ for(const [message,code] of [
+  ["Show is not an editable draft in the advance booking window","CONFIRMED"],
+  ["This show card is not open for wrestler agreements","CONFIRMED"],
+  ["A wrestler's creative agreement is required before confirming the card","CONSENT"],
+  ["Save the complete match first","CONSENT"],
+  ["No contractual approval is needed for this wrestler","CONSENT"],
+  ["Use the currently signed creative-control contract for this wrestler","CONSENT"],
+  ["Proposed match divisions do not match","DIVISION"]
+ ] as const){
+  assert.equal(bookingErrorCode(message),code,message);
+  assert.ok(bookingErrorMessage(code)?.length);
+ }
+ for(const [method,message,code] of [
+  ["planProgrammeFinale","Invalid rivalry payoff","PROGRAMME_ACTION"],
+  ["planProgrammeFinale","Book this match or angle on the card first","PROGRAMME_ACTION"],
+  ["standingProgrammeConsent","Only a current rivalry participant can make this agreement","PROGRAMME_ACTION"],
+  ["endProgramme","Promotion programmes are not accessible","PROGRAMME_ACCESS"],
+  ["saveProgrammeCreativeIntent","Programme creative window closed","PROGRAMME_CLOSED"]
+ ] as const){
+  assert.equal(deskErrorCode(message,method),code,method+": "+message);
+  assert.ok(deskErrorMessage(code)?.length);
+ }
+ assert.equal(deskErrorCode("SELECT * FROM ppw_programmes WHERE secret='x'","planProgrammeFinale"),null);
+});
+

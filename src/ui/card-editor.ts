@@ -261,7 +261,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   stepByStep.set(slotId,guided);
   resetGuideScroll=true;render();
  };
- let editBaseline:{slotId:string;matches:Map<string,EditorMatch>;segments:Map<string,EditorSegment>;order:string[];dirty:boolean;requestId:string|null;revision:number|undefined}|null=null;
+ let editBaseline:{slotId:string;matches:Map<string,EditorMatch>;segments:Map<string,EditorSegment>;order:string[];dirty:boolean;requestId:string|null;revision:number|undefined;openRunIns:Set<string>}|null=null;
  // A new booking is only added to the working card at the final step.
  // Closing earlier discards this wizard's local slot and restores the
  // existing unsaved-card state. Already saved slots are never discarded.
@@ -412,7 +412,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  }
  function endWizard(slotId:string){
   editBaseline=null;
-  if(!guidedFor(slotId))slotBookingSteps.delete(slotId);
+  if(matches.has(slotId)||!guidedFor(slotId))slotBookingSteps.delete(slotId);
   inProgressWizards.delete(slotId);
   const outlineIndex=outlineSlots.get(slotId);
   if(outlineIndex!==undefined){
@@ -435,9 +435,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    if(discardConfirmed&&editBaseline?.slotId===slotId&&editBaseline.revision===view?.worldRevision){
     matches=editBaseline.matches;segments=editBaseline.segments;order=editBaseline.order;
     dirty=editBaseline.dirty;pendingRequestId=editBaseline.requestId;
+    openRunIns.clear();for(const id of editBaseline.openRunIns)openRunIns.add(id);
     port.onDraftChange?.(dirty);error="";success="";
    }
-   editBaseline=null;if(!guidedFor(slotId))slotBookingSteps.delete(slotId);expanded=null;render();[...root.querySelectorAll<HTMLElement>(".ppw-card[data-booking-slot-id]")].find(node=>node.dataset.bookingSlotId===slotId)?.querySelector<HTMLElement>(".ppw-card-open-zone")?.focus({preventScroll:true});return;
+   editBaseline=null;if(matches.has(slotId)||!guidedFor(slotId))slotBookingSteps.delete(slotId);expanded=null;render();[...root.querySelectorAll<HTMLElement>(".ppw-card[data-booking-slot-id]")].find(node=>node.dataset.bookingSlotId===slotId)?.querySelector<HTMLElement>(".ppw-card-open-zone")?.focus({preventScroll:true});return;
   }
   const match=matches.get(slotId),angle=segments.get(slotId);
   const hasParticipants=match?assignedIds(match).length>0:
@@ -826,7 +827,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   try{
    const updated=assignPerformer(target,picker.side,picker.member,{
     personId:p.personId,contractId:p.contractId});
-   if(guidedPickerSlots.has(picker.slotId)&&(guidedFor(picker.slotId)||quickSlots.has(picker.slotId))){
+   if(guidedPickerSlots.has(picker.slotId)){
     // The WGM-inspired selector stays open while the booker fills both
     // sides; switching tabs never reloads the same bounded roster page.
     const next=updated.teams.flatMap((team,side)=>team.map((member,index)=>
@@ -1374,6 +1375,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(!dirty&&c.decision==="APPROVED"&&c.approvalSource==="EXACT_MATCH")
      box.append(el("small","","Approved for the exact saved match."));
     if(match)box.append(button("Edit this match",()=>{
+     if(expanded!==c.slotId&&!inProgressWizards.has(c.slotId))
+      editBaseline={slotId:c.slotId,matches:new Map(matches),segments:new Map(segments),order:[...order],dirty,requestId:pendingRequestId,revision:view?.worldRevision,openRunIns:new Set(openRunIns)};
+     slotBookingSteps.set(c.slotId,"OUTCOME");
      expanded=c.slotId;render();
     },false,"ppw-card-creative-edit"));
     if(!dirty&&c.requiresConsent&&c.decision==="NOT_REQUESTED"&&
@@ -1774,8 +1778,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     }
    }
    const toggleBooking=()=>{
-    if(expanded!==slotId&&!inProgressWizards.has(slotId))editBaseline={slotId,matches:new Map(matches),segments:new Map(segments),order:[...order],dirty,requestId:pendingRequestId,revision:view?.worldRevision};
-    if(unavailable.length)slotBookingSteps.set(slotId,"CAST");
+    if(expanded!==slotId&&!inProgressWizards.has(slotId))editBaseline={slotId,matches:new Map(matches),segments:new Map(segments),order:[...order],dirty,requestId:pendingRequestId,revision:view?.worldRevision,openRunIns:new Set(openRunIns)};
+    if(m)slotBookingSteps.set(slotId,"SETUP");
+    else if(unavailable.length)slotBookingSteps.set(slotId,"CAST");
     expanded=expanded===slotId?null:slotId;render();
     if(segment&&expanded===slotId&&specialOwned===null&&port.specialMoments)
      void loadSpecialMoments();
@@ -2329,9 +2334,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      for(const [sideNo,side] of m.teams.entries())for(const wrestler of side){
       if(!wrestler||offered.has(wrestler.personId))continue;
       const person=roster.get(wrestler.personId);
+      const loses=!isNoWinnerMatchFinish(m.plannedFinish)&&m.winnerSide!==null&&sideNo!==m.winnerSide;
       const requires=person?.creativeControl==="FULL_APPROVAL"||
-       person?.creativeControl==="PROTECTED_FINISHES"&&sideNo!==m.winnerSide&&
-       ["CLEAN_PIN","SUBMISSION"].includes(m.plannedFinish);
+       person?.creativeControl==="PROTECTED_FINISHES"&&loses&&
+       (["CLEAN_PIN","SUBMISSION"].includes(m.plannedFinish)||m.afterBell==="BEATDOWN");
       if(!requires)continue;
       offered.add(wrestler.personId);
       const name=person?.name??wrestler.personId;
@@ -2353,18 +2359,19 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     }
      const controls=el("div","ppw-control-grid");
     const noWinner=isNoWinnerMatchFinish(m.plannedFinish);
+    const needsWinnerPick=inProgressWizards.has(slotId)&&!explicitlyScripted.has(slotId);
     const winnerPicker=el("fieldset","ppw-winner-picker");
     winnerPicker.append(el("legend","","Choose winner"));
     if(m.teams.length>6){
-     winnerPicker.append(createChoiceDialog("Choose winner",String(m.winnerSide),
-      m.teams.map((side,index)=>({value:String(index),
+     winnerPicker.append(createChoiceDialog("Choose winner",needsWinnerPick||m.winnerSide===null?"":String(m.winnerSide),
+      [{value:"",label:"Choose winner",disabled:true},...m.teams.map((side,index)=>({value:String(index),
        label:side.filter((p):p is PersonPick=>p!==null).map(selectedName).join(" & ")||
-       "Entrant "+(index+1)})),v=>scriptWinner(m,Number(v)),!mutable()));
+       "Entrant "+(index+1)}))],v=>scriptWinner(m,Number(v)),!mutable()));
     }else for(const [sideIndex,side] of m.teams.entries()){
      const names=side.filter((p):p is PersonPick=>p!==null).map(selectedName);
      const label=names.join(" & ")||(m.format==="BATTLE_ROYAL"?
       "Entrant "+(sideIndex+1):"Side "+sideLabel(sideIndex));
-     const active=sideIndex===m.winnerSide&&(!quickSlots.has(slotId)||explicitlyScripted.has(slotId));
+     const active=sideIndex===m.winnerSide&&!needsWinnerPick;
      const choice=button(label,()=>scriptWinner(m,sideIndex),
       !mutable(),"ppw-winner-choice"+(active?" ppw-winner-selected":""));
      choice.setAttribute("aria-pressed",String(active));
@@ -2694,15 +2701,507 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      // the existing save, World revision, eligibility and consent pipeline.
      const readiness=m?matchCastingReadiness(m):angleCastingReadiness(segment!);
      const matchCast=m?matchCastStageReadiness(m):null;
-     const stage=slotBookingSteps.get(slotId)??((matchCast??readiness).complete?"OUTCOME":"CAST");
+     const stage=slotBookingSteps.get(slotId)??(m?"SETUP":(readiness.complete?"OUTCOME":"CAST"));
      const quick=Boolean(m&&quickSlots.has(slotId));
      const hasOutcome=!m||isNoWinnerMatchFinish(m.plannedFinish)||
-      m.winnerSide!==null&&(!quick||explicitlyScripted.has(slotId));
+      m.winnerSide!==null&&(!inProgressWizards.has(slotId)||explicitlyScripted.has(slotId));
      const castReadiness=matchCast??(stage==="CAST"?
       angleCastStageReadiness(segment!):readiness);
-     const fullEditor=!guidedFor(slotId)&&!quick&&stage!=="REVIEW";
-     if(fullEditor){
-      // The approved form reuses each live validated control, not a second draft.
+     const matchEditor=Boolean(m);
+     const matchStage:1|2|3=stage==="OUTCOME"?2:stage==="REVIEW"?3:1;
+     const fullEditor=!m&&!guidedFor(slotId)&&stage!=="REVIEW";
+     const useBottomSheet=matchEditor||fullEditor;
+     const activeView=view;
+     const buildStaffBriefing=(view:typeof activeView)=>{
+      const brief=el("section","ppw-guide-staff-review");
+      const overview=el("div","ppw-guide-booking-summary");
+      if(m){
+       overview.append(el("strong","",matchLabel(m)),
+        el("p","",nice(m.plannedFinish)+" · "+
+         MATCH_STIPULATIONS.find(s=>s.value===(m.stipulation??"STANDARD"))!.label+
+         " · "+m.plannedLengthMinutes+" min"),
+        el("p","",m.winnerSide===null?"No winner":
+         "Winner · "+m.teams[m.winnerSide]!
+          .filter((p):p is PersonPick=>p!==null).map(selectedName).join(" & ")));
+       if(m.championshipId){
+        const title=view.championships.find(c=>c.championshipId===m.championshipId);
+        overview.append(el("p","","Championship · "+(title?.name??"Selected championship")));
+       }
+      }else{
+       overview.append(el("strong","",angleName),
+        el("p","",segment!.actors.map(selectedName).join(", ")+
+         (segment!.targets.length?" with "+segment!.targets.map(selectedName).join(", "):"")),
+        el("p","",segment!.durationMinutes+" min"+
+         (segment!.scene?" · "+angleSceneLabel(segment!.scene.location)+
+          " · "+angleSceneLabel(segment!.scene.purpose):"")));
+      }
+      brief.append(overview);
+      if(segment){
+       const sequenceReview=createAngleSequenceReview(segment,
+        id=>selectedName([...segment.actors,...segment.targets]
+         .find(p=>p.personId===id)??null));
+       if(sequenceReview)brief.append(sequenceReview);
+      }
+      const projected=forecastBookingAirtime(slotId,(m??segment)!,
+       committedMatches,committedSegments,view.bookingClass,view.programme);
+      const airtime=el("p","ppw-guide-airtime-note",
+       "Show airtime with this booking · "+projected.total+
+       (projected.limit===null?" min":" / "+projected.limit+" min")+
+       (projected.overBy?
+        " · Over by "+projected.overBy+
+        " min. Shorten this or another slot before saving.":
+        projected.limit!==null&&projected.remaining!<=10?
+        " · Very little time left for entrances and breaks.":""));
+      if(projected.overBy)airtime.dataset.level="watch";
+      brief.append(airtime);
+      const staff=slotNotes(slotId);
+      brief.append(el("h4","","Your staff's assessment"));
+      if(staff.length){
+       for(const finding of staff){
+        const item=el("div","ppw-guide-review-note");
+        item.dataset.level=finding.level.toLowerCase();
+        const colleague=view.advisers?.find(x=>x.role===finding.role);
+        item.append(el("span","",finding.role==="HOUSE"?"House safety":
+         (colleague?.name?colleague.name+" · ":"")+
+          nice(finding.role)),
+         el("strong","",finding.title),
+         el("p","",finding.message));
+        brief.append(item);
+       }
+      }else brief.append(el("p","ppw-guide-reviewed-clear",
+       "No specific staff concerns on this booking."));
+      // Keep the direct fix next to its staff diagnosis, above the statistics.
+      const decision=bookingChoicePanel(slotId);
+      if(decision)brief.append(decision);
+      // The review must show the *actual* selected wrestlers' condition
+      // readings, not only a generic staff warning. This uses the same
+      // show-week talent snapshot already loaded by the booking editor.
+      const reviewedIds=[...new Set(m?assignedIds(m):
+       [...segment!.actors,...segment!.targets].map(p=>p.personId))];
+      const conditions=reviewedIds.map(id=>roster.get(id))
+       .filter((p):p is NonNullable<typeof p>=>Boolean(p))
+       .map(p=>({
+        person:p,
+        readings:([
+         ["Fatigue",p.fatigue],["Wear",p.wear],
+         ["Stamina",p.stamina],["Safety",p.safety]
+        ] as const).filter(([,value])=>typeof value==="number"&&Number.isFinite(value)),
+        watch:typeof p.fatigue==="number"&&p.fatigue>=65||
+         typeof p.wear==="number"&&p.wear>=72
+       })).filter(item=>item.readings.length>0)
+       .sort((a,b)=>Number(b.watch)-Number(a.watch)||
+        Math.max(b.person.fatigue??0,b.person.wear??0)-
+        Math.max(a.person.fatigue??0,a.person.wear??0));
+      if(conditions.length){
+       brief.append(el("h4","","Wrestler condition"));
+       const makeCondition=(item:typeof conditions[number])=>{
+        const line=el("div","ppw-guide-condition-row");
+        line.dataset.level=item.watch?"watch":"normal";
+        line.append(el("strong","",item.person.name??item.person.personId),
+         el("span","",item.readings.map(([name,value])=>
+          name+" "+Math.round(Number(value))+"/100").join(" · ")));
+        return line;
+       };
+       const visible=el("div","ppw-guide-condition-list");
+       for(const item of conditions.slice(0,4))visible.append(makeCondition(item));
+       brief.append(visible);
+       if(conditions.length>4){
+        const more=document.createElement("details");
+        more.className="ppw-guide-more-conditions";
+        more.append(el("summary","","Show "+(conditions.length-4)+
+         " more wrestler"+(conditions.length===5?"":"s")));
+        const rest=el("div","ppw-guide-condition-list");
+        for(const item of conditions.slice(4))rest.append(makeCondition(item));
+        more.append(rest);brief.append(more);
+       }
+      }
+      if(m&&m.format==="SINGLES"){
+       const snapshots=new Map<string,ConditionSnapshot>();
+       for(const [id,person] of roster){
+        snapshots.set(id,{inRingQuality:person.inRingQuality??null,
+         matchCraft:person.matchCraft??null,presentation:person.presentation??null,
+         stamina:person.stamina??null,safety:person.safety??null,
+         fatigue:person.fatigue??null,wear:person.wear??null});
+       }
+       const styleReadiness=bookedStyleReadiness(m,snapshots);
+       if(styleReadiness.reports.length){
+        brief.append(el("h4","","Performer readiness"));
+        const reports=el("div","ppw-guide-readiness");
+        for(const report of styleReadiness.reports){
+         const item=el("div","ppw-guide-readiness-person");
+         item.dataset.status=report.status;
+         item.append(el("strong","",roster.get(report.personId)?.name??report.personId),
+          el("span","",report.status==="COMFORTABLE"?"Ready":
+           report.status==="CONCERNED"?"Has concerns":"Likely to refuse"));
+         if(report.reasons.length)item.append(el("small","",
+          report.reasons.map(nice).join(" · ")));
+         reports.append(item);
+        }
+        brief.append(reports);
+       }
+      }
+      if(m){
+       const ids=new Set(assignedIds(m));
+       const worked=view.programmes.filter(p=>{
+        const cast=p.cast??[];
+        return cast.some(x=>x.side==="A"&&ids.has(x.personId))&&
+         cast.some(x=>x.side==="B"&&ids.has(x.personId));
+       });
+       brief.append(el("h4","","Relationships & concerns"));
+       const contractTerms=previewMatchCreativeTerms(m,roster);
+       for(const term of contractTerms.slice(0,3))
+        brief.append(el("p","ppw-guide-creative-alert",term.message));
+       if(contractTerms.length>3)
+        brief.append(el("p","ppw-guide-creative-alert",
+         "+"+(contractTerms.length-3)+" more contract terms need review."));
+       if(worked.length)
+        brief.append(el("p","",worked.map(p=>"Active rivalry · "+p.label).join(" · ")));
+       else brief.append(el("p","","No active rivalry between these opponents."));
+       const relevant=concerns.filter(c=>c.slotId===slotId);
+       for(const issue of relevant)
+        brief.append(el("p","ppw-guide-creative-alert",
+         issue.name+" · "+(dirty?"Creative permission must be rechecked after saving":
+          issue.decision==="APPROVED"?"Agreed to the saved version":
+          issue.decision==="DECLINED"?"Declined this booking":
+          "Creative approval requires attention")));
+      }else if(segment?.programmeId){
+       const story=view.programmes.find(p=>p.programmeId===segment.programmeId);
+       if(story){
+        brief.append(el("h4","","Storyline connection"));
+        const members=new Set((story.cast??[]).map(p=>p.personId));
+        const involved=reviewedIds.filter(id=>members.has(id));
+        brief.append(el("p","",story.label+" · "+
+         (involved.length?involved.length+" feud participant"+
+          (involved.length===1?"":"s")+" in this scene":
+          "none of the listed feud's participants is cast in this scene")));
+       }
+      }
+      // Count appearance costs once per completed show, not once per
+      // booking screen. Match participants and run-ins are live; videos
+      // are pre-recorded. Other unfinished wizards aren't on the card.
+      const ids=m?[...assignedIds(m),...(m.interference?[m.interference.personId]:[])]:
+       liveSegmentPersonIds(segment!);
+      const existingAppearances=[
+       ...[...matches.values()].filter(other=>other.slotId!==slotId&&
+        !inProgressWizards.has(other.slotId)).flatMap(other=>
+        [...assignedIds(other),...(other.interference?[other.interference.personId]:[])]),
+       ...[...segments.values()].filter(other=>other.slotId!==slotId&&
+        !inProgressWizards.has(other.slotId))
+        .flatMap(liveSegmentPersonIds)
+      ];
+      const fees=forecastIncrementalAppearanceFees(ids,existingAppearances,roster);
+      const allFees=forecastCardAppearanceFees([...existingAppearances,...ids],roster);
+      const cash=bookingFinanceBrief(view.bookingFinancials,allFees,
+       (view.year-1)*52+view.week-1);
+      if(cash&&(cash.breachesTalentLimit||cash.mayBreachTalentLimit||
+       cash.projectedBelowReserve)){
+       brief.append(el("p","ppw-guide-financial-warning",
+        cash.breachesTalentLimit?
+         "Known show talent fees exceed your spending cap. Review the cast or update Finances.":
+        cash.mayBreachTalentLimit?
+         "One or more appearance fees are unknown. The show cap cannot be confirmed.":
+         "Known fees would place the chosen cash reserve at risk before ticket income."));
+      }
+      if(segment?.kind==="VIDEO_PACKAGE")
+       brief.append(el("p","ppw-guide-fee-note",
+        "Pre-recorded video · No live appearance fees for this segment."));
+      // A Blueprint's exact saved scene is a legitimate finale without a
+      // forced attack, turn or match. Never write this while the card is
+      // unsaved: the existing canonical Programme command verifies the
+      // owner, active story, slot association and World revision.
+      if(segment?.programmeId&&port.planFinale){
+       const story=view.programmes.find(p=>p.programmeId===segment.programmeId);
+       if(story){
+        const panel=el("section","ppw-guide-finale");
+        panel.append(el("strong","ppw-guide-section-label","Final chapter?"),
+         el("p","ppw-guide-finale-explain",
+          "This scene can be the last chapter of "+story.label+
+          ". The story only closes after this exact angle actually airs."));
+        const choices=el("div","ppw-guide-finale-choices");
+        choices.setAttribute("role","group");
+        choices.setAttribute("aria-label","Choose storyline ending");
+        const payoffs=eligibleProgrammePayoffs("SEGMENT",{kind:segment.kind});
+        const selected=selectedFinalePayoffs.get(slotId)??"FINAL_CHAPTER";
+        for(const payoff of payoffs){
+         const pick=button(PROGRAMME_PAYOFFS[payoff],()=>{
+          selectedFinalePayoffs.set(slotId,payoff);render();
+         },!mutable(),"ppw-guide-finale-choice");
+         pick.setAttribute("aria-pressed",String(selected===payoff));
+         choices.append(pick);
+        }
+        panel.append(choices);
+        const saved=!dirty&&view.slots.some(s=>s.slotId===slotId&&
+         s.kind==="SEGMENT")&&view.programmeLinks.some(link=>
+         link.slotId===slotId&&link.programmeId===segment.programmeId);
+        if(!saved)panel.append(el("small","ppw-guide-finale-note",
+         "Finish and save this card first. Then reopen the angle to confirm its ending."));
+        panel.append(button("Plan this storyline ending",()=>{
+         void planStorylineFinale(slotId,story.programmeId,selected);
+        },!mutable()||!saved,"ppw-guide-finale-confirm"));
+        brief.append(panel);
+       }
+      }
+      else if(segment?.targets.length&&
+       ["PROMO","INTERVIEW","CHALLENGE"].includes(segment.kind)&&
+       segment.targetPresence!=="ON_SCREEN")
+       brief.append(el("p","ppw-guide-fee-note",
+        "Referenced opponents do not appear or incur an appearance fee."));
+      else if(fees.performers)
+       brief.append(el("p","ppw-guide-fee-note",
+        "Additional appearance fees · $"+fees.amount.toLocaleString("en-GB")+
+        (fees.complete?"":" known, with "+fees.unknown+
+         " additional fee"+(fees.unknown===1?"":"s")+" not yet known")+
+        " · "+fees.performers+" new wrestler"+(fees.performers===1?"":"s")+
+        (fees.alreadyBooked?" · "+fees.alreadyBooked+
+         " already counted on the card":"")+
+        ". Each wrestler incurs at most one appearance fee for the show."));
+      else if(fees.alreadyBooked)
+       brief.append(el("p","ppw-guide-fee-note",
+        "No additional appearance fees · "+fees.alreadyBooked+
+        " wrestler"+(fees.alreadyBooked===1?" is":"s are")+
+        " already counted on this show's live card."));
+      return brief;
+     };
+     let stepNav:HTMLElement|null=null;
+     if(matchEditor&&m){
+      // Adapted 3-step guided match editor: one authoritative editor reusing
+      // every live validated control and the existing mobile bottom sheet.
+      const form=el("div","ppw-v22-editor-scroll");
+      form.dataset.step=String(matchStage);
+      const block=(title:string,...children:HTMLElement[])=>{
+       const section=el("section","ppw-v22-edit-block");
+       section.append(el("h3","",title),...children);form.append(section);return section;
+      };
+      const grid=(...children:(HTMLElement|null|undefined)[])=>{
+       const row=el("div","ppw-v22-edit-pair");for(const child of children)if(child)row.append(child);return row;
+      };
+      const controlGrid=body.querySelector<HTMLElement>(":scope > .ppw-control-grid")!;
+      const cast=[...body.querySelectorAll<HTMLElement>(":scope > .ppw-side")];
+      const originalField=(label:string)=>controlGrid.querySelector<HTMLElement>('[aria-label="'+label+'"]')?.closest<HTMLElement>(".ppw-field")??null;
+      const popout=(node:HTMLElement|null,label?:string):HTMLElement|null=>{
+       if(!node)return null;
+       const select=node.querySelector<HTMLSelectElement>("select");
+       if(!select)return node;
+       const name=label??select.getAttribute("aria-label")??"Choose";
+       const next=createChoiceDialog(name,select.value,[...select.options].map(x=>({value:x.value,label:x.textContent??x.value,disabled:x.disabled})),value=>{
+        select.value=value;select.dispatchEvent(new Event("change",{bubbles:true}));
+       },select.disabled);
+       node.remove();return next;
+      };
+      const take=(label:string,display?:string)=>popout(originalField(label),display);
+      const takeNode=(selector:string)=>{const n=body.querySelector<HTMLElement>(selector);if(n)n.remove();return n;};
+      if(!quick){
+       const nav=el("nav","ppw-guide-progress ppw-match-step-bar");
+       nav.setAttribute("aria-label","Match booking steps");
+       const steps:readonly [1|2|3,"SETUP"|"OUTCOME"|"REVIEW",string,boolean][]=[
+        [1,"SETUP","Participants",true],
+        [2,"OUTCOME","Creative",castReadiness.complete],
+        [3,"REVIEW","Psychology",readiness.complete&&hasOutcome]
+       ];
+       for(const [num,target,name,allowed] of steps){
+        const dot=document.createElement("button");
+        dot.type="button";dot.className="ppw-guide-progress-dot";
+        dot.disabled=!allowed;
+        dot.dataset.done=String(num<matchStage);
+        dot.dataset.current=String(num===matchStage);
+        if(num===matchStage)dot.setAttribute("aria-current","step");
+        dot.onclick=()=>{
+         if(!allowed||num===matchStage)return;
+         slotBookingSteps.set(slotId,target);resetGuideScroll=true;render();
+        };
+        dot.append(el("b","",String(num)),el("small","",name));
+        nav.append(dot);
+       }
+       stepNav=nav;
+      }
+      if(inProgressWizards.has(slotId)&&(quick||m.format==="SINGLES")&&matchStage<=2){
+       const mode=el("div","ppw-booking-mode-control");
+       mode.append(button(quick?"Advanced booking":"Quick singles",()=>{
+        if(quick){quickSlots.delete(slotId);slotBookingSteps.set(slotId,"SETUP");}
+        else{
+         quickSlots.add(slotId);
+         slotBookingSteps.set(slotId,castReadiness.complete?"OUTCOME":"CAST");
+        }
+        resetGuideScroll=true;render();
+       },false,"ppw-booking-mode-switch"));
+       form.append(mode);
+      }
+      if(error||success){
+       const notice=el("p","ppw-guide-consent-response"+(error?" ppw-error":" ppw-success"),error||success);
+       notice.setAttribute("role",error?"alert":"status");
+       form.append(notice);
+      }
+      const noWinner=isNoWinnerMatchFinish(m.plannedFinish);
+      if(matchStage===1){
+       const family=createChoiceDialog("Match format",m.format,
+        FORMATS.map(x=>({value:x.value,label:x.label})),
+        value=>{changeMatchFormat(m,value as Format);},!mutable()||!!m.tournamentId);
+       const setup=block("Match setup",grid(family,take("Stipulation")));
+       const spec=MATCH_STIPULATIONS.find(x=>x.value===(m.stipulation??"STANDARD"))!;
+       if(spec.value!=="STANDARD"){
+        const risk=stipulationInjuryRisk(spec.value);
+        const brief=el("div","ppw-guide-rules-brief");
+        brief.dataset.level=risk>=1.25?"watch":"info";
+        brief.append(el("strong","",risk>=1.25?"Higher physical risk":
+         risk>1?"Elevated physical risk":"Standard physical risk"),
+         el("p","",spec.summary));
+        setup.append(brief);
+       }
+       const championship=controlGrid.querySelector<HTMLElement>('[data-choice-label="Championship"]');
+       const heritage=controlGrid.querySelector<HTMLElement>(".ppw-booking-hint");
+       const titleAlert=controlGrid.querySelector<HTMLElement>(".ppw-alert.ppw-error");
+       const opportunity=controlGrid.querySelector<HTMLElement>('[data-choice-label="Opportunity timing"]');
+       if(championship)setup.append(championship);
+       if(heritage)setup.append(heritage);
+       if(opportunity)setup.append(opportunity);
+       if(titleAlert)setup.append(titleAlert);
+       const elimination=takeNode(":scope > .ppw-elimination");
+       if(elimination&&elimination.childElementCount)setup.append(elimination);
+       const sizing=takeNode(":scope > .ppw-sizing");
+       if(sizing)setup.append(sizing);
+
+       const participantsBlock=block("Participants");
+       const tournamentNote=takeNode(":scope > .ppw-tournament-match-note");
+       if(tournamentNote)participantsBlock.append(tournamentNote);
+       if(!castReadiness.complete)
+        participantsBlock.append(el("p","ppw-booking-hint",castReadiness.hint));
+       const castGrid=el("div",m.format==="SINGLES"?"ppw-v22-edit-pair ppw-v22-singles":"ppw-v22-cast-stack");
+       for(const [index,side] of cast.entries()){
+        const title=side.querySelector("h3");
+        if(title&&m.format==="SINGLES")title.textContent="Wrestler "+sideLabel(index);
+        for(const choose of [...side.querySelectorAll<HTMLElement>(".ppw-field:has(select)")]){
+         const replacement=popout(choose);
+         if(replacement)side.insertBefore(replacement,side.querySelector(".ppw-picker-button"));
+        }
+        castGrid.append(side);
+       }
+       participantsBlock.append(castGrid);
+       const removal=takeNode(":scope > .ppw-remove");
+       if(removal&&!inProgressWizards.has(slotId))form.append(removal);
+      }else if(matchStage===2){
+       if(view.programmes.some(p=>
+        p.cast?.some(x=>x.side==="A")&&p.cast.some(x=>x.side==="B")&&
+        p.cast.every(x=>assignedIds(m).includes(x.personId))))
+        form.append(el("p","ppw-guide-feud-warning",
+         "Rivalry cast selected · You still choose the winner."));
+       const finishBlock=block("Finish & winner");
+       const finishChoice=take("Finish");
+       if(finishChoice)finishBlock.append(finishChoice);
+       const winnerNode=controlGrid.querySelector<HTMLElement>(".ppw-winner-picker");
+       if(winnerNode){
+        if(noWinner)winnerNode.classList.add("ppw-v22-no-winner");
+        finishBlock.append(winnerNode);
+       }
+       const finishExtras=grid(take("Weapon used"),take("Referee spot"),
+        take("Who gets caught cheating?"),take("Who uses the foreign object?"));
+       if(finishExtras.childElementCount)finishBlock.append(finishExtras);
+
+       const directions:[string,string][]=[
+        ["COMPETITIVE","Competitive"],["TECHNICAL","Technical"],
+        ["DOMINANT","Dominant"],["STORY","Storytelling"],
+        ["HIGH_RISK","Spectacle"],["SHOWCASE","Showcase"],
+        ["PROTECTIVE","Protective"],["EPIC","Epic"]
+       ];
+       const direction=el("div","ppw-guide-direction");
+       direction.append(el("span","ppw-v22-edit-label","Match intent"));
+       const choices=el("div","ppw-guide-direction-tiles");
+       for(const [value,name] of directions){
+        const pick=button(name,()=>setMatch(slotId,
+         changeMatchIntent(m,value as typeof m.intent)),!mutable(),
+         "ppw-guide-direction-tile");
+        pick.setAttribute("aria-pressed",String(m.intent===value));
+        choices.append(pick);
+       }
+       direction.append(choices);
+       const minutesField=originalField("Minutes");
+       if(minutesField){
+        const input=minutesField.querySelector<HTMLElement>('[aria-label="Minutes"]');
+        if(input)input.setAttribute("aria-label","Duration (minutes)");
+        const span=minutesField.querySelector("span");
+        if(span)span.textContent="Duration (minutes)";
+       }
+       const storylineField=take("Storyline (optional)");
+       const detailsBlock=block("Direction & duration",direction,grid(minutesField,storylineField));
+       if(view.programmes.some(p=>p.cast?.length&&
+        p.cast.every(person=>assignedIds(m).includes(person.personId))))
+        detailsBlock.append(el("p","ppw-guide-winner-reminder",
+         "The default winner is not a creative recommendation. Choose who wins."));
+       for(const consent of [...body.querySelectorAll<HTMLElement>(":scope > .ppw-card-match-consents")])
+        form.append(consent);
+       if(quick){
+        const notes=slotNotes(slotId);
+        const warning=notes.find(note=>note.level==="WATCH");
+        const forecast=forecastBookingAirtime(slotId,m,committedMatches,committedSegments,view.bookingClass,view.programme);
+        const fees=forecastIncrementalAppearanceFees(
+         [...assignedIds(m),...(m.interference?[m.interference.personId]:[])],
+         [...committedMatches.filter(match=>match.slotId!==slotId).flatMap(match=>[
+          ...assignedIds(match),...(match.interference?[match.interference.personId]:[])]),
+          ...committedSegments.flatMap(liveSegmentPersonIds)],roster);
+        const summary=el("div","ppw-booking-quick-summary");
+        summary.append(el("span","",forecast.total+" min on the run sheet"+
+         (forecast.overBy?" · "+forecast.overBy+" min over the limit":"")),
+         el("span","","Additional talent fees · $"+Math.round(fees.amount).toLocaleString("en-GB")+
+          (fees.complete?" estimated":" + unknown")));
+        if(warning)summary.append(el("strong","",warning.title));
+        if(hasOutcome)for(const term of previewMatchCreativeTerms(m,roster))
+         summary.append(el("span","",term.message));
+        form.append(summary);
+       }
+       if(!inProgressWizards.has(slotId))
+        form.append(button("Cancel",()=>closeWizard(slotId,true),false,"ppw-v22-editor-alt"));
+      }else{
+       const psychSection=block("Match psychology");
+       psychSection.classList.add("ppw-booking-psychology");
+       const psychology=matchPsychologyControls(m);
+       if(psychology)psychSection.append(psychology);
+       else psychSection.append(el("p","ppw-guide-context",
+        "Pacing, directive and after-the-bell beats apply to standard Singles and Tag matches."));
+       const run=takeNode(":scope > .ppw-run-in");
+       if(run)block("Interference",run);
+       const style=takeNode(":scope > .ppw-match-style");
+       if(style&&m.format==="SINGLES"){
+        const styleBlock=block("Match style",style);
+        styleBlock.classList.add("ppw-match-style-block");
+       }
+       block("Staff briefing",buildStaffBriefing(activeView));
+       const removal=takeNode(":scope > .ppw-remove");
+       if(!inProgressWizards.has(slotId)){
+        form.append(button("Cancel",()=>closeWizard(slotId,true),false,"ppw-v22-editor-alt"));
+        if(removal)form.append(removal);
+       }
+      }
+      const actions=el("div","ppw-v22-editor-actions"+(quick&&matchStage===2?" ppw-v22-editor-actions-quick":""));
+      if(matchStage===1){
+       actions.append(
+        button("Cancel",()=>closeWizard(slotId,!inProgressWizards.has(slotId)),false,"ppw-v22-editor-cancel"),
+        button("Next · Creative",()=>{slotBookingSteps.set(slotId,"OUTCOME");resetGuideScroll=true;render();},
+         !mutable()||!castReadiness.complete,"ppw-v22-editor-primary"));
+      }else if(matchStage===2){
+       actions.append(
+        button("← Participants",()=>{slotBookingSteps.set(slotId,"SETUP");resetGuideScroll=true;render();},
+         false,"ppw-v22-editor-cancel"));
+       if(quick){
+        actions.append(
+         button("Psychology & staff",()=>{slotBookingSteps.set(slotId,"REVIEW");resetGuideScroll=true;render();},
+          !mutable()||!readiness.complete||!hasOutcome,"ppw-v22-editor-cancel"),
+         button("Add match to card",()=>endWizard(slotId),
+          !mutable()||!readiness.complete||!hasOutcome,"ppw-v22-editor-primary ppw-booking-done"));
+       }else{
+        actions.append(
+         button("Next · Psychology",()=>{slotBookingSteps.set(slotId,"REVIEW");resetGuideScroll=true;render();},
+          !mutable()||!readiness.complete||!hasOutcome,"ppw-v22-editor-primary"));
+       }
+      }else{
+       actions.append(
+        button("← Creative",()=>{slotBookingSteps.set(slotId,"OUTCOME");resetGuideScroll=true;render();},
+         false,"ppw-v22-editor-cancel"),
+        button("Complete match",()=>endWizard(slotId),
+         !mutable()||!readiness.complete||!hasOutcome,"ppw-v22-editor-primary ppw-booking-done"));
+      }
+      body.classList.add("ppw-v22-editor-form");
+      body.replaceChildren(...(stepNav?[stepNav]:[]),form,actions);
+     }else if(fullEditor&&segment){
+      // The approved angle form reuses each live validated control, not a second draft.
       const form=el("div","ppw-v22-editor-scroll");
       const block=(title:string,...children:HTMLElement[])=>{
        const section=el("section","ppw-v22-edit-block");
@@ -2726,7 +3225,6 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        node.remove();return next;
       };
       const take=(label:string,display?:string)=>popout(originalField(label),display);
-      const takeNode=(selector:string)=>{const n=body.querySelector<HTMLElement>(selector);if(n)n.remove();return n;};
       const pickButtons=(select:HTMLSelectElement|null,cls:string,labels?:Record<string,string>)=>{
        const row=el("div",cls);
        if(select)for(const option of [...select.options]){
@@ -2738,79 +3236,39 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
        select?.closest(".ppw-field")?.remove();return row;
       };
       if(error||success){const notice=el("p",error?"ppw-error":"ppw-success",error||success);notice.setAttribute("role",error?"alert":"status");form.append(notice);}
-      if(m){
-       const family=createChoiceDialog("Match family",m.format,FORMATS.map(x=>({value:x.value,label:x.label.split(" · ")[0]??x.label})),value=>{
-        changeMatchFormat(m,value as Format);
-       },!mutable()||!!m.tournamentId);
-       const setup=block("Match setup",grid(family,take("Stipulation")));
-       const sizing=takeNode(":scope > .ppw-sizing");if(sizing)setup.append(sizing);
-       const risk=controlGrid.querySelector<HTMLElement>(".ppw-stipulation-impact");if(risk)setup.append(risk);
-       const castGrid=el("div",m.format==="SINGLES"?"ppw-v22-edit-pair ppw-v22-singles":"ppw-v22-cast-stack");
-       for(const [i,side] of cast.entries()){
-        const title=side.querySelector("h3");if(title&&m.format==="SINGLES")title.textContent="Wrestler "+sideLabel(i);
-        for(const choose of [...side.querySelectorAll<HTMLElement>(".ppw-field:has(select)")]){const replacement=popout(choose);if(replacement)side.insertBefore(replacement,side.querySelector(".ppw-picker-button"));}
-        castGrid.append(side);
-       }
-       block("Participants",castGrid);
-       const noWinner=isNoWinnerMatchFinish(m.plannedFinish);
-       const winner=noWinner?el("p","ppw-v22-no-winner","No winner will be recorded."):
-        createChoiceDialog("Scripted winner",inProgressWizards.has(slotId)&&!explicitlyScripted.has(slotId)?"":String(m.winnerSide),
-         [{value:"",label:"Choose winner",disabled:true},...m.teams.map((side,index)=>({value:String(index),label:side.filter((p):p is PersonPick=>p!==null).map(selectedName).join(" & ")||"Side "+sideLabel(index),disabled:side.some(p=>!p)}))],value=>scriptWinner(m,Number(value)),!mutable()||!castReadiness.complete);
-       const finish=block("Finish",grid(take("Finish"),winner));
-       const extras=grid(take("Weapon used"),take("Referee spot"),take("Who gets caught cheating?"),take("Who uses the foreign object?"));if(extras.childElementCount)finish.append(extras);
-       controlGrid.querySelector(".ppw-winner-picker")?.remove();
-       const presentation=block("Match presentation",grid(take("Intent","Match intent"),take("Minutes","Duration (minutes)")));
-       const psychology=matchPsychologyControls(m);
-       if(psychology){
-        const details=document.createElement("details");details.className="ppw-booking-psychology";
-        details.open=openMatchPsychology.has(slotId);
-        const summary=el("summary","","Match psychology");
-        summary.onclick=()=>{if(details.open)openMatchPsychology.delete(slotId);else openMatchPsychology.add(slotId);};
-        details.append(summary,psychology);presentation.append(details);
-       }
-       const minutes=presentation.querySelector<HTMLElement>('[aria-label="Minutes"]');if(minutes){minutes.setAttribute("aria-label","Duration (minutes)");const label=minutes.closest(".ppw-field")?.querySelector("span");if(label)label.textContent="Duration (minutes)";}
-       const championship=controlGrid.querySelector<HTMLElement>('[data-choice-label="Championship"]');if(championship)presentation.append(championship);
-       const elimination=takeNode(":scope > .ppw-elimination");if(elimination)presentation.append(elimination);
-       const linked=take("Storyline (optional)");if(linked)presentation.append(linked);
-       const style=takeNode(":scope > .ppw-match-style");
-       if(style){const fold=document.createElement("details");fold.className="ppw-v22-edit-block ppw-v22-style-fold";fold.open=openQuickExtras.has(slotId);const summary=el("summary","","Fine-tune match style");summary.append(el("small","","Six creative sliders · Preset"));fold.append(summary,style);fold.ontoggle=()=>{if(fold.open)openQuickExtras.add(slotId);else openQuickExtras.delete(slotId);};form.append(fold);}
-       const run=takeNode(":scope > .ppw-run-in");if(run)block("Interference",run);
-       for(const child of [...controlGrid.children])if(!child.classList.contains("ppw-winner-picker"))presentation.append(child);
-      }else if(segment){
-       const goals=native("Creative direction"),types=native("Angle type");
-       const names:Record<AngleGoal,string>={CHARACTER:"Promos & interviews",RIVALRY:"Conflict & attacks",CHALLENGE:"Challenges",FACTION:"Alliances",TURN:"Turns",ARRIVAL:"Debuts",VIDEO:"Video packages"};
-       block("Choose your angle",pickButtons(goals,"ppw-v22-angle-categories",names),el("span","ppw-v22-edit-label","Choose the scene"),pickButtons(types,"ppw-v22-angle-types",{"INTERFERENCE":"Ringside disruption"}));
-       const location=segment.scene?(()=>{const current=segment.scene!;const moment=segment.specialMoment?specialMomentBySku(segment.specialMoment):null;const available=moment?.locations??angleLocationsFor(segment.kind);const choices=(available as readonly string[]).includes(current.location)?available:[...available,current.location];return createChoiceDialog("Location",current.location,choices.map(x=>({value:x,label:angleSceneLabel(x)})),value=>{const place=value as typeof current.location;const beat=segment.creativeBeat;const creativeBeat=segment.kind==="INTERVIEW"&&beat?.kind==="INTERVIEW"?{...beat,format:(place==="IN_RING"?"IN_RING":["OFFICE","HOTEL_LOBBY"].includes(place)?"SIT_DOWN":"BACKSTAGE") as typeof beat.format}:beat;editSegment(segment,{scene:{...current,location:place},creativeBeat});},!mutable());})():null;
-       originalField("Exact location")?.remove();originalField("Area")?.remove();
-       const scene=block("Set the scene",grid(location,take("Angle duration (minutes)","Duration (minutes)")));
-       const purpose=take("Storytelling purpose","Purpose");if(purpose)scene.append(purpose);
-       for(const child of [...controlGrid.children]){
-        if(child.classList.contains("ppw-field")){const moved=popout(child as HTMLElement);if(moved)scene.append(moved);}
-        else if(child.classList.contains("ppw-angle-guidance"))scene.append(child);
-       }
-       const participants=block("Participants");
-       const storyline=body.querySelector<HTMLElement>(':scope > .ppw-field:has([aria-label="Storyline (optional)"])');const story=popout(storyline,"Storyline (optional)");if(story)participants.append(story);
-       const feud=view.programmes.find(p=>p.programmeId===segment.programmeId);
-       if(feud?.cast?.length){
-        const quickCast=el("div","ppw-v22-edit-pair");
-        if((feud.programmeFormat??"RIVALRY")==="RIVALRY"&&feud.cast.some(x=>x.side==="A")&&feud.cast.some(x=>x.side==="B")){
-         for(const side of ["A","B"] as const)quickCast.append(button("Side "+side+" initiates",()=>{const result=programmeAngleCastStarter(feud,segment,side);if(result.ok)editSegment(segment,{actors:result.value.actors,targets:result.value.targets});else{error=result.reason;render();}},!mutable(),"ppw-v22-edit-tile"));
-        }else for(const member of feud.cast.filter(x=>x.side==="A"))quickCast.append(button(member.name+" leads",()=>{const result=programmeStoryLeadStarter(feud,segment,member.personId);if(result.ok)editSegment(segment,{actors:result.value.actors,targets:result.value.targets});else{error=result.reason;render();}},!mutable()||!member.contractId,"ppw-v22-edit-tile"));
-        if(quickCast.childElementCount)participants.append(quickCast);
-       }
-       for(const [index,side] of cast.entries()){
-        if(index===0&&!segment.actors.length){const title=side.querySelector("h3");if(title&&segment.kind==="PROMO")title.textContent="Initiator";const field=el("div","ppw-choice-field");const choose=button("Select wrestler",()=>chooseSegmentTalent(slotId,"actors"),!mutable(),"ppw-picker-button");choose.setAttribute("aria-label","Select wrestler");choose.dataset.pickerOpener="actors";field.append(el("span","","Initiator 1"),choose);side.prepend(field);}
-        for(const choice of [...side.querySelectorAll<HTMLElement>(".ppw-field:has(select)")]){const next=popout(choice);if(next)side.append(next);}
-        participants.append(side);
-       }
-       const sequence=createAngleSequenceEditor(segment,id=>selectedName([...segment.actors,...segment.targets].find(p=>p.personId===id)??null),mutable(),(change,redraw)=>{
-        const current=segments.get(slotId);if(!current)return;const scriptedActions=change(current.scriptedActions);
-        if(redraw)editSegment(current,{scriptedActions});else{segments.set(slotId,{...current,scriptedActions});markDirty();}
-       });
-       for(const field of [...sequence.querySelectorAll<HTMLElement>(".ppw-angle-sequence-field:has(select)")]){const select=field.querySelector("select")!;if(field.isConnected)continue;const parent=field.parentElement;if(!parent)continue;const next=popout(field,select.getAttribute("aria-label")??"Choose");if(next)parent.append(next);}
-       block("Creative sequence",sequence);
-       form.append(button("Browse Story Blueprints",()=>{blueprintPickerOpen.add(slotId);slotBookingSteps.set(slotId,"SETUP");changeEditorMode(slotId,true);},!mutable(),"ppw-v22-editor-alt"));
+      const goals=native("Creative direction"),types=native("Angle type");
+      const names:Record<AngleGoal,string>={CHARACTER:"Promos & interviews",RIVALRY:"Conflict & attacks",CHALLENGE:"Challenges",FACTION:"Alliances",TURN:"Turns",ARRIVAL:"Debuts",VIDEO:"Video packages"};
+      block("Choose your angle",pickButtons(goals,"ppw-v22-angle-categories",names),el("span","ppw-v22-edit-label","Choose the scene"),pickButtons(types,"ppw-v22-angle-types",{"INTERFERENCE":"Ringside disruption"}));
+      const location=segment.scene?(()=>{const current=segment.scene!;const moment=segment.specialMoment?specialMomentBySku(segment.specialMoment):null;const available=moment?.locations??angleLocationsFor(segment.kind);const choices=(available as readonly string[]).includes(current.location)?available:[...available,current.location];return createChoiceDialog("Location",current.location,choices.map(x=>({value:x,label:angleSceneLabel(x)})),value=>{const place=value as typeof current.location;const beat=segment.creativeBeat;const creativeBeat=segment.kind==="INTERVIEW"&&beat?.kind==="INTERVIEW"?{...beat,format:(place==="IN_RING"?"IN_RING":["OFFICE","HOTEL_LOBBY"].includes(place)?"SIT_DOWN":"BACKSTAGE") as typeof beat.format}:beat;editSegment(segment,{scene:{...current,location:place},creativeBeat});},!mutable());})():null;
+      originalField("Exact location")?.remove();originalField("Area")?.remove();
+      const scene=block("Set the scene",grid(location,take("Angle duration (minutes)","Duration (minutes)")));
+      const purpose=take("Storytelling purpose","Purpose");if(purpose)scene.append(purpose);
+      for(const child of [...controlGrid.children]){
+       if(child.classList.contains("ppw-field")){const moved=popout(child as HTMLElement);if(moved)scene.append(moved);}
+       else if(child.classList.contains("ppw-angle-guidance"))scene.append(child);
       }
+      const participants=block("Participants");
+      const storyline=body.querySelector<HTMLElement>(':scope > .ppw-field:has([aria-label="Storyline (optional)"])');const story=popout(storyline,"Storyline (optional)");if(story)participants.append(story);
+      const feud=view.programmes.find(p=>p.programmeId===segment.programmeId);
+      if(feud?.cast?.length){
+       const quickCast=el("div","ppw-v22-edit-pair");
+       if((feud.programmeFormat??"RIVALRY")==="RIVALRY"&&feud.cast.some(x=>x.side==="A")&&feud.cast.some(x=>x.side==="B")){
+        for(const side of ["A","B"] as const)quickCast.append(button("Side "+side+" initiates",()=>{const result=programmeAngleCastStarter(feud,segment,side);if(result.ok)editSegment(segment,{actors:result.value.actors,targets:result.value.targets});else{error=result.reason;render();}},!mutable(),"ppw-v22-edit-tile"));
+       }else for(const member of feud.cast.filter(x=>x.side==="A"))quickCast.append(button(member.name+" leads",()=>{const result=programmeStoryLeadStarter(feud,segment,member.personId);if(result.ok)editSegment(segment,{actors:result.value.actors,targets:result.value.targets});else{error=result.reason;render();}},!mutable()||!member.contractId,"ppw-v22-edit-tile"));
+       if(quickCast.childElementCount)participants.append(quickCast);
+      }
+      for(const [index,side] of cast.entries()){
+       if(index===0&&!segment.actors.length){const title=side.querySelector("h3");if(title&&segment.kind==="PROMO")title.textContent="Initiator";const field=el("div","ppw-choice-field");const choose=button("Select wrestler",()=>chooseSegmentTalent(slotId,"actors"),!mutable(),"ppw-picker-button");choose.setAttribute("aria-label","Select wrestler");choose.dataset.pickerOpener="actors";field.append(el("span","","Initiator 1"),choose);side.prepend(field);}
+       for(const choice of [...side.querySelectorAll<HTMLElement>(".ppw-field:has(select)")]){const next=popout(choice);if(next)side.append(next);}
+       participants.append(side);
+      }
+      const sequence=createAngleSequenceEditor(segment,id=>selectedName([...segment.actors,...segment.targets].find(p=>p.personId===id)??null),mutable(),(change,redraw)=>{
+       const current=segments.get(slotId);if(!current)return;const scriptedActions=change(current.scriptedActions);
+       if(redraw)editSegment(current,{scriptedActions});else{segments.set(slotId,{...current,scriptedActions});markDirty();}
+      });
+      for(const field of [...sequence.querySelectorAll<HTMLElement>(".ppw-angle-sequence-field:has(select)")]){const select=field.querySelector("select")!;if(field.isConnected)continue;const parent=field.parentElement;if(!parent)continue;const next=popout(field,select.getAttribute("aria-label")??"Choose");if(next)parent.append(next);}
+      block("Creative sequence",sequence);
+      form.append(button("Browse Story Blueprints",()=>{blueprintPickerOpen.add(slotId);slotBookingSteps.set(slotId,"SETUP");changeEditorMode(slotId,true);},!mutable(),"ppw-v22-editor-alt"));
       for(const child of [...body.children])if(child!==controlGrid&&!cast.includes(child as HTMLElement)&&
        !child.classList.contains("ppw-angle-workflow-title")&&!child.classList.contains("ppw-booking-hint")&&!child.classList.contains("ppw-remove"))form.append(child);
       const removal=body.querySelector<HTMLElement>(":scope > .ppw-remove");
@@ -2818,17 +3276,15 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       form.append(button("Step-by-step booking",()=>{slotBookingSteps.set(slotId,"SETUP");changeEditorMode(slotId,true);},false,"ppw-v22-editor-alt"));
       const actions=el("div","ppw-v22-editor-actions");
       actions.append(button("Cancel",()=>closeWizard(slotId,!inProgressWizards.has(slotId)),false,"ppw-v22-editor-cancel"));
-      const sequenceReady=m||!segment?.scriptedActions.length||isAuthoredAngleSequence(segment.scriptedActions,{kind:segment.kind,actorIds:segment.actors.map(p=>p.personId),targetIds:segment.targets.map(p=>p.personId),targetPresence:segment.targetPresence});
-      const winnerReady=!m||isNoWinnerMatchFinish(m.plannedFinish)||m.winnerSide!==null&&(!inProgressWizards.has(slotId)||explicitlyScripted.has(slotId));
-      if(!readiness.complete&&((m&&assignedIds(m).length)||(!m&&segment?.actors.length)))form.append(el("p","ppw-v22-edit-validation",readiness.hint));
-      actions.append(button(inProgressWizards.has(slotId)?"Add to card":"Save changes",()=>{slotBookingSteps.set(slotId,"REVIEW");resetGuideScroll=true;render();},!mutable()||!readiness.complete||!winnerReady||!sequenceReady,"ppw-v22-editor-primary"));
+      const sequenceReady=!segment.scriptedActions.length||isAuthoredAngleSequence(segment.scriptedActions,{kind:segment.kind,actorIds:segment.actors.map(p=>p.personId),targetIds:segment.targets.map(p=>p.personId),targetPresence:segment.targetPresence});
+      if(!readiness.complete&&segment.actors.length)form.append(el("p","ppw-v22-edit-validation",readiness.hint));
+      actions.append(button(inProgressWizards.has(slotId)?"Add to card":"Save changes",()=>{slotBookingSteps.set(slotId,"REVIEW");resetGuideScroll=true;render();},!mutable()||!readiness.complete||!sequenceReady,"ppw-v22-editor-primary"));
       body.classList.add("ppw-v22-editor-form");body.replaceChildren(form,actions);
      }else{
      const guide=el("section","ppw-guide-booking");
      guide.dataset.step=stage;
-     if(quick)guide.dataset.quick="true";
      const stepIndex=stage==="SETUP"?1:stage==="CAST"?2:stage==="OUTCOME"?3:4;
-     guide.append(el("span","ppw-eyebrow",quick?"QUICK SINGLES":
+     guide.append(el("span","ppw-eyebrow",
       "STEP "+stepIndex+" OF 4 · "+(stage==="SETUP"?"SETUP":
        stage==="CAST"?"CAST":stage==="OUTCOME"?"SCRIPT":"REVIEW")));
      const progress=el("div","ppw-guide-progress");
@@ -2843,121 +3299,32 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       dot.dataset.current=String(index+1===stepIndex);
       dot.append(el("b","",String(index+1)),el("small","",name));progress.append(dot);
      }
-     if(!quick)guide.append(progress);
-     if(m&&inProgressWizards.has(slotId)&&(quick||m.format==="SINGLES")){
-      const mode=el("div","ppw-booking-mode-control");
-      mode.append(button(quick?"Advanced booking":"Quick singles",()=>{
-       if(quick){quickSlots.delete(slotId);slotBookingSteps.set(slotId,"SETUP");}
-       else{
-        quickSlots.add(slotId);
-        slotBookingSteps.set(slotId,castReadiness.complete?"OUTCOME":"CAST");
-       }
-       resetGuideScroll=true;render();
-      },false,"ppw-booking-mode-switch"));
-      guide.append(mode);
-     }
+     guide.append(progress);
      if(error||success){
       const response=el("p","ppw-guide-consent-response"+(error?" ppw-error":""),
        error||success);
       response.setAttribute("role",error?"alert":"status");
       guide.append(response);
      }
-     guide.append(el("h3","",stage==="SETUP"?
-      m?"What kind of match?":"What kind of scene?":
+     guide.append(el("h3","",stage==="SETUP"?"What kind of scene?":
       stage==="CAST"?"Who is involved?":
-      stage==="OUTCOME"?m?"Decide the match outcome":"Set the scene and outcome":
+      stage==="OUTCOME"?"Set the scene and outcome":
       "Staff briefing · Review the booking"));
-     if(m&&stage==="OUTCOME"&&view.programmes.some(p=>
-      p.cast?.some(x=>x.side==="A")&&p.cast.some(x=>x.side==="B")&&
-      p.cast.every(x=>assignedIds(m).includes(x.personId))))
-      guide.append(el("p","ppw-guide-feud-warning",
-       "Rivalry cast selected · You still choose the winner."));
       const cast=[...body.children].filter(node=>node.classList.contains("ppw-side")||
        node.classList.contains("ppw-sizing"));
       const controlGrid=body.querySelector<HTMLElement>(":scope > .ppw-control-grid");
       const essentials=el("div","ppw-control-grid ppw-guide-essentials");
-      const advancedFields=el("div","ppw-control-grid ppw-guide-advanced-fields");
-      if(controlGrid)for(const child of [...controlGrid.children]){
-       const label=(child as HTMLElement).dataset.choiceLabel??
-        child.querySelector("[aria-label]")?.getAttribute("aria-label")??"";
-       if(child.classList.contains("ppw-winner-picker")||
-        child.classList.contains("ppw-stipulation-impact")||
-        (!m&&child.classList.contains("ppw-field"))||
-        isQuickBookField(m?"MATCH":"ANGLE",label))
-        essentials.append(child);
-       else advancedFields.append(child);
-      }
-      const storyline=!m?[...body.children].find(node=>
-       node.querySelector("[aria-label='Storyline (optional)']")):undefined;
+      if(controlGrid)for(const child of [...controlGrid.children])essentials.append(child);
+      const storyline=[...body.children].find(node=>
+       node.querySelector("[aria-label='Storyline (optional)']"));
       const remove=body.querySelector<HTMLElement>(":scope > .ppw-remove");
       const other=[...body.children].filter(node=>node!==controlGrid&&
        node!==remove&&node!==storyline&&!cast.includes(node)&&
        !node.classList.contains("ppw-angle-workflow-title"));
-      const extra=el("details","ppw-guide-extra") as HTMLDetailsElement;
-      extra.open=openQuickExtras.has(slotId);
-      extra.ontoggle=()=>{
-       if(!extra.isConnected)return;
-       if(extra.open)openQuickExtras.add(slotId);
-       else openQuickExtras.delete(slotId);
-      };
-      const extraSummary=el("summary","","Advanced match settings");
-      // Avoid collapsing advanced choices on a fast iPhone selection. Native
-      // <details> toggle events can arrive after edit() has re-rendered the
-      // entire modal, so capture the click before that replacement.
-      extraSummary.onclick=()=>{
-       if(!extra.isConnected)return;
-       if(!extra.open)openQuickExtras.add(slotId);
-       else openQuickExtras.delete(slotId);
-      };
-      extra.append(extraSummary);
-      const psychology=m?matchPsychologyControls(m):null;
-      if(psychology)extra.append(psychology);
-      if(advancedFields.childElementCount)extra.append(advancedFields);
       const extraContent=el("div","ppw-guide-extra-content");
       for(const node of other)if(!node.classList.contains("ppw-card-match-consents")&&
        !node.classList.contains("ppw-card-advisor-notes"))extraContent.append(node);
-      if(extraContent.childElementCount)extra.append(extraContent);
       if(stage==="SETUP"){
-       if(m){
-        // All nine original formats visible together on a small iPhone.
-        const formats=FORMATS;
-        const formatGrid=el("div","ppw-guide-format-grid");
-        for(const option of formats){
-         const selected=m.format===option.value;
-         const tile=button(option.label,()=>{
-          if(option.value===m.format)return;
-          changeMatchFormat(m,option.value);
-         },!mutable(),"ppw-guide-format-tile");
-         tile.setAttribute("aria-pressed",String(selected));
-         formatGrid.append(tile);
-        }
-        guide.append(el("strong","ppw-guide-section-label","Match size"),formatGrid);
-        const supported=compatibleStipulations(
-         m.format==="MULTI_TEAM"?"MULTI_TEAM":
-         ["TRIOS","FOUR_V_FOUR","FIVE_V_FIVE"].includes(m.format)?"LARGE_TEAM":m.format);
-         const stipulationGrid=el("div","ppw-guide-stipulation-grid");
-        const addStipulation=(container:HTMLElement,kind:MatchStipulation)=>{
-         const spec=MATCH_STIPULATIONS.find(x=>x.value===kind)!;
-         const selected=(m.stipulation??"STANDARD")===kind;
-         const choice=button(spec.label,()=>{
-          if(selected)return;
-          setStipulation(m,kind);
-          resetGuideScroll=false;
-         },!mutable(),"ppw-guide-stipulation-tile");
-         choice.setAttribute("aria-pressed",String(selected));
-         container.append(choice);
-        };
-        supported.forEach(s=>addStipulation(stipulationGrid,s));
-        guide.append(el("strong","ppw-guide-section-label","Match rules"),stipulationGrid);
-        const spec=MATCH_STIPULATIONS.find(x=>x.value===(m.stipulation??"STANDARD"))!;
-        const risk=stipulationInjuryRisk(spec.value);
-        const context=el("div","ppw-guide-rules-brief");
-        context.dataset.level=risk>=1.25?"watch":"info";
-        context.append(el("strong","",risk>=1.25?
-         "Higher physical risk":risk>1?"Elevated physical risk":"Standard physical risk"),
-         el("p","",spec.summary));
-        guide.append(context);
-       }else{
         const angleSetup=el("div","ppw-guide-angle-setup");
         // The Blueprint is an optional creative starting point. It is
         // deliberately not a booked outcome, a new ledger or invented feud.
@@ -3073,12 +3440,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
           "Choose a scene"),tiles);
         }
         guide.append(angleSetup);
-       }
        guide.append(button("Continue · Select wrestlers",()=>{
         slotBookingSteps.set(slotId,"CAST");resetGuideScroll=true;render();
        },!mutable(),"ppw-primary ppw-guide-next"));
       }else if(stage==="CAST"){
-       if(!m){
         // The player already made the What choice on screen one. Show a
         // concise reminder instead of repeating those dropdowns.
         const context=el("div","ppw-guide-angle-context");
@@ -3132,11 +3497,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
          }
          characters.append(leads);guide.append(characters);
         }
-       }
        const hint=el("p","ppw-booking-hint",castReadiness.hint);
        guide.append(hint,...cast);
        guide.append(button("← Match or scene type",()=>{
-        quickSlots.delete(slotId);
         slotBookingSteps.set(slotId,"SETUP");resetGuideScroll=true;render();
        },false,"ppw-guide-back"));
        guide.append(button("Next · Script outcome",()=>{
@@ -3144,81 +3507,6 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         resetGuideScroll=true;render();
        },!mutable()||!castReadiness.complete,"ppw-primary ppw-guide-next"));
       }else if(stage==="OUTCOME"){
-       if(m){
-        // A stipulation is already chosen on Setup; don't ask again.
-        for(const child of [...essentials.children]){
-         const label=child.querySelector("[aria-label]")?.getAttribute("aria-label")??"";
-         if(label==="Stipulation"||child.classList.contains("ppw-stipulation-impact"))
-          child.remove();
-        }
-        const directions:[string,string][]=[
-         ["COMPETITIVE","Competitive"],["TECHNICAL","Technical"],
-         ["DOMINANT","Dominant"],["STORY","Storytelling"],
-         ["HIGH_RISK","Spectacle"],["SHOWCASE","Showcase"],
-         ["PROTECTIVE","Protective"],["EPIC","Epic"]
-        ];
-        // Eight existing simulation profiles are now editable by tap.
-        // The old duplicate Intent dropdown no longer belongs in Advanced.
-        extra.querySelector<HTMLElement>('[aria-label="Intent"]')
-         ?.closest(".ppw-field")?.remove();
-        const direction=el("div","ppw-guide-direction");
-        direction.append(el("strong","ppw-guide-section-label","Match direction"));
-        const choices=el("div","ppw-guide-direction-tiles");
-        for(const [value,label] of directions){
-         const pick=button(label,()=>setMatch(slotId,
-          changeMatchIntent(m,value as typeof m.intent)),!mutable(),
-          "ppw-guide-direction-tile");
-         pick.setAttribute("aria-pressed",String(m.intent===value));
-         choices.append(pick);
-        }
-        direction.append(choices);
-        const finish=essentials.querySelector<HTMLSelectElement>('select[aria-label="Finish"]');
-        if(finish&&quick){
-         const choice=createChoiceDialog("Finish",m.plannedFinish,
-          [...finish.options].map(option=>({value:option.value,label:option.textContent??option.value})),
-          value=>{
-           finish.value=value;
-           finish.dispatchEvent(new Event("change",{bubbles:true}));
-          },!mutable());
-         finish.closest(".ppw-field")?.replaceWith(choice);
-        }else if(finish){
-         const parent=finish.closest(".ppw-field");
-         const panel=el("section","ppw-guide-finish");
-         panel.append(el("strong","ppw-guide-section-label","Finish"));
-         const grid=el("div","ppw-guide-finish-tiles");
-         for(const option of [...finish.options]){
-          const tile=button(option.textContent??option.value,()=>{
-           finish.value=option.value;
-           finish.dispatchEvent(new Event("change",{bubbles:true}));
-          },!mutable(),"ppw-guide-finish-tile");
-          tile.setAttribute("aria-pressed",String(option.value===m.plannedFinish));
-          grid.append(tile);
-         }
-         panel.append(grid);parent?.replaceWith(panel);
-        }
-        guide.append(essentials);
-        if(quick){
-         const notes=slotNotes(slotId);
-         const warning=notes.find(note=>note.level==="WATCH");
-         const forecast=forecastBookingAirtime(slotId,m,committedMatches,committedSegments,view.bookingClass,view.programme);
-         const fees=forecastIncrementalAppearanceFees(
-          [...assignedIds(m),...(m.interference?[m.interference.personId]:[])],
-          [...committedMatches.filter(match=>match.slotId!==slotId).flatMap(match=>[
-           ...assignedIds(match),...(match.interference?[match.interference.personId]:[])]),
-           ...committedSegments.flatMap(liveSegmentPersonIds)],roster);
-         const summary=el("div","ppw-booking-quick-summary");
-         summary.append(el("span","",forecast.total+" min on the run sheet"+
-          (forecast.overBy?" · "+forecast.overBy+" min over the limit":"")),
-          el("span","","Additional talent fees · $"+Math.round(fees.amount).toLocaleString("en-GB")+
-           (fees.complete?" estimated":" + unknown")));
-         if(warning)summary.append(el("strong","",warning.title));
-         if(hasOutcome)for(const term of previewMatchCreativeTerms(m,roster))
-          summary.append(el("span","",term.message));
-         guide.append(summary);
-         extraContent.prepend(direction);
-         if(!extra.contains(extraContent))extra.append(extraContent);
-        }else guide.append(direction);
-       }else{
         // The original angle fields and server-validated callbacks are
         // preserved, but no longer appear as one undifferentiated form.
         // What and Who were chosen earlier. This screen is Where, Why
@@ -3232,8 +3520,6 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         where.append(el("h4","","Where does it happen?"));
         why.append(el("h4","","Why is this on the show?"));
         how.append(el("h4","","How does it unfold?"));
-        const physical=segment!.kind==="ATTACK"||
-         segment!.kind==="POST_MATCH_ASSAULT";
         // Keep original validated event handlers; both new and reopened angles
         // present their Where/Why/How choices as one-tap iPhone tiles.
         const tileFields=new Set(["Area","Exact location","Attack style",
@@ -3284,7 +3570,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
          else if(!child.classList.contains("ppw-angle-workflow-title"))
           how.append(control);
         }
-         if(segment!.programmeId){
+        if(segment!.programmeId){
          const linked=view.programmes.find(p=>p.programmeId===segment!.programmeId);
          if(linked)why.append(el("p","ppw-guide-angle-feud",
           "Continuing "+linked.label));
@@ -3305,329 +3591,62 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
            markDirty();
           }
          }));
-       }
-       if(m&&view.programmes.some(p=>p.cast?.length&&
-        p.cast.every(person=>assignedIds(m).includes(person.personId))))
-        guide.append(el("p","ppw-guide-winner-reminder",
-         "The default winner is not a creative recommendation. Choose who wins."));
-       if(m){
-        const runIn=extraContent.querySelector<HTMLElement>(".ppw-run-in");
-        if(runIn&&!quick)guide.append(runIn);
-        if(extra.childElementCount>1){
-         const open=openQuickExtras.has(slotId);
-         const control=button(open?"Hide detailed match direction":"Fine-tune match",
-          ()=>{if(open)openQuickExtras.delete(slotId);else openQuickExtras.add(slotId);
-           resetGuideScroll=false;render();},false,"ppw-guide-tuning-toggle");
-         control.setAttribute("aria-expanded",String(open));
-         guide.append(control);
-         if(open){
-          const tuning=el("section","ppw-guide-tuning");
-          for(const child of [...extra.children]){
-           if(child.tagName!=="SUMMARY")tuning.append(child);
-          }
-          guide.append(tuning);
-         }
-        }
-       }else if(extraContent.childElementCount){
+       if(extraContent.childElementCount){
         // No generic Additional Options trap for authored angles.
         guide.append(extraContent);
        }
-       // A saved match approval is not an advanced preference. Keep the
-       // authoritative consent action in sight alongside its result.
-       if(m)for(const issue of other.filter(node=>
-        node.classList.contains("ppw-card-match-consents")))
-        guide.append(issue);
        const actions=el("div","ppw-guide-actions");
        actions.append(button("← Change cast",()=>{
         slotBookingSteps.set(slotId,"CAST");
         resetGuideScroll=true;render();
        },false,"ppw-guide-back"));
-       const sequenceReady=m||!segment?.scriptedActions.length||
+       const sequenceReady=!segment?.scriptedActions.length||
         isAuthoredAngleSequence(segment.scriptedActions,{
          kind:segment.kind,actorIds:segment.actors.map(p=>p.personId),
          targetIds:segment.targets.map(p=>p.personId),
          targetPresence:segment.targetPresence});
-       actions.append(button(quick?"Review staff advice":"Next · Staff briefing",()=>{
+       actions.append(button("Next · Staff briefing",()=>{
         slotBookingSteps.set(slotId,"REVIEW");resetGuideScroll=true;render();
-       },!mutable()||!readiness.complete||!sequenceReady||!hasOutcome,
-       quick?"ppw-guide-back":"ppw-primary ppw-booking-done"));
-       if(quick)actions.append(button("Add match to card",()=>endWizard(slotId),
-        !mutable()||!readiness.complete||!hasOutcome,"ppw-primary ppw-booking-done"));
+       },!mutable()||!readiness.complete||!sequenceReady,
+       "ppw-primary ppw-booking-done"));
        guide.append(actions);
       }else{
-       const brief=el("section","ppw-guide-staff-review");
-        const overview=el("div","ppw-guide-booking-summary");
-       if(m){
-        overview.append(el("strong","",matchLabel(m)),
-         el("p","",nice(m.plannedFinish)+" · "+
-          MATCH_STIPULATIONS.find(s=>s.value===(m.stipulation??"STANDARD"))!.label+
-          " · "+m.plannedLengthMinutes+" min"),
-         el("p","",m.winnerSide===null?"No winner":
-          "Winner · "+m.teams[m.winnerSide]!
-           .filter((p):p is PersonPick=>p!==null).map(selectedName).join(" & ")));
-        if(m.championshipId){
-         const title=view.championships.find(c=>c.championshipId===m.championshipId);
-         overview.append(el("p","","Championship · "+(title?.name??"Selected championship")));
-        }
-       }else{
-        overview.append(el("strong","",angleName),
-         el("p","",segment!.actors.map(selectedName).join(", ")+
-          (segment!.targets.length?" with "+segment!.targets.map(selectedName).join(", "):"")),
-         el("p","",segment!.durationMinutes+" min"+
-          (segment!.scene?" · "+angleSceneLabel(segment!.scene.location)+
-           " · "+angleSceneLabel(segment!.scene.purpose):"")));
-       }
-       brief.append(overview);
-       if(segment){
-        const sequenceReview=createAngleSequenceReview(segment,
-         id=>selectedName([...segment.actors,...segment.targets]
-          .find(p=>p.personId===id)??null));
-        if(sequenceReview)brief.append(sequenceReview);
-       }
-       const projected=forecastBookingAirtime(slotId,(m??segment)!,
-        committedMatches,committedSegments,view.bookingClass,view.programme);
-       const airtime=el("p","ppw-guide-airtime-note",
-        "Show airtime with this booking · "+projected.total+
-        (projected.limit===null?" min": " / "+projected.limit+" min")+
-        (projected.overBy?
-         " · Over by "+projected.overBy+
-         " min. Shorten this or another slot before saving.":
-         projected.limit!==null&&projected.remaining!<=10?
-         " · Very little time left for entrances and breaks.":""));
-       if(projected.overBy)airtime.dataset.level="watch";
-       brief.append(airtime);
-       const staff=slotNotes(slotId);
-       brief.append(el("h4","","Your staff's assessment"));
-       if(staff.length){
-        for(const finding of staff){
-         const item=el("div","ppw-guide-review-note");
-         item.dataset.level=finding.level.toLowerCase();
-         const colleague=view.advisers?.find(x=>x.role===finding.role);
-         item.append(el("span","",finding.role==="HOUSE"?"House safety":
-          (colleague?.name?colleague.name+" · ":"")+
-           nice(finding.role)),
-          el("strong","",finding.title),
-          el("p","",finding.message));
-         brief.append(item);
-        }
-       }else brief.append(el("p","ppw-guide-reviewed-clear",
-        "No specific staff concerns on this booking."));
-       // Keep the direct fix next to its staff diagnosis, above the statistics.
-       const decision=bookingChoicePanel(slotId);
-       if(decision)brief.append(decision);
-       // The review must show the *actual* selected wrestlers' condition
-       // readings, not only a generic staff warning. This uses the same
-       // show-week talent snapshot already loaded by the booking editor.
-       const reviewedIds=[...new Set(m?assignedIds(m):
-        [...segment!.actors,...segment!.targets].map(p=>p.personId))];
-       const conditions=reviewedIds.map(id=>roster.get(id))
-        .filter((p):p is NonNullable<typeof p>=>Boolean(p))
-        .map(p=>({
-         person:p,
-         readings:([
-          ["Fatigue",p.fatigue],["Wear",p.wear],
-          ["Stamina",p.stamina],["Safety",p.safety]
-         ] as const).filter(([,value])=>typeof value==="number"&&Number.isFinite(value)),
-         watch:typeof p.fatigue==="number"&&p.fatigue>=65||
-          typeof p.wear==="number"&&p.wear>=72
-        })).filter(item=>item.readings.length>0)
-        .sort((a,b)=>Number(b.watch)-Number(a.watch)||
-         Math.max(b.person.fatigue??0,b.person.wear??0)-
-         Math.max(a.person.fatigue??0,a.person.wear??0));
-       if(conditions.length){
-        brief.append(el("h4","","Wrestler condition"));
-        const makeCondition=(item:typeof conditions[number])=>{
-         const line=el("div","ppw-guide-condition-row");
-         line.dataset.level=item.watch?"watch":"normal";
-         line.append(el("strong","",item.person.name??item.person.personId),
-          el("span","",item.readings.map(([name,value])=>
-           name+" "+Math.round(Number(value))+"/100").join(" · ")));
-         return line;
-        };
-        const visible=el("div","ppw-guide-condition-list");
-        for(const item of conditions.slice(0,4))visible.append(makeCondition(item));
-        brief.append(visible);
-        if(conditions.length>4){
-         const more=document.createElement("details");
-         more.className="ppw-guide-more-conditions";
-         more.append(el("summary","","Show "+(conditions.length-4)+
-          " more wrestler"+(conditions.length===5?"":"s")));
-         const rest=el("div","ppw-guide-condition-list");
-         for(const item of conditions.slice(4))rest.append(makeCondition(item));
-         more.append(rest);brief.append(more);
-        }
-        }
-       if(m&&m.format==="SINGLES"){
-        const snapshots=new Map<string,ConditionSnapshot>();
-        for(const [id,person] of roster){
-         snapshots.set(id,{inRingQuality:person.inRingQuality??null,
-          matchCraft:person.matchCraft??null,presentation:person.presentation??null,
-          stamina:person.stamina??null,safety:person.safety??null,
-          fatigue:person.fatigue??null,wear:person.wear??null});
-        }
-        const readiness=bookedStyleReadiness(m,snapshots);
-        if(readiness.reports.length){
-         brief.append(el("h4","","Performer readiness"));
-         const reports=el("div","ppw-guide-readiness");
-         for(const report of readiness.reports){
-          const item=el("div","ppw-guide-readiness-person");
-          item.dataset.status=report.status;
-          item.append(el("strong","",roster.get(report.personId)?.name??report.personId),
-           el("span","",report.status==="COMFORTABLE"?"Ready":
-            report.status==="CONCERNED"?"Has concerns":"Likely to refuse"));
-          if(report.reasons.length)item.append(el("small","",
-           report.reasons.map(nice).join(" · ")));
-          reports.append(item);
-         }
-         brief.append(reports);
-        }
-       }
-       if(m){
-        const ids=new Set(assignedIds(m));
-        const worked=view.programmes.filter(p=>{
-         const cast=p.cast??[];
-         return cast.some(x=>x.side==="A"&&ids.has(x.personId))&&
-          cast.some(x=>x.side==="B"&&ids.has(x.personId));
-        });
-        brief.append(el("h4","","Relationships & concerns"));
-        const contractTerms=previewMatchCreativeTerms(m,roster);
-        for(const term of contractTerms.slice(0,3))
-         brief.append(el("p","ppw-guide-creative-alert",term.message));
-        if(contractTerms.length>3)
-         brief.append(el("p","ppw-guide-creative-alert",
-          "+"+(contractTerms.length-3)+" more contract terms need review."));
-        if(worked.length)
-         brief.append(el("p","",worked.map(p=>"Active rivalry · "+p.label).join(" · ")));
-        else brief.append(el("p","","No active rivalry between these opponents."));
-        const relevant=concerns.filter(c=>c.slotId===slotId);
-        for(const issue of relevant)
-         brief.append(el("p","ppw-guide-creative-alert",
-          issue.name+" · "+(dirty?"Creative permission must be rechecked after saving":
-           issue.decision==="APPROVED"?"Agreed to the saved version":
-           issue.decision==="DECLINED"?"Declined this booking":
-           "Creative approval requires attention")));
-       }else if(segment?.programmeId){
-        const story=view.programmes.find(p=>p.programmeId===segment.programmeId);
-        if(story){
-         brief.append(el("h4","","Storyline connection"));
-         const members=new Set((story.cast??[]).map(p=>p.personId));
-         const involved=reviewedIds.filter(id=>members.has(id));
-         brief.append(el("p","",story.label+" · "+
-          (involved.length?involved.length+" feud participant"+
-           (involved.length===1?"":"s")+" in this scene":
-           "none of the listed feud's participants is cast in this scene")));
-        }
-       }
-       // Count appearance costs once per completed show, not once per
-       // booking screen. Match participants and run-ins are live; videos
-       // are pre-recorded. Other unfinished wizards aren't on the card.
-       const ids=m?[...assignedIds(m),...(m.interference?[m.interference.personId]:[])]:
-        liveSegmentPersonIds(segment!);
-       const existingAppearances=[
-        ...[...matches.values()].filter(other=>other.slotId!==slotId&&
-         !inProgressWizards.has(other.slotId)).flatMap(other=>
-         [...assignedIds(other),...(other.interference?[other.interference.personId]:[])]),
-        ...[...segments.values()].filter(other=>other.slotId!==slotId&&
-         !inProgressWizards.has(other.slotId))
-         .flatMap(liveSegmentPersonIds)
-       ];
-       const fees=forecastIncrementalAppearanceFees(ids,existingAppearances,roster);
-       const allFees=forecastCardAppearanceFees([...existingAppearances,...ids],roster);
-       const cash=bookingFinanceBrief(view.bookingFinancials,allFees,
-        (view.year-1)*52+view.week-1);
-       if(cash&&(cash.breachesTalentLimit||cash.mayBreachTalentLimit||
-        cash.projectedBelowReserve)){
-        brief.append(el("p","ppw-guide-financial-warning",
-         cash.breachesTalentLimit?
-          "Known show talent fees exceed your spending cap. Review the cast or update Finances.":
-         cash.mayBreachTalentLimit?
-          "One or more appearance fees are unknown. The show cap cannot be confirmed.":
-          "Known fees would place the chosen cash reserve at risk before ticket income."));
-       }
-       if(segment?.kind==="VIDEO_PACKAGE")
-        brief.append(el("p","ppw-guide-fee-note",
-         "Pre-recorded video · No live appearance fees for this segment."));
-       // A Blueprint's exact saved scene is a legitimate finale without a
-       // forced attack, turn or match. Never write this while the card is
-       // unsaved: the existing canonical Programme command verifies the
-       // owner, active story, slot association and World revision.
-       if(segment?.programmeId&&port.planFinale){
-        const story=view.programmes.find(p=>p.programmeId===segment.programmeId);
-        if(story){
-         const panel=el("section","ppw-guide-finale");
-         panel.append(el("strong","ppw-guide-section-label","Final chapter?"),
-          el("p","ppw-guide-finale-explain",
-           "This scene can be the last chapter of "+story.label+
-           ". The story only closes after this exact angle actually airs."));
-         const choices=el("div","ppw-guide-finale-choices");
-         choices.setAttribute("role","group");
-         choices.setAttribute("aria-label","Choose storyline ending");
-         const payoffs=eligibleProgrammePayoffs("SEGMENT",{kind:segment.kind});
-         const selected=selectedFinalePayoffs.get(slotId)??"FINAL_CHAPTER";
-         for(const payoff of payoffs){
-          const pick=button(PROGRAMME_PAYOFFS[payoff],()=>{
-           selectedFinalePayoffs.set(slotId,payoff);render();
-          },!mutable(),"ppw-guide-finale-choice");
-          pick.setAttribute("aria-pressed",String(selected===payoff));
-          choices.append(pick);
-         }
-         panel.append(choices);
-         const saved=!dirty&&view.slots.some(s=>s.slotId===slotId&&
-          s.kind==="SEGMENT")&&view.programmeLinks.some(link=>
-          link.slotId===slotId&&link.programmeId===segment.programmeId);
-         if(!saved)panel.append(el("small","ppw-guide-finale-note",
-          "Finish and save this card first. Then reopen the angle to confirm its ending."));
-         panel.append(button("Plan this storyline ending",()=>{
-          void planStorylineFinale(slotId,story.programmeId,selected);
-         },!mutable()||!saved,"ppw-guide-finale-confirm"));
-         brief.append(panel);
-        }
-       }
-       else if(segment?.targets.length&&
-        ["PROMO","INTERVIEW","CHALLENGE"].includes(segment.kind)&&
-        segment.targetPresence!=="ON_SCREEN")
-        brief.append(el("p","ppw-guide-fee-note",
-         "Referenced opponents do not appear or incur an appearance fee."));
-       else if(fees.performers)
-        brief.append(el("p","ppw-guide-fee-note",
-         "Additional appearance fees · $"+fees.amount.toLocaleString("en-GB")+
-         (fees.complete?"":" known, with "+fees.unknown+
-          " additional fee"+(fees.unknown===1?"":"s")+" not yet known")+
-         " · "+fees.performers+" new wrestler"+(fees.performers===1?"":"s")+
-         (fees.alreadyBooked?" · "+fees.alreadyBooked+
-          " already counted on the card":"")+
-         ". Each wrestler incurs at most one appearance fee for the show."));
-       else if(fees.alreadyBooked)
-        brief.append(el("p","ppw-guide-fee-note",
-         "No additional appearance fees · "+fees.alreadyBooked+
-         " wrestler"+(fees.alreadyBooked===1?" is":"s are")+
-         " already counted on this show's live card."));
-       guide.append(brief);
+       guide.append(buildStaffBriefing(activeView));
        const actions=el("div","ppw-guide-actions");
        actions.append(button("← Revise script",()=>{
         slotBookingSteps.set(slotId,"OUTCOME");resetGuideScroll=true;render();
        },false,"ppw-guide-back"));
-       actions.append(button(m?"Complete match":"Complete angle",()=>{
+       actions.append(button("Complete angle",()=>{
         endWizard(slotId);
-       },!mutable()||!readiness.complete||!hasOutcome,"ppw-primary ppw-booking-done"));
+       },!mutable()||!readiness.complete,"ppw-primary ppw-booking-done"));
        guide.append(actions);
       }
       if(remove)guide.append(remove);
-      if(!quick&&stage!=="REVIEW")guide.append(button("Full editor",()=>changeEditorMode(slotId,false),false,"ppw-v22-editor-alt"));
+      if(stage!=="REVIEW")guide.append(button("Full editor",()=>changeEditorMode(slotId,false),false,"ppw-v22-editor-alt"));
       body.replaceChildren(guide);
      }
      body.remove();
      const shade=el("div","ppw-card-edit-shade");
      const sheet=el("section","ppw-card-edit-sheet ppw-pulse-booking-sheet");
      sheet.dataset.slotKind=m?"match":"angle";
-     if(fullEditor)sheet.classList.add("ppw-v22-full-editor");
+     if(useBottomSheet)sheet.classList.add("ppw-v22-full-editor");
+     if(matchEditor)sheet.classList.add("ppw-match-guided-sheet");
      sheet.setAttribute("role","dialog");
      sheet.setAttribute("aria-modal","true");
      sheet.setAttribute("aria-label",m?"Edit match":"Edit angle");
      const head=el("header","ppw-card-edit-head");
      const label=el("div","ppw-card-edit-label");
-     if(fullEditor)label.append(el("strong","",(inProgressWizards.has(slotId)?"Add ":"Edit ")+(m?"match":"angle")));
-     else {label.append(el("span","ppw-eyebrow","SLOT "+(i+1)+" / "+(m?"MATCH":"ANGLE")),el("strong","",m?matchLabel(m):angleName));label.append(el("small","ppw-pulse-editor-show",(view.showName??"Weekly show")+" · Y"+view.year+" W"+view.week));}
+     if(matchEditor&&m){
+      label.append(
+       el("span","ppw-eyebrow",quick?"QUICK SINGLES":
+        "STEP "+matchStage+" OF 3 · "+(matchStage===1?"PARTICIPANTS":matchStage===2?"CREATIVE":"PSYCHOLOGY")),
+       el("strong","",assignedIds(m).length?matchLabel(m):"Add match"));
+     }else if(fullEditor){
+      label.append(el("strong","",(inProgressWizards.has(slotId)?"Add ":"Edit ")+"angle"));
+     }else{
+      label.append(el("span","ppw-eyebrow","SLOT "+(i+1)+" / ANGLE"),el("strong","",angleName));
+      label.append(el("small","ppw-pulse-editor-show",(view.showName??"Weekly show")+" · Y"+view.year+" W"+view.week));
+     }
      head.append(label,button("×",()=>closeWizard(slotId),
       false,"ppw-card-edit-close"));
      const close=head.querySelector<HTMLButtonElement>(".ppw-card-edit-close");
@@ -3906,6 +3925,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    search.oninput=()=>{current.searchDraft=search.value;};
    form.append(search);
    if(search.value){
+    form.classList.add("ppw-search-has-clear");
     const clear=button("Clear",()=>void findTalent(""),false,"ppw-picker-clear-search");
     clear.setAttribute("aria-label","Clear wrestler search");form.append(clear);
    }
@@ -4103,20 +4123,24 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
         "Already in another live scene · You can book another scene; "+
         "physical workload will be reviewed by staff."));
     }
-    if(port.notebookKey){
-     const pinned=bookmarks.has(candidate.personId);
-     const pin=button(pinned?"Bookmarked":"Bookmark",()=>toggleBookmark(candidate.personId),false,"ppw-picker-bookmark");
-     pin.setAttribute("aria-label",(pinned?"Remove bookmark for ":"Bookmark ")+(candidate.name??candidate.personId));
-     pin.setAttribute("aria-pressed",String(pinned));entry.append(pin);
+    if(port.notebookKey||port.openProfile){
+     const itemActions=el("div","ppw-picker-wrestler-actions");
+     if(port.notebookKey){
+      const pinned=bookmarks.has(candidate.personId);
+      const pin=button(pinned?"Bookmarked":"Bookmark",()=>toggleBookmark(candidate.personId),false,"ppw-picker-bookmark");
+      pin.setAttribute("aria-label",(pinned?"Remove bookmark for ":"Bookmark ")+(candidate.name??candidate.personId));
+      pin.setAttribute("aria-pressed",String(pinned));itemActions.append(pin);
+     }
+     if(port.openProfile)itemActions.append(button("View wrestler profile & Notebook",()=>{
+      const overlay=el("div","ppw-profile-overlay");
+      overlay.setAttribute("role","dialog");
+      overlay.setAttribute("aria-modal","true");
+      overlay.setAttribute("aria-label","Wrestler profile");
+      shade.append(overlay);
+      port.openProfile?.(candidate.personId,overlay,()=>overlay.remove());
+     },false,"ppw-picker-profile"));
+     entry.append(itemActions);
     }
-    if(port.openProfile)entry.append(button("View wrestler profile & Notebook",()=>{
-     const overlay=el("div","ppw-profile-overlay");
-     overlay.setAttribute("role","dialog");
-     overlay.setAttribute("aria-modal","true");
-     overlay.setAttribute("aria-label","Wrestler profile");
-     shade.append(overlay);
-     port.openProfile?.(candidate.personId,overlay,()=>overlay.remove());
-    }));
     rows.append(entry);
 
    }

@@ -264,16 +264,16 @@ export function resizeMatch(match:EditorMatch,count:number,size?:number):EditorM
  if(!Number.isInteger(teamSize)||teamSize<1||teamSize>5||
   (match.format==="MULTI_TEAM"&&teamSize<2)||
   count*teamSize>30)throw new Error("Invalid team size");
- if(match.winnerSide===null||match.winnerSide>=count)
+ if(match.winnerSide!==null&&match.winnerSide>=count)
   throw new Error("Choose a new winner before removing the winning side");
  const displaced=match.teams.some((team,i)=>team.some((person,j)=>
   person!==null&&(i>=count||j>=teamSize)));
  if(displaced)throw new Error("Remove wrestlers from the affected positions before reducing the match size");
  const teams=Array.from({length:count},(_,i)=>
   Array.from({length:teamSize},(_,j)=>match.teams[i]?.[j]??null));
- const winnerSide=Math.min(match.winnerSide,count-1);
+ const winnerSide=match.winnerSide===null?null:Math.min(match.winnerSide,count-1);
  return {...match,teams,winnerSide,
-  eliminationOrder:[...match.eliminationOrder,match.winnerSide]
+  eliminationOrder:winnerSide===null?[]:[...match.eliminationOrder,match.winnerSide!]
    .filter((x,i,a)=>x<count&&x!==winnerSide&&a.indexOf(x)===i)
    .concat(Array.from({length:count},(_,i)=>i)
     .filter(x=>x!==winnerSide&&!match.eliminationOrder.includes(x)&&
