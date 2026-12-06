@@ -123,6 +123,27 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
      }
     }
    }
+   // Test actual computed colours rather than just the declared theme tokens.
+   async function verifyTerritoryBand(label:Locator, bandSelector:string) {
+    await expect(label).toBeVisible();
+    const ratio=await label.evaluate((element,selector)=>{
+     const luminance=(colour:string)=>{
+      const [red,green,blue]=colour.match(/\d+(?:\.\d+)?/g)!.slice(0,3).map(channel=>{
+       const value=Number(channel)/255;
+       return value<=.04045?value/12.92:((value+.055)/1.055)**2.4;
+      });
+      return .2126*red!+.7152*green!+.0722*blue!;
+     };
+     const band=element.closest(selector);
+     if(!band)throw new Error("Missing section band "+selector);
+     const fill=getComputedStyle(band).backgroundColor;
+     if(fill==="rgba(0, 0, 0, 0)")throw new Error("Missing opaque section band "+selector);
+     const fg=luminance(getComputedStyle(element).color);
+     const bg=luminance(fill);
+     return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+    },bandSelector);
+    expect(ratio,"Territory TV "+bandSelector+" contrast").toBeGreaterThanOrEqual(4.5);
+   }
    let regularReadBudget:number|undefined;
    async function openShow(target:typeof regular,tab=page) {
     await tab.goto(host.origin+"/#/results");
@@ -182,8 +203,14 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
     await expect(report.locator(".ppw-result-competitor-name").first()).toHaveText("Samoa Joe");
     await full.click();
     await capture(report.locator(".ppw-result-match").last(),"results-match-"+key);
+    if(key==="territory-tv")await verifyTerritoryBand(report.locator(".ppw-result-match .ppw-result-category").last(),".ppw-result-meta");
     await report.getByRole("button",{name:"After the Bell",exact:true}).click();
     await capture(report.locator(".ppw-crowd-flow"),"crowd-"+key);
+    if(key==="territory-tv") {
+     await verifyTerritoryBand(report.locator(".ppw-audience-head .ppw-result-audience-label"),".ppw-audience-head");
+     await verifyTerritoryBand(report.locator(".ppw-crowd-flow-heading"),".ppw-crowd-flow-heading");
+     await verifyTerritoryBand(report.locator(".ppw-post-show-brief > h2"),".ppw-post-show-brief > h2");
+    }
     await expect(report.locator(".ppw-report-chart polyline")).toHaveCount(1);
     await expect(report.locator(".ppw-report-chart circle")).toHaveCount(5);
     if(evidence) {
