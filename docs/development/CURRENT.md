@@ -1,6 +1,9 @@
 # Current PPW development state — MPR3
 
 
+## 2026-12-06 — MPR3 Section A blocker checkpoint
+Parent planning checkpoint `9e2b6697e60e85a73f1b38ae97f770ceafe67865` on `multiplayer-readiness/mpr3-booking` (Issue #175, released MPR2 baseline `9fe6b9e4ccafdec4de4152cae4e8423e2b00ade2`). Section A priority live defects reproduced in disposable PostgreSQL 16 and resolved without bypassing wrestler creative authority or increasing query budgets (card read remains 9 queries, programme desk 7 queries). Fixes: canonical `PROGRAMME_PAYOFFS` validation in `card-rpc.ts` (allowing `FINAL_CHAPTER` angle finales), `RIVALRY`-scoped standing consent eligibility in `programme-workspace.ts`, six-week advance-window + `UPDATING` phase + accepted renewal + `PARENT_COMPANY` alignment in `match-creative-consent.ts`/`world-commands.ts`, equal-rank booked-contract tie-break in `domain/match-creative-consent.ts`, `PROTECTED_FINISHES` + `BEATDOWN` draft prompt parity in `card-editor.ts`, and safe non-leaking error classifications (`CONSENT`, `CONFIRMED`, `PROGRAMME_*`) in `card-error-feedback.ts`. Verified locally: typecheck, `web:build`, legend bundle, 18 targeted unit/PostgreSQL cases (0 skips). Next: Section B guided 3-step match booking editor, visual/picker corrections, signed 320/390/430px verification and draft PR. No production access, merge, deploy, cron or MPR4.
+
 ## 2026-12-06 — MPR3 handoff
 MPR2 PR #174 released at 9fe6b9e4ccafdec4de4152cae4e8423e2b00ade2; production dpl_HnZwXX759fF3BAQERwx4jWZXJSPc READY. Final candidate 4b2769d1 passed 240 required checks. MPR3 Issue #175, branch multiplayer-readiness/mpr3-booking. Two live MPR1 gameplay rejections investigated read-only; evidence and reproduction requirements in MPR3-BOOKING.md. Root causes not confirmed. No code changes or live data mutation. Next: reproduce and fix blockers, then complete approved guided booking scope. Antigravity/Codex share the same branch, one writer; MPR4–6 separate.
 

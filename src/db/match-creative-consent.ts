@@ -13,7 +13,8 @@ export {creativeApprovalRequired};
 type Row={person_id:string;contract_id:string;promotion_id:string;name:string;
  creative_control:CreativeRight;role_expectation:string;morale:number|null;
  fatigue:number|null;contract_priorities:CreativeContract["priorities"];
- start_week_index:number;expires_week_index:number;guest_borrowers:string[]|null};
+ start_week_index:number;expires_week_index:number;guest_borrowers:string[]|null;
+ parent_borrowers:string[]|null};
 export async function creativeReviewsInTransaction(tx:SqlRows,worldId:string,
  shows:readonly CreativeReviewShow[]):Promise<CreativeConcern[]>{
  const active=shows.filter(x=>x.slots.some(s=>s.kind==="MATCH"));
@@ -26,28 +27,50 @@ export async function creativeReviewsInTransaction(tx:SqlRows,worldId:string,
  })))];
  if(people.length>3000)throw new Error("Too many booked wrestlers");
  const weeks=active.map(x=>x.weekIndex);
+ const maxWeek=Math.max(...weeks),minWeek=Math.min(...weeks);
  const contracts=await tx.query<Row>([
   "SELECT c.person_id,c.contract_id,c.promotion_id,p.name,",
-  "c.creative_control,c.role_expectation,p.morale,p.fatigue,p.contract_priorities,",
-  "c.start_week_index,c.expires_week_index,guest.borrowers AS guest_borrowers FROM ppw_contracts c",
+  "COALESCE(renewal.terms->>'creativeControl',c.creative_control) AS creative_control,",
+  "COALESCE(renewal.terms->>'roleExpectation',c.role_expectation) AS role_expectation,",
+  "p.morale,p.fatigue,p.contract_priorities,",
+  "CASE WHEN renewal.terms IS NOT NULL THEN c.expires_week_index+1 ELSE c.start_week_index END AS start_week_index,",
+  "CASE WHEN renewal.terms IS NOT NULL THEN c.expires_week_index+(renewal.terms->>'termWeeks')::integer ELSE c.expires_week_index END AS expires_week_index,",
+  "guest.borrowers AS guest_borrowers,parent_aff.borrowers AS parent_borrowers FROM ppw_contracts c",
   "JOIN ppw_people p ON p.world_id=c.world_id AND p.person_id=c.person_id",
+  "LEFT JOIN LATERAL (",
+  " SELECT r.proposed_terms AS terms FROM ppw_contract_renewal_proposals r",
+  " WHERE r.world_id=c.world_id AND r.contract_id=c.contract_id AND r.status='ACCEPTED'",
+  " AND $4 BETWEEN c.expires_week_index+1 AND c.expires_week_index+(r.proposed_terms->>'termWeeks')::integer",
+  " ORDER BY r.proposal_id LIMIT 1",
+  ") renewal ON c.expires_week_index<$5",
   `LEFT JOIN LATERAL (
    SELECT array_agg(DISTINCT request.promotion_id) AS borrowers
    FROM unnest($2::text[],$6::integer[]) request(promotion_id,week_index)
    WHERE ${guestRightExistsSql("c","request.promotion_id","request.week_index")}
   ) guest ON true`,
-  "WHERE c.world_id=$1 AND (c.promotion_id=ANY($2::text[]) OR guest.borrowers IS NOT NULL)",
+  "LEFT JOIN LATERAL (",
+  " SELECT array_agg(DISTINCT a.promotion_id) AS borrowers",
+  " FROM ppw_wrestler_promotion_affiliations a",
+  " JOIN ppw_promotions target ON target.world_id=a.world_id AND target.promotion_id=a.promotion_id",
+  " WHERE a.world_id=c.world_id AND a.person_id=c.person_id",
+  " AND a.promotion_id=ANY($2::text[]) AND a.basis='PARENT_COMPANY'",
+  " AND target.parent_promotion_id=c.promotion_id",
+  ") parent_aff ON c.promotion_id<>ALL($2::text[])",
+  "WHERE c.world_id=$1 AND (c.promotion_id=ANY($2::text[]) OR guest.borrowers IS NOT NULL OR parent_aff.borrowers IS NOT NULL)",
   "AND c.person_id=ANY($3::text[]) AND c.status='SIGNED'",
-  "AND c.creative_control<>'NONE' AND c.start_week_index<=$4",
-  "AND c.expires_week_index>=$5 ORDER BY c.person_id,c.contract_id LIMIT 3001"
+  "AND COALESCE(renewal.terms->>'creativeControl',c.creative_control)<>'NONE'",
+  "AND (CASE WHEN renewal.terms IS NOT NULL THEN c.expires_week_index+1 ELSE c.start_week_index END)<=$4",
+  "AND (CASE WHEN renewal.terms IS NOT NULL THEN c.expires_week_index+(renewal.terms->>'termWeeks')::integer ELSE c.expires_week_index END)>=$5",
+  "ORDER BY c.person_id,c.contract_id LIMIT 3001"
  ].join(" "),[worldId,active.map(x=>x.promotionId),
-  people,Math.max(...weeks),Math.min(...weeks),weeks]);
+  people,maxWeek,minWeek,weeks]);
  if(contracts.length>3000)throw new Error("Creative contract limit exceeded");
  const scoped=(show:CreativeReviewShow):CreativeContract[]=>{
   const bookedContracts=new Set(show.slots.filter(s=>s.kind==="MATCH")
    .flatMap(s=>normalizeBookableMatch(s.payload).participants.map(p=>p.contractId)));
   return contracts.filter(c=>(c.promotion_id===show.promotionId||
-   c.guest_borrowers?.includes(show.promotionId)&&bookedContracts.has(c.contract_id))&&
+   (c.guest_borrowers?.includes(show.promotionId)||c.parent_borrowers?.includes(show.promotionId))&&
+    bookedContracts.has(c.contract_id))&&
    c.start_week_index<=show.weekIndex&&c.expires_week_index>=show.weekIndex)
    .map(c=>({promotionId:show.promotionId,personId:c.person_id,
     contractId:c.contract_id,name:c.name,creativeControl:c.creative_control,
@@ -101,9 +124,10 @@ export async function requestMatchCreativeConsent(pool:TransactionPool,input:{
   expectedRevision:input.expectedRevision,requiresOpenWeek:true,
   commandType:"REQUEST_MATCH_CREATIVE_CONSENT",
   execute:async tx=>{
-   const drafts=await tx.query<{year:number;week:number}>([
-    "SELECT d.year,d.week FROM ppw_booking_drafts d",
-    "JOIN ppw_worlds w ON w.world_id=d.world_id AND w.year=d.year AND w.week=d.week",
+   const drafts=await tx.query<{year:number;week:number;is_current_week:boolean}>([
+    "SELECT d.year,d.week,(d.year=w.year AND d.week=w.week) AS is_current_week",
+    "FROM ppw_booking_drafts d",
+    "JOIN ppw_worlds w ON w.world_id=d.world_id",
     "JOIN ppw_promotion_controls c ON c.world_id=d.world_id AND c.promotion_id=d.promotion_id",
     "AND c.player_id=$4 AND c.active",
     "JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id",
@@ -112,10 +136,12 @@ export async function requestMatchCreativeConsent(pool:TransactionPool,input:{
     "AND p.lifecycle='ACTIVE'",
     "WHERE d.world_id=$1 AND d.promotion_id=$2 AND d.draft_id=$3",
     "AND d.status='DRAFT' AND d.lock_ready_fingerprint IS NULL",
-    "AND w.phase='OPEN' AND w.next_lock_at>clock_timestamp()"
+    "AND (d.year-1)*52+d.week-1 BETWEEN (w.year-1)*52+w.week-1 AND (w.year-1)*52+w.week+5",
+    "AND w.phase IN ('OPEN','UPDATING') AND w.next_lock_at>clock_timestamp()"
    ].join(" "),[input.worldId,input.promotionId,input.showId,input.playerId]);
    if(drafts.length!==1)throw new Error("This show card is not open for wrestler agreements");
     const showWeek=(drafts[0]!.year-1)*52+drafts[0]!.week-1;
+    const isCurrentWeek=drafts[0]!.is_current_week;
     // The unsaved script is validated but not booked; authorization is bound
     // to an exact slot/person/contract/script fingerprint at final confirmation.
     const proposed=input.proposedMatch===undefined?null:normalizeBookableMatch(input.proposedMatch);
@@ -126,8 +152,11 @@ export async function requestMatchCreativeConsent(pool:TransactionPool,input:{
      const rights=await tx.query<{person_id:string;contract_id:string;family:string;
       remaining_dates:number|null;start_week_index:number;expires_week_index:number;
       status:string;booking_division:string|null;exclusive_elsewhere:boolean;injured:boolean}>([
-      "SELECT c.person_id,c.contract_id,c.family,c.remaining_dates,c.start_week_index,",
-      "c.expires_week_index,p.status,p.booking_division,",
+      "SELECT c.person_id,c.contract_id,COALESCE(renewal.terms->>'family',c.family) AS family,",
+      "CASE WHEN renewal.terms IS NOT NULL THEN CASE WHEN renewal.terms->>'family'='EXCLUSIVE' THEN NULL ELSE (renewal.terms->>'dateEntitlement')::integer END ELSE c.remaining_dates END AS remaining_dates,",
+      "CASE WHEN renewal.terms IS NOT NULL THEN c.expires_week_index+1 ELSE c.start_week_index END AS start_week_index,",
+      "CASE WHEN renewal.terms IS NOT NULL THEN c.expires_week_index+(renewal.terms->>'termWeeks')::integer ELSE c.expires_week_index END AS expires_week_index,",
+      "p.status,p.booking_division,",
       "EXISTS(SELECT 1 FROM ppw_contracts rival WHERE rival.world_id=c.world_id",
       "AND rival.person_id=c.person_id AND rival.promotion_id<>c.promotion_id",
       "AND rival.status='SIGNED' AND rival.family='EXCLUSIVE'",
@@ -136,12 +165,21 @@ export async function requestMatchCreativeConsent(pool:TransactionPool,input:{
       "AND med.person_id=c.person_id AND med.status='ACTIVE'",
       "AND med.injured_week_index<$5 AND med.cleared_week_index>$5) AS injured",
       "FROM ppw_contracts c JOIN ppw_people p ON p.world_id=c.world_id",
-      `AND p.person_id=c.person_id WHERE c.world_id=$1 AND (c.promotion_id=$2 OR ${guestRightExistsSql("c","$2","$5","$6")})`,
+      "AND p.person_id=c.person_id",
+      "LEFT JOIN LATERAL (SELECT r.proposed_terms AS terms FROM ppw_contract_renewal_proposals r",
+      " WHERE r.world_id=c.world_id AND r.contract_id=c.contract_id AND r.status='ACCEPTED'",
+      " AND $5 BETWEEN c.expires_week_index+1 AND c.expires_week_index+(r.proposed_terms->>'termWeeks')::integer",
+      " ORDER BY r.proposal_id LIMIT 1) renewal ON TRUE",
+      `WHERE c.world_id=$1 AND (c.promotion_id=$2 OR ($7 AND ${guestRightExistsSql("c","$2","$5","$6")}) OR EXISTS (`,
+      "SELECT 1 FROM ppw_wrestler_promotion_affiliations a",
+      "JOIN ppw_promotions target ON target.world_id=a.world_id AND target.promotion_id=a.promotion_id",
+      "WHERE a.world_id=c.world_id AND a.person_id=c.person_id",
+      "AND a.promotion_id=$2 AND a.basis='PARENT_COMPANY' AND target.parent_promotion_id=c.promotion_id))",
       "AND c.status='SIGNED' AND c.contract_id=ANY($3::text[])",
       `AND NOT ${incidentRestrictedSql("c.world_id","c.person_id","$5")}`,
       "AND c.person_id=ANY($4::text[]) LIMIT 101"
      ].join(" "),[input.worldId,input.promotionId,people.map(p=>p.contractId),
-      people.map(p=>p.personId),showWeek,input.showId]);
+      people.map(p=>p.personId),showWeek,input.showId,isCurrentWeek]);
      if(rights.length>100)throw new Error("Too many wrestler agreements");
      const divisions=new Set<string>();
      for(const p of people){
@@ -179,12 +217,22 @@ export async function requestMatchCreativeConsent(pool:TransactionPool,input:{
    const rows=await tx.query<{morale:number|null;fatigue:number|null;
     contract_priorities:{role:number;loyalty:number}|null;
     role_expectation:string}>([
-    "SELECT p.morale,p.fatigue,p.contract_priorities,c.role_expectation",
+    "SELECT p.morale,p.fatigue,p.contract_priorities,",
+    "COALESCE(renewal.terms->>'roleExpectation',c.role_expectation) AS role_expectation",
     "FROM ppw_contracts c JOIN ppw_people p",
     "ON p.world_id=c.world_id AND p.person_id=c.person_id",
+    "LEFT JOIN LATERAL (SELECT r.proposed_terms AS terms FROM ppw_contract_renewal_proposals r",
+    " WHERE r.world_id=c.world_id AND r.contract_id=c.contract_id AND r.status='ACCEPTED'",
+    " AND $5 BETWEEN c.expires_week_index+1 AND c.expires_week_index+(r.proposed_terms->>'termWeeks')::integer",
+    " ORDER BY r.proposal_id LIMIT 1) renewal ON TRUE",
     "WHERE c.world_id=$1 AND c.contract_id=$2 AND c.person_id=$3",
-    `AND (c.promotion_id=$4 OR ${guestRightExistsSql("c","$4","$5","$6")}) AND c.status='SIGNED'`
-   ].join(" "),[input.worldId,issue.contractId,input.personId,input.promotionId,showWeek,input.showId]);
+    `AND (c.promotion_id=$4 OR ($7 AND ${guestRightExistsSql("c","$4","$5","$6")}) OR EXISTS (`,
+    "SELECT 1 FROM ppw_wrestler_promotion_affiliations a",
+    "JOIN ppw_promotions target ON target.world_id=a.world_id AND target.promotion_id=a.promotion_id",
+    "WHERE a.world_id=c.world_id AND a.person_id=c.person_id",
+    "AND a.promotion_id=$4 AND a.basis='PARENT_COMPANY' AND target.parent_promotion_id=c.promotion_id))",
+    "AND c.status='SIGNED'"
+   ].join(" "),[input.worldId,issue.contractId,input.personId,input.promotionId,showWeek,input.showId,isCurrentWeek]);
    if(rows.length!==1)throw new Error("Creative contract expired");
    const c=rows[0]!;
    const exactMatch=normalizeBookableMatch(slots[0]!.payload);

@@ -426,10 +426,10 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
       name:x.person_name??x.ref_id,
       clearedWeekIndex:x.medical_clear_week
      })),
-    eligibleCreativePeople:[...new Set(own.flatMap(x=>
+    eligibleCreativePeople:p.programme_format==="RIVALRY"?[...new Set(own.flatMap(x=>
      x.ref_kind==="PERSON"?[x.ref_id]:
      teamOptions.find(t=>t.team_id===x.ref_id)?.person_ids??[]))]
-     .filter(id=>fullPeople.has(id)).map(id=>({personId:id,name:names.get(id)??id})),
+     .filter(id=>fullPeople.has(id)).map(id=>({personId:id,name:names.get(id)??id})):[],
     creativeAgreements:agreements.filter(a=>a.programme_id===p.programme_id)
      .map(a=>({personId:a.person_id,approved:a.approved,score:a.score,
       decidedWeekIndex:a.decided_week_index,expiresWeekIndex:a.expires_week_index,

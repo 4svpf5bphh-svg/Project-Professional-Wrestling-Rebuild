@@ -2329,9 +2329,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      for(const [sideNo,side] of m.teams.entries())for(const wrestler of side){
       if(!wrestler||offered.has(wrestler.personId))continue;
       const person=roster.get(wrestler.personId);
+      const loses=!isNoWinnerMatchFinish(m.plannedFinish)&&m.winnerSide!==null&&sideNo!==m.winnerSide;
       const requires=person?.creativeControl==="FULL_APPROVAL"||
-       person?.creativeControl==="PROTECTED_FINISHES"&&sideNo!==m.winnerSide&&
-       ["CLEAN_PIN","SUBMISSION"].includes(m.plannedFinish);
+       person?.creativeControl==="PROTECTED_FINISHES"&&loses&&
+       (["CLEAN_PIN","SUBMISSION"].includes(m.plannedFinish)||m.afterBell==="BEATDOWN");
       if(!requires)continue;
       offered.add(wrestler.personId);
       const name=person?.name??wrestler.personId;

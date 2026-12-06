@@ -29,9 +29,12 @@ export function creativeMatchSignature(showId:string,slotId:string,
 export function buildCreativeConcerns(showId:string,promotionId:string,
  slots:readonly CreativeSlot[],contracts:readonly CreativeContract[],
  receipts:readonly MatchCreativeReceipt[]=[]):CreativeConcern[]{
+ const byPerson=new Map<string,CreativeContract[]>();
  const strongest=new Map<string,CreativeContract>();
  for(const c of contracts){
   if(c.promotionId!==promotionId||!Object.hasOwn(rank,c.creativeControl))continue;
+  const list=byPerson.get(c.personId)??[];
+  list.push(c);byPerson.set(c.personId,list);
   const old=strongest.get(c.personId);
   if(!old||rank[c.creativeControl]>rank[old.creativeControl]||
    rank[c.creativeControl]===rank[old.creativeControl]&&
@@ -44,8 +47,10 @@ export function buildCreativeConcerns(showId:string,promotionId:string,
   const match=normalizeBookableMatch(slot.payload);
   const clean=["CLEAN_PIN","SUBMISSION"].includes(match.plannedFinish);
   for(const side of match.sides)for(const p of side.participants){
-   const c=strongest.get(p.personId);
-   if(!c)continue;
+   const top=strongest.get(p.personId);
+   if(!top)continue;
+   const c=byPerson.get(p.personId)?.find(x=>
+    x.contractId===p.contractId&&rank[x.creativeControl]===rank[top.creativeControl])??top;
    const loses=match.scriptedWinnerSide!==null&&side.sideId!==match.scriptedWinnerSide;
    const reason:CreativeReason|null=c.creativeControl==="FULL_APPROVAL"?"MATCH_APPROVAL":
     c.creativeControl==="PROTECTED_FINISHES"&&loses&&(clean||match.afterBell==="BEATDOWN")?"PROTECTED_LOSS":
