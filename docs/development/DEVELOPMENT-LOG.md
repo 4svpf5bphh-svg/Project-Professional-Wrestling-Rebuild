@@ -1167,3 +1167,7 @@ MPR2 PR #174 released at 9fe6b9e4ccafdec4de4152cae4e8423e2b00ade2; production dp
 - Verified MPR5 parent 82124a21f7395db318e6f962e494b5172f85a6e6 (run 47688910001 passed, release separately authorised). Issue #182, branch multiplayer-readiness/mpr5b-living-intelligence. Application checkpoint 77b8db7579415da418b7695237fdbb314ffaeaa2.
 - Shared fictional voice profile for four named stars plus five archetypes, certified Backstage story projection, existing Groq shortform prompt, unit and PostgreSQL assertions. No new SQL statement or provider call; added fields/byte measurements pending. No local test execution in connector-only session; hosted checks pending. No production changes.
 - Next: verify actual tests, complete remaining A–D. Terra W41 error reason unavailable; no regeneration. No MPR6 or paid activation.
+
+
+## 2026-12-06 — MPR5B reliability implementation checkpoint
+- MPR5 live release c875d43d83bc03f2e8f21b869aebe8d73613c51b. Initial character checkpoint b28a33d passed 251 hosted checks. Added bounded live Ringside report diagnostics and owner-only AI Studio projection, retained retry audit, migration 0222 and unit/PG assertions. No additional normal player read statements, provider dispatches or automatic retries. Migration not applied to production; tests pending exact-head CI. No paid calls. Next: verify, Gemini and remaining A–D.

@@ -118,6 +118,7 @@ export async function requestOpenAiEditorialPreview(input:{
  key:string;enabled:boolean;body:Record<string,unknown>;
  transport:typeof fetch;pool:TransactionPool;signal?:AbortSignal;fence?:EditorialDispatchFence;
  feature?:"RINGSIDE"|"PREVIEW"|"WEEKLY_MEDIA"|"STAFF_CONSULTATION";
+ observeUsage?:(usage:GroqUsage|null)=>void;
 }):Promise<Response>{
  if(!input.enabled||!input.key.trim())
   return new Response("Paid AI comparisons are disabled",{status:403});
@@ -178,6 +179,7 @@ export async function requestOpenAiEditorialPreview(input:{
  let usage:GroqUsage|null=null,parsed:unknown=null;
  try{parsed=await response.clone().json();usage=groqResponseUsage(parsed);}
  catch{/* Unknown usage is conservatively reserved unless rejection is definite. */}
+ input.observeUsage?.(usage);
  const diagnosis=response.ok?null:classifyOpenAiProviderError(response.status,parsed);
  const definitelyRejected=refundKnownProviderRejection(
   response.ok,usage!==null,diagnosis);

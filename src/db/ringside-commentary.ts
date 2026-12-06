@@ -8,6 +8,8 @@ import {EditorialClaimLost,type EditorialDispatchFence} from "./editorial-dispat
 import {requestGroqEditorial} from "./groq-ai-director.js";
 import {requestOpenAiEditorialPreview,OPENAI_PREVIEW_MODEL} from "./openai-editorial-preview.js";
 import {readOpenAiRetryAfter} from "../domain/openai-error-diagnostics.js";
+import {groqResponseUsage} from "../domain/ai-director.js";
+import {trackLiveEditorial,type LiveEditorialTracker} from "../domain/live-editorial-diagnostics.js";
 import {finalizeTerraEditorial} from "../domain/terra-editorial-recovery.js";
 import {premiumScrumQuestions,readTerraPressQuestionTails} from "../domain/premium-media-scrum.js";
 import type {TerraEditorialDiagnostics} from "../domain/terra-editorial-diagnostics.js";
@@ -507,7 +509,8 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
  settings:RingsideSettings=DEFAULT_RINGSIDE_SETTINGS,
  memory:RingsideMemory=EMPTY_RINGSIDE_MEMORY,
  budgetPool?:TransactionPool,previewProvider:"GROQ"|"OPENAI"="GROQ",
- benchmarkFixture=false,inspection?:RingsideGenerationTrace,fence?:EditorialDispatchFence):Promise<RingsideCopy>{
+ benchmarkFixture=false,inspection?:RingsideGenerationTrace,fence?:EditorialDispatchFence,
+ telemetry?:LiveEditorialTracker):Promise<RingsideCopy>{
  if(previewProvider==="OPENAI"&&!budgetPool)
   throw new RingsideGenerationError("INVALID_OUTPUT",
    "Paid previews require a server-side usage budget");
@@ -537,11 +540,13 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
    const response=previewProvider==="OPENAI"?
     await requestOpenAiEditorialPreview({
      key,enabled:true,transport,signal:controller.signal,
-     pool:budgetPool!,body:payload,feature:inspection?"PREVIEW":"RINGSIDE",fence
+     pool:budgetPool!,body:payload,feature:inspection?"PREVIEW":"RINGSIDE",fence,
+     observeUsage:telemetry?.observeUsage
     }):await requestGroqEditorial({
      task:"RINGSIDE",preferredModel:settings.model,key,transport,
      signal:controller.signal,pool:budgetPool,body:payload,fence
     });
+   telemetry?.observeResponse(response);
    if(response.ok)secondCallCooldown=groqFullShowCorrectionCooldown(
     response,show,settings,previewProvider);
    if(!response.ok){
@@ -638,6 +643,7 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
    if(data.length>65000)throw new RingsideGenerationError("INVALID_OUTPUT",
     providerLabel+" returned an oversized article.");
    const parsed:unknown=JSON.parse(data);
+   if(previewProvider==="GROQ")telemetry?.observeUsage(groqResponseUsage(parsed));
    const root=parsed&&typeof parsed==="object"?parsed as Record<string,unknown>:{};
    const choices=Array.isArray(root.choices)?root.choices:[];
    const answer=choices[0] as {finish_reason?:unknown;message?:{content?:unknown}}|undefined;
@@ -678,6 +684,7 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
      }
      const changed=result.diagnostics.bookendsRepaired||
       result.diagnostics.slots.some(s=>s.source!=="OPENAI");
+     if(changed)telemetry?.markRecovered();
      if(trace&&changed){trace.status="RECOVERED";
       trace.reason="Locally edited; see saved editorial provenance";}
      console.info("Terra editorial validated",{
@@ -731,6 +738,7 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
         slot.recap!==original.slots[i]?.recap?
          "CLEANED" as const:providerOrigin
       }));
+      telemetry?.markRecovered();
       console.info("Ringside repaired internal editorial labels without a second model call");
       return final;
      }
@@ -760,6 +768,7 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
     // correction first. No third call, additional SQL or hidden publishing.
     const weakRescue=rescued?ringsideReaderQualityIssue(rescued.review,show):null;
     if(rescued&&!weakRescue){
+     telemetry?.markRecovered();
      if(trace)trace.status="RECOVERED";
      if(inspection)inspection.slotOrigins=origin(rescued.review.slots);
      if(rescued.replaced)console.warn("Ringside preserved valid article slots; replaced",
@@ -875,6 +884,7 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
  if(show.entries.length>30||JSON.stringify(ringsideFacts(show)).length>26000)
   return {status:"unavailable"};
  const model=provider==="OPENAI"?OPENAI_PREVIEW_MODEL:settings.model;
+ const telemetry=trackLiveEditorial(model,transport);
  const token=randomUUID(),lease=Date.now()+(provider==="OPENAI"?
   TERRA_PREVIEW_TIMEOUT_MS+30_000:45_000);
  const claimed=await withSqlClient(pool,async db=>db.query<{claim_token:string}>(`
@@ -915,12 +925,12 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
   let memory:RingsideMemory=EMPTY_RINGSIDE_MEMORY;
   try{memory=await readRingsideMemory(pool,scope,show);}
   catch{console.warn("Ringside history unavailable; generating from card facts");}
-  const review=await generateGroqReview(show,key,transport,settings,memory,pool,provider,false,undefined,fence);
+  const review=await generateGroqReview(show,key,telemetry.transport,settings,memory,pool,provider,false,undefined,fence,telemetry);
   const write=await withSqlClient(pool,async db=>db.query<{state:string}>(`
    UPDATE ppw_ringside_reports SET state='READY',report_json=$6::jsonb,
-    updated_at=now() WHERE world_id=$1 AND promotion_id=$2
+    editorial_diagnostics=(CASE WHEN jsonb_array_length(editorial_diagnostics)>=4 THEN editorial_diagnostics-0 ELSE editorial_diagnostics END)||jsonb_build_array($7::jsonb),updated_at=now() WHERE world_id=$1 AND promotion_id=$2
     AND show_id=$3 AND prompt_version=$4 AND claim_token=$5
-    AND state='PENDING' RETURNING state`,[...params,token,JSON.stringify(review)]));
+    AND state='PENDING' RETURNING state`,[...params,token,JSON.stringify(review),JSON.stringify(telemetry.finish("ACCEPTED"))]));
   return write.length?{status:"ready",review}:{status:"pending"};
  }catch(error){
   if(error instanceof EditorialClaimLost)return {status:"unavailable"};
@@ -930,16 +940,18 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
    await withSqlClient(pool,async db=>db.query(`
     UPDATE ppw_ringside_reports
     SET attempts=GREATEST(1,attempts-1),
-     claim_until=now()+($6::int * interval '1 second'),updated_at=now()
+     claim_until=now()+($6::int * interval '1 second'),
+     editorial_diagnostics=(CASE WHEN jsonb_array_length(editorial_diagnostics)>=4 THEN editorial_diagnostics-0 ELSE editorial_diagnostics END)||jsonb_build_array($7::jsonb),updated_at=now()
     WHERE world_id=$1 AND promotion_id=$2 AND show_id=$3
      AND prompt_version=$4 AND claim_token=$5 AND state='PENDING'`,
-    [...params,token,error.retryAfterSeconds??60]));
+    [...params,token,error.retryAfterSeconds??60,JSON.stringify(telemetry.finish("DEFERRED",error.code))]));
    return {status:"pending"};
   }
   await withSqlClient(pool,async db=>db.query(`
-   UPDATE ppw_ringside_reports SET state='FAILED',updated_at=now()
+   UPDATE ppw_ringside_reports SET state='FAILED',editorial_diagnostics=(CASE WHEN jsonb_array_length(editorial_diagnostics)>=4 THEN editorial_diagnostics-0 ELSE editorial_diagnostics END)||jsonb_build_array($6::jsonb),updated_at=now()
    WHERE world_id=$1 AND promotion_id=$2 AND show_id=$3
-    AND prompt_version=$4 AND claim_token=$5 AND state='PENDING'`,[...params,token]));
+    AND prompt_version=$4 AND claim_token=$5 AND state='PENDING'`,[...params,token,
+    JSON.stringify(telemetry.finish("FAILED",error instanceof RingsideGenerationError?error.code:undefined))]));
   return {status:"unavailable"};
  }
 }

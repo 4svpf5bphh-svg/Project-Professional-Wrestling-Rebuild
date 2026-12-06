@@ -1,10 +1,10 @@
 # MPR5B — Living Intelligence
-[Issue #182](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/issues/182). Branch multiplayer-readiness/mpr5b-living-intelligence. Verified MPR5 parent 82124a21f7395db318e6f962e494b5172f85a6e6 (PR #181, 251 hosted steps passed; optional three-year replay skipped; release separately authorised).
+[Issue #182](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/issues/182). Branch multiplayer-readiness/mpr5b-living-intelligence. Verified MPR5 parent 82124a21f7395db318e6f962e494b5172f85a6e6 (PR #181, 251 hosted steps passed; optional three-year replay skipped; released at c875d43d83bc03f2e8f21b869aebe8d73613c51b).
 Owner agreed unified Terra/Groq/Gemini, no roster cuts yet. Preserve simulation and certified outcomes. No activation, production changes, cron, reset or MPR6.
 
 ## A — Character and narrative
 - [ ] Expand shared fictional voice profiles using the 643-person identity guide, existing stable personality traits and current portable identity. Named recognisable stars first; archetypes for remaining roster. Cover backstage, Hot Tag, staff, negotiations and story reactions; don't claim real private traits or change game mechanics without separate approval. Preserve authored messages and actions. Maintain a clear boundary between tone and factual evidence.
-- [ ] Initial implementation at 77b8db7579415da418b7695237fdbb314ffaeaa2 connects certified solo/relationship/faction Backstage messages to shared voice direction and the existing Groq post-show prompt. Four named voices, five existing archetypes, unit and PostgreSQL assertions added; verify the actual tests before marking complete. No extra query count, bounded additional projected fields; measure bytes. Remaining surfaces and broader profiles outstanding.
+- [x] Initial implementation (251 mandatory checks passed, run 47691403977) at 77b8db7579415da418b7695237fdbb314ffaeaa2 connects certified solo/relationship/faction Backstage messages to shared voice direction and the existing Groq post-show prompt. Four named voices, five existing archetypes, unit and PostgreSQL assertions added; hosted verification passed. No extra query count, bounded additional projected fields; measure bytes. Remaining surfaces and broader profiles outstanding.
 - [ ] Improve deterministic results, particularly exceptional matches, titles and filmed angles, using certified replay/finish only. Preserve previously accepted Terra style and cached reports. Inspect owner-reported physical iPhone Back to top overlap against MPR5 changes; fix if still present.
 
 ## B — Reliability first
@@ -18,3 +18,6 @@ Owner agreed unified Terra/Groq/Gemini, no roster cuts yet. Preserve simulation 
 
 ## D — Acceptance
 - [ ] Mock transport tests of all provider success/failure, concurrency, budget, cache and privacy. Measure matched owner and public workloads (queries, rows, bytes, writes, calls), preserve budgets. Signed two-manager journeys; actual mobile evidence. One final exact-head integrated hosted verification, reuse prior simulation calibration. Real provider quality comparisons only when authorised; report genuine skips. Draft PR for review; no merge/deploy/production access or MPR6. At each tested checkpoint update CURRENT, checklist, ledger and evidence, push and verify remote head.
+
+### Reliability checkpoint
+- Implemented bounded safe diagnostics on existing report settlements and owner-only AI Studio, plus migration 0222 and regression assertions. Legacy failure cause stays unknown. Claim-loss and pre-claim no-key/eligibility cases have no settled report; expiry/uncertain cases need further end-to-end review. Actual hosted verification and workload measurements pending. Gemini not yet configured or enabled.

@@ -23,6 +23,7 @@ import {DEFAULT_RINGSIDE_SETTINGS} from "../domain/ringside-settings.js";
 import {readAiLabDashboard,readAiLabReview,saveAiLabPreview,saveAiLabFeedback,
  saveAiLabFailure,type AiLabErrorCode} from "../db/ai-quality-lab.js";
 import {readRingsideMemory} from "../db/ringside-continuity.js";
+import {readLiveEditorialDiagnostics} from "../domain/live-editorial-diagnostics.js";
 import {readCompletedShowView} from "../db/show-results-view.js";
 import {withSqlClient} from "../db/postgres.js";
 import {planNextWorldResolutionAction} from "../db/world-resolution-pipeline.js";
@@ -220,9 +221,10 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
     const [plan,settings,shows,pilot,testKp,aiUsage]=await Promise.all([
      planNextWorldResolutionAction(pool,cfg.worldId),
      readAdminRingsideSettings(pool,cfg.worldId),
-     withSqlClient(pool,tx=>tx.query<{show_id:string;show_name:string|null;year:number;week:number}>(`
+     withSqlClient(pool,tx=>tx.query<{show_id:string;show_name:string|null;year:number;week:number;editorial_diagnostics:unknown}>(`
        SELECT c.show_id,d.show_name,c.year,c.week,
-        r.state AS editorial_state,r.attempts AS editorial_attempts,
+        r.state AS editorial_state,r.attempts AS editorial_attempts,r.model AS editorial_model,
+        r.editorial_diagnostics,
         COALESCE((r.model=$4 AND (r.state='FAILED' OR
          (r.state='PENDING' AND r.claim_until<=now()))) OR
          (r.state='FAILED' AND r.attempts=2),false) AS editorial_retryable
@@ -232,7 +234,7 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
        LEFT JOIN ppw_booking_drafts d ON d.world_id=c.world_id
         AND d.draft_id=c.show_id
        LEFT JOIN LATERAL (
-        SELECT r.state,r.attempts,r.model,r.claim_until FROM ppw_ringside_reports r
+        SELECT r.state,r.attempts,r.model,r.claim_until,r.editorial_diagnostics FROM ppw_ringside_reports r
         WHERE r.world_id=c.world_id AND r.promotion_id=c.promotion_id
          AND r.show_id=c.show_id AND (r.prompt_version=$3 OR
           (r.state='READY' AND r.prompt_version LIKE 'ringside-v%'))
@@ -252,7 +254,8 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
        FROM ppw_groq_daily_usage
        WHERE usage_day=timezone('UTC',now())::date`,[]))
     ]);
-    return json(200,{plan,settings,shows,pilot,testKp,aiUsage:aiUsage[0]??null,
+    return json(200,{plan,settings,shows:shows.map(({editorial_diagnostics,...show})=>
+      ({...show,editorial_diagnostics:readLiveEditorialDiagnostics(editorial_diagnostics)})),pilot,testKp,aiUsage:aiUsage[0]??null,
      groqConfigured:!!process.env.GROQ_API_KEY,
      openAiPreviewEnabled:paidPreviewEnabled(process.env)});
    }catch(e){

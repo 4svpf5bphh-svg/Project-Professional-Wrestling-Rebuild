@@ -4,6 +4,7 @@ import {confirmAction} from "./confirm-action.js";
 import {controlBar,controlHero} from "./control-v22.js";
 import type {RingsideSettings} from "../domain/ringside-settings.js";
 import {estimateTerraStandardUsd} from "../domain/paid-editorial-cost.js";
+import {liveEditorialLabel,type LiveEditorialDiagnostic} from "../domain/live-editorial-diagnostics.js";
 import {isAssistedTerra,type TerraEditorialDiagnostics} from "../domain/terra-editorial-diagnostics.js";
 import {TERRA_PREVIEW_TIMEOUT_MS,TERRA_DAILY_PREVIEW_ATTEMPTS,TERRA_DAILY_TOKEN_BUDGET}
  from "../domain/paid-editorial-policy.js";
@@ -22,7 +23,7 @@ type AdminData={plan:ActionPlan;settings:RingsideSettings;pilot:LegendPilot|null
   reported_output_tokens:string;completed_calls:number;failed_calls:number}|null;
  groqConfigured:boolean;openAiPreviewEnabled?:boolean;shows:{show_id:string;show_name:string|null;year:number;week:number;
  editorial_state?:"READY"|"FAILED"|"PENDING"|null;editorial_attempts?:number|null;
- editorial_retryable?:boolean}[]};
+ editorial_retryable?:boolean;editorial_model?:string|null;editorial_diagnostics?:LiveEditorialDiagnostic[]}[]};
 type LabRun={run_id:string;show_id:string;show_name:string;
  provider:"GROQ"|"OPENAI";model:string;duration_ms:number;provider_calls:number;
  input_tokens:number|null;output_tokens:number|null;
@@ -1194,6 +1195,32 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
     e instanceof Error?e.message:"Could not inspect this show",true);}
    finally{inspectBtn.disabled=!data.shows.length;}
   };
+  const diagnostic=el("section","ppw-admin-preview");
+  const renderLiveDiagnostic=()=>{
+   const entry=data.shows.find(x=>x.show_id===latest.value);
+   diagnostic.replaceChildren(el("h4","","Live editorial history"));
+   if(!entry){diagnostic.hidden=true;return;}
+   diagnostic.hidden=false;
+   const attempts=entry.editorial_diagnostics??[];
+   if(!attempts.length){
+    diagnostic.append(el("p","ppw-admin-small",entry.editorial_state==="FAILED"?
+     "The AI report failed. No failure reason was retained for this older attempt.":
+     entry.editorial_state==="READY"?"AI report published before detailed diagnostics were available.":
+     entry.editorial_state==="PENDING"?"Report pending; no settled attempt recorded.":"No editorial attempt recorded."));
+    return;
+   }
+   for(const attempt of [...attempts].reverse()){
+    const cost=attempt.model==="gpt-6.1-terra"?
+     estimateTerraStandardUsd(attempt.inputTokens,attempt.outputTokens):null;
+    diagnostic.append(el("strong","",attempt.model+" · "+liveEditorialLabel(attempt)),
+     el("p","ppw-admin-small",attempt.providerCalls+" provider request(s) · "+
+      (attempt.elapsedMs/1000).toFixed(1)+"s · "+
+      (attempt.inputTokens===null||attempt.outputTokens===null?"Usage unknown":
+       (attempt.inputTokens+attempt.outputTokens).toLocaleString("en-GB")+" tokens")+
+      (cost===null?"":" · estimated $"+cost.toFixed(4)+" (not invoice)")));
+   }
+  };
+  latest.addEventListener("change",renderLiveDiagnostic);renderLiveDiagnostic();
   const recover=el("button","ppw-admin-secondary","Retry failed AI report") as HTMLButtonElement;
   recover.type="button";
   const toggleRetry=()=>{
@@ -1220,7 +1247,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
   };
   studio.append(form,el("p","ppw-admin-small",
    "A saved review keeps its original text. New settings cannot change winners, title changes, injuries or scripted angles."),
-   inputField("Try against a completed show",latest),
+   inputField("Try against a completed show",latest),diagnostic,
    inputField("Preview provider",provider),paidNotice,
    inspectBtn,inspector,previewBtn,recover,aiStatus,preview);
  }

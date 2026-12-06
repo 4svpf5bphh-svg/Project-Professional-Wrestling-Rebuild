@@ -1,5 +1,11 @@
 # Current PPW development state — MPR5B
 
+## 2026-12-06 — Live editorial reliability checkpoint
+MPR5 PR #181 released at c875d43d83bc03f2e8f21b869aebe8d73613c51b, Vercel dpl_H3CAbFUkVDiy2swdwg7zgLxTAvxw READY. Initial voice checkpoint b28a33d3c566a410f313228ba7c9c372398d2735 passed run 47691403977 (251 mandatory steps). This checkpoint adds migration 0222 (unapplied to production), bounded live Ringside attempt metadata settled with existing cache updates, safe owner-only AI Studio display, preserved prior diagnostics in explicit retry audit, and tests. No new normal Results reads/writes or provider calls, no change to existing Terra/Groq budgets or retries. No local full repository execution; hosted checks pending. Actual workload, mobile and integration results outstanding. Historical failed W41 cause remains unknown; no historical regeneration. Next: verify gate, implement Gemini integration and routing, remaining A–D.
+
+## Prior records
+# Current PPW development state — MPR5B
+
 ## 2026-12-06 — Initial character voice implementation
 Parent 82124a21f7395db318e6f962e494b5172f85a6e6 (MPR5 PR #181, run 47688910001 passed 251 mandatory steps; not merged). Issue #182, branch multiplayer-readiness/mpr5b-living-intelligence. Application checkpoint 77b8db7579415da418b7695237fdbb314ffaeaa2 implements named fictional voices for Undertaker, MJF, Regal, Omega plus five existing archetypes. Connected to certified story Backstage correspondence and existing Groq post-show prompt. Added unit/PG assertions; hosted verification pending, no local full checkout/test execution available in connector session. No extra query count; three bounded fields in existing inbox read, bytes pending. No provider requests, schema or production changes. Next: verify tests, expand character coverage, durable Terra diagnostics, Gemini integration per checklist. No MPR5 merge authority, paid activation or MPR6.
 

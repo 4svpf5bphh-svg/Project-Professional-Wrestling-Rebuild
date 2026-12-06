@@ -47,6 +47,11 @@ test("Ringside cache permits only one simultaneous claim and stores immutable ed
    "SELECT report_json FROM ppw_ringside_reports "+
    "WHERE world_id=$1 AND promotion_id=$2 AND show_id=$3 AND prompt_version=$4",scope));
   assert.deepEqual(saved[0]?.report_json,review);
+  const diagnostics=await withSqlClient(db.pool,tx=>tx.query<{editorial_diagnostics:unknown}>(
+   "SELECT editorial_diagnostics FROM ppw_ringside_reports WHERE world_id=$1 AND show_id=$2",[world,show]));
+  assert.deepEqual(diagnostics[0]?.editorial_diagnostics,[]);
+  await assert.rejects(withSqlClient(db.pool,tx=>tx.query(
+   "UPDATE ppw_ringside_reports SET editorial_diagnostics=$3::jsonb WHERE world_id=$1 AND show_id=$2",[world,show,JSON.stringify(Array(5).fill({}))])));
   await assert.rejects(withSqlClient(db.pool,tx=>tx.query(
    "INSERT INTO ppw_ringside_reports(world_id,promotion_id,show_id,prompt_version,"+
    "receipt_digest,model,state,claim_token,claim_until) "+

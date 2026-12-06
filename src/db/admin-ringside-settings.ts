@@ -2,6 +2,7 @@ import {randomUUID} from "node:crypto";
 import type {TransactionPool} from "./transaction.js";
 import {RINGSIDE_PROMPT_VERSION} from "../domain/ringside-editorial.js";
 import {OPENAI_PREVIEW_MODEL} from "./openai-editorial-preview.js";
+import {readLiveEditorialDiagnostics} from "../domain/live-editorial-diagnostics.js";
 import {withWorldTransaction} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
 import {DEFAULT_RINGSIDE_SETTINGS,validateRingsideSettings,
@@ -66,8 +67,8 @@ export async function rearmFailedRingsideReport(pool:TransactionPool,
  return withWorldTransaction(pool,async tx=>{
   await tx.query("SELECT world_id FROM ppw_worlds WHERE world_id=$1 FOR UPDATE",[worldId]);
   const rows=await tx.query<{promotion_id:string;state:string;attempts:number;
-   model:string;claim_expired:boolean;published:boolean}>(`
-   SELECT c.promotion_id,r.state,r.attempts,r.model,r.claim_until<=now() AS claim_expired,
+   model:string;claim_expired:boolean;published:boolean;editorial_diagnostics:unknown}>(`
+   SELECT c.promotion_id,r.state,r.attempts,r.model,r.claim_until<=now() AS claim_expired,r.editorial_diagnostics,
     EXISTS(SELECT 1 FROM ppw_ringside_reports old
      WHERE old.world_id=c.world_id AND old.promotion_id=c.promotion_id
       AND old.show_id=c.show_id AND old.state='READY') AS published
@@ -110,7 +111,7 @@ export async function rearmFailedRingsideReport(pool:TransactionPool,
   await tx.query(`INSERT INTO ppw_admin_action_audit
    (world_id,event_id,player_id,action,context_json)
    VALUES($1,$2,$3,'RINGSIDE_FAILED_RETRY',$4::jsonb)`,
-   [worldId,randomUUID(),playerId,JSON.stringify({showId})]);
+   [worldId,randomUUID(),playerId,JSON.stringify({showId,previousEditorialDiagnostics:readLiveEditorialDiagnostics(row.editorial_diagnostics)})]);
   return {status:"ARMED",showId,promotionId:row.promotion_id};
  });
 }
