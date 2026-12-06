@@ -3,6 +3,7 @@ import type {SqlRows} from "./world-operations.js";
 import {withWorldTransaction,type TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
 import {loadRingsideCommentary} from "./ringside-commentary.js";
+import type {GeminiEditorialConfig} from "../domain/gemini-editorial-policy.js";
 import {publishWeeklyWorldEditorial} from "./weekly-world-editorial.js";
 
 type Scope={worldId:string;year:number;week:number};
@@ -35,7 +36,7 @@ export async function startWorldUpdating(tx:SqlRows,scope:Scope){
  const moved=await tx.query(`UPDATE ppw_worlds SET phase='UPDATING' WHERE world_id=$1 AND phase='OPEN' RETURNING world_id`,[scope.worldId]);
  if(moved.length!==1)throw Error("World updating could not be started");
 }
-type Dependencies={terraKey?:string;groqKey?:string;transport?:typeof fetch;
+type Dependencies={terraKey?:string;groqKey?:string;transport?:typeof fetch;gemini?:GeminiEditorialConfig;
  generate?:typeof loadRingsideCommentary;publish?:typeof publishWeeklyWorldEditorial};
 /** One invocation, one provider stage. No transaction spans a provider call.
  * Claims are fenced; an expired paid attempt is never automatically repeated. */
@@ -100,7 +101,7 @@ export async function processWorldUpdate(pool:TransactionPool,requested:Scope,de
   try{
    const result=await (deps.generate??loadRingsideCommentary)(pool,{worldId:scope.worldId,
     promotionId:job.promotion_id,playerId:job.player_id,showId:job.show_id},
-    deps.terraKey,deps.transport??fetch,"OPENAI","UPDATE",token);
+    deps.terraKey,deps.transport??fetch,"OPENAI","UPDATE",token,deps.gemini);
    if(result.status==="ready")state="READY";
   }catch{/* Official certified result remains the fallback. */}
   const saved=await withWorldTransaction(pool,async tx=>{

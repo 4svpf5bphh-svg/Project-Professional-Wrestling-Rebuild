@@ -275,3 +275,18 @@ test("An already-expired deadline never calls OpenAI or consumes monthly money",
    .finally(()=>db.close());
  }
 });
+
+test("Gemini credit allowance is shared atomically across simultaneous requests",{
+ skip:!url?"Disposable PostgreSQL not configured":false
+},async()=>{
+ const {claimGeminiEditorial}=await import("../src/db/gemini-editorial.js");
+ const db=postgresPool(url!,4),month="date_trunc('month',timezone('UTC',now()))::date";
+ try{
+  await withSqlClient(db.pool,sql=>sql.query("DELETE FROM ppw_gemini_monthly_usage WHERE usage_month="+month,[]));
+  const claims=await Promise.all(Array.from({length:12},()=>claimGeminiEditorial(db.pool,10000,50000)));
+  assert.equal(claims.filter(Boolean).length,5);
+  assert.equal(await claimGeminiEditorial(db.pool,1,50000),null);
+ }finally{
+  await withSqlClient(db.pool,sql=>sql.query("DELETE FROM ppw_gemini_monthly_usage WHERE usage_month="+month,[])).finally(()=>db.close());
+ }
+});

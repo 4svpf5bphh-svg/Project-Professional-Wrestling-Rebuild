@@ -1,11 +1,12 @@
 /** Live editorial diagnostics are bounded operational facts, never prompts,
  * rejected writing, credentials or arbitrary provider error messages. */
 import type {GroqUsage} from "./ai-director.js";
+import {GEMINI_EDITORIAL_MODEL} from "./gemini-editorial-policy.js";
 const reasons=["APP_BUDGET","APP_PACING","PROVIDER_LIMIT","PROVIDER_AUTH","PROVIDER_ERROR",
  "CREDITS","SPEND_LIMIT","USAGE_LIMIT","RATE_LIMIT","AUTH","MODEL_ACCESS","INVALID_REQUEST","UNKNOWN_429",
- "OUTPUT_INCOMPLETE","FACT_VALIDATION","INVALID_OUTPUT","TIMEOUT","TRANSPORT","INTERNAL"] as const;
+ "OUTPUT_INCOMPLETE","FACT_VALIDATION","INVALID_OUTPUT","TIMEOUT","TRANSPORT","MISSING_KEY","INTERNAL"] as const;
 type Reason=typeof reasons[number];
-const models=["gpt-6.1-terra","openai/gpt-oss-120b","openai/gpt-oss-20b"] as const;
+const models=["gpt-6.1-terra","openai/gpt-oss-120b","openai/gpt-oss-20b",GEMINI_EDITORIAL_MODEL] as const;
 type Model=typeof models[number];
 type Outcome="ACCEPTED"|"RECOVERED"|"FAILED"|"DEFERRED";
 export type LiveEditorialDiagnostic={model:Model;outcome:Outcome;reason:Reason|null;
@@ -74,7 +75,7 @@ export function liveEditorialLabel(d:LiveEditorialDiagnostic):string{
  RATE_LIMIT:"Provider rate limit",AUTH:"Provider authentication",MODEL_ACCESS:"Model unavailable",
  INVALID_REQUEST:"Provider rejected request format",UNKNOWN_429:"Unclassified provider limit",
  OUTPUT_INCOMPLETE:"Incomplete output",FACT_VALIDATION:"Editorial validation rejected output",
- INVALID_OUTPUT:"Invalid output",TIMEOUT:"Deadline exceeded",TRANSPORT:"Transport failed; billing may be uncertain",INTERNAL:"Internal or unclassified failure"};
+ INVALID_OUTPUT:"Invalid output",TIMEOUT:"Deadline exceeded",TRANSPORT:"Transport failed; billing may be uncertain",MISSING_KEY:"Primary provider unavailable or not configured",INTERNAL:"Internal or unclassified failure"};
  const outcome=d.outcome==="RECOVERED"?"Accepted with local editorial recovery":d.outcome==="ACCEPTED"?"Accepted":d.outcome==="DEFERRED"?"Deferred":"Failed";
  return outcome+(d.reason?" · "+labels[d.reason]:"");
 }

@@ -1171,3 +1171,7 @@ MPR2 PR #174 released at 9fe6b9e4ccafdec4de4152cae4e8423e2b00ade2; production dp
 
 ## 2026-12-06 — MPR5B reliability implementation checkpoint
 - MPR5 live release c875d43d83bc03f2e8f21b869aebe8d73613c51b. Initial character checkpoint b28a33d passed 251 hosted checks. Added bounded live Ringside report diagnostics and owner-only AI Studio projection, retained retry audit, migration 0222 and unit/PG assertions. No additional normal player read statements, provider dispatches or automatic retries. Migration not applied to production; tests pending exact-head CI. No paid calls. Next: verify, Gemini and remaining A–D.
+
+
+## 2026-12-06 — MPR5B Gemini integration checkpoint
+- Native 3.5 Flash-Lite REST adapter, conservative shared monthly allowance, explicit paid-project/main World flags, early Terra fallback, existing Staff consultation opt-in, budget/provenance display; mock/atomic PG assertions. Official pricing checked, real quality and Google billing unverified. No actual provider calls, deployment, production data or migration changes. Exact-head gate pending; continue remaining A–D, no MPR6.

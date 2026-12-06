@@ -24,6 +24,7 @@ import {readAiLabDashboard,readAiLabReview,saveAiLabPreview,saveAiLabFeedback,
  saveAiLabFailure,type AiLabErrorCode} from "../db/ai-quality-lab.js";
 import {readRingsideMemory} from "../db/ringside-continuity.js";
 import {readLiveEditorialDiagnostics} from "../domain/live-editorial-diagnostics.js";
+import {geminiEditorialConfig} from "../domain/gemini-editorial-policy.js";
 import {readCompletedShowView} from "../db/show-results-view.js";
 import {withSqlClient} from "../db/postgres.js";
 import {planNextWorldResolutionAction} from "../db/world-resolution-pipeline.js";
@@ -218,7 +219,8 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
   }
   if(path==="/api/admin"&&get){
    try{
-    const [plan,settings,shows,pilot,testKp,aiUsage]=await Promise.all([
+    const gemini=geminiEditorialConfig(process.env,cfg.worldId,"RESULTS_FALLBACK")??geminiEditorialConfig(process.env,cfg.worldId,"STAFF_CONSULTATION");
+    const [plan,settings,shows,pilot,testKp,aiUsage,geminiUsage]=await Promise.all([
      planNextWorldResolutionAction(pool,cfg.worldId),
      readAdminRingsideSettings(pool,cfg.worldId),
      withSqlClient(pool,tx=>tx.query<{show_id:string;show_name:string|null;year:number;week:number;editorial_diagnostics:unknown}>(`
@@ -252,11 +254,15 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
        SELECT call_count,reserved_tokens,reported_input_tokens::text,
         reported_output_tokens::text,completed_calls,failed_calls
        FROM ppw_groq_daily_usage
-       WHERE usage_day=timezone('UTC',now())::date`,[]))
+       WHERE usage_day=timezone('UTC',now())::date`,[])),
+     gemini?withSqlClient(pool,tx=>tx.query<{spent_microusd:string;reserved_microusd:string;call_count:number;failed_calls:number;uncertain_calls:number}>(`
+       SELECT spent_microusd::text,reserved_microusd::text,call_count,failed_calls,uncertain_calls FROM ppw_gemini_monthly_usage
+       WHERE usage_month=date_trunc('month',timezone('UTC',now()))::date`,[])):Promise.resolve([])
     ]);
     return json(200,{plan,settings,shows:shows.map(({editorial_diagnostics,...show})=>
       ({...show,editorial_diagnostics:readLiveEditorialDiagnostics(editorial_diagnostics)})),pilot,testKp,aiUsage:aiUsage[0]??null,
      groqConfigured:!!process.env.GROQ_API_KEY,
+     geminiAllowance:gemini?{capMicrousd:gemini.monthlyCapMicrousd,usage:geminiUsage[0]??null}:null,
      openAiPreviewEnabled:paidPreviewEnabled(process.env)});
    }catch(e){
     console.error("Admin read failed",e instanceof Error?e.message:"unknown");
@@ -581,6 +587,7 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
    const live=liveRingsideProvider(process.env);
    const editorial=await processWorldUpdate(pool,scope,{
     terraKey:live.provider==="OPENAI"?live.key:undefined,
+    gemini:live.provider==="OPENAI"?geminiEditorialConfig(process.env,cfg.worldId,"RESULTS_FALLBACK"):undefined,
     groqKey:postShowVoiceEnabled(process.env,cfg.worldId)?process.env.GROQ_API_KEY:undefined});
    if(editorial)return json(200,editorial);
    const result=await advancePlaytestWeek(pool,scope.worldId,scope.year,scope.week,true);

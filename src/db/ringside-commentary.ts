@@ -9,7 +9,9 @@ import {requestGroqEditorial} from "./groq-ai-director.js";
 import {requestOpenAiEditorialPreview,OPENAI_PREVIEW_MODEL} from "./openai-editorial-preview.js";
 import {readOpenAiRetryAfter} from "../domain/openai-error-diagnostics.js";
 import {groqResponseUsage} from "../domain/ai-director.js";
-import {trackLiveEditorial,type LiveEditorialTracker} from "../domain/live-editorial-diagnostics.js";
+import {trackLiveEditorial,type LiveEditorialTracker,type LiveEditorialDiagnostic} from "../domain/live-editorial-diagnostics.js";
+import {GEMINI_EDITORIAL_MODEL,GEMINI_RESULTS_TIMEOUT_MS,canStartGeminiResultsFallback,type GeminiEditorialConfig} from "../domain/gemini-editorial-policy.js";
+import {requestGeminiEditorial} from "./gemini-editorial.js";
 import {finalizeTerraEditorial} from "../domain/terra-editorial-recovery.js";
 import {premiumScrumQuestions,readTerraPressQuestionTails} from "../domain/premium-media-scrum.js";
 import type {TerraEditorialDiagnostics} from "../domain/terra-editorial-diagnostics.js";
@@ -817,10 +819,45 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
  throw new RingsideGenerationError("FACT_VALIDATION",
   "Could not produce an article faithful to the official results.");
 }
+/** Same Terra writing brief and local certified fact/recovery validator. */
+export async function generateGeminiRingsideReview(show:CompletedShowView,config:GeminiEditorialConfig,
+ pool:TransactionPool,transport:typeof fetch,settings:RingsideSettings=DEFAULT_RINGSIDE_SETTINGS,
+ memory:RingsideMemory=EMPTY_RINGSIDE_MEMORY,fence?:EditorialDispatchFence,telemetry?:LiveEditorialTracker):Promise<RingsideCopy>{
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),GEMINI_RESULTS_TIMEOUT_MS);
+ try{
+  const facts=boundedRingsideFacts(show,memory,false,true);
+  const payload=ringsideRequestPayload(show,settings,facts,"",false,"OPENAI");
+  const response=await requestGeminiEditorial({config,pool,transport,body:payload,signal:controller.signal,fence,
+   observeUsage:telemetry?.observeUsage});
+  telemetry?.observeResponse(response);
+  if(!response.ok)throw new RingsideGenerationError(response.status===429?"PROVIDER_LIMIT":
+   response.status===401||response.status===403?"PROVIDER_AUTH":"PROVIDER_ERROR","Gemini editorial unavailable");
+  const envelope=await response.json();
+  const answer=envelope?.choices?.[0];
+  if(answer?.finish_reason==="length")throw new RingsideGenerationError("OUTPUT_INCOMPLETE","Gemini editorial incomplete");
+  if(typeof answer?.message?.content!=="string")throw new RingsideGenerationError("INVALID_OUTPUT","Gemini returned no complete article");
+  let decoded:unknown;
+  try{decoded=JSON.parse(answer.message.content);}catch{throw new RingsideGenerationError("INVALID_OUTPUT","Gemini returned invalid JSON");}
+  try{
+   const candidate=decodeEditorialResponse(decoded,show) as Parameters<typeof finalizeTerraEditorial>[0];
+   const result=finalizeTerraEditorial(candidate,show);
+   if(result.diagnostics.bookendsRepaired||result.diagnostics.slots.some(slot=>slot.source!=="OPENAI"))telemetry?.markRecovered();
+   const press=show.bookingClass==="PREMIUM"?readTerraPressQuestionTails((decoded as {pressQuestions?:unknown})?.pressQuestions):{};
+   return {...result.review,...(Object.keys(press).length?{pressQuestions:press}:{})};
+  }catch{throw new RingsideGenerationError("FACT_VALIDATION","Gemini editorial failed factual validation");}
+ }catch(error){
+  if(error instanceof EditorialClaimLost||error instanceof RingsideGenerationError)throw error;
+  if(controller.signal.aborted)throw new RingsideGenerationError("TIMEOUT","Gemini editorial deadline exceeded");
+  throw error;
+ }finally{clearTimeout(timer);}
+}
 export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
  key:string|undefined,transport:typeof fetch=fetch,
  provider:"GROQ"|"OPENAI"="GROQ",mode:"VIEWER"|"UPDATE"|"ADMIN_RETRY"="VIEWER",
- updateToken?:string):Promise<RingsideResponse>{
+ updateToken?:string,gemini?:GeminiEditorialConfig):Promise<RingsideResponse>{
+ const started=Date.now();
+ const fallback=provider==="OPENAI"&&mode==="UPDATE"&&updateToken?gemini:undefined;
  // Single indexed read enforces active human control and retrieves cached
  // editorial. Reopening an already reviewed show requires no five-query slot
  // expansion, roster fetch, model call, or polling.
@@ -869,7 +906,7 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
  if(mode==="VIEWER"&&saved?.update_state)return {status:["WAITING","PROCESSING"].includes(saved.update_state)?"pending":"unavailable"};
  if(mode==="ADMIN_RETRY"&&saved?.update_state&&["WAITING","PROCESSING"].includes(saved.update_state))
   return {status:"pending"};
- if(!key)return {status:"unavailable"};
+ if(!key&&!fallback)return {status:"unavailable"};
  if(saved?.state==="PENDING"&&saved.claim_until&&
     new Date(saved.claim_until).getTime()>Date.now())
   return {status:"pending"};
@@ -884,7 +921,10 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
  if(show.entries.length>30||JSON.stringify(ringsideFacts(show)).length>26000)
   return {status:"unavailable"};
  const model=provider==="OPENAI"?OPENAI_PREVIEW_MODEL:settings.model;
- const telemetry=trackLiveEditorial(model,transport);
+ let telemetry=trackLiveEditorial(model,transport);
+ const history:LiveEditorialDiagnostic[]=[];
+ let finalModel:string=model;
+ const diagnostics=(d:LiveEditorialDiagnostic)=>JSON.stringify([...history,d]);
  const token=randomUUID(),lease=Date.now()+(provider==="OPENAI"?
   TERRA_PREVIEW_TIMEOUT_MS+30_000:45_000);
  const claimed=await withSqlClient(pool,async db=>db.query<{claim_token:string}>(`
@@ -925,12 +965,26 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
   let memory:RingsideMemory=EMPTY_RINGSIDE_MEMORY;
   try{memory=await readRingsideMemory(pool,scope,show);}
   catch{console.warn("Ringside history unavailable; generating from card facts");}
-  const review=await generateGroqReview(show,key,telemetry.transport,settings,memory,pool,provider,false,undefined,fence,telemetry);
+  let review:RingsideCopy|undefined;
+  if(key)try{
+   review=await generateGroqReview(show,key,telemetry.transport,settings,memory,pool,provider,false,undefined,fence,telemetry);
+  }catch(error){
+   if(error instanceof EditorialClaimLost||!fallback||!canStartGeminiResultsFallback(Date.now()-started))throw error;
+   history.push(telemetry.finish("FAILED",error instanceof RingsideGenerationError?error.code:undefined));
+  }
+  if(!review){
+   if(!fallback||!canStartGeminiResultsFallback(Date.now()-started))
+    throw new RingsideGenerationError("PROVIDER_AUTH","Primary editorial unavailable within request deadline");
+   if(!key)history.push(telemetry.finish("FAILED","MISSING_KEY"));
+   telemetry=trackLiveEditorial(GEMINI_EDITORIAL_MODEL,transport);
+   review=await generateGeminiRingsideReview(show,fallback,pool,telemetry.transport,settings,memory,fence,telemetry);
+   finalModel=GEMINI_EDITORIAL_MODEL;
+  }
   const write=await withSqlClient(pool,async db=>db.query<{state:string}>(`
-   UPDATE ppw_ringside_reports SET state='READY',report_json=$6::jsonb,
-    editorial_diagnostics=(CASE WHEN jsonb_array_length(editorial_diagnostics)>=4 THEN editorial_diagnostics-0 ELSE editorial_diagnostics END)||jsonb_build_array($7::jsonb),updated_at=now() WHERE world_id=$1 AND promotion_id=$2
+   UPDATE ppw_ringside_reports SET state='READY',report_json=$6::jsonb,model=$8,
+    editorial_diagnostics=(CASE WHEN jsonb_array_length(editorial_diagnostics)+jsonb_array_length($7::jsonb)>5 THEN editorial_diagnostics-0-0 WHEN jsonb_array_length(editorial_diagnostics)+jsonb_array_length($7::jsonb)>4 THEN editorial_diagnostics-0 ELSE editorial_diagnostics END)||$7::jsonb,updated_at=now() WHERE world_id=$1 AND promotion_id=$2
     AND show_id=$3 AND prompt_version=$4 AND claim_token=$5
-    AND state='PENDING' RETURNING state`,[...params,token,JSON.stringify(review),JSON.stringify(telemetry.finish("ACCEPTED"))]));
+    AND state='PENDING' RETURNING state`,[...params,token,JSON.stringify(review),diagnostics(telemetry.finish("ACCEPTED")),finalModel]));
   return write.length?{status:"ready",review}:{status:"pending"};
  }catch(error){
   if(error instanceof EditorialClaimLost)return {status:"unavailable"};
@@ -941,17 +995,17 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
     UPDATE ppw_ringside_reports
     SET attempts=GREATEST(1,attempts-1),
      claim_until=now()+($6::int * interval '1 second'),
-     editorial_diagnostics=(CASE WHEN jsonb_array_length(editorial_diagnostics)>=4 THEN editorial_diagnostics-0 ELSE editorial_diagnostics END)||jsonb_build_array($7::jsonb),updated_at=now()
+     editorial_diagnostics=(CASE WHEN jsonb_array_length(editorial_diagnostics)+jsonb_array_length($7::jsonb)>5 THEN editorial_diagnostics-0-0 WHEN jsonb_array_length(editorial_diagnostics)+jsonb_array_length($7::jsonb)>4 THEN editorial_diagnostics-0 ELSE editorial_diagnostics END)||$7::jsonb,updated_at=now()
     WHERE world_id=$1 AND promotion_id=$2 AND show_id=$3
      AND prompt_version=$4 AND claim_token=$5 AND state='PENDING'`,
-    [...params,token,error.retryAfterSeconds??60,JSON.stringify(telemetry.finish("DEFERRED",error.code))]));
+    [...params,token,error.retryAfterSeconds??60,diagnostics(telemetry.finish("DEFERRED",error.code))]));
    return {status:"pending"};
   }
   await withSqlClient(pool,async db=>db.query(`
-   UPDATE ppw_ringside_reports SET state='FAILED',editorial_diagnostics=(CASE WHEN jsonb_array_length(editorial_diagnostics)>=4 THEN editorial_diagnostics-0 ELSE editorial_diagnostics END)||jsonb_build_array($6::jsonb),updated_at=now()
+   UPDATE ppw_ringside_reports SET state='FAILED',editorial_diagnostics=(CASE WHEN jsonb_array_length(editorial_diagnostics)+jsonb_array_length($6::jsonb)>5 THEN editorial_diagnostics-0-0 WHEN jsonb_array_length(editorial_diagnostics)+jsonb_array_length($6::jsonb)>4 THEN editorial_diagnostics-0 ELSE editorial_diagnostics END)||$6::jsonb,updated_at=now()
    WHERE world_id=$1 AND promotion_id=$2 AND show_id=$3
     AND prompt_version=$4 AND claim_token=$5 AND state='PENDING'`,[...params,token,
-    JSON.stringify(telemetry.finish("FAILED",error instanceof RingsideGenerationError?error.code:undefined))]));
+    diagnostics(telemetry.finish("FAILED",error instanceof RingsideGenerationError?error.code:undefined))]));
   return {status:"unavailable"};
  }
 }

@@ -1,5 +1,11 @@
 # Current PPW development state — MPR5B
 
+## 2026-12-06 — Metered Gemini integration checkpoint
+Native Gemini 3.5 Flash-Lite bounded JSON transport, conservative shared monthly USD ledger (migration 0223 unapplied to production), explicit paid-project and main World feature flags, early Terra-failure fallback on same fenced claim, existing explicit cached Staff consultation opt-in, AI Studio budget/provenance display. No real provider call, account/credit check, activation or production access. Terra retains preference and 150s limit; Gemini fallback starts only within first 100s with 45s timeout, late failure uses existing deterministic fallback. Groq publication unchanged. Added mock and atomic PG tests; exact-head hosted gate pending. Previous reliability ac1df5926da8b8362fe924de6fc1c37b873f5b7f not fully verified at this checkpoint. Next: integrated fallback/caching and staff route tests, broaden personalities/Results prose, workload evidence and integrated D. Staff Groq fallback and broader wrestler conversation integration outstanding. No merge/deploy/cron.
+
+## Prior records
+# Current PPW development state — MPR5B
+
 ## 2026-12-06 — Live editorial reliability checkpoint
 MPR5 PR #181 released at c875d43d83bc03f2e8f21b869aebe8d73613c51b, Vercel dpl_H3CAbFUkVDiy2swdwg7zgLxTAvxw READY. Initial voice checkpoint b28a33d3c566a410f313228ba7c9c372398d2735 passed run 47691403977 (251 mandatory steps). This checkpoint adds migration 0222 (unapplied to production), bounded live Ringside attempt metadata settled with existing cache updates, safe owner-only AI Studio display, preserved prior diagnostics in explicit retry audit, and tests. No new normal Results reads/writes or provider calls, no change to existing Terra/Groq budgets or retries. No local full repository execution; hosted checks pending. Actual workload, mobile and integration results outstanding. Historical failed W41 cause remains unknown; no historical regeneration. Next: verify gate, implement Gemini integration and routing, remaining A–D.
 

@@ -938,3 +938,24 @@ test("Vercel live Ringside route has the same bounded runtime as the Terra Lab",
  assert.ok(config.functions["api/results-commentary.ts"].maxDuration*1000>TERRA_PREVIEW_TIMEOUT_MS);
  assert.equal(config.crons,undefined);
 });
+
+test("Gemini Ringside uses Terra brief, immutable slot IDs and factual validator",async()=>{
+ const {generateGeminiRingsideReview}=await import("../src/db/ringside-commentary.js");
+ const pool={connect:async()=>({release(){},async query(sql:string){
+  if(sql.includes("INSERT INTO ppw_gemini_monthly_usage"))return [{month:"2026-12-01"}];
+  return [];
+ }})} as never;
+ const config={key:"fixture",monthlyCapMicrousd:8_000_000};
+ let calls=0;
+ const out=await generateGeminiRingsideReview(show,config,pool,async(_url,init)=>{
+  calls++;const body=JSON.parse(String(init?.body));
+  assert.match(body.systemInstruction.parts[0].text,/Marty Vale/);
+  assert.deepEqual(body.generationConfig.responseJsonSchema.properties.slots.required,["card_0"]);
+  return new Response(JSON.stringify({usageMetadata:{promptTokenCount:1500,candidatesTokenCount:200,thoughtsTokenCount:50,totalTokenCount:1750},
+   candidates:[{finishReason:"STOP",content:{parts:[{text:JSON.stringify({showHeadline:review.showHeadline,opening:review.opening,closing:review.closing,
+    slots:{card_0:{headline:"Omega takes the clean fall",recap:"Kenny Omega won by clean pinfall. The finish settled a match that had the crowd paying attention."}}})}]}}]}));
+ });
+ assert.equal(out.slots[0]?.slotId,"m");assert.equal(calls,1);
+ await assert.rejects(generateGeminiRingsideReview(show,config,pool,async()=>new Response(JSON.stringify({candidates:[{finishReason:"MAX_TOKENS",content:{parts:[{text:"{"}]}}]}))),
+  (error:unknown)=>error instanceof RingsideGenerationError&&error.code==="OUTPUT_INCOMPLETE");
+});

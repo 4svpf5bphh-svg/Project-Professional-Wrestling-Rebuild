@@ -5,6 +5,7 @@ import {controlBar,controlHero} from "./control-v22.js";
 import type {RingsideSettings} from "../domain/ringside-settings.js";
 import {estimateTerraStandardUsd} from "../domain/paid-editorial-cost.js";
 import {liveEditorialLabel,type LiveEditorialDiagnostic} from "../domain/live-editorial-diagnostics.js";
+import {GEMINI_EDITORIAL_MODEL,estimateGeminiStandardUsd} from "../domain/gemini-editorial-policy.js";
 import {isAssistedTerra,type TerraEditorialDiagnostics} from "../domain/terra-editorial-diagnostics.js";
 import {TERRA_PREVIEW_TIMEOUT_MS,TERRA_DAILY_PREVIEW_ATTEMPTS,TERRA_DAILY_TOKEN_BUDGET}
  from "../domain/paid-editorial-policy.js";
@@ -21,6 +22,8 @@ type AdminData={plan:ActionPlan;settings:RingsideSettings;pilot:LegendPilot|null
  testKp?:{balance:number;granted:boolean;target:number};
  aiUsage?:{call_count:number;reserved_tokens:number;reported_input_tokens:string;
   reported_output_tokens:string;completed_calls:number;failed_calls:number}|null;
+ geminiAllowance?:{capMicrousd:number;usage:{spent_microusd:string;reserved_microusd:string;
+  call_count:number;failed_calls:number;uncertain_calls:number}|null}|null;
  groqConfigured:boolean;openAiPreviewEnabled?:boolean;shows:{show_id:string;show_name:string|null;year:number;week:number;
  editorial_state?:"READY"|"FAILED"|"PENDING"|null;editorial_attempts?:number|null;
  editorial_retryable?:boolean;editorial_model?:string|null;editorial_diagnostics?:LiveEditorialDiagnostic[]}[]};
@@ -1080,6 +1083,12 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
    (Number(usage.reported_input_tokens)+Number(usage.reported_output_tokens))
     .toLocaleString("en-GB")+" reported tokens · "+usage.failed_calls+" failures":
    "Groq today · no requests recorded. Shared daily limit: 40 calls / 160,000 estimated tokens."));
+  const gemini=data.geminiAllowance;
+  studio.append(el("p","ppw-admin-small",gemini?
+   "Gemini this month · $"+((Number(gemini.usage?.spent_microusd??0)+Number(gemini.usage?.reserved_microusd??0))/1e6).toFixed(2)+
+   " / $"+(gemini.capMicrousd/1e6).toFixed(2)+" conservative PPW allowance · "+(gemini.usage?.call_count??0)+
+   " requests · "+(gemini.usage?.failed_calls??0)+" failures · "+(gemini.usage?.uncertain_calls??0)+
+   " unknown-usage calls. Not a Google billing balance.":"Gemini editorial is off; no requests will be made."));
   const form=document.createElement("form");form.className="ppw-admin-form";
   const model=selectControl([["openai/gpt-oss-120b","GPT-OSS 120B · more capable"],["openai/gpt-oss-20b","GPT-OSS 20B · faster"]],config.model);
   const voice=selectControl([["MARTY","Marty Vale · veteran columnist"],["SPORTS","Traditional sports journalism"],["SATIRE","Sharper wrestling satire"]],config.voice);
@@ -1211,7 +1220,8 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
    }
    for(const attempt of [...attempts].reverse()){
     const cost=attempt.model==="gpt-6.1-terra"?
-     estimateTerraStandardUsd(attempt.inputTokens,attempt.outputTokens):null;
+     estimateTerraStandardUsd(attempt.inputTokens,attempt.outputTokens):attempt.model===GEMINI_EDITORIAL_MODEL?
+     estimateGeminiStandardUsd(attempt.inputTokens,attempt.outputTokens):null;
     diagnostic.append(el("strong","",attempt.model+" · "+liveEditorialLabel(attempt)),
      el("p","ppw-admin-small",attempt.providerCalls+" provider request(s) · "+
       (attempt.elapsedMs/1000).toFixed(1)+"s · "+
