@@ -533,3 +533,13 @@
 .ppw-report-reveal-progress::-webkit-progress-bar {background:var(--report-line)}
 .ppw-report-reveal-progress::-webkit-progress-value {background:var(--report-button)}
 .ppw-report-reveal-progress::-moz-progress-bar {background:var(--report-button)}
+
+/* Territory TV: dark printed section bands need cream ink, not paper ink.
+ * Scope to these bands to preserve dark text on the surrounding light report. */
+#game .ppw-results[data-results-skin="territory-tv"] .ppw-result-meta :is(.ppw-result-category,.ppw-result-meter,.ppw-result-rating,.ppw-result-minutes,.ppw-result-programme),
+#game .ppw-results[data-results-skin="territory-tv"] .ppw-audience-head :is(.ppw-result-audience-label,.ppw-audience-format),
+#game .ppw-results[data-results-skin="territory-tv"] .ppw-crowd-flow .ppw-crowd-flow-heading,
+#game .ppw-results[data-results-skin="territory-tv"] .ppw-post-show-brief > h2 {
+ color:var(--report-section-ink) !important;
+ text-shadow:none;
+}
