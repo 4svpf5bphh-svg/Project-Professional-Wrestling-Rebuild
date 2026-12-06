@@ -30,7 +30,7 @@ The nine TV event-card background JPEGs in `apps/web/public/assets/mpr2-tv/` are
 
 ## Signed verification
 
-`milestone17-mpr2.spec.ts` passed in Chromium against migrated disposable PostgreSQL. The two signed managers exercised all 40 equipped skins and the four defaults. The evidence comprises 153 captures, including each skin at 320, 390 and 430 CSS pixels, every Office meeting at 390 pixels, and the Results crowd graph. The live Results combinations used a short event name and a long PPV edition name. All nine TV backdrops decoded from the release bundle, and the cards retained live show and promotion names.
+`milestone17-mpr2.spec.ts` passed in Chromium against migrated disposable PostgreSQL. The two signed managers exercised all 40 equipped skins and the four defaults. The evidence comprises 153 captures, including each skin at 320, 390 and 430 CSS pixels, every Office meeting at 390 pixels, and the Results crowd graph. The Office run measured at least 4.5:1 for each palette’s employee names and agenda status on the meeting cards. The capture review exposed the previous light-on-light text in the paper palettes. The shared staff stylesheet now uses the active Office text and surface colours for those labels, disclosure indicators, dossiers and recommendations. The live Results combinations used a short event name and a long PPV edition name. All nine TV backdrops decoded from the release bundle, and the cards retained live show and promotion names.
 
 - [Ringside reports and crowd flow](captures/ringside-390.webp)
 - [TV packages](captures/tv-390.webp)
@@ -41,4 +41,4 @@ The signed fixture exercised all five Office sections for every theme with zero 
 
 The focused Chromium checks passed for the corrected Results contrasts, renamed PPV isolation, offscreen and reduced-motion poster behaviour, all PPV shop previews and TV label contrast. Both existing signed custom-poster scenarios passed in separate workers, including confirmed Week 46 edition attachment and cross-manager denial. The release build verified all 12 intros. Typecheck and standalone reference verification passed.
 
-WebKit installation returned HTTP 403 for the Playwright download endpoints. Chromium screenshots use mobile viewports. Physical iPhone standalone and Safari review remains pending. The coordinated exact-head workflow is tracked on [draft PR #174](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/174/checks), with the full capture set uploaded under its Premium Edition evidence artifact.
+WebKit installation returned HTTP 403 for the Playwright download endpoints. Chromium screenshots use mobile viewports. Physical iPhone standalone and Safari review remains pending. The coordinated exact-head workflow is tracked on [draft PR #174](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/174/checks), which publishes the full capture set under the Premium Edition evidence artifact.

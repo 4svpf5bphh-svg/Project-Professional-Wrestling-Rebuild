@@ -187,6 +187,24 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
     const name="office-"+styleClass(theme.style);
     await capture(office.locator(".ppw-v22-staff-brand"),name);
     await expect(office.locator(".ppw-staff-overview-metric")).toHaveCount(3);
+    const agenda=office.locator(".ppw-staff-meeting-agenda");
+    for(const label of ["summary strong",".ppw-staff-meeting-byline"]) {
+     const text=agenda.locator(label).first();
+     await expect(text).toBeVisible();
+     const contrast=await text.evaluate(element=>{
+      const luminance=(colour:string)=>{
+       const [red,green,blue]=colour.match(/\d+(?:\.\d+)?/g)!.slice(0,3).map(channel=>{
+        const value=Number(channel)/255;
+        return value<=.04045?value/12.92:((value+.055)/1.055)**2.4;
+       });
+       return .2126*red!+.7152*green!+.0722*blue!;
+      };
+      const foreground=luminance(getComputedStyle(element).color);
+      const paper=luminance(getComputedStyle(element.closest("details")!).backgroundColor);
+      return (Math.max(foreground,paper)+.05)/(Math.min(foreground,paper)+.05);
+     });
+     expect(contrast,name+" "+label).toBeGreaterThanOrEqual(4.5);
+    }
     if(evidence) {
      await page.setViewportSize({width:390,height:844});
      await page.screenshot({path:join(evidence,name+"-meeting-390.png"),animations:"disabled"});
