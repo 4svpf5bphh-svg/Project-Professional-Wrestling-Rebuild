@@ -1,3 +1,4 @@
+import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import {randomUUID} from "node:crypto";
 import {mkdir} from "node:fs/promises";
 import {resolve} from "node:path";
@@ -210,7 +211,7 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    await expect(deck.getByText("At the gate")).toHaveCount(0);
    await expect(deck.getByText("Match of the week")).toHaveCount(0);
    await deck.getByRole("button",{name:"Open show Ascension"}).click();
-   await page.getByRole("button",{name:"View full show",exact:true}).click();
+   await revealAllOwnedResults(page);
    const editorial=page.locator(".ppw-ringside-dispatch");
    await expect(editorial).toHaveAttribute("data-ai-status","fallback");
    const bout=page.locator(".ppw-result-match").first();

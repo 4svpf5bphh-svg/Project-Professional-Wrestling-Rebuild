@@ -1,3 +1,4 @@
+import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import {randomUUID} from "node:crypto";
 import {mkdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
@@ -168,7 +169,7 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
    await button(page,/Read Ascension/).first().tap();
    if(!baseline){
     await expect(button(page,"After the Bell")).toHaveCount(0);
-    await button(page,"View full show").tap();
+    await revealAllOwnedResults(page);
    }
    await button(page,"After the Bell").tap();
    await capture(page,"after-the-bell");

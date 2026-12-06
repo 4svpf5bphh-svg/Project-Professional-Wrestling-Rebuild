@@ -4,7 +4,8 @@
  * card, resolved receipt, verified medical evidence or title contest ledger.
  */
 import type {ShowResultEntry} from "../db/show-results-view.js";
-import {angleSceneLocationPhrase} from "./angle-scene.js";
+import {angleSceneLabel,angleSceneLocationPhrase} from "./angle-scene.js";
+import {audienceResponseNote,audienceTasteLabel} from "./audience-reaction.js";
 export type BroadcastTone="RED_HOT"|"OVER"|"MIXED"|"FLAT";
 export interface BroadcastReview{
  tone:BroadcastTone;reaction:string;recap:string;verdict:string;
@@ -209,6 +210,30 @@ export function confirmedAngleColour(entry:ShowResultEntry,showId:string):string
     who+" tried to reconcile with "+whom+", leaving the outcome of the overture open.";
   default:return null;
  }
+}
+
+/** STYLE_FIT is the simulation's default reason, even on low-affinity angles. */
+export function certifiedAudienceFeedback(entry:ShowResultEntry):string|null{
+ const response=entry.audienceReaction;
+ if(!response)return null;
+ if(entry.type==="MATCH"){
+  if(response.reason!=="STYLE_FIT")return audienceResponseNote(response);
+  const intent=entry.matchContext?.intent;
+  const relevant=intent==="TECHNICAL"&&response.taste==="TECHNIQUE"||
+   intent==="HIGH_RISK"&&response.taste==="SPECTACLE"||
+   intent==="STORY"&&response.taste==="STORIES";
+  return relevant?"This audience tends to respond to "+audienceTasteLabel[response.taste]+".":null;
+ }
+ if(entry.outcome!=="HAPPENS")return null;
+ const purpose=entry.segmentContext?.scene?.purpose;
+ const kind=entry.segmentKind?.toLowerCase().replaceAll("_"," ")??"angle";
+ if(!purpose)return response.reason==="PACED_CARD"?audienceResponseNote(response):null;
+ const reception=entry.crowdResponse>=75?"strong":entry.crowdResponse<45?"muted":"moderate";
+ const observed="The "+kind+" drew a "+reception+" live response. The booked aim was to "+
+  angleSceneLabel(purpose).toLowerCase()+".";
+ return response.taste==="STORIES"&&response.reason==="STYLE_FIT"&&
+  entry.programmeChapters?.length?
+  observed+" This audience tends to respond to ongoing stories.":observed;
 }
 
 export function reviewCompletedEntry(entry:ShowResultEntry,showId:string):BroadcastReview{

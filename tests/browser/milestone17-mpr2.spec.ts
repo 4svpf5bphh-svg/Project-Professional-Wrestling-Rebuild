@@ -1,3 +1,4 @@
+import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import {randomUUID} from "node:crypto";
 import {mkdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
@@ -167,7 +168,7 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
    const base=await openShow(regular);
    await expect(base).not.toHaveAttribute("data-results-skin");
    await capture(base.locator(".ppw-ringside-marquee"),"tv-default");
-   await base.getByRole("button",{name:"View full show",exact:true}).click();
+   await revealAllOwnedResults(base);
    await capture(base.locator(".ppw-result-timeline"),"results-default");
    const premiumBase=await openShow(premium);
    await capture(premiumBase.locator(".ppw-ringside-marquee"),"ppv-default");
@@ -195,13 +196,13 @@ test("signed MPR2 catalogue, independent equipped styles and bounded workspace r
     {worldId,managerId,showId:regular.id});
     const report=await openShow(regular);
     await expect(report).toHaveAttribute("data-results-skin",key);
-    const full=report.getByRole("button",{name:"View full show",exact:true});
+    await expect(report.getByRole("button",{name:"View full show",exact:true})).toHaveCount(0);
     await expect(report.getByRole("progressbar",{name:"Segments revealed"})).toHaveAttribute("value","0");
     await capture(report.locator(".ppw-v22-ringside-intro"),"results-opening-"+key);
     await report.getByRole("button",{name:"Reveal next segment"}).click();
     await expect(report.getByRole("progressbar",{name:"Segments revealed"})).toHaveAttribute("value","1");
     await expect(report.locator(".ppw-result-competitor-name").first()).toHaveText("Samoa Joe");
-    await full.click();
+    await revealAllOwnedResults(report);
     await capture(report.locator(".ppw-result-match").last(),"results-match-"+key);
     if(key==="territory-tv")await verifyTerritoryBand(report.locator(".ppw-result-match .ppw-result-category").last(),".ppw-result-meta");
     await report.getByRole("button",{name:"After the Bell",exact:true}).click();

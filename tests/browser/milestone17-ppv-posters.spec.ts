@@ -1,3 +1,4 @@
+import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import {randomUUID} from "node:crypto";
 import {mkdir} from "node:fs/promises";
 import {resolve} from "node:path";
@@ -203,7 +204,7 @@ test("signed PPV posters stay scoped and optional through booking, cleanup and c
    const purchased=results.locator(".ppw-results-event-poster [data-poster='inferno']");
    await expect(purchased).toBeVisible();
    await expect(results.locator(".ppw-custom-poster-stage")).toBeHidden();
-   await button(page,"View full show").click();
+   await revealAllOwnedResults(page);
    await expect(results.locator(".ppw-result-competitor[data-winner]")).toContainText("Will Ospreay");
    failRead=false;
    await page.reload();

@@ -3,11 +3,12 @@ import {posterImage,rememberCertifiedPoster} from "./custom-ppv-poster.js";
 import {AFTER_BELL} from "../domain/booking-psychology.js";
 import {GORILLA_AUDIBLE_LABELS} from "../domain/gorilla-position.js";
 import {formatTvRating} from "../domain/commercial-offers.js";
-import {audienceResponseNote,audienceTasteLabel,performerCrowdNote} from "../domain/audience-reaction.js";
+import {performerCrowdNote} from "../domain/audience-reaction.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
 import {broadcastIntrosEnabled,cinematicOffer,playBroadcastIntro,type CinematicScope} from "./cinematic-player.js";
 import {premiumIntro,televisionIntro} from "../domain/broadcast-intros.js";
 import {readRingsideProgress,writeRingsideProgress} from "./ringside-progress.js";
+import {backToTop} from "./back-to-top.js";
 import {arenaPulseArt} from "./arena-pulse-media.js";
 /** PPW Ringside: a results broadcast, not a spreadsheet of resolution receipts.
  * Player-authored finishes remain sovereign; editorial copy is derived from
@@ -40,7 +41,7 @@ import {eventArtworkSource} from "./event-artwork.js";
 import {matchOfTheNight,showCrowdFlow} from "../domain/show-crowd-flow.js";
 import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
 import {certifiedMatchFeature,shortResultColour} from "../domain/show-result-colour.js";
-import {broadcastShowPulse,reviewCompletedEntry}
+import {broadcastShowPulse,certifiedAudienceFeedback,reviewCompletedEntry}
  from "../domain/show-broadcast-review.js";
 
 const label=(s:string)=>s.replaceAll("_"," ").toLowerCase()
@@ -153,7 +154,7 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
  const meta=node("span","ppw-result-meta");
  append(meta,node("span","ppw-result-category",
   entryIcon(entry)+"  "+review.tag.toUpperCase()),
-  node("span","ppw-result-meter",String(Math.round(entry.crowdResponse))+" / 100 crowd"));
+  node("span","ppw-result-meter",String(Math.round(entry.crowdResponse))+" / 100 crowd response"));
  if(entry.matchContext?.isMainEvent)
   append(meta,node("span","ppw-result-main-event","MAIN EVENT"));
  if(entry.fallout?.ratingStars!==undefined){
@@ -217,9 +218,13 @@ function renderCertifiedEntry(entry:ShowResultEntry,show:CompletedShowView,cinem
  }
  if(entry.audienceReaction){
   const response=entry.audienceReaction;
-  append(body,node("p","ppw-ringside-audience-note",audienceResponseNote(response)),
-   node("small","ppw-ringside-investment",(response.investment>=70?"Strong":
-    response.investment>=52?"Steady":"Low")+" crowd investment"));
+  const feedback=certifiedAudienceFeedback(entry);
+  if(feedback)body.append(node("p","ppw-ringside-audience-note",feedback));
+  const investment=node("small","ppw-ringside-investment","Story investment · "+(response.investment>=70?"Strong":
+   response.investment>=52?"Steady":"Low"));
+  investment.title="Estimated engagement based on the buildup, stakes and crowd reaction.";
+  investment.setAttribute("aria-description",investment.title);
+  body.append(investment);
   for(const reaction of (response.performers??[]).slice(0,2)){
    const person=entry.performerIdentities?.find(p=>p.personId===reaction.personId);
    if(person)append(body,node("p","ppw-ringside-audience-note",
@@ -267,7 +272,7 @@ function resultsHeader(navigation?:ResultsNavigation){
 function weekNavigation(show:CompletedShowView,navigation?:ResultsNavigation){
  const related=(show.weekShows??navigation?.weekShows)?.filter(item=>item.year===show.year&&item.week===show.week)??[];
  const shows=node("nav","ppw-ringside-week");shows.setAttribute("aria-label","Certified shows this week");
- if(navigation?.openShow&&related.length){
+ if(navigation?.openShow&&related.length>1){
   for(const item of related){
    const format=item.bookingClass==="PREMIUM"?"PPV":item.broadcastFormat??"Live event";
    const label=node("span","ppw-ringside-week-format",format);
@@ -293,9 +298,10 @@ function applyResultsPresentation(root:HTMLElement,show:CompletedShowView){
 }
 
 function resultsMasthead(show:CompletedShowView,published=false){
- const masthead=node("section","ppw-ringside-masthead");
  const showType=show.bookingClass==="PREMIUM"?"PPV":show.audience?.format==="TV"?"TV":"Live event";
- masthead.append(node("span","ppw-ringside-certification",published?"Published World results":"Certified · "+showType),
+ if(!published)return node("p","ppw-ringside-meta","Year "+show.year+" · Week "+show.week+" · "+showType);
+ const masthead=node("section","ppw-ringside-masthead");
+ masthead.append(node("span","ppw-ringside-certification","Published World results"),
   node("span","","Y"+show.year+" · W"+show.week));
  return masthead;
 }
@@ -438,8 +444,8 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  liveStatus.setAttribute("role","status");
  const revealActions=node("div","ppw-ringside-experience-actions");
  const next=control("Reveal next segment","ppw-results-next",startProgressiveResults);
- const all=control("View full show","ppw-ringside-text-button",()=>reveal(true));
- revealActions.append(next,all);
+ revealActions.append(next);
+ if(publicEntries)revealActions.append(control("View full show","ppw-ringside-text-button",()=>reveal(true)));
  const revealProgress=skin?document.createElement("progress"):null;
  if(revealProgress){
   revealProgress.className="ppw-report-reveal-progress";
@@ -447,7 +453,9 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   revealProgress.setAttribute("aria-label","Segments revealed");
  }
  full.append(timeline,liveStatus,...(revealProgress?[revealProgress]:[]),revealActions);
- root.replaceChildren(top,...(related.childElementCount?[related]:[]),intro,sections,full);
+ const toTop=backToTop(top.querySelector("h1")!);
+ toTop.hidden=true;
+ root.replaceChildren(top,...(related.childElementCount?[related]:[]),intro,sections,full,toTop);
  function updateEditorial(){
   if(!full.isConnected)return;
   const review=commentary.copy;
@@ -506,16 +514,19 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
    if(match)match.textContent=sides.join(" vs ");
   }
   revealActions.remove();liveStatus.remove();revealProgress?.remove();
+  toTop.hidden=show.entries.length===0;
   if(publicEntries){
    full.prepend(node("p","ppw-muted","Show crowd · "+Math.round(show.crowdResponse)+"/100"));
    return;
   }
   mountCompletedContent(root,show,port,full,timeline,sections,entries);
+  root.append(toTop);
   updateEditorial();
-  void readEditorial();
+  if(show.entries.length)void readEditorial();
  }
  function showProgress(){
   timeline.hidden=count===0;
+  toTop.hidden=count===0;
   liveStatus.textContent=count+" of "+show.entries.length+" segments revealed";
   if(revealProgress)revealProgress.value=count;
  }
@@ -554,7 +565,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  }
  const saved=progress.full?show.entries.length:Math.min(progress.revealed,show.entries.length);
  while(count<saved)appendNext();
- if(progress.full||(count>0&&count===show.entries.length)){
+ if(progress.full||count===show.entries.length&&!publicEntries){
   writeRingsideProgress(cinematicScope,show.showId,{revealed:count,full:true,introHandled:true});
   complete();port.onRead?.();
  }else{

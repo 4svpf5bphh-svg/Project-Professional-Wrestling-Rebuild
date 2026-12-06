@@ -1,5 +1,11 @@
 # Current PPW development state — MPR4
 
+## 2026-12-06 — Integrated MPR4 review candidate
+
+Issue #178 on `multiplayer-readiness/mpr4-broadcast`, from released MPR3 `a1a7b13cb21fbf3c85d3f4ce1c9dde530a621523`. Verified prior Legend checkpoint `99a07c0faddce593f6136e3f134d5c7c9b9b4418`. The app changes and local acceptance are complete for broadcast titles, opted-in Legend discovery, progressive owner Results, Back to top and certified feedback. Typecheck, approved-media release, local unit and PostgreSQL, focused Chromium and signed two-owner journeys passed. The matched Ascension read and selected intro transfer retained the released workload. [Measurements and rendered evidence](mpr4/EVIDENCE.md).
+
+The coordinated hosted verification, including WebKit, is tracked on [draft PR #179 checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/179/checks). On resume, verify the branch ref with `git ls-remote --heads origin multiplayer-readiness/mpr4-broadcast` and match it to the PR head and workflow run. The WebKit test artifact contains full-size rendered frames. Resolve any exact-head failure before owner review. Physical iPhone acceptance remains owner-side. [Checklist](MPR4-BROADCAST.md).
+
 ## 2026-12-06 — Legend discovery checkpoint
 
 Verified remote intro checkpoint `af1d1359b8e3bf3d86f900d58b12f6fcf79537c3`. Legend discovery now attempts the existing film for explicitly opted-in managers, with a gesture fallback and the existing reveal and acknowledgment actions. The signed two-manager Malenko/Raven test passed on disposable PostgreSQL. All 17 focused Chromium cinematic and Vault cases passed. The same-origin World scope test confirms independent attempts. [Captures, persistence limits and measured released Results baseline](mpr4/EVIDENCE.md).

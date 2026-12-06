@@ -1,3 +1,4 @@
+import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import {randomUUID} from "node:crypto";
 import {mkdir} from "node:fs/promises";
 import {join,resolve} from "node:path";
@@ -141,7 +142,7 @@ test("a signed season preserves the booker's decisions, crowd memory and offline
    }
    await visit("home");
    await page.getByRole("button",{name:/Read Ascension/}).first().tap();
-   if(!baseline)await page.getByRole("button",{name:"View full show",exact:true}).tap();
+   if(!baseline)await revealAllOwnedResults(page);
    await expect(page.getByRole("heading",{name:"The moments that mattered"})).toBeVisible();
    await capture(page,"ringside-highlights",page.locator(".ppw-ringside-moments"));
    await page.getByRole("button",{name:"Read the moment"}).first().tap();
@@ -167,7 +168,7 @@ test("a signed season preserves the booker's decisions, crowd memory and offline
    }
    await visit("home");
    await page.getByRole("button",{name:/Read The Lottery/}).first().tap();
-   if(!baseline)await page.getByRole("button",{name:"View full show",exact:true}).tap();
+   if(!baseline)await revealAllOwnedResults(page);
    await expect(page.locator(".ppw-ringside-belt").first()).toBeVisible();
    await capture(page,"championship-change");
    await visit("news");

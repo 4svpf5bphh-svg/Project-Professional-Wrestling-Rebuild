@@ -22,6 +22,7 @@ async function login(page:Page,origin:string,playerId:string){
 }
 
 test("signed Legend discoveries play once for the opted-in manager",async({page},info)=>{
+ await page.emulateMedia({reducedMotion:"no-preference"});
  const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
  const world="mpr4-legend-"+randomUUID();
  const db=postgresPool(database);

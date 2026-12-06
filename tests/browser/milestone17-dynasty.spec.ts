@@ -1,3 +1,4 @@
+import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import {expect,test,type Page} from "@playwright/test";
 import {randomUUID} from "node:crypto";
 import {resolve} from "node:path";
@@ -202,7 +203,7 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
     await expect(show).toContainText("Y1 W7");
     await expect(show.locator(".ppw-archive-score")).toHaveCount(0);
     await show.click();
-    await page.getByRole("button",{name:"View full show",exact:true}).click();
+    await revealAllOwnedResults(page);
     await expect(page.getByRole("button",{name:"After the Bell",exact:true})).toBeVisible();
    }
    if(week===6){

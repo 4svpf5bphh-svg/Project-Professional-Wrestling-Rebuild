@@ -1,3 +1,4 @@
+import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import {mkdir} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {test,expect} from "@playwright/test";
@@ -69,7 +70,7 @@ test("certified PPV reopens with the purchased skin and its animated event poste
     await expect(week).toContainText("PPV");
     await week.getByRole("button",{name:/TV.*Ascension/i}).tap();
     await expect(week.locator("[aria-current='page']")).toContainText("Ascension");
-    await page.getByRole("button",{name:"View full show",exact:true}).tap();
+    await revealAllOwnedResults(page);
     await page.screenshot({path:join(evidence!,"certified-tv.png"),animations:"disabled"});
     await week.getByRole("button",{name:/PPV.*The Lottery/i}).tap();
     await expect(week.locator("[aria-current='page']")).toContainText("The Lottery");
@@ -77,7 +78,7 @@ test("certified PPV reopens with the purchased skin and its animated event poste
    // Reading the TV show must not reveal the distinct PPV.
    const after=page.getByRole("button",{name:"After the Bell",exact:true});
    await expect(after).toHaveCount(0);
-   await page.getByRole("button",{name:"View full show",exact:true}).tap();
+   await revealAllOwnedResults(page);
    await expect(after).toBeVisible();
    await page.screenshot({path:join(evidence!,"certified-ppv.png"),animations:"disabled"});
    await after.tap();
