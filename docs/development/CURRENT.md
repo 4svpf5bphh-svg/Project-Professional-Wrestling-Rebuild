@@ -1,3 +1,10 @@
+# Current PPW development state — MPR3
+
+
+## 2026-12-06 — MPR3 handoff
+MPR2 PR #174 released at 9fe6b9e4ccafdec4de4152cae4e8423e2b00ade2; production dpl_HnZwXX759fF3BAQERwx4jWZXJSPc READY. Final candidate 4b2769d1 passed 240 required checks. MPR3 Issue #175, branch multiplayer-readiness/mpr3-booking. Two live MPR1 gameplay rejections investigated read-only; evidence and reproduction requirements in MPR3-BOOKING.md. Root causes not confirmed. No code changes or live data mutation. Next: reproduce and fix blockers, then complete approved guided booking scope. Antigravity/Codex share the same branch, one writer; MPR4–6 separate.
+
+## Previous records
 # Current PPW development state — MPR2
 
 Issue #173 is active on `multiplayer-readiness/mpr2-presentation` from released MPR1 `ea3ba4fc96ee02d4dc94e3600e40a3e6d186d03f`. The four approved archives have been verified and extracted to `docs/design/mpr2-approved/`. Standalone verification passes for all 40 designs and 124 design files. The renderer checkpoint was `6d61b4ad2caeb2ff29cb1ca0327458bafbb27ade`. The signed mobile matrix and targeted checks passed on the review candidate, including the Office agenda contrast correction after inspection of checkpoint `8709dee07abfe7bf689992ac457fb7339fb796bd`. [Draft PR #174](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/174) tracks integrated verification on the current remote head. Physical iPhone review is pending. See [MPR2 checklist](MPR2-PRESENTATION.md), [asset evidence](mpr2/EVIDENCE.md) and [resume instructions](CODEX-START.md).
