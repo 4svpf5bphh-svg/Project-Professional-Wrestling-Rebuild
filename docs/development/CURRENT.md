@@ -1,3 +1,9 @@
+# Current PPW development state — MPR5B
+
+## 2026-12-06 — Initial character voice implementation
+Parent 82124a21f7395db318e6f962e494b5172f85a6e6 (MPR5 PR #181, run 47688910001 passed 251 mandatory steps; not merged). Issue #182, branch multiplayer-readiness/mpr5b-living-intelligence. Application checkpoint 77b8db7579415da418b7695237fdbb314ffaeaa2 implements named fictional voices for Undertaker, MJF, Regal, Omega plus five existing archetypes. Connected to certified story Backstage correspondence and existing Groq post-show prompt. Added unit/PG assertions; hosted verification pending, no local full checkout/test execution available in connector session. No extra query count; three bounded fields in existing inbox read, bytes pending. No provider requests, schema or production changes. Next: verify tests, expand character coverage, durable Terra diagnostics, Gemini integration per checklist. No MPR5 merge authority, paid activation or MPR6.
+
+## Prior records
 # Current PPW development state — MPR5
 
 ## 2026-12-06 — MPR5 integrated review candidate (Sections A–D locally verified, draft PR ready)
