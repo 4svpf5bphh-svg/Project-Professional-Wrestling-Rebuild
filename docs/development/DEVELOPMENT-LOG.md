@@ -1081,3 +1081,7 @@ Use `python3 scripts/import-mpr2-designs.py /path/to/attachment-directory` with 
 
 - The [comparison gallery](mpr2/fidelity/README.md) records all 40 equipped designs side by side with the approved prototypes. It includes the opening, main event, audience, five-segment crowd chart and management brief for each Results skin, and the masthead and weekly agenda for each Office.
 - Signed comparison identified that Ringside was using its compact poster lettering. The final poster uses the full-size typography and the approved Empire and Thunder Strike title rules. Local signed coverage includes both custom-poster cases, 40 unchanged KP prices and entitlements, manager isolation, Office tab navigation and the same five-statement Results read with zero changed rows. Exact-head hosted status and the full Premium Edition artifact are on [draft PR #174](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/174/checks).
+
+
+## 2026-12-06 — MPR3 handoff
+MPR2 PR #174 released at 9fe6b9e4ccafdec4de4152cae4e8423e2b00ade2; production dpl_HnZwXX759fF3BAQERwx4jWZXJSPc READY. Final candidate 4b2769d1 passed 240 required checks. MPR3 Issue #175, branch multiplayer-readiness/mpr3-booking. Two live MPR1 gameplay rejections investigated read-only; evidence and reproduction requirements in MPR3-BOOKING.md. Root causes not confirmed. No code changes or live data mutation. Next: reproduce and fix blockers, then complete approved guided booking scope. Antigravity/Codex share the same branch, one writer; MPR4–6 separate.
