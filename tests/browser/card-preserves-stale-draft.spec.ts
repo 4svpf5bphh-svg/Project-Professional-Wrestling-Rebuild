@@ -73,6 +73,7 @@ for(const conflicting of [false,true]){
   await expect(page.locator(".ppw-card-broadcast-slot")).toHaveCount(0);
   await page.locator(".ppw-card-bar .ppw-expand").first().click();
   const dialog=page.getByRole("dialog",{name:"Edit match"});
+  await dialog.getByRole("button",{name:"Next · Creative"}).click();
   await dialog.locator(".ppw-winner-choice").nth(1).click();
   await expect(dialog.locator(".ppw-winner-choice").nth(1))
    .toHaveAttribute("aria-pressed","true");
@@ -86,6 +87,7 @@ for(const conflicting of [false,true]){
   await openDisclosure(page,".ppw-card-edit-actions");
   await expect(page.getByRole("button",{name:"Discard unsaved edits"})).toBeVisible();
   await page.locator(".ppw-card-bar .ppw-expand").first().click();
+  await page.getByRole("dialog",{name:"Edit match"}).getByRole("button",{name:"Next · Creative"}).click();
   await expect(page.getByRole("dialog",{name:"Edit match"})
    .locator(".ppw-winner-choice").nth(1)).toHaveAttribute("aria-pressed","true");
   await page.getByRole("dialog",{name:"Edit match"}).getByRole("button",
@@ -98,6 +100,7 @@ for(const conflicting of [false,true]){
   expect(submissions[0]?.requestId).not.toBe(submissions[1]?.requestId);
   expect(calls.filter(x=>x==="talent")).toHaveLength(0);
   await page.locator(".ppw-card-bar .ppw-expand").first().click();
+  await page.getByRole("dialog",{name:"Edit match"}).getByRole("button",{name:"Next · Creative"}).click();
   await expect(page.getByRole("dialog",{name:"Edit match"})
    .locator(".ppw-winner-choice").nth(1)).toHaveAttribute("aria-pressed","true");
  });
@@ -141,6 +144,7 @@ test("Book opens a sole current card and confirmation retry retains the saved sh
  await expect(page.getByRole("heading",{name:"The Card"})).toBeVisible();
  await page.locator(".ppw-card-bar .ppw-expand").first().click();
  const editor=page.getByRole("dialog",{name:"Edit match"});
+ await editor.getByRole("button",{name:"Next · Creative"}).click();
  await editor.locator(".ppw-winner-choice").nth(1).click();
  await editor.getByRole("button",{name:"Close card editor"}).click();
  await page.getByRole("button",{name:"Save & confirm show"}).click();

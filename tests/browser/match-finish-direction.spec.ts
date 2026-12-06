@@ -61,14 +61,17 @@ for(const width of [320,390]){
   await page.getByRole("button",{name:"Edit card"}).click();
   await page.locator(".ppw-card-bar .ppw-expand").first().click();
   let dialog=page.getByRole("dialog",{name:"Edit match"});
-  await expect(dialog.getByText("STEP 3 OF 4 · SCRIPT")).toBeVisible();
-  await dialog.locator(".ppw-guide-finish-tile").filter({hasText:/Foreign Object/i}).click();
-  await dialog.getByLabel("Weapon used").selectOption("SCREWDRIVER");
-  await dialog.getByLabel("Referee spot").selectOption("REF_BUMP");
-  await expect(dialog.getByLabel("Weapon used")).toHaveValue("SCREWDRIVER");
-  await expect(dialog.getByLabel("Referee spot")).toHaveValue("REF_BUMP");
-  await expect(dialog.getByLabel("Weapon used")).toBeVisible();
-  await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+  await dialog.getByRole("button",{name:"Next · Creative"}).click();
+  await expect(dialog.getByText("STEP 2 OF 3 · CREATIVE")).toBeVisible();
+  await dialog.getByRole("button",{name:/^Finish ·/}).click();
+  await page.getByRole("dialog",{name:"Finish",exact:true}).getByRole("button",{name:/Foreign Object/i}).click();
+  await dialog.getByRole("button",{name:/^Weapon used ·/}).click();
+  await page.getByRole("dialog",{name:"Weapon used",exact:true}).getByRole("button",{name:"Screwdriver"}).click();
+  await dialog.getByRole("button",{name:/^Referee spot ·/}).click();
+  await page.getByRole("dialog",{name:"Referee spot",exact:true}).getByRole("button",{name:"Referee knocked down"}).click();
+  await expect(dialog.getByRole("button",{name:"Weapon used · Screwdriver"})).toBeVisible();
+  await expect(dialog.getByRole("button",{name:"Referee spot · Referee knocked down"})).toBeVisible();
+  await dialog.getByRole("button",{name:"Next · Psychology"}).click();
   await dialog.getByRole("button",{name:"Complete match"}).click();
   await page.getByRole("button",{name:/Save card|Save changes/}).click();
   await expect(page.getByText("Show card saved")).toBeVisible();
@@ -77,14 +80,16 @@ for(const width of [320,390]){
   // A reload preserves the authenticated Card route; it does not return to Planner.
   await page.locator(".ppw-card-bar .ppw-expand").first().click();
   dialog=page.getByRole("dialog",{name:"Edit match"});
-  await expect(dialog.getByLabel("Weapon used")).toHaveValue("SCREWDRIVER");
-  await expect(dialog.getByLabel("Referee spot")).toHaveValue("REF_BUMP");
-  await dialog.getByRole("button",{name:"Count-out",exact:true}).click();
+  await dialog.getByRole("button",{name:"Next · Creative"}).click();
+  await expect(dialog.getByRole("button",{name:"Weapon used · Screwdriver"})).toBeVisible();
+  await expect(dialog.getByRole("button",{name:"Referee spot · Referee knocked down"})).toBeVisible();
+  await dialog.getByRole("button",{name:/^Finish ·/}).click();
+  await page.getByRole("dialog",{name:"Finish",exact:true}).getByRole("button",{name:"Count-out",exact:true}).click();
   await page.getByRole("dialog",{name:"Change the finish?"})
    .getByRole("button",{name:"Change finish",exact:true}).click();
-  await expect(dialog.getByLabel("Weapon used")).toHaveCount(0);
-  await expect(dialog.getByLabel("Referee spot")).toHaveCount(0);
-  await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+  await expect(dialog.getByRole("button",{name:/^Weapon used ·/})).toHaveCount(0);
+  await expect(dialog.getByRole("button",{name:/^Referee spot ·/})).toHaveCount(0);
+  await dialog.getByRole("button",{name:"Next · Psychology"}).click();
   await dialog.getByRole("button",{name:"Complete match"}).click();
   await page.getByRole("button",{name:/Save card|Save changes/}).click();
   await expect(page.getByText("Show card saved")).toBeVisible();
@@ -92,28 +97,32 @@ for(const width of [320,390]){
   await page.reload();
   await page.locator(".ppw-card-bar .ppw-expand").first().click();
   dialog=page.getByRole("dialog",{name:"Edit match"});
-  await expect(dialog.getByRole("button",{name:"Count-out",exact:true})).toHaveAttribute("aria-pressed","true");
+  await dialog.getByRole("button",{name:"Next · Creative"}).click();
+  await expect(dialog.getByRole("button",{name:"Finish · Count-out"})).toBeVisible();
   for(const [label] of draws){
-   await dialog.getByRole("button",{name:label,exact:true}).tap();
+   await dialog.getByRole("button",{name:/^Finish ·/}).tap();
+   await page.getByRole("dialog",{name:"Finish",exact:true}).getByRole("button",{name:label,exact:true}).tap();
    await expect(dialog.getByText("No winner will be recorded.")).toBeVisible();
    await expect(dialog.getByText("Choose winner",{exact:true})).toHaveCount(0);
+   await dialog.getByRole("button",{name:"Next · Psychology"}).tap();
    await expect(dialog.getByRole("button",{name:"+ Add run-in",exact:true})).toHaveCount(0);
-   await dialog.getByRole("button",{name:"Next · Staff briefing"}).tap();
    await dialog.getByRole("button",{name:"Complete match"}).tap();
    await page.getByRole("button",{name:/Save card|Save changes/}).tap();
    await expect(page.getByText("Show card saved")).toBeVisible();
    await page.reload();
    await page.locator(".ppw-card-bar .ppw-expand").first().tap();
    dialog=page.getByRole("dialog",{name:"Edit match"});
-   await expect(dialog.getByRole("button",{name:label,exact:true})).toHaveAttribute("aria-pressed","true");
+   await dialog.getByRole("button",{name:"Next · Creative"}).tap();
+   await expect(dialog.getByRole("button",{name:"Finish · "+label})).toBeVisible();
    await expect(dialog.getByText("No winner will be recorded.")).toBeVisible();
   }
   expect(saves).toBe(5);
   await dialog.screenshot({path:testInfo.outputPath("time-limit-draw.png"),animations:"disabled"});
-  await dialog.getByRole("button",{name:"Clean Pin",exact:true}).tap();
-  await expect(dialog.getByRole("button",{name:"Next · Staff briefing"})).toBeDisabled();
+  await dialog.getByRole("button",{name:/^Finish ·/}).tap();
+  await page.getByRole("dialog",{name:"Finish",exact:true}).getByRole("button",{name:"Clean Pin",exact:true}).tap();
+  await expect(dialog.getByRole("button",{name:"Next · Psychology"})).toBeDisabled();
   await dialog.getByRole("button",{name:"Alice",exact:true}).tap();
-  await expect(dialog.getByRole("button",{name:"Next · Staff briefing"})).toBeEnabled();
+  await expect(dialog.getByRole("button",{name:"Next · Psychology"})).toBeEnabled();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
    .toBeLessThanOrEqual(1);
  });

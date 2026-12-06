@@ -734,12 +734,16 @@ test("iPhone finish confirmation preserves the authored match on cancel and clea
  const focused=page.getByRole("dialog",{name:"Edit match"});
  await expect(focused).toBeVisible();
  await expect(page.locator(".ppw-card-list .ppw-card-body")).toHaveCount(0);
- await focused.locator(".ppw-guide-finish-tile")
-  .filter({hasText:/Foreign object/i}).click();
- await focused.getByRole("button",{name:"Fine-tune match"}).click();
- await focused.getByLabel("Who uses the foreign object?").selectOption("alice");
- await focused.getByLabel("Weapon used").selectOption("STEEL_CHAIR");
- await focused.getByLabel("Referee spot").selectOption("REF_BUMP");
+ await focused.getByRole("button",{name:"Next · Creative"}).click();
+ await focused.getByRole("button",{name:/^Finish ·/}).click();
+ await page.getByRole("dialog",{name:"Finish",exact:true}).getByRole("button",{name:/Foreign object/i}).click();
+ await focused.getByRole("button",{name:/^Who uses the foreign object\? ·/}).click();
+ await page.getByRole("dialog",{name:"Who uses the foreign object?",exact:true}).getByRole("button",{name:"Alice"}).click();
+ await focused.getByRole("button",{name:/^Weapon used ·/}).click();
+ await page.getByRole("dialog",{name:"Weapon used",exact:true}).getByRole("button",{name:"Steel chair"}).click();
+ await focused.getByRole("button",{name:/^Referee spot ·/}).click();
+ await page.getByRole("dialog",{name:"Referee spot",exact:true}).getByRole("button",{name:"Referee knocked down"}).click();
+ await focused.getByRole("button",{name:"Next · Psychology"}).click();
  await focused.getByRole("button",{name:"+ Add run-in"}).click();
  await focused.getByRole("button",{name:"Choose run-in wrestler"}).click();
  await expect(page.getByRole("dialog",{name:"Choose wrestler"})).toBeVisible();
@@ -753,17 +757,11 @@ test("iPhone finish confirmation preserves the authored match on cancel and clea
  await run.getByRole("button",{name:"Run-in succeeds"}).click();
  await expect(run.getByRole("button",{name:"Run-in succeeds"}))
   .toHaveAttribute("aria-pressed","true");
- const cleanPin=focused.getByRole("button",{name:"Clean Pin",exact:true});
- const foreignObject=focused.getByRole("button",{name:"Foreign Object",exact:true});
- await cleanPin.focus();
- const scrollPosition=()=>cleanPin.evaluate(button=>{
-  const offsets:number[]=[];
-  for(let node=button.parentElement;node;node=node.parentElement)offsets.push(node.scrollTop);
-  return offsets;
- });
- const beforeCancel=await scrollPosition();
+ await focused.getByRole("button",{name:"← Creative"}).click();
+ const finishTrigger=focused.getByRole("button",{name:"Finish · Foreign Object"});
+ await expect(finishTrigger).toBeVisible();
  await page.evaluate(()=>{
-  // The guided finish tile dispatches through the same native selector handler.
+  // The guided finish choice dispatches through the same native selector handler.
   const dispatch=HTMLSelectElement.prototype.dispatchEvent;
   HTMLSelectElement.prototype.dispatchEvent=function(event){
    const result=dispatch.call(this,event);
@@ -774,18 +772,17 @@ test("iPhone finish confirmation preserves the authored match on cancel and clea
    return result;
   };
  });
- await cleanPin.press("Enter");
+ await finishTrigger.click();
+ await page.getByRole("dialog",{name:"Finish",exact:true}).getByRole("button",{name:"Clean Pin",exact:true}).click();
  const finishPrompt=page.getByRole("dialog",{name:"Change the finish?"});
  await expect(finishPrompt).toContainText("clear the scripted cheating, weapon and referee details");
  await finishPrompt.getByRole("button",{name:"Cancel",exact:true}).click();
- await expect(cleanPin).toBeFocused();
- expect(await scrollPosition()).toEqual(beforeCancel);
  await expect(page.locator("html")).toHaveAttribute("data-finish-after-change","FOREIGN_OBJECT");
- await expect(cleanPin).toHaveAttribute("aria-pressed","false");
- await expect(foreignObject).toHaveAttribute("aria-pressed","true");
- await expect(page.getByLabel("Who uses the foreign object?")).toHaveValue("alice");
- await expect(page.getByLabel("Weapon used")).toHaveValue("STEEL_CHAIR");
- await expect(page.getByLabel("Referee spot")).toHaveValue("REF_BUMP");
+ await expect(focused.getByRole("button",{name:"Finish · Foreign Object"})).toBeVisible();
+ await expect(focused.getByRole("button",{name:"Who uses the foreign object? · Alice"})).toBeVisible();
+ await expect(focused.getByRole("button",{name:"Weapon used · Steel chair"})).toBeVisible();
+ await expect(focused.getByRole("button",{name:"Referee spot · Referee knocked down"})).toBeVisible();
+ await focused.getByRole("button",{name:"Next · Psychology"}).click();
  await expect(run.getByRole("button",{name:"Run-in succeeds"})).toHaveAttribute("aria-pressed","true");
  await page.screenshot({path:"test-results/presentation-screenshots/m6-finish-cancel-390.png",
   animations:"disabled"});
@@ -798,12 +795,13 @@ test("iPhone finish confirmation preserves the authored match on cancel and clea
  expect(saved).toMatchObject({plannedFinish:"FOREIGN_OBJECT",cheatingWrestlerId:"alice",
   finishProp:"STEEL_CHAIR",refereeSpot:"REF_BUMP",scriptedWinnerSide:"A",plannedLengthMinutes:18});
  await page.locator(".ppw-card-bar .ppw-expand").click();
- await expect(foreignObject).toHaveAttribute("aria-pressed","true");
- await cleanPin.click();
+ await focused.getByRole("button",{name:"Next · Creative"}).click();
+ await expect(focused.getByRole("button",{name:"Finish · Foreign Object"})).toBeVisible();
+ await focused.getByRole("button",{name:"Finish · Foreign Object"}).click();
+ await page.getByRole("dialog",{name:"Finish",exact:true}).getByRole("button",{name:"Clean Pin",exact:true}).click();
  await finishPrompt.getByRole("button",{name:"Change finish",exact:true}).click();
- await expect(cleanPin).toHaveAttribute("aria-pressed","true");
- await expect(foreignObject).toHaveAttribute("aria-pressed","false");
- await expect(focused.getByLabel("Weapon used")).toHaveCount(0);
+ await expect(focused.getByRole("button",{name:"Finish · Clean Pin"})).toBeVisible();
+ await expect(focused.getByRole("button",{name:/^Weapon used ·/})).toHaveCount(0);
  await focused.getByRole("button",{name:"Close card editor"}).click();
  await page.getByRole("button",{name:/Save card|Save changes/}).click();
  await expect(page.getByText("Show card saved")).toBeVisible();
@@ -1980,8 +1978,9 @@ test("iPhone unsaved show authorship survives browser back and can be deliberate
  await expect(page).toHaveURL(/#\/card$/);
  await page.locator(".ppw-card-bar .ppw-expand").click();
  const editor=page.getByRole("dialog",{name:"Edit match"});
- await editor.getByLabel("Minutes").fill("26");
- await editor.getByLabel("Minutes").press("Tab");
+ await editor.getByRole("button",{name:"Next · Creative"}).click();
+ await editor.getByLabel("Duration (minutes)").fill("26");
+ await editor.getByLabel("Duration (minutes)").press("Tab");
  await editor.getByRole("button",{name:"Close card editor"}).click();
  await expect(page.getByText("Unsaved changes")).toBeVisible();
  await openDisclosure(page,".ppw-card-edit-actions");

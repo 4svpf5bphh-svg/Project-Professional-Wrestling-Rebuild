@@ -65,24 +65,22 @@ test("320px: a match moves through format, both sides, outcome and named crew br
  await goToCard(page);
  await page.getByRole("button",{name:"+ Add match"}).click();
  const dialog=page.getByRole("dialog",{name:"Edit match"});
- await expect(dialog.getByText("STEP 1 OF 4 · SETUP")).toBeVisible();
-  await expect(dialog.locator(".ppw-guide-format-tile")).toHaveCount(9);
-  await expect(dialog.locator(".ppw-guide-format-tabs")).toHaveCount(0);
-  await expect(dialog.getByRole("button",{name:"Multi-team · 2v2v2 / more"})).toBeVisible();
-  await expect(dialog.getByRole("button",{name:"Battle royal · 6–30 entrants"})).toBeVisible();
-  await dialog.getByRole("button",{name:"Tag · 2v2"}).click();
-  await expect(dialog.locator(".ppw-guide-format-tile[aria-pressed=true]")).toContainText("Tag");
-  await dialog.getByRole("button",{name:"Singles · 1v1"}).click();
+ await expect(dialog.getByText("STEP 1 OF 3 · PARTICIPANTS")).toBeVisible();
+ await dialog.getByRole("button",{name:/^Match format ·/}).click();
+ const fmtDialog=page.getByRole("dialog",{name:"Match format",exact:true});
+ await expect(fmtDialog.locator(".ppw-choice-options button")).toHaveCount(9);
+ await expect(fmtDialog.getByRole("button",{name:"Multi-team · 2v2v2 / more"})).toBeVisible();
+ await expect(fmtDialog.getByRole("button",{name:"Battle royal · 6–30 entrants"})).toBeVisible();
+ await fmtDialog.getByRole("button",{name:"Tag · 2v2"}).click();
+ await expect(dialog.getByRole("button",{name:"Match format · Tag · 2v2"})).toBeVisible();
+ await dialog.getByRole("button",{name:/^Match format ·/}).click();
+ await page.getByRole("dialog",{name:"Match format",exact:true}).getByRole("button",{name:"Singles · 1v1"}).click();
  await expect(page.locator(".ppw-card[data-booking-slot-id]")).toHaveCount(0);
  await expect(page.locator(".ppw-card-airtime-heading")).toContainText("0 / 120 min");
- await dialog.getByRole("button",{name:"Ladder Match"}).click();
+ await dialog.getByRole("button",{name:/^Stipulation ·/}).click();
+ await page.getByRole("dialog",{name:"Stipulation",exact:true}).getByRole("button",{name:"Ladder Match"}).click();
  await expect(dialog.locator(".ppw-guide-rules-brief")).toContainText("physical risk");
- const ruleRadii=await dialog.locator(".ppw-guide-stipulation-tile").evaluateAll(tiles=>
-  tiles.map(tile=>getComputedStyle(tile).borderRadius));
- expect(new Set(ruleRadii).size).toBe(1);
  await page.screenshot({path:"test-results/presentation-screenshots/phase25-guided-match-setup-320.png",animations:"disabled"});
- await dialog.getByRole("button",{name:"Continue · Select wrestlers"}).click();
- await expect(dialog.getByText("STEP 2 OF 4 · CAST")).toBeVisible();
  await dialog.getByRole("button",{name:"Choose wrestler"}).first().click();
  const picker=page.getByRole("dialog",{name:"Choose wrestler"});
  await expect(picker.locator(".ppw-picker-side-tabs .ppw-picker-side-tab")).toHaveCount(2);
@@ -150,17 +148,17 @@ test("320px: a match moves through format, both sides, outcome and named crew br
  await picker.locator(".ppw-wrestler-card").first().click();
  await expect(picker).toHaveCount(0);
  await expect(dialog.locator(".ppw-guide-crew-pulse")).toHaveCount(0);
- await dialog.getByRole("button",{name:"Next · Script outcome"}).click();
- await expect(dialog.getByText("STEP 3 OF 4 · SCRIPT")).toBeVisible();
- await expect(dialog.getByLabel("Finish")).toHaveCount(0);
- await expect(dialog.locator(".ppw-guide-finish-tile").first()).toBeVisible();
- await dialog.getByLabel("Minutes").fill("30");
- await dialog.getByLabel("Minutes").press("Tab");
+ await dialog.getByRole("button",{name:"Next · Creative"}).click();
+ await expect(dialog.getByText("STEP 2 OF 3 · CREATIVE")).toBeVisible();
+ await expect(dialog.getByRole("button",{name:/^Finish ·/})).toBeVisible();
+ await dialog.locator(".ppw-winner-choice").first().click();
+ await dialog.getByLabel("Duration (minutes)").fill("30");
+ await dialog.getByLabel("Duration (minutes)").press("Tab");
  // Ladder stipulation changes the scripted finish, so it should not
  // trigger a clean-loss protection warning.
  await expect(dialog.locator(".ppw-guide-contract-alert")).toHaveCount(0);
- await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
- await expect(dialog.getByText("STEP 4 OF 4 · REVIEW")).toBeVisible();
+ await dialog.getByRole("button",{name:"Next · Psychology"}).click();
+ await expect(dialog.getByText("STEP 3 OF 3 · PSYCHOLOGY")).toBeVisible();
  const review=dialog.locator(".ppw-guide-staff-review");
  await expect(review).toContainText("Derek James");
  await expect(review).toContainText("Dr Singh");
@@ -369,7 +367,6 @@ test("390px: match and physical angle share show workload advice and are saved t
  await page.getByRole("button",{name:"+ Add match"}).click();
  const match=page.getByRole("dialog",{name:"Edit match"});
  await expect(page.locator(".ppw-save .ppw-primary")).toBeDisabled();
- await match.getByRole("button",{name:"Continue · Select wrestlers"}).click();
  await match.getByRole("button",{name:"Choose wrestler"}).first().click();
  let picker=page.getByRole("dialog",{name:"Choose wrestler"});
  await openDisclosure(picker,".ppw-booking-picker-filters");
@@ -378,9 +375,10 @@ test("390px: match and physical angle share show workload advice and are saved t
  await expect(picker.locator(".ppw-picker-side-tab[aria-pressed=true]"))
   .toContainText("Side B");
  await picker.locator(".ppw-wrestler-card").first().click();
- await match.getByRole("button",{name:"Next · Script outcome"}).click();
+ await match.getByRole("button",{name:"Next · Creative"}).click();
  await expect(match.locator(".ppw-guide-contract-alert")).toHaveCount(0);
- await match.getByRole("button",{name:"Next · Staff briefing"}).click();
+ await match.locator(".ppw-winner-choice").first().click();
+ await match.getByRole("button",{name:"Next · Psychology"}).click();
  await expect(match.locator(".ppw-guide-staff-review"))
   .toContainText("Místico's contract protects");
  await match.getByRole("button",{name:"Complete match"}).click();
@@ -422,7 +420,7 @@ test("390px: match and physical angle share show workload advice and are saved t
  // Reopen its original slot rather than building a second advisory surface.
  await page.getByRole("button",{name:/Edit match in slot 1/}).click();
  const reopened=page.getByRole("dialog",{name:"Edit match"});
- // Completed wizards retain their Review step on reopening.
+ await reopened.getByRole("button",{name:/3\s*Psychology/}).click();
  await expect(reopened.locator(".ppw-guide-staff-review"))
   .toContainText("Multiple physical bookings on this show");
  await expect(reopened.locator(".ppw-guide-staff-review"))
@@ -443,26 +441,27 @@ test("390px: referee changes dangerous match rules only on request; Road Agent t
  await goToCard(page);
  await page.getByRole("button",{name:"+ Add match"}).click();
  const dialog=page.getByRole("dialog",{name:"Edit match"});
- await dialog.getByRole("button",{name:"Ladder Match"}).click();
- await dialog.getByRole("button",{name:"Continue · Select wrestlers"}).click();
+ await dialog.getByRole("button",{name:/^Stipulation ·/}).click();
+ await page.getByRole("dialog",{name:"Stipulation",exact:true}).getByRole("button",{name:"Ladder Match"}).click();
  await dialog.getByRole("button",{name:"Choose wrestler"}).first().click();
  const picker=page.getByRole("dialog",{name:"Choose wrestler"});
  await openDisclosure(picker,".ppw-booking-picker-filters");
  await picker.getByRole("button",{name:"Heel",exact:true}).click();
  await picker.locator(".ppw-wrestler-card").first().click();
  await picker.locator(".ppw-wrestler-card").first().click();
- await dialog.getByRole("button",{name:"Next · Script outcome"}).click();
- await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+ await dialog.getByRole("button",{name:"Next · Creative"}).click();
+ await dialog.locator(".ppw-winner-choice").first().click();
+ await dialog.getByRole("button",{name:"Next · Psychology"}).click();
  const choice=dialog.locator(".ppw-booking-choice-panel");
  await expect(choice).toContainText("Mark Reid");
  await expect(choice).toContainText("Reconsider the stipulation");
  await expect(dialog.locator(".ppw-guide-booking-summary")).toContainText("18 min");
  await choice.getByRole("button",{name:"Use standard rules"}).click();
  await expect(choice).toHaveCount(0);
- await dialog.getByRole("button",{name:"← Revise script"}).click();
- await dialog.getByLabel("Minutes").fill("35");
- await dialog.getByLabel("Minutes").press("Tab");
- await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
+ await dialog.getByRole("button",{name:"← Creative"}).click();
+ await dialog.getByLabel("Duration (minutes)").fill("35");
+ await dialog.getByLabel("Duration (minutes)").press("Tab");
+ await dialog.getByRole("button",{name:"Next · Psychology"}).click();
  await expect(choice).toContainText("Derek James");
  await expect(choice).toContainText("Samoa Joe");
  await expect(choice).toContainText("35 minutes");
@@ -575,10 +574,11 @@ test("320px tournament fixture starts a guided final with named wrestlers and no
  await expect(page.locator(".ppw-tournament-booking-row")).toHaveCount(0);
  await fixture.getByRole("button",{name:"Book bout"}).click();
  const wizard=page.getByRole("dialog",{name:"Edit match"});
- await expect(wizard.getByText("STEP 3 OF 4 · SCRIPT")).toBeVisible();
+ await expect(wizard.getByText("STEP 2 OF 3 · CREATIVE")).toBeVisible();
  await expect(wizard).toContainText("Samoa Joe");
  await expect(wizard).toContainText("Místico");
- await wizard.getByRole("button",{name:"Next · Staff briefing"}).click();
+ await wizard.locator(".ppw-winner-choice").first().click();
+ await wizard.getByRole("button",{name:"Next · Psychology"}).click();
  await expect(wizard.locator(".ppw-guide-booking-summary")).toContainText("Samoa Joe");
  await wizard.getByRole("button",{name:"Complete match"}).click();
  await expect(page.locator(".ppw-card-matchup")).toContainText("Samoa Joe");

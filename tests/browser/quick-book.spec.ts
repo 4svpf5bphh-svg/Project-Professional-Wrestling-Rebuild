@@ -56,8 +56,7 @@ test("Quick singles and Advanced booking keep the same cast and scripted finish"
  await editor.getByRole("button",{name:"Finish · Clean Pin"}).click();
  await page.getByRole("dialog",{name:"Finish",exact:true}).getByRole("button",{name:"Submission"}).click();
  await editor.getByRole("button",{name:"Advanced booking"}).click();
- await expect(editor.getByText("STEP 1 OF 4 · SETUP")).toBeVisible();
- await editor.getByRole("button",{name:"Continue · Select wrestlers"}).click();
+ await expect(editor.getByText("STEP 1 OF 3 · PARTICIPANTS")).toBeVisible();
  await expect(editor.locator(".ppw-side").filter({hasText:"Alice"})).toHaveCount(1);
  await expect(editor.locator(".ppw-side").filter({hasText:"Bea"})).toHaveCount(1);
  await editor.getByRole("button",{name:"Quick singles",exact:true}).click();
@@ -123,25 +122,27 @@ test("Quick Book completes a team match and a tag-team turn using the ordinary s
  await expect(page.getByRole("button",{name:"+ Add angle"})).toHaveCount(1);
  await page.getByRole("button",{name:"+ Add match"}).click();
  let dialog=page.getByRole("dialog",{name:"Edit match"});
- await expect(dialog.getByText("STEP 1 OF 4 · SETUP")).toBeVisible();
- await dialog.getByRole("button",{name:"Tag · 2v2"}).click();
- await dialog.getByRole("button",{name:"Continue · Select wrestlers"}).click();
- await expect(dialog.getByText("STEP 2 OF 4 · CAST")).toBeVisible();
- await dialog.getByLabel("Choose tag team").first().selectOption("pair-a");
- await dialog.getByLabel("Choose tag team").nth(1).selectOption("pair-b");
- await dialog.getByRole("button",{name:"Next · Script outcome"}).click();
+ await expect(dialog.getByText("STEP 1 OF 3 · PARTICIPANTS")).toBeVisible();
+ await dialog.getByRole("button",{name:/^Match format ·/}).click();
+ await page.getByRole("dialog",{name:"Match format",exact:true}).getByRole("button",{name:"Tag · 2v2"}).click();
+ await dialog.getByRole("button",{name:/^Choose tag team ·/}).first().click();
+ await page.getByRole("dialog",{name:"Choose tag team",exact:true}).getByRole("button",{name:"The Rivals"}).click();
+ await dialog.getByRole("button",{name:/^Choose tag team ·/}).nth(1).click();
+ await page.getByRole("dialog",{name:"Choose tag team",exact:true}).getByRole("button",{name:"Machine Guns"}).click();
+ await dialog.getByRole("button",{name:"Next · Creative"}).click();
+ await expect(dialog.getByText("STEP 2 OF 3 · CREATIVE")).toBeVisible();
  await expect(dialog.getByLabel("Stipulation")).toHaveCount(0);
  await expect(dialog.locator(".ppw-winner-choice")).toHaveCount(2);
  await dialog.locator(".ppw-winner-choice").nth(1).click();
- await dialog.getByLabel("Minutes").fill("22");
- await dialog.getByLabel("Minutes").press("Tab");
+ await dialog.getByLabel("Duration (minutes)").fill("22");
+ await dialog.getByLabel("Duration (minutes)").press("Tab");
  await expect(dialog.locator(".ppw-guide-direction-tile")).toHaveCount(8);
  await dialog.getByRole("button",{name:"Epic",exact:true}).click();
  await expect(dialog.getByRole("button",{name:"Epic",exact:true}))
   .toHaveAttribute("aria-pressed","true");
  await expect(dialog.getByLabel("Intent")).toHaveCount(0);
- await dialog.getByRole("button",{name:"Next · Staff briefing"}).click();
- await expect(dialog.getByText("STEP 4 OF 4 · REVIEW")).toBeVisible();
+ await dialog.getByRole("button",{name:"Next · Psychology"}).click();
+ await expect(dialog.getByText("STEP 3 OF 3 · PSYCHOLOGY")).toBeVisible();
  await dialog.getByRole("button",{name:"Complete match"}).click();
 
  await page.getByRole("button",{name:"+ Add angle"}).click();
@@ -162,10 +163,10 @@ test("Quick Book completes a team match and a tag-team turn using the ordinary s
  await page.reload();
  await expect(page.locator(".ppw-card-lineup").filter({hasText:"Samoa Joe"}).first())
   .toBeVisible();
- // Saved cards reopen in the same editor, without switching booking modes.
+ // Saved cards reopen cleanly in the 3-step guided match editor.
  await page.locator(".ppw-card-bar .ppw-expand").nth(1).click();
  dialog=page.getByRole("dialog",{name:"Edit match"});
- await expect(dialog.getByText("STEP 3 OF 4 · SCRIPT")).toBeVisible();
+ await expect(dialog.getByText("STEP 1 OF 3 · PARTICIPANTS")).toBeVisible();
  await expect(dialog.getByRole("group",{name:"Booking approach"})).toHaveCount(0);
 });
 

@@ -238,7 +238,8 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    await page.locator("[data-ppw-upcoming-show='The Lottery']").first().click();
    await page.getByRole("button",{name:/^Edit match in slot 1/}).click();
    const editor=page.getByRole("dialog",{name:"Edit match"});
-   await editor.getByText("Match psychology",{exact:true}).click();
+   await editor.getByRole("button",{name:/3\s*Psychology/}).click();
+   await expect(editor.getByRole("button",{name:/^Pacing ·/})).toBeVisible();
    await editor.getByRole("button",{name:/^Pacing ·/}).click();
    await page.getByRole("dialog",{name:"Pacing",exact:true}).getByRole("button",{name:"Slow-Burn",exact:true}).click();
    await editor.getByRole("button",{name:/^Directive ·/}).click();
@@ -247,7 +248,6 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    await page.getByRole("dialog",{name:"After the bell",exact:true}).getByRole("button",{name:"Respect / handshake · 1 min",exact:true}).click();
    await expect(editor.locator(".ppw-psychology-choice select")).toHaveCount(0);
    await capture("advanced-psychology",".ppw-booking-psychology");
-   await editor.getByRole("button",{name:"Save changes",exact:true}).click();
    await editor.getByRole("button",{name:"Complete match",exact:true}).click();
    await page.getByRole("button",{name:"Save changes",exact:true}).click();
    await expect(page.getByRole("button",{name:"Confirm show",exact:true})).toBeEnabled();
