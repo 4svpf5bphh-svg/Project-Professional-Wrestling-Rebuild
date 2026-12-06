@@ -1131,3 +1131,8 @@ MPR2 PR #174 released at 9fe6b9e4ccafdec4de4152cae4e8423e2b00ade2; production dp
 
 - The first exact candidate `ac4e8716f1206da707dcf323f19c33c87e8773b4` passed WebKit, 509 Chromium cases, and signed multiplayer and cosmetic verification. The signed Legend fixture failed on its intended tap fallback because it certified before confirming the Vault had painted the locked tile. Local trace captured the first attempt immediately before the fixture reloaded.
 - The test now checks the locked Malenko entry before certification and arms the rejection first. It passed locally with the hosted motion default. The application and approval assets are unchanged. [Exact-head checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/179/checks)
+
+
+## 2026-12-06 — MPR4 release and MPR5 planning checkpoint
+- MPR4 release cd0c06242872953c12acd794b674c8f344f36e9e, PR #179, identical source tree to verified candidate 2f8eaff6ed9c01d926eef1ab14c79d3f14ddb046. Run 47671564785 passed 240 integrated and 11 WebKit steps, optional three-year skipped. Vercel READY and production alias assigned; no error/fatal logs in sampled 30-minute window. Rollback retained; physical iPhone check outstanding. No migrations, production data changes or cron.
+- Owner authorised MPR5 for Antigravity. Issue #180, multiplayer-readiness/mpr5-living-world. Updated active checklist/roadmap/start/AGENTS/CURRENT, retained optional RTK rules. Documentation-only checkpoint, no new MPR5 tests or runtime changes. Next: A public rival Results, then news/disclosure/navigation, integrated D. Single writer; no MPR6 or production authority.

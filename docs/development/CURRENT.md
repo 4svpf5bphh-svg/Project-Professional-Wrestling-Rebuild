@@ -1,3 +1,11 @@
+# Current PPW development state — MPR5
+
+## 2026-12-06 — MPR5 assignment authorised
+MPR4 PR #179 merged at cd0c06242872953c12acd794b674c8f344f36e9e; exact tested candidate 2f8eaff6ed9c01d926eef1ab14c79d3f14ddb046 passed 251 mandatory hosted steps in run 47671564785 (optional three-year replay skipped). Vercel production dpl_B9g1TWKfvdABJNxjGWaPF8WkUq5v READY, production alias assigned, no error/fatal logs returned for sampled 30-minute window. No migrations or cron; rollback backup/pre-mpr4-release-20261206 retained. Physical iPhone checks remain owner-side; WebKit frames not independently reviewed. Legend playback attempt may repeat across devices before server acknowledgment.
+
+Active branch `multiplayer-readiness/mpr5-living-world`, Issue #180. [MPR5 checklist](MPR5-LIVING-WORLD.md), [start/resume](CODEX-START.md). Planning only; no MPR5 implementation or tests yet. Next: trace existing public/private Results and complete A–D. Use git ls-remote --heads origin multiplayer-readiness/mpr5-living-world to resolve exact remote head. Antigravity/Codex single writer. No MPR6 or production authority.
+
+## Prior records
 # Current PPW development state — MPR4
 
 ## 2026-12-06 — Hosted Legend fixture correction
