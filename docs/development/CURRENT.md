@@ -1,3 +1,11 @@
+# Current PPW development state — MPR4
+
+## 2026-12-06 — MPR4 assignment authorised
+MPR3 PR #176 merged at a1a7b13cb21fbf3c85d3f4ce1c9dde530a621523; accepted candidate ac71cb5f530a294a47256e1e8403ce53d2a84a8d passed 240 mandatory checks (run 47657533110; optional three-year replay skipped). Production dpl_5jvt6kQGAH6kqyVKPP9EgniYuVmx READY; runtime requests observed on production alias. Three pg SSL-mode dependency warnings in sampled 30 minutes, no application exception in those records. Rollback branch backup/pre-mpr3-release-20261206 retained. Physical iPhone review pending. No new production actions.
+
+Active branch `multiplayer-readiness/mpr4-broadcast`, Issue #178. Planning only: [MPR4 checklist](MPR4-BROADCAST.md), [start/resume](CODEX-START.md), optional [RTK guidance](RTK-TRIAL.md) from draft PR #177 (not merged to main). No implementation or new application tests yet. Next: begin A, reproduce word splitting and inventory existing 12 intros, then complete A–D. Resolve exact current remote head with git ls-remote --heads origin multiplayer-readiness/mpr4-broadcast; one writer. No MPR5/6 or production authority.
+
+## Prior records
 # Current PPW development state — MPR3
 
 
