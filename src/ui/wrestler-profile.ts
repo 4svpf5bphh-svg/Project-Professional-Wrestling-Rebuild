@@ -14,6 +14,7 @@ import {wrestlerManagementStatus} from "./wrestler-management-status.js";
 import {remainingRosterExposure} from "../domain/remaining-contract-exposure.js";
 import {compactFanEstimate,estimateWrestlerFans} from "../domain/fan-following.js";
 import {createChoiceDialog} from "./choice-dialog.js";
+import {backToTop} from "./back-to-top.js";
 type View=Awaited<ReturnType<typeof readWrestlerProfile>>;
 type Save=Awaited<ReturnType<typeof editWrestlerRepertoire>>;
 export interface WrestlerProfilePort{
@@ -871,6 +872,15 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    if(drilldown.open){if(!career&&!careerLoading)void loadCareer();else paintCareer();}
   });
   sections("CAREER",drilldown);
+  const dossierTop=backToTop(hero.querySelector<HTMLElement>("h1")??hero,overlay?root:undefined);
+  const updateDossierTop=()=>{
+   dossierTop.hidden=activeTab==="CONTRACT"&&view!.contracts.length<2;
+  };
+  for(const sw of switches){
+   sw.button.addEventListener("click",updateDossierTop);
+  }
+  updateDossierTop();
+  root.append(dossierTop);
  }
  void load();return {reload:load};
 }

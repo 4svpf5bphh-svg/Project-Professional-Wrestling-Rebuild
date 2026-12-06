@@ -834,6 +834,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    const call=createCardClient(scope);
    mountNotifications(view,{
     initial:currentSession.overview,load:()=>call("overview"),
+    scope:scope.playerId?{worldId:scope.worldId,playerId:scope.playerId}:undefined,
     dismiss:ids=>ids.length===1?call("dismissAttention",{attentionId:ids[0]}):
      call("dismissAttentionBatch",{attentionIds:ids}),
     open:openSection,back,onOverview:updated=>{

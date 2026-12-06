@@ -268,12 +268,24 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    "Return preview for "+cast,
    s.show_name+" aired a video package looking ahead to the return of "+cast+".","ANGLE");
  }
- for(const s of [...bouts].filter(x=>x.actual_finish==="FOREIGN_OBJECT"||
+ const matchPool=[...bouts].filter(x=>x.actual_finish==="FOREIGN_OBJECT"||
   x.actual_finish==="DISQUALIFICATION"||x.rating_stars!==null&&Number(x.rating_stars)>=4||
   Number(x.match_crowd)>=72&&(x.audience_reason==="UNDERDOG"||!!x.audience_performer))
   .sort((a,b)=>Number(["FOREIGN_OBJECT","DISQUALIFICATION"].includes(b.actual_finish??""))-
    Number(["FOREIGN_OBJECT","DISQUALIFICATION"].includes(a.actual_finish??""))||
-   Number(b.rating_stars)-Number(a.rating_stars)||byId(a,b)).slice(0,4)){
+   Number(Number(b.rating_stars)===5)-Number(Number(a.rating_stars)===5)||
+   Number(b.rating_stars)-Number(a.rating_stars)||byId(a,b));
+ const routineMatchPromotions=new Set<string>();
+ const selectedBouts:Bout[]=[];
+ for(const s of matchPool){
+  if(selectedBouts.length>=4)break;
+  const special=s.actual_finish==="FOREIGN_OBJECT"||s.actual_finish==="DISQUALIFICATION"||
+   Number(s.rating_stars)===5||Boolean(s.replay_moment);
+  if(!special&&routineMatchPromotions.has(s.promotion_id))continue;
+  if(!special)routineMatchPromotions.add(s.promotion_id);
+  selectedBouts.push(s);
+ }
+ for(const s of selectedBouts){
   const sides=matchNewsSides(s,names);
   if(sides.length<2)continue;
   const opposition=sides.map(side=>side.names.join(" & ")).join(" vs ");

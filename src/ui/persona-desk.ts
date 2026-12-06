@@ -1,4 +1,5 @@
 import {wrestlerInitials} from "./wrestler-card.js";
+import {backToTop} from "./back-to-top.js";
 import type {readBackstagePromiseBook,PromiseBookView,PromiseBookCursor} from "../db/backstage-promise-book.js";
 /** The wrestler owns their character. Edits are proposals, not overrides.
  * Compact phone-like conversation shows the actual wrestler's response.
@@ -193,6 +194,7 @@ export function mountPersonaDesk(root:HTMLElement,
   }));
   const people=[...wrestlers,...staff].sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
   const more=button("Show more people",()=>{peopleLimit+=24;draw();});
+  const peopleTop=backToTop(root.querySelector<HTMLElement>(".ppw-persona-header h1")??root);
   function draw(){
    const query=peopleSearch.trim().toLocaleLowerCase();
    const results=people.filter(contact=>(peopleKind==="ALL"||contact.kind===peopleKind)&&
@@ -212,6 +214,7 @@ export function mountPersonaDesk(root:HTMLElement,
     Math.min(peopleLimit,results.length)+" of "+results.length+(results.length===1?" person":" people"):
     people.length?"No people match your search.":"No contracted wrestlers or employed staff yet.";
    more.hidden=results.length<=peopleLimit;
+   peopleTop.hidden=Math.min(peopleLimit,results.length)<6;
   }
   for(const [kind,label] of [["ALL","All"],["ROSTER","Roster"],["STAFF","Staff"]] as const){
    const filter=button(label,()=>{
@@ -224,7 +227,7 @@ export function mountPersonaDesk(root:HTMLElement,
    filters.append(filter);
   }
   search.oninput=()=>{peopleSearch=search.value;peopleLimit=24;draw();};
-  draw();directory.append(searchRow,filters,status,list,more);root.append(directory);
+  draw();directory.append(searchRow,filters,status,list,more,peopleTop);root.append(directory);
  }
  function withInboxWorldMessages(next:View,id?:string):View{
   if(!id){
@@ -672,6 +675,7 @@ export function mountPersonaDesk(root:HTMLElement,
    }
    const cursor=promiseBook?.next;
    if(cursor)section.append(button("Load more",()=>void loadPromises(promiseView,cursor),promiseBusy));
+   if((promiseBook?.entries.length??0)>=5)section.append(backToTop(head.querySelector<HTMLElement>("h1")??head));
    root.append(section);return;
   }
   if(pane==="WORLD_THREAD"){
@@ -1153,6 +1157,7 @@ export function mountPersonaDesk(root:HTMLElement,
    entries.append(...prioritised);
    const empty=el("p","ppw-muted",count?
     "No matching conversations.":"No messages yet. Find wrestlers and staff in People.");
+   const inboxTop=backToTop(head.querySelector<HTMLElement>("h1")??head);
    const updateSearch=()=>{
     const phrase=inboxSearch.trim().toLowerCase();
     let visible=0;
@@ -1163,10 +1168,11 @@ export function mountPersonaDesk(root:HTMLElement,
      if(match)visible++;
     }
     empty.hidden=visible>0;
+    inboxTop.hidden=visible<5;
    };
    searchInput.oninput=()=>{inboxSearch=searchInput.value;updateSearch();};
    updateSearch();
-   inbox.append(entries,empty);
+   inbox.append(entries,empty,inboxTop);
    root.append(inbox);return;
   }
   if(!view.personId){
@@ -1648,6 +1654,8 @@ export function mountPersonaDesk(root:HTMLElement,
   }
   if(answer){const reply=el("div","ppw-persona-bubble ppw-persona-in",answer);
    reply.setAttribute("role","status");chat.append(reply);}
+  if(chat.querySelectorAll(".ppw-persona-bubble, .ppw-backstage-chapter").length>=4)
+   chat.append(backToTop(chatHead,chat));
   root.append(chat);
   requestAnimationFrame(()=>{
    if(!root.contains(chat))return;

@@ -21,3 +21,5 @@ import "../../../src/ui/programme-desk.css";
 import "../../../src/ui/results-archive.css";
 import "../../../src/ui/card-editor.css";
 import "../../../src/ui/talent-filter-controls.css";
+import "../../../src/ui/back-to-top.css";
+

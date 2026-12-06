@@ -23,7 +23,8 @@ import type {readWorldHeritage,WorldMomentCursor} from "../db/world-honours.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {certifiedCareerMoment} from "../domain/certified-career-moments.js";
 import {HOT_TAG_NAME,HOT_TAG_TAGLINE,projectHotTagBroadcasterPost,dirtSheetByline} from "../domain/hot-tag-news.js";
-import {weeklyHotTagThread,weeklyEditorialAnchors,weeklyStoryPriority,weeklyDisplayHeadline} from "../domain/weekly-world-editorial.js";
+import {weeklyHotTagThread,weeklyEditorialAnchors,weeklyStoryPriority,weeklyHeadlinePriority,weeklyDisplayHeadline} from "../domain/weekly-world-editorial.js";
+import {backToTop} from "./back-to-top.js";
 import {projectHotTagNewsWrestlerPost} from "../domain/hot-tag-wrestler-voice.js";
 import {drawLegendsVault,type LegendsVaultView,type LegendsVaultPreferences} from "./legends-vault.js";
 import {createWrestlerCard} from "./wrestler-card.js";
@@ -149,6 +150,42 @@ function arrangeNewsEditions(
  // post-show remarks. Keep that heading after dividing stories by week.
  const appendIssue=(target:HTMLElement,items:readonly HTMLElement[])=>{
   let dispatchLabelled=false;
+  if(official){
+   const topBlocks=items.filter(item=>
+    item.classList.contains("ppw-news-features")||item.classList.contains("ppw-news-unopened"));
+   const articles=items.filter(item=>
+    item.classList.contains("ppw-news-story")&&
+    !item.classList.contains("ppw-news-voice")&&
+    !item.classList.contains("ppw-news-unopened"));
+   const voices=items.filter(item=>item.classList.contains("ppw-news-voice"));
+   const digests=items.filter(item=>item.classList.contains("ppw-news-digest"));
+   const other=items.filter(item=>
+    !topBlocks.includes(item)&&!articles.includes(item)&&!voices.includes(item)&&!digests.includes(item));
+   articles.sort((a,b)=>
+    (Number(b.dataset.newsPriority??0)-Number(a.dataset.newsPriority??0))||
+    (a.dataset.newsKey??"").localeCompare(b.dataset.newsKey??""));
+   const topArticle=articles[0];
+   if(topArticle){
+    let archiveLink:HTMLElement|null=null;
+    for(const article of articles){
+     const existing=article.querySelector<HTMLElement>(":scope > .ppw-v22-news-archive");
+     if(existing&&article!==topArticle)archiveLink=existing;
+     article.classList.toggle("ppw-news-lead",article===topArticle);
+    }
+    if(archiveLink)topArticle.append(archiveLink);
+   }
+   for(const item of [...topBlocks,...articles,...other])target.append(item);
+   for(const item of voices){
+    if(!dispatchLabelled){
+     target.append(el("span","ppw-news-voices-heading",
+      "THE PROMOTION / POST-SHOW DISPATCHES"));
+     dispatchLabelled=true;
+    }
+    target.append(item);
+   }
+   for(const item of digests)target.append(item);
+   return;
+  }
   const lead=items.find(item=>item.classList.contains("ppw-news-lead"));
   if(lead)target.append(lead);
   for(const item of items){
@@ -644,6 +681,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      const brand=promotionBrand(p.name);
      const crest=el("span","ppw-industry-company-crest",brand.mark);
      crest.setAttribute("aria-hidden","true");
+     if(brand.mark.length>4)crest.dataset.longMark="true";
      if(fictionalPromotionLogoSources[brand.key]){
       const logo=createPromotionLogo(brand.key,90);
       if(logo){logo.loading="eager";
@@ -685,9 +723,14 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       detail.append(el("h3","","Recent published events"));
       for(const show of appearances){
        const row=el("div","ppw-industry-company-show");
-       row.append(el("strong","",show.showName),el("small","",
-        "Y"+show.year+" W"+show.week+
-        (ownUnopened(show.promotionId,show.showId)?" · Results available":" · Crowd "+Math.round(show.crowdResponse)+"/100")));
+       const unopened=ownUnopened(show.promotionId,show.showId);
+       const metric=unopened?" · Results available":
+        show.bookingClass==="PREMIUM"
+         ?" · "+(typeof show.ppvBuys==="number"
+          ?show.ppvBuys.toLocaleString("en-GB")+(show.ppvBuys===1?" PPV buy":" PPV buys")
+          :"PPV buys unavailable")
+         :" · Crowd "+Math.round(show.crowdResponse)+"/100";
+       row.append(el("strong","",show.showName),el("small","","Y"+show.year+" W"+show.week+metric));
        if(show.isYours&&port.openOwnResults)row.append(btn("Open Results",
         ()=>port.openOwnResults?.(show.showId)));
        else if((show.humanManaged||show.publicResults)&&port.publicResults)row.append(btn("Read Results",
@@ -713,11 +756,13 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     }
     if(!visible.length)list.append(el("p","ppw-industry-empty",
      "No companies match. Clear the search or choose another tier."));
+    standingsTop.hidden=visible.length<5;
    };
+   const standingsTop=backToTop(head);
    query.oninput=()=>{search=query.value;drawCompanies();};
    
    sortSelect.onchange=()=>{sort=sortSelect.value as IndustryOrder;drawCompanies();};
-   drawCompanies();root.append(section);
+   drawCompanies();section.append(standingsTop);root.append(section);
     const network=el("section","ppw-v22-media-network");network.append(el("h2","","The PPW media network"));
     for(const [kind,href,label,subtitle] of [["dirt","#/news/dirt","Dirt Sheets","Rumours"]] as const){
      const link=el("a","ppw-v22-media-link") as HTMLAnchorElement;link.href=href;link.dataset.desk=kind;
@@ -726,6 +771,8 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     }root.append(network);
    }else if(active==="HERITAGE"){
    const section=el("section","ppw-industry-list ppw-heritage");
+   const historyTopTarget=root.querySelector<HTMLElement>(".hi-hero h1, .hi-hero")??root;
+   let heritageCount=0;
    const latestYear=Math.max(0,...(heritageTab==="HALL"?heritage?.hall??[]:heritage?.honours??[]).map(entry=>entry.year));
    const chosenYear=heritageYears[heritageTab]??(latestYear||view.year);
    const ceremony=el("section","hi-ceremony");
@@ -758,7 +805,9 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     emblem.classList.add("hi-sr");section.append(emblem);
     if(heritage&&!heritage.honours.some(x=>x.year===chosenYear))section.append(el("div","ppw-heritage-empty-spotlight",
      "The stage is set. The first annual honours will be announced after 52 weeks of verified wrestling."));
-    for(const [index,award] of (heritage?.honours??[]).filter(x=>x.year===chosenYear).entries()){
+    const yearHonours=(heritage?.honours??[]).filter(x=>x.year===chosenYear);
+    heritageCount=yearHonours.length;
+    for(const [index,award] of yearHonours.entries()){
      const card=el("article","ppw-heritage-honour");
      card.dataset.award=award.category.toLowerCase();
      const copy=el("div","hi-award-copy");copy.append(el("span","ppw-news-desk",labels[award.category]??award.category),el("strong","ppw-heritage-honour-name",award.name));card.append(el("span","hi-award-star","✦"),copy,el("span","hi-award-no",String(index+1).padStart(2,"0")));
@@ -786,7 +835,9 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      if(film){film.classList.add("hi-ceremony-film");section.append(film);}
     }
     section.append(ceremony);
-    for(const member of (heritage?.hall??[]).filter(x=>x.year===chosenYear)){
+    const hallMembers=(heritage?.hall??[]).filter(x=>x.year===chosenYear);
+    heritageCount=hallMembers.length;
+    for(const member of hallMembers){
      const card=el("article","ppw-heritage-inductee");
      card.append(el("span","ppw-hall-induction-mark","✦"));
      const portrait=createWrestlerPortrait(member.name,96,member.personId);
@@ -811,6 +862,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     const vault=momentFilter==="CLASSIC"&&!!port.olderMoments;
     const visible=(vault?classicMoments:[...(heritage?.moments??[]),...olderMoments])
      .filter(x=>momentFilter==="ALL"||x.kind===momentFilter);
+    heritageCount=visible.length;
     if((vault?classicLoaded:!!heritage)&&!visible.length)section.append(el("p","ppw-industry-empty",
      vault?"No World classic has entered the vault yet.":"No moments in this part of the archive."));
     for(const moment of visible){
@@ -833,9 +885,12 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     if(!vault&&moreMoments&&!olderBusy)section.append(btn("Load older World Moments",
      ()=>void loadOlderMoments()));
    }
+   if(heritageCount>=4)section.append(backToTop(historyTopTarget));
    root.append(section);
   }else if(active==="RECORDS"){
    const section=el("section","ppw-industry-list ppw-industry-record-book");
+   const recordsTopTarget=root.querySelector<HTMLElement>(".hi-hero h1, .hi-hero")??root;
+   let recordsCount=0;
    section.append(el("h2","hi-sr","The Record Books"));
    const controls=el("div","hi-archive-controls");
    controls.setAttribute("role","group");controls.setAttribute("aria-label","Record filters");
@@ -868,6 +923,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      return main||b.wins-a.wins||b.matches-a.matches||
       a.name.localeCompare(b.name)||a.personId.localeCompare(b.personId);
     });
+    recordsCount=ordered.length;
     for(const [i,w] of ordered.entries()){
      const item=el("article","ppw-industry-record-row ppw-promotion-record-row");
      if(i===0)item.classList.add("ppw-record-leader");
@@ -895,6 +951,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     if(rankingError)section.append(el("p","ppw-alert ppw-error",rankingError),
      btn("Retry",()=>void loadRankings()));
     const leaders=(rankings?.leaders??[]).filter(r=>r.division===division);
+    recordsCount=leaders.length;
     if(rankings&&!leaders.length)section.append(el("p","ppw-industry-empty",
      "No rated, completed matches in this division's recent window yet."));
     for(const wrestler of leaders){
@@ -928,6 +985,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     if(careerError)section.append(el("p","ppw-alert ppw-error",careerError));
     if(careerResults&&!careerResults.people.length)
      section.append(el("p","ppw-industry-empty","No wrestlers found with that name."));
+    recordsCount=careerResults?.people.length??0;
     for(const wrestler of careerResults?.people??[]){
      const item=el("article","ppw-industry-record-row ppw-industry-career-row");
      const identity=el("div","ppw-industry-rank-details");
@@ -942,6 +1000,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     if(careerResults?.hasMore)section.append(el("p","ppw-industry-muted",
      "Showing the first 20 matches. Refine your search for more."));
    }
+   if(recordsCount>=5)section.append(backToTop(recordsTopTarget));
    root.append(section);
   }else if(active==="OFFICIAL"||active==="DIRT"||active==="HOT"){
    const section=el("section","ppw-industry-list ppw-news");
@@ -1073,15 +1132,23 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     section.append(el("p","ppw-industry-empty",official?
      "No major certified headlines yet. The next completed World week will publish its highlights.":
      "No new rumours from the locker room this week. The next World Lock may give the wrestling press something to argue about."));
+   const breakthroughPeople=new Set<string>();
    const editions=new Map<string,typeof published>();
-   for(const story of published){const key=story.year+":"+story.week;const items=editions.get(key)??[];items.push(story);editions.set(key,items);}
+   for(const story of published){
+    if(official&&story.id.startsWith("breakthrough:"))
+     breakthroughPeople.add(story.year+":"+story.week+":"+story.id.slice("breakthrough:".length));
+    const key=story.year+":"+story.week;const items=editions.get(key)??[];items.push(story);editions.set(key,items);
+   }
    const recentFallback:string[][]=[];
    for(const stories of [...editions.values()].reverse()){
     const fallbackThisEdition:string[]=[];
     const usedFanText=new Set<string>();
     const features=weeklyEditorialAnchors(stories,edition?.awards??[]);
     const featureIds=new Set(features.map(a=>a.story.id));
-    const isFeatured=(s:typeof stories[number])=>hot||!official||featureIds.has(s.id);
+    const majorIds=new Set(stories.filter(s=>official&&weeklyStoryPriority(s)>=94)
+     .sort((a,b)=>weeklyStoryPriority(b)-weeklyStoryPriority(a)||a.id.localeCompare(b.id))
+     .slice(0,4).map(s=>s.id));
+    const isFeatured=(s:typeof stories[number])=>hot||!official||featureIds.has(s.id)||majorIds.has(s.id);
     const first=features[0]?.story.id;
     const ordered=[...stories].sort((a,b)=>Number(b.id===first)-Number(a.id===first)||Number(isFeatured(b))-Number(isFeatured(a))||weeklyStoryPriority(b)-weeklyStoryPriority(a)||a.id.localeCompare(b.id));
     const lead=ordered[0]?.id;let digest:HTMLElement|null=null;
@@ -1110,7 +1177,10 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      }else{
       item.dataset.newsYear=String(story.year);
       item.dataset.newsWeek=String(story.week);
+      item.dataset.newsPriority=String(weeklyStoryPriority(story));
+      item.dataset.newsKey="story:"+story.id;
       if(story.id.startsWith("press:"))item.classList.add("ppw-news-press");
+      if(story.id.startsWith("breakthrough:"))item.classList.add("ppw-news-story-career");
       item.append(editorialThumbnail(story,hot?"HOT":official?"OFFICIAL":"DIRT"));
       if(story.id===lead)item.classList.add("ppw-news-lead");
       else if(official&&story.promotionId===view.ownPromotionId)item.append(el("span","ppw-news-eyebrow","YOUR PROMOTION"));
@@ -1119,7 +1189,11 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       if(wild)item.classList.add("ppw-news-wild-theory");
       const attribution=!official?el("div","ppw-v22-dirt-attribution"):null;
       attribution?.append(el("div","ppw-dirt-outlet",byline.name),el("span","ppw-dirt-byline",byline.byline+" · INSIDE REPORT"));
-      item.append(el("span","ppw-news-desk",official?(story.sourceKind==="TITLE"?"CHAMPIONSHIP":story.sourceKind==="MATCH"?"MATCH REPORT":story.sourceKind==="ANGLE"?"ANGLE":"BROADCAST"):story.id===lead?"THE RUMOUR MILL":"AROUND THE CIRCUIT"),
+      const officialDesk=story.id.startsWith("breakthrough:")?"CAREER BREAKTHROUGH":
+       story.sourceKind==="TITLE"?"CHAMPIONSHIP":
+       story.sourceKind==="MATCH"?"MATCH REPORT":
+       story.sourceKind==="ANGLE"?"ANGLE":"BROADCAST";
+      item.append(el("span","ppw-news-desk",official?officialDesk:story.id===lead?"THE RUMOUR MILL":"AROUND THE CIRCUIT"),
        ...(!official?[el("span","ppw-v22-rumour",wild?"Unconfirmed gossip":"Unconfirmed report"),el("span","ppw-v22-visually-hidden",wild?"IN-GAME GOSSIP":"IN-GAME RUMOUR")]:[]),
        el("strong","ppw-news-story-title",story.editorial?.headline??weeklyDisplayHeadline(story)),
        el("p","",official?story.summary:commentary??story.summary));
@@ -1131,6 +1205,10 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       if(attribution)item.append(attribution);
       item.append(el("small","ppw-industry-muted",[story.promotionName,story.showName,
        "Year "+story.year,"Week "+story.week].filter(Boolean).join(" · ")));
+      if(official&&story.id.startsWith("breakthrough:")&&port.openWrestler){
+       const personId=story.id.slice("breakthrough:".length);
+       if(personId)item.append(btn("Open wrestler dossier →",()=>port.openWrestler?.(personId)));
+      }
 
      }
     // The same HOT TAG identities used for show-result reactions now have
@@ -1232,16 +1310,34 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      PROMOTION_ENTERED_DORMANCY:s=>(s.promotionName??"A promotion")+" suspends operations",
      PROMOTION_RECOVERED_FROM_DISTRESS:s=>(s.promotionName??"A promotion")+" finds its feet again"
     };
+    const seenHeadlines=new Set<string>();
     for(const story of view.headlines){
+     if(story.kind==="CAREER_BREAKTHROUGH"&&story.personId&&
+      breakthroughPeople.has(story.year+":"+story.week+":"+story.personId))continue;
+     const dedupKey=[story.year,story.week,story.kind,story.personId??story.promotionId??story.id].join(":");
+     if(seenHeadlines.has(dedupKey))continue;
+     seenHeadlines.add(dedupKey);
      const moment=certifiedCareerMoment(story);
-     const item=el("article","ppw-news-story"+(moment?" ppw-news-story-career":""));
+     const isLegend=story.kind==="LEGEND_ARRIVED";
+     const item=el("article","ppw-news-story"+
+      (moment||isLegend?" ppw-news-story-career":"")+
+      (isLegend?" ppw-news-story-legend":""));
      item.dataset.newsYear=String(story.year);
      item.dataset.newsWeek=String(story.week);
-     item.append(el("span","ppw-news-desk",moment?
-      "CAREER NEWS":"INDUSTRY NEWS"),
+     item.dataset.newsPriority=String(weeklyHeadlinePriority(story));
+     item.dataset.newsKey="headline:"+story.kind+":"+story.id;
+     const deskLabel=isLegend?"LEGEND ARRIVAL":
+      story.kind==="CAREER_BREAKTHROUGH"?"CAREER BREAKTHROUGH":
+      moment?"CAREER NEWS":"INDUSTRY NEWS";
+     item.append(el("span","ppw-news-desk",deskLabel),
       el("strong","ppw-news-story-title",moment?.title??
        titles[story.kind]?.(story)??"Industry update"));
-     if(moment)item.append(el("p","",moment.detail));
+     if(isLegend){
+      const rawTier="legendTier" in story&&typeof story.legendTier==="string"?story.legendTier:"";
+      const tierText=rawTier&&rawTier!=="LEGEND"?
+       rawTier[0]+rawTier.slice(1).toLowerCase()+"-tier ":"";
+      item.append(el("p","","A newly discovered "+tierText+"Legend has entered the shared World talent market."));
+     }else if(moment)item.append(el("p","",moment.detail));
      item.prepend(legacyArtwork(story.kind==="WRESTLER_RETIRED"?"news-departure":"news-industry-news",
       story.kind==="WRESTLER_RETIRED"?"Departure illustration":"Industry news illustration",true));
      // Living-career settlement already records MAJOR vs NOTABLE using the
@@ -1260,6 +1356,9 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    }
    if(hot&&edition&&!section.querySelector(".ppw-v22-hot-story"))section.append(el("p","ppw-industry-empty","No published fan reactions in this edition."));
     arrangeNewsEditions(section,edition,view,official);
+   const newsTop=backToTop(masthead);
+   newsTop.hidden=(published.length+(official?view.headlines.length:0)+(official?edition?.awards.length??0:0))<3;
+   section.append(newsTop);
    root.append(section);
   }else{
    const section=el("section","ppw-industry-list");
@@ -1275,15 +1374,27 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      if(group!==previousGroup){const title=el("div","ppw-v22-world-section ppw-v22-broadcast-group");title.append(el("h3","","Week "+show.week),el("small","",show.bookingClass==="PREMIUM"?"Premium event":"Regular broadcasts"));section.append(title);broadcastList=el("div","ppw-v22-broadcast-list");section.append(broadcastList);previousGroup=group;}
      const card=el("article","ppw-industry-broadcast");card.dataset.bookingClass=show.bookingClass.toLowerCase();
      const brand=promotionBrand(show.promotionName);const crest=el("span","ppw-industry-company-crest",brand.mark);crest.setAttribute("aria-hidden","true");
+     if(brand.mark.length>4)crest.dataset.longMark="true";
      if(fictionalPromotionLogoSources[brand.key]){const logo=createPromotionLogo(brand.key,90);if(logo){logo.loading="eager";logo.onload=()=>{crest.replaceChildren(logo);crest.classList.add("ppw-industry-company-crest-img");};crest.append(logo);}}
      const identity=el("div","ppw-v22-broadcast-identity");
      const unopened=ownUnopened(show.promotionId,show.showId);
-     identity.append(el("strong","",show.showName),el("small","ppw-industry-muted",brand.mark+" · "+(unopened?"Results available":show.bookingClass==="PREMIUM"?"PPV · no TV rating":show.audienceFormat==="TV"&&typeof show.householdRating==="number"?"TV · "+formatTvRating(show.householdRating)+" rating":"Regular · Crowd "+Math.round(show.crowdResponse)+"/100")));
+     const metric=unopened?"Results available":
+      show.bookingClass==="PREMIUM"
+       ?(typeof show.ppvBuys==="number"
+        ?"PPV · "+show.ppvBuys.toLocaleString("en-GB")+(show.ppvBuys===1?" buy":" buys")
+        :"PPV · Buys unavailable")
+       :show.audienceFormat==="TV"&&typeof show.householdRating==="number"
+        ?"TV · "+formatTvRating(show.householdRating)+" rating"
+        :"Regular · Crowd "+Math.round(show.crowdResponse)+"/100";
+     identity.append(el("strong","",show.showName),el("small","ppw-industry-muted",brand.mark+" · "+metric));
      card.append(crest,identity);
     if(show.isYours&&port.openOwnResults){const report=btn("Report",()=>port.openOwnResults?.(show.showId));report.setAttribute("aria-label","Open Results · "+show.showName);card.append(report);}
     else if((show.humanManaged||show.publicResults)&&port.publicResults){const report=btn("Report",()=>void readRivalResult(show.promotionId,show.showId));report.setAttribute("aria-label","Read Results · "+show.showName);card.append(report);}
     broadcastList?.append(card);
    }
+   const broadcastTop=backToTop(head.querySelector("h1")??head);
+   broadcastTop.hidden=broadcasts.length<5;
+   section.append(broadcastTop);
    root.append(section);
   }
  }

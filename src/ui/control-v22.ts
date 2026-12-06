@@ -3,6 +3,8 @@ import "./control-v22.css";
 import {COMMERCIAL_COMPANIES} from "../domain/commercial-offers.js";
 import type {PlayerWorldOverview} from "../db/player-world-overview.js";
 import {removeReadAttention} from "./attention-read-state.js";
+import {publishedPostShowPeriod,readPostShowUpdatesRevealed,writePostShowUpdatesRevealed,
+ type RingsideScope} from "./ringside-progress.js";
 import type {HostSection,HomeAttentionFocus} from "../web/host-navigation.js";
 const el=(tag:string,cls="",label="")=>{const n=document.createElement(tag);n.className=cls;n.textContent=label;return n;};
 const button=(label:string,fn:()=>void,cls="ct-btn")=>{const n=el("button",cls,label) as HTMLButtonElement;n.type="button";n.onclick=fn;return n;};
@@ -16,6 +18,7 @@ type NotificationsPort={
  initial:PlayerWorldOverview;load():Promise<unknown>;dismiss(ids:string[]):Promise<unknown>;
  open(route:HostSection,focus?:HomeAttentionFocus):void;back():void;
  onOverview?(overview:PlayerWorldOverview):void;
+ scope?:RingsideScope;
 };
 function notificationAlerts(overview:PlayerWorldOverview):Alert[]{
  const p=overview.promotion,a=p?.attention;
@@ -94,7 +97,7 @@ export function unreadNotificationCount(overview:PlayerWorldOverview){
 }
 export function mountNotifications(root:HTMLElement,port:NotificationsPort){
  let overview=port.initial,filter="All",busy=false,error="";
- let revealPostShow=false;
+ let revealedPeriodKey:string|null=null;
  let refreshSequence=0;
  async function mark(ids:string[]){
   if(busy||!ids.length)return;
@@ -131,8 +134,18 @@ export function mountNotifications(root:HTMLElement,port:NotificationsPort){
   panel.append(markAll);
   if(error)panel.append(el("p","ct-alert",error));
   const shown=all.filter(x=>filter==="All"||filter==="Unread"&&x.unread>0||x.kind===filter);
+  const postShowPeriod=publishedPostShowPeriod(overview);
+  const periodKey=postShowPeriod?
+   postShowPeriod.publishedYear+":"+postShowPeriod.publishedWeek+":"+
+   postShowPeriod.worldYear+":"+postShowPeriod.worldWeek:null;
+  const revealPostShow=postShowPeriod!==null&&(port.scope?
+   readPostShowUpdatesRevealed(port.scope,postShowPeriod):
+   revealedPeriodKey===periodKey);
   if(!revealPostShow&&shown.some(x=>x.spoiler))panel.append(button("Reveal post-show updates",()=>{
-   revealPostShow=true;draw();
+   if(!postShowPeriod)return;
+   if(port.scope)writePostShowUpdatesRevealed(port.scope,postShowPeriod,true);
+   else revealedPeriodKey=periodKey;
+   draw();
    root.querySelector<HTMLElement>(".ct-post-show-update button")?.focus();
   }));
   for(const x of shown){

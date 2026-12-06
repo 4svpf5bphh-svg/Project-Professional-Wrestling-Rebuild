@@ -46,7 +46,8 @@
 #game .ppw-title-hero .ppw-pulse-championship-art{max-height:106px;max-width:128px;margin:6px auto;object-fit:contain}
 #game .ppw-crowd-flow .ppw-pulse-crowd-art{max-height:70px;max-width:170px;margin:6px auto;object-fit:contain}
 
-#game .ppw-industry-company-crest{white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;font-size:clamp(9px,2.6vw,12px)!important;letter-spacing:-.02em}
+#game .ppw-industry-company-crest{white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;font-size:clamp(9px,2.6vw,12px);letter-spacing:-.02em;padding:0 2px;box-sizing:border-box}
+#game .ppw-industry-company-crest[data-long-mark="true"]{font-size:7.5px!important;letter-spacing:-.04em}
 #game .ppw-tournament-bout{background:#132638!important;border-color:#63849c!important}
 #game .ppw-tournament-bout:last-of-type{background:linear-gradient(115deg,#3e372a,#132638)!important;border-left-color:#e9c785!important}
 #game .ppw-tournament-bout small{color:#a7d9e9!important}
@@ -54,7 +55,7 @@
 #game .ppw-v22-media-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 #game .ppw-v22-media-network{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 #game .ppw-hot-tag-dossier{width:auto!important;max-width:100%;min-height:38px!important;padding:7px 10px!important;font-size:11px!important}
-#game .ppw-v22-dirt-attribution{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:9px 0}
+#game .ppw-v22-dirt-attribution{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin:8px 0 4px}
 #game .ppw-news-story-title{overflow-wrap:anywhere}
 
 #game .ppw-album-tools{gap:8px!important}

@@ -1,5 +1,6 @@
 import {developmentRead} from "../domain/career-project.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
+import {backToTop} from "./back-to-top.js";
 /** PPW roster and market: one thumb-friendly directory, separate recruitment
  * from contracted talent, reuse existing team, stable, persona, contract desks.
  */
@@ -829,7 +830,9 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    (filter.limit??25));void load();},loading||(filter.offset??0)===0),
    btn("Next →",()=>{filter.offset=(filter.offset??0)+(filter.limit??25);
     void load();},loading||!view.hasMore));
-  listing.append(pager);root.append(listing);
+  listing.append(pager);
+  if(people.length>=5)listing.append(backToTop(head.querySelector<HTMLElement>("h1")??head));
+  root.append(listing);
   if(filter.view==="ROSTER"&&comparing){
    const tray=el("section","ppw-v22-compare-tray");tray.setAttribute("aria-label","Selected wrestlers");const chosen=view.people.filter(p=>compared.has(p.personId));
    tray.append(el("p","",chosen.length?chosen.map(p=>p.ringName||p.name).join(" · "):"Choose two wrestlers to compare"));

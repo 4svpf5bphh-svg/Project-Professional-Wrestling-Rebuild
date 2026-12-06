@@ -83,10 +83,10 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
   const broadcasts=await tx.query<{show_id:string;promotion_id:string;
    promotion_name:string;show_name:string|null;booking_class:string;
    year:number;week:number;crowd_response:string|number;
-   show_day:number|null;human_managed:boolean;public_results:boolean;audience_format:string|null;tv_household_rating:string|null}>(`
+   show_day:number|null;human_managed:boolean;public_results:boolean;audience_format:string|null;tv_household_rating:string|null;ppv_buys:string|number|null}>(`
    SELECT c.show_id,c.promotion_id,p.name AS promotion_name,
     d.show_name,d.booking_class,c.year,c.week,
-    c.crowd_response,d.show_day,e.audience_format,e.tv_household_rating::text,
+    c.crowd_response,d.show_day,e.audience_format,e.tv_household_rating::text,e.ppv_buys,
     (d.booking_origin='AI' AND EXISTS (SELECT 1 FROM ppw_world_news_weeks published
      WHERE (published.world_id,published.year,published.week)=(c.world_id,c.year,c.week))) AS public_results,
     EXISTS(SELECT 1 FROM ppw_promotion_controls controller
@@ -108,17 +108,20 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
   const stories=await tx.query<{event_id:string|number;year:number;week:number;
    event_type:string;person_id:string|null;person_name:string|null;
    promotion_id:string|null;promotion_name:string|null;from_tier:string|null;
-   to_tier:string|null;career_stage:string|null;from_stage:string|null;significance:string|null}>(`
+   to_tier:string|null;career_stage:string|null;from_stage:string|null;
+   significance:string|null;legend_id:string|null;legend_tier:string|null}>(`
    SELECT e.event_id::text,e.year,e.week,e.event_type,
-    e.payload->>'personId' AS person_id,
+    coalesce(e.payload->>'personId',e.payload->'personIds'->>0) AS person_id,
     coalesce(person.name,e.payload->>'name') AS person_name,
     e.payload->>'promotionId' AS promotion_id,promotion.name AS promotion_name,
     e.payload->>'fromTier' AS from_tier,e.payload->>'toTier' AS to_tier,
     e.payload->>'to' AS career_stage,e.payload->>'from' AS from_stage,
-    e.payload->>'significance' AS significance
+    e.payload->>'significance' AS significance,
+    e.payload->>'legendId' AS legend_id,
+    e.payload->>'tier' AS legend_tier
    FROM ppw_ledger_events e
    LEFT JOIN ppw_people person ON person.world_id=e.world_id
-    AND person.person_id=e.payload->>'personId'
+    AND person.person_id=coalesce(e.payload->>'personId',e.payload->'personIds'->>0)
    LEFT JOIN ppw_promotions promotion ON promotion.world_id=e.world_id
     AND promotion.promotion_id=e.payload->>'promotionId'
    WHERE e.world_id=$1 AND (e.year,e.week)>=($2::integer,$3::integer)
@@ -128,7 +131,17 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
      'PROMOTION_ENTERED_DORMANCY','PROMOTION_RECOVERED_FROM_DISTRESS')
     AND (e.event_type<>'CAREER_STAGE_CHANGED' OR
      e.payload->>'significance'='NOTABLE')
-   ORDER BY e.year DESC,e.week DESC,e.event_id DESC LIMIT 12`,window);
+    AND (e.event_type<>'LEGEND_ARRIVED' OR EXISTS (
+     SELECT 1 FROM ppw_legend_reveals_seen seen
+     WHERE seen.world_id=e.world_id
+      AND seen.legend_id=e.payload->>'legendId'
+      AND seen.player_id=$6
+    ))
+   ORDER BY e.year DESC,e.week DESC,
+    CASE WHEN e.event_type='LEGEND_ARRIVED' THEN 3
+     WHEN e.event_type='CAREER_BREAKTHROUGH' THEN 2
+     WHEN e.payload->>'significance'='MAJOR' THEN 1 ELSE 0 END DESC,
+    e.event_id DESC LIMIT 12`,[...window,playerId]);
   return {worldName:clock.world_name,year:clock.year,week:clock.week,worldRevision:Number(clock.revision),
    era:{current:industryEraAt(clock.seed,now),next:upcomingIndustryEra(clock.seed,now),
     history:clock.era_history.map(era=>({...era,name:industryEraNames[era.trend]}))},
@@ -158,16 +171,19 @@ export async function readIndustryWorldHub(pool:TransactionPool,input:{
     personId:s.person_id,personName:s.person_name,
     promotionId:s.promotion_id,promotionName:s.promotion_name,
     fromTier:s.from_tier,toTier:s.to_tier,careerStage:s.career_stage,
-    fromStage:s.from_stage,significance:s.significance
+    fromStage:s.from_stage,significance:s.significance,
+    ...(s.legend_id?{legendId:s.legend_id}:{}),
+    ...(s.legend_tier?{legendTier:s.legend_tier}:{})
    })),
    broadcasts:broadcasts.map(s=>({
     showId:s.show_id,promotionId:s.promotion_id,
     promotionName:s.promotion_name,
-    showName:s.show_name??(s.booking_class==="PREMIUM"?"Premium event":"Weekly show"),
+    showName:s.show_name?.trim()||(s.booking_class==="PREMIUM"?"Premium event":"Weekly show"),
     bookingClass:s.booking_class,year:s.year,week:s.week,
     day:s.show_day,crowdResponse:Number(s.crowd_response),
     audienceFormat:s.audience_format==="TV"?"TV" as const:s.audience_format==="PPV"?"PPV" as const:null,
     householdRating:s.booking_class==="REGULAR"&&s.audience_format==="TV"&&s.tv_household_rating!==null?Number(s.tv_household_rating):null,
+    ppvBuys:s.booking_class==="PREMIUM"&&s.audience_format==="PPV"&&s.ppv_buys!==null?Number(s.ppv_buys):null,
     isYours:s.promotion_id===promotionId,
     humanManaged:s.human_managed,...(s.public_results?{publicResults:true}: {})
    }))
