@@ -152,7 +152,7 @@
  .ppw-pop-social,.ppw-post-show-brief,.ppw-manager-snapshot,.ppw-staff-show-report,
  .ppw-gorilla-log,.ppw-media-scrum,.ppw-result-broadcast-audience
 ) :is(.ppw-eyebrow,.ppw-result-vs,.ppw-result-category,.ppw-result-audience-label,
- .ppw-pop-kicker,.ppw-road-agent-voice,.ppw-result-score,.ppw-result-pulse-stat strong) {
+ .ppw-pop-kicker,.ppw-result-score,.ppw-result-pulse-stat strong) {
  color:var(--report-accent);
 }
 #game .ppw-results[data-results-skin] :is(
@@ -238,7 +238,7 @@
  color:inherit;
  border-color:var(--report-line);
 }
-#game .ppw-results[data-results-skin] .ppw-post-show-road-agent h3 {
+#game .ppw-results[data-results-skin] .ppw-post-show-brief .ppw-post-show-road-agent h3 {
  color:var(--report-accent);
 }
 #game .ppw-results[data-results-skin] .ppw-post-show-road-agent .ppw-road-agent-voice {
@@ -250,6 +250,10 @@
 #game .ppw-results[data-results-skin] .ppw-manager-snapshot .ppw-result-pulse {
  color:var(--report-ink);
  background:var(--report-inset);
+ border-color:var(--report-line);
+}
+#game .ppw-results[data-results-skin] .ppw-result-pulse-stat {
+ background:var(--report-paper);
  border-color:var(--report-line);
 }
 #game .ppw-results[data-results-skin] .ppw-result-pulse-stat span {

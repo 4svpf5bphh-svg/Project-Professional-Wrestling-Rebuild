@@ -1,7 +1,6 @@
 /* Approved poster lettering and plaques over the existing signature effects. */
 .ppw-event-poster[data-poster="aftershock"] {
  --poster-paper:#2b1a20;
- --poster-border:1px solid #6486ac;
  --poster-title:#fff0d3;
  --poster-font:Impact, Arial Black, sans-serif;
  --poster-font-style:italic;
@@ -18,7 +17,6 @@
 }
 .ppw-event-poster[data-poster="blood-moon"] {
  --poster-paper:#1d1023;
- --poster-border:1px solid #6486ac;
  --poster-title:#fff0e9;
  --poster-font:Georgia, serif;
  --poster-font-style:normal;
@@ -35,7 +33,6 @@
 }
 .ppw-event-poster[data-poster="circuit-breaker"] {
  --poster-paper:#08251f;
- --poster-border:1px solid #6486ac;
  --poster-title:#e2fff0;
  --poster-font:ui-monospace, Consolas, monospace;
  --poster-font-style:normal;
@@ -52,7 +49,6 @@
 }
 .ppw-event-poster[data-poster="crown-theatre"] {
  --poster-paper:#24101e;
- --poster-border:1px solid #6486ac;
  --poster-title:#fff0d0;
  --poster-font:Georgia,serif;
  --poster-font-style:normal;
@@ -69,7 +65,6 @@
 }
 .ppw-event-poster[data-poster="eclipse"] {
  --poster-paper:#110e26;
- --poster-border:1px solid #6486ac;
  --poster-title:#f0e8ff;
  --poster-font:Georgia,serif;
  --poster-font-style:normal;
@@ -86,7 +81,6 @@
 }
 .ppw-event-poster[data-poster="empire"] {
  --poster-paper:#241620;
- --poster-border:1px solid #6486ac;
  --poster-title:#ffe2a5;
  --poster-font:Georgia,'Times New Roman',serif;
  --poster-font-style:normal;
@@ -103,7 +97,6 @@
 }
 .ppw-event-poster[data-poster="frozen-crown"] {
  --poster-paper:#102b47;
- --poster-border:1px solid #6486ac;
  --poster-title:#f4fbff;
  --poster-font:Georgia,serif;
  --poster-font-style:normal;
@@ -120,7 +113,6 @@
 }
 .ppw-event-poster[data-poster="high-noon"] {
  --poster-paper:#71351e;
- --poster-border:1px solid #6486ac;
  --poster-title:#fff0c9;
  --poster-font:Georgia,'Times New Roman',serif;
  --poster-font-style:normal;
@@ -137,7 +129,6 @@
 }
 .ppw-event-poster[data-poster="inferno"] {
  --poster-paper:#291019;
- --poster-border:1px solid #6486ac;
  --poster-title:#ffe0b1;
  --poster-font:Impact,'Arial Black',Arial,sans-serif;
  --poster-font-style:italic;
@@ -154,7 +145,6 @@
 }
 .ppw-event-poster[data-poster="laser-grid"] {
  --poster-paper:#080d27;
- --poster-border:1px solid #6486ac;
  --poster-title:#eeffff;
  --poster-font:Arial Black,Arial,sans-serif;
  --poster-font-style:italic;
@@ -171,7 +161,6 @@
 }
 .ppw-event-poster[data-poster="neon-nights"] {
  --poster-paper:#181235;
- --poster-border:1px solid #6486ac;
  --poster-title:#d1ffff;
  --poster-font:'Arial Black',Arial,sans-serif;
  --poster-font-style:italic;
@@ -188,7 +177,7 @@
 }
 .ppw-event-poster[data-poster="retro-broadcast"] {
  --poster-paper:#222e42;
- --poster-border:5px solid #7c828c;
+ --poster-edge:5px;
  --poster-title:#fff2ce;
  --poster-font:Arial,'Helvetica Neue',sans-serif;
  --poster-font-style:normal;
@@ -205,7 +194,6 @@
 }
 .ppw-event-poster[data-poster="riot-signal"] {
  --poster-paper:#151a20;
- --poster-border:1px solid #6486ac;
  --poster-title:#f3ffbd;
  --poster-font:Impact,Arial Black,Arial,sans-serif;
  --poster-font-style:italic;
@@ -222,7 +210,6 @@
 }
 .ppw-event-poster[data-poster="spotlight-showdown"] {
  --poster-paper:#171c25;
- --poster-border:1px solid #6486ac;
  --poster-title:#e7edf5;
  --poster-font:Impact,'Arial Narrow','Arial Black',Arial,sans-serif;
  --poster-font-style:normal;
@@ -239,7 +226,6 @@
 }
 .ppw-event-poster[data-poster="steelworks"] {
  --poster-paper:#17232c;
- --poster-border:1px solid #6486ac;
  --poster-title:#eaf5fa;
  --poster-font:Arial Black,Arial,sans-serif;
  --poster-font-style:italic;
@@ -256,7 +242,6 @@
 }
 .ppw-event-poster[data-poster="thunder-strike"] {
  --poster-paper:#0a152b;
- --poster-border:1px solid #6486ac;
  --poster-title:#f5fbff;
  --poster-font:Impact,'Arial Narrow','Arial Black',Arial,sans-serif;
  --poster-font-style:italic;
@@ -273,7 +258,6 @@
 }
 .ppw-event-poster[data-poster="tidal-force"] {
  --poster-paper:#082d43;
- --poster-border:1px solid #6486ac;
  --poster-title:#e4ffff;
  --poster-font:Impact, Arial Black, sans-serif;
  --poster-font-style:italic;
@@ -290,7 +274,7 @@
 }
 .ppw-event-poster[data-poster="vegas-lights"] {
  --poster-paper:#301a2b;
- --poster-border:3px solid #d9a858;
+ --poster-edge:3px;
  --poster-title:#ffe6a6;
  --poster-font:Georgia,serif;
  --poster-font-style:italic;
@@ -308,17 +292,20 @@
 
 #game .ppw-event-poster[data-poster] {
  container-type:inline-size;
- aspect-ratio:1.55;
- min-height:180px;
+ aspect-ratio:auto;
+ display:grid;
+ grid-template-rows:auto 1fr auto;
+ min-height:clamp(185px,55vw,300px);
  max-height:none;
  padding:0;
  gap:0;
  background-color:var(--poster-paper,#08172a);
- border:var(--poster-border,1px solid #819dbb);
+ border-width:var(--poster-edge,1px);
  border-radius:14px;
 }
 #game .ppw-event-poster[data-size="compact"] {
  min-height:145px;
+ aspect-ratio:auto;
 }
 #game .ppw-event-poster[data-poster] :is(.ppw-ep-top,.ppw-ep-footer) {
  display:flex;
@@ -345,7 +332,9 @@
  clip-path:polygon(7% 0,100% 0,100% 100%,0 100%);
 }
 #game .ppw-event-poster[data-poster] .ppw-ep-middle {
+ align-content:center;
  gap:6px;
+ margin:0;
  padding:11px 8px;
  background:var(--poster-centre,radial-gradient(ellipse,#08172bd4,transparent 78%));
 }
@@ -385,4 +374,10 @@
 }
 #game .ppw-results-event-poster .ppw-event-poster[data-poster] {
  min-height:190px;
+}
+#game .ppw-archive-cover>.ppw-event-poster[data-size="compact"] {
+ min-height:0;
+ aspect-ratio:4/3;
+ border:0;
+ border-radius:0;
 }

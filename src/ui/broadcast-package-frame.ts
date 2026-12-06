@@ -1,8 +1,20 @@
 /** Actual PPW broadcast graphic, reusable in KP preview and completed shows.
  * Text is always DOM textContent, never generated images or unsafe HTML. */
-import {broadcastPackageClass} from "../domain/broadcast-packages.js";
+import {broadcastPackageByStyle} from "../domain/broadcast-packages.js";
 import "./broadcast-packages.css";
 import "./broadcast-opening.css";
+const OPENING_CAPTIONS = {
+ primetime:"The next chapter starts here",
+ territory:"From the ringside cameras",
+ midnight:"After dark · on air",
+ prizefight:"The main attraction",
+ renegade:"No rules. No apologies.",
+ prestige:"The spotlight is yours.",
+ booker:"The next generation is on air.",
+ strongstyle:"Fighting spirit. Pure wrestling.",
+ luchafiesta:"The spirit of lucha libre",
+} as const;
+
 export interface BroadcastPackageFrameInput{
  style:string|null|undefined;kind:"OPEN"|"MATCH"|"SEGMENT";
  promotion:string;show:string;sideA?:string;sideB?:string;
@@ -12,8 +24,9 @@ const el=(tag:string,cls:string,content="")=>{
  const x=document.createElement(tag);x.className=cls;x.textContent=content;return x;
 };
 export function createBroadcastPackageFrame(input:BroadcastPackageFrameInput):HTMLElement|null{
- const style=broadcastPackageClass(input.style);
- if(style==="standard")return null;
+ const identity=broadcastPackageByStyle(input.style);
+ if(!identity)return null;
+ const style=identity.key;
  const televised=input.televised??true;
  const frame=el("section","ppw-tv-frame");
  frame.dataset.broadcastPackage=style;
@@ -32,7 +45,7 @@ export function createBroadcastPackageFrame(input:BroadcastPackageFrameInput):HT
   centre.append(el("span","ppw-tv-red-label",televised?"LIVE BROADCAST":"LIVE EVENT"),
    el("strong","ppw-tv-title",input.show),
    el("span","ppw-tv-stripe"),
-   el("span","ppw-tv-caption",televised?"Television":"Live event"));
+   el("span","ppw-tv-caption",OPENING_CAPTIONS[style]));
  }else if(input.kind==="MATCH"){
   centre.append(el("span","ppw-tv-red-label","UP NEXT · MATCH"));
   const fight=el("div","ppw-tv-fighters");
@@ -47,7 +60,8 @@ export function createBroadcastPackageFrame(input:BroadcastPackageFrameInput):HT
   centre.append(lower);
  }
  const footer=el("div","ppw-tv-footer");
- footer.append(el("span","",input.show),el("span","",televised?"PPW / ON AIR":"PPW / LIVE EVENTS"));
+ footer.append(el("span","",input.kind==="OPEN"?identity.label:input.show),
+  el("span","",televised?"PPW / ON AIR":"PPW / LIVE EVENTS"));
  frame.append(motion,top,centre,footer);
  return frame;
 }

@@ -26,4 +26,19 @@ The reference-only checkpoint was verified at remote `d9fb3dc20d0cacc113650bdb8b
 
 The nine TV event-card background JPEGs in `apps/web/public/assets/mpr2-tv/` are byte-for-byte extracts of the embedded background in each approved TV preview, 461,986 bytes in total. Each opens only with the selected TV card. The 12 approved video files passed the existing release verifier (28,242,847 bytes). PPV effects remain in the existing animation renderer, and custom posters retain their existing priority. The office reuses actual roster attributes and financial projections. No source HTML or screenshot is loaded at runtime.
 
-`npm run typecheck` and `npm run web:release` passed during integration. The 25 focused cases passed against a fresh disposable PostgreSQL schema through 0221, covering account ownership, certification, staff and video identity. A reused local template initially lacked required columns and tables. The new migrated database resolved that setup failure. Browser contrast fixes and signed matrix verification are in progress.
+`npm run typecheck` and `npm run web:release` passed during integration. The 25 focused cases passed against a fresh disposable PostgreSQL schema through 0221, covering account ownership, certification, staff and video identity. A reused local template initially lacked required columns and tables. The new migrated database resolved that setup failure. See the signed verification results below.
+
+## Signed verification
+
+`milestone17-mpr2.spec.ts` passed in Chromium against migrated disposable PostgreSQL. The two signed managers exercised all 40 equipped skins and the four defaults. The evidence comprises 153 captures, including each skin at 320, 390 and 430 CSS pixels, every Office meeting at 390 pixels, and the Results crowd graph. The live Results combinations used a short event name and a long PPV edition name. All nine TV backdrops decoded from the release bundle, and the cards retained live show and promotion names.
+
+- [Ringside reports and crowd flow](captures/ringside-390.webp)
+- [TV packages](captures/tv-390.webp)
+- [PPV posters](captures/ppv-390.webp)
+- [Staff Office meetings](captures/office-390.webp)
+
+The signed fixture exercised all five Office sections for every theme with zero extra card API requests from tab changes. The same completed TV card held to five SQL statements per read and zero write rows across the default and themed views. The fixture accounted for all 40 entitlements at their existing prices. Clearing and reapplying an owned Results skin cost zero KP. The second manager retained independent Arena Pulse choices. The host recorded zero external provider calls. The release diff contains no changes to domain, database, migration or API code. The released MPR1 season and operating evidence remains the simulation calibration baseline.
+
+The focused Chromium checks passed for the corrected Results contrasts, renamed PPV isolation, offscreen and reduced-motion poster behaviour, all PPV shop previews and TV label contrast. Both existing signed custom-poster scenarios passed in separate workers, including confirmed Week 46 edition attachment and cross-manager denial. The release build verified all 12 intros. Typecheck and standalone reference verification passed.
+
+WebKit installation returned HTTP 403 for the Playwright download endpoints. Chromium screenshots use mobile viewports. Physical iPhone standalone and Safari review remains pending. The coordinated exact-head workflow is tracked on [draft PR #174](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/174/checks), with the full capture set uploaded under its Premium Edition evidence artifact.

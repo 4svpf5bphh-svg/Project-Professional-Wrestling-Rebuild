@@ -29,7 +29,11 @@
 .ppw-ep-effects{position:absolute;inset:0;z-index:0;pointer-events:none}
 .ppw-ep-layer{position:absolute;display:block;pointer-events:none}
 .ppw-ep-effects svg{width:100%;height:100%;position:absolute;inset:0}
-.ppw-event-poster[data-visible=false] *, .ppw-event-poster[data-visible=false] *::before,.ppw-event-poster[data-visible=false] *::after{animation-play-state:paused!important}
+.ppw-event-poster[data-visible=false] *,
+.ppw-event-poster[data-visible=false]::before,.ppw-event-poster[data-visible=false]::after,
+.ppw-event-poster[data-visible=false] *::before,.ppw-event-poster[data-visible=false] *::after {
+ animation-play-state:paused!important;
+}
 .ppw-event-poster[data-poster=thunder-strike]{
  --ep-accent:#9cdefe;background:radial-gradient(ellipse at 55% 50%,#305896,#13224f 56%,#080f29);
  border-color:#469bd9}

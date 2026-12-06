@@ -35,8 +35,10 @@ export function disposableDatabaseUrl(raw:string|undefined){
 
 export async function seedMilestone8World(pool:TransactionPool,worldId:string,options:{
  companies?:number;secondManager?:boolean;coldStart?:boolean;benchmark?:boolean;commercial?:boolean;
+ ownerIds?:readonly [string,string];
 }={}){
  const count=options.companies??2;
+ const [owner,rivalOwner]=options.ownerIds??[managerId,rivalManagerId];
  await withWorldTransaction(pool,async tx=>{
   await createWorld(tx,{id:worldId,name:"North American Wrestling World",seed:8213,rulesetVersion:"test"});
   await tx.query(`UPDATE ppw_worlds SET injury_rate_multiplier=0,show_economics_enabled=$2,
@@ -83,7 +85,7 @@ export async function seedMilestone8World(pool:TransactionPool,worldId:string,op
      [worldId,"deal-"+personId,personId,id,company===0&&i===7?3:51]);
    }
    if(!owned)continue;
-   const player=company===0?managerId:rivalManagerId;
+   const player=company===0?owner:rivalOwner;
    if(!(company===0&&options.coldStart)){
     await tx.query("INSERT INTO ppw_players(player_id) VALUES($1) ON CONFLICT DO NOTHING",[player]);
     await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,player]);
@@ -124,21 +126,21 @@ export async function seedMilestone8World(pool:TransactionPool,worldId:string,op
   }
  });
  if(!options.coldStart){
-  await saveOwnerDisplayName(pool,managerId,"Jamie Mercer");
-  if(options.secondManager)await saveOwnerDisplayName(pool,rivalManagerId,"Charlie King");
-  if(!options.benchmark)await seedMilestone8Programme(pool,worldId);
+  await saveOwnerDisplayName(pool,owner,"Jamie Mercer");
+  if(options.secondManager)await saveOwnerDisplayName(pool,rivalOwner,"Charlie King");
+  if(!options.benchmark)await seedMilestone8Programme(pool,worldId,owner);
  }
 }
 
-export async function seedMilestone8Programme(pool:TransactionPool,worldId:string){
+export async function seedMilestone8Programme(pool:TransactionPool,worldId:string,owner=managerId){
  const [state]=await withWorldTransaction(pool,tx=>tx.query<{revision:string}>(
   "SELECT revision FROM ppw_worlds WHERE world_id=$1",[worldId]));
- const result=await startProgramme(pool,{worldId,promotionId,playerId:managerId,
+ const result=await startProgramme(pool,{worldId,promotionId,playerId:owner,
   requestId:"seed-programme",expectedRevision:Number(state?.revision),
   sideA:[{kind:"PERSON",refId:"samoa-joe"}],sideB:[{kind:"PERSON",refId:"will-ospreay"}],
   championshipId:"crown-world"});
  if(result.status!=="APPLIED")throw new Error("The fixture title programme was not created");
- const promised=await decideBackstageRequest(pool,{worldId,promotionId,playerId:managerId,
+ const promised=await decideBackstageRequest(pool,{worldId,promotionId,playerId:owner,
   requestId:"seed-appearance-agreement",expectedRevision:result.revision,
   conversationId:"shelley-wants-a-match",decision:"PROMISE_APPEARANCE"});
  if(promised.status!=="APPLIED")throw new Error("The fixture appearance promise was not recorded");

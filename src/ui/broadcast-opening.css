@@ -41,6 +41,8 @@
  --opening-footer-ink:#b6e8d7;
 }
 .ppw-tv-frame[data-kind="open"][data-broadcast-package="midnight"] {
+ --opening-art:linear-gradient(90deg,#09102177,#09102122 48%,#09102177),url("/assets/mpr2-tv/midnight-frequency.jpg");
+ --opening-art-position:center 45%;
  --opening-background:#090e24;
  --opening-edge:1px solid #b65ded;
  --opening-title:#b9f8ff;
@@ -58,6 +60,8 @@
  --opening-footer-ink:#d4b7f7;
 }
 .ppw-tv-frame[data-kind="open"][data-broadcast-package="primetime"] {
+ --opening-art:linear-gradient(90deg,#071333dc,#08112770 50%,#06112bcc),url("/assets/mpr2-tv/prime-time-combat.jpg");
+ --opening-art-position:center 43%;
  --opening-background:#0a1636;
  --opening-edge:1px solid #637db6;
  --opening-title:#f1f5ff;
@@ -73,7 +77,7 @@
 }
 .ppw-tv-frame[data-kind="open"][data-broadcast-package="prizefight"] {
  --opening-background:#111316;
- --opening-art:linear-gradient(90deg,#0b0c10c9,#10121545 50%,#0b0c10c9),url("/assets/mpr2-tv/prizefight.jpg") center 50%/cover no-repeat;
+ --opening-art:linear-gradient(90deg,#0b0c10c9,#10121545 50%,#0b0c10c9),url("/assets/mpr2-tv/prizefight.jpg");
  --opening-art-position:absolute;
  --opening-edge:1px solid #858b91;
  --opening-title:#f1f2f4;
@@ -111,6 +115,8 @@
  --opening-footer-ink:#b8b5a8;
 }
 .ppw-tv-frame[data-kind="open"][data-broadcast-package="territory"] {
+ --opening-art:linear-gradient(90deg,#21141bbb,#20141933 50%,#21141bbb),url("/assets/mpr2-tv/saturday-night-territory.jpg");
+ --opening-art-position:center 49%;
  --opening-background:#23151a;
  --opening-edge:1px solid #aa804b;
  --opening-title:#fff0d0;
@@ -135,7 +141,7 @@
  --opening-font-style:normal;
  --opening-title-shadow:0 2px 0 #4c3834,0 4px 12px #000,0 0 22px #0008;
  --opening-top:#eae5d8;
- --opening-promo-ink:#e2e4e8;
+ --opening-promo-ink:#19191b;
  --opening-network:#b52234;
  --opening-network-ink:#fff;
  --opening-status:#231b23;
@@ -168,8 +174,10 @@
 
 #game .ppw-tv-frame[data-kind="open"] {
  container-type:inline-size;
- aspect-ratio:1.65;
- min-height:176px;
+ aspect-ratio:auto;
+ min-height:clamp(180px,52vw,275px);
+ display:grid;
+ grid-template-rows:auto 1fr auto;
  padding:0;
  gap:0;
  background:var(--opening-background);
@@ -183,6 +191,7 @@
  pointer-events:none;
  background:var(--opening-art);
  background-size:cover;
+ background-repeat:no-repeat;
  background-position:var(--opening-art-position,center);
 }
 #game .ppw-tv-frame[data-kind="open"] .ppw-tv-motion {
@@ -210,6 +219,7 @@
 }
 #game .ppw-tv-frame[data-kind="open"] .ppw-tv-centre {
  align-items:center;
+ margin:0;
  gap:7px;
  padding:12px;
  text-align:center;
@@ -231,6 +241,7 @@
  letter-spacing:-.025em;
  text-shadow:var(--opening-title-shadow,0 3px 12px #000);
  text-wrap:balance;
+ overflow-wrap:anywhere;
 }
 #game .ppw-tv-frame[data-kind="open"] .ppw-tv-stripe {
  display:block;

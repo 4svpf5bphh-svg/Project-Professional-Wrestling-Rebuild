@@ -13,7 +13,7 @@ const text=(tag:string,cls:string,content:string)=>{
  const x=document.createElement(tag);x.className=cls;x.textContent=content;return x;
 };
 const TAGLINES:Record<EventPosterStyle,string>={
- THUNDER_STRIKE:"STORMS CREATE LEGENDS",HIGH_NOON:"THE HEAT IS ON",
+ THUNDER_STRIKE:"THE STORM BREAKS HERE",HIGH_NOON:"THE HEAT IS ON",
  NEON_NIGHTS:"AFTER DARK. ALL ACTION.",SPOTLIGHT_SHOWDOWN:"THE WORLD IS WATCHING",
  EMPIRE:"POWER · PRESTIGE · LEGACY",INFERNO:"FEEL THE HEAT",
  RETRO_BROADCAST:"WORLD CLASS WRESTLING",VEGAS_LIGHTS:"ALL BETS ARE OFF",

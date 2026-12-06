@@ -109,8 +109,7 @@
  font-size: .78rem;
  font-weight: 750;
 }
-#game .ppw-ringside-opening:not([data-playing]) :is(.ppw-tv-motion,
- .ppw-event-poster, .ppw-event-poster *) {
+#game .ppw-ringside-opening:not([data-playing]) .ppw-tv-motion {
  animation-play-state: paused !important;
 }
 .ppw-ringside-opening .ppw-ringside-play {

@@ -484,7 +484,7 @@ for(const width of [320,390]){
   const themed=page.locator(".ppw-results[data-results-skin='territory-tv']");
   await expect(themed).toBeVisible();
   await expect(themed.locator(".ppw-results-edition").first()).toContainText("PPW Territory Television");
-  await expect(page.getByRole("heading",{name:"The complete night"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Ringside Report",exact:true})).toBeVisible();
   const names=page.locator(".ppw-result-competitor-name");
   await expect(names).toHaveText(["Kenny Omega","Samoa Joe"]);
   await expect(names.first()).toHaveCSS("color","rgb(41, 35, 29)");
@@ -530,7 +530,7 @@ for(const width of [320,390]){
   await expect(report.locator(".ppw-results-edition").first()).toContainText("PPW Sports");
   
   await expect(report.getByRole("heading",{name:"Omega gives Dynamite its spark"})).toBeVisible();
-  await expect(report.getByRole("heading",{name:"Match report"})).toBeVisible();
+  await expect(report.getByRole("heading",{name:"Fight Night",exact:true})).toBeVisible();
   const names=report.locator(".ppw-result-competitor-name");
   await expect(names).toHaveText(["Kenny Omega","Samoa Joe"]);
   await expect(names.first()).toHaveCSS("color","rgb(245, 246, 248)");
@@ -580,7 +580,7 @@ for(const width of [320,390]){
   await expect(report).toBeVisible();
   await expect(report.locator(".ppw-results-edition").first()).toContainText("The Underground Report");
   await expect(report.locator(".ppw-results-show-intro h1")).toContainText("Dynamite");
-  await expect(report.getByRole("heading",{name:"Every bell. Every brawl."})).toBeVisible();
+  await expect(report.getByRole("heading",{name:"Underground Zine",exact:true})).toBeVisible();
   const names=report.locator(".ppw-result-competitor-name");
   await expect(names).toHaveText(["Kenny Omega","Samoa Joe"]);
   await expect(names.first()).toHaveCSS("color","rgb(25, 38, 27)");
@@ -689,7 +689,7 @@ for(const width of [320,390]){
   await expect(report).toBeVisible();
   await expect(report.locator(".ppw-results-edition").first()).toContainText("File 02");
   await expect(report.locator(".ppw-results-show-intro h1")).toContainText("Dynamite");
-  await expect(report.getByRole("heading",{name:"Match results"})).toBeVisible();
+  await expect(report.getByRole("heading",{name:"Retro Booker ’02",exact:true})).toBeVisible();
   await expect(report.locator(".ppw-result-competitor-name"))
    .toHaveText(["Kenny Omega","Samoa Joe"]);
   await expect(report.locator(".ppw-result-lineup .ppw-result-competitor-name").first())
@@ -774,6 +774,7 @@ test("renamed PPV preserves its poster choice and the equipped Results skin",asy
  });
  await page.route("**/api/results-commentary",r=>r.fulfill({json:{status:"unavailable"}}));
  await page.goto("/#/results");
+ await expect(page.getByRole("button",{name:/Read ringside report/})).toBeVisible();
  await page.getByRole("button",{name:/Read ringside report/}).click();
  await page.getByRole("button",{name:"View full show",exact:true}).click();
  await expect(page.locator(".ppw-results")).toHaveAttribute("data-results-skin","retro-booker-02");
@@ -785,8 +786,9 @@ test("renamed PPV preserves its poster choice and the equipped Results skin",asy
  await expect(artwork).not.toContainText("TO BE ANNOUNCED");
  await expect(page.locator(".ppw-tv-opening-wrap")).toHaveCount(0);
  await expect(page.locator(".ppw-results-page[data-page=full]")).toBeVisible();
- expect(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor))
-  .toBe("rgb(36, 39, 44)");
+ await expect(page.locator("body")).toHaveCSS("background-color","rgb(11, 23, 36)");
+ expect(await page.locator("body").evaluate(body=>
+  getComputedStyle(body).getPropertyValue("--report-paper").trim())).toBe("");
  await page.getByRole("button",{name:"After the Bell",exact:true}).click();
  await expect(page.locator(".ppw-results-page[data-page=after]")).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
@@ -819,8 +821,18 @@ test("430px Ringside makes event motion optional and keeps the title result and 
  await expect(page.getByRole("heading",{name:"Full show",exact:true})).toBeVisible();
  await expect(opening).not.toHaveAttribute("data-playing");
  await expect(opening.getByRole("button",{name:"Play show opening"})).toHaveCount(0);
+ const poster=opening.locator(".ppw-event-poster");
+ const effect=poster.locator(".ppw-ep-layer").first();
+ await poster.scrollIntoViewIfNeeded();
+ await expect(poster).toHaveAttribute("data-visible","true");
+ await expect(effect).toHaveCSS("animation-play-state","running");
+ await page.getByRole("button",{name:"After the Bell",exact:true}).scrollIntoViewIfNeeded();
+ await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+ await expect(poster).toHaveAttribute("data-visible","false");
+ await expect(effect).toHaveCSS("animation-play-state","paused");
  await page.emulateMedia({reducedMotion:"reduce"});
- await expect(opening.locator(".ppw-event-poster")).toBeVisible();
+ await expect(poster).toBeVisible();
+ await expect(effect).toHaveCSS("animation-name","none");
  await expect(page.getByRole("heading",{name:"Full show",exact:true})).toBeVisible();
  await page.getByRole("button",{name:"After the Bell",exact:true}).tap();
  await expect(page.getByRole("heading",{name:"AFTER THE BELL",exact:true})).toBeFocused();

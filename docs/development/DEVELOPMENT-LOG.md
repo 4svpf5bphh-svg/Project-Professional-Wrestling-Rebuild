@@ -1054,3 +1054,10 @@ Use `python3 scripts/import-mpr2-designs.py /path/to/attachment-directory` with 
 
 - The design import is durable at `d9fb3dc20d0cacc113650bdb8b45d5dffabc8edc`. The existing catalogue covers all 40 approved IDs and the original prices. Live and shop rendering now share the approved presentation on all four surfaces.
 - The 25 focused domain and disposable PostgreSQL cases passed. The release build verified the 12 approved introductions. Browser contrast checks and signed evidence remain open. [Catalogue and asset evidence](mpr2/EVIDENCE.md)
+
+
+### MPR2 signed review candidate
+
+- Continued from `6d61b4ad2caeb2ff29cb1ca0327458bafbb27ade`. Reviewed live screenshots, corrected clipped event-card footers on narrow screens, removed the PPV opening's unconditional animation pause and verified contrast inside the Results report. The capture fixture uses both signed managers on disposable PostgreSQL.
+- Typecheck, approved media build, 25 focused domain/database checks, the 40-skin signed matrix, corrected-surface browser checks and both private poster journeys passed. The [evidence](mpr2/EVIDENCE.md#signed-verification) records 153 captures, tested read counts and the WebKit limitation.
+- The current candidate and hosted integrated check are on [draft PR #174](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/174/checks). Production actions and subsequent milestones remain separately authorised.
