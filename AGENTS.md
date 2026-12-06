@@ -17,3 +17,5 @@ Active roadmap: docs/development/ROAD-TO-MULTIPLAYER.md; MPR3 active checklist d
 - Both managers ready must not trigger World advancement. Manual Control Room advance is operator/testing only; preserve scheduled World Lock architecture with cron disabled until separately authorised. Introduce LW2 features before coordinated LW3 calibration; use one reusable baseline and targeted checks, no repeated full balance matrices or independent reviews per slice. Assignment A2 spans both phases; do not stop at the LW2/LW3 boundary.
 
 - MPR1 and MPR2 released. Active assignment MPR3 only on multiplayer-readiness/mpr3-booking. MPR4–6 require separate owner direction.
+
+- Optional exploration efficiency: prefer narrowly scoped native searches. If an approved RTK installation is already available in a credential-free environment, use explicit commands only for verbose read-only exploration; see docs/development/RTK-TRIAL.md. Never install automatically, enable rewriting/hooks/proxies, or substitute RTK for exact evidence or PPW verification. Continue natively if unavailable.
