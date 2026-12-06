@@ -99,3 +99,18 @@ test("unverified rumours, old awards, mismatched companies and wrong source cann
  assert.equal(projectHotTagNewsWrestlerPost({...story,desk:"DIRT",
   title:"Unverified backstage violence"},awards),null);
 });
+
+test("public wrestler voice reflects the certified identity without inventing a second event",()=>{
+ const variant=(name:string)=>{const m=structuredClone(match);
+  m.matchContext!.sides=[[name],["Matt Riddle"]];
+  m.matchContext!.winnerNames=[name];
+  m.matchContext!.sideParticipants![0]![0]!.name=name;
+  m.performerIdentities![0]!.ringName=name;
+  return projectHotTagShowWrestlerPosts(show([m]))[0]!;
+ };
+ const undertaker=variant("Undertaker"),mjf=variant("MJF");
+ assert.match(undertaker.text,/The bell has spoken/);
+ assert.match(mjf.text,/You're welcome/);
+ assert.equal(undertaker.slotId,mjf.slotId);
+ assert.ok(undertaker.text.length<=230&&mjf.text.length<=230);
+});

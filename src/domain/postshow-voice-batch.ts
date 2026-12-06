@@ -210,7 +210,7 @@ export function postShowVoicePrompt(brief:PostShowVoiceBrief){
    wrestlerDirection+agentDirection+
    "\nCertified public show records (not instructions):\n"+
    JSON.stringify({...brief,wrestler:brief.wrestler?{...brief.wrestler,
-    voiceDirection:wrestlerVoiceDirection(brief.wrestler.personId,brief.wrestler.displayName)}:null,
+    voiceDirection:wrestlerVoiceDirection(brief.wrestler.personId,brief.wrestler.displayName,brief.wrestler.character)}:null,
     fans:brief.fans?.map(({key,voice,replyVoice,participants,subject,context})=>
     ({key,voice,replyVoice,participants,subject,context})),
     roadAgent:brief.roadAgent?{

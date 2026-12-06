@@ -28,3 +28,33 @@ test("unprofiled roster uses stable existing archetypes",()=>{
  assert.ok(new Set(samples.map(p=>wrestlerVoiceDirection(p.personId,p.name))).size>=4);
  for(const p of samples){const e={...scene,...p};assert.equal(storyReactionVoice(e),storyReactionVoice(e));assert.notEqual(storyReactionVoice(e),storyReactionVoice({...e,crowd:20}));}
 });
+
+import {FULL_REAL_ROSTER_IDENTITY_GUIDE} from "../src/content/full-real-roster-identity-guide.js";
+import {publicWrestlerVoice} from "../src/domain/wrestler-editorial-voice.js";
+test("expanded named fictional voices are distinct across main-event and international talent",()=>{
+ const names=["roman reigns","cody rhodes","cm punk","seth rollins","jon moxley","samoa joe","kazuchika okada","konosuke takeshita","will ospreay","gunther","rhea ripley","becky lynch","toni storm","mercedes moné","asuka","iyo sky","bianca belair","charlotte flair","drew mcintyre","randy orton","kevin owens","sami zayn","darby allin","rey mysterio","zack sabre jr.","eddie kingston","tetsuya naito","mayu iwatani","syuri","jordynne grace"];
+ const directions=names.map(name=>wrestlerVoiceDirection(scene.personId,name));
+ assert.equal(new Set(directions).size,names.length);
+ for(const name of names){
+  const strong=storyReactionVoice({...scene,name});
+  const final=storyReactionVoice({...scene,name,finale:true});
+  assert.notEqual(strong,final);
+  assert.notEqual(strong,storyReactionVoice({...scene,name,crowd:20}));
+ }
+});
+test("all 643 guide entries have bounded stable voice direction without changing the guide",()=>{
+ assert.equal(FULL_REAL_ROSTER_IDENTITY_GUIDE.length,643);
+ const directions=FULL_REAL_ROSTER_IDENTITY_GUIDE.map(({name,gimmickArchetype})=>wrestlerVoiceDirection("fixture",name,gimmickArchetype));
+ assert.ok(new Set(directions).size>=30);
+ assert.ok(directions.every(d=>d.length>0&&d.length<=160));
+ assert.notEqual(wrestlerVoiceDirection("same","Prospect","Technical Wizard"),wrestlerVoiceDirection("same","Prospect","Monster"));
+});
+test("public voice preserves verified copy, never exports private story requests, and preserves team voice",()=>{
+ const text="The result is there for everyone to see.";
+ const taker=publicWrestlerVoice("same","Undertaker",null,text,"WIN");
+ const mjf=publicWrestlerVoice("same","MJF",null,text,"WIN");
+ assert.notEqual(taker,mjf);assert.ok(taker.startsWith(text));assert.ok(mjf.startsWith(text));
+ assert.doesNotMatch(taker+mjf,/give me|private|contract|next week/i);
+ assert.equal(publicWrestlerVoice("same","MJF",null,text,"WIN",true),text);
+ assert.equal(publicWrestlerVoice("same","MJF",null,"x".repeat(230),"WIN"),"x".repeat(230));
+});

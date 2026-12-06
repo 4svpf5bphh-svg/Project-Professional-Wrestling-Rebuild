@@ -6,6 +6,7 @@
 import type {CompletedShowView} from "../db/show-results-view.js";
 import type {HotTagNewsStory} from "./hot-tag-news.js";
 import {stableHotTagHash} from "./hot-tag-news.js";
+import {publicWrestlerVoice} from "./wrestler-editorial-voice.js";
 
 export interface HotTagWrestlerPost {
  personId:string;displayName:string;handle:string;avatar:"🎤";
@@ -29,10 +30,10 @@ function identity(personId:string,name:string){
  return "@"+slug+stableHotTagHash(personId).toString(36).slice(0,4);
 }
 function post(personId:string,name:string,slotId:string,origin:"SHOW"|"NEWS",
- key:string,lines:readonly string[]):HotTagWrestlerPost{
+ key:string,lines:readonly string[],voice?:{character?:string|null;kind:"WIN"|"ANGLE"|"AWARD";team?:boolean}):HotTagWrestlerPost{
  const seed=stableHotTagHash(key+":"+personId);
  return {personId,displayName:name,handle:identity(personId,name),avatar:"🎤",
-  slotId,origin,text:choose(key+":"+personId,lines),
+  slotId,origin,text:voice?publicWrestlerVoice(personId,name,voice.character,choose(key+":"+personId,lines),voice.kind,voice.team):choose(key+":"+personId,lines),
   likes:90+seed%2150,replies:6+(seed>>>7)%205,reposts:3+(seed>>>13)%270};
 }
 function opponentText(name:string|undefined){
@@ -89,7 +90,7 @@ export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWre
     "I'm not asking anybody to agree with the result. Just watch the match."
    ];
    const key=show.showId+":"+e.slotId+":WIN";
-   candidates.push({post:post(speaker.personId,name,e.slotId,"SHOW",key,lines),
+   candidates.push({post:post(speaker.personId,name,e.slotId,"SHOW",key,lines,{kind:"WIN",team,character:e.performerIdentities?.find(p=>p.personId===speaker.personId)?.character}),
     position:e.position,priority:match.championshipContested?94:
      match.isMainEvent?79:e.crowdResponse>=80?70:42});
    continue;
@@ -136,7 +137,7 @@ export function projectHotTagShowWrestlerPosts(show:CompletedShowView):HotTagWre
     "A big decision deserves some thought. I heard the offer."]
   };
   candidates.push({post:post(personId,name,e.slotId,"SHOW",
-   show.showId+":"+e.slotId+":"+kind,lines[kind]!),
+   show.showId+":"+e.slotId+":"+kind,lines[kind]!,{kind:"ANGLE",character:e.performerIdentities?.find(p=>p.personId===personId)?.character}),
    position:e.position,priority:priority[kind]!});
  }
  const seen=new Set<string>();
@@ -176,5 +177,5 @@ export function projectHotTagNewsWrestlerPost(
   "There's plenty of noise about what happened. Keep watching."
  ];
  return post(personId,name,award.slotId,"NEWS",
-  story.id+":"+story.year+":"+story.week,lines);
+  story.id+":"+story.year+":"+story.week,lines,{kind:"AWARD"});
 }

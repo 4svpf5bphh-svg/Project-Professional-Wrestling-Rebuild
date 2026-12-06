@@ -1181,3 +1181,6 @@ MPR2 PR #174 released at 9fe6b9e4ccafdec4de4152cae4e8423e2b00ade2; production dp
 
 ### MPR5B — Fenced fallback journey, 2026-12-06
 - Extend historic Ringside disposable-PG journey to test early Terra 502 → one Gemini fallback, exact provider provenance, thinking-token usage, stale/concurrent claim protection, sealed publication, immutable facts, no-call cache and intruder rejection. Exact-head hosted verification pending.
+
+### MPR5B — Expanded character/public voice and exceptional match writing, 2026-12-06
+- 30 additional named fictional profiles, shared guide-based story voice and existing certified persona public Hot Tag and AI prompt, no change to game mechanics, eligibility or query count. Improved 4.75–5-star certified fallback judgments, actual replay and duration, Final Bell title priority. Targeted unit assertions; verification pending. No production changes or paid calls.

@@ -9,6 +9,7 @@ import {crowdFollowingSql} from "./crowd-following.js";
 import type {SqlRows} from "./world-operations.js";
 import {STORY_REACTION_CTES} from "./backstage-story-reactions.js";
 import {storyReactionVoice} from "../domain/wrestler-editorial-voice.js";
+import {fullRealRosterIdentityFor} from "../content/full-real-roster-identity-guide.js";
 import type {TransactionPool} from "./transaction.js";
 import {withSqlClient} from "./postgres.js";
 import {worldStaff,type WorldStaffMember} from "../domain/world-staff.js";
@@ -914,7 +915,8 @@ function decode(rows:readonly MailRow[]):WorldMail[]{
      r.story_show_name&&r.story_segment_kind&&typeof r.story_finale_delivered==="boolean"?
      storyReactionVoice({personId:r.sender_key,name:r.sender_name!,showName:r.story_show_name,
       segmentKind:r.story_segment_kind,format:r.story_format!,crowd:r.story_crowd_response!,
-      finale:r.story_finale_delivered,sourceId:r.id}):
+      finale:r.story_finale_delivered,sourceId:r.id,
+       character:fullRealRosterIdentityFor(r.sender_name!)?.gimmickArchetype}):
      r.kind==="STAFF"&&staffProfiles.has(r.sender_key)?
     staffAlertVoice(staffProfiles.get(r.sender_key)!,r.subject,r.body):r.body,
    action:r.action,

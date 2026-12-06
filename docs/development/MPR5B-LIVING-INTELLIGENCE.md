@@ -30,3 +30,6 @@ Owner agreed unified Terra/Groq/Gemini, no roster cuts yet. Preserve simulation 
 - Prior hosted reliability run 47698342094 failed signed business because the explicit migration list omitted 0222. Added idempotence rehearsal of 0222/0223 before signed fixture cloning, retaining all assertions. Exact-head verification pending.
 
 - Fenced fallback journey regression now exercises real PG claim, publication, cached article and owner isolation for Terra success and early Terra 502 → Gemini success. Verification pending.
+
+### Character and Results checkpoint
+- Added 30 named fictional portrayals (34 total); shared guide-based story voice, public Hot Tag and post-show prompt, current certified public persona where available, stable trait fallback, no roster removals. Private story uses immutable seed guide rather than new mutable persona lookup; existing negotiated character history not yet projected to private story mail. Enhanced exceptional certified match/Final Bell narrative using recorded replay and duration. Tests added; integrated verification and remaining staff/contract/private dialogue, mobile overlap and workload evidence outstanding.

@@ -1,5 +1,8 @@
 # Current PPW development state — MPR5B
 
+## 2026-12-06 — Expanded character/public voice and certified match copy
+Added 30 named fictional profiles (34 total), guide-archetype fallback for story correspondence, shared Hot Tag public event voice and existing post-show prompt context. Existing gameplay personality, certified story decisions, team post voice and public-source gating preserved. Guide remains server-side for Backstage; public show uses existing projected identity, weekly awards fall back to named/stable voice. No roster cuts, added SQL statements, schema change or provider calls. Enhanced 4.75–5-star deterministic match judgments, actual replay and long-match duration, exceptional Final Bell headline with title priority. Added targeted tests; actual integrated verification, prose breadth, negotiations and wider private AI remain outstanding.
+
 ## 2026-12-06 — Fenced fallback journey regression
 Extended the existing real disposable-PG certified Ringside journey for both primary Terra success and early 502 followed by Gemini success. Both retain stale/concurrent claim assertions, sealed publication and immutable facts; fallback variant asserts two dispatches, actual model/diagnostics including thinking tokens, no-call cache and rejected intruder. Global reservations mocked here; separate atomic allowance test exercises real SQL. Exact-head CI pending. No live provider calls.
 
