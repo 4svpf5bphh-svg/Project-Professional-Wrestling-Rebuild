@@ -1175,3 +1175,6 @@ MPR2 PR #174 released at 9fe6b9e4ccafdec4de4152cae4e8423e2b00ade2; production dp
 
 ## 2026-12-06 — MPR5B Gemini integration checkpoint
 - Native 3.5 Flash-Lite REST adapter, conservative shared monthly allowance, explicit paid-project/main World flags, early Terra fallback, existing Staff consultation opt-in, budget/provenance display; mock/atomic PG assertions. Official pricing checked, real quality and Google billing unverified. No actual provider calls, deployment, production data or migration changes. Exact-head gate pending; continue remaining A–D, no MPR6.
+
+### MPR5B — Signed fixture migration registration, 2026-12-06
+- Run 47698342094 reached signed business and failed because its fixed migration list omitted editorial_diagnostics; WebKit passed. Register 0222 and 0223 twice before signed fixture cloning. No production access, paid calls, test relaxation or runtime changes. Exact-head hosted verification pending.

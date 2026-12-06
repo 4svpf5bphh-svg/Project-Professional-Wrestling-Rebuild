@@ -25,3 +25,6 @@ Owner agreed unified Terra/Groq/Gemini, no roster cuts yet. Preserve simulation 
 ### Gemini checkpoint
 - Official model pricing/docs checked 2026-12-06 at https://ai.google.dev/gemini-api/docs/pricing and https://ai.google.dev/api/generate-content. Gemini 3.5 Flash-Lite $0.30 input/$2.50 output incl. thinking per MTok. Cap reserves double list rate; actual Google credit eligibility/project remains unverified, no activation. Explicit production main World, key, paid-project confirmation, cap $1–$8 and per-feature flags required.
 - Added native metered transport, atomic monthly ledger, early Terra fallback within remaining runtime and same fenced report claim, explicit cached Staff consultation route and operator budget/provenance display. No automatic paid Terra retry/read-time/World Lock dispatch. Late Terra timeouts retain deterministic fallback. Staff Groq backup and broader private dialogue outstanding. Tests and measured workloads pending; migrations 0222/0223 not applied to production.
+
+### Signed fixture correction
+- Prior hosted reliability run 47698342094 failed signed business because the explicit migration list omitted 0222. Added idempotence rehearsal of 0222/0223 before signed fixture cloning, retaining all assertions. Exact-head verification pending.

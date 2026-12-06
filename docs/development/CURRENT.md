@@ -1,5 +1,8 @@
 # Current PPW development state — MPR5B
 
+## 2026-12-06 — Signed fixture migration correction
+Prior reliability hosted run 47698342094 exposed the signed browser fixture’s fixed migration list ending at 0221: owner admin diagnostics attempted to read the missing column, causing a signed business timeout. Both 0222 and 0223 now rehearse twice before cloning the signed fixture. No production change or test relaxation. Exact-head rerun pending. Initial voice gate 47691403977 passed; diagnostics/Gemini integration and broader MPR5B work still require verification.
+
 ## 2026-12-06 — Metered Gemini integration checkpoint
 Native Gemini 3.5 Flash-Lite bounded JSON transport, conservative shared monthly USD ledger (migration 0223 unapplied to production), explicit paid-project and main World feature flags, early Terra-failure fallback on same fenced claim, existing explicit cached Staff consultation opt-in, AI Studio budget/provenance display. No real provider call, account/credit check, activation or production access. Terra retains preference and 150s limit; Gemini fallback starts only within first 100s with 45s timeout, late failure uses existing deterministic fallback. Groq publication unchanged. Added mock and atomic PG tests; exact-head hosted gate pending. Previous reliability ac1df5926da8b8362fe924de6fc1c37b873f5b7f not fully verified at this checkpoint. Next: integrated fallback/caching and staff route tests, broaden personalities/Results prose, workload evidence and integrated D. Staff Groq fallback and broader wrestler conversation integration outstanding. No merge/deploy/cron.
 
