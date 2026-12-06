@@ -1043,3 +1043,8 @@ MPR1 PR #172 released at ea3ba4fc96ee02d4dc94e3600e40a3e6d186d03f; Vercel dpl_23
 
 ## One-command asset intake
 Use `python3 scripts/import-mpr2-designs.py /path/to/attachment-directory` with the four original ZIPs on the first Codex session. The script checks pinned archive hashes, per-file hashes, counts and safe paths, then extracts atomically into `docs/design/mpr2-approved/`. Commit and push the extracted reference directory only, not duplicate ZIPs. On subsequent sessions run `python3 scripts/import-mpr2-designs.py` to verify the existing references without attachments. Do not inspect every screenshot/HTML simultaneously: load only the relevant category/skin while implementing. The importer passed actual archive import, standalone verification and repeat no-change import locally (40 skins, 124 design files). Direct binary upload was unavailable in the planning session; archive attachment is required once unless the references have already been committed. No game changes.
+
+### MPR2 attachment intake — 2026-12-06
+
+- Started on remote `a6b7ec90ca88472df8f69468bbacc0c8c7a26858`. The existing importer verified all four original ZIP hashes, safe paths, all manifests and 124 design files representing 40 approved skins. Standalone import verification passed. The extracted [asset evidence](mpr2/EVIDENCE.md) enables attachment-free continuation.
+- Skipped hosted verification for this reference-only checkpoint. The next action is catalogue and renderer inventory.

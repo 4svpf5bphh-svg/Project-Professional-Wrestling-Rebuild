@@ -1,3 +1,11 @@
+# Current PPW development state — MPR2
+
+Issue #173 is active on `multiplayer-readiness/mpr2-presentation` from released MPR1 `ea3ba4fc96ee02d4dc94e3600e40a3e6d186d03f`. The four approved archives have been verified and extracted to `docs/design/mpr2-approved/`. Standalone verification passes for all 40 designs and 124 design files. The next task is catalogue and renderer inventory, followed by scoped integration and signed acceptance. See [MPR2 checklist](MPR2-PRESENTATION.md), [asset evidence](mpr2/EVIDENCE.md) and [resume instructions](CODEX-START.md).
+
+Resolve the checkpoint with `git ls-remote --heads origin multiplayer-readiness/mpr2-presentation` and compare with local HEAD. The import parent was `a6b7ec90ca88472df8f69468bbacc0c8c7a26858`.
+
+## Prior handover records
+
 # Current PPW development state — MPR1 review candidate
 
 MPR1 is the active assignment on `multiplayer-readiness/mpr1-simulation`. The released application is `0b9e10cefd042510e86d8e49e61a69cf8e57c95f` and the verified planning checkpoint was `ac80aeaf93ef38f35afa45b54eeecd7188bf3a5d`. Resume the current remote branch through [CODEX-START](CODEX-START.md), the [MPR1 checklist](MPR1-SIMULATION.md) and [calibration evidence](living-world/CALIBRATION.md#mpr1-world-and-simulation-integrity). [Issue #171](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/issues/171) · [Draft PR #172](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/172)

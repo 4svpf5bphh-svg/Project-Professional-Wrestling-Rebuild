@@ -2,7 +2,7 @@
 Baseline ea3ba4fc96ee02d4dc94e3600e40a3e6d186d03f, released MPR1. Owner approved all 40 designs. One writer; do not start MPR3–6.
 
 ## A — Import and inventory
-- [ ] Verify SHA-256 manifests in all four PPW-MPR2-approved-{results,tv,ppv,office}-40.zip archives (4/9/18/9 designs, 124 design files). Record archive hashes, exact asset paths and approval versions. Preserve source references in a durable repo-accessible location for account switches, without publishing prototype fixtures to the game bundle. No replacement artwork; no copying illustrative data or prototype state into live UI.
+- [x] Verify SHA-256 manifests in all four PPW-MPR2-approved-{results,tv,ppv,office}-40.zip archives (4/9/18/9 designs, 124 design files). Record archive hashes, exact asset paths and approval versions. Preserve source references in a durable repo-accessible location for account switches, without publishing prototype fixtures to the game bundle. No replacement artwork; no copying illustrative data or prototype state into live UI.
 - [ ] Map each approved design to exact existing SKU/style, price, ownership and shop preview; preserve independently equipped categories, free re-equip/default, existing custom poster uploads. Arena Pulse defaults are unchanged. Confirm the existing 12 videos remain intact.
 ## B — Complete integrated visual implementation
 - [ ] Replace legacy global/overlapping cosmetic rules with scoped theme tokens and shared existing components. Results: Territory TV, Fight Night, Underground Zine V2, Retro Booker '02 V2. Match/angle/report/financial/crowd flow/management/fallout/controls and all data readable; fix dark-on-dark and light-on-light text, legacy purple borders, graph labels and button states. Keep certified disclosure rules.
@@ -17,7 +17,7 @@ Baseline ea3ba4fc96ee02d4dc94e3600e40a3e6d186d03f, released MPR1. Owner approved
 MPR3 match editor, MPR4 intro typography/animation and reveal changes, MPR5 rival/news/notification changes, MPR6 fresh World are retained in ROAD-TO-MULTIPLAYER.md and await separate direction. Do not silently omit those items or implement them in this assignment.
 
 ## Approved transfer archives (owner supplies in Codex chat)
-These ZIPs are not uploaded to GitHub yet. Import on the first implementation checkpoint and preserve the approved references for account handoff. Whole-archive SHA-256:
+The original ZIPs were imported and are represented by the checked-in references and manifests. See [asset evidence](mpr2/EVIDENCE.md). Whole-archive SHA-256:
 - PPW-MPR2-approved-results-40.zip: bec42a98d38d0c74a424ae8cdc883c29b829b119fbcefd76dedf317d2a51651e
 - PPW-MPR2-approved-tv-40.zip: a5a0c032fc2488b410442a11d18e32d041a2aaa18125f57930a2603f2bf2feaf
 - PPW-MPR2-approved-ppv-40.zip: e40eeed1aea11adcd5c0b3d21790ecdd2472c665c87884de64aede71c0d80dec

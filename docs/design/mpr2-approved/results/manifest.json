@@ -1,0 +1,118 @@
+{
+  "collection": "PPW Road to Multiplayer \u2014 MPR2",
+  "status": "Owner-approved design references; complete category; checkpoint 40. Not production implementation.",
+  "skins": [
+    {
+      "id": "TERRITORY_TV",
+      "category": "results",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "results/territory-tv/PPW-Territory-TV-match.png",
+          "sha256": "eb7cc21b5c7087309f285aa49da27577dffce36dcaec96f38e24850520092343",
+          "bytes": 262865
+        },
+        {
+          "path": "results/territory-tv/PPW-Territory-TV-opening.png",
+          "sha256": "c3b6056af9fc26896969a22c29fa18c1b6ffbca792b54f747d03a721ad192368",
+          "bytes": 383293
+        },
+        {
+          "path": "results/territory-tv/PPW-Territory-TV-preview.html",
+          "sha256": "c99362016290daaa7e22ec4429a3526c90a051e8e68d9892ac4fefedd409921f",
+          "bytes": 30178
+        },
+        {
+          "path": "results/territory-tv/PPW-Territory-TV-summary.png",
+          "sha256": "77a05427a8304254eca9df03b894625cb0fc2cddeb36f0752b3b9b45f3591cc4",
+          "bytes": 222704
+        }
+      ]
+    },
+    {
+      "id": "FIGHT_NIGHT",
+      "category": "results",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "results/fight-night/PPW-Fight-Night-match.png",
+          "sha256": "af87476d548825c3772371238700a2cdfb3435844e8bc01c01183b63dfe5f3b2",
+          "bytes": 436381
+        },
+        {
+          "path": "results/fight-night/PPW-Fight-Night-opening.png",
+          "sha256": "7bb2e0d71e232e1a54cfa78820ebdd849cb9f4ed5d39c0cadfe2f314d947634c",
+          "bytes": 481673
+        },
+        {
+          "path": "results/fight-night/PPW-Fight-Night-preview.html",
+          "sha256": "fca24cce77f0a37e34840af7950d23b1a01c10dbd9d038274ad35cbc34ec7be0",
+          "bytes": 63459
+        },
+        {
+          "path": "results/fight-night/PPW-Fight-Night-summary.png",
+          "sha256": "66cb2e214995dc05b20e39e4941a2c15d4abc79a656782942f2589950bad5ea0",
+          "bytes": 295956
+        }
+      ]
+    },
+    {
+      "id": "UNDERGROUND_ZINE",
+      "category": "results",
+      "version": 2,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "results/underground-zine/PPW-Underground-Zine-V2-match.png",
+          "sha256": "ca9a5b0b93738d2e8a8feb68de350dc0dc1248cc30c42e3fd3af8dbc59479f8a",
+          "bytes": 290440
+        },
+        {
+          "path": "results/underground-zine/PPW-Underground-Zine-V2-opening.png",
+          "sha256": "08c15dd768861ce1fdbfb7dfc65dfd98dd49f375a6b26df932bcbfaaeab3028f",
+          "bytes": 378166
+        },
+        {
+          "path": "results/underground-zine/PPW-Underground-Zine-V2-preview.html",
+          "sha256": "9fbd0c39a55b6e2bb7a384f4b56f85a81ac0aeee4817424e130ec7d7b7720510",
+          "bytes": 64044
+        },
+        {
+          "path": "results/underground-zine/PPW-Underground-Zine-V2-summary.png",
+          "sha256": "cd2584dc424359392b9bea920dc3aee3f891b32499c24964309ff6d608bbf276",
+          "bytes": 198595
+        }
+      ]
+    },
+    {
+      "id": "RETRO_BOOKER_02",
+      "category": "results",
+      "version": 2,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "results/retro-booker-02/PPW-Retro-Booker-02-V2-match.png",
+          "sha256": "b2f4c52f122672ce017c649137a5056f44d53eea8d76a49cd48fc1e429f67e49",
+          "bytes": 452620
+        },
+        {
+          "path": "results/retro-booker-02/PPW-Retro-Booker-02-V2-opening.png",
+          "sha256": "7cffdc11b926d663286e0e9ac9c05e1e68c7e7b4bcc90774c90dc0fde2ba3ca7",
+          "bytes": 401784
+        },
+        {
+          "path": "results/retro-booker-02/PPW-Retro-Booker-02-V2-preview.html",
+          "sha256": "b43656f19f8fe3d9d696a775b04250336d107ca9c0e3533d36b2ef5c4d89bb7c",
+          "bytes": 63955
+        },
+        {
+          "path": "results/retro-booker-02/PPW-Retro-Booker-02-V2-summary.png",
+          "sha256": "d64c872771d066b4268f5b5ceb5a3561d0c7b7080a3ab2f9bebfa118e61a192d",
+          "bytes": 323308
+        }
+      ]
+    }
+  ]
+}

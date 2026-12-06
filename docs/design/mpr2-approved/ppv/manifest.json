@@ -1,0 +1,421 @@
+{
+  "collection": "PPW Road to Multiplayer \u2014 MPR2",
+  "status": "Owner-approved design references; complete category; checkpoint 40. Not production implementation.",
+  "skins": [
+    {
+      "id": "THUNDER_STRIKE",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/thunder-strike/PPW-Thunder-Strike-opening.png",
+          "sha256": "28b0c8fba838c207196acd33abff59eabd0c34c0948db4f2e30351abba5915d2",
+          "bytes": 485967
+        },
+        {
+          "path": "ppv/thunder-strike/PPW-Thunder-Strike-poster.png",
+          "sha256": "326dc9deefc10646f35ea29eb6dc1b275b19abdc658c2d01b68f3ada5e072e29",
+          "bytes": 465674
+        },
+        {
+          "path": "ppv/thunder-strike/PPW-Thunder-Strike-preview.html",
+          "sha256": "35651a47faa0e92a37392095c98a5a4330e18d56f64ab46c4e0e89ba7607015b",
+          "bytes": 70914
+        }
+      ],
+      "condition": "Preserve original animated lightning; preview includes local slow pulse and reduced motion."
+    },
+    {
+      "id": "HIGH_NOON",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/high-noon/PPW-High-Noon-opening.png",
+          "sha256": "7dfe61caa943e8b55c42ace0a616e1e6191843416a3bbdab3810013757ecef79",
+          "bytes": 455179
+        },
+        {
+          "path": "ppv/high-noon/PPW-High-Noon-poster.png",
+          "sha256": "1cbda2c91c796c343fe021e99002d99f7e6a4e32c506b1b4d66a352a7cfb7a70",
+          "bytes": 445092
+        },
+        {
+          "path": "ppv/high-noon/PPW-High-Noon-preview.html",
+          "sha256": "46b5441b54b71f47481a8a1475bd20c97a2c19da4fba44ea549d2f22cec1552e",
+          "bytes": 72166
+        }
+      ]
+    },
+    {
+      "id": "NEON_NIGHTS",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/neon-nights/PPW-Neon-Nights-opening.png",
+          "sha256": "37f8447c87f78b6e76cece3742efe16de22ea9ccdf15f361ff310b3c1c60e66f",
+          "bytes": 491620
+        },
+        {
+          "path": "ppv/neon-nights/PPW-Neon-Nights-poster.png",
+          "sha256": "f9b42071c71d62621794739b8ddea8c570c2d602eb3a09d3fefa52bd582a0415",
+          "bytes": 451854
+        },
+        {
+          "path": "ppv/neon-nights/PPW-Neon-Nights-preview.html",
+          "sha256": "8d7caf44ce5e4efb71a59c7a24863290f4ab6596c9d6cda9b6f6bd66f4bf15c4",
+          "bytes": 89914
+        }
+      ]
+    },
+    {
+      "id": "SPOTLIGHT_SHOWDOWN",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/spotlight-showdown/PPW-Spotlight-Showdown-opening.png",
+          "sha256": "d2fbd298eb08038f477c8edaab422b5070857943410f10b0cca6b9cafeb58ef5",
+          "bytes": 462554
+        },
+        {
+          "path": "ppv/spotlight-showdown/PPW-Spotlight-Showdown-poster.png",
+          "sha256": "9d9c631afdf0b40f2510939c4d39938c3468a53be4c00677214e5cc44209d1da",
+          "bytes": 436235
+        },
+        {
+          "path": "ppv/spotlight-showdown/PPW-Spotlight-Showdown-preview.html",
+          "sha256": "1236330f1fd61348088aabc2543c9626428f9a897e668e8a3da34ac064857e7e",
+          "bytes": 106856
+        }
+      ]
+    },
+    {
+      "id": "EMPIRE",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/empire/PPW-Empire-opening.png",
+          "sha256": "913b9d33d603b4df2baf1271d72f984d70e6662e967f68513a4cb210fac197aa",
+          "bytes": 439766
+        },
+        {
+          "path": "ppv/empire/PPW-Empire-poster.png",
+          "sha256": "b468812fd23a2af56b432ca0ec88079c023875ae653b38683d74d4f6bbad8b10",
+          "bytes": 374191
+        },
+        {
+          "path": "ppv/empire/PPW-Empire-preview.html",
+          "sha256": "83512b2b93cf9cc88c4d77074264b50af7a2aaa06d590a1eacb44b7142428125",
+          "bytes": 77250
+        }
+      ]
+    },
+    {
+      "id": "INFERNO",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/inferno/PPW-Inferno-opening.png",
+          "sha256": "c99fccc3fa2dada1d426dab2ebf883cee53d14336ff81e592f1049ec3e540ee8",
+          "bytes": 428963
+        },
+        {
+          "path": "ppv/inferno/PPW-Inferno-poster.png",
+          "sha256": "a53736f282dee70541b06e3e3b4e29aa9d8bd0943318943688599d9a42c1716d",
+          "bytes": 386402
+        },
+        {
+          "path": "ppv/inferno/PPW-Inferno-preview.html",
+          "sha256": "c5cba67a80a7593d0399c4ae0a678af5b3f191a5ed1fbd106732659cd736b353",
+          "bytes": 74408
+        }
+      ]
+    },
+    {
+      "id": "RETRO_BROADCAST",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/retro-broadcast/PPW-Retro-Broadcast-opening.png",
+          "sha256": "8ed0bc997cc850fc49a55f0082c1dc38409acb2804e73fa106fa0142a3eabedc",
+          "bytes": 405644
+        },
+        {
+          "path": "ppv/retro-broadcast/PPW-Retro-Broadcast-poster.png",
+          "sha256": "7782e3f9bdd38104dc4810b07e390bc5d63a747fac9dfe57817bc590cf3280de",
+          "bytes": 345925
+        },
+        {
+          "path": "ppv/retro-broadcast/PPW-Retro-Broadcast-preview.html",
+          "sha256": "51ceb004f7748ed540d3f17f192828d7c76ddbcd7309aba1944904ecff0c6de6",
+          "bytes": 70072
+        }
+      ]
+    },
+    {
+      "id": "VEGAS_LIGHTS",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/vegas-lights/PPW-Vegas-Lights-opening.png",
+          "sha256": "ade8c7c6b6c19db3bf194f36011ced15b545356708cfae20a095867dd920ec40",
+          "bytes": 387830
+        },
+        {
+          "path": "ppv/vegas-lights/PPW-Vegas-Lights-poster.png",
+          "sha256": "3c5a7009c41aa73d2dc8a4f8d3731b96c8b248e683d7be6d7da03b9149d4c9c4",
+          "bytes": 323327
+        },
+        {
+          "path": "ppv/vegas-lights/PPW-Vegas-Lights-preview.html",
+          "sha256": "fbc6bc975de6d52da26ba45ee097f39e46b1490d588368cf1a1bc7fa6f197fed",
+          "bytes": 71824
+        }
+      ]
+    },
+    {
+      "id": "ECLIPSE",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/eclipse/PPW-Eclipse-opening.png",
+          "sha256": "dae996332a6f916d4b5c48000dd4114f6f034cb140b384d5dc2e23c728634b54",
+          "bytes": 487365
+        },
+        {
+          "path": "ppv/eclipse/PPW-Eclipse-poster.png",
+          "sha256": "153fcfc3258ad9ebc92181d07c1c61cd4e43567d51f61413924299b59bfbdcc0",
+          "bytes": 532883
+        },
+        {
+          "path": "ppv/eclipse/PPW-Eclipse-preview.html",
+          "sha256": "c8c03c619440ec943113048eaee3467e21cf462a8d193c799d024a6618838cc2",
+          "bytes": 81195
+        }
+      ]
+    },
+    {
+      "id": "RIOT_SIGNAL",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/riot-signal/PPW-Riot-Signal-opening.png",
+          "sha256": "c8a0d6452f43a7b93c56f9602112e6a6d1a1c3066c28f770eb7f45606c8725a5",
+          "bytes": 335516
+        },
+        {
+          "path": "ppv/riot-signal/PPW-Riot-Signal-poster.png",
+          "sha256": "9c27ccafc084e9df86f66b8c4d40cabf9e368727f8a7c9aa19a2b5e7e9b3c1f7",
+          "bytes": 174163
+        },
+        {
+          "path": "ppv/riot-signal/PPW-Riot-Signal-preview.html",
+          "sha256": "d1e7c76c5f6726436001726db6d21eefc9001edbb5c2e17807a7488550b898e5",
+          "bytes": 69997
+        }
+      ]
+    },
+    {
+      "id": "STEELWORKS",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/steelworks/PPW-Steelworks-opening.png",
+          "sha256": "3fcb4ad3521e0b3531d393f2f1df5a34288655d52b2b46f584055f10998244de",
+          "bytes": 524978
+        },
+        {
+          "path": "ppv/steelworks/PPW-Steelworks-poster.png",
+          "sha256": "41f70c6e7cea398ba4b0be377b9045256179e388fd9fc82eb7f99bd22ab4acd9",
+          "bytes": 586916
+        },
+        {
+          "path": "ppv/steelworks/PPW-Steelworks-preview.html",
+          "sha256": "5a5aedf01d3c73fd2f7d557c8ed50e1177198248673ce1d0df75a85398925662",
+          "bytes": 72651
+        }
+      ]
+    },
+    {
+      "id": "FROZEN_CROWN",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/frozen-crown/PPW-Frozen-Crown-opening.png",
+          "sha256": "1731c27ca0bd239eaf7c5df1351be7d93c9e5e4e84d76b535de708f796e423da",
+          "bytes": 482345
+        },
+        {
+          "path": "ppv/frozen-crown/PPW-Frozen-Crown-poster.png",
+          "sha256": "6748d089c05d412ac794b0dd6a2e567d477475a6827c59de64c176d53371c0ff",
+          "bytes": 513386
+        },
+        {
+          "path": "ppv/frozen-crown/PPW-Frozen-Crown-preview.html",
+          "sha256": "9ddfeca0319a68c07ab76ae14e2e183f386c7ecee3de1bc621bc8ecbb6e20ede",
+          "bytes": 72409
+        }
+      ]
+    },
+    {
+      "id": "LASER_GRID",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/laser-grid/PPW-Laser-Grid-opening.png",
+          "sha256": "b880b2ffcc21a9cdf3607233fd80bd9749956922956f73d69150f1333f2d6443",
+          "bytes": 474111
+        },
+        {
+          "path": "ppv/laser-grid/PPW-Laser-Grid-poster.png",
+          "sha256": "ad8d6eb90419c444ff340514cbd779ec1f941aeae1cf92ee4d6d87961c781a6f",
+          "bytes": 518232
+        },
+        {
+          "path": "ppv/laser-grid/PPW-Laser-Grid-preview.html",
+          "sha256": "51c3075dd1f29a3ac30182119d1c7388d435859a60cc82f77bd5bc44f5ee69ac",
+          "bytes": 70071
+        }
+      ]
+    },
+    {
+      "id": "CROWN_THEATRE",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/crown-theatre/PPW-Crown-Theatre-opening.png",
+          "sha256": "4c78b3209a2c0140f8767063d528905c7218a1907df86f923e05608b7b5a0f2a",
+          "bytes": 464838
+        },
+        {
+          "path": "ppv/crown-theatre/PPW-Crown-Theatre-poster.png",
+          "sha256": "54289e6a72d9f6060879bca60d55b6a712b57a552596ec901d27d97327659762",
+          "bytes": 473708
+        },
+        {
+          "path": "ppv/crown-theatre/PPW-Crown-Theatre-preview.html",
+          "sha256": "97346e4bb23f9f05c3185d7e798f530b15c9955a06c3d2e9039c1562e9d33812",
+          "bytes": 70531
+        }
+      ]
+    },
+    {
+      "id": "TIDAL_FORCE",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/tidal-force/PPW-Tidal-Force-opening.png",
+          "sha256": "9245d227cc00ba10e07bd847866f0515f39446be2de6d5ec2492a44d22b10749",
+          "bytes": 422500
+        },
+        {
+          "path": "ppv/tidal-force/PPW-Tidal-Force-poster.png",
+          "sha256": "61e7552922f8b193bfc4be4524f26c6c2459a568d7ab94780cf5afeb36c7767c",
+          "bytes": 479269
+        },
+        {
+          "path": "ppv/tidal-force/PPW-Tidal-Force-preview.html",
+          "sha256": "1936cc203de19276394204e623d16de68ee329bd61a4cbe6652b8654af7520a5",
+          "bytes": 69640
+        }
+      ]
+    },
+    {
+      "id": "BLOOD_MOON",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/blood-moon/PPW-Blood-Moon-opening.png",
+          "sha256": "1718968a066b2dab6b84059b86fa2efb336090a775d3537b793cd08150cce04b",
+          "bytes": 424616
+        },
+        {
+          "path": "ppv/blood-moon/PPW-Blood-Moon-poster.png",
+          "sha256": "8803a4a283b1dc1463090af121583e43db7cf966c70190a4d5a9da7a3b40bdf0",
+          "bytes": 438852
+        },
+        {
+          "path": "ppv/blood-moon/PPW-Blood-Moon-preview.html",
+          "sha256": "0488f6a8269940d40550e59fc5c038bef09e8a666ec54e9317787ec028f6e60b",
+          "bytes": 69540
+        }
+      ]
+    },
+    {
+      "id": "CIRCUIT_BREAKER",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/circuit-breaker/PPW-Circuit-Breaker-opening.png",
+          "sha256": "ec56140a5d2518b6459f828d0336fe8a5cc08ab00cf6176b2b7f47f9baacda00",
+          "bytes": 434313
+        },
+        {
+          "path": "ppv/circuit-breaker/PPW-Circuit-Breaker-poster.png",
+          "sha256": "fc3ba8da0e57860dcede002f576258c663583316a6b5a4b3f52d1b6c703e4423",
+          "bytes": 420032
+        },
+        {
+          "path": "ppv/circuit-breaker/PPW-Circuit-Breaker-preview.html",
+          "sha256": "e340c79ca86b873dab1400f11559d3c0bf67ff2bb6b88d6a3568c9247f9d8b6c",
+          "bytes": 69710
+        }
+      ]
+    },
+    {
+      "id": "AFTERSHOCK",
+      "category": "ppv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "ppv/aftershock/PPW-Aftershock-opening.png",
+          "sha256": "5f37bcf8a4e6945255dd7db8855564c3c6eab874ca9789e19cb41d98c38631fe",
+          "bytes": 438270
+        },
+        {
+          "path": "ppv/aftershock/PPW-Aftershock-poster.png",
+          "sha256": "164f17c27b36478946d3fbab9d683c80528e955bac361411a5d7f4b8ed145dc9",
+          "bytes": 484509
+        },
+        {
+          "path": "ppv/aftershock/PPW-Aftershock-preview.html",
+          "sha256": "8b555afe3805d0ede48a830d6000dec04b0839b3852f07e86c93140bc89f7b5f",
+          "bytes": 70000
+        }
+      ]
+    }
+  ]
+}

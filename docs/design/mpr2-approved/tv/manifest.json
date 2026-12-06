@@ -1,0 +1,213 @@
+{
+  "collection": "PPW Road to Multiplayer \u2014 MPR2",
+  "status": "Owner-approved design references; complete category; checkpoint 40. Not production implementation.",
+  "skins": [
+    {
+      "id": "PRIME_TIME_COMBAT",
+      "category": "tv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "tv/prime-time-combat/PPW-Prime-Time-Combat-opening.png",
+          "sha256": "6c80fc97405484924687448db85316f92dcad36a720e26005db667bca9de25c5",
+          "bytes": 469704
+        },
+        {
+          "path": "tv/prime-time-combat/PPW-Prime-Time-Combat-preview.html",
+          "sha256": "03f20fd66e0df306a3dec7a6d22af4d09143e1d8595149b94620c276a8a8d6a0",
+          "bytes": 150017
+        },
+        {
+          "path": "tv/prime-time-combat/PPW-Prime-Time-Combat-title.png",
+          "sha256": "5fa32de2e5775c5fb20503230500f09913f279b2b44e3f2d30636dc89b3b374d",
+          "bytes": 820756
+        }
+      ]
+    },
+    {
+      "id": "SATURDAY_NIGHT_TERRITORY",
+      "category": "tv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "tv/saturday-night-territory/PPW-Saturday-Night-Territory-opening.png",
+          "sha256": "0998ffa6d9e9df83c4969c3d26f6ee2b0d00607c41165b5957af6c0ad4d29ad6",
+          "bytes": 503754
+        },
+        {
+          "path": "tv/saturday-night-territory/PPW-Saturday-Night-Territory-preview.html",
+          "sha256": "2061718ce5b72251a9c72fa76a8f919571d7dd80998b9ac45eeb4e263ce96ce1",
+          "bytes": 171113
+        },
+        {
+          "path": "tv/saturday-night-territory/PPW-Saturday-Night-Territory-title.png",
+          "sha256": "be936d5593140555756d40e99210b2bfddb05d8e02b19087c9a2cd3abcf7aabf",
+          "bytes": 630610
+        }
+      ]
+    },
+    {
+      "id": "MIDNIGHT_FREQUENCY",
+      "category": "tv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "tv/midnight-frequency/PPW-Midnight-Frequency-opening.png",
+          "sha256": "1731b78ace590ddc2b4290a47e66adf73bb934b5874695685c264a9d67dcaa02",
+          "bytes": 503194
+        },
+        {
+          "path": "tv/midnight-frequency/PPW-Midnight-Frequency-preview.html",
+          "sha256": "49febf81a47c94da8c40de8b0c4beec312ab13cd73fce9c12872c62ad0d64b54",
+          "bytes": 271995
+        },
+        {
+          "path": "tv/midnight-frequency/PPW-Midnight-Frequency-title.png",
+          "sha256": "5b55ecf47b6a4590a48b464b51af3008d0eea1d102376929824a007a2457a21c",
+          "bytes": 723441
+        }
+      ]
+    },
+    {
+      "id": "PRIZEFIGHT",
+      "category": "tv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "tv/prizefight/PPW-Prizefight-opening.png",
+          "sha256": "ce1083aa74765f10c9394d4ac73dc253129565ac7e7e82104c41f6105eb6f1dd",
+          "bytes": 406519
+        },
+        {
+          "path": "tv/prizefight/PPW-Prizefight-preview.html",
+          "sha256": "27f8659e036c2586a810314991a6eca07d18fb912821e23841e9176e607b94a7",
+          "bytes": 180908
+        },
+        {
+          "path": "tv/prizefight/PPW-Prizefight-title.png",
+          "sha256": "3609a76770c518a08d27efb0c3585f8f0f901e606927de720695bd9e6915909b",
+          "bytes": 537210
+        }
+      ]
+    },
+    {
+      "id": "RENEGADE_TV",
+      "category": "tv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "tv/renegade-tv/PPW-Renegade-TV-opening.png",
+          "sha256": "cd5aac3dfbf0ead344ad81c2a57e7d64a496a08bcd8421afeaaa8bd15392a7c7",
+          "bytes": 442617
+        },
+        {
+          "path": "tv/renegade-tv/PPW-Renegade-TV-preview.html",
+          "sha256": "cca1d3d5f8b7da84172c47c8ff6d7e83be69946c50a866fb99da7a3f7a161309",
+          "bytes": 262386
+        },
+        {
+          "path": "tv/renegade-tv/PPW-Renegade-TV-title.png",
+          "sha256": "578ebc36e90e47ec3ee4a74eb31e255352b47d9021db3fdf5a0563c77a462fa6",
+          "bytes": 723638
+        }
+      ]
+    },
+    {
+      "id": "THE_GRAND_STAGE",
+      "category": "tv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "tv/the-grand-stage/PPW-The-Grand-Stage-opening.png",
+          "sha256": "cedc8039f461b015a663354b997844abfeee108ba7176fe10c9d7cbf53e84972",
+          "bytes": 471886
+        },
+        {
+          "path": "tv/the-grand-stage/PPW-The-Grand-Stage-preview.html",
+          "sha256": "8cd55fa2a50f494dd99992882c405d141e361da709bb22e94ea2594c271a7578",
+          "bytes": 291431
+        },
+        {
+          "path": "tv/the-grand-stage/PPW-The-Grand-Stage-title.png",
+          "sha256": "adcdc05ba1def754eb013c98c2558a371aa98391b39e687048008a21abdf6381",
+          "bytes": 733287
+        }
+      ]
+    },
+    {
+      "id": "BOOKERVISION_2002",
+      "category": "tv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "tv/bookervision-2002/PPW-BookerVision-2002-opening.png",
+          "sha256": "770a8a927c18b3e7dba56580f82fc7ffcb930f75137536aa750bff581fbe38a8",
+          "bytes": 425240
+        },
+        {
+          "path": "tv/bookervision-2002/PPW-BookerVision-2002-preview.html",
+          "sha256": "fa22c6656507b6e529b7f67d09b71dd65282825510d36c37c88172f856d5ed15",
+          "bytes": 292326
+        },
+        {
+          "path": "tv/bookervision-2002/PPW-BookerVision-2002-title.png",
+          "sha256": "4fea038f3417109369115e1cc9687990a8b472a0591c7357e5609d9d9687c3be",
+          "bytes": 688935
+        }
+      ]
+    },
+    {
+      "id": "STRONG_STYLE_NETWORK",
+      "category": "tv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "tv/strong-style-network/PPW-Strong-Style-Network-opening.png",
+          "sha256": "4e19db093c8c3d8b8a9a3aab6d4e385ef7a317c8ada848ed8aebfe7b2be0a7f3",
+          "bytes": 433001
+        },
+        {
+          "path": "tv/strong-style-network/PPW-Strong-Style-Network-preview.html",
+          "sha256": "86376cdffb4d3b2c55d23910bf0bf0ddd60a5a13c413b71ea1b7e59cff495302",
+          "bytes": 261306
+        },
+        {
+          "path": "tv/strong-style-network/PPW-Strong-Style-Network-title.png",
+          "sha256": "e0cfde1b44f6434b8c4eba3691b7bb4fe860c58d938b44311d2d0a8d95c4c7f7",
+          "bytes": 657924
+        }
+      ]
+    },
+    {
+      "id": "LUCHA_FIESTA",
+      "category": "tv",
+      "version": 1,
+      "approved": "2026-12-05",
+      "files": [
+        {
+          "path": "tv/lucha-fiesta/PPW-Lucha-Fiesta-opening.png",
+          "sha256": "25a33db1cd7ba7d9c7cc82b3ce43ec6daaae3c267eb6900e109c053d3ba87e18",
+          "bytes": 428376
+        },
+        {
+          "path": "tv/lucha-fiesta/PPW-Lucha-Fiesta-preview.html",
+          "sha256": "8250d7358df03e9330034254a6d64767f3930cfd2eb5c51ebfa73fe5e23ffbcd",
+          "bytes": 541559
+        },
+        {
+          "path": "tv/lucha-fiesta/PPW-Lucha-Fiesta-title.png",
+          "sha256": "79d6c871f8ac82accfd7d88e435ac09ad5e7141442baae0640a5f8a343cc2efc",
+          "bytes": 958116
+        }
+      ]
+    }
+  ]
+}
