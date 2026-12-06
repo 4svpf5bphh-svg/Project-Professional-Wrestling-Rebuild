@@ -58,6 +58,59 @@ const button=(label:string,action:()=>void)=>{
 };
 type BroadcastBranding={id:BroadcastIntroId;promotion:string;show:string};
 
+function broadcastName(css:string,name:string){
+ const paragraph=el("p",css);
+ for(const part of name.split(/(\s+)/u)){
+  if(!part)continue;
+  paragraph.append(/^\s/u.test(part)?part:el("span","ppw-broadcast-intro-word",part));
+ }
+ return paragraph;
+}
+
+/** Fit the rendered type, including fallback glyphs, tracking and wrapped lines. */
+function fitBroadcastNames(frame:HTMLElement,names:HTMLElement,promotion:HTMLElement,show:HTMLElement){
+ const text=show.parentElement!;
+ const scale=(element:HTMLElement,value:number)=>element.style.setProperty("--ppw-intro-fit",String(value));
+ const largestFit=(fits:(value:number)=>boolean)=>{
+  if(fits(1))return 1;
+  let low=0,high=1;
+  for(let step=0;step<9;step++){
+   const middle=(low+high)/2;
+   if(fits(middle))low=middle;else high=middle;
+  }
+  return low;
+ };
+ const fitWidth=(element:HTMLElement)=>largestFit(value=>{
+  scale(element,value);
+  return element.scrollWidth<=element.clientWidth;
+ });
+ const fit=()=>{
+  if(!frame.clientWidth||!names.clientHeight)return;
+  const promotionFit=fitWidth(promotion);
+  const showFit=fitWidth(show);
+  const setScale=(value:number)=>{
+   scale(promotion,promotionFit*value);
+   scale(show,showFit*value);
+  };
+  const size=largestFit(value=>{
+   setScale(value);
+   return text.getBoundingClientRect().height<=names.clientHeight;
+  });
+  setScale(size);
+  names.dataset.fitted="";
+ };
+ // The overlay is out of flow. Fitting it never resizes the observed frame.
+ const resize=new ResizeObserver(fit);
+ resize.observe(frame);
+ document.fonts.addEventListener("loadingdone",fit);
+ document.fonts.addEventListener("loadingerror",fit);
+ return ()=>{
+  resize.disconnect();
+  document.fonts.removeEventListener("loadingdone",fit);
+  document.fonts.removeEventListener("loadingerror",fit);
+ };
+}
+
 export function playCinematic(kind:CinematicKind,onFinish?:(fallback:boolean)=>void){
  return playFilm(titles[kind],"/cinematics/"+kind+".mp4",onFinish,kind);
 }
@@ -81,10 +134,11 @@ function playFilm(title:string,source:string,onFinish?:((fallback:boolean)=>void
  video.playsInline=true;video.defaultMuted=true;video.muted=true;video.preload="none";
  video.setAttribute("aria-label",title);
  const status=el("p","ppw-cinematic-status","Preparing the film…");status.setAttribute("role","status");
- let settled=false,timer:ReturnType<typeof setTimeout>|undefined;
+ let settled=false,timer:ReturnType<typeof setTimeout>|undefined,stopFitting:(()=>void)|undefined;
  const finish=(fallback:boolean,notify=true)=>{
   if(settled)return;settled=true;
   clearTimeout(timer);
+  stopFitting?.();
   active=null;video.pause();video.removeAttribute("src");video.load();
   if(dialog.open)dialog.close();
   dialog.remove();
@@ -108,13 +162,14 @@ function playFilm(title:string,source:string,onFinish?:((fallback:boolean)=>void
  if(branding){
   const frame=el("div","ppw-broadcast-intro-frame");
   const names=el("div","ppw-broadcast-intro-names");
-  const showName=el("p","ppw-broadcast-intro-show",branding.show);
-  showName.style.setProperty("--ppw-intro-title-size",Math.max(6,13-Math.max(0,branding.show.length-20)/13)+"cqi");
-  names.append(el("p","ppw-broadcast-intro-promotion",branding.promotion),showName);
-  names.hidden=true;
+  const text=el("div","ppw-broadcast-intro-type");
+  const promotion=broadcastName("ppw-broadcast-intro-promotion",branding.promotion);
+  const showName=broadcastName("ppw-broadcast-intro-show",branding.show);
+  text.append(promotion,showName);names.append(text);
   frame.append(video,names);dialog.append(heading,frame,status,controls);
+  stopFitting=fitBroadcastNames(frame,names,promotion,showName);
   const updateNames=()=>{
-   names.hidden=!Number.isFinite(video.duration)||video.currentTime<Math.max(0,video.duration-3);
+   names.toggleAttribute("data-on-air",Number.isFinite(video.duration)&&video.currentTime>=Math.max(0,video.duration-3));
   };
   video.addEventListener("loadedmetadata",updateNames);
   video.addEventListener("timeupdate",updateNames);

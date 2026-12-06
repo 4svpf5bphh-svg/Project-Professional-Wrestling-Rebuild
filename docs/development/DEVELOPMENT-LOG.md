@@ -1108,3 +1108,9 @@ MPR2 PR #174 released at 9fe6b9e4ccafdec4de4152cae4e8423e2b00ade2; production dp
 - Owner authorised MPR4 only. Issue #178, branch multiplayer-readiness/mpr4-broadcast. Added A–D implementation and acceptance checklist; updated active roadmap/start/current/AGENTS; incorporated optional RTK guidance (owner-provided browser trial, no actual quota measurements; full upstream audit outstanding).
 - Documentation-only checkpoint; no application, asset, dependency, CI, migration or production changes; no new application tests claimed. No hooks, proxy or installs.
 - Next: reproduce typography issue and complete all 12 intro treatments, then B/C and integrated D. Push verified checkpoints and resume first incomplete item. No MPR5/6, deployment or cron.
+
+### MPR4 Section A — actual film title fit, 2026-12-06
+
+- Reproduced Ascension breaking in the released BookerVision 2002 and Renegade TV final frames at 320 px. Fit both names against real browser layout at the rendered frame size, following each approved film's placement and motion. Kept the manifest, footage and entitlements intact.
+- Passed typecheck, the approved-media release build and 13 actual-film Chromium browser tests. [Frame comparisons and matrix coverage](mpr4/EVIDENCE.md). WebKit installation is blocked by the Cloud CDN allowlist and remains scheduled for hosted verification. Optional RTK was unavailable. Platform allowance was unavailable.
+- Next checkpoint covers the opted-in Legend reveal and matched signed Results baseline. The integrated hosted run is reserved for the final A–D candidate.
