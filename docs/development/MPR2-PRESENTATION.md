@@ -15,3 +15,10 @@ Baseline ea3ba4fc96ee02d4dc94e3600e40a3e6d186d03f, released MPR1. Owner approved
 - [ ] Push tested checkpoints and update CURRENT, DEVELOPMENT-LOG, active checklist and asset evidence throughout. One writer, clean handoff and verify remote head. Draft PR for owner review. No production access, merge, deployment, reset, cron or automatic advance.
 ## Boundaries
 MPR3 match editor, MPR4 intro typography/animation and reveal changes, MPR5 rival/news/notification changes, MPR6 fresh World are retained in ROAD-TO-MULTIPLAYER.md and await separate direction. Do not silently omit those items or implement them in this assignment.
+
+## Approved transfer archives (owner supplies in Codex chat)
+These ZIPs are not uploaded to GitHub yet. Import on the first implementation checkpoint and preserve the approved references for account handoff. Whole-archive SHA-256:
+- PPW-MPR2-approved-results-40.zip: bec42a98d38d0c74a424ae8cdc883c29b829b119fbcefd76dedf317d2a51651e
+- PPW-MPR2-approved-tv-40.zip: a5a0c032fc2488b410442a11d18e32d041a2aaa18125f57930a2603f2bf2feaf
+- PPW-MPR2-approved-ppv-40.zip: e40eeed1aea11adcd5c0b3d21790ecdd2472c665c87884de64aede71c0d80dec
+- PPW-MPR2-approved-office-40.zip: cf40795387d4b0ed61e4fb253053f36a3b959d3c19198d236242852e0c92e1d6
