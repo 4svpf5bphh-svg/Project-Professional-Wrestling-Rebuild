@@ -12,6 +12,7 @@ import {forecastContractCost} from "../domain/contract-cost-forecast.js";
 import {remainingRosterExposure} from "../domain/remaining-contract-exposure.js";
 import {contractStaffNotes} from "../domain/staff-context-advice.js";
 import {recommendTalentOffer} from "../domain/talent-offer-advice.js";
+import {contractDecisionVoice} from "../domain/wrestler-editorial-voice.js";
 import {CONTRACT_TERM_PRESETS,applyContractTermPreset,selectedContractTermPreset}
  from "../domain/contract-term-presets.js";
 export type ContractDeskView=Awaited<ReturnType<typeof readContractDesk>>;
@@ -359,6 +360,9 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
       (offer.counterTerms?"Requested terms · "+money(offer.counterTerms.weeklyGuarantee)+
        " per week · "+money(offer.counterTerms.appearanceFee)+" per appearance":
        offer.reason??"The proposed terms were declined. You can discuss a different offer.")));
+    const response=contractDecisionVoice({personId:offer.personId,name:offer.name},{
+     status:offer.status,counterTerms:!!offer.counterTerms,reason:offer.reason,renewal:!!offer.sourceContractId});
+    if(response)entry.append(el("p","ppw-contract-wrestler-response",response));
     if(offer.counterTerms&&offer.sourceContractId&&view.canEdit){
      const contractId=offer.sourceContractId,terms=offer.counterTerms;
      const source=view.roster.find(c=>c.contractId===contractId);

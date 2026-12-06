@@ -348,6 +348,11 @@ test("MPR5 Section C2: Back to top works across long views, hides on short/empty
   const btn=page.locator("button.ppw-back-to-top:visible").last();
   await expect(btn,`${label}: Back to top button visible`).toBeVisible();
   await btn.scrollIntoViewIfNeeded();
+  if(label==="Backstage Inbox"||label==="Backstage People"){
+   // Unlike the conversation thread, these views retain the floating dock.
+   const padding=await page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom));
+   expect(padding,label+": reserves the full dock on focus/scrollIntoView").toBeGreaterThanOrEqual(94);
+  }
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   const layout=await btn.evaluate(node=>{
    const b=node.getBoundingClientRect();

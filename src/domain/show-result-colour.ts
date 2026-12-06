@@ -86,12 +86,12 @@ export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
   flash?say("steals the fall","steal the fall"):finish==="SUBMISSION"?say("finds the submission","find the submission"):
   finish==="DISQUALIFICATION"?say("takes a contentious decision","take a contentious decision"):
   finish==="FOREIGN_OBJECT"?say("gets away with it","get away with it"):
-  has("HOT_TAG")?say("makes the tag count","make the tag count"):
+  clean&&has("HOT_TAG")?say("makes the tag count","make the tag count"):
   finish==="INJURY_STOPPAGE"?say("wins after the stoppage","win after the stoppage"):
-  has("NEAR_FALL")?say("takes the deciding fall","take the deciding fall"):
+  clean&&has("NEAR_FALL")?say("takes the deciding fall","take the deciding fall"):
   clean?say("scores the three-count","score the three-count"):entry.headline);
  const finishLine=!winner?describeNoWinnerFinish(finish,matchContext?.format.startsWith("Iron Man"))??entry.summary:
-  clean?winner+" took the deciding three-count.":
+  clean?winner+(has("NEAR_FALL")?" took the deciding three-count.":" earned the three-count."):
   flash?winner+" stole it with a flash pin.":
   finish==="SUBMISSION"?winner+" won by submission.":
   finish==="FOREIGN_OBJECT"?

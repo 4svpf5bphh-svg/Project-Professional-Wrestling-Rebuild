@@ -69,3 +69,12 @@ test("private staff backup requires separate explicit consent in the same eligib
  assert.equal(geminiStaffGroqBackupKey(allowed,"rival"),undefined);
  assert.equal(geminiStaffGroqBackupKey({...allowed,VERCEL_ENV:"preview"},"world"),undefined);
 });
+
+test("no Gemini API key means neither live feature nor private backup can be enabled, even with flags",async()=>{
+ const {geminiStaffGroqBackupKey}=await import("../src/domain/gemini-editorial-policy.js");
+ const {GEMINI_API_KEY:unused,...noKey}=env;
+ const settings={...noKey,PPW_GEMINI_STAFF_CONSULTATION:"YES",PPW_GEMINI_STAFF_GROQ_BACKUP:"YES",GROQ_API_KEY:"fixture"};
+ assert.equal(geminiEditorialConfig(settings,"world","RESULTS_FALLBACK"),undefined);
+ assert.equal(geminiEditorialConfig(settings,"world","STAFF_CONSULTATION"),undefined);
+ assert.equal(geminiStaffGroqBackupKey(settings,"world"),undefined);
+});

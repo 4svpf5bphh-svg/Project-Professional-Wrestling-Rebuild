@@ -700,6 +700,17 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
     const speaker=actors.join(" & ")||"The participants";
     const namedTargets=targets.join(" & ");
     const kind=entry.segmentKind??"SEGMENT";
+    // A booking payload can contain planned words and actions even when the
+    // performer refused or the scene was interrupted. Never narrate them as aired.
+    if(entry.outcome==="REFUSED"||entry.outcome==="INTERRUPTED"){
+     const label=kind.toLowerCase().replaceAll("_"," ");
+     const refused=entry.outcome==="REFUSED";
+     return {slotId:entry.slotId,
+      headline:((refused?"Did not go ahead: ":"Cut short: ")+speaker+" — "+label).slice(0,140),
+      recap:speaker+" was scheduled for "+(label==="interview"?"an ":"a ")+label+
+       (refused?". The planned segment was refused and did not go ahead.":
+        ". The segment was interrupted before completion. The full planned scene did not play out.")};
+    }
     const place=context?.scene?.location;
     const locations:Record<string,string>={
      ENTRANCE_RAMP:"the entrance ramp",LOCKER_ROOM:"the locker room",
@@ -727,15 +738,13 @@ export function buildVerifiedRingsideFallback(show:CompletedShowView):RingsideCo
     const lines=verifiedRingsideDialogue(entry).slice(0,3).map(a=>
      a.speaker+" said: “"+a.line+"”");
     const scripted=lines.length?" "+lines.join(". ")+".":"";
-    const end=entry.outcome==="REFUSED"?
-     " The request was refused on air.":entry.outcome==="INTERRUPTED"?
-      " The segment ended in an interruption.":"";
+    const reception=entry.crowdResponse>=85?" The moment drew a particularly strong response from the crowd.":entry.crowdResponse<45?" The segment struggled to connect with the crowd.":"";
     const absent=namedTargets&&context?.targetPresence==="MENTIONED"&&
      ["PROMO","INTERVIEW","CHALLENGE","CONTRACT_SIGNING"].includes(kind)?
      " "+namedTargets+" did not appear in the scene.":"";
     const composed=entry.segmentEditorial===true;
     return {slotId:entry.slotId,headline:(composed?entry.headline:headline).slice(0,140),
-     recap:(composed?entry.summary:setup+scripted+end+absent).slice(0,1600)};
+     recap:(composed?entry.summary:setup+scripted+absent+reception).slice(0,1600)};
    }
    if(entry.fallout?.narration)return {slotId:entry.slotId,...certifiedMatchFeature(entry,show.showId)};
    const sides=entry.matchContext?.sides??[];

@@ -727,3 +727,22 @@ test("an archived replay supplies exact actions to the provider and to the offli
   recap:withReplay.slots[0]!.recap+" Omega hit a second V-Trigger."},withReplay.slots[1]!]};
  assert.throws(()=>validateRingsideCopy(invented,modern),/absent from the certified replay/);
 });
+
+test("refused or interrupted filmed angles never turn planned words or actions into aired events",()=>{
+ const angle={...example.entries[1]!,segmentKind:"DEBUT",headline:"Opponent debuts",
+  summary:"The planned debut was not completed.",segmentEditorial:true,
+  segmentContext:{actorNames:["Opponent"],targetNames:[],videoPurpose:null,stableDecision:null,turnTargetAlignment:null}};
+ for(const outcome of ["REFUSED","INTERRUPTED"]){
+  const show={...example,entries:[{...angle,outcome}],matchCount:0,angleCount:1} as CompletedShowView;
+  const slot=buildVerifiedRingsideFallback(show).slots[0]!;
+  assert.match(slot.recap,/scheduled/);
+  assert.match(slot.recap,outcome==="REFUSED"?/refused and did not go ahead/:/interrupted before completion/);
+  assert.doesNotMatch(slot.headline+" "+slot.recap,/made a debut|arrives in|said:|drew a particularly strong response/i);
+ }
+});
+test("completed angle fallback differentiates exceptional and quiet reception",()=>{
+ const angle={...example.entries[1]!,segmentKind:"INTERVIEW",segmentContext:{actorNames:["Kenny Omega"],targetNames:[],videoPurpose:null,stableDecision:null,turnTargetAlignment:null}};
+ const show={...example,entries:[{...angle,crowdResponse:91}],matchCount:0,angleCount:1} as CompletedShowView;
+ assert.match(buildVerifiedRingsideFallback(show).slots[0]!.recap,/particularly strong response/);
+ assert.match(buildVerifiedRingsideFallback({...show,entries:[{...angle,crowdResponse:22}]} as CompletedShowView).slots[0]!.recap,/struggled to connect/);
+});

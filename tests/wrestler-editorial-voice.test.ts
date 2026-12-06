@@ -68,3 +68,16 @@ test("named story voices preserve group and finale semantics even with mixed rec
   assert.notEqual(finale,solo);assert.doesNotMatch(finale,/give me|give us|next scene/i);
  }
 });
+
+test("Contract Desk voice reflects accepted or countered terms, never an administrative rejection",async()=>{
+ const {contractDecisionVoice}=await import("../src/domain/wrestler-editorial-voice.js");
+ const t={personId:"t",name:"Undertaker"},m={personId:"m",name:"MJF"};
+ const accepted={status:"ACCEPTED",counterTerms:false,renewal:true};
+ assert.match(contractDecisionVoice(t,accepted)!,/agreement/);
+ assert.notEqual(contractDecisionVoice(t,accepted),contractDecisionVoice(m,accepted));
+ const counter={status:"REJECTED",counterTerms:true,renewal:true};
+ assert.match(contractDecisionVoice(m,counter)!,/what I want/);
+ assert.equal(contractDecisionVoice(m,{...counter,reason:"Another exclusive commitment prevents the deal."}),null);
+ assert.equal(contractDecisionVoice(m,{...counter,counterTerms:false}),null);
+ assert.equal(contractDecisionVoice(m,{...counter,status:"PENDING"}),null);
+});

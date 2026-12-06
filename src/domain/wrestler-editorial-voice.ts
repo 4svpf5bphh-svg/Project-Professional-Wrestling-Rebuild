@@ -190,3 +190,32 @@ export function privateWrestlerReply(s:PrivateWrestlerSpeaker,decision:string,st
  }
  return canonical;
 }
+
+/** Contract Desk fiction is limited to an actual accepted offer or issued
+ * counteroffer. Administrative rejection is not a wrestler speaking. */
+export function contractDecisionVoice(s:PrivateWrestlerSpeaker,decision:{
+ status:string;counterTerms:boolean;reason?:string|null;renewal:boolean
+}):string|null{
+ if(decision.reason||decision.status==="PENDING"||
+  (decision.status!=="ACCEPTED"&&!decision.counterTerms))return null;
+ const accepted=decision.status==="ACCEPTED",key=voiceKey(s.name),tone=temperament(s.personId,s.name);
+ const exact:Record<string,readonly [string,string]>={
+  undertaker:["We have an agreement. Let the work speak for itself.","These are the terms I would consider."],
+  mjf:["We have a deal. Now there's an investment you can feel good about.","Close, but not quite. Here's what I want."],
+  "william regal":["Those terms will do nicely. I look forward to the work.","I think these revised terms would be more appropriate."],
+  "jon moxley":["Deal. Let's get to work.","Not that package. Here's what I'd consider."],
+  "toni storm":["A deal, darling. On with the production.","Darling, the terms need a little revision."],
+  "cm punk":["That works for me. Let's get on with it.","I'd rather do this properly. Take a look at these terms."],
+  gunther:["The agreement is acceptable. Now to the wrestling.","I would consider the revised agreement."],
+  "roman reigns":["We have an agreement.","These are the terms I am prepared to consider."],
+  "konosuke takeshita":["I'm pleased we agreed. I want to keep improving.","I'd like you to consider this revised package."]
+ };
+ const generic:Record<WrestlerPersonality,readonly [string,string]>={
+  LEADER:["We have an agreement. Let's make the work count.","I'd like you to consider the revised terms."],
+  POLITICIAN:["That package works for me. We have a deal.","We're not quite there. Take a look at my terms."],
+  LOYALIST:[decision.renewal?"I'm glad we can keep working together.":"I'm looking forward to working together.","I'd like to make this work. Could we discuss these terms?"],
+  VOLATILE:["Deal. On to the wrestling.","I need a different package. Here are my terms."],
+  CRAFT_PURIST:["I'm happy with the agreement. Let's focus on the work.","I would prefer the revised package."]
+ };
+ return ((Object.hasOwn(exact,key)?exact[key]:undefined)??generic[tone])[accepted?0:1];
+}
