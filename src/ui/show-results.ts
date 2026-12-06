@@ -501,6 +501,8 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
    const caption=posterCard.querySelector(".ppw-ep-main-label");
    const match=posterCard.querySelector(".ppw-ep-main");
    if(caption)caption.textContent="MAIN EVENT";
+   const card=posterCard.querySelector<HTMLElement>(".ppw-ep-card");
+   if(card)card.hidden=false;
    if(match)match.textContent=sides.join(" vs ");
   }
   revealActions.remove();liveStatus.remove();

@@ -30,3 +30,10 @@ The original ZIPs were imported and are represented by the checked-in references
 ## Verify committed references
 
 Run `python3 scripts/import-mpr2-designs.py` from the branch checkout. The verified import checkpoint `d9fb3dc20d0cacc113650bdb8b45d5dffabc8edc` made these files available without attachments.
+
+
+## Owner review correction
+
+- [x] Compare all 18 PPV prototypes and restore the approved artwork, decorative layers and framing across the shared poster renderer.
+- [ ] Finish the nine Staff Office, four Results and nine TV fidelity comparisons and corrections.
+- [ ] Publish comparable approved and signed screenshots, and verify the integrated corrective candidate.

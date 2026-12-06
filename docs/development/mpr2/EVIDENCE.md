@@ -42,3 +42,10 @@ The signed fixture exercised all five Office sections for every theme with zero 
 The focused Chromium checks passed for the corrected Results contrasts, renamed PPV isolation, offscreen and reduced-motion poster behaviour, all PPV shop previews and TV label contrast. Both existing signed custom-poster scenarios passed in separate workers, including confirmed Week 46 edition attachment and cross-manager denial. The release build verified all 12 intros. Typecheck and standalone reference verification passed.
 
 WebKit installation returned HTTP 403 for the Playwright download endpoints. Chromium screenshots use mobile viewports. Physical iPhone standalone and Safari review remains pending. The coordinated exact-head workflow is tracked on [draft PR #174](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/174/checks), which publishes the full capture set under the Premium Edition evidence artifact.
+
+
+## Owner visual correction
+
+The prior review head `258526199069af2456b624107b666d385feb76e6` passed 240 integrated steps. The owner requested greater fidelity to the approved artwork and layouts. The PPV asset checkpoint uses the 18 approved `svg.storm-art` source layers from `docs/design/mpr2-approved/ppv/ppv/` as local SVG images under `apps/web/public/assets/mpr2-ppv/` (59,501 bytes total). HTML parsing restores SVG element and attribute case before XML serialization. Each layer has its own document, so local gradients and patterns remain independent across cards. The existing viewport-observed signature animations remain separate from the approved static artwork.
+
+The Chromium poster preview and Ringside motion/branding subset passed all five cases. The signed comparisons and integrated gate follow on the completed correction candidate.

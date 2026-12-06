@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 320">
+<defs>
+<radialGradient id="v0bg">
+<stop stop-color="#218763"/>
+<stop offset="1" stop-color="#08251f"/>
+</radialGradient>
+</defs>
+<rect fill="url(#v0bg)" height="320" width="400"/>
+<g fill="none" stroke="#36775e" stroke-width="2">
+<path d="M0 42H82L126 86V140H183L245 78H400M0 252H62L105 209H168L228 269H400M0 312H113L163 263V223H217L400 115"/>
+<path d="M21 0V88L59 126V191M380 0V83L340 123V210M25 320V277M374 320V253"/>
+</g>
+<g fill="#6de9af">
+<circle cx="82" cy="42" r="4"/>
+<circle cx="183" cy="140" r="4"/>
+<circle cx="105" cy="209" r="4"/>
+<circle cx="340" cy="123" r="4"/>
+</g>
+<rect fill="none" height="177" rx="9" stroke="#469d78" stroke-dasharray="5 6" width="256" x="72" y="73"/>
+</svg>

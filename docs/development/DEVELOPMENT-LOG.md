@@ -1063,3 +1063,10 @@ Use `python3 scripts/import-mpr2-designs.py /path/to/attachment-directory` with 
 - The current candidate and hosted integrated check are on [draft PR #174](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/174/checks). Production actions and subsequent milestones remain separately authorised.
 
 - The capture review at `8709dee07abfe7bf689992ac457fb7339fb796bd` exposed light Staff Office names and status copy on the pale palettes. Shared staff styles now use the themed text colours. The signed Chromium matrix passed again with a 4.5:1 contrast assertion for names and agenda statuses in all nine themes. Office captures were refreshed. The prior integrated run was superseded for this application change.
+
+
+### MPR2 owner visual correction — PPV checkpoint
+
+- Resumed the verified remote `258526199069af2456b624107b666d385feb76e6`. All four checked-in manifests passed standalone verification.
+- Extracted the approved poster SVG from each of the 18 prototype event cards. The shared live renderer uses those files with their original embedded geometry, a themed card frame and live event information. Original animation lifecycle and certified main-event captions remain in place.
+- Five focused Chromium cases passed, including all 18 previews at 320/390px, the renamed PPV and reduced/offscreen motion. Hosted verification is reserved for the complete correction pass. Next, finish Office, Results, TV and the signed comparisons.

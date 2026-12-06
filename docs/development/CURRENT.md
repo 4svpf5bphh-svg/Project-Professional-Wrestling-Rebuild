@@ -4,6 +4,10 @@ Issue #173 is active on `multiplayer-readiness/mpr2-presentation` from released 
 
 Resolve the checkpoint with `git ls-remote --heads origin multiplayer-readiness/mpr2-presentation` and compare with local HEAD. The import parent was `a6b7ec90ca88472df8f69468bbacc0c8c7a26858`.
 
+## Owner visual correction
+
+Resume the single correction pass for draft PR #174 from the verified prior review candidate `258526199069af2456b624107b666d385feb76e6`. The PPV renderer now uses the original SVG from every approved prototype, with live lettering and a separate certified match caption. Next are Office, Results and the lighter TV comparison, then signed comparisons and the exact-head integrated check.
+
 ## Prior handover records
 
 # Current PPW development state — MPR1 review candidate
