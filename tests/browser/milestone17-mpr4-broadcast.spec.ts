@@ -11,9 +11,11 @@ import {accessCode,disposableDatabaseUrl,managerId,rivalManagerId,seedMilestone8
  from "../fixtures/milestone8-local-world.js";
 
 test.skip(!process.env.PPW_M8_DATABASE_URL,"Requires disposable signed PostgreSQL.");
+test.use({reducedMotion:"no-preference"});
 
 async function login(page:Page,origin:string,playerId:string){
  await page.context().clearCookies();
+ await page.goto("about:blank");
  await page.goto(origin+"/#/home");
  await page.getByRole("textbox",{name:"Player ID"}).fill(playerId);
  await page.getByRole("textbox",{name:"Private access code"}).fill(accessCode);
@@ -22,7 +24,6 @@ async function login(page:Page,origin:string,playerId:string){
 }
 
 test("signed Legend discoveries play once for the opted-in manager",async({page},info)=>{
- await page.emulateMedia({reducedMotion:"no-preference"});
  const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
  const world="mpr4-legend-"+randomUUID();
  const db=postgresPool(database);
@@ -97,10 +98,12 @@ test("signed Legend discoveries play once for the opted-in manager",async({page}
    await autoplay.check();
    await settings.getByRole("button",{name:"Close",exact:true}).click();
    await page.goto(host.origin+"/#/legends");
+   await page.getByRole("searchbox",{name:"Search Legends"}).fill(malenko.clue);
+   await expect(page.locator('.ppw-legend-tile[data-unlocked="false"]').filter({hasText:malenko.clue})).toBeVisible();
    await expect(page.locator("[data-legend-id='dean-malenko']")).toHaveCount(0);
    expect(filmRequests).toBe(0);
-   await certify(malenko.id,1);
    await page.evaluate(()=>localStorage.setItem("test-reject-legend","1"));
+   await certify(malenko.id,1);
    await page.reload();
    await expect(film).toBeVisible();
    const tap=film.getByRole("button",{name:"Play video"});

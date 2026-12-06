@@ -1,5 +1,11 @@
 # Current PPW development state — MPR4
 
+## 2026-12-06 — Hosted Legend fixture correction
+
+The first integrated candidate `ac4e8716f1206da707dcf323f19c33c87e8773b4` passed the hosted WebKit matrix, 509 Chromium browser cases and signed multiplayer/cosmetics. Its signed mobile gate exposed a race in the new Legend fixture. The Vault's first read could observe certification before the fixture had armed the autoplay rejection. The local trace reproduced a film attempt before the deliberate reload. The test now waits for the locked Malenko tile, arms the rejection, then certifies. It passed locally under the hosted motion configuration. Application code and assets are unchanged from the first integrated candidate.
+
+[Dated evidence and measurements](mpr4/EVIDENCE.md) · [Exact-head draft PR #179 checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/179/checks). Verify the branch ref with `git ls-remote --heads origin multiplayer-readiness/mpr4-broadcast` and match it to the PR head and workflow run. The corrected integrated candidate must finish hosted verification before review.
+
 ## 2026-12-06 — Integrated MPR4 review candidate
 
 Issue #178 on `multiplayer-readiness/mpr4-broadcast`, from released MPR3 `a1a7b13cb21fbf3c85d3f4ce1c9dde530a621523`. Verified prior Legend checkpoint `99a07c0faddce593f6136e3f134d5c7c9b9b4418`. The app changes and local acceptance are complete for broadcast titles, opted-in Legend discovery, progressive owner Results, Back to top and certified feedback. Typecheck, approved-media release, local unit and PostgreSQL, focused Chromium and signed two-owner journeys passed. The matched Ascension read and selected intro transfer retained the released workload. [Measurements and rendered evidence](mpr4/EVIDENCE.md).

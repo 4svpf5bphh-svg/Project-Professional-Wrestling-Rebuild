@@ -11,7 +11,7 @@ The shared renderer used system fonts and each skin's Georgia, Arial or monospac
 | [Released intro frames](intro-baseline-320.webp) | All 12 real films with Ascension at 320 px. |
 | [Refined intro frames](intro-chromium-320.webp) | All 12 real films with Ascension at 320 px after the title entry animation. |
 | Chromium regression | 13 passed. All 12 films decoded with short, Ascension, longer single-word and multiword titles at 320, 390 and 430 px. Includes timing, safe control geometry, fallback-font reflow, landscape and reduced motion. The test reports full-size captures. |
-| WebKit | Pending. The Cloud environment rejected the Playwright WebKit CDN download with HTTP 403. Run the same matrix on hosted WebKit. |
+| WebKit | 13 passed in the hosted run on `ac4e8716f1206da707dcf323f19c33c87e8773b4`. [Rendered frames](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47669576771/artifacts/15996067272). The Cloud environment blocked local download of the browser and capture archive. Visual inspection used Chromium at the three phone widths. |
 
 TV and PPV have separate player/world preferences. The initial page and unopened report request no introduction. Playback still starts on demand with muted inline video, a tap fallback, skip, and media failure handling. The regression checked that each fixture requested only its selected film path. Matched cold/warm transfer and signed Results measurements are pending in the integrated slice.
 
@@ -68,3 +68,7 @@ Initial navigation recorded zero requests for either film on both revisions. The
 - Chromium passed 13 actual-film matrix tests and the 17 Legend, expanded ceremony and other cinematic cases. The Results/public suite passed 62 cases on the initial run. The 15 remaining cases passed on focused rerun after retaining the public test path, constraining the title shade to its field, and correcting archive heading focus. The signed Results and Legend journeys passed, as did the existing signed MPR2 skins and entitlements journey.
 - [Draft PR #179 checks](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/179/checks) record the coordinated hosted result against the final candidate commit. The WebKit job runs the same approved-film title matrix and retains its frames.
 - The standalone Genesis workflow did not trigger because the candidate leaves its watched paths unchanged. The optional 156-week replay and physical iPhone review are outside the current automated pass. The MPR1 calibration remains the simulation baseline.
+
+### Hosted fixture correction
+
+[Run 47669576771](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47669576771) passed the 13 WebKit cases, 509 Chromium browser cases and the signed business, multiplayer, booking and cosmetics stage. The signed Legend fixture raced its first Vault response against Malenko certification. The local trace captured the film before the fixture's deliberate reload, which then correctly suppressed a repeat. The corrected fixture checks the locked tile and arms the rejection before certifying. It passed with the hosted motion settings. The application and approved assets are identical to the first hosted candidate. The corrected candidate's integrated run is linked from the draft PR checks.
