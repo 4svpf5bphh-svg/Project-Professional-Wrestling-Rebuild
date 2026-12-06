@@ -511,3 +511,162 @@ test("oversized UTF-8 inspection data is omitted before editorial settlement",()
  assert.equal(serializeWeeklyInspection({instructions:"🎤".repeat(4000)}),null);
  assert.equal(serializeWeeklyInspection({instructions:"123"}),'{"instructions":"123"}');
 });
+
+import {readIndustryWorldHub} from "../src/db/industry-world-hub.js";
+import {MeasuredQuerySession} from "../src/db/query-meter.js";
+import type {TransactionPool} from "../src/db/transaction.js";
+
+test("MPR5 Section B: Legend arrivals respect per-player reveal boundaries and breakthroughs outrank repetitive strong matches within query budgets",{
+ skip:!url?"No disposable PostgreSQL":false
+},async()=>{
+ const world="mpr5-news-"+randomUUID(),ownerA="owner-a-"+randomUUID(),ownerB="owner-b-"+randomUUID(),
+  db=postgresPool(url!,3);
+ const wrapMeter=(meter:MeasuredQuerySession):TransactionPool=>({
+  async connect(){
+   const raw=await db.pool.connect();
+   return {
+    query<T extends Record<string,unknown>>(sql:string,params:readonly unknown[]){
+     return meter.execute(()=>raw.query<T>(sql,params));
+    },
+    release(){raw.release();},
+   };
+  }
+ });
+ try{
+  await importOriginalGenesis(db.pool,originalGenesisFixture(world,96));
+  assert.equal((await joinWorld(db.pool,{worldId:world,playerId:ownerA,
+   requestId:"mpr5-join-a",expectedRevision:0})).status,"APPLIED");
+  assert.equal((await submitPromotionClaim(db.pool,{worldId:world,playerId:ownerA,
+   promotionId:"promotion-0",requestId:"mpr5-claim-a",expectedRevision:1})).status,"APPLIED");
+  assert.equal((await joinWorld(db.pool,{worldId:world,playerId:ownerB,
+   requestId:"mpr5-join-b",expectedRevision:2})).status,"APPLIED");
+  assert.equal((await submitPromotionClaim(db.pool,{worldId:world,playerId:ownerB,
+   promotionId:"promotion-1",requestId:"mpr5-claim-b",expectedRevision:3})).status,"APPLIED");
+
+  const roster=await withWorldTransaction(db.pool,tx=>tx.query<{person_id:string;name:string}>(`
+   SELECT person_id,name FROM ppw_people WHERE world_id=$1 ORDER BY person_id LIMIT 8`,[world]));
+  assert.equal(roster.length,8);
+  const [p0,p1,p2,p3,p4,p5,p6,p7]=roster.map(r=>r.person_id);
+  const matchPayload=(a:string,b:string)=>JSON.stringify({
+   matchType:"SINGLES",scriptedWinner:a,
+   participants:[{personId:a,contractId:"c1"},{personId:b,contractId:"c2"}],
+  });
+
+  await withWorldTransaction(db.pool,async tx=>{
+   // Rename p6 to Hank Walker and p7 to Dean Malenko so fixture reproduces both scenarios
+   await tx.query(`UPDATE ppw_people SET name='Hank Walker' WHERE world_id=$1 AND person_id=$2`,[world,p6]);
+   await tx.query(`UPDATE ppw_people SET name='Dean Malenko' WHERE world_id=$1 AND person_id=$2`,[world,p7]);
+   await tx.query(`
+    INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_name,event_type,show_day)
+    VALUES($1,'show-a','promotion-0',1,1,'SUBMITTED','Crown Weekly','REGULAR',2),
+     ($1,'show-b','promotion-1',1,1,'SUBMITTED','Titan Showcase','REGULAR',4)`,[world]);
+   await tx.query(`INSERT INTO ppw_completed_shows(
+    world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+    VALUES($1,'promotion-0','show-a',1,1,'res-a',86,'{}',repeat('a',64)),
+     ($1,'promotion-1','show-b',1,1,'res-b',89,'{}',repeat('b',64))`,[world]);
+   // Three repetitive 4.60-4.75 star matches on show-a to test routine match diversification
+   for(const [slot,pos,a,b,stars,crowd] of [
+    ["m-a1",1,p0!,p1!,4.75,88],
+    ["m-a2",2,p2!,p3!,4.60,85],
+    ["m-a3",3,p4!,p5!,4.55,84],
+   ] as const){
+    await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+     VALUES($1,'show-a',$2,$3,'MATCH',$4::jsonb)`,[world,slot,pos,matchPayload(a,b)]);
+    await tx.query(`INSERT INTO ppw_completed_show_matches(
+     world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side)
+     VALUES($1,'show-a',$2,$3,$4,'CLEAN_PIN','A')`,[world,slot,pos,crowd]);
+    await tx.query(`INSERT INTO ppw_completed_match_report_facts(
+     world_id,show_id,match_id,rating_stars,execution_quality,chemistry_modifier,actual_minutes)
+     VALUES($1,'show-a',$2,$3,88,1,16)`,[world,slot,stars]);
+   }
+   await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+    VALUES($1,'show-b','m-b1',1,'MATCH',$2::jsonb)`,[world,matchPayload(p6!,p7!)]);
+   await tx.query(`INSERT INTO ppw_completed_show_matches(
+    world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side)
+    VALUES($1,'show-b','m-b1',1,91,'CLEAN_PIN','A')`,[world]);
+   await tx.query(`INSERT INTO ppw_completed_match_report_facts(
+    world_id,show_id,match_id,rating_stars,execution_quality,chemistry_modifier,actual_minutes)
+    VALUES($1,'show-b','m-b1',4.25,84,1,15)`,[world]);
+
+   // Certified Legend arrival (Dean Malenko) + Hank Walker career breakthrough
+   await tx.query(`INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
+    VALUES($1,1,1,'LEGEND_ARRIVED',$2::jsonb),
+     ($1,1,1,'CAREER_BREAKTHROUGH',$3::jsonb)`,[
+    world,
+    JSON.stringify({legendId:"dean-malenko",personId:p7,name:"Dean Malenko",tier:"LEGEND"}),
+    JSON.stringify({personId:p6,personName:"Hank Walker",promotionId:"promotion-1",showId:"show-b",showName:"Titan Showcase"}),
+   ]);
+   await tx.query(`INSERT INTO ppw_week_resolution_seals(world_id,year,week,certified_promotions)
+    VALUES($1,1,1,2)`,[world]);
+   await tx.query(`UPDATE ppw_worlds SET phase='RESOLVING' WHERE world_id=$1`,[world]);
+  });
+
+  const published=await withWorldTransaction(db.pool,tx=>publishCertifiedWorldNews(tx,world,1,1));
+  assert.equal(published.published,true);
+
+  // Add Hank Walker breakthrough item (matches real career settlement pipeline key breakthrough:<personId>)
+  // and record Dean Malenko unlock seen only by ownerA (not ownerB)
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`UPDATE ppw_worlds SET phase='OPEN' WHERE world_id=$1`,[world]);
+   await tx.query(`
+    INSERT INTO ppw_world_news_items(world_id,year,week,story_key,desk,certainty,promotion_id,promotion_name,show_id,title,summary,source_kind)
+    VALUES($1,1,1,$2,'OFFICIAL','CONFIRMED','promotion-1','Promotion 1','show-b',
+     'Hank Walker breaks through at Titan Showcase',
+     'Hank Walker delivered a certified career breakthrough after consecutive strong weeks.','EVENT')
+    ON CONFLICT (world_id,year,week,story_key) DO NOTHING`,[world,"breakthrough:"+p6]);
+   await tx.query(`INSERT INTO ppw_legend_processed_weeks(world_id,year,week) VALUES($1,1,1)`,[world]);
+   await tx.query(`INSERT INTO ppw_world_legend_unlocks(
+    world_id,legend_id,year,week,metric,evidence_value,person_ids,ai_eligible_from_week_index)
+    VALUES($1,'dean-malenko',1,1,'TECHNICAL_CLASSIC',1,ARRAY[$2]::text[],2)`,[world,p7]);
+   await tx.query(`INSERT INTO ppw_legend_reveals_seen(world_id,player_id,legend_id)
+    VALUES($1,$2,'dean-malenko')`,[world,ownerA]);
+  });
+
+  // Metered hub read for ownerA (has seen Malenko reveal) vs ownerB (has NOT seen Malenko reveal)
+  const hubMeterA=new MeasuredQuerySession("mpr5-hub-a");
+  const hubA=await readIndustryWorldHub(wrapMeter(hubMeterA),{worldId:world,promotionId:"promotion-0",playerId:ownerA});
+  assert.ok(hubMeterA.sample().queryCount<=4,"Hub read stays within 4-query budget");
+  assert.equal(hubA.headlines[0]?.kind,"LEGEND_ARRIVED","Revealed Legend arrival leads World headlines");
+  assert.equal(hubA.headlines[0]?.personName,"Dean Malenko");
+  assert.equal(hubA.headlines[0]?.legendId,"dean-malenko");
+  assert.ok(hubA.headlines.some(h=>h.kind==="CAREER_BREAKTHROUGH"&&h.personName==="Hank Walker"));
+
+  const hubMeterB=new MeasuredQuerySession("mpr5-hub-b");
+  const hubB=await readIndustryWorldHub(wrapMeter(hubMeterB),{worldId:world,promotionId:"promotion-1",playerId:ownerB});
+  assert.ok(hubMeterB.sample().queryCount<=4,"Hub read stays within 4-query budget");
+  assert.equal(hubB.headlines.some(h=>h.kind==="LEGEND_ARRIVED"&&h.legendId==="dean-malenko"),false,
+   "Unseen Legend discovery must remain hidden for a manager who has not seen the reveal");
+  assert.equal(hubB.headlines[0]?.kind,"CAREER_BREAKTHROUGH","Breakthrough leads headlines when Legend is unseen");
+
+  // Metered news read verifies breakthrough outranks routine strong matches & routine matches are diversified
+  const newsMeter=new MeasuredQuerySession("mpr5-news-a");
+  const news=await readIndustryWorldNews(wrapMeter(newsMeter),{worldId:world,promotionId:"promotion-0",playerId:ownerA});
+  assert.ok(newsMeter.sample().queryCount<=5,"News read stays within 5-query budget");
+  const officialStories=news.stories.filter(s=>s.desk==="OFFICIAL");
+  const breakthroughIndex=officialStories.findIndex(s=>s.id==="breakthrough:"+p6);
+  const strongMatchIndex=officialStories.findIndex(s=>s.id==="match:show-a:m-a1");
+  assert.ok(breakthroughIndex>=0,"Breakthrough story is published");
+  assert.ok(strongMatchIndex>=0,"Top match story from promotion-0 is published");
+  assert.ok(breakthroughIndex<strongMatchIndex,"Career breakthrough ranks ahead of routine 4.75-star match");
+
+  // Routine match diversification: promotion-0 had 3 routine 4.55-4.75 star matches; only 1 routine match story published
+  const promo0Matches=officialStories.filter(s=>s.promotionId==="promotion-0"&&s.id.startsWith("match:"));
+  assert.equal(promo0Matches.length,1,"Routine matches per promotion per week are diversified to avoid repetitive walls");
+  assert.ok(news.stories.some(s=>s.desk==="DIRT"&&s.certainty==="SPECULATION"),
+   "Colourful harmless Dirt Sheets rumours remain preserved");
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const table of ["ppw_legend_reveals_seen","ppw_world_legend_unlocks","ppw_legend_processed_weeks",
+    "ppw_world_moments","ppw_world_news_items",
+    "ppw_world_news_awards","ppw_world_news_weeks","ppw_completed_match_report_facts",
+    "ppw_completed_show_matches","ppw_completed_shows","ppw_card_slots","ppw_booking_drafts",
+    "ppw_ledger_events","ppw_week_resolution_seals","ppw_command_receipts",
+    "ppw_promotion_controls","ppw_memberships","ppw_contracts","ppw_championships",
+    "ppw_people","ppw_venues","ppw_promotion_market_states","ppw_promotions","ppw_markets"])
+    await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[world]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id=ANY($1::text[])",[[ownerA,ownerB]]);
+   await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[world]);
+  }).finally(()=>db.close());
+ }
+});
+

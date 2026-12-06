@@ -12,7 +12,8 @@ import {describeBookingCommitment} from "../domain/backstage-booking-commitment.
 import type {HomeCompletedShow,HomeUpcomingShow,PlayerWorldOverview} from "../db/player-world-overview.js";
 import type {OfficePromise} from "../db/promoter-office-sql.js";
 import {removeReadAttention} from "./attention-read-state.js";
-import {readRingsideProgress,type RingsideScope} from "./ringside-progress.js";
+import {publishedPostShowPeriod,readPostShowUpdatesRevealed,readRingsideProgress,
+ writePostShowUpdatesRevealed,type RingsideScope} from "./ringside-progress.js";
 export interface WorldHomePort{
  ringsideScope?:RingsideScope;
  load():Promise<PlayerWorldOverview|null>;
@@ -823,10 +824,17 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   }
   const titleNews=attention?.titleNews??[];
   const showUpdates=el("details","ppw-home-show-updates") as HTMLDetailsElement;
-  const updatesWeek=world.year+":"+world.week;
-  showUpdates.open=revealedUpdatesAt===updatesWeek;
+  const postShowPeriod=publishedPostShowPeriod(overview);
+  const updatesWeek=postShowPeriod?
+   postShowPeriod.publishedYear+":"+postShowPeriod.publishedWeek+":"+
+   postShowPeriod.worldYear+":"+postShowPeriod.worldWeek:null;
+  showUpdates.open=postShowPeriod!==null&&(port.ringsideScope?
+   readPostShowUpdatesRevealed(port.ringsideScope,postShowPeriod):
+   revealedUpdatesAt===updatesWeek);
   showUpdates.ontoggle=()=>{
-   if(showUpdates.isConnected)revealedUpdatesAt=showUpdates.open?updatesWeek:null;
+   if(!showUpdates.isConnected||!postShowPeriod)return;
+   if(port.ringsideScope)writePostShowUpdatesRevealed(port.ringsideScope,postShowPeriod,showUpdates.open);
+   else revealedUpdatesAt=showUpdates.open?updatesWeek:null;
   };
   showUpdates.append(el("summary","","Reveal post-show updates"));
   if(titleNews.length){

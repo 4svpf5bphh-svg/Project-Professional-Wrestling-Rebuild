@@ -1,6 +1,7 @@
 import {pulseSearchField} from "./pulse-search-field.js";
 import {historyTabs} from "./history-v22.js";
 import {clearLegendRevealPortal} from "./legend-reveal-portal.js";
+import {backToTop} from "./back-to-top.js";
 /** Industry Legends Vault: no extra navigation bar or asset fakery.
  * One reviewed image asset is used for reveal and private album at every size.
  */
@@ -259,7 +260,8 @@ export function drawLegendAlbum(
   counts.textContent=found.length+" cards · Page "+(sheet+1)+" of "+pageCount;
   if(!found.length)grid.append(el("p","ppw-legend-collection-empty",
    "No cards here. Try another tier or search."));
-  for(const item of found.slice(sheet*ALBUM_PAGE_SIZE,(sheet+1)*ALBUM_PAGE_SIZE)){
+  const pageItems=found.slice(sheet*ALBUM_PAGE_SIZE,(sheet+1)*ALBUM_PAGE_SIZE);
+  for(const item of pageItems){
    const slot=el("article","ppw-album-slot");
    slot.dataset.tier=item.tier;slot.dataset.collected=String(item.collected);
    slot.dataset.legendId=item.id;
@@ -288,8 +290,10 @@ export function drawLegendAlbum(
     el("span","ppw-album-pagination-index",(sheet+1)+" / "+pageCount),
     button("Next page",()=>{sheet++;save();renderPage();},sheet===pageCount-1));
   }
+  albumTop.hidden=pageItems.length<6;
  }
- cabinet.append(highlights,links,metrics,tierStrip,pageTabs,tools,counts,grid,paging);
+ const albumTop=backToTop(collectionTitle);
+ cabinet.append(highlights,links,metrics,tierStrip,pageTabs,tools,counts,grid,paging,albumTop);
  renderPage();target.append(cabinet);
  showLegendCardViewer(view,actions,expandedCard);
 }
@@ -360,6 +364,7 @@ export function drawLegendsVault(
  const previous=button("Previous page",()=>switchPage(-1));
  const next=button("Next page",()=>switchPage(1));
  paging.append(previous,next);
+ const vaultTop=backToTop(vaultTitle);
  const buttons=new Map<string,HTMLButtonElement>();
  for(const [key,label] of filters){
   const b=button(label,()=>{preferences.filter=key;preferences.page=0;renderPage();});
@@ -382,6 +387,7 @@ export function drawLegendsVault(
    (start+1)+"–"+(start+visible.length)+" of "+found.length+" Legends":
    "No Legends match this search.";
   paging.hidden=pageCount===1;
+  vaultTop.hidden=visible.length<4;
   previous.disabled=preferences.page===0;
   next.disabled=preferences.page===pageCount-1;
   for(const tier of order){
@@ -447,7 +453,7 @@ export function drawLegendsVault(
    section.append(grid);catalogue.append(section);
   }
  }
- target.append(controls,pulseSearchField(search),count,catalogue,paging);
+ target.append(controls,pulseSearchField(search),count,catalogue,paging,vaultTop);
  renderPage();
 
  const selected=view.entries.find(x=>x.id===revealing&&x.unlocked);

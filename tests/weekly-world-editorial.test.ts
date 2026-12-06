@@ -223,3 +223,103 @@ test("a rejected parent leaves no fallback reply and accepted voices use the dis
  assert.deepEqual(visible.map(x=>[x.handle,x.replyTo]),[[cast[1]!.handle,undefined]]);
  assert.equal(weeklyHotTagThread(official,copy)[0]?.handle,hotTagNewsCast(official,3,true)[0]?.handle);
 });
+
+import {weeklyStoryPriority,weeklyHeadlinePriority} from "../src/domain/weekly-world-editorial.js";
+import {publishedPostShowPeriod,readPostShowUpdatesRevealed,writePostShowUpdatesRevealed} from "../src/ui/ringside-progress.js";
+
+test("MPR5 editorial ranking elevates Legend arrivals, 5-star classics and career breakthroughs ahead of routine strong matches",()=>{
+ const strongMatch:WeeklyStory={...official,id:"match:s1:m1",showId:"s1",sourceKind:"MATCH",
+  title:"Alpha vs Beta steals the show",summary:"The pair delivered a 4.75-star match."};
+ const secondMatch:WeeklyStory={...official,id:"match:s2:m2",showId:"s2",promotionId:"b",promotionName:"Rival Wrestling",
+  sourceKind:"MATCH",title:"Gamma vs Delta impresses",summary:"The pair delivered a 4.50-star match."};
+ const fiveStar:WeeklyStory={...official,id:"match:s3:m3",showId:"s3",promotionId:"c",promotionName:"Third Pro",
+  sourceKind:"MATCH",title:"Classic main event",summary:"An unforgettable 5.00-star match."};
+ const breakthrough:WeeklyStory={...official,id:"breakthrough:w-walker",showId:"s4",promotionId:"d",promotionName:"Metro Pro",
+  sourceKind:"EVENT",title:"Hank Walker breaks through at Metro Night",summary:"A certified career breakthrough after sustained crowd momentum."};
+ const worldTitle:WeeklyStory={...official,id:"title:s5:m5",showId:"s5",promotionId:"e",promotionName:"Crown Pro",
+  sourceKind:"TITLE",title:"Aria wins the World Championship",summary:"Aria captured the World Championship."};
+ const legendStory:WeeklyStory={...official,id:"legend:dean-malenko",showId:"",promotionId:"",promotionName:"PPW World",
+  sourceKind:"EVENT",title:"Dean Malenko enters the wrestling World",summary:"A genuine World Legend discovery."};
+
+ assert.ok(weeklyStoryPriority(worldTitle)>weeklyStoryPriority(legendStory));
+ assert.ok(weeklyStoryPriority(legendStory)>weeklyStoryPriority(fiveStar));
+ assert.ok(weeklyStoryPriority(fiveStar)>weeklyStoryPriority(breakthrough));
+ assert.ok(weeklyStoryPriority(breakthrough)>weeklyStoryPriority(strongMatch));
+ assert.equal(weeklyStoryPriority(strongMatch),weeklyStoryPriority(secondMatch));
+
+ assert.equal(weeklyHeadlinePriority({kind:"LEGEND_ARRIVED"}),99);
+ assert.equal(weeklyHeadlinePriority({kind:"CAREER_BREAKTHROUGH"}),97);
+ assert.ok(weeklyHeadlinePriority({kind:"LEGEND_ARRIVED"})>
+  weeklyStoryPriority(strongMatch));
+ assert.ok(weeklyHeadlinePriority({kind:"CAREER_BREAKTHROUGH"})>
+  weeklyStoryPriority(strongMatch));
+
+ assert.deepEqual(
+  weeklyEditorialAnchors([strongMatch,secondMatch,breakthrough]).map(a=>a.story.id),
+  [breakthrough.id,strongMatch.id],
+ );
+ assert.deepEqual(
+  weeklyEditorialAnchors([secondMatch,strongMatch]).map(a=>a.story.id),
+  [strongMatch.id,secondMatch.id],
+ );
+ const quietAngle:WeeklyStory={...official,id:"angle:s9:a1",showId:"s9",sourceKind:"ANGLE",
+  title:"A heated challenge",summary:"Rivals traded words in the centre of the ring."};
+ assert.deepEqual(weeklyEditorialAnchors([quietAngle]).map(a=>a.story.id),[quietAngle.id]);
+});
+
+test("MPR5 scoped post-show updates disclosure isolates world, player and published week and degrades safely without storage",()=>{
+ const map=new Map<string,string>();
+ const prevStorage=(globalThis as {localStorage?:Storage}).localStorage;
+ Object.defineProperty(globalThis,"localStorage",{configurable:true,value:{
+  getItem:(k:string)=>map.get(k)??null,
+  setItem:(k:string,v:string)=>{map.set(k,v);},
+  removeItem:(k:string)=>{map.delete(k);},
+ }});
+ try{
+  const w1p1={worldId:"world-1",playerId:"player-a"};
+  const w1p2={worldId:"world-1",playerId:"player-b"};
+  const w2p1={worldId:"world-2",playerId:"player-a"};
+  const week4=publishedPostShowPeriod({
+   world:{year:1,week:4},
+   promotion:{latestShow:{year:1,week:3},attention:{titleNews:[{year:1,week:3}]}},
+  });
+  assert.deepEqual(week4,{publishedYear:1,publishedWeek:3,worldYear:1,worldWeek:4});
+  assert.equal(readPostShowUpdatesRevealed(w1p1,week4),false);
+  writePostShowUpdatesRevealed(w1p1,week4,true);
+  assert.equal(readPostShowUpdatesRevealed(w1p1,week4),true);
+  assert.equal(readPostShowUpdatesRevealed(w1p2,week4),false,"Different manager stays sealed");
+  assert.equal(readPostShowUpdatesRevealed(w2p1,week4),false,"Different world stays sealed");
+
+  const nextWeek=publishedPostShowPeriod({
+   world:{year:1,week:5},
+   promotion:{latestShow:{year:1,week:4},attention:{titleNews:[{year:1,week:4}]}},
+  });
+  assert.equal(readPostShowUpdatesRevealed(w1p1,nextWeek),false,"Next published week stays sealed");
+
+  const futureUnpublished=publishedPostShowPeriod({
+   world:{year:1,week:4},
+   promotion:{attention:{titleNews:[{year:1,week:5}]}},
+  });
+  assert.equal(futureUnpublished,null,"Future/unpublished items cannot derive a revealable scope");
+  assert.equal(readPostShowUpdatesRevealed(w1p1,futureUnpublished),false);
+
+  Object.defineProperty(globalThis,"localStorage",{configurable:true,value:{
+   getItem:()=>{throw new Error("Storage blocked");},
+   setItem:()=>{throw new Error("Storage blocked");},
+   removeItem:()=>{throw new Error("Storage blocked");},
+  }});
+  const restrictedPeriod=publishedPostShowPeriod({
+   world:{year:1,week:6},
+   promotion:{attention:{injuryNews:[{year:1,week:5}]}},
+  });
+  assert.equal(readPostShowUpdatesRevealed(w1p1,restrictedPeriod),false);
+  writePostShowUpdatesRevealed(w1p1,restrictedPeriod,true);
+  assert.equal(readPostShowUpdatesRevealed(w1p1,restrictedPeriod),true);
+  writePostShowUpdatesRevealed(w1p1,restrictedPeriod,false);
+  assert.equal(readPostShowUpdatesRevealed(w1p1,restrictedPeriod),false);
+ }finally{
+  if(prevStorage===undefined)delete (globalThis as {localStorage?:Storage}).localStorage;
+  else Object.defineProperty(globalThis,"localStorage",{configurable:true,value:prevStorage});
+ }
+});
+

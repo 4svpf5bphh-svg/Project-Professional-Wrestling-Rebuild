@@ -135,24 +135,41 @@ export function weeklyDisplayHeadline(story:Pick<WeeklyStory,"title"|"summary"|"
 /** Public editorial significance, never unpublished booking or private contracts. */
 export function weeklyStoryPriority(story:Pick<WeeklyStory,"id"|"sourceKind"|"title">&Partial<Pick<WeeklyStory,"summary"|"priority"|"desk">>):number{
  if(story.priority!==undefined)return story.priority;
- if(story.desk==="DIRT")return story.id.startsWith("followup:")?30:story.id.startsWith("wild:")?25:20;
- if(story.id.startsWith("signing:")&&story.summary?.includes("An established headliner joins the roster."))return 96;
+ if(story.desk==="DIRT")return story.id.startsWith("media:")?32:story.id.startsWith("rumour:breakthrough:")?31:story.id.startsWith("followup:")?30:story.id.startsWith("wild:")?25:20;
  if(story.sourceKind==="TITLE"||story.id.startsWith("title:"))
   return story.summary?.includes("title was vacant")?83:/\bworld\b/i.test(story.title.split(" at ")[0]!)?100:95;
- if(story.id.startsWith("tournament:"))return 94;
- if(story.id.startsWith("match:")&&story.title.startsWith("A foreign object decides "))return 89;
- if(story.id.startsWith("event:"))return 88;
- if(story.id.startsWith("programme:official:"))return 86;
+ if(story.id.startsWith("legend:"))return 99;
  const stars=story.summary?.match(/\b(\d(?:\.\d{1,2})?)[ -]star match\b/i)?.[1];
- if(story.id.startsWith("match:")&&Number(stars)>=4.5&&Number(stars)<=5)return 93;
+ if(story.id.startsWith("match:")&&Number(stars)===5)return 98;
+ if(story.id.startsWith("breakthrough:"))return 97;
+ if(story.id.startsWith("signing:")&&story.summary?.includes("An established headliner joins the roster."))return 96;
+ if(story.id.startsWith("tournament:"))return 94;
+ if(story.id.startsWith("match:")&&story.title.startsWith("A foreign object decides "))return 91;
+ if(story.id.startsWith("event:shared:"))return 90;
+ if(story.id.startsWith("event:"))return 89;
+ if(story.id.startsWith("career-opportunity"))return 88;
+ if(story.id.startsWith("programme:official:"))return 87;
+ if(story.id.startsWith("match:")&&Number(stars)>=4.5&&Number(stars)<5)return 85;
  if(story.id.startsWith("match:")&&story.title.includes(" in the spotlight at "))return 84;
  if(story.sourceKind==="ANGLE"||story.id.startsWith("angle:"))return 82;
+ if(story.id.startsWith("media:"))return 77;
  if(story.sourceKind==="MATCH"||story.id.startsWith("match:"))return 76;
  if(story.id.startsWith("broadcast:network:"))return 72;
  if(story.id.startsWith("press:"))return 68;
  if(story.id.startsWith("signing:"))return 40;
  if(story.id===WEEKLY_RATINGS_STORY||story.id.startsWith("broadcast:"))return 10;
  return 20;
+}
+/** Shared significance scale for certified World ledger headlines on Official News. */
+export function weeklyHeadlinePriority(headline:{kind:string;significance?:string|null}):number{
+ if(headline.kind==="LEGEND_ARRIVED")return 99;
+ if(headline.kind==="CAREER_BREAKTHROUGH")return 97;
+ if(headline.kind==="WRESTLER_RETIRED")return headline.significance==="MAJOR"?95:86;
+ if(headline.kind==="CAREER_STAGE_CHANGED"||headline.kind==="PROMOTION_TIER_CHANGED")return 86;
+ if(headline.kind==="PROMOTION_RESTRUCTURED"||headline.kind==="PROMOTION_ENTERED_DORMANCY"||
+  headline.kind==="PROMOTION_RECOVERED_FROM_DISTRESS")return 85;
+ if(headline.kind==="WRESTLER_DEBUTED")return 74;
+ return 60;
 }
 export function weeklyEditorialAnchors(stories:readonly WeeklyStory[],awards:readonly VerifiedHotTagAward[]=[],history:readonly WeeklyHistory[]=[],recentFanCopy:readonly string[]=[]):WeeklyAnchor[]{
  const official=stories.filter(s=>s.desk==="OFFICIAL"&&s.certainty==="CONFIRMED").sort((a,b)=>

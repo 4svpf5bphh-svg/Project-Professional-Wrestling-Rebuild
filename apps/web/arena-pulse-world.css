@@ -55,7 +55,7 @@
 #game .ppw-v22-media-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 #game .ppw-v22-media-network{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 #game .ppw-hot-tag-dossier{width:auto!important;max-width:100%;min-height:38px!important;padding:7px 10px!important;font-size:11px!important}
-#game .ppw-v22-dirt-attribution{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:9px 0}
+#game .ppw-v22-dirt-attribution{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin:8px 0 4px}
 #game .ppw-news-story-title{overflow-wrap:anywhere}
 
 #game .ppw-album-tools{gap:8px!important}
