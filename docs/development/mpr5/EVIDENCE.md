@@ -80,4 +80,35 @@ Measured on disposable PostgreSQL 16 (`ppw_test`) against the same two-owner see
 | `industry-hub` | 4 → 4 | 5 → 5 | 1,431 → 1,466 | 1,414 → 1,445 | 0 | 0 |
 | `industry-news` | 5 → 5 | 4 → 4 | 1,174 → 1,174 | 1,112 → 1,112 | 0 | 0 |
 | `post-show-disclosure` | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | 0 | 0 |
+| `signed-owner-results` (`milestone17-iphone-refinement`) | 5 → 5 | 9 → 9 | 3,909 → 3,909 | 3,488 → 3,488 | 0 | 0 |
+
+## Section D — Integrated acceptance
+
+### Signed two-manager disposable PostgreSQL playtest
+- Added `tests/browser/milestone17-mpr5-living-world.spec.ts` (and registered it in `.github/workflows/verify.yml` under `ppw-signed-premium/mpr5`) exercising real cookie authentication for both `managerId` (`Crown Wrestling`) and `rivalManagerId` (`Atlas Wrestling`) plus AI promotion `STARDOM`:
+  - Rival PPV (`The Lottery`, 48,250 buys), legacy AI PPV (`Winter Heritage`, missing `ppv_buys = NULL` → `PPV · Buys unavailable`), and `STARDOM` TV (`0.42 rating`, non-clipping crest) on `#/broadcasts`; rival PPV opens directly to the full certified card with Arena Pulse `weekly-match.webp`, visible Atlas Wrestling crest emblem, zero progressive/private/legacy controls, and zero `/events/*.svg` requests.
+  - Official News ranks revealed Dean Malenko (`LEGEND_ARRIVED`) and Hank Walker (`breakthrough:*`) ahead of repetitive 4.75★ matches for Manager A, while keeping Dean Malenko hidden for Manager B (who has not seen the reveal); Dirt Sheets displays `Unconfirmed report` with zero horizontal overflow at 320, 390 and 430 px.
+  - `Reveal post-show updates` persists across Broadcasts/News navigation and full reload for Manager A while remaining sealed for Manager B on the same browser/origin; `Back to top` scrolls back to `scrollY <= 4` cleanly above the floating dock.
+- Visual inspection of signed mobile captures caught two defects prior to final verification, both fixed and re-verified:
+  1. `.ppw-results-premium-intro img { z-index: -2 }` in `src/ui/show-results.css` was pushing rival promotion emblems behind `.ppw-public-brand-crest`'s background; fixed in `src/ui/ringside-broadcast.css` (`z-index: 1; box-sizing: border-box; display: block !important`) and locked with a visibility assertion in `milestone17-mpr5-living-world.spec.ts`.
+  2. Importing `./back-to-top.css` directly from `src/ui/back-to-top.ts` broke Node's `tests/industry-filter-ui.test.ts` (`ERR_UNKNOWN_FILE_EXTENSION`); moved the stylesheet import to `apps/web/src/workspace-styles.ts` so `back-to-top.ts` remains pure DOM/Node-safe.
+
+### Final coordinated local verification
+- `npm run typecheck`: passed (0 errors).
+- `npm run web:release`: passed (`initialJs: 53,984`, `initialCss: 168,497`, `total: 222,481`, `bookingEditor: 61,348` gzip bytes; 39 approved built media files, 12 broadcast introductions [28,242,847 bytes], 95 original Legends and Bobby Heenan verified).
+- `node scripts/ppw.mjs verify unit`: **1,442 passed, 0 failed, 281 skipped** (standard PG-gated tests skipped in unit mode, all executed in `verify postgres`).
+- `PPW_NEON_TEST_URL=... node scripts/ppw.mjs verify postgres`: **289 passed (285 + 4), 0 failed, 0 skipped**.
+- Full Chromium browser suite (`playwright.config.ts`, 556 cases across shard 1/2 + shard 2/2): **513 passed (263 + 250), 0 failed, 43 skipped** (standard `PPW_M8_DATABASE_URL`-gated signed tests skipped in mock-browser mode).
+- Signed disposable PostgreSQL playtests (`playwright.milestone8.config.ts` on `ppw_m8`):
+  - `milestone17-mpr5-living-world.spec.ts`: **1 passed, 0 failed**.
+  - `milestone17-mpr4-broadcast.spec.ts`: **1 passed, 0 failed**.
+  - `milestone17-mpr2.spec.ts`: **1 passed, 0 failed**.
+  - `milestone17-iphone-refinement.spec.ts` (`signed Legends Vault` + `signed show results`): **2 passed, 0 failed** (matched signed owner Results read: 5 statements, 9 rows, 3,909 SQL bytes, 3,488 response bytes, 0 changed rows).
+
+### Genuine skips, limits and owner review items
+- **Skipped locally**: Hosted GitHub Actions integrated + WebKit workflow (`verify.yml`, triggered automatically on the draft PR head), optional 156-week replay (`ppw-long-run` label), and physical iPhone Safari / standalone play (owner-side).
+- **Persistence limit**: `Reveal post-show updates` persistence is browser-local (`localStorage` scoped to `[worldId, playerId, publishedYear, publishedWeek, worldYear, worldWeek]`, with in-tab fallback if storage is blocked); it does not sync across separate devices/browsers.
+- **Artwork**: Zero new artwork generated or substituted; rival public Results reuse approved Arena Pulse (`weekly-match.webp`/`home-arena.webp`) and existing fictional promotion emblems. Dedicated rival PPV/TV public banner art remains an optional future owner/ChatGPT pass if desired.
+- **No schema migrations, no production Neon access, no paid AI calls, no automatic World advancement, no cron activation, no merge/deploy, no MPR6.**
+
 

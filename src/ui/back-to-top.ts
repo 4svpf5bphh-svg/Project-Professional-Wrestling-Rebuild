@@ -1,5 +1,3 @@
-import "./back-to-top.css";
-
 /** Place after the page actions so the control cannot cover them or the dock. */
 export function backToTop(target:HTMLElement,scroller?:HTMLElement){
  const button=document.createElement("button");

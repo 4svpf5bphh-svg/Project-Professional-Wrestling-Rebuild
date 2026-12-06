@@ -334,13 +334,16 @@ html[data-ppw-screen=results] #game{max-width:510px;width:100%;margin:auto;paddi
 #game .ppw-public-brand-crest img {
  position: absolute;
  inset: 0;
+ z-index: 1;
+ box-sizing: border-box;
  width: 100%;
  height: 100%;
  object-fit: contain;
  display: none;
 }
 #game .ppw-public-brand-crest-img img {
- display: block;
+ display: block !important;
+ z-index: 1;
  padding: 4px;
 }
 #game .ppw-public-event-kind {
