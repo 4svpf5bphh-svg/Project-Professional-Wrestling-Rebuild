@@ -16,6 +16,10 @@ export interface PublicShowEntry{
 }
 export interface PublicCompletedShow{
  showId:string;promotionName:string;showName:string;year:number;week:number;
+ bookingClass:"REGULAR"|"PREMIUM";
+ audienceFormat:"TV"|"PPV"|null;
+ householdRating:number|null;
+ ppvBuys:number|null;
  crowdResponse:number;entries:PublicShowEntry[];
 }
 export async function readPublicCompletedShow(pool:TransactionPool,input:{
@@ -26,13 +30,17 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
   input.viewerPromotionId===input.targetPromotionId)
   throw new Error("A rival's completed show must be selected");
  return withSqlClient(pool,async tx=>{
-  const shows=await tx.query<{receipt_json:unknown;show_name:string|null;
-   promotion_name:string;year:number;week:number;crowd_response:number|string}>([
-   "SELECT c.receipt_json,d.show_name,p.name AS promotion_name,",
-   "c.year,c.week,c.crowd_response FROM ppw_completed_shows c",
+  const shows=await tx.query<{receipt_json:unknown;show_name:string|null;booking_class:string;
+   promotion_name:string;year:number;week:number;crowd_response:number|string;
+   audience_format:string|null;tv_household_rating:string|null;ppv_buys:string|number|null}>([
+   "SELECT c.receipt_json,d.show_name,d.booking_class,p.name AS promotion_name,",
+   "c.year,c.week,c.crowd_response,e.audience_format,e.tv_household_rating::text,e.ppv_buys",
+   "FROM ppw_completed_shows c",
    "JOIN ppw_worlds w ON w.world_id=c.world_id",
    "JOIN ppw_booking_drafts d ON d.world_id=c.world_id AND d.draft_id=c.show_id",
    "JOIN ppw_promotions p ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id",
+   "LEFT JOIN ppw_show_economics e ON (e.world_id,e.show_id)=(c.world_id,c.show_id)",
+   "AND e.promotion_id=c.promotion_id AND (e.year,e.week)=(c.year,c.week)",
    "LEFT JOIN ppw_promotion_controls rival ON rival.world_id=c.world_id",
    "AND rival.promotion_id=c.promotion_id AND rival.active",
    "JOIN ppw_promotion_controls viewer ON viewer.world_id=c.world_id",
@@ -118,8 +126,15 @@ export async function readPublicCompletedShow(pool:TransactionPool,input:{
     outcome:angle.outcome,winner:null,ratingStars:null,crowdResponse:angle.crowdResponse,...chapter(slot)});
   }
   entries.sort((a,b)=>a.position-b.position);
+  const bookingClass=show.booking_class==="PREMIUM"?"PREMIUM" as const:"REGULAR" as const;
+  const audienceFormat=show.audience_format==="TV"?"TV" as const:show.audience_format==="PPV"?"PPV" as const:null;
+  const householdRating=bookingClass==="REGULAR"&&audienceFormat==="TV"&&show.tv_household_rating!==null
+   ?Number(show.tv_household_rating):null;
+  const ppvBuys=bookingClass==="PREMIUM"&&audienceFormat==="PPV"&&show.ppv_buys!==null
+   ?Number(show.ppv_buys):null;
   return {showId:input.showId,promotionName:show.promotion_name,
-   showName:show.show_name??"Completed show",year:show.year,week:show.week,
+   showName:show.show_name?.trim()||(bookingClass==="PREMIUM"?"Premium event":"Completed show"),
+   year:show.year,week:show.week,bookingClass,audienceFormat,householdRating,ppvBuys,
    crowdResponse:Number(show.crowd_response),entries};
  });
 }

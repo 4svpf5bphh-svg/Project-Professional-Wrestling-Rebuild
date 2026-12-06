@@ -38,6 +38,8 @@ import {createBroadcastPackageFrame} from "./broadcast-package-frame.js";
 import {createAnimatedEventPoster} from "./animated-event-poster.js";
 import {eventPosterByStyle} from "../domain/event-poster-skins.js";
 import {eventArtworkSource} from "./event-artwork.js";
+import {promotionBrand} from "./broadcast-identity.js";
+import {createPromotionLogo,fictionalPromotionLogoSources} from "./promotion-logo.js";
 import {matchOfTheNight,showCrowdFlow} from "../domain/show-crowd-flow.js";
 import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
 import {certifiedMatchFeature,shortResultColour} from "../domain/show-result-colour.js";
@@ -302,11 +304,46 @@ function resultsMasthead(show:CompletedShowView,published=false){
  if(!published)return node("p","ppw-ringside-meta","Year "+show.year+" · Week "+show.week+" · "+showType);
  const masthead=node("section","ppw-ringside-masthead");
  masthead.append(node("span","ppw-ringside-certification","Published World results"),
-  node("span","","Y"+show.year+" · W"+show.week));
+  node("span","","Y"+show.year+" · W"+show.week+" · "+showType));
  return masthead;
 }
 
-function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPosterByStyle>,customArt?:HTMLImageElement){
+function publicBroadcastOpening(show:CompletedShowView){
+ const premium=show.bookingClass==="PREMIUM";
+ const showType=premium?"PPV EVENT":show.audience?.format==="TV"?"TELEVISION":"LIVE EVENT";
+ const identity=node("header","ppw-results-show-intro ppw-ringside-marquee ppw-public-opening");
+ if(premium)identity.classList.add("ppw-results-premium-intro");
+ const art=document.createElement("img");
+ art.className="ppw-ringside-event-art";art.alt="";art.decoding="async";
+ art.src="/branding/arena-pulse/"+(premium?"weekly-match.webp":"home-arena.webp");
+ art.onerror=()=>art.remove();
+ identity.append(art);
+ const promotionName=show.promotionName??"PPW";
+ const brand=promotionBrand(promotionName);
+ const crest=node("span","ppw-public-brand-crest",brand.mark);
+ crest.setAttribute("aria-hidden","true");
+ if(brand.mark.length>4)crest.dataset.longMark="true";
+ if(fictionalPromotionLogoSources[brand.key]){
+  const logo=createPromotionLogo(brand.key,90);
+  if(logo){
+   logo.loading="eager";
+   logo.onload=()=>{crest.replaceChildren(logo);crest.classList.add("ppw-public-brand-crest-img");};
+   crest.append(logo);
+  }
+ }
+ const name=node("div","ppw-ringside-event-name");
+ const brandRow=node("div","ppw-public-opening-row");
+ const brandMeta=node("div","ppw-public-opening-meta");
+ brandMeta.append(node("span","ppw-public-event-kind",showType),node("p","",promotionName));
+ brandRow.append(crest,brandMeta);
+ name.append(brandRow,node("h1","",show.showName??(premium?"Premium event":"The completed show")));
+ identity.append(name);
+ identity.classList.add("ppw-ringside-opening","ppw-v22-standard-opening");
+ return identity;
+}
+
+function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPosterByStyle>,customArt?:HTMLImageElement,publicView=false){
+ if(publicView)return publicBroadcastOpening(show);
  let premiumOpening:HTMLElement|null=null;
  let televisionOpening:HTMLElement|null=null;
  // A permanent television identity, before the actual Results Skin report.
@@ -395,22 +432,41 @@ export async function mountShowResults(root:HTMLElement,port:ResultsPort){
   root.append(retry);
  }
 }
-/** Rival reports use the same timeline with the certified public projection. */
+/** Rival reports open their entire certified public card directly without progressive controls or private data. */
 export function renderPublicResults(root:HTMLElement,show:PublicCompletedShow,back:()=>void,backLabel:string){
  activateWorkspaceRoot(root,"ppw-results");
  root.classList.add("ppw-industry");
+ const bookingClass=show.bookingClass==="PREMIUM"?"PREMIUM" as const:"REGULAR" as const;
+ const audienceFormat=show.audienceFormat==="TV"||show.audienceFormat==="PPV"
+  ?show.audienceFormat:bookingClass==="PREMIUM"?"PPV" as const:null;
+ const audience=audienceFormat?{
+  format:audienceFormat,
+  householdRating:bookingClass==="REGULAR"&&audienceFormat==="TV"&&typeof show.householdRating==="number"
+   ?show.householdRating:null,
+  estimatedViewers:null,
+  ppvBuys:bookingClass==="PREMIUM"&&audienceFormat==="PPV"&&typeof show.ppvBuys==="number"
+   ?show.ppvBuys:null
+ }:null;
  const entries=show.entries.map(entry=>({
   ...entry,summary:"",actorIds:[],targetIds:[]
  }));
- const result={...show,entries,matchCount:entries.filter(entry=>entry.type==="MATCH").length,
-  angleCount:entries.filter(entry=>entry.type==="SEGMENT").length};
+ const result:CompletedShowView={
+  showId:show.showId,promotionName:show.promotionName,showName:show.showName,
+  year:show.year,week:show.week,bookingClass,crowdResponse:show.crowdResponse,
+  ...(audience?{audience}:{}),
+  entries,matchCount:entries.filter(entry=>entry.type==="MATCH").length,
+  angleCount:entries.filter(entry=>entry.type==="SEGMENT").length
+ };
  renderResultsReport(root,result,{load:async()=>result,navigation:{back,backLabel}},undefined,show.entries);
 }
 function renderPublicEntry(entry:PublicShowEntry){
  const card=node("article","ppw-result-entry ppw-public-result");
- const rating=entry.ratingStars===null?"":" · ★ "+entry.ratingStars.toFixed(2)+" / 5";
- card.append(node("small","ppw-result-meta","Card "+(entry.position+1)+" · "+
-  (entry.type==="MATCH"?"Match":"Angle")+" · "+Math.round(entry.crowdResponse)+" / 100 crowd"+rating),
+ const meta=node("div","ppw-public-entry-meta");
+ const ratingText=entry.ratingStars===null?"":" · ★ "+entry.ratingStars.toFixed(2)+" / 5";
+ meta.append(node("small","ppw-result-meta","Card "+(entry.position+1)+" · "+
+  (entry.type==="MATCH"?"Match":"Angle")+" · "+Math.round(entry.crowdResponse)+" / 100 crowd"+ratingText));
+ if(entry.ratingStars!==null)meta.append(fractionalStars(entry.ratingStars));
+ card.append(meta,
   node("h3","ppw-result-headline",entry.headline),
   node("p","",finishLabel(entry)));
  if(entry.winner)card.append(node("p","ppw-result-verdict","WINNER · "+entry.winner));
@@ -419,33 +475,73 @@ function renderPublicEntry(entry:PublicShowEntry){
  return card;
 }
 
+function publicSummaryStrip(show:CompletedShowView){
+ const strip=node("section","ppw-public-summary");
+ strip.setAttribute("aria-label","Certified show summary");
+ const tile=(caption:string,value:string)=>{
+  const item=node("div","ppw-public-summary-stat");
+  item.append(node("small","",caption),node("strong","",value));
+  return item;
+ };
+ strip.append(tile("SHOW CROWD",Math.round(show.crowdResponse)+"/100"));
+ if(show.bookingClass==="PREMIUM"){
+  const buys=show.audience?.ppvBuys;
+  strip.append(tile("PPV BUYS",typeof buys==="number"?buys.toLocaleString("en-GB"):"Unavailable"));
+ }else if(show.audience?.format==="TV"&&typeof show.audience.householdRating==="number"){
+  strip.append(tile("TV RATING",formatTvRating(show.audience.householdRating)));
+ }
+ strip.append(tile("CERTIFIED CARD",
+  show.matchCount+(show.matchCount===1?" match":" matches")+" · "+
+  show.angleCount+(show.angleCount===1?" angle":" angles")));
+ return strip;
+}
+
 function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:ResultsPort,
  customArt?:HTMLImageElement,publicEntries?:readonly PublicShowEntry[]){
  const {navigation,cinematicScope}=port;
- const poster=applyResultsPresentation(root,show);
- const opening=showOpening(show,poster,customArt);
- const skin=resultsPresentation(show.resultsSkin);
+ const isPublic=Boolean(publicEntries);
+ const poster=isPublic?null:applyResultsPresentation(root,show);
+ if(isPublic){
+  root.classList.remove("ppw-editorial-ready");
+  delete root.dataset.premiumPoster;
+  delete root.dataset.resultsSkin;
+ }
+ const opening=showOpening(show,poster,customArt,isPublic);
+ const skin=isPublic?null:resultsPresentation(show.resultsSkin);
  const intro=node("div","ppw-v22-ringside-intro");
- intro.append(resultsMasthead(show,Boolean(publicEntries)),opening);
- if(skin&&!publicEntries)intro.append(createResultsEdition(skin,"card",show));
- if(publicEntries)intro.append(node("p","ppw-industry-privacy",
+ intro.append(resultsMasthead(show,isPublic),opening);
+ if(skin)intro.append(createResultsEdition(skin,"card",show));
+ if(isPublic)intro.append(node("p","ppw-industry-privacy",
   "Published results include certified outcomes. Private reports and future creative remain private."));
  const top=resultsHeader(navigation),related=weekNavigation(show,navigation);
  const sections=node("nav","ppw-results-sections");
  sections.setAttribute("aria-label","Show report sections");
- const full=node("section","ppw-results-page"+(publicEntries?" ppw-public-results":""));full.dataset.page="full";
+ const full=node("section","ppw-results-page"+(isPublic?" ppw-public-results":""));full.dataset.page="full";
  const timeline=node("section","ppw-result-timeline");
  timeline.append(node("h2","ppw-broadcast-section-title","Full show"));
  const entries=new Map<string,HTMLElement>();
  const commentary={status:"loading" as "loading"|"ready"|"pending"|"unavailable",copy:undefined as RingsideCopy|undefined};
  let started=false,fullyRevealed=false;
+ const toTop=backToTop(top.querySelector("h1")!);
+ toTop.hidden=true;
+ if(isPublic){
+  full.append(publicSummaryStrip(show),timeline);
+  for(const publicEntry of publicEntries!){
+   const card=renderPublicEntry(publicEntry);
+   card.dataset.slotId=publicEntry.slotId;
+   timeline.append(card);
+  }
+  if(!publicEntries!.length)timeline.append(node("p","ppw-muted","There are no recorded card items."));
+  toTop.hidden=publicEntries!.length===0;
+  root.replaceChildren(top,intro,full,toTop);
+  return;
+ }
  const progress=readRingsideProgress(cinematicScope,show.showId);
  const liveStatus=node("p","ppw-ringside-reveal-status");
  liveStatus.setAttribute("role","status");
  const revealActions=node("div","ppw-ringside-experience-actions");
  const next=control("Reveal next segment","ppw-results-next",startProgressiveResults);
  revealActions.append(next);
- if(publicEntries)revealActions.append(control("View full show","ppw-ringside-text-button",()=>reveal(true)));
  const revealProgress=skin?document.createElement("progress"):null;
  if(revealProgress){
   revealProgress.className="ppw-report-reveal-progress";
@@ -453,8 +549,6 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   revealProgress.setAttribute("aria-label","Segments revealed");
  }
  full.append(timeline,liveStatus,...(revealProgress?[revealProgress]:[]),revealActions);
- const toTop=backToTop(top.querySelector("h1")!);
- toTop.hidden=true;
  root.replaceChildren(top,...(related.childElementCount?[related]:[]),intro,sections,full,toTop);
  function updateEditorial(){
   if(!full.isConnected)return;
@@ -490,8 +584,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  let count=0;
  function appendNext(){
   const entry=show.entries[count]!;
-  const publicEntry=publicEntries?.[count];
-  const details=publicEntry?renderPublicEntry(publicEntry):renderCertifiedEntry(entry,show,cinematicScope);
+  const details=renderCertifiedEntry(entry,show,cinematicScope);
   details.dataset.slotId=entry.slotId;
   const copy=commentary.copy?.slots[count];
   if(copy)renderSlotEditorial(details,copy);
@@ -515,10 +608,6 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   }
   revealActions.remove();liveStatus.remove();revealProgress?.remove();
   toTop.hidden=show.entries.length===0;
-  if(publicEntries){
-   full.prepend(node("p","ppw-muted","Show crowd · "+Math.round(show.crowdResponse)+"/100"));
-   return;
-  }
   mountCompletedContent(root,show,port,full,timeline,sections,entries);
   root.append(toTop);
   updateEditorial();
@@ -532,7 +621,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  }
  function startProgressiveResults(){
   const kind=show.bookingClass==="PREMIUM"?"PPV":"TV";
-  if(count===0&&cinematicScope&&!publicEntries&&show.bookingClass&&
+  if(count===0&&cinematicScope&&show.bookingClass&&
    !readRingsideProgress(cinematicScope,show.showId).introHandled&&broadcastIntrosEnabled(cinematicScope,kind)){
    writeRingsideProgress(cinematicScope,show.showId,{revealed:0,full:false,introHandled:true});
    const id=kind==="PPV"?premiumIntro(show.eventPosterStyle):televisionIntro(show.broadcastPackage);
@@ -556,7 +645,7 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   if(completeShow){
    complete();port.onRead?.();
    if(skip)focus=timeline.querySelector("h2")??undefined;
-  }else{showProgress();if(!publicEntries)void readEditorial();}
+  }else{showProgress();void readEditorial();}
   if(focus){
    if(focus.tagName==="H2")focus.tabIndex=-1;
    focus.focus({preventScroll:true});
@@ -565,13 +654,13 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
  }
  const saved=progress.full?show.entries.length:Math.min(progress.revealed,show.entries.length);
  while(count<saved)appendNext();
- if(progress.full||count===show.entries.length&&!publicEntries){
+ if(progress.full||count===show.entries.length){
   writeRingsideProgress(cinematicScope,show.showId,{revealed:count,full:true,introHandled:true});
   complete();port.onRead?.();
  }else{
   showProgress();
   next.hidden=show.entries.length===0;
-  if(count>0&&!publicEntries)void readEditorial();
+  if(count>0)void readEditorial();
  }
 }
 
@@ -585,8 +674,9 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
  append(scoreWrap,node("span","ppw-result-score",String(Math.round(show.crowdResponse))),
   node("span","ppw-result-score-label","CROWD / 100"));
  let audiencePanel:HTMLElement|null=null;
- if(show.audience){
-  const report=show.audience,block=node("section","ppw-result-broadcast-audience");
+ if(show.audience||show.bookingClass==="PREMIUM"){
+  const report=show.audience??{format:"PPV" as const,householdRating:null,estimatedViewers:null,ppvBuys:null};
+  const block=node("section","ppw-result-broadcast-audience");
   block.setAttribute("aria-label","Broadcast performance");
   const title=node("div","ppw-audience-head");
   title.append(node("span","ppw-result-audience-label","BROADCAST PERFORMANCE"),
@@ -610,8 +700,9 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
     viewers.setAttribute("aria-label",precise);viewers.title=precise;
     metrics.append(viewers);
    }
-  }else if(report.format==="PPV"&&report.ppvBuys!==null)
-   metrics.append(metric("EST. PPV BUYS",report.ppvBuys.toLocaleString("en-GB")));
+  }else if(report.format==="PPV")
+   metrics.append(metric("EST. PPV BUYS",typeof report.ppvBuys==="number"?
+    report.ppvBuys.toLocaleString("en-GB"):"Unavailable"));
   if(metrics.childElementCount){
    block.append(title,metrics);
    audiencePanel=block;

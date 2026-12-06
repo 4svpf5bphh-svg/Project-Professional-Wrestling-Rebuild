@@ -644,6 +644,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      const brand=promotionBrand(p.name);
      const crest=el("span","ppw-industry-company-crest",brand.mark);
      crest.setAttribute("aria-hidden","true");
+     if(brand.mark.length>4)crest.dataset.longMark="true";
      if(fictionalPromotionLogoSources[brand.key]){
       const logo=createPromotionLogo(brand.key,90);
       if(logo){logo.loading="eager";
@@ -685,9 +686,14 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
       detail.append(el("h3","","Recent published events"));
       for(const show of appearances){
        const row=el("div","ppw-industry-company-show");
-       row.append(el("strong","",show.showName),el("small","",
-        "Y"+show.year+" W"+show.week+
-        (ownUnopened(show.promotionId,show.showId)?" · Results available":" · Crowd "+Math.round(show.crowdResponse)+"/100")));
+       const unopened=ownUnopened(show.promotionId,show.showId);
+       const metric=unopened?" · Results available":
+        show.bookingClass==="PREMIUM"
+         ?" · "+(typeof show.ppvBuys==="number"
+          ?show.ppvBuys.toLocaleString("en-GB")+(show.ppvBuys===1?" PPV buy":" PPV buys")
+          :"PPV buys unavailable")
+         :" · Crowd "+Math.round(show.crowdResponse)+"/100";
+       row.append(el("strong","",show.showName),el("small","","Y"+show.year+" W"+show.week+metric));
        if(show.isYours&&port.openOwnResults)row.append(btn("Open Results",
         ()=>port.openOwnResults?.(show.showId)));
        else if((show.humanManaged||show.publicResults)&&port.publicResults)row.append(btn("Read Results",
@@ -1275,10 +1281,19 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      if(group!==previousGroup){const title=el("div","ppw-v22-world-section ppw-v22-broadcast-group");title.append(el("h3","","Week "+show.week),el("small","",show.bookingClass==="PREMIUM"?"Premium event":"Regular broadcasts"));section.append(title);broadcastList=el("div","ppw-v22-broadcast-list");section.append(broadcastList);previousGroup=group;}
      const card=el("article","ppw-industry-broadcast");card.dataset.bookingClass=show.bookingClass.toLowerCase();
      const brand=promotionBrand(show.promotionName);const crest=el("span","ppw-industry-company-crest",brand.mark);crest.setAttribute("aria-hidden","true");
+     if(brand.mark.length>4)crest.dataset.longMark="true";
      if(fictionalPromotionLogoSources[brand.key]){const logo=createPromotionLogo(brand.key,90);if(logo){logo.loading="eager";logo.onload=()=>{crest.replaceChildren(logo);crest.classList.add("ppw-industry-company-crest-img");};crest.append(logo);}}
      const identity=el("div","ppw-v22-broadcast-identity");
      const unopened=ownUnopened(show.promotionId,show.showId);
-     identity.append(el("strong","",show.showName),el("small","ppw-industry-muted",brand.mark+" · "+(unopened?"Results available":show.bookingClass==="PREMIUM"?"PPV · no TV rating":show.audienceFormat==="TV"&&typeof show.householdRating==="number"?"TV · "+formatTvRating(show.householdRating)+" rating":"Regular · Crowd "+Math.round(show.crowdResponse)+"/100")));
+     const metric=unopened?"Results available":
+      show.bookingClass==="PREMIUM"
+       ?(typeof show.ppvBuys==="number"
+        ?"PPV · "+show.ppvBuys.toLocaleString("en-GB")+(show.ppvBuys===1?" buy":" buys")
+        :"PPV · Buys unavailable")
+       :show.audienceFormat==="TV"&&typeof show.householdRating==="number"
+        ?"TV · "+formatTvRating(show.householdRating)+" rating"
+        :"Regular · Crowd "+Math.round(show.crowdResponse)+"/100";
+     identity.append(el("strong","",show.showName),el("small","ppw-industry-muted",brand.mark+" · "+metric));
      card.append(crest,identity);
     if(show.isYours&&port.openOwnResults){const report=btn("Report",()=>port.openOwnResults?.(show.showId));report.setAttribute("aria-label","Open Results · "+show.showName);card.append(report);}
     else if((show.humanManaged||show.publicResults)&&port.publicResults){const report=btn("Report",()=>void readRivalResult(show.promotionId,show.showId));report.setAttribute("aria-label","Read Results · "+show.showName);card.append(report);}

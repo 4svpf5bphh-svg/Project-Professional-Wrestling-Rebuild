@@ -275,3 +275,131 @@ html[data-ppw-screen=results] #game{max-width:510px;width:100%;margin:auto;paddi
 #game .ppw-result-rating .ppw-pulse-stars{gap:2px}
 #game .ppw-result-rating .ppw-pulse-star{width:10px;height:10px}
 #game .ppw-results-sections:empty{display:none}
+#game .ppw-results .ppw-public-opening {
+ min-height: 176px;
+ border-color: #3f627b;
+ background: linear-gradient(135deg, #162c40, #0d1a29);
+}
+#game .ppw-results .ppw-public-opening.ppw-results-premium-intro {
+ border-color: #c9a45c;
+ background: radial-gradient(ellipse at 92% 0%, #6b4e2444, transparent 70%), linear-gradient(135deg, #1b283b, #0e1826);
+}
+#game .ppw-results .ppw-public-opening::after {
+ background: linear-gradient(100deg, #0b1625f2 0%, #0d1c2ed4 48%, #1020328a 100%),
+  linear-gradient(0deg, #09131feb, transparent 62%);
+}
+#game .ppw-public-opening-row {
+ display: grid;
+ grid-template-columns: auto minmax(0, 1fr);
+ align-items: center;
+ gap: 10px;
+ width: 100%;
+ min-width: 0;
+ margin-block-end: 10px;
+}
+#game .ppw-public-opening-meta {
+ min-width: 0;
+ display: grid;
+ justify-items: start;
+ gap: 4px;
+}
+#game .ppw-public-opening-meta p {
+ margin: 0 !important;
+ overflow-wrap: anywhere;
+}
+#game .ppw-public-brand-crest {
+ position: relative;
+ overflow: hidden;
+ display: grid;
+ place-items: center;
+ width: 46px;
+ height: 46px;
+ padding: 0 3px;
+ box-sizing: border-box;
+ border-radius: 11px;
+ border: 1px solid #496c85;
+ background: #0c1b2ae6;
+ color: #f5d17e;
+ font: 850 11px/1 system-ui, sans-serif;
+ letter-spacing: -.02em;
+ white-space: nowrap;
+}
+#game .ppw-results-premium-intro .ppw-public-brand-crest {
+ border-color: #d6b267;
+}
+#game .ppw-public-brand-crest[data-long-mark="true"] {
+ font-size: 7.5px;
+ letter-spacing: -.04em;
+}
+#game .ppw-public-brand-crest img {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: contain;
+ display: none;
+}
+#game .ppw-public-brand-crest-img img {
+ display: block;
+ padding: 4px;
+}
+#game .ppw-public-event-kind {
+ display: inline-block;
+ margin-block-end: 0;
+ padding: 2px 7px;
+ border-radius: 999px;
+ border: 1px solid #4d7894;
+ background: #12283be0;
+ color: #8de4f4;
+ font: 800 10px/1.3 system-ui, sans-serif;
+ letter-spacing: .09em;
+}
+#game .ppw-results-premium-intro .ppw-public-event-kind {
+ border-color: #d6b267;
+ background: #2c2416e0;
+ color: #f6d78e;
+}
+#game .ppw-public-summary {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+ gap: 8px;
+ margin: 0 0 12px;
+ min-width: 0;
+}
+#game .ppw-public-summary-stat {
+ min-width: 0;
+ display: grid;
+ gap: 4px;
+ padding: 10px 11px;
+ border-radius: 12px;
+ border: 1px solid #38556c;
+ background: #132536;
+ color: #edf6ff;
+ overflow-wrap: anywhere;
+}
+#game .ppw-public-summary-stat small {
+ font: 800 10px/1.2 system-ui, sans-serif;
+ letter-spacing: .08em;
+ color: #9ec5db;
+}
+#game .ppw-public-summary-stat strong {
+ font: 800 15px/1.2 system-ui, sans-serif;
+ color: #f4f9ff;
+ font-variant-numeric: tabular-nums;
+}
+#game .ppw-public-entry-meta {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 4px 8px;
+}
+@media (max-width: 345px) {
+ #game .ppw-public-brand-crest {
+  width: 46px;
+  height: 46px;
+ }
+ #game .ppw-public-brand-crest[data-long-mark="true"] {
+  font-size: 7.5px;
+ }
+}
+

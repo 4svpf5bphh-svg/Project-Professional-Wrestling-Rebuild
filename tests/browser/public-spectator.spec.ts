@@ -43,7 +43,9 @@ test("iPhone can read another human's completed results without viewing any unbo
   .locator("summary").click();
  await page.getByRole("button",{name:/Read Results/}).click();
  await expect(page.getByRole("heading",{name:"Saturday Slam"})).toBeVisible();
- await page.getByRole("button",{name:"View full show",exact:true}).click();
+ await expect(page.getByRole("button",{name:"Reveal next segment"})).toHaveCount(0);
+ await expect(page.getByRole("button",{name:"View full show"})).toHaveCount(0);
+ await expect(page.locator(".ppw-public-opening img.ppw-ringside-event-art")).toHaveAttribute("src",/^\/branding\/arena-pulse\//);
  await expect(page.getByText("Samoa Joe vs Matt Riddle")).toBeVisible();
  await expect(page.getByText("WINNER · Matt Riddle")).toBeVisible();
  await expect(page.getByText(/4.25 \/ 5/)).toBeVisible();
@@ -60,7 +62,9 @@ test("iPhone can read another human's completed results without viewing any unbo
  await expect(page.getByRole("heading",{name:"Broadcasts",exact:true})).toBeVisible();
  await page.locator(".ppw-industry-broadcast").getByRole("button",{name:"Read Results"}).click();
  await expect(page.getByRole("heading",{name:"Saturday Slam"})).toBeVisible();
- await page.getByRole("button",{name:"View full show",exact:true}).click();
+ await expect(page.getByRole("button",{name:"Reveal next segment"})).toHaveCount(0);
+ await expect(page.getByRole("button",{name:"View full show"})).toHaveCount(0);
+ await expect(page.getByText("Samoa Joe vs Matt Riddle")).toBeVisible();
  await expect(page.getByText(/future creative remain private/)).toBeVisible();
  expect(calls).toEqual(["industry","industryFeatured","publicResults","publicResults"]);
 });
