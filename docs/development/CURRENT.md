@@ -1,5 +1,8 @@
 # Current PPW development state — MPR5B
 
+## 2026-12-06 — Fenced fallback journey regression
+Extended the existing real disposable-PG certified Ringside journey for both primary Terra success and early 502 followed by Gemini success. Both retain stale/concurrent claim assertions, sealed publication and immutable facts; fallback variant asserts two dispatches, actual model/diagnostics including thinking tokens, no-call cache and rejected intruder. Global reservations mocked here; separate atomic allowance test exercises real SQL. Exact-head CI pending. No live provider calls.
+
 ## 2026-12-06 — Signed fixture migration correction
 Prior reliability hosted run 47698342094 exposed the signed browser fixture’s fixed migration list ending at 0221: owner admin diagnostics attempted to read the missing column, causing a signed business timeout. Both 0222 and 0223 now rehearse twice before cloning the signed fixture. No production change or test relaxation. Exact-head rerun pending. Initial voice gate 47691403977 passed; diagnostics/Gemini integration and broader MPR5B work still require verification.
 

@@ -12,8 +12,10 @@ import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {MeasuredQuerySession} from "../src/db/query-meter.js";
 import type {TransactionPool} from "../src/db/transaction.js";
 
+import {GEMINI_EDITORIAL_MODEL} from "../src/domain/gemini-editorial-policy.js";
+
 const url=process.env.PPW_NEON_TEST_URL;
-test("historic Ringside joins exactly its own settled rivalry chapters and prior twelve-week facts",
+for(const useGemini of [false,true])test(useGemini?"Historic Ringside: early Terra failure uses one fenced Gemini fallback, caches and seals it":"historic Ringside joins exactly its own settled rivalry chapters and prior twelve-week facts",
  {skip:!url?"No disposable PostgreSQL":false},async()=>{
  const db=postgresPool(url!,3);
  const salt=randomUUID(),worldId="ringside-history-"+salt;
@@ -125,7 +127,8 @@ test("historic Ringside joins exactly its own settled rivalry chapters and prior
   // A certified show traverses the real owner-scoped cache, claim and
   // publication SQL. Mock provider transport and the global allowance rows
   // only, because the concurrent budget suite independently verifies them.
-  let monthlyClaims=0,dailyClaims=0,providerCalls=0;
+  let monthlyClaims=0,dailyClaims=0,geminiClaims=0,providerCalls=0;
+  const gemini=useGemini?{key:"gemini-fixture",monthlyCapMicrousd:8_000_000}:undefined;
   const meteredPool:TransactionPool={async connect(){
    const c=await db.pool.connect();
    return {release(){c.release();},async query<T extends Record<string,unknown>>(sql:string,args:readonly unknown[]=[]){
@@ -137,6 +140,10 @@ test("historic Ringside joins exactly its own settled rivalry chapters and prior
      if(sql.includes("INSERT INTO")){dailyClaims++;return [{day:"2026-11-24"}] as unknown as T[];}
      return [] as T[];
     }
+    if(sql.includes("ppw_gemini_monthly_usage")){
+     if(sql.includes("INSERT INTO")){geminiClaims++;return [{month:"2026-12-01"}] as unknown as T[];}
+     return [] as T[];
+    }
     return c.query<T>(sql,args);
    }};
   }};
@@ -146,11 +153,22 @@ test("historic Ringside joins exactly its own settled rivalry chapters and prior
   const held=new Promise<void>(resolve=>{unblock=resolve;});
   const transport:typeof fetch=async(url,init)=>{
    providerCalls++;entered();
+   if(useGemini&&providerCalls===2){
+    assert.equal(String(url),"https://generativelanguage.googleapis.com/v1beta/models/"+GEMINI_EDITORIAL_MODEL+":generateContent");
+    const body=JSON.parse(String(init?.body));
+    assert.equal(body.generationConfig.responseMimeType,"application/json");
+    return new Response(JSON.stringify({usageMetadata:{promptTokenCount:1500,candidatesTokenCount:250,thoughtsTokenCount:20,totalTokenCount:1770},
+     candidates:[{finishReason:"STOP",content:{parts:[{text:JSON.stringify({
+      showHeadline:draft.showHeadline,opening:draft.opening,closing:draft.closing,
+      slots:Object.fromEntries(draft.slots.map((s,i)=>["card_"+i,{headline:s.headline,recap:s.recap}]))
+     })}]}}]}),{status:200});
+   }
    assert.equal(String(url),"https://api.openai.com/v1/chat/completions");
    const body=JSON.parse(String(init?.body));
    assert.equal(body.model,"gpt-6.1-terra");
    assert.equal(body.store,false);
    await held;
+   if(useGemini)return new Response(JSON.stringify({error:{type:"server_error",message:"fixture failure"}}),{status:502});
    return new Response(JSON.stringify({
     usage:{prompt_tokens:1500,completion_tokens:250},
     choices:[{message:{content:JSON.stringify({
@@ -167,10 +185,10 @@ test("historic Ringside joins exactly its own settled rivalry chapters and prior
     claim_until=clock_timestamp()+interval '210 seconds' WHERE world_id=$1 AND show_id=$2`,
    [worldId,scope.showId]);
   });
-  assert.deepEqual(await loadRingsideCommentary(meteredPool,scope,"fixture",transport,"OPENAI","UPDATE","stale"),
+  assert.deepEqual(await loadRingsideCommentary(meteredPool,scope,"fixture",transport,"OPENAI","UPDATE","stale",gemini),
    {status:"pending"});
-  assert.equal(providerCalls,0);assert.equal(monthlyClaims,0);assert.equal(dailyClaims,0);
-  const first=loadRingsideCommentary(meteredPool,scope,"fixture",transport,"OPENAI","UPDATE","valid");
+  assert.equal(providerCalls,0);assert.equal(monthlyClaims,0);assert.equal(dailyClaims,0);assert.equal(geminiClaims,0);
+  const first=loadRingsideCommentary(meteredPool,scope,"fixture",transport,"OPENAI","UPDATE","valid",gemini);
   try{
    await Promise.race([started,first.then(()=>{throw Error("Terra transport was not reached");})]);
    const claim=await withSqlClient(db.pool,tx=>tx.query<{model:string;state:string;attempts:number;lease:number}>(`
@@ -196,7 +214,22 @@ test("historic Ringside joins exactly its own settled rivalry chapters and prior
   assert.equal((await processWorldUpdate(meteredPool,updateScope,{terraKey:"fixture",transport}))?.editorial?.state,"RECOVERED");
   assert.equal((await processWorldUpdate(meteredPool,updateScope,{}))?.status,"PUBLISHED");
   assert.deepEqual(await loadRingsideCommentary(meteredPool,scope,undefined,transport,"OPENAI"),published);
-  assert.equal(providerCalls,1);assert.equal(monthlyClaims,1);assert.equal(dailyClaims,1);
+  assert.equal(providerCalls,useGemini?2:1);assert.equal(monthlyClaims,1);assert.equal(dailyClaims,1);
+  assert.equal(geminiClaims,useGemini?1:0);
+  const saved=await withSqlClient(db.pool,tx=>tx.query<{model:string;editorial_diagnostics:Array<{model:string;outcome:string;reason:string|null;providerCalls:number;outputTokens:number|null}>}>(`
+   SELECT model,editorial_diagnostics FROM ppw_ringside_reports WHERE world_id=$1 AND show_id=$2`,[worldId,scope.showId]));
+  assert.equal(saved[0]?.model,useGemini?GEMINI_EDITORIAL_MODEL:"gpt-6.1-terra");
+  const diagnostics=saved[0]?.editorial_diagnostics??[];
+  assert.equal(diagnostics.length,useGemini?2:1);
+  if(useGemini){
+   assert.equal(diagnostics[0]?.outcome,"FAILED");
+   assert.equal(diagnostics[0]?.reason,"PROVIDER_ERROR");
+   assert.equal(diagnostics[1]?.model,GEMINI_EDITORIAL_MODEL);
+   assert.equal(diagnostics[1]?.outputTokens,270);
+  }
+  assert.ok(["ACCEPTED","RECOVERED"].includes(diagnostics.at(-1)?.outcome??""));
+  await assert.rejects(loadRingsideCommentary(meteredPool,{...scope,playerId:"intruder"},undefined,transport,"OPENAI"),/unavailable to this controller/);
+  assert.equal(providerCalls,useGemini?2:1);
   const certified=await readCompletedShowView(db.pool,scope);
   assert.deepEqual(certified,view,"Editorial publication cannot change the certified results");
  }finally{

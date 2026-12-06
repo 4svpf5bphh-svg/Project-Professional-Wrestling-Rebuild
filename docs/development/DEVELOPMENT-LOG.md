@@ -1178,3 +1178,6 @@ MPR2 PR #174 released at 9fe6b9e4ccafdec4de4152cae4e8423e2b00ade2; production dp
 
 ### MPR5B — Signed fixture migration registration, 2026-12-06
 - Run 47698342094 reached signed business and failed because its fixed migration list omitted editorial_diagnostics; WebKit passed. Register 0222 and 0223 twice before signed fixture cloning. No production access, paid calls, test relaxation or runtime changes. Exact-head hosted verification pending.
+
+### MPR5B — Fenced fallback journey, 2026-12-06
+- Extend historic Ringside disposable-PG journey to test early Terra 502 → one Gemini fallback, exact provider provenance, thinking-token usage, stale/concurrent claim protection, sealed publication, immutable facts, no-call cache and intruder rejection. Exact-head hosted verification pending.

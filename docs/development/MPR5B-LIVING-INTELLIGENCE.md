@@ -28,3 +28,5 @@ Owner agreed unified Terra/Groq/Gemini, no roster cuts yet. Preserve simulation 
 
 ### Signed fixture correction
 - Prior hosted reliability run 47698342094 failed signed business because the explicit migration list omitted 0222. Added idempotence rehearsal of 0222/0223 before signed fixture cloning, retaining all assertions. Exact-head verification pending.
+
+- Fenced fallback journey regression now exercises real PG claim, publication, cached article and owner isolation for Terra success and early Terra 502 → Gemini success. Verification pending.
