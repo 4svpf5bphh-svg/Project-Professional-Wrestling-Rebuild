@@ -1,0 +1,388 @@
+/* Approved poster lettering and plaques over the existing signature effects. */
+.ppw-event-poster[data-poster="aftershock"] {
+ --poster-paper:#2b1a20;
+ --poster-border:1px solid #6486ac;
+ --poster-title:#fff0d3;
+ --poster-font:Impact, Arial Black, sans-serif;
+ --poster-font-style:italic;
+ --poster-shadow:0 2px #b34e31,0 5px 12px #000,0 0 16px #ffb77565;
+ --poster-head:#2b1a20ee;
+ --poster-foot:#2b1a20ee;
+ --poster-foot-ink:#ffb775;
+ --poster-badge:#ffb775;
+ --poster-badge-ink:#2b1a20;
+ --poster-centre:radial-gradient(ellipse,#2b1a20d9 12%,#2b1a2070 56%,transparent 83%);
+ --poster-accent:#ffb775;
+ --poster-stripe:linear-gradient(90deg,transparent,#ffb775,#b34e31,#ffb775,transparent);
+ --poster-stripe-shape:polygon(0 40%,42% 40%,50% 0,58% 40%,100% 40%,100% 65%,58% 65%,50% 100%,42% 65%,0 65%);
+}
+.ppw-event-poster[data-poster="blood-moon"] {
+ --poster-paper:#1d1023;
+ --poster-border:1px solid #6486ac;
+ --poster-title:#fff0e9;
+ --poster-font:Georgia, serif;
+ --poster-font-style:normal;
+ --poster-shadow:0 2px #a73550,0 5px 12px #000,0 0 16px #e78b9d65;
+ --poster-head:#1d1023ee;
+ --poster-foot:#1d1023ee;
+ --poster-foot-ink:#e78b9d;
+ --poster-badge:#e78b9d;
+ --poster-badge-ink:#1d1023;
+ --poster-centre:radial-gradient(ellipse,#1d1023d9 12%,#1d102370 56%,transparent 83%);
+ --poster-accent:#e78b9d;
+ --poster-stripe:linear-gradient(90deg,transparent,#e78b9d,#a73550,#e78b9d,transparent);
+ --poster-stripe-shape:polygon(0 40%,42% 40%,50% 0,58% 40%,100% 40%,100% 65%,58% 65%,50% 100%,42% 65%,0 65%);
+}
+.ppw-event-poster[data-poster="circuit-breaker"] {
+ --poster-paper:#08251f;
+ --poster-border:1px solid #6486ac;
+ --poster-title:#e2fff0;
+ --poster-font:ui-monospace, Consolas, monospace;
+ --poster-font-style:normal;
+ --poster-shadow:0 2px #218763,0 5px 12px #000,0 0 16px #7af6bc65;
+ --poster-head:#08251fee;
+ --poster-foot:#08251fee;
+ --poster-foot-ink:#7af6bc;
+ --poster-badge:#7af6bc;
+ --poster-badge-ink:#08251f;
+ --poster-centre:radial-gradient(ellipse,#08251fd9 12%,#08251f70 56%,transparent 83%);
+ --poster-accent:#7af6bc;
+ --poster-stripe:linear-gradient(90deg,transparent,#7af6bc,#218763,#7af6bc,transparent);
+ --poster-stripe-shape:polygon(0 40%,42% 40%,50% 0,58% 40%,100% 40%,100% 65%,58% 65%,50% 100%,42% 65%,0 65%);
+}
+.ppw-event-poster[data-poster="crown-theatre"] {
+ --poster-paper:#24101e;
+ --poster-border:1px solid #6486ac;
+ --poster-title:#fff0d0;
+ --poster-font:Georgia,serif;
+ --poster-font-style:normal;
+ --poster-shadow:0 2px #a95d5f,0 5px 12px #000,0 0 16px #f1c47e65;
+ --poster-head:#24101eee;
+ --poster-foot:#24101eee;
+ --poster-foot-ink:#f1c47e;
+ --poster-badge:#f1c47e;
+ --poster-badge-ink:#24101e;
+ --poster-centre:radial-gradient(ellipse,#24101ee5 12%,#24101e99 56%,transparent 83%);
+ --poster-accent:#f1c47e;
+ --poster-stripe:linear-gradient(90deg,transparent,#f1c47e,#a95d5f,#f1c47e,transparent);
+ --poster-stripe-shape:none;
+}
+.ppw-event-poster[data-poster="eclipse"] {
+ --poster-paper:#110e26;
+ --poster-border:1px solid #6486ac;
+ --poster-title:#f0e8ff;
+ --poster-font:Georgia,serif;
+ --poster-font-style:normal;
+ --poster-shadow:0 2px #9b75df,0 5px 12px #000,0 0 16px #cbb4ed65;
+ --poster-head:#110e26e8;
+ --poster-foot:#110e26e8;
+ --poster-foot-ink:#cbb4ed;
+ --poster-badge:#cbb4ed;
+ --poster-badge-ink:#110e26;
+ --poster-centre:radial-gradient(ellipse,#110e26dc 12%,#110e269c 56%,transparent 83%);
+ --poster-accent:#cbb4ed;
+ --poster-stripe:linear-gradient(90deg,transparent,#cbb4ed,#9b75df,#cbb4ed,transparent);
+ --poster-stripe-shape:polygon(0 40%,42% 40%,50% 0,58% 40%,100% 40%,100% 65%,58% 65%,50% 100%,42% 65%,0 65%);
+}
+.ppw-event-poster[data-poster="empire"] {
+ --poster-paper:#241620;
+ --poster-border:1px solid #6486ac;
+ --poster-title:#ffe2a5;
+ --poster-font:Georgia,'Times New Roman',serif;
+ --poster-font-style:normal;
+ --poster-shadow:0 1px #fff3cc,0 3px #97653a,0 6px #38232c,0 8px 16px #000;
+ --poster-head:linear-gradient(90deg,#1b111bea,#562a32f2);
+ --poster-foot:#1d131eec;
+ --poster-foot-ink:#d4b880;
+ --poster-badge:#ddbd80;
+ --poster-badge-ink:#35221b;
+ --poster-centre:radial-gradient(ellipse,#23151eea,#23151e88 50%,transparent 78%);
+ --poster-accent:#e3c48a;
+ --poster-stripe:linear-gradient(90deg,transparent,#c6a064 30%,#fff1bb 50%,#c6a064 70%,transparent);
+ --poster-stripe-shape:polygon(0 42%,43% 42%,50% 0,57% 42%,100% 42%,100% 58%,57% 58%,50% 100%,43% 58%,0 58%);
+}
+.ppw-event-poster[data-poster="frozen-crown"] {
+ --poster-paper:#102b47;
+ --poster-border:1px solid #6486ac;
+ --poster-title:#f4fbff;
+ --poster-font:Georgia,serif;
+ --poster-font-style:normal;
+ --poster-shadow:0 2px #77b8dd,0 5px 12px #000,0 0 16px #c6efff65;
+ --poster-head:#102b47ee;
+ --poster-foot:#102b47ee;
+ --poster-foot-ink:#c6efff;
+ --poster-badge:#c6efff;
+ --poster-badge-ink:#102b47;
+ --poster-centre:radial-gradient(ellipse,#102b47e5 12%,#102b4799 56%,transparent 83%);
+ --poster-accent:#c6efff;
+ --poster-stripe:linear-gradient(90deg,transparent,#c6efff,#77b8dd,#c6efff,transparent);
+ --poster-stripe-shape:polygon(0 40%,42% 40%,50% 0,58% 40%,100% 40%,100% 65%,58% 65%,50% 100%,42% 65%,0 65%);
+}
+.ppw-event-poster[data-poster="high-noon"] {
+ --poster-paper:#71351e;
+ --poster-border:1px solid #6486ac;
+ --poster-title:#fff0c9;
+ --poster-font:Georgia,'Times New Roman',serif;
+ --poster-font-style:normal;
+ --poster-shadow:0 2px #a55932,0 4px #53291b,0 6px 12px #20100e;
+ --poster-head:linear-gradient(90deg,#301d19f5,#693a27eb);
+ --poster-foot:#321e19f5;
+ --poster-foot-ink:#edbd81;
+ --poster-badge:#e5b16e;
+ --poster-badge-ink:#382019;
+ --poster-centre:radial-gradient(ellipse,#43231ddd, #43231d66 48%,transparent 80%);
+ --poster-accent:#ffe8b7;
+ --poster-stripe:linear-gradient(90deg,transparent,#e9b77a 25%,#e9b77a 42%,transparent 42%,transparent 58%,#e9b77a 58%,#e9b77a 75%,transparent);
+ --poster-stripe-shape:none;
+}
+.ppw-event-poster[data-poster="inferno"] {
+ --poster-paper:#291019;
+ --poster-border:1px solid #6486ac;
+ --poster-title:#ffe0b1;
+ --poster-font:Impact,'Arial Black',Arial,sans-serif;
+ --poster-font-style:italic;
+ --poster-shadow:0 2px #e97b31,0 4px #8e2817,0 0 20px #f04714,0 7px 12px #000;
+ --poster-head:#1a1019e8;
+ --poster-foot:#1a1019e8;
+ --poster-foot-ink:#ffcb9c;
+ --poster-badge:#f7793e;
+ --poster-badge-ink:#231013;
+ --poster-centre:radial-gradient(ellipse,#1c1018e8,#28111b88 50%,transparent 78%);
+ --poster-accent:#ffc58d;
+ --poster-stripe:linear-gradient(90deg,transparent,#ff682c,#ffdf93,#ff682c,transparent);
+ --poster-stripe-shape:polygon(0 40%,40% 40%,48% 0,52% 65%,60% 40%,100% 40%,100% 65%,60% 65%,52% 100%,48% 45%,40% 65%,0 65%);
+}
+.ppw-event-poster[data-poster="laser-grid"] {
+ --poster-paper:#080d27;
+ --poster-border:1px solid #6486ac;
+ --poster-title:#eeffff;
+ --poster-font:Arial Black,Arial,sans-serif;
+ --poster-font-style:italic;
+ --poster-shadow:0 2px #f05b9b,0 5px 12px #000,0 0 16px #75f8ec65;
+ --poster-head:#080d27ee;
+ --poster-foot:#080d27ee;
+ --poster-foot-ink:#75f8ec;
+ --poster-badge:#75f8ec;
+ --poster-badge-ink:#080d27;
+ --poster-centre:radial-gradient(ellipse,#080d27e5 12%,#080d2799 56%,transparent 83%);
+ --poster-accent:#75f8ec;
+ --poster-stripe:linear-gradient(90deg,transparent,#75f8ec,#f05b9b,#75f8ec,transparent);
+ --poster-stripe-shape:none;
+}
+.ppw-event-poster[data-poster="neon-nights"] {
+ --poster-paper:#181235;
+ --poster-border:1px solid #6486ac;
+ --poster-title:#d1ffff;
+ --poster-font:'Arial Black',Arial,sans-serif;
+ --poster-font-style:italic;
+ --poster-shadow:0 0 4px #27dafe,0 0 13px #28b9e9,2px 3px 0 #9b3e9f,0 0 25px #b544d6;
+ --poster-head:linear-gradient(90deg,#17122aee,#321747ee);
+ --poster-foot:#17122bef;
+ --poster-foot-ink:#c28cdd;
+ --poster-badge:#f9a0e9;
+ --poster-badge-ink:#241030;
+ --poster-centre:radial-gradient(ellipse,#12112deb,#19113294 45%,transparent 78%);
+ --poster-accent:#ffc2f0;
+ --poster-stripe:linear-gradient(0deg,#ed64c9 0 35%,transparent 35% 65%,#76f7fb 65%);
+ --poster-stripe-shape:none;
+}
+.ppw-event-poster[data-poster="retro-broadcast"] {
+ --poster-paper:#222e42;
+ --poster-border:5px solid #7c828c;
+ --poster-title:#fff2ce;
+ --poster-font:Arial,'Helvetica Neue',sans-serif;
+ --poster-font-style:normal;
+ --poster-shadow:3px 3px #b54b47,5px 5px #6089ac,0 7px 10px #000;
+ --poster-head:#16243aee;
+ --poster-foot:#16243aee;
+ --poster-foot-ink:#e7d3a7;
+ --poster-badge:#db6659;
+ --poster-badge-ink:#fff5df;
+ --poster-centre:radial-gradient(ellipse,#172239e8,#19263ba0 55%,transparent 85%);
+ --poster-accent:#e4d4a8;
+ --poster-stripe:linear-gradient(90deg,#b24d4c 0 33%,#e8d9ae 33% 66%,#648bab 66%);
+ --poster-stripe-shape:none;
+}
+.ppw-event-poster[data-poster="riot-signal"] {
+ --poster-paper:#151a20;
+ --poster-border:1px solid #6486ac;
+ --poster-title:#f3ffbd;
+ --poster-font:Impact,Arial Black,Arial,sans-serif;
+ --poster-font-style:italic;
+ --poster-shadow:3px 3px #000;
+ --poster-head:#151a20e8;
+ --poster-foot:#151a20e8;
+ --poster-foot-ink:#d7f756;
+ --poster-badge:#d7f756;
+ --poster-badge-ink:#151a20;
+ --poster-centre:#10181bdc;
+ --poster-accent:#d7f756;
+ --poster-stripe:repeating-linear-gradient(90deg,#d7f756 0 12px,transparent 12px 18px);
+ --poster-stripe-shape:none;
+}
+.ppw-event-poster[data-poster="spotlight-showdown"] {
+ --poster-paper:#171c25;
+ --poster-border:1px solid #6486ac;
+ --poster-title:#e7edf5;
+ --poster-font:Impact,'Arial Narrow','Arial Black',Arial,sans-serif;
+ --poster-font-style:normal;
+ --poster-shadow:0 1px #fff,0 3px #929dac,0 5px #3e485a,0 8px 15px #000,0 0 24px #c1cfe355;
+ --poster-head:linear-gradient(90deg,#111722ef,#343d4dec);
+ --poster-foot:#111722ef;
+ --poster-foot-ink:#aeb8c8;
+ --poster-badge:#d9dfe9;
+ --poster-badge-ink:#131a25;
+ --poster-centre:radial-gradient(ellipse,#101722e6,#10172280 46%,transparent 78%);
+ --poster-accent:#ffd1d9;
+ --poster-stripe:linear-gradient(90deg,transparent,#f2f6fc 40%,#d27a8a 50%,#f2f6fc 60%,transparent);
+ --poster-stripe-shape:polygon(0 0,100% 0,98% 32%,55% 32%,50% 100%,45% 32%,2% 32%);
+}
+.ppw-event-poster[data-poster="steelworks"] {
+ --poster-paper:#17232c;
+ --poster-border:1px solid #6486ac;
+ --poster-title:#eaf5fa;
+ --poster-font:Arial Black,Arial,sans-serif;
+ --poster-font-style:italic;
+ --poster-shadow:0 2px #e5a256,0 5px 12px #000,0 0 16px #a8bbc565;
+ --poster-head:#17232ce8;
+ --poster-foot:#17232ce8;
+ --poster-foot-ink:#a8bbc5;
+ --poster-badge:#a8bbc5;
+ --poster-badge-ink:#17232c;
+ --poster-centre:radial-gradient(ellipse,#17232cdc 12%,#17232c9c 56%,transparent 83%);
+ --poster-accent:#a8bbc5;
+ --poster-stripe:linear-gradient(90deg,transparent,#e5a256,#d1dbe2,#e5a256,transparent);
+ --poster-stripe-shape:none;
+}
+.ppw-event-poster[data-poster="thunder-strike"] {
+ --poster-paper:#0a152b;
+ --poster-border:1px solid #6486ac;
+ --poster-title:#f5fbff;
+ --poster-font:Impact,'Arial Narrow','Arial Black',Arial,sans-serif;
+ --poster-font-style:italic;
+ --poster-shadow:0 2px #709cc7,0 4px #223c60,0 0 18px #7bcaff88,0 7px 12px #000;
+ --poster-head:linear-gradient(90deg,#09172aeb,#1d3b65b0);
+ --poster-foot:#091427e8;
+ --poster-foot-ink:#b1d3f2;
+ --poster-badge:#d9efff;
+ --poster-badge-ink:#071c36;
+ --poster-centre:radial-gradient(ellipse,#07172dc2,transparent 76%);
+ --poster-accent:#b7e8ff;
+ --poster-stripe:linear-gradient(90deg,transparent,#9bd8ff,#f0fbff,#9bd8ff,transparent);
+ --poster-stripe-shape:polygon(0 65%,43% 65%,47% 0,48% 48%,55% 20%,51% 82%,100% 82%,100% 100%,48% 100%,45% 45%,43% 80%,0 80%);
+}
+.ppw-event-poster[data-poster="tidal-force"] {
+ --poster-paper:#082d43;
+ --poster-border:1px solid #6486ac;
+ --poster-title:#e4ffff;
+ --poster-font:Impact, Arial Black, sans-serif;
+ --poster-font-style:italic;
+ --poster-shadow:0 2px #2c94ad,0 5px 12px #000,0 0 16px #79e6e365;
+ --poster-head:#082d43ee;
+ --poster-foot:#082d43ee;
+ --poster-foot-ink:#79e6e3;
+ --poster-badge:#79e6e3;
+ --poster-badge-ink:#082d43;
+ --poster-centre:radial-gradient(ellipse,#082d43d9 12%,#082d4370 56%,transparent 83%);
+ --poster-accent:#79e6e3;
+ --poster-stripe:linear-gradient(90deg,transparent,#79e6e3,#2c94ad,#79e6e3,transparent);
+ --poster-stripe-shape:polygon(0 40%,42% 40%,50% 0,58% 40%,100% 40%,100% 65%,58% 65%,50% 100%,42% 65%,0 65%);
+}
+.ppw-event-poster[data-poster="vegas-lights"] {
+ --poster-paper:#301a2b;
+ --poster-border:3px solid #d9a858;
+ --poster-title:#ffe6a6;
+ --poster-font:Georgia,serif;
+ --poster-font-style:italic;
+ --poster-shadow:1px 2px #d49747,2px 4px #9c4329,0 0 18px #ffbb4970,0 8px 13px #000;
+ --poster-head:#261424f2;
+ --poster-foot:#261424f2;
+ --poster-foot-ink:#f4ce92;
+ --poster-badge:#e7bd72;
+ --poster-badge-ink:#321a24;
+ --poster-centre:radial-gradient(ellipse,#351b2bed,#351b2b90 53%,transparent 79%);
+ --poster-accent:#f4bc6c;
+ --poster-stripe:linear-gradient(90deg,transparent,#ebbe76,#fff1b8,#ebbe76,transparent);
+ --poster-stripe-shape:polygon(0 43%,46% 43%,50% 0,54% 43%,100% 43%,100% 57%,54% 57%,50% 100%,46% 57%,0 57%);
+}
+
+#game .ppw-event-poster[data-poster] {
+ container-type:inline-size;
+ aspect-ratio:1.55;
+ min-height:180px;
+ max-height:none;
+ padding:0;
+ gap:0;
+ background-color:var(--poster-paper,#08172a);
+ border:var(--poster-border,1px solid #819dbb);
+ border-radius:14px;
+}
+#game .ppw-event-poster[data-size="compact"] {
+ min-height:145px;
+}
+#game .ppw-event-poster[data-poster] :is(.ppw-ep-top,.ppw-ep-footer) {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:6px 10px;
+ padding:8px 10px;
+ border:0;
+ text-align:start;
+}
+#game .ppw-event-poster[data-poster] .ppw-ep-top {
+ background:var(--poster-head,#08172aeb);
+}
+#game .ppw-event-poster[data-poster] .ppw-ep-promoter {
+ min-width:0;
+ color:var(--poster-title,#fff);
+}
+#game .ppw-event-poster[data-poster] .ppw-ep-type {
+ flex:none;
+ max-width:50%;
+ padding:4px 7px;
+ color:var(--poster-badge-ink,#0d1d2a);
+ background:var(--poster-badge,#d9efff);
+ clip-path:polygon(7% 0,100% 0,100% 100%,0 100%);
+}
+#game .ppw-event-poster[data-poster] .ppw-ep-middle {
+ gap:6px;
+ padding:11px 8px;
+ background:var(--poster-centre,radial-gradient(ellipse,#08172bd4,transparent 78%));
+}
+#game .ppw-event-poster[data-poster] .ppw-ep-title {
+ color:var(--poster-title,#fff);
+ font-family:var(--poster-font,Impact,"Arial Narrow","Arial Black",Arial,sans-serif);
+ font-style:var(--poster-font-style,normal);
+ font-size:clamp(24px,9.8cqi,55px);
+ line-height:1.05;
+ letter-spacing:-.018em;
+ text-shadow:var(--poster-shadow,0 3px 12px #000);
+ text-wrap:balance;
+}
+#game .ppw-event-poster[data-size="compact"] .ppw-ep-title {
+ font-size:clamp(17px,8cqi,40px);
+}
+#game .ppw-event-poster[data-poster] .ppw-ep-stripe {
+ display:block;
+ width:min(66%,280px);
+ height:6px;
+ margin-inline:auto;
+ background:var(--poster-stripe,#d9efff);
+ clip-path:var(--poster-stripe-shape,none);
+}
+#game .ppw-event-poster[data-poster] .ppw-ep-tagline {
+ color:var(--poster-accent,#d9efff);
+ text-shadow:0 2px 5px #000;
+}
+#game .ppw-event-poster[data-poster] .ppw-ep-footer {
+ flex-wrap:wrap;
+ background:var(--poster-foot,#091427e8);
+ color:var(--poster-foot-ink,#d9efff);
+}
+#game .ppw-event-poster[data-poster] .ppw-ep-main {
+ color:var(--poster-title,#fff);
+ min-width:0;
+}
+#game .ppw-results-event-poster .ppw-event-poster[data-poster] {
+ min-height:190px;
+}

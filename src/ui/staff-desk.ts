@@ -9,7 +9,7 @@ import {staffMeetingDialogue,staffRecommendationVoice} from "./staff-meeting-voi
 import {STAFF_PURPOSE,type StaffMeetingTarget} from "../domain/staff-meeting-brief.js";
 import {staffOfficeThemeClass} from "../domain/staff-office-themes.js";
 import {managementContractHorizon} from "../domain/backstage-management-context.js";
-import "./staff-office-themes.css";
+import {staffOfficeBrand,staffOfficeSections} from "./staff-office-presentation.js";
 export type StaffView=Awaited<ReturnType<typeof readStaffWorkspace>>;
 export interface StaffPort{
  load():Promise<StaffView>;
@@ -41,7 +41,7 @@ const roles=(role:StaffRole)=>role==="SCOUT"?"Talent Scout":
  role.replaceAll("_"," ").toLowerCase()
  .replace(/(^|\s)\S/g,c=>c.toUpperCase());
 const weekdays=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
-type StaffPane="MEETINGS"|"TEAM"|"MARKET"|"GORILLA"|"DELEGATION";
+type StaffPane=typeof staffOfficeSections[number][0];
 const urgencyRank={ACTION:0,WATCH:1,CLEAR:2};
 const agendaLabels={ACTION:"Needs attention",WATCH:"Worth a look",CLEAR:"Routine"};
 export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:StaffPane="MEETINGS"){
@@ -142,12 +142,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   meetingElement=undefined;
   const header=el("header","ppw-staff-head");
   if(port.back)header.append(button("← Back",()=>port.back?.()));
-  const brand=el("div","ppw-v22-office-brand ppw-v22-staff-brand");
-  const wordmark=el("div","ppw-v22-office-wordmark");
-  const emblem=el("span","ppw-v22-office-emblem","▤");
-  emblem.setAttribute("aria-hidden","true");
-  wordmark.append(emblem,el("h1","","Staff Office"));
-  brand.append(wordmark);header.append(brand);
+  header.append(staffOfficeBrand());
   root.append(header);
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(notice){
@@ -172,11 +167,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   root.append(overview);
   const nav=el("nav","ppw-staff-nav ppw-staff-workspaces");
   nav.setAttribute("aria-label","Staff Office sections");
-  const sections:readonly (readonly [StaffPane,string])[]=[
-   ["MEETINGS","Staff Meeting"],["TEAM","My Staff"],["MARKET","Staff Market"],
-   ["GORILLA","Gorilla Position"],["DELEGATION","Delegation"]
-  ];
-  for(const [key,label] of sections){
+  for(const [key,label] of staffOfficeSections){
    if(key==="GORILLA"&&!port.saveGorilla&&!port.openGorilla)continue;
    const tab=button(label,()=>selectPane(key));
    tab.dataset.staffPane=key;

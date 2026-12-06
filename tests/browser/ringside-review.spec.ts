@@ -483,22 +483,22 @@ for(const width of [320,390]){
   await page.getByRole("button",{name:"View full show",exact:true}).click();
   const themed=page.locator(".ppw-results[data-results-skin='territory-tv']");
   await expect(themed).toBeVisible();
-  await expect(themed.locator(".ppw-territory-chapter-head").first()).toContainText("TERRITORY TELEVISION");
-  await expect(page.getByRole("heading",{name:"THE COMPLETE NIGHT"})).toBeVisible();
+  await expect(themed.locator(".ppw-results-edition").first()).toContainText("PPW Territory Television");
+  await expect(page.getByRole("heading",{name:"The complete night"})).toBeVisible();
   const names=page.locator(".ppw-result-competitor-name");
   await expect(names).toHaveText(["Kenny Omega","Samoa Joe"]);
-  await expect(names.first()).toHaveCSS("color","rgb(247, 242, 236)");
+  await expect(names.first()).toHaveCSS("color","rgb(41, 35, 29)");
   await expect(page.locator(".ppw-result-match > summary")).toHaveCSS(
-   "background-color","rgb(240, 228, 197)");
+   "background-color","rgb(233, 221, 198)");
   await expect(page.locator(".ppw-ringside-slot").first()).toContainText("One Winged Angel");
   await expect(page.locator(".ppw-result-verdict, .ppw-result-competitor[data-winner]")).toContainText("Kenny Omega");
   await page.getByRole("button",{name:"After the Bell"}).click();
-  await expect(page.getByRole("heading",{name:"THE AFTERMATH"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"The aftermath"})).toBeVisible();
   await expect(page.locator(".ppw-pop-social .ppw-pop-post").first()).toHaveCSS(
-   "background-color","rgb(37, 51, 74)");
-  await expect(page.locator(".ppw-pop-copy").first()).toHaveCSS("color","rgb(255, 241, 221)");
+   "background-color","rgb(233, 221, 198)");
+  await expect(page.locator(".ppw-pop-copy").first()).toHaveCSS("color","rgb(41, 35, 29)");
   await expect(page.locator(".ppw-post-show-brief")).toHaveCSS(
-   "background-color","rgb(233, 219, 186)");
+   "background-color","rgb(244, 236, 218)");
   await expect(page.locator(".ppw-post-show-road-agent")).toContainText("The main event delivered.");
   expect(reads).toBe(1);expect(editorials).toBe(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
@@ -507,7 +507,7 @@ for(const width of [320,390]){
 }
 
 for(const width of [320,390]){
- test(`Fight Night ${width}px: official white report, black wrestler names, red accents and readable HOT TAG`,async({page})=>{
+ test(`Fight Night ${width}px: charcoal report, light wrestler names, red accents and readable HOT TAG`,async({page})=>{
   await page.setViewportSize({width,height:844});
   let resultsReads=0,providerReads=0;
   await page.route("**/api/session",route=>route.fulfill({json:session}));
@@ -527,28 +527,28 @@ for(const width of [320,390]){
   await page.getByRole("button",{name:"View full show",exact:true}).click();
   const report=page.locator(".ppw-results[data-results-skin='fight-night']");
   await expect(report).toBeVisible();
-  await expect(report.locator(".ppw-fight-chapter-head").first()).toContainText("FIGHT NIGHT");
+  await expect(report.locator(".ppw-results-edition").first()).toContainText("PPW Sports");
   
   await expect(report.getByRole("heading",{name:"Omega gives Dynamite its spark"})).toBeVisible();
-  await expect(report.getByRole("heading",{name:"MATCH REPORT"})).toBeVisible();
+  await expect(report.getByRole("heading",{name:"Match report"})).toBeVisible();
   const names=report.locator(".ppw-result-competitor-name");
   await expect(names).toHaveText(["Kenny Omega","Samoa Joe"]);
-  await expect(names.first()).toHaveCSS("color","rgb(26, 30, 37)");
+  await expect(names.first()).toHaveCSS("color","rgb(245, 246, 248)");
   await expect(report.locator(".ppw-result-match > summary")).toHaveCSS(
-   "background-color","rgb(255, 255, 255)");
+   "background-color","rgb(41, 46, 54)");
   await expect(report.locator(".ppw-result-vs")).toHaveCSS(
-   "color","rgb(167, 30, 48)");
+   "color","rgb(255, 155, 171)");
   await expect(report.locator(".ppw-ringside-slot").first()).toContainText("One Winged Angel");
   await expect(report.locator(".ppw-result-verdict, .ppw-result-competitor[data-winner]")).toContainText("Kenny Omega");
   await expect(report.locator(".ppw-result-trail").first()).toBeVisible();
   await page.getByRole("button",{name:"After the Bell"}).click();
-  await expect(report.locator(".ppw-fight-chapter-head").last()).toContainText("AFTER THE BELL");
+  await expect(report.locator(".ppw-results-edition").last()).toContainText("After the bell");
   await expect(report.locator(".ppw-pop-post").first()).toHaveCSS(
-   "background-color","rgb(41, 50, 71)");
+   "background-color","rgb(41, 46, 54)");
   await expect(report.locator(".ppw-pop-copy").first()).toHaveCSS(
-   "color","rgb(255, 243, 238)");
+   "color","rgb(245, 246, 248)");
   await expect(report.locator(".ppw-post-show-brief")).toHaveCSS(
-   "background-color","rgb(255, 255, 255)");
+   "background-color","rgb(32, 36, 42)");
   await expect(report.locator(".ppw-post-show-road-agent")).toContainText(
    "The main event delivered.");
   expect(resultsReads).toBe(1);expect(providerReads).toBe(1);
@@ -578,25 +578,25 @@ for(const width of [320,390]){
   await page.getByRole("button",{name:"View full show",exact:true}).click();
   const report=page.locator(".ppw-results[data-results-skin='underground-zine']");
   await expect(report).toBeVisible();
-  await expect(report.locator(".ppw-zine-chapter-head").first()).toContainText("UNDERGROUND REPORT");
+  await expect(report.locator(".ppw-results-edition").first()).toContainText("The Underground Report");
   await expect(report.locator(".ppw-results-show-intro h1")).toContainText("Dynamite");
-  await expect(report.getByRole("heading",{name:"EVERY BELL. EVERY BRAWL."})).toBeVisible();
+  await expect(report.getByRole("heading",{name:"Every bell. Every brawl."})).toBeVisible();
   const names=report.locator(".ppw-result-competitor-name");
   await expect(names).toHaveText(["Kenny Omega","Samoa Joe"]);
-  await expect(names.first()).toHaveCSS("color","rgb(27, 27, 27)");
+  await expect(names.first()).toHaveCSS("color","rgb(25, 38, 27)");
   await expect(report.locator(".ppw-result-match > summary")).toHaveCSS(
-   "background-color","rgb(243, 238, 223)");
-  await expect(report.locator(".ppw-result-vs")).toHaveCSS("color","rgb(181, 71, 34)");
+   "background-color","rgb(220, 229, 205)");
+  await expect(report.locator(".ppw-result-vs")).toHaveCSS("color","rgb(60, 84, 41)");
   await expect(report.locator(".ppw-ringside-slot").first()).toContainText("One Winged Angel");
   await expect(report.locator(".ppw-result-verdict, .ppw-result-competitor[data-winner]").first()).toContainText("Kenny Omega");
   await page.getByRole("button",{name:"After the Bell"}).click();
-  await expect(report.locator(".ppw-zine-chapter-head").last()).toContainText("AFTER THE BELL!");
+  await expect(report.locator(".ppw-results-edition").last()).toContainText("After the bell!");
   await expect(report.locator(".ppw-pop-post").first()).toHaveCSS(
-   "background-color","rgb(41, 49, 70)");
+   "background-color","rgb(220, 229, 205)");
   await expect(report.locator(".ppw-pop-copy").first()).toHaveCSS(
-   "color","rgb(255, 242, 232)");
+   "color","rgb(25, 38, 27)");
   await expect(report.locator(".ppw-post-show-brief")).toHaveCSS(
-   "background-color","rgb(243, 238, 223)");
+   "background-color","rgb(239, 243, 231)");
   await expect(report.locator(".ppw-post-show-road-agent")).toContainText("The main event delivered.");
   expect(reads).toBe(1);expect(commentaries).toBe(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
@@ -613,7 +613,7 @@ for(const skin of [
  {value:"UNDERGROUND_ZINE",attribute:"underground-zine"},
 ]){
  for(const width of [320,390]){
-  test(`${skin.value} ${width}px navy inserts: white names, amber rivalry, readable locker room`,async({page})=>{
+  test(`${skin.value} ${width}px theme inserts keep lineup and Road Agent text readable`,async({page})=>{
    await page.setViewportSize({width,height:844});
    const programme={programmeId:"story-1",sideA:"Kenny Omega",sideB:"Samoa Joe",
     precedingMatches:1,precedingAngles:1,previousWinner:"A" as const,
@@ -633,17 +633,17 @@ for(const skin of [
    await page.getByRole("button",{name:"View full show",exact:true}).click();
    const root=page.locator(`.ppw-results[data-results-skin="${skin.attribute}"]`);
    const names=root.locator(".ppw-result-lineup .ppw-result-competitor-name");
-   const portraitNameColour=skin.value==="TERRITORY_TV"?"rgb(247, 242, 236)":
-    skin.value==="FIGHT_NIGHT"?"rgb(26, 30, 37)":"rgb(27, 27, 27)";
-   const vsColour=skin.value==="TERRITORY_TV"?"rgb(255, 179, 125)":
-    skin.value==="FIGHT_NIGHT"?"rgb(167, 30, 48)":"rgb(181, 71, 34)";
+   const portraitNameColour=skin.value==="TERRITORY_TV"?"rgb(41, 35, 29)":
+    skin.value==="FIGHT_NIGHT"?"rgb(245, 246, 248)":"rgb(25, 38, 27)";
+   const vsColour=skin.value==="TERRITORY_TV"?"rgb(115, 60, 52)":
+    skin.value==="FIGHT_NIGHT"?"rgb(255, 155, 171)":"rgb(60, 84, 41)";
    await expect(names.first()).toHaveCSS("color",portraitNameColour);
    await expect(root.locator(".ppw-result-lineup .ppw-result-vs")).toHaveCSS(
     "color",vsColour);
-   const ink=skin.value==="TERRITORY_TV"?"rgb(56, 41, 30)":
-    skin.value==="FIGHT_NIGHT"?"rgb(23, 43, 60)":"rgb(240, 251, 212)";
-   const accent=skin.value==="TERRITORY_TV"?"rgb(161, 72, 41)":
-    skin.value==="FIGHT_NIGHT"?"rgb(169, 35, 60)":"rgb(226, 255, 89)";
+   const ink=skin.value==="TERRITORY_TV"?"rgb(41, 35, 29)":
+    skin.value==="FIGHT_NIGHT"?"rgb(245, 246, 248)":"rgb(25, 38, 27)";
+   const accent=skin.value==="TERRITORY_TV"?"rgb(115, 60, 52)":
+    skin.value==="FIGHT_NIGHT"?"rgb(255, 155, 171)":"rgb(60, 84, 41)";
    await expect(root.locator(".ppw-rivalry-at-ringside")).toHaveCount(0);
    await expect(root.locator(".ppw-result-verdict, .ppw-result-competitor[data-winner]").first()).toBeVisible();
    await page.getByRole("button",{name:"After the Bell"}).click();
@@ -687,29 +687,29 @@ for(const width of [320,390]){
   await page.getByRole("button",{name:"View full show",exact:true}).click();
   const report=page.locator('.ppw-results[data-results-skin="retro-booker-02"]');
   await expect(report).toBeVisible();
-  await expect(report.locator(".ppw-retro-chapter-head").first()).toContainText("FILE 02");
+  await expect(report.locator(".ppw-results-edition").first()).toContainText("File 02");
   await expect(report.locator(".ppw-results-show-intro h1")).toContainText("Dynamite");
-  await expect(report.getByRole("heading",{name:"MATCH RESULTS"})).toBeVisible();
+  await expect(report.getByRole("heading",{name:"Match results"})).toBeVisible();
   await expect(report.locator(".ppw-result-competitor-name"))
    .toHaveText(["Kenny Omega","Samoa Joe"]);
   await expect(report.locator(".ppw-result-lineup .ppw-result-competitor-name").first())
-   .toHaveCSS("color","rgb(244, 247, 255)");
+   .toHaveCSS("color","rgb(252, 250, 255)");
   await expect(report.locator(".ppw-result-lineup .ppw-result-vs"))
-   .toHaveCSS("color","rgb(255, 200, 169)");
+   .toHaveCSS("color","rgb(255, 212, 160)");
   await expect(report.locator(".ppw-result-verdict, .ppw-result-competitor[data-winner]").first()).toContainText("Kenny Omega");
   await expect(report.locator(".ppw-ringside-slot").first()).toContainText("One Winged Angel");
   await expect(report.locator(".ppw-rivalry-at-ringside")).toHaveCount(0);
   await expect(report.locator(".ppw-result-verdict, .ppw-result-competitor[data-winner]").first()).toBeVisible();
   await page.getByRole("button",{name:"After the Bell"}).click();
-  await expect(report.locator(".ppw-retro-chapter-head").last()).toContainText("AFTER THE SHOW");
+  await expect(report.locator(".ppw-results-edition").last()).toContainText("After the show");
   await expect(report.locator(".ppw-pop-post").first()).toHaveCSS(
-   "background-color","rgb(23, 47, 103)");
+   "background-color","rgb(18, 28, 100)");
   await expect(report.locator(".ppw-pop-copy").first()).toHaveCSS(
-   "color","rgb(243, 247, 255)");
+   "color","rgb(252, 250, 255)");
   const agent=report.locator(".ppw-post-show-road-agent");
   await expect(agent).toContainText("The main event delivered.");
   await expect(agent.locator(".ppw-road-agent-voice").first()).toHaveCSS(
-   "color","rgb(22, 44, 86)");
+   "color","rgb(252, 250, 255)");
   expect(resultsReads).toBe(1);expect(providerReads).toBe(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
    .toBeLessThanOrEqual(1);

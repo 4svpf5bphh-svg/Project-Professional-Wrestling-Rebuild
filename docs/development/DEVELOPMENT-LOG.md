@@ -1048,3 +1048,9 @@ Use `python3 scripts/import-mpr2-designs.py /path/to/attachment-directory` with 
 
 - Started on remote `a6b7ec90ca88472df8f69468bbacc0c8c7a26858`. The existing importer verified all four original ZIP hashes, safe paths, all manifests and 124 design files representing 40 approved skins. Standalone import verification passed. The extracted [asset evidence](mpr2/EVIDENCE.md) enables attachment-free continuation.
 - Skipped hosted verification for this reference-only checkpoint. The next action is catalogue and renderer inventory.
+
+
+### MPR2 integrated presentation checkpoint
+
+- The design import is durable at `d9fb3dc20d0cacc113650bdb8b45d5dffabc8edc`. The existing catalogue covers all 40 approved IDs and the original prices. Live and shop rendering now share the approved presentation on all four surfaces.
+- The 25 focused domain and disposable PostgreSQL cases passed. The release build verified the 12 approved introductions. Browser contrast checks and signed evidence remain open. [Catalogue and asset evidence](mpr2/EVIDENCE.md)

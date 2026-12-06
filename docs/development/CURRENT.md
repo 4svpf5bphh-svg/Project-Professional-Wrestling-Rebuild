@@ -1,6 +1,6 @@
 # Current PPW development state — MPR2
 
-Issue #173 is active on `multiplayer-readiness/mpr2-presentation` from released MPR1 `ea3ba4fc96ee02d4dc94e3600e40a3e6d186d03f`. The four approved archives have been verified and extracted to `docs/design/mpr2-approved/`. Standalone verification passes for all 40 designs and 124 design files. The next task is catalogue and renderer inventory, followed by scoped integration and signed acceptance. See [MPR2 checklist](MPR2-PRESENTATION.md), [asset evidence](mpr2/EVIDENCE.md) and [resume instructions](CODEX-START.md).
+Issue #173 is active on `multiplayer-readiness/mpr2-presentation` from released MPR1 `ea3ba4fc96ee02d4dc94e3600e40a3e6d186d03f`. The four approved archives have been verified and extracted to `docs/design/mpr2-approved/`. Standalone verification passes for all 40 designs and 124 design files. The scoped renderer implementations are on the branch. The next gate is browser contrast and signed checks across the catalogue, then integrated verification and a draft PR. See [MPR2 checklist](MPR2-PRESENTATION.md), [asset evidence](mpr2/EVIDENCE.md) and [resume instructions](CODEX-START.md).
 
 Resolve the checkpoint with `git ls-remote --heads origin multiplayer-readiness/mpr2-presentation` and compare with local HEAD. The import parent was `a6b7ec90ca88472df8f69468bbacc0c8c7a26858`.
 

@@ -1,0 +1,257 @@
+/* Approved report palettes. Each palette belongs to Ringside and its shop edition. */
+[data-results-skin="territory-tv"] {
+ --report-paper:#f4ecda;
+ --report-ink:#29231d;
+ --report-muted:#635246;
+ --report-line:#bba78a;
+ --report-inset:#e9ddc6;
+ --report-accent:#733c34;
+ --report-banner:radial-gradient(ellipse at 80% 5%,#64413a,#322125 75%);
+ --report-banner-ink:#f5e6c8;
+ --report-banner-accent:#e8c78c;
+ --report-button:#edc578;
+ --report-button-ink:#29231d;
+ --report-fallout:#492c2c;
+ --report-fallout-ink:#f6e9d5;
+ --report-heading:Georgia,serif;
+}
+[data-results-skin="fight-night"] {
+ --report-paper:#20242a;
+ --report-ink:#f5f6f8;
+ --report-muted:#c2c9d2;
+ --report-line:#626975;
+ --report-inset:#292e36;
+ --report-accent:#ff9bab;
+ --report-banner:linear-gradient(110deg,#171b20,#22272e 58%,#38171f);
+ --report-banner-ink:#f5f6f8;
+ --report-banner-accent:#ff9bab;
+ --report-button:#a9253b;
+ --report-button-ink:#fff;
+ --report-fallout:#392830;
+ --report-fallout-ink:#f9edf3;
+ --report-chart:#11161c;
+ --report-heading:system-ui,sans-serif;
+}
+[data-results-skin="underground-zine"] {
+ --report-paper:#eff3e7;
+ --report-ink:#19261b;
+ --report-muted:#455541;
+ --report-line:#86917b;
+ --report-inset:#dce5cd;
+ --report-accent:#3c5429;
+ --report-banner:#c9fa49;
+ --report-banner-ink:#172219;
+ --report-banner-accent:#304617;
+ --report-button:#c9fa49;
+ --report-button-ink:#182519;
+ --report-fallout:#dfe8d0;
+ --report-fallout-ink:#243020;
+ --report-rule:dashed;
+ --report-heading:system-ui,sans-serif;
+}
+[data-results-skin="retro-booker-02"] {
+ --report-paper:#171754;
+ --report-ink:#fcfaff;
+ --report-muted:#d1defa;
+ --report-line:#9cafd3;
+ --report-inset:#121c64;
+ --report-accent:#ffd4a0;
+ --report-banner:linear-gradient(125deg,#16134e,#232f9a);
+ --report-banner-ink:#fff;
+ --report-banner-accent:#c5d8f6;
+ --report-button:#edc578;
+ --report-button-ink:#14212a;
+ --report-fallout:#e3e9f5;
+ --report-fallout-ink:#19243d;
+ --report-chart:#f4f7fc;
+ --report-heading:ui-monospace,Consolas,monospace;
+}
+#game .ppw-results-edition {
+ display:grid;
+ gap:6px;
+ min-width:0;
+ margin-block:12px;
+ padding:14px 16px;
+ color:var(--report-banner-ink);
+ background:var(--report-banner);
+ border:1px solid var(--report-line);
+ border-inline-start:4px solid var(--report-banner-accent);
+ border-radius:12px;
+ overflow-wrap:anywhere;
+}
+#game .ppw-results-edition :is(h2,strong) {
+ margin:0;
+ color:inherit;
+ font:900 clamp(20px,6.7vw,32px)/1.12 var(--report-heading);
+}
+#game .ppw-results-edition :is(span,small) {
+ color:var(--report-banner-accent);
+ font-size:11px;
+ font-weight:800;
+ letter-spacing:.09em;
+ text-transform:uppercase;
+}
+#game .ppw-results-edition small {
+ border-block-start:2px var(--report-rule,double) currentColor;
+ padding-block-start:6px;
+}
+
+#game .ppw-results[data-results-skin] {
+ --ringside-panel:var(--report-paper);
+ --ringside-ink:var(--report-ink);
+ --ringside-muted:var(--report-muted);
+ --ringside-accent:var(--report-accent);
+ --ringside-line:var(--report-line);
+}
+#game .ppw-results[data-results-skin] :is(
+ .ppw-result-entry,.ppw-result-story,.ppw-final-bell,.ppw-ringside-dispatch,
+ .ppw-result-broadcast-audience,.ppw-crowd-flow,.ppw-pop-social,
+ .ppw-post-show-brief,.ppw-manager-snapshot,.ppw-staff-show-report,
+ .ppw-gorilla-log,.ppw-media-scrum
+) {
+ background:var(--report-paper);
+ color:var(--report-ink);
+ border:1px solid var(--report-line);
+ border-radius:12px;
+ box-shadow:none;
+}
+#game .ppw-results[data-results-skin] :is(
+ .ppw-result-entry>summary,.ppw-result-lineup,.ppw-result-verdict,
+ .ppw-rivalry-at-ringside,.ppw-result-script-sequence,.ppw-ringside-best-match,
+ .ppw-post-show-road-agent,.ppw-next-show-choice,.ppw-manager-snapshot-fact,
+ .ppw-breakdown-card,.ppw-gorilla-incident,.ppw-pop-post,.ppw-pop-reply,.ppw-pop-avatar
+) {
+ background:var(--report-inset);
+ color:var(--report-ink);
+ border-color:var(--report-line);
+ box-shadow:none;
+}
+#game .ppw-results[data-results-skin] .ppw-result-entry>summary {
+ border-inline-start:4px solid var(--report-accent);
+ border-block-end:1px var(--report-rule,solid) var(--report-line);
+}
+#game .ppw-results[data-results-skin] :is(
+ .ppw-final-bell,.ppw-ringside-moments,.ppw-ringside-handoff-heading,
+ .ppw-result-entry,.ppw-result-story,.ppw-crowd-flow,.ppw-pop-social,
+ .ppw-post-show-brief,.ppw-manager-snapshot,.ppw-staff-show-report,
+ .ppw-gorilla-log,.ppw-media-scrum,.ppw-result-broadcast-audience
+) :is(h2,h3,h4,p,li,strong,small,.ppw-result-headline,.ppw-ringside-slot-headline,
+ .ppw-result-competitor-name,.ppw-result-team,.ppw-result-verdict,.ppw-pop-copy,
+ .ppw-pop-display-name,.ppw-result-rating,.ppw-result-minutes,.ppw-result-more) {
+ color:var(--report-ink);
+ text-shadow:none;
+}
+#game .ppw-results[data-results-skin] :is(
+ .ppw-result-headline,.ppw-final-bell-headline,.ppw-crowd-flow-heading,.ppw-pop-title,
+ .ppw-ringside-handoff-heading,.ppw-post-show-brief h2,.ppw-broadcast-section-title
+) {
+ font-family:var(--report-heading);
+}
+#game .ppw-results[data-results-skin] :is(
+ .ppw-final-bell,.ppw-ringside-moments,.ppw-result-entry,.ppw-result-story,.ppw-crowd-flow,
+ .ppw-pop-social,.ppw-post-show-brief,.ppw-manager-snapshot,.ppw-staff-show-report,
+ .ppw-gorilla-log,.ppw-media-scrum,.ppw-result-broadcast-audience
+) :is(.ppw-eyebrow,.ppw-result-vs,.ppw-result-category,.ppw-result-audience-label,
+ .ppw-pop-kicker,.ppw-road-agent-voice,.ppw-result-score,.ppw-result-pulse-stat strong) {
+ color:var(--report-accent);
+}
+#game .ppw-results[data-results-skin] :is(
+ .ppw-crowd-flow-detail,.ppw-pop-social .ppw-pop-handle,.ppw-pop-social .ppw-pop-metrics,
+ .ppw-manager-snapshot .ppw-manager-snapshot-hint,.ppw-result-broadcast-audience small
+) {
+ color:var(--report-muted);
+}
+#game .ppw-results[data-results-skin] :is(
+ .ppw-result-main-event,.ppw-result-fallout,.ppw-result-fallout-title,
+ .ppw-ringside-title-change
+) {
+ background:var(--report-fallout);
+ color:var(--report-fallout-ink);
+ border-color:var(--report-line);
+}
+#game .ppw-results[data-results-skin] :is(
+ .ppw-result-fallout,.ppw-ringside-title-change
+) :is(p,li,strong,small,.ppw-eyebrow) {
+ color:inherit;
+}
+#game .ppw-results[data-results-skin] .ppw-result-fallout-title {
+ margin-block-end:0;
+ padding:8px 10px;
+ border-radius:8px 8px 0 0;
+}
+#game .ppw-results[data-results-skin] .ppw-result-fallout {
+ padding-block:8px;
+ border-radius:0 0 8px 8px;
+}
+#game .ppw-results[data-results-skin] .ppw-crowd-flow {
+ padding:12px;
+}
+#game .ppw-results[data-results-skin] .ppw-crowd-curve {
+ background:var(--report-chart,var(--report-inset));
+ border-color:var(--report-line);
+}
+#game .ppw-results[data-results-skin] .ppw-crowd-flow-point {
+ background:var(--report-inset);
+ border-color:var(--report-line);
+ color:var(--report-ink);
+}
+#game .ppw-results[data-results-skin] :is(.ppw-flow-kind,.ppw-flow-score,.ppw-flow-slot,.ppw-flow-markers) {
+ color:var(--report-ink);
+}
+#game .ppw-results[data-results-skin] .ppw-flow-track {
+ background:var(--report-line);
+}
+#game .ppw-results[data-results-skin] .ppw-flow-fill {
+ background:var(--report-accent);
+}
+#game .ppw-results[data-results-skin] :is(
+ .ppw-next-show-route,.ppw-manager-snapshot-toggle,.ppw-result-filter,
+ .ppw-pop-wrestler-action,.ppw-show-breakdown-toggle,.ppw-results-section-tab
+) {
+ min-height:44px;
+ color:var(--report-ink);
+ background:var(--report-inset);
+ border:1px solid var(--report-line);
+ text-shadow:none;
+}
+#game .ppw-results[data-results-skin] :is(
+ .ppw-results-next,.ppw-results-section-tab[aria-pressed="true"],
+ .ppw-result-filter[aria-pressed="true"],.ppw-show-breakdown-toggle[aria-pressed="true"]
+) {
+ color:var(--report-button-ink);
+ background:var(--report-button);
+ border-color:var(--report-line);
+ box-shadow:inset 0 -2px currentColor;
+ text-shadow:none;
+}
+#game .ppw-results[data-results-skin] :is(button,summary):focus-visible {
+ outline:3px solid currentColor;
+ outline-offset:-4px;
+}
+#game .ppw-results[data-results-skin] button:disabled {
+ opacity:.7;
+ cursor:default;
+}
+
+#game .ppw-results[data-results-skin] .ppw-result-fallout li {
+ background:transparent;
+ color:inherit;
+ border-color:var(--report-line);
+}
+#game .ppw-results[data-results-skin] .ppw-post-show-road-agent h3 {
+ color:var(--report-accent);
+}
+#game .ppw-results[data-results-skin] .ppw-post-show-road-agent .ppw-road-agent-voice {
+ color:var(--report-ink);
+}
+#game .ppw-results[data-results-skin] .ppw-ringside-slot {
+ color:inherit;
+}
+#game .ppw-results[data-results-skin] .ppw-manager-snapshot .ppw-result-pulse {
+ color:var(--report-ink);
+ background:var(--report-inset);
+ border-color:var(--report-line);
+}
+#game .ppw-results[data-results-skin] .ppw-result-pulse-stat span {
+ color:var(--report-muted);
+}

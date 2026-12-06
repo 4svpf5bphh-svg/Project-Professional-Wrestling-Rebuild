@@ -61,12 +61,12 @@ for(const width of [320,390]){
    await expect(sample).toHaveCount(1);
    await expect(sample).toHaveAttribute("data-staff-office-theme",
     theme.style.toLowerCase().replaceAll("_","-"));
-   await expect(sample.locator(".ppw-staff-nav .ppw-staff-button")).toHaveCount(4);
-   await expect(sample.locator(".ppw-staff-meeting-brief")).toHaveCount(1);
+   await expect(sample.locator(".ppw-staff-nav .ppw-staff-button")).toHaveCount(5);
+   await expect(sample.locator(".ppw-staff-panel")).toHaveCount(1);
    // Catch the original regression: generic theme CSS wins over a specific
    // theme and all nine previews end up with the identical navy palette.
    const colour=await sample.evaluate(el=>getComputedStyle(el)
-    .getPropertyValue("--so-bg").trim());
+    .getPropertyValue("--so-hero").trim());
    expect(colour).not.toBe("");
    previewColours.add(colour);
   }

@@ -2,6 +2,7 @@
  * Text is always DOM textContent, never generated images or unsafe HTML. */
 import {broadcastPackageClass} from "../domain/broadcast-packages.js";
 import "./broadcast-packages.css";
+import "./broadcast-opening.css";
 export interface BroadcastPackageFrameInput{
  style:string|null|undefined;kind:"OPEN"|"MATCH"|"SEGMENT";
  promotion:string;show:string;sideA?:string;sideB?:string;
@@ -30,7 +31,8 @@ export function createBroadcastPackageFrame(input:BroadcastPackageFrameInput):HT
  if(input.kind==="OPEN"){
   centre.append(el("span","ppw-tv-red-label",televised?"LIVE BROADCAST":"LIVE EVENT"),
    el("strong","ppw-tv-title",input.show),
-   el("span","ppw-tv-caption","THE NEXT CHAPTER STARTS HERE"));
+   el("span","ppw-tv-stripe"),
+   el("span","ppw-tv-caption",televised?"Television":"Live event"));
  }else if(input.kind==="MATCH"){
   centre.append(el("span","ppw-tv-red-label","UP NEXT · MATCH"));
   const fight=el("div","ppw-tv-fighters");

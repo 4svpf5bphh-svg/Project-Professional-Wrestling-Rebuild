@@ -4,6 +4,7 @@
  */
 import {eventPosterByStyle,type EventPosterStyle} from "../domain/event-poster-skins.js";
 import "./animated-event-poster.css";
+import "./event-poster-presentation.css";
 export interface EventPosterOptions{
  style:string|null|undefined;eventName:string;promotionName:string;
  mainEvent?:string|null;compact?:boolean;completed?:boolean;
@@ -82,7 +83,7 @@ export function createAnimatedEventPoster(options:EventPosterOptions):HTMLElemen
  const middle=text("div","ppw-ep-middle","");
  const heading=text("strong","ppw-ep-title",options.eventName);
  const line=text("span","ppw-ep-tagline",TAGLINES[design.style]);
- middle.append(heading,line);
+ middle.append(heading,text("span","ppw-ep-stripe",""),line);
  const foot=text("div","ppw-ep-footer","");
  foot.append(text("span","ppw-ep-main-label",
   options.mainEvent?"MAIN EVENT":options.completed?"OFFICIAL RESULT":"MATCH CARD"),

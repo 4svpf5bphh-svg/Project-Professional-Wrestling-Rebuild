@@ -9,35 +9,6 @@
  --ringside-panel: var(--ppw-ppv-surface, #251d2b);
  --ringside-line: var(--ppw-ppv-border, #79586a);
 }
-#game .ppw-results[data-results-skin="territory-tv"] {
- --ringside-panel: var(--tt-paper);
- --ringside-ink: var(--tt-ink);
- --ringside-muted: var(--tt-navy);
- --ringside-accent: var(--tt-red-dark);
- --ringside-line: var(--tt-line);
-}
-#game .ppw-results[data-results-skin="fight-night"] {
- --ringside-panel: var(--fn-paper);
- --ringside-ink: var(--fn-ink);
- --ringside-muted: var(--fn-muted);
- --ringside-accent: var(--fn-red-dark);
- --ringside-line: var(--fn-line);
-}
-#game .ppw-results[data-results-skin="underground-zine"] {
- --ringside-panel: var(--uz-paper);
- --ringside-ink: var(--uz-ink);
- --ringside-muted: var(--uz-muted);
- --ringside-accent: #963517;
- --ringside-line: var(--uz-border);
-}
-#game .ppw-results[data-results-skin="retro-booker-02"] {
- --ringside-panel: var(--rb-paper);
- --ringside-ink: var(--rb-ink);
- --ringside-muted: var(--rb-muted);
- --ringside-accent: var(--rb-dark);
- --ringside-line: var(--rb-line);
-}
-
 #game .ppw-results :is(.ppw-ringside-masthead,.ppw-ringside-week-link,
  .ppw-ringside-moments,.ppw-ringside-handoff-heading) {
  color: var(--ringside-ink);
