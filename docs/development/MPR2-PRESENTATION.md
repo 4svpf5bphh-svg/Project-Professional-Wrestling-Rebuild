@@ -22,3 +22,7 @@ These ZIPs are not uploaded to GitHub yet. Import on the first implementation ch
 - PPW-MPR2-approved-tv-40.zip: a5a0c032fc2488b410442a11d18e32d041a2aaa18125f57930a2603f2bf2feaf
 - PPW-MPR2-approved-ppv-40.zip: e40eeed1aea11adcd5c0b3d21790ecdd2472c665c87884de64aede71c0d80dec
 - PPW-MPR2-approved-office-40.zip: cf40795387d4b0ed61e4fb253053f36a3b959d3c19198d236242852e0c92e1d6
+
+
+## One-command asset intake
+Use `python3 scripts/import-mpr2-designs.py /path/to/attachment-directory` with the four original ZIPs on the first Codex session. The script checks pinned archive hashes, per-file hashes, counts and safe paths, then extracts atomically into `docs/design/mpr2-approved/`. Commit and push the extracted reference directory only, not duplicate ZIPs. On subsequent sessions run `python3 scripts/import-mpr2-designs.py` to verify the existing references without attachments. Do not inspect every screenshot/HTML simultaneously: load only the relevant category/skin while implementing. The importer passed actual archive import, standalone verification and repeat no-change import locally (40 skins, 124 design files). Direct binary upload was unavailable in the planning session; archive attachment is required once unless the references have already been committed. No game changes.
