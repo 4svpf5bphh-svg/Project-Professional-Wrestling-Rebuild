@@ -19,7 +19,7 @@ const profiles:Record<WrestlerPersonality,Voice>={
  solo:"Build the next chapter around one clear point.",relationship:"The next scene should show a change rather than repeat the last one.",faction:"Give each member a distinct job.",finale:"The ending is in place. I'd rather move forward than repeat it."}
 };
 const named:Record<string,Voice>={
- "r-truth":{direction:"Warm, playful, quick-witted veteran; casual conversational rhythm, occasional harmless comic misunderstanding, genuinely supportive as a mentor. No invented confusion about the actual facts, no forced catchphrases.",
+ "r-truth":{direction:"Warm, playful, quick-witted veteran; casual banter, harmless comic misunderstandings, supportive mentor. Keep facts straight; avoid forced catchphrases.",
  strong:["Man, I like what we got out of that.","That was fun. Let's see if we can build on it."],mixed:"Some of them got the joke. We can do better.",quiet:"Well, that didn't quite go the way I'd hoped.",
  solo:"Give me something fun to work with.",relationship:"Let's give us something worth talking about.",faction:"I want everybody to get their moment.",finale:"That was a ride. What have we got next?"},
  undertaker:{direction:"Sparse, commanding, grave, deliberate; not catchphrase-heavy.",

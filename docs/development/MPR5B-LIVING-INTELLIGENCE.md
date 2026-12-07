@@ -1,4 +1,15 @@
 # MPR5B — Living Intelligence
+
+## 2026-12-07 — ACTIVE assignment: Creative Intelligence Refinement
+Owner approved a single consolidated Codex implementation pass to recover the stronger-model creative quality demonstrated in the Intelligence Lab, not another research phase. Start with [the active assignment](mpr5b/CREATIVE-INTELLIGENCE-REFINEMENT.md); its editorial direction supersedes older restrictive instructions but retains simulation, multiplayer, budget and production safeguards. Parent 5c8985a, hosted run 47917593737: 1491 unit passed, 1 failed, 288 PG-gated skipped; only failure was new R-Truth voice >160 characters, shortened in this checkpoint (not yet retested). WebKit and exact-parent Genesis passed. All five manual samples are checked into tests/mpr5b-playground-samples.test.ts. Earlier integrated run 47904867413 passed 252 mandatory steps. No further real AI calls authorised. No deployment/merge/activation/cron/MPR6. Implement all six surfaces, validate and push coherent checkpoints, record exact next steps for cross-account continuation.
+
+### Active creative refinement acceptance (pending)
+- [ ] Results creative colour and factual validation, full-card fixture and hard red lines.
+- [ ] Distinct private wrestler voices and weekly correspondence; staff opinions and trade-offs.
+- [ ] Credible Wire, entertaining Dirt and distinct Hot Tag fans; public-only data projection.
+- [ ] All five actual samples retained, paired adversarial tests and existing integration paths verified.
+- [ ] Matched workload/prompt envelope evidence, exact-head gate, complete handover; release approvals remain separate.
+
 [Issue #182](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/issues/182). Branch multiplayer-readiness/mpr5b-living-intelligence. Verified MPR5 parent 82124a21f7395db318e6f962e494b5172f85a6e6 (PR #181, 251 hosted steps passed; optional three-year replay skipped; released at c875d43d83bc03f2e8f21b869aebe8d73613c51b).
 Owner agreed unified Terra/Groq/Gemini, no roster cuts yet. Preserve simulation and certified outcomes. No activation, production changes, cron, reset or MPR6.
 
