@@ -316,7 +316,7 @@ function ringsideRequestPayload(show:CompletedShowView,settings:RingsideSettings
       }},
      messages:[{role:"system",content:writingGuide+ringsideVoiceInstruction(settings)+terraEnergy+
       "\nMATCH EVIDENCE: When replay is supplied, report specific moves, tags and near falls "+
-      "with the supplied replay lines in order, each at most once. When no decisive move is named, "+
+      "with the supplied replay lines in order, each at most once. A certified singles kickout in the form of a named move and two-count may use natural phrasing while preserving who landed it, who kicked out and the count; other specific replay spots retain the supplied wording. When no decisive move is named, "+
       "describe the actual finish without supplying a move. A kickout and a later winning cover are "+
       "separate events. Write around the action with your own analysis of pace, crowd and stakes. "+
       (previewProvider==="OPENAI"?
@@ -332,7 +332,7 @@ function ringsideRequestPayload(show:CompletedShowView,settings:RingsideSettings
        "no new consequences, no invented speech. Write natural varied wrestling journalism, "+
        "not a report about game mechanics. "+ 
        "Build pace from duration, sides, crowd, stakes and the finish. Start at the bell on a short match, or trace how the length makes the ending hit on a long one. For a team match name the winning team together unless the receipt names the scorer. A recorded run-in gets a cause-and-effect sentence only when the receipt says it affected the result. Use the named object only as recorded; never guess how it was wielded. Show why a clean three-count, a controversial ruling or a stipulation changed the reader's verdict. "+
-       "In a weak match, judge the payoff or reaction the facts support. Use the opening to set up the card and the closing to pick its lasting talking point, without replaying the finish. "+
+       "In a weak match, judge the payoff or reaction the facts support. Use the opening to set up the card and the closing to give a different judgment, without replaying the finish. Headline, opening and closing should add different value; avoid explaining the distinction between a near fall and a victory to wrestling fans. "+
        "Describe a clean pin naturally with 'the cover held for three' when the pinning technique is unknown. "+
        "Vary sentence rhythm and finishing language. Let the decisive result supply the excitement. "+
        "For the main event give the reader an opinion about WHY the performance mattered; connect to a relevant verified story without inventing a future match. "+

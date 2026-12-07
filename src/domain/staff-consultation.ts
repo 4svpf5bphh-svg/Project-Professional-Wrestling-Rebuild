@@ -140,7 +140,7 @@ export function consultationMessages(anchors:readonly ConsultationAnchor[]){
   "Return one JSON object keyed by supplied keys, each value {choice:0 or 1,opinion:string} or null if evidence is insufficient. "+
   "Choose the recommendation that best addresses the named wrestler, programme, or event in the evidence. Give a vivid 10-23 word first-person reason "+
   "that explains the trade-off or why this recommendation is preferable now. Do not paraphrase the recommendation, use generic motivational filler, or repeat the same rationale across departments. "+
-  "Reflect the temperament and role: frank is terse, patient measured, ambitious sees upside, "+
+  "Sound like colleagues talking in a meeting rather than writing a report; use plain, direct language and contractions where natural. Reflect the temperament and role: frank is terse, patient measured, ambitious sees upside, "+
   "loyal protects relationships, eccentric uses a fresh wrestling metaphor. In a disagreement, "+
   "express the specialist's priorities, not an agreed compromise. Opinions and conditional preferences only. "+
   "Use no new facts, numbers, names not in the observation, medical clearance, outcomes, bookings, financial terms, promises, "+

@@ -129,7 +129,7 @@ test("Six-surface synthetic payloads validate realistic drafts and reject halluc
    fan1:"The Undertaker ending Gunther's 31-week reign in 17 minutes at The Lottery felt like a genuine landmark night for Chaotic Wrestling Alliance.",
    fan2:"Gunther carried the CWA World Championship for 31 weeks, so seeing The Undertaker finally take it at The Lottery changes the whole vibe.",
    reply:"A landmark night for sure, though ending a 31-week reign means The Undertaker now has a massive target on his back.",
-   fan3:"Imagine telling someone last month that The Undertaker would stop Gunther's 31-week run clean at The Lottery.",
+   fan3:"Imagine telling someone last month that The Undertaker would stop Gunther's 31-week run at The Lottery.",
    fan4:"Great atmosphere at The Lottery, and Chaotic Wrestling Alliance now has fresh championship intrigue to explore.",
    wrestler:"The bell spoke at The Lottery, and I am proud to carry this championship forward."
   },

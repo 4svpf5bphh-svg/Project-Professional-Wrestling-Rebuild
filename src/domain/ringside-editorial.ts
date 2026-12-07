@@ -348,8 +348,44 @@ function assertUnrecordedMultiPersonVictim(entry:ShowResultEntry,prose:string):v
  }
 }
 
-/** Specific new-era replay action is available as exact sentences. Using
- * the supplied sentence preserves actor, recipient, chronology and call. */
+/** Admit a bounded paraphrase only when the certified singles replay
+ * specifies both wrestlers, the actual move and the two-count. Other replay
+ * types still require exact evidence; no general move-name whitelist. */
+function certifiedSinglesNearFall(entry:ShowResultEntry,beat:{kind:string;line:string}){
+ if(entry.type!=="MATCH"||beat.kind!=="NEAR_FALL")return null;
+ const sides=entry.matchContext?.sides??[];
+ if(sides.length!==2||sides.some(side=>side.length!==1))return null;
+ const names=sides.flat().map(moveSurface);
+ const m=/^(.+) hit (.+) with (?:the )?(.+) and (.+) kicked out at two$/.exec(moveSurface(beat.line));
+ if(!m||m[2]!==m[4]||m[1]===m[2]||!names.includes(m[1]!)||!names.includes(m[2]!))return null;
+ const alias=(name:string)=>{
+  const tail=name.split(" ").at(-1)!;
+  const unique=tail.length>=3&&names.filter(n=>n.split(" ").includes(tail)).length===1;
+  return "(?:"+[...new Set([name,...(unique?[tail]:[])])].map(literalPattern).join("|")+")";
+ };
+ const actor=alias(m[1]!),recipient=alias(m[2]!),move=literalPattern(m[3]!);
+ return {
+  spot:new RegExp("(?<!\\S)"+actor+" (?:hit|landed) (?:"+recipient+" with )?(?:the )?"+move+" (?:and )?"+recipient+" kicked out at (?:two|2)(?!\\S)","g"),
+  survival:new RegExp("(?<!\\S)"+recipient+" surviv(?:es|ed) (?:the )?"+move+"(?!\\S)","g"),
+  fullSurvival:new RegExp("(?<!\\S)"+literalPattern(m[2]!)+" surviv(?:es|ed) (?:the )?"+move+"(?!\\S)","g")
+ };
+}
+function certifiedBookendReferences(show:CompletedShowView,normalized:string){
+ const matches=show.entries.filter(e=>e.type==="MATCH");
+ let opinion=normalized,nearFalls=0;
+ for(const e of matches)for(const beat of e.fallout?.narration??[]){
+  const checked=certifiedSinglesNearFall(e,beat);
+  if(!checked)continue;
+  nearFalls++;
+  opinion=opinion.replace(matches.length===1?checked.survival:checked.fullSurvival," ");
+ }
+ // Only a single-match, single-near-fall show has an unambiguous referent
+ // for an unattributed description of the earlier two-count.
+ if(matches.length===1&&nearFalls===1)
+  opinion=opinion.replace(/\b(?:that|the|a) (?:remarkable |extraordinary |spectacular |dramatic )?near fall\b/g," ");
+ return opinion;
+}
+/** Preserve the certified actor, recipient, chronology and count. */
 const specificMatchAction=/\b(?:kick(?:ed|s)? out|kickout|near fall|nearfall|two count|count of two|hot tag|made the tag|tagged (?:in|out)|suplex(?:ed|es)?|piledriver|powerbomb|dropkick|superkick|moonsault|splash off|top rope dive|dove through|dived through|ddt|rko|chokeslam|headlock|armlock|clothesline|elbow drop|leg drop|neckbreaker|spinebuster|backbreaker|brainbuster|crucifix bomb|referee bump)\b/i;
 function assertRecordedReplay(entry:ShowResultEntry,prose:string,certifiedOnly:boolean){
  const replay=entry.fallout?.narration;
@@ -360,14 +396,23 @@ function assertRecordedReplay(entry:ShowResultEntry,prose:string,certifiedOnly:b
  for(const beat of replay??[]){
   const exact=" "+moveSurface(beat.line)+" ";
   if(exact==="  ")continue;
-  const at=normalized.indexOf(exact,last+1);
+  const checked=certifiedSinglesNearFall(entry,beat);
+  let at=normalized.indexOf(exact,last+1),found=exact;
+  if(at<0&&checked){
+   const candidates=[...normalized.matchAll(checked.spot)];
+   const next=candidates.find(m=>(m.index??-1)>last);
+   if(next){at=next.index!;found=next[0];}
+   else if(candidates.length)throw new Error("Ringside reordered the certified replay");
+  }
   if(at<0){
    if(normalized.includes(exact))throw new Error("Ringside reordered the certified replay");
    continue;
   }
   last=at;
-  opinion=opinion.replace(exact," ");
-  if(opinion.includes(exact))throw new Error("Ringside repeated a certified replay beat");
+  opinion=opinion.replace(found," ");
+  if(opinion.includes(exact)||checked&&[...opinion.matchAll(checked.spot)].length)
+   throw new Error("Ringside repeated a certified replay beat");
+  if(checked)opinion=opinion.replace(/\b(?:the |that )?earlier two count\b/g," ");
  }
  if(specificMatchAction.test(opinion))
   throw new Error("Ringside narrated a spot absent from the certified replay");
@@ -439,8 +484,9 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
  // Bookends lead with stakes and judgments. Report specific spots in their
  // own slot, where the recorded wrestler, sequence and finish can be checked.
  const bookends=" "+moveSurface([v.showHeadline,v.opening,v.closing].join(" "))+" ";
- if(options.certifiedActionOnly&&(specificMatchAction.test(bookends)||
-  [...allMoves.keys()].some(move=>bookends.includes(" "+move+" "))))
+ const bookendClaims=certifiedBookendReferences(show,bookends);
+ if(options.certifiedActionOnly&&(specificMatchAction.test(bookendClaims)||
+  [...allMoves.keys()].some(move=>bookendClaims.includes(" "+move+" "))))
   throw new Error("Ringside reported a specific spot outside its match recap");
  // Headline and bookends must not expose directing keys either.
  if(/\b(?:card[_\s-]*\d+|slot[_\s-]*\d+|showfocus|editoriallens|storythread|director\.[a-z]+|week\s+\d{1,3})\b/i.test(fullStory))
@@ -524,7 +570,8 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
    throw new Error("Ringside invented a partnership or alliance for a turn");
   if(!hadInjury&&/\b(?:suffered (?:a |an )?(?:serious |career-ending )?injury|was stretchered out|taken to hospital|injured (?:his|her|their) (?:knee|shoulder|neck|arm|leg)|left (?:the show|the arena) injured)\b/i.test(prose))
    throw new Error("Invented medical fallout");
-  if(!hadInterference&&/\b(?:outside interference|run-in (?:decided|cost|secured)|(?:manager|referee) (?:interfered|attacked)|(?:third party|outsider) interfered)\b/i.test(prose))
+  const interferenceClaims=prose.replace(/\b(?:no|without(?: any| needing| the need for)?) outside interference\b/gi,"");
+  if(!hadInterference&&/\b(?:outside interference|run-in (?:decided|cost|secured)|(?:manager|referee) (?:interfered|attacked)|(?:third party|outsider) interfered)\b/i.test(interferenceClaims))
    throw new Error("Invented interference");
   if(source.type==="MATCH"){
    assertRecordedReplay(source,prose,options.certifiedActionOnly===true);
