@@ -28,3 +28,6 @@ Hard gate: correct cast, outcome/finish, title, chronology, injury/interference,
 
 ## Next
 User runs first A/B pair in AI Studio. Assess outputs, tune instructions with factual gate intact, then build exact prompt export/import and regression coverage if necessary. Expand to remaining Results fixtures, then other surfaces. No production changes; no cron or paid provider activation.
+
+## Subsequent research (2026-12-07)
+Initial workshops complete; see [findings](FINDINGS.md) and [implementation handover](IMPLEMENTATION.md). The original A/B pack is retained; later exploratory prompts differ. No runtime changes or live provider authorisation.
