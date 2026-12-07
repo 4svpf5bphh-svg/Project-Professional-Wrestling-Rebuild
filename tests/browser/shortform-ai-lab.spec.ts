@@ -18,7 +18,7 @@ test("iPhone protected AI Lab runs one fictional 20B voice batch and keeps saved
   worldId:"genesis",playerId:"operator",csrfToken:"csrf",overview,
   canManualAdvance:false,canAiBenchmark:true,availablePromotions:[]}}));
  await page.route("**/api/card",route=>route.fulfill({json:overview}));
- let calls=0,reads=0;
+ let calls=0,reads=0,offlineChecks=0;
  await page.route("**/api/admin?aiLab=*",route=>{
   reads++;
   return route.fulfill({json:{
@@ -43,12 +43,29 @@ test("iPhone protected AI Lab runs one fictional 20B voice batch and keeps saved
  });
  await page.route("**/api/admin-preview",route=>{
   const body=route.request().postDataJSON();
+  if(body.action==="INSPECT_PROMPT"){
+   expect(body.benchmarkId).toBe("steel-cage");
+   expect(body.fixtureProvider).toBe("SOL");
+   offlineChecks++;
+   return route.fulfill({json:{inspection:{
+    provider:"SOL",model:"gpt-6.1-sol",promptVersion:"fixture",facts:{show:"Synthetic Steel Cage"},
+    messages:[{role:"system",content:"Fixture instruction"},{role:"user",content:"Fixture result"}],
+    wireRequest:{model:"gpt-6.1-sol",store:false}
+   }}});
+  }
   expect(Object.keys(body)).toEqual(["shortformBenchmarkId"]);
   expect(body.shortformBenchmarkId).toBe("steel-cage");
   expect(route.request().headers()["x-ppw-csrf"]).toBe("csrf");
   calls++;
   return route.fulfill({json:{copy,runId:"00000000-0000-4000-8000-000000000042",
    metrics:{durationMs:1250,providerCalls:1,inputTokens:825,outputTokens:240}}});
+ });
+ await page.route("**/api/admin-preview?offlineFixture=1",route=>{
+  const body=route.request().postDataJSON();
+  expect(body).toEqual({action:"EVALUATE_FIXTURE_DRAFT",benchmarkId:"steel-cage",provider:"SOL",draft:'{"fixture":"draft"}'});
+  expect(route.request().headers()["x-ppw-csrf"]).toBe("csrf");
+  offlineChecks++;
+  return route.fulfill({json:{rawAccepted:true,review:{showHeadline:"Cage result",slots:[]},diagnostics:null}});
  });
  await page.goto("/#/home");
  await page.getByRole("button",{name:"More",exact:true}).click();
@@ -68,6 +85,16 @@ test("iPhone protected AI Lab runs one fictional 20B voice batch and keeps saved
  await expect(page.getByText(/Quality check: Verified · News ACCEPTED/)).toBeVisible();
  await expect(page.getByText(/Give both wrestlers recovery time/)).toBeVisible();
  await expect(scenario).toHaveValue("steel-cage");
+ await page.getByLabel("Offline provider").selectOption("SOL");
+ await page.getByRole("button",{name:"Inspect test prompt · offline"}).click();
+ await expect(page.getByRole("heading",{name:"Prompt Inspector",exact:true})).toBeVisible();
+ await page.getByText("Complete request payload (excluding secret API key)",{exact:true}).click();
+ await expect(page.getByLabel("Complete request payload (excluding secret API key)"))
+  .toHaveValue(/"model": "gpt-6.1-sol"/);
+ await page.getByLabel("Synthetic fixture response").fill('{"fixture":"draft"}');
+ await page.getByRole("button",{name:"Validate pasted fixture response"}).click();
+ await expect(page.getByText("Original draft passed the validator.")).toBeVisible();
+ expect(offlineChecks).toBe(2);
  for(const width of [320,390]){
   await page.setViewportSize({width,height:844});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))

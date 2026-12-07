@@ -1220,3 +1220,8 @@ Owner dashboard evidence now reconciles all 11 OpenAI test requests (34,540 toke
 - Hardened the shared Wire, Dirt and Hot Tag edition. The tabloid rotation generates hypothetical public ideas with no invented sources. Stable fan accounts, rankings and publication claims remain in use. Unknown weekly usage is identified in operator diagnostics.
 - Added atomic UTC group reservations for Sol 6.1 and Terra 5.6, and synthetic Results export/import in AI Lab. Rehearsed migrations 0224 and 0225 twice in PostgreSQL. Passed 63 targeted fixture/PG tests and 112 focused cases. Signed Backstage and Staff cases passed individually at 320, 390, 430 and 1280 px. Staff sign-in in a combined run timed out before passing in isolation.
 - [Workload evidence](living-world/CALIBRATION.md#mpr5b-intelligence-lab-implementation). Review the exact branch head after hosted verification. No provider activation, production access, live advancement, cron, merge or deployment.
+
+### MPR5B — Exact-head fixture correction, 2026-12-07
+
+- The first full local unit run found six cache mocks that still expected a Terra-only SQL predicate. Updated them to assert that both Terra and Sol are one-shot, without adding a read or weakening scope. All nine cache cases passed. Added browser coverage for offline Results Lab inspection and response validation, alongside the existing 20B voice playback check.
+- Draft PR [#183](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/183) carries the integrated review. Follow its exact-head rebuild and Genesis checks.

@@ -14,9 +14,9 @@ const fixture=(mode:"ready"|"no-key"|"denied"|"cooldown")=>{
    calls++;
    assert.match(sql,/JOIN ppw_promotion_controls/);
    assert.match(sql,/JOIN ppw_memberships/);
-   assert.match(sql,/r\.prompt_version=\$5 OR \(\(r\.state='READY' OR r\.model='gpt-6\.1-terra'\) AND/);
+   assert.match(sql,/r\.prompt_version=\$5 OR \(\(r\.state='READY' OR r\.model IN \('gpt-6\.1-terra','gpt-6\.1-sol'\)\) AND/);
    assert.match(sql,/r\.prompt_version LIKE 'ringside-v%'/);
-   assert.match(sql,/ORDER BY CASE WHEN r\.state='READY' THEN 0 WHEN r\.model='gpt-6\.1-terra' THEN 1 ELSE 2 END/);
+   assert.match(sql,/ORDER BY CASE WHEN r\.state='READY' THEN 0 WHEN r\.model IN \('gpt-6\.1-terra','gpt-6\.1-sol'\) THEN 1 ELSE 2 END/);
    assert.match(sql,/CASE WHEN r\.prompt_version=\$5 THEN 0 WHEN r\.prompt_version=\$6 THEN 1/);
    assert.deepEqual(params,[scope.worldId,scope.playerId,scope.promotionId,scope.showId,
     RINGSIDE_PROMPT_VERSION,RINGSIDE_PREVIOUS_VERSION,RINGSIDE_OLDER_VERSION,RINGSIDE_LEGACY_VERSION]);
@@ -95,20 +95,20 @@ test("Terra live default does not spend Groq when paid access is absent or bench
   {provider:"GROQ",key:"free-fixture"});
 });
 test("Paid report lease and one-shot failure prevent duplicate provider requests on reopen",async()=>{
- for(const [state,remaining,expected] of [
+ for(const model of ["gpt-6.1-terra","gpt-6.1-sol"])for(const [state,remaining,expected] of [
   ["PENDING",180000,"pending"],["PENDING",-1000,"unavailable"],["FAILED",-1000,"unavailable"]
  ] as const){
   let reads=0;
   const pool:TransactionPool={async connect(){return {release(){},
    async query<T extends Record<string,unknown>>(){
     reads++;assert.equal(reads,1,"Never expand the card after a paid attempt");
-    return [{state,model:"gpt-6.1-terra",attempts:1,report_json:null,
+    return [{state,model,attempts:1,report_json:null,
      claim_until:new Date(Date.now()+remaining).toISOString()}] as unknown as T[];
    }};}};
   const never:typeof fetch=async()=>{throw Error("No duplicate API call");};
-  assert.deepEqual(await loadRingsideCommentary(pool,scope,"fixture",never,"OPENAI"),{status:expected});
+  assert.deepEqual(await loadRingsideCommentary(pool,scope,"fixture",never,"OPENAI","ADMIN_RETRY"),{status:expected});
   reads=0;
-  assert.deepEqual(await loadRingsideCommentary(pool,scope,"fixture",never,"GROQ"),{status:expected});
+  assert.deepEqual(await loadRingsideCommentary(pool,scope,"fixture",never,"GROQ","ADMIN_RETRY"),{status:expected});
  }
 });
 test("Existing Groq article survives the Terra default without an API call",async()=>{

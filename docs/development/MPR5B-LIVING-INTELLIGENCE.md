@@ -14,7 +14,7 @@ The original section C model preference below is historical planning, superseded
 - [x] Wire, Dirt and Hot Tag share one public-only batch. The validator rejects unsupported attendance, interference and future-team claims. The deterministic rumour rotation uses actual public appearances for hypothetical premises. Fan reactions use the existing recurring accounts and deduplication.
 - [x] Candidate routes reserve whole requests in two atomic UTC groups, retain ambiguous usage and refuse an unknown policy or over-limit request without routing onto paid Terra. AI Lab exports exact Results fixture requests for Groq, Terra, Gemini and Sol, and imports synthetic drafts for the same local validator without dispatch or persistence.
 - [x] Local synthetic validation, repeat migrations, signed browser and matched workload checks. [Evidence](living-world/CALIBRATION.md#mpr5b-intelligence-lab-implementation)
-- [ ] Final exact-head GitHub checks and owner review. Physical iPhone and real-provider comparisons remain separate owner checks.
+- [ ] Final exact-head GitHub checks and owner review in [draft PR #183](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/183). Physical iPhone and real-provider comparisons remain separate owner checks.
 
 ### Dispatch inventory
 
