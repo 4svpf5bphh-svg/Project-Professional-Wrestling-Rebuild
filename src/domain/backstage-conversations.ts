@@ -450,10 +450,10 @@ export function backstageMessage(kind:BackstageKind,evidence?:BackstageMessageEv
  return callback?request+" "+callback:request;
 }
 export function backstageReply(decision:BackstageDecision,status:string,kind?:BackstageKind,
- speaker?:PrivateWrestlerSpeaker,editorialTone?:number):string{
+ speaker?:PrivateWrestlerSpeaker,editorialTone?:number,editorialReply?:string):string{
  const canonical=canonicalBackstageReply(decision,status,kind);
  if(!speaker)return canonical;
  const voiced=privateWrestlerReply(speaker,decision,status,canonical);
- const closing=decision==="TALK"&&status==="ANSWERED"&&editorialTone!==undefined?backstageReplyTones[editorialTone]:undefined;
+ const closing=decision==="TALK"&&status==="ANSWERED"?(editorialReply??(editorialTone!==undefined?backstageReplyTones[editorialTone]:undefined)):undefined;
  return closing?voiced+" "+closing:voiced;
 }

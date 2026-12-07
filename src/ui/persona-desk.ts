@@ -1538,12 +1538,12 @@ export function mountPersonaDesk(root:HTMLElement,
      item.dueWeekIndex!==null;
     chat.append(el("div","ppw-persona-bubble ppw-persona-in",settled||
      item.status==="PROMISED"?"I'll look for it on the card by "+
-     managementWeek(item.dueWeekIndex!)+".":backstageReply(item.decision,item.status,item.kind,speaker,item.editorialTone)));
+     managementWeek(item.dueWeekIndex!)+".":backstageReply(item.decision,item.status,item.kind,speaker,item.editorialTone,item.editorialReply)));
     if(settled){
      if(item.settledWeekIndex!=null)chat.append(el("small","ppw-backstage-sent-stamp",
       "Follow-up · "+managementWeek(item.settledWeekIndex)));
      chat.append(el("div","ppw-persona-bubble ppw-persona-in",
-      backstageReply(item.decision,item.status,item.kind,speaker,item.editorialTone)));
+      backstageReply(item.decision,item.status,item.kind,speaker,item.editorialTone,item.editorialReply)));
     }
     if(item.kind==="PARTNERSHIP"&&item.decision==="MEDIATE"&&
      item.followThroughWeekIndex===null)

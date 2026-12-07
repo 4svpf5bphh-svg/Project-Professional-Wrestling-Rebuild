@@ -240,3 +240,21 @@ export function contractDecisionVoice(s:PrivateWrestlerSpeaker,decision:{
  };
  return ((Object.hasOwn(exact,key)?exact[key]:undefined)??generic[tone])[accepted?0:1];
 }
+
+/** Editorial routing only; never changes gameplay or decisions. */
+export function complexWrestlerDialogue(facts:{kind:string;trust:number|null;morale:number|null;
+ managementCase:boolean;previous:readonly {status:string}[]}):boolean{
+ return !["MORALE","MOMENTUM","MOMENTUM_OPPORTUNITY","CREATIVE","BOOKING_OMISSION"].includes(facts.kind)||
+  facts.managementCase||(facts.trust!==null&&facts.trust<40)||(facts.morale!==null&&facts.morale<35)||
+  facts.previous.some(p=>p.status==="BROKEN"||p.status==="PROMISED");
+}
+/** Reject malformed or obviously actionable prose. Canonical reply remains authoritative. */
+export function validateWrestlerEditorialReply(raw:unknown):string|undefined{
+ if(!raw||typeof raw!=="object"||Array.isArray(raw)||Object.keys(raw).length!==1)return;
+ const v=(raw as {reply?:unknown}).reply;
+ if(typeof v!=="string"||v!==v.trim()||v.length<30||v.length>280)return;
+ if(!/^[\p{L}]/u.test(v)||!/[.!?]$/.test(v)||!(/\b(?:I|me|my|mine)\b/i.test(v))||
+  /[\d<>\[\]{}\\\/\r\n\t\x00-\x1f]|https?:|www\.|\b(?:promise|guarantee|agree|accept|refuse|sign|book|injur\w*|contract|salary|dollars|pounds|weeks?|months?|tomorrow|yesterday|will|shall)\b/i.test(v))return;
+ if(v.split(/[.!?]\s+/).some(sentence=>/\b(?!I\b)[A-Z][\p{L}'’-]+/u.test(sentence.replace(/^\p{Lu}[\p{L}'’-]*/u,""))))return;
+ return v;
+}

@@ -415,22 +415,23 @@ test("Dialogue annotates the controller's recorded Talk once without leaking riv
    assert.equal(context.trust,39);assert.equal(context.morale,49);
    assert.deepEqual(context.previous,[{kind:"MORALE",decision:"PROMISE_APPEARANCE",status:"BROKEN"}]);
    assert.doesNotMatch(JSON.stringify(payload),/LOSS_STREAK|private-conversation|rival-owner|home-contract/);
-   return new Response(JSON.stringify({choices:[{finish_reason:"stop",message:{content:'{"tone":1}'}}],
+   return new Response(JSON.stringify({choices:[{finish_reason:"stop",message:{content:JSON.stringify({reply:"I want to see intent turn into action, rather than be left waiting again."})}}],
     usage:{prompt_tokens:500,completion_tokens:50,total_tokens:550}}));
   };
   const route={...sol,...openAiIncentiveModel("DIALOGUE")};
-  await enrichBackstageDialogue(db.pool,{...scope,playerId:rivalPlayer},route,transport);
-  await enrichBackstageDialogue(db.pool,{...scope,revision:0},route,transport);
-  await Promise.all([enrichBackstageDialogue(db.pool,scope,route,transport),
-   enrichBackstageDialogue(db.pool,scope,route,transport)]);
+  await enrichBackstageDialogue(db.pool,{...scope,playerId:rivalPlayer},{complex:route},transport);
+  await enrichBackstageDialogue(db.pool,{...scope,revision:0},{complex:route},transport);
+  await Promise.all([enrichBackstageDialogue(db.pool,scope,{complex:route},transport),
+   enrichBackstageDialogue(db.pool,scope,{complex:route},transport)]);
   assert.equal(calls,1);
   const own=await readPortablePersonaWorkspace(db.pool,{worldId,promotionId,playerId,personId});
   const rival=await readPortablePersonaWorkspace(db.pool,{worldId,promotionId:rivalId,playerId:rivalPlayer,personId});
   const reply=own.conversations.find(item=>item.conversationId===conversationId);
-  assert.equal(reply?.editorialTone,1);
+  assert.equal(reply?.editorialReply,"I want to see intent turn into action, rather than be left waiting again.");
+   assert.equal(reply?.editorialTone,undefined);
   assert.equal(reply?.status,"ANSWERED");
   assert.equal(reply?.dueWeekIndex,null);
-  assert.ok(rival.conversations.every(item=>item.editorialTone===undefined));
+  assert.ok(rival.conversations.every(item=>item.editorialTone===undefined&&item.editorialReply===undefined));
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_backstage_promotion_trust","ppw_backstage_requests","ppw_command_receipts",

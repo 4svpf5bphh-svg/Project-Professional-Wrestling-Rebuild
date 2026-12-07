@@ -241,3 +241,5 @@ Run 47701965412 passed WebKit and typecheck; unit suite failed one tag replay ex
 
 ## 2026-12-07 — Billing evidence update
 Owner dashboard evidence now reconciles all 11 OpenAI test requests (34,540 tokens) across Terra 5.6, Sol 6.1 and Astra 6 to the Data sharing incentive tier; see FINDINGS billing addendum. Hydrogen conditional upper-cost estimates recorded; actual single-turn cost and Gemini billing unverified. This supersedes prior single-Sol-only evidence, not live data-sharing or provider activation authority. Owner ready to start Codex.
+
+**MPR5B review follow-up (2026-12-07):** Generated Talk reactions replace canned tone selection for new eligible decisions, with separately gated Hydrogen low for routine cases and Sol low for complex cases. Existing deterministic text and old tone receipts remain. Added model-specific Gemini accounting and bounded validation. This is a candidate pending exact-head CI, isolated real-model testing, workload review and explicit activation approval; not released.

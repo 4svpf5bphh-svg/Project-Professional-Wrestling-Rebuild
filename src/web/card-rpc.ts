@@ -14,6 +14,7 @@ import {readRenewalDelegation} from "../domain/delegated-renewal.js";
 import {PROGRAMME_PAYOFFS} from "../domain/programme-finales.js";
 import type {WorldApiContext} from "../api/world-service.js";
 import {enrichBackstageDialogue} from "../db/backstage-dialogue-editorial.js";
+import {geminiEditorialConfig} from "../domain/gemini-editorial-policy.js";
 import {openAiIncentiveRoute} from "../domain/openai-incentive-policy.js";
 import {readStaffConsultation} from "../db/staff-consultation.js";
 import {BACKSTAGE_LABELS,type BackstageDecision}
@@ -536,10 +537,11 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   const result=await backstageDecisionAsActor(context,{worldId,promotionId,requestId,
    expectedRevision,conversationId,decision:p.decision as BackstageDecision});
   if(result.status==="APPLIED"&&result.result.decision==="TALK"){
-   const routing=openAiIncentiveRoute(process.env,worldId,"DIALOGUE");
-   if(routing.config)try{
+   const complex=openAiIncentiveRoute(process.env,worldId,"DIALOGUE").config;
+    const routine=geminiEditorialConfig(process.env,worldId,"DIALOGUE");
+   if(complex||routine)try{
     await enrichBackstageDialogue(context.pool,{worldId,promotionId,conversationId,
-     playerId:context.actor.playerId,revision:result.revision},routing.config);
+     playerId:context.actor.playerId,revision:result.revision},{complex,routine});
    }catch{/* The recorded wrestler reply remains available. */}
   }
   return result;
