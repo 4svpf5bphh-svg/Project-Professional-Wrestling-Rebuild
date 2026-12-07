@@ -31,7 +31,7 @@ const norm=(s:string)=>s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+
 const object=(v:unknown):Record<string,unknown>=>v&&typeof v==="object"&&!Array.isArray(v)?v as Record<string,unknown>:{};
 // Opinions may use natural wrestling vocabulary. Actual event claims must
 // be supported by the exact public source, and rumour is never authority.
-const risky=/\b(?:won|wins|lost|loses|defeated|pinned|submitted|retained|retains|injured|concussion|hospital|fractur\w*|fired|signed|released|suspended|arrested|died|confirmed|officially|booked|scheduled|announced|guaranteed|attacked|bloodied)\b/gi;
+const risky=/\b(?:won(?!['’]t)|wins|lost|loses|defeated|pinned|submitted|retained|retains|injured|concussion|hospital|fractur\w*|fired|signed|released|suspended|arrested|died|confirmed|officially|booked|scheduled|announced|guaranteed|attacked|bloodied)\b/gi;
 const sensitivePublicClaim=/\b(?:interfered|run.in|interference|sold.out|sellout|debuted|retired|retirement|capacity|attendance|turnout|formed a tag team)\b/gi;
 const forbidden=/\b(?:certified|simulation|game engine|player controlled|ai generated|prompt|slot id|kill yourself|go die|death threat|my sources|my source|i have heard|i can confirm|i was backstage|i have inside information|drug abuse|sexual misconduct|sexual assault|death threats?|i will kill|i will hurt)\b|https?:|@[a-z0-9_]|[<>"\u0000-\u001f]/i;
 const inventedSource=/\b(?:according to (?:an?|our) (?:source|insider)|sources? (?:say|claims?|said|told)|anonymous (?:tipster|insider|source))\b/i;
@@ -64,7 +64,7 @@ function bounded(v:unknown,story:WeeklyStory,min:number,max:number,chars:number,
  }
  if(/\b(?:rematch|replay|title shot|title opportunity|next challenger)\b/i.test(text)&&
   !/\b(?:rematch|replay|title shot|title opportunity|next challenger)\b[^.]{0,35}\b(?:signed|announced|booked|scheduled|accepted)\b/i.test(source)&&
-  !/\b(?:if|would|could|should|might|hope|wish|want)\b|\?/i.test(text)){
+  !/\b(?:if|would|could|should|might|hope|wish|want|i['’]d|we['’]d)\b|\b(?:give (?:me|us) (?:a|the) rematch|worth (?:a|the) replay)\b|\?/i.test(text)){
   reject("UNVERIFIED_NEXT_EVENT");return undefined;
  }
  if(story.id===WEEKLY_RATINGS_STORY&&/\bCHA\b/.test(text)&&/Chaotic Wrestling Alliance/i.test(source)){
@@ -80,7 +80,11 @@ function bounded(v:unknown,story:WeeklyStory,min:number,max:number,chars:number,
  const publicNumbers=newPublication?numbers:(phrase:string)=>(phrase.match(/\d+(?:\.\d+)?/g)??[]).map(Number);
  const sourceNumbers=new Set(publicNumbers(source));
  if(publicNumbers(text).some(n=>!sourceNumbers.has(n))){reject("NUMBER");return undefined;}
- const claims=[...text.matchAll(risky),...(newPublication?text.matchAll(sensitivePublicClaim):[])];
+ // Everyday fan idioms are not reports of a wrestling victory or defeat.
+ const claims=[...text.matchAll(risky),...(newPublication?text.matchAll(sensitivePublicClaim):[])].filter(match=>{
+  const tail=text.slice(match.index??0);
+  return !/^(?:won|wins) (?:me|us) over\b|^lost (?:me|us) (?:there|with|at)\b/i.test(tail);
+ });
  for(const match of claims){
   const prefix=norm(text.slice(0,match.index)).split(" ").filter(Boolean);
   const suffix=norm(text.slice((match.index??0)+match[0].length)).split(" ").filter(Boolean);

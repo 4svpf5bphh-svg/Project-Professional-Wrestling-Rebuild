@@ -289,3 +289,13 @@ test("Hydrogen low thinking, rates, thinking-token accounting and separate OpenA
   assert.equal(route.config?.effort,openAiIncentiveModel(feature).effort);
  }
 });
+
+
+test("Weekly character dialogue preserves short informal texts and conditional bravado without inventing outcomes",()=>{
+ const ctx=wrestlerDialogueValidationContext(sampleItem({}));
+ for(const text of ["I'm not buying that.","I'm not happy about that","I'll beat anyone you put in front of me. Just give me the chance."]){
+  assert.equal(validateWrestlerEditorialTextDetailed(text,ctx).text,text);
+ }
+ assert.equal(validateWrestlerEditorialTextDetailed("I'll beat anyone you put in front of me. I guarantee I'll win.",ctx).reason,"INVENTED_OUTCOME");
+ assert.equal(validateWrestlerEditorialTextDetailed("I will beat the champion and pin him cleanly.",ctx).reason,"INVENTED_OUTCOME");
+});

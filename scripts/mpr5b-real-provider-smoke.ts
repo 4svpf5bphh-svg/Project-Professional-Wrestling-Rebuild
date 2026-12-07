@@ -158,7 +158,7 @@ async function main(){
  report.results={...r1,validation:r1Valid};
 
  // 2. Routine Wrestler Correspondence — Gemini 4 Hydrogen, Low
- const r2=await callGemini("Routine Dialogue (Hydrogen Low)",surfaces.routineDialogue.requestBody,45_000);
+ const r2=await callGemini("Routine Dialogue (Hydrogen Low)",surfaces.routineDialogue.requestBody,40_000);
  let r2Valid:unknown=null;
  if("content" in r2&&r2.content){
   try{r2Valid=surfaces.routineDialogue.validate(JSON.parse(r2.content));}
@@ -167,7 +167,7 @@ async function main(){
  report.routineDialogue={...r2,validation:r2Valid};
 
  // 3. Complex Wrestler Correspondence — GPT-6.1 Sol, Low
- const r3=await callOpenAi("Complex Dialogue (Sol Low)",surfaces.complexDialogue.requestBody,60_000);
+ const r3=await callOpenAi("Complex Dialogue (Sol Low)",surfaces.complexDialogue.requestBody,55_000);
  let r3Valid:unknown=null;
  if("content" in r3&&r3.content){
   try{r3Valid=surfaces.complexDialogue.validate(JSON.parse(r3.content));}

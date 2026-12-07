@@ -346,3 +346,15 @@ test("public edition ignores private-only inputs and rejects false capacity, tea
  assert.equal(issues.NUMBER,1);
  assert.equal(issues.UNVERIFIED_CLAIM,2);
 });
+
+
+test("Hot Tag accepts informal fan opinions and requests, not invented next events",()=>{
+ const anchors=weeklyEditorialAnchors([official]);
+ const accepted=validateWeeklyEditorialDetailed(anchors,{s0:{fan1:"Crown Wrestling won't win me back without better stories.",fan2:"I'd love a rematch on Crown Wrestling.",fan3:"Crown Wrestling won me over with that presentation.",fan4:"Give us a rematch, Crown Wrestling."}});
+ assert.equal(accepted.copy[official.id]?.fans?.[0],"Crown Wrestling won't win me back without better stories.");
+ assert.equal(accepted.copy[official.id]?.fans?.[1],"I'd love a rematch on Crown Wrestling.");
+ assert.equal(accepted.copy[official.id]?.fans?.[3],"Crown Wrestling won me over with that presentation.");
+ assert.equal(accepted.copy[official.id]?.fans?.[4],"Give us a rematch, Crown Wrestling.");
+ const rejected=validateWeeklyEditorialDetailed(anchors,{s0:{fan1:"Crown Wrestling booked a rematch yesterday.",fan2:"Crown Wrestling won the championship last night."}});
+ assert.equal(rejected.copy[official.id],undefined);
+});

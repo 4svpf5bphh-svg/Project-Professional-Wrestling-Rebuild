@@ -155,7 +155,8 @@ function buildItem(row:ClaimedRow,key:string):WrestlerCorrespondenceItem{
   careerAmbition:ambition?careerAmbitionNotes[ambition].label:null,
   morale:row.morale!==null?Math.round(row.morale):null,
   trust:row.trust!==null?Math.round(row.trust):50,
-  professionalism:row.safety!==null?Math.round(row.safety):null,
+  // Safety is a ring-work stat, not a person's professionalism. Do not mislabel it.
+  professionalism:null,
   kind:row.kind,decision:row.decision,status:row.status,
   dueWeekLabel:row.status==="PROMISED"&&row.due_week_index!==null?managementWeek(row.due_week_index):null,
   partnerName:row.partner_name,relevantTitle:row.relevant_title,
@@ -254,7 +255,7 @@ export async function processPromotionWeeklyCorrespondence(
    WHERE sh.world_id=$1 AND sh.promotion_id=$2 AND sh.year=$3 AND sh.week=$4
   )
   SELECT c.mode,c.request_id,c.person_id,p.name,
-   persona.persona->>'ringName' AS ring_name,
+   persona.persona->>'personaName' AS ring_name,
    coalesce(persona.persona->>'gimmickId',p.portable_gimmick_id) AS gimmick,
    coalesce(persona.persona->>'alignment',p.default_alignment) AS alignment,
    promo.name AS promotion_name,
