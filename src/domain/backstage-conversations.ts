@@ -439,7 +439,8 @@ function canonicalBackstageReply(decision:BackstageDecision,status:string,kind?:
 }
 
 export function backstageMessage(kind:BackstageKind,evidence?:BackstageMessageEvidence,
- requestId="",speaker?:PrivateWrestlerSpeaker):string{
+ requestId="",speaker?:PrivateWrestlerSpeaker,editorialMessage?:string):string{
+ if(editorialMessage)return editorialMessage;
  const canonical=canonicalBackstageMessage(kind,evidence,requestId);
  if(!speaker)return canonical;
  const request=privateWrestlerRequest(speaker,kind,canonical,!!evidence?.managementContext||
@@ -451,9 +452,10 @@ export function backstageMessage(kind:BackstageKind,evidence?:BackstageMessageEv
 }
 export function backstageReply(decision:BackstageDecision,status:string,kind?:BackstageKind,
  speaker?:PrivateWrestlerSpeaker,editorialTone?:number,editorialReply?:string):string{
+ if(editorialReply)return editorialReply;
  const canonical=canonicalBackstageReply(decision,status,kind);
  if(!speaker)return canonical;
  const voiced=privateWrestlerReply(speaker,decision,status,canonical);
- const closing=decision==="TALK"&&status==="ANSWERED"?(editorialReply??(editorialTone!==undefined?backstageReplyTones[editorialTone]:undefined)):undefined;
+ const closing=decision==="TALK"&&status==="ANSWERED"&&editorialTone!==undefined?backstageReplyTones[editorialTone]:undefined;
  return closing?voiced+" "+closing:voiced;
 }

@@ -609,6 +609,8 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
    const editorial=await processWorldUpdate(pool,scope,{
     resultsIncentive:openAiIncentiveRoute(process.env,cfg.worldId,"RESULTS"),
     mediaIncentive:openAiIncentiveRoute(process.env,cfg.worldId,"MEDIA"),
+    dialogueRoutine:geminiEditorialConfig(process.env,cfg.worldId,"DIALOGUE"),
+    dialogueComplex:openAiIncentiveRoute(process.env,cfg.worldId,"DIALOGUE"),
     terraKey:live.provider==="OPENAI"?live.key:undefined,
     gemini:live.provider==="OPENAI"?geminiEditorialConfig(process.env,cfg.worldId,"RESULTS_FALLBACK"):undefined,
     groqKey:postShowVoiceEnabled(process.env,cfg.worldId)?process.env.GROQ_API_KEY:undefined});

@@ -59,7 +59,8 @@ export async function generateStaffConsultationItems(anchors:readonly Consultati
 }):Promise<StaffConsultation["items"]>{
  if(anchors.length===0||!input.key.trim())return [];
  const {pool,transport,fence}=input,now=input.now??Date.now,start=now();
- const body={temperature:0.55,reasoning_effort:"low",max_completion_tokens:900,
+ const body={temperature:0.55,reasoning_effort:"low",
+  max_completion_tokens:input.provider==="INCENTIVE"?2200:900,
   response_format:consultationResponseFormat(anchors),messages:consultationMessages(anchors)};
  const groq=(key:string)=>requestGroqEditorial({task:"STAFF_ADVICE",key,pool,transport,fence,
   signal:AbortSignal.timeout(12000),body:{...body,reasoning_format:"hidden",max_completion_tokens:650}});
@@ -79,12 +80,12 @@ export async function generateStaffConsultationItems(anchors:readonly Consultati
  try{
   const response=input.provider==="INCENTIVE"&&input.incentive?
    await requestOpenAiIncentiveEditorial({config:input.incentive,pool,transport,fence,
-    signal:AbortSignal.timeout(20000),body}):
+    signal:AbortSignal.timeout(45000),body}):
    input.provider==="GEMINI"&&input.gemini?
    await requestGeminiEditorial({config:input.gemini,pool,transport,fence,
-    signal:AbortSignal.timeout(20000),body}):
+    signal:AbortSignal.timeout(30000),body}):
    input.provider==="OPENAI"?await requestOpenAiEditorialPreview({key:input.key,enabled:true,pool,transport,fence,
-    signal:AbortSignal.timeout(20000),body,feature:"STAFF_CONSULTATION"}):
+    signal:AbortSignal.timeout(30000),body,feature:"STAFF_CONSULTATION"}):
    input.provider==="GROQ"?await groq(input.key):null;
   const items=response?await accepted(response):[];
   if(items.length)return items; // Never repeat an accepted consultation, even partial.

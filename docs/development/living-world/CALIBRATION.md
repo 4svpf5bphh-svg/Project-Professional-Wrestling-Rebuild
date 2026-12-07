@@ -758,3 +758,24 @@ The same fixtures ran against billing checkpoint `015a0924` and the candidate on
 The public fixture retained one mocked dispatch at 900 input and 350 output tokens. The request grew from 4,536 to 4,904 bytes. Private story mail and both cached reports measured zero writes and provider calls on both versions. The optional Talk enrichment reserves and writes only on an explicit eligible action. No budget thresholds changed.
 
 Signed Results made zero writes in both matched samples. The quiet-week Wire correction preserves the public rendering and suppresses the optional dispatch, covered by an additional disposable fixture.
+
+### MPR5B weekly wrestler correspondence and final intelligence integration
+
+Measured on local PostgreSQL 16.15 with migration `0226_weekly_wrestler_correspondence.sql` applied twice and zero live provider calls (mocked transports in `tests/weekly-correspondence-postgres.test.ts` and existing budget suites; 52-week simulation calibration reused from `08dd98c`).
+
+| Operation | SQL statements | SQL rows | SQL encoded bytes | Writes | Provider dispatches / request bytes |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 600-person Backstage inbox (read) | 5 | 101 | 20,303 | 0 | 0 |
+| 600-person Contract Desk (read) | 5 | 122 | 75,520 | 0 | 0 |
+| 643-person, six-view mobile session (read) | 15 | 86 | 45,270 | 0 | 0 |
+| Signed owner Results before revealer opens | 5 | 9 | 3,909 | 0 | 0 (HTTP body 3,488 bytes) |
+| Backstage inbox read (2-manager weekly fixture) | 5 | 9 | 2,309 | 0 | 0 |
+| Backstage thread read (2-manager weekly fixture) | 9 | 11 | 3,770 | 0 | 0 |
+| World Updating dialogue batch — Promo A (1 Hydrogen + 4 Sol items) | 18 | 15 | 5,325 | 10 | 2 (`2,380` B Hydrogen + `4,463` B Sol) |
+| World Updating dialogue batch — Promo B (2 Hydrogen items, 0 Sol) | 14 | 9 | 2,313 | 8 | 1 (`3,017` B Hydrogen) |
+
+Ledger accounting verified in PostgreSQL:
+- Shared Gemini monthly ledger (`gemini-4-hydrogen`, doubled conservative $1.50/$7.50 per MTok including thinking tokens): 2 Hydrogen batches settled `1,360` input + `720` output tokens (`280` visible + `440` thinking) = `14,880` microusd.
+- OpenAI daily incentive ledger (`SOL_ASTRA` separate from `TERRA_LUNA`): 1 Sol batch settled `1,230` tokens (`920` prompt + `310` completion incl. `160` reasoning) in `SOL_ASTRA`, `0` in `TERRA_LUNA`.
+- When dialogue routes are disabled, `processWorldUpdate` auto-settles queued `WAITING` dialogue jobs as `FALLBACK` with zero provider requests and zero extra HTTP round-trips. No synchronous AI requests run inside `backstageDecision` RPC or on screen open.
+

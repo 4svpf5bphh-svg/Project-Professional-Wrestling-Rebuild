@@ -111,23 +111,25 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
    state="EMPTY";diagnostic="NO_SUBSTANTIAL_PUBLIC_STORY";
   }
   else{
+   const maxTokens=incentive?(anchors.length===1?2000:2800):(anchors.length===1?1600:2200);
    const build=()=>({model:"openai/gpt-oss-20b",temperature:0.7,reasoning_effort:"low",
-    max_completion_tokens:anchors.length===1?1600:2200,
+    max_completion_tokens:maxTokens,
     response_format:weeklyEditorialResponseFormat(anchors),messages:weeklyEditorialMessages(anchors)});
    let body=build();
    estimate=estimatedGroqTokens(JSON.stringify(body),body.max_completion_tokens);
-   // Pack the largest safe edition into ONE free call. Never split into a
+   const envelopeCap=incentive?14000:7000;
+   // Pack the largest safe edition into ONE call. Never split into a
    // second immediately rate-limited request or extend the World lock.
-   if(estimate>7000&&anchors[0]?.recentFanCopy?.length){
+   if(estimate>envelopeCap&&anchors[0]?.recentFanCopy?.length){
     anchors=anchors.map(a=>({...a,recentFanCopy:a.recentFanCopy?.slice(0,4)}));
     body=build();estimate=estimatedGroqTokens(JSON.stringify(body),body.max_completion_tokens);
    }
-   while(anchors.length>1&&estimate>7000){
+   while(anchors.length>1&&estimate>envelopeCap){
     const drop=anchors.map((a,i)=>({a,i})).filter(x=>x.i>0&&x.a.story.desk==="OFFICIAL").at(-1)?.i??anchors.length-1;
     anchors=anchors.filter((_,i)=>i!==drop);body=build();
     estimate=estimatedGroqTokens(JSON.stringify(body),body.max_completion_tokens);
    }
-   if(estimate>7000){diagnostic="TOKEN_ENVELOPE";throw Error("Weekly editorial envelope too large");}
+   if(estimate>envelopeCap){diagnostic="TOKEN_ENVELOPE";throw Error("Weekly editorial envelope too large");}
    const measured:typeof fetch=async(url,init)=>{
     calls++;
     const sent=String(init?.body??"");
@@ -142,7 +144,7 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
    if(incentive&&fence){
     provider="INCENTIVE";
     response=await requestOpenAiIncentiveEditorial({config:incentive,pool,body,
-     signal:AbortSignal.timeout(25000),transport:measured,fence});
+     signal:AbortSignal.timeout(60000),transport:measured,fence});
    }
    if(!incentive&&key)try{response=await requestGroqEditorial({task:"SHORT_NEWS",key,pool,body,signal:AbortSignal.timeout(25000),
     pace:true,transport:measured,fence});}catch(error){

@@ -25,9 +25,9 @@ export interface PersonaScope{
 export async function readPortablePersonaWorkspace(pool:TransactionPool,s:PersonaScope){
  return withSqlClient(pool,async tx=>{
   const owns=await tx.query<{year:number;week:number;revision:string|number;
-   booking_open:boolean;seed:string;
+   phase:string;booking_open:boolean;seed:string;
    staff_contacts:{staffId:string;role:StaffRole;name:string|null;legacy:boolean}[]}>([
-   "SELECT w.year,w.week,w.revision,(w.phase='OPEN' AND",
+   "SELECT w.year,w.week,w.revision,w.phase,(w.phase='OPEN' AND",
    "w.next_lock_at>clock_timestamp()) AS booking_open,w.seed::text AS seed,",
    `CASE WHEN $4::boolean THEN COALESCE((SELECT jsonb_agg(jsonb_build_object(
     'staffId',e.staff_id,'role',e.role,'name',coalesce(alias.alias,
@@ -47,6 +47,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
   ].join(" "),[s.worldId,s.promotionId,s.playerId,s.inboxOnly===true]);
   if(owns.length!==1)throw new Error("Portable identity access denied");
   const now=(owns[0]!.year-1)*52+owns[0]!.week-1;
+  const updating=owns[0]!.phase==="UPDATING";
   // Company mail is a bounded inbox-only read. Opening a specific wrestler
   // should not repeat it or inflate the existing private-thread SQL budget.
   const worldMessages=s.inboxOnly?await readWorldMail(tx,s):[];
@@ -129,9 +130,10 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    "AND a.person_id=r.person_id AND a.player_id=$4",
    "WHERE r.world_id=$1 AND r.promotion_id=$2",
    "AND r.person_id=ANY($3::text[])",
+   "AND (NOT $5::boolean OR r.created_week_index<$6)",
    "ORDER BY r.person_id,r.created_week_index DESC,r.request_id DESC LIMIT 551"
   ].join(" "),[s.worldId,s.promotionId,roster.map(x=>x.person_id),
-   s.playerId]):[];
+   s.playerId,updating,now]):[];
   const incomingById=new Map(incoming.map(x=>[x.person_id,x]));
   const listed=roster.map(x=>({personId:x.person_id,name:x.name,
    latestIncoming:incomingById.get(x.person_id)?{
@@ -251,7 +253,9 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    planned_show_name:string|null;planned_show_year:number|null;
    planned_show_id:string|null;title_focus:PromiseBookingFocus["title"];
    planned_show_week:number|null;planned_show_status:string|null;
-   planned_slot_kind:string|null;editorial_reply_tone:number|null;editorial_reply_text:string|null}>([
+   planned_slot_kind:string|null;editorial_reply_tone:number|null;
+   editorial_message_text:string|null;editorial_reply_text:string|null;
+   editorial_reply_week_index:number|null}>([
    "SELECT r.request_id,r.kind,r.related_person_id,r.status,r.decision,",
    "created_week_index,responded_week_index,due_week_index,",
    "promised_role,observed_match_shows,observed_featured_shows,",
@@ -261,7 +265,10 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    "rival_verified_matches,rival_professional_trust,",
    "follow_through_week_index,follow_through_kind,",
    "observed_absent_weeks,observed_losses,relevant_title,career_stage_at_request,r.personality_voice,",
-   "r.settled_week_index,r.management_context,r.editorial_reply_tone,r.editorial_reply_text,",
+   "r.settled_week_index,r.management_context,r.editorial_reply_tone,",
+   "CASE WHEN NOT $5::boolean OR r.created_week_index<$4 THEN r.editorial_message_text END AS editorial_message_text,",
+   "CASE WHEN NOT $5::boolean OR r.editorial_reply_week_index IS NULL OR r.editorial_reply_week_index<$4 THEN r.editorial_reply_text END AS editorial_reply_text,",
+   "CASE WHEN NOT $5::boolean OR r.editorial_reply_week_index IS NULL OR r.editorial_reply_week_index<$4 THEN r.editorial_reply_week_index END AS editorial_reply_week_index,",
    `CASE WHEN r.management_context IS NOT NULL THEN
     (SELECT live.programme_id FROM (${managementProgrammeSql("r.world_id","r.promotion_id","r.person_id","$4")}) live)
     END AS active_programme_id,`,
@@ -292,8 +299,9 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    // query per contact. A draft card never counts as a kept promise.
    `LEFT JOIN LATERAL (${plannedPromiseBookingSql("r","$4")}) booked ON TRUE`,
    "WHERE r.world_id=$1 AND r.promotion_id=$2",
-   "AND r.person_id=$3 ORDER BY r.created_week_index DESC,r.request_id DESC LIMIT 30"
-  ].join(" "),[s.worldId,s.promotionId,selected,now]);
+   "AND r.person_id=$3 AND (NOT $5::boolean OR r.created_week_index<$4)",
+   "ORDER BY r.created_week_index DESC,r.request_id DESC LIMIT 30"
+  ].join(" "),[s.worldId,s.promotionId,selected,now,updating]);
   // Only the selected wrestler thread reads memory. Never inflate inbox
   // reads or pull rival-promoter conversations into this person's history.
   const memories=await tx.query<{kind:string;source_id:string;
@@ -407,7 +415,9 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
     careerStageAtRequest:x.career_stage_at_request,
     personality:x.personality_voice?wrestlerPersonality(wrestler.person_id):undefined,
     ...(x.editorial_reply_tone!==null&&x.editorial_reply_tone>=0?{editorialTone:x.editorial_reply_tone}:{}),
-     ...(typeof x.editorial_reply_text==="string"?{editorialReply:x.editorial_reply_text}:{}),
+    ...(typeof x.editorial_message_text==="string"?{editorialMessage:x.editorial_message_text}:{}),
+    ...(typeof x.editorial_reply_text==="string"?{editorialReply:x.editorial_reply_text}:{}),
+    ...(x.editorial_reply_week_index!==null?{editorialReplyWeekIndex:x.editorial_reply_week_index}:{}),
     managementContext:x.management_context,activeProgrammeId:x.active_programme_id,settledWeekIndex:x.settled_week_index,
     promiseAvailableThrough:x.promise_available_through,partnerAvailable:x.partner_available,
     titlePromiseAvailable:x.title_promise_available,

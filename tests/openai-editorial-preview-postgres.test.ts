@@ -369,13 +369,13 @@ test("Incentive allowance is atomic by UTC group, includes reasoning and retains
  }finally{await clear().finally(()=>db.close());}
 });
 
-test("Dialogue annotates the controller's recorded Talk once without leaking rival history",{
+test("Weekly correspondence enriches the controller's recorded decision once in World Updating without leaking rival history or early disclosure",{
  skip:!url?"Disposable PostgreSQL not configured":false
 },async()=>{
  const {randomUUID}=await import("node:crypto");
  const {createWorld,addPromotion}=await import("../src/db/world-operations.js");
  const {withWorldTransaction}=await import("../src/db/transaction.js");
- const {enrichBackstageDialogue}=await import("../src/db/backstage-dialogue-editorial.js");
+ const {startWorldUpdating,processWorldUpdate}=await import("../src/db/world-updating.js");
  const {readPortablePersonaWorkspace}=await import("../src/db/portable-persona-workspace.js");
  const {decideBackstageRequest}=await import("../src/db/backstage-conversations.js");
  const db=postgresPool(url!,5),suffix=randomUUID();
@@ -402,39 +402,57 @@ test("Dialogue annotates the controller's recorded Talk once without leaking riv
     [worldId,conversationId,promotionId,personId,"own-prior-"+suffix,"rival-previous-"+suffix,rivalId]);
    await tx.query("INSERT INTO ppw_backstage_promotion_trust(world_id,promotion_id,person_id,trust) VALUES($1,$2,$3,39)",[worldId,promotionId,personId]);
   });
+  // Week 2 decision saves authoritatively with zero synchronous AI dispatch.
   const decision=await decideBackstageRequest(db.pool,{worldId,promotionId,playerId,conversationId,
    requestId:"decision-"+suffix,expectedRevision:0,decision:"TALK"});
   assert.equal(decision.status,"APPLIED");
-  const scope={worldId,promotionId,playerId,conversationId,revision:decision.revision};
+  // Simulate Week 2 rollover into World Updating (clock moves to Week 3).
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_worlds SET year=1,week=3,phase='OPEN' WHERE world_id=$1",[worldId]);
+   await startWorldUpdating(tx,{worldId,year:1,week:2});
+  });
   let calls=0;
+  const generatedReply="I want to see intent turn into action at Home Wrestling, rather than be left waiting again.";
   const transport:typeof fetch=async(_url,init)=>{
    calls++;
    const payload=JSON.parse(String(init?.body));
    const context=JSON.parse(payload.messages[1].content);
-   assert.equal(context.decision,"TALK");
-   assert.equal(context.trust,39);assert.equal(context.morale,49);
-   assert.deepEqual(context.previous,[{kind:"MORALE",decision:"PROMISE_APPEARANCE",status:"BROKEN"}]);
-   assert.doesNotMatch(JSON.stringify(payload),/LOSS_STREAK|private-conversation|rival-owner|home-contract/);
-   return new Response(JSON.stringify({choices:[{finish_reason:"stop",message:{content:JSON.stringify({reply:"I want to see intent turn into action, rather than be left waiting again."})}}],
+   assert.equal(context.length,1);
+   assert.equal(context[0].decision,"TALK");
+   assert.equal(context[0].wrestler.trust,39);assert.equal(context[0].wrestler.morale,49);
+   assert.deepEqual(context[0].promotionHistory,[{kind:"MORALE",decision:"PROMISE_APPEARANCE",status:"BROKEN",created_week_index:0,request_id:"own-prior-"+suffix}].map(({kind,decision:d,status})=>({kind,decision:d,status})));
+   assert.doesNotMatch(JSON.stringify(payload),/LOSS_STREAK|private-conversation|rival-owner|home-contract|Rival Wrestling/);
+   return new Response(JSON.stringify({choices:[{finish_reason:"stop",message:{content:JSON.stringify({[context[0].key]:generatedReply})}}],
     usage:{prompt_tokens:500,completion_tokens:50,total_tokens:550}}));
   };
   const route={...sol,...openAiIncentiveModel("DIALOGUE")};
-  await enrichBackstageDialogue(db.pool,{...scope,playerId:rivalPlayer},{complex:route},transport);
-  await enrichBackstageDialogue(db.pool,{...scope,revision:0},{complex:route},transport);
-  await Promise.all([enrichBackstageDialogue(db.pool,scope,{complex:route},transport),
-   enrichBackstageDialogue(db.pool,scope,{complex:route},transport)]);
+  const updateScope={worldId,year:1,week:2};
+  const deps={dialogueComplex:{selected:true,config:route},transport};
+  // Concurrent World Updating calls dispatch at most once.
+  const [a,b]=await Promise.all([
+   processWorldUpdate(db.pool,updateScope,deps),
+   processWorldUpdate(db.pool,updateScope,deps)
+  ]);
   assert.equal(calls,1);
+  assert.ok([a,b].some(r=>r?.steps.some(s=>s.action==="PREPARE_WRESTLER_CORRESPONDENCE")));
+  // While still in UPDATING (before PUBLIC publication), Week 3 reply is NOT disclosed early.
+  const midUpdate=await readPortablePersonaWorkspace(db.pool,{worldId,promotionId,playerId,personId});
+  assert.equal(midUpdate.conversations.find(item=>item.conversationId===conversationId)?.editorialReply,undefined);
+  // Complete World Updating -> publishes Week 3 consistently.
+  assert.equal((await processWorldUpdate(db.pool,updateScope,deps))?.status,"PUBLISHED");
   const own=await readPortablePersonaWorkspace(db.pool,{worldId,promotionId,playerId,personId});
   const rival=await readPortablePersonaWorkspace(db.pool,{worldId,promotionId:rivalId,playerId:rivalPlayer,personId});
   const reply=own.conversations.find(item=>item.conversationId===conversationId);
-  assert.equal(reply?.editorialReply,"I want to see intent turn into action, rather than be left waiting again.");
-   assert.equal(reply?.editorialTone,undefined);
+  assert.equal(reply?.editorialReply,generatedReply);
+  assert.equal(reply?.editorialReplyWeekIndex,2);
+  assert.equal(reply?.editorialTone,undefined);
   assert.equal(reply?.status,"ANSWERED");
   assert.equal(reply?.dueWeekIndex,null);
   assert.ok(rival.conversations.every(item=>item.editorialTone===undefined&&item.editorialReply===undefined));
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
-   for(const table of ["ppw_backstage_promotion_trust","ppw_backstage_requests","ppw_command_receipts",
+   for(const table of ["ppw_world_update_dialogue_jobs","ppw_world_update_jobs","ppw_world_update_runs",
+    "ppw_backstage_promotion_trust","ppw_backstage_requests","ppw_command_receipts",
     "ppw_ledger_events","ppw_contracts","ppw_people","ppw_promotion_controls","ppw_memberships","ppw_promotions"])
     await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
    await tx.query("DELETE FROM ppw_players WHERE player_id IN ($1,$2)",[playerId,rivalPlayer]);
