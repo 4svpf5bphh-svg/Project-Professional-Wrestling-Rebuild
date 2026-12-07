@@ -109,7 +109,7 @@ test("Six-surface synthetic payloads validate realistic drafts and reject halluc
  const conversationalStaff=staff.validate({
   "staff-CREATIVE":{choice:1,opinion:"I don't want backstage tension spilling into a programme that already has a clear direction."},
   "staff-TALENT_MANAGER":{choice:1,opinion:"My job is to keep the contract discussion grounded in what the company can afford."},
-  "staff-MEDICAL":{choice:0,opinion:"I wouldn't risk deeper fatigue when a lighter appearance can keep the audience invested."}
+  "staff-MEDICAL":{choice:0,opinion:"I won't risk deeper fatigue when a lighter appearance can keep the audience invested."}
  });
  assert.equal(conversationalStaff.length,3);
  assert.ok(staffItems.every(item=>item.suggestion&&item.opinion&&item.target));

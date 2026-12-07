@@ -1,6 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {generateGroqReview,inspectRingsidePrompt,immutableResultDigest,ringsideResponseSchema,ringsidePlainTextLabels,decodeRingsidePlainText,diagnoseGroqBadRequest,RingsideGenerationError} from "../src/db/ringside-commentary.js";
+import {validateRingsideCopy} from "../src/domain/ringside-editorial.js";
 import type {CompletedShowView} from "../src/db/show-results-view.js";
 import {DEFAULT_RINGSIDE_SETTINGS} from "../src/domain/ringside-settings.js";
 import {TERRA_PREVIEW_TIMEOUT_MS,ADMIN_PREVIEW_MAX_DURATION_SECONDS}
@@ -1009,4 +1010,14 @@ test("Sol Results rejects filtered or ambiguous completion even with readable JS
     error.message.includes("Sol did not return exactly one completed article"));
   assert.equal(calls,1);
  }
+});
+
+
+test("Ringside permits ordinary foreign-object terminology only for the certified finish",()=>{
+ const weaponShow:CompletedShowView={...show,entries:[{...show.entries[0]!,outcome:"FOREIGN_OBJECT",summary:"Victory after concealed object use"}]};
+ const draft={showHeadline:"A controversial victory",opening:"A foreign object overshadowed the wrestling.",closing:"The finish will divide the audience.",slots:[{slotId:"m",headline:"Omega's controversial finish",recap:"Omega emerged victorious after using a foreign object. The ending took attention away from the wrestling."}]};
+ assert.deepEqual(validateRingsideCopy(draft,weaponShow,{certifiedActionOnly:true}),draft);
+ assert.throws(()=>validateRingsideCopy(draft,show,{certifiedActionOnly:true}),/foreign object incident/);
+ const slotOnly={...draft,opening:"The crowd was ready."};
+ assert.throws(()=>validateRingsideCopy(slotOnly,show,{certifiedActionOnly:true}),/foreign object incident/);
 });

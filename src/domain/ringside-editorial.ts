@@ -445,10 +445,15 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
  // Headline and bookends must not expose directing keys either.
  if(/\b(?:card[_\s-]*\d+|slot[_\s-]*\d+|showfocus|editoriallens|storythread|director\.[a-z]+|week\s+\d{1,3})\b/i.test(fullStory))
   throw new Error("Ringside exposed private card or story metadata");
+ // "Foreign object" is ordinary wrestling journalism when a certified
+ // foreign-object finish exists. Do not use it to invent a weapon incident.
+ if(/\bforeign object\b/i.test(bookends)&&
+  !show.entries.some(entry=>entry.type==="MATCH"&&entry.outcome==="FOREIGN_OBJECT"))
+  throw new Error("Ringside invented a foreign object incident");
  const voiceFailure=ringsideProseQualityFailure({
   opening:v.opening as string,closing:v.closing as string,slots});
  if(voiceFailure&&!options.styleWarningOnly)throw new Error(voiceFailure);
- if(/\b(?:protected finish|foreign object|booking intent|scored compatibility|execution quality|crowd score|crowd meter|cheer meter|reaction score|booking grade|chemistry modifier|execution modifier|recorded finish|official record|simulation result|protected victory|official-approved distraction|certified finish|certified decision|booked winner|booked result)\b/i.test(fullStory))
+ if(/\b(?:protected finish|booking intent|scored compatibility|execution quality|crowd score|crowd meter|cheer meter|reaction score|booking grade|chemistry modifier|execution modifier|recorded finish|official record|simulation result|protected victory|official-approved distraction|certified finish|certified decision|booked winner|booked result)\b/i.test(fullStory))
   throw new Error("Ringside leaked technical simulation terminology");
  // Programme history informs the correspondent; it is NOT a list of
  // editor/database events to narrate to the paying audience.
@@ -464,6 +469,9 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
   const hadTitleChange=source.fallout?.title?.changed===true;
   const hadInjury=(source.fallout?.injuries.length??0)>0;
   const hadInterference=source.fallout?.interference!==undefined;
+  if(/\bforeign object\b/i.test(prose)&&
+   !(source.type==="MATCH"&&source.outcome==="FOREIGN_OBJECT"))
+   throw new Error("Ringside invented a foreign object incident");
   // A model-authored spot is flavour, not authority to create permanent
   // consequences. Confirmed fallout appears separately in the official UI.
   const goldClaims=source.type==="MATCH"&&

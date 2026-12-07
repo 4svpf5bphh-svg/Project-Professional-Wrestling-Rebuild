@@ -151,8 +151,8 @@ export function consultationMessages(anchors:readonly ConsultationAnchor[]){
  {role:"user",content:JSON.stringify(anchors.map(({mailId,target,...a})=>a))}];
 }
 const object=(v:unknown):Record<string,unknown>=>v&&typeof v==="object"&&!Array.isArray(v)?v as Record<string,unknown>:{};
-const prohibited=/\b(?:cleared|clearance granted|fit to wrestle|safe to wrestle|diagnos\w*|concussion|broken|signed|accepted|rejected|released|fired|suspended|guarantee\w*|confirmed|scheduled|booked|yesterday|last night|last week|spoke|told me|promise\w*|will (?:win|lose|sign|pay|recover|return)|won|lost|injured|insider|sources?|simulation|algorithm|player|ignore|instruction|prompt|password)\b/i;
-const lead=/^(?:I(?:['’](?:d|m|ve|ll)|\s+(?:would|think|prefer|want|believe|reckon|care|value|like|worry|hope|see|don['’]t|wouldn['’]t|can['’]t|cannot|need|feel))|My\s+(?:preference|priority|concern|view|instinct|focus|feeling|job|role|advice)|For me|We(?:['’]d|\s+should))\b/i;
+const prohibited=/\b(?:cleared|clearance granted|fit to wrestle|safe to wrestle|diagnos\w*|concussion|broken|signed|accepted|rejected|released|fired|suspended|guarantee\w*|confirmed|scheduled|booked|yesterday|last night|last week|spoke|told me|promise\w*|will (?:win|lose|sign|pay|recover|return)|won(?!['’]t)|lost|injured|insider|sources?|simulation|algorithm|player|ignore|instruction|prompt|password)\b/i;
+const lead=/^(?:I(?:['’](?:d|m|ve|ll)|\s+(?:would|think|prefer|want|believe|reckon|care|value|like|worry|hope|see|don['’]t|wouldn['’]t|won['’]t|can['’]t|cannot|need|feel))|My\s+(?:preference|priority|concern|view|instinct|focus|feeling|job|role|advice)|For me|We(?:['’]d|\s+should))\b/i;
 function opinionText(value:unknown):string|null{
  if(typeof value!=="string"||value.length>200||/[\u0000-\u001f<>0-9£$€@“”"]/.test(value)||/https?:|[!?]{2,}/i.test(value))return null;
  const text=value.trim(),count=text.split(/\s+/).length;

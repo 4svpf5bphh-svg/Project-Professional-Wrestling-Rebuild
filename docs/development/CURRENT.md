@@ -1,5 +1,8 @@
 # Current PPW development state — MPR5B
 
+## 2026-12-07 — Results terminology audit
+The phrase `foreign object` is valid wrestling journalism for an actual certified foreign-object finish; moved it from the blanket technical jargon ban to a show/slot-scoped fact check. Other finish, weapon, interference and replay checks remain unchanged. Staff first-person `I won't` no longer trips the past-tense `won` filter. Added targeted regression cases; no live execution or new hosted verification claimed.
+
 ## 2026-12-07 — Pre-smoke validator audit (owner authorised five isolated requests)
 Reviewed Results, wrestler dialogue, Staff and shared public edition restrictions. Keep immutable facts, private-data boundaries, replay/finish mechanics and per-field fallback. Relaxed only clearly innocuous language: short 20-character first-person texts and omitted final punctuation, generic conditional wrestler bravado, ordinary Staff wording/first-person leads, Hot Tag contractions, figurative victories and explicit rematch wishes. Added accepted/rejected regression pairs. Corrected actual portable `personaName` projection and stopped passing ring safety as professionalism. Smoke routine/complex timeouts now match runtime 40s/55s; synthetic evidence is retained by prior correction. No provider calls: this connector runtime has no isolated test credentials or repository checkout/network. Do not read production secrets or change production flags. Exact-head hosted verification and isolated test execution remain outstanding; use separately configured test keys and the existing five-call smoke harness. No merge, deployment, cron or live sharing.
 
