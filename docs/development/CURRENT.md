@@ -218,3 +218,7 @@ Use `python3 scripts/import-mpr2-designs.py /path/to/attachment-directory` with 
 
 ## 2026-12-06 — Contract decisions, filmed angles and dock clearance
 Run 47701965412 passed WebKit and typecheck; unit suite failed one tag replay exact-phrase regression. Restored original earned-three-count wording for non-near-fall cases without inferring individual fall scorer. Limited HOT_TAG/NEAR_FALL headline to clean pin. Added fictional Contract Desk accepted/counteroffer voice while retaining authoritative terms and skipping system declines; refused/interrupted angle fallback no longer describes planned actions as aired, with strong/weak completed angle reception. Corrected Backstage inbox/people/promise scroll padding when dock is visible; actual iPhone acceptance outstanding. Explicit no-key Gemini fail-closed regression. No real key installed, no activation, no live calls or production changes. Exact-head integrated verification and measured workloads remain pending.
+
+
+## 2026-12-07 — Billing evidence update
+Owner dashboard evidence now reconciles all 11 OpenAI test requests (34,540 tokens) across Terra 5.6, Sol 6.1 and Astra 6 to the Data sharing incentive tier; see FINDINGS billing addendum. Hydrogen conditional upper-cost estimates recorded; actual single-turn cost and Gemini billing unverified. This supersedes prior single-Sol-only evidence, not live data-sharing or provider activation authority. Owner ready to start Codex.
