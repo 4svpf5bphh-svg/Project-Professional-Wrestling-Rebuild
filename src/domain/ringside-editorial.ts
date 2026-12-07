@@ -350,12 +350,26 @@ function assertUnrecordedMultiPersonVictim(entry:ShowResultEntry,prose:string):v
 
 /** Specific new-era replay action is available as exact sentences. Using
  * the supplied sentence preserves actor, recipient, chronology and call. */
-function assertRecordedReplay(entry:ShowResultEntry,prose:string){
- if(!entry.fallout?.narration)return;
- let opinion=" "+moveSurface(prose)+" ";
- for(const beat of entry.fallout.narration)
-  opinion=opinion.replace(" "+moveSurface(beat.line)+" "," ");
- if(/\b(?:kick(?:ed|s)? out|kickout|near fall|nearfall|two count|count of two|hot tag|made the tag|tagged (?:in|out)|suplex(?:ed|es)?|piledriver|powerbomb|dropkick|superkick|moonsault|splash off|top rope dive|dove through|dived through|ddt|rko|chokeslam|headlock|armlock|clothesline|elbow drop|leg drop|german suplex|neckbreaker|spinebuster|backbreaker|referee bump)\b/i.test(opinion))
+const specificMatchAction=/\b(?:kick(?:ed|s)? out|kickout|near fall|nearfall|two count|count of two|hot tag|made the tag|tagged (?:in|out)|suplex(?:ed|es)?|piledriver|powerbomb|dropkick|superkick|moonsault|splash off|top rope dive|dove through|dived through|ddt|rko|chokeslam|headlock|armlock|clothesline|elbow drop|leg drop|neckbreaker|spinebuster|backbreaker|brainbuster|crucifix bomb|referee bump)\b/i;
+function assertRecordedReplay(entry:ShowResultEntry,prose:string,certifiedOnly:boolean){
+ const replay=entry.fallout?.narration;
+ if(!replay&&!certifiedOnly)return;
+ const normalized=" "+moveSurface(prose)+" ";
+ let opinion=normalized;
+ let last=-1;
+ for(const beat of replay??[]){
+  const exact=" "+moveSurface(beat.line)+" ";
+  if(exact==="  ")continue;
+  const at=normalized.indexOf(exact,last+1);
+  if(at<0){
+   if(normalized.includes(exact))throw new Error("Ringside reordered the certified replay");
+   continue;
+  }
+  last=at;
+  opinion=opinion.replace(exact," ");
+  if(opinion.includes(exact))throw new Error("Ringside repeated a certified replay beat");
+ }
+ if(specificMatchAction.test(opinion))
   throw new Error("Ringside narrated a spot absent from the certified replay");
  for(const identity of entry.performerIdentities??[])for(const move of
   [...identity.signatureMoves,...identity.finishingMoves]){
@@ -368,7 +382,7 @@ export class RingsideSlotValidationError extends Error{
  constructor(public readonly slotIndex:number,message:string){super(message);}
 }
 export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
- options:{styleWarningOnly?:boolean}={}):RingsideCopy{
+ options:{styleWarningOnly?:boolean;certifiedActionOnly?:boolean}={}):RingsideCopy{
  const v=shape(candidate);
  if(!v||Object.keys(v).some(k=>!["showHeadline","opening","closing","slots"].includes(k))||
   !printable(v.showHeadline,140)||!printable(v.opening,900)||
@@ -422,6 +436,12 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
  }
  const fullStory=[v.showHeadline,v.opening,v.closing,...slots.flatMap(x=>[x.headline,x.recap])].join(" ");
  assertCertifiedShowCounts(show,v.showHeadline as string,v.opening as string,v.closing as string);
+ // Bookends lead with stakes and judgments. Report specific spots in their
+ // own slot, where the recorded wrestler, sequence and finish can be checked.
+ const bookends=" "+moveSurface([v.showHeadline,v.opening,v.closing].join(" "))+" ";
+ if(options.certifiedActionOnly&&(specificMatchAction.test(bookends)||
+  [...allMoves.keys()].some(move=>bookends.includes(" "+move+" "))))
+  throw new Error("Ringside reported a specific spot outside its match recap");
  // Headline and bookends must not expose directing keys either.
  if(/\b(?:card[_\s-]*\d+|slot[_\s-]*\d+|showfocus|editoriallens|storythread|director\.[a-z]+|week\s+\d{1,3})\b/i.test(fullStory))
   throw new Error("Ringside exposed private card or story metadata");
@@ -499,7 +519,7 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
   if(!hadInterference&&/\b(?:outside interference|run-in (?:decided|cost|secured)|(?:manager|referee) (?:interfered|attacked)|(?:third party|outsider) interfered)\b/i.test(prose))
    throw new Error("Invented interference");
   if(source.type==="MATCH"){
-   assertRecordedReplay(source,prose);
+   assertRecordedReplay(source,prose,options.certifiedActionOnly===true);
    assertUnrecordedMultiPersonVictim(source,prose);
    if(source.outcome==="SUBMISSION"&&
     /\b(?:count(?:ed|ing)?\s+(?:of\s+)?taps?|(?:two|three|four|\d+)\s+taps?|taps?\s+(?:were|was)\s+counted)\b/iu.test(prose))
@@ -675,6 +695,7 @@ export function verifiedRingsideSpeaker(entry:ShowResultEntry,personId:string):s
  return actor??target??null;
 }
 export function verifiedRingsideDialogue(entry:ShowResultEntry):{speaker:string;line:string}[]{
+ if(entry.outcome==="REFUSED"||entry.outcome==="INTERRUPTED")return [];
  return (entry.segmentContext?.scriptedActions??[]).flatMap(a=>{
   const speaker=verifiedRingsideSpeaker(entry,a.by);
   const line=authoredAngleDialogue(a);
@@ -1022,7 +1043,8 @@ export function ringsideBrief(show:CompletedShowView,memory:RingsideMemory={prio
     ...(e.matchContext.refereeSpot?{refereeSpot:e.matchContext.refereeSpot}:{}),
     titleContested:e.matchContext.championshipContested,
     ...(stipulationRules?{stipulationRules}:{})}}:{}),
-   ...(e.segmentContext?{angle:editorialAngle(e.segmentContext)}:{}),
+   ...(e.segmentContext?{angle:editorialAngle(e.outcome==="REFUSED"||e.outcome==="INTERRUPTED"?
+    {...e.segmentContext,scriptedActions:[]}:e.segmentContext)}:{}),
    ...(e.segmentKind?{kind:e.segmentKind}:{}),
    ...(e.fallout?{fallout:{
     stars:e.fallout.ratingStars,minutes:e.fallout.actualMinutes,
@@ -1031,7 +1053,10 @@ export function ringsideBrief(show:CompletedShowView,memory:RingsideMemory={prio
     eliminations:e.fallout.eliminations}}:{}),
    wrestlers:(e.performerIdentities??[]).map(p=>({
     name:p.ringName,character:p.character,style:p.style,
-    ...(!certifiedActionOnly&&!e.fallout?.narration?{signatures:p.signatureMoves.slice(0,3),finishers:p.finishingMoves.slice(0,3)}:{})
+    ...(e.type==="MATCH"?{
+     signatures:p.signatureMoves.slice(0,certifiedActionOnly?2:3),
+     finishers:p.finishingMoves.slice(0,certifiedActionOnly?1:3)
+    }:{})
    }))
    };
   })};
@@ -1043,15 +1068,15 @@ Write an enjoyable, immersive article, not a scorecard. Bring matches,
 characters and stakes alive with concrete action and credible judgement.
 Be funny when earned; critique weak bouts. Never sound like the game engine.
 
-Write ONE chronological article. For EVERY match use slot.director:
-setup, turn, ONE decisive finish, rating-scaled verdict. Its exchanges
-are suggested colour, not certified spots; slot.finish always wins.
-Matches 90–150 words, squashes 55–100, angles 35–85.
-Only slot.dramaticCue=PEAK may BURST into "ONE! TWO! ... KICKOUT!"
-or a rare "HOLY SHIT!" at an earned near-fall. EARNED merits interest,
-not a miracle; never force profanity or oversell a flat match.
-A two-count stops BEFORE THREE. Only a move's owner lands it;
-the wrestler kicking OUT is the recipient. Repertoire is colour, not fact.
+Write ONE chronological article. For EVERY match, set up its stakes, build
+toward ONE decisive finish and judge the performance on its own terms.
+Use slot.director for emphasis when present. Matches 90–150 words, squashes
+55–100, angles 35–85. A two-count stops BEFORE THREE; the wrestler kicking
+out is the recipient of the cover. Only a move's owner can land it.
+"ONE! TWO!" or "HOLY SHIT!" are rare editorial reactions reserved for
+a spectacular, verified near fall or a supplied PEAK cue.
+Use repertoire to understand each wrestler's style. A listed move does not
+establish that it happened. Scale excitement to the actual crowd and match.
 Headlines must be specific, not bloated; don't repeat the opening sentence.
 slot.director sets emphasis, never new facts.
 Avoid "In the end", "momentum shifted", recycled moves, "looming storms",
@@ -1065,14 +1090,14 @@ A booked championship belt is legal to own; using it to STRIKE is the foul.
 If the winner already held that championship, it is the champion's OWN belt.
 With a referee bump the foul happens unseen; the referee must recover to
 count the later cover. The referee never awards a win FOR the illegal strike.
-Match.format and stipulationRules set legal win methods and pacing;
-possibleSpots are possibilities, not settled action. Invent temporary
-bell-to-bell colour, NOT winners, quotes, scores, attacks, injuries, title
-changes, debuts, turns or any lasting consequence. Never assign another
-wrestler's signature and scale reactions to the verified crowd.
+Match.format and stipulationRules set legal win methods and pacing.
+Use temporary, legal movement and tactical colour to connect the record:
+pressure, distance, pace, balance and risk. Keep this colour away from the
+decisive fall. Preserve cast, quotes, scores, attacks, injuries, title changes,
+debuts, turns and every lasting consequence exactly as established.
 Singles: two wrestlers. No tags or tag partners.
 Tags/trios: only one wrestler PER TEAM is legal; apron partners must tag
-before scoring; hot tags optional. Never invent a team fall scorer.
+before scoring. Name the winning side together if the fall scorer is unknown.
 Preserve multi-team sides. Triple/four-way: there are NO tags.
 Battle royals: over-the-top eliminations, not pins. Follow referee rules.
 
@@ -1092,7 +1117,7 @@ ringside count; the title stays put. FOREIGN_OBJECT: use match.bookedWeapon
 if supplied, otherwise describe concealed cheating without naming a weapon.
 PROTECTED_FINISH certifies no automatic run-in or weapon. INJURY_STOPPAGE ends
 on medical grounds. DQ, count-out and stoppage award no fall.
-I QUIT requires verbal surrender. Build resistance before the final "I quit";
+I QUIT requires verbal surrender. Use the recorded resistance and surrender;
 invent no blood, weapon or injury. A standard Steel Cage has no roof.
 Follow the certified condition, never award a cage escape on a recorded pin.
 Iron Man ends on the clock; no invented fall score. Two out of Three Falls

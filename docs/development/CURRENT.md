@@ -1,5 +1,8 @@
 # Current PPW development state — MPR5B
 
+## 2026-12-07 — Results evidence implementation
+Results now gives Terra and Gemini the same certified replay policy as the shared fact validator. Exact action beats can survive finalisation in order. Unknown decisive moves stay unnamed. The bounded brief carries repertoire as style context, and uncompleted angle dialogue stays out of the provider brief. The existing claim/cache version and production flags are unchanged. 102 focused Results, recovery and Gemini cases passed using fixtures. Next work covers Dialogue, Staff and the shared Wire, Dirt and Hot Tag edition.
+
 ## 2026-12-07 — Intelligence Lab initial research complete
 Initial playground research A–AB complete (28 labels, exploratory single samples across six areas). See [findings](mpr5b/intelligence-lab/FINDINGS.md) and [implementation handover](mpr5b/intelligence-lab/IMPLEMENTATION.md). Provisional Sol 6.1 Results/Staff/complex dialogue, Hydrogen low routine dialogue candidate vs Terra 5.6, Terra 5.6 Wire/Dirt/Hot Tag; secondary providers only if validated. PPW Test Sol incentive billing verified by owner; live sharing not authorised, other model billing and Gemini key/credit unverified. Raw later prompts/transcripts remain in chat; repository records scenario summary and observed evidence, not complete raw archive. Runtime validation, exact provider IDs/prices, actual single-turn latency, rumour premise variety and integrated checks outstanding. Research-only checkpoint, no runtime or production changes, paid calls, deployment or cron. Next: implement on this same branch only with owner direction, according to the handover, preserve existing game and Neon budgets.
 

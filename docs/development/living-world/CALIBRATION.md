@@ -733,3 +733,8 @@ The Legend test certified Malenko and Raven on disposable PostgreSQL. It observe
 The MPR4 candidate matches the released signed Ascension read on all workload measures. Chromium's cold Arena Pulse and Vegas Lights body sizes are 1,988,412 and 2,659,063 bytes. Both revisions had zero warm transfers and zero ordinary route introduction requests. The episode's original certified response and investment remain distinct in the presentation. The 100-response fixture yields 60.1 investment from the existing model. The MPR1 simulation calibration is reused. [Measurements and verification](../mpr4/EVIDENCE.md)
 
 The hosted fixture correction sequences an existing Vault read and disposable certification in a test. It changes no runtime SQL, projection, transfer or provider behavior. The signed rerun passed under the hosted motion settings.
+
+
+## MPR5B Intelligence Lab implementation
+
+The certified Results replay changes operate on the existing receipt projection after settlement. They add zero reads, writes or provider dispatches. The nine-slot synthetic Terra transport fixture submitted 17,835 request bytes within the existing reservation. Matched PostgreSQL and signed verification are pending. The 52-week disposable result from research base `08dd98c` is the simulation reference.

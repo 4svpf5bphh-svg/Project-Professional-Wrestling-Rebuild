@@ -158,23 +158,8 @@ export function finalizeTerraEditorial(input:RingsideCopy,show:CompletedShowView
  }
  // Keep every hard fact gate; subjective style/length warnings do not
  // trigger another billable request. The Groq pipeline retains its own rules.
- const check=(copy:RingsideCopy,view=show)=>{
-  // The completed match receipt has no recorded kickout, near-fall or move beats.
-  const unrecorded=/\b(?:kicks? out|kicked out|kick[- ]?outs?|near[- ]falls?|(?:legal|hot|blind) tag (?:sparked|changed|started)|tagged (?:in|out))\b|\b(?:hit|hits|lands?|landed|delivered|connected with) (?:a |the )?(?:suplex|powerbomb|moonsault|ddt|clothesline|chokeslam|dropkick|brainbuster|piledriver)\b/i;
-  const moves=[...new Set(view.entries.flatMap(entry=>(entry.performerIdentities??[])
-   .flatMap(p=>[...p.signatureMoves,...p.finishingMoves])).filter(move=>move.length>=7))];
-  const knownAction=(prose:string)=>moves.some(move=>
-   new RegExp("\\b(?:hit|hits|landed|lands|nailed|delivered|used|executed|unleashed|connected with)\\b[^.!?]{0,55}"+
-    escaped(move)+"(?![\\p{L}\\p{N}])","iu").test(prose));
-  copy.slots.forEach((slot,i)=>{
-   if(view.entries[i]?.type==="MATCH"&&(unrecorded.test(slot.headline+" "+slot.recap)||
-    knownAction(slot.headline+" "+slot.recap)))
-    throw new RingsideSlotValidationError(i,"Terra reported an unrecorded match spot");
-  });
-  if(unrecorded.test(copy.showHeadline+" "+copy.opening+" "+copy.closing))
-   throw new Error("Terra reported an unrecorded match spot in the show summary");
-  return validateRingsideCopy(copy,view,{styleWarningOnly:true});
- };
+ const check=(copy:RingsideCopy,view=show)=>
+  validateRingsideCopy(copy,view,{styleWarningOnly:true,certifiedActionOnly:true});
  let verified:RingsideCopy|null=null;
  for(let pass=0;pass<=maxFallback+2;pass++){
   try{verified=check(working);break;}

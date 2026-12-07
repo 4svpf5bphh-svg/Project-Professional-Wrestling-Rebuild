@@ -1207,3 +1207,8 @@ Initial playground research A–AB complete (28 labels, exploratory single sampl
 
 ## 2026-12-07 — Billing evidence update
 Owner dashboard evidence now reconciles all 11 OpenAI test requests (34,540 tokens) across Terra 5.6, Sol 6.1 and Astra 6 to the Data sharing incentive tier; see FINDINGS billing addendum. Hydrogen conditional upper-cost estimates recorded; actual single-turn cost and Gemini billing unverified. This supersedes prior single-Sol-only evidence, not live data-sharing or provider activation authority. Owner ready to start Codex.
+
+
+### MPR5B — Certified Results replay, 2026-12-07
+
+- Resumed from remote `015a0924`, which contains the requested research checkpoint `e8a5c6d8`. Results now gives Terra and Gemini the same certified replay policy as the shared fact validator. Exact action beats can survive finalisation in order. Unknown decisive moves stay unnamed. The bounded brief carries repertoire as style context, and uncompleted angle dialogue stays out of the provider brief. The existing claim/cache version and production flags are unchanged. 102 focused Results, recovery and Gemini cases passed using fixtures. Next work covers Dialogue, Staff and the shared Wire, Dirt and Hot Tag edition. No extra SQL, writes or dispatches in this change. Matched integrated measurements remain pending.
