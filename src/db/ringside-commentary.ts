@@ -6,12 +6,14 @@ import {createHash,randomUUID} from "node:crypto";
 import {withSqlClient} from "./postgres.js";
 import {EditorialClaimLost,type EditorialDispatchFence} from "./editorial-dispatch-fence.js";
 import {requestGroqEditorial} from "./groq-ai-director.js";
-import {requestOpenAiEditorialPreview,OPENAI_PREVIEW_MODEL} from "./openai-editorial-preview.js";
+import {requestOpenAiEditorialPreview,buildTerraEditorialRequest,OPENAI_PREVIEW_MODEL} from "./openai-editorial-preview.js";
 import {readOpenAiRetryAfter} from "../domain/openai-error-diagnostics.js";
 import {groqResponseUsage} from "../domain/ai-director.js";
 import {trackLiveEditorial,type LiveEditorialTracker,type LiveEditorialDiagnostic} from "../domain/live-editorial-diagnostics.js";
-import {GEMINI_EDITORIAL_MODEL,GEMINI_RESULTS_TIMEOUT_MS,canStartGeminiResultsFallback,type GeminiEditorialConfig} from "../domain/gemini-editorial-policy.js";
+import {buildGeminiEditorialRequest,GEMINI_EDITORIAL_MODEL,GEMINI_RESULTS_TIMEOUT_MS,canStartGeminiResultsFallback,type GeminiEditorialConfig} from "../domain/gemini-editorial-policy.js";
 import {requestGeminiEditorial} from "./gemini-editorial.js";
+import {requestOpenAiIncentiveEditorial,buildIncentiveEditorialRequest} from "./openai-incentive-editorial.js";
+import {openAiIncentiveModel,type OpenAiIncentive} from "../domain/openai-incentive-policy.js";
 import {finalizeTerraEditorial} from "../domain/terra-editorial-recovery.js";
 import {premiumScrumQuestions,readTerraPressQuestionTails} from "../domain/premium-media-scrum.js";
 import type {TerraEditorialDiagnostics} from "../domain/terra-editorial-diagnostics.js";
@@ -79,10 +81,16 @@ function decodeEditorialResponse(input:unknown,show:CompletedShowView):unknown{
   throw new RingsideGenerationError("INVALID_OUTPUT",
    "Groq returned an unreadable article. No recorded results were changed.");
  const raw=input as Record<string,unknown>, slots=raw.slots;
+ if(Object.keys(raw).some(key=>!["showHeadline","opening","closing","slots","pressQuestions"].includes(key)))
+  throw new RingsideGenerationError("INVALID_OUTPUT","Ringside returned unknown report fields.");
  if(!slots||typeof slots!=="object"||Array.isArray(slots))
   throw new RingsideGenerationError("INVALID_OUTPUT",
    "Groq omitted the card reviews. No recorded results were changed.");
  const cards=slots as Record<string,unknown>;
+ const keys=new Set(show.entries.map((_,i)=>"card_"+i));
+ if(Object.entries(cards).some(([key,card])=>!keys.has(key)||
+  card&&typeof card==="object"&&Object.keys(card).some(field=>field!=="headline"&&field!=="recap")))
+  throw new RingsideGenerationError("INVALID_OUTPUT","Ringside returned unknown card fields.");
  return {showHeadline:raw.showHeadline,opening:raw.opening,closing:raw.closing,
   slots:show.entries.map((entry,i)=>{
    const card=cards["card_"+i];
@@ -359,6 +367,35 @@ export function inspectRingsidePrompt(show:CompletedShowView,
   ...payload,facts:JSON.parse(facts),provider:"GROQ" as const,
   callMade:false,historyScope:"Only verified per-card storyThread; no unrelated history"};
 }
+export type FixtureEditorialProvider="GROQ"|"TERRA"|"GEMINI"|"SOL";
+export function inspectRingsideFixture(show:CompletedShowView,settings:RingsideSettings,
+ provider:FixtureEditorialProvider){
+ if(provider==="GROQ")return inspectRingsidePrompt(show,settings,EMPTY_RINGSIDE_MEMORY,true);
+ const facts=boundedRingsideFacts(show,EMPTY_RINGSIDE_MEMORY,false,true);
+ const body=ringsideRequestPayload(show,settings,facts,"",true,"OPENAI");
+ const route=openAiIncentiveModel("RESULTS");
+ const model=provider==="SOL"?route.model:provider==="GEMINI"?GEMINI_EDITORIAL_MODEL:OPENAI_PREVIEW_MODEL;
+ const wireRequest=provider==="GEMINI"?buildGeminiEditorialRequest(body):
+  provider==="SOL"?buildIncentiveEditorialRequest(route,body):buildTerraEditorialRequest(body);
+ return {promptVersion:RINGSIDE_PROMPT_VERSION,provider,model,...body,facts:JSON.parse(facts),
+  wireRequest,callMade:false,historyScope:"Synthetic fixture"};
+}
+
+export function evaluateRingsideFixtureDraft(show:CompletedShowView,provider:FixtureEditorialProvider,draft:string){
+ const decoded=decodeRingsidePlainOrJson(draft,show);
+ const candidate=decodeEditorialResponse(decoded,show) as RingsideCopy;
+ const strict=provider!=="GROQ";
+ let rawAccepted=false;
+ try{validateRingsideCopy(candidate,show,{styleWarningOnly:strict,certifiedActionOnly:strict});rawAccepted=true;}
+ catch{/* Let the existing editorial desk attempt its bounded recovery. */}
+ try{
+  if(strict)return {rawAccepted,...finalizeTerraEditorial(candidate,show)};
+  const review=rawAccepted?validateRingsideCopy(candidate,show):
+   cleanRingsidePrivateMetadata(candidate,show)??recoverRingsideCopy(candidate,show);
+  return {rawAccepted,review,diagnostics:null};
+ }catch{return {rawAccepted,review:null,diagnostics:null};}
+}
+
 export type RingsideGenerationTrace={attempts:Array<{
  attempt:number;status:"ACCEPTED"|"REJECTED"|"RECOVERED";reason?:string;
  draft:{showHeadline:string;opening:string;closing:string;
@@ -515,7 +552,9 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
  memory:RingsideMemory=EMPTY_RINGSIDE_MEMORY,
  budgetPool?:TransactionPool,previewProvider:"GROQ"|"OPENAI"="GROQ",
  benchmarkFixture=false,inspection?:RingsideGenerationTrace,fence?:EditorialDispatchFence,
- telemetry?:LiveEditorialTracker):Promise<RingsideCopy>{
+ telemetry?:LiveEditorialTracker,incentive?:OpenAiIncentive):Promise<RingsideCopy>{
+ if(incentive&&(!fence||previewProvider!=="OPENAI"||inspection))
+  throw new RingsideGenerationError("PROVIDER_AUTH","Incentive Results requires a certified editorial claim");
  if(previewProvider==="OPENAI"&&!budgetPool)
   throw new RingsideGenerationError("INVALID_OUTPUT",
    "Paid previews require a server-side usage budget");
@@ -542,8 +581,10 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
   try{
    const payload=ringsideRequestPayload(show,settings,facts,correction,
     benchmarkFixture,previewProvider,groqJsonCompatibility);
-   const response=previewProvider==="OPENAI"?
-    await requestOpenAiEditorialPreview({
+   const response=incentive?
+    await requestOpenAiIncentiveEditorial({config:incentive,pool:budgetPool!,transport,
+     signal:controller.signal,body:payload,fence:fence!,observeUsage:telemetry?.observeUsage}):
+    previewProvider==="OPENAI"?await requestOpenAiEditorialPreview({
      key,enabled:true,transport,signal:controller.signal,
      pool:budgetPool!,body:payload,feature:inspection?"PREVIEW":"RINGSIDE",fence,
      observeUsage:telemetry?.observeUsage
@@ -858,8 +899,10 @@ export async function generateGeminiRingsideReview(show:CompletedShowView,config
 export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
  key:string|undefined,transport:typeof fetch=fetch,
  provider:"GROQ"|"OPENAI"="GROQ",mode:"VIEWER"|"UPDATE"|"ADMIN_RETRY"="VIEWER",
- updateToken?:string,gemini?:GeminiEditorialConfig):Promise<RingsideResponse>{
+ updateToken?:string,gemini?:GeminiEditorialConfig,incentive?:OpenAiIncentive):Promise<RingsideResponse>{
  const started=Date.now();
+ if(incentive&&(!updateToken||provider!=="OPENAI"||mode!=="UPDATE"||incentive.model!=="gpt-6.1-sol"))
+  return {status:"unavailable"};
  const fallback=provider==="OPENAI"&&mode==="UPDATE"&&updateToken?gemini:undefined;
  // Single indexed read enforces active human control and retrieves cached
  // editorial. Reopening an already reviewed show requires no five-query slot
@@ -882,12 +925,12 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
    FROM ppw_ringside_reports r
    WHERE r.world_id=c.world_id AND r.promotion_id=c.promotion_id
     AND r.show_id=c.show_id
-    AND (r.prompt_version=$5 OR ((r.state='READY' OR r.model='gpt-6.1-terra') AND
+    AND (r.prompt_version=$5 OR ((r.state='READY' OR r.model IN ('gpt-6.1-terra','gpt-6.1-sol')) AND
       (r.prompt_version IN ($6,$7,$8) OR r.prompt_version LIKE 'ringside-v%')))
    -- Any verified old published article, including historic v2-v8, remains
    -- accessible. Never replace a saved show merely because the author rules
    -- have been improved for future broadcasts.
-   ORDER BY CASE WHEN r.state='READY' THEN 0 WHEN r.model='gpt-6.1-terra' THEN 1 ELSE 2 END,
+   ORDER BY CASE WHEN r.state='READY' THEN 0 WHEN r.model IN ('gpt-6.1-terra','gpt-6.1-sol') THEN 1 ELSE 2 END,
      CASE WHEN r.prompt_version=$5 THEN 0 WHEN r.prompt_version=$6 THEN 1
       WHEN r.prompt_version=$7 THEN 2 WHEN r.prompt_version=$8 THEN 3 ELSE 4 END,
      r.created_at DESC
@@ -909,21 +952,21 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
  if(mode==="VIEWER"&&saved?.update_state)return {status:["WAITING","PROCESSING"].includes(saved.update_state)?"pending":"unavailable"};
  if(mode==="ADMIN_RETRY"&&saved?.update_state&&["WAITING","PROCESSING"].includes(saved.update_state))
   return {status:"pending"};
- if(!key&&!fallback)return {status:"unavailable"};
+ if(!key&&!fallback&&!incentive)return {status:"unavailable"};
  if(saved?.state==="PENDING"&&saved.claim_until&&
     new Date(saved.claim_until).getTime()>Date.now())
   return {status:"pending"};
  if(mode==="VIEWER")return {status:"unavailable"};
  // A paid attempt (including an expired/ambiguous lease) is never retried
  // automatically, even if the operator rolls the provider back to Groq.
- if(saved?.attempts>=2||saved?.model===OPENAI_PREVIEW_MODEL)
+ if(saved?.attempts>=2||[OPENAI_PREVIEW_MODEL,"gpt-6.1-sol"].includes(saved?.model))
   return {status:"unavailable"};
  const settings=await readAdminRingsideSettings(pool,scope.worldId);
  const show=await readCompletedShowView(pool,scope,mode!=="UPDATE");
  const digest=immutableResultDigest(show),params=scoped(scope);
  if(show.entries.length>30||JSON.stringify(ringsideFacts(show)).length>26000)
   return {status:"unavailable"};
- const model=provider==="OPENAI"?OPENAI_PREVIEW_MODEL:settings.model;
+ const model=incentive?.model??(provider==="OPENAI"?OPENAI_PREVIEW_MODEL:settings.model);
  let telemetry=trackLiveEditorial(model,transport);
  const history:LiveEditorialDiagnostic[]=[];
  let finalModel:string=model;
@@ -944,7 +987,7 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
    claim_token=excluded.claim_token,claim_until=excluded.claim_until,
    updated_at=now()
   WHERE ppw_ringside_reports.attempts<2
-   AND ppw_ringside_reports.model<>$9 AND
+   AND ppw_ringside_reports.model<>$9 AND ppw_ringside_reports.model<>'gpt-6.1-sol' AND
    (ppw_ringside_reports.state='FAILED' OR
     (ppw_ringside_reports.state='PENDING' AND
       ppw_ringside_reports.claim_until<now()))
@@ -969,8 +1012,8 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
   try{memory=await readRingsideMemory(pool,scope,show);}
   catch{console.warn("Ringside history unavailable; generating from card facts");}
   let review:RingsideCopy|undefined;
-  if(key)try{
-   review=await generateGroqReview(show,key,telemetry.transport,settings,memory,pool,provider,false,undefined,fence,telemetry);
+  if(key||incentive)try{
+   review=await generateGroqReview(show,key??"",telemetry.transport,settings,memory,pool,provider,false,undefined,fence,telemetry,incentive);
   }catch(error){
    if(error instanceof EditorialClaimLost||!fallback||!canStartGeminiResultsFallback(Date.now()-started))throw error;
    history.push(telemetry.finish("FAILED",error instanceof RingsideGenerationError?error.code:undefined));

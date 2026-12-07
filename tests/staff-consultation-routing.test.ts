@@ -45,3 +45,20 @@ test("Staff backup is off by default, never follows a lost claim or late failure
   assert.deepEqual(items,[]);assert.equal(urls.length,mode==="lost"?0:1);
  }
 });
+
+test("Staff sends native choice schema and calculated finances without private identifiers",async()=>{
+ const {pool}=fixture();
+ const staff:ConsultationAnchor={...anchors[0]!,role:"TALENT_MANAGER",mailId:"private-mail-id",target:"contracts",
+  financialEvidence:{weeklyCommercialIncome:145000,weeklyCommittedCosts:169000,operatingRoomBeforeEvents:-24000}};
+ const out=await generateStaffConsultationItems([staff],{provider:"GEMINI",key:"fixture",
+  gemini:{key:"fixture",monthlyCapMicrousd:8_000_000},pool,fence:async()=>true,
+  transport:async(_url,init)=>{
+   const payload=JSON.parse(String(init?.body));
+   assert.deepEqual(payload.generationConfig.responseJsonSchema.required,[staff.key]);
+   const [brief]=JSON.parse(payload.contents[0].parts[0].text);
+   assert.deepEqual(brief.financialEvidence,staff.financialEvidence);
+   assert.doesNotMatch(JSON.stringify(brief),/private-mail-id|mailId|target/);
+   return geminiResponse({[staff.key]:{choice:1,opinion:"I'd spend the extra 12,000 on guaranteed revenue."}});
+  }});
+ assert.deepEqual(out,[]);
+});

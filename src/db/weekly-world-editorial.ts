@@ -3,6 +3,8 @@ import {withSqlClient} from "./postgres.js";
 import {EditorialClaimLost,type EditorialDispatchFence} from "./editorial-dispatch-fence.js";
 import type {TransactionPool} from "./transaction.js";
 import {requestGroqEditorial} from "./groq-ai-director.js";
+import {requestOpenAiIncentiveEditorial} from "./openai-incentive-editorial.js";
+import type {OpenAiIncentive} from "../domain/openai-incentive-policy.js";
 import {requestOpenAiEditorialPreview} from "./openai-editorial-preview.js";
 import {estimatedGroqTokens,groqResponseUsage} from "../domain/ai-director.js";
 import {weeklyEditorialAnchors,weeklyEditorialMessages,weeklyEditorialResponseFormat,validateWeeklyEditorialDetailed,weeklyRatingsStory,type WeeklyStory,type WeeklyStoryCopy} from "../domain/weekly-world-editorial.js";
@@ -20,9 +22,9 @@ export function serializeWeeklyInspection(value:unknown):string|null{
 }
 type Scope={worldId:string;year:number;week:number};
 type StoryRow={story_key:string;desk:"OFFICIAL"|"DIRT";certainty:"CONFIRMED"|"SPECULATION";promotion_id:string;promotion_name:string;title:string;summary:string;source_kind:string;show_id:string|null;show_name:string|null;priority:number};
-export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Scope,key:string,transport:typeof fetch=fetch,terraKey?:string,updateToken?:string){
+export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Scope,key:string,transport:typeof fetch=fetch,terraKey?:string,updateToken?:string,incentive?:OpenAiIncentive){
  const {worldId,year,week}=scope,params=[worldId,year,week];
- if(!worldId||worldId.length>200||!Number.isSafeInteger(year)||year<1||!Number.isSafeInteger(week)||week<1||week>52||(!key&&!terraKey))
+ if(!worldId||worldId.length>200||!Number.isSafeInteger(year)||year<1||!Number.isSafeInteger(week)||week<1||week>52||(!key&&!terraKey&&!incentive)||incentive&&!updateToken)
   throw Error("Invalid weekly public editorial scope");
  // One durable claim per completed edition, including dark weeks and AI-only shows.
  const claims=await withSqlClient(pool,db=>db.query<{world_id:string}>(`
@@ -44,7 +46,7 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
    ${lock?"FOR UPDATE OF r":""}`,[...params,updateToken]);
   return active.length===1;
  }:undefined;
- let provider="GROQ",calls=0,state="FAILED",diagnostic="ERROR",estimate=0,inputTokens=0,outputTokens=0,copy:Record<string,WeeklyStoryCopy>={};
+ let provider="GROQ",calls=0,state="FAILED",diagnostic="ERROR",estimate=0,usageKnown=false,inputTokens=0,outputTokens=0,copy:Record<string,WeeklyStoryCopy>={};
  let inspection:WeeklyInspection|null=null;
  let ratingStory:WeeklyStory|null=null;
  try{
@@ -131,13 +133,18 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
     return transport(url,init);
    };
    let response:Response|null=null;
-   if(key)try{response=await requestGroqEditorial({task:"SHORT_NEWS",key,pool,body,signal:AbortSignal.timeout(25000),
+   if(incentive&&fence){
+    provider="INCENTIVE";
+    response=await requestOpenAiIncentiveEditorial({config:incentive,pool,body,
+     signal:AbortSignal.timeout(25000),transport:measured,fence});
+   }
+   if(!incentive&&key)try{response=await requestGroqEditorial({task:"SHORT_NEWS",key,pool,body,signal:AbortSignal.timeout(25000),
     pace:true,transport:measured,fence});}catch(error){
     if(error instanceof EditorialClaimLost||calls||!terraKey)throw error;
    }
    // Keep the existing one-dispatch guarantee: Terra can support the public
    // desk only if Groq was not actually called. Both use existing budgets.
-   if(!calls&&terraKey&&(!response||!response.ok)){
+   if(!incentive&&!calls&&terraKey&&(!response||!response.ok)){
     // Dirt enhancement uses Groq's existing allowance. A paced or
     // unavailable Groq dispatch must not expand the shared Terra workload.
     if(anchors.some(anchor=>anchor.story.desk==="DIRT")){
@@ -160,11 +167,15 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
      try{
       const envelope=JSON.parse(raw);
       const usage=groqResponseUsage(envelope);
+      usageKnown=usage!==null;
       inputTokens=usage?.inputTokens??0;outputTokens=usage?.outputTokens??0;
       const reply=envelope?.choices?.[0];
       truncated=reply?.finish_reason==="length";
-      if(typeof reply?.message?.content==="string"&&reply.message.content.length<=16000){
-       const decoded=JSON.parse(reply.message.content.trim().replace(/^\s*```(?:json)?\s*|\s*```\s*$/gi,""));
+      if(truncated){diagnostic="TRUNCATED";}
+      else if(typeof reply?.message?.content==="string"&&reply.message.content.length<=16000){
+       const content=reply.message.content.trim();
+       const fenced=content.match(/^```(?:json)?[ \t]*\r?\n([\s\S]+?)\r?\n```$/i);
+       const decoded=JSON.parse(fenced?.[1]??content);
        const validated=validateWeeklyEditorialDetailed(anchors,decoded);
        copy=validated.copy;
        rejectionSummary=Object.entries({...validated.issues,...validated.fields}).sort(([a],[b])=>a.localeCompare(b))
@@ -187,11 +198,17 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
   if(error instanceof Error&&["AbortError","TimeoutError"].includes(error.name))diagnostic="TIMEOUT";
   /* Certified simulation and deterministic news remain available; no automatic retry. */
  }
+ if(calls&&!usageKnown)diagnostic+=" / USAGE_UNKNOWN";
  const saved=await withSqlClient(pool,db=>db.query(`
   UPDATE ppw_weekly_world_editorial SET state=$4,copy_json=$5::jsonb,provider_calls=$6,
    diagnostic=$7,estimated_tokens=$8,input_tokens=$9,output_tokens=$10,rating_story=$11::jsonb,inspection_json=CASE WHEN octet_length(($12::jsonb)::text)<=12000 THEN $12::jsonb END,completed_at=clock_timestamp()
-  WHERE world_id=$1 AND year=$2 AND week=$3 AND state='PENDING' RETURNING state`,
-  [...params,state,state==="READY"?JSON.stringify(copy):null,calls,provider==="TERRA"?"TERRA / "+diagnostic:diagnostic,estimate,inputTokens,outputTokens,ratingStory?JSON.stringify(ratingStory):null,serializeWeeklyInspection(inspection)]));
+  WHERE world_id=$1 AND year=$2 AND week=$3 AND state='PENDING'
+   AND ($13::text IS NULL OR EXISTS(
+    SELECT 1 FROM ppw_world_update_runs r WHERE r.world_id=$1 AND r.year=$2 AND r.week=$3
+     AND r.state='ACTIVE' AND r.public_state='PROCESSING' AND r.public_claim_token=$13
+     AND r.public_claim_until>clock_timestamp() FOR UPDATE))
+  RETURNING state`,
+  [...params,state,state==="READY"?JSON.stringify(copy):null,calls,provider!=="GROQ"?provider+" / "+diagnostic:diagnostic,estimate,inputTokens,outputTokens,ratingStory?JSON.stringify(ratingStory):null,serializeWeeklyInspection(inspection),updateToken??null]));
  return saved.length?{state,providerCalls:calls,accepted:Object.keys(copy).length}:
   {state:"SKIPPED",providerCalls:calls,accepted:0};
 }

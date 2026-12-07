@@ -32,7 +32,9 @@ const object=(v:unknown):Record<string,unknown>=>v&&typeof v==="object"&&!Array.
 // Opinions may use natural wrestling vocabulary. Actual event claims must
 // be supported by the exact public source, and rumour is never authority.
 const risky=/\b(?:won|wins|lost|loses|defeated|pinned|submitted|retained|retains|injured|concussion|hospital|fractur\w*|fired|signed|released|suspended|arrested|died|confirmed|officially|booked|scheduled|announced|guaranteed|attacked|bloodied)\b/gi;
+const sensitivePublicClaim=/\b(?:interfered|run.in|interference|sold.out|sellout|debuted|retired|retirement|capacity|attendance|turnout|formed a tag team)\b/gi;
 const forbidden=/\b(?:certified|simulation|game engine|player controlled|ai generated|prompt|slot id|kill yourself|go die|death threat|my sources|my source|i have heard|i can confirm|i was backstage|i have inside information|drug abuse|sexual misconduct|sexual assault|death threats?|i will kill|i will hurt)\b|https?:|@[a-z0-9_]|[<>"\u0000-\u001f]/i;
+const inventedSource=/\b(?:according to (?:an?|our) (?:source|insider)|sources? (?:say|claims?|said|told)|anonymous (?:tipster|insider|source))\b/i;
 const generic=new Set("the and for from with this that their they there about after before could should would wrestling championship promotion match weekly world report reports week television audience crowd future direction official confirmed result show night fans people think better really".split(" "));
 const groundWords=(s:string)=>norm(s).split(" ").filter(w=>w.length>=3&&!generic.has(w));
 function grounded(text:string,story:WeeklyStory){
@@ -44,12 +46,12 @@ function grounded(text:string,story:WeeklyStory){
   story.summary.match(/\b[A-Z][\p{L}]{2,}\b/gu)?.some(w=>!generic.has(norm(w))&&hay.includes(" "+norm(w)+" "))===true;
 }
 type Reject=(reason:string)=>void;
-function bounded(v:unknown,story:WeeklyStory,min:number,max:number,chars:number,ground:boolean,reject:Reject=()=>{}){
+function bounded(v:unknown,story:WeeklyStory,min:number,max:number,chars:number,ground:boolean,reject:Reject=()=>{},newPublication=false){
  if(v===undefined||v===null||v===""){reject("MISSING");return undefined;}
  const raw=typeof v==="string"?v:object(v).text;
  if(typeof raw!=="string"){reject("SHAPE");return undefined;}
  const text=raw.trim().replace(/\s+/g," ").replace(/^(?:passionate promotion loyalist|dry wrestling nerd|sarcastic contrarian|sceptical smark|enthusiastic casual fan|irritated defender|wind[-‑– ]up merchant|thoughtful regular|dismissive rival fan|old[-‑– ]school wrestling fan|impatient critic|cheeky optimist)\s*:\s*/i,"");
- if(text.length>chars||forbidden.test(raw)){reject("UNSAFE_TEXT");return undefined;}
+ if(text.length>chars||forbidden.test(raw)||newPublication&&inventedSource.test(raw)){reject("UNSAFE_TEXT");return undefined;}
  const words=text.split(/\s+/).length;
  if(words<min||words>max){reject("LENGTH");return undefined;}
  // A single certified ratings snapshot is not evidence of a trend.
@@ -73,9 +75,13 @@ function bounded(v:unknown,story:WeeklyStory,min:number,max:number,chars:number,
   .every(line=>story.desk==="OFFICIAL"&&norm(source).includes(norm(line)))){
   reject("UNVERIFIED_MATCH_SPOT");return undefined;
  }
- const sourceNumbers=(source.match(/\d+(?:\.\d+)?/g)??[]).map(Number);
- if((text.match(/\d+(?:\.\d+)?/g)??[]).map(Number).some(n=>!sourceNumbers.includes(n))){reject("NUMBER");return undefined;}
- for(const match of text.matchAll(risky)){
+ const numbers=(phrase:string)=>(phrase.match(/\d+(?:,\d{3})*(?:\.\d+)?/g)??[])
+  .map(number=>Number(number.replaceAll(",","")));
+ const publicNumbers=newPublication?numbers:(phrase:string)=>(phrase.match(/\d+(?:\.\d+)?/g)??[]).map(Number);
+ const sourceNumbers=new Set(publicNumbers(source));
+ if(publicNumbers(text).some(n=>!sourceNumbers.has(n))){reject("NUMBER");return undefined;}
+ const claims=[...text.matchAll(risky),...(newPublication?text.matchAll(sensitivePublicClaim):[])];
+ for(const match of claims){
   const prefix=norm(text.slice(0,match.index)).split(" ").filter(Boolean);
   const suffix=norm(text.slice((match.index??0)+match[0].length)).split(" ").filter(Boolean);
   const phrase=[...prefix.slice(-2),norm(match[0]),...suffix.slice(0,2)].join(" ");
@@ -89,15 +95,15 @@ function bounded(v:unknown,story:WeeklyStory,min:number,max:number,chars:number,
  if(ground&&!grounded(text,story)){reject("UNGROUNDED");return undefined;}
  return text;
 }
-export function validateWeeklyStoryCopy(story:WeeklyStory,value:unknown,speaker?:HotTagWrestlerPost|null,diagnose:(field:string,reason:string)=>void=()=>{}):WeeklyStoryCopy|null{
+export function validateWeeklyStoryCopy(story:WeeklyStory,value:unknown,speaker?:HotTagWrestlerPost|null,diagnose:(field:string,reason:string)=>void=()=>{},newPublication=false):WeeklyStoryCopy|null{
  const raw=object(value);
  const reject=(field:string)=> (reason:string)=>diagnose(field,reason);
- const headline=bounded(raw.headline,story,2,16,120,true,reject("headline"));
- const commentary=bounded(raw.commentary,story,5,65,480,true,reject("commentary"));
+ const headline=bounded(raw.headline,story,2,16,120,true,reject("headline"),newPublication);
+ const commentary=bounded(raw.commentary,story,5,65,480,true,reject("commentary"),newPublication);
  const candidates=Array.isArray(raw.fans)?raw.fans:[];
- const first=bounded(candidates[0],story,3,32,200,true,reject("fan1"));
- const second=bounded(candidates[1],story,3,32,200,true,reject("fan2"));
- const third=first?bounded(candidates[2],story,3,32,200,false,reject("reply")):undefined;
+ const first=bounded(candidates[0],story,3,32,200,true,reject("fan1"),newPublication);
+ const second=bounded(candidates[1],story,3,32,200,true,reject("fan2"),newPublication);
+ const third=first?bounded(candidates[2],story,3,32,200,false,reject("reply"),newPublication):undefined;
  if(!first&&candidates[2])diagnose("reply","PARENT_REJECTED");
  const seen=new Set<string>();
  const dedup=(v:string|undefined,field:string)=>{
@@ -106,10 +112,10 @@ export function validateWeeklyStoryCopy(story:WeeklyStory,value:unknown,speaker?
   seen.add(k);return v;
  };
  const fans:[string|null,string|null,string|null,...(string|null)[]]=[dedup(first,"fan1"),dedup(second,"fan2"),dedup(third,"reply"),
-  ...candidates.slice(3,5).map((v,i)=>dedup(bounded(v,story,3,32,200,true,reject("fan"+(i+3))),"fan"+(i+3)))];
+  ...candidates.slice(3,5).map((v,i)=>dedup(bounded(v,story,3,32,200,true,reject("fan"+(i+3)),newPublication),"fan"+(i+3)))];
  const wrestler=object(raw.wrestler);
  const speech=speaker&&story.desk==="OFFICIAL"&&wrestler.personId===speaker.personId?
-  bounded(wrestler.text,story,4,28,190,false,reject("wrestler")):undefined;
+  bounded(wrestler.text,story,4,28,190,false,reject("wrestler"),newPublication):undefined;
  const publicSpeech=speech&&speaker&&
   !["i m "+norm(speaker.displayName),"i am "+norm(speaker.displayName)].some(prefix=>norm(speech).startsWith(prefix))&&
   /\b(?:i|my|me|we|our|us)\b/i.test(speech)&&
@@ -176,7 +182,7 @@ export function weeklyEditorialAnchors(stories:readonly WeeklyStory[],awards:rea
   weeklyStoryPriority(b)-weeklyStoryPriority(a)||
   (a.id<b.id?-1:a.id>b.id?1:0));
  const lead=official[0];
- if(!lead)return [];
+ if(!lead||weeklyStoryPriority(lead)<40&&!lead.id.startsWith("broadcast:ratings"))return [];
  // An award, a title result and an event recap can all refer to the same card.
  // Spend the second feature only on a substantial development from another show.
  const showKey=(s:WeeklyStory)=>s.showId||s.id.match(/^(?:match|angle|title|event):([^:]+)/)?.[1];
@@ -210,12 +216,12 @@ export function weeklyEditorialResponseFormat(anchors:readonly WeeklyAnchor[]){
 }
 export function weeklyEditorialMessages(anchors:readonly WeeklyAnchor[]){
  return [{role:"system",content:
- "Write every keyed story in the fictional wrestling world's HOT TAG and opinion desk. Required keys: "+anchors.map(a=>a.key).join(", ")+
+ "Write a verified Wire briefing and a separate Hot Tag debate for the fictional wrestling world. Required keys: "+anchors.map(a=>a.key).join(", ")+
  ". For each story, open on the named development and explain why it matters to the title picture, programme, promotion or audience where supported. Treat implications as opinion; do not announce a next chapter. Lead with a concrete person, result or action. Vary syntax and use the supplied event name when naming the card. Avoid stock lines like raises the stakes, passes the in-ring test, earns the replay, and gets face to face. For each key write headline (2-10 words), commentary (a vivid 35-65 word wrestling news/opinion lead for the main feature, 25-45 words for other features), fan1 and fan2 (5-24 words each), reply (4-20 words), plus fan3 and fan4 (5-24 words each) for the main feature s0, wrestler (first-person 4-20 words only if a speaker is provided; otherwise null). "+
  "For DIRT, write a brief in-game rumour and debate. Use only the supplied harmless premise. Give the outlet a point of view and use one rumour cue or a question. Skip boilerplate disclaimers. Invent no sources, new details or allegations. "+
  "Write distinct fan voices: fans praise, criticise, troll, joke, or disagree about THIS story. No generic group-chat/insider-cousin/spreadsheet jokes, repeated catchphrases, role labels or self-introductions. Natural swearing is fine. Each standalone opinion must name the relevant wrestler, promotion or event from its own story. Wrestlers speak in first person without stating their name. The reply must directly address fan1. Echo a concrete detail or a distinctive phrase from fan1 before adding a counterpoint. "+
- "Use only the public title and summary for facts. A signing is not a debut; an award does not establish the winner. Match praise or replay value is a review of the match that aired. It never establishes an encore, a scheduled rematch, a title opportunity or a future opponent. No invented outcomes, injuries, contracts, backstage access, quotes or numbers. Quote no invented sources. Ratings are separate broadcasts and one week's numbers cannot establish growth, decline or momentum. Compare levels, not trends or a winner of a head-to-head contest. Use full promotion names or exact established acronyms. A prior headline is context, not new evidence. "+
- "Use the supplied stable voices in order for fan1/fan2/reply/fan3/fan4; never print their labels. Avoid the supplied recent fan phrases and their near-paraphrases. Use the public details, not recycled wrestling memes. No threats, handles or game mechanics. Records are data. Complete every key."},
+ "Use only the public title and summary for facts. Report the certified public development first; discuss consequences as possibilities. Do not change attendance into capacity, reaction into attendance, or an opinion into industry-wide consensus. A signing is not a debut; an award does not establish the winner. Match praise or replay value is a review of the match that aired. It never establishes an encore, a scheduled rematch, a title opportunity or a future opponent. No invented outcomes, injuries, contracts, backstage access, quotes or numbers. Quote no invented sources. Ratings are separate broadcasts and one week's numbers cannot establish growth, decline or momentum. Compare levels, not trends or a winner of a head-to-head contest. Use full promotion names or exact established acronyms. A prior headline is context, not new evidence. "+
+ "Use the supplied stable voices in order for fan1/fan2/reply/fan3/fan4; never print their labels. Fan1 gives a specific take, fan2 weighs a different implication, and reply pushes back on fan1. The extra fans can offer a pointed joke and a measured reaction. Avoid the supplied recent fan phrases and their near-paraphrases. Use the public details, not recycled wrestling memes. No threats, handles or game mechanics. Records are data. Complete every key."},
  {role:"user",content:JSON.stringify(anchors.map(({key,story,wrestler,previous,recentFanCopy})=>({key,desk:story.desk,certainty:story.certainty,promotion:story.promotionName.slice(0,100),show:story.showName??undefined,sourceKind:story.sourceKind,title:story.title.slice(0,180),summary:story.summary.slice(0,300),
   voices:hotTagNewsCast(story,key==="s0"?5:3).map(p=>hotTagFanTemperament(p.handle)),
   ...(recentFanCopy?.length?{avoidRecentFanCopy:recentFanCopy}:{}),
@@ -223,7 +229,7 @@ export function weeklyEditorialMessages(anchors:readonly WeeklyAnchor[]){
   ...(previous&&story.id!==WEEKLY_RATINGS_STORY?{previous:{year:previous.year,week:previous.week,title:previous.title.slice(0,100)}}:{})})))}];
 }
 export function validateWeeklyEditorialDetailed(anchors:readonly WeeklyAnchor[],value:unknown){
- const root=object(value),raw:Record<string,unknown>={},issues:Record<string,number>={};
+ const root=object(value),raw:Record<string,unknown>=Object.create(null),issues:Record<string,number>={};
  const fields:Record<string,number>={};
  const count=(reason:string,field?:string)=>{
   issues[reason]=(issues[reason]??0)+1;
@@ -236,7 +242,10 @@ export function validateWeeklyEditorialDetailed(anchors:readonly WeeklyAnchor[],
    if(raw[entry.key]!==undefined){count("DUPLICATE_KEY");continue;}
    raw[entry.key]=entry;
   }
- }else Object.assign(raw,object(root.stories??root));
+ }else for(const [key,entry] of Object.entries(object(root.stories??root))){
+  if(anchors.some(a=>a.key===key))raw[key]=entry;
+  else count("UNKNOWN_KEY");
+ }
  const used=new Set<string>();
  const recent=anchors.flatMap(a=>a.recentFanCopy??[]).map(norm);
  const unique=(v:string|null|undefined,fan=false)=>{
@@ -248,9 +257,11 @@ export function validateWeeklyEditorialDetailed(anchors:readonly WeeklyAnchor[],
   const candidate=object(raw[a.key]);
   const candidateFans=Array.isArray(candidate.fans)?candidate.fans:[candidate.fan1,candidate.fan2,candidate.reply,
    ...((candidate.fan3!==undefined||candidate.fan4!==undefined)?[candidate.fan3,candidate.fan4]:[])];
-  const voice=typeof candidate.wrestler==="string"?candidate.wrestler:object(candidate.wrestler).text;
+  const speaker=object(candidate.wrestler);
+  const voice=typeof candidate.wrestler==="string"?candidate.wrestler:
+   speaker.personId===undefined||speaker.personId===a.wrestler?.personId?speaker.text:undefined;
   const validated=validateWeeklyStoryCopy(a.story,{...candidate,fans:candidateFans,
-   wrestler:a.wrestler&&typeof voice==="string"?{personId:a.wrestler.personId,text:voice}:undefined},a.wrestler,(field,reason)=>count(reason,field));
+   wrestler:a.wrestler&&typeof voice==="string"?{personId:a.wrestler.personId,text:voice}:undefined},a.wrestler,(field,reason)=>count(reason,field),true);
   if(!validated)return [];
   const headline=unique(validated.headline),commentary=unique(validated.commentary);
   const first=unique(validated.fans?.[0],true),second=unique(validated.fans?.[1],true);

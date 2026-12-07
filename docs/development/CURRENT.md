@@ -1,5 +1,13 @@
 # Current PPW development state — MPR5B
 
+## 2026-12-07 — MPR5B integrated review candidate
+
+Resume the remote `multiplayer-readiness/mpr5b-living-intelligence` head. The six surfaces use the existing Results, Backstage, Staff Office and public edition entry points. [Checklist and provider inventory](MPR5B-LIVING-INTELLIGENCE.md) · [Workload comparison](living-world/CALIBRATION.md#mpr5b-intelligence-lab-implementation)
+
+The optional OpenAI routes require explicit feature and project approval. Sol 6.1 handles Results, Staff and the private Talk reply. Terra 5.6 handles the shared Wire, Dirt and Hot Tag edition. Existing provider settings and cached articles remain available. Migrations 0224 and 0225 add the grouped incentive ledger and cached Backstage voice choice. Both were rehearsed twice in disposable PostgreSQL.
+
+Local checks include typecheck, the approved-media build, 112 focused tests, 63 targeted fixture and PostgreSQL tests, matched workload checks, and signed mobile Backstage and Staff journeys. Staff sign-in timed out after the first mobile journey in a shared process. Staff passed in a fresh process. Use **Verify rebuild** and **Verify authentic original-main Genesis** on the draft PR's exact head for the hosted gate. Owner review covers physical iPhone, live provider eligibility and partner consent. No live sharing, provider activation, paid requests or production operations occurred.
+
 ## 2026-12-07 — Results evidence implementation
 Results now gives Terra and Gemini the same certified replay policy as the shared fact validator. Exact action beats can survive finalisation in order. Unknown decisive moves stay unnamed. The bounded brief carries repertoire as style context, and uncompleted angle dialogue stays out of the provider brief. The existing claim/cache version and production flags are unchanged. 102 focused Results, recovery and Gemini cases passed using fixtures. Next work covers Dialogue, Staff and the shared Wire, Dirt and Hot Tag edition.
 

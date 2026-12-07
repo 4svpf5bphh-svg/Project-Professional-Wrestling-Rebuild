@@ -36,7 +36,9 @@ export async function startWorldUpdating(tx:SqlRows,scope:Scope){
  const moved=await tx.query(`UPDATE ppw_worlds SET phase='UPDATING' WHERE world_id=$1 AND phase='OPEN' RETURNING world_id`,[scope.worldId]);
  if(moved.length!==1)throw Error("World updating could not be started");
 }
+type SelectedIncentive=ReturnType<typeof import("../domain/openai-incentive-policy.js").openAiIncentiveRoute>;
 type Dependencies={terraKey?:string;groqKey?:string;transport?:typeof fetch;gemini?:GeminiEditorialConfig;
+ resultsIncentive?:SelectedIncentive;mediaIncentive?:SelectedIncentive;
  generate?:typeof loadRingsideCommentary;publish?:typeof publishWeeklyWorldEditorial};
 /** One invocation, one provider stage. No transaction spans a provider call.
  * Claims are fenced; an expired paid attempt is never automatically repeated. */
@@ -101,7 +103,8 @@ export async function processWorldUpdate(pool:TransactionPool,requested:Scope,de
   try{
    const result=await (deps.generate??loadRingsideCommentary)(pool,{worldId:scope.worldId,
     promotionId:job.promotion_id,playerId:job.player_id,showId:job.show_id},
-    deps.terraKey,deps.transport??fetch,"OPENAI","UPDATE",token,deps.gemini);
+    deps.resultsIncentive?.selected?undefined:deps.terraKey,deps.transport??fetch,"OPENAI","UPDATE",token,
+    deps.resultsIncentive?.selected&&!deps.resultsIncentive.config?undefined:deps.gemini,deps.resultsIncentive?.config);
    if(result.status==="ready")state="READY";
   }catch{/* Official certified result remains the fallback. */}
   const saved=await withWorldTransaction(pool,async tx=>{
@@ -127,9 +130,10 @@ export async function processWorldUpdate(pool:TransactionPool,requested:Scope,de
  if(claim.kind!=="PUBLIC")throw Error("Unknown World update stage");
  const {scope,token}=claim,p=[scope.worldId,scope.year,scope.week];
  let state="FALLBACK";
- if(deps.groqKey||deps.terraKey){
+ if(deps.mediaIncentive?.selected?deps.mediaIncentive.config:deps.groqKey||deps.terraKey){
   try{
-   const result=await (deps.publish??publishWeeklyWorldEditorial)(pool,scope,deps.groqKey??"",deps.transport??fetch,deps.terraKey,token);
+   const result=await (deps.publish??publishWeeklyWorldEditorial)(pool,scope,deps.mediaIncentive?.selected?"":deps.groqKey??"",deps.transport??fetch,
+    deps.mediaIncentive?.selected?undefined:deps.terraKey,token,deps.mediaIncentive?.config);
    if(result.state==="READY"||result.state==="EMPTY")state="READY";
    else if(result.state==="SKIPPED"){
     const existing=await withSqlClient(pool,db=>db.query<{state:string}>(

@@ -1480,8 +1480,15 @@ export function mountPersonaDesk(root:HTMLElement,
   if(!view.conversations.length&&!view.history?.length&&!view.recentRequests?.length)
    chat.append(el("p","ppw-muted ppw-people-thread-empty","No messages from "+view.personName+" yet."));
   let focusedMessage:HTMLElement|undefined;
-  for(const item of view.conversations){
-   const speaker=item.personality&&selectedPersonId?{personId:selectedPersonId,name:view.personName!}:undefined;
+  for(const [index,item] of view.conversations.entries()){
+   const requestPersona=view.history?.find(version=>version.startedWeekIndex<=item.createdWeekIndex&&
+    item.createdWeekIndex<version.endedWeekIndex)?.persona;
+   const initialPersona=view.history?.some(version=>version.startedWeekIndex>item.createdWeekIndex);
+   const speaker=item.personality&&selectedPersonId?{personId:selectedPersonId,name:view.personName!,
+    character:requestPersona?.gimmickId??(initialPersona?null:view.persona?.gimmickId)}:undefined;
+   const priorConversation=view.conversations.slice(Math.max(0,index-4),index).reverse().find(prior=>
+    prior.respondedWeekIndex!==null&&prior.respondedWeekIndex<item.createdWeekIndex&&
+    (prior.decision==="TALK"||prior.settledWeekIndex!==null&&prior.settledWeekIndex<item.createdWeekIndex));
    const stamp=managementWeek(item.createdWeekIndex);
    chat.append(el("small","ppw-backstage-date",stamp),
     el("div","ppw-persona-bubble ppw-persona-in",backstageMessage(item.kind,{observedMatchShows:item.observedMatchShows,
@@ -1499,7 +1506,7 @@ export function mountPersonaDesk(root:HTMLElement,
      managementContext:item.managementContext,
      careerStage:item.careerStageAtRequest as
       "PROSPECT"|"PRIME"|"VETERAN"|"SPECIAL_ATTRACTION"|null,
-     createdWeekIndex:item.createdWeekIndex,personality:item.personality},item.conversationId,speaker)));
+     createdWeekIndex:item.createdWeekIndex,personality:item.personality,priorConversation},item.conversationId,speaker)));
    if(item.conversationId===conversationToFocus){
     focusedMessage=chat.lastElementChild as HTMLElement;
     focusedMessage.tabIndex=-1;
@@ -1531,12 +1538,12 @@ export function mountPersonaDesk(root:HTMLElement,
      item.dueWeekIndex!==null;
     chat.append(el("div","ppw-persona-bubble ppw-persona-in",settled||
      item.status==="PROMISED"?"I'll look for it on the card by "+
-     managementWeek(item.dueWeekIndex!)+".":backstageReply(item.decision,item.status,item.kind,speaker)));
+     managementWeek(item.dueWeekIndex!)+".":backstageReply(item.decision,item.status,item.kind,speaker,item.editorialTone)));
     if(settled){
      if(item.settledWeekIndex!=null)chat.append(el("small","ppw-backstage-sent-stamp",
       "Follow-up · "+managementWeek(item.settledWeekIndex)));
      chat.append(el("div","ppw-persona-bubble ppw-persona-in",
-      backstageReply(item.decision,item.status,item.kind,speaker)));
+      backstageReply(item.decision,item.status,item.kind,speaker,item.editorialTone)));
     }
     if(item.kind==="PARTNERSHIP"&&item.decision==="MEDIATE"&&
      item.followThroughWeekIndex===null)

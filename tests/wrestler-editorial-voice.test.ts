@@ -81,3 +81,21 @@ test("Contract Desk voice reflects accepted or countered terms, never an adminis
  assert.equal(contractDecisionVoice(m,{...counter,counterTerms:false}),null);
  assert.equal(contractDecisionVoice(m,{...counter,status:"PENDING"}),null);
 });
+
+test("private dialogue uses scoped promise outcomes only after they occurred",async()=>{
+ const {backstageMessage}=await import("../src/domain/backstage-conversations.js");
+ const speaker={personId:"fixture",name:"Leo Finch",character:"TECHNICAL_WIZARD"};
+ const previous={decision:"PROMISE_SEGMENT",status:"BROKEN",respondedWeekIndex:2,settledWeekIndex:4};
+ const message=(week:number,status:string)=>backstageMessage("CREATIVE",
+  {createdWeekIndex:week,priorConversation:{...previous,status}},"request",speaker);
+ assert.match(message(5,"BROKEN"),/promise fell through/);
+ assert.match(message(5,"FULFILLED"),/followed through last time/);
+ assert.doesNotMatch(message(4,"BROKEN"),/promise fell through/);
+ const discussion={decision:"TALK",status:"ANSWERED",respondedWeekIndex:2,settledWeekIndex:null};
+ assert.match(backstageMessage("CREATIVE",{createdWeekIndex:5,priorConversation:discussion},"request",speaker),/pick up/);
+ assert.doesNotMatch(backstageMessage("CREATIVE",{createdWeekIndex:5,priorConversation:discussion},"request",speaker),/promised|agreed|retir/i);
+ assert.notEqual(backstageMessage("CREATIVE",{},"request",speaker),
+  backstageMessage("CREATIVE",{},"request",{...speaker,character:"MONSTER"}));
+ assert.equal(backstageMessage("CREATIVE",{createdWeekIndex:5,priorConversation:previous},"request"),
+  backstageMessage("CREATIVE",{createdWeekIndex:5},"request"));
+});

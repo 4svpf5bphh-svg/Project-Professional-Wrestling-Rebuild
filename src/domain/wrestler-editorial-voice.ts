@@ -148,11 +148,31 @@ export function publicWrestlerVoice(personId:string,name:string,character:string
 }
 
 /** Private fictional voice only. Keep any canonical management evidence. */
-export type PrivateWrestlerSpeaker={personId:string;name:string};
+export type PrivateWrestlerSpeaker={personId:string;name:string;character?:string|null};
+export const backstageReplyTones=[
+ "I appreciate you hearing me out.",
+ "I'd rather take this one step at a time.",
+ "I want to leave the conversation with a clearer sense of where I stand."
+] as const;
+export type PrivateConversationContext={
+ decision:string|null;status:string;respondedWeekIndex:number|null;settledWeekIndex:number|null;
+};
+/** Earlier decisions use their recorded dates. Later resolutions cannot rewrite
+ * an existing request or turn a discussion into a booking promise. */
+export function privateConversationCallback(prior:PrivateConversationContext|undefined,week:number):string|null{
+ if(!prior||prior.respondedWeekIndex===null||prior.respondedWeekIndex>=week)return null;
+ if(prior.settledWeekIndex!==null&&prior.settledWeekIndex<week){
+  if(prior.status==="BROKEN")return "After the last booking promise fell through, I'd like a plan we can stick to.";
+  if(prior.status==="FULFILLED")return "You followed through last time, so I'm happy to talk this through.";
+  return null;
+ }
+ if(prior.decision==="TALK")return "I'd like to pick up where we left off.";
+ return null;
+}
 export function privateWrestlerRequest(s:PrivateWrestlerSpeaker,kind:string,canonical:string,preserve:boolean):string{
  if(preserve)return canonical;
- const key=voiceKey(s.name),tone=temperament(s.personId,s.name);
- if(kind==="CREATIVE")return profile(s.personId,s.name).solo+" Can we discuss a promo or angle?";
+ const key=voiceKey(s.name),tone=temperament(s.personId,s.name,s.character);
+ if(kind==="CREATIVE")return profile(s.personId,s.name,s.character).solo+" Can we discuss a promo or angle?";
  const lines:Record<WrestlerPersonality,readonly [string,string,string,string]>={
  LEADER:["I want to know where I stand with you. Can we talk?","I still have something to offer in the ring. Let's give the crowd a reason to care again.","We need to talk about what happens when my deal runs out.","If there's a purpose for me on the card, I'd like to hear it."],
  POLITICIAN:["I don't think the opportunities reflect what I bring to this place. Let's talk.","I'm losing the spotlight. Give me a match that puts me back in the conversation.","Before this deal expires, let's discuss what my next one is worth.","It's hard to make a case for me when I'm not on the show. Can we fix that?"],
@@ -173,10 +193,11 @@ export function privateWrestlerRequest(s:PrivateWrestlerSpeaker,kind:string,cano
  return ((Object.hasOwn(exact,key)?exact[key]:undefined)??lines[tone])[index]!;
 }
 export function privateWrestlerReply(s:PrivateWrestlerSpeaker,decision:string,status:string,canonical:string):string{
- const key=voiceKey(s.name),tone=temperament(s.personId,s.name);
+ const key=voiceKey(s.name),tone=temperament(s.personId,s.name,s.character);
  if(status==="FULFILLED"){
-  const moment=decision==="PROMISE_SEGMENT"?"that on-screen moment":"that match";
-  if(key==="undertaker")return "You kept your word. "+(decision==="PROMISE_SEGMENT"?"That moment":"That match")+" mattered.";
+  const moment=decision==="PROMISE_SEGMENT"?"that on-screen moment":
+   decision==="PROMISE_APPEARANCE"?"that appearance":"that match";
+  if(key==="undertaker")return "You kept your word. "+moment[0]!.toUpperCase()+moment.slice(1)+" mattered.";
   if(key==="mjf")return "You delivered "+moment+". Good. Credit where it's due.";
   if(key==="william regal")return "You followed through on "+moment+". Much appreciated.";
   if(tone==="VOLATILE")return "You said you'd give me "+moment+", and you did. I respect that.";

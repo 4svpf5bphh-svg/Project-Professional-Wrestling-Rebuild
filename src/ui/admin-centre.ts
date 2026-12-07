@@ -70,8 +70,8 @@ type LabData={usage:LabDay[];runs:LabRun[];scores:{
  paid?:{month:string;spent:string;reserved:string;calls:number}|null};
 type Recap={showHeadline:string;opening:string;closing:string;
  slots:{slotId:string;headline:string;recap:string}[]};
-type PromptInspection={promptVersion:string;provider:"GROQ";model:string;
- temperature:number;reasoning_effort:string;reasoning_format?:string;max_completion_tokens:number;
+type PromptInspection={promptVersion:string;provider:"GROQ"|"TERRA"|"GEMINI"|"SOL";model:string;
+ temperature?:number;wireRequest?:unknown;reasoning_effort:string;reasoning_format?:string;max_completion_tokens:number;
  response_format:unknown;messages:{role:string;content:string}[];
  facts:unknown;callMade:false;historyScope:string};
 type GenerationTrace={attempts:Array<{attempt:number;status:string;reason?:string;
@@ -86,18 +86,15 @@ function textDisclosure(title:string,body:string){
  content.setAttribute("aria-label",title);details.append(content);return details;
 }
 function renderPromptInspection(root:HTMLElement,inspection:PromptInspection){
- const request={model:inspection.model,temperature:inspection.temperature,
+ const request=inspection.wireRequest??{model:inspection.model,temperature:inspection.temperature,
   reasoning_effort:inspection.reasoning_effort,
   ...(inspection.reasoning_format?{reasoning_format:inspection.reasoning_format}:{}),
   max_completion_tokens:inspection.max_completion_tokens,
   response_format:inspection.response_format,messages:inspection.messages};
- root.replaceChildren(el("h3","","Groq Prompt Inspector"),
-  el("p","ppw-admin-small",inspection.promptVersion+" · "+inspection.model+
-   " · creativity "+inspection.temperature+" · reasoning "+inspection.reasoning_effort+
-   " · max "+inspection.max_completion_tokens+" output tokens"),
-  el("p","ppw-admin-small","Read-only first-attempt request. No provider call, usage charge or World change. "+
-   "A rejected response may receive a second prompt with an additional correction."),
-  textDisclosure("System instructions — Groq's role and writing rules",inspection.messages[0]?.content??""),
+ root.replaceChildren(el("h3","",inspection.provider==="GROQ"?"Groq Prompt Inspector":"Prompt Inspector"),
+  el("p","ppw-admin-small",inspection.promptVersion+" · "+inspection.model),
+  el("p","ppw-admin-small","First-attempt request for offline inspection."),
+  textDisclosure("System instructions",inspection.messages[0]?.content??""),
   textDisclosure("User instructions — full factual match briefing",inspection.messages[1]?.content??""),
   textDisclosure("Verified match records as structured data",JSON.stringify(inspection.facts,null,2)),
   textDisclosure("Complete request payload (excluding secret API key)",JSON.stringify(request,null,2)));
@@ -310,8 +307,10 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
    for(const run of weeklyRuns){
     const row=el("article","ppw-lab-period");
     row.append(el("strong","","Y"+run.year+" W"+run.week+" · "+run.state+" / "+run.diagnostic),
-     el("span","",run.provider_calls+" request(s) · "+run.estimated_tokens.toLocaleString("en-GB")+" estimated token ceiling · "+
-      (run.input_tokens+run.output_tokens).toLocaleString("en-GB")+" reported tokens"),
+     el("span","",(run.diagnostic==="INTERRUPTED"?"Request count unknown":run.provider_calls+" request(s)")+
+      " · "+run.estimated_tokens.toLocaleString("en-GB")+" estimated token ceiling · "+
+      (run.diagnostic==="INTERRUPTED"||run.diagnostic.includes("USAGE_UNKNOWN")?"Usage unreported":
+       (run.input_tokens+run.output_tokens).toLocaleString("en-GB")+" reported tokens")),
      el("span","",run.accepted_stories+" covered stories · "+run.fan_threads+" fan threads · "+
       run.editorials+" opinion pieces · "+run.wrestler_posts+" wrestler posts"));
     if(run.inspection){
@@ -647,14 +646,17 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
       !data.providers?.groq:!data.providers?.openai);
     }
    };
-   const inspectFixture=el("button","ppw-admin-secondary","Inspect test prompt · no Groq call") as HTMLButtonElement;
+   const fixtureProvider=selectControl([
+    ["GROQ","Groq"],["TERRA","GPT‑6.1 Terra"],["GEMINI","Gemini Flash-Lite"],["SOL","GPT‑6.1 Sol"]
+   ],"GROQ");
+   const inspectFixture=el("button","ppw-admin-secondary","Inspect test prompt · offline") as HTMLButtonElement;
    inspectFixture.type="button";inspectFixture.disabled=!scenarios.length;
    const fixtureInspection=el("section","ppw-admin-preview");fixtureInspection.hidden=true;
    inspectFixture.onclick=async()=>{
     inspectFixture.disabled=true;
     try{
      const response=await request("/api/admin-preview","POST",ctx.csrfToken,{
-      action:"INSPECT_PROMPT",benchmarkId:scenarioPick.value,
+      action:"INSPECT_PROMPT",benchmarkId:scenarioPick.value,fixtureProvider:fixtureProvider.value,
       settings:{model:benchmarkModel.value,voice:"MARTY",detail:"BALANCED",
        reasoning:benchmarkReasoningChoice,creativity:benchmarkEnergyChoice,additionalGuidance:""}
      }) as {inspection:PromptInspection};
@@ -664,6 +666,27 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
      e instanceof Error?e.message:"Could not inspect this benchmark",true);}
     finally{inspectFixture.disabled=false;}
    };
+   const fixtureComparison=el("section","ppw-admin-preview");
+   const draft=el("textarea","ppw-admin-input") as HTMLTextAreaElement;
+   draft.rows=7;draft.maxLength=20000;draft.spellcheck=false;
+   const compareFixture=el("button","ppw-admin-secondary","Validate pasted fixture response") as HTMLButtonElement;
+   compareFixture.type="button";compareFixture.disabled=!scenarios.length;
+   const comparison=el("div","ppw-admin-preview");
+   comparison.setAttribute("aria-live","polite");
+   compareFixture.onclick=async()=>{
+    compareFixture.disabled=true;
+    try{
+     const result=await request("/api/admin-preview?offlineFixture=1","POST",ctx.csrfToken,{
+      action:"EVALUATE_FIXTURE_DRAFT",benchmarkId:scenarioPick.value,provider:fixtureProvider.value,draft:draft.value
+     }) as {rawAccepted:boolean;review:Recap|null;diagnostics:TerraEditorialDiagnostics|null};
+     comparison.replaceChildren(el("p","ppw-admin-small",
+      result.rawAccepted?"Original draft passed the validator.":result.review?"The editorial desk recovered the draft.":"The validator rejected the draft."));
+     if(result.review)comparison.append(textDisclosure("Validated fixture article",JSON.stringify(result.review,null,2)));
+     if(result.diagnostics)comparison.append(textDisclosure("Editorial changes",JSON.stringify(result.diagnostics,null,2)));
+    }catch(e){message(comparison,e instanceof Error?e.message:"Fixture validation failed",true);}
+    finally{compareFixture.disabled=false;}
+   };
+   fixtureComparison.append(inputField("Synthetic fixture response",draft),compareFixture,comparison);
    if(!data.providers?.openai)benchmark.append(el("p","ppw-admin-small",
     "Terra paid comparisons are locked. The operator must configure OPENAI_API_KEY "+
     "and PPW_ALLOW_PAID_AI_PREVIEW=YES in Vercel first. No API key is entered in PPW."));
@@ -671,7 +694,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
     inputField("Benchmark provider",benchmarkProvider),
     inputField("Groq model",benchmarkModel),inputField("Reasoning effort",benchmarkReasoning),
     el("p","ppw-admin-small","Writing energy · choose one before running (does not contact Groq)"),
-    energy,inspectFixture,fixtureInspection,runBenchmark,benchmarkStatus);
+    energy,inputField("Offline provider",fixtureProvider),inspectFixture,fixtureInspection,fixtureComparison,runBenchmark,benchmarkStatus);
    if(lastBenchmarkTrace&&lastBenchmarkReview)
     renderGenerationTrace(benchmark,lastBenchmarkTrace,lastBenchmarkReview);
    const reportButton=el("button","ppw-admin-secondary","Copy AI test report") as HTMLButtonElement;

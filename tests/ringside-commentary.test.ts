@@ -959,3 +959,23 @@ test("Gemini Ringside uses Terra brief, immutable slot IDs and factual validator
  await assert.rejects(generateGeminiRingsideReview(show,config,pool,async()=>new Response(JSON.stringify({candidates:[{finishReason:"MAX_TOKENS",content:{parts:[{text:"{"}]}}]}))),
   (error:unknown)=>error instanceof RingsideGenerationError&&error.code==="OUTPUT_INCOMPLETE");
 });
+
+test("Offline Lab exports exact candidate payload and checks synthetic drafts without dispatch",async()=>{
+ const {inspectRingsideFixture,evaluateRingsideFixtureDraft}=await import("../src/db/ringside-commentary.js");
+ const {getWrestlingBenchmark,WRESTLING_BENCHMARKS}=await import("../src/domain/wrestling-ai-benchmark.js");
+ const {DEFAULT_RINGSIDE_SETTINGS}=await import("../src/domain/ringside-settings.js");
+ const {buildVerifiedRingsideFallback}=await import("../src/domain/ringside-editorial.js");
+ const sample=getWrestlingBenchmark(WRESTLING_BENCHMARKS[0]!.id)!;
+ const groq=inspectRingsideFixture(sample.show,DEFAULT_RINGSIDE_SETTINGS,"GROQ");
+ const sol=inspectRingsideFixture(sample.show,DEFAULT_RINGSIDE_SETTINGS,"SOL");
+ const gemini=inspectRingsideFixture(sample.show,DEFAULT_RINGSIDE_SETTINGS,"GEMINI");
+ assert.equal(groq.callMade,false);
+ assert.equal(sol.model,"gpt-6.1-sol");assert.equal(gemini.model,"gemini-3.5-flash-lite");
+ assert.match(JSON.stringify(sol),/"store":false/);
+ assert.match(JSON.stringify(gemini),/responseJsonSchema/);
+ const fixture=buildVerifiedRingsideFallback(sample.show);
+ const draft=JSON.stringify({...fixture,slots:Object.fromEntries(fixture.slots.map(({headline,recap},i)=>
+  ["card_"+i,{headline,recap}]))});
+ assert.ok(evaluateRingsideFixtureDraft(sample.show,"TERRA",draft).review);
+ assert.throws(()=>evaluateRingsideFixtureDraft(sample.show,"SOL","{"));
+});

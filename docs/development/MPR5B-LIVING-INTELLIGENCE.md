@@ -6,12 +6,27 @@ Owner agreed unified Terra/Groq/Gemini, no roster cuts yet. Preserve simulation 
 Initial playground research A–AB complete (28 labels, exploratory single samples across six areas). See [findings](mpr5b/intelligence-lab/FINDINGS.md) and [implementation handover](mpr5b/intelligence-lab/IMPLEMENTATION.md). Provisional Sol 6.1 Results/Staff/complex dialogue, Hydrogen low routine dialogue candidate vs Terra 5.6, Terra 5.6 Wire/Dirt/Hot Tag; secondary providers only if validated. PPW Test Sol incentive billing verified by owner; live sharing not authorised, other model billing and Gemini key/credit unverified. Raw later prompts/transcripts remain in chat; repository records scenario summary and observed evidence, not complete raw archive. Runtime validation, exact provider IDs/prices, actual single-turn latency, rumour premise variety and integrated checks outstanding. Research-only checkpoint, no runtime or production changes, paid calls, deployment or cron. Next: implement on this same branch only with owner direction, according to the handover, preserve existing game and Neon budgets.
 The original section C model preference below is historical planning, superseded for candidate evaluation by the new handover; no provider activation or checklist acceptance is implied.
 
-## Research implementation checkpoints
+## Research implementation acceptance
 
-- [x] Results replay and finalisation. Results now gives Terra and Gemini the same certified replay policy as the shared fact validator. Exact action beats can survive finalisation in order. Unknown decisive moves stay unnamed. The bounded brief carries repertoire as style context, and uncompleted angle dialogue stays out of the provider brief. The existing claim/cache version and production flags are unchanged. 102 focused Results, recovery and Gemini cases passed using fixtures. Next work covers Dialogue, Staff and the shared Wire, Dirt and Hot Tag edition.
-- [ ] Dialogue and Staff continuity and advice.
-- [ ] Wire, Dirt and Hot Tag public edition.
-- [ ] Routing safeguards, AI Lab comparisons and integrated acceptance.
+- [x] Results shares a certified-action policy from prompt to validation. Terra and Gemini can retain actual replay beats in order. Unknown decisive moves stay unnamed and uncompleted filmed dialogue stays out of the brief. Cached articles retain their existing scope and keys.
+- [x] Backstage uses historical portable character and up to four previous conversation rows. Only dated choices and settlements already recorded may change the wording. Optional Sol on an explicitly applied Talk command can choose one of three nonbinding closing lines. The engine owns the reply, refusal, promise and booking state.
+- [x] Staff consultation uses native choice schemas, existing specialist actions and deterministic Office financial evidence. Valid advice is cached under the original claim. Stale revisions or bad drafts leave the deterministic advice available.
+- [x] Wire, Dirt and Hot Tag share one public-only batch. The validator rejects unsupported attendance, interference and future-team claims. The deterministic rumour rotation uses actual public appearances for hypothetical premises. Fan reactions use the existing recurring accounts and deduplication.
+- [x] Candidate routes reserve whole requests in two atomic UTC groups, retain ambiguous usage and refuse an unknown policy or over-limit request without routing onto paid Terra. AI Lab exports exact Results fixture requests for Groq, Terra, Gemini and Sol, and imports synthetic drafts for the same local validator without dispatch or persistence.
+- [x] Local synthetic validation, repeat migrations, signed browser and matched workload checks. [Evidence](living-world/CALIBRATION.md#mpr5b-intelligence-lab-implementation)
+- [ ] Final exact-head GitHub checks and owner review. Physical iPhone and real-provider comparisons remain separate owner checks.
+
+### Dispatch inventory
+
+| Surface | Existing route | Candidate route and boundary |
+| --- | --- | --- |
+| Results and premium press | Human shows in World Updating. `gpt-6.1-terra` opt-in or configured Groq Results. Opted-in Gemini `gemini-3.5-flash-lite` fallback shares the claim. Viewer and archive load the cache. | Sol `gpt-6.1-sol`, medium. Certified show brief, keyed schema and bounded local recovery. |
+| Private dialogue and Contract Desk | Saved Backstage choices, consent, authoring and negotiation outcomes. Deterministic contract and story voice. | Sol low, on a scoped Talk command once it commits. Selects a voice ending from a short list. The brief excludes private contract terms and rival threads. |
+| Staff Office and Backstage Staff | Explicit consultation with controller/promotion/week cache and revision fence. Existing Terra or Gemini, optional separately enabled Groq backup. | Sol medium. Role-limited game facts and bounded options with local validation. |
+| Wire, Dirt and Hot Tag | One shared sealed edition. Groq `openai/gpt-oss-20b`, legacy Terra only when Groq did not dispatch. Per-show voices retain the existing Groq path. | Terra `gpt-5.6-terra`, low. Same public projection, ranked anchors, native schema and semantic validation. |
+| AI Lab | Existing mockable Groq 20B/120B and opt-in Terra 6.1 comparisons. | Synthetic Results export and validation require no service or publication. Missing later playground transcripts were reconstructed as synthetic tests. |
+
+Hydrogen remains a candidate for future dialogue evaluation after exact API ID, accounting and single-turn latency are verified. The internal incentive ceilings are configurable up to 200,000/2,000,000 tokens for the two groups. A live rollout needs external verification of the shared account allowance, current model eligibility and explicit private participant consent.
 
 ## A — Character and narrative
 - [ ] Expand shared fictional voice profiles using the 643-person identity guide, existing stable personality traits and current portable identity. Named recognisable stars first; archetypes for remaining roster. Cover backstage, Hot Tag, staff, negotiations and story reactions; don't claim real private traits or change game mechanics without separate approval. Preserve authored messages and actions. Maintain a clear boundary between tone and factual evidence.

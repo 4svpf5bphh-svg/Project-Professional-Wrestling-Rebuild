@@ -8,10 +8,12 @@ import {readWorldMail,type WorldMail} from "./backstage-world-mail.js";
 import {postShowVoiceEnabled} from "./postshow-voice-batches.js";
 import {requestGroqEditorial} from "./groq-ai-director.js";
 import {paidPreviewEnabled,requestOpenAiEditorialPreview} from "./openai-editorial-preview.js";
+import {requestOpenAiIncentiveEditorial} from "./openai-incentive-editorial.js";
+import {openAiIncentiveRoute,type OpenAiIncentive} from "../domain/openai-incentive-policy.js";
 import {requestGeminiEditorial} from "./gemini-editorial.js";
 import {geminiEditorialConfig,geminiStaffGroqBackupKey,type GeminiEditorialConfig} from "../domain/gemini-editorial-policy.js";
 import {EditorialClaimLost,type EditorialDispatchFence} from "./editorial-dispatch-fence.js";
-import {consultationMessages,validateConsultation,consultationCacheCopy,
+import {consultationMessages,consultationResponseFormat,validateConsultation,consultationCacheCopy,
  type ConsultationAnchor,type StaffConsultation} from "../domain/staff-consultation.js";
 type Scope={worldId:string;promotionId:string;playerId:string};
 type Office=Awaited<ReturnType<typeof readStaffWorkspace>>;
@@ -23,7 +25,13 @@ export function consultationAnchors(office:Office,mails:readonly WorldMail[]):Co
  const anchors:ConsultationAnchor[]=staff.map(m=>({
   key:"staff-"+m.role,role:m.role,staffName:m.staffName!,personality:m.personality!,
   specialism:m.specialism,observation:m.message.slice(0,340),nextStep:m.nextStep.slice(0,340),
-  options:m.consultationOptions,target:m.target
+  options:m.consultationOptions,target:m.target,
+  ...(office.financialAdvice&&["TALENT_MANAGER","PRODUCTION","SCOUT"].includes(m.role)?{
+   financialEvidence:{
+    weeklyCommercialIncome:office.financialAdvice.weeklyIncome,
+    weeklyCommittedCosts:office.financialAdvice.weeklyCosts,
+    operatingRoomBeforeEvents:office.financialAdvice.operatingRoom
+   }}:{})
  }));
  const debate=mails.find(m=>m.kind==="STAFF"&&m.canDisagree&&!m.disagreementResponse&&m.staffDebate);
  if(debate?.staffDebate)for(const [role,member] of [
@@ -41,17 +49,18 @@ export function consultationAnchors(office:Office,mails:readonly WorldMail[]):Co
  }
  return anchors;
 }
-type StaffProvider="GROQ"|"OPENAI"|"GEMINI";
+type StaffProvider="GROQ"|"OPENAI"|"GEMINI"|"INCENTIVE";
 /** Exactly one primary request and, only for explicitly opted-in Gemini
  * consultations, one bounded Groq backup. Reuse the same advisory validator. */
 export async function generateStaffConsultationItems(anchors:readonly ConsultationAnchor[],input:{
  provider:StaffProvider;key:string;pool:TransactionPool;transport:typeof fetch;
- gemini?:GeminiEditorialConfig;groqBackupKey?:string;fence:EditorialDispatchFence;
+ gemini?:GeminiEditorialConfig;incentive?:OpenAiIncentive;groqBackupKey?:string;fence:EditorialDispatchFence;
  now?:()=>number
 }):Promise<StaffConsultation["items"]>{
+ if(anchors.length===0||!input.key.trim())return [];
  const {pool,transport,fence}=input,now=input.now??Date.now,start=now();
  const body={temperature:0.55,reasoning_effort:"low",max_completion_tokens:900,
-  response_format:{type:"json_object"},messages:consultationMessages(anchors)};
+  response_format:consultationResponseFormat(anchors),messages:consultationMessages(anchors)};
  const groq=(key:string)=>requestGroqEditorial({task:"STAFF_ADVICE",key,pool,transport,fence,
   signal:AbortSignal.timeout(12000),body:{...body,reasoning_format:"hidden",max_completion_tokens:650}});
  async function accepted(response:Response){
@@ -66,7 +75,10 @@ export async function generateStaffConsultationItems(anchors:readonly Consultati
   }catch{return [];}
  }
  try{
-  const response=input.provider==="GEMINI"&&input.gemini?
+  const response=input.provider==="INCENTIVE"&&input.incentive?
+   await requestOpenAiIncentiveEditorial({config:input.incentive,pool,transport,fence,
+    signal:AbortSignal.timeout(20000),body}):
+   input.provider==="GEMINI"&&input.gemini?
    await requestGeminiEditorial({config:input.gemini,pool,transport,fence,
     signal:AbortSignal.timeout(20000),body}):
    input.provider==="OPENAI"?await requestOpenAiEditorialPreview({key:input.key,enabled:true,pool,transport,fence,
@@ -84,13 +96,16 @@ export async function readStaffConsultation(pool:TransactionPool,scope:Scope,
  const result=(status:StaffConsultation["status"],items:StaffConsultation["items"]=[])=>({
   status,year:office.year,week:office.week,revision:office.worldRevision,items});
  const gemini=config.gemini??geminiEditorialConfig(process.env,scope.worldId,"STAFF_CONSULTATION");
- const provider=config.provider??(config.enabled===undefined?(gemini?"GEMINI":"OPENAI"):"GROQ");
- const enabled=config.enabled??(provider==="GEMINI"?!!gemini:provider==="OPENAI"?paidPreviewEnabled(process.env)&&process.env.PPW_AI_BENCHMARK_PREVIEW!=="YES":postShowVoiceEnabled(process.env,scope.worldId));
+ const selection=config.provider===undefined&&config.enabled===undefined?
+  openAiIncentiveRoute(process.env,scope.worldId,"STAFF"):undefined;
+ const provider:StaffProvider=selection?.selected?"INCENTIVE":
+  config.provider??(config.enabled===undefined?(gemini?"GEMINI":"OPENAI"):"GROQ");
+ const enabled=config.enabled??(provider==="INCENTIVE"?!!selection?.config:provider==="GEMINI"?!!gemini:provider==="OPENAI"?paidPreviewEnabled(process.env)&&process.env.PPW_AI_BENCHMARK_PREVIEW!=="YES":postShowVoiceEnabled(process.env,scope.worldId));
  if(!office.canEdit||!enabled)return result("UNAVAILABLE");
  // Only the explicit consultation action calls this function. The existing
  // per-promotion/week claim is shared by Staff and Backstage. Routine page
  // reads and deterministic reports remain free.
- const key=config.key??(provider==="GEMINI"?gemini?.key:provider==="OPENAI"?process.env.OPENAI_API_KEY:process.env.GROQ_API_KEY);
+ const key=config.key??(provider==="INCENTIVE"?selection?.config?.key:provider==="GEMINI"?gemini?.key:provider==="OPENAI"?process.env.OPENAI_API_KEY:process.env.GROQ_API_KEY);
  if(!key||(provider==="GEMINI"&&!gemini))return result("UNAVAILABLE");
  const mail=await withSqlClient(pool,tx=>readWorldMail(tx,scope));
  const anchors=consultationAnchors(office,mail);
@@ -145,7 +160,7 @@ export async function readStaffConsultation(pool:TransactionPool,scope:Scope,
    ${lock?"FOR UPDATE OF s":""}`,params);
   return active.length===1;
  };
- const items=await generateStaffConsultationItems(anchors,{provider,key,pool,gemini,
+ const items=await generateStaffConsultationItems(anchors,{provider,key,pool,gemini,incentive:selection?.config,
   transport:config.transport??fetch,fence,
   groqBackupKey:provider==="GEMINI"?geminiStaffGroqBackupKey(process.env,scope.worldId):undefined});
  const copy=items.length?JSON.stringify(consultationCacheCopy(anchors,items)):null;

@@ -123,11 +123,11 @@ const name=(s:string)=>s.replaceAll("_"," ").toLowerCase().replace(/(^|\s)\S/g,x
 function participants(raw:unknown):string[]{
  try{return readCardParticipants(raw).map(x=>x.personId);}catch{return [];}
 }
-function storyPeople(raw:unknown):string[]{
+function storyPeople(raw:unknown,includeTargets=true):string[]{
  if(!raw||typeof raw!=="object"||Array.isArray(raw))return [];
  const x=raw as {actorIds?:unknown;targetIds?:unknown};
  const ids=[...(Array.isArray(x.actorIds)?x.actorIds:[]),
-  ...(Array.isArray(x.targetIds)?x.targetIds:[])];
+  ...(includeTargets&&Array.isArray(x.targetIds)?x.targetIds:[])];
  return [...new Set(ids.filter((id):id is string=>
   typeof id==="string"&&id.length>0&&id.length<=200))].slice(0,12);
 }
@@ -401,51 +401,41 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    "The gossip desk has no confirmed production changes.",
    "CROWD");
  }
- // A second, independently selected tabloid claim may be entirely invented.
- // Its certainty is always SPECULATION and even a named performer is only
- // identified by a verified PUBLIC appearance. Serious real-world accusations
- // (wellness failures, drugs, criminal conduct) are never invented.
- const talk=shows.slice().sort((a,b)=>a.show_id.localeCompare(b.show_id))[0];
- if(talk){
+ // The second slot is an explicitly hypothetical fan pitch. Select its
+ // show and cast from completed public appearances, then rotate the premise
+ // with the existing replay-safe show seed. Never invent an anonymous source.
+ const candidates=shows.slice().sort((a,b)=>a.show_id.localeCompare(b.show_id));
+ if(candidates.length){
+  const weekKey=candidates.map(show=>show.show_id).join(":");
   let seed=2166136261;
-  for(const ch of talk.show_id+":"+talk.promotion_id){
-   seed^=ch.charCodeAt(0);seed=Math.imul(seed,16777619);
-  }
-  const appeared=[...new Set([...angles.filter(a=>a.show_id===talk.show_id)
-   .flatMap(a=>storyPeople(a.story_json)),
-   ...bouts.filter(b=>b.show_id===talk.show_id)
-   .flatMap(b=>participants(b.payload))]
+  for(const ch of weekKey)seed=Math.imul(seed^ch.charCodeAt(0)!,16777619);
+  const talk=candidates[(seed>>>0)%candidates.length]!;
+  const appeared=[...new Set([...angles.filter(a=>a.show_id===talk.show_id&&a.authored_outcome==="HAPPENS")
+   .flatMap(a=>storyPeople(a.story_json,false)),
+   ...bouts.filter(b=>b.show_id===talk.show_id).flatMap(b=>participants(b.payload))]
    .map(id=>names.get(id)).filter((x):x is string=>!!x))].sort();
-  const lead=appeared[(seed>>>8)%Math.max(1,appeared.length)]??"one of the wrestlers";
-  const second=appeared.find(p=>p!==lead)??"another performer";
-  const event=talk.show_name,company=talk.promotion_name;
-  // The fictional tabloid is allowed to be funny. Only use publicly
-  // appearing characters; never convert invented antics into World truth.
-  const ordinary=[
-   ["Did "+lead+" pitch a completely different entrance for "+event+"?","A tipster claims the original entrance proposal involved enough props to fill a lorry. The production crew supposedly vetoed the idea before rehearsal."],
-   ["An unlikely tag team in the works at "+company+"?","One anonymous account claims "+lead+" and "+second+" have been swapping ideas for a double act. The suggested team name is apparently the main obstacle."],
-   ["Merchandise madness after "+event,"The gossip desk hears "+lead+" may have pitched a shirt featuring nothing but their own face and an enormous arrow. Apparently the mock-up drew more discussion than the card."],
-   ["A lost stipulation from "+event+"?","An unnamed tipster claims a bizarre match concept involving a trophy on a pole made it as far as the whiteboard before somebody erased it."],
-   ["Who gets the big entrance at "+company+"?","Whispers suggest "+lead+" and "+second+" have been lobbying for the same spectacular entrance setup. Apparently there is only room for one giant prop."],
-   ["Did "+lead+" demand a new dressing room?","A source claims the request involved a velvet rope, a throne and a personalised welcome sign. The rumour mill is already trying to work out whether this is a rib."],
-   ["Is "+company+" planning a surprise signing?","An anonymous tipster insists a mysterious visitor was seen near the promoter's office. The gossip desk has no reliable name and refuses to pretend it does."],
-   ["Creative pitch apparently divides the room at "+event,"One supposed insider says a proposed opening promo would have taken up most of the broadcast. Another insists it was just a joke about wrestler egos."]
-  ];
-  const rowdy=[
-   ["A locker-room concert at "+event+"?","The Grapevine hears "+lead+" may have commandeered the rehearsal microphone for an impromptu rock concert. A supposed witness claims the encore was more elaborate than the entrance."],
-   ["Wrestlers' Court over a missing catering dessert?","An anonymous account claims "+lead+" tried to convene Wrestlers' Court after a pudding vanished from the catering table. "+second+" was allegedly nominated as the defence."],
-   ["The great entrance music rib at "+event,"A tipster claims "+lead+" arrived at rehearsals to find their entrance track replaced with a jaunty ballroom tune. The culprit has supposedly not owned up."],
-   ["Is "+lead+" starting a backstage quiz league?","An unnamed source claims a discussion about wrestling history turned into an absurdly competitive quiz, complete with improvised championship belt and disputed scoring."],
-   ["A throne, a robe and a very confused production crew","The rumour mill says "+lead+" suggested being carried to the ring on a makeshift throne. Apparently the crew could not agree who would do the carrying."],
-   ["The great locker-room mascot mystery at "+company,"Whispers claim somebody left a giant inflatable mascot in "+lead+"'s dressing area, complete with its own tiny title belt. The alleged prankster remains a mystery."],
-   ["Did "+lead+" issue a challenge to the catering team?","A tipster claims a debate over the best sandwich ended with a mock contract signing and a trophy made from a paper plate."],
-   ["An unofficial comedy championship at "+event+"?","An anonymous account says "+lead+" and "+second+" have been trading terrible impressions and awarding each other mock championship belts for the worst one."]
-  ];
-  const pool=(seed>>>0)%5<2?rowdy:ordinary;
-  const selected=pool[(seed>>>16)%pool.length]!;
-  const report=[selected[0],selected[1]+" The account has not been independently verified."] as const;
-  if(appeared.length&&(seed>>>0)%5!==0)
-   add("DIRT",talk,"wild:"+talk.show_id,report[0],report[1],"EVENT");
+  if(appeared.length&&(seed>>>0)%5!==0){
+   const lead=appeared[(seed>>>8)%appeared.length]!;
+   const second=appeared.find(person=>person!==lead);
+   const event=talk.show_name,company=talk.promotion_name;
+   const pitches=[
+    ["Could "+lead+" get an entrance without music?","A silent walk at "+company+" would give the crowd the whole soundtrack. Would the room fill it?"],
+    ["What would "+lead+" put on a shirt?","Our merchandise theory after "+event+": one enormous arrow pointing at the wearer. The pose would have to do the selling."],
+    ["Could "+lead+" switch to a one-minute interview?","What if "+company+" handed over a microphone with a visible countdown and let the pauses do the work?"],
+    ["Could "+lead+" make a mascot part of the act?","Imagine a tiny belt for an inflatable mascot at "+company+". It could have the entrance of a champion and the footwork of a traffic cone."],
+    ["Would "+lead+" make a good guest commentator?","Our theory is that one match at the desk would let "+lead+" show a different side to the crowd after "+event+"."],
+    ["What if "+lead+" chose the entrance music?","Could an awkward ballroom tune give "+company+" its funniest opening? It would take a very straight face."],
+    ["Could "+lead+" host a wrestling quiz?","The desk's fantasy booking after "+event+" is a quiz with a cardboard title and a challenge to the scoring after every round."],
+    ["Would "+lead+" take the cheap seats?","What if the first interview after "+event+" started from the back row and made the front row do the walking for once?"],
+    ...(second?[
+     ["Could "+lead+" and "+second+" work as a double act?","Our odd-couple theory for "+company+": give them one set of music and see if they can even agree how to walk out."],
+     ["Could "+lead+" and "+second+" trade entrances?","Imagine both trying to keep a straight face after swapping music and timing. The entrance ramp at "+company+" might win the argument."]
+    ]:[])
+   ];
+   const premiseSeed=Math.imul(seed^(seed>>>16),0x45d9f3b)>>>0;
+   const [headline,summary]=pitches[premiseSeed%pitches.length]!;
+   add("DIRT",talk,"wild:"+talk.show_id,headline!,"The desk's theory: "+summary!,"EVENT");
+  }
  }
  // A maximum of two fictional dirt stories, persisted with official facts
  // in the same replay-safe World Lock transaction. This is narrative colour,

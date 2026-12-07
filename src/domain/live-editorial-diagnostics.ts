@@ -6,7 +6,7 @@ const reasons=["APP_BUDGET","APP_PACING","PROVIDER_LIMIT","PROVIDER_AUTH","PROVI
  "CREDITS","SPEND_LIMIT","USAGE_LIMIT","RATE_LIMIT","AUTH","MODEL_ACCESS","INVALID_REQUEST","UNKNOWN_429",
  "OUTPUT_INCOMPLETE","FACT_VALIDATION","INVALID_OUTPUT","TIMEOUT","TRANSPORT","MISSING_KEY","INTERRUPTED","INTERNAL"] as const;
 type Reason=typeof reasons[number];
-const models=["gpt-6.1-terra","openai/gpt-oss-120b","openai/gpt-oss-20b",GEMINI_EDITORIAL_MODEL] as const;
+const models=["gpt-6.1-terra","gpt-6.1-sol","gpt-5.6-terra","openai/gpt-oss-120b","openai/gpt-oss-20b",GEMINI_EDITORIAL_MODEL] as const;
 type Model=typeof models[number];
 type Outcome="ACCEPTED"|"RECOVERED"|"FAILED"|"DEFERRED";
 export type LiveEditorialDiagnostic={model:Model;outcome:Outcome;reason:Reason|null;

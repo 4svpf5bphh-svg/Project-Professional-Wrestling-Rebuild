@@ -433,7 +433,7 @@ test("AI-only week: one shared paced public batch, ratings, both managers, repla
   assert.equal(failed.state,"FAILED");assert.equal(failed.providerCalls,1);assert.equal(calls,2);
   const diagnostics=await withWorldTransaction(db.pool,tx=>tx.query<{state:string;diagnostic:string;provider_calls:number;input_tokens:number}>(`
    SELECT state,diagnostic,provider_calls,input_tokens FROM ppw_weekly_world_editorial WHERE world_id=$1 ORDER BY week`,[world]));
-  assert.equal(diagnostics[0]?.input_tokens,900);assert.equal(diagnostics[1]?.diagnostic,"RATE_LIMITED");
+  assert.equal(diagnostics[0]?.input_tokens,900);assert.equal(diagnostics[1]?.diagnostic,"RATE_LIMITED / USAGE_UNKNOWN");
   const gate=await withWorldTransaction(db.pool,tx=>tx.query<{seconds:number}>(`
    SELECT extract(epoch from next_allowed_at-clock_timestamp())::integer AS seconds FROM ppw_groq_dispatch_gate WHERE id=1`,[]));
   assert.ok((gate[0]?.seconds??0)>120);
@@ -489,7 +489,7 @@ test("AI-only week: one shared paced public batch, ratings, both managers, repla
   assert.equal(calls,3);
   const timeout=await withWorldTransaction(db.pool,tx=>tx.query(
    "SELECT diagnostic,provider_calls FROM ppw_weekly_world_editorial WHERE world_id=$1 AND week=5",[world]));
-  assert.deepEqual(timeout,[{diagnostic:"TIMEOUT",provider_calls:1}]);
+  assert.deepEqual(timeout,[{diagnostic:"TIMEOUT / USAGE_UNKNOWN",provider_calls:1}]);
   const afterTimeout=await readWeeklyWorldEditorialRuns(db.pool,world);
   assert.equal(afterTimeout.find(run=>run.week===4)?.estimatedTerraUsd,0.00265);
   assert.equal(afterTimeout[0]?.inspection?.model,"openai/gpt-oss-20b");

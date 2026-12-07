@@ -13,6 +13,8 @@ import {isCareerApproach} from "../domain/career-project.js";
 import {readRenewalDelegation} from "../domain/delegated-renewal.js";
 import {PROGRAMME_PAYOFFS} from "../domain/programme-finales.js";
 import type {WorldApiContext} from "../api/world-service.js";
+import {enrichBackstageDialogue} from "../db/backstage-dialogue-editorial.js";
+import {openAiIncentiveRoute} from "../domain/openai-incentive-policy.js";
 import {readStaffConsultation} from "../db/staff-consultation.js";
 import {BACKSTAGE_LABELS,type BackstageDecision}
  from "../domain/backstage-conversations.js";
@@ -530,9 +532,17 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   // second API-only allowlist that can silently block a new wrestler reply.
   if(typeof p.decision!=="string"||!Object.hasOwn(BACKSTAGE_LABELS,p.decision))
    throw new Error("Invalid Backstage decision");
-  return backstageDecisionAsActor(context,{worldId,promotionId,requestId,
-   expectedRevision,conversationId:id("conversationId"),
-   decision:p.decision as BackstageDecision});
+  const conversationId=id("conversationId");
+  const result=await backstageDecisionAsActor(context,{worldId,promotionId,requestId,
+   expectedRevision,conversationId,decision:p.decision as BackstageDecision});
+  if(result.status==="APPLIED"&&result.result.decision==="TALK"){
+   const routing=openAiIncentiveRoute(process.env,worldId,"DIALOGUE");
+   if(routing.config)try{
+    await enrichBackstageDialogue(context.pool,{worldId,promotionId,conversationId,
+     playerId:context.actor.playerId,revision:result.revision},routing.config);
+   }catch{/* The recorded wrestler reply remains available. */}
+  }
+  return result;
  }
  if(method==="requestPersona")return requestPersonaAsActor(context,{
   worldId,promotionId,requestId,expectedRevision,

@@ -6,8 +6,9 @@ import {publishedShowSql} from "../db/published-show-sql.js";
 import {postgresPool} from "../db/postgres.js";
 import {requireIsolatedPreviewHost} from "../domain/preview-host-isolation.js";
 import {manualPlaytestEnabled,aiBenchmarkPreviewOperatorEnabled} from "../domain/manual-playtest-permission.js";
-import {loadRingsideCommentary,generateGroqReview,inspectRingsidePrompt,
+import {loadRingsideCommentary,generateGroqReview,inspectRingsidePrompt,inspectRingsideFixture,evaluateRingsideFixtureDraft,type FixtureEditorialProvider,
  RingsideGenerationError,type RingsideGenerationTrace} from "../db/ringside-commentary.js";
+import {openAiIncentiveRoute} from "../domain/openai-incentive-policy.js";
 import {paidPreviewEnabled,OPENAI_PREVIEW_MODEL,liveRingsideProvider} from "../db/openai-editorial-preview.js";
 import {RINGSIDE_PROMPT_VERSION} from "../domain/ringside-editorial.js";
 import {groqResponseUsage} from "../domain/ai-director.js";
@@ -93,11 +94,11 @@ function csrf(req:Request,user:PlayerSession){
  const supplied=req.headers.get("x-ppw-csrf");
  return !!supplied&&supplied===user.csrfToken;
 }
-async function limitedBody(req:Request){
+async function limitedBody(req:Request,maxBytes=4096){
  const declared=Number(req.headers.get("content-length")??"0");
- if(!Number.isSafeInteger(declared)||declared>4096)return null;
+ if(!Number.isSafeInteger(declared)||declared>maxBytes)return null;
  const text=await req.text();
- if(Buffer.byteLength(text)>4096)return null;
+ if(Buffer.byteLength(text)>maxBytes)return null;
  try{const body:unknown=JSON.parse(text);
   return body&&typeof body==="object"&&!Array.isArray(body)?
    body as Record<string,unknown>:null;
@@ -271,8 +272,9 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
    }
   }
   if(!post)return json(405,{error:"Admin requires GET or POST"});
-  const body=await limitedBody(req);
-  if(!body)return json(400,{error:"Invalid admin request"});
+  const fixtureDraft=path==="/api/admin-preview"&&routeUrl.searchParams.get("offlineFixture")==="1";
+  const body=await limitedBody(req,fixtureDraft?24576:4096);
+  if(!body||fixtureDraft&&body.action!=="EVALUATE_FIXTURE_DRAFT")return json(400,{error:"Invalid admin request"});
   if(path==="/api/admin"){
    if(benchmarkOperator&&body.action!=="RATE_AI_LAB_RUN")
     return json(403,{error:"Benchmark preview permits AI quality ratings only"});
@@ -315,7 +317,8 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
    if(!allow("admin-settings:"+cfg.worldId,12,60*60_000))
     return json(429,{error:"Admin settings rate limit reached"});
    const live=liveRingsideProvider(process.env);
-   if(!live.key)return json(503,{error:"The live Ringside provider is unavailable"});
+   if(!live.key||openAiIncentiveRoute(process.env,cfg.worldId,"RESULTS").selected)
+    return json(503,{error:"The live Ringside retry provider is unavailable"});
    try{
     const rearmed=await rearmFailedRingsideReport(pool,cfg.worldId,user.playerId,body.showId);
     const {status}=await loadRingsideCommentary(pool,{worldId:cfg.worldId,
@@ -325,14 +328,29 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
    }catch(e){return json(409,{error:e instanceof Error?e.message:
     "Failed review retry was not permitted"});}
   }
+  if(path==="/api/admin-preview"&&fixtureDraft){
+   if(typeof body.benchmarkId!=="string"||typeof body.draft!=="string"||
+    !["GROQ","TERRA","GEMINI","SOL"].includes(String(body.provider))||
+    Object.keys(body).some(key=>!["action","benchmarkId","draft","provider"].includes(key)))
+    return json(400,{error:"Select a synthetic fixture and paste its response"});
+   if(!allow("admin-fixture-draft:"+user.playerId,24,60*60_000))
+    return json(429,{error:"Too many offline fixture comparisons"});
+   const fixture=getWrestlingBenchmark(body.benchmarkId);
+   if(!fixture)return json(404,{error:"Unknown wrestling fixture"});
+   try{return json(200,evaluateRingsideFixtureDraft(fixture.show,body.provider as FixtureEditorialProvider,body.draft));}
+   catch{return json(422,{error:"The draft could not be decoded as a complete fixture response"});}
+  }
   // Read-only owner inspector: derives the EXACT first Groq request from
   // certified show data or a named lab fixture. No API key, provider call,
   // token reservation, new World row, or published article mutation.
   if(path==="/api/admin-preview"&&body.action==="INSPECT_PROMPT"){
-   if(Object.keys(body).some(key=>!["action","showId","benchmarkId","settings"].includes(key))||
+   if(Object.keys(body).some(key=>!["action","showId","benchmarkId","settings","fixtureProvider"].includes(key))||
     (body.showId!==undefined&&body.benchmarkId!==undefined))
     return json(400,{error:"Choose either a completed show or a known test fixture"});
    const fixtureRequested=body.benchmarkId!==undefined;
+   const fixtureProvider=body.fixtureProvider;
+   if(fixtureProvider!==undefined&&(!fixtureRequested||!["GROQ","TERRA","GEMINI","SOL"].includes(String(fixtureProvider))))
+    return json(400,{error:"Alternate provider export requires a synthetic fixture"});
    if(fixtureRequested?(typeof body.benchmarkId!=="string"||body.benchmarkId.length>80):
     (typeof body.showId!=="string"||!body.showId||body.showId.length>200))
     return json(400,{error:"Select a completed show or a recognised wrestling scenario"});
@@ -366,7 +384,9 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
      try{memory=await readRingsideMemory(pool,scope,show);}
      catch{console.warn("Ringside inspector history unavailable; showing certified card facts");}
     }
-    return json(200,{inspection:inspectRingsidePrompt(show,effective,memory,fixtureRequested)});
+    return json(200,{inspection:fixtureProvider?
+     inspectRingsideFixture(show,effective,fixtureProvider as FixtureEditorialProvider):
+     inspectRingsidePrompt(show,effective,memory,fixtureRequested)});
    }catch(e){
     return json(422,{error:e instanceof Error?e.message:"Could not inspect this show"});
    }
@@ -587,6 +607,8 @@ export async function handlePpwHostApi(req:Request,posterStorage?:PpvPosterStora
    const scope={worldId:cfg.worldId,year:b.year as number,week:b.week as number};
    const live=liveRingsideProvider(process.env);
    const editorial=await processWorldUpdate(pool,scope,{
+    resultsIncentive:openAiIncentiveRoute(process.env,cfg.worldId,"RESULTS"),
+    mediaIncentive:openAiIncentiveRoute(process.env,cfg.worldId,"MEDIA"),
     terraKey:live.provider==="OPENAI"?live.key:undefined,
     gemini:live.provider==="OPENAI"?geminiEditorialConfig(process.env,cfg.worldId,"RESULTS_FALLBACK"):undefined,
     groqKey:postShowVoiceEnabled(process.env,cfg.worldId)?process.env.GROQ_API_KEY:undefined});

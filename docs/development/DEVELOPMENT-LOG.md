@@ -1212,3 +1212,11 @@ Owner dashboard evidence now reconciles all 11 OpenAI test requests (34,540 toke
 ### MPR5B — Certified Results replay, 2026-12-07
 
 - Resumed from remote `015a0924`, which contains the requested research checkpoint `e8a5c6d8`. Results now gives Terra and Gemini the same certified replay policy as the shared fact validator. Exact action beats can survive finalisation in order. Unknown decisive moves stay unnamed. The bounded brief carries repertoire as style context, and uncompleted angle dialogue stays out of the provider brief. The existing claim/cache version and production flags are unchanged. 102 focused Results, recovery and Gemini cases passed using fixtures. Next work covers Dialogue, Staff and the shared Wire, Dirt and Hot Tag edition. No extra SQL, writes or dispatches in this change. Matched integrated measurements remain pending.
+
+
+### MPR5B — Integrated dialogue, Staff and public media candidate, 2026-12-07
+
+- Added historical Backstage voice and dated conversation callbacks, native Staff choice schemas and deterministic Office financial context. A separate opt-in Sol Talk route chooses a cached nonbinding line after the player command. The PostgreSQL fixture verified concurrent calls dispatch once, rival history stays private, and the original non-promise outcome survives.
+- Hardened the shared Wire, Dirt and Hot Tag edition. The tabloid rotation generates hypothetical public ideas with no invented sources. Stable fan accounts, rankings and publication claims remain in use. Unknown weekly usage is identified in operator diagnostics.
+- Added atomic UTC group reservations for Sol 6.1 and Terra 5.6, and synthetic Results export/import in AI Lab. Rehearsed migrations 0224 and 0225 twice in PostgreSQL. Passed 63 targeted fixture/PG tests and 112 focused cases. Signed Backstage and Staff cases passed individually at 320, 390, 430 and 1280 px. Staff sign-in in a combined run timed out before passing in isolation.
+- [Workload evidence](living-world/CALIBRATION.md#mpr5b-intelligence-lab-implementation). Review the exact branch head after hosted verification. No provider activation, production access, live advancement, cron, merge or deployment.

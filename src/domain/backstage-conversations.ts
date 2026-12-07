@@ -1,5 +1,5 @@
 import type {WrestlerPersonality} from "./wrestler-personality.js";
-import {privateWrestlerRequest,privateWrestlerReply,type PrivateWrestlerSpeaker} from "./wrestler-editorial-voice.js";
+import {privateWrestlerRequest,privateWrestlerReply,privateConversationCallback,backstageReplyTones,type PrivateConversationContext,type PrivateWrestlerSpeaker} from "./wrestler-editorial-voice.js";
 /** Text is presentation; request, decision and certified match evidence are gameplay. */
 import {managementContractHorizon,managementWeek,type BackstageManagementContext}
  from "./backstage-management-context.js";
@@ -60,6 +60,7 @@ type BackstageMessageEvidence={
  managementContext?:BackstageManagementContext|null;
  careerStage?:"PROSPECT"|"PRIME"|"VETERAN"|"SPECIAL_ATTRACTION"|null;
  createdWeekIndex?:number|null;personality?:WrestlerPersonality;
+ priorConversation?:PrivateConversationContext;
 };
 function canonicalBackstageMessage(kind:BackstageKind,evidence?:BackstageMessageEvidence,requestId=""){
  // Pure, deterministic conversational inflection; never generate a new
@@ -441,11 +442,18 @@ export function backstageMessage(kind:BackstageKind,evidence?:BackstageMessageEv
  requestId="",speaker?:PrivateWrestlerSpeaker):string{
  const canonical=canonicalBackstageMessage(kind,evidence,requestId);
  if(!speaker)return canonical;
- return privateWrestlerRequest(speaker,kind,canonical,!!evidence?.managementContext||
+ const request=privateWrestlerRequest(speaker,kind,canonical,!!evidence?.managementContext||
   (kind==="BOOKING_OMISSION"&&!!evidence?.observedAbsentWeeks));
+ if(evidence?.createdWeekIndex==null||!["CREATIVE","MORALE","MOMENTUM","CONTRACT"].includes(kind))
+  return request;
+ const callback=privateConversationCallback(evidence.priorConversation,evidence.createdWeekIndex);
+ return callback?request+" "+callback:request;
 }
 export function backstageReply(decision:BackstageDecision,status:string,kind?:BackstageKind,
- speaker?:PrivateWrestlerSpeaker):string{
+ speaker?:PrivateWrestlerSpeaker,editorialTone?:number):string{
  const canonical=canonicalBackstageReply(decision,status,kind);
- return speaker?privateWrestlerReply(speaker,decision,status,canonical):canonical;
+ if(!speaker)return canonical;
+ const voiced=privateWrestlerReply(speaker,decision,status,canonical);
+ const closing=decision==="TALK"&&status==="ANSWERED"&&editorialTone!==undefined?backstageReplyTones[editorialTone]:undefined;
+ return closing?voiced+" "+closing:voiced;
 }

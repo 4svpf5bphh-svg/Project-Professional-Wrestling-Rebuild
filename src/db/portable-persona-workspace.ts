@@ -251,7 +251,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    planned_show_name:string|null;planned_show_year:number|null;
    planned_show_id:string|null;title_focus:PromiseBookingFocus["title"];
    planned_show_week:number|null;planned_show_status:string|null;
-   planned_slot_kind:string|null}>([
+   planned_slot_kind:string|null;editorial_reply_tone:number|null}>([
    "SELECT r.request_id,r.kind,r.related_person_id,r.status,r.decision,",
    "created_week_index,responded_week_index,due_week_index,",
    "promised_role,observed_match_shows,observed_featured_shows,",
@@ -261,7 +261,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    "rival_verified_matches,rival_professional_trust,",
    "follow_through_week_index,follow_through_kind,",
    "observed_absent_weeks,observed_losses,relevant_title,career_stage_at_request,r.personality_voice,",
-   "r.settled_week_index,r.management_context,",
+   "r.settled_week_index,r.management_context,r.editorial_reply_tone,",
    `CASE WHEN r.management_context IS NOT NULL THEN
     (SELECT live.programme_id FROM (${managementProgrammeSql("r.world_id","r.promotion_id","r.person_id","$4")}) live)
     END AS active_programme_id,`,
@@ -406,6 +406,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
     observedLosses:x.observed_losses,relevantTitle:x.relevant_title,
     careerStageAtRequest:x.career_stage_at_request,
     personality:x.personality_voice?wrestlerPersonality(wrestler.person_id):undefined,
+    ...(x.editorial_reply_tone!==null&&x.editorial_reply_tone>=0?{editorialTone:x.editorial_reply_tone}:{}),
     managementContext:x.management_context,activeProgrammeId:x.active_programme_id,settledWeekIndex:x.settled_week_index,
     promiseAvailableThrough:x.promise_available_through,partnerAvailable:x.partner_available,
     titlePromiseAvailable:x.title_promise_available,

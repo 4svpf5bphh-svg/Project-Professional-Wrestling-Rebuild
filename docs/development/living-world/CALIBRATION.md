@@ -738,3 +738,18 @@ The hosted fixture correction sequences an existing Vault read and disposable ce
 ## MPR5B Intelligence Lab implementation
 
 The certified Results replay changes operate on the existing receipt projection after settlement. They add zero reads, writes or provider dispatches. The nine-slot synthetic Terra transport fixture submitted 17,835 request bytes within the existing reservation. Matched PostgreSQL and signed verification are pending. The 52-week disposable result from research base `08dd98c` is the simulation reference.
+
+
+### Candidate workload comparison
+
+The same fixtures ran against billing checkpoint `015a0924` and the candidate on PostgreSQL 16.16. Timing varied on shared local compute. Query counts and bytes came from existing client meters.
+
+| Operation | SQL statements | SQL rows | SQL encoded bytes | Encoded response bytes |
+| --- | ---: | ---: | ---: | ---: |
+| 600-person Backstage inbox | 5 → 5 | 101 → 101 | 20,288 → 20,288 | — |
+| 600-person Contract Desk | 5 → 5 | 122 → 122 | 75,520 → 75,520 | — |
+| 643-person, six-view mobile session | 15 → 15 | 86 → 86 | 45,270 → 45,270 | — |
+| Populated certified story mail | 1 → 1 | 6 → 6 | 11,356 → 11,356 | 4,404 → 4,427 |
+| Populated public edition, two-manager fixture | 5 → 5 | 50 → 50 | 17,841 → 17,841 | 16,479 → 16,479 |
+
+The public fixture retained one mocked dispatch at 900 input and 350 output tokens. The request grew from 4,536 to 4,904 bytes. Private story mail measured zero writes and provider calls on both versions. The optional Talk enrichment reserves and writes only on an explicit eligible action. No budget thresholds changed.

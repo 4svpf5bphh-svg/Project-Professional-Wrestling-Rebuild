@@ -323,3 +323,26 @@ test("MPR5 scoped post-show updates disclosure isolates world, player and publis
  }
 });
 
+
+test("public edition ignores private-only inputs and rejects false capacity, teams and speaker IDs",()=>{
+ const story:WeeklyStory={...official,id:"match:public:main",sourceKind:"MATCH",
+  title:"Reed stands out for Crown Wrestling",
+  summary:"Hana Reed beat Eva Vale in front of 18,200 people. The crowd gave the finish a roar."};
+ const award={year:1,week:30,kind:"MATCH" as const,promotionId:"a",showId:"public",
+  slotId:"main",personIds:["reed"],peopleNames:["Hana Reed"]};
+ const canary={...story,id:"private:hidden",title:"PRIVATE CONTRACT CANARY",certainty:"SPECULATION" as const};
+ const publicAnchors=weeklyEditorialAnchors([story],[award]);
+ const mixed=weeklyEditorialAnchors([story,canary],[award],[
+  {year:1,week:31,promotionId:"a",title:"PRIVATE FUTURE REED PLANS"}]);
+ assert.deepEqual(weeklyEditorialMessages(mixed),weeklyEditorialMessages(publicAnchors));
+ assert.deepEqual(weeklyEditorialAnchors([canary]),[]);
+ const candidate={s0:{headline:"Crown Wrestling fills its 18,200 capacity",
+  commentary:"Crown Wrestling made Hana Reed's result feel like something worth talking about.",
+  fan1:"Crown Wrestling had 18 fans in the building.",
+  fan2:"Hana Reed and Eva Vale formed a tag team yesterday.",
+  wrestler:{personId:"vale",text:"I think wrestling like this gives people a reason to care."}}};
+ const {copy,issues}=validateWeeklyEditorialDetailed(publicAnchors,candidate);
+ assert.equal(Object.keys(copy[story.id]??{}).join(","),"commentary");
+ assert.equal(issues.NUMBER,1);
+ assert.equal(issues.UNVERIFIED_CLAIM,2);
+});
