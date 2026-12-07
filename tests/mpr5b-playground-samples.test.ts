@@ -94,7 +94,8 @@ test("MPR5B playground routine and complex correspondence preserves the submitte
  assert.deepEqual(routine.rejected,{});
  assert.deepEqual(complex.rejected,{});
  assert.deepEqual(routine.accepted,samples.routine);
- assert.deepEqual(complex.accepted,samples.complex);
+ assert.deepEqual(complex.accepted,{...samples.complex,
+  r3:samples.complex.r3.replace("character proposal below","character proposal")});
  assert.match(wrestlerVoiceDirection("syn-truth","R-Truth","COMEDY"),/playful/);
  assert.equal(wrestlerVoiceDirection("syn-truth","R Truth","COMEDY"),wrestlerVoiceDirection("syn-truth","R-Truth","COMEDY"));
 });

@@ -88,7 +88,7 @@ test("Weekly correspondence: zero sync RPC AI, batched Hydrogen+Sol routing, int
     ($1,$3,'CM Punk',42,64,85,30,78,'VETERAN'),
     ($1,$4,'The Undertaker',74,80,95,40,95,'VETERAN'),
     ($1,$5,'MJF',44,50,90,25,80,'PRIME'),
-    ($1,$6,'Rival Ace',70,70,75,20,85,'PRIME')`,
+    ($1,$6,'Leo Finch',70,70,75,20,85,'PRIME')`,
     [worldId,finch,punk,taker,mjf,rivalStar]);
    for(const [cid,pid,promo] of [
     ["c1-"+suffix,finch,promoA],["c2-"+suffix,punk,promoA],["c3-"+suffix,taker,promoA],
@@ -103,7 +103,7 @@ test("Weekly correspondence: zero sync RPC AI, batched Hydrogen+Sol routing, int
     ($1,$2,$3,$4,'MORALE',0,'PENDING',true,NULL),
     ($1,$5,$3,$6,'CONTRACT',0,'PENDING',true,NULL),
     ($1,$7,$3,$8,'TITLE_AMBITION',0,'PENDING',true,'CWA World Championship'),
-    ($1,$9,$10,$11,'CREATIVE',0,'PENDING',true,NULL)`,
+    ($1,$9,$10,$11,'CREATIVE',0,'PENDING',true,'Rival Ace Private Cup')`,
     [worldId,reqFinch,promoA,finch,reqPunk,punk,reqTaker,taker,reqRival,promoB,rivalStar]);
    // Prior broken promise for CM Punk in Promotion A only (must NEVER leak to Promotion B)
    await tx.query(`INSERT INTO ppw_backstage_requests(world_id,request_id,promotion_id,person_id,kind,created_week_index,responded_week_index,settled_week_index,decision,due_week_index,status,personality_voice) VALUES
@@ -134,7 +134,7 @@ test("Weekly correspondence: zero sync RPC AI, batched Hydrogen+Sol routing, int
     [worldId,promoA,showA]);
    await tx.query("INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side) VALUES($1,$2,'m1',1,82,'CLEAN','A')",
     [worldId,showA]);
-   // Week 2 new incoming messages (created_week_index = 1): MJF loss streak in Promo A (complex), Rival Ace booking omission in Promo B (routine)
+   // Week 2 new incoming messages (created_week_index = 1): MJF loss streak in Promo A (complex), the rival Leo Finch booking omission in Promo B (routine)
    await tx.query(`INSERT INTO ppw_backstage_requests(world_id,request_id,promotion_id,person_id,kind,created_week_index,status,personality_voice,observed_losses,observed_absent_weeks) VALUES
     ($1,$2,$3,$4,'LOSS_STREAK',1,'PENDING',true,3,NULL),
     ($1,$5,$6,$7,'BOOKING_OMISSION',1,'PENDING',true,NULL,3)`,
@@ -162,7 +162,9 @@ test("Weekly correspondence: zero sync RPC AI, batched Hydrogen+Sol routing, int
     assert.equal(promoSet.size,1,"Never combine two human promotions in one Hydrogen request");
     const promo=items[0]!.promotion;
     if(promo==="Global Wrestling Federation"){
-     assert.doesNotMatch(rawBody,/Chaotic Wrestling Alliance|CM Punk|The Undertaker|MJF|Leo Finch|CWA Weekly|BROKEN/);
+     assert.ok(items.every(i=>i.wrestler.name==="Leo Finch"));
+     assert.match(rawBody,/Rival Ace Private Cup/);
+     assert.doesNotMatch(rawBody,/Chaotic Wrestling Alliance|CM Punk|The Undertaker|MJF|CWA Weekly|BROKEN/);
     }else{
      assert.doesNotMatch(rawBody,/Global Wrestling Federation|Rival Ace/);
      // Verify Leo Finch's reply carries his intervening certified win at CWA Weekly
@@ -173,7 +175,7 @@ test("Weekly correspondence: zero sync RPC AI, batched Hydrogen+Sol routing, int
     const out=Object.fromEntries(items.map(i=>[i.key,
      i.mode==="INCOMING"
       ?`Sitting out 3 weeks at ${i.promotion} has been rough, and I'm ready to get back in the ring.`
-      :i.wrestler.name==="Leo Finch"
+      :promo==="Chaotic Wrestling Alliance"&&i.wrestler.name==="Leo Finch"
        ?"Coming off that win at CWA Weekly, I appreciate you hearing me out and I'm ready to build on it."
        :`I appreciate you taking the time to hear my pitch at ${i.promotion}.`
     ]));

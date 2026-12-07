@@ -61,7 +61,7 @@ export async function generateStaffConsultationItems(anchors:readonly Consultati
  const {pool,transport,fence}=input,now=input.now??Date.now,start=now();
  const body={temperature:0.55,reasoning_effort:"low",
   max_completion_tokens:input.provider==="INCENTIVE"?2200:900,
-  response_format:consultationResponseFormat(anchors),messages:consultationMessages(anchors)};
+  response_format:consultationResponseFormat(anchors),messages:consultationMessages(anchors,input.provider==="INCENTIVE")};
  const groq=(key:string)=>requestGroqEditorial({task:"STAFF_ADVICE",key,pool,transport,fence,
   signal:AbortSignal.timeout(12000),body:{...body,reasoning_format:"hidden",max_completion_tokens:650}});
  async function accepted(response:Response){
@@ -74,7 +74,7 @@ export async function generateStaffConsultationItems(anchors:readonly Consultati
    if(input.provider==="INCENTIVE"&&(!Array.isArray(choices)||choices.length!==1||message?.finish_reason!=="stop"))return [];
    if(message?.finish_reason==="length"||typeof message?.message?.content!=="string"||
     message.message.content.length>3600)return [];
-   return validateConsultation(anchors,JSON.parse(message.message.content));
+   return validateConsultation(anchors,JSON.parse(message.message.content),input.provider==="INCENTIVE");
   }catch{return [];}
  }
  try{
@@ -132,7 +132,7 @@ export async function readStaffConsultation(pool:TransactionPool,scope:Scope,
  if(existing&&existing.week_index>=week){
   if(existing.week_index!==week||existing.digest!==digest)return result("FALLBACK");
   if(existing.state==="PENDING")return result(existing.expired?"FALLBACK":"PENDING");
-  const items=validateConsultation(anchors,existing.copy_json);
+  const items=validateConsultation(anchors,existing.copy_json,true);
   return result(existing.state==="READY"&&items.length?"READY":"FALLBACK",items);
  }
  // Atomic claim, once per game week across both screens and devices.

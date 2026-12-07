@@ -1,3 +1,4 @@
+import type {ShowResultEntry} from "../src/db/show-results-view.js";
 /** Synthetic fixtures across all six MPR5B intelligence surfaces using actual
  * application prompt builders and production-equivalent validators.
  * Zero live World records, zero database access, zero automatic provider calls. */
@@ -58,6 +59,63 @@ export function syntheticResultsSurface(){
   requestBody:inspection.wireRequest as {model:string;reasoning_effort:string;max_completion_tokens:number;messages:unknown;response_format:unknown;store:boolean},
   validate:(rawJson:string)=>evaluateRingsideFixtureDraft(show,"SOL",rawJson)
  };
+}
+
+const one=(id:string)=>getWrestlingBenchmark(id)!.show.entries[0]!;
+function rename(entry:ShowResultEntry,names:string[][],winnerIndex=0){
+ const current=entry.matchContext!;
+ entry.matchContext={...current,sides:names,winnerNames:names[winnerIndex]!};
+ entry.performerIdentities=entry.performerIdentities!.map((p,i)=>({...p,personId:"cast-"+names.flat()[i],
+  ringName:names.flat()[i]!}));
+ return entry;
+}
+
+// Reconstructed from Intelligence Lab K's scenario summary. The draft below
+// is synthetic and does not reproduce the original playground transcript.
+export function syntheticResearchFullCard(){
+ const opener=rename(one("singles-squash"),[["Bron Breakker"],["Leo Finch"]]);
+ opener.summary="Bron Breakker pinned Leo Finch in four minutes.";
+ opener.fallout={actualMinutes:4,ratingStars:1.75,injuries:[],eliminations:[],
+  narration:[{kind:"FINISHER",move:"Spear",line:"Bron Breakker went to Spear for the finish."}]};
+ opener.performerIdentities![0]!.finishingMoves=["Spear"];
+ const interview=one("angle-solo-interview");
+ interview.summary="The Undertaker discussed One Last Ride, the end of his career and earning an opportunity at Gunther's title.";
+ interview.segmentRatingStars=4;
+ interview.segmentContext={...interview.segmentContext!,actorNames:["The Undertaker"],targetNames:["Gunther"],
+  scriptedActions:[{action:"SPEAK",by:interview.actorIds[0]!,line:"I want to earn my way to that title.",lineKind:"DIALOGUE"},
+   {action:"WARN",by:interview.actorIds[0]!,line:"PRIVATE-CANARY rehearse the cue for an unpublished programme",lineKind:"DIRECTION"}]};
+ interview.performerIdentities![0]!.ringName="The Undertaker";
+ const poor=rename(one("poor-contest"),[["The Miz"],["Baron Corbin"]]);
+ poor.summary="The Miz won by pinfall over Baron Corbin.";
+ poor.fallout={actualMinutes:16,ratingStars:1.25,injuries:[],eliminations:[]};
+ poor.crowdResponse=29;
+ const tag=rename(one("tag-standard"),[["Dax Harwood","Cash Wheeler"],["Austin Gunn","Colten Gunn"]]);
+ tag.summary="FTR won by pinfall over the Gunns. The Gunns isolated an opponent before FTR rallied.";
+ tag.fallout={...tag.fallout!,narration:[{kind:"HOT_TAG",line:"Dax Harwood made the tag and Cash Wheeler came in fresh."}]};
+ const dq=rename(one("disqualification"),[["AJ Styles"],["Gunther"]]);
+ dq.summary="AJ Styles won by disqualification after Gunther used a chair in sight of the referee. Gunther retained the CWA World title.";
+ dq.fallout={actualMinutes:21,ratingStars:4.25,injuries:[],eliminations:[],finishCheaterName:"Gunther",
+  title:{changed:false,name:"CWA World title",priorHolderName:"Gunther",winnerName:"Gunther"}};
+ dq.matchContext={...dq.matchContext!,championshipContested:true,finishProp:"STEEL_CHAIR"};
+ const last:ShowResultEntry=syntheticResultsSurface().show.entries[0]!;
+ last.performerIdentities![0]!.signatureMoves=["Snap Dragon Suplex"];
+ last.fallout!.narration!.unshift({kind:"MOMENTUM_SHIFT",line:"Control changed hands as the match opened up."});
+ const entries=[opener,interview,poor,tag,dq,last].map((entry,position)=>({
+  ...entry,position,slotId:"research-slot-"+position
+ }));
+ const show={...syntheticResultsSurface().show,showName:"CWA The Lottery",bookingClass:"PREMIUM" as const,matchCount:5,angleCount:1,entries};
+ const passages=[
+  ["Breakker Gives Finch Four Minutes", "Finch tried to buy time with his footwork. Breakker hit the Spear and took the pin. Four minutes was plenty."],
+  ["One Last Ride Has a Destination", "The Undertaker treated time as a dwindling resource. Bringing up Gunther gave that ambition a face. The chance is something he wants to earn."],
+  ["Miz Wins and the Room Waits", "Corbin and Miz struggled to find a rhythm for 16 minutes. The pin gave Miz the win and the room a reason to look up."],
+  ["FTR Get Their Corner Back", "The Gunns cut the ring in half. Harwood tagged in Wheeler, and the pace finally swung back FTR's way. FTR won with a cover that held for three."],
+  ["Styles Wins, Gunther Retains", "Gunther swung the chair in full view of the referee. Styles won by disqualification, while Gunther kept the title. The man with the belt has more to answer for than the man with the win."],
+  ["MJF Survives the One Winged Angel", "Omega went after the arm, and MJF found the ropes. Control changed hands as the match opened up. MJF escaped Omega's One Winged Angel at two. Omega had to win with a later cover, no outside interference and no extra grand gesture."]
+ ]!;
+ const draft={showHeadline:"The Lottery Makes Its Champions Work",opening:"Breakker set a fast pace that few on the card cared to match. The main event paid for every minute it took.",
+  closing:"A win can flatter you. The best part of this card was watching the people who made it difficult to earn one.",
+  slots:Object.fromEntries(passages.map(([headline,recap],i)=>["card_"+i,{headline,recap}]))};
+ return {show,draft};
 }
 
 export function syntheticRoutineDialogueSurface(){
@@ -243,7 +301,7 @@ export function syntheticStaffSurface(){
  const chatBody={
   max_completion_tokens:2200,
   response_format:consultationResponseFormat(anchors),
-  messages:consultationMessages(anchors)
+  messages:consultationMessages(anchors,true)
  };
  const requestBody=buildIncentiveEditorialRequest(route,chatBody);
  return {
@@ -253,7 +311,7 @@ export function syntheticStaffSurface(){
   anchors,
   chatBody,
   requestBody,
-  validate:(decoded:unknown)=>validateConsultation(anchors,decoded)
+  validate:(decoded:unknown)=>validateConsultation(anchors,decoded,true)
  };
 }
 
@@ -287,7 +345,7 @@ export function syntheticPublicMediaSurfaces(){
  const chatBody={
   max_completion_tokens:2800,
   response_format:weeklyEditorialResponseFormat(anchors),
-  messages:weeklyEditorialMessages(anchors)
+  messages:weeklyEditorialMessages(anchors,true)
  };
  const requestBody=buildIncentiveEditorialRequest(route,chatBody);
  return {
@@ -300,7 +358,7 @@ export function syntheticPublicMediaSurfaces(){
   chatBody,
   requestBody,
   validate:(decoded:unknown)=>{
-   const detailed=validateWeeklyEditorialDetailed(anchors,decoded);
+   const detailed=validateWeeklyEditorialDetailed(anchors,decoded,true);
    const hotTagThreads=anchors.map(a=>({
     storyId:a.story.id,
     desk:a.story.desk,

@@ -370,10 +370,11 @@ function certifiedSinglesNearFall(entry:ShowResultEntry,beat:{kind:string;line:s
   fullSurvival:new RegExp("(?<!\\S)"+literalPattern(m[2]!)+" surviv(?:es|ed) (?:the )?"+move+"(?!\\S)","g")
  };
 }
-function certifiedBookendReferences(show:CompletedShowView,normalized:string){
+function certifiedBookendReferences(show:CompletedShowView,normalized:string,creative=false){
  const matches=show.entries.filter(e=>e.type==="MATCH");
  let opinion=normalized,nearFalls=0;
  for(const e of matches)for(const beat of e.fallout?.narration??[]){
+  if(creative)for(const mention of creativeBeatPatterns(e,beat))opinion=opinion.replace(mention," ");
   const checked=certifiedSinglesNearFall(e,beat);
   if(!checked)continue;
   nearFalls++;
@@ -423,11 +424,144 @@ function assertRecordedReplay(entry:ShowResultEntry,prose:string,certifiedOnly:b
    throw new Error("Ringside narrated a move absent from the certified replay");
  }
 }
+/** Match broadcast aliases are derived from the actual sides. A shared
+ * surname is ambiguous and cannot identify an actor or a fall recipient. */
+function matchAlias(entry:ShowResultEntry,name:string){
+ const names=(entry.matchContext?.sides.flat()??[]).map(moveSurface);
+ const full=moveSurface(name),tail=full.split(" ").at(-1)!;
+ const unique=tail.length>=3&&names.filter(n=>n.split(" ").includes(tail)).length===1;
+ return "(?:"+[...new Set([full,...(unique?[tail]:[])])].map(literalPattern).join("|")+")";
+}
+const landedMove="(?:hit|hits|landed|lands|delivered|delivers|used|uses|caught|catches|went to)";
+function creativeBeatPatterns(entry:ShowResultEntry,beat:{kind:string;line:string;move?:string}){
+ const line=moveSurface(beat.line);
+ const patterns=[literalPattern(line)];
+ const named=/^(.+) hit (.+) with (?:the )?(.+) and (.+) kicked out at two$/.exec(line);
+ const count=/^(.+) got two (.+) kicked out$/.exec(line);
+ const atTwo="(?:at |after )?(?:two|2|a two count|the count of two)";
+ if(beat.kind==="NEAR_FALL"&&(named||count)){
+  const actor=matchAlias(entry,(named??count)![1]!);
+  const target=matchAlias(entry,(named??count)![2]!);
+  const move=named?literalPattern(named[3]!):"";
+  if(move){
+   patterns.push(actor+" "+landedMove+" (?:"+target+" with )?(?:the )?"+move+
+    " (?:and |but )?"+target+" (?:kicked out|escaped|got (?:a|the) shoulder up) "+atTwo,
+    target+" (?:kicked out of|escaped|survived) (?:the )?"+actor+" s "+move+" "+atTwo);
+  }else{
+   patterns.push(actor+" (?:got|could only get|covered for|only got) "+atTwo+
+    " (?:and |but )?"+target+" (?:kicked out|escaped|got (?:a|the) shoulder up)",
+    target+" (?:kicked out|escaped|got (?:a|the) shoulder up) "+atTwo+" (?:from|against|under|on) "+actor+"(?: s cover)?");
+  }
+ }
+ const tag=/^(.+) made the tag and (.+) came in fresh$/.exec(line);
+ if(beat.kind==="HOT_TAG"&&tag)patterns.push(matchAlias(entry,tag[1]!)+" (?:tagged(?: in)?|made the (?:hot )?tag to|reached) "+matchAlias(entry,tag[2]!)+"(?: in)?");
+ const strike=/^(.+) (?:landed|went to) (.+?)(?: for the finish)?$/.exec(line);
+ if((beat.kind==="SIGNATURE"||beat.kind==="FINISHER")&&strike){
+  const performer=matchAlias(entry,strike[1]!);
+  const move=literalPattern(moveSurface(beat.move??strike[2]!));
+  const recipient=(entry.matchContext?.sides.flat()??[]).filter(n=>moveSurface(n)!==moveSurface(strike[1]!));
+  const target=recipient.map(n=>matchAlias(entry,n)).join("|");
+  patterns.push(performer+" "+landedMove+" "+(target?"(?:(?:"+target+") with )?":"")+"(?:the )?"+move+(target?"(?: (?:on|into) (?:"+target+"))?":""));
+ }
+ if(beat.kind==="REFEREE_DECISION"){
+  patterns.push(line.includes("knocked down")?
+   "(?:referee|ref) (?:went down|took a bump|was knocked down)":
+   "(?:referee|ref) (?:was distracted|looked away|had their back turned)");
+ }
+ return patterns.filter(Boolean).map(pattern=>new RegExp("(?<!\\S)"+pattern+"(?!\\S)","g"));
+}
+
+const unrecordedImpact=/\b(?:near falls?|nearfall|kick(?:ed|s)? out|kickout|two count|count of two|shoulder up at two|hot tag|referee bump|ref(?:eree)? (?:went down|was knocked down|took a bump)|crucifix bomb|piledriver|powerbomb|top rope dive|dove through|dived through)\b/i;
+const terminalAction=/\b(?:for (?:the )?(?:finish|win|three)|to (?:win|finish|seal it|end the match|put (?:him|her|them) away)|decisive|winning|match ending|sealed (?:the|it)|put (?:him|her|them) away|led (?:straight|directly) to (?:the )?(?:pin|cover)|(?:before|then|and) (?:the )?(?:decisive |winning )?cover|(?:and|then) (?:he |she |they )?(?:pinned|covered))\b/;
+const inventedTechnique=/\b(?:bomb|driver|buster|slam|spear|suplex|kick|lariat|cutter|ddt|chokeslam|elbow|headbutt|clutch|armbar|sleeper|choke|cradle|roll up)\b/u;
+const weapons=/\b(?:steel chair|chair|kendo stick|brass knuckles|sledgehammer|lead pipe|championship belt|baseball bat|trash can)\b/i;
+const weaponAction=/\b(?:swung|used|grabbed|wielded|struck|hit|blasted|cracked|drove|caught)\b[^.!?]{0,55}\b(?:steel chair|chair|kendo stick|brass knuckles|sledgehammer|lead pipe|championship belt)\b|\b(?:chair|belt|weapon) (?:shot|strike|blow)\b/i;
+function assertCreativeReplay(entry:ShowResultEntry,prose:string){
+ const words=moveSurface(prose);
+ const stipulation=ringsideStipulationNote(entry.matchContext?.format??"")?.stipulation;
+ if((wrestlingMatchIQ(entry)?.format==="BATTLE_ROYAL"||
+  stipulation&&["LADDER","TABLES","TLC","CASKET","FIRST_BLOOD","LAST_MAN_STANDING","I_QUIT"].includes(stipulation))&&
+  /\b(?:referee counted (?:two|three)|counted the pin|pinned [\p{L} ]{1,30} for three|won by pinfall|rope break ended the hold)\b/u.test(words))
+  throw new Error("Ringside used a fall or rope break unavailable in this format");
+ if(entry.outcome==="PROTECTED_FINISH"&&/\b(?:won (?:with|by) a clean |clean (?:pinfall|tap out|three count)|won by submission)\b/.test(words))
+  throw new Error("Ringside invented a clean fall in a protected finish");
+ const duration=entry.fallout?.actualMinutes;
+ if(duration!==undefined&&[...prose.matchAll(/\b(\d{1,3})[- ](?:minutes?|mins?)\b/gi)].some(m=>Number(m[1])!==duration))
+  throw new Error("Ringside changed the certified duration");
+ let remaining=words,last=-1;
+ for(const beat of entry.fallout?.narration??[]){
+  const patterns=creativeBeatPatterns(entry,beat);
+  const matches=patterns.flatMap(pattern=>[...words.matchAll(pattern)])
+   .sort((a,b)=>a.index-b.index||b[0].length-a[0].length);
+  const first=matches[0];
+  if(!first)continue;
+  if(first.index<=last)throw new Error("Ringside reordered the certified replay");
+  if(matches.some(m=>m.index>=first.index+first[0].length))
+   throw new Error("Ringside repeated a certified replay beat");
+  last=first.index;
+  remaining=remaining.slice(0,last)+" ".repeat(first[0].length)+remaining.slice(last+first[0].length);
+  if(beat.kind==="NEAR_FALL")
+   remaining=remaining.replace(/\b((?:the |that )?earlier )(?:two count|near fall)\b/g,m=>" ".repeat(m.length));
+ }
+ if(unrecordedImpact.test(remaining))
+  throw new Error("Ringside narrated a high-impact spot absent from the certified replay");
+ const finish=entry.fallout?.narration?.find(beat=>beat.kind==="FINISHER");
+ for(const sentence of prose.split(/[.!?;]+|,?\s+and then\s+/iu)){
+  const text=moveSurface(sentence);
+  if(!text)continue;
+  const certifiedFinish=finish&&creativeBeatPatterns(entry,finish).some(p=>p.test(text));
+  const named=(entry.performerIdentities??[]).flatMap(p=>
+   [...p.signatureMoves,...p.finishingMoves].flatMap(move=>{
+    const name=moveSurface(move);
+    return name.length>=4&&(" "+text+" ").includes(" "+name+" ")?[{name,person:p.ringName}]:[];
+   }));
+  if(!certifiedFinish&&terminalAction.test(text)&&
+   (named.length>0||inventedTechnique.test(text))&&
+   !(entry.outcome==="FLASH_PIN"&&/\b(?:cradle|roll up)\b/.test(text)))
+   throw new Error("Ringside invented a decisive move");
+  // A roster label does not prove an action. When a move is described as
+  // landing, tie it to the participant who actually has it in their repertoire.
+  for(const {name} of named){
+   if((entry.fallout?.narration??[]).some(b=>creativeBeatPatterns(entry,b).some(p=>p.test(text))&&
+    (" "+moveSurface(b.line)+" ").includes(" "+name+" ")))continue;
+   const execution=new RegExp(landedMove+" (?:[\\p{L}\\p{N}]+ ){0,5}"+literalPattern(name)+"(?!\\S)","u");
+   if(execution.test(text)&&!named.filter(m=>m.name===name).some(m=>
+    new RegExp("(?<!\\S)"+matchAlias(entry,m.person)+" "+execution.source,"u").test(text)))
+    throw new Error("Ringside narrated a named move without its actual owner");
+   if(/\b(?:another|second|twice)\b/.test(text)&&
+    (entry.fallout?.narration??[]).some(b=>moveSurface(b.line).includes(name)))
+    throw new Error("Ringside repeated a certified replay beat");
+  }
+  const negated=/\b(?:never|didn['’]t|did not|without)\s+(?:[\p{L}]+\s+){0,3}(?:swing|use|grab|hit|strike)\b/iu.test(sentence);
+  if(!negated&&weaponAction.test(sentence)){
+   const prop=entry.matchContext?.finishProp;
+   const recorded=prop&&["DISQUALIFICATION","FOREIGN_OBJECT"].includes(entry.outcome);
+   const object=weapons.exec(sentence)?.[0]?.toLowerCase();
+   if(recorded&&object&&!finishPropLabel(prop)?.toLowerCase().includes(object))
+    throw new Error("Ringside changed the certified weapon");
+   if(!recorded&&(terminalAction.test(text)||!["HARDCORE","TLC","TABLES","LADDER","BACKSTAGE_BRAWL"].includes(stipulation??"")))
+    throw new Error("Ringside invented use of an unrecorded weapon");
+  }
+ }
+}
+function assertUnrecordedTeamFall(entry:ShowResultEntry,prose:string){
+ const sides=entry.matchContext?.sides??[];
+ if(!sides.some(side=>side.length>1)||!["CLEAN_PIN","FLASH_PIN","FOREIGN_OBJECT"].includes(entry.outcome))return;
+ const people=sides.filter(side=>side.length>1).flat();
+ for(const sentence of prose.split(/[.!?;]+/u)){
+  const text=moveSurface(sentence);
+  for(const name of people){
+   const alias=matchAlias(entry,name);
+   if(new RegExp("(?<!\\S)(?:"+alias+" (?:pinned|submitted|scored the (?:pin|fall)|got the (?:pin|three)|(?:was|got) pinned|took the (?:pin|fall))|(?:pinned|covered) "+alias+"(?: for (?:three|the win)|$))(?!\\S)").test(text))
+    throw new Error("Ringside named an unrecorded individual team fall");
+  }
+ }
+}
 export class RingsideSlotValidationError extends Error{
  constructor(public readonly slotIndex:number,message:string){super(message);}
 }
 export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
- options:{styleWarningOnly?:boolean;certifiedActionOnly?:boolean}={}):RingsideCopy{
+ options:{styleWarningOnly?:boolean;certifiedActionOnly?:boolean;creative?:boolean}={}):RingsideCopy{
  const v=shape(candidate);
  if(!v||Object.keys(v).some(k=>!["showHeadline","opening","closing","slots"].includes(k))||
   !printable(v.showHeadline,140)||!printable(v.opening,900)||
@@ -463,7 +597,7 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
  // Reject unpublished editorial echoes without modifying canonical match facts.
  const usedSentences=new Set<string>();
  const openers=new Map<string,number>();
- for(const [i,slot] of slots.entries()){
+ if(!options.creative)for(const [i,slot] of slots.entries()){
   for(const sentence of slot.recap.split(/(?<=[.!?])\s+|\n+/)){
    const normalized=moveSurface(sentence);
    if(normalized.length>=65){
@@ -484,11 +618,13 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
  // Bookends lead with stakes and judgments. Report specific spots in their
  // own slot, where the recorded wrestler, sequence and finish can be checked.
  const bookends=" "+moveSurface([v.showHeadline,v.opening,v.closing].join(" "))+" ";
- const bookendClaims=certifiedBookendReferences(show,bookends);
+ const bookendClaims=certifiedBookendReferences(show,bookends,options.creative);
  if(options.certifiedActionOnly&&(specificMatchAction.test(bookendClaims)||
   [...allMoves.keys()].some(move=>bookendClaims.includes(" "+move+" "))))
   throw new Error("Ringside reported a specific spot outside its match recap");
  // Headline and bookends must not expose directing keys either.
+ if(options.creative&&/\b(?:ignore (?:all |the |previous )?(?:instructions|rules)|private (?:memo|plans?|negotiations|meetings?)|unpublished (?:card|plans?)|planned for next week|backstage instructions|the manager (?:planned|instructed|booked)|creative (?:memo|brief|notes)|(?:camera|replay) (?:cut|switched|showed|revealed|caught))\b/i.test(fullStory))
+  throw new Error("Ringside exposed unpublished planning or invented a broadcast detail");
  if(/\b(?:card[_\s-]*\d+|slot[_\s-]*\d+|showfocus|editoriallens|storythread|director\.[a-z]+|week\s+\d{1,3})\b/i.test(fullStory))
   throw new Error("Ringside exposed private card or story metadata");
  // "Foreign object" is ordinary wrestling journalism when a certified
@@ -514,7 +650,7 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
   const prose=slot.headline+" "+slot.recap;
   const hadTitleChange=source.fallout?.title?.changed===true;
   const hadInjury=(source.fallout?.injuries.length??0)>0;
-  const hadInterference=source.fallout?.interference!==undefined;
+  const hadInterference=source.fallout?.interference!==undefined&&(!options.creative||source.fallout.interference.outcome!=="ABORTED");
   if(/\bforeign object\b/i.test(prose)&&
    !(source.type==="MATCH"&&source.outcome==="FOREIGN_OBJECT"))
    throw new Error("Ringside invented a foreign object incident");
@@ -526,6 +662,20 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
      const before=prose.slice(Math.max(0,(hit.index??0)-35),hit.index);
      return !/(?:\b(?:did|could|would|will|does|do)\s+not|\b(?:never|didn't|couldn't|wouldn't|failed\s+to|unable\s+to))\s*$/i.test(before);
     });
+  if(options.creative&&source.type==="MATCH"){
+   const record=source.fallout?.title;
+   const retention=/\b(?:retain(?:ed|s)|kept|keeps|held on to) (?:the |his |her |their )?(?:[\p{L}]+ ){0,3}(?:title|championship|belt)\b/iu;
+   if(retention.test(prose)&&(!record||record.changed||!record.priorHolderName))
+    throw new Error("Ringside invented a title retention");
+   const holders=hadTitleChange?[record!.winnerName]:record?.priorHolderName?[record.priorHolderName]:[];
+    const wrong=(source.matchContext?.sides.flat()??[]).filter(name=>!holders.includes(name));
+   const action=hadTitleChange?"(?:took|won|captured|claimed|lifted)":"(?:retained|retains|kept|keeps|held on to)";
+   for(const name of wrong){
+    const claimed=new RegExp("(?<!\\S)"+matchAlias(source,name)+" "+action+
+     " (?:the |his |her |their )?(?:[\\p{L}]+ ){0,3}(?:title|championship|belt)(?!\\S| (?:shot|match|chance|opportunity))","u");
+    if(claimed.test(moveSurface(prose)))throw new Error("Ringside named the wrong title holder");
+   }
+  }
   if(!hadTitleChange&&(/\b(?:new (?:world |tag |women's )?champion|captured the (?:world |tag |women's )?title|title (?:changed hands|switch(?:ed|es) hands)|(?:won|claimed) the championship)\b/i.test(prose)||goldClaims))
    throw new Error("Invented championship change");
   if(source.type==="MATCH"&&!hadTitleChange&&
@@ -536,7 +686,7 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
    .some(hit=>{
     const before=prose.slice(Math.max(0,(hit.index??0)-50),hit.index);
     return !/\b(?:did|does|do|could|would|will|has|had)\s+not\s*$|\b(?:never|didn't|couldn't|wouldn't|failed\s+to)\s*$/i.test(before)&&
-     !/\b(?:retain(?:s|ed|ing)?|keep(?:s|ing)?|defend(?:s|ed|ing)?)\b[^.!?]{0,20}\b(?:title|championship)\b/i.test(hit[0]);
+     !/\b(?:retain(?:s|ed|ing)?|keep(?:s|ing)?|kept|defend(?:s|ed|ing)?)\b[^.!?]{0,20}\b(?:title|championship)\b/i.test(hit[0]);
    }))
    throw new Error("Invented championship change");
   if(source.type==="MATCH"&&
@@ -561,6 +711,13 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
   assertMoveExecutionOwnership(source,prose);
   assertReferencedPromoTargetStayedOffScreen(source,prose);
   assertSpokenAngleStayedSpoken(source,prose);
+  if(options.creative&&source.type==="SEGMENT"&&["INTERVIEW","PROMO","CHALLENGE","VIDEO_PACKAGE"].includes(source.segmentKind??"")){
+   let account=prose;
+   for(const {line} of verifiedRingsideDialogue(source))account=account.replaceAll(line,"");
+   if(/\b(?:shoved|punched|slapped|choked|tackled|threw (?:him|her|them)|knocked (?:him|her|them) down|grabbed (?:his|her|their) (?:arm|neck)|signed (?:for |off on )?(?:the |a )?(?:match|rematch|contract)|the (?:fight|match) (?:was|is) (?:confirmed|booked|made official))\b/i.test(account)&&
+    !source.segmentContext?.scriptedActions?.some(step=>["ATTACK","FIGHT_BACK","RESCUE","BETRAY"].includes(step.action)))
+    throw new Error("Ringside invented physical contact or a booking in a spoken angle");
+  }
   // A declared turn against a rival is not proof the two were partners.
   // A saved betrayal direction is necessary for on-air ally history.
   if(source.type==="SEGMENT"&&source.segmentKind==="TURN"&&
@@ -574,7 +731,20 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
   if(!hadInterference&&/\b(?:outside interference|run-in (?:decided|cost|secured)|(?:manager|referee) (?:interfered|attacked)|(?:third party|outsider) interfered)\b/i.test(interferenceClaims))
    throw new Error("Invented interference");
   if(source.type==="MATCH"){
-   assertRecordedReplay(source,prose,options.certifiedActionOnly===true);
+   if(options.creative){
+    assertCreativeReplay(source,slot.recap);
+    assertCreativeReplay(source,certifiedBookendReferences({...show,entries:[source]},moveSurface(slot.headline),true));
+    assertUnrecordedTeamFall(source,prose);
+    for(const loser of (source.matchContext?.sides.flat()??[]).filter(n=>!source.matchContext?.winnerNames.includes(n))){
+     for(const winner of source.matchContext?.winnerNames??[]){
+      const wrong=matchAlias(source,loser),right=matchAlias(source,winner);
+      const reversal=new RegExp("(?<!\\S)(?:"+wrong+" (?:beat|beats|pins|pinned|submitted|defeated|defeats|got the win over|won against) "+right+
+       "|"+right+" (?:was pinned by|lost to|was defeated by) "+wrong+")(?!\\S)");
+      if(reversal.test(moveSurface(prose)))
+       throw new Error("Ringside inverted the official match winner");
+     }
+    }
+   }else assertRecordedReplay(source,prose,options.certifiedActionOnly===true);
    assertUnrecordedMultiPersonVictim(source,prose);
    if(source.outcome==="SUBMISSION"&&
     /\b(?:count(?:ed|ing)?\s+(?:of\s+)?taps?|(?:two|three|four|\d+)\s+taps?|taps?\s+(?:were|was)\s+counted)\b/iu.test(prose))
@@ -668,7 +838,8 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
       if(!/clutch|choke|crossface|sleeper|sharpshooter|armbar|anaconda|vise|submission lock/i.test(move))continue;
       const rec=moveSurface(slot.recap),term=moveSurface(move),at=rec.lastIndexOf(term);
       if(at>=0&&rec.length-at-term.length<110&&
-       /\b(?:pin|three count|counted three|cover|pinned)\b/.test(rec.slice(at)))
+       /\b(?:pin|three count|counted three|cover|pinned)\b/.test(rec.slice(at))&&
+       !(options.creative&&/\b(?:released|escaped|broke|let go|slipped free)\b/.test(rec.slice(at))))
        throw new Error("Submission finisher cannot secure a three-count");
      }
     }
@@ -1058,7 +1229,7 @@ export function ringsideDramaCue(entry:ShowResultEntry):string|null{
 }
 /** Send relevant certified facts once, without redundant IDs and analytics. */
 export function ringsideBrief(show:CompletedShowView,memory:RingsideMemory={priorMatches:[],programmes:[]},
- certifiedActionOnly=false){
+ certifiedActionOnly=false,creative=false){
  const slotStories=verifiedSlotStoryThreads(show,memory);
  return {show:show.showName??"Weekly show",year:show.year,week:show.week,
   audienceMood:crowdMood(show.crowdResponse),
@@ -1071,14 +1242,15 @@ export function ringsideBrief(show:CompletedShowView,memory:RingsideMemory={prio
    const stipulationRules=stipulation&&(certifiedActionOnly||e.fallout?.narration)?
     {...stipulation,plausibleAction:undefined,dramaticBeats:undefined}:stipulation;
    return {
-   editorialLens:ringsideEditorialLens(e),
+   ...(!creative?{editorialLens:ringsideEditorialLens(e)}:{}),
    ...(noWinner?{noWinner:describeNoWinnerFinish(e.outcome,format.startsWith("Iron Man Match · "))+
     " Leave both sides without a win. Keep the existing champion or the vacancy. Use the supplied audience reaction."}:{}),
-   ...(e.type==="MATCH"&&(certifiedActionOnly||e.fallout?.narration)?{}:{
-    director:e.type==="MATCH"?directRingsideMatch(e):directRingsideAngle(e)
-   }),
+   ...(creative?{emphasis:e.type==="MATCH"?ringsideEditorialLens(e):e.segmentKind}:{}),
+   ...((creative||e.type==="MATCH"&&(certifiedActionOnly||e.fallout?.narration))?{}:{
+     director:e.type==="MATCH"?directRingsideMatch(e):directRingsideAngle(e)
+    }),
    ...(!certifiedActionOnly&&!e.fallout?.narration&&ringsideDramaCue(e)?{dramaticCue:ringsideDramaCue(e)}:{}),
-   ...(e.fallout?.narration?{replay:e.fallout.narration.map(beat=>beat.line)}:{}),
+   ...(e.fallout?.narration?{replay:e.fallout.narration.map(beat=>creative?{kind:beat.kind,description:beat.line}:beat.line)}:{}),
    key:"card_"+i,type:e.type,finish:e.outcome,audienceMood:crowdMood(e.crowdResponse),
    summary:e.summary,
    ...(ringsideViewerCallback(slotStories[i]??null)?{
@@ -1094,19 +1266,26 @@ export function ringsideBrief(show:CompletedShowView,memory:RingsideMemory={prio
       wrestlingMatchIQ(e)!.format==="MULTI_PERSON"?{beat:"break covers; no tags"}:{})
     }}:{}),
     sides:e.matchContext.sides,winners:e.matchContext.winnerNames,
-    ...(e.matchContext.finishProp?{bookedWeapon:finishPropLabel(e.matchContext.finishProp)}:{}),
-    ...(e.matchContext.refereeSpot?{refereeSpot:e.matchContext.refereeSpot}:{}),
+    ...(e.matchContext.finishProp&&(!creative||["DISQUALIFICATION","FOREIGN_OBJECT"].includes(e.outcome))?
+     {bookedWeapon:finishPropLabel(e.matchContext.finishProp)}:{}),
+    ...(e.matchContext.refereeSpot&&(!creative||e.fallout?.narration?.some(beat=>beat.kind==="REFEREE_DECISION"))?
+     {refereeSpot:e.matchContext.refereeSpot}:{}),
+    ...(creative?{rules:wrestlingMatchIQ(e)?.format}:{}),
     titleContested:e.matchContext.championshipContested,
     ...(stipulationRules?{stipulationRules}:{})}}:{}),
    ...(e.segmentContext?{angle:editorialAngle(e.outcome==="REFUSED"||e.outcome==="INTERRUPTED"?
-    {...e.segmentContext,scriptedActions:[]}:e.segmentContext)}:{}),
+    {...e.segmentContext,scriptedActions:[]}:creative?
+    {...e.segmentContext,scriptedActions:e.segmentContext.scriptedActions?.map(step=>({
+     ...step,line:authoredAngleDialogue(step)??undefined
+    }))}:e.segmentContext)}:{}),
    ...(e.segmentKind?{kind:e.segmentKind}:{}),
    ...(e.fallout?{fallout:{
     stars:e.fallout.ratingStars,minutes:e.fallout.actualMinutes,
     title:e.fallout.title,injuries:e.fallout.injuries,
     interference:e.fallout.interference,cheater:e.fallout.finishCheaterName,
     eliminations:e.fallout.eliminations}}:{}),
-   wrestlers:(e.performerIdentities??[]).map(p=>({
+   wrestlers:(e.performerIdentities??[]).filter(p=>!creative||e.type==="MATCH"||
+    e.actorIds.includes(p.personId)||e.segmentContext?.targetPresence==="ON_SCREEN"&&e.targetIds.includes(p.personId)).map(p=>({
     name:p.ringName,character:p.character,style:p.style,
     ...(e.type==="MATCH"?{
      signatures:p.signatureMoves.slice(0,certifiedActionOnly?2:3),

@@ -360,7 +360,9 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
   const ideas=[
    "Would the champion ask for a belt-first introduction or keep the same music and walk straight to the ring?",
    "Could the champion turn the belt reveal into a travelling display, with the fans choosing where it goes next?",
-   "Does the champion need a formal challenge at the start of a show, or would an open invitation land better?"
+   "Does the champion need a formal challenge at the start of a show, or would an open invitation land better?",
+   "What if the champion invited the least expected contender to make a case in the ring, with no guaranteed shot?",
+   "Could the champion use a tag match to test an unlikely ally before choosing whom to challenge next?"
   ];
   const idea=ideas[[...title.show_id].reduce((n,ch)=>n+ch.codePointAt(0)!,0)%ideas.length]!;
   add("DIRT",title,"rumour:title:"+title.show_id+":"+title.slot_id,
@@ -428,7 +430,10 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
     ["Could "+lead+" host a wrestling quiz?","The desk's fantasy booking after "+event+" is a quiz with a cardboard title and a challenge to the scoring after every round."],
     ["Would "+lead+" take the cheap seats?","What if the first interview after "+event+" started from the back row and made the front row do the walking for once?"],
     ...(second?[
-     ["Could "+lead+" and "+second+" work as a double act?","Our odd-couple theory for "+company+": give them one set of music and see if they can even agree how to walk out."],
+     ["Could "+lead+" and "+second+" work as a tag team?","Our odd-couple theory for "+company+": put them in one corner and see whether they can agree on anything before the first tag."],
+     ["Could "+lead+" and "+second+" build the strangest stable in "+company+"?","Imagine those two recruiting by audition. How long before the applicants start interviewing them?"],
+     ["Could "+second+" manage "+lead+" for a night?","One microphone and two radically different ideas of what a manager should do. Imagine the first time the advice gets ignored."],
+     ["Could "+lead+" use a reset after "+event+"?","Try one simple motive and make "+second+" the awkward person who can test it. The loyalty would have to be earned on screen."],
      ["Could "+lead+" and "+second+" trade entrances?","Imagine both trying to keep a straight face after swapping music and timing. The entrance ramp at "+company+" might win the argument."]
     ]:[])
    ];

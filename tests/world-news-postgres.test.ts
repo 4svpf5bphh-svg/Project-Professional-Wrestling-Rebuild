@@ -15,6 +15,7 @@ import {readBusinessWorkspace} from "../src/db/business-workspace.js";
 import {requestGroqEditorial} from "../src/db/groq-ai-director.js";
 import {publishWeeklyWorldEditorial,readWeeklyWorldEditorialRuns,serializeWeeklyInspection} from "../src/db/weekly-world-editorial.js";
 import {dispatchCardRpc} from "../src/web/card-rpc.js";
+import {openAiIncentiveModel} from "../src/domain/openai-incentive-policy.js";
 const url=process.env.PPW_NEON_TEST_URL;
 test("certified human and AI shows publish public awards, kept replay-safe and inaccessible to outsiders",{
  skip:!url?"No disposable PostgreSQL":false
@@ -682,3 +683,74 @@ test("MPR5 Section B: Legend arrivals respect per-player reveal boundaries and b
  }
 });
 
+
+test("sealed Terra edition dispatches the same public bytes with different private plans and correspondence",{
+ skip:!url?"No disposable PostgreSQL":false
+},async t=>{
+ const db=postgresPool(url!,4),suffix=randomUUID();
+ const worlds=["public-editorial-a-"+suffix,"public-editorial-b-"+suffix];
+ const players=["editorial-owner-a-"+suffix,"editorial-owner-b-"+suffix];
+ const publicKey="title:public-show:main";
+ const bodies:string[]=[];
+ const route={...openAiIncentiveModel("MEDIA"),key:"synthetic-terra",dailyCap:2_000_000,validThrough:Date.now()+3_600_000};
+ try{
+  for(const [index,world] of worlds.entries()){
+   const token="synthetic-lease-"+index;
+   const canary="PRIVATE-CANARY-"+index;
+   await withWorldTransaction(db.pool,async tx=>{
+    await createWorld(tx,{id:world,name:"Public editorial evidence",seed:31,rulesetVersion:"test"});
+    await addPromotion(tx,world,{id:"owner-a",name:"Chaotic Wrestling Alliance",tier:"REGIONAL"});
+    await addPromotion(tx,world,{id:"owner-b",name:"Global Wrestling Federation",tier:"REGIONAL"});
+    for(const [i,player] of players.entries()){
+     await tx.query("INSERT INTO ppw_players(player_id) VALUES($1) ON CONFLICT DO NOTHING",[player]);
+     await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[world,player]);
+     await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id,active) VALUES($1,$2,$3,true)",[world,player,i?"owner-b":"owner-a"]);
+    }
+    await tx.query("INSERT INTO ppw_people(world_id,person_id,name) VALUES($1,'same-name-a','Gunther'),($1,'same-name-b','Gunther')",[world]);
+    await tx.query(`INSERT INTO ppw_backstage_requests(world_id,request_id,promotion_id,person_id,kind,created_week_index,status,relevant_title)
+     VALUES($1,'private-mail','owner-b','same-name-b','TITLE_AMBITION',1,'PENDING',$2)`,[world,canary]);
+    await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,booking_class,show_name)
+     VALUES($1,'unpublished','owner-b',1,2,'DRAFT',5,'REGULAR',$2),($1,'public-show','owner-a',1,1,'SUBMITTED',5,'REGULAR','The Lottery')`,[world,canary]);
+    await tx.query("INSERT INTO ppw_world_news_weeks(world_id,year,week) VALUES($1,1,1)",[world]);
+    await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+     VALUES($1,'owner-a','public-show',1,1,'pub-result',87,'{}'::jsonb,repeat('a',64))`,[world]);
+    await tx.query(`INSERT INTO ppw_world_news_items(world_id,year,week,story_key,desk,certainty,promotion_id,promotion_name,show_id,title,summary,source_kind)
+      VALUES($1,1,1,$2,'OFFICIAL','CONFIRMED','owner-a','Chaotic Wrestling Alliance','public-show',
+      'The Undertaker wins the CWA World Championship at The Lottery',
+      'The Undertaker pinned Gunther in 17 minutes at The Lottery to capture the CWA World Championship.','TITLE')`,[world,publicKey]);
+    await tx.query("UPDATE ppw_worlds SET week=2,phase='UPDATING' WHERE world_id=$1",[world]);
+    await tx.query(`INSERT INTO ppw_world_update_runs(world_id,year,week,state,public_state,public_claim_token,public_claim_until)
+     VALUES($1,1,1,'ACTIVE','PROCESSING',$2,clock_timestamp()+interval '5 minutes')`,[world,token]);
+   });
+   const transport:typeof fetch=async(_url,init)=>{
+    const body=String(init?.body);
+    bodies.push(body);
+    assert.doesNotMatch(body,/PRIVATE-CANARY|same-name|unpublished|private-mail|synthetic-lease/);
+    assert.equal(JSON.parse(body).model,route.model);
+    return new Response(JSON.stringify({choices:[{finish_reason:"stop",message:{content:JSON.stringify({
+     s0:{headline:"Undertaker dethrones Gunther",commentary:"The Undertaker beat Gunther at The Lottery. That gives this title picture some room to breathe.",
+      fan1:"Gunther made every match feel urgent. Give us a rematch.",fan2:"The Undertaker has my attention.",reply:"Nah, Gunther needs time away from the belt.",
+      fan3:"The Lottery delivered.",fan4:"The Undertaker won me over.",wrestler:null}
+    })}}],usage:{prompt_tokens:900,completion_tokens:350}}),{status:200});
+   };
+   const scope={worldId:world,year:1,week:1};
+   assert.equal((await publishWeeklyWorldEditorial(db.pool,scope,"",transport,undefined,token,route)).state,"READY");
+   assert.equal((await publishWeeklyWorldEditorial(db.pool,scope,"",transport,undefined,token,route)).state,"SKIPPED");
+   await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_worlds SET phase='OPEN' WHERE world_id=$1",[world]));
+   const [owner,rival]=await Promise.all(players.map((playerId,i)=>readIndustryWorldNews(db.pool,{worldId:world,promotionId:i?"owner-b":"owner-a",playerId})));
+   assert.deepEqual(owner!.stories,rival!.stories);
+   assert.equal(owner!.stories.find(s=>s.id===publicKey)?.editorial?.headline,"Undertaker dethrones Gunther");
+  }
+  assert.equal(bodies.length,2);
+  assert.equal(bodies[0],bodies[1]);
+  t.diagnostic("Terra public wire bytes: "+Buffer.byteLength(bodies[0]!));
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const table of ["ppw_weekly_world_editorial","ppw_world_news_items","ppw_world_news_weeks","ppw_backstage_requests",
+    "ppw_completed_shows","ppw_booking_drafts","ppw_people","ppw_promotion_controls","ppw_memberships","ppw_promotions","ppw_worlds"])
+    await tx.query("DELETE FROM "+table+" WHERE world_id=ANY($1::text[])",[worlds]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id=ANY($1::text[])",[players]);
+  });
+  await db.close();
+ }
+});

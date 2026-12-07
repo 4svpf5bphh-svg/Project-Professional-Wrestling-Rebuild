@@ -779,3 +779,20 @@ Ledger accounting verified in PostgreSQL:
 - OpenAI daily incentive ledger (`SOL_ASTRA` separate from `TERRA_LUNA`): 1 Sol batch settled `1,230` tokens (`920` prompt + `310` completion incl. `160` reasoning) in `SOL_ASTRA`, `0` in `TERRA_LUNA`.
 - When dialogue routes are disabled, `processWorldUpdate` auto-settles queued `WAITING` dialogue jobs as `FALLBACK` with zero provider requests and zero extra HTTP round-trips. No synchronous AI requests run inside `backstageDecision` RPC or on screen open.
 
+
+### MPR5B Creative Intelligence Refinement
+
+Prepared `fa250f2` and candidate request builders were run offline on the same synthetic records. The six-slot research PPV is reconstructed from the findings. OpenAI figures are the existing pessimistic reservation in token units (wire bytes + 5,000 + maximum output tokens). Gemini reserves microusd using the conservative Hydrogen rate, including thinking. They are application allowance measurements, not billing receipts.
+
+| Request | Prepared → candidate wire bytes | Maximum completion tokens | Prepared → candidate reservation |
+| --- | ---: | ---: | ---: |
+| Sol Results, singles | 12,044 → 4,123 | 1,905 | 18,949 → 11,028 tokens |
+| Sol Results, six-slot PPV | 18,612 → 10,432 | 3,310 | 26,922 → 18,742 tokens |
+| Hydrogen routine, 3 items | 4,503 → 3,806 | 1,660 | 53,409 → 51,318 microusd |
+| Sol complex, 4 items | 5,328 → 4,631 | 1,980 | 12,308 → 11,611 tokens |
+| Sol Staff, 3 opinions | 4,635 → 3,857 | 2,200 | 11,835 → 11,057 tokens |
+| Terra Wire, Dirt and Hot Tag | 5,786 → 4,160 | 2,800 | 13,586 → 11,960 tokens |
+
+The public preflight estimate for the two-anchor Terra edition is 4,187 (prepared 4,729), under the existing 14,000 envelope. The actual sealed one-anchor mocked dispatch was 2,838 bytes in each of two worlds with different private plans and correspondence. The legacy shared public mock kept one dispatch and the same 5 SQL statements, 50 rows, 17,841 SQL bytes and 16,479 response bytes.
+
+The 600-person inbox remained 5 SQL statements / 101 rows / 20,303 encoded bytes. Contract Desk stayed 5 / 122 / 75,520. The 643-person six-view mobile session stayed 15 / 86 / 45,270. Signed Results stayed 5 / 9 / 3,909 SQL bytes, 3,488 HTTP bytes and zero changed rows before reveal. Two-manager private inbox and thread stayed 5 / 9 / 2,309 and 9 / 11 / 3,770 respectively with zero writes. Weekly conversation processing held at 18 statements / 15 rows / 10 writes for the promotion with one Hydrogen and four Sol entries, and 14 / 9 / 8 for the other promotion’s two Hydrogen entries. The added same-name test includes a private title canary for the second manager, raising that fixture’s SQL bytes from 2,313 to 2,332. The observed candidate route request bodies were 1,998 B Hydrogen and 4,023 B Sol for the first manager, and 2,642 B Hydrogen for the second. Request IDs can vary the ordering of equally ranked items. Provider budgets, deadlines and route selection remain at the prepared settings. PostgreSQL runs were disposable and no real provider was called.

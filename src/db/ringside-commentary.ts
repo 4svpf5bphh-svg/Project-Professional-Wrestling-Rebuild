@@ -184,7 +184,7 @@ function compactFullShowFacts(json:string):string{
  return JSON.stringify(brief);
 }
 function boundedRingsideFacts(show:CompletedShowView,memory:RingsideMemory,
- compactFullCard=false,certifiedActionOnly=false):string{
+ compactFullCard=false,certifiedActionOnly=false,creative=false):string{
  if(show.entries.length>30||show.entries.length===0)
   throw new RingsideGenerationError("INVALID_OUTPUT","Show exceeds the bounded AI review limit.");
  // Each card_N key already appears in the authenticated brief and schema.
@@ -202,12 +202,12 @@ function boundedRingsideFacts(show:CompletedShowView,memory:RingsideMemory,
  // are never passed as a free-floating story that can migrate between bouts.
  // If the request grows too large, remove optional retrospective data before
  // losing any of the settled current-show facts or paying for a Groq request.
- let facts=JSON.stringify(ringsideBrief(show,bounded,certifiedActionOnly));
+ let facts=JSON.stringify(ringsideBrief(show,bounded,certifiedActionOnly,creative));
  if(compactFullCard)facts=compactFullShowFacts(facts);
  while(facts.length>26000&&(bounded.priorMatches.length||bounded.programmes.length)){
   if(bounded.priorMatches.length)bounded.priorMatches.pop();
   else bounded.programmes.pop();
-  facts=JSON.stringify(ringsideBrief(show,bounded,certifiedActionOnly));
+  facts=JSON.stringify(ringsideBrief(show,bounded,certifiedActionOnly,creative));
   if(compactFullCard)facts=compactFullShowFacts(facts);
  }
  // On a dense PPV, keep EVERY factual card and the lead story rather
@@ -275,7 +275,7 @@ function preferGroqJsonObject(show:CompletedShowView,settings:RingsideSettings,
 }
 function ringsideRequestPayload(show:CompletedShowView,settings:RingsideSettings,
  facts:string,correction:string,benchmarkFixture:boolean,
- previewProvider:"GROQ"|"OPENAI"="GROQ",forceJsonObject=false){
+ previewProvider:"GROQ"|"OPENAI"="GROQ",forceJsonObject=false,creative=false){
  const includePress=previewProvider==="OPENAI"&&show.bookingClass==="PREMIUM";
  const schema=ringsideResponseSchema(show,includePress);
  const full120b=previewProvider==="GROQ"&&
@@ -314,7 +314,11 @@ function ringsideRequestPayload(show:CompletedShowView,settings:RingsideSettings
       {type:"json_schema",json_schema:{
        name:"ppw_ringside_review",strict:true,schema
       }},
-     messages:[{role:"system",content:writingGuide+ringsideVoiceInstruction(settings)+terraEnergy+
+     messages:[{role:"system",content:creative?
+      "You are Marty Vale, a wrestling columnist filing from ringside. Set up the card in the opening, give each slot its own rhythm, and end with a verdict worth arguing about. A squash should fly by, a poor bout can stink, and an elite match earns its noise. Use duration, crowd, style and public stakes for specific opinions. "+ringsideVoiceInstruction(settings)+terraEnergy+
+      "\nIn matches, use fleeting legal tactics such as working an arm, a counter, a rope escape or a brief comeback. Repertoire is a list of tools, not a record of their use. Attribute any named connective move to its wrestler and keep it clear of the decisive fall. Report recorded high-impact beats in order, once each, with the same people and count. End with the certified method and name a decisive move or individual team fall only if recorded. Preserve the actual cast, winner, finish, titles, interference and injuries. A protected finish alone proves neither a weapon nor a run-in. "+
+      "In filmed angles, interpret what the actual cast did and said. Use indirect speech or exact attributed dialogue. A mentioned wrestler stays off screen, and an ambition is not a booked match. Review what aired, with no backstage planning, new camera or replay claims. Return the requested article fields.":
+      writingGuide+ringsideVoiceInstruction(settings)+terraEnergy+
       "\nMATCH EVIDENCE: When replay is supplied, report specific moves, tags and near falls "+
       "with the supplied replay lines in order, each at most once. A certified singles kickout in the form of a named move and two-count may use natural phrasing while preserving who landed it, who kicked out and the count; other specific replay spots retain the supplied wording. When no decisive move is named, "+
       "describe the actual finish without supplying a move. A kickout and a later winning cover are "+
@@ -371,8 +375,8 @@ export type FixtureEditorialProvider="GROQ"|"TERRA"|"GEMINI"|"SOL";
 export function inspectRingsideFixture(show:CompletedShowView,settings:RingsideSettings,
  provider:FixtureEditorialProvider){
  if(provider==="GROQ")return inspectRingsidePrompt(show,settings,EMPTY_RINGSIDE_MEMORY,true);
- const facts=boundedRingsideFacts(show,EMPTY_RINGSIDE_MEMORY,false,true);
- const body=ringsideRequestPayload(show,settings,facts,"",true,"OPENAI");
+ const facts=boundedRingsideFacts(show,EMPTY_RINGSIDE_MEMORY,false,true,provider==="SOL");
+ const body=ringsideRequestPayload(show,settings,facts,"",true,"OPENAI",false,provider==="SOL");
  const route=openAiIncentiveModel("RESULTS");
  const model=provider==="SOL"?route.model:provider==="GEMINI"?GEMINI_EDITORIAL_MODEL:OPENAI_PREVIEW_MODEL;
  const wireRequest=provider==="GEMINI"?buildGeminiEditorialRequest(body):
@@ -386,12 +390,12 @@ export function evaluateRingsideFixtureDraft(show:CompletedShowView,provider:Fix
  const candidate=decodeEditorialResponse(decoded,show) as RingsideCopy;
  const strict=provider!=="GROQ";
  let rawAccepted=false;
- try{validateRingsideCopy(candidate,show,{styleWarningOnly:strict,certifiedActionOnly:strict});rawAccepted=true;}
+ try{validateRingsideCopy(candidate,show,{styleWarningOnly:strict,certifiedActionOnly:strict,creative:provider==="SOL"});rawAccepted=true;}
  catch{/* Let the existing editorial desk attempt its bounded recovery. */}
  try{
-  if(strict)return {rawAccepted,...finalizeTerraEditorial(candidate,show)};
+  if(strict)return {rawAccepted,...finalizeTerraEditorial(candidate,show,provider==="SOL")};
   const review=rawAccepted?validateRingsideCopy(candidate,show):
-   cleanRingsidePrivateMetadata(candidate,show)??recoverRingsideCopy(candidate,show);
+   cleanRingsidePrivateMetadata(candidate,show)??recoverRingsideCopy(candidate,show)?.review??null;
   return {rawAccepted,review,diagnostics:null};
  }catch{return {rawAccepted,review:null,diagnostics:null};}
 }
@@ -562,7 +566,7 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
  const providerOrigin=previewProvider==="OPENAI"?"OPENAI" as const:"GROQ" as const;
  const compactFullCard=previewProvider==="GROQ"&&
   settings.model==="openai/gpt-oss-120b"&&show.entries.length>=4;
- const facts=boundedRingsideFacts(show,memory,compactFullCard,previewProvider==="OPENAI");
+ const facts=boundedRingsideFacts(show,memory,compactFullCard,previewProvider==="OPENAI",!!incentive);
  // Preserve the exact same local fact and editorial validation whether
  // the provider uses JSON Schema or JSON Object Mode.
  // For full-card 120B shows, starting in JSON mode avoids the real-world
@@ -580,7 +584,7 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
    TERRA_PREVIEW_TIMEOUT_MS:18000);
   try{
    const payload=ringsideRequestPayload(show,settings,facts,correction,
-    benchmarkFixture,previewProvider,groqJsonCompatibility);
+    benchmarkFixture,previewProvider,groqJsonCompatibility,!!incentive);
    const response=incentive?
     await requestOpenAiIncentiveEditorial({config:incentive,pool:budgetPool!,transport,
      signal:controller.signal,body:payload,fence:fence!,observeUsage:telemetry?.observeUsage}):
@@ -727,7 +731,7 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
    if(trace)inspection!.attempts.push(trace);
    if(previewProvider==="OPENAI"){
     try{
-     const result=finalizeTerraEditorial(candidate,show);
+     const result=finalizeTerraEditorial(candidate,show,!!incentive);
      if(inspection){
       inspection.terraEditorial=result.diagnostics;
       inspection.slotOrigins=result.diagnostics.slots.map(({slotId,source})=>({slotId,source}));

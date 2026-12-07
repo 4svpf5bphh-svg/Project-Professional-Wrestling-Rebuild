@@ -114,7 +114,7 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
    const maxTokens=incentive?(anchors.length===1?2000:2800):(anchors.length===1?1600:2200);
    const build=()=>({model:"openai/gpt-oss-20b",temperature:0.7,reasoning_effort:"low",
     max_completion_tokens:maxTokens,
-    response_format:weeklyEditorialResponseFormat(anchors),messages:weeklyEditorialMessages(anchors)});
+    response_format:weeklyEditorialResponseFormat(anchors),messages:weeklyEditorialMessages(anchors,!!incentive)});
    let body=build();
    estimate=estimatedGroqTokens(JSON.stringify(body),body.max_completion_tokens);
    const envelopeCap=incentive?14000:7000;
@@ -187,7 +187,7 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
        const content=reply.message.content.trim();
        const fenced=content.match(/^```(?:json)?[ \t]*\r?\n([\s\S]+?)\r?\n```$/i);
        const decoded=JSON.parse(fenced?.[1]??content);
-       const validated=validateWeeklyEditorialDetailed(anchors,decoded);
+       const validated=validateWeeklyEditorialDetailed(anchors,decoded,!!incentive);
        copy=validated.copy;
        rejectionSummary=Object.entries({...validated.issues,...validated.fields}).sort(([a],[b])=>a.localeCompare(b))
         .map(([reason,n])=>reason+":"+n).join(",").slice(0,350);

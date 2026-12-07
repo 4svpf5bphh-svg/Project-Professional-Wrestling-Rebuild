@@ -186,9 +186,9 @@ test("iPhone dossier loads accurate in-person debut/return history only on deman
  await expect(contractDialog.getByRole("heading",{name:"Contract Desk",exact:true})).toBeVisible();
  const masthead=contractDialog.locator(".ppw-contract-header .ppw-legacy-art-surface");
  await expect(masthead).toBeVisible();
- const bounds=await masthead.boundingBox();
- expect(bounds).not.toBeNull();
- expect(bounds!.height).toBeLessThan(300);
+ // The desk swaps its initial portal contents when the contract read
+ // completes. Measure the settled locator and still require real bounds.
+ await expect.poll(async()=>(await masthead.boundingBox())?.height??Infinity).toBeLessThan(300);
  await expect(contractDialog.getByLabel("Search roster contracts")).toHaveValue("Alice");
  await expect(contractDialog.locator(".ppw-contract-card")).toHaveCount(1);
  await expect(contractDialog.locator(".ppw-contract-card")).toHaveAttribute("open","");
