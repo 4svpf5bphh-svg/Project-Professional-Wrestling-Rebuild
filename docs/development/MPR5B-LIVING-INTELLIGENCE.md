@@ -8,7 +8,7 @@ Owner approved a single consolidated Codex implementation pass to recover the st
 - [x] Distinct private wrestler voices, weekly correspondence, and Staff opinions with trade-offs and existing choices.
 - [x] Terra Wire, Dirt and Hot Tag with a public-only projection and byte equality under different private data.
 - [x] Five raw samples retained, paired adversarial tests and local disposable integration paths exercised. One interface phrase is cleaned from the accepted Toni Storm reply. Unsupported clean pin and its dependent reply are rejected.
-- [ ] Complete exact-head hosted gate. Local prompt and database measurements are recorded in [CALIBRATION](living-world/CALIBRATION.md#mpr5b-creative-intelligence-refinement). See [CURRENT](CURRENT.md) for the handover and separate release items.
+- [ ] Complete exact-head hosted gate. Local prompt and database measurements are recorded in [CALIBRATION](living-world/CALIBRATION.md#mpr5b-creative-intelligence-refinement). The completed unit run passed 1,499 cases with 289 PostgreSQL-gated skips. See [CURRENT](CURRENT.md) for the handover and separate release items.
 
 [Issue #182](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/issues/182). Branch multiplayer-readiness/mpr5b-living-intelligence. Verified MPR5 parent 82124a21f7395db318e6f962e494b5172f85a6e6 (PR #181, 251 hosted steps passed; optional three-year replay skipped; released at c875d43d83bc03f2e8f21b869aebe8d73613c51b).
 Owner agreed unified Terra/Groq/Gemini, no roster cuts yet. Preserve simulation and certified outcomes. No activation, production changes, cron, reset or MPR6.

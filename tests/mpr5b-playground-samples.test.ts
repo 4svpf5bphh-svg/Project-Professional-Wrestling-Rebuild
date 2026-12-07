@@ -72,7 +72,7 @@ test("MPR5B playground Results: preserve certified singles kickout without requi
  const checked=surface.validate(JSON.stringify(samples.results));
  assert.equal(checked.rawAccepted,true);
  assert.ok(checked.review);
- const copy="slots" in checked.review?checked.review:checked.review.review;
+ const copy=checked.review;
  assert.equal(copy.slots[0]!.recap,samples.results.slots.card_0.recap);
  for(const change of [
   "Then MJF hit the One Winged Angel—and Omega kicked out at two.",

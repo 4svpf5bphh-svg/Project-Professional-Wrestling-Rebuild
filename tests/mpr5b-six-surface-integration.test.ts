@@ -56,7 +56,7 @@ test("Six-surface synthetic payloads validate realistic drafts and reject halluc
  });
  const checkedResults=results.validate(resultsDraft);
  assert.ok(checkedResults.review,"Spoiler-free Results draft with certified One Winged Angel kickout should validate");
- const reviewCopy="slots" in checkedResults.review?checkedResults.review:checkedResults.review.review;
+ const reviewCopy=checkedResults.review;
  assert.equal(reviewCopy.slots.length,results.show.entries.length);
  assert.match(reviewCopy.slots[0]!.recap,/One Winged Angel/i);
  assert.throws(()=>results.validate("{malformed"));

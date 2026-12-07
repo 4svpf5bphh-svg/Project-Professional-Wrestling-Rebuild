@@ -13,7 +13,9 @@ test("Sol Results runs the full reconstructed card through its prompt and produc
  assert.ok("wireRequest" in request);
  const body=request.wireRequest;
  assert.ok(body&&"max_completion_tokens" in body);
- const reserved=Buffer.byteLength(JSON.stringify(body))+5000+body.max_completion_tokens;
+ const max=body.max_completion_tokens;
+ assert.ok(typeof max==="number");
+ const reserved=Buffer.byteLength(JSON.stringify(body))+5000+max;
  assert.ok(reserved<200_000);
  const slot=(key:string)=>request.facts.slots.find((item:{key:string})=>item.key===key);
  assert.equal(slot("card_2").fallout.minutes,16);
