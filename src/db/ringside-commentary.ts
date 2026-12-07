@@ -558,7 +558,7 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
  if(previewProvider==="OPENAI"&&!budgetPool)
   throw new RingsideGenerationError("INVALID_OUTPUT",
    "Paid previews require a server-side usage budget");
- const providerLabel=previewProvider==="OPENAI"?"Terra":"Groq";
+ const providerLabel=incentive?"Sol":previewProvider==="OPENAI"?"Terra":"Groq";
  const providerOrigin=previewProvider==="OPENAI"?"OPENAI" as const:"GROQ" as const;
  const compactFullCard=previewProvider==="GROQ"&&
   settings.model==="openai/gpt-oss-120b"&&show.entries.length>=4;
@@ -637,32 +637,33 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
      // mistaken for an OpenAI billing or pacing error.
      if(response.headers.get("x-ppw-budget-exhausted")==="true")
       throw new RingsideGenerationError("PROVIDER_LIMIT",
+       (incentive?"PPW's shared Sol/Astra daily incentive allowance is exhausted. ":
        "PPW's private Terra preview allowance is exhausted (up to "+
        TERRA_DAILY_PREVIEW_ATTEMPTS+" attempts/day, daily token ceiling or "+
-       "£3 conservatively charged/reserved per month). No OpenAI request was made. "+
-       "Official show results are unchanged.");
+       "£3 conservatively charged/reserved per month). ")+
+       "No OpenAI request was made. Official show results are unchanged.");
      const kind=response.headers.get("x-ppw-openai-error-kind");
      const reasonCode=response.headers.get("x-ppw-openai-error-code");
      const retry=kind==="RATE_LIMIT"?readOpenAiRetryAfter(response.headers):null;
      const problem=kind==="CREDITS"?
-      "OpenAI rejected Terra due to missing or exhausted API credits. Check your OpenAI API Billing balance. Waiting 60 seconds will not fix this.":
+      "OpenAI rejected "+providerLabel+" due to missing or exhausted API credits. Check your OpenAI API Billing balance. Waiting 60 seconds will not fix this.":
       kind==="SPEND_LIMIT"?
-      "OpenAI rejected Terra because the project or organisation spending limit was reached. Check API project/organisation Limits before retrying.":
+      "OpenAI rejected "+providerLabel+" because the project or organisation spending limit was reached. Check API project/organisation Limits before retrying.":
       kind==="USAGE_LIMIT"?
-      "OpenAI rejected Terra because the account's approved API usage limit was reached. Review the OpenAI API Limits page.":
+      "OpenAI rejected "+providerLabel+" because the account's approved API usage limit was reached. Review the OpenAI API Limits page.":
       kind==="RATE_LIMIT"?
-      "OpenAI rate-limited Terra."+(retry!==null?
+      "OpenAI rate-limited "+providerLabel+"."+(retry!==null?
        " Provider Retry-After: "+retry+" seconds.":
-       " No retry time was provided; check Terra's actual request/token limits before trying again."):
+       " No retry time was provided; check "+providerLabel+"'s actual request/token limits before trying again."):
       kind==="UNKNOWN_429"?
       "OpenAI returned HTTP 429, but did not identify whether this is a credit, spending or rate limit. Check OpenAI API Billing and Limits. No retry time is known.":
       kind==="MODEL_ACCESS"?
-      "The OpenAI API project does not have access to the Terra model. Check model availability and API project permissions.":
+      "The OpenAI API project does not have access to the "+providerLabel+" model. Check model availability and API project permissions.":
       kind==="AUTH"?
       "OpenAI rejected the API credentials or access permissions. Check the project API key on Vercel.":
       kind==="INVALID_REQUEST"?
-      "OpenAI rejected PPW's Terra request format. This needs an integration fix, not a creativity change.":
-      "OpenAI rejected the Terra request (HTTP "+response.status+"). Check the API project and provider status.";
+      "OpenAI rejected PPW's "+providerLabel+" request format. This needs an integration fix, not a creativity change.":
+      "OpenAI rejected the "+providerLabel+" request (HTTP "+response.status+"). Check the API project and provider status.";
      const safeCode=reasonCode?" OpenAI error code: "+reasonCode+".":"";
      throw new RingsideGenerationError(response.status===429?"PROVIDER_LIMIT":
       response.status===401||response.status===403?"PROVIDER_AUTH":"PROVIDER_ERROR",
@@ -709,6 +710,9 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
    if(answer?.finish_reason==="length")
     throw new RingsideGenerationError("OUTPUT_INCOMPLETE",
      providerLabel+" ran out of output tokens before completing every match.");
+   if(incentive&&(choices.length!==1||answer?.finish_reason!=="stop"))
+    throw new RingsideGenerationError("INVALID_OUTPUT",
+     providerLabel+" did not return exactly one completed article.");
    if(typeof answer?.message?.content!=="string")
     throw new RingsideGenerationError("INVALID_OUTPUT",
      providerLabel+" did not return a readable match review.");
@@ -733,7 +737,7 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
      if(changed)telemetry?.markRecovered();
      if(trace&&changed){trace.status="RECOVERED";
       trace.reason="Locally edited; see saved editorial provenance";}
-     console.info("Terra editorial validated",{
+     console.info(providerLabel+" editorial validated",{
       cleaned:result.diagnostics.slots.filter(s=>s.source==="CLEANED").length,
       fallback:result.diagnostics.slots.filter(s=>s.source==="PPW_FALLBACK").length,
       bookends:result.diagnostics.bookendsRepaired,warnings:result.diagnostics.warnings});
@@ -742,9 +746,9 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
     }catch(error){
      const reason=error instanceof Error?error.message:"Editorial facts did not validate";
      if(trace){trace.status="REJECTED";trace.reason=reason;}
-     console.warn("Terra editorial repair rejected:",reason);
+     console.warn(providerLabel+" editorial repair rejected:",reason);
      throw new RingsideGenerationError("FACT_VALIDATION",
-      "Terra's article could not be safely repaired: "+reason+
+      providerLabel+"'s article could not be safely repaired: "+reason+
       ". No automatic paid retry; recorded results remain unchanged.");
     }
    }

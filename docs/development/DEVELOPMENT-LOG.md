@@ -1231,3 +1231,9 @@ Owner dashboard evidence now reconciles all 11 OpenAI test requests (34,540 toke
 
 - Hosted Chromium detected a missing Hot Tag thread on the quiet-week Wire. The display and provider had shared a new minimum significance threshold. Moved the suppression check into weekly provider dispatch. A focused disposable fixture verifies the story remains public while the provider gets zero calls. The full local unit suite immediately before this correction passed 1,476 tests. Disposable PostgreSQL passed 290 cases plus four Groq allowance cases.
 - Matched signed owner Results remained 5 SQL statements, 9 rows and zero writes. The sampled response grew 13 bytes. Separate owner-side acceptance still covers physical iPhone and live provider conditions.
+
+
+### MPR5B — Review hold and incentive completion safeguards, 2026-12-07
+
+- Reviewed the exact candidate and existing workload evidence. The green hosted gate does not establish live model compatibility or creative quality. Routine Hydrogen and complex Sol dialogue remain outstanding: three selectable generic suffixes are not the researched conversational experience. Keep release and live sharing on hold.
+- Corrected Sol-specific Results error labels and local allowance explanation; new incentive Results, Staff and media responses must contain exactly one completed choice rather than publishing readable fragments from filtered or ambiguous responses. Prevent redirected incentive requests and propagate only allowlisted provider error codes. Added synthetic Sol budget and malformed-completion regressions. No migration, provider dispatch, production operation or budget activation. Exact-head verification pending; no tests claimed for this new commit.

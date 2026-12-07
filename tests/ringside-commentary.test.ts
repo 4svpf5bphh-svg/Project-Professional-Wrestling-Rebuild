@@ -979,3 +979,34 @@ test("Offline Lab exports exact candidate payload and checks synthetic drafts wi
  assert.ok(evaluateRingsideFixtureDraft(sample.show,"TERRA",draft).review);
  assert.throws(()=>evaluateRingsideFixtureDraft(sample.show,"SOL","{"));
 });
+
+
+test("Sol Results reports its own daily incentive allowance without a legacy paid Terra dispatch",async()=>{
+ const {openAiIncentiveModel}=await import("../src/domain/openai-incentive-policy.js");
+ const incentive={...openAiIncentiveModel("RESULTS"),key:"fixture",dailyCap:1,validThrough:Date.now()+60000};
+ let calls=0;
+ const pool={connect:async()=>{throw Error("Budget rejection should not connect");}};
+ await assert.rejects(generateGroqReview(show,"",async()=>{calls++;return new Response(null);},
+  undefined,undefined,pool,"OPENAI",false,undefined,async()=>true,undefined,incentive),
+  (error:unknown)=>error instanceof RingsideGenerationError&&error.code==="PROVIDER_LIMIT"&&
+   error.message.includes("Sol/Astra daily incentive")&&!error.message.includes("£3"));
+ assert.equal(calls,0);
+});
+
+test("Sol Results rejects filtered or ambiguous completion even with readable JSON",async()=>{
+ const {openAiIncentiveModel}=await import("../src/domain/openai-incentive-policy.js");
+ const incentive={...openAiIncentiveModel("RESULTS"),key:"fixture",dailyCap:200000,validThrough:Date.now()+60000};
+ const pool={connect:async()=>({release(){},async query(sql:string){
+  if(sql.includes("INSERT INTO ppw_openai_incentive_daily_usage"))return [{day:new Date().toISOString().slice(0,10)}];
+  return [];
+ }})} as never;
+ for(const choices of [[{finish_reason:"content_filter",message:{content:"{}"}}],
+  [{message:{content:"{}"}}],[{finish_reason:"stop",message:{content:"{}"}},{finish_reason:"stop",message:{content:"{}"}}]]){
+  let calls=0;
+  await assert.rejects(generateGroqReview(show,"",async(_url,init)=>{calls++;assert.equal(init?.redirect,"error");
+   return new Response(JSON.stringify({choices}));},undefined,undefined,pool,"OPENAI",false,undefined,async()=>true,undefined,incentive),
+   (error:unknown)=>error instanceof RingsideGenerationError&&error.code==="INVALID_OUTPUT"&&
+    error.message.includes("Sol did not return exactly one completed article"));
+  assert.equal(calls,1);
+ }
+});

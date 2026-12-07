@@ -79,7 +79,7 @@ export async function requestOpenAiIncentiveEditorial(input:{
  // A failed socket or deadline can be ambiguous. Leave the reservation
  // intact and allow the caller's existing deterministic copy to take over.
  const response=await input.transport(OPENAI_EDITORIAL_URL,{
-  method:"POST",signal,headers:{authorization:"Bearer "+config.key,"content-type":"application/json"},body});
+  method:"POST",signal,redirect:"error",headers:{authorization:"Bearer "+config.key,"content-type":"application/json"},body});
  let parsed:unknown;
  try{parsed=await response.clone().json();}catch{/* Unknown usage retains the reservation. */}
  const usage=incentiveUsage(parsed);
@@ -88,6 +88,9 @@ export async function requestOpenAiIncentiveEditorial(input:{
  const rejected=refundKnownProviderRejection(response.ok,usage!==null,reason);
  await settle(usage?usage.inputTokens+usage.outputTokens:rejected?0:reserved);
  const headers=new Headers(response.headers);
- if(reason)headers.set("x-ppw-openai-error-kind",reason.kind);
+ if(reason){
+  headers.set("x-ppw-openai-error-kind",reason.kind);
+  if(reason.code)headers.set("x-ppw-openai-error-code",reason.code);
+ }
  return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }

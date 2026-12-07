@@ -1,5 +1,9 @@
 # Current PPW development state — MPR5B
 
+## 2026-12-07 — Review hold: intelligence quality and completion guards
+
+Review of `67a5bc02280ae37381367321a856bed8b90d668d`: exact-head rebuild 47867937996 and Genesis 47867974567 reported successful. The provisional Hydrogen routine / Sol complex wrestler routing is not implemented; the existing Sol Talk enrichment only picks one of three generic endings. Do not mark conversational intelligence complete or activate these providers until substantive bounded character dialogue, route-specific tests, real synthetic provider validation and owner/partner approvals are satisfied. Results diagnostics now distinguish Sol's grouped allowance from legacy Terra paid preview, preserve allowlisted error codes and require a single stopped completion for new incentive routes (Results, Staff and public edition). No production changes, provider calls or new paid charges. New branch CI is required for these edits.
+
 ## 2026-12-07 — Quiet-week Wire correction
 
 Hosted run [47865527932](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47865527932) passed WebKit and 512 Chromium cases. Its V22 World journey found that screening low-significance provider work also removed the public Hot Tag thread on quiet weeks. The threshold now applies only when dispatching the optional weekly batch. The Wire can still feature the best available public story. The disposable fixture verifies that story remains readable with zero calls. Review the corrected exact head on draft PR #183.

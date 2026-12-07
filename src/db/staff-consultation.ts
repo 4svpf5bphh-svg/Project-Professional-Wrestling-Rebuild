@@ -68,7 +68,9 @@ export async function generateStaffConsultationItems(anchors:readonly Consultati
   const raw=await response.text();
   if(raw.length>12000)return [];
   try{
-   const message=JSON.parse(raw)?.choices?.[0];
+   const choices=JSON.parse(raw)?.choices;
+   const message=choices?.[0];
+   if(input.provider==="INCENTIVE"&&(!Array.isArray(choices)||choices.length!==1||message?.finish_reason!=="stop"))return [];
    if(message?.finish_reason==="length"||typeof message?.message?.content!=="string"||
     message.message.content.length>3600)return [];
    return validateConsultation(anchors,JSON.parse(message.message.content));

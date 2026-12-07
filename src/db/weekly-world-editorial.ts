@@ -178,6 +178,9 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
       const reply=envelope?.choices?.[0];
       truncated=reply?.finish_reason==="length";
       if(truncated){diagnostic="TRUNCATED";}
+      else if(incentive&&(!Array.isArray(envelope?.choices)||envelope.choices.length!==1||reply?.finish_reason!=="stop")){
+       diagnostic="INCOMPLETE_RESPONSE";
+      }
       else if(typeof reply?.message?.content==="string"&&reply.message.content.length<=16000){
        const content=reply.message.content.trim();
        const fenced=content.match(/^```(?:json)?[ \t]*\r?\n([\s\S]+?)\r?\n```$/i);
