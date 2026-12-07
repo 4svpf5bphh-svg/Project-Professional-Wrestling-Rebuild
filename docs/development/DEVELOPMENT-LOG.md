@@ -1225,3 +1225,9 @@ Owner dashboard evidence now reconciles all 11 OpenAI test requests (34,540 toke
 
 - The first full local unit run found six cache mocks that still expected a Terra-only SQL predicate. Updated them to assert that both Terra and Sol are one-shot, without adding a read or weakening scope. All nine cache cases passed. Added browser coverage for offline Results Lab inspection and response validation, alongside the existing 20B voice playback check.
 - Draft PR [#183](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/pull/183) carries the integrated review. Follow its exact-head rebuild and Genesis checks.
+
+
+### MPR5B — Quiet-week Wire correction, 2026-12-07
+
+- Hosted Chromium detected a missing Hot Tag thread on the quiet-week Wire. The display and provider had shared a new minimum significance threshold. Moved the suppression check into weekly provider dispatch. A focused disposable fixture verifies the story remains public while the provider gets zero calls. The full local unit suite immediately before this correction passed 1,476 tests. Disposable PostgreSQL passed 290 cases plus four Groq allowance cases.
+- Matched signed owner Results remained 5 SQL statements, 9 rows and zero writes. The sampled response grew 13 bytes. Separate owner-side acceptance still covers physical iPhone and live provider conditions.

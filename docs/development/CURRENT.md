@@ -1,5 +1,9 @@
 # Current PPW development state — MPR5B
 
+## 2026-12-07 — Quiet-week Wire correction
+
+Hosted run [47865527932](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47865527932) passed WebKit and 512 Chromium cases. Its V22 World journey found that screening low-significance provider work also removed the public Hot Tag thread on quiet weeks. The threshold now applies only when dispatching the optional weekly batch. The Wire can still feature the best available public story. The disposable fixture verifies that story remains readable with zero calls. Review the corrected exact head on draft PR #183.
+
 ## 2026-12-07 — MPR5B integrated review candidate
 
 Resume the remote `multiplayer-readiness/mpr5b-living-intelligence` head. The six surfaces use the existing Results, Backstage, Staff Office and public edition entry points. [Checklist and provider inventory](MPR5B-LIVING-INTELLIGENCE.md) · [Workload comparison](living-world/CALIBRATION.md#mpr5b-intelligence-lab-implementation)

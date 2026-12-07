@@ -7,7 +7,7 @@ import {requestOpenAiIncentiveEditorial} from "./openai-incentive-editorial.js";
 import type {OpenAiIncentive} from "../domain/openai-incentive-policy.js";
 import {requestOpenAiEditorialPreview} from "./openai-editorial-preview.js";
 import {estimatedGroqTokens,groqResponseUsage} from "../domain/ai-director.js";
-import {weeklyEditorialAnchors,weeklyEditorialMessages,weeklyEditorialResponseFormat,validateWeeklyEditorialDetailed,weeklyRatingsStory,type WeeklyStory,type WeeklyStoryCopy} from "../domain/weekly-world-editorial.js";
+import {weeklyEditorialAnchors,weeklyStoryPriority,weeklyEditorialMessages,weeklyEditorialResponseFormat,validateWeeklyEditorialDetailed,weeklyRatingsStory,type WeeklyStory,type WeeklyStoryCopy} from "../domain/weekly-world-editorial.js";
 import {estimateTerraStandardUsd} from "../domain/paid-editorial-cost.js";
 import {weeklyNewsPrioritySql} from "./weekly-news-priority.js";
 import type {VerifiedHotTagAward} from "../domain/hot-tag-wrestler-voice.js";
@@ -103,7 +103,13 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
   let anchors=weeklyEditorialAnchors(ratingStory?[ratingStory,...stories]:stories,publicAwards,
    history.filter(h=>h.desk==="OFFICIAL").map(h=>({year:h.year,week:h.week,promotionId:h.promotion_id,title:h.title})),
    history.flatMap(h=>Array.isArray(h.fans)?h.fans.filter((v):v is string=>typeof v==="string"):[]));
-  if(!anchors.length){state="EMPTY";diagnostic="NO_PUBLIC_STORIES";}
+  const lead=anchors[0]?.story;
+  if(!lead){state="EMPTY";diagnostic="NO_PUBLIC_STORIES";}
+  else if(weeklyStoryPriority(lead)<40&&!lead.id.startsWith("broadcast:ratings")){
+   // The Wire can still feature the best available public story on a quiet
+   // week. Only the optional provider dispatch requires a substantial lead.
+   state="EMPTY";diagnostic="NO_SUBSTANTIAL_PUBLIC_STORY";
+  }
   else{
    const build=()=>({model:"openai/gpt-oss-20b",temperature:0.7,reasoning_effort:"low",
     max_completion_tokens:anchors.length===1?1600:2200,

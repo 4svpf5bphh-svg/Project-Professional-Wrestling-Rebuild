@@ -182,7 +182,7 @@ export function weeklyEditorialAnchors(stories:readonly WeeklyStory[],awards:rea
   weeklyStoryPriority(b)-weeklyStoryPriority(a)||
   (a.id<b.id?-1:a.id>b.id?1:0));
  const lead=official[0];
- if(!lead||weeklyStoryPriority(lead)<40&&!lead.id.startsWith("broadcast:ratings"))return [];
+ if(!lead)return [];
  // An award, a title result and an event recap can all refer to the same card.
  // Spend the second feature only on a substantial development from another show.
  const showKey=(s:WeeklyStory)=>s.showId||s.id.match(/^(?:match|angle|title|event):([^:]+)/)?.[1];

@@ -753,5 +753,8 @@ The same fixtures ran against billing checkpoint `015a0924` and the candidate on
 | Populated public edition, two-manager fixture | 5 → 5 | 50 → 50 | 17,841 → 17,841 | 16,479 → 16,479 |
 | Populated Terra cache, historic report | 1 → 1 | 1 → 1 | 774 → 774 | 540 → 540 |
 | Populated Gemini cache, historic report | 1 → 1 | 1 → 1 | 782 → 782 | 540 → 540 |
+| Signed owner Results before revealer opens | 5 → 5 | 9 → 9 | 3,909 → 3,922 | 3,488 → 3,501 |
 
 The public fixture retained one mocked dispatch at 900 input and 350 output tokens. The request grew from 4,536 to 4,904 bytes. Private story mail and both cached reports measured zero writes and provider calls on both versions. The optional Talk enrichment reserves and writes only on an explicit eligible action. No budget thresholds changed.
+
+Signed Results made zero writes in both matched samples. The quiet-week Wire correction preserves the public rendering and suppresses the optional dispatch, covered by an additional disposable fixture.

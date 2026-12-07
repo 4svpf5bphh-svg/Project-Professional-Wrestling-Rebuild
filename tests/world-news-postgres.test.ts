@@ -495,6 +495,18 @@ test("AI-only week: one shared paced public batch, ratings, both managers, repla
   assert.equal(afterTimeout[0]?.inspection?.model,"openai/gpt-oss-20b");
   assert.equal(afterTimeout[0]?.accepted,null);
   assert.match(paidRows[0]!.diagnostic,/PARTIAL.*reply.REPLY_CONTEXT/);
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("INSERT INTO ppw_world_news_weeks(world_id,year,week) VALUES($1,1,6)",[world]);
+   await tx.query(`INSERT INTO ppw_world_news_items(world_id,year,week,story_key,desk,certainty,promotion_id,promotion_name,title,summary,source_kind)
+    VALUES($1,1,6,'broadcast:minor','OFFICIAL','CONFIRMED','ai','Titan Wrestling','Titan Wrestling holds steady','Another episode aired.','EVENT')`,[world]);
+   await tx.query("UPDATE ppw_worlds SET week=7 WHERE world_id=$1",[world]);
+  });
+  const quietWeek=await publishWeeklyWorldEditorial(db.pool,{...scope,week:6},"dummy",timedTransport);
+  assert.deepEqual(quietWeek,{state:"EMPTY",providerCalls:0,accepted:0});
+  assert.equal(calls,3);
+  const publicQuietWeek=await readIndustryWorldNews(db.pool,{worldId:world,promotionId:"human-a",playerId:players[0]!});
+  assert.ok(publicQuietWeek.stories.some(story=>story.id==="broadcast:minor"&&!story.editorial));
+
 
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
