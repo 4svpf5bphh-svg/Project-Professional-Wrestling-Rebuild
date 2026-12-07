@@ -81,9 +81,15 @@ if(openAiKey&&openAiKey===process.env.OPENAI_API_KEY?.trim()){
  process.exit(2);
 }
 
+if(geminiKey&&geminiKey===process.env.GEMINI_API_KEY?.trim()){
+ console.error("Blocked: PPW_TEST_GEMINI_API_KEY must be distinct from GEMINI_API_KEY.");
+ process.exit(2);
+}
+
 async function callOpenAi(label:string,body:unknown,timeoutMs:number){
  if(!openAiKey)return {label,skipped:"PPW_TEST_OPENAI_INCENTIVE_KEY not provided"};
  const started=Date.now();
+ try{
  const res=await fetch(OPENAI_EDITORIAL_URL,{
   method:"POST",redirect:"error",signal:AbortSignal.timeout(timeoutMs),
   headers:{authorization:"Bearer "+openAiKey,"content-type":"application/json"},
@@ -103,14 +109,16 @@ async function callOpenAi(label:string,body:unknown,timeoutMs:number){
   usage:json?.usage??null,
   finishReason:choices?.[0]?.finish_reason??null,
   choiceCount:choices?.length??0,
-  content
+  content:res.ok?content:null
  };
+ }catch(error){return {label,status:null,elapsedMs:Date.now()-started,content:null,error:error instanceof Error?error.name:"TransportError"};}
 }
 
 async function callGemini(label:string,body:unknown,timeoutMs:number){
  if(!geminiKey)return {label,skipped:"PPW_TEST_GEMINI_API_KEY not provided"};
  const started=Date.now();
  const url=`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_DIALOGUE_MODEL}:generateContent`;
+ try{
  const res=await fetch(url,{
   method:"POST",redirect:"error",signal:AbortSignal.timeout(timeoutMs),
   headers:{"x-goog-api-key":geminiKey,"content-type":"application/json"},
@@ -122,15 +130,16 @@ async function callGemini(label:string,body:unknown,timeoutMs:number){
  try{raw=JSON.parse(text);}catch{/* malformed */}
  const usage=geminiUsage(raw);
  const envelope=geminiEditorialEnvelope(raw);
- const content=envelope.choices[0]?.finish_reason==="stop"?envelope.choices[0].message.content:null;
+ const content=envelope.choices.length===1&&envelope.choices[0]?.finish_reason==="stop"?envelope.choices[0].message.content:null;
  return {
   label,status:res.status,elapsedMs,
   model:GEMINI_DIALOGUE_MODEL,
   usageMetadata:(raw as {usageMetadata?:unknown}|null)?.usageMetadata??null,
   conservativeUsage:usage,
   estimatedStandardUsd:usage?estimateGeminiStandardUsd(usage.inputTokens,usage.outputTokens,GEMINI_DIALOGUE_MODEL):null,
-  content
+  content:res.ok?content:null
  };
+ }catch(error){return {label,status:null,elapsedMs:Date.now()-started,content:null,error:error instanceof Error?error.name:"TransportError"};}
 }
 
 async function main(){
@@ -143,10 +152,10 @@ async function main(){
   try{
    const checked=surfaces.results.validate(r1.content);
    const copy=checked.review?("slots" in checked.review?checked.review:checked.review.review):null;
-   r1Valid={accepted:Boolean(copy),headline:copy?.showHeadline??null,slots:copy?.slots.length??0,diagnostics:checked.diagnostics};
+   r1Valid={accepted:Boolean(copy),headline:copy?.showHeadline??null,slots:copy?.slots.length??0,validatedCopy:copy,diagnostics:checked.diagnostics};
   }catch(e){r1Valid={accepted:false,error:e instanceof Error?e.message:String(e)};}
  }
- report.results={...r1,content:undefined,validation:r1Valid};
+ report.results={...r1,validation:r1Valid};
 
  // 2. Routine Wrestler Correspondence — Gemini 4 Hydrogen, Low
  const r2=await callGemini("Routine Dialogue (Hydrogen Low)",surfaces.routineDialogue.requestBody,45_000);
@@ -155,7 +164,7 @@ async function main(){
   try{r2Valid=surfaces.routineDialogue.validate(JSON.parse(r2.content));}
   catch(e){r2Valid={error:e instanceof Error?e.message:String(e)};}
  }
- report.routineDialogue={...r2,content:undefined,validation:r2Valid};
+ report.routineDialogue={...r2,validation:r2Valid};
 
  // 3. Complex Wrestler Correspondence — GPT-6.1 Sol, Low
  const r3=await callOpenAi("Complex Dialogue (Sol Low)",surfaces.complexDialogue.requestBody,60_000);
@@ -164,7 +173,7 @@ async function main(){
   try{r3Valid=surfaces.complexDialogue.validate(JSON.parse(r3.content));}
   catch(e){r3Valid={error:e instanceof Error?e.message:String(e)};}
  }
- report.complexDialogue={...r3,content:undefined,validation:r3Valid};
+ report.complexDialogue={...r3,validation:r3Valid};
 
  // 4. Staff Meetings — GPT-6.1 Sol, Medium
  const r4=await callOpenAi("Staff Meetings (Sol Medium)",surfaces.staff.requestBody,50_000);
@@ -175,7 +184,7 @@ async function main(){
    r4Valid={acceptedCount:items.length,expectedCount:surfaces.staff.anchors.length,items};
   }catch(e){r4Valid={error:e instanceof Error?e.message:String(e)};}
  }
- report.staff={...r4,content:undefined,validation:r4Valid};
+ report.staff={...r4,validation:r4Valid};
 
  // 5 & 6. Wire, Dirt Sheets & Hot Tag — GPT-5.6 Terra, Low
  const r5=await callOpenAi("Wire, Dirt & Hot Tag (Terra 5.6 Low)",surfaces.publicMedia.requestBody,65_000);
@@ -191,7 +200,7 @@ async function main(){
    };
   }catch(e){r5Valid={error:e instanceof Error?e.message:String(e)};}
  }
- report.publicMedia={...r5,content:undefined,validation:r5Valid};
+ report.publicMedia={...r5,validation:r5Valid};
 
  console.log(JSON.stringify(report,null,2));
 }

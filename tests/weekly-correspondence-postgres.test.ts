@@ -229,6 +229,7 @@ test("Weekly correspondence: zero sync RPC AI, batched Hydrogen+Sol routing, int
   // Verify early disclosure is STILL blocked while phase = UPDATING (after dialogue finished, before PUBLIC!)
   const stillUpdatingA=await readPortablePersonaWorkspace(db.pool,{worldId,promotionId:promoA,playerId:playerA,personId:finch});
   assert.equal(stillUpdatingA.conversations.find(c=>c.conversationId===reqFinch)?.editorialReply,undefined);
+  assert.equal(stillUpdatingA.conversations.find(c=>c.conversationId===reqFinch)?.awaitingWeeklyReply,true);
   const stillUpdatingMjf=await readPortablePersonaWorkspace(db.pool,{worldId,promotionId:promoA,playerId:playerA,personId:mjf});
   assert.equal(stillUpdatingMjf.conversations.length,0);
 
@@ -261,6 +262,7 @@ test("Weekly correspondence: zero sync RPC AI, batched Hydrogen+Sol routing, int
   assert.equal(threadReadMeter.writes,0,"Opening Backstage must execute zero writes");
   assert.ok(threadReadMeter.statements<=10,"Backstage thread read stays within <=10 SQL budget");
   assert.match(viewFinch.conversations.find(c=>c.conversationId===reqFinch)?.editorialReply??"",/CWA Weekly/);
+  assert.equal(viewFinch.conversations.find(c=>c.conversationId===reqFinch)?.awaitingWeeklyReply,undefined);
 
   const viewPunk=await readPortablePersonaWorkspace(db.pool,{worldId,promotionId:promoA,playerId:playerA,personId:punk});
   assert.match(viewPunk.conversations.find(c=>c.conversationId===reqPunk)?.editorialReply??"",/Contract Desk/);

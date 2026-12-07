@@ -417,6 +417,8 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
     ...(x.editorial_reply_tone!==null&&x.editorial_reply_tone>=0?{editorialTone:x.editorial_reply_tone}:{}),
     ...(typeof x.editorial_message_text==="string"?{editorialMessage:x.editorial_message_text}:{}),
     ...(typeof x.editorial_reply_text==="string"?{editorialReply:x.editorial_reply_text}:{}),
+    ...(x.personality_voice&&x.responded_week_index!==null&&
+     x.responded_week_index>=now-(updating?1:0)?{awaitingWeeklyReply:true}:{}),
     ...(x.editorial_reply_week_index!==null?{editorialReplyWeekIndex:x.editorial_reply_week_index}:{}),
     managementContext:x.management_context,activeProgrammeId:x.active_programme_id,settledWeekIndex:x.settled_week_index,
     promiseAvailableThrough:x.promise_available_through,partnerAvailable:x.partner_available,

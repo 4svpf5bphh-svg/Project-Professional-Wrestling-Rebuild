@@ -1536,7 +1536,10 @@ export function mountPersonaDesk(root:HTMLElement,
       (item.respondedWeekIndex%52+1)));
     const settled=["FULFILLED","BROKEN","EXCUSED"].includes(item.status)&&
      item.dueWeekIndex!==null;
-    if(!settled&&item.status!=="PROMISED"&&item.editorialReply&&
+    if(item.awaitingWeeklyReply){
+     chat.append(el("small","ppw-backstage-sent-stamp","Reply due after World Lock"));
+    }else{
+    if(!settled&&item.editorialReply&&
      item.editorialReplyWeekIndex!=null&&item.respondedWeekIndex!=null&&
      item.editorialReplyWeekIndex>item.respondedWeekIndex)
      chat.append(el("small","ppw-backstage-sent-stamp",
@@ -1544,13 +1547,14 @@ export function mountPersonaDesk(root:HTMLElement,
     chat.append(el("div","ppw-persona-bubble ppw-persona-in",settled
      ?"I'll look for it on the card by "+managementWeek(item.dueWeekIndex!)+"."
      :item.status==="PROMISED"
-      ?"I'll look for it on the card by "+managementWeek(item.dueWeekIndex!)+"."+(item.editorialReply?" "+item.editorialReply:"")
+      ?(item.editorialReply??("I'll look for it on the card by "+managementWeek(item.dueWeekIndex!)+"."))
       :backstageReply(item.decision,item.status,item.kind,speaker,item.editorialTone,item.editorialReply)));
     if(settled){
      if(item.settledWeekIndex!=null)chat.append(el("small","ppw-backstage-sent-stamp",
       "Follow-up · "+managementWeek(item.settledWeekIndex)));
      chat.append(el("div","ppw-persona-bubble ppw-persona-in",
       backstageReply(item.decision,item.status,item.kind,speaker,item.editorialTone,item.editorialReply)));
+    }
     }
     if(item.kind==="PARTNERSHIP"&&item.decision==="MEDIATE"&&
      item.followThroughWeekIndex===null)
