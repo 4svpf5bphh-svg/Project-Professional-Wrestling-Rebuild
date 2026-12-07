@@ -1122,7 +1122,7 @@ export function mountPersonaDesk(root:HTMLElement,
      last?" · "+(last.status==="ACCEPTED"?"Agreed":"Declined")+
      ": "+last.requested_gimmick_id.replaceAll("_"," ").toLowerCase():concern);
     const unread=wrestler.isCurrent&&incoming?.read_week_index===null;
-    const stamp=incoming?" · "+managementWeek(incoming.created_week_index):"";
+    const stamp=incoming?" · "+managementWeek(incoming.last_activity_week_index??incoming.created_week_index):"";
      const item=button("",()=>{
       lastInboxScroll=entries.scrollTop;
       pane="THREAD";if(active&&unread)void load(wrestler.personId);

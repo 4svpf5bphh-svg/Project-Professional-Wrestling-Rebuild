@@ -233,6 +233,8 @@ test("Weekly correspondence: zero sync RPC AI, batched Hydrogen+Sol routing, int
   const stillUpdatingMjf=await readPortablePersonaWorkspace(db.pool,{worldId,promotionId:promoA,playerId:playerA,personId:mjf});
   assert.equal(stillUpdatingMjf.conversations.length,0);
 
+  // Simulate a manager who already read the original message in Week 1.
+  await withSqlClient(db.pool,tx=>tx.query("UPDATE ppw_backstage_requests SET read_week_index=0 WHERE world_id=$1 AND request_id=$2",[worldId,reqFinch]));
   // Stage 4: PUBLIC edition -> reopens World to Week 2 OPEN for BOTH human managers simultaneously!
   const s4=await processWorldUpdate(db.pool,updateScope,deps);
   assert.equal(s4?.status,"PUBLISHED");
@@ -263,6 +265,7 @@ test("Weekly correspondence: zero sync RPC AI, batched Hydrogen+Sol routing, int
   assert.ok(threadReadMeter.statements<=10,"Backstage thread read stays within <=10 SQL budget");
   assert.match(viewFinch.conversations.find(c=>c.conversationId===reqFinch)?.editorialReply??"",/CWA Weekly/);
   assert.equal(viewFinch.conversations.find(c=>c.conversationId===reqFinch)?.awaitingWeeklyReply,undefined);
+  assert.equal(viewFinch.roster.find(p=>p.personId===finch)?.latestIncoming?.read_week_index,null,"Published reply must appear unread even if the original message was read");
 
   const viewPunk=await readPortablePersonaWorkspace(db.pool,{worldId,promotionId:promoA,playerId:playerA,personId:punk});
   assert.match(viewPunk.conversations.find(c=>c.conversationId===reqPunk)?.editorialReply??"",/Contract Desk/);

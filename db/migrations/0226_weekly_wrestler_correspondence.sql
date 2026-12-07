@@ -53,6 +53,10 @@ END $$;
 CREATE INDEX IF NOT EXISTS ppw_backstage_created_window
  ON ppw_backstage_requests(world_id,promotion_id,created_week_index);
 
+CREATE INDEX IF NOT EXISTS ppw_backstage_weekly_reply_receipt
+ ON ppw_backstage_requests(world_id,responded_week_index)
+ WHERE personality_voice AND decision IS NOT NULL;
+
 CREATE INDEX IF NOT EXISTS ppw_backstage_settled_window
  ON ppw_backstage_requests(world_id,promotion_id,settled_week_index)
  WHERE settled_week_index IS NOT NULL;

@@ -1,5 +1,8 @@
 # Current PPW development state — MPR5B
 
+## 2026-12-07 — Weekly reply receipt publication
+Weekly response publication now resets the original read receipt atomically at OPEN, including deterministic fallback, and the inbox uses the latest published activity for ordering, archive revival and timestamp. Prevent mark-read during World Updating. Added a partial responded-week index to the unreleased migration 0226 and a disposable PostgreSQL unread assertion. One additional indexed UPDATE at weekly publication, no extra inbox SQL statement or provider call; new head workload and hosted verification pending. No production access or provider calls.
+
 ## 2026-12-07 — Independent weekly correspondence review
 Exact-head hosted rebuild 47890802149 passed 252 mandatory steps (optional three-year run skipped). Corrected the personality-enabled private thread so a recorded response shows a pending receipt until the next weekly publication, even while UPDATING; legacy non-personality threads retain their old presentation. Avoided duplicating canonical promise copy when accepted editorial copy exists. Added publication-boundary assertions. Synthetic smoke now retains raw and validated synthetic writing, rejects a matching live Gemini key, checks single stopped Gemini completion and records per-call transport failure without aborting remaining tests. No live calls or production changes; new exact-head verification required.
 

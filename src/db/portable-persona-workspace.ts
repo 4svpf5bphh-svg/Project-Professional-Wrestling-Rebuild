@@ -123,7 +123,9 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    last_activity_week_index:number}>([
    "SELECT DISTINCT ON (r.person_id) r.person_id,r.request_id,r.kind,r.status,",
    "r.read_week_index,r.created_week_index,r.career_stage_at_request,r.personality_voice,",
-   "greatest(r.created_week_index,r.settled_week_index) AS last_activity_week_index,",
+   "greatest(r.created_week_index,r.settled_week_index,",
+   "CASE WHEN r.personality_voice AND r.responded_week_index+1<=($6-CASE WHEN $5::boolean THEN 1 ELSE 0 END)",
+   "THEN r.responded_week_index+1 END) AS last_activity_week_index,",
    "coalesce(a.archived_through_week_index,-1) AS archived_through_week_index",
    "FROM ppw_backstage_requests r LEFT JOIN ppw_backstage_thread_archives a",
    "ON a.world_id=r.world_id AND a.promotion_id=r.promotion_id",
@@ -131,7 +133,7 @@ export async function readPortablePersonaWorkspace(pool:TransactionPool,s:Person
    "WHERE r.world_id=$1 AND r.promotion_id=$2",
    "AND r.person_id=ANY($3::text[])",
    "AND (NOT $5::boolean OR r.created_week_index<$6)",
-   "ORDER BY r.person_id,r.created_week_index DESC,r.request_id DESC LIMIT 551"
+   "ORDER BY r.person_id,last_activity_week_index DESC,r.created_week_index DESC,r.request_id DESC LIMIT 551"
   ].join(" "),[s.worldId,s.promotionId,roster.map(x=>x.person_id),
    s.playerId,updating,now]):[];
   const incomingById=new Map(incoming.map(x=>[x.person_id,x]));

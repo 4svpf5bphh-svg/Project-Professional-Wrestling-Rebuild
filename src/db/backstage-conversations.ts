@@ -666,7 +666,7 @@ export async function markBackstageThreadRead(pool:TransactionPool,s:{
    "JOIN ppw_promotions promo ON promo.world_id=c.world_id",
    "AND promo.promotion_id=c.promotion_id AND promo.lifecycle='ACTIVE'",
    "WHERE r.world_id=$1 AND r.promotion_id=$2 AND r.person_id=$4",
-   "AND w.world_id=r.world_id AND r.read_week_index IS NULL",
+   "AND w.world_id=r.world_id AND r.read_week_index IS NULL AND w.phase='OPEN'",
    "AND r.created_week_index>=greatest(0,(w.year-1)*52+w.week-105)",
    "AND EXISTS(SELECT 1 FROM ppw_contracts deal",
    "WHERE deal.world_id=r.world_id AND deal.promotion_id=r.promotion_id",

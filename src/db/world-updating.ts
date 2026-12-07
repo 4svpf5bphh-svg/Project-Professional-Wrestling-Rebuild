@@ -254,6 +254,12 @@ export async function processWorldUpdate(pool:TransactionPool,requested:Scope,de
     editorial_reply_state=CASE WHEN editorial_reply_state='PENDING' THEN 'FAILED' ELSE editorial_reply_state END,
     editorial_message_state=CASE WHEN editorial_message_state='PENDING' THEN 'FAILED' ELSE editorial_message_state END
    WHERE world_id=$1 AND (editorial_reply_state='PENDING' OR editorial_message_state='PENDING')`,[scope.worldId]);
+  // Reopen the private message receipt only at the atomic weekly publication.
+  // Applies to both accepted editorial text and deterministic fallback replies.
+  const completedWeek=(scope.year-1)*52+scope.week-1;
+  await tx.query(`UPDATE ppw_backstage_requests SET read_week_index=NULL
+   WHERE world_id=$1 AND personality_voice AND responded_week_index=$2
+    AND decision IS NOT NULL AND read_week_index IS NOT NULL`,[scope.worldId,completedWeek]);
   const opened=await tx.query("UPDATE ppw_worlds SET phase='OPEN',revision=revision+1 WHERE world_id=$1 AND phase='UPDATING' RETURNING world_id",[scope.worldId]);
   if(opened.length!==1)throw Error("World update could not reopen booking");
   return outcome("PUBLISHED","PUBLISH_WORLD_EDITION",[],{state:state==="READY"?"READY":"FALLBACK"});
