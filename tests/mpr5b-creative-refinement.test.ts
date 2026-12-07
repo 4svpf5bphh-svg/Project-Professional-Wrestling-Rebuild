@@ -48,6 +48,9 @@ test("Sol separates legal connective action from new decisive spots, format viol
  check(5,"MJF hit the Snap Dragon Suplex early. "+original);
  check(5,original+" Omega hit a Snap Dragon Suplex for the finish.");
  check(5,original+" MJF beat Omega.");
+ check(5,original+" MJF won the match.");
+ check(5,original+" MJF secured the victory.");
+ check(5,original+" MJF won over the crowd.",true);
  check(5,"Omega kicked out of MJF's One Winged Angel at two. Then MJF pinned Omega.");
  check(5,"MJF escaped Omega's One Winged Angel at two. Control changed hands as the match opened up. Omega then took a pin.");
  check(5,original+" MJF kicked out again at two.");
@@ -147,6 +150,9 @@ test("Terra keeps quantity roles, real public availability and verified signings
   summary:"Will Ospreay signed with PCW after his old contract expired."};
  assert.ok(edit(signing,"Will Ospreay has joined PCW. That gives the promotion another name to build around.").copy[signing.id]?.commentary);
  assert.equal(edit(signing,"Will Ospreay made his debut for PCW.").copy[signing.id]?.commentary,undefined);
+ assert.equal(edit(signing,"Will Ospreay signed with GWF. PCW will miss out.").copy[signing.id]?.commentary,undefined);
+ assert.equal(edit(signing,"Will Ospreay has joined GWF instead of PCW.").copy[signing.id]?.commentary,undefined);
+ assert.ok(edit(signing,"Will Ospreay signed with PCW. That gives them options.").copy[signing.id]?.commentary);
 });
 
 test("Sol keeps a no-winner decision and a protected finish distinct from a revealed fall",()=>{

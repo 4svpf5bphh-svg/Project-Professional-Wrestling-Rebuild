@@ -151,6 +151,19 @@ function creativePublicClaim(text:string,story:WeeklyStory,source:string){
     return "UNVERIFIED_CLAIM";
    const subject=story.title.split(signingVerb)[0]?.trim();
    if(subject&&!nameOccurs(body,subject)&&!norm(facts).includes(norm(body)))return "UNVERIFIED_CLAIM";
+   // Verify the destination immediately after a signing verb, rather than
+   // accepting any mention of the correct wrestler alongside a different employer.
+   const destination=/\b(?:signed|signs|signing)(?: (?:a|an|the|new|multi.year) (?:new )?(?:contract|deal))? (?:with|for|to)\s+(.+)|\b(?:joined|joins|coming to|headed to)\s+(.+)/i.exec(body);
+   if(destination){
+    const target=norm(destination[1]??destination[2]??"").replace(/^the /,"");
+    const promotion=norm(story.promotionName).replace(/^the /,"");
+    const acronym=promotion.split(" ").filter(Boolean).map(w=>w[0]).join("");
+    const begins=(name:string)=>!!name&&(target===name||target.startsWith(name+" "));
+    if(!begins(promotion)&&!(acronym.length>=2&&begins(acronym))&&
+     !begins("roster of "+promotion)&&!begins(promotion+" s roster")&&
+     !/^(?:its|their|the) (?:roster|ranks)\b/.test(target))
+     return "UNVERIFIED_CLAIM";
+   }
    continue;
   }
   if(availabilityVerb.test(body)&&!speculative){

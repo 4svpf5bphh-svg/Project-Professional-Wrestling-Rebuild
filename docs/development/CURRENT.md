@@ -1,5 +1,8 @@
 # Current PPW development state — MPR5B
 
+## 2026-12-07 — Independent creative refinement review
+Exact-head hosted Verify rebuild 47929839432 on 6f3f866bddba74dca65fe11e6b5c7e611b375a91 passed 252 mandatory steps (241 test + 11 WebKit), optional three-year gate skipped. Reviewed the production creative routes, preservation of strict legacy paths, actual raw-sample tests, workload evidence and private/public separation. Tightened two material factual holes found by source review: explicit losing-wrestler victory assertions without a named opponent in Sol match recaps, and Terra signing claims naming a different employer even if the correct wrestler and promotion appear elsewhere. Added paired offline regression assertions; no provider calls, budget/SQL changes or deployment. Exact new-head verification pending; no claim these new tests executed locally. No new broad model research; physical iPhone, live connectivity and consent/credit approval remain separate release decisions.
+
 ## 2026-12-07 — Creative Intelligence Refinement integrated candidate
 
 Resume the fetched MPR5B branch on draft PR #183. The prepared remote was `fa250f2eab0c7a42014eb38510291c08ac9391d2`. Its local unit suite passed 1,492 cases with 288 PostgreSQL-gated skips. Hosted [47924564630](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47924564630) passed WebKit but stopped before unit/PostgreSQL at a mobile Contract Desk masthead measurement taken while the portal was replacing its contents. The candidate uses a locator measurement that retries and still requires real bounds below 300 px.

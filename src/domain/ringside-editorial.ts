@@ -736,6 +736,12 @@ export function validateRingsideCopy(candidate:unknown,show:CompletedShowView,
     assertCreativeReplay(source,certifiedBookendReferences({...show,entries:[source]},moveSurface(slot.headline),true));
     assertUnrecordedTeamFall(source,prose);
     for(const loser of (source.matchContext?.sides.flat()??[]).filter(n=>!source.matchContext?.winnerNames.includes(n))){
+     const wrong=matchAlias(source,loser);
+     // A false outright winner claim need not name the opponent. Use explicit
+     // match-result wording, not general "won over the crowd" or near-wins.
+     const outright=new RegExp("(?<!\\S)"+wrong+" (?:won|wins) (?:the (?:match|bout|contest|victory|decision)|by (?:pinfall|submission|disqualification|count out))(?!\\S)|(?<!\\S)"+wrong+" (?:got|gets|secured|secures|took|takes|claimed|claims) the (?:win|victory|decision|three count)(?!\\S)","u");
+     if(source.matchContext?.winnerNames.length&&outright.test(moveSurface(prose)))
+      throw new Error("Ringside inverted the official match winner");
      for(const winner of source.matchContext?.winnerNames??[]){
       const wrong=matchAlias(source,loser),right=matchAlias(source,winner);
       const reversal=new RegExp("(?<!\\S)(?:"+wrong+" (?:beat|beats|pins|pinned|submitted|defeated|defeats|got the win over|won against) "+right+
