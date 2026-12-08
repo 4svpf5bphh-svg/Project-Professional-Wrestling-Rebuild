@@ -15,7 +15,7 @@ import {readBusinessWorkspace} from "../src/db/business-workspace.js";
 import {requestGroqEditorial} from "../src/db/groq-ai-director.js";
 import {publishWeeklyWorldEditorial,readWeeklyWorldEditorialRuns,serializeWeeklyInspection} from "../src/db/weekly-world-editorial.js";
 import {dispatchCardRpc} from "../src/web/card-rpc.js";
-import {weeklyHotTagThread} from "../src/domain/weekly-world-editorial.js";
+import {weeklyHotTagThread,weeklyRatingsStory} from "../src/domain/weekly-world-editorial.js";
 import {openAiIncentiveModel} from "../src/domain/openai-incentive-policy.js";
 const url=process.env.PPW_NEON_TEST_URL;
 test("certified human and AI shows publish public awards, kept replay-safe and inaccessible to outsiders",{
@@ -823,6 +823,35 @@ test("sealed Terra edition dispatches the same public bytes with different priva
   });
   await db.close();
  }
+});
+
+test("Business TV Watch waits for publication and keeps a partial headline",{
+ skip:!url?"No disposable PostgreSQL":false
+},async()=>{
+ const db=postgresPool(url!,3),worldId="tv-watch-"+randomUUID(),playerId="manager-"+worldId,promotionId="regional";
+ const story=weeklyRatingsStory(1,43,[{promotionId,promotionName:"Regional Pro",rating:0.51,humanManaged:true}])!;
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:worldId,name:"TV Watch disclosure",seed:1,rulesetVersion:"test"});
+   await addPromotion(tx,worldId,{id:promotionId,name:"Regional Pro",tier:"REGIONAL"});
+   await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[playerId]);
+   await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,playerId]);
+   await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id,active) VALUES($1,$2,$3,true)",[worldId,playerId,promotionId]);
+   await tx.query("INSERT INTO ppw_world_news_weeks(world_id,year,week) VALUES($1,1,43)",[worldId]);
+   await tx.query("UPDATE ppw_worlds SET week=44,phase='UPDATING' WHERE world_id=$1",[worldId]);
+   await tx.query(`INSERT INTO ppw_world_update_runs(world_id,year,week,state,public_state,public_claim_token,public_claim_until)
+    VALUES($1,1,43,'ACTIVE','PROCESSING','synthetic-tv',clock_timestamp()+interval '5 minutes')`,[worldId]);
+   await tx.query(`INSERT INTO ppw_weekly_world_editorial(world_id,year,week,state,copy_json,rating_story)
+    VALUES($1,1,43,'READY',$2::jsonb,$3::jsonb)`,[worldId,JSON.stringify({[story.id]:{headline:"Regional Pro on the dial"}}),JSON.stringify(story)]);
+  });
+  const scope={worldId,playerId,promotionId};
+  assert.equal((await readBusinessWorkspace(db.pool,scope)).ratingsEditorial,undefined);
+  await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_worlds SET phase='OPEN' WHERE world_id=$1",[worldId]));
+  const editorial=(await readBusinessWorkspace(db.pool,scope)).ratingsEditorial;
+  assert.equal(editorial?.headline,"Regional Pro on the dial");
+  assert.equal(editorial?.commentary,undefined);
+  assert.equal(editorial?.summary,story.summary);
+ }finally{await db.close();}
 });
 
 test("Terra keeps a quiet week on deterministic Wire without reserving a request",{

@@ -119,6 +119,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
      (SELECT jsonb_build_object('year',b.year,'week',b.week,'story',b.rating_story,'copy',b.copy_json->($4::text))
       FROM ppw_weekly_world_editorial b WHERE b.world_id=w.world_id
        AND (b.year,b.week)<(w.year,w.week)
+       AND NOT EXISTS(SELECT 1 FROM ppw_world_update_runs r
+        WHERE w.phase='UPDATING' AND r.world_id=b.world_id AND r.year=b.year AND r.week=b.week AND r.state='ACTIVE')
       ORDER BY b.year DESC,b.week DESC LIMIT 1) AS ratings_editorial,
      financial.finance_event_count,financial.finance_categories,financial.finance_recent,
      financial.last_remote_merchandise,financial.merchandise_sellers,
@@ -470,7 +472,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
   const ratingCopy=ratingStory&&edition?validateWeeklyStoryCopy(ratingStory,edition.copy):null;
   const ratingsEditorial:{ratingsEditorial?:{year:number;week:number;title:string;summary:string;headline?:string;commentary?:string}}=
    ratingStory?{ratingsEditorial:{year:ratingStory.year,week:ratingStory.week,title:ratingStory.title,summary:ratingStory.summary,
-    ...(ratingCopy?.headline&&ratingCopy.commentary?{headline:ratingCopy.headline,commentary:ratingCopy.commentary}:{})}}:{};
+    ...(ratingCopy?.headline?{headline:ratingCopy.headline}:{}),
+    ...(ratingCopy?.commentary?{commentary:ratingCopy.commentary}:{})}}:{};
   return {
    ...ratingsEditorial,
    name:w.name,tier:w.tier,year:w.year,week:w.week,phase:w.phase,

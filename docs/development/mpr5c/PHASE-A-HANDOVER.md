@@ -11,4 +11,6 @@ Issue #184 and branch `multiplayer-readiness/mpr5c-right-hand`. The owner-prepar
 
 First draft head `6ea3a06a8517a8f4e0ab0cf2a0e388acbefe40d1` stopped at hosted typecheck. The correction uses the actual authored angle action keys, preserves the prompt field shape and adds a fixture that checks names, authored lines and the private-direction exclusion.
 
+The final reader audit included Business TV Watch. Its existing query now selects only a published edition, and either the saved headline or commentary can render on its own. The disposable database regression exercises the sealed and open states.
+
 Resume by fetching the branch and matching the draft PR head to the **Verify rebuild** workflow result. Do not release without owner approval. A later authorised release needs migration `0227` before the expanded publisher is used. Production provider quality remains unmeasured by the offline fixtures. [Exact-head verification runs](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/workflows/verify.yml?query=branch%3Amultiplayer-readiness%2Fmpr5c-right-hand)
