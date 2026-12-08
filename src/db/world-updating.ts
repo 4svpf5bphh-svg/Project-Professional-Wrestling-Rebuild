@@ -7,11 +7,15 @@ import type {GeminiEditorialConfig} from "../domain/gemini-editorial-policy.js";
 import {publishWeeklyWorldEditorial} from "./weekly-world-editorial.js";
 import {processPromotionWeeklyCorrespondence} from "./backstage-dialogue-editorial.js";
 
+import {claimRightHandEditorial,finishRightHandEditorial} from "./right-hand.js";
+import type {OpenAiIncentive} from "../domain/openai-incentive-policy.js";
+
 type Scope={worldId:string;year:number;week:number};
 type ShowJob={show_id:string;promotion_id:string;player_id:string;state:string;retry_after:number};
 type DialogueJob={promotion_id:string;player_id:string;state:string;retry_after:number};
 type Claim={kind:"SHOW";scope:Scope;job:ShowJob;token:string}|
  {kind:"DIALOGUE";scope:Scope;job:DialogueJob;token:string}|
+ {kind:"ADVICE";scope:Scope;job:NonNullable<Awaited<ReturnType<typeof claimRightHandEditorial>>>}|
  {kind:"PUBLIC";scope:Scope;token:string}|
  {kind:"WAIT";retryAfterSeconds?:number}|{kind:"DONE"|"NONE"};
 const outcome=(status:"PUBLISHED"|"LIMIT_REACHED"|"BLOCKED",action?:string,blockers:string[]=[],
@@ -68,7 +72,7 @@ const $1=(v:string)=>v;
 type SelectedIncentive=ReturnType<typeof import("../domain/openai-incentive-policy.js").openAiIncentiveRoute>;
 type Dependencies={terraKey?:string;groqKey?:string;transport?:typeof fetch;gemini?:GeminiEditorialConfig;
  resultsIncentive?:SelectedIncentive;mediaIncentive?:SelectedIncentive;
- dialogueRoutine?:GeminiEditorialConfig;dialogueComplex?:SelectedIncentive;
+ dialogueRoutine?:GeminiEditorialConfig;dialogueComplex?:SelectedIncentive;advice?:OpenAiIncentive;
  generate?:typeof loadRingsideCommentary;
  dialogue?:typeof processPromotionWeeklyCorrespondence;
  publish?:typeof publishWeeklyWorldEditorial};
@@ -149,6 +153,14 @@ export async function processWorldUpdate(pool:TransactionPool,requested:Scope,de
     WHERE world_id=$1 AND year=$2 AND week=$3 AND state='WAITING'`,p);
   }
   if(run.public_state==="PROCESSING"&&run.retry_after>0)return {kind:"WAIT",retryAfterSeconds:run.retry_after};
+  if(deps.advice&&run.public_state==="WAITING"){
+   const advice=await claimRightHandEditorial(tx,scope);
+   if(advice){
+    if(advice.editorial_state==="PROCESSING"&&advice.retry_after>0)
+     return {kind:"WAIT",retryAfterSeconds:advice.retry_after};
+    return {kind:"ADVICE",scope,job:advice};
+   }
+  }
   await tx.query(`UPDATE ppw_world_update_runs SET public_state='PROCESSING',public_claim_token=$4,
    public_claim_until=clock_timestamp()+interval '90 seconds'
    WHERE world_id=$1 AND year=$2 AND week=$3 AND state='ACTIVE'`,[...p,token]);
@@ -223,6 +235,10 @@ export async function processWorldUpdate(pool:TransactionPool,requested:Scope,de
   return saved?outcome("LIMIT_REACHED","PREPARE_WRESTLER_CORRESPONDENCE",[],
    {state:state==="FALLBACK"?"FALLBACK":job.state==="PROCESSING"?"RECOVERED":"READY"}):processing();
  }
+ if(claim.kind==="ADVICE"){
+  const state=await finishRightHandEditorial(pool,claim.scope,claim.job,deps.advice!,deps.transport??fetch);
+  return state?outcome("LIMIT_REACHED","PREPARE_RIGHT_HAND",[],{state}):processing();
+ }
  if(claim.kind!=="PUBLIC")throw Error("Unknown World update stage");
  const {scope,token}=claim,p=[scope.worldId,scope.year,scope.week];
  let state="FALLBACK";
@@ -240,13 +256,21 @@ export async function processWorldUpdate(pool:TransactionPool,requested:Scope,de
  }
  return withWorldTransaction(pool,async tx=>{
   await tx.query("SELECT world_id FROM ppw_worlds WHERE world_id=$1 FOR UPDATE",[scope.worldId]);
-  const saved=await tx.query(`UPDATE ppw_world_update_runs SET state='COMPLETE',public_state=$5,
+  const saved=await tx.query(`
+   WITH finished AS (
+    UPDATE ppw_world_update_runs SET state='COMPLETE',public_state=$5,
    public_claim_token=NULL,public_claim_until=NULL,finished_at=clock_timestamp()
    WHERE world_id=$1 AND year=$2 AND week=$3 AND public_claim_token=$4 AND state='ACTIVE'
    AND NOT EXISTS(SELECT 1 FROM ppw_world_update_jobs j WHERE j.world_id=$1 AND j.year=$2 AND j.week=$3
     AND j.state IN ('WAITING','PROCESSING'))
    AND NOT EXISTS(SELECT 1 FROM ppw_world_update_dialogue_jobs d WHERE d.world_id=$1 AND d.year=$2 AND d.week=$3
-    AND d.state IN ('WAITING','PROCESSING')) RETURNING world_id`,[...p,token,state]);
+    AND d.state IN ('WAITING','PROCESSING')) RETURNING world_id
+   ), fallback AS (
+    UPDATE ppw_right_hand_packets h SET editorial_state='FALLBACK',claim_token=NULL,claim_until=NULL
+    FROM finished f WHERE h.world_id=f.world_id AND h.week_index=($2::integer-1)*52+$3::integer
+     AND h.editorial_state IN ('WAITING','PROCESSING')
+   )
+   SELECT world_id FROM finished`,[...p,token,state]);
   if(!saved.length)return processing();
   await tx.query(`UPDATE ppw_weekly_world_editorial SET state='FAILED',diagnostic='INTERRUPTED',
    completed_at=clock_timestamp() WHERE world_id=$1 AND year=$2 AND week=$3 AND state='PENDING'`,p);

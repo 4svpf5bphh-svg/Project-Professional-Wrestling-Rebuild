@@ -38,6 +38,8 @@ export type StaffCoverageVacancy={
  graceWeeksRemaining:number;
 };
 
+export type RecentStaffVacancy={role:StaffRole;roleSlot?:number;endedWeekIndex:number};
+
 export type StaffCoverageReport={
  tier:ShowTier;
  requiredSeats:number;
@@ -60,7 +62,7 @@ export function evaluateStaffCoverage(input:{
  weekIndex:number;
  staffGraceUntilWeekIndex:number|null;
  activeRoles:readonly {role:StaffRole;roleSlot?:number;craft?:number;reliability?:number;people?:number}[];
- recentVacancies?:readonly {role:StaffRole;endedWeekIndex:number}[];
+ recentVacancies?:readonly RecentStaffVacancy[];
 }):StaffCoverageReport{
  const targets=TIER_STAFF_TARGETS[input.tier];
  const requiredSeats=tierRequiredSeatCount(input.tier);
@@ -80,14 +82,21 @@ export function evaluateStaffCoverage(input:{
   filledRequiredSeats+=Math.min(required,filled);
   const missing=Math.max(0,required-filled);
   if(missing<=0)continue;
-  const matchingRecent=(input.recentVacancies??[]).filter(v=>
-   v.role===roleKey&&v.endedWeekIndex<=input.weekIndex&&input.weekIndex<v.endedWeekIndex+STAFF_GRACE_WEEKS);
-  const graceCovered=inTierGrace?missing:Math.min(missing,matchingRecent.length);
+  const occupiedSlots=new Set(input.activeRoles.filter(seat=>seat.role===roleKey)
+   .map(seat=>seat.roleSlot??1));
+  const recentSlots=new Map<number,number>();
+  for(const vacancy of input.recentVacancies??[]){
+   const slot=vacancy.roleSlot??1;
+   if(vacancy.role!==roleKey||occupiedSlots.has(slot)||vacancy.endedWeekIndex>input.weekIndex)continue;
+   const remaining=vacancy.endedWeekIndex+STAFF_GRACE_WEEKS-input.weekIndex;
+   if(remaining>0)recentSlots.set(slot,Math.max(remaining,recentSlots.get(slot)??0));
+  }
+  const graceCovered=inTierGrace?missing:Math.min(missing,recentSlots.size);
   const uncovered=Math.max(0,missing-graceCovered);
   const graceWeeksRemaining=inTierGrace
    ?tierGraceWeeksRemaining
    :graceCovered>0
-    ?Math.max(...matchingRecent.map(v=>v.endedWeekIndex+STAFF_GRACE_WEEKS-input.weekIndex))
+    ?Math.max(...recentSlots.values())
     :0;
   vacancies.push({role:roleKey,required,filled,missing,graceCovered,uncovered,graceWeeksRemaining});
   if(uncovered>0){

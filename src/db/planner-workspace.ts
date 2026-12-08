@@ -1,3 +1,4 @@
+import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
 import {annualPosterAttachmentsSql} from "./custom-ppv-posters.js";
 import type {AnnualPosterAttachment,AnnualPosterEdition,CustomPpvPoster} from "../domain/custom-ppv-poster.js";
 import {administrationVenueOverBudgetSql} from "./financial-administration.js";
@@ -64,6 +65,7 @@ export interface PlannerVenuePressure {
 }
 export interface ActiveProgrammeOutline {programmeId:string;name:string}
 export interface PlannerView {
+ rightHand?:import("../domain/right-hand.js").RightHandBrief;
  promotionId?:string;customPosterUploads?:boolean;annualPosters?:AnnualPosterAttachment[];confirmedPremium?:AnnualPosterEdition[];
  worldName:string;promotionName:string;year:number;week:number;
  worldRevision:number;canEdit:boolean;creativeOutline:CreativeWeekOutline[];
@@ -88,7 +90,7 @@ type Owner={world_name:string;promotion_name:string;year:number;week:number;
  economics_tier:ShowTier|null;economics_reach:number|null;economics_support:string|null;recent_premium_weeks?:number[];
  recent_local_shows?:LocalShowVisit[];
  broadcast_package:string|null;creative_outline:unknown;active_programmes:unknown;
- shared_event?:PlannerView["sharedEvent"]|null;
+ shared_event?:PlannerView["sharedEvent"]|null;right_hand?:RightHandRow|null;
  broadcast_slot:{offerCode:string;day:number|null;hour:number|null;
  startWeekIndex:number;endWeekIndex:number}|null};
 async function owner(tx:SqlRows,s:PlannerScope,includeSharedEvent=false):Promise<Owner>{
@@ -104,6 +106,7 @@ async function owner(tx:SqlRows,s:PlannerScope,includeSharedEvent=false):Promise
   CASE WHEN w.show_economics_enabled THEN
    (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::text END AS economics_support,
   ${includeSharedEvent?`${annualPosterAttachmentsSql("w.year")} AS annual_posters,
+   ${rightHandColumn("w","p.promotion_id","$3","'BOOK','VENUE'")},
    CASE WHEN w.show_economics_enabled AND (w.year-1)*52+w.week-1>0 THEN
    ARRAY(${recentPremiumHistorySql("w.world_id","p.promotion_id","(w.year-1)*52+w.week-1")})
    ELSE ARRAY[]::integer[] END AS recent_premium_weeks,
@@ -341,6 +344,7 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
   if(year>=owned.premium_plan_start_year&&!yearly.has(year))
    yearly.set(year,[]);
  return {
+  ...rightHandView(owned.right_hand),
   worldName:owned.world_name,promotionName:owned.promotion_name,promotionId:s.promotionId,
   annualPosters:owned.annual_posters??[],
   confirmedPremium:confirmed.flatMap(plan=>plan.events.map(event=>({

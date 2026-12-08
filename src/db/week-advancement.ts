@@ -28,6 +28,7 @@ import {settleRecurringWorldFinances} from "./weekly-recurring-finances.js";
 import {queueAiMarketBids} from "./ai-market-bids.js";
 import {expireAndRetainAiContracts} from "./ai-contract-continuity.js";
 import {settleSealedStaffOffers} from "./sealed-staff-market.js";
+import {rightHandRolloverSql} from "./right-hand.js";
 import {settleAiStaffCoverage} from "./ai-staff-coverage.js";
 import {settleCommercialWorldWeek} from "./weekly-commercial-settlement.js";
 import {reviewWorldPromotionCompetition} from "./promotion-competition.js";
@@ -387,8 +388,9 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       }
       await publishBackstageCurveballs(tx,input.worldId,year,week,String(states[0]!.seed));
       await tx.query(
-        "INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload) VALUES($1,$2,$3,'WORLD_WEEK_COMPLETED',$4::jsonb)",
-        [input.worldId,year,week,JSON.stringify({resolvedPromotions:resolved})],
+        rightHandRolloverSql,
+        [input.worldId,year,week,JSON.stringify({resolvedPromotions:resolved}),
+         input.manualRecovery===true&&input.deferEditorial===true],
       );
       if(input.manualRecovery&&input.deferEditorial)await startWorldUpdating(tx,{worldId:input.worldId,year,week});
       return {completedYear:year,completedWeek:week,

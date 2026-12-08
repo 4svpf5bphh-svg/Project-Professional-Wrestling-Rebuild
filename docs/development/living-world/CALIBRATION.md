@@ -826,10 +826,10 @@ Track C introduces tier-based staffing bands (`STAFF_GRACE_WEEKS = 4`, exclusive
 
 | Tier | Required seats | Seeded weekly payroll | Catalog salary range | Crowd delta (full / uncovered) | Production cost sample (full / uncovered) | Injury factor (full / uncovered) | Notes |
 | --- | ---: | ---: | --- | --- | --- | --- | --- |
-| `INDEPENDENT` | 0 | $0/wk | $0 | — | — | — | Optional employment only |
+| `LOCAL` / `INDEPENDENT` | 0 | $0/wk | $0 | — | — | — | Optional employment only |
 | `RISING` | 3 | $2,490/wk | $1,760–$3,210 | `+0.4 / -0.3` | — | `0.969 / 1.08` | `recDrag 1.5`, Dojo `1.04x` (`TRAINER`, `MEDICAL`, `ROAD_AGENT`) |
-| `NATIONAL` | 7 | $5,640/wk | $3,940–$7,290 | `+1.4 / -1.1` | `$119,037 / $130,000` (on `$125k`) | `0.969 / 1.12` | Adds `HEAD_OF_REFEREEING`, `COMMENTATOR` (1), `CREATIVE`, `PRODUCTION` |
-| `GLOBAL` | 10 | $7,897/wk | $5,717–$10,305 | `+1.8 / -1.2` | `$285,690 / $312,000` (on `$300k`) | `0.969 / 1.12` | Single vs duo commentary `1.3 vs 1.7`; adds `COMMENTATOR` (2), `HEAD_OF_TALENT`, `SCOUT`, `TALENT_MANAGER` |
+| `NATIONAL` | 7 | $5,640/wk | $3,940–$7,290 | `+1.4 / -1.1` | `$119,037 / $130,000` (on `$125k`) | `0.969 / 1.12` | Adds `REFEREE` (department lead), `COMMENTATOR` (1), `CREATIVE`, `PRODUCTION` |
+| `GLOBAL` | 10 | $7,897/wk | $5,717–$10,305 | `+1.8 / -1.2` | `$285,690 / $312,000` (on `$300k`) | `0.969 / 1.12` | Single vs duo commentary `1.3 vs 1.7`; adds the second `COMMENTATOR`, `SCOUT` and `TALENT_MANAGER` |
 
 ### Matched 52-week `tiers` seed `7241` (`PPW_BALANCE_COMPANIES=8`, `PPW_BALANCE_WEEKS=52`)
 
@@ -850,3 +850,9 @@ Track C introduces tier-based staffing bands (`STAFF_GRACE_WEEKS = 4`, exclusive
 ## MPR5C Assignment 2 Arena Pulse sign-in checkpoint
 
 The approved sign-in layout uses the existing auth and session endpoints and existing production logo. The release build and six Chromium access/control checks passed. This checkpoint changes presentation; Track C seed 7241 evidence remains the staffing reference and the integrated Track B query measurement follows.
+
+## MPR5C Assignment 2 integrated workload
+
+- The signed Home overview still performs one SQL statement. The selected-assistant disposable fixture with private priorities returned one SQL row and 3,295 encoded result bytes. The existing 643-wrestler mobile workload retained its ceiling and returned 15 statements, 86 rows and 45,356 encoded result bytes. The Track C checkpoint reported 45,302 bytes for those screens. Contract Desk measured five statements with 122 rows and 75,538 encoded bytes on its 600-person World. Existing desk SQL ceilings remained in force. Results has one indexed scoped read after final reveal when a packet contains that show. Preference saves and the explicitly opened History panel each use one statement. Weekly snapshot and disabled-route fallback are part of existing weekly statements.
+- In the disposable two-manager equivalent-evidence case, the mocked Sol Low requests were byte-identical at 934 bytes each and capped at 400 completion tokens each. The mock accounted for 314 total tokens per accepted reply; both promotions used the shared Sol/Astra allowance. The entire mocked lease/allowance case took 674 ms locally, including setup, publication, an expired claim and an allowance denial. Quiet, expired and allowance-denied paths did not dispatch. This is an offline transport/SQL measurement. It gives no live latency or provider-billing estimate.
+- The per-seat grace correction removes duplicate coverage from repeated departures in the same seat. One vacant slot can earn one four-week grace period; filling that slot does not extend grace to a never-filled co-host slot. Reuse the matched seed 7241 Track C payroll and balance table above. The integrated candidate also runs the standard 52-week verification in **Verify rebuild**. Migration 0229 was parsed and replayed on disposable PostgreSQL; the hosted gate applies both 0228 and 0229 twice.

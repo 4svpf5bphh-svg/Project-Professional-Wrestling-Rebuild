@@ -131,3 +131,17 @@ test("Medical injury risk factor and Trainer Dojo progression multiplier stay wi
  assert.ok(dojoMult>=1&&dojoMult<=1.25);
  assert.equal(trainerDojoProgressionMultiplier(null),1);
 });
+
+test("repeated departures in one commentary seat cannot cover both Global vacancies",()=>{
+ const recentVacancies=[
+  {role:"COMMENTATOR" as const,roleSlot:1,endedWeekIndex:9},
+  {role:"COMMENTATOR" as const,roleSlot:1,endedWeekIndex:10},
+ ];
+ const evaluate=(activeRoles:{role:"COMMENTATOR";roleSlot:number}[])=>
+  evaluateStaffCoverage({tier:"GLOBAL",weekIndex:10,staffGraceUntilWeekIndex:null,activeRoles,recentVacancies})
+   .vacancies.find(v=>v.role==="COMMENTATOR");
+ assert.deepEqual(evaluate([]),{role:"COMMENTATOR",required:2,filled:0,missing:2,
+  graceCovered:1,uncovered:1,graceWeeksRemaining:4});
+ assert.equal(evaluate([{role:"COMMENTATOR",roleSlot:1}])?.uncovered,1,
+  "refilling that seat must not grant grace to its never-filled co-host seat");
+});

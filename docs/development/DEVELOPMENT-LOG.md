@@ -1,5 +1,9 @@
 # PPW development checkpoint ledger
 
+## 2026-12-08 — Assignment 2 integrated candidate: Right Hand, staffing and sign-in
+
+Parent `a58124a43a81eeb55803746b7df65c4e121d2830`. Migration `0229_right_hand.sql` adds owner preference and immutable weekly packets. Publication and stale advice use the existing World and desk boundaries. Results admits a private review after complete reveal. Consolidated the generic Road Agent recommendation when an assistant review is displayed and kept certified specialist evidence, Staff Meeting and actionable notices. Reconciled duplicate departures against actual staff seats (including Global's second commentator) and used the same coverage evaluator for the Staff Office, match scoring and advice. The approved portraits total 40,950 source bytes. The release build verified 41 media files. The signed two-manager Chromium journey passed with all four approved viewport widths and zero provider transports. Focused rollover, staffing, scoring, and mobile budget checks passed 16 cases. Local evidence and the exact steps for the hosted handoff are recorded in [Assignment 2](mpr5c/ASSIGNMENT-2.md#integrated-handover) and [CALIBRATION](living-world/CALIBRATION.md#mpr5c-assignment-2-integrated-workload).
+
 ## 2026-12-08 — Assignment 2 Arena Pulse sign-in checkpoint
 
 Parent `932a1ae42be0cefcb0f19e3b2ce743edd54f8975`. Verified the supplied six manifest entries, applied the approved login layout to the existing form using the production PPW logo and preserved the signed session flow. Release build and six Chromium cases in `two-manager-host-access.spec.ts` and `v22-control-review.spec.ts` passed. The submit label remains “Sign in” for consistency with the application. Next: Track B selection, cached packet and existing screen integration, then combined evidence at 320/390/430px and desktop.

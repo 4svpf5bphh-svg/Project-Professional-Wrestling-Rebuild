@@ -146,5 +146,13 @@
   "apps/web/public/branding/arena-pulse/legacy/tournaments.webp": {
     "bytes": 103938,
     "sha256": "2e61ae9039976fb46e471a1df59844efe386fda1acfc40d5492b1acf6279cde2"
+  },
+  "apps/web/public/branding/arena-pulse/right-hand-brick.webp": {
+    "bytes": 20986,
+    "sha256": "212d133b09160d6f7ace7e45767ca323c88e5439db87eb354c664c4eeeac7f1d"
+  },
+  "apps/web/public/branding/arena-pulse/right-hand-syble.webp": {
+    "bytes": 19964,
+    "sha256": "45f2648682ba2af026ca82205cbfcfcb10965f5693255f4fc0b17f663b222050"
   }
 }

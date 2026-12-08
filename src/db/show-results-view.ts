@@ -1,3 +1,4 @@
+import {hasRightHandResultsSql} from "./right-hand.js";
 import type {ShowDelivery} from "../domain/show-delivery.js";
 import type {CustomPpvPoster} from "../domain/custom-ppv-poster.js";
 import {sharedShowShareSql,sharedShowAmountsSql} from "./shared-show-finance.js";
@@ -83,6 +84,7 @@ export interface CompletedShowView {
  eventPosterStyle?:string|null;
  customPoster?:CustomPpvPoster&{promotionId:string};
  careerBreakthroughs?:ShowCareerBreakthrough[];
+ hasRightHandReview?:boolean;
  matchCount:number;angleCount:number;entries:ShowResultEntry[];staffReport?:RoadAgentReport|null;
  weekShows?:CompletedWeekShow[];
  /** One saved event-time 20B bundle; never triggers generation when read. */
@@ -126,9 +128,10 @@ export async function readCompletedShowView(
     net_result:string|null;incremental_cash:string|null;
     shortform_json:unknown|null;shortform_state:string|null;
     career_breakthroughs:ShowCareerBreakthrough[]|null;
-    week_shows:CompletedWeekShow[]|null;
+    week_shows:CompletedWeekShow[]|null;has_right_hand_review:boolean|null;
     weekly_threads:{story:WeeklyStory;copy:unknown}[]|null}>(`
    SELECT c.receipt_json,d.show_name,d.booking_class,skin.style AS results_skin,
+    ${hasRightHandResultsSql("c","$2","$3")} AS has_right_hand_review,
     series_art.style AS event_poster_style,
     CASE WHEN custom_art.asset_id IS NOT NULL
      THEN jsonb_build_object('id',custom_art.asset_id,'fit',custom_art.fit) END AS custom_poster,
@@ -545,6 +548,7 @@ export async function readCompletedShowView(
   }
   entries.sort((a,b)=>a.position-b.position);
   const show:CompletedShowView={showId:input.showId,year:receipt.year,week:receipt.week,
+   ...(rows[0]!.has_right_hand_review?{hasRightHandReview:true}:{}),
    promotionName:rows[0]!.promotion_name,broadcastPackage:rows[0]!.broadcast_package,
    eventPosterStyle:rows[0]!.booking_class==="PREMIUM"?rows[0]!.event_poster_style:null,
    ...(rows[0]!.custom_poster?{customPoster:{...rows[0]!.custom_poster,promotionId:input.promotionId}}:{}),

@@ -1,3 +1,5 @@
+import {chooseRightHand,showRightHandHistory} from "../../../src/ui/right-hand.js";
+import type {RightHandBrief,RightHandPreference} from "../../../src/domain/right-hand.js";
 import {mountWorldHomePage} from "../../../src/web/home-browser.js";
 import "./workspace-styles.js";
 import {consumeProgrammeFocus,consumeBackstageRivalryFocus,consumeBackstageStoryFocus,
@@ -366,6 +368,33 @@ function closeAccountProfile(){
  if(dialog?.open)dialog.close();
  dialog?.remove();
 }
+function chooseAssistant(){
+ const current=session,promotion=current?.overview.promotion;
+ if(!current||!promotion||document.querySelector(".ppw-right-hand-dialog[open]"))return;
+ const call=createCardClient({worldId:current.worldId,promotionId:promotion.id,
+  csrfToken:current.csrfToken,showId:""});
+ chooseRightHand(promotion.rightHand,async(preference:RightHandPreference)=>{
+  const saved=await call("setRightHand",preference) as RightHandPreference;
+  if(session!==current)return;
+  promotion.rightHand={...saved,items:[],weekIndex:(current.overview.world.year-1)*52+current.overview.world.week-1};
+  const updated=await call("overview").catch(()=>null) as PlayerWorldOverview|null;
+  if(session!==current)return;
+  if(updated?.promotion?.id===promotion.id&&observeWorld(updated.world)){
+   current.overview=updated;
+   updateShellUnread(updated);
+  }
+  if(readHostSection(location.hash)==="home")
+   renderSection(false,current.overview);
+ });
+}
+function openAssistantHistory(){
+ const current=session,promotion=current?.overview.promotion;
+ if(!current||!promotion||document.querySelector(".ppw-right-hand-dialog[open]"))return;
+ const call=createCardClient({worldId:current.worldId,promotionId:promotion.id,
+  csrfToken:current.csrfToken,showId:""});
+ showRightHandHistory(async()=>await call("rightHandHistory") as RightHandBrief[]);
+}
+
 function openAccountProfile(){
  if(!session?.overview.promotion||session.overview.membership!=="ACTIVE"||session.ownerName===null)return;
  if(document.querySelector("#ppw-account-profile")||drawerExpanded)return;
@@ -457,7 +486,7 @@ function openAccountProfile(){
  const achievements=button("Trophy Room",()=>{dialog.close();openSection("achievements");});
  const signout=button("Sign out",()=>void signOut());
  signout.className="ppw-shell-signout ppw-pulse-secondary";
- links.append(wallet,cosmetics,achievements,signout);
+ links.append(wallet,cosmetics,achievements,button("Assistant preference",()=>{dialog.close();chooseAssistant();}),signout);
  if(current.canManualAdvance||current.canAiBenchmark)links.append(button("Control Room",()=>{dialog.close();openSection("admin");}));
  const presentation=cinematicPreferences({worldId:current.worldId,playerId:current.playerId});presentation.append(opening);dialog.append(top,hero,profile,settings,presentation,links);
  dialog.addEventListener("close",()=>{
@@ -658,7 +687,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
  const currentSession=session,promotion=session.overview.promotion;
  closeCinematic();closeAccountProfile();
  for(const dialog of document.querySelectorAll<HTMLDialogElement>(
-  "#game dialog[open], body > dialog:is(.ppw-choice-dialog,.ppw-v22-sort-sheet,.ppw-v22-compare-dialog)[open]"))
+  "#game dialog[open], body > dialog:is(.ppw-choice-dialog,.ppw-v22-sort-sheet,.ppw-v22-compare-dialog,.ppw-right-hand-dialog)[open]"))
   dialog.close();
  document.querySelector(".ppw-launch-splash")?.remove();
  document.documentElement.dataset.ppwPromotion=promotionBrand(session.overview.promotion.name).key;
@@ -810,7 +839,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
     confirm:"EXTEND_SHARED_BOOKING",year,week
    },session?.csrfToken):undefined,
    async()=>{await offerUnseenLegendReveals(scope,view);},openResults,
-   openBooking,initialOverview,openShowtime);return;
+   openBooking,initialOverview,openShowtime,chooseAssistant,openAssistantHistory);return;
   }
   case "admin":{
    const context={csrfToken:session.csrfToken,back,
@@ -1038,6 +1067,7 @@ async function loadSession(){
  session=null;worldPosition=null;revisionProbe=null;shellWeekIndex=0;
  closeCinematic();closeAccountProfile();
  document.querySelector(".ppw-launch-splash")?.remove();
+ document.querySelectorAll<HTMLDialogElement>(".ppw-right-hand-dialog[open]").forEach(dialog=>dialog.close());
  pendingBackstageThread=null;pendingLegends=null;
  suspendBooking();retainedVisits.clear();
  lastRenderedSection=null;backstageReturnSection="home";hostVisit=null;worldWorkspace=null;businessWorkspace=null;

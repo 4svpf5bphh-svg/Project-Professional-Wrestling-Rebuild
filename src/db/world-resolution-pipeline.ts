@@ -47,10 +47,15 @@ export async function inspectWorldResolutionReadiness(
        OR (r.public_state='PROCESSING' AND coalesce(r.public_claim_until>clock_timestamp(),false)))
        OR EXISTS(SELECT 1 FROM ppw_world_update_dialogue_jobs d
         WHERE d.world_id=r.world_id AND d.year=r.year AND d.week=r.week
-         AND d.state='PROCESSING' AND coalesce(d.claim_until>clock_timestamp(),false)) THEN 'PROCESSING'
+         AND d.state='PROCESSING' AND coalesce(d.claim_until>clock_timestamp(),false))
+       OR EXISTS(SELECT 1 FROM ppw_right_hand_packets h WHERE h.world_id=r.world_id
+        AND h.week_index=(r.year-1)*52+r.week AND h.editorial_state='PROCESSING'
+        AND h.claim_until>clock_timestamp()) THEN 'PROCESSING'
       WHEN bool_or(j.state='PROCESSING' OR r.public_state='PROCESSING')
        OR EXISTS(SELECT 1 FROM ppw_world_update_dialogue_jobs d
-        WHERE d.world_id=r.world_id AND d.year=r.year AND d.week=r.week AND d.state='PROCESSING') THEN 'RECOVERY_AVAILABLE'
+        WHERE d.world_id=r.world_id AND d.year=r.year AND d.week=r.week AND d.state='PROCESSING')
+       OR EXISTS(SELECT 1 FROM ppw_right_hand_packets h WHERE h.world_id=r.world_id
+        AND h.week_index=(r.year-1)*52+r.week AND h.editorial_state='PROCESSING') THEN 'RECOVERY_AVAILABLE'
       ELSE 'WAITING' END AS state
     FROM ppw_world_update_runs r LEFT JOIN ppw_world_update_jobs j USING(world_id,year,week)
     WHERE r.world_id=$1 AND r.state='ACTIVE'

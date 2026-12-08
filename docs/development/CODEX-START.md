@@ -1,3 +1,5 @@
 # PPW start/resume — MPR5C Assignment 2
 
 Active branch `multiplayer-readiness/mpr5c-assignment-2`, released parent `89f783f77929d1ec41d9790850c29d9682d05a53`, Issue #184. Read AGENTS.md, [Assignment 2 approved handover](mpr5c/ASSIGNMENT-2.md), [full B/C specification](MPR5C-RIGHT-HAND.md), top of CURRENT.md and latest DEVELOPMENT-LOG. Fetch remote head and resume coherent checkpoint, one writer. Complete B/C plus approved login redesign together. Owner attaches approved ZIP. Verify source and actual mobile screens, calibrated staff mechanics and two-manager privacy. No real provider calls, production access, merge, deploy, advance/reset, cron, or MPR6. Push coherent checkpoints with exact evidence and next step.
+
+Resume the integrated B/C and sign-in candidate from the fetched assignment branch. Use [the integrated handover](mpr5c/ASSIGNMENT-2.md#integrated-handover) and the exact-head draft PR checks. Continue only with a failed candidate check or specific owner review feedback. Keep the approved assets, staffing calibration, player privacy and offline/provider limits.

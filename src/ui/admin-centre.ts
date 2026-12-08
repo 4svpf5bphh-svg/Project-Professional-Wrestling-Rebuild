@@ -978,6 +978,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
      }
      message(info,result.editorial?.state==="FALLBACK"?"Certified results kept. Continuing with the remaining editorial.":
       result.editorial?.state==="RECOVERED"?"Saved show editorial recovered. Continuing with the remaining editorial.":
+      result.steps.some(step=>step.action==="PREPARE_RIGHT_HAND")?"World Updating… preparing private weekly briefings.":
       result.steps.some(step=>step.action==="PREPARE_WRESTLER_CORRESPONDENCE")?"World Updating… preparing wrestler correspondence.":
       result.steps.some(step=>["PUBLISH_WEEK","PREPARE_SHOW_ARTICLE"].includes(step.action))?"World Updating… preparing show results and public news.":`Advancing Week ${p.week}… processing World shows (batch ${batch+1}).`);
      if(batch===23)message(info,"The safe batch limit was reached; press Advance Week again to resume.",true);

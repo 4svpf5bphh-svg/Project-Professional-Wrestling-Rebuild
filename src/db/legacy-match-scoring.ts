@@ -104,7 +104,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
       dirty_finish_history_loaded:boolean;linked_programme_matches:boolean;
       audience_profile:AudienceProfile|null;house_style?:HouseStyleTransition|null; booking_philosophy?:Philosophy|null;
       show_staff:{staffId:string;role:StaffRole;roleSlot:number;alumnus:unknown}[];
-      recent_staff_vacancies:{role:StaffRole;endedWeekIndex:number}[]}>(
+      recent_staff_vacancies:{role:StaffRole;roleSlot:number;endedWeekIndex:number}[]}>(
       `SELECT d.year,d.week,w.seed,d.booking_class,d.event_importance,w.injury_rate_multiplier,
           network.offer_code,coalesce(p.weekly_media_income,0)>0 AS legacy_tv,
           coalesce(series.name,d.show_name) AS programme_name,p.tier,p.staff_grace_until_week_index,
@@ -126,13 +126,14 @@ export async function previewArchivedShowMatchScoresInTransaction(
             AND employee.expires_week_index >= (d.year-1)*52+d.week-1
            ORDER BY employee.role,employee.role_slot)
            AS show_staff,
-          ARRAY(SELECT jsonb_build_object('role',ended.role,'endedWeekIndex',ended.ended_week_index)
+          ARRAY(SELECT jsonb_build_object('role',ended.role,'roleSlot',ended.role_slot,'endedWeekIndex',max(ended.ended_week_index))
            FROM ppw_staff_employments ended
            WHERE ended.world_id=d.world_id
             AND ended.promotion_id=d.promotion_id
             AND ended.status='ENDED'
             AND ended.ended_week_index <= (d.year-1)*52+d.week-1
-            AND ended.ended_week_index > (d.year-1)*52+d.week-5)
+            AND ended.ended_week_index > (d.year-1)*52+d.week-5
+           GROUP BY ended.role,ended.role_slot)
            AS recent_staff_vacancies,
           EXISTS(SELECT 1 FROM ppw_programme_match_activities a
             WHERE a.world_id=d.world_id AND a.draft_id=d.draft_id

@@ -7,6 +7,7 @@ html[data-ppw-screen="login"] body {
  background: #080f18;
  color: #f4f6fa;
 }
+html[data-ppw-screen="login"] #account:empty { display: none; }
 html[data-ppw-screen="login"] #game {
  min-height: 100dvh;
  display: grid;
@@ -93,7 +94,7 @@ html[data-ppw-screen="login"] #game {
  font-size: 12px;
  font-weight: 700;
 }
-.ppw-login-form input {
+html[data-ppw-screen="login"] #game .ppw-login .ppw-login-form input {
  box-sizing: border-box;
  width: 100%;
  min-width: 0;
@@ -102,12 +103,13 @@ html[data-ppw-screen="login"] #game {
  background: #08131f;
  border: 1px solid #425c70;
  border-radius: 9px;
+ box-shadow: none;
  color: #f3f6fa;
  font: 16px/1.4 system-ui, sans-serif;
 }
 .ppw-login-form input::placeholder { color: #8ba1b4; }
 .ppw-login-password { position: relative; }
-.ppw-login-password input { padding-inline-end: 65px; }
+#game .ppw-login-form .ppw-login-password input { padding-inline-end: 65px; }
 .ppw-login-form .ppw-login-toggle {
  position: absolute;
  inset: 3px 4px 3px auto;

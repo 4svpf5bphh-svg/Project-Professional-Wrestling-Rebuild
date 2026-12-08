@@ -1,5 +1,9 @@
 # Current PPW development state — MPR5C
 
+## 2026-12-08 — Assignment 2 integrated candidate: Right Hand, staffing and sign-in
+
+Track B is integrated on `multiplayer-readiness/mpr5c-assignment-2` after the Arena Pulse sign-in checkpoint `a58124a43a81eeb55803746b7df65c4e121d2830` and Track C `932a1ae42be0cefcb0f19e3b2ce743edd54f8975`. Brick/Syble selection and private weekly briefings are available on Home and in the existing desks. The Staff Office and match-scoring readers agree on per-seat vacancy grace. The two approved portraits and production-logo sign-in are in the release build. Read [the Assignment 2 handover](mpr5c/ASSIGNMENT-2.md#integrated-handover) and [the measured workload](living-world/CALIBRATION.md#mpr5c-assignment-2-integrated-workload). Match the branch HEAD to **Verify rebuild** on its draft PR for the hosted gate. The next decision is owner review, including physical iPhone presentation and any separate release or paid-editorial approval.
+
 ## 2026-12-08 — Assignment 2 checkpoint: Arena Pulse sign-in
 
 The branch continues from the verified Track C head `932a1ae42be0cefcb0f19e3b2ce743edd54f8975`. The real login now uses the approved Arena Pulse hero and form, production PPW logo, and accessible access-code visibility. The six existing Chromium sign-in, sign-out and onboarding/control checks passed, and the release build verified the approved media. The ZIP manifest matched all six checksums. Next: finish the owner-scoped Right Hand cache, integrate both verified portraits and all advice surfaces, then run the combined disposable two-manager checks.

@@ -1,3 +1,4 @@
+import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 /** Canonical programme lifecycle from the original PPW, adapted to row-scoped
  * Neon access. A programme belongs to one promotion, not the whole roster.
@@ -33,13 +34,14 @@ export type ProgrammeDirectionChoice="PURSUE_REMATCH"|"PLAN_RETALIATION"|"LET_ST
 export type ProgrammeDirectionInput=ProgrammeCommandInput&{
  programmeId:string;showId:string;slotId:string;choice:ProgrammeDirectionChoice;
 };
-type Auth={year:number;week:number;revision:string|number;phase:string;booking_open:boolean};
+type Auth={year:number;week:number;revision:string|number;phase:string;booking_open:boolean;right_hand?:RightHandRow|null};
 const valid=(v:unknown):v is string=>typeof v==="string"&&v.trim().length>0&&v.length<=200;
-async function assertPromotion(tx:SqlRows,scope:Scope):Promise<Auth>{
+async function assertPromotion(tx:SqlRows,scope:Scope,includeAssistant=false):Promise<Auth>{
  if(![scope.worldId,scope.playerId,scope.promotionId].every(valid))
   throw new Error("Invalid programme identity");
  const auth=await tx.query<Auth>([
   "SELECT w.year,w.week,w.revision,w.phase,",
+  ...(includeAssistant?[`${rightHandColumn("w","p.promotion_id","$2","'PROGRAMME'")},`]:[]),
   "(w.phase='OPEN' AND w.next_lock_at>clock_timestamp()) AS booking_open",
   "FROM ppw_worlds w JOIN ppw_promotion_controls c ON c.world_id=w.world_id",
   "JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id",
@@ -52,7 +54,7 @@ async function assertPromotion(tx:SqlRows,scope:Scope):Promise<Auth>{
 }
 export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
  return withSqlClient(pool,async tx=>{
-  const auth=await assertPromotion(tx,scope),currentWeek=(auth.year-1)*52+auth.week-1;
+  const auth=await assertPromotion(tx,scope,true),currentWeek=(auth.year-1)*52+auth.week-1;
   const rows=await tx.query<{programme_id:string;status:string;
     programme_format:ProgrammeFormat;heat:number|null;
    repetition:number;activity_count:number;match_count:number;segment_count:number;
@@ -436,7 +438,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
       matchType:a.match_type,permittedOutcome:a.permitted_outcome}))
    };
   });
-  return {year:auth.year,week:auth.week,worldRevision:Number(auth.revision),
+  return {...rightHandView(auth.right_hand),year:auth.year,week:auth.week,worldRevision:Number(auth.revision),
    canEdit:auth.booking_open,programmes:programmesView,
    championships:championships.map(c=>({
     championshipId:c.championship_id,name:c.name,division:c.division})),

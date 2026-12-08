@@ -1,3 +1,4 @@
+import {appendRightHand} from "./right-hand.js";
 /** Staff Office — mobile-first private promotion dashboard.
  * No extra bottom navigation. Only the controlling player can sign staff.
  */
@@ -196,6 +197,7 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   }
 
   root.append(overview);
+  if(!saving&&!loading)appendRightHand(root,view.rightHand,"Staffing and availability");
   const nav=el("nav","ppw-staff-nav ppw-staff-workspaces");
   nav.setAttribute("aria-label","Staff Office sections");
   for(const [key,label] of staffOfficeSections){

@@ -1,3 +1,5 @@
+import {currentRightHandSql,rightHandBrief,type RightHandRow} from "./right-hand.js";
+import type {RightHandBrief} from "../domain/right-hand.js";
 import {weeklyRecapSql,type WeeklyRecap} from "./weekly-recap.js";
 import {beforeWeekClearanceSql,sharedWeekReadinessSql,type SharedWeekReadiness} from "./shared-dark-week.js";
 import {publishedShowSql} from "./published-show-sql.js";
@@ -49,6 +51,7 @@ export interface PlayerWorldOverview {
    latestShow?:{year:number;week:number;showName:string;crowdResponse:number}|null;
    latestShows?:HomeCompletedShow[];
    weeklyRecap?:WeeklyRecap;
+   rightHand?:RightHandBrief;
    flagshipName?:string|null;
   lastWeeklyNet:number|null;runwayWeeks:number|null;financialDistress:string|null;
   attention:{
@@ -119,7 +122,7 @@ export async function readPlayerWorldOverview(
    office:{development?:OfficeCareerProject;medical?:OfficeMedicalHold;programme?:OfficeProgramme;
     promise?:OfficePromise;sharedWeekReadiness?:SharedWeekReadiness[];sharedDarkRecovery?:true;
     marketResults?:MarketResultNotice[]}|null;
-   cp:PromotionCompetitionCard|null;weekly_recap:WeeklyRecap|null;
+   cp:PromotionCompetitionCard|null;weekly_recap:WeeklyRecap|null;right_hand:RightHandRow|null;
   }>(`
    SELECT w.world_id,w.name AS world_name,w.year,w.week,w.day,
     w.phase,w.revision,
@@ -173,6 +176,7 @@ export async function readPlayerWorldOverview(
       ) END
      )
     ) WHERE value<>'null'::jsonb) AS office,
+    to_jsonb(right_hand) AS right_hand,
     ${promotionCompetitionProjectionSql("w.world_id","owned.promotion_id")}
      AS cp
    FROM ppw_worlds w
@@ -1042,6 +1046,8 @@ export async function readPlayerWorldOverview(
    ) dashboard ON owned.promotion_id IS NOT NULL
    LEFT JOIN LATERAL (${weeklyRecapSql}) recap ON owned.promotion_id IS NOT NULL
    LEFT JOIN LATERAL (${promoterOfficeSql}) office ON owned.promotion_id IS NOT NULL
+   LEFT JOIN LATERAL (${currentRightHandSql("w","owned.promotion_id","$2")}) right_hand
+    ON owned.promotion_id IS NOT NULL
    WHERE w.world_id=$1`,[worldId,playerId]);
   if(!rows.length)return null;
   const x=rows[0]!;
@@ -1097,6 +1103,7 @@ export async function readPlayerWorldOverview(
     cash:Number(x.cash),debt:Number(x.debt),
     lastWeeklyNet:x.last_weekly_net===null?null:Number(x.last_weekly_net),
     runwayWeeks:x.runway_weeks,financialDistress:x.financial_distress,
+    ...(x.right_hand?{rightHand:rightHandBrief(x.right_hand)}:{}),
     attention:{
     ...(x.office?.marketResults?{marketResults:x.office.marketResults}:{}),kpClaimAvailable:x.kp_claim_available===true,
      unseenLegends:Number(x.unseen_legends??0),

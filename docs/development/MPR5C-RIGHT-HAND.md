@@ -57,6 +57,7 @@ No live data access, provider requests, retry W43, new paid charges, keys, budge
 - [x] A3 substantive public selection, expanded single batch, contextual fan acceptance, real UI retention.
 - [x] A4 local integration, measured budget/SQL and corrective candidate for owner review. Exact-head hosted verification is recorded on the draft PR.
 - [x] A released and reviewed in normal gameplay (`89f783f77929d1ec41d9790850c29d9682d05a53`).
-- [ ] B onboarding/choice, weekly scoped advice packet, continuity/stale fencing, all existing screens.
+- [x] B onboarding/choice, weekly scoped advice packet, continuity/stale fencing, and existing screen integration. [Integrated handover](mpr5c/ASSIGNMENT-2.md#integrated-handover).
 - [x] C actual staff inventory, tier/capacity table & calibration, dual commentators, 4-week grace, AI parity, Staff Office UI, optional Staff Meeting preserved, `postshow-voice-batches.ts` audited (`0228_staff_evolution.sql`).
-- [ ] B/C integrated functional/mobile, privacy, workload/balance verification, approved ZIP artwork/login redesign, and owner release review.
+- [x] Integrate B/C and the approved ZIP artwork and login.
+- [ ] Complete exact-head hosted verification and owner review. See the draft PR checks and the workload evidence.

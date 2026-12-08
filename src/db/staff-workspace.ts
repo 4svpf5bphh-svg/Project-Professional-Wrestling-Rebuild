@@ -1,3 +1,4 @@
+import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
 import type {StaffMarketReceipt} from "./sealed-staff-market.js";
 import {agreedNextTermSql} from "./contract-renewal-status-sql.js";
 import {managementProgrammeSql} from "./backstage-management-programme.js";
@@ -44,14 +45,17 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
    management_cases:StaffManagementCase[];
    next_show:StaffMeetingFacts["nextShow"];workload:StaffMeetingFacts["workload"];
    roster_depth:StaffMeetingFacts["rosterDepth"];budget_basis:BudgetBasis;
-   tier:ShowTier;g:number|null;rv:{role:StaffRole;endedWeekIndex:number}[]|null;
+   right_hand:RightHandRow|null;tier:ShowTier;g:number|null;rv:{role:StaffRole;roleSlot:number;endedWeekIndex:number}[]|null;
   }>(`
    SELECT w.year,w.week,w.revision,w.seed::text AS world_seed,
+    ${rightHandColumn("w","p.promotion_id","$2","'STAFF','MEDICAL'")},
     p.cash::text AS promotion_cash,p.tier,p.staff_grace_until_week_index AS g,
-    (SELECT jsonb_agg(jsonb_build_object('role',re.role,'endedWeekIndex',re.ended_week_index))
-     FROM ppw_staff_employments re WHERE re.world_id=w.world_id AND re.promotion_id=$3
-      AND re.status='ENDED' AND re.ended_week_index<=clock.week_index
-      AND re.ended_week_index>clock.week_index-4) AS rv,
+    (SELECT jsonb_agg(vacancies.vacancy) FROM (
+      SELECT jsonb_build_object('role',re.role,'roleSlot',re.role_slot,'endedWeekIndex',max(re.ended_week_index)) AS vacancy
+      FROM ppw_staff_employments re WHERE re.world_id=w.world_id AND re.promotion_id=$3
+       AND re.status='ENDED' AND re.ended_week_index<=clock.week_index
+       AND re.ended_week_index>clock.week_index-4
+      GROUP BY re.role,re.role_slot) vacancies) AS rv,
     COALESCE((SELECT jsonb_agg(to_jsonb(receipt)) FROM (
      SELECT staff_id AS "staffId",staff_name AS name,role,role_slot AS "roleSlot",weekly_salary AS "weeklySalary",
       term_weeks AS "termWeeks",week_index AS "weekIndex",status
@@ -474,7 +478,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
    FROM ppw_venues WHERE world_id=$1 AND status='ACTIVE'
    ORDER BY name,venue_id LIMIT 129`,[worldId]);
   if(venues.length>128)throw new Error("Venue catalogue exceeds staff configuration limit");
-  return {year:current.year,week:current.week,tier:current.tier,staffCoverage,
+  return {...rightHandView(current.right_hand),year:current.year,week:current.week,tier:current.tier,staffCoverage,
    gorillaPolicy:current.gorilla_policy??"STICK_TO_CARD",
    staffOfficeTheme:current.staff_office_theme,
    worldRevision:Number(current.revision),canEdit:current.can_edit,

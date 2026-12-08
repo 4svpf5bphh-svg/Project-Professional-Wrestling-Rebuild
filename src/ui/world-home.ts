@@ -1,3 +1,4 @@
+import {rightHandPanel} from "./right-hand.js";
 import {arenaPulseIcon as v22Icon} from "./arena-pulse-icons.js";
 import {confirmAction} from "./confirm-action.js";
 import {careerApproaches} from "../domain/career-project.js";
@@ -17,6 +18,7 @@ import {publishedPostShowPeriod,readPostShowUpdatesRevealed,readRingsideProgress
 export interface WorldHomePort{
  ringsideScope?:RingsideScope;
  load():Promise<PlayerWorldOverview|null>;
+ chooseAssistant?():void;openAssistantHistory?():void;
  setSharedDarkWeek?(input:{targetPromotionId:string;approve:boolean;requestId:string;expectedRevision:number}):Promise<unknown>;
  /** Only enabled for the selected private preview operator. Never on a timer. */
  manualAdvance?:(year:number,week:number)=>Promise<{
@@ -574,6 +576,23 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    legacyNext&&!legacyNext.ready?port.openUnfinishedCard??port.planner:port.planner));
   
   lower.append(moreActions);root.append(lower);
+  if(port.chooseAssistant){
+   const assistant=rightHandPanel(promotion.rightHand,{
+    preferences:port.chooseAssistant,history:promotion.rightHand?port.openAssistantHistory:undefined,
+    open:item=>{
+     switch(item.category){
+      case "MEDICAL":if(item.personId&&port.openWrestler)port.openWrestler(item.personId);else port.roster();break;
+      case "CONTRACT":if(item.personId&&port.openContract)port.openContract(item.personId,item.id);else port.contracts();break;
+      case "BOOK":if(port.openUpcomingShow)port.openUpcomingShow(item.id);else port.planner();break;
+      case "VENUE":port.planner();break;
+      case "PROGRAMME":if(port.openProgramme)port.openProgramme(item.id,"PLAN");else port.programmes?.();break;
+      case "STAFF":port.staff();break;
+      case "FINANCE":(port.finances??port.business)();break;
+     }
+    }
+   });
+   if(assistant)root.append(assistant);
+  }
 
   // Purchased event art remains an actual live component. The approved
   // generic arena hero never replaces the owner's purchased presentation.
