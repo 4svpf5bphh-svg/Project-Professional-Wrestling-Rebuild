@@ -1,5 +1,9 @@
 # Current PPW development state — MPR5C
 
+## Assignment 2 — owner-review editorial correction
+
+The preceding exact candidate passed hosted CI, but owner review identified that Sol only selected scripted alternatives. This correction requests original paired Brick/Syble recommendations in one existing Sol Low batch, retains evidence-bound deterministic details and fallback per slot, and adds bounded certified standout cast/finish/position and crowd contrast to Results at weekly snapshot time only. Performer names and private IDs stay server-side; aliases are resolved locally. Selected voice is read with existing scope and stale/reveal fences. Migration 0229 is still unreleased; its additive column supports disposable replay. Exact-head hosted verification and live writing quality remain outstanding; no live call, activation, production access or deployment authorised.
+
 ## 2026-12-08 — Assignment 2 integrated candidate: Right Hand, staffing and sign-in
 
 Track B is integrated on `multiplayer-readiness/mpr5c-assignment-2` after the Arena Pulse sign-in checkpoint `a58124a43a81eeb55803746b7df65c4e121d2830` and Track C `932a1ae42be0cefcb0f19e3b2ce743edd54f8975`. Brick/Syble selection and private weekly briefings are available on Home and in the existing desks. The Staff Office and match-scoring readers agree on per-seat vacancy grace. The two approved portraits and production-logo sign-in are in the release build. Read [the Assignment 2 handover](mpr5c/ASSIGNMENT-2.md#integrated-handover) and [the measured workload](living-world/CALIBRATION.md#mpr5c-assignment-2-integrated-workload). Match the branch HEAD to **Verify rebuild** on its draft PR for the hosted gate. The next decision is owner review, including physical iPhone presentation and any separate release or paid-editorial approval.

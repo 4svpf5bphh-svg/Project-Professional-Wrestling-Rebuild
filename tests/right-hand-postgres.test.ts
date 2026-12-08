@@ -14,6 +14,7 @@ import {processWorldUpdate,startWorldUpdating} from "../src/db/world-updating.js
 import {MeasuredQuerySession} from "../src/db/query-meter.js";
 import {openAiIncentiveModel,openAiIncentiveRoute} from "../src/domain/openai-incentive-policy.js";
 import {rightHandAdvice,type RightHandEvidence} from "../src/domain/right-hand.js";
+import {rightHandEditorialSlots,rightHandEditorialRequest,validateRightHandEditorial,RIGHT_HAND_EDITORIAL_MAX} from "../src/domain/right-hand-editorial.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
 const installOwner=async(tx:SqlRows,worldId:string,promotionId:string,playerId:string,tier:"GLOBAL"|"LOCAL")=>{
@@ -66,6 +67,10 @@ test("weekly briefs stay private through publication, match live facts and remem
    await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
     VALUES($1,'home','past',1,1,'receipt',72,$2::jsonb,repeat('b',64))`,[worldId,
      JSON.stringify({worldId,promotionId:"home",showId:"past",year:1,week:1,resolutionId:"receipt",crowdResponse:72,matches:[],segments:[]})]);
+   await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+    VALUES($1,'past','standout',0,'MATCH','{"participants":[{"personId":"home-worker","contractId":"home-contract","side":"A"}]}')`,[worldId]);
+   await tx.query(`INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side)
+    VALUES($1,'past','standout',0,88,'PIN','A')`,[worldId]);
    await tx.query(`INSERT INTO ppw_medical_absences(world_id,person_id,show_id,match_id,
     injured_week_index,cleared_week_index,weeks_out,severity,status)
     VALUES($1,'home-worker','past','injury-match',0,2,2,'MINOR','ACTIVE')`,[worldId]);
@@ -100,7 +105,11 @@ test("weekly briefs stay private through publication, match live facts and remem
   assert.doesNotMatch(JSON.stringify(abroad),/Home-canary/);
   assert.equal(meter.assertBudget({maxQueries:1,maxResultBytes:5000}).queryCount,1);
   console.log(JSON.stringify(meter.sample()));
-  assert.equal((await readRightHandResults(db.pool,owner,"past"))?.items[0]?.category,"RESULTS");
+  const review=await readRightHandResults(db.pool,owner,"past");
+  assert.equal(review?.items[0]?.category,"RESULTS");
+  assert.match(review?.items[0]?.detail??"",/Home-canary/);
+  const snapshot=await sql("SELECT evidence->'RESULTS'->'past'->'highlight' AS highlight FROM ppw_right_hand_packets WHERE world_id=$1 AND promotion_id='home'");
+  assert.deepEqual(snapshot[0]?.highlight,{position:0,finish:"PIN",winnerSide:"A",weakest:88,slotCount:1,cast:[{name:"Home-canary",side:"A"}]});
   assert.equal(await readRightHandResults(db.pool,rival,"past"),null);
   assert.equal(await readRightHandResults(db.pool,{...owner,playerId:rival.playerId},"past"),null);
   const desk=()=>readContractDesk(db.pool,worldId,owner.playerId,owner.promotionId);
@@ -156,7 +165,9 @@ test("Sol advice opt-in uses one shared-ledger claim per promotion with expiry r
   assert.doesNotMatch(body,/home-worker|rival-worker|Home-canary|Rival-canary/);
   payloads.push({body,bytes:Buffer.byteLength(body),model:request.model,max:request.max_completion_tokens});
   started();await gate;
-  return Response.json({choices:[{finish_reason:"stop",message:{content:JSON.stringify({alternate:["FINANCE"]})}}],
+  return Response.json({choices:[{finish_reason:"stop",message:{content:JSON.stringify({advice:[{slot:"S1",
+   brick:"Trim the recurring bill first, boss. Keep enough back for the next card.",
+   syble:"Protect the next card, darling. Cut recurring commitments before spending on another event."}]})}}],
    usage:{prompt_tokens:244,completion_tokens:70,total_tokens:314}});
  };
  try{
@@ -185,14 +196,20 @@ test("Sol advice opt-in uses one shared-ledger claim per promotion with expiry r
   assert.equal(payloads.length,2);
   assert.equal(payloads[0]?.body,payloads[1]?.body,"equivalent evidence uses the same request for Brick and Syble");
   assert.equal(payloads[0]?.model,"gpt-6.1-sol");
-  assert.equal(payloads[0]?.max,400);
-  assert.ok(payloads[0]!.bytes<1800);
-  const rows=await withSqlClient(db.pool,tx=>tx.query(`SELECT promotion_id,editorial_state,alternate_categories
+  assert.equal(payloads[0]?.max,RIGHT_HAND_EDITORIAL_MAX);
+  assert.ok(payloads[0]!.bytes<6500);
+  const rows=await withSqlClient(db.pool,tx=>tx.query<{promotion_id:string;editorial_state:string;editorial_copy:unknown}>(`SELECT promotion_id,editorial_state,editorial_copy
    FROM ppw_right_hand_packets WHERE world_id=$1 AND week_index=1 ORDER BY promotion_id`,[worldId]));
-  assert.deepEqual(rows,[
-   {promotion_id:"home",editorial_state:"READY",alternate_categories:["FINANCE"]},
-   {promotion_id:"rival",editorial_state:"READY",alternate_categories:["FINANCE"]},
-  ]);
+  assert.equal(rows.length,2);
+  assert.ok(rows.every(row=>row.editorial_state==="READY"));
+  assert.deepEqual(rows[0]?.editorial_copy,rows[1]?.editorial_copy);
+  const homeView=(await readPlayerWorldOverview(db.pool,worldId,home.playerId))?.promotion?.rightHand;
+  const rivalView=(await readPlayerWorldOverview(db.pool,worldId,rival.playerId))?.promotion?.rightHand;
+  assert.match(homeView?.items.find(i=>i.category==="FINANCE")?.copy??"",/Trim the recurring bill/);
+  assert.match(rivalView?.items.find(i=>i.category==="FINANCE")?.copy??"",/Protect the next card, darling/);
+  await saveRightHandPreference(db.pool,home,{character:"SYBLE",editorialOptIn:true});
+  assert.match((await readPlayerWorldOverview(db.pool,worldId,home.playerId))?.promotion?.rightHand?.items.find(i=>i.category==="FINANCE")?.copy??"",/Protect the next card, darling/);
+  assert.equal(payloads.length,2);
   const next={...scope,week:2};
   await withWorldTransaction(db.pool,async tx=>{
    await tx.query("UPDATE ppw_worlds SET week=3 WHERE world_id=$1",[worldId]);
@@ -209,4 +226,26 @@ test("Sol advice opt-in uses one shared-ledger claim per promotion with expiry r
   console.log(JSON.stringify({mockEditorial:payloads.map(({bytes,model,max})=>({bytes,model,max})),
    elapsedMs:Math.round(performance.now()-measuredFrom)}));
  }finally{release();await db.close();}
+});
+
+
+test("original assistant prose is per-slot, evidence-scoped, paired and safely falls back",()=>{
+ const show={id:"owned-show",crowd:70,attendance:800,demand:950,capacity:1000,best:88,bestKind:"MATCH" as const,
+  highlight:{position:2,finish:"PIN",winnerSide:"A",cast:[{name:"Home-canary",side:"A"},{name:"Other-canary",side:"B"}],weakest:40,slotCount:5}};
+ const slots=rightHandEditorialSlots({CONTRACT:{id:"private-contract",person:"private-id",name:"Contract-canary",dates:0,expires:4,wage:100,fee:50},
+  RESULTS:{"owned-show":show,"second-show":{...show,id:"second-show"}}});
+ assert.equal(slots.length,3);
+ const body=JSON.stringify(rightHandEditorialRequest(slots,null));
+ assert.doesNotMatch(body,/private-contract|private-id|owned-show|second-show|Home-canary|Other-canary|Contract-canary/);
+ assert.match(body,/winnerSide|weakest|slotCount/);
+ const good={slot:"S2",brick:"Put [W1] and [W2] back in the mix, boss. Give the next chapter room to breathe.",
+  syble:"Build around [W1] and [W2], darling. Make the next chapter a reason to buy a ticket."};
+ const result=validateRightHandEditorial(slots,{advice:[
+  {slot:"S1",brick:"Try [W9] instead.",syble:"Keep [W1] in reserve."},good,
+  {slot:"S3",brick:"[W1] signed a contract.",syble:"Spend 500 on an extra date."}
+ ]});
+ assert.deepEqual(Object.keys(result),["RESULTS:owned-show"]);
+ assert.match(result["RESULTS:owned-show"]!.BRICK,/Home-canary and Other-canary/);
+ assert.match(result["RESULTS:owned-show"]!.SYBLE,/darling/);
+ assert.deepEqual(Object.keys(validateRightHandEditorial(slots,{advice:[good,good]})),[]);
 });

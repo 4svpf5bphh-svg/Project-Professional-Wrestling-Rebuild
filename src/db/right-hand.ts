@@ -1,10 +1,11 @@
 import {randomUUID} from "node:crypto";
 import {
- rightHandAdvice,rightHandContinuityCopy,RIGHT_HAND_CATEGORIES,
- type RightHandBrief,type RightHandCategory,type RightHandCharacter,type RightHandContinuity,
+ rightHandAdvice,rightHandContinuityCopy,
+ type RightHandBrief,type RightHandCharacter,type RightHandContinuity,
  type RightHandEvidence,type RightHandPreference,
 } from "../domain/right-hand.js";
 import type {OpenAiIncentive} from "../domain/openai-incentive-policy.js";
+import {rightHandEditorialSlots,rightHandEditorialRequest,validateRightHandEditorial,type RightHandEditorialCopy} from "../domain/right-hand-editorial.js";
 import {requestOpenAiIncentiveEditorial} from "./openai-incentive-editorial.js";
 import {withSqlClient} from "./postgres.js";
 import type {TransactionPool} from "./transaction.js";
@@ -16,6 +17,7 @@ type PacketEvidence=Omit<RightHandEvidence,"RESULTS">&{RESULTS?:Record<string,Ri
 type PreferenceRow={character:RightHandCharacter;editorial_opt_in:boolean};
 export type RightHandRow=PreferenceRow&{
  week_index:number;evidence:RightHandEvidence|null;continuity:RightHandContinuity|null;alternate_categories:string[]|null;
+ editorial_copy?:Record<string,string|null>|null;
 };
 
 export async function saveRightHandPreference(pool:TransactionPool,scope:Scope,preference:RightHandPreference){
@@ -39,7 +41,11 @@ export async function saveRightHandPreference(pool:TransactionPool,scope:Scope,p
 
 export function rightHandBrief(row:RightHandRow,archived=false):RightHandBrief{
  return {character:row.character,editorialOptIn:row.editorial_opt_in,weekIndex:row.week_index,
-  items:rightHandAdvice(row.evidence??{},row.character,row.week_index,row.alternate_categories??[]),
+  items:rightHandAdvice(row.evidence??{},row.character,row.week_index,row.alternate_categories??[]).map(item=>{
+   const key=item.category==="RESULTS"?"RESULTS:"+item.id:item.category;
+   const copy=row.editorial_copy?.[key];
+   return typeof copy==="string"&&copy?{...item,copy}:item;
+  }),
   continuity:rightHandContinuityCopy(row.continuity??undefined,row.character),...(archived?{archived}:{}),
  };
 }
@@ -51,7 +57,12 @@ export const currentRightHandSql=(world:string,promotion:string,player:string,ca
   CASE WHEN packet.week_index IS NOT NULL THEN (
    SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(packet.evidence-'RESULTS') e
    WHERE e.value=(live.evidence->e.key) ${category?`AND e.key IN (${category})`:""}
-  ) END AS evidence,packet.continuity,packet.alternate_categories
+  ) END AS evidence,packet.continuity,packet.alternate_categories,
+  CASE WHEN packet.week_index IS NOT NULL THEN (
+   SELECT jsonb_object_agg(e.key,packet.editorial_copy->e.key->>option.character)
+   FROM jsonb_each(packet.evidence-'RESULTS') e
+   WHERE e.value=(live.evidence->e.key) AND packet.editorial_copy ? e.key ${category?`AND e.key IN (${category})`:""}
+  ) END AS editorial_copy
  FROM ppw_right_hand_preferences option
  CROSS JOIN LATERAL (SELECT (${world}.year-1)*52+${world}.week-1 AS idx) clock
  LEFT JOIN ppw_right_hand_packets packet ON packet.world_id=option.world_id
@@ -87,7 +98,9 @@ export function readRightHandHistory(pool:TransactionPool,scope:Scope){
  return withSqlClient(pool,async tx=>{
   const rows=await tx.query<RightHandRow>(`
    SELECT packet.character,option.editorial_opt_in,packet.week_index,packet.evidence-'RESULTS' AS evidence,
-    packet.continuity,packet.alternate_categories
+    packet.continuity,packet.alternate_categories,
+    (SELECT jsonb_object_agg(e.key,e.value->>packet.character) FROM jsonb_each(packet.editorial_copy) e
+     WHERE e.key NOT LIKE 'RESULTS:%') AS editorial_copy
    ${scopeSql}
    JOIN ppw_right_hand_preferences option ON option.world_id=c.world_id
     AND option.promotion_id=c.promotion_id AND option.player_id=c.player_id
@@ -118,7 +131,9 @@ export function readRightHandResults(pool:TransactionPool,scope:Scope,showId:str
   const [row]=await tx.query<RightHandRow>(`
    SELECT CASE WHEN packet.week_index=(w.year-1)*52+w.week-1 THEN option.character ELSE packet.character END AS character,
     option.editorial_opt_in,packet.week_index,jsonb_build_object('RESULTS',packet.evidence->'RESULTS'->$4::text) AS evidence,
-    NULL::jsonb AS continuity,packet.alternate_categories
+    NULL::jsonb AS continuity,packet.alternate_categories,
+    jsonb_build_object('RESULTS:'||$4::text,packet.editorial_copy->('RESULTS:'||$4::text)->>
+     (CASE WHEN packet.week_index=(w.year-1)*52+w.week-1 THEN option.character ELSE packet.character END)) AS editorial_copy
    ${scopeSql}
    JOIN ppw_right_hand_preferences option ON option.world_id=c.world_id
     AND option.promotion_id=c.promotion_id AND option.player_id=c.player_id
@@ -143,7 +158,7 @@ export const rightHandRolloverSql=`
    CASE WHEN $3::integer=52 THEN 1 ELSE $3::integer+1 END AS wk
  ), owners AS MATERIALIZED (
   SELECT f.*,period.idx,period.yr,period.wk,
-   ppw_right_hand_evidence(f.world_id,f.promotion_id,period.yr,period.wk) AS evidence
+   ppw_right_hand_snapshot(f.world_id,f.promotion_id,period.yr,period.wk) AS evidence
   FROM ppw_right_hand_preferences f CROSS JOIN period
   JOIN ppw_promotion_controls c USING(world_id,promotion_id,player_id)
   JOIN ppw_memberships m USING(world_id,player_id)
@@ -221,29 +236,13 @@ export async function claimRightHandEditorial(tx:SqlRows,scope:Week){
  return {...job,token};
 }
 
-const editorialCategories=RIGHT_HAND_CATEGORIES.filter(c=>c!=="STAFF"&&c!=="MEDICAL");
-
 export async function finishRightHandEditorial(pool:TransactionPool,scope:Week,job:Claimed,
  config:OpenAiIncentive,transport:typeof fetch){
  const weekIndex=(scope.year-1)*52+scope.week;
  const params=[scope.worldId,weekIndex,job.promotion_id,job.player_id,job.token];
- let alternatives:RightHandCategory[]|null=null;
- if(job.eligible&&job.editorial_state==="WAITING"){
-  const categories=editorialCategories.filter(category=>job.evidence[category]);
-  const available=new Set(categories);
-  // Sol chooses among two evidence-bound recommendations. Player/person IDs,
-  // draft prose and provider-written facts never enter the packet or the UI.
-  const result=Object.values(job.evidence.RESULTS??{})[0];
-  const context={
-   hasCard:job.evidence.BOOK?.hasCard,
-   contractDates:job.evidence.CONTRACT?.dates,
-   venueCapacity:job.evidence.VENUE?.capacity,venueDemand:job.evidence.VENUE?.demand,
-   programmeHeat:job.evidence.PROGRAMME?.heat,programmeRepetition:job.evidence.PROGRAMME?.repetition,
-   weeklyNet:job.evidence.FINANCE?.net,
-   resultsCrowd:result?.crowd,bestSegmentCrowd:result?.best,bestSegmentKind:result?.bestKind,
-   actualAttendance:result?.attendance,expectedDemand:result?.demand,
-   continuity:job.continuity,
-  };
+ let editorial:RightHandEditorialCopy={};
+ const slots=rightHandEditorialSlots(job.evidence);
+ if(job.eligible&&job.editorial_state==="WAITING"&&slots.length){
   try{
    const response=await requestOpenAiIncentiveEditorial({config,pool,transport,
     signal:AbortSignal.timeout(40_000),
@@ -261,33 +260,23 @@ export async function finishRightHandEditorial(pool:TransactionPool,scope:Week,j
       AND w.phase='UPDATING' AND (w.year-1)*52+w.week-1=$2
       AND f.editorial_opt_in AND c.active AND m.status='ACTIVE' AND p.lifecycle='ACTIVE'
      ${lock?"FOR UPDATE OF h":""}`,params)).length===1,
-    body:{max_completion_tokens:400,messages:[
-     {role:"system",content:"Choose categories where the alternate managerial emphasis is better supported. CONTRACT: expected appearance count over length. BOOK: build backward from closer. VENUE: compare two break-even choices. PROGRAMME: give the next chapter a visible change. FINANCE: prioritise reducing recurring commitments. RESULTS: favour demand and gate over creative recap. Return only categories supported by the supplied evidence."},
-     {role:"user",content:JSON.stringify({categories,context})}],
-     response_format:{type:"json_schema",json_schema:{name:"weekly_recommendations",strict:true,schema:{
-      type:"object",additionalProperties:false,required:["alternate"],
-      properties:{alternate:{type:"array",items:{type:"string",enum:categories}}}
-     }}}},
+    body:rightHandEditorialRequest(slots,job.continuity),
    });
    if(response.ok){
     const packet=await response.json() as {choices?:{finish_reason?:string;message?:{content?:string}}[]};
     const first=packet.choices?.[0],content=first?.message?.content;
-    if(first?.finish_reason==="stop"&&typeof content==="string"&&content.length<=256){
-     const parsed=JSON.parse(content) as {alternate?:unknown};
-     if(Array.isArray(parsed?.alternate)&&parsed.alternate.length<=categories.length&&
-      parsed.alternate.every(c=>available.has(c))){
-      alternatives=[...new Set<RightHandCategory>(parsed.alternate)];
-     }
+    if(first?.finish_reason==="stop"&&typeof content==="string"&&content.length<=20000){
+     editorial=validateRightHandEditorial(slots,JSON.parse(content));
     }
    }
   }catch{/* The deterministic packet is already durable. */}
  }
- const state=alternatives===null?"FALLBACK":"READY";
+ const state=Object.keys(editorial).length?"READY":"FALLBACK";
  const saved=await withSqlClient(pool,db=>db.query(`
-  UPDATE ppw_right_hand_packets SET editorial_state=$6,alternate_categories=$7::text[],
+  UPDATE ppw_right_hand_packets SET editorial_state=$6,editorial_copy=$7::jsonb,alternate_categories='{}',
    claim_token=NULL,claim_until=NULL
   WHERE world_id=$1 AND week_index=$2 AND promotion_id=$3 AND player_id=$4 AND claim_token=$5
    AND editorial_state='PROCESSING' AND claim_until>clock_timestamp() RETURNING week_index
- `,[...params,state,alternatives??[]]));
+ `,[...params,state,JSON.stringify(editorial)]));
  return saved.length?state:null;
 }

@@ -19,7 +19,8 @@ export type RightHandEvidence=Partial<{
  STAFF:Target&{tier:ShowTier;grace:number|null;roles:{role:StaffRole;roleSlot:number}[];vacancies:RecentStaffVacancy[];bids:StaffRole[]};
  FINANCE:Target&{health:string;cash:number;net:number|null};
  RESULTS:Target&{crowd:number;attendance:number|null;demand:number|null;capacity:number|null;
-  best:number|null;bestKind:"MATCH"|"ANGLE"|null};
+  best:number|null;bestKind:"MATCH"|"ANGLE"|null;highlight?:{position:number;finish:string|null;winnerSide:string|null;
+   cast:{name:string;side:string|null}[];weakest:number|null;slotCount:number}|null};
 }>;
 export type RightHandContinuity={category:"CONTRACT"|"PROGRAMME"|"STAFF";state:"SIGNED"|"DEVELOPED"|"FILLED"|"STILL_OPEN"};
 export type RightHandAdvice={
@@ -137,7 +138,8 @@ export function rightHandAdvice(e:RightHandEvidence,character:RightHandCharacter
   const bestKind=show.bestKind==="ANGLE"?"angle":"match";
   add("RESULTS",show,"After the final bell",
    "The certified crowd response was "+num(show.crowd)+
-    (show.best===null?".":", with the strongest "+bestKind+" at "+num(show.best)+"."),
+    (show.best===null?".":", with the strongest "+bestKind+" at "+num(show.best)+".")+
+    (show.highlight?.cast.length?" Listed cast: "+show.highlight.cast.map(p=>p.name).join(", ")+".":""),
    gap>=8?"One "+bestKind+" got them much louder than the show as a whole. Look at where it sat and what the rest of the card asked the crowd to sit through.":
     "Read the card as a whole. Keep the ideas that held the room and give the next main event a clear reason for people to come back.",
    gap>=8?"Compare the strongest "+bestKind+" with the rest of the card. Check whether its placement gave the next segment a chance to hold that attention.":

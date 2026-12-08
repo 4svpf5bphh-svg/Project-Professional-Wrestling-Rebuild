@@ -27,6 +27,10 @@ CREATE TABLE IF NOT EXISTS ppw_right_hand_packets (
  CHECK ((editorial_state='PROCESSING')=(claim_token IS NOT NULL AND claim_until IS NOT NULL))
 );
 
+-- Unreleased candidate: additive for disposable databases rehearsing 0229.
+ALTER TABLE ppw_right_hand_packets ADD COLUMN IF NOT EXISTS editorial_copy jsonb NOT NULL DEFAULT '{}'
+ CHECK (jsonb_typeof(editorial_copy)='object' AND octet_length(editorial_copy::text)<=16384);
+
 CREATE INDEX IF NOT EXISTS ppw_right_hand_pending_week
  ON ppw_right_hand_packets(world_id,week_index,promotion_id,player_id)
  WHERE editorial_state IN ('WAITING','PROCESSING');
@@ -172,4 +176,46 @@ CREATE OR REPLACE FUNCTION ppw_right_hand_evidence(
   ) b ON true HAVING count(*)>0
  )
  SELECT coalesce(jsonb_object_agg(category,item),'{}') FROM evidence
+$function$;
+
+
+-- Enrich the weekly snapshot only, not every live desk read. The original
+-- evidence function still provides the unchanged stale-recommendation fence.
+CREATE OR REPLACE FUNCTION ppw_right_hand_snapshot(wid text,pid text,yr integer,wk integer)
+RETURNS jsonb LANGUAGE sql STABLE AS $function$
+ WITH original AS MATERIALIZED (
+  SELECT ppw_right_hand_evidence(wid,pid,yr,wk) AS data
+ ), results AS (
+  SELECT jsonb_object_agg(e.key,e.value||jsonb_build_object('highlight',
+   CASE WHEN best.slot_id IS NOT NULL THEN jsonb_build_object(
+    'position',best.position,'finish',left(best.finish,40),'winnerSide',best.winner_side,
+    'weakest',best.weakest,'slotCount',best.slot_count,'cast',coalesce(cast_members.members,'[]'::jsonb))
+   END)) AS data
+  FROM original o CROSS JOIN LATERAL jsonb_each(coalesce(o.data->'RESULTS','{}')) e
+  JOIN ppw_completed_shows s ON s.world_id=wid AND s.promotion_id=pid AND s.show_id=e.key
+  LEFT JOIN LATERAL (
+   SELECT card.*,min(crowd_response) OVER() AS weakest,count(*) OVER() AS slot_count FROM (
+    SELECT m.match_id AS slot_id,m.position,m.crowd_response,m.actual_finish AS finish,m.actual_winner_side AS winner_side
+    FROM ppw_completed_show_matches m WHERE m.world_id=wid AND m.show_id=s.show_id
+    UNION ALL
+    SELECT a.slot_id,a.position,a.crowd_response,a.authored_outcome,NULL::text
+    FROM ppw_completed_show_segments a WHERE a.world_id=wid AND a.show_id=s.show_id
+   ) card ORDER BY crowd_response DESC,position,slot_id LIMIT 1
+  ) best ON true
+  LEFT JOIN LATERAL (
+   SELECT jsonb_agg(member ORDER BY ord) AS members FROM (
+    SELECT jsonb_build_object('name',left(p.name,48),'side',part.value->>'side') AS member,part.ord
+    FROM ppw_card_slots slot
+    CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(slot.payload->'participants')='array'
+     THEN slot.payload->'participants' ELSE '[]'::jsonb END) WITH ORDINALITY part(value,ord)
+    JOIN ppw_people p ON p.world_id=slot.world_id AND p.person_id=part.value->>'personId'
+    WHERE slot.world_id=wid AND slot.draft_id=s.show_id AND slot.slot_id=best.slot_id
+    ORDER BY part.ord LIMIT 4
+   ) bounded
+  ) cast_members ON true
+ ), enriched AS (
+  SELECT o.data AS original,CASE WHEN r.data IS NULL THEN o.data
+   ELSE jsonb_set(o.data,'{RESULTS}',r.data) END AS data FROM original o CROSS JOIN results r
+ )
+ SELECT CASE WHEN octet_length(data::text)<=8192 THEN data ELSE original END FROM enriched
 $function$;
