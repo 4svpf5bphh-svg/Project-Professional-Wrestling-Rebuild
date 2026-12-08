@@ -1,5 +1,9 @@
 # Current PPW development state — MPR5C
 
+## 2026-12-08 — Assignment 2 checkpoint: Arena Pulse sign-in
+
+The branch continues from the verified Track C head `932a1ae42be0cefcb0f19e3b2ce743edd54f8975`. The real login now uses the approved Arena Pulse hero and form, production PPW logo, and accessible access-code visibility. The six existing Chromium sign-in, sign-out and onboarding/control checks passed, and the release build verified the approved media. The ZIP manifest matched all six checksums. Next: finish the owner-scoped Right Hand cache, integrate both verified portraits and all advice surfaces, then run the combined disposable two-manager checks.
+
 ## 2026-12-08 — Assignment 2 Checkpoint 1: Track C Staff Evolution complete (Track B & Zip visual/login next)
 Phase A released at `89f783f77929d1ec41d9790850c29d9682d05a53`. Branch `multiplayer-readiness/mpr5c-assignment-2` (prepared checkpoint `cfd812e35bfd38acbc411e53b4b6471dc7dd8354`) now completes **Track C (Staff Evolution & Consolidation)**:
 - **Schema & CI**: Added idempotent migration `db/migrations/0228_staff_evolution.sql` (`role_slot` 1|2 for dual Commentators, `ppw_promotions.staff_grace_until_week_index`, slot-aware constraints on `ppw_staff_employments` and `ppw_sealed_staff_offers`); applied twice cleanly on disposable PostgreSQL and registered twice in `.github/workflows/verify.yml`.

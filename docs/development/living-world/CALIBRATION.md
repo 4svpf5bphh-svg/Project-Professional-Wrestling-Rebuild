@@ -847,3 +847,6 @@ Track C introduces tier-based staffing bands (`STAFF_GRACE_WEEKS = 4`, exclusive
 | `promotion-6` | `INDEPENDENT -> INDEPENDENT` | `HEALTHY` | `$1,961,436 -> $2,078,859` | `$0` | `$1,475,000 -> $1,475,000` | `0.06 -> 0.06` | `2,139 -> 2,177` | `0` |
 | `promotion-7` | `INDEPENDENT -> INDEPENDENT` | `HEALTHY` | `$1,883,110 -> $2,140,017` | `$0` | `$1,475,000 -> $1,475,000` | `0.045 -> 0.047` | `2,330 -> 2,372` | `0` |
 
+## MPR5C Assignment 2 Arena Pulse sign-in checkpoint
+
+The approved sign-in layout uses the existing auth and session endpoints and existing production logo. The release build and six Chromium access/control checks passed. This checkpoint changes presentation; Track C seed 7241 evidence remains the staffing reference and the integrated Track B query measurement follows.

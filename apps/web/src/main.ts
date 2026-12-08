@@ -37,6 +37,7 @@ import "../arena-pulse-world.css";
 import "../arena-pulse-talent-v22.css";
 import "../arena-pulse-creative-v22.css";
 import "../arena-pulse-management-v22.css";
+import "../arena-pulse-login.css";
 import "../../../src/ui/choice-dialog.css";
 import "../../../src/ui/legacy-artwork.css";
 import {managementArtwork} from "../../../src/ui/v22-management-art.js";
@@ -1159,34 +1160,65 @@ function presentOpening(){
 }
 function showLogin(){
  game.replaceChildren();
- document.documentElement.dataset.ppwScreen="onboarding";
- const card=el("section","ppw-access-panel ppw-v22-access");
- const mark=ppwLogo("ppw-access-mark");mark.alt="";mark.setAttribute("aria-hidden","true");card.append(mark,controlHero("PPW / YOUR WORLD","ENTER THE\nLOCKER ROOM","Private access. One shared wrestling World.","Enter the locker room"));
-
- const form=document.createElement("form");form.className="ppw-access-form";
+ document.documentElement.dataset.ppwScreen="login";
+ const card=el("section","ppw-login");
+ const brand=el("header","ppw-login-brand");
+ brand.append(ppwLogo("ppw-login-logo","header"),el("span","ppw-login-meta","Private world"));
+ const hero=el("div","ppw-login-hero");
+ const title=el("h1","","Enter the ");
+ title.append(el("span","","locker room"));
+ hero.append(el("p","ppw-login-kicker","Your promotion. Your legacy."),title,
+  el("p","","One shared wrestling world. The business is yours to run."));
+ const form=document.createElement("form");form.className="ppw-login-form";
+ const formHead=el("div","ppw-login-form-head");
+ formHead.append(el("h2","","Manager sign in"),el("span","ppw-login-meta","Secure access"));
  const identity=document.createElement("input");
- identity.type="text";identity.autocomplete="username";identity.maxLength=200;
- identity.placeholder="Player ID";identity.required=true;identity.setAttribute("aria-label","Player ID");
+ identity.type="text";identity.name="username";identity.autocomplete="username";identity.maxLength=200;
+ identity.placeholder="Your player ID";identity.required=true;identity.autocapitalize="none";identity.spellcheck=false;
  const secret=document.createElement("input");
- secret.type="password";secret.autocomplete="current-password";
- secret.placeholder="Private access code";secret.required=true;secret.setAttribute("aria-label","Private access code");
+ secret.type="password";secret.name="password";secret.autocomplete="current-password";
+ secret.placeholder="Access code";secret.required=true;secret.autocapitalize="none";secret.spellcheck=false;
+ const password=el("div","ppw-login-password");
+ const toggle=button("Show",()=>setCodeVisibility(secret.type==="password"));
+ toggle.className="ppw-login-toggle";
+ const setCodeVisibility=(visible:boolean)=>{
+  secret.type=visible?"text":"password";
+  toggle.textContent=visible?"Hide":"Show";
+  toggle.setAttribute("aria-label",visible?"Hide access code":"Show access code");
+ };
+ setCodeVisibility(false);
+ password.append(secret,toggle);
  const submit=document.createElement("button");
- submit.type="submit";submit.className="ppw-access-button";submit.textContent="Sign in";
+ submit.type="submit";submit.className="ppw-login-submit";submit.textContent="Sign in";
+ const arrow=el("span","","→");arrow.setAttribute("aria-hidden","true");submit.append(arrow);
  const idLabel=el("label","","Player ID");identity.id="ppw-login-id";idLabel.setAttribute("for",identity.id);
  const codeLabel=el("label","","Private access code");secret.id="ppw-login-code";codeLabel.setAttribute("for",secret.id);
- form.append(el("h2","","Sign in"),el("p","ppw-access-muted","Use your private player ID and access code."),idLabel,identity,codeLabel,secret,submit);
+ const errorMessage=el("p","ppw-login-error");errorMessage.setAttribute("role","alert");
+ const status=el("span","ppw-visually-hidden");status.setAttribute("role","status");
+ form.append(formHead,el("p","ppw-login-instructions","Enter your player ID and private access code."),
+  idLabel,identity,codeLabel,password,submit,errorMessage,status);
  form.onsubmit=async e=>{
-  e.preventDefault();submit.disabled=true;
+  e.preventDefault();
+  if(submit.disabled)return;
+  submit.disabled=toggle.disabled=true;
+  form.setAttribute("aria-busy","true");status.textContent="Signing in…";errorMessage.textContent="";
+  const accessCode=secret.value;
+  setCodeVisibility(false);
   try{
-   await command("/api/auth",{playerId:identity.value.trim(),
-    accessCode:secret.value});
+   await command("/api/auth",{playerId:identity.value.trim(),accessCode});
    secret.value="";await loadSession();
   }catch(error){
-   showError(card,error instanceof Error?error.message:"Sign in failed");
    secret.value="";
-  }finally{submit.disabled=false;}
+   errorMessage.textContent=error instanceof Error?error.message:"Sign in failed";
+   secret.focus();
+  }finally{
+   submit.disabled=toggle.disabled=false;
+   form.removeAttribute("aria-busy");status.textContent="";
+  }
  };
- card.append(form);game.append(card);
+ card.append(brand,hero,form,el("p","ppw-login-security","Private access · Multiplayer world"),
+  el("footer","ppw-login-meta ppw-login-footer","Project Professional Wrestling"));
+ game.append(card);
 }
 /** First-time identity is a display name, never a replacement for the signed-in player ID. */
 function showOwnerName(){
