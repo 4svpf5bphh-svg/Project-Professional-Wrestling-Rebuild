@@ -346,7 +346,9 @@ export function validateWrestlerEditorialTextDetailed(rawText:unknown,
  ctx:WrestlerDialogueValidationContext={}):{text?:string;reason?:string}{
  if(typeof rawText!=="string")return {reason:"SHAPE"};
  const v=rawText.trim().replace(/\b((?:an? )?(?:specific )?character proposal) below\b/gi,"$1");
- if(v.length<(ctx.mode?12:20)||v.length>420)return {reason:"LENGTH"};
+ // Migration 0226 requires at least 20 PostgreSQL characters for both
+ // incoming and reply receipts. Never accept an unpersistable short message.
+ if([...v].length<20||v.length>420)return {reason:"LENGTH"};
  if(/[<>\[\]{}\\\r\n\t\x00-\x1f*`#]|https?:|www\.|@[a-z0-9_]/i.test(v))return {reason:"UNSAFE_SYNTAX"};
  if(!/^[\p{L}'‘"“]/u.test(v))return {reason:"PUNCTUATION"};
  if(!/\b(?:I|I['’](?:m|ve|d|ll)|me|my|mine|myself|we|we['’](?:re|ve|d|ll)|us|our|ours)\b/i.test(v)&&!(ctx.mode&&/^(?:fair enough|thanks|appreciate|give (?:me|us)|keep |sounds good|let['’]s|how about|what about)\b/i.test(v)))

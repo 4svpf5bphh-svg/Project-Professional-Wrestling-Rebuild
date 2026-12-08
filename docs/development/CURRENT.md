@@ -1,5 +1,8 @@
 # Current PPW development state — MPR5B
 
+## 2026-12-08 — Release preparation
+Exact-head fe5ae7e517e146fd4fcf774a4bcf6392cdb9d09d passed 252 mandatory hosted rebuild steps (47941552974) and all 23 Genesis steps (47941539506). Main and the latest ready production deployment match released MPR5 c875d43d83bc03f2e8f21b869aebe8d73613c51b. Pre-release source review found a correspondence validation/storage mismatch: creative validator accepted 12–19 characters although migration 0226 requires at least 20. Restored DB-compatible code-point minimum and added paired regression tests; exact new-head verification pending. No database writes, provider calls, key changes, deploy, merge or cron. See [release handover](mpr5b/RELEASE-PREPARATION.md) for approvals and safe rollout.
+
 ## 2026-12-07 — Independent creative refinement review
 Exact-head hosted Verify rebuild 47929839432 on 6f3f866bddba74dca65fe11e6b5c7e611b375a91 passed 252 mandatory steps (241 test + 11 WebKit), optional three-year gate skipped. Reviewed the production creative routes, preservation of strict legacy paths, actual raw-sample tests, workload evidence and private/public separation. Tightened two material factual holes found by source review: explicit losing-wrestler victory assertions without a named opponent in Sol match recaps, and Terra signing claims naming a different employer even if the correct wrestler and promotion appear elsewhere. Added paired offline regression assertions; no provider calls, budget/SQL changes or deployment. Exact new-head verification pending; no claim these new tests executed locally. No new broad model research; physical iPhone, live connectivity and consent/credit approval remain separate release decisions.
 

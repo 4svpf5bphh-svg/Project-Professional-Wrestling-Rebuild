@@ -4,7 +4,7 @@ import {inspectRingsideFixture,evaluateRingsideFixtureDraft} from "../src/db/rin
 import {validateRingsideCopy} from "../src/domain/ringside-editorial.js";
 import {DEFAULT_RINGSIDE_SETTINGS} from "../src/domain/ringside-settings.js";
 import {validateWeeklyEditorialDetailed,validateWeeklyStoryCopy,type WeeklyStory} from "../src/domain/weekly-world-editorial.js";
-import {wrestlerDialogueValidationContext,validateWrestlerEditorialTextDetailed} from "../src/domain/wrestler-editorial-voice.js";
+import {wrestlerDialogueValidationContext,validateWrestlerEditorialTextDetailed,validateWrestlerCorrespondenceBatch} from "../src/domain/wrestler-editorial-voice.js";
 import {syntheticResearchFullCard,syntheticRoutineDialogueSurface,syntheticStaffSurface,syntheticPublicMediaSurfaces} from "../scripts/mpr5b-synthetic-fixtures.js";
 
 test("Sol Results runs the full reconstructed card through its prompt and production finalizer",()=>{
@@ -176,4 +176,19 @@ test("Sol keeps a no-winner decision and a protected finish distinct from a reve
  assert.equal(evaluate(),true);
  slot.recap="The Miz won by a clean pinfall after a chair strike.";
  assert.equal(evaluate(),false);
+});
+
+
+test("Weekly correspondence accepts only text that can satisfy the PostgreSQL receipt length constraint",()=>{
+ const item=syntheticRoutineDialogueSurface().items[0]!;
+ for(const mode of ["INCOMING","REPLY"] as const){
+  const record={...item,mode};
+  const raw={[item.key]:"I need a match."};
+  const bad=validateWrestlerCorrespondenceBatch([record],raw);
+  assert.equal(bad.rejected[item.key],"LENGTH");
+  assert.equal(bad.accepted[item.key],undefined);
+  const good="I need a match soon.";
+  assert.equal([...good].length,20);
+  assert.equal(validateWrestlerCorrespondenceBatch([record],{[item.key]:good}).accepted[item.key],good);
+ }
 });

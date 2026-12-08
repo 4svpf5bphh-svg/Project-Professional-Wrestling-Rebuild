@@ -1,5 +1,8 @@
 # MPR5B — Living Intelligence
 
+## 2026-12-08 — Release preparation
+Verified fe5ae7e hosted rebuild 47941552974 (252 mandatory steps, optional three-year skipped) and Genesis 47941539506 (23). Read-only deployment/branch metadata confirms main baseline c875d43 and existing rollback target; no secrets decrypted or production database data read. Restore correspondence minimum 20 code points to agree with migration 0226, add paired incoming/reply assertions; new-head CI pending. Release instructions in mpr5b/RELEASE-PREPARATION.md. No deployment, production migration, branch deletion, activation, provider calls or live sharing authorised or performed.
+
 ## 2026-12-07 — Independent creative refinement review
 Exact-head hosted Verify rebuild 47929839432 on 6f3f866bddba74dca65fe11e6b5c7e611b375a91 passed 252 mandatory steps (241 test + 11 WebKit), optional three-year gate skipped. Reviewed the production creative routes, preservation of strict legacy paths, actual raw-sample tests, workload evidence and private/public separation. Tightened two material factual holes found by source review: explicit losing-wrestler victory assertions without a named opponent in Sol match recaps, and Terra signing claims naming a different employer even if the correct wrestler and promotion appear elsewhere. Added paired offline regression assertions; no provider calls, budget/SQL changes or deployment. Exact new-head verification pending; no claim these new tests executed locally. No new broad model research; physical iPhone, live connectivity and consent/credit approval remain separate release decisions.
 
