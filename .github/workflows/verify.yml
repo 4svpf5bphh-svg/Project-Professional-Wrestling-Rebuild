@@ -1080,6 +1080,8 @@ jobs:
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0225_backstage_dialogue_voice.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0226_weekly_wrestler_correspondence.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0226_weekly_wrestler_correspondence.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0227_weekly_editorial_expanded_edition.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0227_weekly_editorial_expanded_edition.sql
       - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
         env:
           PGPASSWORD: ppw_test

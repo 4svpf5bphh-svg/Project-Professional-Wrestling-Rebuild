@@ -230,9 +230,9 @@ test("certified foreign-object and disqualification results remain separate from
  ],[],[tv,ppv],[],names);
  const foreign=cleanlyRecorded.find(s=>s.key==="match:s2:m2")!;
  const dq=cleanlyRecorded.find(s=>s.key==="match:s1:m1")!;
- assert.match(foreign.summary,/Cara took the decision with a foreign object at Final Clash/);
+ assert.match(foreign.summary,/Cara took the decision after a concealed weapon came into play/);
  assert.doesNotMatch(foreign.summary,/disqualification/);
- assert.match(dq.summary,/Bob took the decision by disqualification at Fight Night/);
+ assert.match(dq.summary,/Bob won by disqualification/);
  assert.match(cleanlyRecorded.find(s=>s.key==="event:s2")!.title,/Final Clash closes with Cara vs Drew/);
 });
 
@@ -286,7 +286,7 @@ test("offline News reports recorded action before the decision and keeps a draw 
  const stories=composeWorldNews([clean,draw],[],[],[],names);
  const result=stories.find(story=>story.key==="match:s1:m1")!.summary;
  const stalemate=stories.find(story=>story.key==="match:s2:m2")!.summary;
- assert.match(result,/Bob got two\. Alice kicked out\. Alice won the match\./);
+ assert.match(result,/Bob got two\. Alice kicked out\. The referee counted three\. A clean pinfall settled the contest\. Alice took the decision\./);
  assert.match(stalemate,/Drew got two\. Cara kicked out\. The time limit expired without a deciding fall\./);
  assert.doesNotMatch(stalemate,/\b(?:won|victory)\b|[“”]/);
 });

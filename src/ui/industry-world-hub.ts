@@ -23,6 +23,7 @@ import type {readWorldHeritage,WorldMomentCursor} from "../db/world-honours.js";
 import {createWrestlerPortrait} from "./wrestler-portrait.js";
 import {certifiedCareerMoment} from "../domain/certified-career-moments.js";
 import {HOT_TAG_NAME,HOT_TAG_TAGLINE,projectHotTagBroadcasterPost,dirtSheetByline} from "../domain/hot-tag-news.js";
+import {hotTagReactionKey} from "../domain/hot-tag-news.js";
 import {weeklyHotTagThread,weeklyEditorialAnchors,weeklyStoryPriority,weeklyHeadlinePriority,weeklyDisplayHeadline} from "../domain/weekly-world-editorial.js";
 import {backToTop} from "./back-to-top.js";
 import {projectHotTagNewsWrestlerPost} from "../domain/hot-tag-wrestler-voice.js";
@@ -1143,12 +1144,13 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    for(const stories of [...editions.values()].reverse()){
     const fallbackThisEdition:string[]=[];
     const usedFanText=new Set<string>();
+    const authoredFanText=stories.flatMap(s=>s.editorial?.fans?.flatMap(text=>text?[hotTagReactionKey(text)]:[])??[]);
     const features=weeklyEditorialAnchors(stories,edition?.awards??[]);
     const featureIds=new Set(features.map(a=>a.story.id));
     const majorIds=new Set(stories.filter(s=>official&&weeklyStoryPriority(s)>=94)
      .sort((a,b)=>weeklyStoryPriority(b)-weeklyStoryPriority(a)||a.id.localeCompare(b.id))
      .slice(0,4).map(s=>s.id));
-    const isFeatured=(s:typeof stories[number])=>hot||!official||featureIds.has(s.id)||majorIds.has(s.id);
+    const isFeatured=(s:typeof stories[number])=>hot||!official||featureIds.has(s.id)||majorIds.has(s.id)||s.editorial?.threadSize!==undefined;
     const first=features[0]?.story.id;
     const ordered=[...stories].sort((a,b)=>Number(b.id===first)-Number(a.id===first)||Number(isFeatured(b))-Number(isFeatured(a))||weeklyStoryPriority(b)-weeklyStoryPriority(a)||a.id.localeCompare(b.id));
     const lead=ordered[0]?.id;let digest:HTMLElement|null=null;
@@ -1164,7 +1166,7 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
      if(!isFeature){
       if(!digest){digest=el("section","ppw-news-digest");digest.dataset.newsYear=String(story.year);digest.dataset.newsWeek=String(story.week);digest.append(el("h3","ppw-news-eyebrow","ELSEWHERE THIS WEEK"));section.append(digest);}
       const brief=item;brief.className="ppw-news-brief";
-      brief.append(el("summary","ppw-news-story-title",weeklyDisplayHeadline(story)),el("p","",story.summary),el("small","ppw-industry-muted",[story.promotionName,story.showName].filter(Boolean).join(" · ")));
+      brief.append(el("summary","ppw-news-story-title",story.editorial?.headline??weeklyDisplayHeadline(story)),el("p","",story.summary),el("small","ppw-industry-muted",[story.promotionName,story.showName].filter(Boolean).join(" · ")));
       brief.insertBefore(editorialThumbnail(story,"OFFICIAL"),brief.children[1]??null);
       if(editorialOpinion)brief.append(editorialOpinion);
       if(story.id.startsWith("press:")&&story.promotionId===view.ownPromotionId&&port.openOwnResults)brief.append(btn("Read the completed PPV",()=>port.openOwnResults?.(story.showId)));
@@ -1226,12 +1228,16 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     const verified=wrestler&&story.editorial?.wrestler?.personId===wrestler.personId?
      {...wrestler,text:story.editorial.wrestler.text}:wrestler;
     const shown=new Set<string>();
-    const fans=weeklyHotTagThread(story,story.editorial,new Set([...recentFallback.flat(),...usedFanText])).filter(p=>{
-     const key=p.text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
-     if(usedFanText.has(key)||(p.replyTo&&!shown.has(p.replyTo)))return false;
+    const fans=weeklyHotTagThread(story,story.editorial,new Set([...recentFallback.flat(),...usedFanText,...authoredFanText])).flatMap(p=>{
+     const key=hotTagReactionKey(p.text);
+     if(usedFanText.has(key))return [];
+     if(p.replyTo&&!shown.has(p.replyTo)){
+      if(story.editorial?.threadSize){const {replyTo:_,...standalone}=p;usedFanText.add(key);shown.add(p.handle);return [standalone];}
+      return [];
+     }
      usedFanText.add(key);shown.add(p.handle);
      if(!story.editorial?.fans?.some(Boolean))fallbackThisEdition.push(key);
-     return true;
+     return [p];
     });
     const posts=[...(broadcaster?[broadcaster]:[]),
      ...(verified?[verified]:[]),...fans];

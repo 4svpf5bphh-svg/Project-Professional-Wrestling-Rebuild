@@ -40,7 +40,10 @@ test("Sol separates legal connective action from new decisive spots, format viol
   assert.equal(result.rawAccepted,valid,body);
   if(!valid){
    assert.ok(result.review,body);
-   assert.equal(result.diagnostics?.slots[index]?.source,"PPW_FALLBACK",body);
+   assert.equal(result.diagnostics?.slots[index]?.source,"CLEANED",body);
+   assert.equal(result.review.slots[index]?.headline,draft.slots["card_"+index]?.headline,body);
+   assert.notEqual(result.review.slots[index]?.recap,body);
+   assert.match(result.diagnostics?.fields?.[4+2*index]??"",/^[BDFIMPRS]$/);
    assert.equal(result.review.slots[(index+1)%6]?.recap,draft.slots["card_"+((index+1)%6)]?.recap);
   }
  };

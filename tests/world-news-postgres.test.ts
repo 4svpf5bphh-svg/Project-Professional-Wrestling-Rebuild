@@ -15,6 +15,7 @@ import {readBusinessWorkspace} from "../src/db/business-workspace.js";
 import {requestGroqEditorial} from "../src/db/groq-ai-director.js";
 import {publishWeeklyWorldEditorial,readWeeklyWorldEditorialRuns,serializeWeeklyInspection} from "../src/db/weekly-world-editorial.js";
 import {dispatchCardRpc} from "../src/web/card-rpc.js";
+import {weeklyHotTagThread} from "../src/domain/weekly-world-editorial.js";
 import {openAiIncentiveModel} from "../src/domain/openai-incentive-policy.js";
 const url=process.env.PPW_NEON_TEST_URL;
 test("certified human and AI shows publish public awards, kept replay-safe and inaccessible to outsiders",{
@@ -143,7 +144,7 @@ test("certified human and AI shows publish public awards, kept replay-safe and i
   assert.ok(result.stories.some(x=>x.desk==="DIRT"&&x.certainty==="SPECULATION"));
   const matchStory=result.stories.find(story=>story.id==="match:hshow:hmatch");
   assert.ok(matchStory?.summary.includes(roster[1]!.name+" got two. "+
-   roster[0]!.name+" kicked out. "+roster[0]!.name+" won the match."));
+   roster[0]!.name+" kicked out. The referee counted three. A clean pinfall settled the contest. "+roster[0]!.name+" took the decision."));
   const signed=result.stories.filter(x=>x.id.startsWith("signing:"));
   assert.equal(signed.length,2);
   assert.ok(signed.some(x=>x.title===roster[0]!.name+" signs with Promotion 0"));
@@ -692,6 +693,13 @@ test("sealed Terra edition dispatches the same public bytes with different priva
  const players=["editorial-owner-a-"+suffix,"editorial-owner-b-"+suffix];
  const publicKey="title:public-show:main";
  const bodies:string[]=[];
+ const metrics:Array<{queries:number;rows:number;bytes:number;responseBytes:number}>=[];
+ const sourceRows=[
+  ["match:royal:main","royal","owner-b","Global Wrestling Federation","Nova and Morrow light up Royal Weekly","Nova beat Morrow by submission in a 4.75-star match at Royal Weekly.","MATCH"],
+  ["match:arena:main","arena","ai-a","Arena Pro","Lopez and Vale deliver at Arena Hour","Lopez beat Vale in a 4.50-star match at Arena Hour. The referee counted three.","MATCH"],
+  ["event:stadium","stadium","ai-b","Stadium Pro","Stadium Final closes with Flynn vs West","Stadium Pro held Stadium Final, with Flynn vs West as the main event. Flynn won by count-out.","EVENT"],
+  ["programme:official:routine","routine","ai-c","Frontier Pro","Watson has unfinished business","A routine match at Frontier Weekly ended without a clean decision.","MATCH"]
+ ] as const;
  const route={...openAiIncentiveModel("MEDIA"),key:"synthetic-terra",dailyCap:2_000_000,validThrough:Date.now()+3_600_000};
  try{
   for(const [index,world] of worlds.entries()){
@@ -718,31 +726,93 @@ test("sealed Terra edition dispatches the same public bytes with different priva
       VALUES($1,1,1,$2,'OFFICIAL','CONFIRMED','owner-a','Chaotic Wrestling Alliance','public-show',
       'The Undertaker wins the CWA World Championship at The Lottery',
       'The Undertaker pinned Gunther in 17 minutes at The Lottery to capture the CWA World Championship.','TITLE')`,[world,publicKey]);
+    for(const [key,show,promotion,name,title,summary,kind] of sourceRows){
+     if(promotion.startsWith("ai-"))await addPromotion(tx,world,{id:promotion,name,tier:"REGIONAL"});
+     await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+      VALUES($1,$2,$3,1,1,$3,84,'{}'::jsonb,repeat('a',64))`,[world,promotion,show]);
+     await tx.query(`INSERT INTO ppw_world_news_items(world_id,year,week,story_key,desk,certainty,promotion_id,promotion_name,show_id,title,summary,source_kind)
+      VALUES($1,1,1,$2,'OFFICIAL','CONFIRMED',$3,$4,$5,$6,$7,$8)`,[world,key,promotion,name,show,title,summary,kind]);
+    }
+    await tx.query(`INSERT INTO ppw_world_news_items(world_id,year,week,story_key,desk,certainty,promotion_id,promotion_name,show_id,title,summary,source_kind)
+     VALUES($1,1,1,'wild:arena','DIRT','SPECULATION','ai-a','Arena Pro','arena',
+      'Could Vale put an arrow on a shirt?','The desk’s theory after Arena Hour is an enormous arrow pointing at the wearer.','EVENT')`,[world]);
     await tx.query("UPDATE ppw_worlds SET week=2,phase='UPDATING' WHERE world_id=$1",[world]);
     await tx.query(`INSERT INTO ppw_world_update_runs(world_id,year,week,state,public_state,public_claim_token,public_claim_until)
      VALUES($1,1,1,'ACTIVE','PROCESSING',$2,clock_timestamp()+interval '5 minutes')`,[world,token]);
    });
+   const started=performance.now();
    const transport:typeof fetch=async(_url,init)=>{
     const body=String(init?.body);
     bodies.push(body);
     assert.doesNotMatch(body,/PRIVATE-CANARY|same-name|unpublished|private-mail|synthetic-lease/);
-    assert.equal(JSON.parse(body).model,route.model);
+    const request=JSON.parse(body);
+    assert.equal(request.model,route.model);
+    assert.equal(request.max_completion_tokens,4400);
+    const anchors=JSON.parse(request.messages[1].content);
+    assert.deepEqual(anchors.map((a:{desk:string})=>a.desk),["OFFICIAL","OFFICIAL","OFFICIAL","OFFICIAL","DIRT"]);
+    assert.match(request.messages[1].content,/4\.75-star match at Royal Weekly/);
+    assert.match(request.messages[1].content,/main event. Flynn won by count-out/);
+    assert.doesNotMatch(request.messages[1].content,/Watson|Frontier Weekly/);
     return new Response(JSON.stringify({choices:[{finish_reason:"stop",message:{content:JSON.stringify({
      s0:{headline:"Undertaker dethrones Gunther",commentary:"The Undertaker beat Gunther at The Lottery. That gives this title picture some room to breathe.",
-      fan1:"Gunther made every match feel urgent. Give us a rematch.",fan2:"The Undertaker has my attention.",reply:"Nah, Gunther needs time away from the belt.",
-      fan3:"The Lottery delivered.",fan4:"The Undertaker won me over.",wrestler:null}
-    })}}],usage:{prompt_tokens:900,completion_tokens:350}}),{status:200});
+      fan1:"Gunther signed a new contract at The Lottery.",fan2:'He looked like a different wrestler when it mattered. That was "big match" stuff.',
+      reply:"Leave the belt alone a week. Give him a rematch after that.",
+      fan3:"Christ, that woke me up.",fan4:"Unrelated: the weather at my house is lovely.",wrestler:null},
+     s1:{headline:"Leave room for Flynn",commentary:"Stadium Final made a stronger case for its main event than any poster could.",
+      fan1:"Flynn needs someone who can make him chase.",fan2:"Count-outs drive me up the wall.",reply:"Fair. Still made me sit up.",wrestler:null},
+     s2:{headline:"Nova finds a way through",commentary:"Nova beat Morrow at Royal Weekly. That was a proper test.",
+      fan1:"Give them a rematch.",fan2:"Lovely bit of wrestling that.",reply:"Only if they can make it feel that tense again.",wrestler:null},
+     s3:{headline:"Lopez leaves a big impression",commentary:"Lopez beat Vale at Arena Hour. I wanted another minute of it.",
+      fan1:"My favourite part of the night.",fan2:"My favourite part of the night.",reply:"I wanted it to keep going.",wrestler:null},
+     s4:{headline:'What about that "point here" shirt?',commentary:"Imagine the arrow doing more work than the wrestler. They would need a pose to match.",
+      fan1:"Compact fridge energy.",fan2:"The arrow better be enormous.",reply:"I'd buy it in yellow.",wrestler:null}
+    })}}],usage:{prompt_tokens:1800,completion_tokens:920,total_tokens:2720}}),{status:200});
    };
    const scope={worldId:world,year:1,week:1};
    assert.equal((await publishWeeklyWorldEditorial(db.pool,scope,"",transport,undefined,token,route)).state,"READY");
    assert.equal((await publishWeeklyWorldEditorial(db.pool,scope,"",transport,undefined,token,route)).state,"SKIPPED");
+   const args={worldId:world,promotionId:"owner-a",playerId:players[0]!};
+   assert.deepEqual((await readIndustryWorldNews(db.pool,args)).stories,[]);
    await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_worlds SET phase='OPEN' WHERE world_id=$1",[world]));
-   const [owner,rival]=await Promise.all(players.map((playerId,i)=>readIndustryWorldNews(db.pool,{worldId:world,promotionId:i?"owner-b":"owner-a",playerId})));
-   assert.deepEqual(owner!.stories,rival!.stories);
-   assert.equal(owner!.stories.find(s=>s.id===publicKey)?.editorial?.headline,"Undertaker dethrones Gunther");
+   const meter={queries:0,rows:0,bytes:0,responseBytes:0};
+   const measuredPool={async connect(){
+    const connection=await db.pool.connect();
+    return {release:()=>connection.release(),async query<T extends Record<string,unknown>>(sql:string,params:readonly unknown[]){
+     meter.queries++;
+     const rows=await connection.query<T>(sql,params);
+     meter.rows+=rows.length;
+     meter.bytes+=Buffer.byteLength(JSON.stringify(rows));
+     return rows;
+    }};
+   }};
+   const owner=await readIndustryWorldNews(measuredPool,args);
+   const rival=await readIndustryWorldNews(db.pool,{...args,promotionId:"owner-b",playerId:players[1]!});
+   assert.equal(JSON.stringify(owner),JSON.stringify(rival));
+   assert.equal(meter.queries,5);
+   meter.responseBytes=Buffer.byteLength(JSON.stringify(owner));
+   metrics.push(meter);
+   const lead=owner.stories.find(s=>s.id===publicKey)!;
+   assert.equal(lead.editorial?.headline,"Undertaker dethrones Gunther");
+   const thread=weeklyHotTagThread(lead,lead.editorial);
+   assert.equal(thread.length,5);
+   assert.ok(thread.some(p=>p.text.includes('"big match"')));
+   assert.ok(thread.some(p=>p.text==="Leave the belt alone a week. Give him a rematch after that."&&!p.replyTo));
+   assert.ok(!thread.some(p=>/signed|weather/.test(p.text)));
+   const dirt=owner.stories.find(s=>s.id==="wild:arena")!;
+   assert.equal(dirt.editorial?.commentary,"Imagine the arrow doing more work than the wrestler. They would need a pose to match.");
+   assert.ok(weeklyHotTagThread(dirt,dirt.editorial).some(p=>p.text==="Compact fridge energy."));
+   const evidence=(await readWeeklyWorldEditorialRuns(db.pool,world))[0]!;
+   assert.equal(evidence.provider_calls,1);
+   assert.equal(evidence.input_tokens,1800);
+   assert.equal(evidence.output_tokens,920);
+   assert.equal(evidence.inspection?.anchors?.length,5);
+   t.diagnostic(JSON.stringify({elapsedMs:Math.round(performance.now()-started),estimate:evidence.estimated_tokens,
+    bytes:evidence.inspection?.promptBytes,anchors:evidence.inspection?.anchors,diagnostic:evidence.diagnostic}));
   }
   assert.equal(bodies.length,2);
   assert.equal(bodies[0],bodies[1]);
+  assert.deepEqual(metrics[0],metrics[1]);
+  t.diagnostic("Phase A expanded public read: "+JSON.stringify(metrics[0]));
   t.diagnostic("Terra public wire bytes: "+Buffer.byteLength(bodies[0]!));
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
@@ -753,4 +823,32 @@ test("sealed Terra edition dispatches the same public bytes with different priva
   });
   await db.close();
  }
+});
+
+test("Terra keeps a quiet week on deterministic Wire without reserving a request",{
+ skip:!url?"No disposable PostgreSQL":false
+},async()=>{
+ const db=postgresPool(url!,3),worldId="quiet-public-"+randomUUID(),token="quiet-public";
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:worldId,name:"Quiet public week",seed:1,rulesetVersion:"test"});
+   await addPromotion(tx,worldId,{id:"regional",name:"Regional Pro",tier:"REGIONAL"});
+   await tx.query("INSERT INTO ppw_world_news_weeks(world_id,year,week) VALUES($1,1,43)",[worldId]);
+   await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+    VALUES($1,'regional','quiet',1,43,'quiet',65,'{}'::jsonb,repeat('a',64))`,[worldId]);
+   await tx.query(`INSERT INTO ppw_world_news_items(world_id,year,week,story_key,desk,certainty,promotion_id,promotion_name,show_id,title,summary,source_kind)
+    VALUES($1,1,43,'programme:official:quiet','OFFICIAL','CONFIRMED','regional','Regional Pro','quiet',
+     'Reed and Vale have unfinished business','Their match on Regional Weekly ended without a clean decision.','MATCH')`,[worldId]);
+   await tx.query("UPDATE ppw_worlds SET week=44,phase='UPDATING' WHERE world_id=$1",[worldId]);
+   await tx.query(`INSERT INTO ppw_world_update_runs(world_id,year,week,state,public_state,public_claim_token,public_claim_until)
+    VALUES($1,1,43,'ACTIVE','PROCESSING',$2,clock_timestamp()+interval '5 minutes')`,[worldId,token]);
+  });
+  const mock:typeof fetch=async()=>{assert.fail("Quiet weeks must make zero provider requests");};
+  const route={...openAiIncentiveModel("MEDIA"),key:"synthetic-terra",dailyCap:2_000_000,validThrough:Date.now()+60_000};
+  assert.deepEqual(await publishWeeklyWorldEditorial(db.pool,{worldId,year:1,week:43},"",mock,undefined,token,route),
+   {state:"EMPTY",providerCalls:0,accepted:0});
+  const evidence=(await readWeeklyWorldEditorialRuns(db.pool,worldId))[0]!;
+  assert.equal(evidence.estimated_tokens,0);
+  assert.match(evidence.diagnostic,/NO_SUBSTANTIAL_PUBLIC_STORY/);
+ }finally{await db.close();}
 });

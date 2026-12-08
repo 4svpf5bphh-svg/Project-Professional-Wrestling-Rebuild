@@ -1,5 +1,9 @@
 # PPW development checkpoint ledger
 
+## 2026-12-08 — MPR5C Phase A integration checkpoint
+
+Fetched the Week 43 assignment at `6ed6003f97809cbabd995a8b7886ec9fefee5134`. Removed the Sol creative recovery cap, validated the individual fields on their source context, and retained certified fallback for individual failures. Expanded Terra's one public edition to four official stories and one optional Dirt premise. Added public facts to match and programme snapshots, diversified the selection, and carried safe field-level copy through the news and Results readers. Verified the production-shaped dispatch, ledger and cache paths using local stubs and disposable PostgreSQL. Signed Chromium verified progressive Results and public editorial at 320, 390, 430 and 1280 px. The local unit pass reported 1,503 passes with 291 PostgreSQL-gated skips. The disposable full PostgreSQL pass reported 295 checks and four allowance checks. The final affected paths passed 13 checks on a fresh disposable database. The draft branch’s exact-head **Verify rebuild** is the integrated review gate. [Phase A handover](mpr5c/PHASE-A-HANDOVER.md)
+
 ## 2026-12-07 — Creative Intelligence Refinement integrated candidate
 
 Resume the fetched MPR5B branch on draft PR #183. The prepared remote was `fa250f2eab0c7a42014eb38510291c08ac9391d2`. Its local unit suite passed 1,492 cases with 288 PostgreSQL-gated skips. Hosted [47924564630](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/47924564630) passed WebKit but stopped before unit/PostgreSQL at a mobile Contract Desk masthead measurement taken while the portal was replacing its contents. The candidate uses a locator measurement that retries and still requires real bounds below 300 px.

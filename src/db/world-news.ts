@@ -1,5 +1,5 @@
 import {industryEraAt} from "../domain/industry-era.js";
-import {describeNoWinnerFinish} from "../domain/show-match-story.js";
+import {describeMatchFinish} from "../domain/show-match-story.js";
 import {narrateCertifiedMatchBeats,type MatchBeat} from "../domain/certified-match-beats.js";
 import {resolveStrategicMedia} from "./strategic-media.js";
 import {recordPublicCareerAnnouncements} from "./public-career-commitment.js";
@@ -14,6 +14,7 @@ import type {TournamentFormat,TournamentSize} from "../domain/tournament-bracket
 import type {SqlRows} from "./world-operations.js";
 import {readCardParticipants} from "../domain/card-participants.js";
 import {readCanonicalMatchLayout} from "../domain/match-sides.js";
+import {readMatchStipulation,stipulationLabel} from "../domain/match-stipulations.js";
 import {publishCertifiedWorldHeritage} from "./world-honours.js";
 import type {RumourSubject} from "../domain/wrestling-rumour-cases.js";
 import {continueWorldRumours} from "./world-rumour-continuity.js";
@@ -182,6 +183,23 @@ function matchNewsSides(bout:Bout,names:ReadonlyMap<string,string>){
   return display.every(side=>side.names.every(Boolean))?display:[];
  }catch{return [];}
 }
+function matchNewsFormat(bout:Bout,sides:string[][]){
+ const rules=bout.payload as {matchType?:unknown;stipulation?:unknown};
+ const family=rules.matchType==="BATTLE_ROYAL"?"BATTLE_ROYAL":
+  sides.some(s=>s.length>1)?sides.length===2?"TAG":"MULTI_TEAM":
+  sides.length===3?"TRIPLE_THREAT":sides.length===4?"FOUR_WAY":"SINGLES";
+ const stipulation=readMatchStipulation(rules.stipulation,family);
+ if(stipulation!=="STANDARD")return stipulationLabel(stipulation).toLowerCase()+" match";
+ return family==="TAG"?"tag team match":family==="MULTI_TEAM"?"multi-team match":
+  family==="TRIPLE_THREAT"?"three-way match":family==="FOUR_WAY"?"four-way match":
+  family==="BATTLE_ROYAL"?"battle royal":"singles match";
+}
+function matchNewsDecision(bout:Bout,winners:string[],sides:string[][]){
+ if(!bout.actual_finish)return winners.length?winners.join(" & ")+" won the match.":"";
+ return describeMatchFinish({actualFinish:bout.actual_finish,actualWinnerSide:bout.actual_winner_side??null,
+  winnerNames:winners,participants:sides.flat(),
+  ironMan:(bout.payload as {stipulation?:unknown}|null)?.stipulation==="IRON_MAN"}).summary;
+}
 /** Short, personality-led newsroom copy built only from certified public facts.
  * Smark flavour is editorial; it never invents sources, backstage leaks,
  * booking decisions or a result that the player did not author.
@@ -212,6 +230,11 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
   // A vacant belt may have older reigns: use only this contest's recorded stakes.
   const defences=c.prior_defences&&c.prior_defences>0?
    " The prior reign recorded "+c.prior_defences+(c.prior_defences===1?" defence.":" defences."):"";
+  const bout=bouts.find(b=>b.show_id===c.show_id&&b.slot_id===c.slot_id);
+  const sides=bout?matchNewsSides(bout,names):[];
+  const contest=sides.map(side=>side.names.join(" & ")).join(" vs ");
+  const result=bout&&contest?" "+contest+" met at "+c.show_name+". "+
+   matchNewsDecision(bout,sides.find(side=>side.key===bout.actual_winner_side)?.names??[],sides.map(side=>side.names)):"";
   const prior=c.prior_reign_id===null?"The title was vacant heading into the contest.":
    c.prior_holder_name?"That ends "+c.prior_holder_name+"’s reign."+defences:
    c.prior_reign_id?"The previous reign ended there."+defences:"";
@@ -220,8 +243,8 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    champion?champion+" captures "+c.title_name+" at "+c.show_name:
     c.title_name+" changes hands at "+c.show_name,
    c.unified&&champion?champion+" won the unification match at "+c.show_name+
-    ". The interim reign ended with one champion recognised.":
-   champion?champion+" won "+c.title_name+" at "+c.show_name+". "+prior:
+    ". The interim reign ended with one champion recognised."+result:
+   champion?champion+" won "+c.title_name+" at "+c.show_name+". "+prior+result:
     "The "+c.title_name+" changed hands at "+c.show_name+".",
    "TITLE",c.championship_id?{kind:"TITLE",championshipId:c.championship_id}:undefined);
  }
@@ -302,16 +325,12 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
   const replay=s.replay_moment;
   const replayLine=replay?narrateCertifiedMatchBeats({v:1,beats:[replay]},
    id=>names.get(id)??"A wrestler")[0]?.line:null;
-  const lead=prop||dq?(replayLine?opposition+" met at "+s.show_name+".":""):
-   opposition+(s.rating_stars===null?" met":" delivered a "+Number(s.rating_stars).toFixed(2)+"-star match")+" at "+s.show_name+
-    (prospect?", with prospect "+prospect+" sharing the spotlight.":".");
-  const decision=prop?
-   (winner?winner+" took the decision with a foreign object at "+s.show_name:
-    "A foreign object decided "+opposition+" at "+s.show_name)+". The result stood.":
-   dq?(winner?winner+" took the decision by disqualification":"The bout ended in disqualification")+
-    " at "+s.show_name+".":
-   winner?winner+" won the match.":describeNoWinnerFinish(s.actual_finish??"",
-    (s.payload as {stipulation?:unknown}|null)?.stipulation==="IRON_MAN");
+  const format=matchNewsFormat(s,sides.map(side=>side.names));
+  const lead=opposition+(s.rating_stars===null?" met":" delivered a "+Number(s.rating_stars).toFixed(2)+"-star match")+" at "+s.show_name+
+   (prospect?", with prospect "+prospect+" sharing the spotlight.":".");
+  const decision=prop?(winner?winner+" took the decision after a concealed weapon came into play.":"A foreign object decided the match."):
+   dq&&winner?winner+" won by disqualification.":
+   matchNewsDecision(s,sides.find(side=>side.key===s.actual_winner_side)?.names??[],sides.map(side=>side.names));
   const performer=s.audience_performer;
   const observed=performer&&participants(s.payload).includes(performer.personId)?names.get(performer.personId):null;
   const response=observed&&performer?performerCrowdNote(performer.kind,observed):
@@ -320,7 +339,7 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    "The underdog earned audience support in defeat.":s.audience_reason==="ESCALATION"?
    "The new stakes paid off with the crowd.":"";
   add("OFFICIAL",s,"match:"+s.show_id+":"+s.slot_id,matchTitle,
-   [lead,replayLine,decision,response].filter(Boolean).join(" "),"MATCH",
+   [lead,replayLine,decision,response,"The format was "+format+"."].filter(Boolean).join(" "),"MATCH",
    {kind:"MATCH",personIds:participants(s.payload)});
  }
  for(const s of shows.filter(s=>s.booking_class==="PREMIUM")
@@ -330,13 +349,15 @@ export function composeWorldNews(bouts:readonly Bout[],angles:readonly Angle[],
    (last,b)=>!last||b.position>last.position?b:last,undefined);
   const sides=final?matchNewsSides(final,names):[];
   const contest=sides.map(side=>side.names.join(" & ")).join(" vs ");
+  const result=final&&contest?matchNewsDecision(final,
+   sides.find(side=>side.key===final.actual_winner_side)?.names??[],sides.map(side=>side.names)):"";
   const audience=Number(s.crowd_response)>=75?"The crowd was up for it.":
    Number(s.crowd_response)<50?"The crowd was quiet for a show of this billing.":
    "The audience gave it a mixed reception.";
   add("OFFICIAL",s,"event:"+s.show_id,
    contest?s.show_name+" closes with "+contest:s.promotion_name+" presents "+s.show_name,
    s.promotion_name+" held "+s.show_name+(contest?", with "+contest+" as the final match.":".")+
-    " "+audience,"EVENT");
+    (result?" "+result:"")+" "+audience+" It was a premium event.","EVENT");
  }
  // Fictional in-universe dirt sheets are now reports with contradictory
  // versions, editorial agendas and disputed 'inside' claims. Only confirmed

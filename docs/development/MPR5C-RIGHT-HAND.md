@@ -46,10 +46,14 @@ Inventory existing staff roles, employment/market/renewal/salary/quality, traini
 ## Execution / safeguards
 No live data access, provider requests, retry W43, new paid charges, keys, budget cap changes, production Neon migrations, branch deletion, merge, deployment, live advance/reset, World Lock cron or MPR6 without specific owner authority. Preserve production rollout safeguards; Jan 1 internal credit re-verification not provider expiry. No new provider paid spillover. Work one writer across Codex accounts; record actual commands/results/skips, remote SHA, decision/next step, known issues in CURRENT, checklist, development log, calibration at coherent pushes. Finish A first, do not spend usage rereading entire history; use targeted tests and one integrated gate, no more Playground tournament. A release independently with explicit approval; B/C after owner approval. Final report evidence and actual unresolved quality risk; offline tests cannot prove new live editorial quality.
 
+## Phase A handover
+
+[Current evidence and continuation](mpr5c/PHASE-A-HANDOVER.md). The first disposable checkpoint exercised the mixed five-slot Sol report, a single-slot rejection, a fully deterministic article and a malformed completion through the real weekly claim and cache. The five-anchor Terra edition passed the two-world private-data isolation fixture. The integrated gate is tracked by the draft PR’s exact-head **Verify rebuild**.
+
 ## Checklist
-- [ ] A1/A2 strong-model policy + lossless safe Results recovery + bounded diagnostics.
-- [ ] A3 substantive public selection, expanded single batch, contextual fan acceptance, real UI retention.
-- [ ] A4 integrated verification, measured budget/SQL, owner review of corrective candidate.
+- [x] A1/A2 strong-model policy + lossless safe Results recovery + bounded diagnostics.
+- [x] A3 substantive public selection, expanded single batch, contextual fan acceptance, real UI retention.
+- [x] A4 local integration, measured budget/SQL and corrective candidate for owner review. Exact-head hosted verification is recorded on the draft PR.
 - [ ] A released and reviewed in normal gameplay (separate owner action; no forced advance).
 - [ ] B onboarding/choice, weekly scoped advice packet, continuity/stale fencing, all existing screens.
 - [ ] C actual staff inventory, proposed tier/capacity table and owner decisions, agreed mechanics, consolidation, staff meeting preserved.

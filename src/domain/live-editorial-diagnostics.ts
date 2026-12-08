@@ -1,5 +1,6 @@
 /** Live editorial diagnostics are bounded operational facts, never prompts,
  * rejected writing, credentials or arbitrary provider error messages. */
+import {ringsideFieldCounts,ringsideFieldRules,validRingsideFieldEvidence,type RingsideFieldCode} from "./terra-editorial-diagnostics.js";
 import type {GroqUsage} from "./ai-director.js";
 import {GEMINI_EDITORIAL_MODEL} from "./gemini-editorial-policy.js";
 const reasons=["APP_BUDGET","APP_PACING","PROVIDER_LIMIT","PROVIDER_AUTH","PROVIDER_ERROR",
@@ -10,7 +11,7 @@ const models=["gpt-6.1-terra","gpt-6.1-sol","gpt-5.6-terra","openai/gpt-oss-120b
 type Model=typeof models[number];
 type Outcome="ACCEPTED"|"RECOVERED"|"FAILED"|"DEFERRED";
 export type LiveEditorialDiagnostic={model:Model;outcome:Outcome;reason:Reason|null;
- elapsedMs:number|null;providerCalls:number|null;inputTokens:number|null;outputTokens:number|null};
+ elapsedMs:number|null;providerCalls:number|null;inputTokens:number|null;outputTokens:number|null;complete?:boolean;fields?:string};
 const isReason=(v:unknown):v is Reason=>typeof v==="string"&&(reasons as readonly string[]).includes(v);
 const isModel=(v:unknown):v is Model=>typeof v==="string"&&(models as readonly string[]).includes(v);
 const int=(v:unknown,max:number):v is number=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0&&v<=max;
@@ -26,9 +27,13 @@ export function readLiveEditorialDiagnostics(raw:unknown):LiveEditorialDiagnosti
    ((d.elapsedMs===null||d.providerCalls===null)&&d.reason!=="INTERRUPTED")||
    !(d.inputTokens===null||int(d.inputTokens,2_000_000))||
    !(d.outputTokens===null||int(d.outputTokens,2_000_000))||
-   (d.inputTokens===null)!==(d.outputTokens===null))return [];
+   (d.inputTokens===null)!==(d.outputTokens===null)||
+   d.complete!==undefined&&typeof d.complete!=="boolean"||
+   d.fields!==undefined&&(d.complete!==true||!validRingsideFieldEvidence(d.fields)))return [];
   return [{model:d.model,outcome:d.outcome as Outcome,reason:d.reason,elapsedMs:d.elapsedMs,
-   providerCalls:d.providerCalls,inputTokens:d.inputTokens,outputTokens:d.outputTokens}];
+   providerCalls:d.providerCalls,inputTokens:d.inputTokens,outputTokens:d.outputTokens,
+   ...(typeof d.complete==="boolean"?{complete:d.complete}:{}),
+   ...(typeof d.fields==="string"?{fields:d.fields}:{})}];
  });
 }
 /** One report claim can contain up to two actual HTTP dispatches. The wrapper
@@ -36,6 +41,7 @@ export function readLiveEditorialDiagnostics(raw:unknown):LiveEditorialDiagnosti
  * remains unknown, including transport ambiguity. */
 export function trackLiveEditorial(model:Model,transport:typeof fetch,now=()=>Date.now()){
  const start=now(),calls:Array<GroqUsage|null>=[];
+ let complete:boolean|undefined,fields:string|undefined;
  let responseReason:Reason|null=null,networkFailure=false,recovered=false;
  const tracked:typeof fetch=async(input,init)=>{
   calls.push(null);networkFailure=false;responseReason=null;
@@ -63,10 +69,12 @@ export function trackLiveEditorial(model:Model,transport:typeof fetch,now=()=>Da
   return {model,outcome:outcome==="ACCEPTED"&&recovered?"RECOVERED":outcome,reason,
    elapsedMs:Math.max(0,Math.min(600_000,Math.round(now()-start))),
    providerCalls:Math.min(2,calls.length),
+   ...(complete===undefined?{}:{complete}),...(fields?{fields}:{}),
    inputTokens:known?calls.reduce((n,x)=>n+(x?.inputTokens??0),0):null,
    outputTokens:known?calls.reduce((n,x)=>n+(x?.outputTokens??0),0):null};
  }
- return {transport:tracked,observeResponse,observeUsage,markRecovered:()=>{recovered=true;},finish};
+ return {transport:tracked,observeResponse,observeUsage,observeCompletion:(value:boolean)=>{complete=value;},
+  observeFields:(value:string)=>{if(validRingsideFieldEvidence(value))fields=value;},markRecovered:()=>{recovered=true;},finish};
 }
 export type LiveEditorialTracker=ReturnType<typeof trackLiveEditorial>;
 /** Human-readable fixed labels; no raw provider strings. */
@@ -79,5 +87,17 @@ export function liveEditorialLabel(d:LiveEditorialDiagnostic):string{
  OUTPUT_INCOMPLETE:"Incomplete output",FACT_VALIDATION:"Editorial validation rejected output",
  INVALID_OUTPUT:"Invalid output",TIMEOUT:"Deadline exceeded",TRANSPORT:"Transport failed; billing may be uncertain",MISSING_KEY:"Primary provider unavailable or not configured",INTERRUPTED:"Interrupted claim; actual dispatch and billing unknown",INTERNAL:"Internal or unclassified failure"};
  const outcome=d.outcome==="RECOVERED"?"Accepted with local editorial recovery":d.outcome==="ACCEPTED"?"Accepted":d.outcome==="DEFERRED"?"Deferred":"Failed";
- return outcome+(d.reason?" · "+labels[d.reason]:"");
+ const counts=d.fields?ringsideFieldCounts(d.fields):null;
+ const recovery=counts?" · "+counts.accepted+" accepted / "+counts.cleaned+" cleaned / "+counts.fallback+" engine fields":"";
+ return (counts?.fallback===d.fields?.length&&counts?"Engine article":outcome)+recovery+(d.reason?" · "+labels[d.reason]:"");
+}
+
+export function liveEditorialFieldLabels(d:LiveEditorialDiagnostic):string[]{
+ if(!d.fields)return [];
+ const bookends=["Headline","Opening","Closing"];
+ return [...d.fields].flatMap((code,index)=>{
+  if(code==="A")return [];
+  const field=bookends[index]??"Card "+(Math.floor((index-3)/2)+1)+" "+(index%2?"headline":"recap");
+  return [field+" · "+ringsideFieldRules[code.toUpperCase() as RingsideFieldCode].toLowerCase().replaceAll("_"," ")];
+ });
 }

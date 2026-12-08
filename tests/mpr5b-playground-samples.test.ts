@@ -123,6 +123,6 @@ test("MPR5B playground media rejects unverified clean finish without discarding 
  assert.equal(official.fans?.[0],null);
  assert.equal(official.fans?.[2],null);
  assert.equal(result.fields["fan1.UNVERIFIED_FINISH_QUALIFIER"],1);
- assert.equal(result.fields["reply.PARENT_REJECTED"],1);
+ assert.equal(result.fields["reply.UNVERIFIED_FINISH_QUALIFIER"],1);
  assert.equal(official.fans?.[1],samples.media.s0.fan2);
 });

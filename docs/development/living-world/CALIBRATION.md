@@ -796,3 +796,24 @@ Prepared `fa250f2` and candidate request builders were run offline on the same s
 The public preflight estimate for the two-anchor Terra edition is 4,187 (prepared 4,729), under the existing 14,000 envelope. The actual sealed one-anchor mocked dispatch was 2,838 bytes in each of two worlds with different private plans and correspondence. The legacy shared public mock kept one dispatch and the same 5 SQL statements, 50 rows, 17,841 SQL bytes and 16,479 response bytes.
 
 The 600-person inbox remained 5 SQL statements / 101 rows / 20,303 encoded bytes. Contract Desk stayed 5 / 122 / 75,520. The 643-person six-view mobile session stayed 15 / 86 / 45,270. Signed Results stayed 5 / 9 / 3,909 SQL bytes, 3,488 HTTP bytes and zero changed rows before reveal. Two-manager private inbox and thread stayed 5 / 9 / 2,309 and 9 / 11 / 3,770 respectively with zero writes. Weekly conversation processing held at 18 statements / 15 rows / 10 writes for the promotion with one Hydrogen and four Sol entries, and 14 / 9 / 8 for the other promotion’s two Hydrogen entries. The added same-name test includes a private title canary for the second manager, raising that fixture’s SQL bytes from 2,313 to 2,332. The observed candidate route request bodies were 1,998 B Hydrogen and 4,023 B Sol for the first manager, and 2,642 B Hydrogen for the second. Request IDs can vary the ordering of equally ranked items. Provider budgets, deadlines and route selection remain at the prepared settings. PostgreSQL runs were disposable and no real provider was called.
+
+### MPR5C Phase A creative freedom
+
+The Week 43 investigation is documented in the [assignment](../MPR5C-RIGHT-HAND.md). The replay used synthetic fixtures, disposable PostgreSQL and in-process provider responses. It does not establish live writing quality or provider billing. Three-year simulation is outside this editorial change.
+
+| Workload | SQL statements | Result rows | Encoded SQL bytes | Response bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Released signed Results before reveal | 5 | 9 | 3,909 | 3,488 |
+| Phase A signed Results with an attached public thread | 5 | 9 | 4,632 | 4,051 |
+| Released and Phase A matched legacy public News | 5 | 50 | 17,841 | 16,479 |
+| Phase A expanded edition, identical in both disposable Worlds | 5 | 7 | 3,964 | 3,900 |
+| Matched 600-person Backstage inbox | 5 | 101 | 20,303 | — |
+| Matched 643-person six-view mobile session | 15 | 86 | 45,270 | — |
+
+The signed commentator cache used one statement and zero writes per revealed mount. The browser host made zero provider requests. The signed journey inspected progressive reveal and the actual accepted Wire, Dirt and Hot Tag output at 320, 390, 430 and 1280 px. The Results byte change includes the newly attached public thread. Expanded public News is a separate fixture with four official anchors, one Dirt anchor and one archived routine story. Its per-viewer response and dispatched prompt were byte-identical under changed private cards and correspondence. Earlier published editions remain readable.
+
+- **Sol:** The mocked five-slot request was 6,661 bytes with a 2,885-token completion ceiling. Its 13 fields produced nine unchanged, one cleaned and three engine replacements, including independent bookend recovery. The single invalid recap left four fields intact. The all-invalid article used five engine fields. A malformed message in a completed envelope recorded `INVALID_OUTPUT` and left the certified view available. The four-dispatch sequence took 0.2–0.9 s locally. The existing 200,000-token daily limit and request deadline still apply.
+- **Terra:** The five-anchor wire request was 5,984 bytes with a 4,400-token completion ceiling. The preflight estimate was 6,397 tokens and the actual ledger reservation was 15,384 tokens, about 0.77% of the existing 2,000,000-token daily limit. The mock reported 1,800 input and 920 output tokens. Its edition retained 24 of 27 fields and filled three from certified fallback after an unsupported signing, an exact repeat and an off-topic post. Timings were 45–126 ms across the measured runs. A quiet week reserved zero tokens and dispatched zero requests. No new retry, daily cap or provider stage.
+- **Hydrogen and Sol correspondence:** The weekly isolation fixture still observes one Hydrogen and one Sol dispatch for the first promotion and one Hydrogen dispatch for the other, with their scopes, finance, replies and ledger accounting independent. The matched SQL workloads remain in the previous section.
+
+Migration `0227` was applied twice on disposable PostgreSQL. It permits the fixed bounds of five eligible public stories, including encoded UTF-8 text. Production release and live approval remain with the owner. [Phase A handover](../mpr5c/PHASE-A-HANDOVER.md)

@@ -2,12 +2,12 @@
  * Every returned passage must pass the existing hard factual validator.
  */
 import type {CompletedShowView,ShowResultEntry} from "../db/show-results-view.js";
-import {buildVerifiedRingsideFallback,RingsideSlotValidationError,
+import {buildVerifiedRingsideFallback,creativeRingsideFieldValidator,RingsideSlotValidationError,
  removeVerbatimRecapEchoes,scrubRingsidePrivateMetadata,validateRingsideCopy,
  ringsideReaderQualityIssue,withOccasionalWrestlingHistory,verifiedRingsideDialogue,type RingsideCopy}
  from "./ringside-editorial.js";
 import {ringsideProseQualityFailure} from "./ringside-prose-quality.js";
-import type {TerraEditorialDiagnostics,TerraEditReason} from "./terra-editorial-diagnostics.js";
+import type {RingsideFieldCode,TerraEditorialDiagnostics,TerraEditReason} from "./terra-editorial-diagnostics.js";
 const textOk=(value:unknown,max:number):value is string=>
  typeof value==="string"&&value.trim().length>0&&value.length<=max&&!/[<>\x00-\x08]/.test(value);
 const quoteKey=(line:string)=>line.normalize("NFKC").toLowerCase()
@@ -32,7 +32,7 @@ function nearbySpeakers(text:string,at:number,length:number,names:string[]):stri
 }
 /** Restore the exact author-written line only when its words and speaker
  * agree. Unknown or ambiguous direct speech is not laundered as fact. */
-export function restoreTerraAuthoredDialogue(text:string,entry:ShowResultEntry):
+export function restoreTerraAuthoredDialogue(text:string,entry:ShowResultEntry,creative=false):
  {text:string;changed:boolean;unsupported:boolean}{
  if(entry.type!=="SEGMENT")return {text,changed:false,unsupported:false};
  const lines=verifiedRingsideDialogue(entry);
@@ -52,7 +52,12 @@ export function restoreTerraAuthoredDialogue(text:string,entry:ShowResultEntry):
    speakers.length===0&&visible.length===1&&visible[0]===a.speaker);
   const unique=[...new Set(eligible.map(a=>exact.length?a.line:quoted.trim()))];
   if(unique.length===1)return "“"+unique[0]+"”";
-  unsupported=true;return whole;
+  const before=text.slice(Math.max(0,at-80),at).split(/[.!?]/).at(-1)??"";
+  const after=text.slice(at+whole.length,at+whole.length+55);
+  const attributed=speakers.length>0||new RegExp(speech+"\\b[^.!?]{0,38}$","i").test(before)||
+   new RegExp("^\\s*[,—-]?\\s*(?:he |she |they |the wrestler |the interviewer )?"+speech+"\\b","i").test(after);
+  if(!creative||attributed)unsupported=true;
+  return whole;
  });
  return {text:next,changed:next!==text,unsupported};
 }
@@ -88,12 +93,89 @@ const reasonFor=(reason:string):TerraEditReason=>
  /metadata|terminology|numerical score/.test(reason)?"INTERNAL_LABEL":
  /shape|slot facts/.test(reason)?"MISSING_OR_INVALID_TEXT":"FACTUAL_CONTRADICTION";
 
+function creativeRule(error:unknown):RingsideFieldCode{
+ const message=error instanceof Error?error.message:"";
+ if(/quotation|dialogue/.test(message))return "D";
+ if(/private|unpublished|unsafe/.test(message))return "P";
+ if(/metadata|terminology|numerical score/.test(message))return "I";
+ if(/winner|finish|fall|submission|winning condition|three.count|title holder|championship/.test(message))return "F";
+ if(/replay|move|weapon|mechanics/.test(message))return "R";
+ if(/angle|cast|booking|partnership|off.screen/.test(message))return "B";
+ return "M";
+}
+function finalizeCreativeRingside(input:RingsideCopy,show:CompletedShowView,fallback:RingsideCopy){
+ const validate=creativeRingsideFieldValidator(show);
+ const clean=(value:unknown)=>typeof value==="string"?value.trim().replace(/[\ud800-\udfff]/gu,"�").replace(/\r\n?/g,"\n").replace(/[\u00a0\u202f]/g," "):"";
+ const working={showHeadline:clean(input.showHeadline),opening:clean(input.opening),closing:clean(input.closing),
+  slots:input.slots.map(s=>({slotId:s.slotId,headline:clean(s.headline),recap:clean(s.recap)}))};
+ const scrubbed=scrubRingsidePrivateMetadata(working,show)??working;
+ const inspect=(field:Parameters<typeof validate>[0],raw:unknown,normalized:string,certified:string,max:number)=>{
+  const entry=typeof field==="string"?undefined:show.entries[field.slotIndex];
+  const safe=(value:string)=>textOk(value,max)&&!/[\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff\u202a-\u202e\u2066-\u2069]/u.test(value);
+  const check=(value:string)=>{
+   if(!safe(value))
+    return {text:"",code:"S" as const};
+   const quoted=entry?restoreTerraAuthoredDialogue(value,entry,true):{text:value,unsupported:false};
+   if(quoted.unsupported)return {text:"",code:"D" as const};
+   if(!safe(quoted.text))return {text:"",code:"S" as const};
+   try{validate(field,quoted.text);return {text:quoted.text,code:"A" as const};}
+   catch(error){return {text:"",code:creativeRule(error)};}
+  };
+  const whole=check(normalized);
+  if(whole.text)return {text:whole.text,code:whole.text===raw?"A":normalized!==clean(raw)?"i":"C"};
+  // Removing an independently failing paragraph must leave an independently
+  // valid passage. Keep the original chronology and never assemble new claims.
+  const recoverable=["D","M","P","B","I","S"].includes(whole.code)&&max>=650;
+  if(recoverable){
+   const paragraphs=normalized.split(/\n\s*\n/);
+   const pieces=paragraphs.length>1?paragraphs:whole.code==="D"?dialogueSentences(normalized):[];
+   const kept=pieces.map(part=>check(part.trim()).text).filter(Boolean);
+   const joined=check(kept.join(paragraphs.length>1?"\n\n":" "));
+   if(joined.text)return {text:joined.text,code:whole.code.toLowerCase()};
+  }
+  return {text:certified.replaceAll("<","‹").replaceAll(">","›")
+   .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,"").slice(0,max).replace(/[\ud800-\udfff]/gu,"�")||"See the certified results.",
+   code:whole.code};
+ };
+ const headline=inspect("showHeadline",input.showHeadline,scrubbed.showHeadline,fallback.showHeadline,140);
+ const opening=inspect("opening",input.opening,scrubbed.opening,fallback.opening,900);
+ const closing=inspect("closing",input.closing,scrubbed.closing,fallback.closing,650);
+ let fields=headline.code+opening.code+closing.code;
+ const origins:TerraEditorialDiagnostics["slots"]=[];
+ const slots=scrubbed.slots.map((slot,slotIndex)=>{
+  const original=input.slots[slotIndex]!,record=fallback.slots[slotIndex]!;
+  const h=inspect({slotIndex,field:"headline"},original.headline,slot.headline,record.headline,150);
+  const r=inspect({slotIndex,field:"recap"},original.recap,slot.recap,record.recap,1800);
+  fields+=h.code+r.code;
+  const codes=[h.code,r.code].filter(code=>code!=="A");
+  const reasons=[...new Set(codes.map((code):TerraEditReason=>{
+   switch(code.toUpperCase()){
+    case "C":return "QUOTE_NORMALIZED";
+    case "D":return "UNSCRIPTED_DIALOGUE";
+    case "I":return "INTERNAL_LABEL";
+    case "S":return "MISSING_OR_INVALID_TEXT";
+    default:return "FACTUAL_CONTRADICTION";
+   }
+  }))];
+  const replaced=codes.length===2&&codes.every(code=>code!=="C"&&code===code.toUpperCase());
+  origins.push({slotId:slot.slotId,source:replaced?"PPW_FALLBACK":codes.length?"CLEANED":"OPENAI",reasons});
+  return {slotId:slot.slotId,headline:h.text,recap:r.text};
+ });
+ const review={showHeadline:headline.text,opening:opening.text,closing:closing.text,slots};
+ const diagnostics:TerraEditorialDiagnostics={version:1,slots:origins,fields,
+  bookendsRepaired:[headline,opening,closing].some(x=>x.code!=="A"),warnings:[]};
+ if(ringsideProseQualityFailure(review))diagnostics.warnings.push("STOCK_PROSE");
+ if(ringsideReaderQualityIssue(review,show))diagnostics.warnings.push("UNDERWRITTEN_MATCH");
+ return {review,diagnostics};
+}
+
 export function finalizeTerraEditorial(input:RingsideCopy,show:CompletedShowView,creative=false):
  {review:RingsideCopy;diagnostics:TerraEditorialDiagnostics}{
  if(!input||!Array.isArray(input.slots)||input.slots.length!==show.entries.length||
   input.slots.some((s,i)=>s?.slotId!==show.entries[i]?.slotId))
   throw new Error("Untrusted ringside review shape or card order");
  const fallback=buildVerifiedRingsideFallback(show);
+ if(creative)return finalizeCreativeRingside(input,show,fallback);
  const diagnostics:TerraEditorialDiagnostics={version:1,
   slots:show.entries.map(e=>({slotId:e.slotId,source:"OPENAI",reasons:[]})),
   bookendsRepaired:false,warnings:[]};
@@ -138,12 +220,12 @@ export function finalizeTerraEditorial(input:RingsideCopy,show:CompletedShowView
   }
   // Polish narrow mechanical echoes in otherwise valid copy, never change
   // the winner or how the fall was awarded. Revalidate below.
-  if(!creative&&show.entries[i]?.type==="MATCH"){
+  if(show.entries[i]?.type==="MATCH"){
    const polished=s.recap.replace(/\b(?:a|the) separate (?:legal )?cover\b/gi,"a cover")
     .replace(/\bsecured a legal cover\b/gi,"made the cover");
    if(polished!==s.recap){s.recap=polished;mark(i,"INTERNAL_LABEL");}
   }
-  const deduped=creative?s.recap:removeVerbatimRecapEchoes(s.recap);
+  const deduped=removeVerbatimRecapEchoes(s.recap);
   if(deduped!==s.recap){s.recap=deduped;mark(i,"REPEATED_SENTENCE");}
  }
  const scrubbed=scrubRingsidePrivateMetadata(working,show);
@@ -159,7 +241,7 @@ export function finalizeTerraEditorial(input:RingsideCopy,show:CompletedShowView
  // Keep every hard fact gate; subjective style/length warnings do not
  // trigger another billable request. The Groq pipeline retains its own rules.
  const check=(copy:RingsideCopy,view=show)=>
-  validateRingsideCopy(copy,view,{styleWarningOnly:true,certifiedActionOnly:true,creative});
+  validateRingsideCopy(copy,view,{styleWarningOnly:true,certifiedActionOnly:true});
  let verified:RingsideCopy|null=null;
  for(let pass=0;pass<=maxFallback+2;pass++){
   try{verified=check(working);break;}
@@ -184,7 +266,7 @@ export function finalizeTerraEditorial(input:RingsideCopy,show:CompletedShowView
  if(!verified)throw new Error("Terra could not validate the complete repaired article");
  if(ringsideProseQualityFailure(verified))diagnostics.warnings.push("STOCK_PROSE");
  if(ringsideReaderQualityIssue(verified,show))diagnostics.warnings.push("UNDERWRITTEN_MATCH");
- const final=creative?verified:withOccasionalWrestlingHistory(verified,show);
+ const final=withOccasionalWrestlingHistory(verified,show);
  final.slots.forEach((slot,i)=>{
   if(!sameSlot(slot,verified!.slots[i]!))mark(i,"HISTORICAL_ASIDE");
  });

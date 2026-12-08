@@ -316,8 +316,8 @@ function ringsideRequestPayload(show:CompletedShowView,settings:RingsideSettings
       }},
      messages:[{role:"system",content:creative?
       "You are Marty Vale, a wrestling columnist filing from ringside. Set up the card in the opening, give each slot its own rhythm, and end with a verdict worth arguing about. A squash should fly by, a poor bout can stink, and an elite match earns its noise. Use duration, crowd, style and public stakes for specific opinions. "+ringsideVoiceInstruction(settings)+terraEnergy+
-      "\nIn matches, use fleeting legal tactics such as working an arm, a counter, a rope escape or a brief comeback. Repertoire is a list of tools, not a record of their use. Attribute any named connective move to its wrestler and keep it clear of the decisive fall. Report recorded high-impact beats in order, once each, with the same people and count. End with the certified method and name a decisive move or individual team fall only if recorded. Preserve the actual cast, winner, finish, titles, interference and injuries. A protected finish alone proves neither a weapon nor a run-in. "+
-      "In filmed angles, interpret what the actual cast did and said. Use indirect speech or exact attributed dialogue. A mentioned wrestler stays off screen, and an ambition is not a booked match. Review what aired, with no backstage planning, new camera or replay claims. Return the requested article fields.":
+      "\nIn matches, use fleeting legal tactics such as working an arm, a counter, a rope escape or a brief comeback. Repertoire is a list of tools, not a record of their use. Attribute any named connective move to its wrestler and keep it clear of the decisive fall. Use any recorded high-impact beats in their actual order, with the same people and count. Omit details that do not help the story. If you describe the decision, use its actual method. Name a decisive move or individual team fall only if recorded. Preserve the actual cast, winner, finish, titles, interference and injuries. A protected finish alone proves neither a weapon nor a run-in. "+
+      "In filmed angles, interpret what the actual cast did and said. Use indirect speech or exact attributed dialogue. A mentioned wrestler stays off screen, and an ambition is not a booked match. Review what aired, without disclosing backstage planning or inventing material events. Return the requested article fields.":
       writingGuide+ringsideVoiceInstruction(settings)+terraEnergy+
       "\nMATCH EVIDENCE: When replay is supplied, report specific moves, tags and near falls "+
       "with the supplied replay lines in order, each at most once. A certified singles kickout in the form of a named move and two-count may use natural phrasing while preserving who landed it, who kicked out and the count; other specific replay spots retain the supplied wording. When no decisive move is named, "+
@@ -562,6 +562,7 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
  if(previewProvider==="OPENAI"&&!budgetPool)
   throw new RingsideGenerationError("INVALID_OUTPUT",
    "Paid previews require a server-side usage budget");
+ if(incentive)telemetry?.observeCompletion(false);
  const providerLabel=incentive?"Sol":previewProvider==="OPENAI"?"Terra":"Groq";
  const providerOrigin=previewProvider==="OPENAI"?"OPENAI" as const:"GROQ" as const;
  const compactFullCard=previewProvider==="GROQ"&&
@@ -711,6 +712,7 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
      correctionCooldown:secondCallCooldown
     });
    }
+   if(incentive)telemetry?.observeCompletion(choices.length===1&&answer?.finish_reason==="stop");
    if(answer?.finish_reason==="length")
     throw new RingsideGenerationError("OUTPUT_INCOMPLETE",
      providerLabel+" ran out of output tokens before completing every match.");
@@ -720,7 +722,12 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
    if(typeof answer?.message?.content!=="string")
     throw new RingsideGenerationError("INVALID_OUTPUT",
      providerLabel+" did not return a readable match review.");
-   const decoded=compactFullCard?decodeRingsidePlainOrJson(answer.message.content,show):JSON.parse(answer.message.content);
+   let decoded;
+   try{decoded=compactFullCard?decodeRingsidePlainOrJson(answer.message.content,show):JSON.parse(answer.message.content);}
+   catch(error){
+    if(!incentive)throw error;
+    throw new RingsideGenerationError("INVALID_OUTPUT","Sol returned an unreadable article.");
+   }
    const candidate=decodeEditorialResponse(decoded,show) as
     {showHeadline:string;opening:string;closing:string;
      slots:{slotId:string;headline:string;recap:string}[]};
@@ -736,6 +743,7 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
       inspection.terraEditorial=result.diagnostics;
       inspection.slotOrigins=result.diagnostics.slots.map(({slotId,source})=>({slotId,source}));
      }
+     if(result.diagnostics.fields)telemetry?.observeFields(result.diagnostics.fields);
      const changed=result.diagnostics.bookendsRepaired||
       result.diagnostics.slots.some(s=>s.source!=="OPENAI");
      if(changed)telemetry?.markRecovered();
@@ -972,7 +980,7 @@ export async function loadRingsideCommentary(pool:TransactionPool,scope:Scope,
  const settings=await readAdminRingsideSettings(pool,scope.worldId);
  const show=await readCompletedShowView(pool,scope,mode!=="UPDATE");
  const digest=immutableResultDigest(show),params=scoped(scope);
- if(show.entries.length>30||JSON.stringify(ringsideFacts(show)).length>26000)
+ if(!show.entries.length||show.entries.length>30||JSON.stringify(ringsideFacts(show)).length>26000)
   return {status:"unavailable"};
  const model=incentive?.model??(provider==="OPENAI"?OPENAI_PREVIEW_MODEL:settings.model);
  let telemetry=trackLiveEditorial(model,transport);

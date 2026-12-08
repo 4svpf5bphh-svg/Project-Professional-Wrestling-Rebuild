@@ -1,3 +1,4 @@
+import {describeMatchFinish} from "../domain/show-match-story.js";
 import { publicStoryBlueprintName } from "../domain/story-blueprints.js";
 import type { SqlRows } from "./world-operations.js";
 import type { WorldNewsStory } from "./world-news.js";
@@ -8,7 +9,7 @@ type PublicChapter = {
  week_index: number; started_week_index: number; payoff: string | null;
  crowd_response: number; actual_finish: string | null; winner_side: "A" | "B" | null;
  blueprint_id: string; title_name: string | null; side_a: string[]; side_b: string[];
- purpose: string | null; on_air: string[]; winner_names: string | null;
+ purpose: string | null; on_air: string[]; winner_names: string | null; match_sides: string[][] | null;
 };
 
 export async function readCertifiedAiProgrammeNews(tx: SqlRows, worldId: string, year: number, week: number) {
@@ -52,7 +53,7 @@ export async function readCertifiedAiProgrammeNews(tx: SqlRows, worldId: string,
   )
   SELECT c.*,company.name promotion_name,t.name title_name,m.actual_finish,
    slot.payload#>>'{scene,purpose}' AS purpose,names.side_a,names.side_b,
-   coalesce(roles.on_air,ARRAY[]::text[]) AS on_air,actual.winner_names
+   coalesce(roles.on_air,ARRAY[]::text[]) AS on_air,actual.winner_names,match_people.match_sides
   FROM chapters c
   JOIN ppw_promotions company ON company.world_id=$1 AND company.promotion_id=c.promotion_id
   LEFT JOIN ppw_championships t ON (t.world_id,t.promotion_id,t.championship_id)=
@@ -62,7 +63,8 @@ export async function readCertifiedAiProgrammeNews(tx: SqlRows, worldId: string,
   LEFT JOIN LATERAL (
    SELECT array_agg(person.name ORDER BY role.ordinality) on_air
    FROM jsonb_array_elements_text(coalesce(slot.payload->'actorIds','[]'::jsonb) ||
-    coalesce(slot.payload->'targetIds','[]'::jsonb)) WITH ORDINALITY role(id,ordinality)
+    CASE WHEN slot.payload->>'targetPresence'='MENTIONED' THEN '[]'::jsonb
+     ELSE coalesce(slot.payload->'targetIds','[]'::jsonb) END) WITH ORDINALITY role(id,ordinality)
    JOIN ppw_people person ON person.world_id=$1 AND person.person_id=role.id
   ) roles ON c.kind='SEGMENT'
   LEFT JOIN LATERAL (
@@ -74,6 +76,19 @@ export async function readCertifiedAiProgrammeNews(tx: SqlRows, worldId: string,
    END) WITH ORDINALITY entry(person,ordinality)
    JOIN ppw_people person ON person.world_id=$1 AND person.person_id=entry.person->>'personId'
   ) actual ON m.actual_winner_side IS NOT NULL
+  LEFT JOIN LATERAL (
+   SELECT jsonb_agg(side.names ORDER BY side.n) AS match_sides
+   FROM (
+    SELECT s.n,jsonb_agg(person.name ORDER BY entry.n) AS names
+    FROM jsonb_array_elements(CASE WHEN jsonb_typeof(slot.payload->'sides')='array' THEN slot.payload->'sides'
+     ELSE (SELECT coalesce(jsonb_agg(jsonb_build_object('participants',jsonb_build_array(p))),'[]'::jsonb)
+      FROM jsonb_array_elements(coalesce(slot.payload->'participants','[]'::jsonb)) p) END)
+     WITH ORDINALITY s(value,n)
+    CROSS JOIN LATERAL jsonb_array_elements(s.value->'participants') WITH ORDINALITY entry(value,n)
+    JOIN ppw_people person ON person.world_id=$1 AND person.person_id=entry.value->>'personId'
+    GROUP BY s.n
+   ) side
+  ) match_people ON c.kind='MATCH'
   JOIN LATERAL (
    SELECT array_agg(person.name ORDER BY ref.position) FILTER(WHERE ref.side='A') side_a,
     coalesce(array_agg(person.name ORDER BY ref.position) FILTER(WHERE ref.side='B'),ARRAY[]::text[]) side_b
@@ -110,21 +125,26 @@ function composeChapter(c: PublicChapter): WorldNewsStory {
  const format = publicStoryBlueprintName(c.blueprint_id) ?? "Featured programme";
  const event = c.show_name;
  const result = c.winner_names;
+ const matchup=c.match_sides?.length?c.match_sides.map(side=>side.join(" & ")).join(" vs "):"";
+ const method=c.actual_finish?describeMatchFinish({actualFinish:c.actual_finish,actualWinnerSide:c.winner_side,
+  winnerNames:result?.split(" & ")??[],participants:c.match_sides?.flat()??[]}).summary:"";
+ const matchContext=matchup?matchup+" at "+event+". ":"";
  let headline: string, summary: string;
  if (c.payoff === "TITLE_SHOWDOWN") {
-  headline = cast + " settle the " + (c.title_name ?? "championship") + " chase";
+  headline = (matchup||cast) + " settle the " + (c.title_name ?? "championship") + " chase";
   summary = "The title pursuit reached its showdown at " + event + ". " +
-   (result ? result + " won the deciding match." : "The deciding match closed the pursuit.");
+   (matchContext+method||"The deciding match closed the pursuit.");
  } else if (c.payoff) {
   headline = c.payoff === "BETRAYAL" ? first + " turns on " + opponent : cast + (opponent ? " close " : " closes ") + format;
   summary = c.payoff === "BETRAYAL" ? "The partnership broke down in an on-air attack at " + event + "." :
    format + " reached its final chapter at " + event + "." + (result ? " " + result + " won the deciding match." : "");
  } else if (c.actual_finish === "INJURY_STOPPAGE") {
   headline = cast + " cut short by a referee stoppage";
-  summary = "The referee ended the match on " + event + ". The result left the programme without its planned decisive finish.";
+  summary = (matchContext||"At "+event+", the match was stopped. ")+method;
  } else if (c.actual_finish === "PROTECTED_FINISH") {
-  headline = cast + " leave business unfinished";
-  summary = "Their match on " + event + " ended without a clean decision.";
+  headline = matchup?matchup+" ends without a clean decision":first+" has unfinished business at "+event;
+  summary = (matchup||"The match")+" at "+event+" ended without a clean decision."+
+   (result?" "+result+" took the decision.":"");
  } else if (c.purpose === "TARGET_CHAMPIONSHIP") {
   headline = first + " sets sights on " + (c.title_name ?? "the championship");
   summary = "On " + event + ", " + first + (opponent && c.week_index>c.started_week_index ? " challenged " + opponent + " for a title opportunity." :
@@ -138,7 +158,7 @@ function composeChapter(c: PublicChapter): WorldNewsStory {
   summary = "An opening scene on " + event + " gave the promotion's audience its first look at the story.";
  } else if (c.kind === "MATCH") {
   headline = result ? result + " takes the decision at " + event : cast + " meet at " + event;
-  summary = (result ? result + " won the bout at " : "The bout took place at ") + event + " during " + format + ".";
+  summary = matchContext+(method||"The bout took place at "+event+".")+" It was part of "+format+".";
  } else {
   const performers = c.on_air.join(" and ") || cast;
   headline = c.purpose === "TEASE_BETRAYAL" ? "Cracks show between " + performers :

@@ -245,7 +245,7 @@ test("MPR5 editorial ranking elevates Legend arrivals, 5-star classics and caree
  assert.ok(weeklyStoryPriority(legendStory)>weeklyStoryPriority(fiveStar));
  assert.ok(weeklyStoryPriority(fiveStar)>weeklyStoryPriority(breakthrough));
  assert.ok(weeklyStoryPriority(breakthrough)>weeklyStoryPriority(strongMatch));
- assert.equal(weeklyStoryPriority(strongMatch),weeklyStoryPriority(secondMatch));
+ assert.ok(weeklyStoryPriority(strongMatch)>weeklyStoryPriority(secondMatch));
 
  assert.equal(weeklyHeadlinePriority({kind:"LEGEND_ARRIVED"}),99);
  assert.equal(weeklyHeadlinePriority({kind:"CAREER_BREAKTHROUGH"}),97);
@@ -357,4 +357,56 @@ test("Hot Tag accepts informal fan opinions and requests, not invented next even
  assert.equal(accepted.copy[official.id]?.fans?.[4],"Give us a rematch, Crown Wrestling.");
  const rejected=validateWeeklyEditorialDetailed(anchors,{s0:{fan1:"Crown Wrestling booked a rematch yesterday.",fan2:"Crown Wrestling won the championship last night."}});
  assert.equal(rejected.copy[official.id],undefined);
+});
+
+test("Terra preserves contextual opinions and isolates unsupported assertions through cache rendering",()=>{
+ const story:WeeklyStory={...official,id:"match:arena:opener",sourceKind:"MATCH",
+  title:"Hana Reed defeats Eva Vale at Arena Hour",
+  summary:"Hana Reed pinned Eva Vale in 16 minutes at Arena Hour. They delivered a 4.75-star match before a crowd of 1,200."};
+ const anchors=weeklyEditorialAnchors([story],[],[],[],true);
+ const [parent]=hotTagNewsCast(story,5);
+ const result=validateWeeklyEditorialDetailed(anchors,{s0:{
+  headline:'Sixteen minutes of "don’t blink"',
+  commentary:"Hana Reed pinned Eva Vale at Arena Hour. I'd call the pace the whole story.",
+  fan1:"Reed signed a new deal with Frontier Pro.",
+  fan2:parent!.handle+" was right about the pace.",
+  reply:"Give them a rematch, please.",
+  fan3:"Robbed.",
+  fan4:"Unrelated: my car needs a new gearbox."
+ }},true);
+ const saved=result.copy[story.id]!;
+ assert.equal(saved.headline,'Sixteen minutes of "don’t blink"');
+ assert.equal(saved.commentary,"Hana Reed pinned Eva Vale at Arena Hour. I'd call the pace the whole story.");
+ assert.equal(result.fields["fan1.UNVERIFIED_CLAIM"],1);
+ assert.equal(result.fields["fan4.OFF_TOPIC"],1);
+ const thread=weeklyHotTagThread(story,JSON.parse(JSON.stringify(saved)));
+ assert.equal(thread.length,5);
+ assert.ok(thread.some(post=>post.text==="Give them a rematch, please."&&!post.replyTo));
+ assert.ok(thread.some(post=>post.text==="Robbed."));
+ assert.ok(thread.some(post=>post.text==="You were right about the pace."));
+ for(const bad of [
+  "Eva Vale won the match.", "Hana Reed won by submission.",
+  "Arena Hour had 1,200 seats.", "Vale suffered a concussion.",
+  "Word backstage is Eva Vale signed the secret contract.",
+  "The match was booked for next week.", "An anonymous insider says it was fixed."
+ ]){
+  const checked=validateWeeklyEditorialDetailed(anchors,{s0:{headline:"A loud room",fan1:bad,fan2:"Loved it."}},true);
+  assert.equal(checked.copy[story.id]?.fans?.[0],null,bad);
+  assert.equal(checked.copy[story.id]?.fans?.[1],"Loved it.",bad);
+ }
+});
+
+test("Terra diversifies official coverage and reserves the fifth anchor for a playful public premise",()=>{
+ const story=(id:string,promotionId:string,summary:string):WeeklyStory=>({...official,id,promotionId,summary});
+ const shots=[
+  story("programme:official:routine","a","Their match on television ended without a clean decision."),
+  story("match:show1:main","b","Reed vs Vale put on a 4.75-star match."),
+  story("match:show2:main","c","Greene vs West put on a 4.50-star match."),
+  story("match:show3:main","d","Ives vs Lowe put on a 4.50-star match."),
+  story("angle:show1:turn","b","Reed turned on Vale."),
+  story("angle:show4:turn","e","Wells turned on Brooks."),
+  {...dirt,id:"wild:show4",title:"Could Wells wear an arrow on a shirt?"}
+ ];
+ assert.deepEqual(weeklyEditorialAnchors(shots,[],[],[],true).map(a=>a.story.id),
+  ["match:show1:main","match:show2:main","match:show3:main","angle:show4:turn","wild:show4"]);
 });

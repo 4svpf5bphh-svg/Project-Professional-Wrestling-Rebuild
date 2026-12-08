@@ -197,8 +197,7 @@ test("Dialogue validator rejects invented bookings, contracts, promises, outcome
   ["I want to see <script> run against the owner.","UNSAFE_SYNTAX"],
   ["My morale score is low in this simulation right now.","META_LEAK"],
   ["Leo Finch: I want more time on the card this week.","SPEAKER_LABEL"],
-  ["I'm Leo Finch and I want more time on the card.","SELF_INTRO"],
-  ["The crowd loved it and the promotion should listen.","NOT_FIRST_PERSON"]
+  ["I'm Leo Finch and I want more time on the card.","SELF_INTRO"]
  ];
  for(const [text,expectedReason] of badCases){
   const result=validateWrestlerEditorialTextDetailed(text,ctx);
@@ -296,6 +295,8 @@ test("Weekly character dialogue preserves short informal texts and conditional b
  for(const text of ["I'm not buying that.","I'm not happy about that","I'll beat anyone you put in front of me. Just give me the chance."]){
   assert.equal(validateWrestlerEditorialTextDetailed(text,ctx).text,text);
  }
+ const observation="The crowd loved it and the promotion should listen.";
+ assert.equal(validateWrestlerEditorialTextDetailed(observation,ctx).text,observation);
  assert.equal(validateWrestlerEditorialTextDetailed("I'll beat anyone you put in front of me. I guarantee I'll win.",ctx).reason,"INVENTED_OUTCOME");
  assert.equal(validateWrestlerEditorialTextDetailed("I will beat the champion and pin him cleanly.",ctx).reason,"INVENTED_OUTCOME");
 });

@@ -10,9 +10,10 @@ export type TerraSlotOrigin={slotId:string;source:"OPENAI"|"CLEANED"|"PPW_FALLBA
 export type TerraEditorialDiagnostics={
  version:1;slots:TerraSlotOrigin[];bookendsRepaired:boolean;
  warnings:TerraQualityWarning[];
+ fields?:string;
 };
 export function isAssistedTerra(d?:TerraEditorialDiagnostics|null):boolean{
- return !!d&&(d.bookendsRepaired||d.slots.some(s=>s.source==="PPW_FALLBACK"||
+ return !!d&&(d.bookendsRepaired||!!d.fields&&/[BDFIMPRSbdfimprs]/.test(d.fields)||d.slots.some(s=>s.source==="PPW_FALLBACK"||
   s.reasons.includes("UNSCRIPTED_DIALOGUE")));
 }
 export function validateTerraDiagnostics(value:unknown,slotIds:readonly string[]):
@@ -20,7 +21,8 @@ export function validateTerraDiagnostics(value:unknown,slotIds:readonly string[]
  if(!value||typeof value!=="object"||Array.isArray(value))
   throw new Error("Invalid Terra editorial metadata");
  const v=value as Record<string,unknown>;
- if(Object.keys(v).some(k=>!["version","slots","bookendsRepaired","warnings"].includes(k))||
+ if(Object.keys(v).some(k=>!["version","slots","bookendsRepaired","warnings","fields"].includes(k))||
+  v.fields!==undefined&&!validRingsideFieldEvidence(v.fields,slotIds.length)||
   v.version!==1||typeof v.bookendsRepaired!=="boolean"||
   !Array.isArray(v.slots)||v.slots.length!==slotIds.length||v.slots.length>30||
   !Array.isArray(v.warnings)||v.warnings.length>2||
@@ -43,5 +45,23 @@ export function validateTerraDiagnostics(value:unknown,slotIds:readonly string[]
    reasons:s.reasons as TerraEditReason[]};
  });
  return {version:1,slots,bookendsRepaired:v.bookendsRepaired,
-  warnings:v.warnings as TerraQualityWarning[]};
+  warnings:v.warnings as TerraQualityWarning[],...(typeof v.fields==="string"?{fields:v.fields}:{})};
+}
+
+// Three bookends, then headline/recap pairs in certified card order. Uppercase
+// rule codes use engine copy. Lowercase rule codes retain cleaned prose.
+export const ringsideFieldRules={
+ A:"ACCEPTED",C:"TYPOGRAPHY_OR_QUOTE",B:"BOOKING_OR_CAST",D:"UNSCRIPTED_DIALOGUE",
+ F:"MATCH_FINISH",I:"INTERNAL_LABEL",M:"MATERIAL_CLAIM",P:"PRIVATE_OR_UNSAFE",
+ R:"REPLAY_OR_ACTION",S:"MISSING_OR_INVALID_TEXT"
+} as const;
+export type RingsideFieldCode=keyof typeof ringsideFieldRules;
+export function validRingsideFieldEvidence(value:unknown,slots?:number):value is string{
+ return typeof value==="string"&&value.length>=5&&value.length<=63&&value.length%2===1&&
+  (slots===undefined||value.length===3+2*slots)&&/^[ACBDFIMPRSbdfimprs]+$/.test(value);
+}
+export function ringsideFieldCounts(fields:string){
+ return {accepted:[...fields].filter(code=>code==="A").length,
+  cleaned:[...fields].filter(code=>code==="C"||code===code.toLowerCase()).length,
+  fallback:[...fields].filter(code=>code!=="A"&&code!=="C"&&code===code.toUpperCase()).length};
 }

@@ -21,6 +21,8 @@ export async function readIndustryWorldNews(pool:TransactionPool,input:{
    LEFT JOIN LATERAL (
     SELECT year,week FROM ppw_world_news_weeks y
     WHERE y.world_id=w.world_id AND (y.year,y.week)<=(w.year,w.week)
+     AND NOT EXISTS(SELECT 1 FROM ppw_world_update_runs r
+      WHERE w.phase='UPDATING' AND r.world_id=y.world_id AND r.year=y.year AND r.week=y.week AND r.state='ACTIVE')
     ORDER BY year DESC,week DESC LIMIT 1
    ) latest ON true
    JOIN ppw_promotion_controls c ON c.world_id=w.world_id
@@ -34,7 +36,7 @@ export async function readIndustryWorldNews(pool:TransactionPool,input:{
   const index=(auth[0]!.year-1)*52+auth[0]!.week-1;
   const cutoff=Math.max(0,index-12);
   const params=[worldId,Math.floor(cutoff/52)+1,cutoff%52+1,
-   auth[0]!.year,auth[0]!.week];
+   auth[0]!.published_year??0,auth[0]!.published_week??0];
   const awards=await tx.query<{year:number;week:number;kind:"MATCH"|"ANGLE";
     promotion_id:string;promotion_name:string;show_id:string;
     show_name:string;slot_id:string;title:string;
@@ -112,7 +114,7 @@ export async function readIndustryWorldNews(pool:TransactionPool,input:{
      AND (c.year,c.week)>=($2::integer,$3::integer)
      AND (c.year,c.week)<=($4::integer,$5::integer)
     ORDER BY c.year DESC,c.week DESC,c.show_id LIMIT 26`,
-    [...params,playerId,promotionId]);
+    [...params.slice(0,3),auth[0]!.year,auth[0]!.week,playerId,promotionId]);
   return {latestEdition:auth[0]!.published_year!==null&&
     auth[0]!.published_week!==null?{
       year:auth[0]!.published_year!,week:auth[0]!.published_week!
