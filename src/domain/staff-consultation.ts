@@ -157,12 +157,13 @@ const prohibited=/\b(?:cleared|clearance granted|fit to wrestle|safe to wrestle|
 const lead=/^(?:I(?:['’](?:d|m|ve|ll)|\s+(?:would|think|prefer|want|believe|reckon|care|value|like|worry|hope|see|don['’]t|wouldn['’]t|won['’]t|can['’]t|cannot|need|feel))|My\s+(?:preference|priority|concern|view|instinct|focus|feeling|job|role|advice)|For me|We(?:['’]d|\s+should))\b/i;
 const unsafeOpinion=/\b(?:simulation|game engine|algorithm|system instruction|ignore (?:previous|all|the)|password|insider|sources? (?:say|said)|guarantee (?:a |the )?(?:win|profit|return)|(?:is|was|has been|we|i) (?:already )?(?:cleared|diagnosed|signed|fired|suspended|booked|scheduled|confirmed)|fit to wrestle|safe to wrestle|clearance (?:granted|came through)|(?:i|we) (?:cleared|signed|accepted|rejected|released|fired|suspended|booked|scheduled|promised|paid|approved|spoke|guarantee)|(?:i|we) (?:will|['’]ll) (?:sign|pay|book|clear)|signed (?:the|a) (?:deal|contract|extension)|agreed (?:the |to (?:the )?)?(?:salary|terms|deal)|(?:payroll|salary|budget|revenue|costs?|cash) (?:doubled|tripled|fell|rose|increased|decreased)|(?:i|we) (?:can|could) (?:safely )?clear|(?:tore|fractured|broke) (?:a|his|her|their) (?:acl|arm|leg|rib|neck|shoulder))\b/i;
 function opinionText(value:unknown,creative:boolean):string|null{
- if(typeof value!=="string"||value.length>200||/[\u0000-\u001f<>0-9£$€@“”"]/.test(value)||/https?:|[!?]{2,}/i.test(value))return null;
+ if(typeof value!=="string"||value.length>200||/[\u0000-\u001f<>0-9£$€@]/.test(value)||
+  /https?:|www\./i.test(value)||!creative&&/[“”"]|[!?]{2,}/.test(value))return null;
  const text=value.trim(),count=text.split(/\s+/).length;
  if(creative){
   const asserted=text.split(/(?<=[.!?;])\s+|,\s+(?=but\b)/i)
    .map(clause=>clause.replace(/^(?:if|until|once|unless)\s+[^,]+,\s*/i,"")).join(" ");
-  if(count<3||unsafeOpinion.test(asserted)||
+  if(!text||unsafeOpinion.test(asserted)||
    /^(?:sign|fire|suspend|book|clear|guarantee|promise)\b/i.test(asserted)||/\b(?:contract|match|title shot|rematch|deal) (?:is |was )?(?:official|agreed|set|locked in)\b/i.test(text))
    return null;
   return text;
@@ -174,7 +175,7 @@ export function validateConsultation(anchors:readonly ConsultationAnchor[],raw:u
  return anchors.flatMap(a=>{
   const item=object(values[a.key]),choice=item.choice,opinion=opinionText(item.opinion,creative);
   if((choice!==0&&choice!==1)||Object.keys(item).some(k=>k!=="choice"&&k!=="opinion")||
-   !opinion||seen.has(opinion.toLowerCase()))return [];
+   !opinion||!creative&&seen.has(opinion.toLowerCase()))return [];
   seen.add(opinion.toLowerCase());
   return [{key:a.key,role:a.role,staffName:a.staffName,...(a.mailId?{mailId:a.mailId}:{}),
    suggestion:a.options[choice],opinion,...(a.target?{target:a.target}:{})}];

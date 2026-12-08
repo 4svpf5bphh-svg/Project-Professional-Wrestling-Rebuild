@@ -345,13 +345,13 @@ export function wrestlerDialogueValidationContext(item:WrestlerCorrespondenceIte
 export function validateWrestlerEditorialTextDetailed(rawText:unknown,
  ctx:WrestlerDialogueValidationContext={}):{text?:string;reason?:string}{
  if(typeof rawText!=="string")return {reason:"SHAPE"};
- const v=rawText.trim().replace(/\b((?:an? )?(?:specific )?character proposal) below\b/gi,"$1");
+ const v=rawText.trim().replace(/[\u00a0\u202f]/g," ").replace(/\r?\n[ \t]*/g," ").replace(/\b((?:an? )?(?:specific )?character proposal) below\b/gi,"$1");
  // Migration 0226 requires at least 20 PostgreSQL characters for both
  // incoming and reply receipts. Never accept an unpersistable short message.
  if([...v].length<20||v.length>420)return {reason:"LENGTH"};
  if(/[<>\[\]{}\\\r\n\t\x00-\x1f*`#]|https?:|www\.|@[a-z0-9_]/i.test(v))return {reason:"UNSAFE_SYNTAX"};
- if(!/^[\p{L}'‘"“]/u.test(v))return {reason:"PUNCTUATION"};
- if(!/\b(?:I|I['’](?:m|ve|d|ll)|me|my|mine|myself|we|we['’](?:re|ve|d|ll)|us|our|ours)\b/i.test(v)&&!(ctx.mode&&/^(?:fair enough|thanks|appreciate|give (?:me|us)|keep |sounds good|let['’]s|how about|what about)\b/i.test(v)))
+ if(!ctx.mode&&!/^[\p{L}'‘"“]/u.test(v))return {reason:"PUNCTUATION"};
+ if(!/\b(?:I|I['’](?:m|ve|d|ll)|me|my|mine|myself|we|we['’](?:re|ve|d|ll)|us|our|ours)\b/i.test(v)&&!ctx.mode)
   return {reason:"NOT_FIRST_PERSON"};
  // Reject speaker labels or self-introductions.
  if(/^[A-Z][\p{L}.'-]+(?:\s+[A-Z][\p{L}.'-]+){0,2}\s*:/u.test(v))return {reason:"SPEAKER_LABEL"};
@@ -384,9 +384,10 @@ export function validateWrestlerEditorialTextDetailed(rawText:unknown,
  if(/\b(?:our match is (?:booked|set|official|confirmed|scheduled)|you(?:['’]ve| have)? booked me (?:against|for|on|to face)|i(?:['’]m| am) booked (?:against|for|on|to face)|(?:title (?:shot|match)|rematch) is (?:booked|set|official|confirmed|scheduled|locked in)|see you in the ring (?:on|at|next)|we(?:['’]re| are) (?:wrestling|facing off|meeting) (?:on|at|next)|(?:match|rematch|title shot) (?:is )?(?:a done deal|goes ahead on))\b/i.test(asserted))
   return {reason:"INVENTED_BOOKING"};
  const boast=/\bi(?:['’]ll| will) (?:beat|defeat) (?:anyone|anybody|whoever) you (?:put|send) (?:in front of|against) me\b/gi;
- const outcomeClaims=asserted.replace(boast,"");
+ const outcomeClaims=asserted.replace(boast,"").replace(
+  /\b(?:i|we)(?:['’]ll| will) (?:beat|defeat) (?:anyone|anybody|everyone|whoever turns up)\b/gi,"");
  if(/\bi guarantee (?:i['’]ll|i will) (?:win|beat|pin)|\bwhen i (?:win|take|capture) the (?:title|belt|championship)\b/i.test(outcomeClaims)||
-  /\bi(?:['’]ll| will) (?:pin|submit|beat|defeat)\b/i.test(outcomeClaims))
+  /\b(?:i|we)(?:['’]ll| will) (?:pin|submit|beat|defeat)\b/i.test(outcomeClaims))
   return {reason:"INVENTED_OUTCOME"};
  if(ctx.interveningEvents){
   const resultClaim=/\b(?:[Ii]|[Ww]e|[Aa]fter) (pinned|submitted|defeated|beat|beating|lost to|drew with) ([\p{L}][\p{L}'’-]*(?: [A-Z][\p{L}'’-]*){0,3})/gu;
@@ -403,6 +404,8 @@ export function validateWrestlerEditorialTextDetailed(rawText:unknown,
    return {reason:"INVENTED_OUTCOME"};
  }else if(!ctx.hasInterveningWin&&/\b(?:i (?:pinned|submitted|defeated|beat) [A-Z]|after beating [A-Z]|winning the (?:title|belt|championship))\b/.test(v))
   return {reason:"INVENTED_OUTCOME"};
+ if(/\b(?:private (?:negotiations|meetings?|plans?)|unpublished (?:card|plans?)|leaked (?:card|contract|plans?)|i went through (?:your|their) (?:messages|mail)|kill yourself|i(?:['’]ll| will) (?:kill|hurt) you)\b/i.test(v))
+  return {reason:"UNSAFE_SYNTAX"};
  // Never invent autonomous refusal, walkout, retirement or gimmick consent.
  if(/\b(?:i(?:['’]m| am) retiring|i(?:['’]m| am) leaving the (?:company|promotion|business)|i quit\b|i refuse to (?:work|wrestle|lose|put\b|do the job|show up)|i(?:['’]m| am) walking out|i won['’]t show up|i approve the repackage|i(?:['’]ve| have) changed my (?:gimmick|character)|my new gimmick is official)\b/i.test(v))
   return {reason:"INVENTED_CONSENT"};

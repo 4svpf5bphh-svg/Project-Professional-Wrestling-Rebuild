@@ -5,6 +5,9 @@ import {randomUUID} from "node:crypto";
 import {postgresPool,withSqlClient} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {loadRingsideCommentary} from "../src/db/ringside-commentary.js";
+import {openAiIncentiveModel} from "../src/domain/openai-incentive-policy.js";
+import {readLiveEditorialDiagnostics} from "../src/domain/live-editorial-diagnostics.js";
+import {ringsideFieldCounts} from "../src/domain/terra-editorial-diagnostics.js";
 import {RINGSIDE_PROMPT_VERSION} from "../src/domain/ringside-editorial.js";
 import {startWorldUpdating,processWorldUpdate} from "../src/db/world-updating.js";
 import {inspectWorldResolutionReadiness} from "../src/db/world-resolution-pipeline.js";
@@ -145,5 +148,115 @@ test("an expired public editorial claim falls back once and an old worker cannot
   await read("DELETE FROM ppw_weekly_world_editorial WHERE world_id=$1");
   assert.equal((await publishWeeklyWorldEditorial(db.pool,scope,"mock",transport,undefined,"expired")).state,"SKIPPED");
   assert.deepEqual(await read("SELECT state FROM ppw_weekly_world_editorial WHERE world_id=$1"),[]);
+ }finally{await db.close();}
+});
+
+test("Sol recovers each field through the real weekly claim, report cache and owner read",{skip:!url},async t=>{
+ const db=postgresPool(url!,4),worldId="sol-editorial-"+randomUUID(),owner="manager-"+worldId;
+ const scope={worldId,year:1,week:43},viewer={worldId,playerId:owner,promotionId:"home",showId:"five"};
+ const config={...openAiIncentiveModel("RESULTS"),key:"synthetic-sol",dailyCap:200_000,validThrough:Date.now()+600_000};
+ const validMatch='Reed kept moving. The way she made Vale chase her was "mean" in the best way.';
+ const validAngle="Reed gave the room a reason to go quiet.";
+ const drafts={
+  five:{showHeadline:"Nobody got to sit down",opening:"Three title changes transformed the night.",closing:"It finally felt like a rivalry.",
+   slots:{
+    card_0:{headline:"Reed sets the tempo",recap:validMatch},
+    card_1:{headline:"No need to shout",recap:validAngle},
+    card_2:{headline:"Card 3 takes its time",recap:"Both came out with something to prove."},
+    card_3:{headline:"The long way around",recap:"Eva Vale won the match by submission."},
+    card_4:{headline:"The room got quiet",recap:'Hana Reed announced, "I signed the new contract and the rematch is official."'}
+   }},
+  single:{showHeadline:"First bell",opening:"Focus paid off.",closing:"Reed put in a shift.",slots:{card_0:{headline:"The room woke up",recap:"Eva Vale won the match."}}},
+  all:{showHeadline:"<script>",opening:null,closing:"The rematch is confirmed in the private plans.",
+   slots:{card_0:{headline:"Eva Vale won the match",recap:"Eva Vale won by disqualification."}}}
+ };
+ const cards=["five","single","all","malformed"] as const;
+ const bodies:string[]=[];
+ let caseIndex=0;
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:worldId,name:"Synthetic Ringside recovery",seed:43,rulesetVersion:"test"});
+   await addPromotion(tx,worldId,{id:"home",name:"Crown Wrestling",tier:"LOCAL"});
+   await addPromotion(tx,worldId,{id:"rival",name:"Rival Wrestling",tier:"LOCAL"});
+   for(const [player,promotion] of [[owner,"home"],[owner+"-second","rival"]]){
+    await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[player]);
+    await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,player]);
+    await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id,active) VALUES($1,$2,$3,true)",[worldId,player,promotion]);
+   }
+   await tx.query("INSERT INTO ppw_people(world_id,person_id,name) VALUES($1,'reed','Hana Reed'),($1,'vale','Eva Vale')",[worldId]);
+   const participants=["reed","vale"].map(personId=>({personId,contractId:"deal-"+personId}));
+   const match={matchType:"SINGLES",family:"INDIVIDUAL",participants,intent:"TECHNICAL",
+    plannedFinish:"CLEAN_PIN",plannedLengthMinutes:14,scriptedWinnerSide:"A",scriptedWinner:"reed"};
+   const promo={kind:"PROMO",participants:participants.slice(0,1),actorIds:["reed"],targetIds:[]};
+   for(const [i,showId] of cards.entries()){
+    const promotionId=i%2?"rival":"home",bookingClass=i<2?"REGULAR":"PREMIUM";
+    const matches=(i===0?[0,2,3]:[0]).map(position=>({matchId:"m"+position,position,crowdResponse:78,
+     actualFinish:"CLEAN_PIN",actualWinnerSide:"A"}));
+    const segments=(i===0?[1,4]:[]).map(position=>({slotId:"a"+position,position,kind:"PROMO",outcome:"HAPPENS",crowdResponse:79}));
+    const receipt={worldId,promotionId,showId,year:1,week:43,resolutionId:"receipt-"+showId,crowdResponse:78.6,matches,segments};
+    await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,booking_class,show_name)
+     VALUES($1,$2,$3,1,43,'SUBMITTED',$4,$5,$2)`,[worldId,showId,promotionId,i+2,bookingClass]);
+    await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+     VALUES($1,$2,$3,1,43,$4,78.6,$5::jsonb,repeat('a',64))`,[worldId,promotionId,showId,receipt.resolutionId,JSON.stringify(receipt)]);
+    for(const m of matches){
+     await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+      VALUES($1,$2,$3,$4,'MATCH',$5::jsonb)`,[worldId,showId,m.matchId,m.position,JSON.stringify(match)]);
+     await tx.query(`INSERT INTO ppw_completed_show_matches(world_id,show_id,match_id,position,crowd_response,actual_finish,actual_winner_side)
+      VALUES($1,$2,$3,$4,78,'CLEAN_PIN','A')`,[worldId,showId,m.matchId,m.position]);
+    }
+    for(const a of segments){
+     await tx.query(`INSERT INTO ppw_card_slots(world_id,draft_id,slot_id,position,kind,payload)
+      VALUES($1,$2,$3,$4,'SEGMENT',$5::jsonb)`,[worldId,showId,a.slotId,a.position,JSON.stringify(promo)]);
+     await tx.query(`INSERT INTO ppw_completed_show_segments(world_id,show_id,slot_id,position,kind,authored_outcome,crowd_response)
+      VALUES($1,$2,$3,$4,'PROMO','HAPPENS',79)`,[worldId,showId,a.slotId,a.position]);
+    }
+   }
+   await tx.query("UPDATE ppw_worlds SET week=44,phase='OPEN' WHERE world_id=$1",[worldId]);
+   await startWorldUpdating(tx,scope);
+  });
+  const mock:typeof fetch=async(_url,request)=>{
+   const body=String(request?.body);
+   const sent=JSON.parse(body);
+   const key=cards[caseIndex++]!;
+   assert.equal(sent.model,config.model);
+   assert.equal(sent.store,false);
+   assert.equal(Object.keys(sent.response_format.json_schema.schema.properties.slots.properties).length,key==="five"?5:1);
+   bodies.push(body);
+   return new Response(JSON.stringify({choices:[{finish_reason:"stop",
+    message:{content:key==="malformed"?"{":JSON.stringify(drafts[key])}}],
+    usage:{prompt_tokens:1957,completion_tokens:1053,total_tokens:3010}}));
+  };
+  const deps={resultsIncentive:{selected:true,config},transport:mock};
+  const started=performance.now();
+  for(const _ of cards)assert.equal((await processWorldUpdate(db.pool,scope,deps))?.status,"LIMIT_REACHED");
+  assert.deepEqual(await loadRingsideCommentary(db.pool,viewer,undefined,mock),{status:"pending"});
+  assert.equal((await processWorldUpdate(db.pool,scope,deps))?.status,"PUBLISHED");
+  const mixed=await loadRingsideCommentary(db.pool,viewer,undefined,mock);
+  assert.ok(mixed.status==="ready");
+  assert.equal(mixed.review.slots[0]?.recap,validMatch);
+  assert.equal(mixed.review.slots[1]?.recap,validAngle);
+  assert.doesNotMatch(mixed.review.slots[2]!.headline,/card 3/i);
+  assert.equal(mixed.review.slots[3]?.headline,"The long way around");
+  assert.match(mixed.review.slots[3]!.recap,/Hana Reed/);
+  assert.equal(mixed.review.slots[4]?.headline,"The room got quiet");
+  assert.doesNotMatch(mixed.review.slots[4]!.recap,/contract|rematch/i);
+  assert.equal(mixed.review.closing,drafts.five.closing);
+  assert.notEqual(mixed.review.opening,drafts.five.opening);
+  const saved=await withSqlClient(db.pool,tx=>tx.query<{show_id:string;state:string;editorial_diagnostics:unknown}>(`
+   SELECT show_id,state,editorial_diagnostics FROM ppw_ringside_reports WHERE world_id=$1 ORDER BY show_id`,[worldId]));
+  const get=(id:string)=>readLiveEditorialDiagnostics(saved.find(s=>s.show_id===id)?.editorial_diagnostics)[0]!;
+  assert.equal(get("five").complete,true);
+  assert.equal(get("five").outcome,"RECOVERED");
+  assert.deepEqual(ringsideFieldCounts(get("five").fields!),{accepted:9,cleaned:1,fallback:3});
+  assert.deepEqual(ringsideFieldCounts(get("single").fields!),{accepted:4,cleaned:0,fallback:1});
+  assert.deepEqual(ringsideFieldCounts(get("all").fields!),{accepted:0,cleaned:0,fallback:5});
+  assert.equal(get("malformed").reason,"INVALID_OUTPUT");
+  assert.equal(get("malformed").complete,true);
+  assert.equal(saved.find(s=>s.show_id==="malformed")?.state,"FAILED");
+  assert.equal((await processWorldUpdate(db.pool,scope,deps))?.status,"PUBLISHED");
+  assert.equal(bodies.length,4);
+  t.diagnostic(JSON.stringify({promptBytes:bodies.map(b=>Buffer.byteLength(b)),
+   completionCeilings:bodies.map(b=>JSON.parse(b).max_completion_tokens),
+   elapsedMs:Math.round(performance.now()-started),fields:get("five").fields}));
  }finally{await db.close();}
 });

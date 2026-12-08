@@ -4,7 +4,7 @@ import {confirmAction} from "./confirm-action.js";
 import {controlBar,controlHero} from "./control-v22.js";
 import type {RingsideSettings} from "../domain/ringside-settings.js";
 import {estimateTerraStandardUsd} from "../domain/paid-editorial-cost.js";
-import {liveEditorialLabel,type LiveEditorialDiagnostic} from "../domain/live-editorial-diagnostics.js";
+import {liveEditorialFieldLabels,liveEditorialLabel,type LiveEditorialDiagnostic} from "../domain/live-editorial-diagnostics.js";
 import {GEMINI_EDITORIAL_MODEL,estimateGeminiStandardUsd} from "../domain/gemini-editorial-policy.js";
 import {isAssistedTerra,type TerraEditorialDiagnostics} from "../domain/terra-editorial-diagnostics.js";
 import {TERRA_PREVIEW_TIMEOUT_MS,TERRA_DAILY_PREVIEW_ATTEMPTS,TERRA_DAILY_TOKEN_BUDGET}
@@ -1252,7 +1252,9 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
       (attempt.elapsedMs===null?"Elapsed time unknown":(attempt.elapsedMs/1000).toFixed(1)+"s")+" · "+
       (attempt.inputTokens===null||attempt.outputTokens===null?"Usage unknown":
        (attempt.inputTokens+attempt.outputTokens).toLocaleString("en-GB")+" tokens")+
-      (cost===null?"":" · estimated $"+cost.toFixed(4)+" (not invoice)")));
+      (cost===null?"":" · estimated $"+cost.toFixed(4)+" (not invoice)")+
+      (attempt.complete===undefined?"":attempt.complete?" · Provider completed":" · Provider output incomplete")));
+    for(const label of liveEditorialFieldLabels(attempt))diagnostic.append(el("p","ppw-admin-small",label));
    }
   };
   latest.addEventListener("change",renderLiveDiagnostic);renderLiveDiagnostic();

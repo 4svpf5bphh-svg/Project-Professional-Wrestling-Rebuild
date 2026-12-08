@@ -4,7 +4,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import type {CompletedShowView,ShowResultEntry} from "../src/db/show-results-view.js";
 import {finalizeTerraEditorial,restoreTerraAuthoredDialogue} from "../src/domain/terra-editorial-recovery.js";
-import {validateRingsideCopy,type RingsideCopy} from "../src/domain/ringside-editorial.js";
+import {buildVerifiedRingsideFallback,validateRingsideCopy,type RingsideCopy} from "../src/domain/ringside-editorial.js";
 import {generateGroqReview,type RingsideGenerationTrace} from "../src/db/ringside-commentary.js";
 import {validateTerraDiagnostics,isAssistedTerra} from "../src/domain/terra-editorial-diagnostics.js";
 // Reproduces the live W29 topology: debut, three-way flash pin, offscreen
@@ -232,4 +232,18 @@ test("The paid editorial desk accepts a certified kickout and separate cover, in
  raw.slots[3]!.recap=replay[0]!.line+" Reed won with a powerbomb.";
  assert.throws(()=>validateRingsideCopy(raw,certified,{certifiedActionOnly:true}),/absent from the certified replay/);
  assert.equal(finalizeTerraEditorial(raw,certified).diagnostics.slots[3]?.source,"PPW_FALLBACK");
+});
+
+test("creative recovery keeps independently valid paragraphs, including typographic quotes",()=>{
+ const fixture:CompletedShowView={showId:"paragraphs",year:1,week:43,showName:"House Lights",
+  crowdResponse:78,matchCount:0,angleCount:1,entries:[angle(0,"PROMO","Hana Reed")]};
+ const match=fixture.entries[0]!;
+ const fallback=buildVerifiedRingsideFallback(fixture);
+ const prose='They called that "methodical", but it had a nasty edge.';
+ const submitted={...fallback,slots:[{slotId:match.slotId,headline:"The long way around",
+  recap:prose+"\n\nThe manager planned a private meeting after the match."}]};
+ const recovered=finalizeTerraEditorial(submitted,fixture,true);
+ assert.equal(recovered.review.slots[0]?.headline,submitted.slots[0]?.headline);
+ assert.equal(recovered.review.slots[0]?.recap,prose);
+ assert.match(recovered.diagnostics.fields??"",/p$/);
 });

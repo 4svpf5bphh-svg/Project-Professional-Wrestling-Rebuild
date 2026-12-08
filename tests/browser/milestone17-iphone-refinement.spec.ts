@@ -1,6 +1,9 @@
 import {revealAllOwnedResults} from "../fixtures/reveal-results.js";
 import type {CompletedMatchEvidence} from "../../src/domain/completed-match-evidence.js";
 import type {SqlRows} from "../../src/db/world-operations.js";
+import {loadRingsideCommentary} from "../../src/db/ringside-commentary.js";
+import {processWorldUpdate,startWorldUpdating} from "../../src/db/world-updating.js";
+import {openAiIncentiveModel} from "../../src/domain/openai-incentive-policy.js";
 import {createHash,randomUUID} from "node:crypto";
 import {mkdir} from "node:fs/promises";
 import {join,resolve} from "node:path";
@@ -542,6 +545,14 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
  const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
  const world="d1-results-"+randomUUID();
  const db=postgresPool(database);
+ const weekly={worldId:world,year:1,week:1};
+ const editedMatch='Joe stayed patient. A four-way played at that speed is "chaos" with a purpose.';
+ const editedAngle='The room listened because Joe never tried to shout over it.';
+ const wireHeadline="Ascension makes a crowded ring work";
+ const dirtHeadline='Could an "X" sell a shirt?';
+ const fanLine='That was "hold your breath" stuff.';
+ const dirtLine='Massive arrow. Tiny shirt. I am in.';
+ let editorialRequests=0;
  try{
   await seedMilestone8World(db.pool,world,{commercial:true,secondManager:true});
   await withSqlClient(db.pool,async tx=>{
@@ -565,7 +576,38 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
     ON CONFLICT DO NOTHING`,[managerId]);
    await tx.query(`INSERT INTO ppw_kp_series_posters(world_id,promotion_id,series_id,player_id,style)
     VALUES($1,$2,'lottery-series',$3,'VEGAS_LIGHTS')`,[world,promotionId,managerId]);
+   await tx.query(`INSERT INTO ppw_world_news_items(world_id,year,week,story_key,desk,certainty,promotion_id,promotion_name,show_id,title,summary,source_kind)
+    VALUES($1,1,1,'match:v1-tv:main','OFFICIAL','CONFIRMED',$2,'Crown Wrestling','v1-tv',
+      'Joe takes the four-way at Ascension','Samoa Joe, Will Ospreay, AJ Styles and Bret Hart delivered a 4.50-star match at Ascension. Samoa Joe took the decision.','MATCH'),
+     ($1,1,1,'wild:v1-tv','DIRT','SPECULATION',$2,'Crown Wrestling','v1-tv',
+      'Could Joe put a big X on a shirt?','The desk’s theory after Ascension is an X and an arrow that point back at the wearer.','EVENT')`,[world,promotionId]);
+   await startWorldUpdating(tx,weekly);
   });
+  const route=(feature:"RESULTS"|"MEDIA")=>({selected:true,config:{...openAiIncentiveModel(feature),
+   key:"synthetic-"+feature,dailyCap:150_000,validThrough:Date.now()+600_000}});
+  const mock:typeof fetch=async(_url,request)=>{
+   editorialRequests++;
+   const body=JSON.parse(String(request?.body));
+   const content=body.model===openAiIncentiveModel("RESULTS").model?{
+    showHeadline:"A busy night with a sure hand",opening:"Everybody had a reason to keep moving.",closing:"I would watch that four-way again.",
+    slots:{card_0:{headline:"Joe reads the room",recap:editedMatch},
+     card_1:{headline:"The room listens",recap:editedAngle}}
+   }:{
+    s0:{headline:wireHeadline,commentary:'A four-way that earns the word "chaos". Make space for all four next time too.',
+     fan1:"Ospreay signed for another promotion after the show.",fan2:fanLine,reply:"Give them another go!",
+     fan3:"Loved the pace.",fan4:"It did not need another minute.",wrestler:null},
+    s1:{headline:dirtHeadline,commentary:"Picture an arrow the size of the whole shirt. The pose is half the sale.",
+     fan1:dirtLine,fan2:"Someone will ask for one without the arrow.",reply:"I'd wear it to the next show.",wrestler:null}
+   };
+   return new Response(JSON.stringify({choices:[{finish_reason:"stop",message:{content:JSON.stringify(content)}}],
+    usage:{prompt_tokens:1800,completion_tokens:900,total_tokens:2700}}));
+  };
+  const dependencies={resultsIncentive:route("RESULTS"),mediaIncentive:route("MEDIA"),transport:mock,
+   generate:((pool,scope,...args)=>scope.showId==="v1-tv"?loadRingsideCommentary(pool,scope,...args):
+    Promise.resolve({status:"unavailable"})) as typeof loadRingsideCommentary};
+  for(let i=0;i<3;i++)expect((await processWorldUpdate(db.pool,weekly,dependencies))?.status).toBe("LIMIT_REACHED");
+  expect((await processWorldUpdate(db.pool,weekly,dependencies))?.status).toBe("PUBLISHED");
+  expect(editorialRequests).toBe(2);
   const host=await startMilestone8Host(resolve(process.env.PPW_M8_APP_ROOT??"."),database,world);
   const rival=await browser.newContext({ignoreHTTPSErrors:true,isMobile:true,hasTouch:true,
    viewport:{width:390,height:844}});
@@ -610,6 +652,8 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await expect(report.locator(".ppw-result-entry")).toHaveCount(0);
    await expect(after).toHaveCount(0);
    expect(review()).toHaveLength(0);
+   await expect(report.getByText(editedMatch,{exact:true})).toHaveCount(0);
+   await expect(report.getByText(editedAngle,{exact:true})).toHaveCount(0);
    expect(mediaRequests).toEqual([]);
    const [resultRead,...extraReads]=host.samples.slice(requestsBeforeOpen).filter(sample=>sample.path==="/api/card");
    expect(resultRead).toMatchObject({status:200,sqlChangedRows:0});
@@ -665,11 +709,14 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await expect(after).toHaveCount(0);
    await capture("four-way",winners);
    await expect.poll(()=>review().length).toBe(1);
+   await expect(report.getByText(editedMatch,{exact:true})).toBeVisible();
+   await expect(report.getByText(editedAngle,{exact:true})).toHaveCount(0);
    await page.reload();
    await expect(winners).toBeVisible();
    await expect(after).toHaveCount(0);
    await next.click();
    await expect(report.locator(".ppw-result-angle")).toBeVisible();
+   await expect(report.locator('[data-slot-id="promo"] .ppw-ringside-slot-paragraph')).toHaveText(editedAngle);
    await expect(after).toBeVisible();
    expect(mediaRequests).toHaveLength(1);
    await expect.poll(()=>review().length).toBe(2);
@@ -698,6 +745,20 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
     await expect(award.getByRole("button",{name:"Read completed show"})).toBeVisible();
     await capture(`weekly-${kind}`,award);
    }
+   const wire=page.locator(".ppw-news-story").filter({hasText:wireHeadline});
+   await expect(wire.getByText(wireHeadline,{exact:true})).toBeVisible();
+   await wire.locator(".ppw-hot-tag-summary").click();
+   await expect(wire.getByText(fanLine,{exact:true})).toBeVisible();
+   await expect(wire.getByText("Give them another go!",{exact:true})).toBeVisible();
+   await expect(wire.getByText(/signed for another promotion/)).toHaveCount(0);
+   await capture("wire-hot-tag",wire.getByText(fanLine,{exact:true}));
+   await page.getByRole("button",{name:"Dirt Sheets"}).click();
+   const dirt=page.locator(".ppw-news-story").filter({hasText:dirtHeadline});
+   await expect(dirt.getByText(dirtHeadline,{exact:true})).toBeVisible();
+   await expect(dirt.getByText(/arrow the size of the whole shirt/)).toBeVisible();
+   await dirt.locator(".ppw-hot-tag-summary").click();
+   await expect(dirt.getByText(dirtLine,{exact:true})).toBeVisible();
+   await capture("dirt-hot-tag",dirt.getByText(dirtLine,{exact:true}));
    await go("results");
    await lottery.click();
    await expect(report.getByText("The Lottery",{exact:true}).first()).toBeVisible();

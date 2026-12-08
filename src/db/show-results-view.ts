@@ -192,6 +192,8 @@ export async function readCompletedShowView(
     WHERE w.world_id=c.world_id AND w.year=c.year AND w.week=c.week AND w.state='READY'
      AND s.show_id=c.show_id AND s.promotion_id=c.promotion_id AND s.desk='OFFICIAL'
      AND w.copy_json ? s.story_key
+     AND NOT EXISTS(SELECT 1 FROM ppw_world_update_runs r JOIN ppw_worlds phase ON phase.world_id=r.world_id
+      WHERE r.world_id=w.world_id AND r.year=w.year AND r.week=w.week AND r.state='ACTIVE' AND phase.phase='UPDATING')
    ) public_threads ON true
    LEFT JOIN ppw_postshow_voice_batches voices ON
     voices.world_id=c.world_id AND voices.promotion_id=c.promotion_id

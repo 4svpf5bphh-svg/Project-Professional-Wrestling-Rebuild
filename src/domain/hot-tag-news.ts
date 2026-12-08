@@ -144,7 +144,7 @@ export function hotTagNewsCast(story:HotTagNewsStory,count:number,legacy=false):
   return {...voice,text:"",likes:13+h%1300,replies:2+(h>>>7)%130,reposts:1+(h>>>12)%170};
  });
 }
-export function projectUniqueHotTagNewsThread(story:HotTagNewsStory,excluded:ReadonlySet<string>,minimum=3):HotTagNewsPost[]{
+export function projectUniqueHotTagNewsThread(story:HotTagNewsStory,excluded:ReadonlySet<string>,minimum=3,allowExchanges=true):HotTagNewsPost[]{
  const seed=stableHotTagHash([story.id,story.year,story.week,story.desk].join(":"));
  const text=(story.title+" "+story.summary).toLowerCase();
  const rumour=story.desk==="DIRT";
@@ -649,7 +649,7 @@ export function projectUniqueHotTagNewsThread(story:HotTagNewsStory,excluded:Rea
    }
    return undefined;
   };
-  const useExchange=exchange&&seed%4!==0&&
+  const useExchange=allowExchanges&&exchange&&seed%4!==0&&
    ![...excluded].some(previous=>exchange.some(line=>nearHotTagCopy(previous,line)));
   const replies=!!useExchange&&i===2&&posts[0]?.text===exchange?.[0];
   const message=replies?exchange![1]:i===0&&useExchange?exchange![0]:
