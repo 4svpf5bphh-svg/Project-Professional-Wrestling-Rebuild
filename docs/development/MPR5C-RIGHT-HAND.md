@@ -48,7 +48,7 @@ No live data access, provider requests, retry W43, new paid charges, keys, budge
 
 ## Phase A handover
 
-[Current evidence and continuation](mpr5c/PHASE-A-HANDOVER.md). The first disposable checkpoint exercised the mixed five-slot Sol report, a single-slot rejection, a fully deterministic article and a malformed completion through the real weekly claim and cache. The five-anchor Terra edition passed the two-world private-data isolation fixture. The integrated gate is tracked by draft PR #185 and its exact-head **Verify rebuild**. The Sol angle projection keys were corrected after the first typecheck, and verified locally. The Business TV Watch companion reader was verified for partial headline retention and the World publication seal.
+[Current evidence and continuation](mpr5c/PHASE-A-HANDOVER.md). The first disposable checkpoint exercised the mixed five-slot Sol report, a single-slot rejection, a fully deterministic article and a malformed completion through the real weekly claim and cache. The five-anchor Terra edition passed the two-world private-data isolation fixture. The integrated gate is tracked by draft PR #185 and its exact-head **Verify rebuild**. The Sol angle projection keys were corrected after the first typecheck, and verified locally. The Business TV Watch companion reader was verified for partial headline retention and the World publication seal. Routine broadcaster notices retain the digest placement verified by the signed News and browser regressions.
 
 ## Checklist
 - [x] A1/A2 strong-model policy + lossless safe Results recovery + bounded diagnostics.

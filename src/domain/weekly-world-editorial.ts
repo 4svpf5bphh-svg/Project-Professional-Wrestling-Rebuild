@@ -362,7 +362,7 @@ export function weeklyStoryPriority(story:Pick<WeeklyStory,"id"|"sourceKind"|"ti
  if(story.id.startsWith("career-opportunity"))return 88;
  if(story.id.startsWith("programme:official:"))return /reached its showdown|partnership broke down|reached its final chapter/i.test(story.summary??"")?92:36;
  if(story.id.startsWith("match:")&&Number(stars)>=4.5&&Number(stars)<5)return Number(stars)>=4.75?87:86;
- if(story.id.startsWith("broadcast:network:")&&/\b(?:signed|renewed|new (?:deal|network)|cancelled|rights deal)\b/i.test(story.title+" "+story.summary))return 93;
+ if(/^broadcast:network:[^:]+:(?:final-warning|recovery):/.test(story.id))return 93;
  if(story.id.startsWith("match:")&&story.title.includes(" in the spotlight at "))return 84;
  if(story.sourceKind==="ANGLE"||story.id.startsWith("angle:"))return 82;
  if(story.id.startsWith("media:"))return 77;

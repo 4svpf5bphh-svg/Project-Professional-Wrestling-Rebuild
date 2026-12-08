@@ -20,7 +20,7 @@ export const weeklyNewsPrioritySql=`CASE
  WHEN i.story_key LIKE 'programme:official:%' THEN CASE WHEN i.summary ~* '(reached its showdown|partnership broke down|reached its final chapter)' THEN 92 ELSE 36 END
  WHEN i.story_key LIKE 'match:%' AND i.summary ~* '[[:<:]]4[.](7[5-9]|[89][0-9]?)[ -]star match' THEN 87
  WHEN i.story_key LIKE 'match:%' AND i.summary ~* '[[:<:]]4[.][5-9][0-9]?[ -]star match' THEN 86
- WHEN i.story_key LIKE 'broadcast:network:%' AND (i.title||' '||i.summary) ~* '[[:<:]](signed|renewed|new (deal|network)|cancelled|rights deal)[[:>:]]' THEN 93
+ WHEN i.story_key ~ '^broadcast:network:[^:]+:(final-warning|recovery):' THEN 93
  WHEN i.story_key LIKE 'match:%' AND i.title LIKE '% in the spotlight at %' THEN 84
  WHEN i.source_kind='ANGLE' OR i.story_key LIKE 'angle:%' THEN 82
  WHEN i.story_key LIKE 'media:%' THEN 77

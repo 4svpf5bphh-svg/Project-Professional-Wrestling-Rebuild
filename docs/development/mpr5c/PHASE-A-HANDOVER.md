@@ -13,4 +13,6 @@ First draft head `6ea3a06a8517a8f4e0ab0cf2a0e388acbefe40d1` stopped at hosted ty
 
 The final reader audit included Business TV Watch. Its existing query now selects only a published edition, and either the saved headline or commentary can render on its own. The disposable database regression exercises the sealed and open states.
 
+The hosted Chromium run on `5895ae5752ec2163b2598ca27f266d23b1b499ab` caught one ranking regression. Existing signed-agreement boilerplate promoted a routine broadcaster warning. Both SQL and domain selection now use the verified milestone key. The existing browser case and the new ranking assertion distinguish routine warnings from final warnings and recoveries.
+
 Resume by fetching the branch and matching the draft PR head to the **Verify rebuild** workflow result. Do not release without owner approval. A later authorised release needs migration `0227` before the expanded publisher is used. Production provider quality remains unmeasured by the offline fixtures. [Exact-head verification runs](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/workflows/verify.yml?query=branch%3Amultiplayer-readiness%2Fmpr5c-right-hand)

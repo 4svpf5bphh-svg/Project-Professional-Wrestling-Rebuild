@@ -410,3 +410,17 @@ test("Terra diversifies official coverage and reserves the fifth anchor for a pl
  assert.deepEqual(weeklyEditorialAnchors(shots,[],[],[],true).map(a=>a.story.id),
   ["match:show1:main","match:show2:main","match:show3:main","angle:show4:turn","wild:show4"]);
 });
+
+
+test("an ordinary network warning remains a brief under an ongoing signed agreement",()=>{
+ const warning={...official,id:"broadcast:network:BROADCAST_TV:warning:event",
+  title:"The network demands better television",summary:"The signed agreement continues."};
+ const match={...official,id:"match:ace:main",summary:"The two wrestlers delivered a 4.50-star match."};
+ assert.equal(weeklyStoryPriority(warning),72);
+ assert.equal(weeklyEditorialAnchors([warning,match],[],[],[],true)[0]?.story.id,match.id);
+ for(const milestone of ["final-warning","recovery"]){
+  const major={...warning,id:"broadcast:network:BROADCAST_TV:"+milestone+":event"};
+  assert.equal(weeklyStoryPriority(major),93);
+  assert.equal(weeklyEditorialAnchors([major,match],[],[],[],true)[0]?.story.id,major.id);
+ }
+});
