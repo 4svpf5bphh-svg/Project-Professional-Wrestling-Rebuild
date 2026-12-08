@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {randomUUID} from "node:crypto";
 import {postgresPool} from "../src/db/postgres.js";
+import {MeasuredQuerySession} from "../src/db/query-meter.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
 import {joinWorld} from "../src/db/membership-operations.js";
 import {submitPromotionClaim} from "../src/db/promotion-commands.js";
 import {readWorldMail,markWorldMailRead} from "../src/db/backstage-world-mail.js";
 import {worldStaff} from "../src/domain/world-staff.js";
+import {storyReactionVoice} from "../src/domain/wrestler-editorial-voice.js";
 import {chooseBackstageStoryFollowUp} from "../src/db/backstage-story-follow-up.js";
 import {saveProgrammeCreativeIntent} from "../src/db/programme-workspace.js";
 
@@ -77,6 +79,11 @@ test("solo, relationship and faction reactions require certified linked cast, re
    }
    // A named-only target is not a performer and must not be given a voice.
    const unrelated="unrelated-"+suffix;
+   // Historical character must win over a later repackage for this scene.
+   const oldPersona={personaName:"The Veteran",gimmickId:"TECHNICAL_WIZARD",primaryStyle:"TECHNICAL",secondaryStyle:null,signatureMoves:[],finishingMoves:[],source:"GAME_AUTHORED"};
+   const newPersona={...oldPersona,personaName:"The Monster",gimmickId:"MONSTER"};
+   await tx.query("INSERT INTO ppw_portable_personas(world_id,person_id,revision,persona,provenance,introduced_week_index) VALUES($1,$2,2,$3::jsonb,'GAME_AUTHORED',1)",[worldId,ids[0],JSON.stringify(newPersona)]);
+   await tx.query("INSERT INTO ppw_portable_persona_history(world_id,person_id,revision,previous_persona,started_week_index,ended_week_index) VALUES($1,$2,1,$3::jsonb,0,1)",[worldId,ids[0],JSON.stringify(oldPersona)]);
    await tx.query("INSERT INTO ppw_programmes"+
     "(world_id,promotion_id,programme_id,status,programme_format,repetition,heat)"+
     " VALUES($1,$2,$3,'ACTIVE','SOLO',0,50)",
@@ -130,15 +137,34 @@ test("solo, relationship and faction reactions require certified linked cast, re
     " WHERE world_id=$1 AND promotion_id=$2 AND programme_id=$3",
     [worldId,promotionId,finale.programmeId]);
   });
-  const messages=(await unread()).filter(m=>m.storyChapter);
+  // Measure actual populated private story inbox; exclude transaction control.
+  const meter=new MeasuredQuerySession("certified-story-private-mail");
+  const mail=await withWorldTransaction(db.pool,tx=>readWorldMail({
+   query<T extends Record<string,unknown>>(sql:string,params:readonly unknown[]){
+    assert.match(sql.trim(),/^(WITH|SELECT)\b/i);
+    return meter.execute(()=>tx.query<T>(sql,params));
+   }},scope));
+  const sample=meter.assertBudget({maxQueries:1,maxResultBytes:85_000});
+  assert.equal(sample.queryCount,1);
+  console.log("PPW certified story mail measurement:",JSON.stringify({
+   ...sample,bodyBytes:Buffer.byteLength(JSON.stringify(mail),"utf8"),
+   changedRows:0,providerCalls:0}));
+  const messages=mail.filter(m=>m.storyChapter);
   assert.equal(messages.length,6,"Exactly three actual performers and three Creative reviews");
   const wrestlers=messages.filter(m=>m.kind==="LOCKER_ROOM");
   const staff=messages.filter(m=>m.kind==="STAFF");
   assert.equal(wrestlers.length,3);assert.equal(staff.length,3);
   assert.deepEqual(wrestlers.map(m=>m.sender).sort(),
    ["Character 1","Character 2","Character 3"]);
-  assert.ok(wrestlers.some(m=>m.body.includes("something to work with")));
-  assert.ok(wrestlers.some(m=>m.body.includes("What is next for me?")));
+  for(const chapter of chapters){
+   const message=wrestlers.find(m=>m.storyProgrammeId===chapter.programmeId)!;
+   assert.ok(message.body.startsWith("About that interview on Our First Chapter: "));
+   assert.equal(message.body,storyReactionVoice({personId:chapter.speaker,
+    name:chapter.position===0?"The Veteran":message.sender,
+    ...(chapter.position===0?{character:"TECHNICAL_WIZARD"}:{}),showName:"Our First Chapter",segmentKind:"INTERVIEW",
+    format:chapter.format,crowd:chapter.crowd,finale:chapter.position===2,sourceId:message.id}));
+  }
+  assert.equal(new Set(wrestlers.map(m=>m.body)).size,3);
   assert.ok(staff.some(m=>m.body.includes("Character 1's interview")&&
    m.body.includes("caught the crowd")),
    "Creative should respond to the actual solo scene and reception");
@@ -260,7 +286,7 @@ test("solo, relationship and faction reactions require certified linked cast, re
     "ppw_completed_shows","ppw_programme_match_activities","ppw_card_slots",
     "ppw_booking_drafts","ppw_programme_participants","ppw_programme_side_refs",
     "ppw_programmes","ppw_staff_employments","ppw_command_receipts",
-    "ppw_contracts","ppw_people","ppw_promotion_controls","ppw_memberships",
+    "ppw_contracts","ppw_portable_persona_history","ppw_portable_personas","ppw_people","ppw_promotion_controls","ppw_memberships",
     "ppw_promotions"])
     await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
    await tx.query("DELETE FROM ppw_players WHERE player_id=$1",[playerId]);

@@ -29,9 +29,10 @@ test("Admin can retry exhausted "+model+" Ringside once without rewriting comple
     [world,promo,show,JSON.stringify(receipt),"a".repeat(64)]);
    await tx.query(`INSERT INTO ppw_ringside_reports
     (world_id,promotion_id,show_id,prompt_version,receipt_digest,model,
-     state,attempts,claim_token,claim_until)
-    VALUES($1,$2,$3,$4,$5,$7,'FAILED',$8,$6,now()-interval '3 minutes')`,
-    [world,promo,show,failed,"a".repeat(64),randomUUID(),model,attempts]);
+     state,attempts,claim_token,claim_until,editorial_diagnostics)
+    VALUES($1,$2,$3,$4,$5,$7,'FAILED',$8,$6,now()-interval '3 minutes',$9::jsonb)`,
+    [world,promo,show,failed,"a".repeat(64),randomUUID(),model,attempts,
+     JSON.stringify([{model,outcome:"FAILED",reason:"TIMEOUT",elapsedMs:150000,providerCalls:1,inputTokens:null,outputTokens:null}])]);
   });
   await assert.rejects(rearmFailedRingsideReport(db.pool,world,"intruder",show),
    /not one of your completed shows/);
@@ -44,9 +45,10 @@ test("Admin can retry exhausted "+model+" Ringside once without rewriting comple
   assert.equal(rows[0]?.n,"0");
   assert.equal(rows[0]?.revision,"a".repeat(64));
   await assert.rejects(rearmFailedRingsideReport(db.pool,world,player,show),/not exhausted/);
-  const audit=await withWorldTransaction(db.pool,tx=>tx.query<{action:string}>(`
-    SELECT action FROM ppw_admin_action_audit WHERE world_id=$1`,[world]));
+  const audit=await withWorldTransaction(db.pool,tx=>tx.query<{action:string;context_json:{previousEditorialDiagnostics:unknown[]}}>(`
+    SELECT action,context_json FROM ppw_admin_action_audit WHERE world_id=$1`,[world]));
   assert.deepEqual(audit.map(x=>x.action),["RINGSIDE_FAILED_RETRY"]);
+  assert.deepEqual(audit[0]?.context_json.previousEditorialDiagnostics,[{model,outcome:"FAILED",reason:"TIMEOUT",elapsedMs:150000,providerCalls:1,inputTokens:null,outputTokens:null}]);
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_ringside_reports","ppw_admin_action_audit",

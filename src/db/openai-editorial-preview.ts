@@ -112,23 +112,27 @@ async function settleMonthlyPreview(pool:TransactionPool,claim:MonthlyClaim,
   [claim.month,claim.reserved,cost,
    usage?.inputTokens??0,usage?.outputTokens??0]));
 }
+export function buildTerraEditorialRequest(payload:Record<string,unknown>){
+ const {temperature:_unsupported,reasoning_effort:requestedEffort,
+  model:_groqName,...requestFields}=payload;
+ // Terra with reasoning effort cannot accept custom temperature, but
+ // honours the AI Lab's explicit low/medium/high reasoning selection.
+ const effort=requestedEffort==="medium"||requestedEffort==="high"?
+  requestedEffort:"low";
+ return {...requestFields,model:OPENAI_PREVIEW_MODEL,
+  reasoning_effort:effort,store:false};
+}
 /** One metered request; caller must authenticate and claim its certified show
  * or explicitly authorize a private comparison before invoking this transport. */
 export async function requestOpenAiEditorialPreview(input:{
  key:string;enabled:boolean;body:Record<string,unknown>;
  transport:typeof fetch;pool:TransactionPool;signal?:AbortSignal;fence?:EditorialDispatchFence;
  feature?:"RINGSIDE"|"PREVIEW"|"WEEKLY_MEDIA"|"STAFF_CONSULTATION";
+ observeUsage?:(usage:GroqUsage|null)=>void;
 }):Promise<Response>{
  if(!input.enabled||!input.key.trim())
   return new Response("Paid AI comparisons are disabled",{status:403});
- const {temperature:_unsupported,reasoning_effort:requestedEffort,
-  model:_groqName,...requestFields}=input.body;
- // Terra with reasoning effort cannot accept custom temperature, but
- // honours the AI Lab's explicit low/medium/high reasoning selection.
- const effort=requestedEffort==="medium"||requestedEffort==="high"?
-  requestedEffort:"low";
- const body=JSON.stringify({...requestFields,model:OPENAI_PREVIEW_MODEL,
-  reasoning_effort:effort,store:false});
+ const body=JSON.stringify(buildTerraEditorialRequest(input.body));
  const completion=Number(input.body.max_completion_tokens);
  const estimate=estimatedGroqTokens(body,completion);
  if(estimate>MAX_REQUEST_ESTIMATE)
@@ -178,6 +182,7 @@ export async function requestOpenAiEditorialPreview(input:{
  let usage:GroqUsage|null=null,parsed:unknown=null;
  try{parsed=await response.clone().json();usage=groqResponseUsage(parsed);}
  catch{/* Unknown usage is conservatively reserved unless rejection is definite. */}
+ input.observeUsage?.(usage);
  const diagnosis=response.ok?null:classifyOpenAiProviderError(response.status,parsed);
  const definitelyRejected=refundKnownProviderRejection(
   response.ok,usage!==null,diagnosis);

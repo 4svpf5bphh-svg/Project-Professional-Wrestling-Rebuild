@@ -130,6 +130,8 @@ test("Full generation path completes one paid request and exposes correct proven
   }));
   assert.match(request.messages[0].content,/copy a complete line verbatim/);
   assert.match(request.messages[0].content,/Do not report an unrecorded move/);
+  assert.match(request.messages[0].content,/supplied replay lines in order/);
+  assert.doesNotMatch(request.messages[0].content,/EVIDENCE RULE.*overrides/);
   const records=JSON.parse(request.messages[1].content.split("Records:\n").at(-1)!);
   assert.ok(records.slots.filter((slot:{type:string})=>slot.type==="MATCH")
    .every((slot:{director?:unknown;dramaticCue?:unknown;wrestlers:{signatures?:unknown}[]})=>
@@ -209,4 +211,25 @@ test("a profile move is rejected even when Terra gives it to its actual owner",(
  assert.ok(final.diagnostics.slots[3]?.reasons.includes("FACTUAL_CONTRADICTION"));
  assert.doesNotMatch(final.review.slots[3]!.recap,/Northbound Driver/);
  assert.equal(final.diagnostics.slots[1]?.source,"OPENAI");
+});
+
+
+test("The paid editorial desk accepts a certified kickout and separate cover, in order",()=>{
+ const replay=[
+  {kind:"SIGNATURE" as const,move:"Blue Comet",line:"Reed landed Blue Comet."},
+  {kind:"NEAR_FALL" as const,line:"Reed got two. Ellis kicked out."}
+ ];
+ const bout={...show.entries[3]!,fallout:{...show.entries[3]!.fallout!,narration:replay}};
+ const certified={...show,entries:show.entries.map((entry,i)=>i===3?bout:entry)};
+ const raw=draft();
+ raw.slots[3]!.recap="At twelve minutes, neither man could afford to lose his balance. "+
+  replay.map(beat=>beat.line).join(" ")+" Reed later covered Ellis for three. The clean result settled a close contest.";
+ const accepted=finalizeTerraEditorial(raw,certified);
+ assert.equal(accepted.diagnostics.slots[3]?.source,"OPENAI");
+ assert.equal(accepted.review.slots[3]?.recap,raw.slots[3]!.recap);
+ raw.slots[3]!.recap=replay[1]!.line+" "+replay[0]!.line;
+ assert.throws(()=>validateRingsideCopy(raw,certified,{certifiedActionOnly:true}),/reordered/);
+ raw.slots[3]!.recap=replay[0]!.line+" Reed won with a powerbomb.";
+ assert.throws(()=>validateRingsideCopy(raw,certified,{certifiedActionOnly:true}),/absent from the certified replay/);
+ assert.equal(finalizeTerraEditorial(raw,certified).diagnostics.slots[3]?.source,"PPW_FALLBACK");
 });

@@ -531,8 +531,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   if(typeof p.decision!=="string"||!Object.hasOwn(BACKSTAGE_LABELS,p.decision))
    throw new Error("Invalid Backstage decision");
   return backstageDecisionAsActor(context,{worldId,promotionId,requestId,
-   expectedRevision,conversationId:id("conversationId"),
-   decision:p.decision as BackstageDecision});
+   expectedRevision,conversationId:id("conversationId"),decision:p.decision as BackstageDecision});
  }
  if(method==="requestPersona")return requestPersonaAsActor(context,{
   worldId,promotionId,requestId,expectedRevision,

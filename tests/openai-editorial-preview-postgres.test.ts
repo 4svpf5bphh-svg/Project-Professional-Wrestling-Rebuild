@@ -275,3 +275,189 @@ test("An already-expired deadline never calls OpenAI or consumes monthly money",
    .finally(()=>db.close());
  }
 });
+
+test("Gemini credit allowance is shared atomically across simultaneous requests",{
+ skip:!url?"Disposable PostgreSQL not configured":false
+},async()=>{
+ const {claimGeminiEditorial}=await import("../src/db/gemini-editorial.js");
+ const db=postgresPool(url!,4),month="date_trunc('month',timezone('UTC',now()))::date";
+ try{
+  await withSqlClient(db.pool,sql=>sql.query("DELETE FROM ppw_gemini_monthly_usage WHERE usage_month="+month,[]));
+  const claims=await Promise.all(Array.from({length:12},()=>claimGeminiEditorial(db.pool,10000,50000)));
+  assert.equal(claims.filter(Boolean).length,5);
+  assert.equal(await claimGeminiEditorial(db.pool,1,50000),null);
+ }finally{
+  await withSqlClient(db.pool,sql=>sql.query("DELETE FROM ppw_gemini_monthly_usage WHERE usage_month="+month,[])).finally(()=>db.close());
+ }
+});
+
+import {buildIncentiveEditorialRequest,requestOpenAiIncentiveEditorial} from "../src/db/openai-incentive-editorial.js";
+import {openAiIncentiveModel,openAiIncentiveRoute} from "../src/domain/openai-incentive-policy.js";
+const incentiveBody={
+ max_completion_tokens:400,messages:[{role:"system",content:"Synthetic fixture instruction"},
+  {role:"user",content:"Synthetic fixture facts"}],response_format:{type:"json_schema"}
+};
+const sol={...openAiIncentiveModel("RESULTS"),key:"isolated-fixture",validThrough:Date.now()+3_600_000,dailyCap:10_000};
+test("Incentive routing requires independently verified project, balance, privacy and allowance",()=>{
+ const env={PPW_MAIN_WORLD_ID:"fixture",PPW_MAIN_WORLD_APPROVED:"YES",VERCEL_ENV:"production",VERCEL_GIT_COMMIT_REF:"main",
+  PPW_OPENAI_INCENTIVE_RESULTS:"YES",PPW_OPENAI_INCENTIVE_PROJECT_APPROVED:"YES",
+  PPW_OPENAI_INCENTIVE_POSITIVE_BALANCE_VERIFIED:"YES",PPW_OPENAI_INCENTIVE_PRIVATE_SHARING_APPROVED:"YES",
+  PPW_OPENAI_INCENTIVE_KEY:"isolated-fixture",PPW_OPENAI_INCENTIVE_VERIFIED_UNTIL:new Date(sol.validThrough).toISOString(),
+  PPW_OPENAI_INCENTIVE_CAP_SOL_ASTRA:"120000"};
+ assert.equal(openAiIncentiveRoute(env,"fixture","RESULTS").config?.model,"gpt-6.1-sol");
+ for(const override of [{PPW_OPENAI_INCENTIVE_KEY:""},{PPW_OPENAI_INCENTIVE_CAP_SOL_ASTRA:"250000"},
+  {PPW_OPENAI_INCENTIVE_PRIVATE_SHARING_APPROVED:"NO"},{PPW_OPENAI_INCENTIVE_POSITIVE_BALANCE_VERIFIED:"NO"},
+  {PPW_OPENAI_INCENTIVE_VERIFIED_UNTIL:"2025-01-01"},{VERCEL_GIT_COMMIT_REF:"branch"},
+  {OPENAI_API_KEY:"isolated-fixture"}]){
+  assert.deepEqual(openAiIncentiveRoute({...env,...override},"fixture","RESULTS"),{selected:true});
+ }
+ assert.deepEqual(openAiIncentiveRoute(env,"other","RESULTS"),{selected:true});
+ assert.deepEqual(openAiIncentiveRoute(env,"fixture","MEDIA"),{selected:false});
+ const request=buildIncentiveEditorialRequest(sol,{...incentiveBody,tools:[{}],temperature:1,store:true});
+ assert.equal(request?.model,"gpt-6.1-sol");
+ assert.equal(request?.store,false);
+ assert.doesNotMatch(JSON.stringify(request),/tools|temperature/);
+});
+
+test("Incentive allowance is atomic by UTC group, includes reasoning and retains unknown usage",{
+ skip:!url?"Disposable PostgreSQL not configured":false
+},async()=>{
+ const db=postgresPool(url!,5);
+ const clear=()=>withSqlClient(db.pool,sql=>sql.query("DELETE FROM ppw_openai_incentive_daily_usage",[]));
+ const totals=()=>withSqlClient(db.pool,sql=>sql.query<{model_group:string;total_tokens:string}>(`
+  SELECT model_group,total_tokens::text FROM ppw_openai_incentive_daily_usage
+  WHERE usage_day=timezone('UTC',clock_timestamp())::date ORDER BY model_group`,[]));
+ try{
+  await clear();
+  await withSqlClient(db.pool,sql=>sql.query(`
+   INSERT INTO ppw_openai_incentive_daily_usage VALUES(timezone('UTC',clock_timestamp())::date-1,'SOL_ASTRA',200000)`,[]));
+  let started=0;
+  let start!:()=>void,finish!:()=>void;
+  const inFlight=new Promise<void>(resolve=>{start=resolve;});
+  const update=new Promise<void>(resolve=>{finish=resolve;});
+  const body=incentiveBody;
+  const base={pool:db.pool,body,signal:new AbortController().signal,fence:async()=>true};
+  const waiting=requestOpenAiIncentiveEditorial({...base,config:sol,transport:async(_url,init)=>{
+   started++;
+   const sent=JSON.parse(String(init?.body));
+   assert.equal(sent.model,"gpt-6.1-sol");assert.equal(sent.store,false);
+   start();await update;
+   return new Response(JSON.stringify({usage:{prompt_tokens:250,completion_tokens:140,total_tokens:390,
+    completion_tokens_details:{reasoning_tokens:120}}}));
+  }});
+  await inFlight;
+  try{
+   const blocked=await requestOpenAiIncentiveEditorial({...base,config:{...sol,...openAiIncentiveModel("DIALOGUE")},
+    transport:async()=>{started++;return new Response(null);}});
+   assert.equal(blocked.status,429);
+   assert.equal(blocked.headers.get("x-ppw-budget-exhausted"),"true");
+   const media=await requestOpenAiIncentiveEditorial({...base,config:{...sol,...openAiIncentiveModel("MEDIA")},
+    transport:async()=>new Response(null,{status:502})});
+   assert.equal(media.status,502);
+  }finally{finish();}
+  assert.equal((await waiting).status,200);
+  const after=await totals();
+  assert.equal(started,1);assert.deepEqual(after[0],{model_group:"SOL_ASTRA",total_tokens:"390"});
+  assert.ok(Number(after[1]?.total_tokens)>5000);
+  let fences=0;
+  await assert.rejects(requestOpenAiIncentiveEditorial({...base,config:sol,fence:async()=>++fences===1,
+   transport:async()=>{throw Error("lost fence dispatched");}}),/claim expired or was superseded/);
+  assert.deepEqual(await totals(),after);
+  await assert.rejects(requestOpenAiIncentiveEditorial({...base,config:sol,
+   transport:async()=>{throw new DOMException("Timed out","TimeoutError");}}),{name:"TimeoutError"});
+  assert.ok(Number((await totals())[0]?.total_tokens)>5000);
+ }finally{await clear().finally(()=>db.close());}
+});
+
+test("Weekly correspondence enriches the controller's recorded decision once in World Updating without leaking rival history or early disclosure",{
+ skip:!url?"Disposable PostgreSQL not configured":false
+},async()=>{
+ const {randomUUID}=await import("node:crypto");
+ const {createWorld,addPromotion}=await import("../src/db/world-operations.js");
+ const {withWorldTransaction}=await import("../src/db/transaction.js");
+ const {startWorldUpdating,processWorldUpdate}=await import("../src/db/world-updating.js");
+ const {readPortablePersonaWorkspace}=await import("../src/db/portable-persona-workspace.js");
+ const {decideBackstageRequest}=await import("../src/db/backstage-conversations.js");
+ const db=postgresPool(url!,5),suffix=randomUUID();
+ const worldId="dialogue-"+suffix,promotionId="home-"+suffix,playerId="owner-"+suffix,
+  rivalId="rival-"+suffix,rivalPlayer="rival-owner-"+suffix,personId="finch-"+suffix;
+ const conversationId="private-conversation-"+suffix;
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:worldId,name:"Dialogue fixture",seed:41,rulesetVersion:"test"});
+   await addPromotion(tx,worldId,{id:promotionId,name:"Home Wrestling",tier:"LOCAL"});
+   await addPromotion(tx,worldId,{id:rivalId,name:"Rival Wrestling",tier:"LOCAL"});
+   await tx.query("INSERT INTO ppw_players(player_id) VALUES($1),($2)",[playerId,rivalPlayer]);
+   await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE'),($1,$3,'ACTIVE')",[worldId,playerId,rivalPlayer]);
+   await tx.query("INSERT INTO ppw_promotion_controls(world_id,player_id,promotion_id) VALUES($1,$3,$2),($1,$4,$5)",[worldId,promotionId,playerId,rivalPlayer,rivalId]);
+   await tx.query("UPDATE ppw_worlds SET week=2 WHERE world_id=$1",[worldId]);
+   await tx.query("INSERT INTO ppw_people(world_id,person_id,name,morale,momentum) VALUES($1,$2,'Leo Finch',49,50)",[worldId,personId]);
+   await tx.query("INSERT INTO ppw_contracts(world_id,contract_id,person_id,promotion_id,family,status,remaining_dates,expires_week_index) VALUES($1,$2,$3,$4,'LIMITED_NON_EXCLUSIVE','SIGNED',4,52),($1,$5,$3,$6,'LIMITED_NON_EXCLUSIVE','SIGNED',4,52)",
+    [worldId,"home-contract-"+suffix,personId,promotionId,"rival-contract-"+suffix,rivalId]);
+   await tx.query(`INSERT INTO ppw_backstage_requests(world_id,request_id,promotion_id,person_id,kind,created_week_index,
+     responded_week_index,settled_week_index,decision,due_week_index,status,personality_voice)
+    VALUES($1,$2,$3,$4,'CREATIVE',1,NULL,NULL,NULL,NULL,'PENDING',true),
+     ($1,$5,$3,$4,'MORALE',0,0,0,'PROMISE_APPEARANCE',0,'BROKEN',true),
+     ($1,$6,$7,$4,'LOSS_STREAK',0,0,NULL,'TALK',NULL,'ANSWERED',true)`,
+    [worldId,conversationId,promotionId,personId,"own-prior-"+suffix,"rival-previous-"+suffix,rivalId]);
+   await tx.query("INSERT INTO ppw_backstage_promotion_trust(world_id,promotion_id,person_id,trust) VALUES($1,$2,$3,39)",[worldId,promotionId,personId]);
+  });
+  // Week 2 decision saves authoritatively with zero synchronous AI dispatch.
+  const decision=await decideBackstageRequest(db.pool,{worldId,promotionId,playerId,conversationId,
+   requestId:"decision-"+suffix,expectedRevision:0,decision:"TALK"});
+  assert.equal(decision.status,"APPLIED");
+  // Simulate Week 2 rollover into World Updating (clock moves to Week 3).
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query("UPDATE ppw_worlds SET year=1,week=3,phase='OPEN' WHERE world_id=$1",[worldId]);
+   await startWorldUpdating(tx,{worldId,year:1,week:2});
+  });
+  let calls=0;
+  const generatedReply="I want to see intent turn into action at Home Wrestling, rather than be left waiting again.";
+  const transport:typeof fetch=async(_url,init)=>{
+   calls++;
+   const payload=JSON.parse(String(init?.body));
+   const context=JSON.parse(payload.messages[1].content);
+   assert.equal(context.length,1);
+   assert.equal(context[0].decision,"TALK");
+   assert.equal(context[0].wrestler.trust,39);assert.equal(context[0].wrestler.morale,49);
+   assert.deepEqual(context[0].promotionHistory,[{kind:"MORALE",decision:"PROMISE_APPEARANCE",status:"BROKEN",created_week_index:0,request_id:"own-prior-"+suffix}].map(({kind,decision:d,status})=>({kind,decision:d,status})));
+   assert.doesNotMatch(JSON.stringify(payload),/LOSS_STREAK|private-conversation|rival-owner|home-contract|Rival Wrestling/);
+   return new Response(JSON.stringify({choices:[{finish_reason:"stop",message:{content:JSON.stringify({[context[0].key]:generatedReply})}}],
+    usage:{prompt_tokens:500,completion_tokens:50,total_tokens:550}}));
+  };
+  const route={...sol,...openAiIncentiveModel("DIALOGUE")};
+  const updateScope={worldId,year:1,week:2};
+  const deps={dialogueComplex:{selected:true,config:route},transport};
+  // Concurrent World Updating calls dispatch at most once.
+  const [a,b]=await Promise.all([
+   processWorldUpdate(db.pool,updateScope,deps),
+   processWorldUpdate(db.pool,updateScope,deps)
+  ]);
+  assert.equal(calls,1);
+  assert.ok([a,b].some(r=>r?.steps.some(s=>s.action==="PREPARE_WRESTLER_CORRESPONDENCE")));
+  // While still in UPDATING (before PUBLIC publication), Week 3 reply is NOT disclosed early.
+  const midUpdate=await readPortablePersonaWorkspace(db.pool,{worldId,promotionId,playerId,personId});
+  assert.equal(midUpdate.conversations.find(item=>item.conversationId===conversationId)?.editorialReply,undefined);
+  // Complete World Updating -> publishes Week 3 consistently.
+  assert.equal((await processWorldUpdate(db.pool,updateScope,deps))?.status,"PUBLISHED");
+  const own=await readPortablePersonaWorkspace(db.pool,{worldId,promotionId,playerId,personId});
+  const rival=await readPortablePersonaWorkspace(db.pool,{worldId,promotionId:rivalId,playerId:rivalPlayer,personId});
+  const reply=own.conversations.find(item=>item.conversationId===conversationId);
+  assert.equal(reply?.editorialReply,generatedReply);
+  assert.equal(reply?.editorialReplyWeekIndex,2);
+  assert.equal(reply?.editorialTone,undefined);
+  assert.equal(reply?.status,"ANSWERED");
+  assert.equal(reply?.dueWeekIndex,null);
+  assert.ok(rival.conversations.every(item=>item.editorialTone===undefined&&item.editorialReply===undefined));
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const table of ["ppw_world_update_dialogue_jobs","ppw_world_update_jobs","ppw_world_update_runs",
+    "ppw_backstage_promotion_trust","ppw_backstage_requests","ppw_command_receipts",
+    "ppw_ledger_events","ppw_contracts","ppw_people","ppw_promotion_controls","ppw_memberships","ppw_promotions"])
+    await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[worldId]);
+   await tx.query("DELETE FROM ppw_players WHERE player_id IN ($1,$2)",[playerId,rivalPlayer]);
+   await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[worldId]);
+   await tx.query("DELETE FROM ppw_openai_incentive_daily_usage",[]);
+  }).finally(()=>db.close());
+ }
+});

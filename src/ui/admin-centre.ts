@@ -4,6 +4,8 @@ import {confirmAction} from "./confirm-action.js";
 import {controlBar,controlHero} from "./control-v22.js";
 import type {RingsideSettings} from "../domain/ringside-settings.js";
 import {estimateTerraStandardUsd} from "../domain/paid-editorial-cost.js";
+import {liveEditorialLabel,type LiveEditorialDiagnostic} from "../domain/live-editorial-diagnostics.js";
+import {GEMINI_EDITORIAL_MODEL,estimateGeminiStandardUsd} from "../domain/gemini-editorial-policy.js";
 import {isAssistedTerra,type TerraEditorialDiagnostics} from "../domain/terra-editorial-diagnostics.js";
 import {TERRA_PREVIEW_TIMEOUT_MS,TERRA_DAILY_PREVIEW_ATTEMPTS,TERRA_DAILY_TOKEN_BUDGET}
  from "../domain/paid-editorial-policy.js";
@@ -20,9 +22,11 @@ type AdminData={plan:ActionPlan;settings:RingsideSettings;pilot:LegendPilot|null
  testKp?:{balance:number;granted:boolean;target:number};
  aiUsage?:{call_count:number;reserved_tokens:number;reported_input_tokens:string;
   reported_output_tokens:string;completed_calls:number;failed_calls:number}|null;
+ geminiAllowance?:{capMicrousd:number;usage:{spent_microusd:string;reserved_microusd:string;
+  call_count:number;failed_calls:number;uncertain_calls:number}|null}|null;
  groqConfigured:boolean;openAiPreviewEnabled?:boolean;shows:{show_id:string;show_name:string|null;year:number;week:number;
  editorial_state?:"READY"|"FAILED"|"PENDING"|null;editorial_attempts?:number|null;
- editorial_retryable?:boolean}[]};
+ editorial_retryable?:boolean;editorial_model?:string|null;editorial_job_state?:string|null;editorial_diagnostics?:LiveEditorialDiagnostic[]}[]};
 type LabRun={run_id:string;show_id:string;show_name:string;
  provider:"GROQ"|"OPENAI";model:string;duration_ms:number;provider_calls:number;
  input_tokens:number|null;output_tokens:number|null;
@@ -66,8 +70,8 @@ type LabData={usage:LabDay[];runs:LabRun[];scores:{
  paid?:{month:string;spent:string;reserved:string;calls:number}|null};
 type Recap={showHeadline:string;opening:string;closing:string;
  slots:{slotId:string;headline:string;recap:string}[]};
-type PromptInspection={promptVersion:string;provider:"GROQ";model:string;
- temperature:number;reasoning_effort:string;reasoning_format?:string;max_completion_tokens:number;
+type PromptInspection={promptVersion:string;provider:"GROQ"|"TERRA"|"GEMINI"|"SOL";model:string;
+ temperature?:number;wireRequest?:unknown;reasoning_effort:string;reasoning_format?:string;max_completion_tokens:number;
  response_format:unknown;messages:{role:string;content:string}[];
  facts:unknown;callMade:false;historyScope:string};
 type GenerationTrace={attempts:Array<{attempt:number;status:string;reason?:string;
@@ -82,18 +86,15 @@ function textDisclosure(title:string,body:string){
  content.setAttribute("aria-label",title);details.append(content);return details;
 }
 function renderPromptInspection(root:HTMLElement,inspection:PromptInspection){
- const request={model:inspection.model,temperature:inspection.temperature,
+ const request=inspection.wireRequest??{model:inspection.model,temperature:inspection.temperature,
   reasoning_effort:inspection.reasoning_effort,
   ...(inspection.reasoning_format?{reasoning_format:inspection.reasoning_format}:{}),
   max_completion_tokens:inspection.max_completion_tokens,
   response_format:inspection.response_format,messages:inspection.messages};
- root.replaceChildren(el("h3","","Groq Prompt Inspector"),
-  el("p","ppw-admin-small",inspection.promptVersion+" · "+inspection.model+
-   " · creativity "+inspection.temperature+" · reasoning "+inspection.reasoning_effort+
-   " · max "+inspection.max_completion_tokens+" output tokens"),
-  el("p","ppw-admin-small","Read-only first-attempt request. No provider call, usage charge or World change. "+
-   "A rejected response may receive a second prompt with an additional correction."),
-  textDisclosure("System instructions — Groq's role and writing rules",inspection.messages[0]?.content??""),
+ root.replaceChildren(el("h3","",inspection.provider==="GROQ"?"Groq Prompt Inspector":"Prompt Inspector"),
+  el("p","ppw-admin-small",inspection.promptVersion+" · "+inspection.model),
+  el("p","ppw-admin-small","First-attempt request for offline inspection."),
+  textDisclosure("System instructions",inspection.messages[0]?.content??""),
   textDisclosure("User instructions — full factual match briefing",inspection.messages[1]?.content??""),
   textDisclosure("Verified match records as structured data",JSON.stringify(inspection.facts,null,2)),
   textDisclosure("Complete request payload (excluding secret API key)",JSON.stringify(request,null,2)));
@@ -306,8 +307,10 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
    for(const run of weeklyRuns){
     const row=el("article","ppw-lab-period");
     row.append(el("strong","","Y"+run.year+" W"+run.week+" · "+run.state+" / "+run.diagnostic),
-     el("span","",run.provider_calls+" request(s) · "+run.estimated_tokens.toLocaleString("en-GB")+" estimated token ceiling · "+
-      (run.input_tokens+run.output_tokens).toLocaleString("en-GB")+" reported tokens"),
+     el("span","",(run.diagnostic==="INTERRUPTED"?"Request count unknown":run.provider_calls+" request(s)")+
+      " · "+run.estimated_tokens.toLocaleString("en-GB")+" estimated token ceiling · "+
+      (run.diagnostic==="INTERRUPTED"||run.diagnostic.includes("USAGE_UNKNOWN")?"Usage unreported":
+       (run.input_tokens+run.output_tokens).toLocaleString("en-GB")+" reported tokens")),
      el("span","",run.accepted_stories+" covered stories · "+run.fan_threads+" fan threads · "+
       run.editorials+" opinion pieces · "+run.wrestler_posts+" wrestler posts"));
     if(run.inspection){
@@ -643,14 +646,17 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
       !data.providers?.groq:!data.providers?.openai);
     }
    };
-   const inspectFixture=el("button","ppw-admin-secondary","Inspect test prompt · no Groq call") as HTMLButtonElement;
+   const fixtureProvider=selectControl([
+    ["GROQ","Groq"],["TERRA","GPT‑6.1 Terra"],["GEMINI","Gemini Flash-Lite"],["SOL","GPT‑6.1 Sol"]
+   ],"GROQ");
+   const inspectFixture=el("button","ppw-admin-secondary","Inspect test prompt · offline") as HTMLButtonElement;
    inspectFixture.type="button";inspectFixture.disabled=!scenarios.length;
    const fixtureInspection=el("section","ppw-admin-preview");fixtureInspection.hidden=true;
    inspectFixture.onclick=async()=>{
     inspectFixture.disabled=true;
     try{
      const response=await request("/api/admin-preview","POST",ctx.csrfToken,{
-      action:"INSPECT_PROMPT",benchmarkId:scenarioPick.value,
+      action:"INSPECT_PROMPT",benchmarkId:scenarioPick.value,fixtureProvider:fixtureProvider.value,
       settings:{model:benchmarkModel.value,voice:"MARTY",detail:"BALANCED",
        reasoning:benchmarkReasoningChoice,creativity:benchmarkEnergyChoice,additionalGuidance:""}
      }) as {inspection:PromptInspection};
@@ -660,6 +666,27 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
      e instanceof Error?e.message:"Could not inspect this benchmark",true);}
     finally{inspectFixture.disabled=false;}
    };
+   const fixtureComparison=el("section","ppw-admin-preview");
+   const draft=el("textarea","ppw-admin-input") as HTMLTextAreaElement;
+   draft.rows=7;draft.maxLength=20000;draft.spellcheck=false;
+   const compareFixture=el("button","ppw-admin-secondary","Validate pasted fixture response") as HTMLButtonElement;
+   compareFixture.type="button";compareFixture.disabled=!scenarios.length;
+   const comparison=el("div","ppw-admin-preview");
+   comparison.setAttribute("aria-live","polite");
+   compareFixture.onclick=async()=>{
+    compareFixture.disabled=true;
+    try{
+     const result=await request("/api/admin-preview?offlineFixture=1","POST",ctx.csrfToken,{
+      action:"EVALUATE_FIXTURE_DRAFT",benchmarkId:scenarioPick.value,provider:fixtureProvider.value,draft:draft.value
+     }) as {rawAccepted:boolean;review:Recap|null;diagnostics:TerraEditorialDiagnostics|null};
+     comparison.replaceChildren(el("p","ppw-admin-small",
+      result.rawAccepted?"Original draft passed the validator.":result.review?"The editorial desk recovered the draft.":"The validator rejected the draft."));
+     if(result.review)comparison.append(textDisclosure("Validated fixture article",JSON.stringify(result.review,null,2)));
+     if(result.diagnostics)comparison.append(textDisclosure("Editorial changes",JSON.stringify(result.diagnostics,null,2)));
+    }catch(e){message(comparison,e instanceof Error?e.message:"Fixture validation failed",true);}
+    finally{compareFixture.disabled=false;}
+   };
+   fixtureComparison.append(inputField("Synthetic fixture response",draft),compareFixture,comparison);
    if(!data.providers?.openai)benchmark.append(el("p","ppw-admin-small",
     "Terra paid comparisons are locked. The operator must configure OPENAI_API_KEY "+
     "and PPW_ALLOW_PAID_AI_PREVIEW=YES in Vercel first. No API key is entered in PPW."));
@@ -667,7 +694,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
     inputField("Benchmark provider",benchmarkProvider),
     inputField("Groq model",benchmarkModel),inputField("Reasoning effort",benchmarkReasoning),
     el("p","ppw-admin-small","Writing energy · choose one before running (does not contact Groq)"),
-    energy,inspectFixture,fixtureInspection,runBenchmark,benchmarkStatus);
+    energy,inputField("Offline provider",fixtureProvider),inspectFixture,fixtureInspection,fixtureComparison,runBenchmark,benchmarkStatus);
    if(lastBenchmarkTrace&&lastBenchmarkReview)
     renderGenerationTrace(benchmark,lastBenchmarkTrace,lastBenchmarkReview);
    const reportButton=el("button","ppw-admin-secondary","Copy AI test report") as HTMLButtonElement;
@@ -951,6 +978,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
      }
      message(info,result.editorial?.state==="FALLBACK"?"Certified results kept. Continuing with the remaining editorial.":
       result.editorial?.state==="RECOVERED"?"Saved show editorial recovered. Continuing with the remaining editorial.":
+      result.steps.some(step=>step.action==="PREPARE_WRESTLER_CORRESPONDENCE")?"World Updating… preparing wrestler correspondence.":
       result.steps.some(step=>["PUBLISH_WEEK","PREPARE_SHOW_ARTICLE"].includes(step.action))?"World Updating… preparing show results and public news.":`Advancing Week ${p.week}… processing World shows (batch ${batch+1}).`);
      if(batch===23)message(info,"The safe batch limit was reached; press Advance Week again to resume.",true);
     }
@@ -1079,6 +1107,12 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
    (Number(usage.reported_input_tokens)+Number(usage.reported_output_tokens))
     .toLocaleString("en-GB")+" reported tokens · "+usage.failed_calls+" failures":
    "Groq today · no requests recorded. Shared daily limit: 40 calls / 160,000 estimated tokens."));
+  const gemini=data.geminiAllowance;
+  studio.append(el("p","ppw-admin-small",gemini?
+   "Gemini this month · $"+((Number(gemini.usage?.spent_microusd??0)+Number(gemini.usage?.reserved_microusd??0))/1e6).toFixed(2)+
+   " / $"+(gemini.capMicrousd/1e6).toFixed(2)+" conservative PPW allowance · "+(gemini.usage?.call_count??0)+
+   " requests · "+(gemini.usage?.failed_calls??0)+" failures · "+(gemini.usage?.uncertain_calls??0)+
+   " unknown-usage calls. Not a Google billing balance.":"Gemini editorial is off; no requests will be made."));
   const form=document.createElement("form");form.className="ppw-admin-form";
   const model=selectControl([["openai/gpt-oss-120b","GPT-OSS 120B · more capable"],["openai/gpt-oss-20b","GPT-OSS 20B · faster"]],config.model);
   const voice=selectControl([["MARTY","Marty Vale · veteran columnist"],["SPORTS","Traditional sports journalism"],["SATIRE","Sharper wrestling satire"]],config.voice);
@@ -1194,6 +1228,34 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
     e instanceof Error?e.message:"Could not inspect this show",true);}
    finally{inspectBtn.disabled=!data.shows.length;}
   };
+  const diagnostic=el("section","ppw-admin-preview");
+  const renderLiveDiagnostic=()=>{
+   const entry=data.shows.find(x=>x.show_id===latest.value);
+   diagnostic.replaceChildren(el("h4","","Live editorial history"));
+   if(!entry){diagnostic.hidden=true;return;}
+   diagnostic.hidden=false;
+   const attempts=entry.editorial_diagnostics??[];
+   if(!attempts.length){
+    diagnostic.append(el("p","ppw-admin-small",entry.editorial_state==="FAILED"?
+     "The AI report failed. No failure reason was retained for this older attempt.":
+     entry.editorial_state==="READY"?"AI report published before detailed diagnostics were available.":
+     entry.editorial_state==="PENDING"?"Report pending; no settled attempt recorded.":
+     entry.editorial_job_state==="FALLBACK"?"The certified fallback was published without a recorded AI attempt. The cause is unknown.":"No editorial attempt recorded."));
+    return;
+   }
+   for(const attempt of [...attempts].reverse()){
+    const cost=attempt.model==="gpt-6.1-terra"?
+     estimateTerraStandardUsd(attempt.inputTokens,attempt.outputTokens):attempt.model===GEMINI_EDITORIAL_MODEL?
+     estimateGeminiStandardUsd(attempt.inputTokens,attempt.outputTokens):null;
+    diagnostic.append(el("strong","",(attempt.reason==="INTERRUPTED"?"Claimed model: ":"")+attempt.model+" · "+liveEditorialLabel(attempt)),
+     el("p","ppw-admin-small",(attempt.providerCalls===null?"Provider requests unknown":attempt.providerCalls+" provider request(s)")+" · "+
+      (attempt.elapsedMs===null?"Elapsed time unknown":(attempt.elapsedMs/1000).toFixed(1)+"s")+" · "+
+      (attempt.inputTokens===null||attempt.outputTokens===null?"Usage unknown":
+       (attempt.inputTokens+attempt.outputTokens).toLocaleString("en-GB")+" tokens")+
+      (cost===null?"":" · estimated $"+cost.toFixed(4)+" (not invoice)")));
+   }
+  };
+  latest.addEventListener("change",renderLiveDiagnostic);renderLiveDiagnostic();
   const recover=el("button","ppw-admin-secondary","Retry failed AI report") as HTMLButtonElement;
   recover.type="button";
   const toggleRetry=()=>{
@@ -1220,7 +1282,7 @@ export async function mountAdminCentre(root:HTMLElement,ctx:Context){
   };
   studio.append(form,el("p","ppw-admin-small",
    "A saved review keeps its original text. New settings cannot change winners, title changes, injuries or scripted angles."),
-   inputField("Try against a completed show",latest),
+   inputField("Try against a completed show",latest),diagnostic,
    inputField("Preview provider",provider),paidNotice,
    inspectBtn,inspector,previewBtn,recover,aiStatus,preview);
  }

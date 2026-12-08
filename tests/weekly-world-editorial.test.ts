@@ -323,3 +323,38 @@ test("MPR5 scoped post-show updates disclosure isolates world, player and publis
  }
 });
 
+
+test("public edition ignores private-only inputs and rejects false capacity, teams and speaker IDs",()=>{
+ const story:WeeklyStory={...official,id:"match:public:main",sourceKind:"MATCH",
+  title:"Reed stands out for Crown Wrestling",
+  summary:"Hana Reed beat Eva Vale in front of 18,200 people. The crowd gave the finish a roar."};
+ const award={year:1,week:30,kind:"MATCH" as const,promotionId:"a",showId:"public",
+  slotId:"main",personIds:["reed"],peopleNames:["Hana Reed"]};
+ const canary={...story,id:"private:hidden",title:"PRIVATE CONTRACT CANARY",certainty:"SPECULATION" as const};
+ const publicAnchors=weeklyEditorialAnchors([story],[award]);
+ const mixed=weeklyEditorialAnchors([story,canary],[award],[
+  {year:1,week:31,promotionId:"a",title:"PRIVATE FUTURE REED PLANS"}]);
+ assert.deepEqual(weeklyEditorialMessages(mixed),weeklyEditorialMessages(publicAnchors));
+ assert.deepEqual(weeklyEditorialAnchors([canary]),[]);
+ const candidate={s0:{headline:"Crown Wrestling fills its 18,200 capacity",
+  commentary:"Crown Wrestling made Hana Reed's result feel like something worth talking about.",
+  fan1:"Crown Wrestling had 18 fans in the building.",
+  fan2:"Hana Reed and Eva Vale formed a tag team yesterday.",
+  wrestler:{personId:"vale",text:"I think wrestling like this gives people a reason to care."}}};
+ const {copy,issues}=validateWeeklyEditorialDetailed(publicAnchors,candidate);
+ assert.equal(Object.keys(copy[story.id]??{}).join(","),"commentary");
+ assert.equal(issues.NUMBER,1);
+ assert.equal(issues.UNVERIFIED_CLAIM,2);
+});
+
+
+test("Hot Tag accepts informal fan opinions and requests, not invented next events",()=>{
+ const anchors=weeklyEditorialAnchors([official]);
+ const accepted=validateWeeklyEditorialDetailed(anchors,{s0:{fan1:"Crown Wrestling won't win me back without better stories.",fan2:"I'd love a rematch on Crown Wrestling.",fan3:"Crown Wrestling won me over with that presentation.",fan4:"Give us a rematch, Crown Wrestling."}});
+ assert.equal(accepted.copy[official.id]?.fans?.[0],"Crown Wrestling won't win me back without better stories.");
+ assert.equal(accepted.copy[official.id]?.fans?.[1],"I'd love a rematch on Crown Wrestling.");
+ assert.equal(accepted.copy[official.id]?.fans?.[3],"Crown Wrestling won me over with that presentation.");
+ assert.equal(accepted.copy[official.id]?.fans?.[4],"Give us a rematch, Crown Wrestling.");
+ const rejected=validateWeeklyEditorialDetailed(anchors,{s0:{fan1:"Crown Wrestling booked a rematch yesterday.",fan2:"Crown Wrestling won the championship last night."}});
+ assert.equal(rejected.copy[official.id],undefined);
+});

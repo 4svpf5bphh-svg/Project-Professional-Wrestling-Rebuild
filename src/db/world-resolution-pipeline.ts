@@ -44,11 +44,17 @@ export async function inspectWorldResolutionReadiness(
      count(j.show_id) FILTER(WHERE j.state IN ('READY','FALLBACK'))::integer AS completed,
      count(j.show_id) FILTER(WHERE j.state='FALLBACK')::integer AS fallbacks,
      CASE WHEN bool_or((j.state='PROCESSING' AND coalesce(j.claim_until>clock_timestamp(),false))
-       OR (r.public_state='PROCESSING' AND coalesce(r.public_claim_until>clock_timestamp(),false))) THEN 'PROCESSING'
-      WHEN bool_or(j.state='PROCESSING' OR r.public_state='PROCESSING') THEN 'RECOVERY_AVAILABLE'
+       OR (r.public_state='PROCESSING' AND coalesce(r.public_claim_until>clock_timestamp(),false)))
+       OR EXISTS(SELECT 1 FROM ppw_world_update_dialogue_jobs d
+        WHERE d.world_id=r.world_id AND d.year=r.year AND d.week=r.week
+         AND d.state='PROCESSING' AND coalesce(d.claim_until>clock_timestamp(),false)) THEN 'PROCESSING'
+      WHEN bool_or(j.state='PROCESSING' OR r.public_state='PROCESSING')
+       OR EXISTS(SELECT 1 FROM ppw_world_update_dialogue_jobs d
+        WHERE d.world_id=r.world_id AND d.year=r.year AND d.week=r.week AND d.state='PROCESSING') THEN 'RECOVERY_AVAILABLE'
       ELSE 'WAITING' END AS state
     FROM ppw_world_update_runs r LEFT JOIN ppw_world_update_jobs j USING(world_id,year,week)
-    WHERE r.world_id=$1 AND r.state='ACTIVE'`,[worldId]);
+    WHERE r.world_id=$1 AND r.state='ACTIVE'
+    GROUP BY r.world_id,r.year,r.week`,[worldId]);
    return {year,week,phase,showEconomicsEnabled:w[0]!.show_economics_enabled===true,
     active:0,submitted:0,regularSubmitted:0,cleared:null,certified:null,legacyResolved:0,detailedResolved:0,
     blockers:[],editorialProgress:rows[0]!};

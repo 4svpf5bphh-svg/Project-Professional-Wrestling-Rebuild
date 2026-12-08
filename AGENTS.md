@@ -1,7 +1,7 @@
 # PPW development
 Preserve the released game, original wrestling mechanics and creative authority, multiplayer fairness and measured Neon economy. Reuse existing working code. Deliver complete playable features, not isolated scaffolding.
 
-Active roadmap: docs/development/ROAD-TO-MULTIPLAYER.md; MPR5 active checklist docs/development/MPR5-LIVING-WORLD.md (Issue #180). Start with CODEX-START.md and CURRENT.md; read latest DEVELOPMENT-LOG. Read relevant skills only.
+Active roadmap: docs/development/ROAD-TO-MULTIPLAYER.md; MPR5B active checklist docs/development/MPR5B-LIVING-INTELLIGENCE.md (Issue #182). Start with CODEX-START.md and CURRENT.md; read latest DEVELOPMENT-LOG. Read relevant skills only.
 
 - Use `node scripts/ppw.mjs help` for existing verification commands. Prefer targeted tests first and the existing hosted verification once per integrated candidate. Store verbose output outside the model context; inspect failures and concise summaries.
 - Default to a single agent. Split work only when independent changes justify the added context. Continue through routine failures; preserve scoped, tested checkpoints on the development branch.
@@ -16,6 +16,6 @@ Active roadmap: docs/development/ROAD-TO-MULTIPLAYER.md; MPR5 active checklist d
 
 - Both managers ready must not trigger World advancement. Manual Control Room advance is operator/testing only; preserve scheduled World Lock architecture with cron disabled until separately authorised. Introduce LW2 features before coordinated LW3 calibration; use one reusable baseline and targeted checks, no repeated full balance matrices or independent reviews per slice. Assignment A2 spans both phases; do not stop at the LW2/LW3 boundary.
 
-- MPR1–4 released. Active assignment MPR5 only on multiplayer-readiness/mpr5-living-world. MPR6 requires separate owner direction.
+- MPR1–5 released; MPR5 at c875d43d83bc03f2e8f21b869aebe8d73613c51b. Active assignment MPR5B only on multiplayer-readiness/mpr5b-living-intelligence. MPR6 requires separate owner direction.
 
 - Optional exploration efficiency: prefer narrowly scoped native searches. If an approved RTK installation is already available in a credential-free environment, use explicit commands only for verbose read-only exploration; see docs/development/RTK-TRIAL.md. Never install automatically, enable rewriting/hooks/proxies, or substitute RTK for exact evidence or PPW verification. Continue natively if unavailable.

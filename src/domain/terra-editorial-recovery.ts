@@ -88,7 +88,7 @@ const reasonFor=(reason:string):TerraEditReason=>
  /metadata|terminology|numerical score/.test(reason)?"INTERNAL_LABEL":
  /shape|slot facts/.test(reason)?"MISSING_OR_INVALID_TEXT":"FACTUAL_CONTRADICTION";
 
-export function finalizeTerraEditorial(input:RingsideCopy,show:CompletedShowView):
+export function finalizeTerraEditorial(input:RingsideCopy,show:CompletedShowView,creative=false):
  {review:RingsideCopy;diagnostics:TerraEditorialDiagnostics}{
  if(!input||!Array.isArray(input.slots)||input.slots.length!==show.entries.length||
   input.slots.some((s,i)=>s?.slotId!==show.entries[i]?.slotId))
@@ -138,12 +138,12 @@ export function finalizeTerraEditorial(input:RingsideCopy,show:CompletedShowView
   }
   // Polish narrow mechanical echoes in otherwise valid copy, never change
   // the winner or how the fall was awarded. Revalidate below.
-  if(show.entries[i]?.type==="MATCH"){
+  if(!creative&&show.entries[i]?.type==="MATCH"){
    const polished=s.recap.replace(/\b(?:a|the) separate (?:legal )?cover\b/gi,"a cover")
     .replace(/\bsecured a legal cover\b/gi,"made the cover");
    if(polished!==s.recap){s.recap=polished;mark(i,"INTERNAL_LABEL");}
   }
-  const deduped=removeVerbatimRecapEchoes(s.recap);
+  const deduped=creative?s.recap:removeVerbatimRecapEchoes(s.recap);
   if(deduped!==s.recap){s.recap=deduped;mark(i,"REPEATED_SENTENCE");}
  }
  const scrubbed=scrubRingsidePrivateMetadata(working,show);
@@ -158,23 +158,8 @@ export function finalizeTerraEditorial(input:RingsideCopy,show:CompletedShowView
  }
  // Keep every hard fact gate; subjective style/length warnings do not
  // trigger another billable request. The Groq pipeline retains its own rules.
- const check=(copy:RingsideCopy,view=show)=>{
-  // The completed match receipt has no recorded kickout, near-fall or move beats.
-  const unrecorded=/\b(?:kicks? out|kicked out|kick[- ]?outs?|near[- ]falls?|(?:legal|hot|blind) tag (?:sparked|changed|started)|tagged (?:in|out))\b|\b(?:hit|hits|lands?|landed|delivered|connected with) (?:a |the )?(?:suplex|powerbomb|moonsault|ddt|clothesline|chokeslam|dropkick|brainbuster|piledriver)\b/i;
-  const moves=[...new Set(view.entries.flatMap(entry=>(entry.performerIdentities??[])
-   .flatMap(p=>[...p.signatureMoves,...p.finishingMoves])).filter(move=>move.length>=7))];
-  const knownAction=(prose:string)=>moves.some(move=>
-   new RegExp("\\b(?:hit|hits|landed|lands|nailed|delivered|used|executed|unleashed|connected with)\\b[^.!?]{0,55}"+
-    escaped(move)+"(?![\\p{L}\\p{N}])","iu").test(prose));
-  copy.slots.forEach((slot,i)=>{
-   if(view.entries[i]?.type==="MATCH"&&(unrecorded.test(slot.headline+" "+slot.recap)||
-    knownAction(slot.headline+" "+slot.recap)))
-    throw new RingsideSlotValidationError(i,"Terra reported an unrecorded match spot");
-  });
-  if(unrecorded.test(copy.showHeadline+" "+copy.opening+" "+copy.closing))
-   throw new Error("Terra reported an unrecorded match spot in the show summary");
-  return validateRingsideCopy(copy,view,{styleWarningOnly:true});
- };
+ const check=(copy:RingsideCopy,view=show)=>
+  validateRingsideCopy(copy,view,{styleWarningOnly:true,certifiedActionOnly:true,creative});
  let verified:RingsideCopy|null=null;
  for(let pass=0;pass<=maxFallback+2;pass++){
   try{verified=check(working);break;}
@@ -199,7 +184,7 @@ export function finalizeTerraEditorial(input:RingsideCopy,show:CompletedShowView
  if(!verified)throw new Error("Terra could not validate the complete repaired article");
  if(ringsideProseQualityFailure(verified))diagnostics.warnings.push("STOCK_PROSE");
  if(ringsideReaderQualityIssue(verified,show))diagnostics.warnings.push("UNDERWRITTEN_MATCH");
- const final=withOccasionalWrestlingHistory(verified,show);
+ const final=creative?verified:withOccasionalWrestlingHistory(verified,show);
  final.slots.forEach((slot,i)=>{
   if(!sameSlot(slot,verified!.slots[i]!))mark(i,"HISTORICAL_ASIDE");
  });

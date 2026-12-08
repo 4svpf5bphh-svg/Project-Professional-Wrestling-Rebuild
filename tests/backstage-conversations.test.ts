@@ -158,3 +158,16 @@ test("a veteran's mentoring pitch is a bounded career opportunity, not an instan
  assert.match(backstageManagerReply("EXPLORE_MENTORSHIP"),/together/);
  assert.match(backstageReply("EXPLORE_MENTORSHIP","ANSWERED"),/grow/);
 });
+
+test("shared private voices preserve requests, exact evidence, and promise semantics",()=>{
+ const taker={personId:"t",name:"Undertaker"},mjf={personId:"m",name:"MJF"};
+ const a=backstageMessage("CREATIVE",undefined,"saved",taker),b=backstageMessage("CREATIVE",undefined,"saved",mjf);
+ assert.match(a,/I don't need another speech/);assert.match(b,/worth my time/);
+ assert.match(a,/promo or angle/);assert.notEqual(a,b);
+ assert.match(backstageMessage("CONTRACT",undefined,"saved",taker),/agreement is almost up/);
+ const rivalry={partnerName:"Matt Riddle",verifiedSinglesShows:3};
+ assert.equal(backstageMessage("RIVALRY_PITCH",rivalry,"saved",taker),backstageMessage("RIVALRY_PITCH",rivalry,"saved"));
+ assert.match(backstageReply("PROMISE_SEGMENT","FULFILLED","CREATIVE",taker),/kept your word.*moment/i);
+ assert.match(backstageReply("PROMISE_APPEARANCE","BROKEN","MORALE",mjf),/booking promise and didn't deliver/);
+ assert.equal(backstageReply("PROMISE_TITLE_MATCH","PROMISED","TITLE_AMBITION",taker),backstageReply("PROMISE_TITLE_MATCH","PROMISED","TITLE_AMBITION"));
+});

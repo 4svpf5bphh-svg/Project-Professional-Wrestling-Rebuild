@@ -55,7 +55,7 @@ test("official stories describe events while dirt sheet claims remain explicitly
  assert.equal(new Set(out.map(x=>x.key)).size,out.length,
   "Official stories and speculation need distinct durable IDs");
  assert.ok(out.filter(x=>x.desk==="OFFICIAL").every(x=>x.certainty==="CONFIRMED"));
- assert.ok(rumour.some(x=>/not been established|has not been corroborated|no confrontation behind the curtain has been established|not been independently verified/i.test(x.summary)));
+ assert.ok(rumour.some(x=>/not been established|has not been corroborated|no confrontation behind the curtain has been established|not been independently verified|the desk's theory/i.test(x.summary)));
  assert.ok(out.some(x=>x.sourceKind==="MATCH"&&/Fight Night/.test(x.title)));
  assert.ok(out.every(x=>!/earns the replay/.test(x.title)));
  assert.ok(out.every(x=>!x.summary.includes("/100")),
@@ -157,11 +157,12 @@ test("one completely invented and explicitly unverified rumour complements a rea
  assert.equal(wild?.desk,"DIRT");
  assert.ok(wild?.title);
  assert.match(wild?.summary??"",
-  /not been independently verified|no independently verified|no verified backstage|no release request|no evidence|no booking refusal|no confrontation|no backstage incident|no one has established|no booking|no one independently/i);
+  /the desk's theory:.*(?:could|would|imagine|what if|fantasy)/i);
  assert.equal(stories.filter(x=>x.desk==="DIRT").length,2,
   "At most one result-anchored report and one explicitly disputed tabloid claim per World week");
  assert.ok(!JSON.stringify(stories).includes("NEVER LEAK"));
  assert.ok(!JSON.stringify(stories).includes("privatePromise"));
+ assert.doesNotMatch(wild?.summary??"",/according to|tipster|anonymous|insider|claims? to have/i);
  assert.deepEqual(composeWorldNews([b2,b1],angles.slice().reverse(),
   verified.slice().reverse(),[],names),stories,
   "Story selection and identity are independent of SQL row ordering");
@@ -288,4 +289,20 @@ test("offline News reports recorded action before the decision and keeps a draw 
  assert.match(result,/Bob got two\. Alice kicked out\. Alice won the match\./);
  assert.match(stalemate,/Drew got two\. Cara kicked out\. The time limit expired without a deciding fall\./);
  assert.doesNotMatch(stalemate,/\b(?:won|victory)\b|[“”]/);
+});
+
+test("speculative pitches never cast a refused or mentioned-only performer as a public appearance",()=>{
+ const seen=new Set<string>();
+ for(let week=1;week<=26;week++){
+  const broadcast=pub("variant-week-"+week,"human");
+  const aired={...angles[0]!,...broadcast,story_json:{actorIds:["a"],targetIds:["b"]}};
+  const refused={...angles[2]!,...broadcast,story_json:{actorIds:["c"],targetIds:["d"]}};
+  for(const pitch of composeWorldNews([], [aired,refused], [broadcast], [], names)
+   .filter(story=>story.key.startsWith("wild:"))){
+   seen.add(pitch.title);
+   assert.equal(pitch.certainty,"SPECULATION");
+   assert.doesNotMatch(pitch.title+" "+pitch.summary,/Bob|Cara|Drew|tipster|anonymous/i);
+  }
+ }
+ assert.ok(seen.size>=5);
 });

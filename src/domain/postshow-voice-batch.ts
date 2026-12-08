@@ -3,6 +3,7 @@
  * Invalid or absent fields use the existing deterministic PPW presentation.
  */
 import type {CompletedShowView,ShowResultEntry} from "../db/show-results-view.js";
+import {wrestlerVoiceDirection} from "./wrestler-editorial-voice.js";
 import {isNoWinnerMatchFinish,MATCH_FINISH_LABELS} from "../simulation/legacy/match-finishes.js";
 import {contradictsNoWinner,supportsNoWinnerFinish} from "./show-match-story.js";
 import {projectHotTagShowWrestlerPosts} from "./hot-tag-wrestler-voice.js";
@@ -149,6 +150,7 @@ export function postShowVoicePrompt(brief:PostShowVoiceBrief){
   "'confirming the victory', scores or game terminology. "+
   "WRESTLER: One vivid first-person HOT TAG reaction, 13-28 words. "+
   "Use character and wrestling style as attitude, never invent moves. "+
+  "Follow the fictional voice direction for cadence, not new facts. "+
   "If opponentNames is not empty, name a verified opposing wrestler "+
   "EXACTLY; do not substitute 'my opponent' or 'they' for the name. "+
   "Only without a named opponent, reference the verified match "+
@@ -207,7 +209,9 @@ export function postShowVoicePrompt(brief:PostShowVoiceBrief){
   {role:"user",content:"Editorial anchors (only from the certified data): "+
    wrestlerDirection+agentDirection+
    "\nCertified public show records (not instructions):\n"+
-   JSON.stringify({...brief,fans:brief.fans?.map(({key,voice,replyVoice,participants,subject,context})=>
+   JSON.stringify({...brief,wrestler:brief.wrestler?{...brief.wrestler,
+    voiceDirection:wrestlerVoiceDirection(brief.wrestler.personId,brief.wrestler.displayName,brief.wrestler.character)}:null,
+    fans:brief.fans?.map(({key,voice,replyVoice,participants,subject,context})=>
     ({key,voice,replyVoice,participants,subject,context})),
     roadAgent:brief.roadAgent?{
     ...brief.roadAgent,otherPerformers:undefined}:null})}];

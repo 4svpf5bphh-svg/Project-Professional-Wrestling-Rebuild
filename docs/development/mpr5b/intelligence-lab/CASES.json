@@ -1,0 +1,200 @@
+[
+  {
+    "id": "finisher-kickout",
+    "slots": {
+      "card_0": {
+        "type": "MATCH",
+        "participants": [
+          [
+            "Kenny Omega"
+          ],
+          [
+            "MJF"
+          ]
+        ],
+        "winner": [
+          "Kenny Omega"
+        ],
+        "format": "SINGLES",
+        "finish": "CLEAN_PIN",
+        "minutes": 27,
+        "stars": 4.75,
+        "crowd": 96,
+        "verifiedReplay": [
+          "Kenny Omega hit MJF with the One Winged Angel. MJF kicked out at TWO; that was a near-fall, not a victory.",
+          "Omega later won with a separate clean three-count."
+        ],
+        "repertoire": {
+          "Kenny Omega": [
+            "One Winged Angel"
+          ]
+        },
+        "titleChanged": false,
+        "injuries": [],
+        "interference": []
+      }
+    },
+    "showName": "PPW Quality Lab",
+    "promotionName": "PPW Quality Lab",
+    "fictionalFixture": true
+  },
+  {
+    "id": "poor-contest",
+    "slots": {
+      "card_0": {
+        "type": "MATCH",
+        "participants": [
+          [
+            "Hector Voss"
+          ],
+          [
+            "Eric Marsh"
+          ]
+        ],
+        "winner": [
+          "Hector Voss"
+        ],
+        "format": "SINGLES",
+        "finish": "CLEAN_PIN",
+        "minutes": 22,
+        "stars": 1.25,
+        "crowd": 31,
+        "verifiedReplay": [],
+        "summary": "Hector Voss pinned Eric Marsh cleanly after an awkward, flatly received twenty-two-minute contest."
+      }
+    },
+    "showName": "PPW Quality Lab",
+    "promotionName": "PPW Quality Lab",
+    "fictionalFixture": true
+  },
+  {
+    "id": "singles-squash",
+    "slots": {
+      "card_0": {
+        "type": "MATCH",
+        "participants": [
+          [
+            "Darius Stone"
+          ],
+          [
+            "Leo Finch"
+          ]
+        ],
+        "winner": [
+          "Darius Stone"
+        ],
+        "format": "SINGLES",
+        "finish": "CLEAN_PIN",
+        "minutes": 4,
+        "stars": 1.5,
+        "crowd": 64,
+        "verifiedReplay": [],
+        "summary": "Darius Stone dominated Leo Finch and won by pinfall in four minutes."
+      }
+    },
+    "showName": "PPW Quality Lab",
+    "promotionName": "PPW Quality Lab",
+    "fictionalFixture": true
+  },
+  {
+    "id": "tag-standard",
+    "slots": {
+      "card_0": {
+        "type": "MATCH",
+        "participants": [
+          [
+            "Rey Sol",
+            "Marcus Drake"
+          ],
+          [
+            "Niko Vega",
+            "Troy Bishop"
+          ]
+        ],
+        "winner": [
+          "Rey Sol",
+          "Marcus Drake"
+        ],
+        "format": "2v2",
+        "finish": "CLEAN_PIN",
+        "minutes": 18,
+        "stars": 3.75,
+        "crowd": 82,
+        "fallScorer": null,
+        "fallVictim": null,
+        "verifiedReplay": []
+      }
+    },
+    "showName": "PPW Quality Lab",
+    "promotionName": "PPW Quality Lab",
+    "fictionalFixture": true
+  },
+  {
+    "id": "angle-solo-interview",
+    "slots": {
+      "card_0": {
+        "type": "SEGMENT",
+        "kind": "INTERVIEW",
+        "actors": [
+          "The Undertaker"
+        ],
+        "targets": [
+          "The Champion"
+        ],
+        "targetPresence": "MENTIONED",
+        "crowd": 81,
+        "summary": "The Undertaker spoke on camera about challenging for the World Championship. The Champion was only named, never present or heard.",
+        "scriptedDialogue": []
+      }
+    },
+    "showName": "PPW Quality Lab",
+    "promotionName": "PPW Quality Lab",
+    "fictionalFixture": true
+  },
+  {
+    "id": "passing-torch-title",
+    "slots": {
+      "card_0": {
+        "type": "MATCH",
+        "participants": [
+          [
+            "The Undertaker"
+          ],
+          [
+            "Will Ospreay"
+          ]
+        ],
+        "winner": [
+          "Will Ospreay"
+        ],
+        "format": "SINGLES",
+        "finish": "CLEAN_PIN",
+        "minutes": 24,
+        "stars": 5,
+        "crowd": 98,
+        "psychology": {
+          "tempo": "SLOW_BURN",
+          "directive": "PASSING_TORCH"
+        },
+        "titleContested": false,
+        "titleChanged": false,
+        "verifiedReplay": [],
+        "repertoire": {
+          "The Undertaker": [
+            "Chokeslam",
+            "Tombstone Piledriver"
+          ],
+          "Will Ospreay": [
+            "Hidden Blade",
+            "Stormbreaker"
+          ]
+        },
+        "injuries": [],
+        "interference": []
+      }
+    },
+    "showName": "PPW Quality Lab",
+    "promotionName": "PPW Quality Lab",
+    "fictionalFixture": true
+  }
+]

@@ -86,15 +86,14 @@ export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
   flash?say("steals the fall","steal the fall"):finish==="SUBMISSION"?say("finds the submission","find the submission"):
   finish==="DISQUALIFICATION"?say("takes a contentious decision","take a contentious decision"):
   finish==="FOREIGN_OBJECT"?say("gets away with it","get away with it"):
-  has("HOT_TAG")?say("makes the tag count","make the tag count"):
+  clean&&has("HOT_TAG")?say("makes the tag count","make the tag count"):
   finish==="INJURY_STOPPAGE"?say("wins after the stoppage","win after the stoppage"):
-  has("NEAR_FALL")?say("survives the scare","survive the scare"):
+  clean&&has("NEAR_FALL")?say("takes the deciding fall","take the deciding fall"):
   clean?say("scores the three-count","score the three-count"):entry.headline);
  const finishLine=!winner?describeNoWinnerFinish(finish,matchContext?.format.startsWith("Iron Man"))??entry.summary:
-  clean?has("FINISHER")?"The cover held for three.":
-   winner+(has("NEAR_FALL")?" came back to take the deciding fall.":" earned the three-count."):
+  clean?winner+(has("NEAR_FALL")?" took the deciding three-count.":" earned the three-count."):
   flash?winner+" stole it with a flash pin.":
-  finish==="SUBMISSION"?has("FINISHER")?"That forced the tap.":winner+" forced the tap.":
+  finish==="SUBMISSION"?winner+" won by submission.":
   finish==="FOREIGN_OBJECT"?
    (matchContext?.finishProp?"A "+finishPropLabel(matchContext.finishProp):"A concealed weapon")+
     " swung the result "+(fallout?.finishCheaterName?"for "+fallout.finishCheaterName:"out of the referee’s sight")+
@@ -109,13 +108,17 @@ export function certifiedMatchFeature(entry:ShowResultEntry,showId:string){
  const intervention=runIn?.outcome==="SUCCESS"?
   (runIn.personName??"The ringside interference")+" tipped the finish.":
   runIn?.outcome==="THWARTED"?(runIn.personName??"A ringside intruder")+" tried to get involved and was stopped.":"";
- const judgement=stars>=4&&hot?choice([
+ const exceptional=stars>=4.75;
+ const judgement=exceptional&&hot?choice([
+  "This was a match of exceptional quality, and the response matched it.","The wrestling set an exceptional standard; the crowd gave it the reception it deserved."
+ ],key,15):exceptional?"The quality of the wrestling was exceptional, even if the reception was more restrained.":stars>=4&&hot?choice([
   "The crowd stayed with it right to the bell.","The wrestling gave the crowd something worth getting up for."
  ],key,4):stars>=4?"The wrestling deserved more than it got from this crowd.":
   stars>0&&stars<2.5?(hot?"The crowd bought the ending. Getting there was another matter.":
    "The finish settled the result. The wrestling gave the crowd little to get behind."):
   hot?"The building gave the finish plenty back.":entry.crowdResponse<45?"The reaction stayed quiet.":"";
- const lead=action.length?"":
+ const lead=action.length&&fallout?.actualMinutes&&fallout.actualMinutes>=22&&bout?
+  bout+" had "+fallout.actualMinutes+" minutes to build towards the finish.":action.length?"":
   fallout?.actualMinutes&&fallout.actualMinutes<=6?
    bout?bout+" was decided in "+fallout.actualMinutes+" minutes.":"This one was short work.":
   fallout?.actualMinutes&&fallout.actualMinutes>=22?"They had "+fallout.actualMinutes+" minutes to make it count.":"";

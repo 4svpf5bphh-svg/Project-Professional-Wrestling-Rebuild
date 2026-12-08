@@ -43,6 +43,7 @@ export function writeFinalBellEditorial(show:CompletedShowView):FinalBellEditori
  const standoutRating=standout?.fallout?.ratingStars;
  const headline=title?title.winnerName+" takes the "+title.name:
   stoppage?"A stoppage changes the night at "+event:
+  standout&&standoutRating!==undefined&&standoutRating>=4.75?matchName(standout)+" sets the standard at "+event:
   standout&&standoutRating!==undefined&&standoutRating>=4?matchName(standout)+" gives "+event+" its best bout":
   show.crowdResponse<45?event+" struggles to get the crowd going":event+" at the final bell";
  const paragraphs:string[]=[];
@@ -54,6 +55,7 @@ export function writeFinalBellEditorial(show:CompletedShowView):FinalBellEditori
  if(standout){
   const review=reviewCompletedEntry(standout,show.showId);
   const judgement=standoutRating===undefined?"The crowd’s standout":
+   standoutRating>=4.75?"The exceptional wrestling on the card":
    standoutRating>=4?"The strongest wrestling on the card":
    standoutRating<2.5?"Even the highest-rated match struggled":
    "The highest-rated match";

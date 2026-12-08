@@ -114,3 +114,9 @@ html[data-ppw-screen="backstage"] {
  scroll-padding-top:calc(64px + env(safe-area-inset-top));
  scroll-padding-bottom:calc(12px + env(safe-area-inset-bottom));
 }
+/* The dock remains visible on Backstage's inbox/people/promise list.
+ * Keep scrollIntoView, keyboard focus and the in-flow Back to top above it.
+ * The thread uses its own scroller and deliberately has no visible dock. */
+html[data-ppw-screen="backstage"]:has(:is(.ppw-messenger-inbox,.ppw-messenger-people,.ppw-messenger-promises)):has(.ppw-bottom-navigation) {
+ scroll-padding-bottom:calc(94px + env(safe-area-inset-bottom));
+}

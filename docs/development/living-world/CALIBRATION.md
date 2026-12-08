@@ -733,3 +733,66 @@ The Legend test certified Malenko and Raven on disposable PostgreSQL. It observe
 The MPR4 candidate matches the released signed Ascension read on all workload measures. Chromium's cold Arena Pulse and Vegas Lights body sizes are 1,988,412 and 2,659,063 bytes. Both revisions had zero warm transfers and zero ordinary route introduction requests. The episode's original certified response and investment remain distinct in the presentation. The 100-response fixture yields 60.1 investment from the existing model. The MPR1 simulation calibration is reused. [Measurements and verification](../mpr4/EVIDENCE.md)
 
 The hosted fixture correction sequences an existing Vault read and disposable certification in a test. It changes no runtime SQL, projection, transfer or provider behavior. The signed rerun passed under the hosted motion settings.
+
+
+## MPR5B Intelligence Lab implementation
+
+The certified Results replay changes operate on the existing receipt projection after settlement. They add zero reads, writes or provider dispatches. The nine-slot synthetic Terra transport fixture submitted 17,835 request bytes within the existing reservation. Matched PostgreSQL and signed verification are pending. The 52-week disposable result from research base `08dd98c` is the simulation reference.
+
+
+### Candidate workload comparison
+
+The same fixtures ran against billing checkpoint `015a0924` and the candidate on PostgreSQL 16.16. Timing varied on shared local compute. Query counts and bytes came from existing client meters.
+
+| Operation | SQL statements | SQL rows | SQL encoded bytes | Encoded response bytes |
+| --- | ---: | ---: | ---: | ---: |
+| 600-person Backstage inbox | 5 → 5 | 101 → 101 | 20,288 → 20,288 | — |
+| 600-person Contract Desk | 5 → 5 | 122 → 122 | 75,520 → 75,520 | — |
+| 643-person, six-view mobile session | 15 → 15 | 86 → 86 | 45,270 → 45,270 | — |
+| Populated certified story mail | 1 → 1 | 6 → 6 | 11,356 → 11,356 | 4,404 → 4,427 |
+| Populated public edition, two-manager fixture | 5 → 5 | 50 → 50 | 17,841 → 17,841 | 16,479 → 16,479 |
+| Populated Terra cache, historic report | 1 → 1 | 1 → 1 | 774 → 774 | 540 → 540 |
+| Populated Gemini cache, historic report | 1 → 1 | 1 → 1 | 782 → 782 | 540 → 540 |
+| Signed owner Results before revealer opens | 5 → 5 | 9 → 9 | 3,909 → 3,922 | 3,488 → 3,501 |
+
+The public fixture retained one mocked dispatch at 900 input and 350 output tokens. The request grew from 4,536 to 4,904 bytes. Private story mail and both cached reports measured zero writes and provider calls on both versions. The optional Talk enrichment reserves and writes only on an explicit eligible action. No budget thresholds changed.
+
+Signed Results made zero writes in both matched samples. The quiet-week Wire correction preserves the public rendering and suppresses the optional dispatch, covered by an additional disposable fixture.
+
+### MPR5B weekly wrestler correspondence and final intelligence integration
+
+Measured on local PostgreSQL 16.15 with migration `0226_weekly_wrestler_correspondence.sql` applied twice and zero live provider calls (mocked transports in `tests/weekly-correspondence-postgres.test.ts` and existing budget suites; 52-week simulation calibration reused from `08dd98c`).
+
+| Operation | SQL statements | SQL rows | SQL encoded bytes | Writes | Provider dispatches / request bytes |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 600-person Backstage inbox (read) | 5 | 101 | 20,303 | 0 | 0 |
+| 600-person Contract Desk (read) | 5 | 122 | 75,520 | 0 | 0 |
+| 643-person, six-view mobile session (read) | 15 | 86 | 45,270 | 0 | 0 |
+| Signed owner Results before revealer opens | 5 | 9 | 3,909 | 0 | 0 (HTTP body 3,488 bytes) |
+| Backstage inbox read (2-manager weekly fixture) | 5 | 9 | 2,309 | 0 | 0 |
+| Backstage thread read (2-manager weekly fixture) | 9 | 11 | 3,770 | 0 | 0 |
+| World Updating dialogue batch — Promo A (1 Hydrogen + 4 Sol items) | 18 | 15 | 5,325 | 10 | 2 (`2,380` B Hydrogen + `4,463` B Sol) |
+| World Updating dialogue batch — Promo B (2 Hydrogen items, 0 Sol) | 14 | 9 | 2,313 | 8 | 1 (`3,017` B Hydrogen) |
+
+Ledger accounting verified in PostgreSQL:
+- Shared Gemini monthly ledger (`gemini-4-hydrogen`, doubled conservative $1.50/$7.50 per MTok including thinking tokens): 2 Hydrogen batches settled `1,360` input + `720` output tokens (`280` visible + `440` thinking) = `14,880` microusd.
+- OpenAI daily incentive ledger (`SOL_ASTRA` separate from `TERRA_LUNA`): 1 Sol batch settled `1,230` tokens (`920` prompt + `310` completion incl. `160` reasoning) in `SOL_ASTRA`, `0` in `TERRA_LUNA`.
+- When dialogue routes are disabled, `processWorldUpdate` auto-settles queued `WAITING` dialogue jobs as `FALLBACK` with zero provider requests and zero extra HTTP round-trips. No synchronous AI requests run inside `backstageDecision` RPC or on screen open.
+
+
+### MPR5B Creative Intelligence Refinement
+
+Prepared `fa250f2` and candidate request builders were run offline on the same synthetic records. The six-slot research PPV is reconstructed from the findings. OpenAI figures are the existing pessimistic reservation in token units (wire bytes + 5,000 + maximum output tokens). Gemini reserves microusd using the conservative Hydrogen rate, including thinking. They are application allowance measurements, not billing receipts.
+
+| Request | Prepared → candidate wire bytes | Maximum completion tokens | Prepared → candidate reservation |
+| --- | ---: | ---: | ---: |
+| Sol Results, singles | 12,044 → 4,123 | 1,905 | 18,949 → 11,028 tokens |
+| Sol Results, six-slot PPV | 18,612 → 10,432 | 3,310 | 26,922 → 18,742 tokens |
+| Hydrogen routine, 3 items | 4,503 → 3,806 | 1,660 | 53,409 → 51,318 microusd |
+| Sol complex, 4 items | 5,328 → 4,631 | 1,980 | 12,308 → 11,611 tokens |
+| Sol Staff, 3 opinions | 4,635 → 3,857 | 2,200 | 11,835 → 11,057 tokens |
+| Terra Wire, Dirt and Hot Tag | 5,786 → 4,160 | 2,800 | 13,586 → 11,960 tokens |
+
+The public preflight estimate for the two-anchor Terra edition is 4,187 (prepared 4,729), under the existing 14,000 envelope. The actual sealed one-anchor mocked dispatch was 2,838 bytes in each of two worlds with different private plans and correspondence. The legacy shared public mock kept one dispatch and the same 5 SQL statements, 50 rows, 17,841 SQL bytes and 16,479 response bytes.
+
+The 600-person inbox remained 5 SQL statements / 101 rows / 20,303 encoded bytes. Contract Desk stayed 5 / 122 / 75,520. The 643-person six-view mobile session stayed 15 / 86 / 45,270. Signed Results stayed 5 / 9 / 3,909 SQL bytes, 3,488 HTTP bytes and zero changed rows before reveal. Two-manager private inbox and thread stayed 5 / 9 / 2,309 and 9 / 11 / 3,770 respectively with zero writes. Weekly conversation processing held at 18 statements / 15 rows / 10 writes for the promotion with one Hydrogen and four Sol entries, and 14 / 9 / 8 for the other promotion’s two Hydrogen entries. The added same-name test includes a private title canary for the second manager, raising that fixture’s SQL bytes from 2,313 to 2,332. The observed candidate route request bodies were 1,998 B Hydrogen and 4,023 B Sol for the first manager, and 2,642 B Hydrogen for the second. Request IDs can vary the ordering of equally ranked items. Provider budgets, deadlines and route selection remain at the prepared settings. PostgreSQL runs were disposable and no real provider was called.

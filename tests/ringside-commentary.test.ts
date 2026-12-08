@@ -1,6 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {generateGroqReview,inspectRingsidePrompt,immutableResultDigest,ringsideResponseSchema,ringsidePlainTextLabels,decodeRingsidePlainText,diagnoseGroqBadRequest,RingsideGenerationError} from "../src/db/ringside-commentary.js";
+import {validateRingsideCopy} from "../src/domain/ringside-editorial.js";
 import type {CompletedShowView} from "../src/db/show-results-view.js";
 import {DEFAULT_RINGSIDE_SETTINGS} from "../src/domain/ringside-settings.js";
 import {TERRA_PREVIEW_TIMEOUT_MS,ADMIN_PREVIEW_MAX_DURATION_SECONDS}
@@ -937,4 +938,86 @@ test("Vercel live Ringside route has the same bounded runtime as the Terra Lab",
  assert.equal(config.functions["api/results-commentary.ts"].maxDuration,ADMIN_PREVIEW_MAX_DURATION_SECONDS);
  assert.ok(config.functions["api/results-commentary.ts"].maxDuration*1000>TERRA_PREVIEW_TIMEOUT_MS);
  assert.equal(config.crons,undefined);
+});
+
+test("Gemini Ringside uses Terra brief, immutable slot IDs and factual validator",async()=>{
+ const {generateGeminiRingsideReview}=await import("../src/db/ringside-commentary.js");
+ const pool={connect:async()=>({release(){},async query(sql:string){
+  if(sql.includes("INSERT INTO ppw_gemini_monthly_usage"))return [{month:"2026-12-01"}];
+  return [];
+ }})} as never;
+ const config={key:"fixture",monthlyCapMicrousd:8_000_000};
+ let calls=0;
+ const out=await generateGeminiRingsideReview(show,config,pool,async(_url,init)=>{
+  calls++;const body=JSON.parse(String(init?.body));
+  assert.match(body.systemInstruction.parts[0].text,/Marty Vale/);
+  assert.deepEqual(body.generationConfig.responseJsonSchema.properties.slots.required,["card_0"]);
+  return new Response(JSON.stringify({usageMetadata:{promptTokenCount:1500,candidatesTokenCount:200,thoughtsTokenCount:50,totalTokenCount:1750},
+   candidates:[{finishReason:"STOP",content:{parts:[{text:JSON.stringify({showHeadline:review.showHeadline,opening:review.opening,closing:review.closing,
+    slots:{card_0:{headline:"Omega takes the clean fall",recap:"Kenny Omega won by clean pinfall. The finish settled a match that had the crowd paying attention."}}})}]}}]}));
+ });
+ assert.equal(out.slots[0]?.slotId,"m");assert.equal(calls,1);
+ await assert.rejects(generateGeminiRingsideReview(show,config,pool,async()=>new Response(JSON.stringify({candidates:[{finishReason:"MAX_TOKENS",content:{parts:[{text:"{"}]}}]}))),
+  (error:unknown)=>error instanceof RingsideGenerationError&&error.code==="OUTPUT_INCOMPLETE");
+});
+
+test("Offline Lab exports exact candidate payload and checks synthetic drafts without dispatch",async()=>{
+ const {inspectRingsideFixture,evaluateRingsideFixtureDraft}=await import("../src/db/ringside-commentary.js");
+ const {getWrestlingBenchmark,WRESTLING_BENCHMARKS}=await import("../src/domain/wrestling-ai-benchmark.js");
+ const {DEFAULT_RINGSIDE_SETTINGS}=await import("../src/domain/ringside-settings.js");
+ const {buildVerifiedRingsideFallback}=await import("../src/domain/ringside-editorial.js");
+ const sample=getWrestlingBenchmark(WRESTLING_BENCHMARKS[0]!.id)!;
+ const groq=inspectRingsideFixture(sample.show,DEFAULT_RINGSIDE_SETTINGS,"GROQ");
+ const sol=inspectRingsideFixture(sample.show,DEFAULT_RINGSIDE_SETTINGS,"SOL");
+ const gemini=inspectRingsideFixture(sample.show,DEFAULT_RINGSIDE_SETTINGS,"GEMINI");
+ assert.equal(groq.callMade,false);
+ assert.equal(sol.model,"gpt-6.1-sol");assert.equal(gemini.model,"gemini-3.5-flash-lite");
+ assert.match(JSON.stringify(sol),/"store":false/);
+ assert.match(JSON.stringify(gemini),/responseJsonSchema/);
+ const fixture=buildVerifiedRingsideFallback(sample.show);
+ const draft=JSON.stringify({...fixture,slots:Object.fromEntries(fixture.slots.map(({headline,recap},i)=>
+  ["card_"+i,{headline,recap}]))});
+ assert.ok(evaluateRingsideFixtureDraft(sample.show,"TERRA",draft).review);
+ assert.throws(()=>evaluateRingsideFixtureDraft(sample.show,"SOL","{"));
+});
+
+
+test("Sol Results reports its own daily incentive allowance without a legacy paid Terra dispatch",async()=>{
+ const {openAiIncentiveModel}=await import("../src/domain/openai-incentive-policy.js");
+ const incentive={...openAiIncentiveModel("RESULTS"),key:"fixture",dailyCap:1,validThrough:Date.now()+60000};
+ let calls=0;
+ const pool={connect:async()=>{throw Error("Budget rejection should not connect");}};
+ await assert.rejects(generateGroqReview(show,"",async()=>{calls++;return new Response(null);},
+  undefined,undefined,pool,"OPENAI",false,undefined,async()=>true,undefined,incentive),
+  (error:unknown)=>error instanceof RingsideGenerationError&&error.code==="PROVIDER_LIMIT"&&
+   error.message.includes("Sol/Astra daily incentive")&&!error.message.includes("£3"));
+ assert.equal(calls,0);
+});
+
+test("Sol Results rejects filtered or ambiguous completion even with readable JSON",async()=>{
+ const {openAiIncentiveModel}=await import("../src/domain/openai-incentive-policy.js");
+ const incentive={...openAiIncentiveModel("RESULTS"),key:"fixture",dailyCap:200000,validThrough:Date.now()+60000};
+ const pool={connect:async()=>({release(){},async query(sql:string){
+  if(sql.includes("INSERT INTO ppw_openai_incentive_daily_usage"))return [{day:new Date().toISOString().slice(0,10)}];
+  return [];
+ }})} as never;
+ for(const choices of [[{finish_reason:"content_filter",message:{content:"{}"}}],
+  [{message:{content:"{}"}}],[{finish_reason:"stop",message:{content:"{}"}},{finish_reason:"stop",message:{content:"{}"}}]]){
+  let calls=0;
+  await assert.rejects(generateGroqReview(show,"",async(_url,init)=>{calls++;assert.equal(init?.redirect,"error");
+   return new Response(JSON.stringify({choices}));},undefined,undefined,pool,"OPENAI",false,undefined,async()=>true,undefined,incentive),
+   (error:unknown)=>error instanceof RingsideGenerationError&&error.code==="INVALID_OUTPUT"&&
+    error.message.includes("Sol did not return exactly one completed article"));
+  assert.equal(calls,1);
+ }
+});
+
+
+test("Ringside permits ordinary foreign-object terminology only for the certified finish",()=>{
+ const weaponShow:CompletedShowView={...show,entries:[{...show.entries[0]!,outcome:"FOREIGN_OBJECT",summary:"Victory after concealed object use"}]};
+ const draft={showHeadline:"A controversial victory",opening:"A foreign object overshadowed the wrestling.",closing:"The finish will divide the audience.",slots:[{slotId:"m",headline:"Omega's controversial finish",recap:"Omega emerged victorious after using a foreign object. The ending took attention away from the wrestling."}]};
+ assert.deepEqual(validateRingsideCopy(draft,weaponShow,{certifiedActionOnly:true}),draft);
+ assert.throws(()=>validateRingsideCopy(draft,show,{certifiedActionOnly:true}),/foreign object incident/);
+ const slotOnly={...draft,opening:"The crowd was ready."};
+ assert.throws(()=>validateRingsideCopy(slotOnly,show,{certifiedActionOnly:true}),/foreign object incident/);
 });
