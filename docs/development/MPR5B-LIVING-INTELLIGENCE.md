@@ -1,4 +1,6 @@
-# MPR5B — Living Intelligence
+# MPR5B — Living Intelligence (released)
+
+Released 2026-12-08 at 47bf372fa25fec20e6fed46d2357f3e6b6fba6c9, PR #183, migrations 0222–0226 applied, production READY. Exact candidate 0ed134e passed 252 mandatory steps. See PR release notes. Live W43 identified remaining creative recovery/selection problems; MPR5C supersedes old active work, see MPR5C-RIGHT-HAND.md. Historical checklist below retained for evidence.
 
 ## 2026-12-08 — Release preparation
 Verified fe5ae7e hosted rebuild 47941552974 (252 mandatory steps, optional three-year skipped) and Genesis 47941539506 (23). Read-only deployment/branch metadata confirms main baseline c875d43 and existing rollback target; no secrets decrypted or production database data read. Restore correspondence minimum 20 code points to agree with migration 0226, add paired incoming/reply assertions; new-head CI pending. Release instructions in mpr5b/RELEASE-PREPARATION.md. No deployment, production migration, branch deletion, activation, provider calls or live sharing authorised or performed.

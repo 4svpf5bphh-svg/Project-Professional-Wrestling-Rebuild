@@ -1,4 +1,7 @@
-# Current PPW development state — MPR5B
+# Current PPW development state — MPR5C
+
+## 2026-12-08 — MPR5C active planning checkpoint
+MPR5B released 47bf372fa25fec20e6fed46d2357f3e6b6fba6c9 (PR #183; 252 exact-candidate checks). Live W43 investigation: Sol FACT_VALIDATION after bounded recovery cap, Terra partial (Wire 1/2, Dirt 2/2, Hot Tag 3/8), Hydrogen/Sol correspondence 3/3 accepted. Owner directs substantially more creative freedom, selectable Brick/Syble assistant, staff mechanics and consolidation; see [MPR5C assignment](MPR5C-RIGHT-HAND.md), Issue #184, branch multiplayer-readiness/mpr5c-right-hand. A immediate correction first; B/C integrated after separate owner review/release. Planning only, no runtime code, new provider calls, production operations or MPR6. Next: complete A end to end on this branch, then draft PR and owner release review. Existing production stays unchanged. Exact staffing thresholds and character art/name design require later owner agreement.
 
 ## 2026-12-08 — Release preparation
 Exact-head fe5ae7e517e146fd4fcf774a4bcf6392cdb9d09d passed 252 mandatory hosted rebuild steps (47941552974) and all 23 Genesis steps (47941539506). Main and the latest ready production deployment match released MPR5 c875d43d83bc03f2e8f21b869aebe8d73613c51b. Pre-release source review found a correspondence validation/storage mismatch: creative validator accepted 12–19 characters although migration 0226 requires at least 20. Restored DB-compatible code-point minimum and added paired regression tests; exact new-head verification pending. No database writes, provider calls, key changes, deploy, merge or cron. See [release handover](mpr5b/RELEASE-PREPARATION.md) for approvals and safe rollout.
