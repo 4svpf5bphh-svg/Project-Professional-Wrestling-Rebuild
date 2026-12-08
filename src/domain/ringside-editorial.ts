@@ -1339,9 +1339,9 @@ function creativeAngleBrief(entry:ShowResultEntry){
   ...(performed?{
    location:angle.scene?.location,videoPurpose:angle.videoPurpose,
    stableDecision:angle.stableDecision,turnPresentation:angle.turnPresentation,
-   actions:angle.scriptedActions?.map(step=>({action:step.action,
-    actor:verifiedRingsideSpeaker(entry,step.actorId),
-    target:step.targetId?verifiedRingsideSpeaker(entry,step.targetId):undefined,
+   scriptedActions:angle.scriptedActions?.map(step=>({action:step.action,
+    actor:verifiedRingsideSpeaker(entry,step.by),
+    target:step.to?angle.targetNames[entry.targetIds.indexOf(step.to)]??verifiedRingsideSpeaker(entry,step.to):undefined,
     line:authoredAngleDialogue(step)??undefined}))
   }:{})};
 }

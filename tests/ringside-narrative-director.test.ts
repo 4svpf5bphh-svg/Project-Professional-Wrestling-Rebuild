@@ -95,6 +95,21 @@ test("W29 nine-card Groq prompt trims redundant tokens without trimming certifie
  }
 });
 
+test("Sol projects filmed cast names and authored dialogue without raw directions or internal identifiers",()=>{
+ const promo:ShowResultEntry={...joePromo,segmentContext:{...joePromo.segmentContext!,
+  scriptedActions:[{by:"actor-0",to:"target-0",action:"SPEAK",line:"Mind the gap.",lineKind:"DIALOGUE"},
+   {by:"actor-0",action:"SPEAK",line:"PRIVATE DIRECTION CANARY",lineKind:"DIRECTION"}]}};
+ const show={...ascension,entries:[promo],matchCount:0,angleCount:1};
+ const brief=ringsideBrief(show,undefined,true,true);
+ const slot=brief.slots[0]!;
+ assert.deepEqual(slot.angle?.scriptedActions,[
+  {action:"SPEAK",actor:"Samoa Joe",target:"Matt Riddle",line:"Mind the gap."},
+  {action:"SPEAK",actor:"Samoa Joe",target:undefined,line:undefined}
+ ]);
+ assert.doesNotMatch(JSON.stringify(brief),/PRIVATE DIRECTION CANARY|actor-0|target-0/);
+ assert.doesNotMatch(JSON.stringify(ringsideBrief({...show,entries:[{...promo,outcome:"REFUSED"}]},undefined,true,true)),/Mind the gap/);
+});
+
 test("CWA Ascension gets one justified main headline and two recognisable supporting moments",()=>{
  const focus=directRingsideShow(ascension);
  assert.deepEqual(focus,{lead:"card_7",support:["card_0","card_8"]});
