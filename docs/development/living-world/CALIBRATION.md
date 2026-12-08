@@ -817,3 +817,33 @@ The signed commentator cache used one statement and zero writes per revealed mou
 - **Hydrogen and Sol correspondence:** The weekly isolation fixture still observes one Hydrogen and one Sol dispatch for the first promotion and one Hydrogen dispatch for the other, with their scopes, finance, replies and ledger accounting independent. The matched SQL workloads remain in the previous section.
 
 Migration `0227` was applied twice on disposable PostgreSQL. It permits the fixed bounds of five eligible public stories, including encoded UTF-8 text. The follow-up authored-angle prompt correction passed local typecheck and 39 focused cases. The Business TV Watch regression verifies the publication seal and independently retained headline inside the existing Business query. Structurally distinguishing final broadcaster warnings and recoveries from routine notices leaves the measured query counts and expanded request sizes intact. Production release and live approval remain with the owner. [Phase A handover](../mpr5c/PHASE-A-HANDOVER.md)
+
+## MPR5C Assignment 2 — Track C Staff Evolution calibration
+
+Track C introduces tier-based staffing bands (`STAFF_GRACE_WEEKS = 4`, exclusive end week index `currentWeekIndex + 4`), dual-commentator employment (`role_slot` `1 | 2` via migration `0228_staff_evolution.sql`), soft uncovered penalties (`coverageDrag <= 1.2`, `+4%` production surcharge past grace, Medical/Trainer fatigue recovery drag up to `1.5` with floor `6`), Head of Refereeing department lead, Trainer Dojo craft/safety scaling, and batched AI staffing parity (`settleAiStaffCoverage`, 4-weekly cycle respecting human reserve floors `TM >= 2`, other roles `>= 4`).
+
+### Tier staffing domain band summary (seed 7241)
+
+| Tier | Required seats | Seeded weekly payroll | Catalog salary range | Crowd delta (full / uncovered) | Production cost sample (full / uncovered) | Injury factor (full / uncovered) | Notes |
+| --- | ---: | ---: | --- | --- | --- | --- | --- |
+| `INDEPENDENT` | 0 | $0/wk | $0 | — | — | — | Optional employment only |
+| `RISING` | 3 | $2,490/wk | $1,760–$3,210 | `+0.4 / -0.3` | — | `0.969 / 1.08` | `recDrag 1.5`, Dojo `1.04x` (`TRAINER`, `MEDICAL`, `ROAD_AGENT`) |
+| `NATIONAL` | 7 | $5,640/wk | $3,940–$7,290 | `+1.4 / -1.1` | `$119,037 / $130,000` (on `$125k`) | `0.969 / 1.12` | Adds `HEAD_OF_REFEREEING`, `COMMENTATOR` (1), `CREATIVE`, `PRODUCTION` |
+| `GLOBAL` | 10 | $7,897/wk | $5,717–$10,305 | `+1.8 / -1.2` | `$285,690 / $312,000` (on `$300k`) | `0.969 / 1.12` | Single vs duo commentary `1.3 vs 1.7`; adds `COMMENTATOR` (2), `HEAD_OF_TALENT`, `SCOUT`, `TALENT_MANAGER` |
+
+### Matched 52-week `tiers` seed `7241` (`PPW_BALANCE_COMPANIES=8`, `PPW_BALANCE_WEEKS=52`)
+
+- **Baseline (`tests/phase17-certified-three-year-world-postgres.test.ts` before Track C):** `1 pass, 0 fail` (`116.9s`), all 8 promotions `HEALTHY`, `staff = $0`, `cash_residual = 0`, injuries `21 incidents` (`59 weeks` out), W52 certified-week SQL `1,045 queries, 5,273 rows, 1,338,571 bytes, 2,437.44 ms, 316 writes`.
+- **Track C candidate:** `1 pass, 0 fail` (`120.8s`), all 8 promotions `HEALTHY`, `cash_residual = 0`, `0` merchandise/remote/curveball receipt errors, injuries `18 incidents` (`48 weeks` out), W52 certified-week SQL `1,031 queries, 5,279 rows, 1,353,813 bytes, 2,136.91 ms, 310 writes`.
+
+| Promotion | W52 Tier (Base -> Cand) | Distress | Cash (Base -> Cand) | Staff payroll (Cand) | Production (Base -> Cand) | Avg TV (Base -> Cand) | Attendance (Base -> Cand) | Cash residual |
+| --- | --- | --- | --- | ---: | --- | --- | --- | ---: |
+| `promotion-0` | `GLOBAL -> GLOBAL` | `HEALTHY` | `$21,569,610 -> $21,308,534` | `$363,480` | `$18,525,000 -> $18,167,456` | `5.498 -> 5.758` | `5,052 -> 5,086` | `0` |
+| `promotion-1` | `NATIONAL -> NATIONAL` | `HEALTHY` | `$7,857,376 -> $7,508,837` | `$260,320` | `$8,687,500 -> $8,610,640` | `1.841 -> 1.592` | `4,264 -> 4,149` | `0` |
+| `promotion-2` | `NATIONAL -> NATIONAL` | `HEALTHY` | `$11,310,905 -> $11,478,152` | `$241,960` | `$8,632,313 -> $8,354,896` | `1.631 -> 1.564` | `6,949 -> 7,211` | `0` |
+| `promotion-3` | `NATIONAL -> NATIONAL` | `HEALTHY` | `$1,784,627 -> $1,854,649` | `$125,760` | `$3,743,388 -> $3,743,388` | `0.266 -> 0.288` | `2,306 -> 2,317` | `0` |
+| `promotion-4` | `RISING -> RISING` | `HEALTHY` | `$2,356,314 -> $2,277,398` | `$122,400` | `$3,657,205 -> $3,657,205` | `0.233 -> 0.234` | `2,505 -> 2,521` | `0` |
+| `promotion-5` | `INDEPENDENT -> INDEPENDENT` | `HEALTHY` | `$1,558,335 -> $1,404,309` | `$0` | `$1,475,000 -> $1,475,000` | `0.064 -> 0.065` | `2,281 -> 2,210` | `0` |
+| `promotion-6` | `INDEPENDENT -> INDEPENDENT` | `HEALTHY` | `$1,961,436 -> $2,078,859` | `$0` | `$1,475,000 -> $1,475,000` | `0.06 -> 0.06` | `2,139 -> 2,177` | `0` |
+| `promotion-7` | `INDEPENDENT -> INDEPENDENT` | `HEALTHY` | `$1,883,110 -> $2,140,017` | `$0` | `$1,475,000 -> $1,475,000` | `0.045 -> 0.047` | `2,330 -> 2,372` | `0` |
+

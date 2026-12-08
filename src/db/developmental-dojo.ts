@@ -1,5 +1,6 @@
 import {applyWorldCommand} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
+import {staffAlumnusSql} from "../domain/alumni-staff-catalog.js";
 import type {TransactionPool} from "./transaction.js";
 import type {SqlRows} from "./world-operations.js";
 
@@ -98,18 +99,18 @@ export function changeDojoPlace(pool:TransactionPool,input:Scope&{
 
 /** Paid sessions are indexed, scoped and consumed once by the weekly
  * transaction. Prospects already count against the signed roster's size. */
-export async function settleDevelopmentalDojo(tx:SqlRows,worldId:string,year:number,week:number){
+export async function settleDevelopmentalDojoWithTrainers(tx:SqlRows,worldId:string,year:number,week:number){
  const index=(year-1)*52+week-1;
- const trained=await tx.query<{person_id:string}>(`
+ const trained=await tx.query<{person_id:string;trainer_staff_id:string|null;trainer_alumnus:unknown}>(`
   WITH state AS (
    SELECT d.*,p.cash,
     EXISTS(SELECT FROM ppw_contracts c WHERE
      (c.world_id,c.promotion_id,c.person_id)=(d.world_id,d.promotion_id,d.person_id)
      AND c.status='SIGNED' AND c.family='EXCLUSIVE' AND $4 BETWEEN c.start_week_index AND c.expires_week_index)
      AND person.status='ACTIVE' AS eligible,
-    EXISTS(SELECT FROM ppw_staff_employments e WHERE
-     (e.world_id,e.promotion_id)=(d.world_id,d.promotion_id) AND e.role='TRAINER'
-     AND e.status='ACTIVE' AND $4 BETWEEN e.start_week_index AND e.expires_week_index) AS supervised,
+    trainer.staff_id AS trainer_staff_id,
+    trainer.alumnus AS trainer_alumnus,
+    (trainer.staff_id IS NOT NULL) AS supervised,
     EXISTS(SELECT FROM ppw_booking_drafts card JOIN ppw_completed_show_matches m
      ON (m.world_id,m.show_id)=(card.world_id,card.draft_id)
      JOIN ppw_card_slots s ON (s.world_id,s.draft_id,s.slot_id)=(m.world_id,m.show_id,m.match_id)
@@ -118,6 +119,13 @@ export async function settleDevelopmentalDojo(tx:SqlRows,worldId:string,year:num
        s.payload->'participants' @> jsonb_build_array(jsonb_build_object('personId',d.person_id))) AS wrestled
    FROM ppw_dojo_enrolments d JOIN ppw_promotions p USING(world_id,promotion_id)
    JOIN ppw_people person USING(world_id,person_id)
+   LEFT JOIN LATERAL (
+    SELECT e.staff_id,${staffAlumnusSql("e")} AS alumnus
+    FROM ppw_staff_employments e
+    WHERE (e.world_id,e.promotion_id)=(d.world_id,d.promotion_id) AND e.role='TRAINER'
+     AND e.status='ACTIVE' AND $4 BETWEEN e.start_week_index AND e.expires_week_index
+    ORDER BY e.role_slot LIMIT 1
+   ) trainer ON true
    WHERE d.world_id=$1 AND d.status IN ('TRAINING','READY') AND d.opened_week_index<=$4
     AND coalesce(d.last_training_week,-1)<$4
   ), eligible AS (
@@ -136,7 +144,7 @@ export async function settleDevelopmentalDojo(tx:SqlRows,worldId:string,year:num
    FROM eligible e WHERE
     (d.world_id,d.promotion_id,d.person_id,d.opened_week_index)=
     (e.world_id,e.promotion_id,e.person_id,e.opened_week_index) AND (e.train OR e.close)
-   RETURNING d.world_id,d.promotion_id,d.person_id,e.train
+   RETURNING d.world_id,d.promotion_id,d.person_id,e.train,e.trainer_staff_id,e.trainer_alumnus
   ), payroll AS (
    SELECT world_id,promotion_id,count(*)*${DOJO_STIPEND} AS amount FROM changed WHERE train
    GROUP BY world_id,promotion_id
@@ -149,6 +157,14 @@ export async function settleDevelopmentalDojo(tx:SqlRows,worldId:string,year:num
    SELECT $1,$2,$3,'DOJO_STIPEND_PAID',jsonb_build_object('promotionId',promotion_id,'amount',amount)
    FROM charged
   )
-  SELECT person_id FROM changed WHERE train`,[worldId,year,week,index]);
- return trained.map(row=>row.person_id);
+  SELECT person_id,trainer_staff_id,trainer_alumnus FROM changed WHERE train`,[worldId,year,week,index]);
+ return {
+  trained:trained.map(row=>row.person_id),
+  trainersByPerson:new Map(trained.flatMap(row=>row.trainer_staff_id?
+   [[row.person_id,{staffId:row.trainer_staff_id,alumnus:row.trainer_alumnus}]]:[])),
+ };
+}
+
+export async function settleDevelopmentalDojo(tx:SqlRows,worldId:string,year:number,week:number){
+ return (await settleDevelopmentalDojoWithTrainers(tx,worldId,year,week)).trained;
 }

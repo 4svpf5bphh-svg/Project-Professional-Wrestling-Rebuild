@@ -127,10 +127,34 @@ export async function settleWeeklyFatigueRecovery(
     AND c.status='SIGNED' AND c.start_week_index<=$2
     AND c.expires_week_index>=$2
    GROUP BY c.person_id
+  ), uncovered AS MATERIALIZED (
+   SELECT c.person_id,
+    max(least(1.5::numeric,
+     (CASE WHEN p.tier IN ('RISING','NATIONAL','GLOBAL')
+       AND (p.staff_grace_until_week_index IS NULL OR $2 >= p.staff_grace_until_week_index)
+       AND NOT EXISTS(SELECT 1 FROM ppw_staff_employments e
+        WHERE e.world_id=$1 AND e.promotion_id=p.promotion_id AND e.role='MEDICAL'
+         AND ((e.status='ACTIVE' AND e.start_week_index<=$2 AND e.expires_week_index>=$2)
+          OR (e.status='ENDED' AND e.ended_week_index<=$2 AND e.ended_week_index>$2-4)))
+      THEN 0.75::numeric ELSE 0::numeric END)+
+     (CASE WHEN p.tier IN ('RISING','NATIONAL','GLOBAL')
+       AND (p.staff_grace_until_week_index IS NULL OR $2 >= p.staff_grace_until_week_index)
+       AND NOT EXISTS(SELECT 1 FROM ppw_staff_employments e
+        WHERE e.world_id=$1 AND e.promotion_id=p.promotion_id AND e.role='TRAINER'
+         AND ((e.status='ACTIVE' AND e.start_week_index<=$2 AND e.expires_week_index>=$2)
+          OR (e.status='ENDED' AND e.ended_week_index<=$2 AND e.ended_week_index>$2-4)))
+      THEN 0.75::numeric ELSE 0::numeric END)
+    )) AS drag
+   FROM ppw_contracts c
+   JOIN ppw_promotions p ON p.world_id=c.world_id AND p.promotion_id=c.promotion_id AND p.lifecycle='ACTIVE'
+   WHERE $2>=0 AND c.world_id=$1 AND c.family='EXCLUSIVE' AND c.status='SIGNED'
+    AND c.start_week_index<=$2 AND c.expires_week_index>=$2
+   GROUP BY c.person_id
   )
   UPDATE ppw_people p SET fatigue=round(greatest(0::numeric,
-   p.fatigue::numeric-(14::numeric+p.stamina::numeric/12+
-    COALESCE((SELECT extra FROM coached t WHERE t.person_id=p.person_id),0::numeric))),1)::double precision
+   p.fatigue::numeric-greatest(6::numeric,14::numeric+p.stamina::numeric/12+
+    COALESCE((SELECT extra FROM coached t WHERE t.person_id=p.person_id),0::numeric)-
+    COALESCE((SELECT drag FROM uncovered u WHERE u.person_id=p.person_id),0::numeric))),1)::double precision
   WHERE p.world_id=$1 AND p.status<>'RETIRED'
    AND p.fatigue IS NOT NULL AND p.stamina IS NOT NULL AND p.fatigue>0`,
   [worldId,weekIndex,JSON.stringify(trainers.map(t=>({

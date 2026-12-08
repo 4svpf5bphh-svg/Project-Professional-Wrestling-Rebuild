@@ -12,3 +12,15 @@ export function staffedProductionCost(originalCost:number,staff:Pick<WorldStaffM
   Math.max(0,staff.craft-40)*0.0009)):0;
  return {cost:originalCost-saving,saving};
 }
+export function effectiveProductionCost(originalCost:number,
+ staff:Pick<WorldStaffMember,"role"|"craft">|null,productionSurchargeRate=0){
+ if(staff){
+  const result=staffedProductionCost(originalCost,staff);
+  return {cost:result.cost,saving:result.saving,surcharge:0};
+ }
+ if(!Number.isSafeInteger(originalCost)||originalCost<0)
+  throw new Error("Invalid PPW production cost");
+ const rate=Number.isFinite(productionSurchargeRate)?Math.min(0.08,Math.max(0,productionSurchargeRate)):0;
+ const surcharge=rate>0?Math.round(originalCost*rate):0;
+ return {cost:originalCost+surcharge,saving:0,surcharge};
+}

@@ -41,10 +41,12 @@ export async function importOriginalGenesis(pool:TransactionPool,source:Original
      management_mode,cash,debt,media_reach,ai_financial_caution,
      ai_risk_tolerance,ai_match_quality_preference,ai_star_preference,
      takeover_eligibility,parent_promotion_id,event_cadence_weeks,weekly_media_income,
-     weekly_sponsor_income,weekly_fixed_overhead,last_weekly_net,financial_distress)
+     weekly_sponsor_income,weekly_fixed_overhead,last_weekly_net,financial_distress,
+     staff_grace_until_week_index)
     SELECT $1,x.id,x.name,x.home_market_id,x.tier,x.lifecycle,x.mode,x.cash,x.debt,x.media,
      x.ai_financial_caution,x.ai_risk_tolerance,x.ai_match_quality_preference,
-     x.ai_star_preference,x.takeover_eligibility,x.parent_promotion_id,x.event_cadence_weeks,x.weekly_media,x.weekly_sponsor,x.weekly_overhead,x.last_net,x.distress
+     x.ai_star_preference,x.takeover_eligibility,x.parent_promotion_id,x.event_cadence_weeks,x.weekly_media,x.weekly_sponsor,x.weekly_overhead,x.last_net,x.distress,
+     CASE WHEN x.tier IN ('RISING','NATIONAL','GLOBAL') THEN 4 ELSE NULL END
     FROM jsonb_to_recordset($2::jsonb) AS x(
      id text,name text,home_market_id text,tier text,lifecycle text,mode text,cash bigint,debt bigint,
      media double precision,ai_financial_caution double precision,

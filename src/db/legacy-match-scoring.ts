@@ -13,6 +13,8 @@ import type {PortablePersona} from "../domain/portable-identity-types.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import type {TransactionPool} from "./transaction.js";
 import {staffAlumnusSql,worldStaffWithAlumni} from "../domain/alumni-staff-catalog.js";
+import {evaluateStaffCoverage,medicalInjuryRiskFactor} from "../domain/staff-coverage.js";
+import type {StaffRole} from "../domain/world-staff.js";
 import type {SqlRows} from "./world-operations.js";
 import {withWorldTransaction} from "./transaction.js";
 import {readCardParticipants,appearancesFromSlots} from "../domain/card-participants.js";
@@ -97,14 +99,15 @@ export async function previewArchivedShowMatchScoresInTransaction(
 ){
     const shows=await tx.query<{year:number;week:number;seed:string|number;booking_class:"REGULAR"|"PREMIUM";
       event_importance:number|null;injury_rate_multiplier:string|number|null;
-      tier:ShowTier;offer_code:string|null;legacy_tv:boolean;programme_name:string|null;
+      tier:ShowTier;staff_grace_until_week_index:number|null;offer_code:string|null;legacy_tv:boolean;programme_name:string|null;
       media_reach:number|null;alignment_history_loaded:boolean;programme_history_loaded:boolean;
       dirty_finish_history_loaded:boolean;linked_programme_matches:boolean;
       audience_profile:AudienceProfile|null;house_style?:HouseStyleTransition|null; booking_philosophy?:Philosophy|null;
-      show_staff:{staffId:string;alumnus:unknown}[]}>(
+      show_staff:{staffId:string;role:StaffRole;roleSlot:number;alumnus:unknown}[];
+      recent_staff_vacancies:{role:StaffRole;endedWeekIndex:number}[]}>(
       `SELECT d.year,d.week,w.seed,d.booking_class,d.event_importance,w.injury_rate_multiplier,
           network.offer_code,coalesce(p.weekly_media_income,0)>0 AS legacy_tv,
-          coalesce(series.name,d.show_name) AS programme_name,p.tier,
+          coalesce(series.name,d.show_name) AS programme_name,p.tier,p.staff_grace_until_week_index,
           w.alignment_history_loaded,w.programme_history_loaded,
           w.dirty_finish_history_loaded,p.media_reach,
           p.house_style,p.booking_philosophy,
@@ -114,15 +117,23 @@ export async function previewArchivedShowMatchScoresInTransaction(
            'risk',COALESCE(p.ai_risk_tolerance,50),
            'workrate',COALESCE(p.ai_match_quality_preference,50),
            'stars',COALESCE(p.ai_star_preference,50)) END AS audience_profile,
-          ARRAY(SELECT jsonb_build_object('staffId',employee.staff_id,
-           'alumnus',${staffAlumnusSql("employee")}) FROM ppw_staff_employments employee
+          ARRAY(SELECT jsonb_build_object('staffId',employee.staff_id,'role',employee.role,
+           'roleSlot',employee.role_slot,'alumnus',${staffAlumnusSql("employee")}) FROM ppw_staff_employments employee
            WHERE employee.world_id=d.world_id
             AND employee.promotion_id=d.promotion_id
             AND employee.status='ACTIVE'
-            AND employee.role IN('ROAD_AGENT','COMMENTATOR','REFEREE')
             AND employee.start_week_index <= (d.year-1)*52+d.week-1
-            AND employee.expires_week_index >= (d.year-1)*52+d.week-1)
+            AND employee.expires_week_index >= (d.year-1)*52+d.week-1
+           ORDER BY employee.role,employee.role_slot)
            AS show_staff,
+          ARRAY(SELECT jsonb_build_object('role',ended.role,'endedWeekIndex',ended.ended_week_index)
+           FROM ppw_staff_employments ended
+           WHERE ended.world_id=d.world_id
+            AND ended.promotion_id=d.promotion_id
+            AND ended.status='ENDED'
+            AND ended.ended_week_index <= (d.year-1)*52+d.week-1
+            AND ended.ended_week_index > (d.year-1)*52+d.week-5)
+           AS recent_staff_vacancies,
           EXISTS(SELECT 1 FROM ppw_programme_match_activities a
             WHERE a.world_id=d.world_id AND a.draft_id=d.draft_id
               AND a.promotion_id=d.promotion_id AND a.kind='MATCH')
@@ -150,6 +161,23 @@ export async function previewArchivedShowMatchScoresInTransaction(
     const show=shows[0]!;
     if(!assertStat(show.event_importance))
       throw new Error("Original event importance has not been migrated");
+    const showWeekIndex=(show.year-1)*52+show.week-1;
+    const resolvedShowStaff=worldStaffWithAlumni(show.seed,[],(show.show_staff??[]).flatMap(
+     employee=>employee.alumnus?[employee.alumnus]:[])).filter(s=>
+      (show.show_staff??[]).some(employee=>employee.staffId===s.staffId));
+    const slotByStaffId=new Map((show.show_staff??[]).map(e=>[e.staffId,e.roleSlot]));
+    const staffCoverage=evaluateStaffCoverage({
+     tier:show.tier,
+     weekIndex:showWeekIndex,
+     staffGraceUntilWeekIndex:show.staff_grace_until_week_index??null,
+     activeRoles:resolvedShowStaff.map(s=>({...s,roleSlot:slotByStaffId.get(s.staffId)??1})),
+     recentVacancies:show.recent_staff_vacancies??[],
+    });
+    const staffInjuryFactor=medicalInjuryRiskFactor({
+     medicalStaff:resolvedShowStaff.find(s=>s.role==="MEDICAL")??null,
+     medicalUncovered:staffCoverage.medicalUncovered,
+     refereeUncovered:staffCoverage.refereeUncovered,
+    });
     const slots=await tx.query<{
       slot_id:string;position:number;kind:string;payload:unknown;title_prestige:number|null;title_promotion_id:string|null;heritage_rule:HeritageRule|null;
     }>(
@@ -393,7 +421,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
            scoringFinish as "CLEAN_PIN"|"FLASH_PIN"|"SUBMISSION"|"PROTECTED_FINISH",
           plannedLengthMinutes:length,
           injuryRateMultiplier:Math.min(10,Number(show.injury_rate_multiplier)*
-           stipulationInjuryRisk(stip)*(effects.extraRisk??1)),
+           staffInjuryFactor*stipulationInjuryRisk(stip)*(effects.extraRisk??1)),
           mediaReach:show.media_reach,isMainEvent:index===matches.length-1,
         });
         const winningIndex=layout.sides.findIndex(x=>
@@ -479,7 +507,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
           intent:intent as MatchIntent,plannedFinish,
           style:stipulatedMatchStyle(stipulated,defaultMatchStyleForIntent(intent as MatchIntent)),
           plannedLengthMinutes:length,chemistryModifier:modifier,
-          stipulation:stipulated,injuryRateMultiplier:Math.min(10,rate*stipulationInjuryRisk(stipulated)*(effects.extraRisk??1)),
+          stipulation:stipulated,injuryRateMultiplier:Math.min(10,rate*staffInjuryFactor*stipulationInjuryRisk(stipulated)*(effects.extraRisk??1)),
           mediaReach:show.media_reach,
           isMainEvent:index===matches.length-1,
           interference:interruption,
@@ -543,7 +571,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
       };
       const score=scoreArchivedSinglesBeforeInjuries(scoringInput);
       const injuryRate=show.injury_rate_multiplier===null?null:
-        Math.min(10,Number(show.injury_rate_multiplier)*
+        Math.min(10,Number(show.injury_rate_multiplier)*staffInjuryFactor*
          stipulationInjuryRisk(stipulated)*(effects.extraRisk??1));
       const injuryPreview=injuryRate===null?null:previewArchivedInjuryStoppage({
         ...scoringInput,personIds:match.personIds,bookedWinnerId:match.winnerId,
@@ -878,7 +906,6 @@ export async function previewArchivedShowMatchScoresInTransaction(
      worldId:input.worldId,promotionId:input.promotionId,showId:input.showId,
       year:show.year,week:show.week,bookingClass:show.booking_class,stage:"PRE_INJURY_PRE_INTERFERENCE_PRE_SHOW_FLOW" as const,
       projections,showPacingPreview,showAlignmentPreview,showProgrammePreview,showFinishPreview,showMatchContextPreview,
-      showStaff:worldStaffWithAlumni(show.seed,[],(show.show_staff??[]).flatMap(
-       employee=>employee.alumnus?[employee.alumnus]:[])).filter(s=>
-        (show.show_staff??[]).some(employee=>employee.staffId===s.staffId))};
+      staffCoverageDrag:staffCoverage.presentationDrag,
+      showStaff:resolvedShowStaff};
 }

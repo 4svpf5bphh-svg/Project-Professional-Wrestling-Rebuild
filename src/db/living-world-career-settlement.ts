@@ -17,7 +17,7 @@ type Row={person_id:string;name:string;status:CareerStatus;career_stage:CareerSt
  match_craft:number|null;safety:number|null;stamina:number|null;
  presentation:number|null;matches:number;stars:string|number|null};
 const finite=(x:unknown)=>typeof x==="number"&&Number.isFinite(x);
-export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year:number,week:number,development:ReadonlyMap<string,CareerApproach|"DOJO">=new Map()){
+export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year:number,week:number,development:ReadonlyMap<string,CareerApproach|"DOJO">=new Map(),dojoMultipliers:ReadonlyMap<string,number>=new Map()){
  if(!worldId||worldId.length>200||!Number.isSafeInteger(year)||year<1||
   !Number.isSafeInteger(week)||week<1||week>52)throw new Error("Invalid career World week");
  const weekIndex=(year-1)*52+week-1;
@@ -97,6 +97,7 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
    skills:{inRingQuality:p.in_ring_quality!,matchCraft:p.match_craft!,
     safety:p.safety!,stamina:p.stamina!,presentation:p.presentation!}};
   const approach=development.get(p.person_id);
+  const dojoMult=approach==="DOJO"?(dojoMultipliers.get(p.person_id)??1):1;
   const learning=Math.max(.12,1-p.career_experience!/108);
   const change=originalCareerWeek(previous,p.matches,
    p.stars===null?0:Number(p.stars),approach==="MENTORSHIP");
@@ -106,8 +107,8 @@ export async function settleLivingWrestlerCareers(tx:SqlRows,worldId:string,year
   saved.push({person_id:p.person_id,before_age:p.biological_age!,
    age:change.next.biologicalAge,experience:change.next.careerExperience,
    career_stage:change.next.careerStage,ring:Math.min(100,change.next.skills.inRingQuality+(approach==="PROVING_GROUND"?.32*learning:0)),
-   craft:Math.min(100,change.next.skills.matchCraft+(approach==="DOJO"?.24*learning:0)),
-   safety:Math.min(100,change.next.skills.safety+(approach==="DOJO"?.12*learning:0)),
+   craft:Math.min(100,change.next.skills.matchCraft+(approach==="DOJO"?.24*learning*dojoMult:0)),
+   safety:Math.min(100,change.next.skills.safety+(approach==="DOJO"?.12*learning*dojoMult:0)),
    stamina:change.next.skills.stamina,presentation:Math.min(100,change.next.skills.presentation+(approach==="CHARACTER"?.4*learning:0)),
    // A certified run can introduce an emerging name to the wider audience.
    // The usual crowd, popularity and contract systems still determine value.

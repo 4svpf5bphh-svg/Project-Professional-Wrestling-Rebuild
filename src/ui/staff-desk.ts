@@ -10,6 +10,7 @@ import {STAFF_PURPOSE,type StaffMeetingTarget} from "../domain/staff-meeting-bri
 import {staffOfficeThemeClass} from "../domain/staff-office-themes.js";
 import {managementContractHorizon} from "../domain/backstage-management-context.js";
 import {staffOfficeBrand,staffOfficeSections} from "./staff-office-presentation.js";
+import {staffRoleCapacity} from "../domain/staff-coverage.js";
 export type StaffView=Awaited<ReturnType<typeof readStaffWorkspace>>;
 export interface StaffPort{
  load():Promise<StaffView>;
@@ -154,8 +155,13 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    "The booking deadline has passed. Staff contracts can be reviewed but not changed until the next week."));
   const overview=el("section","ppw-staff-office-overview");
   const cards=el("div","ppw-staff-overview-grid");
+  const coverage=(view as Partial<StaffView>).staffCoverage??null;
+  const deptValue=coverage&&coverage.requiredSeats>0
+   ?coverage.filledRequiredSeats+"/"+coverage.requiredSeats
+   :view.employees.length+"/"+STAFF_ROLES.length;
+  const deptLabel=coverage&&coverage.requiredSeats>0?"TIER COVERAGE":"DEPARTMENTS";
   for(const [value,label] of [
-   [view.employees.length+"/"+STAFF_ROLES.length,"DEPARTMENTS"],
+   [deptValue,deptLabel],
    [money(view.weeklyPayroll),"WEEKLY PAYROLL"],
    [money(view.promotionCash),"CASH AVAILABLE"]
   ] as const){
@@ -163,6 +169,31 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    card.append(el("strong","",value),el("small","",label));cards.append(card);
   }
   overview.append(cards);
+  if(coverage&&(coverage.requiredSeats>0||coverage.totalActiveSeats>0)){
+   const strip=el("div","ppw-staff-coverage-strip");
+   if(coverage.requiredSeats===0){
+    strip.append(el("small","ppw-staff-muted","Independent tier · specialist staff optional ("+coverage.totalActiveSeats+" active)"));
+   }else if(!coverage.vacancies.length){
+    strip.append(el("small","ppw-staff-muted",coverage.tier+" tier · all "+coverage.requiredSeats+" required desks filled"));
+   }else if(!coverage.uncoveredRoles.length){
+    const graceMax=Math.max(coverage.tierGraceWeeksRemaining,...coverage.vacancies.map(v=>v.graceWeeksRemaining));
+    strip.append(el("small","ppw-staff-muted",coverage.tier+" tier · 4-week grace ("+graceMax+" wks left) · open: "+coverage.vacancies.map(v=>roles(v.role)).join(", ")));
+   }else{
+    const effects:string[]=[];
+    if(coverage.presentationDrag>0)effects.push("-"+coverage.presentationDrag.toFixed(1)+" crowd presentation");
+    if(coverage.productionSurchargeRate>0)effects.push("+4% production overrun");
+    if(coverage.medicalUncovered)effects.push("higher injury/recovery load");
+    else if(coverage.trainerUncovered)effects.push("slower recovery");
+    strip.append(el("small","ppw-staff-coverage-alert",
+     coverage.tier+" tier shortfall ("+coverage.uncoveredRoles.map(r=>roles(r)).join(", ")+")"+
+     (effects.length?" · "+effects.join(", "):"")));
+    strip.append(button("Recruit open desk →",()=>{
+     department=coverage.uncoveredRoles[0]??coverage.vacancies[0]!.role;
+     selectPane("MARKET");
+    }));
+   }
+   overview.append(strip);
+  }
 
   root.append(overview);
   const nav=el("nav","ppw-staff-nav ppw-staff-workspaces");
@@ -212,52 +243,67 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   const team=el("section","ppw-staff-panel ppw-staff-team");
   team.append(el("span","ppw-staff-kicker","YOUR BACKSTAGE CREW"),
    el("h2","","Departments"),el("p","ppw-staff-muted",
-    "One exclusive World employee per role. Vacancies have basic cover. Renewals replace the existing salary and remaining term immediately."));
+    "Unique World specialists per role (up to two Commentators). Vacancies have basic cover; higher tiers expect dedicated leads."));
   const teamRows=el("div","ppw-staff-team-list");
   for(const role of STAFF_ROLES){
-   const member=view.employees.find(e=>e.role===role);
-
-   const item=el("article","ppw-staff-role-row");
-   item.append(el("span","ppw-staff-manager-avatar",member?
-    member.name.split(" ").slice(0,2).map(w=>w[0]).join(""):"＋"));
-   const detail=el("div","ppw-staff-role-info");
-   detail.append(el("small","",roles(role).toUpperCase()),
-    el("strong","",member?.name??"Position vacant"),
-    el("span","",member?member.personality+" · "+member.specialism:
-     "Basic cover · no weekly staff wage"));
-   if(member)detail.append(
-    staffAttributes([["Craft",member.craft],["People",member.people],
-     ["Reliability",member.reliability],["Morale",member.morale]]),
-    el("span","","Expires Y"+(Math.floor(member.expiresWeekIndex/52)+1)+" · W"+(member.expiresWeekIndex%52+1)+
-     " ("+member.weeksRemaining+" weeks left)"),
-    el("span","",money(member.weeklySalary)+" per week · "+money(member.buyoutCost)+" buyout"));
-   item.append(detail);
-   if(member){
-    const actions=el("div","ppw-staff-actions");
-    if(member.weeksRemaining<=13){
-     if(renewing===member.employmentId){
-      const entry=salaryInput(member.employmentId,member.weeklySalary);
-      actions.append(entry,button("Offer renewal",
-       ()=>void act("RENEW",member.employmentId,Number(entry.value)),
-       saving||!view.canEdit));
-     }else actions.append(button("Renew",()=>{
-      renewing=member.employmentId;offers.set(member.employmentId,member.weeklySalary);render();
-     },saving||!view.canEdit));
-    }
-    if(confirming===member.employmentId){
-     actions.append(el("span","ppw-staff-buyout",
-      "Buyout "+money(member.buyoutCost)+" · exact remaining wages"),
-      button("Confirm buyout",()=>void act("RELEASE",member.employmentId),
-       saving||!view.canEdit||view.promotionCash<member.buyoutCost,"destructive"),
-      button("Cancel",()=>{confirming="";render();}));
-    }else actions.append(button("Release",()=>{confirming=member.employmentId;render();},
-     saving||!view.canEdit));
-    item.append(actions);
-    item.append(staffDossier(member));
-   }else item.append(button("Recruit",()=>{
-    department=role;pane="MARKET";render();
-   }));
-   teamRows.append(item);
+   const roleMembers=view.employees.filter(e=>e.role===role);
+   const showDuo=role==="COMMENTATOR"&&((view as Partial<StaffView>).tier==="GLOBAL"||roleMembers.length>=1||
+    (view.staffOffers??[]).some(b=>b.role==="COMMENTATOR"&&b.status==="PENDING"));
+   const seatList=showDuo?[1,2]:[1];
+   for(const seat of seatList){
+    const member=role==="COMMENTATOR"
+     ?(roleMembers.find(e=>(e.roleSlot??1)===seat)??(seat===1&&roleMembers.length===1&&(roleMembers[0]!.roleSlot??1)===1?roleMembers[0]:undefined))
+     :roleMembers[0];
+    const item=el("article","ppw-staff-role-row");
+    item.append(el("span","ppw-staff-manager-avatar",member?
+     member.name.split(" ").slice(0,2).map(w=>w[0]).join(""):"＋"));
+    const detail=el("div","ppw-staff-role-info");
+    const roleHeading=role==="COMMENTATOR"&&showDuo
+     ?(seat===1?"COMMENTATOR · LEAD (SEAT 1)":"COMMENTATOR · CO-HOST (SEAT 2)")
+     :roles(role).toUpperCase();
+    const roleVacantSub=role==="REFEREE"
+     ?"Head of Refereeing · basic cover · no weekly staff wage"
+     :"Basic cover · no weekly staff wage";
+    const roleActiveSub=member
+     ?(role==="REFEREE"?"Head of Refereeing · ":"")+member.personality+" · "+member.specialism
+     :roleVacantSub;
+    detail.append(el("small","",roleHeading),
+     el("strong","",member?.name??"Position vacant"),
+     el("span","",roleActiveSub));
+    if(member)detail.append(
+     staffAttributes([["Craft",member.craft],["People",member.people],
+      ["Reliability",member.reliability],["Morale",member.morale]]),
+     el("span","","Expires Y"+(Math.floor(member.expiresWeekIndex/52)+1)+" · W"+(member.expiresWeekIndex%52+1)+
+      " ("+member.weeksRemaining+" weeks left)"),
+     el("span","",money(member.weeklySalary)+" per week · "+money(member.buyoutCost)+" buyout"));
+    item.append(detail);
+    if(member){
+     const actions=el("div","ppw-staff-actions");
+     if(member.weeksRemaining<=13){
+      if(renewing===member.employmentId){
+       const entry=salaryInput(member.employmentId,member.weeklySalary);
+       actions.append(entry,button("Offer renewal",
+        ()=>void act("RENEW",member.employmentId,Number(entry.value)),
+        saving||!view.canEdit));
+      }else actions.append(button("Renew",()=>{
+       renewing=member.employmentId;offers.set(member.employmentId,member.weeklySalary);render();
+      },saving||!view.canEdit));
+     }
+     if(confirming===member.employmentId){
+      actions.append(el("span","ppw-staff-buyout",
+       "Buyout "+money(member.buyoutCost)+" · exact remaining wages"),
+       button("Confirm buyout",()=>void act("RELEASE",member.employmentId),
+        saving||!view.canEdit||view.promotionCash<member.buyoutCost,"destructive"),
+       button("Cancel",()=>{confirming="";render();}));
+     }else actions.append(button("Release",()=>{confirming=member.employmentId;render();},
+      saving||!view.canEdit));
+     item.append(actions);
+     item.append(staffDossier(member));
+    }else item.append(button("Recruit",()=>{
+     department=role;pane="MARKET";render();
+    }));
+    teamRows.append(item);
+   }
   }
   team.append(teamRows);
   if(pane==="TEAM"){root.append(team);return;}
@@ -286,6 +332,13 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
   duration.setAttribute("aria-label","Contract length");
   const options=el("div","ppw-staff-term-options");
   options.append(el("strong","","Contract length"),duration);market.append(options);
+  const roleCap=staffRoleCapacity(department);
+  const activeInRole=view.employees.filter(e=>e.role===department).length;
+  const pendingInRole=(view.staffOffers??[]).filter(b=>b.role===department&&b.status==="PENDING").length;
+  const roleFull=activeInRole+pendingInRole>=roleCap;
+  if(department==="COMMENTATOR"&&activeInRole+pendingInRole===1){
+   market.append(el("p","ppw-staff-note","Broadcast Seat 2 open — hire a second commentator for duo coverage."));
+  }
   const candidates=el("div","ppw-staff-candidates");
   const available=view.market.filter(m=>m.role===department);
   if(!available.length)candidates.append(el("p","ppw-staff-muted",
@@ -313,8 +366,8 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    const controls=el("div","ppw-staff-market-actions");
    controls.append(amount,button("Offer contract",
     ()=>void act("HIRE",candidate.staffId,Number(amount.value)),
-    saving||!view.canEdit||view.employees.some(e=>e.role===department)||
-     (view.staffOffers??[]).some(b=>b.role===department&&b.status==="PENDING"),"primary"));
+    saving||!view.canEdit||roleFull||
+     (view.staffOffers??[]).some(b=>b.staffId===candidate.staffId&&b.status==="PENDING"),"primary"));
    card.append(identity,staffDossier(candidate),controls);candidates.append(card);
   }
   market.append(candidates);
