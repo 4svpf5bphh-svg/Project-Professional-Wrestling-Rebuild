@@ -599,3 +599,40 @@ test("limited dates can cover a second match on a thin card without double-booki
  assert.equal(disrupted.status,"READY");
  if(disrupted.status==="READY")assert.equal(disrupted.matches.length,1);
 });
+
+test("certified lineup history preserves teams, rotates tag opponents and decays within eight weeks",()=>{
+ const men=roster.filter(p=>p.bookingDivision==="MEN");
+ const teams=Array.from({length:4},(_,i)=>({teamId:"ranked"+i,aId:men[i*2]!.personId,bId:men[i*2+1]!.personId}));
+ const input={...base,week:11,establishedTeams:teams};
+ const usual=chooseAiWorldCard(input);
+ if(usual.status!=="READY")throw Error("Expected a tag card");
+ const tag=usual.matches.find(m=>m.sides?.some(s=>s.participants.length===2))!;
+ const sides=tag.sides!.map(s=>s.participants.map(p=>p.personId));
+ const history=[9,8,7,6].map(weekIndex=>({weekIndex,sides,featured:false}));
+ const rotated=chooseAiWorldCard({...input,certifiedLineups:history});
+ if(rotated.status!=="READY")throw Error("Expected a rotated tag card");
+ const alternate=rotated.matches.find(m=>m.matchType==="TAG")!;
+ assert.notDeepEqual(alternate.sides,tag.sides);
+ const title=chooseAiWorldCard({...input,eventType:"MAJOR",certifiedLineups:history,
+  tagTitles:[{championshipId:"tag-belt",heat:95,holderTeamId:teams[0]!.teamId,bookingDivision:"MEN"}]});
+ assert.ok(title.status==="READY"&&title.matches.some(m=>m.championshipId==="tag-belt"&&
+  m.sides?.some(s=>s.participants.some(p=>p.personId===teams[0]!.aId))));
+ const stale=chooseAiWorldCard({...input,certifiedLineups:history.map(m=>({...m,weekIndex:1}))});
+ assert.deepEqual(stale,usual);
+});
+
+test("same cast in different teams or in singles has a distinct history key",async()=>{
+ const {aiBookingHistory}=await import("../src/domain/ai-booking-history.js");
+ const history=aiBookingHistory([{weekIndex:7,sides:[["a:b","c"],["a","b:c"]],featured:false},
+  {weekIndex:6,sides:[["a:b"],["c"],["d"]],featured:false}],8);
+ assert.equal(history.repeat([["b:c","a"],["c","a:b"]]),1);
+ assert.equal(history.repeat([["c","a"],["b:c","a:b"]]),0);
+ assert.equal(history.repeat([["a:b"],["c"]]),0);
+ assert.equal(history.repeat([["c"],["d"],["a:b"]]),.875);
+ assert.equal(history.exposure("c"),1.875);
+ const men=roster.filter(p=>p.bookingDivision==="MEN").slice(0,2);
+ const fallback=chooseAiWorldCard({...base,roster:men,certifiedLineups:[{
+  weekIndex:2,sides:men.map(p=>[p.personId]),featured:false,
+ }]});
+ assert.ok(fallback.status==="READY"&&fallback.matches.length===1);
+});

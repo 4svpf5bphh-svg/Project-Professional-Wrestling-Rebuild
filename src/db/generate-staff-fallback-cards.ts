@@ -18,7 +18,7 @@ import {characterManagerScene} from "../domain/character-managers.js";
 import {characterManagerRights,maxManagerClients} from "./character-managers.js";
 import {chooseAiManagedPromo,chooseAiTelevisionCard,chooseAiWorldCard,programmeAiCard,fitAiTelevisionSlot,chooseAiTitleChallenger,type AiRosterCandidate,type AiScreenGuide,type AiCardMatch,type AiCardInput} from "../domain/ai-world-card.js";
 import {aiPromotionStrategy} from "../domain/ai-promotion-strategy.js";
-import {aiTagPairKey,planAiProgrammeBeat,startAiProgramme,type AiProgramme,type AiProgrammeAngle} from "../domain/ai-programmes.js";
+import {aiTagPairKey,bookAiProgrammeAngle,planAiProgrammeBeat,startAiProgramme,type AiProgramme,type AiProgrammeAngle} from "../domain/ai-programmes.js";
 import type {ProgrammePayoff} from "../domain/programme-finales.js";
 import {insertAiProgrammes,planAiFinales,readAiFactionCasts,readAiProgrammes,readAiTagSeparations,retireAiProgrammes}
  from "./ai-programmes.js";
@@ -52,7 +52,7 @@ type SignedCandidate={
 type Generated={promotionId:string;showId:string;day:number;venueId:string;
   participants:{personId:string;contractId:string}[];
   scriptedWinner:string;bookingDivision:"MEN"|"WOMEN";origin:"STAFF_FALLBACK"|"AI";
-  matches?:AiCardMatch[];angle?:AiProgrammeAngle;supportPromo?:BookedSegmentPayload;bookingClass:"REGULAR"|"PREMIUM";
+  matches?:AiCardMatch[];angle?:AiProgrammeAngle;secondaryAngle?:AiProgrammeAngle;supportPromo?:BookedSegmentPayload;bookingClass:"REGULAR"|"PREMIUM";
   programming?:BookedSegmentPayload[];
   managedPromo?:NonNullable<ReturnType<typeof chooseAiManagedPromo>>;
   eventType:"REGULAR"|"MAJOR";importance:number;
@@ -334,35 +334,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
         }
       }
       const booked=[...existing.values()];
-      // One bounded, narrow 2-week lookback per World batch—not an archive
-      // scan and never a full wrestler/profile download.
       const aiNeeded=all.some(x=>x.status==="AI_MANAGED");
-      const cutoff=Math.max(0,weekIndex-2);
-      const prior=aiNeeded?await tx.query<{
-        promotion_id:string;person_a:string|null;person_b:string|null}>(`
-       SELECT c.promotion_id,
-        s.payload->'participants'->0->>'personId' AS person_a,
-        s.payload->'participants'->1->>'personId' AS person_b
-       FROM ppw_completed_shows c
-       JOIN ppw_completed_show_matches m ON m.world_id=c.world_id
-        AND m.show_id=c.show_id
-       JOIN ppw_card_slots s ON s.world_id=m.world_id
-        AND s.draft_id=m.show_id AND s.slot_id=m.match_id
-       WHERE c.world_id=$1 AND c.promotion_id=ANY($6::text[])
-        AND (c.year,c.week)>=($2,$3)
-        AND (c.year,c.week)<($4,$5)
-        AND jsonb_array_length(s.payload->'participants')=2
-       ORDER BY c.year DESC,c.week DESC,c.promotion_id,m.match_id LIMIT 2561`,
-       [input.worldId,Math.floor(cutoff/52)+1,cutoff%52+1,year,week,
-        all.filter(x=>x.status==="AI_MANAGED").map(x=>x.promotion_id)]):[];
-      if(prior.length>2560)throw new Error("Recent AI pairing history exceeds bound");
-      const recent=new Map<string,string[]>();
-      for(const r of prior){
-        if(!r.person_a||!r.person_b)continue;
-        const keys=recent.get(r.promotion_id)??[];
-        keys.push(r.person_a<r.person_b?r.person_a+":"+r.person_b:r.person_b+":"+r.person_a);
-        recent.set(r.promotion_id,keys);
-      }
       const profiles=aiNeeded?await tx.query<{
         promotion_id:string;ai_risk_tolerance:number|null;
         ai_match_quality_preference:number|null;ai_star_preference:number|null}>(`
@@ -514,7 +486,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
         if(!holder)return [];
         const challenger=chooseAiTitleChallenger({
          roster:eligible,holderId,championshipId,worldSeed:String(worlds[0]!.seed),promotionId,year,week,
-         recentPairs:recent.get(promotionId)??[],recentResults:context?.recentSingles.get(promotionId)??[]
+         certifiedLineups:context?.lineups.get(promotionId),recentResults:context?.recentSingles.get(promotionId)??[]
         });
         return challenger?[{aId:holderId,bId:challenger.personId,holderId,
          kind:"SINGLES_TITLE",championshipId,heat,championshipContest:"INTERIM"}]:[];
@@ -563,7 +535,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
        }
       }
       const staged=new Set<string>();
-      const creativeFor=(promotionId:string,roster:AiRosterCandidate[],premium:boolean,hold?:string)=>{
+      const creativeBeats=(promotionId:string,roster:AiRosterCandidate[],premium:boolean,hold?:string)=>{
        const next=nextPremium.get(promotionId)??null;
        const beats=(stories.get(promotionId)??[]).flatMap(programme=>{
         if(staged.has(programme.programmeId)||programme.programmeId===hold||
@@ -575,12 +547,35 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
        });
        return beats.sort((a,b)=>Number(!!b.payoff)-Number(!!a.payoff)||
         (a.programme.lastWeek??a.programme.started-3)-(b.programme.lastWeek??b.programme.started-3)||
-        a.programme.programmeId.localeCompare(b.programme.programmeId))[0]??null;
+        a.programme.programmeId.localeCompare(b.programme.programmeId));
       };
-      const protectedPair=(promotionId:string):[string,string]|undefined=>{
-       const programme=stories.get(promotionId)?.find(p=>
-        p.format==="RIVALRY"&&p.sideA.length===1&&p.sideB.length===1);
-       return programme?[programme.sideA[0]!,programme.sideB[0]!]:undefined;
+      const creativeFor=(promotionId:string,roster:AiRosterCandidate[],premium:boolean,hold?:string)=>
+       creativeBeats(promotionId,roster,premium,hold)[0]??null;
+      const protectedPairs=(promotionId:string):[string,string][]=>(stories.get(promotionId)??[])
+       .filter(p=>p.format==="RIVALRY"&&p.sideA.length===1&&p.sideB.length===1)
+       .map(p=>[p.sideA[0]!,p.sideB[0]!]);
+      const secondaryAngle=(promotionId:string,roster:AiRosterCandidate[],
+       card:Extract<ReturnType<typeof chooseAiWorldCard>,{status:"READY"}>,
+       programme:NonNullable<Parameters<typeof chooseAiWorldCard>[0]["programme"]>,premium:boolean,hold?:string)=>{
+       if(programme.targetMinutes<60||(stories.get(promotionId)?.length??0)<2)return undefined;
+       const featured=new Set(card.matches.filter(m=>m.programmeId||m.supportingProgrammeId||m.championshipId)
+        .flatMap(m=>m.participants.map(p=>p.personId)));
+       for(const p of card.angle?.payload.participants??[])featured.add(p.personId);
+       const cast=new Set(card.matches.flatMap(m=>m.participants.map(p=>p.personId)));
+       const available=new Map(roster.filter(p=>cast.has(p.personId)&&!featured.has(p.personId))
+        .map(p=>[p.personId,p]));
+       const minutes=card.matches.reduce((n,m)=>n+m.plannedLengthMinutes,
+        card.angle?.payload.durationMinutes??card.incidentPromo?.durationMinutes??0);
+       const limit=programme.slotMinutes===null?programme.limitMinutes??Infinity:programme.slotMinutes-4;
+       for(const beat of creativeBeats(promotionId,roster,premium,hold)){
+        if(beat.kind!=="ANGLE"||beat.programme.programmeId===card.angle?.programmeId||
+         [...beat.programme.sideA,...beat.programme.sideB].some(id=>featured.has(id)))continue;
+        const scene=bookAiProgrammeAngle(beat,available,1);
+        if(!scene||minutes+(scene.payload.durationMinutes??0)>limit)continue;
+        staged.add(scene.programmeId);
+        return {...scene,payload:{...scene.payload,slotId:"ai-secondary-programme-angle"}};
+       }
+       return undefined;
       };
       const registerCreative=(promotionId:string,card:Extract<ReturnType<typeof chooseAiWorldCard>,{status:"READY"}>)=>{
        const participants=[...card.matches.flatMap(m=>m.participants),...(card.angle?.payload.participants??[])];
@@ -661,7 +656,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
              const candidate=chooseAiTitleChallenger({
                roster,holderId:t.holderId,championshipId:t.championshipId,
                worldSeed:String(worlds[0]!.seed),promotionId,year,week,
-               recentPairs:recent.get(promotionId)??[],
+               certifiedLineups:context?.lineups.get(promotionId),
               recentResults:[...(context?.recentSingles.get(promotionId)??[]),
                  ...(context?.recentTags.get(promotionId)??[])],
              });
@@ -684,8 +679,8 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
              matchQualityPreference:Math.min(100,profile.ai_match_quality_preference!+(counterProgram?6:0)),
              starPreference:Math.min(100,profile.ai_star_preference!+(counterProgram?8:0)),
              strategy:strategyFor(promotionId),creative,
-             protectedProgrammePair:protectedPair(promotionId),
-             recentPairs:recent.get(promotionId)??[],
+             protectedProgrammePairs:protectedPairs(promotionId),
+             certifiedLineups:context?.lineups.get(promotionId),
               recentResults:[...(context?.recentSingles.get(promotionId)??[]),
                  ...(context?.recentTags.get(promotionId)??[])],
              featuredPairs:[...interimChallengers(promotionId,roster,false),...challengers,...rivals],
@@ -719,11 +714,13 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           const supportPromo=card.incidentPromo??managedPromo?.scene;
           const primary=card.angle?.payload??supportPromo;
           const matches=fitAiTelevisionSlot(card.matches,programme,primary);
-          const programming=programmeAiCard({programme,matches,primary,roster:eligible});
+          const second=secondaryAngle(promotionId,eligible,{...card,matches},programme,false,
+           premiumFinale?.payoff?premiumFinale.programme.programmeId:undefined);
+          const programming=programmeAiCard({programme,matches,primary,secondary:second?.payload,roster:eligible});
           generated.push({promotionId,showId,day:card.schedule.day,
             venueId:card.schedule.venueId,participants:main.participants,
             scriptedWinner:main.scriptedWinner,bookingDivision:main.bookingDivision,
-            origin:"AI",matches,angle:card.angle,supportPromo,programming,
+            origin:"AI",matches,angle:card.angle,secondaryAngle:second,supportPromo,programming,
             managedPromo,bookingClass:"REGULAR",
             eventType,importance,seriesId:tv?.seriesId??null,showName:tv?.name??null});
           const performers=registerCreative(promotionId,card);
@@ -792,7 +789,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           const challenger=chooseAiTitleChallenger({
            roster,holderId:title.holderId,championshipId:title.championshipId,
            worldSeed:String(worlds[0]!.seed),promotionId,year,week,
-           recentPairs:recent.get(promotionId)??[],
+           certifiedLineups:context?.lineups.get(promotionId),
            recentResults:[...(context?.recentSingles.get(promotionId)??[]),
                 ...(context?.recentTags.get(promotionId)??[])]
           });
@@ -818,8 +815,8 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           starPreference:profile.ai_star_preference,
           strategy:strategyFor(promotionId),creative,
           allowMultiWay:roster.length>=14,
-          protectedProgrammePair:protectedPair(promotionId),
-          recentPairs:recent.get(promotionId)??[],
+          protectedProgrammePairs:protectedPairs(promotionId),
+          certifiedLineups:context?.lineups.get(promotionId),
              recentResults:[...(context?.recentSingles.get(promotionId)??[]),
                 ...(context?.recentTags.get(promotionId)??[])],
           featuredPairs:[...interimChallengers(promotionId,roster,true),...titleChallenges,
@@ -835,12 +832,13 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           continue;
         }
         const main=card.matches[card.matches.length-1]!;
+        const second=secondaryAngle(promotionId,roster,card,programme,true);
         generated.push({promotionId,showId,day:card.schedule.day,
           venueId:card.schedule.venueId,participants:main.participants,
           scriptedWinner:main.scriptedWinner,bookingDivision:main.bookingDivision,
-          origin:"AI",matches:card.matches,angle:card.angle,bookingClass:"PREMIUM",
+          origin:"AI",matches:card.matches,angle:card.angle,secondaryAngle:second,bookingClass:"PREMIUM",
           supportPromo:card.incidentPromo,programming:programmeAiCard({programme,matches:card.matches,
-           primary:card.angle?.payload??card.incidentPromo,roster}),
+           primary:card.angle?.payload??card.incidentPromo,secondary:second?.payload,roster}),
           eventType:"MAJOR",importance:ppv.importance,
           seriesId:ppv.seriesId,showName:ppv.name});
         const performers=registerCreative(promotionId,card);
@@ -876,7 +874,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           showId:string;slotId:string;position:number;kind:"MATCH"|"SEGMENT";
           payload:Record<string,unknown>;programmeId?:string;payoff?:ProgrammePayoff;
         }>(show=>{
-          const angles=[...(show.angle?[show.angle.payload]:[]),...(show.supportPromo?[show.supportPromo]:[]),
+          const angles=[...(show.angle?[show.angle.payload]:[]),...(show.secondaryAngle?[show.secondaryAngle.payload]:[]),...(show.supportPromo?[show.supportPromo]:[]),
            ...show.programming??[]].sort((a,b)=>a.position-b.position);
           return show.matches?
           [...show.matches.map((match,index)=>{
@@ -904,7 +902,8 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           });}),...angles.map((scene,index)=>({
             showId:show.showId,slotId:scene.slotId,position:scene.position+index,
             kind:"SEGMENT" as const,
-            ...(scene===show.angle?.payload?{programmeId:show.angle.programmeId,payoff:show.angle.payoff}:{}),
+            ...(scene===show.angle?.payload?{programmeId:show.angle.programmeId,payoff:show.angle.payoff}:
+             scene===show.secondaryAngle?.payload?{programmeId:show.secondaryAngle.programmeId,payoff:show.secondaryAngle.payoff}:{}),
             payload:{...scene,position:scene.position+index,scriptedBy:"AI_WORLD_BOOKER"},
           }))]:
           [{showId:show.showId,slotId:"emergency-singles",position:0,kind:"MATCH",

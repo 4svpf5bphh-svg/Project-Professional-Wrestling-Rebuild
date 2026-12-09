@@ -1,5 +1,9 @@
 # Current PPW development state — MPR6
 
+## 2026-12-09 — MPR6 certified booking checkpoint
+
+Resume from the verified remote HEAD of `multiplayer-readiness/mpr6-intelligent-rivals` following CODEX-START. The Track A checkpoint replaces the narrow pair lookup with eight weeks of certified, side-aware rotation and stages a second independent programme angle on suitable shows. The exact checkpoint is the first branch commit after prepared parent `ab1d6082e784172a7c30b66ecca2255441c9575b`. Track B, the paired candidate tier run and integrated verification are next. Local baseline and focused test evidence are in [CALIBRATION](living-world/CALIBRATION.md#mpr6-rival-booking-baseline).
+
 ## 2026-12-09 — MPR6 scope amendment: promoter wars
 
 Owner explicitly approved genuine AI-generated promoter dialogue, persistent public thread continuity and AI/human/human public exchanges with player-confirmed exact responses. See the Track B extension in MPR6-INTELLIGENT-RIVALS.md. Existing provider/spend caps unchanged; prioritize shared weekly public editorial batch, at most one bounded extra World-level dispatch only if necessary within existing caps; zero live provider calls in development. No automatic human quotes, mechanical relations effects, rating/economy changes, production access or cron. This is the latest assignment instruction; earlier zero-new-dispatch wording is superseded only for bounded dialogue. Documentation checkpoint only, implementation and tests outstanding.

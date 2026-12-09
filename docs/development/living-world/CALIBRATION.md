@@ -856,3 +856,16 @@ The approved sign-in layout uses the existing auth and session endpoints and exi
 - The signed Home overview still performs one SQL statement. The selected-assistant disposable fixture with private priorities returned one SQL row and 3,295 encoded result bytes. The existing 643-wrestler mobile workload retained its ceiling and returned 15 statements, 86 rows and 45,356 encoded result bytes. The Track C checkpoint reported 45,302 bytes for those screens. Contract Desk measured five statements with 122 rows and 75,538 encoded bytes on its 600-person World. Existing desk SQL ceilings remained in force. Results has one indexed scoped read after final reveal when a packet contains that show. Preference saves and the explicitly opened History panel each use one statement. Weekly snapshot and disabled-route fallback are part of existing weekly statements.
 - In the disposable two-manager equivalent-evidence case, the mocked Sol Low requests were byte-identical at 934 bytes each and capped at 400 completion tokens each. The mock accounted for 314 total tokens per accepted reply; both promotions used the shared Sol/Astra allowance. The entire mocked lease/allowance case took 674 ms locally, including setup, publication, an expired claim and an allowance denial. Quiet, expired and allowance-denied paths did not dispatch. This is an offline transport/SQL measurement. It gives no live latency or provider-billing estimate.
 - The per-seat grace correction removes duplicate coverage from repeated departures in the same seat. One vacant slot can earn one four-week grace period; filling that slot does not extend grace to a never-filled co-host slot. Reuse the matched seed 7241 Track C payroll and balance table above. The integrated candidate also runs the standard 52-week verification in **Verify rebuild**. Migration 0229 was parsed and replayed on disposable PostgreSQL; the hosted gate applies both 0228 and 0229 twice.
+
+
+## MPR6 rival booking baseline
+
+The prepared branch `ab1d6082e784172a7c30b66ecca2255441c9575b` passed 41 targeted unit cases and one disposable 52-week tier run (eight promotions, seed 7241, 65.5 seconds, 52 editions certified, all companies healthy, zero external provider requests). The toolkit's `verify three-years` entry point ran with `PPW_BALANCE_FOUNDATIONS=tiers PPW_BALANCE_SEED=7241 PPW_BALANCE_WEEKS=52`. The pre-existing disposable template lacked recent schema, so this result uses a fresh PostgreSQL 16 database with migrations 0001–0229.
+
+| Certified week | Queries | Rows | Result bytes | Write statements | SQL elapsed ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1,115 | 5,070 | 1,202,626 | 360 | 1,761.30 |
+| 13 | 1,141 | 5,312 | 1,250,961 | 312 | 1,206.15 |
+| 52 | 1,031 | 5,278 | 1,353,730 | 310 | 1,411.58 |
+
+The Track A checkpoint passed 43 focused booking cases and the 48-case focused run including PostgreSQL. The new eight-week lineup query returns up to 80 complete lineups per eligible AI promotion, replaces the earlier singles-only read and uses the existing certified show date index. The separate contender projection keeps its prior bound. The integrated candidate still needs the paired tier run and workload measurements. Client metrics here are PostgreSQL proxies for Neon transfer, with no live billing or provider access.

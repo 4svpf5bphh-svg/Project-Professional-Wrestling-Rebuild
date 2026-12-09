@@ -1,5 +1,9 @@
 # PPW development checkpoint ledger
 
+## 2026-12-09 — MPR6 rival booking checkpoint
+
+Parent `ab1d6082e784172a7c30b66ecca2255441c9575b`. Changed `src/db/ai-booking-context.ts`, `src/db/generate-staff-fallback-cards.ts`, `src/domain/ai-booking-history.ts`, `src/domain/ai-world-card.ts` and `tests/ai-world-card.test.ts`. The certified eight-week lineup window uses the existing date index and replaces the previous two-week singles query. Booking preferences weigh recent repeat and exposure effects for filler and protect title and programme matches. A second programme scene needs a separate cast, a suitable show window and already reserved contracts. No migration in this checkpoint. The prepared baseline passed 41 focused cases and 52 tier weeks at seed 7241. The checkpoint passed 43 booking cases and the earlier 48-case targeted run including premium schedules, programme settlement, earned contenders and retired alumni. Next, integrate public promoter dialogue on the same branch and run the candidate comparison plus hosted verification. [Calibration](living-world/CALIBRATION.md#mpr6-rival-booking-baseline)
+
 ## 2026-12-09 — MPR6 scope amendment: promoter wars
 
 Owner explicitly approved genuine AI-generated promoter dialogue, persistent public thread continuity and AI/human/human public exchanges with player-confirmed exact responses. See the Track B extension in MPR6-INTELLIGENT-RIVALS.md. Existing provider/spend caps unchanged; prioritize shared weekly public editorial batch, at most one bounded extra World-level dispatch only if necessary within existing caps; zero live provider calls in development. No automatic human quotes, mechanical relations effects, rating/economy changes, production access or cron. This is the latest assignment instruction; earlier zero-new-dispatch wording is superseded only for bounded dialogue. Documentation checkpoint only, implementation and tests outstanding.

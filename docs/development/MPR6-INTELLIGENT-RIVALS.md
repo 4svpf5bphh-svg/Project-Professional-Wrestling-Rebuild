@@ -34,3 +34,12 @@ Baseline owner Colab report ai-booking-three-year-alumni-fix-v2.zip, exact candi
 - Disposable PostgreSQL and signed two-manager tests: canonical results/ledger, no duplicate resource or staff award, human booking unchanged, eligible roster/contract/injury rules, calendar/finance, owner statement provenance, claimed AI owner switch, immutable historical attribution, human quotes only from explicitly confirmed choices, privacy across both managers, no pre-publication leakage, idempotence/cache, no real provider transport, mocked budgeted dialogue dispatch, current editorial budget and query budgets. Include adversarial false signing/result/private claims and fake quotations, valid lively language not overfiltered. Test quiet weeks and duplicate/replayed articles.
 - Existing production build/typecheck, actual mobile 320/390/430 and desktop if UI changed, focused verification then one integrated hosted CI. Keep original regression checks, including retired alumni. Measure query counts/result bytes/writes and latency for existing weekly batch and relevant mobile routes; no extra reads on reopening; if trade-off needed document and seek approval rather than relax budgets.
 - Push coherent checkpoints on this branch only; update CURRENT.md, DEVELOPMENT-LOG.md, this checklist and CALIBRATION.md with exact HEAD, changed paths, commands/results and next steps before switching accounts. One writer; keep going through routine errors. Open draft PR on integrated candidate, report exact source SHA, actual test results and outstanding verification. No production or provider access. Independent Colab and owner review precede any release.
+
+
+## Booking checkpoint
+
+- [x] Reproduce prepared booking cases and record the named 52-week tier baseline.
+- [x] Integrate certified lineup and cast rotation and an additional independent on-air programme beat within existing show limits.
+- [ ] Complete certified public promoter dialogue, signed two-manager play, paired candidate run and exact-head hosted gate.
+
+See [current handover](CURRENT.md) and [calibration evidence](living-world/CALIBRATION.md#mpr6-rival-booking-baseline). The booking checkpoint descends directly from `ab1d6082e784172a7c30b66ecca2255441c9575b`.
