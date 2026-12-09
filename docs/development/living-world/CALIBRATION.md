@@ -902,3 +902,5 @@ The signed thread fixture’s consecutive edition reads both returned 9,659 HTTP
 These are local PostgreSQL client and signed HTTP measurements. Neon protocol overhead, scanned tuples, billed transfer and provider invoices were outside the experiment. See [the provider payload breakdown and screenshots](../mpr6/EVIDENCE.md).
 
 The final contract safeguard matches candidate scene participants to the already reserved bout contracts in memory. It adds no application SQL or provider work. The repeatable programme regression checks the exact contract IDs on generated cards.
+
+The contract safeguard rerun certified the same 1,853 bouts, 500 filler repeats and 39 premium payoffs. Week 52 remained at 1,026 SQL queries and 1,370,886 result bytes. The Terra accounting fixture now isolates its allowance table from parallel disposable tests. The measured application path still uses the original queries and four writes.

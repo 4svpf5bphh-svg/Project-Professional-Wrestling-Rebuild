@@ -1,5 +1,9 @@
 # PPW development checkpoint ledger
 
+## 2026-12-09 — MPR6 disposable provider isolation
+
+Parent `12978d52d53132ebbce07c8e7654a012aa92d4c6`. The full PostgreSQL run passed 302 of 303 cases and exposed shared allowance state between the new mocked Terra fixture and the existing weekly correspondence accounting test. The promo fixture now uses a temporary PostgreSQL schema containing its own copy of the real allowance table, while the application queries, content and shared production policy stay the same. The exact application tree passed the repeated 52-week tier probe with the same booking distributions and zero provider transports. The six-case correspondence and promoter fixture rerun passed. Re-run the full PostgreSQL and exact-head hosted gates on the draft PR.
+
 ## 2026-12-09 — MPR6 secondary scene contract safeguard
 
 Parent `d12f820471bbad06c7c409128828e28b790095b5`. A second scene now binds each participant to the exact contract already reserved by their bout. The programme World regression checks this on certified cards and passed all 43 focused cases. This closes the case of an eligible wrestler with overlapping signed deals. No new migration or editorial workload. Review the restarted exact-head hosted run on the same draft PR.

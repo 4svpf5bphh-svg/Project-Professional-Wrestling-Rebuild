@@ -48,3 +48,5 @@ See [current handover](CURRENT.md) and [calibration evidence](living-world/CALIB
 The integrated candidate handover records the [signed gameplay and measured editorial calls](mpr6/EVIDENCE.md). The [tier and SQL report](living-world/CALIBRATION.md#mpr6-integrated-candidate) includes the reduction in repeat filler and the National card-volume outlier.
 
 The final contract safeguard reuses the exact existing bout contract for every participant staged in a second programme scene.
+
+The mocked Terra accounting fixture uses an isolated disposable allowance table so parallel provider regression suites keep their real accounting assertions.

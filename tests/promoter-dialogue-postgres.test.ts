@@ -42,11 +42,21 @@ test("certified promotion dialogue covers both managers, exact consent, threads,
 },async t=>{
  const external=t.mock.method(globalThis,"fetch",()=>{throw Error("Provider transport must be mocked");});
  const db=postgresPool(url!,4),worldId="mpr6-dialogue-"+randomUUID();
+ const allowanceSchema="mpr6_allowance_"+randomUUID().replaceAll("-","");
+ const allowanceUrl=new URL(url!);
+ allowanceUrl.searchParams.set("options","-csearch_path="+allowanceSchema+",public");
+ const allowanceDb=postgresPool(allowanceUrl.href,2);
  const a={worldId,playerId:managerId,promotionId};
  const b={worldId,playerId:rivalManagerId,promotionId:rivalPromotionId};
  const sql=<T extends Record<string,unknown>>(statement:string,params:readonly unknown[]=[worldId])=>
   withWorldTransaction(db.pool,tx=>tx.query<T>(statement,params));
  try{
+  // Mirror just the provider allowance table in this fixture's search path.
+  // Production shares allowance across features, while disposable suites
+  // verify their individual accounting concurrently in the same database.
+  await sql("CREATE SCHEMA "+allowanceSchema,[]);
+  await sql("CREATE TABLE "+allowanceSchema+".ppw_openai_incentive_daily_usage "+
+   "(LIKE public.ppw_openai_incentive_daily_usage INCLUDING ALL)",[]);
   await seedMilestone8World(db.pool,worldId,{companies:4,secondManager:true});
   await closePressFixtureWeek(db.pool,worldId,1,firstPressSubjects);
   const [oneA,oneB]=await Promise.all([readIndustryWorldNews(db.pool,a),readIndustryWorldNews(db.pool,b)]);
@@ -86,7 +96,7 @@ test("certified promotion dialogue covers both managers, exact consent, threads,
   const promptBodies:string[]=[];
   let modelQuote="";
   let incremental={inputBytes:0,inputEstimate:0,extraCompletionCap:0,outputBytes:0,outputEstimate:0};
-  const meter=measure(db.pool);
+  const meter=measure(allowanceDb.pool);
   const transport:typeof fetch=async(_url,init)=>{
    const body=String(init?.body);
    promptBodies.push(body);
@@ -125,6 +135,9 @@ test("certified promotion dialogue covers both managers, exact consent, threads,
   assert.equal(authored.state,"READY");
   assert.equal((await publishWeeklyWorldEditorial(db.pool,scope,"",transport,undefined,"fixture-lease-3",fakeTerra)).state,"SKIPPED");
   assert.equal(promptBodies.length,1);
+  const allowance=await withWorldTransaction(allowanceDb.pool,tx=>tx.query(
+   "SELECT model_group,total_tokens::integer AS tokens FROM ppw_openai_incentive_daily_usage",[]));
+  assert.deepEqual(allowance,[{model_group:"TERRA_LUNA",tokens:1645}]);
   assert.ok(!(await readIndustryWorldNews(db.pool,a)).promoters.some(s=>s.text===modelQuote));
   await sql("UPDATE ppw_world_update_runs SET state='COMPLETE',public_state='READY',public_claim_token=NULL,public_claim_until=NULL,finished_at=now() WHERE world_id=$1 AND week=3");
   await sql("UPDATE ppw_worlds SET phase='OPEN' WHERE world_id=$1");
@@ -155,7 +168,11 @@ test("certified promotion dialogue covers both managers, exact consent, threads,
    illustrativePreviewUsd:estimateTerraStandardUsd(incremental.inputEstimate,incremental.outputEstimate),
    worstCasePreviewUsd:estimateTerraStandardUsd(incremental.inputEstimate,incremental.extraCompletionCap),
    editorialSql:meter.data,newsSql:readMeter.data,newsBytes:Buffer.byteLength(JSON.stringify(third))}));
- }finally{await db.close();}
+ }finally{
+  await allowanceDb.close();
+  try{await sql("DROP SCHEMA IF EXISTS "+allowanceSchema+" CASCADE",[]);}
+  finally{await db.close();}
+ }
 });
 
 test("quiet editions, replay and stale ownership preserve owner agency",{skip:!url},async()=>{
