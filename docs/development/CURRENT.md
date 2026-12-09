@@ -1,4 +1,7 @@
-# Current PPW development state — MPR5C
+# Current PPW development state — MPR6
+
+## 2026-12-09 — MPR6 prepared
+Released parent `ef265bc3289560edf43593dd41c4656822136cfd` (PR #187 verified 252 CI steps and three 156-week independent Colab runs, Vercel READY). MPR5C complete/released. Active branch `multiplayer-readiness/mpr6-intelligent-rivals`; read [MPR6 integrated assignment](MPR6-INTELLIGENT-RIVALS.md). Booking and public promoter personalities; existing systems, unchanged ratings/economy, no new provider calls or production writes. Planning checkpoint only; implementation and verification outstanding. Older entries below are historical, not active instructions.
 
 ## Assignment 2 — owner-review editorial correction
 
