@@ -561,8 +561,8 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
        const featured=new Set(card.matches.filter(m=>m.programmeId||m.supportingProgrammeId||m.championshipId)
         .flatMap(m=>m.participants.map(p=>p.personId)));
        for(const p of card.angle?.payload.participants??[])featured.add(p.personId);
-       const cast=new Set(card.matches.flatMap(m=>m.participants.map(p=>p.personId)));
-       const available=new Map(roster.filter(p=>cast.has(p.personId)&&!featured.has(p.personId))
+       const contracts=new Map(card.matches.flatMap(m=>m.participants.map(p=>[p.personId,p.contractId] as const)));
+       const available=new Map(roster.filter(p=>contracts.get(p.personId)===p.contractId&&!featured.has(p.personId))
         .map(p=>[p.personId,p]));
        const minutes=card.matches.reduce((n,m)=>n+m.plannedLengthMinutes,
         card.angle?.payload.durationMinutes??card.incidentPromo?.durationMinutes??0);

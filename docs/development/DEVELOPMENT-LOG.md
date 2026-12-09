@@ -1,5 +1,9 @@
 # PPW development checkpoint ledger
 
+## 2026-12-09 — MPR6 secondary scene contract safeguard
+
+Parent `d12f820471bbad06c7c409128828e28b790095b5`. A second scene now binds each participant to the exact contract already reserved by their bout. The programme World regression checks this on certified cards and passed all 43 focused cases. This closes the case of an eligible wrestler with overlapping signed deals. No new migration or editorial workload. Review the restarted exact-head hosted run on the same draft PR.
+
 ## 2026-12-09 — MPR6 integrated promoter wars candidate
 
 Parent `9d7bc61b0cd85c558f273c051c412ba00489f0a8`. Implemented the persistent promoter archive (0230), certified rollover publication, Terra fields in the current weekly batch, public source and parent validation, exact signed confirmation, and Arena Pulse News and Hot Tag controls. The World command reuses the existing World lock and receipt, checking the current booking week before rebasing concurrent manager confirmations. Added an uneasy alliance chapter sequence and evidence aggregation to the existing named tier diagnostic. Key paths are `src/db/promoter-dialogue.ts`, `src/db/weekly-world-editorial.ts`, `src/db/industry-news.ts`, `src/domain/ai-programmes.ts`, `src/ui/promoter-statement.ts` and `tests/browser/milestone17-mpr6-promoter-dialogue.spec.ts`.

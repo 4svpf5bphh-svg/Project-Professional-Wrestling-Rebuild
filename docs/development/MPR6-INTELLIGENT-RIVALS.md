@@ -46,3 +46,5 @@ Baseline owner Colab report ai-booking-three-year-alumni-fix-v2.zip, exact candi
 See [current handover](CURRENT.md) and [calibration evidence](living-world/CALIBRATION.md#mpr6-rival-booking-baseline). The booking checkpoint descends directly from `ab1d6082e784172a7c30b66ecca2255441c9575b`.
 
 The integrated candidate handover records the [signed gameplay and measured editorial calls](mpr6/EVIDENCE.md). The [tier and SQL report](living-world/CALIBRATION.md#mpr6-integrated-candidate) includes the reduction in repeat filler and the National card-volume outlier.
+
+The final contract safeguard reuses the exact existing bout contract for every participant staged in a second programme scene.

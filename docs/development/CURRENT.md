@@ -2,7 +2,7 @@
 
 ## 2026-12-09 — MPR6 integrated review candidate
 
-Resume from the remote HEAD of `multiplayer-readiness/mpr6-intelligent-rivals` using CODEX-START. The integrated commit follows `9d7bc61b0cd85c558f273c051c412ba00489f0a8`. Both tracks are playable. Migration 0230 adds the public statement archive and fenced editor copy. Managers confirm exact words using signed News actions. Both managers see the same published threads, including older AI attribution after ownership changes. Local focused, signed and paired tier checks passed. The draft PR tracks the exact-head integrated hosted run. Next owner actions are independent matched Colab and review of card volume, voices and mobile behavior. [Gameplay and screen evidence](mpr6/EVIDENCE.md) · [Calibration](living-world/CALIBRATION.md#mpr6-integrated-candidate)
+Resume from the remote HEAD of `multiplayer-readiness/mpr6-intelligent-rivals` using CODEX-START. The draft PR points to the integrated candidate. The final contract safeguard follows `d12f820471bbad06c7c409128828e28b790095b5` and binds second programme scenes to the contracts reserved for their bouts. Both tracks are playable. Migration 0230 adds the public statement archive and fenced editor copy. Managers confirm exact words using signed News actions. Both managers see the same published threads, including older AI attribution after ownership changes. Local focused, signed and paired tier checks passed. The draft PR tracks the exact-head integrated hosted run. Next owner actions are independent matched Colab and review of card volume, voices and mobile behavior. [Gameplay and screen evidence](mpr6/EVIDENCE.md) · [Calibration](living-world/CALIBRATION.md#mpr6-integrated-candidate)
 
 ## 2026-12-09 — MPR6 certified booking checkpoint
 

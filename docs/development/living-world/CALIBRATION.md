@@ -900,3 +900,5 @@ The weekly booking lineup projection replaces a previous query. The certified pr
 The signed thread fixture’s consecutive edition reads both returned 9,659 HTTP bytes and 9,807 SQL bytes in five statements with zero writes (6.67ms and 4.57ms). Opening options, browsing the Hot Tag reactions and closing without confirmation made no additional requests. The two simultaneous signed confirmations each took nine SQL statements and three changed rows for the statement, World revision and idempotence receipt. They returned 254 and 245 HTTP bytes in 14.15ms and 22.82ms.
 
 These are local PostgreSQL client and signed HTTP measurements. Neon protocol overhead, scanned tuples, billed transfer and provider invoices were outside the experiment. See [the provider payload breakdown and screenshots](../mpr6/EVIDENCE.md).
+
+The final contract safeguard matches candidate scene participants to the already reserved bout contracts in memory. It adds no application SQL or provider work. The repeatable programme regression checks the exact contract IDs on generated cards.

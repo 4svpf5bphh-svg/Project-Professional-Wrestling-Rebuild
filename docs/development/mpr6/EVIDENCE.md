@@ -1,6 +1,6 @@
 # MPR6 candidate evidence
 
-The integrated commit follows booking checkpoint `9d7bc61b0cd85c558f273c051c412ba00489f0a8` on `multiplayer-readiness/mpr6-intelligent-rivals`. Migration `0230_promoter_dialogue.sql` adds the statement archive, opaque public owner IDs and optional weekly model copy. It replayed on PostgreSQL 16. Use the draft PR head for the exact integrated commit and its Actions run.
+The integrated work follows booking checkpoint `9d7bc61b0cd85c558f273c051c412ba00489f0a8` on `multiplayer-readiness/mpr6-intelligent-rivals`. Migration `0230_promoter_dialogue.sql` adds the statement archive, opaque public owner IDs and optional weekly model copy. It replayed on PostgreSQL 16. Use the draft PR head for the exact integrated commit and its Actions run. The subsequent contract safeguard makes a second programme scene reuse the exact contract from each wrestler’s already reserved bout.
 
 ## Gameplay
 
