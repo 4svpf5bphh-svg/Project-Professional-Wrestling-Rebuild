@@ -116,8 +116,15 @@ export function startAiProgramme(input: {
  const partnerships = input.teams.filter(t => byId.has(t.aId) && byId.has(t.bId) &&
   byId.get(t.aId)!.bookingDivision === byId.get(t.bId)!.bookingDivision);
  const team = partnerships.find(t => !usedRecently.has(t.aId) && !usedRecently.has(t.bId)) ?? partnerships[0];
- if (team) offer("BETRAYAL", "RELATIONSHIP", [team.aId, team.bId], [],
-  input.strategy.identity === "STORYTELLING" || input.strategy.identity === "SPECTACLE" ? 25 : 13);
+ if (team) {
+  offer("BETRAYAL", "RELATIONSHIP", [team.aId, team.bId], [],
+   input.strategy.identity === "STORYTELLING" || input.strategy.identity === "SPECTACLE" ? 25 : 13);
+  for (const alliance of partnerships.filter(t => t!==team).slice(0, 2)) {
+   if (eligible.filter(p => p.bookingDivision === byId.get(alliance.aId)!.bookingDivision).length >= 4)
+    offer("UNEASY_ALLIANCE", "RELATIONSHIP", [alliance.aId, alliance.bId], [],
+     input.strategy.identity === "STORYTELLING" ? 21 : 8);
+  }
+ }
  if (team) {
   const challengers = partnerships.find(t => ![team.aId, team.bId].includes(t.aId) &&
    ![team.aId, team.bId].includes(t.bId) && byId.get(t.aId)!.bookingDivision === byId.get(team.aId)!.bookingDivision);
@@ -130,7 +137,8 @@ export function startAiProgramme(input: {
  const ranked = options.map(option => ({
   option, score: option.weight - input.history.filter(h => h.blueprintId === option.blueprint).length * 17 -
    [...option.a, ...option.b].filter(id => usedRecently.has(id)).length * 5 +
-   seedOrder(input.seed, input.promotionId + ":" + input.week + ":" + option.blueprint + ":" + option.format) * 21,
+   seedOrder(input.seed, input.promotionId + ":" + input.week + ":" + option.blueprint + ":" + option.format +
+    (option.blueprint==="UNEASY_ALLIANCE"?":"+JSON.stringify(option.a):"")) * 21,
  })).sort((a, b) => b.score - a.score);
  const choice = ranked[0]?.option;
  if (!choice) return null;
@@ -186,6 +194,7 @@ export function planAiProgrammeBeat(input: {
  if (p.angleCount === 0) {
   if (p.championshipId) return angle("INTERVIEW", "TARGET_CHAMPIONSHIP", [leadId]);
   if (blueprint === "BETRAYAL") return angle("INTERVIEW", "TEASE_BETRAYAL", [leadId], [foil!]);
+  if (blueprint === "UNEASY_ALLIANCE") return angle("INTERVIEW", "BUILD_CHARACTER", [leadId], [foil!]);
   if (blueprint === "FACTION_CIVIL_WAR") return angle("PROMO", "BUILD_FACTION", cast);
   const opening = storyBlueprint(blueprint)?.beats[0];
   return angle(opening?.kind ?? "INTERVIEW", opening?.purpose ?? "BUILD_CHARACTER", [leadId]);
@@ -207,6 +216,15 @@ export function planAiProgrammeBeat(input: {
   return angle("PROMO", "RALLY_SUPPORT", [leadId]);
  }
  if (p.format === "RELATIONSHIP" || p.format === "FACTION") {
+  if (blueprint === "UNEASY_ALLIANCE") {
+   if (!p.matchCount && !expiring && !weakReaction && week-p.started<6 &&
+    input.roster.filter(person => person.bookingDivision === roster.get(leadId)!.bookingDivision).length >= 4)
+    return match(leadId, {tagPartnerId:foil});
+   if (!p.matchCount)
+    return angle("INTERVIEW","BUILD_CHARACTER",[leadId],[foil!],"FINAL_CHAPTER");
+   return p.lastWinnerSide==="A"?angle("CELEBRATION","CELEBRATE_SUCCESS",[leadId,foil!],[],"FINAL_CHAPTER"):
+    angle("INTERVIEW","BUILD_CHARACTER",[leadId],[foil!],"FINAL_CHAPTER");
+  }
   if (blueprint === "BETRAYAL") {
    if (!p.matchCount && !expiring && !premium) return match(leadId, { tagPartnerId: foil });
    if (p.angleCount === 1 && !expiring && !weakReaction)

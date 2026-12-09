@@ -282,6 +282,7 @@ function industryPort(root:HTMLElement,scope:Scope,
    change:(action,expectedRevision,requestId)=>call("talentPact",{action,expectedRevision,requestId})
   },
   news:()=>call("industryNews"),
+  confirmPromoterStatement:choice=>call("confirmPromoterStatement",{...choice}),
   heritage:()=>call("worldHeritage"),
   legends:()=>call("legendsVault"),
   legendSeen:legendId=>call("legendSeen",{legendId}),

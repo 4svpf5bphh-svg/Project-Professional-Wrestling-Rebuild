@@ -1,5 +1,7 @@
 
 import {withSqlClient} from "./postgres.js";
+import {readPromoterEditorialSlots} from "./promoter-dialogue.js";
+import {acceptedPromoterEditorial,includePromoterEditorial,type PromoterEditorialSlot} from "../domain/promoter-editorial.js";
 import {EditorialClaimLost,type EditorialDispatchFence} from "./editorial-dispatch-fence.js";
 import type {TransactionPool} from "./transaction.js";
 import {requestGroqEditorial} from "./groq-ai-director.js";
@@ -47,6 +49,8 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
   return active.length===1;
  }:undefined;
  let provider="GROQ",calls=0,state="FAILED",diagnostic="ERROR",estimate=0,usageKnown=false,inputTokens=0,outputTokens=0,copy:Record<string,WeeklyStoryCopy>={};
+ let promoterSlots:readonly PromoterEditorialSlot[]=[];
+ let promoterCopy:Record<string,string>={};
  let inspection:WeeklyInspection|null=null;
  let ratingStory:WeeklyStory|null=null;
  try{
@@ -134,6 +138,26 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
     estimate=estimatedGroqTokens(JSON.stringify(body),body.max_completion_tokens);
    }
    if(tooLarge()){diagnostic="TOKEN_ENVELOPE";throw Error("Weekly editorial envelope too large");}
+   const addPromoters=async()=>{
+    // Only the World Updating publication fence allows authoring copy.
+    // Existing public editions retain the exact text they already published.
+    if(!fence)return;
+    let available:PromoterEditorialSlot[];
+    try{available=await withSqlClient(pool,db=>readPromoterEditorialSlots(db,scope));}
+    catch{return;}
+    for(let count=available.length;count>0;count--){
+     const slots=available.slice(0,count);
+     const expanded=includePromoterEditorial(body,slots);
+     const estimateWithDialogue=estimatedGroqTokens(JSON.stringify(expanded),expanded.max_completion_tokens);
+     const request=incentive?buildIncentiveEditorialRequest(incentive,expanded):null;
+     if(estimateWithDialogue>envelopeCap||incentive&&(!request||
+      Buffer.byteLength(JSON.stringify(request))+5000+expanded.max_completion_tokens>Math.min(20_000,incentive.dailyCap)))continue;
+     body=expanded;
+     estimate=estimateWithDialogue;
+     promoterSlots=slots;
+     break;
+    }
+   };
    const measured:typeof fetch=async(url,init)=>{
     calls++;
     const sent=String(init?.body??"");
@@ -145,11 +169,23 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
      ...(incentive?{anchors:anchors.map(a=>a.story.id)}:{})};
     return transport(url,init);
    };
+   const sendWithPromoters=async(send:()=>Promise<Response>)=>{
+    const core=body,coreEstimate=estimate;
+    await addPromoters();
+    let reply=await send();
+    // A rejected reservation sent nothing. Give the original edition its
+    // usual opportunity under the same lease and shared allowance.
+    if(promoterSlots.length&&!calls&&reply.headers.get("x-ppw-budget-exhausted")==="true"){
+     body=core;estimate=coreEstimate;promoterSlots=[];
+     reply=await send();
+    }
+    return reply;
+   };
    let response:Response|null=null;
    if(incentive&&fence){
     provider="INCENTIVE";
-    response=await requestOpenAiIncentiveEditorial({config:incentive,pool,body,
-     signal:AbortSignal.timeout(60000),transport:measured,fence});
+    response=await sendWithPromoters(()=>requestOpenAiIncentiveEditorial({config:incentive,pool,body,
+     signal:AbortSignal.timeout(60000),transport:measured,fence}));
    }
    if(!incentive&&key)try{response=await requestGroqEditorial({task:"SHORT_NEWS",key,pool,body,signal:AbortSignal.timeout(25000),
     pace:true,transport:measured,fence});}catch(error){
@@ -166,8 +202,9 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
      estimate=estimatedGroqTokens(JSON.stringify(body),body.max_completion_tokens);
     }
     provider="TERRA";
-    response=await requestOpenAiEditorialPreview({key:terraKey,enabled:true,pool,body,
-     signal:AbortSignal.timeout(25000),transport:measured,feature:"WEEKLY_MEDIA",fence});
+    const key=terraKey;
+    response=await sendWithPromoters(()=>requestOpenAiEditorialPreview({key,enabled:true,pool,body,
+     signal:AbortSignal.timeout(25000),transport:measured,feature:"WEEKLY_MEDIA",fence}));
    }
    if(!response)throw Error("No public editorial provider available");
    diagnostic=response.headers.get("x-ppw-paced")==="true"?"PACING":
@@ -192,8 +229,10 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
        const content=reply.message.content.trim();
        const fenced=content.match(/^```(?:json)?[ \t]*\r?\n([\s\S]+?)\r?\n```$/i);
        const decoded=JSON.parse(fenced?.[1]??content);
-       const validated=validateWeeklyEditorialDetailed(anchors,decoded,!!incentive);
+       const validated=validateWeeklyEditorialDetailed(anchors,promoterSlots.length&&decoded&&typeof decoded==="object"&&!Array.isArray(decoded)?
+        Object.fromEntries(Object.entries(decoded).filter(([key])=>!/^owner[01]$/.test(key))):decoded,!!incentive);
        copy=validated.copy;
+       promoterCopy=acceptedPromoterEditorial(promoterSlots,decoded);
        const fieldCount=anchors.reduce((n,a)=>n+(a.key==="s0"?7:5)+Number(!!a.wrestler),0);
        const accepted=Object.values(copy).reduce((n,c)=>n+Number(!!c.headline)+Number(!!c.commentary)+
         (c.fans?.filter(Boolean).length??0)+Number(!!c.wrestler),0);
@@ -204,7 +243,7 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
       }else diagnostic="MISSING_CONTENT";
      }catch{diagnostic=truncated?"TRUNCATED":"INVALID_JSON";}
     }
-    if(Object.keys(copy).length){
+    if(Object.keys(copy).length||Object.keys(promoterCopy).length){
      state="READY";
      diagnostic=anchors.every(a=>{
       const c=copy[a.story.id];
@@ -222,14 +261,15 @@ export async function publishWeeklyWorldEditorial(pool:TransactionPool,scope:Sco
  if(calls&&!usageKnown)diagnostic+=" / USAGE_UNKNOWN";
  const saved=await withSqlClient(pool,db=>db.query(`
   UPDATE ppw_weekly_world_editorial SET state=$4,copy_json=$5::jsonb,provider_calls=$6,
-   diagnostic=$7,estimated_tokens=$8,input_tokens=$9,output_tokens=$10,rating_story=$11::jsonb,inspection_json=CASE WHEN octet_length(($12::jsonb)::text)<=12000 THEN $12::jsonb END,completed_at=clock_timestamp()
+   promoter_copy=$14::jsonb,diagnostic=$7,estimated_tokens=$8,input_tokens=$9,output_tokens=$10,rating_story=$11::jsonb,inspection_json=CASE WHEN octet_length(($12::jsonb)::text)<=12000 THEN $12::jsonb END,completed_at=clock_timestamp()
   WHERE world_id=$1 AND year=$2 AND week=$3 AND state='PENDING'
    AND ($13::text IS NULL OR EXISTS(
     SELECT 1 FROM ppw_world_update_runs r WHERE r.world_id=$1 AND r.year=$2 AND r.week=$3
      AND r.state='ACTIVE' AND r.public_state='PROCESSING' AND r.public_claim_token=$13
      AND r.public_claim_until>clock_timestamp() FOR UPDATE))
   RETURNING state`,
-  [...params,state,state==="READY"?JSON.stringify(copy):null,calls,provider!=="GROQ"?provider+" / "+diagnostic:diagnostic,estimate,inputTokens,outputTokens,ratingStory?JSON.stringify(ratingStory):null,serializeWeeklyInspection(inspection),updateToken??null]));
+  [...params,state,state==="READY"?JSON.stringify(copy):null,calls,provider!=="GROQ"?provider+" / "+diagnostic:diagnostic,estimate,inputTokens,outputTokens,ratingStory?JSON.stringify(ratingStory):null,serializeWeeklyInspection(inspection),updateToken??null,
+   Object.keys(promoterCopy).length?JSON.stringify(promoterCopy):null]));
  return saved.length?{state,providerCalls:calls,accepted:Object.keys(copy).length}:
   {state:"SKIPPED",providerCalls:calls,accepted:0};
 }

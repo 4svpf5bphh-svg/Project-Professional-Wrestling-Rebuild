@@ -1,3 +1,6 @@
+import {publicPromoterStatementSql} from "./promoter-dialogue.js";
+import {promoterWeek,type PromoterStatement} from "../domain/promoter-dialogue.js";
+import {weekDateRangeSql} from "./week-date-sql.js";
 import {weeklyNewsPrioritySql} from "./weekly-news-priority.js";
 /** One on-demand public news read: cached snapshots, never draft cards or private
  * backstage/contract data. Access is tied to an authenticated active manager.
@@ -14,9 +17,27 @@ export async function readIndustryWorldNews(pool:TransactionPool,input:{
   throw new Error("Invalid World News viewer");
  return withSqlClient(pool,async tx=>{
   const auth=await tx.query<{year:number;week:number;
-   published_year:number|null;published_week:number|null}>(`
+   published_year:number|null;published_week:number|null;revision:string;open:boolean;
+   promoters:PromoterStatement[];pending:{id:string;text:string;year:number;week:number}|null}>(`
    SELECT w.year,w.week,latest.year AS published_year,
-    latest.week AS published_week
+    latest.week AS published_week,w.revision::text,
+    (w.phase='OPEN' AND w.next_lock_at>clock_timestamp()) AS open,
+    coalesce((SELECT jsonb_agg(recent.statement ORDER BY recent.year DESC,recent.week DESC,recent.statement_id)
+     FROM (
+      SELECT s.year,s.week,s.statement_id,${publicPromoterStatementSql("s","b")} AS statement
+      FROM ppw_promoter_statements s
+      LEFT JOIN ppw_weekly_world_editorial b ON b.world_id=s.world_id AND b.year=s.year AND b.week=s.week
+      WHERE s.world_id=w.world_id AND s.state='PUBLISHED'
+       AND ${weekDateRangeSql("s","greatest(0,(w.year-1)*52+w.week-13)","(latest.year-1)*52+latest.week-1")}
+      ORDER BY s.year DESC,s.week DESC,s.statement_id LIMIT 48
+     ) recent),'[]') AS promoters,
+    (SELECT jsonb_build_object('id',s.statement_id,'text',s.statement->>'text','year',s.year,'week',s.week)
+     FROM ppw_promoter_statements s
+     WHERE s.world_id=w.world_id AND s.author_player_id=$2 AND s.promotion_id=$3
+      AND ${weekDateRangeSql("s","greatest(0,(w.year-1)*52+w.week-2)","(w.year-1)*52+w.week-1")}
+      AND (s.state='PENDING' OR
+       s.state='PUBLISHED' AND (s.year,s.week)>(coalesce(latest.year,0),coalesce(latest.week,0)))
+     ORDER BY s.year DESC,s.week DESC LIMIT 1) AS pending
    FROM ppw_worlds w
    LEFT JOIN LATERAL (
     SELECT year,week FROM ppw_world_news_weeks y
@@ -115,7 +136,10 @@ export async function readIndustryWorldNews(pool:TransactionPool,input:{
      AND (c.year,c.week)<=($4::integer,$5::integer)
     ORDER BY c.year DESC,c.week DESC,c.show_id LIMIT 26`,
     [...params.slice(0,3),auth[0]!.year,auth[0]!.week,playerId,promotionId]);
-  return {latestEdition:auth[0]!.published_year!==null&&
+  return {promoters:auth[0]!.promoters,publicStatementWindow:{
+    open:auth[0]!.open,revision:Number(auth[0]!.revision),bookingWeek:promoterWeek(auth[0]!.year,auth[0]!.week),
+    pending:auth[0]!.pending,
+   },latestEdition:auth[0]!.published_year!==null&&
     auth[0]!.published_week!==null?{
       year:auth[0]!.published_year!,week:auth[0]!.published_week!
     }:null,

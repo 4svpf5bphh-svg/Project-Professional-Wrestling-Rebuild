@@ -144,3 +144,18 @@ test("protecting a rivalry replaces a stranded undercard pairing with eligible a
  assert.ok(!result.matches.some(match=>match.participants.every(p=>["w1","w2"].includes(p.personId))));
  assert.equal(new Set(result.matches.flatMap(match=>match.participants.map(p=>p.personId))).size,10);
 });
+
+test("an uneasy alliance works a real tag match and records its certified chapter before closing",()=>{
+ const alliance:AiProgramme={...rivalry,format:"RELATIONSHIP",sideA:["w0","w2"],sideB:[],
+  championshipId:null,intent:{...rivalry.intent,blueprintId:"UNEASY_ALLIANCE"},angleCount:0};
+ const context={programme:alliance,roster,week:3,title:undefined,strategy,nextPremium:null,results:[],premium:false};
+ const opening=planAiProgrammeBeat(context);
+ assert.ok(opening?.kind==="ANGLE"&&opening.angle.targetIds.includes("w2"));
+ const beat=planAiProgrammeBeat({...context,week:4,programme:{...alliance,angleCount:1}});
+ assert.ok(beat?.kind==="MATCH"&&beat.tagPartnerId==="w2"&&!beat.payoff);
+ const booked=chooseAiWorldCard({...card,creative:beat});
+ assert.ok(booked.status==="READY"&&booked.matches.some(match=>match.matchType==="TAG"&&
+  match.programmeId===alliance.programmeId&&match.sides?.[0]?.participants.some(p=>p.personId==="w2")));
+ const closure=planAiProgrammeBeat({...context,week:5,programme:{...alliance,angleCount:1,matchCount:1,lastWinnerSide:"A"}});
+ assert.ok(closure?.kind==="ANGLE"&&closure.angle.kind==="CELEBRATION"&&closure.payoff==="FINAL_CHAPTER");
+});

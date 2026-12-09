@@ -1,3 +1,4 @@
+import {confirmPromoterStatement} from "../db/promoter-dialogue.js";
 import {isRightHandCharacter} from "../domain/right-hand.js";
 import {saveRightHandPreference,readRightHandHistory,readRightHandResults} from "../db/right-hand.js";
 import {readRivalryLedger} from "../db/rivalry-ledger.js";
@@ -114,6 +115,12 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   requestId:id("requestId"),expectedRevision:Number(p.expectedRevision),action:p.action});
  if(method==="industry")return industryWorldAsActor(context,worldId,promotionId);
  if(method==="industryNews")return industryNewsAsActor(context,worldId,promotionId);
+ if(method==="confirmPromoterStatement")return confirmPromoterStatement(context.pool,partnerScope,{
+  year:p.year as number,week:p.week as number,storyId:id("storyId"),targetId:id("targetId"),
+  parentId:p.parentId===null?null:id("parentId"),option:p.option as number,
+  text:typeof p.text==="string"?p.text:"",revision:p.revision as number,bookingWeek:p.bookingWeek as number,
+  requestId:id("requestId"),
+ });
  if(method==="worldHeritage")return worldHeritageAsActor(context,worldId,promotionId);
  if(method==="legendsVault")return legendsVaultAsActor(context,worldId,promotionId);
  if(method==="legendSeen")return legendRevealSeenAsActor(context,worldId,promotionId,id("legendId"));
