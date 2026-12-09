@@ -2,7 +2,7 @@ import {randomUUID} from "node:crypto";
 import type {SqlRows} from "./world-operations.js";
 import type {ShowTier} from "../domain/legacy-show-economics.js";
 import {STAFF_ROLES,type StaffRole} from "../domain/world-staff.js";
-import {worldStaffWithAlumni} from "../domain/alumni-staff-catalog.js";
+import {STAFF_ALUMNI_SELECT,worldStaffWithAlumni} from "../domain/alumni-staff-catalog.js";
 import {TIER_STAFF_TARGETS} from "../domain/staff-coverage.js";
 import {seededPromotionRank} from "../domain/resource-arbitration.js";
 
@@ -62,7 +62,9 @@ export async function settleAiStaffCoverage(
  }>(`
   SELECT
    ARRAY(SELECT staff_id FROM ppw_staff_legacy_identities WHERE world_id=$1) AS legacy_ids,
-   COALESCE((SELECT jsonb_agg(to_jsonb(a)) FROM ppw_staff_alumni a WHERE a.world_id=$1),'[]'::jsonb) AS alumni,
+   COALESCE((SELECT jsonb_agg(to_jsonb(member)) FROM (
+    ${STAFF_ALUMNI_SELECT} WHERE a.world_id=$1 ORDER BY a.person_id
+   ) member),'[]'::jsonb) AS alumni,
    COALESCE((
     SELECT jsonb_agg(jsonb_build_object(
      'promotion_id',p.promotion_id,'tier',p.tier,'cash',p.cash,

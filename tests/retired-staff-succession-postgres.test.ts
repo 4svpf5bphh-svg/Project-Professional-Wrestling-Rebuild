@@ -11,6 +11,7 @@ import {readPromotionRecordBook} from "../src/db/promotion-record-book.js";
 import {settleSealedStaffOffers} from "../src/db/sealed-staff-market.js";
 import {seededPromotionRank} from "../src/domain/resource-arbitration.js";
 import {hireWorldStaff} from "../src/db/staff-employment.js";
+import {settleAiStaffCoverage} from "../src/db/ai-staff-coverage.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
 test("certified retired wrestler becomes a single contested World staff identity; a celebrity without bouts does not",{
@@ -122,6 +123,21 @@ test("certified retired wrestler becomes a single contested World staff identity
   assert.ok(!rivalOffice.employees.some(e=>e.staffId===alumnus.staffId));
   assert.equal(rivalOffice.market.some(e=>e.staffId===alumnus.staffId),false);
   assert.equal(rivalOffice.staffOffers[0]!.status,"UNAVAILABLE");
+
+  // The four-week AI staffing pass must consume exactly the same alumni
+  // identity projection as the human market, including an already hired
+  // retired wrestler. Raw ppw_staff_alumni rows fail the catalogue validator.
+  await withWorldTransaction(db.pool,async tx=>{
+   await addPromotion(tx,world,{id:"ai-rival",name:"AI Rival",tier:"RISING"});
+   await tx.query("UPDATE ppw_promotions SET management_mode='AI',cash=1000000,financial_distress='HEALTHY',weekly_media_income=50000,weekly_sponsor_income=5000,weekly_fixed_overhead=1000 WHERE world_id=$1 AND promotion_id='ai-rival'",[world]);
+   const result=await settleAiStaffCoverage(tx,world,1,16,"41");
+   assert.ok(result.hired>0,"AI staffing must continue once certified alumni exist");
+   const rows=await tx.query<{promotion_id:string;staff_id:string}>(
+    "SELECT promotion_id,staff_id FROM ppw_staff_employments WHERE world_id=$1 AND status='ACTIVE'",[world]);
+   assert.equal(rows.filter(row=>row.staff_id===alumnus.staffId).length,1,
+    "An alumnus hired by a human remains unavailable to AI");
+   assert.ok(rows.some(row=>row.promotion_id==="ai-rival"));
+  });
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_sealed_staff_offers","ppw_individual_field_career_effects","ppw_completed_show_matches",
