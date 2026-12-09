@@ -1,3 +1,4 @@
+import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
 import type {RenewalStrategy} from "../domain/delegated-renewal.js";
 import type {OfferTerms} from "../domain/contract-economics.js";
 import {agreedNextTermSql} from "./contract-renewal-status-sql.js";
@@ -27,8 +28,9 @@ export async function readContractDesk(
     weekly_fixed_overhead:string|null;staff_payroll:string;
     plan_weekly_wage_limit:string|null;
     plan_show_talent_limit:string|null;plan_cash_reserve:string|null;
-    has_talent_manager:boolean}>(`
+    has_talent_manager:boolean;right_hand:RightHandRow|null}>(`
    SELECT w.year,w.week,w.revision,w.seed::text AS world_seed,p.cash::text,
+    ${rightHandColumn("w","p.promotion_id","$2","'CONTRACT'")},
      (SELECT employee.staff_id FROM ppw_staff_employments employee
       WHERE employee.world_id=p.world_id AND employee.promotion_id=p.promotion_id
        AND employee.role='TALENT_MANAGER' AND employee.status='ACTIVE'
@@ -216,6 +218,7 @@ export async function readContractDesk(
    const pendingIds=new Set(requests.map(q=>q.contract_id));
   const renewalIds=new Set(renewals.map(q=>q.contract_id));
   return {
+   ...rightHandView(auth[0]!.right_hand),
    currentWeekIndex,year:auth[0]!.year,week:auth[0]!.week,
     talentBudget,hasTalentManager:auth[0]!.has_talent_manager,
     talentManager,

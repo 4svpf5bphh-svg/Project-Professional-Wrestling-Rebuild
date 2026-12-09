@@ -1,3 +1,5 @@
+import {rightHandPanel} from "./right-hand.js";
+import type {RightHandBrief} from "../domain/right-hand.js";
 import {ppvPosterUrl} from "../domain/custom-ppv-poster.js";
 import {posterImage,rememberCertifiedPoster} from "./custom-ppv-poster.js";
 import {AFTER_BELL} from "../domain/booking-psychology.js";
@@ -403,6 +405,7 @@ function showOpening(show:CompletedShowView,poster:ReturnType<typeof eventPoster
 /** One async bounded read. Filtering, opening reviews and highlights never refetch. */
 type ResultsPort={
  load():Promise<CompletedShowView>;
+ rightHand?():Promise<RightHandBrief|null>;
  commentary?():Promise<{status:"ready"|"pending"|"unavailable";review?:RingsideCopy}>;
  openPress?:(button:HTMLButtonElement)=>void;
  openNext?:(section:NextStepDestination,focus?:PostShowNextStep)=>void;
@@ -609,6 +612,16 @@ function renderResultsReport(root:HTMLElement,show:CompletedShowView,port:Result
   revealActions.remove();liveStatus.remove();revealProgress?.remove();
   toTop.hidden=show.entries.length===0;
   mountCompletedContent(root,show,port,full,timeline,sections,entries);
+  if(show.hasRightHandReview&&port.rightHand){
+   void port.rightHand().then(brief=>{
+    if(!brief||!full.isConnected)return;
+    const review=rightHandPanel(brief,{heading:"Post-show review"});
+    if(review){
+     timeline.before(review);
+     full.querySelector(".ppw-road-agent-next")?.remove();
+    }
+   }).catch(()=>{/* The certified show remains readable. */});
+  }
   root.append(toTop);
   updateEditorial();
   if(show.entries.length)void readEditorial();

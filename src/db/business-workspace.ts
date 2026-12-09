@@ -1,3 +1,4 @@
+import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
 import type {DeliveryStatus} from "../domain/show-delivery.js";
 import {careerOfferSql,type CareerOffer} from "./voluntary-career-moves.js";
 import {boardCrowdFormSql,boardMandateTerms,type BoardSeason} from "./board-seasons.js";
@@ -48,7 +49,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    standing_business:number|null;standing_talent:number|null;
    standing_year:number|null;board:BoardSeason|null;career_offer:CareerOffer|null;
    board_form:number|null;season_audience:SeasonAudienceProgress|null;
-   cp:PromotionCompetitionCard|null;
+   cp:PromotionCompetitionCard|null;right_hand:RightHandRow|null;
    ratings_editorial:{year:number;week:number;story:unknown;copy:unknown}|null;
    finance_event_count:number;finance_categories:FinanceLine[];
    finance_recent:FinanceEntry[];
@@ -66,7 +67,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     airingDay:number|null;airingHour:number|null;startWeekIndex:number;
     endWeekIndex:number;kind:"BROADCAST"|"SPONSOR"}[];
   }>(`
-   SELECT w.year,w.week,w.revision,w.phase,${sharedManagerMarketSql} AS shared,p.name,p.tier,p.cash::text,p.debt::text,
+   SELECT w.year,w.week,w.revision,w.phase,
+    ${rightHandColumn("w","p.promotion_id","$2","'FINANCE'")},${sharedManagerMarketSql} AS shared,p.name,p.tier,p.cash::text,p.debt::text,
     (SELECT k.style FROM ppw_kp_promotion_styles k WHERE k.world_id=p.world_id
      AND k.promotion_id=p.promotion_id AND k.player_id=$2) AS kp_style,
      p.media_reach,p.house_style,p.booking_philosophy,
@@ -475,7 +477,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     ...(ratingCopy?.headline?{headline:ratingCopy.headline}:{}),
     ...(ratingCopy?.commentary?{commentary:ratingCopy.commentary}:{})}}:{};
   return {
-   ...ratingsEditorial,
+   ...ratingsEditorial,...rightHandView(w.right_hand),
    name:w.name,tier:w.tier,year:w.year,week:w.week,phase:w.phase,
    competition:w.cp??null,
    kpBrandStyle:w.kp_style,creativeIdentity,

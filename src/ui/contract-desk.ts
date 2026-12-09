@@ -1,3 +1,4 @@
+import {appendRightHand} from "./right-hand.js";
 import {legacyArtwork} from "./legacy-artwork.js";
 import {arenaPulseIcon} from "./arena-pulse-icons.js";
 import {type RenewalDelegation,type RenewalStrategy} from "../domain/delegated-renewal.js";
@@ -134,6 +135,15 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(notice)root.append(el("p","ppw-alert ppw-success",notice));
   if(!view){root.append(btn(working?"Loading…":"Retry",()=>void load(),working));return;}
+  if(!working)appendRightHand(root,view.rightHand,"Renewal advice",item=>{
+   const entry=view?.roster.find(c=>c.contractId===item.id);
+   if(!entry)return;
+   deskTab="ROSTER";filter="ALL";search=entry.name;openContracts.add(entry.contractId);render();
+   const target=Array.from(root.querySelectorAll<HTMLElement>("[data-contract-id]"))
+    .find(card=>card.dataset.contractId===item.id);
+   target?.querySelector("summary")?.focus();
+   target?.scrollIntoView({block:"start"});
+  },"Open this contract");
   for(const entry of view.roster.filter(c=>c.rightToRespond)){
    const callout=el("section","ppw-contract-approach");
    callout.setAttribute("aria-label","Sealed contract approach");

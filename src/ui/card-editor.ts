@@ -1,3 +1,4 @@
+import {appendRightHand} from "./right-hand.js";
 import {bookingPacingStyle,evaluateArchivedMatchPacing,type ShowFlowReasonCode}
  from "../simulation/legacy/show-pacing.js";
 import type {MatchIntent} from "../simulation/legacy/types.js";
@@ -1222,6 +1223,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    if(!loading)root.append(button("Retry",()=>{void load();}));
    return;
   }
+  if(!dirty&&!loading&&!saving&&expanded===null)appendRightHand(root,view.rightHand,"Booker’s notes");
   // A wizard is not on the card until Complete. Its provisional selections
   // must not silently change visible slot counts, show-time or payroll.
   const committedOrder=order.filter(id=>!inProgressWizards.has(id));

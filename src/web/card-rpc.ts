@@ -1,3 +1,5 @@
+import {isRightHandCharacter} from "../domain/right-hand.js";
+import {saveRightHandPreference,readRightHandHistory,readRightHandResults} from "../db/right-hand.js";
 import {readRivalryLedger} from "../db/rivalry-ledger.js";
 import {assignCharacterManager,readCharacterManagerOptions} from "../db/character-managers.js";
 import {TOURNAMENT_FORMATS,type TournamentFormat} from "../domain/tournament-bracket.js";
@@ -84,6 +86,13 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  }
  if(method==="gorillaWorkspace")return gorillaWorkspaceAsActor(context,worldId,promotionId);
  const partnerScope={worldId,promotionId,playerId:context.actor.playerId};
+ if(method==="setRightHand"){
+  if(!isRightHandCharacter(p.character)||typeof p.editorialOptIn!=="boolean")
+   throw Error("Invalid assistant preference");
+  return saveRightHandPreference(context.pool,partnerScope,{character:p.character,editorialOptIn:p.editorialOptIn});
+ }
+ if(method==="rightHandHistory")return readRightHandHistory(context.pool,partnerScope);
+ if(method==="rightHandResults")return readRightHandResults(context.pool,partnerScope,id("showId"));
  if(method==="sharedSupershow")return readSharedSupershow(context.pool,partnerScope);
  if(method==="sharedSupershowAction")return changeSharedSupershow(context.pool,{...partnerScope,
   requestId:id("requestId"),expectedRevision:Number(p.expectedRevision),action:p.action});

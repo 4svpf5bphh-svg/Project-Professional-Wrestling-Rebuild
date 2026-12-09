@@ -1,3 +1,4 @@
+import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
 import type {StaffMarketReceipt} from "./sealed-staff-market.js";
 import {agreedNextTermSql} from "./contract-renewal-status-sql.js";
 import {managementProgrammeSql} from "./backstage-management-programme.js";
@@ -17,6 +18,8 @@ import {deriveStaffRivalryObservations,type StaffRivalryEvidence}
 import {staffMeetingBrief,type StaffMeetingFacts,type StaffManagementCase}
  from "../domain/staff-meeting-brief.js";
 import {recommendPromotionBudgets,type BudgetBasis} from "../domain/financial-adviser.js";
+import type {ShowTier} from "../domain/legacy-show-economics.js";
+import {evaluateStaffCoverage} from "../domain/staff-coverage.js";
 
 export async function readStaffWorkspace(pool:TransactionPool,input:{
  worldId:string;promotionId:string;playerId:string
@@ -42,16 +45,24 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
    management_cases:StaffManagementCase[];
    next_show:StaffMeetingFacts["nextShow"];workload:StaffMeetingFacts["workload"];
    roster_depth:StaffMeetingFacts["rosterDepth"];budget_basis:BudgetBasis;
+   right_hand:RightHandRow|null;tier:ShowTier;g:number|null;rv:{role:StaffRole;roleSlot:number;endedWeekIndex:number}[]|null;
   }>(`
    SELECT w.year,w.week,w.revision,w.seed::text AS world_seed,
-    p.cash::text AS promotion_cash,
+    ${rightHandColumn("w","p.promotion_id","$2","'STAFF','MEDICAL'")},
+    p.cash::text AS promotion_cash,p.tier,p.staff_grace_until_week_index AS g,
+    (SELECT jsonb_agg(vacancies.vacancy) FROM (
+      SELECT jsonb_build_object('role',re.role,'roleSlot',re.role_slot,'endedWeekIndex',max(re.ended_week_index)) AS vacancy
+      FROM ppw_staff_employments re WHERE re.world_id=w.world_id AND re.promotion_id=$3
+       AND re.status='ENDED' AND re.ended_week_index<=clock.week_index
+       AND re.ended_week_index>clock.week_index-4
+      GROUP BY re.role,re.role_slot) vacancies) AS rv,
     COALESCE((SELECT jsonb_agg(to_jsonb(receipt)) FROM (
-     SELECT staff_id AS "staffId",staff_name AS name,role,weekly_salary AS "weeklySalary",
+     SELECT staff_id AS "staffId",staff_name AS name,role,role_slot AS "roleSlot",weekly_salary AS "weeklySalary",
       term_weeks AS "termWeeks",week_index AS "weekIndex",status
      FROM ppw_sealed_staff_offers b WHERE b.world_id=w.world_id
       AND b.promotion_id=$3 AND b.player_id=$2
       AND b.week_index BETWEEN clock.week_index-1 AND clock.week_index
-     ORDER BY b.week_index DESC,b.role LIMIT 16
+     ORDER BY b.week_index DESC,b.role,b.role_slot LIMIT 16
     ) receipt),'[]'::jsonb) AS staff_offers,
     coalesce(discussion.cases,'[]'::jsonb) AS management_cases,calendar.next_show,
     coalesce(medical.workload,roster.tired) AS workload,roster.roster_depth,
@@ -96,9 +107,9 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
      ) history),'[]'::jsonb) AS employment_history,
     COALESCE((SELECT jsonb_agg(jsonb_build_object(
      'staffId',e.staff_id,'employmentId',e.employment_id,
-     'role',e.role,'weeklySalary',e.weekly_salary,'morale',e.morale,
+     'role',e.role,'roleSlot',e.role_slot,'weeklySalary',e.weekly_salary,'morale',e.morale,
      'startWeekIndex',e.start_week_index,'expiresWeekIndex',e.expires_week_index,
-     'termWeeks',e.term_weeks))
+     'termWeeks',e.term_weeks) ORDER BY e.role,e.role_slot)
      FROM ppw_staff_employments e WHERE e.world_id=w.world_id
       AND e.promotion_id=$3 AND e.status='ACTIVE'),'[]'::jsonb) AS employments,
     COALESCE((SELECT jsonb_agg(to_jsonb(due)) FROM
@@ -352,7 +363,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
   const busy=new Set(current.occupied_staff_ids);
   const employed=managers.find(p=>p.staffId===current.employed_staff_id);
   if(current.employed_staff_id&&!employed)throw new Error("Unknown employed World manager");
-  type Row={staffId:string;employmentId:string;role:StaffRole;
+  type Row={staffId:string;employmentId:string;role:StaffRole;roleSlot:number;
    weeklySalary:number;morale:number;startWeekIndex:number;expiresWeekIndex:number;termWeeks:52|104};
   const rows=current.employments as Row[];
   const weekIndex=(current.year-1)*52+current.week-1;
@@ -361,9 +372,16 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
    const member=catalog.find(s=>s.staffId===e.staffId);
    if(!member||member.role!==e.role)throw new Error("Unknown employed World staff member");
    const salary=Number(e.weeklySalary);
-   return {...member,...e,name:nicknames.get(e.staffId)??member.name,weeklySalary:salary,
+   return {...member,...e,roleSlot:e.roleSlot??1,name:nicknames.get(e.staffId)??member.name,weeklySalary:salary,
     weeksRemaining:Math.max(0,e.expiresWeekIndex-weekIndex+1),
     buyoutCost:staffBuyout(salary,e.expiresWeekIndex,weekIndex)};
+  });
+  const staffCoverage=evaluateStaffCoverage({
+   tier:current.tier,
+   weekIndex,
+   staffGraceUntilWeekIndex:current.g??null,
+   activeRoles:employees.map(e=>({role:e.role,roleSlot:e.roleSlot,craft:e.craft,reliability:e.reliability,people:e.people})),
+   recentVacancies:current.rv??[],
   });
   // Only a hired Scout incurs one additional bounded, indexed candidate read.
   // An unstaffed office keeps its original two-read budget.
@@ -460,7 +478,7 @@ export async function readStaffWorkspace(pool:TransactionPool,input:{
    FROM ppw_venues WHERE world_id=$1 AND status='ACTIVE'
    ORDER BY name,venue_id LIMIT 129`,[worldId]);
   if(venues.length>128)throw new Error("Venue catalogue exceeds staff configuration limit");
-  return {year:current.year,week:current.week,
+  return {...rightHandView(current.right_hand),year:current.year,week:current.week,tier:current.tier,staffCoverage,
    gorillaPolicy:current.gorilla_policy??"STICK_TO_CARD",
    staffOfficeTheme:current.staff_office_theme,
    worldRevision:Number(current.revision),canEdit:current.can_edit,

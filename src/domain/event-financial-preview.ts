@@ -1,7 +1,7 @@
 import {originalExpectedDemand,originalProductionCost,originalTicketYield,originalTravelCost,
  type ShowTier,type StarPull,type TicketContext} from "./legacy-show-economics.js";
 import {distributorNetPpvRevenue,projectShowAudience,type PremiumBookingDemand} from "./show-audience.js";
-import {staffedProductionCost} from "./staff-production.js";
+import {effectiveProductionCost} from "./staff-production.js";
 import type {WorldStaffMember} from "./world-staff.js";
 import {merchandiseSale,type MerchandisePerformer} from "./merchandise.js";
 
@@ -34,6 +34,7 @@ export function previewEventFinances(context:EventFinanceContext,options:{
  participants:number;
  appearanceFees:number;
  producer?:Pick<WorldStaffMember,"role"|"craft">|null;
+ productionSurchargeRate?:number;
  frozenDemand?:number|null;
  frozenTicketYield?:number|null;
  premiumBooking?:PremiumBookingDemand;
@@ -45,8 +46,8 @@ export function previewEventFinances(context:EventFinanceContext,options:{
  const ticketYield=options.frozenTicketYield??originalTicketYield(ticketStrategy,market.spendingIndex);
  const attendance=Math.min(capacity,demand);
  const gate=Math.round(attendance*ticketYield);
- const production=staffedProductionCost(eventProductionBudget(tier,eventType,
-  weeklyHireCost,gate,context.commercialSupport??0),options.producer??null).cost;
+ const production=effectiveProductionCost(eventProductionBudget(tier,eventType,
+  weeklyHireCost,gate,context.commercialSupport??0),options.producer??null,options.productionSurchargeRate??0).cost;
  const travel=originalTravelCost(tier,options.participants,away);
  const costs=weeklyHireCost+production+travel+options.appearanceFees;
  // Gate receipts round to the nearest dollar at settlement.

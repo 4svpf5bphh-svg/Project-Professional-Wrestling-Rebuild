@@ -15,12 +15,13 @@ export function mountWorldHomePage(root:HTMLElement,scope:CardSessionScope,
  openCompletedShow:(showId:string)=>void,
  openUpcomingShow:(showId:string)=>void,
  initialOverview:PlayerWorldOverview|undefined,
- openShowtime:WorldHomePort["openShowtime"]){
+ openShowtime:WorldHomePort["openShowtime"],
+ chooseAssistant?:()=>void,openAssistantHistory?:()=>void){
  const call=createCardClient(scope);
  const go=(section:HostSection,focus?:HomeAttentionFocus)=>()=>onNavigate(section,focus);
  const port:WorldHomePort={
   ringsideScope:scope.playerId?{worldId:scope.worldId,playerId:scope.playerId}:undefined,
-  manualAdvance,extendBooking,onWeekPublished,openShowtime,
+  manualAdvance,extendBooking,onWeekPublished,openShowtime,chooseAssistant,openAssistantHistory,
   setSharedDarkWeek:fields=>call("setSharedDarkWeek",fields),
   claimWeeklyKP:()=>call("kpClaimWeek"),
   openKayfabe:go("wallet"),

@@ -1,3 +1,4 @@
+import {appendRightHand} from "./right-hand.js";
 import {programmeHeatBand} from "../domain/programme-signals.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
@@ -200,6 +201,14 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
   if(error)root.append(element("p","ppw-alert ppw-error",error));
   if(success)root.append(element("p","ppw-alert ppw-success",success));
   if(!view){root.append(button(working?"Loading…":"Retry",()=>{void reload();},working));return;}
+  if(!archiveView&&!working){
+   const brief=view.rightHand;
+   if(brief&&(!selectedProgrammeId||brief.items.some(item=>item.id===selectedProgrammeId)))
+    appendRightHand(root,brief,"Booker’s notes",item=>{
+     selectedProgrammeId=item.id;activeLane="PLAN";render();
+     root.querySelector<HTMLElement>(".ppw-programme-focused")?.scrollIntoView({block:"start"});
+    });
+  }
   const active=view.programmes.filter(p=>p.status==="ACTIVE");
   if(!selectedArchiveId){const tabs=element("nav","ppw-v22-programme-tabs");tabs.setAttribute("aria-label","Programme status");for(const [key,label] of [["ACTIVE","Active"],["COMPLETED","Completed"],["ALL","All"]] as const){const b=button(label,()=>{archiveView=key==="COMPLETED";showAllProgrammes=key==="ALL";selectedArchiveId=null;render();},working);b.setAttribute("aria-pressed",String(key===(archiveView?"COMPLETED":showAllProgrammes?"ALL":"ACTIVE")));tabs.append(b);}root.append(tabs);}
   // A dossier route selects the wrestler's real feud, including team

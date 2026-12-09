@@ -1,3 +1,4 @@
+import {appendRightHand} from "./right-hand.js";
 import {openPpvPosterEditor,type PosterEditReply,type PosterMutation} from "./custom-ppv-poster.js";
 import type {AnnualPosterEdition} from "../domain/custom-ppv-poster.js";
 import {activateWorkspaceRoot} from "./workspace-root.js";
@@ -477,6 +478,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   root.append(header);
   if(error)root.append(node("p",error,"ppw-planner-error"));
   if(!data){root.append(button(busy?"Loading…":"Retry",()=>void refresh(),busy));return;}
+  if(!busy&&!editing)appendRightHand(root,data.rightHand,"Event planning");
   const summary=node("p",data.promotionName+" · Year "+data.year+", Week "+data.week,"ppw-planner-summary");
   summary.classList.add("ppw-v22-production-context");
   const homeMarketId=data.homeMarketId;

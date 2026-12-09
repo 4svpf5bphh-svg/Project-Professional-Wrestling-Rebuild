@@ -1,4 +1,6 @@
 # MPR5C — Creative freedom, The Right Hand and meaningful staffing
+
+**Active Assignment 2:** B/C plus login on multiplayer-readiness/mpr5c-assignment-2; see [approved addendum](mpr5c/ASSIGNMENT-2.md). Phase A released 89f783f77929d1ec41d9790850c29d9682d05a53, real writing quality remains for owner gameplay. Older Phase A instructions below are historical. Proceed with B/C using owner-approved design and staffing direction, no production actions.
 Owner direction 2026-12-08. Issue #184. Branch multiplayer-readiness/mpr5c-right-hand from released MPR5B 47bf372fa25fec20e6fed46d2357f3e6b6fba6c9. Existing MPR5B release is live, migrations 0222–0226 applied, verified candidate 0ed134e passed 252 mandatory checks. No new production operations or MPR6 under this assignment. Read AGENTS.md, CODEX-START.md, CURRENT.md, relevant existing source/tests and calibration. Reuse the game, not a replacement architecture. Three deliverables: A corrective release candidate first; B and C form a single subsequent integrated candidate. Do not gate A on art or later gameplay changes. Stop at A candidate review/release boundary, not after isolated edits. Owner release and next-assignment direction are separate. After approved A release, branch B/C from released A (or merge main into this branch without duplicating commits); update handover. One writer.
 
 ## A — Production intelligence correction (first assignment)
@@ -54,7 +56,8 @@ No live data access, provider requests, retry W43, new paid charges, keys, budge
 - [x] A1/A2 strong-model policy + lossless safe Results recovery + bounded diagnostics.
 - [x] A3 substantive public selection, expanded single batch, contextual fan acceptance, real UI retention.
 - [x] A4 local integration, measured budget/SQL and corrective candidate for owner review. Exact-head hosted verification is recorded on the draft PR.
-- [ ] A released and reviewed in normal gameplay (separate owner action; no forced advance).
-- [ ] B onboarding/choice, weekly scoped advice packet, continuity/stale fencing, all existing screens.
-- [ ] C actual staff inventory, proposed tier/capacity table and owner decisions, agreed mechanics, consolidation, staff meeting preserved.
-- [ ] B/C integrated functional/mobile, privacy, workload/balance verification and owner release review.
+- [x] A released and reviewed in normal gameplay (`89f783f77929d1ec41d9790850c29d9682d05a53`).
+- [x] B onboarding/choice, weekly scoped advice packet, continuity/stale fencing, and existing screen integration. [Integrated handover](mpr5c/ASSIGNMENT-2.md#integrated-handover).
+- [x] C actual staff inventory, tier/capacity table & calibration, dual commentators, 4-week grace, AI parity, Staff Office UI, optional Staff Meeting preserved, `postshow-voice-batches.ts` audited (`0228_staff_evolution.sql`).
+- [x] Integrate B/C and the approved ZIP artwork and login.
+- [ ] Complete exact-head hosted verification and owner review. See the draft PR checks and the workload evidence.

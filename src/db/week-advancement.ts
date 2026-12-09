@@ -1,5 +1,5 @@
 import {closeTalentPactAfterWeek} from "./talent-sharing.js";
-import {settleDevelopmentalDojo} from "./developmental-dojo.js";
+import {settleDevelopmentalDojoWithTrainers} from "./developmental-dojo.js";
 import {settleBoardWeek} from "./board-seasons.js";
 import {settleInterimTitleCycles} from "./interim-championships.js";
 import {settleDepartedChampions} from "./championship-vacancies.js";
@@ -19,13 +19,17 @@ import {settleLivingPromotionSurvival,settleAnnualPromotionScale,
 import {settleMedicalAvailabilityForNewWeek,settleWeeklyFatigueRecovery} from "./medical-availability.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {worldStaff} from "../domain/world-staff.js";
+import {worldStaffWithAlumni} from "../domain/alumni-staff-catalog.js";
 import {trainerFatigueBonus} from "../domain/staff-training.js";
+import {trainerDojoProgressionMultiplier} from "../domain/staff-coverage.js";
 import {inspectWeekConflicts} from "./week-conflicts.js";
 import {settleWeeklyPromotionHealth} from "./weekly-finance-health.js";
 import {settleRecurringWorldFinances} from "./weekly-recurring-finances.js";
 import {queueAiMarketBids} from "./ai-market-bids.js";
 import {expireAndRetainAiContracts} from "./ai-contract-continuity.js";
 import {settleSealedStaffOffers} from "./sealed-staff-market.js";
+import {rightHandRolloverSql} from "./right-hand.js";
+import {settleAiStaffCoverage} from "./ai-staff-coverage.js";
 import {settleCommercialWorldWeek} from "./weekly-commercial-settlement.js";
 import {reviewWorldPromotionCompetition} from "./promotion-competition.js";
 import {evaluateYearEndPromotionStandings} from "./annual-promotion-standing.js";
@@ -205,10 +209,21 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       // If news publishing fails the entire Week rollover rolls back.
       const careerDevelopment=new Map<string,import("../domain/career-project.js").CareerApproach|"DOJO">(
        states[0]!.projects?await settleCareerProjects(tx,input.worldId,year,week):[]);
-      if(states[0]!.dojo)
-       for(const personId of await settleDevelopmentalDojo(tx,input.worldId,year,week)){
+      const dojoMultipliers=new Map<string,number>();
+      if(states[0]!.dojo){
+       const dojoResult=await settleDevelopmentalDojoWithTrainers(tx,input.worldId,year,week);
+       for(const personId of dojoResult.trained){
         if(!careerDevelopment.has(personId))careerDevelopment.set(personId,"DOJO");
        }
+       if(dojoResult.trainersByPerson.size){
+        const trainerCatalog=worldStaffWithAlumni(states[0]!.seed,[],[...dojoResult.trainersByPerson.values()]
+         .flatMap(entry=>entry.alumnus?[entry.alumnus]:[]));
+        for(const [personId,entry] of dojoResult.trainersByPerson){
+         const trainer=trainerCatalog.find(s=>s.staffId===entry.staffId)??null;
+         if(trainer)dojoMultipliers.set(personId,trainerDojoProgressionMultiplier(trainer));
+        }
+       }
+      }
       await settleFactionWeek(tx,input.worldId,year,week);
       await publishCertifiedWorldNews(tx,input.worldId,year,week);
       if(states[0]!.closing_pact)await closeTalentPactAfterWeek(tx,input.worldId,weekIndex);
@@ -279,6 +294,8 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
        WHERE world_id=$1 AND status='ACTIVE' AND expires_week_index<=$2
       `,[input.worldId,weekIndex]);
       if(states[0]!.staffBids)await settleSealedStaffOffers(tx,input.worldId,year,week);
+      if((weekIndex+1)%4===0)
+       await settleAiStaffCoverage(tx,input.worldId,year,week,String(states[0]!.seed));
       // Record booking opportunity before roster restructures or contract rollover rewrite service windows.
       await settleBackstagePromises(tx,input.worldId,weekIndex);
       // Original long-term World systems: one atomic certified-week mutation.
@@ -288,7 +305,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       const emergencyRecruits=await recruitDistressedAiRosters(tx,input.worldId,year,week);
       if(emergencyRecruits.signed>0)
        await publishLateAiSigningNews(tx,input.worldId,year,week);
-      await settleLivingWrestlerCareers(tx,input.worldId,year,week,careerDevelopment);
+      await settleLivingWrestlerCareers(tx,input.worldId,year,week,careerDevelopment,dojoMultipliers);
       // The current roster settles first; legends enter NEXT week as ordinary free agents.
       await settleCertifiedWorldLegends(tx,input.worldId,year,week);
       // Hall of Fame induction follows the actual retirement ledger,
@@ -371,8 +388,9 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       }
       await publishBackstageCurveballs(tx,input.worldId,year,week,String(states[0]!.seed));
       await tx.query(
-        "INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload) VALUES($1,$2,$3,'WORLD_WEEK_COMPLETED',$4::jsonb)",
-        [input.worldId,year,week,JSON.stringify({resolvedPromotions:resolved})],
+        rightHandRolloverSql,
+        [input.worldId,year,week,JSON.stringify({resolvedPromotions:resolved}),
+         input.manualRecovery===true&&input.deferEditorial===true],
       );
       if(input.manualRecovery&&input.deferEditorial)await startWorldUpdating(tx,{worldId:input.worldId,year,week});
       return {completedYear:year,completedWeek:week,

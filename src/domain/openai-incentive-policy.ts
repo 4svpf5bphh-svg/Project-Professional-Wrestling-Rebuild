@@ -1,10 +1,11 @@
 /** Candidate models use a separately approved project and allowance. The
  * provider pools are shared by model group, not by surface or by key. */
-export type IncentiveFeature="RESULTS"|"STAFF"|"DIALOGUE"|"MEDIA";
+export type IncentiveFeature="RESULTS"|"STAFF"|"DIALOGUE"|"MEDIA"|"ADVICE";
 const routes={
  RESULTS:{model:"gpt-6.1-sol",group:"SOL_ASTRA",effort:"medium"},
  STAFF:{model:"gpt-6.1-sol",group:"SOL_ASTRA",effort:"medium"},
  DIALOGUE:{model:"gpt-6.1-sol",group:"SOL_ASTRA",effort:"low"},
+ ADVICE:{model:"gpt-6.1-sol",group:"SOL_ASTRA",effort:"low"},
  MEDIA:{model:"gpt-5.6-terra",group:"TERRA_LUNA",effort:"low"}
 } as const;
 export const INCENTIVE_CAPS={SOL_ASTRA:200_000,TERRA_LUNA:2_000_000} as const;

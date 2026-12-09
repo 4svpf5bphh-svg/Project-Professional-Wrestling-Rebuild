@@ -244,3 +244,9 @@
 .ppw-staff-role-info .ppw-staff-attribute span{font-size:11px;color:var(--so-dim,#d5e6f3)}
 .ppw-staff-actions{display:flex;flex-wrap:wrap;gap:8px}
 .ppw-gorilla-policy .ppw-staff-actions{margin-top:10px}
+.ppw-staff-coverage-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+ gap:8px;margin-top:10px;padding:8px 10px;border-radius:10px;
+ background:var(--so-panel,#122940);border:1px solid #355873;min-width:0}
+.ppw-staff-coverage-strip small{line-height:1.4;overflow-wrap:anywhere}
+.ppw-staff-coverage-alert{color:#ffd699}
+.ppw-staff-coverage-strip .ppw-staff-button{min-height:36px;padding:6px 10px;font-size:12px}

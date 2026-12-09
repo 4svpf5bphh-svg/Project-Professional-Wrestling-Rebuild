@@ -1,3 +1,4 @@
+import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
 import {angleDuration,showProgramme} from "../domain/show-delivery.js";
 import type {ShowTier} from "../domain/legacy-show-economics.js";
 import {broadcastAgreementSql} from "./show-programme-sql.js";
@@ -99,7 +100,7 @@ type ShowRow={year:number;week:number;status:string;revision:string|number;seed:
   showTalentLimit:number|null;cashReserve:number|null;
  };
  advisers?:{role:string;staffId:string;alumnus?:unknown;legacy?:boolean}[];
- tournament_bouts?:BookableTournamentFixture[]};
+ tournament_bouts?:BookableTournamentFixture[];right_hand?:RightHandRow|null};
 function programmeFor(show:ShowRow){
  return showProgramme({bookingClass:show.booking_class,tier:show.tier,
   seriesName:show.programme_name,offerCode:show.offer_code,hasLegacyTv:show.legacy_tv});
@@ -136,6 +137,8 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
    "((d.year-1)*52+d.week-1 BETWEEN (w.year-1)*52+w.week-1",
    "AND (w.year-1)*52+w.week+5) AS within_window"+(includeTournament?",":""),
    ...(includeTournament?[
+    `CASE WHEN d.year=w.year AND d.week=w.week THEN
+     (${rightHandColumn("w","p.promotion_id","$2","'BOOK','MEDICAL'",false)}) END AS right_hand,`,
     `CASE WHEN w.show_economics_enabled AND d.status='DRAFT' AND p.home_market_id IS NOT NULL
      AND d.event_type IS NOT NULL AND d.ticket_strategy IS NOT NULL AND p.media_reach IS NOT NULL
      AND v.status='ACTIVE' AND v.market_id=d.market_id AND v.capacity IS NOT NULL AND v.weekly_hire_cost IS NOT NULL
@@ -533,7 +536,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
   if(!Array.isArray(tournamentBouts)||tournamentBouts.length>4)
    throw new Error("Card tournament selection exceeded safe bounds");
   const producer=show.event_finance?.productionStaffId?staffById.get(show.event_finance.productionStaffId):undefined;
-  return {tournamentBouts,creativeConcerns,bookableTeams:bookableTeams.map(t=>({
+  return {...rightHandView(show.right_hand,id.showId),tournamentBouts,creativeConcerns,bookableTeams:bookableTeams.map(t=>({
    teamId:t.unit_id,name:t.name,members:t.members})),
    bookableTrios:bookableTrios.map(t=>({
     trioId:t.unit_id,name:t.name,members:t.members})),

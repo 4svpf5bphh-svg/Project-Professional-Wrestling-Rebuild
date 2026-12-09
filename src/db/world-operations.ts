@@ -12,7 +12,10 @@ export async function createWorld(sql: SqlRows, world: WorldInput): Promise<void
 }
 
 export async function addPromotion(sql: SqlRows, worldId: string, promotion: PromotionInput): Promise<void> {
-  await sql.query("INSERT INTO ppw_promotions(world_id,promotion_id,name,tier) VALUES ($1,$2,$3,$4)", [worldId,promotion.id,promotion.name,promotion.tier]);
+  await sql.query(
+    "INSERT INTO ppw_promotions(world_id,promotion_id,name,tier,staff_grace_until_week_index) SELECT $1,$2,$3,$4,CASE WHEN $4 IN ('RISING','NATIONAL','GLOBAL') THEN GREATEST(0,(year-1)*52+week+3) ELSE NULL END FROM ppw_worlds WHERE world_id=$1",
+    [worldId,promotion.id,promotion.name,promotion.tier],
+  );
 }
 
 /** Caller must wrap this entire function in a DB transaction. The World row

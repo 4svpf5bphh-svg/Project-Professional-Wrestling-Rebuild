@@ -688,6 +688,7 @@ export async function mountResultsPage(root:HTMLElement,scope:Scope,onBack?:()=>
   cinematicScope:cinematicScope(scope),
   load:()=>createCardClient(scope)("results") as Promise<CompletedShowView>,
   onRead,
+  rightHand:()=>createCardClient(scope)("rightHandResults"),
   openPress:source=>void openPress(source),
   openNext:(destination,focus)=>{
    if(destination==="programmes"&&focus?.programmeId)

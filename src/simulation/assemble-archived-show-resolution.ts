@@ -10,7 +10,7 @@ import {evaluateAuthoredSegmentCrowd,onScreenSegmentPeople,type SegmentCrowdCont
  from "./legacy/segment-crowd.js";
 import {validateCompletedShowReceipt,type CompletedShowReceipt}
  from "../domain/completed-show-receipt.js";
-import {staffShowPresentationBonus} from "../domain/staff-show-presentation.js";
+import {staffShowPresentationDelta} from "../domain/staff-show-presentation.js";
 import type {CompletedMatchEvidence}
  from "../domain/completed-match-evidence.js";
 import {certifiedFinaleDelivered} from "../domain/programme-finales.js";
@@ -149,7 +149,11 @@ export function assembleArchivedShowResolution(
  }
  if(total<=0)throw new Error("Cannot complete an empty show");
  const complex=projection.projections.filter(p=>p.multi!=null||p.tag!=null).length;
- const boost=staffShowPresentationBonus(projection.showStaff??[],complex);
+ const boost=staffShowPresentationDelta(projection.showStaff??[],{
+  complexMatches:complex,
+  segments:scoredSegments.length,
+  coverageDrag:projection.staffCoverageDrag??0,
+ });
  const withReaction=<T extends {position:number;crowdResponse:number}>(slot:T)=>{
   const response=responseByPosition.get(slot.position);
   return response?{...slot,crowdResponse:response.crowd,audienceReaction:response.response}:slot;
@@ -157,7 +161,7 @@ export function assembleArchivedShowResolution(
  const receipt=validateCompletedShowReceipt({
   worldId:projection.worldId,promotionId:projection.promotionId,
   showId:projection.showId,year:projection.year,week:projection.week,
-  resolutionId,crowdResponse:Math.min(100,Math.round((weighted/total+boost)*10)/10),
+  resolutionId,crowdResponse:clamp(Math.round((weighted/total+boost)*10)/10,0,100),
   matches:matches.map(m=>withReaction(m.receipt)),
   segments:scoredSegments.map(s=>withReaction({slotId:s.slotId,position:s.position,
    kind:kinds.get(s.slotId)!,outcome:s.outcome,

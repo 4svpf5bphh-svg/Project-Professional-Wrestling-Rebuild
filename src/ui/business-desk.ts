@@ -1,3 +1,4 @@
+import {appendRightHand} from "./right-hand.js";
 import {worldWorkspaceTabs} from "./world-workspace-tabs.js";
 import {legacyArtwork} from "./legacy-artwork.js";
 import {arenaPulseIcon} from "./arena-pulse-icons.js";
@@ -298,6 +299,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    root.append(returnNav);
   }else{
    root.append(head);
+   if(pane==="FINANCES"||pane==="OVERVIEW")appendRightHand(root,view?.rightHand,"Finance advice");
    if(pane!=="OVERVIEW"){
     const nav=el("nav","ppw-business-workspaces");
     nav.setAttribute("aria-label","Business workspaces");

@@ -12,8 +12,9 @@ import {crowdFollowingSql} from "./crowd-following.js";
  * Only a trusted World-locked resolver can call this. No player API.
  */
 import type {SqlRows} from "./world-operations.js";
-import {worldStaff} from "../domain/world-staff.js";
-import {staffedProductionCost} from "../domain/staff-production.js";
+import {staffAlumnusSql,worldStaffWithAlumni} from "../domain/alumni-staff-catalog.js";
+import {effectiveProductionCost} from "../domain/staff-production.js";
+import {evaluateStaffCoverage} from "../domain/staff-coverage.js";
 import {appearancesFromSlots} from "../domain/card-participants.js";
 import {eventProductionBudget} from "../domain/event-financial-preview.js";
 import {distributorNetPpvRevenue,estimateViewersForRating,projectShowAudience} from "../domain/show-audience.js";
@@ -41,7 +42,8 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   media_reach:number|null;audience_potential:number|null;
   wrestling_interest:number|null;spending_index:number|null;
   awareness:number|null;live_strength:number|null;loyalty:number|null;
-  booking_philosophy?:Philosophy|null;recent_premium?:number|null;commercial_support:string;resource_charged:boolean;show_completed:boolean;production_staff_id:string|null;
+  booking_philosophy?:Philosophy|null;recent_premium?:number|null;commercial_support:string;resource_charged:boolean;show_completed:boolean;
+  staff_grace_until_week_index:number|null;production_staff_id:string|null;production_alumnus:unknown;production_recent_ended_week:number|null;
  }>(`
  SELECT w.seed,d.market_id,d.show_day,d.event_type,d.ticket_strategy,d.booking_class,
   d.booking_expected_demand,d.booking_ticket_yield::text,
@@ -52,25 +54,33 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
    THEN ${televisionGambitDeliveredSql("campaign","d.world_id","d.draft_id","$6::double precision")}
   END AS tv_campaign_delivered,
   shared.promotion_b AS partner,
-  p.promotion_id,p.home_market_id,p.tier,p.media_reach,p.booking_philosophy,
+  p.promotion_id,p.home_market_id,p.tier,p.staff_grace_until_week_index,p.media_reach,p.booking_philosophy,
   CASE WHEN d.booking_class='PREMIUM' THEN ${recentPremiumCountSql("d.world_id","d.promotion_id","($4::integer-1)*52+$5::integer-1")} END AS recent_premium,
   (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::text AS commercial_support,
   v.market_id AS venue_market_id,v.capacity,v.weekly_hire_cost,
   v.status AS venue_status,
   m.audience_potential,m.wrestling_interest,m.spending_index,
   local.awareness,local.live_strength,local.loyalty,
-  (SELECT employee.staff_id FROM ppw_staff_employments employee
-    WHERE employee.world_id=d.world_id AND employee.promotion_id=d.promotion_id
-     AND employee.role='PRODUCTION' AND employee.status='ACTIVE'
-     AND employee.start_week_index <= (d.year-1)*52+d.week-1
-     AND employee.expires_week_index >= (d.year-1)*52+d.week-1
-    LIMIT 1) AS production_staff_id,
+  prod.staff_id AS production_staff_id,prod.alumnus AS production_alumnus,
+  (SELECT max(ended.ended_week_index) FROM ppw_staff_employments ended
+    WHERE ended.world_id=d.world_id AND ended.promotion_id=d.promotion_id
+     AND ended.role='PRODUCTION' AND ended.status='ENDED'
+     AND ended.ended_week_index <= (d.year-1)*52+d.week-1
+     AND ended.ended_week_index > (d.year-1)*52+d.week-5) AS production_recent_ended_week,
   (r.show_id IS NOT NULL) AS resource_charged,
   (cs.show_id IS NOT NULL) AS show_completed
  FROM ppw_booking_drafts d
  JOIN ppw_worlds w ON w.world_id=d.world_id AND w.phase='RESOLVING'
   AND w.year=$4 AND w.week=$5 AND w.show_economics_enabled
  JOIN ppw_promotions p ON p.world_id=d.world_id AND p.promotion_id=d.promotion_id
+ LEFT JOIN LATERAL (
+  SELECT employee.staff_id,${staffAlumnusSql("employee")} AS alumnus
+  FROM ppw_staff_employments employee
+  WHERE employee.world_id=d.world_id AND employee.promotion_id=d.promotion_id
+   AND employee.role='PRODUCTION' AND employee.status='ACTIVE'
+   AND employee.start_week_index <= (d.year-1)*52+d.week-1
+   AND employee.expires_week_index >= (d.year-1)*52+d.week-1
+  LIMIT 1) prod ON true
  LEFT JOIN LATERAL (${televisionGambitForDraftSql("d")}) campaign ON true
  LEFT JOIN ppw_shared_supershows shared ON shared.world_id=d.world_id AND shared.show_id=d.draft_id
   AND shared.promotion_a=d.promotion_id AND shared.status='SUBMITTED'
@@ -196,7 +206,7 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   participants:everyone.size,away:x.market_id!==x.home_market_id,
   appearanceFees:appearance.reduce((total,a)=>total+Number(a.amount),0)});
  const employee=x.production_staff_id===null?null:
-  worldStaff(x.seed).find(s=>s.staffId===x.production_staff_id)??null;
+  worldStaffWithAlumni(x.seed,[],x.production_alumnus?[x.production_alumnus]:[]).find(s=>s.staffId===x.production_staff_id)??null;
  if(x.production_staff_id&&!employee)
   throw new Error("Unknown assigned World production employee");
  const audience=input.deliveredProgramme?.programme.format==="LIVE"?
@@ -218,7 +228,14 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
  const productionBudget=eventProductionBudget(x.tier,x.event_type,original.venueCost,
   Math.round(Math.min(x.capacity,expectedDemand)*Number(x.booking_ticket_yield)),
   Number(x.commercial_support));
- const production=staffedProductionCost(productionBudget,employee).cost+x.tv_promotion_cost;
+ const prodCoverage=employee?null:evaluateStaffCoverage({
+  tier:x.tier,
+  weekIndex:thisWeek,
+  staffGraceUntilWeekIndex:x.staff_grace_until_week_index??null,
+  activeRoles:[],
+  recentVacancies:x.production_recent_ended_week===null?[]:[{role:"PRODUCTION",endedWeekIndex:x.production_recent_ended_week}],
+ });
+ const production=effectiveProductionCost(productionBudget,employee,prodCoverage?.productionSurchargeRate??0).cost+x.tv_promotion_cost;
  const sale=merchandiseSale(input.merchandiseAppearances?.size?original.attendance:0,x.media_reach,
   cast.flatMap(p=>p.merchandise&&input.merchandiseAppearances?.has(p.person_id)?
    [{...p.merchandise,spotlight:input.merchandiseAppearances.get(p.person_id)}]:[]),"LIVE");

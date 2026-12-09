@@ -8,6 +8,7 @@ import {aiPromotionIdentity,type AiPromotionIdentity} from "../domain/ai-promoti
 import {originalSurvivalCounters,
  originalPromotionScaleScore,sustainableAnnualTier,annualExpansionTargets,ORIGINAL_ROSTER_TARGET,
  type PromotionTier} from "../domain/living-career.js";
+import {STAFF_GRACE_WEEKS,tierRequiredSeatCount} from "../domain/staff-coverage.js";
 type Distress="HEALTHY"|"WATCH"|"DISTRESSED"|"CRISIS";
 type SurvivalRow={promotion_id:string;tier:PromotionTier;lifecycle:string;
  management_mode:string;human_controlled:boolean;cash:string|number;
@@ -349,12 +350,19 @@ export async function settleAnnualPromotionScale(
   return [{promotion_id:x.promotion_id,from_tier:x.tier,to_tier:next,
    score,expansionScore,audience,cadence:{GLOBAL:1,NATIONAL:1,RISING:2,INDEPENDENT:2,LOCAL:3}[next]}];
  });
- const changed=eligible.filter(x=>x.from_tier!==x.to_tier);
+ const changed=eligible.filter(x=>x.from_tier!==x.to_tier).map(x=>({
+  ...x,
+  grantGrace:tierRequiredSeatCount(x.to_tier)>tierRequiredSeatCount(x.from_tier),
+ }));
  if(changed.length){
+  const nextGraceUntil=(year-1)*52+week+STAFF_GRACE_WEEKS;
   // Tier modifies all companies' scale, but never steals a human manager's
   // chosen calendar cadence or overrides authored weekly cards.
   await tx.query(`
    UPDATE ppw_promotions p SET tier=x.to_tier,
+    staff_grace_until_week_index=CASE WHEN x."grantGrace"
+     THEN GREATEST(COALESCE(p.staff_grace_until_week_index,0),$3)
+     ELSE p.staff_grace_until_week_index END,
     event_cadence_weeks=CASE WHEN p.management_mode='AI' AND
      NOT EXISTS(SELECT 1 FROM ppw_promotion_controls c
       WHERE c.world_id=p.world_id AND c.promotion_id=p.promotion_id
@@ -363,9 +371,9 @@ export async function settleAnnualPromotionScale(
        AND s.promotion_id=p.promotion_id AND p.event_cadence_weeks>s.baseline_event_cadence_weeks
      ) THEN 1 ELSE 0 END) ELSE p.event_cadence_weeks END
    FROM jsonb_to_recordset($2::jsonb) x(
-    promotion_id text,to_tier text,cadence integer)
+    promotion_id text,to_tier text,cadence integer,"grantGrace" boolean)
    WHERE p.world_id=$1 AND p.promotion_id=x.promotion_id
-    AND p.tier<>x.to_tier`,[worldId,JSON.stringify(changed)]);
+    AND p.tier<>x.to_tier`,[worldId,JSON.stringify(changed),nextGraceUntil]);
   await tx.query(`
    UPDATE ppw_promotion_survival s SET baseline_event_cadence_weeks=x.cadence
    FROM jsonb_to_recordset($2::jsonb) x(promotion_id text,cadence integer)

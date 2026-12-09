@@ -16,6 +16,8 @@ Active roadmap: docs/development/ROAD-TO-MULTIPLAYER.md; MPR5C active checklist 
 
 - Both managers ready must not trigger World advancement. Manual Control Room advance is operator/testing only; preserve scheduled World Lock architecture with cron disabled until separately authorised. Introduce LW2 features before coordinated LW3 calibration; use one reusable baseline and targeted checks, no repeated full balance matrices or independent reviews per slice. Assignment A2 spans both phases; do not stop at the LW2/LW3 boundary.
 
-- MPR1–5B released; MPR5B at 47bf372fa25fec20e6fed46d2357f3e6b6fba6c9. Active assignment MPR5C A on multiplayer-readiness/mpr5c-right-hand; B/C after A owner review and release. MPR6 requires separate owner direction.
+- MPR1–5B released; MPR5B at 47bf372fa25fec20e6fed46d2357f3e6b6fba6c9. Active assignment MPR5C B/C + login on multiplayer-readiness/mpr5c-assignment-2. Read docs/development/mpr5c/ASSIGNMENT-2.md. MPR6 requires separate owner direction.
 
 - Optional exploration efficiency: prefer narrowly scoped native searches. If an approved RTK installation is already available in a credential-free environment, use explicit commands only for verbose read-only exploration; see docs/development/RTK-TRIAL.md. Never install automatically, enable rewriting/hooks/proxies, or substitute RTK for exact evidence or PPW verification. Continue natively if unavailable.
+
+- MPR5C Phase A released. Active B/C + login branch is multiplayer-readiness/mpr5c-assignment-2; use approved ZIP and mpr5c/ASSIGNMENT-2.md. No parallel writer, new model research or MPR6.

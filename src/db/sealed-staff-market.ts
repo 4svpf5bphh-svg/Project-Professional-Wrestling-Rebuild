@@ -3,7 +3,7 @@ import type {StaffRole} from "../domain/world-staff.js";
 import type {SqlRows} from "./world-operations.js";
 
 export type StaffMarketReceipt={
- staffId:string;name:string;role:StaffRole;weeklySalary:number;termWeeks:52|104;
+ staffId:string;name:string;role:StaffRole;roleSlot?:number;weeklySalary:number;termWeeks:52|104;
  weekIndex:number;status:"PENDING"|"SIGNED"|"UNAVAILABLE"|"EXPIRED";
 };
 
@@ -19,15 +19,15 @@ export async function settleSealedStaffOffers(tx:SqlRows,worldId:string,year:num
  // Run once in the certified rollover after payroll and staff expiry.
  // Terms and offer results are only loaded for this World's pending bid batch.
  const pending=await tx.query<{offer_id:string;promotion_id:string;staff_id:string;
-  role:StaffRole;weekly_salary:number;term_weeks:number;morale:number;eligible:boolean;world_seed:string}>(`
-  SELECT b.offer_id,b.promotion_id,b.staff_id,b.role,b.weekly_salary::integer,
+  role:StaffRole;role_slot:number;weekly_salary:number;term_weeks:number;morale:number;eligible:boolean;world_seed:string}>(`
+  SELECT b.offer_id,b.promotion_id,b.staff_id,b.role,b.role_slot,b.weekly_salary::integer,
    b.term_weeks,b.morale,w.seed::text AS world_seed,(b.week_index=$2 AND p.lifecycle='ACTIVE'
    AND EXISTS(SELECT FROM ppw_promotion_controls c
     JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id AND m.status='ACTIVE'
     WHERE c.world_id=b.world_id AND c.promotion_id=b.promotion_id AND c.player_id=b.player_id AND c.active)
    AND NOT EXISTS(SELECT FROM ppw_staff_employments e
     WHERE e.world_id=b.world_id AND e.status='ACTIVE'
-     AND (e.staff_id=b.staff_id OR (e.promotion_id=b.promotion_id AND e.role=b.role)))
+     AND (e.staff_id=b.staff_id OR (e.promotion_id=b.promotion_id AND e.role=b.role AND e.role_slot=b.role_slot)))
    AND p.cash>=4*(SELECT sum(other.weekly_salary) FROM ppw_sealed_staff_offers other
     WHERE other.world_id=b.world_id AND other.promotion_id=b.promotion_id
      AND other.week_index=b.week_index AND other.status='PENDING')) AS eligible
@@ -45,25 +45,29 @@ export async function settleSealedStaffOffers(tx:SqlRows,worldId:string,year:num
  })).sort((a,b)=>a.staff_id.localeCompare(b.staff_id)||b.weekly_salary-a.weekly_salary||
   b.term_weeks-a.term_weeks||a.rank.localeCompare(b.rank));
  const winners=new Set<string>();
+ const filledSlots=new Set<string>();
  const awards=ranked.filter(offer=>{
-  if(winners.has(offer.staff_id))return false;
+  const slotKey=`${offer.promotion_id}:${offer.role}:${offer.role_slot}`;
+  if(winners.has(offer.staff_id)||filledSlots.has(slotKey))return false;
   winners.add(offer.staff_id);
+  filledSlots.add(slotKey);
   return true;
  });
  if(awards.length)await tx.query(`
   WITH signed AS (
    INSERT INTO ppw_staff_employments(world_id,employment_id,staff_id,promotion_id,
-    role,status,weekly_salary,start_week_index,term_weeks,expires_week_index,morale)
-   SELECT $1,offer_id,staff_id,promotion_id,role,'ACTIVE',weekly_salary,$4+1,
+    role,role_slot,status,weekly_salary,start_week_index,term_weeks,expires_week_index,morale)
+   SELECT $1,offer_id,staff_id,promotion_id,role,role_slot,'ACTIVE',weekly_salary,$4+1,
     term_weeks,$4+term_weeks,morale
    FROM jsonb_to_recordset($5::jsonb) AS award(offer_id text,promotion_id text,
-    staff_id text,role text,weekly_salary bigint,term_weeks integer,morale smallint)
-   RETURNING employment_id,promotion_id,staff_id,role,weekly_salary,term_weeks
+    staff_id text,role text,role_slot smallint,weekly_salary bigint,term_weeks integer,morale smallint)
+   ON CONFLICT DO NOTHING
+   RETURNING employment_id,promotion_id,staff_id,role,role_slot,weekly_salary,term_weeks
   )
   INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
   SELECT $1,$2,$3,'STAFF_HIRED',jsonb_build_object(
    'promotionId',promotion_id,'staffId',staff_id,'employmentId',employment_id,
-   'role',role,'weeklySalary',weekly_salary,'termWeeks',term_weeks)
+   'role',role,'roleSlot',role_slot,'weeklySalary',weekly_salary,'termWeeks',term_weeks)
   FROM signed`,[worldId,year,week,index,JSON.stringify(awards)]);
  await tx.query(`
   UPDATE ppw_sealed_staff_offers SET status=CASE WHEN offer_id=ANY($3::text[]) THEN 'SIGNED'

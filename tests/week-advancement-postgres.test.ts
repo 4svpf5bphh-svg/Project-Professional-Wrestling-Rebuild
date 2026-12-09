@@ -4,6 +4,7 @@ import {randomUUID} from "node:crypto";
 import {postgresPool} from "../src/db/postgres.js";
 import {withWorldTransaction} from "../src/db/transaction.js";
 import {createWorld,addPromotion} from "../src/db/world-operations.js";
+import {saveRightHandPreference,readRightHandResults} from "../src/db/right-hand.js";
 import {advanceResolvedWorldWeek} from "../src/db/week-advancement.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
@@ -11,6 +12,7 @@ test("week cannot advance until each active promotion is resolved and certified;
   {skip:!url?"No disposable PostgreSQL":false},async()=>{
   const db=postgresPool(url!,3),id=randomUUID(),worldId="rollover-"+id;
   const promoA="a-"+id,promoB="b-"+id,promoDormant="d-"+id,showA="show-a-"+id,showB="show-b-"+id;
+  const playerId="right-hand-"+id;
   const advance=(requestId:string,expectedRevision=0)=>advanceResolvedWorldWeek(db.pool,{worldId,requestId,expectedRevision});
   try {
     await withWorldTransaction(db.pool,async tx=>{
@@ -110,6 +112,12 @@ test("week cannot advance until each active promotion is resolved and certified;
     const old=await withWorldTransaction(db.pool,tx=>tx.query<{next_lock_at:Date}>(
       "SELECT next_lock_at FROM ppw_worlds WHERE world_id=$1",[worldId],
     ));
+    await withWorldTransaction(db.pool,async tx=>{
+     await tx.query("INSERT INTO ppw_players(player_id) VALUES($1)",[playerId]);
+     await tx.query("INSERT INTO ppw_memberships(world_id,player_id,status) VALUES($1,$2,'ACTIVE')",[worldId,playerId]);
+     await tx.query("INSERT INTO ppw_promotion_controls(world_id,promotion_id,player_id,active) VALUES($1,$2,$3,true)",[worldId,promoA,playerId]);
+    });
+    await saveRightHandPreference(db.pool,{worldId,promotionId:promoA,playerId},{character:"SYBLE",editorialOptIn:true});
     const request="finish-"+id;
     const competing="competing-"+id;
     const outcomes=await Promise.all([advance(request),advance(competing)]);
@@ -121,6 +129,11 @@ test("week cannot advance until each active promotion is resolved and certified;
       completedYear:1,completedWeek:52,nextYear:2,nextWeek:1,resolvedPromotions:2,
     });
     assert.equal((await advance(winner)).status,"REPLAYED");
+    const packet=await readRightHandResults(db.pool,{worldId,promotionId:promoA,playerId},showA);
+    assert.equal(packet?.weekIndex,52);
+    assert.equal(packet?.character,"SYBLE");
+    assert.equal(packet?.items[0]?.id,showA);
+    assert.equal(await readRightHandResults(db.pool,{worldId,promotionId:promoA,playerId},showB),null);
     await assert.rejects(advance("extra",1),/World is not resolving/);
     const state=await withWorldTransaction(db.pool,tx=>tx.query<{
       year:number;week:number;day:number;phase:string;revision:string;
@@ -204,6 +217,9 @@ test("week cannot advance until each active promotion is resolved and certified;
       await tx.query("DELETE FROM ppw_promotion_talent_trust WHERE world_id=$1",[worldId]);
       await tx.query("DELETE FROM ppw_promotion_survival WHERE world_id=$1",[worldId]);
       await tx.query("DELETE FROM ppw_people WHERE world_id=$1",[worldId]);
+      await tx.query("DELETE FROM ppw_promotion_controls WHERE world_id=$1",[worldId]);
+      await tx.query("DELETE FROM ppw_memberships WHERE world_id=$1",[worldId]);
+      await tx.query("DELETE FROM ppw_players WHERE player_id=$1",[playerId]);
       await tx.query("DELETE FROM ppw_promotions WHERE world_id=$1",[worldId]);
       await tx.query("DELETE FROM ppw_worlds WHERE world_id=$1",[worldId]);
     }).finally(()=>db.close());

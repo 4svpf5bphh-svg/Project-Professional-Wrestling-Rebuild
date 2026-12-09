@@ -9,8 +9,9 @@ import {preparedDraftFingerprint} from "../domain/prepared-show.js";
 import {originalAiTicketStrategy,type EventType,type TicketStrategy,type ShowTier}
  from "../domain/legacy-show-economics.js";
 import {eventProductionBudget} from "../domain/event-financial-preview.js";
-import {worldStaff} from "../domain/world-staff.js";
-import {staffedProductionCost} from "../domain/staff-production.js";
+import {staffAlumnusSql,worldStaffWithAlumni} from "../domain/alumni-staff-catalog.js";
+import {effectiveProductionCost} from "../domain/staff-production.js";
+import {evaluateStaffCoverage} from "../domain/staff-coverage.js";
 
 export interface PrepareGeneratedShowCommerceInput{
  worldId:string;requestId:string;expectedRevision:number;
@@ -26,7 +27,9 @@ type Candidate={
  event_importance:number|null;home_market_id:string|null;
  controller_player_id:string|null;authorised_staff:boolean;
  show_day:number|null;commercial_support:number;cash:number;
- production_staff_id:string|null;
+ staff_grace_until_week_index:number|null;
+ production_staff_id:string|null;production_alumnus:unknown;
+ production_recent_ended_week:number|null;
 };
 
 export async function prepareGeneratedWorldShowCommerce(
@@ -61,14 +64,14 @@ export async function prepareGeneratedWorldShowCommerce(
       d.venue_id,d.event_type,d.ticket_strategy,d.booking_expected_demand,
       d.booking_ticket_yield::text,p.management_mode,p.tier,p.ai_financial_caution,
       w.major_event_interval_weeks,v.market_id AS venue_market_id,
-      v.status AS venue_status,d.event_importance,p.home_market_id,p.cash::float8 AS cash,
+      v.status AS venue_status,d.event_importance,p.home_market_id,p.cash::float8 AS cash,p.staff_grace_until_week_index,
       (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::float8 AS commercial_support,
-      (SELECT employee.staff_id FROM ppw_staff_employments employee
-        WHERE employee.world_id=d.world_id AND employee.promotion_id=d.promotion_id
-         AND employee.role='PRODUCTION' AND employee.status='ACTIVE'
-         AND employee.start_week_index <= (d.year-1)*52+d.week-1
-         AND employee.expires_week_index >= (d.year-1)*52+d.week-1
-        LIMIT 1) AS production_staff_id,
+      prod.staff_id AS production_staff_id,prod.alumnus AS production_alumnus,
+      (SELECT max(ended.ended_week_index) FROM ppw_staff_employments ended
+        WHERE ended.world_id=d.world_id AND ended.promotion_id=d.promotion_id
+         AND ended.role='PRODUCTION' AND ended.status='ENDED'
+         AND ended.ended_week_index <= (d.year-1)*52+d.week-1
+         AND ended.ended_week_index > (d.year-1)*52+d.week-5) AS production_recent_ended_week,
       c.player_id AS controller_player_id,
       EXISTS(SELECT 1 FROM ppw_week_continuity_assessments a
         JOIN ppw_staff_continuity_settings s ON s.world_id=a.world_id
@@ -81,6 +84,14 @@ export async function prepareGeneratedWorldShowCommerce(
     JOIN ppw_worlds w ON w.world_id=d.world_id
     JOIN ppw_promotions p ON p.world_id=d.world_id
       AND p.promotion_id=d.promotion_id AND p.lifecycle='ACTIVE'
+    LEFT JOIN LATERAL (
+      SELECT employee.staff_id,${staffAlumnusSql("employee")} AS alumnus
+      FROM ppw_staff_employments employee
+      WHERE employee.world_id=d.world_id AND employee.promotion_id=d.promotion_id
+       AND employee.role='PRODUCTION' AND employee.status='ACTIVE'
+       AND employee.start_week_index <= (d.year-1)*52+d.week-1
+       AND employee.expires_week_index >= (d.year-1)*52+d.week-1
+      LIMIT 1) prod ON true
     LEFT JOIN ppw_promotion_controls c ON c.world_id=d.world_id
       AND c.promotion_id=d.promotion_id AND c.active
     LEFT JOIN ppw_venues v ON v.world_id=d.world_id AND v.venue_id=d.venue_id
@@ -99,7 +110,9 @@ export async function prepareGeneratedWorldShowCommerce(
     ORDER BY weekly_hire_cost,venue_id LIMIT 257`,[input.worldId]):[];
    if(venues.length>256)throw new Error("Venue catalogue limit exceeded");
    const venuesById=new Map(venues.map(v=>[v.venue_id,v]));
-   const staffPool=needAiVenue&&submitted.some(d=>d.production_staff_id!==null)?worldStaff(seed):[];
+   const staffPool=needAiVenue&&submitted.some(d=>d.production_staff_id!==null)?
+    worldStaffWithAlumni(seed,[],submitted.flatMap(d=>d.production_alumnus?[d.production_alumnus]:[])):[];
+   const commerceWeekIndex=(year-1)*52+week-1;
    const occupied=new Map<string,number>();
    for(const draft of submitted){
     const key=draft.show_day+":"+draft.venue_id;
@@ -151,11 +164,18 @@ export async function prepareGeneratedWorldShowCommerce(
     if(ai&&booked){
      const employee=d.production_staff_id===null?null:
       staffPool.find(s=>s.staffId===d.production_staff_id)??null;
+     const prodCoverage=employee?null:evaluateStaffCoverage({
+      tier:d.tier,
+      weekIndex:commerceWeekIndex,
+      staffGraceUntilWeekIndex:d.staff_grace_until_week_index??null,
+      activeRoles:[],
+      recentVacancies:d.production_recent_ended_week===null?[]:[{role:"PRODUCTION",endedWeekIndex:d.production_recent_ended_week}],
+     });
      const caution=.2+d.ai_financial_caution/200;
      const contribution=(venue:NonNullable<typeof booked>)=>{
       const gate=(demand:number)=>Math.round(Math.min(venue.capacity,demand)*snapshot.ticketYield);
       const productionBudget=eventProductionBudget(d.tier,eventType,venue.cost,gate(snapshot.expectedDemand),d.commercial_support);
-      const production=staffedProductionCost(productionBudget,employee).cost;
+      const production=effectiveProductionCost(productionBudget,employee,prodCoverage?.productionSurchargeRate??0).cost;
       const typicalGate=gate(snapshot.expectedDemand*.94);
       const downside=gate(snapshot.expectedDemand*.76)-venue.cost-production;
       const typical=typicalGate-venue.cost-production;

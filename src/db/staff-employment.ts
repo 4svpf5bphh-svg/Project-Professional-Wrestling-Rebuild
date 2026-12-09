@@ -6,6 +6,7 @@ import {sharedManagerMarketSql} from "./sealed-staff-market.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {worldStaff,evaluateStaffOffer,staffBuyout,type StaffRole}
  from "../domain/world-staff.js";
+import {staffRoleCapacity} from "../domain/staff-coverage.js";
 import {STAFF_ALUMNI_JSON_SQL,worldStaffWithAlumni} from "../domain/alumni-staff-catalog.js";
 import type {TransactionPool} from "./transaction.js";
 import type {SqlRows} from "./world-operations.js";
@@ -53,50 +54,71 @@ export async function hireWorldStaff(pool:TransactionPool,
     reason:member.name+" declined the proposed salary."};
    if(Number(m.cash)<input.weeklySalary*4)
     throw new Error("Four weeks of the offered staff salary must be available");
+   const cap=staffRoleCapacity(member.role);
    const employmentId="staff-employment-"+randomUUID();
    const initialMorale=Math.max(50,Math.min(90,Math.round(74+
     (input.weeklySalary-member.weeklySalary)/
      Math.max(100,member.weeklySalary)*32)));
    if(m.shared){
-    const queued=await tx.query(`
+    const queued=await tx.query<{role_slot:number}>(`
+     WITH free_slot AS (
+      SELECT s AS slot FROM generate_series(1,$13::integer) AS s
+      WHERE NOT EXISTS(
+       SELECT 1 FROM ppw_staff_employments e
+       WHERE e.world_id=$1 AND e.promotion_id=$3 AND e.role=$8 AND e.role_slot=s AND e.status='ACTIVE'
+      )
+      AND NOT EXISTS(
+       SELECT 1 FROM ppw_sealed_staff_offers b2
+       WHERE b2.world_id=$1 AND b2.promotion_id=$3 AND b2.week_index=$5 AND b2.role=$8 AND b2.role_slot=s
+      )
+      ORDER BY s LIMIT 1
+     )
      INSERT INTO ppw_sealed_staff_offers(world_id,offer_id,promotion_id,player_id,
-      week_index,staff_id,staff_name,role,weekly_salary,term_weeks,morale)
-     SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11
+      week_index,staff_id,staff_name,role,role_slot,weekly_salary,term_weeks,morale)
+     SELECT $1,$2,$3,$4,$5,$6,$7,$8,free_slot.slot,$9,$10,$11
+     FROM free_slot
      WHERE $12::bigint>=4*($9::bigint+coalesce((
       SELECT sum(b.weekly_salary) FROM ppw_sealed_staff_offers b
       WHERE b.world_id=$1 AND b.promotion_id=$3 AND b.week_index=$5 AND b.status='PENDING'),0))
-      AND NOT EXISTS(SELECT FROM ppw_staff_employments e
-       WHERE e.world_id=$1 AND e.status='ACTIVE'
-        AND (e.staff_id=$6 OR (e.promotion_id=$3 AND e.role=$8)))
-     ON CONFLICT DO NOTHING RETURNING offer_id`,
+      AND NOT EXISTS(SELECT 1 FROM ppw_staff_employments e
+       WHERE e.world_id=$1 AND e.status='ACTIVE' AND e.staff_id=$6)
+      AND NOT EXISTS(SELECT 1 FROM ppw_sealed_staff_offers dup
+       WHERE dup.world_id=$1 AND dup.promotion_id=$3 AND dup.week_index=$5 AND dup.staff_id=$6 AND dup.status='PENDING')
+     ON CONFLICT DO NOTHING RETURNING role_slot`,
      [input.worldId,employmentId,input.promotionId,input.playerId,current,member.staffId,
-      member.name,member.role,input.weeklySalary,input.termWeeks,initialMorale,m.cash]);
+      member.name,member.role,input.weeklySalary,input.termWeeks,initialMorale,m.cash,cap]);
     if(queued.length!==1)throw new Error("Staff member or department is unavailable, or the salary reserve is committed");
     return {accepted:true,pending:true,offerId:employmentId,staffId:member.staffId,
-     name:member.name,role:member.role,weeklySalary:input.weeklySalary,morale:initialMorale,
+     name:member.name,role:member.role,roleSlot:queued[0]!.role_slot,weeklySalary:input.weeklySalary,morale:initialMorale,
      termWeeks:input.termWeeks,expiresWeekIndex:current+input.termWeeks};
    }
-   const saved=await tx.query<{employment_id:string}>([
-    "INSERT INTO ppw_staff_employments(world_id,employment_id,staff_id,",
-    "promotion_id,role,status,weekly_salary,start_week_index,term_weeks,expires_week_index,morale)",
-    "SELECT $1,$2,$3,$4,$5,'ACTIVE',$6,$7,$8,$9,$10",
+   const saved=await tx.query<{employment_id:string;role_slot:number}>([
+    "WITH free_slot AS (",
+    "SELECT s AS slot FROM generate_series(1,$11::integer) AS s",
     "WHERE NOT EXISTS(SELECT 1 FROM ppw_staff_employments e",
-    "WHERE e.world_id=$1 AND e.status='ACTIVE'",
-    "AND (e.staff_id=$3 OR (e.promotion_id=$4 AND e.role=$5)))",
-    "ON CONFLICT DO NOTHING RETURNING employment_id"
+    "WHERE e.world_id=$1 AND e.promotion_id=$4 AND e.role=$5 AND e.role_slot=s AND e.status='ACTIVE')",
+    "ORDER BY s LIMIT 1)",
+    "INSERT INTO ppw_staff_employments(world_id,employment_id,staff_id,",
+    "promotion_id,role,role_slot,status,weekly_salary,start_week_index,term_weeks,expires_week_index,morale)",
+    "SELECT $1,$2,$3,$4,$5,free_slot.slot,'ACTIVE',$6,$7,$8,$9,$10",
+    "FROM free_slot",
+    "WHERE NOT EXISTS(SELECT 1 FROM ppw_staff_employments e",
+    "WHERE e.world_id=$1 AND e.status='ACTIVE' AND e.staff_id=$3)",
+    "ON CONFLICT DO NOTHING RETURNING employment_id,role_slot"
    ].join(" "),[input.worldId,employmentId,member.staffId,input.promotionId,
-    member.role,input.weeklySalary,current,input.termWeeks,current+input.termWeeks-1,initialMorale]);
+    member.role,input.weeklySalary,current,input.termWeeks,current+input.termWeeks-1,initialMorale,cap]);
    if(saved.length!==1)throw new Error("Staff member or department already employed in this World");
+   const roleSlot=saved[0]!.role_slot;
    await tx.query([
     "INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)",
     "VALUES($1,$2,$3,'STAFF_HIRED',",
     "jsonb_build_object('promotionId',$4::text,'staffId',$5::text,",
-    "'employmentId',$6::text,'role',$7::text,'weeklySalary',$8::bigint,",
-    "'termWeeks',$9::integer))"
+    "'employmentId',$6::text,'role',$7::text,'roleSlot',$8::integer,'weeklySalary',$9::bigint,",
+    "'termWeeks',$10::integer))"
    ].join(" "),[input.worldId,m.year,m.week,input.promotionId,member.staffId,
-    employmentId,member.role,input.weeklySalary,input.termWeeks]);
+    employmentId,member.role,roleSlot,input.weeklySalary,input.termWeeks]);
    return {accepted:true,employmentId,staffId:member.staffId,
-    name:member.name,role:member.role,weeklySalary:input.weeklySalary,morale:initialMorale,
+    name:member.name,role:member.role,roleSlot,weeklySalary:input.weeklySalary,morale:initialMorale,
     termWeeks:input.termWeeks,expiresWeekIndex:current+input.termWeeks-1};
   }});
 }
