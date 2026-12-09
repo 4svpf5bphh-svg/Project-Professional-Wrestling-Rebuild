@@ -14,7 +14,7 @@ Active roadmap: docs/development/ROAD-TO-MULTIPLAYER.md; MPR6 active checklist d
 
 - Owner-approved artwork workflow in PREMIUM-UI.md: ChatGPT creates and owner approves all new artwork; Codex integrates only approved assets. Do not generate or substitute art. Gameplay progress must not wait for pending images.
 
-- Both managers ready must not trigger World advancement. Manual Control Room advance is operator/testing only; preserve scheduled World Lock architecture with cron disabled until separately authorised. Introduce LW2 features before coordinated LW3 calibration; use one reusable baseline and targeted checks, no repeated full balance matrices or independent reviews per slice. Assignment A2 spans both phases; do not stop at the LW2/LW3 boundary.
+- Both managers ready must not trigger World advancement. Manual Control Room advance is operator/testing only; preserve scheduled World Lock architecture with cron disabled until separately authorised. Use one reusable baseline and targeted checks; independent matched Colab verification follows the integrated MPR6 candidate. Do not repeat full balance matrices per slice.
 
 - MPR1–5C released; alumni fix released at ef265bc3289560edf43593dd41c4656822136cfd. Active MPR6 branch multiplayer-readiness/mpr6-intelligent-rivals. Read docs/development/MPR6-INTELLIGENT-RIVALS.md.
 
