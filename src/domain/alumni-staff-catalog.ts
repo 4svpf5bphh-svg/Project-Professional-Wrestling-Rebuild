@@ -3,7 +3,7 @@
  * staff-owner read; no extra iPhone query or polling is necessary.
  */
 import {worldStaff,type StaffRole,type WorldStaffMember} from "./world-staff.js";
-const STAFF_ALUMNI_SELECT=[
+export const STAFF_ALUMNI_SELECT=[
  "SELECT a.staff_id AS \"staffId\",p.name,a.role,a.craft,a.people,",
  "a.reliability,a.weekly_salary AS \"weeklySalary\",a.personality,",
  "a.specialism,a.person_id AS \"formerWrestlerId\",",
