@@ -20,4 +20,4 @@ Active roadmap: docs/development/ROAD-TO-MULTIPLAYER.md; MPR6 active checklist d
 
 - Optional exploration efficiency: prefer narrowly scoped native searches. If an approved RTK installation is already available in a credential-free environment, use explicit commands only for verbose read-only exploration; see docs/development/RTK-TRIAL.md. Never install automatically, enable rewriting/hooks/proxies, or substitute RTK for exact evidence or PPW verification. Continue natively if unavailable.
 
-- MPR6 integrates booking intelligence and public fictional promoter voices. No production release, paid AI activation or parallel writer.
+- MPR6 integrates booking intelligence, genuine budgeted AI promoter dialogue, public narrative memory and explicit human-selected public statements/replies. Reuse existing provider allowances with bounded World-level batching, no cap increases, live provider calls, production release, paid AI activation or parallel writer.

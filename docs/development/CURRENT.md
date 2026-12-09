@@ -1,5 +1,9 @@
 # Current PPW development state — MPR6
 
+## 2026-12-09 — MPR6 scope amendment: promoter wars
+
+Owner explicitly approved genuine AI-generated promoter dialogue, persistent public thread continuity and AI/human/human public exchanges with player-confirmed exact responses. See the Track B extension in MPR6-INTELLIGENT-RIVALS.md. Existing provider/spend caps unchanged; prioritize shared weekly public editorial batch, at most one bounded extra World-level dispatch only if necessary within existing caps; zero live provider calls in development. No automatic human quotes, mechanical relations effects, rating/economy changes, production access or cron. This is the latest assignment instruction; earlier zero-new-dispatch wording is superseded only for bounded dialogue. Documentation checkpoint only, implementation and tests outstanding.
+
 ## 2026-12-09 — MPR6 prepared
 Released parent `ef265bc3289560edf43593dd41c4656822136cfd` (PR #187 verified 252 CI steps and three 156-week independent Colab runs, Vercel READY). MPR5C complete/released. Active branch `multiplayer-readiness/mpr6-intelligent-rivals`; read [MPR6 integrated assignment](MPR6-INTELLIGENT-RIVALS.md). Booking and public promoter personalities; existing systems, unchanged ratings/economy, no new provider calls or production writes. Planning checkpoint only; implementation and verification outstanding. Older entries below are historical, not active instructions.
 
