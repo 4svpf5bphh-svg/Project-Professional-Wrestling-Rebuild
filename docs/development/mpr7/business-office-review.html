@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPW Business Office layout review</title>
+<style>
+:root{color-scheme:dark;font:15px/1.45 system-ui,sans-serif;background:#071321;color:#f0f6fc}
+*{box-sizing:border-box}
+body{margin:0}
+header,main{max-width:1020px;margin:auto;padding-inline:clamp(12px,3vw,28px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:14px;border-bottom:1px solid #2b445a}
+header strong{color:#80daf4;font-weight:850;letter-spacing:.12em}
+header span,.meta,.measure small,p{color:#adbed0}
+main{padding-block:22px 86px}
+h1{font-size:clamp(27px,5vw,38px);line-height:1.08;margin:4px 0}
+h2{font-size:18px;margin:0 0 6px}
+p{margin:4px 0 10px}
+aside{font-size:12px;color:#adbed0;margin-bottom:14px}
+.measures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.measure,article{border:1px solid #2e4a60;background:#122638;border-radius:13px;padding:13px;min-width:0}
+.measure{display:grid;gap:3px}
+.measure strong{font-size:clamp(18px,4.5vw,26px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.positive{color:#98ecd1}
+.warning{color:#ffd3a8}
+.grid{display:grid;gap:9px}
+@media(min-width:670px){.grid{grid-template-columns:1fr 1fr}.measures{grid-template-columns:repeat(4,minmax(0,1fr))}}
+article{display:flex;flex-direction:column;align-items:flex-start}
+article p{font-size:13px}
+article .cta{margin-top:auto}
+.cta,a{color:#def4ff}
+.cta,summary{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:720}
+.cta{text-underline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:2px solid #80daf4;outline-offset:3px;border-radius:4px}
+.cta:after{content:" ›";margin-left:6px}
+details{width:100%;border-top:1px solid #2e4a60;margin-top:4px}
+summary{cursor:pointer}
+footer{position:fixed;inset:auto 0 0;display:flex;justify-content:center;background:#091a28;border-top:1px solid #2b445a}
+footer nav{width:min(100%,680px);display:grid;grid-template-columns:repeat(5,1fr);text-align:center}
+footer a{display:grid;place-content:center;min-height:54px;text-decoration:none;font-size:12px}
+footer a:last-child{color:#80daf4}
+</style>
+</head>
+<body>
+<header><strong>PPW</strong><span>Coastal Wrestling Alliance</span></header>
+<main>
+<aside>Layout for approval · illustrative figures</aside>
+<h1>Business Office</h1>
+<div class="meta">Rising promotion · Year 2, Week 9</div>
+<section class="measures" aria-label="Operating position">
+<div class="measure"><small>Cash in the bank</small><strong>$525,340</strong></div>
+<div class="measure"><small>Last settled week</small><strong class="positive">+$12,680</strong></div>
+<div class="measure"><small>Recurring margin</small><strong class="warning">−$4,210</strong></div>
+<div class="measure"><small>Roster and staff / week</small><strong>$19,240</strong></div>
+</section>
+<div class="grid">
+<article>
+<h2>Broadcast &amp; sponsors</h2>
+<p class="warning"><strong>Network review in Week 13</strong></p>
+<p>5 of 8 scheduled episodes reached 0.30. All four remaining episodes need to meet the target.</p>
+<p>Latest TV rating 0.29 · last PPV 18,460 buys</p>
+<a class="cta" href="#deals">Deals &amp; Markets</a>
+</article>
+<article>
+<h2>Merchandise</h2>
+<p><strong class="positive">+$3,840 net</strong> across the last four weeks</p>
+<p>Leading sellers · Marcus Vale, Sienna Cross</p>
+<details id="feature"><summary>Feature an act this booking week</summary>
+<p>Sienna Cross · current home-market following is rising. The campaign charges $600 once. Additional sales depend on recent certified exposure and the act being available.</p>
+<p><strong>Alternatives</strong> · Feature a different act or keep the usual promotion.</p>
+</details>
+</article>
+<article>
+<h2>Production &amp; staffing</h2>
+<p>Next TV · $12,800 estimated production</p>
+<p>A producer can reduce show costs. Compare the savings at your current cadence with the weekly salary.</p>
+<a class="cta" href="#staff">Staff Office</a>
+</article>
+<article>
+<h2>Territories</h2>
+<p>Home market · 63 live strength</p>
+<p>Best away market · 42 live strength. Compare venue hire, travel and likely gate in the Planner.</p>
+<a class="cta" href="#planner">Plan a show</a>
+</article>
+<article>
+<h2>Finances &amp; Accounts</h2>
+<p>Review six-week cash outlook, spending limits and certified event accounts.</p>
+<a class="cta" href="#contracts">Contract Desk</a>
+<a class="cta" href="#finances">Financial Activity</a>
+</article>
+<article>
+<h2>Standing &amp; Board</h2>
+<p>Review your annual standing, board mandate and sporting goals.</p>
+<a class="cta" href="#standing">Company Standing</a>
+</article>
+</div>
+</main>
+<footer><nav aria-label="Example game navigation"><a href="#home">Home</a><a href="#book">Book</a><a href="#roster">Roster</a><a href="#world">World</a><a href="#more">More</a></nav></footer>
+</body>
+</html>

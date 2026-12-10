@@ -17,6 +17,7 @@ import {captureFoundationsInputs,captureFoundationsSeason} from "./fixtures/livi
 import {captureRatingsInjurySeason} from "./fixtures/ratings-injury-season-evidence.js";
 import {captureMpr1Season} from "./fixtures/mpr1-season-evidence.js";
 import {captureMpr6BookingEvidence} from "./fixtures/mpr6-booking-evidence.js";
+import {captureMpr7Quarter} from "./fixtures/mpr7-commercial-evidence.js";
 const url=process.env.PPW_NEON_TEST_URL;
 const normalSeed=process.env.PPW_BALANCE_SEED;
 
@@ -33,7 +34,8 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
  const seed=normalSeed===undefined?null:Number(normalSeed);
  const weeks=Number(process.env.PPW_BALANCE_WEEKS??156),started=Date.now();
  assert.ok(seed===null||Number.isSafeInteger(seed)&&seed>=0);
- assert.ok(seed===null?weeks===156:[13,52,156].includes(weeks));
+ const mpr7=process.env.PPW_BALANCE_MPR7==="1";
+ assert.ok(seed===null?weeks===156:(mpr7?[13,52,65,156]:[13,52,156]).includes(weeks));
  const stockCompanies=Number(process.env.PPW_BALANCE_COMPANIES??8);
  assert.ok(stockCompanies===2||stockCompanies===8);
  const originalPath=process.env.PPW_BALANCE_GENESIS;
@@ -42,8 +44,9 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
  const ratingsInjury=process.env.PPW_BALANCE_RATINGS_INJURY==="1";
  assert.ok(!ratingsInjury||foundations==="tiers","Rating and injury evidence uses the matched tier fixture");
  assert.ok(foundations===undefined||
-  (["stock","tiers"].includes(foundations)&&seed!==null&&weeks===52&&stockCompanies===8&&!originalPath),
-  "Foundations evidence requires a named 52-week synthetic eight-company run");
+  (["stock","tiers"].includes(foundations)&&seed!==null&&(weeks===52||mpr7)&&stockCompanies===8&&!originalPath),
+  "Foundations evidence requires a named synthetic eight-company run");
+ assert.ok(!mpr7||foundations==="tiers","MPR7 comparison requires the matched tier fixture");
  const original=originalPath?JSON.parse(await readFile(originalPath,"utf8")) as OriginalGenesisSource:null;
  if(original){
   assert.equal(original.world.seed,seed,"Match the original-main export seed");
@@ -143,6 +146,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   if(seed!==null)console.log("Balance snapshot",JSON.stringify(
    await captureBalanceSnapshot(db.pool,world,0)));
   if(foundations)console.log("Foundations inputs",JSON.stringify(captureFoundationsInputs(fixture)));
+  if(mpr7)console.log("MPR7 quarter",JSON.stringify(await captureMpr7Quarter(db.pool,fixture,0)));
   await recordOverness?.(0);
   for(let week=1;week<=weeks;week++){
    const calendarYear=Math.floor((week-1+calendarOffset)/52)+1;
@@ -159,7 +163,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
     "UPDATE ppw_worlds SET next_lock_at=clock_timestamp()-interval '1 second' WHERE world_id=$1",
     [world]));
    diagnostic("lock-request",{week});
-   if(seed!==null&&[1,13,52,104,156].includes(week)){
+   if(seed!==null&&[1,13,52,65,104,156].includes(week)){
     activeMeter.session=new MeasuredQuerySession("certified-week");
     activeMeter.writes=0;
    }
@@ -197,6 +201,8 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    if(seed!==null&&week%13===0)console.log("Balance snapshot",JSON.stringify(
     await captureBalanceSnapshot(db.pool,world,week)));
    assert.equal(published,true,"World did not publish Week "+week+": "+trace.join(", "));
+   if(mpr7&&week%13===0)console.log("MPR7 quarter",JSON.stringify(
+    await captureMpr7Quarter(db.pool,fixture,week)));
    await recordOverness?.(week);
    for(const step of ["ASSESS_CONTINUITY","FINALIZE_PREPARED_SHOWS","BEGIN_RESOLUTION",
     "GENERATE_STAFF_AND_AI_CARDS",
@@ -284,7 +290,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    FROM ppw_ledger_events WHERE world_id=$1 AND event_type='COMMERCIAL_PERFORMANCE_BONUS'
     AND payload ? 'curveballId'`,[world]));
   console.log("Phase 2 curveballs",JSON.stringify({curveballs,credits}));
-  if(foundations){
+  if(foundations&&weeks===52){
    const season=await captureFoundationsSeason(db.pool,world,fixture);
    if(foundations==="tiers")console.log("MPR6 certified booking",JSON.stringify(await captureMpr6BookingEvidence(db.pool,world)));
    console.log("Foundations season",JSON.stringify(season));
@@ -298,6 +304,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    if(ratingsInjury)console.log("Ratings and injury season",JSON.stringify(
     await captureRatingsInjurySeason(db.pool,world)));
   }
+  if(mpr7)assert.equal(blockedFetch.mock.callCount(),0,"No provider requests during commercial replay");
   if(process.env.PPW_BALANCE_MPR1==="1"){
    console.log("MPR1 season",JSON.stringify(await captureMpr1Season(db.pool,world)));
    if(original)console.log("Ratings and injury season",JSON.stringify(

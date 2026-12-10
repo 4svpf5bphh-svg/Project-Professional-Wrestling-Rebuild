@@ -1,4 +1,6 @@
 # Living World — reusable calibration evidence
+
+MPR7 baseline and matched commercial verification are tracked in [MPR7 evidence](../mpr7/EVIDENCE.md).
 Status: **released A1 baseline captured**. A2 owns the matched candidate and combined tuning. A3 owns selected long-run verification.
 
 ## Reference evidence (reported, not fresh matched)

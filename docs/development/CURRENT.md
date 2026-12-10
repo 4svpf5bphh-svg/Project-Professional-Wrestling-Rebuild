@@ -1,5 +1,8 @@
 # Current PPW development state — MPR7 active
 
+## 2026-12-10 — MPR7 baseline and layout review
+Fetched PR #189 and its branch at commission checkpoint 802cabe7ea8274d9f373a794a57a12dbaff7c79c. The released runtime is unchanged in this checkpoint. PostgreSQL 16 migrations were replayed from 0001 through 0230 on an empty disposable database. The seed 7241 rollover replay uses the new quarterly reporter through Y2 W13. The HTML Business Office proposal and Chromium captures are in [MPR7 evidence](mpr7/EVIDENCE.md) for owner approval. Next: verify first rollover cash/contract cohorts and focused counterfactuals, then implement commercial commands and receipts independently of the layout decision.
+
 ## 2026-12-10 — Owner commissions MPR7
 Owner confirms previous raw three-year Colab archive unavailable and authorises proceeding. PR #189 on `multiplayer-readiness/mpr7-art-business` is the active implementation branch, released base 3c98a7c4. Follow MPR7-ART-BUSINESS.md and MPR7-ADVISORY-INVESTIGATION.md. Existing seed 7241 first-year P&L is available; reconstruct only missing causal evidence using focused disposable tests and bounded rollover replay; do not stall for archived files or repeat full matrix before implementation. Deliver one integrated commercial/creative/investment candidate, preserve current game and financial/AI/Neon guardrails. MPR8 remains provisional, no live operations or release authorised. Next concrete action: inspect existing finance/contract/venue/PPV/merch/manager and investment flows and add diagnostic comparisons before tuning. No gameplay changes made in this commissioning commit.
 

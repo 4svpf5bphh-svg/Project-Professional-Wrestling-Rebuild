@@ -1,3 +1,6 @@
+## 2026-12-10 — MPR7 rollover instrumentation and Business Office design review
+Verified exact remote commission branch and PR head. Extended the certified tier fixture with offline quarterly P&L receipts, deal terms, contract cohorts and venue evidence. Rehearsed released migrations through 0230 on local PostgreSQL 16. Started the seed 7241 65-week baseline. Rendered the standalone Business Office proposal at 320, 390, 430 and 1280px, checked horizontal fit and expandable campaign details, and preserved representative captures. No runtime change in this checkpoint.
+
 ## 2026-12-10 — MPR7 commissioned
 Owner confirms prior raw Colab archive unavailable; authorises MPR7. Updated active scope, roadmap and cross-account resume instructions. Targeted disposable diagnostics first, then integrated implementation; no extra full baseline matrix until justified and no production operations. MPR8 provisional.
 
