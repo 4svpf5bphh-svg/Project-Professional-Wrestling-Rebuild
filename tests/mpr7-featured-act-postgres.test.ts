@@ -103,9 +103,34 @@ test("featured acts use an owner-fenced quote, shared AI economics and one recur
   assert.equal(settled.featuredAct?.commitment,null);
   assert.equal(settled.featuredAct?.lastReceipt?.receipt.cost,250);
   assert.equal(settled.rollingFourWeeks.byCategory.find(r=>r.category==="FEATURED_ACT_COST")?.amount,-250);
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`UPDATE ppw_worlds SET next_lock_at=clock_timestamp()+interval '1 hour'
+    WHERE world_id=$1`,[world]);
+   await tx.query(`INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
+    VALUES($1,1,2,'SHOW_EVENT_ECONOMICS',
+     '{"promotionId":"human","merchandiseExposure":4000,"merchandiseSellers":[{"personId":"hot","amount":100}]}'::jsonb)`,[world]);
+  });
+  const funded=await dispatchCardRpc({pool:db.pool,actor:{playerId:owner}},"setFeaturedAct",
+   {...command,personId:"hot",requestId:"subsequent",expectedRevision:settled.worldRevision}) as {status:string};
+  assert.equal(funded.status,"APPLIED");
+  await withWorldTransaction(db.pool,async tx=>{
+   await tx.query(`INSERT INTO ppw_completed_shows
+    (world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
+    VALUES($1,'human','injury-fixture',1,3,'resolution',60,'{}',repeat('f',64))`,[world]);
+   await tx.query(`INSERT INTO ppw_medical_absences
+    (world_id,person_id,show_id,match_id,injured_week_index,cleared_week_index,weeks_out,severity,status)
+    VALUES($1,'hot','injury-fixture','match',2,6,4,'MODERATE','ACTIVE')`,[world]);
+   await settleRecurringWorldFinances(tx,world,1,3);
+   await tx.query("UPDATE ppw_worlds SET week=4 WHERE world_id=$1",[world]);
+  });
+  const injury=await readBusinessWorkspace(db.pool,scope);
+  assert.equal(injury.featuredAct?.commitment,null);
+  assert.deepEqual(injury.featuredAct?.lastReceipt?.receipt,{
+   personId:"hot",contacts:1000,cost:250,gross:0,fulfilment:0,net:-250,status:"UNAVAILABLE",
+  });
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
-   for(const table of ["ppw_ledger_events","ppw_command_receipts","ppw_contracts",
+   for(const table of ["ppw_ledger_events","ppw_command_receipts","ppw_medical_absences","ppw_completed_shows","ppw_contracts",
     "ppw_promotion_controls","ppw_memberships","ppw_people","ppw_promotions","ppw_worlds"])
     await tx.query(`DELETE FROM ${table} WHERE world_id=$1`,[world]);
    await tx.query("DELETE FROM ppw_players WHERE player_id=ANY($1::text[])",[[owner,other]]);

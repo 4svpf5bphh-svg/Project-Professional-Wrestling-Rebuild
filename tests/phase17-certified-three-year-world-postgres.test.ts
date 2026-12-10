@@ -317,7 +317,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   }
   if(mpr7){
    assert.equal(blockedFetch.mock.callCount(),0,"No provider requests during commercial replay");
-   console.log("MPR7 booking",JSON.stringify(await captureMpr6BookingEvidence(db.pool,world)));
+   console.log("MPR7 booking",JSON.stringify(await captureMpr6BookingEvidence(db.pool,world,true)));
    const final=await mutations();
    console.log("MPR7 workload",JSON.stringify({seed,weeks,providerRequests:blockedFetch.mock.callCount(),
     cpu:process.cpuUsage(initialCpu),mutations:{inserted:final.inserted-initialMutations!.inserted,

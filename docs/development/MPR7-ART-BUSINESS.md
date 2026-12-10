@@ -16,7 +16,7 @@ The owner confirmed the old three-year archive is unavailable. Start from recove
 7. Use existing weekly settlement/projected summaries only if measured; bounded ledger pagination, no idle polling or speculative cached finance layer. Keep provider routing, spending caps and dispatch counts. If new bounded persisted state genuinely necessary, additive idempotent migration and receipts, no full-world snapshot.
 
 ## Working evidence
-[MPR7 evidence and layout for approval](mpr7/EVIDENCE.md). The 65-week baseline uses the released runtime and a disposable PostgreSQL tier fixture. Commercial commands, receipts and existing desk links are implemented. The significant overview layout is pending owner approval, and exact-head CI and the complete matrix remain in verification.
+[MPR7 evidence and layout for approval](mpr7/EVIDENCE.md). The 65-week baseline uses the released runtime and a disposable PostgreSQL tier fixture. Commercial commands, receipts and existing desk links are implemented. The local three-seed matrix, PostgreSQL, migration and signed verification are recorded there. The significant overview layout is pending owner approval, and the exact remote test/evidence checkpoint is tracked separately from the commercial runtime.
 
 ## Integrated verification and acceptance
 - Tests compare controlled matched strong vs weak strategies with identical starting resources and explicit differences; event and weekly receipts reconcile, retries don't duplicate charges, no negative/unbounded values, preserve original rights/contract consent, title results, privacy. Test both human and AI paths with equivalent rules, not arbitrary target cash or star distributions.
