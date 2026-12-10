@@ -1,5 +1,8 @@
 # Current PPW development state — MPR7 active
 
+## 2026-12-10 — Exact-head diagnostic reconciliation
+The approved overview commit `cb40326eb85fe5b27ee8d98a7969389438094d75` passed hosted WebKit, browser, signed multiplayer and PostgreSQL checks. The hosted 52-week tier diagnostic still used the earlier recurring cash equation. Updated its read-only assertion to subtract featured-act costs, and to validate the receipt's cost, fulfilment, sales, availability and net. The same seed 7241 52-week diagnostic passed locally. The application tree is unchanged from the approved overview. The complete three-seed matrix remains applicable. Await the new exact-head Verify rebuild result and then deliver PR #189 for independent review.
+
 ## 2026-12-10 — Owner-approved Business overview
 The approved design replaces the existing Management Hub Business overview at `#/business`. It keeps Finances, Activity, Event Accounts, Commercials, Territories and Company Standing in the requested 3×2 grid. It reuses the existing signed projection and mechanic controls. The other Business screens retain their layouts for separate owner-directed designs. The three-seed commercial matrix and migration rehearsal apply to the unchanged simulation. Signed overview captures and test results are in [MPR7 evidence](mpr7/EVIDENCE.md). Finish the final exact-head verification on PR #189 and hand the draft to independent review. Release and MPR8 remain separately authorised.
 

@@ -95,3 +95,7 @@ The existing Management Hub link opens `#/business`. The overview condenses cash
 - [Live signed 390px overview](approved-overview-390.webp)
 - [Live signed 430px overview](approved-overview-430.webp)
 - [Live signed 1280px overview](approved-overview-1280.webp)
+
+## Final year-one reconciliation check
+
+The approved overview passed the browser, signed multiplayer, WebKit and full PostgreSQL checks in [hosted run 48552675022](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/48552675022). The year-one diagnostic still used the earlier recurring-finance equation. It now subtracts the campaign charge and independently checks the receipt's gross sales, fulfilment, availability and net. The exact hosted tier fixture passed locally with the correction. This is an evidence-only change, so the existing matched replays and overview captures apply.

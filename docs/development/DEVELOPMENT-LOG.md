@@ -1,3 +1,6 @@
+## 2026-12-10 — Reconcile featured-act costs in the year-one diagnostic
+The hosted gate on the approved overview reached the seed 7241 tier diagnostic after the other mandatory application checks. The old recurring-finance evidence calculation omitted the featured-act spend introduced in MPR7. The read-only reporter now reconciles that spend explicitly, validates the nested featured-act receipt and records campaign spend and net in the annual output. The same 52-week tier diagnostic passed locally. Application source, migration and prior matched matrix remain valid.
+
 ## 2026-12-10 — Approved Business overview integrated
 Implemented the owner's approved Management Hub replacement with the original route, six existing destinations, and a compact three-by-two grid in Arena Pulse. The overview uses private certified projections and the existing featured-act form. The other Business screen layouts stay in their existing design. Reused the commercial matrix and rehearsed migration because the approved overview changes presentation. See [signed evidence](mpr7/EVIDENCE.md).
 
