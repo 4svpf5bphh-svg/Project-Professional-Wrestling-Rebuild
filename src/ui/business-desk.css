@@ -704,6 +704,9 @@ html[data-ppw-screen=ratings-war] #game .ppw-ratings-war-return{display:none}
 @container (min-width:590px){
  .ppw-business-office-facts{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+@media(max-width:350px){
+ .ppw-business-office-facts .ppw-business-company-fact{padding-inline:8px}
+}
 
 /* Management Hub Business desks */
 #game .ppw-business-approved [hidden]{display:none!important}

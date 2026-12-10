@@ -109,14 +109,20 @@ test("two signed managers see their own commercial decisions at phone and deskto
     expect(new Set(grid.map(cell=>cell.x)).size).toBe(3);
     expect(new Set(grid.map(cell=>cell.y)).size).toBe(2);
     expect(grid.every(cell=>cell.height>=44)).toBe(true);
-    const figures=await p.locator(".ppw-business-office-facts strong").evaluateAll(items=>items.map(item=>{
-     const range=document.createRange();
-     range.selectNodeContents(item);
-     const text=range.getBoundingClientRect(),cell=item.getBoundingClientRect();
-     return range.getClientRects().length===1&&text.right<=cell.right+1;
-    }));
-    expect(figures).toEqual([true,true,true,true]);
     await capture(p,width,"business-overview");
+    const amounts=p.locator(".ppw-business-office-facts strong");
+    await expect(amounts).toHaveCount(4);
+    await expect.poll(async()=>{
+     const figures=await amounts.evaluateAll(items=>items.map(item=>{
+      const range=document.createRange();
+      range.selectNodeContents(item);
+      const text=range.getBoundingClientRect(),cell=item.getBoundingClientRect();
+      const nowrap=getComputedStyle(item).whiteSpace==="nowrap";
+      return {value:item.textContent,nowrap,textWidth:text.width,cellWidth:cell.width,
+       fits:nowrap&&text.width>0&&text.left>=cell.left-1&&text.right<=cell.right+1};
+     }));
+     return figures.filter(figure=>!figure.fits);
+    },{message:"Each operating figure fits on one line at "+width+"px"}).toEqual([]);
    };
    const tab=(p:Page,name:string)=>p.getByRole("tab",{name,exact:true});
    const back=(p:Page)=>p.getByRole("button",{name:"← Business",exact:true}).click();

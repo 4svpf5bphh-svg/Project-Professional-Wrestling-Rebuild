@@ -1726,7 +1726,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     el("p","ppw-business-muted",
      "Audience and reach influence available broadcasters. Partners are exclusive in this World."));
    next.append(button("Networks & sponsors",()=>{
-    commercialKind="BROADCAST";openPane("COMMERCIAL");
+    commercialKind="BROADCAST";pane="COMMERCIAL";draw();
    }));
    section.append(next);root.append(section);
   }

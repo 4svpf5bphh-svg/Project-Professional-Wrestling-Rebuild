@@ -1,3 +1,7 @@
+## 2026-12-10 — Ratings War and WebKit verification corrections
+
+Run 48594554943 identified that the Ratings War shortcut reread the same Business projection when switching to Commercials. Restored its local pane switch. The overview gives the cash figures more room at 320px and the signed geometry assertion checks the rendered text bounds and single-line treatment across browser engines. The gate retains viewport captures and reports the failing figure dimensions. Fresh exact-head **Verify rebuild** is required.
+
 ## 2026-12-10 — Business regression journeys
 
 Updated the existing career move, board mandate, sealed broadcast bid and Kayfabe Wallet journeys to use the integrated Business heading, Board & Goals tab and visible next-term offers. The signed viewport evidence is unchanged. Use the latest PR head for the hosted result.
