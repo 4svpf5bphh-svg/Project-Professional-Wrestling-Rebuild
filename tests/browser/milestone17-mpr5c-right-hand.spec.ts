@@ -81,6 +81,7 @@ test("approved login and both managers' private weekly advice through the signed
   await page.getByRole("button",{name:"Choose your right hand"}).click();
   const choice=page.getByRole("dialog",{name:"Choose your right hand"});
   await expect(choice.getByRole("button",{name:"Choose Syble"})).toBeVisible();
+  await expect(choice.getByRole("checkbox")).toHaveCount(0);
   for(const width of widths){
    await widthOf(width);
    expect(await choice.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
@@ -160,10 +161,10 @@ test("approved login and both managers' private weekly advice through the signed
   expect(host.providerRequests).toBe(0);
   expect(host.samples.some(sample=>sample.status>=500)).toBe(false);
   const noCrossAccess=await withWorldTransaction(db.pool,tx=>tx.query(
-   "SELECT player_id,promotion_id,character FROM ppw_right_hand_preferences WHERE world_id=$1 ORDER BY character",[world]));
+   "SELECT player_id,promotion_id,character,editorial_opt_in FROM ppw_right_hand_preferences WHERE world_id=$1 ORDER BY character",[world]));
   expect(noCrossAccess).toEqual([
-   {player_id:managerId,promotion_id:promotionId,character:"BRICK"},
-   {player_id:rivalManagerId,promotion_id:rivalPromotionId,character:"SYBLE"},
+   {player_id:managerId,promotion_id:promotionId,character:"BRICK",editorial_opt_in:true},
+   {player_id:rivalManagerId,promotion_id:rivalPromotionId,character:"SYBLE",editorial_opt_in:true},
   ]);
  }finally{
   await rival.close();

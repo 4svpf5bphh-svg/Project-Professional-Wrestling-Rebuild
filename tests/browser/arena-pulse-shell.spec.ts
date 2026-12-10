@@ -67,7 +67,11 @@ for(const width of [320,390,430]){
   await page.screenshot({path:"test-results/v22-dock-compact-"+width+".png",animations:"disabled"});
   await page.evaluate(()=>window.scrollTo(0,0));await expect(dock).not.toHaveClass(/ppw-dock-compact/);await expect(dock.locator(".ppw-bottom-tab-label").first()).toBeVisible();
   await page.getByRole("button",{name:"More",exact:true}).click();
-  const hub=page.getByRole("dialog",{name:"More"});await expect(hub).toBeVisible();await expect(hub.locator(".ppw-v22-hub-tiles button")).toHaveCount(6);await expect(hub.getByRole("button",{name:/Administration,/})).toHaveCount(0);
+  const hub=page.getByRole("dialog",{name:"More"});await expect(hub).toBeVisible();await expect(hub.locator(".ppw-v22-hub-tiles button")).toHaveCount(6);await expect(hub.getByRole("button",{name:/Administration,/})).toBeVisible();
+  await hub.getByRole("button",{name:/Administration,/}).click();
+  await expect(hub.getByRole("link",{name:"Game Settings",exact:true})).toBeVisible();
+  await expect(hub.getByRole("link",{name:"Admin",exact:true})).toHaveCount(0);
+  await hub.getByRole("button",{name:"‹ Departments"}).click();
   await page.screenshot({path:"test-results/v22-management-hub-"+width+".png",animations:"disabled"});
   for(const [query,label] of [["Planner","Planner"],["Gorilla","Gorilla Position"],["Tape Library","Show Results"]]){await hub.getByRole("searchbox",{name:"Search management destinations"}).fill(query);await expect(hub.getByRole("link",{name:label,exact:true})).toBeVisible();}
   await hub.getByRole("searchbox",{name:"Search management destinations"}).fill("contract desk");await expect(hub.getByRole("link",{name:"Contract Desk",exact:true})).toBeVisible();await expect(hub.getByRole("link",{name:"Finances & Accounts",exact:true})).toBeHidden();

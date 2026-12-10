@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {storyReactionVoice,wrestlerVoiceDirection} from "../src/domain/wrestler-editorial-voice.js";
+import {storyReactionVoice,wrestlerVoiceDirection,correspondenceVoiceDirection} from "../src/domain/wrestler-editorial-voice.js";
 const scene={personId:"same-id",showName:"Ascension",segmentKind:"INTERVIEW",format:"SOLO" as const,crowd:100,finale:false,sourceId:"certified-scene"};
 test("fictional voices are distinct, stable and grounded in the same scene",()=>{
  const names=["The Undertaker","MJF","William Regal","Kenny Omega"];
@@ -98,4 +98,11 @@ test("private dialogue uses scoped promise outcomes only after they occurred",as
   backstageMessage("CREATIVE",{},"request",{...speaker,character:"MONSTER"}));
  assert.equal(backstageMessage("CREATIVE",{createdWeekIndex:5,priorConversation:previous},"request"),
   backstageMessage("CREATIVE",{createdWeekIndex:5},"request"));
+});
+
+test("named correspondence voice survives an alias and generic temperament",()=>{
+ const juice=correspondenceVoiceDirection("fixture","Juice Robinson","New Alias","SPORTING");
+ assert.match(juice,/Exuberant/);
+ assert.notEqual(juice,correspondenceVoiceDirection("fixture","Unknown wrestler",null,"SPORTING"));
+ assert.notEqual(juice,correspondenceVoiceDirection("fixture","Julia Hart",null,"SPORTING"));
 });

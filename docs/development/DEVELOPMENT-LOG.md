@@ -1,5 +1,54 @@
 # PPW development checkpoint ledger
 
+## 2026-12-10 — Six-button World and Media navigation
+
+World tabs now accept the existing relations action as a sixth equal cell; Media uses Make a media play in that position instead. Ratings War reuses the authenticated relations port lazily; no extra read on rendering tabs. Mobile three-by-two, desktop six across, separate Official News/Dirt Sheets tabs preserved. Added signed mobile geometry and visibility assertions. Game Settings styles reuse control desk palette. Pending full verification; no deployment.
+
+## 2026-12-10 — MPR6 player settings polish
+
+Owner requested universal Administration department with player Game Settings and operator-only Admin, assistant preference moved to settings, no AI checkbox (new adviser selection saves existing opt-in true), and video preferences consolidated. Existing server authorisation and private advice fences remain unchanged. Existing players who previously saved an explicit opt-out can enable advice by reselecting the adviser; production CWA already opted in. Device video settings remain scoped to World/player. Browser assertions updated. Pending integrated verification; no production changes.
+
+## 2026-12-10 — Verification correction
+
+Exact-head run 48496102478 passed WebKit and failed one unit test: the new Juice Robinson direction exceeded the existing 160-character catalogue bound. Shortened the direction to 150 characters without altering the test or validator. No simulation, budget or production changes. Fresh hosted verification required.
+
+## 2026-12-10 — MPR6 final targeted acceptance checkpoint
+
+Prior refinement 65535847e32d5839adf95d489e7ce16c2b5a61e2. Preserve factual boundaries for promoter claims: a third-person future transaction is not established by commentary; a rating must belong to its actual promotion. Added targeted regression cases. The existing hosted gate now includes one matched 52-week seed 7241 tier run with certified broadcast slot/delivery breakdown; no additional 156-week matrix. No production or live AI calls. Verification pending on this exact head. The live release remains unchanged.
+
+## 2026-12-10 — MPR6 consolidated creative freedom refinement
+
+Owner approved consolidated source refinement after Y1W44 read-only audit. Production advice flag configured for next authorised deployment, no budget increase. Public evidence validation and named wrestler voice/prompt changes are in 55a475bb0334b3f5aea67c8bea6d4bb743f263f4. Brick/Syble now receive bounded own-promotion blueprint, side aliases and previous chapter within existing claim query; no provider names or new per-screen reads. Offline diagnostic adds certified broadcast slot/status breakdown. Previous live release read-only sample: 36 AI-origin TV receipts, 27 fulfilled, 4 marginal, 5 short (CMLL 2, Titan 2, RevPro 1). Not the synthetic National outlier; no card-count or financial changes. Focused regressions added; exact-head hosted tests pending. No live model calls, production writes, merge, deployment or cron.
+
+## 2026-12-10 — MPR6 creative freedom checkpoint
+
+Owner approved consolidated refinement after Y1W44 audit. Public and wrestler dialogue changes implemented: shared evidence validation replaces promoter blanket ban on numerical figures and signing/result vocabulary, lively fan prompt and diverse topics, named voice precedence and representative new character profiles. Focused regressions added. Next checkpoint enriches private adviser context and broadcast delivery evidence before integrated verification. No live provider transport, production changes or release.
+
+## 2026-12-09 — MPR6 disposable provider isolation
+
+Parent `12978d52d53132ebbce07c8e7654a012aa92d4c6`. The full PostgreSQL run passed 302 of 303 cases and exposed shared allowance state between the new mocked Terra fixture and the existing weekly correspondence accounting test. The promo fixture now uses a temporary PostgreSQL schema containing its own copy of the real allowance table, while the application queries, content and shared production policy stay the same. The exact application tree passed the repeated 52-week tier probe with the same booking distributions and zero provider transports. The six-case correspondence and promoter fixture rerun passed. Re-run the full PostgreSQL and exact-head hosted gates on the draft PR.
+
+## 2026-12-09 — MPR6 secondary scene contract safeguard
+
+Parent `d12f820471bbad06c7c409128828e28b790095b5`. A second scene now binds each participant to the exact contract already reserved by their bout. The programme World regression checks this on certified cards and passed all 43 focused cases. This closes the case of an eligible wrestler with overlapping signed deals. No new migration or editorial workload. Review the restarted exact-head hosted run on the same draft PR.
+
+## 2026-12-09 — MPR6 integrated promoter wars candidate
+
+Parent `9d7bc61b0cd85c558f273c051c412ba00489f0a8`. Implemented the persistent promoter archive (0230), certified rollover publication, Terra fields in the current weekly batch, public source and parent validation, exact signed confirmation, and Arena Pulse News and Hot Tag controls. The World command reuses the existing World lock and receipt, checking the current booking week before rebasing concurrent manager confirmations. Added an uneasy alliance chapter sequence and evidence aggregation to the existing named tier diagnostic. Key paths are `src/db/promoter-dialogue.ts`, `src/db/weekly-world-editorial.ts`, `src/db/industry-news.ts`, `src/domain/ai-programmes.ts`, `src/ui/promoter-statement.ts` and `tests/browser/milestone17-mpr6-promoter-dialogue.spec.ts`.
+
+Local results include the release build, 16 public editorial/owner/World Updating/mobile PostgreSQL regressions, 13 latest targeted unit and disposable PostgreSQL checks, 9 mixed-world and programme checks, the signed two-manager Chromium journey at four widths, and 52 certified tier weeks on each side of the comparison. No live provider transport. Year-one filler repeat rate fell from 41.6% to 27.0%. National promotion 2 had 227 candidate bouts versus 331 in the baseline. All eight tier companies remained healthy. Exact hosted status belongs to the draft PR. Review the tier changes, independent Colab, and physical iPhone before owner acceptance. [Handover and renders](mpr6/EVIDENCE.md) · [SQL and provider measurements](living-world/CALIBRATION.md#mpr6-integrated-candidate)
+
+## 2026-12-09 — MPR6 rival booking checkpoint
+
+Parent `ab1d6082e784172a7c30b66ecca2255441c9575b`. Changed `src/db/ai-booking-context.ts`, `src/db/generate-staff-fallback-cards.ts`, `src/domain/ai-booking-history.ts`, `src/domain/ai-world-card.ts` and `tests/ai-world-card.test.ts`. The certified eight-week lineup window uses the existing date index and replaces the previous two-week singles query. Booking preferences weigh recent repeat and exposure effects for filler and protect title and programme matches. A second programme scene needs a separate cast, a suitable show window and already reserved contracts. No migration in this checkpoint. The prepared baseline passed 41 focused cases and 52 tier weeks at seed 7241. The checkpoint passed 43 booking cases and the earlier 48-case targeted run including premium schedules, programme settlement, earned contenders and retired alumni. Next, integrate public promoter dialogue on the same branch and run the candidate comparison plus hosted verification. [Calibration](living-world/CALIBRATION.md#mpr6-rival-booking-baseline)
+
+## 2026-12-09 — MPR6 scope amendment: promoter wars
+
+Owner explicitly approved genuine AI-generated promoter dialogue, persistent public thread continuity and AI/human/human public exchanges with player-confirmed exact responses. See the Track B extension in MPR6-INTELLIGENT-RIVALS.md. Existing provider/spend caps unchanged; prioritize shared weekly public editorial batch, at most one bounded extra World-level dispatch only if necessary within existing caps; zero live provider calls in development. No automatic human quotes, mechanical relations effects, rating/economy changes, production access or cron. This is the latest assignment instruction; earlier zero-new-dispatch wording is superseded only for bounded dialogue. Documentation checkpoint only, implementation and tests outstanding.
+
+## 2026-12-09 — MPR6 prepared
+Released parent `ef265bc3289560edf43593dd41c4656822136cfd` (PR #187 verified 252 CI steps and three 156-week independent Colab runs, Vercel READY). MPR5C complete/released. Active branch `multiplayer-readiness/mpr6-intelligent-rivals`; read [MPR6 integrated assignment](MPR6-INTELLIGENT-RIVALS.md). Booking and public promoter personalities; existing systems, unchanged ratings/economy, no new provider calls or production writes. Planning checkpoint only; implementation and verification outstanding. Older entries below are historical, not active instructions.
+
 ## 2026-12-08 — Assignment 2 integrated candidate: Right Hand, staffing and sign-in
 
 Parent `a58124a43a81eeb55803746b7df65c4e121d2830`. Migration `0229_right_hand.sql` adds owner preference and immutable weekly packets. Publication and stale advice use the existing World and desk boundaries. Results admits a private review after complete reveal. Consolidated the generic Road Agent recommendation when an assistant review is displayed and kept certified specialist evidence, Staff Meeting and actionable notices. Reconciled duplicate departures against actual staff seats (including Global's second commentator) and used the same coverage evaluator for the Staff Office, match scoring and advice. The approved portraits total 40,950 source bytes. The release build verified 41 media files. The signed two-manager Chromium journey passed with all four approved viewport widths and zero provider transports. Focused rollover, staffing, scoring, and mobile budget checks passed 16 cases. Local evidence and the exact steps for the hosted handoff are recorded in [Assignment 2](mpr5c/ASSIGNMENT-2.md#integrated-handover) and [CALIBRATION](living-world/CALIBRATION.md#mpr5c-assignment-2-integrated-workload).

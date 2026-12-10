@@ -176,6 +176,19 @@ test("AI programmes develop and settle through the real World pipeline", {
     assert.equal(tried.status, "BLOCKED", "A published week may not settle twice");
    }
   }
+  const wrongSceneContracts=await q(`
+   SELECT segment.draft_id,actor->>'personId' AS person
+   FROM ppw_card_slots segment
+   CROSS JOIN LATERAL jsonb_array_elements(segment.payload->'participants') actor
+   WHERE segment.world_id=$1 AND segment.slot_id='ai-secondary-programme-angle'
+    AND NOT EXISTS(
+     SELECT 1 FROM ppw_card_slots match
+     CROSS JOIN LATERAL jsonb_array_elements(match.payload->'participants') wrestler
+     WHERE (match.world_id,match.draft_id)=(segment.world_id,segment.draft_id)
+      AND match.kind='MATCH' AND wrestler->>'personId'=actor->>'personId'
+      AND wrestler->>'contractId'=actor->>'contractId')
+  `);
+  assert.deepEqual(wrongSceneContracts,[],"A second scene uses the exact contracts already reserved for the show");
   const counts = (await q(`
    SELECT
     (SELECT count(*)::int FROM ppw_programmes p WHERE p.world_id=$1) initiated,

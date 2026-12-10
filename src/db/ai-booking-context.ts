@@ -1,11 +1,12 @@
 import type {HeritageRule} from "../domain/championship-heritage-rule.js";
 import {activeInterimJoin,reignPeopleSql} from "./interim-championships.js";
+import type {AiCertifiedLineup} from "../domain/ai-booking-history.js";
 import type {AiCardInput} from "../domain/ai-world-card.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import type {SqlRows} from "./world-operations.js";
 import type {CertifiedContenderResult} from "../domain/earned-contenders.js";
 /** Targeted canonical title, programme and established-team context.
- * Five bounded reads are per WORLD stage, never per show/match.
+ * Bounded reads are per WORLD stage, never per show/match.
  * Nothing is inferred from an absent championship or unknown programme.
  */
 type AiSinglesTitle={championshipId:string;holderId:string|null;heat:number;
@@ -24,6 +25,7 @@ export interface AiBookingContext{
  /** Verified 13-week singles evidence; one read shared among all AI clubs. */
  recentSingles:Map<string,CertifiedContenderResult[]>;
  recentTags:Map<string,CertifiedContenderResult[]>;
+ lineups:Map<string,AiCertifiedLineup[]>;
 }
 export async function readWorldAiBookingContext(
  tx:SqlRows,worldId:string,promotionIds:readonly string[],weekIndex:number,
@@ -89,6 +91,39 @@ export async function readWorldAiBookingContext(
       (r.status='ACTIVE' AND r.holder_type='TEAM' AND r.team_id IS NOT NULL))
    ORDER BY c.promotion_id,c.prestige DESC,c.championship_id LIMIT 257`,
    [worldId,promotionIds]);
+ // Replace the former singles-only query with a compact, date-bounded
+ // projection. The match receipt is necessary, and only identities cross SQL.
+ const lineupRows=await tx.query<{p:string;w:number;s:string[][];f:boolean}>(`
+  WITH recent AS (
+   SELECT c.promotion_id,c.year,c.week,s.payload,
+     row_number() OVER(PARTITION BY c.promotion_id ORDER BY c.year DESC,c.week DESC,
+      c.show_id,m.position DESC) AS rn
+   FROM ppw_completed_shows c
+   JOIN ppw_completed_show_matches m USING(world_id,show_id)
+   JOIN ppw_card_slots s ON s.world_id=m.world_id AND s.draft_id=m.show_id AND s.slot_id=m.match_id
+   WHERE c.world_id=$1 AND c.promotion_id=ANY($2::text[])
+     AND ${weekDateRangeSql("c","$3","$4")}
+  )
+  SELECT promotion_id AS p,(year-1)*52+week-1 AS w,
+   CASE WHEN jsonb_typeof(payload->'sides')='array'
+    THEN (SELECT jsonb_agg((SELECT jsonb_agg(person->>'personId')
+     FROM jsonb_array_elements(side->'participants') person))
+     FROM jsonb_array_elements(payload->'sides') side)
+    WHEN payload->>'matchType'='TAG' AND jsonb_array_length(payload->'participants')=4
+    THEN jsonb_build_array(
+     jsonb_build_array(payload#>>'{participants,0,personId}',payload#>>'{participants,1,personId}'),
+     jsonb_build_array(payload#>>'{participants,2,personId}',payload#>>'{participants,3,personId}'))
+    ELSE (SELECT jsonb_agg(jsonb_build_array(person->>'personId'))
+     FROM jsonb_array_elements(payload->'participants') person) END AS s,
+   payload ?| ARRAY['programmeId','championshipId'] AS f
+  FROM recent WHERE rn<=80`,[worldId,promotionIds,Math.max(0,weekIndex-8),weekIndex-1]);
+ const lineups=new Map<string,AiCertifiedLineup[]>();
+ for(const row of lineupRows){
+  if(!row.s||row.s.length<2||row.s.some(side=>!side?.length||side.some(id=>!id)))continue;
+  const history=lineups.get(row.p)??[];
+  history.push({weekIndex:row.w,sides:row.s,featured:row.f});
+  lineups.set(row.p,history);
+ }
  // Read up to 32 recent career entries per AI promotion in the same batch.
  const formRows=await tx.query<{promotion_id:string;show_id:string;match_id:string;
     person_id:string;performer_side:string;won:boolean|null;week_index:number;
@@ -224,5 +259,5 @@ export async function readWorldAiBookingContext(
  }
  return {programmes,championships,interimSingles,titleRules,partners,
   teams:teamRows.map(r=>({teamId:r.team_id,aId:r.person_a,bId:r.person_b})),
-  tagChampionships,recentSingles,recentTags};
+  tagChampionships,recentSingles,recentTags,lineups};
 }

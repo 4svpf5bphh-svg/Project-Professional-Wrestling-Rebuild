@@ -16,6 +16,7 @@ import {applyLivingWorldTierFixture} from "./fixtures/living-world-tier-genesis.
 import {captureFoundationsInputs,captureFoundationsSeason} from "./fixtures/living-world-season-evidence.js";
 import {captureRatingsInjurySeason} from "./fixtures/ratings-injury-season-evidence.js";
 import {captureMpr1Season} from "./fixtures/mpr1-season-evidence.js";
+import {captureMpr6BookingEvidence} from "./fixtures/mpr6-booking-evidence.js";
 const url=process.env.PPW_NEON_TEST_URL;
 const normalSeed=process.env.PPW_BALANCE_SEED;
 
@@ -285,6 +286,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   console.log("Phase 2 curveballs",JSON.stringify({curveballs,credits}));
   if(foundations){
    const season=await captureFoundationsSeason(db.pool,world,fixture);
+   if(foundations==="tiers")console.log("MPR6 certified booking",JSON.stringify(await captureMpr6BookingEvidence(db.pool,world)));
    console.log("Foundations season",JSON.stringify(season));
    assert.ok(season.finance.every(row=>row.unreconciled_events===0&&row.cash_residual===0),
     "Certified event costs and recorded cash movements must reconcile");

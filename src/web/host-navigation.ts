@@ -24,6 +24,7 @@ export const HOST_SECTIONS=[
  {id:"business-territories",label:"Territories",glyph:"◎"},
  {id:"staff",label:"Staff",glyph:"◉"},
  {id:"gorilla",label:"Gorilla Position",glyph:"▤"},
+ {id:"settings",label:"Game Settings",glyph:"⚙"},
  {id:"admin",label:"Admin",glyph:"⚙"},
  {id:"showtime",label:"Showtime",glyph:"▶"},
  {id:"industry",label:"Wrestling World",glyph:"◎"},
@@ -104,7 +105,8 @@ export const HOST_MORE_GROUPS:readonly HostMenuGroup[]=[
   ["records","Almanac"]]},
  {label:"Collection & rewards",icon:"★",destinations:[
   ["wallet","KP Wallet"],["kayfabe","Presentation Studio"],["notifications","Notifications"],["legends","Legends Vault"],
-  ["collection","My Collection"],["achievements","Trophy Room"],["admin","Admin"]]}
+  ["collection","My Collection"],["achievements","Trophy Room"]]},
+ {label:"Administration",icon:"⚙",destinations:[["settings","Game Settings"],["admin","Admin"]]}
 ];
 
 /** Selected show IDs remain in this browser history entry, never in the URL.

@@ -856,3 +856,61 @@ The approved sign-in layout uses the existing auth and session endpoints and exi
 - The signed Home overview still performs one SQL statement. The selected-assistant disposable fixture with private priorities returned one SQL row and 3,295 encoded result bytes. The existing 643-wrestler mobile workload retained its ceiling and returned 15 statements, 86 rows and 45,356 encoded result bytes. The Track C checkpoint reported 45,302 bytes for those screens. Contract Desk measured five statements with 122 rows and 75,538 encoded bytes on its 600-person World. Existing desk SQL ceilings remained in force. Results has one indexed scoped read after final reveal when a packet contains that show. Preference saves and the explicitly opened History panel each use one statement. Weekly snapshot and disabled-route fallback are part of existing weekly statements.
 - In the disposable two-manager equivalent-evidence case, the mocked Sol Low requests were byte-identical at 934 bytes each and capped at 400 completion tokens each. The mock accounted for 314 total tokens per accepted reply; both promotions used the shared Sol/Astra allowance. The entire mocked lease/allowance case took 674 ms locally, including setup, publication, an expired claim and an allowance denial. Quiet, expired and allowance-denied paths did not dispatch. This is an offline transport/SQL measurement. It gives no live latency or provider-billing estimate.
 - The per-seat grace correction removes duplicate coverage from repeated departures in the same seat. One vacant slot can earn one four-week grace period; filling that slot does not extend grace to a never-filled co-host slot. Reuse the matched seed 7241 Track C payroll and balance table above. The integrated candidate also runs the standard 52-week verification in **Verify rebuild**. Migration 0229 was parsed and replayed on disposable PostgreSQL; the hosted gate applies both 0228 and 0229 twice.
+
+
+## MPR6 rival booking baseline
+
+The prepared branch `ab1d6082e784172a7c30b66ecca2255441c9575b` passed 41 targeted unit cases and one disposable 52-week tier run (eight promotions, seed 7241, 65.5 seconds, 52 editions certified, all companies healthy, zero external provider requests). The toolkit's `verify three-years` entry point ran with `PPW_BALANCE_FOUNDATIONS=tiers PPW_BALANCE_SEED=7241 PPW_BALANCE_WEEKS=52`. The pre-existing disposable template lacked recent schema, so this result uses a fresh PostgreSQL 16 database with migrations 0001–0229.
+
+| Certified week | Queries | Rows | Result bytes | Write statements | SQL elapsed ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1,115 | 5,070 | 1,202,626 | 360 | 1,761.30 |
+| 13 | 1,141 | 5,312 | 1,250,961 | 312 | 1,206.15 |
+| 52 | 1,031 | 5,278 | 1,353,730 | 310 | 1,411.58 |
+
+The Track A checkpoint passed 43 focused booking cases and the 48-case focused run including PostgreSQL. The new eight-week lineup query returns up to 80 complete lineups per eligible AI promotion, replaces the earlier singles-only read and uses the existing certified show date index. The separate contender projection keeps its prior bound. The integrated candidate still needs the paired tier run and workload measurements. Client metrics here are PostgreSQL proxies for Neon transfer, with no live billing or provider access.
+
+## MPR6 integrated candidate
+
+The phase-17 verifier ran one 52-week synthetic tier fixture at seed 7241 on each tree (prepared baseline `ab1d6082e784172a7c30b66ecca2255441c9575b` and integrated candidate, same evidence-only query). Each certified 52 weeks with zero provider requests and eight healthy companies. Runtime was 85.8s baseline and 105.9s candidate during overlapping local verification. Use the query counts, rows and bytes for the workload comparison. Local wall times reflect that workload and machine contention.
+
+A repeated lineup preserves complete team membership and disregards the order of sides. The eight-week measure counts bouts with at least one earlier occurrence during the previous eight weeks. A featured repeat has a resolved programme link or a certified title contest. The career count uses all earlier bouts in the sample, including earlier cards of the same week. No titles, ratings or cash were injected for this measurement.
+
+| Tier fixture company | Bouts | Filler repeats in 8 weeks | Bouts with at least 3 earlier identical lineups | Distinct cast | TV / premium mean stars | Programme starts / completions / premium payoffs |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| 0 Global | 340 → 366 | 93 → 47 | 71 → 49 | 39 → 41 | 3.869 / 3.842 → 3.861 / 3.847 | 17 / 15 / 7 → 21 / 19 / 9 |
+| 1 National | 324 → 324 | 139 → 72 | 112 → 77 | 32 → 31 | 3.807 / 3.888 → 3.767 / 3.842 | 13 / 13 / 7 → 14 / 11 / 7 |
+| 2 National | 331 → 227 | 146 → 58 | 105 → 45 | 34 → 30 | 3.743 / 3.771 → 3.731 / 3.788 | 15 / 12 / 5 → 18 / 15 / 8 |
+| 3 National | 224 → 265 | 93 → 86 | 58 → 69 | 22 → 22 | 3.753 / 3.827 → 3.776 / 3.865 | 11 / 9 / 4 → 11 / 10 / 4 |
+| 4 Rising | 179 → 181 | 71 → 55 | 53 → 48 | 20 → 21 | 3.781 / 3.875 → 3.764 / 3.902 | 13 / 13 / 5 → 13 / 13 / 2 |
+| 5 Independent | 165 → 162 | 74 → 56 | 56 → 45 | 17 → 17 | 3.836 / 3.962 → 3.842 / 3.942 | 12 / 11 / 3 → 12 / 11 / 3 |
+| 6 Independent | 168 → 168 | 84 → 62 | 58 → 53 | 18 → 17 | 3.898 / 4.018 → 3.880 / 4.018 | 9 / 9 / 4 → 9 / 9 / 4 |
+| 7 Independent | 159 → 160 | 87 → 64 | 68 → 50 | 15 → 17 | 3.900 / 3.917 → 3.892 / 3.854 | 10 / 9 / 2 → 10 / 9 / 2 |
+
+Filler repeats fell from 787/1,890 (41.6%) to 500/1,853 (27.0%), and featured repeats went from 52 to 39. The career repeat fraction went from 30.7% to 23.5%. Certified bouts with no direct programme link were 95.1% and 94.8%. Completed programmes went from 91 to 97, certified segment chapters from 238 to 251, retired arcs from 5 to 3 and premium payoffs from 37 to 39. Women’s bouts were 714 and 691, and title bouts were 67 and 63. The five highest-exposure wrestlers’ share fell in all eight companies. Mean match stars were 3.823 and 3.818, with zero five-star bouts in both samples. Year-end aggregate cash was $50.05m and $49.08m. Promotion 2’s bout volume dropped 31.4%, and its cast dropped from 34 to 30. Review whether its service-date and television-slot decisions create an undesirable reduction. Longer-year outcomes require the independent Colab comparison.
+
+| Certified week | SQL queries | Returned rows | JSON result bytes | Write statements |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 1,115 → 1,116 | 5,070 → 5,071 | 1,202,626 → 1,213,888 | 360 → 361 |
+| 13 | 1,141 → 1,129 | 5,312 → 5,416 | 1,250,964 → 1,244,558 | 312 → 312 |
+| 52 | 1,029 → 1,026 | 5,252 → 5,527 | 1,346,492 → 1,370,886 | 307 → 306 |
+
+The weekly booking lineup projection replaces a previous query. The certified promoter publisher uses one bounded World-level selection and human settlement, with one insert only when it has AI copy to publish. A paid route adds one bounded read when packing promoter slots. In the mocked edition that was 13 statements, 11 returned rows, 2,753 returned bytes and four write statements including the original dispatch and allowance ledger. Two existing matched News fixtures held at five statements. The larger fixture returned 17,841 → 17,898 SQL result bytes and 16,479 → 16,576 HTTP JSON bytes. The smaller fixture returned 3,964 → 4,021 SQL bytes and 3,900 → 3,997 HTTP bytes.
+
+The signed thread fixture’s consecutive edition reads both returned 9,659 HTTP bytes and 9,807 SQL bytes in five statements with zero writes (6.67ms and 4.57ms). Opening options, browsing the Hot Tag reactions and closing without confirmation made no additional requests. The two simultaneous signed confirmations each took nine SQL statements and three changed rows for the statement, World revision and idempotence receipt. They returned 254 and 245 HTTP bytes in 14.15ms and 22.82ms.
+
+These are local PostgreSQL client and signed HTTP measurements. Neon protocol overhead, scanned tuples, billed transfer and provider invoices were outside the experiment. See [the provider payload breakdown and screenshots](../mpr6/EVIDENCE.md).
+
+The final contract safeguard matches candidate scene participants to the already reserved bout contracts in memory. It adds no application SQL or provider work. The repeatable programme regression checks the exact contract IDs on generated cards.
+
+The contract safeguard rerun certified the same 1,853 bouts, 500 filler repeats and 39 premium payoffs. Week 52 remained at 1,026 SQL queries and 1,370,886 result bytes. The Terra accounting fixture now isolates its allowance table from parallel disposable tests. The measured application path still uses the original queries and four writes.
+
+## 2026-12-10 — MPR6 consolidated creative freedom refinement
+
+Owner approved consolidated source refinement after Y1W44 read-only audit. Production advice flag configured for next authorised deployment, no budget increase. Public evidence validation and named wrestler voice/prompt changes are in 55a475bb0334b3f5aea67c8bea6d4bb743f263f4. Brick/Syble now receive bounded own-promotion blueprint, side aliases and previous chapter within existing claim query; no provider names or new per-screen reads. Offline diagnostic adds certified broadcast slot/status breakdown. Previous live release read-only sample: 36 AI-origin TV receipts, 27 fulfilled, 4 marginal, 5 short (CMLL 2, Titan 2, RevPro 1). Not the synthetic National outlier; no card-count or financial changes. Focused regressions added; exact-head hosted tests pending. No live model calls, production writes, merge, deployment or cron.
+
+
+## 2026-12-10 — MPR6 final targeted acceptance checkpoint
+
+Prior refinement 65535847e32d5839adf95d489e7ce16c2b5a61e2. Preserve factual boundaries for promoter claims: a third-person future transaction is not established by commentary; a rating must belong to its actual promotion. Added targeted regression cases. The existing hosted gate now includes one matched 52-week seed 7241 tier run with certified broadcast slot/delivery breakdown; no additional 156-week matrix. No production or live AI calls. Verification pending on this exact head. The live release remains unchanged.
+

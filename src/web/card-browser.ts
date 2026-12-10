@@ -282,6 +282,7 @@ function industryPort(root:HTMLElement,scope:Scope,
    change:(action,expectedRevision,requestId)=>call("talentPact",{action,expectedRevision,requestId})
   },
   news:()=>call("industryNews"),
+  confirmPromoterStatement:choice=>call("confirmPromoterStatement",{...choice}),
   heritage:()=>call("worldHeritage"),
   legends:()=>call("legendsVault"),
   legendSeen:legendId=>call("legendSeen",{legendId}),
@@ -432,6 +433,9 @@ function businessPort(root:HTMLElement,scope:Scope,
  call:ReturnType<typeof createCardClient>,onBack?:()=>void):BusinessPort{
  return {
   load:()=>call("business"),
+  openPromoterRelations:trigger=>{void import("../ui/promoter-relations.js").then(({openPromoterRelations})=>{
+   if(trigger.isConnected)openPromoterRelations(industryPort(root,scope,call).promoterRelations!,trigger);
+  });},
   signCommercial:input=>call("signCommercial",input),
   requestBroadcastDay:input=>call("requestBroadcastDay",input),
   setSpendingPlan:input=>call("setSpendingPlan",{...input}),

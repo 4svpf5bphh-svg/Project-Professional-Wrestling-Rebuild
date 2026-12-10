@@ -424,3 +424,11 @@ test("an ordinary network warning remains a brief under an ongoing signed agreem
   assert.equal(weeklyEditorialAnchors([major,match],[],[],[],true)[0]?.story.id,major.id);
  }
 });
+
+test("expanded edition replaces a third routine match story with a certified alternate topic",()=>{
+ const lead:WeeklyStory={...official,id:"programme:official:final",promotionId:"a",summary:"The rivalry reached its final chapter."};
+ const bouts=["b","c","d"].map(id=>({...official,id:"match:"+id+":main",promotionId:id,showId:id,summary:"The two wrestlers delivered a 4.75-star match."}));
+ const angle:WeeklyStory={...official,id:"angle:e:main",promotionId:"e",showId:"e",sourceKind:"ANGLE",title:"A public confrontation",summary:"The rivals traded words."};
+ const keys=weeklyEditorialAnchors([lead,...bouts,angle],[],[],[],true).map(a=>a.story.id);
+ assert.ok(keys.includes(lead.id));assert.ok(keys.includes(angle.id));assert.equal(keys.filter(id=>id.startsWith("match:")).length,2);
+});

@@ -8,6 +8,9 @@ export interface WorldCommand<T> {
   commandType: string;
   expectedRevision: number;
   requiresOpenWeek?: boolean;
+  /** Optional for commands that revalidate their whole choice under the lock
+   * and can commute with unrelated commands in the same booking week. */
+  rebaseInBookingWeek?: number;
   execute(tx: SqlRows, revision: number): Promise<T>;
 }
 export type CommandResult<T> =
@@ -30,6 +33,9 @@ function assertCommand<T>(command: WorldCommand<T>): void {
     throw new Error("Invalid command identity");
   }
   if (!Number.isSafeInteger(command.expectedRevision) || command.expectedRevision < 0) throw new Error("Invalid expected revision");
+  if (command.rebaseInBookingWeek !== undefined &&
+    (!command.requiresOpenWeek || !Number.isSafeInteger(command.rebaseInBookingWeek) || command.rebaseInBookingWeek < 0))
+    throw new Error("Invalid command booking week");
 }
 
 /** A single World lock serializes commands. Receipt lookup comes before stale
@@ -50,11 +56,12 @@ export async function applyWorldCommand<T>(pool: TransactionPool, command: World
     // clock_timestamp() is required: now() is fixed at transaction start and
     // could incorrectly accept a command queued behind a lock at the cutoff.
     const receipts = await tx.query<{
-      booking_open:boolean; player_id:string|null; command_type:string|null;
+      booking_open:boolean; booking_week?:number; player_id:string|null; command_type:string|null;
       committed_revision:string|number|null; result:T|null;
     }>(
       `SELECT (w.phase${updatingDraftCommands.has(command.commandType)?" IN ('OPEN','UPDATING')":"='OPEN'"} AND w.next_lock_at>clock_timestamp()) AS booking_open,
               r.player_id,r.command_type,r.committed_revision,r.result
+              ${command.rebaseInBookingWeek===undefined?"":",(w.year-1)*52+w.week-1 AS booking_week"}
          FROM ppw_worlds w LEFT JOIN ppw_command_receipts r
            ON r.world_id=w.world_id AND r.request_id=$2
         WHERE w.world_id=$1`,
@@ -68,7 +75,10 @@ export async function applyWorldCommand<T>(pool: TransactionPool, command: World
     }
     // Replays are safe after lock: only NEW writes are blocked.
     if (command.requiresOpenWeek && prior.booking_open!==true) throw new Error("World booking deadline passed");
-    if (revision !== command.expectedRevision) return { status: "STALE", revision };
+    const sameBookingWeek=command.rebaseInBookingWeek!==undefined&&prior.booking_week===command.rebaseInBookingWeek;
+    if (command.rebaseInBookingWeek!==undefined&&!sameBookingWeek||
+      revision!==command.expectedRevision&&(!sameBookingWeek||revision<command.expectedRevision))
+      return { status: "STALE", revision };
     const result = await command.execute(tx, revision);
     const next = revision + 1;
     if (!Number.isSafeInteger(next)) throw new Error("World revision overflow");

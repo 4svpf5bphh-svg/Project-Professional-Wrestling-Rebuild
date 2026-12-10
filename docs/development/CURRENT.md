@@ -1,4 +1,43 @@
-# Current PPW development state — MPR5C
+# Current PPW development state — MPR6
+
+## 2026-12-10 — Signed iPhone verification correction
+
+Run 48517860847 cleared the earlier browser smoke failure and passed 235 main-job steps and all 11 WebKit steps. The signed show-results journey still opened PPV and weekly TV playback preferences in the old profile dialog. Follow the relocated Game Settings path in the signed fixture, preserving independent toggles and reload persistence assertions, all results/preview/privacy checks and subsequent KP journey. Fresh exact-head gate required; no production changes.
+
+## 2026-12-10 — Integrated UI verification correction
+
+Run 48504158253 passed WebKit and 507 browser tests, failing six: three shell fixtures retained the old hidden Administration expectation, video preview and Legend preference fixtures still opened the old profile panel, and desktop Ratings War label wrapped. Update tests to follow actual Game Settings route and assert non-operator visibility restrictions, retain all playback/no-extra-read and world-isolation checks, and compact desktop six-cell link typography without changing mobile geometry. Fresh exact-head verification required. No production or provider activity.
+
+## 2026-12-10 — MPR6 player settings polish
+
+Owner requested universal Administration department with player Game Settings and operator-only Admin, assistant preference moved to settings, no AI checkbox (new adviser selection saves existing opt-in true), and video preferences consolidated. Existing server authorisation and private advice fences remain unchanged. Existing players who previously saved an explicit opt-out can enable advice by reselecting the adviser; production CWA already opted in. Device video settings remain scoped to World/player. Browser assertions updated. Pending integrated verification; no production changes.
+
+## 2026-12-10 — MPR6 final targeted acceptance checkpoint
+
+Prior refinement 65535847e32d5839adf95d489e7ce16c2b5a61e2. Preserve factual boundaries for promoter claims: a third-person future transaction is not established by commentary; a rating must belong to its actual promotion. Added targeted regression cases. The existing hosted gate now includes one matched 52-week seed 7241 tier run with certified broadcast slot/delivery breakdown; no additional 156-week matrix. No production or live AI calls. Verification pending on this exact head. The live release remains unchanged.
+
+## 2026-12-10 — MPR6 consolidated creative freedom refinement
+
+Owner approved consolidated source refinement after Y1W44 read-only audit. Production advice flag configured for next authorised deployment, no budget increase. Public evidence validation and named wrestler voice/prompt changes are in 55a475bb0334b3f5aea67c8bea6d4bb743f263f4. Brick/Syble now receive bounded own-promotion blueprint, side aliases and previous chapter within existing claim query; no provider names or new per-screen reads. Offline diagnostic adds certified broadcast slot/status breakdown. Previous live release read-only sample: 36 AI-origin TV receipts, 27 fulfilled, 4 marginal, 5 short (CMLL 2, Titan 2, RevPro 1). Not the synthetic National outlier; no card-count or financial changes. Focused regressions added; exact-head hosted tests pending. No live model calls, production writes, merge, deployment or cron.
+
+## 2026-12-10 — MPR6 creative freedom checkpoint
+
+Owner approved consolidated refinement after Y1W44 audit. Public and wrestler dialogue changes implemented: shared evidence validation replaces promoter blanket ban on numerical figures and signing/result vocabulary, lively fan prompt and diverse topics, named voice precedence and representative new character profiles. Focused regressions added. Next checkpoint enriches private adviser context and broadcast delivery evidence before integrated verification. No live provider transport, production changes or release.
+
+## 2026-12-09 — MPR6 integrated review candidate
+
+Resume from the remote HEAD of `multiplayer-readiness/mpr6-intelligent-rivals` using CODEX-START. The draft PR points to the integrated candidate. The contract safeguard follows `d12f820471bbad06c7c409128828e28b790095b5` and binds second programme scenes to the contracts reserved for their bouts. The latest checkpoint isolates the mocked Terra test allowance ledger from the parallel PostgreSQL suite. Both tracks are playable. Migration 0230 adds the public statement archive and fenced editor copy. Managers confirm exact words using signed News actions. Both managers see the same published threads, including older AI attribution after ownership changes. Local focused, signed and paired tier checks passed. The draft PR tracks the exact-head integrated hosted run. Next owner actions are independent matched Colab and review of card volume, voices and mobile behavior. [Gameplay and screen evidence](mpr6/EVIDENCE.md) · [Calibration](living-world/CALIBRATION.md#mpr6-integrated-candidate)
+
+## 2026-12-09 — MPR6 certified booking checkpoint
+
+Resume from the verified remote HEAD of `multiplayer-readiness/mpr6-intelligent-rivals` following CODEX-START. The Track A checkpoint replaces the narrow pair lookup with eight weeks of certified, side-aware rotation and stages a second independent programme angle on suitable shows. The exact checkpoint is the first branch commit after prepared parent `ab1d6082e784172a7c30b66ecca2255441c9575b`. Track B, the paired candidate tier run and integrated verification are next. Local baseline and focused test evidence are in [CALIBRATION](living-world/CALIBRATION.md#mpr6-rival-booking-baseline).
+
+## 2026-12-09 — MPR6 scope amendment: promoter wars
+
+Owner explicitly approved genuine AI-generated promoter dialogue, persistent public thread continuity and AI/human/human public exchanges with player-confirmed exact responses. See the Track B extension in MPR6-INTELLIGENT-RIVALS.md. Existing provider/spend caps unchanged; prioritize shared weekly public editorial batch, at most one bounded extra World-level dispatch only if necessary within existing caps; zero live provider calls in development. No automatic human quotes, mechanical relations effects, rating/economy changes, production access or cron. This is the latest assignment instruction; earlier zero-new-dispatch wording is superseded only for bounded dialogue. Documentation checkpoint only, implementation and tests outstanding.
+
+## 2026-12-09 — MPR6 prepared
+Released parent `ef265bc3289560edf43593dd41c4656822136cfd` (PR #187 verified 252 CI steps and three 156-week independent Colab runs, Vercel READY). MPR5C complete/released. Active branch `multiplayer-readiness/mpr6-intelligent-rivals`; read [MPR6 integrated assignment](MPR6-INTELLIGENT-RIVALS.md). Booking and public promoter personalities; existing systems, unchanged ratings/economy, no new provider calls or production writes. Planning checkpoint only; implementation and verification outstanding. Older entries below are historical, not active instructions.
 
 ## Assignment 2 — owner-review editorial correction
 

@@ -72,7 +72,7 @@ export type DeskErrorCode="KP_BALANCE"|"ALREADY_OWNED"|"ART_PENDING"|"LEGEND_LOC
  "OFFER_CAPACITY"|"OFFER_TERMS"|"RENEWAL_SOURCE"|"CAREER_PROJECT"|
  "SHARED_COST"|"SHARED_CARD"|"TALENT_PACT_TERMS"|"MEDIA_PLAY_LIMIT"|"MEDIA_PLAY_EVIDENCE"|
  "TOURNAMENT_SHARED_ENTRANT"|"TAG_TEAM_TITLE"|"TAG_TEAM_TOURNAMENT"|"TAG_TEAM_SUBMITTED"|"TAG_TEAM_CONTROL"|
- "PROGRAMME_ACTION"|"PROGRAMME_CLOSED"|"PROGRAMME_ACCESS";
+ "PROGRAMME_ACTION"|"PROGRAMME_CLOSED"|"PROGRAMME_ACCESS"|"PROMOTER_TOPIC"|"PROMOTER_PENDING"|"PROMOTER_CLOSED";
 export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
  const domain=cardActionDomain(method);
  if(domain==="contracts"){
@@ -107,6 +107,11 @@ export function deskErrorCode(message:string,method:string):DeskErrorCode|null{
  }
  if(method==="talentPact"&&/reciprocal exchange|lacks eligible dates|paid loan/i.test(message))
   return "TALENT_PACT_TERMS";
+ if(method==="confirmPromoterStatement"){
+  if(message==="You already confirmed a public statement this week")return "PROMOTER_PENDING";
+  if(message==="World booking deadline passed")return "PROMOTER_CLOSED";
+  if(/^(This public topic has expired|This public reply is unavailable|Choose a published story about that rival|The public preview changed|Owner permission required)$/.test(message))return "PROMOTER_TOPIC";
+ }
  if(method==="mediaPlay"){
   if(/already made|earlier promise/i.test(message))return "MEDIA_PLAY_LIMIT";
   if(/published rival|certified result/i.test(message))return "MEDIA_PLAY_EVIDENCE";
@@ -143,7 +148,10 @@ export function deskErrorMessage(code:unknown):string|null{
   SHARED_CARD:"Review the shared participants, finish, title and running order. Both managers must approve the exact card.",
   TALENT_PACT_TERMS:"Check the wrestler’s signed availability and the duration. A one-way loan needs a fee.",
   MEDIA_PLAY_LIMIT:"Review your current media play or wait for the open promise to settle.",
-  MEDIA_PLAY_EVIDENCE:"Choose a recent, certified public PPV result from the press desk.",
+  PROMOTER_TOPIC:"This story or reply has changed. Reopen the edition and choose a current topic.",
+ PROMOTER_PENDING:"You already confirmed a public statement this week.",
+ PROMOTER_CLOSED:"Public statements can be confirmed while booking is open.",
+ MEDIA_PLAY_EVIDENCE:"Choose a recent, certified public PPV result from the press desk.",
   TAG_TEAM_TITLE:"Vacate the team’s current title in Championships before disbanding.",
   TAG_TEAM_TOURNAMENT:"This team has an active tournament commitment. Resolve it before disbanding.",
   TAG_TEAM_SUBMITTED:"This team is booked on a submitted card. Resolve that booking before disbanding.",

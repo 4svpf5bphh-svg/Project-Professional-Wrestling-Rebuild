@@ -54,6 +54,9 @@ for(const width of [320,390,430,1280]){
   await expect(war.locator(".ppw-v22-ratings-split")).toBeVisible();
   const worldTabs=war.getByRole("navigation",{name:"World workspaces"});
   await expect(worldTabs.getByRole("link")).toHaveText(["Industry","Ratings War","Media","Broadcasts","Almanac"]);
+  await expect(worldTabs.locator(":scope > *")).toHaveCount(6);
+  await expect(worldTabs.getByRole("button",{name:"Promoter Relations",exact:true})).toBeVisible();
+  expect(await worldTabs.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
    for(const [label,href] of [["Industry","#/industry"],["Ratings War","#/ratings-war"],["Media","#/news"],["Broadcasts","#/broadcasts"],["Almanac","#/records"]])
     await expect(worldTabs.getByRole("link",{name:label,exact:true})).toHaveAttribute("href",href);
    await expect(worldTabs.getByRole("link",{name:"Ratings War",exact:true})).toHaveAttribute("aria-current","page");

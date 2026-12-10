@@ -136,3 +136,13 @@ html[data-ppw-screen=onboarding] body:before,html[data-ppw-screen=onboarding] bo
 html[data-ppw-screen="onboarding"] body:has(#game .ppw-access-mark) #account .ppw-shell-logo {
  display:none;
 }
+
+/* Player preferences use the same compact control-desk visual language. */
+#game>.ppw-game-settings{max-width:510px!important;margin:0 auto!important;padding:0 0 100px!important;box-sizing:border-box;color:#eaf2fa}
+#game .ppw-game-settings .ppw-pulse-panel{display:grid;gap:9px;margin:12px 0!important;padding:14px!important;background:#14202c!important;border:1px solid #344759!important;border-radius:12px!important;min-width:0}
+#game .ppw-game-settings .ppw-pulse-panel h2{font:700 19px/1.2 system-ui!important;color:#edf5ff!important;margin:0}
+#game .ppw-game-settings .ppw-pulse-panel p{font:400 13px/1.45 system-ui!important;color:#b9cbd9!important;margin:0}
+#game .ppw-game-settings .ppw-pulse-panel button{min-height:44px;white-space:normal}
+#game .ppw-game-settings .ppw-cinematic-previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#game .ppw-game-settings .ppw-cinematic-preference{display:flex;align-items:center;gap:10px;min-height:44px}
+#game .ppw-game-settings .ppw-cinematic-preference input{flex:none;width:20px;height:20px}

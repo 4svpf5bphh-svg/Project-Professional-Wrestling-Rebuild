@@ -70,7 +70,7 @@ export function rightHandPanel(brief:RightHandBrief|undefined,options:PanelOptio
   panel.append(node("p","ppw-right-hand-fact","No current priorities. Check back after the next weekly update."));
  if(options.preferences||options.history){
   const tools=node("div","ppw-right-hand-tools");
-  if(options.preferences)tools.append(button("Assistant preference",options.preferences));
+  // Initial selection remains on Home; ongoing preference is in Game Settings.
   if(options.history)tools.append(button("Past briefings",options.history));
   panel.append(tools);
  }
@@ -102,9 +102,7 @@ export function chooseRightHand(current:RightHandPreference|undefined,
   node("p","ppw-right-hand-fact","Two retired wrestlers. Decades in the business. One trusted partner in your corner."));
  const choices=node("div","ppw-right-hand-choices");
  const inputs:HTMLButtonElement[]=[];
- const ai=node("input");ai.type="checkbox";ai.checked=current?.editorialOptIn??false;
- const privacy=node("label","ppw-right-hand-opt-in");
- privacy.append(ai,node("span","","Allow optional AI editorial advice for this promotion when available."));
+ const privacy=node("p","ppw-right-hand-fact","AI-generated advice is included when available, using only your promotion’s scoped game context.");
  const report=node("p","ppw-right-hand-error");report.setAttribute("role","alert");
  for(const character of ["BRICK","SYBLE"] as const){
   const profile=characters[character],choice=node("article","ppw-right-hand-choice");
@@ -115,13 +113,13 @@ export function chooseRightHand(current:RightHandPreference|undefined,
   image.append(portrait(character,""),name);
   const bio=node("div","ppw-right-hand-bio");
   const pick=button(current?.character===character?"Save "+profile.name:"Choose "+profile.name,()=>{
-   if(ai.disabled)return;
-   close.disabled=ai.disabled=true;
+   if(close.disabled)return;
+   close.disabled=true;
    inputs.forEach(input=>{input.disabled=true;});
    report.textContent="";
-   void save({character,editorialOptIn:ai.checked}).then(()=>dialog.close()).catch(()=>{
+   void save({character,editorialOptIn:true}).then(()=>dialog.close()).catch(()=>{
     report.textContent="Your preference could not be saved. Try again.";
-    close.disabled=ai.disabled=false;
+    close.disabled=false;
     inputs.forEach(input=>{input.disabled=false;});
     pick.focus();
    });
@@ -134,7 +132,7 @@ export function chooseRightHand(current:RightHandPreference|undefined,
  const parity=node("section","ppw-right-hand-parity");
  parity.append(node("strong","","Same expertise. Different personalities."),
   node("p","ppw-right-hand-fact","Your choice changes how advice sounds. Both advisers use the same evidence and game rules."));
- dialog.addEventListener("cancel",event=>{if(ai.disabled)event.preventDefault();});
+ dialog.addEventListener("cancel",event=>{if(close.disabled)event.preventDefault();});
  dialog.append(header,choices,parity,privacy,report);
  dialog.showModal();close.focus();
  return dialog;

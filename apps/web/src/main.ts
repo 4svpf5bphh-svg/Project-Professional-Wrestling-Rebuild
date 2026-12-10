@@ -383,7 +383,7 @@ function chooseAssistant(){
    current.overview=updated;
    updateShellUnread(updated);
   }
-  if(readHostSection(location.hash)==="home")
+  if(["home","settings"].includes(readHostSection(location.hash)))
    renderSection(false,current.overview);
  });
 }
@@ -482,13 +482,12 @@ function openAccountProfile(){
  links.append(el("h2","","Your account"));
  const wallet=button("KP Wallet",()=>{dialog.close();openSection("wallet");});
  const cosmetics=button("Presentation Studio",()=>{dialog.close();openSection("kayfabe");});
- const opening=button("Replay opening cinematic",()=>playCinematic("opening"));
  const achievements=button("Trophy Room",()=>{dialog.close();openSection("achievements");});
  const signout=button("Sign out",()=>void signOut());
  signout.className="ppw-shell-signout ppw-pulse-secondary";
- links.append(wallet,cosmetics,achievements,button("Assistant preference",()=>{dialog.close();chooseAssistant();}),signout);
+ links.append(wallet,cosmetics,achievements,button("Game Settings",()=>{dialog.close();openSection("settings");}),signout);
  if(current.canManualAdvance||current.canAiBenchmark)links.append(button("Control Room",()=>{dialog.close();openSection("admin");}));
- const presentation=cinematicPreferences({worldId:current.worldId,playerId:current.playerId});presentation.append(opening);dialog.append(top,hero,profile,settings,presentation,links);
+ dialog.append(top,hero,profile,settings,links);
  dialog.addEventListener("close",()=>{
   dialog.remove();
   if(promotionRenamed&&session===current)void loadSession();
@@ -596,7 +595,7 @@ function renderNavigation(section:HostSection){
   {label:"Business",description:"Money & growth",icon:"↗",tone:"green",ids:HOST_MORE_GROUPS[1]!.destinations.map(x=>x[0])},
   {label:"The industry",description:"News & competition",icon:"◎",tone:"blue",ids:HOST_MORE_GROUPS[3]!.destinations.map(x=>x[0])},
   {label:"Legacy & rewards",description:"Prestige & collections",icon:"★",tone:"bronze",ids:HOST_MORE_GROUPS[4]!.destinations.filter(x=>x[0]!=="admin").map(x=>x[0])},
-  {label:"Administration",description:"Operator only",icon:"⚙",tone:"blue",ids:["admin"]}
+  {label:"Administration",description:"Game settings",icon:"⚙",tone:"blue",ids:["settings","admin"]}
  ];
  const destinations=HOST_MORE_GROUPS.flatMap(group=>group.destinations);
  for(const group of definitions){
@@ -613,13 +612,13 @@ function renderNavigation(section:HostSection){
    const link=sectionLink(label,id,"ppw-nav-drawer-entry");
    if(id===section)link.setAttribute("aria-current","page");
    const aliases:Partial<Record<HostSection,string>>={results:"Tape Library Ringside archive previous shows",planner:"Book production board schedule",gorilla:"pre-show contingencies crew",news:"Media Dirt Sheets Official News PPW Wire Hot Tag",records:"Record Book Hall of Fame Annual Awards World Moments Classic Match Vault certified history Rivalry Ledger Rankings Find a Career",
-    finances:"Financial activity event accounts",commercials:"Broadcasters sponsors territories",career:"Making Stars Developmental Dojo"};
+    finances:"Financial activity event accounts",commercials:"Broadcasters sponsors territories",career:"Making Stars Developmental Dojo",settings:"Assistant preference right hand Brick Syble videos cinematic playback"};
    link.dataset.search=(label+" "+group.label+" "+group.description+" "+(aliases[id]??"")).toLowerCase();entries.append(link);
   }
   if(!entries.childElementCount)continue;
   sectionGroup.dataset.department=group.label;sectionGroup.append(entries);groups.append(sectionGroup);
-  const tile=button("",()=>{input.value="";essentials.hidden=true;for(const child of groups.children)(child as HTMLElement).hidden=child!==sectionGroup;listHeading.firstElementChild!.textContent=group.label.toUpperCase();listHeading.lastElementChild!.textContent=entries.childElementCount+" destinations";hubBack.hidden=false;navigation.scrollTop=0;sectionGroup.querySelector<HTMLElement>("a")?.focus({preventScroll:true});});
-  tile.className="ppw-v22-hub-tile";tile.dataset.tone=group.tone;tile.setAttribute("aria-label",group.label+", "+entries.childElementCount+" destinations");
+  const tile=button("",()=>{input.value="";essentials.hidden=true;for(const child of groups.children)(child as HTMLElement).hidden=child!==sectionGroup;listHeading.firstElementChild!.textContent=group.label.toUpperCase();listHeading.lastElementChild!.textContent=entries.childElementCount+(entries.childElementCount===1?" destination":" destinations");hubBack.hidden=false;navigation.scrollTop=0;sectionGroup.querySelector<HTMLElement>("a")?.focus({preventScroll:true});});
+  tile.className="ppw-v22-hub-tile";tile.dataset.tone=group.tone;tile.setAttribute("aria-label",group.label+", "+entries.childElementCount+(entries.childElementCount===1?" destination":" destinations"));
   const iconWell=el("span","ppw-v22-hub-tile-icon");iconWell.append(managementArtwork(group.icon));tile.append(managementArtwork(group.tone,true),iconWell,el("strong","",group.label),el("small","",group.description),el("span","ppw-v22-hub-arrow","›"));
   if(group.label==="Administration"){tile.classList.add("ppw-v22-hub-admin");essentials.append(tile);}else tiles.append(tile);
  }
@@ -840,6 +839,21 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
    },session?.csrfToken):undefined,
    async()=>{await offerUnseenLegendReveals(scope,view);},openResults,
    openBooking,initialOverview,openShowtime,chooseAssistant,openAssistantHistory);return;
+  }
+  case "settings":{
+   const heading=controlHero("YOUR WORLD / PREFERENCES","GAME\nSETTINGS","Personalise your wrestling experience.","Game Settings");
+   const assistant=el("section","ppw-pulse-panel");
+   assistant.append(el("h2","","Your right hand"),
+    el("p","",promotion.rightHand?"Current adviser: "+(promotion.rightHand.character==="BRICK"?"Brick":"Syble"):"Choose your veteran adviser."),
+    el("p","","AI advice is included when available. Your own promotion's advice stays separate from other managers."),
+    button(promotion.rightHand?"Change assistant preference":"Choose your right hand",chooseAssistant));
+   if(promotion.rightHand)assistant.append(button("Past briefings",openAssistantHistory));
+   const presentation=cinematicPreferences({worldId:currentSession.worldId,playerId:currentSession.playerId});
+   presentation.prepend(el("p","","Video preferences apply to this player on this device. Disable the TV and PPV introductions or milestone videos individually."));
+   presentation.append(button("Replay opening cinematic",()=>playCinematic("opening")));
+   view.classList.add("ppw-game-settings");
+   view.append(button("‹ Back",back),heading,assistant,presentation);
+   return;
   }
   case "admin":{
    const context={csrfToken:session.csrfToken,back,

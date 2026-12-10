@@ -9,6 +9,7 @@ import type {TransactionPool} from "./transaction.js";
 import {settleLivingWrestlerCareers} from "./living-world-career-settlement.js";
 import {settleWorldHeritage} from "./world-heritage.js";
 import {publishCertifiedWorldNews} from "./world-news.js";
+import {publishPromoterWeek} from "./promoter-dialogue.js";
 import {publishLateAiSigningNews} from "./late-world-signing-news.js";
 import {settleCertifiedWorldLegends} from "./legends-settlement.js";
 import {publishYearEndHallOfFame} from "./world-honours.js";
@@ -330,6 +331,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       // batched and runs only on first/each eighth certified World week
       // and the annual transition; all outcomes stay in this World txn.
       await reviewWorldPromotionCompetition(tx,input.worldId,year,week);
+      await publishPromoterWeek(tx,{worldId:input.worldId,year,week});
       // Apply accepted renewals only at the end of the paid current term.
       await tx.query(`UPDATE ppw_contracts c SET
           start_week_index=c.expires_week_index+1,

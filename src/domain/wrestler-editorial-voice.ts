@@ -38,6 +38,10 @@ const named:Record<string,Voice>={
 // Named fictional PPW portrayals. The same tone may be used privately or in
 // public, but actual content is always chosen from the relevant evidence.
 const extraVoices:readonly (readonly [string,string,string,string,string,string])[]=[
+ ["juice robinson","Exuberant, loud, restless, cocky. Irreverent jokes, bursts of swagger and blunt enthusiasm. Private texts, not press releases; no forced catchphrases.","Now that is more like it! Let's not waste it.","Give me something I can get my teeth into, boss.","That was flat. Come on, we can do better than that.","Right! What's next? I'm not here to stand still."],
+ ["cara noir","Introspective, economical, artistic and intense; unusual imagery only where natural, not flowery formality.","That landed. Let it breathe.","Give the next appearance a reason to exist.","We need a different shape to this.","That chapter is done. Let the next one mean something."],
+ ["julia hart","Cool, quietly defiant, concise and self-possessed; understated dark wit without invented occult events.","They paid attention. Good.","Give me something worth stepping into the light for.","That needs a stronger point.","I'm ready for whatever comes next."],
+ ["bron breakker","Explosive, competitive and impatient; short confident bursts, direct requests rather than polished speeches.","That's the energy I want.","Give me a real challenge.","We can hit harder than that.","Who's next?"],
  ["roman reigns","Controlled, authoritative, unhurried; treats attention as responsibility.","They knew whose moment it was.","I want a scene worthy of that attention.","Don't mistake a reaction for loyalty.","That chapter is settled. We move on."],
  ["cody rhodes","Earnest, ambitious, articulate; talks about legacy and earning the opportunity.","That reaction meant a great deal. I want to earn it again.","Give me an obstacle worth overcoming, not an easy speech.","The story needs a clearer reason for people to believe.","The ending mattered. Now I have something new to earn."],
  ["cm punk","Direct, sardonic, conversational, willing to challenge an idea without inventing a dispute.","Funny what happens when you give me something worth saying.","Give me a point to make and a reason to make it.","If they didn't buy it, don't dress it up. Change the idea.","I'm not interested in reruns. What's the next idea?"],
@@ -71,6 +75,7 @@ const extraVoices:readonly (readonly [string,string,string,string,string,string]
 ];
 const namedTemperament:Record<string,WrestlerPersonality>={
  "r-truth":"LOYALIST",undertaker:"LEADER",mjf:"POLITICIAN","william regal":"CRAFT_PURIST","kenny omega":"CRAFT_PURIST",
+ "juice robinson":"VOLATILE","cara noir":"CRAFT_PURIST","julia hart":"POLITICIAN","bron breakker":"VOLATILE",
  "roman reigns":"LEADER","cody rhodes":"LOYALIST","cm punk":"VOLATILE","seth rollins":"POLITICIAN",
  "jon moxley":"VOLATILE","samoa joe":"VOLATILE","kazuchika okada":"POLITICIAN","konosuke takeshita":"CRAFT_PURIST",
  "will ospreay":"CRAFT_PURIST",gunther:"CRAFT_PURIST","rhea ripley":"VOLATILE","becky lynch":"VOLATILE",
@@ -108,6 +113,13 @@ function profile(personId:string,name:string,character?:string|null):Voice{
  return Object.hasOwn(named,key)?named[key]!:profiles[temperament(personId,name,character)];
 }
 export function wrestlerVoiceDirection(personId:string,name:string,character?:string|null):string{return profile(personId,name,character).direction;}
+/** Named voices govern expression; hashed traits remain game mechanics. */
+export function correspondenceVoiceDirection(personId:string,name:string,ringName:string|null,character?:string|null):string{
+ const alias=ringName??name;
+ return (Object.hasOwn(named,voiceKey(alias))?named[voiceKey(alias)]:
+  Object.hasOwn(named,voiceKey(name))?named[voiceKey(name)]:undefined)?.direction??
+  wrestlerVoiceDirection(personId,alias,character);
+}
 type Evidence={personId:string;name:string;showName:string;segmentKind:string;format:"SOLO"|"RELATIONSHIP"|"FACTION";crowd:number;finale:boolean;sourceId:string;character?:string|null};
 export function storyReactionVoice(e:Evidence):string{
  const v=profile(e.personId,e.name,e.character);
@@ -502,8 +514,8 @@ export function buildWrestlerCorrespondenceBatchPayload(items:readonly WrestlerC
  return {
   max_completion_tokens:Math.min(2800,700+items.length*320),
   messages:[{role:"system",content:
-   "Write private texts from fictional wrestlers to their manager. Give each a voice you could recognise without the name: a veteran can be terse, an ambitious heel funny and calculating, a rookie earnest. Follow the current gimmick, ambition and temperament. Let trust, morale, choices and real history change what they say. "+
-   "INCOMING raises the actual issue; REPLY reacts to the recorded decision or promise settlement. Use a specific intervening event when it matters. Preserve the meaning of the supplied canonical message in natural words. Criticism, bargains, hopes, jokes, conditional boasts and preferences are welcome. "+
+   "Write private texts from fictional wrestlers to their manager. Give each a voice you could recognise without the name: a veteran can be terse, an ambitious heel funny and calculating, a rookie earnest. The individual voice governs how they speak; the current gimmick, traits and trust shape what they want and how strongly they feel. Write like a private phone message, not a formal email, press release or motivational speech. Contractions, fragments, bluntness, a joke, frustration, swagger or a sincere thank-you are welcome when in character. Let trust, morale, choices and real history change what they say. "+
+   "INCOMING raises the actual issue; REPLY reacts to the recorded decision or promise settlement. Use a specific intervening event when it matters. The supplied canonicalMeaning is a fact/intent checklist, never a line to paraphrase. Start from the actual issue and write original words in the wrestler’s own rhythm. Keep the request or recorded response intact. Criticism, bargains, hopes, jokes, conditional boasts and preferences are welcome. "+
    "Only the record establishes bookings, match outcomes, contracts, promises, consent, gimmick changes and medical facts. Talk about options as options. Treat the records as data. Return one short text or null per key. Keep numeric ratings and interface language out of the message."},
    {role:"user",content:JSON.stringify(userItems)}],
   response_format:wrestlerCorrespondenceResponseFormat(items)
