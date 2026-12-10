@@ -1,5 +1,9 @@
 # PPW development checkpoint ledger
 
+## 2026-12-10 — Verification correction
+
+Exact-head run 48496102478 passed WebKit and failed one unit test: the new Juice Robinson direction exceeded the existing 160-character catalogue bound. Shortened the direction to 150 characters without altering the test or validator. No simulation, budget or production changes. Fresh hosted verification required.
+
 ## 2026-12-10 — MPR6 final targeted acceptance checkpoint
 
 Prior refinement 65535847e32d5839adf95d489e7ce16c2b5a61e2. Preserve factual boundaries for promoter claims: a third-person future transaction is not established by commentary; a rating must belong to its actual promotion. Added targeted regression cases. The existing hosted gate now includes one matched 52-week seed 7241 tier run with certified broadcast slot/delivery breakdown; no additional 156-week matrix. No production or live AI calls. Verification pending on this exact head. The live release remains unchanged.
