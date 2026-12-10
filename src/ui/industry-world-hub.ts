@@ -595,18 +595,16 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
    return;
   }
   if(!view){if(!loading)root.append(btn("Retry",()=>void load()));return;}
-  if(newsLayout||active==="STANDINGS"||active==="BROADCASTS"){
-   root.append(worldWorkspaceTabs(newsLayout?"news":active==="BROADCASTS"?"broadcasts":
-    "industry"));
-  }
-  const relationsAction=(label:string,media=false)=>{
+   const relationsAction=(label:string,media=false)=>{
    const action=btn(label,()=>{void import("./promoter-relations.js").then(module=>
     module.openPromoterRelations(port.promoterRelations!,action,media?"MEDIA":undefined));});
-   action.classList.add("ppw-industry-relations-link");
-   if(media)action.dataset.newsFocus="media-play";
+   action.dataset.newsFocus=media?"media-play":"promoter-relations";
    return action;
   };
-  if(active==="STANDINGS"&&port.promoterRelations)head.append(relationsAction("Promoter Relations"));
+  if(newsLayout||active==="STANDINGS"||active==="BROADCASTS"){
+   root.append(worldWorkspaceTabs(newsLayout?"news":active==="BROADCASTS"?"broadcasts":"industry",
+    port.promoterRelations?relationsAction(newsLayout?"Make a media play":"Promoter Relations",newsLayout):undefined));
+  }
     if(newsLayout){
     const nav=el("nav","ppw-industry-nav ppw-v22-media-tabs");
    nav.setAttribute("aria-label","News desks");
@@ -1027,7 +1025,6 @@ export function mountIndustryWorldHub(root:HTMLElement,port:IndustryHubPort,init
     const pending=el("p","ppw-industry-muted","Opening this week’s edition…");
     pending.setAttribute("role","status");section.append(pending);
    }
-   if(port.promoterRelations)section.append(relationsAction("Make a media play",true));
    if(newsError)section.append(el("p","ppw-alert ppw-error",newsError),
     btn("Retry",()=>void loadNews()));
    const upcomingResults=new Map<string,{name:string;year:number;week:number}>();

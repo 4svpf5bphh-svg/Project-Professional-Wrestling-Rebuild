@@ -41,6 +41,7 @@ export interface BusinessPort{
  openResults?(showId:string):void;
  openRoster?():void;openContracts?():void;openStaff?():void;
  openPane?(pane:BusinessRoutePane):void;
+ openPromoterRelations?(trigger:HTMLElement):void;
  back?():void;
  backLabel?:string;
 }
@@ -1144,7 +1145,9 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      "Certified TV broadcasts and audience history"));
    const status=el("span","ppw-v22-world-week","W"+view.week);status.dataset.phase=String(view.phase??"").toLowerCase();header.append(status);
    section.append(header);
-   section.append(worldWorkspaceTabs("ratings-war"));
+   const relations=port.openPromoterRelations?button("Promoter Relations",()=>port.openPromoterRelations?.(relations!)):undefined;
+   if(relations)relations.className="ppw-industry-button";
+   section.append(worldWorkspaceTabs("ratings-war",relations));
    // Small human promotions compete for genuine attendance, exposure and
    // their circuit standing long before a network sells them a TV slot.
    const circuit=view.competition;

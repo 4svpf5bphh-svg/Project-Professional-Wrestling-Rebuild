@@ -849,6 +849,7 @@ function renderSection(moveFocus=false,initialOverview?:PlayerWorldOverview){
     button(promotion.rightHand?"Change assistant preference":"Choose your right hand",chooseAssistant));
    if(promotion.rightHand)assistant.append(button("Past briefings",openAssistantHistory));
    const presentation=cinematicPreferences({worldId:currentSession.worldId,playerId:currentSession.playerId});
+   presentation.prepend(el("p","","Video preferences apply to this player on this device. Disable the TV and PPV introductions or milestone videos individually."));
    presentation.append(button("Replay opening cinematic",()=>playCinematic("opening")));
    view.classList.add("ppw-game-settings");
    view.append(button("‹ Back",back),heading,assistant,presentation);

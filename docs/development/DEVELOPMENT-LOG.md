@@ -1,5 +1,9 @@
 # PPW development checkpoint ledger
 
+## 2026-12-10 — Six-button World and Media navigation
+
+World tabs now accept the existing relations action as a sixth equal cell; Media uses Make a media play in that position instead. Ratings War reuses the authenticated relations port lazily; no extra read on rendering tabs. Mobile three-by-two, desktop six across, separate Official News/Dirt Sheets tabs preserved. Added signed mobile geometry and visibility assertions. Game Settings styles reuse control desk palette. Pending full verification; no deployment.
+
 ## 2026-12-10 — MPR6 player settings polish
 
 Owner requested universal Administration department with player Game Settings and operator-only Admin, assistant preference moved to settings, no AI checkbox (new adviser selection saves existing opt-in true), and video preferences consolidated. Existing server authorisation and private advice fences remain unchanged. Existing players who previously saved an explicit opt-out can enable advice by reselecting the adviser; production CWA already opted in. Device video settings remain scoped to World/player. Browser assertions updated. Pending integrated verification; no production changes.

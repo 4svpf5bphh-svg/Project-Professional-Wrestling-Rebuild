@@ -61,8 +61,21 @@ test("signed owners choose exact public words and see the same certified promote
  try{
   await signIn(page,managerId);
   await signIn(guest,rivalManagerId);
+  await page.goto(host.origin+"/#/industry");
+  const worldMenu=page.getByRole("navigation",{name:"World workspaces"});
+  await expect(worldMenu.locator(":scope > *")).toHaveCount(6);
+  await expect(worldMenu.getByRole("button",{name:"Promoter Relations",exact:true})).toBeVisible();
+  for(const width of [320,390,430]){
+   await page.setViewportSize({width,height:844});
+   expect(await worldMenu.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+   const sizes=await worldMenu.locator(":scope > *").evaluateAll(elements=>elements.map(el=>Math.round(el.getBoundingClientRect().width)));
+   expect(Math.max(...sizes)-Math.min(...sizes)).toBeLessThanOrEqual(1);
+  }
   await news(page);
   await news(guest);
+  await expect(worldMenu.locator(":scope > *")).toHaveCount(6);
+  await expect(worldMenu.getByRole("button",{name:"Make a media play",exact:true})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Make a media play",exact:true})).toHaveCount(1);
   const counts=()=>host.samples.filter(sample=>sample.path==="/api/card").length;
   const before=counts();
   const firstPost=page.locator("[data-promoter-statement]").first();
