@@ -1,5 +1,9 @@
 # PPW development checkpoint ledger
 
+## 2026-12-10 — MPR6 consolidated creative freedom refinement
+
+Owner approved consolidated source refinement after Y1W44 read-only audit. Production advice flag configured for next authorised deployment, no budget increase. Public evidence validation and named wrestler voice/prompt changes are in 55a475bb0334b3f5aea67c8bea6d4bb743f263f4. Brick/Syble now receive bounded own-promotion blueprint, side aliases and previous chapter within existing claim query; no provider names or new per-screen reads. Offline diagnostic adds certified broadcast slot/status breakdown. Previous live release read-only sample: 36 AI-origin TV receipts, 27 fulfilled, 4 marginal, 5 short (CMLL 2, Titan 2, RevPro 1). Not the synthetic National outlier; no card-count or financial changes. Focused regressions added; exact-head hosted tests pending. No live model calls, production writes, merge, deployment or cron.
+
 ## 2026-12-10 — MPR6 creative freedom checkpoint
 
 Owner approved consolidated refinement after Y1W44 audit. Public and wrestler dialogue changes implemented: shared evidence validation replaces promoter blanket ban on numerical figures and signing/result vocabulary, lively fan prompt and diverse topics, named voice precedence and representative new character profiles. Focused regressions added. Next checkpoint enriches private adviser context and broadcast delivery evidence before integrated verification. No live provider transport, production changes or release.

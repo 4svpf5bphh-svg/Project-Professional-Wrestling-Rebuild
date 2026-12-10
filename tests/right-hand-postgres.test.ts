@@ -249,3 +249,13 @@ test("original assistant prose is per-slot, evidence-scoped, paired and safely f
  assert.match(result["RESULTS:owned-show"]!.SYBLE,/darling/);
  assert.deepEqual(Object.keys(validateRightHandEditorial(slots,{advice:[good,good]})),[]);
 });
+
+test("programme advice uses anonymous cast and chapter context without leaking names or IDs",()=>{
+ const slots=rightHandEditorialSlots({PROGRAMME:{id:"secret-story",heat:79,repetition:0,activities:8,direction:null,booked:false,planned:null,previous:["SEGMENT",73,4],
+ editorialContext:{blueprint:"TITLE_CHASE",format:"RELATIONSHIP",cast:[{name:"Private Alpha",side:"A"},{name:"Private Beta",side:"B"}]}}});
+ const body=JSON.stringify(rightHandEditorialRequest(slots,null));
+ assert.match(body,/TITLE_CHASE/);assert.match(body,/previous/);assert.match(body,/\[W1\]/);
+ assert.doesNotMatch(body,/secret-story|Private Alpha|Private Beta/);
+ const advice=validateRightHandEditorial(slots,{advice:[{slot:"S1",brick:"Put [W1] opposite [W2] in a short interview. Make the challenge the point, not another speech.",syble:"Let [W1] challenge [W2] on the microphone. Give the audience a reason to return."}]});
+ assert.match(advice.PROGRAMME!.BRICK,/Private Alpha opposite Private Beta/);
+});

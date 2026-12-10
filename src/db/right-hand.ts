@@ -222,8 +222,24 @@ export async function claimRightHandEditorial(tx:SqlRows,scope:Week){
    JOIN ppw_promotions p USING(world_id,promotion_id)
    WHERE h.world_id=$1 AND h.week_index=$2 AND h.editorial_state IN ('WAITING','PROCESSING')
   )
-  SELECT promotion_id,player_id,evidence,continuity,editorial_state,retry_after,eligible
-  FROM queue ORDER BY (editorial_state='PROCESSING') DESC,mod(turn+$2::bigint-2,total),promotion_id,player_id LIMIT 1
+  SELECT selected.promotion_id,selected.player_id,
+    CASE WHEN creative.context IS NOT NULL THEN jsonb_set(selected.evidence,'{PROGRAMME,editorialContext}',creative.context)
+     ELSE selected.evidence END AS evidence,
+    selected.continuity,selected.editorial_state,selected.retry_after,selected.eligible
+   FROM (SELECT * FROM queue ORDER BY (editorial_state='PROCESSING') DESC,mod(turn+$2::bigint-2,total),promotion_id,player_id LIMIT 1) selected
+   LEFT JOIN LATERAL (
+    SELECT jsonb_build_object('blueprint',left(s.creative_intent->>'blueprintId',80),
+     'format',s.programme_format,'cast',coalesce((
+      SELECT jsonb_agg(to_jsonb(cast_member)) FROM (
+       SELECT left(p.name,100) AS name,r.side
+       FROM ppw_programme_participants r JOIN ppw_people p USING(world_id,person_id)
+       WHERE r.world_id=s.world_id AND r.promotion_id=s.promotion_id AND r.programme_id=s.programme_id
+       ORDER BY r.side,r.person_id LIMIT 8
+      ) cast_member),'[]'::jsonb)) AS context
+    FROM ppw_programmes s
+    WHERE selected.eligible AND s.world_id=$1 AND s.promotion_id=selected.promotion_id
+     AND s.programme_id=selected.evidence->'PROGRAMME'->>'id'
+   ) creative ON true
  `,[scope.worldId,weekIndex]);
  if(!job)return null;
  const token=randomUUID();

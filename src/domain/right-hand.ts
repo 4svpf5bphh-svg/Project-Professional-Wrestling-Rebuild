@@ -15,7 +15,7 @@ export type RightHandEvidence=Partial<{
  CONTRACT:Target&{name:string;person:string;dates:number|null;expires:number;wage:number;fee:number};
  BOOK:Target&{scheduled:boolean;venue:string|null;hasCard:boolean};
  VENUE:Target&{venue:string|null;name:string|null;capacity:number|null;demand:number|null;cost:number|null};
- PROGRAMME:Target&{heat:number;repetition:number;activities:number;direction:string|null};
+ PROGRAMME:Target&{heat:number;repetition:number;activities:number;direction:string|null;booked?:boolean;planned?:unknown;previous?:unknown;editorialContext?:{blueprint:string|null;format:string|null;cast:{name:string;side:string|null}[]}};
  STAFF:Target&{tier:ShowTier;grace:number|null;roles:{role:StaffRole;roleSlot:number}[];vacancies:RecentStaffVacancy[];bids:StaffRole[]};
  FINANCE:Target&{health:string;cash:number;net:number|null};
  RESULTS:Target&{crowd:number;attendance:number|null;demand:number|null;capacity:number|null;

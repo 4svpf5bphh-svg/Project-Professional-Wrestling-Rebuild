@@ -64,6 +64,18 @@ export function captureMpr6BookingEvidence(pool:TransactionPool,worldId:string){
    FROM ppw_programmes p LEFT JOIN ppw_programme_finales f USING(world_id,promotion_id,programme_id)
    LEFT JOIN ppw_booking_drafts d ON d.world_id=f.world_id AND d.draft_id=f.show_id
    WHERE p.world_id=$1 AND p.ai_authored GROUP BY 1 ORDER BY 1`,[worldId]);
-  return {lineups,programmes};
+  const delivery=await tx.query(`
+   SELECT s.promotion_id,s.year,e.programme_delivery->>'slotMinutes' AS slot_minutes,
+    count(*)::int AS shows,round(avg((e.programme_delivery->>'targetMinutes')::numeric),1) AS target_minutes,
+    round(avg((e.programme_delivery->>'deliveredMinutes')::numeric),1) AS delivered_minutes,
+    count(*) FILTER(WHERE e.programme_delivery->>'status'='SHORT')::int AS short,
+    count(*) FILTER(WHERE e.programme_delivery->>'status'='MARGINAL')::int AS marginal,
+    count(*) FILTER(WHERE e.programme_delivery->>'status'='FULFILLED')::int AS fulfilled,
+    count(*) FILTER(WHERE e.programme_delivery->>'status'='OVERRUN')::int AS overrun
+   FROM ppw_show_economics e JOIN ppw_completed_shows s USING(world_id,show_id)
+   JOIN ppw_booking_drafts d ON d.world_id=s.world_id AND d.draft_id=s.show_id
+   WHERE s.world_id=$1 AND d.booking_origin='AI' AND e.programme_delivery->>'format'='TV'
+   GROUP BY 1,2,3 ORDER BY 1,2,3`,[worldId]);
+  return {lineups,programmes,delivery};
  });
 }

@@ -904,3 +904,8 @@ These are local PostgreSQL client and signed HTTP measurements. Neon protocol ov
 The final contract safeguard matches candidate scene participants to the already reserved bout contracts in memory. It adds no application SQL or provider work. The repeatable programme regression checks the exact contract IDs on generated cards.
 
 The contract safeguard rerun certified the same 1,853 bouts, 500 filler repeats and 39 premium payoffs. Week 52 remained at 1,026 SQL queries and 1,370,886 result bytes. The Terra accounting fixture now isolates its allowance table from parallel disposable tests. The measured application path still uses the original queries and four writes.
+
+## 2026-12-10 — MPR6 consolidated creative freedom refinement
+
+Owner approved consolidated source refinement after Y1W44 read-only audit. Production advice flag configured for next authorised deployment, no budget increase. Public evidence validation and named wrestler voice/prompt changes are in 55a475bb0334b3f5aea67c8bea6d4bb743f263f4. Brick/Syble now receive bounded own-promotion blueprint, side aliases and previous chapter within existing claim query; no provider names or new per-screen reads. Offline diagnostic adds certified broadcast slot/status breakdown. Previous live release read-only sample: 36 AI-origin TV receipts, 27 fulfilled, 4 marginal, 5 short (CMLL 2, Titan 2, RevPro 1). Not the synthetic National outlier; no card-count or financial changes. Focused regressions added; exact-head hosted tests pending. No live model calls, production writes, merge, deployment or cron.
+
