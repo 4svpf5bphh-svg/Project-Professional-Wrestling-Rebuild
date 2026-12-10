@@ -83,7 +83,8 @@ test("signed Legend discoveries play once for the opted-in manager",async({page}
    const finale=(name:string)=>reveal(name).getByRole("button",{name:"Continue to the Vault"});
    async function profile(){
     await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
-    return page.getByRole("dialog",{name:"Promoter profile"});
+    await page.getByRole("dialog",{name:"Promoter profile"}).getByRole("button",{name:"Game Settings",exact:true}).click();
+    return page.getByRole("region",{name:"Game Settings",exact:true});
    }
    const seenRows=()=>withSqlClient(db.pool,tx=>tx.query<{legend_id:string;player_id:string}>(
     "SELECT legend_id,player_id FROM ppw_legend_reveals_seen WHERE world_id=$1 ORDER BY legend_id,player_id",[world]));
@@ -96,7 +97,7 @@ test("signed Legend discoveries play once for the opted-in manager",async({page}
    await expect(autoplay).toBeDisabled();
    await offers.check();
    await autoplay.check();
-   await settings.getByRole("button",{name:"Close",exact:true}).click();
+   await settings.getByRole("button",{name:"‹ Back",exact:true}).click();
    await page.goto(host.origin+"/#/legends");
    await page.getByRole("searchbox",{name:"Search Legends"}).fill(malenko.clue);
    await expect(page.locator('.ppw-legend-tile[data-unlocked="false"]').filter({hasText:malenko.clue})).toBeVisible();
@@ -145,7 +146,7 @@ test("signed Legend discoveries play once for the opted-in manager",async({page}
    settings=await profile();
    await expect(settings.getByRole("checkbox",{name:"Autoplay Legend discoveries"})).not.toBeChecked();
    await settings.getByRole("checkbox",{name:"Autoplay Legend discoveries"}).check();
-   await settings.getByRole("button",{name:"Close",exact:true}).click();
+   await settings.getByRole("button",{name:"‹ Back",exact:true}).click();
 
    await certify(raven.id,4);
    await page.emulateMedia({reducedMotion:"reduce"});

@@ -1,5 +1,9 @@
 # PPW development checkpoint ledger
 
+## 2026-12-10 — MPR6 player settings polish
+
+Owner requested universal Administration department with player Game Settings and operator-only Admin, assistant preference moved to settings, no AI checkbox (new adviser selection saves existing opt-in true), and video preferences consolidated. Existing server authorisation and private advice fences remain unchanged. Existing players who previously saved an explicit opt-out can enable advice by reselecting the adviser; production CWA already opted in. Device video settings remain scoped to World/player. Browser assertions updated. Pending integrated verification; no production changes.
+
 ## 2026-12-10 — Verification correction
 
 Exact-head run 48496102478 passed WebKit and failed one unit test: the new Juice Robinson direction exceeded the existing 160-character catalogue bound. Shortened the direction to 150 characters without altering the test or validator. No simulation, budget or production changes. Fresh hosted verification required.
