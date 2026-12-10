@@ -1355,12 +1355,13 @@ test("Business event pulse reuses loaded receipts and opens detailed accounts wi
  });
  await page.goto("/#/business-events");
  await expect(page.getByRole("heading",{name:"Event Accounts",level:1})).toBeVisible();
- await expect(page.getByText("EVENT RESULT")).toBeVisible();
- await expect(page.locator(".ppw-business-event-stat").filter({hasText:"EVENT RESULT"}).locator("strong")).toContainText("1,000");
+ await expect(page.getByText("Event result",{exact:true}).first()).toBeVisible();
+ await expect(page.locator(".ppw-business-metric").filter({hasText:"Event result"}).locator("strong")).toContainText("1,000");
  const group=page.getByRole("group",{name:"Event profit and loss"});
  await expect(group).toBeVisible();
  await expect(group.getByRole("button")).toHaveCount(2);
  await group.getByRole("button",{name:/Collision/}).click();
+ await page.getByRole("button",{name:"Open event account ↓"}).click();
  const expanded=page.locator('details.ppw-business-show[data-show-id="event-new"]');
  await expect(expanded).toHaveAttribute("open","");
  await expect(expanded.getByText("Gate revenue")).toBeVisible();

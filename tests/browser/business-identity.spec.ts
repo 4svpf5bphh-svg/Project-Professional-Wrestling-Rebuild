@@ -38,7 +38,7 @@ test("iPhone Business retains authentic home market, broadcast reach and no-fetc
   }});
  });
  await page.goto("/#/business");
- await expect(page.getByRole("heading",{name:"Business"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Business Office",exact:true})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Operating position"})).toBeVisible();
  await page.getByRole("navigation",{name:"Business desks"}).getByRole("link",{name:/Finances/}).click();
  await expect(page).toHaveURL(/#\/finances$/);
@@ -49,10 +49,8 @@ test("iPhone Business retains authentic home market, broadcast reach and no-fetc
  await expect(page.getByRole("heading",{name:"Operating position"})).toBeVisible();
  await page.goForward();
  await expect(page).toHaveURL(/#\/finances$/);
- await expect(page.locator(".ppw-business-pulse>summary")).toHaveText("Talent Manager · Financial outlook");
- await page.locator(".ppw-business-pulse>summary").click();
- await expect(page.locator(".ppw-business-pulse-headline")).toContainText("$250,000");
- await expect(page.locator(".ppw-business-pulse")).toHaveAttribute("data-health","normal");
+ await expect(page.getByText("Talent Manager · Financial outlook",{exact:true})).toHaveCount(0);
+ await expect(page.locator(".ppw-finance-bank")).toContainText("$250,000");
  await expect(page.locator(".ppw-business-metric").filter({hasText:"HOME TERRITORY"}).getByText("Territory 0",{exact:true})).toBeVisible();
  await expect(page.getByText("BROADCAST REACH")).toBeVisible();
  await expect(page.getByText("90",{exact:true})).toBeVisible();
@@ -78,25 +76,28 @@ test("iPhone Business retains authentic home market, broadcast reach and no-fetc
  }
  await page.getByRole("button",{name:"← Business"}).click();
  await page.goto("/#/business-standing");
- await expect(page.getByRole("heading",{name:"Company standing",level:2})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Current standing",level:2})).toBeVisible();
  await expect(page.getByText("82 / 100")).toHaveCount(2);
  await expect(page.getByText("78 / 100")).toBeVisible();
  await expect(page.getByText("74 / 100")).toBeVisible();
  await expect(page.getByText(/first annual review has not taken place/)).toBeVisible();
- const workspaces=page.getByRole("navigation",{name:"Business workspaces"});
- await workspaces.getByRole("button",{name:"Finances & Accounts",exact:true}).click();
- await workspaces.getByRole("button",{name:"Activity",exact:true}).click();
+ const desk=async(label:string)=>{
+  await page.getByRole("button",{name:"← Business"}).click();
+  await page.getByRole("navigation",{name:"Business desks"}).getByRole("link",{name:label,exact:true}).click();
+ };
+ await desk("Activity");
  await expect(page).toHaveURL(/#\/business-activity$/);
  await expect(page.getByRole("heading",{name:"Four-week activity"})).toBeVisible();
+ await page.locator(".ppw-business-ledger-group summary").filter({hasText:"Income"}).click();
+ await page.locator(".ppw-business-ledger-group summary").filter({hasText:"Spending"}).click();
  await expect(page.getByText("Ticket sales")).toHaveCount(2);
  await expect(page.getByText("Venue hire")).toBeVisible();
  await expect(page.getByText("Ticket sales · Y1 W5",{exact:true})).toBeVisible();
- await workspaces.getByRole("button",{name:"Events",exact:true}).click();
+ await desk("Event Accounts");
  await expect(page).toHaveURL(/#\/business-events$/);
- await workspaces.getByRole("button",{name:"Deals & Markets",exact:true}).click();
- await workspaces.getByRole("button",{name:"Territories",exact:true}).click();
+ await desk("Territories");
  await expect(page).toHaveURL(/#\/business-territories$/);
- await expect(page.getByRole("heading",{name:"Your markets"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Your home market"})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Territory 0 · Home market"})).toBeVisible();
  await page.getByRole("button",{name:"← Business"}).click();
  await page.goto("/#/finances");
@@ -139,8 +140,8 @@ test("iPhone owner adjusts allocation without spending bank cash or inventing a 
  });
  await page.goto("/#/finances");
  await expect(page.getByRole("heading",{name:"Financial position"})).toBeVisible();
- await expect(page.getByRole("heading",{name:"Set your spending limits"})).toHaveCount(0);
- await page.getByRole("button",{name:"Manage spending limits"}).click();
+ await expect(page.getByRole("heading",{name:"Set your spending limits"})).toBeHidden();
+ await page.getByRole("tab",{name:"Spending"}).click();
  await expect(page.getByRole("heading",{name:"Set your spending limits"})).toBeVisible();
  const options=page.getByRole("group",{name:"Talent Manager budget options"});
  await expect(options.locator(".ppw-business-budget-preset")).toHaveCount(3);
@@ -207,6 +208,7 @@ for(const width of [320,390,430,1280]){
      confidence:60,audienceFloor:66}:null}});
   });
   await page.goto("/#/business-standing");
+  await page.getByRole("tab",{name:"Board & Goals"}).click();
   await expect(page.locator(".ppw-board-mandate").getByText("Target 25 qualifying weeks.")).toBeVisible();
   await page.getByRole("button",{name:"Accept audience mandate"}).click();
   await page.getByRole("dialog").getByRole("button",{name:"Accept mandate",exact:true}).click();

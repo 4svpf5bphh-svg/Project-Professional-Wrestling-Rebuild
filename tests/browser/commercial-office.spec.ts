@@ -77,11 +77,12 @@ test("320px Business commercial agreements are optional, readable and consented 
  await page.getByRole("button",{name:"Sign VibeFlix"}).click();
  await page.getByRole("dialog",{name:"Submit commercial offer?"}).getByRole("button",{name:"Submit offer",exact:true}).click();
  await expect(page.getByText(/Commercial agreement signed/)).toBeVisible();
- await expect(page.getByText(/26 weeks left on this agreement/)).toBeVisible();
+ const networks=page.getByRole("tabpanel",{name:"Networks & streaming"});
+ await expect(networks.getByText("26 weeks",{exact:true})).toBeVisible();
  await expect(page.locator(".ppw-commercial-partner-review")).toContainText("AT RISK");
  await expect(page.locator(".ppw-commercial-partner-review")).toContainText("0.00 TV");
- await expect(page.getByText("$312,000 weekly guarantee")).toBeVisible();
- const catalogue=page.locator(".ppw-commercial-market-browser");
+ await expect(networks.getByText("$312,000",{exact:true})).toBeVisible();
+ const catalogue=networks.locator(".ppw-commercial-market-browser");
  await expect(catalogue).not.toHaveAttribute("open","");
  await catalogue.locator("summary").click();
  await expect(catalogue).toHaveAttribute("open","");
@@ -219,16 +220,18 @@ for(const width of [320,390]){
   await page.goto("/#/commercials");
   await expect(page.getByRole("heading",{name:"Commercials",level:1})).toBeVisible();
   await expect(page.getByRole("heading",{name:"Ratings war"})).toHaveCount(0);
+  await page.getByText("Explore other networks",{exact:true}).click();
   const v=page.locator('.ppw-commercial-offer[data-availability="TAKEN"]')
    .filter({has:page.locator('.ppw-commercial-brand[data-code="BROADCAST_GROWTH"]')});
   await expect(v.locator("svg")).toBeVisible();
   await expect(v).toContainText("Exclusive partner of Rival Wrestling");
   await expect(v.getByRole("button",{name:"Sign VibeFlix"})).toHaveCount(0);
-  await page.getByRole("button",{name:"Sponsors"}).click();
+  await page.getByRole("tab",{name:"Sponsors"}).click();
   const iron=page.locator('.ppw-commercial-brand[data-code="SPONSOR_GEAR"]');
   await expect(iron.locator("svg")).toBeVisible();
   await expect(page.getByRole("button",{name:"Sign Ironclad Workwear"})).toBeVisible();
-  const heldSponsor=page.locator(".ppw-commercial-offer[data-availability='TAKEN']");
+  await page.getByText("Explore other sponsors",{exact:true}).click();
+  const heldSponsor=page.getByRole("tabpanel",{name:"Sponsors"}).locator(".ppw-commercial-offer[data-availability='TAKEN']");
   await expect(heldSponsor).toContainText("Jack's Crematorium");
   await expect(heldSponsor).toContainText("Rival Wrestling");
   expect(calls).toEqual(["business","business","business"]);

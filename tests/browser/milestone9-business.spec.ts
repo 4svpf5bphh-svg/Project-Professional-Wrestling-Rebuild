@@ -90,16 +90,17 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
    await capture(page,"finances");
    if(!baseline){
     const outlook=page.locator(".ppw-business-outlook");
-    await expect(outlook.locator("details")).toHaveCount(6);
+    await expect(outlook.locator(".ppw-business-outlook-week")).toHaveCount(6);
     await expect(outlook.locator(".ppw-pulse-cash-chart circle")).toHaveCount(7);
     await expect(outlook.locator(".ppw-pulse-cash-summary")).toBeVisible();
-    const expiry=outlook.locator("details").filter({hasText:"Week 3 · Year 1"});
+    await outlook.getByText("View week-by-week outlook").click();
+    const expiry=outlook.locator(".ppw-business-outlook-week").filter({hasText:"Week 3 · Year 1"});
     await expiry.locator("summary").tap();
     await expect(expiry).toContainText("Recurring income"+money(27_500));
     await expect(expiry).toContainText("Wrestler wages"+money(15_000));
     await outlook.scrollIntoViewIfNeeded();
     await capture(page,"six-week-outlook");
-    await button(page,"Manage spending limits").tap();
+    await page.getByRole("tab",{name:"Spending"}).tap();
     await page.getByRole("spinbutton",{name:"Cash reserve"}).fill("165000");
     await button(page,"Save spending plan").tap();
     await expect(page.getByText("Your spending allocations are saved.")).toBeVisible();
@@ -204,7 +205,7 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
     await expect(page.getByText("YOUR PAY-PER-VIEW AUDIENCE",{exact:true})).toBeVisible();
     await page.reload();
     await expect(page.getByText("YOUR PAY-PER-VIEW AUDIENCE",{exact:true})).toBeVisible();
-    await button(page,"Sponsors").tap();
+    await page.getByRole("tab",{name:"Sponsors"}).tap();
     await button(page,"Sign Jack's Crematorium").tap();
     await page.getByRole("dialog",{name:"Submit commercial offer?"})
      .getByRole("button",{name:"Submit offer",exact:true}).tap();
@@ -213,7 +214,7 @@ test("a modest gate and an ambitious loss drive different decisions in a signed 
      WHERE world_id=$1 AND promotion_id=$2 AND kind='SPONSOR' AND status='ACTIVE'`))
      .toEqual([{offer_code:"SPONSOR_LOCAL"}]);
     await visit("business-standing");
-    await expect(page.locator(".ppw-business-growth .ppw-business-tier-facts")).toContainText("Independent");
+    await expect(page.locator(".ppw-business-standing-hero .ppw-business-tier-facts")).toContainText("Independent");
     const requirements=page.locator(".ppw-business-tier-rules");
     const tvRoute=requirements.locator("article").filter({has:page.getByRole("heading",{name:"Television",exact:true})});
     const liveRoute=requirements.locator("article").filter({has:page.getByRole("heading",{name:"Live events",exact:true})});

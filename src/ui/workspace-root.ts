@@ -6,7 +6,7 @@ export type WorkspaceRootMode="ppw-planner"|"ppw-business"|"ppw-results"|
 const workspaceModes:readonly string[]=[
  "ppw-planner","ppw-business","ppw-results","ppw-industry",
  "ppw-programme-desk","ppw-directory","ppw-results-archive",
- "ppw-editorial-ready","ppw-business-ratings-focused","ppw-collection-screen"
+ "ppw-editorial-ready","ppw-business-ratings-focused","ppw-business-approved","ppw-collection-screen"
 ];
 export function activateWorkspaceRoot(root:HTMLElement,mode:WorkspaceRootMode){
  root.classList.remove(...workspaceModes);

@@ -2,7 +2,11 @@
 
 PR #189 · branch `multiplayer-readiness/mpr7-art-business`. Git fetch and the PR head agreed at the commission checkpoint `802cabe7ea8274d9f373a794a57a12dbaff7c79c`. Released runtime `3c98a7c4b2e4d868f30e9e8724ab7c782bb413ab`.
 
-## Business Office overview approval
+## Approved Business designs
+
+[Integrated screens, assignment reconciliation and viewport captures](BUSINESS-DESIGNS.md). This presentation pass uses the same gameplay runtime and three-year comparison below.
+
+## Earlier Business Office overview approval
 
 The owner approved replacing the existing Management Hub Business overview, using its current route and approved Arena Pulse styling. The six original destinations remain in a three-column, two-row grid. The initial mockups below contain illustrative figures. The implemented overview uses the same signed Business read and featured-act control as the existing desks. The other Business screens retain their layouts while separate designs are prepared.
 

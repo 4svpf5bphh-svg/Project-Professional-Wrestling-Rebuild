@@ -1,3 +1,7 @@
+## 2026-12-10 — Seven approved Business screens
+
+Recovered the cross-workspace branch and confirmed PR #189 and hosted run 48557360782 at `73ddb422db55777e29c57e782f3f4f572d945129`. Compared the Business overview with the approved archive and applied all six desk layouts in the existing Business routes. Adapted illustrative investment and touring choices to the real Staff Office, Talent Development, Show Planner and market evidence. Removed Talent Manager's separate forecast disclosure, retained the signed forecast, spending guidance and recovery controls, and relaid out standing, commercial terms, event receipts and the featured-act editor. Tests exercise the existing commands through the new tabs, including the privacy fence, and retain signed captures at 320, 390, 430 and 1280px. [Design, scope reconciliation and verification](mpr7/BUSINESS-DESIGNS.md). No additional three-year replay is needed for this presentation change.
+
 ## 2026-12-10 — Reconcile featured-act costs in the year-one diagnostic
 The hosted gate on the approved overview reached the seed 7241 tier diagnostic after the other mandatory application checks. The old recurring-finance evidence calculation omitted the featured-act spend introduced in MPR7. The read-only reporter now reconciles that spend explicitly, validates the nested featured-act receipt and records campaign spend and net in the annual output. The same 52-week tier diagnostic passed locally. Application source, migration and prior matched matrix remain valid.
 
