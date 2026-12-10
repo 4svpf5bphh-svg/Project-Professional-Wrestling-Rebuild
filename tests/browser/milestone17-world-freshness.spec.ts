@@ -103,7 +103,7 @@ test("a signed rival sees World publication through warm routes and history",asy
    // Each navigation below runs in the same document, with no page reload.
    const documentOrigin=await rival.evaluate(()=>performance.timeOrigin);
    await rival.getByRole("navigation",{name:"Business desks"})
-    .getByRole("link",{name:/^Finances & Accounts/}).click();
+    .getByRole("link",{name:"Finances",exact:true}).click();
    await expect(rival.getByRole("heading",{name:"Finances",exact:true})).toBeVisible();
    const bank=rival.locator(".ppw-finance-bank");
    await expect.poll(async()=>({
@@ -125,7 +125,7 @@ test("a signed rival sees World publication through warm routes and history",asy
    await rival.goBack();
    await expect(bank).toContainText("Week 3");
    await rival.goBack();
-   await expect(rival.getByRole("heading",{name:"Business",exact:true})).toBeVisible();
+   await expect(rival.getByRole("heading",{name:"Business Office",exact:true})).toBeVisible();
    await rival.goBack();
    await expect(rival.locator(".ppw-directory-list .ppw-wrestler-card").first()).toBeVisible();
    await expect(expiring).toHaveCount(0);

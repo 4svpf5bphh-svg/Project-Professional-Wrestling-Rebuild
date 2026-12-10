@@ -2,9 +2,9 @@
 
 PR #189 · branch `multiplayer-readiness/mpr7-art-business`. Git fetch and the PR head agreed at the commission checkpoint `802cabe7ea8274d9f373a794a57a12dbaff7c79c`. Released runtime `3c98a7c4b2e4d868f30e9e8724ab7c782bb413ab`.
 
-## Business Office layout for owner approval
+## Business Office overview approval
 
-The proposal uses the existing Business route and links into the current desks. 320, 390, 430 and 1280px Chromium renders fit the viewport, and the campaign disclosure opened at each width. Business figures are illustrative.
+The owner approved replacing the existing Management Hub Business overview, using its current route and approved Arena Pulse styling. The six original destinations remain in a three-column, two-row grid. The initial mockups below contain illustrative figures. The implemented overview uses the same signed Business read and featured-act control as the existing desks. The other Business screens retain their layouts while separate designs are prepared.
 
 - [Standalone HTML](business-office-review.html)
 - [390px overview](business-office-390.webp)
@@ -41,7 +41,7 @@ Existing automatic retention preserved the original guarantee and per-appearance
 - Migration 0231 applied and replayed on two disposable PostgreSQL 16 databases. The focused 13-case run passed, along with the 22 existing commercial, booking, contract and manager checks and the production SQL 156-week targeted scenario. Release asset verification passed 41 media files, 12 broadcast introductions, 95 original Legends and the approved Heenan assets.
 - Signed Chromium passed with two accounts and 320, 390, 430 and 1280px layouts on the existing Financial Activity screen. The edit measured 8 statements, 382 SQL result bytes and 3 changed rows including the World revision and command receipt. Business reads took 4 statements, at most 3,389 SQL result bytes and 4,251 HTTP bytes in the signed fixture with zero writes. Zero external requests from the signed host. Local WebKit installation hit the Cloud domain restriction. The hosted job ran the signed test on WebKit at the same four widths, rehearsed the complete migrations and passed the approved broadcast film tests. [Hosted WebKit job](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/48549184305/job/149161572615).
 
-The significant overview layout is awaiting the owner's design decision. Financial Activity, Deals, Staff, Planner and Results use their existing layouts. The matched results are recorded below. Independent Colab review remains separate from this Cloud verification.
+Financial Activity, Deals, Staff, Planner and Results retain their layouts. The matched results are recorded below. Independent Colab review remains separate from this Cloud verification.
 
 
 ## Additional local verification
@@ -84,4 +84,14 @@ for ppw_seed in 7241 1301 3107; do
 done
 ```
 
-The wrapper reports the per-run local log path. Each log holds the full diagnostic payload. Use the verified artwork and mockups above for the outstanding overview decision.
+The wrapper reports the per-run local log path. Each log holds the full diagnostic payload. The subsequent approved overview revision changes presentation and its browser tests. The measured commercial simulation is identical to the recorded candidate runtime.
+
+
+## Approved overview implementation
+
+The existing Management Hub link opens `#/business`. The overview condenses cash, last settled net, commitments, broadcast and sponsor terms, merchandise, production and local-market signals. The six links resolve to Finances, Activity, Event Accounts, Commercials, Territories and Company Standing. The featured-act entry reuses the same command and permission checks as Financial Activity. A separate desktop browser context verifies the same actions without mobile emulation. The layout adapts figures to the width of the actual panel so currency stays on one line. The signed Chromium journey verified all six route targets, 44px touch targets, intact currency and the two-manager feature boundary. The signed World freshness check and 17 targeted browser regressions passed.
+
+- [Live signed 320px overview](approved-overview-320.webp)
+- [Live signed 390px overview](approved-overview-390.webp)
+- [Live signed 430px overview](approved-overview-430.webp)
+- [Live signed 1280px overview](approved-overview-1280.webp)

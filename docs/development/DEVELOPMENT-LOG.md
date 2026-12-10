@@ -1,3 +1,6 @@
+## 2026-12-10 — Approved Business overview integrated
+Implemented the owner's approved Management Hub replacement with the original route, six existing destinations, and a compact three-by-two grid in Arena Pulse. The overview uses private certified projections and the existing featured-act form. The other Business screen layouts stay in their existing design. Reused the commercial matrix and rehearsed migration because the approved overview changes presentation. See [signed evidence](mpr7/EVIDENCE.md).
+
 ## 2026-12-10 — MPR7 matched and signed verification
 The completed three-seed 156-week Cloud comparison preserves per-company annual P&L, quarterly contract/deal/venue cohorts and sampled workload. All 144 promotion-years reconcile, all 24 companies end healthy in each version, and the candidate changed aggregate year-three cash by −0.16%. Match and TV distributions are in the [evidence](mpr7/EVIDENCE.md). The local unit, PostgreSQL, signed Chromium and hosted WebKit checks passed. Reapplied 0231 to a populated exact-released disposable save and verified unchanged legacy financial rows. Added annual creative diagnostics for independent reproduction without rerunning the matrix. The existing-desk features are playable. Owner decision on the supplied overview layout remains open.
 

@@ -1,5 +1,8 @@
 # Current PPW development state — MPR7 active
 
+## 2026-12-10 — Owner-approved Business overview
+The approved design replaces the existing Management Hub Business overview at `#/business`. It keeps Finances, Activity, Event Accounts, Commercials, Territories and Company Standing in the requested 3×2 grid. It reuses the existing signed projection and mechanic controls. The other Business screens retain their layouts for separate owner-directed designs. The three-seed commercial matrix and migration rehearsal apply to the unchanged simulation. Signed overview captures and test results are in [MPR7 evidence](mpr7/EVIDENCE.md). Finish the final exact-head verification on PR #189 and hand the draft to independent review. Release and MPR8 remain separately authorised.
+
 ## 2026-12-10 — MPR7 matched verification checkpoint
 The commercial runtime at `956fa463c68e2e3d9ae8ff0b1b4247ddf6343af0` passed 1,527 local unit cases, 313 PostgreSQL cases, signed two-manager Chromium and hosted WebKit, approved media, and 468 candidate weeks matched against released MPR6. Populated migration rehearsal preserved the promotion and ledger digests. Every promotion-year reconciled, 24 promotions finished healthy in each version, and year-three combined cash was $500.643m released versus $499.831m candidate. [Evidence, raw data and reproduction commands](mpr7/EVIDENCE.md). The branch's new evidence/test checkpoint requires its own hosted status. The major Business Office overview awaits a decision on the supplied rendered HTML. Existing desks implement and expose the commercial features. Next: incorporate the owner's layout decision and finish its signed acceptance if required. No independent Colab rerun has been performed in this Cloud session.
 

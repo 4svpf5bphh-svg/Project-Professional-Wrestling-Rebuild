@@ -43,12 +43,57 @@ test("two signed managers see their own commercial decisions at phone and deskto
   try{
    await signIn(page,managerId);
    await signIn(rivalPage,rivalManagerId);
-   await page.goto(host.origin+"/#/commercials");
+   await page.getByRole("button",{name:"More",exact:true}).click();
+   await page.getByRole("link",{name:"Business overview",exact:true}).click();
+   await expect(page).toHaveURL(/#\/business$/);
+   await expect(page.getByRole("heading",{name:"Business Office",exact:true})).toBeVisible();
+   const desks=page.getByRole("navigation",{name:"Business desks"});
+   const routes=[
+    ["Finances","#/finances"],["Activity","#/business-activity"],["Event Accounts","#/business-events"],
+    ["Commercials","#/commercials"],["Territories","#/business-territories"],["Company Standing","#/business-standing"],
+   ];
+   await expect(desks.getByRole("link")).toHaveText(routes.map(([label])=>label!));
+   for(const [label,hash] of routes)
+    await expect(desks.getByRole("link",{name:label,exact:true})).toHaveAttribute("href",hash!);
+   const inspectOverview=async(p:Page,width:number)=>{
+    const nav=p.getByRole("navigation",{name:"Business desks"});
+    await expect(nav.getByRole("link")).toHaveCount(6);
+    const grid=await nav.getByRole("link").evaluateAll(links=>links.map(link=>{
+     const frame=link.getBoundingClientRect();
+     return {x:Math.round(frame.x),y:Math.round(frame.y),height:frame.height};
+    }));
+    expect(new Set(grid.map(cell=>cell.x)).size).toBe(3);
+    expect(new Set(grid.map(cell=>cell.y)).size).toBe(2);
+    expect(grid.every(cell=>cell.height>=44)).toBe(true);
+    const figures=await p.locator(".ppw-business-office-facts strong").evaluateAll(items=>items.map(item=>{
+     const range=document.createRange();
+     range.selectNodeContents(item);
+     const text=range.getBoundingClientRect(),cell=item.getBoundingClientRect();
+     return range.getClientRects().length===1&&text.right<=cell.right+1;
+    }));
+    expect(figures).toEqual([true,true,true,true]);
+    expect(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    if(artifacts){
+     await mkdir(artifacts,{recursive:true});
+     await p.screenshot({path:join(artifacts,"business-overview-"+width+".png"),animations:"disabled",fullPage:true});
+    }
+   };
+   for(const width of [320,390,430]){
+    await page.setViewportSize({width,height:844});
+    await inspectOverview(page,width);
+   }
+   const desktop=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1280,height:920}});
+   try{
+    const desktopPage=await desktop.newPage();
+    await signIn(desktopPage,managerId);
+    await desktopPage.goto(host.origin+"/#/business");
+    await inspectOverview(desktopPage,1280);
+   }finally{await desktop.close();}
+   await desks.getByRole("link",{name:"Commercials",exact:true}).click();
    await expect(page.getByText("Next review · Year 1, Week 13")).toBeVisible();
-   await page.goto(host.origin+"/#/business-activity");
+   await page.getByRole("button",{name:"← Business",exact:true}).click();
+   await expect(page.getByText("Network review · Year 1, Week 13")).toBeVisible();
    const choice=page.getByLabel("Recent certified sellers");
-   const activity=page.getByRole("heading",{name:"Financial Activity",exact:true});
-   await expect(activity).toBeVisible();
    await page.getByText("Feature an act",{exact:true}).click();
    await expect(choice).toBeVisible();
    await choice.selectOption("samoa-joe");
@@ -64,6 +109,8 @@ test("two signed managers see their own commercial decisions at phone and deskto
     data:{method:"business",worldId:world,promotionId},
    });
    expect(forbidden.ok()).toBe(false);
+   await desks.getByRole("link",{name:"Activity",exact:true}).click();
+   await expect(page.getByRole("heading",{name:"Financial Activity",exact:true})).toBeVisible();
    for(const width of [320,390,430,1280]){
     await page.setViewportSize({width,height:844});
     await page.reload();

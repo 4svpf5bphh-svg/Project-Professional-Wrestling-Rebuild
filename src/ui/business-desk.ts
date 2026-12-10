@@ -303,13 +303,47 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   pane=next;
   draw();
  }
+ function featuredActControl(business:BusinessView){
+  const feature=business.featuredAct;
+  if(!feature)return null;
+  const campaign=el("details","ppw-business-pulse") as HTMLDetailsElement;
+  campaign.open=Boolean(feature.commitment||featurePersonId||featureNotice||featureBusy);
+  campaign.append(el("summary","","Feature an act"));
+  if(feature.lastReceipt){
+   const {name,year,week,receipt}=feature.lastReceipt;
+   campaign.append(el("p","ppw-business-muted",(name??"Featured act")+" · Y"+year+" W"+week+" · "+
+    (receipt.status==="UNAVAILABLE"?"Act unavailable · ":"")+money(receipt.net)+" net after outreach and fulfilment"));
+  }
+  if(feature.commitment)campaign.append(el("p","","This week · "+feature.commitment.name+" · "+money(feature.commitment.cost)));
+  if(business.phase==="OPEN"&&port.setFeaturedAct&&feature.options.length){
+   const label=el("label","ppw-business-muted","Recent certified sellers");
+   const select=el("select","ppw-business-action") as HTMLSelectElement;
+   select.append(new Option("Choose a wrestler",""));
+   for(const item of feature.options)
+    select.append(new Option(item.name+" · "+money(item.cost),item.personId));
+   select.value=featurePersonId??feature.commitment?.personId??"";
+   select.disabled=featureBusy;
+   label.append(select);
+   campaign.append(el("p","ppw-business-muted","One week of remote promotion. The cost is charged at settlement. An unavailable act brings in no extra sales."),label);
+   const controls=el("div","ppw-business-actions");
+   const save=button("Review commitment",()=>void saveFeaturedAct(select.value),featureBusy||!select.value);
+   select.onchange=()=>{featurePersonId=select.value||null;save.disabled=!select.value;};
+   controls.append(save);
+   if(feature.commitment)controls.append(button("Remove commitment",()=>void saveFeaturedAct(null),featureBusy));
+   campaign.append(controls);
+  }else if(business.phase==="OPEN"&&port.setFeaturedAct&&feature.commitment){
+   campaign.append(button("Remove commitment",()=>void saveFeaturedAct(null),featureBusy));
+  }
+  if(featureNotice){const message=el("p","ppw-business-muted",featureNotice);message.setAttribute("role","status");campaign.append(message);}
+  return campaign;
+ }
  function draw(){
   activateWorkspaceRoot(root,"ppw-business");root.replaceChildren();
   const ratingsFocused=pane==="RATINGS";
   root.classList.toggle("ppw-business-ratings-focused",ratingsFocused);
   const head=el("header","ppw-business-head");
   head.append(el("span","ppw-business-kicker",(view?.name??"PPW").toUpperCase()+" / COMMERCIAL DEPARTMENT"),
-   el("h1","",pane==="OVERVIEW"?"Business":
+   el("h1","",pane==="OVERVIEW"?"Business Office":
     ({FINANCES:"Finances",COMMERCIAL:"Commercials",RATINGS:"Ratings War",
       STANDING:"Company Standing",ACTIVITY:"Financial Activity",
       EVENTS:"Event Accounts",TERRITORIES:"Territories"} as const)[pane]),
@@ -331,7 +365,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    root.append(returnNav);
   }else{
    root.append(head);
-   if(pane==="FINANCES"||pane==="OVERVIEW")appendRightHand(root,view?.rightHand,"Finance advice");
+   if(pane==="FINANCES")appendRightHand(root,view?.rightHand,"Finance advice");
    if(pane!=="OVERVIEW"){
     const nav=el("nav","ppw-business-workspaces");
     nav.setAttribute("aria-label","Business workspaces");
@@ -373,32 +407,31 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    return;
   }
   if(pane==="OVERVIEW"){
-   const company=el("section","ppw-business-company");
+   const company=el("section","ppw-business-company ppw-business-office-balance");
    company.append(el("h2","","Operating position"),
     el("p","ppw-business-muted",[view.tier,view.financialDistress].filter(Boolean)
      .map(value=>value!.charAt(0)+value!.slice(1).toLowerCase()).join(" · ")));
-   const facts=el("div","ppw-business-company-facts");
-   for(const [label,value] of [
-    ["CASH IN THE BANK",money(view.cash)],["LAST SETTLED WEEK",view.lastWeeklyNet===null?"—":money(view.lastWeeklyNet)],
-    ["RECURRING MARGIN",view.recurringMargin===null?"—":money(view.recurringMargin)],
-    ["OUTSTANDING DEBT",money(view.debt)]
+   const facts=el("div","ppw-business-company-facts ppw-business-office-facts");
+   for(const [label,value,net] of [
+    ["Cash in the bank",view.cash,false],["Last settled week",view.lastWeeklyNet,true],
+    ["Recurring margin",view.recurringMargin,true],
+    ["Roster and staff / week",view.weeklyGuarantees+view.weeklyStaffPayroll,false],
    ] as const){
     const cell=el("div","ppw-business-company-fact");
-    cell.append(el("small","",label),el("strong","",value));
+    cell.append(el("small","",label),el("strong",net&&value!=null?tone(value):"",value==null?"—":money(value)));
     facts.append(cell);
    }
    company.append(facts);
-   const desks=el("nav","ppw-business-desk-links");
+   if(view.debt>0)company.append(el("p","ppw-business-muted","Outstanding debt · "+money(view.debt)));
+
+   const desks=el("nav","ppw-business-desk-links ppw-business-office-nav");
    desks.setAttribute("aria-label","Business desks");
-   for(const [destination,label,description] of [
-    ["FINANCES","Finances & Accounts","Cash, commitments, activity and certified event accounts"],
-    ["COMMERCIAL","Deals & Markets","Networks, sponsors and local audiences"],
-    ["ACTIVITY","Financial Activity","Cash movements, merchandise and featured acts"],
-    ["STANDING","Standing & Board","Annual review, board mandates and sporting goals"]
+   for(const [destination,label] of [
+    ["FINANCES","Finances"],["ACTIVITY","Activity"],["EVENTS","Event Accounts"],
+    ["COMMERCIAL","Commercials"],["TERRITORIES","Territories"],["STANDING","Company Standing"],
    ] as const){
-    const link=el("a","ppw-business-desk-link") as HTMLAnchorElement;
+    const link=el("a","ppw-business-desk-link",label) as HTMLAnchorElement;
     link.href="#/"+businessRoutes[destination];
-    link.append(el("strong","",label),el("small","",description));
     link.onclick=event=>{
      if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
      event.preventDefault();
@@ -406,7 +439,75 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     };
     desks.append(link);
    }
-   root.append(company,desks);return;
+   root.append(company,desks);
+
+   const signals=el("div","ppw-business-office-signals");
+   const card=(title:string)=>{
+    const node=el("section","ppw-business-panel");
+    node.append(el("h2","",title));signals.append(node);
+    return node;
+   };
+   const detail=(node:HTMLElement,text:string)=>node.append(el("p","ppw-business-muted",text));
+   const broadcast=card("Broadcast & sponsors");
+   const network=view.commercialAgreements?.find(deal=>deal.kind==="BROADCAST");
+   const sponsor=view.commercialAgreements?.find(deal=>deal.kind==="SPONSOR");
+   if(network){
+    const stage=network.mandateProgress?.stage;
+    const warning=stage==="WARNING"?"Mandate warning":stage==="PROBATION"?"Network probation":
+     stage==="NOTICE"?"Contract notice":"";
+    detail(broadcast,[commercialCompanyName(network.offerCode),warning].filter(Boolean).join(" · "));
+    if(network.upcomingReview){
+     const {week,required,remaining,completed,minimumEpisodes}=network.upcomingReview;
+     const due=dateAt(week);
+     detail(broadcast,"Network review · Year "+due.year+", Week "+due.week);
+     if(completed+remaining<minimumEpisodes)
+      detail(broadcast,"Too few episodes are scheduled for this window to change the agreement.");
+     else if(remaining&&required<=remaining)
+      detail(broadcast,required+" of "+remaining+" remaining episodes need to meet the rating target.");
+     else if(required>remaining)
+      detail(broadcast,"The remaining episodes cannot bring this window up to target.");
+    }
+   }else detail(broadcast,"No signed broadcaster");
+   if(sponsor)detail(broadcast,commercialCompanyName(sponsor.offerCode)+
+    (sponsor.lastBonus!=null?" · "+money(sponsor.lastBonus)+" earned last week":" · Sponsor"));
+   const latestTv=view.shows?.find(show=>show.audience?.format==="TV"&&show.audience.householdRating!==null);
+   const latestPpv=view.shows?.find(show=>show.audience?.format==="PPV"&&show.audience.ppvBuys!==null);
+   if(latestTv?.audience?.householdRating!=null)
+    detail(broadcast,"Latest TV rating · "+formatTvRating(latestTv.audience.householdRating));
+   if(latestPpv?.audience?.ppvBuys!=null)
+    detail(broadcast,"Latest PPV · "+latestPpv.audience.ppvBuys.toLocaleString("en-GB")+" buys");
+
+   const retail=card("Merchandise");
+   if(view.merchandise){
+    const net=el("p","");
+    net.append(el("strong",tone(view.merchandise.net),money(view.merchandise.net)),
+     document.createTextNode(" net over four weeks"));
+    retail.append(net);
+    const leaders=view.merchandise.sellers.slice(0,2).map(seller=>seller.name);
+    if(leaders.length)detail(retail,"Leading sellers · "+leaders.join(", "));
+   }else detail(retail,"No recorded merchandise sales in the last four weeks.");
+   const campaign=featuredActControl(view);
+   if(campaign)retail.append(campaign);
+
+   const production=card("Production & staffing");
+   const productionCost=view.rollingFourWeeks?.byCategory.find(line=>line.category==="PRODUCTION_COST");
+   if(productionCost)detail(production,"Production over four weeks · "+money(-productionCost.amount));
+   detail(production,"Staff wages · "+money(view.weeklyStaffPayroll)+" / week");
+   if(port.openStaff)production.append(button("Staff Office",()=>port.openStaff?.()));
+
+   const territory=card("Territories");
+   const home=view.territories?.find(market=>market.isHome);
+   const strongest=view.territories?.filter(market=>!market.isHome)
+    .reduce<(typeof view.territories)[number]|null>((best,market)=>
+     best===null||market.liveStrength>best.liveStrength?market:best,null);
+   if(home)detail(territory,home.name+" · Home market · "+Math.round(home.liveStrength)+" live strength");
+   if(strongest)detail(territory,strongest.name+" · Strongest away market · "+Math.round(strongest.liveStrength)+" live strength");
+   if(!home&&!strongest)detail(territory,"No recorded territory figures yet.");
+   const planner=el("a","ppw-business-action","Compare venues") as HTMLAnchorElement;
+   planner.href="#/planner";territory.append(planner);
+   root.append(signals);
+   appendRightHand(root,view.rightHand,"Finance advice");
+   return;
   }
   if(pane==="FINANCES"){
    const weeklyIncome=view.weeklyMediaIncome!=null&&view.weeklySponsorIncome!=null?
@@ -1029,39 +1130,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
       line.append(el("span","",seller.name),el("strong","",money(seller.amount)));retail.append(line);
      }
     }
-    const feature=view.featuredAct;
-    if(feature){
-     const campaign=el("details","ppw-business-pulse") as HTMLDetailsElement;
-     campaign.open=Boolean(feature.commitment||featurePersonId||featureNotice||featureBusy);
-     campaign.append(el("summary","","Feature an act"));
-     if(feature.lastReceipt){
-      const {name,year,week,receipt}=feature.lastReceipt;
-      campaign.append(el("p","ppw-business-muted",(name??"Featured act")+" · Y"+year+" W"+week+" · "+
-       (receipt.status==="UNAVAILABLE"?"Act unavailable · ":"")+money(receipt.net)+" net after outreach and fulfilment"));
-     }
-     if(feature.commitment)campaign.append(el("p","","This week · "+feature.commitment.name+" · "+money(feature.commitment.cost)));
-     if(view.phase==="OPEN"&&port.setFeaturedAct&&feature.options.length){
-      const label=el("label","ppw-business-muted","Recent certified sellers");
-      const select=el("select","ppw-business-action") as HTMLSelectElement;
-      select.append(new Option("Choose a wrestler",""));
-      for(const item of feature.options)
-       select.append(new Option(item.name+" · "+money(item.cost),item.personId));
-      select.value=featurePersonId??feature.commitment?.personId??"";
-      select.disabled=featureBusy;
-      label.append(select);
-      campaign.append(el("p","ppw-business-muted","One week of remote promotion. The cost is charged at settlement. An unavailable act brings in no extra sales."),label);
-      const controls=el("div","ppw-business-actions");
-      const save=button("Review commitment",()=>void saveFeaturedAct(select.value),featureBusy||!select.value);
-      select.onchange=()=>{featurePersonId=select.value||null;save.disabled=!select.value;};
-      controls.append(save);
-      if(feature.commitment)controls.append(button("Remove commitment",()=>void saveFeaturedAct(null),featureBusy));
-      campaign.append(controls);
-     }else if(view.phase==="OPEN"&&port.setFeaturedAct&&feature.commitment){
-      campaign.append(button("Remove commitment",()=>void saveFeaturedAct(null),featureBusy));
-     }
-     if(featureNotice){const message=el("p","ppw-business-muted",featureNotice);message.setAttribute("role","status");campaign.append(message);}
-     retail.append(campaign);
-    }
+    const campaign=featuredActControl(view);
+    if(campaign)retail.append(campaign);
     section.append(retail);
    }
    const labels:Record<string,string>={

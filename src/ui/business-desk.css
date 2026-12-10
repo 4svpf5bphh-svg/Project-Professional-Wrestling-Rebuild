@@ -675,3 +675,32 @@ html[data-ppw-screen=ratings-war] #game .ppw-ratings-war-return{display:none}
 .ppw-sporting-goal-controls label{display:grid;gap:5px;font-size:13px}
 .ppw-sporting-goal-controls :is(input,select){width:100%;min-height:44px}
 .ppw-house-style-total{padding:8px 0;margin:4px 0;color:#ffe1a1;font-weight:800;font-variant-numeric:tabular-nums}
+
+.ppw-business-office-nav{
+ grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-block:10px
+}
+.ppw-business-office-nav .ppw-business-desk-link{
+ min-height:48px;min-width:0;padding:6px 3px;text-align:center;
+ font-size:clamp(11px,3.3vw,14px);font-weight:780;line-height:1.2;
+}
+.ppw-business-office-nav .ppw-business-desk-link:focus-visible{
+ outline:2px solid #80daf4;outline-offset:2px;
+}
+.ppw-business-office-balance{container-type:inline-size}
+.ppw-business-office-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ppw-business-office-facts .ppw-business-company-fact strong{
+ white-space:nowrap;font-variant-numeric:tabular-nums;font-size:clamp(13px,3.5vw,19px);
+}
+.ppw-business-office-facts .ppw-positive{color:#98ecd1}
+.ppw-business-office-facts .ppw-negative{color:#ffc5a4}
+.ppw-business-office-signals{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+#game .ppw-business-office-signals > .ppw-business-panel{min-width:0;margin:0}
+#game .ppw-business .ppw-business-office-signals > .ppw-business-panel + .ppw-business-panel{margin-top:0!important}
+.ppw-business-office-signals a.ppw-business-action{display:inline-grid;align-items:center;text-decoration:none}
+.ppw-business-office-signals .ppw-business-panel p{margin:6px 0 8px}
+@media(min-width:670px){
+ .ppw-business-office-signals{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (min-width:590px){
+ .ppw-business-office-facts{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
