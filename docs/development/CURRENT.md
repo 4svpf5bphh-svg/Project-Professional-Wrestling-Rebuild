@@ -1,3 +1,8 @@
+# Current PPW development state — MPR7 active
+
+## 2026-12-10 — Owner commissions MPR7
+Owner confirms previous raw three-year Colab archive unavailable and authorises proceeding. PR #189 on `multiplayer-readiness/mpr7-art-business` is the active implementation branch, released base 3c98a7c4. Follow MPR7-ART-BUSINESS.md and MPR7-ADVISORY-INVESTIGATION.md. Existing seed 7241 first-year P&L is available; reconstruct only missing causal evidence using focused disposable tests and bounded rollover replay; do not stall for archived files or repeat full matrix before implementation. Deliver one integrated commercial/creative/investment candidate, preserve current game and financial/AI/Neon guardrails. MPR8 remains provisional, no live operations or release authorised. Next concrete action: inspect existing finance/contract/venue/PPV/merch/manager and investment flows and add diagnostic comparisons before tuning. No gameplay changes made in this commissioning commit.
+
 # Current PPW development state — MPR7 preparation
 
 ## 2026-12-10 — MPR6 release and consolidated advisory investigation

@@ -16,8 +16,8 @@ Shared fictional character voice, reliable Terra/Groq/Gemini editorial routing a
 See MPR5C-RIGHT-HAND.md. A: immediately repair strong-model editorial over-rejection and thin public media after actual W43 incident, preserve valid copy and useful diagnostics; independent release review. B/C: selectable Brick/Syble right-hand character, bounded private weekly advice, consolidate automatic staff opinions while retaining optional weekly Staff Meeting; meaningful staffing capacity using existing mechanics and owner-reviewed tier thresholds. Integrated B/C candidate after A review. No extra live calls or budget/production changes without explicit permission.
 ## MPR6 — Intelligent Rival Bookers & The Promoters' War (released; PR #188)
 See MPR6-INTELLIGENT-RIVALS.md for integrated scope and independent matched Colab verification. No ratings/economy rebalance; genuine promoter dialogue and player-controlled public exchanges are approved within existing AI budgets and bounded shared dispatch. No live provider activation or budget increases.
-## Proposed MPR7 — The Art & Business of Wrestling (investigation and planning only)
-See MPR7-ADVISORY-INVESTIGATION.md and MPR7-ART-BUSINESS.md. Evidence-led commercial/creative coupling, no duplicate systems, no arbitrary economic or rating targets. Implementation requires explicit commission.
+## MPR7 — The Art & Business of Wrestling (active; PR #189)
+See MPR7-ADVISORY-INVESTIGATION.md and MPR7-ART-BUSINESS.md. Evidence-led commercial/creative coupling, no duplicate systems, no arbitrary economic or rating targets. Owner commissioned on 10 December 2026; use targeted disposable diagnostics for missing archive and complete integrated candidate.
 ## Proposed MPR8 — The Competitive Living World (not commissioned)
 See MPR8-COMPETITIVE-LIVING-WORLD.md; revise after MPR7, authentic counterplay, relationships, AI strategies, weekly efficiency and measured bottlenecks.
 ## Subsequent final acceptance and fresh World preparation (not authorised)
@@ -26,4 +26,4 @@ Complete all prior checklists. One coordinated integration gate on final exact h
 One writer. Use CODEX-START.md. At every complete checkpoint push code, tests, updated CURRENT.md, active checklist, DEVELOPMENT-LOG.md and relevant calibration evidence. Record branch, exact remote SHA, completed/remaining items, actual commands/results/skips, known defects, decisions, asset locations and next concrete action. Before usage switch verify local HEAD equals remote HEAD, leave worktree clean or explicitly document unsaved work; resume from remote not prior chat. Do not stop after routine failures or small commits; deliver end-to-end MPR assignment. Do not silently scope down approved items.
 
 
-MPR6 released. MPR7 investigation and proposed assignments prepared; implementation, MPR8 and final acceptance/fresh World preparation require separate owner direction.
+MPR6 released. MPR7 is the sole active assignment. MPR8, release and final acceptance/fresh World preparation require separate owner direction.
