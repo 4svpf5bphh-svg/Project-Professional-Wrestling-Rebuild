@@ -81,6 +81,16 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   process.stderr.write("[three-year world] "+JSON.stringify({
    event,elapsedSeconds:Math.round((Date.now()-started)/1000),...detail
   })+"\n");
+ const mutations=async()=>withWorldTransaction(db.pool,async tx=>{
+  await tx.query("SELECT pg_stat_force_next_flush()",[]);
+  await tx.query("SELECT pg_stat_clear_snapshot()",[]);
+  const [stats]=await tx.query<{inserted:number;updated:number;deleted:number}>(`
+   SELECT coalesce(sum(n_tup_ins),0)::int AS inserted,
+    coalesce(sum(n_tup_upd),0)::int AS updated,coalesce(sum(n_tup_del),0)::int AS deleted
+   FROM pg_stat_user_tables`,[]);
+  return stats!;
+ });
+ const initialCpu=process.cpuUsage();
  const snapshots:Array<{week:number;shows:number;completed:number;
   certified:number;matches:number;cash:string;weeklyLedger:number}>=[];
  try{
@@ -148,6 +158,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   if(foundations)console.log("Foundations inputs",JSON.stringify(captureFoundationsInputs(fixture)));
   if(mpr7)console.log("MPR7 quarter",JSON.stringify(await captureMpr7Quarter(db.pool,fixture,0)));
   await recordOverness?.(0);
+  const initialMutations=mpr7?await mutations():null;
   for(let week=1;week<=weeks;week++){
    const calendarYear=Math.floor((week-1+calendarOffset)/52)+1;
    const calendarWeek=(week-1+calendarOffset)%52+1;
@@ -304,7 +315,14 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    if(ratingsInjury)console.log("Ratings and injury season",JSON.stringify(
     await captureRatingsInjurySeason(db.pool,world)));
   }
-  if(mpr7)assert.equal(blockedFetch.mock.callCount(),0,"No provider requests during commercial replay");
+  if(mpr7){
+   assert.equal(blockedFetch.mock.callCount(),0,"No provider requests during commercial replay");
+   console.log("MPR7 booking",JSON.stringify(await captureMpr6BookingEvidence(db.pool,world)));
+   const final=await mutations();
+   console.log("MPR7 workload",JSON.stringify({seed,weeks,providerRequests:blockedFetch.mock.callCount(),
+    cpu:process.cpuUsage(initialCpu),mutations:{inserted:final.inserted-initialMutations!.inserted,
+     updated:final.updated-initialMutations!.updated,deleted:final.deleted-initialMutations!.deleted}}));
+  }
   if(process.env.PPW_BALANCE_MPR1==="1"){
    console.log("MPR1 season",JSON.stringify(await captureMpr1Season(db.pool,world)));
    if(original)console.log("Ratings and injury season",JSON.stringify(

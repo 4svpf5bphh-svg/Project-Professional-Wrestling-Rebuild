@@ -991,14 +991,18 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
   fact("TICKET GATE",usd(show.economics.gateRevenue),"Recorded ticket receipts");
   if(show.economics.ppvRevenue!==undefined)
    fact("PPV DISTRIBUTION",usd(show.economics.ppvRevenue),"Net proceeds from certified buys");
+  if(show.economics.merchandiseGross!==undefined)
+   fact("MERCHANDISE SALES",usd(show.economics.merchandiseGross),
+    usd(show.economics.merchandiseCost??"0")+" fulfilment");
   fact("EVENT COST",usd(show.economics.totalCost),
-   "Includes venue, production, travel and appearance fees");
+   "Includes "+usd(show.economics.productionCost)+" production, plus venue, travel and talent"+
+    (show.economics.merchandiseGross!==undefined?" and merchandise fulfilment":""));
   fact("EVENT PROFIT / LOSS",
    (BigInt(show.economics.netResult)<0n?"−$":"$")+
     number(BigInt(show.economics.netResult)<0n?
      (-BigInt(show.economics.netResult)).toString():show.economics.netResult),
-   show.economics.ppvRevenue===undefined?"Ticket gate less venue, production, travel and appearance fees":
-    "Ticket gate and PPV proceeds less event costs");
+   "Ticket gate"+(show.economics.ppvRevenue!==undefined?" and PPV proceeds":"")+
+    (show.economics.merchandiseGross!==undefined?" plus merchandise sales":"")+" less event costs");
  }
  overview.append(scoreWrap,pulseRow,facts);
  const delivery=show.economics?.programmeDelivery;

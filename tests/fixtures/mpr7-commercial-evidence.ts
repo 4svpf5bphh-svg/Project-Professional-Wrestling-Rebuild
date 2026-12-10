@@ -27,6 +27,8 @@ export async function captureMpr7Quarter(pool:TransactionPool,fixture:OriginalGe
      'production',sum((payload->>'productionCost')::bigint)::text,
      'merchGross',sum((payload->>'merchandiseGross')::bigint)::text,
      'merchCost',sum((payload->>'merchandiseCost')::bigint)::text,
+     'featuredCost',sum((payload->'featuredAct'->>'cost')::bigint)::text,
+     'featuredNet',sum((payload->'featuredAct'->>'net')::bigint)::text,
      'media',sum((payload->>'mediaIncome')::bigint)::text,
      'sponsor',sum((payload->>'sponsorIncome')::bigint)::text,
      'staff',sum((payload->>'staffCost')::bigint)::text,
@@ -47,7 +49,8 @@ export async function captureMpr7Quarter(pool:TransactionPool,fixture:OriginalGe
   const contracts=await tx.query(`
    SELECT c.promotion_id,c.contract_id,c.person_id,c.status,c.family,c.weekly_guarantee::text,
     c.appearance_fee::text,c.start_week_index,c.expires_week_index,
-    p.recognition,p.popularity,p.in_ring_quality,p.career_stage
+    c.date_entitlement,c.remaining_dates,
+    p.recognition,p.popularity,p.in_ring_quality,p.match_craft,p.presentation,p.career_stage
    FROM ppw_contracts c JOIN ppw_people p USING(world_id,person_id)
    WHERE c.world_id=$1 AND (c.status='SIGNED' OR c.expires_week_index BETWEEN $2 AND $3)
    ORDER BY c.promotion_id,c.person_id,c.start_week_index,c.contract_id`,[world,quarterStart,through]);

@@ -25,6 +25,7 @@ import {trainerFatigueBonus} from "../domain/staff-training.js";
 import {trainerDojoProgressionMultiplier} from "../domain/staff-coverage.js";
 import {inspectWeekConflicts} from "./week-conflicts.js";
 import {settleWeeklyPromotionHealth} from "./weekly-finance-health.js";
+import {prepareAiFeaturedActs} from "./featured-acts.js";
 import {settleRecurringWorldFinances} from "./weekly-recurring-finances.js";
 import {queueAiMarketBids} from "./ai-market-bids.js";
 import {expireAndRetainAiContracts} from "./ai-contract-continuity.js";
@@ -266,6 +267,7 @@ export async function advanceResolvedWorldWeek(pool:TransactionPool,input:Advanc
       await settleBackstageCurveballs(tx,input.worldId,year,week);
       await settleCommercialWorldWeek(tx,input.worldId,year,week);
       await settleWeeklyPromotionHealth(tx,input.worldId,year,week);
+      await prepareAiFeaturedActs(tx,input.worldId,weekIndex+1);
       // Staff morale responds once to the current week's audited finances.
       // Staff cannot independently alter player creative decisions or resign.
       await tx.query(`

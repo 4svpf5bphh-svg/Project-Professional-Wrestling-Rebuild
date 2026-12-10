@@ -1088,6 +1088,8 @@ jobs:
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0229_right_hand.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0230_promoter_dialogue.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0230_promoter_dialogue.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0231_featured_act_commitments.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0231_featured_act_commitments.sql
       - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
         env:
           PGPASSWORD: ppw_test
@@ -1100,6 +1102,7 @@ jobs:
           # The hosted adapter caches its World identity for the worker's
           # lifetime. Give each signed fixture a fresh process.
           node scripts/ppw.mjs playtest milestone9-business.spec.ts
+          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/mpr7-chromium" node scripts/ppw.mjs playtest milestone17-mpr7-business.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-dynasty" node scripts/ppw.mjs playtest milestone17-dynasty.spec.ts
           PPW_M8_BROWSER_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-decisions" node scripts/ppw.mjs playtest milestone8-authenticated.spec.ts
           PPW_M8_EXISTING_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-cosmetics" node scripts/ppw.mjs playtest milestone8-visual.spec.ts
@@ -1254,7 +1257,21 @@ jobs:
   broadcast-webkit:
     name: Approved broadcast films on WebKit
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ppw_test
+          POSTGRES_PASSWORD: ppw_test
+          POSTGRES_DB: ppw_m8_webkit
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ppw_test -d ppw_m8_webkit"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -1269,6 +1286,21 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps webkit
       - run: npx playwright test --config playwright.mpr4-webkit.config.ts --reporter=line,github
+      - name: Rehearse migrations for the signed WebKit host
+        env:
+          PGPASSWORD: ppw_test
+        run: |
+          for migration in db/migrations/[0-9]*.sql; do
+            psql -h 127.0.0.1 -U ppw_test -d ppw_m8_webkit -v ON_ERROR_STOP=1 -X -q -f "$migration"
+          done
+      - name: Build the signed WebKit application
+        run: npm run web:build
+      - name: Play the signed Business Office on WebKit
+        env:
+          PPW_M8_DATABASE_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_webkit
+          PPW_M8_BROWSER: webkit
+          PPW_M8_REDUCED_MOTION: '1'
+        run: PPW_M8_EVIDENCE=test-results/mpr7-business node scripts/ppw.mjs playtest milestone17-mpr7-business.spec.ts
       - name: Retain WebKit broadcast frames
         if: always()
         uses: actions/upload-artifact@v4

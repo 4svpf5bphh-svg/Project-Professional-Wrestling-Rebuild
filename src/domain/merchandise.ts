@@ -12,6 +12,16 @@ export function merchandiseAppeal(p:MerchandisePerformer):number{
   clamp(p.recentFollowing,-3,3)*2+clamp(p.spotlight??0,0,1)*8,0,100);
 }
 
+/** A useful shared scene can spotlight the actual client. Its smaller credit
+ * uses the same bounded slot already used for top matches and special moments. */
+export function sceneMerchandiseSpotlight(input:{
+ delivered:boolean;crowd:number;specialMoment:boolean;clientSupport?:number;
+}){
+ if(!input.delivered)return 0;
+ if(input.specialMoment&&input.crowd>=74)return .7;
+ return clamp((input.clientSupport??0)/15,0,.35);
+}
+
 /** Live exposure is paid attendance. Remote exposure is a discounted estimate
  * of previously reached fans and never creates fictitious ticket sales. */
 export function merchandiseSale(exposure:number,reach:number,people:readonly MerchandisePerformer[],

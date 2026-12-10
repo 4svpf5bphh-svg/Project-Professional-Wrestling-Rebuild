@@ -1,3 +1,6 @@
+## 2026-12-10 — MPR7 commercial decisions checkpoint
+Reconciled the 65-week rollout against recovered year one. No general renewal payroll cliff or venue pricing exploit established. Reused network mandates, sponsor triggers, programme audience effects and existing producer and venue models. Added 0231, a one-week privately editable featured-act commitment, the bounded AI decision and recurring receipt, and certified manager spotlight for the actual client. Existing Commercials, Financial Activity, Staff and Ringside gained actionable details. Local PostgreSQL, approved media and signed Chromium passed. The marked layout proposal still needs approval. Paired commercial matrices and exact-head CI are pending. See [MPR7 evidence](mpr7/EVIDENCE.md).
+
 ## 2026-12-10 — MPR7 rollover instrumentation and Business Office design review
 Verified exact remote commission branch and PR head. Extended the certified tier fixture with offline quarterly P&L receipts, deal terms, contract cohorts and venue evidence. Rehearsed released migrations through 0230 on local PostgreSQL 16. Started the seed 7241 65-week baseline. Rendered the standalone Business Office proposal at 320, 390, 430 and 1280px, checked horizontal fit and expandable campaign details, and preserved representative captures. No runtime change in this checkpoint.
 

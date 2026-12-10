@@ -1,3 +1,4 @@
+import {producerSavingRate} from "../domain/staff-production.js";
 import {appendRightHand} from "./right-hand.js";
 /** Staff Office — mobile-first private promotion dashboard.
  * No extra bottom navigation. Only the controlling player can sign staff.
@@ -365,6 +366,18 @@ export function mountStaffDesk(root:HTMLElement,port:StaffPort,initialPane:Staff
    if(former)identity.append(el("small","",
     "PREVIOUSLY: "+former.promotionName+" · staff career record"));
    const amount=salaryInput(candidate.staffId,candidate.weeklySalary);
+   if(candidate.role==="PRODUCTION"){
+    const rate=producerSavingRate(candidate.craft);
+    const comparison=el("small","");
+    const updateComparison=()=>{
+     const salary=Number(amount.value);
+     comparison.textContent=rate>0&&Number.isFinite(salary)&&salary>0?
+      (rate*100).toFixed(1)+"% production savings · salary breaks even at about "+
+      money(Math.ceil(salary/rate))+" in weekly production costs":
+      "No direct production savings at this craft rating.";
+    };
+    updateComparison();amount.addEventListener("input",updateComparison);identity.append(comparison);
+   }
    const controls=el("div","ppw-staff-market-actions");
    controls.append(amount,button("Offer contract",
     ()=>void act("HIRE",candidate.staffId,Number(amount.value)),

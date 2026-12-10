@@ -1,5 +1,8 @@
 # Current PPW development state — MPR7 active
 
+## 2026-12-10 — MPR7 certified commercial decisions
+Baseline seed 7241 certified 65 weeks and all promotion-quarter cash reconciled. Current evidence did not establish a general wage cliff, venue exploit or need for a new PPV or network formula. Featured acts now use editable owner-fenced spending, the same deterministic AI pathway, one recurring receipt, actual managed-scene spotlight and private reporting. Deals exposes real review dates and bonus terms. Existing Staff and Territory routes surface cost trade-offs. Local commercial, release asset and signed 320/390/430/1280 Chromium checks passed. [Evidence and owner layout decision](mpr7/EVIDENCE.md). Next: complete the running three-seed released-versus-candidate matrix, exact-head CI and signed WebKit. Apply the significant Office overview only after owner approval of the supplied rendered layout.
+
 ## 2026-12-10 — MPR7 baseline and layout review
 Fetched PR #189 and its branch at commission checkpoint 802cabe7ea8274d9f373a794a57a12dbaff7c79c. The released runtime is unchanged in this checkpoint. PostgreSQL 16 migrations were replayed from 0001 through 0230 on an empty disposable database. The seed 7241 rollover replay uses the new quarterly reporter through Y2 W13. The HTML Business Office proposal and Chromium captures are in [MPR7 evidence](mpr7/EVIDENCE.md) for owner approval. Next: verify first rollover cash/contract cohorts and focused counterfactuals, then implement commercial commands and receipts independently of the layout decision.
 

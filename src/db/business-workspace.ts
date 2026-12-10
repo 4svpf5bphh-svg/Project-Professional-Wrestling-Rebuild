@@ -8,8 +8,10 @@ import {effectiveHouseStyle,HOUSE_STYLE_WEEKS,type HouseStyleTransition,type Phi
 import {sharedShowShareSql,sharedShowAmountsSql} from "./shared-show-finance.js";
 import type {SportingGoalKind} from "./promotion-sporting-goals.js";
 import {sharedManagerMarketSql} from "./sealed-staff-market.js";
-import {probationPay,type BroadcasterMandate} from "../domain/broadcaster-mandates.js";
+import {probationPay,upcomingBroadcasterMandate,type BroadcasterMandate} from "../domain/broadcaster-mandates.js";
 import type {CommercialMarketReceipt} from "./sealed-commercial-market.js";
+import {featuredActCost,type FeaturedActOption,type deliverFeaturedAct} from "../domain/featured-act.js";
+import {featuredActOptions,featuredCandidatesSql} from "./featured-acts.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 /** Private promotion business desk. Original resolved finances only: current
  * canonical balances, paid commitments, settled show receipts and local market
@@ -54,11 +56,14 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    finance_event_count:number;finance_categories:FinanceLine[];
    finance_recent:FinanceEntry[];
    last_remote_merchandise:string|null;merchandise_sellers:{personId:string;name:string;amount:number}[];
+   feature_options:{personId:string;name:string;exposure:number}[]|null;
+   featured_commitment:Omit<FeaturedActOption,"cost">|null;
+   latest_featured_act:{year:number;week:number;name:string|null;receipt:ReturnType<typeof deliverFeaturedAct>["receipt"]}|null;
    commercial_deals:{dealId:string;kind:"BROADCAST"|"SPONSOR";offerCode:string;
     weeklyIncome:number;baselineIncome:number;reachIncrease:number;agreedReach:number|null;
     startWeekIndex:number;endWeekIndex:number;source:"HUMAN"|"AI";
     airingDay:number|null;airingHour:number|null;
-    lastSlotChange:number|null;baselineReach:number|null;mandateTarget?:number|null;mandateProgress?:BroadcasterMandate|null;
+    lastBonus?:number|null;lastSlotChange:number|null;baselineReach:number|null;mandateTarget?:number|null;mandateProgress?:BroadcasterMandate|null;
     regularSchedule:{cadenceWeeks:number;anchorWeek:number}[]|null}[];
    commercial_bids:CommercialMarketReceipt[];mandate_cancellation:string|null;
    house_style?:HouseStyleTransition|null;booking_philosophy?:Philosophy|null;
@@ -125,7 +130,15 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
         WHERE w.phase='UPDATING' AND r.world_id=b.world_id AND r.year=b.year AND r.week=b.week AND r.state='ACTIVE')
       ORDER BY b.year DESC,b.week DESC LIMIT 1) AS ratings_editorial,
      financial.finance_event_count,financial.finance_categories,financial.finance_recent,
-     financial.last_remote_merchandise,financial.merchandise_sellers,
+     financial.last_remote_merchandise,financial.merchandise_sellers,financial.latest_featured_act,
+     CASE WHEN w.phase='OPEN' AND w.show_economics_enabled AND p.weekly_media_income IS NOT NULL
+      AND p.weekly_sponsor_income IS NOT NULL AND p.weekly_fixed_overhead IS NOT NULL THEN
+      (SELECT jsonb_agg(to_jsonb(act)-'performer') FROM (
+       ${featuredCandidatesSql("p.world_id","p.promotion_id","((w.year-1)*52+w.week-1)")}) act)
+     END AS feature_options,
+     (SELECT jsonb_build_object('personId',person.person_id,'name',person.name,'contacts',p.featured_act_contacts)
+      FROM ppw_people person WHERE person.world_id=p.world_id AND person.person_id=p.featured_act_person_id
+       AND w.phase='OPEN' AND p.featured_act_week_index=(w.year-1)*52+w.week-1) AS featured_commitment,
      (SELECT jsonb_build_object('kind',goal.goal,'startWeekIndex',goal.start_week_index,
       'targetWeeks',goal.target_weeks,'completedWeeks',(
        SELECT count(DISTINCT (e.year,e.week)) FROM ppw_show_economics e
@@ -155,6 +168,11 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
        d.source,d.airing_day AS "airingDay",d.airing_hour AS "airingHour",
        d.baseline_reach AS "baselineReach",d.mandate_target AS "mandateTarget",
        d.mandate_progress AS "mandateProgress",
+       (SELECT bonus.amount::float8 FROM ppw_commercial_bonus_receipts bonus
+        WHERE bonus.world_id=d.world_id AND bonus.deal_id=d.deal_id AND bonus.promotion_id=d.promotion_id
+        AND (bonus.year,bonus.week)=
+         (CASE WHEN w.week=1 THEN w.year-1 ELSE w.year END,CASE WHEN w.week=1 THEN 52 ELSE w.week-1 END)
+        AND w.phase='OPEN') AS "lastBonus",
        (SELECT jsonb_agg(jsonb_build_object(
         'cadenceWeeks',series.cadence_weeks,'anchorWeek',series.anchor_week)
         ORDER BY series.series_id)
@@ -268,6 +286,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
   const activity=w.finance_categories;
   const merchandiseGross=activity.find(line=>line.category==="MERCHANDISE_SALES")?.amount??0;
   const merchandiseCost=-(activity.find(line=>line.category==="MERCHANDISE_COST")?.amount??0);
+  const featuredSpend=-(activity.find(line=>line.category==="FEATURED_ACT_COST")?.amount??0);
   const earned=activity.reduce((sum,line)=>sum+Math.max(0,line.amount),0);
   const spent=activity.reduce((sum,line)=>sum+Math.max(0,-line.amount),0);
   const shows=await tx.query<{
@@ -509,7 +528,9 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
      weeks:w.finance_horizon.map(({regular,major,away,...week})=>{
       const cost=regular*originalProductionCost(w.tier,"REGULAR")+major*originalProductionCost(w.tier,"MAJOR")+
        away*originalTravelCost(w.tier,0,true);
-      return cost?{...week,plannedBaseShowCosts:cost}:week;
+      return {...week,...(cost?{plannedBaseShowCosts:cost}:{}),
+       ...(week.weekIndex===now&&w.featured_commitment?{
+        featuredActCost:featuredActCost(w.featured_commitment.contacts)}:{})};
      })})
    }:{}),
    lastWeeklyNet:number(w.last_weekly_net),runwayWeeks:w.runway_weeks,
@@ -546,6 +567,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
         show.ratings_war_base_rating!==null&&Number(show.tv_household_rating)>Number(show.ratings_war_base_rating)
       })),lastWeek);
     return {...deal,networkReview,...(deal.mandateTarget?{
+     upcomingReview:upcomingBroadcasterMandate({progress:deal.mandateProgress??null,
+      now,start:deal.startWeekIndex,end:deal.endWeekIndex,schedule:deal.regularSchedule??undefined}),
      currentWeeklyIncome:probationPay(deal.weeklyIncome,deal.baselineIncome,deal.mandateProgress?.stage??"ON_TRACK")}:{})};
    }),commercialOffers:earnedOffers,commercialBids:w.commercial_bids,
    partnerInventory:w.world_partner_claims,commercialMarketShared:w.shared,averageTvRating,
@@ -568,8 +591,13 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    })),
    rollingFourWeeks:{income:earned,spending:spent,net:earned-spent,
     byCategory:activity},
-   merchandise:merchandiseGross?{gross:merchandiseGross,cost:merchandiseCost,
-    net:merchandiseGross-merchandiseCost,sellers:w.merchandise_sellers}:null,
+   merchandise:merchandiseGross||featuredSpend?{gross:merchandiseGross,cost:merchandiseCost,
+    ...(featuredSpend?{featuredSpend}:{}),net:merchandiseGross-merchandiseCost-featuredSpend,sellers:w.merchandise_sellers}:null,
+   ...(w.feature_options?.length||w.featured_commitment||w.latest_featured_act?{featuredAct:{
+    options:featuredActOptions(w.feature_options??[]),
+    commitment:w.featured_commitment?{...w.featured_commitment,cost:featuredActCost(w.featured_commitment.contacts)}:null,
+    lastReceipt:w.phase==="OPEN"?w.latest_featured_act:null,
+   }}:{}),
    recentTransactions:w.finance_recent,
    shows:shows.slice(0,12).map(s=>({
     showId:s.show_id,year:s.year,week:s.week,showDay:s.show_day,

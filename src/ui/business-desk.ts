@@ -1,3 +1,4 @@
+import {sponsorBonusTerms} from "../domain/sponsor-performance.js";
 import {appendRightHand} from "./right-hand.js";
 import {worldWorkspaceTabs} from "./world-workspace-tabs.js";
 import {legacyArtwork} from "./legacy-artwork.js";
@@ -28,6 +29,7 @@ export type RescueView=NonNullable<Awaited<ReturnType<typeof previewHumanPromoti
 export interface BusinessPort{
  load():Promise<BusinessView>;
  signCommercial?(input:{requestId:string;expectedRevision:number;offerCode:string}):Promise<unknown>;
+ setFeaturedAct?(input:{personId:string|null;requestId:string;expectedRevision:number}):Promise<unknown>;
  requestBroadcastDay?(input:{requestId:string;expectedRevision:number;dealId:string;requestedDay:number}):Promise<unknown>;
  setHouseStyle?(input:{style:HouseStyle;requestId:string;expectedRevision:number}):Promise<unknown>;
  acceptCareerMove?(input:{targetPromotionId:string;requestId:string;expectedRevision:number;acceptMove:true}):Promise<unknown>;
@@ -70,7 +72,36 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
   chosenBroadcastDay=5,
   commercialKind:"BROADCAST"|"SPONSOR"="BROADCAST",
   spendingExpanded=false;
- let boardBusy=false;
+ let boardBusy=false,featureBusy=false;
+ let featurePersonId:string|null=null;
+ let featureReceipt:{personId:string|null;revision:number;id:string}|null=null;
+ let featureNotice="";
+ async function saveFeaturedAct(personId:string|null){
+  if(!view||!port.setFeaturedAct||featureBusy)return;
+  const act=view.featuredAct?.options.find(option=>option.personId===personId);
+  const expectedRevision=view.worldRevision;
+  if(personId&&!act)return;
+  if(!await confirmAction(act?
+   "Commit "+money(act.cost)+" to promote "+act.name+" this booking week? Sales vary with audience fit and availability.":
+   "Remove this week's featured-act commitment?",{
+   title:act?"Feature "+act.name:"Cancel featured act?",confirm:act?"Commit spending":"Remove commitment",
+  }))return;
+  if(featureBusy)return;
+  if(featureReceipt?.personId!==personId||featureReceipt.revision!==expectedRevision)
+   featureReceipt={personId,revision:expectedRevision,id:crypto.randomUUID()};
+  featureBusy=true;featureNotice="";error="";draw();
+  try{
+   const response=await port.setFeaturedAct({personId,expectedRevision,requestId:featureReceipt.id}) as {status:string};
+   if(response.status==="STALE"){
+    featureReceipt=null;await refresh();throw Error("The World changed. Review the campaign and try again.");
+   }
+   if(response.status!=="APPLIED"&&response.status!=="REPLAYED")throw Error("The campaign could not be confirmed.");
+   featureReceipt=null;featurePersonId=null;
+   await refresh();
+   featureNotice=act?act.name+" is featured this booking week.": "Featured-act commitment removed.";
+  }catch(err){error=err instanceof Error?err.message:"The featured act could not be saved";}
+  finally{featureBusy=false;draw();}
+ }
  let spendingDraft:PromotionSpendingPlan|null=null,spendingBusy=false,spendingNotice="";
  let selectedBudget:BudgetRisk|null=null;
  let styleBusy=false,styleOpen=false;
@@ -362,6 +393,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    for(const [destination,label,description] of [
     ["FINANCES","Finances & Accounts","Cash, commitments, activity and certified event accounts"],
     ["COMMERCIAL","Deals & Markets","Networks, sponsors and local audiences"],
+    ["ACTIVITY","Financial Activity","Cash movements, merchandise and featured acts"],
     ["STANDING","Standing & Board","Annual review, board mandates and sporting goals"]
    ] as const){
     const link=el("a","ppw-business-desk-link") as HTMLAnchorElement;
@@ -485,7 +517,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
       ["Recurring income",week.income],["Wrestler wages",week.wrestlerWages],
       ...(week.merchandise?[["Includes projected remote merchandise",week.merchandise] as const]:[]),
       ["Staff wages",week.staffWages],["Fixed overheads",view.weeklyFixedOverhead??0],
-      ["Cash after recurring activity",week.balance],["Venue hire this week if shows run",week.plannedVenueHire],
+      ...(week.featuredActCost?[["Featured-act commitment",week.featuredActCost] as const]:[]),
+      ["Cash after commitments",week.balance],["Venue hire this week if shows run",week.plannedVenueHire],
       ["Base production and travel if shows run",week.plannedBaseShowCosts??0]
      ] as const){
       const row=el("div","ppw-business-outlook-line");
@@ -980,20 +1013,54 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     figures.append(tile);
    }
    section.append(figures);
-   if(view.merchandise){
+   if(view.merchandise||view.featuredAct){
     const retail=el("div","ppw-business-panel-inset");
     retail.append(el("h3","","Merchandise"));
-    for(const [label,value] of [["Gross sales",view.merchandise.gross],["Fulfilment",-view.merchandise.cost],
+    if(view.merchandise)for(const [label,value] of [["Gross sales",view.merchandise.gross],["Fulfilment",-view.merchandise.cost],
+     ...(view.merchandise.featuredSpend?[["Featured-act promotion",-view.merchandise.featuredSpend] as const]:[]),
      ["Net merchandise income",view.merchandise.net]] as const){
      const line=el("div","ppw-business-line");
      line.append(el("span","",label),el("strong",tone(value),money(value)));retail.append(line);
     }
-    if(view.merchandise.sellers.length){
+    if(view.merchandise?.sellers.length){
      retail.append(el("h4","","Top sellers"));
      for(const seller of view.merchandise.sellers){
       const line=el("div","ppw-business-line");
       line.append(el("span","",seller.name),el("strong","",money(seller.amount)));retail.append(line);
      }
+    }
+    const feature=view.featuredAct;
+    if(feature){
+     const campaign=el("details","ppw-business-pulse") as HTMLDetailsElement;
+     campaign.open=Boolean(feature.commitment||featurePersonId||featureNotice||featureBusy);
+     campaign.append(el("summary","","Feature an act"));
+     if(feature.lastReceipt){
+      const {name,year,week,receipt}=feature.lastReceipt;
+      campaign.append(el("p","ppw-business-muted",(name??"Featured act")+" · Y"+year+" W"+week+" · "+
+       (receipt.status==="UNAVAILABLE"?"Act unavailable · ":"")+money(receipt.net)+" net after outreach and fulfilment"));
+     }
+     if(feature.commitment)campaign.append(el("p","","This week · "+feature.commitment.name+" · "+money(feature.commitment.cost)));
+     if(view.phase==="OPEN"&&port.setFeaturedAct&&feature.options.length){
+      const label=el("label","ppw-business-muted","Recent certified sellers");
+      const select=el("select","ppw-business-action") as HTMLSelectElement;
+      select.append(new Option("Choose a wrestler",""));
+      for(const item of feature.options)
+       select.append(new Option(item.name+" · "+money(item.cost),item.personId));
+      select.value=featurePersonId??feature.commitment?.personId??"";
+      select.disabled=featureBusy;
+      label.append(select);
+      campaign.append(el("p","ppw-business-muted","One week of remote promotion. The cost is charged at settlement. An unavailable act brings in no extra sales."),label);
+      const controls=el("div","ppw-business-actions");
+      const save=button("Review commitment",()=>void saveFeaturedAct(select.value),featureBusy||!select.value);
+      select.onchange=()=>{featurePersonId=select.value||null;save.disabled=!select.value;};
+      controls.append(save);
+      if(feature.commitment)controls.append(button("Remove commitment",()=>void saveFeaturedAct(null),featureBusy));
+      campaign.append(controls);
+     }else if(view.phase==="OPEN"&&port.setFeaturedAct&&feature.commitment){
+      campaign.append(button("Remove commitment",()=>void saveFeaturedAct(null),featureBusy));
+     }
+     if(featureNotice){const message=el("p","ppw-business-muted",featureNotice);message.setAttribute("role","status");campaign.append(message);}
+     retail.append(campaign);
     }
     section.append(retail);
    }
@@ -1008,7 +1075,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     EXTRA_DATES:"Additional contract dates",APPEARANCE_FEE:"Appearance fees",
     GATE_REVENUE:"Ticket sales",VENUE_COST:"Venue hire",
     MERCHANDISE_SALES:"Merchandise sales",MERCHANDISE_COST:"Merchandise production & fulfilment",
-    PRODUCTION_COST:"Production",TRAVEL_COST:"Travel"
+    FEATURED_ACT_COST:"Featured-act promotion",PRODUCTION_COST:"Production",TRAVEL_COST:"Travel"
    };
    const name=(c:string)=>labels[c]??c.replaceAll("_"," ").toLowerCase();
    section.append(el("h3","","By category"));
@@ -1465,6 +1532,15 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     section.append(premium);
    }
    const current=view.commercialAgreements.filter(d=>d.kind===commercialKind);
+   const sponsorBonus=(code:string)=>{
+    const terms=sponsorBonusTerms(code,view!.tier);
+    const fraction=(rate:number)=>new Intl.NumberFormat("en-GB",{style:"percent",maximumFractionDigits:1}).format(rate);
+    const lines=[];
+    if(terms.hardcoreRate)lines.push(fraction(terms.hardcoreRate)+" for a certified hardcore match");
+    if(terms.crowd)lines.push(fraction(terms.crowd.rate)+" at "+terms.crowd.crowd+"/100 crowd response");
+    if(terms.tv)lines.push(fraction(terms.tv.rate)+" at "+formatTvRating(terms.tv.target)+" TV rating");
+    return lines.length?"Weekly performance bonus · "+lines.join(" · "):null;
+   };
    if(commercialKind==="BROADCAST"&&view.mandateCancellation)
     section.append(el("p","ppw-business-runway-warning",
      commercialCompanyName(view.mandateCancellation)+" ended its agreement after the cure period. Review new offers below."));
@@ -1529,15 +1605,33 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
       "Probation pays half the guaranteed uplift. Meet the delivery target to restore full pay."));
      if(state==="NOTICE")mandate.append(el("small","",
       "The network can end the agreement after at least four weeks and two scheduled episodes unless delivery recovers."));
+     const upcoming=deal.upcomingReview;
+     if(upcoming){
+      const reviewDate=dateAt(upcoming.week);
+      mandate.append(el("small","","Next review · Year "+reviewDate.year+", Week "+reviewDate.week));
+      if(upcoming.completed+upcoming.remaining<upcoming.minimumEpisodes)
+       mandate.append(el("small","","There are too few scheduled episodes for this window to change your terms."));
+      else if(upcoming.required>upcoming.remaining)
+       mandate.append(el("small","","The remaining scheduled episodes cannot bring this window up to target."));
+      else if(upcoming.remaining>0)
+       mandate.append(el("small","",upcoming.required+" of "+upcoming.remaining+
+        " remaining scheduled episodes need to meet the target."));
+     }
      item.append(mandate);
     }
+    if(deal.lastBonus!=null)item.append(el("p","ppw-commercial-status",
+     money(deal.lastBonus)+" performance bonus earned last week"));
     item.append(el("small","ppw-commercial-status",
      Math.max(0,deal.endWeekIndex-now+1)+" weeks left on this agreement"));
     const uplift=deal.weeklyIncome-deal.baselineIncome;
     item.append(el("small","", "After the final week, recurring income returns to "+money(deal.baselineIncome)+" per week"+
      (uplift>0?" unless you sign a new deal. Plan for "+money(uplift)+" less per week.":".")));
-    if(deal.kind==="SPONSOR")item.append(el("small","", "Sponsor preference · "+
-     (COMMERCIAL_COMPANIES[deal.offerCode]?.preference??"Certified show performance determines bonuses")));
+    if(deal.kind==="SPONSOR"){
+     item.append(el("small","", "Sponsor preference · "+
+      (COMMERCIAL_COMPANIES[deal.offerCode]?.preference??"Certified show performance determines bonuses")));
+     const terms=sponsorBonus(deal.offerCode);
+     if(terms)item.append(el("small","",terms));
+    }
     if(deal.kind==="BROADCAST"&&typeof deal.airingDay==="number"&&typeof deal.airingHour==="number"){
      item.append(el("span","ppw-commercial-slot",
       "Your contracted TV night · "+(day[deal.airingDay-1]??"Weekly")+
@@ -1652,7 +1746,11 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
        item.append(mandate);
       }
      }else item.append(el("small","ppw-commercial-slot",identity.preference));
-     if(offer.kind!=="BROADCAST")item.append(el("small","",offer.obligation));
+     if(offer.kind==="SPONSOR"){
+      item.append(el("small","",offer.obligation));
+      const terms=sponsorBonus(code);
+      if(terms)item.append(el("small","",terms));
+     }
      if(port.signCommercial){
       const sign=button(commercialBusy?"Negotiating…":ending?"Bid for next term":"Sign "+identity.name,
        ()=>void acceptCommercial(code));
@@ -1685,7 +1783,9 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    const section=el("section","ppw-business-panel");
    section.append(el("h2","","Your markets"),
     el("p","ppw-business-muted",
-     "Your local following grows from real completed shows in each market. A wider broadcast reach is not a free pass to local loyalty."));
+     "Build local following by running shows. Compare venue hire, travel and potential gate before committing to a new market."));
+   const planner=el("a","ppw-business-action","Compare venues in Planner") as HTMLAnchorElement;
+   planner.href="#/planner";section.append(planner);
    if(!view.territories.length)section.append(el("p","ppw-business-muted",
     "No territory trading figures are available yet."));
    for(const t of view.territories){
@@ -1719,5 +1819,5 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
  void refresh();
  return {refresh,navigate:(next:typeof pane)=>{
   pane=next;selectedBudget=null;draw();
- },canNavigate:()=>!!view&&!loading&&!error&&!commercialBusy&&!rescueBusy&&!spendingBusy&&!spendingDraft&&!rescueReviewed&&!requestingDayFor};
+ },canNavigate:()=>!!view&&!loading&&!error&&!commercialBusy&&!featureBusy&&!rescueBusy&&!spendingBusy&&!spendingDraft&&!rescueReviewed&&!requestingDayFor};
 }
