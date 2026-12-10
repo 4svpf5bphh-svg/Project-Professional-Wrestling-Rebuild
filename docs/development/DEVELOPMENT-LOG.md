@@ -1,3 +1,6 @@
+## 2026-12-10 — Post-MPR6 advisory consolidation
+Five specialist reports assessed against released source and recovered existing 52-week results; draft MPR7/MPR8 specifications and evidence recorded. No runtime code, production access or new simulation. See MPR7-ADVISORY-INVESTIGATION.md. MPR6 release 3c98a7c4b2e4d868f30e9e8724ab7c782bb413ab; next owner commission before implementation.
+
 # PPW development checkpoint ledger
 
 ## 2026-12-10 — Six-button World and Media navigation

@@ -1,3 +1,8 @@
+# Current PPW development state — MPR7 preparation
+
+## 2026-12-10 — MPR6 release and consolidated advisory investigation
+MPR6 PR #188 released at 3c98a7c4b2e4d868f30e9e8724ab7c782bb413ab; exact verified candidate ae007cb passed 253 mandatory steps; migration 0230 applied and production READY. Live Y1W45 OPEN revision 1425 unchanged at release. Current branch `multiplayer-readiness/mpr7-art-business` is planning only. Five Gemini advisory reports reviewed against released code, current 52-week seed7241 full per-company cash/P&L recovered from run 48523962295; all 8 ledgers reconcile. Smaller promotions also profitable; historical Y2 payroll cliff not confirmed in current Y2/Y3. Raw 3-year archive not retrieved; obtain from owner or focused disposable evidence if necessary. Read MPR7-ADVISORY-INVESTIGATION.md, MPR7-ART-BUSINESS.md, MPR8-COMPETITIVE-LIVING-WORLD.md. No gameplay changes or new simulation commissioned. Next: owner review/commission MPR7, then diagnostic and integrated candidate. No production changes, cron, reset, paid upgrades or extra AI calls.
+
 # Current PPW development state — MPR6
 
 ## 2026-12-10 — Signed iPhone verification correction
