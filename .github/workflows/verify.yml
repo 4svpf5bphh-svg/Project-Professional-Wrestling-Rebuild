@@ -1234,6 +1234,14 @@ jobs:
         env:
           PPW_NEON_TEST_URL: postgres://ppw_test:ppw_test@localhost:5432/ppw_test
         run: timeout --signal=TERM --kill-after=10s 480s npm run test:world-year
+      - name: Measure MPR6 contracted TV delivery in matched seed 7241
+        env:
+          PPW_NEON_TEST_URL: postgres://ppw_test:ppw_test@localhost:5432/ppw_test
+          PPW_BALANCE_SEED: '7241'
+          PPW_BALANCE_WEEKS: '52'
+          PPW_BALANCE_COMPANIES: '8'
+          PPW_BALANCE_FOUNDATIONS: tiers
+        run: timeout --signal=TERM --kill-after=10s 480s npm run test:world-three-years
       # An authentic 156-week World resolution is expensive; keep it as a
       # deliberate full-run readiness gate, not on every small PR edit.
       - name: Verify three years of real AI-controlled World Lock without production access

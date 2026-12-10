@@ -909,3 +909,8 @@ The contract safeguard rerun certified the same 1,853 bouts, 500 filler repeats 
 
 Owner approved consolidated source refinement after Y1W44 read-only audit. Production advice flag configured for next authorised deployment, no budget increase. Public evidence validation and named wrestler voice/prompt changes are in 55a475bb0334b3f5aea67c8bea6d4bb743f263f4. Brick/Syble now receive bounded own-promotion blueprint, side aliases and previous chapter within existing claim query; no provider names or new per-screen reads. Offline diagnostic adds certified broadcast slot/status breakdown. Previous live release read-only sample: 36 AI-origin TV receipts, 27 fulfilled, 4 marginal, 5 short (CMLL 2, Titan 2, RevPro 1). Not the synthetic National outlier; no card-count or financial changes. Focused regressions added; exact-head hosted tests pending. No live model calls, production writes, merge, deployment or cron.
 
+
+## 2026-12-10 — MPR6 final targeted acceptance checkpoint
+
+Prior refinement 65535847e32d5839adf95d489e7ce16c2b5a61e2. Preserve factual boundaries for promoter claims: a third-person future transaction is not established by commentary; a rating must belong to its actual promotion. Added targeted regression cases. The existing hosted gate now includes one matched 52-week seed 7241 tier run with certified broadcast slot/delivery breakdown; no additional 156-week matrix. No production or live AI calls. Verification pending on this exact head. The live release remains unchanged.
+

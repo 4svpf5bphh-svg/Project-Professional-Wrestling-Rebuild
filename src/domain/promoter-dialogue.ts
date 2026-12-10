@@ -100,6 +100,10 @@ export function fallbackPromoterLine(identity:AiPromotionIdentity,target:string,
 const unsafe=/[<>"“”«»\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]|https?:|www\.|@[\p{L}\p{N}_]|\b(?:idiot|moron|scumbag|bastard|kill|threaten|rape|drugs?|abuse|fraud|corrupt|liar|backstage sources?|my sources?|private|leak\w*|insider|secret|prompt|authentication)\b/iu;
 // Shared editorial checks handle verified results, title and signing claims.
 const unauthorized=/\b(?:i|we)(?:['’]ll| will| guarantee to| promise to) (?:sign|fire|hire|book|face|wrestle|defend|appear|buy|pay)\b|\b(?:guaranteed|promised|made it official|make it official|i (?:confirm|announced))\b|\b(?:said|told|claimed|whispered|admitted)\s*(?:that\s+)?(?:i|we|he|she|they|[A-Z])\b/i;
+// Third-person future transactions are no more authoritative than promises
+// made by the speaking owner. Conditional opinions ("I'd sign...") are fine.
+const unverifiedFuture=/\b(?:will|is set to|are set to|has agreed to|have agreed to|is about to) (?:sign|re-sign|fire|hire|book|trade|release|debut|retire|suspend|appoint|pay)\b/i;
+const unverifiedPast=/\b(?:won|lost) (?:last night|last week|the (?:title|belt|championship))\b/i;
 const extraMaterial=/\b(?:re[- ]?signed|re[- ]?signing|acquired|recruited|hired|fired|terminated|traded|retired|cheated|drew|outdrew|released|suspended|hospital\w*|concussion|fractur\w*|medic\w*|surgery|injur\w*|attacked|got hurt|brought [^.!?]{1,40} in|let [^.!?]{1,40} go|(?:saw|watched|heard) [^.!?]{1,70} sign\b)\b/i;
 function publicStory(topic:PromoterTopic):WeeklyStory{
  const sourceKind=topic.id.startsWith("title:")?"TITLE":topic.id.startsWith("match:")?"MATCH":
@@ -116,9 +120,21 @@ export function validatePromoterCopy(value:unknown,statement:PromoterStatement,e
  if(quote.length<20||quote.length>245||unsafe.test(quote)||unauthorized.test(quote))return null;
  const facts=statement.source.title+" "+statement.source.summary;
  for(const clause of quote.split(/(?<=[.!?;])\s+/u)){
-  if(extraMaterial.test(clause)&&(statement.source.desk!=="OFFICIAL"||!key(facts).includes(key(clause))))return null;
+  if((extraMaterial.test(clause)||unverifiedFuture.test(clause)||unverifiedPast.test(clause))&&
+   (statement.source.desk!=="OFFICIAL"||!key(facts).includes(key(clause))))return null;
  }
  if(!validatePublicEditorialOpinion(quote,publicStory(statement.source)))return null;
+ // A snapshot contains one certified number per promotion. A quote cannot
+ // borrow a rival's figure even when that figure is in the same article.
+ if(statement.source.id==="broadcast:ratings:weekly"){
+  const ratings=[...statement.source.summary.matchAll(/(?:^|;\s*)([^;:]+):\s*(\d+(?:\.\d+)?) household rating\b/gi)];
+  for(const clause of quote.split(/(?<=[!?;])\s+|(?<!\d)\.\s+|(?<=\d)\.(?!\d)\s+/u)){
+   const amounts=[...clause.matchAll(/(\d+(?:\.\d+)?)\s*(?:household rating|rating)\b/gi)];
+   if(!amounts.length)continue;
+   const named=ratings.filter(row=>(" "+key(clause)+" ").includes(" "+key(row[1]!)+" "));
+   if(named.length!==1||amounts.some(amount=>Number(amount[1])!==Number(named[0]![2])))return null;
+  }
+ }
  const words=key(quote).split(" ");
  const references=[statement.source.title,statement.parent?.text??""].flatMap(s=>key(s).split(" "))
   .filter(w=>w.length>=5&&!["about","their","around","there","those","where","after","really"].includes(w));

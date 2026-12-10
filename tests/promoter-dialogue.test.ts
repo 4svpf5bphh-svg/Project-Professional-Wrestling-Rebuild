@@ -59,4 +59,8 @@ test("promoters may discuss verified signings and exact ratings without creating
  assert.equal(validatePromoterCopy(take,rating),take.text);
  assert.equal(validatePromoterCopy({...take,text:"Arena Pro got a 4.50 household rating. I'd rather have loyal fans."},rating),null);
  assert.equal(validatePromoterCopy({...candidate,text:"I watched Arena Pro sign somebody else today."},signing),null);
+ assert.equal(validatePromoterCopy({...candidate,text:"Arena Pro will sign somebody else. I know how they operate."},signing),null);
+ const two={...rating,source:{...rating.source,summary:"Arena Pro: 1.50 household rating; Frontier Pro: 4.50 household rating."}};
+ assert.equal(validatePromoterCopy({...take,text:"Arena Pro got a 4.50 household rating. I'd rather have loyal fans."},two),null);
+ assert.equal(validatePromoterCopy(take,two),take.text);
 });
