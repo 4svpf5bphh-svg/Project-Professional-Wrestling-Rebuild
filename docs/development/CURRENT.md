@@ -1,5 +1,9 @@
 # Current PPW development state — MPR6
 
+## 2026-12-10 — Signed iPhone verification correction
+
+Run 48517860847 cleared the earlier browser smoke failure and passed 235 main-job steps and all 11 WebKit steps. The signed show-results journey still opened PPV and weekly TV playback preferences in the old profile dialog. Follow the relocated Game Settings path in the signed fixture, preserving independent toggles and reload persistence assertions, all results/preview/privacy checks and subsequent KP journey. Fresh exact-head gate required; no production changes.
+
 ## 2026-12-10 — Integrated UI verification correction
 
 Run 48504158253 passed WebKit and 507 browser tests, failing six: three shell fixtures retained the old hidden Administration expectation, video preview and Legend preference fixtures still opened the old profile panel, and desktop Ratings War label wrapped. Update tests to follow actual Game Settings route and assert non-operator visibility restrictions, retain all playback/no-extra-read and world-isolation checks, and compact desktop six-cell link typography without changing mobile geometry. Fresh exact-head verification required. No production or provider activity.

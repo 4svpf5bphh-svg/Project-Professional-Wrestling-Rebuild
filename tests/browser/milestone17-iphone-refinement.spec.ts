@@ -782,16 +782,21 @@ test("signed show results reveal one timeline and gate the recap, archive and Me
    await expect(report.locator(".ppw-result-entry")).toHaveCount(2);
    expect(new Set(mediaRequests)).toEqual(new Set(["/cinematics/broadcast-v1/intro-arena-pulse.mp4",
     "/cinematics/broadcast-v1/intro-vegas-lights.mp4"]));
-   await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
-   const profile=page.getByRole("dialog",{name:"Promoter profile"});
-   await profile.getByRole("checkbox",{name:"Play PPV introductions"}).uncheck();
-   await expect(profile.getByRole("checkbox",{name:"Play weekly TV introductions"})).toBeChecked();
-   await profile.getByRole("button",{name:"Close",exact:true}).click();
+   const settings=page.locator(".ppw-game-settings");
+   const openSettings=async()=>{
+    await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
+    await page.getByRole("dialog",{name:"Promoter profile"}).getByRole("button",{name:"Game Settings",exact:true}).click();
+    await expect(settings).toBeVisible();
+   };
+   await openSettings();
+   await settings.getByRole("checkbox",{name:"Play PPV introductions"}).uncheck();
+   await expect(settings.getByRole("checkbox",{name:"Play weekly TV introductions"})).toBeChecked();
+   await settings.getByRole("button",{name:"‹ Back",exact:true}).click();
    await page.reload();
-   await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
-   await expect(profile.getByRole("checkbox",{name:"Play PPV introductions"})).not.toBeChecked();
-   await expect(profile.getByRole("checkbox",{name:"Play weekly TV introductions"})).toBeChecked();
-   await profile.getByRole("button",{name:"Close",exact:true}).click();
+   await openSettings();
+   await expect(settings.getByRole("checkbox",{name:"Play PPV introductions"})).not.toBeChecked();
+   await expect(settings.getByRole("checkbox",{name:"Play weekly TV introductions"})).toBeChecked();
+   await settings.getByRole("button",{name:"‹ Back",exact:true}).click();
    await go("kayfabe");
    await page.getByRole("button",{name:"Animated PPV posters"}).click();
    const posters=page.locator(".ppw-kp-event-posters");
