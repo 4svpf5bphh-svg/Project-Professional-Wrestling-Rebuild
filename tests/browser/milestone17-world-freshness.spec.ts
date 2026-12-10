@@ -106,24 +106,28 @@ test("a signed rival sees World publication through warm routes and history",asy
     .getByRole("link",{name:"Finances",exact:true}).click();
    await expect(rival.getByRole("heading",{name:"Finances",exact:true})).toBeVisible();
    const bank=rival.locator(".ppw-finance-bank");
+   const financeHeading=rival.locator(".ppw-business-head");
+   const cashLabel=(cash:string)=>"$"+Number(cash).toLocaleString("en-US");
    await expect.poll(async()=>({
     period:await rival.locator(".ppw-shell-brand small").innerText(),
-    finances:await bank.innerText(),
+    finances:await financeHeading.innerText(),
     requests:[...requests]
    })).toMatchObject({period:expect.stringContaining("Y1 W3"),
     finances:expect.stringContaining("Week 3")});
-   await expect(bank.locator("strong").first()).toHaveText("$"+Number(funds!.cash).toLocaleString("en-US"));
+   await expect(bank.locator("strong").first()).toHaveText(cashLabel(funds!.cash));
    expect(await rival.evaluate(()=>performance.timeOrigin)).toBe(documentOrigin);
    expect(requests).toEqual(["/api/session?view=revision","/api/card"]);
    const samples=host.samples.slice(samplesStart);
    expect(samples[0]).toMatchObject({path:"/api/session",sqlStatements:1,sqlResultRows:1,sqlChangedRows:0});
    console.log("W3 freshness",JSON.stringify({cash:Number(funds!.cash),requests,samples}));
    const warmStart=requests.length;
-   await rival.getByRole("navigation",{name:"Business workspaces"}).getByRole("button",{name:"Events",exact:true}).click();
+   await rival.getByRole("link",{name:"Event accounts",exact:true}).click();
+   await expect(rival.getByRole("heading",{name:"Event Accounts",exact:true})).toBeVisible();
    await expect(rival.locator(".ppw-business-head")).toContainText("Year 1 / Week 3");
    expect(requests.slice(warmStart)).toEqual([]);
    await rival.goBack();
-   await expect(bank).toContainText("Week 3");
+   await expect(financeHeading).toContainText("Week 3");
+   await expect(bank.locator("strong").first()).toHaveText(cashLabel(funds!.cash));
    await rival.goBack();
    await expect(rival.getByRole("heading",{name:"Business Office",exact:true})).toBeVisible();
    await rival.goBack();
@@ -135,7 +139,8 @@ test("a signed rival sees World publication through warm routes and history",asy
    // and financial position must survive the late read.
    await rival.route("**/api/card",route=>route.fulfill({json:weekOne}),{times:1});
    await go(rival,"finances");
-   await expect(bank).toContainText("Week 3");
+   await expect(financeHeading).toContainText("Week 3");
+   await expect(bank.locator("strong").first()).toHaveText(cashLabel(funds!.cash));
    await expect(rival.locator(".ppw-shell-brand small")).toContainText("Y1 W3");
 
    // Seed two saved slots through the signed command path, then change
@@ -170,7 +175,8 @@ test("a signed rival sees World publication through warm routes and history",asy
    await expect(firstSlot).toHaveAttribute("data-booking-slot-id","match-1");
    await expect(rival.getByRole("button",{name:"Save changes",exact:true})).toBeEnabled();
    await go(rival,"finances");
-   await expect(bank).toContainText("Week 3");
+   await expect(financeHeading).toContainText("Week 3");
+   await expect(bank.locator("strong").first()).toHaveText(cashLabel(funds!.cash));
 
    const idleStart=requests.length;
    await rival.waitForTimeout(Number(process.env.PPW_M17_IDLE_SECONDS??4)*1000);
@@ -183,8 +189,11 @@ test("a signed rival sees World publication through warm routes and history",asy
    await expect(rival.getByRole("button",{name:"Sign in",exact:true})).toBeVisible();
    expect((await rival.request.get(revisionPath)).status()).toBe(401);
    await signIn(rival,managerId,"Crown Wrestling","finances");
-   await expect(bank).toContainText("Crown Wrestling");
-   await expect(bank).not.toContainText("Atlas Wrestling");
+   await expect(financeHeading).toContainText("Crown Wrestling");
+   await expect(financeHeading).not.toContainText("Atlas Wrestling");
+   const [crownFunds]=await withSqlClient(db.pool,tx=>tx.query<{cash:string}>(`
+    SELECT cash FROM ppw_promotions WHERE world_id=$1 AND promotion_id=$2`,[worldId,promotionId]));
+   await expect(bank.locator("strong").first()).toHaveText(cashLabel(crownFunds!.cash));
 
    // A valid cookie alone cannot read the revision of an inaccessible office.
    await withSqlClient(db.pool,async tx=>{

@@ -1,3 +1,7 @@
+## 2026-12-10 — Signed Finance freshness journey
+
+Run 48597136876 passed the hosted WebKit and Chromium Business captures and the authenticated browser suite. The broader signed freshness test still referenced the earlier cash panel labels and secondary navigation. The assertions now check the approved Finance header and Event Accounts link, exact balances after warm navigation and a stale response, and separate balances after switching managers. Application code and the signed screenshot evidence match the preceding checkpoint.
+
 ## 2026-12-10 — Ratings War and WebKit verification corrections
 
 Run 48594554943 identified that the Ratings War shortcut reread the same Business projection when switching to Commercials. Restored its local pane switch. The overview gives the cash figures more room at 320px and the signed geometry assertion checks the rendered text bounds and single-line treatment across browser engines. The gate retains viewport captures and reports the failing figure dimensions. Fresh exact-head **Verify rebuild** is required.
