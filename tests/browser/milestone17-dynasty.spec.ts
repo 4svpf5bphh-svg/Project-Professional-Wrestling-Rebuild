@@ -93,6 +93,7 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   await expect(page.getByRole("progressbar",{name:"Match weeks for Will Ospreay"})).toHaveAttribute("value","0");
   await capture(page,"dynasty-dojo",page.locator(".ppw-dojo-panel"));
   await go("business-standing");
+  await page.getByRole("tab",{name:"Board & Goals"}).click();
   await page.getByRole("button",{name:"Accept audience mandate"}).click();
   await page.getByRole("dialog").getByRole("button",{name:"Accept mandate",exact:true}).click();
   await expect(page.getByRole("progressbar",{name:"Qualified weeks toward the board target"})).toBeVisible();
@@ -281,6 +282,7 @@ test("Signed Dynasty advances from a genuinely injured champion through a tourna
   const business=await owner.card("business");
   expect(business.careerOffer).toBeTruthy();
   await go("business-standing");
+  await page.getByRole("tab",{name:"Board & Goals"}).click();
   await page.getByRole("button",{name:"Review career move"}).click();
   const move=page.getByRole("dialog",{name:"Accept the new promotion?"});
   await move.getByRole("button",{name:"Cancel",exact:true}).click();

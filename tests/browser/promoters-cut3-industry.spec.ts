@@ -67,10 +67,9 @@ test("signed Wednesday and Friday broadcasts settle TV offers and a promoted sho
    await login(page,managerId);
    const rival=await other.newPage();
    await login(rival,rivalManagerId);
-   const market=page.locator(".ppw-commercial-market-browser");
-   await market.locator(":scope > summary").click();
-   const prime=market.locator("article").filter({hasText:"CircuitOne"});
-   const sunday=market.locator("article").filter({hasText:"PulseStream"});
+   const market=page.getByRole("tabpanel",{name:"Networks & streaming"});
+   const prime=market.locator("article.ppw-commercial-offer").filter({hasText:"CircuitOne"});
+   const sunday=market.locator("article.ppw-commercial-offer").filter({hasText:"PulseStream"});
    await expect(prime.getByText("Wednesday · 20:00",{exact:true})).toBeVisible();
    await expect(prime.getByText("Prime time",{exact:true})).toBeVisible();
    await expect(prime.getByText("Open to bids",{exact:true})).toBeVisible();
