@@ -789,4 +789,7 @@ html[data-ppw-screen=broadcasts] body #game>.ppw-workspace.ppw-industry{padding:
 /* World navigation: six equal destinations, including the contextual action. */
 #game .ppw-v22-world-tabs.ppw-v22-world-tabs-six{grid-template-columns:repeat(3,minmax(0,1fr))}
 #game .ppw-v22-world-tabs.ppw-v22-world-tabs-six> :is(a,button){grid-column:auto;width:100%;box-sizing:border-box;margin:0;min-width:0;min-height:44px}
-@media(min-width:760px){#game .ppw-v22-world-tabs.ppw-v22-world-tabs-six{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:760px){
+ #game .ppw-v22-world-tabs.ppw-v22-world-tabs-six{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #game .ppw-v22-world-tabs.ppw-v22-world-tabs-six>a.ppw-industry-button{font-size:11px!important;white-space:nowrap;letter-spacing:-.35px!important;padding-inline:1px!important}
+}

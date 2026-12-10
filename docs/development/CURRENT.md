@@ -1,5 +1,9 @@
 # Current PPW development state — MPR6
 
+## 2026-12-10 — Integrated UI verification correction
+
+Run 48504158253 passed WebKit and 507 browser tests, failing six: three shell fixtures retained the old hidden Administration expectation, video preview and Legend preference fixtures still opened the old profile panel, and desktop Ratings War label wrapped. Update tests to follow actual Game Settings route and assert non-operator visibility restrictions, retain all playback/no-extra-read and world-isolation checks, and compact desktop six-cell link typography without changing mobile geometry. Fresh exact-head verification required. No production or provider activity.
+
 ## 2026-12-10 — MPR6 player settings polish
 
 Owner requested universal Administration department with player Game Settings and operator-only Admin, assistant preference moved to settings, no AI checkbox (new adviser selection saves existing opt-in true), and video preferences consolidated. Existing server authorisation and private advice fences remain unchanged. Existing players who previously saved an explicit opt-out can enable advice by reselecting the adviser; production CWA already opted in. Device video settings remain scoped to World/player. Browser assertions updated. Pending integrated verification; no production changes.

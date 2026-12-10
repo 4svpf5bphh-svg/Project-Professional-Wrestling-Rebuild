@@ -29,10 +29,13 @@ test("all approved films play from the actual built assets, lazily and without A
  await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
  const profile=page.getByRole("dialog",{name:"Promoter profile"});
  await expect(profile).toBeVisible();
+ await profile.getByRole("button",{name:"Game Settings",exact:true}).click();
+ const settings=page.locator(".ppw-game-settings");
+ await expect(settings).toBeVisible();
  expect(media.size).toBe(0);
  const before=apiReads;
  for(const [key,title] of clips){
-  const preview=profile.getByRole("button",{name:"Preview · "+title,exact:true});
+  const preview=settings.getByRole("button",{name:"Preview · "+title,exact:true});
   await preview.click();
   const dialog=page.getByRole("dialog",{name:title+" cinematic",exact:true});
   await expect(dialog).toBeVisible();
@@ -55,9 +58,9 @@ test("all approved films play from the actual built assets, lazily and without A
    await dialog.getByRole("button",{name:key==="opening"?/Skip intro/: "Skip cinematic"}).click();
    await expect(dialog).toHaveCount(0);
   }
-  await expect(profile).toBeVisible();
+  await expect(settings).toBeVisible();
   await expect(preview).toBeFocused();
  }
  expect(media.size).toBe(6);expect(apiReads).toBe(before);
- await expect(profile.getByText("The film could not play. Your game is unchanged.")).toHaveCount(0);
+ await expect(settings.getByText("The film could not play. Your game is unchanged.")).toHaveCount(0);
 });

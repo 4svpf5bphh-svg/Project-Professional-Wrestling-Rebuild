@@ -98,9 +98,11 @@ test("Legend autoplay preferences and attempts are independent across Worlds in 
  const reveal=page.getByRole("dialog",{name:"Legend unlocked: Dean Malenko"});
  async function preferences(){
   await page.getByRole("button",{name:"Promoter profile",exact:true}).click();
+  await page.getByRole("dialog",{name:"Promoter profile"}).getByRole("button",{name:"Game Settings",exact:true}).click();
   await expect(setting).not.toBeChecked();
   await setting.check();
-  await page.getByRole("dialog",{name:"Promoter profile"}).getByRole("button",{name:"Close",exact:true}).click();
+  await page.locator(".ppw-game-settings").getByRole("button",{name:"‹ Back",exact:true}).click();
+  await expect(page.locator(".ppw-game-settings")).toHaveCount(0);
  }
  await page.goto("/#/industry/legends");
  await preferences();
