@@ -35,15 +35,14 @@ export function broadcastScheduleLabel(series:BroadcastNetworkTerms["regularSche
   "Every "+cadence+" weeks";
 }
 const missed=(s:BroadcastDelivery)=>s==="BELOW_TARGET"||s==="OFF_SLOT"||s==="NO_TV"||s==="SHORT_PROGRAMME"||s==="SLOT_OVERRUN";
-function scheduled(terms:BroadcastNetworkTerms,index:number){
- const series=terms.regularSchedule;
+export function broadcastWeekScheduled(series:BroadcastNetworkTerms["regularSchedule"],index:number){
  // Legacy deals without imported show series retain original weekly rules.
  return !series?.length||series.some(s=>index>=s.anchorWeek&&
   (index-s.anchorWeek)%s.cadenceWeeks===0);
 }
 function delivery(terms:BroadcastNetworkTerms,e:CertifiedNetworkWeek|undefined,
  target:number,weekIndex:number):BroadcastDelivery{
- if(!scheduled(terms,weekIndex))return "OFF_WEEK";
+ if(!broadcastWeekScheduled(terms.regularSchedule,weekIndex))return "OFF_WEEK";
  if(!e||e.audienceFormat==="PPV")return "NO_TV";
  if(terms.airingDay!==null&&e.showDay!==terms.airingDay)return "OFF_SLOT";
  if(e.audienceFormat===null||e.rating===null)return "LEGACY";
@@ -86,7 +85,7 @@ export function assessBroadcastNetwork(terms:BroadcastNetworkTerms,
   // Count scheduled TV deliveries, not empty calendar weeks; at most five
   // due episodes over the last year. The DB remains bounded to five receipts.
   for(let w=at;w>=Math.max(terms.startWeekIndex,at-52)&&n<5;w--){
-   if(!scheduled(terms,w))continue;
+   if(!broadcastWeekScheduled(terms.regularSchedule,w))continue;
    const e=evidence.get(w);
    if(!matches(delivery(terms,e,target,w),e))break;
    n++;

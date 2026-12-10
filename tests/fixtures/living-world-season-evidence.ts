@@ -52,6 +52,8 @@ export async function captureFoundationsSeason(pool:TransactionPool,world:string
      sum((payload->>'incrementalCash')::bigint) FILTER(WHERE event_type='SHOW_EVENT_ECONOMICS') AS event_cash,
      sum((payload->>'merchandiseGross')::bigint) FILTER(WHERE event_type='PROMOTION_RECURRING_FINANCES') AS remote_merchandise_gross,
      sum((payload->>'merchandiseCost')::bigint) FILTER(WHERE event_type='PROMOTION_RECURRING_FINANCES') AS remote_merchandise_cost,
+     sum((payload->'featuredAct'->>'cost')::bigint) FILTER(WHERE event_type='PROMOTION_RECURRING_FINANCES') AS featured_act_spend,
+     sum((payload->'featuredAct'->>'net')::bigint) FILTER(WHERE event_type='PROMOTION_RECURRING_FINANCES') AS featured_act_net,
      coalesce(sum((payload->>'amount')::bigint) FILTER(WHERE event_type='CONTRACT_GUARANTEE_PAID'),0) AS guarantees,
      coalesce(sum((payload->>'amount')::bigint) FILTER(WHERE event_type='CONTRACT_APPEARANCE_FEES'),0) AS appearance,
      coalesce(sum((payload->>'amount')::bigint) FILTER(WHERE event_type='COMMERCIAL_PERFORMANCE_BONUS'),0) AS bonus,
@@ -69,7 +71,7 @@ export async function captureFoundationsSeason(pool:TransactionPool,world:string
     e.event_merchandise_gross,e.event_merchandise_cost,e.loss_making_events,
     coalesce(e.unreconciled_events,0) AS unreconciled_events,
     l.media,l.sponsor,l.overhead,l.staff,l.guarantees,l.appearance,l.bonus,l.discipline_income,l.one_off_cost,
-    l.remote_merchandise_gross,l.remote_merchandise_cost,
+    l.remote_merchandise_gross,l.remote_merchandise_cost,l.featured_act_spend,l.featured_act_net,
     coalesce(l.event_cash,0)+coalesce(
      l.recurring_net-l.guarantees-l.appearance+l.bonus+l.discipline_income-l.one_off_cost,0) AS ledger_net
    FROM ppw_promotions p LEFT JOIN events e USING(promotion_id)
@@ -261,11 +263,24 @@ export async function captureFoundationsSeason(pool:TransactionPool,world:string
     FROM ppw_ledger_events WHERE world_id=$1 AND year=1 AND event_type='SHOW_EVENT_ECONOMICS' GROUP BY 1
    ), recurring AS (
     SELECT payload->>'promotionId',week,
-     count(*)<>1 OR bool_or((payload->>'net')::bigint<>
+     count(*)<>1 OR bool_or((payload->>'net')::bigint IS DISTINCT FROM
        (payload->>'mediaIncome')::bigint+(payload->>'sponsorIncome')::bigint
        -(payload->>'fixedOverhead')::bigint-(payload->>'staffCost')::bigint
-       +coalesce((payload->>'merchandiseGross')::bigint,0)-coalesce((payload->>'merchandiseCost')::bigint,0)) AS mismatch
-    FROM ppw_ledger_events WHERE world_id=$1 AND year=1 AND event_type='PROMOTION_RECURRING_FINANCES' GROUP BY 1,2
+       +coalesce((payload->>'merchandiseGross')::bigint,0)-coalesce((payload->>'merchandiseCost')::bigint,0)
+       -coalesce(feature.cost,0)
+       OR (payload ? 'featuredAct' AND (
+        feature.cost IS NULL OR feature.cost<=0 OR feature.gross IS NULL OR feature.gross<0
+        OR feature.fulfilment IS NULL OR feature.fulfilment<0 OR feature.fulfilment>feature.gross
+        OR feature.net IS DISTINCT FROM feature.gross-feature.fulfilment-feature.cost
+        OR feature.gross>coalesce((payload->>'merchandiseGross')::bigint,0)
+        OR feature.fulfilment>coalesce((payload->>'merchandiseCost')::bigint,0)
+        OR feature.status IS NULL OR feature.status NOT IN ('DELIVERED','UNAVAILABLE')
+        OR (feature.status='UNAVAILABLE' AND (feature.gross<>0 OR feature.fulfilment<>0))
+       ))) AS mismatch
+    FROM ppw_ledger_events
+    CROSS JOIN LATERAL jsonb_to_record(coalesce(payload->'featuredAct','{}'::jsonb))
+     AS feature(cost bigint,gross bigint,fulfilment bigint,net bigint,status text)
+    WHERE world_id=$1 AND year=1 AND event_type='PROMOTION_RECURRING_FINANCES' GROUP BY 1,2
    ), curveball_cash AS (
     SELECT l.payload->>'curveballId' AS id,l.event_type,count(*) AS postings,sum((l.payload->>'amount')::int) AS amount
     FROM ppw_ledger_events l WHERE world_id=$1 AND year=1 AND payload ? 'curveballId'

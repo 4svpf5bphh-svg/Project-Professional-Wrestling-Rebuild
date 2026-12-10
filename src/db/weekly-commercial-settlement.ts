@@ -1,3 +1,4 @@
+import {sponsorCrowdBonusSql,sponsorTvBonusSql} from "../domain/sponsor-performance.js";
 import {settleBroadcasterMandates} from "./broadcaster-mandate-settlement.js";
 /** Expire contracts and prepare AI commercial choices inside the existing
  * certified weekly rollover. The canonical recurring-finance SQL has ALREADY
@@ -99,24 +100,15 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
   SELECT d.world_id,d.deal_id,d.promotion_id,
    CASE WHEN d.kind='BROADCAST' THEN episode.crowd_response ELSE c.crowd END AS crowd,
    round(d.agreed_income*coalesce(network.delivery_factor,1)*least(.18,(CASE
-    WHEN d.offer_code='SPONSOR_LOCAL' AND c.hardcore THEN .05
+    ${sponsorCrowdBonusSql}
     WHEN d.offer_code='BROADCAST_GROWTH' AND episode.crowd_response>=70 THEN .04
     WHEN d.offer_code='BROADCAST_INDIE' AND episode.crowd_response>=66 THEN .04
     WHEN d.offer_code='BROADCAST_TV' AND episode.crowd_response>=76 THEN .03
     WHEN d.offer_code='BROADCAST_GLOBAL' AND episode.crowd_response>=82 THEN .04
-    WHEN d.offer_code='SPONSOR_PARTNER' AND c.crowd>=73 THEN .06
-    WHEN d.offer_code='SPONSOR_FOOD' AND c.crowd>=72 THEN .04
-    WHEN d.offer_code='SPONSOR_TECH' AND c.crowd>=76 THEN .05
-    WHEN d.offer_code='SPONSOR_LUXURY' AND c.crowd>=82 THEN .06
     ELSE 0 END)+
     CASE WHEN d.kind='BROADCAST' AND network.rating IS NOT NULL THEN
       least(.12,greatest(0,(network.rating/network.target-1)*.07))
-     WHEN d.kind='SPONSOR' AND c.tv_rating IS NOT NULL AND
-      d.offer_code IN ('SPONSOR_TECH','SPONSOR_LUXURY') AND
-      c.tv_rating >= (CASE p.tier
-       WHEN 'GLOBAL' THEN 3.1 WHEN 'NATIONAL' THEN 1.35
-       WHEN 'RISING' THEN .38 WHEN 'INDEPENDENT' THEN .14
-       ELSE .10 END) THEN .025
+     ${sponsorTvBonusSql}
      ELSE 0 END))::bigint AS amount
   FROM ppw_commercial_deals d
   JOIN certified c ON c.promotion_id=d.promotion_id

@@ -57,7 +57,7 @@ test("a signed new manager compares promotions, books, confirms and reads certif
    const nav=page.getByRole("navigation",{name:"Promotion navigation"});
    if(!baseline){
     await guide.getByRole("button",{name:"Open Business Desk"}).click();
-    await expect(page.getByRole("heading",{name:"Business",exact:true})).toBeVisible();
+    await expect(page.getByRole("heading",{name:"Business Office",exact:true})).toBeVisible();
     await capture("business");
     await page.getByRole("button",{name:"← Back",exact:true}).click();
     await guide.getByRole("button",{name:"View roster"}).click();

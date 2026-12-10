@@ -1,3 +1,5 @@
+import {broadcastWeekScheduled,type BroadcastNetworkTerms} from "./broadcast-network-review.js";
+
 export const MANDATE_WINDOW=13;
 export type MandateStage="ON_TRACK"|"WARNING"|"PROBATION"|"NOTICE"|"CANCELLED";
 export interface BroadcasterMandate {
@@ -37,3 +39,32 @@ export function reviewBroadcasterMandate(input:{
 }
 export const probationPay=(agreed:number,baseline:number,stage:MandateStage)=>
  stage==="PROBATION"||stage==="NOTICE"?agreed-Math.floor(Math.max(0,agreed-baseline)/2):agreed;
+
+
+/** Project the next checkpoint from the same recurrence used by settlement.
+ * Future episodes are counted only on the contracted calendar, one per week. */
+export function upcomingBroadcasterMandate(input:{
+ progress:BroadcasterMandate|null;now:number;start:number;end:number;
+ schedule:BroadcastNetworkTerms["regularSchedule"];
+}){
+ const {progress,now,start,end,schedule}=input;
+ const from=Math.max(start,now,(progress?.assessedWeek??-1)+1);
+ const notice=progress?.stage==="NOTICE";
+ if(from>end||progress?.stage==="CANCELLED")return null;
+ let week=notice?Math.max(from,(progress.noticeWeek??from)+4):
+  start+Math.floor((from-start)/MANDATE_WINDOW)*MANDATE_WINDOW+MANDATE_WINDOW-1;
+ if(week>end)return null;
+ let remaining=0;
+ for(let next=from;next<=week;next++)
+  remaining+=Number(broadcastWeekScheduled(schedule,next));
+ const completed=progress?.scheduled??0;
+ if(notice)while(completed+remaining<2&&week<end){
+  week++;
+  remaining+=Number(broadcastWeekScheduled(schedule,week));
+ }
+ if(notice&&completed+remaining<2)return null;
+ const delivered=progress?.delivered??0;
+ const scheduled=completed+remaining;
+ return {week,delivered,completed,remaining,
+  minimumEpisodes:notice?2:3,required:Math.max(0,Math.ceil(scheduled*.75)-delivered)};
+}

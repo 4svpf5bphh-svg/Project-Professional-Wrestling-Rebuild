@@ -1,3 +1,4 @@
+import {setFeaturedAct} from "../db/featured-acts.js";
 import {confirmPromoterStatement} from "../db/promoter-dialogue.js";
 import {isRightHandCharacter} from "../domain/right-hand.js";
 import {saveRightHandPreference,readRightHandHistory,readRightHandResults} from "../db/right-hand.js";
@@ -441,6 +442,12 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
    throw new Error("Invalid sporting goal");
   return setSportingGoalAsActor(context,{worldId,promotionId,requestId,expectedRevision,
    goal:p.goal,targetWeeks:p.targetWeeks});
+ }
+ if(method==="setFeaturedAct"){
+  if(typeof p.expectedRevision!=="number"||!Number.isSafeInteger(p.expectedRevision))
+   throw new Error("Invalid featured-act revision");
+  return setFeaturedAct(context.pool,{...partnerScope,personId:p.personId===null?null:id("personId"),
+   requestId:id("requestId"),expectedRevision:p.expectedRevision});
  }
  if(method==="setSpendingPlan"){
   const values=[p.weeklyWageLimit,p.showTalentLimit,p.cashReserve];

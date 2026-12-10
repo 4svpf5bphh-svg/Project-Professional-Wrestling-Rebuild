@@ -1,3 +1,40 @@
+## 2026-12-10 — Signed Finance freshness journey
+
+Run 48597136876 passed the hosted WebKit and Chromium Business captures and the authenticated browser suite. The broader signed freshness test still referenced the earlier cash panel labels and secondary navigation. The assertions now check the approved Finance header and Event Accounts link, exact balances after warm navigation and a stale response, and separate balances after switching managers. Application code and the signed screenshot evidence match the preceding checkpoint.
+
+## 2026-12-10 — Ratings War and WebKit verification corrections
+
+Run 48594554943 identified that the Ratings War shortcut reread the same Business projection when switching to Commercials. Restored its local pane switch. The overview gives the cash figures more room at 320px and the signed geometry assertion checks the rendered text bounds and single-line treatment across browser engines. The gate retains viewport captures and reports the failing figure dimensions. Fresh exact-head **Verify rebuild** is required.
+
+## 2026-12-10 — Business regression journeys
+
+Updated the existing career move, board mandate, sealed broadcast bid and Kayfabe Wallet journeys to use the integrated Business heading, Board & Goals tab and visible next-term offers. The signed viewport evidence is unchanged. Use the latest PR head for the hosted result.
+
+## 2026-12-10 — Seven approved Business screens
+
+Recovered the cross-workspace branch and confirmed PR #189 and hosted run 48557360782 at `73ddb422db55777e29c57e782f3f4f572d945129`. Compared the Business overview with the approved archive and applied all six desk layouts in the existing Business routes. Adapted illustrative investment and touring choices to the real Staff Office, Talent Development, Show Planner and market evidence. Removed Talent Manager's separate forecast disclosure, retained the signed forecast, spending guidance and recovery controls, and relaid out standing, commercial terms, event receipts and the featured-act editor. Tests exercise the existing commands through the new tabs, including the privacy fence, and retain signed captures at 320, 390, 430 and 1280px. [Design, scope reconciliation and verification](mpr7/BUSINESS-DESIGNS.md). No additional three-year replay is needed for this presentation change.
+
+## 2026-12-10 — Reconcile featured-act costs in the year-one diagnostic
+The hosted gate on the approved overview reached the seed 7241 tier diagnostic after the other mandatory application checks. The old recurring-finance evidence calculation omitted the featured-act spend introduced in MPR7. The read-only reporter now reconciles that spend explicitly, validates the nested featured-act receipt and records campaign spend and net in the annual output. The same 52-week tier diagnostic passed locally. Application source, migration and prior matched matrix remain valid.
+
+## 2026-12-10 — Approved Business overview integrated
+Implemented the owner's approved Management Hub replacement with the original route, six existing destinations, and a compact three-by-two grid in Arena Pulse. The overview uses private certified projections and the existing featured-act form. The other Business screen layouts stay in their existing design. Reused the commercial matrix and rehearsed migration because the approved overview changes presentation. See [signed evidence](mpr7/EVIDENCE.md).
+
+## 2026-12-10 — MPR7 matched and signed verification
+The completed three-seed 156-week Cloud comparison preserves per-company annual P&L, quarterly contract/deal/venue cohorts and sampled workload. All 144 promotion-years reconcile, all 24 companies end healthy in each version, and the candidate changed aggregate year-three cash by −0.16%. Match and TV distributions are in the [evidence](mpr7/EVIDENCE.md). The local unit, PostgreSQL, signed Chromium and hosted WebKit checks passed. Reapplied 0231 to a populated exact-released disposable save and verified unchanged legacy financial rows. Added annual creative diagnostics for independent reproduction without rerunning the matrix. The existing-desk features are playable. Owner decision on the supplied overview layout remains open.
+
+## 2026-12-10 — MPR7 commercial decisions checkpoint
+Reconciled the 65-week rollout against recovered year one. No general renewal payroll cliff or venue pricing exploit established. Reused network mandates, sponsor triggers, programme audience effects and existing producer and venue models. Added 0231, a one-week privately editable featured-act commitment, the bounded AI decision and recurring receipt, and certified manager spotlight for the actual client. Existing Commercials, Financial Activity, Staff and Ringside gained actionable details. Local PostgreSQL, approved media and signed Chromium passed. The marked layout proposal still needs approval. Paired commercial matrices and exact-head CI are pending. See [MPR7 evidence](mpr7/EVIDENCE.md).
+
+## 2026-12-10 — MPR7 rollover instrumentation and Business Office design review
+Verified exact remote commission branch and PR head. Extended the certified tier fixture with offline quarterly P&L receipts, deal terms, contract cohorts and venue evidence. Rehearsed released migrations through 0230 on local PostgreSQL 16. Started the seed 7241 65-week baseline. Rendered the standalone Business Office proposal at 320, 390, 430 and 1280px, checked horizontal fit and expandable campaign details, and preserved representative captures. No runtime change in this checkpoint.
+
+## 2026-12-10 — MPR7 commissioned
+Owner confirms prior raw Colab archive unavailable; authorises MPR7. Updated active scope, roadmap and cross-account resume instructions. Targeted disposable diagnostics first, then integrated implementation; no extra full baseline matrix until justified and no production operations. MPR8 provisional.
+
+## 2026-12-10 — Post-MPR6 advisory consolidation
+Five specialist reports assessed against released source and recovered existing 52-week results; draft MPR7/MPR8 specifications and evidence recorded. No runtime code, production access or new simulation. See MPR7-ADVISORY-INVESTIGATION.md. MPR6 release 3c98a7c4b2e4d868f30e9e8724ab7c782bb413ab; next owner commission before implementation.
+
 # PPW development checkpoint ledger
 
 ## 2026-12-10 — Six-button World and Media navigation

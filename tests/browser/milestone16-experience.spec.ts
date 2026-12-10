@@ -135,6 +135,7 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
     (await call(crown,"load",{showId})).tournamentBouts;
 
    await page.goto(host.origin+"/#/business-standing");await page.reload();
+   await page.getByRole("tab",{name:"Identity",exact:true}).click();
    await page.getByText("House style",{exact:true}).click();
    await page.getByRole("spinbutton",{name:"Workrate (%)"}).fill("55");
    await page.getByRole("spinbutton",{name:"Entertainment (%)"}).fill("15");
@@ -143,7 +144,8 @@ test("two signed bookers play the recap, tactical calls, a tag cup and a block w
    await expect(page.getByRole("slider",{name:"Workrate share",exact:true})).toHaveValue("55");
    await expect(page.getByRole("img",{name:/^Target house style: Workrate 55%/})).toBeVisible();
    await capture("house-style",".ppw-business-standing-card:has-text('House style')");
-   await page.getByRole("button",{name:"Set house style"}).click();
+   await page.getByRole("button",{name:"Preview style change"}).click();
+   await page.getByRole("dialog",{name:"Change the house style?"}).getByRole("button",{name:"Set house style"}).click();
    await expect(page.getByText(/Takes hold in 8 weeks/)).toBeVisible();
    expect((await call(crown,"business")).houseStyle).toMatchObject({target:{
     workrate:55,entertainment:15,traditional:20,alternative:10},weeksRemaining:8});

@@ -1,4 +1,6 @@
 # Living World — reusable calibration evidence
+
+MPR7 baseline and matched commercial verification are tracked in [MPR7 evidence](../mpr7/EVIDENCE.md). The released seed 7241 baseline certified 65 weeks on disposable PostgreSQL. All 40 promotion-quarter ledger movements reconcile, and Global guarantees are flat across the first year rollover. The final three-seed Cloud comparison certified 468 weeks per application and reconciled all 144 promotion-years. Twenty-four companies finished healthy for each version.
 Status: **released A1 baseline captured**. A2 owns the matched candidate and combined tuning. A3 owns selected long-run verification.
 
 ## Reference evidence (reported, not fresh matched)

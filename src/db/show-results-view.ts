@@ -101,6 +101,7 @@ export interface CompletedShowView {
   attendanceBasis?:{venueCapacity:number;competitiveDemand:number};
   programmeDelivery?:ShowDelivery;
   productionCost:string;travelCost:string;appearanceFees:string;
+  merchandiseGross?:string;merchandiseCost?:string;
   totalCost:string;netResult:string;incrementalCash:string}|null;
 }
 const human=(v:string)=>v.toLowerCase().replaceAll("_"," ")
@@ -124,6 +125,7 @@ export async function readCompletedShowView(
     attendance:number|null;booked_demand:number|null;gate_revenue:string|null;ppv_revenue?:string|null;venue_cost:string|null;
     attendance_basis:{venueCapacity:number;competitiveDemand:number}|null;programme_delivery:ShowDelivery|null;
     production_cost:string|null;travel_cost:string|null;
+    merchandise_gross:string|null;merchandise_cost:string|null;
     appearance_fees:string|null;total_cost:string|null;
     net_result:string|null;incremental_cash:string|null;
     shortform_json:unknown|null;shortform_state:string|null;
@@ -574,6 +576,9 @@ export async function readCompletedShowView(
     gateRevenue:rows[0]!.gate_revenue!,
     ...(rows[0]!.ppv_revenue==null?{}:{ppvRevenue:rows[0]!.ppv_revenue}),
     venueCost:rows[0]!.venue_cost!,
+    ...(Number(rows[0]!.merchandise_gross)>0?{
+     merchandiseGross:rows[0]!.merchandise_gross!,merchandiseCost:rows[0]!.merchandise_cost!,
+    }:{}),
     productionCost:rows[0]!.production_cost!,
     travelCost:rows[0]!.travel_cost!,
     appearanceFees:rows[0]!.appearance_fees!,

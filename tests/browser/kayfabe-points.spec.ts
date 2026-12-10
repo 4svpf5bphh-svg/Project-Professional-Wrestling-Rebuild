@@ -54,7 +54,7 @@ test("iPhone Kayfabe Points shows cosmetic catalogue, secure account actions and
   return route.fulfill({json:{}});
  });
  await page.goto("/#/business");
- await expect(page.getByRole("heading",{name:"Business"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Business Office",exact:true})).toBeVisible();
  expect(calls).toEqual(["business"]);
  await page.getByRole("button",{name:"More",exact:true}).click();
  await page.getByRole("dialog",{name:"More"}).getByRole("searchbox",{name:"Search management destinations"}).fill("KP Wallet");

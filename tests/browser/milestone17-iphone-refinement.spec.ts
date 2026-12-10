@@ -316,6 +316,7 @@ test("signed iPhone refinement workspaces remain readable and reachable",async({
 
    await go("business-standing");
    await capture("business-standing",page.locator(".ppw-business-growth"));
+   if(!baseline)await page.getByRole("tab",{name:"Identity",exact:true}).click();
    await page.getByText("House style",{exact:true}).click();
    await capture("house-style",page.locator(".ppw-house-style-controls"));
    if(!baseline){
@@ -954,6 +955,7 @@ test("signed company objectives show certified standing and cross-year goals",as
    await expect(routes.getByText("1 / 6 qualifying weeks")).toHaveCount(2);
    await expect(routes.getByText("0 / 1 markets with qualifying gates in two different weeks.")).toBeVisible();
    await expect(page.getByText("Year 2 · Week 52",{exact:true})).toBeVisible();
+   await page.getByRole("tab",{name:"Board & Goals"}).click();
    const goal=page.locator(".ppw-business-sporting-goal");
    await expect(goal.getByText("Year 1, Week 50 to Year 2, Week 10",{exact:true})).toBeVisible();
    await expect(goal.getByText("1 of 6 qualifying weeks",{exact:true})).toBeVisible();
@@ -966,14 +968,16 @@ test("signed company objectives show certified standing and cross-year goals",as
    await dialog.getByRole("button",{name:"Accept mandate",exact:true}).click();
    await expect(board.getByText(/0 of 32 qualifying weeks/)).toBeVisible();
    expect(await standing()).toEqual(original);
+   await page.getByRole("tab",{name:"Identity",exact:true}).click();
    await page.getByText("House style",{exact:true}).click();
    await expect(page.getByText("Technical execution",{exact:true})).toBeVisible();
-   await expect(page.getByRole("button",{name:"Set house style",exact:true})).toBeDisabled();
+   await expect(page.getByRole("button",{name:"Preview style change",exact:true})).toBeDisabled();
    await page.getByRole("spinbutton",{name:"Workrate (%)",exact:true}).fill("40");
    await expect(page.getByText("Total 115% · Adjust to 100%")).toBeVisible();
    await page.getByRole("spinbutton",{name:"Entertainment (%)",exact:true}).fill("10");
-   await expect(page.getByRole("button",{name:"Set house style",exact:true})).toBeEnabled();
-   await page.getByRole("button",{name:"Set house style",exact:true}).click();
+   await expect(page.getByRole("button",{name:"Preview style change",exact:true})).toBeEnabled();
+   await page.getByRole("button",{name:"Preview style change",exact:true}).click();
+   await page.getByRole("dialog",{name:"Change the house style?"}).getByRole("button",{name:"Set house style"}).click();
    await expect(page.getByText(/Takes hold in 8 weeks/)).toBeVisible();
    const cdp=await context.newCDPSession(page);
    if(evidence)await mkdir(evidence,{recursive:true});
@@ -982,9 +986,11 @@ test("signed company objectives show certified standing and cross-year goals",as
     await page.setViewportSize({width,height});
     await cdp.send("Emulation.setDeviceMetricsOverride",{mobile,width,height,deviceScaleFactor:1});
     await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:mobile?{top:47,bottom:34}:{top:0,bottom:0}});
+    await page.getByRole("tab",{name:"Standing",exact:true}).click();
     await routes.scrollIntoViewIfNeeded();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
     if(evidence)await page.screenshot({path:join(evidence,"d1-standing-"+width+".png"),animations:"disabled"});
+    await page.getByRole("tab",{name:"Board & Goals"}).click();
     await goal.scrollIntoViewIfNeeded();
     if(evidence)await page.screenshot({path:join(evidence,"d1-objectives-"+width+".png"),animations:"disabled"});
    }

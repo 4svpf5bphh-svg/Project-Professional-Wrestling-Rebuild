@@ -1,3 +1,4 @@
+import {sceneMerchandiseSpotlight} from "../domain/merchandise.js";
 import {angleDuration,showTransitionMinutes} from "../domain/show-delivery.js";
 import {settleTitleOpportunityDefences} from "./tournament-title-opportunity.js";
 import {afterBellMinutes} from "../domain/booking-psychology.js";
@@ -253,7 +254,10 @@ export async function resolveCanonicalShow(
     const certified=receipt.segments.find(s=>s.slotId===segment.slotId);
     if(!certified||certified.outcome==="REFUSED"||segment.kind==="VIDEO_PACKAGE")continue;
     for(const id of onScreenSegmentPeople(segment)){
-     const spotlight=segment.specialMoment&&certified.outcome==="HAPPENS"&&certified.crowdResponse>=74?.7:0;
+     const spotlight=sceneMerchandiseSpotlight({
+      delivered:certified.outcome==="HAPPENS",crowd:certified.crowdResponse,specialMoment:Boolean(segment.specialMoment),
+      clientSupport:certified.managerSupport?.clientId===id?certified.managerSupport.impact:undefined,
+     });
      merchandiseAppearances.set(id,Math.max(spotlight,merchandiseAppearances.get(id)??0));
     }
    }

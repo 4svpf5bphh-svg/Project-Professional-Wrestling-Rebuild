@@ -4,6 +4,7 @@ export interface WeeklyBusinessCommitments {
  staffWages:number;
  plannedVenueHire:number;
  plannedBaseShowCosts?:number;
+ featuredActCost?:number;
 }
 
 /** Cash scenario based on the terms already in force. A deal still pays in
@@ -21,7 +22,7 @@ export function businessOutlook(input:{
   const sponsor=expired.find(deal=>deal.kind==="SPONSOR")?.baselineIncome??input.sponsor;
   const merchandise=index<4?Math.round((input.lastRemoteMerchandise??0)*.68**(index+1)):0;
   const income=media+sponsor+merchandise;
-  const outgoings=input.overhead+week.wrestlerWages+week.staffWages;
+  const outgoings=input.overhead+week.wrestlerWages+week.staffWages+(week.featuredActCost??0);
   balance+=income-outgoings;
   afterPlannedShows+=income-outgoings-week.plannedVenueHire-(week.plannedBaseShowCosts??0);
   return {...week,income,outgoings,balance,afterPlannedShows,...(merchandise?{merchandise}:{})};

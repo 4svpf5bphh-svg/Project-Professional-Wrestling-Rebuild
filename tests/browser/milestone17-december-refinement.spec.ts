@@ -124,6 +124,7 @@ test("signed December workspaces retain records, private contacts, business rout
     await expect(page.getByRole("button",{name:/Alex Shelley.*Conversation/})).toBeFocused();
     await page.goto(host.origin+"/#/business-standing");
     await expect(page.getByRole("heading",{name:"Company Standing",level:1})).toBeVisible();
+    if(!baseline)await page.getByRole("tab",{name:"Identity",exact:true}).click();
     const style=page.getByText("House style",{exact:true});
     await expect(style).toBeVisible();
     if(!baseline){

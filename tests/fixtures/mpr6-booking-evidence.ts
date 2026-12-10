@@ -2,12 +2,12 @@ import {withWorldTransaction,type TransactionPool} from "../../src/db/transactio
 
 /** An offline diagnostic after certification. Keep evidence reads outside the
  * weekly meter. Order same-week bouts by the certified broadcast and slot. */
-export function captureMpr6BookingEvidence(pool:TransactionPool,worldId:string){
+export function captureMpr6BookingEvidence(pool:TransactionPool,worldId:string,includeAnnual=false){
  return withWorldTransaction(pool,async tx=>{
   await tx.query("SET TRANSACTION READ ONLY",[]);
-  const lineups=await tx.query(`
+  const lineupRows=await tx.query<{year:number|null} & Record<string,unknown>>(`
    WITH bouts AS (
-    SELECT s.promotion_id,s.show_id,(s.year-1)*52+s.week-1 AS wk,m.position,d.show_day,d.booking_class,
+    SELECT s.promotion_id,s.show_id,s.year,(s.year-1)*52+s.week-1 AS wk,m.position,d.show_day,d.booking_class,
      card.payload->>'bookingDivision' AS division,
      card.payload->'participants' AS cast_json,
      CASE WHEN jsonb_typeof(card.payload->'sides')='array' THEN
@@ -18,7 +18,7 @@ export function captureMpr6BookingEvidence(pool:TransactionPool,worldId:string){
       ) grouped)
      ELSE (SELECT jsonb_agg(jsonb_build_array(p->>'personId') ORDER BY p->>'personId')
       FROM jsonb_array_elements(card.payload->'participants') p) END AS lineup,
-     f.rating_stars AS stars,
+     f.rating_stars AS stars,jsonb_array_length(f.injuries_json) AS injuries,
      EXISTS(SELECT 1 FROM ppw_programme_resolved_activities a
       WHERE a.world_id=s.world_id AND a.promotion_id=s.promotion_id AND a.show_id=s.show_id
        AND a.slot_id=m.match_id AND a.kind='MATCH') AS linked,
@@ -44,17 +44,20 @@ export function captureMpr6BookingEvidence(pool:TransactionPool,worldId:string){
      sum(appearances) FILTER(WHERE rank<=5)::numeric/nullif(sum(appearances),0),3) AS top5_share
     FROM exposure_rank GROUP BY 1
    )
-   SELECT h.promotion_id,count(*)::int AS bouts,count(*) FILTER(WHERE prior>=3)::int AS prior_three,
+   SELECT h.promotion_id,${includeAnnual?"h.year":"null::integer"} AS year,count(*)::int AS bouts,count(*) FILTER(WHERE prior>=3)::int AS prior_three,
     count(*) FILTER(WHERE recent>0 AND NOT (linked OR title))::int AS filler_repeat_8,
     count(*) FILTER(WHERE recent>0 AND (linked OR title))::int AS featured_repeat_8,
     count(*) FILTER(WHERE NOT linked)::int AS unlinked,count(*) FILTER(WHERE title)::int AS title_bouts,
     count(*) FILTER(WHERE division='WOMEN')::int AS women_bouts,
     count(*) FILTER(WHERE stars=5)::int AS five_stars,round(avg(stars),3) AS mean_stars,
+    sum(h.injuries)::int AS injuries,
     round(avg(stars) FILTER(WHERE booking_class='REGULAR'),3) AS regular_stars,
     round(avg(stars) FILTER(WHERE booking_class='PREMIUM'),3) AS premium_stars,
     cast_totals.people,cast_totals.top5_share
-   FROM history h JOIN cast_totals USING(promotion_id) GROUP BY h.promotion_id,cast_totals.people,cast_totals.top5_share
-   ORDER BY h.promotion_id`,[worldId]);
+   FROM history h JOIN cast_totals USING(promotion_id)
+   GROUP BY h.promotion_id,cast_totals.people,cast_totals.top5_share
+    ${includeAnnual?", GROUPING SETS ((),(h.year))":""}
+   ORDER BY h.promotion_id,year NULLS FIRST`,[worldId]);
   const programmes=await tx.query(`
    SELECT p.promotion_id,count(*)::int AS starts,count(*) FILTER(WHERE p.status='COMPLETED')::int AS completed,
     count(*) FILTER(WHERE p.status='INACTIVE')::int AS retired,
@@ -76,6 +79,8 @@ export function captureMpr6BookingEvidence(pool:TransactionPool,worldId:string){
    JOIN ppw_booking_drafts d ON d.world_id=s.world_id AND d.draft_id=s.show_id
    WHERE s.world_id=$1 AND d.booking_origin='AI' AND e.programme_delivery->>'format'='TV'
    GROUP BY 1,2,3 ORDER BY 1,2,3`,[worldId]);
-  return {lineups,programmes,delivery};
+  const lineups=lineupRows.filter(row=>row.year===null).map(({year,...row})=>row);
+  const annual=lineupRows.filter(row=>row.year!==null).map(({people,top5_share,...row})=>row);
+  return {lineups,programmes,delivery,...(includeAnnual?{annual}:{})};
  });
 }
