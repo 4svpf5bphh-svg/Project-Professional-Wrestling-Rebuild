@@ -15,7 +15,7 @@ import {
  buildWrestlerCorrespondenceBatchPayload,
  complexWrestlerDialogue,
  validateWrestlerCorrespondenceBatch,
- wrestlerVoiceDirection,
+ correspondenceVoiceDirection,
  type WrestlerCorrespondenceItem,
  type WrestlerCorrespondenceMode,
  type WrestlerInterveningEvent
@@ -148,7 +148,7 @@ function buildItem(row:ClaimedRow,key:string):WrestlerCorrespondenceItem{
   key,requestId:row.request_id,mode:row.mode,personId:row.person_id,
   name:row.name,ringName:row.ring_name,gimmick:row.gimmick,alignment:row.alignment,
   promotionName:row.promotion_name,
-  voiceDirection:wrestlerVoiceDirection(row.person_id,row.ring_name??row.name,row.gimmick),
+  voiceDirection:correspondenceVoiceDirection(row.person_id,row.name,row.ring_name,row.gimmick),
   personality,
   traits:traits.map(t=>wrestlerTraitLabels[t]),
   careerStage:row.career_stage,

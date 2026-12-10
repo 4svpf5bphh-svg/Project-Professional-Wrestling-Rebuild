@@ -1,5 +1,9 @@
 # Current PPW development state — MPR6
 
+## 2026-12-10 — MPR6 creative freedom checkpoint
+
+Owner approved consolidated refinement after Y1W44 audit. Public and wrestler dialogue changes implemented: shared evidence validation replaces promoter blanket ban on numerical figures and signing/result vocabulary, lively fan prompt and diverse topics, named voice precedence and representative new character profiles. Focused regressions added. Next checkpoint enriches private adviser context and broadcast delivery evidence before integrated verification. No live provider transport, production changes or release.
+
 ## 2026-12-09 — MPR6 integrated review candidate
 
 Resume from the remote HEAD of `multiplayer-readiness/mpr6-intelligent-rivals` using CODEX-START. The draft PR points to the integrated candidate. The contract safeguard follows `d12f820471bbad06c7c409128828e28b790095b5` and binds second programme scenes to the contracts reserved for their bouts. The latest checkpoint isolates the mocked Terra test allowance ledger from the parallel PostgreSQL suite. Both tracks are playable. Migration 0230 adds the public statement archive and fenced editor copy. Managers confirm exact words using signed News actions. Both managers see the same published threads, including older AI attribution after ownership changes. Local focused, signed and paired tier checks passed. The draft PR tracks the exact-head integrated hosted run. Next owner actions are independent matched Colab and review of card volume, voices and mobile behavior. [Gameplay and screen evidence](mpr6/EVIDENCE.md) · [Calibration](living-world/CALIBRATION.md#mpr6-integrated-candidate)

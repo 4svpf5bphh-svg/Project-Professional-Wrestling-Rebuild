@@ -1,5 +1,9 @@
 # PPW development checkpoint ledger
 
+## 2026-12-10 — MPR6 creative freedom checkpoint
+
+Owner approved consolidated refinement after Y1W44 audit. Public and wrestler dialogue changes implemented: shared evidence validation replaces promoter blanket ban on numerical figures and signing/result vocabulary, lively fan prompt and diverse topics, named voice precedence and representative new character profiles. Focused regressions added. Next checkpoint enriches private adviser context and broadcast delivery evidence before integrated verification. No live provider transport, production changes or release.
+
 ## 2026-12-09 — MPR6 disposable provider isolation
 
 Parent `12978d52d53132ebbce07c8e7654a012aa92d4c6`. The full PostgreSQL run passed 302 of 303 cases and exposed shared allowance state between the new mocked Terra fixture and the existing weekly correspondence accounting test. The promo fixture now uses a temporary PostgreSQL schema containing its own copy of the real allowance table, while the application queries, content and shared production policy stay the same. The exact application tree passed the repeated 52-week tier probe with the same booking distributions and zero provider transports. The six-case correspondence and promoter fixture rerun passed. Re-run the full PostgreSQL and exact-head hosted gates on the draft PR.

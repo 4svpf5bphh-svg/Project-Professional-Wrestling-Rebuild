@@ -48,3 +48,15 @@ test("provider fields are independent additions and human previews have distinct
  assert.equal(new Set(replies.map(x=>x.text)).size,4);
  assert.ok(replies.every(x=>x.text.includes(statement.authorName)||x.text.includes(statement.promotionName)));
 });
+
+test("promoters may discuss verified signings and exact ratings without creating deals",()=>{
+ const signing={...statement,source:{...statement.source,id:"signing:nova",title:"Nova signed with Arena Pro",summary:"Nova signed with Arena Pro."}};
+ const candidate={...valid,source:signing.source.id,text:"Nova signed with Arena Pro. I reckon they bought themselves a headline, not an audience."};
+ assert.equal(validatePromoterCopy(candidate,signing),candidate.text);
+ assert.equal(validatePromoterCopy({...candidate,text:"Nova signed with Frontier Pro. I think Arena Pro missed out."},signing),null);
+ const rating={...statement,source:{...statement.source,id:"broadcast:ratings:weekly",title:"Weekly TV watch: Arena Pro",summary:"Arena Pro: 1.50 household rating."}};
+ const take={...valid,source:rating.source.id,text:"Arena Pro got a 1.50 household rating. I'd rather have an audience that comes back next week."};
+ assert.equal(validatePromoterCopy(take,rating),take.text);
+ assert.equal(validatePromoterCopy({...take,text:"Arena Pro got a 4.50 household rating. I'd rather have loyal fans."},rating),null);
+ assert.equal(validatePromoterCopy({...candidate,text:"I watched Arena Pro sign somebody else today."},signing),null);
+});

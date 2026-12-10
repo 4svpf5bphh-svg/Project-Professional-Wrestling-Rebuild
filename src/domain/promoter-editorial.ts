@@ -25,7 +25,7 @@ export function includePromoterEditorial<T extends EditorialBody>(body:T,slots:r
     parent:{type:slot.parent?"string":"null"},text:{type:"string"}}};
  }
  next.max_completion_tokens+=slots.length*150;
- next.messages[0]!.content+=" Fictional promoter statements are separate from Wire, fans and wrestlers. For each owner key, copy speaker, target, source and parent (its id or null) exactly. Write fresh first-person wrestling opinion in that owner's voice, 35–245 characters. Refer to the public topic or answer the earlier exact quote, using its idea in your own words. Give the rival some credit, challenge their thinking or take a dry shot at the wrestling. Write no quotes, claims about results, numbers, employment, health, private motives or commitments. Speculation stays speculation. Print only the owner's words in text.";
+ next.messages[0]!.content+=" Fictional promoter statements are separate from Wire, fans and wrestlers. For each owner key, copy speaker, target, source and parent (its id or null) exactly. Write a fresh first-person statement, 20–245 characters. These are competitive wrestling promoters, not PR assistants: boast, needle a rival, challenge their booking philosophy, give grudging respect or answer their actual previous comment. Refer to supplied public facts naturally, including confirmed signings, exact ratings and results when useful; never invent or reverse a fact, quote a human who did not speak, imply private access or make binding promises. Speculation stays speculation. Be as colourful as the character calls for. No invented allegations. Print only the owner's words in text.";
  next.messages[1]!.content=JSON.stringify({edition:JSON.parse(next.messages[1]!.content),promoters:slotsByKey});
  return next;
 }

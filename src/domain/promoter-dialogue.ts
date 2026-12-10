@@ -1,4 +1,5 @@
 import type {AiPromotionIdentity} from "./ai-promotion-strategy.js";
+import {validatePublicEditorialOpinion,type WeeklyStory} from "./weekly-world-editorial.js";
 
 export interface PromoterTopic {
  id:string;year:number;week:number;promotionId:string;promotionName:string;
@@ -97,7 +98,14 @@ export function fallbackPromoterLine(identity:AiPromotionIdentity,target:string,
 }
 
 const unsafe=/[<>"“”«»\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]|https?:|www\.|@[\p{L}\p{N}_]|\b(?:idiot|moron|scumbag|bastard|kill|threaten|rape|drugs?|abuse|fraud|corrupt|liar|backstage sources?|my sources?|private|leak\w*|insider|secret|prompt|authentication)\b/iu;
-const unsupported=/[0-9]|\b(?:sign(?:s|ed|ing)?|re[- ]?sign(?:s|ed|ing)?|acquired|recruited|hired|fired|released|terminated|contract|guaranteed|booked|scheduled|confirm(?:s|ed|ing)?|announced|trade(?:d|s)?|debut(?:ed|ing)?|retired|hospital\w*|injur\w*|concussion|fractur\w*|medic\w*|surgery|attacked|defeat(?:s|ed)?|beat|pin(?:s|ned)?|submit(?:s|ted)?|retain(?:s|ed)?|cheated|won|wins|lost|loses|drew|outdrew|sold out|tickets sold|attendance|ratings? (?:rose|fell)|(?:will|[a-z]+['’]ll) (?:sign|fire|hire|book|face|wrestle|defend|appear|buy|pay)|brought [^.!?]{1,40} in|let [^.!?]{1,40} go|(?:made|make) it official|said|told|claimed|whispered|admitted|promised)\b/i;
+// Shared editorial checks handle verified results, title and signing claims.
+const unauthorized=/\b(?:i|we)(?:['’]ll| will| guarantee to| promise to) (?:sign|fire|hire|book|face|wrestle|defend|appear|buy|pay)\b|\b(?:guaranteed|promised|made it official|make it official|i (?:confirm|announced))\b|\b(?:said|told|claimed|whispered|admitted)\s*(?:that\s+)?(?:i|we|he|she|they|[A-Z])\b/i;
+const extraMaterial=/\b(?:re[- ]?signed|re[- ]?signing|acquired|recruited|hired|fired|terminated|traded|retired|cheated|drew|outdrew|released|suspended|hospital\w*|concussion|fractur\w*|medic\w*|surgery|injur\w*|attacked|got hurt|brought [^.!?]{1,40} in|let [^.!?]{1,40} go|(?:saw|watched|heard) [^.!?]{1,70} sign\b)\b/i;
+function publicStory(topic:PromoterTopic):WeeklyStory{
+ const sourceKind=topic.id.startsWith("title:")?"TITLE":topic.id.startsWith("match:")?"MATCH":
+  topic.id.startsWith("broadcast:")?"RATINGS":"EVENT";
+ return {...topic,showId:topic.showId??undefined,sourceKind,certainty:topic.desk==="OFFICIAL"?"CONFIRMED":"SPECULATION"};
+}
 const key=(s:string)=>s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
 export function validatePromoterCopy(value:unknown,statement:PromoterStatement,earlier:readonly string[]=[]):string|null{
  if(!value||typeof value!=="object"||Array.isArray(value))return null;
@@ -105,7 +113,12 @@ export function validatePromoterCopy(value:unknown,statement:PromoterStatement,e
  if(r.speaker!==statement.promotionId||r.target!==statement.targetId||
   r.source!==statement.source.id||r.parent!==(statement.parent?.id??null)||typeof r.text!=="string")return null;
  const quote=r.text.trim();
- if(quote.length<35||quote.length>245||unsafe.test(quote)||unsupported.test(quote))return null;
+ if(quote.length<20||quote.length>245||unsafe.test(quote)||unauthorized.test(quote))return null;
+ const facts=statement.source.title+" "+statement.source.summary;
+ for(const clause of quote.split(/(?<=[.!?;])\s+/u)){
+  if(extraMaterial.test(clause)&&(statement.source.desk!=="OFFICIAL"||!key(facts).includes(key(clause))))return null;
+ }
+ if(!validatePublicEditorialOpinion(quote,publicStory(statement.source)))return null;
  const words=key(quote).split(" ");
  const references=[statement.source.title,statement.parent?.text??""].flatMap(s=>key(s).split(" "))
   .filter(w=>w.length>=5&&!["about","their","around","there","those","where","after","really"].includes(w));
