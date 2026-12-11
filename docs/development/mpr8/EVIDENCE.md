@@ -222,3 +222,66 @@ Both migrations preserve the pre-change digest through two applications and rest
 
 
 The signed shared-event path required one additional compatibility check. A pre-existing $45,000 joint budget still admits and freezes the event under the original calculation. New event quotes account for the room, and the same tests continue to enforce injury, expiry, cash, venue conflict, creative approval and both managers' consent. The five-tier accounting fixture keeps its original profit and crisis assertions at viable calibrated recurring costs.
+
+
+## Final economic replay and owner handover
+
+The certified replay used the economic runtime in `c8769ce39b63f5641cd1ea9484f8a356267dcd0d`. The follow-up application head `e6528db2cac9c609f9fce78af59f1792209a8cea` preserves already agreed two-manager supershow budgets. The shared-show path is outside the autonomous replays. Tested locally on Node 24.22.3 and disposable PostgreSQL 16.16. [Exact application verification](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions/runs/48894882468)
+
+### Three matched seasons
+
+| Seed | Released cash, Y3 | Refined cash, Y3 | Candidate cash, Y3 | Candidate Y3 profit / core receipts |
+|---|---:|---:|---:|---:|
+| 7241 | $171.30m | $235.13m | $165.11m | 34.5% |
+| 1301 | $167.40m | $233.86m | $172.33m | 36.2% |
+| 3107 | $161.13m | $236.09m | $163.36m | 33.5% |
+| Pooled | $499.83m | $705.09m | $500.80m | 34.7% |
+
+The refined margin was approximately 42.6%. The candidate reduces pooled year-three cash by 29.0% against refinement, with four loss quarters and 140 losing promotion-weeks through week 156. The mature margin remains above the 15–25% diagnostic range. Each seed finished with one Global, three National, three Rising and one Independent company. The seed-7241 Global incumbent earned $12.35m in year three and $13.74m in year five. Its television covered loss-making regular dates while 30 of 52 regular shows made money in year three.
+
+Competitive bids moved from 399 to 412 and awards fell from 271 to 173. Enhancement Talent awards fell from 57 to 38 and appearances from 1,493 to 1,206. Regular road dates fell from 183 to 128. Average road venue capacity moved from 6,668 to 1,423, gate receipts from $39.86m to $11.96m and net event proceeds from $4.36m to $3.37m. The number of losing regular road dates fell from 34 to eight. Four of the five smaller seed-7241 companies booked regular road dates. The fifth stayed home in this replay. The smaller rooms preserved profitable touring opportunities. Concluded contracts and road ticket receipts are material regressions against the accepted refinement.
+
+Across the three fixtures, five-star matches moved from four to six, injuries from 167 to 158, and mean match rating remained 3.90. Short or marginal TV was 655 of 3,698 episodes before and 612 of 3,624 after (17.7% to 16.9%). Unlinked eight-week repeat bouts rose from 5,408 to 5,678. The focused signed comparison showed the return-demand consequence of repeated filler. The aggregate programme mix remains a limitation.
+
+### Five years and recovery
+
+| Seed 7241, promotion 2 | First-year cash | Second-year cash | Third-year cash | Fourth-year cash | Fifth-year cash |
+|---|---:|---:|---:|---:|---:|
+| Adaptive | $11.35m | $22.38m | $34.64m | $46.45m | $57.90m |
+| Reckless, then adaptive | $11.35m | $6.77m | $2.79m | $15.20m | $27.28m |
+
+All weekly promotion accounts matched through week 52. During years two and three the test changed 104 eligible cards through the disposable management proxy. It used Prestige tickets, Premium production, high-cost venues and 52 worst-forecast available road choices subject to cash reserves. It exercised logistics and prices. The archive's separate expensive-contract package was outside this five-year proxy. The real signed owner spending test covered higher talent appearance fees in a focused decision comparison.
+
+The target recorded 72 losing weeks and eight consecutive loss quarters while reckless. It reached WATCH at the end of year three and returned to HEALTHY in year four when the ordinary policy resumed. No company went cash-negative in the matched replays. The adaptive world recorded 257 losing promotion-weeks and 11 losing quarters by year five. The separate 52-week National shock lost the headliner and $80,000 weekly in TV, certified 62 shows and retained 26 active contracts. It ended at $5.09m with zero debt. A rival held PulseStream throughout the closing assessment, so this case measures survival and conditional eligibility without a replacement guarantee.
+
+### Workload and reconciliation
+
+The four replays certified 832 distinct World-weeks and 6,656 promotion-weeks. All 512 quarterly, 512 weekly-to-quarter and 128 annual checks reconcile to the ledger with zero residual. The three-year comparison shares the adaptive seed 7241 replay through week 156. The evidence includes annual revenue, expense, cash, tier, demand, margins, distress, contract roles and local database storage per world. [Measured matrix and weekly accounts](economic-balance-results.json.gz)
+
+| Certified lock scope | SQL statements | Write statements | Encoded SQL result bytes |
+|---|---:|---:|---:|
+| Adaptive 7241, week 1 | 1,080 | 347 | 1,206,971 |
+| Adaptive 7241, week 52 | 998 | 294 | 1,399,868 |
+| Released three-seed median, week 156 | 995 | 307 | 1,475,688 |
+| Refined three-seed median, week 156 | 960 | 292 | 1,473,535 |
+| Candidate three-seed median, week 156 | 901 | 272 | 1,403,174 |
+| Adaptive 7241, week 260 | 827 | 241 | 1,353,350 |
+| Reckless 7241, week 260 | 808 | 226 | 1,313,935 |
+
+The adaptive week-260 local database used 116,302,351 bytes, including 64,266,240 table and 37,978,112 index bytes. The signed eight-company Business benchmark retained four reads and zero writes. Response size was 3,122 HTTP bytes and SQL returned 3,231 bytes. The 65-second idle window recorded zero requests and zero SQL activity. All deterministic replays measured zero provider requests. These are local PostgreSQL and browser measures.
+
+### Reproduction
+
+With a migrated disposable loopback `PPW_NEON_TEST_URL`, run the archived input fixture for the matched seeds, then the separate shock. The first 156 weeks of the adaptive 7241 run supply that seed's three-year comparison.
+
+```sh
+for seed in 1301 3107; do
+  PPW_BALANCE_SEED="$seed" PPW_BALANCE_WEEKS=156 PPW_BALANCE_FOUNDATIONS=tiers     PPW_BALANCE_MPR7=1 PPW_BALANCE_SQL_PROFILE=1 node scripts/ppw.mjs verify three-years
+done
+for policy in adaptive reckless; do
+  PPW_BALANCE_SEED=7241 PPW_BALANCE_WEEKS=260 PPW_BALANCE_FOUNDATIONS=tiers     PPW_BALANCE_MPR7=1 PPW_BALANCE_SQL_PROFILE=1 PPW_BALANCE_MPR8_POLICY="$policy"     node scripts/ppw.mjs verify three-years
+done
+PPW_BALANCE_SEED=7241 PPW_BALANCE_WEEKS=52 PPW_BALANCE_FOUNDATIONS=tiers   PPW_BALANCE_MPR7=1 PPW_BALANCE_MPR8_SHOCK=1 node scripts/ppw.mjs verify three-years
+```
+
+Use the `MPR7 quarter` receipts, `MPR8 weekly accounts`, `MPR8 annual`, `MPR7 booking` and `Balance SQL` records. Disciplinary fines credit the employer in the existing ledger. Typecheck, the release asset build, 1,533 unit checks plus four toolkit checks and all 317 PostgreSQL checks passed. Signed Chromium passed MPR8, Business and Forbidden Door, and hosted signed WebKit passed MPR8 and Business on the application head. The first hosted Chromium run stalled on the Finance heading. The same signed journey passed twice locally with the hosted flags. Both migrations preserve the populated rehearsal digest for 1,756 rows across 177 tables on initial application, repeat and restore. Owner acceptance remains open on the margin, touring and recruitment results. Release approval remains separate.

@@ -1,5 +1,8 @@
 # MPR8 — Competitive Living World
 Commissioned by owner 2026-12-11. Released baseline b0416c5fa974e129a6b5694ecb519b25d22a0f2a, MPR7 PR #189. Work only on `multiplayer-readiness/mpr8-competitive-living-world`. All ten designs approved, including amendments in [design contract](mpr8/DESIGNS.md). [Independent evidence](mpr8/EVIDENCE.md). Five verbatim advisory reports under mpr8/advisers; advisory only, this commission takes precedence. No gameplay implementation has begun at commission.
+
+The owner commissioned a final economic assignment after the earlier phases. The three-seed and five-year comparisons are recorded with the application checkpoint and the remaining economic acceptance questions. [Final economic acceptance](mpr8/ECONOMIC-BALANCE-ASSIGNMENT.md#measured-acceptance-status)
+
 ## Non-negotiables
 Deliver one integrated, playable milestone in coherent tested checkpoints A–E. Reuse original mechanics and released components; no parallel ledger, new top-level department, world blob, per-person SQL fanout, polling or routine additional AI calls. Preserve deterministic weekly lock, exact author-selected winners/finish/participants/consent, genuine creativity in editorial, two human managers and independent private state, certified public outputs, rights, existing AI/human partnerships, KP/cosmetics/legends/achievements, saved drafts and existing manual operator test advance. No production access/mutation, merge, deploy, reset, paid upgrade, live provider spend or cron. Never change missed-lock behaviour; both ready does not advance. No forced admin, quotas, rubber banding or arbitrary ratings penalty. Existing optional partnerships must not be expanded through challenges.
 ## A. Economic foundations

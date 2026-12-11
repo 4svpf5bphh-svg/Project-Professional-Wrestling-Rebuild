@@ -1,3 +1,7 @@
+## 2026-12-11 — MPR8 final economic replay measured
+
+Application checkpoint `e6528db2cac9c609f9fce78af59f1792209a8cea`. Four matched runs certify 832 World-weeks and reconcile 128 promotion-years. Pooled year-three cash falls from $705.09m to $500.80m. The controlled reckless company declines from $11.35m to $2.79m, then reaches $27.28m in year five after ordinary choices resume. Business remains four reads with zero writes and polling. The release remains blocked for owner acceptance of the margin, touring and recruitment trade-offs. [Reproduction and full records](mpr8/EVIDENCE.md#final-economic-replay-and-owner-handover)
+
 ## 2026-12-11 — Preserve agreed supershow budgets
 
 Parent `c8769ce39b63f5641cd1ea9484f8a356267dcd0d`. Existing joint proposals keep their production calculation through preflight and settlement. New and countered proposals use the current venue quote and still require both managers to agree. The Forbidden Door regression verifies the grandfathered $45,000 budget, new quotes and all original abort paths. The calibrated five-tier accounting fixture passed its original profit, spending and crisis assertions. This follow-up applies to the signed joint-show path. [Reconciliation and validation](mpr8/EVIDENCE.md#mpr8-capacity-based-venue-production)

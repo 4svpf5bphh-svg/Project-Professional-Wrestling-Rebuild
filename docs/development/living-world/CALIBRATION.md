@@ -950,3 +950,6 @@ The subsequent venue calibration raises the National first-review weekly overhea
 
 
 Pre-existing shared-event budgets retain their production calculation. Counteroffers recalculate the production quote and require fresh approvals from both managers. The PostgreSQL grandfathering regression and matched five-tier accounting fixture passed.
+
+
+The final three-season sample reduces pooled year-three margin to 34.7% of core receipts. There are four loss quarters, 140 loss weeks and one Global promotion per seed. The seed-7241 management pair matches all first-year accounts. Reckless logistics produce eight loss quarters, followed by a recovery under ordinary management. Road dates and awards fell despite continued profitable venue opportunities and competitive bids. Week-156 median local SQL improved to 901 statements, 272 writes and 1,403,174 result bytes. [Per-company results, workload and limits](../mpr8/EVIDENCE.md#final-economic-replay-and-owner-handover)
