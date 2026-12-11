@@ -114,4 +114,88 @@ The owner's six Colab scenarios certified 416 World weeks and 3,328 promotion-we
 
 The owner observed 186 offers, of which 177 went to Main Event and Upper Card candidates. The candidate now measures coverage by division, role and available paid dates. Its bounded shortlist includes different free-agent profiles. Existing sealed prices, contract utility, signed date capacity and the cash reserve still apply. All drafted match outcomes use the established booking and simulation rules. The owner’s Standard-only production counterfactual changed closing cash by 1.85%. The existing price multipliers and AI’s downside test for Premium remain the production reference.
 
-In the 13-week refinement probe, three promotions ran regular road dates. One lost $1,852 and two earned profits. The final routing and scouting probe generated eight Enhancement Talent offers. Generated-show preparation now uses bounded batches for card slots, quotes and writes. The same-seed opening lock profile fell from 1,118 statements on the released runtime to 1,080 in the focused refinement probe. Week 13 fell from 1,131 statements to 1,121. The matched candidate will report late locks and actual role use.
+In the 13-week refinement probe, three promotions ran regular road dates. One lost $1,852 and two earned profits. The final routing and scouting probe generated eight Enhancement Talent offers. Focused regressions cover a first loss below the former awareness threshold, a recent loss-making market visit, reserve protection and the profitable home alternative. The same-seed opening lock profile fell from 1,118 statements on the released runtime to 1,080 in the focused refinement probe. Week 13 fell from 1,131 statements to 1,121.
+
+### Signed screen acceptance
+
+The signed Chromium fixture checks the amended navigation and real screen state at 320, 390, 430 and 1280px. A separate 390px touch journey drags a booked match and its attached angle together, moves the pair again through the accessible controls and verifies the saved order and angle link. A second signed manager cannot see the saved skeleton. The owner can apply it to another draft and open the existing full match editor after reload. Business uses the same signed commercial and event fixtures as MPR7, with an affordable road venue added to exercise the three touring quotes.
+
+| Approved design | Signed check at 390px |
+| --- | --- |
+| Booking Room | [Applying a private skeleton](refinement-signed/booking-skeleton-390.webp) preserves the planned run time and leaves the cast and finish for the editor. |
+| Wrestler Dossier | [Current drive and booked programme](refinement-signed/wrestler-dossier-390.webp) precede [the gold overness ring and audience meters](refinement-signed/wrestler-audience-390.webp). |
+| Living Locker Room | [Locker Room](refinement-signed/locker-room-390.webp) preserves the approved Backstage artwork and the Inbox, People and Promises tabs. |
+| Talent Market | [Market filters](refinement-signed/talent-market-390.webp) and [signed offer terms](refinement-signed/contract-role-390.webp) show the expanded contract hierarchy, including selectable Enhancement Talent. |
+| Home and Right Hand | [Home](refinement-signed/home-priorities-390.webp) separates Needs Attention and Opportunities and keeps adviser selection in the promoter's office. |
+| Competitive Industry | [Industry](refinement-signed/industry-390.webp) keeps the public landscape. The other manager accepts the invitation in [Ratings War](refinement-signed/ratings-war-390.webp). Both see it in progress after reload. |
+| Touring Strategy | [Territories](refinement-signed/touring-390.webp) calculates cautious, expected and strong receipts for the home, regional and national strategies using signed venue data. |
+| Production Investment | [Finance Investment](refinement-signed/investment-390.webp) uses the signed financial snapshot and links to staffed production planning. |
+| Commercial Negotiations | [Networks and streaming](refinement-signed/networks-390.webp) keeps the signed deal, schedule, guarantee and conditions together. The fixture also checks sponsors and featured-act commit and removal. |
+| Career Development and Dojo | [Developmental Dojo](refinement-signed/developmental-dojo-390.webp) shows training places, weekly stipend, trainer requirement and access to Making Stars. |
+
+### Local SQL and signed Business check
+
+In the seed-7241 released opening lock, eight generated cards required eight individual slot reads, eight commercial setup writes and eight snapshot writes. The refined path makes one running-order read and one commercial-and-snapshot write for the same eight drafts. It also batches demand inputs and reads AI financial profiles in the existing continuity query. The whole opening lock dropped from 362 to 347 write statements and returned 1,206,618 encoded bytes against 1,222,718 for MPR7. At week 13 both wrote 313 statements, and the refinement returned 1,282,369 bytes against 1,255,100. Each sample covers the whole lock and resolution, so later booking and market activity can change the comparison.
+
+The signed eight-company Business route measured four reads, zero changed rows, 3,122 HTTP bytes and 3,180 SQL result bytes. The 65-second idle window recorded zero request or SQL activity. Cold and warm journeys took 2,533 ms and 1,198 ms, with first paint at 856 ms and 168 ms. These are local measurements. [Statement-level profile and signed benchmark](refinement-sql-profile.json)
+
+### Integrated refinement matrix
+
+Seeds 7241, 1301 and 3107 completed 468 certified World weeks and 3,744 promotion-weeks. The 72 refinement promotion-years reconcile to the dollar. All 24 final promotions were healthy and debt-free. The archived released MPR7 and prior MPR8 runs supply the same seed and fixture references. The measured refinement runtime is `f72c14fc9d5b7e5d43117485fd3c1f8c439c472b`. The later type correction preserves the measured calculation and queries.
+
+| Certified result | Released MPR7 | Prior MPR8 | Refinement |
+| --- | ---: | ---: | ---: |
+| Closing cash, years 1 / 2 / 3 | $137.41m / $309.92m / $499.83m | $216.59m / $469.32m / $748.72m | $207.57m / $448.96m / $705.09m |
+| Year-three tiers, Global / National / Rising / Independent | 7 / 9 / 8 / 0 | 9 / 0 / 6 / 9 | 9 / 3 / 9 / 3 |
+| Regular road shows, years 1 / 2 / 3 | 516 / 502 / 501 | 0 / 38 / 47 | 44 / 71 / 68 |
+| Loss-making regular road shows, years 1 / 2 / 3 | 436 / 343 / 314 | 0 / 17 / 18 | 15 / 9 / 10 |
+| Year-three regular road contribution | −$6.10m | +$0.98m | +$2.77m |
+| Year-three premium road shows, losses and contribution | 89 / 10 / +$19.75m | 95 / 0 / +$50.50m | 151 / 13 / +$52.27m |
+| Year-three guarantee / appearance / signing outlay | $61.98m / $24.01m / $0 | $72.00m / $25.33m / $31,041 | $62.55m / $32.66m / $0 |
+| In-place AI retained terms, three years | 3,142 | 3,113 | 3,477 |
+| AI sealed offers / awards, three years | 231 / 131 | 540 / 304 | 399 / 271 |
+| Certified bouts / mean stars / five-star tail | 18,433 / 3.894 / 24 | 18,492 / 3.921 / 30 | 18,066 / 3.899 / 4 |
+| Repeated unlinked and non-title bouts within the previous eight | 6,474 | 6,441 | 5,408 |
+| Regular TV short / marginal / fulfilled / overrun | 54 / 520 / 3,059 / 21 | 91 / 660 / 2,980 / 13 | 118 / 537 / 3,022 / 21 |
+| Recorded injuries, three years | 166 | 171 | 167 |
+
+All five previously excluded seed-7241 promotions travelled in year one. Three ran regular dates and two tried only premium dates. Seed 7241 ran 17 first-year regular road dates and closed at $68.84m, compared with $71.92m in prior MPR8 and the owner's $45.34m exploratory case. In that seed, promotion 5 grew awareness in its toured market from 10 to 89.4. Promotion 3 held two premium road shows in year one and then kept running at home. Each seed's starting Global incumbent remained the richest. Promotion 4 reached National by year three on each seed. Closing cash fell 5.8% from prior MPR8 and remained 41.1% above release. The talent outlay share of gate, PPV, media, sponsor and performance-bonus receipts rose from 15.55% in prior MPR8 to 15.72%. More of that outlay paid for performed dates.
+
+| Negotiated role | Offers | Awards | Certified match appearances | Substantive appearances |
+| --- | ---: | ---: | ---: | ---: |
+| Main Event | 67 | 30 | 2,617 | 1,920 |
+| Upper Card | 202 | 132 | 5,507 | 5,471 |
+| Mid Card | 16 | 14 | 380 | 368 |
+| Lower Card | 3 | 2 | 98 | 82 |
+| Enhancement Talent | 61 | 57 | 1,493 | 948 |
+| Developmental | 42 | 33 | 1,181 | 1,040 |
+| Special Attraction | 8 | 3 | 91 | 90 |
+
+The roster still included 290 signed legacy Regular terms at year three. These terms contributed 14,256 match appearances and provide substantial existing lower-card capacity. Enhancement Talent held 55 live terms at the close. Incumbents received 127 sealed offers across all roles in addition to automatic in-place renewals. Match billing comes from certified placement. Enhancement wrestlers appeared in the last match 61 times, consistent with leaving placement and finishes to the booker. The archive retains role-level guarantee, fatigue and morale observations.
+
+The existing Premium selection rule considers incremental gate contribution, downside and available cash for a booked premium event. Signed commercial support feeds the same production budget. The run selected Premium production 84 times, including once for a Global company, 13 times for National, 22 for Rising and 48 for Independent. Year-three selection was 1,080 Lean, 261 Standard and 33 Premium. Production spending increased from $162.44m to $172.73m in year three. The owner’s Standard-only comparison and the refinement replay support retaining the current production multipliers.
+
+The share of short or marginal regular TV improved from 20.1% to 17.7% and remained above the released 15.7%. Short programmes alone increased from 91 to 118. Mean stars stayed close to release, with fewer five-star bouts than either comparison. Booking turnover and card mix changed while match rating and injury rules were held fixed. These creative outcomes and the remaining accumulation of cash are part of independent review.
+
+| Median sampled lock | Released MPR7 | Prior MPR8 | Refinement |
+| --- | ---: | ---: | ---: |
+| W1 statements / writes / result bytes | 1,122 / 364 / 1,212,430 | 1,124 / 366 / 1,194,646 | 1,086 / 351 / 1,197,112 |
+| W52 statements / writes / result bytes | 1,030 / 307 / 1,380,700 | 1,053 / 324 / 1,395,328 | 1,008 / 300 / 1,382,660 |
+| W156 statements / writes / result bytes | 995 / 307 / 1,475,688 | 1,044 / 319 / 1,566,531 | 960 / 292 / 1,473,535 |
+| W156 elapsed, shared loopback runner | 1.20 s | 5.43 s | 2.72 s |
+
+The refinement database ended at 82.01–82.07 MB. PPW tables occupied 41.84–41.99 MB and indexes 25.85–26.06 MB. The prior MPR8 archive recorded 81.5–83.7 MB on disk. Elapsed samples reflect shared local runners and their concurrent work. All candidate provider request counters were zero. Neon billing remains a separate owner measurement.
+
+- [Matched matrix, initial inputs, statement profiles and archive references](refinement-matrix.json.gz)
+- [Per-promotion annual cash reconciliation for all three versions](refinement-annual.json)
+
+### Independent refinement replay
+
+Use the normal Node and PostgreSQL 16 verification environment. Run once per seed `7241`, `1301` and `3107`, with `PPW_BALANCE_SEED` matching the corresponding archive and `PPW_NEON_TEST_URL` pointing to a migrated loopback `ppw_test_*` database. The simulation follows the eight-company tier fixture and certifies each week through the normal World Lock and resolution pipeline.
+
+```sh
+PPW_BALANCE_WEEKS=156 PPW_BALANCE_FOUNDATIONS=tiers PPW_BALANCE_MPR7=1 \
+  PPW_BALANCE_SQL_PROFILE=1 node scripts/ppw.mjs verify three-years
+```
+
+The release and prior MPR8 annuals are archived with their runtime references. Use each `MPR7 quarter` for certified cash receipts and venue results, each `MPR8 annual` for roles, market development and storage, and `MPR7 booking` for certified creative and TV outcomes. `Balance SQL` and `Balance SQL profile` cover the application lock and resolution before offline reports execute. The role appearances join the agreement attached to the booked cast and use its last recorded role. A substantive appearance in this report requires at least six actual minutes, execution quality of 58 and crowd response of 64. The morale system applies the role-relative rules separately.

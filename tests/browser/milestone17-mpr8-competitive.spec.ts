@@ -91,9 +91,8 @@ test("signed managers accept a Ratings War challenge and keep booking skeletons 
    if(evidence){
     await dossier.screenshot({path:join(evidence,"wrestler-dossier-"+width+".png"),animations:"disabled"});
     if(width===390){
-     const audience=dossier.getByRole("heading",{name:"Audience connection",exact:true});
-     await audience.scrollIntoViewIfNeeded();
-     await dossier.screenshot({path:join(evidence,"wrestler-audience-390.png"),animations:"disabled"});
+     await dossier.locator(".ppw-v22-dossier-audience").screenshot({
+      path:join(evidence,"wrestler-audience-390.png"),animations:"disabled"});
     }
    }
    await page.goto(host.origin+"/#/market");
