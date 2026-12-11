@@ -2,7 +2,7 @@
 
 ## 2026-12-11 — MPR8 economic acceptance handover
 
-The three-seed comparison and five-year management replay are complete. The pooled year-three margin falls to 34.7% and each matched world finishes with one Global promotion. In seed 7241, the reckless operator loses eight consecutive quarters, reaches WATCH and recovers after returning to the adaptive policy. The 15–25% diagnostic range remains unmet. Road receipts and contract awards fell despite profitable road routes and active sealed recruitment. The application checkpoint is `e6528db2cac9c609f9fce78af59f1792209a8cea`. The handover carries the full replay and verification record for owner assessment. [Final measurements and tests](mpr8/EVIDENCE.md#final-economic-replay-and-owner-handover)
+The three-seed comparison and five-year management replay are complete. The pooled year-three margin falls to 34.7% and each matched world finishes with one Global promotion. In seed 7241, the reckless operator loses eight consecutive quarters, reaches WATCH and recovers after returning to the adaptive policy. The 15–25% diagnostic range remains unmet. Road receipts and contract awards fell despite profitable road routes and active sealed recruitment. The application checkpoint is `e6528db2cac9c609f9fce78af59f1792209a8cea`. The handover carries the full replay and verification record for owner assessment. The hosted Chromium verification job now includes migrations 0237 and 0238 in its repeat rehearsal. [Final measurements and tests](mpr8/EVIDENCE.md#final-economic-replay-and-owner-handover)
 
 ## 2026-12-11 — MPR8 venue production and creative comparison
 

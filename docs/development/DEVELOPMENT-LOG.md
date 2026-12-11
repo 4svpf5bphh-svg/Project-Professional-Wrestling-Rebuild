@@ -1,3 +1,7 @@
+## 2026-12-11 — Apply economic migrations in hosted Chromium verification
+
+The hosted Chromium job prepared its test database with migrations through 0236. Finance requires the two economic migrations and passed locally with both applied. The Verify rebuild job now applies 0237 and 0238 twice, as in the populated rehearsal. Hosted WebKit already applied both migrations and passed. This verification correction ships with the economic handover. [Replay and verification evidence](mpr8/EVIDENCE.md#final-economic-replay-and-owner-handover)
+
 ## 2026-12-11 — MPR8 final economic replay measured
 
 Application checkpoint `e6528db2cac9c609f9fce78af59f1792209a8cea`. Four matched runs certify 832 World-weeks and reconcile 128 promotion-years. Pooled year-three cash falls from $705.09m to $500.80m. The controlled reckless company declines from $11.35m to $2.79m, then reaches $27.28m in year five after ordinary choices resume. Business remains four reads with zero writes and polling. The release remains blocked for owner acceptance of the margin, touring and recruitment trade-offs. [Reproduction and full records](mpr8/EVIDENCE.md#final-economic-replay-and-owner-handover)
