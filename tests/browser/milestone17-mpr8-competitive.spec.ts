@@ -88,11 +88,34 @@ test("signed managers accept a Ratings War challenge and keep booking skeletons 
    await expect(dossier.locator(".ppw-pulse-overness-gauge strong")).toHaveText("78");
    await expect(dossier.locator(".ppw-v22-dossier-meter")).toHaveCount(3);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
-   if(evidence)await dossier.screenshot({path:join(evidence,"wrestler-dossier-"+width+".png"),animations:"disabled"});
+   if(evidence){
+    await dossier.screenshot({path:join(evidence,"wrestler-dossier-"+width+".png"),animations:"disabled"});
+    if(width===390){
+     const audience=dossier.getByRole("heading",{name:"Audience connection",exact:true});
+     await audience.scrollIntoViewIfNeeded();
+     await dossier.screenshot({path:join(evidence,"wrestler-audience-390.png"),animations:"disabled"});
+    }
+   }
    await page.goto(host.origin+"/#/market");
    await expect(page.getByRole("heading",{name:"Talent Market",exact:true})).toBeVisible();
    await page.getByRole("button",{name:"Refine filters",exact:true}).click();
    await screenshot(page,"talent-market-"+width);
+   if(width===390){
+    const entry=page.locator(".ppw-directory-card").filter({hasText:"Wrestler 1-10"}).first();
+    await entry.locator("summary").click();
+    await entry.getByRole("button",{name:"Make contract offer",exact:true}).click();
+    await page.getByRole("button",{name:"Customise this offer",exact:true}).click();
+    const expectation=page.getByRole("combobox",{name:"Contract role expectation",exact:true});
+    await expect(expectation.locator("option")).toHaveText(["Main Event","Upper Card","Mid Card","Lower Card",
+     "Enhancement Talent","Developmental","Special Attraction"]);
+    await expectation.selectOption("ENHANCEMENT_TALENT");
+    await expect(expectation).toHaveValue("ENHANCEMENT_TALENT");
+    await expect(page.locator(".ppw-directory-advanced-terms")).toBeVisible();
+    if(evidence){
+     await page.locator(".ppw-directory-advanced-terms").screenshot({
+      path:join(evidence,"contract-role-390.png"),animations:"disabled"});
+    }
+   }
    await page.goto(host.origin+"/#/industry");
    await expect(page.getByRole("heading",{name:"Promotion landscape",exact:true})).toBeVisible();
    await expect(page.getByRole("button",{name:"Open challenges"})).toHaveCount(0);

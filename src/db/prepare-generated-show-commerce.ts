@@ -149,14 +149,15 @@ export async function prepareGeneratedWorldShowCommerce(
      throw new Error("Original promotion commercial profile missing");
     const strategy=d.ticket_strategy??originalAiTicketStrategy(d.tier,eventType,
       d.ai_financial_caution);
-    return {draft:d,ai,eventType,ticketStrategy:strategy,promotionId:d.promotion_id,showId:d.draft_id,
+    return {draft:d,ai,eventType,ticketStrategy:strategy,financialCaution:d.ai_financial_caution,
+     promotionId:d.promotion_id,showId:d.draft_id,
      marketId:d.venue_market_id,slots:slotsByDraft.get(d.draft_id)??[]};
    });
    const snapshots=await snapshotPreparedShowDemands(tx,input.worldId,plans,"SUBMITTED");
    const updates:{draft_id:string;promotion_id:string;market_id:string;event_type:EventType;
     ticket_strategy:TicketStrategy;demand:number;ticket_yield:number;venue_id:string|null;
     fingerprint:string;production_level:ProductionLevel|null}[]=[];
-   for(const {draft:d,ai,eventType,ticketStrategy,marketId,slots} of plans){
+   for(const {draft:d,ai,eventType,ticketStrategy,marketId,slots,financialCaution} of plans){
     const snapshot=snapshots.get(d.draft_id)!;
     let productionChoice=d.production_level;
     // Travel, TV/PPV distribution and payroll are common to these venues.
@@ -173,7 +174,7 @@ export async function prepareGeneratedWorldShowCommerce(
       activeRoles:[],
       recentVacancies:d.production_recent_ended_week===null?[]:[{role:"PRODUCTION",endedWeekIndex:d.production_recent_ended_week}],
      });
-     const caution=.2+d.ai_financial_caution/200;
+     const caution=.2+financialCaution/200;
      const premium=d.booking_class==="PREMIUM";
      const contribution=(venue:NonNullable<typeof booked>,level:ProductionLevel)=>{
       const demand=d.production_level===null?demandWithProduction(snapshot.expectedDemand,level,premium):snapshot.expectedDemand;

@@ -75,17 +75,17 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   const connection=await db.pool.connect();
   return {
    release:()=>connection.release(),
-   query(sql,params){
+   query<T extends Record<string,unknown>>(sql:string,params:readonly unknown[]){
     const meter=activeMeter.session;
-    if(!meter)return connection.query(sql,params);
+    if(!meter)return connection.query<T>(sql,params);
     if(/\b(?:INSERT INTO|UPDATE|DELETE FROM)\s+ppw_\w+\b/i.test(sql))activeMeter.writes++;
-    if(!profileQueries)return meter.execute(()=>connection.query(sql,params));
+    if(!profileQueries)return meter.execute(()=>connection.query<T>(sql,params));
     const source=sql.trim().replace(/\s+/g," ");
     const key=createHash("sha256").update(source).digest("hex").slice(0,16);
     const sample=activeMeter.profile.get(key)??{count:0,milliseconds:0,statement:source.slice(0,140)};
     activeMeter.profile.set(key,sample);
     const started=performance.now();
-    return meter.execute(()=>connection.query(sql,params)).finally(()=>{
+    return meter.execute(()=>connection.query<T>(sql,params)).finally(()=>{
      sample.count++;
      sample.milliseconds+=performance.now()-started;
     });
