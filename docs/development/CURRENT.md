@@ -1,5 +1,9 @@
 # Current PPW development state — MPR8 commissioned
 
+## 2026-12-11 — Signed Industry acceptance fixture
+
+Continuing from verified remote `f8b1e4abff21f4aa2556c5b5d040abe0eb711de0`. That head cleared hosted Chromium and signed WebKit. Its signed Industry fixture still expected the former away route. The revised assertion checks the AI rival's own market, original TV day and zero certified travel cost, alongside the original contract award and simultaneous-TV assertions. This test-only checkpoint uses the preceding runtime and matched evidence. Local verification passed 1,531 unit tests, 317 PostgreSQL checks and both hosted-equivalent 52-week runs. The recovery probe passed with the streaming slot held by a rival. Match the latest branch SHA to the full hosted run for final acceptance. [Verification](mpr8/EVIDENCE.md)
+
 ## 2026-12-11 — Integrated candidate and matched evidence
 
 Continuing from verified remote `fe2e4a96e2202f114d6931ba0bebf69008969078`. The three-seed matrix reached week 156 and all 144 promotion-years reconciled. Same-fixture Business reads, idle traffic, featured-act edits and signed migration preservation are recorded. A separate star and TV loss showed that zero historical income blocked re-entry. The candidate now offers the existing short PulseStream deal through certified live performance and the sealed market. The earlier hosted checkpoint passed WebKit and Genesis. Updated the Chromium journeys to find the approved navigation without losing their original assertions. Resume by checking `Verify rebuild` on the exact latest branch SHA before independent review. [Measurements, screenshots and independent replay](mpr8/EVIDENCE.md)

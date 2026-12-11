@@ -1,3 +1,7 @@
+## 2026-12-11 — MPR8 signed Industry touring regression
+
+Parent `f8b1e4abff21f4aa2556c5b5d040abe0eb711de0`. Hosted Chromium and signed WebKit passed. The existing signed Industry fixture used `home` for a road market owned by the humans. Its genuine World Lock now certifies Friday TV in the AI rival's own market, `rival-home`, with no travel charge. The assertion covers the new routing and keeps the exact contract award, competing audiences and owner isolation. [Gate evidence](mpr8/EVIDENCE.md#signed-industry-regression)
+
 ## 2026-12-11 — MPR8 integrated simulation and broadcast recovery
 
 Parent `fe2e4a96e2202f114d6931ba0bebf69008969078`. Completed three 156-week World Locks and reconciled all 144 promotion-years against verified release evidence. Higher cash, fewer loss-making regular road dates, fewer National tier records and more incomplete TV programmes are recorded for review. The controlled loss probe isolated a zero-baseline broadcaster entry gap. An earned live audience can now bid for the existing short off-peak slot with a capped guarantee. Added signed skeleton browser coverage, challenged concurrent invitation and cutoff, and resolved overlapping Backstage controls and stale hosted navigation selectors. [Matched and signed evidence](mpr8/EVIDENCE.md#matched-three-year-acceptance)

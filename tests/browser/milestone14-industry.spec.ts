@@ -139,10 +139,13 @@ test("two signed managers and an AI rival contest an exclusive contract across t
      AND tv_household_rating IS NOT NULL`,[worldId]));
    expect(results).toEqual([{companies:3,clashing:2}]);
    const touring=await withWorldTransaction(db.pool,tx=>tx.query(`
-    SELECT d.market_id,d.show_day FROM ppw_booking_drafts d JOIN ppw_completed_shows s
+    SELECT d.market_id,d.show_day,e.travel_cost::int FROM ppw_booking_drafts d JOIN ppw_completed_shows s
      ON s.world_id=d.world_id AND s.show_id=d.draft_id
+    JOIN ppw_show_economics e ON (e.world_id,e.show_id)=(s.world_id,s.show_id)
     WHERE s.world_id=$1 AND s.promotion_id='rival-2' AND s.week=6`,[worldId]));
-   expect(touring).toEqual([{market_id:"home",show_day:5}]);
+   // The nearby market named "home" belongs to the human rivals. This AI
+   // keeps its affordable home booking and existing TV night.
+   expect(touring).toEqual([{market_id:"rival-home",show_day:5,travel_cost:0}]);
    const business=await (await call(owners[0]!,"business")).json();
    expect(business.sportingGoal).toMatchObject({kind:"GATE",targetWeeks:2,startWeekIndex:4});
    expect(host.providerRequests).toBe(0);
