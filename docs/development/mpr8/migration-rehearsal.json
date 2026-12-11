@@ -1,0 +1,60 @@
+{
+  "baseline": "b0416c5fa974e129a6b5694ecb519b25d22a0f2a",
+  "postgresql": "16.16",
+  "migrations": [
+    "0232",
+    "0233",
+    "0234",
+    "0235",
+    "0236"
+  ],
+  "applications": 2,
+  "digestFormat": "SHA-256 of canonical row exports",
+  "captureDigests": {
+    "before": "8930bdc4d01b9c8128c8dad88708dbc12f1bead79b91c013e800f60d5e1e41c7",
+    "afterTwoApplications": "8930bdc4d01b9c8128c8dad88708dbc12f1bead79b91c013e800f60d5e1e41c7",
+    "restoredBackup": "8930bdc4d01b9c8128c8dad88708dbc12f1bead79b91c013e800f60d5e1e41c7"
+  },
+  "originalTables": {
+    "ppw_worlds": {
+      "rows": 1,
+      "sha256": "7d00d2adc6d825b92923b36d2a850f9df47ff329efb45a46ef0343a1684b99ce"
+    },
+    "ppw_promotions": {
+      "rows": 2,
+      "sha256": "1a21bb00f07537ed9a71bb5ade827016f30b3d9b578571dfac9aa3cb794cb346"
+    },
+    "ppw_contracts": {
+      "rows": 24,
+      "sha256": "d68e0eb4bffbf4af5d7346b60b56553b4da97befd50f91c812a34c3344c9c9d9"
+    },
+    "ppw_ledger_events": {
+      "rows": 3,
+      "sha256": "7953c38f8270844f5a4d8c18b3b35aa9dfbdb0332c09ee733c38f869bf18c566"
+    },
+    "ppw_memberships": {
+      "rows": 2,
+      "sha256": "f600b0626714a1a28ea0f52b4435ea8af3877c43454d10a6d930a70b05710492"
+    },
+    "ppw_promotion_controls": {
+      "rows": 2,
+      "sha256": "c1b353b91e30ab5668e817bf5161e5500bf564a326b019e9a76b2b94cdc1ea68"
+    },
+    "ppw_booking_drafts": {
+      "rows": 9,
+      "sha256": "d2aed1b3e6bd5ec2b37e2934c41a2f909639716d4ae20d10b613ac2c088cdf79"
+    },
+    "ppw_backstage_requests": {
+      "rows": 1,
+      "sha256": "b80eba84b3fe0e7860b56c67743aa960f9d012a307536886418b241b30ada0a0"
+    },
+    "ppw_people": {
+      "rows": 24,
+      "sha256": "9aef72b616631b62c74f576aec5d65d20cbed1a2a2f57e18ed99fdaf26bfbab9"
+    },
+    "ppw_commercial_deals": {
+      "rows": 2,
+      "sha256": "1a8e88c53feaccc28241941c3a73349c41d8a89d73ea3cd2a7095428e7a1587a"
+    }
+  }
+}

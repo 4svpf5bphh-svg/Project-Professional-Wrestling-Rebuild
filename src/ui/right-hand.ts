@@ -57,7 +57,7 @@ export function rightHandPanel(brief:RightHandBrief|undefined,options:PanelOptio
  header.append(portrait(brief.character,"ppw-right-hand-avatar"),heading);
  panel.append(header);
  if(brief.continuity)panel.append(node("p","ppw-right-hand-continuity",brief.continuity));
- const limit=options.preferences?3:brief.archived?3:brief.items.length;
+ const limit=options.preferences?2:brief.archived?3:brief.items.length;
  for(const [index,item] of brief.items.slice(0,limit).entries()){
   const entry=node("details","ppw-right-hand-advice");
   entry.open=index===0&&!brief.archived;

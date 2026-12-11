@@ -333,29 +333,41 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
        const participants=Math.min(paidCast.length,premium?16:company.tier==="LOCAL"?6:10);
        const averageFees=paidCast.reduce((sum,person)=>sum+(person.appearanceFee??0),0)/Math.max(1,paidCast.length);
        const ticketStrategy=originalAiTicketStrategy(company.tier,eventType,company.financial_caution);
-       const awayCount=visits.filter(visit=>visit.marketId!==company.home_market_id).length;
+       const tourInterval=Math.round(3+company.financial_caution/25);
+       const routeOffset=[...company.promotion_id].reduce((sum,letter)=>sum+letter.charCodeAt(0),0);
+       const considerRoad=premium||(weekIndex+routeOffset)%tourInterval===0;
        const ranked=venueRows.flatMap(venue=>{
         const market=venue.market_id&&company.markets?.[venue.market_id];
         if(!market||venue.hire_cost===null||venue.capacity===null)return [];
         const away=venue.market_id!==company.home_market_id;
-        if(away&&(company.prefer_home||company.home_under_pressure||company.financial_distress!=="HEALTHY"||
-         (awayCount>=2&&!premium)||market.awareness<22))return [];
+        if(away&&(!considerRoad||company.prefer_home||company.home_under_pressure&&!premium||
+         company.financial_distress!=="HEALTHY"||market.awareness<22))return [];
         const quote=previewEventFinances({tier:company.tier,marketId:venue.market_id!,
          mediaReach:company.media_reach!,commercialSupport:company.commercial_support,
          capacity:venue.capacity,weeklyHireCost:venue.hire_cost,market,local:market,
          away,eventType,premium,ticketStrategy,
          recentPremiumEvents:visits.filter(visit=>visit.premium).length,
          localShowPressure:localShowPressure(visits,venue.market_id!,weekIndex),
-        },{people:paidCast.slice(0,100),participants,appearanceFees:Math.round(averageFees*participants),gateDemandFactor:.88});
+        },{people:paidCast.slice(0,100),participants,appearanceFees:Math.round(averageFees*participants),gateDemandFactor:.96});
         return [{venue,away,quote,market}];
        });
        const home=ranked.filter(x=>!x.away).sort((a,b)=>b.quote.net-a.quote.net)[0];
-       const room=Math.min(Math.max(0,company.cash)*.015,Math.max(2500,(home?.quote.gate??0)*.13));
-       const viable=ranked.filter(x=>!x.away||x.quote.net>=0&&x.quote.net>=(home?.quote.net??0)-room);
-       const score=(x:typeof ranked[number])=>x.quote.net+(x.away&&
-        !visits.some(visit=>visit.marketId===x.venue.market_id)?room*(1-x.market.loyalty/140):0);
-       const preferred=viable.sort((a,b)=>score(b)-score(a)||a.venue.venue_id.localeCompare(b.venue.venue_id,"en"))[0];
-       return preferred?viable.filter(x=>x.venue.market_id===preferred.venue.market_id).map(x=>x.venue.venue_id):undefined;
+       // A road date may trade part of the local profit for an earned market.
+       // Only use reserve to forgo margin. The conservative forecast must
+       // still cover the trip, including the estimated cast and venue.
+       const homeMargin=Math.max(0,home?.quote.net??0);
+       const room=Math.min(Math.max(0,company.cash)*.075,
+        homeMargin*(premium?.93:.80),Math.max(2500,company.commercial_support+(home?.quote.gate??0)*(premium?.75:.64)));
+       const away=ranked.filter(x=>x.away&&x.quote.net>=0&&x.quote.net>=homeMargin-room);
+       const growthValue=(x:typeof ranked[number])=>{
+        const existing=visits.some(visit=>visit.marketId===x.venue.market_id);
+        const headroom=1-(x.market.awareness+x.market.loyalty)/200;
+        return x.quote.net+room*headroom*(existing?.15:.42);
+       };
+       const route=away.sort((a,b)=>growthValue(b)-growthValue(a)||
+        a.venue.venue_id.localeCompare(b.venue.venue_id,"en"))[0]??home;
+       return route?ranked.filter(x=>route.venue.market_id===x.venue.market_id&&
+        (!route.away||x.quote.net>=0&&x.quote.net>=homeMargin-room)).map(x=>x.venue.venue_id):undefined;
       };
       const before=await inspectWeekConflicts(tx,input.worldId);
       const existing=new Map<string,ExistingShowBooking>();

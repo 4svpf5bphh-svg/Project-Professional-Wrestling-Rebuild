@@ -553,7 +553,7 @@ export async function publishBackstageRequests(tx:SqlRows,worldId:string,weekInd
   "AND (successor.family='EXCLUSIVE' OR successor.remaining_dates>0))",
   "THEN 96 ELSE 0 END),",
   "('MEDICAL_SUPPORT',CASE WHEN e.medically_unavailable THEN 92 ELSE 0 END),",
-  "('REST_REQUEST',CASE WHEN NOT e.medically_unavailable AND e.expires_week_index>$2+1",
+  "('REST_REQUEST',CASE WHEN NOT e.medically_unavailable AND e.expires_week_index>$2+1 AND e.observed_match_shows>=2",
   "AND (e.family='EXCLUSIVE' OR e.remaining_dates>0) AND (e.fatigue>=65 OR",
   "(e.career_stage_at_request IN ('VETERAN','SPECIAL_ATTRACTION') AND e.fatigue>=48)) THEN 90 ELSE 0 END),",
   "('TRUST_CHECK_IN',CASE WHEN e.remembered_broken_promise THEN 88 ELSE 0 END),",

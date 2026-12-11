@@ -17,6 +17,7 @@ import {captureFoundationsInputs,captureFoundationsSeason} from "./fixtures/livi
 import {captureRatingsInjurySeason} from "./fixtures/ratings-injury-season-evidence.js";
 import {captureMpr1Season} from "./fixtures/mpr1-season-evidence.js";
 import {captureMpr6BookingEvidence} from "./fixtures/mpr6-booking-evidence.js";
+import {captureMpr8Year} from "./fixtures/mpr8-annual-evidence.js";
 import {captureMpr7Quarter} from "./fixtures/mpr7-commercial-evidence.js";
 const url=process.env.PPW_NEON_TEST_URL;
 const normalSeed=process.env.PPW_BALANCE_SEED;
@@ -214,6 +215,8 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    assert.equal(published,true,"World did not publish Week "+week+": "+trace.join(", "));
    if(mpr7&&week%13===0)console.log("MPR7 quarter",JSON.stringify(
     await captureMpr7Quarter(db.pool,fixture,week)));
+   if(mpr7&&week%52===0)console.log("MPR8 annual",JSON.stringify(
+    await captureMpr8Year(db.pool,world,week/52)));
    await recordOverness?.(week);
    for(const step of ["ASSESS_CONTINUITY","FINALIZE_PREPARED_SHOWS","BEGIN_RESOLUTION",
     "GENERATE_STAFF_AND_AI_CARDS",

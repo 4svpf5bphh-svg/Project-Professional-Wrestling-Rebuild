@@ -1,5 +1,9 @@
 # Current PPW development state — MPR8 commissioned
 
+## 2026-12-11 — Booking Room and signed workspace integration
+
+Continuing from verified remote `1ba11a44826dd5da88cb1c0282efc2759afd56a2`. Booking Room can explicitly save a private skeleton and apply it to an empty draft. It preserves attached angles and keeps talent and finishes in the existing editor. Finance and Show Planner share production budgets. Backstage uses the approved artwork and existing conversations, Dojo shows trainer availability, and Home separates current concerns, earned opportunities and updates. The populated release migration and backup restore preserved the original row digests. Signed two-manager challenge, existing multiplayer and focused booking, rest and career tests passed. The matched three-year run, full PostgreSQL rerun and hosted verification are in progress. [Checkpoint evidence](mpr8/EVIDENCE.md#booking-room-signed-workspaces-and-migration-rehearsal)
+
 ## 2026-12-11 — Contract hierarchy, competitive challenges and locker-room workload
 
 Continuing from remote `5fe353b2c9c67227020aa1b1c42999375d538224`. The seven contract roles are available in negotiation, retention and roster filtering. Legacy signed values, wages, rights and dates are retained. Earned billing uses recent certified work and is shown separately in the dossier. Ratings War supports exact-preview human challenges with a four-week scoring window, certified results and a cooldown. The existing Backstage correspondence now supports agreed rest, and the Locker Room reads current roster conversations. Next, finish the saved Booking Room skeletons, signed screen parity, career safeguards and integrated acceptance. [Evidence](mpr8/EVIDENCE.md#contract-roles-ratings-war-and-locker-room)

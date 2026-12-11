@@ -111,6 +111,8 @@ export function mountBookingPage(root:HTMLElement,scope:Scope,
   focusWrestler,
   focusTitleChallenge,
   load:()=>call("load"),
+  skeletons:()=>call("bookingSkeletons"),
+  changeSkeleton:input=>call("changeBookingSkeleton",input),
   talent:(search,cursor)=>call("talent",{search,cursor,withPairing:true}),
   stableChoices:()=>call("stableChoices"),
   specialMoments:async()=>{
@@ -434,6 +436,7 @@ function businessPort(root:HTMLElement,scope:Scope,
  return {
   load:()=>call("business"),
   loadTouringPlan:()=>call("planner"),
+  loadProductionStaff:()=>call("staff"),
   ratingsChallenges:{load:()=>call("ratingsChallenges"),change:input=>call("changeRatingsChallenge",input)},
   openPromoterRelations:trigger=>{void import("../ui/promoter-relations.js").then(({openPromoterRelations})=>{
    if(trigger.isConnected)openPromoterRelations(industryPort(root,scope,call).promoterRelations!,trigger);

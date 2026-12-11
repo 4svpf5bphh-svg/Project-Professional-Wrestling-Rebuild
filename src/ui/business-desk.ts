@@ -1,6 +1,7 @@
 import {mountRatingsChallenges,type RatingsChallengePort} from "./ratings-challenge.js";
 import {compareTouringStrategies} from "../domain/touring-forecast.js";
-import {PRODUCTION_LEVELS} from "../domain/staff-production.js";
+import {PRODUCTION_LEVELS,productionMultipliers,producerSavingRate} from "../domain/staff-production.js";
+import type {readStaffWorkspace} from "../db/staff-workspace.js";
 import type {PlannerView} from "../db/planner-workspace.js";
 import {sponsorBonusTerms} from "../domain/sponsor-performance.js";
 import {appendRightHand} from "./right-hand.js";
@@ -33,6 +34,7 @@ export type RescueView=NonNullable<Awaited<ReturnType<typeof previewHumanPromoti
 export interface BusinessPort{
  load():Promise<BusinessView>;
  loadTouringPlan?():Promise<PlannerView>;
+ loadProductionStaff?():ReturnType<typeof readStaffWorkspace>;
  ratingsChallenges?:RatingsChallengePort;
  signCommercial?(input:{requestId:string;expectedRevision:number;offerCode:string}):Promise<unknown>;
  setFeaturedAct?(input:{personId:string|null;requestId:string;expectedRevision:number}):Promise<unknown>;
@@ -917,15 +919,48 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    const production=view.rollingFourWeeks?.byCategory.find(cost=>cost.category==="PRODUCTION_COST");
    if(production)figures.append(item("Production",money(-production.amount),"Last four weeks"));
    costs.append(figures);
-   for(const [index,description] of [
-    "Lower cost and a simpler presentation for tighter gates.",
-    "The standard package for weekly shows and premium events.",
-    "Higher production cost and stronger ticket appeal, especially for premium events.",
-   ].entries()){
-    const level=PRODUCTION_LEVELS[index]!.toLowerCase();
-    costs.append(item(level[0]!.toUpperCase()+level.slice(1),description,"Set per event in Show Planner"));
+   const presentation=panel("Production & broadcast");
+   const productionComparison=el("div","ppw-finance-snapshot");
+   const estimates=filters("Presentation level",PRODUCTION_LEVELS.map(level=>[
+    level,level[0]!+level.slice(1).toLowerCase()] as const),"STANDARD",level=>{
+    const scale=productionMultipliers[level];
+    const sample=(kind:"REGULAR"|"PREMIUM")=>view?.shows.find(show=>show.bookingClass===kind)?.productionCost;
+    const regular=sample("REGULAR"),premium=sample("PREMIUM");
+    productionComparison.replaceChildren(
+     item("Regular show",regular===undefined?"Awaiting a receipt":money(Math.round(regular*scale)),"At recent event spending"),
+     item("Premium event",premium===undefined?"Awaiting a receipt":money(Math.round(premium*scale)),"At recent event spending"));
+   });
+   presentation.append(estimates.group,productionComparison,
+    el("p","ppw-business-muted","Compare packages at your latest certified event spend. The Planner uses the selected venue and signed terms for the next event."),
+    businessLink("Choose show production","planner"));
+   if(port.loadProductionStaff){
+    const staffing=panel("Production specialist");
+    const analysis=el("div","ppw-finance-snapshot");
+    analysis.setAttribute("aria-live","polite");
+    const compare=button("Compare producer cost",()=>void (async()=>{
+     compare.disabled=true;
+     try{
+      const roster=await port.loadProductionStaff!();
+      if(roster.worldRevision!==view?.worldRevision)throw Error("The World changed. Refresh Finances before comparing.");
+      const producer=roster.employees.find(member=>member.role==="PRODUCTION")??
+       roster.market.filter(member=>member.role==="PRODUCTION").sort((a,b)=>b.craft-a.craft)[0];
+      if(!producer)throw Error("No production specialist is currently available.");
+      const saving=producerSavingRate(producer.craft);
+      const historical=production?-production.amount:0;
+      const gross=Math.round(historical*saving);
+      analysis.replaceChildren(
+       item("Producer",producer.name,(saving*100).toFixed(2)+"% production saving"),
+       item("Weekly salary",money(producer.weeklySalary),"Staff payroll"),
+       item("Four-week net estimate",money(gross-4*producer.weeklySalary),"Savings at recent production spend"),
+       item("Weekly break-even",saving?money(Math.ceil(producer.weeklySalary/saving)):"No cost break-even","Production spend"));
+     }catch(error){
+      analysis.replaceChildren(el("p","ppw-business-muted",error instanceof Error?error.message:"Producer comparison unavailable."));
+     }finally{compare.disabled=false;}
+    })());
+    staffing.append(compare,analysis);
+    if(port.openStaff)staffing.append(button("Review in Staff Office",()=>port.openStaff?.()));
+    presentation.append(staffing);
    }
-   costs.append(businessLink("Choose show production","planner"));
    const choices=panel("Where to invest");
    for(const [title,description,action] of [
     ["Production & broadcast","Compare expected production and venue costs for your next show.",businessLink("Show Planner","planner")],
@@ -938,7 +973,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
     choice.append(el("h3","",title),el("p","ppw-business-muted",description),action);
     choices.append(choice);
    }
-   investment.append(costs,choices);
+   investment.append(costs,presentation,choices);
   }
   if(pane==="STANDING"){
    const tabs=businessTabs("Company Standing",[["standing","Standing"],["board","Board & Goals"],["identity","Identity"]],

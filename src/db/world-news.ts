@@ -641,8 +641,15 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
  const breakthroughCandidates:BreakthroughCandidate[]=bouts.flatMap(bout=>{
   const featured=featuredPositions.get(bout.show_id)??[];
   if(Number(bout.rating_stars)<3.25||Number(bout.match_crowd)<72||
+   ["INJURY_STOPPAGE","NO_CONTEST","DOUBLE_DQ","DOUBLE_COUNT_OUT"].includes(bout.actual_finish??"")||
    (bout.booking_class==="PREMIUM"?!featured.includes(bout.position):bout.position!==featured.at(-1)))return [];
-  return participants(bout.payload).flatMap(personId=>{
+  const performers=participants(bout.payload);
+  const contributor=bout.audience_performer?.kind==="RALLY"||bout.audience_performer?.kind==="HEEL_CHEERS"?
+   bout.audience_performer.personId:
+   bout.replay_moment?.kind==="FINISHER"?bout.replay_moment.person:
+   bout.replay_moment?.kind==="HOT_TAG"?bout.replay_moment.in:null;
+  const eligible=performers.length===2?performers:contributor&&performers.includes(contributor)?[contributor]:[];
+  return eligible.flatMap(personId=>{
    const personName=names.get(personId);
    return personName&&stages.get(personId)==="PROSPECT"?[{
     personId,personName,promotionId:bout.promotion_id,promotionName:bout.promotion_name,

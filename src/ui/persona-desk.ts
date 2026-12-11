@@ -623,8 +623,8 @@ export function mountPersonaDesk(root:HTMLElement,
    const locker=el("section","ppw-backstage-locker");
    const current=view.roster.filter(person=>person.isCurrent!==false);
    const byKind=(...kinds:string[])=>current.filter(person=>{
-    const request=person.lastMessage;
-    return request&&kinds.includes(request.kind);
+    const request=person.latestIncoming;
+    return request&&!request.archived&&kinds.includes(request.kind);
    }).slice(0,4);
    const section=(title:string,people:typeof current,detail:(person:typeof current[number])=>string,empty:string)=>{
     const block=el("section","ppw-backstage-locker-panel");
@@ -643,13 +643,14 @@ export function mountPersonaDesk(root:HTMLElement,
     }
     locker.append(block);
    };
-   section("Needs attention",byKind("PARTNERSHIP","REST_REQUEST","TRUST_CHECK_IN","ROLE_USAGE","BOOKING_OMISSION"),
-    person=>({PARTNERSHIP:"Working relationship",REST_REQUEST:"Workload and rest",
-     TRUST_CHECK_IN:"Follow up on a promise",ROLE_USAGE:"Contracted role",BOOKING_OMISSION:"Looking for meaningful work"}
-     [person.lastMessage?.kind??""]??"Open the conversation"),"No recent concerns to review.");
+   const concerns:Record<string,string>={PARTNERSHIP:"Working relationship",REST_REQUEST:"Workload and rest",
+    TRUST_CHECK_IN:"Follow up on a promise",ROLE_USAGE:"Contracted role",BOOKING_OMISSION:"Looking for meaningful work",
+    MORALE:"Morale concern",MEDICAL_SUPPORT:"Discussing recovery"};
+   section("Needs attention",byKind(...Object.keys(concerns)),
+    person=>concerns[person.latestIncoming?.kind??""]??"Open the conversation","No recent concerns to review.");
    section("Influential voices",byKind("MENTORSHIP_PITCH","TEAM_MOMENT","MOMENTUM_OPPORTUNITY"),
-    person=>person.lastMessage?.kind==="MENTORSHIP_PITCH"?"Mentoring experience":
-     person.lastMessage?.kind==="TEAM_MOMENT"?"Strong certified team work":"Opportunity from recent performances",
+    person=>person.latestIncoming?.kind==="MENTORSHIP_PITCH"?"Mentoring experience":
+     person.latestIncoming?.kind==="TEAM_MOMENT"?"Strong certified team work":"Opportunity from recent performances",
     "As certified work builds, relevant voices will appear here.");
    root.append(locker);
    return;

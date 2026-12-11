@@ -256,8 +256,10 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
       ) staff ON true
       LEFT JOIN LATERAL (
        SELECT sum(v.weekly_hire_cost) AS hire,
-        count(*) FILTER(WHERE d.event_type='REGULAR') AS regular,
-        count(*) FILTER(WHERE d.event_type='MAJOR') AS major,
+        coalesce(sum(CASE d.production_level WHEN 'LEAN' THEN .85 WHEN 'PREMIUM' THEN 1.2 ELSE 1 END)
+         FILTER(WHERE d.event_type='REGULAR'),0) AS regular,
+        coalesce(sum(CASE d.production_level WHEN 'LEAN' THEN .85 WHEN 'PREMIUM' THEN 1.2 ELSE 1 END)
+         FILTER(WHERE d.event_type='MAJOR'),0) AS major,
         count(*) FILTER(WHERE d.market_id<>p.home_market_id AND d.event_type IS NOT NULL) AS away
        FROM ppw_booking_drafts d
        JOIN ppw_venues v ON v.world_id=d.world_id AND v.venue_id=d.venue_id
@@ -526,7 +528,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
      lastRemoteMerchandise:Number(w.last_remote_merchandise??0),
      overhead:weeklyOverhead,deals:w.commercial_deals,
      weeks:w.finance_horizon.map(({regular,major,away,...week})=>{
-      const cost=regular*originalProductionCost(w.tier,"REGULAR")+major*originalProductionCost(w.tier,"MAJOR")+
+      const cost=Math.round(regular*originalProductionCost(w.tier,"REGULAR")+major*originalProductionCost(w.tier,"MAJOR"))+
        away*originalTravelCost(w.tier,0,true);
       return {...week,...(cost?{plannedBaseShowCosts:cost}:{}),
        ...(week.weekIndex===now&&w.featured_commitment?{

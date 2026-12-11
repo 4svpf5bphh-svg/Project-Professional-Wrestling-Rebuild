@@ -923,3 +923,7 @@ Four-week certified visit pressure, standard-compatible per-event production and
 ## MPR8 contract and locker-room workload
 
 The 643-person test completed with 5 queries and 352,217 encoded result bytes. The weekly morale reader projected the short usage window with a compact contract tuple to recover the existing 400 kB ceiling. The dossier kept seven queries. [Parameter, migration and isolation evidence](../mpr8/EVIDENCE.md#contract-roles-ratings-war-and-locker-room).
+
+## MPR8 selective touring follow-up
+
+Cash-funded AI routing now seeks new market reach when the forecast clears both estimated show costs and budget limits. A 13-week seed-7241 probe certified four profitable road shows across three companies. All 111 home shows remained profitable. Career opportunities now credit meaningful completed singles and named individual contributions in group matches, including well-received defeats. A supported acquisition or rest decision leaves the current playing and booking rights in place. [Checkpoint measurements](../mpr8/EVIDENCE.md#booking-room-signed-workspaces-and-migration-rehearsal)

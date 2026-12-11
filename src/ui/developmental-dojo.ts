@@ -34,7 +34,10 @@ export function developmentalDojo(port:DojoPort,openProjects:()=>void){
   if(!view.trainer)body.append(el("p",active.some(p=>p.status==="TRAINING")?
    "No Trainer employed. Lessons are paused until a Trainer is hired in the Staff Office. Existing placements are retained.":
    "Hire a Trainer in the Staff Office to run sessions."));
-  else if(!active.length&&!view.prospects.length)body.append(el("p","Sign an eligible prospect to offer a place."));
+  else{
+   body.append(el("p","Trainer active"));
+   if(!active.length&&!view.prospects.length)body.append(el("p","Sign an eligible prospect to offer a place."));
+  }
   if(view.canEdit&&view.trainer&&active.length<view.capacity&&view.prospects.length){
    body.append(createChoiceDialog("Enrol a prospect","",[
     {value:"",label:"Choose a signed prospect"},

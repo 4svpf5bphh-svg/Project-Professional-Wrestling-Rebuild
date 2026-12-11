@@ -138,7 +138,12 @@ export async function recordCareerBreakthroughs(tx:SqlRows,worldId:string,year:n
      AND slot.slot_id=m.match_id
     WHERE s.world_id=$1 AND s.promotion_id=c."promotionId"
      AND (s.year,s.week) BETWEEN ($5::integer,$6::integer) AND ($7::integer,$8::integer)
-     AND m.crowd_response>=64 AND f.rating_stars>=2.75
+     AND m.crowd_response>=64 AND f.rating_stars>=2.75 AND f.actual_minutes>=6
+     AND m.actual_finish NOT IN ('INJURY_STOPPAGE','NO_CONTEST','DOUBLE_DQ','DOUBLE_COUNT_OUT')
+     AND (jsonb_array_length(slot.payload->'participants')=2 OR
+      jsonb_path_exists(s.receipt_json,'$.matches[*] ? (@.matchId == $match).audienceReaction.performers[*] ? (
+       @.personId == $person && (@.kind == "RALLY" || @.kind == "HEEL_CHEERS"))',
+       jsonb_build_object('match',m.match_id,'person',c."personId")))
      AND slot.payload->'participants' @> jsonb_build_array(jsonb_build_object('personId',c."personId"))
     LIMIT 2
    ) prior)=2
