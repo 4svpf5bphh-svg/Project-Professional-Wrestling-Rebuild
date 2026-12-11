@@ -1,3 +1,7 @@
+import {previewEventFinances} from "../domain/event-financial-preview.js";
+import {originalAiTicketStrategy,localShowPressure,type EventType,type LocalAudience,type LocalShowVisit,type ShowMarket}
+ from "../domain/legacy-show-economics.js";
+import {localShowHistorySql} from "./local-show-history-sql.js";
 import {showProgramme} from "../domain/show-delivery.js";
 import {broadcastAgreementSql} from "./show-programme-sql.js";
 import type {BookedSegmentPayload} from "../domain/segment-booking.js";
@@ -35,8 +39,9 @@ type Delegated={
   financial_distress:string|null;media_reach:number|null;
   financial_caution:number|null;appearance_room:number|null;prefer_home:boolean|null;
   home_market_id:string|null;prestige:number|null;fan_reputation:number|null;
-  rival_market_id:string|null;rival_market_awareness:number|null;
-  rival_market_cost:number|null;home_under_pressure:boolean;public_tv_pressure_slots:number[];
+  cash:number;commercial_support:number;home_under_pressure:boolean;public_tv_pressure_slots:number[];
+  markets:Record<string,LocalAudience & ShowMarket>|null;
+  recent_visits:LocalShowVisit[]|null;
   incident:AiCardInput["incident"];
 };
 type SignedCandidate={
@@ -130,8 +135,21 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
              AND i.opened_week_index BETWEEN greatest(0,($2-1)*52+$3-2) AND ($2-1)*52+$3-1
              AND i.due_week_index>=($2-1)*52+$3-1
              ORDER BY i.opened_week_index DESC,i.curveball_id LIMIT 1) AS incident,
-           rival.home_market_id AS rival_market_id,away.awareness AS rival_market_awareness,
-           greatest(0,coalesce(recent.gate_revenue,competition.own_avg_attendance*25)*.16)::float8 AS rival_market_cost,
+           p.cash::float8 AS cash,
+           (coalesce(p.weekly_media_income,0)+coalesce(p.weekly_sponsor_income,0))::float8 AS commercial_support,
+           CASE WHEN a.status='AI_MANAGED' AND $4::boolean THEN (
+            SELECT jsonb_object_agg(local.market_id,jsonb_build_object(
+             'awareness',local.awareness,'liveStrength',local.live_strength,'loyalty',local.loyalty,
+             'audiencePotential',market.audience_potential,'wrestlingInterest',market.wrestling_interest,
+             'spendingIndex',market.spending_index))
+            FROM ppw_promotion_market_states local JOIN ppw_markets market USING(world_id,market_id)
+            WHERE local.world_id=p.world_id AND local.promotion_id=p.promotion_id
+           ) END AS markets,
+           CASE WHEN a.status='AI_MANAGED' AND $4::boolean THEN (
+            SELECT jsonb_agg(jsonb_build_object('marketId',visited.market_id,
+             'weekIndex',visited.week_index,'premium',visited.premium))
+            FROM (${localShowHistorySql("p.world_id","p.promotion_id","(($2::integer-1)*52+$3::integer-1)")}) visited
+           ) END AS recent_visits,
            EXISTS(
             SELECT FROM ppw_show_economics e
             JOIN ppw_booking_drafts d ON d.world_id=e.world_id AND d.draft_id=e.show_id
@@ -162,8 +180,6 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           AND competition.reviewed_week_index>=greatest(0,($2-1)*52+$3-10)
          LEFT JOIN ppw_promotions rival ON rival.world_id=p.world_id
           AND rival.promotion_id=competition.rival_promotion_id AND rival.lifecycle='ACTIVE'
-         LEFT JOIN ppw_promotion_market_states away ON away.world_id=p.world_id
-          AND away.promotion_id=p.promotion_id AND away.market_id=rival.home_market_id
          LEFT JOIN ppw_promotion_controls c ON c.world_id=a.world_id
             AND c.promotion_id=a.promotion_id AND c.active
          LEFT JOIN ppw_memberships m ON m.world_id=c.world_id AND m.player_id=c.player_id
@@ -207,7 +223,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
                WHERE active_c.world_id=p.world_id AND active_c.promotion_id=p.promotion_id
                 AND active_c.active)))
          ORDER BY a.promotion_id LIMIT 129`,
-        [input.worldId,year,week],
+        [input.worldId,year,week,worlds[0]!.show_economics_enabled],
       );
       if(all.length>128)throw new Error("Too many AI/delegated missing-card shows");
       if(all.length===0)throw new Error("No missing AI or delegated staff show required");
@@ -305,19 +321,41 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           aiRoster.set(c.promotion_id,ranked);
         }
       }
-      const venueRows=await tx.query<{venue_id:string;market_id:string|null;hire_cost:number|null}>(
-        "SELECT venue_id,market_id,weekly_hire_cost::float8 AS hire_cost FROM ppw_venues WHERE world_id=$1 AND status='ACTIVE' AND ($2::boolean=false OR (market_id IS NOT NULL AND capacity IS NOT NULL AND weekly_hire_cost IS NOT NULL)) ORDER BY venue_id LIMIT 257",
+      const venueRows=await tx.query<{venue_id:string;market_id:string|null;hire_cost:number|null;capacity:number|null}>(
+        "SELECT venue_id,market_id,weekly_hire_cost::float8 AS hire_cost,capacity FROM ppw_venues WHERE world_id=$1 AND status='ACTIVE' AND ($2::boolean=false OR (market_id IS NOT NULL AND capacity IS NOT NULL AND weekly_hire_cost IS NOT NULL)) ORDER BY venue_id LIMIT 257",
         [input.worldId,worlds[0]!.show_economics_enabled],
       );
       if(venueRows.length>256)throw new Error("Venue catalogue limit exceeded");
-      const preferredVenues=(company:Delegated,premium=false)=>{
-       const home=venueRows.filter(v=>v.market_id===company.home_market_id).map(v=>v.venue_id);
-       if(company.prefer_home||company.home_under_pressure)return home;
-       if(premium||weekIndex%4!==1||company.financial_distress!=="HEALTHY"||
-        company.rival_market_id===company.home_market_id||(company.rival_market_awareness??0)<24)
-        return undefined;
-       return venueRows.filter(v=>v.market_id===company.rival_market_id&&
-        v.hire_cost!==null&&v.hire_cost<=(company.rival_market_cost??0)).map(v=>v.venue_id);
+      const preferredVenues=(company:Delegated,roster:AiRosterCandidate[],eventType:EventType,premium=false)=>{
+       if(!company.markets||company.media_reach===null||company.financial_caution===null)return undefined;
+       const visits=company.recent_visits??[];
+       const paidCast=[...new Map(roster.map(person=>[person.personId,person])).values()];
+       const participants=Math.min(paidCast.length,premium?16:company.tier==="LOCAL"?6:10);
+       const averageFees=paidCast.reduce((sum,person)=>sum+(person.appearanceFee??0),0)/Math.max(1,paidCast.length);
+       const ticketStrategy=originalAiTicketStrategy(company.tier,eventType,company.financial_caution);
+       const awayCount=visits.filter(visit=>visit.marketId!==company.home_market_id).length;
+       const ranked=venueRows.flatMap(venue=>{
+        const market=venue.market_id&&company.markets?.[venue.market_id];
+        if(!market||venue.hire_cost===null||venue.capacity===null)return [];
+        const away=venue.market_id!==company.home_market_id;
+        if(away&&(company.prefer_home||company.home_under_pressure||company.financial_distress!=="HEALTHY"||
+         (awayCount>=2&&!premium)||market.awareness<22))return [];
+        const quote=previewEventFinances({tier:company.tier,marketId:venue.market_id!,
+         mediaReach:company.media_reach!,commercialSupport:company.commercial_support,
+         capacity:venue.capacity,weeklyHireCost:venue.hire_cost,market,local:market,
+         away,eventType,premium,ticketStrategy,
+         recentPremiumEvents:visits.filter(visit=>visit.premium).length,
+         localShowPressure:localShowPressure(visits,venue.market_id!,weekIndex),
+        },{people:paidCast.slice(0,100),participants,appearanceFees:Math.round(averageFees*participants),gateDemandFactor:.88});
+        return [{venue,away,quote,market}];
+       });
+       const home=ranked.filter(x=>!x.away).sort((a,b)=>b.quote.net-a.quote.net)[0];
+       const room=Math.min(Math.max(0,company.cash)*.015,Math.max(2500,(home?.quote.gate??0)*.13));
+       const viable=ranked.filter(x=>!x.away||x.quote.net>=0&&x.quote.net>=(home?.quote.net??0)-room);
+       const score=(x:typeof ranked[number])=>x.quote.net+(x.away&&
+        !visits.some(visit=>visit.marketId===x.venue.market_id)?room*(1-x.market.loyalty/140):0);
+       const preferred=viable.sort((a,b)=>score(b)-score(a)||a.venue.venue_id.localeCompare(b.venue.venue_id,"en"))[0];
+       return preferred?viable.filter(x=>x.venue.market_id===preferred.venue.market_id).map(x=>x.venue.venue_id):undefined;
       };
       const before=await inspectWeekConflicts(tx,input.worldId);
       const existing=new Map<string,ExistingShowBooking>();
@@ -675,7 +713,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
              worldId:input.worldId,worldSeed:String(worlds[0]!.seed),year,week,
              promotionId,showId,roster,
              activeVenues:venueRows.map(x=>x.venue_id),bookedShows:booked,
-             eventType,appearanceRoom:d.appearance_room??undefined,preferredVenueIds:preferredVenues(d),riskTolerance:profile.ai_risk_tolerance!,
+             eventType,appearanceRoom:d.appearance_room??undefined,preferredVenueIds:preferredVenues(d,roster,eventType),riskTolerance:profile.ai_risk_tolerance!,
              matchQualityPreference:Math.min(100,profile.ai_match_quality_preference!+(counterProgram?6:0)),
              starPreference:Math.min(100,profile.ai_star_preference!+(counterProgram?8:0)),
              strategy:strategyFor(promotionId),creative,
@@ -809,7 +847,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             ...generated.filter(g=>g.promotionId===promotionId).map(g=>g.day)])],
           activeVenues:venueRows.map(x=>x.venue_id),eventType:"MAJOR",
           appearanceRoom:delegations.get(promotionId)!.appearance_room??undefined,
-          preferredVenueIds:preferredVenues(delegations.get(promotionId)!,true),
+          preferredVenueIds:preferredVenues(company,roster,"MAJOR",true),
           riskTolerance:profile.ai_risk_tolerance,
           matchQualityPreference:profile.ai_match_quality_preference,
           starPreference:profile.ai_star_preference,

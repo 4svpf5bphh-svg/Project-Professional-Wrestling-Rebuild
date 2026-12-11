@@ -1,3 +1,6 @@
+import {compareTouringStrategies} from "../domain/touring-forecast.js";
+import {PRODUCTION_LEVELS} from "../domain/staff-production.js";
+import type {PlannerView} from "../db/planner-workspace.js";
 import {sponsorBonusTerms} from "../domain/sponsor-performance.js";
 import {appendRightHand} from "./right-hand.js";
 import {worldWorkspaceTabs} from "./world-workspace-tabs.js";
@@ -28,6 +31,7 @@ export type BusinessView=Awaited<ReturnType<typeof readBusinessWorkspace>>;
 export type RescueView=NonNullable<Awaited<ReturnType<typeof previewHumanPromotionRestructure>>>;
 export interface BusinessPort{
  load():Promise<BusinessView>;
+ loadTouringPlan?():Promise<PlannerView>;
  signCommercial?(input:{requestId:string;expectedRevision:number;offerCode:string}):Promise<unknown>;
  setFeaturedAct?(input:{personId:string|null;requestId:string;expectedRevision:number}):Promise<unknown>;
  requestBroadcastDay?(input:{requestId:string;expectedRevision:number;dealId:string;requestedDay:number}):Promise<unknown>;
@@ -911,6 +915,15 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    const production=view.rollingFourWeeks?.byCategory.find(cost=>cost.category==="PRODUCTION_COST");
    if(production)figures.append(item("Production",money(-production.amount),"Last four weeks"));
    costs.append(figures);
+   for(const [index,description] of [
+    "Lower cost and a simpler presentation for tighter gates.",
+    "The standard package for weekly shows and premium events.",
+    "Higher production cost and stronger ticket appeal, especially for premium events.",
+   ].entries()){
+    const level=PRODUCTION_LEVELS[index]!.toLowerCase();
+    costs.append(item(level[0]!.toUpperCase()+level.slice(1),description,"Set per event in Show Planner"));
+   }
+   costs.append(businessLink("Choose show production","planner"));
    const choices=panel("Where to invest");
    for(const [title,description,action] of [
     ["Production & broadcast","Compare expected production and venue costs for your next show.",businessLink("Show Planner","planner")],
@@ -2099,15 +2112,53 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    if(strongest)positions.append(metric("Strongest away market",strongest.name,scale(strongest.liveStrength)+" live strength"));
    if(positions.childElementCount)posture.append(positions);
    const strategies=panel("Compare strategies");
-   for(const [label,detail,recorded] of [
-    ["Home residency","Use your established following to assess near-term gate and venue risk.",home],
-    ["Regional circuit","Compare nearby markets with existing support and check transport costs for the card.",null],
-    ["National touring","Check venue capacity, travel and production costs before expanding into a new market.",null],
-   ] as const){
-    const strategy=el("article","ppw-business-choice");
-    strategy.append(el("h3","",label),el("p","ppw-business-muted",detail));
-    if(recorded)strategy.append(el("small","ppw-business-muted",recorded.name+" · "+scale(recorded.loyalty)+" loyalty"));
-    strategies.append(strategy);
+   if(port.loadTouringPlan){
+    const output=el("div","ppw-business-touring-forecasts");
+    output.setAttribute("aria-live","polite");
+    const compare=button("Compare the next four weeks",()=>void (async()=>{
+     compare.disabled=true;
+     output.replaceChildren(el("p","ppw-business-muted","Calculating from your scheduled dates and local markets…"));
+     try{
+      const plan=await port.loadTouringPlan!();
+      if(!plan.eventFinance||plan.worldRevision!==view?.worldRevision)
+       throw new Error("The schedule has changed. Refresh Business to compare current dates.");
+      const recent=view.shows.filter(show=>(plan.year-show.year)*52+plan.week-show.week<=4);
+      const events=plan.weeks.slice(0,4).flatMap(week=>week.scheduled.map(series=>{
+       const premium=series.role==="PREMIUM";
+       const comparable=recent.filter(show=>(show.bookingClass==="PREMIUM")===premium);
+       const draft=week.shows.find(show=>show.showSeriesId===series.seriesId);
+       return {weekIndex:(week.year-1)*52+week.week-1,eventType:series.eventType,premium,
+        ticketStrategy:draft?.ticketStrategy??"STANDARD" as const,
+        appearanceFees:Math.round(comparable.reduce((fees,show)=>fees+show.appearanceFees,0)/Math.max(1,comparable.length)),
+        participants:0};
+      }));
+      const routes=compareTouringStrategies({context:plan.eventFinance,events,people:[],
+       venues:plan.venues.map(venue=>({...venue,market:venue,local:venue,away:!venue.home})),
+       visits:plan.eventFinance.recentLocalShows??[],premiumWeeks:plan.eventFinance.recentPremiumWeeks??[]});
+      output.replaceChildren();
+      if(!routes.length){
+       output.append(el("p","ppw-business-muted","A scheduled show and an available home venue are needed for a comparison."));
+       return;
+      }
+      output.append(el("p","ppw-business-muted","Four-week estimates use scheduled dates, local demand, standard production, base travel and recent comparable appearance fees. Cast, rivals and actual attendance can change the result."));
+      for(const route of routes){
+       const row=el("article","ppw-business-choice");
+       row.append(el("h3","",route.name));
+       if(route.totals){
+        const dates=route.events.map(event=>event.venue.marketName+" · "+event.venue.name);
+        row.append(el("p","ppw-business-muted",dates.join(" / ")));
+        const scenarios=el("div","ppw-business-event-stats");
+        for(const label of ["cautious","expected","strong"] as const)
+         scenarios.append(metric(label[0]!.toUpperCase()+label.slice(1),money(route.totals[label])));
+        row.append(scenarios);
+       }else row.append(el("p","ppw-business-muted","No eligible venue for one or more dates."));
+       output.append(row);
+      }
+     }catch(error){
+      output.replaceChildren(el("p","ppw-business-muted",error instanceof Error?error.message:"Forecast unavailable."));
+     }finally{compare.disabled=false;}
+    })());
+    strategies.append(compare,output);
    }
    strategies.append(businessLink("Plan your next show","planner"));
    touring.append(posture,strategies);

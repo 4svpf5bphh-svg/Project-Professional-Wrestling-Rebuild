@@ -916,3 +916,6 @@ Owner approved consolidated source refinement after Y1W44 read-only audit. Produ
 
 Prior refinement 65535847e32d5839adf95d489e7ce16c2b5a61e2. Preserve factual boundaries for promoter claims: a third-person future transaction is not established by commentary; a rating must belong to its actual promotion. Added targeted regression cases. The existing hosted gate now includes one matched 52-week seed 7241 tier run with certified broadcast slot/delivery breakdown; no additional 156-week matrix. No production or live AI calls. Verification pending on this exact head. The live release remains unchanged.
 
+## MPR8 touring and show production
+
+Four-week certified visit pressure, standard-compatible per-event production and road reception use the existing attendance and finance paths. The Business workspace targeted query-budget test passed with the same normal read path. [Factors, disposable test evidence and remaining verification](../mpr8/EVIDENCE.md#phase-a-touring-and-show-production).

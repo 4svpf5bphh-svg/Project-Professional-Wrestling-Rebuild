@@ -433,6 +433,7 @@ function businessPort(root:HTMLElement,scope:Scope,
  call:ReturnType<typeof createCardClient>,onBack?:()=>void):BusinessPort{
  return {
   load:()=>call("business"),
+  loadTouringPlan:()=>call("planner"),
   openPromoterRelations:trigger=>{void import("../ui/promoter-relations.js").then(({openPromoterRelations})=>{
    if(trigger.isConnected)openPromoterRelations(industryPort(root,scope,call).promoterRelations!,trigger);
   });},

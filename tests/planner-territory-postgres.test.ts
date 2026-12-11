@@ -132,7 +132,7 @@ test("two human managers retain separate current + six future weeks, protected c
      requestId:"plan-"+i+"-"+week,expectedRevision:revision,
      year:1,week,eventType:"REGULAR",day:5,
      marketId:home[i]!.marketId,venueId:home[i]!.venueId,
-     ticketStrategy:"STANDARD"});
+     ticketStrategy:"STANDARD",productionLevel:week===1?(i===0?"LEAN":"PREMIUM"):undefined});
     checked(reply.status);
     if(reply.status!=="APPLIED")throw new Error("Advance-week planning did not commit");
     showIds[i]!.set(week,reply.result.draftId);
@@ -142,6 +142,9 @@ test("two human managers retain separate current + six future weeks, protected c
   const b=await readSixWeekPlanner(db.pool,scopes[1]!);
   assert.deepEqual(a.weeks.map(w=>w.shows.length),Array(7).fill(1));
   assert.deepEqual(b.weeks.map(w=>w.shows.length),Array(7).fill(1));
+  assert.equal(a.weeks[0]!.shows[0]!.productionLevel,"LEAN");
+  assert.equal(b.weeks[0]!.shows[0]!.productionLevel,"PREMIUM");
+  assert.equal(a.weeks[1]!.shows[0]!.productionLevel,undefined);
   assert.ok(a.weeks.every(w=>w.canEdit));
   assert.ok(b.weeks.every(w=>w.canEdit));
   assert.ok(a.weeks.every((w,i)=>w.shows[0]!.draftId===showIds[0]!.get(i+1)));
@@ -170,6 +173,7 @@ test("two human managers retain separate current + six future weeks, protected c
     const inspected=await showCardEditorAsActor(ctx,world,promotions[i]!,showId);
     assert.equal(inspected.canEdit,true);
     assert.equal(inspected.slots.length,1);
+    assert.equal(inspected.eventFinance?.productionLevel,week!==1?"STANDARD":i===0?"LEAN":"PREMIUM");
     assert.equal((inspected.slots[0]!.payload as {scriptedWinnerSide:string}).scriptedWinnerSide,
      i===0?"A":"B");
     const ready=await markPreparedShowReadyAsActor(ctx,{

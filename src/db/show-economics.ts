@@ -13,7 +13,7 @@ import {crowdFollowingSql} from "./crowd-following.js";
  */
 import type {SqlRows} from "./world-operations.js";
 import {staffAlumnusSql,worldStaffWithAlumni} from "../domain/alumni-staff-catalog.js";
-import {effectiveProductionCost} from "../domain/staff-production.js";
+import {effectiveProductionCost,type ProductionLevel} from "../domain/staff-production.js";
 import {evaluateStaffCoverage} from "../domain/staff-coverage.js";
 import {appearancesFromSlots} from "../domain/card-participants.js";
 import {eventProductionBudget} from "../domain/event-financial-preview.js";
@@ -32,6 +32,7 @@ export interface SettleShowInput{worldId:string;promotionId:string;showId:string
 export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowInput){
  const rows=await tx.query<{
   seed:string|number;market_id:string|null;show_day:number|null;event_type:EventType|null;
+  production_level:ProductionLevel|null;
   booking_class:"REGULAR"|"PREMIUM";media_demand_effect:number;tv_promotion_cost:number;
   tv_campaign_delivered:boolean|null;partner:string|null;
   booking_expected_demand:number|null;booking_ticket_yield:string|null;
@@ -45,7 +46,7 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   booking_philosophy?:Philosophy|null;recent_premium?:number|null;commercial_support:string;resource_charged:boolean;show_completed:boolean;
   staff_grace_until_week_index:number|null;production_staff_id:string|null;production_alumnus:unknown;production_recent_ended_week:number|null;
  }>(`
- SELECT w.seed,d.market_id,d.show_day,d.event_type,d.ticket_strategy,d.booking_class,
+ SELECT w.seed,d.market_id,d.show_day,d.event_type,d.ticket_strategy,d.booking_class,d.production_level,
   d.booking_expected_demand,d.booking_ticket_yield::text,
   d.booking_snapshot_fingerprint,${mediaDemandEffectSql("d")} AS media_demand_effect,
   coalesce(campaign.production_cost,0) AS tv_promotion_cost,
@@ -221,13 +222,13 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
    titlePrestige:input.certifiedBooking.titlePrestige,recentEvents:x.recent_premium??0,
   }}:{})});
  const programmeDelivery=input.deliveredProgramme?assessShowDelivery({...input.deliveredProgramme,
-  ticketStrategy:x.ticket_strategy,averageStars:input.averageMatchRating}):null;
+  ticketStrategy:x.ticket_strategy,productionLevel:x.production_level??undefined,averageStars:input.averageMatchRating}):null;
  const campaignAudience=audience.householdRating!==null&&x.tv_campaign_delivered!==null?
   televisionCampaignRating(audience.householdRating,x.tv_campaign_delivered):null;
  const ppvRevenue=distributorNetPpvRevenue(x.tier,audience.ppvBuys);
  const productionBudget=eventProductionBudget(x.tier,x.event_type,original.venueCost,
   Math.round(Math.min(x.capacity,expectedDemand)*Number(x.booking_ticket_yield)),
-  Number(x.commercial_support));
+  Number(x.commercial_support),x.production_level??undefined);
  const prodCoverage=employee?null:evaluateStaffCoverage({
   tier:x.tier,
   weekIndex:thisWeek,

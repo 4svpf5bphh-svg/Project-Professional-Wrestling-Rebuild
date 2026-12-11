@@ -1,7 +1,7 @@
 import {originalExpectedDemand,originalProductionCost,originalTicketYield,originalTravelCost,
  type ShowTier,type StarPull,type TicketContext} from "./legacy-show-economics.js";
 import {distributorNetPpvRevenue,projectShowAudience,type PremiumBookingDemand} from "./show-audience.js";
-import {effectiveProductionCost} from "./staff-production.js";
+import {effectiveProductionCost,productionMultipliers,type ProductionLevel} from "./staff-production.js";
 import type {WorldStaffMember} from "./world-staff.js";
 import {merchandiseSale,type MerchandisePerformer} from "./merchandise.js";
 
@@ -19,12 +19,13 @@ export interface EventFinanceContext extends Omit<TicketContext,"people"|"day"|"
  * and part of the current signed commercial support. A change in standing
  * alone cannot force the full tier package before the reach catches up. */
 export function eventProductionBudget(tier:ShowTier,eventType:TicketContext["eventType"],
- venueCost:number,gateCapacity:number,commercialSupport:number){
+ venueCost:number,gateCapacity:number,commercialSupport:number,level:ProductionLevel="STANDARD"){
  const full=originalProductionCost(tier,eventType);
- if(tier!=="GLOBAL"&&tier!=="NATIONAL"&&tier!=="RISING")return full;
+ const multiplier=productionMultipliers[level];
+ if(tier!=="GLOBAL"&&tier!=="NATIONAL"&&tier!=="RISING")return Math.round(full*multiplier);
  const floor={GLOBAL:.52,NATIONAL:.60,RISING:.75}[tier];
  const supported=(gateCapacity-venueCost)*.75+Math.max(0,commercialSupport)*.45;
- return Math.round(Math.max(full*floor,Math.min(full,supported)));
+ return Math.round(Math.max(full*floor,Math.min(full,supported))*multiplier);
 }
 
 /** A ticket scenario before rival bookings and certified attendance variation.
@@ -35,6 +36,7 @@ export function previewEventFinances(context:EventFinanceContext,options:{
  appearanceFees:number;
  producer?:Pick<WorldStaffMember,"role"|"craft">|null;
  productionSurchargeRate?:number;
+ gateDemandFactor?:number;
  frozenDemand?:number|null;
  frozenTicketYield?:number|null;
  premiumBooking?:PremiumBookingDemand;
@@ -44,10 +46,10 @@ export function previewEventFinances(context:EventFinanceContext,options:{
  const demand=options.frozenDemand??originalExpectedDemand({...context,day:1,promotionId:"",
   people:options.people});
  const ticketYield=options.frozenTicketYield??originalTicketYield(ticketStrategy,market.spendingIndex);
- const attendance=Math.min(capacity,demand);
+ const attendance=Math.min(capacity,Math.round(demand*(options.gateDemandFactor??1)));
  const gate=Math.round(attendance*ticketYield);
  const production=effectiveProductionCost(eventProductionBudget(tier,eventType,
-  weeklyHireCost,gate,context.commercialSupport??0),options.producer??null,options.productionSurchargeRate??0).cost;
+  weeklyHireCost,Math.round(Math.min(capacity,demand)*ticketYield),context.commercialSupport??0,context.productionLevel),options.producer??null,options.productionSurchargeRate??0).cost;
  const travel=originalTravelCost(tier,options.participants,away);
  const costs=weeklyHireCost+production+travel+options.appearanceFees;
  // Gate receipts round to the nearest dollar at settlement.

@@ -1,5 +1,18 @@
 import type {WorldStaffMember} from "./world-staff.js";
 
+export const PRODUCTION_LEVELS=["LEAN","STANDARD","PREMIUM"] as const;
+export type ProductionLevel=typeof PRODUCTION_LEVELS[number];
+export const productionMultipliers:Readonly<Record<ProductionLevel,number>>={
+ LEAN:.85,STANDARD:1,PREMIUM:1.2,
+};
+export function presentationDemandFactor(level:ProductionLevel="STANDARD",premium=false){
+ return level==="LEAN"?(premium?.91:.95):level==="PREMIUM"?(premium?1.09:1.04):1;
+}
+
+export function demandWithProduction(demand:number,level:ProductionLevel="STANDARD",premium=false){
+ return Math.max(100,Math.round(demand*presentationDemandFactor(level,premium)));
+}
+
 export const producerSavingRate=(craft:number)=>Math.min(.06,Math.max(0,craft-40)*.0009);
 /** A skilled producer streamlines the existing show expenditure; the
  * promotion still pays the employee's separate contracted weekly wage.

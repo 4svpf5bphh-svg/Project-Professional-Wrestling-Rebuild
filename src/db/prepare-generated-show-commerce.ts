@@ -10,7 +10,7 @@ import {originalAiTicketStrategy,type EventType,type TicketStrategy,type ShowTie
  from "../domain/legacy-show-economics.js";
 import {eventProductionBudget} from "../domain/event-financial-preview.js";
 import {staffAlumnusSql,worldStaffWithAlumni} from "../domain/alumni-staff-catalog.js";
-import {effectiveProductionCost} from "../domain/staff-production.js";
+import {demandWithProduction,effectiveProductionCost,type ProductionLevel} from "../domain/staff-production.js";
 import {evaluateStaffCoverage} from "../domain/staff-coverage.js";
 
 export interface PrepareGeneratedShowCommerceInput{
@@ -19,7 +19,7 @@ export interface PrepareGeneratedShowCommerceInput{
 type Candidate={
  draft_id:string;promotion_id:string;status:string;booking_origin:string;
  booking_class:"REGULAR"|"PREMIUM";
- market_id:string|null;venue_id:string|null;event_type:EventType|null;
+ production_level:ProductionLevel|null;market_id:string|null;venue_id:string|null;event_type:EventType|null;
  ticket_strategy:TicketStrategy|null;booking_expected_demand:number|null;
  booking_ticket_yield:string|null;management_mode:string;tier:ShowTier;
  ai_financial_caution:number|null;major_event_interval_weeks:number|null;
@@ -61,7 +61,7 @@ export async function prepareGeneratedWorldShowCommerce(
     throw new Error("Commercial preparation must precede World resource clearance");
    const submitted=await tx.query<Candidate>(`
     SELECT d.draft_id,d.promotion_id,d.status,d.booking_origin,d.booking_class,d.market_id,d.show_day,
-      d.venue_id,d.event_type,d.ticket_strategy,d.booking_expected_demand,
+      d.venue_id,d.event_type,d.ticket_strategy,d.production_level,d.booking_expected_demand,
       d.booking_ticket_yield::text,p.management_mode,p.tier,p.ai_financial_caution,
       w.major_event_interval_weeks,v.market_id AS venue_market_id,
       v.status AS venue_status,d.event_importance,p.home_market_id,p.cash::float8 AS cash,p.staff_grace_until_week_index,
@@ -157,6 +157,7 @@ export async function prepareGeneratedWorldShowCommerce(
       ORDER BY position LIMIT 101`,[input.worldId,d.draft_id]);
     const snapshot=await snapshotPreparedShowDemand(tx,input.worldId,
       d.promotion_id,d.draft_id,slots,"SUBMITTED");
+    let productionChoice=d.production_level;
     // Travel, TV/PPV distribution and payroll are common to these venues.
     // Compare the lines that can move using the same frozen demand and budget.
     const booked=d.venue_id===null?undefined:venuesById.get(d.venue_id);
@@ -172,26 +173,45 @@ export async function prepareGeneratedWorldShowCommerce(
       recentVacancies:d.production_recent_ended_week===null?[]:[{role:"PRODUCTION",endedWeekIndex:d.production_recent_ended_week}],
      });
      const caution=.2+d.ai_financial_caution/200;
-     const contribution=(venue:NonNullable<typeof booked>)=>{
+     const premium=d.booking_class==="PREMIUM";
+     const contribution=(venue:NonNullable<typeof booked>,level:ProductionLevel)=>{
+      const demand=d.production_level===null?demandWithProduction(snapshot.expectedDemand,level,premium):snapshot.expectedDemand;
       const gate=(demand:number)=>Math.round(Math.min(venue.capacity,demand)*snapshot.ticketYield);
-      const productionBudget=eventProductionBudget(d.tier,eventType,venue.cost,gate(snapshot.expectedDemand),d.commercial_support);
+      const productionBudget=eventProductionBudget(d.tier,eventType,venue.cost,gate(demand),d.commercial_support,level);
       const production=effectiveProductionCost(productionBudget,employee,prodCoverage?.productionSurchargeRate??0).cost;
-      const typicalGate=gate(snapshot.expectedDemand*.94);
-      const downside=gate(snapshot.expectedDemand*.76)-venue.cost-production;
+      const typicalGate=gate(demand*.94);
+      const downside=gate(demand*.76)-venue.cost-production;
       const typical=typicalGate-venue.cost-production;
-      return {downside,typicalGate,value:typical*(1-caution)+downside*caution};
+      return {downside,typicalGate,production,value:typical*(1-caution)+downside*caution};
      };
-     const current=contribution(booked);
+     const standard=contribution(booked,"STANDARD");
+     if(d.production_level===null){
+      const lean=contribution(booked,"LEAN");
+      const enhanced=premium?contribution(booked,"PREMIUM"):null;
+      if(enhanced&&d.cash>=4*enhanced.production&&
+       enhanced.value>standard.value+Math.max(500,standard.production*.035)&&enhanced.downside>0){
+       productionChoice="PREMIUM";
+      }else if(lean.value>standard.value+Math.max(250,standard.production*.025)||
+       d.cash<2*standard.production&&lean.downside>standard.downside){
+       productionChoice="LEAN";
+      }
+     }
+     const level=productionChoice??"STANDARD";
+     const current=contribution(booked,level);
      const reserveAllowance=Math.min(Math.max(0,d.cash)*.025,
       Math.max(2500,current.typicalGate*.12,booked.cost*.5));
      let best=current.value+Math.max(500,booked.cost*.04);
      for(const venue of venues){
       if(venue.market_id!==booked.market_id||(occupied.get(d.show_day+":"+venue.venue_id)??0)>0)continue;
-      const offer=contribution(venue);
+      const offer=contribution(venue,level);
       if(offer.value<=best||offer.downside<current.downside-reserveAllowance)continue;
       best=offer.value;
       alternative=venue;
      }
+    }
+    if(productionChoice!==null&&d.production_level===null){
+     snapshot.expectedDemand=demandWithProduction(snapshot.expectedDemand,productionChoice,d.booking_class==="PREMIUM");
+     snapshot.productionLevel=productionChoice;
     }
     const venueId=alternative?.venue_id??d.venue_id;
     if(alternative){
@@ -204,10 +224,10 @@ export async function prepareGeneratedWorldShowCommerce(
       year,week,day:d.show_day,venueId,slots,commercial:snapshot});
     const complete=await tx.query<{draft_id:string}>(`
      UPDATE ppw_booking_drafts SET booking_expected_demand=$3,venue_id=$6,
-      booking_ticket_yield=$4,booking_snapshot_fingerprint=$5,revision=revision+1
+      booking_ticket_yield=$4,booking_snapshot_fingerprint=$5,production_level=$7,revision=revision+1
      WHERE world_id=$1 AND draft_id=$2 AND status='SUBMITTED'
      RETURNING draft_id`,[input.worldId,d.draft_id,
-       snapshot.expectedDemand,snapshot.ticketYield,fingerprint,venueId]);
+       snapshot.expectedDemand,snapshot.ticketYield,fingerprint,venueId,productionChoice]);
     if(complete.length!==1)throw new Error("Generated show forecast not saved");
     updated.push(d.draft_id);
    }

@@ -6,10 +6,11 @@ import type {SqlRows} from "./world-operations.js";
 import {readCardParticipants} from "../domain/card-participants.js";
 import {originalExpectedDemand,originalTicketYield,
  type EventType,type TicketStrategy} from "../domain/legacy-show-economics.js";
+import type {ProductionLevel} from "../domain/staff-production.js";
 import {localShowPressureSql} from "./local-show-history-sql.js";
 export interface CommercialSnapshot{
  marketId:string;ticketStrategy:TicketStrategy;eventType:EventType;
- expectedDemand:number;ticketYield:number;
+ expectedDemand:number;ticketYield:number;productionLevel?:ProductionLevel;
 }
 export interface CommercialSlot{payload:unknown}
 export async function snapshotPreparedShowDemand(
@@ -23,12 +24,12 @@ export async function snapshotPreparedShowDemand(
  }))];
  const rows=await tx.query<{
   market_id:string|null;event_type:EventType|null;ticket_strategy:TicketStrategy|null;
-  media_reach:number|null;venue_market_id:string|null;venue_status:string|null;
+  production_level:ProductionLevel|null;premium:boolean;media_reach:number|null;venue_market_id:string|null;venue_status:string|null;
   capacity:number|null;audience_potential:number|null;wrestling_interest:number|null;
   spending_index:number|null;awareness:number|null;live_strength:number|null;
   loyalty:number|null;title_prestige:number;event_prestige:number;local_show_pressure:number;
  }>(`
- SELECT d.market_id,d.event_type,d.ticket_strategy,p.media_reach,
+ SELECT d.market_id,d.event_type,d.ticket_strategy,d.production_level,d.booking_class='PREMIUM' AS premium,p.media_reach,
    v.market_id AS venue_market_id,v.status AS venue_status,v.capacity,
    m.audience_potential,m.wrestling_interest,m.spending_index,
    ps.awareness,ps.live_strength,ps.loyalty,
@@ -70,7 +71,7 @@ export async function snapshotPreparedShowDemand(
   marketId:x.market_id,ticketStrategy:x.ticket_strategy,eventType:x.event_type,
   expectedDemand:originalExpectedDemand({
    promotionId,marketId:x.market_id,day:1,eventType:x.event_type,
-   ticketStrategy:x.ticket_strategy,mediaReach:x.media_reach,
+   ticketStrategy:x.ticket_strategy,mediaReach:x.media_reach,premium:x.premium,productionLevel:x.production_level??undefined,
    titlePrestige:x.title_prestige,eventPrestige:x.event_prestige,localShowPressure:x.local_show_pressure,
    market:{audiencePotential:x.audience_potential,
     wrestlingInterest:x.wrestling_interest,spendingIndex:x.spending_index},
@@ -79,5 +80,6 @@ export async function snapshotPreparedShowDemand(
     presentation:p.presentation!})),
   }),
   ticketYield:originalTicketYield(x.ticket_strategy,x.spending_index),
+  ...(x.production_level===null?{}:{productionLevel:x.production_level}),
  };
 }

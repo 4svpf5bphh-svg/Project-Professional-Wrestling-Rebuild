@@ -2,6 +2,7 @@ import {distributorNetPpvRevenue} from "../src/domain/show-audience.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {eventProductionBudget,previewEventFinances,type EventFinanceContext} from "../src/domain/event-financial-preview.js";
+import {compareTouringStrategies} from "../src/domain/touring-forecast.js";
 import {businessOutlook} from "../src/domain/business-outlook.js";
 import {localShowPressure} from "../src/domain/legacy-show-economics.js";
 
@@ -69,4 +70,50 @@ test("a move up in tier can retain a smaller viable production package",()=>{
  assert.equal(cost("RISING"),60000);
  assert.equal(cost("NATIONAL"),75000);
  assert.equal(eventProductionBudget("NATIONAL","REGULAR",10000,180000,50000),125000);
+});
+
+
+test("production changes your costs and buyers without modifying the standard base",()=>{
+ const context:EventFinanceContext={tier:"INDEPENDENT",eventType:"REGULAR",ticketStrategy:"ACCESSIBLE",
+  mediaReach:44,away:false,marketId:"home",capacity:3400,weeklyHireCost:8500,
+  market:{audiencePotential:42,wrestlingInterest:62,spendingIndex:80},
+  local:{awareness:54,liveStrength:45,loyalty:59}};
+ const options={people:[],participants:8,appearanceFees:6000,
+  producer:{role:"PRODUCTION" as const,craft:83}};
+ const standard=previewEventFinances(context,options);
+ assert.deepEqual(standard,previewEventFinances({...context,productionLevel:"STANDARD"},options));
+ const lean=previewEventFinances({...context,productionLevel:"LEAN"},options);
+ const premium=previewEventFinances({...context,productionLevel:"PREMIUM"},options);
+ assert.ok(lean.gate<standard.gate&&standard.gate<premium.gate);
+ assert.deepEqual([lean.production,standard.production,premium.production],[20428,24032,28839]);
+ assert.equal(standard.production,previewEventFinances(context,{...options,gateDemandFactor:.82}).production);
+});
+
+test("same indie dates compare affordable road venues, true costs and territory breadth",()=>{
+ const market={audiencePotential:60,wrestlingInterest:70,spendingIndex:90};
+ const local={awareness:66,liveStrength:64,loyalty:58};
+ const venue=(marketId:string,away:boolean,capacity:number,weeklyHireCost:number)=>{
+  return {marketId,venueId:marketId+capacity,name:marketId,marketName:marketId,
+   market,local,capacity,weeklyHireCost,away};
+ };
+ const comparison=compareTouringStrategies({
+  context:{tier:"INDEPENDENT",mediaReach:54},
+  venues:[venue("home",false,3400,8400),venue("away",true,3000,7400),
+   venue("west",true,3200,8000),venue("north",true,3000,7000),
+   venue("away",true,15000,150000)],
+  events:[20,21,22,23].map((weekIndex,i)=>({weekIndex,eventType:i===3?"MAJOR":"REGULAR",
+   premium:i===3,ticketStrategy:"ACCESSIBLE",appearanceFees:4500,participants:8})),
+  visits:[16,17,18,19].map(weekIndex=>({weekIndex,marketId:"home",premium:false})),
+  premiumWeeks:[],people:[],
+ });
+ assert.deepEqual(comparison.map(route=>new Set(route.events.map(event=>event.venue.marketId)).size),[1,2,4]);
+ assert.deepEqual(comparison.map(route=>route.events.filter(event=>event.expected.travel>0).length),[0,2,3]);
+ for(const route of comparison){
+  const totals=route.totals!;
+  assert.ok(totals.cautious<=totals.expected&&totals.expected<=totals.strong);
+  assert.ok(route.events.every(event=>event.venue.capacity<15000));
+  assert.ok(route.events[3]!.expected.ppv>0);
+  assert.equal(route.events[0]!.expected.ppv,0);
+  assert.equal(totals.expected,route.events.reduce((sum,event)=>sum+event.expected.net,0));
+ }
 });

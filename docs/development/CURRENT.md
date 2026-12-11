@@ -1,5 +1,9 @@
 # Current PPW development state — MPR8 commissioned
 
+## 2026-12-11 — Phase A touring and show production checkpoint
+
+Started from verified commission `84f136ed62f8624e6e6280fdf2844bc7a10bc349`. The signed Show Planner saves a per-event production level. Territories offers an on-demand comparison of three routes using the same scheduled dates. AI compares active venues against the same financial forecast and budgets travel. Existing signed cards keep their fingerprints and Standard production. Migration 0232 was applied on disposable PostgreSQL 16 and replayed. Next, calibrate market-priced renewals with calendar-aware recruitment, then continue the seven-role contract and earned-standing integration. [Verification and limits](mpr8/EVIDENCE.md#phase-a-touring-and-show-production)
+
 ## 2026-12-11 — MPR8 commissioned; design/research complete, implementation NOT started
 MPR7 released at b0416c5fa974e129a6b5694ecb519b25d22a0f2a (PR #189). Owner approved all ten designs and expanded roster hierarchy. Commission branch multiplayer-readiness/mpr8-competitive-living-world. Exact prototypes and amendments, five adviser reports, Phase0/0B findings committed. Start A economic foundations; then B competitive industry and roles, C locker room/careers, D integration, E final verification. No production access or release. Raw Colab archives supplied separately. No new gameplay tests run for this documentation-only checkpoint. Read CODEX-START and active assignment before editing.
 

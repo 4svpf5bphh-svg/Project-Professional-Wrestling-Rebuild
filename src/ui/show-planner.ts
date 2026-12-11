@@ -11,6 +11,7 @@ import {venuePressureCount,freeVenueDays} from "./planner-venue-pressure.js";
 import {buildSixWeekProduction,type SixWeekBuild} from "../domain/six-week-production-board.js";
 import {formatDollars as formatMoney} from "./money-format.js";
 import {previewEventFinances} from "../domain/event-financial-preview.js";
+import {PRODUCTION_LEVELS,type ProductionLevel} from "../domain/staff-production.js";
 import {localShowPressure} from "../domain/legacy-show-economics.js";
 const ticketStrategies=["ACCESSIBLE","STANDARD","PREMIUM","PRESTIGE"] as const;
 const tickets=(n:number)=>n.toLocaleString("en-GB");
@@ -34,6 +35,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
  let bookRoutePending=bookThisWeek;
  let focusTarget=initialTarget;
  let data:PlannerView|null=null,error="",busy=false,editing:PlannerWeek|null=null;
+ let productionLevel:ProductionLevel="STANDARD";
  let selectedDraft="",marketId="",venueId="",day=5,strategy:PlanWeekInput["ticketStrategy"]="STANDARD";
  let selectedSeriesId="";
  // Retain the exact World command identity if the server committed a plan
@@ -142,7 +144,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
    year:editing.year,week:editing.week,
    eventType:editing.scheduled.find(s=>s.seriesId===selectedSeriesId)?.eventType??"REGULAR",
    showSeriesId:selectedSeriesId||undefined,
-   day,venueId,marketId:venue.marketId,ticketStrategy:strategy,
+   day,venueId,marketId:venue.marketId,ticketStrategy:strategy,productionLevel,
    ...(selectedDraft?{draftId:selectedDraft}:{})
   };
   const fingerprint=JSON.stringify(input);
@@ -197,7 +199,8 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   const saturdayTv=week.shows.some(x=>x.bookingClass==="REGULAR"&&x.day===6)||
    Boolean(slot&&index>=slot.startWeekIndex&&index<=slot.endWeekIndex&&slot.day===6);
   day=fixed?slot.day:draft?.day??(premium?(saturdayTv?7:6):5);
-  strategy=draft?.ticketStrategy??"STANDARD";draw();
+  strategy=draft?.ticketStrategy??"STANDARD";
+  productionLevel=draft?.productionLevel??"STANDARD";draw();
  }
  function posterAction(showName:string,target:AnnualPosterEdition,show?:PlannedShow){
   const save=port.savePoster,promotionId=data?.promotionId;
@@ -652,6 +655,16 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     const opt=document.createElement("option");opt.value=value;opt.textContent=value.toLowerCase();ticket.append(opt);
    }
    ticket.value=strategy;
+   const production=document.createElement("select");
+   production.setAttribute("aria-label","Show production");
+   for(const level of PRODUCTION_LEVELS){
+    const option=document.createElement("option");
+    option.value=level;
+    option.textContent=level[0]+level.slice(1).toLowerCase();
+    production.append(option);
+   }
+   production.value=productionLevel;
+   production.onchange=()=>{productionLevel=production.value as ProductionLevel;draw();};
    const finance=node("section","","ppw-planner-event-finance");
    const economics=data.eventFinance;
    if(economics&&currentVenue&&data.homeMarketId){
@@ -660,7 +673,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     const quote=(venue:PlannerVenue,ticketStrategy:typeof strategy)=>previewEventFinances({
      ...economics,recentPremiumEvents,capacity:venue.capacity,weeklyHireCost:venue.weeklyHireCost,
      away:!venue.home,marketId:venue.marketId,eventType:premium?"MAJOR":"REGULAR",
-     ticketStrategy,market:venue,local:venue,
+     ticketStrategy,productionLevel,premium,market:venue,local:venue,
      localShowPressure:localShowPressure(economics.recentLocalShows??[],venue.marketId,target),
     },{people:[],participants:0,appearanceFees:0});
     const showComparison=()=>{
@@ -712,7 +725,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     showComparison();
     ticket.onchange=()=>{strategy=ticket.value as typeof strategy;showComparison();};
    }else ticket.onchange=()=>{strategy=ticket.value as typeof strategy;};
-   form.append(node("label","Ticket strategy"),ticket);
+   form.append(node("label","Ticket strategy"),ticket,node("label","Show production"),production);
    if(finance.hasChildNodes())form.append(finance);
    const savePlan=button(busy?"Saving…":"Save show",()=>void save(),busy);
    savePlan.dataset.ppwAction="primary";

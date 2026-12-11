@@ -1,3 +1,7 @@
+## 2026-12-11 — MPR8 Phase A touring and show production
+
+Parent `84f136ed62f8624e6e6280fdf2844bc7a10bc349`. Added additive migration 0232, owner-scoped Planner production options, deterministic frozen demand and certified cost handling, and forecast-driven AI routing. Repeat attendance uses the same recent paid show window for forecasts and settlement. Road dates grow awareness and loyalty in proportion to the certified response. The new active checklist notes partial coverage. Renewal and commercial calibration, remaining signed design integration and the final matrix are outstanding. [Targeted verification](mpr8/EVIDENCE.md#phase-a-touring-and-show-production)
+
 ## 2026-12-11 — MPR8 commissioned; design/research complete, implementation NOT started
 MPR7 released at b0416c5fa974e129a6b5694ecb519b25d22a0f2a (PR #189). Owner approved all ten designs and expanded roster hierarchy. Commission branch multiplayer-readiness/mpr8-competitive-living-world. Exact prototypes and amendments, five adviser reports, Phase0/0B findings committed. Start A economic foundations; then B competitive industry and roles, C locker room/careers, D integration, E final verification. No production access or release. Raw Colab archives supplied separately. No new gameplay tests run for this documentation-only checkpoint. Read CODEX-START and active assignment before editing.
 
