@@ -1,5 +1,9 @@
 # Current PPW development state — MPR8 commissioned
 
+## 2026-12-11 — Integrated candidate and matched evidence
+
+Continuing from verified remote `fe2e4a96e2202f114d6931ba0bebf69008969078`. The three-seed matrix reached week 156 and all 144 promotion-years reconciled. Same-fixture Business reads, idle traffic, featured-act edits and signed migration preservation are recorded. A separate star and TV loss showed that zero historical income blocked re-entry. The candidate now offers the existing short PulseStream deal through certified live performance and the sealed market. The earlier hosted checkpoint passed WebKit and Genesis. Updated the Chromium journeys to find the approved navigation without losing their original assertions. Resume by checking `Verify rebuild` on the exact latest branch SHA before independent review. [Measurements, screenshots and independent replay](mpr8/EVIDENCE.md)
+
 ## 2026-12-11 — Booking Room and signed workspace integration
 
 Continuing from verified remote `1ba11a44826dd5da88cb1c0282efc2759afd56a2`. Booking Room can explicitly save a private skeleton and apply it to an empty draft. It preserves attached angles and keeps talent and finishes in the existing editor. Finance and Show Planner share production budgets. Backstage uses the approved artwork and existing conversations, Dojo shows trainer availability, and Home separates current concerns, earned opportunities and updates. The populated release migration and backup restore preserved the original row digests. Signed two-manager challenge, existing multiplayer and focused booking, rest and career tests passed. The matched three-year run, full PostgreSQL rerun and hosted verification are in progress. [Checkpoint evidence](mpr8/EVIDENCE.md#booking-room-signed-workspaces-and-migration-rehearsal)

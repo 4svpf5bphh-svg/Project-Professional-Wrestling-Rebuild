@@ -624,6 +624,7 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   // News belongs to its dedicated department. Home shows the next card,
   // actual player decisions and recent consequences, not a duplicate feed.
   const brief=el("section","ppw-home-brief");
+  brief.setAttribute("aria-label","Needs attention");
   const briefHead=el("header","ppw-home-brief-title");
   const attentionHeading=el("h3","","Needs attention");
   briefHead.append(attentionHeading);
@@ -968,9 +969,10 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   }
   if(opportunities.length){
    const opportunity=el("section","ppw-home-brief");
+   opportunity.setAttribute("aria-label","Opportunities");
    opportunity.append(el("h3","","Opportunities"));
    for(const choice of opportunities){
-    opportunity.append(control(choice.headline,choice.detail,choice.action.open,"◇"));
+    opportunity.append(control(choice.action.label,[choice.headline,choice.detail].filter(Boolean).join(" · "),choice.action.open,"◇"));
     if(choice.alternative)opportunity.append(control(choice.alternative.label,"",choice.alternative.open,"◇"));
    }
    brief.before(opportunity);

@@ -19,6 +19,7 @@ import {captureMpr1Season} from "./fixtures/mpr1-season-evidence.js";
 import {captureMpr6BookingEvidence} from "./fixtures/mpr6-booking-evidence.js";
 import {captureMpr8Year} from "./fixtures/mpr8-annual-evidence.js";
 import {captureMpr7Quarter} from "./fixtures/mpr7-commercial-evidence.js";
+import {commercialOffers} from "../src/domain/commercial-offers.js";
 const url=process.env.PPW_NEON_TEST_URL;
 const normalSeed=process.env.PPW_BALANCE_SEED;
 
@@ -36,6 +37,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
  const weeks=Number(process.env.PPW_BALANCE_WEEKS??156),started=Date.now();
  assert.ok(seed===null||Number.isSafeInteger(seed)&&seed>=0);
  const mpr7=process.env.PPW_BALANCE_MPR7==="1";
+ const mpr8Shock=process.env.PPW_BALANCE_MPR8_SHOCK==="1";
  assert.ok(seed===null?weeks===156:(mpr7?[13,52,65,156]:[13,52,156]).includes(weeks));
  const stockCompanies=Number(process.env.PPW_BALANCE_COMPANIES??8);
  assert.ok(stockCompanies===2||stockCompanies===8);
@@ -48,6 +50,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   (["stock","tiers"].includes(foundations)&&seed!==null&&(weeks===52||mpr7)&&stockCompanies===8&&!originalPath),
   "Foundations evidence requires a named synthetic eight-company run");
  assert.ok(!mpr7||foundations==="tiers","MPR7 comparison requires the matched tier fixture");
+ assert.ok(!mpr8Shock||mpr7&&weeks===52,"The star and television loss probe uses a named 52-week tier fixture");
  const original=originalPath?JSON.parse(await readFile(originalPath,"utf8")) as OriginalGenesisSource:null;
  if(original){
   assert.equal(original.world.seed,seed,"Match the original-main export seed");
@@ -154,6 +157,21 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    if(seed===null)await tx.query("UPDATE ppw_worlds SET injury_rate_multiplier=0 WHERE world_id=$1",
     [world]);
   });
+  const lostStar=mpr8Shock?await withWorldTransaction(db.pool,async tx=>{
+   const [star]=await tx.query<{person_id:string;contract_id:string}>(`
+    SELECT c.person_id,c.contract_id FROM ppw_contracts c JOIN ppw_people p USING(world_id,person_id)
+    WHERE c.world_id=$1 AND c.promotion_id='promotion-2' AND c.status='SIGNED'
+     AND c.role_expectation='MAIN_EVENT' AND NOT p.manager_only
+    ORDER BY p.recognition+p.popularity DESC,c.person_id LIMIT 1`,[world]);
+   assert.ok(star,"The disrupted promotion must have an established star to lose");
+   await tx.query("UPDATE ppw_contracts SET status='TERMINATED' WHERE world_id=$1 AND contract_id=$2",[world,star.contract_id]);
+   await tx.query("UPDATE ppw_people SET status='RETIRED' WHERE world_id=$1 AND person_id=$2",[world,star.person_id]);
+   await tx.query(`UPDATE ppw_promotions SET weekly_media_income=0,media_reach=30
+    WHERE world_id=$1 AND promotion_id='promotion-2'`,[world]);
+   console.log("MPR8 shock opening",JSON.stringify({lostPerson:star.person_id,promotion:"promotion-2",
+    lostWeeklyMedia:80_000,previousReach:60,openingReach:30,incumbent:"promotion-0"}));
+   return star.person_id;
+  }):null;
   if(seed!==null)console.log("Balance snapshot",JSON.stringify(
    await captureBalanceSnapshot(db.pool,world,0)));
   if(foundations)console.log("Foundations inputs",JSON.stringify(captureFoundationsInputs(fixture)));
@@ -325,6 +343,45 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    console.log("MPR7 workload",JSON.stringify({seed,weeks,providerRequests:blockedFetch.mock.callCount(),
     cpu:process.cpuUsage(initialCpu),mutations:{inserted:final.inserted-initialMutations!.inserted,
      updated:final.updated-initialMutations!.updated,deleted:final.deleted-initialMutations!.deleted}}));
+  }
+  if(lostStar){
+   const recovery=await withWorldTransaction(db.pool,tx=>tx.query<{
+    promotion_id:string;cash:number;debt:number;shows:number;tier:string;current_network:string|null;
+    active_contracts:number;networks_signed:number;weekly_media:number;media_reach:number;
+    recent_count:number;recent_crowd:number;pulse_holder:string|null;
+   }>(`
+    SELECT p.promotion_id,p.cash::float8,p.debt::float8,p.financial_distress,p.tier,p.media_reach,
+     p.weekly_media_income::float8 AS weekly_media,recent.crowd AS recent_crowd,recent.shows AS recent_count,
+     (SELECT d.promotion_id FROM ppw_commercial_deals d WHERE d.world_id=p.world_id
+      AND d.offer_code='BROADCAST_PULSE_STREAM' AND d.status='ACTIVE') AS pulse_holder,
+     (SELECT count(*)::int FROM ppw_completed_shows s WHERE (s.world_id,s.promotion_id)=(p.world_id,p.promotion_id)) AS shows,
+     (SELECT count(*)::int FROM ppw_contracts c WHERE (c.world_id,c.promotion_id)=(p.world_id,p.promotion_id)
+      AND c.status='SIGNED') AS active_contracts,
+     (SELECT count(*)::int FROM ppw_commercial_deals d WHERE (d.world_id,d.promotion_id)=(p.world_id,p.promotion_id)
+      AND d.kind='BROADCAST') AS networks_signed,
+     (SELECT offer_code FROM ppw_commercial_deals d WHERE (d.world_id,d.promotion_id)=(p.world_id,p.promotion_id)
+      AND d.kind='BROADCAST' AND d.status='ACTIVE') AS current_network
+    FROM ppw_promotions p CROSS JOIN LATERAL (
+     SELECT count(*)::int AS shows,avg(crowd_response)::float8 AS crowd FROM (
+      SELECT s.crowd_response FROM ppw_completed_shows s
+      WHERE (s.world_id,s.promotion_id)=(p.world_id,p.promotion_id)
+      ORDER BY s.year DESC,s.week DESC,s.show_id DESC LIMIT 12
+     ) last_shows
+    ) recent WHERE p.world_id=$1 AND p.promotion_id IN ('promotion-0','promotion-2')
+    ORDER BY p.promotion_id`,[world]));
+   const [incumbent,disrupted]=recovery;
+   console.log("MPR8 shock recovery",JSON.stringify(recovery));
+   assert.ok(incumbent&&disrupted&&disrupted.shows>=26&&disrupted.active_contracts>=10,
+    "A disrupted competitor should maintain a viable certified schedule and working roster");
+   if(disrupted.networks_signed===0){
+    const market=commercialOffers({tier:disrupted.tier,mediaReach:disrupted.media_reach,
+     weeklyMediaIncome:disrupted.weekly_media,weeklySponsorIncome:null,completedShows:disrupted.recent_count,
+     averageCrowd:disrupted.recent_crowd});
+    assert.equal(market.find(offer=>offer.kind==="BROADCAST")?.code,"BROADCAST_PULSE_STREAM");
+    assert.ok(disrupted.pulse_holder&&disrupted.pulse_holder!==disrupted.promotion_id,
+     "An eligible challenger can be denied a network slot held by a rival");
+   }
+   assert.ok(incumbent.cash>disrupted.cash,"Recovery must preserve the strong incumbent's advantage");
   }
   if(process.env.PPW_BALANCE_MPR1==="1"){
    console.log("MPR1 season",JSON.stringify(await captureMpr1Season(db.pool,world)));

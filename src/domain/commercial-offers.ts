@@ -265,6 +265,14 @@ export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
   add("BROADCAST_APEX_STREAM","BROADCAST",base,.21,.21,26,
    "A high-reach Wednesday offer for established promotions.",
    "Maintain national-calibre ratings in a contested time slot.");
+ }else if(e.weeklyMediaIncome===0&&good(reach)){
+  // A promotion with a documented zero-income TV baseline can earn the
+  // existing off-peak slot from live results. Missing league terms still
+  // qualify for nothing, and established TV packages keep their terms.
+  const liveFootprint=Math.min(3500,Math.round(reach*55));
+  add("BROADCAST_PULSE_STREAM","BROADCAST",liveFootprint,.06,.08,13,
+   "A short streaming deal earned through consistent live shows.",
+   "Keep a dependable Sunday schedule.");
  }
  if(good(e.weeklySponsorIncome)){
   const base=e.weeklySponsorIncome;

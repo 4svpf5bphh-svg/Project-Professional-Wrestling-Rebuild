@@ -57,7 +57,7 @@ test("signed mobile player can filter Backstage and navigate World tabs at 320, 
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     expect(count).toBe(3);
     await expect(page.getByRole("navigation",{name:"Backstage messages and contacts"}).getByRole("button"))
-     .toHaveText(["Inbox","People","Promises"]);
+     .toHaveText(["Inbox","People","Promises","Locker Room"]);
     await expect(page.getByRole("navigation",{name:"Promotion navigation"})).toBeVisible();
     expect(borders.inner).toBe("0px");
     const promiseLabel=await page.getByRole("button",{name:"Promises",exact:true}).evaluate(async button=>{

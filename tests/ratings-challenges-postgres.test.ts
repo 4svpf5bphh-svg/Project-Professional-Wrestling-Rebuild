@@ -74,6 +74,29 @@ test("Ratings War uses the exact owner invitation and publishes certified result
   const publicResult=(await rpc("charlie","ratingsChallenges") as unknown as {rows:{status:string;challengerAverage:number}[]}).rows;
   assert.equal(publicResult[0]?.status,"SETTLED");
   assert.equal(publicResult[0]?.challengerAverage,1300);
+  const newInvite=(from:string,to:string,week:number)=>({requestId:from+"-invite-at-"+week,expectedRevision:2,
+   action:{kind:"INVITE",opponentId:to,metric:"CROWD",preview:ratingsChallengePreview(from,to,"CROWD",week)}});
+  await assert.rejects(rpc("alpha","changeRatingsChallenge",newInvite("alpha","bravo",6)),/four-week cooldown/);
+  await withWorldTransaction(db.pool,tx=>tx.query("UPDATE ppw_worlds SET week=11 WHERE world_id=$1",[worldId]));
+  const [forward,reverse]=await Promise.all([
+   rpc("alpha","changeRatingsChallenge",newInvite("alpha","bravo",10)),
+   rpc("bravo","changeRatingsChallenge",newInvite("bravo","alpha",10)),
+  ]) as {status:string;result?:{id:string}}[];
+  assert.deepEqual([forward!.status,reverse!.status].sort(),["APPLIED","STALE"]);
+  const reversed=reverse!.status==="APPLIED";
+  const [challenger,opponent]=reversed?["bravo","alpha"]:["alpha","bravo"];
+  const nextId=(reversed?reverse:forward)!.result!.id;
+  const nextPreview=ratingsChallengePreview(challenger,opponent,"CROWD",10);
+  await withWorldTransaction(db.pool,async tx=>{
+   assert.deepEqual(await settleRatingsChallenges(tx,worldId,11),[]);
+   await tx.query("UPDATE ppw_worlds SET week=13 WHERE world_id=$1",[worldId]);
+  });
+  await assert.rejects(rpc(opponent,"changeRatingsChallenge",{requestId:"late-accept",expectedRevision:3,
+   action:{kind:"ACCEPT",challengeId:nextId,preview:nextPreview}}),/no longer available/);
+  const privateHistory=(await rpc(opponent,"ratingsChallenges") as unknown as {rows:{id:string;status:string}[]}).rows;
+  assert.equal(privateHistory.find(row=>row.id===nextId)?.status,"EXPIRED");
+  const publicHistory=(await rpc("charlie","ratingsChallenges") as unknown as {rows:{id:string}[]}).rows;
+  assert.ok(!publicHistory.some(row=>row.id===nextId));
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_ratings_challenges","ppw_show_economics","ppw_completed_shows","ppw_booking_drafts",

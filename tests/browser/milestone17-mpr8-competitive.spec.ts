@@ -3,13 +3,14 @@ import {mkdir} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {expect,test,type Page} from "@playwright/test";
 import {postgresPool} from "../../src/db/postgres.js";
+import {bookingHistoryState} from "../../src/web/host-navigation.js";
 import {startMilestone8Host} from "../fixtures/milestone8-local-host.js";
-import {accessCode,disposableDatabaseUrl,managerId,rivalManagerId,rivalPromotionId,seedMilestone8World}
+import {accessCode,disposableDatabaseUrl,managerId,promotionId,rivalManagerId,rivalPromotionId,seedMilestone8World}
  from "../fixtures/milestone8-local-world.js";
 
 test.skip(!process.env.PPW_M8_DATABASE_URL,"Use migrated disposable PostgreSQL.");
 
-test("two signed managers invite, review and accept a Ratings War challenge",async({page,browser})=>{
+test("signed managers accept a Ratings War challenge and keep booking skeletons private",async({page,browser})=>{
  const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
  const world="mpr8-signed-"+randomUUID();
  const db=postgresPool(database);
@@ -74,6 +75,42 @@ test("two signed managers invite, review and accept a Ratings War challenge",asy
    await ratings(page);
    await expect(page.getByText("In progress",{exact:true})).toBeVisible();
   }
+  await page.setViewportSize({width:390,height:844});
+  const session=await (await page.request.get(host.origin+"/api/session")).json();
+  const call=async(method:string,fields:Record<string,unknown>={})=>(await page.request.post(host.origin+"/api/card",{
+   headers:{origin:host.origin,"x-ppw-csrf":session.csrfToken},
+   data:{method,worldId:world,promotionId,showId:"tv-1",...fields},
+  })).json();
+  const draft=await call("load");
+  const participants=["alex-shelley","chris-sabin"].map(personId=>({personId,contractId:"deal-"+personId}));
+  const saved=await call("save",{requestId:randomUUID(),expectedRevision:draft.worldRevision,segments:[],runningOrder:["opener"],matches:[{
+   slotId:"opener",payload:{matchType:"SINGLES",family:"INDIVIDUAL",participants,
+    sides:participants.map((person,index)=>({sideId:index?"B":"A",participants:[person]})),
+    scriptedWinnerSide:"B",plannedFinish:"CLEAN_PIN",intent:"COMPETITIVE",plannedLengthMinutes:17},
+  }]});
+  expect(saved,saved.error).toMatchObject({status:"APPLIED"});
+  const openCard=async(p:Page,company:string,show:string)=>{
+   await p.evaluate(state=>history.pushState(state,"","#/card"),bookingHistoryState(world,company,show));
+   await p.reload();
+   await p.getByRole("button",{name:"Skeletons",exact:true}).click();
+  };
+  await openCard(page,promotionId,"tv-1");
+  await page.getByRole("textbox",{name:"Skeleton name"}).fill("Opening structure");
+  await page.getByRole("button",{name:"Save skeleton from draft"}).click();
+  await expect(page.getByText("Opening structure",{exact:true})).toBeVisible();
+  await openCard(rival,rivalPromotionId,"atlas-2");
+  await expect(rival.getByText("Checking saved skeletons…")).toHaveCount(0);
+  await expect(rival.getByText("Opening structure",{exact:true})).toHaveCount(0);
+  await openCard(page,promotionId,"tv-2");
+  await page.getByRole("button",{name:"Apply Opening structure"}).click();
+  const planned=page.getByText("Opening structure · 0 / 1 planned slots booked",{exact:true});
+  await expect(planned).toBeVisible();
+  await page.reload();
+  await expect(planned).toBeVisible();
+  await expect(page.getByText("Alex Shelley vs Chris Sabin",{exact:false})).toHaveCount(0);
+  await screenshot(page,"booking-skeleton-390");
+  await page.getByRole("button",{name:/^Book .* · 17 min$/}).click();
+  await expect(page.getByRole("dialog",{name:"Edit match"})).toBeVisible();
  }finally{
   await opponent.close();
   await host.close();

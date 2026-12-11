@@ -927,3 +927,7 @@ The 643-person test completed with 5 queries and 352,217 encoded result bytes. T
 ## MPR8 selective touring follow-up
 
 Cash-funded AI routing now seeks new market reach when the forecast clears both estimated show costs and budget limits. A 13-week seed-7241 probe certified four profitable road shows across three companies. All 111 home shows remained profitable. Career opportunities now credit meaningful completed singles and named individual contributions in group matches, including well-received defeats. A supported acquisition or rest decision leaves the current playing and booking rights in place. [Checkpoint measurements](../mpr8/EVIDENCE.md#booking-room-signed-workspaces-and-migration-rehearsal)
+
+## MPR8 matched competitive World
+
+Three matched seeds certified the full three years. Cash reconciled across 144 promotion-years. The candidate replaces many unprofitable regular road dates with home TV. Premium touring earns more and selective regular touring becomes viable once markets develop. The resulting year-three aggregate cash is 49.8% higher. National tier slots split toward Global or Rising, with more companies remaining Independent. The starting Global group retains the highest cash. The main creative trade-off is more short or marginal TV delivery despite a similar average duration and a slightly higher mean match rating. The measured samples and distinct media-loss test are recorded with the reviewer commands. [Full comparison](../mpr8/EVIDENCE.md#matched-three-year-acceptance)

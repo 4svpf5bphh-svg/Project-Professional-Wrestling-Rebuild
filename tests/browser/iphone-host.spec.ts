@@ -595,7 +595,7 @@ test("Roster dossiers preserve filters and expanded cards without reloading the 
  releaseFilteredLoad();
  const alice=page.locator(".ppw-directory-list .ppw-wrestler-card.ppw-wrestler-roster").first();
  await expect(alice).toBeVisible();
- await expect(alice.locator(".ppw-v22-roster-role")).toHaveText("Women · Contract: midcard");
+ await expect(alice.locator(".ppw-v22-roster-role")).toHaveText("Women · Contract: Mid Card");
  await expect(alice.locator(".ppw-wrestler-championship-titles")).toHaveText("World Championship");
  const reads=methods.filter(x=>x==="wrestlerDirectory").length;
  await alice.click();
@@ -604,7 +604,7 @@ test("Roster dossiers preserve filters and expanded cards without reloading the 
  await expect(dialog.getByRole("list",{name:"Current championships"})).toContainText("World Championship");
  await expect(dialog.locator(".ppw-profile-role")).toHaveText("Regular");
  await dialog.getByRole("button",{name:"Contract",exact:true}).click();
- await expect(dialog.getByText(/Contract role expectation: Midcard · 1 date left · 1 week remaining/)).toBeVisible();
+ await expect(dialog.getByText(/Contract role expectation: Mid Card · 1 date left · 1 week remaining/)).toBeVisible();
  await dialog.getByRole("button",{name:"‹ Back"}).click();
  await expect(dialog).toHaveCount(0);
  await expect(search).toHaveValue("Alice");

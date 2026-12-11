@@ -34,3 +34,72 @@ Five verbatim adviser reports in advisers/ are not owner mandates; conflicting a
 - The eight-company signed Business sample reproduced four SQL reads, zero written rows, 3,180 SQL result bytes and 3,122 HTTP bytes. The fixed 65-second idle interval recorded zero requests and zero SQL activity. The signed local cold and warm journey took 4,158 ms and 1,235 ms, with first paint at 892 ms and 224 ms. These samples use loopback data and no provider requests.
 - The original routing change overvalued home and produced no road dates at the first annual checkpoint. A focused follow-up allows a funded, profitable route with worthwhile local growth to compete against a stronger home margin. The final short seed-7241 probe booked 111 home dates and four profitable away dates for three companies. Full three-year comparison is running.
 - The archived MPR7 candidate used for the match has identical runtime source, migrations and Genesis tier inputs to the released baseline `b0416c5fa974e129a6b5694ecb519b25d22a0f2a`. Structured reports at weeks 0, 13, 26, 39 and 52 reproduced exactly on all three seeds. New role, production and storage diagnostics are reported on the candidate where baseline fields were unavailable.
+
+### Signed captures
+
+The two-manager fixture uses the actual signed host and its disposable database. It also saves a skeleton from a real draft, checks that the rival cannot see it, applies it to a future empty card and reloads before entering the full match editor. The running order shows only the planned format and duration before casting.
+
+- [Ratings War after acceptance at 390px](signed-ratings-war-390.webp)
+- [Locker Room with the approved Backstage artwork at 390px](signed-locker-room-390.webp)
+- [Booking Room with an applied private skeleton at 390px](signed-booking-skeleton-390.webp)
+
+## Independent reproduction
+
+Check out the exact reviewed branch commit and create a separate loopback PostgreSQL 16 database for each runtime. Use the corresponding checked-in migrations in filename order and the same Node 24 toolchain. Point `PPW_NEON_TEST_URL` at the disposable `ppw_test_*` database. Run MPR8 as follows. The test operator advances only the isolated seeded fixture and the runner reports its full log path.
+
+```sh
+for ppw_seed in 7241 1301 3107; do
+  PPW_BALANCE_SEED="$ppw_seed" PPW_BALANCE_WEEKS=156 PPW_BALANCE_FOUNDATIONS=tiers \
+    PPW_BALANCE_MPR7=1 node scripts/ppw.mjs verify three-years
+done
+```
+
+For a full independent baseline replay, check out `b0416c5fa974e129a6b5694ecb519b25d22a0f2a` separately. Use the candidate's read-only reporter and harness over that checkout. Keep its application, migrations and tier and Genesis inputs at the released commit. Compare its quarterly benchmark and annual cash receipts with the archived `candidate` group in [the MPR7 matrix](../mpr7/matched-matrix.json.gz). `Balance SQL` measures the lock before the offline reporters run. Use `MPR7 quarter` for cash, ledger, contract, commercial and venue comparisons, `Balance snapshot` for careers and injuries, `MPR7 booking` for creative and airtime, and `MPR8 annual` for production, utilization and local database size.
+
+The separate controlled opening shock uses the same seed and tier harness. It starts promotion 2 after the loss of one headliner and its historical TV income, with a reduced media footprint. The other companies retain the matched fixture. This is a seeded disruption followed by a normal season of certified AI decisions.
+
+```sh
+PPW_BALANCE_SEED=7241 PPW_BALANCE_WEEKS=52 PPW_BALANCE_FOUNDATIONS=tiers \
+  PPW_BALANCE_MPR7=1 PPW_BALANCE_MPR8_SHOCK=1 node scripts/ppw.mjs verify three-years
+```
+
+## Matched three-year acceptance
+
+All three seeds advanced through 156 certified weeks with eight promotions per seed. All 144 promotion-years reconcile across the release and candidate. Each of the 48 final promotion records is healthy and debt-free. The matched simulation ran the application at `fe2e4a96e2202f114d6931ba0bebf69008969078`. The later broadcast re-entry branch requires exactly zero historical weekly TV income. All eight standard inputs start above zero, their signed deals restore positive baselines, and the lowest recorded income in either matched runtime is $1,196. A separate 52-week disruption exercises the new branch.
+
+| Measure | Released | MPR8 |
+| --- | ---: | ---: |
+| Total cash at year one | $137.41m | $216.59m |
+| Total cash at year two | $309.92m | $469.32m |
+| Total cash at year three | $499.83m | $748.72m |
+| Year-three tier mix, Global / National / Rising / Independent | 7 / 9 / 8 / 0 | 9 / 0 / 6 / 9 |
+| Road regular shows per year | 516 / 502 / 501 | 0 / 38 / 47 |
+| Year-three road regular shows with losses | 314 of 501 | 18 of 47 |
+| Year-three road premium shows and contribution | 89, $19.75m | 95, $50.50m |
+| Year-three talent outlay, guarantees / appearances / bonuses paid at signing | $61.98m / $24.01m / $0 | $72.00m / $25.33m / $31,041 |
+| Three-year AI bids / awards | 231 / 131 | 540 / 304 |
+| Matches, mean stars, five-star matches | 18,433 / 3.894 / 24 | 18,492 / 3.921 / 30 |
+| Repeated unlinked and non-title bouts in the prior eight | 6,474 | 6,441 |
+| Tracked regular TV, short / marginal / fulfilled / overrun | 54 / 520 / 3,059 / 21 | 91 / 660 / 2,980 / 13 |
+| Recorded injuries over three years | 166 | 171 |
+
+Home shows win the early regular-show margin. Larger premium dates establish selective travel, with viable regular road dates emerging in later years. Year-three road regular contribution moves from −$6.10m to +$0.98m in aggregate. The highest starting tier remains the strongest in aggregate cash. Review should consider the 49.8% increase in closing cash, fewer mid-tier promotions and the increase in short or marginal TV. Talent spending rises broadly with receipts. Using gate, PPV distribution, media, sponsors and commercial bonuses as a common gross-receipts denominator, year-three talent outlay rises from 15.38% to 15.55%. The archived quarterly cohorts contain both active terms and recently closed terms. Approximately 87 new contract IDs are visible in the release and 137 in MPR8, while in-place renewals appear separately in settlement receipts.
+
+The final annual role cohorts retain older signed aliases and show new Upper Card, Mid Card, Developmental and Special Attraction agreements. No Enhancement Talent agreement remained active at the final annual sample. Its availability is covered by human negotiation and domain tests. The role diagnostic keeps fatigue and morale per signed cohort. Final mean morale across the three candidate cohorts was 53.5–54.7. The local database size at the end was 81.5–83.7 MB, including 42.5–44.0 MB of PPW tables and 24.8–25.6 MB of PPW indexes. New storage and role measures have no matched baseline field.
+
+| Median sampled lock | W1 released / MPR8 | W52 released / MPR8 | W156 released / MPR8 |
+| --- | ---: | ---: | ---: |
+| SQL statements | 1,122 / 1,124 | 1,030 / 1,053 | 995 / 1,044 |
+| Encoded SQL result bytes | 1,212,430 / 1,194,646 | 1,380,700 / 1,395,328 | 1,475,688 / 1,566,531 |
+| Write statements | 364 / 366 | 307 / 324 | 307 / 319 |
+
+The candidate locks shared the local runner with concurrent disposable jobs. Their elapsed measurements are retained in the raw archive alongside the release samples. The Business screen still uses four reads and no writes. The same signed featured-act fixture on both exact release and candidate measured eight SQL statements, 387 encoded SQL bytes and three changed rows for both commit and removal. The earlier 382-byte observation is from the recorded MPR7 acceptance. The full matched set and targeted signed benchmark made zero provider requests. Production Neon billing and physical iPhone timing remain separate owner checks.
+
+- [Raw matched candidate matrix, baseline provenance and source log hashes](matched-matrix.json.gz)
+- [Per-promotion annual cash reconciliation for both runtimes](matched-annual.json)
+
+## Star and broadcaster loss
+
+The 52-week seed-7241 disruption removed one starting headliner and $80,000 per week of historical TV income from promotion 2. It closed healthy and debt-free at $5.16m with 62 certified shows and 26 live contracts. Its new eligible streaming slot was held by rivals during the season. The unaffected Global incumbent retained its financial lead at $27.00m with 63 shows. The unshocked promotion 2 was also recorded in the main matrix for comparison.
+
+An earned PulseStream offer is available for a known zero TV baseline and a positive distribution footprint after at least six completed shows with average crowd response of 52 or above. The existing exclusive market and schedule rules apply. A separate PostgreSQL fixture verified that week five could not sign, week six signed the available 13-week term at $1,749 per week, replay had no effect, and signing did not credit cash. Existing signed broadcasters, other offer terms and the 13-week reviews use the same flow.

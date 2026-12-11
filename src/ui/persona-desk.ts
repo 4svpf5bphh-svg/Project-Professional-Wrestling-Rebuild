@@ -1064,7 +1064,7 @@ export function mountPersonaDesk(root:HTMLElement,
    for(const [filter,label] of [["UNREAD","Unread"],["WORLD","World Mail"],
     ["WRESTLERS","Wrestlers"],["STAFF","Staff"],["NETWORK","Networks"],
     ["SCOUT","Scouting"],["FREE_AGENT","Free agents"],["STORIES","Storylines"],
-    ["DISAGREEMENTS","Staff disagreements"],["LOCKER_ROOM","Locker room"],["HISTORY","History"]] as const)
+    ["DISAGREEMENTS","Staff disagreements"],["LOCKER_ROOM","Locker room mail"],["HISTORY","History"]] as const)
     filters.append(filterButton(filter,label));
    secondary.append(filters);
    const contacts=el("div","ppw-backstage-secondary-row");

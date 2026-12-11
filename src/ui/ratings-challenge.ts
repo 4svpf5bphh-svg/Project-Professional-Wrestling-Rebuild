@@ -21,6 +21,7 @@ const button=(label:string,action:()=>void)=>{
 
 export function mountRatingsChallenges(port:RatingsChallengePort){
  const section=node("section","","ppw-ratings-circuit");
+ section.setAttribute("aria-label","Promoter challenges");
  const heading=node("h3","Promoter challenges");
  const messages=node("p","","ppw-business-muted");
  messages.setAttribute("aria-live","polite");
