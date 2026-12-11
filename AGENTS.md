@@ -1,7 +1,7 @@
 # PPW development
 Preserve the released game, original wrestling mechanics and creative authority, multiplayer fairness and measured Neon economy. Reuse existing working code. Deliver complete playable features, not isolated scaffolding.
 
-Active roadmap: docs/development/ROAD-TO-MULTIPLAYER.md; MPR7 active checklist docs/development/MPR7-ART-BUSINESS.md. Start with docs/development/CODEX-START.md and CURRENT.md; read latest DEVELOPMENT-LOG. Read relevant skills only.
+Active roadmap: docs/development/ROAD-TO-MULTIPLAYER.md; MPR8 active checklist docs/development/MPR8-COMPETITIVE-LIVING-WORLD.md. Start with docs/development/CODEX-START.md and CURRENT.md; read latest DEVELOPMENT-LOG. Read relevant skills only.
 
 - Use `node scripts/ppw.mjs help` for existing verification commands. Prefer targeted tests first and the existing hosted verification once per integrated candidate. Store verbose output outside the model context; inspect failures and concise summaries.
 - Default to a single agent. Split work only when independent changes justify the added context. Continue through routine failures; preserve scoped, tested checkpoints on the development branch.
@@ -16,8 +16,8 @@ Active roadmap: docs/development/ROAD-TO-MULTIPLAYER.md; MPR7 active checklist d
 
 - Both managers ready must not trigger World advancement. Manual Control Room advance is operator/testing only; preserve scheduled World Lock architecture with cron disabled until separately authorised. Use one reusable baseline and targeted checks; independent matched Colab verification follows the integrated MPR6 candidate. Do not repeat full balance matrices per slice.
 
-- MPR1–5C released; alumni fix released at ef265bc3289560edf43593dd41c4656822136cfd. MPR6 released in PR #188. Active MPR7 branch multiplayer-readiness/mpr7-art-business, PR #189. Read docs/development/MPR7-ART-BUSINESS.md.
+- MPR1–5C released; alumni fix released at ef265bc3289560edf43593dd41c4656822136cfd. MPR6 released in PR #188. MPR7 released PR #189 at b0416c5fa974e129a6b5694ecb519b25d22a0f2a. Active MPR8 branch multiplayer-readiness/mpr8-competitive-living-world. Read docs/development/MPR8-COMPETITIVE-LIVING-WORLD.md and mpr8/DESIGNS.md.
 
 - Optional exploration efficiency: prefer narrowly scoped native searches. If an approved RTK installation is already available in a credential-free environment, use explicit commands only for verbose read-only exploration; see docs/development/RTK-TRIAL.md. Never install automatically, enable rewriting/hooks/proxies, or substitute RTK for exact evidence or PPW verification. Continue natively if unavailable.
 
-- MPR7 integrates evidence-led commercial and creative decisions. Preserve MPR6 booking intelligence, existing provider allowances, bounded World-level batching and explicit human-selected public statements. Use disposable PostgreSQL and the recovered financial evidence. Keep one coding writer and require owner approval of significant visual designs.
+- MPR8 integrates approved competitive living-world, economic and role-expectation changes. Preserve MPR6 booking intelligence, existing provider allowances, bounded World-level batching and explicit human-selected public statements. Use disposable PostgreSQL and the recovered financial evidence. Keep one coding writer and require owner approval of significant visual designs.

@@ -1,3 +1,6 @@
+## 2026-12-11 — MPR8 commissioned; design/research complete, implementation NOT started
+MPR7 released at b0416c5fa974e129a6b5694ecb519b25d22a0f2a (PR #189). Owner approved all ten designs and expanded roster hierarchy. Commission branch multiplayer-readiness/mpr8-competitive-living-world. Exact prototypes and amendments, five adviser reports, Phase0/0B findings committed. Start A economic foundations; then B competitive industry and roles, C locker room/careers, D integration, E final verification. No production access or release. Raw Colab archives supplied separately. No new gameplay tests run for this documentation-only checkpoint. Read CODEX-START and active assignment before editing.
+
 ## 2026-12-10 — Signed Finance freshness journey
 
 Run 48597136876 passed the hosted WebKit and Chromium Business captures and the authenticated browser suite. The broader signed freshness test still referenced the earlier cash panel labels and secondary navigation. The assertions now check the approved Finance header and Event Accounts link, exact balances after warm navigation and a stale response, and separate balances after switching managers. Application code and the signed screenshot evidence match the preceding checkpoint.
