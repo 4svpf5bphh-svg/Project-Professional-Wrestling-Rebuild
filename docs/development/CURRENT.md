@@ -2,7 +2,7 @@
 
 ## 2026-12-11 — MPR8 venue production and creative comparison
 
-The early economic replay found that some small companies still kept over half of their core receipts. The next candidate prices crew and staging by venue capacity in the existing production account and keeps the earlier cost rules for cards already frozen. National overhead rises by $50,000 per week at the first annual review. The focused six-week signed replay measured lower week-six demand and loyalty for repeated filler at identical ticket, venue, production and appearance prices. The final seeded comparisons are running from the revised calibration. [Evidence](mpr8/EVIDENCE.md#mpr8-capacity-based-venue-production)
+The early economic replay found that some small companies still kept over half of their core receipts. The next candidate prices crew and staging by venue capacity in the existing production account and keeps the earlier cost rules for cards already frozen. National overhead rises by $50,000 per week at the first annual review. The focused six-week signed replay measured lower week-six demand and loyalty for repeated filler at identical ticket, venue, production and appearance prices. The final seeded comparisons are running from the revised calibration. A follow-up preserves the original cost calculation on existing two-manager supershow agreements and applies the new quote to new proposals. [Evidence](mpr8/EVIDENCE.md#mpr8-capacity-based-venue-production)
 
 ## 2026-12-11 — MPR8 economic calibration candidate
 

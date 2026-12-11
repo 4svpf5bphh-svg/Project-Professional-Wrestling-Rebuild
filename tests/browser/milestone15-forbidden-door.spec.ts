@@ -109,7 +109,7 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
    await call({...atlas,promotion:promotionId},"talentSharing",{},400);
    await call({...atlas,promotion:promotionId},"sharedSupershow",{},400);
    const noConsent=await change(crown,"sharedSupershowAction",{action:{
-    kind:"PROPOSE",year:1,week:1,day:7,venueId:"arena-0",name:"Unsigned Invitational",budget:45000,ticketStrategy:"STANDARD"}});
+    kind:"PROPOSE",year:1,week:1,day:7,venueId:"arena-0",name:"Unsigned Invitational",budget:65000,ticketStrategy:"STANDARD"}});
    const terms=[{lender:rivalPromotionId,personId:"talent-1-2",dates:3,fee:500}];
    const proposed=await change(crown,"talentPact",{action:{kind:"PROPOSE",weeks:4,terms}});
    const {id:pactId,version}=proposed.result;
@@ -169,7 +169,7 @@ test("two signed promotions exchange talent, co-promote one annual PPV, and retu
     await mediaPanel.getByRole("button",{name:"Close",exact:true}).click();
    }
    const event={year:1,week:3,day:7,venueId:"arena-0",name:"The Forbidden Door",
-    budget:45000,ticketStrategy:"STANDARD"};
+    budget:65000,ticketStrategy:"STANDARD"};
    const show=await change(atlas,"sharedSupershowAction",{action:{kind:"PROPOSE",...event}});
    const showId=show.result.showId;
    async function joint(owner:Owner,kind:string,extra:Record<string,unknown>={}){

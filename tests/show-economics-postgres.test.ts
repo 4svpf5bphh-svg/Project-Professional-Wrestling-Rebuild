@@ -258,7 +258,7 @@ test("matched booking and payroll choices put all five promotion tiers on differ
    media:540000,sponsor:145000,overhead:385000,guarantees:313000,excess:440000,start:1550000},
   {tier:"GLOBAL",reach:89,market:[72,80,104],audience:[72,68,74],
    venue:[8000,63000],oversize:[18600,157000],regularGap:1,ppvWeeks:[4,8,12],
-   media:1740000,sponsor:380000,overhead:900000,guarantees:1450000,excess:1700000,start:3600000}
+   media:1740000,sponsor:380000,overhead:710000,guarantees:1450000,excess:1700000,start:3600000}
  ] satisfies {tier:ShowTier;reach:number;market:[number,number,number];audience:[number,number,number];
   venue:[number,number];oversize:[number,number];regularGap:number;ppvWeeks:number[];
   media:number;sponsor:number;overhead:number;guarantees:number;excess:number;start:number}[];

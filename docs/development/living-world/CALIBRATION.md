@@ -947,3 +947,6 @@ The ticket demand curve uses spending-index elasticity with the established face
 
 
 The subsequent venue calibration raises the National first-review weekly overhead increase to $50,000. Larger rooms carry an additional crew cost in the existing production quote, with the same frozen pricing compatibility in Planning and certified settlement. Foreseeable costs appear in the Business projection. A signed, same-price six-week test certifies the effect of repetitive filler on later draw. [Capacity parameters and evidence](../mpr8/EVIDENCE.md#mpr8-capacity-based-venue-production)
+
+
+Pre-existing shared-event budgets retain their production calculation. Counteroffers recalculate the production quote and require fresh approvals from both managers. The PostgreSQL grandfathering regression and matched five-tier accounting fixture passed.

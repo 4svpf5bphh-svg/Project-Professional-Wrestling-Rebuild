@@ -26,7 +26,7 @@ test("Forbidden Door optional event yields to injury, expiry, cash, conflicts an
    return result.result;
   }
   const terms={kind:"PROPOSE",name:"Boundary City",year:1,week:1,day:7,venueId:"arena-0",
-   budget:45000,ticketStrategy:"STANDARD"};
+   budget:65000,ticketStrategy:"STANDARD"};
   await assert.rejects(change({...atlas,playerId:managerId},terms),/active human promotion/);
   await assert.rejects(change(crown,{...terms,budget:1}),/budget/);
   const {showId}=await change(crown,terms);
@@ -90,6 +90,15 @@ test("Forbidden Door optional event yields to injury, expiry, cash, conflicts an
    assert.deepEqual(await tx.query("SELECT decision FROM ppw_match_creative_consents WHERE world_id=$1 AND show_id=$2",[worldId,showId]),[{decision:"APPROVED"}]);
    await tx.query("ROLLBACK TO SAVEPOINT successful_admission",[]);
    await tx.query("RELEASE SAVEPOINT successful_admission",[]);
+   await tx.query("SAVEPOINT legacy_budget",[]);
+   await tx.query(`UPDATE ppw_shared_supershows SET capacity_production_budget=false,budget=45000
+    WHERE world_id=$1 AND show_id=$2`,[worldId,showId]);
+   assert.equal((await prepareSharedSupershow(tx,worldId,normal)).provisionalClear,true);
+   assert.deepEqual(await tx.query(`SELECT status,capacity_production_budget FROM ppw_booking_drafts
+    WHERE world_id=$1 AND draft_id=$2`,[worldId,showId]),[{status:"SUBMITTED",capacity_production_budget:false}]);
+   await tx.query("ROLLBACK TO SAVEPOINT legacy_budget",[]);
+   await tx.query("RELEASE SAVEPOINT legacy_budget",[]);
+
    const adverse=[
     ["UPDATE ppw_promotions SET cash=0 WHERE world_id=$1","UNAFFORDABLE"],
     ["UPDATE ppw_people SET status='INJURED' WHERE world_id=$1 AND person_id='talent-1-2'","TALENT_OR_TITLE_UNAVAILABLE"],
