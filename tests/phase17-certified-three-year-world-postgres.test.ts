@@ -19,6 +19,7 @@ import {captureMpr1Season} from "./fixtures/mpr1-season-evidence.js";
 import {captureMpr6BookingEvidence} from "./fixtures/mpr6-booking-evidence.js";
 import {captureMpr8Year} from "./fixtures/mpr8-annual-evidence.js";
 import {captureMpr7Quarter} from "./fixtures/mpr7-commercial-evidence.js";
+import {applyRecklessManagement} from "./fixtures/mpr8-management-policy.js";
 import {commercialOffers} from "../src/domain/commercial-offers.js";
 const url=process.env.PPW_NEON_TEST_URL;
 const normalSeed=process.env.PPW_BALANCE_SEED;
@@ -28,7 +29,7 @@ const normalSeed=process.env.PPW_BALANCE_SEED;
 // every match, and certification and rollover settle each company. No
 // fabricated result, receipt, direct payroll fixture or live scheduler.
 test("eight AI promotions sustain a genuine three-year certified World Lock and career market",{
- skip:!url?"Disposable PostgreSQL required":false,timeout:1200000,
+ skip:!url?"Disposable PostgreSQL required":false,timeout:process.env.PPW_BALANCE_WEEKS==="260"?2400000:1200000,
 },async t=>{
  const blockedFetch=t.mock.method(globalThis,"fetch",()=>{
   throw new Error("Certified balance simulations cannot call live providers");
@@ -37,8 +38,11 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
  const weeks=Number(process.env.PPW_BALANCE_WEEKS??156),started=Date.now();
  assert.ok(seed===null||Number.isSafeInteger(seed)&&seed>=0);
  const mpr7=process.env.PPW_BALANCE_MPR7==="1";
+ const policy=process.env.PPW_BALANCE_MPR8_POLICY;
+ assert.ok(policy===undefined||mpr7&&seed===7241&&weeks===260&&["adaptive","reckless"].includes(policy),
+  "The matched five-year replay uses the eight-company tier fixture and seed 7241");
  const mpr8Shock=process.env.PPW_BALANCE_MPR8_SHOCK==="1";
- assert.ok(seed===null?weeks===156:(mpr7?[13,52,65,156]:[13,52,156]).includes(weeks));
+ assert.ok(seed===null?weeks===156:(mpr7?[13,52,65,156,260]:[13,52,156]).includes(weeks));
  const stockCompanies=Number(process.env.PPW_BALANCE_COMPANIES??8);
  assert.ok(stockCompanies===2||stockCompanies===8);
  const originalPath=process.env.PPW_BALANCE_GENESIS;
@@ -190,6 +194,8 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   if(mpr7)console.log("MPR7 quarter",JSON.stringify(await captureMpr7Quarter(db.pool,fixture,0)));
   await recordOverness?.(0);
   const initialMutations=mpr7?await mutations():null;
+  const management:NonNullable<Awaited<ReturnType<typeof applyRecklessManagement>>>[]=[];
+  const weeklyEconomics:unknown[]=[];
   for(let week=1;week<=weeks;week++){
    const calendarYear=Math.floor((week-1+calendarOffset)/52)+1;
    const calendarWeek=(week-1+calendarOffset)%52+1;
@@ -205,7 +211,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
     "UPDATE ppw_worlds SET next_lock_at=clock_timestamp()-interval '1 second' WHERE world_id=$1",
     [world]));
    diagnostic("lock-request",{week});
-   if(seed!==null&&[1,13,52,65,104,156].includes(week)){
+   if(seed!==null&&[1,13,52,65,104,156,260].includes(week)){
     activeMeter.session=new MeasuredQuerySession("certified-week");
     activeMeter.writes=0;
    }
@@ -216,6 +222,19 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    diagnostic("lock-applied",{week});
    const trace:string[]=[];
    let published=false;
+   if(policy==="reckless"&&week>52&&week<=156){
+    for(let stage=0;stage<6;stage++){
+     const run=await driveWorldResolution(pool,{
+      worldId:world,resolutionId:"phase13-resolution",maxStages:1,manualRecovery:true,
+     });
+     assert.equal(run.status,"LIMIT_REACHED");
+     trace.push(...run.steps.map(step=>step.action));
+     if(run.steps[0]?.action==="GENERATE_STAFF_AND_AI_CARDS")break;
+    }
+    assert.ok(trace.includes("GENERATE_STAFF_AND_AI_CARDS"));
+    const acted=await applyRecklessManagement(db.pool,world,calendarYear,calendarWeek);
+    if(acted)management.push(acted);
+   }
    for(let attempt=0;attempt<4;attempt++){
     diagnostic("resolution-request",{week,attempt});
     const run=await driveWorldResolution(pool,{
@@ -260,7 +279,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
     assert.ok(trace.includes(step),"Week "+week+" skipped "+step);
    const facts=await withWorldTransaction(db.pool,tx=>tx.query<{
     shows:number;completed:number;certified:number;booked:number;
-    matches:number;cash:string;weekly_ledger:number;payroll:number
+    matches:number;cash:string;weekly_ledger:number;payroll:number;accounts:unknown
    }>([
     "SELECT",
     "(SELECT count(*)::integer FROM ppw_booking_drafts d",
@@ -275,6 +294,8 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
     "JOIN ppw_completed_shows s ON s.world_id=m.world_id AND s.show_id=m.show_id",
     "WHERE s.world_id=$1 AND s.year=$3 AND s.week=$2) AS matches,",
     "(SELECT sum(cash)::text FROM ppw_promotions WHERE world_id=$1) AS cash,",
+    "(SELECT jsonb_agg(jsonb_build_array(promotion_id,cash,financial_distress,tier) ORDER BY promotion_id)",
+    " FROM ppw_promotions WHERE world_id=$1) AS accounts,",
     "(SELECT count(*)::integer FROM ppw_ledger_events e",
     "WHERE e.world_id=$1 AND e.year=$3 AND e.week=$2",
     "AND e.event_type='WORLD_WEEK_COMPLETED') AS weekly_ledger,",
@@ -284,6 +305,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    ].join(" "),[world,calendarWeek,calendarYear]));
    assert.equal(facts.length,1);
    const f=facts[0]!;
+   if(mpr7)weeklyEconomics.push({week,accounts:f.accounts});
    assert.ok(f.booked<=f.certified,"Each booked company must be in the seal");
    assert.equal(f.certified,state[0]!.active,"All companies must be certified once");
    assert.equal(f.completed,f.shows,"Every submitted card must have real results");
@@ -354,6 +376,8 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
     await captureRatingsInjurySeason(db.pool,world)));
   }
   if(mpr7){
+   console.log("MPR8 weekly accounts",JSON.stringify({seed,policy:policy??"adaptive",weeklyEconomics,management}));
+   if(policy==="reckless")assert.ok(management.some(action=>action.road)&&management.length>=26);
    assert.equal(blockedFetch.mock.callCount(),0,"No provider requests during commercial replay");
    if(profileQueries&&weeks===13)console.log("MPR8 short probe",JSON.stringify(await captureMpr8Year(db.pool,world,1)));
    console.log("MPR7 booking",JSON.stringify(await captureMpr6BookingEvidence(db.pool,world,true)));

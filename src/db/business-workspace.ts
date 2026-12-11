@@ -1,3 +1,4 @@
+import {originalAnnualTier,promotionOperatingScale} from "../domain/living-career.js";
 import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
 import type {DeliveryStatus} from "../domain/show-delivery.js";
 import {careerOfferSql,type CareerOffer} from "./voluntary-career-moves.js";
@@ -29,6 +30,14 @@ import {recentFinanceSql,type FinanceLine,type FinanceEntry} from "./business-fi
 import {businessOutlook,type WeeklyBusinessCommitments} from "../domain/business-outlook.js";
 import {originalProductionCost,originalTravelCost,type ShowTier} from "../domain/legacy-show-economics.js";
 
+function operatingReview(tier:ShowTier,basis:number|null,baseline:number|null){
+ const scale=promotionOperatingScale[tier];
+ const retained=basis===null?Number(baseline)+scale.firstReviewIncrease:Math.round(basis*scale.units);
+ const next=originalAnnualTier(tier,100);
+ const expanded=Math.round((basis??retained/scale.units)*promotionOperatingScale[next].units);
+ return {retained,expanded};
+}
+
 export async function readBusinessWorkspace(pool:TransactionPool,scope:{
  worldId:string;promotionId:string;playerId:string
 }){
@@ -42,6 +51,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    cash:string;debt:string;weekly_media_income:string|null;
    weekly_sponsor_income:string|null;weekly_fixed_overhead:string|null;
    last_weekly_net:string|null;runway_weeks:number|null;
+   overhead_basis:number|null;first_review_overhead:number|null;
    remaining_roster_potential:string;remaining_roster_guaranteed:string;
    financial_distress:string|null;guarantees:string;staff_payroll:string;
    administration_since_week:number|null;administration_loss_weeks:number;administration_recovery_weeks:number;
@@ -82,6 +92,9 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
        AND market.market_id=p.home_market_id) AS home_market_name,
      p.weekly_media_income::text,p.weekly_sponsor_income::text,
      p.weekly_fixed_overhead::text,p.last_weekly_net::text,
+     CASE WHEN w.show_economics_enabled THEN survival.overhead_scale_basis::float8 END AS overhead_basis,
+     CASE WHEN w.show_economics_enabled AND survival.overhead_scale_basis IS NULL
+      THEN coalesce(survival.baseline_weekly_fixed_overhead,p.weekly_fixed_overhead)::float8 END AS first_review_overhead,
      p.runway_weeks,p.financial_distress,p.administration_since_week,
      p.administration_loss_weeks,p.administration_recovery_weeks,
      -- A remaining-term commitment is a scenario, not a payable liability.
@@ -275,6 +288,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     AND m.player_id=c.player_id AND m.status='ACTIVE'
    JOIN ppw_promotions p ON p.world_id=w.world_id AND p.promotion_id=c.promotion_id
     AND p.lifecycle='ACTIVE'
+   LEFT JOIN ppw_promotion_survival survival ON (survival.world_id,survival.promotion_id)=(p.world_id,p.promotion_id)
    LEFT JOIN ppw_promotion_standings standing
     ON standing.world_id=p.world_id AND standing.promotion_id=p.promotion_id
    LEFT JOIN ppw_promotion_spending_plans plan
@@ -517,6 +531,9 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    cash:Number(w.cash),debt:Number(w.debt),
    weeklyMediaIncome:weeklyMedia,weeklySponsorIncome:weeklySponsor,
    weeklyFixedOverhead:weeklyOverhead,weeklyGuarantees:guarantees,
+   ...((w.overhead_basis!==null||Number(w.first_review_overhead)>0)&&{
+    annualOverhead:operatingReview(w.tier,w.overhead_basis,w.first_review_overhead),
+   }),
    remainingRosterPotential:Number(w.remaining_roster_potential),
    remainingRosterGuaranteed:Number(w.remaining_roster_guaranteed),
    weeklyStaffPayroll:staffPayroll,

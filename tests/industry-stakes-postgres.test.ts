@@ -112,13 +112,17 @@ test("A prospective broadcaster gives a warning and cure period, and legacy sign
   }
   assert.deepEqual(await rows(),[
    {deal_id:"legacy",status:"ACTIVE",weekly_media_income:"12000",agreed_income:"12000",stage:null,end_week_index:51},
-   {deal_id:"new",status:"EXPIRED",weekly_media_income:"10000",agreed_income:"12000",stage:"CANCELLED",end_week_index:42},
+   {deal_id:"new",status:"EXPIRED",weekly_media_income:"0",agreed_income:"12000",stage:"CANCELLED",end_week_index:42},
   ]);
   await withWorldTransaction(db.pool,tx=>settleCommercialWorldWeek(tx,world,1,43));
   const statuses=await withWorldTransaction(db.pool,tx=>tx.query(`
    SELECT payload->>'stage' AS stage FROM ppw_ledger_events
    WHERE world_id=$1 AND event_type='BROADCAST_MANDATE_UPDATED' ORDER BY event_id`,[world]));
   assert.deepEqual(statuses.map(event=>event.stage),["WARNING","PROBATION","NOTICE","CANCELLED"]);
+  await withWorldTransaction(db.pool,tx=>settleCommercialWorldWeek(tx,world,1,52));
+  assert.deepEqual((await rows()).map(({weekly_media_income})=>weekly_media_income),["10000","0"],
+   "Only an ordinary expiry returns the legacy income");
+
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const table of ["ppw_ledger_events","ppw_commercial_deals","ppw_promotions","ppw_worlds"])

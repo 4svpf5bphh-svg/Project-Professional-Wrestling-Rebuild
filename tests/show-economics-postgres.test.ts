@@ -1,3 +1,4 @@
+import {previewEventFinances} from "../src/domain/event-financial-preview.js";
 import {distributorNetPpvRevenue,PPV_TIER_BASE_BUYS,projectShowAudience} from "../src/domain/show-audience.js";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -18,7 +19,7 @@ import {merchandiseSale} from "../src/domain/merchandise.js";
 import {settleWeekLocalMarkets} from "../src/db/market-response.js";
 import {balancedMarketAfterEvent} from "../src/domain/legacy-market-drift.js";
 import {originalShowSettlement,originalExpectedDemand,originalCompetitionFactor,
- originalAiTicketStrategy,originalTicketYield,type EventType,type ShowTier} from "../src/domain/legacy-show-economics.js";
+ originalAiTicketStrategy,originalTicketYield,ticketStrategies,type EventType,type ShowTier} from "../src/domain/legacy-show-economics.js";
 const url=process.env.PPW_NEON_TEST_URL;
 
 for(const eventType of ["REGULAR","MAJOR"] as const)test(
@@ -312,7 +313,15 @@ test("matched booking and payroll choices put all five promotion tiers on differ
       if(p.ppvWeeks.includes(week))programme.push("MAJOR");
       for(const eventType of programme){
        const premium=eventType==="MAJOR",showId=eventType+"-"+week,day=premium?6:2;
-       const ticketStrategy=originalAiTicketStrategy(p.tier,eventType,65);
+       // Use the same reasonable price across spending policies. Compare
+       // prices in the practical venue before testing the cost of an upgrade.
+       const base={tier:p.tier,capacity:p.venue[0],weeklyHireCost:p.venue[1],
+        marketId:"home",market,local,away:false,eventType,mediaReach:p.reach,premium,
+        commercialSupport:p.media+p.sponsor};
+       const ticketStrategy=ticketStrategies.map(strategy=>({strategy,value:
+        previewEventFinances({...base,ticketStrategy:strategy},{
+         people,participants:2,appearanceFees:0,gateDemandFactor:.94,
+        }).net})).sort((a,b)=>b.value-a.value)[0]!.strategy;
        const demand=originalExpectedDemand({promotionId:promotion,marketId:"home",day,eventType,
         ticketStrategy,mediaReach:p.reach,market,local,people});
        const yieldPerTicket=originalTicketYield(ticketStrategy,spendingIndex);

@@ -319,7 +319,7 @@ test("AI signs outside free agents on event-supported budgets, skips far-off inc
      WHERE world_id=$1 AND promotion_id=$2`,[world,id,reach]);
    }
    for(const pid of ["indy","rival","home"]){
-    for(let w=5;w<=9;w++){
+    for(let w=3;w<=9;w++){
      const showId=`${pid}-w${w}`;
      await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status)
       VALUES($1,$2,$3,1,$4,'SUBMITTED')`,[world,showId,pid,w]);

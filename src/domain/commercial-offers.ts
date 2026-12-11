@@ -183,7 +183,8 @@ export const commercialEntryRequirements:Readonly<Record<string,{
 
 export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
  const count=e.completedShows,crowd=e.averageCrowd??0,reach=e.mediaReach;
- const sample=(e.recentTvEpisodes??0)>=2&&Number.isFinite(e.averageTvRating);
+ const sample=(e.recentTvEpisodes??0)>=2&&typeof e.averageTvRating==="number"&&
+  Number.isFinite(e.averageTvRating)&&e.averageTvRating>0;
  const tier=(e.tier in COMMERCIAL_TIER_RATING_TARGET?e.tier:"LOCAL") as ShowTier;
  const target=COMMERCIAL_TIER_RATING_TARGET[tier]!;
  const ratio=sample?Math.max(0,Math.min(2.2,e.averageTvRating!/target)):1;
@@ -233,8 +234,15 @@ export function commercialOffers(e:CommercialEvidence):CommercialOffer[]{
    reachIncrease,termWeeks,obligation,...(mandateTarget&&{mandateTarget}),
    ...(confidence&&{renewalConfidence:confidence})});
  };
- if(good(e.weeklyMediaIncome)&&good(reach)){
-  const base=e.weeklyMediaIncome;
+ const historical=e.weeklyMediaIncome;
+ if(historical!==null&&historical>=0&&good(reach)&&(historical>0||sample)){
+  // Monetisation varies with the distribution market. A small former deal
+  // must not cap the value of an established new audience.
+  const audienceValue=sample?e.averageTvRating!*{
+   LOCAL:26000,INDEPENDENT:32000,RISING:38000,NATIONAL:45000,GLOBAL:45000
+  }[tier]:0;
+  const base=sample?Math.max(historical*.35,
+   Math.min(Math.max(historical*1.15,audienceValue*.8),audienceValue)):historical;
   add("BROADCAST_STABLE","BROADCAST",base,.12,.05,26,
    "Conventional television distribution with dependable payments.",
    "A regular broadcast schedule; no automatic renewal.");

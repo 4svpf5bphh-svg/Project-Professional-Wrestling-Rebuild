@@ -1,5 +1,9 @@
 # Current PPW development state — MPR8 commissioned
 
+## 2026-12-11 — MPR8 economic calibration candidate
+
+The economic candidate continues from commissioned commit `549885c05c329cfad6bc222b4983b6737a46d574`. Tickets use spending-sensitive demand and AI compares actual prices and venue costs. The annual review applies the higher Global bar and prospective operating overheads. Certified broadcast samples price new offers, and cancelled guarantees end at rollover. Poorly received unlinked repeat bouts affect return demand. Focused unit and PostgreSQL checks, signed Chromium and the populated migration rehearsal passed. The integrated three-seed comparison, five-year management replay and hosted verification are in progress. Owner review and release approval remain separate. [Calibration and validation progress](mpr8/EVIDENCE.md#mpr8-economic-calibration-candidate)
+
 ## 2026-12-11 — Final economic balancing commissioned; RELEASE BLOCKED
 
 Runtime checkpoint `33494cc1c02fc476afaf7fa5a78af68efeb1a302` passed exact-head hosted verification and independent 24/24 annual replay. Owner requires meaningful mature-world challenge. Three additional laboratories completed 19 cases; higher Global bar, elasticity and TV valuation/cancellation are promising, but blanket cost increases damage Global viability, touring and recruitment. Implement the [final economic balancing assignment](mpr8/ECONOMIC-BALANCE-ASSIGNMENT.md) before release. It supersedes the previous economic acceptance only; all existing approved designs and other mechanics remain. No production access, merge, deployment, cron or provider spend. The external compact evidence package is optional; assignment includes key figures and exact tested policies. This is documentation-only commissioning, not implementation.

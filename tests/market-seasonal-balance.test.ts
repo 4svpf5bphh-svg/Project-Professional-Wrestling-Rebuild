@@ -18,7 +18,7 @@ const initial=[
 ] satisfies LocalAudience[];
 const venueSizes=[1800,2600,3500,4700,6200,8200,10000] as const;
 const venueCost=new Map<number,number>([
- [1800,2500],[2600,3500],[3500,4700],[4700,6700],
+ [1800,2500],[2600,3500],[4000,5200],[4700,6700],
  [6200,9500],[8200,13500],[10000,17500]
 ]);
 const market={audiencePotential:65,wrestlingInterest:70,spendingIndex:90};
@@ -71,7 +71,7 @@ function runScenario(mode:ScenarioMode,rule:MarketRule="legacy"):Summary{
     market,local:before[k]!,people:headliners[k]!
    });
    const factor=originalCompetitionFactor(shows[k]!,shows);
-   const capacity=mode==="fixed"?3500:
+   const capacity=mode==="fixed"?4000:
     venueSizes.find(v=>v>=demand*1.05)??venueSizes[venueSizes.length-1]!;
    const money=originalShowSettlement({
     seed:"balance-seed-614",showId:shows[k]!.showId,

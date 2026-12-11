@@ -165,17 +165,18 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
   promotion_id:s.promotionId,promotion_name:s.promotionName,
   show_id:s.showId,title:s.title,summary:s.summary,source_kind:s.sourceKind})))]);
  // Close the exact ending week's active deals AFTER the week's financial credit.
- // This also restores the original income and reach baselines, without
- // reverting legitimate territory awareness earned while the deal was live.
+ // Ordinary expiry restores legacy income. A cancellation loses the
+ // guarantee while retaining the original distribution and earned awareness.
  await settleBroadcasterMandates(tx,worldId,year,week,networks);
  const expired=await tx.query<{promotion_id:string;kind:string;deal_id:string;offer_code:string}>(`
  WITH closing AS (
   UPDATE ppw_commercial_deals d SET status='EXPIRED'
   WHERE d.world_id=$1 AND d.status='ACTIVE' AND d.end_week_index<=$2
-  RETURNING d.promotion_id,d.kind,d.deal_id,d.offer_code,d.baseline_income,d.baseline_reach
+  RETURNING d.promotion_id,d.kind,d.deal_id,d.offer_code,d.baseline_income,d.baseline_reach,
+   coalesce(d.mandate_progress->>'stage'='CANCELLED',false) AS cancelled
  ), aggregate AS (
   SELECT promotion_id,
-   max(baseline_income) FILTER(WHERE kind='BROADCAST') AS media,
+   max(CASE WHEN cancelled THEN 0 ELSE baseline_income END) FILTER(WHERE kind='BROADCAST') AS media,
    max(baseline_income) FILTER(WHERE kind='SPONSOR') AS sponsor,
    max(baseline_reach) FILTER(WHERE kind='BROADCAST') AS reach
   FROM closing GROUP BY promotion_id
@@ -187,7 +188,7 @@ export async function settleCommercialWorldWeek(tx:SqlRows,worldId:string,
   FROM aggregate WHERE p.world_id=$1 AND p.promotion_id=aggregate.promotion_id
   RETURNING p.promotion_id
  )
- SELECT closing.promotion_id,closing.kind,closing.deal_id,closing.offer_code FROM closing
+ SELECT closing.promotion_id,closing.kind,closing.deal_id,closing.offer_code FROM closing WHERE NOT cancelled
  `,[worldId,weekIndex]);
  // Expired terms are published to the already-existing, dismissible
  // Business Wire. One batched journal write only when an agreement actually

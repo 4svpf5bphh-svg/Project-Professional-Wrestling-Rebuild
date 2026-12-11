@@ -46,6 +46,13 @@ export function originalTicketYield(strategy:TicketStrategy,spendingIndex:number
  const price={ACCESSIBLE:32,STANDARD:48,PREMIUM:72,PRESTIGE:110}[strategy];
  return Math.round(price*(.72+spendingIndex/250)*100)/100;
 }
+export const ticketStrategies:readonly TicketStrategy[]=["ACCESSIBLE","STANDARD","PREMIUM","PRESTIGE"];
+
+export function ticketDemandFactor(strategy:TicketStrategy,spendingIndex:number){
+ const ratio=originalTicketYield(strategy,spendingIndex)/originalTicketYield("STANDARD",spendingIndex);
+ const elasticity=clamp(1.45-(spendingIndex-50)/200,1.15,1.75);
+ return clamp(ratio**-elasticity,.25,1.30);
+}
 export function originalExpectedDemand(c:TicketContext):number {
  if(!["REGULAR","MAJOR"].includes(c.eventType)||!c.market||!c.local
  ||!["ACCESSIBLE","STANDARD","PREMIUM","PRESTIGE"].includes(c.ticketStrategy))
@@ -62,7 +69,7 @@ export function originalExpectedDemand(c:TicketContext):number {
   (a.recognition+a.popularity+a.presentation)).slice(0,6);
  const avg=top.length?top.reduce((s,p)=>
   s+(p.recognition+p.popularity+p.presentation)/3,0)/top.length:20;
- const ticketFactor={ACCESSIBLE:1.14,STANDARD:1,PREMIUM:.86,PRESTIGE:.68}[c.ticketStrategy];
+ const ticketFactor=ticketDemandFactor(c.ticketStrategy,c.market.spendingIndex);
  // Regular demand softens after a run of local dates. An established fan
  // base and a distinct premium attraction retain more of their drawing power.
  const repeat=Math.max(0,(c.localShowPressure??0)-1);

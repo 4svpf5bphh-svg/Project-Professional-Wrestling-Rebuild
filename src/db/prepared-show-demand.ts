@@ -1,8 +1,8 @@
 /** Frozen original ticket demand before weekly competition and seeded attendance. */
 import type {SqlRows} from "./world-operations.js";
 import {readCardParticipants} from "../domain/card-participants.js";
-import {originalExpectedDemand,originalTicketYield,
- type EventType,type TicketStrategy} from "../domain/legacy-show-economics.js";
+import {originalExpectedDemand,originalTicketYield,ticketStrategies,
+ type EventType,type TicketStrategy,type TicketContext} from "../domain/legacy-show-economics.js";
 import type {ProductionLevel} from "../domain/staff-production.js";
 import {localShowPressureSql} from "./local-show-history-sql.js";
 
@@ -11,9 +11,11 @@ export interface CommercialSnapshot{
  expectedDemand:number;ticketYield:number;productionLevel?:ProductionLevel;
 }
 export interface CommercialSlot{payload:unknown}
+type TicketQuote=Pick<CommercialSnapshot,"ticketStrategy"|"expectedDemand"|"ticketYield">;
+type QuotedSnapshot=CommercialSnapshot&{ticketQuotes?:readonly TicketQuote[]};
 type ShowDemandPlan={
  promotionId:string;showId:string;slots:readonly CommercialSlot[];
- marketId?:string;eventType?:EventType;ticketStrategy?:TicketStrategy;
+ marketId?:string;eventType?:EventType;ticketStrategy?:TicketStrategy;compareTicketStrategies?:boolean;
 };
 type CrowdPull=readonly[recognition:number|null,popularity:number|null,presentation:number|null];
 type DemandRow={
@@ -37,9 +39,10 @@ export async function snapshotPreparedShowDemand(
  * remain scoped to the canonical World and draft. */
 export async function snapshotPreparedShowDemands(
  tx:SqlRows,worldId:string,plans:readonly ShowDemandPlan[],status:"DRAFT"|"SUBMITTED",
-):Promise<Map<string,CommercialSnapshot>>{
+):Promise<Map<string,QuotedSnapshot>>{
  if(plans.length>256)throw Error("World submission population exceeds bound");
  if(!plans.length)return new Map();
+ const compare=new Set(plans.filter(plan=>plan.compareTicketStrategies).map(plan=>plan.showId));
  const inputs=plans.map(({promotionId,showId,slots,marketId,eventType,ticketStrategy})=>{
   if(slots.length<1||slots.length>100)throw Error("Invalid booking card size");
   const titles=new Set<string>();
@@ -88,18 +91,22 @@ export async function snapshotPreparedShowDemands(
    throw Error("Prepared show needs an original market, event type, ticket strategy and matching active venue");
   if(x.people.length!==x.participant_ids.length||x.people.some(p=>p.some(value=>value===null)))
    throw Error("Original booking star drawing-power data missing");
-  const snapshot:CommercialSnapshot={
-   marketId:x.market_id,ticketStrategy:x.ticket_strategy,eventType:x.event_type,
-   expectedDemand:originalExpectedDemand({
-    promotionId:x.promotion_id,marketId:x.market_id,day:1,eventType:x.event_type,
-    ticketStrategy:x.ticket_strategy,mediaReach:x.media_reach,premium:x.premium,productionLevel:x.production_level??undefined,
-    titlePrestige:x.title_prestige,eventPrestige:x.event_prestige,localShowPressure:x.local_show_pressure,
-    market:{audiencePotential:x.audience_potential,wrestlingInterest:x.wrestling_interest,spendingIndex:x.spending_index},
-    local:{awareness:x.awareness,liveStrength:x.live_strength,loyalty:x.loyalty},
-    people:x.people.map(([recognition,popularity,presentation])=>({recognition:recognition!,popularity:popularity!,presentation:presentation!})),
-   }),
-   ticketYield:originalTicketYield(x.ticket_strategy,x.spending_index),
+  const context:TicketContext={
+   promotionId:x.promotion_id,marketId:x.market_id,day:1,eventType:x.event_type,
+   ticketStrategy:x.ticket_strategy,mediaReach:x.media_reach,premium:x.premium,productionLevel:x.production_level??undefined,
+   titlePrestige:x.title_prestige,eventPrestige:x.event_prestige,localShowPressure:x.local_show_pressure,
+   market:{audiencePotential:x.audience_potential,wrestlingInterest:x.wrestling_interest,spendingIndex:x.spending_index},
+   local:{awareness:x.awareness,liveStrength:x.live_strength,loyalty:x.loyalty},
+   people:x.people.map(([recognition,popularity,presentation])=>({recognition:recognition!,popularity:popularity!,presentation:presentation!})),
+  };
+  const quote=(ticketStrategy:TicketStrategy):TicketQuote=>({
+   ticketStrategy,expectedDemand:originalExpectedDemand({...context,ticketStrategy}),
+   ticketYield:originalTicketYield(ticketStrategy,context.market.spendingIndex),
+  });
+  const snapshot:QuotedSnapshot={
+   marketId:x.market_id,eventType:x.event_type,...quote(x.ticket_strategy),
    ...(x.production_level===null?{}:{productionLevel:x.production_level}),
+   ...(compare.has(x.draft_id)?{ticketQuotes:ticketStrategies.map(quote)}:{}),
   };
   return [x.draft_id,snapshot];
  }));

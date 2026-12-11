@@ -11,7 +11,7 @@ import {finalizePreparedWorldShows} from "../src/db/finalize-prepared-shows.js";
 import {generateWeekStaffFallbackCards} from "../src/db/generate-staff-fallback-cards.js";
 import {prepareGeneratedWorldShowCommerce} from "../src/db/prepare-generated-show-commerce.js";
 import {planNextWorldResolutionAction} from "../src/db/world-resolution-pipeline.js";
-import {originalAiTicketStrategy} from "../src/domain/legacy-show-economics.js";
+import {originalTicketYield} from "../src/domain/legacy-show-economics.js";
 const url=process.env.PPW_NEON_TEST_URL;
 test("Eight AI promotions generate roster-backed original-market shows and frozen commercial forecasts in one World stage",{
  skip:!url?"No disposable PostgreSQL":false,
@@ -175,7 +175,7 @@ test("Eight AI promotions generate roster-backed original-market shows and froze
    worldId:world,requestId:"second",expectedRevision:6}),/No AI\/staff shows needed/);
   const rows=await withWorldTransaction(db.pool,tx=>tx.query<{
    draft_id:string;venue_id:string;booking_origin:string;market_id:string;venue_market_id:string;
-   capacity:number;hire_cost:string;
+   capacity:number;hire_cost:string;spending_index:number;
    ticket_strategy:"ACCESSIBLE"|"STANDARD"|"PREMIUM"|"PRESTIGE";
    tier:"GLOBAL"|"NATIONAL"|"RISING"|"INDEPENDENT";
    event_type:"REGULAR"|"MAJOR";ai_financial_caution:number;
@@ -183,13 +183,14 @@ test("Eight AI promotions generate roster-backed original-market shows and froze
    booking_snapshot_fingerprint:string;event_importance:number;
   }>(`
     SELECT d.draft_id,d.venue_id,d.booking_origin,d.market_id,v.market_id AS venue_market_id,
-      v.capacity,v.weekly_hire_cost::text AS hire_cost,
+      v.capacity,v.weekly_hire_cost::text AS hire_cost,market.spending_index,
       d.ticket_strategy,p.tier,d.event_type,p.ai_financial_caution,
       d.booking_expected_demand,d.booking_ticket_yield::text,
       d.booking_snapshot_fingerprint,d.event_importance
     FROM ppw_booking_drafts d
     JOIN ppw_venues v ON v.world_id=d.world_id AND v.venue_id=d.venue_id
     JOIN ppw_promotions p ON p.world_id=d.world_id AND p.promotion_id=d.promotion_id
+    JOIN ppw_markets market ON (market.world_id,market.market_id)=(v.world_id,v.market_id)
     WHERE d.world_id=$1 ORDER BY d.promotion_id`,[world]));
   assert.equal(rows.length,8);
   const global=rows.find(row=>row.draft_id==="ai-week-1-1-promotion-0")!;
@@ -202,13 +203,14 @@ test("Eight AI promotions generate roster-backed original-market shows and froze
   assert.ok(1000000-Number(smallCompany.hire_cost)>
    (sellable-smallCompany.capacity)*Number(smallCompany.booking_ticket_yield),
    "The reduction in hire exceeds even the maximum gate lost");
+  assert.ok(new Set(rows.map(row=>row.ticket_strategy)).size>1,
+   "Different markets and venue capacities earn different ticket strategies");
   for(const row of rows){
    assert.equal(row.booking_origin,"AI");
    assert.equal(row.market_id,row.venue_market_id);
    assert.equal(row.event_type,"REGULAR");
    assert.equal(row.event_importance,58);
-   assert.equal(row.ticket_strategy,originalAiTicketStrategy(row.tier,
-    row.event_type,row.ai_financial_caution));
+   assert.equal(Number(row.booking_ticket_yield),originalTicketYield(row.ticket_strategy,row.spending_index));
    assert.ok(row.booking_expected_demand>=100);
    assert.ok(Number(row.booking_ticket_yield)>0);
    assert.match(row.booking_snapshot_fingerprint,/^[a-f0-9]{64}$/);

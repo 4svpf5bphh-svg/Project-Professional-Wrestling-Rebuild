@@ -1001,7 +1001,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      "Defend your standing at the annual review.":
      "The annual review weighs certified show performance, live audiences, media reach and financial health."));
    if(target){
-    const late=Math.ceil(target.weeks/3);
+    const late=target.lateWeeks;
     const evidence=view.seasonAudience;
     const routes=el("div","ppw-business-expansion-routes");
     const route=(label:string,total:number|undefined,later:number|undefined,threshold:string,markets?:string)=>{
@@ -1024,6 +1024,12 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
      (evidence?evidence.repeatLiveMarkets+" / ":"Needs ")+target.liveMarkets+
       " markets with qualifying gates in two different weeks."));
     rules.append(routes);
+   }
+   if(view.annualOverhead){
+    if(view.annualOverhead.retained!==view.weeklyFixedOverhead)
+     fact("Weekly overhead after review",money(view.annualOverhead.retained)+" at current tier");
+    if(nextTier!==view.tier)
+     fact("Weekly overhead if promoted",money(view.annualOverhead.expanded));
    }
    tier.append(facts);
    const home=view.territories.find(territory=>territory.isHome);

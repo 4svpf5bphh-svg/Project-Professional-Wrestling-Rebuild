@@ -78,7 +78,9 @@ export function recordedMarketWeeklyValue(evidence:{
 function priceRecordedMarketEvidence(p:MarketValueEvidence):number{
  const skill=(p.inRingQuality+p.matchCraft+p.presentation)/3;
  const mult=p.careerStage==="SPECIAL_ATTRACTION"?1.35:p.careerStage==="VETERAN"?1.1:p.careerStage==="PROSPECT"?.75:1;
- return Math.round((500+p.recognition*50+p.popularity*30+skill*25)*mult);
+ // A recognised wrestler must also draw a crowd to command the premium.
+ const leverage=Math.max(0,Math.min(p.recognition,p.popularity)-78)/22;
+ return Math.round((500+p.recognition*50+p.popularity*30+skill*25)*mult*(1+leverage*.24));
 }
 export function marketWeeklyValue(p:PersonEconomics):number {
  requireEconomics(p);

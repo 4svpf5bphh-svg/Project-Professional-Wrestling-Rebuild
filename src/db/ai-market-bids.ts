@@ -77,8 +77,8 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
      (c.family='EXCLUSIVE' OR c.remaining_dates>0)) AS top
    FROM service c GROUP BY c.promotion_id
   ), venues AS (
-   SELECT e.promotion_id,sum(e.incremental_cash)/4.0 AS contribution
-   FROM ppw_show_economics e WHERE e.world_id=$1 AND ${weekDateRangeSql("e","$2-4","$2-1")}
+   SELECT e.promotion_id,sum(e.incremental_cash)/6.0 AS contribution
+   FROM ppw_show_economics e WHERE e.world_id=$1 AND ${weekDateRangeSql("e","$2-6","$2-1")}
    GROUP BY e.promotion_id
   ), pending AS (
    SELECT promotion_id,count(*)::integer AS total,
@@ -92,7 +92,7 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
    w.offer_acceptance_threshold AS acceptance_threshold,
    (p.weekly_media_income+p.weekly_sponsor_income-p.weekly_fixed_overhead-
     coalesce(s.cost,0)-coalesce(r.cost,0)+coalesce(venues.contribution*
-     CASE WHEN venues.contribution>0 THEN .55 ELSE .8 END,0))::float8 AS weekly_room,
+     CASE WHEN venues.contribution>0 THEN .65 ELSE 1 END,0))::float8 AS weekly_room,
    coalesce(p.event_cadence_weeks,2) AS cadence,coalesce(r.upcoming_capacity,0)::float8 AS upcoming_capacity,
    coalesce(r.size,0) AS size,coalesce(r.women,0) AS women,coalesce(r.top,0) AS top,
    coalesce(pending.total,0) AS pending,coalesce(pending.reserved,0)::float8 AS reserved,

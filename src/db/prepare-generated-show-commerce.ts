@@ -151,13 +151,14 @@ export async function prepareGeneratedWorldShowCommerce(
       d.ai_financial_caution);
     return {draft:d,ai,eventType,ticketStrategy:strategy,financialCaution:d.ai_financial_caution,
      promotionId:d.promotion_id,showId:d.draft_id,
-     marketId:d.venue_market_id,slots:slotsByDraft.get(d.draft_id)??[]};
+     marketId:d.venue_market_id,slots:slotsByDraft.get(d.draft_id)??[],
+     compareTicketStrategies:ai&&d.ticket_strategy===null};
    });
    const snapshots=await snapshotPreparedShowDemands(tx,input.worldId,plans,"SUBMITTED");
    const updates:{draft_id:string;promotion_id:string;market_id:string;event_type:EventType;
     ticket_strategy:TicketStrategy;demand:number;ticket_yield:number;venue_id:string|null;
     fingerprint:string;production_level:ProductionLevel|null}[]=[];
-   for(const {draft:d,ai,eventType,ticketStrategy,marketId,slots,financialCaution} of plans){
+   for(const {draft:d,ai,eventType,marketId,slots,financialCaution} of plans){
     const snapshot=snapshots.get(d.draft_id)!;
     let productionChoice=d.production_level;
     // Travel, TV/PPV distribution and payroll are common to these venues.
@@ -176,9 +177,10 @@ export async function prepareGeneratedWorldShowCommerce(
      });
      const caution=.2+financialCaution/200;
      const premium=d.booking_class==="PREMIUM";
-     const contribution=(venue:NonNullable<typeof booked>,level:ProductionLevel)=>{
-      const demand=d.production_level===null?demandWithProduction(snapshot.expectedDemand,level,premium):snapshot.expectedDemand;
-      const gate=(demand:number)=>Math.round(Math.min(venue.capacity,demand)*snapshot.ticketYield);
+     const contribution=(venue:NonNullable<typeof booked>,level:ProductionLevel,
+      quote:Pick<typeof snapshot,"expectedDemand"|"ticketYield">)=>{
+      const demand=d.production_level===null?demandWithProduction(quote.expectedDemand,level,premium):quote.expectedDemand;
+      const gate=(draw:number)=>Math.round(Math.min(venue.capacity,draw)*quote.ticketYield);
       const productionBudget=eventProductionBudget(d.tier,eventType,venue.cost,gate(demand),d.commercial_support,level);
       const production=effectiveProductionCost(productionBudget,employee,prodCoverage?.productionSurchargeRate??0).cost;
       const typicalGate=gate(demand*.94);
@@ -186,31 +188,34 @@ export async function prepareGeneratedWorldShowCommerce(
       const typical=typicalGate-venue.cost-production;
       return {downside,typicalGate,production,value:typical*(1-caution)+downside*caution};
      };
-     const standard=contribution(booked,"STANDARD");
-     if(d.production_level===null){
-      const lean=contribution(booked,"LEAN");
-      const enhanced=premium?contribution(booked,"PREMIUM"):null;
-      if(enhanced&&d.cash>=4*enhanced.production&&
-       enhanced.value>standard.value+Math.max(500,standard.production*.035)&&enhanced.downside>0){
-       productionChoice="PREMIUM";
-      }else if(lean.value>standard.value+Math.max(250,standard.production*.025)||
-       d.cash<2*standard.production&&lean.downside>standard.downside){
-       productionChoice="LEAN";
-      }
-     }
-     const level=productionChoice??"STANDARD";
-     const current=contribution(booked,level);
+     const defaultLevel=d.production_level??"STANDARD";
+     const current=contribution(booked,defaultLevel,snapshot);
      const reserveAllowance=Math.min(Math.max(0,d.cash)*.025,
       Math.max(2500,current.typicalGate*.12,booked.cost*.5));
-     let best=current.value+Math.max(500,booked.cost*.04);
+     const levels:readonly ProductionLevel[]=d.production_level!==null?[d.production_level]:
+      premium?["STANDARD","LEAN","PREMIUM"]:["STANDARD","LEAN"];
+     const quotes=snapshot.ticketQuotes??[snapshot];
+     let best=current.value;
+     let bestQuote=snapshot;
      for(const venue of venues){
-      if(venue.market_id!==booked.market_id||(occupied.get(d.show_day+":"+venue.venue_id)??0)>0)continue;
-      const offer=contribution(venue,level);
-      if(offer.value<=best||offer.downside<current.downside-reserveAllowance)continue;
-      best=offer.value;
-      alternative=venue;
+      if(venue.market_id!==booked.market_id||
+       venue.venue_id!==booked.venue_id&&(occupied.get(d.show_day+":"+venue.venue_id)??0)>0)continue;
+      for(const quote of quotes)for(const level of levels){
+       const offer=contribution(venue,level,quote);
+       if(level==="PREMIUM"&&(d.cash<4*offer.production||offer.downside<=0))continue;
+       if(offer.downside<current.downside-reserveAllowance||
+        offer.value<=best+Math.max(250,current.production*.01))continue;
+       best=offer.value;
+       bestQuote={...snapshot,...quote};
+       alternative=venue.venue_id===booked.venue_id?undefined:venue;
+       productionChoice=level;
+      }
      }
+     snapshot.expectedDemand=bestQuote.expectedDemand;
+     snapshot.ticketYield=bestQuote.ticketYield;
+     snapshot.ticketStrategy=bestQuote.ticketStrategy;
     }
+    if(productionChoice==="STANDARD")productionChoice=null;
     if(productionChoice!==null&&d.production_level===null){
      snapshot.expectedDemand=demandWithProduction(snapshot.expectedDemand,productionChoice,d.booking_class==="PREMIUM");
      snapshot.productionLevel=productionChoice;
@@ -225,7 +230,7 @@ export async function prepareGeneratedWorldShowCommerce(
       worldId:input.worldId,promotionId:d.promotion_id,showId:d.draft_id,
       year,week,day:d.show_day,venueId,slots,commercial:snapshot});
     updates.push({draft_id:d.draft_id,promotion_id:d.promotion_id,market_id:marketId,event_type:eventType,
-     ticket_strategy:ticketStrategy,demand:snapshot.expectedDemand,ticket_yield:snapshot.ticketYield,
+     ticket_strategy:snapshot.ticketStrategy,demand:snapshot.expectedDemand,ticket_yield:snapshot.ticketYield,
      venue_id:venueId,fingerprint,production_level:productionChoice});
    }
    const updated=await tx.query<{draft_id:string}>(`

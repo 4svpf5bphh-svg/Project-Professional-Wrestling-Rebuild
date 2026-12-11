@@ -1,5 +1,5 @@
 import {previewEventFinances} from "./event-financial-preview.js";
-import {localShowPressure,originalAiTicketStrategy,type EventType,type LocalAudience,type LocalShowVisit,
+import {localShowPressure,originalAiTicketStrategy,ticketStrategies,type EventType,type LocalAudience,type LocalShowVisit,
  type ShowMarket,type ShowTier,type StarPull} from "./legacy-show-economics.js";
 
 type TouringMarket=LocalAudience&ShowMarket;
@@ -34,7 +34,12 @@ export function preferredAiTouringVenues(company:TourCompany,venues:readonly Ven
    capacity:venue.capacity,weeklyHireCost:venue.hire_cost,market,local:market,away,eventType,premium,
    ticketStrategy,recentPremiumEvents,localShowPressure:localShowPressure(visits,marketId,weekIndex)};
   const options={people:cast.slice(0,100),participants,appearanceFees:fees,gateDemandFactor:.96};
-  return [{venue,market,context,options,away,quote:previewEventFinances(context,options)}];
+  // Compare the same ticket choices that are available at the actual venue.
+  const offers=[ticketStrategy,...ticketStrategies.filter(strategy=>strategy!==ticketStrategy)].map(strategy=>{
+   const scenario={...context,ticketStrategy:strategy};
+   return {venue,market,context:scenario,options,away,quote:previewEventFinances(scenario,options)};
+  });
+  return [offers.reduce((best,offer)=>offer.quote.net>best.quote.net?offer:best)];
  });
  const home=ranked.filter(x=>!x.away).sort((a,b)=>b.quote.net-a.quote.net)[0];
  if(!home)return undefined;
