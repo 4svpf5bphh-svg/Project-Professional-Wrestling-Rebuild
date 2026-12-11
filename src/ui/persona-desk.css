@@ -779,3 +779,30 @@ html[data-ppw-screen=backstage] #game :is(.ppw-messenger-thread,.ppw-messenger-w
   grid-column:3;grid-row:1;min-height:44px;min-width:44px
  }
 }
+
+.ppw-persona-header.ppw-backstage-art-header {
+  min-block-size: 108px;
+  background-image: linear-gradient(90deg, rgba(5, 11, 19, .93), rgba(5, 11, 19, .42)), url("/branding/arena-pulse/backstage.webp");
+  background-position: center;
+  background-size: cover;
+}
+
+.ppw-backstage-locker {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+
+.ppw-backstage-locker-panel {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid rgba(137, 196, 220, .22);
+  border-radius: 12px;
+}
+
+.ppw-backstage-locker-person {
+  display: grid;
+  min-block-size: 44px;
+  text-align: start;
+}

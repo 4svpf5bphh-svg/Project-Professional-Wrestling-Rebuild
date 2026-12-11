@@ -1,3 +1,4 @@
+import {contractRole} from "../domain/contract-roles.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {careerApproaches,careerDevelopmentLabel,careerProjectReview,developmentRead,type CareerApproach} from "../domain/career-project.js";
 import type {CareerProjectEdit} from "../db/career-projects.js";
@@ -49,7 +50,7 @@ export function careerDevelopmentPanel(view:Profile,save:((decision:ProjectDecis
     mentor.accepted?"Discussed in Backstage":
     mentor.trust!=null&&mentor.trust>=58?"Established working trust":"Still building working trust";
    lead.append(el("p",project.mentorName+" · "+situation,"ppw-development-mentor"));
-   if(mentor&&['FEATURED','UPPER_CARD','MAIN_EVENT','SPECIAL_ATTRACTION'].includes(mentor.role))
+   if(mentor&&['MID_CARD','UPPER_CARD','MAIN_EVENT','SPECIAL_ATTRACTION'].includes(contractRole(mentor.role)??''))
     lead.append(el("p","The veteran also has a "+wrestlerLabel(mentor.role).toLowerCase()+" role to maintain."));
   }
   panel.append(lead);

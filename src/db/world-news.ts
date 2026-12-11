@@ -1,3 +1,4 @@
+import {settleRatingsChallenges} from "./ratings-challenges.js";
 import {industryEraAt} from "../domain/industry-era.js";
 import {describeMatchFinish} from "../domain/show-match-story.js";
 import {narrateCertifiedMatchBeats,type MatchBeat} from "../domain/certified-match-beats.js";
@@ -482,7 +483,7 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
   throw new Error("World news cannot precede certification");
  const weekIndex=(year-1)*52+week-1;
  const era=industryEraAt(certified[0]!.seed,weekIndex);
- const begun=await tx.query<{world_id:string;media:boolean}>(`
+ const begun=await tx.query<{world_id:string;media:boolean;challenges:boolean}>(`
   WITH era_record AS (
    INSERT INTO ppw_industry_eras(world_id,started_week_index,recorded_week_index,ends_week_index,trend,climate_basis_points)
    SELECT $1::text,$4::integer,$5::integer,$6::integer,$7::text,$8::smallint
@@ -492,7 +493,9 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
   INSERT INTO ppw_world_news_weeks(world_id,year,week)
   VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING world_id, EXISTS(
    SELECT 1 FROM ppw_media_plays m WHERE m.world_id=$1 AND m.outcome IS NULL
-    AND m.due_week BETWEEN ($2-1)*52+$3-1 AND ($2-1)*52+$3) AS media`,[worldId,year,week,era.start,weekIndex,era.end,era.trend,era.climate]);
+    AND m.due_week BETWEEN ($2-1)*52+$3-1 AND ($2-1)*52+$3) AS media,
+    EXISTS(SELECT FROM ppw_ratings_challenges c WHERE c.world_id=$1
+     AND (c.status='ACTIVE' AND c.end_week=$5 OR c.status='INVITED' AND c.start_week=$5+1)) AS challenges`,[worldId,year,week,era.start,weekIndex,era.end,era.trend,era.climate]);
  if(!begun.length)return {published:false,awards:0,stories:0};
  const shows=await tx.query<Broadcast>(`
   SELECT c.show_id,c.promotion_id,p.name AS promotion_name,
@@ -725,7 +728,8 @@ export async function publishCertifiedWorldNews(tx:SqlRows,worldId:string,year:n
  })));
  const programmes=await readCertifiedAiProgrammeNews(tx,worldId,year,week);
  const media=begun[0]!.media?await resolveStrategicMedia(tx,worldId,year,week):[];
- const stories=[...publicSignings,...programmes,...rumourEdition,...pressFollowups,...media];
+ const challenges=begun[0]!.challenges?await settleRatingsChallenges(tx,worldId,weekIndex):[];
+ const stories=[...challenges,...publicSignings,...programmes,...rumourEdition,...pressFollowups,...media];
  if(awards.length)await tx.query(`
   INSERT INTO ppw_world_news_awards(world_id,year,week,kind,
    promotion_id,promotion_name,show_id,show_name,slot_id,title,

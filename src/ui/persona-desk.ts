@@ -84,7 +84,7 @@ export function mountPersonaDesk(root:HTMLElement,
  let companyInboxPreviouslyLoaded=false;
  let view:View|null=null,loading=false,error="",chosen:string|null=null,
  search="",answer:string|null=null,personId:string|undefined;
- let pane:"INBOX"|"THREAD"|"PROFILE"|"PEOPLE"|"STAFF_CONTACT"|"WORLD_THREAD"|"PROMISES"=initialPersonId?"THREAD":"INBOX";
+ let pane:"INBOX"|"THREAD"|"PROFILE"|"PEOPLE"|"STAFF_CONTACT"|"WORLD_THREAD"|"PROMISES"|"LOCKER_ROOM"=initialPersonId?"THREAD":"INBOX";
  let promiseView:PromiseBookView="OUTSTANDING";
  let promiseBook:Awaited<ReturnType<typeof readBackstagePromiseBook>>|null=null;
  let promiseBusy=false,promiseError="";
@@ -563,7 +563,7 @@ export function mountPersonaDesk(root:HTMLElement,
   root.classList.add("ppw-editor","ppw-persona-desk","ppw-messenger");
   root.classList.remove("ppw-messenger-inbox","ppw-messenger-thread",
    "ppw-messenger-profile","ppw-messenger-world_thread","ppw-messenger-promises",
-   "ppw-messenger-people","ppw-messenger-staff_contact");
+   "ppw-messenger-people","ppw-messenger-staff_contact","ppw-messenger-locker_room");
   root.classList.add("ppw-messenger-"+pane.toLowerCase());
   root.replaceChildren();
   const head=el("header","ppw-persona-header");
@@ -575,9 +575,9 @@ export function mountPersonaDesk(root:HTMLElement,
     control.setAttribute("aria-label",atDirectory?"Back to messages":"Leave Backstage");
     head.append(control);
    }
-  if(pane==="INBOX"||pane==="PROMISES"){
+  if(pane==="INBOX"||pane==="PROMISES"||pane==="LOCKER_ROOM"){
    const identity=el("div","ppw-v22-office-brand ppw-v22-backstage-brand");
-   const title=el("h1","",pane==="PROMISES"?"Promises":"Backstage");
+   const title=el("h1","",pane==="PROMISES"?"Promises":pane==="LOCKER_ROOM"?"Locker Room":"Backstage");
    if(pane==="INBOX")title.setAttribute("aria-label","Messages");
    identity.append(title);head.append(identity);
   }
@@ -596,7 +596,8 @@ export function mountPersonaDesk(root:HTMLElement,
   }
   if(error)root.append(el("p","ppw-alert ppw-error",error));
   if(!view){root.append(button(loading?"Loading…":"Retry",()=>void load(personId),loading));return;}
-  if(pane==="INBOX"||pane==="PEOPLE"||pane==="PROFILE"||pane==="PROMISES"){
+  if(pane==="INBOX"||pane==="PEOPLE"||pane==="PROFILE"||pane==="PROMISES"||pane==="LOCKER_ROOM"){
+   head.classList.add("ppw-backstage-art-header");
    const tabs=el("nav","ppw-backstage-tabs ppw-backstage-workspaces");
    tabs.setAttribute("aria-label","Backstage messages and contacts");
    const navigate=(label:string,active:boolean,change:()=>void)=>{
@@ -615,7 +616,43 @@ export function mountPersonaDesk(root:HTMLElement,
    if(port.promises){
     navigate("Promises",pane==="PROMISES",()=>{pane="PROMISES";void loadPromises(promiseView);});
    }
+   navigate("Locker Room",pane==="LOCKER_ROOM",()=>{pane="LOCKER_ROOM";render();});
    root.append(tabs);
+  }
+  if(pane==="LOCKER_ROOM"){
+   const locker=el("section","ppw-backstage-locker");
+   const current=view.roster.filter(person=>person.isCurrent!==false);
+   const byKind=(...kinds:string[])=>current.filter(person=>{
+    const request=person.lastMessage;
+    return request&&kinds.includes(request.kind);
+   }).slice(0,4);
+   const section=(title:string,people:typeof current,detail:(person:typeof current[number])=>string,empty:string)=>{
+    const block=el("section","ppw-backstage-locker-panel");
+    block.append(el("h2","",title));
+    if(!people.length)block.append(el("p","ppw-muted",empty));
+    for(const person of people){
+     const entry=button("",()=>{
+      peopleFocus=person.personId;
+      threadFromPeople=false;
+      pane="THREAD";
+      void load(person.personId);
+     });
+     entry.classList.add("ppw-backstage-locker-person");
+     entry.append(el("strong","",person.name),el("small","ppw-muted",detail(person)));
+     block.append(entry);
+    }
+    locker.append(block);
+   };
+   section("Needs attention",byKind("PARTNERSHIP","REST_REQUEST","TRUST_CHECK_IN","ROLE_USAGE","BOOKING_OMISSION"),
+    person=>({PARTNERSHIP:"Working relationship",REST_REQUEST:"Workload and rest",
+     TRUST_CHECK_IN:"Follow up on a promise",ROLE_USAGE:"Contracted role",BOOKING_OMISSION:"Looking for meaningful work"}
+     [person.lastMessage?.kind??""]??"Open the conversation"),"No recent concerns to review.");
+   section("Influential voices",byKind("MENTORSHIP_PITCH","TEAM_MOMENT","MOMENTUM_OPPORTUNITY"),
+    person=>person.lastMessage?.kind==="MENTORSHIP_PITCH"?"Mentoring experience":
+     person.lastMessage?.kind==="TEAM_MOMENT"?"Strong certified team work":"Opportunity from recent performances",
+    "As certified work builds, relevant voices will appear here.");
+   root.append(locker);
+   return;
   }
   if(pane==="PEOPLE"){renderPeople(view);return;}
   if(pane==="STAFF_CONTACT"){

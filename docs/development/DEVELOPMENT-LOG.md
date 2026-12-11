@@ -1,3 +1,7 @@
+## 2026-12-11 — MPR8 tested contract and industry checkpoint
+
+Parent `5fe353b2c9c67227020aa1b1c42999375d538224`. Migrations 0233–0235 add the new role default, Ratings War challenges and an agreed-rest response in the existing promise ledger. Repricing uses a term's guarantee and purchased dates, affordable roster planning uses remaining capacity and expiry, and a renewed term no longer receives 32 dates by default. Certified show billing and substantive contributions feed the sealed morale pass and player dossier. Featured campaigns model modest repeated exposure within the same existing recurring receipt. The 643-person career/morale limit was exceeded in development and restored with compact SQL output. The matched matrix and signed screen verification remain open. [Calibration](living-world/CALIBRATION.md#mpr8-contract-and-locker-room-workload)
+
 ## 2026-12-11 — MPR8 Phase A touring and show production
 
 Parent `84f136ed62f8624e6e6280fdf2844bc7a10bc349`. Added additive migration 0232, owner-scoped Planner production options, deterministic frozen demand and certified cost handling, and forecast-driven AI routing. Repeat attendance uses the same recent paid show window for forecasts and settlement. Road dates grow awareness and loyalty in proportion to the certified response. The new active checklist notes partial coverage. Renewal and commercial calibration, remaining signed design integration and the final matrix are outstanding. [Targeted verification](mpr8/EVIDENCE.md#phase-a-touring-and-show-production)

@@ -3,10 +3,10 @@ import {privateWrestlerRequest,privateWrestlerReply,privateConversationCallback,
 /** Text is presentation; request, decision and certified match evidence are gameplay. */
 import {managementContractHorizon,managementWeek,type BackstageManagementContext}
  from "./backstage-management-context.js";
-export type BackstageKind="CONTRACT"|"MORALE"|"MOMENTUM"|"CREATIVE"|"PARTNERSHIP"|"ROLE_USAGE"|"GIMMICK_PITCH"|"TAG_TEAM_PITCH"|"MENTORSHIP_PITCH"|"RIVALRY_PITCH"|"TEAM_MOMENT"|"MEDICAL_SUPPORT"|"BOOKING_OMISSION"|"LOSS_STREAK"|"TITLE_AMBITION"|"TRUST_CHECK_IN"|"MOMENTUM_OPPORTUNITY";
+export type BackstageKind="CONTRACT"|"MORALE"|"MOMENTUM"|"CREATIVE"|"PARTNERSHIP"|"ROLE_USAGE"|"GIMMICK_PITCH"|"TAG_TEAM_PITCH"|"MENTORSHIP_PITCH"|"RIVALRY_PITCH"|"TEAM_MOMENT"|"MEDICAL_SUPPORT"|"BOOKING_OMISSION"|"LOSS_STREAK"|"TITLE_AMBITION"|"TRUST_CHECK_IN"|"MOMENTUM_OPPORTUNITY"|"REST_REQUEST";
 export type BackstageDecision="TALK"|"DECLINE"|"PROMISE_APPEARANCE"|
  "PROMISE_SEGMENT"|"PROMISE_FEATURED"|"PROMISE_TITLE_MATCH"|"EXPLORE_RENEWAL"|"MEDIATE"|
- "CONSIDER_REPACKAGE"|"KEEP_CHARACTER"|"EXPLORE_TEAM"|"EXPLORE_MENTORSHIP"|"EXPLORE_RIVALRY"|"NOT_NOW";
+ "CONSIDER_REPACKAGE"|"KEEP_CHARACTER"|"EXPLORE_TEAM"|"EXPLORE_MENTORSHIP"|"EXPLORE_RIVALRY"|"NOT_NOW"|"AGREE_REST";
 export const BACKSTAGE_CHOICES:Record<BackstageKind,readonly BackstageDecision[]>={
  CONTRACT:["EXPLORE_RENEWAL","TALK","DECLINE"],
  MORALE:["PROMISE_APPEARANCE","TALK","DECLINE"],
@@ -25,6 +25,7 @@ export const BACKSTAGE_CHOICES:Record<BackstageKind,readonly BackstageDecision[]
  LOSS_STREAK:["TALK","PROMISE_APPEARANCE","DECLINE"],
  TITLE_AMBITION:["PROMISE_TITLE_MATCH","TALK","DECLINE"],
  TRUST_CHECK_IN:["TALK","DECLINE"],
+ REST_REQUEST:["AGREE_REST","TALK","DECLINE"],
 };
 export const BACKSTAGE_LABELS:Record<BackstageDecision,string>={
  TALK:"Hear them out",DECLINE:"Turn down request",
@@ -38,6 +39,7 @@ export const BACKSTAGE_LABELS:Record<BackstageDecision,string>={
  EXPLORE_MENTORSHIP:"Explore a mentoring partnership",
  EXPLORE_RIVALRY:"Explore a rivalry programme",
  NOT_NOW:"Not right now",
+ AGREE_REST:"Agree a short rest",
  EXPLORE_RENEWAL:"Discuss new contract terms",MEDIATE:"Mediate backstage",
 };
 export function backstageDecisionEffect(kind:BackstageKind,decision:BackstageDecision){
@@ -45,9 +47,9 @@ export function backstageDecisionEffect(kind:BackstageKind,decision:BackstageDec
   throw new Error("This wrestler request does not offer that response");
  // Conversation engagement alone cannot award competitive stats.
  return {moraleDelta:0,
-  promise:["PROMISE_APPEARANCE","PROMISE_SEGMENT","PROMISE_FEATURED","PROMISE_TITLE_MATCH"].includes(decision),
+  promise:["PROMISE_APPEARANCE","PROMISE_SEGMENT","PROMISE_FEATURED","PROMISE_TITLE_MATCH","AGREE_REST"].includes(decision),
   status:(decision==="DECLINE"||decision==="KEEP_CHARACTER"||decision==="NOT_NOW")?"DECLINED" as const:
-   ["PROMISE_APPEARANCE","PROMISE_SEGMENT","PROMISE_FEATURED","PROMISE_TITLE_MATCH"].includes(decision)?
+   ["PROMISE_APPEARANCE","PROMISE_SEGMENT","PROMISE_FEATURED","PROMISE_TITLE_MATCH","AGREE_REST"].includes(decision)?
     "PROMISED" as const:"ANSWERED" as const};
 }
 type BackstageMessageEvidence={
@@ -70,6 +72,9 @@ function canonicalBackstageMessage(kind:BackstageKind,evidence?:BackstageMessage
  const voice=requestId?Math.abs(hash%3):0;
  const partner=evidence?.partnerName??"that wrestler";
  const management=evidence?.managementContext;
+ if(kind==="REST_REQUEST")return evidence?.careerStage==="VETERAN"?
+  "I can still go, but these weeks are adding up. Give me a short break so I can come back ready.":
+  "I'm feeling the schedule. Can we agree a short break and then review where I fit on the card?";
  if(kind==="CONTRACT"&&(management?.merchandiseGross??0)>0){
   const amount="$"+management!.merchandiseGross!.toLocaleString("en-GB");
   return evidence?.personality==="LOYALIST"?
@@ -359,6 +364,7 @@ export function backstageManagerReply(decision:BackstageDecision,kind?:Backstage
  switch(decision){
   case "TALK":return "You've got my attention. Tell me what you've got in mind.";
   case "DECLINE":return "I've heard your case, but I can't agree right now.";
+  case "AGREE_REST":return deadline?"Let’s keep you off our cards through "+deadline+", then review the plan.":"Let’s agree a short break from our cards.";
   case "PROMISE_APPEARANCE":return deadline?"I'll put you in a match by "+deadline+".":"I'll put you in a match within the next two weeks.";
   case "PROMISE_SEGMENT":return deadline?"I'll give you promo or angle time by "+deadline+".":"I'll give you promo or angle time within two weeks.";
   case "PROMISE_FEATURED":return deadline?"I'll get you a featured match by "+deadline+".":"I'll get you a featured match within four weeks.";
@@ -412,6 +418,12 @@ const topicWrestlerReplies:Partial<Record<BackstageKind,Partial<Record<"TALK"|"D
   DECLINE:"That doesn't rebuild the trust we lost."}
 };
 function canonicalBackstageReply(decision:BackstageDecision,status:string,kind?:BackstageKind){
+ if(decision==="AGREE_REST"){
+  if(status==="FULFILLED")return "Thanks for giving me the break we agreed. We can talk about the next card.";
+  if(status==="BROKEN")return "I thought we agreed I’d have time off. Let’s talk about what happened.";
+  if(status==="EXCUSED")return "The situation changed. Let's review the plan.";
+  return "Good. Let’s check in once I’ve had a chance to recover.";
+ }
  if(status==="FULFILLED")return decision==="PROMISE_SEGMENT"?
   "You gave me that on-screen moment. I appreciate you following through.":
   "You kept your word. That match meant a lot to me.";

@@ -510,7 +510,7 @@ export async function recruitDistressedAiRosters(
     family:"LIMITED_NON_EXCLUSIVE",expiry:index+12,
     guarantee:Math.round(market*.1),
     appearance:Math.round(market*.95),
-    role:person.career_stage==="PROSPECT"?"DEVELOPMENTAL":"REGULAR"
+    role:person.career_stage==="PROSPECT"?"DEVELOPMENTAL":"LOWER_CARD"
    });
   }
  }
@@ -726,8 +726,8 @@ export async function recruitStrategicAiRosters(
     signings.push({id:"strategic:"+index+":"+promotion.promotion_id+":"+member.person_id,
      promotion:promotion.promotion_id,person:member.person_id,expiry:index+26,
      guarantee:offer.guarantee,appearance:offer.appearance,
-     role:member.manager_only?"FEATURED":member.career_stage==="PROSPECT"?"DEVELOPMENTAL":
-      member.popularity>=78?"UPPER_CARD":"REGULAR"});
+     role:member.manager_only?"MID_CARD":member.career_stage==="PROSPECT"?"DEVELOPMENTAL":
+      member.popularity>=78?"UPPER_CARD":"LOWER_CARD"});
     used.add(member.person_id);
    }
    break;

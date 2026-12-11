@@ -1,3 +1,5 @@
+import {bookingEvidenceCtes,bookingUsageSql,MEANINGFUL_BOOKING_WEEKS} from "./meaningful-booking-sql.js";
+import {earnedBookingStanding,type BookingUsage} from "../domain/meaningful-booking.js";
 import {bookersNotebookSql} from "./bookers-notebook-sql.js";
 import {crowdFollowingSql} from "./crowd-following.js";
 import {characterManagerRights} from "./character-managers.js";
@@ -66,7 +68,8 @@ type ProfilePerson=Person&CareerProjectProfile&{
 type Contract={promotion_id:string;promotion_name:string;family:string;
  remaining_dates:number|null;start_week_index:number;expires_week_index:number;
  role_expectation:string|null;weekly_guarantee:string|null;
- appearance_fee:string|null;creative_control:string|null};
+ appearance_fee:string|null;creative_control:string|null;
+ booking_usage:BookingUsage|null;working_trust:number|null;rest_through:number|null};
 const authorised=async(tx:SqlRows,s:ProfileScope)=>{
  const row=await tx.query<{year:number;week:number;revision:string|number;seed:string|number;can_edit:boolean}>(
   "SELECT w.year,w.week,w.revision,w.seed,(w.phase='OPEN' AND w.next_lock_at>clock_timestamp()) AS can_edit"+
@@ -283,7 +286,14 @@ export async function readWrestlerProfile(pool:TransactionPool,s:ProfileScope){
   const p=people[0]!;
   // Private payments: fetch detailed terms only for the current controller.
   const contracts=await tx.query<Contract>(String.raw`
+   WITH ${bookingEvidenceCtes("$1",`$4-${MEANINGFUL_BOOKING_WEEKS}`,"$4-1","$3")}
    SELECT c.promotion_id,p.name AS promotion_name,c.family,c.remaining_dates,
+    CASE WHEN c.promotion_id=$3 THEN jsonb_build_object('opportunities',usage.opportunities,
+     'meaningfulWeeks',usage.meaningful,'value',usage.value,'headlines',usage.headlines,'featured',usage.featured) END AS booking_usage,
+    coalesce(trust.trust,annual.trust)::float8 AS working_trust,
+    (SELECT max(rest.due_week_index) FROM ppw_backstage_requests rest WHERE c.promotion_id=$3
+     AND (rest.world_id,rest.promotion_id,rest.person_id)=(c.world_id,c.promotion_id,c.person_id)
+     AND rest.decision='AGREE_REST' AND rest.status='PROMISED' AND rest.due_week_index>=$4) AS rest_through,
     c.start_week_index,c.expires_week_index,
     CASE WHEN c.promotion_id=$3 THEN c.role_expectation ELSE NULL END AS role_expectation,
     CASE WHEN c.promotion_id=$3 THEN c.weekly_guarantee::text ELSE NULL END AS weekly_guarantee,
@@ -291,6 +301,11 @@ export async function readWrestlerProfile(pool:TransactionPool,s:ProfileScope){
     CASE WHEN c.promotion_id=$3 THEN c.creative_control ELSE NULL END AS creative_control
    FROM ppw_contracts c JOIN ppw_promotions p ON p.world_id=c.world_id
     AND p.promotion_id=c.promotion_id
+   LEFT JOIN ppw_backstage_promotion_trust trust ON (trust.world_id,trust.promotion_id,trust.person_id)
+    =(c.world_id,$3,c.person_id) AND c.promotion_id=$3
+   LEFT JOIN ppw_promotion_talent_trust annual ON (annual.world_id,annual.promotion_id,annual.person_id)
+    =(c.world_id,$3,c.person_id) AND c.promotion_id=$3
+   LEFT JOIN LATERAL (${bookingUsageSql("c","c.world_id","c.person_id")}) usage ON c.promotion_id=$3
    WHERE c.world_id=$1 AND c.person_id=$2 AND c.status='SIGNED'
     AND c.expires_week_index>=$4
    ORDER BY (c.promotion_id=$3) DESC,(c.start_week_index<=$4) DESC,
@@ -401,6 +416,10 @@ export async function readWrestlerProfile(pool:TransactionPool,s:ProfileScope){
    history:history.slice(0,10).map(h=>({
     revision:h.revision,persona:validatePortablePersona(h.previous_persona,p.name),
     from:h.started_week_index,to:h.ended_week_index})),
+   backstageWork:own?.booking_usage?{
+    standing:earnedBookingStanding(own.booking_usage),usage:own.booking_usage,
+    workingTrust:own.working_trust,restThrough:own.rest_through,
+   }:null,
    onYourRoster:!!own,sharedHuman:p.shared_human,
    canEdit:!!own&&auth.can_edit&&!p.shared_human&&p.status==="ACTIVE",
    currentWeekIndex:auth.currentWeekIndex,worldRevision:Number(auth.revision)};

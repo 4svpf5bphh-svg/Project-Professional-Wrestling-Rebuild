@@ -1,5 +1,9 @@
 # Current PPW development state — MPR8 commissioned
 
+## 2026-12-11 — Contract hierarchy, competitive challenges and locker-room workload
+
+Continuing from remote `5fe353b2c9c67227020aa1b1c42999375d538224`. The seven contract roles are available in negotiation, retention and roster filtering. Legacy signed values, wages, rights and dates are retained. Earned billing uses recent certified work and is shown separately in the dossier. Ratings War supports exact-preview human challenges with a four-week scoring window, certified results and a cooldown. The existing Backstage correspondence now supports agreed rest, and the Locker Room reads current roster conversations. Next, finish the saved Booking Room skeletons, signed screen parity, career safeguards and integrated acceptance. [Evidence](mpr8/EVIDENCE.md#contract-roles-ratings-war-and-locker-room)
+
 ## 2026-12-11 — Phase A touring and show production checkpoint
 
 Started from verified commission `84f136ed62f8624e6e6280fdf2844bc7a10bc349`. The signed Show Planner saves a per-event production level. Territories offers an on-demand comparison of three routes using the same scheduled dates. AI compares active venues against the same financial forecast and budgets travel. Existing signed cards keep their fingerprints and Standard production. Migration 0232 was applied on disposable PostgreSQL 16 and replayed. Next, calibrate market-priced renewals with calendar-aware recruitment, then continue the seven-role contract and earned-standing integration. [Verification and limits](mpr8/EVIDENCE.md#phase-a-touring-and-show-production)

@@ -1,3 +1,4 @@
+import {mountRatingsChallenges,type RatingsChallengePort} from "./ratings-challenge.js";
 import {compareTouringStrategies} from "../domain/touring-forecast.js";
 import {PRODUCTION_LEVELS} from "../domain/staff-production.js";
 import type {PlannerView} from "../db/planner-workspace.js";
@@ -32,6 +33,7 @@ export type RescueView=NonNullable<Awaited<ReturnType<typeof previewHumanPromoti
 export interface BusinessPort{
  load():Promise<BusinessView>;
  loadTouringPlan?():Promise<PlannerView>;
+ ratingsChallenges?:RatingsChallengePort;
  signCommercial?(input:{requestId:string;expectedRevision:number;offerCode:string}):Promise<unknown>;
  setFeaturedAct?(input:{personId:string|null;requestId:string;expectedRevision:number}):Promise<unknown>;
  requestBroadcastDay?(input:{requestId:string;expectedRevision:number;dealId:string;requestedDay:number}):Promise<unknown>;
@@ -1741,6 +1743,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    next.append(button("Networks & sponsors",()=>{
     commercialKind="BROADCAST";pane="COMMERCIAL";draw();
    }));
+   if(port.ratingsChallenges)section.append(mountRatingsChallenges(port.ratingsChallenges));
    section.append(next);root.append(section);
   }
   if(pane==="COMMERCIAL"){

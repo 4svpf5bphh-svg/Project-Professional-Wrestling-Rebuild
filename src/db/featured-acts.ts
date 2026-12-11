@@ -1,3 +1,4 @@
+import {weekDateRangeSql} from "./week-date-sql.js";
 import {deliverFeaturedAct,featuredActQuote,featuredActRoom,
  type FeaturedActOption} from "../domain/featured-act.js";
 import type {MerchandisePerformer} from "../domain/merchandise.js";
@@ -20,13 +21,23 @@ export const featuredPerformerSql=(p:string,fan:string,week:string)=>`jsonb_buil
  'recognition',coalesce(${p}.recognition,50),'gimmickReception',coalesce(${p}.gimmick_reception,50),
  'momentum',coalesce(${p}.momentum,50),'recentFollowing',${crowdFollowingSql(fan,week)})`;
 
-type FeaturedEvidence={personId:string;name:string;exposure:number;performer:MerchandisePerformer};
+type FeaturedEvidence={personId:string;name:string;exposure:number;performer:MerchandisePerformer;repeats?:number};
+
+export function recentFeaturedRepeatsSql(world:string,promotion:string,person:string,week:string){
+ return `(SELECT count(*)::integer FROM ppw_ledger_events receipt
+  WHERE receipt.world_id=${world} AND receipt.event_type='PROMOTION_RECURRING_FINANCES'
+   AND receipt.payload->>'promotionId'=${promotion}
+   AND receipt.payload#>>'{featuredAct,personId}'=${person}
+   AND receipt.payload#>>'{featuredAct,status}'='DELIVERED'
+   AND ${weekDateRangeSql("receipt",`(${week})-3`,`(${week})-1`)})`;
+}
 
 /** Same options for the owner and AI: at most five recently certified sellers
  * and only the reachable, paid attendance from their own promotion's receipts. */
-export const featuredCandidatesSql=(world:string,promotion:string,week:string)=>`
+export const featuredCandidatesSql=(world:string,promotion:string,week:string,includeRepeats=false)=>`
  SELECT person.person_id AS "personId",person.name,recent.exposure,
   ${featuredPerformerSql("person","fan",week)} AS performer
+  ${includeRepeats?`,${recentFeaturedRepeatsSql(world,promotion,"person.person_id",week)} AS repeats`:""}
  FROM (
   SELECT seller->>'personId' AS person_id,
    max((receipt.payload->>'merchandiseExposure')::integer) AS exposure,
@@ -94,7 +105,7 @@ export async function prepareAiFeaturedActs(tx:SqlRows,worldId:string,weekIndex:
   SELECT p.promotion_id,p.cash::float8,coalesce(plan.cash_reserve,0)::float8 AS reserve,
    p.weekly_fixed_overhead::float8 AS overhead,p.media_reach AS reach,
    coalesce((SELECT jsonb_agg(to_jsonb(option)) FROM (
-    ${featuredCandidatesSql("p.world_id","p.promotion_id","$2::integer")}) option),'[]') AS options
+    ${featuredCandidatesSql("p.world_id","p.promotion_id","$2::integer",true)}) option),'[]') AS options
   FROM ppw_promotions p JOIN ppw_worlds w ON w.world_id=p.world_id AND w.show_economics_enabled
   LEFT JOIN ppw_promotion_spending_plans plan ON (plan.world_id,plan.promotion_id)=(p.world_id,p.promotion_id)
   WHERE p.world_id=$1 AND p.lifecycle='ACTIVE' AND p.management_mode='AI'
@@ -108,7 +119,7 @@ export async function prepareAiFeaturedActs(tx:SqlRows,worldId:string,weekIndex:
   const room=featuredActRoom(promotion.cash,promotion.reserve,promotion.overhead);
   const best=promotion.options.map(option=>deliverFeaturedAct({
    personId:option.personId,contacts:featuredActQuote(option.exposure).contacts
-  },promotion.reach,option.performer).receipt)
+  },promotion.reach,option.performer,option.repeats).receipt)
    .filter(option=>option.net>0&&option.cost<=room)
    .sort((a,b)=>b.net-a.net||a.personId.localeCompare(b.personId))[0];
   return best?[{promotion_id:promotion.promotion_id,person_id:best.personId,contacts:best.contacts}]:[];

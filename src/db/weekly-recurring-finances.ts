@@ -6,7 +6,7 @@
 import type {SqlRows} from "./world-operations.js";
 import {merchandiseSale,type MerchandisePerformer} from "../domain/merchandise.js";
 import {deliverFeaturedAct} from "../domain/featured-act.js";
-import {featuredActEligibility,featuredPerformerSql} from "./featured-acts.js";
+import {featuredActEligibility,featuredPerformerSql,recentFeaturedRepeatsSql} from "./featured-acts.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 import {crowdFollowingSql} from "./crowd-following.js";
 export async function settleRecurringWorldFinances(
@@ -18,7 +18,7 @@ export async function settleRecurringWorldFinances(
       // Original PPW charges wages even if limited dates are exhausted.
       // One grouped debit and ledger insert, regardless of roster size.
       const reach=await tx.query<{promotion_id:string;media_reach:number;exposure:number;performers:MerchandisePerformer[];
-       planned_person:string|null;contacts:number|null;featured:MerchandisePerformer|null}>(`
+       planned_person:string|null;contacts:number|null;featured:MerchandisePerformer|null;featured_repeats:number|null}>(`
         WITH payroll AS (
           SELECT c.promotion_id,sum(c.weekly_guarantee)::bigint AS amount
           FROM ppw_contracts c JOIN ppw_promotions active_p
@@ -53,6 +53,8 @@ export async function settleRecurringWorldFinances(
         SELECT p.promotion_id,p.media_reach,coalesce(reached.exposure,0) AS exposure,
          coalesce(sellers.performers,'[]'::jsonb) AS performers,
          requested.person_id AS planned_person,requested.contacts,
+         CASE WHEN requested.person_id IS NOT NULL THEN
+          ${recentFeaturedRepeatsSql("p.world_id","p.promotion_id","requested.person_id","$4")} END AS featured_repeats,
          CASE WHEN talent.person_id IS NOT NULL THEN ${featuredPerformerSql("talent","featured_fan","$4")} END AS featured
         FROM ppw_promotions p
         LEFT JOIN reached ON reached.promotion_id=p.promotion_id
@@ -93,7 +95,7 @@ export async function settleRecurringWorldFinances(
        const sale=merchandiseSale(company.exposure,company.media_reach,company.performers,"REMOTE");
        const featured=company.planned_person&&company.contacts?
         deliverFeaturedAct({personId:company.planned_person,contacts:company.contacts},
-         company.media_reach,company.featured):null;
+         company.media_reach,company.featured,company.featured_repeats??0):null;
        const sellers=new Map(sale.sellers.map(seller=>[seller.personId,seller.amount]));
        for(const seller of featured?.sale.sellers??[])
         sellers.set(seller.personId,(sellers.get(seller.personId)??0)+seller.amount);

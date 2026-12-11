@@ -1,3 +1,4 @@
+import {suggestedContractRole} from "../domain/contract-roles.js";
 import {createHash} from "node:crypto";
 import {canAcceptTerms,marketWeeklyValue,maxPurchasedDates,minimumExclusiveWeeklyGuarantee,
  offerUtility,OUTSIDE_APPROACH_WEEKS,type ExistingCommitment,type OfferTerms,type PersonEconomics} from "../domain/contract-economics.js";
@@ -11,7 +12,7 @@ import {weekDateRangeSql} from "./week-date-sql.js";
 interface Club extends Record<string,unknown> {
  promotion_id:string;tier:PromotionTier;reach:number;cash:number;weekly_room:number;
  acceptance_threshold:number;
- size:number;women:number;top:number;risk:number;craft:number;stars:number;
+ cadence:number;upcoming_capacity:number;size:number;women:number;top:number;risk:number;craft:number;stars:number;
  pending:number;reserved:number;reserved_bonus:number;
 }
 interface Candidate extends Record<string,unknown> {
@@ -48,6 +49,10 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
      greatest(1,c.expires_week_index-$2+1)) FILTER(WHERE $2 BETWEEN c.start_week_index AND c.expires_week_index),
      sum(c.weekly_guarantee+c.appearance_fee::numeric*coalesce(c.remaining_dates,0)/
       greatest(1,c.expires_week_index-$2+1)) FILTER(WHERE $2+4 BETWEEN c.start_week_index AND c.expires_week_index)) AS cost,
+    sum(CASE WHEN NOT p.manager_only AND c.expires_week_index>=$2+4 THEN
+     CASE WHEN c.family='EXCLUSIVE' THEN 1.0
+      ELSE least(1.3,coalesce(c.remaining_dates,0)::numeric/greatest(1,c.expires_week_index-$2+1))
+     END ELSE 0 END) AS upcoming_capacity,
     count(DISTINCT c.person_id) FILTER(WHERE c.expires_week_index>=$2+4 AND NOT p.manager_only AND
      (c.family='EXCLUSIVE' OR c.remaining_dates>0))::integer AS size,
     count(DISTINCT c.person_id) FILTER(WHERE c.expires_week_index>=$2+4 AND p.booking_division='WOMEN' AND
@@ -75,6 +80,7 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
    (p.weekly_media_income+p.weekly_sponsor_income-p.weekly_fixed_overhead-
     coalesce(s.cost,0)-coalesce(r.cost,0)+coalesce(venues.contribution*
      CASE WHEN venues.contribution>0 THEN .55 ELSE .8 END,0))::float8 AS weekly_room,
+   coalesce(p.event_cadence_weeks,2) AS cadence,coalesce(r.upcoming_capacity,0)::float8 AS upcoming_capacity,
    coalesce(r.size,0) AS size,coalesce(r.women,0) AS women,coalesce(r.top,0) AS top,
    coalesce(pending.total,0) AS pending,coalesce(pending.reserved,0)::float8 AS reserved,
    coalesce(pending.bonus,0)::float8 AS reserved_bonus,
@@ -112,8 +118,9 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
   FROM jsonb_to_recordset($2::jsonb) r(offer_id text,terms jsonb)
   WHERE o.world_id=$1 AND o.offer_id=r.offer_id
  `,[worldId,JSON.stringify(revisions)]);
- const ready=eligible.filter(p=>p.pending===0);
- if(week%newBidInterval!==0||!ready.length)return 0;
+ const understaffed=(club:Club)=>club.upcoming_capacity<(club.tier==="LOCAL"?6:club.tier==="INDEPENDENT"?10:15)/Math.max(1,club.cadence);
+ const ready=eligible.filter(p=>p.pending===0&&(week%newBidInterval===0||understaffed(p)));
+ if(!ready.length)return 0;
  const candidates=await tx.query<Candidate>(`
   WITH pool AS (
    SELECT p.*,
@@ -146,6 +153,9 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
    (SELECT person_id FROM pool WHERE is_free_agent AND booking_division='WOMEN'
     ORDER BY in_ring_quality*.35+match_craft*.35+presentation*.2+
      CASE WHEN career_stage='PROSPECT' THEN 12 ELSE 0 END DESC,person_id LIMIT 32)
+   UNION
+   (SELECT person_id FROM pool WHERE is_free_agent AND match_craft>=48
+    ORDER BY least(popularity,recognition),match_craft DESC,person_id LIMIT 32)
   ), shortlist AS (
    SELECT p.* FROM pool p JOIN shortlist_ids s USING(person_id)
   )
@@ -190,15 +200,17 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
    // Do not waste a market bid slot on an already-signed wrestler whose deal
    // is not nearing expiry or already has an arranged renewal.
    if(incumbent&&(incumbent.hasRenewal||incumbent.expiresWeekIndex>week+incumbentRenewalWindow))return [];
+   const short=understaffed(club);
    const need=strategicRosterNeed(legacy,roster);
-   if(need<0&&!incumbent)return [];
+   if(need<0&&!incumbent&&!short)return [];
    if(candidate.commitments.some(term=>term.family==="EXCLUSIVE")&&
     p.popularity<poachPopularity[club.tier]&&!incumbent)return [];
    try{
-    if(marketWeeklyValue(p)*.38>weeklyBudgetCap)return [];
+    if(marketWeeklyValue(p)*(short?.24:.38)>weeklyBudgetCap)return [];
    }catch{return [];}
    const freeAgentBonus=candidate.commitments.length===0?4:0;
-   return [{candidate,score:strategicTalentFit(legacy,identity)+Math.max(0,need)+(incumbent?8:freeAgentBonus)+
+   const depthFit=short&&p.careerStage!=="SPECIAL_ATTRACTION"?Math.max(0,70-p.popularity)*.30:0;
+   return [{candidate,score:strategicTalentFit(legacy,identity)+Math.max(0,need)+(incumbent?8:freeAgentBonus)+depthFit+
     (p.merchandiseLeverage??0)*5,incumbent}];
   }).sort((a,b)=>b.score-a.score||a.candidate.person_id.localeCompare(b.candidate.person_id));
   function packageFor(candidate:Candidate,incumbent:Candidate["commitments"][number]|undefined,bundleId:string|null){
@@ -206,8 +218,8 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
     const p=candidate.profile,price=marketWeeklyValue(p);
     const expiring=candidate.commitments.reduce((end,c)=>Math.max(end,c.expiresWeekIndex),week);
     const start=incumbent?incumbent.expiresWeekIndex+1:Math.max(week+1,expiring+1);
-    const role=p.popularity>=84?"MAIN_EVENT":p.popularity>=70?"UPPER_CARD":
-     p.careerStage==="PROSPECT"?"DEVELOPMENTAL":"FEATURED";
+    const draw=p.popularity*.6+p.recognition*.4;
+    const role=suggestedContractRole({draw,craft:p.matchCraft,stage:p.careerStage});
     const external=candidate.commitments.length>0&&!incumbent;
     const exclusive:OfferTerms={family:"EXCLUSIVE",roleExpectation:role,
      creativeControl:external&&p.priorities.role>=24&&p.popularity>=78?"CONSULTATION":"NONE",
@@ -221,10 +233,12 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
     const limitedStart=incumbent?start:candidate.commitments.filter(c=>c.family==="EXCLUSIVE")
      .reduce((available,c)=>Math.max(available,c.expiresWeekIndex+1),week+1);
     const maxDates=maxPurchasedDates(p,limitedStart,26,candidate.commitments,week);
-    const dates=Math.min(12,maxDates);
+    const dates=Math.min(role==="SPECIAL_ATTRACTION"?5:understaffed(club)?
+     Math.ceil(26/Math.max(1,club.cadence)*.78):12,maxDates);
+    const rate=role==="ENHANCEMENT_TALENT"?.77:role==="DEVELOPMENTAL"?.85:1;
     const limited:OfferTerms={...exclusive,family:"LIMITED_NON_EXCLUSIVE",startWeekIndex:limitedStart,dateEntitlement:dates,
-     weeklyGuarantee:Math.round(price*.28),appearanceFee:Math.round(price*.94)};
-    const limitedCompetitive:OfferTerms={...limited,dateEntitlement:Math.min(10,maxDates),
+     weeklyGuarantee:Math.round(price*.28*rate),appearanceFee:Math.round(price*.94*rate)};
+    const limitedCompetitive:OfferTerms={...limited,dateEntitlement:Math.min(dates,maxDates),
      weeklyGuarantee:Math.round(price*.36),appearanceFee:Math.round(price*1.12),
      signingBonus:external?Math.round(price):0};
     const id="ai-market:"+createHash("sha256").update(JSON.stringify(
@@ -232,9 +246,12 @@ export async function queueAiMarketBids(tx:SqlRows,worldId:string,index:number,s
     const offerExclusive=!bundleId&&club.tier!=="LOCAL"&&
      p.popularity>=Math.max(68,poachPopularity[club.tier])&&
      (Boolean(incumbent)||start<=week+OUTSIDE_APPROACH_WEEKS+1);
-    const packages=offerExclusive
-     ?[exclusive,exclusiveCompetitive,limited,limitedCompetitive]
-     :[limited,limitedCompetitive];
+    const oneOff:OfferTerms={...limited,family:"ONE_OFF",termWeeks:1,dateEntitlement:1,
+     roleExpectation:suggestedContractRole({draw,craft:p.matchCraft,stage:p.careerStage,oneOff:true}),
+     creativeControl:"NONE",weeklyGuarantee:0,appearanceFee:Math.round(price*.83),signingBonus:0};
+    const packages=offerExclusive?[exclusive,exclusiveCompetitive,limited,limitedCompetitive]:
+     !incumbent&&!bundleId&&(role==="SPECIAL_ATTRACTION"||role==="ENHANCEMENT_TALENT")?
+      [limited,oneOff,limitedCompetitive]:[limited,limitedCompetitive];
     const terms=packages.find(t=>t.dateEntitlement>0&&affordable(club,t)&&
      !canAcceptTerms(p,t,candidate.commitments,week)&&offerUtility(p,t,{
       tier:club.tier,mediaReach:club.reach,trust:50,hasPriorRelationship:!!incumbent,seed,offerId:id,

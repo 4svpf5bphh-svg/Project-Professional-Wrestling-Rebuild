@@ -919,3 +919,7 @@ Prior refinement 65535847e32d5839adf95d489e7ce16c2b5a61e2. Preserve factual boun
 ## MPR8 touring and show production
 
 Four-week certified visit pressure, standard-compatible per-event production and road reception use the existing attendance and finance paths. The Business workspace targeted query-budget test passed with the same normal read path. [Factors, disposable test evidence and remaining verification](../mpr8/EVIDENCE.md#phase-a-touring-and-show-production).
+
+## MPR8 contract and locker-room workload
+
+The 643-person test completed with 5 queries and 352,217 encoded result bytes. The weekly morale reader projected the short usage window with a compact contract tuple to recover the existing 400 kB ceiling. The dossier kept seven queries. [Parameter, migration and isolation evidence](../mpr8/EVIDENCE.md#contract-roles-ratings-war-and-locker-room).

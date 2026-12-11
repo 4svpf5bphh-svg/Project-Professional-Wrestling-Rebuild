@@ -22,7 +22,7 @@ export type CommandResult<T> =
 // certified settlement while the outgoing week's articles are being prepared.
 // Each command still verifies controller, current/future scope and revision.
 const updatingDraftCommands=new Set([
- "PLAN_SHOW_WEEK","SAVE_CREATIVE_OUTLINE","SAVE_SHOW_CARD_MATCHES",
+ "PLAN_SHOW_WEEK","CHANGE_RATINGS_CHALLENGE","SAVE_CREATIVE_OUTLINE","SAVE_SHOW_CARD_MATCHES",
  "REQUEST_MATCH_CREATIVE_CONSENT",
  "MARK_PREPARED_SHOW_READY","CHOOSE_SHOW_MARKET_AND_TICKETS",
  "SUBMIT_CONTRACT_OFFER","WITHDRAW_CONTRACT_OFFER","REQUEST_ADDITIONAL_DATES",
