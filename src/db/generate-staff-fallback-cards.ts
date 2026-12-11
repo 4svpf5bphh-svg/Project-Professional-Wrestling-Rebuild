@@ -1,5 +1,5 @@
-import {previewEventFinances} from "../domain/event-financial-preview.js";
-import {originalAiTicketStrategy,localShowPressure,type EventType,type LocalAudience,type LocalShowVisit,type ShowMarket}
+import {preferredAiTouringVenues} from "../domain/ai-touring.js";
+import {type EventType,type LocalAudience,type LocalShowVisit,type ShowMarket}
  from "../domain/legacy-show-economics.js";
 import {localShowHistorySql} from "./local-show-history-sql.js";
 import {showProgramme} from "../domain/show-delivery.js";
@@ -40,6 +40,8 @@ type Delegated={
   financial_caution:number|null;appearance_room:number|null;prefer_home:boolean|null;
   home_market_id:string|null;prestige:number|null;fan_reputation:number|null;
   cash:number;commercial_support:number;home_under_pressure:boolean;public_tv_pressure_slots:number[];
+  ai_risk_tolerance:number|null;ai_match_quality_preference:number|null;ai_star_preference:number|null;
+  fixed_overhead:number;weekly_net:number|null;recent_travel:number;recent_road_loss:number;
   markets:Record<string,LocalAudience & ShowMarket>|null;
   recent_visits:LocalShowVisit[]|null;
   incident:AiCardInput["incident"];
@@ -50,7 +52,7 @@ type SignedCandidate={
   momentum:number|null;recognition:number|null;popularity:number|null;
   presentation:number|null;match_craft:number|null;
   remaining_dates:number|null;expires_week_index:number;appearance_fee:number;
-  person_status:string;career_stage:string|null;
+  person_status:string;career_stage:string|null;role_expectation:string;
   local_following:number;
   own_contract:boolean;screen_manager_id:string|null;managed_clients:number|null;
 };
@@ -125,6 +127,9 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           m.player_id AS current_controller,p.management_mode,a.status,
            p.name AS promotion_name,p.event_cadence_weeks AS cadence,p.tier,
            p.financial_distress,p.media_reach,p.home_market_id,p.ai_financial_caution AS financial_caution,
+           p.ai_risk_tolerance,p.ai_match_quality_preference,p.ai_star_preference,
+           coalesce(p.weekly_fixed_overhead,0)::float8 AS fixed_overhead,p.last_weekly_net::float8 AS weekly_net,
+           coalesce(recent.travel,0)::float8 AS recent_travel,coalesce(recent.road_loss,0)::float8 AS recent_road_loss,
            standing.prestige,standing.fan_reputation,
            ARRAY(SELECT DISTINCT slot.slot FROM public_tv_slots slot
             WHERE slot.promotion_id<>p.promotion_id) AS public_tv_pressure_slots,
@@ -159,12 +164,13 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
               greatest(0,(($2-1)*52+$3-5))/52+1,
               mod(greatest(0,(($2-1)*52+$3-5)),52)+1)
            ) AS home_under_pressure,
-           CASE WHEN recent.net_result IS NOT NULL THEN least(greatest(0,p.cash),greatest(0,
+           CASE WHEN recent.net_result IS NOT NULL AND (p.tier IN ('LOCAL','INDEPENDENT') OR
+            p.financial_distress IN ('DISTRESSED','CRISIS')) THEN least(greatest(0,p.cash),greatest(0,
             CASE WHEN p.financial_distress IN ('DISTRESSED','CRISIS') THEN recent.latest_margin
              ELSE coalesce(recent.home_margin,recent.average_margin) END))::float8
            WHEN p.financial_distress IN ('DISTRESSED','CRISIS') THEN 0::float8
            END AS appearance_room,
-           (p.financial_distress IN ('DISTRESSED','CRISIS') OR recent.net_result<0) AS prefer_home,
+           (p.financial_distress IN ('DISTRESSED','CRISIS') OR p.tier IN ('LOCAL','INDEPENDENT') AND recent.net_result<0) AS prefer_home,
            broadcaster.airing_day AS contracted_day,broadcaster.airing_hour AS contracted_hour,
            broadcaster.offer_code,coalesce(p.weekly_media_income,0)>0 AS legacy_tv,
            (${aiRegularOffWeekSql()}) AS premium_only_week
@@ -191,25 +197,26 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           -- next card's fee budget. Use a bounded run of actual regular shows,
           -- preferring home economics. Keep the latest result for venue policy
           -- and use the latest margin when the company is in financial trouble.
+          WITH receipts AS MATERIALIZED (
+           SELECT e.year,e.week,e.show_id,d.market_id,d.booking_class,e.gate_revenue,e.net_result,e.travel_cost,
+            e.gate_revenue-e.venue_cost-e.production_cost-e.travel_cost AS margin
+           FROM ppw_show_economics e
+           JOIN ppw_booking_drafts d ON d.world_id=e.world_id AND d.draft_id=e.show_id
+           WHERE a.status='AI_MANAGED' AND e.world_id=p.world_id AND e.promotion_id=p.promotion_id
+            AND (e.year,e.week)<($2,$3)
+            AND (e.year,e.week)>= (greatest(0,(($2-1)*52+$3-14))/52+1,mod(greatest(0,(($2-1)*52+$3-14)),52)+1)
+          )
           SELECT (array_agg(event.gate_revenue ORDER BY event.year DESC,event.week DESC,event.show_id DESC))[1] AS gate_revenue,
            (array_agg(event.net_result ORDER BY event.year DESC,event.week DESC,event.show_id DESC))[1] AS net_result,
            (array_agg(event.margin ORDER BY event.year DESC,event.week DESC,event.show_id DESC))[1] AS latest_margin,
            avg(event.margin) FILTER(WHERE event.market_id=p.home_market_id) AS home_margin,
-           avg(event.margin) AS average_margin
+           avg(event.margin) AS average_margin,
+           (SELECT sum(travel_cost) FROM receipts WHERE (year-1)*52+week-1>=($2-1)*52+$3-7) AS travel,
+           (SELECT sum(greatest(0,-net_result)) FROM receipts WHERE market_id<>p.home_market_id
+             AND (year-1)*52+week-1>=($2-1)*52+$3-7) AS road_loss
           FROM (
-           SELECT e.year,e.week,e.show_id,d.market_id,e.gate_revenue,e.net_result,
-            e.gate_revenue-e.venue_cost-e.production_cost-e.travel_cost AS margin
-           FROM ppw_show_economics e
-           JOIN ppw_booking_drafts d ON d.world_id=e.world_id AND d.draft_id=e.show_id
-            AND d.booking_class='REGULAR'
-           WHERE a.status='AI_MANAGED' AND (p.tier IN ('LOCAL','INDEPENDENT') OR
-              p.financial_distress IN ('DISTRESSED','CRISIS'))
-            AND e.world_id=p.world_id AND e.promotion_id=p.promotion_id
-            AND (e.year,e.week)<($2,$3)
-            AND (e.year,e.week)>=(
-             greatest(0,(($2-1)*52+$3-14))/52+1,
-             mod(greatest(0,(($2-1)*52+$3-14)),52)+1)
-           ORDER BY e.year DESC,e.week DESC,e.show_id DESC LIMIT 4
+           SELECT * FROM receipts WHERE booking_class='REGULAR'
+           ORDER BY year DESC,week DESC,show_id DESC LIMIT 4
           ) event
          ) recent ON true
          WHERE a.world_id=$1 AND a.year=$2 AND a.week=$3
@@ -251,7 +258,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
         `SELECT booking.promotion_id,c.person_id,c.contract_id,p.booking_division,
                 p.weekly_service_capacity,p.momentum,p.recognition,p.popularity,
                 p.presentation,COALESCE(p.wrestling_manager_skill,p.match_craft) AS match_craft,p.manager_only,c.remaining_dates,c.expires_week_index,
-                p.status AS person_status,p.career_stage,c.appearance_fee::float8,
+                p.status AS person_status,p.career_stage,c.role_expectation,c.appearance_fee::float8,
                 ${crowdFollowingSql("fan","$3")} AS local_following,c.promotion_id=booking.promotion_id AS own_contract,
                 pair.manager_id AS screen_manager_id,managers.clients AS managed_clients
            FROM ppw_promotions booking
@@ -316,7 +323,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            bookingDivision:c.booking_division,weeklyCapacity:c.weekly_service_capacity??7,
            momentum:c.momentum!,recognition:c.recognition!,popularity:c.popularity!,
            presentation:c.presentation!,matchCraft:c.match_craft!,careerStage:c.career_stage,localFollowing:c.local_following,
-           contractExpires:c.expires_week_index,remainingDates:c.remaining_dates,appearanceFee:c.appearance_fee,
+           contractExpires:c.expires_week_index,remainingDates:c.remaining_dates,appearanceFee:c.appearance_fee,roleExpectation:c.role_expectation,
            ownContract:c.own_contract,screenManagerId:c.screen_manager_id,managedClients:c.managed_clients??0});
           aiRoster.set(c.promotion_id,ranked);
         }
@@ -328,46 +335,15 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       if(venueRows.length>256)throw new Error("Venue catalogue limit exceeded");
       const preferredVenues=(company:Delegated,roster:AiRosterCandidate[],eventType:EventType,premium=false)=>{
        if(!company.markets||company.media_reach===null||company.financial_caution===null)return undefined;
-       const visits=company.recent_visits??[];
-       const paidCast=[...new Map(roster.map(person=>[person.personId,person])).values()];
-       const participants=Math.min(paidCast.length,premium?16:company.tier==="LOCAL"?6:10);
-       const averageFees=paidCast.reduce((sum,person)=>sum+(person.appearanceFee??0),0)/Math.max(1,paidCast.length);
-       const ticketStrategy=originalAiTicketStrategy(company.tier,eventType,company.financial_caution);
-       const tourInterval=Math.round(3+company.financial_caution/25);
-       const routeOffset=[...company.promotion_id].reduce((sum,letter)=>sum+letter.charCodeAt(0),0);
-       const considerRoad=premium||(weekIndex+routeOffset)%tourInterval===0;
-       const ranked=venueRows.flatMap(venue=>{
-        const market=venue.market_id&&company.markets?.[venue.market_id];
-        if(!market||venue.hire_cost===null||venue.capacity===null)return [];
-        const away=venue.market_id!==company.home_market_id;
-        if(away&&(!considerRoad||company.prefer_home||company.home_under_pressure&&!premium||
-         company.financial_distress!=="HEALTHY"||market.awareness<22))return [];
-        const quote=previewEventFinances({tier:company.tier,marketId:venue.market_id!,
-         mediaReach:company.media_reach!,commercialSupport:company.commercial_support,
-         capacity:venue.capacity,weeklyHireCost:venue.hire_cost,market,local:market,
-         away,eventType,premium,ticketStrategy,
-         recentPremiumEvents:visits.filter(visit=>visit.premium).length,
-         localShowPressure:localShowPressure(visits,venue.market_id!,weekIndex),
-        },{people:paidCast.slice(0,100),participants,appearanceFees:Math.round(averageFees*participants),gateDemandFactor:.96});
-        return [{venue,away,quote,market}];
-       });
-       const home=ranked.filter(x=>!x.away).sort((a,b)=>b.quote.net-a.quote.net)[0];
-       // A road date may trade part of the local profit for an earned market.
-       // Only use reserve to forgo margin. The conservative forecast must
-       // still cover the trip, including the estimated cast and venue.
-       const homeMargin=Math.max(0,home?.quote.net??0);
-       const room=Math.min(Math.max(0,company.cash)*.075,
-        homeMargin*(premium?.93:.80),Math.max(2500,company.commercial_support+(home?.quote.gate??0)*(premium?.75:.64)));
-       const away=ranked.filter(x=>x.away&&x.quote.net>=0&&x.quote.net>=homeMargin-room);
-       const growthValue=(x:typeof ranked[number])=>{
-        const existing=visits.some(visit=>visit.marketId===x.venue.market_id);
-        const headroom=1-(x.market.awareness+x.market.loyalty)/200;
-        return x.quote.net+room*headroom*(existing?.15:.42);
-       };
-       const route=away.sort((a,b)=>growthValue(b)-growthValue(a)||
-        a.venue.venue_id.localeCompare(b.venue.venue_id,"en"))[0]??home;
-       return route?ranked.filter(x=>route.venue.market_id===x.venue.market_id&&
-        (!route.away||x.quote.net>=0&&x.quote.net>=homeMargin-room)).map(x=>x.venue.venue_id):undefined;
+       return preferredAiTouringVenues({
+        id:company.promotion_id,tier:company.tier,home:company.home_market_id,reach:company.media_reach,
+        markets:company.markets,caution:company.financial_caution,ambition:company.ai_risk_tolerance??50,
+        cash:company.cash,overhead:company.fixed_overhead,support:company.commercial_support,
+        healthy:company.financial_distress==="HEALTHY",recentTravel:company.recent_travel,
+        recentRoadLoss:company.recent_road_loss,weeklyNet:company.weekly_net,
+        homeUnderPressure:company.home_under_pressure,
+       },venueRows,company.recent_visits??[],[...new Map(roster.map(person=>[person.personId,person])).values()],
+       eventType,premium,weekIndex);
       };
       const before=await inspectWeekConflicts(tx,input.worldId);
       const existing=new Map<string,ExistingShowBooking>();
@@ -385,14 +361,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
       }
       const booked=[...existing.values()];
       const aiNeeded=all.some(x=>x.status==="AI_MANAGED");
-      const profiles=aiNeeded?await tx.query<{
-        promotion_id:string;ai_risk_tolerance:number|null;
-        ai_match_quality_preference:number|null;ai_star_preference:number|null}>(`
-       SELECT promotion_id,ai_risk_tolerance,ai_match_quality_preference,
-        ai_star_preference FROM ppw_promotions
-       WHERE world_id=$1 AND promotion_id=ANY($2::text[]) ORDER BY promotion_id`,
-       [input.worldId,all.filter(x=>x.status==="AI_MANAGED").map(x=>x.promotion_id)]):[];
-      const profilesByPromotion=new Map(profiles.map(x=>[x.promotion_id,x]));
+      const profilesByPromotion=new Map(all.filter(x=>x.status==="AI_MANAGED").map(x=>[x.promotion_id,x]));
       const context=aiNeeded?await readWorldAiBookingContext(tx,input.worldId,
         all.filter(x=>x.status==="AI_MANAGED").map(x=>x.promotion_id),weekIndex):null;
       const generated:Generated[]=[];

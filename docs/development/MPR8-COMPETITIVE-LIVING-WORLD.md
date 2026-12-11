@@ -31,5 +31,14 @@ Deliver one integrated, playable milestone in coherent tested checkpoints A–E.
 - [x] The same signed launch fixture on both runtimes performed eight featured-act edit statements with 387 encoded SQL bytes and three changed rows. The four-read Business projection and original player boundaries are exercised through real signed sessions.
 - [x] Aligned the signed Industry touring fixture with the certified home route and zero road cost. Existing assertions for the exact human contract award, sealed offers, three TV companies and two simultaneous rivals remain in place.
 - [ ] Confirm hosted `Verify rebuild` on the latest branch SHA. Keep physical iPhone timing, independent Colab verification and billed Neon observation in the owner's separate review.
+## Final owner refinement
+
+- [x] Use the owner's independently reproduced evidence to replace the fixed touring awareness gate with a bounded development decision. Account for certified road expense, cash, downside and the home alternative.
+- [x] Consider future signed role coverage in the sealed market. Support lower-card work, enhancement, prospects and attractions through bookable windows and familiar affordable renewals.
+- [x] Batch generated show preparation and fold AI profile reads into the existing continuity projection. Preserve normal Business and player-side authority.
+- [ ] Complete approved signed screen acceptance, including touch and accessible reordering, the Dossier, the Backstage artwork and protected MPR7 Business screens.
+- [ ] Record the final three-seed matched matrix, compare local SQL with the released and accepted archives, and verify the exact final hosted HEAD.
+
 ## Cross-account checkpoint discipline
+
 At every coherent tested slice update CURRENT, this checklist and DEVELOPMENT-LOG, calibration evidence and exact next action. Push and verify remote SHA, record tests, migration status, files, decisions/limitations, remaining tasks; do not claim unchecked items completed. Fetch branch and latest docs on resume; one writer at a time. Continue through routine failures; use targeted reproduction and concise logs. Do not pause at every phase or CI check unless usage exhausted or true blocker. No parallel speculative rewrite. Draft PR remains review-only; production release/reset/cron require separate explicit owner decisions. 

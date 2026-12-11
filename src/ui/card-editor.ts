@@ -1924,7 +1924,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(event.key==="ArrowDown"&&down){event.preventDefault();move(down);}
    };
    let dragPointer:number|null=null,dragStartY=0,dragging=false,dropId=slotId;
-   let pointerX=0,pointerY=0,edgeSpeed=0,edgeFrame=0;
+   let pointerY=0,edgeSpeed=0,edgeFrame=0;
    const chooseTarget=()=>{
     // Coordinate hit testing remains reliable during pointer capture, even
     // when an iPhone browser has lifted the dragged grip above other elements.
@@ -1945,7 +1945,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    // It works on long iPhone cards without scrolling or mutating saved World data.
    const edgeStep=()=>{
     edgeFrame=0;
-    if(!dragging||dragPointer===null||edgeSpeed===0)return;
+    if(!dragging||dragPointer===null||edgeSpeed===0||!grip.isConnected)return;
     window.scrollBy(0,edgeSpeed);chooseTarget();
     edgeFrame=window.requestAnimationFrame(edgeStep);
    };
@@ -1957,24 +1957,22 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     document.removeEventListener("pointermove",dragMove);
     document.removeEventListener("pointerup",dragFinish);
     document.removeEventListener("pointercancel",clearDrag);
-    if(dragPointer!==null&&grip.hasPointerCapture(dragPointer))
-     grip.releasePointerCapture(dragPointer);
+    const pointer=dragPointer;
     dragPointer=null;dragging=false;
+    if(pointer!==null&&grip.hasPointerCapture(pointer))grip.releasePointerCapture(pointer);
    };
    grip.onpointerdown=event=>{
     if(!mutable()||event.button!==0||dragPointer!==null)return;
-    grip.dataset.ppwDown=String(event.pointerId);
     event.preventDefault();dragPointer=event.pointerId;dragStartY=event.clientY;
-    dropId=slotId;pointerX=event.clientX;pointerY=event.clientY;
+    dropId=slotId;pointerY=event.clientY;
     grip.setPointerCapture(event.pointerId);
     document.addEventListener("pointermove",dragMove);
     document.addEventListener("pointerup",dragFinish);
     document.addEventListener("pointercancel",clearDrag);
    };
    const dragMove=(event:PointerEvent)=>{
-    grip.dataset.ppwMove=String(event.pointerId)+":"+event.clientY;
     if(dragPointer!==event.pointerId)return;
-    pointerX=event.clientX;pointerY=event.clientY;
+    pointerY=event.clientY;
     if(!dragging&&Math.abs(event.clientY-dragStartY)<9)return;
     dragging=true;grip.classList.add("ppw-card-grip-active");
     chooseTarget();
@@ -1992,9 +1990,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(!wasDragging||target===slotId||!mutable())return;
     move(dropLinkedRunningOrder(order,slotId,target,linked));
    };
-   grip.onpointermove=dragMove;
-   grip.onpointerup=dragFinish;
-   grip.onpointercancel=clearDrag;
+   grip.onlostpointercapture=event=>{if(event.pointerId===dragPointer)clearDrag();};
    arrows.append(grip,earlier,later);
    if(segment?.kind==="POST_MATCH_ASSAULT"&&segment.sourceMatchSlotId&&
     order[i-1]===segment.sourceMatchSlotId)

@@ -318,6 +318,12 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     if(action)row.append(action);
     context.append(row);return row;
    };
+   if(view.motivation){
+    const drive=fact("Current drive",view.motivation.title,view.motivation.reason);
+    drive.classList.add("ppw-profile-current-drive");
+    drive.setAttribute("aria-label","Current wrestler motivation");
+    drive.dataset.motivation=view.motivation.kind;
+   }
    for(const story of view.activeProgrammes??[]){
     const label=story.format==="RIVALRY"?"Rivalry":wrestlerLabel(story.format)+" programme";
     const headline=story.opposition.length?
@@ -334,12 +340,6 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
      (achievement.title?" · "+achievement.showName:"")+
      (achievement.stars===null?"":" · "+achievement.stars.toFixed(2)+"★");
     fact("Recent certified result",outcome,detail);
-   }
-   if(view.motivation){
-    const drive=fact("Current drive",view.motivation.title,view.motivation.reason);
-    drive.classList.add("ppw-profile-current-drive");
-    drive.setAttribute("aria-label","Current wrestler motivation");
-    drive.dataset.motivation=view.motivation.kind;
    }
    sections("OVERVIEW",context);
   }
@@ -379,7 +379,18 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    gauge.style.setProperty("--overness",Math.max(0,Math.min(100,view.overness))+"%");
    gauge.append(el("strong","",fmt(view.overness)),el("small","","Overness"));
    const detail=el("div","ppw-pulse-audience-copy");
-   for(const [label,value] of [["Popularity",view.popularity],["Recognition",view.recognition],["Momentum",view.momentum]] as const){const line=el("div","ppw-v22-dossier-stat");line.append(el("span","",label),el("strong","",fmt(value)+(label!=="Momentum"&&value!=null?"/100":"")));if(label!=="Momentum"&&value!=null){const track=el("span","ppw-v22-dossier-meter");const fill=el("i");fill.style.width=Math.max(0,Math.min(100,value))+"%";track.append(fill);line.append(track);}detail.append(line);}
+   for(const [label,value] of [["Popularity",view.popularity],["Recognition",view.recognition],["Momentum",view.momentum]] as const){
+    const line=el("div","ppw-v22-dossier-stat");
+    line.append(el("span","",label),el("strong","",fmt(value)+(label!=="Momentum"&&value!=null?"/100":"")));
+    if(value!=null){
+     const track=el("span","ppw-v22-dossier-meter");
+     const fill=el("i");
+     fill.style.width=Math.max(0,Math.min(100,value))+"%";
+     track.setAttribute("aria-hidden","true");
+     track.append(fill);line.append(track);
+    }
+    detail.append(line);
+   }
    detail.append(el("small","",report));
    panel.append(gauge,detail);audience.append(panel);
    const {matches=0,segments=0}=view.crowdFollowing??{};

@@ -38,6 +38,25 @@ export async function captureMpr8Year(pool:TransactionPool,worldId:string,year:n
     FROM recent d JOIN ppw_completed_show_matches m ON m.world_id=$1 AND m.show_id=d.draft_id
     JOIN ppw_card_slots s ON (s.world_id,s.draft_id,s.slot_id)=(m.world_id,m.show_id,m.match_id)
     JOIN ppw_completed_match_report_facts f ON (f.world_id,f.show_id,f.match_id)=(m.world_id,m.show_id,m.match_id)
+   ), role_usage AS (
+    SELECT s.promotion_id,c.role_expectation AS role,count(*)::int AS appearances,
+     count(*) FILTER (WHERE s.actual_minutes>=6 AND s.execution_quality>=58 AND s.crowd_response>=64)::int AS substantive,
+     count(*) FILTER (WHERE s.billing=1)::int AS headline_appearances,
+     count(DISTINCT actor->>'personId')::int AS wrestlers
+    FROM completed_slots s CROSS JOIN LATERAL jsonb_array_elements(s.participants) actor
+    JOIN ppw_contracts c ON c.world_id=$1 AND c.contract_id=actor->>'contractId'
+     AND c.promotion_id=s.promotion_id GROUP BY 1,2
+   ), offers AS (
+    SELECT promotion_id,terms->>'roleExpectation' AS role,terms->>'family' AS family,
+     count(*)::int AS offered,count(*) FILTER(WHERE status='ACCEPTED')::int AS accepted,
+     count(*) FILTER(WHERE source_contract_id IS NOT NULL)::int AS for_incumbents
+    FROM ppw_contract_offers WHERE world_id=$1 AND ai_bid
+     AND submitted_week_index BETWEEN ($2-1)*52 AND $2*52-1 GROUP BY 1,2,3
+   ), market_growth AS (
+    SELECT m.promotion_id,m.market_id,m.awareness,m.live_strength,m.loyalty,m.market_id=p.home_market_id AS home,
+     (SELECT count(*)::int FROM recent r WHERE r.promotion_id=m.promotion_id AND r.market_id=m.market_id) AS served
+    FROM ppw_promotion_market_states m JOIN ppw_promotions p USING(world_id,promotion_id)
+    WHERE m.world_id=$1
    ), contribution AS (
     SELECT s.promotion_id,actor->>'personId' AS person,
      count(*) FILTER (WHERE s.actual_minutes>=6 AND s.execution_quality>=58 AND s.crowd_response>=64)::integer AS substantive,
@@ -54,6 +73,12 @@ export async function captureMpr8Year(pool:TransactionPool,worldId:string,year:n
      WHERE contract_mix.promotion_id=p.promotion_id) AS roles,
     (SELECT jsonb_agg(to_jsonb(level) - 'promotion_id' ORDER BY level.production_level) FROM production level
      WHERE level.promotion_id=p.promotion_id) AS production,
+    (SELECT jsonb_agg(to_jsonb(usage) - 'promotion_id' ORDER BY usage.role) FROM role_usage usage
+     WHERE usage.promotion_id=p.promotion_id) AS role_usage,
+    (SELECT jsonb_agg(to_jsonb(o) - 'promotion_id' ORDER BY o.role,o.family) FROM offers o
+     WHERE o.promotion_id=p.promotion_id) AS ai_offers,
+    (SELECT jsonb_agg(to_jsonb(m) - 'promotion_id' ORDER BY m.market_id) FROM market_growth m
+     WHERE m.promotion_id=p.promotion_id) AS markets,
     (SELECT jsonb_build_object('wrestlers',count(*),'substantive',sum(substantive),'headliners',count(*) FILTER(WHERE headlines>=2))
      FROM contribution cast_member WHERE cast_member.promotion_id=p.promotion_id) AS contribution
    FROM ppw_promotions p WHERE p.world_id=$1 ORDER BY p.promotion_id`,[worldId,year]);

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import type {OriginalGenesisSource} from "../src/domain/original-genesis-projection.js";
-import {randomUUID} from "node:crypto";
+import {createHash,randomUUID} from "node:crypto";
 import {postgresPool} from "../src/db/postgres.js";
 import {type TransactionPool,withWorldTransaction} from "../src/db/transaction.js";
 import {importOriginalGenesis} from "../src/db/import-original-genesis.js";
@@ -67,7 +67,10 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
  const recordOverness=process.env.PPW_BALANCE_OVERNESS==="1"?
   createCertifiedOvernessRecorder(db.pool,world):undefined;
  let ownsWorld=false;
- const activeMeter:{session?:MeasuredQuerySession;writes:number}={writes:0};
+ const profileQueries=process.env.PPW_BALANCE_SQL_PROFILE==="1";
+ const activeMeter:{session?:MeasuredQuerySession;writes:number;profile:Map<string,{
+  count:number;milliseconds:number;statement:string;
+ }>}= {writes:0,profile:new Map()};
  const pool:TransactionPool={async connect(){
   const connection=await db.pool.connect();
   return {
@@ -76,7 +79,16 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
     const meter=activeMeter.session;
     if(!meter)return connection.query(sql,params);
     if(/\b(?:INSERT INTO|UPDATE|DELETE FROM)\s+ppw_\w+\b/i.test(sql))activeMeter.writes++;
-    return meter.execute(()=>connection.query(sql,params));
+    if(!profileQueries)return meter.execute(()=>connection.query(sql,params));
+    const source=sql.trim().replace(/\s+/g," ");
+    const key=createHash("sha256").update(source).digest("hex").slice(0,16);
+    const sample=activeMeter.profile.get(key)??{count:0,milliseconds:0,statement:source.slice(0,140)};
+    activeMeter.profile.set(key,sample);
+    const started=performance.now();
+    return meter.execute(()=>connection.query(sql,params)).finally(()=>{
+     sample.count++;
+     sample.milliseconds+=performance.now()-started;
+    });
    },
   };
  }};
@@ -226,6 +238,11 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
    if(activeMeter.session){
     console.log("Balance SQL",JSON.stringify({seed,week,...activeMeter.session.sample(),
      writeStatements:activeMeter.writes}));
+    if(profileQueries){
+     const statements=[...activeMeter.profile].map(([key,sample])=>({key,...sample,milliseconds:Math.round(sample.milliseconds*10)/10}));
+     console.log("Balance SQL profile",JSON.stringify({seed,week,statements}));
+     activeMeter.profile.clear();
+    }
     delete activeMeter.session;
    }
    if(seed!==null&&week%13===0)console.log("Balance snapshot",JSON.stringify(
@@ -338,6 +355,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
   }
   if(mpr7){
    assert.equal(blockedFetch.mock.callCount(),0,"No provider requests during commercial replay");
+   if(profileQueries&&weeks===13)console.log("MPR8 short probe",JSON.stringify(await captureMpr8Year(db.pool,world,1)));
    console.log("MPR7 booking",JSON.stringify(await captureMpr6BookingEvidence(db.pool,world,true)));
    const final=await mutations();
    console.log("MPR7 workload",JSON.stringify({seed,weeks,providerRequests:blockedFetch.mock.callCount(),

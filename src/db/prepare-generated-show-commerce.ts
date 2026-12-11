@@ -4,7 +4,7 @@
  */
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
-import {snapshotPreparedShowDemand} from "./prepared-show-demand.js";
+import {snapshotPreparedShowDemands} from "./prepared-show-demand.js";
 import {preparedDraftFingerprint} from "../domain/prepared-show.js";
 import {originalAiTicketStrategy,type EventType,type TicketStrategy,type ShowTier}
  from "../domain/legacy-show-economics.js";
@@ -118,15 +118,22 @@ export async function prepareGeneratedWorldShowCommerce(
     const key=draft.show_day+":"+draft.venue_id;
     occupied.set(key,(occupied.get(key)??0)+1);
    }
-   const updated:string[]=[];
+   const pending=submitted.filter(d=>d.booking_expected_demand===null||d.booking_ticket_yield===null);
+   if(!pending.length)throw new Error("No AI/staff shows needed commercial preparation");
+   type Slot={slot_id:string;position:number;kind:string;payload:unknown};
+   const slotsByDraft=new Map((await tx.query<{draft_id:string;slots:Slot[]}>(`
+    SELECT requested.draft_id,jsonb_agg(to_jsonb(slot) ORDER BY slot.position) AS slots
+    FROM unnest($2::text[]) requested(draft_id)
+    CROSS JOIN LATERAL (
+     SELECT slot_id,position,kind,payload FROM ppw_card_slots
+     WHERE world_id=$1 AND draft_id=requested.draft_id ORDER BY position LIMIT 101
+    ) slot GROUP BY requested.draft_id`,[input.worldId,pending.map(d=>d.draft_id)])).map(row=>[row.draft_id,row.slots]));
    const normalEventType:EventType=((year-1)*52+week)%majorInterval===0?"MAJOR":"REGULAR";
-   for(const d of submitted){
+   const plans=pending.map(d=>{
     // Premium shows carry their own calendar identity, regardless of the
     // old promotion-wide normal-show importance cadence.
     const eventType:EventType=d.booking_class==="PREMIUM"?
      "MAJOR":d.event_type??normalEventType;
-    const hasSnapshot=d.booking_expected_demand!==null&&d.booking_ticket_yield!==null;
-    if(hasSnapshot)continue;
     const ai=d.management_mode==="AI"&&d.controller_player_id===null;
     const staff=d.booking_origin==="STAFF_FALLBACK"&&
       d.controller_player_id!==null&&d.authorised_staff;
@@ -142,21 +149,15 @@ export async function prepareGeneratedWorldShowCommerce(
      throw new Error("Original promotion commercial profile missing");
     const strategy=d.ticket_strategy??originalAiTicketStrategy(d.tier,eventType,
       d.ai_financial_caution);
-    const wrote=await tx.query<{draft_id:string}>(`
-     UPDATE ppw_booking_drafts SET market_id=$4,
-       event_type=$5,ticket_strategy=$6,event_importance=COALESCE(event_importance,$7),
-       revision=revision+1
-      WHERE world_id=$1 AND draft_id=$2 AND promotion_id=$3
-       AND status='SUBMITTED' AND booking_expected_demand IS NULL
-      RETURNING draft_id`,
-      [input.worldId,d.draft_id,d.promotion_id,d.venue_market_id,
-       eventType,strategy,eventType==="MAJOR"?85:58]);
-    if(wrote.length!==1)throw new Error("Generated show commercial plan changed");
-    const slots=await tx.query<{slot_id:string;position:number;kind:string;payload:unknown}>(`
-     SELECT slot_id,position,kind,payload FROM ppw_card_slots WHERE world_id=$1 AND draft_id=$2
-      ORDER BY position LIMIT 101`,[input.worldId,d.draft_id]);
-    const snapshot=await snapshotPreparedShowDemand(tx,input.worldId,
-      d.promotion_id,d.draft_id,slots,"SUBMITTED");
+    return {draft:d,ai,eventType,ticketStrategy:strategy,promotionId:d.promotion_id,showId:d.draft_id,
+     marketId:d.venue_market_id,slots:slotsByDraft.get(d.draft_id)??[]};
+   });
+   const snapshots=await snapshotPreparedShowDemands(tx,input.worldId,plans,"SUBMITTED");
+   const updates:{draft_id:string;promotion_id:string;market_id:string;event_type:EventType;
+    ticket_strategy:TicketStrategy;demand:number;ticket_yield:number;venue_id:string|null;
+    fingerprint:string;production_level:ProductionLevel|null}[]=[];
+   for(const {draft:d,ai,eventType,ticketStrategy,marketId,slots} of plans){
+    const snapshot=snapshots.get(d.draft_id)!;
     let productionChoice=d.production_level;
     // Travel, TV/PPV distribution and payroll are common to these venues.
     // Compare the lines that can move using the same frozen demand and budget.
@@ -222,22 +223,28 @@ export async function prepareGeneratedWorldShowCommerce(
     const fingerprint=preparedDraftFingerprint({
       worldId:input.worldId,promotionId:d.promotion_id,showId:d.draft_id,
       year,week,day:d.show_day,venueId,slots,commercial:snapshot});
-    const complete=await tx.query<{draft_id:string}>(`
-     UPDATE ppw_booking_drafts SET booking_expected_demand=$3,venue_id=$6,
-      booking_ticket_yield=$4,booking_snapshot_fingerprint=$5,production_level=$7,revision=revision+1
-     WHERE world_id=$1 AND draft_id=$2 AND status='SUBMITTED'
-     RETURNING draft_id`,[input.worldId,d.draft_id,
-       snapshot.expectedDemand,snapshot.ticketYield,fingerprint,venueId,productionChoice]);
-    if(complete.length!==1)throw new Error("Generated show forecast not saved");
-    updated.push(d.draft_id);
+    updates.push({draft_id:d.draft_id,promotion_id:d.promotion_id,market_id:marketId,event_type:eventType,
+     ticket_strategy:ticketStrategy,demand:snapshot.expectedDemand,ticket_yield:snapshot.ticketYield,
+     venue_id:venueId,fingerprint,production_level:productionChoice});
    }
-   if(!updated.length)throw new Error("No AI/staff shows needed commercial preparation");
+   const updated=await tx.query<{draft_id:string}>(`
+    UPDATE ppw_booking_drafts d SET market_id=f.market_id,event_type=f.event_type,ticket_strategy=f.ticket_strategy,
+     event_importance=coalesce(d.event_importance,CASE WHEN f.event_type='MAJOR' THEN 85 ELSE 58 END),
+     booking_expected_demand=f.demand,booking_ticket_yield=f.ticket_yield,venue_id=f.venue_id,
+     booking_snapshot_fingerprint=f.fingerprint,production_level=f.production_level,revision=d.revision+2
+    FROM jsonb_to_recordset($4::jsonb) f(draft_id text,promotion_id text,market_id text,event_type text,
+     ticket_strategy text,demand integer,ticket_yield numeric,venue_id text,fingerprint text,production_level text)
+    WHERE d.world_id=$1 AND d.year=$2 AND d.week=$3 AND d.draft_id=f.draft_id AND d.promotion_id=f.promotion_id
+     AND d.status='SUBMITTED' AND d.booking_expected_demand IS NULL
+    RETURNING d.draft_id`,[input.worldId,year,week,JSON.stringify(updates)]);
+   if(updated.length!==updates.length)throw new Error("Generated show commercial plan changed");
+   const updatedIds=updates.map(d=>d.draft_id);
    await tx.query(`
     INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
      VALUES($1,$2,$3,'GENERATED_SHOW_COMMERCIAL_PLANS',
       jsonb_build_object('count',$4::integer,'showIds',$5::text[]))`,
-    [input.worldId,year,week,updated.length,updated]);
-   return {year,week,preparedShows:updated};
+    [input.worldId,year,week,updatedIds.length,updatedIds]);
+   return {year,week,preparedShows:updatedIds};
   },
  });
 }

@@ -1,5 +1,9 @@
 # Current PPW development state — MPR8 commissioned
 
+## 2026-12-11 — Owner's MPR8 refinement checkpoint
+
+Resumed from verified `31d4858cc19a74cdb0e8d3ac713315a034d215d4`. The owner reproduced seed 7241 in Colab and identified the low-awareness touring gate, the concentration of recruitment offers in headline roles and the gap in late-lock SQL counts. The candidate budgets road development from protected cash, expected contribution and six weeks of certified road receipts. Recruitment considers dated role capacity, and AI cards and retention recognise supporting work. Show preparation now reads and saves one bounded batch. The Dossier and Booking Room refinements are under signed browser verification. The three-seed final matrix is running, with the released and accepted MPR8 archives as references. [Refinement evidence](mpr8/EVIDENCE.md#owner-acceptance-refinement)
+
 ## 2026-12-11 — Signed Industry acceptance fixture
 
 Continuing from verified remote `f8b1e4abff21f4aa2556c5b5d040abe0eb711de0`. That head cleared hosted Chromium and signed WebKit. Its signed Industry fixture still expected the former away route. The revised assertion checks the AI rival's own market, original TV day and zero certified travel cost, alongside the original contract award and simultaneous-TV assertions. This test-only checkpoint uses the preceding runtime and matched evidence. Local verification passed 1,531 unit tests, 317 PostgreSQL checks and both hosted-equivalent 52-week runs. The recovery probe passed with the streaming slot held by a rival. Match the latest branch SHA to the full hosted run for final acceptance. [Verification](mpr8/EVIDENCE.md)

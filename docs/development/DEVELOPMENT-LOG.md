@@ -1,3 +1,7 @@
+## 2026-12-11 — Owner's MPR8 refinement checkpoint
+
+Parent `31d4858cc19a74cdb0e8d3ac713315a034d215d4`. The owner confirmed the awareness lockout for five smaller promotions and a shortlist dominated by Main Event and Upper Card offers. The new touring decision considers venue, recoverable downside, protected cash and recent road expenditure. Sealed bids consider projected role capacity and reserve their existing payroll limits. Supporting cast rotation uses bounded certified exposure. Batching prepared-show quotes and writes removed redundant per-show SQL. Focused contract, preparation and card tests passed, and the expanded signed browser journey passed locally. [Detailed evidence](mpr8/EVIDENCE.md#owner-acceptance-refinement)
+
 ## 2026-12-11 — MPR8 signed Industry touring regression
 
 Parent `f8b1e4abff21f4aa2556c5b5d040abe0eb711de0`. Hosted Chromium and signed WebKit passed. The existing signed Industry fixture used `home` for a road market owned by the humans. Its genuine World Lock now certifies Friday TV in the AI rival's own market, `rival-home`, with no travel charge. The assertion covers the new routing and keeps the exact contract award, competing audiences and owner isolation. [Gate evidence](mpr8/EVIDENCE.md#signed-industry-regression)

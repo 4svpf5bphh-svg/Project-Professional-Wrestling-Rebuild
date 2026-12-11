@@ -3,6 +3,7 @@ import {mkdir} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {expect,test,type Page} from "@playwright/test";
 import {postgresPool} from "../../src/db/postgres.js";
+import {withWorldTransaction} from "../../src/db/transaction.js";
 import {bookingHistoryState} from "../../src/web/host-navigation.js";
 import {startMilestone8Host} from "../fixtures/milestone8-local-host.js";
 import {accessCode,disposableDatabaseUrl,managerId,promotionId,rivalManagerId,rivalPromotionId,seedMilestone8World}
@@ -15,6 +16,8 @@ test("signed managers accept a Ratings War challenge and keep booking skeletons 
  const world="mpr8-signed-"+randomUUID();
  const db=postgresPool(database);
  await seedMilestone8World(db.pool,world,{secondManager:true,commercial:true});
+ await withWorldTransaction(db.pool,tx=>tx.query(`UPDATE ppw_people SET overness=78
+  WHERE world_id=$1 AND person_id='samoa-joe'`,[world]));
  const host=await startMilestone8Host(resolve(process.env.PPW_M8_APP_ROOT??"."),database,world);
  const opponent=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844},hasTouch:true});
  const rival=await opponent.newPage();
@@ -72,6 +75,33 @@ test("signed managers accept a Ratings War challenge and keep booking skeletons 
    await expect(page.getByRole("button",{name:"Promises",exact:true})).toBeVisible();
    await expect(page.locator(".ppw-backstage-art-header")).toHaveCSS("background-image",/backstage\.[a-z0-9.-]*webp/i);
    await screenshot(page,"locker-room-"+width);
+   await page.goto(host.origin+"/#/home");
+   await expect(page.getByRole("region",{name:"Needs attention",exact:true})).toBeVisible();
+   await expect(page.getByRole("region",{name:"Opportunities",exact:true})).toBeVisible();
+   await screenshot(page,"home-priorities-"+width);
+   await page.goto(host.origin+"/#/roster");
+   await page.locator(".ppw-directory-list .ppw-wrestler-card").filter({hasText:"Samoa Joe"}).first().click();
+   const dossier=page.getByRole("dialog",{name:"Wrestler dossier"});
+   await expect(dossier.getByRole("heading",{name:"In the picture",exact:true})).toBeVisible();
+   await expect(dossier.getByRole("heading",{name:"Audience connection",exact:true})).toBeVisible();
+   await expect(dossier.getByText("Against Will Ospreay",{exact:true})).toBeVisible();
+   await expect(dossier.locator(".ppw-pulse-overness-gauge strong")).toHaveText("78");
+   await expect(dossier.locator(".ppw-v22-dossier-meter")).toHaveCount(3);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+   if(evidence)await dossier.screenshot({path:join(evidence,"wrestler-dossier-"+width+".png"),animations:"disabled"});
+   await page.goto(host.origin+"/#/market");
+   await expect(page.getByRole("heading",{name:"Talent Market",exact:true})).toBeVisible();
+   await page.getByRole("button",{name:"Refine filters",exact:true}).click();
+   await screenshot(page,"talent-market-"+width);
+   await page.goto(host.origin+"/#/industry");
+   await expect(page.getByRole("heading",{name:"Promotion landscape",exact:true})).toBeVisible();
+   await expect(page.getByRole("button",{name:"Open challenges"})).toHaveCount(0);
+   await screenshot(page,"industry-"+width);
+   await page.goto(host.origin+"/#/career");
+   await page.getByRole("button",{name:"Developmental Dojo",exact:true}).click();
+   await expect(page.getByRole("heading",{name:"Training places",exact:true})).toBeVisible();
+   await expect(page.getByText(/3 places · \$/)).toBeVisible();
+   await screenshot(page,"developmental-dojo-"+width);
    await ratings(page);
    await expect(page.getByText("In progress",{exact:true})).toBeVisible();
   }

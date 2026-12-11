@@ -32,7 +32,11 @@ export async function expireAndRetainAiContracts(tx:SqlRows,worldId:string,year:
     greatest(1,coalesce(p.event_cadence_weeks,1)) AS planned_weekly_cost,
    (COALESCE(t.popularity,50)*4+COALESCE(t.match_craft,50)*3+
     COALESCE(t.presentation,50)*3-
-    LEAST(120,COALESCE(c.weekly_guarantee,0)::numeric/300)) AS retention_score
+    LEAST(120,COALESCE(c.weekly_guarantee,0)::numeric/300)
+    +CASE WHEN c.family='LIMITED_NON_EXCLUSIVE' AND c.role_expectation IN
+      ('ENHANCEMENT_TALENT','DEVELOPMENTAL','LOWER_CARD','MID_CARD','SPECIAL_ATTRACTION')
+     THEN 76*greatest(0,c.date_entitlement-coalesce(c.remaining_dates,c.date_entitlement))/
+      greatest(1,c.date_entitlement) ELSE 0 END) AS retention_score
   FROM ppw_contracts c
   JOIN ppw_promotions p ON p.world_id=c.world_id
    AND p.promotion_id=c.promotion_id
@@ -108,7 +112,8 @@ export async function expireAndRetainAiContracts(tx:SqlRows,worldId:string,year:
   const bellDates=Math.ceil(26/Math.max(1,candidate.cadence))+4;
   const familiar=candidate.division_rank<=4||candidate.role_expectation==="MAIN_EVENT"||candidate.role_expectation==="UPPER_CARD";
   const frequency=candidate.role_expectation==="SPECIAL_ATTRACTION"?.24:
-   candidate.role_expectation==="DEVELOPMENTAL"?.50:familiar?.83:.54;
+   candidate.role_expectation==="DEVELOPMENTAL"?.50:
+   candidate.role_expectation==="ENHANCEMENT_TALENT"?.45:familiar?.83:.54;
   const planned=Math.max(2,Math.min(bellDates,Math.ceil(Math.max(bellDates*frequency,
    Math.min(1,observedRate)*26+.12*bellDates))));
   const dates=candidate.family==="EXCLUSIVE"?null:
