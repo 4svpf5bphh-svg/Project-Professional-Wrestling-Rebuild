@@ -115,7 +115,7 @@ export const promotionOperatingScale:Readonly<Record<PromotionTier,{units:number
  LOCAL:{units:2,firstReviewIncrease:3500},
  INDEPENDENT:{units:3,firstReviewIncrease:8500},
  RISING:{units:8,firstReviewIncrease:21000},
- NATIONAL:{units:25,firstReviewIncrease:32000},
+ NATIONAL:{units:25,firstReviewIncrease:50000},
  GLOBAL:{units:60,firstReviewIncrease:48000},
 };
 

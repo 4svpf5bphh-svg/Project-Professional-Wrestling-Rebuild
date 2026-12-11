@@ -1562,7 +1562,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       }),programmeHeat:Math.max(0,...view!.programmes.filter(story=>stories.has(story.programmeId)).map(story=>story.heat??50)),
        titlePrestige:view!.championships.find(title=>title.championshipId===match.championshipId)?.prestige??0};
      }),eventContext.recentPremiumEvents??0):undefined;
-    const quote=previewEventFinances({...eventContext,titlePrestige},{people:people.length<=100?people:[],participants:feeEstimate.performers,
+    const quote=previewEventFinances({...eventContext,titlePrestige,
+     legacyProductionBudget:frozen&&eventContext.legacyProductionBudget},{people:people.length<=100?people:[],participants:feeEstimate.performers,
      premiumBooking,
      ...(merchandiseIds.size&&merchandiseIds.size<=100?{merchandisePerformers:[...merchandiseIds].flatMap(id=>{
       const merchandise=roster.get(id)?.merchandise;

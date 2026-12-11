@@ -165,7 +165,8 @@ export async function prepareGeneratedWorldShowCommerce(
     // Compare the lines that can move using the same frozen demand and budget.
     const booked=d.venue_id===null?undefined:venuesById.get(d.venue_id);
     let alternative:typeof booked;
-    if(ai&&booked){
+    // Explicitly planned logistics stay in place when freezing the card.
+    if(ai&&booked&&(d.ticket_strategy===null||d.production_level===null)){
      const employee=d.production_staff_id===null?null:
       staffPool.find(s=>s.staffId===d.production_staff_id)??null;
      const prodCoverage=employee?null:evaluateStaffCoverage({
@@ -181,7 +182,7 @@ export async function prepareGeneratedWorldShowCommerce(
       quote:Pick<typeof snapshot,"expectedDemand"|"ticketYield">)=>{
       const demand=d.production_level===null?demandWithProduction(quote.expectedDemand,level,premium):quote.expectedDemand;
       const gate=(draw:number)=>Math.round(Math.min(venue.capacity,draw)*quote.ticketYield);
-      const productionBudget=eventProductionBudget(d.tier,eventType,venue.cost,gate(demand),d.commercial_support,level);
+      const productionBudget=eventProductionBudget(d.tier,eventType,venue.cost,gate(demand),d.commercial_support,level,venue.capacity);
       const production=effectiveProductionCost(productionBudget,employee,prodCoverage?.productionSurchargeRate??0).cost;
       const typicalGate=gate(demand*.94);
       const downside=gate(demand*.76)-venue.cost-production;
@@ -237,7 +238,7 @@ export async function prepareGeneratedWorldShowCommerce(
     UPDATE ppw_booking_drafts d SET market_id=f.market_id,event_type=f.event_type,ticket_strategy=f.ticket_strategy,
      event_importance=coalesce(d.event_importance,CASE WHEN f.event_type='MAJOR' THEN 85 ELSE 58 END),
      booking_expected_demand=f.demand,booking_ticket_yield=f.ticket_yield,venue_id=f.venue_id,
-     booking_snapshot_fingerprint=f.fingerprint,production_level=f.production_level,revision=d.revision+2
+     booking_snapshot_fingerprint=f.fingerprint,production_level=f.production_level,capacity_production_budget=true,revision=d.revision+2
     FROM jsonb_to_recordset($4::jsonb) f(draft_id text,promotion_id text,market_id text,event_type text,
      ticket_strategy text,demand integer,ticket_yield numeric,venue_id text,fingerprint text,production_level text)
     WHERE d.world_id=$1 AND d.year=$2 AND d.week=$3 AND d.draft_id=f.draft_id AND d.promotion_id=f.promotion_id

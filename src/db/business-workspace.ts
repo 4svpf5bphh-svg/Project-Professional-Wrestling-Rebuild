@@ -1,4 +1,5 @@
 import {originalAnnualTier,promotionOperatingScale} from "../domain/living-career.js";
+import {productionVenueScale} from "../domain/event-financial-preview.js";
 import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
 import type {DeliveryStatus} from "../domain/show-delivery.js";
 import {careerOfferSql,type CareerOffer} from "./voluntary-career-moves.js";
@@ -55,7 +56,7 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
    remaining_roster_potential:string;remaining_roster_guaranteed:string;
    financial_distress:string|null;guarantees:string;staff_payroll:string;
    administration_since_week:number|null;administration_loss_weeks:number;administration_recovery_weeks:number;
-   finance_horizon:(WeeklyBusinessCommitments&{regular:number;major:number;away:number})[]|null;
+   finance_horizon:(WeeklyBusinessCommitments&{regular:number;major:number;away:number;crew?:number})[]|null;
    spending_plan:{weeklyWageLimit:number;showTalentLimit:number;cashReserve:number}|null;
    standing_prestige:number|null;standing_fan:number|null;
    standing_business:number|null;standing_talent:number|null;
@@ -246,7 +247,8 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
        'wrestlerWages',coalesce(wrestlers.wages,0),
        'staffWages',coalesce(staff.wages,0),
        'plannedVenueHire',coalesce(events.hire,0),'regular',events.regular,
-       'major',events.major,'away',events.away) ORDER BY calendar.week_index)
+       'major',events.major,'away',events.away)||CASE WHEN events.crew>0
+        THEN jsonb_build_object('crew',events.crew) ELSE '{}'::jsonb END ORDER BY calendar.week_index)
       FROM generate_series((w.year-1)*52+w.week-1,(w.year-1)*52+w.week+4) calendar(week_index)
       LEFT JOIN LATERAL (
        SELECT sum(CASE WHEN calendar.week_index<=c.expires_week_index THEN c.weekly_guarantee
@@ -273,10 +275,16 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
          FILTER(WHERE d.event_type='REGULAR'),0) AS regular,
         coalesce(sum(CASE d.production_level WHEN 'LEAN' THEN .85 WHEN 'PREMIUM' THEN 1.2 ELSE 1 END)
          FILTER(WHERE d.event_type='MAJOR'),0) AS major,
-        count(*) FILTER(WHERE d.market_id<>p.home_market_id AND d.event_type IS NOT NULL) AS away
+        count(*) FILTER(WHERE d.market_id<>p.home_market_id AND d.event_type IS NOT NULL) AS away,
+        sum(round(least(scale.maximum,greatest(0,v.capacity-scale."includedSeats")*scale."perSeat")*
+          CASE d.production_level WHEN 'LEAN' THEN .85 WHEN 'PREMIUM' THEN 1.2 ELSE 1 END))
+         FILTER(WHERE d.event_type IS NOT NULL AND v.capacity IS NOT NULL AND
+          (d.capacity_production_budget OR d.booking_expected_demand IS NULL)) AS crew
        FROM ppw_booking_drafts d
        JOIN ppw_venues v ON v.world_id=d.world_id AND v.venue_id=d.venue_id
         AND v.market_id=d.market_id AND v.status='ACTIVE'
+       CROSS JOIN LATERAL jsonb_to_record(('${JSON.stringify(productionVenueScale)}'::jsonb)->p.tier)
+        scale("includedSeats" integer,"perSeat" integer,maximum integer)
        WHERE w.show_economics_enabled AND d.world_id=p.world_id AND d.promotion_id=p.promotion_id
         AND ${weekDateRangeSql("d","calendar.week_index","calendar.week_index")}
         AND d.status IN ('DRAFT','SUBMITTED')
@@ -544,9 +552,9 @@ export async function readBusinessWorkspace(pool:TransactionPool,scope:{
     outlook:businessOutlook({cash:Number(w.cash),media:weeklyMedia,sponsor:weeklySponsor,
      lastRemoteMerchandise:Number(w.last_remote_merchandise??0),
      overhead:weeklyOverhead,deals:w.commercial_deals,
-     weeks:w.finance_horizon.map(({regular,major,away,...week})=>{
+     weeks:w.finance_horizon.map(({regular,major,away,crew=0,...week})=>{
       const cost=Math.round(regular*originalProductionCost(w.tier,"REGULAR")+major*originalProductionCost(w.tier,"MAJOR"))+
-       away*originalTravelCost(w.tier,0,true);
+       away*originalTravelCost(w.tier,0,true)+crew;
       return {...week,...(cost?{plannedBaseShowCosts:cost}:{}),
        ...(week.weekIndex===now&&w.featured_commitment?{
         featuredActCost:featuredActCost(w.featured_commitment.contacts)}:{})};

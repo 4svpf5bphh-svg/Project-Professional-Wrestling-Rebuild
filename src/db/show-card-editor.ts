@@ -159,6 +159,7 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
       'market',jsonb_build_object('audiencePotential',mkt.audience_potential,
        'wrestlingInterest',mkt.wrestling_interest,'spendingIndex',mkt.spending_index),
       'local',jsonb_build_object('awareness',local.awareness,'liveStrength',local.live_strength,'loyalty',local.loyalty),
+      'legacyProductionBudget',NOT d.capacity_production_budget,
       'frozenDemand',CASE WHEN d.booking_snapshot_fingerprint=d.lock_ready_fingerprint THEN d.booking_expected_demand END,
       'frozenTicketYield',CASE WHEN d.booking_snapshot_fingerprint=d.lock_ready_fingerprint THEN d.booking_ticket_yield END,
       'productionStaffId',(SELECT e.staff_id FROM ppw_staff_employments e

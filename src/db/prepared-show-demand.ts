@@ -8,7 +8,7 @@ import {localShowPressureSql} from "./local-show-history-sql.js";
 
 export interface CommercialSnapshot{
  marketId:string;ticketStrategy:TicketStrategy;eventType:EventType;
- expectedDemand:number;ticketYield:number;productionLevel?:ProductionLevel;
+ expectedDemand:number;ticketYield:number;productionLevel?:ProductionLevel;capacityProductionBudget?:true;
 }
 export interface CommercialSlot{payload:unknown}
 type TicketQuote=Pick<CommercialSnapshot,"ticketStrategy"|"expectedDemand"|"ticketYield">;
@@ -106,6 +106,7 @@ export async function snapshotPreparedShowDemands(
   const snapshot:QuotedSnapshot={
    marketId:x.market_id,eventType:x.event_type,...quote(x.ticket_strategy),
    ...(x.production_level===null?{}:{productionLevel:x.production_level}),
+   capacityProductionBudget:true,
    ...(compare.has(x.draft_id)?{ticketQuotes:ticketStrategies.map(quote)}:{}),
   };
   return [x.draft_id,snapshot];

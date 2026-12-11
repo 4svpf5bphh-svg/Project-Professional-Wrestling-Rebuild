@@ -13,19 +13,36 @@ export interface EventFinanceContext extends Omit<TicketContext,"people"|"day"|"
  premium?:boolean;
  commercialSupport?:number;
  recentPremiumEvents?:number;
+ legacyProductionBudget?:boolean;
+}
+
+/** Larger rooms need more staging, load-in and production crew, even
+ * when some seats go unsold. Compact rooms keep a workable base package. */
+export const productionVenueScale:Readonly<Record<ShowTier,{includedSeats:number;perSeat:number;maximum:number}>>={
+ LOCAL:{includedSeats:550,perSeat:9,maximum:18000},
+ INDEPENDENT:{includedSeats:1050,perSeat:13,maximum:52000},
+ RISING:{includedSeats:1600,perSeat:15,maximum:70000},
+ NATIONAL:{includedSeats:2800,perSeat:17,maximum:102000},
+ GLOBAL:{includedSeats:6500,perSeat:13,maximum:85000},
+};
+
+export function venueProductionCrew(tier:ShowTier,capacity:number){
+ const {includedSeats,perSeat,maximum}=productionVenueScale[tier];
+ return Math.min(maximum,Math.max(0,capacity-includedSeats)*perSeat);
 }
 
 /** A scaled production package uses the booked venue's earning capacity
  * and part of the current signed commercial support. A change in standing
  * alone cannot force the full tier package before the reach catches up. */
 export function eventProductionBudget(tier:ShowTier,eventType:TicketContext["eventType"],
- venueCost:number,gateCapacity:number,commercialSupport:number,level:ProductionLevel="STANDARD"){
+ venueCost:number,gateCapacity:number,commercialSupport:number,level:ProductionLevel="STANDARD",capacity?:number){
  const full=originalProductionCost(tier,eventType);
  const multiplier=productionMultipliers[level];
- if(tier!=="GLOBAL"&&tier!=="NATIONAL"&&tier!=="RISING")return Math.round(full*multiplier);
+ const crew=capacity===undefined?0:venueProductionCrew(tier,capacity);
+ if(tier!=="GLOBAL"&&tier!=="NATIONAL"&&tier!=="RISING")return Math.round((full+crew)*multiplier);
  const floor={GLOBAL:.52,NATIONAL:.60,RISING:.75}[tier];
  const supported=(gateCapacity-venueCost)*.75+Math.max(0,commercialSupport)*.45;
- return Math.round(Math.max(full*floor,Math.min(full,supported))*multiplier);
+ return Math.round((Math.max(full*floor,Math.min(full,supported))+crew)*multiplier);
 }
 
 /** A ticket scenario before rival bookings and certified attendance variation.
@@ -49,7 +66,7 @@ export function previewEventFinances(context:EventFinanceContext,options:{
  const attendance=Math.min(capacity,Math.round(demand*(options.gateDemandFactor??1)));
  const gate=Math.round(attendance*ticketYield);
  const production=effectiveProductionCost(eventProductionBudget(tier,eventType,
-  weeklyHireCost,Math.round(Math.min(capacity,demand)*ticketYield),context.commercialSupport??0,context.productionLevel),options.producer??null,options.productionSurchargeRate??0).cost;
+  weeklyHireCost,Math.round(Math.min(capacity,demand)*ticketYield),context.commercialSupport??0,context.productionLevel,context.legacyProductionBudget?undefined:capacity),options.producer??null,options.productionSurchargeRate??0).cost;
  const travel=originalTravelCost(tier,options.participants,away);
  const costs=weeklyHireCost+production+travel+options.appearanceFees;
  // Gate receipts round to the nearest dollar at settlement.

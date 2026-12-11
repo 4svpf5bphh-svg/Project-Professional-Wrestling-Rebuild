@@ -444,7 +444,7 @@ async function sharedAffordability(tx:SqlRows,world:string,j:Joint,slots:JointSl
  const a=rows.find(r=>r.promotion_id===j.promotion_a),b=rows.find(r=>r.promotion_id===j.promotion_b);
  if(!a||!b)return {affordable:false,sharedCost:0,totalCost:0};
  const upperGate=Math.round(a.capacity*originalTicketYield(j.ticket_strategy,a.spending_index));
- const production=eventProductionBudget(a.tier,"MAJOR",a.hire,upperGate,a.support);
+ const production=eventProductionBudget(a.tier,"MAJOR",a.hire,upperGate,a.support,undefined,a.capacity);
  const expenses=originalShowSettlement({seed:0,showId:j.show_id,expectedDemand:100,
   competitionFactor:1,capacity:a.capacity,ticketYield:1,venueCost:a.hire,tier:a.tier,eventType:"MAJOR",
   participants:people.length,away:a.market_id!==a.home_market_id,appearanceFees:0});
@@ -520,7 +520,7 @@ export async function prepareSharedSupershow(tx:SqlRows,world:string,normal:Week
    x(slot_id text,position integer,payload jsonb) RETURNING slot_id),
   admitted AS (UPDATE ppw_shared_supershows SET status='SUBMITTED' WHERE world_id=$1 AND show_id=$2)
   UPDATE ppw_booking_drafts SET status='SUBMITTED',booking_expected_demand=$4,booking_ticket_yield=$5,
-   booking_snapshot_fingerprint=$6 WHERE world_id=$1 AND draft_id=$2`,
+   booking_snapshot_fingerprint=$6,capacity_production_budget=true WHERE world_id=$1 AND draft_id=$2`,
   [...key,JSON.stringify(scripts),snapshot.expectedDemand,snapshot.ticketYield,preparedDraftFingerprint({
    worldId:world,showId:j.show_id,promotionId:j.promotion_a,year:j.year,week:j.week,
    day:j.day,venueId:j.venue_id,slots:scripts,commercial:snapshot

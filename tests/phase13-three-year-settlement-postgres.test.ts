@@ -413,22 +413,22 @@ test("Global expansion requires a sustained paying audience or a proven televisi
    const cost=async()=>(await tx.query<{tier:string;cost:string;cash:string}>(`
     SELECT tier,weekly_fixed_overhead::text AS cost,cash::text FROM ppw_promotions
     WHERE world_id=$1 AND promotion_id='proven-broadcast'`,[world]))[0];
-   assert.deepEqual(await cost(),{tier:"GLOBAL",cost:"141602",cash:"2000000"});
+   assert.deepEqual(await cost(),{tier:"GLOBAL",cost:"184802",cash:"2000000"});
    await tx.query(`UPDATE ppw_promotions SET media_reach=35
     WHERE world_id=$1 AND promotion_id='proven-broadcast'`,[world]);
    await tx.query(`UPDATE ppw_promotion_market_states SET awareness=35,live_strength=33,loyalty=30
     WHERE world_id=$1 AND promotion_id='proven-broadcast'`,[world]);
    await settleAnnualPromotionScale(tx,world,2,52);
-   assert.deepEqual(await cost(),{tier:"NATIONAL",cost:"59001",cash:"2000000"});
+   assert.deepEqual(await cost(),{tier:"NATIONAL",cost:"77001",cash:"2000000"});
    await settleAnnualPromotionScale(tx,world,2,52);
-   assert.deepEqual(await cost(),{tier:"NATIONAL",cost:"59001",cash:"2000000"});
+   assert.deepEqual(await cost(),{tier:"NATIONAL",cost:"77001",cash:"2000000"});
    await tx.query(`UPDATE ppw_promotions SET media_reach=95
     WHERE world_id=$1 AND promotion_id='proven-broadcast'`,[world]);
    await tx.query(`UPDATE ppw_promotion_market_states SET awareness=96,live_strength=98,loyalty=97
     WHERE world_id=$1 AND promotion_id='proven-broadcast'`,[world]);
    await recordSeason(3,rows.filter(r=>r.id==="proven-broadcast").map(r=>({...r,show:r.show+"-return"})));
    await settleAnnualPromotionScale(tx,world,3,52);
-   assert.deepEqual(await cost(),{tier:"GLOBAL",cost:"141602",cash:"2000000"});
+   assert.deepEqual(await cost(),{tier:"GLOBAL",cost:"184802",cash:"2000000"});
 
   });
  }finally{

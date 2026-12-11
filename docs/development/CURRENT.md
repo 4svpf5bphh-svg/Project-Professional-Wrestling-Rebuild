@@ -1,5 +1,9 @@
 # Current PPW development state — MPR8 commissioned
 
+## 2026-12-11 — MPR8 venue production and creative comparison
+
+The early economic replay found that some small companies still kept over half of their core receipts. The next candidate prices crew and staging by venue capacity in the existing production account and keeps the earlier cost rules for cards already frozen. National overhead rises by $50,000 per week at the first annual review. The focused six-week signed replay measured lower week-six demand and loyalty for repeated filler at identical ticket, venue, production and appearance prices. The final seeded comparisons are running from the revised calibration. [Evidence](mpr8/EVIDENCE.md#mpr8-capacity-based-venue-production)
+
 ## 2026-12-11 — MPR8 economic calibration candidate
 
 The economic candidate continues from commissioned commit `549885c05c329cfad6bc222b4983b6737a46d574`. Tickets use spending-sensitive demand and AI compares actual prices and venue costs. The annual review applies the higher Global bar and prospective operating overheads. Certified broadcast samples price new offers, and cancelled guarantees end at rollover. Poorly received unlinked repeat bouts affect return demand. Focused unit and PostgreSQL checks, signed Chromium and the populated migration rehearsal passed. The integrated three-seed comparison, five-year management replay and hosted verification are in progress. Owner review and release approval remain separate. [Calibration and validation progress](mpr8/EVIDENCE.md#mpr8-economic-calibration-candidate)

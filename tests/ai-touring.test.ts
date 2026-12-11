@@ -6,12 +6,12 @@ import {ticketStrategies} from "../src/domain/legacy-show-economics.js";
 
 const cast=Array.from({length:10},()=>({recognition:64,popularity:52,presentation:60,appearanceFee:400}));
 const home={audiencePotential:65,wrestlingInterest:52,spendingIndex:68,awareness:40,liveStrength:35,loyalty:40};
-const away={...home,audiencePotential:47,wrestlingInterest:56,awareness:10,liveStrength:24,loyalty:15};
+const away={...home,audiencePotential:51,wrestlingInterest:56,awareness:10,liveStrength:24,loyalty:15};
 const company={id:"promo",tier:"INDEPENDENT",home:"home",reach:25,markets:{home,away},caution:42,ambition:70,
  cash:450_000,overhead:3_500,support:10_000,healthy:true,recentTravel:0,recentRoadLoss:0,
  weeklyNet:12_000,homeUnderPressure:false} as const;
 const venues=[{venue_id:"local",market_id:"home",hire_cost:2_400,capacity:400},
- {venue_id:"regional",market_id:"away",hire_cost:5_000,capacity:2_300}];
+ {venue_id:"regional",market_id:"away",hire_cost:5_000,capacity:1_500}];
 
 test("a solvent independent can take a small first-visit loss below the former awareness gate",()=>{
  const quote=(marketId:"home"|"away", venue:typeof venues[number])=>Math.max(...ticketStrategies.map(ticketStrategy=>previewEventFinances({

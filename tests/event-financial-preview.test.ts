@@ -18,10 +18,12 @@ test("a larger building can lose money despite a bigger gate",()=>{
  assert.ok(ambitious.gate>modest.gate);
  assert.ok(modest.net>0);
  assert.ok(ambitious.net<0);
- assert.equal(modest.costs,24000);
+ assert.equal(modest.costs,32550);
  assert.ok(Math.round(modest.breakEven*modest.ticketYield)>=modest.costs);
  assert.ok(Math.round((modest.breakEven-1)*modest.ticketYield)<modest.costs);
- const locked=previewEventFinances(context,{...options,frozenDemand:600,frozenTicketYield:32});
+ const locked=previewEventFinances({...context,legacyProductionBudget:true},
+  {...options,frozenDemand:600,frozenTicketYield:32});
+ assert.equal(locked.costs,24000,"Existing frozen cards retain the prior production budget");
  assert.equal(locked.gate,19200);
 });
 
@@ -85,7 +87,7 @@ test("production changes your costs and buyers without modifying the standard ba
  const lean=previewEventFinances({...context,productionLevel:"LEAN"},options);
  const premium=previewEventFinances({...context,productionLevel:"PREMIUM"},options);
  assert.ok(lean.gate<standard.gate&&standard.gate<premium.gate);
- assert.deepEqual([lean.production,standard.production,premium.production],[20428,24032,28839]);
+ assert.deepEqual([lean.production,standard.production,premium.production],[45391,53400,64080]);
  assert.equal(standard.production,previewEventFinances(context,{...options,gateDemandFactor:.82}).production);
 });
 
