@@ -604,7 +604,10 @@ test("Roster dossiers preserve filters and expanded cards without reloading the 
  await expect(dialog.getByRole("list",{name:"Current championships"})).toContainText("World Championship");
  await expect(dialog.locator(".ppw-profile-role")).toHaveText("Regular");
  await dialog.getByRole("button",{name:"Contract",exact:true}).click();
- await expect(dialog.getByText(/Contract role expectation: Mid Card · 1 date left · 1 week remaining/)).toBeVisible();
+ const facts=dialog.locator('[data-profile-tab="CONTRACT"] .ppw-talent-facts');
+ await expect(facts.getByText("Role expectation").locator("+ dd")).toHaveText("Mid Card");
+ await expect(facts.getByText("Dates left").locator("+ dd")).toHaveText("1");
+ await expect(facts.getByText("Term remaining").locator("+ dd")).toHaveText(/^1 week · through /);
  await dialog.getByRole("button",{name:"‹ Back"}).click();
  await expect(dialog).toHaveCount(0);
  await expect(search).toHaveValue("Alice");

@@ -1,4 +1,7 @@
-import {wrestlerInitials} from "./wrestler-card.js";
+import {rightHandPanel} from "./right-hand.js";
+import {talentFace} from "./talent-facts.js";
+import type {readLockerRoom} from "../db/locker-room.js";
+import {wrestlerInitials,wrestlerLabel} from "./wrestler-card.js";
 import {backToTop} from "./back-to-top.js";
 import type {readBackstagePromiseBook,PromiseBookView,PromiseBookCursor} from "../db/backstage-promise-book.js";
 /** The wrestler owns their character. Edits are proposals, not overrides.
@@ -23,6 +26,7 @@ import {STORY_FOLLOW_UPS,type StoryFollowUpChoice}
  from "../domain/programme-story-follow-up.js";
 export interface PersonaDeskPort{
  load(personId?:string):Promise<View>;
+ lockerRoom?():ReturnType<typeof readLockerRoom>;
  promises?(view:PromiseBookView,cursor?:PromiseBookCursor):ReturnType<typeof readBackstagePromiseBook>;
  consultStaff?():Promise<StaffConsultation>;
  markRead(personId:string):Promise<{readCount:number}>;
@@ -119,7 +123,17 @@ export function mountPersonaDesk(root:HTMLElement,
  let peopleLimit=24;
  let peopleKind:"ALL"|"ROSTER"|"STAFF"="ALL";
  let peopleFocus:string|undefined;
- let threadFromPeople=false;
+ let threadFromPeople=false,fromRoom=false,roomScroll=0;
+ let room:Awaited<ReturnType<typeof readLockerRoom>>|undefined,roomError="",roomLoading=false;
+ const openRoom=async()=>{
+  pane="LOCKER_ROOM";
+  if(room?.revision!==view?.worldRevision)room=undefined;
+  if(room||roomLoading||!port.lockerRoom){render();return;}
+  roomLoading=true;roomError="";render();
+  try{room=await port.lockerRoom();}
+  catch(e){roomError=e instanceof Error?e.message:"Working ties unavailable.";}
+  finally{roomLoading=false;if(pane==="LOCKER_ROOM")render();}
+ };
  let directoryStaffId:string|undefined;
  let lastInboxScroll=0;
  let scrollToLatest=false;
@@ -158,7 +172,15 @@ export function mountPersonaDesk(root:HTMLElement,
    target?.focus();
   }else root.querySelector<HTMLElement>(".ppw-people-search")?.focus({preventScroll:true});
  }
- const backFromConversation=()=>threadFromPeople?openPeople(true):returnToMessages();
+ const backFromConversation=()=>{
+  if(!fromRoom)return threadFromPeople?openPeople(true):returnToMessages();
+  fromRoom=false;
+  void openRoom().then(()=>{
+   if(pane!=="LOCKER_ROOM")return;
+   window.scrollTo(0,roomScroll);
+   [...root.querySelectorAll<HTMLButtonElement>("[data-talk]")].find(x=>x.dataset.talk===peopleFocus)?.focus({preventScroll:true});
+  });
+ };
  function renderPeople(office:View){
   const directory=el("section","ppw-backstage-people");
   directory.setAttribute("aria-label","People directory");
@@ -612,46 +634,82 @@ export function mountPersonaDesk(root:HTMLElement,
     tabs.append(tab);
    };
    navigate("Inbox",pane==="INBOX",returnToMessages);
+   navigate("Locker Room",pane==="LOCKER_ROOM",()=>void openRoom());
    navigate("People",pane==="PEOPLE",()=>openPeople());
    if(port.promises){
     navigate("Promises",pane==="PROMISES",()=>{pane="PROMISES";void loadPromises(promiseView);});
    }
-   navigate("Locker Room",pane==="LOCKER_ROOM",()=>{pane="LOCKER_ROOM";render();});
+
    root.append(tabs);
   }
   if(pane==="LOCKER_ROOM"){
    const locker=el("section","ppw-backstage-locker");
    const current=view.roster.filter(person=>person.isCurrent!==false);
-   const byKind=(...kinds:string[])=>current.filter(person=>{
-    const request=person.latestIncoming;
-    return request&&!request.archived&&kinds.includes(request.kind);
-   }).slice(0,4);
-   const section=(title:string,people:typeof current,detail:(person:typeof current[number])=>string,empty:string)=>{
+   const person=(id:string)=>current.find(x=>x.personId===id);
+   const active=current.filter(x=>x.latestIncoming&&!x.latestIncoming.archived);
+   const pending=active.filter(x=>x.latestIncoming?.status==="PENDING");
+   const pledged=current.filter(x=>x.latestIncoming?.status==="PROMISED");
+   const panel=(title:string)=>{
     const block=el("section","ppw-backstage-locker-panel");
-    block.append(el("h2","",title));
-    if(!people.length)block.append(el("p","ppw-muted",empty));
-    for(const person of people){
-     const entry=button("",()=>{
-      peopleFocus=person.personId;
-      threadFromPeople=false;
-      pane="THREAD";
-      void load(person.personId);
-     });
-     entry.classList.add("ppw-backstage-locker-person");
-     entry.append(el("strong","",person.name),el("small","ppw-muted",detail(person)));
-     block.append(entry);
-    }
-    locker.append(block);
+    block.append(el("h2","",title));locker.append(block);return block;
    };
-   const concerns:Record<string,string>={PARTNERSHIP:"Working relationship",REST_REQUEST:"Workload and rest",
-    TRUST_CHECK_IN:"Follow up on a promise",ROLE_USAGE:"Contracted role",BOOKING_OMISSION:"Looking for meaningful work",
-    MORALE:"Morale concern",MEDICAL_SUPPORT:"Discussing recovery"};
-   section("Needs attention",byKind(...Object.keys(concerns)),
-    person=>concerns[person.latestIncoming?.kind??""]??"Open the conversation","No recent concerns to review.");
-   section("Influential voices",byKind("MENTORSHIP_PITCH","TEAM_MOMENT","MOMENTUM_OPPORTUNITY"),
-    person=>person.latestIncoming?.kind==="MENTORSHIP_PITCH"?"Mentoring experience":
-     person.latestIncoming?.kind==="TEAM_MOMENT"?"Strong certified team work":"Opportunity from recent performances",
-    "As certified work builds, relevant voices will appear here.");
+   const atmosphere=panel(!current.length?"No current roster":pending.length?"Waiting to hear from you":
+    pledged.length?"Promises to keep":"No pending conversations");
+   atmosphere.prepend(el("small","ppw-eyebrow","LIVING LOCKER ROOM"));
+   atmosphere.append(el("p","",pending.length?"Your latest private messages need a decision. A reply alone may not resolve a concern.":
+    "A quiet inbox doesn’t tell you how everyone feels. Check recent work and commitments."));
+   const counts=el("div","ppw-room-counts");
+   for(const [number,label,go] of [
+    [pending.length,"Awaiting reply",returnToMessages],
+    [pledged.length,"Latest pledges",()=>{pane="PROMISES";void loadPromises("OUTSTANDING");}],
+    [room?.projects.length??"—","Projects",()=>{location.hash="#/career";}]
+   ] as const){
+    const tile=button("",go);tile.append(el("strong","",String(number)),el("small","",label));counts.append(tile);
+   }
+   atmosphere.append(counts);
+   const talk=(block:HTMLElement,p:typeof current[number],detail:string)=>{
+    const entry=button("",()=>{
+     peopleFocus=p.personId;threadFromPeople=false;fromRoom=true;roomScroll=window.scrollY;
+     pane="THREAD";void load(p.personId);
+    });
+    entry.classList.add("ppw-backstage-locker-person");entry.dataset.talk=p.personId;
+    const copy=el("span");copy.append(el("strong","",p.name),el("small","",detail));
+    entry.append(talentFace(p.name,p.personId),copy,el("b","","Talk ›"));
+    block.append(entry);
+   };
+   const concerns=panel("Needs attention");
+   if(!pending.length)concerns.append(el("p","","No recent requests awaiting a response."));
+   for(const p of pending.slice(0,4))talk(concerns,p,wrestlerLabel(p.latestIncoming!.kind));
+   if(pending.length>4)concerns.append(button("All conversations",returnToMessages));
+   const note=rightHandPanel(room?.rightHand);
+   if(note)locker.append(note);
+   const voices=panel("Influential voices");
+   if(roomLoading)voices.append(el("p","","Checking working ties…"));
+   if(roomError)voices.append(el("p","",roomError),button("Retry",()=>void openRoom()));
+   const ties=room?.ties??[];
+   const contacts=new Set(ties.flatMap(t=>[t.a,t.b]));
+   for(const p of active.filter(p=>p.latestIncoming?.kind==="MENTORSHIP_PITCH"))contacts.add(p.personId);
+   if(!contacts.size&&!roomLoading&&!roomError)voices.append(el("p","","No established working ties or recent mentor pitches to show."));
+   const pair=el("div","ppw-room-voices");
+   for(const id of [...contacts].slice(0,2)){
+    const p=person(id);if(!p)continue;
+    const linked=ties.filter(t=>t.a===id||t.b===id);
+    const peer=linked[0]&&person(linked[0].a===id?linked[0].b:linked[0].a);
+    talk(pair,p,peer?"With "+peer.name+" · Trust "+linked[0]!.trust+" · Familiarity "+linked[0]!.familiarity:"Mentorship pitch");
+   }
+   voices.append(pair,button("All working connections",()=>{location.hash="#/connections";}));
+   const development=panel("Development & mentorship");
+   for(const project of room?.projects??[]){
+    const p=person(project.person);if(!p)continue;
+    talk(development,p,(project.paused?"Paused · ":"")+wrestlerLabel(project.approach)+
+     (project.mentor?" · Mentor: "+(person(project.mentor)?.name??"No longer on roster"):""));
+   }
+   if(room&&!room.projects.length)development.append(el("p","","No current career projects."));
+   development.append(button("Review career projects",()=>{location.hash="#/career";}));
+   const promises=panel("Commitments");
+   for(const p of pledged.slice(0,3))talk(promises,p,"Outstanding · "+wrestlerLabel(p.latestIncoming!.kind));
+   promises.append(el("p","","Latest conversations only. Check the Promise Book for all deadlines and agreed renewals."));
+   if(port.promises)promises.append(button("Open Promise Book",()=>{pane="PROMISES";void loadPromises("OUTSTANDING");}));
    root.append(locker);
    return;
   }
@@ -1421,9 +1479,10 @@ export function mountPersonaDesk(root:HTMLElement,
   chat.dataset.personId=view.personId;
   chat.setAttribute("aria-label","Conversation with "+view.personName);
   const chatHead=el("header","ppw-backstage-phone-header");
-  const returnToInbox=button(threadFromPeople?"← People":"← Chats",backFromConversation);
+  chatHead.classList.add("ppw-room-thread");
+  const returnToInbox=button(fromRoom?"‹ Room":threadFromPeople?"← People":"← Chats",backFromConversation);
   returnToInbox.classList.add("ppw-backstage-phone-back");
-  returnToInbox.setAttribute("aria-label",threadFromPeople?"Back to People":"Back to messages");
+  returnToInbox.setAttribute("aria-label",fromRoom?"Back to Locker Room":threadFromPeople?"Back to People":"Back to messages");
   const monogram=el("span","ppw-backstage-phone-avatar",
    wrestlerInitials(view.personName));
   monogram.setAttribute("aria-hidden","true");

@@ -1,3 +1,4 @@
+import {talentFace,factRows} from "./talent-facts.js";
 import {createChoiceDialog} from "./choice-dialog.js";
 import {confirmAction} from "./confirm-action.js";
 import type {changeDojoPlace,readDevelopmentalDojo} from "../db/developmental-dojo.js";
@@ -19,7 +20,7 @@ const button=(label:string,action:()=>void)=>{
  return node;
 };
 
-export function developmentalDojo(port:DojoPort,openProjects:()=>void){
+export function developmentalDojo(port:DojoPort,openProjects:()=>void,dossier?:(id:string)=>void){
  const dojo=el("section");
  dojo.className="ppw-v22-career-panel ppw-dojo-panel";
  const body=el("section");
@@ -35,9 +36,12 @@ export function developmentalDojo(port:DojoPort,openProjects:()=>void){
    "No Trainer employed. Lessons are paused until a Trainer is hired in the Staff Office. Existing placements are retained.":
    "Hire a Trainer in the Staff Office to run sessions."));
   else{
-   body.append(el("p","Trainer active"));
+   body.append(el("h3",view.trainerName?"Trainer · "+view.trainerName:"Trainer active"));
    if(!active.length&&!view.prospects.length)body.append(el("p","Sign an eligible prospect to offer a place."));
   }
+  body.append(factRows(["Weekly stipends", "$"+active.filter(p=>p.status==="TRAINING"&&view!.trainer).length*view.stipend],
+   ["Graduation",view.lessonsNeeded+" lessons · "+view.matchWeeksNeeded+" match weeks"]),
+   button("Staff Office",()=>{location.hash="#/staff";}));
   if(view.canEdit&&view.trainer&&active.length<view.capacity&&view.prospects.length){
    body.append(createChoiceDialog("Enrol a prospect","",[
     {value:"",label:"Choose a signed prospect"},
@@ -51,7 +55,7 @@ export function developmentalDojo(port:DojoPort,openProjects:()=>void){
    const card=el("article");card.className="ppw-dojo-place";
    const state={TRAINING:"Training",READY:"Ready to graduate",GRADUATED:"Graduated",ENDED:"Placement ended"}[place.status];
    const heading=el("div");heading.className="ppw-dojo-place-title";
-   heading.append(el("h3",place.name),el("small",place.status==="TRAINING"&&!view.trainer?"Awaiting Trainer":state));
+   heading.append(talentFace(place.name,place.personId),el("h3",place.name),el("small",place.status==="TRAINING"&&!view.trainer?"Awaiting Trainer":state));
    const progress=el("div");progress.className="ppw-dojo-progress";
    for(const {name,value,target} of [
     {name:"Lessons",value:place.lessons,target:view.lessonsNeeded},
@@ -69,8 +73,10 @@ export function developmentalDojo(port:DojoPort,openProjects:()=>void){
     ()=>void act("GRADUATE",place.personId,place.name)));
    if(view.canEdit&&(place.status==="READY"||place.status==="TRAINING"))
     card.append(button("Close placement",()=>void act("RELEASE",place.personId,place.name)));
+   if(dossier)card.append(button("Dossier",()=>dossier(place.personId)));
    body.append(card);
   }
+  body.append(button("My roster",()=>{location.hash="#/roster";}));
   if(view.places.some(place=>place.status==="GRADUATED"))
    body.append(button("Plan a graduate’s career push",openProjects));
   if(feedback){

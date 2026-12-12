@@ -1,3 +1,4 @@
+import {factRows,disclosure} from "./talent-facts.js";
 import {contractRoleLabel} from "../domain/contract-roles.js";
 /** Shared expanded profile for roster, market and booking inspection.
  * Loaded explicitly on open; quick cards use their existing bounded pages.
@@ -409,20 +410,20 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     "Recent form has cooled. Give the next appearance a clear purpose.":"Recent form is steady."));
    sections("OVERVIEW",audience);
   }
-  if(view.backstageWork||view.commitment){
+  if(view.backstageWork||view.commitment||ownAgreement){
    const backstage=section("Backstage & commitments");
    if(view.backstageWork){
     const {usage,standing,workingTrust,restThrough}=view.backstageWork;
-    backstage.append(el("p","ppw-profile-info","Earned booking standing · "+standing));
-    if(ownAgreement?.role)backstage.append(el("p","ppw-profile-info","Contract expectation · "+contractRoleLabel(ownAgreement.role)));
-    if(usage.opportunities>0)backstage.append(el("p","ppw-profile-info",
-     "Meaningful work in "+usage.meaningfulWeeks+" of "+usage.opportunities+" recent show weeks"));
-    if(workingTrust!==null)backstage.append(el("p","ppw-profile-info","Working trust · "+Math.round(workingTrust)+"/100"));
-    if(view.morale!==null)backstage.append(el("p","ppw-profile-info","Morale · "+Math.round(view.morale)+"/100"));
+    backstage.append(factRows(["Earned booking standing",standing],
+     ["Contract expectation",ownAgreement?.role?contractRoleLabel(ownAgreement.role):"Unrecorded"],
+     ["Working trust",workingTrust===null?"Not yet assessed":Math.round(workingTrust)+"/100"],
+     ["Morale",fmt(view.morale)],["Meaningful work",usage.opportunities?
+      usage.meaningfulWeeks+" of "+usage.opportunities+" recent show weeks":"No recent show weeks"]));
     if(restThrough!==null)backstage.append(el("p","ppw-profile-info",
      "Agreed rest through Y"+(Math.floor(restThrough/52)+1)+" W"+(restThrough%52+1)));
    }
    const commitment=view.commitment;
+   if(!commitment&&port.openBackstage)backstage.append(button("Discuss direction or rest",()=>port.openBackstage?.(personId)));
    if(commitment){
     backstage.append(el("h3","",commitment.headline),el("p","",commitment.detail));
     if(port.openBackstage)backstage.append(button("Review promise in Backstage",
@@ -434,6 +435,15 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   sections("OVERVIEW",manage);
   const character=section(view.managerOnly?"On-screen work":"Character & repertoire",
    view.managerOnly?"Book this manager in angles with their clients to use the pairing on screen.":"Their character follows them between promotions. Any change needs the wrestler's approval.");
+  character.append(factRows(["Ring name",ringName],["Alignment",wrestlerLabel(view.alignment)],
+   ["Character",wrestlerLabel(view.persona.gimmickId)],
+   ["Gimmick reception",view.gimmickReception==null?"Unrated":Math.round(view.gimmickReception)+"/100 · "+
+    (view.gimmickReception>=75?"Getting over":view.gimmickReception>=55?"Connecting":
+     view.gimmickReception>=45?"Still unproven":"Crowd not buying it")],
+   ["Style",[view.persona.primaryStyle,view.persona.secondaryStyle].filter(Boolean).map(wrestlerLabel).join(" / ")||"Not documented"]));
+  if(view.onYourRoster&&port.openBackstage)character.append(button(
+   "Discuss a gimmick change in Backstage",()=>port.openBackstage?.(personId)));
+  const repertoire=section("Repertoire & on-screen management");
   if(view.onYourRoster&&port.assignManager&&!view.managerOnly){
    const management=el("div","ppw-profile-info");
    const current=view.characterManager;
@@ -447,18 +457,10 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
      value=>void assignManager(value||null),saving||!view.canEditCareerProject));
    }else management.append(button(current?"Change manager":"Choose manager",()=>void chooseManager(),saving||!view.canEditCareerProject));
    management.append(el("p","","Book the manager into a character segment to use the pairing on screen."));
-   character.append(management);
+   const pairing=disclosure("Manager assignment"+(current?" · "+current.name:""),management);
+   pairing.open=!!managerChoices||success.startsWith("On-screen");
+   repertoire.append(pairing);
   }
-  if(typeof view.gimmickReception==="number")
-   character.append(el("p","ppw-profile-info",
-   "Gimmick reception · "+Math.round(view.gimmickReception)+"/100 "+
-   (view.gimmickReception>=75?"· Getting over":
-    view.gimmickReception>=55?"· Connecting":
-    view.gimmickReception>=45?"· Still unproven":"· Crowd not buying it")));
-  character.append(el("p","ppw-profile-info",
-   "Character · "+wrestlerLabel(view.persona.gimmickId)+"  /  "+
-   "Style · "+wrestlerLabel(view.persona.primaryStyle)+
-   (view.persona.secondaryStyle?" / "+wrestlerLabel(view.persona.secondaryStyle):"")));
   if(!view.managerOnly){
    const styleInputs=el("div","ppw-profile-style-inputs");
    const styles=[...new Set([
@@ -470,7 +472,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     value=>{primaryStyle=value||null;},!view.canEdit||saving,true),
     createChoiceDialog("Secondary style",secondaryStyle??"",choices,
      value=>{secondaryStyle=value||null;},!view.canEdit||saving,true));
-   character.append(styleInputs);
+
    const editor=el("div","ppw-profile-moves");
    const moveInputs:{signature?:HTMLTextAreaElement;finisher?:HTMLTextAreaElement}={};
    for(const [key,title,moves] of [
@@ -486,38 +488,37 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     input.setAttribute("aria-label",title+" (one move per line)");
     moveInputs[key]=input;group.append(input);editor.append(group);
    }
-   character.append(editor);
-   if(view.canEdit)character.append(button(saving?"Saving…":"Save move names",
+   const moves=disclosure("Signature moves & finishers",editor);
+   const stylesPanel=disclosure("Manage character styles",styleInputs);
+   repertoire.prepend(stylesPanel,moves);
+   if(view.canEdit)repertoire.append(button(saving?"Saving…":"Save move names",
     ()=>void save(moveInputs.signature!.value,moveInputs.finisher!.value,
-     primaryStyle,secondaryStyle),saving));
-   else character.append(el("p","ppw-profile-locked",
+     primaryStyle,secondaryStyle),saving),el("small","ppw-profile-muted","Saves styles and moves together."));
+   else repertoire.append(el("p","ppw-profile-locked",
     !view.onYourRoster?"Available to inspect · editing requires a signed roster wrestler.":
      view.sharedHuman?"Editing requires agreement from all human employers.":
       "Editing is closed until next week."));
-   if(view.onYourRoster&&port.openBackstage)character.append(button(
-    "Discuss a gimmick change in Backstage",()=>port.openBackstage?.(personId)));
   }
   sections("CHARACTER",character);
+  if(!view.managerOnly)sections("CHARACTER",repertoire);
   const contract=section("Contract & availability");
   const ownContract=view.contracts.find(c=>c.isYours);
-  if(typeof view.marketWeeklyValue==="number"&&view.status!=="RETIRED"){
-   contract.append(el("strong","ppw-profile-info",
-    "$"+view.marketWeeklyValue.toLocaleString("en-GB")+" indicative weekly market value"),
-    el("p","ppw-profile-muted",view.managerOnly?"Recognition, popularity, managing and presentation inform this estimate. Use the signed terms below to budget the current deal.":"Recognition, popularity, wrestling skill and career stage inform this estimate. Use the signed terms below to budget the current deal."));
-  }
+  const renewal=section("Renewal context");
+  if(typeof view.marketWeeklyValue==="number"&&view.status!=="RETIRED")
+   renewal.append(el("strong","ppw-profile-info","$"+view.marketWeeklyValue.toLocaleString("en-GB")+" indicative weekly market value"),
+    el("p","ppw-profile-muted","A market estimate. Signed terms apply until the deal ends."));
+  if(ownContract&&port.openBackstage)renewal.append(button("Review backstage commitments",()=>port.openBackstage?.(personId)));
   if(ownContract){
    const c=ownContract;
    const weeksLeft=c.expiresWeekIndex-view.currentWeekIndex+1;
    const startsIn=c.startWeekIndex-view.currentWeekIndex;
-   contract.append(el("p","ppw-profile-info",
-    wrestlerLabel(c.family)+
-    (c.role?" · Contract role expectation: "+contractRoleLabel(c.role):"")+
-    " · "+(c.remainingDates===null?"Unlimited dates":c.remainingDates+" date"+(c.remainingDates===1?"":"s")+" left")+
-    " · "+weeksLeft+" week"+(weeksLeft===1?"":"s")+" remaining"+
-    (startsIn>0?" · starts in "+startsIn+" week"+(startsIn===1?"":"s"):"")));
-   contract.append(el("p","ppw-profile-muted",
-    "Creative control · "+wrestlerLabel(c.creativeControl)+
-    " · Weekly guarantee $"+Number(c.weeklyGuarantee??0).toLocaleString("en-GB")));
+   const pay=(n:number|null)=>n==null?"Not recorded":"$"+n.toLocaleString("en-GB");
+   contract.append(factRows(["Agreement",wrestlerLabel(c.family)],
+    ["Role expectation",c.role?contractRoleLabel(c.role):"Not recorded"],
+    ["Term remaining",weeksLeft+" week"+(weeksLeft===1?"":"s")+" · through "+worldWeek(c.expiresWeekIndex)],
+    ["Dates left",c.remainingDates===null?"Unlimited":String(c.remainingDates)],
+    ["Weekly guarantee",pay(c.weeklyGuarantee)],["Per appearance",pay(c.appearanceFee)],
+    ["Creative control",wrestlerLabel(c.creativeControl)],["Availability",startsIn>0?"Starts in "+startsIn+" weeks":status.headline]));
    // Reuse Contracts' remaining-term envelope. This is read-only planning
    // information, never cash already paid or a replacement booking receipt.
    const exposure=remainingRosterExposure([{
@@ -568,7 +569,8 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
      wrestlerLabel(c.family)+")").join(" · ")));
   }
   sections("CONTRACT",contract);
-  const connections=section("Teams, factions & working relationships");
+  if(renewal.childElementCount>1)sections("CONTRACT",renewal);
+  const connections=section("On-screen affiliations");
   const list=(title:string,values:string[])=>{
    const wrap=el("div","ppw-profile-affiliation");
    wrap.append(el("strong","",title),el("p","",values.join(" · ")||"None recorded"));
@@ -576,10 +578,11 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   };
   connections.append(list("Tag teams",view.teams.map(t=>t.name)),
    list("Stables in your promotion",view.stables.map(t=>t.name)));
-  if(view.connections.length)
-   connections.append(list("Working relationships",view.connections.map(r=>
-    r.name+" · Trust "+fmt(r.professionalTrust)+" · Familiarity "+fmt(r.familiarity))));
+  const ties=section("Working relationships");
+  if(!view.connections.length)ties.append(el("p","ppw-profile-muted","No recorded working ties yet."));
+  for(const r of view.connections)ties.append(factRows([r.name,"Trust "+fmt(r.professionalTrust)+" · Familiarity "+fmt(r.familiarity)]));
   if(!view.managerOnly||view.connections.length||view.stables.length)sections("OVERVIEW",connections);
+  if(!view.managerOnly||view.connections.length)sections("OVERVIEW",ties);
   const notebook=section("Booker’s Notebook");
   const observations=view.notebook??[];
   if(!observations.length)notebook.append(el("p","ppw-profile-muted",
@@ -618,12 +621,15 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   }
   if(!view.history.length)history.append(el("p","ppw-profile-muted",
    "No earlier character changes on record."));
-  sections("CAREER",history);
+  const timelinePanel=disclosure("Career & character timeline",history);
+  history.firstElementChild?.remove();
+  sections("CAREER",timelinePanel);
 
   // Career is consciously absent from the basic dossier response:
   // an explicit open triggers three indexed SQL reads once, not a load per card.
   const development=careerDevelopmentPanel(view,port.saveProject?decision=>void updateProject(decision):undefined);
   sections("CAREER",development);
+  timelinePanel.before(development);
   if(view.careerBreakthrough){
    const event=view.careerBreakthrough;
    const chapter=section("Breakthrough",event.showName+" · "+event.promotion+
@@ -633,8 +639,8 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
   }
   const drilldown=el("details","ppw-profile-career") as HTMLDetailsElement;
   const summary=el("summary","ppw-profile-career-trigger");
-  summary.append(el("span","ppw-profile-kicker","THE RECORD BOOK"),
-   el("strong","","Matches, appearances, victories & championships"),
+  summary.append(el("span","ppw-profile-kicker","RECENT FORM"),
+   el("strong","","Recent matches & career record"),
    el("small","","See their full career record"));
   drilldown.append(summary);
   const careerBody=el("div","ppw-profile-career-body");
@@ -884,7 +890,16 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
       match.injury+" injury"+(match.weeksOut===null?"":" · "+match.weeksOut+" week"+(match.weeksOut===1?"":"s")+" out")));
     recents.append(row);
    }
-   careerBody.append(recents);
+   careerBody.prepend(formSection,recents);
+   for(const block of [timeline,earned,appearances,championship,honors,medical]){
+    if(!block.isConnected)continue;
+    const title=block.querySelector("h3");
+    const group=disclosure("");
+    if(title)group.querySelector("summary")!.append(title);
+    group.open=true;
+    block.replaceWith(group);
+    group.append(block);
+   }
    if(career.recent.length>=12)careerBody.append(el("p","ppw-profile-muted",
     "Showing the 12 most recent matches. Career totals include earlier appearances."));
   };
@@ -899,6 +914,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    if(drilldown.open){if(!career&&!careerLoading)void loadCareer();else paintCareer();}
   });
   sections("CAREER",drilldown);
+  development.before(drilldown);
   const dossierTop=backToTop(hero.querySelector<HTMLElement>("h1")??hero,overlay?root:undefined);
   const updateDossierTop=()=>{
    dossierTop.hidden=activeTab==="CONTRACT"&&view!.contracts.length<2;

@@ -1,0 +1,55 @@
+/* Shared fact lists and portrait rows across the private talent desks. */
+.ppw-talent-face{position:relative;display:grid;place-items:center;flex:none;width:44px;height:52px;border-radius:9px;border:1px solid #446178;background:linear-gradient(145deg,#263e54,#101e2c);font:bold 13px system-ui;color:#d3edf5;overflow:hidden}
+.ppw-talent-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.ppw-talent-facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);font:13px/1.35 system-ui;margin:6px 0;overflow-wrap:anywhere}
+.ppw-talent-facts>*{padding:8px 0;border-bottom:1px solid #aaddff23;margin:0}
+.ppw-talent-facts dt{color:#b7cddd}
+.ppw-talent-facts dd{text-align:right;font-weight:750;color:#f1f7ff}
+.ppw-talent-fold{border-top:1px solid #aaddff2e;min-width:0}
+.ppw-talent-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:6px;font:bold 13px/1.35 system-ui;min-height:46px;cursor:pointer}
+.ppw-talent-fold>summary::after{content:"+";color:#7de9ff;font-size:19px}
+.ppw-talent-fold[open]>summary::after{content:"−"}
+.ppw-talent-fold>summary::-webkit-details-marker{display:none}
+body .ppw-wrestler-profile .ppw-v22-dossier-hero.ppw-profile-hero{min-height:148px;padding:13px}
+body .ppw-wrestler-profile .ppw-v22-dossier-hero .ppw-profile-identity p{margin:3px 0}
+body .ppw-wrestler-profile .ppw-profile-section{padding:13px}
+body .ppw-wrestler-profile .ppw-profile-section h2{font-size:16px}
+.ppw-wrestler-profile>.ppw-talent-fold{margin:10px 0;padding:5px 12px;border:1px solid #36536c;border-radius:14px;background:#142536}
+#game .ppw-room-thread{background:linear-gradient(90deg,#0d2336f0,#071322bb),url("/branding/arena-pulse/backstage.webp") center/cover!important}
+#game .ppw-backstage-locker{padding:0 0 calc(105px + env(safe-area-inset-bottom));gap:10px;grid-template-columns:minmax(0,1fr)}
+#game .ppw-backstage-locker-panel{background:linear-gradient(130deg,#1c3041,#101d2b);border-radius:15px;gap:9px;min-width:0}
+#game .ppw-backstage-locker-panel:first-child{background:linear-gradient(110deg,#1b3548fa,#142733ce),url("/branding/arena-pulse/backstage.webp") center/cover}
+#game .ppw-backstage-locker-panel h2{font:750 16px/1.15 system-ui;margin:0}
+#game .ppw-backstage-locker-panel:first-child h2{font-size:22px;letter-spacing:-.6px}
+#game .ppw-backstage-locker-panel p{color:#c5d6e0;font:13px/1.4 system-ui;margin:0}
+#game .ppw-backstage-locker-panel button{width:100%;min-height:44px;min-width:0;padding:9px;background:#1b3447;border:1px solid #405969;border-radius:10px;color:#dff6ff}
+#game .ppw-backstage-locker-panel .ppw-backstage-locker-person{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;background:#0d1e30;overflow-wrap:anywhere}
+#game .ppw-backstage-locker-person b{color:#ffda87}
+#game .ppw-backstage-locker-panel:nth-child(2) .ppw-backstage-locker-person{background:#42372673;border-color:#896942}
+#game .ppw-backstage-locker-panel small{display:block;font:12px/1.3 system-ui;color:#bed4df}
+#game .ppw-backstage-locker-panel .ppw-eyebrow{letter-spacing:.1em;color:#ffda87;font-size:11px}
+.ppw-room-counts,.ppw-room-voices{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#game .ppw-room-counts button{background:#0c192990;padding:7px 4px}
+.ppw-room-counts strong{font-size:21px;color:#7fe5fc}
+.ppw-room-voices{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
+#game .ppw-room-voices button.ppw-backstage-locker-person{grid-template-columns:1fr;align-content:start}
+#game .ppw-backstage-workspaces button{min-height:44px;padding-inline:3px}
+@media(min-width:880px){#game .ppw-backstage-locker{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ppw-project-card,.ppw-project-watch,.ppw-dojo-panel>section{padding:12px;border-radius:15px;border:1px solid #37546c;background:linear-gradient(125deg,#182e41,#111e2c);min-width:0}
+.ppw-project-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ppw-project-card>:nth-child(-n+3){grid-column:1/-1}
+.ppw-project-card p,.ppw-project-watch p{font:13px/1.45 system-ui;color:#bfcedc;margin:4px 0}
+.ppw-project-card .ppw-v22-career-button:first-child,.ppw-project-watch .ppw-v22-career-button{display:flex;align-items:center;text-align:left;gap:9px;overflow-wrap:anywhere}
+.ppw-project-card b{margin-left:auto;font-size:11px;color:#ffe09b;text-transform:uppercase}
+.ppw-project-card small{display:block}
+.ppw-project-card .ppw-development-rail{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.ppw-project-card .ppw-development-rail span{height:10px;border-radius:3px;background:#41566a}
+.ppw-project-card .ppw-development-rail [data-response=CONNECTED]{background:#5ce4f6}
+.ppw-project-card .ppw-development-rail [data-response=MIXED]{background:#f1c271}
+.ppw-project-card .ppw-development-rail [data-response=COOL]{background:#d88181}
+.ppw-v22-career-panel{scroll-margin-top:95px}
+.ppw-dojo-place progress{accent-color:#71def6}
+.ppw-dojo-place .ppw-dojo-progress>div:first-child progress{accent-color:#ecc16d}
+body .ppw-wrestler-profile .ppw-profile-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+body .ppw-wrestler-profile .ppw-profile-tabs .ppw-profile-tab{min-width:0!important;padding-inline:1px!important;font-size:clamp(11px,3.2vw,14px);width:100%;min-height:44px}
+html[data-ppw-screen=backstage] #game .ppw-messenger .ppw-room-thread.ppw-backstage-phone-header{background:linear-gradient(90deg,#0d2336e0,#071322a6),url("/branding/arena-pulse/backstage.webp") center/cover!important}

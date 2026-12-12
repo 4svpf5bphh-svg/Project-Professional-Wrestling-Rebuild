@@ -57,6 +57,7 @@ test("signed audience feedback reaches the right office and dossier",async({page
    }
    await page.setViewportSize({width:390,height:844});
    await dossier.getByRole("button",{name:"Character",exact:true}).click();
+   await dossier.getByText("Manager assignment",{exact:true}).click();
    await dossier.getByRole("button",{name:"Choose manager",exact:true}).click();
    const chooser=page.getByRole("dialog",{name:"On-screen manager",exact:true});
    await chooser.getByRole("button",{name:"Samoa Joe",exact:true}).click();

@@ -103,7 +103,7 @@ export async function readWrestlerDirectory(
     plan_wage_limit:string|null;plan_cash_reserve:string|null;plan_show_limit:string|null;
     active_roster_depth:{men:number;women:number};
     next_tv:{name:string;weekIndex:number}|null;next_ppv:{name:string;weekIndex:number}|null;
-    manager_id:string|null;projects?:Record<string,boolean|{paused:boolean;name:string;approach:string}>|null}>(`
+    manager_id:string|null;projects?:Record<string,boolean|{paused:boolean;name:string;approach:string;mentor:string|null;form:[number,string][]}>|null}>(`
    SELECT w.year,w.week,w.revision,w.seed,
     owner.cash::text,
     CASE WHEN owner.weekly_media_income IS NULL OR owner.weekly_sponsor_income IS NULL
@@ -126,8 +126,12 @@ export async function readWrestlerDirectory(
       AND adviser.start_week_index<=(w.year-1)*52+w.week-1
       AND adviser.expires_week_index>=(w.year-1)*52+w.week-1
      ORDER BY adviser.staff_id LIMIT 1) AS manager_id,
-    ${f.view==="ROSTER"?`(SELECT jsonb_object_agg(p.person_id,jsonb_build_object('paused',p.paused,'name',person.name,'approach',p.approach))
-     FROM ppw_career_projects p JOIN ppw_people person ON person.world_id=p.world_id AND person.person_id=p.person_id WHERE p.world_id=w.world_id AND p.promotion_id=owner.promotion_id) AS projects,`:""}
+    ${f.view==="ROSTER"?`(SELECT jsonb_object_agg(p.person_id,jsonb_build_object('paused',p.paused,'name',person.name,'approach',p.approach,
+       'mentor',mentor.name,'form',coalesce((SELECT jsonb_agg(jsonb_build_array(o->'weekIndex',o->'response'))
+        FROM jsonb_array_elements(p.observations) o),'[]'::jsonb)))
+     FROM ppw_career_projects p JOIN ppw_people person ON person.world_id=p.world_id AND person.person_id=p.person_id
+     LEFT JOIN ppw_people mentor ON mentor.world_id=p.world_id AND mentor.person_id=p.mentor_id
+     WHERE p.world_id=w.world_id AND p.promotion_id=owner.promotion_id) AS projects,`:""}
     (w.phase IN ('OPEN','UPDATING') AND w.next_lock_at>clock_timestamp()) AS can_edit
    FROM ppw_worlds w JOIN ppw_promotion_controls c
     ON c.world_id=w.world_id AND c.player_id=$2 AND c.promotion_id=$3 AND c.active

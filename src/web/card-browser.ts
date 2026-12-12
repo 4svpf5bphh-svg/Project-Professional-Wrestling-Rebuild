@@ -869,6 +869,7 @@ function personaPort(call:ReturnType<typeof createCardClient>,
  };
  return {
   load:personId=>call("backstage",personId?{personId}:{inboxOnly:true}),
+  lockerRoom:()=>call("lockerRoom"),
   promises:(view,cursor)=>call("backstagePromises",{view,cursor}),
   consultStaff:()=>call("staffConsultation"),
   markRead:personId=>read("markBackstageRead",{personId}),

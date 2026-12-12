@@ -1,5 +1,12 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-12 — MPR8.1 · Private talent desks
+
+Parent `d69170263e6f780c19513b80c3d693aff25f9cae`. Grouped all Dossier tabs, expanded the actual Locker Room and added project progress, trainer identity and Dojo links. One owner-checked query on opening Locker Room returns up to six signed working ties, three projects and scoped published advice. No new inbox query or polling. Seven targeted PG tests passed including the five-read inbox and two-read directory. Typecheck, signed living-crowd manager change and iPhone dossier history passed after retaining the 65px safe area. Inspected 390px empty and populated views. Remote Commons photos fall back to initials on network denial. The existing adviser has no career-specific category.
+
+Next verify the stale market and implement the remaining comparisons. Final evidence and integrated gates pending. Resolve the checkpoint with `git log -1 origin/multiplayer-readiness/mpr8-1-visual-fidelity` after fetching. Release remains separate.
+
+
 ## 2026-12-12 — MPR8.1 · Planner and certified wording
 
 Parent `23dadbbfd6123e9a05c3f1ddb6431f58625e1933`. The signed planShow handler now validates and carries optional production. Planner shows the cost component and saved level. The weekly rail fits complete names. Result copy uses the certified sides and quotes angle headlines. Typecheck and 24 focused result, economics, territory and AI preparation tests passed. Three isolated Chromium runs of milestone17-mpr81-production (-g LEAN, STANDARD, PREMIUM) each created and edited drafts, checked legacy omission, rejected invalid input and confirmed a card through manual disposable settlement. Identical Crown Pavilion TV inputs quoted and settled production at $25,118, $29,550 and $35,460 respectively. No multiplier or migration change.
