@@ -24,7 +24,7 @@ export type DirectoryRole="ALL"|SignedRole;
 export type DirectoryContract="ALL"|"EXCLUSIVE"|"LIMITED_NON_EXCLUSIVE";
 export type DirectoryInterest="ALL"|"OPEN_PLUS"|"INTERESTED_PLUS";
 export interface DirectoryFilter{
- view:DirectoryView;search?:string;division?:DirectoryDivision;
+ view:DirectoryView;personId?:string;search?:string;division?:DirectoryDivision;
  availability?:MarketAvailability;role?:DirectoryRole;contract?:DirectoryContract;
  interest?:DirectoryInterest;sort?:DirectorySort;minPopularity?:number;minOverness?:number;
  minRecognition?:number;minMomentum?:number;minInRing?:number;minCraft?:number;minPresentation?:number;
@@ -53,6 +53,7 @@ type PersonRow={
 };
 export function validateDirectoryFilter(f:DirectoryFilter){
  if(!f||!["ROSTER","MARKET"].includes(f.view)||
+  (f.personId!==undefined&&(f.view!=="MARKET"||typeof f.personId!=="string"||!f.personId||f.personId.length>200))||
   !["ALL","MEN","WOMEN","MANAGERS"].includes(f.division??"ALL")||
   !["ALL","APPROACHABLE","FREE_AGENT","NON_EXCLUSIVE"].includes(f.availability??"ALL")||
   (f.role!==undefined&&f.role!=="ALL"&&!isSignedRole(f.role))||
@@ -283,6 +284,7 @@ export async function readWrestlerDirectory(
     )))::integer AS score
    ) interest
    WHERE p.world_id=$1 AND p.status IN ('ACTIVE','INJURED')
+    ${f.personId?"AND p.person_id=$19":""}
     AND ($4::text='ALL' OR p.booking_division=$4 OR ($4='MANAGERS' AND p.wrestling_manager_skill IS NOT NULL))
     AND ($5::text='' OR p.name ILIKE '%' || $5 || '%')
     AND ($6::integer IS NULL OR p.popularity >= $6)
@@ -310,7 +312,7 @@ export async function readWrestlerDirectory(
    [who.worldId,who.promotionId,now,f.division,f.search,
     f.minPopularity??null,f.minRecognition??null,f.minMomentum??null,
     f.minCraft??null,f.minPresentation??null,f.availability,f.limit+1,f.offset,
-   f.role,f.contract,f.interest,f.minInRing??null,f.minOverness??null]);
+   f.role,f.contract,f.interest,f.minInRing??null,f.minOverness??null,...(f.personId?[f.personId]:[])]);
   const hasMore=rows.length>f.limit;
   return {year:auth[0]!.year,week:auth[0]!.week,
    currentWeekIndex:now,worldRevision:Number(auth[0]!.revision),

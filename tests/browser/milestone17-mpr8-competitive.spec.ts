@@ -47,8 +47,11 @@ test("signed managers accept a Ratings War challenge and keep booking skeletons 
   await signIn(page,managerId);
   await signIn(rival,rivalManagerId);
   await ratings(page);
-  await page.getByLabel("Rival promotion").selectOption(rivalPromotionId);
-  await page.getByRole("combobox",{name:"Compare",exact:true}).selectOption("ATTENDANCE");
+  await page.getByRole("button",{name:/^Rival promotion ·/}).click();
+  await page.getByRole("dialog",{name:"Rival promotion"}).getByRole("button",{name:"Atlas Wrestling"}).click();
+  await page.getByRole("button",{name:/^Compare ·/}).click();
+  await page.getByRole("dialog",{name:"Compare"}).getByRole("button",{name:"Average certified attendance"}).click();
+  await expect(page.getByRole("button",{name:"Compare · Average certified attendance"})).toBeVisible();
   await page.getByRole("button",{name:"Preview invitation"}).click();
   const preview=page.getByRole("dialog",{name:"Review challenge"});
   await expect(preview).toContainText("Crown Wrestling challenges Atlas Wrestling");

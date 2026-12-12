@@ -9,6 +9,7 @@ export async function seedFidelityWorld(pool:TransactionPool,worldId:string){
  await saveRightHandPreference(pool,{worldId,promotionId,playerId:managerId},{character:"BRICK",editorialOptIn:false});
  await withWorldTransaction(pool,async tx=>{
   const args=[worldId,promotionId];
+  await tx.query("UPDATE ppw_venues SET capacity=12500 WHERE world_id=$1 AND venue_id='arena-1'",[worldId]);
   await tx.query("UPDATE ppw_people SET overness=78 WHERE world_id=$1 AND person_id='samoa-joe'",[worldId]);
   await tx.query(`UPDATE ppw_people SET contract_priorities='{"money":25,"role":10,"prestige":10,"schedule":10,"loyalty":40,"exposure":5}' WHERE world_id=$1`,[worldId]);
   await tx.query(`INSERT INTO ppw_backstage_requests(world_id,request_id,promotion_id,person_id,kind,created_week_index,source_contract_id)

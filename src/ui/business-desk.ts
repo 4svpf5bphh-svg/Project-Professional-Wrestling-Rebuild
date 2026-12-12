@@ -1,6 +1,8 @@
 import {mountRatingsChallenges,type RatingsChallengePort} from "./ratings-challenge.js";
 import {compareTouringStrategies} from "../domain/touring-forecast.js";
-import {PRODUCTION_LEVELS,productionMultipliers,producerSavingRate} from "../domain/staff-production.js";
+import {productionCards,touringCards} from "./event-comparisons.js";
+import {factRows} from "./talent-facts.js";
+import {producerSavingRate} from "../domain/staff-production.js";
 import type {readStaffWorkspace} from "../db/staff-workspace.js";
 import type {PlannerView} from "../db/planner-workspace.js";
 import {sponsorBonusTerms} from "../domain/sponsor-performance.js";
@@ -920,18 +922,7 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
    if(production)figures.append(item("Production",money(-production.amount),"Last four weeks"));
    costs.append(figures);
    const presentation=panel("Production & broadcast");
-   const productionComparison=el("div","ppw-finance-snapshot");
-   const estimates=filters("Presentation level",PRODUCTION_LEVELS.map(level=>[
-    level,level[0]!+level.slice(1).toLowerCase()] as const),"STANDARD",level=>{
-    const scale=productionMultipliers[level];
-    const sample=(kind:"REGULAR"|"PREMIUM")=>view?.shows.find(show=>show.bookingClass===kind)?.productionCost;
-    const regular=sample("REGULAR"),premium=sample("PREMIUM");
-    productionComparison.replaceChildren(
-     item("Regular show",regular===undefined?"Awaiting a receipt":money(Math.round(regular*scale)),"At recent event spending"),
-     item("Premium event",premium===undefined?"Awaiting a receipt":money(Math.round(premium*scale)),"At recent event spending"));
-   });
-   presentation.append(estimates.group,productionComparison,
-    el("p","ppw-business-muted","Compare packages at your latest certified event spend. The Planner uses the selected venue and signed terms for the next event."),
+   presentation.append(productionCards(port.loadTouringPlan,view.worldRevision),
     businessLink("Choose show production","planner"));
    if(port.loadProductionStaff){
     const staffing=panel("Production specialist");
@@ -2017,8 +2008,14 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
       item.append(el("strong","",money(offer.weeklyIncome)+"/week · "+
        offer.termWeeks+" weeks"));
       const ending=current.find(d=>d.endWeekIndex===now);
-      const baseline=ending?.baselineIncome??(offer.kind==="BROADCAST"?business.weeklyMediaIncome:business.weeklySponsorIncome);
-      if(baseline!==null){
+      if(ending){
+       const currentPay=ending.currentWeeklyIncome??ending.weeklyIncome;
+       item.append(factRows(["Current guarantee",money(currentPay)+"/wk"],
+        ["Next guarantee",money(offer.weeklyIncome)+"/wk"],["Weekly difference",money(offer.weeklyIncome-currentPay)],
+        ["Next term",offer.termWeeks+" weeks"],["Decision",business.commercialMarketShared?"Sealed bid":"Review terms"]));
+      }
+      const baseline=ending?.currentWeeklyIncome??ending?.weeklyIncome??(offer.kind==="BROADCAST"?business.weeklyMediaIncome:business.weeklySponsorIncome);
+      if(!ending&&baseline!=null){
        const change=offer.weeklyIncome-baseline;
        item.append(el("small","",change===0?"Same income as your current weekly rate":
         money(Math.abs(change))+(change>0?" more":" less")+" each week for the term"));
@@ -2184,20 +2181,9 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
        output.append(el("p","ppw-business-muted","A scheduled show and an available home venue are needed for a comparison."));
        return;
       }
-      output.append(el("p","ppw-business-muted","Four-week estimates use scheduled dates, local demand, standard production, base travel and recent comparable appearance fees. Cast, rivals and actual attendance can change the result."));
-      for(const route of routes){
-       const row=el("article","ppw-business-choice");
-       row.append(el("h3","",route.name));
-       if(route.totals){
-        const dates=route.events.map(event=>event.venue.marketName+" · "+event.venue.name);
-        row.append(el("p","ppw-business-muted",dates.join(" / ")));
-        const scenarios=el("div","ppw-business-event-stats");
-        for(const label of ["cautious","expected","strong"] as const)
-         scenarios.append(metric(label[0]!.toUpperCase()+label.slice(1),money(route.totals[label])));
-        row.append(scenarios);
-       }else row.append(el("p","ppw-business-muted","No eligible venue for one or more dates."));
-       output.append(row);
-      }
+      output.append(touringCards(routes,events),el("p","ppw-business-muted",
+       "Scheduled dates · saved ticket strategy or Standard · Standard production. Base travel only, no cast draw. Appearance fees average the last four weeks by event type, or zero without receipts. Rivals and actual attendance can change the result. Choose venues in Planner."));
+      compare.hidden=true;
      }catch(error){
       output.replaceChildren(el("p","ppw-business-muted",error instanceof Error?error.message:"Forecast unavailable."));
      }finally{compare.disabled=false;}

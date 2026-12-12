@@ -1,5 +1,12 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-12 — MPR8.1 · Weekly priorities, sealed offers and current quotes
+
+Parent `315ac05260d5c590055fe47d497b0aab2a9faad9`. Private market recovery retains edits and targets a single eligible person. Home groups real decisions, alternatives and updates. Public reach and territorial context share the existing Industry query. Ratings War uses pop-outs. Investment compares a real draft on demand and Touring renders the existing forecast by venue and scenario. Typecheck and signed Chromium mpr7-business, mpr8-competitive and mpr81-private passed including all nine route and scenario combinations, three levels, rival privacy, saved move edit, two stale submissions and a dropped successful receipt with one persisted offer. Thirteen Home, notice and commercial checks and the recruitment journeys passed. Inspected 390px captures. Added the private journey to the existing hosted browser jobs.
+
+Next finish Booking, investigate the previous hosted smoke failure and compare the integrated captures. Resolve the checkpoint with `git log -1 origin/multiplayer-readiness/mpr8-1-visual-fidelity` after fetching. Release remains separate.
+
+
 ## 2026-12-12 — MPR8.1 · Private talent desks
 
 Parent `d69170263e6f780c19513b80c3d693aff25f9cae`. Grouped all Dossier tabs, expanded the actual Locker Room and added project progress, trainer identity and Dojo links. One owner-checked query on opening Locker Room returns up to six signed working ties, three projects and scoped published advice. No new inbox query or polling. Seven targeted PG tests passed including the five-read inbox and two-read directory. Typecheck, signed living-crowd manager change and iPhone dossier history passed after retaining the 65px safe area. Inspected 390px empty and populated views. Remote Commons photos fall back to initials on network denial. The existing adviser has no career-specific category.

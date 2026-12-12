@@ -1,3 +1,4 @@
+import {createChoiceDialog} from "./choice-dialog.js";
 import {CHALLENGE_LABELS,CHALLENGE_METRICS,ratingsChallengePreview,type ChallengeMetric} from "../domain/ratings-challenge.js";
 import type {readRatingsChallenges,changeRatingsChallenge} from "../db/ratings-challenges.js";
 import {confirmAction} from "./confirm-action.js";
@@ -54,11 +55,8 @@ export function mountRatingsChallenges(port:RatingsChallengePort){
    if(view.canEdit&&view.eligible.length){
     const form=node("div","","ppw-business-filters");
     const select=(label:string,options:readonly {value:string;label:string}[])=>{
-     const field=document.createElement("label");
-     const choice=document.createElement("select");
-     field.textContent=label;
-     for(const option of options)choice.append(new Option(option.label,option.value));
-     field.append(choice);form.append(field);
+     const choice={value:options[0]!.value};
+     form.append(createChoiceDialog(label,choice.value,options,value=>{choice.value=value;},false,true));
      return choice;
     };
     const opponent=select("Rival promotion",view.eligible.map(p=>({value:p.id,label:p.name})));
@@ -72,7 +70,10 @@ export function mountRatingsChallenges(port:RatingsChallengePort){
     }));
     controls.append(form);
    }else if(!view.eligible.length)controls.append(node("p","Another human-managed promotion can accept a challenge.","ppw-business-muted"));
-   for(const row of view.rows){
+   for(const group of ["Invitations","Active challenges","History"]){
+    const rows=view.rows.filter(row=>(row.status==="INVITED"?"Invitations":row.status==="ACTIVE"?"Active challenges":"History")===group);
+    if(rows.length)archive.append(node("h3",group));
+    for(const row of rows){
     const card=node("article","","ppw-business-choice");
     card.append(node("h4",row.challenger+" vs "+row.opponent),
      node("p",row.preview,"ppw-business-muted"));
@@ -90,6 +91,7 @@ export function mountRatingsChallenges(port:RatingsChallengePort){
       card.append(button(label,()=>void submit({kind,challengeId:row.id,preview:row.preview},row.preview,label)));
     }
     archive.append(card);
+    }
    }
   }catch(error){
    messages.textContent=error instanceof Error?error.message:"Challenge unavailable.";
