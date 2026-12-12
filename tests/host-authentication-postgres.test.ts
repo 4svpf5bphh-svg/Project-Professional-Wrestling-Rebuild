@@ -115,6 +115,7 @@ test("End-to-end host: two signed players, one World, independent claims and pri
    undefined,cookie2))).json();
   assert.deepEqual(optionsForSecond.availablePromotions.map((option:{id:string})=>option.id),[promoB],
    "A controlled company and its cash must stay out of another manager’s comparison");
+  assert.equal("weekly" in optionsForSecond.availablePromotions[0],false);
   assert.equal("startingCash" in optionsForSecond.availablePromotions[0],false,
    "Companies formerly controlled by a player keep their private finances");
   assert.equal((await post("/api/claim",{requestId:"claim2",expectedRevision:3,

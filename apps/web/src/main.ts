@@ -1358,6 +1358,8 @@ function showClaim(){
   card.append(el("p","ppw-access-muted","No unclaimed promotions are currently available."),
    button("Refresh World",()=>void loadSession()));
  }
+ if(session.availablePromotions.some(p=>p.weekly))card.append(el("p","ppw-access-muted",
+  "Compare this week's guarantees before event costs and appearance fees. Meet a board target with 64+ confidence to compete for a higher-tier offer early next season. Both companies must be healthy."));
  let choosing=false;
  for(const p of session.availablePromotions){
   const item=el("div","ppw-access-promotion");
@@ -1372,7 +1374,26 @@ function showClaim(){
   if(typeof p.startingCash==="number")facts.append(el("span","","Starting cash · "+formatDollars(p.startingCash)));
   if(p.rosterHighlights?.length)facts.append(el("span","","Featured talent · "+p.rosterHighlights.join(", ")));
   if(p.championships?.length)facts.append(el("span","","Championships · "+p.championships.join(", ")));
-  if(p.broadcastNetwork)facts.append(el("span","","Broadcast · "+commercialCompanyName(p.broadcastNetwork)));
+  if(p.broadcastNetwork)facts.append(el("span","","Signed broadcast · "+commercialCompanyName(p.broadcastNetwork)));
+  if(p.weekly){
+   const q=p.weekly;
+   const baseline=el("strong","ppw-access-margin","Weekly margin · "+(q.margin<0?"−":q.margin>0?"+":"")+formatDollars(Math.abs(q.margin)));
+   baseline.dataset.risk=q.margin<0?"short":"covered";
+   identity.append(baseline);
+   const budget=el("details","ppw-access-budget");
+   budget.append(el("summary","","Weekly finances & obligations"),
+    el("p","","Recurring income "+formatDollars(q.media+q.sponsor)+" · Media "+formatDollars(q.media)+
+     " · Sponsors "+formatDollars(q.sponsor)),
+    el("p","","Talent & staff payroll "+formatDollars(q.payroll)+" · Fixed overhead "+formatDollars(q.overhead)),
+    el("p","",q.broadcastEnd!==null?"Broadcast through Y"+(Math.floor(q.broadcastEnd/52)+1)+" W"+(q.broadcastEnd%52+1)+
+     (q.airingDay?" · "+["","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][q.airingDay]:""):
+     q.media>0?"Inherited media income · no signed broadcaster":"No signed broadcaster"),
+    el("p","",q.expiring+" wrestlers with deals ending in the next four weeks · "+
+     (q.mandate?"Board · "+q.mandate.toLowerCase().replaceAll("_"," ")+" · "+q.qualified+"/"+q.target+" weeks":
+     "New board goal · "+q.target+" qualifying weeks if chosen now")));
+   if(q.health)facts.append(el("span","","Financial health · "+q.health.toLowerCase().replaceAll("_"," ")));
+   facts.append(budget);
+  }else if(p.startingCash===undefined)facts.append(el("span","","Financial handover available after takeover."));
   if(facts.childElementCount)identity.append(facts);
   item.append(identity);
   item.append(button("Run this promotion",async()=>{

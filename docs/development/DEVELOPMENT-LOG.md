@@ -1,3 +1,7 @@
+## 2026-12-12 — MPR8.3 · Title commitments and starting companies
+
+Parent `b7b1c1a169a16059c67209139f294ce07c17d67b`. C and D implemented, including additive 0240 after pending 0239. Three signed career journeys and authentic five-company Chromium comparison passed, five targeted PostgreSQL/domain tests passed. Existing consultation wording repaired. Next finish editorial and career edge cases and integrated measurements, then verify both workflows including WebKit on the final revision. [Evidence](mpr8-3/EVIDENCE.md). Fetch `multiplayer-readiness/mpr8-3-living-careers` and compare HEAD to git ls-remote origin refs/heads/multiplayer-readiness/mpr8-3-living-careers before resuming. Single writer. MPR8.2 remains the unreleased baseline. No release, production, reset, paid calls, cron or MPR9.
+
 ## 2026-12-12 — MPR8.3 · Certified career episodes and consent alternatives
 
 Parent `dbb3e972ecbce99db532597ca8a74ffc2e18a10b`. A and B core implementation, 78 and 20 targeted checks passed plus 11 including new cases. Consent read still nine statements. Continue C and D, signed career and disagreement journeys and integrated E. [Evidence](mpr8-3/EVIDENCE.md). Fetch `multiplayer-readiness/mpr8-3-living-careers` and compare HEAD to git ls-remote origin refs/heads/multiplayer-readiness/mpr8-3-living-careers before resuming. Single writer. MPR8.2 remains the unreleased baseline. No release, production, reset, paid calls, cron or MPR9.

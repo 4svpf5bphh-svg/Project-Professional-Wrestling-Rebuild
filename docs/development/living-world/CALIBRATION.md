@@ -1038,3 +1038,7 @@ Synthetic production generator and related tests passed 173/173. Four allowance 
 ### MPR8.3 · Certified career episodes and consent alternatives
 
 A and B core implementation, 78 and 20 targeted checks passed plus 11 including new cases. Consent read still nine statements. Continue C and D, signed career and disagreement journeys and integrated E. [Measurements](../mpr8-3/EVIDENCE.md).
+
+### MPR8.3 · Title commitments and starting companies
+
+C and D implemented, including additive 0240 after pending 0239. Three signed career journeys and authentic five-company Chromium comparison passed, five targeted PostgreSQL/domain tests passed. Existing consultation wording repaired. Next finish editorial and career edge cases and integrated measurements, then verify both workflows including WebKit on the final revision. [Measurements](../mpr8-3/EVIDENCE.md).

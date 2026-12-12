@@ -50,6 +50,7 @@ on:
       - "db/migrations/0220_backstage_decision_terms.sql"
       - "db/migrations/0221_certified_show_delivery.sql"
       - "db/migrations/0239_broadcast_valuation.sql"
+      - "db/migrations/0240_story_commitments.sql"
       - "docs/development/mpr8-2/**"
       - "src/domain/ai-attractions.ts"
       - "src/domain/show-audience.ts"
@@ -155,6 +156,7 @@ jobs:
               -v ON_ERROR_STOP=1 -f "$migration" > /dev/null
           done
           PGPASSWORD=ppw_test createdb -h localhost -U ppw_test -T ppw_test ppw_m8_genesis
+          PGPASSWORD=ppw_test createdb -h localhost -U ppw_test -T ppw_test ppw_m8_genesis_webkit
       - name: Import authentic source into disposable World and certify playtest population
         working-directory: rebuild
         env:
@@ -275,12 +277,14 @@ jobs:
           PPW_M8_REDUCED_MOTION: '1'
         run: |
           npm run web:build
-          npx playwright install chromium
+          npx playwright install --with-deps chromium webkit
           node scripts/ppw.mjs playtest milestone17-genesis-partnership.spec.ts
+          PPW_M8_BROWSER=webkit PPW_M8_DATABASE_URL="${PPW_M8_DATABASE_URL}_webkit" \
+            PPW_M8_EVIDENCE="$PPW_M8_EVIDENCE/webkit" node scripts/ppw.mjs playtest milestone17-genesis-partnership.spec.ts
       - name: Retain signed Genesis partnership captures
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ppw-genesis-partnership
-          path: ${{ runner.temp }}/ppw-genesis-partnership/*.png
+          path: ${{ runner.temp }}/ppw-genesis-partnership/**/*.png
           if-no-files-found: ignore

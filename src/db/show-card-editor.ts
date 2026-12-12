@@ -1,3 +1,5 @@
+import {openStorySql} from "./story-commitments.js";
+import type {StoryRecord} from "../domain/story-commitment.js";
 import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
 import {angleDuration,showProgramme} from "../domain/show-delivery.js";
 import type {ShowTier} from "../domain/legacy-show-economics.js";
@@ -293,7 +295,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
     [readBookedInterference(s.payload)!.personId]:[])
   ]))];
   if(personIds.length>100)throw new Error("Too many show wrestler identities");
-  const activeProgrammes=await tx.query<{
+  const activeProgrammes=await tx.query<{championship_id:string|null;
    programme_id:string;heat:number|null;repetition:number;
    activity_count:number;segment_count:number;label:string;
    programme_format:"RIVALRY"|"SOLO"|"RELATIONSHIP"|"FACTION";follow_up:unknown;
@@ -301,7 +303,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
     contractId:string|null;appearanceFee:number|null;creativeControl:string|null}[];
    last_chapter:{kind:string;weekIndex:number;segmentKind:string|null;crowd:number;
     sceneLocation:string|null;scenePurpose:string|null}|null}>([
-   "SELECT p.programme_id,p.heat,p.repetition,p.activity_count,p.segment_count,",
+   "SELECT p.programme_id,p.championship_id,p.heat,p.repetition,p.activity_count,p.segment_count,",
    "p.programme_format,CASE WHEN p.programme_format='RIVALRY' THEN",
    "COALESCE(string_agg(CASE WHEN r.side='A'",
    "THEN COALESCE(person.name,team.name,r.ref_id) END,' & '",
@@ -390,17 +392,17 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    "LEFT JOIN ppw_tag_teams team ON team.world_id=r.world_id",
    "AND team.team_id=r.ref_id AND r.ref_kind='TEAM'",
    "WHERE p.world_id=$1 AND p.promotion_id=$2 AND p.status='ACTIVE'",
-   "GROUP BY p.programme_id,p.heat,p.repetition,p.activity_count,p.segment_count,p.programme_format",
+   "GROUP BY p.programme_id,p.championship_id,p.heat,p.repetition,p.activity_count,p.segment_count,p.programme_format",
    "ORDER BY p.programme_id LIMIT 101"
    ].join(" "),[id.worldId,id.promotionId,(show.year-1)*52+show.week-1]);
   if(activeProgrammes.length>100)throw new Error("Too many active programmes");
-  const titles=await tx.query<{
+  const titles=await tx.query<{story:StoryRecord|null;
    championship_id:string;name:string;division:"SINGLES"|"TAG";
    booking_division:"MEN"|"WOMEN"|null;prestige:number|null;
    holder_name:string|null;holder_id:string|null;current_reign_id:string|null;
    cycle_open:boolean;interim_name:string|null;unify_by_week_index:number|null;heritage_rule:HeritageRule|null;
   }>([
-   "SELECT c.championship_id,c.name,c.division,c.current_reign_id,c.booking_division,c.prestige,c.heritage_rule,",
+   `SELECT ${openStorySql} AS story,c.championship_id,c.name,c.division,c.current_reign_id,c.booking_division,c.prestige,c.heritage_rule,`,
    "COALESCE(p.name,t.name) AS holder_name,r.person_id AS holder_id,",
    "(cycle.opened_week_index IS NOT NULL) AS cycle_open,cycle.unify_by_week_index,",
    "COALESCE(interim_person.name,interim_team.name) AS interim_name",
@@ -534,6 +536,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
   const creativeConcerns=await creativeReviewsInTransaction(tx,id.worldId,[{
    showId:id.showId,promotionId:id.promotionId,
    weekIndex:(show.year-1)*52+show.week-1,slots,
+   reviewRules:new Map(titles.map(t=>[t.championship_id,t.heritage_rule])),
    reviewCast:new Set(selectedPeople.flatMap(p=>p.contract_id?[p.contract_id]:[])),
    checkStanding:links.some(x=>x.kind==="MATCH")
   }]);
@@ -566,7 +569,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
     appearanceFee:p.appearance_fee===null?null:Number(p.appearance_fee),contractId:p.contract_id,
     creativeControl:p.creative_control,
     workingConnections:Array.isArray(p.working_connections)?p.working_connections:[]})),
-   championships:titles.map(c=>({championshipId:c.championship_id,
+   championships:titles.map(c=>({championshipId:c.championship_id,...(c.story?{story:c.story}:{}),
     name:c.name,division:c.division,
     ...(show.event_finance?{prestige:c.prestige??0}:{}),
     bookingDivision:c.booking_division,holderName:c.holder_name,
@@ -591,7 +594,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
        laterBeatRecorded:direction.laterMatchRecorded===true||
         direction.laterAngleRecorded===true
       }:null;
-    return {programmeId:p.programme_id,programmeFormat:p.programme_format,
+    return {programmeId:p.programme_id,programmeFormat:p.programme_format,storyTitle:p.championship_id,
      label:p.label,heat:p.heat,
      repetition:p.repetition,activityCount:p.activity_count,
      segmentCount:p.segment_count,latestFollowUp,
@@ -1018,10 +1021,15 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
     const titleIds=titleMatches.map(m=>m.payload.championshipId!);
     if(new Set(titleIds).size!==titleIds.length)
      throw new Error("A title may be contested only once on a card");
-    const titleRows=await tx.query<{championship_id:string;division:string;
+    const titleRows=await tx.query<{other_card:boolean;story:StoryRecord|null;championship_id:string;division:string;
      person_id:string|null;team_id:string|null;champion_people:string[];booking_division:"MEN"|"WOMEN"|null;
      interim_people:string[];cycle_open:boolean;unify_by_week_index:number|null;heritage_rule:HeritageRule|null}>([
-     "SELECT c.championship_id,c.division,c.booking_division,r.person_id,r.team_id,c.heritage_rule,",
+     `SELECT ${openStorySql} AS story,c.championship_id,c.division,c.booking_division,r.person_id,r.team_id,c.heritage_rule,`,
+     `EXISTS(SELECT FROM ppw_booking_drafts d JOIN ppw_card_slots other USING(world_id,draft_id)
+       WHERE d.world_id=c.world_id AND d.promotion_id=c.promotion_id AND d.year=$4 AND d.week=$5
+        AND d.draft_id<>$6 AND d.status IN ('DRAFT','SUBMITTED') AND other.kind='MATCH'
+        AND other.payload->>'championshipId'=c.championship_id
+        AND (other.payload ? 'storyClause' OR c.championship_id=ANY($7::text[]))) AS other_card,`,
      reignPeopleSql("r")+" AS champion_people,"+reignPeopleSql("interim")+" AS interim_people,",
      "(cycle.opened_week_index IS NOT NULL) AS cycle_open,cycle.unify_by_week_index",
      "FROM ppw_championships c LEFT JOIN ppw_championship_reigns r",
@@ -1031,13 +1039,23 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
      activeInterimJoin,
      "WHERE c.world_id=$1 AND c.promotion_id=$2 AND c.status='ACTIVE'",
      "AND c.championship_id=ANY($3::text[])"
-    ].join(" "),[input.worldId,input.promotionId,titleIds]);
+    ].join(" "),[input.worldId,input.promotionId,titleIds,show.year,show.week,input.showId,
+      titleMatches.filter(m=>m.payload.storyClause).map(m=>m.payload.championshipId)]);
     if(titleRows.length!==titleIds.length)
      throw new Error("Title must belong to the active promotion");
     const byTitle=new Map(titleRows.map(t=>[t.championship_id,t]));
     for(const m of titleMatches){
      const title=byTitle.get(m.payload.championshipId!)!;
      const layout=readCanonicalMatchLayout(m.payload);
+     if(title.other_card)throw Error("Use a single title match this week when agreeing a story condition.");
+     const {storyClause:clause,storyOverride}=m.payload;
+     const active=title.story&&week<=title.story.due?title.story:null;
+     if(clause&&(active||title.person_id!==clause.championId||title.cycle_open))
+      throw Error("Choose the current champion and resolve any existing story commitment.");
+     const restricted=active?.kind==="LAST_CHANCE"&&!m.payload.championshipContest&&
+      m.payload.participants.some(p=>p.personId===active.personId);
+     if(storyOverride!==(restricted?active!.id:undefined))
+      throw Error("Review the last chance. An early title rematch costs one point of promotion trust once certified.");
      const ruleError=championshipRuleError(title.heritage_rule,m.payload);
      if(ruleError)throw new Error(ruleError);
      const kind=m.payload.championshipContest;
@@ -1079,12 +1097,12 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
    // only when its two sides fit exactly one orientation of that feud.
    // Fetch all promotion-owned sides ONCE, never once per wrestler or match.
    const programmePeople=await tx.query<{
-    programme_id:string;person_id:string;side:"A"|"B";
+    programme_id:string;championship_id:string|null;person_id:string;side:"A"|"B";
     programme_format:"RIVALRY"|"SOLO"|"RELATIONSHIP"|"FACTION"}>([
     // The original Programme authority is the side-ref roster, including
     // expanded tag memberships. The legacy participant projection can be
     // absent in imported/rerolled Worlds; don't silently lose match links.
-    "SELECT r.programme_id,r.side,p.programme_format,",
+    "SELECT r.programme_id,r.side,p.programme_format,p.championship_id,",
     "CASE WHEN r.ref_kind='PERSON' THEN r.ref_id ELSE tm.person_id END AS person_id",
     "FROM ppw_programme_side_refs r",
     "JOIN ppw_programmes p ON p.world_id=r.world_id",
@@ -1112,6 +1130,13 @@ export async function saveShowCardMatches(pool:TransactionPool,input:SaveCardEdi
     }]:[];
    }),programmePeople.map(p=>({programmeId:p.programme_id,
     personId:p.person_id,side:p.side})));
+   for(const {payload,slotId} of matches){
+    const clause=payload.storyClause;
+    if(clause&&!automaticMatchLinks.some(l=>l.slotId===slotId&&l.programmeId===clause.programmeId&&
+      programmePeople.some(p=>p.programme_id===l.programmeId&&p.programme_format==="RIVALRY"&&
+       (!p.championship_id||p.championship_id===payload.championshipId))))
+     throw Error("A title condition needs the two opponents in the active title programme.");
+   }
     const explicitMatchLinks=validateNonRivalMatchLinks(matches.flatMap(m=>{
      if(!m.programmeId)return [];
      const layout=readCanonicalMatchLayout(m.payload);

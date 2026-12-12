@@ -98,6 +98,8 @@ try{
      const roster=page.locator(".ppw-directory-list .ppw-wrestler-card").first();
      const routes={
       roster:await navigate(()=>page.goto(host.origin+"/#/roster"),roster),
+      dossier:await navigate(()=>roster.click(),page.getByRole("dialog",{name:"Wrestler dossier"}).locator(".ppw-profile-tab").first()),
+      closeDossier:await page.keyboard.press("Escape"),
       backstage:await navigate(()=>page.goto(host.origin+"/#/backstage"),page.locator(".ppw-pulse-inbox-status")),
       rosterBack:await navigate(()=>page.goBack(),roster),
       business:await navigate(()=>page.goto(host.origin+"/#/business"),page.getByRole("heading",{name:"Operating position",exact:true})),

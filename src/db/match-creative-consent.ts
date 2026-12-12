@@ -5,7 +5,8 @@ import type {SqlRows} from "./world-operations.js";
 import {standingCoveredConcerns} from "./standing-programme-review.js";
 import {normalizeBookableMatch} from "../domain/bookable-match.js";
 import {contractAvailability} from "../domain/contract-availability.js";
-export type CreativeReviewShow={showId:string;promotionId:string;weekIndex:number;slots:readonly {slot_id:string;kind:string;payload:unknown}[];reviewCast?:ReadonlySet<string>;checkStanding?:boolean};
+import {championshipRuleError,type HeritageRule} from "../domain/championship-heritage-rule.js";
+export type CreativeReviewShow={reviewRules?:ReadonlyMap<string,HeritageRule|null>;showId:string;promotionId:string;weekIndex:number;slots:readonly {slot_id:string;kind:string;payload:unknown}[];reviewCast?:ReadonlySet<string>;checkStanding?:boolean};
 import {buildCreativeConcerns,creativeApprovalRequired,creativeDiscussion,finishAlternatives,creativeMatchSignature,
  type CreativeConcern,type CreativeContract,type CreativeRight}
  from "../domain/match-creative-consent.js";
@@ -99,8 +100,10 @@ export async function creativeReviewsInTransaction(tx:SqlRows,worldId:string,
   const own=contracts.find(c=>c.contract_id===terms.contractId&&c.promotion_id===show.promotionId);
   if(own)concern.discussion=creativeDiscussion(match,terms,own.history);
   if(match.participants.some(p=>!show.reviewCast!.has(p.contractId)))continue;
-  proposals.set(concern,finishAlternatives(match,concern.personId).map(finish=>{
+  proposals.set(concern,finishAlternatives(match,concern.personId).flatMap(finish=>{
    const next=normalizeBookableMatch({...match,plannedFinish:finish});
+   if(next.championshipId&&(!show.reviewRules?.has(next.championshipId)||
+    championshipRuleError(show.reviewRules.get(next.championshipId),next)))return [];
    const required=buildCreativeConcerns(show.showId,show.promotionId,[{slotId:concern.slotId,payload:next}],scoped(show));
    return {finish,signatures:required.filter(c=>c.requiresConsent).map(c=>
     creativeMatchSignature(show.showId,c.slotId,c.personId,c.contractId,next))};

@@ -1,3 +1,5 @@
+import {storyRecordSql} from "./story-commitments.js";
+import type {StoryRecord} from "../domain/story-commitment.js";
 import {rightHandColumn,rightHandView,type RightHandRow} from "./right-hand.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 /** Canonical programme lifecycle from the original PPW, adapted to row-scoped
@@ -55,7 +57,7 @@ async function assertPromotion(tx:SqlRows,scope:Scope,includeAssistant=false):Pr
 export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
  return withSqlClient(pool,async tx=>{
   const auth=await assertPromotion(tx,scope,true),currentWeek=(auth.year-1)*52+auth.week-1;
-  const rows=await tx.query<{programme_id:string;status:string;
+  const rows=await tx.query<{story:StoryRecord|null;programme_id:string;status:string;
     programme_format:ProgrammeFormat;heat:number|null;
    repetition:number;activity_count:number;match_count:number;segment_count:number;
    side_a_wins:number;side_b_wins:number;draws:number;
@@ -70,6 +72,9 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
    wrestler_changes:{personId:string;name:string;beforePopularity:number|null;
     beforeMomentum:number|null;afterPopularity:number|null;afterMomentum:number|null}[]}>([
    "SELECT programme.programme_id,programme.status,programme.programme_format,programme.heat,programme.repetition,programme.championship_id,programme.creative_intent,",
+   `(SELECT ${storyRecordSql} FROM ppw_story_commitments a JOIN ppw_people challenger USING(world_id,person_id)
+     WHERE a.world_id=programme.world_id AND a.promotion_id=programme.promotion_id
+      AND a.programme_id=programme.programme_id ORDER BY a.made DESC LIMIT 1) AS story,`,
    "started_week_index,ended_week_index,activity_count,match_count,",
    "segment_count,side_a_wins,side_b_wins,draws,",
    "direction.choice AS direction_choice,direction.show_id AS direction_show_id,",
@@ -345,7 +350,7 @@ export async function readProgrammeWorkspace(pool:TransactionPool,scope:Scope){
     matchCount:p.match_count,segmentCount:p.segment_count,
     sideAWins:p.side_a_wins,sideBWins:p.side_b_wins,draws:p.draws,
     championshipId:p.championship_id,
-    creativeIntent:parseProgrammeCreativeIntent(p.creative_intent),
+    ...(p.story?{story:p.story}:{}),creativeIntent:parseProgrammeCreativeIntent(p.creative_intent),
     blueprintProgress:(()=>{
      const intent=parseProgrammeCreativeIntent(p.creative_intent);
      const blueprint=STORY_BLUEPRINTS.find(b=>b.id===intent?.blueprintId);

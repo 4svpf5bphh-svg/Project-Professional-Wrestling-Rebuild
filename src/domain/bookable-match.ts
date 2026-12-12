@@ -1,3 +1,4 @@
+import {readStoryTerms,type StoryClause} from "./story-commitment.js";
 import {readInterimContestKind,type InterimContestKind} from "./interim-championship.js";
 import {readMatchPsychology,type MatchPsychology} from "./booking-psychology.js";
 import {isTournamentBlockBout,isTournamentFixtureNo,TOURNAMENT_FORMATS,type TournamentBoutNo,type TournamentFormat} from "./tournament-bracket.js";
@@ -38,6 +39,7 @@ const intents=new Set(["COMPETITIVE","SHOWCASE","DOMINANT","TECHNICAL",
  "HIGH_RISK","STORY","PROTECTIVE","EPIC"]);
 const multiFinishes=new Set(["CLEAN_PIN","FLASH_PIN","SUBMISSION","PROTECTED_FINISH"]);
 export interface BookableMatch extends MatchPsychology {
+ storyClause?:StoryClause;storyOverride?:string;
  matchType:"SINGLES"|"TAG"|"BATTLE_ROYAL";
  family:"INDIVIDUAL"|"TEAMS";
  sides:{sideId:MatchSideId;participants:{personId:string;contractId:string}[]}[];
@@ -169,6 +171,7 @@ export function normalizeBookableMatch(input:unknown):BookableMatch{
   ...(layout.ruleset==="ELIMINATION"?{
    ruleset:"ELIMINATION" as const,eliminationOrder:[...layout.eliminationOrder]}:{}),
   plannedFinish:finish,plannedLengthMinutes:length,intent,
+  ...readStoryTerms(raw,layout.participants.map(p=>p.personId)),
   ...readMatchPsychology(raw,{format,size:layout.sides[0]!.participants.length,
    elimination:layout.ruleset==="ELIMINATION",finish,championship:raw.championshipId!==undefined,
    winner:layout.scriptedWinnerSide!==null}),

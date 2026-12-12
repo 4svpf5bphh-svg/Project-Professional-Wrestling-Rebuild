@@ -1,3 +1,4 @@
+import {storySummary} from "../domain/story-commitment.js";
 import {appendRightHand} from "./right-hand.js";
 import {programmeHeatBand} from "../domain/programme-signals.js";
 import {createChoiceDialog} from "./choice-dialog.js";
@@ -367,6 +368,7 @@ export function mountProgrammeDesk(root:HTMLElement,port:ProgrammeDeskPort,
     row.title="Certified crowd response grouped by show week, separate from rivalry heat";
     glance.append(row);
    }
+   if(p.story)glance.append(element("p","ppw-booking-hint",storySummary(p.story)));
    const lastCertifiedMatch=p.recentActivity.find(x=>x.kind==="MATCH");
    const sideAName=p.sideA.map(x=>x.name).join(" & ");
    const sideBName=p.sideB.map(x=>x.name).join(" & ");
