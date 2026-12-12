@@ -332,8 +332,8 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   const advanced=el("section","ppw-directory-advanced-terms");
   advanced.append(el("h4","","Detailed terms"));
   advanced.append(selection("Contract type",[
-   ["LIMITED_NON_EXCLUSIVE","Non-exclusive · purchased dates"],
-   ["EXCLUSIVE","Exclusive · unlimited appearances"],
+   ["LIMITED_NON_EXCLUSIVE","Non-exclusive"],
+   ["EXCLUSIVE","Exclusive"],
    ["ONE_OFF","One appearance"]
   ] as const,draft.family,next=>{
    const prior=draft.family;draft.family=next;
@@ -345,6 +345,8 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    else draft.dates=Math.min(draft.dates,2*draft.weeks);
    openAdvancedTerms.add(personId);render();
   }));
+  if(draft.family!=="ONE_OFF")advanced.append(el("small","ppw-directory-muted",
+   draft.family==="EXCLUSIVE"?"Unlimited appearances during the term.":"Appearances use purchased dates."));
   advanced.append(selection("Contract role expectation",contractRoleOptions(draft.role),draft.role,next=>{draft.role=next;}));
   if(draft.family!=="ONE_OFF")advanced.append(selection("Creative rights",[
    ["NONE","No control"],["CONSULTATION","Consultation"],
@@ -661,7 +663,8 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
   // A quick Free Agents tap must not expand the advanced filter form.
   // The summary still displays the active count until the player opens it.
   refinements.open=filtersExpanded;
-  if(filter.view==="ROSTER")refinements.hidden=!quickFiltersOpen&&!filtersExpanded;
+  refinements.hidden=!quickFiltersOpen&&!filtersExpanded&&
+   (filter.view==="ROSTER"||(!attributeCount&&!enabled));
   const refineSummary=el("summary","",
    "Refine talent"+(enabled+attributeCount?
     " · "+(enabled+attributeCount)+" active":""));
@@ -839,8 +842,9 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
    const title=document.createElement("summary");
    title.append(createWrestlerCard({...p,status:label},{
     context:filter.view,label}));
-   title.append(el("span","ppw-directory-interest",
-    "Recruitment interest · "+p.interest.replaceAll("_"," ").toLowerCase()));
+   const terms=el("div","ppw-market-summary");
+   terms.append(el("span","ppw-directory-interest","Interest · "+p.interest.replaceAll("_"," ").toLowerCase()));
+   title.append(terms);
    card.append(title);
    const detail=el("div","ppw-directory-detail");
     detail.append(el("p","ppw-directory-interest",
@@ -892,7 +896,7 @@ export function mountRosterMarket(root:HTMLElement,port:RosterMarketPort,
      actions.append(offer);
     }
     actions.onclick=e=>e.preventDefault();
-    if(p.estimatedWeeklyValue!=null)title.append(el("small","ppw-market-value","Market value "+money(p.estimatedWeeklyValue)+"/wk"));
+    if(p.estimatedWeeklyValue!=null)terms.append(el("small","ppw-market-value","Value "+money(p.estimatedWeeklyValue)+"/wk"));
     title.append(actions);
     if(editing){
      title.onclick=e=>e.preventDefault();

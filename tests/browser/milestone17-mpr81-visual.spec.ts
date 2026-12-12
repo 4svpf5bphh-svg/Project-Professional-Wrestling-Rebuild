@@ -59,10 +59,21 @@ test("authenticated desk transitions, stable renders and linked moves",async({pa
    await button(tab).click();
    await expect(button(tab)).toHaveAttribute("aria-pressed","true");
    if(tab==="Locker Room")await expect(page.locator(".ppw-backstage-locker")).toContainText("Trust 78");
-   for(const width of sizes){await page.setViewportSize({width,height:844});await frame("backstage-"+tab);}
+   for(const width of sizes){
+    await page.setViewportSize({width,height:844});await frame("backstage-"+tab);
+    const clipped=await page.locator(".ppw-backstage-tabs button:visible").evaluateAll(nodes=>
+     nodes.filter(n=>n.scrollWidth>n.clientWidth+1).map(n=>n.textContent));
+    expect(clipped,"Backstage tabs fit at "+width).toEqual([]);
+   }
   }
   await go("career");
   await expect(page.locator(".ppw-project-card")).toHaveCount(2);
+  for(const width of sizes){
+   await page.setViewportSize({width,height:844});await frame("projects");
+   const status=page.locator(".ppw-project-card b").first();
+   await expect(status).toHaveText("Active");
+   expect((await status.boundingBox())!.height).toBeLessThan(22);
+  }
   await button("Developmental Dojo").click();
   await expect(page.locator(".ppw-dojo-place")).toHaveCount(1);
   await page.getByRole("button",{name:/^Enrol a prospect ·/}).click();

@@ -47,7 +47,18 @@ test("signed managers accept a Ratings War challenge and keep booking skeletons 
   await signIn(page,managerId);
   await signIn(rival,rivalManagerId);
   await ratings(page);
-  await page.getByRole("button",{name:/^Rival promotion ·/}).click();
+  const opponentPicker=page.getByRole("button",{name:/^Rival promotion ·/});
+  for(const width of [320,390,430,1280]){
+   await page.setViewportSize({width,height:844});
+   await expect(opponentPicker).toBeVisible();
+   const opponentBox=(await opponentPicker.boundingBox())!;
+   const metricBox=(await page.getByRole("button",{name:/^Compare ·/}).boundingBox())!;
+   expect(opponentBox.width).toBeGreaterThan(200);
+   expect(opponentBox.y+opponentBox.height).toBeLessThanOrEqual(metricBox.y);
+   await screenshot(page,"invitation-"+width);
+  }
+  await page.setViewportSize({width:390,height:844});
+  await opponentPicker.click();
   await page.getByRole("dialog",{name:"Rival promotion"}).getByRole("button",{name:"Atlas Wrestling"}).click();
   await page.getByRole("button",{name:/^Compare ·/}).click();
   await page.getByRole("dialog",{name:"Compare"}).getByRole("button",{name:"Average certified attendance"}).click();
@@ -100,6 +111,14 @@ test("signed managers accept a Ratings War challenge and keep booking skeletons 
    }
    await page.goto(host.origin+"/#/market");
    await expect(page.getByRole("heading",{name:"Talent Market",exact:true})).toBeVisible();
+   const firstCandidate=page.locator(".ppw-directory-card").first();
+   await expect(firstCandidate).toBeVisible();
+   if(width===390){
+    const portrait=(await firstCandidate.locator(".ppw-wrestler-name").boundingBox())!;
+    const nav=(await page.getByRole("navigation",{name:"Promotion navigation"}).boundingBox())!;
+    expect(portrait.y+portrait.height).toBeLessThan(nav.y);
+    expect((await firstCandidate.boundingBox())!.height).toBeLessThan(245);
+   }
    await page.getByRole("button",{name:"Refine filters",exact:true}).click();
    await screenshot(page,"talent-market-"+width);
    if(width===390){
