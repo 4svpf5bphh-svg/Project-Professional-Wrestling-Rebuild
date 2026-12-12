@@ -1,3 +1,4 @@
+import {showProgramme} from "../domain/show-delivery.js";
 import {seriesNight} from "../domain/show-calendar.js";
 import {appendRightHand} from "./right-hand.js";
 import {openPpvPosterEditor,type PosterEditReply,type PosterMutation} from "./custom-ppv-poster.js";
@@ -608,6 +609,12 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
      " at "+String(contract.hour).padStart(2,"0")+":00");
     form.append(lock,node("p",contract.networkName+" · Fixed by your broadcast agreement.",
      "ppw-planner-calendar-label"));
+    if(data.eventFinance){
+     const target=showProgramme({bookingClass:"REGULAR",tier:data.eventFinance.tier,
+      seriesName:selected?.name,offerCode:contract.offerCode}).targetMinutes;
+     form.append(node("p","Aim for "+target+" min of matches and angles. Below "+Math.ceil(target*.82)+
+      " min on air, expect fewer viewers and no network bonus. Three straight misses trigger a warning.","ppw-planner-calendar-label"));
+    }
     if(port.openDeals)form.append(button("Request another broadcast day",()=>
      port.openDeals?.({year:editing!.year,week:editing!.week,
       seriesId:selectedSeriesId,...(selectedDraft?{draftId:selectedDraft}:{})})));

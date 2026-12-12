@@ -1,3 +1,4 @@
+import {shortBroadcastLoss} from "../domain/show-delivery.js";
 import type {readBookingSkeletons,changeBookingSkeleton} from "../db/booking-skeletons.js";
 import type {SkeletonSlot} from "../domain/booking-skeleton.js";
 import {appendRightHand} from "./right-hand.js";
@@ -3808,8 +3809,10 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    !mutable()||needsRevisionRefresh||(!dirty&&view.ready)||needsMatch||wizardOpen,"ppw-confirm"));
   if(view.programme&&!view.ready&&!needsMatch&&usedMinutes<view.programme.targetMinutes){
    const short=view.programme.targetMinutes-usedMinutes;
+   const loss=view.programme.contracted?shortBroadcastLoss(usedMinutes,view.programme.targetMinutes):0;
    foot.append(el("small","ppw-card-time-warning",short+" min below the programme expectation. "+
     (short>view.programme.targetMinutes*.18?
+     loss?"At this length, expect "+loss+"% less TV audience, no network bonus and weaker repeat demand.":
      "A short show can reduce repeat demand"+(view.programme.format==="TV"?" and affect your broadcaster review.":"."):
      "A small shortfall may draw a delivery warning.")+" You can still confirm."));
   }

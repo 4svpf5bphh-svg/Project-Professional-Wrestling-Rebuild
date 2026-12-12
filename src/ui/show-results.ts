@@ -1010,10 +1010,13 @@ function mountCompletedContent(root:HTMLElement,show:CompletedShowView,port:Resu
  if(delivery){
   const result=delivery.status==="SHORT"?"Short programme":
    delivery.status==="OVERRUN"?"Broadcast overrun":delivery.status==="MARGINAL"?"Timing warning":"Programme fulfilled";
+  const loss=delivery.audienceLossPercent;
+  const risk=loss?" Short runtime cut the TV audience by "+loss+
+   "% before competition. No network bonus. Check Business → Deals for your next review.":"";
   const note=delivery.demandLoss>0?" A short programme reduced local repeat demand.":"";
   overview.append(node("p","ppw-manager-snapshot-note",
    result+" · "+delivery.deliveredMinutes+" of "+delivery.targetMinutes+" programme minutes · "+
-   "Audience satisfaction "+delivery.satisfaction+"/100."+note));
+   "Audience satisfaction "+delivery.satisfaction+"/100."+note+risk));
  }
  if(show.economics?.attendanceBasis){
   const {attendance,bookedDemand,attendanceBasis}=show.economics;

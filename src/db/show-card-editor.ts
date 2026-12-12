@@ -91,7 +91,7 @@ type ShowRow={year:number;week:number;status:string;revision:string|number;seed:
  show_day:number|null;venue_id:string|null;lock_ready_fingerprint:string|null;
  show_name:string|null;promotion_name:string;venue_name:string|null;market_name:string|null;
  skeleton_plan:import("../domain/booking-skeleton.js").BookingSkeletonPlan|null;booking_class:"REGULAR"|"PREMIUM";ticket_strategy:string|null;
- tier:ShowTier;offer_code:string|null;legacy_tv:boolean;programme_name:string|null;
+ tier:ShowTier;current_broadcast_valuation:boolean;offer_code:string|null;legacy_tv:boolean;programme_name:string|null;
  booking_open:boolean;within_window:boolean;is_current_week:boolean;broadcast_package:string|null;
  event_finance?:EventFinanceContext&{frozenDemand:number|null;frozenTicketYield:number|null;productionStaffId:string|null};
  booking_financials?:{
@@ -102,8 +102,10 @@ type ShowRow={year:number;week:number;status:string;revision:string|number;seed:
  advisers?:{role:string;staffId:string;alumnus?:unknown;legacy?:boolean}[];
  tournament_bouts?:BookableTournamentFixture[];right_hand?:RightHandRow|null};
 function programmeFor(show:ShowRow){
- return showProgramme({bookingClass:show.booking_class,tier:show.tier,
+ const programme=showProgramme({bookingClass:show.booking_class,tier:show.tier,
   seriesName:show.programme_name,offerCode:show.offer_code,hasLegacyTv:show.legacy_tv});
+ if(programme.format==="TV"&&show.offer_code&&show.current_broadcast_valuation)programme.contracted=true;
+ return programme;
 }
 type SlotRow={slot_id:string;position:number;kind:string;payload:unknown};
 type CombinedCardRow={slot_id:string|null;position:number|null;kind:string;
@@ -128,7 +130,7 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
  const rows=await tx.query<ShowRow>([
   "SELECT d.year,d.week,w.revision,w.seed,d.status,d.show_day,d.venue_id,",
   "d.lock_ready_fingerprint,d.show_name,d.booking_class,d.ticket_strategy,CASE WHEN d.skeleton_owner_player_id=$2 THEN d.skeleton_plan END AS skeleton_plan,p.tier,",
-  "network.offer_code,coalesce(p.weekly_media_income,0)>0 AS legacy_tv,",
+  "d.current_broadcast_valuation,network.offer_code,coalesce(p.weekly_media_income,0)>0 AS legacy_tv,",
   "coalesce(series.name,d.show_name) AS programme_name,",
   "p.name AS promotion_name,v.name AS venue_name,mkt.name AS market_name,",
   "(SELECT style FROM ppw_kp_broadcast_packages WHERE player_id=$2) AS broadcast_package,",

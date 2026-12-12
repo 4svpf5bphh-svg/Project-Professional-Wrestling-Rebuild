@@ -1,5 +1,9 @@
 # Current PPW development state — MPR8.2
 
+## 2026-12-12 — MPR8.2 · C · Contract delivery
+
+Parent `eaa1dcfd94caa1051433a6348bd3e897825fe0c2`. Certified runtime now affects both TV measures on new contracted cards. Paired 13-week checks and populated migration retry passed. D distribution and E integration remain. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.
+
 ## 2026-12-12 — MPR8.2 · B · Recurring series
 
 Parent `e9d7bdba8b658891ce0b7fd1f593b67b8b1300c3`. Stock and inherited nights implemented, signed day overrides preserved. Typecheck and 70 tests passed. C delivery, D distribution and E integrated verification next. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.

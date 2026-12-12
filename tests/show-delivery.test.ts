@@ -70,3 +70,26 @@ test("a short certified episode misses on length despite its rating, while an ag
  assert.equal(review(6)?.milestone,"RECOVERED");
  assert.equal(review(6)?.bonusEligible,true);
 });
+
+import {projectShowAudience} from "../src/domain/show-audience.js";
+
+test("only a signed, current TV valuation reduces both audience measures before rounding",()=>{
+ const base={tier:"LOCAL" as const,eventType:"REGULAR" as const,mediaReach:75,
+  awareness:64,liveStrength:70,loyalty:59,wrestlingInterest:78,expectedDemand:2500,averageMatchRating:4.75};
+ const signed={...showProgramme({bookingClass:"REGULAR",tier:"LOCAL",offerCode:"BROADCAST_GROWTH"}),contracted:true};
+ const assess=(programme:typeof tv,minutes:number)=>assessShowDelivery({...evidence,programme,
+  bookedMinutes:67,matchMinutes:minutes,angleMinutes:0,afterBellMinutes:0});
+ const short=assess(signed,13);
+ assert.equal(short.audienceLossPercent,65);
+ assert.equal(assess(signed,42).audienceLossPercent,24);
+ for(const minutes of [55,64,67,97])assert.equal(assess(signed,minutes).audienceLossPercent,undefined);
+ for(const programme of [tv,showProgramme({bookingClass:"REGULAR",tier:"LOCAL"}),
+   showProgramme({bookingClass:"PREMIUM",tier:"LOCAL"})])
+  assert.equal(assess(programme,13).audienceLossPercent,undefined);
+ assert.equal(assess({...signed,slotMinutes:60,targetMinutes:44},44).status,"FULFILLED");
+ const full=projectShowAudience(base),reduced=projectShowAudience({...base,audienceLossPercent:65});
+ assert.ok(Math.abs(reduced.estimatedViewers!-full.estimatedViewers!*.35)<1000);
+ assert.ok(reduced.householdRating!<full.householdRating!*.45);
+ assert.deepEqual(projectShowAudience({...base,eventType:"MAJOR",audienceLossPercent:65}),
+  projectShowAudience({...base,eventType:"MAJOR"}));
+});

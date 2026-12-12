@@ -49,6 +49,12 @@ on:
       - "db/migrations/0219_wrestling_manager_talent.sql"
       - "db/migrations/0220_backstage_decision_terms.sql"
       - "db/migrations/0221_certified_show_delivery.sql"
+      - "db/migrations/0239_broadcast_valuation.sql"
+      - "docs/development/mpr8-2/**"
+      - "src/domain/ai-attractions.ts"
+      - "src/domain/show-audience.ts"
+      - "src/domain/show-calendar.ts"
+      - "src/db/show-economics.ts"
       - "src/db/living-world-career-settlement.ts"
   workflow_dispatch:
 permissions:

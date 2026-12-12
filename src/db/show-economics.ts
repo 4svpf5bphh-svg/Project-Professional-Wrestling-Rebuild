@@ -210,6 +210,8 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   worldStaffWithAlumni(x.seed,[],x.production_alumnus?[x.production_alumnus]:[]).find(s=>s.staffId===x.production_staff_id)??null;
  if(x.production_staff_id&&!employee)
   throw new Error("Unknown assigned World production employee");
+ const programmeDelivery=input.deliveredProgramme?assessShowDelivery({...input.deliveredProgramme,
+  ticketStrategy:x.ticket_strategy,productionLevel:x.production_level??undefined,averageStars:input.averageMatchRating}):null;
  const audience=input.deliveredProgramme?.programme.format==="LIVE"?
   {format:null,householdRating:null,estimatedViewers:null,ppvBuys:null}:
   projectShowAudience({tier:x.tier,
@@ -217,12 +219,11 @@ export async function settleCompletedShowEconomics(tx:SqlRows,input:SettleShowIn
   mediaReach:x.media_reach,awareness:x.awareness,liveStrength:x.live_strength,
   loyalty:x.loyalty,wrestlingInterest:x.wrestling_interest,
   expectedDemand:adjustedDemand,averageMatchRating:input.averageMatchRating,
+  audienceLossPercent:programmeDelivery?.audienceLossPercent,
   ...(input.certifiedBooking&&x.booking_class==="PREMIUM"?{premiumBooking:{
    headliners:input.certifiedBooking.headliners,programmeHeat:input.certifiedBooking.programmeHeat,
    titlePrestige:input.certifiedBooking.titlePrestige,recentEvents:x.recent_premium??0,
   }}:{})});
- const programmeDelivery=input.deliveredProgramme?assessShowDelivery({...input.deliveredProgramme,
-  ticketStrategy:x.ticket_strategy,productionLevel:x.production_level??undefined,averageStars:input.averageMatchRating}):null;
  const campaignAudience=audience.householdRating!==null&&x.tv_campaign_delivered!==null?
   televisionCampaignRating(audience.householdRating,x.tv_campaign_delivered):null;
  const ppvRevenue=distributorNetPpvRevenue(x.tier,audience.ppvBuys);

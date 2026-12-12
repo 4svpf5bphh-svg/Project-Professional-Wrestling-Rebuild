@@ -1014,3 +1014,7 @@ Synthetic year certified the Rumble, four-way replacement and ladder retrieval. 
 ## MPR8.2 · B · Recurring series
 
 Reused four recent show receipts and the agreement already loaded for scoring. No migration or new calls for scheduling. [Measurements](../mpr8-2/EVIDENCE.md)
+
+## MPR8.2 · C · Contract delivery
+
+Keep paid sales, signed guarantees and existing review policy. A 13/67 episode loses 65% of pre-competition audience. Paired Local lost $23,768 in bonuses over 13 episodes. [Measurements](../mpr8-2/EVIDENCE.md)

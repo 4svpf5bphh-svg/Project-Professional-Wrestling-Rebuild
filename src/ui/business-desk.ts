@@ -1890,6 +1890,8 @@ export function mountBusinessDesk(root:HTMLElement,port:BusinessPort,
          " · Performance bonuses suspended until delivery improves":"")));
       else if(!review.bonusEligible)
        line.append(el("small","","Performance bonus not earned this week; guaranteed weekly income is unchanged"));
+      if(review.status==="SHORT_PROGRAMME")line.append(el("small","",
+       "Short broadcast · no network bonus. Deliver the next slot in full and hit the rating target to recover. Warnings at 3 and 5 consecutive misses."));
       if((review.slotWinStreak??0)>=2)line.append(el("small","",
        review.slotWinStreak+" consecutive broadcasts gained audience share against rival TV"));
       item.append(line);

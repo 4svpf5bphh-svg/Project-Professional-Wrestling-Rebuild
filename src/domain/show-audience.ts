@@ -9,6 +9,7 @@ export interface ShowAudienceInput{
  liveStrength:number;loyalty:number;wrestlingInterest:number;
  expectedDemand:number;averageMatchRating:number;
  premiumBooking?:PremiumBookingDemand;
+ audienceLossPercent?:number;
 }
 export interface PremiumBookingDemand{
  headliners:number;programmeHeat:number;titlePrestige:number;recentEvents:number;
@@ -69,7 +70,9 @@ export function projectShowAudience(x:ShowAudienceInput):ShowAudienceReceipt{
  const interest=cap(.75+x.wrestlingInterest/390,.75,1.04);
  const quality=cap(.65+x.averageMatchRating*.105,.70,1.18);
  if(x.eventType==="REGULAR"){
-  const rating=cap(.04+4.75*strength*Math.pow(reach,1.28)*
+  const loss=x.audienceLossPercent??0;
+  if(!Number.isInteger(loss)||loss<0||loss>65)throw Error("Invalid TV delivery loss");
+  const rating=(1-loss/100)*cap(.04+4.75*strength*Math.pow(reach,1.28)*
    fan*quality*interest,.01,5.5*strength+.07);
   // Local audiences can sit on either side of a network's fractional target.
   const precision=rating<1?100:10;

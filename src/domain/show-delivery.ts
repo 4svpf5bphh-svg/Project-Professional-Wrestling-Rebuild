@@ -3,6 +3,7 @@ import type {ShowTier,TicketStrategy} from "./legacy-show-economics.js";
 import type {ProductionLevel} from "./staff-production.js";
 
 export interface ShowProgramme {
+ contracted?:boolean;
  networkDay?:number;
  format:"TV"|"PPV"|"LIVE";
  slotMinutes:number|null;
@@ -49,6 +50,7 @@ export function showTransitionMinutes(slotMinutes:number|null,bookedMinutes:numb
 
 export type DeliveryStatus="FULFILLED"|"MARGINAL"|"SHORT"|"OVERRUN";
 export interface ShowDelivery {
+ audienceLossPercent?:number;
  networkDay?:number;
  format:ShowProgramme["format"];slotMinutes:number|null;targetMinutes:number;
  bookedMinutes:number;deliveredMinutes:number;elapsedMinutes:number;
@@ -56,6 +58,14 @@ export interface ShowDelivery {
  status:DeliveryStatus;satisfaction:number;demandLoss:number;
 }
 const clamp=(value:number,low:number,high:number)=>Math.max(low,Math.min(high,value));
+
+/** Retain a core audience even when the scheduled programme is interrupted.
+ * The existing 18% grace band covers routine timing variation. */
+export function shortBroadcastLoss(delivered:number,target:number){
+ if(!Number.isFinite(delivered)||delivered<0||!Number.isFinite(target)||target<=0)
+  throw Error("Invalid television runtime");
+ return Math.round(clamp(1-delivered/(target*.82),0,.65)*100);
+}
 
 /** Repeat demand reflects delivered value. Paid gates and PPV orders belong
  * to the current event and are never refunded or recalculated here. */
@@ -82,7 +92,9 @@ export function assessShowDelivery(input:{
  // already inform the established drift model and are not deducted twice.
  const demandLoss=short>.18?
   Math.min(1.35,Math.max(0,short-.18)*(2.2+(100-satisfaction)/80)):0;
- return {format:programme.format,...(programme.networkDay?{networkDay:programme.networkDay}:{}),slotMinutes:programme.slotMinutes,targetMinutes:programme.targetMinutes,
+ const audienceLossPercent=programme.contracted&&programme.format==="TV"&&status==="SHORT"?
+  shortBroadcastLoss(deliveredMinutes,programme.targetMinutes):0;
+ return {format:programme.format,...(audienceLossPercent?{audienceLossPercent}:{}),...(programme.networkDay?{networkDay:programme.networkDay}:{}),slotMinutes:programme.slotMinutes,targetMinutes:programme.targetMinutes,
   bookedMinutes,deliveredMinutes,elapsedMinutes,matchMinutes,angleMinutes,afterBellMinutes,
   status,satisfaction,demandLoss:Math.round(demandLoss*100)/100};
 }
