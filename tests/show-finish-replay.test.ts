@@ -154,3 +154,23 @@ test("certified tag, elimination and medical fallback share the real finish and 
  assert.match(report,/early exchanges.*injury.*no decision.*Interim Crown remains vacant/);
  assert.doesNotMatch(report,/Manager|pinfall|won|[“”]/);
 });
+
+test("certified finishes identify only an unambiguous fall victim",async()=>{
+ const {certifiedMatchFeature}=await import("../src/domain/show-result-colour.js");
+ const entry=match("CLEAN_PIN");
+ entry.fallout={injuries:[],eliminations:[],narration:[{kind:"NEAR_FALL",line:"Bob almost won."}]};
+ const recap=()=>certifiedMatchFeature(entry,"show").recap;
+ assert.match(recap(),/Bob almost won\. Alice pinned Bob for the three-count/);
+ entry.matchContext!.sides.push(["Cara"]);
+ assert.match(recap(),/Alice earned the three-count/);
+ for(const outcome of ["FLASH_PIN","SUBMISSION","DISQUALIFICATION","OVER_THE_TOP_ROPE","INJURY_STOPPAGE"]){
+  entry.outcome=outcome;
+  assert.match(recap(),/Alice/);
+  assert.doesNotMatch(recap(),/pinned|three-count/);
+ }
+ entry.matchContext!.winnerNames=[];
+ for(const outcome of ["TIME_LIMIT_DRAW","DOUBLE_COUNT_OUT","NO_CONTEST"]){
+  entry.outcome=outcome;
+  assert.doesNotMatch(recap(),/Alice|pinned|three-count/);
+ }
+});

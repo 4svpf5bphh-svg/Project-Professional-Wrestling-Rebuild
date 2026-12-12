@@ -1,5 +1,12 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-12 — MPR8.1 · Planner and certified wording
+
+Parent `23dadbbfd6123e9a05c3f1ddb6431f58625e1933`. The signed planShow handler now validates and carries optional production. Planner shows the cost component and saved level. The weekly rail fits complete names. Result copy uses the certified sides and quotes angle headlines. Typecheck and 24 focused result, economics, territory and AI preparation tests passed. Three isolated Chromium runs of milestone17-mpr81-production (-g LEAN, STANDARD, PREMIUM) each created and edited drafts, checked legacy omission, rejected invalid input and confirmed a card through manual disposable settlement. Identical Crown Pavilion TV inputs quoted and settled production at $25,118, $29,550 and $35,460 respectively. No multiplier or migration change.
+
+Next complete the ten visual comparisons and stale recovery. WebKit CDN denied locally, use existing hosted job. Resolve the checkpoint with `git log -1 origin/multiplayer-readiness/mpr8-1-visual-fidelity` after fetching. Release remains separate.
+
+
 MPR7 baseline and matched commercial verification are tracked in [MPR7 evidence](../mpr7/EVIDENCE.md). The released seed 7241 baseline certified 65 weeks on disposable PostgreSQL. All 40 promotion-quarter ledger movements reconcile, and Global guarantees are flat across the first year rollover. The final three-seed Cloud comparison certified 468 weeks per application and reconciled all 144 promotion-years. Twenty-four companies finished healthy for each version.
 Status: **released A1 baseline captured**. A2 owns the matched candidate and combined tuning. A3 owns selected long-run verification.
 

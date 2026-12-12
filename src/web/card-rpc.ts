@@ -1,3 +1,4 @@
+import {PRODUCTION_LEVELS} from "../domain/staff-production.js";
 import {changeBookingSkeleton,readBookingSkeletons} from "../db/booking-skeletons.js";
 import {changeRatingsChallenge,readRatingsChallenges} from "../db/ratings-challenges.js";
 import {setFeaturedAct} from "../db/featured-acts.js";
@@ -409,6 +410,8 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
     import("../domain/creative-outline.js").CreativeWeekOutline[]});
  }
  if(method==="planShow"){
+  const level=PRODUCTION_LEVELS.find(value=>value===p.productionLevel);
+  if(p.productionLevel!==undefined&&!level)throw new Error("Invalid planner request");
   if(!Number.isSafeInteger(p.year)||!Number.isSafeInteger(p.week)||
    !Number.isSafeInteger(p.day)||typeof p.ticketStrategy!=="string"||
    !["ACCESSIBLE","STANDARD","PREMIUM","PRESTIGE"].includes(p.ticketStrategy)||
@@ -421,6 +424,7 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
   return planShowAsActor(context,{worldId,promotionId,requestId,expectedRevision,
    year:p.year as number,week:p.week as number,day:p.day as number,
    marketId:id("marketId"),venueId:id("venueId"),
+   ...(level?{productionLevel:level}:{}),
    ticketStrategy:p.ticketStrategy as "ACCESSIBLE"|"STANDARD"|"PREMIUM"|"PRESTIGE",
    eventType:p.eventType as "REGULAR"|"MAJOR",
    ...(p.draftId===undefined?{}:{draftId:p.draftId as string}),

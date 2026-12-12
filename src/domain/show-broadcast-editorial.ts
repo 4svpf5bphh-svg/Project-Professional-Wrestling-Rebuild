@@ -67,7 +67,7 @@ export function writeFinalBellEditorial(show:CompletedShowView):FinalBellEditori
   (change.priorHolderName?" from "+change.priorHolderName:change.priorHolderName===null?", filling the vacancy":"")+".");
  if(stoppage)updates.push("The match involving "+stoppage.injury.personName+" ended in a medical stoppage.");
  else if(injuries[0])updates.push("There was an injury concern for "+injuries[0].injury.personName+" after the match.");
- if(angle)updates.push("Away from the matches, "+angle.headline+" drew "+
+ if(angle)updates.push("“"+angle.headline+"” drew "+
   (angle.crowdResponse>=75?"a strong reaction.":angle.crowdResponse<45?"little response.":"a mixed response."));
  if(!updates.length&&standout&&show.entries.some(e=>e.crowdResponse-standout.crowdResponse>=20))
   updates.push("The best-reviewed wrestling and the loudest reaction came in different parts of the card.");

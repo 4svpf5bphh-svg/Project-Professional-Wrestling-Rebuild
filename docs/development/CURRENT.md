@@ -1,5 +1,12 @@
 # Current PPW development state — MPR8.1 commissioned
 
+## 2026-12-12 — MPR8.1 · Planner and certified wording
+
+Parent `23dadbbfd6123e9a05c3f1ddb6431f58625e1933`. The signed planShow handler now validates and carries optional production. Planner shows the cost component and saved level. The weekly rail fits complete names. Result copy uses the certified sides and quotes angle headlines. Typecheck and 24 focused result, economics, territory and AI preparation tests passed. Three isolated Chromium runs of milestone17-mpr81-production (-g LEAN, STANDARD, PREMIUM) each created and edited drafts, checked legacy omission, rejected invalid input and confirmed a card through manual disposable settlement. Identical Crown Pavilion TV inputs quoted and settled production at $25,118, $29,550 and $35,460 respectively. No multiplier or migration change.
+
+Next complete the ten visual comparisons and stale recovery. WebKit CDN denied locally, use existing hosted job. Resolve the checkpoint with `git log -1 origin/multiplayer-readiness/mpr8-1-visual-fidelity` after fetching. Release remains separate.
+
+
 ## 2026-12-12 — MPR8.1 Visual Fidelity & Reliability commissioned
 
 MPR8 released PR #191 at `2b41bcb83faa3a1a7d9d8c6b9f3f6c642d8f6a43`. Owner identified incomplete Locker Room and Dossier layouts; ten-design audit confirms partial integration. Independent Astra review 7.0/10 (two disposable saves, 11 weeks, 75 shows, 69 targeted tests) archived at `reviews/mpr8-independent-assessment` commit `89b0d103b8ca1a5c4f851a057726e859bb0512d5`. Owner authorised [MPR8.1](MPR8-1-VISUAL-FIDELITY.md) on `multiplayer-readiness/mpr8-1-visual-fidelity`. Complete all ten exact approved interfaces plus production persistence, stale offer recovery, mobile usability and deterministic result wording. No economic overhaul, additional provider expenditure or production release. Actual paired signed visual evidence required. Commission documentation only; implementation pending.
