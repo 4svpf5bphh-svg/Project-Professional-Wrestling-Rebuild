@@ -1,4 +1,10 @@
-# Current PPW development state — MPR8.1 final cosmetic correction
+# Current PPW development state — MPR8.2 commissioned
+
+## 2026-12-12 — MPR8.2 Wrestling Authenticity — NOT STARTED
+Owner authorised preparation of the next Codex assignment. Branch `multiplayer-readiness/mpr8-2-wrestling-authenticity`, released parent `cd7a6e93adc29d9bdb6ab63c6480d54544c2b34a`. Read [MPR8.2](MPR8-2-WRESTLING-AUTHENTICITY.md) and CODEX-START.md. Complete A signature events/AI variety, B recurring TV nights, C contracted TV delivery consequences, D tier PPV economics, E integrated evidence. No broad economic overhaul; no production, release, reset, paid provider or cron. Documentation-only commissioning; no gameplay changed or new tests run. Resume from remote branch head, not earlier MPR8.1 instructions. MPR8.3 and MPR9 remain separate.
+
+## 2026-12-12 — MPR8.1 released
+PR #193 squash `cd7a6e93adc29d9bdb6ab63c6480d54544c2b34a`; exact candidate abd4371068f7f2be3f8397486c445f6394dfc6d3 passed Verify rebuild 49011940644 attempt 2 (242 main steps, 16 WebKit) and Genesis 49012129347 (23). First Chromium attempt had one intermittent Backstage-to-Market timeout; unchanged retry passed. Corrected obsolete Dojo assertion after final cosmetic pass, inspected signed WebKit screenshots. Neon backup br-holy-brook-zaqp47mu READY without compute; code-only release, no migration. Vercel production deployment dpl_BToHU9v7cD8dypGMd17DAXt8ifch READY. Physical iPhone acceptance and authenticated live smoke remain separate; no claim of those checks. Preserve all released behavior and approved layouts.
 
 ## 2026-12-12 — MPR8.1 · Owner-requested final cosmetic correction
 

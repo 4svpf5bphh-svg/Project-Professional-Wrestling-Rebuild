@@ -1,5 +1,9 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-12 — MPR8.2 commissioning
+
+Released MPR8.1 cd7a6e93adc29d9bdb6ab63c6480d54544c2b34a is the baseline. No new calibration measurements at commissioning. Use one matched authentic seed 131225 and targeted controlled broadcast/PPV scenarios per MPR8-2-WRESTLING-AUTHENTICITY.md; retain earlier MPR8 economic results as guardrails.
+
 ## 2026-12-12 — MPR8.1 · MPR8.1 presentation and settlement controls
 
 Runtime `6253a7856c0ee332b1cb48dc613df8d06f246600`. [Signed before and after measurements](../mpr8-1/README.md#matched-signed-traffic) against released MPR8. One additional statement on opening Locker Room and four on explicitly requesting a draft comparison. No observed idle requests or additional booking writes. Direct production settlement matched $25,118 Lean, $29,550 Standard and $35,460 Premium on identical Crown Pavilion TV inputs. The 318 PostgreSQL checks passed with unchanged budgets. No economic recalibration, migration, new provider, production World or long balance replay.
