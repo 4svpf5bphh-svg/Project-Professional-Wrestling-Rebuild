@@ -1,4 +1,8 @@
-# Current PPW development state — MPR8.2
+# Current PPW development state — MPR8.3 commissioned
+
+## 2026-12-12 — MPR8.3 Living Careers & AI editorial reliability — commissioned, not started
+
+Branch `multiplayer-readiness/mpr8-3-living-careers`, parent verified MPR8.2 candidate `24d8ee518450dc51174dc26d36f88572f06e4339` (both exact-head checks passed). MPR8.2 is not released; live MPR8.1 unchanged. No production migration 0239 applied. Complete [MPR8.3](MPR8-3-LIVING-CAREERS.md) A–E including issue #194, using existing gameplay and scoped evidence. No release authority. Single writer. Documentation-only checkpoint; no new gameplay or tests. MPR9 remains deferred.
 
 ## 2026-12-12 — MPR8.2 · E · Protected rematch correction
 

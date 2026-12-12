@@ -1,3 +1,7 @@
+## 2026-12-12 — MPR8.3 Living Careers & AI editorial reliability — commissioned, not started
+
+Branch `multiplayer-readiness/mpr8-3-living-careers`, parent verified MPR8.2 candidate `24d8ee518450dc51174dc26d36f88572f06e4339` (both exact-head checks passed). MPR8.2 is not released; live MPR8.1 unchanged. No production migration 0239 applied. Complete [MPR8.3](MPR8-3-LIVING-CAREERS.md) A–E including issue #194, using existing gameplay and scoped evidence. No release authority. Single writer. Documentation-only checkpoint; no new gameplay or tests. MPR9 remains deferred.
+
 ## 2026-12-12 — MPR8.2 · E · Protected rematch correction
 
 Parent `59fa3b5ec24c4c26ff332e0fee1ff4bbd84c56d2`. Reproduced the mixed playtest failure at Revolution and fixed optional win conditions after protected finishes. Unchanged mixed acceptance and 49 focused tests plus typecheck passed. Fetch this tip and verify both exact-head workflows. Owner review only after both succeed. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.

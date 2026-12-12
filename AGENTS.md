@@ -1,7 +1,7 @@
 # PPW development
 Preserve the released game, original wrestling mechanics and creative authority, multiplayer fairness and measured Neon economy. Reuse existing working code. Deliver complete playable features, not isolated scaffolding.
 
-Active roadmap: docs/development/ROAD-TO-MULTIPLAYER.md; MPR8.2 active checklist docs/development/MPR8-2-WRESTLING-AUTHENTICITY.md. Start with docs/development/CODEX-START.md and CURRENT.md; read latest DEVELOPMENT-LOG. Read relevant skills only.
+Active roadmap: docs/development/ROAD-TO-MULTIPLAYER.md; MPR8.3 active checklist docs/development/MPR8-3-LIVING-CAREERS.md. Start with docs/development/CODEX-START.md and CURRENT.md; read latest DEVELOPMENT-LOG. Read relevant skills only.
 
 - Use `node scripts/ppw.mjs help` for existing verification commands. Prefer targeted tests first and the existing hosted verification once per integrated candidate. Store verbose output outside the model context; inspect failures and concise summaries.
 - Default to a single agent. Split work only when independent changes justify the added context. Continue through routine failures; preserve scoped, tested checkpoints on the development branch.
@@ -16,8 +16,10 @@ Active roadmap: docs/development/ROAD-TO-MULTIPLAYER.md; MPR8.2 active checklist
 
 - Both managers ready must not trigger World advancement. Manual Control Room advance is operator/testing only; preserve scheduled World Lock architecture with cron disabled until separately authorised. Use one reusable baseline and targeted checks; independent matched Colab verification follows the integrated MPR6 candidate. Do not repeat full balance matrices per slice.
 
-- MPR1–5C released; alumni fix released at ef265bc3289560edf43593dd41c4656822136cfd. MPR6 released in PR #188. MPR7 released PR #189 at b0416c5fa974e129a6b5694ecb519b25d22a0f2a. MPR8 released PR #191 at 2b41bcb83faa3a1a7d9d8c6b9f3f6c642d8f6a43. MPR8.1 released PR #193 at cd7a6e93adc29d9bdb6ab63c6480d54544c2b34a. Active MPR8.2 branch multiplayer-readiness/mpr8-2-wrestling-authenticity. Read docs/development/MPR8-2-WRESTLING-AUTHENTICITY.md and preserve docs/development/mpr8/DESIGNS.md.
+- MPR1–5C released; alumni fix released at ef265bc3289560edf43593dd41c4656822136cfd. MPR6 released in PR #188. MPR7 released PR #189 at b0416c5fa974e129a6b5694ecb519b25d22a0f2a. MPR8 released PR #191 at 2b41bcb83faa3a1a7d9d8c6b9f3f6c642d8f6a43. MPR8.1 released PR #193 at cd7a6e93adc29d9bdb6ab63c6480d54544c2b34a. Active MPR8.3 branch multiplayer-readiness/mpr8-3-living-careers. Read docs/development/MPR8-3-LIVING-CAREERS.md and preserve docs/development/mpr8/DESIGNS.md.
 
 - Optional exploration efficiency: prefer narrowly scoped native searches. If an approved RTK installation is already available in a credential-free environment, use explicit commands only for verbose read-only exploration; see docs/development/RTK-TRIAL.md. Never install automatically, enable rewriting/hooks/proxies, or substitute RTK for exact evidence or PPW verification. Continue natively if unavailable.
 
 - Released MPR8 integrates approved competitive living-world, economic and role-expectation changes. Preserve MPR6 booking intelligence, existing provider allowances, bounded World-level batching and explicit human-selected public statements. Use disposable PostgreSQL and the recovered financial evidence. Keep one coding writer and require owner approval of significant visual designs.
+
+- MPR8.2 verified candidate 24d8ee518450dc51174dc26d36f88572f06e4339 is the development baseline, NOT released. Sole active assignment MPR8.3 (Living Careers and #194 editorial reliability). Do not start MPR9 or deploy.
