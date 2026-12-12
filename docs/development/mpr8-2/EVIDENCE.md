@@ -49,3 +49,44 @@ For new cards only add half the tier's standard premium production upgrade times
 [Matched quotes](distribution.jsonl) record orders as [buys, old, new] and three 2,500-seat scenarios (cold, hot, hot after four recent events) as [buys, old proceeds, new proceeds, old net, new net]. Same STANDARD, $8,500 room, $14,000 fees and 2.5 stars. Global caps at 1.6 million buys. An oversized cold venue can still lose. Planner is before cast. Card estimates include cast and fees. Results and Event Accounts itemise certified proceeds separately, with appearance fees already debited. Both signed previews and settlement respect the legacy draft marker.
 
 Typecheck, release build and 43 tsx tests passed across show-economics-postgres, commercial-ppv-sponsor-postgres, commercial-offers, event-financial-preview, premium-booking-demand, show-audience, show-card-editor-postgres, planner-territory-postgres and business-workspace-postgres. Includes every ten-buy increment, old and new atomic PG settlement in nine statements, sponsor signing and the existing five-tier 13-week payroll comparison.
+
+## E · Integrated candidate and handoff
+
+Baseline uses released mechanics at cb0918f7 with the offline reporter. Candidate uses d157ca61 mechanics and 0239. Same original-main export and command above, one 13-week run per side. [Per-company data](industry.jsonl) uses original promotion suffixes, no private cast or owner identifiers. First 13 rows are baseline. Programme tuples count programmes, matches and segments. Events list week, day, orders, distribution, attendance, gate, appearance fees and event net. Ledger entries are signed cash movements, with events before fees. Network entries give first week and ending mandate counters. [Checks](checks.jsonl) retain measured locks, signed traffic and signature outcomes.
+
+| Measure | Released | Candidate |
+| --- | ---: | ---: |
+| Regular episodes / due | 109 / 109 | 109 / 109 |
+| Off expected night | 67 | 0 |
+| Regular singles / tags / multi | 377 / 55 / 0 | 376 / 51 / 5 |
+| Regular repeat lineups | 45 / 432 | 39 / 432 |
+| Regular interview / promo / challenge | 54 / 31 / 8 | 39 / 42 / 12 |
+| Premium singles / tags / multi / battle royal | 66 / 12 / 0 / 0 | 58 / 12 / 5 / 1 |
+| Premium repeat lineups | 1 / 78 | 1 / 76 |
+| Premium interviews / total angles | 6 / 11 | 2 / 7 |
+| Regular / premium title matches | 37 / 17 | 38 / 16 |
+| Regular attendance / event net | 222,884 / $3,810,470 | 222,330 / $3,677,987 |
+| Premium attendance / event net | 44,318 / $1,009,890 | 44,123 / $1,152,542 |
+| Premium buys / distribution | 1,337,070 / $1,190,439 | 1,379,390 / $1,381,064 |
+| Commercial performance bonuses, all partners | $953,016 | $947,237 |
+| Combined closing cash | $202,716,636 | $202,688,863 |
+
+Repeat means another match with the same sorted participants within that class over 13 weeks, including intentional rematches. No regular booking used a named special stipulation in this window. Regular clean pins 237 → 240, submissions 71 → 71, protected finishes 68 → 67 and flash pins 56 → 54. Premium kept 16 epic intents and one actual injury stoppage. Both runs ended with 30 completed and 14 active programmes. Company 001 ran 13 regular tags and the two signature editions. 002 had ten regular tags and a six-bout premium. 003 ran 66 regular singles, three regular tags and completed five programmes. 006 used two multi-person matches on TV and one on premium. 009 retained a thin nine-match total across seven regular shows. No blanket expansion of its cards.
+
+Week 5 Royal Rumble moved from no battle royal and $116,955 event profit to 30 entrants, 29 distinct eliminations, winner A, over-the-top finish, 383,650 buys and $124,384 event profit. Week 9 correctly billed the four-way replacement, with three certified eliminations. Those were the only required editions in scope. Deterministic field replay and constrained eligibility are separately covered by ai-world-card. The 52-week fixture covers the later ladder. No extension of the matched quarter.
+
+Days are Monday 1 through Sunday 7. Compare each run to its own signed day, else stock night, else the first confirmed night as the stability reference. An unsigned deviation is not a breach. Every company met its weekly or odd-week cadence. Before its deal 001 aired Raw Monday, SmackDown Friday, Raw Monday. From week 4 the new Monday agreement also carries SmackDown. 002 alternated Wednesday/Saturday through week 6 then signed Saturday from week 7. 003 signed Friday in week 5. On the candidate all 26 contracted episodes met their mandates (10, 7, 9), with no misses or sanctions. Of all TV, 88 fulfilled, 12 marginal, eight short and one overrun on each run. Short episodes were inherited TV without an active deal. Use the controlled pairs in C for causality. Every premium ran on the weekend.
+
+For each company checked sum of event net against event ledger cash minus appearance charges. Cross-checked gate and distributor totals. Opening + event cash − appearance fees − guaranteed payroll + recurring net + partner bonuses − signing bonuses equals closing cash, 26/26 zero residual. All remained active, healthy and in the same tier. Six accepted AI offers in each run (three each at 004 and 007), four → five away events. Largest absolute cash difference was 007 down $64,888 to $2,835,277. Industry cash changed by −0.014%. No evidence here of a material standing threat warranting an extended economic laboratory. These are paired outcomes from multiple changes, not a long-term forecast.
+
+### Cost and mobile checks
+
+Week 1 lock 1,514 statements (487 writes), 7,099 rows in both, 1,959,968 → 1,977,288 bytes. Week 13 1,485 → 1,478 statements (429 → 426 writes), 7,681 → 7,680 rows, 2,074,376 → 2,099,807 bytes. Other statements include reads and transaction control. Added date, safety and valuation data travel with existing bounded queries. Do not infer latency gains from one run.
+
+Use PPW_M17_BROWSER_REPETITIONS=1 node scripts/ppw.mjs benchmark browser . final82 with the same route probe on each built tree and loopback signed host. Cold encoded JS 58,043 → 59,357 bytes, CSS 177,308 → 177,320. Planner, Business, Industry and Results each made one request, 4/4/4/1 SQL statements, zero changes. Planner returned 140 more SQL bytes, same response size. Results here measures an empty Tape Library. The signed test opens a real published result separately. No idle traffic in four seconds, zero provider requests.
+
+npm run typecheck and npm run web:release passed including approved asset validation. node scripts/ppw.mjs verify unit passed 1,543 with 307 environment-specific skips. verify postgres passed 311 + 5 + 4 with no skips. The signed milestone17-mpr1-delivery.spec.ts journey retains over-slot rejection, private vs public receipts, two independent confirmations leaving week 1 OPEN, explicit advance, AI settlement, replay and ledger equality. Local Chromium passed. Inspected Planner, editor, After the Bell and Commercials captures. Their new facts fit 320/390/430. Corrected the 320 warning to span the confirmation row. Signed run delivered 13/67, $134,400 gate, $95,755 profit, 65% audience loss, 0.04 vs 0.09 target and zero broadcast bonus. This separate fixture differs slightly from the archived review. Same journey included in both hosted engines. Physical iPhone acceptance remains with the owner.
+
+### Exact revision gate
+
+For account handoff fetch the named branch and compare git rev-parse HEAD with git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity. Use [branch Actions](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions?query=branch%3Amultiplayer-readiness%2Fmpr8-2-wrestling-authenticity) for the immutable runs on that SHA. Verify rebuild (including authenticated browser smoke, PG, normal World runs and WebKit) and Verify authentic original-main Genesis must both succeed on that exact revision. Earlier superseded runs are not acceptance. Record the two links with the SHA in the account handoff. No release, production changes, reset, cron, paid services, new artwork or other assignment.

@@ -1022,3 +1022,7 @@ Keep paid sales, signed guarantees and existing review policy. A 13/67 episode l
 ## MPR8.2 · D · Premium proceeds
 
 Reference orders contribute one quarter of standard tier production upgrade on new PPVs. Local 690 buys $430 → $2,382. Signed contracts, demand and previous drafts retain terms. [Measurements](../mpr8-2/EVIDENCE.md)
+
+## MPR8.2 · E · Integrated verification
+
+Matched seed 131225 over 13 weeks. All 109 regular dates met, 16 weekend PPVs, all companies healthy, exact cash. Combined ending cash −$27,773, no broader retuning. [Measurements](../mpr8-2/EVIDENCE.md)

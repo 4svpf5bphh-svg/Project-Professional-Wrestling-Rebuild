@@ -1,3 +1,7 @@
+## 2026-12-12 — MPR8.2 · E · Integrated verification
+
+Parent `d157ca61b0f22f8d516c54102b820451ff2c5abb`. A–E implementation and paired evidence complete. Local unit and PG, signed Chromium, typecheck and release build passed. Exact revision acceptance requires both hosted checks green on the remote tip. Check Actions for this SHA before owner review. No other writer or release. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.
+
 ## 2026-12-12 — MPR8.2 · D · Premium proceeds
 
 Parent `1297a24699a325d8715d25ede7bd54d08d798e4f`. Shared order valuation and forecasts complete. Typecheck, release build and 43 tests passed. Authentic candidate completed 13 weeks. Inspect paired evidence and finish signed screens and hosted verification in E. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.

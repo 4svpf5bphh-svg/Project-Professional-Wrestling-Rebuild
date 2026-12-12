@@ -1,6 +1,7 @@
 import {randomUUID} from "node:crypto";
 import {resolve} from "node:path";
-import {expect,test} from "@playwright/test";
+import {mkdir} from "node:fs/promises";
+import {expect,test,type Locator} from "@playwright/test";
 import {postgresPool} from "../../src/db/postgres.js";
 import {withWorldTransaction} from "../../src/db/transaction.js";
 import {startMilestone8Host} from "../fixtures/milestone8-local-host.js";
@@ -10,6 +11,19 @@ import {accessCode,disposableDatabaseUrl,managerId,promotionId,rivalManagerId,
 test.skip(!process.env.PPW_M8_DATABASE_URL,"Use a migrated disposable PostgreSQL instance.");
 
 test("two signed owners and an AI share the same programme rules and retain private delivery receipts",async({playwright,page})=>{
+ const inspect=async(label:string,fact:Locator)=>{
+  const output=process.env.PPW_M8_EVIDENCE;
+  if(output)await mkdir(output,{recursive:true});
+  for(const width of [320,390,430]){
+   await page.setViewportSize({width,height:844});
+   await expect(fact).toBeVisible();
+   await fact.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+   await expect(fact).toBeInViewport();
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+   expect(await fact.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+   if(output)await page.screenshot({path:resolve(output,label+"-"+width+".png")});
+  }
+ };
  const worldId="mpr1-delivery-"+randomUUID();
  const database=disposableDatabaseUrl(process.env.PPW_M8_DATABASE_URL).href;
  const db=postgresPool(database);
@@ -28,7 +42,7 @@ test("two signed owners and an AI share the same programme rules and retain priv
     headers,data:{method,worldId,promotionId:company,showId,...fields},
    });
    const editor=await (await call("load")).json();
-   expect(editor.programme).toEqual({format:"TV",slotMinutes:90,targetMinutes:67,limitMinutes:90});
+   expect(editor.programme).toEqual({format:"TV",slotMinutes:90,targetMinutes:67,limitMinutes:90,contracted:true});
    const cast=people.map(personId=>({personId,contractId:"deal-"+personId}));
    const matches=Array.from({length:people.length/2},(_,index)=>{
     const participants=cast.slice(index*2,index*2+2);
@@ -56,8 +70,14 @@ test("two signed owners and an AI share the same programme rules and retain priv
     await page.getByRole("textbox",{name:"Player ID"}).fill(playerId);
     await page.getByRole("textbox",{name:"Private access code"}).fill(accessCode);
     await page.getByRole("button",{name:"Sign in",exact:true}).tap();
+    await expect(page.getByRole("button",{name:/Ascension.*Edit card/}).first()).toBeVisible();
+    await page.goto(host.origin+"/#/planner");
+    await page.getByRole("button",{name:"Change venue / date"}).first().click();
+    await inspect("planner",page.getByText(/Below 55 min on air/));
+    await page.goto(host.origin+"/#/home");
     await page.getByRole("button",{name:/Ascension.*Edit card/}).first().tap();
     await expect(page.getByText(/53 min below the programme expectation/)).toBeVisible();
+    await inspect("card",page.getByText(/65% less TV audience/));
     await expect(page.getByRole("button",{name:"Confirm show",exact:true})).toBeEnabled();
    }
    const ready=await (await call("ready",{requestId:"confirm-"+showId,expectedRevision:saved.revision,
@@ -84,7 +104,7 @@ test("two signed owners and an AI share the same programme rules and retain priv
     expect(status).toBe("PUBLISHED");
     const owned=await (await short.call("results")).json();
     const ownedFull=await (await full.call("results")).json();
-    expect(owned.economics.programmeDelivery).toMatchObject({status:"SHORT",bookedMinutes:14,slotMinutes:90});
+    expect(owned.economics.programmeDelivery).toMatchObject({status:"SHORT",bookedMinutes:14,slotMinutes:90,audienceLossPercent:65});
     expect(ownedFull.economics.programmeDelivery).toMatchObject({status:"FULFILLED",bookedMinutes:74,slotMinutes:90});
     expect(owned.economics.programmeDelivery.satisfaction).toBeLessThan(ownedFull.economics.programmeDelivery.satisfaction);
     const publicView=await (await full.call("publicResults",{targetPromotionId:promotionId,targetShowId:"tv-1"})).json();
@@ -109,6 +129,13 @@ test("two signed owners and an AI share the same programme rules and retain priv
      format:"TV",slotMinutes:90,targetMinutes:67});
     expect(await (await advance()).json()).toMatchObject({status:"PUBLISHED"});
     expect(await receipts()).toEqual(certified);
+    await page.goto(host.origin+"/#/results");
+    await page.locator(".ppw-archive-show").filter({hasText:"Ascension"}).first().click();
+    await page.getByRole("button",{name:"Reveal next segment",exact:true}).click();
+    await page.getByRole("button",{name:"After the Bell",exact:true}).click();
+    await inspect("results",page.getByText(/Short runtime cut the TV audience by 65%/));
+    await page.goto(host.origin+"/#/commercials");
+    await inspect("commercials",page.getByText(/Short broadcast · no network bonus/));
     expect(host.providerRequests).toBe(0);
    }finally{await full.player.dispose();}
   }finally{await short.player.dispose();}

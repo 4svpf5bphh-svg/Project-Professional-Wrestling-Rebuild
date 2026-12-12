@@ -1322,6 +1322,7 @@ jobs:
         run: |
           PPW_M8_EVIDENCE=test-results/mpr7-business node scripts/ppw.mjs playtest milestone17-mpr7-business.spec.ts
           PPW_M8_EVIDENCE=test-results/mpr8-competitive node scripts/ppw.mjs playtest milestone17-mpr8-competitive.spec.ts
+          node scripts/ppw.mjs playtest milestone17-mpr1-delivery.spec.ts
           node scripts/ppw.mjs playtest milestone17-mpr81-private.spec.ts
           PPW_M8_EVIDENCE=test-results/mpr81-visual node scripts/ppw.mjs playtest milestone17-mpr81-visual.spec.ts
       - name: Retain WebKit broadcast frames
