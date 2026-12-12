@@ -1,5 +1,9 @@
 # Current PPW development state — MPR8.3 commissioned
 
+## 2026-12-12 — MPR8.3 · Ringside recovery
+
+Parent `0d91d6c0a6e664d58cef8e24ba6d73e7bfd6cff5`. Synthetic production generator and related tests passed 173/173. Four allowance statements and one mock request unchanged. Continue A–D and complete E including integrated tests. [Evidence](mpr8-3/EVIDENCE.md). Fetch `multiplayer-readiness/mpr8-3-living-careers` and compare HEAD to git ls-remote origin refs/heads/multiplayer-readiness/mpr8-3-living-careers before resuming. Single writer. MPR8.2 remains the unreleased baseline. No release, production, reset, paid calls, cron or MPR9.
+
 ## 2026-12-12 — MPR8.3 Living Careers & AI editorial reliability — commissioned, not started
 
 Branch `multiplayer-readiness/mpr8-3-living-careers`, parent verified MPR8.2 candidate `24d8ee518450dc51174dc26d36f88572f06e4339` (both exact-head checks passed). MPR8.2 is not released; live MPR8.1 unchanged. No production migration 0239 applied. Complete [MPR8.3](MPR8-3-LIVING-CAREERS.md) A–E including issue #194, using existing gameplay and scoped evidence. No release authority. Single writer. Documentation-only checkpoint; no new gameplay or tests. MPR9 remains deferred.

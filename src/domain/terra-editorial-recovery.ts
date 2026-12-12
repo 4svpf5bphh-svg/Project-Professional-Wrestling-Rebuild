@@ -34,7 +34,7 @@ function nearbySpeakers(text:string,at:number,length:number,names:string[]):stri
  * agree. Unknown or ambiguous direct speech is not laundered as fact. */
 export function restoreTerraAuthoredDialogue(text:string,entry:ShowResultEntry,creative=false):
  {text:string;changed:boolean;unsupported:boolean}{
- if(entry.type!=="SEGMENT")return {text,changed:false,unsupported:false};
+ if(entry.type!=="SEGMENT"&&!creative)return {text,changed:false,unsupported:false};
  const lines=verifiedRingsideDialogue(entry);
  const visible=[...new Set([...(entry.segmentContext?.actorNames??[]),
   ...(entry.segmentContext?.targetPresence==="ON_SCREEN"?entry.segmentContext.targetNames:[])])];
@@ -103,6 +103,18 @@ function creativeRule(error:unknown):RingsideFieldCode{
  if(/angle|cast|booking|partnership|off.screen/.test(message))return "B";
  return "M";
 }
+// Only remove stand-alone display annotations. Never edit speech or splice
+// a subject from one claim onto the finish from another.
+function presentation(text:string){
+ if(/["“”]/.test(text))return text;
+ return text
+  .replace(/^(?:(?:week|slot|card(?: segment)?)\s*[_#-]?\s*\d{1,3}\s*[,·:—-]\s*)+/i,"")
+  .replace(/\s*[(\[]\s*(?:(?:crowd (?:score|meter)|reaction score|rating)\s*[:=]?\s*)?(?:\d+(?:\.\d+)?\s*\/\s*100|[0-5](?:\.\d+)?\s*stars?)\s*[)\]]/gi,"")
+  .replace(/[,;—]\s*(?:(?:crowd (?:score|meter)|reaction score|rating)\s*[:=]?\s*\d+(?:\.\d+)?(?:\/100)?|[0-5](?:\.\d+)?\s*stars?)(?=[.!?]?$)/i,"")
+  .replace(/\b(?:certified|recorded|protected) finish\b/gi,"finish")
+  .replace(/\bprotected victory\b/gi,"victory")
+  .trim();
+}
 function finalizeCreativeRingside(input:RingsideCopy,show:CompletedShowView,fallback:RingsideCopy){
  const validate=creativeRingsideFieldValidator(show);
  const clean=(value:unknown)=>typeof value==="string"?value.trim().replace(/[\ud800-\udfff]/gu,"�").replace(/\r\n?/g,"\n").replace(/[\u00a0\u202f]/g," "):"";
@@ -121,6 +133,12 @@ function finalizeCreativeRingside(input:RingsideCopy,show:CompletedShowView,fall
    try{validate(field,quoted.text);return {text:quoted.text,code:"A" as const};}
    catch(error){return {text:"",code:creativeRule(error)};}
   };
+  const displayed=presentation(clean(raw));
+  if(displayed!==clean(raw)){
+   const reviewed=check(displayed);
+   if(reviewed.text)return {text:reviewed.text,code:"i"};
+   normalized=displayed;
+  }
   const whole=check(normalized);
   if(whole.text)return {text:whole.text,code:whole.text===raw?"A":normalized!==clean(raw)?"i":"C"};
   // Removing an independently failing paragraph must leave an independently
@@ -128,10 +146,11 @@ function finalizeCreativeRingside(input:RingsideCopy,show:CompletedShowView,fall
   const recoverable=["D","M","P","B","I","S"].includes(whole.code)&&max>=650;
   if(recoverable){
    const paragraphs=normalized.split(/\n\s*\n/);
-   const pieces=paragraphs.length>1?paragraphs:whole.code==="D"?dialogueSentences(normalized):[];
+   const pieces=paragraphs.length>1?paragraphs:
+    ["I","P","D"].includes(whole.code)?dialogueSentences(normalized):[];
    const kept=pieces.map(part=>check(part.trim()).text).filter(Boolean);
    const joined=check(kept.join(paragraphs.length>1?"\n\n":" "));
-   if(joined.text)return {text:joined.text,code:whole.code.toLowerCase()};
+   if(joined.text&&wordCount(joined.text)>=5&&!/^(?:therefore|instead|that was why|because of that)\b/i.test(joined.text))return {text:joined.text,code:whole.code.toLowerCase()};
   }
   return {text:certified.replaceAll("<","‹").replaceAll(">","›")
    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,"").slice(0,max).replace(/[\ud800-\udfff]/gu,"�")||"See the certified results.",

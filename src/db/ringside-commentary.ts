@@ -16,7 +16,7 @@ import {requestOpenAiIncentiveEditorial,buildIncentiveEditorialRequest} from "./
 import {openAiIncentiveModel,type OpenAiIncentive} from "../domain/openai-incentive-policy.js";
 import {finalizeTerraEditorial} from "../domain/terra-editorial-recovery.js";
 import {premiumScrumQuestions,readTerraPressQuestionTails} from "../domain/premium-media-scrum.js";
-import type {TerraEditorialDiagnostics} from "../domain/terra-editorial-diagnostics.js";
+import {ringsideFieldCounts,type TerraEditorialDiagnostics} from "../domain/terra-editorial-diagnostics.js";
 import {TERRA_PREVIEW_TIMEOUT_MS,TERRA_DAILY_PREVIEW_ATTEMPTS}
  from "../domain/paid-editorial-policy.js";
 import {readAdminRingsideSettings} from "./admin-ringside-settings.js";
@@ -750,8 +750,9 @@ export async function generateGroqReview(show:CompletedShowView,key:string,
      if(trace&&changed){trace.status="RECOVERED";
       trace.reason="Locally edited; see saved editorial provenance";}
      console.info(providerLabel+" editorial validated",{
+      ...(result.diagnostics.fields?ringsideFieldCounts(result.diagnostics.fields):{
       cleaned:result.diagnostics.slots.filter(s=>s.source==="CLEANED").length,
-      fallback:result.diagnostics.slots.filter(s=>s.source==="PPW_FALLBACK").length,
+      fallback:result.diagnostics.slots.filter(s=>s.source==="PPW_FALLBACK").length}),
       bookends:result.diagnostics.bookendsRepaired,warnings:result.diagnostics.warnings});
      const pressQuestions=show.bookingClass==="PREMIUM"?readTerraPressQuestionTails(decoded?.pressQuestions):{};
      return {...result.review,...(Object.keys(pressQuestions).length?{pressQuestions}:{})};

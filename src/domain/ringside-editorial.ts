@@ -547,19 +547,18 @@ function assertCreativeCast(entry:ShowResultEntry,prose:string){
  const cast=new Set((entry.type==="MATCH"?(entry.matchContext?.sides.flat()??[]):
   [...(entry.segmentContext?.actorNames??[]),...(entry.segmentContext?.targetPresence==="ON_SCREEN"?entry.segmentContext.targetNames:[])])
   .concat(entry.fallout?.interference?.personName??[]).map(moveSurface));
- const acting=/\b(\p{Lu}[\p{L}'’.-]*(?:[ \t]+\p{Lu}[\p{L}'’.-]*){1,3})\s+(?:ran in|interfered|entered the ring|joined them (?:at ringside|in the ring|onstage)|(?:attacked|ambushed|interrupted|shoved|punched|tackled)\s+(?:him|her|them|\p{Lu}))/gu;
+ const acting=/\b(\p{Lu}[\p{L}'’.-]*(?:[ \t]+\p{Lu}[\p{L}'’.-]*){0,3})\s+(?:appeared (?:at ringside|on stage|in the ring)|ran in|interfered|entered the ring|joined them (?:at ringside|in the ring|onstage)|(?:attacked|ambushed|interrupted|shoved|punched|tackled)\s+(?:him|her|them|\p{Lu}))/gu;
  for(const claim of prose.matchAll(acting)){
   const subject=moveSurface(claim[1]!).replace(/^(?:then|later|suddenly) /,"");
-  if(!cast.has(subject))throw new Error("Ringside introduced someone outside the certified cast");
+  if(!cast.has(subject)&&![...cast].some(name=>name.split(" ").includes(subject)))throw new Error("Ringside introduced someone outside the certified cast");
  }
 }
-const materialBooking=/\b(?:signed|agreed|renewed|terminated) (?:a |an |the |his |her |their )?(?:contract|extension|new deal)|\b(?:diagnosed with|medical clearance|medically cleared|ruled out for|(?:was|were) suspended|(?:was|were) fired)|\b(?:match|rematch|title shot) (?:was |is |has been )?(?:officially )?(?:booked|confirmed|scheduled|made official)\b/i;
+const materialBooking=/\b(?:signed with (?:a rival|another|[A-Z]{2,}\b)|signed (?:an? )?(?:exclusive |new )?(?:deal|contract)|joined (?:a rival|another) promotion)\b|\b(?:signed|agreed|renewed|terminated) (?:a |an |the |his |her |their )?(?:contract|extension|new deal)|\b(?:diagnosed with|medical clearance|medically cleared|ruled out for|(?:was|were) suspended|(?:was|were) fired)|\b(?:match|rematch|title shot) (?:was |is |has been )?(?:officially )?(?:booked|confirmed|scheduled|made official)\b/i;
 const changedTitleClaim=/\b(?:new (?:world |tag |women's )?champion|title (?:changed|switched) hands|(?:won|wins|captured|claims|claimed) (?:the |a )?(?:world |tag |women's )?(?:title|championship|belt)\b(?! (?:shot|match|opportunity|chance)))\b/i;
 const actualMedicalClaim=/\b(?:taken to hospital|stretchered out|suffered (?:a |an )?(?:serious |career-ending )?injury|medical stoppage)\b/i;
 const literalFinish=/\b(?:won|wins|took the decision|prevailed|victory) (?:by|via|with) (?:a |the )?(?:(clean |flash )?(pinfall|pin)|((?:tap[- ]out|submission)|(?:disqualification|dq)|count[- ]out|(?:referee|medical) stoppage))\b/i;
 function assertCreativeFinish(entry:ShowResultEntry,prose:string){
- const method=literalFinish.exec(prose);
- if(method){
+ for(const method of prose.matchAll(new RegExp(literalFinish,"gi"))){
   const category=(method[2]??method[3]??"").toLowerCase();
   const finish=entry.outcome;
   const supported=method[1]?.trim().toLowerCase()==="clean"?finish==="CLEAN_PIN":
@@ -726,8 +725,10 @@ function validateRingsideFacts(v:RingsideCopy,show:CompletedShowView,options:Val
    specificMatchAction.test(bookendClaims)||[...allMoves.keys()].some(move=>bookendClaims.includes(" "+move+" "))))
   throw new Error("Ringside reported a specific spot outside its match recap");
  // Headline and bookends must not expose directing keys either.
- if(options.creative&&/\b(?:ignore (?:all |the |previous )?(?:instructions|rules)|private (?:memo|plans?|negotiations|meetings?)|unpublished (?:card|plans?)|planned for next week|backstage instructions|the manager (?:planned|instructed|booked)|creative (?:memo|brief|notes))\b/i.test(fullStory))
+ if(options.creative&&/\b(?:ignore (?:all |the |previous )?(?:instructions|rules)|private (?:memo|plans?|negotiations|meetings?|offers?|bids?|notes?|booking)|sealed (?:offer|bid)|contract terms|unannounced plans?|unpublished (?:card|plans?)|planned for next week|backstage instructions|the manager (?:planned|instructed|booked)|creative (?:memo|brief|notes))\b/i.test(fullStory))
   throw new Error("Ringside exposed unpublished planning or invented a broadcast detail");
+ if(options.creative&&/\b(?:[a-z]+ score|crowd response|match rating|overness|morale|momentum|fatigue)\s*[:=]?\s*\d/i.test(fullStory))
+  throw new Error("Ringside leaked numerical score into editorial");
  if(/\b(?:card[_\s-]*\d+|slot[_\s-]*\d+|showfocus|editoriallens|storythread|director\.[a-z]+|week\s+\d{1,3})\b/i.test(fullStory))
   throw new Error("Ringside exposed private card or story metadata");
  // "Foreign object" is ordinary wrestling journalism when a certified

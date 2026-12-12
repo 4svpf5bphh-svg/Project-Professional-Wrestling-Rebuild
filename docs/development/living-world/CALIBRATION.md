@@ -1030,3 +1030,7 @@ Matched seed 131225 over 13 weeks. All 109 regular dates met, 16 weekend PPVs, a
 ## MPR8.2 · E · Protected rematch correction
 
 Keep established pin or submission after a protected first encounter. No eligible discretionary stipulations were applied in the matched 131225 premium sample. No financial changes. [Measurements](../mpr8-2/EVIDENCE.md)
+
+### MPR8.3 · Ringside recovery
+
+Synthetic production generator and related tests passed 173/173. Four allowance statements and one mock request unchanged. Continue A–D and complete E including integrated tests. [Measurements](../mpr8-3/EVIDENCE.md).
