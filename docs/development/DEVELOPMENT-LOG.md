@@ -1,3 +1,7 @@
+## 2026-12-12 — Final targeted industry correction commissioned
+
+Owner authorised correction of sealed recruitment awards and profitable touring opportunities on verified `144b127a48110518e69497ad427a4123d92f98e9` (run 48898248972). Retain the economic calibration, progression, signed-save compatibility and approved UI. Follow the active section of [ECONOMIC-BALANCE-ASSIGNMENT.md](mpr8/ECONOMIC-BALANCE-ASSIGNMENT.md#2026-12-12--owner-authorised-final-industry-correction-active-assignment). Diagnose actual offer outcomes and route/venue quote consistency, implement both corrections, then focused tests and one matched 156-week seed-7241 replay. No broad laboratory or automatic release. Documentation-only commissioning; implementation pending.
+
 ## 2026-12-11 — Apply economic migrations in hosted Chromium verification
 
 The hosted Chromium job prepared its test database with migrations through 0236. Finance requires the two economic migrations and passed locally with both applied. The Verify rebuild job now applies 0237 and 0238 twice, as in the populated rehearsal. Hosted WebKit already applied both migrations and passed. This verification correction ships with the economic handover. [Replay and verification evidence](mpr8/EVIDENCE.md#final-economic-replay-and-owner-handover)
