@@ -339,6 +339,7 @@ function publicBroadcastOpening(show:CompletedShowView){
  brandMeta.append(node("span","ppw-public-event-kind",showType),node("p","",promotionName));
  brandRow.append(crest,brandMeta);
  name.append(brandRow,node("h1","",show.showName??(premium?"Premium event":"The completed show")));
+ if(show.broadcastDate)name.append(node("p","ppw-muted",show.broadcastDate));
  identity.append(name);
  identity.classList.add("ppw-ringside-opening","ppw-v22-standard-opening");
  return identity;
@@ -454,7 +455,7 @@ export function renderPublicResults(root:HTMLElement,show:PublicCompletedShow,ba
   ...entry,summary:"",actorIds:[],targetIds:[]
  }));
  const result:CompletedShowView={
-  showId:show.showId,promotionName:show.promotionName,showName:show.showName,
+  showId:show.showId,promotionName:show.promotionName,showName:show.showName,broadcastDate:show.broadcastDate,
   year:show.year,week:show.week,bookingClass,crowdResponse:show.crowdResponse,
   ...(audience?{audience}:{}),
   entries,matchCount:entries.filter(entry=>entry.type==="MATCH").length,

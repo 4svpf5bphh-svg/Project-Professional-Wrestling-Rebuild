@@ -76,6 +76,7 @@ export interface CompletedWeekShow{
 }
 type ShowCareerBreakthrough={personId:string;name:string;slotId:string};
 export interface CompletedShowView {
+ broadcastDate?:string;
  showId:string;year:number;week:number;crowdResponse:number;
  showName?:string;bookingClass?:"REGULAR"|"PREMIUM";
  resultsSkin?:"TERRITORY_TV"|"FIGHT_NIGHT"|"UNDERGROUND_ZINE"|"RETRO_BOOKER_02"|null;

@@ -170,3 +170,17 @@ export function occurrences(series:readonly ShowSeries[],start:number,weeks:numb
     b.importance-a.importance||a.name.localeCompare(b.name))};
  });
 }
+
+/** World days run Monday (1) to Sunday (7). Original profiles supplied
+ * cadence and identity, but no numeric weekday. These are defaults for the
+ * stock series only. An agreement always wins, including on alternating TV. */
+export function seriesNight(promotion:string,seriesId:string|null|undefined):number|undefined{
+ const key=promotion.trim().toUpperCase();
+ if(seriesId==="calendar-default-secondary-1")return key==="WWE"?5:key==="AEW"?6:undefined;
+ if(seriesId!=="calendar-default-flagship")return;
+ return ({WWE:1,AEW:3,NXT:2,CMLL:5} as Record<string,number>)[key];
+}
+export function regularNight(promotion:string,seriesId:string|null|undefined,
+ signedDay?:number|null,previous?:Record<string,number>|null){
+ return signedDay??seriesNight(promotion,seriesId)??previous?.[seriesId??""]??previous?.[""]??null;
+}

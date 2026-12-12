@@ -99,14 +99,14 @@ export async function previewArchivedShowMatchScoresInTransaction(
 ){
     const shows=await tx.query<{year:number;week:number;seed:string|number;booking_class:"REGULAR"|"PREMIUM";
       event_importance:number|null;injury_rate_multiplier:string|number|null;
-      tier:ShowTier;staff_grace_until_week_index:number|null;offer_code:string|null;legacy_tv:boolean;programme_name:string|null;
+      tier:ShowTier;staff_grace_until_week_index:number|null;network_day:number|null;offer_code:string|null;legacy_tv:boolean;programme_name:string|null;
       media_reach:number|null;alignment_history_loaded:boolean;programme_history_loaded:boolean;
       dirty_finish_history_loaded:boolean;linked_programme_matches:boolean;
       audience_profile:AudienceProfile|null;house_style?:HouseStyleTransition|null; booking_philosophy?:Philosophy|null;
       show_staff:{staffId:string;role:StaffRole;roleSlot:number;alumnus:unknown}[];
       recent_staff_vacancies:{role:StaffRole;roleSlot:number;endedWeekIndex:number}[]}>(
       `SELECT d.year,d.week,w.seed,d.booking_class,d.event_importance,w.injury_rate_multiplier,
-          network.offer_code,coalesce(p.weekly_media_income,0)>0 AS legacy_tv,
+          network.airing_day AS network_day,network.offer_code,coalesce(p.weekly_media_income,0)>0 AS legacy_tv,
           coalesce(series.name,d.show_name) AS programme_name,p.tier,p.staff_grace_until_week_index,
           w.alignment_history_loaded,w.programme_history_loaded,
           w.dirty_finish_history_loaded,p.media_reach,
@@ -894,6 +894,7 @@ export async function previewArchivedShowMatchScoresInTransaction(
     }
     const programme=showProgramme({bookingClass:show.booking_class,tier:show.tier,
      seriesName:show.programme_name,offerCode:show.offer_code,hasLegacyTv:show.legacy_tv});
+    if(programme.format==="TV"&&show.network_day)programme.networkDay=show.network_day;
     return {titleBookings,tagTitleBookings,titleOpportunityDefences,eventImportance:show.event_importance,programme,
      matchBeatContexts,repertoires,psychologyByMatch,physicalByMatch,
      veteranMatches:new Set(includeMatchBeats?layouts.flatMap((layout,i)=>

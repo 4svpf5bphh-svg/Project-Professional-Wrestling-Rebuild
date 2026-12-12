@@ -688,3 +688,18 @@ test("Replacement elimination and ladder fields obey different finish and risk r
   assert.equal(main.plannedFinish,attraction==="CHAMBER"?"CLEAN_PIN":"RETRIEVAL");
  }
 });
+
+import {defaults,regularNight,seriesDue} from "../src/domain/show-calendar.js";
+test("alternating identities keep distinct nights until a fixed slot overrides both",()=>{
+ for(const [name,days] of [["WWE",[1,5]],["AEW",[3,6]]] as const){
+  const series=defaults(name,1,4);
+  for(let i=0;i<13;i++){
+   const due=series.find(s=>s.eventType==="REGULAR"&&seriesDue(s,i))!;
+   assert.equal(regularNight(name,due.seriesId,null),days[i%2]);
+   assert.equal(regularNight(name,due.seriesId,7),7);
+  }
+ }
+ assert.equal(regularNight("WWE","custom",null,{custom:2}),2);
+ assert.equal(regularNight("WWE","custom",4,{custom:2}),4);
+ assert.equal(regularNight("Other",null,null,{"":3}),3);
+});

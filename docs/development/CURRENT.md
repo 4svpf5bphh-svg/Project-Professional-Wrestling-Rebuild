@@ -1,5 +1,9 @@
 # Current PPW development state — MPR8.2
 
+## 2026-12-12 — MPR8.2 · B · Recurring series
+
+Parent `e9d7bdba8b658891ce0b7fd1f593b67b8b1300c3`. Stock and inherited nights implemented, signed day overrides preserved. Typecheck and 70 tests passed. C delivery, D distribution and E integrated verification next. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.
+
 ## 2026-12-12 — MPR8.2 · A · Signature booking
 
 Parent `0e3374752a3b53e92c62d62827b9ac8b92219ef0`. AI field selection, replacement billing, payoff rules and context angles implemented. 45 focused checks and the 52-week World passed. Continue B through E including the matched candidate. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.

@@ -3,6 +3,7 @@ import type {ShowTier,TicketStrategy} from "./legacy-show-economics.js";
 import type {ProductionLevel} from "./staff-production.js";
 
 export interface ShowProgramme {
+ networkDay?:number;
  format:"TV"|"PPV"|"LIVE";
  slotMinutes:number|null;
  targetMinutes:number;
@@ -48,6 +49,7 @@ export function showTransitionMinutes(slotMinutes:number|null,bookedMinutes:numb
 
 export type DeliveryStatus="FULFILLED"|"MARGINAL"|"SHORT"|"OVERRUN";
 export interface ShowDelivery {
+ networkDay?:number;
  format:ShowProgramme["format"];slotMinutes:number|null;targetMinutes:number;
  bookedMinutes:number;deliveredMinutes:number;elapsedMinutes:number;
  matchMinutes:number;angleMinutes:number;afterBellMinutes:number;
@@ -80,7 +82,7 @@ export function assessShowDelivery(input:{
  // already inform the established drift model and are not deducted twice.
  const demandLoss=short>.18?
   Math.min(1.35,Math.max(0,short-.18)*(2.2+(100-satisfaction)/80)):0;
- return {format:programme.format,slotMinutes:programme.slotMinutes,targetMinutes:programme.targetMinutes,
+ return {format:programme.format,...(programme.networkDay?{networkDay:programme.networkDay}:{}),slotMinutes:programme.slotMinutes,targetMinutes:programme.targetMinutes,
   bookedMinutes,deliveredMinutes,elapsedMinutes,matchMinutes,angleMinutes,afterBellMinutes,
   status,satisfaction,demandLoss:Math.round(demandLoss*100)/100};
 }

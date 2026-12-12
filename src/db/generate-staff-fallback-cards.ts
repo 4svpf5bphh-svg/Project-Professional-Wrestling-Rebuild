@@ -1,3 +1,4 @@
+import {regularNight} from "../domain/show-calendar.js";
 import {advertisedAttraction,premiumBilling} from "../domain/ai-attractions.js";
 import {appearancesFromSlots,readCardParticipants} from "../domain/card-participants.js";
 import {evaluateStaffCoverage} from "../domain/staff-coverage.js";
@@ -39,7 +40,7 @@ type Delegated={
   owner_player_id:string|null;current_controller:string|null;
   delegated:boolean|null;status:string;management_mode:string;
   promotion_name:string;cadence:number;tier:StandingTier;
-  contracted_day:number|null;contracted_hour:number|null;offer_code:string|null;legacy_tv:boolean;premium_only_week:boolean;
+  recent_nights:Record<string,number>|null;contracted_day:number|null;contracted_hour:number|null;offer_code:string|null;legacy_tv:boolean;premium_only_week:boolean;
   financial_distress:string|null;media_reach:number|null;
   financial_caution:number|null;appearance_room:number|null;prefer_home:boolean|null;
   home_market_id:string|null;prestige:number|null;fan_reputation:number|null;
@@ -183,7 +184,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            WHEN p.financial_distress IN ('DISTRESSED','CRISIS') THEN 0::float8
            END AS appearance_room,
            (p.financial_distress IN ('DISTRESSED','CRISIS') OR p.tier IN ('LOCAL','INDEPENDENT') AND recent.net_result<0) AS prefer_home,
-           broadcaster.airing_day AS contracted_day,broadcaster.airing_hour AS contracted_hour,
+           recent.nights AS recent_nights,broadcaster.airing_day AS contracted_day,broadcaster.airing_hour AS contracted_hour,
            broadcaster.offer_code,coalesce(p.weekly_media_income,0)>0 AS legacy_tv,
            (${aiRegularOffWeekSql()}) AS premium_only_week
          FROM ppw_week_continuity_assessments a
@@ -210,7 +211,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           -- preferring home economics. Keep the latest result for venue policy
           -- and use the latest margin when the company is in financial trouble.
           WITH receipts AS MATERIALIZED (
-           SELECT e.year,e.week,e.show_id,d.market_id,d.booking_class,e.gate_revenue,e.net_result,e.travel_cost,
+           SELECT e.year,e.week,e.show_id,d.market_id,d.booking_class,d.show_series_id,d.show_day,e.gate_revenue,e.net_result,e.travel_cost,
             e.gate_revenue-e.venue_cost-e.production_cost-e.travel_cost AS margin
            FROM ppw_show_economics e
            JOIN ppw_booking_drafts d ON d.world_id=e.world_id AND d.draft_id=e.show_id
@@ -218,7 +219,9 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             AND (e.year,e.week)<($2,$3)
             AND (e.year,e.week)>= (greatest(0,(($2-1)*52+$3-14))/52+1,mod(greatest(0,(($2-1)*52+$3-14)),52)+1)
           )
-          SELECT (array_agg(event.gate_revenue ORDER BY event.year DESC,event.week DESC,event.show_id DESC))[1] AS gate_revenue,
+          SELECT jsonb_object_agg(coalesce(event.show_series_id,''),event.show_day
+            ORDER BY event.year,event.week,event.show_id) FILTER (WHERE event.show_day IS NOT NULL) AS nights,
+           (array_agg(event.gate_revenue ORDER BY event.year DESC,event.week DESC,event.show_id DESC))[1] AS gate_revenue,
            (array_agg(event.net_result ORDER BY event.year DESC,event.week DESC,event.show_id DESC))[1] AS net_result,
            (array_agg(event.margin ORDER BY event.year DESC,event.week DESC,event.show_id DESC))[1] AS latest_margin,
            avg(event.margin) FILTER(WHERE event.market_id=p.home_market_id) AS home_margin,
@@ -670,7 +673,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             throw new Error("Original major-event schedule missing");
           const branded=["WWE","AEW"].includes(d.promotion_name.trim().toUpperCase());
           const tv=(identitiesByPromotion.get(promotionId)??
-            (branded?defaults(d.promotion_name,d.cadence,majorInterval??4):[]))
+            defaults(d.promotion_name,d.cadence,majorInterval??4))
             .find(s=>regularRole(s.role)&&seriesDue(s,weekIndex));
           // Standard weekly television no longer masquerades as a PPV on
           // each global interval. A real MAJOR card is generated separately
@@ -727,7 +730,9 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             d.contracted_day!==null&&d.contracted_hour!==null&&
             d.public_tv_pressure_slots.includes(d.contracted_day*24+d.contracted_hour);
            return chooseAiWorldCard({
-              allowMultiWay:roster.length>=14,contractedDay:d.contracted_day,incident:d.incident,programme,tier:d.tier,cadence:d.cadence,
+              allowMultiWay:roster.length>=14,
+              contractedDay:regularNight(d.promotion_name,tv?.seriesId,d.contracted_day,d.recent_nights),
+              incident:d.incident,programme,tier:d.tier,cadence:d.cadence,
              worldId:input.worldId,worldSeed:String(worlds[0]!.seed),year,week,
              promotionId,showId,roster,
              activeVenues:venueRows.map(x=>x.venue_id),bookedShows:booked,
@@ -747,7 +752,9 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           },programme);
           if(card.status==="UNFILLED"){
             unfilled.push({promotionId,reason:card.reason});
-            if(card.reason==="NO_ELIGIBLE_PAIR")unavailableAi.add(promotionId);
+            // Exhausting every venue on the due night is a missed episode,
+            // just like exhausting the eligible cast. Never move a signed slot.
+            unavailableAi.add(promotionId);
             continue;
           }
           const main=card.matches[card.matches.length-1]!;

@@ -1010,3 +1010,7 @@ Seed 131225, 125 shows. Week 1/13 locks used 1514/1485 queries, 487/429 write st
 ## MPR8.2 · A · Signature booking
 
 Synthetic year certified the Rumble, four-way replacement and ladder retrieval. Two existing roster columns added to the batch. No new queries or provider calls. [Measurements](../mpr8-2/EVIDENCE.md)
+
+## MPR8.2 · B · Recurring series
+
+Reused four recent show receipts and the agreement already loaded for scoring. No migration or new calls for scheduling. [Measurements](../mpr8-2/EVIDENCE.md)

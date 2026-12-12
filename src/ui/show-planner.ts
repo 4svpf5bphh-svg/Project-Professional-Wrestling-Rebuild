@@ -1,3 +1,4 @@
+import {seriesNight} from "../domain/show-calendar.js";
 import {appendRightHand} from "./right-hand.js";
 import {openPpvPosterEditor,type PosterEditReply,type PosterMutation} from "./custom-ppv-poster.js";
 import type {AnnualPosterEdition} from "../domain/custom-ppv-poster.js";
@@ -196,9 +197,11 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
   const fixed=!premium&&slot&&index>=slot.startWeekIndex&&index<=slot.endWeekIndex;
   // If weekly TV owns Saturday, the premium weekend opener belongs
   // on Sunday instead. Saturday/Sunday remain changeable by the player.
-  const saturdayTv=week.shows.some(x=>x.bookingClass==="REGULAR"&&x.day===6)||
+  const regular=week.scheduled.find(x=>x.eventType==="REGULAR");
+  const normal=seriesNight(data?.promotionName??"",regular?.seriesId);
+  const saturdayTv=(!(slot&&index>=slot.startWeekIndex&&index<=slot.endWeekIndex)&&normal===6)||week.shows.some(x=>x.bookingClass==="REGULAR"&&x.day===6)||
    Boolean(slot&&index>=slot.startWeekIndex&&index<=slot.endWeekIndex&&slot.day===6);
-  day=fixed?slot.day:draft?.day??(premium?(saturdayTv?7:6):5);
+  day=fixed?slot.day:draft?.day??(premium?(saturdayTv?7:6):normal??5);
   strategy=draft?.ticketStrategy??"STANDARD";
   productionLevel=draft?.productionLevel??"STANDARD";draw();
  }
@@ -766,13 +769,15 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
      hasPpv?"PPV week":hasTv?"Television week":shared?"Shared supershow week":"Optional show week"));
    const contracted=data.broadcastSlot,weekIndex=(week.year-1)*52+week.week-1;
    const dueTV=week.scheduled.find(s=>s.eventType==="REGULAR");
+   const normal=seriesNight(data.promotionName,dueTV?.seriesId);
    if(dueTV&&contracted&&weekIndex>=contracted.startWeekIndex&&
     weekIndex<=contracted.endWeekIndex)
     card.append(node("span",contracted.networkName+" · "+
      (dueTV.cadenceWeeks===1?"Weekly":dueTV.cadenceWeeks===2?
       "Alternate-week":"Every "+dueTV.cadenceWeeks+" weeks")+" TV "+
      ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][contracted.day-1]+" "+
-     String(contracted.hour).padStart(2,"0")+":00","ppw-planner-week-tv-slot"));
+     String(contracted.hour).padStart(2,"0")+":00"+
+     (normal&&normal!==contracted.day?" · replaces "+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][normal-1]:""),"ppw-planner-week-tv-slot"));
    if(week.scheduled?.length)card.append(node("p",
     "On the calendar: "+week.scheduled.map(s=>s.name+" ("+
      (s.role==="FLAGSHIP"?"A":s.role==="SECONDARY"?"B":s.role==="PREMIUM"?"PPV":s.role)+")").join(" · "),

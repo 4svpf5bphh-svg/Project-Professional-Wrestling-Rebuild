@@ -57,7 +57,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
   if(!Number.isSafeInteger(year)||year<1 || !Number.isSafeInteger(week)||week<1||week>52)
     throw new Error("Invalid World clock");
   const promotions=await tx.query<{
-    promotion_id:string;draft_id:string|null;booking_class:"REGULAR"|"PREMIUM"|null;show_day:number|null;venue_id:string|null;already_resolved:boolean;already_completed:boolean;fixed_broadcast_day:number|null;premium_only_week:boolean;no_regular_required:boolean;
+    promotion_id:string;draft_id:string|null;booking_class:"REGULAR"|"PREMIUM"|null;show_day:number|null;venue_id:string|null;already_resolved:boolean;already_completed:boolean;recurring_ai:boolean;fixed_broadcast_day:number|null;premium_only_week:boolean;no_regular_required:boolean;
   }>(
     `SELECT p.promotion_id,(${premiumOnlyWeekSql("p")}) AS premium_only_week, CASE WHEN d.booking_class = 'REGULAR' THEN false
               ELSE (${noRegularShowRequiredSql()}) END AS no_regular_required,
@@ -68,6 +68,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
               AND terms.kind='BROADCAST' AND terms.status='ACTIVE'
               AND (($2::integer-1)*52+$3::integer-1) BETWEEN terms.start_week_index AND terms.end_week_index
              LIMIT 1) END AS fixed_broadcast_day,
+            d.booking_origin='AI' AND d.booking_class='REGULAR' AS recurring_ai,
             (r.show_id IS NOT NULL) AS already_resolved,
             (done.show_id IS NOT NULL) AS already_completed
        FROM ppw_promotions p LEFT JOIN ppw_booking_drafts d
@@ -139,7 +140,7 @@ export async function inspectWeekConflicts(tx:SqlRows,worldId:string):Promise<We
       venuesNeeded.add(p.venue_id);
       arbitrationClaims.push({kind:"VENUE",resourceId:p.venue_id,day:p.show_day,
         promotionId:p.promotion_id,showId,bookingClass:p.booking_class??"REGULAR",
-        ...(p.fixed_broadcast_day!=null?{fixedBroadcastDay:p.fixed_broadcast_day}:{})});
+        ...(p.fixed_broadcast_day!=null||p.recurring_ai?{fixedBroadcastDay:p.fixed_broadcast_day??p.show_day}:{})});
       const key=p.show_day+"\u0000"+p.venue_id;
       const prev=venues.get(key);
       if(prev && prev.showId!==showId) blockers.push({
