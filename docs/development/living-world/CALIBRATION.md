@@ -1,5 +1,12 @@
 # Living World — reusable calibration evidence
 
+## 2026-12-12 — MPR8.1 · Booking Room and linked running order
+
+Parent `0f196f13edf23e282cd68848e5a05a61c4ccafc6`. Plan and Delegate open Planner and Staff Office Delegation. Continue a programme uses the current editable angle starter. Explicit draft and review actions retain the consent and confirm path. Restored original Backstage navigation order after the hosted presentation-recovery failure. Typecheck and 35 local wizard, recovery, Home and full booking checks passed. The signed visual test passed across 320, 390, 430 and 1280 in Chromium. It checks Dossier transitions, owner-only working ties, Dojo placement and reload, stable ticket renders, and a signed programme promo, match and attached assault through mouse, keyboard, native touch, save and reopen. The same job is wired to hosted WebKit with a tap alternative. No submission on review.
+
+Next inspect the paired evidence, refine density and verify the integrated candidate. Resolve the checkpoint with `git log -1 origin/multiplayer-readiness/mpr8-1-visual-fidelity` after fetching. Release remains separate.
+
+
 ## 2026-12-12 — MPR8.1 · Weekly priorities, sealed offers and current quotes
 
 Parent `315ac05260d5c590055fe47d497b0aab2a9faad9`. Private market recovery retains edits and targets a single eligible person. Home groups real decisions, alternatives and updates. Public reach and territorial context share the existing Industry query. Ratings War uses pop-outs. Investment compares a real draft on demand and Touring renders the existing forecast by venue and scenario. Typecheck and signed Chromium mpr7-business, mpr8-competitive and mpr81-private passed including all nine route and scenario combinations, three levels, rival privacy, saved move edit, two stale submissions and a dropped successful receipt with one persisted offer. Thirteen Home, notice and commercial checks and the recruitment journeys passed. Inspected 390px captures. Added the private journey to the existing hosted browser jobs.

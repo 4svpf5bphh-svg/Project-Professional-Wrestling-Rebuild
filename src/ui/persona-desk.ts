@@ -634,12 +634,12 @@ export function mountPersonaDesk(root:HTMLElement,
     tabs.append(tab);
    };
    navigate("Inbox",pane==="INBOX",returnToMessages);
-   navigate("Locker Room",pane==="LOCKER_ROOM",()=>void openRoom());
    navigate("People",pane==="PEOPLE",()=>openPeople());
    if(port.promises){
     navigate("Promises",pane==="PROMISES",()=>{pane="PROMISES";void loadPromises(promiseView);});
    }
 
+   navigate("Locker Room",pane==="LOCKER_ROOM",()=>void openRoom());
    root.append(tabs);
   }
   if(pane==="LOCKER_ROOM"){
