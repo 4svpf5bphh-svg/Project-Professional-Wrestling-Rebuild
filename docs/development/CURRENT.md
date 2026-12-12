@@ -1,4 +1,8 @@
-# Current PPW development state — MPR8 commissioned
+# Current PPW development state — MPR8.1 commissioned
+
+## 2026-12-12 — MPR8.1 Visual Fidelity & Reliability commissioned
+
+MPR8 released PR #191 at `2b41bcb83faa3a1a7d9d8c6b9f3f6c642d8f6a43`. Owner identified incomplete Locker Room and Dossier layouts; ten-design audit confirms partial integration. Independent Astra review 7.0/10 (two disposable saves, 11 weeks, 75 shows, 69 targeted tests) archived at `reviews/mpr8-independent-assessment` commit `89b0d103b8ca1a5c4f851a057726e859bb0512d5`. Owner authorised [MPR8.1](MPR8-1-VISUAL-FIDELITY.md) on `multiplayer-readiness/mpr8-1-visual-fidelity`. Complete all ten exact approved interfaces plus production persistence, stale offer recovery, mobile usability and deterministic result wording. No economic overhaul, additional provider expenditure or production release. Actual paired signed visual evidence required. Commission documentation only; implementation pending.
 
 ## 2026-12-12 — Targeted MPR8 industry correction ready for owner review
 
