@@ -328,6 +328,24 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   const calendar=actionButton("","",port.calendar);
   calendar.append(v22Icon("calendar"),document.createTextNode("Calendar"));
   strip.append(calendar);hero.append(strip);root.append(hero);
+  if(promotion&&port.chooseAssistant){
+   const assistant=rightHandPanel(promotion.rightHand,{
+    preferences:port.chooseAssistant,history:promotion.rightHand?port.openAssistantHistory:undefined,
+    open:item=>{
+     switch(item.category){
+      case "MEDICAL":if(item.personId&&port.openWrestler)port.openWrestler(item.personId);else port.roster();break;
+      case "CONTRACT":if(item.personId&&port.openContract)port.openContract(item.personId,item.id);else port.contracts();break;
+      case "BOOK":if(port.openUpcomingShow)port.openUpcomingShow(item.id);else port.planner();break;
+      case "VENUE":port.planner();break;
+      case "PROGRAMME":if(port.openProgramme)port.openProgramme(item.id,"PLAN");else port.programmes?.();break;
+      case "STAFF":port.staff();break;
+      case "FINANCE":(port.finances??port.business)();break;
+     }
+    }
+   });
+   if(assistant)root.append(assistant);
+  }
+
   if(bookingOpen&&!longTestWindow)startClock(detail,world,()=>{expiredOnScreen=key;draw();});
   if(progressedFrom){
    const status=el("p","ppw-home-week-notice",
@@ -562,8 +580,9 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   lower.append(list);
   // Preserve the actual decision context and both action paths, rather than
   // synthesising a simplified contract/promise from the approved example.
+  const opportunities=officeActions.filter(choice=>["Career development","Programme","Championship programme"].includes(choice.category));
   if(officeActions.length){
-   for(const choice of officeActions.filter(choice=>choice.category!=="Contract approach")){
+   for(const choice of officeActions.filter(choice=>choice.category!=="Contract approach"&&!opportunities.includes(choice))){
     row(choice.headline,choice.detail||choice.category,"clipboard",choice.action.open,choice.action.label);
     if(choice.alternative)row(choice.alternative.label,choice.category,"clipboard",choice.alternative.open);
    }
@@ -576,23 +595,6 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    legacyNext&&!legacyNext.ready?port.openUnfinishedCard??port.planner:port.planner));
   
   lower.append(moreActions);root.append(lower);
-  if(port.chooseAssistant){
-   const assistant=rightHandPanel(promotion.rightHand,{
-    preferences:port.chooseAssistant,history:promotion.rightHand?port.openAssistantHistory:undefined,
-    open:item=>{
-     switch(item.category){
-      case "MEDICAL":if(item.personId&&port.openWrestler)port.openWrestler(item.personId);else port.roster();break;
-      case "CONTRACT":if(item.personId&&port.openContract)port.openContract(item.personId,item.id);else port.contracts();break;
-      case "BOOK":if(port.openUpcomingShow)port.openUpcomingShow(item.id);else port.planner();break;
-      case "VENUE":port.planner();break;
-      case "PROGRAMME":if(port.openProgramme)port.openProgramme(item.id,"PLAN");else port.programmes?.();break;
-      case "STAFF":port.staff();break;
-      case "FINANCE":(port.finances??port.business)();break;
-     }
-    }
-   });
-   if(assistant)root.append(assistant);
-  }
 
   // Purchased event art remains an actual live component. The approved
   // generic arena hero never replaces the owner's purchased presentation.
@@ -622,8 +624,10 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
   // News belongs to its dedicated department. Home shows the next card,
   // actual player decisions and recent consequences, not a duplicate feed.
   const brief=el("section","ppw-home-brief");
+  brief.setAttribute("aria-label","Needs attention");
   const briefHead=el("header","ppw-home-brief-title");
-  briefHead.append(el("h3","","Notifications"));
+  const attentionHeading=el("h3","","Needs attention");
+  briefHead.append(attentionHeading);
   brief.append(briefHead);
   const items:{title:string;detail:string;action:()=>void;icon:string;
    level:string;noticeId?:string;personId?:string;personName?:string}[]=[];
@@ -952,8 +956,8 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    const inbox=el("section","ppw-home-updates");
    inbox.setAttribute("aria-label","Recent decisions and changes");
    inbox.append(el("header","ppw-home-updates-head",
-    "RECENT CHANGES · "+resolvedCount),inboxBody);
-   brief.append(inbox);
+    "UPDATES · "+resolvedCount),inboxBody);
+   root.append(inbox);
   }
   if(port.dismissAttentionBatch&&resolvedCount>1){
    const clear=el("button","ppw-home-clear-resolved",
@@ -962,6 +966,16 @@ export function mountWorldHome(root:HTMLElement,port:WorldHomePort,initialOvervi
    clear.setAttribute("aria-label","Clear all resolved updates");
    clear.onclick=()=>void clearResolvedUpdates();
    inboxBody.append(clear);
+  }
+  if(opportunities.length){
+   const opportunity=el("section","ppw-home-brief");
+   opportunity.setAttribute("aria-label","Opportunities");
+   opportunity.append(el("h3","","Opportunities"));
+   for(const choice of opportunities){
+    opportunity.append(control(choice.action.label,[choice.headline,choice.detail].filter(Boolean).join(" · "),choice.action.open,"◇"));
+    if(choice.alternative)opportunity.append(control(choice.alternative.label,"",choice.alternative.open,"◇"));
+   }
+   brief.before(opportunity);
   }
   const privateControls=root.querySelector(".ppw-manual-test");
   if(privateControls)root.append(privateControls);

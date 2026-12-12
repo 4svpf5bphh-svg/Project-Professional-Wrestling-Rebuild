@@ -307,3 +307,26 @@ body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-search input{flex:1 1 130px;min-
 body>.ppw-sheet-shade .ppw-v22-cast-picker .ppw-search button{min-height:44px}
 body>.ppw-card-edit-shade .ppw-guide-extra>summary,
 body>.ppw-sheet-shade .ppw-booking-picker-filters>summary{min-height:44px}
+
+.ppw-booking-skeleton,
+.ppw-booking-skeleton-row {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  min-inline-size: 0;
+}
+
+.ppw-booking-skeleton-row {
+  border-block-start: 1px solid rgba(137, 196, 220, .22);
+  overflow-wrap: anywhere;
+}
+
+.ppw-booking-skeleton label {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.ppw-booking-skeleton button {
+  min-block-size: 44px;
+}

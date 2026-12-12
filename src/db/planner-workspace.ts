@@ -18,6 +18,7 @@ import {withSqlClient} from "./postgres.js";
 import {applyWorldCommand} from "./world-commands.js";
 import type {SqlRows} from "./world-operations.js";
 import type {TransactionPool} from "./transaction.js";
+import {PRODUCTION_LEVELS,type ProductionLevel} from "../domain/staff-production.js";
 import type {LocalShowVisit,ShowTier,TicketStrategy} from "../domain/legacy-show-economics.js";
 import {commercialCompanyName} from "../domain/commercial-offers.js";
 import {programmeLabelSql} from "./programme-label-sql.js";
@@ -37,7 +38,7 @@ export interface CreativeOutlineInput extends PlannerScope{
 export interface PlanWeekInput extends PlannerScope {
  requestId:string;expectedRevision:number;year:number;week:number;
  eventType:PlannedEventType;day:number;marketId:string;venueId:string;
- ticketStrategy:TicketStrategy;draftId?:string;showSeriesId?:string;
+ ticketStrategy:TicketStrategy;productionLevel?:ProductionLevel;draftId?:string;showSeriesId?:string;
 }
 export interface PlannerVenue {
  venueId:string;marketId:string;marketName:string;name:string;capacity:number;
@@ -52,7 +53,7 @@ export interface PlannedShow {
   segments:number;finalePayoff?:string|null}[];
  draftId:string;year:number;week:number;status:string;eventType:PlannedEventType;
  day:number|null;marketId:string|null;venueId:string|null;
- marketName:string|null;venueName:string|null;ticketStrategy:TicketStrategy|null;
+ marketName:string|null;venueName:string|null;ticketStrategy:TicketStrategy|null;productionLevel?:ProductionLevel;
  customPoster?:CustomPpvPoster;ready:boolean;slots:number;posterStyle?:string|null;bookingClass:"REGULAR"|"PREMIUM";showSeriesId:string|null;showName:string;
 }
 export interface PlannerWeek {
@@ -179,12 +180,12 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
   const drafts=await tx.query<{
    draft_id:string;year:number;week:number;status:string;booking_class:"REGULAR"|"PREMIUM";show_series_id:string|null;show_name:string|null;
    event_type:PlannedEventType|null;show_day:number|null;market_id:string|null;
-   venue_id:string|null;ticket_strategy:TicketStrategy|null;
+   venue_id:string|null;ticket_strategy:TicketStrategy|null;production_level:ProductionLevel|null;
    market_name:string|null;venue_name:string|null;
    lock_ready_fingerprint:string|null;slots:number;programme_chapters:unknown;custom_poster:CustomPpvPoster|null;
   }>(`
  SELECT d.draft_id,d.year,d.week,d.status,d.booking_class,d.show_series_id,d.show_name,d.event_type,d.show_day,
-   d.market_id,d.venue_id,d.ticket_strategy,
+   d.market_id,d.venue_id,d.ticket_strategy,d.production_level,
    m.name AS market_name,v.name AS venue_name,d.lock_ready_fingerprint,
    CASE WHEN art.asset_id IS NOT NULL THEN jsonb_build_object('id',art.asset_id,'fit',art.fit) END AS custom_poster,
    -- Real pre-booked Programme activities in this exact future show, not notes or predictions.
@@ -411,7 +412,8 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
      eventType:d.event_type??(major(index,owned.major_interval)?"MAJOR":"REGULAR"),
      day:d.show_day,marketId:d.market_id,venueId:d.venue_id,
      marketName:d.market_name,venueName:d.venue_name,
-     ticketStrategy:d.ticket_strategy,ready:d.lock_ready_fingerprint!==null,
+     ticketStrategy:d.ticket_strategy,
+     ...(d.production_level===null?{}:{productionLevel:d.production_level}),ready:d.lock_ready_fingerprint!==null,
      slots:d.slots
     }))}
   })
@@ -431,7 +433,8 @@ export async function planShowWeek(pool:TransactionPool,input:PlanWeekInput){
   (input.draftId!==undefined&&!id(input.draftId))||
   (input.showSeriesId!==undefined&&!id(input.showSeriesId))||
   !["REGULAR","MAJOR"].includes(input.eventType)||
-  !["ACCESSIBLE","STANDARD","PREMIUM","PRESTIGE"].includes(input.ticketStrategy))
+  !["ACCESSIBLE","STANDARD","PREMIUM","PRESTIGE"].includes(input.ticketStrategy)||
+  (input.productionLevel!==undefined&&!PRODUCTION_LEVELS.includes(input.productionLevel)))
   throw new Error("Invalid show planning selection");
  return applyWorldCommand(pool,{worldId:input.worldId,playerId:input.playerId,
   requestId:input.requestId,expectedRevision:input.expectedRevision,
@@ -525,13 +528,14 @@ export async function planShowWeek(pool:TransactionPool,input:PlanWeekInput){
     const rows=await tx.query<{draft_id:string}>(`
      UPDATE ppw_booking_drafts
      SET show_day=$4,market_id=$5,venue_id=$6,ticket_strategy=$7,
+       production_level=CASE WHEN $8::text IS NULL THEN production_level ELSE nullif($8,'STANDARD') END,
        lock_ready_by_player_id=NULL,lock_ready_fingerprint=NULL,
        booking_expected_demand=NULL,booking_ticket_yield=NULL,
        booking_snapshot_fingerprint=NULL,revision=revision+1
      WHERE world_id=$1 AND draft_id=$2 AND promotion_id=$3
       AND status='DRAFT' RETURNING draft_id`,
       [input.worldId,input.draftId,input.promotionId,input.day,
-       input.marketId,input.venueId,input.ticketStrategy]);
+       input.marketId,input.venueId,input.ticketStrategy,input.productionLevel??null]);
     if(rows.length!==1)throw new Error("Show is no longer editable");
     return {draftId:input.draftId,year:input.year,week:input.week,
      status:"UPDATED" as const};
@@ -541,13 +545,13 @@ export async function planShowWeek(pool:TransactionPool,input:PlanWeekInput){
    const created=await tx.query<{draft_id:string}>(`
     INSERT INTO ppw_booking_drafts(
      world_id,draft_id,promotion_id,year,week,status,show_day,
-     event_type,market_id,venue_id,ticket_strategy,booking_class,show_series_id,show_name,event_importance)
-    VALUES($1,$2,$3,$4,$5,'DRAFT',$6,$7,$8,$9,$10,$11,$12,$13,$14)
+     event_type,market_id,venue_id,ticket_strategy,booking_class,show_series_id,show_name,event_importance,production_level)
+    VALUES($1,$2,$3,$4,$5,'DRAFT',$6,$7,$8,$9,$10,$11,$12,$13,$14,nullif($15,'STANDARD'))
     RETURNING draft_id`,
     [input.worldId,draftId,input.promotionId,input.year,input.week,
      input.day,event,input.marketId,input.venueId,input.ticketStrategy,
      bookingClass,selected?.seriesId??null,selected?.name??null,
-     selected?.importance??70]);
+     selected?.importance??70,input.productionLevel??null]);
    if(created.length!==1)throw new Error("Show draft was not created");
    return {draftId,year:input.year,week:input.week,status:"CREATED" as const};
   }});

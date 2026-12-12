@@ -4,6 +4,7 @@
  */
 import type {SqlRows} from "./world-operations.js";
 import {balancedMarketAfterEvent} from "../domain/legacy-market-drift.js";
+import {weekDateRangeSql} from "./week-date-sql.js";
 import type {EventType,LocalAudience} from "../domain/legacy-show-economics.js";
 
 export async function settleWeekLocalMarkets(
@@ -20,13 +21,41 @@ export async function settleWeekLocalMarkets(
   home_market_id:string|null;event_type:EventType|null;
   show_day:number|null;expected_demand:number;attendance:number;
   capacity:number|null;average_match_rating:string|null;crowd_response:string;
-  awareness:number|null;live_strength:number|null;loyalty:number|null;demand_loss:number;
+  awareness:number|null;live_strength:number|null;loyalty:number|null;demand_loss:number;played_out_share:number;
  }>(`
+ WITH singles AS (
+  SELECT result.promotion_id,result.show_id,match.crowd_response,
+   (result.year-1)*52+result.week-1 AS week_index,
+   least(card.payload#>>'{participants,0,personId}',card.payload#>>'{participants,1,personId}') AS person_a,
+   greatest(card.payload#>>'{participants,0,personId}',card.payload#>>'{participants,1,personId}') AS person_b,
+   coalesce(fact.linked_programmes,0)>0 AS linked,
+   EXISTS(SELECT 1 FROM ppw_championship_contests title WHERE title.world_id=result.world_id
+    AND title.show_id=result.show_id AND title.slot_id=match.match_id) AS title
+  FROM ppw_completed_shows result
+  JOIN ppw_completed_show_matches match USING(world_id,show_id)
+  JOIN ppw_completed_match_report_facts fact USING(world_id,show_id,match_id)
+  JOIN ppw_card_slots card ON (card.world_id,card.draft_id,card.slot_id)=(match.world_id,match.show_id,match.match_id)
+  WHERE result.world_id=$1 AND ${weekDateRangeSql("result","(($2::integer-1)*52+$3-7)","(($2::integer-1)*52+$3-1)")}
+   AND CASE WHEN jsonb_typeof(card.payload->'participants')='array'
+    THEN jsonb_array_length(card.payload->'participants')=2 ELSE false END
+ ), familiarity AS (
+  SELECT *,count(*) FILTER(WHERE NOT linked AND NOT title) OVER (
+   PARTITION BY promotion_id,person_a,person_b ORDER BY week_index
+   RANGE BETWEEN 6 PRECEDING AND 1 PRECEDING) AS recent
+  FROM singles
+ ), repetition AS (
+  SELECT show_id,sum(least(1,greatest(0,(76-crowd_response)/18))) FILTER(
+   WHERE recent>=2 AND NOT linked AND NOT title)::float8 AS played_out
+  FROM familiarity WHERE week_index=($2::integer-1)*52+$3-1 GROUP BY show_id
+ )
  SELECT e.show_id,credit.promotion_id,d.market_id,p.home_market_id,
   d.event_type,d.show_day,e.expected_demand,e.attendance,
   v.capacity,e.average_match_rating::text,cs.crowd_response::text,
   s.awareness,s.live_strength,s.loyalty,
-  coalesce((e.programme_delivery->>'demandLoss')::float8,0) AS demand_loss
+  coalesce((e.programme_delivery->>'demandLoss')::float8,0) AS demand_loss,
+  coalesce(repetition.played_out,0)/greatest(1,(
+   SELECT count(*) FROM ppw_completed_show_matches bouts WHERE bouts.world_id=e.world_id AND bouts.show_id=e.show_id
+  )) AS played_out_share
  FROM ppw_show_economics e
  JOIN ppw_booking_drafts d ON d.world_id=e.world_id AND d.draft_id=e.show_id
   AND d.status='SUBMITTED'
@@ -35,6 +64,7 @@ export async function settleWeekLocalMarkets(
  JOIN ppw_promotions p ON p.world_id=e.world_id
   AND p.promotion_id=credit.promotion_id AND p.lifecycle='ACTIVE'
  JOIN ppw_completed_shows cs ON cs.world_id=e.world_id AND cs.show_id=e.show_id
+ LEFT JOIN repetition ON repetition.show_id=e.show_id
  LEFT JOIN ppw_venues v ON v.world_id=d.world_id AND v.venue_id=d.venue_id
  LEFT JOIN ppw_promotion_market_states s ON s.world_id=d.world_id
   AND s.promotion_id=credit.promotion_id AND s.market_id=d.market_id
@@ -57,7 +87,7 @@ export async function settleWeekLocalMarkets(
    eventType:show.event_type,isHomeMarket:show.market_id===show.home_market_id,
    expectedDemand:show.expected_demand,attendance:show.attendance,
    capacity:show.capacity,averageMatchRating:Number(show.average_match_rating),
-   crowdResponse:Number(show.crowd_response),programmeDemandLoss:show.demand_loss});
+   crowdResponse:Number(show.crowd_response),programmeDemandLoss:show.demand_loss,playedOutShare:show.played_out_share});
   map.set(key,{promotion:show.promotion_id,market:show.market_id,local:after});
  }
  if(!map.size)return {affected:0};

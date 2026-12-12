@@ -1,3 +1,5 @@
+import type {readBookingSkeletons,changeBookingSkeleton} from "../db/booking-skeletons.js";
+import type {SkeletonSlot} from "../domain/booking-skeleton.js";
 import {appendRightHand} from "./right-hand.js";
 import {bookingPacingStyle,evaluateArchivedMatchPacing,type ShowFlowReasonCode}
  from "../simulation/legacy/show-pacing.js";
@@ -86,6 +88,8 @@ const WEEKLY_OUTLINE=[
 ] as const;
 export interface CardEditorPort{
  load():Promise<View>;
+ skeletons?():ReturnType<typeof readBookingSkeletons>;
+ changeSkeleton?(input:Parameters<typeof changeBookingSkeleton>[2]):ReturnType<typeof changeBookingSkeleton>;
  notebookKey?:string;
  /** Transient on-page focus from the Programme Desk, not a saved game command. */
  focusProgrammeId?:string;
@@ -203,6 +207,9 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
   sourceId?:string;showFilters?:boolean;chipsBySide?:Map<number,Set<string>>;
   divisionBySide?:Map<number,"ALL"|"MEN"|"WOMEN">}|null=null;
  let loading=false,saving=false,dirty=false,error="",success="",filterBookmarks=false;
+ let skeletons:Awaited<ReturnType<typeof readBookingSkeletons>>|null=null;
+ let skeletonOpen=false,skeletonBusy=false,skeletonError="";
+ let skeletonRequest:{key:string;id:string}|null=null;
  const draftConsentFeedback=new Map<string,{name:string;text:string;failed:boolean}>();
  let talentRequestSequence=0;
  const pairingNotes=new Map<string,NonNullable<TalentPage["pairings"]>[number]>();
@@ -543,6 +550,43 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
  function changeSize(match:EditorMatch,count:number,size?:number){
   try{setMatch(match.slotId,resizeMatch(match,count,size));}
   catch(e){error=errorText(e);render();}
+ }
+ function addSkeletonSlot(slot:SkeletonSlot){
+  if(!mutable()||expanded!==null)return;
+  const id=(slot.kind==="MATCH"?"match-":"angle-")+crypto.randomUUID();
+  if(slot.kind==="MATCH"){
+   matches.set(id,{...newEditorMatch(id,slot.format),plannedLengthMinutes:slot.minutes,winnerSide:null});
+   guidedPickerSlots.add(id);
+  }else{
+   const previous=slot.afterMatchIndex===undefined?null:order[slot.afterMatchIndex]??null;
+   segments.set(id,{...newEditorSegment(id,slot.format),durationMinutes:slot.minutes,
+    sourceMatchSlotId:previous&&matches.has(previous)?previous:null});
+  }
+  slotBookingSteps.set(id,"SETUP");
+  order.push(id);
+  expanded=id;
+  startWizard(id);
+ }
+ async function loadSkeletons(){
+  if(!port.skeletons||skeletonBusy)return;
+  skeletonBusy=true;skeletonError="";render();
+  try{skeletons=await port.skeletons();}
+  catch(error){skeletonError=errorText(error);}
+  finally{skeletonBusy=false;render();}
+ }
+ async function updateSkeleton(action:unknown){
+  if(!view||!skeletons||!port.changeSkeleton||!mutable()||dirty||skeletonBusy)return;
+  skeletonBusy=true;skeletonError="";render();
+  try{
+   const key=JSON.stringify(action);
+   if(skeletonRequest?.key!==key)skeletonRequest={key,id:crypto.randomUUID()};
+   const reply=await port.changeSkeleton({action,requestId:skeletonRequest.id,expectedRevision:skeletons.revision});
+   skeletonRequest=null;
+   if(reply.status==="STALE")skeletonError="The draft changed. Check the saved card and try again.";
+   else await load();
+   if(port.skeletons)skeletons=await port.skeletons();
+  }catch(error){skeletonError=errorText(error);}
+  finally{skeletonBusy=false;render();}
  }
  async function load(){
   firstTalentPage=null;
@@ -1518,7 +1562,8 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
       }),programmeHeat:Math.max(0,...view!.programmes.filter(story=>stories.has(story.programmeId)).map(story=>story.heat??50)),
        titlePrestige:view!.championships.find(title=>title.championshipId===match.championshipId)?.prestige??0};
      }),eventContext.recentPremiumEvents??0):undefined;
-    const quote=previewEventFinances({...eventContext,titlePrestige},{people:people.length<=100?people:[],participants:feeEstimate.performers,
+    const quote=previewEventFinances({...eventContext,titlePrestige,
+     legacyProductionBudget:frozen&&eventContext.legacyProductionBudget},{people:people.length<=100?people:[],participants:feeEstimate.performers,
      premiumBooking,
      ...(merchandiseIds.size&&merchandiseIds.size<=100?{merchandisePerformers:[...merchandiseIds].flatMap(id=>{
       const merchandise=roster.get(id)?.merchandise;
@@ -1633,6 +1678,13 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    }
    fast.append(button("Quick singles",()=>startQuickMatch(),false,
     outlineIndex===null?"ppw-primary ppw-booking-quick":"ppw-booking-quick"));
+   const outline=view.skeletonPlan;
+   const next=outline?.slots[order.length];
+   if(next){
+    const name=(next.kind==="MATCH"?FORMATS:ANGLE_TYPES).find(format=>format.value===next.format)?.label??next.format;
+    fast.append(button("Book "+name+" · "+next.minutes+" min",()=>addSkeletonSlot(next),
+     false,"ppw-booking-quick"));
+   }
    toolbar.append(fast);
   }
   actions.append(button("+ Add match",()=>{
@@ -1650,6 +1702,41 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     order.push(id);expanded=id;startWizard(id);
     if(specialOwned===null&&port.specialMoments)void loadSpecialMoments();
    },!mutable(),"ppw-add-angle ppw-action-angle"));
+  if(port.skeletons&&port.changeSkeleton&&mutable()&&expanded===null){
+   const panel=el("section","ppw-booking-skeleton");
+   panel.append(button(skeletonOpen?"Close skeletons":"Skeletons",()=>{
+    skeletonOpen=!skeletonOpen;
+    if(skeletonOpen)void loadSkeletons();else render();
+   },dirty||skeletonBusy));
+   if(view.skeletonPlan)panel.append(el("p","",view.skeletonPlan.name+" · "+
+    Math.min(order.length,view.skeletonPlan.slots.length)+" / "+view.skeletonPlan.slots.length+" planned slots booked"));
+   if(skeletonOpen){
+    if(skeletonError)panel.append(el("p","ppw-error",skeletonError));
+    if(skeletonBusy)panel.append(el("p","ppw-muted","Checking saved skeletons…"));
+    if(view.skeletonPlan)panel.append(button("Clear outline",()=>void updateSkeleton({kind:"CLEAR"}),skeletonBusy||dirty));
+    if(skeletons&&view.slots.length){
+     const label=el("label","","Skeleton name");
+     const title=document.createElement("input");title.type="text";title.maxLength=48;
+     label.append(title);
+     panel.append(label,button("Save skeleton from draft",()=>void updateSkeleton({kind:"SAVE",name:title.value}),skeletonBusy||dirty));
+    }
+    for(const saved of skeletons?.skeletons??[]){
+     const row=el("div","ppw-booking-skeleton-row");
+     row.append(el("strong","",saved.name),el("span","",saved.slots.length+" slots · "+
+      saved.slots.reduce((minutes,slot)=>minutes+slot.minutes,0)+" min"));
+     if(!view.slots.length&&!view.skeletonPlan)row.append(button("Apply "+saved.name,()=>{
+      void updateSkeleton({kind:"APPLY",id:saved.id});
+     },skeletonBusy||dirty));
+     row.append(button("Remove "+saved.name,async()=>{
+      if(await confirmAction("Remove the saved template. Applied outlines stay with their drafts.",
+       {title:"Remove skeleton?",confirm:"Remove skeleton",destructive:true}))
+       void updateSkeleton({kind:"DELETE",id:saved.id});
+     },skeletonBusy||dirty));
+     panel.append(row);
+    }
+   }
+   toolbar.append(panel);
+  }
   toolbar.append(actions);root.append(toolbar);
   const tournamentFixtures=(view.tournamentBouts??[]).filter(b=>
    ![...matches.values()].some(m=>m.tournamentId===b.tournamentId&&
@@ -1838,7 +1925,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(event.key==="ArrowDown"&&down){event.preventDefault();move(down);}
    };
    let dragPointer:number|null=null,dragStartY=0,dragging=false,dropId=slotId;
-   let pointerX=0,pointerY=0,edgeSpeed=0,edgeFrame=0;
+   let pointerY=0,edgeSpeed=0,edgeFrame=0;
    const chooseTarget=()=>{
     // Coordinate hit testing remains reliable during pointer capture, even
     // when an iPhone browser has lifted the dragged grip above other elements.
@@ -1859,7 +1946,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
    // It works on long iPhone cards without scrolling or mutating saved World data.
    const edgeStep=()=>{
     edgeFrame=0;
-    if(!dragging||dragPointer===null||edgeSpeed===0)return;
+    if(!dragging||dragPointer===null||edgeSpeed===0||!grip.isConnected)return;
     window.scrollBy(0,edgeSpeed);chooseTarget();
     edgeFrame=window.requestAnimationFrame(edgeStep);
    };
@@ -1871,24 +1958,22 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     document.removeEventListener("pointermove",dragMove);
     document.removeEventListener("pointerup",dragFinish);
     document.removeEventListener("pointercancel",clearDrag);
-    if(dragPointer!==null&&grip.hasPointerCapture(dragPointer))
-     grip.releasePointerCapture(dragPointer);
+    const pointer=dragPointer;
     dragPointer=null;dragging=false;
+    if(pointer!==null&&grip.hasPointerCapture(pointer))grip.releasePointerCapture(pointer);
    };
    grip.onpointerdown=event=>{
     if(!mutable()||event.button!==0||dragPointer!==null)return;
-    grip.dataset.ppwDown=String(event.pointerId);
     event.preventDefault();dragPointer=event.pointerId;dragStartY=event.clientY;
-    dropId=slotId;pointerX=event.clientX;pointerY=event.clientY;
+    dropId=slotId;pointerY=event.clientY;
     grip.setPointerCapture(event.pointerId);
     document.addEventListener("pointermove",dragMove);
     document.addEventListener("pointerup",dragFinish);
     document.addEventListener("pointercancel",clearDrag);
    };
    const dragMove=(event:PointerEvent)=>{
-    grip.dataset.ppwMove=String(event.pointerId)+":"+event.clientY;
     if(dragPointer!==event.pointerId)return;
-    pointerX=event.clientX;pointerY=event.clientY;
+    pointerY=event.clientY;
     if(!dragging&&Math.abs(event.clientY-dragStartY)<9)return;
     dragging=true;grip.classList.add("ppw-card-grip-active");
     chooseTarget();
@@ -1906,9 +1991,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
     if(!wasDragging||target===slotId||!mutable())return;
     move(dropLinkedRunningOrder(order,slotId,target,linked));
    };
-   grip.onpointermove=dragMove;
-   grip.onpointerup=dragFinish;
-   grip.onpointercancel=clearDrag;
+   grip.onlostpointercapture=event=>{if(event.pointerId===dragPointer)clearDrag();};
    arrows.append(grip,earlier,later);
    if(segment?.kind==="POST_MATCH_ASSAULT"&&segment.sourceMatchSlotId&&
     order[i-1]===segment.sourceMatchSlotId)

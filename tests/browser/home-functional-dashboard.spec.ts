@@ -107,13 +107,14 @@ for(const width of [320,390,1280]){
   await expect(war).not.toContainText("Extreme Warfare");
   await expect(war.locator(".rating")).toHaveAttribute("aria-label","Chaotic Wrestling Alliance · 0.10 TV rating");
   await expect(war.locator(".ppw-home-ratings-promotion")).toHaveText("Revolution Pro");
-  await expect(page.getByRole("heading",{name:"Notifications"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Needs attention"})).toBeVisible();
   const notificationHead=page.locator(".ppw-home-brief-title");
   const count=notificationHead.locator(".ppw-home-notification-count");
   await expect(count).toHaveText("ALL CLEAR");
   const decisions=page.getByRole("region",{name:"At your desk"});
   await expect(decisions.getByRole("button",{name:"Review Jay Lethal's contract"})).toBeVisible();
-  await expect(page.locator(".ppw-home-brief")).not.toContainText("Jay Lethal");
+  const notifications=page.getByRole("region",{name:"Needs attention",exact:true});
+  await expect(notifications).not.toContainText("Jay Lethal");
   if(width===320){
    const metrics=await notificationHead.evaluate(header=>{
     const title=header.querySelector("h3")!.getBoundingClientRect();
@@ -134,7 +135,6 @@ for(const width of [320,390,1280]){
    expect(metrics.countRight).toBeLessThanOrEqual(metrics.headerRight+1);
   }
   await expect(page.getByRole("button",{name:/Jay Lethal/})).toBeVisible();
-  const notifications=page.locator(".ppw-home-brief");
   await expect(notifications).not.toContainText("Joe");
   await expect(notifications).not.toContainText("locker room");
   await expect(notifications).not.toContainText("The agreement expires");

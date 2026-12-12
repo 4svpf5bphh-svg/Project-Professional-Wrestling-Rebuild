@@ -81,11 +81,11 @@ test("small weekly age effects accumulate over five years for an established vet
 });
 
 test("annual expansion earns its territorial breadth from certified markets",()=>{
- const market={liveStrength:53,awareness:61,loyalty:51};
- const evidence={mediaReach:76,showPerformance:51,financialDistress:"HEALTHY" as const};
+ const market={liveStrength:70,awareness:73,loyalty:65};
+ const evidence={mediaReach:83,showPerformance:76,financialDistress:"HEALTHY" as const};
  const estimate=(visits:number)=>originalPromotionScaleScore({...evidence,
   localMarkets:Array.from({length:4},(_,index)=>({...market,certifiedShow:index<visits}))});
- const tour={liveWeeks:24,tvWeeks:0,repeatLiveMarkets:3};
+ const tour={liveWeeks:26,tvWeeks:0,lateLiveWeeks:13,repeatLiveMarkets:3};
  assert.equal(sustainableAnnualTier("NATIONAL",estimate(4),"HEALTHY",estimate(1),tour),"NATIONAL");
  const noEvidence={liveWeeks:0,tvWeeks:0,repeatLiveMarkets:0};
  assert.equal(sustainableAnnualTier("GLOBAL",estimate(4),"HEALTHY",estimate(0),noEvidence),"GLOBAL");

@@ -116,11 +116,11 @@ export async function markPreparedShowReady(pool:TransactionPool,input:MarkPrepa
         `UPDATE ppw_booking_drafts SET lock_ready_by_player_id=$3,
            lock_ready_fingerprint=$4,
            booking_expected_demand=$5,booking_ticket_yield=$6,
-           booking_snapshot_fingerprint=$7,revision=revision+1
+           booking_snapshot_fingerprint=$7,capacity_production_budget=$8,revision=revision+1
           WHERE world_id=$1 AND draft_id=$2 AND status='DRAFT'`,
         [input.worldId,input.showId,input.playerId,fingerprint,
          snapshot?.expectedDemand??null,snapshot?.ticketYield??null,
-         snapshot?fingerprint:null],
+         snapshot?fingerprint:null,snapshot?.capacityProductionBudget===true],
       );
       return {showId:input.showId,promotionId:input.promotionId,
         preparedForLock:true,fingerprint,

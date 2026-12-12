@@ -32,10 +32,17 @@ export function validatePreparedDraft(d:ReadyDraftEvidence):string|null {
   return null;
 }
 export function preparedDraftFingerprint(d:ReadyDraftEvidence):string {
+  // Keep the canonical representation used by previously confirmed cards.
+  // A transient quote or different object construction order is irrelevant.
+  const quote=d.commercial;
+  const commercial=quote&&{marketId:quote.marketId,ticketStrategy:quote.ticketStrategy,
+    eventType:quote.eventType,expectedDemand:quote.expectedDemand,ticketYield:quote.ticketYield,
+    ...(quote.productionLevel===undefined?{}:{productionLevel:quote.productionLevel}),
+    ...(quote.capacityProductionBudget?{capacityProductionBudget:true}:{})};
   return createHash("sha256").update(JSON.stringify({
     worldId:d.worldId,promotionId:d.promotionId,showId:d.showId,
     year:d.year,week:d.week,day:d.day,venueId:d.venueId,
-    commercial:d.commercial,
+    commercial,
     slots:[...d.slots].sort((a,b)=>a.position-b.position || a.slot_id.localeCompare(b.slot_id,"en")),
   })).digest("hex");
 }

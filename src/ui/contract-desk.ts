@@ -1,3 +1,4 @@
+import {contractRoleLabel,contractRoleOptions} from "../domain/contract-roles.js";
 import {appendRightHand} from "./right-hand.js";
 import {legacyArtwork} from "./legacy-artwork.js";
 import {arenaPulseIcon} from "./arena-pulse-icons.js";
@@ -508,7 +509,7 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
       "Signed deal · "+money(originalTotal)+" full-term potential"),
      el("p","ppw-muted","Weekly "+money(c.weeklyGuarantee)+
      " · Appearance "+money(c.appearanceFee)),
-     el("p","ppw-muted","Contract role expectation: "+title(c.roleExpectation)+
+     el("p","ppw-muted","Contract role expectation: "+contractRoleLabel(c.roleExpectation)+
      " · Creative control: "+title(c.creativeControl)));
     if(c.recognition!=null&&c.popularity!=null){
      const share=view!.talentBudget?.currentGuarantees??0;
@@ -846,19 +847,19 @@ export function mountContractDesk(root:HTMLElement,port:ContractDeskPort,onBack?
      numeric("Weekly guarantee ($)","weeklyGuarantee",0,1000000000,family==="ONE_OFF");
      numeric("Appearance fee ($)","appearanceFee",0,1000000000,family==="EXCLUSIVE");
      numeric("Signing bonus ($)","signingBonus",0,1000000000);
-     const dropdown=<T extends string>(name:string,options:readonly T[],initial:T,set:(v:T)=>void)=>{
+     const dropdown=<T extends string>(name:string,options:readonly T[],initial:T,set:(v:T)=>void,labelFor:(v:T)=>string=title)=>{
       const label=el("label","",name),select=document.createElement("select");
       select.setAttribute("aria-label",name+" for "+c.name);
       for(const key of options){
-       const item=document.createElement("option");item.value=key;item.textContent=title(key);
+       const item=document.createElement("option");item.value=key;item.textContent=labelFor(key);
        select.append(item);
       }
       select.value=initial;select.onchange=()=>set(select.value as T);
       label.append(select);panel.append(label);
      };
-     dropdown("Contract role expectation",["DEVELOPMENTAL","REGULAR","FEATURED","UPPER_CARD",
-      "MAIN_EVENT","SPECIAL_ATTRACTION"] as const,draft.roleExpectation,
-      value=>{draft.roleExpectation=value;});
+     const roles=contractRoleOptions(draft.roleExpectation);
+     dropdown("Contract role expectation",roles.map(([role])=>role),draft.roleExpectation,
+      value=>{draft.roleExpectation=value;},value=>roles.find(([role])=>role===value)?.[1]??contractRoleLabel(value));
      if(family!=="ONE_OFF")dropdown("Creative control",
       ["NONE","CONSULTATION","PROTECTED_FINISHES","FULL_APPROVAL"] as const,
       draft.creativeControl,value=>{draft.creativeControl=value;});

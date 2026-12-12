@@ -19,7 +19,7 @@ type Terms={year:number;week:number;day:number;name:string;venueId:string;budget
 type Joint={
  show_id:string;promotion_a:string;promotion_b:string;manager_a:string;manager_b:string;
  year:number;week:number;day:number;venue_id:string;name:string;ticket_strategy:TicketStrategy;budget:number;
- terms_version:number;approved_a:boolean;approved_b:boolean;running_order:string[];
+ capacity_production_budget:boolean;terms_version:number;approved_a:boolean;approved_b:boolean;running_order:string[];
  card_version:number;confirmed_a:number|null;confirmed_b:number|null;
  status:"NEGOTIATING"|"CANCELLED"|"SUBMITTED"|"CERTIFIED";cancellation_reason:string|null;prestige:number;
 };
@@ -29,7 +29,7 @@ type JointMatch={match:BookableMatch;titlePromotionId:string|null;creativeStatus
 type JointSlot={slot_id:string;side:Side;allocation:number;private_match:JointMatch|null;
  shared_match:JointMatch|null;partner_approved:boolean};
 const jointColumns=`j.show_id,j.promotion_a,j.promotion_b,j.manager_a,j.manager_b,j.year,j.week,j.day,
- j.venue_id,j.name,j.ticket_strategy,j.budget::double precision,j.terms_version,j.approved_a,j.approved_b,
+ j.venue_id,j.name,j.ticket_strategy,j.budget::double precision,j.capacity_production_budget,j.terms_version,j.approved_a,j.approved_b,
  j.running_order,j.card_version,j.confirmed_a,j.confirmed_b,j.status,j.cancellation_reason,j.prestige::double precision`;
 const validId=(x:unknown):x is string=>typeof x==="string"&&x.trim().length>0&&x.length<=200;
 const int=(x:unknown,min:number,max:number)=>Number.isSafeInteger(x)&&Number(x)>=min&&Number(x)<=max;
@@ -254,8 +254,8 @@ export async function changeSharedSupershow(pool:TransactionPool,scope:PartnerSc
     if(x.kind==="PROPOSE"){
      const id="shared-"+randomUUID();
      const added=await tx.query(`INSERT INTO ppw_shared_supershows(world_id,show_id,promotion_a,promotion_b,
-      manager_a,manager_b,year,week,day,venue_id,name,ticket_strategy,budget,approved_a,approved_b,status)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,NOT $14,'NEGOTIATING')
+      manager_a,manager_b,year,week,day,venue_id,name,ticket_strategy,budget,approved_a,approved_b,status,capacity_production_budget)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,NOT $14,'NEGOTIATING',true)
       ON CONFLICT DO NOTHING RETURNING show_id`,[world,id,a.promotion_id,b.promotion_id,a.player_id,b.player_id,
       terms.year,terms.week,terms.day,terms.venueId,terms.name,terms.ticketStrategy,terms.budget,aFirst]);
      if(!added.length)throw Error("There is already a shared supershow for this year");
@@ -263,7 +263,7 @@ export async function changeSharedSupershow(pool:TransactionPool,scope:PartnerSc
     }
     const edited=await tx.query(`UPDATE ppw_shared_supershows j SET
       year=$4,week=$5,day=$6,venue_id=$7,name=$8,ticket_strategy=$9,budget=$10,
-      terms_version=terms_version+1,card_version=card_version+1,
+      terms_version=terms_version+1,card_version=card_version+1,capacity_production_budget=true,
       confirmed_a=NULL,confirmed_b=NULL,approved_a=$11,approved_b=NOT $11
      WHERE j.world_id=$1 AND j.show_id=$2 AND j.terms_version=$3 AND j.status='NEGOTIATING'
       AND ${exactHumanPartnershipSql("j")}
@@ -444,7 +444,8 @@ async function sharedAffordability(tx:SqlRows,world:string,j:Joint,slots:JointSl
  const a=rows.find(r=>r.promotion_id===j.promotion_a),b=rows.find(r=>r.promotion_id===j.promotion_b);
  if(!a||!b)return {affordable:false,sharedCost:0,totalCost:0};
  const upperGate=Math.round(a.capacity*originalTicketYield(j.ticket_strategy,a.spending_index));
- const production=eventProductionBudget(a.tier,"MAJOR",a.hire,upperGate,a.support);
+ const production=eventProductionBudget(a.tier,"MAJOR",a.hire,upperGate,a.support,undefined,
+  j.capacity_production_budget?a.capacity:undefined);
  const expenses=originalShowSettlement({seed:0,showId:j.show_id,expectedDemand:100,
   competitionFactor:1,capacity:a.capacity,ticketYield:1,venueCost:a.hire,tier:a.tier,eventType:"MAJOR",
   participants:people.length,away:a.market_id!==a.home_market_id,appearanceFees:0});
@@ -509,7 +510,9 @@ export async function prepareSharedSupershow(tx:SqlRows,world:string,normal:Week
  const scripts=slots.map(s=>({slot_id:s.slot_id,position:j.running_order.indexOf(s.slot_id),kind:"MATCH" as const,
   payload:{...s.shared_match!.match,titlePromotionId:s.shared_match!.titlePromotionId}}));
  let snapshot;
- try{snapshot=await snapshotPreparedShowDemand(tx,world,j.promotion_a,j.show_id,scripts);}
+ try{snapshot=await snapshotPreparedShowDemand(tx,world,j.promotion_a,j.show_id,scripts);
+  if(!j.capacity_production_budget)delete snapshot.capacityProductionBudget;
+ }
  catch(error){
   if(error instanceof Error&&/Prepared show needs|Original book|drawing-power/.test(error.message))
    return cancel("VENUE_OR_MARKET_UNAVAILABLE");
@@ -520,11 +523,11 @@ export async function prepareSharedSupershow(tx:SqlRows,world:string,normal:Week
    x(slot_id text,position integer,payload jsonb) RETURNING slot_id),
   admitted AS (UPDATE ppw_shared_supershows SET status='SUBMITTED' WHERE world_id=$1 AND show_id=$2)
   UPDATE ppw_booking_drafts SET status='SUBMITTED',booking_expected_demand=$4,booking_ticket_yield=$5,
-   booking_snapshot_fingerprint=$6 WHERE world_id=$1 AND draft_id=$2`,
+   booking_snapshot_fingerprint=$6,capacity_production_budget=$7 WHERE world_id=$1 AND draft_id=$2`,
   [...key,JSON.stringify(scripts),snapshot.expectedDemand,snapshot.ticketYield,preparedDraftFingerprint({
    worldId:world,showId:j.show_id,promotionId:j.promotion_a,year:j.year,week:j.week,
    day:j.day,venueId:j.venue_id,slots:scripts,commercial:snapshot
-  })]);
+  }),j.capacity_production_budget]);
  const combined=await inspectWeekConflicts(tx,world);
  if(!combined.provisionalClear)return cancel("RESOURCE_OR_WRESTLER_CONFLICT");
  return combined;

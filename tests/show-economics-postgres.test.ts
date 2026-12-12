@@ -1,3 +1,4 @@
+import {previewEventFinances} from "../src/domain/event-financial-preview.js";
 import {distributorNetPpvRevenue,PPV_TIER_BASE_BUYS,projectShowAudience} from "../src/domain/show-audience.js";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -18,7 +19,7 @@ import {merchandiseSale} from "../src/domain/merchandise.js";
 import {settleWeekLocalMarkets} from "../src/db/market-response.js";
 import {balancedMarketAfterEvent} from "../src/domain/legacy-market-drift.js";
 import {originalShowSettlement,originalExpectedDemand,originalCompetitionFactor,
- originalAiTicketStrategy,originalTicketYield,type EventType,type ShowTier} from "../src/domain/legacy-show-economics.js";
+ originalAiTicketStrategy,originalTicketYield,ticketStrategies,type EventType,type ShowTier} from "../src/domain/legacy-show-economics.js";
 const url=process.env.PPW_NEON_TEST_URL;
 
 for(const eventType of ["REGULAR","MAJOR"] as const)test(
@@ -254,10 +255,10 @@ test("matched booking and payroll choices put all five promotion tiers on differ
    media:174000,sponsor:52000,overhead:170000,guarantees:90000,excess:165000,start:820000},
   {tier:"NATIONAL",reach:74,market:[62,75,100],audience:[61,60,65],
    venue:[5500,44500],oversize:[18400,156000],regularGap:1,ppvWeeks:[3,8,13],
-   media:540000,sponsor:145000,overhead:480000,guarantees:313000,excess:440000,start:1550000},
+   media:540000,sponsor:145000,overhead:385000,guarantees:313000,excess:440000,start:1550000},
   {tier:"GLOBAL",reach:89,market:[72,80,104],audience:[72,68,74],
    venue:[8000,63000],oversize:[18600,157000],regularGap:1,ppvWeeks:[4,8,12],
-   media:1740000,sponsor:380000,overhead:900000,guarantees:1450000,excess:1700000,start:3600000}
+   media:1740000,sponsor:380000,overhead:710000,guarantees:1450000,excess:1700000,start:3600000}
  ] satisfies {tier:ShowTier;reach:number;market:[number,number,number];audience:[number,number,number];
   venue:[number,number];oversize:[number,number];regularGap:number;ppvWeeks:number[];
   media:number;sponsor:number;overhead:number;guarantees:number;excess:number;start:number}[];
@@ -312,7 +313,15 @@ test("matched booking and payroll choices put all five promotion tiers on differ
       if(p.ppvWeeks.includes(week))programme.push("MAJOR");
       for(const eventType of programme){
        const premium=eventType==="MAJOR",showId=eventType+"-"+week,day=premium?6:2;
-       const ticketStrategy=originalAiTicketStrategy(p.tier,eventType,65);
+       // Use the same reasonable price across spending policies. Compare
+       // prices in the practical venue before testing the cost of an upgrade.
+       const base={tier:p.tier,capacity:p.venue[0],weeklyHireCost:p.venue[1],
+        marketId:"home",market,local,away:false,eventType,mediaReach:p.reach,premium,
+        commercialSupport:p.media+p.sponsor};
+       const ticketStrategy=ticketStrategies.map(strategy=>({strategy,value:
+        previewEventFinances({...base,ticketStrategy:strategy},{
+         people,participants:2,appearanceFees:0,gateDemandFactor:.94,
+        }).net})).sort((a,b)=>b.value-a.value)[0]!.strategy;
        const demand=originalExpectedDemand({promotionId:promotion,marketId:"home",day,eventType,
         ticketStrategy,mediaReach:p.reach,market,local,people});
        const yieldPerTicket=originalTicketYield(ticketStrategy,spendingIndex);

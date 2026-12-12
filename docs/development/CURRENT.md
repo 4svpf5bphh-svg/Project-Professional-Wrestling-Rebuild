@@ -1,4 +1,62 @@
-# Current PPW development state — MPR7 active
+# Current PPW development state — MPR8 commissioned
+
+## 2026-12-12 — Targeted MPR8 industry correction ready for owner review
+
+Application checkpoint `89e65b87656a43e6145040a20f37ce184825793e` on `multiplayer-readiness/mpr8-competitive-living-world`. The one matched 156-week replay on seed 7241 signed 44 of 50 offers against 56 of 135 on the economic baseline. Regular road dates moved from 47 to 136, net event proceeds from $1,340,895 to $3,119,507 and losing road dates from one to 18. Supporting signings rose from 22 to 28, but Enhancement Talent appearances fell from 404 to 293. Only nine offers were submitted across years two and three. Overall hiring volume and late competition remain open for owner review. [Seed 7241 evidence and commands](mpr8/EVIDENCE.md#targeted-industry-correction-for-owner-review)
+
+The focused checks, full typecheck, approved release build, unit and PostgreSQL suites, and signed MPR8 Chromium passed locally. No schema or design changes. Check Verify rebuild on the pushed documentation commit for the hosted result. Owner review is next. No release or scheduled advancement is authorised.
+
+## 2026-12-12 — Final targeted industry correction commissioned
+
+Owner authorised correction of sealed recruitment awards and profitable touring opportunities on verified `144b127a48110518e69497ad427a4123d92f98e9` (run 48898248972). Retain the economic calibration, progression, signed-save compatibility and approved UI. Follow the active section of [ECONOMIC-BALANCE-ASSIGNMENT.md](mpr8/ECONOMIC-BALANCE-ASSIGNMENT.md#2026-12-12--owner-authorised-final-industry-correction-active-assignment). Diagnose actual offer outcomes and route/venue quote consistency, implement both corrections, then focused tests and one matched 156-week seed-7241 replay. No broad laboratory or automatic release. Documentation-only commissioning; implementation pending.
+
+## 2026-12-11 — MPR8 economic acceptance handover
+
+The three-seed comparison and five-year management replay are complete. The pooled year-three margin falls to 34.7% and each matched world finishes with one Global promotion. In seed 7241, the reckless operator loses eight consecutive quarters, reaches WATCH and recovers after returning to the adaptive policy. The 15–25% diagnostic range remains unmet. Road receipts and contract awards fell despite profitable road routes and active sealed recruitment. The application checkpoint is `e6528db2cac9c609f9fce78af59f1792209a8cea`. The handover carries the full replay and verification record for owner assessment. The hosted Chromium verification job now includes migrations 0237 and 0238 in its repeat rehearsal. [Final measurements and tests](mpr8/EVIDENCE.md#final-economic-replay-and-owner-handover)
+
+## 2026-12-11 — MPR8 venue production and creative comparison
+
+The early economic replay found that some small companies still kept over half of their core receipts. The next candidate prices crew and staging by venue capacity in the existing production account and keeps the earlier cost rules for cards already frozen. National overhead rises by $50,000 per week at the first annual review. The focused six-week signed replay measured lower week-six demand and loyalty for repeated filler at identical ticket, venue, production and appearance prices. The final seeded comparisons are running from the revised calibration. A follow-up preserves the original cost calculation on existing two-manager supershow agreements and applies the new quote to new proposals. [Evidence](mpr8/EVIDENCE.md#mpr8-capacity-based-venue-production)
+
+## 2026-12-11 — MPR8 economic calibration candidate
+
+The economic candidate continues from commissioned commit `549885c05c329cfad6bc222b4983b6737a46d574`. Tickets use spending-sensitive demand and AI compares actual prices and venue costs. The annual review applies the higher Global bar and prospective operating overheads. Certified broadcast samples price new offers, and cancelled guarantees end at rollover. Poorly received unlinked repeat bouts affect return demand. Focused unit and PostgreSQL checks, signed Chromium and the populated migration rehearsal passed. The integrated three-seed comparison, five-year management replay and hosted verification are in progress. Owner review and release approval remain separate. [Calibration and validation progress](mpr8/EVIDENCE.md#mpr8-economic-calibration-candidate)
+
+## 2026-12-11 — Final economic balancing commissioned; RELEASE BLOCKED
+
+Runtime checkpoint `33494cc1c02fc476afaf7fa5a78af68efeb1a302` passed exact-head hosted verification and independent 24/24 annual replay. Owner requires meaningful mature-world challenge. Three additional laboratories completed 19 cases; higher Global bar, elasticity and TV valuation/cancellation are promising, but blanket cost increases damage Global viability, touring and recruitment. Implement the [final economic balancing assignment](mpr8/ECONOMIC-BALANCE-ASSIGNMENT.md) before release. It supersedes the previous economic acceptance only; all existing approved designs and other mechanics remain. No production access, merge, deployment, cron or provider spend. The external compact evidence package is optional; assignment includes key figures and exact tested policies. This is documentation-only commissioning, not implementation.
+
+## 2026-12-11 — Integrated MPR8 refinement for independent acceptance
+
+The refinement runtime was tested at `f72c14fc9d5b7e5d43117485fd3c1f8c439c472b`. Checkpoint `75fc770a9270b7bdacbb09aa3914da8a947a3bd6` fixed types and verified all seven signed contract roles. The final handover is the latest remote head of `multiplayer-readiness/mpr8-competitive-living-world`. All three seeds certified 156 weeks and reconciled 72 promotion-years. All five previously blocked seed-7241 promotions toured. The three seeds produced 57 Enhancement Talent awards and 1,493 match appearances under those terms. Median week-156 SQL fell from 1,044 to 960 statements, with released MPR7 at 995. The signed Business sample held at four reads and zero writes or polling. The archive records fewer five-star matches, changes in TV delivery and remaining cash growth. Local unit, PostgreSQL, signed Chromium and release-asset checks passed. Match the remote head to the hosted run before independent acceptance. [Refinement matrix and all ten signed designs](mpr8/EVIDENCE.md#owner-acceptance-refinement) · [Branch verification runs](https://github.com/4svpf5bphh-svg/Project-Professional-Wrestling-Rebuild/actions?query=branch%3Amultiplayer-readiness%2Fmpr8-competitive-living-world)
+
+## 2026-12-11 — Owner's MPR8 refinement checkpoint
+
+Resumed from verified `31d4858cc19a74cdb0e8d3ac713315a034d215d4`. The owner reproduced seed 7241 in Colab and identified the low-awareness touring gate, the concentration of recruitment offers in headline roles and the gap in late-lock SQL counts. The candidate budgets road development from protected cash, expected contribution and six weeks of certified road receipts. Recruitment considers dated role capacity, and AI cards and retention recognise supporting work. Show preparation now reads and saves one bounded batch. The Dossier and Booking Room refinements are under signed browser verification. The three-seed final matrix is running, with the released and accepted MPR8 archives as references. [Refinement evidence](mpr8/EVIDENCE.md#owner-acceptance-refinement)
+
+## 2026-12-11 — Signed Industry acceptance fixture
+
+Continuing from verified remote `f8b1e4abff21f4aa2556c5b5d040abe0eb711de0`. That head cleared hosted Chromium and signed WebKit. Its signed Industry fixture still expected the former away route. The revised assertion checks the AI rival's own market, original TV day and zero certified travel cost, alongside the original contract award and simultaneous-TV assertions. This test-only checkpoint uses the preceding runtime and matched evidence. Local verification passed 1,531 unit tests, 317 PostgreSQL checks and both hosted-equivalent 52-week runs. The recovery probe passed with the streaming slot held by a rival. Match the latest branch SHA to the full hosted run for final acceptance. [Verification](mpr8/EVIDENCE.md)
+
+## 2026-12-11 — Integrated candidate and matched evidence
+
+Continuing from verified remote `fe2e4a96e2202f114d6931ba0bebf69008969078`. The three-seed matrix reached week 156 and all 144 promotion-years reconciled. Same-fixture Business reads, idle traffic, featured-act edits and signed migration preservation are recorded. A separate star and TV loss showed that zero historical income blocked re-entry. The candidate now offers the existing short PulseStream deal through certified live performance and the sealed market. The earlier hosted checkpoint passed WebKit and Genesis. Updated the Chromium journeys to find the approved navigation without losing their original assertions. Resume by checking `Verify rebuild` on the exact latest branch SHA before independent review. [Measurements, screenshots and independent replay](mpr8/EVIDENCE.md)
+
+## 2026-12-11 — Booking Room and signed workspace integration
+
+Continuing from verified remote `1ba11a44826dd5da88cb1c0282efc2759afd56a2`. Booking Room can explicitly save a private skeleton and apply it to an empty draft. It preserves attached angles and keeps talent and finishes in the existing editor. Finance and Show Planner share production budgets. Backstage uses the approved artwork and existing conversations, Dojo shows trainer availability, and Home separates current concerns, earned opportunities and updates. The populated release migration and backup restore preserved the original row digests. Signed two-manager challenge, existing multiplayer and focused booking, rest and career tests passed. The matched three-year run, full PostgreSQL rerun and hosted verification are in progress. [Checkpoint evidence](mpr8/EVIDENCE.md#booking-room-signed-workspaces-and-migration-rehearsal)
+
+## 2026-12-11 — Contract hierarchy, competitive challenges and locker-room workload
+
+Continuing from remote `5fe353b2c9c67227020aa1b1c42999375d538224`. The seven contract roles are available in negotiation, retention and roster filtering. Legacy signed values, wages, rights and dates are retained. Earned billing uses recent certified work and is shown separately in the dossier. Ratings War supports exact-preview human challenges with a four-week scoring window, certified results and a cooldown. The existing Backstage correspondence now supports agreed rest, and the Locker Room reads current roster conversations. Next, finish the saved Booking Room skeletons, signed screen parity, career safeguards and integrated acceptance. [Evidence](mpr8/EVIDENCE.md#contract-roles-ratings-war-and-locker-room)
+
+## 2026-12-11 — Phase A touring and show production checkpoint
+
+Started from verified commission `84f136ed62f8624e6e6280fdf2844bc7a10bc349`. The signed Show Planner saves a per-event production level. Territories offers an on-demand comparison of three routes using the same scheduled dates. AI compares active venues against the same financial forecast and budgets travel. Existing signed cards keep their fingerprints and Standard production. Migration 0232 was applied on disposable PostgreSQL 16 and replayed. Next, calibrate market-priced renewals with calendar-aware recruitment, then continue the seven-role contract and earned-standing integration. [Verification and limits](mpr8/EVIDENCE.md#phase-a-touring-and-show-production)
+
+## 2026-12-11 — MPR8 commissioned; design/research complete, implementation NOT started
+MPR7 released at b0416c5fa974e129a6b5694ecb519b25d22a0f2a (PR #189). Owner approved all ten designs and expanded roster hierarchy. Commission branch multiplayer-readiness/mpr8-competitive-living-world. Exact prototypes and amendments, five adviser reports, Phase0/0B findings committed. Start A economic foundations; then B competitive industry and roles, C locker room/careers, D integration, E final verification. No production access or release. Raw Colab archives supplied separately. No new gameplay tests run for this documentation-only checkpoint. Read CODEX-START and active assignment before editing.
+
 
 ## 2026-12-10 — Owner-approved Business designs integrated
 

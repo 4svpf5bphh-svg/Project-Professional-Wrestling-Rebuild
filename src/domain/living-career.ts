@@ -1,3 +1,5 @@
+import type {SignedRole} from "./contract-roles.js";
+
 /** Original main packages/sim-core/src/career.ts, pure career calculations.
  * Derived only from verified original profile values and completed matches.
  * A nullable age/aptitude means an older imported World lacks the source fact.
@@ -75,14 +77,17 @@ export function originalCareerWeek(
     Math.max(0,p.wear-65)*.012-
     Math.max(p.recognition,p.popularity)/100*.08,.01,.82)*CAREER_TIME_FACTOR/WEEKS_PER_YEAR};
 }
+const missedBookingEvidence:Record<SignedRole,number>={
+ DEVELOPMENTAL:54,ENHANCEMENT_TALENT:56,LOWER_CARD:50,MID_CARD:44,UPPER_CARD:38,
+ MAIN_EVENT:32,SPECIAL_ATTRACTION:58,REGULAR:50,FEATURED:44,MIDCARD:50,
+};
 export function originalMoraleEvidence(input:{
- role:"DEVELOPMENTAL"|"REGULAR"|"FEATURED"|"UPPER_CARD"|"MAIN_EVENT"|"SPECIAL_ATTRACTION";
+ role:SignedRole;
  used:boolean;hadShow:boolean;injured:boolean;
  momentum:number;fatigue:number;distress:"HEALTHY"|"WATCH"|"DISTRESSED"|"CRISIS";
  inactive:boolean;currentMorale:number;
 }):number{
- const missed={DEVELOPMENTAL:54,REGULAR:50,FEATURED:44,UPPER_CARD:38,
-  MAIN_EVENT:32,SPECIAL_ATTRACTION:58}[input.role];
+ const missed=missedBookingEvidence[input.role];
  const usage=input.hadShow&&!input.injured;
  let evidence=usage?(input.used?68:missed):60;
  evidence+=(input.momentum-50)*.12;
@@ -104,9 +109,19 @@ export function originalTrustYear(input:{
 }
 const ORDER=["LOCAL","INDEPENDENT","RISING","NATIONAL","GLOBAL"] as const;
 export type PromotionTier=typeof ORDER[number];
+/** Recurring costs of running at each scale. The first annual review adds
+ * the tier's operating allowance to each company's own existing baseline. */
+export const promotionOperatingScale:Readonly<Record<PromotionTier,{units:number;firstReviewIncrease:number}>>={
+ LOCAL:{units:2,firstReviewIncrease:3500},
+ INDEPENDENT:{units:3,firstReviewIncrease:8500},
+ RISING:{units:8,firstReviewIncrease:21000},
+ NATIONAL:{units:25,firstReviewIncrease:50000},
+ GLOBAL:{units:60,firstReviewIncrease:48000},
+};
+
 export function originalAnnualTier(tier:PromotionTier,score:number):PromotionTier{
- const promote:Partial<Record<PromotionTier,number>>={LOCAL:30,INDEPENDENT:40,RISING:50,NATIONAL:62};
- const demote:Partial<Record<PromotionTier,number>>={INDEPENDENT:24,RISING:34,NATIONAL:44,GLOBAL:54};
+ const promote:Partial<Record<PromotionTier,number>>={LOCAL:30,INDEPENDENT:40,RISING:50,NATIONAL:72};
+ const demote:Partial<Record<PromotionTier,number>>={INDEPENDENT:24,RISING:34,NATIONAL:44,GLOBAL:62};
  const index=ORDER.indexOf(tier);
  if(promote[tier]!==undefined&&score>=promote[tier]!&&index<ORDER.length-1)
   return ORDER[index+1]!;
@@ -115,12 +130,12 @@ export function originalAnnualTier(tier:PromotionTier,score:number):PromotionTie
 }
 
 export const annualExpansionTargets:Readonly<Partial<Record<PromotionTier,{
- weeks:number;attendance:number;tvRating:number;liveMarkets:number
+ weeks:number;lateWeeks:number;attendance:number;tvRating:number;liveMarkets:number
 }>>>={
- LOCAL:{weeks:6,attendance:250,tvRating:.06,liveMarkets:1},
- INDEPENDENT:{weeks:10,attendance:600,tvRating:.18,liveMarkets:1},
- RISING:{weeks:13,attendance:1800,tvRating:.55,liveMarkets:2},
- NATIONAL:{weeks:18,attendance:5000,tvRating:1.8,liveMarkets:3}
+ LOCAL:{weeks:6,lateWeeks:2,attendance:250,tvRating:.06,liveMarkets:1},
+ INDEPENDENT:{weeks:10,lateWeeks:4,attendance:600,tvRating:.18,liveMarkets:1},
+ RISING:{weeks:13,lateWeeks:5,attendance:1800,tvRating:.55,liveMarkets:2},
+ NATIONAL:{weeks:26,lateWeeks:13,attendance:7000,tvRating:2.2,liveMarkets:3}
 };
 
 /** Score still governs retention. A move up also needs a sustainable season
@@ -138,7 +153,7 @@ export function sustainableAnnualTier(
   throw new Error("Invalid annual certified audience counts");
  const proposed=originalAnnualTier(tier,score);
  const target=annualExpansionTargets[tier];
- const sustained=target?Math.ceil(target.weeks/3):0;
+ const sustained=target?.lateWeeks??0;
  const earned=target&&(audience.tvWeeks>=target.weeks&&(audience.lateTvWeeks??audience.tvWeeks)>=sustained||
   audience.liveWeeks>=target.weeks&&(audience.lateLiveWeeks??audience.liveWeeks)>=sustained&&
   audience.repeatLiveMarkets>=target.liveMarkets);
@@ -151,14 +166,11 @@ export function sustainableAnnualTier(
  * Unknown show-appearance proof is not evidence that somebody was benched. */
 export function originalWeeklyMorale(input:{
  morale:number;momentum:number;fatigue:number;injured:boolean;
- contracts:readonly {role:"DEVELOPMENTAL"|"REGULAR"|"FEATURED"|"UPPER_CARD"|
- "MAIN_EVENT"|"SPECIAL_ATTRACTION";hadVerifiedShow:boolean;used:boolean;
+ contracts:readonly {role:SignedRole;hadVerifiedShow:boolean;used:boolean;
  distress:"HEALTHY"|"WATCH"|"DISTRESSED"|"CRISIS";inactive:boolean}[]
 }):number{
  const values=input.contracts.filter(c=>c.hadVerifiedShow&&!input.injured);
- const missed={DEVELOPMENTAL:54,REGULAR:50,FEATURED:44,UPPER_CARD:38,
-  MAIN_EVENT:32,SPECIAL_ATTRACTION:58};
- const usages=values.map(c=>c.used?68:missed[c.role]);
+ const usages=values.map(c=>c.used?68:missedBookingEvidence[c.role]);
  let evidence=usages.length?usages.reduce((s,v)=>s+v,0)/usages.length:60;
  evidence+=(input.momentum-50)*.12;
  evidence-=input.fatigue>=80?16:input.fatigue>=65?10:input.fatigue>=50?5:0;

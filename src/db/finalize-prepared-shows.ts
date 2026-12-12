@@ -11,6 +11,8 @@ type Candidate={
   draft_id:string;promotion_id:string;year:number;week:number;
   show_day:number|null;venue_id:string|null;
   market_id:string|null;event_type:"REGULAR"|"MAJOR"|null;
+  capacity_production_budget:boolean;
+  production_level:import("../domain/staff-production.js").ProductionLevel|null;
   ticket_strategy:"ACCESSIBLE"|"STANDARD"|"PREMIUM"|"PRESTIGE"|null;
   booking_expected_demand:number|null;booking_ticket_yield:string|null;
   booking_snapshot_fingerprint:string|null;show_economics_enabled:boolean;
@@ -45,7 +47,7 @@ export async function finalizePreparedWorldShows(pool:TransactionPool,input:Fina
       if(prior.length)throw new Error("Prepared show finalisation already completed");
       const candidates=await tx.query<Candidate>(
         `SELECT d.draft_id,d.promotion_id,d.year,d.week,d.show_day,d.venue_id,
-             d.market_id,d.event_type,d.ticket_strategy,d.booking_expected_demand,
+             d.market_id,d.event_type,d.ticket_strategy,d.production_level,d.capacity_production_budget,d.booking_expected_demand,
              d.booking_ticket_yield::text,d.booking_snapshot_fingerprint,
              w.show_economics_enabled,
              d.lock_ready_fingerprint,d.lock_ready_by_player_id,
@@ -120,7 +122,9 @@ export async function finalizePreparedWorldShows(pool:TransactionPool,input:Fina
              d.booking_ticket_yield!==null&&d.market_id&&d.ticket_strategy&&d.event_type){
             evidence.commercial={marketId:d.market_id,ticketStrategy:d.ticket_strategy,
              eventType:d.event_type,expectedDemand:d.booking_expected_demand,
-             ticketYield:Number(d.booking_ticket_yield)};
+             ticketYield:Number(d.booking_ticket_yield),
+             ...(d.production_level===null?{}:{productionLevel:d.production_level}),
+             ...(d.capacity_production_budget?{capacityProductionBudget:true}:{})};
           }else if(!confirmed){
             try{
               const snapshot=await snapshotPreparedShowDemand(tx,input.worldId,
@@ -145,7 +149,7 @@ export async function finalizePreparedWorldShows(pool:TransactionPool,input:Fina
       for(const item of autoCommerce.filter(x=>eligible.includes(x.showId)))
         await tx.query(
           "UPDATE ppw_booking_drafts SET booking_expected_demand=$3,"+
-          " booking_ticket_yield=$4,booking_snapshot_fingerprint=$5"+
+          " booking_ticket_yield=$4,booking_snapshot_fingerprint=$5,capacity_production_budget=true"+
           " WHERE world_id=$1 AND draft_id=$2 AND status='DRAFT'",
           [input.worldId,item.showId,item.demand,item.yield,item.fingerprint]);
       const submitted=eligible.length?await tx.query<{draft_id:string}>(

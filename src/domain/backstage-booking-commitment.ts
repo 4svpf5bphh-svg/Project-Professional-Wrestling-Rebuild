@@ -29,6 +29,13 @@ export const isBookingPromise=(value:string|null):value is BookingPromiseDecisio
  value==="PROMISE_FEATURED"||value==="PROMISE_TITLE_MATCH";
 export function describeBookingCommitment(input:PromiseEvidence,
  currentWeekIndex:number):PromiseChapter|null{
+ if(input.decision==="AGREE_REST"){
+  if(input.status==="FULFILLED")return {stage:"FULFILLED",headline:"Rest completed",detail:"The promotion honoured the agreed break.",canReviewBooking:false};
+  if(input.status==="BROKEN")return {stage:"BROKEN",headline:"Rest interrupted",detail:"A certified booking fell within the agreed break.",canReviewBooking:false};
+  if(input.status==="PROMISED"&&input.dueWeekIndex!==null)
+   return {stage:"PLANNED",headline:"Agreed rest",detail:"Rest through "+when(input.dueWeekIndex)+", then review their workload.",canReviewBooking:false};
+  return null;
+ }
  if(!isBookingPromise(input.decision))return null;
  const due=input.dueWeekIndex!==null&&Number.isSafeInteger(input.dueWeekIndex)&&
   input.dueWeekIndex>=0?" · due "+when(input.dueWeekIndex):"";

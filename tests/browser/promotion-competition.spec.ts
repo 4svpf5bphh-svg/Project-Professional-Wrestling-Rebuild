@@ -53,13 +53,14 @@ for(const width of [320,390]){
   await expect(page).toHaveURL(/#\/business\/ratings$/);
   const desk=page.locator(".ppw-ratings-war-desk");
   await expect(desk.getByRole("heading",{name:"CWA vs Rival Wrestling"})).toBeVisible();
-  await expect(desk.locator(".ppw-ratings-circuit")).toContainText("940");
-  await expect(desk.locator(".ppw-ratings-circuit")).toContainText("leads by 120");
-  await expect(desk.locator(".ppw-ratings-circuit")).toContainText("Regional Stars");
+  const rivalry=desk.getByRole("region",{name:"Your primary promotion rival"});
+  await expect(rivalry).toContainText("940");
+  await expect(rivalry).toContainText("leads by 120");
+  await expect(rivalry).toContainText("Regional Stars");
   await expect(desk.locator(".ppw-ratings-war-faceoff")).toContainText("No recent certified TV result");
   await expect(desk.getByText(/No certified TV broadcasts/)).toBeVisible();
   expect(calls).toEqual(["business"]);
-  const box=await desk.locator(".ppw-ratings-circuit").boundingBox();
+  const box=await rivalry.boundingBox();
   expect(box).not.toBeNull();
   expect(box!.x).toBeGreaterThanOrEqual(0);
   expect(box!.width).toBeLessThanOrEqual(width);
@@ -117,7 +118,7 @@ for(const width of [320,390]){
   await expect(card).toContainText("Provisional peer");
   await card.getByRole("button",{name:"Open Ratings War"}).click();
   const war=page.locator(".ppw-ratings-war-desk");
-  await expect(war.locator(".ppw-ratings-circuit")).toContainText("CWA vs Revolution Pro");
+  await expect(war.getByRole("region",{name:"Your primary promotion rival"})).toContainText("CWA vs Revolution Pro");
   await expect(war.locator(".ppw-ratings-war-score[data-side=RIVAL]")).toContainText("Revolution Pro");
   await expect(war.locator(".ppw-ratings-war-score[data-side=RIVAL]")).not.toContainText("WWE");
   await expect(war.locator(".ppw-ratings-war-result")).toContainText("has no recent certified TV");

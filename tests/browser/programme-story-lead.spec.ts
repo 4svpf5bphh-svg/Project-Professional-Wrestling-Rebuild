@@ -82,7 +82,7 @@ for(const width of [320,390]){
    throw Error("Unexpected method "+method);
   });
   await page.goto("/#/home");
-  const desk=page.getByRole("region",{name:"At your desk"});
+  const desk=page.getByRole("region",{name:"Opportunities",exact:true});
   await desk.getByRole("button",{name:"Review story and bookings"}).click();
   await expect(page.getByRole("button",{name:"Story",exact:true})).toHaveAttribute("aria-current","page");
   await page.goBack();

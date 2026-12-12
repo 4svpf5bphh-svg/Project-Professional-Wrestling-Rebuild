@@ -1,3 +1,4 @@
+import {isSignedRole,type SignedRole} from "./contract-roles.js";
 import {ambitionOfferAdjustment,personalityContractAdjustment,wrestlerCareerAmbition,wrestlerTraits,
  type WrestlerPersonality,type WrestlerTrait} from "./wrestler-personality.js";
 
@@ -7,7 +8,7 @@ import {ambitionOfferAdjustment,personalityContractAdjustment,wrestlerCareerAmbi
  */
 export type Family="ONE_OFF"|"LIMITED_NON_EXCLUSIVE"|"EXCLUSIVE";
 export type Creative="NONE"|"CONSULTATION"|"PROTECTED_FINISHES"|"FULL_APPROVAL";
-export type Role="DEVELOPMENTAL"|"REGULAR"|"FEATURED"|"UPPER_CARD"|"MAIN_EVENT"|"SPECIAL_ATTRACTION";
+export type Role=SignedRole;
 export type Stage="PROSPECT"|"PRIME"|"VETERAN"|"SPECIAL_ATTRACTION";
 export interface OfferTerms {
  family:Family;roleExpectation:Role;creativeControl:Creative;
@@ -32,10 +33,13 @@ export function unpackSignedCommitments(rows:readonly CompactSignedCommitment[]|
   remainingDates,startWeekIndex,expiresWeekIndex
  }));
 }
-const ROLES:Record<Role,number>={DEVELOPMENTAL:25,REGULAR:45,FEATURED:62,UPPER_CARD:76,MAIN_EVENT:90,SPECIAL_ATTRACTION:88};
+const ROLES:Record<Role,number>={
+  DEVELOPMENTAL:25,ENHANCEMENT_TALENT:31,LOWER_CARD:45,MID_CARD:62,
+  UPPER_CARD:76,MAIN_EVENT:90,SPECIAL_ATTRACTION:88,
+  REGULAR:45,FEATURED:62,MIDCARD:45,
+ };
 const TIERS:Record<string,number>={LOCAL:25,INDEPENDENT:42,RISING:58,NATIONAL:75,GLOBAL:92};
 const moneyKeys=["money","role","prestige","schedule","loyalty","exposure"] as const;
-const validRoles=Object.keys(ROLES);
 const validCreative=["NONE","CONSULTATION","PROTECTED_FINISHES","FULL_APPROVAL"];
 function number(v:unknown):v is number{return typeof v==="number"&&Number.isFinite(v);}
 function nonnegative(v:unknown):v is number{return Number.isSafeInteger(v)&&Number(v)>=0&&Number(v)<=1_000_000_000;}
@@ -47,7 +51,7 @@ export function requireEconomics(person:PersonEconomics):void {
 }
 export function validateOfferTerms(t:OfferTerms,currentWeek:number):void {
  if(!t||!["ONE_OFF","LIMITED_NON_EXCLUSIVE","EXCLUSIVE"].includes(t.family)
- || !validRoles.includes(t.roleExpectation)||!validCreative.includes(t.creativeControl)
+ || !isSignedRole(t.roleExpectation)||!validCreative.includes(t.creativeControl)
  || !Number.isSafeInteger(t.startWeekIndex)||t.startWeekIndex<currentWeek||t.startWeekIndex>currentWeek+52
  || !Number.isSafeInteger(t.termWeeks)||t.termWeeks<1||t.termWeeks>52
  || !nonnegative(t.dateEntitlement)||t.dateEntitlement<1||t.dateEntitlement>104
@@ -74,12 +78,33 @@ export function recordedMarketWeeklyValue(evidence:{
 function priceRecordedMarketEvidence(p:MarketValueEvidence):number{
  const skill=(p.inRingQuality+p.matchCraft+p.presentation)/3;
  const mult=p.careerStage==="SPECIAL_ATTRACTION"?1.35:p.careerStage==="VETERAN"?1.1:p.careerStage==="PROSPECT"?.75:1;
- return Math.round((500+p.recognition*50+p.popularity*30+skill*25)*mult);
+ // A recognised wrestler must also draw a crowd to command the premium.
+ const leverage=Math.max(0,Math.min(p.recognition,p.popularity)-78)/22;
+ return Math.round((500+p.recognition*50+p.popularity*30+skill*25)*mult*(1+leverage*.24));
 }
 export function marketWeeklyValue(p:PersonEconomics):number {
  requireEconomics(p);
  return priceRecordedMarketEvidence(p);
 }
+/** Negotiation references the whole term. An appearance fee is paid only
+ * when the date is used, while a guarantee is due every signed week. */
+export function renewalMarketRates(input:{
+ family:Family;weeklyGuarantee:number;appearanceFee:number;datesPerWeek:number;
+ marketValue:number;approach:"BALANCED"|"PRIORITY_RETENTION"|"REDUCE_COSTS";
+}){
+ const {family,weeklyGuarantee,appearanceFee,datesPerWeek,marketValue,approach}=input;
+ const priority=approach==="PRIORITY_RETENTION";
+ const cut=approach==="REDUCE_COSTS";
+ const weeklyTarget=marketValue*(priority?.94:cut?.59:.73);
+ const equivalent=weeklyGuarantee+appearanceFee*datesPerWeek;
+ const adjustment=cut?Math.min(-.17,(weeklyTarget-equivalent)/Math.max(1,equivalent)*.38):
+  (weeklyTarget-equivalent)/Math.max(marketValue*.45,equivalent,1)*.55;
+ const factor=1+Math.max(cut?-.20:priority?.04:-.09,Math.min(priority?.23:cut?-.17:.14,adjustment));
+ if(family==="EXCLUSIVE")
+  return {weeklyGuarantee:Math.max(minimumExclusiveWeeklyGuarantee(marketValue),Math.round(weeklyGuarantee*factor)),appearanceFee:0};
+ return {weeklyGuarantee:Math.round(weeklyGuarantee*factor),appearanceFee:Math.round(appearanceFee*factor)};
+}
+
 export function merchandiseAskingPremium(leverage:number|null|undefined):number{
  return Math.min(1,Math.max(0,leverage??0))*.06;
 }
@@ -229,7 +254,7 @@ export function addendumUtility(p:PersonEconomics,source:{roleExpectation:Role;a
  extraDates:number,incrementalPayment:number,weeksRemaining:number,
  context:{tier:string;mediaReach:number;trust:number;seed:string;offerId:string}):number{
  requireEconomics(p);
- if(!validRoles.includes(source.roleExpectation)||!nonnegative(source.appearanceFee)
+ if(!isSignedRole(source.roleExpectation)||!nonnegative(source.appearanceFee)
  ||!nonnegative(incrementalPayment)||!Number.isSafeInteger(extraDates)||extraDates<1
  ||!Number.isSafeInteger(weeksRemaining)||weeksRemaining<1)
   throw new Error("Invalid date addendum terms");

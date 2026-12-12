@@ -71,8 +71,10 @@ html[data-ppw-screen="backstage"] #game .ppw-pulse-backstage-brand h1{font-size:
 html[data-ppw-screen="backstage"] :is(#game.ppw-messenger-inbox,#game .ppw-messenger-inbox){
  color:#eaf5f5!important;background:#101e2c!important;
 }
-html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-persona-header{
- background:linear-gradient(90deg,#112b33f5,#112b33a8),url("/branding/arena-pulse/backstage.webp") center/cover,#112b33!important;
+html[data-ppw-screen="backstage"] #game .ppw-messenger .ppw-persona-header.ppw-backstage-art-header{
+ min-height:108px;
+ background:linear-gradient(90deg,#112b33f2,#112b337a),url("/branding/arena-pulse/backstage.webp") center/cover,#112b33!important;
+ border:1px solid #407c78!important;border-radius:16px!important;
 }
 html[data-ppw-screen="backstage"] #game .ppw-messenger-inbox .ppw-persona-header .ppw-pulse-backstage-title{
  display:block;color:#e0fff4!important;font-size:clamp(23px,6vw,33px);line-height:1.15;

@@ -2,6 +2,7 @@
  * Pure functions, no network/database access or invented World defaults.
  */
 import {DeterministicRng,deterministicSeedFromText} from "../simulation/legacy/rng.js";
+import {demandWithProduction,type ProductionLevel} from "./staff-production.js";
 export type ShowTier="GLOBAL"|"NATIONAL"|"RISING"|"INDEPENDENT"|"LOCAL";
 export type EventType="REGULAR"|"MAJOR";
 export type TicketStrategy="ACCESSIBLE"|"STANDARD"|"PREMIUM"|"PRESTIGE";
@@ -23,6 +24,7 @@ export interface TicketContext {
  ticketStrategy:TicketStrategy;mediaReach:number;market:ShowMarket;
  local:LocalAudience;people:readonly StarPull[];
  titlePrestige?:number;eventPrestige?:number;localShowPressure?:number;
+ premium?:boolean;productionLevel?:ProductionLevel;
 }
 export interface LocalShowVisit {marketId:string;weekIndex:number;premium:boolean}
 export const LOCAL_SHOW_PRESSURE_WEEKS=4;
@@ -44,6 +46,13 @@ export function originalTicketYield(strategy:TicketStrategy,spendingIndex:number
  const price={ACCESSIBLE:32,STANDARD:48,PREMIUM:72,PRESTIGE:110}[strategy];
  return Math.round(price*(.72+spendingIndex/250)*100)/100;
 }
+export const ticketStrategies:readonly TicketStrategy[]=["ACCESSIBLE","STANDARD","PREMIUM","PRESTIGE"];
+
+export function ticketDemandFactor(strategy:TicketStrategy,spendingIndex:number){
+ const ratio=originalTicketYield(strategy,spendingIndex)/originalTicketYield("STANDARD",spendingIndex);
+ const elasticity=clamp(1.45-(spendingIndex-50)/200,1.15,1.75);
+ return clamp(ratio**-elasticity,.25,1.30);
+}
 export function originalExpectedDemand(c:TicketContext):number {
  if(!["REGULAR","MAJOR"].includes(c.eventType)||!c.market||!c.local
  ||!["ACCESSIBLE","STANDARD","PREMIUM","PRESTIGE"].includes(c.ticketStrategy))
@@ -60,14 +69,17 @@ export function originalExpectedDemand(c:TicketContext):number {
   (a.recognition+a.popularity+a.presentation)).slice(0,6);
  const avg=top.length?top.reduce((s,p)=>
   s+(p.recognition+p.popularity+p.presentation)/3,0)/top.length:20;
- const ticketFactor={ACCESSIBLE:1.14,STANDARD:1,PREMIUM:.86,PRESTIGE:.68}[c.ticketStrategy];
- const saturation=clamp(1-Math.max(0,(c.localShowPressure??0)-1)*(.057-.00027*c.local.loyalty)*
-  (c.eventType==="MAJOR"?.8:1),.86,1);
- return Math.max(100,Math.round(
+ const ticketFactor=ticketDemandFactor(c.ticketStrategy,c.market.spendingIndex);
+ // Regular demand softens after a run of local dates. An established fan
+ // base and a distinct premium attraction retain more of their drawing power.
+ const repeat=Math.max(0,(c.localShowPressure??0)-1);
+ const premium=c.premium??c.eventType==="MAJOR";
+ const saturation=clamp(1-repeat*(.077-.0004*c.local.loyalty)*(premium?.7:1),.76,1);
+ return demandWithProduction(Math.max(100,Math.round(
   c.market.audiencePotential*115*localFactor*
   (.68+c.market.wrestlingInterest/190)*
   (.78+c.mediaReach/245)*(c.eventType==="MAJOR"?1.32:.86)*
-  (.74+avg/210)*ticketFactor*saturation*(1+clamp(c.titlePrestige??0,0,100)/1500+clamp(c.eventPrestige??0,0,100)/2500)));
+  (.74+avg/210)*ticketFactor*saturation*(1+clamp(c.titlePrestige??0,0,100)/1500+clamp(c.eventPrestige??0,0,100)/2500))),c.productionLevel,premium);
 }
 function audiencePower(local:LocalAudience,mediaReach:number){
  stats([...strengths(local),mediaReach],"competition context");

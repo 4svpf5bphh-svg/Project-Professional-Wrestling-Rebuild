@@ -595,7 +595,7 @@ test("Roster dossiers preserve filters and expanded cards without reloading the 
  releaseFilteredLoad();
  const alice=page.locator(".ppw-directory-list .ppw-wrestler-card.ppw-wrestler-roster").first();
  await expect(alice).toBeVisible();
- await expect(alice.locator(".ppw-v22-roster-role")).toHaveText("Women · Contract: midcard");
+ await expect(alice.locator(".ppw-v22-roster-role")).toHaveText("Women · Contract: Mid Card");
  await expect(alice.locator(".ppw-wrestler-championship-titles")).toHaveText("World Championship");
  const reads=methods.filter(x=>x==="wrestlerDirectory").length;
  await alice.click();
@@ -604,7 +604,7 @@ test("Roster dossiers preserve filters and expanded cards without reloading the 
  await expect(dialog.getByRole("list",{name:"Current championships"})).toContainText("World Championship");
  await expect(dialog.locator(".ppw-profile-role")).toHaveText("Regular");
  await dialog.getByRole("button",{name:"Contract",exact:true}).click();
- await expect(dialog.getByText(/Contract role expectation: Midcard · 1 date left · 1 week remaining/)).toBeVisible();
+ await expect(dialog.getByText(/Contract role expectation: Mid Card · 1 date left · 1 week remaining/)).toBeVisible();
  await dialog.getByRole("button",{name:"‹ Back"}).click();
  await expect(dialog).toHaveCount(0);
  await expect(search).toHaveValue("Alice");
@@ -1663,6 +1663,27 @@ test("iPhone reorders a match together with its attached post-match angle",async
  await page.getByRole("dialog",{name:"Edit angle"}).getByRole("button",
   {name:"Close card editor"}).click();
  await expect(page.locator(".ppw-card-bar").nth(3)).toContainText("Follows its match");
+ const grip=page.getByRole("button",{name:"Reorder match in slot 3 with Up and Down arrow keys"});
+ await grip.evaluate(node=>node.scrollIntoView({block:"center"}));
+ const start=(await grip.boundingBox())!;
+ const target=(await page.locator('[data-booking-slot-id="opener"] .ppw-card-bar').boundingBox())!;
+ expect(start.height).toBeGreaterThanOrEqual(44);
+ expect(start.width).toBeGreaterThanOrEqual(44);
+ const touch=await page.context().newCDPSession(page);
+ const finger={x:start.x+start.width/2,y:start.y+start.height/2};
+ const destination=target.y+target.height/2;
+ await touch.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[finger]});
+ for(const step of [.25,.5,.75,1])
+  await touch.send("Input.dispatchTouchEvent",{type:"touchMove",
+   touchPoints:[{x:finger.x,y:finger.y+(destination-finger.y)*step}]});
+ await touch.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+ await touch.detach();
+ await expect(page.locator(".ppw-card-matchup").first()).toContainText("Alice");
+ await expect(page.locator(".ppw-card-bar").nth(1)).toContainText("Follows its match");
+ const moveLater=page.locator('[data-booking-slot-id="main"]').getByRole("button",{name:/^Move match in slot \d+ later$/});
+ await moveLater.click();
+ await expect(page.locator(".ppw-card-matchup").first()).toContainText("Charlie");
+ await moveLater.click();
  await page.getByRole("button",{name:"Reorder match in slot 3 with Up and Down arrow keys"}).focus();
  await page.keyboard.press("ArrowUp");
  await page.getByRole("button",{name:"Reorder match in slot 2 with Up and Down arrow keys"}).focus();

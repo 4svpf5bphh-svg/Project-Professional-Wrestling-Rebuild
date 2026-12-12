@@ -916,3 +916,46 @@ Owner approved consolidated source refinement after Y1W44 read-only audit. Produ
 
 Prior refinement 65535847e32d5839adf95d489e7ce16c2b5a61e2. Preserve factual boundaries for promoter claims: a third-person future transaction is not established by commentary; a rating must belong to its actual promotion. Added targeted regression cases. The existing hosted gate now includes one matched 52-week seed 7241 tier run with certified broadcast slot/delivery breakdown; no additional 156-week matrix. No production or live AI calls. Verification pending on this exact head. The live release remains unchanged.
 
+## MPR8 touring and show production
+
+Four-week certified visit pressure, standard-compatible per-event production and road reception use the existing attendance and finance paths. The Business workspace targeted query-budget test passed with the same normal read path. [Factors, disposable test evidence and remaining verification](../mpr8/EVIDENCE.md#phase-a-touring-and-show-production).
+
+## MPR8 contract and locker-room workload
+
+The 643-person test completed with 5 queries and 352,217 encoded result bytes. The weekly morale reader projected the short usage window with a compact contract tuple to recover the existing 400 kB ceiling. The dossier kept seven queries. [Parameter, migration and isolation evidence](../mpr8/EVIDENCE.md#contract-roles-ratings-war-and-locker-room).
+
+## MPR8 selective touring follow-up
+
+Cash-funded AI routing now seeks new market reach when the forecast clears both estimated show costs and budget limits. A 13-week seed-7241 probe certified four profitable road shows across three companies. All 111 home shows remained profitable. Career opportunities now credit meaningful completed singles and named individual contributions in group matches, including well-received defeats. A supported acquisition or rest decision leaves the current playing and booking rights in place. [Checkpoint measurements](../mpr8/EVIDENCE.md#booking-room-signed-workspaces-and-migration-rehearsal)
+
+## MPR8 matched competitive World
+
+Three matched seeds certified the full three years. Cash reconciled across 144 promotion-years. The candidate replaces many unprofitable regular road dates with home TV. Premium touring earns more and selective regular touring becomes viable once markets develop. The resulting year-three aggregate cash is 49.8% higher. National tier slots split toward Global or Rising, with more companies remaining Independent. The starting Global group retains the highest cash. The main creative trade-off is more short or marginal TV delivery despite a similar average duration and a slightly higher mean match rating. The measured samples and distinct media-loss test are recorded with the reviewer commands. [Full comparison](../mpr8/EVIDENCE.md#matched-three-year-acceptance)
+
+The signed Industry fixture independently certifies an AI date in its own market under the same TV contract, with zero travel cost. Its old fixed away-market expectation has been replaced by the observed independent route and receipt. [Fixture and hosted gate](../mpr8/EVIDENCE.md#signed-industry-regression)
+
+## MPR8 owner refinement
+
+The six independent owner Colab scenarios identified low-awareness route exclusion, headline-heavy recruitment and a late-lock SQL increase. The final matched refinement certified every week on three seeds. Regular road shows grew from 0 / 38 / 47 to 44 / 71 / 68 by year, and the five smaller seed-7241 companies all got on the road. Each starting Global incumbent retained its financial lead. Median week-156 SQL dropped to 960 statements and 292 writes against 1,044 and 319 in prior MPR8. These are measured local PostgreSQL calls. Sealed recruitment produced 57 Enhancement Talent awards and 1,493 match appearances in that role. Booking repeated fewer unlinked, non-title bouts and produced fewer five-star matches. The short-or-marginal TV share fell to 17.7%, with more short shows and fewer marginal ones. No production, injury or rating multiplier was retuned. [Matched results, signed captures and reproduction](../mpr8/EVIDENCE.md#integrated-refinement-matrix)
+
+
+## MPR8 final economic calibration
+
+The annual review requires a Global entry score of 72 and a retention score of 62. An applicant needs 26 qualifying weeks, including 13 in the second half, through television at 2.2 or paid attendance of 7,000 in three repeat markets. The disposable challenger reached Global through the normal household rating formula, fell to National on a weaker season and earned its return. The first annual review applies prospective overhead increases of $48,000 / $32,000 / $21,000 / $8,500 / $3,500 per week from Global through Local. Future reviews scale the preserved custom basis at 60/25/8/3/2. The existing recurring ledger still posts one overhead expense per week. Production uses the existing tier envelopes with Lean, Standard and Premium at 0.85, 1 and 1.2.
+
+The ticket demand curve uses spending-index elasticity with the established face prices. Certified broadcast samples affect new terms. Cancellation removes the old guarantee. Poorly received repeat unlinked singles affect later market strength and loyalty through the existing market update. The focused tests and migrated rehearsal passed. The three-seed and five-year world results remain pending at this checkpoint. [Detailed evidence](../mpr8/EVIDENCE.md#mpr8-economic-calibration-candidate)
+
+
+The subsequent venue calibration raises the National first-review weekly overhead increase to $50,000. Larger rooms carry an additional crew cost in the existing production quote, with the same frozen pricing compatibility in Planning and certified settlement. Foreseeable costs appear in the Business projection. A signed, same-price six-week test certifies the effect of repetitive filler on later draw. [Capacity parameters and evidence](../mpr8/EVIDENCE.md#mpr8-capacity-based-venue-production)
+
+
+Pre-existing shared-event budgets retain their production calculation. Counteroffers recalculate the production quote and require fresh approvals from both managers. The PostgreSQL grandfathering regression and matched five-tier accounting fixture passed.
+
+
+The final three-season sample reduces pooled year-three margin to 34.7% of core receipts. There are four loss quarters, 140 loss weeks and one Global promotion per seed. The seed-7241 management pair matches all first-year accounts. Reckless logistics produce eight loss quarters, followed by a recovery under ordinary management. Road dates and awards fell despite continued profitable venue opportunities and competitive bids. Week-156 median local SQL improved to 901 statements, 272 writes and 1,403,174 result bytes. [Per-company results, workload and limits](../mpr8/EVIDENCE.md#final-economic-replay-and-owner-handover)
+
+## MPR8 targeted industry correction
+
+Application checkpoint `89e65b87656a43e6145040a20f37ce184825793e` on `multiplayer-readiness/mpr8-competitive-living-world`. The one matched 156-week replay on seed 7241 signed 44 of 50 offers against 56 of 135 on the economic baseline. Regular road dates moved from 47 to 136, net event proceeds from $1,340,895 to $3,119,507 and losing road dates from one to 18. [Seed 7241 evidence and commands](../mpr8/EVIDENCE.md#targeted-industry-correction-for-owner-review)
+
+The settlement expense cap, cash reserve, wage threshold, production cost and demand curves, progression and commercial rules remain unchanged. The signed spending test still separates a $72,391 gain from a $181,666 loss. Only one seed was commissioned for the correction. Owner acceptance remains separate.

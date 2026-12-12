@@ -6,7 +6,7 @@
 import type {SqlRows} from "./world-operations.js";
 import {aiPromotionIdentity,type AiPromotionIdentity} from "../domain/ai-promotion-strategy.js";
 import {originalSurvivalCounters,
- originalPromotionScaleScore,sustainableAnnualTier,annualExpansionTargets,ORIGINAL_ROSTER_TARGET,
+ originalPromotionScaleScore,sustainableAnnualTier,annualExpansionTargets,ORIGINAL_ROSTER_TARGET,promotionOperatingScale,
  type PromotionTier} from "../domain/living-career.js";
 import {STAFF_GRACE_WEEKS,tierRequiredSeatCount} from "../domain/staff-coverage.js";
 type Distress="HEALTHY"|"WATCH"|"DISTRESSED"|"CRISIS";
@@ -242,7 +242,7 @@ export async function settleLivingPromotionSurvival(
 }
 type AnnualRow={promotion_id:string;tier:PromotionTier;financial_distress:Distress;
  media_reach:number;markets:unknown;show_performance:string|number|null;
- completed:number;certified_markets:string[]|null;
+ completed:number;certified_markets:string[]|null;already_changed:boolean;
  live_weeks:number;tv_weeks:number;late_live_weeks:number;late_tv_weeks:number;repeat_live_markets:number};
 const expansionEvidence=JSON.stringify(Object.entries(annualExpansionTargets)
  .map(([tier,{attendance,tvRating}])=>({tier,attendance,tv_rating:tvRating})));
@@ -321,7 +321,11 @@ export async function settleAnnualPromotionScale(
   locals.markets,events.show_performance,events.certified_markets,coalesce(events.completed,0) AS completed,
   coalesce(events.live_weeks,0) AS live_weeks,coalesce(events.tv_weeks,0) AS tv_weeks,
   coalesce(events.late_live_weeks,0) AS late_live_weeks,coalesce(events.late_tv_weeks,0) AS late_tv_weeks,
-  coalesce(touring.markets,0) AS repeat_live_markets
+  coalesce(touring.markets,0) AS repeat_live_markets,
+  EXISTS(SELECT 1 FROM ppw_ledger_events change
+   WHERE change.world_id=p.world_id AND change.year=$2 AND change.week=52
+    AND change.event_type='PROMOTION_TIER_CHANGED'
+    AND change.payload->>'promotionId'=p.promotion_id) AS already_changed
  FROM ppw_promotions p LEFT JOIN locals ON locals.promotion_id=p.promotion_id
  LEFT JOIN events ON events.promotion_id=p.promotion_id
  LEFT JOIN touring ON touring.promotion_id=p.promotion_id
@@ -346,7 +350,7 @@ export async function settleAnnualPromotionScale(
    localMarkets:local.map(m=>({...m,certifiedShow:markets.has(m.marketId)}))});
   const audience={liveWeeks:x.live_weeks,tvWeeks:x.tv_weeks,repeatLiveMarkets:x.repeat_live_markets,
    lateLiveWeeks:x.late_live_weeks,lateTvWeeks:x.late_tv_weeks};
-  const next=sustainableAnnualTier(x.tier,score,x.financial_distress,expansionScore,audience);
+  const next=x.already_changed?x.tier:sustainableAnnualTier(x.tier,score,x.financial_distress,expansionScore,audience);
   return [{promotion_id:x.promotion_id,from_tier:x.tier,to_tier:next,
    score,expansionScore,audience,cadence:{GLOBAL:1,NATIONAL:1,RISING:2,INDEPENDENT:2,LOCAL:3}[next]}];
  });
@@ -354,6 +358,39 @@ export async function settleAnnualPromotionScale(
   ...x,
   grantGrace:tierRequiredSeatCount(x.to_tier)>tierRequiredSeatCount(x.from_tier),
  }));
+ // Store an unrounded basis once. Future moves price from that basis
+ // and recovery always uses the same baseline as the recurring accounts.
+ const operating=eligible.map(x=>({
+  promotion_id:x.promotion_id,from_units:promotionOperatingScale[x.from_tier].units,
+  to_units:promotionOperatingScale[x.to_tier].units,
+  adjustment:promotionOperatingScale[x.from_tier].firstReviewIncrease,
+ }));
+ if(operating.length)await tx.query(`
+  WITH rated AS (
+   SELECT s.world_id,s.promotion_id,s.baseline_weekly_fixed_overhead AS previous,
+    coalesce(s.overhead_scale_basis,
+     (s.baseline_weekly_fixed_overhead+x.adjustment)::numeric/x.from_units) AS basis,
+    x.to_units
+   FROM jsonb_to_recordset($2::jsonb) x(
+    promotion_id text,from_units integer,to_units integer,adjustment integer)
+   JOIN ppw_promotion_survival s ON s.world_id=$1 AND s.promotion_id=x.promotion_id
+   JOIN ppw_worlds w ON w.world_id=s.world_id AND w.show_economics_enabled
+   WHERE (s.overhead_scale_basis IS NULL OR x.from_units<>x.to_units)
+    AND s.baseline_weekly_fixed_overhead>0
+  ), scaled AS (
+   UPDATE ppw_promotion_survival s
+   SET overhead_scale_basis=rated.basis,
+    baseline_weekly_fixed_overhead=round(rated.basis*rated.to_units)
+   FROM rated WHERE (s.world_id,s.promotion_id)=(rated.world_id,rated.promotion_id)
+   RETURNING s.world_id,s.promotion_id,rated.previous,s.baseline_weekly_fixed_overhead AS cost
+  )
+  UPDATE ppw_promotions p SET weekly_fixed_overhead=CASE
+   WHEN p.weekly_fixed_overhead=scaled.previous THEN scaled.cost
+   WHEN p.weekly_fixed_overhead=round(scaled.previous*.68) THEN greatest(1,round(scaled.cost*.68))
+   WHEN p.weekly_fixed_overhead=round(scaled.previous*.84) THEN greatest(1,round(scaled.cost*.84))
+   ELSE greatest(1,round(p.weekly_fixed_overhead::numeric*scaled.cost/scaled.previous)) END
+  FROM scaled WHERE (p.world_id,p.promotion_id)=(scaled.world_id,scaled.promotion_id)
+ `,[worldId,JSON.stringify(operating)]);
  if(changed.length){
   const nextGraceUntil=(year-1)*52+week+STAFF_GRACE_WEEKS;
   // Tier modifies all companies' scale, but never steals a human manager's
@@ -510,7 +547,7 @@ export async function recruitDistressedAiRosters(
     family:"LIMITED_NON_EXCLUSIVE",expiry:index+12,
     guarantee:Math.round(market*.1),
     appearance:Math.round(market*.95),
-    role:person.career_stage==="PROSPECT"?"DEVELOPMENTAL":"REGULAR"
+    role:person.career_stage==="PROSPECT"?"DEVELOPMENTAL":"LOWER_CARD"
    });
   }
  }
@@ -726,8 +763,8 @@ export async function recruitStrategicAiRosters(
     signings.push({id:"strategic:"+index+":"+promotion.promotion_id+":"+member.person_id,
      promotion:promotion.promotion_id,person:member.person_id,expiry:index+26,
      guarantee:offer.guarantee,appearance:offer.appearance,
-     role:member.manager_only?"FEATURED":member.career_stage==="PROSPECT"?"DEVELOPMENTAL":
-      member.popularity>=78?"UPPER_CARD":"REGULAR"});
+     role:member.manager_only?"MID_CARD":member.career_stage==="PROSPECT"?"DEVELOPMENTAL":
+      member.popularity>=78?"UPPER_CARD":"LOWER_CARD"});
     used.add(member.person_id);
    }
    break;

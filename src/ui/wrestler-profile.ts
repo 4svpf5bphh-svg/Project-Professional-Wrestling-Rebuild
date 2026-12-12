@@ -1,3 +1,4 @@
+import {contractRoleLabel} from "../domain/contract-roles.js";
 /** Shared expanded profile for roster, market and booking inspection.
  * Loaded explicitly on open; quick cards use their existing bounded pages.
  */
@@ -307,7 +308,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    switches.push({key,button:pick});nav.append(pick);
   }
   root.append(nav);
-  if(view.activeProgrammes?.length||view.commitment||view.recentAchievement||view.motivation){
+  if(view.activeProgrammes?.length||view.recentAchievement||view.motivation){
    const context=section("In the picture");
    context.classList.add("ppw-profile-context");
    const fact=(label:string,headline:string,detail?:string,action?:HTMLButtonElement)=>{
@@ -317,18 +318,18 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     if(action)row.append(action);
     context.append(row);return row;
    };
+   if(view.motivation){
+    const drive=fact("Current drive",view.motivation.title,view.motivation.reason);
+    drive.classList.add("ppw-profile-current-drive");
+    drive.setAttribute("aria-label","Current wrestler motivation");
+    drive.dataset.motivation=view.motivation.kind;
+   }
    for(const story of view.activeProgrammes??[]){
     const label=story.format==="RIVALRY"?"Rivalry":wrestlerLabel(story.format)+" programme";
     const headline=story.opposition.length?
      (story.format==="RIVALRY"?"Against ":"With ")+story.opposition.join(" & "):label;
     fact("Active programme",headline,story.title??(story.opposition.length?label:undefined),
      port.openProgrammes?button("Review programme",()=>port.openProgrammes?.(personId,story.id)):undefined);
-   }
-   const commitment=view.commitment;
-   if(commitment){
-    fact("Booking promise",commitment.headline,commitment.detail,
-     port.openBackstage?button("Review promise in Backstage",
-      ()=>port.openBackstage?.(personId,commitment.conversationId)):undefined);
    }
    const achievement=view.recentAchievement;
    if(achievement){
@@ -339,12 +340,6 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
      (achievement.title?" · "+achievement.showName:"")+
      (achievement.stars===null?"":" · "+achievement.stars.toFixed(2)+"★");
     fact("Recent certified result",outcome,detail);
-   }
-   if(view.motivation&&!view.commitment){
-    const drive=fact("Current drive",view.motivation.title,view.motivation.reason);
-    drive.classList.add("ppw-profile-current-drive");
-    drive.setAttribute("aria-label","Current wrestler motivation");
-    drive.dataset.motivation=view.motivation.kind;
    }
    sections("OVERVIEW",context);
   }
@@ -384,7 +379,18 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    gauge.style.setProperty("--overness",Math.max(0,Math.min(100,view.overness))+"%");
    gauge.append(el("strong","",fmt(view.overness)),el("small","","Overness"));
    const detail=el("div","ppw-pulse-audience-copy");
-   for(const [label,value] of [["Popularity",view.popularity],["Recognition",view.recognition],["Momentum",view.momentum]] as const){const line=el("div","ppw-v22-dossier-stat");line.append(el("span","",label),el("strong","",fmt(value)+(label!=="Momentum"&&value!=null?"/100":"")));if(label!=="Momentum"&&value!=null){const track=el("span","ppw-v22-dossier-meter");const fill=el("i");fill.style.width=Math.max(0,Math.min(100,value))+"%";track.append(fill);line.append(track);}detail.append(line);}
+   for(const [label,value] of [["Popularity",view.popularity],["Recognition",view.recognition],["Momentum",view.momentum]] as const){
+    const line=el("div","ppw-v22-dossier-stat");
+    line.append(el("span","",label),el("strong","",fmt(value)+(label!=="Momentum"&&value!=null?"/100":"")));
+    if(value!=null){
+     const track=el("span","ppw-v22-dossier-meter");
+     const fill=el("i");
+     fill.style.width=Math.max(0,Math.min(100,value))+"%";
+     track.setAttribute("aria-hidden","true");
+     track.append(fill);line.append(track);
+    }
+    detail.append(line);
+   }
    detail.append(el("small","",report));
    panel.append(gauge,detail);audience.append(panel);
    const {matches=0,segments=0}=view.crowdFollowing??{};
@@ -402,6 +408,27 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
     "Recent form is giving this run some momentum.":view.momentum<45?
     "Recent form has cooled. Give the next appearance a clear purpose.":"Recent form is steady."));
    sections("OVERVIEW",audience);
+  }
+  if(view.backstageWork||view.commitment){
+   const backstage=section("Backstage & commitments");
+   if(view.backstageWork){
+    const {usage,standing,workingTrust,restThrough}=view.backstageWork;
+    backstage.append(el("p","ppw-profile-info","Earned booking standing · "+standing));
+    if(ownAgreement?.role)backstage.append(el("p","ppw-profile-info","Contract expectation · "+contractRoleLabel(ownAgreement.role)));
+    if(usage.opportunities>0)backstage.append(el("p","ppw-profile-info",
+     "Meaningful work in "+usage.meaningfulWeeks+" of "+usage.opportunities+" recent show weeks"));
+    if(workingTrust!==null)backstage.append(el("p","ppw-profile-info","Working trust · "+Math.round(workingTrust)+"/100"));
+    if(view.morale!==null)backstage.append(el("p","ppw-profile-info","Morale · "+Math.round(view.morale)+"/100"));
+    if(restThrough!==null)backstage.append(el("p","ppw-profile-info",
+     "Agreed rest through Y"+(Math.floor(restThrough/52)+1)+" W"+(restThrough%52+1)));
+   }
+   const commitment=view.commitment;
+   if(commitment){
+    backstage.append(el("h3","",commitment.headline),el("p","",commitment.detail));
+    if(port.openBackstage)backstage.append(button("Review promise in Backstage",
+     ()=>port.openBackstage?.(personId,commitment.conversationId)));
+   }
+   sections("OVERVIEW",backstage);
   }
   if(!view.managerOnly)sections("OVERVIEW",attrs);
   sections("OVERVIEW",manage);
@@ -484,7 +511,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
    const startsIn=c.startWeekIndex-view.currentWeekIndex;
    contract.append(el("p","ppw-profile-info",
     wrestlerLabel(c.family)+
-    (c.role?" · Contract role expectation: "+wrestlerLabel(c.role):"")+
+    (c.role?" · Contract role expectation: "+contractRoleLabel(c.role):"")+
     " · "+(c.remainingDates===null?"Unlimited dates":c.remainingDates+" date"+(c.remainingDates===1?"":"s")+" left")+
     " · "+weeksLeft+" week"+(weeksLeft===1?"":"s")+" remaining"+
     (startsIn>0?" · starts in "+startsIn+" week"+(startsIn===1?"":"s"):"")));
@@ -541,7 +568,7 @@ export function mountWrestlerProfile(root:HTMLElement,port:WrestlerProfilePort,
      wrestlerLabel(c.family)+")").join(" · ")));
   }
   sections("CONTRACT",contract);
-  const connections=section("Alliances & chemistry");
+  const connections=section("Teams, factions & working relationships");
   const list=(title:string,values:string[])=>{
    const wrap=el("div","ppw-profile-affiliation");
    wrap.append(el("strong","",title),el("p","",values.join(" · ")||"None recorded"));

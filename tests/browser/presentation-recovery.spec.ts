@@ -130,7 +130,7 @@ test("Backstage keeps the directory dock and hides it in conversation, with a di
  const views=page.getByRole("navigation",{name:"Backstage inbox views"});
  await expect(views.getByRole("button")).toHaveText(["All messages","Action Needed","Archive"]);
  await expect(page.getByRole("navigation",{name:"Backstage messages and contacts"}).getByRole("button"))
-  .toHaveText(["Inbox","People","Promises"]);
+  .toHaveText(["Inbox","People","Promises","Locker Room"]);
  await openDisclosure(page,".ppw-backstage-secondary");
  const channels=page.locator(".ppw-backstage-secondary");
  await expect(channels.getByRole("button",{name:"Storylines"})).toBeVisible();

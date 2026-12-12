@@ -1,0 +1,246 @@
+Verdict: MPR8 can transform PPW from a deep booking simulator into an unforgettable, commercially credible wrestling management game without adding a single new top-level department or turning weekly play into admin, provided every new backstage, competitive, and economic mechanic rides inside existing Arena Pulse screens via progressive disclosure and a strict Shoot/Kayfabe visual firewall. The single highest-leverage UX priority for multi-year retention is routine weekly TV booking efficiency (Show Skeletons, Programme Quick-Continue, and Signal-First Triage); without faster 390px iPhone booking, rich backstage and industry systems will feel like chores by Year 2. Because neither live MPR7 screenshots nor current repository UI code were supplied, all existing layout references below are grounded in PPW-Knowledge.txt (snapshot ae007cb), your MPR7 release note, and the attached reports, with unverified codebase details flagged explicitly for source verification.
+Visual & Interaction Grammar for MPR8 (Arena Pulse Guardrails)
+Before detailing screens, four lightweight Arena Pulse rules keep MPR8 compact, legible, and free of "database dashboard" bloat across 320/390/430px iPhones:
+ * The Shoot/Kayfabe Visual Firewall: On-screen kayfabe tags (programmes, alignments, active feuds, title stakes) stay in crisp cyan; genuine backstage states (real friendships, mentorship, creative trust, promise deadlines, locker-room voices) use dark graphite containers with muted silver or champagne gold accents for high-stakes leverage. A wrestler's kayfabe rival and real-life best friend must never share the same badge style or container.
+ * Three-Line Card Ceiling: Standard mobile list rows cap at three lines (Portrait + Name/Status, Primary Signal, Secondary Tag). Deeper history, numeric breakdowns, and full relationship webs stay behind tap-to-inspect sheets—aligning with progressive disclosure guidance for dense mobile apps.
+ * Pop-Outs Over Dropdowns: Every new MPR8 selection (Mentor pairing, Role Pitch, Show Skeleton picker, Programme Quick-Continue, Public Challenge target) uses searchable pop-out sheets or selectable Arena Pulse cards with minimum 44×44pt touch targets and 8px+ spacing, avoiding native iOS dropdown wheels.
+ * Zero New Top-Level Tabs & Neon Discipline: All MPR8 flows reuse the five-item floating dock (Home, Book, Roster, World, More) and the seven redesigned MPR7 Business screens, staying inside PPW's engineering ceiling (at most 10 indexed queries, 100 KB serialized DB results per ordinary screen, zero idle polling, zero per-wrestler/per-screen model calls).
+1. Backstage Experience (Living Locker Room Without Chore Creep)
+Where Each Backstage Mechanic Belongs
+| Surface | Existing Navigation Path | What Lives Here | What Stays Out |
+|---|---|---|---|
+| Right Hand (Brick / Syble) | Home (collapsible strip) & Book (quick-check pill) | Prioritised human-voice counsel on at most 1–2 urgent backstage/creative tensions tied to named programmes or breakout windows. | Full rosters, stat tables, compulsory checklists, or autonomous booking edits. |
+| Weekly Correspondence | Home badge → Inbox / Correspondence (verify exact current route) | Actionable human decisions only: Restless Bench inquiries, Politician lobbying, Promise negotiations, Mentorship friction, Release requests. | Passive FYI logs, routine match ratings, or duplicate status alerts. |
+| Backstage Locker Room | Roster → Backstage (verify whether currently under Roster or More) | High-level locker-room climate: Locker-Room Voices (Generals & Politicians), Active Mentorships, and Restless / Promise Watchlist. | Individual wrestler histories, kayfabe storylines, or full pairwise relationship matrices. |
+| Wrestler Dossier | Roster → tap any wrestler | Complete private profile on demand: Ambition Profile, Role Meaning pulse, Creative Capital, Genuine Ties, Active Promises, Mentorship slot, and Rest / Rotation Toggle. | Rival promotions' private data or leaked backstage gossip. |
+SC-1: Wrestler Dossier — "Backstage & Commitments" Panel
+ * Navigation Location: Roster → [Wrestler Dossier] → existing Backstage/Relationships section (verify whether Dossier currently uses sub-tabs or collapsible sections).
+ * Purpose: Consolidate genuine backstage ties, Ambition Profile, Role Meaning / Utilisation status, Creative Capital, Active Promises, Mentorship, and Agreed Rest/Rotation into one scannable private profile—strictly separated from on-screen kayfabe feuds.
+ * Concrete 390px Mobile Layout (Top-to-Bottom Stack):
+| Stack Zone | Visual & Content Layout |
+|---|---|
+| 1. Portrait Identity Header (Existing) | Wrestler portrait, Name, Card Standing pill, Ambition Tag (e.g., Main-Event Driven), and optional Locker-Room Voice emblem in champagne gold (Locker-Room General or Politician). |
+| 2. Status Strip (3 Compact Pills) | Morale / Trust (plain label + colour-plus-icon cue) · Role Meaning (Fulfilled / Treading Water / Restless) · Rotation (Active / Agreed Rest). |
+| 3. Active Commitments Card (Conditional) | Shown only if a live Promise or Mentorship exists: e.g., Promise: Title Shot · 5 wks left (gold deadline bar) or Mentoring: [Rookie Name] · Wk 6. |
+| 4. Genuine Backstage Ties (Compact Chips) | Horizontal wrap of up to 4 portrait chips labelled strictly by genuine tie (Close Friend, Mentor, Real Heat) in dark graphite—visually walled off from the cyan Active Programmes card above/below. |
+| 5. Quick Action Row (2 Buttons) | Set Rest / Rotation (pop-out sheet) · Manage Mentorship (searchable veteran/prospect pop-out, shown only when eligible). |
+ * Player Interactions: Tap Set Rest / Rotation to grant an explicit 2–8 week creative breather (exempting the wrestler from Restless Bench escalation); tap Manage Mentorship to pair an eligible veteran (capped at 1–2 mentees) with a prospect via searchable pop-out; tap any tie chip to jump straight to that peer's Dossier.
+ * Hidden Until Requested: Rolling 8–12 week Role Meaning event log, exact trust delta history, full peer-influence breakdown, and historical mentor lineage (all sit inside a collapsible View History drawer).
+ * How It Improves Gameplay: Turns roster management into human relationship reading—letting a promoter spot in two seconds why benching a midcarder might irritate the World Champion, or proactively grant a respected rest cycle before dissatisfaction starts.
+SC-2: Weekly Correspondence — Decision-First Action Queue
+ * Navigation Location: Home urgent action chip → Correspondence (reusing existing Weekly Correspondence screen).
+ * Purpose: Make backstage politics, Restless Bench escalations, lobbying, and promises feel like sharp, occasional promoter conversations rather than inbox spam.
+ * Concrete 390px Mobile Layout (Top-to-Bottom Stack):
+| Stack Zone | Visual & Content Layout |
+|---|---|
+| 1. Queue Filter Pill Bar | Two clean pills only: Needs Reply (n) (default) · Resolved / History. |
+| 2. Message Card (Expanded) | Wrestler portrait + Name + Context Tag (e.g., Politician · Circle of 3 or Restless · Wk 9). 2–4 lines of named-voice dialogue referencing verified facts (never invented results). |
+| 3. Consequence Preview Strip | Compact 1-line plain-English stakes hint (e.g., Honouring builds Creative Capital; breaking a promise hurts trust with their circle). No raw hidden formula numbers. |
+| 4. Selectable Decision Cards (2–3 Stacked) | Full-width 48pt tappable cards (never a dropdown): e.g., Make Concrete Promise (Meaningful programme within 8 wks), Offer Agreed Rest (4-wk reset), or Hold the Line (Honest no — absorb trust dip). |
+ * Player Interactions: Tap one decision card; if choosing a Promise, a compact pop-out lets the player pick the promise scope/timeframe from valid options and confirm in one tap. Non-urgent messages never block World Lock.
+ * Hidden Until Requested: Past multi-week correspondence threads collapse into Resolved / History (bounded pagination); secondary gossip stays in Dirt Sheets, never in private inbox.
+ * How It Improves Gameplay: Gives real weight to promises and locker-room politics—closing the non-finish/catering loopholes through memorable, human conversations with clear trade-offs.
+SC-3: Backstage Locker Room — Climate & Voices Overview
+ * Navigation Location: Existing Backstage view under Roster (or More, matching current navigation).
+ * Purpose: Provide a calm, optional executive overview of locker-room leadership, mentorship pairings, and anyone drifting toward dissatisfaction—without forcing weekly visits.
+ * Concrete 390px Mobile Layout (Top-to-Bottom Stack):
+| Stack Zone | Visual & Content Layout |
+|---|---|
+| 1. Locker-Room Climate Banner | Single-line mood summary + count of active Generals vs. Politicians (graphite/gold bar). |
+| 2. Influential Voices Strip | Horizontal scroll of 3–5 compact portrait cards (Generals badged cyan-silver, Politicians badged gold) showing name + circle size (4 allies). |
+| 3. Active Mentorships Card | Compact 2-portrait pair rows (Veteran → Protégé, weeks active, mode tag: Backstage / Tag / Programme). + Pair button opens searchable pop-out. |
+| 4. Restless & Promises Watchlist | Appears only when non-empty. Compact rows showing wrestler, stage (Quiet Inquiry / Active Promise), and remaining weeks. |
+ * Player Interactions: Tap any Voice card to inspect their circle on their Dossier; tap + Pair to assign a mentorship; tap a Watchlist row to jump directly to their Dossier or open correspondence.
+ * Hidden Until Requested: Happy, well-utilised wrestlers and neutral backstage ties are omitted completely so the screen stays compact even with large rosters.
+ * How It Improves Gameplay: Lets players read locker-room eras at a glance—noticing immediately when a veteran General's retirement leaves a Politician unchecked.
+2. Organic Career Development (3-Tier Signal Hierarchy)
+To avoid turning the UI into a flashing notification board, organic career stories follow a strict three-tier signal hierarchy:
+| Signal Tier | Triggering Mechanics | Where It Surfaces | Visual Treatment (Arena Pulse) |
+|---|---|---|---|
+| Tier 1: Prominent (Act or consciously pass this week) | Breakout Surge Window (4–6 hot appearances), Imminent Promise Deadline (≤2 wks), Restless Stage 2+ / Release Request, Critical Veteran Crossroads (nagging wear-and-tear on a top draw). | Home Priority Strip (max 1–2 items), Brick/Syble brief, and top banner of the wrestler's Dossier. | Subtle champagne gold left border + concise 1-line callout + direct action chip (Book Spotlight / Review). |
+| Tier 2: Subtle (Ambient booking cues) | Momentum Rise/Cool, Faction Hierarchy Tension (e.g., Heir outshining Leader), Active Mentorship Progress, Needs Fresh Direction (stale chapter/gimmick eligible for 12-wk persona refresh). | Roster list rows, Match Editor Participant picker chips, Programme/Faction cards, and Post-Show Verdict. | Compact icon + 1–2 word pill (Surge, Cooling, Fracture Risk, Refresh Ready). Never uses colour alone. |
+| Tier 3: Investigate-Only (Zero passive noise) | Rolling 8–12 week Role Meaning ledger, gradual aging durability curve, full mentorship history, inactive backstage ties, multi-year career milestones. | Inside collapsed Dossier drawers or optional History tabs. | Clean typography and compact lists revealed only on tap. |
+SC-4: Roster & Factions — Signal Pips & Faction Hierarchy Sheet
+ * Navigation Location: Roster (main list + existing Teams / Factions sub-view) (verify exact current Factions tab label).
+ * Purpose: Surface Breakout Surges, Veteran Crossroads, Mentorship badges, and Faction Roles right where the player already browses talent—without adding a new "Career Stories" screen.
+ * Concrete 390px Mobile Layout (Top-to-Bottom Stack):
+| Stack Zone | Visual & Content Layout |
+|---|---|
+| 1. Roster Search & Signal Filter Chips | Existing search bar + scrollable single-row filter pills: All, Surge, Restless, Crossroads, Mentors, Available. |
+| 2. Compact Wrestler Row (3 Lines Max) | Portrait (left) · Name + Card Tier · 1 Subtle Signal Pill (highest priority only, e.g., gold Breakout Surge or graphite Crossroads) · Availability/Rest badge (right). |
+| 3. Faction Detail Sheet (Existing Factions View) | Stable Name + Heat pill + optional subtle Tension Rising banner (kayfabe opportunity cue, never forced breakup). Member rows display compact selectable Role Pill (Leader, Heir, Enforcer, Workhorse). |
+ * Player Interactions: Tap any filter pill to isolate surging or ageing talent in one tap; inside a Faction sheet, tap a member's Role Pill to reassign hierarchy via a compact 4-option pop-out; tap Trigger Persona Refresh on a Crossroads veteran when outside the 12-week cooldown.
+ * Hidden Until Requested: Multi-signal stacks (only the #1 priority signal appears on the row; secondary cues live in the Dossier), exact aging decay percentages, and historical faction tension logs.
+ * How It Improves Gameplay: Turns unplanned magic moments—a folk-hero midcarder catching fire or a three-year heel stable creaking at the seams—into immediate, enticing booking hooks rather than buried database attributes.
+3. Competitive Industry (Reusing World, Media, Talent Market & Management)
+All multiplayer and AI competition mechanics reuse existing screens while rigorously enforcing two-manager privacy (only certified public facts appear on rival views and shared dispatches).
+SC-5: Rival Promotion Profile — House Philosophy Identity Strip
+ * Navigation Location: World → [Promotion Directory / Standings] → tap any rival promotion (AI or human).
+ * Purpose: Make every AI promotion's booking identity, recruitment taste, and territorial home legible from public evidence so scouting rivals and planning counterprogramming feels strategic.
+ * Concrete 390px Mobile Layout (Top-to-Bottom Stack):
+| Stack Zone | Visual & Content Layout |
+|---|---|
+| 1. Promotion Crest & Standing Header (Existing) | Logo, Tier, Public Prestige/Standing, and Home Fortress Territory tag (e.g., Northeast Fortress). |
+| 2. Philosophy Identity Strip (New, 2×2 Compact Grid) | Four plain-language public fingerprint chips: Style (Workrate Showcase), Titles (Long Prestige Reigns), Roster (Youth Incubator), Scope (Regional Focus). (For human rivals, reflects earned public booking identity from certified shows only—zero private data.) |
+| 3. Public Calendar & Certified Cards (Existing) | Upcoming announced public PPV/territory dates (flagging Same Weekend as Yours or Contested Market in cyan when relevant) + direct tap to certified past show cards. |
+ * Player Interactions: Tap any rival to inspect their philosophy and public schedule before bidding on a free agent or picking a PPV weekend/territory; tap past shows to inspect certified line-ups (existing behaviour).
+ * Hidden Until Requested: Internal AI weighting tables, private finances, unbooked drafts, and private morale—strictly never exposed.
+ * How It Improves Gameplay: Lets players outthink rivals organically (e.g., spotting a mic-heavy entertainer misused in a Strong-Style AI promotion, or choosing whether to counterprogram a human rival's announced PPV weekend).
+SC-6: Talent Market & Contract Offer Sheet — Multi-Factor Bid & Role Pitch
+ * Navigation Location: Roster / World → Talent Market → tap wrestler → Make Offer / Renew (verify exact current Talent Market navigation entry).
+ * Purpose: Enable smaller promotions to win talent via Spotlight & Freedom Equity and reflect Backstage Friends, Promoter Reputation, and Style Fit alongside cash—without turning negotiations into a cluttered spreadsheet.
+ * Concrete 390px Mobile Layout (Top-to-Bottom Stack):
+| Stack Zone | Visual & Content Layout |
+|---|---|
+| 1. Wrestler Market Header | Portrait, Name, Ambition Tag (Spotlight Seeker), Market Demand pill (Contested Interest — public signal only, never revealing rival bid figures). |
+| 2. Affinity Chips Strip (Private to Bidder) | Up to 3 compact contextual tags: Style Fit: Strong · Friend on Roster: [Name] · Your House Rep: Trusted. |
+| 3. Offer Controls (Compact Stacked Cards) | Deal Type Toggle: Exclusive / Limited Dates (fixed date bundle, no unpriced inflation) · Cash / Signing Bonus steppers · Promised Card Role (4 selectable Arena Pulse cards: Main Event, Upper Card, Featured, Rotation). |
+| 4. Live Sentiment Gauge & Submit Bar | Plain-English wrestler reaction preview (Excited by Main-Event Spotlight vs. Prefers Higher Guarantee) + sticky Submit Sealed Bid CTA. |
+ * Player Interactions: Adjust deal type, cash, and Promised Role in 3–4 taps; if committing a Main Event or Upper Card role, the sheet explicitly notes that the commitment logs into the wrestler's Promise/Role Expectations upon signing. Sealed bids resolve deterministically at World Lock (preserving reverse-submit-order parity).
+ * Hidden Until Requested: Rival bid amounts, exact mathematical bid weights, and full career contract history.
+ * How It Improves Gameplay: Makes underdog rebuilds genuinely playable—a smaller company can steal a frustrated midcard technician from a rich incumbent by pitching immediate main-event equity and a backstage friend reunion.
+SC-7: World / Media (6-Cell Hub) — Bounded Public Challenge Composer
+ * Navigation Location: World → 6-cell Media Hub → existing 6th cell (Promoter Relations / Make a media play).
+ * Purpose: Extend MPR6's persistent public promoter exchanges with optional, deterministic Bounded Public Challenges tied strictly to upcoming certified outcomes.
+ * Concrete 390px Mobile Layout (Top-to-Bottom Stack):
+| Stack Zone | Visual & Content Layout |
+|---|---|
+| 1. Active War / Cooldown Header | Shows active challenge status (e.g., Territory Claim · Resolves Wk 32) or cooldown timer (Next challenge in 4 wks). |
+| 2. Rival Target Picker (Existing) | Selectable rival promotion cards (cyan highlight). |
+| 3. Optional Challenge Toggle Card | Off by default (Standard Verbal Exchange). Toggling on reveals 3 selectable certified stakes cards: Show of the Month, Territory Claim, 4-Week TV Spotlight—with a 1-line guardrail note (Stakes: Local Buzz, Credibility & Locker-Room Pride only). |
+| 4. Exact Pre-Publish Preview Sheet (Existing MPR6 Gate) | Full rendered preview of the exact dispatch text before explicit Confirm & Publish tap. |
+ * Player Interactions: Choose rival, optionally attach a bounded certified challenge (or respond to an incoming challenge via Accept / Ignore with Dignity), inspect exact preview, and confirm.
+ * Hidden Until Requested: Past promoter war archives collapse into Previous Exchanges (paginated).
+ * How It Improves Gameplay: Adds electric Monday Night Wars tension before shared PPV weekends with zero exploit risk, zero financial griefing, and zero private leaks.
+4. Business & Commercial Decisions (Fitting MPR8 Inside the 7 Redesigned MPR7 Screens)
+MPR7 has already redesigned Business, Finances, Financial Activity, Event Accounts, Commercials, Territories, and Company Standing (with verified efficiency of 4 SQL reads / 0 writes / ~3.2 KB on the Business overview). Do not redesign these seven screens. Instead, slot MPR8's economic levers cleanly into the existing card hierarchy:
+SC-8: MPR8 Slot-In Plan Across the 7 Existing MPR7 Business Screens
+| Existing MPR7 Screen | Purpose of MPR8 Slot-In | Concrete Mobile Addition (Zero Layout Overhaul) | Player Interactions | Hidden Until Requested | Gameplay Improvement |
+|---|---|---|---|---|---|
+| Business (3×2 Hub Overview) | Surface leading economic actions without adding tiles. | Reuse existing sub-labels on the 6 tiles to show dynamic status badges only when actionable (e.g., Commercials · Upgrade Ready, Territories · Home Fatigued, Standing · Dojo Lv.1). | Tap existing tile to jump straight to the relevant lever. | Underlying formulas, historical ratios. | Keeps the 3×2 Business hub clean while immediately flagging commercial decisions. |
+| Territories | Solve Home-Market Camping vs. Touring trade-off cleanly. | Add two compact pills onto each existing Territory card: Market Freshness (Fresh / Warm / Fatigued) and Away Growth Bonus (+Reach). | Tap a territory card to compare projected gate vs. travel cost & freshness when scheduling shows. | Multi-year territory visit logs. | Makes regional rotation vs. home-fortress specialisation intuitive in one glance instead of a hidden $10M trap. |
+| Commercials | Support Tier-Jump Broadcast Renegotiation & calibrated Featured-Act stakes. | Add a conditional Broadcast Renegotiation Banner above existing deal details when promoted or in expiry window; on the existing Featured-Act Merch card, add selectable tier-scaled Commitment Stakes (Modest / Standard / Headline Push) with clear downside risk note. | Tap Open Negotiation (pop-out with 2–3 offer structures showing weekly fee vs. runtime expectation); tap stake chip on Featured-Act pick. | Full weekly merch hit/miss history (inside expandable ledger). | Fixes the Rising→National frozen-media cliff and makes featured-act campaigns genuinely meaningful at National/Global tiers. |
+| Company Standing | House optional Capital Reinvestment Sinks and House Style Specialisation. | Below existing Tier/Prestige card, add two compact Arena Pulse drawers: House Identity & Specialisation (earned niche readout + cult resilience cue) and Long-Term Investments (selectable level chips for Dojo / Developmental and Production Tier, showing weekly upkeep vs. concrete benefit). | Tap Adjust Dojo or Production Tier → confirmation pop-out showing exact weekly cost impact before saving. Strictly opt-in. | Multi-year ROI projections or speculative forecasts. | Gives wealthy promotions meaningful, non-arbitrary places to invest cash reserves and gives small companies a clear specialisation path. |
+| Finances | Highlight payroll health & reinvestment share. | Add one compact Payroll % of Revenue pill inside the existing summary strip and include Dojo / Production as a standard category line. | Read-only scan; tap line to filter Financial Activity. | Raw transaction dumps. | Surfaces rising renewal payroll pressure early without cluttering cash balances. |
+| Event Accounts | Clarify Delivered Minutes vs. Contracted Runtime & Tour Net. | Keep TV Ratings and PPV Buys strictly separated; add a slim Touring Impact line (Travel vs. Away Reach gained) on road shows. | Read-only post-show review. | Per-seat formula math. | Connects booking choices directly to touring and broadcast performance. |
+| Financial Activity | Preserve clean append-only ledger transparency. | Add filter chips for existing/activated ledger tags (Signing Bonus, Dojo, Production, Merch) using existing keyset pagination. | Tap filter pill; scroll paginated ledger. | Unbounded all-time queries. | Zero new SQL overhead; preserves 0-residual auditability. |
+5. Weekly Gameplay Efficiency (Fast Routine TV Without Sacrificing Depth)
+Routine weekly TV should feel crisp and joyful in one hand on an iPhone; PPVs should invite deep creative craft. Every control below preserves the full existing Match Editor (Participants/Format/Championship, Creative, Psychology) and Angle Editor unchanged underneath.
+SC-9: Home — Signal-First Triage & Brick/Syble Priority Strip
+ * Navigation Location: Home (primary landing tab).
+ * Purpose: Separate Required Before World Lock from Optional Depth so busy players finish a week cleanly in minutes while engaged players can dive deeper whenever they want.
+ * Concrete 390px Mobile Layout (Top-to-Bottom Stack):
+| Stack Zone | Visual & Content Layout |
+|---|---|
+| 1. Show-Week Hero Banner (Existing Poster/Package) | Show Title, Broadcast Slot Runtime Gauge (0 / 67m → turns cyan at target), World Lock countdown, and primary CTA (Book Show / Review Card). |
+| 2. Required Decisions Strip (Dynamic — Hides When Clear) | Maximum 3 compact 44pt pills showing only true blockers/deadlines: e.g., Inbox (1) · Expiring Bid (1) · Injured Starter. |
+| 3. Brick / Syble Priority Card (Collapsible) | Chosen adviser portrait + max 2 bulleted nudges anchored to named programmes, Breakout Surge windows, or upcoming promise deadlines, each with a 1-tap jump link. Respects legacy explicit opt-outs cleanly. |
+| 4. Optional Depth Row (Quiet Graphite Chips) | Low-contrast chips below the fold: Staff Meeting, Backstage, World Pulse, Media Play—never badged with nagging red dots. |
+ * Player Interactions: Tap Hero CTA to jump straight into the show; tap any Required pill to resolve an urgent decision; tap Brick/Syble's jump link to act on a recommendation, or collapse the card.
+ * Hidden Until Requested: Full league standings, optional editorial columns, deep financial tables, and non-urgent roster stats.
+ * How It Improves Gameplay: Cuts cognitive overload on open—within 3 seconds a player knows what must happen before lock and what interesting story opportunity exists this week.
+SC-10: Book — Reusable Show Skeletons, Programme Quick-Continue & Smart Picker
+ * Navigation Location: Book → active show card + existing Match/Angle Editor + Plan drawer.
+ * Purpose: Eliminate repetitive weekly TV form-filling by reusing pacing templates and active programme continuations while keeping 100% of Match/Angle creative and psychology controls one tap away.
+ * Concrete 390px Mobile Layout (Top-to-Bottom Stack):
+| Stack Zone | Visual & Content Layout |
+|---|---|
+| 1. Sticky Card Header | Show Name, Runtime Bar (52 / 67m), and compact right-side pills: Skeletons · Plan · Delegate. |
+| 2. Quick-Build Strip (Empty/Partial Card Only) | Two horizontal utility rows: (a) Load Saved Skeleton (e.g., 90m TV Standard — pre-creates 5–6 empty timed segment slots with default pacing/durations); (b) Continue Programme Chips (tappable pills for active programmes not yet on this card, e.g., Vance vs. Cross · Ch.4). |
+| 3. Compact Segment List (Existing Card) | Drag/reorder segment rows showing Type (Match/Angle), Participants, Finish/Winner pill, Minutes, and Programme badge. Tapping a row opens the full Match/Angle Editor; tapping + Quick Match on a Skeleton slot opens the Searchable Participant Pop-Out first. |
+| 4. Searchable Participant Pop-Out (Enhanced) | Search input pinned at top (safe from iOS keyboard), quick filter pills (Available, In Programme, Surge, Restless), and compact rows showing Portrait + Name + Inline Status Cues (Medical/Rest lock, Restless, Surge, Cooldown, Friend/Heat indicator vs. already-picked opponent). |
+| 5. Advance Planning Drawer (Plan Pill) | Lightweight private scratchpad listing the next 1–2 upcoming PPVs where the player can pin 2–4 tentative Target Matchups (Wrestler A vs. Wrestler B · World Title). Purely planning notes—zero lock effect until imported to a real card. |
+ * Player Interactions:
+   * Save / Load Skeleton: Save up to 3 named skeletons per broadcast slot duration (storing slot order, match/angle type, target minutes, and optional default pacing—never hardcoding participants or finishes so cards never repeat blindly).
+   * Continue Programme: One tap populates an open Match or Angle slot with the programme's linked wrestlers, programme link, and suggested duration—dropping the player straight onto Finish & Intent so they only choose the creative beat.
+   * Advance Planning: Pin marquee PPV matches weeks ahead; when that PPV week arrives, tap Import to Card to pre-fill the main event slots.
+ * Hidden Until Requested: Advanced Psychology settings remain inside the Match Editor's third segment/section (fully accessible in one tap, never removed, but not blocking routine 2-minute TV slots); full wrestler stat grids stay on the Dossier.
+ * How It Improves Gameplay: Cuts repetitive slot creation and participant searching by more than half on weekly TV, freeing the player's energy for finishes, stories, and surprises.
+SC-11: Honest Authorised Staff Delegation Controls
+ * Navigation Location: Book → Delegate pill (and mirrored in More → Staff / Game Settings).
+ * Purpose: Allow a busy player to authorise their Head Booker / staff to handle routine TV or selected tasks without punishing ratings and without ever overriding an explicit player draft or turning on automatically.
+ * Concrete 390px Mobile Layout (Pop-Out Sheet):
+| Stack Zone | Visual & Content Layout |
+|---|---|
+| 1. Master Delegation Toggle | Explicit opt-in switch (OFF by default): Authorise Staff Booking for This Week (or Routine TV Only). |
+| 2. Granular Guardrails (3 Checkboxes) | Protect My Existing Drafts (default ON) · Never End Active PPV Programmes (default ON) · Honour Active Promises & Rest Flags (default ON). |
+| 3. Preview / Review Button | Optional Generate Draft Now button if the player wants to inspect/tweak staff picks before World Lock, or Let Staff Lock at Deadline if travelling. |
+ * Player Interactions: Toggle authorisation on for a busy week, verify guardrails, and either inspect the coherent staff draft or close the phone safely. Existing missed-lock policy stays intact when delegation is OFF.
+ * Hidden Until Requested: Detailed staff attribute formulas stay in the Staff Office.
+ * How It Improves Gameplay: Prevents real-life travel or busy workweeks from derailing a 2-player multiplayer save while preserving human superiority over long-term creative pivots.
+Example Mobile Interaction Journeys (Estimates vs. Measured Results)
+> Important Note on Figures: Because live MPR7/MPR8 builds have not been instrumented or timed on a physical iPhone here, every tap count and duration below is a design estimate, not a measured benchmark. Actual baseline and post-MPR8 timings must be recorded on a physical iPhone during acceptance testing.
+> 
+| Journey | Step-by-Step Mobile Flow (With MPR8 UX) | Estimated Interactions & Time | Baseline Comparison (Estimated Saving) |
+|---|---|---|---|
+| 1. Routine Weekly TV (90m / 5–6 segments) | 1. Open Home → glance Required strip (clear) + Brick/Syble nudge (1 tap to Book).
+2. Tap Skeletons → 90m TV Standard (2 taps; fills 5 timed slots).
+3. Tap 2 Continue Programme chips into slots 1 & 5 → pick Finish/Winner/Intent (8–10 taps).
+4. Fill 3 undercard/angle slots via searchable Participant pop-out (14–16 taps).
+5. Verify runtime bar (67/67m) → Lock Card (2 taps). | ~27–31 taps
+~3.5–5 mins (estimate) | vs. ~65–85 taps / ~10–14 mins building every slot, duration, and programme link from scratch (est. 50–60% fewer taps). |
+| 2. Major PPV (180m / 7–8 matches) | 1. Open Book → tap Plan drawer → import 3 pinned marquee matchups (4 taps).
+2. Open each Main/Co-Main bout in full Match Editor → craft Finish, Creative Intent, Pacing, Directive, Interference, After Bell (full depth preserved).
+3. Check Creative Consultation consent inline before saving.
+4. Optional: visit World → Promoter Relations to accept/issue a Show of the Month challenge + preview confirm (5 taps).
+5. Review runtime (133/133m) → Lock Card. | ~60–75 taps
+~12–18 mins (estimate) | Saves setup drudgery via Plan import while keeping 100% of deep creative enjoyment intact. |
+| 3. Busy Player Delegating Selected Duties | 1. Open Home → check Required strip (reply to 1 expiring contract bid: 4 taps).
+2. Tap Book → lock in 1 personal Main Event draft (6 taps).
+3. Tap Delegate → enable This Week Only with Protect My Drafts + Honour Promises ON → Confirm (4 taps). | ~14 taps
+~2 mins (estimate) | Keeps a two-manager World moving cleanly during travel with zero forced auto-booking when OFF. |
+| 4. Unexpected Backstage Crisis ("The Kliq Squeeze") | 1. Open Home → Required strip shows Inbox (1) (1 tap).
+2. Read Heel Champion's correspondence defending their backstage friend (Politician · Circle of 3).
+3. Tap friend's name chip → inspect Dossier Role Meaning: Treading Water + genuine ties (2 taps, Back returns cleanly).
+4. Choose Offer Meaningful Side Programme (Promise · 6 wks) → confirm (2 taps).
+5. Jump to Book → slot friend into a midcard chapter via quick picker (5 taps). | ~10–12 taps
+~2–3 mins (estimate) | Replaces opaque morale drops with a clear, dramatic 2-minute promoter decision. |
+| 5. Developing a Breakout Wrestler (Multi-Week Arc) | • Wk 1: Post-show Verdict & Home Brick/Syble card flag Breakout Surge on an undercard workhorse (1 tap to Dossier).
+• Wk 2: In Dossier, pair with a respected veteran via Manage Mentorship (3 taps); tag them together using a TV Skeleton slot.
+• Wk 4–6: Roster Surge filter highlights rising momentum; Continue Programme escalates them into a featured TV feud.
+• Wk 8 (PPV): Book veteran mentor putting over protégé cleanly in a heated PPV slot → Post-show Verdict celebrates Torch Passed progression & new upper-card standing. | ~4–6 extra taps/wk across 8 weeks (estimate) | Organic long-term storytelling emerges naturally inside the normal weekly booking loop with zero extra sub-menus. |
+6. Prioritised Screen-Change Register
+| Priority | ID & Screen Change | Existing Navigation Location | Reuses Existing System | Neon / Complexity Risk |
+|---|---|---|---|---|
+| Essential | SC-10: Book — Show Skeletons, Programme Quick-Continue & Enhanced Participant Picker | Book + Match/Angle Editor | Match/Angle Editors, Card Drafts, Programmes, Searchable Picker | Low (skeletons = small per-owner JSON/rows; picker reuses roster payload). |
+| Essential | SC-9: Home — Signal-First Triage & Brick/Syble Priority Strip | Home | Home Hero, Weekly Correspondence, Brick/Syble Advice | Low (single bounded read; ≤10 queries; zero extra AI calls). |
+| Essential | SC-1: Wrestler Dossier — Backstage & Commitments Panel | Roster → [Wrestler Dossier] | Wrestler-owned relationships, Morale/Trust, Mentorship, Cooldown | Low (narrow indexed read per wrestler; bounded 8–12 wk window). |
+| Essential | SC-2: Weekly Correspondence — Decision-First Action Queue | Home → Correspondence | Weekly Correspondence, Promises, Creative Consultation | Low (existing message table + structured promise state). |
+| Essential | SC-6: Talent Market — Multi-Factor Bid & Role Pitch | Talent Market → Offer Sheet | Talent Market, Contracts, Sealed World Lock Resolution | Low (extends existing bid payload; preserves reverse-submit parity). |
+| Essential | SC-8: Business Slot-Ins (Territories Freshness, Commercials Renegotiation/Stakes, Standing Investments) | More / Business Hub (7 MPR7 screens) | MPR7 redesigned Business suite & append-only ledgers | Very Low (preserves verified 4-read Business profile; zero layout rebuild). |
+| Desirable | SC-11: Honest Authorised Staff Delegation Sheet | Book header / Staff | Existing authorised delegation hooks & card drafts | Medium (deterministic staff booker logic must honour drafts/promises). |
+| Desirable | SC-5: Rival Promotion Profile — House Philosophy Strip | World → [Promotion Profile] | MPR6 Rival Profiles & Certified Public Cards | Low (public metadata read only; zero private leakage). |
+| Desirable | SC-4: Roster Signal Filters & Faction Hierarchy Sheet | Roster & Factions | Roster list, Programmes, Teams/Factions | Low (compact filter flags + lightweight role enum). |
+| Desirable | SC-3: Backstage Locker Room Climate & Voices Overview | Roster / More → Backstage | Backstage view, Relationships, Mentorships | Low (bounded roster summary; omit neutral/happy rows). |
+| Desirable | SC-7: Promoter Relations — Bounded Public Challenge Toggle | World → Media 6-Cell Hub | MPR6 Promoter Relations & Shared Editorial Dispatch | Low (deterministic certified stakes; existing preview/confirm gate). |
+| Unnecessary (Reject) | New "Locker Room / Politics" Top-Level Dock Tab | N/A — Do Not Build | Violates 5-tab floating dock & creates submenu bloat. | Unnecessary navigation fragmentation. |
+| Unnecessary (Reject) | Visual Node-Graph Web of All 643 Wrestler Relationships | N/A — Do Not Build | Unreadable on 390px iPhone; violates compact card & Neon scan limits. | High query & rendering cost for zero gameplay gain. |
+| Unnecessary (Reject) | Redesigning Any of the 7 MPR7 Business Screens | N/A — Do Not Build | MPR7 just unified Business UX with 4-read efficiency. | Wasted engineering churn & regression risk. |
+| Unnecessary (Reject) | Compulsory Weekly Backstage / Staff Meeting Check-In Gate | N/A — Do Not Build | Turns living-world flavour into mandatory chore friction. | Degrades multi-year retention. |
+| Unnecessary (Reject) | Global News Spoiler Gate | N/A — Do Not Build | Provisional MPR8 spec explicitly excludes a global spoiler gate; retain per-player own-show reveal & identical shared editions. | Breaks two-manager shared dispatch simplicity. |
+Codebase & Live-UI Uncertainties Requiring Developer Verification
+Before commissioning UI tickets, the development team should verify these seven items against the live MPR7 head:
+ * Exact Navigation Path for Backstage, Correspondence, and Talent Market: Confirm whether Backstage and Talent Market currently sit under Roster, World, or More in the live MPR7 build so SC-1/SC-3/SC-6 mount without moving familiar user routes.
+ * Current Wrestler Dossier Layout: Confirm whether the live Dossier uses horizontal sub-tabs or collapsible vertical accordions, and what relationship/mentorship fields already exist in PostgreSQL.
+ * Structured Promises & Rotation Flags: Verify whether creative promises are currently stored as free text in correspondence or structured expiring objects, and whether an explicit "Agreed Rest / Rotation" availability state already exists alongside injury/medical flags.
+ * Match Editor Tap Path & Draft Persistence: Profile actual tap count and time on a physical iPhone for a 90-minute TV show and 180-minute PPV on current MPR7 head to establish a true measured baseline before building SC-10.
+ * Existing Delegation Behaviour: Confirm exact current behaviour of authorised staff delegation and missed-lock handling in live code so SC-11 extends rather than duplicates it.
+ * MPR7 Business Screen Slot Capacity: Inspect live 390px screenshots of Commercials, Territories, and Company Standing to confirm exact spacing where SC-8's banners and investment drawers will sit without vertical bloat.
+ * Factions Schema: Confirm whether existing Teams/Factions support multi-person stables with role metadata or only tag-team pairs.
+Measurable Acceptance Criteria & Critical Regressions
+Acceptance Criteria
+ * Arena Pulse & Accessibility Parity: Zero legacy purple/lime leakage; zero horizontal scroll or clipped text at 320px, 390px, and 430px plus desktop; minimum 4.5:1 text contrast (WCAG 2.2 AA) and minimum 44×44pt hit targets on all new pickers, cards, and chips (Apple HIG 2026); colour cues always paired with text or iconography.
+ * Shoot/Kayfabe Isolation: Visual and functional audit confirms kayfabe feuds/turns never alter genuine backstage tie chips, and private backstage ties/promises/correspondence never appear on rival profiles, Dirt Sheets, Public Wire, or Hot Tag.
+ * Measured Booking Speedup: Physical iPhone timed playtest by an actual player shows a measurable reduction in taps and minutes for a routine 90-minute weekly TV show using a saved Show Skeleton + Programme Quick-Continue, while preserving 100% of Match/Angle creative and psychology controls on PPV cards.
+ * Two-Manager Fairness & Privacy: Cross-owner negative auth tests and simultaneous equal-bid (reverse submit order) tests pass for SC-6 sealed Role Pitch bids and SC-7 public challenges; both managers receive identical shared public editions.
+ * Neon & Runtime Contract: Every modified screen stays within ≤10 indexed queries and ≤100 KB serialized DB results, 0 idle polling, 0 new per-screen AI calls, and identical query complexity in Year 3 Week 40 vs. Year 1 Week 5.
+Critical Regressions to Guard
+ * Broken Existing Controls: Match Editor draft retention, draws/no-winner outcomes, creative consultation/approval, Participants/Finish terminology, and 12-week persona cooldown must remain untouched.
+ * Delegation Overreach: Turning delegation OFF must never auto-book a card; turning delegation ON must never overwrite a player's saved draft or deliberately nerf delegated match ratings.
+ * iOS Safari & Keyboard Collisions: Searchable Participant pop-outs, Promise sheets, and Promoter Challenge previews must keep confirmation buttons reachable above the iOS virtual keyboard and clear of the floating dock and Home Indicator (safe-area-inset-bottom).
+ * MPR7 Business & Cosmetic Preservation: Existing MPR7 Business accounting (0 residuals, 4-read overview), KP wallet, purchased skins, uploaded posters, broadcast packages, and legacy Brick/Syble explicit opt-outs must suffer zero regression.
+Unresolved Decisions for the Owner
+ * Scope Cut Line for MPR8 Phase 1: Do you want to ship the 6 Essential items first as a cohesive, tightly tested playable slice (booking efficiency + backstage dossier/correspondence + multi-factor bidding + MPR7 business slot-ins) and hold the 5 Desirable items (delegation sheet, rival philosophy cards, faction hierarchy, locker-room overview, bounded promoter challenges) for a second wave—or include specific Desirables (such as SC-7 Public Challenges or SC-11 Delegation) in Phase 1?
+ * Show Skeleton Storage Limit: Is up to 3 saved Show Skeletons per broadcast slot duration (storing segment order, type, target duration, and optional pacing—never wrestlers or finishes) the right ceiling for clarity and low DB footprint?
+ * Advance Planning Scratchpad (Plan Drawer): Should the private PPV matchup scratchpad live inside Book (as recommended in SC-10) for immediate import, or would you prefer to defer Advance Planning until physical iPhone testing confirms Show Skeletons and Programme Quick-Continue hit your weekly speed target?
+ * MPR7 Visual Verification Input: Before finalising exact component placement for SC-8 (Business slot-ins) and SC-10 (Book header), can you share 390px iPhone screenshots of the live MPR7 Book, Wrestler Dossier, Commercials, Territories, and Company Standing screens?

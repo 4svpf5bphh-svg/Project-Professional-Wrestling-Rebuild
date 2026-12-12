@@ -1,5 +1,7 @@
 import type {ShowTier,TicketStrategy} from "./legacy-show-economics.js";
 
+import type {ProductionLevel} from "./staff-production.js";
+
 export interface ShowProgramme {
  format:"TV"|"PPV"|"LIVE";
  slotMinutes:number|null;
@@ -58,7 +60,7 @@ const clamp=(value:number,low:number,high:number)=>Math.max(low,Math.min(high,va
 export function assessShowDelivery(input:{
  programme:ShowProgramme;bookedMinutes:number;matchMinutes:number;angleMinutes:number;
  afterBellMinutes:number;transitionMinutes:number;averageStars:number;crowd:number;
- variety:number;ticketStrategy:TicketStrategy;
+ variety:number;ticketStrategy:TicketStrategy;productionLevel?:ProductionLevel;
 }):ShowDelivery{
  const {programme,bookedMinutes,matchMinutes,angleMinutes,afterBellMinutes}=input;
  const deliveredMinutes=matchMinutes+angleMinutes+afterBellMinutes;
@@ -70,7 +72,10 @@ export function assessShowDelivery(input:{
  const price={ACCESSIBLE:-3,STANDARD:0,PREMIUM:5,PRESTIGE:9}[input.ticketStrategy];
  const quality=(input.averageStars-3)*8+(input.crowd-65)*.3;
  const variety=clamp(input.variety-1,0,4)*2;
- const satisfaction=Math.round(clamp(75+quality+variety-price-short*70-over*25,0,100));
+ // Production affects the presentation of delivered minutes. It never
+ // changes the contracted run time or converts short delivery into fulfilment.
+ const polish=input.productionLevel==="LEAN"?-3:input.productionLevel==="PREMIUM"?3:0;
+ const satisfaction=Math.round(clamp(75+quality+variety+polish-price-short*70-over*25,0,100));
  // The shortfall is the only incremental market debit. Quality and crowd
  // already inform the established drift model and are not deducted twice.
  const demandLoss=short>.18?

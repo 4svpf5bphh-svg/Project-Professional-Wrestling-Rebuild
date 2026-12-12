@@ -90,7 +90,7 @@ function workingPairsSql(person:"p"|"person",peers?:string){
 type ShowRow={year:number;week:number;status:string;revision:string|number;seed:string|number;
  show_day:number|null;venue_id:string|null;lock_ready_fingerprint:string|null;
  show_name:string|null;promotion_name:string;venue_name:string|null;market_name:string|null;
- booking_class:"REGULAR"|"PREMIUM";ticket_strategy:string|null;
+ skeleton_plan:import("../domain/booking-skeleton.js").BookingSkeletonPlan|null;booking_class:"REGULAR"|"PREMIUM";ticket_strategy:string|null;
  tier:ShowTier;offer_code:string|null;legacy_tv:boolean;programme_name:string|null;
  booking_open:boolean;within_window:boolean;is_current_week:boolean;broadcast_package:string|null;
  event_finance?:EventFinanceContext&{frozenDemand:number|null;frozenTicketYield:number|null;productionStaffId:string|null};
@@ -127,7 +127,7 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
   throw new Error("Invalid card editor identity");
  const rows=await tx.query<ShowRow>([
   "SELECT d.year,d.week,w.revision,w.seed,d.status,d.show_day,d.venue_id,",
-  "d.lock_ready_fingerprint,d.show_name,d.booking_class,d.ticket_strategy,p.tier,",
+  "d.lock_ready_fingerprint,d.show_name,d.booking_class,d.ticket_strategy,CASE WHEN d.skeleton_owner_player_id=$2 THEN d.skeleton_plan END AS skeleton_plan,p.tier,",
   "network.offer_code,coalesce(p.weekly_media_income,0)>0 AS legacy_tv,",
   "coalesce(series.name,d.show_name) AS programme_name,",
   "p.name AS promotion_name,v.name AS venue_name,mkt.name AS market_name,",
@@ -146,6 +146,7 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
      AND local.awareness IS NOT NULL AND local.live_strength IS NOT NULL AND local.loyalty IS NOT NULL
      THEN jsonb_build_object('tier',p.tier,'mediaReach',p.media_reach,'marketId',d.market_id,
       'eventType',d.event_type,'ticketStrategy',d.ticket_strategy,'capacity',v.capacity,
+      'productionLevel',coalesce(d.production_level,'STANDARD'),
       'localShowPressure',${localShowPressureSql("d.world_id","d.promotion_id","(d.year-1)*52+d.week-1","d.market_id")},
       'premium',d.booking_class='PREMIUM',
       'recentPremiumEvents',CASE WHEN d.booking_class='PREMIUM' THEN
@@ -158,6 +159,7 @@ async function readShowScope(tx:SqlRows,id:CardEditorIdentity,
       'market',jsonb_build_object('audiencePotential',mkt.audience_potential,
        'wrestlingInterest',mkt.wrestling_interest,'spendingIndex',mkt.spending_index),
       'local',jsonb_build_object('awareness',local.awareness,'liveStrength',local.live_strength,'loyalty',local.loyalty),
+      'legacyProductionBudget',NOT d.capacity_production_budget,
       'frozenDemand',CASE WHEN d.booking_snapshot_fingerprint=d.lock_ready_fingerprint THEN d.booking_expected_demand END,
       'frozenTicketYield',CASE WHEN d.booking_snapshot_fingerprint=d.lock_ready_fingerprint THEN d.booking_ticket_yield END,
       'productionStaffId',(SELECT e.staff_id FROM ppw_staff_employments e
@@ -603,6 +605,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    marketName:show.market_name,bookingClass:show.booking_class,programme:programmeFor(show),
    broadcastPackage:show.broadcast_package,
    ticketStrategy:show.ticket_strategy,
+   ...(show.skeleton_plan?{skeletonPlan:show.skeleton_plan}:{}),
    slots:slots.map(s=>({slotId:s.slot_id,position:s.position,
     kind:s.kind,payload:s.payload}))};
  });

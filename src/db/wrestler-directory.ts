@@ -1,3 +1,8 @@
+import {isSignedRole,type SignedRole} from "../domain/contract-roles.js";
+
+const directoryRoleSql="CASE WHEN mine.role_expectation IN ('FEATURED','MIDCARD') THEN 'MID_CARD' "+
+ "WHEN mine.role_expectation='REGULAR' THEN 'LOWER_CARD' ELSE mine.role_expectation END";
+
 /** Compact authenticated roster + global hiring market. No World blob, no
  * per-wrestler database round trips and no claim that interest is guaranteed.
  * Both views use indexed world/person keys, fixed-size pages and current clock.
@@ -15,7 +20,7 @@ export type DirectoryView="ROSTER"|"MARKET";
 export type DirectorySort="ROLE"|"NAME"|"POPULARITY"|"RECOGNITION"|"MOMENTUM"|"OVERNESS"|"VALUE"|"PAY_LOW"|"PAY_HIGH"|"FEE_LOW"|"FEE_HIGH"|"DATES_LOW"|"DATES_HIGH"|"EXPIRY"|"INTEREST";
 export type DirectoryDivision="ALL"|"MEN"|"WOMEN"|"MANAGERS";
 export type MarketAvailability="ALL"|"APPROACHABLE"|"FREE_AGENT"|"NON_EXCLUSIVE";
-export type DirectoryRole="ALL"|"MAIN_EVENT"|"UPPER_CARD"|"FEATURED"|"REGULAR"|"DEVELOPMENTAL"|"SPECIAL_ATTRACTION";
+export type DirectoryRole="ALL"|SignedRole;
 export type DirectoryContract="ALL"|"EXCLUSIVE"|"LIMITED_NON_EXCLUSIVE";
 export type DirectoryInterest="ALL"|"OPEN_PLUS"|"INTERESTED_PLUS";
 export interface DirectoryFilter{
@@ -50,7 +55,7 @@ export function validateDirectoryFilter(f:DirectoryFilter){
  if(!f||!["ROSTER","MARKET"].includes(f.view)||
   !["ALL","MEN","WOMEN","MANAGERS"].includes(f.division??"ALL")||
   !["ALL","APPROACHABLE","FREE_AGENT","NON_EXCLUSIVE"].includes(f.availability??"ALL")||
-  !["ALL","MAIN_EVENT","UPPER_CARD","FEATURED","REGULAR","DEVELOPMENTAL","SPECIAL_ATTRACTION"].includes(f.role??"ALL")||
+  (f.role!==undefined&&f.role!=="ALL"&&!isSignedRole(f.role))||
   !["ALL","EXCLUSIVE","LIMITED_NON_EXCLUSIVE"].includes(f.contract??"ALL")||
   !["ALL","OPEN_PLUS","INTERESTED_PLUS"].includes(f.interest??"ALL")||
   !["ROLE","NAME","POPULARITY","RECOGNITION","MOMENTUM","OVERNESS","VALUE","PAY_LOW","PAY_HIGH","FEE_LOW","FEE_HIGH","DATES_LOW","DATES_HIGH","EXPIRY","INTEREST"].includes(f.sort??"NAME")||
@@ -67,7 +72,7 @@ export function validateDirectoryFilter(f:DirectoryFilter){
   offset:f.offset??0,limit:f.limit??25};
 }
 const sortSql:Record<DirectorySort,string>={
- ROLE:"CASE mine.role_expectation WHEN 'MAIN_EVENT' THEN 0 WHEN 'UPPER_CARD' THEN 1 WHEN 'FEATURED' THEN 2 WHEN 'REGULAR' THEN 3 WHEN 'DEVELOPMENTAL' THEN 4 ELSE 5 END,p.popularity DESC,p.name ASC",
+ ROLE:"CASE "+directoryRoleSql+" WHEN 'MAIN_EVENT' THEN 0 WHEN 'UPPER_CARD' THEN 1 WHEN 'MID_CARD' THEN 2 WHEN 'LOWER_CARD' THEN 3 WHEN 'ENHANCEMENT_TALENT' THEN 4 WHEN 'DEVELOPMENTAL' THEN 5 WHEN 'SPECIAL_ATTRACTION' THEN 6 ELSE 7 END,p.popularity DESC,p.name ASC",
  RECOGNITION:"p.recognition DESC NULLS LAST,p.name ASC",
  DATES_LOW:"mine.remaining_dates ASC NULLS LAST,p.name ASC",
  DATES_HIGH:"mine.remaining_dates DESC NULLS LAST,p.name ASC",
@@ -284,7 +289,8 @@ export async function readWrestlerDirectory(
     AND ($17::integer IS NULL OR p.in_ring_quality >= $17)
     AND ($18::integer IS NULL OR COALESCE(p.overness,
      COALESCE(p.popularity,50)*0.55+COALESCE(p.momentum,50)*0.45)>=$18)
-    AND ($14::text='ALL' OR mine.role_expectation=$14)
+    AND ($14::text='ALL' OR (CASE WHEN $14 IN ('FEATURED','REGULAR','MIDCARD')
+     THEN mine.role_expectation ELSE ${directoryRoleSql} END)=$14)
     AND ($15::text='ALL' OR mine.family=$15)
     AND ($16::text='ALL' OR ($16='OPEN_PLUS' AND
       interest.score>=40 AND (contracts.exclusive_to IS NULL OR contracts.signing_week_exclusive IS FALSE OR contracts.expiring_exclusive)) OR

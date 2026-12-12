@@ -15,6 +15,49 @@ import {settleCommercialWorldWeek} from "../src/db/weekly-commercial-settlement.
 import {dispatchCardRpc} from "../src/web/card-rpc.js";
 
 const url=process.env.PPW_NEON_TEST_URL;
+test("a certified live schedule can win an available streaming slot after losing TV income",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const world="commercial-reentry-"+randomUUID(),db=postgresPool(url!,3);
+ const company="promotion-2";
+ try{
+  await importOriginalGenesis(db.pool,originalGenesisFixture(world,32));
+  const cash=await withWorldTransaction(db.pool,async tx=>{
+   const [opening]=await tx.query<{cash:string}>(`UPDATE ppw_promotions
+    SET weekly_media_income=0,weekly_sponsor_income=0,media_reach=30
+    WHERE world_id=$1 AND promotion_id=$2 RETURNING cash::text`,[world,company]);
+   return opening!.cash;
+  });
+  await withWorldTransaction(db.pool,async tx=>{
+   const recordLiveShows=async(first:number,last:number)=>{
+    const params=[world,company,first,last];
+    await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,show_day,event_type)
+    SELECT $1,'live-'||week,$2,1,week,'SUBMITTED',7,'REGULAR' FROM generate_series($3::int,$4::int) week`,params);
+   await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,
+     crowd_response,receipt_json,receipt_digest)
+    SELECT $1,$2,'live-'||week,1,week,'live-receipt-'||week,70,'{}'::jsonb,repeat('a',63)||week
+     FROM generate_series($3::int,$4::int) week`,params);
+   await tx.query(`INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,attendance,expected_demand,
+     gate_revenue,venue_cost,production_cost,travel_cost,appearance_fees,total_cost,net_result,incremental_cash)
+    SELECT $1,'live-'||week,$2,1,week,950,1100,18000,4000,2000,0,2500,8500,9500,12000
+     FROM generate_series($3::int,$4::int) week`,params);
+   };
+   await recordLiveShows(1,5);
+   assert.equal((await settleCommercialWorldWeek(tx,world,1,5)).aiDeals,0);
+   await recordLiveShows(6,6);
+   assert.equal((await settleCommercialWorldWeek(tx,world,1,6)).aiDeals,1);
+   const [deal]=await tx.query(`SELECT offer_code,source,baseline_income::int,agreed_income::int,
+     start_week_index,end_week_index,airing_day
+    FROM ppw_commercial_deals WHERE world_id=$1 AND promotion_id=$2`,[world,company]);
+   assert.deepEqual(deal,{offer_code:"BROADCAST_PULSE_STREAM",source:"AI",baseline_income:0,
+    agreed_income:1749,start_week_index:6,end_week_index:18,airing_day:7});
+   assert.equal((await settleCommercialWorldWeek(tx,world,1,6)).aiDeals,0);
+   const [promotion]=await tx.query<{cash:string;weekly_media_income:number}>(`SELECT cash::text,weekly_media_income::int
+    FROM ppw_promotions WHERE world_id=$1 AND promotion_id=$2`,[world,company]);
+   assert.deepEqual(promotion,{cash,weekly_media_income:1749});
+  });
+ }finally{await db.close();}
+});
 test("Commercial negotiation is player-scoped, immutable per term and expires once without double-paying cash",{
  skip:!url?"No disposable PostgreSQL":false
 },async()=>{

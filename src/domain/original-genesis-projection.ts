@@ -1,3 +1,4 @@
+import {isSignedRole} from "./contract-roles.js";
 /** One-time adapter for an ORIGINAL PPW Genesis WorldState.
  * Deliberately projects ONLY rows required by the relational rebuild.
  * The input remains in process memory; neither the full World JSON nor
@@ -95,7 +96,7 @@ const isText=(x:unknown)=>typeof x==="string"&&x.trim().length>0&&x.length<=200;
 const int=(x:unknown,min:number,max:number)=>Number.isSafeInteger(x)&&Number(x)>=min&&Number(x)<=max;
 const stat=(x:unknown)=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=100;
 const fee=(x:unknown)=>int(x,0,1_000_000_000);
-const roles=new Set(["DEVELOPMENTAL","REGULAR","FEATURED","UPPER_CARD","MAIN_EVENT","SPECIAL_ATTRACTION"]);
+
 const levels=new Set(["NONE","CONSULTATION","PROTECTED_FINISHES","FULL_APPROVAL"]);
 const lifecycles=new Set(["FOUNDING","ACTIVE","DISTRESSED","STEWARDED","DORMANT","CLOSED"]);
 const distress=new Set(["HEALTHY","WATCH","DISTRESSED","CRISIS"]);
@@ -291,7 +292,7 @@ export function projectOriginalGenesis(source:OriginalGenesisSource):GenesisProj
   if(!isText(c.id)||c.worldId!==worldId||!ids.has(c.personId)||!promos.has(c.promotionId)
    ||!["SIGNED","EXPIRED","TERMINATED"].includes(c.status)
    ||!["ONE_OFF","LIMITED_NON_EXCLUSIVE","EXCLUSIVE"].includes(c.family)
-   ||!roles.has(c.roleExpectation)||!levels.has(c.creativeControl??"NONE")
+   ||!isSignedRole(c.roleExpectation)||!levels.has(c.creativeControl??"NONE")
    ||!int(c.dateEntitlement,1,104)||!int(c.datesUsed,0,c.dateEntitlement)
    ||![c.weeklyGuarantee,c.appearanceFee,c.signingBonus].every(fee))
    throw new Error("Invalid original contract: "+c.id);

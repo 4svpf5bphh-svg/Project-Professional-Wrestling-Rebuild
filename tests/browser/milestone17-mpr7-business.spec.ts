@@ -33,6 +33,8 @@ test("two signed managers see their own commercial decisions at phone and deskto
    await tx.query(`INSERT INTO ppw_promotion_market_states
     (world_id,promotion_id,market_id,awareness,live_strength,loyalty)
     VALUES($1,$2,'mid-atlantic',45,38,30)`,[world,promotionId]);
+   await tx.query(`INSERT INTO ppw_venues(world_id,venue_id,name,status,market_id,capacity,weekly_hire_cost,prestige,production_suitability)
+    VALUES($1,'mid-atlantic-hall','Mid-Atlantic Hall','ACTIVE','mid-atlantic',1200,3600,40,62)`,[world]);
    await tx.query(`INSERT INTO ppw_commercial_deals
     (world_id,deal_id,promotion_id,kind,offer_code,status,baseline_income,agreed_income,
      start_week_index,end_week_index,source)
@@ -148,6 +150,12 @@ test("two signed managers see their own commercial decisions at phone and deskto
       }
       if(label==="Identity"&&!await p.getByRole("spinbutton",{name:"Workrate (%)"}).isVisible())
        await p.getByText("House style",{exact:true}).click();
+      if(label==="Touring strategy"){
+       await p.getByRole("button",{name:"Compare the next four weeks",exact:true}).click();
+       for(const route of ["Home residency","Regional circuit","National touring"])
+        await expect(p.getByRole("heading",{name:route,exact:true})).toBeVisible();
+       await expect(p.getByText("A scheduled show and an available home venue are needed for a comparison.")).toHaveCount(0);
+      }
       await capture(p,width,key);
      }
      await back(p);

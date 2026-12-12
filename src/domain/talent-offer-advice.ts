@@ -1,3 +1,4 @@
+import {suggestedContractRole} from "./contract-roles.js";
 /** An imperfect Talent Manager estimate, not the wrestler's acceptance logic.
  * Recommendations use public roster evidence and staff insight only; actual
  * decisions still use the original server-authoritative contract utility.
@@ -55,8 +56,7 @@ export function recommendTalentOffer(person:TalentOfferProfile,
   throw new Error("Invalid talent recommendation evidence");
  const talent=Math.round(clamp((person.popularity??50)*.58+
   (person.recognition??50)*.42,0,100));
- const role:Role=talent>=87?"MAIN_EVENT":talent>=74?"UPPER_CARD":
-  talent>=58?"FEATURED":talent>=40?"REGULAR":"DEVELOPMENTAL";
+ const role:Role=suggestedContractRole({draw:talent,craft:null,stage:person.careerStage});
  const youngProspect=person.careerStage==="PROSPECT"&&
   person.age!=null&&person.age<=24;
  const preferredWeeks=person.careerStage==="SPECIAL_ATTRACTION"?12:

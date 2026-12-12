@@ -20,7 +20,7 @@ export interface AiRosterCandidate extends StaffWrestlerCandidate{
  momentum:number;popularity:number;recognition:number;presentation:number;matchCraft:number;
  localFollowing?:number;
  careerStage?:string|null;contractExpires?:number;remainingDates?:number|null;appearanceFee?:number;
- ownContract?:boolean;screenManagerId?:string|null;managedClients?:number;
+ roleExpectation?:string;ownContract?:boolean;screenManagerId?:string|null;managedClients?:number;
 }
 export interface AiCardInput{
  worldId:string;worldSeed:string;year:number;week:number;promotionId:string;showId:string;
@@ -525,10 +525,15 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
   const weeks=recentAppearances.get(result.id)??new Set<number>();
   weeks.add(result.weekIndex);recentAppearances.set(result.id,weeks);
  }
+ const supporting=(p:AiRosterCandidate)=>p.roleExpectation==="ENHANCEMENT_TALENT"||
+  p.roleExpectation==="DEVELOPMENTAL"||p.roleExpectation==="LOWER_CARD";
  const rotationScore=(p:AiRosterCandidate)=>{
   const draw=parseInt(hash(["ppw-ai-depth-v1",input.worldSeed,input.promotionId,
    input.year,input.week,p.personId]).slice(0,8),16)/0xffffffff;
-  return rank(p)+opportunity(p)+draw*85-(input.certifiedLineups?history.exposure(p.personId)*21:(recentAppearances.get(p.personId)?.size??0)*12);
+  const exposure=input.certifiedLineups?history.exposure(p.personId):(recentAppearances.get(p.personId)?.size??0)*.58;
+  const opportunityFromPriorWork=supporting(p)?Math.max(0,1-exposure/2)*
+   (p.roleExpectation==="ENHANCEMENT_TALENT"?67:p.roleExpectation==="DEVELOPMENTAL"?53:28):0;
+  return rank(p)+opportunity(p)+draw*85-exposure*21+opportunityFromPriorWork;
  };
  const nextDivision=(division:AiRosterCandidate[])=>{
   const leader=[...division].sort((a,b)=>rank(b)-rank(a)+(history.exposure(a.personId)-history.exposure(b.personId))*14||best(a,b))[0];
@@ -569,9 +574,10 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
   rotationScore(b)-rotationScore(a)+(dateCoverage(b)-dateCoverage(a))*45||best(a,b));
  const reservePair=(p:AiRosterCandidate)=>{
   if(chosen.length>maxCast-2||chosen.some(x=>x.personId===p.personId))return false;
-  const opponent=rotationOrder.find(x=>x.personId!==p.personId&&
-   canMeet(p,x)&&
+  const opponents=rotationOrder.filter(x=>x.personId!==p.personId&&canMeet(p,x)&&
    !chosen.some(c=>c.personId===x.personId)&&castCost+fee(p)+fee(x)<=room);
+  const opponent=supporting(p)?opponents.find(x=>!supporting(x)&&
+   x.matchCraft>=Math.max(46,p.matchCraft-12)&&singlesRepeat(p.personId,x.personId)<1)??opponents[0]:opponents[0];
   if(!opponent)return false;
   castCost+=fee(p)+fee(opponent);
   chosen.push(p,opponent);
@@ -641,7 +647,9 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
    const br=singlesRepeat(head.personId,b.personId);
    const at=teammates.has(key(head.personId,a.personId))?1:0;
    const bt=teammates.has(key(head.personId,b.personId))?1:0;
-   return at-bt||(ar-br)*30+Math.abs(push(head)-push(a))-Math.abs(push(head)-push(b))||
+   const fit=(opponent:AiRosterCandidate)=>supporting(head)!==supporting(opponent)&&
+    Math.min(head.matchCraft,opponent.matchCraft)>=48?9:0;
+   return at-bt||(ar-br)*30+Math.abs(push(head)-push(a))-Math.abs(push(head)-push(b))+fit(b)-fit(a)||
     rank(b)-rank(a)||a.personId.localeCompare(b.personId,"en");
   });
   const opponent=candidates[0]!;

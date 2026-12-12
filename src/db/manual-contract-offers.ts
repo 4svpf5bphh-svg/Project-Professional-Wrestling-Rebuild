@@ -1,11 +1,11 @@
-import {philosophyRecruitingFit,type Philosophy} from "../domain/promotion-house-style.js";
+import {type Philosophy} from "../domain/promotion-house-style.js";
 import type {SqlRows} from "./world-operations.js";
-import {wrestlerPersonality} from "../domain/wrestler-personality.js";
+import {marketOfferScore} from "../domain/market-offer-score.js";
 import {seededPromotionRank} from "../domain/resource-arbitration.js";
 import type {TransactionPool} from "./transaction.js";
 import {applyWorldCommand} from "./world-commands.js";
 import {withSqlClient} from "./postgres.js";
-import {canAcceptTerms,expiringExclusiveStart,offerUtility,requireEconomics,validateOfferTerms,
+import {canAcceptTerms,expiringExclusiveStart,requireEconomics,validateOfferTerms,
  type OfferTerms,type PersonEconomics,type ExistingCommitment} from "../domain/contract-economics.js";
 import {weekDateRangeSql} from "./week-date-sql.js";
 
@@ -232,19 +232,12 @@ async function resolvePersonOffers(tx:SqlRows,worldId:string,personId:string,bun
    validateOfferTerms(b.terms,b.submitted_week_index);
    if(b.media_reach===null)throw new Error("Original promotion media reach not imported");
    const mediaReach=b.media_reach;
-   const penalty=b.source_contract_id?Math.round(
-    Math.max(0,55-(p.morale+b.backstage_trust)/2)*.2*10)/10:0;
-   const alignment=philosophyRecruitingFit(b.booking_philosophy??null,{stage:p.careerStage,
-    prior:b.has_history,popularity:p.popularity,craft:p.matchCraft,prestigePriority:p.priorities.prestige});
-   const sameCircuit=activeHome?.home_market_id!=null&&
-    activeHome.home_market_id===b.home_market_id;
-   const priorityTotal=Object.values(p.priorities).reduce((sum,priority)=>sum+priority,0);
-   const travelFit=sameCircuit?Math.min(1.5,4*p.priorities.schedule/priorityTotal):0;
-   const scoreTerms=(terms:OfferTerms)=>Math.round((offerUtility(p,terms,{tier:b.tier,mediaReach,
-    hasPriorRelationship:b.has_history,trust:b.backstage_trust,
-    personality:b.delegated?undefined:wrestlerPersonality(personId),
-    personId:b.delegated?undefined:personId,
-    seed,offerId:activeHome?JSON.stringify([personId,b.promotion_id,terms.startWeekIndex]):b.offer_id})-penalty+alignment+travelFit)*10)/10;
+   const scoreTerms=(terms:OfferTerms)=>marketOfferScore(p,terms,{
+    personId,promotionId:b.promotion_id,offerId:b.offer_id,seed,tier:b.tier,mediaReach,
+    prior:b.has_history,trust:b.backstage_trust,renewal:!!b.source_contract_id,delegated:b.delegated,
+    philosophy:b.booking_philosophy??null,activeExclusive:!!activeHome,
+    sameCircuit:activeHome?.home_market_id!=null&&activeHome.home_market_id===b.home_market_id,
+   });
    const tie=seededPromotionRank("ppw-contract-market",negotiation,"CONTRACT",personId,b.promotion_id);
    return {...b,score:scoreTerms(b.terms),scoreTerms,tie};
   }).sort((a,b)=>b.score-a.score||a.tie.localeCompare(b.tie)||a.offer_id.localeCompare(b.offer_id));

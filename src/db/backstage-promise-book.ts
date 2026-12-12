@@ -47,7 +47,7 @@ export async function readBackstagePromiseBook(pool:TransactionPool,scope:{
    LEFT JOIN ppw_championships title ON title.world_id=r.world_id AND title.promotion_id=r.promotion_id
     AND title.championship_id=r.promised_championship_id
    WHERE r.responded_week_index IS NOT NULL
-    AND r.decision IN ('PROMISE_APPEARANCE','PROMISE_SEGMENT','PROMISE_FEATURED','PROMISE_TITLE_MATCH','EXPLORE_RENEWAL')
+    AND r.decision IN ('PROMISE_APPEARANCE','PROMISE_SEGMENT','PROMISE_FEATURED','PROMISE_TITLE_MATCH','EXPLORE_RENEWAL','AGREE_REST')
     AND (${open?"r.status='PROMISED'":"r.status IN ('FULFILLED','BROKEN','EXCUSED')"}
      OR (r.decision='EXPLORE_RENEWAL' AND r.status='ANSWERED' AND r.source_contract_id IS NOT NULL
       AND ${open?"":"NOT "}coalesce(r.follow_through_week_index IS NULL AND deal.status='SIGNED'
@@ -87,7 +87,7 @@ export async function readBackstagePromiseBook(pool:TransactionPool,scope:{
   const labels:Record<string,string>={PROMISE_APPEARANCE:"Book an in-ring appearance",
    PROMISE_SEGMENT:"Give time for a promo or angle",PROMISE_FEATURED:"Book a featured match",
    PROMISE_TITLE_MATCH:"Give a "+(row.title??"championship")+" opportunity",
-   EXPLORE_RENEWAL:"Open renewal discussions",AGREED_RENEWAL:"Start the agreed renewal"};
+   AGREE_REST:"Agreed rest",EXPLORE_RENEWAL:"Open renewal discussions",AGREED_RENEWAL:"Start the agreed renewal"};
   const renewal=row.decision==="AGREED_RENEWAL";
   const status=booking?.stage==="PLANNED"||row.status==="ACCEPTED"?"IN_PROGRESS":
    row.status==="PROMISED"?"OUTSTANDING":row.status==="ACTIVATED"?"FULFILLED":row.status;

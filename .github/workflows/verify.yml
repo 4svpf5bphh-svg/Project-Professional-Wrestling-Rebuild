@@ -1090,6 +1090,20 @@ jobs:
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0230_promoter_dialogue.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0231_featured_act_commitments.sql
           psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0231_featured_act_commitments.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0232_show_production.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0232_show_production.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0233_contract_role_vocabulary.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0233_contract_role_vocabulary.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0234_ratings_challenges.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0234_ratings_challenges.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0235_agreed_rest.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0235_agreed_rest.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0236_booking_skeletons.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0236_booking_skeletons.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0237_annual_operating_scale.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0237_annual_operating_scale.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0238_capacity_production_budget.sql
+          psql -h localhost -U ppw_test -d ppw_test -v ON_ERROR_STOP=1 -X -f db/migrations/0238_capacity_production_budget.sql
       - name: Play the signed business and multiplayer journeys against disposable PostgreSQL
         env:
           PGPASSWORD: ppw_test
@@ -1103,6 +1117,7 @@ jobs:
           # lifetime. Give each signed fixture a fresh process.
           node scripts/ppw.mjs playtest milestone9-business.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/mpr7-chromium" node scripts/ppw.mjs playtest milestone17-mpr7-business.spec.ts
+          PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-player-experience/mpr8-chromium" node scripts/ppw.mjs playtest milestone17-mpr8-competitive.spec.ts
           PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-dynasty" node scripts/ppw.mjs playtest milestone17-dynasty.spec.ts
           PPW_M8_BROWSER_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-decisions" node scripts/ppw.mjs playtest milestone8-authenticated.spec.ts
           PPW_M8_EXISTING_WORLD=verify-solo-playtest PPW_M8_EVIDENCE="$RUNNER_TEMP/ppw-signed-cosmetics" node scripts/ppw.mjs playtest milestone8-visual.spec.ts
@@ -1300,7 +1315,9 @@ jobs:
           PPW_M8_DATABASE_URL: postgres://ppw_test:ppw_test@127.0.0.1:5432/ppw_m8_webkit
           PPW_M8_BROWSER: webkit
           PPW_M8_REDUCED_MOTION: '1'
-        run: PPW_M8_EVIDENCE=test-results/mpr7-business node scripts/ppw.mjs playtest milestone17-mpr7-business.spec.ts
+        run: |
+          PPW_M8_EVIDENCE=test-results/mpr7-business node scripts/ppw.mjs playtest milestone17-mpr7-business.spec.ts
+          PPW_M8_EVIDENCE=test-results/mpr8-competitive node scripts/ppw.mjs playtest milestone17-mpr8-competitive.spec.ts
       - name: Retain WebKit broadcast frames
         if: always()
         uses: actions/upload-artifact@v4

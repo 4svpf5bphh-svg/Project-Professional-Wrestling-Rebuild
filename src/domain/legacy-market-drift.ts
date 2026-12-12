@@ -7,6 +7,7 @@ export interface OriginalMarketResult {
  eventType:EventType;isHomeMarket:boolean;expectedDemand:number;
  attendance:number;capacity:number;averageMatchRating:number;crowdResponse:number;
  programmeDemandLoss?:number;
+ playedOutShare?:number;
 }
 export function originalMarketAfterEvent(
  before:LocalAudience,r:OriginalMarketResult,
@@ -40,7 +41,7 @@ export function originalMarketAfterEvent(
 // A successful gate is evidence of drawing power, not automatically of a good
 // show: below-par matches and crowd reception reduce its repeat-audience credit.
 // Established territories require consistently strong events to keep growing.
-// No new state, randomness, World reads or changes to awareness/loyalty.
+// A well-received road date can build a following in its own market.
 export function balancedMarketAfterEvent(
  before:LocalAudience,r:OriginalMarketResult,
 ):LocalAudience{
@@ -52,8 +53,15 @@ export function balancedMarketAfterEvent(
  const qualityEffect=(r.averageMatchRating-2.75)*.18+(r.crowdResponse-60)/180;
  const reception=Math.max(0,Math.min(1,
   (r.averageMatchRating-2.5)*.65+(r.crowdResponse-50)/40));
- const earnedCredit=attendanceCredit>0?attendanceCredit*reception:attendanceCredit;
+ // Persistent filler can still draw once. Only repeated, poorly received
+ // unlinked bouts weaken return demand, after the crowd has seen them.
+ const playedOut=Math.max(0,Math.min(1,r.playedOutShare??0));
+ const earnedCredit=attendanceCredit>0?attendanceCredit*reception*(1-playedOut*.55):attendanceCredit;
  const established=Math.max(0,Math.min(1,(before.liveStrength-75)/25));
  const upkeep=1.15*established*established;
- return {...legacy,liveStrength:round(before.liveStrength+earnedCredit+qualityEffect-upkeep-(r.programmeDemandLoss??0))};
+ const roadCredit=r.isHomeMarket?0:Math.min(1,r.attendance/Math.min(r.capacity,r.expectedDemand))*reception;
+ return {...legacy,
+  awareness:round(legacy.awareness+roadCredit*(r.eventType==="MAJOR"?1.4:.9)),
+  loyalty:round(legacy.loyalty+roadCredit*.5-playedOut*.65),
+  liveStrength:round(before.liveStrength+earnedCredit+qualityEffect-upkeep-(r.programmeDemandLoss??0)-playedOut*.75)};
 }

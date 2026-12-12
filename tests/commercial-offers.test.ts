@@ -15,6 +15,19 @@ test("commercial deals require evidence and never materialise from missing Genes
  assert.deepEqual(commercialOffers({...settled,weeklyMediaIncome:0,
   weeklySponsorIncome:0}),[]);
 });
+test("a documented loss of TV income opens only an earned short streaming bid",()=>{
+ const small={...settled,tier:"NATIONAL",mediaReach:30,weeklyMediaIncome:0,weeklySponsorIncome:0,
+  completedShows:6,averageCrowd:64};
+ const [offer,...others]=commercialOffers(small);
+ assert.deepEqual(others,[]);
+ assert.equal(offer?.code,"BROADCAST_PULSE_STREAM");
+ assert.equal(offer?.weeklyIncome,1749);
+ assert.equal(offer.termWeeks,13);
+ assert.ok(offer.mandateTarget&&offer.mandateTarget>0);
+ assert.deepEqual(commercialOffers({...small,completedShows:5}),[]);
+ assert.deepEqual(commercialOffers({...small,averageCrowd:51}),[]);
+ assert.deepEqual(commercialOffers({...small,weeklyMediaIncome:null}),[]);
+});
 test("one earned broadcaster tradeoff and sensible sponsorship, with capped initial choices",()=>{
  const options=commercialOffers(settled);
  assert.deepEqual(options.map(x=>x.code),[
@@ -36,7 +49,7 @@ test("major terms require sustained genuine results and national standing",()=>{
   .map(x=>x.code),["BROADCAST_STABLE","BROADCAST_GROWTH","BROADCAST_TV",
     "SPONSOR_LOCAL","SPONSOR_PARTNER"]);
  assert.ok(offers.length>=9,"Established promotions receive a wide fictional commercial market");
- assert.equal(offers.find(x=>x.code==="BROADCAST_TV")?.weeklyIncome,12300);
+ assert.equal(offers.find(x=>x.code==="BROADCAST_TV")?.weeklyIncome,59778);
  assert.equal(offers.find(x=>x.code==="SPONSOR_PARTNER")?.weeklyIncome,2378);
  assert.equal(commercialOffers({...strong,tier:"RISING"}).some(x=>x.code==="BROADCAST_TV"),false);
  assert.equal(commercialOffers({...strong,averageCrowd:71}).some(x=>x.code==="BROADCAST_TV"),false);

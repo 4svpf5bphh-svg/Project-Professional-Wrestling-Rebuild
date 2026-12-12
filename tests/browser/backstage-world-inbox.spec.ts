@@ -485,7 +485,7 @@ for(const width of [320,390]){
   await expect(page.getByRole("button",{name:"Prioritise medical recovery"})).toHaveCount(0);
   await page.getByRole("button",{name:"Back to messages"}).click();
   await openDisclosure(page,".ppw-backstage-secondary");
-  await page.getByRole("button",{name:"Locker room"}).click();
+  await page.getByRole("button",{name:"Locker room mail",exact:true}).click();
   const locker=page.locator(".ppw-backstage-contacts .ppw-backstage-contact");
   await expect(locker).toHaveCount(1);
   await expect(locker).toContainText("Lance Archer");
@@ -568,7 +568,7 @@ for(const width of [320,390]){
   await expect(home).toBeVisible();
   await home.click();
   await openDisclosure(page,".ppw-backstage-secondary");
-  await page.getByRole("button",{name:"Locker room"}).click();
+  await page.getByRole("button",{name:"Locker room mail",exact:true}).click();
   const card=page.getByRole("button",{name:/Joe.*About working with Lance/});
   await expect(card).toBeVisible();
   await card.click();
@@ -635,7 +635,7 @@ for(const width of [320,390]){
   });
   await page.goto("/#/backstage");
   await openDisclosure(page,".ppw-backstage-secondary");
-  await page.getByRole("button",{name:"Locker room"}).click();
+  await page.getByRole("button",{name:"Locker room mail",exact:true}).click();
   await expect(page.locator(".ppw-backstage-world-contact")).toHaveCount(2);
   await page.getByRole("button",{name:/That tag match did not fix things/}).click();
   await expect(page.getByLabel("Message from Joe"))

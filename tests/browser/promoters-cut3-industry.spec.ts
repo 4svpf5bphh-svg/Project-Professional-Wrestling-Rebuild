@@ -248,15 +248,15 @@ test("signed Wednesday and Friday broadcasts settle TV offers and a promoted sho
    await certify(8);
    expect((await slots(8)).find(slot=>slot.show_day===3)).toEqual({
     show_day:3,companies:3,opponents:2,rating_change:0,viewer_change:0});
-   const [quote]=await query<{venue:number;tier:"RISING";production:number;support:number;estimatedGate:number}>(`
-    SELECT e.venue_cost::int AS venue,p.tier,e.production_cost::int AS production,
+   const [quote]=await query<{venue:number;tier:"RISING";production:number;support:number;estimatedGate:number;capacity:number;scaled:boolean}>(`
+    SELECT e.venue_cost::int AS venue,p.tier,e.production_cost::int AS production,v.capacity,d.capacity_production_budget AS scaled,
      (p.weekly_media_income+p.weekly_sponsor_income)::int AS support,
      round(least(v.capacity,e.expected_demand)*d.booking_ticket_yield)::int AS "estimatedGate"
     FROM ppw_show_economics e JOIN ppw_booking_drafts d ON d.world_id=e.world_id AND d.draft_id=e.show_id
     JOIN ppw_promotions p ON p.world_id=e.world_id AND p.promotion_id=e.promotion_id
     JOIN ppw_venues v ON v.world_id=d.world_id AND v.venue_id=d.venue_id
     WHERE e.world_id=$1 AND e.show_id='tv-2'`);
-   expect(quote!.production).toBe(eventProductionBudget(quote!.tier,"REGULAR",quote!.venue,quote!.estimatedGate,quote!.support)+450);
+   expect(quote!.production).toBe(eventProductionBudget(quote!.tier,"REGULAR",quote!.venue,quote!.estimatedGate,quote!.support,undefined,quote!.scaled?quote!.capacity:undefined)+450);
    const media=await call(crown,"strategicMedia",{});
    expect(media.recent[0]).toMatchObject({kind:"TV_SHOWCASE",outcome:"DELIVERED",demandEffect:0});
    expect(media.recent[0].ratingChange).toBeGreaterThan(0);

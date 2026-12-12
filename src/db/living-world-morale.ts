@@ -1,3 +1,6 @@
+import {bookingEvidenceCtes,bookingUsageSql,MEANINGFUL_BOOKING_WEEKS} from "./meaningful-booking-sql.js";
+import {roleBookingMoraleAdjustment,type BookingUsage} from "../domain/meaningful-booking.js";
+import {isSignedRole} from "../domain/contract-roles.js";
 import {personalityMoraleReaction,wrestlerCareerAmbition,wrestlerTraits} from "../domain/wrestler-personality.js";
 /** Original weekly morale and annual wrestler/promotion trust.
  * Only verified appearances, actual contractual roles, health and finances
@@ -11,22 +14,17 @@ type ContractRow={
  financial_distress:string|null;lifecycle:string|null;
  had_show:boolean|null;used:boolean|null;
  career_stage:string|null;recognition:number|null;featured:boolean;mentoring:boolean;
+ booking?:[number,number,number,number,number,number|null,number|null,boolean];
+
 };
-const roles=new Set(["DEVELOPMENTAL","REGULAR","FEATURED","UPPER_CARD",
- "MAIN_EVENT","SPECIAL_ATTRACTION"]);
 const states=new Set(["HEALTHY","WATCH","DISTRESSED","CRISIS"]);
-// Foundational pre-restoration contracts used MIDCARD. Treat that original
-// slot as REGULAR rather than silently ignoring booking expectations.
-const recognizedRole=(role:string|null):Role|null=>role==="MIDCARD"?"REGULAR":
- roles.has(role??"")?role as Role:null;
-type Role="DEVELOPMENTAL"|"REGULAR"|"FEATURED"|"UPPER_CARD"|"MAIN_EVENT"|"SPECIAL_ATTRACTION";
 type Distress="HEALTHY"|"WATCH"|"DISTRESSED"|"CRISIS";
 export async function settleLivingMorale(tx:SqlRows,worldId:string,year:number,week:number){
  const index=(year-1)*52+week-1;
  if(!worldId||worldId.length>200||!Number.isSafeInteger(index)||index<0||
   week<1||week>52)throw new Error("Invalid weekly morale settlement");
- const rows=await tx.query<ContractRow>(`
- WITH verified AS (
+ const packed=await tx.query<{evidence:ContractRow}>(`
+ WITH ${bookingEvidenceCtes("$1",`$4-${MEANINGFUL_BOOKING_WEEKS-1}`,"$4")}, verified AS (
   SELECT r.show_id,r.promotion_id,r.appearance_person_ids
   FROM ppw_show_resolutions r JOIN ppw_completed_shows show
    ON show.world_id=r.world_id AND show.show_id=r.show_id
@@ -48,12 +46,19 @@ export async function settleLivingMorale(tx:SqlRows,worldId:string,year:number,w
   SELECT DISTINCT mentor_id FROM ppw_career_projects
   WHERE world_id=$1 AND approach='MENTORSHIP' AND mentor_id IS NOT NULL
    AND observations->-1 @> jsonb_build_object('weekIndex',$4::integer,'matchCraftLesson',true)
- )
+ ), participants AS (
  SELECT p.person_id,p.morale,p.momentum,p.fatigue,p.status AS person_status,
   p.career_stage,p.recognition,(f.person_id IS NOT NULL) AS featured,
   (mentor.mentor_id IS NOT NULL) AS mentoring,
   c.promotion_id,c.role_expectation,pr.financial_distress,pr.lifecycle,
-  EXISTS(SELECT 1 FROM verified v WHERE v.promotion_id=c.promotion_id) AS had_show,
+  CASE WHEN c.contract_id IS NOT NULL THEN jsonb_build_array(
+   usage.opportunities,usage.meaningful,usage.headlines,usage.featured,usage.value,current_use.value,
+   (p.contract_priorities->>'role')::float8,c.family='EXCLUSIVE' OR coalesce(c.remaining_dates,0)>0) END AS booking,
+  (EXISTS(SELECT 1 FROM verified v WHERE v.promotion_id=c.promotion_id)
+   AND NOT EXISTS(SELECT FROM ppw_backstage_requests rest WHERE rest.world_id=c.world_id
+    AND rest.promotion_id=c.promotion_id AND rest.person_id=p.person_id AND rest.decision='AGREE_REST'
+    AND rest.status IN ('PROMISED','FULFILLED','BROKEN')
+    AND $4 BETWEEN rest.responded_week_index+1 AND rest.due_week_index)) AS had_show,
   EXISTS(SELECT 1 FROM verified v WHERE v.promotion_id=c.promotion_id
    AND v.appearance_person_ids ? p.person_id) AS used
  FROM ppw_people p LEFT JOIN ppw_contracts c ON c.world_id=p.world_id
@@ -63,8 +68,13 @@ export async function settleLivingMorale(tx:SqlRows,worldId:string,year:number,w
   AND pr.promotion_id=c.promotion_id
  LEFT JOIN featured f ON f.promotion_id=c.promotion_id AND f.person_id=p.person_id
  LEFT JOIN mentoring mentor ON mentor.mentor_id=p.person_id
+ LEFT JOIN booking_units current_use ON (current_use.promotion_id,current_use.person_id,current_use.contract_id,current_use.idx)
+  =(c.promotion_id,p.person_id,c.contract_id,$4)
+ LEFT JOIN LATERAL (${bookingUsageSql("c","p.world_id","p.person_id")}) usage ON c.contract_id IS NOT NULL
  WHERE p.world_id=$1 AND p.status<>'RETIRED'
- ORDER BY p.person_id,c.promotion_id LIMIT 12001`,[worldId,year,week,index]);
+ ORDER BY p.person_id,c.promotion_id LIMIT 12001
+ ) SELECT jsonb_strip_nulls(to_jsonb(participants)) AS evidence FROM participants`,[worldId,year,week,index]);
+ const rows=packed.map(row=>row.evidence);
  if(rows.length>12000)throw new Error("Wrestler moral evidence exceeds bounded World");
  const byPerson=new Map<string,ContractRow[]>();
  for(const r of rows)byPerson.set(r.person_id,[...(byPerson.get(r.person_id)??[]),r]);
@@ -73,13 +83,18 @@ export async function settleLivingMorale(tx:SqlRows,worldId:string,year:number,w
   const p=contracts[0]!;
   if(!valid(p.morale)||!valid(p.momentum)||!valid(p.fatigue))continue;
   const relevant=contracts.flatMap(r=>{
-   const role=recognizedRole(r.role_expectation);
-   if(r.promotion_id===null||role===null)return [];
+   const role=r.role_expectation;
+   if(!r.promotion_id||!isSignedRole(role))return [];
    // An unknown finance grade supplies no penalty. It does not erase
    // certified use or omission under an otherwise valid contract.
    const distress=states.has(r.financial_distress??"")?r.financial_distress as Distress:"HEALTHY";
-   return [{role,hadVerifiedShow:r.had_show===true,
-    used:r.used===true,distress,
+   const [opportunities,meaningfulWeeks,headlines,featured,value,currentWeight,ambition,datesAvailable]=
+    r.booking??[0,0,0,0,0,null,null,false];
+   const usage:BookingUsage={opportunities,meaningfulWeeks,headlines,featured,value};
+   const available=r.used||datesAvailable;
+   return [{role,hadVerifiedShow:r.had_show===true&&available,
+    adjustment:available&&r.had_show?roleBookingMoraleAdjustment(role,usage,ambition??24):0,
+    used:r.used===true&&(currentWeight??0)>=(role==="ENHANCEMENT_TALENT"?.24:.42),distress,
     inactive:r.lifecycle==="DORMANT"||r.lifecycle==="CLOSED"}];
   });
   const next=originalWeeklyMorale({morale:p.morale!,momentum:p.momentum!,
@@ -95,7 +110,9 @@ export async function settleLivingMorale(tx:SqlRows,worldId:string,year:number,w
    booked,omitted,ambition,featured:contracts.some(job=>job.featured),
    mentoring:p.mentoring,
   });
-  const adjusted=Math.round(Math.max(5,Math.min(95,next+reaction))*10)/10;
+  const adjustments=relevant.filter(job=>job.hadVerifiedShow);
+  const involvement=p.person_status==="INJURED"?0:adjustments.reduce((sum,job)=>sum+job.adjustment,0)/Math.max(1,adjustments.length);
+  const adjusted=Math.round(Math.max(5,Math.min(95,next+reaction+involvement))*10)/10;
   if(adjusted!==p.morale)updates.push({person_id:person,before:p.morale!,next:adjusted});
  }
  if(updates.length){

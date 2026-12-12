@@ -1,3 +1,5 @@
+import {changeBookingSkeleton,readBookingSkeletons} from "../db/booking-skeletons.js";
+import {changeRatingsChallenge,readRatingsChallenges} from "../db/ratings-challenges.js";
 import {setFeaturedAct} from "../db/featured-acts.js";
 import {confirmPromoterStatement} from "../db/promoter-dialogue.js";
 import {isRightHandCharacter} from "../domain/right-hand.js";
@@ -115,6 +117,12 @@ export async function dispatchCardRpc(context:WorldApiContext,method:string,inpu
  if(method==="talentPact")return changeTalentPact(context.pool,{...partnerScope,
   requestId:id("requestId"),expectedRevision:Number(p.expectedRevision),action:p.action});
  if(method==="industry")return industryWorldAsActor(context,worldId,promotionId);
+ if(method==="bookingSkeletons")return readBookingSkeletons(context.pool,{...partnerScope,showId:id("showId")});
+ if(method==="changeBookingSkeleton")return changeBookingSkeleton(context.pool,{...partnerScope,showId:id("showId")},{
+  requestId:id("requestId"),expectedRevision:Number(p.expectedRevision),action:p.action});
+ if(method==="ratingsChallenges")return readRatingsChallenges(context.pool,partnerScope);
+ if(method==="changeRatingsChallenge")return changeRatingsChallenge(context.pool,partnerScope,{
+  requestId:id("requestId"),expectedRevision:Number(p.expectedRevision),action:p.action});
  if(method==="industryNews")return industryNewsAsActor(context,worldId,promotionId);
  if(method==="confirmPromoterStatement")return confirmPromoterStatement(context.pool,partnerScope,{
   year:p.year as number,week:p.week as number,storyId:id("storyId"),targetId:id("targetId"),

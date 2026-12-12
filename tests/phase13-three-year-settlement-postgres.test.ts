@@ -13,6 +13,7 @@ import {settleCommercialWorldWeek} from "../src/db/weekly-commercial-settlement.
 import {settleWeeklyPromotionHealth} from "../src/db/weekly-finance-health.js";
 import {settleLivingPromotionSurvival,settleAnnualPromotionScale,
  recruitStrategicAiRosters,recruitDistressedAiRosters} from "../src/db/living-world-promotions.js";
+import {projectShowAudience} from "../src/domain/show-audience.js";
 import {originalExpectedDemand,originalTicketYield,
  type TicketStrategy} from "../src/domain/legacy-show-economics.js";
 import {chooseAiWorldCard,type AiRosterCandidate}
@@ -351,18 +352,23 @@ test("Global expansion requires a sustained paying audience or a proven televisi
  skip:!url?"Disposable PostgreSQL required":false,
 },async()=>{
  const world="phase13-earned-scale-"+randomUUID(),db=postgresPool(url!,2);
+ const eliteTv=projectShowAudience({tier:"NATIONAL",eventType:"REGULAR",mediaReach:95,
+  awareness:96,liveStrength:98,loyalty:97,wrestlingInterest:80,
+  expectedDemand:5000,averageMatchRating:4}).householdRating!;
+ assert.ok(eliteTv>=2.2,"Top National cards can clear the Global TV bar through the certified model");
  const companies=[
   {id:"small-sellouts",tier:"NATIONAL",weeks:32,attendance:2200,tv:.95,markets:3},
   {id:"one-large-week",tier:"NATIONAL",weeks:1,attendance:8500,tv:2.4,markets:1},
-  {id:"large-home-gate",tier:"NATIONAL",weeks:24,attendance:6500,tv:.95,markets:1},
-  {id:"early-broadcast",tier:"NATIONAL",weeks:24,attendance:2200,tv:2.1,markets:1},
-  {id:"proven-broadcast",tier:"NATIONAL",weeks:24,attendance:2200,tv:2.1,markets:1},
-  {id:"proven-tour",tier:"NATIONAL",weeks:24,attendance:6500,tv:.95,markets:3},
+  {id:"large-home-gate",tier:"NATIONAL",weeks:26,attendance:7200,tv:.95,markets:1},
+  {id:"early-broadcast",tier:"NATIONAL",weeks:26,attendance:2200,tv:eliteTv,markets:1},
+  {id:"proven-broadcast",tier:"NATIONAL",weeks:26,attendance:2200,tv:eliteTv,markets:1},
+  {id:"proven-tour",tier:"NATIONAL",weeks:26,attendance:7200,tv:.95,markets:3},
   {id:"existing-global",tier:"GLOBAL",weeks:24,attendance:2200,tv:.95,markets:1},
  ] as const;
  try{
   await withWorldTransaction(db.pool,async tx=>{
    await createWorld(tx,{id:world,name:"Earned promotion scale",seed:304,rulesetVersion:"test"});
+   await tx.query("UPDATE ppw_worlds SET show_economics_enabled=true WHERE world_id=$1",[world]);
    for(const p of companies)await addPromotion(tx,world,{id:p.id,name:p.id,tier:p.tier});
    await tx.query(`INSERT INTO ppw_markets(world_id,market_id,name,audience_potential,wrestling_interest,spending_index)
     SELECT $1,'market-'||n,'Market '||n,90,80,100 FROM generate_series(0,2) n`,[world]);
@@ -370,23 +376,29 @@ test("Global expansion requires a sustained paying audience or a proven televisi
     SELECT $1,p.promotion_id,m.market_id,96,98,97 FROM ppw_promotions p JOIN ppw_markets m USING(world_id)
     WHERE p.world_id=$1`,[world]);
    await tx.query(`UPDATE ppw_promotions SET financial_distress='HEALTHY',media_reach=95,
-    home_market_id='market-0',cash=2000000 WHERE world_id=$1`,[world]);
+    home_market_id='market-0',cash=2000000,weekly_fixed_overhead=27001,event_cadence_weeks=1 WHERE world_id=$1`,[world]);
+   await tx.query(`
+    INSERT INTO ppw_promotion_survival(world_id,promotion_id,baseline_weekly_fixed_overhead,baseline_event_cadence_weeks)
+    SELECT world_id,promotion_id,weekly_fixed_overhead,event_cadence_weeks FROM ppw_promotions WHERE world_id=$1`,[world]);
    const rows=companies.flatMap(p=>Array.from({length:p.weeks},(_,i)=>({
     ...p,week:p.id==="proven-broadcast"||p.id==="proven-tour"?i*2+1:i+1,
     show:p.id+"-"+(i+1),market:"market-"+i%p.markets
    })));
-   const payload=[world,JSON.stringify(rows)];
+   const recordSeason=async(year:number,entries:typeof rows)=>{
+   const payload=[world,JSON.stringify(entries),year];
    const booked=`jsonb_to_recordset($2::jsonb) AS x(id text,show text,week integer,market text,attendance integer,tv numeric)`;
    await tx.query(`INSERT INTO ppw_booking_drafts(world_id,draft_id,promotion_id,year,week,status,market_id)
-    SELECT $1,x.show,x.id,1,x.week,'SUBMITTED',x.market FROM ${booked}`,payload);
+    SELECT $1,x.show,x.id,$3,x.week,'SUBMITTED',x.market FROM ${booked}`,payload);
    await tx.query(`INSERT INTO ppw_completed_shows(world_id,promotion_id,show_id,year,week,resolution_id,crowd_response,receipt_json,receipt_digest)
-    SELECT $1,x.id,x.show,1,x.week,'earned-scale',86,'{}'::jsonb,repeat('a',64) FROM ${booked}`,payload);
+    SELECT $1,x.id,x.show,$3,x.week,'earned-scale',86,'{}'::jsonb,repeat('a',64) FROM ${booked}`,payload);
    await tx.query(`INSERT INTO ppw_show_economics(world_id,show_id,promotion_id,year,week,attendance,expected_demand,
     gate_revenue,venue_cost,production_cost,travel_cost,appearance_fees,total_cost,net_result,incremental_cash,
     average_match_rating,audience_format,tv_household_rating,estimated_viewers)
-    SELECT $1,x.show,x.id,1,x.week,x.attendance,x.attendance,
+    SELECT $1,x.show,x.id,$3,x.week,x.attendance,x.attendance,
      x.attendance*40,10000,10000,0,0,20000,x.attendance*40-20000,x.attendance*40-20000,
      4.0,'TV',x.tv,round(x.tv*1687500) FROM ${booked}`,payload);
+   };
+   await recordSeason(1,rows);
    const result=await settleAnnualPromotionScale(tx,world,1,52);
    assert.deepEqual(result,{evaluated:7,changed:2});
    const updated=await tx.query<{promotion_id:string;tier:string}>(`
@@ -398,11 +410,31 @@ test("Global expansion requires a sustained paying audience or a proven televisi
    assert.deepEqual(await settleAnnualPromotionScale(tx,world,1,52),{evaluated:7,changed:0});
    assert.deepEqual(await tx.query(`SELECT count(*)::integer AS changes FROM ppw_ledger_events
     WHERE world_id=$1 AND event_type='PROMOTION_TIER_CHANGED'`,[world]),[{changes:2}]);
+   const cost=async()=>(await tx.query<{tier:string;cost:string;cash:string}>(`
+    SELECT tier,weekly_fixed_overhead::text AS cost,cash::text FROM ppw_promotions
+    WHERE world_id=$1 AND promotion_id='proven-broadcast'`,[world]))[0];
+   assert.deepEqual(await cost(),{tier:"GLOBAL",cost:"184802",cash:"2000000"});
+   await tx.query(`UPDATE ppw_promotions SET media_reach=35
+    WHERE world_id=$1 AND promotion_id='proven-broadcast'`,[world]);
+   await tx.query(`UPDATE ppw_promotion_market_states SET awareness=35,live_strength=33,loyalty=30
+    WHERE world_id=$1 AND promotion_id='proven-broadcast'`,[world]);
+   await settleAnnualPromotionScale(tx,world,2,52);
+   assert.deepEqual(await cost(),{tier:"NATIONAL",cost:"77001",cash:"2000000"});
+   await settleAnnualPromotionScale(tx,world,2,52);
+   assert.deepEqual(await cost(),{tier:"NATIONAL",cost:"77001",cash:"2000000"});
+   await tx.query(`UPDATE ppw_promotions SET media_reach=95
+    WHERE world_id=$1 AND promotion_id='proven-broadcast'`,[world]);
+   await tx.query(`UPDATE ppw_promotion_market_states SET awareness=96,live_strength=98,loyalty=97
+    WHERE world_id=$1 AND promotion_id='proven-broadcast'`,[world]);
+   await recordSeason(3,rows.filter(r=>r.id==="proven-broadcast").map(r=>({...r,show:r.show+"-return"})));
+   await settleAnnualPromotionScale(tx,world,3,52);
+   assert.deepEqual(await cost(),{tier:"GLOBAL",cost:"184802",cash:"2000000"});
+
   });
  }finally{
   await withWorldTransaction(db.pool,async tx=>{
    for(const name of ["ppw_ledger_events","ppw_show_economics","ppw_completed_shows","ppw_booking_drafts",
-    "ppw_promotion_market_states","ppw_promotions","ppw_markets","ppw_worlds"])
+    "ppw_promotion_market_states","ppw_promotion_survival","ppw_promotions","ppw_markets","ppw_worlds"])
     await tx.query("DELETE FROM "+name+" WHERE world_id=$1",[world]);
   }).finally(()=>db.close());
  }
