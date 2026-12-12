@@ -46,3 +46,5 @@ MPR8.3 visible wrestler memories, relationships, alternative creative proposals,
 **D · Premium proceeds** — Shared order valuation and forecasts complete. Typecheck, release build and 43 tests passed. Authentic candidate completed 13 weeks. Inspect paired evidence and finish signed screens and hosted verification in E.
 
 **E · Integrated verification** — A–E implementation and paired evidence complete. Local unit and PG, signed Chromium, typecheck and release build passed. Exact revision acceptance requires both hosted checks green on the remote tip. Check Actions for this SHA before owner review. No other writer or release.
+
+**E · Protected rematch correction** — Reproduced the mixed playtest failure at Revolution and fixed optional win conditions after protected finishes. Unchanged mixed acceptance and 49 focused tests plus typecheck passed. Fetch this tip and verify both exact-head workflows. Owner review only after both succeed.

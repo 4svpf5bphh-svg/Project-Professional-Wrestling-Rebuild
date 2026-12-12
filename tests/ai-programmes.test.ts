@@ -159,3 +159,25 @@ test("an uneasy alliance works a real tag match and records its certified chapte
  const closure=planAiProgrammeBeat({...context,week:5,programme:{...alliance,angleCount:1,matchCount:1,lastWinnerSide:"A"}});
  assert.ok(closure?.kind==="ANGLE"&&closure.angle.kind==="CELEBRATION"&&closure.payoff==="FINAL_CHAPTER");
 });
+
+test("a protected first meeting retains its decisive singles payoff on premium",()=>{
+ const programme={...rivalry,championshipId:null,angleCount:3,matchCount:1,
+  intent:{...rivalry.intent,blueprintId:"JEALOUSY"},lastFinish:"PROTECTED_FINISH"};
+ const rested=roster.map(p=>({...p,safety:80,fatigue:5}));
+ const build=(lastFinish:string|null)=>{
+  const booked=chooseAiWorldCard({...card,roster:rested,
+   programme:{format:"PPV",slotMinutes:null,targetMinutes:105,limitMinutes:null},
+   strategy:{identity:"SPECTACLE",focus:"PAY_OFF_RIVALRIES"},
+   creative:{kind:"MATCH",programme:{...programme,lastFinish},leadId:"w0",opponentId:"w1",
+    winnerId:"w1",payoff:"DECISIVE_MATCH"}});
+  assert.equal(booked.status,"READY");
+  return booked.matches.find(m=>m.programmeId==="story")!;
+ };
+ const decisive=build(programme.lastFinish);
+ assert.equal(decisive.scriptedWinner,"w1");
+ assert.equal(decisive.plannedFinish,"CLEAN_PIN");
+ assert.equal(decisive.stipulation,undefined);
+ const contest=build("CLEAN_PIN");
+ assert.equal(contest.stipulation,"TWO_OUT_OF_THREE");
+ assert.equal(contest.plannedFinish,"SECOND_FALL");
+});

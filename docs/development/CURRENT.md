@@ -1,5 +1,9 @@
 # Current PPW development state — MPR8.2
 
+## 2026-12-12 — MPR8.2 · E · Protected rematch correction
+
+Parent `59fa3b5ec24c4c26ff332e0fee1ff4bbd84c56d2`. Reproduced the mixed playtest failure at Revolution and fixed optional win conditions after protected finishes. Unchanged mixed acceptance and 49 focused tests plus typecheck passed. Fetch this tip and verify both exact-head workflows. Owner review only after both succeed. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.
+
 ## 2026-12-12 — MPR8.2 · E · Integrated verification
 
 Parent `d157ca61b0f22f8d516c54102b820451ff2c5abb`. A–E implementation and paired evidence complete. Local unit and PG, signed Chromium, typecheck and release build passed. Exact revision acceptance requires both hosted checks green on the remote tip. Check Actions for this SHA before owner review. No other writer or release. [Evidence](mpr8-2/EVIDENCE.md). Resolve this checkpoint with `git ls-remote origin refs/heads/multiplayer-readiness/mpr8-2-wrestling-authenticity`. Owner review and release remain separate.

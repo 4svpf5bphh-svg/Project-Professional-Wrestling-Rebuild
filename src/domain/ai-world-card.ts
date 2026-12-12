@@ -829,7 +829,9 @@ function buildAiCard(input:AiCardInput,schedule:StaffScheduleChoice,
    const wrestler=byId.get(p.personId)!;
    return wrestler.matchCraft>=60&&(wrestler.fatigue??0)<45&&(wrestler.safety??0)>=60;
   }));
- if(premium&&payoff&&!input.strategy?.cautious){
+ // A protected first meeting promises a decisive rematch on the original
+ // terms. Preserve its planned pin or submission even after intervening angles.
+ if(premium&&payoff&&beat?.programme.lastFinish!=="PROTECTED_FINISH"&&!input.strategy?.cautious){
   if(identity==="WORKRATE"){
    payoff.intent="TECHNICAL";payoff.stipulation="SUBMISSION";payoff.plannedFinish="SUBMISSION";
   }else if(payoff.plannedLengthMinutes>=20){
