@@ -22,8 +22,8 @@ import {originalShowSettlement,originalExpectedDemand,originalCompetitionFactor,
  originalAiTicketStrategy,originalTicketYield,ticketStrategies,type EventType,type ShowTier} from "../src/domain/legacy-show-economics.js";
 const url=process.env.PPW_NEON_TEST_URL;
 
-for(const eventType of ["REGULAR","MAJOR"] as const)test(
- "PostgreSQL: "+eventType+" gate and distribution settle atomically without charging appearance fees twice",{
+for(const [eventType,legacy] of [["REGULAR",false],["MAJOR",false],["MAJOR",true]] as const)test(
+ "PostgreSQL: "+(legacy?"frozen ":"")+eventType+" gate and distribution settle atomically without charging appearance fees twice",{
  skip:!url?"No disposable PostgreSQL":false,
 },async()=>{
  const id=randomUUID(),world="event-"+id,db=postgresPool(url!,3),
@@ -81,6 +81,7 @@ for(const eventType of ["REGULAR","MAJOR"] as const)test(
     booking_snapshot_fingerprint=repeat('a',64)
     WHERE world_id=$1 AND draft_id=$2`,
     [world,show,expectedDemand,originalTicketYield("STANDARD",100)]);
+   if(legacy)await tx.query("UPDATE ppw_booking_drafts SET current_broadcast_valuation=false WHERE world_id=$1",[world]);
    await tx.query(`UPDATE ppw_promotions SET cash=8000
      WHERE world_id=$1 AND promotion_id=$2`,[world,promoter]);
    await tx.query(`INSERT INTO ppw_ledger_events(world_id,year,week,event_type,payload)
@@ -120,7 +121,7 @@ for(const eventType of ["REGULAR","MAJOR"] as const)test(
    away:false,appearanceFees:2000});
   const modeled=projectShowAudience({tier:"LOCAL",eventType,mediaReach:65,
    ...local,wrestlingInterest:70,expectedDemand:expected,averageMatchRating:3.5});
-  const ppv=distributorNetPpvRevenue("LOCAL",modeled.ppvBuys);
+  const ppv=distributorNetPpvRevenue("LOCAL",modeled.ppvBuys,legacy);
   const sale=merchandiseSale(pure.attendance,65,[{personId:"a",overness:66.5,recognition:70,
    gimmickReception:50,momentum:50,recentFollowing:0,spotlight:.7}],"LIVE");
   assert.ok(sale.gross>sale.cost&&sale.cost>0);

@@ -49,6 +49,7 @@ export interface PlannerVenue {
  home:boolean;
 }
 export interface PlannedShow {
+ legacyBroadcastValuation?:boolean;
  programmeChapters?:{programmeId:string;name:string;matches:number;
   segments:number;finalePayoff?:string|null}[];
  draftId:string;year:number;week:number;status:string;eventType:PlannedEventType;
@@ -178,13 +179,13 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
  return withSqlClient(pool,async tx=>{
   const owned=await owner(tx,s,true),start=weekIndex(owned.year,owned.week);
   const drafts=await tx.query<{
-   draft_id:string;year:number;week:number;status:string;booking_class:"REGULAR"|"PREMIUM";show_series_id:string|null;show_name:string|null;
+   current_broadcast_valuation:boolean;draft_id:string;year:number;week:number;status:string;booking_class:"REGULAR"|"PREMIUM";show_series_id:string|null;show_name:string|null;
    event_type:PlannedEventType|null;show_day:number|null;market_id:string|null;
    venue_id:string|null;ticket_strategy:TicketStrategy|null;production_level:ProductionLevel|null;
    market_name:string|null;venue_name:string|null;
    lock_ready_fingerprint:string|null;slots:number;programme_chapters:unknown;custom_poster:CustomPpvPoster|null;
   }>(`
- SELECT d.draft_id,d.year,d.week,d.status,d.booking_class,d.show_series_id,d.show_name,d.event_type,d.show_day,
+ SELECT d.current_broadcast_valuation,d.draft_id,d.year,d.week,d.status,d.booking_class,d.show_series_id,d.show_name,d.event_type,d.show_day,
    d.market_id,d.venue_id,d.ticket_strategy,d.production_level,
    m.name AS market_name,v.name AS venue_name,d.lock_ready_fingerprint,
    CASE WHEN art.asset_id IS NOT NULL THEN jsonb_build_object('id',art.asset_id,'fit',art.fit) END AS custom_poster,
@@ -409,6 +410,7 @@ export async function readSixWeekPlanner(pool:TransactionPool,s:PlannerScope):Pr
      showName:d.show_name??scheduled.find(x=>x.seriesId===d.show_series_id)?.name??
       (d.booking_class==="PREMIUM"?"Premium event":"Weekly show"),
      draftId:d.draft_id,year:d.year,week:d.week,status:d.status,
+     ...(!d.current_broadcast_valuation?{legacyBroadcastValuation:true}:{}),
      eventType:d.event_type??(major(index,owned.major_interval)?"MAJOR":"REGULAR"),
      day:d.show_day,marketId:d.market_id,venueId:d.venue_id,
      marketName:d.market_name,venueName:d.venue_name,

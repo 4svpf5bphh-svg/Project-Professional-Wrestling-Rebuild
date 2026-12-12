@@ -552,6 +552,7 @@ export async function readShowCardEditor(pool:TransactionPool,id:CardEditorIdent
    }),
    bookingFinancials:show.booking_financials??null,
    ...(show.event_finance?{eventFinance:{...show.event_finance,
+    ...(!show.current_broadcast_valuation?{legacyBroadcastValuation:true}:{}),
     producer:producer?.role==="PRODUCTION"?{role:producer.role,craft:producer.craft}:null}}:{}),
    otherShowWorkloads,
    selectedPeople:selectedPeople.map(p=>({

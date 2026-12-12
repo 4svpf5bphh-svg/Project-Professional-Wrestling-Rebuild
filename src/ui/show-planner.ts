@@ -613,7 +613,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
      const target=showProgramme({bookingClass:"REGULAR",tier:data.eventFinance.tier,
       seriesName:selected?.name,offerCode:contract.offerCode}).targetMinutes;
      form.append(node("p","Aim for "+target+" min of matches and angles. Below "+Math.ceil(target*.82)+
-      " min on air, expect fewer viewers and no network bonus. Three straight misses trigger a warning.","ppw-planner-calendar-label"));
+      " min on air, expect "+(planned?.legacyBroadcastValuation?"":"fewer viewers and ")+"no network bonus. Three straight misses trigger a warning.","ppw-planner-calendar-label"));
     }
     if(port.openDeals)form.append(button("Request another broadcast day",()=>
      port.openDeals?.({year:editing!.year,week:editing!.week,
@@ -681,7 +681,7 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
     const target=(editing!.year-1)*52+editing!.week-1;
     const recentPremiumEvents=(economics.recentPremiumWeeks??[]).filter(week=>week>=target-6&&week<target).length;
     const quote=(venue:PlannerVenue,ticketStrategy:typeof strategy)=>previewEventFinances({
-     ...economics,recentPremiumEvents,capacity:venue.capacity,weeklyHireCost:venue.weeklyHireCost,
+     ...economics,recentPremiumEvents,legacyBroadcastValuation:planned?.legacyBroadcastValuation,capacity:venue.capacity,weeklyHireCost:venue.weeklyHireCost,
      away:!venue.home,marketId:venue.marketId,eventType:premium?"MAJOR":"REGULAR",
      ticketStrategy,productionLevel,premium,market:venue,local:venue,
      localShowPressure:localShowPressure(economics.recentLocalShows??[],venue.marketId,target),
@@ -696,7 +696,8 @@ export function mountPlanner(root:HTMLElement,port:PlannerPort,onBack?:()=>void,
      const figures=node("dl","","ppw-planner-finance-figures");
      for(const [label,value] of [
       ["Estimated gate",formatMoney(current.gate)],
-      ...(premium?[["Estimated PPV distribution",formatMoney(current.ppv)]]:[]),
+      ...(premium?[["Estimated PPV buys",tickets(current.buys??0)],
+       ["Estimated PPV distribution",formatMoney(current.ppv)],["Estimated net before talent",formatMoney(current.net)]]:[]),
       ["Hire, production and base travel",formatMoney(current.costs)],
       ["Of which production",formatMoney(current.production)],
       ["Tickets to break even",tickets(current.breakEven)],

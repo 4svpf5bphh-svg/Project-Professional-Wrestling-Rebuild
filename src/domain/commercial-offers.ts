@@ -2,7 +2,7 @@
  * One live broadcaster and sponsor at a time. AI and players use this catalogue.
  */
 import type {ShowTier} from "./legacy-show-economics.js";
-import {PPV_TIER_BASE_BUYS,projectShowAudience} from "./show-audience.js";
+import {PPV_TIER_BASE_BUYS,premiumMarketShare,projectShowAudience} from "./show-audience.js";
 import type {BroadcasterMandate} from "./broadcaster-mandates.js";
 export type CommercialKind="BROADCAST"|"SPONSOR";
 export type CommercialOffer={
@@ -80,11 +80,11 @@ const term=(base:number,percent:number)=>Math.round(base*(1+percent));
  * existing contract, ticket income, PPV buys or TV household ratings.
  */
 export function certifiedPremiumSponsorLift(e:CommercialEvidence):number{
- const reference=PPV_TIER_BASE_BUYS[e.tier as keyof typeof PPV_TIER_BASE_BUYS];
+ const tier=e.tier as keyof typeof PPV_TIER_BASE_BUYS;
  const count=e.recentPremiumShows??0,buys=e.averagePpvBuys;
- if(!reference||!Number.isSafeInteger(count)||count<1||
+ if(!Object.hasOwn(PPV_TIER_BASE_BUYS,tier)||!Number.isSafeInteger(count)||count<1||
   typeof buys!=="number"||!Number.isFinite(buys)||buys<=0)return 0;
- return Math.max(0,Math.min(.12,(buys/reference-.55)*.14));
+ return Math.max(0,Math.min(.12,(premiumMarketShare(tier,buys)-.55)*.14));
 }
 /** Small promotions earn fractional household audiences: network expectations
  * must be reachable on sensible regional reach, while national and global\n * prestige requirements remain demanding and unchanged.

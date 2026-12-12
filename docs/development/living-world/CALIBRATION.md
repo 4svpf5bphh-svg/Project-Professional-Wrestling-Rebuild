@@ -1018,3 +1018,7 @@ Reused four recent show receipts and the agreement already loaded for scoring. N
 ## MPR8.2 · C · Contract delivery
 
 Keep paid sales, signed guarantees and existing review policy. A 13/67 episode loses 65% of pre-competition audience. Paired Local lost $23,768 in bonuses over 13 episodes. [Measurements](../mpr8-2/EVIDENCE.md)
+
+## MPR8.2 · D · Premium proceeds
+
+Reference orders contribute one quarter of standard tier production upgrade on new PPVs. Local 690 buys $430 → $2,382. Signed contracts, demand and previous drafts retain terms. [Measurements](../mpr8-2/EVIDENCE.md)

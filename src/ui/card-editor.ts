@@ -1586,7 +1586,7 @@ export function mountCardEditor(root:HTMLElement,port:CardEditorPort){
      for(const [label,value] of [["Expected attendance",count(quote.attendance)],
       ["Venue occupancy",occupancy+"%"],["Tickets to break even",count(quote.breakEven)],
       ["Ticket revenue",dollars(quote.gate)],
-      ...((eventContext.premium??eventContext.eventType==="MAJOR")?[["Estimated PPV distribution",dollars(quote.ppv)]]:[]),
+      ...((eventContext.premium??eventContext.eventType==="MAJOR")?[["Estimated PPV buys",(quote.buys??0).toLocaleString("en-GB")],["Estimated PPV distribution",dollars(quote.ppv)]]:[]),
       ...(quote.merchandise?[["Estimated merchandise sales",dollars(quote.merchandise.gross)]]:[]),
       ["Event costs",dollars(quote.costs)]]){
       const tile=el("div","");tile.append(el("dt","",label),el("dd","",value));figures.append(tile);

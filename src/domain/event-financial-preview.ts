@@ -14,6 +14,7 @@ export interface EventFinanceContext extends Omit<TicketContext,"people"|"day"|"
  commercialSupport?:number;
  recentPremiumEvents?:number;
  legacyProductionBudget?:boolean;
+ legacyBroadcastValuation?:boolean;
 }
 
 /** Larger rooms need more staging, load-in and production crew, even
@@ -77,7 +78,7 @@ export function previewEventFinances(context:EventFinanceContext,options:{
   premiumBooking:options.premiumBooking??{headliners:Math.max(25,...options.people.map(p=>p.recognition*.53+p.popularity*.47)),
    programmeHeat:0,titlePrestige:context.titlePrestige??0,recentEvents:context.recentPremiumEvents??0}
  }).ppvBuys:null;
- const ppv=distributorNetPpvRevenue(tier,buys);
+ const ppv=distributorNetPpvRevenue(tier,buys,context.legacyBroadcastValuation);
  const merchandise=options.merchandisePerformers===undefined?null:
   merchandiseSale(attendance,context.mediaReach,options.merchandisePerformers,"LIVE");
  const netMerchandise=merchandise?merchandise.gross-merchandise.cost:0;
@@ -86,5 +87,5 @@ export function previewEventFinances(context:EventFinanceContext,options:{
  const breakEven=Math.max(0,Math.ceil((costs-ppv-.5)/yieldPerAttendee));
  return {demand,attendance,gate,production,travel,costs:costs+(merchandise?.cost??0),breakEven,
   net:gate+ppv-costs+netMerchandise,selloutNet:Math.round(capacity*ticketYield)+ppv-costs+
-   (selling?selling.gross-selling.cost:0),ticketYield,ppv,...(merchandise?{merchandise}:{})};
+   (selling?selling.gross-selling.cost:0),ticketYield,ppv,buys,...(merchandise?{merchandise}:{})};
 }

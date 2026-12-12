@@ -3,7 +3,7 @@
  * are separate. Premium distribution is currently modeled as PPV. No money
  * or wrestler/popularity effects occur here.
  */
-import type {EventType,ShowTier} from "./legacy-show-economics.js";
+import {originalProductionCost,type EventType,type ShowTier} from "./legacy-show-economics.js";
 export interface ShowAudienceInput{
  tier:ShowTier;eventType:EventType;mediaReach:number;awareness:number;
  liveStrength:number;loyalty:number;wrestlingInterest:number;
@@ -55,6 +55,11 @@ export function tvAudienceContext(rating:number,viewers:number):string{
 export const PPV_TIER_BASE_BUYS:Readonly<Record<ShowTier,number>>={
  GLOBAL:740000,NATIONAL:210000,RISING:48000,INDEPENDENT:9000,LOCAL:900
 };
+/** Sponsor reach and distributor settlement share the same tier-relative
+ * paid audience. Sponsors value buyers, independently of distributor costs. */
+export function premiumMarketShare(tier:ShowTier,buys:number){
+ return buys/PPV_TIER_BASE_BUYS[tier];
+}
 export function projectShowAudience(x:ShowAudienceInput):ShowAudienceReceipt{
  const stats=[x.mediaReach,x.awareness,x.liveStrength,x.loyalty,x.wrestlingInterest];
  if(!stats.every(v=>Number.isFinite(v)&&v>=0&&v<=100)||
@@ -90,10 +95,15 @@ export function projectShowAudience(x:ShowAudienceInput):ShowAudienceReceipt{
 /** The model sells a PPV alongside the separate local ticket gate. The
  * distributor pays a sliding net rate as larger bundles clear at lower rates.
  * Marginal payout remains positive and does not depend on event spending. */
-export function distributorNetPpvRevenue(tier:ShowTier,buys:number|null):number{
+export function distributorNetPpvRevenue(tier:ShowTier,buys:number|null,legacy=false):number{
  if(buys===null)return 0;
  if(!Number.isSafeInteger(buys)||buys<0||!Object.hasOwn(PPV_TIER_BASE_BUYS,tier))
   throw new Error("Invalid pay-per-view settlement");
  const netPerBuy={GLOBAL:1.4,NATIONAL:1.35,RISING:1.3,INDEPENDENT:1.2,LOCAL:1.1}[tier];
- return Math.round(buys*netPerBuy/(1+buys/PPV_TIER_BASE_BUYS[tier]));
+ const share=premiumMarketShare(tier,buys);
+ // A distributor contributes towards premium production as orders clear.
+ // At normal sales this covers a quarter of the tier's standard upgrade.
+ // Never reimburse actual spending or pay an advance for an empty show.
+ const upgrade=originalProductionCost(tier,"MAJOR")-originalProductionCost(tier,"REGULAR");
+ return Math.round((buys*netPerBuy+(legacy?0:upgrade*.5*share))/(1+share));
 }
