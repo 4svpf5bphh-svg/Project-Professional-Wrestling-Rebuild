@@ -1,5 +1,8 @@
+import {appearancesFromSlots,readCardParticipants} from "../domain/card-participants.js";
+import {evaluateStaffCoverage} from "../domain/staff-coverage.js";
+import {worldStaff} from "../domain/world-staff.js";
 import {preferredAiTouringVenues} from "../domain/ai-touring.js";
-import {type EventType,type LocalAudience,type LocalShowVisit,type ShowMarket}
+import {type LocalAudience,type LocalShowVisit,type ShowMarket}
  from "../domain/legacy-show-economics.js";
 import {localShowHistorySql} from "./local-show-history-sql.js";
 import {showProgramme} from "../domain/show-delivery.js";
@@ -43,7 +46,8 @@ type Delegated={
   ai_risk_tolerance:number|null;ai_match_quality_preference:number|null;ai_star_preference:number|null;
   fixed_overhead:number;weekly_net:number|null;recent_travel:number;recent_road_loss:number;
   markets:Record<string,LocalAudience & ShowMarket>|null;
-  recent_visits:LocalShowVisit[]|null;
+  recent_visits:LocalShowVisit[]|null;losing_markets:string[];
+  staff_grace_until_week_index:number|null;producer:string|null;production_ended:number|null;
   incident:AiCardInput["incident"];
 };
 type SignedCandidate={
@@ -129,8 +133,14 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            p.financial_distress,p.media_reach,p.home_market_id,p.ai_financial_caution AS financial_caution,
            p.ai_risk_tolerance,p.ai_match_quality_preference,p.ai_star_preference,
            coalesce(p.weekly_fixed_overhead,0)::float8 AS fixed_overhead,p.last_weekly_net::float8 AS weekly_net,
-           coalesce(recent.travel,0)::float8 AS recent_travel,coalesce(recent.road_loss,0)::float8 AS recent_road_loss,
-           standing.prestige,standing.fan_reputation,
+           recent.losing_markets,coalesce(recent.travel,0)::float8 AS recent_travel,coalesce(recent.road_loss,0)::float8 AS recent_road_loss,
+           standing.prestige,standing.fan_reputation,p.staff_grace_until_week_index,
+           (SELECT staff_id FROM ppw_staff_employments emp WHERE emp.world_id=p.world_id
+             AND emp.promotion_id=p.promotion_id AND emp.role='PRODUCTION' AND emp.status='ACTIVE'
+             AND ($2-1)*52+$3-1 BETWEEN emp.start_week_index AND emp.expires_week_index LIMIT 1) AS producer,
+           (SELECT max(ended_week_index) FROM ppw_staff_employments emp WHERE emp.world_id=p.world_id
+             AND emp.promotion_id=p.promotion_id AND emp.role='PRODUCTION' AND emp.status='ENDED'
+             AND ended_week_index BETWEEN ($2-1)*52+$3-4 AND ($2-1)*52+$3-1) AS production_ended,
            ARRAY(SELECT DISTINCT slot.slot FROM public_tv_slots slot
             WHERE slot.promotion_id<>p.promotion_id) AS public_tv_pressure_slots,
            (SELECT jsonb_build_object('kind',i.kind,'personId',i.person_id,'partnerId',i.partner_id)
@@ -211,6 +221,8 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
            (array_agg(event.margin ORDER BY event.year DESC,event.week DESC,event.show_id DESC))[1] AS latest_margin,
            avg(event.margin) FILTER(WHERE event.market_id=p.home_market_id) AS home_margin,
            avg(event.margin) AS average_margin,
+           ARRAY(SELECT market_id FROM receipts WHERE market_id<>p.home_market_id
+             AND booking_class='REGULAR' GROUP BY market_id HAVING sum(net_result)<0 ORDER BY market_id) AS losing_markets,
            (SELECT sum(travel_cost) FROM receipts WHERE (year-1)*52+week-1>=($2-1)*52+$3-7) AS travel,
            (SELECT sum(greatest(0,-net_result)) FROM receipts WHERE market_id<>p.home_market_id
              AND (year-1)*52+week-1>=($2-1)*52+$3-7) AS road_loss
@@ -333,18 +345,10 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
         [input.worldId,worlds[0]!.show_economics_enabled],
       );
       if(venueRows.length>256)throw new Error("Venue catalogue limit exceeded");
-      const preferredVenues=(company:Delegated,roster:AiRosterCandidate[],eventType:EventType,premium=false)=>{
-       if(!company.markets||company.media_reach===null||company.financial_caution===null)return undefined;
-       return preferredAiTouringVenues({
-        id:company.promotion_id,tier:company.tier,home:company.home_market_id,reach:company.media_reach,
-        markets:company.markets,caution:company.financial_caution,ambition:company.ai_risk_tolerance??50,
-        cash:company.cash,overhead:company.fixed_overhead,support:company.commercial_support,
-        healthy:company.financial_distress==="HEALTHY",recentTravel:company.recent_travel,
-        recentRoadLoss:company.recent_road_loss,weeklyNet:company.weekly_net,
-        homeUnderPressure:company.home_under_pressure,
-       },venueRows,company.recent_visits??[],[...new Map(roster.map(person=>[person.personId,person])).values()],
-       eventType,premium,weekIndex);
-      };
+      // Reserve an available day first. Keep a home fallback on that day,
+      // then compare free rooms with the actual cast before reserving it.
+      const homeVenues=(company:Delegated)=>company.markets?
+       venueRows.filter(v=>v.market_id===company.home_market_id).map(v=>v.venue_id):undefined;
       const before=await inspectWeekConflicts(tx,input.worldId);
       const existing=new Map<string,ExistingShowBooking>();
       for(const claim of before.arbitrationClaims){
@@ -399,13 +403,44 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
        promotion_id:string;series_id:string;name:string;role:"FLAGSHIP"|
         "SECONDARY"|"DEVELOPMENTAL"|"SPECIAL"|"PREMIUM";
        event_type:"REGULAR"|"MAJOR";cadence_weeks:number;anchor_week:number;
-       importance:number;active:boolean}>(`
+       importance:number;active:boolean;earned_prestige:number}>(`
         SELECT promotion_id,series_id,name,role,event_type,
-         cadence_weeks,anchor_week,importance,active FROM ppw_show_series
+         cadence_weeks,anchor_week,importance,active,earned_prestige FROM ppw_show_series
         WHERE world_id=$1 AND promotion_id=ANY($2::text[]) AND active
         ORDER BY promotion_id,series_id LIMIT 2049`,
        [input.worldId,aiCompanyIds]):[];
       if(configuredSeries.length>2048)throw new Error("AI calendar series batch exceeded");
+      const productionStaff=all.some(c=>c.producer)?worldStaff(worlds[0]!.seed):[];
+      const byContract=new Map(candidates.map(c=>[c.contract_id,c]));
+      const routeGeneratedCard=(company:Delegated,show:Generated)=>{
+       if(!company.markets||company.media_reach===null||company.financial_caution===null)return;
+       const slots=[...show.matches??[],show.angle?.payload,show.secondaryAngle?.payload,
+        show.supportPromo,...show.programming??[]].filter(Boolean);
+       const live=new Set(appearancesFromSlots(slots).map(p=>p.personId));
+       const cast=[...new Map(slots.flatMap(readCardParticipants).map(p=>[p.personId,p])).values()].map(p=>{
+        const person=byContract.get(p.contractId)!;
+        return {recognition:person.recognition!,popularity:person.popularity!,presentation:person.presentation!,
+         appearanceFee:live.has(p.personId)?person.appearance_fee:0};
+       });
+       const occupied=new Set(booked.filter(b=>b.day===show.day).map(b=>b.venueId));
+       const titles=[...context?.championships.get(show.promotionId)??[],...context?.tagChampionships.get(show.promotionId)??[]];
+       const producer=productionStaff.find(p=>p.staffId===company.producer)??null;
+       const coverage=producer?null:evaluateStaffCoverage({tier:company.tier,weekIndex,activeRoles:[],
+        staffGraceUntilWeekIndex:company.staff_grace_until_week_index,recentVacancies:company.production_ended===null?
+         []:[{role:"PRODUCTION",endedWeekIndex:company.production_ended}]});
+       const choice=preferredAiTouringVenues({
+        id:company.promotion_id,tier:company.tier,home:company.home_market_id,reach:company.media_reach,
+        markets:company.markets,caution:company.financial_caution,ambition:company.ai_risk_tolerance??50,
+        cash:company.cash,overhead:company.fixed_overhead,support:company.commercial_support,
+        healthy:company.financial_distress==="HEALTHY",recentTravel:company.recent_travel,
+        recentRoadLoss:company.recent_road_loss,weeklyNet:company.weekly_net,homeUnderPressure:company.home_under_pressure,
+        losingMarkets:company.losing_markets,participants:live.size,producer,productionSurchargeRate:coverage?.productionSurchargeRate,
+        titlePrestige:Math.max(0,...titles.filter(t=>show.matches?.some(m=>m.championshipId===t.championshipId)).map(t=>t.heat)),
+        eventPrestige:configuredSeries.find(s=>s.promotion_id===show.promotionId&&s.series_id===show.seriesId)?.earned_prestige,
+       },venueRows.filter(v=>!occupied.has(v.venue_id)),company.recent_visits??[],cast,show.eventType,
+       show.bookingClass==="PREMIUM",weekIndex);
+       if(choice?.length)show.venueId=choice[0]!;
+      };
       const identitiesByPromotion=new Map<string,ReturnType<typeof defaults>>();
       for(const row of configuredSeries){
        const list=identitiesByPromotion.get(row.promotion_id)??[];
@@ -694,7 +729,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
              worldId:input.worldId,worldSeed:String(worlds[0]!.seed),year,week,
              promotionId,showId,roster,
              activeVenues:venueRows.map(x=>x.venue_id),bookedShows:booked,
-             eventType,appearanceRoom:d.appearance_room??undefined,preferredVenueIds:preferredVenues(d,roster,eventType),riskTolerance:profile.ai_risk_tolerance!,
+             eventType,appearanceRoom:d.appearance_room??undefined,preferredVenueIds:homeVenues(d),riskTolerance:profile.ai_risk_tolerance!,
              matchQualityPreference:Math.min(100,profile.ai_match_quality_preference!+(counterProgram?6:0)),
              starPreference:Math.min(100,profile.ai_star_preference!+(counterProgram?8:0)),
              strategy:strategyFor(promotionId),creative,
@@ -736,16 +771,18 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
           const second=secondaryAngle(promotionId,eligible,{...card,matches},programme,false,
            premiumFinale?.payoff?premiumFinale.programme.programmeId:undefined);
           const programming=programmeAiCard({programme,matches,primary,secondary:second?.payload,roster:eligible});
-          generated.push({promotionId,showId,day:card.schedule.day,
+          const show:Generated={promotionId,showId,day:card.schedule.day,
             venueId:card.schedule.venueId,participants:main.participants,
             scriptedWinner:main.scriptedWinner,bookingDivision:main.bookingDivision,
             origin:"AI",matches,angle:card.angle,secondaryAngle:second,supportPromo,programming,
             managedPromo,bookingClass:"REGULAR",
-            eventType,importance,seriesId:tv?.seriesId??null,showName:tv?.name??null});
+            eventType,importance,seriesId:tv?.seriesId??null,showName:tv?.name??null};
+          routeGeneratedCard(d,show);
+          generated.push(show);
           const performers=registerCreative(promotionId,card);
           performers.push(...managedPromo?.scene.participants??[]);
           reserveDates(performers);
-          booked.push({showId,day:card.schedule.day,venueId:card.schedule.venueId,
+          booked.push({showId,day:card.schedule.day,venueId:show.venueId,
             personIds:performers.map(p=>p.personId)});
         }else{
           const choice=chooseEmergencyStaffCard({
@@ -828,7 +865,7 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
             ...generated.filter(g=>g.promotionId===promotionId).map(g=>g.day)])],
           activeVenues:venueRows.map(x=>x.venue_id),eventType:"MAJOR",
           appearanceRoom:delegations.get(promotionId)!.appearance_room??undefined,
-          preferredVenueIds:preferredVenues(company,roster,"MAJOR",true),
+          preferredVenueIds:homeVenues(company),
           riskTolerance:profile.ai_risk_tolerance,
           matchQualityPreference:profile.ai_match_quality_preference,
           starPreference:profile.ai_star_preference,
@@ -852,17 +889,19 @@ export async function generateWeekStaffFallbackCards(pool:TransactionPool,input:
         }
         const main=card.matches[card.matches.length-1]!;
         const second=secondaryAngle(promotionId,roster,card,programme,true);
-        generated.push({promotionId,showId,day:card.schedule.day,
+        const show:Generated={promotionId,showId,day:card.schedule.day,
           venueId:card.schedule.venueId,participants:main.participants,
           scriptedWinner:main.scriptedWinner,bookingDivision:main.bookingDivision,
           origin:"AI",matches:card.matches,angle:card.angle,secondaryAngle:second,bookingClass:"PREMIUM",
           supportPromo:card.incidentPromo,programming:programmeAiCard({programme,matches:card.matches,
            primary:card.angle?.payload??card.incidentPromo,secondary:second?.payload,roster}),
           eventType:"MAJOR",importance:ppv.importance,
-          seriesId:ppv.seriesId,showName:ppv.name});
+          seriesId:ppv.seriesId,showName:ppv.name};
+        routeGeneratedCard(company,show);
+        generated.push(show);
         const performers=registerCreative(promotionId,card);
         reserveDates(performers);
-        booked.push({showId,day:card.schedule.day,venueId:card.schedule.venueId,
+        booked.push({showId,day:card.schedule.day,venueId:show.venueId,
           personIds:performers.map(p=>p.personId)});
       }
       const scope={worldId:input.worldId,year,week,weekIndex};

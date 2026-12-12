@@ -17,7 +17,7 @@ import {captureFoundationsInputs,captureFoundationsSeason} from "./fixtures/livi
 import {captureRatingsInjurySeason} from "./fixtures/ratings-injury-season-evidence.js";
 import {captureMpr1Season} from "./fixtures/mpr1-season-evidence.js";
 import {captureMpr6BookingEvidence} from "./fixtures/mpr6-booking-evidence.js";
-import {captureMpr8Year} from "./fixtures/mpr8-annual-evidence.js";
+import {captureMpr8Year,captureIndustryReceipts} from "./fixtures/mpr8-annual-evidence.js";
 import {captureMpr7Quarter} from "./fixtures/mpr7-commercial-evidence.js";
 import {applyRecklessManagement} from "./fixtures/mpr8-management-policy.js";
 import {commercialOffers} from "../src/domain/commercial-offers.js";
@@ -376,6 +376,7 @@ test("eight AI promotions sustain a genuine three-year certified World Lock and 
     await captureRatingsInjurySeason(db.pool,world)));
   }
   if(mpr7){
+   if(profileQueries)console.log("MPR8 industry",JSON.stringify(await captureIndustryReceipts(db.pool,world,weeks)));
    console.log("MPR8 weekly accounts",JSON.stringify({seed,policy:policy??"adaptive",weeklyEconomics,management}));
    if(policy==="reckless")assert.ok(management.some(action=>action.road)&&management.length>=26);
    assert.equal(blockedFetch.mock.callCount(),0,"No provider requests during commercial replay");

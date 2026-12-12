@@ -8,6 +8,7 @@ import {snapshotPreparedShowDemands} from "./prepared-show-demand.js";
 import {preparedDraftFingerprint} from "../domain/prepared-show.js";
 import {originalAiTicketStrategy,type EventType,type TicketStrategy,type ShowTier}
  from "../domain/legacy-show-economics.js";
+import {commercialLevels,commercialReturn} from "../domain/ai-touring.js";
 import {eventProductionBudget} from "../domain/event-financial-preview.js";
 import {staffAlumnusSql,worldStaffWithAlumni} from "../domain/alumni-staff-catalog.js";
 import {demandWithProduction,effectiveProductionCost,type ProductionLevel} from "../domain/staff-production.js";
@@ -176,7 +177,6 @@ export async function prepareGeneratedWorldShowCommerce(
       activeRoles:[],
       recentVacancies:d.production_recent_ended_week===null?[]:[{role:"PRODUCTION",endedWeekIndex:d.production_recent_ended_week}],
      });
-     const caution=.2+financialCaution/200;
      const premium=d.booking_class==="PREMIUM";
      const contribution=(venue:NonNullable<typeof booked>,level:ProductionLevel,
       quote:Pick<typeof snapshot,"expectedDemand"|"ticketYield">)=>{
@@ -184,17 +184,14 @@ export async function prepareGeneratedWorldShowCommerce(
       const gate=(draw:number)=>Math.round(Math.min(venue.capacity,draw)*quote.ticketYield);
       const productionBudget=eventProductionBudget(d.tier,eventType,venue.cost,gate(demand),d.commercial_support,level,venue.capacity);
       const production=effectiveProductionCost(productionBudget,employee,prodCoverage?.productionSurchargeRate??0).cost;
-      const typicalGate=gate(demand*.94);
-      const downside=gate(demand*.76)-venue.cost-production;
-      const typical=typicalGate-venue.cost-production;
-      return {downside,typicalGate,production,value:typical*(1-caution)+downside*caution};
+      return {production,...commercialReturn(venue.capacity,demand,quote.ticketYield,venue.cost+production,financialCaution)};
      };
      const defaultLevel=d.production_level??"STANDARD";
      const current=contribution(booked,defaultLevel,snapshot);
      const reserveAllowance=Math.min(Math.max(0,d.cash)*.025,
       Math.max(2500,current.typicalGate*.12,booked.cost*.5));
      const levels:readonly ProductionLevel[]=d.production_level!==null?[d.production_level]:
-      premium?["STANDARD","LEAN","PREMIUM"]:["STANDARD","LEAN"];
+      commercialLevels(premium);
      const quotes=snapshot.ticketQuotes??[snapshot];
      let best=current.value;
      let bestQuote=snapshot;

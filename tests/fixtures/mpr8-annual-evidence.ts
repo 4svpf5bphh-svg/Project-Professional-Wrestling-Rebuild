@@ -90,3 +90,29 @@ export async function captureMpr8Year(pool:TransactionPool,worldId:string,year:n
   return {year,promotions,storage};
  });
 }
+
+// One post-publication read outside measured locks. Keep the final receipt even
+// when a tender crossed an annual boundary or has not reached its deadline.
+export async function captureIndustryReceipts(pool:TransactionPool,worldId:string,weeks:number){
+ return withSqlClient(pool,async tx=>{
+  const offers=await tx.query(`
+   SELECT o.offer_id,o.person_id,o.submitted_week_index,o.promotion_id,o.status,o.rejection_reason,
+    o.terms,o.source_contract_id IS NOT NULL AS incumbent,o.final_week_index,o.final_terms_revised,
+    o.ai_bundle_id,EXISTS(SELECT FROM ppw_contract_offers other WHERE other.world_id=o.world_id
+     AND other.person_id=o.person_id AND other.promotion_id<>o.promotion_id AND other.status='ACCEPTED'
+     AND coalesce(other.final_week_index,other.submitted_week_index)=coalesce(o.final_week_index,o.submitted_week_index)
+    ) AS concurrent_award
+   FROM ppw_contract_offers o WHERE o.world_id=$1 AND o.ai_bid AND o.submitted_week_index<$2
+   ORDER BY o.submitted_week_index,o.promotion_id,o.offer_id`,[worldId,weeks]);
+  const road=await tx.query(`
+   SELECT e.promotion_id,e.year,e.week,d.market_id,v.capacity,d.ticket_strategy,
+    coalesce(d.production_level,'STANDARD') AS production,e.attendance,e.expected_demand,
+    e.gate_revenue::float8 AS gate,e.net_result::float8 AS net,e.travel_cost::float8 AS travel
+   FROM ppw_show_economics e JOIN ppw_booking_drafts d ON (d.world_id,d.draft_id)=(e.world_id,e.show_id)
+   JOIN ppw_promotions p ON (p.world_id,p.promotion_id)=(e.world_id,e.promotion_id)
+   JOIN ppw_venues v ON (v.world_id,v.venue_id)=(d.world_id,d.venue_id)
+   WHERE e.world_id=$1 AND d.booking_class='REGULAR' AND d.market_id<>p.home_market_id
+   ORDER BY e.year,e.week,e.promotion_id`,[worldId]);
+  return {offers,road};
+ });
+}

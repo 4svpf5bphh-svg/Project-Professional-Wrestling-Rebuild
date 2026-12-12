@@ -413,3 +413,61 @@ test("AI signs outside free agents on event-supported budgets, skips far-off inc
   }).finally(()=>db.close());
  }
 });
+
+test("a constrained independent can buy supporting dates and reserves simultaneous final revisions together",{
+ skip:!url?"No disposable PostgreSQL":false,
+},async()=>{
+ const {queueAiMarketBids}=await import("../src/db/ai-market-bids.js");
+ const world="market-reserves-"+randomUUID(),db=postgresPool(url!,2);
+ try{
+  await withWorldTransaction(db.pool,async tx=>{
+   await createWorld(tx,{id:world,name:"Supporting rotation",seed:731,rulesetVersion:"test"});
+   await addPromotion(tx,world,{id:"club",name:"Independent",tier:"INDEPENDENT"});
+   await tx.query(`UPDATE ppw_promotions SET management_mode='AI',financial_distress='HEALTHY',
+    cash=11000,media_reach=30,last_weekly_net=3000,weekly_fixed_overhead=1000,
+    weekly_media_income=6000,weekly_sponsor_income=0,event_cadence_weeks=2,
+    ai_risk_tolerance=40,ai_match_quality_preference=80,ai_star_preference=40 WHERE world_id=$1`,[world]);
+   await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,status,career_stage,booking_division,
+    recognition,popularity,in_ring_quality,match_craft,presentation,stamina,fatigue,morale,contract_priorities)
+    VALUES ($1,'support','Reliable hand','ACTIVE','PRIME','MEN',20,20,55,60,50,80,0,75,
+     '{"money":10,"role":5,"prestige":5,"schedule":65,"loyalty":10,"exposure":5}')`,[world]);
+   assert.equal(await queueAiMarketBids(tx,world,3,"731"),0,"cash reserve blocks any offer");
+   await tx.query("UPDATE ppw_promotions SET cash=80000 WHERE world_id=$1",[world]);
+   assert.equal(await queueAiMarketBids(tx,world,3,"731"),1);
+   const [offer]=await tx.query<{terms:OfferTerms}>("SELECT terms FROM ppw_contract_offers WHERE world_id=$1",[world]);
+   assert.equal(offer!.terms.roleExpectation,"ENHANCEMENT_TALENT");
+   assert.equal(offer!.terms.family,"LIMITED_NON_EXCLUSIVE");
+   assert.ok(offer!.terms.dateEntitlement<=7);
+   assert.ok(offer!.terms.weeklyGuarantee+offer!.terms.appearanceFee*offer!.terms.dateEntitlement/26<=1200);
+   await tx.query("UPDATE ppw_worlds SET week=5,phase='RESOLVING' WHERE world_id=$1",[world]);
+  });
+  const settled=await settlePendingWorldContracts(db.pool,{worldId:world,year:1,week:5,resolutionId:"rotation"});
+  assert.equal(settled.accepted,1);
+  await withWorldTransaction(db.pool,async tx=>{
+   const signed=()=>tx.query("SELECT * FROM ppw_contracts WHERE world_id=$1",[world]);
+   const before=await signed();
+   await tx.query(`UPDATE ppw_promotions SET weekly_media_income=9700 WHERE world_id=$1`,[world]);
+   const terms:OfferTerms={family:"EXCLUSIVE",roleExpectation:"UPPER_CARD",creativeControl:"NONE",
+    startWeekIndex:40,termWeeks:26,dateEntitlement:26,weeklyGuarantee:1000,appearanceFee:0,signingBonus:0};
+   for(const id of ["b","a"]){
+    await tx.query(`INSERT INTO ppw_people(world_id,person_id,name,status) VALUES ($1,$2,$2,'ACTIVE')`,[world,id]);
+    await tx.query(`INSERT INTO ppw_contract_offers(world_id,offer_id,person_id,promotion_id,submitted_week_index,
+     terms,ai_bid,final_week_index) VALUES($1,$2,$2,'club',34,$3::jsonb,true,35)`,[world,id,JSON.stringify(terms)]);
+   }
+   // $2,088 room covers one $80 improvement, never two. Re-entering the
+   // planner must account for the first revision and preserve signed rates.
+   for(let i=0;i<2;i++){
+    await queueAiMarketBids(tx,world,34,"731");
+    const pending=await tx.query(`SELECT offer_id,terms->>'weeklyGuarantee' AS wage FROM ppw_contract_offers
+     WHERE world_id=$1 AND status='PENDING' ORDER BY offer_id`,[world]);
+    assert.deepEqual(pending,[{offer_id:"a",wage:"1080"},{offer_id:"b",wage:"1000"}]);
+    assert.deepEqual(await signed(),before);
+   }
+  });
+ }finally{
+  await withWorldTransaction(db.pool,async tx=>{
+   for(const table of ["ppw_ledger_events","ppw_command_receipts","ppw_contract_offers","ppw_contracts",
+    "ppw_people","ppw_promotions","ppw_worlds"])await tx.query("DELETE FROM "+table+" WHERE world_id=$1",[world]);
+  }).finally(()=>db.close());
+ }
+});

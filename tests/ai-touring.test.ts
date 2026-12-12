@@ -34,3 +34,27 @@ test("a regular road date must fit protected cash, recent road spend and the hom
  const expensiveRoad={...venues[1],hire_cost:9_500};
  assert.deepEqual(preferredAiTouringVenues(company,[venues[0],expensiveRoad],[],cast,"REGULAR",false,3),["local"]);
 });
+
+test("the actual draw earns the room upgrade, with hire, crew and cast downside protected",()=>{
+ const catalogue=[venues[0]!,{...venues[1]!,venue_id:"club",hire_cost:3500,capacity:1100},
+  {...venues[1]!,venue_id:"hall",hire_cost:12000,capacity:3400},
+  {...venues[1]!,venue_id:"arena",hire_cost:46000,capacity:11000}];
+ const route=(following:number,rooms=catalogue,people=cast)=>preferredAiTouringVenues({
+  ...company,cash:1450000,markets:{home,away:{...home,awareness:following,liveStrength:following,loyalty:following}},
+ },rooms,[],people,"REGULAR",false,3);
+ assert.deepEqual(route(30),["club"]);
+ assert.deepEqual(route(80),["hall"]);
+ assert.deepEqual(route(80,[...catalogue].reverse()),["hall"]);
+ assert.deepEqual(route(80,catalogue.map(v=>v.venue_id==="hall"?{...v,hire_cost:200000}:v)),["club"]);
+ assert.deepEqual(route(80,catalogue,cast.map(p=>({...p,appearanceFee:30000}))),["local"]);
+ assert.deepEqual(preferredAiTouringVenues({...company,losingMarkets:["away"]},venues,[],cast,
+  "REGULAR",false,3),["local"],"a losing circuit cannot rely on hypothetical future awareness");
+});
+
+test("a saturated home stand creates an opportunity only where a road date earns its costs",()=>{
+ const visits=[0,1,2,3].map(weekIndex=>({marketId:"home",weekIndex,premium:false}));
+ const established={...company,markets:{home,away:{...home}}};
+ assert.deepEqual(preferredAiTouringVenues(established,venues,[],cast,"REGULAR",false,4),["local"]);
+ assert.deepEqual(preferredAiTouringVenues(established,venues,visits,cast,"REGULAR",false,4),["regional"]);
+ assert.deepEqual(preferredAiTouringVenues({...established,healthy:false},venues,visits,cast,"REGULAR",false,4),["local"]);
+});
